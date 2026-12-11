@@ -22,10 +22,9 @@ namespace PowerSharp.Equations;
 /// <c>mrow</c>; a position that accepts any number of children (a matrix cell, a radicand, a box) receives the nodes themselves.
 /// </para>
 /// <para>
-/// The run tokens of <see cref="WriteRun"/> are the interim rule of this task: each digit sequence becomes <c>mn</c>, each letter
-/// <c>mi</c>, every other character <c>mo</c>, and normal text one <c>mtext</c>. Token classification proper (function names, styled
-/// letters, spaces; section 6.5.2) belongs to T19.09.02 and replaces <see cref="Tokenize"/>. Preserved nodes are not MathML: they are
-/// left out and reported as one PS1909 warning. The full profile, <c>menclose</c> and the LaTeX annotation belong to T19.09.03.
+/// The text of a run is split into <c>mn</c>, <c>mi</c>, <c>mo</c>, <c>mtext</c> and <c>mspace</c> by <see cref="MathMLTokens"/>
+/// (section 6.5.2, T19.09.02). Preserved nodes are not MathML: they are left out and reported as one PS1909 warning. The full profile,
+/// <c>menclose</c> and the LaTeX annotation belong to T19.09.03.
 /// </para>
 /// </remarks>
 internal sealed class MathMLWriter
@@ -173,54 +172,6 @@ internal sealed class MathMLWriter
         }
 
         return -1;
-    }
-
-    // Interim tokenizer of T19.09.01; T19.09.02 replaces it with the rules of section 6.5.2.
-    private static void Tokenize(MathRun run, List<MathMLToken> tokens)
-    {
-        tokens.Clear();
-        string text = Clean(run.Text);
-        if (text.Length == 0)
-        {
-            return;
-        }
-
-        if (run.Properties.EffectiveNormalText)
-        {
-            tokens.Add(new MathMLToken("mtext", text));
-            return;
-        }
-
-        int i = 0;
-        while (i < text.Length)
-        {
-            if (IsDigit(text[i]))
-            {
-                int end = i + 1;
-                while (end < text.Length && (IsDigit(text[end]) || (text[end] == '.' && end + 1 < text.Length && IsDigit(text[end + 1]))))
-                {
-                    end++;
-                }
-
-                tokens.Add(new MathMLToken("mn", text.Substring(i, end - i)));
-                i = end;
-                continue;
-            }
-
-            _ = Rune.TryGetRuneAt(text, i, out Rune rune);
-            int length = rune.Utf16SequenceLength;
-            if (!Rune.IsWhiteSpace(rune))
-            {
-                tokens.Add(new MathMLToken(Rune.IsLetter(rune) ? "mi" : "mo", text.Substring(i, length)));
-            }
-
-            i += length;
-        }
-    }
-
-    private static bool IsDigit(char c)
-    {
-        return c >= '0' && c <= '9';
     }
 
     private static string Bool(bool value)
@@ -559,11 +510,15 @@ internal sealed class MathMLWriter
 
     private void WriteRun(MathRun run)
     {
-        Tokenize(run, _tokens);
+        MathMLTokens.Tokenize(run, _tokens);
         foreach (MathMLToken token in _tokens)
         {
-            BeginElement(token.Element);
-            _xml.WriteString(token.Text);
+            BeginElement(token.Element, token.AttributeName, token.AttributeValue);
+            if (token.Text.Length > 0)
+            {
+                _xml.WriteString(token.Text);
+            }
+
             _xml.WriteEndElement();
         }
     }
@@ -588,7 +543,7 @@ internal sealed class MathMLWriter
 
         if (only is MathRun run)
         {
-            Tokenize(run, _tokens);
+            MathMLTokens.Tokenize(run, _tokens);
             return _tokens.Count == 1;
         }
 
@@ -1019,8 +974,6 @@ internal sealed class MathMLWriter
             End();
         }
     }
-
-    private readonly record struct MathMLToken(string Element, string Text);
 
     private readonly struct WorkItem
     {

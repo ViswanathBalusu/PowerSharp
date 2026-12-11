@@ -736,7 +736,8 @@ public sealed class MathMLStructureTests
     [TestMethod]
     public void Text_IsEscaped()
     {
-        Assert.AreEqual(Expect("<mo>&lt;</mo><mo>&amp;</mo><mo>&gt;</mo>"), Inline(R("<"), R("&"), R(">")));
+        // "<" and ">" are relations (math class R, mo); "&" is class N, so it is an mi (chapter 19 section 6.5.2).
+        Assert.AreEqual(Expect("<mo>&lt;</mo><mi>&amp;</mi><mo>&gt;</mo>"), Inline(R("<"), R("&"), R(">")));
     }
 
     [TestMethod]
