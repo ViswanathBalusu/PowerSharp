@@ -18,8 +18,9 @@ namespace PowerSharp.Graphics.Paints.Evaluation;
 /// <see cref="RectGradientPaint"/> (<see cref="RectGradient"/>) and <see cref="ShapeGradientPaint"/> (<see cref="ShapeGradient"/>).
 /// A shape gradient needs the path its <see cref="ShapeGradientPaint.Boundary"/> refers to, which the paint does not
 /// hold, so it is evaluated by <see cref="Evaluate(Paint, PointF, Path)"/>; the overload without the path raises
-/// <see cref="NotSupportedException"/> for it. The other paint kinds are added by T03.04.05 (pattern and image paints); until
-/// then they raise <see cref="NotSupportedException"/>.
+/// <see cref="NotSupportedException"/> for it. <see cref="PatternPaint"/> and <see cref="ImagePaint"/> are evaluated by
+/// <see cref="PatternEvaluator"/> and <see cref="ImagePaintEvaluator"/>: they need what the paint does not hold (the content of the
+/// tile, the pixels of the image and the painted area), so this type raises <see cref="NotSupportedException"/> for them.
 /// </para>
 /// <para>
 /// The point is in the space of the command that uses the paint, which is the space the paint transform maps into: page space
@@ -105,7 +106,7 @@ internal static class PaintEvaluator
 
                 return new ShapeGradient(shapeBoundary, shape.Focus).Evaluate(new GradientRamp(shape.Stops, shape.Space, shape.AlphaInterpolation), sx, sy);
             default:
-                throw new NotSupportedException($"The reference evaluator does not handle {paint.Kind} paints yet.");
+                throw new NotSupportedException($"{paint.Kind} paints need the tile content or the image pixels; use PatternEvaluator or ImagePaintEvaluator.");
         }
     }
 
@@ -121,8 +122,9 @@ internal static class PaintEvaluator
     }
 
     // Maps a point through the inverse of the paint transform in double precision. The matrix uses the row-vector convention
-    // of spec 03 section 3, p' = p x M, so p = (p' - translation) x M^-1 with the 2 x 2 inverse written out.
-    private static bool TryToPaintSpace(Matrix3x2 transform, PointF point, out double x, out double y)
+    // of spec 03 section 3, p' = p x M, so p = (p' - translation) x M^-1 with the 2 x 2 inverse written out. The evaluators of
+    // pattern and image paints (PatternEvaluator, ImagePaintEvaluator) map their points the same way.
+    internal static bool TryToPaintSpace(Matrix3x2 transform, PointF point, out double x, out double y)
     {
         x = point.X;
         y = point.Y;
