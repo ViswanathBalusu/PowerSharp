@@ -1075,4 +1075,5 @@ Requirements: FR-PKG-500 to FR-PKG-502.
 7. Legacy relationship-type variants for core properties (§6.6). Default: accept the listed variant. Decides: E06 corpus survey.
 8. The version 3 size threshold for the automatic switch to version 4. Default: the limit stated in [MS-CFB] §2.9. Decides: E06.
 9. Spec 01 §4.1 says detection sniffs at most 64 KiB; FR-PKG-401 also allows reading the archive directory for seekable inputs. Default: as FR-PKG-401. Decides: lead (01 wording). Tracked as D-114.
+10. Parser differentials with Office (threat model gap G-17). FR-PKG-034 keeps the first of duplicate or case-variant entries and reports the others (PS0612), but Office may resolve duplicates, relationship edge cases and part-name variants differently, so a scanner or sanitizer built on PowerSharp can miss content that Office loads. Proposed: report every ambiguous package structure (PS0612 and the related codes of §8.2) as a finding that the security scanner of [40](40-enhancements.md) EN-11 surfaces, and add differential tests against Office on the reference runner (D-010) for duplicate names, case variants and relationship edge cases. Decides: E06 with E40.
 

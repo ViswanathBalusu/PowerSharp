@@ -401,6 +401,16 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Done when: Duplicate IDs, references outside the signature or package, XSLT, XPath and enveloped transforms, DTDs and repeated resolution are rejected.
 - Tests: tests/PowerSharp.Tests/Security/Signatures/ReferenceGuardTests.cs with one attack fixture per rule.
 
+#### T32.05.08 — Invalid and unverifiable signatures are never reported as trusted
+
+- Status: todo
+- Estimate: S
+- Depends on: T32.05.05, T32.05.07
+- Spec: NFR-NFR-181, FR-SEC-119
+- Files: tests/PowerSharp.Tests/Security/Signatures/SignatureTrustTests.cs, src/PowerSharp/Security/Signatures/SignatureVerifier.cs
+- Done when: A signature whose problems include content changed, signature value invalid, certificate untrusted, unsupported algorithm or incomplete coverage is never reported as valid, a signature that cannot be checked (missing certificate or revocation data supplied offline) is reported as unverifiable instead of valid, and `DeckView` fields, reports and agent-facing results use the verifier's status for these cases without any wording that implies trust.
+- Tests: tests/PowerSharp.Tests/Security/Signatures/SignatureTrustTests.cs over a fixture set (tampered part, altered signature value, self-signed certificate without a caller trust list, expired certificate, SHA-1-only digest, missing certificate) asserting status, problems and the `DeckView` text for each.
+
 ### S32.06 — OPC signing
 
 - Status: todo

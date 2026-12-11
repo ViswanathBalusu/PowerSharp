@@ -162,7 +162,7 @@
     "id": "T00.03.02",
     "title": "Wire validation into CI",
     "parent": "S00.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "XS",
@@ -328,7 +328,7 @@
     "id": "T01.01.03",
     "title": "Test project skeletons",
     "parent": "S01.01",
-    "status": "in-progress",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -374,7 +374,7 @@
     "id": "T01.02.01",
     "title": "Layering test",
     "parent": "S01.02",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -389,7 +389,7 @@
     "id": "T01.02.02",
     "title": "Banned API analyzer configuration",
     "parent": "S01.02",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -404,7 +404,7 @@
     "id": "T01.02.03",
     "title": "AOT and trim analysis gate",
     "parent": "S01.02",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -434,7 +434,7 @@
     "id": "T01.03.01",
     "title": "PublicApiAnalyzers in every library",
     "parent": "S01.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -449,7 +449,7 @@
     "id": "T01.03.02",
     "title": "API review guide and checklist",
     "parent": "S01.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -462,7 +462,7 @@
     "id": "T01.03.03",
     "title": "PowerSharp API analyzers",
     "parent": "S01.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "L",
@@ -765,7 +765,7 @@
     "id": "T01.08.01",
     "title": "Options conventions",
     "parent": "S01.08",
-    "status": "todo",
+    "status": "review",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -780,7 +780,7 @@
     "id": "T01.08.02",
     "title": "Exception hierarchy",
     "parent": "S01.08",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "XS",
@@ -795,7 +795,7 @@
     "id": "T01.08.03",
     "title": "ActivitySource and Meter",
     "parent": "S01.08",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -1109,7 +1109,7 @@
     "id": "T02.02.06",
     "title": "Dependency audit CI gate",
     "parent": "S02.02",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "XS",
@@ -1142,7 +1142,7 @@
     "id": "T02.03.01",
     "title": "CI workflow file",
     "parent": "S02.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -1160,7 +1160,7 @@
     "id": "T02.03.02",
     "title": "Triggers, concurrency and the aggregate check",
     "parent": "S02.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "XS",
@@ -1175,7 +1175,7 @@
     "id": "T02.03.03",
     "title": "Workflow hardening and workflow lint",
     "parent": "S02.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -1190,7 +1190,7 @@
     "id": "T02.03.04",
     "title": "Test results, coverage and dumps",
     "parent": "S02.03",
-    "status": "todo",
+    "status": "review",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -1206,7 +1206,7 @@
     "id": "T02.03.05",
     "title": "NuGet caching and cold-cache run",
     "parent": "S02.03",
-    "status": "todo",
+    "status": "review",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "XS",
@@ -1221,7 +1221,7 @@
     "id": "T02.03.06",
     "title": "Local build entry point mirroring CI",
     "parent": "S02.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -1237,7 +1237,7 @@
     "id": "T02.03.07",
     "title": "Automated dependency updates",
     "parent": "S02.03",
-    "status": "todo",
+    "status": "review",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "XS",
@@ -1402,7 +1402,7 @@
     "id": "T02.05.01",
     "title": "Nightly Tier 2 test matrix",
     "parent": "S02.05",
-    "status": "todo",
+    "status": "review",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -1431,7 +1431,7 @@
     "id": "T02.05.03",
     "title": "Parallelism policy and no-thread fallback",
     "parent": "S02.05",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -1536,7 +1536,7 @@
     "id": "T02.06.01",
     "title": "Package metadata, README, icon, license and notices",
     "parent": "S02.06",
-    "status": "in-progress",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -1549,7 +1549,7 @@
     "id": "T02.06.02",
     "title": "SourceLink, symbol packages and deterministic contents",
     "parent": "S02.06",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -1564,7 +1564,7 @@
     "id": "T02.06.03",
     "title": "Tool, analyzer and meta-package shapes",
     "parent": "S02.06",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -1595,7 +1595,7 @@
     "id": "T02.06.05",
     "title": "Package validation and API compatibility baseline",
     "parent": "S02.06",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -1659,7 +1659,7 @@
     "id": "T02.07.01",
     "title": "Workspace build contract, toolchain pin and placeholder crate",
     "parent": "S02.07",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -1672,7 +1672,7 @@
     "id": "T02.07.02",
     "title": "Reproducible builds and the double-build check",
     "parent": "S02.07",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -1687,7 +1687,7 @@
     "id": "T02.07.03",
     "title": "cargo-deny policy and native third-party notices",
     "parent": "S02.07",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -2128,7 +2128,7 @@
     "id": "T02.11.01",
     "title": "Building guide",
     "parent": "S02.11",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P1",
     "estimate": "S",
@@ -2141,7 +2141,7 @@
     "id": "T02.11.02",
     "title": "CI guide",
     "parent": "S02.11",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P1",
     "estimate": "S",
@@ -2154,7 +2154,7 @@
     "id": "T02.11.03",
     "title": "Platform support matrix for users",
     "parent": "S02.11",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P1",
     "estimate": "S",
@@ -2167,7 +2167,7 @@
     "id": "T02.11.04",
     "title": "Development container",
     "parent": "S02.11",
-    "status": "todo",
+    "status": "review",
     "milestone": "M0",
     "priority": "P1",
     "estimate": "S",
@@ -3888,7 +3888,7 @@
     "id": "T04.01.01",
     "title": "Length storage, constants and checked arithmetic",
     "parent": "S04.01",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -3904,7 +3904,7 @@
     "id": "T04.01.02",
     "title": "Length conversions and rounding modes",
     "parent": "S04.01",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -3934,7 +3934,7 @@
     "id": "T04.01.04",
     "title": "Angle type",
     "parent": "S04.01",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -3949,7 +3949,7 @@
     "id": "T04.01.05",
     "title": "Ratio type",
     "parent": "S04.01",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -3964,7 +3964,7 @@
     "id": "T04.01.06",
     "title": "Rational for CT_Ratio",
     "parent": "S04.01",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "XS",
@@ -4028,7 +4028,7 @@
     "id": "T04.02.01",
     "title": "Deterministic trigonometry",
     "parent": "S04.02",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "L",
@@ -4043,7 +4043,7 @@
     "id": "T04.02.02",
     "title": "Deterministic power, exponential and logarithm",
     "parent": "S04.02",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -4089,7 +4089,7 @@
     "id": "T04.02.05",
     "title": "Page-space types and tolerances",
     "parent": "S04.02",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -4368,7 +4368,7 @@
     "id": "T04.05.01",
     "title": "Parse results, whitespace collapse and integers",
     "parent": "S04.05",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -4383,7 +4383,7 @@
     "id": "T04.05.02",
     "title": "Exact decimal text arithmetic",
     "parent": "S04.05",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -4510,7 +4510,7 @@
     "id": "T04.06.01",
     "title": "Integer and decimal formatting",
     "parent": "S04.06",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -4525,7 +4525,7 @@
     "id": "T04.06.02",
     "title": "Shortest round-trip double formatting",
     "parent": "S04.06",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "L",
@@ -5319,7 +5319,7 @@
     "id": "T05.01.01",
     "title": "Diagnostic record, severity, codes, sink interface and seed registry",
     "parent": "S05.01",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -5335,7 +5335,7 @@
     "id": "T05.01.02",
     "title": "Built-in sinks",
     "parent": "S05.01",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -5381,7 +5381,7 @@
     "id": "T05.01.05",
     "title": "Registry tool: descriptors and catalogs",
     "parent": "S05.01",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "L",
@@ -5822,6 +5822,22 @@
     "line": 366
   },
   {
+    "kind": "task",
+    "id": "T05.04.08",
+    "title": "Resource diagnostics carry no contents",
+    "parent": "S05.04",
+    "status": "todo",
+    "milestone": "M1",
+    "priority": "P0",
+    "estimate": "S",
+    "dependsOn": [
+      "T05.04.04",
+      "T05.04.05"
+    ],
+    "file": "E05-diagnostics-limits-resources.md",
+    "line": 376
+  },
+  {
     "kind": "story",
     "id": "S05.05",
     "title": "Source and stream access",
@@ -5835,7 +5851,7 @@
       "S05.03"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 376
+    "line": 386
   },
   {
     "kind": "task",
@@ -5851,7 +5867,7 @@
       "T05.03.04"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 389
+    "line": 399
   },
   {
     "kind": "task",
@@ -5866,7 +5882,7 @@
       "T05.05.01"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 399
+    "line": 409
   },
   {
     "kind": "task",
@@ -5881,7 +5897,7 @@
       "T05.05.01"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 409
+    "line": 419
   },
   {
     "kind": "task",
@@ -5896,7 +5912,7 @@
       "T05.05.01"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 419
+    "line": 429
   },
   {
     "kind": "task",
@@ -5913,7 +5929,7 @@
       "T05.05.04"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 429
+    "line": 439
   },
   {
     "kind": "story",
@@ -5929,7 +5945,7 @@
       "S01.08"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 439
+    "line": 449
   },
   {
     "kind": "task",
@@ -5945,7 +5961,7 @@
       "T05.01.01"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 451
+    "line": 461
   },
   {
     "kind": "task",
@@ -5961,7 +5977,7 @@
       "T05.02.01"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 461
+    "line": 471
   },
   {
     "kind": "task",
@@ -5977,7 +5993,7 @@
       "T05.01.03"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 471
+    "line": 481
   },
   {
     "kind": "story",
@@ -5995,7 +6011,7 @@
       "S05.04"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 481
+    "line": 491
   },
   {
     "kind": "task",
@@ -6011,7 +6027,7 @@
       "S38.03"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 494
+    "line": 504
   },
   {
     "kind": "task",
@@ -6027,7 +6043,7 @@
       "S38.02"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 504
+    "line": 514
   },
   {
     "kind": "task",
@@ -6043,7 +6059,7 @@
       "T05.04.04"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 514
+    "line": 524
   },
   {
     "kind": "task",
@@ -6059,7 +6075,7 @@
       "S38.04"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 524
+    "line": 534
   },
   {
     "kind": "story",
@@ -6074,7 +6090,7 @@
       "S05.01"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 534
+    "line": 544
   },
   {
     "kind": "task",
@@ -6089,7 +6105,7 @@
       "T05.01.02"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 546
+    "line": 556
   },
   {
     "kind": "task",
@@ -6104,7 +6120,7 @@
       "T05.08.01"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 556
+    "line": 566
   },
   {
     "kind": "task",
@@ -6119,7 +6135,7 @@
       "T05.08.02"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 566
+    "line": 576
   },
   {
     "kind": "story",
@@ -6134,7 +6150,7 @@
       "S05.01"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 576
+    "line": 586
   },
   {
     "kind": "task",
@@ -6149,7 +6165,7 @@
       "T05.01.05"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 589
+    "line": 599
   },
   {
     "kind": "task",
@@ -6164,7 +6180,7 @@
       "T05.01.05"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 599
+    "line": 609
   },
   {
     "kind": "task",
@@ -6179,7 +6195,7 @@
       "T05.01.02"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 609
+    "line": 619
   },
   {
     "kind": "task",
@@ -6194,7 +6210,7 @@
       "T05.01.06"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 619
+    "line": 629
   },
   {
     "kind": "story",
@@ -6210,7 +6226,7 @@
       "S05.03"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 629
+    "line": 639
   },
   {
     "kind": "task",
@@ -6225,7 +6241,7 @@
       "T05.01.03"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 642
+    "line": 652
   },
   {
     "kind": "task",
@@ -6240,7 +6256,7 @@
       "T05.03.02"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 652
+    "line": 662
   },
   {
     "kind": "task",
@@ -6256,7 +6272,7 @@
       "S24.01"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 662
+    "line": 672
   },
   {
     "kind": "story",
@@ -6272,7 +6288,7 @@
       "S21.02"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 672
+    "line": 682
   },
   {
     "kind": "task",
@@ -6287,7 +6303,7 @@
       "T05.04.04"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 684
+    "line": 694
   },
   {
     "kind": "task",
@@ -6303,7 +6319,7 @@
       "T05.04.06"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 694
+    "line": 704
   },
   {
     "kind": "task",
@@ -6319,7 +6335,7 @@
       "S36.03"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 704
+    "line": 714
   },
   {
     "kind": "story",
@@ -6336,7 +6352,7 @@
       "S39.02"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 714
+    "line": 724
   },
   {
     "kind": "task",
@@ -6352,7 +6368,7 @@
       "S39.01"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 726
+    "line": 736
   },
   {
     "kind": "task",
@@ -6368,7 +6384,7 @@
       "S39.02"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 736
+    "line": 746
   },
   {
     "kind": "task",
@@ -6383,7 +6399,7 @@
       "T05.12.02"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 746
+    "line": 756
   },
   {
     "kind": "story",
@@ -6400,7 +6416,7 @@
       "S06.01"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 756
+    "line": 766
   },
   {
     "kind": "task",
@@ -6415,7 +6431,7 @@
       "T36.21.01"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 768
+    "line": 778
   },
   {
     "kind": "task",
@@ -6431,7 +6447,7 @@
       "T05.02.05"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 778
+    "line": 788
   },
   {
     "kind": "task",
@@ -6447,7 +6463,7 @@
       "T36.01.01"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 788
+    "line": 798
   },
   {
     "kind": "story",
@@ -6465,7 +6481,7 @@
       "S35.02"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 798
+    "line": 808
   },
   {
     "kind": "task",
@@ -6480,7 +6496,7 @@
       "T05.02.03"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 810
+    "line": 820
   },
   {
     "kind": "task",
@@ -6496,7 +6512,7 @@
       "T05.03.02"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 820
+    "line": 830
   },
   {
     "kind": "task",
@@ -6514,7 +6530,7 @@
       "S27.01"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 830
+    "line": 840
   },
   {
     "kind": "task",
@@ -6530,7 +6546,7 @@
       "T05.01.05"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 841
+    "line": 851
   },
   {
     "kind": "story",
@@ -6548,7 +6564,7 @@
       "S05.04"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 851
+    "line": 861
   },
   {
     "kind": "task",
@@ -6563,7 +6579,7 @@
       "T05.01.04"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 863
+    "line": 873
   },
   {
     "kind": "task",
@@ -6578,7 +6594,7 @@
       "T05.02.08"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 873
+    "line": 883
   },
   {
     "kind": "task",
@@ -6594,7 +6610,7 @@
       "T05.04.07"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 883
+    "line": 893
   },
   {
     "kind": "task",
@@ -6609,7 +6625,7 @@
       "T05.03.05"
     ],
     "file": "E05-diagnostics-limits-resources.md",
-    "line": 893
+    "line": 903
   },
   {
     "kind": "epic",
@@ -6769,6 +6785,36 @@
     "line": 107
   },
   {
+    "kind": "task",
+    "id": "T06.01.09",
+    "title": "Package limits before allocation",
+    "parent": "S06.01",
+    "status": "todo",
+    "milestone": "M0",
+    "priority": "P0",
+    "estimate": "S",
+    "dependsOn": [
+      "T06.01.04"
+    ],
+    "file": "E06-packaging.md",
+    "line": 117
+  },
+  {
+    "kind": "task",
+    "id": "T06.01.10",
+    "title": "Entry names never reach the file system",
+    "parent": "S06.01",
+    "status": "todo",
+    "milestone": "M0",
+    "priority": "P0",
+    "estimate": "S",
+    "dependsOn": [
+      "T06.01.03"
+    ],
+    "file": "E06-packaging.md",
+    "line": 127
+  },
+  {
     "kind": "story",
     "id": "S06.02",
     "title": "OPC part names, content types and relationships",
@@ -6782,7 +6828,7 @@
       "S04.05"
     ],
     "file": "E06-packaging.md",
-    "line": 117
+    "line": 137
   },
   {
     "kind": "task",
@@ -6797,7 +6843,7 @@
       "T01.01.03"
     ],
     "file": "E06-packaging.md",
-    "line": 130
+    "line": 150
   },
   {
     "kind": "task",
@@ -6813,7 +6859,7 @@
       "T06.01.02"
     ],
     "file": "E06-packaging.md",
-    "line": 140
+    "line": 160
   },
   {
     "kind": "task",
@@ -6828,7 +6874,7 @@
       "T06.02.01"
     ],
     "file": "E06-packaging.md",
-    "line": 150
+    "line": 170
   },
   {
     "kind": "task",
@@ -6844,7 +6890,7 @@
       "T06.06.06"
     ],
     "file": "E06-packaging.md",
-    "line": 160
+    "line": 180
   },
   {
     "kind": "task",
@@ -6860,7 +6906,7 @@
       "T06.06.07"
     ],
     "file": "E06-packaging.md",
-    "line": 170
+    "line": 190
   },
   {
     "kind": "task",
@@ -6877,7 +6923,7 @@
       "T06.06.07"
     ],
     "file": "E06-packaging.md",
-    "line": 180
+    "line": 200
   },
   {
     "kind": "task",
@@ -6893,7 +6939,7 @@
       "T04.05.07"
     ],
     "file": "E06-packaging.md",
-    "line": 190
+    "line": 210
   },
   {
     "kind": "task",
@@ -6908,7 +6954,23 @@
       "T06.02.06"
     ],
     "file": "E06-packaging.md",
-    "line": 200
+    "line": 220
+  },
+  {
+    "kind": "task",
+    "id": "T06.02.09",
+    "title": "Sniffer use for missing and contradicting content types",
+    "parent": "S06.02",
+    "status": "todo",
+    "milestone": "M1",
+    "priority": "P0",
+    "estimate": "S",
+    "dependsOn": [
+      "T06.02.04",
+      "T06.06.05"
+    ],
+    "file": "E06-packaging.md",
+    "line": 230
   },
   {
     "kind": "story",
@@ -6924,7 +6986,7 @@
       "S01.05"
     ],
     "file": "E06-packaging.md",
-    "line": 210
+    "line": 241
   },
   {
     "kind": "task",
@@ -6939,7 +7001,7 @@
       "T06.06.06"
     ],
     "file": "E06-packaging.md",
-    "line": 223
+    "line": 254
   },
   {
     "kind": "task",
@@ -6954,7 +7016,7 @@
       "T06.03.01"
     ],
     "file": "E06-packaging.md",
-    "line": 233
+    "line": 264
   },
   {
     "kind": "task",
@@ -6969,7 +7031,7 @@
       "T06.03.02"
     ],
     "file": "E06-packaging.md",
-    "line": 243
+    "line": 274
   },
   {
     "kind": "task",
@@ -6984,7 +7046,7 @@
       "T06.03.02"
     ],
     "file": "E06-packaging.md",
-    "line": 253
+    "line": 284
   },
   {
     "kind": "task",
@@ -7000,7 +7062,7 @@
       "T01.05.01"
     ],
     "file": "E06-packaging.md",
-    "line": 263
+    "line": 294
   },
   {
     "kind": "task",
@@ -7015,7 +7077,7 @@
       "T06.03.01"
     ],
     "file": "E06-packaging.md",
-    "line": 273
+    "line": 304
   },
   {
     "kind": "task",
@@ -7031,7 +7093,7 @@
       "T06.06.07"
     ],
     "file": "E06-packaging.md",
-    "line": 283
+    "line": 314
   },
   {
     "kind": "task",
@@ -7046,7 +7108,7 @@
       "T06.03.01"
     ],
     "file": "E06-packaging.md",
-    "line": 293
+    "line": 324
   },
   {
     "kind": "story",
@@ -7062,7 +7124,7 @@
       "S05.03"
     ],
     "file": "E06-packaging.md",
-    "line": 303
+    "line": 334
   },
   {
     "kind": "task",
@@ -7078,7 +7140,7 @@
       "T36.21.01"
     ],
     "file": "E06-packaging.md",
-    "line": 316
+    "line": 347
   },
   {
     "kind": "task",
@@ -7093,7 +7155,7 @@
       "T06.04.01"
     ],
     "file": "E06-packaging.md",
-    "line": 326
+    "line": 357
   },
   {
     "kind": "task",
@@ -7108,7 +7170,7 @@
       "T06.04.02"
     ],
     "file": "E06-packaging.md",
-    "line": 336
+    "line": 367
   },
   {
     "kind": "task",
@@ -7124,7 +7186,7 @@
       "T01.07.02"
     ],
     "file": "E06-packaging.md",
-    "line": 346
+    "line": 377
   },
   {
     "kind": "task",
@@ -7139,7 +7201,7 @@
       "T06.04.04"
     ],
     "file": "E06-packaging.md",
-    "line": 356
+    "line": 387
   },
   {
     "kind": "task",
@@ -7154,7 +7216,7 @@
       "T06.04.05"
     ],
     "file": "E06-packaging.md",
-    "line": 366
+    "line": 397
   },
   {
     "kind": "task",
@@ -7169,7 +7231,7 @@
       "T06.04.03"
     ],
     "file": "E06-packaging.md",
-    "line": 376
+    "line": 407
   },
   {
     "kind": "task",
@@ -7185,7 +7247,7 @@
       "T06.04.07"
     ],
     "file": "E06-packaging.md",
-    "line": 386
+    "line": 417
   },
   {
     "kind": "story",
@@ -7202,7 +7264,7 @@
       "S04.05"
     ],
     "file": "E06-packaging.md",
-    "line": 396
+    "line": 427
   },
   {
     "kind": "task",
@@ -7218,7 +7280,7 @@
       "T04.05.07"
     ],
     "file": "E06-packaging.md",
-    "line": 408
+    "line": 439
   },
   {
     "kind": "task",
@@ -7234,7 +7296,7 @@
       "T06.09.03"
     ],
     "file": "E06-packaging.md",
-    "line": 418
+    "line": 449
   },
   {
     "kind": "task",
@@ -7250,7 +7312,7 @@
       "T06.06.04"
     ],
     "file": "E06-packaging.md",
-    "line": 428
+    "line": 459
   },
   {
     "kind": "task",
@@ -7266,7 +7328,7 @@
       "S36.03"
     ],
     "file": "E06-packaging.md",
-    "line": 438
+    "line": 469
   },
   {
     "kind": "story",
@@ -7282,7 +7344,7 @@
       "S05.03"
     ],
     "file": "E06-packaging.md",
-    "line": 448
+    "line": 479
   },
   {
     "kind": "task",
@@ -7297,7 +7359,7 @@
       "T05.03.04"
     ],
     "file": "E06-packaging.md",
-    "line": 461
+    "line": 492
   },
   {
     "kind": "task",
@@ -7314,7 +7376,7 @@
       "T06.02.06"
     ],
     "file": "E06-packaging.md",
-    "line": 471
+    "line": 502
   },
   {
     "kind": "task",
@@ -7330,7 +7392,7 @@
       "T06.04.04"
     ],
     "file": "E06-packaging.md",
-    "line": 481
+    "line": 512
   },
   {
     "kind": "task",
@@ -7346,7 +7408,7 @@
       "T06.06.06"
     ],
     "file": "E06-packaging.md",
-    "line": 491
+    "line": 522
   },
   {
     "kind": "task",
@@ -7361,7 +7423,7 @@
       "T01.01.03"
     ],
     "file": "E06-packaging.md",
-    "line": 501
+    "line": 532
   },
   {
     "kind": "task",
@@ -7377,7 +7439,7 @@
       "T05.03.04"
     ],
     "file": "E06-packaging.md",
-    "line": 511
+    "line": 542
   },
   {
     "kind": "task",
@@ -7392,7 +7454,7 @@
       "T01.01.03"
     ],
     "file": "E06-packaging.md",
-    "line": 521
+    "line": 552
   },
   {
     "kind": "task",
@@ -7407,7 +7469,23 @@
       "T06.06.06"
     ],
     "file": "E06-packaging.md",
-    "line": 531
+    "line": 562
+  },
+  {
+    "kind": "task",
+    "id": "T06.06.09",
+    "title": "Safe XML attack test suite",
+    "parent": "S06.06",
+    "status": "todo",
+    "milestone": "M0",
+    "priority": "P0",
+    "estimate": "S",
+    "dependsOn": [
+      "T06.06.06",
+      "T06.06.08"
+    ],
+    "file": "E06-packaging.md",
+    "line": 572
   },
   {
     "kind": "story",
@@ -7422,7 +7500,7 @@
       "S06.01"
     ],
     "file": "E06-packaging.md",
-    "line": 541
+    "line": 582
   },
   {
     "kind": "task",
@@ -7437,7 +7515,7 @@
       "T06.01.04"
     ],
     "file": "E06-packaging.md",
-    "line": 553
+    "line": 594
   },
   {
     "kind": "task",
@@ -7452,7 +7530,7 @@
       "T06.07.01"
     ],
     "file": "E06-packaging.md",
-    "line": 563
+    "line": 604
   },
   {
     "kind": "task",
@@ -7467,7 +7545,7 @@
       "T06.07.01"
     ],
     "file": "E06-packaging.md",
-    "line": 573
+    "line": 614
   },
   {
     "kind": "task",
@@ -7483,7 +7561,7 @@
       "T36.02.04"
     ],
     "file": "E06-packaging.md",
-    "line": 583
+    "line": 624
   },
   {
     "kind": "story",
@@ -7499,7 +7577,7 @@
       "S21.02"
     ],
     "file": "E06-packaging.md",
-    "line": 593
+    "line": 634
   },
   {
     "kind": "task",
@@ -7515,7 +7593,7 @@
       "T06.06.07"
     ],
     "file": "E06-packaging.md",
-    "line": 605
+    "line": 646
   },
   {
     "kind": "task",
@@ -7530,7 +7608,7 @@
       "T06.08.01"
     ],
     "file": "E06-packaging.md",
-    "line": 615
+    "line": 656
   },
   {
     "kind": "task",
@@ -7546,7 +7624,7 @@
       "T06.03.05"
     ],
     "file": "E06-packaging.md",
-    "line": 625
+    "line": 666
   },
   {
     "kind": "task",
@@ -7564,7 +7642,7 @@
       "S21.01"
     ],
     "file": "E06-packaging.md",
-    "line": 635
+    "line": 676
   },
   {
     "kind": "task",
@@ -7579,7 +7657,7 @@
       "T06.03.08"
     ],
     "file": "E06-packaging.md",
-    "line": 645
+    "line": 686
   },
   {
     "kind": "story",
@@ -7596,7 +7674,7 @@
       "S05.03"
     ],
     "file": "E06-packaging.md",
-    "line": 655
+    "line": 696
   },
   {
     "kind": "task",
@@ -7613,7 +7691,7 @@
       "T01.07.02"
     ],
     "file": "E06-packaging.md",
-    "line": 668
+    "line": 709
   },
   {
     "kind": "task",
@@ -7628,7 +7706,7 @@
       "T06.09.01"
     ],
     "file": "E06-packaging.md",
-    "line": 678
+    "line": 719
   },
   {
     "kind": "task",
@@ -7645,7 +7723,7 @@
       "T05.03.05"
     ],
     "file": "E06-packaging.md",
-    "line": 688
+    "line": 729
   },
   {
     "kind": "task",
@@ -7661,7 +7739,7 @@
       "T06.01.08"
     ],
     "file": "E06-packaging.md",
-    "line": 698
+    "line": 739
   },
   {
     "kind": "task",
@@ -7676,7 +7754,7 @@
       "T06.09.01"
     ],
     "file": "E06-packaging.md",
-    "line": 708
+    "line": 749
   },
   {
     "kind": "task",
@@ -7691,7 +7769,7 @@
       "T06.01.07"
     ],
     "file": "E06-packaging.md",
-    "line": 718
+    "line": 759
   },
   {
     "kind": "task",
@@ -7706,7 +7784,22 @@
       "T06.09.01"
     ],
     "file": "E06-packaging.md",
-    "line": 728
+    "line": 769
+  },
+  {
+    "kind": "task",
+    "id": "T06.09.08",
+    "title": "Nested packages only on request",
+    "parent": "S06.09",
+    "status": "todo",
+    "milestone": "M1",
+    "priority": "P0",
+    "estimate": "S",
+    "dependsOn": [
+      "T06.09.01"
+    ],
+    "file": "E06-packaging.md",
+    "line": 779
   },
   {
     "kind": "story",
@@ -7722,7 +7815,7 @@
       "S06.06"
     ],
     "file": "E06-packaging.md",
-    "line": 738
+    "line": 789
   },
   {
     "kind": "task",
@@ -7738,7 +7831,7 @@
       "T06.06.02"
     ],
     "file": "E06-packaging.md",
-    "line": 750
+    "line": 801
   },
   {
     "kind": "task",
@@ -7754,7 +7847,7 @@
       "T01.09.02"
     ],
     "file": "E06-packaging.md",
-    "line": 760
+    "line": 811
   },
   {
     "kind": "task",
@@ -7769,7 +7862,7 @@
       "T06.10.01"
     ],
     "file": "E06-packaging.md",
-    "line": 770
+    "line": 821
   },
   {
     "kind": "story",
@@ -7787,7 +7880,7 @@
       "S06.10"
     ],
     "file": "E06-packaging.md",
-    "line": 780
+    "line": 831
   },
   {
     "kind": "task",
@@ -7803,7 +7896,7 @@
       "S38.02"
     ],
     "file": "E06-packaging.md",
-    "line": 793
+    "line": 844
   },
   {
     "kind": "task",
@@ -7819,7 +7912,7 @@
       "S38.03"
     ],
     "file": "E06-packaging.md",
-    "line": 803
+    "line": 854
   },
   {
     "kind": "task",
@@ -7835,7 +7928,7 @@
       "S38.04"
     ],
     "file": "E06-packaging.md",
-    "line": 813
+    "line": 864
   },
   {
     "kind": "task",
@@ -7850,7 +7943,7 @@
       "T05.01.05"
     ],
     "file": "E06-packaging.md",
-    "line": 823
+    "line": 874
   },
   {
     "kind": "story",
@@ -7866,7 +7959,7 @@
       "S36.03"
     ],
     "file": "E06-packaging.md",
-    "line": 833
+    "line": 884
   },
   {
     "kind": "task",
@@ -7883,7 +7976,7 @@
       "T36.02.04"
     ],
     "file": "E06-packaging.md",
-    "line": 846
+    "line": 897
   },
   {
     "kind": "task",
@@ -7899,7 +7992,7 @@
       "T36.06.02"
     ],
     "file": "E06-packaging.md",
-    "line": 856
+    "line": 907
   },
   {
     "kind": "task",
@@ -7916,7 +8009,7 @@
       "T36.15.01"
     ],
     "file": "E06-packaging.md",
-    "line": 866
+    "line": 917
   },
   {
     "kind": "task",
@@ -7931,7 +8024,7 @@
       "T06.09.03"
     ],
     "file": "E06-packaging.md",
-    "line": 877
+    "line": 928
   },
   {
     "kind": "task",
@@ -7946,7 +8039,7 @@
       "T06.01.07"
     ],
     "file": "E06-packaging.md",
-    "line": 887
+    "line": 938
   },
   {
     "kind": "story",
@@ -7964,7 +8057,7 @@
       "S06.06"
     ],
     "file": "E06-packaging.md",
-    "line": 897
+    "line": 948
   },
   {
     "kind": "task",
@@ -7980,7 +8073,7 @@
       "T36.06.02"
     ],
     "file": "E06-packaging.md",
-    "line": 909
+    "line": 960
   },
   {
     "kind": "task",
@@ -7996,7 +8089,7 @@
       "T36.06.02"
     ],
     "file": "E06-packaging.md",
-    "line": 919
+    "line": 970
   },
   {
     "kind": "task",
@@ -8012,7 +8105,7 @@
       "T36.06.02"
     ],
     "file": "E06-packaging.md",
-    "line": 929
+    "line": 980
   },
   {
     "kind": "task",
@@ -8028,7 +8121,7 @@
       "T36.06.02"
     ],
     "file": "E06-packaging.md",
-    "line": 939
+    "line": 990
   },
   {
     "kind": "task",
@@ -8045,7 +8138,7 @@
       "T36.06.02"
     ],
     "file": "E06-packaging.md",
-    "line": 949
+    "line": 1000
   },
   {
     "kind": "story",
@@ -8063,7 +8156,7 @@
       "S35.02"
     ],
     "file": "E06-packaging.md",
-    "line": 959
+    "line": 1010
   },
   {
     "kind": "task",
@@ -8078,7 +8171,7 @@
       "T06.09.04"
     ],
     "file": "E06-packaging.md",
-    "line": 971
+    "line": 1022
   },
   {
     "kind": "task",
@@ -8093,7 +8186,7 @@
       "T06.03.07"
     ],
     "file": "E06-packaging.md",
-    "line": 981
+    "line": 1032
   },
   {
     "kind": "task",
@@ -8109,7 +8202,7 @@
       "T06.06.02"
     ],
     "file": "E06-packaging.md",
-    "line": 991
+    "line": 1042
   },
   {
     "kind": "task",
@@ -8124,7 +8217,7 @@
       "T06.09.04"
     ],
     "file": "E06-packaging.md",
-    "line": 1001
+    "line": 1052
   },
   {
     "kind": "story",
@@ -8141,7 +8234,7 @@
       "S06.06"
     ],
     "file": "E06-packaging.md",
-    "line": 1011
+    "line": 1062
   },
   {
     "kind": "task",
@@ -8156,7 +8249,7 @@
       "T06.09.03"
     ],
     "file": "E06-packaging.md",
-    "line": 1023
+    "line": 1074
   },
   {
     "kind": "task",
@@ -8171,7 +8264,7 @@
       "T06.03.07"
     ],
     "file": "E06-packaging.md",
-    "line": 1033
+    "line": 1084
   },
   {
     "kind": "task",
@@ -8187,7 +8280,7 @@
       "T06.04.05"
     ],
     "file": "E06-packaging.md",
-    "line": 1043
+    "line": 1094
   },
   {
     "kind": "epic",
@@ -20427,7 +20520,7 @@
     "id": "T12.07.01",
     "title": "UnicodeGen input pipeline",
     "parent": "S12.07",
-    "status": "in-progress",
+    "status": "done",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "M",
@@ -20440,7 +20533,7 @@
     "id": "T12.07.02",
     "title": "Table emitter and build integration",
     "parent": "S12.07",
-    "status": "todo",
+    "status": "done",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "M",
@@ -20455,7 +20548,7 @@
     "id": "T12.07.03",
     "title": "Core subset in PowerSharp.Primitives",
     "parent": "S12.07",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "S",
@@ -20470,7 +20563,7 @@
     "id": "T12.07.04",
     "title": "Full property set in PowerSharp.Text",
     "parent": "S12.07",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "M",
@@ -24991,6 +25084,21 @@
     "line": 192
   },
   {
+    "kind": "task",
+    "id": "T14.02.08",
+    "title": "Imaging isolation architecture test",
+    "parent": "S14.02",
+    "status": "todo",
+    "milestone": "M2",
+    "priority": "P0",
+    "estimate": "XS",
+    "dependsOn": [
+      "T14.02.02"
+    ],
+    "file": "E14-pictures-imaging.md",
+    "line": 202
+  },
+  {
     "kind": "story",
     "id": "S14.03",
     "title": "JPEG codec",
@@ -25003,7 +25111,7 @@
       "S14.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 202
+    "line": 212
   },
   {
     "kind": "task",
@@ -25016,7 +25124,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 215
+    "line": 225
   },
   {
     "kind": "task",
@@ -25031,7 +25139,7 @@
       "T14.03.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 225
+    "line": 235
   },
   {
     "kind": "task",
@@ -25046,7 +25154,7 @@
       "T14.03.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 235
+    "line": 245
   },
   {
     "kind": "task",
@@ -25061,7 +25169,7 @@
       "T14.03.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 245
+    "line": 255
   },
   {
     "kind": "task",
@@ -25076,7 +25184,7 @@
       "T14.03.04"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 255
+    "line": 265
   },
   {
     "kind": "task",
@@ -25091,7 +25199,7 @@
       "T14.03.04"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 265
+    "line": 275
   },
   {
     "kind": "story",
@@ -25109,7 +25217,7 @@
       "S14.21"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 275
+    "line": 285
   },
   {
     "kind": "task",
@@ -25122,7 +25230,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 288
+    "line": 298
   },
   {
     "kind": "task",
@@ -25137,7 +25245,7 @@
       "T14.04.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 298
+    "line": 308
   },
   {
     "kind": "task",
@@ -25150,7 +25258,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 308
+    "line": 318
   },
   {
     "kind": "task",
@@ -25165,7 +25273,7 @@
       "T14.04.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 318
+    "line": 328
   },
   {
     "kind": "task",
@@ -25178,7 +25286,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 328
+    "line": 338
   },
   {
     "kind": "task",
@@ -25193,7 +25301,7 @@
       "T14.04.05"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 338
+    "line": 348
   },
   {
     "kind": "task",
@@ -25209,7 +25317,7 @@
       "S14.21"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 348
+    "line": 358
   },
   {
     "kind": "task",
@@ -25224,7 +25332,7 @@
       "T14.04.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 358
+    "line": 368
   },
   {
     "kind": "story",
@@ -25247,7 +25355,7 @@
       "S12.04"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 369
+    "line": 379
   },
   {
     "kind": "task",
@@ -25260,7 +25368,7 @@
     "estimate": "L",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 383
+    "line": 393
   },
   {
     "kind": "task",
@@ -25275,7 +25383,7 @@
       "T14.05.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 393
+    "line": 403
   },
   {
     "kind": "task",
@@ -25290,7 +25398,7 @@
       "T14.05.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 403
+    "line": 413
   },
   {
     "kind": "task",
@@ -25305,7 +25413,7 @@
       "T14.05.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 413
+    "line": 423
   },
   {
     "kind": "task",
@@ -25320,7 +25428,7 @@
       "T14.05.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 423
+    "line": 433
   },
   {
     "kind": "task",
@@ -25335,7 +25443,7 @@
       "T14.05.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 433
+    "line": 443
   },
   {
     "kind": "task",
@@ -25352,7 +25460,7 @@
       "T14.05.06"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 443
+    "line": 453
   },
   {
     "kind": "task",
@@ -25368,7 +25476,7 @@
       "T14.05.05"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 453
+    "line": 463
   },
   {
     "kind": "story",
@@ -25389,7 +25497,7 @@
       "S14.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 463
+    "line": 473
   },
   {
     "kind": "task",
@@ -25402,7 +25510,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 476
+    "line": 486
   },
   {
     "kind": "task",
@@ -25417,7 +25525,7 @@
       "T14.06.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 486
+    "line": 496
   },
   {
     "kind": "task",
@@ -25432,7 +25540,7 @@
       "T14.06.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 496
+    "line": 506
   },
   {
     "kind": "task",
@@ -25447,7 +25555,7 @@
       "T14.06.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 506
+    "line": 516
   },
   {
     "kind": "task",
@@ -25462,7 +25570,7 @@
       "T14.06.04"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 516
+    "line": 526
   },
   {
     "kind": "task",
@@ -25477,7 +25585,7 @@
       "T14.06.05"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 526
+    "line": 536
   },
   {
     "kind": "task",
@@ -25492,7 +25600,7 @@
       "T14.06.05"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 536
+    "line": 546
   },
   {
     "kind": "task",
@@ -25507,7 +25615,7 @@
       "T14.06.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 546
+    "line": 556
   },
   {
     "kind": "story",
@@ -25522,7 +25630,7 @@
       "S04.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 556
+    "line": 566
   },
   {
     "kind": "task",
@@ -25535,7 +25643,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 569
+    "line": 579
   },
   {
     "kind": "task",
@@ -25550,7 +25658,7 @@
       "T14.07.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 579
+    "line": 589
   },
   {
     "kind": "task",
@@ -25565,7 +25673,7 @@
       "T14.07.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 589
+    "line": 599
   },
   {
     "kind": "task",
@@ -25581,7 +25689,7 @@
       "T14.07.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 599
+    "line": 609
   },
   {
     "kind": "story",
@@ -25598,7 +25706,7 @@
       "S01.06"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 609
+    "line": 619
   },
   {
     "kind": "task",
@@ -25611,7 +25719,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 622
+    "line": 632
   },
   {
     "kind": "task",
@@ -25626,7 +25734,7 @@
       "T14.08.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 632
+    "line": 642
   },
   {
     "kind": "task",
@@ -25641,7 +25749,7 @@
       "T14.08.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 642
+    "line": 652
   },
   {
     "kind": "story",
@@ -25657,7 +25765,7 @@
       "S09.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 652
+    "line": 662
   },
   {
     "kind": "task",
@@ -25670,7 +25778,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 665
+    "line": 675
   },
   {
     "kind": "task",
@@ -25685,7 +25793,7 @@
       "T14.09.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 675
+    "line": 685
   },
   {
     "kind": "task",
@@ -25700,7 +25808,7 @@
       "T14.09.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 685
+    "line": 695
   },
   {
     "kind": "task",
@@ -25715,7 +25823,7 @@
       "T14.09.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 695
+    "line": 705
   },
   {
     "kind": "task",
@@ -25730,7 +25838,7 @@
       "T14.09.04"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 705
+    "line": 715
   },
   {
     "kind": "task",
@@ -25746,7 +25854,7 @@
       "T14.09.05"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 715
+    "line": 725
   },
   {
     "kind": "story",
@@ -25762,7 +25870,7 @@
       "S05.04"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 725
+    "line": 735
   },
   {
     "kind": "task",
@@ -25775,7 +25883,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 739
+    "line": 749
   },
   {
     "kind": "task",
@@ -25790,7 +25898,7 @@
       "T14.10.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 749
+    "line": 759
   },
   {
     "kind": "task",
@@ -25805,7 +25913,7 @@
       "T14.10.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 759
+    "line": 769
   },
   {
     "kind": "task",
@@ -25820,7 +25928,7 @@
       "T14.10.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 769
+    "line": 779
   },
   {
     "kind": "task",
@@ -25835,7 +25943,7 @@
       "T14.10.04"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 780
+    "line": 790
   },
   {
     "kind": "story",
@@ -25851,7 +25959,7 @@
       "S14.14"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 791
+    "line": 801
   },
   {
     "kind": "task",
@@ -25864,7 +25972,7 @@
     "estimate": "L",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 804
+    "line": 814
   },
   {
     "kind": "task",
@@ -25877,7 +25985,7 @@
     "estimate": "L",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 814
+    "line": 824
   },
   {
     "kind": "task",
@@ -25892,7 +26000,7 @@
       "T14.11.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 824
+    "line": 834
   },
   {
     "kind": "task",
@@ -25905,7 +26013,7 @@
     "estimate": "L",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 834
+    "line": 844
   },
   {
     "kind": "story",
@@ -25920,7 +26028,7 @@
       "S14.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 844
+    "line": 854
   },
   {
     "kind": "task",
@@ -25933,7 +26041,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 857
+    "line": 867
   },
   {
     "kind": "task",
@@ -25948,7 +26056,7 @@
       "T14.12.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 867
+    "line": 877
   },
   {
     "kind": "task",
@@ -25963,7 +26071,7 @@
       "T14.12.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 877
+    "line": 887
   },
   {
     "kind": "task",
@@ -25978,7 +26086,7 @@
       "T14.12.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 887
+    "line": 897
   },
   {
     "kind": "task",
@@ -25993,7 +26101,7 @@
       "T14.12.04"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 897
+    "line": 907
   },
   {
     "kind": "task",
@@ -26008,7 +26116,7 @@
       "T14.12.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 907
+    "line": 917
   },
   {
     "kind": "story",
@@ -26023,7 +26131,7 @@
       "S14.12"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 918
+    "line": 928
   },
   {
     "kind": "task",
@@ -26036,7 +26144,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 930
+    "line": 940
   },
   {
     "kind": "task",
@@ -26051,7 +26159,7 @@
       "T14.13.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 940
+    "line": 950
   },
   {
     "kind": "task",
@@ -26066,7 +26174,7 @@
       "T14.13.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 950
+    "line": 960
   },
   {
     "kind": "task",
@@ -26081,7 +26189,7 @@
       "T14.13.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 960
+    "line": 970
   },
   {
     "kind": "task",
@@ -26096,7 +26204,7 @@
       "T14.13.04"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 970
+    "line": 980
   },
   {
     "kind": "story",
@@ -26111,7 +26219,7 @@
       "S14.12"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 980
+    "line": 990
   },
   {
     "kind": "task",
@@ -26124,7 +26232,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 993
+    "line": 1003
   },
   {
     "kind": "task",
@@ -26139,7 +26247,7 @@
       "T14.14.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1003
+    "line": 1013
   },
   {
     "kind": "task",
@@ -26154,7 +26262,7 @@
       "T14.14.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1013
+    "line": 1023
   },
   {
     "kind": "task",
@@ -26169,7 +26277,7 @@
       "T14.14.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1023
+    "line": 1033
   },
   {
     "kind": "task",
@@ -26184,7 +26292,7 @@
       "T14.14.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1033
+    "line": 1043
   },
   {
     "kind": "task",
@@ -26199,7 +26307,7 @@
       "T14.14.04"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1043
+    "line": 1053
   },
   {
     "kind": "story",
@@ -26221,7 +26329,7 @@
       "S03.06"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1053
+    "line": 1063
   },
   {
     "kind": "task",
@@ -26234,7 +26342,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1066
+    "line": 1076
   },
   {
     "kind": "task",
@@ -26249,7 +26357,7 @@
       "T14.15.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1076
+    "line": 1086
   },
   {
     "kind": "task",
@@ -26264,7 +26372,7 @@
       "T14.15.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1086
+    "line": 1096
   },
   {
     "kind": "task",
@@ -26279,7 +26387,7 @@
       "T14.15.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1096
+    "line": 1106
   },
   {
     "kind": "task",
@@ -26294,7 +26402,7 @@
       "T14.15.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1106
+    "line": 1116
   },
   {
     "kind": "task",
@@ -26309,7 +26417,7 @@
       "T14.15.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1116
+    "line": 1126
   },
   {
     "kind": "story",
@@ -26328,7 +26436,7 @@
       "S25.05"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1126
+    "line": 1136
   },
   {
     "kind": "task",
@@ -26341,7 +26449,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1139
+    "line": 1149
   },
   {
     "kind": "task",
@@ -26356,7 +26464,7 @@
       "T14.16.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1149
+    "line": 1159
   },
   {
     "kind": "task",
@@ -26373,7 +26481,7 @@
       "T14.22.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1159
+    "line": 1169
   },
   {
     "kind": "task",
@@ -26388,7 +26496,7 @@
       "T14.16.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1169
+    "line": 1179
   },
   {
     "kind": "story",
@@ -26404,7 +26512,7 @@
       "S14.09"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1180
+    "line": 1190
   },
   {
     "kind": "task",
@@ -26417,7 +26525,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1193
+    "line": 1203
   },
   {
     "kind": "task",
@@ -26432,7 +26540,7 @@
       "T14.17.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1203
+    "line": 1213
   },
   {
     "kind": "task",
@@ -26447,7 +26555,7 @@
       "T14.17.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1213
+    "line": 1223
   },
   {
     "kind": "task",
@@ -26462,7 +26570,7 @@
       "T14.17.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1223
+    "line": 1233
   },
   {
     "kind": "story",
@@ -26478,7 +26586,7 @@
       "S12.05"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1233
+    "line": 1243
   },
   {
     "kind": "task",
@@ -26491,7 +26599,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1246
+    "line": 1256
   },
   {
     "kind": "task",
@@ -26504,7 +26612,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1256
+    "line": 1266
   },
   {
     "kind": "task",
@@ -26517,7 +26625,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1266
+    "line": 1276
   },
   {
     "kind": "task",
@@ -26530,7 +26638,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1276
+    "line": 1286
   },
   {
     "kind": "task",
@@ -26545,7 +26653,7 @@
       "T14.18.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1287
+    "line": 1297
   },
   {
     "kind": "story",
@@ -26562,7 +26670,7 @@
       "S25.05"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1299
+    "line": 1309
   },
   {
     "kind": "task",
@@ -26575,7 +26683,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1312
+    "line": 1322
   },
   {
     "kind": "task",
@@ -26588,7 +26696,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1322
+    "line": 1332
   },
   {
     "kind": "task",
@@ -26601,7 +26709,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1332
+    "line": 1342
   },
   {
     "kind": "task",
@@ -26616,7 +26724,7 @@
       "T14.19.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1342
+    "line": 1352
   },
   {
     "kind": "task",
@@ -26632,7 +26740,7 @@
       "T14.19.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1352
+    "line": 1362
   },
   {
     "kind": "task",
@@ -26645,7 +26753,7 @@
     "estimate": "XS",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1364
+    "line": 1374
   },
   {
     "kind": "story",
@@ -26666,7 +26774,7 @@
       "S29.14"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1376
+    "line": 1386
   },
   {
     "kind": "task",
@@ -26679,7 +26787,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1389
+    "line": 1399
   },
   {
     "kind": "task",
@@ -26694,7 +26802,7 @@
       "T14.20.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1399
+    "line": 1409
   },
   {
     "kind": "task",
@@ -26709,7 +26817,7 @@
       "T14.20.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1409
+    "line": 1419
   },
   {
     "kind": "task",
@@ -26724,7 +26832,7 @@
       "T14.20.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1419
+    "line": 1429
   },
   {
     "kind": "task",
@@ -26739,7 +26847,7 @@
       "T14.20.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1429
+    "line": 1439
   },
   {
     "kind": "story",
@@ -26754,7 +26862,7 @@
       "S14.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1440
+    "line": 1450
   },
   {
     "kind": "task",
@@ -26767,7 +26875,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1453
+    "line": 1463
   },
   {
     "kind": "task",
@@ -26782,7 +26890,7 @@
       "T14.21.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1463
+    "line": 1473
   },
   {
     "kind": "task",
@@ -26797,7 +26905,7 @@
       "T14.21.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1473
+    "line": 1483
   },
   {
     "kind": "task",
@@ -26812,7 +26920,7 @@
       "T14.21.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1483
+    "line": 1493
   },
   {
     "kind": "task",
@@ -26827,7 +26935,7 @@
       "T14.21.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1493
+    "line": 1503
   },
   {
     "kind": "story",
@@ -26844,7 +26952,7 @@
       "S14.04"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1503
+    "line": 1513
   },
   {
     "kind": "task",
@@ -26857,7 +26965,7 @@
     "estimate": "L",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1515
+    "line": 1525
   },
   {
     "kind": "task",
@@ -26872,7 +26980,7 @@
       "T14.22.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1525
+    "line": 1535
   },
   {
     "kind": "task",
@@ -26887,7 +26995,7 @@
       "T14.22.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1535
+    "line": 1545
   },
   {
     "kind": "task",
@@ -26900,7 +27008,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1547
+    "line": 1557
   },
   {
     "kind": "task",
@@ -26913,7 +27021,7 @@
     "estimate": "L",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1559
+    "line": 1569
   },
   {
     "kind": "task",
@@ -26926,7 +27034,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1571
+    "line": 1581
   },
   {
     "kind": "story",
@@ -26945,7 +27053,7 @@
       "S38.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1583
+    "line": 1593
   },
   {
     "kind": "task",
@@ -26958,7 +27066,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1596
+    "line": 1606
   },
   {
     "kind": "task",
@@ -26973,7 +27081,7 @@
       "T14.23.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1606
+    "line": 1616
   },
   {
     "kind": "task",
@@ -26988,7 +27096,7 @@
       "T14.23.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1616
+    "line": 1626
   },
   {
     "kind": "task",
@@ -27003,7 +27111,7 @@
       "T14.23.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1626
+    "line": 1636
   },
   {
     "kind": "task",
@@ -27018,7 +27126,7 @@
       "T14.23.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1636
+    "line": 1646
   },
   {
     "kind": "task",
@@ -27033,7 +27141,7 @@
       "T14.23.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1646
+    "line": 1656
   },
   {
     "kind": "task",
@@ -27050,7 +27158,7 @@
       "T14.23.06"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1656
+    "line": 1666
   },
   {
     "kind": "story",
@@ -27070,7 +27178,7 @@
       "S38.05"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1666
+    "line": 1676
   },
   {
     "kind": "task",
@@ -27083,7 +27191,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1679
+    "line": 1689
   },
   {
     "kind": "task",
@@ -27096,7 +27204,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1689
+    "line": 1699
   },
   {
     "kind": "task",
@@ -27109,7 +27217,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1699
+    "line": 1709
   },
   {
     "kind": "task",
@@ -27124,7 +27232,7 @@
       "T14.24.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1709
+    "line": 1719
   },
   {
     "kind": "story",
@@ -27142,7 +27250,7 @@
       "S36.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1719
+    "line": 1729
   },
   {
     "kind": "task",
@@ -27155,7 +27263,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1732
+    "line": 1742
   },
   {
     "kind": "task",
@@ -27170,7 +27278,7 @@
       "T14.25.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1742
+    "line": 1752
   },
   {
     "kind": "task",
@@ -27185,7 +27293,7 @@
       "T14.25.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1752
+    "line": 1762
   },
   {
     "kind": "task",
@@ -27200,7 +27308,22 @@
       "T14.25.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1762
+    "line": 1772
+  },
+  {
+    "kind": "task",
+    "id": "T14.25.05",
+    "title": "Undecodable images survive a round trip",
+    "parent": "S14.25",
+    "status": "todo",
+    "milestone": "M1",
+    "priority": "P0",
+    "estimate": "S",
+    "dependsOn": [
+      "T14.25.02"
+    ],
+    "file": "E14-pictures-imaging.md",
+    "line": 1783
   },
   {
     "kind": "story",
@@ -27219,7 +27342,7 @@
       "S24.05"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1773
+    "line": 1793
   },
   {
     "kind": "task",
@@ -27232,7 +27355,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1785
+    "line": 1805
   },
   {
     "kind": "task",
@@ -27245,7 +27368,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1795
+    "line": 1815
   },
   {
     "kind": "task",
@@ -27258,7 +27381,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1805
+    "line": 1825
   },
   {
     "kind": "task",
@@ -27271,7 +27394,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1815
+    "line": 1835
   },
   {
     "kind": "task",
@@ -27284,7 +27407,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1825
+    "line": 1845
   },
   {
     "kind": "story",
@@ -27307,7 +27430,7 @@
       "S14.21"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1835
+    "line": 1855
   },
   {
     "kind": "task",
@@ -27320,7 +27443,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1847
+    "line": 1867
   },
   {
     "kind": "task",
@@ -27333,7 +27456,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1857
+    "line": 1877
   },
   {
     "kind": "task",
@@ -27346,7 +27469,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1867
+    "line": 1887
   },
   {
     "kind": "task",
@@ -27363,7 +27486,7 @@
       "T14.27.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1877
+    "line": 1897
   },
   {
     "kind": "story",
@@ -27382,7 +27505,7 @@
       "S14.15"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1887
+    "line": 1907
   },
   {
     "kind": "task",
@@ -27395,7 +27518,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1900
+    "line": 1920
   },
   {
     "kind": "task",
@@ -27408,7 +27531,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1910
+    "line": 1930
   },
   {
     "kind": "task",
@@ -27421,7 +27544,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1920
+    "line": 1940
   },
   {
     "kind": "task",
@@ -27434,7 +27557,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1930
+    "line": 1950
   },
   {
     "kind": "story",
@@ -27451,7 +27574,7 @@
       "S14.14"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1940
+    "line": 1960
   },
   {
     "kind": "task",
@@ -27464,7 +27587,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1953
+    "line": 1973
   },
   {
     "kind": "task",
@@ -27477,7 +27600,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1963
+    "line": 1983
   },
   {
     "kind": "task",
@@ -27490,7 +27613,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1973
+    "line": 1993
   },
   {
     "kind": "task",
@@ -27503,7 +27626,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1983
+    "line": 2003
   },
   {
     "kind": "task",
@@ -27516,7 +27639,7 @@
     "estimate": "L",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1993
+    "line": 2013
   },
   {
     "kind": "story",
@@ -27533,7 +27656,7 @@
       "S14.21"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 2003
+    "line": 2023
   },
   {
     "kind": "task",
@@ -27546,7 +27669,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 2016
+    "line": 2036
   },
   {
     "kind": "task",
@@ -27559,7 +27682,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 2026
+    "line": 2046
   },
   {
     "kind": "task",
@@ -27574,7 +27697,7 @@
       "T14.30.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 2036
+    "line": 2056
   },
   {
     "kind": "task",
@@ -27587,7 +27710,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 2046
+    "line": 2066
   },
   {
     "kind": "epic",
@@ -57337,7 +57460,7 @@
     "id": "T26.01.01",
     "title": "Workspace, toolchain, profiles and lints",
     "parent": "S26.01",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "M",
@@ -58887,6 +59010,22 @@
     "line": 1087
   },
   {
+    "kind": "task",
+    "id": "T26.14.07",
+    "title": "ABI tests under the sanitizers of NFR-NFR-178",
+    "parent": "S26.14",
+    "status": "todo",
+    "milestone": "M6",
+    "priority": "P1",
+    "estimate": "S",
+    "dependsOn": [
+      "T26.14.04",
+      "T26.14.05"
+    ],
+    "file": "E26-native-core.md",
+    "line": 1097
+  },
+  {
     "kind": "story",
     "id": "S26.15",
     "title": "Enablement gate",
@@ -58900,7 +59039,7 @@
       "S26.10"
     ],
     "file": "E26-native-core.md",
-    "line": 1097
+    "line": 1107
   },
   {
     "kind": "task",
@@ -58918,7 +59057,7 @@
       "S35.05"
     ],
     "file": "E26-native-core.md",
-    "line": 1111
+    "line": 1121
   },
   {
     "kind": "task",
@@ -58934,7 +59073,7 @@
       "T26.04.06"
     ],
     "file": "E26-native-core.md",
-    "line": 1121
+    "line": 1131
   },
   {
     "kind": "task",
@@ -58950,7 +59089,7 @@
       "T26.11.01"
     ],
     "file": "E26-native-core.md",
-    "line": 1131
+    "line": 1141
   },
   {
     "kind": "task",
@@ -58965,7 +59104,7 @@
       "T26.15.02"
     ],
     "file": "E26-native-core.md",
-    "line": 1141
+    "line": 1151
   },
   {
     "kind": "task",
@@ -58982,7 +59121,7 @@
       "S35.05"
     ],
     "file": "E26-native-core.md",
-    "line": 1151
+    "line": 1161
   },
   {
     "kind": "task",
@@ -58998,7 +59137,7 @@
       "T26.15.05"
     ],
     "file": "E26-native-core.md",
-    "line": 1161
+    "line": 1171
   },
   {
     "kind": "story",
@@ -59014,7 +59153,7 @@
       "S02.06"
     ],
     "file": "E26-native-core.md",
-    "line": 1171
+    "line": 1181
   },
   {
     "kind": "task",
@@ -59029,7 +59168,7 @@
       "T26.01.06"
     ],
     "file": "E26-native-core.md",
-    "line": 1185
+    "line": 1195
   },
   {
     "kind": "task",
@@ -59045,7 +59184,7 @@
       "S02.06"
     ],
     "file": "E26-native-core.md",
-    "line": 1195
+    "line": 1205
   },
   {
     "kind": "task",
@@ -59062,7 +59201,7 @@
       "T26.12.04"
     ],
     "file": "E26-native-core.md",
-    "line": 1205
+    "line": 1215
   },
   {
     "kind": "task",
@@ -59078,7 +59217,7 @@
       "T26.15.02"
     ],
     "file": "E26-native-core.md",
-    "line": 1215
+    "line": 1225
   },
   {
     "kind": "task",
@@ -59093,7 +59232,7 @@
       "T26.16.03"
     ],
     "file": "E26-native-core.md",
-    "line": 1225
+    "line": 1235
   },
   {
     "kind": "task",
@@ -59108,7 +59247,7 @@
       "T26.12.01"
     ],
     "file": "E26-native-core.md",
-    "line": 1235
+    "line": 1245
   },
   {
     "kind": "story",
@@ -59124,7 +59263,7 @@
       "S26.12"
     ],
     "file": "E26-native-core.md",
-    "line": 1245
+    "line": 1255
   },
   {
     "kind": "task",
@@ -59140,7 +59279,7 @@
       "T26.11.05"
     ],
     "file": "E26-native-core.md",
-    "line": 1260
+    "line": 1270
   },
   {
     "kind": "task",
@@ -59157,7 +59296,7 @@
       "T26.08.05"
     ],
     "file": "E26-native-core.md",
-    "line": 1270
+    "line": 1280
   },
   {
     "kind": "task",
@@ -59173,7 +59312,7 @@
       "T26.02.06"
     ],
     "file": "E26-native-core.md",
-    "line": 1280
+    "line": 1290
   },
   {
     "kind": "task",
@@ -59189,7 +59328,7 @@
       "T26.09.06"
     ],
     "file": "E26-native-core.md",
-    "line": 1290
+    "line": 1300
   },
   {
     "kind": "task",
@@ -59205,7 +59344,7 @@
       "S02.04"
     ],
     "file": "E26-native-core.md",
-    "line": 1300
+    "line": 1310
   },
   {
     "kind": "task",
@@ -59222,7 +59361,7 @@
       "T26.10.05"
     ],
     "file": "E26-native-core.md",
-    "line": 1310
+    "line": 1320
   },
   {
     "kind": "story",
@@ -59237,7 +59376,7 @@
       "S26.15"
     ],
     "file": "E26-native-core.md",
-    "line": 1320
+    "line": 1330
   },
   {
     "kind": "task",
@@ -59254,7 +59393,7 @@
       "T26.04.05"
     ],
     "file": "E26-native-core.md",
-    "line": 1334
+    "line": 1344
   },
   {
     "kind": "task",
@@ -59269,7 +59408,7 @@
       "T26.18.01"
     ],
     "file": "E26-native-core.md",
-    "line": 1344
+    "line": 1354
   },
   {
     "kind": "task",
@@ -59284,7 +59423,7 @@
       "T26.04.04"
     ],
     "file": "E26-native-core.md",
-    "line": 1354
+    "line": 1364
   },
   {
     "kind": "task",
@@ -59300,7 +59439,7 @@
       "T26.04.06"
     ],
     "file": "E26-native-core.md",
-    "line": 1364
+    "line": 1374
   },
   {
     "kind": "task",
@@ -59316,7 +59455,7 @@
       "T26.17.01"
     ],
     "file": "E26-native-core.md",
-    "line": 1374
+    "line": 1384
   },
   {
     "kind": "story",
@@ -59335,7 +59474,7 @@
       "T03.14.06"
     ],
     "file": "E26-native-core.md",
-    "line": 1384
+    "line": 1394
   },
   {
     "kind": "task",
@@ -59352,7 +59491,7 @@
       "T26.05.01"
     ],
     "file": "E26-native-core.md",
-    "line": 1398
+    "line": 1408
   },
   {
     "kind": "task",
@@ -59368,7 +59507,7 @@
       "T26.09.02"
     ],
     "file": "E26-native-core.md",
-    "line": 1408
+    "line": 1418
   },
   {
     "kind": "task",
@@ -59385,7 +59524,7 @@
       "T26.09.06"
     ],
     "file": "E26-native-core.md",
-    "line": 1418
+    "line": 1428
   },
   {
     "kind": "task",
@@ -59403,7 +59542,7 @@
       "S25.21"
     ],
     "file": "E26-native-core.md",
-    "line": 1428
+    "line": 1438
   },
   {
     "kind": "epic",
@@ -70438,6 +70577,22 @@
     "line": 394
   },
   {
+    "kind": "task",
+    "id": "T32.05.08",
+    "title": "Invalid and unverifiable signatures are never reported as trusted",
+    "parent": "S32.05",
+    "status": "todo",
+    "milestone": "M5",
+    "priority": "P0",
+    "estimate": "S",
+    "dependsOn": [
+      "T32.05.05",
+      "T32.05.07"
+    ],
+    "file": "E32-security.md",
+    "line": 404
+  },
+  {
     "kind": "story",
     "id": "S32.06",
     "title": "OPC signing",
@@ -70451,7 +70606,7 @@
       "S21.02"
     ],
     "file": "E32-security.md",
-    "line": 404
+    "line": 414
   },
   {
     "kind": "task",
@@ -70466,7 +70621,7 @@
       "T32.05.05"
     ],
     "file": "E32-security.md",
-    "line": 416
+    "line": 426
   },
   {
     "kind": "task",
@@ -70481,7 +70636,7 @@
       "T32.06.01"
     ],
     "file": "E32-security.md",
-    "line": 426
+    "line": 436
   },
   {
     "kind": "task",
@@ -70497,7 +70652,7 @@
       "T32.05.06"
     ],
     "file": "E32-security.md",
-    "line": 436
+    "line": 446
   },
   {
     "kind": "task",
@@ -70512,7 +70667,7 @@
       "T32.06.03"
     ],
     "file": "E32-security.md",
-    "line": 446
+    "line": 456
   },
   {
     "kind": "task",
@@ -70527,7 +70682,7 @@
       "T32.06.04"
     ],
     "file": "E32-security.md",
-    "line": 456
+    "line": 466
   },
   {
     "kind": "task",
@@ -70542,7 +70697,7 @@
       "T32.06.04"
     ],
     "file": "E32-security.md",
-    "line": 466
+    "line": 476
   },
   {
     "kind": "task",
@@ -70557,7 +70712,7 @@
       "T32.06.05"
     ],
     "file": "E32-security.md",
-    "line": 476
+    "line": 486
   },
   {
     "kind": "story",
@@ -70573,7 +70728,7 @@
       "S21.03"
     ],
     "file": "E32-security.md",
-    "line": 486
+    "line": 496
   },
   {
     "kind": "task",
@@ -70588,7 +70743,7 @@
       "T32.05.06"
     ],
     "file": "E32-security.md",
-    "line": 498
+    "line": 508
   },
   {
     "kind": "task",
@@ -70603,7 +70758,7 @@
       "T32.07.01"
     ],
     "file": "E32-security.md",
-    "line": 508
+    "line": 518
   },
   {
     "kind": "task",
@@ -70618,7 +70773,7 @@
       "T32.07.02"
     ],
     "file": "E32-security.md",
-    "line": 518
+    "line": 528
   },
   {
     "kind": "task",
@@ -70634,7 +70789,7 @@
       "T32.01.07"
     ],
     "file": "E32-security.md",
-    "line": 528
+    "line": 538
   },
   {
     "kind": "story",
@@ -70649,7 +70804,7 @@
       "S32.06"
     ],
     "file": "E32-security.md",
-    "line": 538
+    "line": 548
   },
   {
     "kind": "task",
@@ -70664,7 +70819,7 @@
       "T32.06.06"
     ],
     "file": "E32-security.md",
-    "line": 550
+    "line": 560
   },
   {
     "kind": "task",
@@ -70679,7 +70834,7 @@
       "T32.08.01"
     ],
     "file": "E32-security.md",
-    "line": 560
+    "line": 570
   },
   {
     "kind": "story",
@@ -70695,7 +70850,7 @@
       "S33.07"
     ],
     "file": "E32-security.md",
-    "line": 570
+    "line": 580
   },
   {
     "kind": "task",
@@ -70710,7 +70865,7 @@
       "T32.05.05"
     ],
     "file": "E32-security.md",
-    "line": 582
+    "line": 592
   },
   {
     "kind": "task",
@@ -70725,7 +70880,7 @@
       "T32.05.05"
     ],
     "file": "E32-security.md",
-    "line": 592
+    "line": 602
   },
   {
     "kind": "task",
@@ -70741,7 +70896,7 @@
       "T22.18.03"
     ],
     "file": "E32-security.md",
-    "line": 602
+    "line": 612
   },
   {
     "kind": "task",
@@ -70756,7 +70911,7 @@
       "T32.05.05"
     ],
     "file": "E32-security.md",
-    "line": 612
+    "line": 622
   },
   {
     "kind": "story",
@@ -70772,7 +70927,7 @@
       "S07.05"
     ],
     "file": "E32-security.md",
-    "line": 622
+    "line": 632
   },
   {
     "kind": "task",
@@ -70785,7 +70940,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E32-security.md",
-    "line": 634
+    "line": 644
   },
   {
     "kind": "task",
@@ -70800,7 +70955,7 @@
       "T32.10.01"
     ],
     "file": "E32-security.md",
-    "line": 644
+    "line": 654
   },
   {
     "kind": "task",
@@ -70815,7 +70970,7 @@
       "T32.10.02"
     ],
     "file": "E32-security.md",
-    "line": 654
+    "line": 664
   },
   {
     "kind": "task",
@@ -70831,7 +70986,7 @@
       "T22.03.05"
     ],
     "file": "E32-security.md",
-    "line": 664
+    "line": 674
   },
   {
     "kind": "task",
@@ -70847,7 +71002,7 @@
       "T32.03.04"
     ],
     "file": "E32-security.md",
-    "line": 674
+    "line": 684
   },
   {
     "kind": "story",
@@ -70862,7 +71017,7 @@
       "S32.03"
     ],
     "file": "E32-security.md",
-    "line": 684
+    "line": 694
   },
   {
     "kind": "task",
@@ -70877,7 +71032,7 @@
       "T32.03.02"
     ],
     "file": "E32-security.md",
-    "line": 696
+    "line": 706
   },
   {
     "kind": "task",
@@ -70893,7 +71048,7 @@
       "T32.03.04"
     ],
     "file": "E32-security.md",
-    "line": 706
+    "line": 716
   },
   {
     "kind": "task",
@@ -70908,7 +71063,7 @@
       "T32.01.01"
     ],
     "file": "E32-security.md",
-    "line": 716
+    "line": 726
   },
   {
     "kind": "story",
@@ -70923,7 +71078,7 @@
       "S15.07"
     ],
     "file": "E32-security.md",
-    "line": 726
+    "line": 736
   },
   {
     "kind": "task",
@@ -70936,7 +71091,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E32-security.md",
-    "line": 738
+    "line": 748
   },
   {
     "kind": "task",
@@ -70951,7 +71106,7 @@
       "T32.12.01"
     ],
     "file": "E32-security.md",
-    "line": 748
+    "line": 758
   },
   {
     "kind": "task",
@@ -70966,7 +71121,7 @@
       "T32.12.02"
     ],
     "file": "E32-security.md",
-    "line": 758
+    "line": 768
   },
   {
     "kind": "story",
@@ -70982,7 +71137,7 @@
       "S32.05"
     ],
     "file": "E32-security.md",
-    "line": 768
+    "line": 778
   },
   {
     "kind": "task",
@@ -70997,7 +71152,7 @@
       "T32.01.01"
     ],
     "file": "E32-security.md",
-    "line": 780
+    "line": 790
   },
   {
     "kind": "task",
@@ -71013,7 +71168,7 @@
       "T32.02.04"
     ],
     "file": "E32-security.md",
-    "line": 790
+    "line": 800
   },
   {
     "kind": "task",
@@ -71028,7 +71183,7 @@
       "T32.03.01"
     ],
     "file": "E32-security.md",
-    "line": 800
+    "line": 810
   },
   {
     "kind": "task",
@@ -71044,7 +71199,7 @@
       "T32.12.01"
     ],
     "file": "E32-security.md",
-    "line": 810
+    "line": 820
   },
   {
     "kind": "task",
@@ -71059,7 +71214,7 @@
       "T32.05.07"
     ],
     "file": "E32-security.md",
-    "line": 820
+    "line": 830
   },
   {
     "kind": "story",
@@ -71080,7 +71235,7 @@
       "S39.01"
     ],
     "file": "E32-security.md",
-    "line": 830
+    "line": 840
   },
   {
     "kind": "task",
@@ -71097,7 +71252,7 @@
       "T32.12.03"
     ],
     "file": "E32-security.md",
-    "line": 843
+    "line": 853
   },
   {
     "kind": "task",
@@ -71112,7 +71267,7 @@
       "T32.03.01"
     ],
     "file": "E32-security.md",
-    "line": 853
+    "line": 863
   },
   {
     "kind": "task",
@@ -71128,7 +71283,7 @@
       "T32.04.03"
     ],
     "file": "E32-security.md",
-    "line": 863
+    "line": 873
   },
   {
     "kind": "task",
@@ -71144,7 +71299,7 @@
       "T32.10.01"
     ],
     "file": "E32-security.md",
-    "line": 873
+    "line": 883
   },
   {
     "kind": "task",
@@ -71160,7 +71315,7 @@
       "T32.06.05"
     ],
     "file": "E32-security.md",
-    "line": 883
+    "line": 893
   },
   {
     "kind": "task",
@@ -71176,7 +71331,7 @@
       "T32.14.05"
     ],
     "file": "E32-security.md",
-    "line": 893
+    "line": 903
   },
   {
     "kind": "task",
@@ -71191,7 +71346,7 @@
       "T32.14.06"
     ],
     "file": "E32-security.md",
-    "line": 903
+    "line": 913
   },
   {
     "kind": "story",
@@ -71209,7 +71364,7 @@
       "S36.02"
     ],
     "file": "E32-security.md",
-    "line": 913
+    "line": 923
   },
   {
     "kind": "task",
@@ -71224,7 +71379,7 @@
       "S36.02"
     ],
     "file": "E32-security.md",
-    "line": 925
+    "line": 935
   },
   {
     "kind": "task",
@@ -71240,7 +71395,7 @@
       "T32.06.07"
     ],
     "file": "E32-security.md",
-    "line": 935
+    "line": 945
   },
   {
     "kind": "task",
@@ -71255,7 +71410,7 @@
       "T32.15.01"
     ],
     "file": "E32-security.md",
-    "line": 945
+    "line": 955
   },
   {
     "kind": "task",
@@ -71270,7 +71425,7 @@
       "T32.01.07"
     ],
     "file": "E32-security.md",
-    "line": 955
+    "line": 965
   },
   {
     "kind": "story",
@@ -71285,7 +71440,7 @@
       "S32.14"
     ],
     "file": "E32-security.md",
-    "line": 965
+    "line": 975
   },
   {
     "kind": "task",
@@ -71300,7 +71455,7 @@
       "T32.14.07"
     ],
     "file": "E32-security.md",
-    "line": 977
+    "line": 987
   },
   {
     "kind": "task",
@@ -71315,7 +71470,7 @@
       "T32.06.05"
     ],
     "file": "E32-security.md",
-    "line": 987
+    "line": 997
   },
   {
     "kind": "task",
@@ -71330,7 +71485,7 @@
       "T32.14.07"
     ],
     "file": "E32-security.md",
-    "line": 997
+    "line": 1007
   },
   {
     "kind": "story",
@@ -71346,7 +71501,7 @@
       "S32.09"
     ],
     "file": "E32-security.md",
-    "line": 1007
+    "line": 1017
   },
   {
     "kind": "task",
@@ -71361,7 +71516,7 @@
       "T32.01.02"
     ],
     "file": "E32-security.md",
-    "line": 1019
+    "line": 1029
   },
   {
     "kind": "task",
@@ -71376,7 +71531,7 @@
       "T32.09.01"
     ],
     "file": "E32-security.md",
-    "line": 1029
+    "line": 1039
   },
   {
     "kind": "task",
@@ -71391,7 +71546,7 @@
       "T32.17.01"
     ],
     "file": "E32-security.md",
-    "line": 1039
+    "line": 1049
   },
   {
     "kind": "epic",
@@ -71599,7 +71754,7 @@
     "id": "T33.03.02",
     "title": "Compression",
     "parent": "S33.03",
-    "status": "in-progress",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "M",
@@ -74431,7 +74586,7 @@
     "id": "T35.11.01",
     "title": "Threat model document",
     "parent": "S35.11",
-    "status": "todo",
+    "status": "review",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "M",
@@ -74519,7 +74674,7 @@
     "id": "T35.11.07",
     "title": "Security policy and regression rule",
     "parent": "S35.11",
-    "status": "todo",
+    "status": "done",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "XS",
@@ -74532,7 +74687,7 @@
     "id": "T35.11.08",
     "title": "Security architecture tests",
     "parent": "S35.11",
-    "status": "todo",
+    "status": "done",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "S",
@@ -75368,7 +75523,7 @@
     "id": "T36.01.02",
     "title": "Test clock",
     "parent": "S36.01",
-    "status": "in-progress",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -75383,7 +75538,7 @@
     "id": "T36.01.03",
     "title": "Stream doubles",
     "parent": "S36.01",
-    "status": "in-progress",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -75398,7 +75553,7 @@
     "id": "T36.01.04",
     "title": "Testing platform extensions and run configuration",
     "parent": "S36.01",
-    "status": "in-progress",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -75428,7 +75583,7 @@
     "id": "T36.02.01",
     "title": "Manifest schema and validation",
     "parent": "S36.02",
-    "status": "in-progress",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -75443,7 +75598,7 @@
     "id": "T36.02.02",
     "title": "Content-addressed store client",
     "parent": "S36.02",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -75458,7 +75613,7 @@
     "id": "T36.02.03",
     "title": "Corpus tool commands",
     "parent": "S36.02",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -75473,7 +75628,7 @@
     "id": "T36.02.04",
     "title": "Corpus access API and tag queries",
     "parent": "S36.02",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -75488,7 +75643,7 @@
     "id": "T36.02.05",
     "title": "Feature scanner",
     "parent": "S36.02",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -75503,7 +75658,7 @@
     "id": "T36.02.06",
     "title": "License checks and notices",
     "parent": "S36.02",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -75518,7 +75673,7 @@
     "id": "T36.02.07",
     "title": "Privacy scan and review workflow",
     "parent": "S36.02",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -75545,6 +75700,22 @@
     "line": 160
   },
   {
+    "kind": "task",
+    "id": "T36.02.09",
+    "title": "Hostile corpus files only in the private store and sandboxed jobs",
+    "parent": "S36.02",
+    "status": "todo",
+    "milestone": "M0",
+    "priority": "P0",
+    "estimate": "S",
+    "dependsOn": [
+      "T36.02.02",
+      "T02.03.03"
+    ],
+    "file": "E36-testing-conformance.md",
+    "line": 170
+  },
+  {
     "kind": "story",
     "id": "S36.03",
     "title": "Round-trip conformance harness",
@@ -75557,7 +75728,7 @@
       "S36.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 170
+    "line": 180
   },
   {
     "kind": "task",
@@ -75572,7 +75743,7 @@
       "T36.01.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 183
+    "line": 193
   },
   {
     "kind": "task",
@@ -75587,7 +75758,7 @@
       "T36.03.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 193
+    "line": 203
   },
   {
     "kind": "task",
@@ -75602,7 +75773,7 @@
       "T36.03.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 203
+    "line": 213
   },
   {
     "kind": "task",
@@ -75618,7 +75789,7 @@
       "T36.02.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 213
+    "line": 223
   },
   {
     "kind": "task",
@@ -75633,7 +75804,7 @@
       "T36.03.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 223
+    "line": 233
   },
   {
     "kind": "task",
@@ -75648,7 +75819,7 @@
       "T36.03.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 233
+    "line": 243
   },
   {
     "kind": "story",
@@ -75663,7 +75834,7 @@
       "S36.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 243
+    "line": 253
   },
   {
     "kind": "task",
@@ -75678,7 +75849,7 @@
       "T36.01.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 256
+    "line": 266
   },
   {
     "kind": "task",
@@ -75693,7 +75864,7 @@
       "T36.04.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 266
+    "line": 276
   },
   {
     "kind": "task",
@@ -75708,7 +75879,7 @@
       "T36.04.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 276
+    "line": 286
   },
   {
     "kind": "task",
@@ -75723,7 +75894,7 @@
       "T36.02.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 286
+    "line": 296
   },
   {
     "kind": "task",
@@ -75740,7 +75911,7 @@
       "T36.04.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 296
+    "line": 306
   },
   {
     "kind": "task",
@@ -75755,7 +75926,7 @@
       "T36.04.05"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 306
+    "line": 316
   },
   {
     "kind": "story",
@@ -75770,7 +75941,7 @@
       "S36.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 316
+    "line": 326
   },
   {
     "kind": "task",
@@ -75785,7 +75956,7 @@
       "T36.01.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 329
+    "line": 339
   },
   {
     "kind": "task",
@@ -75801,7 +75972,7 @@
       "T06.03.03"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 339
+    "line": 349
   },
   {
     "kind": "task",
@@ -75816,7 +75987,7 @@
       "T36.05.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 349
+    "line": 359
   },
   {
     "kind": "task",
@@ -75831,7 +76002,7 @@
       "T36.05.03"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 359
+    "line": 369
   },
   {
     "kind": "task",
@@ -75846,7 +76017,7 @@
       "T36.05.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 369
+    "line": 379
   },
   {
     "kind": "story",
@@ -75862,7 +76033,7 @@
       "S05.03"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 379
+    "line": 389
   },
   {
     "kind": "task",
@@ -75878,7 +76049,7 @@
       "T05.03.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 392
+    "line": 402
   },
   {
     "kind": "task",
@@ -75893,7 +76064,7 @@
       "T36.06.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 402
+    "line": 412
   },
   {
     "kind": "task",
@@ -75908,7 +76079,7 @@
       "T36.06.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 412
+    "line": 422
   },
   {
     "kind": "task",
@@ -75924,7 +76095,7 @@
       "T36.21.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 422
+    "line": 432
   },
   {
     "kind": "task",
@@ -75939,7 +76110,7 @@
       "T36.06.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 432
+    "line": 442
   },
   {
     "kind": "task",
@@ -75955,7 +76126,7 @@
       "T36.21.03"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 442
+    "line": 452
   },
   {
     "kind": "task",
@@ -75971,7 +76142,7 @@
       "T36.06.05"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 452
+    "line": 462
   },
   {
     "kind": "task",
@@ -75987,7 +76158,22 @@
       "T36.02.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 462
+    "line": 472
+  },
+  {
+    "kind": "task",
+    "id": "T36.06.09",
+    "title": "Untrusted limits and operating-system limits for fuzz and hostile-file jobs",
+    "parent": "S36.06",
+    "status": "todo",
+    "milestone": "M1",
+    "priority": "P0",
+    "estimate": "S",
+    "dependsOn": [
+      "T36.06.03"
+    ],
+    "file": "E36-testing-conformance.md",
+    "line": 482
   },
   {
     "kind": "story",
@@ -76004,7 +76190,7 @@
       "S36.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 472
+    "line": 493
   },
   {
     "kind": "task",
@@ -76019,7 +76205,7 @@
       "T36.04.03"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 484
+    "line": 505
   },
   {
     "kind": "task",
@@ -76034,7 +76220,7 @@
       "T36.07.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 494
+    "line": 515
   },
   {
     "kind": "task",
@@ -76049,7 +76235,7 @@
       "T36.07.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 504
+    "line": 525
   },
   {
     "kind": "task",
@@ -76064,7 +76250,7 @@
       "T36.07.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 514
+    "line": 535
   },
   {
     "kind": "story",
@@ -76080,7 +76266,7 @@
       "S38.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 524
+    "line": 545
   },
   {
     "kind": "task",
@@ -76096,7 +76282,7 @@
       "S38.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 536
+    "line": 557
   },
   {
     "kind": "task",
@@ -76111,7 +76297,7 @@
       "T36.08.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 546
+    "line": 567
   },
   {
     "kind": "task",
@@ -76126,7 +76312,7 @@
       "T36.08.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 556
+    "line": 577
   },
   {
     "kind": "story",
@@ -76143,7 +76329,7 @@
       "S39.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 566
+    "line": 587
   },
   {
     "kind": "task",
@@ -76158,7 +76344,7 @@
       "T38.15.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 579
+    "line": 600
   },
   {
     "kind": "task",
@@ -76173,7 +76359,7 @@
       "T36.09.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 589
+    "line": 610
   },
   {
     "kind": "task",
@@ -76189,7 +76375,7 @@
       "T39.16.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 599
+    "line": 620
   },
   {
     "kind": "task",
@@ -76204,7 +76390,7 @@
       "T36.09.03"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 609
+    "line": 630
   },
   {
     "kind": "story",
@@ -76220,7 +76406,7 @@
       "S39.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 619
+    "line": 640
   },
   {
     "kind": "task",
@@ -76236,7 +76422,7 @@
       "S39.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 631
+    "line": 652
   },
   {
     "kind": "task",
@@ -76252,7 +76438,7 @@
       "T36.09.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 641
+    "line": 662
   },
   {
     "kind": "task",
@@ -76267,7 +76453,7 @@
       "T36.10.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 651
+    "line": 672
   },
   {
     "kind": "story",
@@ -76282,14 +76468,14 @@
       "S36.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 661
+    "line": 682
   },
   {
     "kind": "task",
     "id": "T36.11.01",
     "title": "Coverage collection and publishing",
     "parent": "S36.11",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -76297,14 +76483,14 @@
       "T36.01.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 673
+    "line": 694
   },
   {
     "kind": "task",
     "id": "T36.11.02",
     "title": "Coverage gates",
     "parent": "S36.11",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -76312,14 +76498,14 @@
       "T36.11.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 683
+    "line": 704
   },
   {
     "kind": "task",
     "id": "T36.11.03",
     "title": "Requirement coverage report",
     "parent": "S36.11",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -76328,7 +76514,7 @@
       "T00.03.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 693
+    "line": 714
   },
   {
     "kind": "story",
@@ -76343,14 +76529,14 @@
       "S36.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 703
+    "line": 724
   },
   {
     "kind": "task",
     "id": "T36.12.01",
     "title": "Retry and flaky recording",
     "parent": "S36.12",
-    "status": "todo",
+    "status": "review",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -76358,7 +76544,7 @@
       "T36.01.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 715
+    "line": 736
   },
   {
     "kind": "task",
@@ -76373,7 +76559,7 @@
       "T36.12.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 725
+    "line": 746
   },
   {
     "kind": "task",
@@ -76388,7 +76574,7 @@
       "T36.12.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 735
+    "line": 756
   },
   {
     "kind": "story",
@@ -76404,7 +76590,7 @@
       "S02.05"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 745
+    "line": 766
   },
   {
     "kind": "task",
@@ -76419,7 +76605,7 @@
       "T36.01.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 757
+    "line": 778
   },
   {
     "kind": "task",
@@ -76435,7 +76621,7 @@
       "T36.04.03"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 767
+    "line": 788
   },
   {
     "kind": "task",
@@ -76450,7 +76636,7 @@
       "T36.13.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 777
+    "line": 798
   },
   {
     "kind": "story",
@@ -76466,7 +76652,7 @@
       "S36.05"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 787
+    "line": 808
   },
   {
     "kind": "task",
@@ -76481,7 +76667,7 @@
       "T36.01.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 800
+    "line": 821
   },
   {
     "kind": "task",
@@ -76496,7 +76682,7 @@
       "T36.14.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 810
+    "line": 831
   },
   {
     "kind": "task",
@@ -76511,7 +76697,7 @@
       "T36.14.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 820
+    "line": 841
   },
   {
     "kind": "task",
@@ -76526,7 +76712,7 @@
       "T36.14.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 830
+    "line": 851
   },
   {
     "kind": "task",
@@ -76541,7 +76727,7 @@
       "T36.05.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 840
+    "line": 861
   },
   {
     "kind": "story",
@@ -76556,7 +76742,7 @@
       "S36.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 850
+    "line": 871
   },
   {
     "kind": "task",
@@ -76571,7 +76757,7 @@
       "T36.04.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 863
+    "line": 884
   },
   {
     "kind": "task",
@@ -76587,7 +76773,7 @@
       "T36.28.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 873
+    "line": 894
   },
   {
     "kind": "task",
@@ -76602,7 +76788,7 @@
       "T36.15.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 883
+    "line": 904
   },
   {
     "kind": "task",
@@ -76618,7 +76804,7 @@
       "T36.04.05"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 893
+    "line": 914
   },
   {
     "kind": "task",
@@ -76634,7 +76820,7 @@
       "T36.03.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 903
+    "line": 924
   },
   {
     "kind": "story",
@@ -76649,7 +76835,7 @@
       "S36.03"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 913
+    "line": 934
   },
   {
     "kind": "task",
@@ -76664,7 +76850,7 @@
       "T36.03.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 925
+    "line": 946
   },
   {
     "kind": "task",
@@ -76679,7 +76865,7 @@
       "T36.16.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 935
+    "line": 956
   },
   {
     "kind": "task",
@@ -76694,7 +76880,7 @@
       "T36.16.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 945
+    "line": 966
   },
   {
     "kind": "story",
@@ -76709,7 +76895,7 @@
       "S36.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 955
+    "line": 976
   },
   {
     "kind": "task",
@@ -76724,7 +76910,7 @@
       "T36.02.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 967
+    "line": 988
   },
   {
     "kind": "task",
@@ -76739,7 +76925,7 @@
       "T36.17.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 977
+    "line": 998
   },
   {
     "kind": "task",
@@ -76755,7 +76941,7 @@
       "S14.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 987
+    "line": 1008
   },
   {
     "kind": "task",
@@ -76772,7 +76958,7 @@
       "T36.04.05"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 997
+    "line": 1018
   },
   {
     "kind": "story",
@@ -76787,14 +76973,14 @@
       "S36.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1007
+    "line": 1028
   },
   {
     "kind": "task",
     "id": "T36.18.01",
     "title": "TRX and HTML summaries",
     "parent": "S36.18",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -76802,14 +76988,14 @@
       "T36.01.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1019
+    "line": 1040
   },
   {
     "kind": "task",
     "id": "T36.18.02",
     "title": "SARIF writer for harness findings",
     "parent": "S36.18",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -76817,7 +77003,7 @@
       "T36.01.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1029
+    "line": 1050
   },
   {
     "kind": "task",
@@ -76833,7 +77019,7 @@
       "T36.18.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1039
+    "line": 1060
   },
   {
     "kind": "story",
@@ -76848,7 +77034,7 @@
       "S36.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1049
+    "line": 1070
   },
   {
     "kind": "task",
@@ -76863,7 +77049,7 @@
       "T36.02.03"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1061
+    "line": 1082
   },
   {
     "kind": "task",
@@ -76879,7 +77065,7 @@
       "T36.02.07"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1071
+    "line": 1092
   },
   {
     "kind": "task",
@@ -76895,7 +77081,7 @@
       "T36.02.07"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1081
+    "line": 1102
   },
   {
     "kind": "task",
@@ -76910,7 +77096,7 @@
       "T36.19.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1091
+    "line": 1112
   },
   {
     "kind": "story",
@@ -76925,14 +77111,14 @@
       "S36.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1101
+    "line": 1122
   },
   {
     "kind": "task",
     "id": "T36.20.01",
     "title": "Snapshot API and storage",
     "parent": "S36.20",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -76940,7 +77126,7 @@
       "T36.01.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1113
+    "line": 1134
   },
   {
     "kind": "task",
@@ -76956,14 +77142,14 @@
       "T36.03.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1123
+    "line": 1144
   },
   {
     "kind": "task",
     "id": "T36.20.03",
     "title": "Update mode and CI guard",
     "parent": "S36.20",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -76971,7 +77157,7 @@
       "T36.20.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1133
+    "line": 1154
   },
   {
     "kind": "story",
@@ -76986,14 +77172,14 @@
       "T36.01.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1143
+    "line": 1164
   },
   {
     "kind": "task",
     "id": "T36.21.01",
     "title": "ZIP builder",
     "parent": "S36.21",
-    "status": "in-progress",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -77001,14 +77187,14 @@
       "T36.01.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1156
+    "line": 1177
   },
   {
     "kind": "task",
     "id": "T36.21.02",
     "title": "OPC, flat OPC and ODF builders",
     "parent": "S36.21",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -77016,14 +77202,14 @@
       "T36.21.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1166
+    "line": 1187
   },
   {
     "kind": "task",
     "id": "T36.21.03",
     "title": "CFB builder",
     "parent": "S36.21",
-    "status": "in-progress",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -77031,14 +77217,14 @@
       "T36.01.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1176
+    "line": 1197
   },
   {
     "kind": "task",
     "id": "T36.21.04",
     "title": "Minimal presentation templates",
     "parent": "S36.21",
-    "status": "todo",
+    "status": "review",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -77046,7 +77232,7 @@
       "T36.21.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1186
+    "line": 1207
   },
   {
     "kind": "task",
@@ -77062,7 +77248,7 @@
       "T36.21.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1196
+    "line": 1217
   },
   {
     "kind": "story",
@@ -77079,7 +77265,7 @@
       "S35.12"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1206
+    "line": 1227
   },
   {
     "kind": "task",
@@ -77094,7 +77280,7 @@
       "S02.06"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1219
+    "line": 1240
   },
   {
     "kind": "task",
@@ -77109,7 +77295,7 @@
       "S02.08"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1229
+    "line": 1250
   },
   {
     "kind": "task",
@@ -77124,7 +77310,7 @@
       "S35.12"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1239
+    "line": 1260
   },
   {
     "kind": "story",
@@ -77139,7 +77325,7 @@
       "S36.06"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1249
+    "line": 1270
   },
   {
     "kind": "task",
@@ -77154,7 +77340,7 @@
       "T36.06.03"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1261
+    "line": 1282
   },
   {
     "kind": "task",
@@ -77170,7 +77356,7 @@
       "T36.06.07"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1271
+    "line": 1292
   },
   {
     "kind": "task",
@@ -77185,7 +77371,7 @@
       "T36.23.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1281
+    "line": 1302
   },
   {
     "kind": "task",
@@ -77200,7 +77386,7 @@
       "T36.23.03"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1291
+    "line": 1312
   },
   {
     "kind": "story",
@@ -77215,14 +77401,14 @@
       "S36.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1301
+    "line": 1322
   },
   {
     "kind": "task",
     "id": "T36.24.01",
     "title": "Testing guide",
     "parent": "S36.24",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P1",
     "estimate": "S",
@@ -77230,7 +77416,7 @@
       "T36.01.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1312
+    "line": 1333
   },
   {
     "kind": "task",
@@ -77245,7 +77431,7 @@
       "T36.02.07"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1322
+    "line": 1343
   },
   {
     "kind": "task",
@@ -77262,7 +77448,7 @@
       "T36.06.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1332
+    "line": 1353
   },
   {
     "kind": "story",
@@ -77279,7 +77465,7 @@
       "S23.16"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1342
+    "line": 1363
   },
   {
     "kind": "task",
@@ -77294,7 +77480,7 @@
       "T36.03.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1354
+    "line": 1375
   },
   {
     "kind": "task",
@@ -77309,7 +77495,7 @@
       "T36.01.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1364
+    "line": 1385
   },
   {
     "kind": "task",
@@ -77325,7 +77511,7 @@
       "T36.18.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1374
+    "line": 1395
   },
   {
     "kind": "story",
@@ -77342,7 +77528,7 @@
       "S38.05"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1384
+    "line": 1405
   },
   {
     "kind": "task",
@@ -77358,7 +77544,7 @@
       "S03.09"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1396
+    "line": 1417
   },
   {
     "kind": "task",
@@ -77374,7 +77560,7 @@
       "T36.18.03"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1406
+    "line": 1427
   },
   {
     "kind": "task",
@@ -77390,7 +77576,7 @@
       "S38.05"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1416
+    "line": 1437
   },
   {
     "kind": "story",
@@ -77407,7 +77593,7 @@
       "S39.18"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1426
+    "line": 1447
   },
   {
     "kind": "task",
@@ -77423,7 +77609,7 @@
       "S39.11"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1438
+    "line": 1459
   },
   {
     "kind": "task",
@@ -77438,7 +77624,7 @@
       "T36.09.04"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1448
+    "line": 1469
   },
   {
     "kind": "task",
@@ -77453,7 +77639,7 @@
       "T36.09.03"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1458
+    "line": 1479
   },
   {
     "kind": "story",
@@ -77468,7 +77654,7 @@
       "T36.01.01"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1468
+    "line": 1489
   },
   {
     "kind": "task",
@@ -77484,7 +77670,7 @@
       "T05.01.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1480
+    "line": 1501
   },
   {
     "kind": "task",
@@ -77499,7 +77685,7 @@
       "T36.02.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1490
+    "line": 1511
   },
   {
     "kind": "task",
@@ -77515,7 +77701,7 @@
       "S12.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1500
+    "line": 1521
   },
   {
     "kind": "task",
@@ -77530,7 +77716,7 @@
       "T36.28.02"
     ],
     "file": "E36-testing-conformance.md",
-    "line": 1511
+    "line": 1532
   },
   {
     "kind": "epic",
@@ -77905,7 +78091,7 @@
     "id": "T37.05.05",
     "title": "CI wiring",
     "parent": "S37.05",
-    "status": "todo",
+    "status": "done",
     "milestone": "M7",
     "priority": "P1",
     "estimate": "XS",
@@ -81065,6 +81251,38 @@
     "line": 596
   },
   {
+    "kind": "task",
+    "id": "T39.07.05",
+    "title": "Security conformance of the MCP server",
+    "parent": "S39.07",
+    "status": "todo",
+    "milestone": "M3",
+    "priority": "P0",
+    "estimate": "S",
+    "dependsOn": [
+      "T39.05.06",
+      "T39.07.04"
+    ],
+    "file": "E39-ai-services-mcp.md",
+    "line": 606
+  },
+  {
+    "kind": "task",
+    "id": "T39.07.06",
+    "title": "Opt-in audit log of applied operations",
+    "parent": "S39.07",
+    "status": "todo",
+    "milestone": "M3",
+    "priority": "P2",
+    "estimate": "S",
+    "dependsOn": [
+      "T39.07.03",
+      "T39.01.05"
+    ],
+    "file": "E39-ai-services-mcp.md",
+    "line": 616
+  },
+  {
     "kind": "story",
     "id": "S39.08",
     "title": "Distribution: library, dotnet tool and NativeAOT binaries",
@@ -81079,7 +81297,7 @@
       "S02.06"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 606
+    "line": 627
   },
   {
     "kind": "task",
@@ -81094,7 +81312,7 @@
       "T39.05.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 618
+    "line": 639
   },
   {
     "kind": "task",
@@ -81109,7 +81327,7 @@
       "T39.08.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 628
+    "line": 649
   },
   {
     "kind": "task",
@@ -81125,7 +81343,7 @@
       "S02.07"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 638
+    "line": 659
   },
   {
     "kind": "task",
@@ -81140,7 +81358,7 @@
       "T39.08.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 648
+    "line": 669
   },
   {
     "kind": "story",
@@ -81158,7 +81376,7 @@
       "S38.04"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 658
+    "line": 679
   },
   {
     "kind": "task",
@@ -81173,7 +81391,7 @@
       "T39.06.04"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 670
+    "line": 691
   },
   {
     "kind": "task",
@@ -81189,7 +81407,7 @@
       "S38.09"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 680
+    "line": 701
   },
   {
     "kind": "task",
@@ -81204,7 +81422,7 @@
       "T39.09.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 690
+    "line": 711
   },
   {
     "kind": "task",
@@ -81219,7 +81437,7 @@
       "T39.09.03"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 700
+    "line": 721
   },
   {
     "kind": "task",
@@ -81234,7 +81452,7 @@
       "T39.09.04"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 710
+    "line": 731
   },
   {
     "kind": "story",
@@ -81250,7 +81468,7 @@
       "S38.05"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 720
+    "line": 741
   },
   {
     "kind": "task",
@@ -81265,7 +81483,7 @@
       "T39.06.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 732
+    "line": 753
   },
   {
     "kind": "task",
@@ -81281,7 +81499,7 @@
       "T39.06.04"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 742
+    "line": 763
   },
   {
     "kind": "task",
@@ -81296,7 +81514,7 @@
       "T39.06.04"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 752
+    "line": 773
   },
   {
     "kind": "task",
@@ -81312,7 +81530,7 @@
       "T39.10.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 762
+    "line": 783
   },
   {
     "kind": "story",
@@ -81328,7 +81546,7 @@
       "S38.12"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 772
+    "line": 793
   },
   {
     "kind": "task",
@@ -81343,7 +81561,7 @@
       "T39.06.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 784
+    "line": 805
   },
   {
     "kind": "task",
@@ -81359,7 +81577,7 @@
       "T39.06.04"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 794
+    "line": 815
   },
   {
     "kind": "task",
@@ -81374,7 +81592,7 @@
       "T39.11.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 804
+    "line": 825
   },
   {
     "kind": "task",
@@ -81390,7 +81608,7 @@
       "T38.12.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 814
+    "line": 835
   },
   {
     "kind": "task",
@@ -81405,7 +81623,7 @@
       "T39.11.03"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 824
+    "line": 845
   },
   {
     "kind": "story",
@@ -81423,7 +81641,7 @@
       "S38.05"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 834
+    "line": 855
   },
   {
     "kind": "task",
@@ -81438,7 +81656,7 @@
       "T39.06.04"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 846
+    "line": 867
   },
   {
     "kind": "task",
@@ -81453,7 +81671,7 @@
       "T39.12.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 856
+    "line": 877
   },
   {
     "kind": "task",
@@ -81468,7 +81686,7 @@
       "T39.13.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 866
+    "line": 887
   },
   {
     "kind": "task",
@@ -81483,7 +81701,7 @@
       "T39.12.03"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 876
+    "line": 897
   },
   {
     "kind": "story",
@@ -81499,7 +81717,7 @@
       "S38.09"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 886
+    "line": 907
   },
   {
     "kind": "task",
@@ -81514,7 +81732,7 @@
       "T39.06.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 898
+    "line": 919
   },
   {
     "kind": "task",
@@ -81529,7 +81747,7 @@
       "T39.13.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 908
+    "line": 929
   },
   {
     "kind": "task",
@@ -81544,7 +81762,7 @@
       "T39.13.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 918
+    "line": 939
   },
   {
     "kind": "story",
@@ -81559,7 +81777,7 @@
       "S39.06"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 928
+    "line": 949
   },
   {
     "kind": "task",
@@ -81574,7 +81792,7 @@
       "T39.06.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 940
+    "line": 961
   },
   {
     "kind": "task",
@@ -81589,7 +81807,7 @@
       "T39.06.03"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 950
+    "line": 971
   },
   {
     "kind": "task",
@@ -81604,7 +81822,7 @@
       "T39.01.05"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 960
+    "line": 981
   },
   {
     "kind": "task",
@@ -81619,7 +81837,7 @@
       "T39.06.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 970
+    "line": 991
   },
   {
     "kind": "task",
@@ -81634,7 +81852,7 @@
       "T01.02.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 980
+    "line": 1001
   },
   {
     "kind": "task",
@@ -81649,7 +81867,7 @@
       "T39.06.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 990
+    "line": 1011
   },
   {
     "kind": "task",
@@ -81664,7 +81882,7 @@
       "T39.06.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1000
+    "line": 1021
   },
   {
     "kind": "story",
@@ -81679,7 +81897,7 @@
       "S39.06"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1010
+    "line": 1031
   },
   {
     "kind": "task",
@@ -81694,7 +81912,7 @@
       "T39.06.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1022
+    "line": 1043
   },
   {
     "kind": "task",
@@ -81709,7 +81927,7 @@
       "T39.15.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1032
+    "line": 1053
   },
   {
     "kind": "task",
@@ -81727,7 +81945,7 @@
       "S39.11"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1042
+    "line": 1063
   },
   {
     "kind": "story",
@@ -81742,14 +81960,14 @@
       "S36.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1052
+    "line": 1073
   },
   {
     "kind": "task",
     "id": "T39.16.01",
     "title": "ScriptedChatClient",
     "parent": "S39.16",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P0",
     "estimate": "M",
@@ -81757,14 +81975,14 @@
       "T36.01.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1064
+    "line": 1085
   },
   {
     "kind": "task",
     "id": "T39.16.02",
     "title": "Function-call loop simulation",
     "parent": "S39.16",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P0",
     "estimate": "S",
@@ -81772,14 +81990,14 @@
       "T39.16.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1074
+    "line": 1095
   },
   {
     "kind": "task",
     "id": "T39.16.03",
     "title": "ScriptedEmbeddingGenerator",
     "parent": "S39.16",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P0",
     "estimate": "S",
@@ -81787,14 +82005,14 @@
       "T39.16.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1084
+    "line": 1105
   },
   {
     "kind": "task",
     "id": "T39.16.04",
     "title": "Recording and replay format",
     "parent": "S39.16",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P0",
     "estimate": "S",
@@ -81802,7 +82020,7 @@
       "T39.16.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1094
+    "line": 1115
   },
   {
     "kind": "story",
@@ -81819,7 +82037,7 @@
       "S39.05"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1104
+    "line": 1125
   },
   {
     "kind": "task",
@@ -81834,7 +82052,7 @@
       "T39.02.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1116
+    "line": 1137
   },
   {
     "kind": "task",
@@ -81849,7 +82067,7 @@
       "T39.17.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1126
+    "line": 1147
   },
   {
     "kind": "task",
@@ -81865,7 +82083,7 @@
       "S39.03"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1136
+    "line": 1157
   },
   {
     "kind": "task",
@@ -81881,7 +82099,7 @@
       "S39.05"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1146
+    "line": 1167
   },
   {
     "kind": "task",
@@ -81896,7 +82114,7 @@
       "T39.17.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1156
+    "line": 1177
   },
   {
     "kind": "story",
@@ -81912,7 +82130,7 @@
       "S39.14"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1166
+    "line": 1187
   },
   {
     "kind": "task",
@@ -81928,7 +82146,7 @@
       "S36.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1178
+    "line": 1199
   },
   {
     "kind": "task",
@@ -81943,7 +82161,7 @@
       "T39.18.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1188
+    "line": 1209
   },
   {
     "kind": "task",
@@ -81958,7 +82176,7 @@
       "T39.18.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1198
+    "line": 1219
   },
   {
     "kind": "story",
@@ -81975,7 +82193,7 @@
       "S39.11"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1208
+    "line": 1229
   },
   {
     "kind": "task",
@@ -81990,7 +82208,7 @@
       "T39.16.04"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1220
+    "line": 1241
   },
   {
     "kind": "task",
@@ -82005,7 +82223,7 @@
       "T39.19.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1230
+    "line": 1251
   },
   {
     "kind": "task",
@@ -82021,7 +82239,7 @@
       "T39.06.06"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1240
+    "line": 1261
   },
   {
     "kind": "task",
@@ -82036,7 +82254,7 @@
       "T39.19.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1250
+    "line": 1271
   },
   {
     "kind": "story",
@@ -82051,7 +82269,7 @@
       "S38.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1260
+    "line": 1281
   },
   {
     "kind": "task",
@@ -82066,7 +82284,7 @@
       "T38.02.06"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1272
+    "line": 1293
   },
   {
     "kind": "task",
@@ -82081,7 +82299,7 @@
       "T39.20.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1282
+    "line": 1303
   },
   {
     "kind": "task",
@@ -82096,7 +82314,7 @@
       "T39.20.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1292
+    "line": 1313
   },
   {
     "kind": "story",
@@ -82112,7 +82330,7 @@
       "S39.16"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1302
+    "line": 1323
   },
   {
     "kind": "task",
@@ -82127,7 +82345,7 @@
       "T39.01.08"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1314
+    "line": 1335
   },
   {
     "kind": "task",
@@ -82142,7 +82360,7 @@
       "T39.01.08"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1324
+    "line": 1345
   },
   {
     "kind": "task",
@@ -82157,7 +82375,7 @@
       "T39.02.03"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1334
+    "line": 1355
   },
   {
     "kind": "task",
@@ -82174,7 +82392,7 @@
       "T39.21.03"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1344
+    "line": 1365
   },
   {
     "kind": "story",
@@ -82190,7 +82408,7 @@
       "S35.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1354
+    "line": 1375
   },
   {
     "kind": "task",
@@ -82205,7 +82423,7 @@
       "T35.02.06"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1366
+    "line": 1387
   },
   {
     "kind": "task",
@@ -82220,7 +82438,7 @@
       "T02.04.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1376
+    "line": 1397
   },
   {
     "kind": "task",
@@ -82235,7 +82453,7 @@
       "T39.01.07"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1386
+    "line": 1407
   },
   {
     "kind": "story",
@@ -82251,7 +82469,7 @@
       "S41.12"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1397
+    "line": 1418
   },
   {
     "kind": "task",
@@ -82267,7 +82485,7 @@
       "T41.12.06"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1409
+    "line": 1430
   },
   {
     "kind": "task",
@@ -82282,7 +82500,7 @@
       "T39.23.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1419
+    "line": 1440
   },
   {
     "kind": "task",
@@ -82298,7 +82516,7 @@
       "T39.17.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1429
+    "line": 1450
   },
   {
     "kind": "epic",
@@ -82820,7 +83038,7 @@
     "id": "T40.06.01",
     "title": "Expression grammar and parser",
     "parent": "S40.06",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "M",
@@ -83206,7 +83424,7 @@
     "id": "T40.10.02",
     "title": "Block-structure parsing",
     "parent": "S40.10",
-    "status": "in-progress",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "L",
@@ -83221,7 +83439,7 @@
     "id": "T40.10.03",
     "title": "Inline parsing",
     "parent": "S40.10",
-    "status": "todo",
+    "status": "in-progress",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "L",
@@ -84414,7 +84632,7 @@
     "id": "T40.22.01",
     "title": "JUMBF boxes",
     "parent": "S40.22",
-    "status": "in-progress",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -84427,7 +84645,7 @@
     "id": "T40.22.02",
     "title": "CBOR encoding",
     "parent": "S40.22",
-    "status": "in-progress",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -84440,7 +84658,7 @@
     "id": "T40.22.03",
     "title": "Manifest model: claims and assertions",
     "parent": "S40.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -84456,7 +84674,7 @@
     "id": "T40.22.04",
     "title": "COSE signing through IProvenanceSigner",
     "parent": "S40.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -84471,7 +84689,7 @@
     "id": "T40.22.05",
     "title": "Hard binding and timestamps",
     "parent": "S40.22",
-    "status": "todo",
+    "status": "review",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",

@@ -167,6 +167,16 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Done when: The source groups of spec 36 §3.3 exist, malformed and hostile groups are populated from E05's bomb generator and E06's damaged archives, and the `m0-smoke` and `m1-roundtrip` subsets list their first members.
 - Tests: Manifest validation and a subset-membership test asserting that `m1-roundtrip` contains no malformed or hostile files.
 
+#### T36.02.09 — Hostile corpus files only in the private store and sandboxed jobs
+
+- Status: todo
+- Estimate: S
+- Depends on: T36.02.02, T02.03.03
+- Spec: FR-TST-500
+- Files: tools/PowerSharp.Eng/Workflows/HostileCorpusRules.cs, tests/PowerSharp.Eng.Tests/Workflows/HostileCorpusJobTests.cs
+- Done when: Hostile corpus files and fuzz findings exist only in the private artifact store (never committed, never attached to public issues or public artifacts), and the workflow lint fails any job that fetches them unless that job runs without network access (its steps run in a container started with no network) and without the `secrets` context.
+- Tests: tests/PowerSharp.Eng.Tests/Workflows/HostileCorpusJobTests.cs with fixture workflows: a hostile fetch in a job with secrets, a hostile fetch in a job with network access, an upload of a finding to a public artifact, and a compliant job (accepted).
+
 ### S36.03 — Round-trip conformance harness
 
 - Status: todo
@@ -468,6 +478,17 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Files: fuzz/regressions/README.md, fuzz/PowerSharp.Fuzz/Seeds/SeedBuilder.cs, tests/PowerSharp.Conformance/Fuzz/FuzzRegressionTests.cs
 - Done when: Inputs under `fuzz/regressions/<target>/` run in the PR suite for their targets, and seed corpora are built per target from small corpus files, extracted parts and builder output, minimized for size.
 - Tests: The regression test class and a seed-builder test.
+
+#### T36.06.09 — Untrusted limits and operating-system limits for fuzz and hostile-file jobs
+
+- Status: todo
+- Milestone: M1
+- Estimate: S
+- Depends on: T36.06.03
+- Spec: FR-TST-501
+- Files: fuzz/PowerSharp.Fuzz/Workers/WorkerLimits.cs, fuzz/PowerSharp.Fuzz.Tests/WorkerLimitTests.cs
+- Done when: Every fuzz worker and every job that opens hostile files runs the library with `ResourceLimits.Untrusted` and starts its worker process under an operating-system memory limit and a time limit (job objects on Windows, `RLIMIT_AS` or cgroups on Linux, `setrlimit` on macOS where available); a worker that exceeds either is killed and restarted, and the input is recorded.
+- Tests: fuzz/PowerSharp.Fuzz.Tests/WorkerLimitTests.cs with planted targets that allocate past the memory limit and loop past the time limit (each killed and recorded) and a check that the worker's `ResourceLimits` equal `Untrusted`.
 
 ### S36.07 — Rasterizer parity harness
 

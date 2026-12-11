@@ -114,6 +114,26 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 - Done when: `CopyRawEntry` (public, `[EditorBrowsable(Advanced)]`) copies an entry opened with `ZipReader.OpenRawEntry` from another archive, writing its compressed data with method, CRC and sizes unchanged after a single CRC verification of unverified entries and adding Zip64 fields only when the destination offset needs them; a CI test writes a fixed archive set on every Tier 1 RID and compares hashes with the golden file.
 - Tests: tests/PowerSharp.Packaging.Tests/Zip/RawCopyTests.cs (copied entries byte-equal to the source, corrupted source CRC detected) and tests/PowerSharp.Packaging.Tests/Zip/Determinism/ZipDeterminismTests.cs.
 
+#### T06.01.09 — Package limits before allocation
+
+- Status: todo
+- Estimate: S
+- Depends on: T06.01.04
+- Spec: FR-PKG-520..522, FR-PKG-527
+- Files: src/PowerSharp.Packaging/Zip/ZipLimitChecks.cs, src/PowerSharp.Packaging/Zip/ZipReader.cs
+- Done when: `MaxInputBytes` is checked against the source length (or the spooled length of a non-seekable source) before the pre-scan reads anything, `MaxPackageEntries` before any per-entry allocation (the ZIP side of FR-PKG-521; the CFB directory and flat OPC sides are covered by S06.04 and T06.05.01), and `MaxEntryUncompressedBytes`, `MaxTotalUncompressedBytes` and `MaxCompressionRatio` on decompressed output through `DecompressionMonitorStream`; every failure names the entry in the exception location and leaves the process and the caches usable.
+- Tests: tests/PowerSharp.Packaging.Tests/Zip/PackageLimitsTests.cs with builder-made hostile archives under the `Untrusted` preset: input over the limit, an end record that declares more entries than the limit, a bomb over the ratio, an entry over its size limit and a total over its limit, each asserting the limit ID, the entry name and that a following load succeeds.
+
+#### T06.01.10 — Entry names never reach the file system
+
+- Status: todo
+- Estimate: S
+- Depends on: T06.01.03
+- Spec: FR-PKG-036, NFR-NFR-172
+- Files: tests/PowerSharp.Packaging.Tests/Zip/EntryNameSafetyTests.cs
+- Done when: No public member of `PowerSharp.Packaging` creates, opens or writes a file or directory from an entry name or a part name, and an extraction helper, if one is ever added, is required by the test to map names through `PartName` and to reject results outside the target directory.
+- Tests: tests/PowerSharp.Packaging.Tests/Zip/EntryNameSafetyTests.cs reflects over the public surface of the assembly for file-system-writing members and feeds hostile names (`../x`, absolute and drive paths, backslashes, NUL, reserved device names) through the entry-validity check of T06.01.03, asserting that they are ignored with PS0613 and never reach a path API.
+
 ### S06.02 — OPC part names, content types and relationships
 
 - Status: todo
@@ -206,6 +226,17 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 - Files: src/PowerSharp.Packaging/Opc/PackageThumbnail.cs, src/PowerSharp.Packaging/Opc/PackageSignatureInfo.cs
 - Done when: The thumbnail part is found, read and replaceable (created at `/docProps/thumbnail.jpeg` when absent); the signature origin, signature and certificate parts are recognized into `PackageSignatureInfo` with the signed part list, and a hook reports to chapter 32's policy when signed content changes.
 - Tests: tests/PowerSharp.Packaging.Tests/Opc/ThumbnailSignatureTests.cs with a builder-made signed package (structure only) and a package without a thumbnail.
+
+#### T06.02.09 — Sniffer use for missing and contradicting content types
+
+- Status: todo
+- Milestone: M1
+- Estimate: S
+- Depends on: T06.02.04, T06.06.05
+- Spec: FR-PKG-422, FR-PKG-132
+- Files: src/PowerSharp.Packaging/Opc/ContentTypeSniffing.cs, src/PowerSharp.Packaging/Opc/ContentTypes.cs
+- Done when: A part without a declared content type gets one inferred from the media sniffer, then from the extension table (PS0623), and a part whose declared content type contradicts its signature is reported with PS0681; the declared type is never changed and readers still parse by their own validation.
+- Tests: tests/PowerSharp.Packaging.Tests/Opc/ContentTypeSniffingTests.cs with a PNG part declared as `image/jpeg`, a part with no type and no known extension, a part whose bytes the sniffer does not know (no PS0681), and an assertion that saving writes the declared type unchanged.
 
 ### S06.03 — Markup compatibility processing and Strict/Transitional mapping
 
@@ -538,6 +569,16 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 - Done when: When reading fails on a forbidden character and recovery is enabled, the part is re-read with character checking off through a filter that replaces forbidden characters in text and attribute values with U+FFFD, reporting PS0692 with the count.
 - Tests: tests/PowerSharp.Packaging.Tests/Xml/InvalidCharacterRecoveryTests.cs (U+0001 in text and in an attribute, recovery off fails with `CorruptDocumentException`).
 
+#### T06.06.09 — Safe XML attack test suite
+
+- Status: todo
+- Estimate: S
+- Depends on: T06.06.06, T06.06.08
+- Spec: TR-PKG-014, NFR-NFR-171
+- Files: tests/PowerSharp.Packaging.Tests/Xml/XmlAttackTests.cs, tests/PowerSharp.Packaging.Tests/Xml/XmlAttackFixtures.cs
+- Done when: The suite shows that a DOCTYPE with an internal or external subset, an external entity (file and http targets), a billion-laughs and a quadratic-blow-up payload, nesting beyond `MaxXmlDepth`, too many attributes and over-long names or values are rejected with the limit or XML error and never read a file or open a connection, and that invalid-character recovery still works on benign input.
+- Tests: tests/PowerSharp.Packaging.Tests/Xml/XmlAttackTests.cs; the external-entity payloads point at a canary file and a loopback listener and the test asserts that neither was touched.
+
 ### S06.07 — ZIP recovery
 
 - Status: todo
@@ -734,6 +775,16 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 - Files: src/PowerSharp.Packaging/Opc/InterleavedParts.cs
 - Done when: Piece items are reassembled into parts when complete and ignored with PS0637 otherwise; growth-hint padding is ignored and never written.
 - Tests: tests/PowerSharp.Packaging.Tests/Opc/InterleavedPartTests.cs (three pieces in shuffled item order, a missing piece, two last pieces).
+
+#### T06.09.08 — Nested packages only on request
+
+- Status: todo
+- Estimate: S
+- Depends on: T06.09.01
+- Spec: FR-PKG-037, FR-PKG-526
+- Files: src/PowerSharp.Packaging/Opc/NestedPackageOpener.cs, src/PowerSharp.Packaging/Opc/OpcPackage.Nested.cs
+- Done when: Opening a package never opens a package nested in a part (embedded presentation, OLE package, CFB stream); a caller opens one explicitly through the opener, which carries the current nesting depth and fails with the `MaxEmbeddedPackageDepth` limit when a nested package exceeds it.
+- Tests: tests/PowerSharp.Packaging.Tests/Opc/NestedPackageTests.cs: a deck with embedded packages loads with zero nested reads (a counting source proves it), explicit opens succeed up to the depth limit, and a package that embeds itself fails at the limit with the limit ID and the part name.
 
 ### S06.10 — Package inspection
 

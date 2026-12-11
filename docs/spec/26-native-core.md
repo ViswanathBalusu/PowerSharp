@@ -418,7 +418,7 @@ The native core adds no operations, `DeckView` fields, refs or lint rules: it ch
 
 ## 13. Open questions
 
-1. `panic = "abort"` (02 §6) terminates the host process if a panic slips through. Proposed: keep abort, enforce the no-panic lints and fuzzing, and revisit with `catch_unwind` at the ABI boundary if fuzzing finds panics. Lead decides. Tracked as D-118.
+1. `panic = "abort"` (02 §6) terminates the host process if a panic slips through. In a shared server (the agent server and the MCP server, threat model gap G-09) one hostile deck could then end every session, and the managed fallback cannot catch an abort. Proposed: keep abort, enforce the no-panic lints and fuzzing, and revisit with `catch_unwind` at the ABI boundary if fuzzing finds panics; before the native gate (NFR-NFR-280) also decide whether server hosts get an optional out-of-process renderer or stay on the managed backend. Lead decides. Tracked as D-118.
 2. tvOS targets need a Rust target tier that ships the standard library, or `-Zbuild-std` on a pinned nightly. E26 decides when the tvOS build is set up.
 3. Whether native image decoding (FR-NAT-071) is worth its complexity. Proposed: no for 1.0. Owner decides with benchmark data. Tracked as D-063.
 4. WebAssembly threads and SIMD for the browser build. Proposed: single-threaded `simd128` build at P3. Owner decides. Tracked as D-064.
@@ -427,3 +427,4 @@ The native core adds no operations, `DeckView` fields, refs or lint rules: it ch
 7. One package with all RIDs or per-RID packages for size. Proposed: one package until it exceeds 50 MB. Owner decides. Tracked as D-065.
 8. Gate thresholds for Tier 2 and Tier 3 RIDs without dedicated benchmark runners. Proposed: stay opt-in. Lead decides. Tracked as D-119.
 9. How `psr_abi_version()` reports `PS_ABI_MAJOR` and `PS_ABI_MINOR`. The placeholder crate (T02.07.01) returns `(major << 16) | minor`. Proposed: keep that packing and state it in §3.2 and `AbiVersionTests`. E26 decides in S26.01.
+10. Native library probing and integrity (threat model gap G-08). FR-NAT-091 probes the caller's path, the application directory, `runtimes/<rid>/native` and the default probing paths, and nothing verifies the library that is loaded, so a planted library in a writable directory could be loaded. Proposed: restrict default probing to the assembly's own directory and the `runtimes/<rid>/native` asset (never the current directory or `PATH`), keep the caller's explicit path first, and optionally check the library's SHA-256 against a value stored in the package. Lead decides. Tracked as D-142.

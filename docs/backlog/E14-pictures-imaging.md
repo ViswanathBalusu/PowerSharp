@@ -199,6 +199,16 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 - Done when: `Auto` selects palette, gray, gray+alpha, RGB or RGBA losslessly; the adaptive filter heuristic picks per row; chunks are written in the order IHDR, sRGB/iCCP, pHYs, PLTE, tRNS, IDAT (256 KiB), IEND with no time or text chunks; output is byte-identical across runs.
 - Tests: tests/PowerSharp.Imaging.Tests/Codecs/Png/PngEncoderTests.cs round-trips PngSuite through encode and decode, asserts chosen modes for synthetic images, chunk order, and golden byte hashes per runtime version.
 
+#### T14.02.08 — Imaging isolation architecture test
+
+- Status: todo
+- Estimate: XS
+- Depends on: T14.02.02
+- Spec: FR-IMG-705, NFR-NFR-175
+- Files: tests/PowerSharp.Architecture.Tests/ImagingIsolationTests.cs
+- Done when: A test fails when any imaging assembly (`PowerSharp.Imaging` and the codec and interpreter code under it) references file, socket, HTTP or process APIs; external content reaches imaging code only through `IResourceResolver`.
+- Tests: tests/PowerSharp.Architecture.Tests/ImagingIsolationTests.cs scans the referenced members of the imaging assemblies against a deny list (`File`, `FileStream`, `Directory`, `System.Net.*`, `Process`) and includes a fixture assembly with one violation to prove that the test can fail.
+
 ### S14.03 — JPEG codec
 
 - Status: todo
@@ -1769,6 +1779,16 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 - Files: tests/PowerSharp.Integration.Tests/Pictures/PowerPointOpenTests.cs
 - Done when: Decks with API-inserted raster, SVG (generated fallback), linked and placeholder pictures open in PowerPoint on the Windows reference runner without a repair prompt.
 - Tests: tests/PowerSharp.Integration.Tests/Pictures/PowerPointOpenTests.cs, run manually or by the Windows runner job, records the result.
+
+#### T14.25.05 — Undecodable images survive a round trip
+
+- Status: todo
+- Estimate: S
+- Depends on: T14.25.02
+- Spec: FR-IMG-706, TR-IMG-014
+- Files: tests/PowerSharp.Conformance/Pictures/UndecodableImageRoundTripTests.cs
+- Done when: Pictures whose bytes no registered decoder accepts (unknown format, truncated, corrupt, a codec that is not built in) load without failing the document, are reported with a diagnostic, and are written back with their original bytes and content type unchanged.
+- Tests: tests/PowerSharp.Conformance/Pictures/UndecodableImageRoundTripTests.cs with decks that hold an unknown binary blob, a truncated PNG and a JPEG with a corrupt scan; each image part is byte-identical after a load and save, and an edit elsewhere in the deck does not touch it.
 
 ### S14.26 — Imaging visual and conformance tests
 

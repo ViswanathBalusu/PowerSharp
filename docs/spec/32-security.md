@@ -565,4 +565,5 @@ Security operations handle secrets and trust, so they follow three rules: secret
 5. Default `EncryptDocumentProperties` for PPT. Proposed default: true (matches PowerPoint). Owner confirms. Tracked as D-124.
 6. Deterministic ECDSA (RFC 6979) for reproducible signatures, if the platform offers it. Proposed default: not required; tests verify instead of comparing bytes. API review decides.
 7. Certificate-based agile encryption and PPT signing (P3). Owner decides whether they enter 1.0. Tracked as D-083.
+8. Approval default for destructive security operations (threat model gap G-05). FR-SEC-303 requires approval only "when an `IApprovalHandler` is configured", so a host without a handler removes passwords, labels and signatures unapproved. Proposed: the same rule as the MCP server ([39](39-ai-services-mcp.md) §10 question 7): on network-facing hosts, deny destructive operations unless the deployer configures an approver. Owner decides. Tracked as D-140.
 

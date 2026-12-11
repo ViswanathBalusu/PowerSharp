@@ -373,6 +373,16 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 - Done when: The sample (outside the library) resolves http and https with `HttpClient`, denies loopback, link-local, private and multicast addresses after DNS resolution (connect callback), limits redirects, sets timeouts and size caps and sends no credentials; a test asserts that library assemblies reference no `System.Net.Http` types.
 - Tests: samples/Resources/HttpResolver.Tests/HttpResolverTests.cs against a local listener and blocked addresses; tests/PowerSharp.Architecture.Tests/NoHttpClientTests.cs.
 
+#### T05.04.08 — Resource diagnostics carry no contents
+
+- Status: todo
+- Estimate: S
+- Depends on: T05.04.04, T05.04.05
+- Spec: FR-DIA-267, FR-DIA-007
+- Files: src/PowerSharp/Resources/ResourceDiagnostics.cs, src/PowerSharp/Resources/ResourceResolutionService.cs
+- Done when: Every diagnostic that the resolution service and the built-in resolvers produce names the target as written, truncated per FR-DIA-007, and nothing else about the resource: no file contents, no resolver exception message (only the exception type name) and no resolved absolute path.
+- Tests: tests/PowerSharp.Tests/Resources/ResourceDiagnosticsPrivacyTests.cs with a resolver that throws an exception whose message holds a marker and a file-system root that holds marker contents; the markers appear in no diagnostic, exception message or exception data, and a target over the truncation length is cut.
+
 ### S05.05 — Source and stream access
 
 - Status: todo

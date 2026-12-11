@@ -603,6 +603,27 @@
 - Done when: Every file-touching tool is exercised with escape attempts and over-limit inputs.
 - Tests: The suite itself.
 
+#### T39.07.05 — Security conformance of the MCP server
+
+- Status: todo
+- Estimate: S
+- Depends on: T39.05.06, T39.07.04
+- Spec: NFR-NFR-179, FR-AIS-132
+- Files: tests/PowerSharp.Mcp.Tests/Security/McpSecurityConformanceTests.cs
+- Done when: One end-to-end suite shows that the server meets the transport, authorization, sandbox and limit rows of spec 39 together: HTTP bound to a non-loopback address without authorization fails at start-up, a request without a valid token, with a wrong audience or without the scope of its tool group is refused, escape attempts and over-limit inputs fail, and deck handles carry at least 128 bits drawn from `RandomNumberGenerator`, never resolving for another principal.
+- Tests: tests/PowerSharp.Mcp.Tests/Security/McpSecurityConformanceTests.cs against a started server on both transports with two principals; an architecture assertion that handle creation calls `RandomNumberGenerator` and no other random source, and that a handle decodes to at least 16 bytes.
+
+#### T39.07.06 — Opt-in audit log of applied operations
+
+- Status: todo
+- Priority: P2
+- Estimate: S
+- Depends on: T39.07.03, T39.01.05
+- Spec: NFR-NFR-180
+- Files: src/PowerSharp.Mcp/Hosting/AuditLog.cs, src/PowerSharp.Mcp/Hosting/McpAuditOptions.cs
+- Done when: When the host enables it (an `--audit-log <file>` option in the host configuration only; the option name is confirmed in API review), the server appends one JSON line per applied tool call with the session ID, the time from `TimeProvider`, the tool, a SHA-256 hash of each applied operation and the outcome; the log never contains document text, file contents, tokens or absolute paths, and the server writes nothing when the option is off.
+- Tests: tests/PowerSharp.Mcp.Tests/Server/AuditLogTests.cs: off by default, one line per call with the listed fields, a denied approval logged as denied, marker text from the deck and a marker token absent from the log, and the same hash for the same operation.
+
 ### S39.08 — Distribution: library, dotnet tool and NativeAOT binaries
 
 - Status: todo

@@ -547,4 +547,5 @@ The CLI is the human counterpart of the chapter 39 tools and uses the same engin
 3. Whether the CLI may ship ECMA-376 schema files for `validate --schema` (license review of the schema files). Decides: owner. Tracked as D-087.
 4. Whether `merge` and `compress` CLI commands ship in 1.0 (proposed: yes, as P2). Decides: owner. Tracked as D-088.
 5. Default text arrangement for `inspect --text` and tools: `DocumentOrder` (proposed, matches the file) or `ReadingOrder`. Decides: API review.
+6. Links and junctions in directory batch conversion (threat model gap G-19). `convert` with `--recursive` and the batch API do not say how symbolic links, junctions and other reparse points inside the input directory are handled, so a link can lead a batch outside the input root or into a cycle. Proposed: do not follow links that resolve outside the input root, detect cycles, report each skipped link as a diagnostic, and offer an explicit option that follows links inside the root only. Decides: E34.
 

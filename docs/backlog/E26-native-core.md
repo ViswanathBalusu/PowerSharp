@@ -1094,6 +1094,16 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Done when: `cargo xtask test` regenerates `native/UNSAFE.md` (every `unsafe` block and `unsafe fn` with crate, file, line and its `SAFETY:` text) and fails when the committed file is stale or a block lacks its comment, so each new block is reviewed in its pull request; the release workflow fails unless the nightly fuzz job passed for the release's native source commit (FR-NAT-032).
 - Tests: Unit tests in native/xtask/src/unsafe_report.rs over fixture sources (a block with and without a comment, `unsafe` inside a string literal); a dry-run release on a commit without a clean fuzz record fails (link recorded).
 
+#### T26.14.07 — ABI tests under the sanitizers of NFR-NFR-178
+
+- Status: todo
+- Estimate: S
+- Depends on: T26.14.04, T26.14.05
+- Spec: NFR-NFR-178, TR-NAT-006
+- Files: .github/workflows/native.yml, native/xtask/src/sanitize.rs, native/docs/sanitizers.md
+- Done when: The C ABI tests (the Rust integration tests and the managed binding tests of S26.04) run on linux-x64 under AddressSanitizer, and the undefined-behaviour check is run by Miri for every crate with `unsafe` code (rustc has no UndefinedBehaviorSanitizer runtime), so that `native/docs/sanitizers.md` names the tool that satisfies each half of NFR-NFR-178 and TR-NAT-006 and the release workflow fails when either run is missing for the release commit.
+- Tests: A dispatched run is green and its link is recorded; a branch with a planted out-of-bounds read in an ABI test fails the AddressSanitizer job (link recorded); a dry-run release without the sanitizer record fails.
+
 ### S26.15 — Enablement gate
 
 - Status: todo
