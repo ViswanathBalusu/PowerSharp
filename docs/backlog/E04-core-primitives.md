@@ -418,7 +418,7 @@
 
 #### T04.05.07 — Hex colors, GUIDs, date-times and binary encodings
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T04.05.01, T04.03.01
 - Spec: FR-CORE-280..284, SR-CORE-047
