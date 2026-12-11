@@ -243,7 +243,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.04.01 — Comment authors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T07.01.06
 - Spec: FR-DOM-160..162
@@ -469,7 +469,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.07.01 — Hyperlink record and factories
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T07.01.01
 - Spec: FR-DOM-220..222, FR-DOM-226
@@ -541,7 +541,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.08.01 — View properties
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T07.01.02
 - Spec: FR-DOM-240..244
@@ -561,7 +561,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.08.03 — Slide show settings
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T07.01.02, S04.03
 - Spec: FR-DOM-260, FR-DOM-261, FR-DOM-267
@@ -581,7 +581,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.08.05 — Print, photo album and kinsoku settings
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: XS
 - Depends on: T07.01.02
 - Spec: FR-DOM-264..266

@@ -149,7 +149,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.02.03 — ResourceBudget checks and charges
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T05.02.02, T05.01.03, T01.08.02
 - Spec: FR-DIA-160, FR-DIA-161, FR-DIA-167
@@ -199,7 +199,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.02.08 — Limits reference documentation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.02.02
 - Spec: FR-DIA-137, FR-DIA-138, FR-DIA-139
@@ -272,7 +272,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.03.06 — Percentage progress adapter
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: XS
 - Depends on: T05.03.02
 - Spec: FR-DIA-216
@@ -575,7 +575,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.08.03 — Logging bridge documentation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.08.02
 - Spec: IR-DIA-004
