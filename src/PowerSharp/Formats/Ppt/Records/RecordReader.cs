@@ -133,6 +133,27 @@ internal sealed class RecordReader
         return new RecordWalk(this, container.BodyOffset, container.EndOffset, container.Depth + 1);
     }
 
+    /// <summary>
+    /// Reads the record header at an offset that the file stores (<c>offsetToCurrentEdit</c>, <c>offsetLastEdit</c>, a persist directory
+    /// entry) without walking to it: nothing is counted against <see cref="PptLimits.MaxRecordCount"/> and nothing is reported, so a caller
+    /// can check that a record of the type it expects starts there before it walks the record (FR-PPT-020, FR-PPT-023).
+    /// </summary>
+    /// <param name="offset">The offset of the header from the start of the source.</param>
+    /// <param name="header">The decoded header, or <see langword="default"/> when the method returns <see langword="false"/>.</param>
+    /// <returns><see langword="true"/> when all 8 bytes of the header lie inside the source.</returns>
+    internal bool TryPeekHeader(long offset, out RecordHeader header)
+    {
+        if (offset < 0 || offset > _source.Length - RecordHeader.Size)
+        {
+            header = default;
+            return false;
+        }
+
+        Span<byte> buffer = stackalloc byte[RecordHeader.Size];
+        _source.Slice(offset, RecordHeader.Size).CopyTo(buffer);
+        return RecordHeader.TryRead(buffer, out header);
+    }
+
     /// <summary>Gets the body of a record: the slice of the source that lies inside its parent.</summary>
     /// <param name="record">A record returned by a walk of this reader.</param>
     /// <returns>The body, without copying.</returns>
