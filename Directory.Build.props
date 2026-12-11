@@ -69,6 +69,9 @@
     <IsPackable>true</IsPackable>
   </PropertyGroup>
 
+  <!-- Package metadata of the packable projects (FR-PLT-042, T02.06.01). -->
+  <Import Project="$(PowerSharpEngDir)Packaging.props" Condition="'$(IsPackable)' == 'true'" />
+
   <!-- CI: reproducible output and locked restore. -->
   <PropertyGroup Condition="'$(CI)' == 'true'">
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>

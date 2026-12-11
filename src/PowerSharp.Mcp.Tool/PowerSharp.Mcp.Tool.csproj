@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <Description>The powersharp-mcp .NET tool, an MCP server for PowerSharp.</Description>
+    <PackageTags>powersharp;mcp;model-context-protocol;dotnet-tool;ai;agents</PackageTags>
     <OutputType>Exe</OutputType>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>powersharp-mcp</ToolCommandName>

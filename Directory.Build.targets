@@ -5,6 +5,7 @@
     real project that breaks a rule fails before anything compiles.
   -->
   <Import Project="$(PowerSharpEngDir)LockedRestore.targets" />
+  <Import Project="$(PowerSharpEngDir)Packaging.targets" />
 
   <Target Name="PowerSharpCheckProjectPolicy">
     <PropertyGroup>

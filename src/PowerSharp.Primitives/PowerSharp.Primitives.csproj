@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <Description>Units, geometry, color, diagnostics, limits, blob store and other shared primitives of PowerSharp.</Description>
+    <PackageTags>powersharp;primitives;geometry;color;units;diagnostics</PackageTags>
   </PropertyGroup>
 
 </Project>

@@ -1,0 +1,31 @@
+<Project>
+  <!--
+    NuGet package metadata shared by every packable project (spec 02 section 7, FR-PLT-042, T02.06.01).
+    Directory.Build.props imports this file for projects whose IsPackable is true, after the project kind and the
+    packable-project list are known. Eng/Packaging.targets adds the files (README, icon, LICENSE and notices) and
+    checks that every required property is set before the nuspec is generated.
+
+    Each project sets its own Description and PackageTags; README.md sits next to its project file.
+  -->
+
+  <PropertyGroup>
+    <!--
+      TODO(owner): PLACEHOLDER. The repository has no remote yet. Replace this default with the real repository
+      URL, or pass -p:PowerSharpRepositoryUrl=... (or set an environment variable of that name) in the release
+      workflow. It feeds RepositoryUrl, PackageProjectUrl and, later, SourceLink (T02.06.02).
+    -->
+    <PowerSharpRepositoryUrl Condition="'$(PowerSharpRepositoryUrl)' == ''">https://github.com/REPLACE-WITH-OWNER/PowerSharp</PowerSharpRepositoryUrl>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Authors>PowerSharp contributors</Authors>
+    <Copyright>Copyright (c) 2026 PowerSharp contributors</Copyright>
+    <PackageProjectUrl>$(PowerSharpRepositoryUrl)</PackageProjectUrl>
+    <RepositoryUrl>$(PowerSharpRepositoryUrl)</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <PackageIcon>package-icon.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+</Project>

@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <Description>Bindings to the optional Rust rendering core of PowerSharp.</Description>
+    <PackageTags>powersharp;rendering;native;rust;performance</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

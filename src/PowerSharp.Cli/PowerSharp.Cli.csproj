@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <Description>The powersharp .NET tool: convert, inspect, render, validate, describe, apply and lint presentations.</Description>
+    <PackageTags>powersharp;cli;dotnet-tool;convert;presentation;pptx;pdf</PackageTags>
     <OutputType>Exe</OutputType>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>powersharp</ToolCommandName>

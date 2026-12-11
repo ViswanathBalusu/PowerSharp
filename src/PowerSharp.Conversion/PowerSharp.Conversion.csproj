@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <Description>One-call conversion, merge, compress and format dispatch for PowerSharp.</Description>
+    <PackageTags>powersharp;conversion;merge;compress;pdf;pptx;presentation</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

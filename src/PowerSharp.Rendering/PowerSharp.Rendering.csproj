@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <Description>Scene construction, managed rasterizer, raster outputs and the export types shared by every exporter of PowerSharp.</Description>
+    <PackageTags>powersharp;rendering;raster;thumbnail;slide-image;png</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

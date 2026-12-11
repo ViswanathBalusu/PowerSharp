@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <Description>Font parsing, substitution, Unicode algorithms, OpenType shaping and paragraph layout of PowerSharp.</Description>
+    <PackageTags>powersharp;fonts;opentype;unicode;text-layout;shaping</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

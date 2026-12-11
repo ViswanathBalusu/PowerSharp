@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <Description>MCP server library for PowerSharp.</Description>
+    <PackageTags>powersharp;mcp;model-context-protocol;ai;agents;server</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

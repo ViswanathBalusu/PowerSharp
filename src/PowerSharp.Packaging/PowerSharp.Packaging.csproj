@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <Description>ZIP and OPC packages, compound files, markup compatibility and safe XML factories of PowerSharp.</Description>
+    <PackageTags>powersharp;opc;zip;compound-file;xml;ooxml</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

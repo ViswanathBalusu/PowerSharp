@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <Description>Meta-package that references the PowerSharp library packages.</Description>
+    <PackageTags>powersharp;meta-package;presentation;pptx;pdf</PackageTags>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <NoWarn>$(NoWarn);NU5128</NoWarn>
   </PropertyGroup>

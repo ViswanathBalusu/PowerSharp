@@ -1,0 +1,60 @@
+<Project>
+  <!--
+    Package contents and metadata checks of every packable project (spec 02 section 7, FR-PLT-042, T02.06.01).
+    Directory.Build.targets imports this file. Everything here applies only when IsPackable is true.
+
+    Files packed at the package root: README.md of the project (PackageReadmeFile), the icon, LICENSE and
+    THIRD-PARTY-NOTICES.md of the repository.
+  -->
+
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <!-- README.md is already a None item through the default globs; mark it for the package. -->
+    <None Update="README.md" Pack="true" PackagePath="/" />
+    <None Include="$(PowerSharpEngDir)package-icon.png" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="$(PowerSharpRepoRoot)LICENSE" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="$(PowerSharpRepoRoot)THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+
+  <!--
+    PSPACK001: a required package property is empty. PSPACK002: a required package file is missing.
+    The properties are the list of FR-PLT-042. The SDK fills an empty Description with a placeholder text,
+    which counts as missing too.
+  -->
+  <Target Name="PowerSharpCheckPackageMetadata"
+          BeforeTargets="GenerateNuspec"
+          Condition="'$(IsPackable)' == 'true'">
+    <ItemGroup>
+      <_PowerSharpRequiredPackageProperty Include="PackageId" Value="$(PackageId)" />
+      <_PowerSharpRequiredPackageProperty Include="Authors" Value="$(Authors)" />
+      <_PowerSharpRequiredPackageProperty Include="Description" Value="$(Description)" />
+      <_PowerSharpRequiredPackageProperty Include="PackageTags" Value="$(PackageTags)" />
+      <_PowerSharpRequiredPackageProperty Include="PackageProjectUrl" Value="$(PackageProjectUrl)" />
+      <_PowerSharpRequiredPackageProperty Include="RepositoryUrl" Value="$(RepositoryUrl)" />
+      <_PowerSharpRequiredPackageProperty Include="PackageLicenseExpression" Value="$(PackageLicenseExpression)" />
+      <_PowerSharpRequiredPackageProperty Include="PackageReadmeFile" Value="$(PackageReadmeFile)" />
+      <_PowerSharpRequiredPackageProperty Include="PackageIcon" Value="$(PackageIcon)" />
+      <_PowerSharpMissingPackageProperty Include="@(_PowerSharpRequiredPackageProperty)"
+                                         Condition="'%(Value)' == '' or ('%(Identity)' == 'Description' and '%(Value)' == 'Package Description')" />
+    </ItemGroup>
+
+    <Error Condition="'@(_PowerSharpMissingPackageProperty)' != ''"
+           Code="PSPACK001"
+           Text="$(MSBuildProjectName): missing %(_PowerSharpMissingPackageProperty.Identity) (spec 02 section 7, FR-PLT-042)." />
+    <Error Condition="'$(PackageLicenseExpression)' != 'MIT'"
+           Code="PSPACK001"
+           Text="$(MSBuildProjectName): PackageLicenseExpression must be MIT, not '$(PackageLicenseExpression)' (ADR-0009, FR-PLT-042)." />
+
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)/$(PackageReadmeFile)')"
+           Code="PSPACK002"
+           Text="$(MSBuildProjectName): missing file $(PackageReadmeFile) next to the project file (FR-PLT-042)." />
+    <Error Condition="!Exists('$(PowerSharpEngDir)$(PackageIcon)')"
+           Code="PSPACK002"
+           Text="$(MSBuildProjectName): missing icon file eng/$(PackageIcon) (FR-PLT-042)." />
+    <Error Condition="!Exists('$(PowerSharpRepoRoot)LICENSE')"
+           Code="PSPACK002"
+           Text="$(MSBuildProjectName): missing LICENSE at the repository root (FR-PLT-042)." />
+    <Error Condition="!Exists('$(PowerSharpRepoRoot)THIRD-PARTY-NOTICES.md')"
+           Code="PSPACK002"
+           Text="$(MSBuildProjectName): missing THIRD-PARTY-NOTICES.md at the repository root (FR-PLT-042)." />
+  </Target>
+</Project>

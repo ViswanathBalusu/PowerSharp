@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <Description>SVG and EMF writers for PowerSharp.</Description>
+    <PackageTags>powersharp;svg;emf;export;vector;presentation</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <Description>Roslyn incremental source generator for typed templates; build-time only.</Description>
+    <PackageTags>powersharp;source-generator;roslyn;templates;analyzer</PackageTags>
   </PropertyGroup>
 
 </Project>

@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <Description>HTML subset parser and HTML-to-text-frame conversion for PowerSharp.</Description>
+    <PackageTags>powersharp;html;import;presentation</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

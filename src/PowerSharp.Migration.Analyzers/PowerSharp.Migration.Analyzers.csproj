@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <Description>Roslyn analyzers and code fixes for code migrating from Aspose.Slides; build-time only.</Description>
+    <PackageTags>powersharp;roslyn;analyzer;code-fix;migration</PackageTags>
   </PropertyGroup>
 
 </Project>

@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <Description>Display list, path model, stroker, paints and effect descriptors of PowerSharp.</Description>
+    <PackageTags>powersharp;graphics;display-list;vector;path;rendering</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

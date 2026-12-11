@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <Description>Exact model tokenizers for token budgets in PowerSharp.</Description>
+    <PackageTags>powersharp;ai;tokenizer;tokens;llm</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>
