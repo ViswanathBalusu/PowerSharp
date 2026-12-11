@@ -14,6 +14,23 @@ PowerSharp.Primitives.Angle.ToString(string? format, System.IFormatProvider? for
 PowerSharp.Primitives.Angle.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 PowerSharp.Primitives.Angle.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 PowerSharp.Primitives.Angle.Units.get -> int
+PowerSharp.Primitives.Blobs.BlobId
+PowerSharp.Primitives.Blobs.BlobId.BlobId() -> void
+PowerSharp.Primitives.Blobs.BlobId.BlobId(System.ReadOnlySpan<byte> digest) -> void
+PowerSharp.Primitives.Blobs.BlobId.CompareTo(PowerSharp.Primitives.Blobs.BlobId other) -> int
+PowerSharp.Primitives.Blobs.BlobId.CopyTo(System.Span<byte> destination) -> void
+PowerSharp.Primitives.Blobs.BlobId.Equals(PowerSharp.Primitives.Blobs.BlobId other) -> bool
+PowerSharp.Primitives.Blobs.BlobId.HasHexPrefix(System.ReadOnlySpan<char> prefix) -> bool
+PowerSharp.Primitives.Blobs.BlobId.IsDefault.get -> bool
+PowerSharp.Primitives.Blobs.BlobId.ToByteArray() -> byte[]!
+PowerSharp.Primitives.Blobs.BlobId.ToHexPrefix(int length) -> string!
+PowerSharp.Primitives.Blobs.BlobId.ToShortString() -> string!
+PowerSharp.Primitives.Blobs.BlobId.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+PowerSharp.Primitives.Blobs.BlobId.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format = default(System.ReadOnlySpan<char>), System.IFormatProvider? provider = null) -> bool
+PowerSharp.Primitives.Blobs.IBlobSource
+PowerSharp.Primitives.Blobs.IBlobSource.Length.get -> long
+PowerSharp.Primitives.Blobs.IBlobSource.OpenRead() -> System.IO.Stream!
+PowerSharp.Primitives.Blobs.IBlobSource.TryGetMemory(out System.ReadOnlyMemory<byte> memory) -> bool
 PowerSharp.Primitives.Colors.ColorF
 PowerSharp.Primitives.Colors.ColorF.A.get -> float
 PowerSharp.Primitives.Colors.ColorF.A.init -> void
@@ -1584,6 +1601,9 @@ abstract PowerSharp.Primitives.OptionsBase.<Clone>$() -> PowerSharp.Primitives.O
 abstract PowerSharp.Primitives.OptionsBase.Validate() -> void
 const PowerSharp.Primitives.Angle.FullCircleUnits = 21600000 -> int
 const PowerSharp.Primitives.Angle.UnitsPerDegree = 60000 -> int
+const PowerSharp.Primitives.Blobs.BlobId.ByteLength = 32 -> int
+const PowerSharp.Primitives.Blobs.BlobId.HexLength = 64 -> int
+const PowerSharp.Primitives.Blobs.BlobId.ShortLength = 8 -> int
 const PowerSharp.Primitives.Colors.ColorText.MaxFormattedLength = 24 -> int
 const PowerSharp.Primitives.Colors.OpaqueAttribute.OnColorElement = -1 -> int
 const PowerSharp.Primitives.Colors.PresetColors.Count = 190 -> int
@@ -1642,6 +1662,9 @@ const PowerSharp.Primitives.Threading.ParallelismPolicy.ForceSequentialSwitchNam
 const PowerSharp.Primitives.Values.W3cDateTime.MaxFractionDigits = 255 -> int
 override PowerSharp.Primitives.Angle.GetHashCode() -> int
 override PowerSharp.Primitives.Angle.ToString() -> string!
+override PowerSharp.Primitives.Blobs.BlobId.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Blobs.BlobId.GetHashCode() -> int
+override PowerSharp.Primitives.Blobs.BlobId.ToString() -> string!
 override PowerSharp.Primitives.Colors.ColorF.GetHashCode() -> int
 override PowerSharp.Primitives.Colors.ColorResolution.ToString() -> string!
 override PowerSharp.Primitives.Colors.ColorResolutionStep.GetHashCode() -> int
@@ -1804,6 +1827,21 @@ static PowerSharp.Primitives.Angle.operator <=(PowerSharp.Primitives.Angle left,
 static PowerSharp.Primitives.Angle.operator ==(PowerSharp.Primitives.Angle left, PowerSharp.Primitives.Angle right) -> bool
 static PowerSharp.Primitives.Angle.operator >(PowerSharp.Primitives.Angle left, PowerSharp.Primitives.Angle right) -> bool
 static PowerSharp.Primitives.Angle.operator >=(PowerSharp.Primitives.Angle left, PowerSharp.Primitives.Angle right) -> bool
+static PowerSharp.Primitives.Blobs.BlobId.Compute(System.IO.Stream! source) -> PowerSharp.Primitives.Blobs.BlobId
+static PowerSharp.Primitives.Blobs.BlobId.Compute(System.ReadOnlySpan<byte> data) -> PowerSharp.Primitives.Blobs.BlobId
+static PowerSharp.Primitives.Blobs.BlobId.ComputeAsync(System.IO.Stream! source, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Primitives.Blobs.BlobId>
+static PowerSharp.Primitives.Blobs.BlobId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> PowerSharp.Primitives.Blobs.BlobId
+static PowerSharp.Primitives.Blobs.BlobId.Parse(string! s, System.IFormatProvider? provider) -> PowerSharp.Primitives.Blobs.BlobId
+static PowerSharp.Primitives.Blobs.BlobId.Parse(string! text) -> PowerSharp.Primitives.Blobs.BlobId
+static PowerSharp.Primitives.Blobs.BlobId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out PowerSharp.Primitives.Blobs.BlobId result) -> bool
+static PowerSharp.Primitives.Blobs.BlobId.TryParse(System.ReadOnlySpan<char> text, out PowerSharp.Primitives.Blobs.BlobId id) -> bool
+static PowerSharp.Primitives.Blobs.BlobId.TryParse(string? s, System.IFormatProvider? provider, out PowerSharp.Primitives.Blobs.BlobId result) -> bool
+static PowerSharp.Primitives.Blobs.BlobId.operator !=(PowerSharp.Primitives.Blobs.BlobId left, PowerSharp.Primitives.Blobs.BlobId right) -> bool
+static PowerSharp.Primitives.Blobs.BlobId.operator <(PowerSharp.Primitives.Blobs.BlobId left, PowerSharp.Primitives.Blobs.BlobId right) -> bool
+static PowerSharp.Primitives.Blobs.BlobId.operator <=(PowerSharp.Primitives.Blobs.BlobId left, PowerSharp.Primitives.Blobs.BlobId right) -> bool
+static PowerSharp.Primitives.Blobs.BlobId.operator ==(PowerSharp.Primitives.Blobs.BlobId left, PowerSharp.Primitives.Blobs.BlobId right) -> bool
+static PowerSharp.Primitives.Blobs.BlobId.operator >(PowerSharp.Primitives.Blobs.BlobId left, PowerSharp.Primitives.Blobs.BlobId right) -> bool
+static PowerSharp.Primitives.Blobs.BlobId.operator >=(PowerSharp.Primitives.Blobs.BlobId left, PowerSharp.Primitives.Blobs.BlobId right) -> bool
 static PowerSharp.Primitives.Colors.ColorF.operator !=(PowerSharp.Primitives.Colors.ColorF left, PowerSharp.Primitives.Colors.ColorF right) -> bool
 static PowerSharp.Primitives.Colors.ColorF.operator ==(PowerSharp.Primitives.Colors.ColorF left, PowerSharp.Primitives.Colors.ColorF right) -> bool
 static PowerSharp.Primitives.Colors.ColorMetrics.AdjustForContrast(PowerSharp.Primitives.Colors.ColorF foreground, PowerSharp.Primitives.Colors.ColorF background, double targetRatio) -> PowerSharp.Primitives.Colors.ColorF
