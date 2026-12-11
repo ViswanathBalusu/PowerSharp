@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Text;
 using PowerSharp.RichText;
 
@@ -88,6 +89,44 @@ public abstract partial class Shape
     public PlaceholderBinding ExplainPlaceholderBinding()
     {
         return PlaceholderMatcher.Match(this, PlaceholderMatcher.FindCounterpart(this));
+    }
+
+    /// <summary>
+    /// Returns the parent placeholder of the shape (FR-DOM-105): the placeholder of the layout that a slide placeholder is
+    /// bound to, the placeholder of the master that a layout placeholder is bound to, or the notes-master placeholder of a
+    /// notes-slide placeholder, by the rules of spec 07 section 6.1.
+    /// </summary>
+    /// <returns>
+    /// The parent; <see langword="null"/> for a shape that is not a placeholder, a placeholder that no counterpart matches, a
+    /// placeholder of a master and a shape that is not attached to a page. Slides have parents once they are bound to a layout
+    /// (T07.09.01).
+    /// </returns>
+    /// <remarks>
+    /// The result is cached per presentation version (FR-ARC-031): it is computed once per version and any change of the model
+    /// makes the next call match again. <see cref="ExplainPlaceholderBinding"/> tells why the parent is what it is.
+    /// </remarks>
+    public Shape? GetPlaceholderParent()
+    {
+        return PlaceholderChain.GetParent(this);
+    }
+
+    /// <summary>
+    /// Returns the placeholder chain of the shape (FR-DOM-105): the placeholders it inherits from, nearest first, without the
+    /// shape itself. A slide placeholder gives its layout placeholder and that placeholder's master placeholder, a layout
+    /// placeholder its master placeholder and a notes-slide placeholder its notes-master placeholder; the chain stops at the
+    /// first placeholder without a parent.
+    /// </summary>
+    /// <returns>
+    /// The read-only chain; empty when <see cref="GetPlaceholderParent"/> is <see langword="null"/>. The first element is the
+    /// parent. Never <see langword="null"/>.
+    /// </returns>
+    /// <remarks>
+    /// The result is cached per presentation version (FR-ARC-031): until the model changes, every call returns the same
+    /// instance, and after a change the next call walks the chain again. The list is a snapshot and does not follow later edits.
+    /// </remarks>
+    public IReadOnlyList<Shape> GetPlaceholderChain()
+    {
+        return PlaceholderChain.GetChain(this);
     }
 
     /// <summary>

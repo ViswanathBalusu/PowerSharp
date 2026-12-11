@@ -3712,3 +3712,5 @@ const PowerSharp.Equations.MathArgument.MaximumArgumentSize = 2 -> int
 const PowerSharp.Equations.MathArgument.MinimumArgumentSize = -2 -> int
 override PowerSharp.Equations.MathParagraph.Clone() -> PowerSharp.Equations.MathParagraph!
 override PowerSharp.Equations.MathZone.Clone() -> PowerSharp.Equations.MathZone!
+PowerSharp.Shapes.Shape.GetPlaceholderChain() -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>!
+PowerSharp.Shapes.Shape.GetPlaceholderParent() -> PowerSharp.Shapes.Shape?
