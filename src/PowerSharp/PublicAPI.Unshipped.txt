@@ -3194,3 +3194,59 @@ static PowerSharp.Agent.Refs.RefStep.WithIndex(PowerSharp.Agent.Refs.RefStepKind
 static PowerSharp.Agent.Refs.RefStep.WithKey(PowerSharp.Agent.Refs.RefStepKind kind, string! key) -> PowerSharp.Agent.Refs.RefStep
 static PowerSharp.Agent.Refs.RefStep.operator !=(PowerSharp.Agent.Refs.RefStep left, PowerSharp.Agent.Refs.RefStep right) -> bool
 static PowerSharp.Agent.Refs.RefStep.operator ==(PowerSharp.Agent.Refs.RefStep left, PowerSharp.Agent.Refs.RefStep right) -> bool
+PowerSharp.Shapes.Geometry.GeometryValue
+PowerSharp.Shapes.Geometry.GeometryValue.Equals(PowerSharp.Shapes.Geometry.GeometryValue other) -> bool
+PowerSharp.Shapes.Geometry.GeometryValue.GeometryValue() -> void
+PowerSharp.Shapes.Geometry.GeometryValue.GuideName.get -> string?
+PowerSharp.Shapes.Geometry.GeometryValue.IsGuide.get -> bool
+PowerSharp.Shapes.Geometry.GeometryValue.IsLiteral.get -> bool
+PowerSharp.Shapes.Geometry.GeometryValue.Literal.get -> long
+PowerSharp.Shapes.Geometry.GuideFormula
+PowerSharp.Shapes.Geometry.GuideFormula.<Clone>$() -> PowerSharp.Shapes.Geometry.GuideFormula!
+PowerSharp.Shapes.Geometry.GuideFormula.A.get -> PowerSharp.Shapes.Geometry.GeometryValue
+PowerSharp.Shapes.Geometry.GuideFormula.A.init -> void
+PowerSharp.Shapes.Geometry.GuideFormula.B.get -> PowerSharp.Shapes.Geometry.GeometryValue?
+PowerSharp.Shapes.Geometry.GuideFormula.B.init -> void
+PowerSharp.Shapes.Geometry.GuideFormula.C.get -> PowerSharp.Shapes.Geometry.GeometryValue?
+PowerSharp.Shapes.Geometry.GuideFormula.C.init -> void
+PowerSharp.Shapes.Geometry.GuideFormula.Deconstruct(out PowerSharp.Shapes.Geometry.GuideOperator Operator, out PowerSharp.Shapes.Geometry.GeometryValue A, out PowerSharp.Shapes.Geometry.GeometryValue? B, out PowerSharp.Shapes.Geometry.GeometryValue? C) -> void
+PowerSharp.Shapes.Geometry.GuideFormula.Equals(PowerSharp.Shapes.Geometry.GuideFormula? other) -> bool
+PowerSharp.Shapes.Geometry.GuideFormula.GuideFormula(PowerSharp.Shapes.Geometry.GuideOperator Operator, PowerSharp.Shapes.Geometry.GeometryValue A, PowerSharp.Shapes.Geometry.GeometryValue? B = null, PowerSharp.Shapes.Geometry.GeometryValue? C = null) -> void
+PowerSharp.Shapes.Geometry.GuideFormula.OperandCount.get -> int
+PowerSharp.Shapes.Geometry.GuideFormula.Operator.get -> PowerSharp.Shapes.Geometry.GuideOperator
+PowerSharp.Shapes.Geometry.GuideFormula.Operator.init -> void
+PowerSharp.Shapes.Geometry.GuideFormula.OriginalText.get -> string?
+PowerSharp.Shapes.Geometry.GuideFormula.Text.get -> string!
+PowerSharp.Shapes.Geometry.GuideOperator
+PowerSharp.Shapes.Geometry.GuideOperator.Absolute = 4 -> PowerSharp.Shapes.Geometry.GuideOperator
+PowerSharp.Shapes.Geometry.GuideOperator.AddDivide = 2 -> PowerSharp.Shapes.Geometry.GuideOperator
+PowerSharp.Shapes.Geometry.GuideOperator.AddSubtract = 1 -> PowerSharp.Shapes.Geometry.GuideOperator
+PowerSharp.Shapes.Geometry.GuideOperator.ArcTan2 = 5 -> PowerSharp.Shapes.Geometry.GuideOperator
+PowerSharp.Shapes.Geometry.GuideOperator.CosArcTan2 = 6 -> PowerSharp.Shapes.Geometry.GuideOperator
+PowerSharp.Shapes.Geometry.GuideOperator.Cosine = 7 -> PowerSharp.Shapes.Geometry.GuideOperator
+PowerSharp.Shapes.Geometry.GuideOperator.IfElse = 3 -> PowerSharp.Shapes.Geometry.GuideOperator
+PowerSharp.Shapes.Geometry.GuideOperator.Maximum = 8 -> PowerSharp.Shapes.Geometry.GuideOperator
+PowerSharp.Shapes.Geometry.GuideOperator.Minimum = 9 -> PowerSharp.Shapes.Geometry.GuideOperator
+PowerSharp.Shapes.Geometry.GuideOperator.Modulus = 10 -> PowerSharp.Shapes.Geometry.GuideOperator
+PowerSharp.Shapes.Geometry.GuideOperator.MultiplyDivide = 0 -> PowerSharp.Shapes.Geometry.GuideOperator
+PowerSharp.Shapes.Geometry.GuideOperator.Pin = 11 -> PowerSharp.Shapes.Geometry.GuideOperator
+PowerSharp.Shapes.Geometry.GuideOperator.SinArcTan2 = 12 -> PowerSharp.Shapes.Geometry.GuideOperator
+PowerSharp.Shapes.Geometry.GuideOperator.Sine = 13 -> PowerSharp.Shapes.Geometry.GuideOperator
+PowerSharp.Shapes.Geometry.GuideOperator.SquareRoot = 14 -> PowerSharp.Shapes.Geometry.GuideOperator
+PowerSharp.Shapes.Geometry.GuideOperator.Tangent = 15 -> PowerSharp.Shapes.Geometry.GuideOperator
+PowerSharp.Shapes.Geometry.GuideOperator.Value = 16 -> PowerSharp.Shapes.Geometry.GuideOperator
+const PowerSharp.Shapes.Geometry.GeometryValue.MaxLiteralMagnitude = 1099511627776 -> long
+override PowerSharp.Shapes.Geometry.GeometryValue.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.GeometryValue.ToString() -> string!
+override PowerSharp.Shapes.Geometry.GuideFormula.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.GuideFormula.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.GuideFormula.ToString() -> string!
+static PowerSharp.Shapes.Geometry.GeometryValue.Guide(string! name) -> PowerSharp.Shapes.Geometry.GeometryValue
+static PowerSharp.Shapes.Geometry.GeometryValue.Of(long literal) -> PowerSharp.Shapes.Geometry.GeometryValue
+static PowerSharp.Shapes.Geometry.GeometryValue.operator !=(PowerSharp.Shapes.Geometry.GeometryValue left, PowerSharp.Shapes.Geometry.GeometryValue right) -> bool
+static PowerSharp.Shapes.Geometry.GeometryValue.operator ==(PowerSharp.Shapes.Geometry.GeometryValue left, PowerSharp.Shapes.Geometry.GeometryValue right) -> bool
+static PowerSharp.Shapes.Geometry.GuideFormula.Parse(string! fmla, string? guideName = null) -> PowerSharp.Shapes.Geometry.GuideFormula!
+static PowerSharp.Shapes.Geometry.GuideFormula.TryParse(string? fmla, out PowerSharp.Shapes.Geometry.GuideFormula? formula) -> bool
+static PowerSharp.Shapes.Geometry.GuideFormula.operator !=(PowerSharp.Shapes.Geometry.GuideFormula? left, PowerSharp.Shapes.Geometry.GuideFormula? right) -> bool
+static PowerSharp.Shapes.Geometry.GuideFormula.operator ==(PowerSharp.Shapes.Geometry.GuideFormula? left, PowerSharp.Shapes.Geometry.GuideFormula? right) -> bool
+~override PowerSharp.Shapes.Geometry.GeometryValue.Equals(object obj) -> bool
