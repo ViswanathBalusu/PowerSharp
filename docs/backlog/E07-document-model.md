@@ -315,7 +315,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.05.01 — Core and extended properties
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T07.01.02
 - Spec: FR-DOM-180, FR-DOM-181, FR-DOM-187
@@ -325,7 +325,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.05.02 — PropertyValue
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-DOM-184, FR-DOM-185

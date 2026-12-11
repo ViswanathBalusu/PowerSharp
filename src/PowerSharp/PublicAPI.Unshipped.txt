@@ -3714,3 +3714,153 @@ override PowerSharp.Equations.MathParagraph.Clone() -> PowerSharp.Equations.Math
 override PowerSharp.Equations.MathZone.Clone() -> PowerSharp.Equations.MathZone!
 PowerSharp.Shapes.Shape.GetPlaceholderChain() -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>!
 PowerSharp.Shapes.Shape.GetPlaceholderParent() -> PowerSharp.Shapes.Shape?
+PowerSharp.CoreProperties
+PowerSharp.CoreProperties.Category.get -> string?
+PowerSharp.CoreProperties.Category.set -> void
+PowerSharp.CoreProperties.ContentStatus.get -> string?
+PowerSharp.CoreProperties.ContentStatus.set -> void
+PowerSharp.CoreProperties.ContentType.get -> string?
+PowerSharp.CoreProperties.ContentType.set -> void
+PowerSharp.CoreProperties.Created.get -> System.DateTimeOffset?
+PowerSharp.CoreProperties.Created.set -> void
+PowerSharp.CoreProperties.Creator.get -> string?
+PowerSharp.CoreProperties.Creator.set -> void
+PowerSharp.CoreProperties.Description.get -> string?
+PowerSharp.CoreProperties.Description.set -> void
+PowerSharp.CoreProperties.Identifier.get -> string?
+PowerSharp.CoreProperties.Identifier.set -> void
+PowerSharp.CoreProperties.Keywords.get -> string?
+PowerSharp.CoreProperties.Keywords.set -> void
+PowerSharp.CoreProperties.Language.get -> string?
+PowerSharp.CoreProperties.Language.set -> void
+PowerSharp.CoreProperties.LastModifiedBy.get -> string?
+PowerSharp.CoreProperties.LastModifiedBy.set -> void
+PowerSharp.CoreProperties.LastPrinted.get -> System.DateTimeOffset?
+PowerSharp.CoreProperties.LastPrinted.set -> void
+PowerSharp.CoreProperties.Modified.get -> System.DateTimeOffset?
+PowerSharp.CoreProperties.Modified.set -> void
+PowerSharp.CoreProperties.Revision.get -> string?
+PowerSharp.CoreProperties.Revision.set -> void
+PowerSharp.CoreProperties.Subject.get -> string?
+PowerSharp.CoreProperties.Subject.set -> void
+PowerSharp.CoreProperties.Title.get -> string?
+PowerSharp.CoreProperties.Title.set -> void
+PowerSharp.CoreProperties.Version.get -> string?
+PowerSharp.CoreProperties.Version.set -> void
+PowerSharp.DocumentProperties
+PowerSharp.DocumentProperties.ClearBuiltIn() -> void
+PowerSharp.DocumentProperties.Clone() -> PowerSharp.DocumentProperties!
+PowerSharp.DocumentProperties.Core.get -> PowerSharp.CoreProperties!
+PowerSharp.DocumentProperties.DocumentProperties() -> void
+PowerSharp.DocumentProperties.Extended.get -> PowerSharp.ExtendedProperties!
+PowerSharp.ExtendedProperties
+PowerSharp.ExtendedProperties.AppVersion.get -> string?
+PowerSharp.ExtendedProperties.AppVersion.set -> void
+PowerSharp.ExtendedProperties.Application.get -> string?
+PowerSharp.ExtendedProperties.Application.set -> void
+PowerSharp.ExtendedProperties.Characters.get -> int?
+PowerSharp.ExtendedProperties.CharactersWithSpaces.get -> int?
+PowerSharp.ExtendedProperties.Company.get -> string?
+PowerSharp.ExtendedProperties.Company.set -> void
+PowerSharp.ExtendedProperties.DocSecurity.get -> int?
+PowerSharp.ExtendedProperties.DocSecurity.set -> void
+PowerSharp.ExtendedProperties.HasDigitalSignature.get -> bool?
+PowerSharp.ExtendedProperties.HasDigitalSignature.set -> void
+PowerSharp.ExtendedProperties.HeadingPairs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.HeadingPair>!
+PowerSharp.ExtendedProperties.HiddenSlides.get -> int?
+PowerSharp.ExtendedProperties.HyperlinkBase.get -> string?
+PowerSharp.ExtendedProperties.HyperlinkBase.set -> void
+PowerSharp.ExtendedProperties.HyperlinksChanged.get -> bool?
+PowerSharp.ExtendedProperties.HyperlinksChanged.set -> void
+PowerSharp.ExtendedProperties.Lines.get -> int?
+PowerSharp.ExtendedProperties.LinksUpToDate.get -> bool?
+PowerSharp.ExtendedProperties.LinksUpToDate.set -> void
+PowerSharp.ExtendedProperties.Manager.get -> string?
+PowerSharp.ExtendedProperties.Manager.set -> void
+PowerSharp.ExtendedProperties.MultimediaClips.get -> int?
+PowerSharp.ExtendedProperties.Notes.get -> int?
+PowerSharp.ExtendedProperties.Pages.get -> int?
+PowerSharp.ExtendedProperties.Paragraphs.get -> int?
+PowerSharp.ExtendedProperties.PresentationFormat.get -> string?
+PowerSharp.ExtendedProperties.PresentationFormat.set -> void
+PowerSharp.ExtendedProperties.ScaleCrop.get -> bool?
+PowerSharp.ExtendedProperties.ScaleCrop.set -> void
+PowerSharp.ExtendedProperties.SharedDoc.get -> bool?
+PowerSharp.ExtendedProperties.SharedDoc.set -> void
+PowerSharp.ExtendedProperties.Slides.get -> int?
+PowerSharp.ExtendedProperties.Template.get -> string?
+PowerSharp.ExtendedProperties.Template.set -> void
+PowerSharp.ExtendedProperties.TitlesOfParts.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.ExtendedProperties.TotalEditingTime.get -> System.TimeSpan?
+PowerSharp.ExtendedProperties.TotalEditingTime.set -> void
+PowerSharp.ExtendedProperties.Words.get -> int?
+PowerSharp.HeadingPair
+PowerSharp.HeadingPair.Count.get -> int
+PowerSharp.HeadingPair.Count.init -> void
+PowerSharp.HeadingPair.Deconstruct(out string! Name, out int Count) -> void
+PowerSharp.HeadingPair.Equals(PowerSharp.HeadingPair other) -> bool
+PowerSharp.HeadingPair.HeadingPair() -> void
+PowerSharp.HeadingPair.HeadingPair(string! Name, int Count) -> void
+PowerSharp.HeadingPair.Name.get -> string!
+PowerSharp.HeadingPair.Name.init -> void
+PowerSharp.Presentation.Properties.get -> PowerSharp.DocumentProperties!
+PowerSharp.PropertyValue
+PowerSharp.PropertyValue.Equals(PowerSharp.PropertyValue other) -> bool
+PowerSharp.PropertyValue.Kind.get -> PowerSharp.PropertyValueKind
+PowerSharp.PropertyValue.PropertyValue() -> void
+PowerSharp.PropertyValue.TryGet(out System.DateTimeOffset value) -> bool
+PowerSharp.PropertyValue.TryGet(out System.Guid value) -> bool
+PowerSharp.PropertyValue.TryGet(out System.ReadOnlyMemory<byte> value) -> bool
+PowerSharp.PropertyValue.TryGet(out bool value) -> bool
+PowerSharp.PropertyValue.TryGet(out decimal value) -> bool
+PowerSharp.PropertyValue.TryGet(out double value) -> bool
+PowerSharp.PropertyValue.TryGet(out float value) -> bool
+PowerSharp.PropertyValue.TryGet(out int value) -> bool
+PowerSharp.PropertyValue.TryGet(out long value) -> bool
+PowerSharp.PropertyValue.TryGet(out string? value) -> bool
+PowerSharp.PropertyValue.TryGet(out uint value) -> bool
+PowerSharp.PropertyValue.TryGet(out ulong value) -> bool
+PowerSharp.PropertyValue.TryGetCurrency(out decimal amount) -> bool
+PowerSharp.PropertyValue.TryGetError(out uint code) -> bool
+PowerSharp.PropertyValue.TryGetRaw(out string? xml) -> bool
+PowerSharp.PropertyValueKind
+PowerSharp.PropertyValueKind.Blob = 12 -> PowerSharp.PropertyValueKind
+PowerSharp.PropertyValueKind.Boolean = 9 -> PowerSharp.PropertyValueKind
+PowerSharp.PropertyValueKind.Currency = 8 -> PowerSharp.PropertyValueKind
+PowerSharp.PropertyValueKind.DateTime = 10 -> PowerSharp.PropertyValueKind
+PowerSharp.PropertyValueKind.Decimal = 7 -> PowerSharp.PropertyValueKind
+PowerSharp.PropertyValueKind.Double = 5 -> PowerSharp.PropertyValueKind
+PowerSharp.PropertyValueKind.Error = 13 -> PowerSharp.PropertyValueKind
+PowerSharp.PropertyValueKind.Guid = 11 -> PowerSharp.PropertyValueKind
+PowerSharp.PropertyValueKind.Int32 = 1 -> PowerSharp.PropertyValueKind
+PowerSharp.PropertyValueKind.Int64 = 2 -> PowerSharp.PropertyValueKind
+PowerSharp.PropertyValueKind.Raw = 14 -> PowerSharp.PropertyValueKind
+PowerSharp.PropertyValueKind.Single = 6 -> PowerSharp.PropertyValueKind
+PowerSharp.PropertyValueKind.String = 0 -> PowerSharp.PropertyValueKind
+PowerSharp.PropertyValueKind.UInt32 = 3 -> PowerSharp.PropertyValueKind
+PowerSharp.PropertyValueKind.UInt64 = 4 -> PowerSharp.PropertyValueKind
+override PowerSharp.HeadingPair.GetHashCode() -> int
+override PowerSharp.PropertyValue.GetHashCode() -> int
+override PowerSharp.PropertyValue.ToString() -> string!
+static PowerSharp.HeadingPair.operator !=(PowerSharp.HeadingPair left, PowerSharp.HeadingPair right) -> bool
+static PowerSharp.HeadingPair.operator ==(PowerSharp.HeadingPair left, PowerSharp.HeadingPair right) -> bool
+static PowerSharp.PropertyValue.From(System.DateTimeOffset value) -> PowerSharp.PropertyValue
+static PowerSharp.PropertyValue.From(System.Guid value) -> PowerSharp.PropertyValue
+static PowerSharp.PropertyValue.From(System.ReadOnlyMemory<byte> value) -> PowerSharp.PropertyValue
+static PowerSharp.PropertyValue.From(bool value) -> PowerSharp.PropertyValue
+static PowerSharp.PropertyValue.From(decimal value) -> PowerSharp.PropertyValue
+static PowerSharp.PropertyValue.From(double value) -> PowerSharp.PropertyValue
+static PowerSharp.PropertyValue.From(float value) -> PowerSharp.PropertyValue
+static PowerSharp.PropertyValue.From(int value) -> PowerSharp.PropertyValue
+static PowerSharp.PropertyValue.From(long value) -> PowerSharp.PropertyValue
+static PowerSharp.PropertyValue.From(string! value) -> PowerSharp.PropertyValue
+static PowerSharp.PropertyValue.From(uint value) -> PowerSharp.PropertyValue
+static PowerSharp.PropertyValue.From(ulong value) -> PowerSharp.PropertyValue
+static PowerSharp.PropertyValue.FromCurrency(decimal amount) -> PowerSharp.PropertyValue
+static PowerSharp.PropertyValue.FromError(uint code) -> PowerSharp.PropertyValue
+static PowerSharp.PropertyValue.FromRaw(string! xml) -> PowerSharp.PropertyValue
+static PowerSharp.PropertyValue.operator !=(PowerSharp.PropertyValue left, PowerSharp.PropertyValue right) -> bool
+static PowerSharp.PropertyValue.operator ==(PowerSharp.PropertyValue left, PowerSharp.PropertyValue right) -> bool
+~override PowerSharp.HeadingPair.Equals(object obj) -> bool
+~override PowerSharp.HeadingPair.ToString() -> string
+~override PowerSharp.PropertyValue.Equals(object obj) -> bool
