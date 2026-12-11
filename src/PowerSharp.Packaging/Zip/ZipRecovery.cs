@@ -255,7 +255,7 @@ internal static partial class ZipRecovery
         {
             // The synthesized end records say that the central directory starts where the scan stopped: everything accepted lies before it.
             var endRecords = new ZipEndRecords(position, null, position, 0, _entries.Count, 0);
-            var directory = new ZipDirectory(endRecords, ImmutableCollectionsMarshal.AsImmutableArray(_entries.ToArray()));
+            var directory = new ZipDirectory(endRecords, ImmutableCollectionsMarshal.AsImmutableArray(_entries.ToArray()), wasRecovered: true);
             _scope.Diagnostics.Report(DiagnosticDescriptors.ZipRecovered, new DiagnosticLocation(ByteOffset: position));
             return new ZipRecoveryResult(directory, stop, position);
         }
@@ -425,40 +425,6 @@ internal static partial class ZipRecovery
             _entries.Add(entry);
             next = dataEnd + descriptorLength;
             return null;
-        }
-
-        // The local Zip64 field holds the sizes whose 32-bit field is the marker, uncompressed first (APPNOTE 4.5.3). A marker without a usable
-        // field is a genuine value, as in the central directory.
-        private static bool ReadZip64Sizes(ReadOnlySpan<byte> extra, uint compressed32, uint uncompressed32, ref long compressed, ref long uncompressed)
-        {
-            bool needUncompressed = uncompressed32 == ZipSignatures.Marker32;
-            bool needCompressed = compressed32 == ZipSignatures.Marker32;
-            if (!(needUncompressed || needCompressed)
-                || !ZipExtraFields.TryFind(extra, ZipSignatures.Zip64ExtraFieldId, out ReadOnlySpan<byte> zip64)
-                || zip64.Length < ((needUncompressed ? 1 : 0) + (needCompressed ? 1 : 0)) * NeedsEightBytes)
-            {
-                return false;
-            }
-
-            int position = 0;
-            if (needUncompressed)
-            {
-                uncompressed = ClampToLong(BinaryPrimitives.ReadUInt64LittleEndian(zip64[position..]));
-                position += NeedsEightBytes;
-            }
-
-            if (needCompressed)
-            {
-                compressed = ClampToLong(BinaryPrimitives.ReadUInt64LittleEndian(zip64[position..]));
-            }
-
-            return true;
-        }
-
-        // A size that no source can hold is kept as the largest size, which does not fit any source and is judged like one that is too large.
-        private static long ClampToLong(ulong value)
-        {
-            return value > long.MaxValue ? long.MaxValue : (long)value;
         }
 
         // Decompresses the Deflate stream at an offset to its end under the limits of the operation (the CRC-32 and the size of what it

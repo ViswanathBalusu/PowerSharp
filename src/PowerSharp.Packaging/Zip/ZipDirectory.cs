@@ -46,17 +46,100 @@ internal sealed class ZipDirectory
     private const int NeedsEightBytes = 8;
     private const int DiskStartBytes = 4;
 
-    internal ZipDirectory(ZipEndRecords endRecords, ImmutableArray<ZipEntryInfo> entries)
+    internal ZipDirectory(ZipEndRecords endRecords, ImmutableArray<ZipEntryInfo> entries, bool wasRecovered = false)
     {
         EndRecords = endRecords;
         Entries = entries;
+        WasRecovered = wasRecovered;
     }
 
-    /// <summary>Gets the end records that located the directory.</summary>
+    /// <summary>Gets the end records that located the directory; for a recovered directory they are synthesized (<see cref="WasRecovered"/>).</summary>
     public ZipEndRecords EndRecords { get; }
 
     /// <summary>Gets the entries, in central directory order; <see cref="ZipEntryInfo.Index"/> is the position in this list.</summary>
     public ImmutableArray<ZipEntryInfo> Entries { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the entries were rebuilt from the local file headers instead of being read from the central directory
+    /// (FR-PKG-080, FR-PKG-082): the flag that inspection and <c>DeckView</c> report as <c>package.recovered</c>. PS0615 was reported when it is set.
+    /// </summary>
+    public bool WasRecovered { get; }
+
+    /// <summary>
+    /// Reads the entry list of an archive as <paramref name="options"/> say: from the central directory, or, when that is damaged and recovery
+    /// is allowed, from the local file headers (FR-PKG-030, FR-PKG-080 to FR-PKG-082; spec 06 section 6.1 step 6).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// With <see cref="ZipRecoveryMode.Off"/> this is <see cref="Read(Stream, OperationScope)"/>. With <see cref="ZipRecoveryMode.OnFailure"/> a
+    /// central directory that fails with PS0610 (no end record, offsets, sizes or counts that do not fit the source, a header that is not a
+    /// header) is replaced by the result of <see cref="ZipRecovery.Scan"/>; PS0610 stays among the diagnostics as the reason, followed by PS0615.
+    /// When the scan finds no entry there is nothing to recover and the original <see cref="CorruptDocumentException"/> is thrown. With
+    /// <see cref="ZipRecoveryMode.Always"/> the central directory is not read at all and the scan decides; when it finds no entry the central
+    /// directory is read as under <c>Off</c>. A failure that is not damage of the structure (a split archive, PS0605; a limit, PS0511; a
+    /// cancelled operation) is never recovered. Recovery obeys every limit of reading (FR-PKG-081).
+    /// </para>
+    /// <para>
+    /// What is checked about the entries (offsets and sizes against the source, overlap, names, encryption and the method) is judged by
+    /// <see cref="ZipEntryValidity"/> for a recovered directory exactly as for one that was read, so an entry that a central directory lists but
+    /// whose local header is damaged is not a failure here.
+    /// </para>
+    /// </remarks>
+    /// <param name="source">The seekable source. Its position is changed.</param>
+    /// <param name="options">When to recover.</param>
+    /// <param name="scope">The operation scope: diagnostics, limits, cancellation and the buffer pool.</param>
+    /// <returns>The directory; <see cref="WasRecovered"/> tells whether it was rebuilt.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><see cref="ZipReadOptions.Recovery"/> is not a defined value.</exception>
+    /// <exception cref="ArgumentException"><paramref name="source"/> is not readable and seekable.</exception>
+    /// <exception cref="ResourceLimitExceededException">A limit is exceeded (PS0511), including the entry count and the size of the source.</exception>
+    /// <exception cref="UnsupportedFormatException">The archive or one of its entries is on a disk other than 0 (PS0605).</exception>
+    /// <exception cref="CorruptDocumentException">The structure is damaged (PS0610) and recovery is off, or recovery found no entry.</exception>
+    /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
+    public static ZipDirectory Scan(Stream source, ZipReadOptions options, OperationScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(scope);
+        if (!Enum.IsDefined(options.Recovery))
+        {
+            throw new ArgumentOutOfRangeException(nameof(options), options.Recovery, "The recovery mode is not defined.");
+        }
+
+        if (!source.CanRead || !source.CanSeek)
+        {
+            throw new ArgumentException("The source of a ZIP archive must be readable and seekable.", nameof(source));
+        }
+
+        switch (options.Recovery)
+        {
+            case ZipRecoveryMode.Always:
+                {
+                    ZipDirectory recovered = ZipRecovery.Recover(source, scope).Directory;
+                    return recovered.Entries.IsEmpty ? Read(source, scope) : recovered;
+                }
+
+            case ZipRecoveryMode.OnFailure:
+                try
+                {
+                    return Read(source, scope);
+                }
+                catch (CorruptDocumentException exception) when (exception.Code == DiagnosticDescriptors.CorruptZipStructure.Code)
+                {
+                    ZipDirectory recovered = ZipRecovery.Recover(source, scope).Directory;
+                    if (recovered.Entries.IsEmpty)
+                    {
+                        // Nothing to recover: the archive is not a ZIP archive that this reader can use, and the first failure is the answer.
+                        throw;
+                    }
+
+                    return recovered;
+                }
+
+            default:
+                return Read(source, scope);
+        }
+    }
 
     /// <summary>
     /// Finds the end records of an archive and parses its central directory.
