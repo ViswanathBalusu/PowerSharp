@@ -1059,7 +1059,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.18.03 — Nightly dashboard and regression issues
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T36.18.01, T36.18.02
 - Spec: FR-TST-482, FR-TST-483
