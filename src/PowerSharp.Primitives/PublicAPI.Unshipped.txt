@@ -1203,6 +1203,48 @@ PowerSharp.Primitives.Limits.TimeBudget.MaxDuration.get -> System.TimeSpan?
 PowerSharp.Primitives.Limits.TimeBudget.TimeBudget(System.TimeSpan? maxDuration, System.TimeProvider? timeProvider, System.Threading.CancellationToken callerToken) -> void
 PowerSharp.Primitives.Limits.TimeBudget.TimeProvider.get -> System.TimeProvider!
 PowerSharp.Primitives.Limits.TimeBudget.Token.get -> System.Threading.CancellationToken
+PowerSharp.Primitives.Operations.OperationScope
+PowerSharp.Primitives.Operations.OperationScope.Activity.get -> System.Diagnostics.Activity?
+PowerSharp.Primitives.Operations.OperationScope.BeginNested(System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>? progress = null) -> PowerSharp.Primitives.Operations.OperationScope!
+PowerSharp.Primitives.Operations.OperationScope.Budget.get -> PowerSharp.Primitives.Limits.ResourceBudget!
+PowerSharp.Primitives.Operations.OperationScope.Buffers.get -> PowerSharp.Primitives.Limits.BudgetedBufferPool!
+PowerSharp.Primitives.Operations.OperationScope.CallerCancellation.get -> System.Threading.CancellationToken
+PowerSharp.Primitives.Operations.OperationScope.Cancellation.get -> System.Threading.CancellationToken
+PowerSharp.Primitives.Operations.OperationScope.CleanupFailures.get -> System.Collections.Generic.IReadOnlyList<System.Exception!>!
+PowerSharp.Primitives.Operations.OperationScope.Complete() -> void
+PowerSharp.Primitives.Operations.OperationScope.CreateCheckpoint(int interval = 1024) -> PowerSharp.Primitives.Progress.CancellationCheckpoint
+PowerSharp.Primitives.Operations.OperationScope.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsReporter!
+PowerSharp.Primitives.Operations.OperationScope.Dispose() -> void
+PowerSharp.Primitives.Operations.OperationScope.Fail(System.Exception! exception) -> void
+PowerSharp.Primitives.Operations.OperationScope.Failure.get -> System.Exception?
+PowerSharp.Primitives.Operations.OperationScope.IsClosed.get -> bool
+PowerSharp.Primitives.Operations.OperationScope.LeakedBuffers.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Limits.OutstandingBuffer>!
+PowerSharp.Primitives.Operations.OperationScope.Limits.get -> PowerSharp.Primitives.Limits.ResourceLimits!
+PowerSharp.Primitives.Operations.OperationScope.OperationScope(PowerSharp.Primitives.Limits.ResourceLimits! limits, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter! diagnostics, System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>? progress = null, System.TimeProvider? timeProvider = null, string? temporaryDirectory = null, System.Diagnostics.Activity? activity = null, System.Threading.CancellationToken cancellation = default(System.Threading.CancellationToken)) -> void
+PowerSharp.Primitives.Operations.OperationScope.Parent.get -> PowerSharp.Primitives.Operations.OperationScope?
+PowerSharp.Primitives.Operations.OperationScope.Progress.get -> PowerSharp.Primitives.Progress.ProgressReporter!
+PowerSharp.Primitives.Operations.OperationScope.Register<T>(T! resource) -> T!
+PowerSharp.Primitives.Operations.OperationScope.RegisterCleanup(System.Action! release) -> void
+PowerSharp.Primitives.Operations.OperationScope.Run(System.Action<PowerSharp.Primitives.Operations.OperationScope!>! operation) -> void
+PowerSharp.Primitives.Operations.OperationScope.Run<TResult>(System.Func<PowerSharp.Primitives.Operations.OperationScope!, TResult>! operation) -> TResult
+PowerSharp.Primitives.Operations.OperationScope.Succeeded.get -> bool
+PowerSharp.Primitives.Operations.OperationScope.Summary.get -> PowerSharp.Primitives.Diagnostics.DiagnosticSummary?
+PowerSharp.Primitives.Operations.OperationScope.TemporaryFiles.get -> PowerSharp.Primitives.Operations.TemporaryFileRegistry!
+PowerSharp.Primitives.Operations.OperationScope.TimeProvider.get -> System.TimeProvider!
+PowerSharp.Primitives.Operations.OperationScope.Unregister(System.IDisposable! resource) -> bool
+PowerSharp.Primitives.Operations.TemporaryFileRegistry
+PowerSharp.Primitives.Operations.TemporaryFileRegistry.Contains(string! path) -> bool
+PowerSharp.Primitives.Operations.TemporaryFileRegistry.Count.get -> int
+PowerSharp.Primitives.Operations.TemporaryFileRegistry.Create(string! namePrefix = "powersharp", string? directory = null, System.IO.FileOptions options = System.IO.FileOptions.None) -> System.IO.FileStream!
+PowerSharp.Primitives.Operations.TemporaryFileRegistry.Delete(string! path) -> bool
+PowerSharp.Primitives.Operations.TemporaryFileRegistry.DeleteAll() -> System.Collections.Generic.IReadOnlyList<System.Exception!>!
+PowerSharp.Primitives.Operations.TemporaryFileRegistry.Detach(string! path) -> bool
+PowerSharp.Primitives.Operations.TemporaryFileRegistry.DetachAll() -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Primitives.Operations.TemporaryFileRegistry.Directory.get -> string!
+PowerSharp.Primitives.Operations.TemporaryFileRegistry.GetPaths() -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Primitives.Operations.TemporaryFileRegistry.IsClosed.get -> bool
+PowerSharp.Primitives.Operations.TemporaryFileRegistry.Register(string! path) -> string!
+PowerSharp.Primitives.Operations.TemporaryFileRegistry.TemporaryFileRegistry(string? directory = null) -> void
 PowerSharp.Primitives.OptionsBase
 PowerSharp.Primitives.OptionsBase.OptionsBase() -> void
 PowerSharp.Primitives.OptionsBase.OptionsBase(PowerSharp.Primitives.OptionsBase! original) -> void
@@ -1664,6 +1706,12 @@ const PowerSharp.Primitives.Length.EmuPerPixelAt96Dpi = 9525 -> long
 const PowerSharp.Primitives.Length.EmuPerPoint = 12700 -> long
 const PowerSharp.Primitives.Length.EmuPerTwip = 635 -> long
 const PowerSharp.Primitives.Limits.DecompressionMonitorStream.RatioGraceBytes = 1048576 -> long
+const PowerSharp.Primitives.Operations.OperationScope.BufferBytesAttribute = "powersharp.buffers.bytes" -> string!
+const PowerSharp.Primitives.Operations.OperationScope.BufferCountAttribute = "powersharp.buffers.count" -> string!
+const PowerSharp.Primitives.Operations.OperationScope.BuffersLeakedEventName = "powersharp.buffers.leaked" -> string!
+const PowerSharp.Primitives.Operations.OperationScope.CleanupFailureEventName = "powersharp.cleanup.failure" -> string!
+const PowerSharp.Primitives.Operations.OperationScope.CleanupStepAttribute = "powersharp.cleanup.step" -> string!
+const PowerSharp.Primitives.Operations.TemporaryFileRegistry.DefaultNamePrefix = "powersharp" -> string!
 const PowerSharp.Primitives.Progress.CancellationCheckpoint.DefaultInterval = 1024 -> int
 const PowerSharp.Primitives.Ratio.UnitsPerWhole = 100000 -> int
 const PowerSharp.Primitives.Threading.ParallelismPolicy.ForceSequentialSwitchName = "PowerSharp.Threading.ForceSequential" -> string!
