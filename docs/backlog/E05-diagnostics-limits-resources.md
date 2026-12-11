@@ -565,7 +565,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.08.02 — Logger sink
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.08.01
 - Spec: FR-DIA-020
