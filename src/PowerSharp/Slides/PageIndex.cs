@@ -19,12 +19,23 @@ namespace PowerSharp;
 /// </para>
 /// <para>
 /// Lookups of an unmodified presentation are safe from several threads (NFR-DOM-006); mutation is single-threaded (spec 01
-/// section 8). Allocating new IDs and reserving the IDs read from files is the ID space of T07.01.03.
+/// section 8). Allocating new IDs and reserving the IDs read from files is the <see cref="PageIdSpace"/> of the
+/// presentation (T07.01.03); the index marks the ID of every page it indexes as used there, so an ID that was ever part of
+/// the presentation is never allocated again.
 /// </para>
 /// </remarks>
 internal sealed class PageIndex
 {
     private readonly Dictionary<uint, SlideBase> _pages = [];
+    private readonly PageIdSpace _ids;
+
+    /// <summary>Initializes an empty index that marks the IDs it indexes as used in <paramref name="ids"/>.</summary>
+    /// <param name="ids">The ID spaces of the presentation.</param>
+    internal PageIndex(PageIdSpace ids)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        _ids = ids;
+    }
 
     /// <summary>Gets the number of indexed pages.</summary>
     internal int Count => _pages.Count;
@@ -61,11 +72,15 @@ internal sealed class PageIndex
         }
     }
 
-    /// <summary>Indexes <paramref name="page"/> under its file ID. <see cref="ThrowIfCannotAdd"/> has validated it.</summary>
+    /// <summary>
+    /// Indexes <paramref name="page"/> under its file ID and marks the ID as used in the presentation's ID space.
+    /// <see cref="ThrowIfCannotAdd"/> has validated it.
+    /// </summary>
     /// <param name="page">The page.</param>
     internal void Add(SlideBase page)
     {
         _pages[page.PageId] = page;
+        _ids.MarkUsed(page);
     }
 
     /// <summary>Removes <paramref name="page"/> from the index; a page that is not indexed under its ID is ignored.</summary>

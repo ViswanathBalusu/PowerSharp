@@ -6,8 +6,8 @@ namespace PowerSharp;
 /// A slide master (<c>p:sldMaster</c>, spec 07 section 4.3). It holds the layouts based on it and the theme they share.
 /// </summary>
 /// <remarks>
-/// The master-specific members of spec 07 section 3.4 are added by later tasks: the allocation of new IDs (T07.01.03),
-/// the text styles (T07.10.01), header and footer flags (T07.06.04), guides and dependent slides (E07) and the theme and
+/// New masters take their IDs from the ID space they share with layouts (FR-DOM-042, T07.01.03). The master-specific members
+/// of spec 07 section 3.4 are added by later tasks: the text styles (T07.10.01), header and footer flags (T07.06.04), guides and dependent slides (E07) and the theme and
 /// color map (chapter 08).
 /// </remarks>
 public sealed class SlideMaster : SlideBase

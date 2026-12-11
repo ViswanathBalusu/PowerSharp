@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Vba;
 
 namespace PowerSharp;
@@ -14,8 +16,10 @@ namespace PowerSharp;
 /// The entry points (<c>Create</c>, <c>Load</c>, <c>Save</c>, <c>Inspect</c>) and disposal are in
 /// <c>Presentation.EntryPoints.cs</c> (T01.09.02). The presentation is the single root of the pages (FR-DOM-001): it owns
 /// the slides, the masters (which own their layouts), the notes master and the handout master, and indexes the slides,
-/// layouts and masters by ID for <see cref="FindById"/>. The other members of spec 07 section 3.4 (slide size, sections,
-/// comments, properties, custom XML, view and show settings) are added by the document-model tasks of E07.
+/// layouts and masters by ID for <see cref="FindById"/>, and allocates the IDs of new pages from the ID spaces of INV-DOM-2
+/// (T07.01.03). It holds the slide size, the notes size and the first slide number (T07.01.04). The other members of spec 07
+/// section 3.4 (changing the slide size with scaling, sections, comments, properties, custom XML, view and show settings)
+/// are added by the document-model tasks of E07.
 /// </para>
 /// <para>
 /// The page collections and slots are never <see langword="null"/> and have no public mutators yet: the format readers
@@ -25,8 +29,18 @@ namespace PowerSharp;
 /// </remarks>
 public sealed partial class Presentation
 {
+    /// <summary>The first slide number of a presentation that declares none (<c>p:presentation@firstSlideNum</c>).</summary>
+    private const int DefaultFirstSlideNumber = 1;
+
+    /// <summary>The largest first slide number the setter accepts (FR-DOM-085).</summary>
+    private const int MaxFirstSlideNumber = 9999;
+
+    /// <summary>The notes size of a new presentation: 6,858,000 × 9,144,000 EMU, portrait (FR-DOM-320).</summary>
+    private static readonly Size2D s_defaultNotesSize = new(new Length(6_858_000), new Length(9_144_000));
+
     private readonly PresentationVersion _versionStamp = new();
-    private readonly PageIndex _pageIndex = new();
+    private readonly PageIdSpace _pageIds = new();
+    private readonly PageIndex _pageIndex;
     private readonly SlideCollection _slides;
     private readonly MasterCollection _masters;
     private readonly PresentationLayouts _layouts;
@@ -34,10 +48,14 @@ public sealed partial class Presentation
     private NotesMaster? _notesMaster;
     private HandoutMaster? _handoutMaster;
     private VbaProject? _vbaProject;
+    private SlideSize _slideSize = SlideSize.Default;
+    private Size2D _notesSize = s_defaultNotesSize;
+    private int _firstSlideNumber = DefaultFirstSlideNumber;
 
     /// <summary>Initializes an empty presentation. The public entry points are <c>Create</c> and <c>Load</c>.</summary>
     internal Presentation()
     {
+        _pageIndex = new PageIndex(_pageIds);
         _slides = new SlideCollection(this);
         _masters = new MasterCollection(this);
         _layouts = new PresentationLayouts(_masters);
@@ -79,8 +97,82 @@ public sealed partial class Presentation
     /// </summary>
     public PresentationSettings Settings => _settings;
 
+    /// <summary>
+    /// Gets the size of the slides (<c>p:sldSz</c>, FR-DOM-080): 12,192,000 × 6,858,000 EMU
+    /// (<see cref="SlideSizePreset.Widescreen"/>) unless the presentation was loaded with another size. Notes pages and
+    /// handouts use <see cref="NotesSize"/> instead.
+    /// </summary>
+    /// <remarks>
+    /// The format readers assign the size they read through the internal setter, which keeps it as read. Changing the size of
+    /// a presentation with the scaling choices of spec 07 section 6.4 is <c>SetSlideSize</c> (T07.13.01 to T07.13.03).
+    /// </remarks>
+    public SlideSize SlideSize
+    {
+        get => _slideSize;
+        internal set
+        {
+            if (_slideSize == value)
+            {
+                return;
+            }
+
+            _slideSize = value;
+            _versionStamp.Record(ChangeKind.Property, this, null);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the size of the notes pages and handouts (<c>p:notesSz</c>, FR-DOM-084): 6,858,000 × 9,144,000 EMU
+    /// unless the presentation was loaded with another size. A size read from a file is kept as read. Changing it does not
+    /// scale the content of the notes pages.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// The width or height of the new value is not positive or exceeds 51,206,400 EMU (56 inches). Nothing changes.
+    /// </exception>
+    public Size2D NotesSize
+    {
+        get => _notesSize;
+        set
+        {
+            if (!IsNotesExtent(value.Width) || !IsNotesExtent(value.Height))
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(value),
+                    value,
+                    "The notes size must be positive and at most 51206400 EMU (56 inches) per side (FR-DOM-084).");
+            }
+
+            SetNotesSizeCore(value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the number of the first slide (<c>p:presentation@firstSlideNum</c>, FR-DOM-085): 1 unless the presentation
+    /// was loaded with another value, which is kept as read. <see cref="Slide.Number"/> is this value plus the slide's index.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The new value is less than 0 or greater than 9999. Nothing changes.</exception>
+    public int FirstSlideNumber
+    {
+        get => _firstSlideNumber;
+        set
+        {
+            if (value is < 0 or > MaxFirstSlideNumber)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), value, "The first slide number must be between 0 and 9999 (FR-DOM-085).");
+            }
+
+            SetFirstSlideNumberCore(value);
+        }
+    }
+
     /// <summary>Gets the index of the slides, layouts and masters by file ID that the page collections maintain.</summary>
     internal PageIndex PageIndex => _pageIndex;
+
+    /// <summary>
+    /// Gets the ID spaces of the slides and of the masters and layouts (INV-DOM-2, T07.01.03): the typed <c>Add…</c>,
+    /// <c>Insert…</c> and clone methods allocate the IDs of new pages from it, and the format readers reserve the IDs they read.
+    /// </summary>
+    internal PageIdSpace PageIds => _pageIds;
 
     /// <summary>
     /// Gets the version of the presentation: a counter that increases by one on every mutation of the model, never
@@ -144,6 +236,26 @@ public sealed partial class Presentation
     }
 
     /// <summary>
+    /// Assigns the notes size read from a file, keeping it as read even outside the range the <see cref="NotesSize"/> setter
+    /// accepts (FR-DOM-084); the format readers call it.
+    /// </summary>
+    /// <param name="value">The size from the file (<c>p:notesSz@cx@cy</c>).</param>
+    internal void LoadNotesSize(Size2D value)
+    {
+        SetNotesSizeCore(value);
+    }
+
+    /// <summary>
+    /// Assigns the first slide number read from a file, keeping it as read even outside the range 0 to 9999 that the
+    /// <see cref="FirstSlideNumber"/> setter accepts (FR-DOM-085); the format readers call it.
+    /// </summary>
+    /// <param name="value">The value from the file (<c>p:presentation@firstSlideNum</c>).</param>
+    internal void LoadFirstSlideNumber(int value)
+    {
+        SetFirstSlideNumberCore(value);
+    }
+
+    /// <summary>
     /// Puts <paramref name="value"/> into the notes master slot, detaching the notes master it held; the format readers and
     /// the notes master lifecycle (T07.11.03) call it. Assigning the notes master the slot holds changes nothing.
     /// </summary>
@@ -169,6 +281,33 @@ public sealed partial class Presentation
     internal bool SetHandoutMaster(HandoutMaster? value)
     {
         return SetPage(ref _handoutMaster, value);
+    }
+
+    private static bool IsNotesExtent(Length extent)
+    {
+        return extent.Emu is > 0 and <= SlideSize.MaxExtentEmu;
+    }
+
+    private void SetNotesSizeCore(Size2D value)
+    {
+        if (_notesSize == value)
+        {
+            return;
+        }
+
+        _notesSize = value;
+        _versionStamp.Record(ChangeKind.Property, this, null);
+    }
+
+    private void SetFirstSlideNumberCore(int value)
+    {
+        if (_firstSlideNumber == value)
+        {
+            return;
+        }
+
+        _firstSlideNumber = value;
+        _versionStamp.Record(ChangeKind.Property, this, null);
     }
 
     // A single-page slot owned by the presentation itself; the counterpart of ModelNode.SetChild for top-level pages. The new

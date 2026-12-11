@@ -4,8 +4,8 @@ namespace PowerSharp;
 
 /// <summary>A slide of the presentation (<c>p:sld</c>, spec 07 section 4.2).</summary>
 /// <remarks>
-/// The slide-specific members of spec 07 section 3.4 are added by later tasks: the allocation of new IDs (T07.01.03), the
-/// layout binding with <c>ApplyLayout</c> and <c>Reset</c> (T07.09.04), notes (T07.11.01), comments, section membership and
+/// New slides take their IDs from the presentation's slide ID space (FR-DOM-021, T07.01.03). The slide-specific members of
+/// spec 07 section 3.4 are added by later tasks: the layout binding with <c>ApplyLayout</c> and <c>Reset</c> (T07.09.04), notes (T07.11.01), comments, section membership and
 /// header and footer (E07), the theme override (chapter 08) and the transition and timing (chapter 20).
 /// </remarks>
 public sealed class Slide : SlideBase

@@ -56,7 +56,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.01.03 — Slide, master and layout ID spaces
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T01.04.02, T07.01.02
 - Spec: FR-DOM-042, FR-DOM-020
@@ -66,7 +66,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.01.04 — Slide size, notes size and first slide number
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T07.01.02
 - Spec: FR-DOM-080..082, FR-DOM-084, FR-DOM-085

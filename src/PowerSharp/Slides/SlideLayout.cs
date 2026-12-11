@@ -6,8 +6,8 @@ namespace PowerSharp;
 
 /// <summary>A slide layout (<c>p:sldLayout</c>, spec 07 section 4.3). Every layout belongs to one slide master.</summary>
 /// <remarks>
-/// The layout-specific members of spec 07 section 3.4 are added by later tasks: the allocation of new IDs (T07.01.03),
-/// <c>MoveToMaster</c> (T07.10.05), header and footer flags (T07.06.04), placeholders, guides and dependent slides (E07)
+/// New layouts take their IDs from the ID space they share with masters (FR-DOM-042, T07.01.03). The layout-specific members
+/// of spec 07 section 3.4 are added by later tasks: <c>MoveToMaster</c> (T07.10.05), header and footer flags (T07.06.04), placeholders, guides and dependent slides (E07)
 /// and the theme override (chapter 08).
 /// </remarks>
 public sealed class SlideLayout : SlideBase

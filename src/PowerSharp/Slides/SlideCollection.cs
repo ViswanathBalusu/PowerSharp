@@ -17,9 +17,6 @@ namespace PowerSharp;
 /// </remarks>
 public sealed class SlideCollection : ModelCollection<Slide>, ISlidePositions
 {
-    // The schema default of p:presentation@firstSlideNum; T07.01.04 replaces it with Presentation.FirstSlideNumber.
-    private const int DefaultFirstSlideNumber = 1;
-
     private readonly Presentation _presentation;
 
     /// <summary>Initializes the empty slide collection of <paramref name="presentation"/>.</summary>
@@ -31,7 +28,7 @@ public sealed class SlideCollection : ModelCollection<Slide>, ISlidePositions
     }
 
     /// <inheritdoc/>
-    int ISlidePositions.FirstSlideNumber => DefaultFirstSlideNumber;
+    int ISlidePositions.FirstSlideNumber => _presentation.FirstSlideNumber;
 
     /// <summary>Returns the slide with the file ID <paramref name="id"/> (<c>p:sldId@id</c>, FR-DOM-004).</summary>
     /// <param name="id">The slide ID.</param>

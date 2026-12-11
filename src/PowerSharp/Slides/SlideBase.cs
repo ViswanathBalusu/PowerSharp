@@ -96,7 +96,7 @@ public abstract class SlideBase : ModelNode
     /// Gets or sets the file ID of a slide (<c>p:sldId@id</c>), a layout (<c>p:sldLayoutId@id</c>) or a master
     /// (<c>p:sldMasterId@id</c>), or 0 while none is assigned; the public <c>Id</c> of those kinds reads it. The presentation's
     /// ID index (<see cref="PageIndex"/>) is keyed by it, so it can only be assigned while the page is detached: readers and
-    /// the allocation of T07.01.03 assign it before they attach the page. A removed page keeps its ID.
+    /// the presentation's ID space (<see cref="PageIdSpace"/>) assign it before they attach the page. A removed page keeps its ID.
     /// </summary>
     /// <exception cref="InvalidOperationException">
     /// The page is attached, or it is a notes slide, notes master or handout master, which have no file ID.
