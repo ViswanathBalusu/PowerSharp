@@ -293,7 +293,7 @@
 
 #### T34.05.01 — Enumerations
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: S09.01, S11.01
 - Spec: FR-LOW-080, FR-LOW-081, FR-LOW-084

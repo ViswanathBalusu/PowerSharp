@@ -1,1 +1,111 @@
 #nullable enable
+~override PowerSharp.Conversion.PageItem<TPage>.Equals(object obj) -> bool
+~override PowerSharp.Conversion.PageItem<TPage>.ToString() -> string
+~override PowerSharp.Conversion.ParagraphItem.Equals(object obj) -> bool
+~override PowerSharp.Conversion.ParagraphItem.ToString() -> string
+~override PowerSharp.Conversion.RunItem.Equals(object obj) -> bool
+~override PowerSharp.Conversion.RunItem.ToString() -> string
+~override PowerSharp.Conversion.ShapeItem.Equals(object obj) -> bool
+~override PowerSharp.Conversion.ShapeItem.ToString() -> string
+~override PowerSharp.Conversion.SlideItem.Equals(object obj) -> bool
+~override PowerSharp.Conversion.SlideItem.ToString() -> string
+~PowerSharp.Conversion.PageItem<TPage>.Equals(PowerSharp.Conversion.PageItem<TPage> other) -> bool
+~static PowerSharp.Conversion.PageItem<TPage>.operator !=(PowerSharp.Conversion.PageItem<TPage> left, PowerSharp.Conversion.PageItem<TPage> right) -> bool
+~static PowerSharp.Conversion.PageItem<TPage>.operator ==(PowerSharp.Conversion.PageItem<TPage> left, PowerSharp.Conversion.PageItem<TPage> right) -> bool
+override PowerSharp.Conversion.PageItem<TPage>.GetHashCode() -> int
+override PowerSharp.Conversion.ParagraphItem.GetHashCode() -> int
+override PowerSharp.Conversion.RunItem.GetHashCode() -> int
+override PowerSharp.Conversion.ShapeItem.GetHashCode() -> int
+override PowerSharp.Conversion.SlideItem.GetHashCode() -> int
+override PowerSharp.Conversion.TraversalOptions.Equals(object? obj) -> bool
+override PowerSharp.Conversion.TraversalOptions.GetHashCode() -> int
+override PowerSharp.Conversion.TraversalOptions.ToString() -> string!
+PowerSharp.Conversion.PageItem<TPage>
+PowerSharp.Conversion.PageItem<TPage>.Deconstruct(out TPage! Page, out int Index) -> void
+PowerSharp.Conversion.PageItem<TPage>.Index.get -> int
+PowerSharp.Conversion.PageItem<TPage>.Index.init -> void
+PowerSharp.Conversion.PageItem<TPage>.Page.get -> TPage!
+PowerSharp.Conversion.PageItem<TPage>.Page.init -> void
+PowerSharp.Conversion.PageItem<TPage>.PageItem() -> void
+PowerSharp.Conversion.PageItem<TPage>.PageItem(TPage! Page, int Index) -> void
+PowerSharp.Conversion.ParagraphItem
+PowerSharp.Conversion.ParagraphItem.Deconstruct(out PowerSharp.RichText.Paragraph! Paragraph, out PowerSharp.Shapes.Shape! Shape, out PowerSharp.SlideBase! Page, out int Index) -> void
+PowerSharp.Conversion.ParagraphItem.Equals(PowerSharp.Conversion.ParagraphItem other) -> bool
+PowerSharp.Conversion.ParagraphItem.Index.get -> int
+PowerSharp.Conversion.ParagraphItem.Index.init -> void
+PowerSharp.Conversion.ParagraphItem.Page.get -> PowerSharp.SlideBase!
+PowerSharp.Conversion.ParagraphItem.Page.init -> void
+PowerSharp.Conversion.ParagraphItem.Paragraph.get -> PowerSharp.RichText.Paragraph!
+PowerSharp.Conversion.ParagraphItem.Paragraph.init -> void
+PowerSharp.Conversion.ParagraphItem.ParagraphItem() -> void
+PowerSharp.Conversion.ParagraphItem.ParagraphItem(PowerSharp.RichText.Paragraph! Paragraph, PowerSharp.Shapes.Shape! Shape, PowerSharp.SlideBase! Page, int Index) -> void
+PowerSharp.Conversion.ParagraphItem.Shape.get -> PowerSharp.Shapes.Shape!
+PowerSharp.Conversion.ParagraphItem.Shape.init -> void
+PowerSharp.Conversion.PresentationTraversal
+PowerSharp.Conversion.RunItem
+PowerSharp.Conversion.RunItem.Deconstruct(out PowerSharp.RichText.Run! Run, out PowerSharp.RichText.Paragraph! Paragraph, out PowerSharp.Shapes.Shape! Shape, out PowerSharp.SlideBase! Page, out int Index) -> void
+PowerSharp.Conversion.RunItem.Equals(PowerSharp.Conversion.RunItem other) -> bool
+PowerSharp.Conversion.RunItem.Index.get -> int
+PowerSharp.Conversion.RunItem.Index.init -> void
+PowerSharp.Conversion.RunItem.Page.get -> PowerSharp.SlideBase!
+PowerSharp.Conversion.RunItem.Page.init -> void
+PowerSharp.Conversion.RunItem.Paragraph.get -> PowerSharp.RichText.Paragraph!
+PowerSharp.Conversion.RunItem.Paragraph.init -> void
+PowerSharp.Conversion.RunItem.Run.get -> PowerSharp.RichText.Run!
+PowerSharp.Conversion.RunItem.Run.init -> void
+PowerSharp.Conversion.RunItem.RunItem() -> void
+PowerSharp.Conversion.RunItem.RunItem(PowerSharp.RichText.Run! Run, PowerSharp.RichText.Paragraph! Paragraph, PowerSharp.Shapes.Shape! Shape, PowerSharp.SlideBase! Page, int Index) -> void
+PowerSharp.Conversion.RunItem.Shape.get -> PowerSharp.Shapes.Shape!
+PowerSharp.Conversion.RunItem.Shape.init -> void
+PowerSharp.Conversion.ShapeItem
+PowerSharp.Conversion.ShapeItem.Deconstruct(out PowerSharp.Shapes.Shape! Shape, out PowerSharp.SlideBase! Page, out int Index) -> void
+PowerSharp.Conversion.ShapeItem.Equals(PowerSharp.Conversion.ShapeItem other) -> bool
+PowerSharp.Conversion.ShapeItem.Index.get -> int
+PowerSharp.Conversion.ShapeItem.Index.init -> void
+PowerSharp.Conversion.ShapeItem.Page.get -> PowerSharp.SlideBase!
+PowerSharp.Conversion.ShapeItem.Page.init -> void
+PowerSharp.Conversion.ShapeItem.Shape.get -> PowerSharp.Shapes.Shape!
+PowerSharp.Conversion.ShapeItem.Shape.init -> void
+PowerSharp.Conversion.ShapeItem.ShapeItem() -> void
+PowerSharp.Conversion.ShapeItem.ShapeItem(PowerSharp.Shapes.Shape! Shape, PowerSharp.SlideBase! Page, int Index) -> void
+PowerSharp.Conversion.SlideItem
+PowerSharp.Conversion.SlideItem.Deconstruct(out PowerSharp.Slide! Slide, out int Index) -> void
+PowerSharp.Conversion.SlideItem.Equals(PowerSharp.Conversion.SlideItem other) -> bool
+PowerSharp.Conversion.SlideItem.Index.get -> int
+PowerSharp.Conversion.SlideItem.Index.init -> void
+PowerSharp.Conversion.SlideItem.Slide.get -> PowerSharp.Slide!
+PowerSharp.Conversion.SlideItem.Slide.init -> void
+PowerSharp.Conversion.SlideItem.SlideItem() -> void
+PowerSharp.Conversion.SlideItem.SlideItem(PowerSharp.Slide! Slide, int Index) -> void
+PowerSharp.Conversion.TraversalOptions
+PowerSharp.Conversion.TraversalOptions.<Clone>$() -> PowerSharp.Conversion.TraversalOptions!
+PowerSharp.Conversion.TraversalOptions.Deconstruct(out bool IncludeNotes, out bool IncludeLayouts, out bool IncludeMasters, out bool RecurseGroups, out bool IncludeHiddenSlides) -> void
+PowerSharp.Conversion.TraversalOptions.Equals(PowerSharp.Conversion.TraversalOptions? other) -> bool
+PowerSharp.Conversion.TraversalOptions.IncludeHiddenSlides.get -> bool
+PowerSharp.Conversion.TraversalOptions.IncludeHiddenSlides.init -> void
+PowerSharp.Conversion.TraversalOptions.IncludeLayouts.get -> bool
+PowerSharp.Conversion.TraversalOptions.IncludeLayouts.init -> void
+PowerSharp.Conversion.TraversalOptions.IncludeMasters.get -> bool
+PowerSharp.Conversion.TraversalOptions.IncludeMasters.init -> void
+PowerSharp.Conversion.TraversalOptions.IncludeNotes.get -> bool
+PowerSharp.Conversion.TraversalOptions.IncludeNotes.init -> void
+PowerSharp.Conversion.TraversalOptions.RecurseGroups.get -> bool
+PowerSharp.Conversion.TraversalOptions.RecurseGroups.init -> void
+PowerSharp.Conversion.TraversalOptions.TraversalOptions(bool IncludeNotes = false, bool IncludeLayouts = false, bool IncludeMasters = false, bool RecurseGroups = true, bool IncludeHiddenSlides = true) -> void
+static PowerSharp.Conversion.ParagraphItem.operator !=(PowerSharp.Conversion.ParagraphItem left, PowerSharp.Conversion.ParagraphItem right) -> bool
+static PowerSharp.Conversion.ParagraphItem.operator ==(PowerSharp.Conversion.ParagraphItem left, PowerSharp.Conversion.ParagraphItem right) -> bool
+static PowerSharp.Conversion.PresentationTraversal.Layouts(PowerSharp.Presentation! presentation) -> System.Collections.Generic.IEnumerable<PowerSharp.Conversion.PageItem<PowerSharp.SlideLayout!>>!
+static PowerSharp.Conversion.PresentationTraversal.Masters(PowerSharp.Presentation! presentation) -> System.Collections.Generic.IEnumerable<PowerSharp.Conversion.PageItem<PowerSharp.SlideMaster!>>!
+static PowerSharp.Conversion.PresentationTraversal.Paragraphs(PowerSharp.Presentation! presentation, PowerSharp.Conversion.TraversalOptions? options = null) -> System.Collections.Generic.IEnumerable<PowerSharp.Conversion.ParagraphItem>!
+static PowerSharp.Conversion.PresentationTraversal.Runs(PowerSharp.Presentation! presentation, PowerSharp.Conversion.TraversalOptions? options = null) -> System.Collections.Generic.IEnumerable<PowerSharp.Conversion.RunItem>!
+static PowerSharp.Conversion.PresentationTraversal.Shapes(PowerSharp.Presentation! presentation, PowerSharp.Conversion.TraversalOptions? options = null) -> System.Collections.Generic.IEnumerable<PowerSharp.Conversion.ShapeItem>!
+static PowerSharp.Conversion.PresentationTraversal.Shapes(PowerSharp.SlideBase! page, PowerSharp.Conversion.TraversalOptions? options = null) -> System.Collections.Generic.IEnumerable<PowerSharp.Conversion.ShapeItem>!
+static PowerSharp.Conversion.PresentationTraversal.Slides(PowerSharp.Presentation! presentation) -> System.Collections.Generic.IEnumerable<PowerSharp.Conversion.SlideItem>!
+static PowerSharp.Conversion.RunItem.operator !=(PowerSharp.Conversion.RunItem left, PowerSharp.Conversion.RunItem right) -> bool
+static PowerSharp.Conversion.RunItem.operator ==(PowerSharp.Conversion.RunItem left, PowerSharp.Conversion.RunItem right) -> bool
+static PowerSharp.Conversion.ShapeItem.operator !=(PowerSharp.Conversion.ShapeItem left, PowerSharp.Conversion.ShapeItem right) -> bool
+static PowerSharp.Conversion.ShapeItem.operator ==(PowerSharp.Conversion.ShapeItem left, PowerSharp.Conversion.ShapeItem right) -> bool
+static PowerSharp.Conversion.SlideItem.operator !=(PowerSharp.Conversion.SlideItem left, PowerSharp.Conversion.SlideItem right) -> bool
+static PowerSharp.Conversion.SlideItem.operator ==(PowerSharp.Conversion.SlideItem left, PowerSharp.Conversion.SlideItem right) -> bool
+static PowerSharp.Conversion.TraversalOptions.operator !=(PowerSharp.Conversion.TraversalOptions? left, PowerSharp.Conversion.TraversalOptions? right) -> bool
+static PowerSharp.Conversion.TraversalOptions.operator ==(PowerSharp.Conversion.TraversalOptions? left, PowerSharp.Conversion.TraversalOptions? right) -> bool
