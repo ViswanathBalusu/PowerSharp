@@ -9,8 +9,9 @@
     Inputs/Outputs, so they never start the generator. The generator rewrites only files whose content changes; the
     target then touches all generated files so the next build sees them as up to date.
     One run of the generator writes the files of both projects (and the test sample of the core subset,
-    tests/PowerSharp.Primitives.Tests/Unicode/CoreUnicodeSample.g.cs). PowerSharp.Text references PowerSharp.Primitives, so
-    the two targets never run at the same time.
+    tests/PowerSharp.Primitives.Tests/Unicode/CoreUnicodeSample.g.cs). The target runs after ResolveProjectReferences, and
+    PowerSharp.Text references PowerSharp.Primitives, so the two targets never run at the same time (BeforeBuild would run
+    before the reference is built, and two generator runs would rebuild the same cached app at once).
 
     Opt out with -p:PowerSharpGenerateUnicodeTables=false. CI (CI=true) is opted out by default: it builds the committed
     files and runs the check mode of that command (generate with the check option), which fails when they differ from a
@@ -34,7 +35,8 @@
   </ItemGroup>
 
   <Target Name="PowerSharpGenerateUnicodeTables"
-          BeforeTargets="BeforeBuild"
+          AfterTargets="ResolveProjectReferences"
+          BeforeTargets="CoreCompile"
           Condition="'$(PowerSharpGenerateUnicodeTables)' == 'true' and '$(DesignTimeBuild)' != 'true'"
           Inputs="@(_PowerSharpUnicodeInput)"
           Outputs="@(_PowerSharpUnicodeOutput)">
