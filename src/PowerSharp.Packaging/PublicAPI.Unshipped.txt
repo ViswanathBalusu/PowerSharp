@@ -635,3 +635,8 @@ static PowerSharp.Packaging.Opc.OpcPackage.Open(System.IO.Stream! seekableSource
 static PowerSharp.Packaging.Opc.PackageReadOptions.Default.get -> PowerSharp.Packaging.Opc.PackageReadOptions!
 static PowerSharp.Packaging.Opc.PackageReadOptions.operator !=(PowerSharp.Packaging.Opc.PackageReadOptions? left, PowerSharp.Packaging.Opc.PackageReadOptions? right) -> bool
 static PowerSharp.Packaging.Opc.PackageReadOptions.operator ==(PowerSharp.Packaging.Opc.PackageReadOptions? left, PowerSharp.Packaging.Opc.PackageReadOptions? right) -> bool
+PowerSharp.Packaging.Mce.IMcePreservationSink
+PowerSharp.Packaging.Mce.IMcePreservationSink.OnIgnoredAttribute(string! namespaceUri, string! localName, string! prefix, string! value) -> void
+PowerSharp.Packaging.Mce.IMcePreservationSink.OnIgnoredElement(string! rawXml, int childIndex) -> void
+PowerSharp.Packaging.Mce.IMcePreservationSink.OnProcessContentWrapper(string! rawStartTag, int childIndex) -> void
+PowerSharp.Packaging.Mce.MceXmlReader.SetPreservationSink(PowerSharp.Packaging.Mce.IMcePreservationSink? sink) -> void

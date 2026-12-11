@@ -29,7 +29,8 @@ namespace PowerSharp.Packaging.Mce;
 /// <para>
 /// <b>The processed view.</b> Attributes in the MCE namespace are not shown: <see cref="AttributeCount"/>, the attribute accessors and
 /// the attribute movements see only the others (spec 06 section 6.7 step 4). Namespace declarations stay, the one of the MCE prefix
-/// included. Every other node passes as it is read.
+/// included. Content in ignorable namespaces that the reader does not understand is left out or unwrapped (FR-PKG-232, FR-PKG-233); every
+/// other node passes as it is read.
 /// </para>
 /// <para>
 /// <b>xml:lang and xml:space.</b> <see cref="XmlLang"/> and <see cref="XmlSpace"/> come from the reader's own contexts, so they are the
@@ -88,8 +89,8 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
     /// <inheritdoc />
     public override bool CanReadValueChunk => _inner.CanReadValueChunk;
 
-    /// <inheritdoc />
-    public override int Depth => _inner.Depth;
+    /// <summary>Gets the depth of the current node in the processed view, where lifted children stand at the depth of their wrapper.</summary>
+    public override int Depth => _inner.Depth - _wrapperDepths.Count;
 
     /// <inheritdoc />
     public override bool EOF => _inner.EOF;
@@ -160,32 +161,46 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
     public override bool Read()
     {
         ResetAttributeView();
-        if (_popPending)
+        while (true)
         {
-            _popPending = false;
-            _contexts.Pop();
-        }
+            if (_popPending)
+            {
+                _popPending = false;
+                _contexts.Pop();
+            }
 
-        if (!_inner.Read())
-        {
-            _contexts.Clear();
-            return false;
-        }
+            if (!_inner.Read())
+            {
+                _contexts.Clear();
+                return false;
+            }
 
-        switch (_inner.NodeType)
-        {
-            case XmlNodeType.Element:
-                EnterElement();
-                _popPending = _inner.IsEmptyElement;
-                break;
-            case XmlNodeType.EndElement:
-                _popPending = true;
-                break;
-            default:
-                break;
-        }
+            switch (_inner.NodeType)
+            {
+                case XmlNodeType.Element:
+                    EnterElement();
+                    _popPending = _inner.IsEmptyElement;
+                    if (!PresentElement())
+                    {
+                        ResetAttributeView();
+                        continue;
+                    }
 
-        return true;
+                    break;
+                case XmlNodeType.EndElement:
+                    _popPending = true;
+                    if (!PresentEndElement())
+                    {
+                        continue;
+                    }
+
+                    break;
+                default:
+                    break;
+            }
+
+            return true;
+        }
     }
 
     /// <inheritdoc />
