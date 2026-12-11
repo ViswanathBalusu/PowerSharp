@@ -557,7 +557,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.07.04 — Synthetic bold and oblique
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.07.02, T03.03.05
 - Spec: FR-DLS-063
