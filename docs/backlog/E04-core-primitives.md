@@ -232,7 +232,7 @@
 
 #### T04.03.03 — Preset colors generated from ECMA-376
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T04.03.02
 - Spec: FR-CORE-139, FR-CORE-141, FR-CORE-143
@@ -242,7 +242,7 @@
 
 #### T04.03.04 — ColorTransform and ColorTransformKind
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T04.03.01
 - Spec: FR-CORE-135, FR-CORE-160..162
@@ -252,7 +252,7 @@
 
 #### T04.03.05 — Color spaces and quantization
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T04.02.02, T04.03.01
 - Spec: FR-CORE-172..174, FR-CORE-198
@@ -418,7 +418,7 @@
 
 #### T04.05.07 — Hex colors, GUIDs, date-times and binary encodings
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T04.05.01, T04.03.01
 - Spec: FR-CORE-280..284, SR-CORE-047

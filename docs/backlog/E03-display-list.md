@@ -72,7 +72,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.01.04 — Opcodes, Command struct and payload side tables
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.01.03
 - Spec: IR-DLS-001, IR-DLS-004
