@@ -188,7 +188,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.02.06 — Dependency audit CI gate
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T02.02.04, T02.02.05, T02.03.01
 - Spec: FR-PLT-002
@@ -223,7 +223,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.03.02 — Triggers, concurrency and the aggregate check
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T02.03.01
 - Spec: FR-PLT-051
@@ -233,7 +233,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.03.03 — Workflow hardening and workflow lint
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T02.03.01
 - Spec: FR-PLT-052, TR-PLT-004
@@ -243,7 +243,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.03.04 — Test results, coverage and dumps
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T02.03.01, T36.01.01
 - Spec: FR-PLT-053
@@ -253,7 +253,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.03.05 — NuGet caching and cold-cache run
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: XS
 - Depends on: T02.03.01
 - Spec: FR-PLT-054
@@ -386,7 +386,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.01 — Nightly Tier 2 test matrix
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: none
 - Spec: FR-PLT-011, FR-PLT-010
@@ -406,7 +406,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.03 — Parallelism policy and no-thread fallback
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: none
 - Spec: FR-PLT-012, FR-PLT-014
@@ -568,7 +568,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.07.01 — Workspace build contract, toolchain pin and placeholder crate
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: none
 - Spec: FR-PLT-032

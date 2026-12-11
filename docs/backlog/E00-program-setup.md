@@ -129,7 +129,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 
 #### T00.03.02 — Wire validation into CI
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T00.03.01, T02.03.01
 - Spec: FR-GEN-004
