@@ -23,7 +23,9 @@ namespace PowerSharp;
 /// </para>
 /// <para>
 /// A presentation is not thread-safe for mutation (spec 01 section 8); reading <see cref="Parent"/> and
-/// <see cref="Presentation"/> of an unmodified tree from several threads is safe.
+/// <see cref="Presentation"/> of an unmodified tree from several threads is safe. Debug builds detect two threads that
+/// mutate one presentation at the same time and throw <see cref="InvalidOperationException"/> with the diagnostic
+/// <c>PS0101</c> (see <c>MutationGuard</c>, FR-ARC-071).
 /// </para>
 /// </remarks>
 [ModelHierarchy]
@@ -183,21 +185,23 @@ public abstract class ModelNode
             return false;
         }
 
+        var stamp = PresentationVersion.Find(this);
+        using var mutation = MutationScope.Begin(stamp);
         TChild? old = slot;
         value?.AttachTo(this);
         old?.Detach();
         slot = value;
         if (old is null)
         {
-            PresentationVersion.Notify(this, ChangeKind.Insert, value);
+            stamp?.Record(ChangeKind.Insert, this, value);
         }
         else if (value is null)
         {
-            PresentationVersion.Notify(this, ChangeKind.Remove, old);
+            stamp?.Record(ChangeKind.Remove, this, old);
         }
         else
         {
-            PresentationVersion.Notify(this, ChangeKind.Replace, value, previous: old);
+            stamp?.Record(ChangeKind.Replace, this, value, previous: old);
         }
 
         return true;

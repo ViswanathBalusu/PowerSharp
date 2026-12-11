@@ -132,9 +132,11 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
         ArgumentNullException.ThrowIfNull(item);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _items.Count);
+        var stamp = PresentationVersion.Find(_owner);
+        using var mutation = MutationScope.Begin(stamp);
         AttachItem(item);
         _items.Insert(index, item);
-        PresentationVersion.Notify(_owner, ChangeKind.Insert, item, index);
+        stamp?.Record(ChangeKind.Insert, _owner, item, index);
     }
 
     /// <summary>Removes <paramref name="item"/> and detaches it.</summary>
@@ -161,10 +163,12 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _items.Count);
+        var stamp = PresentationVersion.Find(_owner);
+        using var mutation = MutationScope.Begin(stamp);
         T item = _items[index];
         _items.RemoveAt(index);
         item.Detach();
-        PresentationVersion.Notify(_owner, ChangeKind.Remove, item, index);
+        stamp?.Record(ChangeKind.Remove, _owner, item, index);
         return item;
     }
 
@@ -177,6 +181,7 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
         }
 
         var stamp = PresentationVersion.Find(_owner);
+        using var mutation = MutationScope.Begin(stamp);
         ModelNode[]? removed = stamp is { HasObservers: true } ? [.. _items] : null;
         for (int i = 0; i < _items.Count; i++)
         {
@@ -206,10 +211,12 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
             return false;
         }
 
+        var stamp = PresentationVersion.Find(_owner);
+        using var mutation = MutationScope.Begin(stamp);
         T item = _items[fromIndex];
         _items.RemoveAt(fromIndex);
         _items.Insert(toIndex, item);
-        PresentationVersion.Notify(_owner, ChangeKind.Move, item, toIndex, fromIndex);
+        stamp?.Record(ChangeKind.Move, _owner, item, toIndex, fromIndex);
         return true;
     }
 

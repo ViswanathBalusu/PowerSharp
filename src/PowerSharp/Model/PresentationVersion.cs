@@ -100,6 +100,23 @@ internal sealed class PresentationVersion
 {
     private long _current;
 
+    // The detector of concurrent mutation (FR-ARC-071); null when it is off, which is the Release default.
+    private MutationGuard? _guard = MutationGuard.CreateDefault();
+
+    /// <summary>Gets the detector of concurrent mutation of this presentation, or <see langword="null"/> when detection is off.</summary>
+    internal MutationGuard? Guard => _guard;
+
+    /// <summary>
+    /// Turns the detector of concurrent mutation on or off for this presentation, overriding the build default
+    /// (<see cref="MutationGuard.EnabledByDefault"/>). Call it before the presentation is shared between threads and while no
+    /// mutation is running.
+    /// </summary>
+    /// <param name="enabled"><see langword="true"/> to detect concurrent mutation.</param>
+    internal void UseConcurrentMutationDetection(bool enabled)
+    {
+        _guard = enabled ? new MutationGuard() : null;
+    }
+
     /// <summary>Raised after every mutation with a description of it. Subscribing and unsubscribing is not thread-safe.</summary>
     internal event Action<PresentationChange>? Changed;
 
@@ -157,6 +174,10 @@ internal sealed class PresentationVersion
     /// <param name="previous">The node a replace took out of a slot.</param>
     /// <param name="removed">The nodes a clear removed.</param>
     /// <returns>The new version.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// Another thread is inside a mutation of this presentation and the concurrent mutation detector is on (PS0101,
+    /// FR-ARC-071). The version is not incremented.
+    /// </exception>
     internal long Record(
         ChangeKind kind,
         object scope,
@@ -166,6 +187,10 @@ internal sealed class PresentationVersion
         ModelNode? previous = null,
         IReadOnlyList<ModelNode>? removed = null)
     {
+        // The span of the recording, observers included, is a mutation as far as the detector is concerned. Structural
+        // mutators already hold a scope that began before they changed their storage; the guard counts nested scopes of the
+        // same thread.
+        using var mutation = MutationScope.Begin(this);
         long version = Interlocked.Increment(ref _current);
         Action<PresentationChange>? observers = Changed;
         observers?.Invoke(new PresentationChange(version, kind, scope, node, index, previousIndex, previous, removed));
