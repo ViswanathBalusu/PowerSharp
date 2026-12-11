@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    powersharp-migration-map: generates docs/migration/aspose-slides/api-map.json and the per-namespace Markdown
+    pages from the research catalog (api-surface.json) and the section 11 coverage matrices of docs/spec
+    (S37.05, FR-CMP-020..023, FR-CMP-029). Never packed or published (IsPackable stays false).
+    TargetFramework, LangVersion, Nullable, analyzers and versions come from the repository root.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>powersharp-migration-map</AssemblyName>
+    <RootNamespace>PowerSharp.MigrationMap</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MigrationMap.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,173 @@
+{
+  "schemaVersion": "1.0",
+  "notice": "Product names such as Aspose and Aspose.Slides appear here only to identify features for migration. PowerSharp is not affiliated with, endorsed by or sponsored by Aspose.",
+  "entries": [
+    {
+      "namespace": "Aspose.Slides",
+      "type": "DomObject`1",
+      "kind": "type",
+      "typeKind": "class",
+      "powerSharp": "`Element<T>`",
+      "status": "mapped",
+      "requirements": [
+        "FR-FIX-020"
+      ],
+      "chapter": "03",
+      "priority": "P1",
+      "notes": "",
+      "facade": false
+    },
+    {
+      "namespace": "Aspose.Slides",
+      "type": "IPresentation",
+      "kind": "type",
+      "typeKind": "interface",
+      "powerSharp": "`Deck` (see [11](11-text-model.md))",
+      "status": "mapped",
+      "requirements": [
+        "FR-FIX-001",
+        "FR-FIX-010..014"
+      ],
+      "chapter": "03",
+      "priority": "P0",
+      "notes": "Notes use `a | b` and a bare <tag>",
+      "facade": false
+    },
+    {
+      "namespace": "Aspose.Slides",
+      "type": "License",
+      "kind": "type",
+      "typeKind": "class",
+      "powerSharp": "Out of scope here: PowerSharp is MIT-licensed",
+      "status": "outOfScope",
+      "requirements": [
+        "FR-FIX-070"
+      ],
+      "chapter": "07",
+      "priority": "P3",
+      "notes": "",
+      "facade": false
+    },
+    {
+      "namespace": "Aspose.Slides",
+      "type": "Presentation",
+      "kind": "type",
+      "typeKind": "class",
+      "powerSharp": "`Deck` (see [11](11-text-model.md))",
+      "status": "mapped",
+      "requirements": [
+        "FR-FIX-001",
+        "FR-FIX-010..014"
+      ],
+      "chapter": "03",
+      "priority": "P0",
+      "notes": "Notes use `a | b` and a bare <tag>",
+      "facade": false
+    },
+    {
+      "namespace": "Aspose.Slides.Charts",
+      "type": "Charts.ChartType",
+      "kind": "type",
+      "typeKind": "enum",
+      "powerSharp": "`Chart` and `ChartKind`",
+      "status": "partial",
+      "requirements": [
+        "FR-FIX-030..035",
+        "SR-FIX-001"
+      ],
+      "chapter": "03",
+      "priority": "P1",
+      "notes": "Partially implemented in M3",
+      "facade": false
+    },
+    {
+      "namespace": "Aspose.Slides.Charts",
+      "type": "Charts.IChart",
+      "kind": "type",
+      "typeKind": "interface",
+      "powerSharp": "`Chart` and `ChartKind`",
+      "status": "partial",
+      "requirements": [
+        "FR-FIX-030..035",
+        "SR-FIX-001"
+      ],
+      "chapter": "03",
+      "priority": "P1",
+      "notes": "Partially implemented in M3",
+      "facade": false
+    },
+    {
+      "namespace": "Aspose.Slides.Export",
+      "type": "Export.MarkdownSaveOptions+MarkdownImageSavingHandler",
+      "kind": "type",
+      "typeKind": "delegate",
+      "powerSharp": "`MarkdownImageHandler`",
+      "status": "mapped",
+      "requirements": [
+        "FR-FIX-052"
+      ],
+      "chapter": "05",
+      "priority": "P2",
+      "notes": "",
+      "facade": false
+    },
+    {
+      "namespace": "Aspose.Slides.Export",
+      "type": "Export.PdfOptions",
+      "kind": "type",
+      "typeKind": "class",
+      "powerSharp": "`PdfExportOptions`",
+      "status": "mapped",
+      "requirements": [
+        "FR-FIX-050"
+      ],
+      "chapter": "05",
+      "priority": "P1",
+      "notes": "",
+      "facade": false
+    },
+    {
+      "namespace": "Aspose.Slides.Export",
+      "type": "Export.SwfOptions",
+      "kind": "type",
+      "typeKind": "class",
+      "powerSharp": "Out of scope: SWF export; use HTML5 or PDF",
+      "status": "outOfScope",
+      "requirements": [
+        "FR-FIX-051"
+      ],
+      "chapter": "05",
+      "priority": "P3",
+      "notes": "Requests fail with `UnsupportedFormatException`",
+      "facade": false
+    },
+    {
+      "namespace": "Aspose.Slides.Util",
+      "type": "Util.CompatibilityHelper",
+      "kind": "type",
+      "typeKind": "static class",
+      "powerSharp": "No equivalent needed: model edits never fail for format reasons",
+      "status": "notApplicable",
+      "requirements": [],
+      "chapter": "07",
+      "priority": "P3",
+      "notes": "Format-agnostic model",
+      "facade": false
+    },
+    {
+      "namespace": "Aspose.Slides.Util",
+      "type": "Util.ShapeUtil",
+      "kind": "type",
+      "typeKind": "static class",
+      "powerSharp": "`ShapeQueries` extension methods",
+      "status": "partial",
+      "requirements": [
+        "FR-FIX-060"
+      ],
+      "chapter": "07",
+      "priority": "P2",
+      "notes": "Only the geometry helpers; text helpers are partial",
+      "facade": false
+    }
+  ]
+}

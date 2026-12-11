@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PowerSharp Aspose.Slides member map",
+  "description": "docs/migration/aspose-slides/member-map.json (FR-CMP-024, FR-CMP-029): hand-curated map of the most-used Aspose.Slides members to a PowerSharp member, an operation or a recipe. Entries are sorted by namespace, type and member (ordinal).",
+  "type": "object",
+  "required": ["schemaVersion", "notice", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "description": "Version of this schema's contract.",
+      "const": "1.0"
+    },
+    "notice": {
+      "description": "The non-affiliation notice of FR-CMP-027.",
+      "type": "string",
+      "minLength": 1
+    },
+    "entries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": ["namespace", "type", "member", "memberKind", "target", "targetKind"],
+      "additionalProperties": false,
+      "properties": {
+        "namespace": {
+          "description": "Full CLR namespace of the Aspose.Slides type, for example Aspose.Slides.",
+          "type": "string",
+          "pattern": "^Aspose\\.Slides(\\.[A-Za-z0-9]+)*$"
+        },
+        "type": {
+          "description": "Type name relative to the Aspose.Slides namespace; it must name an entry of api-map.json.",
+          "type": "string",
+          "minLength": 1
+        },
+        "member": {
+          "description": "Member name as in the research catalog; constructors use '.ctor'.",
+          "type": "string",
+          "minLength": 1
+        },
+        "memberKind": {
+          "enum": ["constructor", "method", "property", "event", "field"]
+        },
+        "signature": {
+          "description": "Optional overload selector in catalog notation, for example 'Save(string, SaveFormat)', when a name has several overloads.",
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "description": "The PowerSharp member (for example PowerSharp.Presentation.Save), operation name or recipe anchor the member maps to.",
+          "type": "string",
+          "minLength": 1
+        },
+        "targetKind": {
+          "enum": ["member", "operation", "recipe"]
+        },
+        "link": {
+          "description": "Optional repository-relative link to a recipe or reference page.",
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "source": "fixture",
+  "types": [
+    { "name": "Aspose.Slides.Presentation", "namespace": "Aspose.Slides", "kind": "class" },
+    { "name": "Aspose.Slides.IPresentation", "namespace": "Aspose.Slides", "kind": "interface" },
+    { "name": "Aspose.Slides.DomObject`1", "namespace": "Aspose.Slides", "kind": "class" },
+    { "name": "Aspose.Slides.License", "namespace": "Aspose.Slides", "kind": "class" },
+    { "name": "Aspose.Slides.Charts.IChart", "namespace": "Aspose.Slides.Charts", "kind": "interface" },
+    { "name": "Aspose.Slides.Charts.ChartType", "namespace": "Aspose.Slides.Charts", "kind": "enum" },
+    { "name": "Aspose.Slides.Export.PdfOptions", "namespace": "Aspose.Slides.Export", "kind": "class" },
+    { "name": "Aspose.Slides.Export.SwfOptions", "namespace": "Aspose.Slides.Export", "kind": "class" },
+    { "name": "Aspose.Slides.Export.MarkdownSaveOptions+MarkdownImageSavingHandler", "namespace": "Aspose.Slides.Export", "kind": "delegate" },
+    { "name": "Aspose.Slides.Util.ShapeUtil", "namespace": "Aspose.Slides.Util", "kind": "static class" },
+    { "name": "Aspose.Slides.Util.CompatibilityHelper", "namespace": "Aspose.Slides.Util", "kind": "static class" }
+  ]
+}

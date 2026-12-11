@@ -1,0 +1,19 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    Tests of powersharp-migration-map (T37.05.01 to T37.05.06, TR-CMP-001). MSTest.Sdk is pinned in global.json.
+    Fixtures/** is read and copied by the tests only.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.MigrationMap.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MigrationMap\MigrationMap.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
