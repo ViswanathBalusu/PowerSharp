@@ -45,7 +45,20 @@ public sealed class WidgetTests { ... }
 | `Agent` | agent scenarios | every PR (operation level), nightly above |
 | `Slow` | any test that may take longer than 10 seconds | nightly |
 
-CI selects suites by category (FR-TST-003). A test outside `Slow` must finish in under 10 seconds (FR-TST-007; the timeout itself is configured by T36.01.04). `TestCategories.All` lists the values for tooling.
+CI selects suites by category (FR-TST-003). `TestCategories.All` lists the values for tooling.
+
+## Timeouts
+
+Every test has 10 seconds (FR-TST-007): `tests/testconfig.json` sets `mstest:timeout:test` to 10000 ms for every test project and a test that runs longer fails with `timed out after 10000ms`. MSTest cannot read a category, so a test that may take longer is marked twice, with the category (CI selection) and with its own limit (`TestTimeouts.Slow`, 4 minutes):
+
+```csharp
+[TestMethod]
+[TestCategory(TestCategories.Slow)]
+[Timeout(TestTimeouts.Slow)]
+public void Convert_LargeCorpusFile_Finishes() { ... }
+```
+
+A `Slow` test without `[Timeout]` is still held to 10 seconds. Do not raise the default for a project; split the test or mark it `Slow`. Setup methods (`[TestInitialize]`, `[ClassInitialize]`) are not covered by this default.
 
 ## Requirements
 
@@ -74,7 +87,7 @@ Tests are deterministic, independent of each other, and independent of the machi
 
   With the variable set, every `Create` call uses that base seed; the test name is mixed in so two tests still draw different sequences. With it unset, each call draws a fresh seed, so runs keep exploring. Never use `new Random()`, `Random.Shared` or `Guid.NewGuid()` for test data.
 - **Temporary files** use `TestTempDirectory` in a `using`; it deletes the tree on dispose (on Windows an open file is reported as an `IOException` instead of leaking). Do not write beside the test assembly.
-- **Culture.** Test projects run with `InvariantGlobalization` on (FR-TST-008), which proves that the library does not read the machine culture. Tests that need a culture (the culture matrix of chapter 04) are configured by T36.01.04 and say so in their class comment. Never change `CultureInfo.CurrentCulture` without restoring it, and never in a parallel class.
+- **Culture.** Test projects run with `InvariantGlobalization` on (FR-TST-008), which proves that the library does not read the machine culture. The culture matrix of chapter 04 also runs with it off: build and run the same projects in the `InvariantGlobalizationOff` configuration (`dotnet test --project tests/PowerSharp.Text.Tests -c InvariantGlobalizationOff`; for a whole solution, which has no such configuration, use `-p:InvariantGlobalizationOff=true`; output goes to `bin/InvariantGlobalizationOff`). A test that needs culture data starts with `TestGlobalization.RequireCultureData()` (it is inconclusive in the invariant run) and says so in its class comment; `TestGlobalization.IsInvariant` tells which mode runs. The ICU libraries must be installed on Linux for the off configuration. Never change `CultureInfo.CurrentCulture` without restoring it, and never in a parallel class.
 - **Environment variables and other process-wide state** (current directory, `Console` redirection, static caches) make the class `[DoNotParallelize]` and are restored in `finally`.
 
 ## Parallelism
@@ -110,3 +123,15 @@ dotnet test --project tests/PowerSharp.TestUtilities.Tests -- --filter "TestCate
 ```
 
 The `--filter` syntax is that of Microsoft.Testing.Platform for MSTest (`TestCategory=<value>`); CI uses it to select the suites of the table above.
+
+## Reports and dumps
+
+The Microsoft.Testing.Platform extensions for TRX reports, code coverage, crash dumps and hang dumps are enabled for every test project by `tests/Directory.Build.props` (FR-TST-011; MSTest.Sdk supplies the packages and their versions). `dotnet test` runs every project with these default arguments, which land in the `TestResults` folder of the working directory of the run (`--results-directory` changes it):
+
+| Argument | Result |
+|---|---|
+| `--report-trx` | `<Assembly>_<tfm>_<arch>.trx` |
+| `--crashdump` | `<Assembly>_<pid>_crash.dmp` when the test host crashes |
+| `--hangdump --hangdump-timeout 5m` | `<Assembly>_<pid>_hang.dmp` when one test runs for 5 minutes, then the test host is stopped |
+
+The hang timeout is per test, so it is also the upper bound of a `Slow` test. `-p:PowerSharpHangDumpTimeout=30s` changes it for a run. Code coverage costs time and is added in CI (`CI=true`) or with `-p:PowerSharpCoverage=true`: Cobertura XML next to them (FR-TST-440). Arguments after `--` are appended. Running the test executable directly applies none of the defaults; pass `--report-trx`, `--coverage`, `--crashdump` or `--hangdump` yourself (`--help` lists them).

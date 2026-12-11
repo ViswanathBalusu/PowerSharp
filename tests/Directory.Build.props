@@ -24,7 +24,63 @@
 
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
-  <!-- Shared Microsoft.Testing.Platform configuration (T36.01.01; T36.01.04 adds timeouts and extensions). -->
+  <!--
+    Microsoft.Testing.Platform extensions (T36.01.04, FR-TST-011, ADR-0004). MSTest.Sdk adds the packages and,
+    under central package management, their PackageVersion items (Directory.Packages.props must not repeat them
+    for MSTest.Sdk projects; see the note there). The Default profile of MSTest.Sdk already enables TRX and code
+    coverage; they are stated here so that a change of profile cannot switch them off, and crash and hang dumps,
+    which the Default profile leaves out, are added. The AllMicrosoft profile is not used: it also pulls Retry,
+    Hot Reload, HTML and other reporters that nobody asked for. Only test applications get them (a library such as
+    tests/PowerSharp.TestUtilities, IsTestApplication=false, has no test host).
+  -->
+  <PropertyGroup Condition="'$(PowerSharpProjectKind)' == 'test'">
+    <EnableMicrosoftTestingExtensionsTrxReport>true</EnableMicrosoftTestingExtensionsTrxReport>
+    <EnableMicrosoftTestingExtensionsCodeCoverage>true</EnableMicrosoftTestingExtensionsCodeCoverage>
+    <EnableMicrosoftTestingExtensionsCrashDump>true</EnableMicrosoftTestingExtensionsCrashDump>
+    <EnableMicrosoftTestingExtensionsHangDump>true</EnableMicrosoftTestingExtensionsHangDump>
+  </PropertyGroup>
+
+  <!--
+    Default arguments of every `dotnet test` run (FR-TST-011): a TRX report, crash dumps and hang dumps with a
+    5-minute hang timeout (PowerSharpHangDumpTimeout; the dumps and the TRX file land in the TestResults folder
+    of the run). Microsoft.Testing.Platform's `commandLineOptionDefaults` cannot switch an option on, so the
+    arguments go through TestingPlatformCommandLineArguments, which `dotnet test` appends to the command line
+    of the test application; arguments given after the double dash of the command line are added to them. Running the test executable
+    directly does not apply them.
+    Code coverage costs time, so it is a switch: CI (CI=true) and the property PowerSharpCoverage=true add Cobertura output
+    (FR-TST-440, FR-PLT-053); PowerSharpCoverage=false turns it off in CI. A project that sets
+    TestingPlatformCommandLineArguments itself replaces all of this.
+  -->
+  <PropertyGroup Condition="'$(PowerSharpProjectKind)' == 'test'">
+    <PowerSharpHangDumpTimeout Condition="'$(PowerSharpHangDumpTimeout)' == ''">5m</PowerSharpHangDumpTimeout>
+    <PowerSharpCoverage Condition="'$(PowerSharpCoverage)' == '' and '$(CI)' == 'true'">true</PowerSharpCoverage>
+    <TestingPlatformCommandLineArguments>--report-trx --crashdump --hangdump --hangdump-timeout $(PowerSharpHangDumpTimeout)</TestingPlatformCommandLineArguments>
+    <TestingPlatformCommandLineArguments Condition="'$(PowerSharpCoverage)' == 'true'">$(TestingPlatformCommandLineArguments) --coverage --coverage-output-format cobertura</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
+  <!--
+    The culture matrix (FR-TST-008). Test projects run with InvariantGlobalization on (root Directory.Build.props).
+    The configuration InvariantGlobalizationOff (dotnet test of the solution with the configuration InvariantGlobalizationOff,
+    or the property InvariantGlobalizationOff=true with any configuration) runs the same projects with it off, so the tests of
+    chapter 04 that need culture data run against the real ICU or NLS data; tests that need it check
+    TestGlobalization.IsInvariant. Its output goes to bin/InvariantGlobalizationOff. A project that needs the culture
+    in every run sets InvariantGlobalization=false itself.
+  -->
+  <PropertyGroup Condition="'$(PowerSharpProjectKind)' == 'test' and ('$(Configuration)' == 'InvariantGlobalizationOff' or '$(InvariantGlobalizationOff)' == 'true')">
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <!-- With the property but another configuration the output must not overwrite the invariant build of the same configuration. -->
+  <PropertyGroup Condition="'$(PowerSharpProjectKind)' == 'test' and '$(Configuration)' != 'InvariantGlobalizationOff' and '$(InvariantGlobalizationOff)' == 'true'">
+    <BaseOutputPath>$(MSBuildProjectDirectory)/bin/InvariantGlobalizationOff/</BaseOutputPath>
+  </PropertyGroup>
+
+  <!-- The globalization mode the project was built for, readable by a test: [assembly: AssemblyMetadata("PowerSharp.InvariantGlobalization", "true" or "false")]. -->
+  <ItemGroup Condition="'$(PowerSharpProjectKind)' == 'test'">
+    <AssemblyMetadata Include="PowerSharp.InvariantGlobalization" Value="$(InvariantGlobalization)" />
+  </ItemGroup>
+
+  <!-- Shared Microsoft.Testing.Platform configuration (T36.01.01; T36.01.04 adds the timeout; extensions are above). -->
   <ItemGroup Condition="'$(PowerSharpProjectKind)' == 'test' and '$(PowerSharpTestConfig)' != 'false' and '$(IsTestApplication)' != 'false'">
     <None Include="$(MSBuildThisFileDirectory)testconfig.json"
           Link="testconfig.json"

@@ -60,6 +60,9 @@
     extensions it enables (CodeCoverage, TrxReport, CrashDump, HangDump) when central package management
     is on, at the versions it ships with; declaring them again would fail with NU1506. The entries below
     therefore apply to projects that do not use MSTest.Sdk, and must stay equal to the MSTest.Sdk versions.
+    tests/Directory.Build.props (T36.01.04, FR-TST-011) switches the four extensions on for every test project
+    through MSTest.Sdk's EnableMicrosoftTestingExtensions* properties, which is why the packages show up in the
+    lock files without a PackageReference.
   -->
   <ItemGroup Label="Test: Microsoft.Testing.Platform and extensions" Condition="'$(UsingMSTestSdk)' != 'true'">
     <PackageVersion Include="Microsoft.Testing.Platform" Version="2.5.3" />

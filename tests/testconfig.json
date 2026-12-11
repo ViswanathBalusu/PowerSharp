@@ -4,6 +4,9 @@
       "enabled": true,
       "workers": 0,
       "scope": "class"
+    },
+    "timeout": {
+      "test": 10000
     }
   }
 }

@@ -46,7 +46,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.01.02 — Test clock
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T36.01.01
 - Spec: FR-TST-005, FR-TST-021
@@ -56,7 +56,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.01.03 — Stream doubles
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T36.01.01
 - Spec: FR-TST-024
@@ -66,7 +66,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.01.04 — Testing platform extensions and run configuration
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T36.01.01
 - Spec: FR-TST-007, FR-TST-008, FR-TST-011

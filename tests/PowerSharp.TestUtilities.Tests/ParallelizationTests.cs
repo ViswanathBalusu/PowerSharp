@@ -31,11 +31,6 @@ public sealed class ParallelizationConfigTests
         Assert.AreEqual("class", parallelism.GetProperty("scope").GetString());
     }
 
-    [TestMethod]
-    public void InvariantGlobalization_TestProject_IsOn()
-    {
-        Assert.IsTrue(AppContext.TryGetSwitch("System.Globalization.Invariant", out bool invariant) && invariant);
-    }
 }
 
 /// <summary>
