@@ -1,60 +1,24 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Frozen;
-using System.Collections.Generic;
 using System.Text;
 
 namespace PowerSharp.Import.Markdown.Parsing;
 
 /// <summary>
 /// Resolves backslash escapes and entity and numeric character references (CommonMark 0.31.2, sections 2.4 and
-/// 6.2) in the strings the block phase has to resolve itself: link destinations and titles of link reference
-/// definitions, and the info string of a fenced code block.
+/// 2.5): in the strings the block phase resolves itself (link destinations and titles of link reference
+/// definitions, the info string of a fenced code block) and, through <see cref="TryReadReference"/>, in the inline
+/// phase.
 /// </summary>
 /// <remarks>
-/// Named references are looked up in <see cref="TryGetNamed"/>. T40.10.03 replaces that table with the generated
-/// WHATWG list (<c>HtmlEntities</c>); until then it holds the references that the specification examples use and a
-/// few common ones, and an unknown name stays literal text.
+/// Named references are looked up in <see cref="HtmlEntities"/>, the generated WHATWG table. As CommonMark
+/// requires, only names that end with a semicolon are recognized; an unknown name stays literal text.
 /// </remarks>
 internal static class CharacterReferences
 {
-    private static readonly FrozenDictionary<string, string> s_named = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        ["amp"] = "&",
-        ["lt"] = "<",
-        ["gt"] = ">",
-        ["quot"] = "\"",
-        ["apos"] = "'",
-        ["nbsp"] = " ",
-        ["copy"] = "©",
-        ["reg"] = "®",
-        ["auml"] = "ä",
-        ["Auml"] = "Ä",
-        ["ouml"] = "ö",
-        ["Ouml"] = "Ö",
-        ["uuml"] = "ü",
-        ["Uuml"] = "Ü",
-        ["szlig"] = "ß",
-        ["eacute"] = "é",
-        ["egrave"] = "è",
-        ["AElig"] = "Æ",
-        ["ndash"] = "–",
-        ["mdash"] = "—",
-        ["lsquo"] = "‘",
-        ["rsquo"] = "’",
-        ["ldquo"] = "“",
-        ["rdquo"] = "”",
-        ["hellip"] = "…",
-        ["bull"] = "•",
-        ["trade"] = "™",
-        ["euro"] = "€",
-        ["Dcaron"] = "Ď",
-        ["HilbertSpace"] = "ℋ",
-        ["DifferentialD"] = "ⅆ",
-        ["ClockwiseContourIntegral"] = "∲",
-        ["ngE"] = "≧̸",
-    }.ToFrozenDictionary(StringComparer.Ordinal);
+    /// <summary>The longest name of an entity reference that CommonMark matches: a letter and up to 31 letters or digits.</summary>
+    private const int MaxEntityNameLength = 32;
 
     /// <summary>Tells whether a character can be escaped with a backslash: an ASCII punctuation character.</summary>
     /// <param name="c">The character.</param>
@@ -67,10 +31,26 @@ internal static class CharacterReferences
     /// <summary>Looks up a named character reference.</summary>
     /// <param name="name">The name without <c>&amp;</c> and <c>;</c>.</param>
     /// <param name="value">The characters the name stands for.</param>
-    /// <returns><see langword="true"/> when the name is known.</returns>
+    /// <returns><see langword="true"/> when <c>&amp;name;</c> is a named character reference of HTML.</returns>
     public static bool TryGetNamed(string name, out string value)
     {
-        return s_named.TryGetValue(name, out value!);
+        ArgumentNullException.ThrowIfNull(name);
+        value = string.Empty;
+        if (name.Length == 0 || name.Length > HtmlEntities.MaxNameLength - 1)
+        {
+            return false;
+        }
+
+        Span<char> withSemicolon = stackalloc char[name.Length + 1];
+        name.AsSpan().CopyTo(withSemicolon);
+        withSemicolon[name.Length] = ';';
+        if (!HtmlEntities.TryGetValue(withSemicolon, out ReadOnlySpan<char> characters))
+        {
+            return false;
+        }
+
+        value = characters.ToString();
+        return true;
     }
 
     /// <summary>Resolves the escapes and references in a string.</summary>
@@ -94,7 +74,7 @@ internal static class CharacterReferences
                 builder.Append(text[i + 1]);
                 i += 2;
             }
-            else if (c == '&' && TryReadReference(text, i, out string? resolved, out int length))
+            else if (c == '&' && TryReadReference(text, i, out string resolved, out int length))
             {
                 builder.Append(resolved);
                 i += length;
@@ -109,9 +89,20 @@ internal static class CharacterReferences
         return builder.ToString();
     }
 
-    private static bool TryReadReference(string text, int start, out string? resolved, out int length)
+    /// <summary>
+    /// Reads an entity or numeric character reference: <c>&amp;name;</c> with a name of the HTML table,
+    /// <c>&amp;#</c> and 1 to 7 decimal digits and <c>;</c>, or <c>&amp;#x</c> and 1 to 6 hexadecimal digits and
+    /// <c>;</c>. A numeric reference to U+0000, a surrogate or a value above U+10FFFF gives U+FFFD.
+    /// </summary>
+    /// <param name="text">The text.</param>
+    /// <param name="start">The offset of the <c>&amp;</c>.</param>
+    /// <param name="resolved">The characters the reference stands for.</param>
+    /// <param name="length">The number of characters of the reference, the <c>&amp;</c> and <c>;</c> included.</param>
+    /// <returns><see langword="true"/> when a reference starts at <paramref name="start"/>.</returns>
+    /// <remarks>The read never looks further than 34 characters past <paramref name="start"/>.</remarks>
+    public static bool TryReadReference(string text, int start, out string resolved, out int length)
     {
-        resolved = null;
+        resolved = string.Empty;
         length = 0;
         int i = start + 1;
         if (i >= text.Length)
@@ -143,28 +134,33 @@ internal static class CharacterReferences
             }
 
             bool valid = value is > 0 and <= 0x10FFFF && value is not (>= 0xD800 and <= 0xDFFF);
-            resolved = valid ? char.ConvertFromUtf32((int)value) : "�";
+            resolved = valid ? char.ConvertFromUtf32((int)value) : "\uFFFD";
             length = i + 1 - start;
             return true;
         }
 
         int nameStart = i;
-        while (i < text.Length && (char.IsAsciiLetterOrDigit(text[i])))
+        if (!char.IsAsciiLetter(text[i]))
+        {
+            return false;
+        }
+
+        while (i < text.Length && i - nameStart < MaxEntityNameLength && char.IsAsciiLetterOrDigit(text[i]))
         {
             i++;
         }
 
-        if (i == nameStart || i >= text.Length || text[i] != ';' || !char.IsAsciiLetter(text[nameStart]))
+        if (i - nameStart < 2 || i >= text.Length || text[i] != ';')
         {
             return false;
         }
 
-        if (!TryGetNamed(text.Substring(nameStart, i - nameStart), out string? value2))
+        if (!HtmlEntities.TryGetValue(text.AsSpan(nameStart, i + 1 - nameStart), out ReadOnlySpan<char> characters))
         {
             return false;
         }
 
-        resolved = value2;
+        resolved = characters.ToString();
         length = i + 1 - start;
         return true;
     }

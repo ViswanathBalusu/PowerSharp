@@ -19,7 +19,8 @@ internal sealed class BlockParseResult
     /// <summary>
     /// Gets the document. Paragraphs, headings and table cells carry their source text in
     /// <see cref="InlineContentBlockNode.RawContent"/> and have no inline children yet, except the
-    /// <see cref="TaskListMarkerNode"/> of a task list item.
+    /// <see cref="TaskListMarkerNode"/> of a task list item. <see cref="MarkdownParser.Parse"/> runs the inline phase,
+    /// which adds the inline children.
     /// </summary>
     public DocumentNode Document { get; }
 

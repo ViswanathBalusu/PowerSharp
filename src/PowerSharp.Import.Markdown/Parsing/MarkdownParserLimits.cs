@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Globalization;
 
 namespace PowerSharp.Import.Markdown.Parsing;
 
@@ -78,7 +79,7 @@ internal sealed class MarkdownLimitExceededException : Exception
     /// <param name="limit">The value of the limit.</param>
     /// <param name="actual">The value that exceeded it.</param>
     public MarkdownLimitExceededException(string limitName, long limit, long actual)
-        : base($"The Markdown source exceeds the limit {limitName}: {actual} is more than {limit}.")
+        : base(string.Create(CultureInfo.InvariantCulture, $"The Markdown source exceeds the limit {limitName}: {actual} is more than {limit}."))
     {
         LimitName = limitName;
         Limit = limit;

@@ -657,7 +657,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.10.03 — Inline parsing
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: L
 - Depends on: T40.10.02
 - Spec: FR-ENH-060

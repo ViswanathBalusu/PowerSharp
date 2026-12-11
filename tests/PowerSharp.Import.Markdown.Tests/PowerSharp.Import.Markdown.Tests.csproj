@@ -10,4 +10,9 @@
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 
+  <!-- Specification examples (tools/SpecExamplesGen; license and attribution in Conformance/LICENSE.md). -->
+  <ItemGroup>
+    <EmbeddedResource Include="Conformance\SpecExamples\*.json" LogicalName="SpecExamples.%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

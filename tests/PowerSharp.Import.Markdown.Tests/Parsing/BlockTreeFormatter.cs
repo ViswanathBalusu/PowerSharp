@@ -7,8 +7,9 @@ using PowerSharp.Import.Markdown.Syntax;
 namespace PowerSharp.Import.Markdown.Tests.Parsing;
 
 /// <summary>
-/// Writes a block tree as indented text, one line per node, so a test states the expected tree shape as a string.
-/// Paragraph, heading and table cell text is the raw inline content the block phase leaves for the inline phase.
+/// Writes a syntax tree as indented text, one line per node, so a test states the expected tree shape as a string.
+/// Paragraph, heading and table cell text is the raw inline content the block phase leaves for the inline phase;
+/// the inline nodes of the inline phase follow as children.
 /// </summary>
 internal static class BlockTreeFormatter
 {
@@ -122,6 +123,28 @@ internal static class BlockTreeFormatter
                 return row.IsHeader ? "table_row header" : "table_row";
             case TableCellNode cell:
                 return $"table_cell {RawText(cell)}";
+            case TextNode text:
+                return $"text {Quote(text.Literal)}";
+            case CodeSpanNode code:
+                return $"code {Quote(code.Literal)}";
+            case EmphasisNode:
+                return "emph";
+            case StrongNode:
+                return "strong";
+            case StrikethroughNode:
+                return "strikethrough";
+            case LinkNode link:
+                return link.Title is null ? $"link {Quote(link.Destination)}" : $"link {Quote(link.Destination)} title={Quote(link.Title)}";
+            case ImageNode image:
+                return image.Title is null ? $"image {Quote(image.Destination)}" : $"image {Quote(image.Destination)} title={Quote(image.Title)}";
+            case AutolinkNode autolink:
+                return $"autolink {autolink.Kind.ToString().ToLowerInvariant()} {Quote(autolink.Destination)} {Quote(autolink.Text)}";
+            case RawHtmlNode html:
+                return $"html_inline {Quote(html.Literal)}";
+            case SoftBreakNode:
+                return "softbreak";
+            case HardBreakNode:
+                return "hardbreak";
             default:
                 return node.GetType().Name;
         }
