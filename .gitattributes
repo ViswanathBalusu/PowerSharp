@@ -10,3 +10,6 @@
 *.pdf binary
 *.ttf binary
 *.otf binary
+
+# Pinned UCD data files: byte-exact, so the SHA-256 of eng/unicode/versions.json holds on every checkout
+eng/unicode/*/*.txt -text

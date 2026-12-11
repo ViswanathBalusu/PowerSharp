@@ -22,6 +22,9 @@ native/target/
 corpus/.cache/
 docs/standards/cache/
 
+# Interrupted UnicodeGen downloads (the fetched UCD files themselves are committed)
+eng/unicode/**/*.download
+
 # OS
 .DS_Store
 Thumbs.db

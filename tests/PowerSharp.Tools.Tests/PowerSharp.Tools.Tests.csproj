@@ -17,4 +17,10 @@
     <None Include="..\..\corpus\manifest.schema.json" Link="Fixtures\Corpus\manifest.schema.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- tools/UnicodeGen is a file-based app, so its parsers are compiled into this project as source files (T12.07.01). -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\UnicodeGen\UcdParsers.cs" Link="UnicodeGen\UcdParsers.cs" />
+    <Compile Include="..\..\tools\UnicodeGen\UcdManifest.cs" Link="UnicodeGen\UcdManifest.cs" />
+  </ItemGroup>
+
 </Project>
