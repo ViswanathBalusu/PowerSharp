@@ -161,7 +161,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 
 #### T00.04.01 — Build the standards index
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done (SHA-256 column filled by the T00.04.02 fetch script)
 - Estimate: M
 - Depends on: none
 - Spec: FR-GEN-005

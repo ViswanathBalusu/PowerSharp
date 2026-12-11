@@ -33,7 +33,7 @@ Out of scope (and where it lives):
 |---|---|
 | ECMA-376-1:2016 (PresentationML) | elements `p:pic`, `p:nvPicPr`, `p:cNvPicPr`, `p:nvPr`, `p:blipFill`, `p:ph`; attribute `p:presentation@autoCompressPictures` |
 | ECMA-376-1:2016 (DrawingML) | elements `a:blip`, `a:picLocks`, `a:extLst`, simple types `ST_BlipCompression`, `ST_Percentage`; §20.1.2.1 (EMU) |
-| ECMA-376-2:2016 (OPC) | relationships with `TargetMode="External"`, content types `Default`/`Override` |
+| ECMA-376-2:2021 (OPC) | relationships with `TargetMode="External"`, content types `Default`/`Override` |
 | [MS-PPTX] | `p14:defaultImageDpi`, `p14:discardImageEditData` (presentation properties extensions) |
 | [MS-ODRAWXML] | `asvg:svgBlip` (namespace `http://schemas.microsoft.com/office/drawing/2016/SVG/main`), `a14:imgProps`, `a14:useLocalDpi` blip extensions |
 | [MS-OI29500] | PowerPoint notes on `a:blip`, `p:pic` and image relationships |
