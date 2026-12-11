@@ -139,7 +139,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.02.02 — Limit presets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.02.01
 - Spec: FR-DIA-131, FR-DIA-135
@@ -232,7 +232,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.03.02 — ProgressReporter
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T05.03.01
 - Spec: FR-DIA-211..214
@@ -470,7 +470,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.06.02 — ResourceLimitExceededException details
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: XS
 - Depends on: T05.06.01, T05.02.01
 - Spec: FR-DIA-111
@@ -480,7 +480,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.06.03 — Report-before-throw enforcement
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.06.01, T05.01.03
 - Spec: FR-DIA-112, FR-DIA-113

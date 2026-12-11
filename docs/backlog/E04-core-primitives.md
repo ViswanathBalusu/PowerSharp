@@ -954,7 +954,7 @@
 
 #### T04.15.04 — Samples
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T04.15.02
 - Spec: IR-CORE-002, IR-CORE-004
