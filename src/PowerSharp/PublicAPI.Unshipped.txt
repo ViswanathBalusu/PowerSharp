@@ -5126,3 +5126,45 @@ virtual PowerSharp.Shapes.Geometry.ShapeGeometry.PrintMembers(System.Text.String
 ~override PowerSharp.Shapes.Geometry.EvaluatedRect.ToString() -> string
 ~override PowerSharp.Shapes.Geometry.EvaluatedSegment.Equals(object obj) -> bool
 ~override PowerSharp.Shapes.Geometry.EvaluatedSegment.ToString() -> string
+PowerSharp.Equations.MathBuilder
+PowerSharp.Equations.MathSpec
+PowerSharp.Equations.MathSpec.Equals(PowerSharp.Equations.MathSpec other) -> bool
+PowerSharp.Equations.MathSpec.IsEmpty.get -> bool
+PowerSharp.Equations.MathSpec.MathSpec() -> void
+override PowerSharp.Equations.MathSpec.Equals(object? obj) -> bool
+override PowerSharp.Equations.MathSpec.GetHashCode() -> int
+static PowerSharp.Equations.MathBuilder.Above(PowerSharp.Equations.MathSpec base, PowerSharp.Equations.MathSpec limit) -> PowerSharp.Equations.MathUpperLimit!
+static PowerSharp.Equations.MathBuilder.Accent(PowerSharp.Equations.MathSpec base, string! accent) -> PowerSharp.Equations.MathAccent!
+static PowerSharp.Equations.MathBuilder.Below(PowerSharp.Equations.MathSpec base, PowerSharp.Equations.MathSpec limit) -> PowerSharp.Equations.MathLowerLimit!
+static PowerSharp.Equations.MathBuilder.Box(PowerSharp.Equations.MathSpec content) -> PowerSharp.Equations.MathBox!
+static PowerSharp.Equations.MathBuilder.Boxed(PowerSharp.Equations.MathSpec content) -> PowerSharp.Equations.MathBorderBox!
+static PowerSharp.Equations.MathBuilder.Delimited(string! open, string! close, params PowerSharp.Equations.MathSpec[]! parts) -> PowerSharp.Equations.MathDelimiter!
+static PowerSharp.Equations.MathBuilder.Display(params PowerSharp.Equations.MathZone![]! zones) -> PowerSharp.Equations.MathParagraph!
+static PowerSharp.Equations.MathBuilder.Equations(params PowerSharp.Equations.MathSpec[]! rows) -> PowerSharp.Equations.MathEquationArray!
+static PowerSharp.Equations.MathBuilder.Fraction(PowerSharp.Equations.MathSpec numerator, PowerSharp.Equations.MathSpec denominator, PowerSharp.Equations.MathFractionKind kind = PowerSharp.Equations.MathFractionKind.Bar) -> PowerSharp.Equations.MathFraction!
+static PowerSharp.Equations.MathBuilder.Function(PowerSharp.Equations.MathSpec name, PowerSharp.Equations.MathSpec argument) -> PowerSharp.Equations.MathFunction!
+static PowerSharp.Equations.MathBuilder.GroupAbove(PowerSharp.Equations.MathSpec base, string! character = "⏞") -> PowerSharp.Equations.MathGroupCharacter!
+static PowerSharp.Equations.MathBuilder.GroupBelow(PowerSharp.Equations.MathSpec base, string! character = "⏟") -> PowerSharp.Equations.MathGroupCharacter!
+static PowerSharp.Equations.MathBuilder.Integral(PowerSharp.Equations.MathSpec? lower, PowerSharp.Equations.MathSpec? upper, PowerSharp.Equations.MathSpec body, PowerSharp.Equations.MathLimitLocation? limits = null) -> PowerSharp.Equations.MathNary!
+static PowerSharp.Equations.MathBuilder.Matrix(int rows, int columns, System.Func<int, int, PowerSharp.Equations.MathSpec>? cells = null) -> PowerSharp.Equations.MathMatrix!
+static PowerSharp.Equations.MathBuilder.Nary(string! op, PowerSharp.Equations.MathSpec? lower, PowerSharp.Equations.MathSpec? upper, PowerSharp.Equations.MathSpec body, PowerSharp.Equations.MathLimitLocation? limits = null) -> PowerSharp.Equations.MathNary!
+static PowerSharp.Equations.MathBuilder.Normal(string! text) -> PowerSharp.Equations.MathRun!
+static PowerSharp.Equations.MathBuilder.Overbar(PowerSharp.Equations.MathSpec base) -> PowerSharp.Equations.MathBar!
+static PowerSharp.Equations.MathBuilder.Phantom(PowerSharp.Equations.MathSpec content, bool show = false) -> PowerSharp.Equations.MathPhantom!
+static PowerSharp.Equations.MathBuilder.PreSubSup(PowerSharp.Equations.MathSpec base, PowerSharp.Equations.MathSpec subscript, PowerSharp.Equations.MathSpec superscript) -> PowerSharp.Equations.MathPreSubSuperscript!
+static PowerSharp.Equations.MathBuilder.Root(PowerSharp.Equations.MathSpec degree, PowerSharp.Equations.MathSpec radicand) -> PowerSharp.Equations.MathRadical!
+static PowerSharp.Equations.MathBuilder.Sqrt(PowerSharp.Equations.MathSpec radicand) -> PowerSharp.Equations.MathRadical!
+static PowerSharp.Equations.MathBuilder.Sub(PowerSharp.Equations.MathSpec base, PowerSharp.Equations.MathSpec subscript) -> PowerSharp.Equations.MathSubscript!
+static PowerSharp.Equations.MathBuilder.SubSup(PowerSharp.Equations.MathSpec base, PowerSharp.Equations.MathSpec subscript, PowerSharp.Equations.MathSpec superscript) -> PowerSharp.Equations.MathSubSuperscript!
+static PowerSharp.Equations.MathBuilder.Sup(PowerSharp.Equations.MathSpec base, PowerSharp.Equations.MathSpec superscript) -> PowerSharp.Equations.MathSuperscript!
+static PowerSharp.Equations.MathBuilder.Text(string! text, PowerSharp.Equations.MathStyle? style = null, PowerSharp.Equations.MathScript? script = null) -> PowerSharp.Equations.MathRun!
+static PowerSharp.Equations.MathBuilder.Underbar(PowerSharp.Equations.MathSpec base) -> PowerSharp.Equations.MathBar!
+static PowerSharp.Equations.MathBuilder.Zone(params PowerSharp.Equations.MathNode![]! nodes) -> PowerSharp.Equations.MathZone!
+static PowerSharp.Equations.MathSpec.FromNode(PowerSharp.Equations.MathNode! node) -> PowerSharp.Equations.MathSpec
+static PowerSharp.Equations.MathSpec.FromText(string! text) -> PowerSharp.Equations.MathSpec
+static PowerSharp.Equations.MathSpec.FromZone(PowerSharp.Equations.MathZone! zone) -> PowerSharp.Equations.MathSpec
+static PowerSharp.Equations.MathSpec.implicit operator PowerSharp.Equations.MathSpec(PowerSharp.Equations.MathNode! node) -> PowerSharp.Equations.MathSpec
+static PowerSharp.Equations.MathSpec.implicit operator PowerSharp.Equations.MathSpec(PowerSharp.Equations.MathZone! zone) -> PowerSharp.Equations.MathSpec
+static PowerSharp.Equations.MathSpec.implicit operator PowerSharp.Equations.MathSpec(string! text) -> PowerSharp.Equations.MathSpec
+static PowerSharp.Equations.MathSpec.operator !=(PowerSharp.Equations.MathSpec left, PowerSharp.Equations.MathSpec right) -> bool
+static PowerSharp.Equations.MathSpec.operator ==(PowerSharp.Equations.MathSpec left, PowerSharp.Equations.MathSpec right) -> bool
