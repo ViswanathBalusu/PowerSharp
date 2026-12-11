@@ -1,0 +1,52 @@
+PptDump 1
+file: damaged.pot
+format: Pot
+[streams]
+root class=none
+stream "PowerPoint Document" length=100 role=document
+absent "Current User"
+absent "Pictures"
+absent "\u0005SummaryInformation"
+absent "\u0005DocumentSummaryInformation"
+[current-user]
+absent
+[user-edits]
+start: none (no usable Current User)
+recovery scan: 1 candidates
+  candidate 0x00000034 directory=valid
+start: 0x00000034 (recovery scan)
+edit 0 offset=0x00000034
+  header: RT_UserEditAtom type=0x0FF5 ver=0 inst=0 len=28
+  lastSlideIdRef: 256
+  version: 0
+  minorVersion: 0
+  majorVersion: 3
+  offsetLastEdit: 0x00000000
+  offsetPersistDirectory: 0x00000024
+  docPersistIdRef: 1
+  persistIdSeed: 2
+  lastView: 1
+  unused: 0
+  encryptSessionPersistIdRef: absent
+  persist directory: offset=0x00000024 RT_PersistDirectoryAtom type=0x1772 ver=0 inst=0 len=8
+    entry persistId=1 count=1
+      1 -> 0x00000000
+count: 1
+chain end: offsetLastEdit 0
+[persist-directory]
+1 -> 0x00000000 edit=0 record=RT_Slide
+[records PowerPoint Document]
+0x00000000 RT_Slide type=0x03EE ver=15 inst=0 len=28
+  0x00000008 RT_SlideAtom type=0x03EF ver=1 inst=0 len=2 mismatch(expected ver=2)
+  0x00000012 (unknown) type=0x7777 ver=0 inst=0 len=2 unknown
+  0x0000001C RT_EndDocumentAtom type=0x03EA ver=0 inst=0 len=0 misplaced
+0x00000024 RT_PersistDirectoryAtom type=0x1772 ver=0 inst=0 len=8
+0x00000034 RT_UserEditAtom type=0x0FF5 ver=0 inst=0 len=28
+0x00000058 RT_Slide type=0x03EE ver=15 inst=0 len=256 clamped(body=4)
+records: 7
+[diagnostics]
+PS2206 Info "PowerPoint Document" @0x00000008
+PS2205 Info "PowerPoint Document" @0x00000012
+PS2205 Info "PowerPoint Document" @0x0000001C
+PS2204 Warning "PowerPoint Document" @0x00000058
+PS2204 Warning "PowerPoint Document" @0x00000060

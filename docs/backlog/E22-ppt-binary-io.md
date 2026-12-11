@@ -76,7 +76,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.01.05 — PptDump diagnostic tool
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T22.01.02
 - Spec: TR-PPT-002

@@ -10,6 +10,15 @@
     <Compile Include="..\PowerSharp.Primitives.Tests\Diagnostics\MiniJsonSchema.cs" Link="Diagnostics\MiniJsonSchema.cs" />
   </ItemGroup>
 
+  <!--
+    tools/PptDump is a file-based app: its entry file (PptDump.cs, top-level statements) stays out, and the dump itself is compiled in, so the
+    snapshot tests run it in process (T22.01.05). The snapshots are the committed dumps of three presentations built in the tests.
+  -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\PptDump\PptDumper.cs" Link="PptDump\PptDumper.cs" />
+    <None Include="Formats\Ppt\Snapshots\*.txt" Link="Snapshots\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />

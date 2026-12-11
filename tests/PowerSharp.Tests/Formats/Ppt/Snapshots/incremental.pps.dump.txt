@@ -1,0 +1,83 @@
+PptDump 1
+file: incremental.pps
+format: Pps
+[streams]
+root class={64818D10-4F9B-11CF-86EA-00AA00B929E8}
+stream "Current User" length=44 role=current-user
+storage "MsoDataStore" class={A1A2A3A4-B1B2-C1C2-D1D2-D3D4D5D6D7D8} role=preserved
+  stream "Item1" length=1
+stream "PowerPoint Document" length=180 role=document
+absent "Pictures"
+absent "\u0005SummaryInformation"
+absent "\u0005DocumentSummaryInformation"
+[current-user]
+length: 44
+header: RT_CurrentUserAtom type=0x0FF6 ver=0 inst=0 len=36
+size: 0x00000014
+headerToken: 0xE391C05F (plain)
+offsetToCurrentEdit: 0x00000090
+lenUserName: 4
+docFinalVersion: 0x03F4
+majorVersion: 3
+minorVersion: 0
+ansiUserName: "Test"
+relVersion: 8
+unicodeUserName: "Test"
+[user-edits]
+start: 0x00000090 (offsetToCurrentEdit)
+edit 0 offset=0x00000090
+  header: RT_UserEditAtom type=0x0FF5 ver=0 inst=0 len=28
+  lastSlideIdRef: 257
+  version: 0
+  minorVersion: 0
+  majorVersion: 3
+  offsetLastEdit: 0x00000042
+  offsetPersistDirectory: 0x00000078
+  docPersistIdRef: 1
+  persistIdSeed: 5
+  lastView: 1
+  unused: 0
+  encryptSessionPersistIdRef: absent
+  persist directory: offset=0x00000078 RT_PersistDirectoryAtom type=0x1772 ver=0 inst=0 len=16
+    entry persistId=2 count=1
+      2 -> 0x00000066
+    entry persistId=4 count=1
+      4 -> 0x0000001C
+edit 1 offset=0x00000042
+  header: RT_UserEditAtom type=0x0FF5 ver=0 inst=0 len=28
+  lastSlideIdRef: 256
+  version: 0
+  minorVersion: 0
+  majorVersion: 3
+  offsetLastEdit: 0x00000000
+  offsetPersistDirectory: 0x0000002E
+  docPersistIdRef: 1
+  persistIdSeed: 3
+  lastView: 1
+  unused: 0
+  encryptSessionPersistIdRef: absent
+  persist directory: offset=0x0000002E RT_PersistDirectoryAtom type=0x1772 ver=0 inst=0 len=12
+    entry persistId=1 count=2
+      1 -> 0x00000000
+      2 -> 0x0000001C
+count: 2
+chain end: offsetLastEdit 0
+[persist-directory]
+1 -> 0x00000000 edit=1 record=RT_Document
+2 -> 0x00000066 edit=0 record=RT_Slide
+4 -> 0x0000001C edit=0 record=RT_Slide
+[records PowerPoint Document]
+0x00000000 RT_Document type=0x03E8 ver=15 inst=0 len=20
+  0x00000008 RT_DocumentAtom type=0x03E9 ver=1 inst=0 len=4
+  0x00000014 RT_EndDocumentAtom type=0x03EA ver=0 inst=0 len=0
+0x0000001C RT_Slide type=0x03EE ver=15 inst=0 len=10
+  0x00000024 RT_SlideAtom type=0x03EF ver=2 inst=0 len=2
+0x0000002E RT_PersistDirectoryAtom type=0x1772 ver=0 inst=0 len=12
+0x00000042 RT_UserEditAtom type=0x0FF5 ver=0 inst=0 len=28
+0x00000066 RT_Slide type=0x03EE ver=15 inst=0 len=10
+  0x0000006E RT_SlideAtom type=0x03EF ver=2 inst=0 len=2
+0x00000078 RT_PersistDirectoryAtom type=0x1772 ver=0 inst=0 len=16
+0x00000090 RT_UserEditAtom type=0x0FF5 ver=0 inst=0 len=28
+records: 11
+[diagnostics]
+none
