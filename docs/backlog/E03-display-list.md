@@ -211,7 +211,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.03.01 — Path, PathBuilder, fill rules and StrokeStyle
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-DLS-020, FR-DLS-022, FR-DLS-013
@@ -315,7 +315,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.04.01 — Paint types and gradient stops
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-DLS-030, FR-DLS-031, FR-DLS-032, FR-DLS-036
@@ -389,7 +389,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.05.01 — LayerParams, BlendMode and SoftMask
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-DLS-040, FR-DLS-042, FR-DLS-045

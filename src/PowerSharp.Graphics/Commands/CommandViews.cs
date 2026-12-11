@@ -3,13 +3,14 @@
 using System.Globalization;
 using System.Numerics;
 using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Graphics.Commands;
 
-/// <summary>The fields of a <see cref="Opcode.PushTransform"/> command (spec 03 section 4.1); read with <see cref="Command.AsPushTransform{TLayer}"/>.</summary>
+/// <summary>The fields of a <see cref="Opcode.PushTransform"/> command (spec 03 section 4.1); read with <see cref="Command.AsPushTransform"/>.</summary>
 public readonly record struct PushTransformView
 {
     internal PushTransformView(Matrix3x2 transform)
@@ -60,17 +61,23 @@ public readonly record struct PushClipGlyphsView
     public GlyphRunId GlyphRun { get; }
 }
 
-/// <summary>The fields of a <see cref="Opcode.PushLayer"/> command (spec 03 sections 4.1 and 4.5); read with <see cref="Command.AsPushLayer{TLayer}"/>.</summary>
-/// <typeparam name="TLayer">The layer parameter type of the display list.</typeparam>
-public readonly record struct PushLayerView<TLayer>
+/// <summary>The fields of a <see cref="Opcode.PushLayer"/> command (spec 03 sections 4.1 and 4.5); read with <see cref="Command.AsPushLayer"/>.</summary>
+public readonly record struct PushLayerView
 {
-    internal PushLayerView(TLayer parameters)
+    internal PushLayerView(LayerParams parameters)
     {
         Parameters = parameters;
     }
 
     /// <summary>Gets the parameters of the offscreen group: opacity, blend mode, isolation, clip, mask, effects and bounds hint.</summary>
-    public TLayer Parameters { get; }
+    public LayerParams Parameters { get; }
+
+    /// <summary>Formats the parameters with the invariant culture.</summary>
+    /// <returns>For example <c>PushLayer opacity 0.5 Multiply isolated</c>.</returns>
+    public override string ToString()
+    {
+        return Parameters.ToString();
+    }
 }
 
 /// <summary>The fields of a <see cref="Opcode.FillPath"/> command (spec 03 section 4.1); read with <see cref="Command.AsFillPath"/>.</summary>
@@ -113,7 +120,7 @@ public readonly record struct StrokePathView
     public PaintId Paint { get; }
 }
 
-/// <summary>The fields of a <see cref="Opcode.DrawImage"/> command (spec 03 section 4.1, FR-DLS-055); read with <see cref="Command.AsDrawImage{TLayer}"/>.</summary>
+/// <summary>The fields of a <see cref="Opcode.DrawImage"/> command (spec 03 section 4.1, FR-DLS-055); read with <see cref="Command.AsDrawImage"/>.</summary>
 public readonly record struct DrawImageView
 {
     internal DrawImageView(ImageId image, Matrix3x2 transform, RectangleF sourceRect, ImageInterpolation interpolation, float opacity)
@@ -150,7 +157,7 @@ public readonly record struct DrawImageView
     }
 }
 
-/// <summary>The fields of a <see cref="Opcode.DrawGlyphRun"/> command (spec 03 section 4.1); read with <see cref="Command.AsDrawGlyphRun{TLayer}"/>.</summary>
+/// <summary>The fields of a <see cref="Opcode.DrawGlyphRun"/> command (spec 03 section 4.1); read with <see cref="Command.AsDrawGlyphRun"/>.</summary>
 /// <remarks><see cref="Stroke"/> and <see cref="StrokePaint"/> are both set or both <see langword="null"/>.</remarks>
 public readonly record struct DrawGlyphRunView
 {
@@ -181,7 +188,7 @@ public readonly record struct DrawGlyphRunView
     public bool HasStroke => Stroke.HasValue;
 }
 
-/// <summary>The fields of a <see cref="Opcode.DrawList"/> command (spec 03 section 4.1); read with <see cref="Command.AsDrawList{TLayer}"/>.</summary>
+/// <summary>The fields of a <see cref="Opcode.DrawList"/> command (spec 03 section 4.1); read with <see cref="Command.AsDrawList"/>.</summary>
 public readonly record struct DrawListView
 {
     internal DrawListView(SubListId subList, Matrix3x2 transform)
@@ -244,7 +251,7 @@ public readonly record struct LinkView
     public LinkId Target { get; }
 }
 
-/// <summary>The fields of a <see cref="Opcode.BeginElement"/> command (FR-DLS-019); read with <see cref="Command.AsBeginElement{TLayer}"/>.</summary>
+/// <summary>The fields of a <see cref="Opcode.BeginElement"/> command (FR-DLS-019); read with <see cref="Command.AsBeginElement"/>.</summary>
 public readonly record struct BeginElementView
 {
     internal BeginElementView(string elementRef)

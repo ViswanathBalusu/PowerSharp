@@ -9,18 +9,15 @@ using PowerSharp.Primitives.Geometry;
 
 // The resource and layer types of chapter 03 are defined by later stories. Until each exists, the display list closes the
 // generic tables over object; the task that adds a type replaces its alias here (and the matching PublicAPI.Unshipped.txt lines):
-//   PendingPath     -> Path          (T03.03.01)     PendingStroke   -> StrokeStyle    (T03.03.01)
-//   PendingPaint    -> Paint         (T03.04.01)     PendingLayer    -> LayerParams    (T03.05.01)
 //   PendingImage    -> ImageResource (T03.06.01)     PendingGlyphRun -> GlyphRun       (T03.07.02)
 //   PendingSubList  -> the sub-list type (T03.02.04) PendingTag      -> StructureTag   (S03.15)
 //   PendingLink     -> LinkTarget (spec 03 section 4.8)
 using PendingGlyphRun = object;
 using PendingImage = object;
-using PendingLayer = object;
 using PendingLink = object;
-using PendingPaint = object;
-using PendingPath = object;
-using PendingStroke = object;
+using PendingPaint = PowerSharp.Graphics.Paints.Paint;
+using PendingPath = PowerSharp.Graphics.Paths.Path;
+using PendingStroke = PowerSharp.Graphics.Paths.StrokeStyle;
 using PendingSubList = object;
 using PendingTag = object;
 
@@ -45,8 +42,8 @@ namespace PowerSharp.Graphics;
 /// the command, for example <c>command.AsDrawImage(list.Payloads)</c>; resource IDs in the views index <see cref="Resources"/>.
 /// </para>
 /// <para>
-/// Until the resource and layer types of chapter 03 exist, <see cref="Resources"/> and <see cref="Payloads"/> are closed over
-/// <see cref="object"/>; each story that defines one of those types closes the corresponding type argument over it.
+/// Until the resource types of chapter 03 exist, <see cref="Resources"/> is closed over <see cref="object"/>; each story that
+/// defines one of those types closes the corresponding type argument over it.
 /// </para>
 /// </remarks>
 public sealed class DisplayList
@@ -63,7 +60,7 @@ public sealed class DisplayList
         Command[] commands,
         RectangleF[] commandBounds,
         DisplayListResources<PendingPath, PendingPaint, PendingStroke, PendingImage, PendingGlyphRun, PendingSubList, PendingLink, PendingTag> resources,
-        CommandPayloads<PendingLayer> payloads)
+        CommandPayloads payloads)
     {
         if (!pageSize.IsFinite || pageSize.Width < 0f || pageSize.Height < 0f)
         {
@@ -126,7 +123,7 @@ public sealed class DisplayList
     public DisplayListResources<PendingPath, PendingPaint, PendingStroke, PendingImage, PendingGlyphRun, PendingSubList, PendingLink, PendingTag> Resources { get; }
 
     /// <summary>Gets the frozen payload side tables (matrices, layer parameters, image and glyph-run draw parameters, element refs) of the commands.</summary>
-    public CommandPayloads<PendingLayer> Payloads { get; }
+    public CommandPayloads Payloads { get; }
 
     /// <summary>Gets a value that tells whether the list stores page-space bounds for its commands.</summary>
     /// <remarks>When <see langword="true"/>, <see cref="CommandBounds"/> has exactly one entry per command.</remarks>

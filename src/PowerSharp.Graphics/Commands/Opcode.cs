@@ -39,7 +39,7 @@ public enum Opcode : byte
     /// <summary>Restores the clip saved by the matching <see cref="PushClip"/> or <see cref="PushClipGlyphs"/>; no fields.</summary>
     PopClip = 5,
 
-    /// <summary>Starts an offscreen group composited when it is popped (fields: <see cref="PushLayerView{TLayer}"/>).</summary>
+    /// <summary>Starts an offscreen group composited when it is popped (fields: <see cref="PushLayerView"/>).</summary>
     PushLayer = 6,
 
     /// <summary>Composites the group started by the matching <see cref="PushLayer"/>; no fields.</summary>

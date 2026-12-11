@@ -10,7 +10,7 @@ namespace PowerSharp.Graphics.Commands;
 
 /// <summary>
 /// One display-list command: an <see cref="Commands.Opcode"/> and up to three operands that are resource IDs, small
-/// enumerations or indices into the payload side tables of <see cref="CommandPayloads{TLayer}"/> (IR-DLS-004).
+/// enumerations or indices into the payload side tables of <see cref="CommandPayloads"/> (IR-DLS-004).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -22,7 +22,7 @@ namespace PowerSharp.Graphics.Commands;
 /// element refs) live in the side tables and the command stores their index.
 /// </para>
 /// <para>
-/// The fields are read through the typed views (<see cref="AsFillPath"/>, <see cref="AsDrawImage{TLayer}"/>, ...); each
+/// The fields are read through the typed views (<see cref="AsFillPath"/>, <see cref="AsDrawImage"/>, ...); each
 /// throws <see cref="InvalidOperationException"/> when the command has another opcode. Commands are created by the display
 /// list builder. Equality compares the opcode and all operands, so two commands are equal exactly when they draw the same
 /// thing from the same tables.
@@ -201,13 +201,12 @@ public readonly struct Command : IEquatable<Command>
     }
 
     /// <summary>Reads the fields of a <see cref="Opcode.PushTransform"/> command from the side tables of its display list.</summary>
-    /// <typeparam name="TLayer">The layer parameter type of the side tables.</typeparam>
     /// <param name="payloads">The side tables of the display list that holds the command.</param>
     /// <returns>The matrix that pre-multiplies the current transform.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="payloads"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The command's matrix index is outside <paramref name="payloads"/>, so it belongs to another display list.</exception>
     /// <exception cref="InvalidOperationException">The command is not <see cref="Opcode.PushTransform"/>.</exception>
-    public PushTransformView AsPushTransform<TLayer>(CommandPayloads<TLayer> payloads)
+    public PushTransformView AsPushTransform(CommandPayloads payloads)
     {
         ArgumentNullException.ThrowIfNull(payloads);
         Expect(Opcode.PushTransform);
@@ -215,27 +214,25 @@ public readonly struct Command : IEquatable<Command>
     }
 
     /// <summary>Reads the fields of a <see cref="Opcode.PushLayer"/> command from the side tables of its display list.</summary>
-    /// <typeparam name="TLayer">The layer parameter type of the side tables.</typeparam>
     /// <param name="payloads">The side tables of the display list that holds the command.</param>
     /// <returns>The parameters of the layer that opens.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="payloads"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The command's layer index is outside <paramref name="payloads"/>, so it belongs to another display list.</exception>
     /// <exception cref="InvalidOperationException">The command is not <see cref="Opcode.PushLayer"/>.</exception>
-    public PushLayerView<TLayer> AsPushLayer<TLayer>(CommandPayloads<TLayer> payloads)
+    public PushLayerView AsPushLayer(CommandPayloads payloads)
     {
         ArgumentNullException.ThrowIfNull(payloads);
         Expect(Opcode.PushLayer);
-        return new PushLayerView<TLayer>(payloads.GetLayer(_operand0));
+        return new PushLayerView(payloads.GetLayer(_operand0));
     }
 
     /// <summary>Reads the fields of a <see cref="Opcode.DrawImage"/> command from the side tables of its display list.</summary>
-    /// <typeparam name="TLayer">The layer parameter type of the side tables.</typeparam>
     /// <param name="payloads">The side tables of the display list that holds the command.</param>
     /// <returns>The image, the unit-square-to-destination matrix, the source rectangle, the interpolation and the opacity.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="payloads"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The command's image-draw index is outside <paramref name="payloads"/>, so it belongs to another display list.</exception>
     /// <exception cref="InvalidOperationException">The command is not <see cref="Opcode.DrawImage"/>.</exception>
-    public DrawImageView AsDrawImage<TLayer>(CommandPayloads<TLayer> payloads)
+    public DrawImageView AsDrawImage(CommandPayloads payloads)
     {
         ArgumentNullException.ThrowIfNull(payloads);
         Expect(Opcode.DrawImage);
@@ -244,13 +241,12 @@ public readonly struct Command : IEquatable<Command>
     }
 
     /// <summary>Reads the fields of a <see cref="Opcode.DrawGlyphRun"/> command from the side tables of its display list.</summary>
-    /// <typeparam name="TLayer">The layer parameter type of the side tables.</typeparam>
     /// <param name="payloads">The side tables of the display list that holds the command.</param>
     /// <returns>The glyph run, its fill paint if any, and its stroke style and stroke paint if any.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="payloads"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The command's glyph-run-draw index is outside <paramref name="payloads"/>, so it belongs to another display list.</exception>
     /// <exception cref="InvalidOperationException">The command is not <see cref="Opcode.DrawGlyphRun"/>.</exception>
-    public DrawGlyphRunView AsDrawGlyphRun<TLayer>(CommandPayloads<TLayer> payloads)
+    public DrawGlyphRunView AsDrawGlyphRun(CommandPayloads payloads)
     {
         ArgumentNullException.ThrowIfNull(payloads);
         Expect(Opcode.DrawGlyphRun);
@@ -263,13 +259,12 @@ public readonly struct Command : IEquatable<Command>
     }
 
     /// <summary>Reads the fields of a <see cref="Opcode.DrawList"/> command from the side tables of its display list.</summary>
-    /// <typeparam name="TLayer">The layer parameter type of the side tables.</typeparam>
     /// <param name="payloads">The side tables of the display list that holds the command.</param>
     /// <returns>The sub-list and the matrix it is drawn under.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="payloads"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The command's matrix index is outside <paramref name="payloads"/>, so it belongs to another display list.</exception>
     /// <exception cref="InvalidOperationException">The command is not <see cref="Opcode.DrawList"/>.</exception>
-    public DrawListView AsDrawList<TLayer>(CommandPayloads<TLayer> payloads)
+    public DrawListView AsDrawList(CommandPayloads payloads)
     {
         ArgumentNullException.ThrowIfNull(payloads);
         Expect(Opcode.DrawList);
@@ -277,13 +272,12 @@ public readonly struct Command : IEquatable<Command>
     }
 
     /// <summary>Reads the fields of a <see cref="Opcode.BeginElement"/> command from the side tables of its display list.</summary>
-    /// <typeparam name="TLayer">The layer parameter type of the side tables.</typeparam>
     /// <param name="payloads">The side tables of the display list that holds the command.</param>
     /// <returns>The canonical element ref of the annotation that opens.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="payloads"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The command's element-ref index is outside <paramref name="payloads"/>, so it belongs to another display list.</exception>
     /// <exception cref="InvalidOperationException">The command is not <see cref="Opcode.BeginElement"/>.</exception>
-    public BeginElementView AsBeginElement<TLayer>(CommandPayloads<TLayer> payloads)
+    public BeginElementView AsBeginElement(CommandPayloads payloads)
     {
         ArgumentNullException.ThrowIfNull(payloads);
         Expect(Opcode.BeginElement);

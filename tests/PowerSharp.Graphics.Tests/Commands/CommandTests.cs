@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Geometry;
@@ -80,7 +81,7 @@ public sealed class CommandTests
     public void Default_HasOpcodeNoneAndNoView()
     {
         Command command = default;
-        CommandPayloads<string> payloads = new CommandPayloadWriter<string>().Build();
+        CommandPayloads payloads = new CommandPayloadWriter().Build();
 
         Assert.AreEqual(Opcode.None, command.Opcode);
         Assert.ThrowsExactly<InvalidOperationException>(() => command.AsFillPath());
@@ -164,10 +165,10 @@ public sealed class CommandTests
     [TestMethod]
     public void PushTransformAndDrawList_ViewsReturnStoredMatrices()
     {
-        var writer = new CommandPayloadWriter<string>();
+        var writer = new CommandPayloadWriter();
         Command push = writer.PushTransform(s_rotateAndMove);
         Command draw = writer.DrawList(new SubListId(3), s_scale);
-        CommandPayloads<string> payloads = writer.Build();
+        CommandPayloads payloads = writer.Build();
 
         Assert.AreEqual(s_rotateAndMove, push.AsPushTransform(payloads).Transform);
         DrawListView view = draw.AsDrawList(payloads);
@@ -179,13 +180,13 @@ public sealed class CommandTests
     [TestMethod]
     public void PushLayer_ViewReturnsStoredParameters()
     {
-        var writer = new CommandPayloadWriter<string>();
-        Command first = writer.PushLayer("opacity 0.5");
-        Command second = writer.PushLayer("multiply");
-        CommandPayloads<string> payloads = writer.Build();
+        var writer = new CommandPayloadWriter();
+        Command first = writer.PushLayer(new LayerParams(0.5f));
+        Command second = writer.PushLayer(new LayerParams(1f, BlendMode.Multiply, isolated: true));
+        CommandPayloads payloads = writer.Build();
 
-        Assert.AreEqual("opacity 0.5", first.AsPushLayer(payloads).Parameters);
-        Assert.AreEqual("multiply", second.AsPushLayer(payloads).Parameters);
+        Assert.AreEqual(new LayerParams(0.5f), first.AsPushLayer(payloads).Parameters);
+        Assert.AreEqual(new LayerParams(1f, BlendMode.Multiply, isolated: true), second.AsPushLayer(payloads).Parameters);
         Assert.AreEqual(2, payloads.LayerCount);
     }
 
@@ -196,10 +197,10 @@ public sealed class CommandTests
     [DataRow(ImageInterpolation.HighQuality)]
     public void DrawImage_ViewReturnsStoredFields(ImageInterpolation interpolation)
     {
-        var writer = new CommandPayloadWriter<string>();
+        var writer = new CommandPayloadWriter();
         var source = new RectangleF(-0.25f, 0.125f, 1.5f, 0.75f);
         Command command = writer.DrawImage(new ImageId(11), s_rotateAndMove, source, interpolation, 0.375f);
-        CommandPayloads<string> payloads = writer.Build();
+        CommandPayloads payloads = writer.Build();
 
         DrawImageView view = command.AsDrawImage(payloads);
 
@@ -214,12 +215,12 @@ public sealed class CommandTests
     [TestMethod]
     public void DrawGlyphRun_ViewReturnsFillAndStrokeOrNone()
     {
-        var writer = new CommandPayloadWriter<string>();
+        var writer = new CommandPayloadWriter();
         Command fillOnly = writer.DrawGlyphRun(new GlyphRunId(1), new PaintId(2), null, null);
         Command strokeOnly = writer.DrawGlyphRun(new GlyphRunId(3), null, new StrokeId(4), new PaintId(5));
         Command both = writer.DrawGlyphRun(new GlyphRunId(6), new PaintId(0), new StrokeId(0), new PaintId(7));
         Command neither = writer.DrawGlyphRun(new GlyphRunId(8), null, null, null);
-        CommandPayloads<string> payloads = writer.Build();
+        CommandPayloads payloads = writer.Build();
 
         DrawGlyphRunView view = fillOnly.AsDrawGlyphRun(payloads);
         Assert.AreEqual(new GlyphRunId(1), view.GlyphRun);
@@ -251,10 +252,10 @@ public sealed class CommandTests
     [TestMethod]
     public void BeginElement_ViewReturnsStoredRef()
     {
-        var writer = new CommandPayloadWriter<string>();
+        var writer = new CommandPayloadWriter();
         Command group = writer.BeginElement("slide[2]/sp[@id=4]");
         Command child = writer.BeginElement("slide[2]/sp[@id=4]/sp[@id=7]");
-        CommandPayloads<string> payloads = writer.Build();
+        CommandPayloads payloads = writer.Build();
 
         Assert.AreEqual("slide[2]/sp[@id=4]", group.AsBeginElement(payloads).ElementRef);
         Assert.AreEqual("slide[2]/sp[@id=4]/sp[@id=7]", child.AsBeginElement(payloads).ElementRef);
@@ -264,7 +265,7 @@ public sealed class CommandTests
     [TestMethod]
     public void Views_OnAnotherOpcode_ThrowInvalidOperationExceptionNamingBoth()
     {
-        CommandPayloads<string> payloads = new CommandPayloadWriter<string>().Build();
+        CommandPayloads payloads = new CommandPayloadWriter().Build();
         var fill = Command.FillPath(new PathId(0), new PaintId(0), FillRule.NonZero);
         var pop = Command.PopClip();
 
@@ -289,14 +290,14 @@ public sealed class CommandTests
     [TestMethod]
     public void SideTableViews_WithTablesOfAnotherList_ThrowArgumentException()
     {
-        var writer = new CommandPayloadWriter<string>();
+        var writer = new CommandPayloadWriter();
         writer.PushTransform(Matrix3x2.Identity);
         Command second = writer.PushTransform(s_scale);
         Command image = writer.DrawImage(new ImageId(0), Matrix3x2.Identity, new RectangleF(0f, 0f, 1f, 1f), ImageInterpolation.Bilinear, 1f);
         Command run = writer.DrawGlyphRun(new GlyphRunId(0), new PaintId(0), null, null);
-        Command layer = writer.PushLayer("l");
+        Command layer = writer.PushLayer(LayerParams.Default);
         Command element = writer.BeginElement("e");
-        CommandPayloads<string> other = new CommandPayloadWriter<string>().Build();
+        CommandPayloads other = new CommandPayloadWriter().Build();
 
         ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => second.AsPushTransform(other));
         Assert.AreEqual("payloads", exception.ParamName);
@@ -305,13 +306,13 @@ public sealed class CommandTests
         Assert.ThrowsExactly<ArgumentException>(() => run.AsDrawGlyphRun(other));
         Assert.ThrowsExactly<ArgumentException>(() => layer.AsPushLayer(other));
         Assert.ThrowsExactly<ArgumentException>(() => element.AsBeginElement(other));
-        Assert.ThrowsExactly<ArgumentNullException>(() => second.AsPushTransform<string>(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => second.AsPushTransform(null!));
     }
 
     [TestMethod]
     public void Factories_RejectNegativeIdsAndUndefinedValues()
     {
-        var writer = new CommandPayloadWriter<string>();
+        var writer = new CommandPayloadWriter();
 
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Command.FillPath(new PathId(-1), new PaintId(0), FillRule.NonZero));
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Command.FillPath(new PathId(0), new PaintId(0), (FillRule)2));
@@ -348,12 +349,12 @@ public sealed class CommandTests
     [TestMethod]
     public void Writer_Build_FreezesACopy()
     {
-        var writer = new CommandPayloadWriter<string>();
-        Assert.AreSame(writer.Build(), new CommandPayloadWriter<string>().Build(), "empty tables are shared");
+        var writer = new CommandPayloadWriter();
+        Assert.AreSame(writer.Build(), new CommandPayloadWriter().Build(), "empty tables are shared");
 
         Command push = writer.PushTransform(s_scale);
         Command element = writer.BeginElement("first");
-        CommandPayloads<string> frozen = writer.Build();
+        CommandPayloads frozen = writer.Build();
 
         writer.PushTransform(Matrix3x2.Identity);
         writer.Clear();
@@ -370,7 +371,7 @@ public sealed class CommandTests
     [TestMethod]
     public void Enumerating_CommandsAndViews_DoesNotAllocate()
     {
-        (Command[] commands, CommandPayloads<string> payloads) = BuildSample();
+        (Command[] commands, CommandPayloads payloads) = BuildSample();
         float checksum = Walk(commands, payloads);
 
         long before = GC.GetAllocatedBytesForCurrentThread();
@@ -387,7 +388,7 @@ public sealed class CommandTests
     [TestMethod]
     public void Commands_ReadFromEightThreads_GiveIdenticalResults()
     {
-        (Command[] commands, CommandPayloads<string> payloads) = BuildSample();
+        (Command[] commands, CommandPayloads payloads) = BuildSample();
         string expected = Describe(commands, payloads);
 
         string[] results = new string[8];
@@ -411,11 +412,11 @@ public sealed class CommandTests
     [TestMethod]
     public void ToString_IsCultureInvariant()
     {
-        var writer = new CommandPayloadWriter<string>();
+        var writer = new CommandPayloadWriter();
         Command image = writer.DrawImage(new ImageId(2), s_rotateAndMove, new RectangleF(0f, 0f, 0.5f, 1f), ImageInterpolation.Bicubic, 0.5f);
         Command list = writer.DrawList(new SubListId(1), s_rotateAndMove);
         Command push = writer.PushTransform(s_rotateAndMove);
-        CommandPayloads<string> payloads = writer.Build();
+        CommandPayloads payloads = writer.Build();
 
         CultureInfo original = CultureInfo.CurrentCulture;
         var comma = (CultureInfo)CultureInfo.InvariantCulture.Clone();
@@ -437,15 +438,15 @@ public sealed class CommandTests
         }
     }
 
-    private static (Command[] Commands, CommandPayloads<string> Payloads) BuildSample()
+    private static (Command[] Commands, CommandPayloads Payloads) BuildSample()
     {
-        var writer = new CommandPayloadWriter<string>();
+        var writer = new CommandPayloadWriter();
         Command[] commands =
         [
             writer.BeginElement("slide[1]/sp[@id=2]"),
             writer.PushTransform(s_rotateAndMove),
             Command.PushClip(new PathId(0), FillRule.EvenOdd, true),
-            writer.PushLayer("layer"),
+            writer.PushLayer(new LayerParams(0.25f, BlendMode.Screen)),
             Command.FillPath(new PathId(1), new PaintId(0), FillRule.NonZero),
             Command.StrokePath(new PathId(1), new StrokeId(0), new PaintId(1)),
             writer.DrawImage(new ImageId(0), s_scale, new RectangleF(0f, 0f, 1f, 1f), ImageInterpolation.HighQuality, 0.75f),
@@ -467,7 +468,7 @@ public sealed class CommandTests
     }
 
     // Reads every field of every command through its view; returns a number so the reads cannot be removed.
-    private static float Walk(ReadOnlySpan<Command> commands, CommandPayloads<string> payloads)
+    private static float Walk(ReadOnlySpan<Command> commands, CommandPayloads payloads)
     {
         float sum = 0f;
         foreach (ref readonly Command command in commands)
@@ -485,7 +486,7 @@ public sealed class CommandTests
                     sum += command.AsPushClipGlyphs().GlyphRun.Index;
                     break;
                 case Opcode.PushLayer:
-                    sum += command.AsPushLayer(payloads).Parameters.Length;
+                    sum += command.AsPushLayer(payloads).Parameters.Opacity + (int)command.AsPushLayer(payloads).Parameters.Blend;
                     break;
                 case Opcode.FillPath:
                     FillPathView fill = command.AsFillPath();
@@ -529,7 +530,7 @@ public sealed class CommandTests
         return sum;
     }
 
-    private static string Describe(Command[] commands, CommandPayloads<string> payloads)
+    private static string Describe(Command[] commands, CommandPayloads payloads)
     {
         return string.Join(
             "\n",

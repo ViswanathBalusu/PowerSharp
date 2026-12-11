@@ -10,14 +10,17 @@ using System.Text;
 using System.Threading;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Layers;
+using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Testing;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
-using ClosedPayloads = PowerSharp.Graphics.Commands.CommandPayloads<object>;
-using ClosedResources = PowerSharp.Graphics.Resources.DisplayListResources<object, object, object, object, object, object, object, object>;
+using ClosedPayloads = PowerSharp.Graphics.Commands.CommandPayloads;
+using ClosedResources = PowerSharp.Graphics.Resources.DisplayListResources<PowerSharp.Graphics.Paths.Path, PowerSharp.Graphics.Paints.Paint, PowerSharp.Graphics.Paths.StrokeStyle, object, object, object, object, object>;
+using Path = PowerSharp.Graphics.Paths.Path;
 
 namespace PowerSharp.Graphics.Tests;
 
@@ -35,13 +38,15 @@ public sealed class DisplayListTests
     private static readonly Matrix3x2 s_transform = new(0.5f, 0.25f, -0.25f, 0.5f, 10.5f, -3f);
     private static readonly Opcode[] s_tagOpcodes = [Opcode.BeginTag, Opcode.EndTag];
     private static readonly string[] s_displayListMethods = ["GetCommandBounds", "ToString"];
+    private static readonly Path s_path0 = new PathBuilder().MoveTo(new Vector2(0f, 0f)).LineTo(new Vector2(10f, 0f)).Close().ToPath();
+    private static readonly Path s_path1 = new PathBuilder().MoveTo(new Vector2(1f, 1f)).QuadTo(new Vector2(5f, 9f), new Vector2(9f, 1f)).ToPath();
 
     private static ClosedResources CreateResources()
     {
         return new ClosedResources(
-            ResourceTable.Create<PathId, object>(["path 0", "path 1"]),
-            ResourceTable.Create<PaintId, object>(["red", "blue"]),
-            ResourceTable.Create<StrokeId, object>(["hairline"]),
+            ResourceTable.Create<PathId, Path>([s_path0, s_path1]),
+            ResourceTable.Create<PaintId, Paint>([new SolidPaint(new ColorF(1f, 0f, 0f, 1f)), new SolidPaint(new ColorF(0f, 0f, 1f, 1f))]),
+            ResourceTable.Create<StrokeId, StrokeStyle>([StrokeStyle.Hairline]),
             ResourceTable.Create<ImageId, object>(["photo"]),
             ResourceTable.Create<GlyphRunId, object>(["Hello"]),
             ResourceTable.Create<SubListId, object>(["master"]),
@@ -52,14 +57,14 @@ public sealed class DisplayListTests
     // One command of every opcode, balanced, with payloads and bounds; built the way the builder will build it.
     private static DisplayList CreateList(bool withBounds = true)
     {
-        var writer = new CommandPayloadWriter<object>();
+        var writer = new CommandPayloadWriter();
         Command[] commands =
         [
             writer.BeginElement("slide:258/shape:4"),
             Command.BeginTag(new TagId(0)),
             writer.PushTransform(s_transform),
             Command.PushClip(new PathId(1), FillRule.EvenOdd, antialias: true),
-            writer.PushLayer("layer 0"),
+            writer.PushLayer(new LayerParams(0.5f, BlendMode.Multiply)),
             Command.FillPath(new PathId(0), new PaintId(0), FillRule.NonZero),
             Command.StrokePath(new PathId(0), new StrokeId(0), new PaintId(1)),
             writer.DrawImage(new ImageId(0), s_transform, new RectangleF(0f, 0f, 1f, 1f), ImageInterpolation.Bicubic, 0.75f),
@@ -121,7 +126,7 @@ public sealed class DisplayListTests
     [TestMethod]
     public void Properties_ReturnWhatTheListWasBuiltWith()
     {
-        var writer = new CommandPayloadWriter<object>();
+        var writer = new CommandPayloadWriter();
         Command[] commands = [writer.PushTransform(s_transform), Command.FillPath(new PathId(1), new PaintId(0), FillRule.EvenOdd), Command.PopTransform()];
         RectangleF[] bounds = [new(1f, 2f, 3f, 4f), new(5f, 6f, 7f, 8f), new(1f, 2f, 3f, 4f)];
         ClosedResources resources = CreateResources();
@@ -140,13 +145,13 @@ public sealed class DisplayListTests
         Assert.AreSame(resources, list.Resources);
         Assert.AreSame(payloads, list.Payloads);
         Assert.AreEqual(s_transform, list.Commands[0].AsPushTransform(list.Payloads).Transform);
-        Assert.AreEqual("path 1", list.Resources[list.Commands[1].AsFillPath().Path]);
+        Assert.AreSame(s_path1, list.Resources[list.Commands[1].AsFillPath().Path]);
     }
 
     [TestMethod]
     public void TransparentPageWithoutCommandsOrBounds_IsValid()
     {
-        var list = new DisplayList(new SizeF(0f, 0f), null, default, [], [], CreateResources(), new CommandPayloadWriter<object>().Build());
+        var list = new DisplayList(new SizeF(0f, 0f), null, default, [], [], CreateResources(), new CommandPayloadWriter().Build());
 
         Assert.IsNull(list.Background);
         Assert.AreEqual(0, list.CommandCount);
@@ -172,7 +177,7 @@ public sealed class DisplayListTests
     {
         Command[] commands = [Command.PopClip(), Command.PopClip()];
         ArgumentException error = Assert.ThrowsExactly<ArgumentException>(
-            () => new DisplayList(s_slideSize, null, s_info, commands, [default], CreateResources(), new CommandPayloadWriter<object>().Build()));
+            () => new DisplayList(s_slideSize, null, s_info, commands, [default], CreateResources(), new CommandPayloadWriter().Build()));
 
         Assert.AreEqual("commandBounds", error.ParamName);
         StringAssert.Contains(error.Message, "1 command bounds for 2 commands");
@@ -183,7 +188,7 @@ public sealed class DisplayListTests
     {
         Command[] commands = [Command.PopClip(), default];
         ArgumentException error = Assert.ThrowsExactly<ArgumentException>(
-            () => new DisplayList(s_slideSize, null, s_info, commands, [], CreateResources(), new CommandPayloadWriter<object>().Build()));
+            () => new DisplayList(s_slideSize, null, s_info, commands, [], CreateResources(), new CommandPayloadWriter().Build()));
 
         Assert.AreEqual("commands", error.ParamName);
         StringAssert.Contains(error.Message, "Command 1 has the undefined opcode 0");
@@ -197,7 +202,7 @@ public sealed class DisplayListTests
     public void Constructor_InvalidPageSize_Throws(float width, float height)
     {
         ArgumentOutOfRangeException error = Assert.ThrowsExactly<ArgumentOutOfRangeException>(
-            () => new DisplayList(new SizeF(width, height), null, s_info, [], [], CreateResources(), new CommandPayloadWriter<object>().Build()));
+            () => new DisplayList(new SizeF(width, height), null, s_info, [], [], CreateResources(), new CommandPayloadWriter().Build()));
 
         Assert.AreEqual("pageSize", error.ParamName);
     }
@@ -206,7 +211,7 @@ public sealed class DisplayListTests
     public void Constructor_NonFiniteBackground_Throws()
     {
         ArgumentOutOfRangeException error = Assert.ThrowsExactly<ArgumentOutOfRangeException>(
-            () => new DisplayList(s_slideSize, new ColorF(1f, float.NaN, 0f, 1f), s_info, [], [], CreateResources(), new CommandPayloadWriter<object>().Build()));
+            () => new DisplayList(s_slideSize, new ColorF(1f, float.NaN, 0f, 1f), s_info, [], [], CreateResources(), new CommandPayloadWriter().Build()));
 
         Assert.AreEqual("background", error.ParamName);
     }
@@ -215,7 +220,7 @@ public sealed class DisplayListTests
     public void Constructor_NullArgument_Throws()
     {
         ClosedResources resources = CreateResources();
-        ClosedPayloads payloads = new CommandPayloadWriter<object>().Build();
+        ClosedPayloads payloads = new CommandPayloadWriter().Build();
 
         Assert.AreEqual("commands", Assert.ThrowsExactly<ArgumentNullException>(() => new DisplayList(s_slideSize, null, s_info, null!, [], resources, payloads)).ParamName);
         Assert.AreEqual("commandBounds", Assert.ThrowsExactly<ArgumentNullException>(() => new DisplayList(s_slideSize, null, s_info, [], null!, resources, payloads)).ParamName);
@@ -332,7 +337,7 @@ public sealed class DisplayListTests
     [TestMethod]
     public void ToString_IsInvariant()
     {
-        DisplayList list = new(new SizeF(960.5f, 540f), null, s_info, [Command.PopClip()], [], CreateResources(), new CommandPayloadWriter<object>().Build());
+        DisplayList list = new(new SizeF(960.5f, 540f), null, s_info, [Command.PopClip()], [], CreateResources(), new CommandPayloadWriter().Build());
         CultureInfo previous = CultureInfo.CurrentCulture;
         try
         {
@@ -352,7 +357,7 @@ public sealed class DisplayListTests
     [TestMethod]
     public void DisplayListAssert_HasOpcodes_PassesOnTheExactSequenceAndNamesTheFirstDifference()
     {
-        DisplayList list = new(s_slideSize, null, s_info, [Command.BeginTag(new TagId(0)), Command.EndTag()], [], CreateResources(), new CommandPayloadWriter<object>().Build());
+        DisplayList list = new(s_slideSize, null, s_info, [Command.BeginTag(new TagId(0)), Command.EndTag()], [], CreateResources(), new CommandPayloadWriter().Build());
 
         DisplayListAssert.HasOpcodes(list, Opcode.BeginTag, Opcode.EndTag);
         CollectionAssert.AreEqual(s_tagOpcodes, DisplayListAssert.Opcodes(list));

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
 using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Geometry;
 
@@ -18,7 +19,7 @@ namespace PowerSharp.Graphics.Commands;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Read the fields through the typed views of <see cref="Command"/>, for example <see cref="Command.AsDrawImage{TLayer}"/>.
+/// Read the fields through the typed views of <see cref="Command"/>, for example <see cref="Command.AsDrawImage"/>.
 /// Structure tags and link targets are resources, addressed by <see cref="TagId"/> and <see cref="LinkId"/> in the command
 /// itself, and live in the resource tables of the display list.
 /// </para>
@@ -27,16 +28,11 @@ namespace PowerSharp.Graphics.Commands;
 /// afterwards and can be read from any number of threads at once (IR-DLS-006). Entries are stored in the order the
 /// builder appended them, so the same build sequence always gives the same tables.
 /// </para>
-/// <para>
-/// The layer parameter type is a type parameter because <c>LayerParams</c> is defined by the layers story of chapter 03
-/// (S03.05), like the element types of <see cref="DisplayListResources{TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag}"/>.
-/// </para>
 /// </remarks>
-/// <typeparam name="TLayer">The layer parameter type.</typeparam>
-public sealed class CommandPayloads<TLayer>
+public sealed class CommandPayloads
 {
     private readonly Matrix3x2[] _matrices;
-    private readonly TLayer[] _layers;
+    private readonly LayerParams[] _layers;
     private readonly ImageDrawPayload[] _imageDraws;
     private readonly GlyphRunDrawPayload[] _glyphRunDraws;
     private readonly string[] _elementRefs;
@@ -44,7 +40,7 @@ public sealed class CommandPayloads<TLayer>
     // The caller hands over ownership of the arrays; CommandPayloadWriter.Build copies before calling.
     internal CommandPayloads(
         Matrix3x2[] matrices,
-        TLayer[] layers,
+        LayerParams[] layers,
         ImageDrawPayload[] imageDraws,
         GlyphRunDrawPayload[] glyphRunDraws,
         string[] elementRefs)
@@ -72,13 +68,13 @@ public sealed class CommandPayloads<TLayer>
     public int ElementRefCount => _elementRefs.Length;
 
     /// <summary>Gets the shared tables without entries.</summary>
-    internal static CommandPayloads<TLayer> EmptyInstance { get; } = new CommandPayloads<TLayer>([], [], [], [], []);
+    internal static CommandPayloads EmptyInstance { get; } = new CommandPayloads([], [], [], [], []);
 
     /// <summary>Gets the matrices in index order, for encoders.</summary>
     internal ReadOnlySpan<Matrix3x2> Matrices => _matrices;
 
     /// <summary>Gets the layer parameters in index order, for encoders.</summary>
-    internal ReadOnlySpan<TLayer> Layers => _layers;
+    internal ReadOnlySpan<LayerParams> Layers => _layers;
 
     /// <summary>Gets the image draw parameters in index order, for encoders.</summary>
     internal ReadOnlySpan<ImageDrawPayload> ImageDraws => _imageDraws;
@@ -95,7 +91,7 @@ public sealed class CommandPayloads<TLayer>
         return _matrices[index];
     }
 
-    internal TLayer GetLayer(int index)
+    internal LayerParams GetLayer(int index)
     {
         CheckIndex(index, _layers.Length, "layer parameter entry");
         return _layers[index];
@@ -151,13 +147,12 @@ internal readonly record struct GlyphRunDrawPayload(int FillPaint, int Stroke, i
 
 /// <summary>
 /// Appends command payloads to growable side tables and creates the commands that refer to them; <see cref="Build"/>
-/// freezes a copy as <see cref="CommandPayloads{TLayer}"/>. Used by the display list builder and the decoders; not thread-safe.
+/// freezes a copy as <see cref="CommandPayloads"/>. Used by the display list builder and the decoders; not thread-safe.
 /// </summary>
-/// <typeparam name="TLayer">The layer parameter type.</typeparam>
-internal sealed class CommandPayloadWriter<TLayer>
+internal sealed class CommandPayloadWriter
 {
     private readonly List<Matrix3x2> _matrices = [];
-    private readonly List<TLayer> _layers = [];
+    private readonly List<LayerParams> _layers = [];
     private readonly List<ImageDrawPayload> _imageDraws = [];
     private readonly List<GlyphRunDrawPayload> _glyphRunDraws = [];
     private readonly List<string> _elementRefs = [];
@@ -170,7 +165,7 @@ internal sealed class CommandPayloadWriter<TLayer>
     }
 
     /// <summary>Appends layer parameters and creates the <see cref="Opcode.PushLayer"/> command that refers to them.</summary>
-    public Command PushLayer(TLayer parameters)
+    public Command PushLayer(LayerParams parameters)
     {
         _layers.Add(parameters);
         return Command.PushLayer(_layers.Count - 1);
@@ -223,14 +218,14 @@ internal sealed class CommandPayloadWriter<TLayer>
     }
 
     /// <summary>Freezes a copy of the side tables; the writer can keep appending without changing the result.</summary>
-    public CommandPayloads<TLayer> Build()
+    public CommandPayloads Build()
     {
         if (_matrices.Count == 0 && _layers.Count == 0 && _imageDraws.Count == 0 && _glyphRunDraws.Count == 0 && _elementRefs.Count == 0)
         {
-            return CommandPayloads<TLayer>.EmptyInstance;
+            return CommandPayloads.EmptyInstance;
         }
 
-        return new CommandPayloads<TLayer>(
+        return new CommandPayloads(
             _matrices.ToArray(),
             _layers.ToArray(),
             _imageDraws.ToArray(),
