@@ -325,7 +325,7 @@
 
 #### T04.04.03 — Nearest theme color and contrast adjustment
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T04.04.01, T04.04.02, T04.03.08
 - Spec: FR-CORE-215, FR-CORE-216

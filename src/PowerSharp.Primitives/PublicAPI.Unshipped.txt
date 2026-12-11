@@ -1457,10 +1457,12 @@ static PowerSharp.Primitives.Angle.operator >(PowerSharp.Primitives.Angle left, 
 static PowerSharp.Primitives.Angle.operator >=(PowerSharp.Primitives.Angle left, PowerSharp.Primitives.Angle right) -> bool
 static PowerSharp.Primitives.Colors.ColorF.operator !=(PowerSharp.Primitives.Colors.ColorF left, PowerSharp.Primitives.Colors.ColorF right) -> bool
 static PowerSharp.Primitives.Colors.ColorF.operator ==(PowerSharp.Primitives.Colors.ColorF left, PowerSharp.Primitives.Colors.ColorF right) -> bool
+static PowerSharp.Primitives.Colors.ColorMetrics.AdjustForContrast(PowerSharp.Primitives.Colors.ColorF foreground, PowerSharp.Primitives.Colors.ColorF background, double targetRatio) -> PowerSharp.Primitives.Colors.ColorF
 static PowerSharp.Primitives.Colors.ColorMetrics.ContrastRatio(PowerSharp.Primitives.Colors.ColorF foreground, PowerSharp.Primitives.Colors.ColorF background) -> double
 static PowerSharp.Primitives.Colors.ColorMetrics.DeltaE2000(PowerSharp.Primitives.Colors.ColorF first, PowerSharp.Primitives.Colors.ColorF second) -> double
 static PowerSharp.Primitives.Colors.ColorMetrics.DeltaE2000(PowerSharp.Primitives.Colors.Rgb24 first, PowerSharp.Primitives.Colors.Rgb24 second) -> double
 static PowerSharp.Primitives.Colors.ColorMetrics.DeltaE2000(PowerSharp.Primitives.Colors.Spaces.Cielab first, PowerSharp.Primitives.Colors.Spaces.Cielab second) -> double
+static PowerSharp.Primitives.Colors.ColorMetrics.NearestSchemeColor(PowerSharp.Primitives.Colors.ColorF color, PowerSharp.Primitives.Colors.IColorContext! context) -> (PowerSharp.Primitives.Colors.SchemeColor Slot, double DeltaE)
 static PowerSharp.Primitives.Colors.ColorMetrics.RelativeLuminance(PowerSharp.Primitives.Colors.ColorF color) -> double
 static PowerSharp.Primitives.Colors.ColorResolutionStep.operator !=(PowerSharp.Primitives.Colors.ColorResolutionStep left, PowerSharp.Primitives.Colors.ColorResolutionStep right) -> bool
 static PowerSharp.Primitives.Colors.ColorResolutionStep.operator ==(PowerSharp.Primitives.Colors.ColorResolutionStep left, PowerSharp.Primitives.Colors.ColorResolutionStep right) -> bool
