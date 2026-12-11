@@ -46,7 +46,7 @@
 
 #### T04.01.02 — Length conversions and rounding modes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T04.01.01
 - Spec: FR-CORE-020..029
@@ -66,7 +66,7 @@
 
 #### T04.01.04 — Angle type
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T04.02.01
 - Spec: FR-CORE-040..044, FR-CORE-046
@@ -76,7 +76,7 @@
 
 #### T04.01.05 — Ratio type
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T04.01.01
 - Spec: FR-CORE-060..062, FR-CORE-064
@@ -139,7 +139,7 @@
 
 #### T04.02.02 — Deterministic power, exponential and logarithm
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T04.02.01
 - Spec: FR-CORE-110, FR-CORE-111
@@ -358,7 +358,7 @@
 
 #### T04.05.01 — Parse results, whitespace collapse and integers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T04.01.01
 - Spec: FR-CORE-230, FR-CORE-231, FR-CORE-235, FR-CORE-236, FR-CORE-239, FR-CORE-240
@@ -368,7 +368,7 @@
 
 #### T04.05.02 — Exact decimal text arithmetic
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.01.03
 - Spec: FR-CORE-251, FR-CORE-272
@@ -461,7 +461,7 @@
 
 #### T04.06.02 — Shortest round-trip double formatting
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T04.06.01
 - Spec: FR-CORE-302, FR-CORE-304, FR-CORE-305

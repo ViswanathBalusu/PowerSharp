@@ -46,7 +46,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.01.02 — Built-in sinks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T05.01.01
 - Spec: FR-DIA-021..025, SR-DIA-006
@@ -76,7 +76,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.01.05 — Registry tool: descriptors and catalogs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T05.01.01
 - Spec: FR-DIA-083..085, SR-DIA-002, SR-DIA-004
