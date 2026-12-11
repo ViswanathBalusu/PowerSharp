@@ -305,3 +305,25 @@ PowerSharp.Packaging.Opc.PartName.ToZipItemName() -> string!
 PowerSharp.Packaging.Opc.PartName.TryGetRelationshipsPartName(out PowerSharp.Packaging.Opc.PartName name) -> bool
 static PowerSharp.Packaging.Opc.PartName.TryFromZipItemName(string? itemName, out PowerSharp.Packaging.Opc.PartName name, out PowerSharp.Packaging.Opc.PartNameError error) -> bool
 static readonly PowerSharp.Packaging.Opc.PartName.PackageRelationships -> PowerSharp.Packaging.Opc.PartName
+PowerSharp.Packaging.Opc.ContentType
+PowerSharp.Packaging.Opc.ContentType.ContentType() -> void
+PowerSharp.Packaging.Opc.ContentType.ContentType(string! Type, string! Subtype, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>! Parameters) -> void
+PowerSharp.Packaging.Opc.ContentType.Deconstruct(out string! Type, out string! Subtype, out System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>! Parameters) -> void
+PowerSharp.Packaging.Opc.ContentType.Equals(PowerSharp.Packaging.Opc.ContentType other) -> bool
+PowerSharp.Packaging.Opc.ContentType.Original.get -> string!
+PowerSharp.Packaging.Opc.ContentType.Parameters.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>!
+PowerSharp.Packaging.Opc.ContentType.Parameters.init -> void
+PowerSharp.Packaging.Opc.ContentType.Subtype.get -> string!
+PowerSharp.Packaging.Opc.ContentType.Subtype.init -> void
+PowerSharp.Packaging.Opc.ContentType.Type.get -> string!
+PowerSharp.Packaging.Opc.ContentType.Type.init -> void
+PowerSharp.Packaging.Opc.ContentTypeMap
+PowerSharp.Packaging.Opc.ContentTypeMap.Defaults.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+PowerSharp.Packaging.Opc.ContentTypeMap.GetContentType(PowerSharp.Packaging.Opc.PartName part) -> string?
+PowerSharp.Packaging.Opc.ContentTypeMap.Overrides.get -> System.Collections.Generic.IReadOnlyDictionary<PowerSharp.Packaging.Opc.PartName, string!>!
+override PowerSharp.Packaging.Opc.ContentType.GetHashCode() -> int
+override PowerSharp.Packaging.Opc.ContentType.ToString() -> string!
+static PowerSharp.Packaging.Opc.ContentType.TryParse(System.ReadOnlySpan<char> value, out PowerSharp.Packaging.Opc.ContentType contentType) -> bool
+static PowerSharp.Packaging.Opc.ContentType.operator !=(PowerSharp.Packaging.Opc.ContentType left, PowerSharp.Packaging.Opc.ContentType right) -> bool
+static PowerSharp.Packaging.Opc.ContentType.operator ==(PowerSharp.Packaging.Opc.ContentType left, PowerSharp.Packaging.Opc.ContentType right) -> bool
+~override PowerSharp.Packaging.Opc.ContentType.Equals(object obj) -> bool

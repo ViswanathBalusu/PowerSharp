@@ -179,7 +179,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.02.04 — Content-types stream reader and inference
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T06.02.02, T06.06.06
 - Spec: FR-PKG-130..136, FR-PKG-139, SR-PKG-001
