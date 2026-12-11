@@ -872,7 +872,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.15.01 — Diagnostics guide
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.01.04
 - Spec: IR-DIA-002
@@ -882,7 +882,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.15.02 — Limits guide
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.02.08
 - Spec: IR-DIA-002
@@ -892,7 +892,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.15.03 — Resource loading and security guide
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.04.05, T05.04.07
 - Spec: FR-DIA-266
@@ -902,7 +902,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.15.04 — Cancellation and progress guide
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.03.05
 - Spec: IR-DIA-003
