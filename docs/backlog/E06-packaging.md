@@ -273,7 +273,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.03.03 — AlternateContent selection
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T06.03.02
 - Spec: FR-PKG-235, FR-PKG-237, FR-PKG-238

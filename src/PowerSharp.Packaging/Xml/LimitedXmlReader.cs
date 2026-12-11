@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Xml;
 using PowerSharp.Primitives.Diagnostics;
@@ -14,7 +15,8 @@ namespace PowerSharp.Packaging.Xml;
 /// The wrapping reader of the safe XML reader stack (spec 06 section 6.15, FR-PKG-441, FR-PKG-523): it enforces
 /// <see cref="ResourceLimits.MaxXmlDepth"/>, <see cref="ResourceLimits.MaxXmlAttributesPerElement"/>,
 /// <see cref="ResourceLimits.MaxXmlNameLength"/> and <see cref="ResourceLimits.MaxXmlAttributeValueLength"/> on every element, and
-/// checks the operation's cancellation every 1,024 nodes.
+/// checks the operation's cancellation every 1,024 nodes. It lists the namespace declarations in scope as the wrapped reader does, so that
+/// the markup-compatibility reader can capture <c>mc:AlternateContent</c> with them.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -33,7 +35,7 @@ namespace PowerSharp.Packaging.Xml;
 /// <c>ReadElementContentAsString</c> and the others) are not overridden, so they move through <see cref="Read"/> and are checked too.
 /// </para>
 /// </remarks>
-internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo
+internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceResolver
 {
     private readonly InvalidCharacterRecovery? _recovery;
     private readonly DiagnosticsReporter _diagnostics;
@@ -220,6 +222,18 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo
     public override string? LookupNamespace(string prefix)
     {
         return _inner.LookupNamespace(prefix);
+    }
+
+    /// <inheritdoc />
+    public IDictionary<string, string> GetNamespacesInScope(XmlNamespaceScope scope)
+    {
+        return _inner is IXmlNamespaceResolver resolver ? resolver.GetNamespacesInScope(scope) : new Dictionary<string, string>();
+    }
+
+    /// <inheritdoc />
+    public string? LookupPrefix(string namespaceName)
+    {
+        return _inner is IXmlNamespaceResolver resolver ? resolver.LookupPrefix(namespaceName) : null;
     }
 
     /// <inheritdoc />
