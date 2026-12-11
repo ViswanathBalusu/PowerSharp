@@ -40,16 +40,15 @@
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 67 | 0 | 0 | 0 | 82.3 |
 | [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 100 | 0 | 0 | 0 | 129.3 |
 | [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 115 | 0 | 0 | 0 | 177 |
-| [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 0 | 0 | 0 | 51.5 |
+| [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 0 | 5 | 0 | 51.5 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 15 | 92 | 0 | 0 | 0 | 137.3 |
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 113 | 0 | 0 | 0 | 146.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 216 | 0 | 0 | 0 | 324 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 145 | 0 | 0 | 0 | 247 |
-| **Total** | | 915 | 4765 | 13 | 2 | 0 | 6993 |
+| **Total** | | 915 | 4765 | 13 | 7 | 0 | 6993 |
 
 Requirements defined in the spec: 8857.
 
 ## Next ready tasks
 
 - T00.02.01 (M0, P0, S) — Create the decision log
-- T37.05.01 (M7, P1, M) — Catalog and coverage readers

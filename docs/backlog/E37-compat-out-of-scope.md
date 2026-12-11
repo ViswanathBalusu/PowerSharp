@@ -222,7 +222,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 #### T37.05.01 — Catalog and coverage readers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: none
 - Spec: FR-CMP-020
@@ -232,7 +232,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 #### T37.05.02 — Join and status derivation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T37.05.01
 - Spec: FR-CMP-021, FR-CMP-022
@@ -242,7 +242,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 #### T37.05.03 — Schema and deterministic writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T37.05.02
 - Spec: FR-CMP-029
@@ -252,7 +252,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 #### T37.05.04 — Markdown pages
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T37.05.03
 - Spec: FR-CMP-023, FR-CMP-027
@@ -272,7 +272,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 #### T37.05.06 — Generator test suite and timing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T37.05.04
 - Spec: TR-CMP-001, NFR-CMP-004
