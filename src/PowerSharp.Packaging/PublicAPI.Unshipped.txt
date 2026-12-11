@@ -91,3 +91,50 @@ static PowerSharp.Packaging.Detection.SniffResult.operator !=(PowerSharp.Packagi
 static PowerSharp.Packaging.Detection.SniffResult.operator ==(PowerSharp.Packaging.Detection.SniffResult left, PowerSharp.Packaging.Detection.SniffResult right) -> bool
 ~override PowerSharp.Packaging.Detection.SniffResult.Equals(object obj) -> bool
 ~override PowerSharp.Packaging.Detection.SniffResult.ToString() -> string
+PowerSharp.Packaging.Xml.NamespaceDeclarations
+PowerSharp.Packaging.Xml.NamespaceDeclarations.Add(string! prefix, string! namespaceUri) -> bool
+PowerSharp.Packaging.Xml.NamespaceDeclarations.Count.get -> int
+PowerSharp.Packaging.Xml.NamespaceDeclarations.GetOrdered() -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>!
+PowerSharp.Packaging.Xml.NamespaceDeclarations.NamespaceDeclarations() -> void
+PowerSharp.Packaging.Xml.NamespaceDeclarations.NamespaceDeclarations(System.Collections.Generic.IEnumerable<string!>! prefixOrder) -> void
+PowerSharp.Packaging.Xml.NamespaceDeclarations.TryGetNamespace(string! prefix, out string? namespaceUri) -> bool
+PowerSharp.Packaging.Xml.NamespaceDeclarations.WriteTo(System.Xml.XmlWriter! writer) -> void
+PowerSharp.Packaging.Xml.SafeXml
+PowerSharp.Packaging.Xml.SafeXmlReaderOptions
+PowerSharp.Packaging.Xml.SafeXmlReaderOptions.<Clone>$() -> PowerSharp.Packaging.Xml.SafeXmlReaderOptions!
+PowerSharp.Packaging.Xml.SafeXmlReaderOptions.Deconstruct(out PowerSharp.Packaging.Xml.XmlDtdPolicy Dtd, out bool RecoverInvalidCharacters) -> void
+PowerSharp.Packaging.Xml.SafeXmlReaderOptions.Dtd.get -> PowerSharp.Packaging.Xml.XmlDtdPolicy
+PowerSharp.Packaging.Xml.SafeXmlReaderOptions.Dtd.init -> void
+PowerSharp.Packaging.Xml.SafeXmlReaderOptions.Equals(PowerSharp.Packaging.Xml.SafeXmlReaderOptions? other) -> bool
+PowerSharp.Packaging.Xml.SafeXmlReaderOptions.RecoverInvalidCharacters.get -> bool
+PowerSharp.Packaging.Xml.SafeXmlReaderOptions.RecoverInvalidCharacters.init -> void
+PowerSharp.Packaging.Xml.SafeXmlReaderOptions.ReportNonUtfEncoding.get -> bool
+PowerSharp.Packaging.Xml.SafeXmlReaderOptions.ReportNonUtfEncoding.init -> void
+PowerSharp.Packaging.Xml.SafeXmlReaderOptions.SafeXmlReaderOptions(PowerSharp.Packaging.Xml.XmlDtdPolicy Dtd = PowerSharp.Packaging.Xml.XmlDtdPolicy.Prohibit, bool RecoverInvalidCharacters = true) -> void
+PowerSharp.Packaging.Xml.SafeXmlWriterOptions
+PowerSharp.Packaging.Xml.SafeXmlWriterOptions.<Clone>$() -> PowerSharp.Packaging.Xml.SafeXmlWriterOptions!
+PowerSharp.Packaging.Xml.SafeXmlWriterOptions.Deconstruct(out bool WriteDeclaration, out bool Standalone) -> void
+PowerSharp.Packaging.Xml.SafeXmlWriterOptions.Equals(PowerSharp.Packaging.Xml.SafeXmlWriterOptions? other) -> bool
+PowerSharp.Packaging.Xml.SafeXmlWriterOptions.SafeXmlWriterOptions(bool WriteDeclaration = true, bool Standalone = true) -> void
+PowerSharp.Packaging.Xml.SafeXmlWriterOptions.Standalone.get -> bool
+PowerSharp.Packaging.Xml.SafeXmlWriterOptions.Standalone.init -> void
+PowerSharp.Packaging.Xml.SafeXmlWriterOptions.WriteDeclaration.get -> bool
+PowerSharp.Packaging.Xml.SafeXmlWriterOptions.WriteDeclaration.init -> void
+PowerSharp.Packaging.Xml.XmlDtdPolicy
+PowerSharp.Packaging.Xml.XmlDtdPolicy.Ignore = 1 -> PowerSharp.Packaging.Xml.XmlDtdPolicy
+PowerSharp.Packaging.Xml.XmlDtdPolicy.Prohibit = 0 -> PowerSharp.Packaging.Xml.XmlDtdPolicy
+override PowerSharp.Packaging.Xml.SafeXmlReaderOptions.Equals(object? obj) -> bool
+override PowerSharp.Packaging.Xml.SafeXmlReaderOptions.GetHashCode() -> int
+override PowerSharp.Packaging.Xml.SafeXmlReaderOptions.ToString() -> string!
+override PowerSharp.Packaging.Xml.SafeXmlWriterOptions.Equals(object? obj) -> bool
+override PowerSharp.Packaging.Xml.SafeXmlWriterOptions.GetHashCode() -> int
+override PowerSharp.Packaging.Xml.SafeXmlWriterOptions.ToString() -> string!
+static PowerSharp.Packaging.Xml.SafeXml.CreateReader(System.IO.Stream! input, PowerSharp.Packaging.Xml.SafeXmlReaderOptions! options, PowerSharp.Primitives.Operations.OperationScope! scope) -> System.Xml.XmlReader!
+static PowerSharp.Packaging.Xml.SafeXml.CreateReader(System.IO.Stream! input, PowerSharp.Packaging.Xml.SafeXmlReaderOptions! options, PowerSharp.Primitives.Operations.OperationScope! scope, string? partName) -> System.Xml.XmlReader!
+static PowerSharp.Packaging.Xml.SafeXml.CreateWriter(System.IO.Stream! output, PowerSharp.Packaging.Xml.SafeXmlWriterOptions! options) -> System.Xml.XmlWriter!
+static PowerSharp.Packaging.Xml.SafeXmlReaderOptions.Default.get -> PowerSharp.Packaging.Xml.SafeXmlReaderOptions!
+static PowerSharp.Packaging.Xml.SafeXmlReaderOptions.operator !=(PowerSharp.Packaging.Xml.SafeXmlReaderOptions? left, PowerSharp.Packaging.Xml.SafeXmlReaderOptions? right) -> bool
+static PowerSharp.Packaging.Xml.SafeXmlReaderOptions.operator ==(PowerSharp.Packaging.Xml.SafeXmlReaderOptions? left, PowerSharp.Packaging.Xml.SafeXmlReaderOptions? right) -> bool
+static PowerSharp.Packaging.Xml.SafeXmlWriterOptions.Default.get -> PowerSharp.Packaging.Xml.SafeXmlWriterOptions!
+static PowerSharp.Packaging.Xml.SafeXmlWriterOptions.operator !=(PowerSharp.Packaging.Xml.SafeXmlWriterOptions? left, PowerSharp.Packaging.Xml.SafeXmlWriterOptions? right) -> bool
+static PowerSharp.Packaging.Xml.SafeXmlWriterOptions.operator ==(PowerSharp.Packaging.Xml.SafeXmlWriterOptions? left, PowerSharp.Packaging.Xml.SafeXmlWriterOptions? right) -> bool

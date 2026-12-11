@@ -541,7 +541,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.06.06 — Safe XML reader factory and limits
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T05.02.03, T05.03.04
 - Spec: FR-PKG-440..443, FR-PKG-445, FR-PKG-523
@@ -551,7 +551,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.06.07 — Safe XML writer factory
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T01.01.03
 - Spec: FR-PKG-446..448
