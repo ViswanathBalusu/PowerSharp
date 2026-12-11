@@ -1746,3 +1746,37 @@ PowerSharp.Graphics.Debug.DisplayListTextWriter
 static PowerSharp.Graphics.Debug.DisplayListTextWriter.ToText(PowerSharp.Graphics.DisplayList! list) -> string!
 static PowerSharp.Graphics.Debug.DisplayListTextWriter.Write(PowerSharp.Graphics.DisplayList! list, System.Buffers.IBufferWriter<char>! writer) -> void
 static PowerSharp.Graphics.Debug.DisplayListTextWriter.Write(PowerSharp.Graphics.DisplayList! list, System.IO.TextWriter! writer) -> void
+PowerSharp.Graphics.Backends.BackdropRange
+PowerSharp.Graphics.Backends.BackdropRange.BackdropRange() -> void
+PowerSharp.Graphics.Backends.BackdropRange.BackdropRange(int FirstCommand, int CommandCount, int ParentCommand) -> void
+PowerSharp.Graphics.Backends.BackdropRange.CommandCount.get -> int
+PowerSharp.Graphics.Backends.BackdropRange.CommandCount.init -> void
+PowerSharp.Graphics.Backends.BackdropRange.Deconstruct(out int FirstCommand, out int CommandCount, out int ParentCommand) -> void
+PowerSharp.Graphics.Backends.BackdropRange.Equals(PowerSharp.Graphics.Backends.BackdropRange other) -> bool
+PowerSharp.Graphics.Backends.BackdropRange.FirstCommand.get -> int
+PowerSharp.Graphics.Backends.BackdropRange.FirstCommand.init -> void
+PowerSharp.Graphics.Backends.BackdropRange.LastCommand.get -> int
+PowerSharp.Graphics.Backends.BackdropRange.ParentCommand.get -> int
+PowerSharp.Graphics.Backends.BackdropRange.ParentCommand.init -> void
+PowerSharp.Graphics.Backends.IslandBounds
+PowerSharp.Graphics.Backends.IslandBounds.Backdrop.get -> System.ReadOnlySpan<PowerSharp.Graphics.Backends.BackdropRange>
+PowerSharp.Graphics.Backends.IslandBounds.Background.get -> PowerSharp.Graphics.Backends.IslandBackground
+PowerSharp.Graphics.Backends.IslandBounds.Bounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Graphics.Backends.IslandBounds.CommandIndex.get -> int
+PowerSharp.Graphics.Backends.IslandBounds.ConfinedBounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Graphics.Backends.IslandBounds.Dpi.get -> float
+PowerSharp.Graphics.Backends.IslandBounds.EndIndex.get -> int
+PowerSharp.Graphics.Backends.IslandBounds.IsDpiReduced.get -> bool
+PowerSharp.Graphics.Backends.IslandBounds.IsEmpty.get -> bool
+PowerSharp.Graphics.Backends.IslandBounds.PixelSize.get -> PowerSharp.Graphics.Geometry.Size2I
+PowerSharp.Graphics.Backends.IslandBounds.PixelX.get -> long
+PowerSharp.Graphics.Backends.IslandBounds.PixelY.get -> long
+PowerSharp.Graphics.Backends.IslandBounds.RequestedDpi.get -> float
+override PowerSharp.Graphics.Backends.BackdropRange.GetHashCode() -> int
+override PowerSharp.Graphics.Backends.BackdropRange.ToString() -> string!
+override PowerSharp.Graphics.Backends.IslandBounds.ToString() -> string!
+static PowerSharp.Graphics.Backends.BackdropRange.operator !=(PowerSharp.Graphics.Backends.BackdropRange left, PowerSharp.Graphics.Backends.BackdropRange right) -> bool
+static PowerSharp.Graphics.Backends.BackdropRange.operator ==(PowerSharp.Graphics.Backends.BackdropRange left, PowerSharp.Graphics.Backends.BackdropRange right) -> bool
+static PowerSharp.Graphics.Backends.IslandBounds.ForCommand(PowerSharp.Graphics.DisplayList! page, int commandIndex, bool includeBackdrop, float? requestedDpi, long pixelLimit, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? reporter = null) -> PowerSharp.Graphics.Backends.IslandBounds!
+static PowerSharp.Graphics.Backends.IslandBounds.ForEntry(PowerSharp.Graphics.DisplayList! page, PowerSharp.Graphics.Backends.FallbackEntry entry, float? requestedDpi, long pixelLimit, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? reporter = null) -> PowerSharp.Graphics.Backends.IslandBounds!
+~override PowerSharp.Graphics.Backends.BackdropRange.Equals(object obj) -> bool
