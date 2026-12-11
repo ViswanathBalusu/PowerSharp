@@ -1,0 +1,462 @@
+# The `ci` workflow (T02.03.01, spec 02 section 8, FR-PLT-011, FR-PLT-050..054).
+#
+# Every job that builds or tests calls the local build entry point, so a CI step and a local run use the same
+# commands and settings (FR-PLT-028, T02.03.06):
+#
+#   dotnet run tools/Build/Build.cs -- <restore|format|build|test|layering|spec|audit|pack|aot|all> [--rid R] [--ci] [--coverage]
+#
+# `dotnet run tools/Build/Build.cs -- <command> --dry-run` prints the steps a job runs. CI=true (set below) switches
+# the build to locked restore, warnings as errors and Cobertura coverage.
+#
+# Rules for this file (T02.03.03 enforces them with `powersharp-eng lint-workflows`):
+#   - Read-only repository access at the top of the file; a job that needs more declares it itself.
+#   - Every third-party action is pinned to a full commit SHA, with the release in a comment. To update a pin, look
+#     up the release tag with `gh api repos/<owner>/<repo>/git/ref/tags/<tag>` (dereference an annotated tag through
+#     git/tags/<sha>) and change SHA and comment together; Dependabot does this weekly (T02.03.07).
+#   - No secrets are used, and the workflow does not use the privileged pull request trigger, so a pull request from
+#     a fork cannot reach a secret (FR-PLT-052).
+#
+# Aggregate check: `ci-success` is the only check that branch protection requires (T02.03.02). A new job of this
+# workflow MUST be added to its `needs`.
+name: ci
+
+on:
+  pull_request:
+    # labeled and unlabeled re-run the `public-api` gate when a maintainer adds or removes `api-approved`.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      cold-cache:
+        description: Skip the NuGet package cache (restore everything from the feed)
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # dotnet format --verify-no-changes and powersharp-eng check-sources (Build.cs: restore, format, check-sources).
+  # TODO(T02.03.03): add `powersharp-eng lint-workflows .github/workflows` here once the command exists.
+  format:
+    name: format
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        # global.json pins the SDK (11, D-112); every project still targets net10.0, so the 10 runtime is needed to run the tests and tools.
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        if: inputs.cold-cache != true
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      - name: Format and source policy
+        run: dotnet run tools/Build/Build.cs -- format --ci
+
+  # Release build with locked restore and warnings as errors (RS0016/RS0017 public API errors, banned APIs, trim and AOT analyzers).
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        if: inputs.cold-cache != true
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      - name: Build
+        run: dotnet run tools/Build/Build.cs -- build --ci
+      - name: Upload the build log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-binlog
+          path: artifacts/logs/build.binlog
+          if-no-files-found: warn
+          retention-days: 7
+
+  # Every unit and integration test project on the Tier 1 RIDs (FR-PLT-011). Each leg runs on a runner of its own
+  # RID: windows-latest (x64), ubuntu-latest (x64), ubuntu-24.04-arm (arm64) and macos-latest (arm64).
+  test:
+    name: test (${{ matrix.rid }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+          - rid: linux-x64
+            os: ubuntu-latest
+          - rid: linux-arm64
+            os: ubuntu-24.04-arm
+          - rid: osx-arm64
+            os: macos-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        if: inputs.cold-cache != true
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      # Build.cs test: restore (locked), build, then every test project with TRX, crash and hang dumps and, because
+      # CI=true, Cobertura coverage (tests/Directory.Build.props, tests/coverage.runsettings).
+      - name: Test
+        env:
+          RID: ${{ matrix.rid }}
+        run: dotnet run tools/Build/Build.cs -- test --ci --rid "$RID"
+      # TODO(T02.03.04): write the failed tests of the TRX files to $GITHUB_STEP_SUMMARY (powersharp-eng summarize-trx).
+      - name: Upload the test results (TRX)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-${{ matrix.rid }}
+          path: "**/TestResults/**/*.trx"
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload the code coverage (Cobertura)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-${{ matrix.rid }}
+          path: "**/TestResults/**/*.cobertura.xml"
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload the crash and hang dumps
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dumps-${{ matrix.rid }}
+          path: "**/*.dmp"
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The architecture tests: project layering, banned APIs (Build.cs layering: restore, build, tests/PowerSharp.Architecture.Tests).
+  layering:
+    name: layering
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        if: inputs.cold-cache != true
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      - name: Layering tests
+        run: dotnet run tools/Build/Build.cs -- layering --ci
+      - name: Upload the test results (TRX)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-layering
+          path: "**/TestResults/**/*.trx"
+          if-no-files-found: warn
+          retention-days: 14
+
+  # An undeclared or removed public member (RS0016, RS0017) is an error of the `build` job. This job adds the review
+  # gate of the public API (T01.03): a pull request that changes any PublicAPI.Unshipped.txt needs the `api-approved`
+  # label. It needs no SDK and no secrets: the labels come from the event payload.
+  public-api:
+    name: public-api
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The merge commit of the pull request: its first parent is the current tip of the target branch.
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Require the api-approved label for public API changes
+        env:
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          changed=$(git diff --name-only HEAD^1 HEAD -- '*PublicAPI.Unshipped.txt')
+          if [ -z "$changed" ]; then
+            echo "No PublicAPI.Unshipped.txt file changed."
+            exit 0
+          fi
+          echo "Changed public API files:"
+          echo "$changed"
+          if printf '%s' "$LABELS" | grep -q '"api-approved"'; then
+            echo "The pull request carries the api-approved label."
+            exit 0
+          fi
+          echo "::error::This pull request changes PublicAPI.Unshipped.txt. A maintainer must review the API change and add the 'api-approved' label."
+          exit 1
+
+  # NativeAOT publish and run of tests/PowerSharp.Aot.Smoke on every Tier 1 RID (NativeAOT cannot cross-compile, so
+  # each leg runs on a runner of its own RID). The project turns every IL2xxx/IL3xxx warning into an error and the
+  # run must print "SMOKE DONE PASS" (Build.cs aot: restore, publish, run).
+  aot-smoke:
+    name: aot-smoke (${{ matrix.rid }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+          - rid: linux-x64
+            os: ubuntu-latest
+          - rid: linux-arm64
+            os: ubuntu-24.04-arm
+          - rid: osx-arm64
+            os: macos-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        if: inputs.cold-cache != true
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      # NativeAOT links with clang and zlib on Linux; the hosted images have them, this only guards against an image change.
+      - name: Make sure the Linux native toolchain is present
+        if: runner.os == 'Linux'
+        run: |
+          if ! command -v clang >/dev/null 2>&1 || ! dpkg -s zlib1g-dev >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends clang zlib1g-dev
+          fi
+      - name: Publish and run the AOT smoke app
+        env:
+          RID: ${{ matrix.rid }}
+        run: |
+          mkdir -p artifacts/aot
+          dotnet run tools/Build/Build.cs -- aot --ci --rid "$RID" 2>&1 | tee "artifacts/aot/smoke-$RID.log"
+      - name: Report the SMOKE lines
+        if: always()
+        env:
+          RID: ${{ matrix.rid }}
+        run: |
+          log="artifacts/aot/smoke-$RID.log"
+          {
+            echo "### AOT smoke $RID"
+            echo '```'
+            if [ -f "$log" ]; then grep -E '^SMOKE ' "$log" || true; fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Record the binary size
+        env:
+          RID: ${{ matrix.rid }}
+        run: |
+          exe="artifacts/aot/$RID/PowerSharp.Aot.Smoke"
+          if [ "$RID" = "win-x64" ]; then exe="$exe.exe"; fi
+          bytes=$(wc -c < "$exe" | tr -d ' ')
+          mkdir -p artifacts/aot-size
+          printf '{"rid":"%s","file":"%s","bytes":%s}\n' "$RID" "$(basename "$exe")" "$bytes" > "artifacts/aot-size/$RID.json"
+          echo "AOT smoke binary $RID: $bytes bytes" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the binary size and the smoke log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aot-smoke-${{ matrix.rid }}
+          path: |
+            artifacts/aot-size/
+            artifacts/aot/smoke-${{ matrix.rid }}.log
+          if-no-files-found: warn
+          retention-days: 30
+
+  # The specification, the backlog and the data that belong to them.
+  spec:
+    name: spec
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        if: inputs.cold-cache != true
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      # Build.cs spec: powersharp-spec spec validate and backlog validate.
+      - name: Validate the spec and the backlog
+        run: dotnet run tools/Build/Build.cs -- spec --ci
+      - name: Coverage gate (every inventoried Aspose.Slides type is mapped)
+        run: dotnet run --project tools/PowerSharp.SpecTool -c Release -- spec coverage
+      # T00.03.02: STATUS.md and index.json are generated; a pull request must commit them up to date.
+      - name: Backlog status is up to date
+        run: |
+          dotnet run --project tools/PowerSharp.SpecTool -c Release -- backlog status
+          git diff --exit-code -- docs/backlog/STATUS.md docs/backlog/index.json
+      - name: Validate the corpus manifests
+        run: dotnet run --project tools/corpus -c Release -- validate
+
+  # Generated files must equal a regeneration from their inputs.
+  generated:
+    name: generated
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        if: inputs.cold-cache != true
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      # T37.05.05: the migration map is generated from the spec and the research catalog; fails on findings or drift.
+      - name: Migration map is up to date
+        run: dotnet run --project tools/MigrationMap -c Release -- check
+      # T12.07.02: the Unicode tables under src/PowerSharp.Text/Unicode/Generated. The step waits for the generator
+      # (TrieBuilder.cs) to exist; it runs offline against the committed UCD files in eng/unicode.
+      - name: Unicode tables are up to date
+        if: hashFiles('tools/UnicodeGen/TrieBuilder.cs') != ''
+        run: dotnet run tools/UnicodeGen/UnicodeGen.cs -- generate --check
+
+  # Build.cs audit: locked restore, then powersharp-eng audit-deps (allow-list, framework references, licenses).
+  dependency-audit:
+    name: dependency-audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        if: inputs.cold-cache != true
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      - name: Audit the dependency closure
+        run: dotnet run tools/Build/Build.cs -- audit --ci
+      - name: Upload the audit report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dependency-audit
+          path: artifacts/audit/
+          if-no-files-found: warn
+          retention-days: 30
+
+  # The one check that branch protection requires. A skipped job (public-api outside pull requests) is fine; a failed
+  # or cancelled one is not.
+  ci-success:
+    name: ci-success
+    if: always()
+    needs:
+      - format
+      - build
+      - test
+      - layering
+      - public-api
+      - aot-smoke
+      - spec
+      - generated
+      - dependency-audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail when a required job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "::error::At least one job of the ci workflow failed or was cancelled."
+          exit 1
+      - name: All required jobs passed
+        run: echo "All required jobs passed or were skipped."

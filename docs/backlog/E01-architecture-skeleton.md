@@ -108,7 +108,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.02.03 — AOT and trim analysis gate
 
-- Status: done (CI publish step lands with T02.03.01)
+- Status: done
 - Estimate: S
 - Depends on: T01.01.01
 - Spec: NFR-ARC-001

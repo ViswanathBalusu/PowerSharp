@@ -89,7 +89,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.02.01 — Manifest schema and validation
 
-- Status: done (CI step added with the ci workflow, T02.03.01)
+- Status: done
 - Estimate: S
 - Depends on: T36.01.01
 - Spec: FR-TST-042, SR-TST-001, SR-TST-002

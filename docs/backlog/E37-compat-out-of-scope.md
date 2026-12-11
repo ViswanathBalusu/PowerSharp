@@ -262,7 +262,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 #### T37.05.05 — CI wiring
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T37.05.04
 - Spec: TR-CMP-002

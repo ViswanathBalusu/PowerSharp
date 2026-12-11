@@ -213,7 +213,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.03.01 — CI workflow file
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T01.02.01, T01.03.01, T02.04.01, T02.03.06
 - Spec: FR-PLT-011, FR-PLT-050, FR-GEN-004, IR-ARC-002, IR-ARC-004, FR-PLT-061
