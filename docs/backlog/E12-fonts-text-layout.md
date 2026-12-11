@@ -1145,7 +1145,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.06.02 — WOFF 2.0 decoding
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-LYT-352
