@@ -107,7 +107,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.02.01 — Scope stack and balance validation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.01.05, T03.05.01
 - Spec: FR-DLS-010, FR-DLS-012
@@ -221,7 +221,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.03.02 — Arc conversion
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.03.01
 - Spec: FR-DLS-023
@@ -231,7 +231,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.03.03 — Flattening with Wang's formula
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.03.01
 - Spec: FR-DLS-024, NFR-DLS-003, TR-DLS-003
@@ -241,7 +241,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.03.04 — Tight bounds and path transform
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.03.01
 - Spec: FR-DLS-021, FR-DLS-025, TR-DLS-003
@@ -335,7 +335,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.04.03 — Reference evaluator for solid, linear and radial paints
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.04.01
 - Spec: FR-DLS-033, FR-DLS-034, FR-DLS-032
@@ -399,7 +399,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.05.02 — Effect primitives and EffectStack
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.05.01
 - Spec: FR-DLS-043
@@ -527,7 +527,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.07.01 — IFontFaceRef contract and box-glyph test face
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: none
 - Spec: FR-DLS-061
