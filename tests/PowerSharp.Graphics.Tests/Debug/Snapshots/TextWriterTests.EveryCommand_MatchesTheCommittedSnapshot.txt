@@ -1,0 +1,201 @@
+psdl-text 1
+page HandoutPage 12 "Every \"command\"" lang "de-DE" ref "slide:7"
+size 800 600
+background rgba(0.96 0.96 0.9 0.5)
+BeginElement "slide:7/group:1"
+  PushTransform [1 0 0 1 10 20]
+    BeginArtifact Background
+      path1 = M 0 0 L 780 0 L 780 580 L 0 580 Z
+      paint1 = Solid rgba(0.1 0.2 0.3 1)
+      FillPath path1 paint1 NonZero
+    EndArtifact
+    BeginArtifact Pagination
+      path2 = M 0 0 Q 10 -5 20 0 C 25 10 15 20 0 15 Z M 5 5 Z
+      FillPath path2 paint1 NonZero
+    EndArtifact
+    BeginArtifact Layout
+      stroke1 = width 0
+      paint2 = LinearGradient start (0 0) end (100 50) stop 0 rgba(1 0 0 1) stop 0.5 rgba(0 0 1 0.5) stop 0.5 rgba(0 1 0 1) stop 1 rgba(1 0 0 1) extend Repeat space LinearSrgb alpha Straight transform [1 0.25 -0.25 1 3 4]
+      StrokePath path2 stroke1 paint2
+    EndArtifact
+    PushClip path2 EvenOdd aliased
+      paint3 = RadialGradient focal (10 10) focalRadius 2 center (12 12) radius 30 stop 0 rgba(1 0 0 1) stop 0.5 rgba(0 0 1 0.5) stop 0.5 rgba(0 1 0 1) stop 1 rgba(1 0 0 1)
+      FillPath path2 paint3 EvenOdd
+      paint4 = SweepGradient center (50 50) startAngle 0 endAngle 6.2832 stop 0 rgba(1 0 0 1) stop 0.5 rgba(0 0 1 0.5) stop 0.5 rgba(0 1 0 1) stop 1 rgba(1 0 0 1) extend Repeat space LinearSrgb alpha Straight transform [1 0.25 -0.25 1 3 4]
+      FillPath path2 paint4 NonZero
+      paint5 = SweepGradient center (1 2) startAngle 1.5708 endAngle -0.5 stop 0 rgba(1 0 0 1) stop 0.5 rgba(0 0 1 0.5) stop 0.5 rgba(0 1 0 1) stop 1 rgba(1 0 0 1)
+      FillPath path2 paint5 EvenOdd
+      paint6 = RectGradient focus (40 40 20 20) bounds (0 0 100 100) stop 0 rgba(1 0 0 1) stop 0.5 rgba(0 0 1 0.5) stop 0.5 rgba(0 1 0 1) stop 1 rgba(1 0 0 1) space LinearSrgb alpha Straight transform [1 0.25 -0.25 1 3 4]
+      FillPath path2 paint6 NonZero
+      paint7 = ShapeGradient path2 focus (5 5 4 4) stop 0 rgba(1 0 0 1) stop 0.5 rgba(0 0 1 0.5) stop 0.5 rgba(0 1 0 1) stop 1 rgba(1 0 0 1)
+      FillPath path2 paint7 NonZero
+    PopClip
+    face1 = Face "PowerSharp Box Glyph" weight 400 stretch Normal style Normal index 0 hash sha256:d1f5a8dee52d1359ae4174df9cb00ec126553ee79385d5dee0b4217364cd91e1
+    run1 = GlyphRun {
+      face face1
+      em 12
+      origin (30 200)
+      bidi 1
+      text "a\tb\u{0001}"
+      glyph 10 7.2 (0 0) 0 1
+      glyph 11 7.2 (0.5 -1) 1 1
+      glyph 12 7.2 (0 0) 2 1
+    }
+    PushClipGlyphs run1
+      sub1 = {
+        path3 = M 0 0 L 3 0 L 3 3 L 0 3 Z
+        paint8 = Solid rgba(0 0 1 0.5)
+        FillPath path3 paint8 NonZero
+      }
+      paint9 = Pattern sub1 tile (0 0 6 6) transform [1 0.25 -0.25 1 3 4]
+      FillPath path2 paint9 NonZero
+      paint10 = Solid rgba(0.2 0.4 0.6 0.8)
+      img1 = Raster blob sha256:816ab3040c102fc5005380b44d069859d42887466cb722cf31ae7da185703308 format Jpeg size 1024 768 dpi 72.5 72.5 colorSpace ProfiledRgb icc sha256:c743a34868bb8e0fc969d7d1a198196ccbc2e6a4daafe4d1cee5ad60bebb58ae crop (0.1 0.2 0.7 0.6) effect AlphaBiLevel threshold 0.25 effect AlphaCeiling effect AlphaFloor effect AlphaInverse effect AlphaInverse color rgba(1 0 0 1) effect AlphaModulate (effect Grayscale effect BlurImage radius 2 grow true) effect AlphaModulate () effect AlphaModulateFixed amount 0.5 effect AlphaReplace alpha 0.75 effect BiLevel threshold 0.5 effect BlurImage radius 1.5 grow false effect ColorChange from rgba(1 1 1 1) to rgba(0 0 0 0) useAlpha false effect ColorReplace color rgba(0 0 1 0.5) effect Duotone color1 rgba(0 0 0.5 1) color2 rgba(1 1 0.5 1) effect FillOverlayImage paint10 blend SoftLight effect Grayscale effect Hsl hue 1800000 saturation 0.2 luminance -0.1 effect Luminance brightness 0.2 contrast -0.3 effect Tint hue 12600000 amount 0.4
+      paint11 = Pattern img1 tile (0 0 16 12)
+      FillPath path2 paint11 NonZero
+    PopClip
+    stroke2 = width 3.5 cap Square join Bevel miterLimit 4 dash 5 2 1 2 dashOffset 1.5 capsOnDashes false
+    sub2 = {
+      path4 = M 0 0 L 120 0 L 120 80 L 0 80 Z
+      paint12 = Solid rgba(1 0 0 1)
+      FillPath path4 paint12 NonZero
+    }
+    img2 = Vector blob sha256:c09fe82f800da647bf06b58b45479802775078023f1eb98bcb7b2fe69e268268 format Svg content sub2 intrinsic 120 80 size 240 160 effect Grayscale
+    paint13 = Image img2 mode FlipXY align BottomRight scale 0.5 2 transform [1 0.25 -0.25 1 3 4]
+    StrokePath path2 stroke2 paint13
+    stroke3 = width 1 capsOnDashes false
+    paint14 = Image img1
+    StrokePath path2 stroke3 paint14
+    DrawImage img1 [100 0 0 75 0 0]
+    DrawImage img2 [120 0 0 80 300 0] src (-0.1 0.25 0.5 0.75) interpolation Nearest opacity 0.5
+    DrawImage img1 [1 0 0 1 0 0] interpolation Bicubic
+    DrawGlyphRun run1 fill paint1
+    face2 = Face "Second \"Face\"" weight 700 stretch Normal style Italic index 2 hash sha256:1c891edcbf03ef778c33e733223c47e62079eab414015c72916b52d3849e6435
+    run2 = GlyphRun {
+      face face2
+      em 16
+      origin (300 100)
+      orientation Vertical
+      lang "ja"
+      text "縦書"
+      glyph 1 16 (0 0) 0 1
+      glyph 2 16 (0 0) 1 1 Rotated90
+    }
+    DrawGlyphRun run2 fill paint2 stroke stroke2 paint3
+    DrawGlyphRun run2 stroke stroke1 paint1
+    DrawGlyphRun run1
+    DrawList sub1 [1 0 0 1 500 400]
+  PopTransform
+EndElement
+PushLayer opacity 0.5
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 blend Multiply
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 blend Screen
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 blend Overlay
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 blend Darken
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 blend Lighten
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 blend ColorDodge
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 blend ColorBurn
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 blend HardLight
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 blend SoftLight
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 blend Difference
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 blend Exclusion
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 blend Hue
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 blend Saturation
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 blend Color
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 blend Luminosity
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 composite Clear
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 composite Copy
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 composite Destination
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 composite DestinationOver
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 composite SourceIn
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 composite DestinationIn
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 composite SourceOut
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 composite DestinationOut
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 composite SourceAtop
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 composite DestinationAtop
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 composite Xor
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.5 composite PlusLighter
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 1 blend Multiply composite Xor isolated
+  FillPath path2 paint1 NonZero
+PopLayer
+sub3 = {
+  path5 = M 0 0 L 50 0 L 50 50 L 0 50 Z
+  paint15 = Solid rgba(1 1 1 1)
+  FillPath path5 paint15 NonZero
+}
+PushLayer opacity 1 clip path2 mask Alpha sub3 table hex:fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedddcdbdad9d8d7d6d5d4d3d2d1d0cfcecdcccbcac9c8c7c6c5c4c3c2c1c0bfbebdbcbbbab9b8b7b6b5b4b3b2b1b0afaeadacabaaa9a8a7a6a5a4a3a2a1a09f9e9d9c9b9a999897969594939291908f8e8d8c8b8a898887868584838281807f7e7d7c7b7a797877767574737271706f6e6d6c6b6a696867666564636261605f5e5d5c5b5a595857565554535251504f4e4d4c4b4a494847464544434241403f3e3d3c3b3a393837363534333231302f2e2d2c2b2a292827262524232221201f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100 bounds (0 0 200 200) effect OuterShadow color rgba(0 0 0 0.4) blur 3 distance 5 direction 0.5 scale 1.1 0.9 skew 0.1 -0.1 align TopLeft rotateWithShape false effect InnerShadow color rgba(0 0 1 0.5) blur 2 distance 3 direction 1.5 effect Glow color rgba(1 0 0 1) radius 4 effect SoftEdge radius 2.5 effect Reflection blur 1 startOpacity 0.5 endOpacity 0 startPosition 0 endPosition 0.9 distance 2 direction 1.5708 fadeDirection 1.5708 scale 1 -1 skew 0 0 align Bottom rotateWithShape true effect Blur radius 3 grow true effect FillOverlay paint1 blend Overlay
+  FillPath path2 paint1 NonZero
+PopLayer
+sub4 = {
+  path6 = M 5 5 L 45 5 L 45 45 L 5 45 Z
+  paint16 = Solid rgba(0.5 0.5 0.5 1)
+  FillPath path6 paint16 NonZero
+}
+PushLayer opacity 0.25 blend Screen isolated mask Luminosity sub4 backdrop rgba(0.5 0.5 0.5 1) table hex:fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedddcdbdad9d8d7d6d5d4d3d2d1d0cfcecdcccbcac9c8c7c6c5c4c3c2c1c0bfbebdbcbbbab9b8b7b6b5b4b3b2b1b0afaeadacabaaa9a8a7a6a5a4a3a2a1a09f9e9d9c9b9a999897969594939291908f8e8d8c8b8a898887868584838281807f7e7d7c7b7a797877767574737271706f6e6d6c6b6a696867666564636261605f5e5d5c5b5a595857565554535251504f4e4d4c4b4a494847464544434241403f3e3d3c3b3a393837363534333231302f2e2d2c2b2a292827262524232221201f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100
+  FillPath path2 paint2 NonZero
+PopLayer
+PushLayer opacity 0.9 mask Alpha sub3
+  FillPath path2 paint1 NonZero
+PopLayer
+PushLayer opacity 0.8 mask Luminosity sub4
+  FillPath path2 paint1 NonZero
+PopLayer

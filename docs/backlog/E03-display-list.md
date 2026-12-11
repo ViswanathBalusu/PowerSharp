@@ -696,7 +696,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.09.02 — DisplayListTextWriter
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T03.09.01, T03.07.06
 - Spec: FR-DLS-090, FR-DLS-091, NFR-DLS-004

@@ -1742,3 +1742,7 @@ static PowerSharp.Graphics.Backends.FallbackEntry.operator ==(PowerSharp.Graphic
 static PowerSharp.Graphics.Backends.FallbackPlanner.Plan(PowerSharp.Graphics.DisplayList! list, PowerSharp.Graphics.Backends.BackendCapabilities capabilities) -> PowerSharp.Graphics.Backends.FallbackPlan!
 static PowerSharp.Graphics.Backends.FallbackPlanner.RuleFor(PowerSharp.Graphics.Backends.BackendCapabilities capability) -> PowerSharp.Graphics.Backends.FallbackRule
 ~override PowerSharp.Graphics.Backends.FallbackEntry.Equals(object obj) -> bool
+PowerSharp.Graphics.Debug.DisplayListTextWriter
+static PowerSharp.Graphics.Debug.DisplayListTextWriter.ToText(PowerSharp.Graphics.DisplayList! list) -> string!
+static PowerSharp.Graphics.Debug.DisplayListTextWriter.Write(PowerSharp.Graphics.DisplayList! list, System.Buffers.IBufferWriter<char>! writer) -> void
+static PowerSharp.Graphics.Debug.DisplayListTextWriter.Write(PowerSharp.Graphics.DisplayList! list, System.IO.TextWriter! writer) -> void
