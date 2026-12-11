@@ -149,6 +149,7 @@ PowerSharp.HandoutMaster
 PowerSharp.InspectOptions
 PowerSharp.InspectOptions.Equals(PowerSharp.InspectOptions? other) -> bool
 PowerSharp.InspectOptions.InspectOptions() -> void
+PowerSharp.LayoutCollection
 PowerSharp.LoadOptions
 PowerSharp.LoadOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
 PowerSharp.LoadOptions.Diagnostics.init -> void
@@ -162,6 +163,7 @@ PowerSharp.LoadOptions.TimeProvider.get -> System.TimeProvider!
 PowerSharp.LoadOptions.TimeProvider.init -> void
 PowerSharp.LoadOptions.Vba.get -> PowerSharp.Vba.VbaReadOptions!
 PowerSharp.LoadOptions.Vba.init -> void
+PowerSharp.MasterCollection
 PowerSharp.ModelCollection<T>
 PowerSharp.ModelCollection<T>.Contains(T! item) -> bool
 PowerSharp.ModelCollection<T>.Count.get -> int
@@ -195,15 +197,28 @@ PowerSharp.Presentation
 PowerSharp.Presentation.Dispose() -> void
 PowerSharp.Presentation.DisposeAsync() -> System.Threading.Tasks.ValueTask
 PowerSharp.Presentation.EnsureVbaProject() -> PowerSharp.Vba.VbaProject!
+PowerSharp.Presentation.FindById(uint id) -> PowerSharp.SlideBase?
+PowerSharp.Presentation.HandoutMaster.get -> PowerSharp.HandoutMaster?
+PowerSharp.Presentation.Layouts.get -> PowerSharp.PresentationLayouts!
+PowerSharp.Presentation.Masters.get -> PowerSharp.MasterCollection!
+PowerSharp.Presentation.NotesMaster.get -> PowerSharp.NotesMaster?
 PowerSharp.Presentation.RemoveVbaProject() -> bool
 PowerSharp.Presentation.Save(System.IO.Stream! stream, PowerSharp.DocumentFormat format, PowerSharp.SaveOptions? options = null) -> void
 PowerSharp.Presentation.Save(string! path, PowerSharp.SaveOptions? options = null) -> void
 PowerSharp.Presentation.SaveAsync(System.IO.Stream! stream, PowerSharp.DocumentFormat format, PowerSharp.SaveOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+PowerSharp.Presentation.Settings.get -> PowerSharp.PresentationSettings!
+PowerSharp.Presentation.Slides.get -> PowerSharp.SlideCollection!
+PowerSharp.Presentation.SourceFormat.get -> PowerSharp.DocumentFormat?
 PowerSharp.Presentation.VbaProject.get -> PowerSharp.Vba.VbaProject?
 PowerSharp.Presentation.VbaProject.set -> void
 PowerSharp.Presentation.Version.get -> long
 PowerSharp.PresentationInfo
 PowerSharp.PresentationInfo.Format.get -> PowerSharp.DocumentFormat
+PowerSharp.PresentationLayouts
+PowerSharp.PresentationLayouts.Count.get -> int
+PowerSharp.PresentationLayouts.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.SlideLayout!>!
+PowerSharp.PresentationLayouts.IndexOf(PowerSharp.SlideLayout! layout) -> int
+PowerSharp.PresentationLayouts.this[int index].get -> PowerSharp.SlideLayout!
 PowerSharp.PresentationSettings
 PowerSharp.PresentationSettings.AutoCompressPictures.get -> bool?
 PowerSharp.PresentationSettings.AutoCompressPictures.set -> void
@@ -330,6 +345,7 @@ PowerSharp.SaveOptions.Vba.init -> void
 PowerSharp.Slide
 PowerSharp.Slide.Hidden.get -> bool
 PowerSharp.Slide.Hidden.set -> void
+PowerSharp.Slide.Id.get -> uint
 PowerSharp.Slide.Index.get -> int
 PowerSharp.Slide.Number.get -> int
 PowerSharp.Slide.ShowMasterPlaceholderAnimations.get -> bool
@@ -340,10 +356,14 @@ PowerSharp.SlideBase
 PowerSharp.SlideBase.CreationId.get -> uint?
 PowerSharp.SlideBase.Name.get -> string?
 PowerSharp.SlideBase.Name.set -> void
+PowerSharp.SlideCollection
+PowerSharp.SlideCollection.FindById(uint id) -> PowerSharp.Slide?
 PowerSharp.SlideLayout
+PowerSharp.SlideLayout.Id.get -> uint
 PowerSharp.SlideLayout.LayoutType.get -> PowerSharp.SlideLayoutType
 PowerSharp.SlideLayout.LayoutType.set -> void
 PowerSharp.SlideLayout.LayoutTypeToken.get -> string!
+PowerSharp.SlideLayout.Master.get -> PowerSharp.SlideMaster?
 PowerSharp.SlideLayout.MatchingName.get -> string?
 PowerSharp.SlideLayout.MatchingName.set -> void
 PowerSharp.SlideLayout.Preserve.get -> bool
@@ -393,6 +413,8 @@ PowerSharp.SlideLayoutType.VerticalText = 24 -> PowerSharp.SlideLayoutType
 PowerSharp.SlideLayoutType.VerticalTitleAndText = 26 -> PowerSharp.SlideLayoutType
 PowerSharp.SlideLayoutType.VerticalTitleAndTextOverChart = 27 -> PowerSharp.SlideLayoutType
 PowerSharp.SlideMaster
+PowerSharp.SlideMaster.Id.get -> uint
+PowerSharp.SlideMaster.Layouts.get -> PowerSharp.LayoutCollection!
 PowerSharp.SlideMaster.Preserve.get -> bool
 PowerSharp.SlideMaster.Preserve.set -> void
 PowerSharp.SmartArt.ISmartArtLayoutService

@@ -33,6 +33,7 @@ public abstract class SlideBase : ModelNode
 {
     private string? _name;
     private uint? _creationId;
+    private uint _pageId;
 
     /// <summary>Initializes a detached page that belongs to <paramref name="presentation"/>.</summary>
     /// <param name="presentation">The presentation the page is created for; the page can only ever be attached to it.</param>
@@ -90,6 +91,36 @@ public abstract class SlideBase : ModelNode
     /// <see langword="null"/> while the page is detached, it never changes.
     /// </summary>
     internal Presentation HomePresentation { get; }
+
+    /// <summary>
+    /// Gets or sets the file ID of a slide (<c>p:sldId@id</c>), a layout (<c>p:sldLayoutId@id</c>) or a master
+    /// (<c>p:sldMasterId@id</c>), or 0 while none is assigned; the public <c>Id</c> of those kinds reads it. The presentation's
+    /// ID index (<see cref="PageIndex"/>) is keyed by it, so it can only be assigned while the page is detached: readers and
+    /// the allocation of T07.01.03 assign it before they attach the page. A removed page keeps its ID.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// The page is attached, or it is a notes slide, notes master or handout master, which have no file ID.
+    /// </exception>
+    internal uint PageId
+    {
+        get => _pageId;
+        set
+        {
+            if (Kind is not (PageKind.Slide or PageKind.Layout or PageKind.Master))
+            {
+                throw new InvalidOperationException(DiagnosticName + " has no file ID; only slides, layouts and masters have one.");
+            }
+
+            if (IsAttached)
+            {
+                throw new InvalidOperationException(
+                    "Cannot change the ID of " + DiagnosticName + " while it is attached: the presentation indexes pages by ID. "
+                    + "Assign the ID before the page is attached.");
+            }
+
+            _pageId = value;
+        }
+    }
 
     /// <inheritdoc/>
     internal override string DiagnosticName => _name is null ? GetType().Name : GetType().Name + " '" + _name + "'";

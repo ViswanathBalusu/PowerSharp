@@ -6,9 +6,9 @@ namespace PowerSharp;
 
 /// <summary>A slide layout (<c>p:sldLayout</c>, spec 07 section 4.3). Every layout belongs to one slide master.</summary>
 /// <remarks>
-/// The layout-specific members of spec 07 section 3.4 are added by later tasks: the ID (T07.01.03), the master link
-/// (T07.01.02) and <c>MoveToMaster</c> (T07.10.05), header and footer flags (T07.06.04), placeholders, guides and dependent
-/// slides (E07) and the theme override (chapter 08).
+/// The layout-specific members of spec 07 section 3.4 are added by later tasks: the allocation of new IDs (T07.01.03),
+/// <c>MoveToMaster</c> (T07.10.05), header and footer flags (T07.06.04), placeholders, guides and dependent slides (E07)
+/// and the theme override (chapter 08).
 /// </remarks>
 public sealed class SlideLayout : SlideBase
 {
@@ -30,6 +30,19 @@ public sealed class SlideLayout : SlideBase
 
     /// <summary>Gets <see cref="PageKind.Layout"/>.</summary>
     public override PageKind Kind => PageKind.Layout;
+
+    /// <summary>
+    /// Gets the ID of the layout (<c>p:sldLayoutId@id</c>): 2,147,483,648 or more, unique across the masters and layouts of
+    /// the presentation and never reused (INV-DOM-2, FR-DOM-042). <see cref="Presentation.FindById"/> finds the layout by it.
+    /// </summary>
+    public uint Id => PageId;
+
+    /// <summary>
+    /// Gets the master the layout belongs to (INV-DOM-1): the master whose <see cref="SlideMaster.Layouts"/> holds it, or
+    /// <see langword="null"/> only while the layout is in no master, which a layout of a presentation never is outside
+    /// loading and after it was removed.
+    /// </summary>
+    public SlideMaster? Master => Parent as SlideMaster;
 
     /// <summary>
     /// Gets or sets the type of the layout (<c>p:sldLayout@type</c>, FR-DOM-041); the default is

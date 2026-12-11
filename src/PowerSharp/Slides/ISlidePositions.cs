@@ -4,8 +4,9 @@ namespace PowerSharp;
 
 /// <summary>
 /// The view of the presentation's slide order that a <see cref="Slide"/> reads its <see cref="Slide.Index"/> and
-/// <see cref="Slide.Number"/> from. The slide collection and the first slide number of the presentation provide it (T07.01.02,
-/// T07.01.04); until they exist the order is injected, which keeps the derivation of <c>Number</c> in one place.
+/// <see cref="Slide.Number"/> from. The presentation's <see cref="SlideCollection"/> provides it to the slides it holds
+/// (T07.01.02); the first slide number is the schema default until <c>Presentation.FirstSlideNumber</c> exists (T07.01.04).
+/// Tests inject their own order, which keeps the derivation of <c>Number</c> in one place.
 /// </summary>
 internal interface ISlidePositions
 {

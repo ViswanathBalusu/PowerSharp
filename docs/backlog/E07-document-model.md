@@ -46,7 +46,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.01.02 — Presentation root collections and lookup
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T07.01.01, T01.09.02
 - Spec: FR-DOM-001, FR-DOM-002, FR-DOM-004, IR-DOM-002

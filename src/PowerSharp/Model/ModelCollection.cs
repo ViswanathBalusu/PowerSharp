@@ -134,8 +134,11 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _items.Count);
         var stamp = PresentationVersion.Find(_owner);
         using var mutation = MutationScope.Begin(stamp);
+        item.ThrowIfCannotAttachTo(_owner);
+        OnAttaching(item);
         AttachItem(item);
         _items.Insert(index, item);
+        OnAttached(item);
         PreservedContent? preserved = PreservedOfOwner(out int childBase);
         preserved?.OnChildInserted(childBase + index);
         stamp?.Record(ChangeKind.Insert, _owner, item, index);
@@ -170,6 +173,7 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
         T item = _items[index];
         _items.RemoveAt(index);
         item.Detach();
+        OnDetached(item);
         PreservedContent? preserved = PreservedOfOwner(out int childBase);
         preserved?.OnChildrenRemoved(childBase + index, 1);
         stamp?.Record(ChangeKind.Remove, _owner, item, index);
@@ -186,14 +190,20 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
 
         var stamp = PresentationVersion.Find(_owner);
         using var mutation = MutationScope.Begin(stamp);
-        ModelNode[]? removed = stamp is { HasObservers: true } ? [.. _items] : null;
-        for (int i = 0; i < _items.Count; i++)
+        T[] items = [.. _items];
+        for (int i = 0; i < items.Length; i++)
         {
-            _items[i].Detach();
+            items[i].Detach();
         }
 
         int count = _items.Count;
         _items.Clear();
+        for (int i = 0; i < items.Length; i++)
+        {
+            OnDetached(items[i]);
+        }
+
+        ModelNode[]? removed = stamp is { HasObservers: true } ? items : null;
         PreservedContent? preserved = PreservedOfOwner(out int childBase);
         preserved?.OnChildrenRemoved(childBase, count);
         stamp?.Record(ChangeKind.Clear, _owner, null, removed: removed);
@@ -227,6 +237,33 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
         preserved?.OnChildMoved(childBase + fromIndex, childBase + toIndex);
         stamp?.Record(ChangeKind.Move, _owner, item, toIndex, fromIndex);
         return true;
+    }
+
+    /// <summary>
+    /// Checks, before anything changes, that <paramref name="item"/> may join this collection. Called by every attach after
+    /// the ownership check and inside the mutation scope; a collection that keeps an index or checks identity overrides it
+    /// and throws to refuse the item. The default accepts every item.
+    /// </summary>
+    /// <param name="item">The detached item about to be attached.</param>
+    private protected virtual void OnAttaching(T item)
+    {
+    }
+
+    /// <summary>
+    /// Called after <paramref name="item"/> was attached and inserted, before the change is recorded, so that observers see
+    /// the state the override maintains (for example an ID index). It must not throw: <see cref="OnAttaching"/> validates.
+    /// </summary>
+    /// <param name="item">The item, now attached.</param>
+    private protected virtual void OnAttached(T item)
+    {
+    }
+
+    /// <summary>
+    /// Called after <paramref name="item"/> was removed and detached, before the change is recorded; it must not throw.
+    /// </summary>
+    /// <param name="item">The item, now detached.</param>
+    private protected virtual void OnDetached(T item)
+    {
     }
 
     // The preserved content of the owner when the anchors have to follow this collection, else null. Reads the node's field

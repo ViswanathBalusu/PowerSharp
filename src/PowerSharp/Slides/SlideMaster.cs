@@ -6,9 +6,9 @@ namespace PowerSharp;
 /// A slide master (<c>p:sldMaster</c>, spec 07 section 4.3). It holds the layouts based on it and the theme they share.
 /// </summary>
 /// <remarks>
-/// The master-specific members of spec 07 section 3.4 are added by later tasks: the ID (T07.01.03), the layout
-/// collection (T07.01.02), the text styles (T07.10.01), header and footer flags (T07.06.04), guides and dependent slides
-/// (E07) and the theme and color map (chapter 08).
+/// The master-specific members of spec 07 section 3.4 are added by later tasks: the allocation of new IDs (T07.01.03),
+/// the text styles (T07.10.01), header and footer flags (T07.06.04), guides and dependent slides (E07) and the theme and
+/// color map (chapter 08).
 /// </remarks>
 public sealed class SlideMaster : SlideBase
 {
@@ -20,10 +20,20 @@ public sealed class SlideMaster : SlideBase
     internal SlideMaster(Presentation presentation)
         : base(presentation)
     {
+        Layouts = new LayoutCollection(this);
     }
 
     /// <summary>Gets <see cref="PageKind.Master"/>.</summary>
     public override PageKind Kind => PageKind.Master;
+
+    /// <summary>
+    /// Gets the ID of the master (<c>p:sldMasterId@id</c>): 2,147,483,648 or more, unique across the masters and layouts of
+    /// the presentation and never reused (INV-DOM-2, FR-DOM-042). <see cref="Presentation.FindById"/> finds the master by it.
+    /// </summary>
+    public uint Id => PageId;
+
+    /// <summary>Gets the layouts based on this master, in file order. Never <see langword="null"/>.</summary>
+    public LayoutCollection Layouts { get; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the master stays in the presentation when no slide uses it
@@ -42,5 +52,15 @@ public sealed class SlideMaster : SlideBase
             _preserve = value;
             OnChanged(ChangeKind.Property);
         }
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The layouts are separate parts, not children of the master's XML, so they take no part in the anchors of the
+    /// master's preserved content.
+    /// </remarks>
+    internal override int PreservedChildBase(object collection)
+    {
+        return ReferenceEquals(collection, Layouts) ? -1 : base.PreservedChildBase(collection);
     }
 }

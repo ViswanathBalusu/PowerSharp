@@ -18,8 +18,8 @@ namespace PowerSharp;
 /// changes a value records one mutation and assigning the current value changes nothing.
 /// </para>
 /// <para>
-/// The settings are created by the presentation, which owns them for its whole life; the public member
-/// <c>Presentation.Settings</c> is added with the presentation root (T07.01.02).
+/// The settings are created by the presentation, which owns them for its whole life and exposes them as
+/// <see cref="Presentation.Settings"/>.
 /// </para>
 /// </remarks>
 public sealed class PresentationSettings : ModelNode

@@ -4,9 +4,9 @@ namespace PowerSharp;
 
 /// <summary>A slide of the presentation (<c>p:sld</c>, spec 07 section 4.2).</summary>
 /// <remarks>
-/// The slide-specific members of spec 07 section 3.4 are added by later tasks: the ID (T07.01.03), the layout binding
-/// with <c>ApplyLayout</c> and <c>Reset</c> (T07.09.04), notes (T07.11.01), comments, section membership and header and
-/// footer (E07), the theme override (chapter 08) and the transition and timing (chapter 20).
+/// The slide-specific members of spec 07 section 3.4 are added by later tasks: the allocation of new IDs (T07.01.03), the
+/// layout binding with <c>ApplyLayout</c> and <c>Reset</c> (T07.09.04), notes (T07.11.01), comments, section membership and
+/// header and footer (E07), the theme override (chapter 08) and the transition and timing (chapter 20).
 /// </remarks>
 public sealed class Slide : SlideBase
 {
@@ -24,6 +24,13 @@ public sealed class Slide : SlideBase
 
     /// <summary>Gets <see cref="PageKind.Slide"/>.</summary>
     public override PageKind Kind => PageKind.Slide;
+
+    /// <summary>
+    /// Gets the ID of the slide (<c>p:sldId@id</c>): 256 to 2,147,483,647, unique in the presentation and never reused
+    /// (INV-DOM-2, FR-DOM-020). <see cref="Presentation.FindById"/> and <see cref="SlideCollection.FindById"/> find the slide
+    /// by it. A removed slide keeps its ID.
+    /// </summary>
+    public uint Id => PageId;
 
     /// <summary>
     /// Gets the zero-based position of the slide in the presentation's slides, or -1 while the slide is not one of them.
