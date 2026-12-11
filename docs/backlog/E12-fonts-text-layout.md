@@ -335,7 +335,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.03.07 — Graphemes, words and emoji sequences
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.07.04
 - Spec: FR-LYT-109, FR-LYT-111
