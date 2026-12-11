@@ -236,7 +236,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.05.02 — Relationship-reference remapping on clone
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T01.05.01
 - Spec: FR-ARC-020
@@ -246,7 +246,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.05.03 — Cross-format drop policy
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: XS
 - Depends on: T01.05.01, T05.01.01
 - Spec: FR-ARC-021
