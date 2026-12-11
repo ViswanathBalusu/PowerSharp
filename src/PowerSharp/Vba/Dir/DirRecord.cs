@@ -99,6 +99,12 @@ internal static class DirRecordIds
     /// <summary>REFERENCECONTROL.</summary>
     internal const ushort ReferenceControl = 0x002F;
 
+    /// <summary>The extended half of REFERENCECONTROL: the record that carries <c>LibidExtended</c>, the original type library and the cookie.</summary>
+    internal const ushort ReferenceControlExtended = 0x0030;
+
+    /// <summary>REFERENCENAME, Unicode companion (the <c>Reserved</c> field and the name that follow the MBCS name).</summary>
+    internal const ushort ReferenceNameUnicode = 0x003E;
+
     /// <summary>REFERENCEORIGINAL.</summary>
     internal const ushort ReferenceOriginal = 0x0033;
 

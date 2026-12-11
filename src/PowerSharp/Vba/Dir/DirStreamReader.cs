@@ -91,6 +91,12 @@ internal sealed class DirStreamReader : IDisposable
     /// <summary>Gets the offset of the next record in the decompressed stream.</summary>
     internal int Position => _position;
 
+    /// <summary>Gets the operation scope of the reader, for the section readers that continue it.</summary>
+    internal OperationScope Scope => _scope;
+
+    /// <summary>Gets the part name that the diagnostics of the reader carry.</summary>
+    internal string PartName => _partName;
+
     /// <summary>Gets the number of bytes of the decompressed stream.</summary>
     internal int Length => _data.Length;
 
@@ -483,8 +489,11 @@ internal sealed class DirStreamReader : IDisposable
         }
     }
 
+    /// <summary>Reports PS3303 and throws <see cref="CorruptDocumentException"/> for a record, or a field inside one, that overruns the stream.</summary>
+    /// <param name="offset">The offset of the record in the decompressed stream.</param>
+    /// <param name="reason">What overruns, for the message.</param>
     [DoesNotReturn]
-    private void ThrowOverrun(int offset, string reason)
+    internal void ThrowOverrun(int offset, string reason)
     {
         DiagnosticDescriptor descriptor = DiagnosticDescriptors.DirRecordOverrunsStream;
         var location = new DiagnosticLocation(PartName: _partName, ByteOffset: offset);
