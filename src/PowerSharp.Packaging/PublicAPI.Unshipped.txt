@@ -298,3 +298,10 @@ static PowerSharp.Packaging.Zip.ZipPackageReader.Open(System.IO.Stream! seekable
 PowerSharp.Packaging.Opc.PartName.MakeRelative(PowerSharp.Packaging.Opc.PartName target) -> string!
 PowerSharp.Packaging.Opc.PartName.TryResolve(string! relativeReference, out PowerSharp.Packaging.Opc.PartName target) -> bool
 PowerSharp.Packaging.Opc.PartName.TryResolve(string! relativeReference, out PowerSharp.Packaging.Opc.PartName target, out string? fragment) -> bool
+PowerSharp.Packaging.Opc.PartName.GetRelationshipsPartName() -> PowerSharp.Packaging.Opc.PartName
+PowerSharp.Packaging.Opc.PartName.GetSourcePartName() -> PowerSharp.Packaging.Opc.PartName?
+PowerSharp.Packaging.Opc.PartName.IsRelationshipsPart.get -> bool
+PowerSharp.Packaging.Opc.PartName.ToZipItemName() -> string!
+PowerSharp.Packaging.Opc.PartName.TryGetRelationshipsPartName(out PowerSharp.Packaging.Opc.PartName name) -> bool
+static PowerSharp.Packaging.Opc.PartName.TryFromZipItemName(string? itemName, out PowerSharp.Packaging.Opc.PartName name, out PowerSharp.Packaging.Opc.PartNameError error) -> bool
+static readonly PowerSharp.Packaging.Opc.PartName.PackageRelationships -> PowerSharp.Packaging.Opc.PartName
