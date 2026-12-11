@@ -1815,3 +1815,9 @@ PowerSharp.Graphics.Backends.PlannerOptions.Limits.init -> void
 const PowerSharp.Graphics.Backends.FallbackRewriter.MaxPatternTiles = 10000 -> int
 override PowerSharp.Graphics.Backends.IslandImageResource.ToString() -> string!
 static PowerSharp.Graphics.Backends.FallbackRewriter.Rewrite(PowerSharp.Graphics.Backends.FallbackPlan! plan, PowerSharp.Graphics.Backends.PlannerOptions? options = null) -> PowerSharp.Graphics.DisplayList!
+PowerSharp.Graphics.Backends.FallbackReporting
+PowerSharp.Graphics.Backends.PlannerOptions.BackendName.get -> string?
+PowerSharp.Graphics.Backends.PlannerOptions.BackendName.init -> void
+const PowerSharp.Graphics.Backends.FallbackReporting.BackendTagName = "powersharp.render.fallback.backend" -> string!
+const PowerSharp.Graphics.Backends.FallbackReporting.CapabilityTagName = "powersharp.render.fallback.capability" -> string!
+const PowerSharp.Graphics.Backends.FallbackReporting.FallbacksInstrumentName = "powersharp.render.fallbacks" -> string!

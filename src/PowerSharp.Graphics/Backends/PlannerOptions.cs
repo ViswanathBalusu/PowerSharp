@@ -63,6 +63,14 @@ public sealed record PlannerOptions
     /// </summary>
     public DiagnosticsReporter? Diagnostics { get; init; }
 
+    /// <summary>
+    /// Gets the name of the backend that the planner works for, or <see langword="null"/> when it is not known: the value of the
+    /// <c>powersharp.render.fallback.backend</c> tag of the fallback counter and the <c>backend</c> argument of <c>PS0302</c>
+    /// (<see cref="FallbackReporting"/>, FR-DLS-077). <see cref="BackendRunner"/> fills it with the type name of the backend when it is
+    /// <see langword="null"/>; a caller of <see cref="FallbackRewriter"/> that leaves it out is reported as <c>unknown</c>.
+    /// </summary>
+    public string? BackendName { get; init; }
+
     /// <summary>Gets the most pixels that one island may have: <see cref="ResourceLimits.MaxRasterIslandPixels"/> of <see cref="Limits"/>, at least <see cref="IslandResolution.MinimumPixelLimit"/>.</summary>
     internal long IslandPixelLimit => Math.Max((Limits ?? ResourceLimits.Server).MaxRasterIslandPixels, IslandResolution.MinimumPixelLimit);
 }

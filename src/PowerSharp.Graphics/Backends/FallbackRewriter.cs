@@ -6,6 +6,7 @@ using System.Numerics;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Effects;
+using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
@@ -65,6 +66,11 @@ namespace PowerSharp.Graphics.Backends;
 /// <see cref="PlannerOptions.Diagnostics"/> (FR-DLS-075). The rewrite is deterministic: the same plan and options give a structurally
 /// equal list on every platform and run. Island images are entries of the image table that are not <see cref="ImageResource"/>s.
 /// </para>
+/// <para>
+/// <b>Reporting.</b> Every fallback that the rewrite applies is reported as info diagnostic <c>PS0302</c> and counted by the counter
+/// <c>powersharp.render.fallbacks</c> (<see cref="FallbackReporting"/>, FR-DLS-077); a construct that an island covers is not applied
+/// on its own and is not reported.
+/// </para>
 /// </remarks>
 public static class FallbackRewriter
 {
@@ -77,7 +83,7 @@ public static class FallbackRewriter
     /// <returns>The list that the backend receives: <see cref="FallbackPlan.List"/> itself when the plan is empty, otherwise a new list.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The rewritten list exceeds a limit of <see cref="PlannerOptions.Limits"/>.</exception>
-    /// <exception cref="PowerSharp.Primitives.Diagnostics.DiagnosticAbortedException">A diagnostic of the rewrite (<c>PS0301</c>) aborted the operation.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.DiagnosticAbortedException">A diagnostic of the rewrite (<c>PS0301</c>, <c>PS0302</c>) aborted the operation.</exception>
     public static DisplayList Rewrite(FallbackPlan plan, PlannerOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -319,7 +325,11 @@ public static class FallbackRewriter
                         }
 
                     case Opcode.PushClipGlyphs:
-                        PushGlyphClip(builder, command.AsPushClipGlyphs().GlyphRun, (rules & Rules.Glyphs) != 0);
+                        if (PushGlyphClip(builder, command.AsPushClipGlyphs().GlyphRun, (rules & Rules.Glyphs) != 0))
+                        {
+                            Applied(scope, i, capabilities & BackendCapabilities.TextAsGlyphs);
+                        }
+
                         open.Add(true);
                         break;
                     case Opcode.PushLayer:
@@ -342,6 +352,10 @@ public static class FallbackRewriter
                         {
                             builder.BeginTag(MapTag(command.AsBeginTag().Tag));
                         }
+                        else
+                        {
+                            Applied(scope, i, WithRules(capabilities, Rules.Ignore));
+                        }
 
                         break;
                     case Opcode.BeginArtifact:
@@ -349,6 +363,10 @@ public static class FallbackRewriter
                         if (Keep(rules))
                         {
                             builder.BeginArtifact(command.AsBeginArtifact().Kind);
+                        }
+                        else
+                        {
+                            Applied(scope, i, WithRules(capabilities, Rules.Ignore));
                         }
 
                         break;
@@ -403,12 +421,38 @@ public static class FallbackRewriter
                             LinkView link = command.AsLink();
                             builder.Link(MapPath(link.Region), MapLink(link.Target));
                         }
+                        else
+                        {
+                            Applied(scope, i, WithRules(capabilities, Rules.Ignore));
+                        }
 
                         break;
                     default:
                         break;
                 }
             }
+        }
+
+        // Reports a fallback that was applied to the command at an index of the page or of a sub-list (FR-DLS-077).
+        private void Applied(SubListId? scope, int index, BackendCapabilities capabilities, Size2I pixelSize = default)
+        {
+            FallbackReporting.Report(_options, _page.Info.Index, scope, index, capabilities, pixelSize);
+        }
+
+        // The capabilities among the given ones whose rule is one of the given rules.
+        private static BackendCapabilities WithRules(BackendCapabilities capabilities, Rules rules)
+        {
+            BackendCapabilities result = BackendCapabilities.None;
+            for (int bit = 0; bit < 31; bit++)
+            {
+                var flag = (BackendCapabilities)(1 << bit);
+                if ((capabilities & flag) != 0 && (RuleOf(flag) & rules) != 0)
+                {
+                    result |= flag;
+                }
+            }
+
+            return result;
         }
 
         private static bool Keep(Rules rules)
@@ -454,16 +498,17 @@ public static class FallbackRewriter
             }
         }
 
-        private void PushGlyphClip(DisplayListBuilder builder, GlyphRunId run, bool asOutline)
+        // Returns whether the clip was written as the outline of the glyphs, which is a fallback that was applied.
+        private bool PushGlyphClip(DisplayListBuilder builder, GlyphRunId run, bool asOutline)
         {
             if (asOutline && _resources.GlyphRuns[run] is GlyphRun glyphRun)
             {
                 builder.PushClip(builder.AddPath(GlyphRunGeometry.GetOutline(glyphRun)), FillRule.NonZero, antialias: true);
+                return true;
             }
-            else
-            {
-                builder.PushClipGlyphs(MapGlyphRun(run));
-            }
+
+            builder.PushClipGlyphs(MapGlyphRun(run));
+            return false;
         }
 
         // ------------------------------------------------------------------ islands
@@ -498,6 +543,17 @@ public static class FallbackRewriter
         {
             var bounds = IslandBounds.ForCommand(_page, index, backdrop, _options.IslandDpi, _pixelLimit, _options.Diagnostics);
             int end = bounds.EndIndex;
+            Applied(null, index, capabilities, bounds.PixelSize);
+            for (int inner = index + 1; inner < end; inner++)
+            {
+                // Links, tags and artifacts inside the island are left out even though the island covers everything else.
+                BackendCapabilities ignored = WithRules(CapabilitiesAt(null, inner), Rules.Ignore);
+                if (ignored != BackendCapabilities.None)
+                {
+                    Applied(null, inner, ignored);
+                }
+            }
+
             IslandImageResource? image = null;
             if (!bounds.IsEmpty)
             {
@@ -639,6 +695,7 @@ public static class FallbackRewriter
         private void EmitPartIsland(DisplayListBuilder builder, int index, ref Draw draw, in Part part, bool isStroke)
         {
             var bounds = IslandBounds.ForCommand(_page, index, false, _options.IslandDpi, _pixelLimit, _options.Diagnostics);
+            Applied(null, index, part.Capabilities, bounds.PixelSize);
             if (bounds.IsEmpty)
             {
                 return;
@@ -728,6 +785,11 @@ public static class FallbackRewriter
                 }
             }
 
+            if (draw.AsOutline)
+            {
+                Applied(scope, index, capabilities & BackendCapabilities.TextAsGlyphs);
+            }
+
             if (draw.Opcode == Opcode.DrawGlyphRun && draw.IsText
                 && (!hasFill || draw.Fill.Treatment == Treatment.Plain)
                 && (!hasStroke || draw.StrokePart.Treatment == Treatment.Plain))
@@ -756,6 +818,7 @@ public static class FallbackRewriter
             switch (part.Treatment)
             {
                 case Treatment.Tiles:
+                    Applied(scope, index, part.Capabilities);
                     WriteTiles(builder, ref draw, part, isStroke);
                     break;
                 case Treatment.Island when scope is null:

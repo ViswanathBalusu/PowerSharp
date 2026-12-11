@@ -61,6 +61,11 @@ public static class BackendRunner
         ArgumentNullException.ThrowIfNull(info);
         ArgumentNullException.ThrowIfNull(pages);
         PlannerOptions options = plannerOptions ?? PlannerOptions.Default;
+        if (options.BackendName is null)
+        {
+            // The name that tags the fallbacks of the planner (FR-DLS-077).
+            options = options with { BackendName = backend.GetType().Name };
+        }
 
         ct.ThrowIfCancellationRequested();
         backend.BeginDocument(info);

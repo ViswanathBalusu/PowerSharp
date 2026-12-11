@@ -465,8 +465,10 @@ public sealed class FallbackRewriterTests
         Assert.AreEqual(300f, island.RequestedDpi);
         Assert.IsLessThanOrEqualTo(100f, island.Dpi);
         Assert.IsLessThanOrEqualTo(10_000L, (long)island.PixelSize.Width * island.PixelSize.Height);
-        Assert.AreEqual(1, sink.Count);
+        // The reduction is PS0301; the island itself is the one fallback that the rewrite applied (PS0302, FR-DLS-077).
+        Assert.AreEqual(2, sink.Count);
         Assert.AreEqual("PS0301", sink.Diagnostics[0].Code.ToString());
+        Assert.AreEqual("PS0302", sink.Diagnostics[1].Code.ToString());
     }
 
     [TestMethod]
