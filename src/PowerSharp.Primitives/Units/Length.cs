@@ -23,7 +23,7 @@ namespace PowerSharp.Primitives;
 /// tell whether a value can be written to such an attribute (FR-CORE-006).
 /// </para>
 /// </remarks>
-public readonly record struct Length :
+public readonly partial record struct Length :
     IComparable<Length>,
     IAdditionOperators<Length, Length, Length>,
     ISubtractionOperators<Length, Length, Length>,

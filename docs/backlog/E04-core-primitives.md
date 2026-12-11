@@ -46,7 +46,7 @@
 
 #### T04.01.02 — Length conversions and rounding modes
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T04.01.01
 - Spec: FR-CORE-020..029
@@ -66,7 +66,7 @@
 
 #### T04.01.04 — Angle type
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T04.02.01
 - Spec: FR-CORE-040..044, FR-CORE-046
@@ -76,7 +76,7 @@
 
 #### T04.01.05 — Ratio type
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T04.01.01
 - Spec: FR-CORE-060..062, FR-CORE-064

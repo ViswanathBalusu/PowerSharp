@@ -1,4 +1,16 @@
 #nullable enable
+PowerSharp.Primitives.Angle
+PowerSharp.Primitives.Angle.Angle() -> void
+PowerSharp.Primitives.Angle.Angle(int units) -> void
+PowerSharp.Primitives.Angle.CompareTo(PowerSharp.Primitives.Angle other) -> int
+PowerSharp.Primitives.Angle.Degrees.get -> double
+PowerSharp.Primitives.Angle.Equals(PowerSharp.Primitives.Angle other) -> bool
+PowerSharp.Primitives.Angle.IsMultipleOfQuarter.get -> bool
+PowerSharp.Primitives.Angle.Normalize() -> PowerSharp.Primitives.Angle
+PowerSharp.Primitives.Angle.NormalizeSigned() -> PowerSharp.Primitives.Angle
+PowerSharp.Primitives.Angle.Radians.get -> double
+PowerSharp.Primitives.Angle.SinCos() -> (double Sin, double Cos)
+PowerSharp.Primitives.Angle.Units.get -> int
 PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate
 PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.Format(System.Collections.Immutable.ImmutableArray<System.Collections.Generic.KeyValuePair<string!, string!>> arguments) -> string!
 PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.Format(System.ReadOnlySpan<System.Collections.Generic.KeyValuePair<string!, string!>> arguments) -> string!
@@ -197,6 +209,18 @@ PowerSharp.Primitives.Length.IsCoordinate.get -> bool
 PowerSharp.Primitives.Length.IsCoordinate32.get -> bool
 PowerSharp.Primitives.Length.Length() -> void
 PowerSharp.Primitives.Length.Length(long emu) -> void
+PowerSharp.Primitives.Length.To(PowerSharp.Primitives.LengthUnit unit, double dpi = 96) -> double
+PowerSharp.Primitives.Length.ToCentimeters() -> double
+PowerSharp.Primitives.Length.ToCentipoints(PowerSharp.Primitives.RoundingMode mode = PowerSharp.Primitives.RoundingMode.NearestAwayFromZero) -> long
+PowerSharp.Primitives.Length.ToHundredthsOfMillimeter(PowerSharp.Primitives.RoundingMode mode = PowerSharp.Primitives.RoundingMode.NearestAwayFromZero) -> long
+PowerSharp.Primitives.Length.ToInches() -> double
+PowerSharp.Primitives.Length.ToMasterUnits(PowerSharp.Primitives.RoundingMode mode = PowerSharp.Primitives.RoundingMode.NearestAwayFromZero) -> long
+PowerSharp.Primitives.Length.ToMillimeters() -> double
+PowerSharp.Primitives.Length.ToPagePoints() -> float
+PowerSharp.Primitives.Length.ToPicas() -> double
+PowerSharp.Primitives.Length.ToPixels(double dpi = 96) -> double
+PowerSharp.Primitives.Length.ToPoints() -> double
+PowerSharp.Primitives.Length.ToTwips(PowerSharp.Primitives.RoundingMode mode = PowerSharp.Primitives.RoundingMode.NearestAwayFromZero) -> long
 PowerSharp.Primitives.LengthUnit
 PowerSharp.Primitives.LengthUnit.Centimeter = 3 -> PowerSharp.Primitives.LengthUnit
 PowerSharp.Primitives.LengthUnit.Centipoint = 7 -> PowerSharp.Primitives.LengthUnit
@@ -212,6 +236,16 @@ PowerSharp.Primitives.LengthUnit.Twip = 6 -> PowerSharp.Primitives.LengthUnit
 PowerSharp.Primitives.OptionsBase
 PowerSharp.Primitives.OptionsBase.OptionsBase() -> void
 PowerSharp.Primitives.OptionsBase.OptionsBase(PowerSharp.Primitives.OptionsBase! original) -> void
+PowerSharp.Primitives.Ratio
+PowerSharp.Primitives.Ratio.Clamp(PowerSharp.Primitives.Ratio min, PowerSharp.Primitives.Ratio max) -> PowerSharp.Primitives.Ratio
+PowerSharp.Primitives.Ratio.CompareTo(PowerSharp.Primitives.Ratio other) -> int
+PowerSharp.Primitives.Ratio.Equals(PowerSharp.Primitives.Ratio other) -> bool
+PowerSharp.Primitives.Ratio.Of(PowerSharp.Primitives.Length length) -> PowerSharp.Primitives.Length
+PowerSharp.Primitives.Ratio.Percent.get -> double
+PowerSharp.Primitives.Ratio.Ratio() -> void
+PowerSharp.Primitives.Ratio.Ratio(int units) -> void
+PowerSharp.Primitives.Ratio.ToFraction() -> double
+PowerSharp.Primitives.Ratio.Units.get -> int
 PowerSharp.Primitives.Rational
 PowerSharp.Primitives.Rational.Deconstruct(out long Numerator, out long Denominator) -> void
 PowerSharp.Primitives.Rational.Denominator.get -> long
@@ -224,8 +258,18 @@ PowerSharp.Primitives.Rational.Rational(long Numerator, long Denominator) -> voi
 PowerSharp.Primitives.Rational.Reduce() -> PowerSharp.Primitives.Rational
 PowerSharp.Primitives.Rational.ToDouble() -> double
 PowerSharp.Primitives.Rational.ValueEquals(PowerSharp.Primitives.Rational other) -> bool
+PowerSharp.Primitives.RoundingMode
+PowerSharp.Primitives.RoundingMode.Ceiling = 4 -> PowerSharp.Primitives.RoundingMode
+PowerSharp.Primitives.RoundingMode.Floor = 3 -> PowerSharp.Primitives.RoundingMode
+PowerSharp.Primitives.RoundingMode.NearestAwayFromZero = 0 -> PowerSharp.Primitives.RoundingMode
+PowerSharp.Primitives.RoundingMode.NearestEven = 1 -> PowerSharp.Primitives.RoundingMode
+PowerSharp.Primitives.RoundingMode.TowardZero = 2 -> PowerSharp.Primitives.RoundingMode
+PowerSharp.Primitives.Threading.ParallelismPolicy
+PowerSharp.Primitives.Values.InvariantFormat
 abstract PowerSharp.Primitives.OptionsBase.<Clone>$() -> PowerSharp.Primitives.OptionsBase!
 abstract PowerSharp.Primitives.OptionsBase.Validate() -> void
+const PowerSharp.Primitives.Angle.FullCircleUnits = 21600000 -> int
+const PowerSharp.Primitives.Angle.UnitsPerDegree = 60000 -> int
 const PowerSharp.Primitives.Diagnostics.MessageText.Ellipsis = "…" -> string!
 const PowerSharp.Primitives.Diagnostics.MessageText.MaxValueLength = 64 -> int
 const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.InstrumentNames.BlobSpills = "powersharp.blobs.spills" -> string!
@@ -263,6 +307,9 @@ const PowerSharp.Primitives.Length.EmuPerPica = 152400 -> long
 const PowerSharp.Primitives.Length.EmuPerPixelAt96Dpi = 9525 -> long
 const PowerSharp.Primitives.Length.EmuPerPoint = 12700 -> long
 const PowerSharp.Primitives.Length.EmuPerTwip = 635 -> long
+const PowerSharp.Primitives.Ratio.UnitsPerWhole = 100000 -> int
+const PowerSharp.Primitives.Threading.ParallelismPolicy.ForceSequentialSwitchName = "PowerSharp.Threading.ForceSequential" -> string!
+override PowerSharp.Primitives.Angle.GetHashCode() -> int
 override PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.ToString() -> string!
 override PowerSharp.Primitives.Diagnostics.Diagnostic.Equals(object? obj) -> bool
 override PowerSharp.Primitives.Diagnostics.Diagnostic.GetHashCode() -> int
@@ -285,7 +332,19 @@ override PowerSharp.Primitives.Length.GetHashCode() -> int
 override PowerSharp.Primitives.OptionsBase.Equals(object? obj) -> bool
 override PowerSharp.Primitives.OptionsBase.GetHashCode() -> int
 override PowerSharp.Primitives.OptionsBase.ToString() -> string!
+override PowerSharp.Primitives.Ratio.GetHashCode() -> int
 override PowerSharp.Primitives.Rational.GetHashCode() -> int
+static PowerSharp.Primitives.Angle.FromDegrees(double degrees) -> PowerSharp.Primitives.Angle
+static PowerSharp.Primitives.Angle.FromRadians(double radians) -> PowerSharp.Primitives.Angle
+static PowerSharp.Primitives.Angle.operator !=(PowerSharp.Primitives.Angle left, PowerSharp.Primitives.Angle right) -> bool
+static PowerSharp.Primitives.Angle.operator +(PowerSharp.Primitives.Angle left, PowerSharp.Primitives.Angle right) -> PowerSharp.Primitives.Angle
+static PowerSharp.Primitives.Angle.operator -(PowerSharp.Primitives.Angle left, PowerSharp.Primitives.Angle right) -> PowerSharp.Primitives.Angle
+static PowerSharp.Primitives.Angle.operator -(PowerSharp.Primitives.Angle value) -> PowerSharp.Primitives.Angle
+static PowerSharp.Primitives.Angle.operator <(PowerSharp.Primitives.Angle left, PowerSharp.Primitives.Angle right) -> bool
+static PowerSharp.Primitives.Angle.operator <=(PowerSharp.Primitives.Angle left, PowerSharp.Primitives.Angle right) -> bool
+static PowerSharp.Primitives.Angle.operator ==(PowerSharp.Primitives.Angle left, PowerSharp.Primitives.Angle right) -> bool
+static PowerSharp.Primitives.Angle.operator >(PowerSharp.Primitives.Angle left, PowerSharp.Primitives.Angle right) -> bool
+static PowerSharp.Primitives.Angle.operator >=(PowerSharp.Primitives.Angle left, PowerSharp.Primitives.Angle right) -> bool
 static PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.Parse(string! template) -> PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate!
 static PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.TryParse(string? template, out PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate? result) -> bool
 static PowerSharp.Primitives.Diagnostics.Diagnostic.operator !=(PowerSharp.Primitives.Diagnostics.Diagnostic? left, PowerSharp.Primitives.Diagnostics.Diagnostic? right) -> bool
@@ -332,6 +391,12 @@ static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.StartLoad(string? f
 static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.StartOperationTimer() -> long
 static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.StartRenderPage(int pageIndex, string? backend = null) -> System.Diagnostics.Activity?
 static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.StartSave(string? format = null) -> System.Diagnostics.Activity?
+static PowerSharp.Primitives.Geometry.DeterministicMath.Atan(double value) -> double
+static PowerSharp.Primitives.Geometry.DeterministicMath.Atan2(double y, double x) -> double
+static PowerSharp.Primitives.Geometry.DeterministicMath.Cos(double radians) -> double
+static PowerSharp.Primitives.Geometry.DeterministicMath.Sin(double radians) -> double
+static PowerSharp.Primitives.Geometry.DeterministicMath.SinCos(double radians) -> (double Sin, double Cos)
+static PowerSharp.Primitives.Geometry.DeterministicMath.Tan(double radians) -> double
 static PowerSharp.Primitives.Geometry.PointF.FromVector2(System.Numerics.Vector2 vector) -> PowerSharp.Primitives.Geometry.PointF
 static PowerSharp.Primitives.Geometry.PointF.implicit operator PowerSharp.Primitives.Geometry.PointF(System.Numerics.Vector2 vector) -> PowerSharp.Primitives.Geometry.PointF
 static PowerSharp.Primitives.Geometry.PointF.implicit operator System.Numerics.Vector2(PowerSharp.Primitives.Geometry.PointF point) -> System.Numerics.Vector2
@@ -359,13 +424,26 @@ static PowerSharp.Primitives.Geometry.Tolerance.UlpDistance(double a, double b) 
 static PowerSharp.Primitives.Geometry.Tolerance.UlpDistance(float a, float b) -> uint
 static PowerSharp.Primitives.Geometry.Tolerance.WithinUlps(double a, double b, int ulps) -> bool
 static PowerSharp.Primitives.Geometry.Tolerance.WithinUlps(float a, float b, int ulps) -> bool
+static PowerSharp.Primitives.Length.From(double value, PowerSharp.Primitives.LengthUnit unit, double dpi = 96) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.FromCentimeters(double centimeters) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.FromCentipoints(long centipoints) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.FromHundredthsOfMillimeter(long value) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.FromInches(double inches) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.FromMasterUnits(long masterUnits) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.FromMillimeters(double millimeters) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.FromPicas(double picas) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.FromPixels(double pixels, double dpi = 96) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.FromPoints(double points) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.FromTwips(long twips) -> PowerSharp.Primitives.Length
 static PowerSharp.Primitives.Length.Max(PowerSharp.Primitives.Length a, PowerSharp.Primitives.Length b) -> PowerSharp.Primitives.Length
 static PowerSharp.Primitives.Length.Min(PowerSharp.Primitives.Length a, PowerSharp.Primitives.Length b) -> PowerSharp.Primitives.Length
 static PowerSharp.Primitives.Length.operator !=(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length right) -> bool
+static PowerSharp.Primitives.Length.operator *(PowerSharp.Primitives.Length left, double right) -> PowerSharp.Primitives.Length
 static PowerSharp.Primitives.Length.operator *(PowerSharp.Primitives.Length left, long right) -> PowerSharp.Primitives.Length
 static PowerSharp.Primitives.Length.operator +(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length right) -> PowerSharp.Primitives.Length
 static PowerSharp.Primitives.Length.operator -(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length right) -> PowerSharp.Primitives.Length
 static PowerSharp.Primitives.Length.operator -(PowerSharp.Primitives.Length value) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.operator /(PowerSharp.Primitives.Length left, double right) -> PowerSharp.Primitives.Length
 static PowerSharp.Primitives.Length.operator <(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length right) -> bool
 static PowerSharp.Primitives.Length.operator <=(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length right) -> bool
 static PowerSharp.Primitives.Length.operator ==(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length right) -> bool
@@ -376,37 +454,48 @@ static PowerSharp.Primitives.OptionsBase.RequireNotNull(object? value, string! p
 static PowerSharp.Primitives.OptionsBase.ThrowInvalid(string! propertyName, string! message) -> void
 static PowerSharp.Primitives.OptionsBase.operator !=(PowerSharp.Primitives.OptionsBase? left, PowerSharp.Primitives.OptionsBase? right) -> bool
 static PowerSharp.Primitives.OptionsBase.operator ==(PowerSharp.Primitives.OptionsBase? left, PowerSharp.Primitives.OptionsBase? right) -> bool
+static PowerSharp.Primitives.Ratio.FromFraction(double fraction) -> PowerSharp.Primitives.Ratio
+static PowerSharp.Primitives.Ratio.FromPercent(double percent) -> PowerSharp.Primitives.Ratio
+static PowerSharp.Primitives.Ratio.operator !=(PowerSharp.Primitives.Ratio left, PowerSharp.Primitives.Ratio right) -> bool
+static PowerSharp.Primitives.Ratio.operator +(PowerSharp.Primitives.Ratio left, PowerSharp.Primitives.Ratio right) -> PowerSharp.Primitives.Ratio
+static PowerSharp.Primitives.Ratio.operator -(PowerSharp.Primitives.Ratio left, PowerSharp.Primitives.Ratio right) -> PowerSharp.Primitives.Ratio
+static PowerSharp.Primitives.Ratio.operator -(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Ratio
+static PowerSharp.Primitives.Ratio.operator <(PowerSharp.Primitives.Ratio left, PowerSharp.Primitives.Ratio right) -> bool
+static PowerSharp.Primitives.Ratio.operator <=(PowerSharp.Primitives.Ratio left, PowerSharp.Primitives.Ratio right) -> bool
+static PowerSharp.Primitives.Ratio.operator ==(PowerSharp.Primitives.Ratio left, PowerSharp.Primitives.Ratio right) -> bool
+static PowerSharp.Primitives.Ratio.operator >(PowerSharp.Primitives.Ratio left, PowerSharp.Primitives.Ratio right) -> bool
+static PowerSharp.Primitives.Ratio.operator >=(PowerSharp.Primitives.Ratio left, PowerSharp.Primitives.Ratio right) -> bool
 static PowerSharp.Primitives.Rational.operator !=(PowerSharp.Primitives.Rational left, PowerSharp.Primitives.Rational right) -> bool
 static PowerSharp.Primitives.Rational.operator ==(PowerSharp.Primitives.Rational left, PowerSharp.Primitives.Rational right) -> bool
-static readonly PowerSharp.Primitives.Length.MaxCoordinate -> PowerSharp.Primitives.Length
-static readonly PowerSharp.Primitives.Length.MinCoordinate -> PowerSharp.Primitives.Length
-static readonly PowerSharp.Primitives.Length.Zero -> PowerSharp.Primitives.Length
-virtual PowerSharp.Primitives.OptionsBase.EqualityContract.get -> System.Type!
-virtual PowerSharp.Primitives.OptionsBase.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
-virtual PowerSharp.Primitives.OptionsBase.PrintMembers(System.Text.StringBuilder! builder) -> bool
-~override PowerSharp.Primitives.Diagnostics.DiagnosticCode.Equals(object obj) -> bool
-~override PowerSharp.Primitives.Geometry.PointF.Equals(object obj) -> bool
-~override PowerSharp.Primitives.Geometry.RectangleF.Equals(object obj) -> bool
-~override PowerSharp.Primitives.Geometry.SizeF.Equals(object obj) -> bool
-~override PowerSharp.Primitives.Length.Equals(object obj) -> bool
-~override PowerSharp.Primitives.Length.ToString() -> string
-~override PowerSharp.Primitives.Rational.Equals(object obj) -> bool
-~override PowerSharp.Primitives.Rational.ToString() -> string
-static PowerSharp.Primitives.Geometry.DeterministicMath.Atan(double value) -> double
-static PowerSharp.Primitives.Geometry.DeterministicMath.Atan2(double y, double x) -> double
-static PowerSharp.Primitives.Geometry.DeterministicMath.Cos(double radians) -> double
-static PowerSharp.Primitives.Geometry.DeterministicMath.Sin(double radians) -> double
-static PowerSharp.Primitives.Geometry.DeterministicMath.SinCos(double radians) -> (double Sin, double Cos)
-static PowerSharp.Primitives.Geometry.DeterministicMath.Tan(double radians) -> double
-PowerSharp.Primitives.Values.InvariantFormat
+static PowerSharp.Primitives.Threading.ParallelismPolicy.EffectiveDegree(int? requested) -> int
+static PowerSharp.Primitives.Threading.ParallelismPolicy.ForEach<T>(System.Collections.Generic.IReadOnlyList<T>! items, int? maxDegree, System.Action<T, int>! action, System.Threading.CancellationToken cancellationToken) -> void
+static PowerSharp.Primitives.Threading.ParallelismPolicy.IsParallelismSupported.get -> bool
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(decimal value, System.Span<byte> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(decimal value, System.Span<char> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(int value, System.Span<byte> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(int value, System.Span<char> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(long value, System.Span<byte> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(long value, System.Span<char> destination, out int written) -> bool
-PowerSharp.Primitives.Threading.ParallelismPolicy
-const PowerSharp.Primitives.Threading.ParallelismPolicy.ForceSequentialSwitchName = "PowerSharp.Threading.ForceSequential" -> string!
-static PowerSharp.Primitives.Threading.ParallelismPolicy.EffectiveDegree(int? requested) -> int
-static PowerSharp.Primitives.Threading.ParallelismPolicy.ForEach<T>(System.Collections.Generic.IReadOnlyList<T>! items, int? maxDegree, System.Action<T, int>! action, System.Threading.CancellationToken cancellationToken) -> void
-static PowerSharp.Primitives.Threading.ParallelismPolicy.IsParallelismSupported.get -> bool
+static readonly PowerSharp.Primitives.Angle.Half -> PowerSharp.Primitives.Angle
+static readonly PowerSharp.Primitives.Angle.Quarter -> PowerSharp.Primitives.Angle
+static readonly PowerSharp.Primitives.Angle.Zero -> PowerSharp.Primitives.Angle
+static readonly PowerSharp.Primitives.Length.MaxCoordinate -> PowerSharp.Primitives.Length
+static readonly PowerSharp.Primitives.Length.MinCoordinate -> PowerSharp.Primitives.Length
+static readonly PowerSharp.Primitives.Length.Zero -> PowerSharp.Primitives.Length
+static readonly PowerSharp.Primitives.Ratio.One -> PowerSharp.Primitives.Ratio
+static readonly PowerSharp.Primitives.Ratio.Zero -> PowerSharp.Primitives.Ratio
+virtual PowerSharp.Primitives.OptionsBase.EqualityContract.get -> System.Type!
+virtual PowerSharp.Primitives.OptionsBase.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+virtual PowerSharp.Primitives.OptionsBase.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~override PowerSharp.Primitives.Angle.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Angle.ToString() -> string
+~override PowerSharp.Primitives.Diagnostics.DiagnosticCode.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Geometry.PointF.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Geometry.RectangleF.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Geometry.SizeF.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Length.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Length.ToString() -> string
+~override PowerSharp.Primitives.Ratio.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Ratio.ToString() -> string
+~override PowerSharp.Primitives.Rational.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Rational.ToString() -> string
