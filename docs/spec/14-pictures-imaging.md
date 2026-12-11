@@ -1008,7 +1008,7 @@ Effective resolution for lint and compression: with crop fractions l, r, t, b, i
 | AVIF, HEIC | ISO BMFF `ftyp` with brand `avif`/`avis` or `heic`/`heix`/`mif1` | `ispe` property when found within 64 KiB |
 | JPEG XL | `FF 0A` (codestream) or `00 00 00 0C 4A 58 4C 20 0D 0A 87 0A` (container) | size header |
 | JPEG XR | `49 49 BC` | IFD tags |
-| PICT | version opcode at offset 512 (`00 11 02 FF`) | picture frame |
+| PICT | version 2 opcode `00 11 02 FF` at offset 10 (after the 2-byte size and 8-byte frame), or at offset 522 when a 512-byte application header precedes it; offset 512 is also accepted for files that drop the size word. Only offset 10 fits the 64-byte read of FR-IMG-170, so the longer offsets need the stream to have at least 526 bytes available (corrected by T14.07.01; the earlier text said offset 512 only) | picture frame |
 
 ### 6.7 EMF playback
 

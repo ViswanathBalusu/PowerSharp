@@ -354,6 +354,26 @@ PowerSharp.Primitives.Geometry.SizeF.ToVector2() -> System.Numerics.Vector2
 PowerSharp.Primitives.Geometry.SizeF.Width.get -> float
 PowerSharp.Primitives.Geometry.SizeF.Width.init -> void
 PowerSharp.Primitives.Geometry.Tolerance
+PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageFormat.Avif = 13 -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageFormat.Bmp = 4 -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageFormat.Cursor = 8 -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageFormat.Dib = 5 -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageFormat.Emf = 9 -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageFormat.Gif = 3 -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageFormat.Heic = 15 -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageFormat.Icon = 7 -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageFormat.Jpeg = 2 -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageFormat.JpegXl = 14 -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageFormat.JpegXr = 16 -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageFormat.Pict = 17 -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageFormat.Png = 1 -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageFormat.Svg = 11 -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageFormat.Tiff = 6 -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageFormat.Unknown = 0 -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageFormat.WebP = 12 -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageFormat.Wmf = 10 -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageSniffer
 PowerSharp.Primitives.Length
 PowerSharp.Primitives.Length.Abs() -> PowerSharp.Primitives.Length
 PowerSharp.Primitives.Length.Clamp(PowerSharp.Primitives.Length min, PowerSharp.Primitives.Length max) -> PowerSharp.Primitives.Length
@@ -927,6 +947,9 @@ static PowerSharp.Primitives.Geometry.Tolerance.UlpDistance(double a, double b) 
 static PowerSharp.Primitives.Geometry.Tolerance.UlpDistance(float a, float b) -> uint
 static PowerSharp.Primitives.Geometry.Tolerance.WithinUlps(double a, double b, int ulps) -> bool
 static PowerSharp.Primitives.Geometry.Tolerance.WithinUlps(float a, float b, int ulps) -> bool
+static PowerSharp.Primitives.Imaging.ImageSniffer.DetectFormat(System.ReadOnlySpan<byte> head) -> PowerSharp.Primitives.Imaging.ImageFormat
+static PowerSharp.Primitives.Imaging.ImageSniffer.GetContentType(PowerSharp.Primitives.Imaging.ImageFormat format) -> string!
+static PowerSharp.Primitives.Imaging.ImageSniffer.GetFileExtension(PowerSharp.Primitives.Imaging.ImageFormat format) -> string!
 static PowerSharp.Primitives.Length.From(double value, PowerSharp.Primitives.LengthUnit unit, double dpi = 96) -> PowerSharp.Primitives.Length
 static PowerSharp.Primitives.Length.FromCentimeters(double centimeters) -> PowerSharp.Primitives.Length
 static PowerSharp.Primitives.Length.FromCentipoints(long centipoints) -> PowerSharp.Primitives.Length
