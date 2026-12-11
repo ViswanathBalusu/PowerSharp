@@ -371,7 +371,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.06.01 — Expression grammar and parser
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-040, FR-ENH-042, FR-ENH-043, FR-ENH-047
