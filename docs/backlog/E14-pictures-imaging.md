@@ -916,7 +916,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.12.06 — Colour-vision-deficiency simulation
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Priority: P1
 - Depends on: T14.12.01

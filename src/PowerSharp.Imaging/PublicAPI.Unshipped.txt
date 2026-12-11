@@ -230,3 +230,12 @@ static PowerSharp.Imaging.Processing.Premultiply.Apply(byte color, byte alpha) -
 static PowerSharp.Imaging.Processing.Premultiply.ApplyRow(System.ReadOnlySpan<byte> source, System.Span<byte> destination, bool swapRedBlue = false) -> void
 static PowerSharp.Imaging.Processing.Premultiply.Remove(byte color, byte alpha) -> byte
 static PowerSharp.Imaging.Processing.Premultiply.RemoveRow(System.ReadOnlySpan<byte> source, System.Span<byte> destination, bool swapRedBlue = false) -> void
+PowerSharp.Imaging.Processing.ColorVisionKind
+PowerSharp.Imaging.Processing.ColorVisionKind.Achromatopsia = 3 -> PowerSharp.Imaging.Processing.ColorVisionKind
+PowerSharp.Imaging.Processing.ColorVisionKind.Deuteranopia = 1 -> PowerSharp.Imaging.Processing.ColorVisionKind
+PowerSharp.Imaging.Processing.ColorVisionKind.Protanopia = 0 -> PowerSharp.Imaging.Processing.ColorVisionKind
+PowerSharp.Imaging.Processing.ColorVisionKind.Tritanopia = 2 -> PowerSharp.Imaging.Processing.ColorVisionKind
+PowerSharp.Imaging.Processing.ColorVisionSimulator
+static PowerSharp.Imaging.Processing.ColorVisionSimulator.SimulateColor(PowerSharp.Primitives.Colors.Rgba32 color, PowerSharp.Imaging.Processing.ColorVisionKind kind, double severity = 1) -> PowerSharp.Primitives.Colors.Rgba32
+static PowerSharp.Imaging.Processing.ColorVisionSimulator.SimulateColorVision(PowerSharp.Imaging.RasterImage! source, PowerSharp.Imaging.Processing.ColorVisionKind kind, double severity = 1, System.ReadOnlySpan<byte> palette = default(System.ReadOnlySpan<byte>)) -> PowerSharp.Imaging.RasterImage!
+static PowerSharp.Imaging.Processing.ColorVisionSimulator.SimulateRgba(System.ReadOnlySpan<byte> source, System.Span<byte> destination, PowerSharp.Imaging.Processing.ColorVisionKind kind, double severity = 1) -> void
