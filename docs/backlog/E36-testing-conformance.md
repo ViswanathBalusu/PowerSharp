@@ -1291,7 +1291,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.23.02 — Automatic finding issues
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T36.23.01, T36.06.07
 - Spec: FR-TST-241, FR-TST-503
@@ -1301,7 +1301,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.23.03 — Campaign statistics
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T36.23.01
 - Spec: FR-TST-242

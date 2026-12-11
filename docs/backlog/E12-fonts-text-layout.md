@@ -141,7 +141,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.02.02 — System font discovery
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.02.01
 - Spec: FR-LYT-041, FR-LYT-042, FR-LYT-043, FR-LYT-050, FR-LYT-052
@@ -378,7 +378,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.04.02 — Script, language and feature selection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.04.01
 - Spec: FR-LYT-144, FR-LYT-145
@@ -1135,7 +1135,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.06.01 — WOFF 1.0
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: none
 - Spec: FR-LYT-350, FR-LYT-351
@@ -1155,7 +1155,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.06.03 — WOFF 2.0 encoding
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.06.02
 - Spec: FR-LYT-353
@@ -1175,7 +1175,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.06.05 — MicroType Express decoding
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T12.06.04
 - Spec: FR-LYT-355
@@ -1500,7 +1500,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.21.02 — No code execution
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T12.21.01
 - Spec: FR-LYT-433

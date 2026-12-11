@@ -917,7 +917,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.12.02 — Fill-rule, antialiasing and precision scenes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.12.01
 - Spec: TR-DLS-002, RR-DLS-001
@@ -927,7 +927,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.12.03 — Stroke and dash scenes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.12.01
 - Spec: TR-DLS-002, RR-DLS-001
@@ -937,7 +937,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.12.04 — Paint scenes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.12.01
 - Spec: TR-DLS-002, RR-DLS-001
@@ -947,7 +947,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.12.05 — Image scenes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.12.01
 - Spec: TR-DLS-002, RR-DLS-001
@@ -957,7 +957,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.12.06 — Compositing, clip and effect scenes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.12.01
 - Spec: TR-DLS-002, RR-DLS-001
@@ -967,7 +967,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.12.07 — Glyph scenes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.12.01
 - Spec: TR-DLS-002, RR-DLS-001
@@ -1135,7 +1135,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.15.03 — Backend contract for associated content
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: XS
 - Depends on: T03.15.01, T03.08.07
 - Spec: FR-DLS-101
@@ -1145,7 +1145,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.15.04 — Link and Annot roles and reading order
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.15.01
 - Spec: FR-DLS-104
