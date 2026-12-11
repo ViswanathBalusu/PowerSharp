@@ -7,6 +7,7 @@ using PowerSharp.Imaging.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Imaging;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Progress;
 
 namespace PowerSharp.Imaging.Codecs;
 
@@ -53,6 +54,16 @@ internal sealed class DecodeRequest : IDisposable
         var reporter = new DiagnosticsReporter(effective.Diagnostics ?? DiagnosticsSinks.Null);
         var budget = new ResourceBudget(effective.Limits.ToResourceLimits(), reporter, cancellationToken);
         return new DecodeRequest(effective, reporter, budget, cancellationToken);
+    }
+
+    /// <summary>
+    /// Creates the checkpoint that a decode looks at the caller's token, the time budget and the abort flag with, once per
+    /// <see cref="PartialDecodePolicy.CancellationRowInterval"/> ticks. <see cref="DecodeContext"/> owns one per image.
+    /// </summary>
+    /// <returns>The checkpoint; it belongs to one loop on one thread.</returns>
+    internal CancellationCheckpoint CreateCheckpoint()
+    {
+        return _budget.CreateCheckpoint(PartialDecodePolicy.CancellationRowInterval);
     }
 
     /// <summary>

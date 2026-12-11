@@ -151,7 +151,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.02.03 — Truncation, corruption and partial-decode policy
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T14.02.02
 - Spec: FR-IMG-193, FR-IMG-701, FR-IMG-704
@@ -201,7 +201,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.02.08 — Imaging isolation architecture test
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: XS
 - Depends on: T14.02.02
 - Spec: FR-IMG-705, NFR-NFR-175
