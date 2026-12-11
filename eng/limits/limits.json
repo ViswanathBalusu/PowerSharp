@@ -818,6 +818,58 @@
       "defaultAction": "Fail",
       "owner": 34,
       "enforcedIn": [34]
+    },
+    {
+      "name": "MaxRenderDimension",
+      "type": "int",
+      "unit": "pixels per side",
+      "description": "The longest side in pixels of one rendered output page.",
+      "untrusted": 16384,
+      "server": 32768,
+      "trustedDesktop": 65535,
+      "actions": ["Clamp", "Fail"],
+      "defaultAction": "Clamp",
+      "owner": 25,
+      "enforcedIn": [25]
+    },
+    {
+      "name": "MaxRasterLayerDepth",
+      "type": "int",
+      "unit": "levels",
+      "description": "The deepest nesting of layers and sub-lists that the rasterizer draws with their own surfaces and effects; deeper ones are drawn directly into their parent.",
+      "untrusted": 32,
+      "server": 64,
+      "trustedDesktop": 128,
+      "actions": ["Clamp"],
+      "defaultAction": "Clamp",
+      "owner": 25,
+      "enforcedIn": [25]
+    },
+    {
+      "name": "MaxRasterLayerPixels",
+      "type": "long",
+      "unit": "pixels per render",
+      "description": "The most pixels that all live layer surfaces of one render may have together; a layer that would exceed it is drawn directly into its parent.",
+      "untrusted": "256 Mi",
+      "server": "1 Gi",
+      "trustedDesktop": "4 Gi",
+      "actions": ["Clamp"],
+      "defaultAction": "Clamp",
+      "owner": 25,
+      "enforcedIn": [25]
+    },
+    {
+      "name": "MaxEffectRadiusPoints",
+      "type": "double",
+      "unit": "points",
+      "description": "The largest blur, glow or shadow radius in points; a larger radius is clamped to it.",
+      "untrusted": 250,
+      "server": 500,
+      "trustedDesktop": 1000,
+      "actions": ["Clamp"],
+      "defaultAction": "Clamp",
+      "owner": 25,
+      "enforcedIn": [25]
     }
   ]
 }

@@ -55,3 +55,4 @@ static PowerSharp.Rendering.Raster.RasterBackendOptions.operator ==(PowerSharp.R
 static PowerSharp.Rendering.Raster.RasterLimits.Default.get -> PowerSharp.Rendering.Raster.RasterLimits!
 static PowerSharp.Rendering.Raster.RasterLimits.operator !=(PowerSharp.Rendering.Raster.RasterLimits? left, PowerSharp.Rendering.Raster.RasterLimits? right) -> bool
 static PowerSharp.Rendering.Raster.RasterLimits.operator ==(PowerSharp.Rendering.Raster.RasterLimits? left, PowerSharp.Rendering.Raster.RasterLimits? right) -> bool
+static PowerSharp.Rendering.Raster.RasterLimits.From(PowerSharp.Primitives.Limits.ResourceLimits! limits) -> PowerSharp.Rendering.Raster.RasterLimits!

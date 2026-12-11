@@ -666,7 +666,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.08.05 — Raster limits and output downscale
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T25.08.04, T05.01.01
 - Spec: FR-RAS-022, FR-RAS-380, FR-RAS-382

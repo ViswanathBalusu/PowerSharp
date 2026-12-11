@@ -8,7 +8,7 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 - **Actions:** `Fail` throws a `ResourceLimitExceededException` that names the limit. `Clamp` reduces the work to the limit and reports a diagnostic. Where a limit allows both, the action marked `(default)` applies unless `ActionOverrides` switches it.
 - **Chapters:** the owning chapter defines the limit and its default; the enforcing chapters check it and test that exceeding it fails.
 
-63 limits.
+67 limits.
 
 ## Summary
 
@@ -77,6 +77,10 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 | [MaxDisplayListResourcesPerKind](#maxdisplaylistresourcesperkind) | resources per kind | 10,000 | 100,000 | 1,000,000 | Fail | [03](../spec/03-display-list.md) |
 | [MaxSubListDepth](#maxsublistdepth) | levels | 16 | 32 | 64 | Fail | [03](../spec/03-display-list.md) |
 | [MaxPerSlideOutputs](#maxperslideoutputs) | outputs | equals [MaxSlides](#maxslides) | equals [MaxSlides](#maxslides) | equals [MaxSlides](#maxslides) | Fail | [34](../spec/34-convenience-apis.md) |
+| [MaxRenderDimension](#maxrenderdimension) | pixels per side | 16,384 | 32,768 | 65,535 | Clamp (default)/Fail | [25](../spec/25-raster-backend.md) |
+| [MaxRasterLayerDepth](#maxrasterlayerdepth) | levels | 32 | 64 | 128 | Clamp | [25](../spec/25-raster-backend.md) |
+| [MaxRasterLayerPixels](#maxrasterlayerpixels) | pixels per render | 256 Mi | 1 Gi | 4 Gi | Clamp | [25](../spec/25-raster-backend.md) |
+| [MaxEffectRadiusPoints](#maxeffectradiuspoints) | points | 250 | 500 | 1,000 | Clamp | [25](../spec/25-raster-backend.md) |
 
 ## Limits
 
@@ -835,3 +839,51 @@ The most outputs (slides, files or pages) that one split or per-slide operation 
 - Actions: Fail
 - Defined by: [34](../spec/34-convenience-apis.md)
 - Enforced in: [34](../spec/34-convenience-apis.md)
+
+<a id="maxrenderdimension"></a>
+
+### MaxRenderDimension
+
+The longest side in pixels of one rendered output page.
+
+- Unit: pixels per side
+- Preset values: Untrusted 16,384, Server (default) 32,768, TrustedDesktop 65,535
+- Actions: Clamp (default), Fail
+- Defined by: [25](../spec/25-raster-backend.md)
+- Enforced in: [25](../spec/25-raster-backend.md)
+
+<a id="maxrasterlayerdepth"></a>
+
+### MaxRasterLayerDepth
+
+The deepest nesting of layers and sub-lists that the rasterizer draws with their own surfaces and effects; deeper ones are drawn directly into their parent.
+
+- Unit: levels
+- Preset values: Untrusted 32, Server (default) 64, TrustedDesktop 128
+- Actions: Clamp
+- Defined by: [25](../spec/25-raster-backend.md)
+- Enforced in: [25](../spec/25-raster-backend.md)
+
+<a id="maxrasterlayerpixels"></a>
+
+### MaxRasterLayerPixels
+
+The most pixels that all live layer surfaces of one render may have together; a layer that would exceed it is drawn directly into its parent.
+
+- Unit: pixels per render
+- Preset values: Untrusted 256 Mi, Server (default) 1 Gi, TrustedDesktop 4 Gi
+- Actions: Clamp
+- Defined by: [25](../spec/25-raster-backend.md)
+- Enforced in: [25](../spec/25-raster-backend.md)
+
+<a id="maxeffectradiuspoints"></a>
+
+### MaxEffectRadiusPoints
+
+The largest blur, glow or shadow radius in points; a larger radius is clamped to it.
+
+- Unit: points
+- Preset values: Untrusted 250, Server (default) 500, TrustedDesktop 1,000
+- Actions: Clamp
+- Defined by: [25](../spec/25-raster-backend.md)
+- Enforced in: [25](../spec/25-raster-backend.md)

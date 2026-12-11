@@ -722,6 +722,10 @@ Limits registered by other chapters in their section 8 are part of the same cata
 | MaxDisplayListResourcesPerKind | resources per kind | 10,000 | 100,000 | 1,000,000 | Fail | 03 |
 | MaxSubListDepth | levels | 16 | 32 | 64 | Fail | 03 |
 | MaxPerSlideOutputs | outputs | equals MaxSlides | equals MaxSlides | equals MaxSlides | Fail | 34 |
+| MaxRenderDimension | pixels per side | 16,384 | 32,768 | 65,535 | Clamp/Fail | 25 |
+| MaxRasterLayerDepth | levels | 32 | 64 | 128 | Clamp | 25 |
+| MaxRasterLayerPixels | pixels per render | 256 Mi | 1 Gi | 4 Gi | Clamp | 25 |
+| MaxEffectRadiusPoints | points | 250 | 500 | 1,000 | Clamp | 25 |
 
 ### 8.2 Diagnostic codes owned by this chapter
 

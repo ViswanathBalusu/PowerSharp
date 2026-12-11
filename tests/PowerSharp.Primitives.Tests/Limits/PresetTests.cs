@@ -20,7 +20,7 @@ namespace PowerSharp.Primitives.Tests.Limits;
 [TestCategory(TestCategories.Unit)]
 public sealed partial class PresetTests
 {
-    private static readonly string[] s_switchable = ["MaxImagePixels", "MaxImageDimension", "MaxRenderPixels"];
+    private static readonly string[] s_switchable = ["MaxImagePixels", "MaxImageDimension", "MaxRenderPixels", "MaxRenderDimension"];
 
     private static readonly string[] s_sortedOverrides = ["MaxImageDimension", "MaxImagePixels", "MaxRenderPixels"];
 

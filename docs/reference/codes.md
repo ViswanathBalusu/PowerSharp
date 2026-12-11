@@ -9443,7 +9443,9 @@ Requirements: FR-SCN-523
 
 Diagnostic, severity warning, category Limits, since 1.0.0
 
-Message: `Output side above MaxRenderDimension scaled down (pixel-count limits use PS0511 of chapter 05).`
+Message: `The output size {requested} pixels exceeds {limit} ({configured}); it was scaled down to {used} pixels.`
+
+Arguments: `requested`, `limit`, `configured`, `used`
 
 Remediation: _not written yet_
 

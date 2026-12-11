@@ -429,7 +429,7 @@ Compute the luminance histogram of the page. When fewer than 10% of the pixels h
 
 | Code | Name | Severity | Meaning |
 |---|---|---|---|
-| PS2501 | RenderDimensionReduced | warning | Output side above `MaxRenderDimension` scaled down (pixel-count limits use PS0511 of chapter 05) |
+| PS2501 | RenderDimensionReduced | warning | Output size above `MaxRenderDimension`, or above `MaxRenderPixels` when its action is `Clamp`, scaled down uniformly; the message gives the requested and the used size (with the `Fail` action a limit is exceeded with PS0511 of chapter 05) |
 | PS2502 | RasterLayerLimitReached | warning | Layer or effect limit reached; layer flattened or radius clamped |
 | PS2503 | NonFiniteGeometrySkipped | warning | Non-finite geometry skipped |
 | PS2504 | ImageMaterializationFailed | warning | Image materialization failed; placeholder drawn |

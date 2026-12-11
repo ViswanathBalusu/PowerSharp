@@ -5325,7 +5325,7 @@
       "chapter": 25,
       "severity": "warning",
       "category": "Limits",
-      "message": "Output side above MaxRenderDimension scaled down (pixel-count limits use PS0511 of chapter 05).",
+      "message": "The output size {requested} pixels exceeds {limit} ({configured}); it was scaled down to {used} pixels.",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2501"

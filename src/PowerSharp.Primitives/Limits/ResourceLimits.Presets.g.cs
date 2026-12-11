@@ -80,6 +80,10 @@ public sealed partial record ResourceLimits
         MaxDisplayListPathPoints = 1_000_000L,
         MaxDisplayListResourcesPerKind = 10_000L,
         MaxSubListDepth = 16,
+        MaxRenderDimension = 16_384,
+        MaxRasterLayerDepth = 32,
+        MaxRasterLayerPixels = 268_435_456L,
+        MaxEffectRadiusPoints = 250.0D,
     };
 
     /// <summary>
@@ -157,6 +161,10 @@ public sealed partial record ResourceLimits
         MaxDisplayListPathPoints = 100_000_000L,
         MaxDisplayListResourcesPerKind = 1_000_000L,
         MaxSubListDepth = 64,
+        MaxRenderDimension = 65_535,
+        MaxRasterLayerDepth = 128,
+        MaxRasterLayerPixels = 4_294_967_296L,
+        MaxEffectRadiusPoints = 1_000.0D,
     };
 
     /// <summary>The bit of an action rule that is set when the action <see cref="LimitAction.Fail"/> is allowed.</summary>
@@ -235,11 +243,12 @@ public sealed partial record ResourceLimits
         "MaxDisplayListCommands" or "MaxDisplayListPathPoints" or "MaxDisplayListResourcesPerKind" or
         "MaxSubListDepth" or "MaxPerSlideOutputs" =>
             AllowsFail,
-        "MaxImagePixels" or "MaxImageDimension" =>
+        "MaxImagePixels" or "MaxImageDimension" or "MaxRenderDimension" =>
             AllowsFail | AllowsClamp | DefaultsToClamp,
         "MaxRenderPixels" =>
             AllowsFail | AllowsClamp,
-        "MaxRasterIslandPixels" =>
+        "MaxRasterIslandPixels" or "MaxRasterLayerDepth" or "MaxRasterLayerPixels" or
+        "MaxEffectRadiusPoints" =>
             AllowsClamp | DefaultsToClamp,
         _ => -1,
     };

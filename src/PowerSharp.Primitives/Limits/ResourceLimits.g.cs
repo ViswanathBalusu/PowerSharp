@@ -458,6 +458,34 @@ public sealed partial record ResourceLimits
         init => _maxPerSlideOutputs = value;
     }
 
+    /// <summary>Gets the longest side in pixels of one rendered output page.</summary>
+    /// <remarks>
+    /// Unit: pixels per side. Preset values: Untrusted 16,384, Server (default) 32,768, TrustedDesktop 65,535. Actions: Clamp (default), Fail.
+    /// Defined by chapter 25; enforced in chapter 25.
+    /// </remarks>
+    public int MaxRenderDimension { get; init; } = 32_768;
+
+    /// <summary>Gets the deepest nesting of layers and sub-lists that the rasterizer draws with their own surfaces and effects; deeper ones are drawn directly into their parent.</summary>
+    /// <remarks>
+    /// Unit: levels. Preset values: Untrusted 32, Server (default) 64, TrustedDesktop 128. Actions: Clamp.
+    /// Defined by chapter 25; enforced in chapter 25.
+    /// </remarks>
+    public int MaxRasterLayerDepth { get; init; } = 64;
+
+    /// <summary>Gets the most pixels that all live layer surfaces of one render may have together; a layer that would exceed it is drawn directly into its parent.</summary>
+    /// <remarks>
+    /// Unit: pixels per render. Preset values: Untrusted 256 Mi, Server (default) 1 Gi, TrustedDesktop 4 Gi. Actions: Clamp.
+    /// Defined by chapter 25; enforced in chapter 25.
+    /// </remarks>
+    public long MaxRasterLayerPixels { get; init; } = 1_073_741_824L;
+
+    /// <summary>Gets the largest blur, glow or shadow radius in points; a larger radius is clamped to it.</summary>
+    /// <remarks>
+    /// Unit: points. Preset values: Untrusted 250, Server (default) 500, TrustedDesktop 1,000. Actions: Clamp.
+    /// Defined by chapter 25; enforced in chapter 25.
+    /// </remarks>
+    public double MaxEffectRadiusPoints { get; init; } = 500.0D;
+
     /// <summary>
     /// Gets the value of one limit by its identifier, in the unit of the limit (uniform access for tooling, diagnostics and
     /// budgets). A ratio is rounded down, a duration is given in milliseconds, rounded up, and a duration
@@ -531,6 +559,10 @@ public sealed partial record ResourceLimits
         "MaxDisplayListResourcesPerKind" => MaxDisplayListResourcesPerKind,
         "MaxSubListDepth" => MaxSubListDepth,
         "MaxPerSlideOutputs" => MaxPerSlideOutputs,
+        "MaxRenderDimension" => MaxRenderDimension,
+        "MaxRasterLayerDepth" => MaxRasterLayerDepth,
+        "MaxRasterLayerPixels" => MaxRasterLayerPixels,
+        "MaxEffectRadiusPoints" => ToLong(MaxEffectRadiusPoints),
         _ => throw new ArgumentException(string.Create(CultureInfo.InvariantCulture, $"'{id.Name}' is not the name of a limit."), nameof(id)),
     };
 
@@ -599,5 +631,9 @@ public sealed partial record ResourceLimits
         RequirePositive(MaxDisplayListResourcesPerKind, nameof(MaxDisplayListResourcesPerKind));
         RequirePositive(MaxSubListDepth, nameof(MaxSubListDepth));
         RequirePositive(MaxPerSlideOutputs, nameof(MaxPerSlideOutputs));
+        RequirePositive(MaxRenderDimension, nameof(MaxRenderDimension));
+        RequirePositive(MaxRasterLayerDepth, nameof(MaxRasterLayerDepth));
+        RequirePositive(MaxRasterLayerPixels, nameof(MaxRasterLayerPixels));
+        RequirePositive(MaxEffectRadiusPoints, nameof(MaxEffectRadiusPoints));
     }
 }

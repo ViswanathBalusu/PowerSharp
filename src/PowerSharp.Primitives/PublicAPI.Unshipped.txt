@@ -2907,3 +2907,15 @@ static PowerSharp.Primitives.Fonts.FontSources.operator !=(PowerSharp.Primitives
 static PowerSharp.Primitives.Fonts.FontSources.operator ==(PowerSharp.Primitives.Fonts.FontSources? left, PowerSharp.Primitives.Fonts.FontSources? right) -> bool
 static PowerSharp.Primitives.Fonts.FontSubstitutionRule.operator !=(PowerSharp.Primitives.Fonts.FontSubstitutionRule? left, PowerSharp.Primitives.Fonts.FontSubstitutionRule? right) -> bool
 static PowerSharp.Primitives.Fonts.FontSubstitutionRule.operator ==(PowerSharp.Primitives.Fonts.FontSubstitutionRule? left, PowerSharp.Primitives.Fonts.FontSubstitutionRule? right) -> bool
+PowerSharp.Primitives.Limits.ResourceLimits.MaxEffectRadiusPoints.get -> double
+PowerSharp.Primitives.Limits.ResourceLimits.MaxEffectRadiusPoints.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxRasterLayerDepth.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MaxRasterLayerDepth.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxRasterLayerPixels.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxRasterLayerPixels.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxRenderDimension.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MaxRenderDimension.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxEffectRadiusPoints -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxRasterLayerDepth -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxRasterLayerPixels -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxRenderDimension -> PowerSharp.Primitives.Limits.LimitId

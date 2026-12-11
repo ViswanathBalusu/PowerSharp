@@ -204,6 +204,18 @@ public static class LimitIds
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxPerSlideOutputs"/>.</summary>
     public static readonly LimitId MaxPerSlideOutputs = new("MaxPerSlideOutputs");
 
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxRenderDimension"/>.</summary>
+    public static readonly LimitId MaxRenderDimension = new("MaxRenderDimension");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxRasterLayerDepth"/>.</summary>
+    public static readonly LimitId MaxRasterLayerDepth = new("MaxRasterLayerDepth");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxRasterLayerPixels"/>.</summary>
+    public static readonly LimitId MaxRasterLayerPixels = new("MaxRasterLayerPixels");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxEffectRadiusPoints"/>.</summary>
+    public static readonly LimitId MaxEffectRadiusPoints = new("MaxEffectRadiusPoints");
+
     /// <summary>Gets the identifiers of all limits, in the order of the catalog.</summary>
     public static IReadOnlyList<LimitId> All { get; } = Array.AsReadOnly<LimitId>(
     [
@@ -270,5 +282,9 @@ public static class LimitIds
         MaxDisplayListResourcesPerKind,
         MaxSubListDepth,
         MaxPerSlideOutputs,
+        MaxRenderDimension,
+        MaxRasterLayerDepth,
+        MaxRasterLayerPixels,
+        MaxEffectRadiusPoints,
     ]);
 }

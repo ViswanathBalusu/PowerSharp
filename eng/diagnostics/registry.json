@@ -7166,7 +7166,7 @@
       "chapter": 25,
       "severity": "warning",
       "category": "Limits",
-      "message": "Output side above MaxRenderDimension scaled down (pixel-count limits use PS0511 of chapter 05).",
+      "message": "The output size {requested} pixels exceeds {limit} ({configured}); it was scaled down to {used} pixels.",
       "remediation": "",
       "status": "active",
       "since": "1.0.0",

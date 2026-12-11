@@ -624,13 +624,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("An element could not be emitted because of an internal error; the element was skipped."),
         "ps2414");
 
-    /// <summary>PS2501 warning: Output side above MaxRenderDimension scaled down (pixel-count limits use PS0511 of chapter 05).</summary>
+    /// <summary>PS2501 warning: The output size {requested} pixels exceeds {limit} ({configured}); it was scaled down to {used} pixels.</summary>
     public static readonly DiagnosticDescriptor RenderDimensionReduced = new(
         DiagnosticCode.Parse("PS2501"),
         "RenderDimensionReduced",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
-        CompositeFormatTemplate.Parse("Output side above MaxRenderDimension scaled down (pixel-count limits use PS0511 of chapter 05)."),
+        CompositeFormatTemplate.Parse("The output size {requested} pixels exceeds {limit} ({configured}); it was scaled down to {used} pixels."),
         "ps2501");
 
     /// <summary>PS2502 warning: Layer or effect limit reached; layer flattened or radius clamped.</summary>
