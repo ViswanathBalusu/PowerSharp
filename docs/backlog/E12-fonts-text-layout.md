@@ -98,7 +98,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.01.07 — GDEF, GSUB, GPOS and MATH structures
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: L
 - Depends on: T12.01.01
 - Spec: FR-LYT-018, FR-LYT-019, FR-LYT-021
