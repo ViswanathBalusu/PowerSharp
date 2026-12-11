@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Threading;
 using PowerSharp.Shapes;
 
 namespace PowerSharp;
@@ -23,7 +24,7 @@ namespace PowerSharp;
 /// exactly one; assigning the current value changes nothing.
 /// </para>
 /// <para>
-/// The other members of a page listed in spec 07 section 3.4 are added by the epics that own their content: the background (chapter 10, T10.01.08), <c>CustomData</c> (T07.05.07),
+/// The other members of a page listed in spec 07 section 3.4 are added by the epics that own their content: the background (chapter 10, T10.01.08),
 /// the controls (chapter 15, T15.09.01), <c>GetTitle</c> (FR-DOM-007, after the
 /// shape tree exists) and <c>GetEffectiveTheme</c> (chapter 08, T08.02.03).
 /// </para>
@@ -34,6 +35,9 @@ public abstract class SlideBase : ModelNode
     private string? _name;
     private uint? _creationId;
     private uint _pageId;
+
+    // Created on first use; published with a compare-and-swap so that concurrent readers of an unmodified page see one instance.
+    private CustomData? _customData;
 
     /// <summary>Initializes a detached page that belongs to <paramref name="presentation"/>.</summary>
     /// <param name="presentation">The presentation the page is created for; the page can only ever be attached to it.</param>
@@ -53,6 +57,15 @@ public abstract class SlideBase : ModelNode
     /// and never replaced (FR-SHP-001).
     /// </summary>
     public ShapeTree Shapes { get; }
+
+    /// <summary>
+    /// Gets the customer data of the page: the custom XML parts it refers to and its tags (<c>p:custDataLst</c> of <c>p:cSld</c>,
+    /// FR-DOM-203). Never <see langword="null"/>; the page owns them for its whole life and creates them when they are first read.
+    /// </summary>
+    public CustomData CustomData => Volatile.Read(ref _customData) ?? CreateCustomData();
+
+    /// <summary>Gets the customer data of the page if they were created, without creating them: a save of an untouched page creates none.</summary>
+    internal CustomData? ExistingCustomData => Volatile.Read(ref _customData);
 
     /// <summary>
     /// Gets the query over the hyperlinks of the page: the click and hover actions of its shapes and the hyperlinks of their text
@@ -165,5 +178,13 @@ public abstract class SlideBase : ModelNode
                 "Cannot attach " + DiagnosticName + " to this presentation: it belongs to another presentation. "
                 + "Copy it with the target presentation's Importer instead.");
         }
+    }
+
+    // Creating a child the page holds for its whole life is not a mutation, so it records nothing; the customer data refer to the
+    // custom XML parts of the home presentation, which a page that is not attached has too.
+    private CustomData CreateCustomData()
+    {
+        CustomData created = Adopt(new CustomData(HomePresentation));
+        return Interlocked.CompareExchange(ref _customData, created, null) ?? created;
     }
 }

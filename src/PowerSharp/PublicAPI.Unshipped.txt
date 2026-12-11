@@ -5810,3 +5810,39 @@ static PowerSharp.Security.EncryptionInfo.operator !=(PowerSharp.Security.Encryp
 static PowerSharp.Security.EncryptionInfo.operator ==(PowerSharp.Security.EncryptionInfo? left, PowerSharp.Security.EncryptionInfo? right) -> bool
 static PowerSharp.Security.EncryptionSettings.operator !=(PowerSharp.Security.EncryptionSettings? left, PowerSharp.Security.EncryptionSettings? right) -> bool
 static PowerSharp.Security.EncryptionSettings.operator ==(PowerSharp.Security.EncryptionSettings? left, PowerSharp.Security.EncryptionSettings? right) -> bool
+PowerSharp.CustomData
+PowerSharp.CustomData.AddPart(PowerSharp.CustomXmlPart! part) -> void
+PowerSharp.CustomData.Parts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.CustomXmlPart!>!
+PowerSharp.CustomData.RemovePart(PowerSharp.CustomXmlPart! part) -> bool
+PowerSharp.CustomData.Tags.get -> PowerSharp.TagCollection!
+PowerSharp.Presentation.CustomData.get -> PowerSharp.CustomData!
+PowerSharp.SlideBase.CustomData.get -> PowerSharp.CustomData!
+PowerSharp.Tag
+PowerSharp.Tag.Deconstruct(out string! Name, out string! Value) -> void
+PowerSharp.Tag.Equals(PowerSharp.Tag other) -> bool
+PowerSharp.Tag.Name.get -> string!
+PowerSharp.Tag.Name.init -> void
+PowerSharp.Tag.Tag() -> void
+PowerSharp.Tag.Tag(string! Name, string! Value) -> void
+PowerSharp.Tag.Value.get -> string!
+PowerSharp.Tag.Value.init -> void
+PowerSharp.TagCollection
+PowerSharp.TagCollection.Add(PowerSharp.Tag tag) -> void
+PowerSharp.TagCollection.Add(string! name, string! value) -> void
+PowerSharp.TagCollection.Clear() -> void
+PowerSharp.TagCollection.Contains(string! name) -> bool
+PowerSharp.TagCollection.Count.get -> int
+PowerSharp.TagCollection.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Tag>!
+PowerSharp.TagCollection.IndexOf(string! name) -> int
+PowerSharp.TagCollection.Remove(string! name) -> bool
+PowerSharp.TagCollection.RemoveAt(int index) -> void
+PowerSharp.TagCollection.TryGetValue(string! name, out string? value) -> bool
+PowerSharp.TagCollection.this[int index].get -> PowerSharp.Tag
+PowerSharp.TagCollection.this[string! name].get -> string!
+PowerSharp.TagCollection.this[string! name].set -> void
+const PowerSharp.TagCollection.MaxNameLength = 255 -> int
+override PowerSharp.Tag.GetHashCode() -> int
+static PowerSharp.Tag.operator !=(PowerSharp.Tag left, PowerSharp.Tag right) -> bool
+static PowerSharp.Tag.operator ==(PowerSharp.Tag left, PowerSharp.Tag right) -> bool
+~override PowerSharp.Tag.Equals(object obj) -> bool
+~override PowerSharp.Tag.ToString() -> string
