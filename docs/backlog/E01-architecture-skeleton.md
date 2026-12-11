@@ -88,7 +88,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.02.01 — Layering test
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T01.01.02
 - Spec: IR-ARC-002, TR-ARC-001

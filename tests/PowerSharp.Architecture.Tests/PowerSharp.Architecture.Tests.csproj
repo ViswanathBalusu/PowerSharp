@@ -1,0 +1,29 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    Architecture tests (T01.02.01, IR-ARC-002): the layering test reads eng/layering.json and compares it with the
+    project files under src/ and with the AssemblyRef tables of the compiled assemblies. MSTest.Sdk is pinned in global.json.
+
+    Every project under src/ is built before this project runs (a project reference with ReferenceOutputAssembly=false
+    orders the build and adds nothing to the compilation), and the target below writes the paths of the compiled
+    assemblies to layering-assemblies.txt next to the test assembly. The glob means a new project under src/ is
+    checked without editing this file; layering.json must then list it, or the test fails.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Architecture.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+    <PowerSharpSourceProject Include="..\..\src\*\*.csproj" />
+    <ProjectReference Include="@(PowerSharpSourceProject)" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <Target Name="PowerSharpWriteCompiledAssemblyList" AfterTargets="CopyFilesToOutputDirectory" DependsOnTargets="ResolveProjectReferences">
+    <MSBuild Projects="@(PowerSharpSourceProject)" Targets="GetTargetPath" BuildInParallel="false">
+      <Output TaskParameter="TargetOutputs" ItemName="_PowerSharpCompiledAssembly" />
+    </MSBuild>
+    <WriteLinesToFile File="$(OutDir)layering-assemblies.txt" Lines="@(_PowerSharpCompiledAssembly->'%(FullPath)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
+</Project>
