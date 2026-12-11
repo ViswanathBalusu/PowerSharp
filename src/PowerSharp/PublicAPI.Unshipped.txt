@@ -3643,7 +3643,6 @@ virtual PowerSharp.Animation.Formulas.FormulaNode.PrintMembers(System.Text.Strin
 ~override PowerSharp.Animation.MotionPathParseError.Equals(object obj) -> bool
 ~override PowerSharp.Animation.MotionPathParseError.ToString() -> string
 ~override PowerSharp.Animation.SlidePoint.Equals(object obj) -> bool
-~override PowerSharp.Animation.SlidePoint.ToString() -> string
 PowerSharp.PlaceholderBinding
 PowerSharp.PlaceholderBinding.Candidates.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>!
 PowerSharp.PlaceholderBinding.Counterpart.get -> PowerSharp.SlideBase?
