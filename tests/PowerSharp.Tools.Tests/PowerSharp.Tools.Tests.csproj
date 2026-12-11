@@ -44,6 +44,7 @@
     <Compile Include="..\..\tools\CodeRegistry\RegistryModel.cs" Link="CodeRegistry\RegistryModel.cs" />
     <Compile Include="..\..\tools\CodeRegistry\RegistryGenerator.cs" Link="CodeRegistry\RegistryGenerator.cs" />
     <Compile Include="..\..\tools\CodeRegistry\Validate.cs" Link="CodeRegistry\Validate.cs" />
+    <Compile Include="..\..\tools\CodeRegistry\SpecScan.cs" Link="CodeRegistry\SpecScan.cs" />
     <Compile Include="..\..\tools\CodeRegistry\CodeRegistryTool.cs" Link="CodeRegistry\CodeRegistryTool.cs" />
   </ItemGroup>
 

@@ -44,10 +44,10 @@ public sealed class CodeRegistryValidationTests
         |---|---|---|---|
         | PS0101 | ConcurrentMutation | error | A presentation was mutated from two threads. |
 
-        Ranges such as PS04xx and PSA04xx are placeholders, and a code in prose (PS9999) is not a table row.
+        Ranges such as PS04xx and PSA04xx are placeholders, and a registered code in prose (PS0101) is not a table row.
 
         ```text
-        | PS9998 | InFence | error | Not a table. |
+        | PS0101 | InFence | error | Not a table. |
         ```
         """;
 
@@ -303,7 +303,7 @@ public sealed class CodeRegistryValidationTests
         CliOutput result = tree.Validate();
 
         Assert.AreEqual(0, result.ExitCode, result.Error);
-        Assert.IsFalse(result.Error.Contains("PS9998", StringComparison.Ordinal) || result.Error.Contains("PS9999", StringComparison.Ordinal) || result.Error.Contains("PS04xx", StringComparison.Ordinal));
+        Assert.IsFalse(result.Error.Contains("InFence", StringComparison.Ordinal) || result.Error.Contains("PS04xx", StringComparison.Ordinal));
         StringAssert.Contains(result.Output, "5 spec code table rows compared");
     }
 

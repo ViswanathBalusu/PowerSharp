@@ -36,6 +36,7 @@ internal sealed class ValidationResult
 /// <item><description>no code of the previous registry (<c>--previous</c>, the file as it is on the main branch) is missing or came back to life (<see cref="RemovedCode"/>);</description></item>
 /// <item><description>the generated files are what <c>generate</c> would write (<see cref="Stale"/>);</description></item>
 /// <item><description>the code tables of <c>docs/spec/*.md</c> agree with the registry in code, owning chapter, name and severity (<see cref="SpecTable"/>);</description></item>
+/// <item><description>every code that any chapter of <c>docs/spec</c> mentions is registered once and for the chapter whose block holds it (FR-DIA-090; <see cref="SpecScan"/>);</description></item>
 /// <item><description>the sources under <c>src</c> raise only registered codes, and pass exactly the placeholders of the template (<see cref="UnregisteredRaise"/>, <see cref="RaiseArguments"/>).</description></item>
 /// </list>
 /// The raise-site rules read the sources with a small C# tokenizer, not a compiler, and know two kinds of raise site. A string
@@ -107,6 +108,7 @@ internal static class RegistryValidator
 
         CheckGeneratedFiles(root, text, registryIsValid, result);
         CheckSpecTables(root, registry, result);
+        CheckSpecMentions(root, registry, result);
         CheckRaiseSites(root, registry, result);
         return result;
     }
@@ -343,6 +345,27 @@ internal static class RegistryValidator
 
         int inProse = registry.Codes.Count(c => c.Chapter is int chapter && tabled.TryGetValue(chapter, out HashSet<string>? inFile) && !inFile.Contains(c.Code));
         result.Notes.Add(Format($"{rows} spec code table rows compared; {inProse} registered codes are defined outside a code table (prose or lists) and were not compared."));
+    }
+
+    private static void CheckSpecMentions(string root, RawRegistry registry, ValidationResult result)
+    {
+        string spec = Path.Combine(root, "docs", "spec");
+        if (!Directory.Exists(spec))
+        {
+            result.Notes.Add("The spec was not scanned for codes: docs/spec does not exist.");
+            return;
+        }
+
+        SpecScanEntry[] entries = [.. registry.Codes.Select(c => new SpecScanEntry(c.Code, c.Chapter, !string.Equals(c.Status, "retired", StringComparison.Ordinal)))];
+        var owners = new Dictionary<string, int?>(StringComparer.Ordinal);
+        foreach (RawBlock block in registry.Blocks.Values)
+        {
+            owners[block.Key] = block.Chapter;
+        }
+
+        SpecScanResult scan = SpecScan.Scan(spec, entries, owners);
+        result.Findings.AddRange(scan.Findings);
+        result.Notes.AddRange(scan.Notes);
     }
 
     /// <summary>Reads the table rows whose first cell is a code. A table with a header whose first cell is "Code" also yields its Name and Severity cells.</summary>

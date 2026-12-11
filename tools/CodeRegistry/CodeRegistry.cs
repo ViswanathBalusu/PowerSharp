@@ -30,6 +30,8 @@
 // then exits 1. It fails on malformed codes, duplicate codes and names, codes outside the blocks of their chapter, codes of the previous
 // registry that are gone or reused, stale generated files, spec code tables (docs/spec/*.md) that differ from the registry, raise sites in
 // src that use an unregistered code or descriptor, and raise sites that pass other arguments than the placeholders of the message template.
+// It also scans every docs/spec/*.md file for PS, PSA and PSL codes (T05.01.08, FR-DIA-090) and fails for each code that is not registered,
+// is registered twice, or is registered for another chapter than the one whose block holds it; SpecScan.cs describes what it allows.
 // --previous <path> is the registry as it is on the main branch; CI writes it with `git show origin/main:eng/diagnostics/registry.json`
 // (the tool itself starts no process). Without it the removed-code rule is skipped and says so. The header of Validate.cs describes what
 // the raise-site rules recognise.
@@ -42,6 +44,7 @@
 #:include RegistryModel.cs
 #:include RegistryGenerator.cs
 #:include Validate.cs
+#:include SpecScan.cs
 #:include CodeRegistryTool.cs
 using System;
 using PowerSharp.CodeRegistry;

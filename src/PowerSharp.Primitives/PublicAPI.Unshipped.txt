@@ -555,6 +555,10 @@ PowerSharp.Primitives.Diagnostics.DiagnosticsReporter
 PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.AbortDiagnostic.get -> PowerSharp.Primitives.Diagnostics.Diagnostic?
 PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.Complete() -> PowerSharp.Primitives.Diagnostics.DiagnosticSummary!
 PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.DiagnosticsReporter(PowerSharp.Primitives.Diagnostics.IDiagnosticsSink! sink, PowerSharp.Primitives.Diagnostics.DiagnosticSeverity minimumSeverity = PowerSharp.Primitives.Diagnostics.DiagnosticSeverity.Info, int maxPerCode = 100, int maxTotal = 10000, System.Collections.Generic.IEnumerable<PowerSharp.Primitives.Diagnostics.DiagnosticCode>? suppressed = null, System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<PowerSharp.Primitives.Diagnostics.DiagnosticCode, PowerSharp.Primitives.Diagnostics.DiagnosticSeverity>>? severityOverrides = null, PowerSharp.Primitives.Diagnostics.DiagnosticSeverity? abortAt = null) -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.EmitTelemetry.get -> bool
+PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.EmitTelemetry.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.IncludeMessagesInTelemetry.get -> bool
+PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.IncludeMessagesInTelemetry.init -> void
 PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.IsAborted.get -> bool
 PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.IsEnabled(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, PowerSharp.Primitives.Diagnostics.DiagnosticSeverity severity) -> bool
 PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.IsEnabled(PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor! descriptor) -> bool
@@ -565,6 +569,7 @@ PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.ReportAndThrow(PowerSharp.
 PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.ReportAndThrow(PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor! descriptor, PowerSharp.Primitives.Diagnostics.PowerSharpException! exception, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null, System.ReadOnlySpan<System.Collections.Generic.KeyValuePair<string!, string!>> arguments = default(System.ReadOnlySpan<System.Collections.Generic.KeyValuePair<string!, string!>>), string? elementRef = null) -> void
 PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.ThrowIfAborted() -> void
 PowerSharp.Primitives.Diagnostics.DiagnosticsSinks
+PowerSharp.Primitives.Diagnostics.DiagnosticsTelemetry
 PowerSharp.Primitives.Diagnostics.EncryptedDocumentException
 PowerSharp.Primitives.Diagnostics.EncryptedDocumentException.EncryptedDocumentException(string! message) -> void
 PowerSharp.Primitives.Diagnostics.EncryptedDocumentException.EncryptedDocumentException(string! message, System.Exception? innerException) -> void
@@ -1165,6 +1170,13 @@ const PowerSharp.Primitives.Colors.PresetColors.Count = 190 -> int
 const PowerSharp.Primitives.Diagnostics.CollectingDiagnosticsSink.DefaultCapacity = 10000 -> int
 const PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.DefaultMaxPerCode = 100 -> int
 const PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.DefaultMaxTotal = 10000 -> int
+const PowerSharp.Primitives.Diagnostics.DiagnosticsTelemetry.CategoryAttribute = "powersharp.diagnostic.category" -> string!
+const PowerSharp.Primitives.Diagnostics.DiagnosticsTelemetry.CodeAttribute = "powersharp.diagnostic.code" -> string!
+const PowerSharp.Primitives.Diagnostics.DiagnosticsTelemetry.CounterName = "powersharp.diagnostics" -> string!
+const PowerSharp.Primitives.Diagnostics.DiagnosticsTelemetry.EventName = "powersharp.diagnostic" -> string!
+const PowerSharp.Primitives.Diagnostics.DiagnosticsTelemetry.MessageAttribute = "powersharp.diagnostic.message" -> string!
+const PowerSharp.Primitives.Diagnostics.DiagnosticsTelemetry.PartAttribute = "powersharp.diagnostic.part" -> string!
+const PowerSharp.Primitives.Diagnostics.DiagnosticsTelemetry.SeverityAttribute = "powersharp.diagnostic.severity" -> string!
 const PowerSharp.Primitives.Diagnostics.MessageText.Ellipsis = "…" -> string!
 const PowerSharp.Primitives.Diagnostics.MessageText.MaxValueLength = 64 -> int
 const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.InstrumentNames.BlobSpills = "powersharp.blobs.spills" -> string!
@@ -1398,6 +1410,7 @@ static PowerSharp.Primitives.Diagnostics.DiagnosticsSinks.Escalating(PowerSharp.
 static PowerSharp.Primitives.Diagnostics.DiagnosticsSinks.Filter(PowerSharp.Primitives.Diagnostics.IDiagnosticsSink! inner, PowerSharp.Primitives.Diagnostics.DiagnosticSeverity minimum, System.Collections.Generic.IEnumerable<PowerSharp.Primitives.Diagnostics.DiagnosticCode>? exclude = null) -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink!
 static PowerSharp.Primitives.Diagnostics.DiagnosticsSinks.Null.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink!
 static PowerSharp.Primitives.Diagnostics.DiagnosticsSinks.TextWriter(System.IO.TextWriter! writer) -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink!
+static PowerSharp.Primitives.Diagnostics.DiagnosticsTelemetry.RecordException(System.Diagnostics.Activity? activity, System.Exception! exception, PowerSharp.Primitives.Diagnostics.DiagnosticCode? code = null, bool includeMessages = false) -> void
 static PowerSharp.Primitives.Diagnostics.MessageText.Escape(System.ReadOnlySpan<char> value) -> string!
 static PowerSharp.Primitives.Diagnostics.MessageText.Invariant<T>(T value) -> string!
 static PowerSharp.Primitives.Diagnostics.MessageText.Sanitize(System.ReadOnlySpan<char> value) -> string!

@@ -96,7 +96,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.01.07 — Diagnostics telemetry
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.01.03, T01.08.03
 - Spec: FR-DIA-070..073
@@ -106,7 +106,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.01.08 — Spec-wide code completeness test
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.01.06
 - Spec: FR-DIA-090, FR-DIA-086

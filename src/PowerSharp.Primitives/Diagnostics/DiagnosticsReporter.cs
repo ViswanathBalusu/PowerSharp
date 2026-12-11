@@ -27,10 +27,16 @@ namespace PowerSharp.Primitives.Diagnostics;
 /// <para>
 /// Raise sites ask <see cref="IsEnabled(DiagnosticDescriptor)"/> first and build arguments only when it answers
 /// <see langword="true"/> (FR-DIA-049). The check reads immutable configuration and one field, and allocates nothing; with the
-/// <see cref="DiagnosticsSinks.Null"/> sink and no <c>abortAt</c> it is <see langword="false"/> for every code, so such a raise
-/// site costs one branch. <see cref="Report(DiagnosticDescriptor, DiagnosticLocation?, ReadOnlySpan{KeyValuePair{string, string}}, string?, string?)"/>
+/// <see cref="DiagnosticsSinks.Null"/> sink, no <c>abortAt</c> and no telemetry listener it is <see langword="false"/> for every
+/// code, so such a raise site costs one branch. <see cref="Report(DiagnosticDescriptor, DiagnosticLocation?, ReadOnlySpan{KeyValuePair{string, string}}, string?, string?)"/>
 /// formats the message only when it is needed: for delivery, as the default de-duplication key, or as the first diagnostic of a
 /// code in the summary. Which severities the sink accepts is read once, when the reporter is created.
+/// </para>
+/// <para>
+/// Step 7 of the pipeline is telemetry (<see cref="DiagnosticsTelemetry"/>, FR-DIA-070 to FR-DIA-072): a delivered diagnostic is
+/// added as a span event to the current recorded activity and counted in <c>powersharp.diagnostics</c>, and a diagnostic that a cap
+/// left out is counted too. While a listener is attached, <see cref="IsEnabled(DiagnosticCode, DiagnosticSeverity)"/> also answers
+/// <see langword="true"/> for diagnostics that the sink declines, so that telemetry sees them; without a listener nothing changes.
 /// </para>
 /// <para>
 /// A sink that throws is disabled for the rest of the operation, which continues (FR-DIA-046); the failure is kept as a PS0503
@@ -63,6 +69,7 @@ public sealed partial class DiagnosticsReporter
     private readonly Dictionary<int, DiagnosticSeverity>? _overrides;
     private readonly bool _hasCodeRules;
     private readonly int _sinkSeverities;
+    private readonly int _deliverableSeverities;
 
     private readonly HashSet<DeduplicationKey> _delivered = [];
     private readonly Dictionary<DiagnosticCode, int> _deliveriesPerCode = [];
@@ -145,8 +152,22 @@ public sealed partial class DiagnosticsReporter
 
         _hasCodeRules = _suppressed is not null || _overrides is not null;
         _sinkSeverities = ReadSinkSeverities(sink);
+        _deliverableSeverities = ComputeDeliverableSeverities();
         _enabledSeverities = ComputeEnabledSeverities(_sinkSeverities);
     }
+
+    /// <summary>
+    /// Gets a value indicating whether the reporter emits diagnostics telemetry (FR-DIA-070, FR-DIA-071): a span event on the current
+    /// recorded activity for each delivered diagnostic, and the <c>powersharp.diagnostics</c> counter for delivered and capped
+    /// ones. The default is <see langword="true"/>; it costs nothing when no listener is attached (FR-DIA-072).
+    /// </summary>
+    public bool EmitTelemetry { get; init; } = true;
+
+    /// <summary>
+    /// Gets a value indicating whether the span events also carry the diagnostic message, which can quote document text
+    /// (FR-DIA-070, FR-DIA-072). The default is <see langword="false"/>: code, severity, category and part name only.
+    /// </summary>
+    public bool IncludeMessagesInTelemetry { get; init; }
 
     /// <summary>
     /// Gets a value indicating whether the operation was asked to abort: the sink answered <see cref="DiagnosticAction.Abort"/>, or a
@@ -166,7 +187,8 @@ public sealed partial class DiagnosticsReporter
     /// <summary>
     /// Tells whether a diagnostic with a code and severity would be delivered, so that a raise site can skip formatting its
     /// arguments (FR-DIA-049). The answer applies suppression, the severity override, the minimum severity, the severities the
-    /// sink accepts and <c>abortAt</c>; it does not consider de-duplication or caps. It allocates nothing.
+    /// sink accepts and <c>abortAt</c>, and counts a diagnostic as wanted while telemetry has a listener (<see cref="EmitTelemetry"/>);
+    /// it does not consider de-duplication or caps. It allocates nothing.
     /// </summary>
     /// <param name="code">The code the raise site is about to report.</param>
     /// <param name="severity">The severity the raise site is about to report, before any override.</param>
@@ -421,9 +443,30 @@ public sealed partial class DiagnosticsReporter
         return bits;
     }
 
+    private int ComputeDeliverableSeverities()
+    {
+        int bits = 0;
+        for (DiagnosticSeverity severity = DiagnosticSeverity.Info; severity <= DiagnosticSeverity.Error; severity++)
+        {
+            if (severity >= _minimumSeverity)
+            {
+                bits |= SeverityBit(severity);
+            }
+        }
+
+        return bits;
+    }
+
     private bool IsSeverityEnabled(DiagnosticSeverity severity)
     {
-        return (_enabledSeverities & SeverityBit(severity)) != 0;
+        int bit = SeverityBit(severity);
+        if ((_enabledSeverities & bit) != 0)
+        {
+            return true;
+        }
+
+        // A diagnostic that nobody else wants is still wanted while telemetry listens (FR-DIA-070, FR-DIA-071).
+        return (_deliverableSeverities & bit) != 0 && EmitTelemetry && DiagnosticsTelemetry.IsListening();
     }
 
     private bool IsEnabledWithCodeRules(DiagnosticCode code, DiagnosticSeverity severity)
@@ -466,6 +509,7 @@ public sealed partial class DiagnosticsReporter
                 ref long capped = ref CollectionsMarshal.GetValueRefOrAddDefault(_cappedPerCode, raised.Code, out _);
                 capped = AddSaturating(capped, raised.Occurrences);
                 Count(ref raised, dropped: true);
+                RecordCapped(ref raised);
                 return;
             }
 
@@ -473,6 +517,7 @@ public sealed partial class DiagnosticsReporter
             if (_deliveredTotal >= _maxTotal)
             {
                 Count(ref raised, dropped: true);
+                RecordCapped(ref raised);
                 if (!_limitReachedDelivered)
                 {
                     _limitReachedDelivered = true;
@@ -494,8 +539,8 @@ public sealed partial class DiagnosticsReporter
             Diagnostic diagnostic = raised.Build();
             Count(ref raised, dropped: false);
 
-            // Steps 7 and 8: telemetry (FR-DIA-070, FR-DIA-071; T05.01.07) and the sink.
-            Deliver(diagnostic);
+            // Steps 7 and 8: telemetry (FR-DIA-070, FR-DIA-071) and the sink.
+            Deliver(diagnostic, raised.Occurrences);
         }
     }
 
@@ -543,7 +588,7 @@ public sealed partial class DiagnosticsReporter
 
         Diagnostic diagnostic = raised.Build();
         Count(ref raised, dropped: false);
-        Deliver(diagnostic);
+        Deliver(diagnostic, 1);
     }
 
     private void Count(ref Raised raised, bool dropped)
@@ -567,8 +612,13 @@ public sealed partial class DiagnosticsReporter
     }
 
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A sink that throws is disabled and the operation continues (FR-DIA-046).")]
-    private void Deliver(Diagnostic diagnostic)
+    private void Deliver(Diagnostic diagnostic, long telemetryCount)
     {
+        if (EmitTelemetry)
+        {
+            DiagnosticsTelemetry.RecordDelivered(diagnostic, telemetryCount, IncludeMessagesInTelemetry);
+        }
+
         DiagnosticAction action = DiagnosticAction.Continue;
         if (!_sinkDisabled && (_sinkSeverities & SeverityBit(diagnostic.Severity)) != 0)
         {
@@ -606,6 +656,19 @@ public sealed partial class DiagnosticsReporter
             Message = descriptor.MessageTemplate.Format(arguments),
             Arguments = arguments,
         };
+
+        if (EmitTelemetry)
+        {
+            DiagnosticsTelemetry.RecordDelivered(SinkFailure, 1, IncludeMessagesInTelemetry);
+        }
+    }
+
+    private void RecordCapped(ref Raised raised)
+    {
+        if (EmitTelemetry)
+        {
+            DiagnosticsTelemetry.RecordCapped(raised.Code, raised.Severity, raised.Occurrences);
+        }
     }
 
     private DiagnosticSummary BuildSummary()
