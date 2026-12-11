@@ -86,7 +86,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.01.06 — Deterministic ZIP writer: buffered mode and Zip64
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: L
 - Depends on: T06.01.02, T01.07.02
 - Spec: FR-PKG-050..055, FR-PKG-057..059, FR-PKG-062, FR-PKG-065, FR-PKG-066, SR-PKG-012, SR-PKG-013

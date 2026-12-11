@@ -138,3 +138,56 @@ static PowerSharp.Packaging.Xml.SafeXmlReaderOptions.operator ==(PowerSharp.Pack
 static PowerSharp.Packaging.Xml.SafeXmlWriterOptions.Default.get -> PowerSharp.Packaging.Xml.SafeXmlWriterOptions!
 static PowerSharp.Packaging.Xml.SafeXmlWriterOptions.operator !=(PowerSharp.Packaging.Xml.SafeXmlWriterOptions? left, PowerSharp.Packaging.Xml.SafeXmlWriterOptions? right) -> bool
 static PowerSharp.Packaging.Xml.SafeXmlWriterOptions.operator ==(PowerSharp.Packaging.Xml.SafeXmlWriterOptions? left, PowerSharp.Packaging.Xml.SafeXmlWriterOptions? right) -> bool
+PowerSharp.Packaging.Zip.DeterministicZipWriter
+PowerSharp.Packaging.Zip.DeterministicZipWriter.BytesWritten.get -> long
+PowerSharp.Packaging.Zip.DeterministicZipWriter.CreateEntry(string! itemName, PowerSharp.Packaging.Zip.EntryCompression compression = PowerSharp.Packaging.Zip.EntryCompression.Default, string? contentTypeHint = null) -> System.IO.Stream!
+PowerSharp.Packaging.Zip.DeterministicZipWriter.DeterministicZipWriter(System.IO.Stream! output, PowerSharp.Packaging.Zip.ZipWriteOptions! options, PowerSharp.Primitives.Operations.OperationScope! scope) -> void
+PowerSharp.Packaging.Zip.DeterministicZipWriter.DeterministicZipWriter(System.IO.Stream! output, PowerSharp.Packaging.Zip.ZipWriteOptions! options, PowerSharp.Primitives.Operations.OperationScope! scope, PowerSharp.Primitives.Progress.ProgressScope? progress) -> void
+PowerSharp.Packaging.Zip.DeterministicZipWriter.Dispose() -> void
+PowerSharp.Packaging.Zip.DeterministicZipWriter.DisposeAsync() -> System.Threading.Tasks.ValueTask
+PowerSharp.Packaging.Zip.DeterministicZipWriter.EntryCount.get -> int
+PowerSharp.Packaging.Zip.DeterministicZipWriter.Finish() -> void
+PowerSharp.Packaging.Zip.DeterministicZipWriter.IsFinished.get -> bool
+PowerSharp.Packaging.Zip.DeterministicZipWriter.Options.get -> PowerSharp.Packaging.Zip.ZipWriteOptions!
+PowerSharp.Packaging.Zip.EntryCompression
+PowerSharp.Packaging.Zip.EntryCompression.Compress = 2 -> PowerSharp.Packaging.Zip.EntryCompression
+PowerSharp.Packaging.Zip.EntryCompression.Default = 0 -> PowerSharp.Packaging.Zip.EntryCompression
+PowerSharp.Packaging.Zip.EntryCompression.Store = 1 -> PowerSharp.Packaging.Zip.EntryCompression
+PowerSharp.Packaging.Zip.IncompressibleContentPolicy
+PowerSharp.Packaging.Zip.IncompressibleContentPolicy.Compress = 0 -> PowerSharp.Packaging.Zip.IncompressibleContentPolicy
+PowerSharp.Packaging.Zip.IncompressibleContentPolicy.Store = 1 -> PowerSharp.Packaging.Zip.IncompressibleContentPolicy
+PowerSharp.Packaging.Zip.Zip64Mode
+PowerSharp.Packaging.Zip.Zip64Mode.Always = 2 -> PowerSharp.Packaging.Zip.Zip64Mode
+PowerSharp.Packaging.Zip.Zip64Mode.IfNecessary = 1 -> PowerSharp.Packaging.Zip.Zip64Mode
+PowerSharp.Packaging.Zip.Zip64Mode.Never = 0 -> PowerSharp.Packaging.Zip.Zip64Mode
+PowerSharp.Packaging.Zip.ZipWriteMode
+PowerSharp.Packaging.Zip.ZipWriteMode.Buffered = 0 -> PowerSharp.Packaging.Zip.ZipWriteMode
+PowerSharp.Packaging.Zip.ZipWriteMode.Streaming = 1 -> PowerSharp.Packaging.Zip.ZipWriteMode
+PowerSharp.Packaging.Zip.ZipWriteOptions
+PowerSharp.Packaging.Zip.ZipWriteOptions.<Clone>$() -> PowerSharp.Packaging.Zip.ZipWriteOptions!
+PowerSharp.Packaging.Zip.ZipWriteOptions.CompressionLevel.get -> int
+PowerSharp.Packaging.Zip.ZipWriteOptions.CompressionLevel.init -> void
+PowerSharp.Packaging.Zip.ZipWriteOptions.EntryTimestamp.get -> System.DateTime
+PowerSharp.Packaging.Zip.ZipWriteOptions.EntryTimestamp.init -> void
+PowerSharp.Packaging.Zip.ZipWriteOptions.Equals(PowerSharp.Packaging.Zip.ZipWriteOptions? other) -> bool
+PowerSharp.Packaging.Zip.ZipWriteOptions.IncompressibleContent.get -> PowerSharp.Packaging.Zip.IncompressibleContentPolicy
+PowerSharp.Packaging.Zip.ZipWriteOptions.IncompressibleContent.init -> void
+PowerSharp.Packaging.Zip.ZipWriteOptions.Mode.get -> PowerSharp.Packaging.Zip.ZipWriteMode
+PowerSharp.Packaging.Zip.ZipWriteOptions.Mode.init -> void
+PowerSharp.Packaging.Zip.ZipWriteOptions.TemporaryStorage.get -> PowerSharp.Primitives.Blobs.BlobStoreOptions!
+PowerSharp.Packaging.Zip.ZipWriteOptions.TemporaryStorage.init -> void
+PowerSharp.Packaging.Zip.ZipWriteOptions.Validate() -> void
+PowerSharp.Packaging.Zip.ZipWriteOptions.Zip64.get -> PowerSharp.Packaging.Zip.Zip64Mode
+PowerSharp.Packaging.Zip.ZipWriteOptions.Zip64.init -> void
+PowerSharp.Packaging.Zip.ZipWriteOptions.ZipWriteOptions() -> void
+const PowerSharp.Packaging.Zip.ZipWriteOptions.DefaultCompressionLevel = 6 -> int
+const PowerSharp.Packaging.Zip.ZipWriteOptions.MaxCompressionLevel = 9 -> int
+const PowerSharp.Packaging.Zip.ZipWriteOptions.MinCompressionLevel = 0 -> int
+override PowerSharp.Packaging.Zip.ZipWriteOptions.Equals(object? obj) -> bool
+override PowerSharp.Packaging.Zip.ZipWriteOptions.GetHashCode() -> int
+override PowerSharp.Packaging.Zip.ZipWriteOptions.ToString() -> string!
+static PowerSharp.Packaging.Zip.ZipWriteOptions.Default.get -> PowerSharp.Packaging.Zip.ZipWriteOptions!
+static PowerSharp.Packaging.Zip.ZipWriteOptions.operator !=(PowerSharp.Packaging.Zip.ZipWriteOptions? left, PowerSharp.Packaging.Zip.ZipWriteOptions? right) -> bool
+static PowerSharp.Packaging.Zip.ZipWriteOptions.operator ==(PowerSharp.Packaging.Zip.ZipWriteOptions? left, PowerSharp.Packaging.Zip.ZipWriteOptions? right) -> bool
+static readonly PowerSharp.Packaging.Zip.ZipWriteOptions.MaxEntryTimestamp -> System.DateTime
+static readonly PowerSharp.Packaging.Zip.ZipWriteOptions.MinEntryTimestamp -> System.DateTime
