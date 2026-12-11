@@ -1,0 +1,16 @@
+psdl-text 1
+page Slide 3 "Slide 4"
+size 200 100
+background rgba(1 1 1 1)
+PushTransform [1 0 0 1 5 5]
+  path1 = M 0 0 L 50 0 L 50 50 L 0 50 Z
+  PushClip path1 NonZero antialias
+    path2 = M 10 10 L 30 10 L 30 30 L 10 30 Z
+    paint1 = Solid rgba(1 0 0 1)
+    FillPath path2 paint1 NonZero
+    path3 = M 1 1 L 4 1 L 4 4 L 1 4 Z
+    stroke1 = width 2
+    paint2 = Solid rgba(0 0 1 1)
+    StrokePath path3 stroke1 paint2
+  PopClip
+PopTransform

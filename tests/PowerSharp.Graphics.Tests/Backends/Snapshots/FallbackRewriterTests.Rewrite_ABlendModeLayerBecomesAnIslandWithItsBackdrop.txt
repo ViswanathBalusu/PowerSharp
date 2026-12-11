@@ -1,0 +1,4 @@
+page 200 100, sub-lists 0
+0 FillPath
+1 DrawImage island BlendModes background Backdrop commands 1+3 [PushLayer FillPath PopLayer] bounds 10.08 20.16 50.16 50.16 dpi 300 pixels 209x209
+2 FillPath

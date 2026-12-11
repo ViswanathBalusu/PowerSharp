@@ -622,7 +622,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.08.03 — Fallback rewrites
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: L
 - Depends on: T03.08.02, T03.08.04, T03.08.05, T03.07.06
 - Spec: FR-DLS-073, FR-DLS-070

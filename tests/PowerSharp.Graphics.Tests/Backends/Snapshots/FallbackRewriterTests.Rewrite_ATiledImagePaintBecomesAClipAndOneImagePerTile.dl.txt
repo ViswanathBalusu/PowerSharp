@@ -1,0 +1,14 @@
+psdl-text 1
+page Slide 0 ""
+size 200 100
+background none
+path1 = M 5 5 L 30 5 L 30 20 L 5 20 Z
+PushClip path1 NonZero antialias
+  img1 = Raster blob sha256:8b668b8994aa845107399994593d0ca831520be5257f005351a0ec13e97a39be format Png size 10 10 dpi 72 72
+  DrawImage img1 [10 0 0 10 5 5]
+  DrawImage img1 [-10 0 0 10 25 5]
+  DrawImage img1 [10 0 0 10 25 5]
+  DrawImage img1 [10 0 0 10 5 15]
+  DrawImage img1 [-10 0 0 10 25 15]
+  DrawImage img1 [10 0 0 10 25 15]
+PopClip

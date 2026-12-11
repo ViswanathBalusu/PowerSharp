@@ -1,0 +1,10 @@
+psdl-text 1
+page Slide 0 ""
+size 200 100
+background none
+path1 = M 10 10 L 30 10 L 30 30 L 10 30 Z
+paint1 = Solid rgba(1 0 0 1)
+FillPath path1 paint1 NonZero
+path2 = M 0 90 L 200 90 L 200 100 L 0 100 Z
+paint2 = Solid rgba(0 0 1 1)
+FillPath path2 paint2 NonZero

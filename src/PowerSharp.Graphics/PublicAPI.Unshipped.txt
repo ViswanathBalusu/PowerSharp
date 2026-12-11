@@ -1799,3 +1799,19 @@ PowerSharp.Graphics.Debug.DisplayListTextReader
 PowerSharp.Graphics.Debug.IFontFaceResolver
 PowerSharp.Graphics.Debug.IFontFaceResolver.Resolve(PowerSharp.Graphics.Text.FontFaceIdentity! identity) -> PowerSharp.Graphics.Text.IFontFaceRef?
 static PowerSharp.Graphics.Debug.DisplayListTextReader.Read(string! text, PowerSharp.Graphics.Debug.IFontFaceResolver? faceResolver = null, System.Func<string!, PowerSharp.Primitives.Blobs.BlobId?>? blobLookup = null, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics = null, PowerSharp.Primitives.Limits.ResourceLimits? limits = null) -> PowerSharp.Graphics.DisplayList!
+PowerSharp.Graphics.Backends.FallbackRewriter
+PowerSharp.Graphics.Backends.IslandImageResource
+PowerSharp.Graphics.Backends.IslandImageResource.Bounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Graphics.Backends.IslandImageResource.Capabilities.get -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.IslandImageResource.Dpi.get -> float
+PowerSharp.Graphics.Backends.IslandImageResource.PixelSize.get -> PowerSharp.Graphics.Geometry.Size2I
+PowerSharp.Graphics.Backends.IslandImageResource.Render(PowerSharp.Graphics.Backends.IRasterIslandRenderer! renderer, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Graphics.Backends.RasterIsland!
+PowerSharp.Graphics.Backends.IslandImageResource.Request.get -> PowerSharp.Graphics.Backends.IslandRequest!
+PowerSharp.Graphics.Backends.IslandImageResource.RequestedDpi.get -> float
+PowerSharp.Graphics.Backends.PlannerOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsReporter?
+PowerSharp.Graphics.Backends.PlannerOptions.Diagnostics.init -> void
+PowerSharp.Graphics.Backends.PlannerOptions.Limits.get -> PowerSharp.Primitives.Limits.ResourceLimits?
+PowerSharp.Graphics.Backends.PlannerOptions.Limits.init -> void
+const PowerSharp.Graphics.Backends.FallbackRewriter.MaxPatternTiles = 10000 -> int
+override PowerSharp.Graphics.Backends.IslandImageResource.ToString() -> string!
+static PowerSharp.Graphics.Backends.FallbackRewriter.Rewrite(PowerSharp.Graphics.Backends.FallbackPlan! plan, PowerSharp.Graphics.Backends.PlannerOptions? options = null) -> PowerSharp.Graphics.DisplayList!

@@ -1,0 +1,10 @@
+psdl-text 1
+page Slide 0 ""
+size 200 100
+background none
+path1 = M 10.5 40 L 15.5 40 L 15.5 33 L 10.5 33 Z M 16.5 40 L 21.5 40 L 21.5 33 L 16.5 33 Z
+paint1 = Solid rgba(1 0 0 1)
+FillPath path1 paint1 NonZero
+stroke1 = width 0.5
+paint2 = Solid rgba(0 0 1 1)
+StrokePath path1 stroke1 paint2

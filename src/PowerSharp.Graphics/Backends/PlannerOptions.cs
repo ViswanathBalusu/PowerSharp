@@ -2,6 +2,8 @@
 
 using System;
 using System.Globalization;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp.Graphics.Backends;
 
@@ -10,8 +12,8 @@ namespace PowerSharp.Graphics.Backends;
 /// (spec 03 section 5, FR-DLS-073, FR-DLS-075).
 /// </summary>
 /// <remarks>
-/// The planner of S03.08 adds its remaining inputs (the raster-island renderer and the diagnostics sink) to this type as the stories
-/// that need them land.
+/// The raster-island renderer is not an option of the planner: the rewritten list names each island by an
+/// <see cref="IslandImageResource"/>, and the backend renders it with its own <see cref="IRasterIslandRenderer"/>.
 /// </remarks>
 public sealed record PlannerOptions
 {
@@ -47,4 +49,20 @@ public sealed record PlannerOptions
 
     /// <summary>Gets the resolution that islands use when nothing lowers it: <see cref="IslandDpi"/> or <see cref="DefaultIslandDpi"/>.</summary>
     public float EffectiveIslandDpi => _islandDpi ?? DefaultIslandDpi;
+
+    /// <summary>
+    /// Gets the resource limits of the operation, or <see langword="null"/> for <see cref="ResourceLimits.Server"/>: the pixel-buffer
+    /// limit of raster islands (<see cref="ResourceLimits.MaxRasterIslandPixels"/>, FR-DLS-075) and the limits that the rewritten list is
+    /// built under (FR-DLS-017).
+    /// </summary>
+    public ResourceLimits? Limits { get; init; }
+
+    /// <summary>
+    /// Gets the reporter that receives the diagnostics of the planner, or <see langword="null"/> to report nothing: <c>PS0301</c> when an
+    /// island resolution is lowered, and the diagnostics of the builder that makes the rewritten list.
+    /// </summary>
+    public DiagnosticsReporter? Diagnostics { get; init; }
+
+    /// <summary>Gets the most pixels that one island may have: <see cref="ResourceLimits.MaxRasterIslandPixels"/> of <see cref="Limits"/>, at least <see cref="IslandResolution.MinimumPixelLimit"/>.</summary>
+    internal long IslandPixelLimit => Math.Max((Limits ?? ResourceLimits.Server).MaxRasterIslandPixels, IslandResolution.MinimumPixelLimit);
 }

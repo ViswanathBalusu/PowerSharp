@@ -6,6 +6,7 @@ using System.Numerics;
 using System.Threading;
 using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
@@ -757,7 +758,7 @@ public sealed class FallbackPlannerTests
     // ------------------------------------------------------------------ the runner
 
     [TestMethod]
-    public void Runner_PassesAPageThatNeedsFallbacksOnUntilTheRewriterExists()
+    public void Runner_GivesABackendThatLacksACapabilityThePageWithTheFallbackApplied()
     {
         DisplayListBuilder builder = NewBuilder();
         builder.PushLayer(WithEffects());
@@ -768,8 +769,12 @@ public sealed class FallbackPlannerTests
 
         BackendRunner.Render(backend, [page], null, CancellationToken.None);
 
+        // The layer with effects reaches the backend as one island image (T03.08.03).
         Assert.HasCount(1, backend.Pages);
-        Assert.AreSame(page, backend.Pages[0]);
+        Assert.AreNotSame(page, backend.Pages[0]);
+        Assert.AreEqual(1, backend.Pages[0].CommandCount);
+        Assert.AreEqual(Opcode.DrawImage, backend.Pages[0].Commands[0].Opcode);
+        Assert.IsInstanceOfType<IslandImageResource>(backend.Pages[0].Resources.Images[new ImageId(0)]);
     }
 
     private sealed class PageCollector : IDisplayListBackend

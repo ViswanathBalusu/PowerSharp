@@ -1,0 +1,2 @@
+page 200 100, sub-lists 0
+0 DrawImage island SoftMasks background Transparent commands 0+3 [PushLayer FillPath PopLayer] bounds 9.84 9.84 40.32 40.32 dpi 300 pixels 168x168

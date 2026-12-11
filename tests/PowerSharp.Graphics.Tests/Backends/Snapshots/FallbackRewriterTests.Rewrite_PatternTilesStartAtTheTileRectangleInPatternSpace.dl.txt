@@ -1,0 +1,20 @@
+psdl-text 1
+page Slide 0 ""
+size 200 100
+background none
+path1 = M 0 0 L 30 0 L 30 10 L 0 10 Z
+PushClip path1 NonZero antialias
+  sub1 = {
+    path2 = M 5 5 L 15 5 L 15 15 L 5 15 Z
+    PushClip path2 NonZero aliased
+      sub2 = {
+        path3 = M 5 5 L 10 5 L 10 10 L 5 10 Z
+        paint1 = Solid rgba(0 0 1 1)
+        FillPath path3 paint1 NonZero
+      }
+      DrawList sub2 [1 0 0 1 0 0]
+    PopClip
+  }
+  DrawList sub1 [2 0 0 2 -20 -20]
+  DrawList sub1 [2 0 0 2 0 -20]
+PopClip

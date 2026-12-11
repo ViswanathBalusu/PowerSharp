@@ -1,0 +1,2 @@
+page 200 100, sub-lists 0
+0 DrawImage island Effects background Transparent commands 0+3 [PushLayer FillPath PopLayer] bounds 19.92 19.92 40.32 30.24 dpi 300 pixels 168x126

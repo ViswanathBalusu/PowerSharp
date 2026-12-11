@@ -1,0 +1,5 @@
+page 200 100, sub-lists 0
+0 BeginElement
+1 Link
+2 DrawImage island BlendModes background Backdrop commands 0+9 [PushLayer BeginElement Link PushClip FillPath FillPath PopClip EndElement PopLayer] bounds 9.84 9.84 25.2 25.2 dpi 300 pixels 105x105
+3 EndElement

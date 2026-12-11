@@ -1,0 +1,10 @@
+psdl-text 1
+page Slide 0 ""
+size 200 100
+background none
+path1 = M 0.5 20 L 5.5 20 L 5.5 13 L 0.5 13 Z
+PushClip path1 NonZero antialias
+  path2 = M 0 0 L 50 0 L 50 50 L 0 50 Z
+  paint1 = Solid rgba(1 0 0 1)
+  FillPath path2 paint1 NonZero
+PopClip
