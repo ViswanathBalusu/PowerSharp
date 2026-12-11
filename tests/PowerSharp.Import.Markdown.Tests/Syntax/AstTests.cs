@@ -464,14 +464,18 @@ public sealed class AstTests
     [TestMethod]
     public void Descendants_OfAVeryDeepTree_DoNotOverflowTheStack()
     {
-        DocumentNode document = new(s_span);
-        ContainerBlockNode current = document;
-        for (int i = 0; i < 50_000; i++)
+        // Build bottom-up: Append walks the ancestors of the new parent to reject cycles, so appending top-down at
+        // depth d costs O(d) and 50,000 levels took seconds. A parent that is still a root makes every append O(1).
+        BlockQuoteNode current = new(s_span);
+        for (int i = 1; i < 50_000; i++)
         {
-            BlockQuoteNode quote = new(s_span);
-            current.Append(quote);
-            current = quote;
+            BlockQuoteNode parent = new(s_span);
+            parent.Append(current);
+            current = parent;
         }
+
+        DocumentNode document = new(s_span);
+        document.Append(current);
 
         Assert.AreEqual(50_001, document.DescendantsAndSelf().Count());
     }

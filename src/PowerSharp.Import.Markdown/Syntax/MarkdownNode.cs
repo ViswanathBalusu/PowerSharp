@@ -114,7 +114,14 @@ internal abstract class MarkdownNode
             return false;
         }
 
-        _children.Remove(child);
+        // The parsers remove the last child (a paragraph that became a heading or a definition); search from the end.
+        int index = _children.LastIndexOf(child);
+        if (index < 0)
+        {
+            return false;
+        }
+
+        _children.RemoveAt(index);
         child.Parent = null;
         return true;
     }
@@ -192,6 +199,13 @@ internal abstract class InlineContentBlockNode : BlockNode
         : base(span)
     {
     }
+
+    /// <summary>
+    /// Gets the inline source text that the block parser left for the inline phase, or <see langword="null"/> for a
+    /// node that was not read from a source. Children that already exist when the inline phase starts (the task-list
+    /// marker of a list item) are not part of this text and stay in front of the inlines parsed from it.
+    /// </summary>
+    public RawInlineContent? RawContent { get; internal set; }
 
     /// <summary>Adds an inline node after the last child.</summary>
     /// <param name="inline">The inline node, which must not have a parent.</param>
