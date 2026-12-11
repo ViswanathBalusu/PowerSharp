@@ -282,3 +282,63 @@ static PowerSharp.Text.Fonts.OpenTypeTag.operator !=(PowerSharp.Text.Fonts.OpenT
 static PowerSharp.Text.Fonts.OpenTypeTag.operator ==(PowerSharp.Text.Fonts.OpenTypeTag left, PowerSharp.Text.Fonts.OpenTypeTag right) -> bool
 ~override PowerSharp.Text.Fonts.GlyphMetrics.Equals(object obj) -> bool
 ~override PowerSharp.Text.Fonts.GlyphMetrics.ToString() -> string
+PowerSharp.Text.Shaping.GlyphFlags
+PowerSharp.Text.Shaping.GlyphFlags.Ligature = 8 -> PowerSharp.Text.Shaping.GlyphFlags
+PowerSharp.Text.Shaping.GlyphFlags.Mark = 4 -> PowerSharp.Text.Shaping.GlyphFlags
+PowerSharp.Text.Shaping.GlyphFlags.None = 0 -> PowerSharp.Text.Shaping.GlyphFlags
+PowerSharp.Text.Shaping.GlyphFlags.UnsafeToBreak = 1 -> PowerSharp.Text.Shaping.GlyphFlags
+PowerSharp.Text.Shaping.GlyphFlags.UnsafeToConcat = 2 -> PowerSharp.Text.Shaping.GlyphFlags
+PowerSharp.Text.Shaping.GlyphPosition
+PowerSharp.Text.Shaping.GlyphPosition.Deconstruct(out int XAdvance, out int YAdvance, out int XOffset, out int YOffset) -> void
+PowerSharp.Text.Shaping.GlyphPosition.Equals(PowerSharp.Text.Shaping.GlyphPosition other) -> bool
+PowerSharp.Text.Shaping.GlyphPosition.GlyphPosition() -> void
+PowerSharp.Text.Shaping.GlyphPosition.GlyphPosition(int XAdvance, int YAdvance, int XOffset, int YOffset) -> void
+PowerSharp.Text.Shaping.GlyphPosition.XAdvance.get -> int
+PowerSharp.Text.Shaping.GlyphPosition.XAdvance.init -> void
+PowerSharp.Text.Shaping.GlyphPosition.XOffset.get -> int
+PowerSharp.Text.Shaping.GlyphPosition.XOffset.init -> void
+PowerSharp.Text.Shaping.GlyphPosition.YAdvance.get -> int
+PowerSharp.Text.Shaping.GlyphPosition.YAdvance.init -> void
+PowerSharp.Text.Shaping.GlyphPosition.YOffset.get -> int
+PowerSharp.Text.Shaping.GlyphPosition.YOffset.init -> void
+PowerSharp.Text.Shaping.ShapedText
+PowerSharp.Text.Shaping.ShapedText.Clusters.get -> System.ReadOnlySpan<int>
+PowerSharp.Text.Shaping.ShapedText.Direction.get -> PowerSharp.Text.Shaping.TextDirection
+PowerSharp.Text.Shaping.ShapedText.Face.get -> PowerSharp.Text.Fonts.FontFace!
+PowerSharp.Text.Shaping.ShapedText.Flags.get -> System.ReadOnlySpan<PowerSharp.Text.Shaping.GlyphFlags>
+PowerSharp.Text.Shaping.ShapedText.GetClusterRange(int glyphIndex) -> System.Range
+PowerSharp.Text.Shaping.ShapedText.GlyphCount.get -> int
+PowerSharp.Text.Shaping.ShapedText.GlyphIds.get -> System.ReadOnlySpan<ushort>
+PowerSharp.Text.Shaping.ShapedText.IsVertical.get -> bool
+PowerSharp.Text.Shaping.ShapedText.Positions.get -> System.ReadOnlySpan<PowerSharp.Text.Shaping.GlyphPosition>
+PowerSharp.Text.Shaping.ShapedText.TextLength.get -> int
+PowerSharp.Text.Shaping.ShapedText.TextStart.get -> int
+PowerSharp.Text.Shaping.ShapingRequest
+PowerSharp.Text.Shaping.ShapingRequest.Deconstruct(out PowerSharp.Text.Fonts.FontFace! Face, out float EmSize, out PowerSharp.Text.Shaping.TextDirection Direction, out bool Vertical) -> void
+PowerSharp.Text.Shaping.ShapingRequest.Direction.get -> PowerSharp.Text.Shaping.TextDirection
+PowerSharp.Text.Shaping.ShapingRequest.Direction.init -> void
+PowerSharp.Text.Shaping.ShapingRequest.EmSize.get -> float
+PowerSharp.Text.Shaping.ShapingRequest.EmSize.init -> void
+PowerSharp.Text.Shaping.ShapingRequest.Equals(PowerSharp.Text.Shaping.ShapingRequest other) -> bool
+PowerSharp.Text.Shaping.ShapingRequest.Face.get -> PowerSharp.Text.Fonts.FontFace!
+PowerSharp.Text.Shaping.ShapingRequest.Face.init -> void
+PowerSharp.Text.Shaping.ShapingRequest.ShapingRequest() -> void
+PowerSharp.Text.Shaping.ShapingRequest.ShapingRequest(PowerSharp.Text.Fonts.FontFace! Face, float EmSize, PowerSharp.Text.Shaping.TextDirection Direction, bool Vertical) -> void
+PowerSharp.Text.Shaping.ShapingRequest.Vertical.get -> bool
+PowerSharp.Text.Shaping.ShapingRequest.Vertical.init -> void
+PowerSharp.Text.Shaping.TextDirection
+PowerSharp.Text.Shaping.TextDirection.LeftToRight = 0 -> PowerSharp.Text.Shaping.TextDirection
+PowerSharp.Text.Shaping.TextDirection.RightToLeft = 1 -> PowerSharp.Text.Shaping.TextDirection
+PowerSharp.Text.Shaping.TextShaper
+PowerSharp.Text.Shaping.TextShaper.Shape(System.ReadOnlySpan<char> context, int start, int length, in PowerSharp.Text.Shaping.ShapingRequest request) -> PowerSharp.Text.Shaping.ShapedText!
+override PowerSharp.Text.Shaping.GlyphPosition.GetHashCode() -> int
+override PowerSharp.Text.Shaping.ShapingRequest.GetHashCode() -> int
+static PowerSharp.Text.Shaping.GlyphPosition.operator !=(PowerSharp.Text.Shaping.GlyphPosition left, PowerSharp.Text.Shaping.GlyphPosition right) -> bool
+static PowerSharp.Text.Shaping.GlyphPosition.operator ==(PowerSharp.Text.Shaping.GlyphPosition left, PowerSharp.Text.Shaping.GlyphPosition right) -> bool
+static PowerSharp.Text.Shaping.ShapingRequest.operator !=(PowerSharp.Text.Shaping.ShapingRequest left, PowerSharp.Text.Shaping.ShapingRequest right) -> bool
+static PowerSharp.Text.Shaping.ShapingRequest.operator ==(PowerSharp.Text.Shaping.ShapingRequest left, PowerSharp.Text.Shaping.ShapingRequest right) -> bool
+static PowerSharp.Text.Shaping.TextShaper.Shared.get -> PowerSharp.Text.Shaping.TextShaper!
+~override PowerSharp.Text.Shaping.GlyphPosition.Equals(object obj) -> bool
+~override PowerSharp.Text.Shaping.GlyphPosition.ToString() -> string
+~override PowerSharp.Text.Shaping.ShapingRequest.Equals(object obj) -> bool
+~override PowerSharp.Text.Shaping.ShapingRequest.ToString() -> string

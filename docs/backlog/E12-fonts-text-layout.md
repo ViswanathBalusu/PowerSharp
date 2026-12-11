@@ -368,7 +368,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.04.01 — Shaping buffer, mapping and clusters
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.01.08, T12.03.08
 - Spec: FR-LYT-140, FR-LYT-141, FR-LYT-149

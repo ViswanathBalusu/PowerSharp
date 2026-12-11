@@ -297,7 +297,7 @@ public static class Normalizer
     }
 
     /// <summary>Puts every run of characters with a non-zero combining class into canonical order (UAX #15 section 3.11, D109): a stable sort by combining class.</summary>
-    private static void Reorder(Span<int> codePoints)
+    internal static void Reorder(Span<int> codePoints)
     {
         int i = 0;
         while (i < codePoints.Length)
