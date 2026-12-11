@@ -1,0 +1,23 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    Repository policy tests (T02.01.06) and tests of powersharp-eng (T02.01.07). MSTest.Sdk is pinned in global.json.
+    Fixtures/** holds sources and projects that break the repository rules on purpose. They are only read, copied
+    or built by the tests, so every item glob of this project leaves them out.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Eng.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Fixtures/**" />
+    <None Remove="Fixtures/**" />
+    <Content Remove="Fixtures/**" />
+    <EmbeddedResource Remove="Fixtures/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\PowerSharp.Eng\PowerSharp.Eng.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -94,7 +94,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.01.06 — Engineering tool project and repository policy tests
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T02.01.02, T02.01.04
 - Spec: FR-PLT-020, FR-PLT-022..025
@@ -104,7 +104,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.01.07 — Source-policy check for unsafe code and OS branches
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T02.01.06
 - Spec: FR-PLT-013, FR-PLT-027, TR-PLT-005
