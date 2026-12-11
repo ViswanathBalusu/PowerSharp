@@ -35,6 +35,9 @@ PowerSharp.Spreadsheet.DateSerial
 PowerSharp.Spreadsheet.DateSystem
 PowerSharp.Spreadsheet.DateSystem.Excel1900 = 0 -> PowerSharp.Spreadsheet.DateSystem
 PowerSharp.Spreadsheet.DateSystem.Excel1904 = 1 -> PowerSharp.Spreadsheet.DateSystem
+PowerSharp.Spreadsheet.GeneralFormatMode
+PowerSharp.Spreadsheet.GeneralFormatMode.Cell = 1 -> PowerSharp.Spreadsheet.GeneralFormatMode
+PowerSharp.Spreadsheet.GeneralFormatMode.Chart = 0 -> PowerSharp.Spreadsheet.GeneralFormatMode
 PowerSharp.Spreadsheet.NumberFormatCode
 PowerSharp.Spreadsheet.NumberFormatCode.Errors.get -> System.Collections.Generic.IReadOnlyList<string!>!
 PowerSharp.Spreadsheet.NumberFormatCode.IsDateTime.get -> bool
