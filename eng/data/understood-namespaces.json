@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "comment": "The understood-namespace table of spec 06 section 6.8 (FR-PKG-260 to FR-PKG-263): the one source of UnderstoodNamespaces.Default. Generated file: run `dotnet run tools/CodeGen/UnderstoodNamespaces.cs`. An entry has the conventional prefix, the namespace name (uri), the Strict form when the vocabulary has one (strictUri, spec 06 section 6.9), the owning chapters (owners) and the milestone from which the owning chapters implement the content (milestone, FR-PKG-261). The generator puts an entry into the default set when its milestone is not later than defaultMilestone; `--milestone Mn` overrides defaultMilestone for one run. The MCE namespace and the XML namespace are always understood and are not listed.",
+  "defaultMilestone": "M1",
+  "namespaces": [
+    {
+      "prefix": "p",
+      "uri": "http://schemas.openxmlformats.org/presentationml/2006/main",
+      "strictUri": "http://purl.oclc.org/ooxml/presentationml/main",
+      "owners": [21],
+      "milestone": "M1"
+    },
+    {
+      "prefix": "a",
+      "uri": "http://schemas.openxmlformats.org/drawingml/2006/main",
+      "strictUri": "http://purl.oclc.org/ooxml/drawingml/main",
+      "owners": [9, 10, 11],
+      "milestone": "M1"
+    },
+    {
+      "prefix": "r",
+      "uri": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+      "strictUri": "http://purl.oclc.org/ooxml/officeDocument/relationships",
+      "owners": [6],
+      "milestone": "M1"
+    },
+    {
+      "prefix": "pic",
+      "uri": "http://schemas.openxmlformats.org/drawingml/2006/picture",
+      "strictUri": "http://purl.oclc.org/ooxml/drawingml/picture",
+      "owners": [14],
+      "milestone": "M1"
+    },
+    {
+      "prefix": "c",
+      "uri": "http://schemas.openxmlformats.org/drawingml/2006/chart",
+      "strictUri": "http://purl.oclc.org/ooxml/drawingml/chart",
+      "owners": [16],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "dgm",
+      "uri": "http://schemas.openxmlformats.org/drawingml/2006/diagram",
+      "strictUri": "http://purl.oclc.org/ooxml/drawingml/diagram",
+      "owners": [18],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "cdr",
+      "uri": "http://schemas.openxmlformats.org/drawingml/2006/chartDrawing",
+      "strictUri": "http://purl.oclc.org/ooxml/drawingml/chartDrawing",
+      "owners": [16],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "lc",
+      "uri": "http://schemas.openxmlformats.org/drawingml/2006/lockedCanvas",
+      "strictUri": "http://purl.oclc.org/ooxml/drawingml/lockedCanvas",
+      "owners": [14],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "m",
+      "uri": "http://schemas.openxmlformats.org/officeDocument/2006/math",
+      "strictUri": "http://purl.oclc.org/ooxml/officeDocument/math",
+      "owners": [19],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "ep",
+      "uri": "http://schemas.openxmlformats.org/officeDocument/2006/extended-properties",
+      "strictUri": "http://purl.oclc.org/ooxml/officeDocument/extendedProperties",
+      "owners": [7],
+      "milestone": "M1"
+    },
+    {
+      "prefix": "cuspr",
+      "uri": "http://schemas.openxmlformats.org/officeDocument/2006/custom-properties",
+      "strictUri": "http://purl.oclc.org/ooxml/officeDocument/customProperties",
+      "owners": [7],
+      "milestone": "M1"
+    },
+    {
+      "prefix": "vt",
+      "uri": "http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes",
+      "strictUri": "http://purl.oclc.org/ooxml/officeDocument/docPropsVTypes",
+      "owners": [7],
+      "milestone": "M1"
+    },
+    {
+      "prefix": "ds",
+      "uri": "http://schemas.openxmlformats.org/officeDocument/2006/customXml",
+      "strictUri": "http://purl.oclc.org/ooxml/officeDocument/customXml",
+      "owners": [7],
+      "milestone": "M1"
+    },
+    {
+      "prefix": "v",
+      "uri": "urn:schemas-microsoft-com:vml",
+      "owners": [15],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "o",
+      "uri": "urn:schemas-microsoft-com:office:office",
+      "owners": [15],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "pvml",
+      "uri": "urn:schemas-microsoft-com:office:powerpoint",
+      "owners": [15],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "p14",
+      "uri": "http://schemas.microsoft.com/office/powerpoint/2010/main",
+      "owners": [15, 20],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "p15",
+      "uri": "http://schemas.microsoft.com/office/powerpoint/2012/main",
+      "owners": [7, 20],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "a14",
+      "uri": "http://schemas.microsoft.com/office/drawing/2010/main",
+      "owners": [10, 14],
+      "milestone": "M2"
+    },
+    {
+      "prefix": "a16",
+      "uri": "http://schemas.microsoft.com/office/drawing/2014/main",
+      "owners": [9],
+      "milestone": "M1"
+    },
+    {
+      "prefix": "asvg",
+      "uri": "http://schemas.microsoft.com/office/drawing/2016/SVG/main",
+      "owners": [14],
+      "milestone": "M2"
+    },
+    {
+      "prefix": "c14",
+      "uri": "http://schemas.microsoft.com/office/drawing/2007/8/2/chart",
+      "owners": [16],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "c15",
+      "uri": "http://schemas.microsoft.com/office/drawing/2012/chart",
+      "owners": [16],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "c16",
+      "uri": "http://schemas.microsoft.com/office/drawing/2014/chart",
+      "owners": [16],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "cx",
+      "uri": "http://schemas.microsoft.com/office/drawing/2014/chartex",
+      "owners": [16],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "cs",
+      "uri": "http://schemas.microsoft.com/office/drawing/2012/chartStyle",
+      "owners": [16],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "cx1",
+      "uri": "http://schemas.microsoft.com/office/drawing/2015/9/8/chartex",
+      "owners": [16],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "cx2",
+      "uri": "http://schemas.microsoft.com/office/drawing/2015/10/21/chartex",
+      "owners": [16],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "cx3",
+      "uri": "http://schemas.microsoft.com/office/drawing/2016/5/9/chartex",
+      "owners": [16],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "cx4",
+      "uri": "http://schemas.microsoft.com/office/drawing/2016/5/10/chartex",
+      "owners": [16],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "cx5",
+      "uri": "http://schemas.microsoft.com/office/drawing/2016/5/11/chartex",
+      "owners": [16],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "cx6",
+      "uri": "http://schemas.microsoft.com/office/drawing/2016/5/12/chartex",
+      "owners": [16],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "cx7",
+      "uri": "http://schemas.microsoft.com/office/drawing/2016/5/13/chartex",
+      "owners": [16],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "cx8",
+      "uri": "http://schemas.microsoft.com/office/drawing/2016/5/14/chartex",
+      "owners": [16],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "dsp",
+      "uri": "http://schemas.microsoft.com/office/drawing/2008/diagram",
+      "owners": [18],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "p188",
+      "uri": "http://schemas.microsoft.com/office/powerpoint/2018/8/main",
+      "owners": [7],
+      "milestone": "M1"
+    },
+    {
+      "prefix": "am3d",
+      "uri": "http://schemas.microsoft.com/office/drawing/2017/model3d",
+      "owners": [15],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "aink",
+      "uri": "http://schemas.microsoft.com/office/drawing/2016/ink",
+      "owners": [15],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "thm15",
+      "uri": "http://schemas.microsoft.com/office/thememl/2012/main",
+      "owners": [8],
+      "milestone": "M1"
+    }
+  ]
+}

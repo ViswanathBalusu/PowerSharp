@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "comment": "A fixture table of tests/PowerSharp.Tools.Tests/UnderstoodNamespacesGeneratorTests.cs.",
+  "defaultMilestone": "M2",
+  "namespaces": [
+    {
+      "prefix": "p",
+      "uri": "http://schemas.openxmlformats.org/presentationml/2006/main",
+      "strictUri": "http://purl.oclc.org/ooxml/presentationml/main",
+      "owners": [21],
+      "milestone": "M1"
+    },
+    {
+      "prefix": "a14",
+      "uri": "http://schemas.microsoft.com/office/drawing/2010/main",
+      "owners": [10, 14],
+      "milestone": "M2"
+    },
+    {
+      "prefix": "c",
+      "uri": "http://schemas.openxmlformats.org/drawingml/2006/chart",
+      "strictUri": "http://purl.oclc.org/ooxml/drawingml/chart",
+      "owners": [16],
+      "milestone": "M4"
+    },
+    {
+      "prefix": "v",
+      "uri": "urn:schemas-microsoft-com:vml",
+      "owners": [15],
+      "milestone": "M4"
+    }
+  ]
+}

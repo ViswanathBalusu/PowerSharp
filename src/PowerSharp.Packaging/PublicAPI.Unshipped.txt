@@ -640,3 +640,8 @@ PowerSharp.Packaging.Mce.IMcePreservationSink.OnIgnoredAttribute(string! namespa
 PowerSharp.Packaging.Mce.IMcePreservationSink.OnIgnoredElement(string! rawXml, int childIndex) -> void
 PowerSharp.Packaging.Mce.IMcePreservationSink.OnProcessContentWrapper(string! rawStartTag, int childIndex) -> void
 PowerSharp.Packaging.Mce.MceXmlReader.SetPreservationSink(PowerSharp.Packaging.Mce.IMcePreservationSink? sink) -> void
+PowerSharp.Packaging.Mce.UnderstoodNamespaces
+PowerSharp.Packaging.Mce.UnderstoodNamespaces.IsUnderstood(string! namespaceUri) -> bool
+PowerSharp.Packaging.Mce.UnderstoodNamespaces.With(params string![]! namespaceUris) -> PowerSharp.Packaging.Mce.UnderstoodNamespaces!
+PowerSharp.Packaging.Mce.UnderstoodNamespaces.Without(params string![]! namespaceUris) -> PowerSharp.Packaging.Mce.UnderstoodNamespaces!
+static PowerSharp.Packaging.Mce.UnderstoodNamespaces.Default.get -> PowerSharp.Packaging.Mce.UnderstoodNamespaces!
