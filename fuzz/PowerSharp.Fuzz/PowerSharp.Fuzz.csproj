@@ -29,4 +29,12 @@
     <InternalsVisibleTo Include="PowerSharp.Fuzz.Tests" />
   </ItemGroup>
 
+  <!--
+    T36.23.01: the nightly campaign runner lives in fuzz/campaign (Campaign.cs, the corpus store, the report and the command), next to
+    the files of the other campaign tasks (the finding reporter, the statistics), and is part of this assembly because it runs the engine.
+  -->
+  <ItemGroup>
+    <Compile Include="..\campaign\*.cs" LinkBase="Campaign" />
+  </ItemGroup>
+
 </Project>

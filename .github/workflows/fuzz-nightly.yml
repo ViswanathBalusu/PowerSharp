@@ -1,0 +1,146 @@
+# The `fuzz-nightly` workflow: the nightly fuzzing campaign (T36.23.01, spec 36 section 4.11, FR-TST-240, NFR-TST-006).
+#
+# One job runs `PowerSharp.Fuzz campaign` (fuzz/campaign/Campaign.cs) for four hours over every registered fuzz target:
+#
+#   - The time is shared out by weight: the size of a target's input set (built-in seeds, the committed seeds of fuzz/seeds and
+#     the evolved corpus) times one plus the findings it made in the last 14 days. A target that stops early leaves its time
+#     to the ones after it, so the whole budget is used.
+#   - The evolved corpus of every target is restored before the run and saved after it (the cache entry `fuzz-corpus-*`), also
+#     when the run found something or was cancelled, so each night starts where the last one ended. The committed seeds are
+#     not copied into it. The same folder holds campaign-state.json, which remembers when each target last had a finding.
+#   - The executions per second of every target are recorded in campaign.json and campaign.md (an artifact and the job
+#     summary): the numbers that NFR-TST-006 and the statistics of T36.23.03 read.
+#   - Findings are minimized and stored by the tool in a private folder of the runner (RUNNER_TEMP). They are never uploaded,
+#     committed or put into a summary (FR-TST-500, FR-TST-503): the artifact and the summary carry counts and rates only.
+#     Reporting them (T36.23.02) and trending the statistics (T36.23.03) are later steps of this job. The step fails when a
+#     target made a finding, so a night with a finding is a red night.
+#
+# Dedicated runner (FR-TST-240): the job runs on `ubuntu-latest` until the repository variable FUZZ_RUNNER_LABELS names the
+# runner. Set it to a JSON array of runner labels, for example ["self-hosted","linux","x64","fuzz"]; the value is read with
+# fromJSON, so a plain label needs its quotes too: "ubuntu-latest". The job needs no secrets and no network after the restore.
+#
+# Run it by hand from the Actions tab with `hours` (0 to 5) set low, for a short campaign on a branch; `targets` limits the run
+# to the named targets (space separated).
+#
+# Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`): read-only repository access, every third-party
+# action pinned to a full commit SHA with the release in a comment, no secrets.
+name: fuzz-nightly
+
+on:
+  schedule:
+    # 21:30 UTC: four hours and a bit end before the `nightly` workflow starts its dashboard at 02:00.
+    - cron: "30 21 * * *"
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: Hours to spread over the targets (0 to 5; fractions allowed)
+        type: string
+        default: "4"
+      targets:
+        description: Names of the targets to run, separated by spaces (empty for all)
+        type: string
+        default: ""
+
+concurrency:
+  group: fuzz-nightly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  campaign:
+    name: campaign
+    runs-on: ${{ fromJSON(vars.FUZZ_RUNNER_LABELS || '"ubuntu-latest"') }}
+    # Four hours of fuzzing, the build, the restore and the minimizing of findings fit in the 6 hours of a hosted runner.
+    timeout-minutes: 350
+    env:
+      HOURS: ${{ inputs.hours || '4' }}
+      TARGETS: ${{ inputs.targets }}
+    steps:
+      # The inputs reach the shell as environment variables, never as part of the script. The folder of the run is outside the
+      # workspace, in the temporary folder of the runner; the runner context is only available in steps, so the first step sets it.
+      - name: Check the inputs and set the folder of the run
+        run: |
+          hours_pattern='^[0-9]+(\.[0-9]+)?$'
+          if ! [[ "$HOURS" =~ $hours_pattern ]] || ! awk -v h="$HOURS" 'BEGIN { exit !(h > 0 && h <= 5) }'; then
+            echo "hours must be a number above 0 and at most 5, not '$HOURS'." >&2
+            exit 2
+          fi
+          targets_pattern='^[A-Za-z0-9._ -]*$'
+          if ! [[ "$TARGETS" =~ $targets_pattern ]]; then
+            echo "targets may only hold letters, digits, '.', '_', '-' and spaces." >&2
+            exit 2
+          fi
+          echo "FUZZ_DIR=$RUNNER_TEMP/powersharp-fuzz" >> "$GITHUB_ENV"
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        # global.json pins the SDK (11, D-112); every project still targets net10.0, so the 10 runtime runs the fuzzer.
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-fuzz-nightly-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-fuzz-nightly-
+      # The newest corpus of an earlier night: the key of each night is new (it carries the run), and the prefix finds the latest one.
+      - name: Restore the evolved corpora
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.FUZZ_DIR }}/corpus
+          key: fuzz-corpus-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            fuzz-corpus-
+      # Locked restore comes from the repository's build properties (CI=true).
+      - name: Build the fuzzer
+        run: dotnet build fuzz/PowerSharp.Fuzz/PowerSharp.Fuzz.csproj -c Release
+      # The campaign runs the dll directly, so the signal that cancels the job reaches the fuzzer itself: it stops at the running
+      # target, saves that target's corpus and writes the report. The seed is the run number, so each night mutates differently.
+      - name: Run the campaign
+        run: |
+          mkdir -p "$FUZZ_DIR/report"
+          args=(campaign --corpus "$FUZZ_DIR/corpus" --seeds fuzz/seeds --findings "$FUZZ_DIR/store"
+                --hours "$HOURS" --seed "$GITHUB_RUN_ID"
+                --stats "$FUZZ_DIR/report/campaign.json" --markdown "$FUZZ_DIR/report/campaign.md")
+          for name in $TARGETS; do args+=(--target "$name"); done
+          dotnet fuzz/PowerSharp.Fuzz/bin/Release/net10.0/PowerSharp.Fuzz.dll "${args[@]}"
+      # The corpus is saved after every target by the tool; the cache entry is written here, also after a finding or a cancel.
+      - name: Save the evolved corpora
+        if: always()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.FUZZ_DIR }}/corpus
+          key: fuzz-corpus-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Summarize the campaign
+        if: always()
+        run: |
+          if [ -f "$FUZZ_DIR/report/campaign.md" ]; then cat "$FUZZ_DIR/report/campaign.md" >> "$GITHUB_STEP_SUMMARY"; fi
+      # Counts and rates only: no input, stack or message of a finding is in these files.
+      - name: Upload the campaign report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-campaign-report
+          path: |
+            ${{ env.FUZZ_DIR }}/report/campaign.json
+            ${{ env.FUZZ_DIR }}/report/campaign.md
+          if-no-files-found: warn
+          retention-days: 90

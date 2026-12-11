@@ -1,7 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Text;
+using PowerSharp.Fuzz.Campaign;
 using PowerSharp.Fuzz.Regressions;
 using PowerSharp.Fuzz.Seeds;
 using PowerSharp.Fuzz.Workers;
@@ -42,6 +44,8 @@ internal static class Program
           regress              Run the regression inputs of fuzz/regressions/<target>/ against their targets (FR-TST-215).
           promote <dir>        Add the findings stored in <dir> as regression inputs once the bug is fixed (FR-TST-215).
           seeds <target>       Build the seed corpus of a target from files, ZIP parts and folders (FR-TST-216).
+          campaign             Run all targets for hours, weighted by recent findings and size, with persistent evolved
+                               corpora (the nightly campaign, FR-TST-240; options at the end of this text).
           help                 Show this text.
 
         Options of smoke and run:
@@ -122,7 +126,19 @@ internal static class Program
             return WorkerParentProbe.Run(Console.Out);
         }
 
-        return Run(args, Console.Out, Console.Error, TargetRegistry.CreateDefault(), WorkerOptions.DefaultRegistry);
+        // Ctrl+C and SIGTERM (a cancelled workflow run) stop a campaign at the running target, after it saved its corpus.
+        // The other commands keep the default behaviour of the signals.
+        using var cancellation = new CancellationTokenSource();
+        void Cancel(PosixSignalContext context)
+        {
+            context.Cancel = true;
+            cancellation.Cancel();
+        }
+
+        bool isCampaign = args.Length > 0 && args[0] == "campaign";
+        using PosixSignalRegistration? interrupt = isCampaign ? PosixSignalRegistration.Create(PosixSignal.SIGINT, Cancel) : null;
+        using PosixSignalRegistration? terminate = isCampaign ? PosixSignalRegistration.Create(PosixSignal.SIGTERM, Cancel) : null;
+        return Run(args, Console.Out, Console.Error, TargetRegistry.CreateDefault(), WorkerOptions.DefaultRegistry, cancellation.Token);
     }
 
     /// <summary>Runs a command.</summary>
@@ -134,8 +150,9 @@ internal static class Program
     /// The name of the registry that worker processes load the same targets from (<see cref="WorkerOptions.Registry"/>), or
     /// <see langword="null"/> to run every input in this process (a registry that a worker cannot name, as in tests).
     /// </param>
+    /// <param name="cancellation">Stops a <c>campaign</c> at the running target; the other commands ignore it.</param>
     /// <returns>The exit code.</returns>
-    internal static int Run(IReadOnlyList<string> args, TextWriter output, TextWriter error, TargetRegistry registry, string? workerRegistry = null)
+    internal static int Run(IReadOnlyList<string> args, TextWriter output, TextWriter error, TargetRegistry registry, string? workerRegistry = null, CancellationToken cancellation = default)
     {
         ArgumentNullException.ThrowIfNull(args);
         ArgumentNullException.ThrowIfNull(output);
@@ -144,7 +161,7 @@ internal static class Program
 
         if (args.Count == 0 || args[0] is "help" or "--help" or "-h")
         {
-            (args.Count == 0 ? error : output).Write(Usage + "\n");
+            (args.Count == 0 ? error : output).Write(Usage + "\n" + CampaignCommand.Usage + "\n");
             return args.Count == 0 ? UsageError : Success;
         }
 
@@ -178,6 +195,9 @@ internal static class Program
 
             case "seeds":
                 return SeedCommands.Build(args, output, error, registry);
+
+            case "campaign":
+                return CampaignCommand.Run(args, output, error, registry, workerRegistry, cancellation);
 
             default:
                 return Fail(error, $"unknown command '{args[0]}'. Run 'PowerSharp.Fuzz help'.");
