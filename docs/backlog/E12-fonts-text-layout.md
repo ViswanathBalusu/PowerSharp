@@ -141,7 +141,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.02.02 — System font discovery
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.02.01
 - Spec: FR-LYT-041, FR-LYT-042, FR-LYT-043, FR-LYT-050, FR-LYT-052
