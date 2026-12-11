@@ -24,6 +24,16 @@ public sealed class ImageEffectChain : IReadOnlyList<ImageEffect>, IEquatable<Im
     private ImageEffectChain(ImageEffect[] effects)
     {
         _effects = effects;
+        int depth = 0;
+        foreach (ImageEffect effect in effects)
+        {
+            if (effect is AlphaModulateEffect modulate)
+            {
+                depth = Math.Max(depth, 1 + modulate.Content.NestingDepth);
+            }
+        }
+
+        NestingDepth = depth;
     }
 
     /// <summary>Gets the chain without effects.</summary>
@@ -31,6 +41,9 @@ public sealed class ImageEffectChain : IReadOnlyList<ImageEffect>, IEquatable<Im
 
     /// <summary>Gets the number of effects.</summary>
     public int Count => _effects.Length;
+
+    /// <summary>Gets the depth to which <see cref="AlphaModulateEffect"/> records contain one another: 0 for a chain without one, otherwise 1 plus the largest depth of their nested chains.</summary>
+    internal int NestingDepth { get; }
 
     /// <summary>Gets a value that tells whether the chain holds no effect.</summary>
     public bool IsEmpty => _effects.Length == 0;
@@ -165,7 +178,7 @@ public sealed class ImageEffectChain : IReadOnlyList<ImageEffect>, IEquatable<Im
     }
 
     /// <summary>Formats the chain with the invariant culture.</summary>
-    /// <returns>For example <c>ImageEffectChain [GrayscaleEffect; BiLevelEffect { Threshold = 0.5 }]</c>.</returns>
+    /// <returns>For example <c>ImageEffectChain [GrayscaleEffect; BiLevelEffect threshold 0.5]</c>.</returns>
     public override string ToString()
     {
         var text = new StringBuilder("ImageEffectChain [");

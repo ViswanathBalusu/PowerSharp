@@ -291,6 +291,70 @@ PowerSharp.Graphics.Geometry.Size2I.Size2I(int Width, int Height) -> void
 PowerSharp.Graphics.Geometry.Size2I.ToSizeF() -> PowerSharp.Primitives.Geometry.SizeF
 PowerSharp.Graphics.Geometry.Size2I.Width.get -> int
 PowerSharp.Graphics.Geometry.Size2I.Width.init -> void
+PowerSharp.Graphics.Images.Effects.AlphaBiLevelEffect
+PowerSharp.Graphics.Images.Effects.AlphaBiLevelEffect.AlphaBiLevelEffect(float threshold) -> void
+PowerSharp.Graphics.Images.Effects.AlphaBiLevelEffect.Equals(PowerSharp.Graphics.Images.Effects.AlphaBiLevelEffect? other) -> bool
+PowerSharp.Graphics.Images.Effects.AlphaBiLevelEffect.Threshold.get -> float
+PowerSharp.Graphics.Images.Effects.AlphaCeilingEffect
+PowerSharp.Graphics.Images.Effects.AlphaCeilingEffect.AlphaCeilingEffect() -> void
+PowerSharp.Graphics.Images.Effects.AlphaCeilingEffect.Equals(PowerSharp.Graphics.Images.Effects.AlphaCeilingEffect? other) -> bool
+PowerSharp.Graphics.Images.Effects.AlphaFloorEffect
+PowerSharp.Graphics.Images.Effects.AlphaFloorEffect.AlphaFloorEffect() -> void
+PowerSharp.Graphics.Images.Effects.AlphaFloorEffect.Equals(PowerSharp.Graphics.Images.Effects.AlphaFloorEffect? other) -> bool
+PowerSharp.Graphics.Images.Effects.AlphaInverseEffect
+PowerSharp.Graphics.Images.Effects.AlphaInverseEffect.AlphaInverseEffect(PowerSharp.Primitives.Colors.ColorF? color = null) -> void
+PowerSharp.Graphics.Images.Effects.AlphaInverseEffect.Color.get -> PowerSharp.Primitives.Colors.ColorF?
+PowerSharp.Graphics.Images.Effects.AlphaInverseEffect.Equals(PowerSharp.Graphics.Images.Effects.AlphaInverseEffect? other) -> bool
+PowerSharp.Graphics.Images.Effects.AlphaModulateEffect
+PowerSharp.Graphics.Images.Effects.AlphaModulateEffect.AlphaModulateEffect(PowerSharp.Graphics.Images.Effects.ImageEffectChain! content) -> void
+PowerSharp.Graphics.Images.Effects.AlphaModulateEffect.Content.get -> PowerSharp.Graphics.Images.Effects.ImageEffectChain!
+PowerSharp.Graphics.Images.Effects.AlphaModulateEffect.Equals(PowerSharp.Graphics.Images.Effects.AlphaModulateEffect? other) -> bool
+PowerSharp.Graphics.Images.Effects.AlphaModulateFixedEffect
+PowerSharp.Graphics.Images.Effects.AlphaModulateFixedEffect.AlphaModulateFixedEffect(float amount = 1) -> void
+PowerSharp.Graphics.Images.Effects.AlphaModulateFixedEffect.Amount.get -> float
+PowerSharp.Graphics.Images.Effects.AlphaModulateFixedEffect.Equals(PowerSharp.Graphics.Images.Effects.AlphaModulateFixedEffect? other) -> bool
+PowerSharp.Graphics.Images.Effects.AlphaReplaceEffect
+PowerSharp.Graphics.Images.Effects.AlphaReplaceEffect.Alpha.get -> float
+PowerSharp.Graphics.Images.Effects.AlphaReplaceEffect.AlphaReplaceEffect(float alpha) -> void
+PowerSharp.Graphics.Images.Effects.AlphaReplaceEffect.Equals(PowerSharp.Graphics.Images.Effects.AlphaReplaceEffect? other) -> bool
+PowerSharp.Graphics.Images.Effects.BiLevelEffect
+PowerSharp.Graphics.Images.Effects.BiLevelEffect.BiLevelEffect(float threshold) -> void
+PowerSharp.Graphics.Images.Effects.BiLevelEffect.Equals(PowerSharp.Graphics.Images.Effects.BiLevelEffect? other) -> bool
+PowerSharp.Graphics.Images.Effects.BiLevelEffect.Threshold.get -> float
+PowerSharp.Graphics.Images.Effects.BlurImageEffect
+PowerSharp.Graphics.Images.Effects.BlurImageEffect.BlurImageEffect(float radius, bool grow = true) -> void
+PowerSharp.Graphics.Images.Effects.BlurImageEffect.Equals(PowerSharp.Graphics.Images.Effects.BlurImageEffect? other) -> bool
+PowerSharp.Graphics.Images.Effects.BlurImageEffect.Grow.get -> bool
+PowerSharp.Graphics.Images.Effects.BlurImageEffect.Radius.get -> float
+PowerSharp.Graphics.Images.Effects.ColorChangeEffect
+PowerSharp.Graphics.Images.Effects.ColorChangeEffect.ColorChangeEffect(PowerSharp.Primitives.Colors.ColorF from, PowerSharp.Primitives.Colors.ColorF to, bool useAlpha = true) -> void
+PowerSharp.Graphics.Images.Effects.ColorChangeEffect.Equals(PowerSharp.Graphics.Images.Effects.ColorChangeEffect? other) -> bool
+PowerSharp.Graphics.Images.Effects.ColorChangeEffect.From.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Graphics.Images.Effects.ColorChangeEffect.To.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Graphics.Images.Effects.ColorChangeEffect.UseAlpha.get -> bool
+PowerSharp.Graphics.Images.Effects.ColorReplaceEffect
+PowerSharp.Graphics.Images.Effects.ColorReplaceEffect.Color.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Graphics.Images.Effects.ColorReplaceEffect.ColorReplaceEffect(PowerSharp.Primitives.Colors.ColorF color) -> void
+PowerSharp.Graphics.Images.Effects.ColorReplaceEffect.Equals(PowerSharp.Graphics.Images.Effects.ColorReplaceEffect? other) -> bool
+PowerSharp.Graphics.Images.Effects.DuotoneEffect
+PowerSharp.Graphics.Images.Effects.DuotoneEffect.Color1.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Graphics.Images.Effects.DuotoneEffect.Color2.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Graphics.Images.Effects.DuotoneEffect.DuotoneEffect(PowerSharp.Primitives.Colors.ColorF color1, PowerSharp.Primitives.Colors.ColorF color2) -> void
+PowerSharp.Graphics.Images.Effects.DuotoneEffect.Equals(PowerSharp.Graphics.Images.Effects.DuotoneEffect? other) -> bool
+PowerSharp.Graphics.Images.Effects.FillOverlayImageEffect
+PowerSharp.Graphics.Images.Effects.FillOverlayImageEffect.Blend.get -> PowerSharp.Graphics.Layers.BlendMode
+PowerSharp.Graphics.Images.Effects.FillOverlayImageEffect.Equals(PowerSharp.Graphics.Images.Effects.FillOverlayImageEffect? other) -> bool
+PowerSharp.Graphics.Images.Effects.FillOverlayImageEffect.FillOverlayImageEffect(PowerSharp.Graphics.Resources.PaintId paint, PowerSharp.Graphics.Layers.BlendMode blend = PowerSharp.Graphics.Layers.BlendMode.Normal) -> void
+PowerSharp.Graphics.Images.Effects.FillOverlayImageEffect.Paint.get -> PowerSharp.Graphics.Resources.PaintId
+PowerSharp.Graphics.Images.Effects.GrayscaleEffect
+PowerSharp.Graphics.Images.Effects.GrayscaleEffect.Equals(PowerSharp.Graphics.Images.Effects.GrayscaleEffect? other) -> bool
+PowerSharp.Graphics.Images.Effects.GrayscaleEffect.GrayscaleEffect() -> void
+PowerSharp.Graphics.Images.Effects.HslEffect
+PowerSharp.Graphics.Images.Effects.HslEffect.Equals(PowerSharp.Graphics.Images.Effects.HslEffect? other) -> bool
+PowerSharp.Graphics.Images.Effects.HslEffect.HslEffect(PowerSharp.Primitives.Angle hue = default(PowerSharp.Primitives.Angle), float saturation = 0, float luminance = 0) -> void
+PowerSharp.Graphics.Images.Effects.HslEffect.Hue.get -> PowerSharp.Primitives.Angle
+PowerSharp.Graphics.Images.Effects.HslEffect.Luminance.get -> float
+PowerSharp.Graphics.Images.Effects.HslEffect.Saturation.get -> float
 PowerSharp.Graphics.Images.Effects.ImageEffect
 PowerSharp.Graphics.Images.Effects.ImageEffect.ImageEffect(PowerSharp.Graphics.Images.Effects.ImageEffect! original) -> void
 PowerSharp.Graphics.Images.Effects.ImageEffectChain
@@ -301,6 +365,16 @@ PowerSharp.Graphics.Images.Effects.ImageEffectChain.Equals(PowerSharp.Graphics.I
 PowerSharp.Graphics.Images.Effects.ImageEffectChain.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Graphics.Images.Effects.ImageEffect!>!
 PowerSharp.Graphics.Images.Effects.ImageEffectChain.IsEmpty.get -> bool
 PowerSharp.Graphics.Images.Effects.ImageEffectChain.this[int index].get -> PowerSharp.Graphics.Images.Effects.ImageEffect!
+PowerSharp.Graphics.Images.Effects.LuminanceEffect
+PowerSharp.Graphics.Images.Effects.LuminanceEffect.Brightness.get -> float
+PowerSharp.Graphics.Images.Effects.LuminanceEffect.Contrast.get -> float
+PowerSharp.Graphics.Images.Effects.LuminanceEffect.Equals(PowerSharp.Graphics.Images.Effects.LuminanceEffect? other) -> bool
+PowerSharp.Graphics.Images.Effects.LuminanceEffect.LuminanceEffect(float brightness = 0, float contrast = 0) -> void
+PowerSharp.Graphics.Images.Effects.TintEffect
+PowerSharp.Graphics.Images.Effects.TintEffect.Amount.get -> float
+PowerSharp.Graphics.Images.Effects.TintEffect.Equals(PowerSharp.Graphics.Images.Effects.TintEffect? other) -> bool
+PowerSharp.Graphics.Images.Effects.TintEffect.Hue.get -> PowerSharp.Primitives.Angle
+PowerSharp.Graphics.Images.Effects.TintEffect.TintEffect(PowerSharp.Primitives.Angle hue = default(PowerSharp.Primitives.Angle), float amount = 0) -> void
 PowerSharp.Graphics.Images.ImageColorSpace
 PowerSharp.Graphics.Images.ImageColorSpace.Cmyk = 2 -> PowerSharp.Graphics.Images.ImageColorSpace
 PowerSharp.Graphics.Images.ImageColorSpace.Gray = 1 -> PowerSharp.Graphics.Images.ImageColorSpace
@@ -323,6 +397,7 @@ PowerSharp.Graphics.Images.ImageInterpolation.Bicubic = 2 -> PowerSharp.Graphics
 PowerSharp.Graphics.Images.ImageInterpolation.Bilinear = 0 -> PowerSharp.Graphics.Images.ImageInterpolation
 PowerSharp.Graphics.Images.ImageInterpolation.HighQuality = 3 -> PowerSharp.Graphics.Images.ImageInterpolation
 PowerSharp.Graphics.Images.ImageInterpolation.Nearest = 1 -> PowerSharp.Graphics.Images.ImageInterpolation
+PowerSharp.Graphics.Images.ImagePlacement
 PowerSharp.Graphics.Images.ImageResource
 PowerSharp.Graphics.Images.ImageResource.ColorSpace.get -> PowerSharp.Graphics.Images.ImageColorSpace
 PowerSharp.Graphics.Images.ImageResource.Crop.get -> PowerSharp.Primitives.Geometry.RectangleF
@@ -337,6 +412,7 @@ PowerSharp.Graphics.Images.ImageResource.PixelSize.get -> PowerSharp.Graphics.Ge
 PowerSharp.Graphics.Images.ImageResource.Source.get -> PowerSharp.Primitives.Blobs.BlobId
 PowerSharp.Graphics.Images.ImageResource.VectorContent.get -> PowerSharp.Graphics.Resources.SubListId?
 PowerSharp.Graphics.Images.ImageResource.VectorSize.get -> PowerSharp.Primitives.Geometry.SizeF?
+PowerSharp.Graphics.Images.VectorImage
 PowerSharp.Graphics.Layers.BlendMode
 PowerSharp.Graphics.Layers.BlendMode.Color = 14 -> PowerSharp.Graphics.Layers.BlendMode
 PowerSharp.Graphics.Layers.BlendMode.ColorBurn = 7 -> PowerSharp.Graphics.Layers.BlendMode
@@ -854,6 +930,7 @@ abstract PowerSharp.Graphics.Effects.Effect.Kind.get -> PowerSharp.Graphics.Effe
 abstract PowerSharp.Graphics.Images.Effects.ImageEffect.<Clone>$() -> PowerSharp.Graphics.Images.Effects.ImageEffect!
 abstract PowerSharp.Graphics.Paints.Paint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
 abstract PowerSharp.Graphics.Paints.Paint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
+const PowerSharp.Graphics.Images.Effects.AlphaModulateEffect.MaxNestingDepth = 16 -> int
 const PowerSharp.Graphics.Layers.SoftMask.TransferTableLength = 256 -> int
 const PowerSharp.Graphics.Paths.Dasher.MaxDashesPerSubpath = 1000000 -> int
 const PowerSharp.Graphics.Paths.Flattener.DefaultTolerance = 0.1 -> float
@@ -938,12 +1015,80 @@ override PowerSharp.Graphics.Effects.SoftEdgeEffect.Kind.get -> PowerSharp.Graph
 override PowerSharp.Graphics.Effects.SoftEdgeEffect.ToString() -> string!
 override PowerSharp.Graphics.Geometry.Size2I.GetHashCode() -> int
 override PowerSharp.Graphics.Geometry.Size2I.ToString() -> string!
+override PowerSharp.Graphics.Images.Effects.AlphaBiLevelEffect.<Clone>$() -> PowerSharp.Graphics.Images.Effects.AlphaBiLevelEffect!
+override PowerSharp.Graphics.Images.Effects.AlphaBiLevelEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Images.Effects.AlphaBiLevelEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Images.Effects.AlphaBiLevelEffect.ToString() -> string!
+override PowerSharp.Graphics.Images.Effects.AlphaCeilingEffect.<Clone>$() -> PowerSharp.Graphics.Images.Effects.AlphaCeilingEffect!
+override PowerSharp.Graphics.Images.Effects.AlphaCeilingEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Images.Effects.AlphaCeilingEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Images.Effects.AlphaCeilingEffect.ToString() -> string!
+override PowerSharp.Graphics.Images.Effects.AlphaFloorEffect.<Clone>$() -> PowerSharp.Graphics.Images.Effects.AlphaFloorEffect!
+override PowerSharp.Graphics.Images.Effects.AlphaFloorEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Images.Effects.AlphaFloorEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Images.Effects.AlphaFloorEffect.ToString() -> string!
+override PowerSharp.Graphics.Images.Effects.AlphaInverseEffect.<Clone>$() -> PowerSharp.Graphics.Images.Effects.AlphaInverseEffect!
+override PowerSharp.Graphics.Images.Effects.AlphaInverseEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Images.Effects.AlphaInverseEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Images.Effects.AlphaInverseEffect.ToString() -> string!
+override PowerSharp.Graphics.Images.Effects.AlphaModulateEffect.<Clone>$() -> PowerSharp.Graphics.Images.Effects.AlphaModulateEffect!
+override PowerSharp.Graphics.Images.Effects.AlphaModulateEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Images.Effects.AlphaModulateEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Images.Effects.AlphaModulateEffect.ToString() -> string!
+override PowerSharp.Graphics.Images.Effects.AlphaModulateFixedEffect.<Clone>$() -> PowerSharp.Graphics.Images.Effects.AlphaModulateFixedEffect!
+override PowerSharp.Graphics.Images.Effects.AlphaModulateFixedEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Images.Effects.AlphaModulateFixedEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Images.Effects.AlphaModulateFixedEffect.ToString() -> string!
+override PowerSharp.Graphics.Images.Effects.AlphaReplaceEffect.<Clone>$() -> PowerSharp.Graphics.Images.Effects.AlphaReplaceEffect!
+override PowerSharp.Graphics.Images.Effects.AlphaReplaceEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Images.Effects.AlphaReplaceEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Images.Effects.AlphaReplaceEffect.ToString() -> string!
+override PowerSharp.Graphics.Images.Effects.BiLevelEffect.<Clone>$() -> PowerSharp.Graphics.Images.Effects.BiLevelEffect!
+override PowerSharp.Graphics.Images.Effects.BiLevelEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Images.Effects.BiLevelEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Images.Effects.BiLevelEffect.ToString() -> string!
+override PowerSharp.Graphics.Images.Effects.BlurImageEffect.<Clone>$() -> PowerSharp.Graphics.Images.Effects.BlurImageEffect!
+override PowerSharp.Graphics.Images.Effects.BlurImageEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Images.Effects.BlurImageEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Images.Effects.BlurImageEffect.ToString() -> string!
+override PowerSharp.Graphics.Images.Effects.ColorChangeEffect.<Clone>$() -> PowerSharp.Graphics.Images.Effects.ColorChangeEffect!
+override PowerSharp.Graphics.Images.Effects.ColorChangeEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Images.Effects.ColorChangeEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Images.Effects.ColorChangeEffect.ToString() -> string!
+override PowerSharp.Graphics.Images.Effects.ColorReplaceEffect.<Clone>$() -> PowerSharp.Graphics.Images.Effects.ColorReplaceEffect!
+override PowerSharp.Graphics.Images.Effects.ColorReplaceEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Images.Effects.ColorReplaceEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Images.Effects.ColorReplaceEffect.ToString() -> string!
+override PowerSharp.Graphics.Images.Effects.DuotoneEffect.<Clone>$() -> PowerSharp.Graphics.Images.Effects.DuotoneEffect!
+override PowerSharp.Graphics.Images.Effects.DuotoneEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Images.Effects.DuotoneEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Images.Effects.DuotoneEffect.ToString() -> string!
+override PowerSharp.Graphics.Images.Effects.FillOverlayImageEffect.<Clone>$() -> PowerSharp.Graphics.Images.Effects.FillOverlayImageEffect!
+override PowerSharp.Graphics.Images.Effects.FillOverlayImageEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Images.Effects.FillOverlayImageEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Images.Effects.FillOverlayImageEffect.ToString() -> string!
+override PowerSharp.Graphics.Images.Effects.GrayscaleEffect.<Clone>$() -> PowerSharp.Graphics.Images.Effects.GrayscaleEffect!
+override PowerSharp.Graphics.Images.Effects.GrayscaleEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Images.Effects.GrayscaleEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Images.Effects.GrayscaleEffect.ToString() -> string!
+override PowerSharp.Graphics.Images.Effects.HslEffect.<Clone>$() -> PowerSharp.Graphics.Images.Effects.HslEffect!
+override PowerSharp.Graphics.Images.Effects.HslEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Images.Effects.HslEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Images.Effects.HslEffect.ToString() -> string!
 override PowerSharp.Graphics.Images.Effects.ImageEffect.Equals(object? obj) -> bool
 override PowerSharp.Graphics.Images.Effects.ImageEffect.GetHashCode() -> int
 override PowerSharp.Graphics.Images.Effects.ImageEffect.ToString() -> string!
 override PowerSharp.Graphics.Images.Effects.ImageEffectChain.Equals(object? obj) -> bool
 override PowerSharp.Graphics.Images.Effects.ImageEffectChain.GetHashCode() -> int
 override PowerSharp.Graphics.Images.Effects.ImageEffectChain.ToString() -> string!
+override PowerSharp.Graphics.Images.Effects.LuminanceEffect.<Clone>$() -> PowerSharp.Graphics.Images.Effects.LuminanceEffect!
+override PowerSharp.Graphics.Images.Effects.LuminanceEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Images.Effects.LuminanceEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Images.Effects.LuminanceEffect.ToString() -> string!
+override PowerSharp.Graphics.Images.Effects.TintEffect.<Clone>$() -> PowerSharp.Graphics.Images.Effects.TintEffect!
+override PowerSharp.Graphics.Images.Effects.TintEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Images.Effects.TintEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Images.Effects.TintEffect.ToString() -> string!
 override PowerSharp.Graphics.Images.ImageResource.Equals(object? obj) -> bool
 override PowerSharp.Graphics.Images.ImageResource.GetHashCode() -> int
 override PowerSharp.Graphics.Images.ImageResource.ToString() -> string!
@@ -1033,6 +1178,23 @@ override sealed PowerSharp.Graphics.Effects.InnerShadowEffect.Equals(PowerSharp.
 override sealed PowerSharp.Graphics.Effects.OuterShadowEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
 override sealed PowerSharp.Graphics.Effects.ReflectionEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
 override sealed PowerSharp.Graphics.Effects.SoftEdgeEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
+override sealed PowerSharp.Graphics.Images.Effects.AlphaBiLevelEffect.Equals(PowerSharp.Graphics.Images.Effects.ImageEffect? other) -> bool
+override sealed PowerSharp.Graphics.Images.Effects.AlphaCeilingEffect.Equals(PowerSharp.Graphics.Images.Effects.ImageEffect? other) -> bool
+override sealed PowerSharp.Graphics.Images.Effects.AlphaFloorEffect.Equals(PowerSharp.Graphics.Images.Effects.ImageEffect? other) -> bool
+override sealed PowerSharp.Graphics.Images.Effects.AlphaInverseEffect.Equals(PowerSharp.Graphics.Images.Effects.ImageEffect? other) -> bool
+override sealed PowerSharp.Graphics.Images.Effects.AlphaModulateEffect.Equals(PowerSharp.Graphics.Images.Effects.ImageEffect? other) -> bool
+override sealed PowerSharp.Graphics.Images.Effects.AlphaModulateFixedEffect.Equals(PowerSharp.Graphics.Images.Effects.ImageEffect? other) -> bool
+override sealed PowerSharp.Graphics.Images.Effects.AlphaReplaceEffect.Equals(PowerSharp.Graphics.Images.Effects.ImageEffect? other) -> bool
+override sealed PowerSharp.Graphics.Images.Effects.BiLevelEffect.Equals(PowerSharp.Graphics.Images.Effects.ImageEffect? other) -> bool
+override sealed PowerSharp.Graphics.Images.Effects.BlurImageEffect.Equals(PowerSharp.Graphics.Images.Effects.ImageEffect? other) -> bool
+override sealed PowerSharp.Graphics.Images.Effects.ColorChangeEffect.Equals(PowerSharp.Graphics.Images.Effects.ImageEffect? other) -> bool
+override sealed PowerSharp.Graphics.Images.Effects.ColorReplaceEffect.Equals(PowerSharp.Graphics.Images.Effects.ImageEffect? other) -> bool
+override sealed PowerSharp.Graphics.Images.Effects.DuotoneEffect.Equals(PowerSharp.Graphics.Images.Effects.ImageEffect? other) -> bool
+override sealed PowerSharp.Graphics.Images.Effects.FillOverlayImageEffect.Equals(PowerSharp.Graphics.Images.Effects.ImageEffect? other) -> bool
+override sealed PowerSharp.Graphics.Images.Effects.GrayscaleEffect.Equals(PowerSharp.Graphics.Images.Effects.ImageEffect? other) -> bool
+override sealed PowerSharp.Graphics.Images.Effects.HslEffect.Equals(PowerSharp.Graphics.Images.Effects.ImageEffect? other) -> bool
+override sealed PowerSharp.Graphics.Images.Effects.LuminanceEffect.Equals(PowerSharp.Graphics.Images.Effects.ImageEffect? other) -> bool
+override sealed PowerSharp.Graphics.Images.Effects.TintEffect.Equals(PowerSharp.Graphics.Images.Effects.ImageEffect? other) -> bool
 override sealed PowerSharp.Graphics.Paints.Paint.Equals(object? obj) -> bool
 static PowerSharp.Graphics.ColorFExtensions.FromRgba8(PowerSharp.Primitives.Colors.Rgba32 color) -> PowerSharp.Primitives.Colors.ColorF
 static PowerSharp.Graphics.ColorFExtensions.Premultiply(this PowerSharp.Primitives.Colors.ColorF color) -> PowerSharp.Graphics.PremultipliedColorF
@@ -1101,6 +1263,36 @@ static PowerSharp.Graphics.Geometry.MatrixMath.GeometricMeanScale(System.Numeric
 static PowerSharp.Graphics.Geometry.MatrixMath.IsAxisAligned(System.Numerics.Matrix3x2 matrix) -> bool
 static PowerSharp.Graphics.Geometry.Size2I.operator !=(PowerSharp.Graphics.Geometry.Size2I left, PowerSharp.Graphics.Geometry.Size2I right) -> bool
 static PowerSharp.Graphics.Geometry.Size2I.operator ==(PowerSharp.Graphics.Geometry.Size2I left, PowerSharp.Graphics.Geometry.Size2I right) -> bool
+static PowerSharp.Graphics.Images.Effects.AlphaBiLevelEffect.operator !=(PowerSharp.Graphics.Images.Effects.AlphaBiLevelEffect? left, PowerSharp.Graphics.Images.Effects.AlphaBiLevelEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.AlphaBiLevelEffect.operator ==(PowerSharp.Graphics.Images.Effects.AlphaBiLevelEffect? left, PowerSharp.Graphics.Images.Effects.AlphaBiLevelEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.AlphaCeilingEffect.operator !=(PowerSharp.Graphics.Images.Effects.AlphaCeilingEffect? left, PowerSharp.Graphics.Images.Effects.AlphaCeilingEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.AlphaCeilingEffect.operator ==(PowerSharp.Graphics.Images.Effects.AlphaCeilingEffect? left, PowerSharp.Graphics.Images.Effects.AlphaCeilingEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.AlphaFloorEffect.operator !=(PowerSharp.Graphics.Images.Effects.AlphaFloorEffect? left, PowerSharp.Graphics.Images.Effects.AlphaFloorEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.AlphaFloorEffect.operator ==(PowerSharp.Graphics.Images.Effects.AlphaFloorEffect? left, PowerSharp.Graphics.Images.Effects.AlphaFloorEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.AlphaInverseEffect.operator !=(PowerSharp.Graphics.Images.Effects.AlphaInverseEffect? left, PowerSharp.Graphics.Images.Effects.AlphaInverseEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.AlphaInverseEffect.operator ==(PowerSharp.Graphics.Images.Effects.AlphaInverseEffect? left, PowerSharp.Graphics.Images.Effects.AlphaInverseEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.AlphaModulateEffect.operator !=(PowerSharp.Graphics.Images.Effects.AlphaModulateEffect? left, PowerSharp.Graphics.Images.Effects.AlphaModulateEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.AlphaModulateEffect.operator ==(PowerSharp.Graphics.Images.Effects.AlphaModulateEffect? left, PowerSharp.Graphics.Images.Effects.AlphaModulateEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.AlphaModulateFixedEffect.operator !=(PowerSharp.Graphics.Images.Effects.AlphaModulateFixedEffect? left, PowerSharp.Graphics.Images.Effects.AlphaModulateFixedEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.AlphaModulateFixedEffect.operator ==(PowerSharp.Graphics.Images.Effects.AlphaModulateFixedEffect? left, PowerSharp.Graphics.Images.Effects.AlphaModulateFixedEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.AlphaReplaceEffect.operator !=(PowerSharp.Graphics.Images.Effects.AlphaReplaceEffect? left, PowerSharp.Graphics.Images.Effects.AlphaReplaceEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.AlphaReplaceEffect.operator ==(PowerSharp.Graphics.Images.Effects.AlphaReplaceEffect? left, PowerSharp.Graphics.Images.Effects.AlphaReplaceEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.BiLevelEffect.operator !=(PowerSharp.Graphics.Images.Effects.BiLevelEffect? left, PowerSharp.Graphics.Images.Effects.BiLevelEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.BiLevelEffect.operator ==(PowerSharp.Graphics.Images.Effects.BiLevelEffect? left, PowerSharp.Graphics.Images.Effects.BiLevelEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.BlurImageEffect.operator !=(PowerSharp.Graphics.Images.Effects.BlurImageEffect? left, PowerSharp.Graphics.Images.Effects.BlurImageEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.BlurImageEffect.operator ==(PowerSharp.Graphics.Images.Effects.BlurImageEffect? left, PowerSharp.Graphics.Images.Effects.BlurImageEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.ColorChangeEffect.operator !=(PowerSharp.Graphics.Images.Effects.ColorChangeEffect? left, PowerSharp.Graphics.Images.Effects.ColorChangeEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.ColorChangeEffect.operator ==(PowerSharp.Graphics.Images.Effects.ColorChangeEffect? left, PowerSharp.Graphics.Images.Effects.ColorChangeEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.ColorReplaceEffect.operator !=(PowerSharp.Graphics.Images.Effects.ColorReplaceEffect? left, PowerSharp.Graphics.Images.Effects.ColorReplaceEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.ColorReplaceEffect.operator ==(PowerSharp.Graphics.Images.Effects.ColorReplaceEffect? left, PowerSharp.Graphics.Images.Effects.ColorReplaceEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.DuotoneEffect.operator !=(PowerSharp.Graphics.Images.Effects.DuotoneEffect? left, PowerSharp.Graphics.Images.Effects.DuotoneEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.DuotoneEffect.operator ==(PowerSharp.Graphics.Images.Effects.DuotoneEffect? left, PowerSharp.Graphics.Images.Effects.DuotoneEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.FillOverlayImageEffect.operator !=(PowerSharp.Graphics.Images.Effects.FillOverlayImageEffect? left, PowerSharp.Graphics.Images.Effects.FillOverlayImageEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.FillOverlayImageEffect.operator ==(PowerSharp.Graphics.Images.Effects.FillOverlayImageEffect? left, PowerSharp.Graphics.Images.Effects.FillOverlayImageEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.GrayscaleEffect.operator !=(PowerSharp.Graphics.Images.Effects.GrayscaleEffect? left, PowerSharp.Graphics.Images.Effects.GrayscaleEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.GrayscaleEffect.operator ==(PowerSharp.Graphics.Images.Effects.GrayscaleEffect? left, PowerSharp.Graphics.Images.Effects.GrayscaleEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.HslEffect.operator !=(PowerSharp.Graphics.Images.Effects.HslEffect? left, PowerSharp.Graphics.Images.Effects.HslEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.HslEffect.operator ==(PowerSharp.Graphics.Images.Effects.HslEffect? left, PowerSharp.Graphics.Images.Effects.HslEffect? right) -> bool
 static PowerSharp.Graphics.Images.Effects.ImageEffect.operator !=(PowerSharp.Graphics.Images.Effects.ImageEffect? left, PowerSharp.Graphics.Images.Effects.ImageEffect? right) -> bool
 static PowerSharp.Graphics.Images.Effects.ImageEffect.operator ==(PowerSharp.Graphics.Images.Effects.ImageEffect? left, PowerSharp.Graphics.Images.Effects.ImageEffect? right) -> bool
 static PowerSharp.Graphics.Images.Effects.ImageEffectChain.Create(System.Collections.Generic.IEnumerable<PowerSharp.Graphics.Images.Effects.ImageEffect!>! effects) -> PowerSharp.Graphics.Images.Effects.ImageEffectChain!
@@ -1108,10 +1300,19 @@ static PowerSharp.Graphics.Images.Effects.ImageEffectChain.Create(params System.
 static PowerSharp.Graphics.Images.Effects.ImageEffectChain.Empty.get -> PowerSharp.Graphics.Images.Effects.ImageEffectChain!
 static PowerSharp.Graphics.Images.Effects.ImageEffectChain.operator !=(PowerSharp.Graphics.Images.Effects.ImageEffectChain? left, PowerSharp.Graphics.Images.Effects.ImageEffectChain? right) -> bool
 static PowerSharp.Graphics.Images.Effects.ImageEffectChain.operator ==(PowerSharp.Graphics.Images.Effects.ImageEffectChain? left, PowerSharp.Graphics.Images.Effects.ImageEffectChain? right) -> bool
+static PowerSharp.Graphics.Images.Effects.LuminanceEffect.operator !=(PowerSharp.Graphics.Images.Effects.LuminanceEffect? left, PowerSharp.Graphics.Images.Effects.LuminanceEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.LuminanceEffect.operator ==(PowerSharp.Graphics.Images.Effects.LuminanceEffect? left, PowerSharp.Graphics.Images.Effects.LuminanceEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.TintEffect.operator !=(PowerSharp.Graphics.Images.Effects.TintEffect? left, PowerSharp.Graphics.Images.Effects.TintEffect? right) -> bool
+static PowerSharp.Graphics.Images.Effects.TintEffect.operator ==(PowerSharp.Graphics.Images.Effects.TintEffect? left, PowerSharp.Graphics.Images.Effects.TintEffect? right) -> bool
+static PowerSharp.Graphics.Images.ImagePlacement.Map(PowerSharp.Primitives.Geometry.RectangleF destination, PowerSharp.Primitives.Angle rotation = default(PowerSharp.Primitives.Angle), bool flipHorizontal = false, bool flipVertical = false) -> System.Numerics.Matrix3x2
 static PowerSharp.Graphics.Images.ImageResource.CreateRaster(PowerSharp.Primitives.Blobs.BlobId source, PowerSharp.Graphics.Images.ImageFormat format, PowerSharp.Graphics.Geometry.Size2I pixelSize, float dpiX = 0, float dpiY = 0, PowerSharp.Graphics.Images.ImageColorSpace colorSpace = PowerSharp.Graphics.Images.ImageColorSpace.Srgb, PowerSharp.Primitives.Blobs.BlobId? iccProfile = null, PowerSharp.Primitives.Geometry.RectangleF? crop = null, PowerSharp.Graphics.Images.Effects.ImageEffectChain? effects = null) -> PowerSharp.Graphics.Images.ImageResource!
 static PowerSharp.Graphics.Images.ImageResource.CreateVector(PowerSharp.Primitives.Blobs.BlobId source, PowerSharp.Graphics.Images.ImageFormat format, PowerSharp.Graphics.Resources.SubListId content, PowerSharp.Primitives.Geometry.SizeF intrinsicSize, PowerSharp.Primitives.Geometry.RectangleF? crop = null, PowerSharp.Graphics.Images.Effects.ImageEffectChain? effects = null, PowerSharp.Graphics.Geometry.Size2I pixelSize = default(PowerSharp.Graphics.Geometry.Size2I)) -> PowerSharp.Graphics.Images.ImageResource!
 static PowerSharp.Graphics.Images.ImageResource.operator !=(PowerSharp.Graphics.Images.ImageResource? left, PowerSharp.Graphics.Images.ImageResource? right) -> bool
 static PowerSharp.Graphics.Images.ImageResource.operator ==(PowerSharp.Graphics.Images.ImageResource? left, PowerSharp.Graphics.Images.ImageResource? right) -> bool
+static PowerSharp.Graphics.Images.VectorImage.DestinationTransform(PowerSharp.Graphics.Images.ImageResource! resource, System.Numerics.Matrix3x2 drawMatrix) -> System.Numerics.Matrix3x2
+static PowerSharp.Graphics.Images.VectorImage.DestinationTransform(PowerSharp.Graphics.Images.ImageResource! resource, System.Numerics.Matrix3x2 drawMatrix, PowerSharp.Primitives.Geometry.RectangleF sourceRect) -> System.Numerics.Matrix3x2
+static PowerSharp.Graphics.Images.VectorImage.RasterFallbackSize(System.Numerics.Matrix3x2 unitToDevice) -> PowerSharp.Graphics.Geometry.Size2I
+static PowerSharp.Graphics.Images.VectorImage.VisibleBounds(PowerSharp.Graphics.Images.ImageResource! resource) -> PowerSharp.Primitives.Geometry.RectangleF
 static PowerSharp.Graphics.Layers.LayerParams.Default.get -> PowerSharp.Graphics.Layers.LayerParams
 static PowerSharp.Graphics.Layers.LayerParams.operator !=(PowerSharp.Graphics.Layers.LayerParams left, PowerSharp.Graphics.Layers.LayerParams right) -> bool
 static PowerSharp.Graphics.Layers.LayerParams.operator ==(PowerSharp.Graphics.Layers.LayerParams left, PowerSharp.Graphics.Layers.LayerParams right) -> bool
