@@ -4006,3 +4006,307 @@ static PowerSharp.Formats.ImportSource.FromStream(System.IO.Stream! stream, Powe
 static PowerSharp.Formats.ImportSource.FromStreamAsync(System.IO.Stream! stream, PowerSharp.Primitives.Blobs.BlobStore! store, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Formats.ImportSource!>
 static PowerSharp.Formats.ImportedUnitReport.operator !=(PowerSharp.Formats.ImportedUnitReport? left, PowerSharp.Formats.ImportedUnitReport? right) -> bool
 static PowerSharp.Formats.ImportedUnitReport.operator ==(PowerSharp.Formats.ImportedUnitReport? left, PowerSharp.Formats.ImportedUnitReport? right) -> bool
+PowerSharp.Animation.AnimVariant
+PowerSharp.Animation.AnimVariant.AnimVariant(PowerSharp.Animation.AnimVariant! original) -> void
+PowerSharp.Animation.AnimateBehavior
+PowerSharp.Animation.AnimateBehavior.AnimateBehavior() -> void
+PowerSharp.Animation.AnimateBehavior.ByValue.get -> string?
+PowerSharp.Animation.AnimateBehavior.ByValue.set -> void
+PowerSharp.Animation.AnimateBehavior.CalcMode.get -> PowerSharp.Animation.AnimateCalcMode?
+PowerSharp.Animation.AnimateBehavior.CalcMode.set -> void
+PowerSharp.Animation.AnimateBehavior.CalcModeToken.get -> string?
+PowerSharp.Animation.AnimateBehavior.FromValue.get -> string?
+PowerSharp.Animation.AnimateBehavior.FromValue.set -> void
+PowerSharp.Animation.AnimateBehavior.Keyframes.get -> PowerSharp.Animation.KeyframeList!
+PowerSharp.Animation.AnimateBehavior.ToValue.get -> string?
+PowerSharp.Animation.AnimateBehavior.ToValue.set -> void
+PowerSharp.Animation.AnimateBehavior.ValueType.get -> PowerSharp.Animation.AnimateValueType?
+PowerSharp.Animation.AnimateBehavior.ValueType.set -> void
+PowerSharp.Animation.AnimateBehavior.ValueTypeToken.get -> string?
+PowerSharp.Animation.AnimateCalcMode
+PowerSharp.Animation.AnimateCalcMode.Discrete = 0 -> PowerSharp.Animation.AnimateCalcMode
+PowerSharp.Animation.AnimateCalcMode.Formula = 2 -> PowerSharp.Animation.AnimateCalcMode
+PowerSharp.Animation.AnimateCalcMode.Linear = 1 -> PowerSharp.Animation.AnimateCalcMode
+PowerSharp.Animation.AnimateCalcMode.Unknown = 3 -> PowerSharp.Animation.AnimateCalcMode
+PowerSharp.Animation.AnimateEffectBehavior
+PowerSharp.Animation.AnimateEffectBehavior.AnimateEffectBehavior() -> void
+PowerSharp.Animation.AnimateEffectBehavior.Filter.get -> PowerSharp.Animation.FilterSpec?
+PowerSharp.Animation.AnimateEffectBehavior.Filter.set -> void
+PowerSharp.Animation.AnimateEffectBehavior.Progress.get -> PowerSharp.Animation.AnimVariant?
+PowerSharp.Animation.AnimateEffectBehavior.Progress.set -> void
+PowerSharp.Animation.AnimateEffectBehavior.PropertyList.get -> string?
+PowerSharp.Animation.AnimateEffectBehavior.PropertyList.set -> void
+PowerSharp.Animation.AnimateEffectBehavior.Transition.get -> PowerSharp.Animation.FilterTransition?
+PowerSharp.Animation.AnimateEffectBehavior.Transition.set -> void
+PowerSharp.Animation.AnimateEffectBehavior.TransitionToken.get -> string?
+PowerSharp.Animation.AnimateMotionBehavior
+PowerSharp.Animation.AnimateMotionBehavior.AnimateMotionBehavior() -> void
+PowerSharp.Animation.AnimateMotionBehavior.ByPoint.get -> PowerSharp.Animation.SlidePoint?
+PowerSharp.Animation.AnimateMotionBehavior.ByPoint.set -> void
+PowerSharp.Animation.AnimateMotionBehavior.FromPoint.get -> PowerSharp.Animation.SlidePoint?
+PowerSharp.Animation.AnimateMotionBehavior.FromPoint.set -> void
+PowerSharp.Animation.AnimateMotionBehavior.Origin.get -> PowerSharp.Animation.MotionOrigin?
+PowerSharp.Animation.AnimateMotionBehavior.Origin.set -> void
+PowerSharp.Animation.AnimateMotionBehavior.OriginToken.get -> string?
+PowerSharp.Animation.AnimateMotionBehavior.Path.get -> PowerSharp.Animation.MotionPath?
+PowerSharp.Animation.AnimateMotionBehavior.Path.set -> void
+PowerSharp.Animation.AnimateMotionBehavior.PathEditMode.get -> PowerSharp.Animation.MotionPathEditMode?
+PowerSharp.Animation.AnimateMotionBehavior.PathEditMode.set -> void
+PowerSharp.Animation.AnimateMotionBehavior.PathEditModeToken.get -> string?
+PowerSharp.Animation.AnimateMotionBehavior.PathRotation.get -> PowerSharp.Primitives.Angle?
+PowerSharp.Animation.AnimateMotionBehavior.PathRotation.set -> void
+PowerSharp.Animation.AnimateMotionBehavior.PointTypes.get -> string?
+PowerSharp.Animation.AnimateMotionBehavior.PointTypes.set -> void
+PowerSharp.Animation.AnimateMotionBehavior.RotationCenter.get -> PowerSharp.Animation.SlidePoint?
+PowerSharp.Animation.AnimateMotionBehavior.RotationCenter.set -> void
+PowerSharp.Animation.AnimateMotionBehavior.ToPoint.get -> PowerSharp.Animation.SlidePoint?
+PowerSharp.Animation.AnimateMotionBehavior.ToPoint.set -> void
+PowerSharp.Animation.AnimateValueType
+PowerSharp.Animation.AnimateValueType.Color = 2 -> PowerSharp.Animation.AnimateValueType
+PowerSharp.Animation.AnimateValueType.Number = 1 -> PowerSharp.Animation.AnimateValueType
+PowerSharp.Animation.AnimateValueType.String = 0 -> PowerSharp.Animation.AnimateValueType
+PowerSharp.Animation.AnimateValueType.Unknown = 3 -> PowerSharp.Animation.AnimateValueType
+PowerSharp.Animation.AnimationKeyframe
+PowerSharp.Animation.AnimationKeyframe.<Clone>$() -> PowerSharp.Animation.AnimationKeyframe!
+PowerSharp.Animation.AnimationKeyframe.AnimationKeyframe(PowerSharp.Animation.KeyTime Time, PowerSharp.Animation.AnimVariant? Value = null, string? Formula = null) -> void
+PowerSharp.Animation.AnimationKeyframe.Deconstruct(out PowerSharp.Animation.KeyTime Time, out PowerSharp.Animation.AnimVariant? Value, out string? Formula) -> void
+PowerSharp.Animation.AnimationKeyframe.Equals(PowerSharp.Animation.AnimationKeyframe? other) -> bool
+PowerSharp.Animation.AnimationKeyframe.Formula.get -> string?
+PowerSharp.Animation.AnimationKeyframe.Formula.init -> void
+PowerSharp.Animation.AnimationKeyframe.Time.get -> PowerSharp.Animation.KeyTime
+PowerSharp.Animation.AnimationKeyframe.Time.init -> void
+PowerSharp.Animation.AnimationKeyframe.Value.get -> PowerSharp.Animation.AnimVariant?
+PowerSharp.Animation.AnimationKeyframe.Value.init -> void
+PowerSharp.Animation.BoolVariant
+PowerSharp.Animation.BoolVariant.BoolVariant(bool Value) -> void
+PowerSharp.Animation.BoolVariant.Deconstruct(out bool Value) -> void
+PowerSharp.Animation.BoolVariant.Equals(PowerSharp.Animation.BoolVariant? other) -> bool
+PowerSharp.Animation.BoolVariant.Value.get -> bool
+PowerSharp.Animation.BoolVariant.Value.init -> void
+PowerSharp.Animation.ColorVariant
+PowerSharp.Animation.ColorVariant.ColorVariant(PowerSharp.Primitives.Colors.ColorSpec! value) -> void
+PowerSharp.Animation.ColorVariant.Equals(PowerSharp.Animation.ColorVariant? other) -> bool
+PowerSharp.Animation.ColorVariant.Value.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Animation.CommandBehavior
+PowerSharp.Animation.CommandBehavior.Command.get -> string?
+PowerSharp.Animation.CommandBehavior.Command.set -> void
+PowerSharp.Animation.CommandBehavior.CommandBehavior() -> void
+PowerSharp.Animation.CommandBehavior.Kind.get -> PowerSharp.Animation.CommandKind?
+PowerSharp.Animation.CommandBehavior.Kind.set -> void
+PowerSharp.Animation.CommandBehavior.KindToken.get -> string?
+PowerSharp.Animation.CommandBehavior.TryGetMediaCommand(out PowerSharp.Animation.MediaCommand command) -> bool
+PowerSharp.Animation.CommandBehavior.VerbIndex.get -> int?
+PowerSharp.Animation.CommandKind
+PowerSharp.Animation.CommandKind.Call = 1 -> PowerSharp.Animation.CommandKind
+PowerSharp.Animation.CommandKind.Event = 0 -> PowerSharp.Animation.CommandKind
+PowerSharp.Animation.CommandKind.Unknown = 3 -> PowerSharp.Animation.CommandKind
+PowerSharp.Animation.CommandKind.Verb = 2 -> PowerSharp.Animation.CommandKind
+PowerSharp.Animation.FilterItem
+PowerSharp.Animation.FilterItem.<Clone>$() -> PowerSharp.Animation.FilterItem!
+PowerSharp.Animation.FilterItem.Equals(PowerSharp.Animation.FilterItem? other) -> bool
+PowerSharp.Animation.FilterItem.IsSupported.get -> bool
+PowerSharp.Animation.FilterItem.Kind.get -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterItem.Parameter.get -> PowerSharp.Animation.FilterParameter?
+PowerSharp.Animation.FilterItem.Spokes.get -> int?
+PowerSharp.Animation.FilterItem.UnknownName.get -> string?
+PowerSharp.Animation.FilterItem.UnknownParameter.get -> string?
+PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.Barn = 1 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.Blinds = 2 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.Box = 3 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.Checkerboard = 4 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.Circle = 5 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.Diamond = 6 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.Dissolve = 7 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.Fade = 8 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.Image = 9 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.None = 0 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.Pixelate = 10 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.Plus = 11 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.RandomBar = 12 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.Slide = 13 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.Stretch = 14 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.Strips = 15 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.Unknown = 19 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.Wedge = 16 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.Wheel = 17 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterKind.Wipe = 18 -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.Across = 0 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.Down = 1 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.DownLeft = 2 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.DownRight = 3 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.FromBottom = 4 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.FromLeft = 5 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.FromRight = 6 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.FromTop = 7 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.Horizontal = 8 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.In = 9 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.InHorizontal = 10 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.InVertical = 11 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.Left = 12 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.Out = 13 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.OutHorizontal = 14 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.OutVertical = 15 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.Right = 16 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.Unknown = 21 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.Up = 17 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.UpLeft = 18 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.UpRight = 19 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParameter.Vertical = 20 -> PowerSharp.Animation.FilterParameter
+PowerSharp.Animation.FilterParseError
+PowerSharp.Animation.FilterParseError.Deconstruct(out int Position, out string! Message) -> void
+PowerSharp.Animation.FilterParseError.Equals(PowerSharp.Animation.FilterParseError other) -> bool
+PowerSharp.Animation.FilterParseError.FilterParseError() -> void
+PowerSharp.Animation.FilterParseError.FilterParseError(int Position, string! Message) -> void
+PowerSharp.Animation.FilterParseError.Message.get -> string!
+PowerSharp.Animation.FilterParseError.Message.init -> void
+PowerSharp.Animation.FilterParseError.Position.get -> int
+PowerSharp.Animation.FilterParseError.Position.init -> void
+PowerSharp.Animation.FilterSpec
+PowerSharp.Animation.FilterSpec.Equals(PowerSharp.Animation.FilterSpec? other) -> bool
+PowerSharp.Animation.FilterSpec.IsSupported.get -> bool
+PowerSharp.Animation.FilterSpec.Items.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.FilterItem!>!
+PowerSharp.Animation.FilterSpec.Kind.get -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterSpec.Parameter.get -> PowerSharp.Animation.FilterParameter?
+PowerSharp.Animation.FilterSpec.RawText.get -> string!
+PowerSharp.Animation.FilterSpec.Spokes.get -> int?
+PowerSharp.Animation.FilterSpec.ToCanonicalString() -> string!
+PowerSharp.Animation.FilterTransition
+PowerSharp.Animation.FilterTransition.In = 0 -> PowerSharp.Animation.FilterTransition
+PowerSharp.Animation.FilterTransition.None = 2 -> PowerSharp.Animation.FilterTransition
+PowerSharp.Animation.FilterTransition.Out = 1 -> PowerSharp.Animation.FilterTransition
+PowerSharp.Animation.FilterTransition.Unknown = 3 -> PowerSharp.Animation.FilterTransition
+PowerSharp.Animation.FloatVariant
+PowerSharp.Animation.FloatVariant.Deconstruct(out float Value) -> void
+PowerSharp.Animation.FloatVariant.Equals(PowerSharp.Animation.FloatVariant? other) -> bool
+PowerSharp.Animation.FloatVariant.FloatVariant(float Value) -> void
+PowerSharp.Animation.FloatVariant.Value.get -> float
+PowerSharp.Animation.FloatVariant.Value.init -> void
+PowerSharp.Animation.IntVariant
+PowerSharp.Animation.IntVariant.Deconstruct(out int Value) -> void
+PowerSharp.Animation.IntVariant.Equals(PowerSharp.Animation.IntVariant? other) -> bool
+PowerSharp.Animation.IntVariant.IntVariant(int Value) -> void
+PowerSharp.Animation.IntVariant.Value.get -> int
+PowerSharp.Animation.IntVariant.Value.init -> void
+PowerSharp.Animation.KeyframeList
+PowerSharp.Animation.KeyframeList.Add(PowerSharp.Animation.AnimationKeyframe! keyframe) -> void
+PowerSharp.Animation.KeyframeList.Clear() -> void
+PowerSharp.Animation.KeyframeList.Contains(PowerSharp.Animation.AnimationKeyframe! keyframe) -> bool
+PowerSharp.Animation.KeyframeList.Count.get -> int
+PowerSharp.Animation.KeyframeList.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Animation.AnimationKeyframe!>!
+PowerSharp.Animation.KeyframeList.IndexOf(PowerSharp.Animation.AnimationKeyframe! keyframe) -> int
+PowerSharp.Animation.KeyframeList.Insert(int index, PowerSharp.Animation.AnimationKeyframe! keyframe) -> void
+PowerSharp.Animation.KeyframeList.Remove(PowerSharp.Animation.AnimationKeyframe! keyframe) -> bool
+PowerSharp.Animation.KeyframeList.RemoveAt(int index) -> void
+PowerSharp.Animation.KeyframeList.Replace(int index, PowerSharp.Animation.AnimationKeyframe! keyframe) -> void
+PowerSharp.Animation.KeyframeList.this[int index].get -> PowerSharp.Animation.AnimationKeyframe!
+PowerSharp.Animation.MediaCommand
+PowerSharp.Animation.MediaCommand.Equals(PowerSharp.Animation.MediaCommand other) -> bool
+PowerSharp.Animation.MediaCommand.Kind.get -> PowerSharp.Animation.MediaCommandKind
+PowerSharp.Animation.MediaCommand.MediaCommand() -> void
+PowerSharp.Animation.MediaCommand.Seconds.get -> double
+PowerSharp.Animation.MediaCommandKind
+PowerSharp.Animation.MediaCommandKind.Pause = 1 -> PowerSharp.Animation.MediaCommandKind
+PowerSharp.Animation.MediaCommandKind.Play = 0 -> PowerSharp.Animation.MediaCommandKind
+PowerSharp.Animation.MediaCommandKind.PlayFrom = 5 -> PowerSharp.Animation.MediaCommandKind
+PowerSharp.Animation.MediaCommandKind.Resume = 4 -> PowerSharp.Animation.MediaCommandKind
+PowerSharp.Animation.MediaCommandKind.Stop = 2 -> PowerSharp.Animation.MediaCommandKind
+PowerSharp.Animation.MediaCommandKind.TogglePause = 3 -> PowerSharp.Animation.MediaCommandKind
+PowerSharp.Animation.MotionOrigin
+PowerSharp.Animation.MotionOrigin.Layout = 1 -> PowerSharp.Animation.MotionOrigin
+PowerSharp.Animation.MotionOrigin.Parent = 0 -> PowerSharp.Animation.MotionOrigin
+PowerSharp.Animation.MotionOrigin.Unknown = 2 -> PowerSharp.Animation.MotionOrigin
+PowerSharp.Animation.MotionPathEditMode
+PowerSharp.Animation.MotionPathEditMode.Fixed = 1 -> PowerSharp.Animation.MotionPathEditMode
+PowerSharp.Animation.MotionPathEditMode.Relative = 0 -> PowerSharp.Animation.MotionPathEditMode
+PowerSharp.Animation.MotionPathEditMode.Unknown = 2 -> PowerSharp.Animation.MotionPathEditMode
+PowerSharp.Animation.SlidePoint.IsFinite.get -> bool
+PowerSharp.Animation.SlidePoint.ToRatios() -> (PowerSharp.Primitives.Ratio X, PowerSharp.Primitives.Ratio Y)
+PowerSharp.Animation.StringVariant
+PowerSharp.Animation.StringVariant.Equals(PowerSharp.Animation.StringVariant? other) -> bool
+PowerSharp.Animation.StringVariant.StringVariant(string! value) -> void
+PowerSharp.Animation.StringVariant.Value.get -> string!
+abstract PowerSharp.Animation.AnimVariant.<Clone>$() -> PowerSharp.Animation.AnimVariant!
+override PowerSharp.Animation.AnimVariant.Equals(object? obj) -> bool
+override PowerSharp.Animation.AnimVariant.GetHashCode() -> int
+override PowerSharp.Animation.AnimVariant.ToString() -> string!
+override PowerSharp.Animation.AnimationKeyframe.Equals(object? obj) -> bool
+override PowerSharp.Animation.AnimationKeyframe.GetHashCode() -> int
+override PowerSharp.Animation.AnimationKeyframe.ToString() -> string!
+override PowerSharp.Animation.BoolVariant.<Clone>$() -> PowerSharp.Animation.BoolVariant!
+override PowerSharp.Animation.BoolVariant.Equals(object? obj) -> bool
+override PowerSharp.Animation.BoolVariant.GetHashCode() -> int
+override PowerSharp.Animation.BoolVariant.ToString() -> string!
+override PowerSharp.Animation.ColorVariant.<Clone>$() -> PowerSharp.Animation.ColorVariant!
+override PowerSharp.Animation.ColorVariant.Equals(object? obj) -> bool
+override PowerSharp.Animation.ColorVariant.GetHashCode() -> int
+override PowerSharp.Animation.ColorVariant.ToString() -> string!
+override PowerSharp.Animation.FilterItem.Equals(object? obj) -> bool
+override PowerSharp.Animation.FilterItem.GetHashCode() -> int
+override PowerSharp.Animation.FilterItem.ToString() -> string!
+override PowerSharp.Animation.FilterParseError.GetHashCode() -> int
+override PowerSharp.Animation.FilterSpec.Equals(object? obj) -> bool
+override PowerSharp.Animation.FilterSpec.GetHashCode() -> int
+override PowerSharp.Animation.FilterSpec.ToString() -> string!
+override PowerSharp.Animation.FloatVariant.<Clone>$() -> PowerSharp.Animation.FloatVariant!
+override PowerSharp.Animation.FloatVariant.Equals(object? obj) -> bool
+override PowerSharp.Animation.FloatVariant.GetHashCode() -> int
+override PowerSharp.Animation.FloatVariant.ToString() -> string!
+override PowerSharp.Animation.IntVariant.<Clone>$() -> PowerSharp.Animation.IntVariant!
+override PowerSharp.Animation.IntVariant.Equals(object? obj) -> bool
+override PowerSharp.Animation.IntVariant.GetHashCode() -> int
+override PowerSharp.Animation.IntVariant.ToString() -> string!
+override PowerSharp.Animation.MediaCommand.GetHashCode() -> int
+override PowerSharp.Animation.MediaCommand.ToString() -> string!
+override PowerSharp.Animation.SlidePoint.ToString() -> string!
+override PowerSharp.Animation.StringVariant.<Clone>$() -> PowerSharp.Animation.StringVariant!
+override PowerSharp.Animation.StringVariant.Equals(object? obj) -> bool
+override PowerSharp.Animation.StringVariant.GetHashCode() -> int
+override PowerSharp.Animation.StringVariant.ToString() -> string!
+override sealed PowerSharp.Animation.BoolVariant.Equals(PowerSharp.Animation.AnimVariant? other) -> bool
+override sealed PowerSharp.Animation.ColorVariant.Equals(PowerSharp.Animation.AnimVariant? other) -> bool
+override sealed PowerSharp.Animation.FloatVariant.Equals(PowerSharp.Animation.AnimVariant? other) -> bool
+override sealed PowerSharp.Animation.IntVariant.Equals(PowerSharp.Animation.AnimVariant? other) -> bool
+override sealed PowerSharp.Animation.StringVariant.Equals(PowerSharp.Animation.AnimVariant? other) -> bool
+static PowerSharp.Animation.AnimVariant.operator !=(PowerSharp.Animation.AnimVariant? left, PowerSharp.Animation.AnimVariant? right) -> bool
+static PowerSharp.Animation.AnimVariant.operator ==(PowerSharp.Animation.AnimVariant? left, PowerSharp.Animation.AnimVariant? right) -> bool
+static PowerSharp.Animation.AnimationKeyframe.operator !=(PowerSharp.Animation.AnimationKeyframe? left, PowerSharp.Animation.AnimationKeyframe? right) -> bool
+static PowerSharp.Animation.AnimationKeyframe.operator ==(PowerSharp.Animation.AnimationKeyframe? left, PowerSharp.Animation.AnimationKeyframe? right) -> bool
+static PowerSharp.Animation.BoolVariant.operator !=(PowerSharp.Animation.BoolVariant? left, PowerSharp.Animation.BoolVariant? right) -> bool
+static PowerSharp.Animation.BoolVariant.operator ==(PowerSharp.Animation.BoolVariant? left, PowerSharp.Animation.BoolVariant? right) -> bool
+static PowerSharp.Animation.ColorVariant.operator !=(PowerSharp.Animation.ColorVariant? left, PowerSharp.Animation.ColorVariant? right) -> bool
+static PowerSharp.Animation.ColorVariant.operator ==(PowerSharp.Animation.ColorVariant? left, PowerSharp.Animation.ColorVariant? right) -> bool
+static PowerSharp.Animation.FilterItem.operator !=(PowerSharp.Animation.FilterItem? left, PowerSharp.Animation.FilterItem? right) -> bool
+static PowerSharp.Animation.FilterItem.operator ==(PowerSharp.Animation.FilterItem? left, PowerSharp.Animation.FilterItem? right) -> bool
+static PowerSharp.Animation.FilterParseError.operator !=(PowerSharp.Animation.FilterParseError left, PowerSharp.Animation.FilterParseError right) -> bool
+static PowerSharp.Animation.FilterParseError.operator ==(PowerSharp.Animation.FilterParseError left, PowerSharp.Animation.FilterParseError right) -> bool
+static PowerSharp.Animation.FilterSpec.Create(PowerSharp.Animation.FilterKind kind, PowerSharp.Animation.FilterParameter? parameter = null, int? spokes = null) -> PowerSharp.Animation.FilterSpec!
+static PowerSharp.Animation.FilterSpec.None.get -> PowerSharp.Animation.FilterSpec!
+static PowerSharp.Animation.FilterSpec.Parse(string! text) -> PowerSharp.Animation.FilterSpec!
+static PowerSharp.Animation.FilterSpec.TryParse(string? text, out PowerSharp.Animation.FilterSpec? spec) -> bool
+static PowerSharp.Animation.FilterSpec.TryParse(string? text, out PowerSharp.Animation.FilterSpec? spec, out PowerSharp.Animation.FilterParseError error) -> bool
+static PowerSharp.Animation.FloatVariant.operator !=(PowerSharp.Animation.FloatVariant? left, PowerSharp.Animation.FloatVariant? right) -> bool
+static PowerSharp.Animation.FloatVariant.operator ==(PowerSharp.Animation.FloatVariant? left, PowerSharp.Animation.FloatVariant? right) -> bool
+static PowerSharp.Animation.IntVariant.operator !=(PowerSharp.Animation.IntVariant? left, PowerSharp.Animation.IntVariant? right) -> bool
+static PowerSharp.Animation.IntVariant.operator ==(PowerSharp.Animation.IntVariant? left, PowerSharp.Animation.IntVariant? right) -> bool
+static PowerSharp.Animation.MediaCommand.Pause.get -> PowerSharp.Animation.MediaCommand
+static PowerSharp.Animation.MediaCommand.Play.get -> PowerSharp.Animation.MediaCommand
+static PowerSharp.Animation.MediaCommand.PlayFrom(double seconds) -> PowerSharp.Animation.MediaCommand
+static PowerSharp.Animation.MediaCommand.Resume.get -> PowerSharp.Animation.MediaCommand
+static PowerSharp.Animation.MediaCommand.Stop.get -> PowerSharp.Animation.MediaCommand
+static PowerSharp.Animation.MediaCommand.TogglePause.get -> PowerSharp.Animation.MediaCommand
+static PowerSharp.Animation.MediaCommand.TryParse(System.ReadOnlySpan<char> text, out PowerSharp.Animation.MediaCommand command) -> bool
+static PowerSharp.Animation.MediaCommand.TryParse(string? text, out PowerSharp.Animation.MediaCommand command) -> bool
+static PowerSharp.Animation.MediaCommand.operator !=(PowerSharp.Animation.MediaCommand left, PowerSharp.Animation.MediaCommand right) -> bool
+static PowerSharp.Animation.MediaCommand.operator ==(PowerSharp.Animation.MediaCommand left, PowerSharp.Animation.MediaCommand right) -> bool
+static PowerSharp.Animation.SlidePoint.FromRatios(PowerSharp.Primitives.Ratio x, PowerSharp.Primitives.Ratio y) -> PowerSharp.Animation.SlidePoint
+static PowerSharp.Animation.SlidePoint.Zero.get -> PowerSharp.Animation.SlidePoint
+static PowerSharp.Animation.StringVariant.operator !=(PowerSharp.Animation.StringVariant? left, PowerSharp.Animation.StringVariant? right) -> bool
+static PowerSharp.Animation.StringVariant.operator ==(PowerSharp.Animation.StringVariant? left, PowerSharp.Animation.StringVariant? right) -> bool
+virtual PowerSharp.Animation.AnimVariant.EqualityContract.get -> System.Type!
+virtual PowerSharp.Animation.AnimVariant.Equals(PowerSharp.Animation.AnimVariant? other) -> bool
+virtual PowerSharp.Animation.AnimVariant.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~override PowerSharp.Animation.FilterParseError.Equals(object obj) -> bool
+~override PowerSharp.Animation.FilterParseError.ToString() -> string
+~override PowerSharp.Animation.MediaCommand.Equals(object obj) -> bool

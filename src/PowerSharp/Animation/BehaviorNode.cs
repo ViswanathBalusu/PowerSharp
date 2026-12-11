@@ -203,13 +203,15 @@ public abstract class BehaviorNode : TimeNode
         SetEnumFromToken(ref _override, BehaviorTokens.Overrides, token);
     }
 
-    private static string? TokenOf<TEnum>(TimingEnumSlot<TEnum>? slot, TimingTokenTable<TEnum> table)
+    // The enumeration helpers are shared with the behavior kinds, whose own enumerations (calculation mode, filter transition, ...)
+    // follow the same rules as the common behavior data above.
+    private protected static string? TokenOf<TEnum>(TimingEnumSlot<TEnum>? slot, TimingTokenTable<TEnum> table)
         where TEnum : unmanaged, Enum
     {
         return slot is { } declared ? declared.RawToken ?? table.ToToken(declared.Value) : null;
     }
 
-    private void SetEnum<TEnum>(ref TimingEnumSlot<TEnum>? field, TimingTokenTable<TEnum> table, TEnum? value)
+    private protected void SetEnum<TEnum>(ref TimingEnumSlot<TEnum>? field, TimingTokenTable<TEnum> table, TEnum? value)
         where TEnum : unmanaged, Enum
     {
         TimingEnumSlot<TEnum>? slot;
@@ -240,7 +242,7 @@ public abstract class BehaviorNode : TimeNode
         ModelProperty.Set(this, ref field, slot);
     }
 
-    private void SetEnumFromToken<TEnum>(ref TimingEnumSlot<TEnum>? field, TimingTokenTable<TEnum> table, string token)
+    private protected void SetEnumFromToken<TEnum>(ref TimingEnumSlot<TEnum>? field, TimingTokenTable<TEnum> table, string token)
         where TEnum : unmanaged, Enum
     {
         TEnum member = table.Parse(token);
