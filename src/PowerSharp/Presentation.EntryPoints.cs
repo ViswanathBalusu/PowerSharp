@@ -255,6 +255,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         // The source stream and the temporary files of the blob store are released here once the blob store of
         // spec 01 section 6.5 holds them; today a loaded presentation keeps no source open.
         _disposed = true;
+        _vbaProjectReader?.Dispose();
     }
 
     /// <summary>Releases the resources of the presentation asynchronously; see <see cref="Dispose"/>.</summary>

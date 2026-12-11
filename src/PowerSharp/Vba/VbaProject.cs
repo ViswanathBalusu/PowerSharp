@@ -137,6 +137,12 @@ public sealed class VbaProject
     public bool IsVisible { get; internal set; }
 
     /// <summary>
+    /// Gets or sets the compound file the project was read from and the entries of it that chapter 33 does not map, or
+    /// <see langword="null"/> for a project that was created in memory (FR-VBA-005). Set by <see cref="VbaProjectReader"/>.
+    /// </summary>
+    internal VbaProjectStorage? Storage { get; set; }
+
+    /// <summary>
     /// Gets a value indicating whether a module, reference or property was edited since the project was created
     /// or loaded (spec 33 section 6.3).
     /// </summary>
