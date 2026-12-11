@@ -438,7 +438,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.05.05 — Source-access test matrix
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.05.02, T05.05.03, T05.05.04
 - Spec: TR-DIA-011
