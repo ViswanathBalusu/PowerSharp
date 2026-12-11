@@ -17,7 +17,7 @@ namespace PowerSharp;
 /// properties are a node that is <see langword="null"/> when the file declares none; assign a new instance to declare them.
 /// Assigning a node that another owner holds throws <see cref="InvalidOperationException"/>.
 /// </para>
-/// <para>The drawing guides of the slide and notes views are added by T07.08.02.</para>
+/// <para>The drawing guides of the slide and notes views are <see cref="CommonSlideViewProperties.Guides"/>.</para>
 /// </remarks>
 public sealed class ViewProperties : ModelNode
 {

@@ -7,10 +7,10 @@ namespace PowerSharp;
 /// </summary>
 /// <remarks>
 /// New masters take their IDs from the ID space they share with layouts (FR-DOM-042, T07.01.03). The master-specific members
-/// of spec 07 section 3.4 are added by later tasks: the text styles (T07.10.01), header and footer flags (T07.06.04), guides and dependent slides (E07) and the theme and
+/// of spec 07 section 3.4 are added by later tasks: the text styles (T07.10.01), header and footer flags (T07.06.04), dependent slides (E07) and the theme and
 /// color map (chapter 08).
 /// </remarks>
-public sealed class SlideMaster : SlideBase
+public sealed partial class SlideMaster : SlideBase
 {
     private bool _preserve;
 
@@ -21,6 +21,7 @@ public sealed class SlideMaster : SlideBase
         : base(presentation)
     {
         Layouts = new LayoutCollection(this);
+        Guides = new DrawingGuideCollection(this);
     }
 
     /// <summary>Gets <see cref="PageKind.Master"/>.</summary>
@@ -34,6 +35,9 @@ public sealed class SlideMaster : SlideBase
 
     /// <summary>Gets the layouts based on this master, in file order. Never <see langword="null"/>.</summary>
     public LayoutCollection Layouts { get; }
+
+    /// <summary>Gets the drawing guides of the master (<c>p15:sldGuideLst</c>, FR-DOM-245). Never <see langword="null"/>; the master owns the collection for its whole life.</summary>
+    public DrawingGuideCollection Guides { get; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the master stays in the presentation when no slide uses it

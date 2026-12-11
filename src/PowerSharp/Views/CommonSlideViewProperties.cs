@@ -9,8 +9,8 @@ namespace PowerSharp;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Every setting is a nullable declared value with an <c>Effective…</c> counterpart for the schema default (AP3). The guides
-/// of the view are added with the drawing guides (T07.08.02).
+/// Every setting is a nullable declared value with an <c>Effective…</c> counterpart for the schema default (AP3). The
+/// <see cref="Guides"/> are the drawing guides of the view at presentation level (FR-DOM-245).
 /// </para>
 /// <para>
 /// The properties are created by the application or the format readers and assigned to <see cref="ViewProperties.Slide"/> or
@@ -26,7 +26,16 @@ public sealed class CommonSlideViewProperties : CommonViewProperties
     /// <summary>Initializes properties that declare nothing.</summary>
     public CommonSlideViewProperties()
     {
+        Guides = new DrawingGuideCollection(this);
     }
+
+    /// <summary>
+    /// Gets the drawing guides of the view (<c>p15:sldGuideLst</c> or <c>p15:notesGuideLst</c> of the presentation and
+    /// <c>p:guideLst</c> of the view properties, FR-DOM-245, SR-DOM-013). Never <see langword="null"/>; the properties own the
+    /// collection for their whole life. While the properties are not assigned to a presentation, the guides are checked only
+    /// for a negative position (see <see cref="DrawingGuideCollection"/>).
+    /// </summary>
+    public DrawingGuideCollection Guides { get; }
 
     /// <summary>
     /// Gets or sets the declared <c>snapToGrid</c>: whether shapes snap to the grid. <see langword="null"/> when undeclared;

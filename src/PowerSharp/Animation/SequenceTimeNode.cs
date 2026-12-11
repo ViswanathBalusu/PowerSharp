@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Threading;
+
 namespace PowerSharp.Animation;
 
 /// <summary>
@@ -13,8 +15,9 @@ namespace PowerSharp.Animation;
 /// come from <c>GetEffective()</c> (T20.04.06).
 /// </para>
 /// <para>
-/// <c>PreviousConditions</c> and <c>NextConditions</c> (<c>p:prevCondLst</c>, <c>p:nextCondLst</c>, FR-ANI-042) are added with
-/// the condition types by T20.04.05; the common time node (<c>p:cTn</c>) by T20.04.03.
+/// <see cref="PreviousConditions"/> and <see cref="NextConditions"/> (<c>p:prevCondLst</c>, <c>p:nextCondLst</c>, FR-ANI-042) are
+/// children of <c>p:seq</c> that follow its <c>p:cTn</c>; the preserved-content anchors of a time node count the children of its
+/// <c>p:cTn</c> (see <see cref="CommonTimeNode"/>), so these two lists do not take part in them.
 /// </para>
 /// </remarks>
 public sealed class SequenceTimeNode : TimeNode
@@ -23,11 +26,33 @@ public sealed class SequenceTimeNode : TimeNode
     private PreviousAction? _previousAction;
     private NextAction? _nextAction;
 
+    // Allocated on first use: only the main sequence and the interactive sequences have them.
+    private ConditionList? _previousConditions;
+    private ConditionList? _nextConditions;
+
     /// <summary>Initializes a detached sequence without children and without declared attributes.</summary>
     public SequenceTimeNode()
         : base(isContainer: true)
     {
     }
+
+    /// <summary>
+    /// Gets the conditions that move the sequence back to the previous step (<c>p:prevCondLst</c>, FR-ANI-042). The list is never
+    /// <see langword="null"/>; a sequence that has none has an empty list, which is not written.
+    /// </summary>
+    public ConditionList PreviousConditions => GetList(ref _previousConditions, ConditionListKind.Previous);
+
+    /// <summary>
+    /// Gets the conditions that move the sequence on to the next step (<c>p:nextCondLst</c>, FR-ANI-042). The list is never
+    /// <see langword="null"/>; a sequence that has none has an empty list, which is not written.
+    /// </summary>
+    public ConditionList NextConditions => GetList(ref _nextConditions, ConditionListKind.Next);
+
+    /// <summary>Gets the previous conditions if they were allocated, without allocating them.</summary>
+    internal ConditionList? PreviousConditionsOrNull => Volatile.Read(ref _previousConditions);
+
+    /// <summary>Gets the next conditions if they were allocated, without allocating them.</summary>
+    internal ConditionList? NextConditionsOrNull => Volatile.Read(ref _nextConditions);
 
     /// <summary>
     /// Gets or sets whether a click during the current step starts the next step while the current one is still running
@@ -75,5 +100,18 @@ public sealed class SequenceTimeNode : TimeNode
 
             ModelProperty.Set(this, ref _nextAction, value);
         }
+    }
+
+    private ConditionList GetList(ref ConditionList? field, ConditionListKind kind)
+    {
+        ConditionList? existing = Volatile.Read(ref field);
+        if (existing is not null)
+        {
+            return existing;
+        }
+
+        var created = new ConditionList(kind);
+        created.AttachTo(this);
+        return Interlocked.CompareExchange(ref field, created, null) ?? created;
     }
 }

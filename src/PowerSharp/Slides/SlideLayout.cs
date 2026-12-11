@@ -7,10 +7,10 @@ namespace PowerSharp;
 /// <summary>A slide layout (<c>p:sldLayout</c>, spec 07 section 4.3). Every layout belongs to one slide master.</summary>
 /// <remarks>
 /// New layouts take their IDs from the ID space they share with masters (FR-DOM-042, T07.01.03). The layout-specific members
-/// of spec 07 section 3.4 are added by later tasks: <c>MoveToMaster</c> (T07.10.05), header and footer flags (T07.06.04), placeholders, guides and dependent slides (E07)
+/// of spec 07 section 3.4 are added by later tasks: <c>MoveToMaster</c> (T07.10.05), header and footer flags (T07.06.04), placeholders and dependent slides (E07)
 /// and the theme override (chapter 08).
 /// </remarks>
-public sealed class SlideLayout : SlideBase
+public sealed partial class SlideLayout : SlideBase
 {
     private SlideLayoutType _layoutType = SlideLayoutType.Custom;
     private string? _unknownLayoutTypeToken;
@@ -26,6 +26,7 @@ public sealed class SlideLayout : SlideBase
     internal SlideLayout(Presentation presentation)
         : base(presentation)
     {
+        Guides = new DrawingGuideCollection(this);
     }
 
     /// <summary>Gets <see cref="PageKind.Layout"/>.</summary>
@@ -43,6 +44,9 @@ public sealed class SlideLayout : SlideBase
     /// loading and after it was removed.
     /// </summary>
     public SlideMaster? Master => Parent as SlideMaster;
+
+    /// <summary>Gets the drawing guides of the layout (<c>p15:sldGuideLst</c>, FR-DOM-245). Never <see langword="null"/>; the layout owns the collection for its whole life.</summary>
+    public DrawingGuideCollection Guides { get; }
 
     /// <summary>
     /// Gets or sets the type of the layout (<c>p:sldLayout@type</c>, FR-DOM-041); the default is

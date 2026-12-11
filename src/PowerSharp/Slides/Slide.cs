@@ -10,7 +10,7 @@ namespace PowerSharp;
 /// spec 07 section 3.4 are added by later tasks: the layout binding with <c>ApplyLayout</c> and <c>Reset</c> (T07.09.04), notes (T07.11.01), section membership and
 /// header and footer (E07), the theme override (chapter 08) and the transition and timing (chapter 20).
 /// </remarks>
-public sealed class Slide : SlideBase
+public sealed partial class Slide : SlideBase
 {
     private bool _hidden;
     private bool _showMasterShapes = true;

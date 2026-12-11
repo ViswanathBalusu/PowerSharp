@@ -8,8 +8,7 @@ namespace PowerSharp.Animation;
 
 /// <summary>
 /// The animation timing of a slide, a layout or a master (<c>p:timing</c>, spec 20 section 3.4). This part of the class holds the
-/// time node IDs and the lookup by ID (T20.04.04, FR-ANI-006, FR-ANI-008); the root, the builds and the accessors of the parts that
-/// own a timing are added by T20.04.07.
+/// time node IDs and the lookup by ID (T20.04.04, FR-ANI-006, FR-ANI-008); the root and the creation are in <c>SlideTiming.cs</c>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -26,22 +25,11 @@ public sealed partial class SlideTiming : ModelNode
 {
     private readonly TimeNodeIdAllocator _nodeIds = new();
 
-    // The root slot of the tree; T20.04.07 exposes it as Root and creates the tmRoot container.
-    private ParallelTimeNode? _root;
-
     // Immutable once published: rebuilt from the tree on demand, so that readers on several threads share it safely.
     private Dictionary<uint, TimeNode>? _index;
 
-    /// <summary>Initializes an empty timing without a root.</summary>
-    internal SlideTiming()
-    {
-    }
-
     /// <summary>Gets the allocator of the node IDs of this timing; a reader uses it to find IDs that are used already.</summary>
     internal TimeNodeIdAllocator NodeIds => _nodeIds;
-
-    /// <summary>Gets the root of the tree, or <see langword="null"/> when the timing has none.</summary>
-    internal ParallelTimeNode? RootOrNull => _root;
 
     /// <summary>
     /// Finds a node of the tree by the ID of its <see cref="CommonTimeNode"/>. The first call builds an index of the tree; later
@@ -53,27 +41,6 @@ public sealed partial class SlideTiming : ModelNode
     {
         Dictionary<uint, TimeNode> index = Volatile.Read(ref _index) ?? BuildIndex();
         return index.GetValueOrDefault(id);
-    }
-
-    /// <summary>Replaces the root of the tree. The IDs of the new tree are reserved or allocated before it is attached.</summary>
-    /// <param name="root">The new root, or <see langword="null"/> to empty the slot.</param>
-    /// <exception cref="InvalidOperationException"><paramref name="root"/> is owned elsewhere.</exception>
-    internal void SetRoot(ParallelTimeNode? root)
-    {
-        if (ReferenceEquals(_root, root))
-        {
-            return;
-        }
-
-        root?.ThrowIfCannotAttachTo(this);
-        if (root is not null)
-        {
-            AssignIds(root);
-        }
-
-        InvalidateIndex();
-        _ = SetChild(ref _root, root);
-        InvalidateIndex();
     }
 
     /// <summary>
@@ -94,15 +61,24 @@ public sealed partial class SlideTiming : ModelNode
     }
 
     // Reserves the IDs of the subtree first, so that a new ID, which lies above every reserved one, can never collide with an ID a later
-    // node of the subtree carries. An ID that is used already (a duplicate of the file, or an ID from another timing) is replaced.
+    // node of the subtree carries. An ID that is used already (a duplicate of the file, or an ID from another timing) is replaced, and the
+    // conditions of the subtree that referred to the old ID follow the node that had it.
     private void AssignIds(TimeNode subtree)
     {
         List<TimeNode> nodes = [];
         CollectSubtree(subtree, nodes);
-        foreach (TimeNode node in nodes)
+        uint?[] original = new uint?[nodes.Count];
+        bool renumbered = false;
+        for (int i = 0; i < nodes.Count; i++)
         {
-            CommonTimeNode timing = node.Timing;
-            if (!timing.HasId || ReferenceEquals(timing.IdScope, _nodeIds))
+            CommonTimeNode timing = nodes[i].Timing;
+            if (!timing.HasId)
+            {
+                continue;
+            }
+
+            original[i] = timing.Id;
+            if (ReferenceEquals(timing.IdScope, _nodeIds))
             {
                 continue;
             }
@@ -114,6 +90,7 @@ public sealed partial class SlideTiming : ModelNode
             else
             {
                 timing.ClearId();
+                renumbered = true;
             }
         }
 
@@ -125,6 +102,89 @@ public sealed partial class SlideTiming : ModelNode
                 timing.SetIssuedId(_nodeIds.Allocate(), _nodeIds);
             }
         }
+
+        if (renumbered)
+        {
+            RebindConditions(nodes, original);
+        }
+    }
+
+    // Points the time node references of the conditions in the subtree at the nodes that now have the IDs they were written against.
+    // A reference to an ID that more than one node of the subtree carried (duplicates of a file) goes to the latest of those nodes that
+    // precedes the condition in document order, or to the first of them when none does; a reference to an ID that no node of the
+    // subtree carried is left alone, and is reported with PS2011 when it is resolved and has no node.
+    private static void RebindConditions(List<TimeNode> nodes, uint?[] original)
+    {
+        var carriers = new Dictionary<uint, List<int>>();
+        for (int i = 0; i < nodes.Count; i++)
+        {
+            if (original[i] is { } id)
+            {
+                if (!carriers.TryGetValue(id, out List<int>? positions))
+                {
+                    positions = [];
+                    carriers.Add(id, positions);
+                }
+
+                positions.Add(i);
+            }
+        }
+
+        for (int i = 0; i < nodes.Count; i++)
+        {
+            TimeNode node = nodes[i];
+            RebindList(node.Timing.StartConditionsOrNull, i, nodes, carriers);
+            RebindList(node.Timing.EndConditionsOrNull, i, nodes, carriers);
+            if (node.Timing.EndSync is { } endSync && Rebind(endSync, i, nodes, carriers) is { } rebound)
+            {
+                node.Timing.RewriteEndSync(rebound);
+            }
+
+            if (node is SequenceTimeNode sequence)
+            {
+                RebindList(sequence.PreviousConditionsOrNull, i, nodes, carriers);
+                RebindList(sequence.NextConditionsOrNull, i, nodes, carriers);
+            }
+        }
+    }
+
+    private static void RebindList(ConditionList? list, int position, List<TimeNode> nodes, Dictionary<uint, List<int>> carriers)
+    {
+        if (list is null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < list.Count; i++)
+        {
+            if (Rebind(list[i], position, nodes, carriers) is { } rebound)
+            {
+                list.RewriteAt(i, rebound);
+            }
+        }
+    }
+
+    // Returns the condition with its reference rebound, or null when it needs no change.
+    private static TimeCondition? Rebind(TimeCondition condition, int position, List<TimeNode> nodes, Dictionary<uint, List<int>> carriers)
+    {
+        if (condition.Target is not TimeNodeReference reference || !carriers.TryGetValue(reference.TimeNodeId, out List<int>? positions))
+        {
+            return null;
+        }
+
+        int chosen = positions[0];
+        foreach (int candidate in positions)
+        {
+            if (candidate > position)
+            {
+                break;
+            }
+
+            chosen = candidate;
+        }
+
+        uint id = nodes[chosen].Timing.Id;
+        return id == reference.TimeNodeId ? null : condition with { Target = new TimeNodeReference(id) };
     }
 
     // Lists the nodes of the subtree in document order: a node, its children, then its sub nodes.

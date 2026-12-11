@@ -13,11 +13,15 @@ PowerSharp.Animation.CommonTimeNode.Display.get -> bool?
 PowerSharp.Animation.CommonTimeNode.Display.set -> void
 PowerSharp.Animation.CommonTimeNode.Duration.get -> PowerSharp.Animation.TimeValue?
 PowerSharp.Animation.CommonTimeNode.Duration.set -> void
+PowerSharp.Animation.CommonTimeNode.EndConditions.get -> PowerSharp.Animation.ConditionList!
+PowerSharp.Animation.CommonTimeNode.EndSync.get -> PowerSharp.Animation.TimeCondition?
+PowerSharp.Animation.CommonTimeNode.EndSync.set -> void
 PowerSharp.Animation.CommonTimeNode.EventFilter.get -> string?
 PowerSharp.Animation.CommonTimeNode.EventFilter.set -> void
 PowerSharp.Animation.CommonTimeNode.Fill.get -> PowerSharp.Animation.TimeNodeFill?
 PowerSharp.Animation.CommonTimeNode.Fill.set -> void
 PowerSharp.Animation.CommonTimeNode.FillToken.get -> string?
+PowerSharp.Animation.CommonTimeNode.GetEffective() -> PowerSharp.Animation.EffectiveTimeNode!
 PowerSharp.Animation.CommonTimeNode.GroupId.get -> uint?
 PowerSharp.Animation.CommonTimeNode.GroupId.set -> void
 PowerSharp.Animation.CommonTimeNode.Id.get -> uint
@@ -25,6 +29,8 @@ PowerSharp.Animation.CommonTimeNode.IsAfterEffect.get -> bool?
 PowerSharp.Animation.CommonTimeNode.IsAfterEffect.set -> void
 PowerSharp.Animation.CommonTimeNode.IsPlaceholderNode.get -> bool?
 PowerSharp.Animation.CommonTimeNode.IsPlaceholderNode.set -> void
+PowerSharp.Animation.CommonTimeNode.Iterate.get -> PowerSharp.Animation.TextIteration?
+PowerSharp.Animation.CommonTimeNode.Iterate.set -> void
 PowerSharp.Animation.CommonTimeNode.MasterRelation.get -> PowerSharp.Animation.MasterRelation?
 PowerSharp.Animation.CommonTimeNode.MasterRelation.set -> void
 PowerSharp.Animation.CommonTimeNode.MasterRelationToken.get -> string?
@@ -47,12 +53,45 @@ PowerSharp.Animation.CommonTimeNode.Restart.set -> void
 PowerSharp.Animation.CommonTimeNode.RestartToken.get -> string?
 PowerSharp.Animation.CommonTimeNode.Speed.get -> PowerSharp.Primitives.Ratio?
 PowerSharp.Animation.CommonTimeNode.Speed.set -> void
+PowerSharp.Animation.CommonTimeNode.StartConditions.get -> PowerSharp.Animation.ConditionList!
 PowerSharp.Animation.CommonTimeNode.SubNodes.get -> PowerSharp.Animation.TimeNodeList!
 PowerSharp.Animation.CommonTimeNode.SyncBehavior.get -> PowerSharp.Animation.TimeNodeSync?
 PowerSharp.Animation.CommonTimeNode.SyncBehavior.set -> void
 PowerSharp.Animation.CommonTimeNode.SyncBehaviorToken.get -> string?
 PowerSharp.Animation.CommonTimeNode.TimeFilter.get -> string?
 PowerSharp.Animation.CommonTimeNode.TimeFilter.set -> void
+PowerSharp.Animation.ConditionList
+PowerSharp.Animation.ConditionList.Add(PowerSharp.Animation.TimeCondition! condition) -> void
+PowerSharp.Animation.ConditionList.Clear() -> void
+PowerSharp.Animation.ConditionList.Contains(PowerSharp.Animation.TimeCondition! condition) -> bool
+PowerSharp.Animation.ConditionList.Count.get -> int
+PowerSharp.Animation.ConditionList.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Animation.TimeCondition!>!
+PowerSharp.Animation.ConditionList.IndexOf(PowerSharp.Animation.TimeCondition! condition) -> int
+PowerSharp.Animation.ConditionList.Insert(int index, PowerSharp.Animation.TimeCondition! condition) -> void
+PowerSharp.Animation.ConditionList.IsDeclared.get -> bool
+PowerSharp.Animation.ConditionList.Move(int fromIndex, int toIndex) -> void
+PowerSharp.Animation.ConditionList.Remove(PowerSharp.Animation.TimeCondition! condition) -> bool
+PowerSharp.Animation.ConditionList.RemoveAt(int index) -> void
+PowerSharp.Animation.ConditionList.Replace(int index, PowerSharp.Animation.TimeCondition! condition) -> void
+PowerSharp.Animation.ConditionList.this[int index].get -> PowerSharp.Animation.TimeCondition!
+PowerSharp.Animation.ConditionResolution
+PowerSharp.Animation.ConditionResolution.ConditionResolution() -> void
+PowerSharp.Animation.ConditionResolution.ConditionResolution(PowerSharp.Animation.ConditionResolutionStatus Status, PowerSharp.Animation.TimeNode? Node, uint? TimeNodeId) -> void
+PowerSharp.Animation.ConditionResolution.Deconstruct(out PowerSharp.Animation.ConditionResolutionStatus Status, out PowerSharp.Animation.TimeNode? Node, out uint? TimeNodeId) -> void
+PowerSharp.Animation.ConditionResolution.Equals(PowerSharp.Animation.ConditionResolution other) -> bool
+PowerSharp.Animation.ConditionResolution.IsResolved.get -> bool
+PowerSharp.Animation.ConditionResolution.Node.get -> PowerSharp.Animation.TimeNode?
+PowerSharp.Animation.ConditionResolution.Node.init -> void
+PowerSharp.Animation.ConditionResolution.Status.get -> PowerSharp.Animation.ConditionResolutionStatus
+PowerSharp.Animation.ConditionResolution.Status.init -> void
+PowerSharp.Animation.ConditionResolution.TimeNodeId.get -> uint?
+PowerSharp.Animation.ConditionResolution.TimeNodeId.init -> void
+PowerSharp.Animation.ConditionResolutionStatus
+PowerSharp.Animation.ConditionResolutionStatus.MissingTimeNode = 1 -> PowerSharp.Animation.ConditionResolutionStatus
+PowerSharp.Animation.ConditionResolutionStatus.NoTimeNodeTarget = 2 -> PowerSharp.Animation.ConditionResolutionStatus
+PowerSharp.Animation.ConditionResolutionStatus.Resolved = 0 -> PowerSharp.Animation.ConditionResolutionStatus
+PowerSharp.Animation.ConditionTarget
+PowerSharp.Animation.ConditionTarget.ConditionTarget(PowerSharp.Animation.ConditionTarget! original) -> void
 PowerSharp.Animation.EffectClass
 PowerSharp.Animation.EffectClass.Emphasis = 2 -> PowerSharp.Animation.EffectClass
 PowerSharp.Animation.EffectClass.Entrance = 0 -> PowerSharp.Animation.EffectClass
@@ -61,8 +100,59 @@ PowerSharp.Animation.EffectClass.MediaCall = 5 -> PowerSharp.Animation.EffectCla
 PowerSharp.Animation.EffectClass.MotionPath = 3 -> PowerSharp.Animation.EffectClass
 PowerSharp.Animation.EffectClass.OleVerb = 4 -> PowerSharp.Animation.EffectClass
 PowerSharp.Animation.EffectClass.Unknown = 6 -> PowerSharp.Animation.EffectClass
+PowerSharp.Animation.EffectiveProperty<T>
+PowerSharp.Animation.EffectiveProperty<T>.Deconstruct(out T Value, out bool IsDeclared) -> void
+PowerSharp.Animation.EffectiveProperty<T>.EffectiveProperty() -> void
+PowerSharp.Animation.EffectiveProperty<T>.EffectiveProperty(T Value, bool IsDeclared) -> void
+PowerSharp.Animation.EffectiveProperty<T>.Equals(PowerSharp.Animation.EffectiveProperty<T> other) -> bool
+PowerSharp.Animation.EffectiveProperty<T>.IsDeclared.get -> bool
+PowerSharp.Animation.EffectiveProperty<T>.IsDeclared.init -> void
+PowerSharp.Animation.EffectiveProperty<T>.Value.get -> T
+PowerSharp.Animation.EffectiveProperty<T>.Value.init -> void
+PowerSharp.Animation.EffectiveTimeNode
+PowerSharp.Animation.EffectiveTimeNode.<Clone>$() -> PowerSharp.Animation.EffectiveTimeNode!
+PowerSharp.Animation.EffectiveTimeNode.Accelerate.get -> PowerSharp.Animation.EffectiveProperty<PowerSharp.Primitives.Ratio>
+PowerSharp.Animation.EffectiveTimeNode.Accelerate.init -> void
+PowerSharp.Animation.EffectiveTimeNode.AutoReverse.get -> PowerSharp.Animation.EffectiveProperty<bool>
+PowerSharp.Animation.EffectiveTimeNode.AutoReverse.init -> void
+PowerSharp.Animation.EffectiveTimeNode.Decelerate.get -> PowerSharp.Animation.EffectiveProperty<PowerSharp.Primitives.Ratio>
+PowerSharp.Animation.EffectiveTimeNode.Decelerate.init -> void
+PowerSharp.Animation.EffectiveTimeNode.Deconstruct(out PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.TimeValue?> Duration, out PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.RepeatCount> RepeatCount, out PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.TimeValue?> RepeatDuration, out PowerSharp.Animation.EffectiveProperty<PowerSharp.Primitives.Ratio> Speed, out PowerSharp.Animation.EffectiveProperty<PowerSharp.Primitives.Ratio> Accelerate, out PowerSharp.Animation.EffectiveProperty<PowerSharp.Primitives.Ratio> Decelerate, out PowerSharp.Animation.EffectiveProperty<bool> AutoReverse, out PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.TimeNodeRestart> Restart, out PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.TimeNodeFill> Fill, out PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.TimeNodeSync> SyncBehavior, out PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.MasterRelation?> MasterRelation, out PowerSharp.Animation.EffectiveProperty<bool> Display) -> void
+PowerSharp.Animation.EffectiveTimeNode.Display.get -> PowerSharp.Animation.EffectiveProperty<bool>
+PowerSharp.Animation.EffectiveTimeNode.Display.init -> void
+PowerSharp.Animation.EffectiveTimeNode.Duration.get -> PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.TimeValue?>
+PowerSharp.Animation.EffectiveTimeNode.Duration.init -> void
+PowerSharp.Animation.EffectiveTimeNode.EffectiveTimeNode(PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.TimeValue?> Duration, PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.RepeatCount> RepeatCount, PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.TimeValue?> RepeatDuration, PowerSharp.Animation.EffectiveProperty<PowerSharp.Primitives.Ratio> Speed, PowerSharp.Animation.EffectiveProperty<PowerSharp.Primitives.Ratio> Accelerate, PowerSharp.Animation.EffectiveProperty<PowerSharp.Primitives.Ratio> Decelerate, PowerSharp.Animation.EffectiveProperty<bool> AutoReverse, PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.TimeNodeRestart> Restart, PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.TimeNodeFill> Fill, PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.TimeNodeSync> SyncBehavior, PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.MasterRelation?> MasterRelation, PowerSharp.Animation.EffectiveProperty<bool> Display) -> void
+PowerSharp.Animation.EffectiveTimeNode.Equals(PowerSharp.Animation.EffectiveTimeNode? other) -> bool
+PowerSharp.Animation.EffectiveTimeNode.Fill.get -> PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.TimeNodeFill>
+PowerSharp.Animation.EffectiveTimeNode.Fill.init -> void
+PowerSharp.Animation.EffectiveTimeNode.MasterRelation.get -> PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.MasterRelation?>
+PowerSharp.Animation.EffectiveTimeNode.MasterRelation.init -> void
+PowerSharp.Animation.EffectiveTimeNode.RepeatCount.get -> PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.RepeatCount>
+PowerSharp.Animation.EffectiveTimeNode.RepeatCount.init -> void
+PowerSharp.Animation.EffectiveTimeNode.RepeatDuration.get -> PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.TimeValue?>
+PowerSharp.Animation.EffectiveTimeNode.RepeatDuration.init -> void
+PowerSharp.Animation.EffectiveTimeNode.Restart.get -> PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.TimeNodeRestart>
+PowerSharp.Animation.EffectiveTimeNode.Restart.init -> void
+PowerSharp.Animation.EffectiveTimeNode.Speed.get -> PowerSharp.Animation.EffectiveProperty<PowerSharp.Primitives.Ratio>
+PowerSharp.Animation.EffectiveTimeNode.Speed.init -> void
+PowerSharp.Animation.EffectiveTimeNode.SyncBehavior.get -> PowerSharp.Animation.EffectiveProperty<PowerSharp.Animation.TimeNodeSync>
+PowerSharp.Animation.EffectiveTimeNode.SyncBehavior.init -> void
+PowerSharp.Animation.ElementReference
+PowerSharp.Animation.ElementReference.BookmarkName.get -> string?
+PowerSharp.Animation.ElementReference.Equals(PowerSharp.Animation.ElementReference? other) -> bool
+PowerSharp.Animation.ElementReference.Kind.get -> PowerSharp.Animation.ElementTargetKind
+PowerSharp.Animation.ElementReference.ShapeId.get -> uint?
+PowerSharp.Animation.ElementTargetKind
+PowerSharp.Animation.ElementTargetKind.Ink = 2 -> PowerSharp.Animation.ElementTargetKind
+PowerSharp.Animation.ElementTargetKind.Shape = 1 -> PowerSharp.Animation.ElementTargetKind
+PowerSharp.Animation.ElementTargetKind.Slide = 0 -> PowerSharp.Animation.ElementTargetKind
 PowerSharp.Animation.ExclusiveTimeNode
 PowerSharp.Animation.ExclusiveTimeNode.ExclusiveTimeNode() -> void
+PowerSharp.Animation.IterationUnit
+PowerSharp.Animation.IterationUnit.Element = 0 -> PowerSharp.Animation.IterationUnit
+PowerSharp.Animation.IterationUnit.Letter = 2 -> PowerSharp.Animation.IterationUnit
+PowerSharp.Animation.IterationUnit.Word = 1 -> PowerSharp.Animation.IterationUnit
 PowerSharp.Animation.KeyTime
 PowerSharp.Animation.KeyTime.Equals(PowerSharp.Animation.KeyTime other) -> bool
 PowerSharp.Animation.KeyTime.Fraction.get -> PowerSharp.Primitives.Ratio?
@@ -93,16 +183,52 @@ PowerSharp.Animation.RepeatCount.Thousandths.get -> uint?
 PowerSharp.Animation.RepeatCount.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 PowerSharp.Animation.RepeatCount.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 PowerSharp.Animation.RepeatCount.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+PowerSharp.Animation.RuntimeNode
+PowerSharp.Animation.RuntimeNode.All = 2 -> PowerSharp.Animation.RuntimeNode
+PowerSharp.Animation.RuntimeNode.First = 0 -> PowerSharp.Animation.RuntimeNode
+PowerSharp.Animation.RuntimeNode.Last = 1 -> PowerSharp.Animation.RuntimeNode
+PowerSharp.Animation.RuntimeNodeReference
+PowerSharp.Animation.RuntimeNodeReference.Equals(PowerSharp.Animation.RuntimeNodeReference? other) -> bool
+PowerSharp.Animation.RuntimeNodeReference.Node.get -> PowerSharp.Animation.RuntimeNode
+PowerSharp.Animation.RuntimeNodeReference.RuntimeNodeReference(PowerSharp.Animation.RuntimeNode node) -> void
 PowerSharp.Animation.SequenceTimeNode
 PowerSharp.Animation.SequenceTimeNode.Concurrent.get -> bool?
 PowerSharp.Animation.SequenceTimeNode.Concurrent.set -> void
 PowerSharp.Animation.SequenceTimeNode.NextAction.get -> PowerSharp.Animation.NextAction?
 PowerSharp.Animation.SequenceTimeNode.NextAction.set -> void
+PowerSharp.Animation.SequenceTimeNode.NextConditions.get -> PowerSharp.Animation.ConditionList!
 PowerSharp.Animation.SequenceTimeNode.PreviousAction.get -> PowerSharp.Animation.PreviousAction?
 PowerSharp.Animation.SequenceTimeNode.PreviousAction.set -> void
+PowerSharp.Animation.SequenceTimeNode.PreviousConditions.get -> PowerSharp.Animation.ConditionList!
 PowerSharp.Animation.SequenceTimeNode.SequenceTimeNode() -> void
 PowerSharp.Animation.SlideTiming
 PowerSharp.Animation.SlideTiming.FindNode(uint id) -> PowerSharp.Animation.TimeNode?
+PowerSharp.Animation.SlideTiming.HasRoot.get -> bool
+PowerSharp.Animation.SlideTiming.Root.get -> PowerSharp.Animation.ParallelTimeNode!
+PowerSharp.Animation.TextIteration
+PowerSharp.Animation.TextIteration.<Clone>$() -> PowerSharp.Animation.TextIteration!
+PowerSharp.Animation.TextIteration.Backwards.get -> bool
+PowerSharp.Animation.TextIteration.Equals(PowerSharp.Animation.TextIteration? other) -> bool
+PowerSharp.Animation.TextIteration.IntervalFraction.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.Animation.TextIteration.IntervalTime.get -> PowerSharp.Animation.TimeValue?
+PowerSharp.Animation.TextIteration.IsIntervalDefaulted.get -> bool
+PowerSharp.Animation.TextIteration.TextIteration(PowerSharp.Animation.IterationUnit unit, bool backwards, PowerSharp.Animation.TimeValue intervalTime) -> void
+PowerSharp.Animation.TextIteration.TextIteration(PowerSharp.Animation.IterationUnit unit, bool backwards, PowerSharp.Primitives.Ratio intervalFraction) -> void
+PowerSharp.Animation.TextIteration.TextIteration(PowerSharp.Animation.IterationUnit unit, bool backwards, PowerSharp.Primitives.Ratio? intervalFraction, PowerSharp.Animation.TimeValue? intervalTime) -> void
+PowerSharp.Animation.TextIteration.Unit.get -> PowerSharp.Animation.IterationUnit
+PowerSharp.Animation.TimeCondition
+PowerSharp.Animation.TimeCondition.<Clone>$() -> PowerSharp.Animation.TimeCondition!
+PowerSharp.Animation.TimeCondition.Delay.get -> PowerSharp.Animation.TimeValue?
+PowerSharp.Animation.TimeCondition.Delay.init -> void
+PowerSharp.Animation.TimeCondition.EffectiveDelay.get -> PowerSharp.Animation.TimeValue
+PowerSharp.Animation.TimeCondition.Equals(PowerSharp.Animation.TimeCondition? other) -> bool
+PowerSharp.Animation.TimeCondition.Event.get -> PowerSharp.Animation.TriggerEvent?
+PowerSharp.Animation.TimeCondition.Event.init -> void
+PowerSharp.Animation.TimeCondition.EventToken.get -> string?
+PowerSharp.Animation.TimeCondition.Resolve(PowerSharp.Animation.SlideTiming! timing) -> PowerSharp.Animation.ConditionResolution
+PowerSharp.Animation.TimeCondition.Target.get -> PowerSharp.Animation.ConditionTarget?
+PowerSharp.Animation.TimeCondition.Target.init -> void
+PowerSharp.Animation.TimeCondition.TimeCondition(PowerSharp.Animation.TriggerEvent? triggerEvent = null, PowerSharp.Animation.TimeValue? delay = null, PowerSharp.Animation.ConditionTarget? target = null) -> void
 PowerSharp.Animation.TimeNode
 PowerSharp.Animation.TimeNode.Timing.get -> PowerSharp.Animation.CommonTimeNode!
 PowerSharp.Animation.TimeNodeFill
@@ -116,6 +242,12 @@ PowerSharp.Animation.TimeNodeList.Add(PowerSharp.Animation.TimeNode! node) -> vo
 PowerSharp.Animation.TimeNodeList.Insert(int index, PowerSharp.Animation.TimeNode! node) -> void
 PowerSharp.Animation.TimeNodeList.Move(int fromIndex, int toIndex) -> void
 PowerSharp.Animation.TimeNodeList.Remove(PowerSharp.Animation.TimeNode! node) -> bool
+PowerSharp.Animation.TimeNodeReference
+PowerSharp.Animation.TimeNodeReference.Deconstruct(out uint TimeNodeId) -> void
+PowerSharp.Animation.TimeNodeReference.Equals(PowerSharp.Animation.TimeNodeReference? other) -> bool
+PowerSharp.Animation.TimeNodeReference.TimeNodeId.get -> uint
+PowerSharp.Animation.TimeNodeReference.TimeNodeId.init -> void
+PowerSharp.Animation.TimeNodeReference.TimeNodeReference(uint TimeNodeId) -> void
 PowerSharp.Animation.TimeNodeRestart
 PowerSharp.Animation.TimeNodeRestart.Always = 0 -> PowerSharp.Animation.TimeNodeRestart
 PowerSharp.Animation.TimeNodeRestart.Never = 2 -> PowerSharp.Animation.TimeNodeRestart
@@ -146,6 +278,20 @@ PowerSharp.Animation.TimeValue.TimeValue() -> void
 PowerSharp.Animation.TimeValue.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 PowerSharp.Animation.TimeValue.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 PowerSharp.Animation.TimeValue.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+PowerSharp.Animation.TriggerEvent
+PowerSharp.Animation.TriggerEvent.Begin = 2 -> PowerSharp.Animation.TriggerEvent
+PowerSharp.Animation.TriggerEvent.End = 3 -> PowerSharp.Animation.TriggerEvent
+PowerSharp.Animation.TriggerEvent.OnBegin = 0 -> PowerSharp.Animation.TriggerEvent
+PowerSharp.Animation.TriggerEvent.OnClick = 4 -> PowerSharp.Animation.TriggerEvent
+PowerSharp.Animation.TriggerEvent.OnDoubleClick = 5 -> PowerSharp.Animation.TriggerEvent
+PowerSharp.Animation.TriggerEvent.OnEnd = 1 -> PowerSharp.Animation.TriggerEvent
+PowerSharp.Animation.TriggerEvent.OnMediaBookmark = 11 -> PowerSharp.Animation.TriggerEvent
+PowerSharp.Animation.TriggerEvent.OnMouseOut = 7 -> PowerSharp.Animation.TriggerEvent
+PowerSharp.Animation.TriggerEvent.OnMouseOver = 6 -> PowerSharp.Animation.TriggerEvent
+PowerSharp.Animation.TriggerEvent.OnNext = 8 -> PowerSharp.Animation.TriggerEvent
+PowerSharp.Animation.TriggerEvent.OnPrevious = 9 -> PowerSharp.Animation.TriggerEvent
+PowerSharp.Animation.TriggerEvent.OnStopAudio = 10 -> PowerSharp.Animation.TriggerEvent
+PowerSharp.Animation.TriggerEvent.Unknown = 12 -> PowerSharp.Animation.TriggerEvent
 PowerSharp.Comment
 PowerSharp.Comment.AddReply(PowerSharp.CommentAuthor! author, string! text, System.DateTimeOffset? created = null) -> PowerSharp.Comment!
 PowerSharp.Comment.Anchor.get -> PowerSharp.CommentAnchor!
@@ -220,6 +366,7 @@ PowerSharp.CommonSlideViewProperties.CommonSlideViewProperties() -> void
 PowerSharp.CommonSlideViewProperties.EffectiveShowGuides.get -> bool
 PowerSharp.CommonSlideViewProperties.EffectiveSnapToGrid.get -> bool
 PowerSharp.CommonSlideViewProperties.EffectiveSnapToObjects.get -> bool
+PowerSharp.CommonSlideViewProperties.Guides.get -> PowerSharp.DrawingGuideCollection!
 PowerSharp.CommonSlideViewProperties.ShowGuides.get -> bool?
 PowerSharp.CommonSlideViewProperties.ShowGuides.set -> void
 PowerSharp.CommonSlideViewProperties.SnapToGrid.get -> bool?
@@ -311,6 +458,27 @@ PowerSharp.DocumentFormat.Pptm = 2 -> PowerSharp.DocumentFormat
 PowerSharp.DocumentFormat.Pptx = 1 -> PowerSharp.DocumentFormat
 PowerSharp.DocumentFormat.PptxFlatXml = 7 -> PowerSharp.DocumentFormat
 PowerSharp.DocumentFormat.Unknown = 0 -> PowerSharp.DocumentFormat
+PowerSharp.DrawingGuide
+PowerSharp.DrawingGuide.Color.get -> PowerSharp.Primitives.Colors.Rgb24?
+PowerSharp.DrawingGuide.Color.set -> void
+PowerSharp.DrawingGuide.Id.get -> uint?
+PowerSharp.DrawingGuide.Id.set -> void
+PowerSharp.DrawingGuide.Name.get -> string?
+PowerSharp.DrawingGuide.Name.set -> void
+PowerSharp.DrawingGuide.Orientation.get -> PowerSharp.DrawingGuideOrientation
+PowerSharp.DrawingGuide.Orientation.set -> void
+PowerSharp.DrawingGuide.Position.get -> PowerSharp.Primitives.Length
+PowerSharp.DrawingGuide.Position.set -> void
+PowerSharp.DrawingGuide.UserDrawn.get -> bool
+PowerSharp.DrawingGuide.UserDrawn.set -> void
+PowerSharp.DrawingGuideCollection
+PowerSharp.DrawingGuideCollection.Add(PowerSharp.DrawingGuideOrientation orientation, PowerSharp.Primitives.Length position) -> PowerSharp.DrawingGuide!
+PowerSharp.DrawingGuideCollection.Clear() -> void
+PowerSharp.DrawingGuideCollection.Remove(PowerSharp.DrawingGuide! guide) -> bool
+PowerSharp.DrawingGuideCollection.RemoveAt(int index) -> void
+PowerSharp.DrawingGuideOrientation
+PowerSharp.DrawingGuideOrientation.Horizontal = 1 -> PowerSharp.DrawingGuideOrientation
+PowerSharp.DrawingGuideOrientation.Vertical = 0 -> PowerSharp.DrawingGuideOrientation
 PowerSharp.EffectiveExplanation
 PowerSharp.EffectiveExplanation.EffectiveStepIndex.get -> int
 PowerSharp.EffectiveExplanation.Property.get -> string!
@@ -399,6 +567,7 @@ PowerSharp.Formats.TextFitReport.Deconstruct(out int BodiesExamined, out int Bod
 PowerSharp.Formats.TextFitReport.Equals(PowerSharp.Formats.TextFitReport? other) -> bool
 PowerSharp.Formats.TextFitReport.TextFitReport(int BodiesExamined, int BodiesUpdated) -> void
 PowerSharp.HandoutMaster
+PowerSharp.HandoutMaster.Guides.get -> PowerSharp.DrawingGuideCollection!
 PowerSharp.Hyperlink
 PowerSharp.Hyperlink.<Clone>$() -> PowerSharp.Hyperlink!
 PowerSharp.Hyperlink.ActionType.get -> PowerSharp.HyperlinkActionType
@@ -527,6 +696,7 @@ PowerSharp.NormalViewProperties.SnapVerticalSplitter.set -> void
 PowerSharp.NormalViewProperties.VerticalBarState.get -> PowerSharp.SplitterBarState?
 PowerSharp.NormalViewProperties.VerticalBarState.set -> void
 PowerSharp.NotesMaster
+PowerSharp.NotesMaster.Guides.get -> PowerSharp.DrawingGuideCollection!
 PowerSharp.NotesSlide
 PowerSharp.NotesSlide.ShowMasterPlaceholderAnimations.get -> bool
 PowerSharp.NotesSlide.ShowMasterPlaceholderAnimations.set -> void
@@ -588,6 +758,59 @@ PowerSharp.PhotoAlbumSettings.PhotoAlbumSettings() -> void
 PowerSharp.PhotoAlbumSettings.ShowCaptions.get -> bool?
 PowerSharp.PhotoAlbumSettings.ShowCaptions.set -> void
 PowerSharp.Pictures.IImageProcessingService
+PowerSharp.Placeholder
+PowerSharp.Placeholder.Deconstruct(out PowerSharp.PlaceholderType Type, out uint? Index, out PowerSharp.PlaceholderOrientation Orientation, out PowerSharp.PlaceholderSize Size, out bool HasCustomPrompt) -> void
+PowerSharp.Placeholder.EffectiveIndex.get -> uint
+PowerSharp.Placeholder.Equals(PowerSharp.Placeholder other) -> bool
+PowerSharp.Placeholder.HasCustomPrompt.get -> bool
+PowerSharp.Placeholder.HasCustomPrompt.init -> void
+PowerSharp.Placeholder.Index.get -> uint?
+PowerSharp.Placeholder.Index.init -> void
+PowerSharp.Placeholder.Orientation.get -> PowerSharp.PlaceholderOrientation
+PowerSharp.Placeholder.Orientation.init -> void
+PowerSharp.Placeholder.Placeholder() -> void
+PowerSharp.Placeholder.Placeholder(PowerSharp.PlaceholderType Type = PowerSharp.PlaceholderType.Object, uint? Index = null, PowerSharp.PlaceholderOrientation Orientation = PowerSharp.PlaceholderOrientation.Horizontal, PowerSharp.PlaceholderSize Size = PowerSharp.PlaceholderSize.Full, bool HasCustomPrompt = false) -> void
+PowerSharp.Placeholder.Size.get -> PowerSharp.PlaceholderSize
+PowerSharp.Placeholder.Size.init -> void
+PowerSharp.Placeholder.Type.get -> PowerSharp.PlaceholderType
+PowerSharp.Placeholder.Type.init -> void
+PowerSharp.Placeholder.TypeToken.get -> string!
+PowerSharp.PlaceholderKind
+PowerSharp.PlaceholderKind.Chart = 5 -> PowerSharp.PlaceholderKind
+PowerSharp.PlaceholderKind.Content = 0 -> PowerSharp.PlaceholderKind
+PowerSharp.PlaceholderKind.Media = 8 -> PowerSharp.PlaceholderKind
+PowerSharp.PlaceholderKind.OnlineImage = 9 -> PowerSharp.PlaceholderKind
+PowerSharp.PlaceholderKind.Picture = 4 -> PowerSharp.PlaceholderKind
+PowerSharp.PlaceholderKind.SmartArt = 7 -> PowerSharp.PlaceholderKind
+PowerSharp.PlaceholderKind.Table = 6 -> PowerSharp.PlaceholderKind
+PowerSharp.PlaceholderKind.Text = 2 -> PowerSharp.PlaceholderKind
+PowerSharp.PlaceholderKind.VerticalContent = 1 -> PowerSharp.PlaceholderKind
+PowerSharp.PlaceholderKind.VerticalText = 3 -> PowerSharp.PlaceholderKind
+PowerSharp.PlaceholderOrientation
+PowerSharp.PlaceholderOrientation.Horizontal = 0 -> PowerSharp.PlaceholderOrientation
+PowerSharp.PlaceholderOrientation.Vertical = 1 -> PowerSharp.PlaceholderOrientation
+PowerSharp.PlaceholderSize
+PowerSharp.PlaceholderSize.Full = 0 -> PowerSharp.PlaceholderSize
+PowerSharp.PlaceholderSize.Half = 1 -> PowerSharp.PlaceholderSize
+PowerSharp.PlaceholderSize.Quarter = 2 -> PowerSharp.PlaceholderSize
+PowerSharp.PlaceholderType
+PowerSharp.PlaceholderType.Body = 2 -> PowerSharp.PlaceholderType
+PowerSharp.PlaceholderType.CenteredTitle = 3 -> PowerSharp.PlaceholderType
+PowerSharp.PlaceholderType.Chart = 9 -> PowerSharp.PlaceholderType
+PowerSharp.PlaceholderType.ClipArt = 11 -> PowerSharp.PlaceholderType
+PowerSharp.PlaceholderType.DateTime = 5 -> PowerSharp.PlaceholderType
+PowerSharp.PlaceholderType.Diagram = 12 -> PowerSharp.PlaceholderType
+PowerSharp.PlaceholderType.Footer = 7 -> PowerSharp.PlaceholderType
+PowerSharp.PlaceholderType.Header = 8 -> PowerSharp.PlaceholderType
+PowerSharp.PlaceholderType.Media = 13 -> PowerSharp.PlaceholderType
+PowerSharp.PlaceholderType.Object = 0 -> PowerSharp.PlaceholderType
+PowerSharp.PlaceholderType.Picture = 15 -> PowerSharp.PlaceholderType
+PowerSharp.PlaceholderType.SlideImage = 14 -> PowerSharp.PlaceholderType
+PowerSharp.PlaceholderType.SlideNumber = 6 -> PowerSharp.PlaceholderType
+PowerSharp.PlaceholderType.Subtitle = 4 -> PowerSharp.PlaceholderType
+PowerSharp.PlaceholderType.Table = 10 -> PowerSharp.PlaceholderType
+PowerSharp.PlaceholderType.Title = 1 -> PowerSharp.PlaceholderType
+PowerSharp.PlaceholderType.Unknown = 16 -> PowerSharp.PlaceholderType
 PowerSharp.Presentation
 PowerSharp.Presentation.CommentAuthors.get -> PowerSharp.CommentAuthorCollection!
 PowerSharp.Presentation.CommentStorage.get -> PowerSharp.CommentStorage
@@ -1460,6 +1683,7 @@ PowerSharp.Shapes.UnknownShape
 PowerSharp.Shapes.UnknownShape.Element.get -> PowerSharp.PreservedPayload!
 PowerSharp.Slide
 PowerSharp.Slide.Comments.get -> PowerSharp.SlideCommentCollection!
+PowerSharp.Slide.GetOrCreateTiming() -> PowerSharp.Animation.SlideTiming!
 PowerSharp.Slide.Hidden.get -> bool
 PowerSharp.Slide.Hidden.set -> void
 PowerSharp.Slide.Id.get -> uint
@@ -1469,6 +1693,7 @@ PowerSharp.Slide.ShowMasterPlaceholderAnimations.get -> bool
 PowerSharp.Slide.ShowMasterPlaceholderAnimations.set -> void
 PowerSharp.Slide.ShowMasterShapes.get -> bool
 PowerSharp.Slide.ShowMasterShapes.set -> void
+PowerSharp.Slide.Timing.get -> PowerSharp.Animation.SlideTiming?
 PowerSharp.SlideAnchor
 PowerSharp.SlideAnchor.Equals(PowerSharp.SlideAnchor? other) -> bool
 PowerSharp.SlideAnchor.SlideAnchor() -> void
@@ -1482,6 +1707,8 @@ PowerSharp.SlideCollection.FindById(uint id) -> PowerSharp.Slide?
 PowerSharp.SlideCommentCollection
 PowerSharp.SlideCommentCollection.Add(PowerSharp.CommentAuthor! author, string! text, PowerSharp.CommentOptions? options = null) -> PowerSharp.Comment!
 PowerSharp.SlideLayout
+PowerSharp.SlideLayout.GetOrCreateTiming() -> PowerSharp.Animation.SlideTiming!
+PowerSharp.SlideLayout.Guides.get -> PowerSharp.DrawingGuideCollection!
 PowerSharp.SlideLayout.Id.get -> uint
 PowerSharp.SlideLayout.LayoutType.get -> PowerSharp.SlideLayoutType
 PowerSharp.SlideLayout.LayoutType.set -> void
@@ -1495,6 +1722,7 @@ PowerSharp.SlideLayout.ShowMasterPlaceholderAnimations.get -> bool
 PowerSharp.SlideLayout.ShowMasterPlaceholderAnimations.set -> void
 PowerSharp.SlideLayout.ShowMasterShapes.get -> bool
 PowerSharp.SlideLayout.ShowMasterShapes.set -> void
+PowerSharp.SlideLayout.Timing.get -> PowerSharp.Animation.SlideTiming?
 PowerSharp.SlideLayout.UserDrawn.get -> bool
 PowerSharp.SlideLayout.UserDrawn.set -> void
 PowerSharp.SlideLayoutType
@@ -1536,10 +1764,13 @@ PowerSharp.SlideLayoutType.VerticalText = 24 -> PowerSharp.SlideLayoutType
 PowerSharp.SlideLayoutType.VerticalTitleAndText = 26 -> PowerSharp.SlideLayoutType
 PowerSharp.SlideLayoutType.VerticalTitleAndTextOverChart = 27 -> PowerSharp.SlideLayoutType
 PowerSharp.SlideMaster
+PowerSharp.SlideMaster.GetOrCreateTiming() -> PowerSharp.Animation.SlideTiming!
+PowerSharp.SlideMaster.Guides.get -> PowerSharp.DrawingGuideCollection!
 PowerSharp.SlideMaster.Id.get -> uint
 PowerSharp.SlideMaster.Layouts.get -> PowerSharp.LayoutCollection!
 PowerSharp.SlideMaster.Preserve.get -> bool
 PowerSharp.SlideMaster.Preserve.set -> void
+PowerSharp.SlideMaster.Timing.get -> PowerSharp.Animation.SlideTiming?
 PowerSharp.SlideOrientation
 PowerSharp.SlideOrientation.Landscape = 0 -> PowerSharp.SlideOrientation
 PowerSharp.SlideOrientation.Portrait = 1 -> PowerSharp.SlideOrientation
@@ -1892,6 +2123,7 @@ PowerSharp.ViewType.Slide = 1 -> PowerSharp.ViewType
 PowerSharp.ViewType.SlideMaster = 2 -> PowerSharp.ViewType
 PowerSharp.ViewType.SlideSorter = 7 -> PowerSharp.ViewType
 PowerSharp.ViewType.SlideThumbnail = 8 -> PowerSharp.ViewType
+abstract PowerSharp.Animation.ConditionTarget.<Clone>$() -> PowerSharp.Animation.ConditionTarget!
 abstract PowerSharp.CommentAnchor.<Clone>$() -> PowerSharp.CommentAnchor!
 abstract PowerSharp.RichText.Autofit.<Clone>$() -> PowerSharp.RichText.Autofit!
 abstract PowerSharp.RichText.Bullet.<Clone>$() -> PowerSharp.RichText.Bullet!
@@ -1908,12 +2140,39 @@ const PowerSharp.Animation.RepeatCount.MaxCount = 1000000 -> double
 const PowerSharp.Animation.RepeatCount.MaxThousandths = 1000000000 -> uint
 const PowerSharp.Animation.TimeValue.MaxMilliseconds = 4294967295 -> uint
 const PowerSharp.Diagnostics.Sarif.DiagnosticSarifMapper.ToolName = "PowerSharp" -> string!
+const PowerSharp.Placeholder.NoLayoutCounterpart = 4294967295 -> uint
 const PowerSharp.PreservedMceContext.FallbackChoice = -1 -> int
 const PowerSharp.PreservedMceContext.NoChoice = -2 -> int
+override PowerSharp.Animation.ConditionResolution.GetHashCode() -> int
+override PowerSharp.Animation.ConditionTarget.Equals(object? obj) -> bool
+override PowerSharp.Animation.ConditionTarget.GetHashCode() -> int
+override PowerSharp.Animation.ConditionTarget.ToString() -> string!
+override PowerSharp.Animation.EffectiveProperty<T>.GetHashCode() -> int
+override PowerSharp.Animation.EffectiveTimeNode.Equals(object? obj) -> bool
+override PowerSharp.Animation.EffectiveTimeNode.GetHashCode() -> int
+override PowerSharp.Animation.EffectiveTimeNode.ToString() -> string!
+override PowerSharp.Animation.ElementReference.<Clone>$() -> PowerSharp.Animation.ElementReference!
+override PowerSharp.Animation.ElementReference.Equals(object? obj) -> bool
+override PowerSharp.Animation.ElementReference.GetHashCode() -> int
+override PowerSharp.Animation.ElementReference.ToString() -> string!
 override PowerSharp.Animation.KeyTime.GetHashCode() -> int
 override PowerSharp.Animation.KeyTime.ToString() -> string!
 override PowerSharp.Animation.RepeatCount.GetHashCode() -> int
 override PowerSharp.Animation.RepeatCount.ToString() -> string!
+override PowerSharp.Animation.RuntimeNodeReference.<Clone>$() -> PowerSharp.Animation.RuntimeNodeReference!
+override PowerSharp.Animation.RuntimeNodeReference.Equals(object? obj) -> bool
+override PowerSharp.Animation.RuntimeNodeReference.GetHashCode() -> int
+override PowerSharp.Animation.RuntimeNodeReference.ToString() -> string!
+override PowerSharp.Animation.TextIteration.Equals(object? obj) -> bool
+override PowerSharp.Animation.TextIteration.GetHashCode() -> int
+override PowerSharp.Animation.TextIteration.ToString() -> string!
+override PowerSharp.Animation.TimeCondition.Equals(object? obj) -> bool
+override PowerSharp.Animation.TimeCondition.GetHashCode() -> int
+override PowerSharp.Animation.TimeCondition.ToString() -> string!
+override PowerSharp.Animation.TimeNodeReference.<Clone>$() -> PowerSharp.Animation.TimeNodeReference!
+override PowerSharp.Animation.TimeNodeReference.Equals(object? obj) -> bool
+override PowerSharp.Animation.TimeNodeReference.GetHashCode() -> int
+override PowerSharp.Animation.TimeNodeReference.ToString() -> string!
 override PowerSharp.Animation.TimeValue.GetHashCode() -> int
 override PowerSharp.Animation.TimeValue.ToString() -> string!
 override PowerSharp.CommentAnchor.Equals(object? obj) -> bool
@@ -1969,6 +2228,7 @@ override PowerSharp.LoadOptions.Validate() -> void
 override PowerSharp.NotesMaster.Kind.get -> PowerSharp.PageKind
 override PowerSharp.NotesSlide.Kind.get -> PowerSharp.PageKind
 override PowerSharp.OutlineSlideEntry.GetHashCode() -> int
+override PowerSharp.Placeholder.GetHashCode() -> int
 override PowerSharp.PreservedAnchor.GetHashCode() -> int
 override PowerSharp.PreservedAnchor.ToString() -> string!
 override PowerSharp.PreservedNamespace.GetHashCode() -> int
@@ -2118,6 +2378,9 @@ override PowerSharp.Vba.VbaReadOptions.ToString() -> string!
 override PowerSharp.Vba.VbaWriteOptions.Equals(object? obj) -> bool
 override PowerSharp.Vba.VbaWriteOptions.GetHashCode() -> int
 override PowerSharp.Vba.VbaWriteOptions.ToString() -> string!
+override sealed PowerSharp.Animation.ElementReference.Equals(PowerSharp.Animation.ConditionTarget? other) -> bool
+override sealed PowerSharp.Animation.RuntimeNodeReference.Equals(PowerSharp.Animation.ConditionTarget? other) -> bool
+override sealed PowerSharp.Animation.TimeNodeReference.Equals(PowerSharp.Animation.ConditionTarget? other) -> bool
 override sealed PowerSharp.CreateOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 override sealed PowerSharp.InspectOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 override sealed PowerSharp.LoadOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
@@ -2141,6 +2404,19 @@ override sealed PowerSharp.ShapeAnchor.Equals(PowerSharp.CommentAnchor? other) -
 override sealed PowerSharp.SlideAnchor.Equals(PowerSharp.CommentAnchor? other) -> bool
 override sealed PowerSharp.TextRangeAnchor.Equals(PowerSharp.CommentAnchor? other) -> bool
 override sealed PowerSharp.UnknownAnchor.Equals(PowerSharp.CommentAnchor? other) -> bool
+static PowerSharp.Animation.ConditionResolution.operator !=(PowerSharp.Animation.ConditionResolution left, PowerSharp.Animation.ConditionResolution right) -> bool
+static PowerSharp.Animation.ConditionResolution.operator ==(PowerSharp.Animation.ConditionResolution left, PowerSharp.Animation.ConditionResolution right) -> bool
+static PowerSharp.Animation.ConditionTarget.operator !=(PowerSharp.Animation.ConditionTarget? left, PowerSharp.Animation.ConditionTarget? right) -> bool
+static PowerSharp.Animation.ConditionTarget.operator ==(PowerSharp.Animation.ConditionTarget? left, PowerSharp.Animation.ConditionTarget? right) -> bool
+static PowerSharp.Animation.EffectiveProperty<T>.operator !=(PowerSharp.Animation.EffectiveProperty<T> left, PowerSharp.Animation.EffectiveProperty<T> right) -> bool
+static PowerSharp.Animation.EffectiveProperty<T>.operator ==(PowerSharp.Animation.EffectiveProperty<T> left, PowerSharp.Animation.EffectiveProperty<T> right) -> bool
+static PowerSharp.Animation.EffectiveTimeNode.operator !=(PowerSharp.Animation.EffectiveTimeNode? left, PowerSharp.Animation.EffectiveTimeNode? right) -> bool
+static PowerSharp.Animation.EffectiveTimeNode.operator ==(PowerSharp.Animation.EffectiveTimeNode? left, PowerSharp.Animation.EffectiveTimeNode? right) -> bool
+static PowerSharp.Animation.ElementReference.ForInk(uint shapeId) -> PowerSharp.Animation.ElementReference!
+static PowerSharp.Animation.ElementReference.ForShape(uint shapeId, string? bookmarkName = null) -> PowerSharp.Animation.ElementReference!
+static PowerSharp.Animation.ElementReference.ForSlide() -> PowerSharp.Animation.ElementReference!
+static PowerSharp.Animation.ElementReference.operator !=(PowerSharp.Animation.ElementReference? left, PowerSharp.Animation.ElementReference? right) -> bool
+static PowerSharp.Animation.ElementReference.operator ==(PowerSharp.Animation.ElementReference? left, PowerSharp.Animation.ElementReference? right) -> bool
 static PowerSharp.Animation.KeyTime.End.get -> PowerSharp.Animation.KeyTime
 static PowerSharp.Animation.KeyTime.FromFraction(double fraction) -> PowerSharp.Animation.KeyTime
 static PowerSharp.Animation.KeyTime.FromRatio(PowerSharp.Primitives.Ratio ratio) -> PowerSharp.Animation.KeyTime
@@ -2162,6 +2438,15 @@ static PowerSharp.Animation.RepeatCount.TryParse(System.ReadOnlySpan<char> s, Sy
 static PowerSharp.Animation.RepeatCount.TryParse(string? s, System.IFormatProvider? provider, out PowerSharp.Animation.RepeatCount result) -> bool
 static PowerSharp.Animation.RepeatCount.operator !=(PowerSharp.Animation.RepeatCount left, PowerSharp.Animation.RepeatCount right) -> bool
 static PowerSharp.Animation.RepeatCount.operator ==(PowerSharp.Animation.RepeatCount left, PowerSharp.Animation.RepeatCount right) -> bool
+static PowerSharp.Animation.RuntimeNodeReference.operator !=(PowerSharp.Animation.RuntimeNodeReference? left, PowerSharp.Animation.RuntimeNodeReference? right) -> bool
+static PowerSharp.Animation.RuntimeNodeReference.operator ==(PowerSharp.Animation.RuntimeNodeReference? left, PowerSharp.Animation.RuntimeNodeReference? right) -> bool
+static PowerSharp.Animation.TextIteration.WithDefaultInterval(PowerSharp.Animation.IterationUnit unit = PowerSharp.Animation.IterationUnit.Element, bool backwards = false) -> PowerSharp.Animation.TextIteration!
+static PowerSharp.Animation.TextIteration.operator !=(PowerSharp.Animation.TextIteration? left, PowerSharp.Animation.TextIteration? right) -> bool
+static PowerSharp.Animation.TextIteration.operator ==(PowerSharp.Animation.TextIteration? left, PowerSharp.Animation.TextIteration? right) -> bool
+static PowerSharp.Animation.TimeCondition.operator !=(PowerSharp.Animation.TimeCondition? left, PowerSharp.Animation.TimeCondition? right) -> bool
+static PowerSharp.Animation.TimeCondition.operator ==(PowerSharp.Animation.TimeCondition? left, PowerSharp.Animation.TimeCondition? right) -> bool
+static PowerSharp.Animation.TimeNodeReference.operator !=(PowerSharp.Animation.TimeNodeReference? left, PowerSharp.Animation.TimeNodeReference? right) -> bool
+static PowerSharp.Animation.TimeNodeReference.operator ==(PowerSharp.Animation.TimeNodeReference? left, PowerSharp.Animation.TimeNodeReference? right) -> bool
 static PowerSharp.Animation.TimeValue.Add(PowerSharp.Animation.TimeValue left, PowerSharp.Animation.TimeValue right) -> PowerSharp.Animation.TimeValue
 static PowerSharp.Animation.TimeValue.FromMilliseconds(uint milliseconds) -> PowerSharp.Animation.TimeValue
 static PowerSharp.Animation.TimeValue.FromTimeSpan(System.TimeSpan time) -> PowerSharp.Animation.TimeValue
@@ -2225,6 +2510,9 @@ static PowerSharp.LoadOptions.operator !=(PowerSharp.LoadOptions? left, PowerSha
 static PowerSharp.LoadOptions.operator ==(PowerSharp.LoadOptions? left, PowerSharp.LoadOptions? right) -> bool
 static PowerSharp.OutlineSlideEntry.operator !=(PowerSharp.OutlineSlideEntry left, PowerSharp.OutlineSlideEntry right) -> bool
 static PowerSharp.OutlineSlideEntry.operator ==(PowerSharp.OutlineSlideEntry left, PowerSharp.OutlineSlideEntry right) -> bool
+static PowerSharp.Placeholder.FromTypeToken(string! typeToken, uint? index = null, PowerSharp.PlaceholderOrientation orientation = PowerSharp.PlaceholderOrientation.Horizontal, PowerSharp.PlaceholderSize size = PowerSharp.PlaceholderSize.Full, bool hasCustomPrompt = false) -> PowerSharp.Placeholder
+static PowerSharp.Placeholder.operator !=(PowerSharp.Placeholder left, PowerSharp.Placeholder right) -> bool
+static PowerSharp.Placeholder.operator ==(PowerSharp.Placeholder left, PowerSharp.Placeholder right) -> bool
 static PowerSharp.Presentation.Create(PowerSharp.CreateOptions? options = null) -> PowerSharp.Presentation!
 static PowerSharp.Presentation.Inspect(System.IO.Stream! stream, PowerSharp.InspectOptions? options = null) -> PowerSharp.PresentationInfo!
 static PowerSharp.Presentation.Inspect(string! path, PowerSharp.InspectOptions? options = null) -> PowerSharp.PresentationInfo!
@@ -2364,6 +2652,10 @@ static PowerSharp.Vba.VbaReadOptions.operator ==(PowerSharp.Vba.VbaReadOptions? 
 static PowerSharp.Vba.VbaWriteOptions.Default.get -> PowerSharp.Vba.VbaWriteOptions!
 static PowerSharp.Vba.VbaWriteOptions.operator !=(PowerSharp.Vba.VbaWriteOptions? left, PowerSharp.Vba.VbaWriteOptions? right) -> bool
 static PowerSharp.Vba.VbaWriteOptions.operator ==(PowerSharp.Vba.VbaWriteOptions? left, PowerSharp.Vba.VbaWriteOptions? right) -> bool
+static readonly PowerSharp.Animation.TextIteration.DefaultIntervalFraction -> PowerSharp.Primitives.Ratio
+virtual PowerSharp.Animation.ConditionTarget.EqualityContract.get -> System.Type!
+virtual PowerSharp.Animation.ConditionTarget.Equals(PowerSharp.Animation.ConditionTarget? other) -> bool
+virtual PowerSharp.Animation.ConditionTarget.PrintMembers(System.Text.StringBuilder! builder) -> bool
 virtual PowerSharp.CommentAnchor.EqualityContract.get -> System.Type!
 virtual PowerSharp.CommentAnchor.Equals(PowerSharp.CommentAnchor? other) -> bool
 virtual PowerSharp.CommentAnchor.PrintMembers(System.Text.StringBuilder! builder) -> bool
@@ -2390,12 +2682,18 @@ virtual PowerSharp.RichText.UnderlineLine.Equals(PowerSharp.RichText.UnderlineLi
 virtual PowerSharp.RichText.UnderlineLine.PrintMembers(System.Text.StringBuilder! builder) -> bool
 virtual PowerSharp.Vba.VbaModule.DocumentModuleCookie.get -> int?
 ~PowerSharp.ModelCollection<T>.GetEnumerator() -> PowerSharp.ModelCollection<T>.Enumerator
+~override PowerSharp.Animation.ConditionResolution.Equals(object obj) -> bool
+~override PowerSharp.Animation.ConditionResolution.ToString() -> string
+~override PowerSharp.Animation.EffectiveProperty<T>.Equals(object obj) -> bool
+~override PowerSharp.Animation.EffectiveProperty<T>.ToString() -> string
 ~override PowerSharp.Animation.KeyTime.Equals(object obj) -> bool
 ~override PowerSharp.Animation.RepeatCount.Equals(object obj) -> bool
 ~override PowerSharp.Animation.TimeValue.Equals(object obj) -> bool
 ~override PowerSharp.EffectiveExplanationStep.Equals(object obj) -> bool
 ~override PowerSharp.OutlineSlideEntry.Equals(object obj) -> bool
 ~override PowerSharp.OutlineSlideEntry.ToString() -> string
+~override PowerSharp.Placeholder.Equals(object obj) -> bool
+~override PowerSharp.Placeholder.ToString() -> string
 ~override PowerSharp.PreservedAnchor.Equals(object obj) -> bool
 ~override PowerSharp.PreservedNamespace.Equals(object obj) -> bool
 ~override PowerSharp.PreservedNamespace.ToString() -> string

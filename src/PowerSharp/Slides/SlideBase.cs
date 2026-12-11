@@ -132,6 +132,16 @@ public abstract class SlideBase : ModelNode
     /// <inheritdoc/>
     internal override string DiagnosticName => _name is null ? GetType().Name : GetType().Name + " '" + _name + "'";
 
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The drawing guides of a page are in its extension list, not among the known children whose positions the anchors count,
+    /// so they take no part in the anchors of the page's preserved content.
+    /// </remarks>
+    internal override int PreservedChildBase(object collection)
+    {
+        return collection is DrawingGuideCollection ? -1 : base.PreservedChildBase(collection);
+    }
+
     /// <summary>
     /// Checks that this page may be attached in <paramref name="target"/>: a page belongs only to the presentation it
     /// was created for (decision D-150). The page collections, the single-page slots and the readers call this before

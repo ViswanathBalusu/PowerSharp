@@ -15,8 +15,8 @@ namespace PowerSharp.Animation;
 /// <para>
 /// The attributes are declared values (spec 01 section 6.2, FR-ANI-031, SR-ANI-019): <see langword="null"/> means that the
 /// attribute is absent and is not written; a value equal to the schema default is still declared and is written as set. The
-/// effective values come from <c>GetEffective()</c> (T20.04.06). The condition lists and the iteration are added by T20.04.05
-/// and T20.04.06.
+/// effective values come from <see cref="GetEffective"/>. The condition lists, the end synchronization and the iteration are
+/// members of the same class (<c>CommonTimeNode.Conditions.cs</c>).
 /// </para>
 /// <para>
 /// The enumerations (<see cref="PresetClass"/>, <see cref="Restart"/>, <see cref="Fill"/>, <see cref="SyncBehavior"/>,
@@ -25,7 +25,7 @@ namespace PowerSharp.Animation;
 /// <c>Token</c>. An unknown value only comes from a file: assigning <c>Unknown</c> throws, except when it is already the value.
 /// </para>
 /// </remarks>
-public sealed class CommonTimeNode : ModelNode
+public sealed partial class CommonTimeNode : ModelNode
 {
     private readonly TimeNode _node;
 

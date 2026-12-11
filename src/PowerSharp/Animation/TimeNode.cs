@@ -20,8 +20,8 @@ namespace PowerSharp.Animation;
 /// A node has exactly one owner, the node whose child or sub node list holds it (<see cref="ModelNode.Parent"/>), or none while
 /// it is detached or the root of a tree. The two lists are <see cref="TimeNodeList"/>: the children of <c>p:childTnLst</c> and
 /// the sub nodes of <c>p:subTnLst</c>; the node's <see cref="Timing"/> (T20.04.03) exposes them as
-/// <see cref="CommonTimeNode.Children"/> and <see cref="CommonTimeNode.SubNodes"/>. The conditions (T20.04.05) are added by the
-/// task that owns them.
+/// <see cref="CommonTimeNode.Children"/> and <see cref="CommonTimeNode.SubNodes"/>. The conditions of the node are on its
+/// <see cref="Timing"/> too (<see cref="CommonTimeNode.StartConditions"/> and its siblings).
 /// </para>
 /// </remarks>
 [ModelHierarchy]
@@ -101,21 +101,29 @@ public abstract class TimeNode : ModelNode
 
     /// <inheritdoc/>
     /// <remarks>
-    /// The known children of a time node are counted in the order of <c>p:cTn</c>: the child nodes first, then the sub nodes. The
-    /// condition lists and the iteration, which precede them in that order, take their positions when they land.
+    /// The known children of a time node are counted in the order of <c>p:cTn</c> (SR-ANI-018): the declared start and end
+    /// condition lists, the end synchronization and the iteration, then the child nodes, then the sub nodes. A condition list, the
+    /// end synchronization or the iteration that appears or disappears shifts the anchors itself.
     /// </remarks>
     internal override int PreservedChildBase(object collection)
     {
         if (ReferenceEquals(collection, Volatile.Read(ref _children)))
         {
-            return 0;
+            return Timing.LeadingChildCount;
         }
 
         if (ReferenceEquals(collection, Volatile.Read(ref _subNodes)))
         {
-            return Volatile.Read(ref _children)?.Count ?? 0;
+            return Timing.LeadingChildCount + (Volatile.Read(ref _children)?.Count ?? 0);
         }
 
         return base.PreservedChildBase(collection);
     }
+
+    /// <summary>
+    /// Gets the duration of the node when its <c>dur</c> attribute is absent (spec 20 section 6.1): <see langword="null"/> for a
+    /// container, whose duration is implicit from its children (section 6.5), and indefinite for a leaf. The node kinds that
+    /// differ, such as <c>p:set</c> and <c>p:cmd</c> with 0, override it.
+    /// </summary>
+    internal virtual TimeValue? DefaultDuration => IsContainer ? null : TimeValue.Indefinite;
 }

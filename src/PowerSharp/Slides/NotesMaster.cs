@@ -7,7 +7,7 @@ namespace PowerSharp;
 /// </summary>
 /// <remarks>
 /// The members of spec 07 section 3.4 are added by later tasks: the lifecycle (T07.11.03), the notes text style
-/// (T07.10.01), header and footer flags (T07.06.04), guides (E07) and the theme and color map (chapter 08).
+/// (T07.10.01), header and footer flags (T07.06.04) and the theme and color map (chapter 08).
 /// </remarks>
 public sealed class NotesMaster : SlideBase
 {
@@ -17,8 +17,12 @@ public sealed class NotesMaster : SlideBase
     internal NotesMaster(Presentation presentation)
         : base(presentation)
     {
+        Guides = new DrawingGuideCollection(this);
     }
 
     /// <summary>Gets <see cref="PageKind.NotesMaster"/>.</summary>
     public override PageKind Kind => PageKind.NotesMaster;
+
+    /// <summary>Gets the drawing guides of the notes master (<c>p15:sldGuideLst</c>, FR-DOM-245). Never <see langword="null"/>; the notes master owns the collection for its whole life.</summary>
+    public DrawingGuideCollection Guides { get; }
 }
