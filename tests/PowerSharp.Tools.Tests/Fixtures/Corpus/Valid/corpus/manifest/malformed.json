@@ -1,0 +1,23 @@
+{
+  "$schema": "../manifest.schema.json",
+  "group": "malformed",
+  "entries": [
+    {
+      "id": "malformed/truncated-zip",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000004",
+      "size": 31245,
+      "format": "pptx",
+      "source": "https://example.org/files/truncated.pptx",
+      "license": "(MIT OR Apache-2.0) AND LicenseRef-permission-12",
+      "attribution": "none",
+      "producer": { "application": "PowerPoint", "version": "16.0", "build": "17928.20114" },
+      "tags": ["format:pptx", "malformed"],
+      "manualTags": [],
+      "expectations": { "opensWithoutRepair": false, "schemaValid": false, "knownIssues": ["issue-1"] },
+      "redistributable": true,
+      "privacyReview": { "reviewer": "maintainer", "date": "2026-12-01" },
+      "added": "2026-12-01",
+      "status": "active"
+    }
+  ]
+}

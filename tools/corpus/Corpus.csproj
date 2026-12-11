@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    powersharp-corpus: the corpus tool of spec 36 (FR-TST-041). T36.02.01 adds `validate`: the manifests in
+    corpus/manifest are checked against corpus/manifest.schema.json plus the rules JSON Schema cannot express
+    (sorting, unique IDs and hashes). Later tasks of S36.02 add fetch, verify, scan, tag, query, add, retire and
+    report. A project rather than a single-file app because the commands, the scanner and the store are several
+    files that the tests of tests/PowerSharp.Tools.Tests reference. Never packed or published (IsPackable stays
+    false). TargetFramework, LangVersion, Nullable, analyzers and versions come from the repository root.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>powersharp-corpus</AssemblyName>
+    <RootNamespace>PowerSharp.CorpusTool</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.Tools.Tests" />
+  </ItemGroup>
+
+</Project>

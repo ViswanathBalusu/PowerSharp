@@ -1,0 +1,58 @@
+{
+  "$schema": "../manifest.schema.json",
+  "group": "team-authored",
+  "entries": [
+    {
+      "id": "team-authored/alpha",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+      "size": 31245,
+      "format": "pptx",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "producer": { "application": "PowerPoint", "version": "16.0", "build": "17928.20114" },
+      "tags": ["format:pptx", "part:/ppt/presentation.xml"],
+      "manualTags": ["smoke"],
+      "expectations": { "opensWithoutRepair": true, "schemaValid": true, "knownIssues": [] },
+      "redistributable": true,
+      "privacyReview": { "reviewer": "maintainer", "date": "2026-12-01" },
+      "added": "2026-12-01",
+      "status": "active"
+    },
+    {
+      "id": "team-authored/beta.v2",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+      "size": 31245,
+      "format": "pptx",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "producer": { "application": "PowerPoint", "version": "16.0", "build": "17928.20114" },
+      "tags": ["format:pptx", "part:/ppt/presentation.xml"],
+      "manualTags": ["smoke"],
+      "expectations": { "opensWithoutRepair": true, "schemaValid": true, "knownIssues": [] },
+      "redistributable": true,
+      "privacyReview": { "reviewer": null, "date": null },
+      "added": "2026-12-01",
+      "status": "active"
+    },
+    {
+      "id": "team-authored/gamma",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000003",
+      "size": 31245,
+      "format": "pptx",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "producer": { "application": "PowerPoint", "version": "16.0", "build": "17928.20114" },
+      "tags": ["format:pptx", "part:/ppt/presentation.xml"],
+      "manualTags": ["smoke"],
+      "expectations": { "opensWithoutRepair": true, "schemaValid": true, "knownIssues": [] },
+      "redistributable": true,
+      "privacyReview": { "reviewer": "maintainer", "date": "2026-12-01" },
+      "added": "2026-12-01",
+      "status": "retired",
+      "notes": "Replaced by team-authored/alpha."
+    }
+  ]
+}

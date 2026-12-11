@@ -1100,7 +1100,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 - Estimate: S
 - Depends on: T19.20.01
 - Spec: TR-MTH-002
-- Files: tests/PowerSharp.Conformance/Math/MathRoundTripTests.cs, corpus/manifests/math.json
+- Files: tests/PowerSharp.Conformance/Math/MathRoundTripTests.cs, corpus/manifest/math.json
 - Done when: The equation deck and every corpus file with math round-trip with zero semantic XML differences outside documented normalizations.
 - Tests: tests/PowerSharp.Conformance/Math/MathRoundTripTests.cs.
 

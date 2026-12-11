@@ -1410,7 +1410,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 - Estimate: M
 - Depends on: T11.02.08
 - Spec: TR-TXT-002
-- Files: tests/PowerSharp.Conformance/Text/TextRoundTripTests.cs, corpus/manifests/text.json
+- Files: tests/PowerSharp.Conformance/Text/TextRoundTripTests.cs, corpus/manifest/text.json
 - Done when: Corpus decks rich in text (bullets, fields, warps, vertical text, hyperlinks, extensions) are listed with licences and round-trip with zero semantic XML differences outside documented normalizations.
 - Tests: tests/PowerSharp.Conformance/Text/TextRoundTripTests.cs runs the S36.03 harness over the manifest.
 
