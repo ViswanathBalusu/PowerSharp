@@ -282,7 +282,7 @@
 
 #### T04.03.08 — Color resolver
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T04.03.07, T04.03.03
 - Spec: FR-CORE-177, FR-CORE-190..197, FR-CORE-199

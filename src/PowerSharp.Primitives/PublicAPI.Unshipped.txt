@@ -35,6 +35,25 @@ PowerSharp.Primitives.Colors.ColorKind.Scheme = 3 -> PowerSharp.Primitives.Color
 PowerSharp.Primitives.Colors.ColorKind.Srgb = 0 -> PowerSharp.Primitives.Colors.ColorKind
 PowerSharp.Primitives.Colors.ColorKind.System = 4 -> PowerSharp.Primitives.Colors.ColorKind
 PowerSharp.Primitives.Colors.ColorKind.Unknown = 6 -> PowerSharp.Primitives.Colors.ColorKind
+PowerSharp.Primitives.Colors.ColorResolution
+PowerSharp.Primitives.Colors.ColorResolution.BaseColor.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Primitives.Colors.ColorResolution.Color.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Primitives.Colors.ColorResolution.DiagnosticCodes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.DiagnosticCode>!
+PowerSharp.Primitives.Colors.ColorResolution.HasDiagnostics.get -> bool
+PowerSharp.Primitives.Colors.ColorResolution.Steps.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Colors.ColorResolutionStep>!
+PowerSharp.Primitives.Colors.ColorResolutionStep
+PowerSharp.Primitives.Colors.ColorResolutionStep.Color.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Primitives.Colors.ColorResolutionStep.Color.init -> void
+PowerSharp.Primitives.Colors.ColorResolutionStep.ColorResolutionStep() -> void
+PowerSharp.Primitives.Colors.ColorResolutionStep.ColorResolutionStep(int Depth, PowerSharp.Primitives.Colors.ColorTransform? Transform, PowerSharp.Primitives.Colors.ColorF Color) -> void
+PowerSharp.Primitives.Colors.ColorResolutionStep.Deconstruct(out int Depth, out PowerSharp.Primitives.Colors.ColorTransform? Transform, out PowerSharp.Primitives.Colors.ColorF Color) -> void
+PowerSharp.Primitives.Colors.ColorResolutionStep.Depth.get -> int
+PowerSharp.Primitives.Colors.ColorResolutionStep.Depth.init -> void
+PowerSharp.Primitives.Colors.ColorResolutionStep.Equals(PowerSharp.Primitives.Colors.ColorResolutionStep other) -> bool
+PowerSharp.Primitives.Colors.ColorResolutionStep.IsBase.get -> bool
+PowerSharp.Primitives.Colors.ColorResolutionStep.Transform.get -> PowerSharp.Primitives.Colors.ColorTransform?
+PowerSharp.Primitives.Colors.ColorResolutionStep.Transform.init -> void
+PowerSharp.Primitives.Colors.ColorResolver
 PowerSharp.Primitives.Colors.ColorSpec
 PowerSharp.Primitives.Colors.ColorSpec.AddTransform(PowerSharp.Primitives.Colors.ColorTransform transform) -> PowerSharp.Primitives.Colors.ColorSpec!
 PowerSharp.Primitives.Colors.ColorSpec.Darker(PowerSharp.Primitives.Ratio amount) -> PowerSharp.Primitives.Colors.ColorSpec!
@@ -111,6 +130,9 @@ PowerSharp.Primitives.Colors.HslValue.Luminance.get -> PowerSharp.Primitives.Rat
 PowerSharp.Primitives.Colors.HslValue.Luminance.init -> void
 PowerSharp.Primitives.Colors.HslValue.Saturation.get -> PowerSharp.Primitives.Ratio
 PowerSharp.Primitives.Colors.HslValue.Saturation.init -> void
+PowerSharp.Primitives.Colors.IColorContext
+PowerSharp.Primitives.Colors.IColorContext.GetSchemeColor(PowerSharp.Primitives.Colors.SchemeColor slot) -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Primitives.Colors.IColorContext.SystemColors.get -> PowerSharp.Primitives.Colors.SystemColorPolicy!
 PowerSharp.Primitives.Colors.OpaqueAttribute
 PowerSharp.Primitives.Colors.OpaqueAttribute.Deconstruct(out int TransformIndex, out string? NamespaceUri, out string! LocalName, out string! Value) -> void
 PowerSharp.Primitives.Colors.OpaqueAttribute.Equals(PowerSharp.Primitives.Colors.OpaqueAttribute other) -> bool
@@ -416,6 +438,15 @@ PowerSharp.Primitives.Colors.SystemColor.Unknown = 30 -> PowerSharp.Primitives.C
 PowerSharp.Primitives.Colors.SystemColor.Window = 5 -> PowerSharp.Primitives.Colors.SystemColor
 PowerSharp.Primitives.Colors.SystemColor.WindowFrame = 6 -> PowerSharp.Primitives.Colors.SystemColor
 PowerSharp.Primitives.Colors.SystemColor.WindowText = 8 -> PowerSharp.Primitives.Colors.SystemColor
+PowerSharp.Primitives.Colors.SystemColorPolicy
+PowerSharp.Primitives.Colors.SystemColorPolicy.<Clone>$() -> PowerSharp.Primitives.Colors.SystemColorPolicy!
+PowerSharp.Primitives.Colors.SystemColorPolicy.Deconstruct(out bool PreferLastColor, out System.Collections.Generic.IReadOnlyDictionary<PowerSharp.Primitives.Colors.SystemColor, PowerSharp.Primitives.Colors.Rgb24>? Overrides) -> void
+PowerSharp.Primitives.Colors.SystemColorPolicy.Equals(PowerSharp.Primitives.Colors.SystemColorPolicy? other) -> bool
+PowerSharp.Primitives.Colors.SystemColorPolicy.Overrides.get -> System.Collections.Generic.IReadOnlyDictionary<PowerSharp.Primitives.Colors.SystemColor, PowerSharp.Primitives.Colors.Rgb24>?
+PowerSharp.Primitives.Colors.SystemColorPolicy.Overrides.init -> void
+PowerSharp.Primitives.Colors.SystemColorPolicy.PreferLastColor.get -> bool
+PowerSharp.Primitives.Colors.SystemColorPolicy.PreferLastColor.init -> void
+PowerSharp.Primitives.Colors.SystemColorPolicy.SystemColorPolicy(bool PreferLastColor = true, System.Collections.Generic.IReadOnlyDictionary<PowerSharp.Primitives.Colors.SystemColor, PowerSharp.Primitives.Colors.Rgb24>? Overrides = null) -> void
 PowerSharp.Primitives.Diagnostics.CollectingDiagnosticsSink
 PowerSharp.Primitives.Diagnostics.CollectingDiagnosticsSink.Capacity.get -> int
 PowerSharp.Primitives.Diagnostics.CollectingDiagnosticsSink.CollectingDiagnosticsSink(int maxCount = 10000) -> void
@@ -1292,6 +1323,8 @@ const PowerSharp.Primitives.Values.W3cDateTime.MaxFractionDigits = 255 -> int
 override PowerSharp.Primitives.Angle.GetHashCode() -> int
 override PowerSharp.Primitives.Angle.ToString() -> string!
 override PowerSharp.Primitives.Colors.ColorF.GetHashCode() -> int
+override PowerSharp.Primitives.Colors.ColorResolution.ToString() -> string!
+override PowerSharp.Primitives.Colors.ColorResolutionStep.GetHashCode() -> int
 override PowerSharp.Primitives.Colors.ColorSpec.Equals(object? obj) -> bool
 override PowerSharp.Primitives.Colors.ColorSpec.GetHashCode() -> int
 override PowerSharp.Primitives.Colors.ColorSpec.ToString() -> string!
@@ -1302,6 +1335,9 @@ override PowerSharp.Primitives.Colors.OpaqueChild.GetHashCode() -> int
 override PowerSharp.Primitives.Colors.Rgb24.GetHashCode() -> int
 override PowerSharp.Primitives.Colors.Rgba32.GetHashCode() -> int
 override PowerSharp.Primitives.Colors.ScRgbValue.GetHashCode() -> int
+override PowerSharp.Primitives.Colors.SystemColorPolicy.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Colors.SystemColorPolicy.GetHashCode() -> int
+override PowerSharp.Primitives.Colors.SystemColorPolicy.ToString() -> string!
 override PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.ToString() -> string!
 override PowerSharp.Primitives.Diagnostics.Diagnostic.Equals(object? obj) -> bool
 override PowerSharp.Primitives.Diagnostics.Diagnostic.GetHashCode() -> int
@@ -1373,6 +1409,12 @@ static PowerSharp.Primitives.Angle.operator >(PowerSharp.Primitives.Angle left, 
 static PowerSharp.Primitives.Angle.operator >=(PowerSharp.Primitives.Angle left, PowerSharp.Primitives.Angle right) -> bool
 static PowerSharp.Primitives.Colors.ColorF.operator !=(PowerSharp.Primitives.Colors.ColorF left, PowerSharp.Primitives.Colors.ColorF right) -> bool
 static PowerSharp.Primitives.Colors.ColorF.operator ==(PowerSharp.Primitives.Colors.ColorF left, PowerSharp.Primitives.Colors.ColorF right) -> bool
+static PowerSharp.Primitives.Colors.ColorResolutionStep.operator !=(PowerSharp.Primitives.Colors.ColorResolutionStep left, PowerSharp.Primitives.Colors.ColorResolutionStep right) -> bool
+static PowerSharp.Primitives.Colors.ColorResolutionStep.operator ==(PowerSharp.Primitives.Colors.ColorResolutionStep left, PowerSharp.Primitives.Colors.ColorResolutionStep right) -> bool
+static PowerSharp.Primitives.Colors.ColorResolver.Explain(PowerSharp.Primitives.Colors.ColorSpec! spec, PowerSharp.Primitives.Colors.IColorContext! context) -> PowerSharp.Primitives.Colors.ColorResolution!
+static PowerSharp.Primitives.Colors.ColorResolver.Explain(PowerSharp.Primitives.Colors.ColorSpec! spec, PowerSharp.Primitives.Colors.IColorContext! context, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? reporter) -> PowerSharp.Primitives.Colors.ColorResolution!
+static PowerSharp.Primitives.Colors.ColorResolver.Resolve(PowerSharp.Primitives.Colors.ColorSpec! spec, PowerSharp.Primitives.Colors.IColorContext! context) -> PowerSharp.Primitives.Colors.ColorF
+static PowerSharp.Primitives.Colors.ColorResolver.Resolve(PowerSharp.Primitives.Colors.ColorSpec! spec, PowerSharp.Primitives.Colors.IColorContext! context, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? reporter) -> PowerSharp.Primitives.Colors.ColorF
 static PowerSharp.Primitives.Colors.ColorSpec.FromHex(string! hex) -> PowerSharp.Primitives.Colors.ColorSpec!
 static PowerSharp.Primitives.Colors.ColorSpec.FromHsl(PowerSharp.Primitives.Angle hue, PowerSharp.Primitives.Ratio saturation, PowerSharp.Primitives.Ratio luminance) -> PowerSharp.Primitives.Colors.ColorSpec!
 static PowerSharp.Primitives.Colors.ColorSpec.FromPreset(PowerSharp.Primitives.Colors.PresetColor color) -> PowerSharp.Primitives.Colors.ColorSpec!
@@ -1457,6 +1499,9 @@ static PowerSharp.Primitives.Colors.Spaces.HslConversion.HslToRgb(double hue, do
 static PowerSharp.Primitives.Colors.Spaces.HslConversion.RgbToHsl(double r, double g, double b, out double hue, out double saturation, out double lightness) -> void
 static PowerSharp.Primitives.Colors.Spaces.SrgbTransfer.Decode(double encoded) -> double
 static PowerSharp.Primitives.Colors.Spaces.SrgbTransfer.Encode(double linear) -> double
+static PowerSharp.Primitives.Colors.SystemColorPolicy.Default.get -> PowerSharp.Primitives.Colors.SystemColorPolicy!
+static PowerSharp.Primitives.Colors.SystemColorPolicy.operator !=(PowerSharp.Primitives.Colors.SystemColorPolicy? left, PowerSharp.Primitives.Colors.SystemColorPolicy? right) -> bool
+static PowerSharp.Primitives.Colors.SystemColorPolicy.operator ==(PowerSharp.Primitives.Colors.SystemColorPolicy? left, PowerSharp.Primitives.Colors.SystemColorPolicy? right) -> bool
 static PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.Parse(string! template) -> PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate!
 static PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.TryParse(string? template, out PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate? result) -> bool
 static PowerSharp.Primitives.Diagnostics.Diagnostic.operator !=(PowerSharp.Primitives.Diagnostics.Diagnostic? left, PowerSharp.Primitives.Diagnostics.Diagnostic? right) -> bool
@@ -1741,6 +1786,8 @@ virtual PowerSharp.Primitives.OptionsBase.PrintMembers(System.Text.StringBuilder
 ~override PowerSharp.Primitives.Angle.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Colors.ColorF.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Colors.ColorF.ToString() -> string
+~override PowerSharp.Primitives.Colors.ColorResolutionStep.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Colors.ColorResolutionStep.ToString() -> string
 ~override PowerSharp.Primitives.Colors.ColorTransform.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Colors.ColorTransform.ToString() -> string
 ~override PowerSharp.Primitives.Colors.HslValue.Equals(object obj) -> bool
