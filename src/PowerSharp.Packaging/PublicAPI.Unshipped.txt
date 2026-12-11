@@ -771,3 +771,4 @@ override PowerSharp.Packaging.Mce.MceOptions.GetHashCode() -> int
 override PowerSharp.Packaging.Mce.MceOptions.ToString() -> string!
 static PowerSharp.Packaging.Mce.MceOptions.operator !=(PowerSharp.Packaging.Mce.MceOptions? left, PowerSharp.Packaging.Mce.MceOptions? right) -> bool
 static PowerSharp.Packaging.Mce.MceOptions.operator ==(PowerSharp.Packaging.Mce.MceOptions? left, PowerSharp.Packaging.Mce.MceOptions? right) -> bool
+PowerSharp.Packaging.Opc.OpcPackage.Save(System.IO.Stream! output, PowerSharp.Packaging.Opc.PackageWriteOptions! options, System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PartName>? partOrder, PowerSharp.Primitives.Operations.OperationScope! scope) -> void

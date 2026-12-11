@@ -170,6 +170,14 @@ internal sealed class ZipReader : IDisposable
     /// <summary>Gets what the reader does with the CRC-32 of an entry that is read to its end.</summary>
     public CrcVerification Verification => _verification;
 
+    /// <summary>Gets whether a stream is the seekable source that this reader reads from (the constructors that take a stream).</summary>
+    /// <param name="stream">The stream.</param>
+    /// <returns><see langword="true"/> when the entries are read from <paramref name="stream"/> itself.</returns>
+    public bool ReadsFrom(Stream stream)
+    {
+        return ReferenceEquals(_source, stream);
+    }
+
     /// <summary>
     /// Opens the decompressed bytes of an entry (FR-PKG-009 to FR-PKG-013). The stream is lazy: nothing is read until the first read, it never
     /// holds more than the buffers of the decompressor, it is bounded by the limits of the operation, and it checks the CRC-32 and the size at its
