@@ -8,6 +8,8 @@
 //! - [`api`]: `ps_get_api`, the static table and the versioning rule (FR-NAT-022).
 //! - [`context`]: `PsContext`, its limits and `context_create` / `context_destroy` (FR-NAT-024).
 //! - [`display_list`]: `PsDisplayList` and `display_list_load` / `display_list_release` (FR-NAT-024, FR-NAT-025).
+//! - [`limits`]: the resolved limits, the limit messages, degradation and the layer pre-scan (FR-NAT-072, FR-NAT-242).
+//! - [`surface`]: validation of `PsSurfaceDesc` and `PsImageDesc` and their conversion to safe views (FR-NAT-026).
 //! - [`handles`]: the type tags that tell the two handle kinds apart, and fallible allocation of handles.
 //! - [`status`]: the status codes of spec 26 section 6.2.
 //! - [`error`]: the internal [`error::Error`] enum (one variant per negative status) and the per-context error slot.
@@ -25,7 +27,9 @@ pub mod display_list;
 pub mod error;
 pub mod ffi;
 pub mod handles;
+pub mod limits;
 pub mod status;
+pub mod surface;
 pub mod version;
 
 pub use abi_types::PsApi;

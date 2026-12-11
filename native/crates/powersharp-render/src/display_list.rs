@@ -13,6 +13,7 @@ use core::ptr;
 use crate::context::PsContext;
 use crate::error::Error;
 use crate::handles::{self, DISPLAY_LIST_TAG, HandleKind, RELEASED_TAG};
+use crate::limits;
 
 /// The magic every display list starts with (spec 03 FR-DLS-082).
 pub const MAGIC: [u8; 4] = *b"PSDL";
@@ -75,7 +76,8 @@ impl PsDisplayList {
 /// # Errors
 ///
 /// - `PS_ERR_INVALID_ARGUMENT`: `ctx` is null or not a live context, `out` is null, or `data` is null.
-/// - `PS_ERR_LIMIT`: `length` is above `isize::MAX`.
+/// - `PS_ERR_LIMIT`: `length` is above `isize::MAX`, or the copy would exceed `memory_budget_bytes` (checked before the
+///   copy is allocated).
 /// - `PS_ERR_DECODE`: fewer than four bytes, or the magic is not `PSDL`.
 /// - `PS_ERR_OUT_OF_MEMORY`: the copy could not be reserved.
 ///
@@ -96,7 +98,7 @@ pub unsafe fn load(
     // SAFETY: `out` is not null and the caller guarantees it is valid and aligned for one pointer write.
     unsafe { out.write(ptr::null_mut()) };
     // SAFETY: the contract of `context_ref` is part of this function's contract.
-    unsafe { handles::context_ref(ctx) }?;
+    let context = unsafe { handles::context_ref(ctx) }?;
     if data.is_null() {
         return Err(Error::invalid_argument("display_list_load: data is null"));
     }
@@ -112,6 +114,12 @@ pub unsafe fn load(
             "display_list_load: the data does not start with the PSDL magic",
         ));
     }
+    // The copy is paid for before it is allocated (FR-NAT-242). The payment is returned when the call ends: the list belongs
+    // to the caller and may be shared by contexts, so each render call accounts it again.
+    let _charge = context
+        .budget()
+        .charge(bytes.len())
+        .map_err(|error| limits::budget_error(error, "display list"))?;
     let handle = handles::allocate(PsDisplayList::from_bytes(bytes)?)?;
     // SAFETY: as for the first write.
     unsafe { out.write(handle) };

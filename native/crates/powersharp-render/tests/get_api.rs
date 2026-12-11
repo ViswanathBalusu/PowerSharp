@@ -147,10 +147,11 @@ fn version_is_a_static_nul_terminated_string_of_crate_version_and_abi() {
 }
 
 #[test]
-fn rendering_entries_return_unsupported_until_they_are_implemented() {
+fn null_render_arguments_are_invalid_and_the_other_entries_are_unsupported_until_implemented() {
     let api = table();
 
-    // SAFETY: the entries do not read their arguments yet; null is the argument under test.
+    // SAFETY: null is the argument under test; the render entries refuse a null handle before reading anything else, and the
+    // other two do not read their arguments yet.
     let statuses = unsafe {
         [
             (api.render_page)(
@@ -174,7 +175,15 @@ fn rendering_entries_return_unsupported_until_they_are_implemented() {
         ]
     };
 
-    assert_eq!(statuses, [PS_ERR_UNSUPPORTED; 4]);
+    assert_eq!(
+        statuses,
+        [
+            PS_ERR_INVALID_ARGUMENT,
+            PS_ERR_INVALID_ARGUMENT,
+            PS_ERR_UNSUPPORTED,
+            PS_ERR_UNSUPPORTED
+        ]
+    );
 }
 
 #[test]

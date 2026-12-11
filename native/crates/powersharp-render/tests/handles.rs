@@ -9,8 +9,9 @@ use core::ptr;
 use std::alloc::System;
 
 use powersharp_render::abi_types::{
-    PS_ERR_DECODE, PS_ERR_INVALID_ARGUMENT, PS_ERR_LIMIT, PS_ERR_UNSUPPORTED, PS_OK, PsApi,
-    PsContext, PsContextOptions, PsDisplayList, PsStatus,
+    PS_ERR_DECODE, PS_ERR_INVALID_ARGUMENT, PS_ERR_LIMIT, PS_ERR_UNSUPPORTED,
+    PS_FORMAT_RGBA8_PREMUL, PS_OK, PsApi, PsContext, PsContextOptions, PsDisplayList, PsStatus,
+    PsSurfaceDesc,
 };
 use powersharp_render::handles::{CONTEXT_TAG, DISPLAY_LIST_TAG};
 use powersharp_render::ps_get_api;
@@ -582,14 +583,23 @@ fn rendering_entries_with_valid_handles_still_report_unsupported_with_a_message(
     let (status, list) = load_list(ctx, &LIST_BYTES);
     assert_eq!(status, PS_OK);
 
-    // SAFETY: valid handles; the other arguments are not read yet.
+    let mut pixels = [0_u8; 16];
+    let mut target = PsSurfaceDesc {
+        pixels: pixels.as_mut_ptr(),
+        width: 2,
+        height: 2,
+        stride: 8,
+        format: PS_FORMAT_RGBA8_PREMUL,
+    };
+
+    // SAFETY: valid handles and a valid 2 x 2 target; the other arguments are not read yet.
     let rendered = unsafe {
         (api.render_page)(
             ctx,
             list,
             ptr::null(),
             ptr::null(),
-            ptr::null_mut(),
+            &mut target,
             ptr::null_mut(),
         )
     };

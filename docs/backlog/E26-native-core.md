@@ -205,7 +205,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.03.01 — Surface and image descriptors
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T26.01.04
 - Spec: FR-NAT-025, FR-NAT-026
@@ -220,7 +220,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Depends on: T26.03.01, T26.02.05
 - Spec: FR-NAT-027, FR-NAT-029, FR-NAT-025
 - Files: native/crates/powersharp-render/src/callbacks.rs, native/crates/powersharp-render/src/prefetch.rs, native/crates/powersharp-render/src/render.rs
-- Done when: `PsCallbacks` is validated (`size` at least the 1.0 size, non-null function pointers); before any rasterization `render_page` and `render_island` walk the commands they will execute (sub-lists, pattern tiles and image paints included) with a transform-only state stack, compute each image's target pixel size with the managed rule of FR-RAS-171 (device size of the destination, capped by the intrinsic size), call `get_image` once per distinct (image ID, size) on the calling thread, validate each returned `PsImageDesc` like a surface (its size may differ from the request), and keep the images in a per-call table whose drop guard calls `release_image` for each one on every exit path; a non-zero status from `get_image` releases the images obtained so far and returns `PS_ERR_CALLBACK`; rasterization still returns `PS_ERR_UNSUPPORTED` until S26.05.
+- Done when: `PsCallbacks` is validated (`size` at least the 1.0 size, non-null function pointers); before any rasterization `render_page` and `render_island` walk the commands they will execute (sub-lists, pattern tiles and image paints included) with a transform-only state stack, compute each image's target pixel size with the managed rule of FR-RAS-171 (device size of the destination, capped by the intrinsic size), call `get_image` once per distinct (image ID, size) on the calling thread, validate each returned `PsImageDesc` like a surface (its size may differ from the request), and keep the images in a per-call table whose drop guard calls `release_image` for each one on every exit path; a non-zero status from `get_image` releases the images obtained so far and returns `PS_ERR_CALLBACK`; rasterization still returns `PS_ERR_UNSUPPORTED` until S26.05. The same walk runs `limits::LayerScan` (from T26.03.05) and returns its `PS_ERR_UNSUPPORTED` for `max_layer_depth` or `max_layer_pixels` before any callback or write, and charges the display list against the context `Budget` on each render call.
 - Tests: native/crates/powersharp-render/tests/callbacks.rs with recording callbacks (an image drawn three times at one size and once at another gives two `get_image` and two `release_image` calls; releases happen after success, a decode error, a callback failure and cancellation; every callback sees the caller's thread ID).
 
 #### T26.03.03 — Glyph outline sink and per-context cache
@@ -245,11 +245,11 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.03.05 — Limits, memory budget and fallible allocation
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T26.01.04
 - Spec: FR-NAT-072, FR-NAT-242, FR-NAT-032, FR-NAT-241
-- Files: native/crates/powersharp-render/src/limits.rs, native/crates/ps-raster/src/budget.rs, native/crates/powersharp-render/src/context.rs, native/crates/powersharp-render/src/prefetch.rs
+- Files: native/crates/powersharp-render/src/limits.rs, native/crates/ps-raster/src/budget.rs, native/crates/powersharp-render/src/context.rs
 - Done when: `context_create` stores `max_pixels`, `max_layer_depth`, `max_layer_pixels`, `max_island_pixels` and `memory_budget_bytes` (0 selects the chapter 25 `RasterLimits.Default` value) and rejects `max_threads` above 64 with `PS_ERR_INVALID_ARGUMENT`; layer-depth, layer-pixel and effect-radius (`max_effect_radius_px`) limits degrade exactly as the managed backend does and set `PsRenderResult.degraded_flags`, which the binding reports as PS2502 (FR-NAT-072); a per-context `Budget` accounts every native buffer of 4 KB or more (decoded lists, layer, mask and tile surfaces, caches) and refuses before allocating with `PS_ERR_LIMIT`; a target or island surface above `max_pixels` or `max_island_pixels` is refused before any callback; large buffers use `try_reserve_exact`, mapping failure to `PS_ERR_OUT_OF_MEMORY`; the `last_error` text starts with the limit token (`max_pixels`, `max_island_pixels`, `memory_budget_bytes`, `max_layer_depth`, `max_layer_pixels`) followed by the requested and allowed values, so the binding can name the chapter 05 limit; because the managed backend degrades layers beyond `max_layer_depth` or `max_layer_pixels` with PS2502 instead of failing (FR-RAS-023), a pre-scan returns `PS_ERR_UNSUPPORTED` for those two limits before writing, so the page renders with the managed backend, and the task records this exception to FR-NAT-072 in spec 26 (gap reported).
 - Tests: native/crates/powersharp-render/tests/limits.rs (a target one pixel above `max_pixels` fails with no callback; a 1 MB budget with a 2 MB layer fails with `memory_budget_bytes` in the message; a failing test allocator gives `PS_ERR_OUT_OF_MEMORY`; 65 nested layers under `max_layer_depth` 64 give `PS_ERR_UNSUPPORTED` with the target unchanged; each message token).
 

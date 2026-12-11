@@ -317,7 +317,7 @@ fn a_failing_table_entry_stores_its_message_in_the_context_that_was_passed() {
     let api = table();
     let mut ctx = PsContext::new();
 
-    // SAFETY: the entries do not read the other arguments yet; `ctx` is a live local context.
+    // SAFETY: `ctx` is a live local context; the list is refused before any other argument is read.
     let status = unsafe {
         (api.render_page)(
             &mut ctx,
@@ -329,12 +329,12 @@ fn a_failing_table_entry_stores_its_message_in_the_context_that_was_passed() {
         )
     };
 
-    assert_eq!(status, PS_ERR_UNSUPPORTED);
+    assert_eq!(status, PS_ERR_INVALID_ARGUMENT);
     let (length, buffer) = read_last_error(&ctx, 128);
     assert!(length > 0);
     // SAFETY: the library wrote a NUL-terminated string into `buffer`.
     let text = unsafe { CStr::from_ptr(buffer.as_ptr()) }.to_str().unwrap();
-    assert!(text.contains("render_page"), "{text}");
+    assert!(text.contains("list is null"), "{text}");
 }
 
 #[test]

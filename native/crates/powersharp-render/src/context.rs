@@ -12,9 +12,11 @@
 //!
 //! # Limits
 //!
-//! The values are stored as given in [`Limits`]. T26.03.05 gives them their meaning (what 0 stands for, the checks and the
-//! messages); until then nothing reads them, and a value that no field accepts yet (for example a `simd_override` above
-//! 5) is not an error here.
+//! The values are stored as given in [`Limits`] and resolved once into [`ResolvedLimits`] (0 selects the chapter 25
+//! default); `max_threads` above 64 and a negative or non-finite `max_effect_radius_px` are refused with
+//! `PS_ERR_INVALID_ARGUMENT` (T26.03.05, see [`crate::limits`]). A value that no field accepts yet (for example a
+//! `simd_override` above 5) is not an error here. The context also owns the [`Budget`] that accounts its native buffers of
+//! 4 KB or more against `memory_budget_bytes` (FR-NAT-242).
 //!
 //! # Threads (FR-NAT-031)
 //!
@@ -22,9 +24,12 @@
 
 use core::ptr;
 
+use ps_raster::Budget;
+
 use crate::abi_types::PsContextOptions;
 use crate::error::{Error, ErrorSlot};
 use crate::handles::{self, CONTEXT_TAG, HandleKind, RELEASED_TAG};
+use crate::limits::{self, ResolvedLimits};
 
 /// The limits and options of a context, copied from [`PsContextOptions`] (FR-NAT-072, FR-NAT-152).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -78,28 +83,34 @@ impl Limits {
 
 /// Opaque, single-threaded rendering context (FR-NAT-024, FR-NAT-031).
 ///
-/// It starts with the handle tag (see [`crate::handles`]) and holds the limits and the error slot that `last_error` reads.
+/// It starts with the handle tag (see [`crate::handles`]) and holds the limits, the memory account and the error slot that
+/// `last_error` reads.
 #[repr(C)]
 #[derive(Debug)]
 pub struct PsContext {
     tag: u64,
     limits: Limits,
+    resolved: ResolvedLimits,
+    budget: Budget,
     errors: ErrorSlot,
 }
 
 impl PsContext {
     /// A context with [`Limits::UNSET`] and an empty error slot.
     #[must_use]
-    pub const fn new() -> Self {
+    pub fn new() -> Self {
         Self::with_limits(Limits::UNSET)
     }
 
     /// A context with the given limits and an empty error slot.
     #[must_use]
-    pub const fn with_limits(limits: Limits) -> Self {
+    pub fn with_limits(limits: Limits) -> Self {
+        let resolved = ResolvedLimits::resolve(&limits);
         Self {
             tag: CONTEXT_TAG,
             limits,
+            budget: Budget::new(resolved.memory_budget_bytes),
+            resolved,
             errors: ErrorSlot::new(),
         }
     }
@@ -108,6 +119,34 @@ impl PsContext {
     #[must_use]
     pub const fn limits(&self) -> &Limits {
         &self.limits
+    }
+
+    /// The limits with every 0 replaced by its default.
+    #[must_use]
+    pub const fn resolved_limits(&self) -> &ResolvedLimits {
+        &self.resolved
+    }
+
+    /// The account of this context's native buffers of 4 KB or more (FR-NAT-242).
+    #[must_use]
+    pub const fn budget(&self) -> &Budget {
+        &self.budget
+    }
+
+    /// Allocates a zeroed `width * height * 4` byte surface (a layer, mask or tile) against the memory budget.
+    ///
+    /// # Errors
+    ///
+    /// `PS_ERR_LIMIT` with the token `memory_budget_bytes` when the budget does not allow it (nothing is allocated) or the
+    /// size overflows, `PS_ERR_OUT_OF_MEMORY` when the allocator refuses.
+    pub fn alloc_surface(
+        &self,
+        width: u32,
+        height: u32,
+    ) -> Result<ps_raster::BudgetedBuf<'_>, Error> {
+        self.budget
+            .alloc_surface(width, height)
+            .map_err(|error| limits::budget_error(error, "surface"))
     }
 
     /// The slot that [`crate::ffi::entry`] writes failures to and `last_error` reads from.
@@ -177,6 +216,7 @@ pub unsafe fn create(
     unsafe { out.write(ptr::null_mut()) };
     // SAFETY: the contract of `read_options` is part of this function's contract.
     let options = unsafe { read_options(options) }?;
+    limits::check_options(&options)?;
     let handle = handles::allocate(PsContext::with_limits(Limits::from_options(&options)))?;
     // SAFETY: as for the first write.
     unsafe { out.write(handle) };

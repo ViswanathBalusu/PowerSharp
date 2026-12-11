@@ -20,7 +20,7 @@ publish = false
 #   ps-dl -> ps-geom;  ps-raster -> ps-geom, ps-simd;  ps-image -> ps-simd
 #   ps-paint -> ps-geom, ps-image, ps-raster
 #   ps-compose -> ps-geom, ps-image, ps-paint, ps-raster, ps-simd
-#   powersharp-render -> ps-dl, ps-compose   (the only cdylib + staticlib)
+#   powersharp-render -> ps-dl, ps-compose, ps-raster   (the only cdylib + staticlib; ps-raster for the surface views and Budget)
 # The xtask build tool and the test-only ps-abi-tests crate are leaves nothing depends on; ps-abi-tests links the rlib of
 # powersharp-render (T26.01.02) to test the same code that the C ABI exposes.
 [workspace.dependencies]

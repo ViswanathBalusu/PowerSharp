@@ -26,9 +26,9 @@ code. Specs: [02 platform, build, packaging](../docs/spec/02-platform-build-pack
 | `target/` | Build output, git-ignored |
 
 Crate graph (an arrow is "depends on"; acyclic, and `tests/PowerSharp.Eng.Tests/Native` checks the layers):
-`ps-dl` -> `ps-geom`; `ps-raster` -> `ps-geom`, `ps-simd`; `ps-image` -> `ps-simd`; `ps-paint` -> `ps-geom`, `ps-image`,
+`ps-dl` -> `ps-geom`; `ps-raster` -> `ps-geom`, `ps-simd` (it also holds the surface views and the memory `Budget`, T26.03.01 and T26.03.05); `ps-image` -> `ps-simd`; `ps-paint` -> `ps-geom`, `ps-image`,
 `ps-raster`; `ps-compose` -> `ps-geom`, `ps-image`, `ps-paint`, `ps-raster`, `ps-simd`; `powersharp-render` -> `ps-dl`,
-`ps-compose`.
+`ps-compose`, `ps-raster`.
 
 ## Build contract (FR-PLT-032, FR-NAT-001, FR-NAT-002, FR-NAT-004, FR-NAT-005)
 
