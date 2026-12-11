@@ -670,7 +670,11 @@ internal static class UnicodeMathWriter
                     builder.Append(SeparatorText(separator));
                 }
 
-                builder.Append(arguments[i].Text);
+                // UTN #28 section 3.1: the vertical bar is open or close by the evenness of its count, so an absolute value that holds
+                // another vertical bar gets the clarifying parentheses, which the reader discards: |(|x|-|y|)|.
+                string text = arguments[i].Text;
+                bool clarify = begin == "|" && end == "|" && text.Contains('|', StringComparison.Ordinal);
+                builder.Append(clarify ? "(" + text + ")" : text);
             }
 
             builder.Append(CloseText(end));

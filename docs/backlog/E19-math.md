@@ -648,7 +648,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.11.03 — UTN #28 examples
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T19.11.01
 - Spec: TR-MTH-006
