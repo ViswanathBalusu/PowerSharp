@@ -1,0 +1,16 @@
+psdl-text 1
+page Slide 0 "paint-linear-angled-transform"
+size 120 120
+background rgba(1 1 1 1)
+path1 = M 6 6 L 58 6 L 58 58 L 6 58 Z
+paint1 = LinearGradient start (6 6) end (58 58) stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.5 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.1882 0.8784 1)
+FillPath path1 paint1 NonZero
+path2 = M 62 6 L 114 6 L 114 58 L 62 58 Z
+paint2 = LinearGradient start (0 0) end (20 0) stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.5 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.1882 0.8784 1) extend Repeat transform [0.866 0.5 -0.5 0.866 11.3064 -30.196]
+FillPath path2 paint2 NonZero
+path3 = M 6 62 L 58 62 L 58 114 L 6 114 Z
+paint3 = LinearGradient start (58 62) end (6 62) stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.5 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.1882 0.8784 1) extend Reflect
+FillPath path3 paint3 NonZero
+path4 = M 114 88 C 114 102.3594 102.3594 114 88 114 C 73.6406 114 62 102.3594 62 88 C 62 73.6406 73.6406 62 88 62 C 102.3594 62 114 73.6406 114 88 Z
+paint4 = LinearGradient start (62 114) end (114 62) stop 0 rgba(1 1 1 1) stop 1 rgba(0.106 0.1648 0.4197 1)
+FillPath path4 paint4 NonZero

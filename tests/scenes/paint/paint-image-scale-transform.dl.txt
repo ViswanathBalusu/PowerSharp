@@ -1,0 +1,17 @@
+psdl-text 1
+page Slide 0 "paint-image-scale-transform"
+size 200 200
+background rgba(1 1 1 1)
+path1 = M 4 4 L 96 4 L 96 96 L 4 96 Z
+img1 = Raster blob sha256:4d1416b64d75607aded571d952676a154e686392897152196ed4b581e2c718c0 format Png size 32 24 dpi 72 72
+paint1 = Image img1 mode Tile scale 2 1
+FillPath path1 paint1 NonZero
+path2 = M 104 4 L 196 4 L 196 96 L 104 96 Z
+paint2 = Image img1 mode Tile scale 0.5 0.5
+FillPath path2 paint2 NonZero
+path3 = M 4 104 L 96 104 L 96 196 L 4 196 Z
+paint3 = Image img1 mode FlipXY align Center transform [0.866 0.5 -0.5 0.866 24 -22]
+FillPath path3 paint3 NonZero
+path4 = M 104 104 L 196 104 L 196 196 L 104 196 Z
+paint4 = Image img1 align BottomRight scale 1.5 1.5 transform [1 0 0.4 1 -35 0]
+FillPath path4 paint4 NonZero

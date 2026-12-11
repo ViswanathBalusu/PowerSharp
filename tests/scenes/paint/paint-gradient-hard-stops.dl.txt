@@ -1,0 +1,19 @@
+psdl-text 1
+page Slide 0 "paint-gradient-hard-stops"
+size 120 140
+background rgba(1 1 1 1)
+path1 = M 8 6 L 112 6 L 112 26 L 8 26 Z
+paint1 = LinearGradient start (8 0) end (112 0) stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.25 rgba(0.8784 0.0627 0.0627 1) stop 0.25 rgba(0.0627 0.6274 0.1255 1) stop 0.5 rgba(0.0627 0.6274 0.1255 1) stop 0.5 rgba(0.0627 0.1882 0.8784 1) stop 0.75 rgba(0.0627 0.1882 0.8784 1) stop 0.75 rgba(1 0.8472 0 1) stop 1 rgba(1 0.8472 0 1)
+FillPath path1 paint1 NonZero
+path2 = M 8 30 L 112 30 L 112 50 L 8 50 Z
+paint2 = LinearGradient start (8 0) end (112 0) stop 0 rgba(1 1 1 1) stop 0.5 rgba(0.8784 0.0627 0.0627 1) stop 0.5 rgba(0.0627 0.6274 0.1255 1) stop 0.5 rgba(0.0627 0.1882 0.8784 1) stop 1 rgba(0 0 0 1)
+FillPath path2 paint2 NonZero
+path3 = M 8 54 L 112 54 L 112 74 L 8 74 Z
+paint3 = LinearGradient start (8 0) end (112 0) stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.5 rgba(0.0627 0.6274 0.1255 1) stop 1 rgba(0.0627 0.1882 0.8784 1)
+FillPath path3 paint3 NonZero
+path4 = M 8 78 L 112 78 L 112 98 L 8 98 Z
+paint4 = LinearGradient start (8 0) end (112 0) stop 0.4 rgba(0.851 0.3882 0.1177 1)
+FillPath path4 paint4 NonZero
+path5 = M 8 102 L 112 102 L 112 134 L 8 134 Z
+paint5 = RadialGradient focal (60 118) focalRadius 0 center (60 118) radius 16 stop 0 rgba(1 1 1 1) stop 0.25 rgba(1 1 1 1) stop 0.25 rgba(0.106 0.1648 0.4197 1) stop 0.5 rgba(0.106 0.1648 0.4197 1) stop 0.5 rgba(1 1 1 1) stop 0.75 rgba(1 1 1 1) stop 0.75 rgba(0.106 0.1648 0.4197 1) stop 1 rgba(0.106 0.1648 0.4197 1) extend Repeat
+FillPath path5 paint5 NonZero

@@ -1,0 +1,22 @@
+psdl-text 1
+page Slide 0 "paint-radial-two-circle"
+size 180 120
+background rgba(1 1 1 1)
+path1 = M 4 4 L 56 4 L 56 56 L 4 56 Z
+paint1 = RadialGradient focal (30 30) focalRadius 8 center (30 30) radius 22 stop 0 rgba(1 1 1 1) stop 0.5 rgba(0.851 0.3882 0.1177 1) stop 1 rgba(0.106 0.1648 0.4197 1)
+FillPath path1 paint1 NonZero
+path2 = M 64 4 L 116 4 L 116 56 L 64 56 Z
+paint2 = RadialGradient focal (82 30) focalRadius 10 center (98 30) radius 10 stop 0 rgba(1 1 1 1) stop 0.5 rgba(0.851 0.3882 0.1177 1) stop 1 rgba(0.106 0.1648 0.4197 1)
+FillPath path2 paint2 NonZero
+path3 = M 124 4 L 176 4 L 176 56 L 124 56 Z
+paint3 = RadialGradient focal (134 30) focalRadius 12 center (166 30) radius 2 stop 0 rgba(1 1 1 1) stop 0.5 rgba(0.851 0.3882 0.1177 1) stop 1 rgba(0.106 0.1648 0.4197 1)
+FillPath path3 paint3 NonZero
+path4 = M 4 64 L 56 64 L 56 116 L 4 116 Z
+paint4 = RadialGradient focal (22 90) focalRadius 10 center (38 90) radius 20 stop 0 rgba(1 1 1 1) stop 0.5 rgba(0.851 0.3882 0.1177 1) stop 1 rgba(0.106 0.1648 0.4197 1)
+FillPath path4 paint4 NonZero
+path5 = M 64 64 L 116 64 L 116 116 L 64 116 Z
+paint5 = RadialGradient focal (90 90) focalRadius 22 center (90 90) radius 6 stop 0 rgba(1 1 1 1) stop 0.5 rgba(0.851 0.3882 0.1177 1) stop 1 rgba(0.106 0.1648 0.4197 1) extend Reflect
+FillPath path5 paint5 NonZero
+path6 = M 124 64 L 176 64 L 176 116 L 124 116 Z
+paint6 = RadialGradient focal (134 90) focalRadius 10 center (166 90) radius 0 stop 0 rgba(1 1 1 1) stop 0.5 rgba(0.851 0.3882 0.1177 1) stop 1 rgba(0.106 0.1648 0.4197 1)
+FillPath path6 paint6 NonZero

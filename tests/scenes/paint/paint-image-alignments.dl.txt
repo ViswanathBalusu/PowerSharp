@@ -1,0 +1,32 @@
+psdl-text 1
+page Slide 0 "paint-image-alignments"
+size 192 192
+background rgba(1 1 1 1)
+path1 = M 4 4 L 60 4 L 60 60 L 4 60 Z
+img1 = Raster blob sha256:4d1416b64d75607aded571d952676a154e686392897152196ed4b581e2c718c0 format Png size 32 24 dpi 72 72
+paint1 = Image img1 mode Tile scale 0.75 0.75
+FillPath path1 paint1 NonZero
+path2 = M 68 4 L 124 4 L 124 60 L 68 60 Z
+paint2 = Image img1 mode Tile align Top scale 0.75 0.75
+FillPath path2 paint2 NonZero
+path3 = M 132 4 L 188 4 L 188 60 L 132 60 Z
+paint3 = Image img1 mode Tile align TopRight scale 0.75 0.75
+FillPath path3 paint3 NonZero
+path4 = M 4 68 L 60 68 L 60 124 L 4 124 Z
+paint4 = Image img1 mode Tile align Left scale 0.75 0.75
+FillPath path4 paint4 NonZero
+path5 = M 68 68 L 124 68 L 124 124 L 68 124 Z
+paint5 = Image img1 mode Tile align Center scale 0.75 0.75
+FillPath path5 paint5 NonZero
+path6 = M 132 68 L 188 68 L 188 124 L 132 124 Z
+paint6 = Image img1 mode Tile align Right scale 0.75 0.75
+FillPath path6 paint6 NonZero
+path7 = M 4 132 L 60 132 L 60 188 L 4 188 Z
+paint7 = Image img1 mode Tile align BottomLeft scale 0.75 0.75
+FillPath path7 paint7 NonZero
+path8 = M 68 132 L 124 132 L 124 188 L 68 188 Z
+paint8 = Image img1 mode Tile align Bottom scale 0.75 0.75
+FillPath path8 paint8 NonZero
+path9 = M 132 132 L 188 132 L 188 188 L 132 188 Z
+paint9 = Image img1 mode Tile align BottomRight scale 0.75 0.75
+FillPath path9 paint9 NonZero

@@ -1,0 +1,14 @@
+psdl-text 1
+page Slide 0 "paint-pattern-image"
+size 180 60
+background rgba(1 1 1 1)
+path1 = M 4 4 L 56 4 L 56 56 L 4 56 Z
+img1 = Raster blob sha256:4d1416b64d75607aded571d952676a154e686392897152196ed4b581e2c718c0 format Png size 32 24 dpi 72 72
+paint1 = Pattern img1 tile (0 0 16 12)
+FillPath path1 paint1 NonZero
+path2 = M 64 4 L 116 4 L 116 56 L 64 56 Z
+paint2 = Pattern img1 tile (5 5 24 18)
+FillPath path2 paint2 NonZero
+path3 = M 124 4 L 176 4 L 176 56 L 124 56 Z
+paint3 = Pattern img1 tile (0 0 32 24) transform [0.7 0.4 -0.4 0.7 0 0]
+FillPath path3 paint3 NonZero

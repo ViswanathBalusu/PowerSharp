@@ -1,0 +1,13 @@
+psdl-text 1
+page Slide 0 "paint-linear-extend-modes"
+size 120 120
+background rgba(1 1 1 1)
+path1 = M 8 8 L 112 8 L 112 36 L 8 36 Z
+paint1 = LinearGradient start (36 8) end (84 8) stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.5 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.1882 0.8784 1)
+FillPath path1 paint1 NonZero
+path2 = M 8 44 L 112 44 L 112 72 L 8 72 Z
+paint2 = LinearGradient start (36 44) end (84 44) stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.5 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.1882 0.8784 1) extend Repeat
+FillPath path2 paint2 NonZero
+path3 = M 8 80 L 112 80 L 112 108 L 8 108 Z
+paint3 = LinearGradient start (36 80) end (84 80) stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.5 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.1882 0.8784 1) extend Reflect
+FillPath path3 paint3 NonZero

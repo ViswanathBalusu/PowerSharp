@@ -1,0 +1,13 @@
+psdl-text 1
+page Slide 0 "paint-shape-gradient-convex"
+size 180 60
+background rgba(1 1 1 1)
+path1 = M 56 30 C 56 44.3594 44.3594 56 30 56 C 15.6406 56 4 44.3594 4 30 C 4 15.6406 15.6406 4 30 4 C 44.3594 4 56 15.6406 56 30 Z
+paint1 = ShapeGradient path1 focus (30 30 0 0) stop 0 rgba(1 1 1 1) stop 1 rgba(0.106 0.1648 0.4197 1)
+FillPath path1 paint1 NonZero
+path2 = M 117 30 L 103.5 53.3826 L 76.5 53.3826 L 63 30 L 76.5 6.6174 L 103.5 6.6174 Z
+paint2 = ShapeGradient path2 focus (82 24 16 12) stop 0 rgba(1 1 1 1) stop 1 rgba(0.106 0.1648 0.4197 1)
+FillPath path2 paint2 NonZero
+path3 = M 178 30 C 178 41.0457 165.4639 50 150 50 C 134.5361 50 122 41.0457 122 30 C 122 18.9543 134.5361 10 150 10 C 165.4639 10 178 18.9543 178 30 Z
+paint3 = ShapeGradient path3 focus (120 26 12 8) stop 0 rgba(1 1 1 1) stop 1 rgba(0.106 0.1648 0.4197 1)
+FillPath path3 paint3 NonZero

@@ -1,0 +1,23 @@
+psdl-text 1
+page Slide 0 "paint-image-tile-modes"
+size 300 152
+background rgba(1 1 1 1)
+path1 = M 8 8 L 92 8 L 92 68 L 8 68 Z
+img1 = Raster blob sha256:4d1416b64d75607aded571d952676a154e686392897152196ed4b581e2c718c0 format Png size 32 24 dpi 72 72
+paint1 = Image img1
+FillPath path1 paint1 NonZero
+path2 = M 108 8 L 192 8 L 192 68 L 108 68 Z
+paint2 = Image img1 mode Tile
+FillPath path2 paint2 NonZero
+path3 = M 208 8 L 292 8 L 292 68 L 208 68 Z
+paint3 = Image img1 mode FlipX
+FillPath path3 paint3 NonZero
+path4 = M 8 84 L 92 84 L 92 144 L 8 144 Z
+paint4 = Image img1 mode FlipY
+FillPath path4 paint4 NonZero
+path5 = M 108 84 L 192 84 L 192 144 L 108 144 Z
+paint5 = Image img1 mode FlipXY
+FillPath path5 paint5 NonZero
+path6 = M 208 84 L 292 84 L 292 144 L 208 144 Z
+paint6 = Image img1 mode FlipXY scale 0.5 0.5
+FillPath path6 paint6 NonZero

@@ -1,0 +1,25 @@
+psdl-text 1
+page Slide 0 "paint-shape-gradient-concave"
+size 180 120
+background rgba(1 1 1 1)
+path1 = M 30 3 L 45.87 51.8435 L 4.3215 21.6565 L 55.6785 21.6565 L 14.13 51.8435 Z
+paint1 = ShapeGradient path1 focus (30 30 0 0) stop 0 rgba(1 1 1 1) stop 0.5 rgba(0.851 0.3882 0.1177 1) stop 1 rgba(0.106 0.1648 0.4197 1)
+FillPath path1 paint1 NonZero
+PushTransform [1 0 0 1 0 60]
+  paint2 = ShapeGradient path1 focus (30 8 0 0) stop 0 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.251 0.1255 1) space LinearSrgb alpha Straight
+  FillPath path1 paint2 NonZero
+PopTransform
+path2 = M 74 4 L 94 4 L 94 38 L 124 38 L 124 56 L 74 56 Z
+paint3 = ShapeGradient path2 focus (78 8 8 8) stop 0 rgba(1 1 1 1) stop 0.5 rgba(0.851 0.3882 0.1177 1) stop 1 rgba(0.106 0.1648 0.4197 1)
+FillPath path2 paint3 NonZero
+PushTransform [1 0 0 1 0 60]
+  paint4 = ShapeGradient path2 focus (106 42 10 8) stop 0 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.251 0.1255 1) space LinearSrgb alpha Straight
+  FillPath path2 paint4 NonZero
+PopTransform
+path3 = M 156 54 C 132 40 144 8 156 24 C 168 8 180 40 156 54 Z
+paint5 = ShapeGradient path3 focus (156 34 0 0) stop 0 rgba(1 1 1 1) stop 0.5 rgba(0.851 0.3882 0.1177 1) stop 1 rgba(0.106 0.1648 0.4197 1)
+FillPath path3 paint5 NonZero
+PushTransform [1 0 0 1 0 60]
+  paint6 = ShapeGradient path3 focus (156 16 0 0) stop 0 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.251 0.1255 1) space LinearSrgb alpha Straight
+  FillPath path3 paint6 NonZero
+PopTransform
