@@ -19,6 +19,9 @@ public sealed class SyntheticStyleTests
     private const float Epsilon = 1e-5f;
     private const float PickTolerance = 1e-5f;
 
+    // The union snaps to a grid of 2^-15 em (FR-DLS-100), which moves an edge by up to half a step.
+    private const float GridTolerance = 2e-5f;
+
     private static Path Box(float left, float bottom, float right, float top, bool counterClockwise)
     {
         PathBuilder builder = new PathBuilder().MoveTo(new Vector2(left, bottom));
@@ -226,7 +229,8 @@ public sealed class SyntheticStyleTests
             BoxGlyphFontFace.BoxLeft - 0.05f,
             BoxGlyphFontFace.BoxBottom - 0.05f,
             BoxGlyphFontFace.BoxRight + 0.05f,
-            BoxGlyphFontFace.BoxTop + 0.05f);
+            BoxGlyphFontFace.BoxTop + 0.05f,
+            GridTolerance);
     }
 
     [TestMethod]
@@ -239,7 +243,7 @@ public sealed class SyntheticStyleTests
         Path bold = SyntheticStyle.EmboldenOutline(glyph, width);
 
         RectangleF original = glyph.Bounds;
-        AssertBounds(bold.Bounds, original.Left - 0.02f, original.Top - 0.02f, original.Right + 0.02f, original.Bottom + 0.02f);
+        AssertBounds(bold.Bounds, original.Left - 0.02f, original.Top - 0.02f, original.Right + 0.02f, original.Bottom + 0.02f, GridTolerance);
         float slotWidth = (BoxGlyphFontFace.BoxRight - BoxGlyphFontFace.BoxLeft) / BoxGlyphFontFace.NotchSlots;
         float middle = BoxGlyphFontFace.BoxLeft + (5.5f * slotWidth);
         float dentFloor = BoxGlyphFontFace.BoxTop - BoxGlyphFontFace.NotchDepth;
@@ -248,11 +252,64 @@ public sealed class SyntheticStyleTests
     }
 
     [TestMethod]
-    public void EmboldenOutline_KeepsTheGlyphContoursAndAddsTheStroke()
+    public void EmboldenOutline_ReturnsTheUnionOfTheGlyphAndItsStroke()
+    {
+        Path ring = Concat(Box(0f, 0f, 1f, 1f, counterClockwise: true), Box(0.3f, 0.3f, 0.7f, 0.7f, counterClockwise: false));
+        var style = new StrokeStyle(0.1f, StrokeCap.Flat, StrokeJoin.Round);
+        Path stroke = Stroker.Stroke(ring, style, SyntheticStyle.EmboldenTolerance);
+
+        Path bold = SyntheticStyle.EmboldenOutline(ring, 0.1f);
+
+        Assert.AreEqual(PathGeometry.Union([ring, stroke], SyntheticStyle.EmboldenTolerance), bold);
+        Assert.AreEqual(2, bold.SubpathCount, "one outer contour and one hole");
+        foreach (PathVerb verb in bold.Verbs)
+        {
+            Assert.IsTrue(verb is PathVerb.MoveTo or PathVerb.LineTo or PathVerb.Close, $"{verb}");
+        }
+    }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void EmboldenOutline_BoxGivesOneCanonicalContourOfWindingOne(bool counterClockwise)
+    {
+        // Whatever the direction of the glyph, the result is the same outline with the area on the left of its edges.
+        Path bold = SyntheticStyle.EmboldenOutline(Box(0f, 0f, 1f, 1f, counterClockwise), 0.2f);
+
+        Assert.AreEqual(1, bold.SubpathCount);
+        Assert.AreEqual(bold, SyntheticStyle.EmboldenOutline(Box(0f, 0f, 1f, 1f, counterClockwise: true), 0.2f));
+        Assert.IsTrue(Filled(bold, 0.5f, 0.5f));
+        Assert.IsTrue(HitTester.ContainsPoint(bold, new Vector2(0.5f, 0.5f), FillRule.EvenOdd, PickTolerance), "winding 1 inside, so the even-odd rule agrees");
+        Assert.IsTrue(HitTester.ContainsPoint(bold, new Vector2(-0.05f, 0.5f), FillRule.EvenOdd, PickTolerance), "winding 1 in the stroke band");
+    }
+
+    [TestMethod]
+    public void EmboldenOutline_PutsEveryCoordinateOnTheGrid()
+    {
+        Path bold = SyntheticStyle.EmboldenOutline(BoxGlyphFontFace.Default.GetOutline(0x5A5Au), 1f / 24f);
+
+        foreach (Vector2 point in bold.Points)
+        {
+            Assert.AreEqual(0f, point.X * 32768f % 1f, "x on the 2^-15 grid");
+            Assert.AreEqual(0f, point.Y * 32768f % 1f, "y on the 2^-15 grid");
+        }
+    }
+
+    [TestMethod]
+    public void EmboldenOutlineOverlapping_ZeroWidthAndEmptyPathReturnTheSameInstance()
     {
         Path box = BoxGlyphFontFace.Default.GetOutline(0u);
 
-        Path bold = SyntheticStyle.EmboldenOutline(box, 0.1f);
+        Assert.AreSame(box, SyntheticStyle.EmboldenOutlineOverlapping(box, 0f));
+        Assert.AreSame(Path.Empty, SyntheticStyle.EmboldenOutlineOverlapping(Path.Empty, 0.1f));
+    }
+
+    [TestMethod]
+    public void EmboldenOutlineOverlapping_KeepsTheGlyphContoursAndAddsTheStroke()
+    {
+        Path box = BoxGlyphFontFace.Default.GetOutline(0u);
+
+        Path bold = SyntheticStyle.EmboldenOutlineOverlapping(box, 0.1f);
 
         Assert.IsTrue(bold.SubpathCount >= 2);
         Assert.IsTrue(bold.VerbCount > box.VerbCount);
@@ -265,6 +322,37 @@ public sealed class SyntheticStyleTests
         {
             Assert.AreEqual(box.Points[i], bold.Points[i]);
         }
+    }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void EmboldenOutlineOverlapping_CoversTheSameAreaAsTheUnion(bool counterClockwise)
+    {
+        Path ring = Concat(Box(0f, 0f, 1f, 1f, counterClockwise), Box(0.3f, 0.3f, 0.7f, 0.7f, !counterClockwise));
+        Path union = SyntheticStyle.EmboldenOutline(ring, 0.1f);
+
+        Path fallback = SyntheticStyle.EmboldenOutlineOverlapping(ring, 0.1f);
+
+        // Probes keep clear of every edge, so grid snapping cannot matter.
+        for (float y = -0.1f; y <= 1.1f; y += 0.05f)
+        {
+            for (float x = -0.1f; x <= 1.1f; x += 0.05f)
+            {
+                var point = new Vector2(x + 0.0123f, y + 0.0171f);
+                Assert.AreEqual(Filled(union, point.X, point.Y), Filled(fallback, point.X, point.Y), FormattableString.Invariant($"({point.X}, {point.Y})"));
+            }
+        }
+    }
+
+    [TestMethod]
+    public void EmboldenOutlineOverlapping_RejectsInvalidInput()
+    {
+        Path box = BoxGlyphFontFace.Default.GetOutline(0u);
+
+        Assert.ThrowsExactly<ArgumentNullException>(() => SyntheticStyle.EmboldenOutlineOverlapping(null!, 0.1f));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => SyntheticStyle.EmboldenOutlineOverlapping(box, -0.1f));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => SyntheticStyle.EmboldenOutlineOverlapping(box, float.NaN));
     }
 
     [TestMethod]
@@ -316,7 +404,7 @@ public sealed class SyntheticStyleTests
         Assert.IsFalse(Filled(bold, 0.37f, 0.5f), "just beyond the stroke band inside the hole");
         Assert.IsTrue(Filled(bold, 0.02f, 0.5f), "outer edge band inside");
         Assert.IsTrue(Filled(bold, -0.03f, 0.5f), "outer edge band outside");
-        AssertBounds(bold.Bounds, -0.05f, -0.05f, 1.05f, 1.05f);
+        AssertBounds(bold.Bounds, -0.05f, -0.05f, 1.05f, 1.05f, GridTolerance);
     }
 
     [TestMethod]

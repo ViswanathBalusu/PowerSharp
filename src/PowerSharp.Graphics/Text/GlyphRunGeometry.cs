@@ -58,7 +58,8 @@ namespace PowerSharp.Graphics.Text;
 /// <para>
 /// <b>Bold.</b> A style with a <see cref="SyntheticStyle.BoldWidth"/> makes <see cref="GetOutline(GlyphRun, SyntheticStyle)"/>
 /// embolden each glyph outline with <see cref="SyntheticStyle.EmboldenOutline(Path, float)"/> in em units before the matrix
-/// applies. The matrices do not depend on the bold width.
+/// applies; the emboldened outline of a glyph is the union of the glyph and its stroke (FR-DLS-100), one canonical outline of
+/// straight contours per glyph. The matrices do not depend on the bold width.
 /// </para>
 /// </remarks>
 public static class GlyphRunGeometry

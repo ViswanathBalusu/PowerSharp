@@ -1158,6 +1158,7 @@ static PowerSharp.Graphics.Text.GlyphRunGeometry.GetGlyphTransforms(PowerSharp.G
 static PowerSharp.Graphics.Text.GlyphRunGeometry.GetOutline(PowerSharp.Graphics.Text.GlyphRun! run) -> PowerSharp.Graphics.Paths.Path!
 static PowerSharp.Graphics.Text.GlyphRunGeometry.GetOutline(PowerSharp.Graphics.Text.GlyphRun! run, PowerSharp.Graphics.Text.SyntheticStyle style) -> PowerSharp.Graphics.Paths.Path!
 static PowerSharp.Graphics.Text.SyntheticStyle.EmboldenOutline(PowerSharp.Graphics.Paths.Path! path, float width) -> PowerSharp.Graphics.Paths.Path!
+static PowerSharp.Graphics.Text.SyntheticStyle.EmboldenOutlineOverlapping(PowerSharp.Graphics.Paths.Path! path, float width) -> PowerSharp.Graphics.Paths.Path!
 static PowerSharp.Graphics.Text.SyntheticStyle.None.get -> PowerSharp.Graphics.Text.SyntheticStyle
 static PowerSharp.Graphics.Text.SyntheticStyle.ObliqueTransform(PowerSharp.Primitives.Geometry.PointF origin, float angle) -> System.Numerics.Matrix3x2
 static PowerSharp.Graphics.Text.SyntheticStyle.operator !=(PowerSharp.Graphics.Text.SyntheticStyle left, PowerSharp.Graphics.Text.SyntheticStyle right) -> bool

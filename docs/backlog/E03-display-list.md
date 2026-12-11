@@ -1019,11 +1019,11 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.13.03 — Union property suite and synthetic-bold switch
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.13.02
 - Spec: FR-DLS-100, TR-DLS-003
-- Files: tests/PowerSharp.Graphics.Tests/Paths/PathUnionPropertyTests.cs, src/PowerSharp.Graphics/Glyphs/SyntheticStyle.cs
+- Files: tests/PowerSharp.Graphics.Tests/Paths/PathUnionPropertyTests.cs, src/PowerSharp.Graphics/Text/SyntheticStyle.cs
 - Done when: Seeded random polygons are unioned and compared with a rasterized nonzero reference at 4× resolution; `SyntheticStyle.EmboldenOutline` uses `PathGeometry.Union` instead of the FR-DLS-100 fallback, and the fallback stays available for producers that have not switched.
 - Tests: PathUnionPropertyTests (500 seeded cases, coverage difference below one reference pixel); the glyph scenes of T03.12.07 still match their snapshots.
 

@@ -123,9 +123,50 @@ public readonly record struct SyntheticStyle
     }
 
     /// <summary>
-    /// Returns the outline of a glyph emboldened by a stroke of the given width: the glyph's own contours plus the outline of
-    /// the stroke around them, to be filled with <see cref="FillRule.NonZero"/> in one <c>FillPath</c> (the fallback of
-    /// FR-DLS-100 until a boolean union exists).
+    /// Returns the outline of a glyph emboldened by a stroke of the given width: the boolean union of the glyph and the outline of
+    /// the stroke around it (<see cref="PathGeometry.Union(System.Collections.Generic.IReadOnlyList{Path}, float)"/>, FR-DLS-100).
+    /// </summary>
+    /// <param name="path">The glyph outline in em units, as <see cref="IFontFaceRef.GetOutline(uint)"/> returns it; not changed.</param>
+    /// <param name="width">The full width of the stroke in em units, finite and at least 0.</param>
+    /// <returns>
+    /// A path of straight closed contours in the same space that covers the glyph and a band of half the width around every edge,
+    /// with winding 1 inside and 0 outside, so any fill rule gives the same area. The stroke has round joins and is computed with
+    /// <see cref="Stroker"/> at <see cref="EmboldenTolerance"/>; the union flattens the glyph's curves at that tolerance too and
+    /// puts the result on a grid of 2<sup>-15</sup> em, so the result is the same on every platform. Open subpaths are closed
+    /// first, as a fill does. <paramref name="path"/> itself when <paramref name="width"/> is 0 or the path is empty.
+    /// </returns>
+    /// <remarks>
+    /// The glyph and the stroke are filled with the nonzero rule each on its own, so the direction of the stroke's contours never
+    /// cancels the glyph (the fallback needs a sign heuristic for that). The glyph keeps its own meaning under the nonzero rule: a
+    /// spot where its contours cancel stays empty unless the stroke band covers it. A producer that has not switched to the union
+    /// can still use <see cref="EmboldenOutlineOverlapping(Path, float)"/>.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> is not finite or is negative.</exception>
+    public static Path EmboldenOutline(Path path, float width)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        RequireWidth(width, nameof(width));
+        if (width == 0f || path.IsEmpty)
+        {
+            return path;
+        }
+
+        Path closed = CloseSubpaths(path);
+        var style = new StrokeStyle(width, StrokeCap.Flat, StrokeJoin.Round);
+        Path stroke = Stroker.Stroke(closed, style, EmboldenTolerance);
+        if (stroke.IsEmpty)
+        {
+            return closed;
+        }
+
+        return PathGeometry.Union([closed, stroke], EmboldenTolerance);
+    }
+
+    /// <summary>
+    /// Returns the outline of a glyph emboldened by a stroke of the given width as the glyph's own contours plus the outline of
+    /// the stroke around them, to be filled with <see cref="FillRule.NonZero"/> in one <c>FillPath</c>: the fallback of FR-DLS-100
+    /// for producers that have not switched to <see cref="EmboldenOutline(Path, float)"/>, which returns the union instead.
     /// </summary>
     /// <param name="path">The glyph outline in em units, as <see cref="IFontFaceRef.GetOutline(uint)"/> returns it; not changed.</param>
     /// <param name="width">The full width of the stroke in em units, finite and at least 0.</param>
@@ -139,11 +180,11 @@ public readonly record struct SyntheticStyle
     /// Overlapping contours add their winding numbers, so the stroke would cancel the glyph where the two wind in opposite
     /// directions. The method therefore reverses the contours of the stroke when the glyph's total signed area has the opposite
     /// sign, which gives the same winding sign over the whole solid area for the usual glyph with outer contours of one direction
-    /// and holes of the other. A glyph whose outer contours disagree in direction needs a boolean union (FR-DLS-100).
+    /// and holes of the other. <see cref="EmboldenOutline(Path, float)"/> needs no such heuristic.
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> is not finite or is negative.</exception>
-    public static Path EmboldenOutline(Path path, float width)
+    public static Path EmboldenOutlineOverlapping(Path path, float width)
     {
         ArgumentNullException.ThrowIfNull(path);
         RequireWidth(width, nameof(width));

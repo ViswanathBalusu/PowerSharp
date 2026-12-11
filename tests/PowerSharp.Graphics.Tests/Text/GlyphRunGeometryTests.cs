@@ -404,7 +404,7 @@ public sealed class GlyphRunGeometryTests
         Path outline = GlyphRunGeometry.GetOutline(run, new SyntheticStyle(0.1f, 0f));
 
         AssertBounds(outline.Bounds, 100f, 42.5f, 112f, 50.5f, 2e-3f);
-        Assert.IsGreaterThan(2, outline.SubpathCount);
+        Assert.AreEqual(2, outline.SubpathCount, "one union contour per glyph");
     }
 
     [TestMethod]
