@@ -134,3 +134,151 @@ PowerSharp.Text.Fonts.GlyphOutline.Bounds.get -> PowerSharp.Primitives.Geometry.
 PowerSharp.Text.Fonts.GlyphOutline.IsEmpty.get -> bool
 PowerSharp.Text.Fonts.GlyphOutline.Path.get -> PowerSharp.Graphics.Paths.Path!
 static PowerSharp.Text.Fonts.GlyphOutline.Empty.get -> PowerSharp.Text.Fonts.GlyphOutline!
+PowerSharp.Text.Fonts.ColorGlyphFormats
+PowerSharp.Text.Fonts.ColorGlyphFormats.Cbdt = 16 -> PowerSharp.Text.Fonts.ColorGlyphFormats
+PowerSharp.Text.Fonts.ColorGlyphFormats.ColrV0 = 1 -> PowerSharp.Text.Fonts.ColorGlyphFormats
+PowerSharp.Text.Fonts.ColorGlyphFormats.ColrV1 = 2 -> PowerSharp.Text.Fonts.ColorGlyphFormats
+PowerSharp.Text.Fonts.ColorGlyphFormats.None = 0 -> PowerSharp.Text.Fonts.ColorGlyphFormats
+PowerSharp.Text.Fonts.ColorGlyphFormats.Sbix = 8 -> PowerSharp.Text.Fonts.ColorGlyphFormats
+PowerSharp.Text.Fonts.ColorGlyphFormats.Svg = 4 -> PowerSharp.Text.Fonts.ColorGlyphFormats
+PowerSharp.Text.Fonts.FontEmbeddingPermissions
+PowerSharp.Text.Fonts.FontEmbeddingPermissions.BitmapOnly = 512 -> PowerSharp.Text.Fonts.FontEmbeddingPermissions
+PowerSharp.Text.Fonts.FontEmbeddingPermissions.Editable = 8 -> PowerSharp.Text.Fonts.FontEmbeddingPermissions
+PowerSharp.Text.Fonts.FontEmbeddingPermissions.Installable = 0 -> PowerSharp.Text.Fonts.FontEmbeddingPermissions
+PowerSharp.Text.Fonts.FontEmbeddingPermissions.NoSubsetting = 256 -> PowerSharp.Text.Fonts.FontEmbeddingPermissions
+PowerSharp.Text.Fonts.FontEmbeddingPermissions.PreviewAndPrint = 4 -> PowerSharp.Text.Fonts.FontEmbeddingPermissions
+PowerSharp.Text.Fonts.FontEmbeddingPermissions.Restricted = 2 -> PowerSharp.Text.Fonts.FontEmbeddingPermissions
+PowerSharp.Text.Fonts.FontFace
+PowerSharp.Text.Fonts.FontFace.ColorFormats.get -> PowerSharp.Text.Fonts.ColorGlyphFormats
+PowerSharp.Text.Fonts.FontFace.EmbeddingPermissions.get -> PowerSharp.Text.Fonts.FontEmbeddingPermissions
+PowerSharp.Text.Fonts.FontFace.FamilyName.get -> string!
+PowerSharp.Text.Fonts.FontFace.FullName.get -> string!
+PowerSharp.Text.Fonts.FontFace.GetFontProgram() -> System.ReadOnlyMemory<byte>
+PowerSharp.Text.Fonts.FontFace.GetGlyphMetrics(ushort glyphId, bool vertical = false) -> PowerSharp.Text.Fonts.GlyphMetrics
+PowerSharp.Text.Fonts.FontFace.GetOutline(ushort glyphId) -> PowerSharp.Text.Fonts.GlyphOutline!
+PowerSharp.Text.Fonts.FontFace.GetTable(PowerSharp.Text.Fonts.OpenTypeTag tag) -> System.ReadOnlyMemory<byte>
+PowerSharp.Text.Fonts.FontFace.GlyphCount.get -> int
+PowerSharp.Text.Fonts.FontFace.HasMathTable.get -> bool
+PowerSharp.Text.Fonts.FontFace.Id.get -> PowerSharp.Text.Fonts.FontFaceId!
+PowerSharp.Text.Fonts.FontFace.IsBold.get -> bool
+PowerSharp.Text.Fonts.FontFace.IsItalic.get -> bool
+PowerSharp.Text.Fonts.FontFace.IsSymbolFont.get -> bool
+PowerSharp.Text.Fonts.FontFace.Metrics.get -> PowerSharp.Text.Fonts.FontMetrics!
+PowerSharp.Text.Fonts.FontFace.Names.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Fonts.FontName!>!
+PowerSharp.Text.Fonts.FontFace.OutlineFormat.get -> PowerSharp.Text.Fonts.FontOutlineFormat
+PowerSharp.Text.Fonts.FontFace.PostScriptName.get -> string?
+PowerSharp.Text.Fonts.FontFace.Slope.get -> PowerSharp.Graphics.Text.FontFaceStyle
+PowerSharp.Text.Fonts.FontFace.Stretch.get -> PowerSharp.Graphics.Text.FontFaceStretch
+PowerSharp.Text.Fonts.FontFace.SubfamilyName.get -> string!
+PowerSharp.Text.Fonts.FontFace.TryGetGlyph(int codePoint, int variationSelector, out ushort glyphId) -> bool
+PowerSharp.Text.Fonts.FontFace.TryGetGlyph(int codePoint, out ushort glyphId) -> bool
+PowerSharp.Text.Fonts.FontFace.TryGetGlyphByCid(int cid, out ushort glyphId) -> bool
+PowerSharp.Text.Fonts.FontFace.TryGetGlyphByCode(byte code, out ushort glyphId) -> bool
+PowerSharp.Text.Fonts.FontFace.TryGetGlyphByName(string! glyphName, out ushort glyphId) -> bool
+PowerSharp.Text.Fonts.FontFace.TypographicFamilyName.get -> string?
+PowerSharp.Text.Fonts.FontFace.UnitsPerEm.get -> int
+PowerSharp.Text.Fonts.FontFace.Weight.get -> int
+PowerSharp.Text.Fonts.FontFaceId
+PowerSharp.Text.Fonts.FontFaceId.ContentHash.get -> System.ReadOnlySpan<byte>
+PowerSharp.Text.Fonts.FontFaceId.Equals(PowerSharp.Text.Fonts.FontFaceId? other) -> bool
+PowerSharp.Text.Fonts.FontFaceId.FaceIndex.get -> int
+PowerSharp.Text.Fonts.FontFaceId.Source.get -> string?
+PowerSharp.Text.Fonts.FontLoadOptions
+PowerSharp.Text.Fonts.FontLoadOptions.<Clone>$() -> PowerSharp.Text.Fonts.FontLoadOptions!
+PowerSharp.Text.Fonts.FontLoadOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink?
+PowerSharp.Text.Fonts.FontLoadOptions.Diagnostics.init -> void
+PowerSharp.Text.Fonts.FontLoadOptions.Equals(PowerSharp.Text.Fonts.FontLoadOptions? other) -> bool
+PowerSharp.Text.Fonts.FontLoadOptions.FaceIndex.get -> int?
+PowerSharp.Text.Fonts.FontLoadOptions.FaceIndex.init -> void
+PowerSharp.Text.Fonts.FontLoadOptions.FontLoadOptions() -> void
+PowerSharp.Text.Fonts.FontLoadOptions.SourceName.get -> string?
+PowerSharp.Text.Fonts.FontLoadOptions.SourceName.init -> void
+PowerSharp.Text.Fonts.FontMetrics
+PowerSharp.Text.Fonts.FontMetrics.Ascender.get -> int
+PowerSharp.Text.Fonts.FontMetrics.CapHeight.get -> int
+PowerSharp.Text.Fonts.FontMetrics.Descender.get -> int
+PowerSharp.Text.Fonts.FontMetrics.HasVerticalMetrics.get -> bool
+PowerSharp.Text.Fonts.FontMetrics.IsFixedPitch.get -> bool
+PowerSharp.Text.Fonts.FontMetrics.ItalicAngle.get -> PowerSharp.Primitives.Angle
+PowerSharp.Text.Fonts.FontMetrics.LineGap.get -> int
+PowerSharp.Text.Fonts.FontMetrics.StrikeoutPosition.get -> int
+PowerSharp.Text.Fonts.FontMetrics.StrikeoutSize.get -> int
+PowerSharp.Text.Fonts.FontMetrics.SubscriptXOffset.get -> int
+PowerSharp.Text.Fonts.FontMetrics.SubscriptXSize.get -> int
+PowerSharp.Text.Fonts.FontMetrics.SubscriptYOffset.get -> int
+PowerSharp.Text.Fonts.FontMetrics.SubscriptYSize.get -> int
+PowerSharp.Text.Fonts.FontMetrics.SuperscriptXOffset.get -> int
+PowerSharp.Text.Fonts.FontMetrics.SuperscriptXSize.get -> int
+PowerSharp.Text.Fonts.FontMetrics.SuperscriptYOffset.get -> int
+PowerSharp.Text.Fonts.FontMetrics.SuperscriptYSize.get -> int
+PowerSharp.Text.Fonts.FontMetrics.TypoAscender.get -> int
+PowerSharp.Text.Fonts.FontMetrics.TypoDescender.get -> int
+PowerSharp.Text.Fonts.FontMetrics.TypoLineGap.get -> int
+PowerSharp.Text.Fonts.FontMetrics.UnderlinePosition.get -> int
+PowerSharp.Text.Fonts.FontMetrics.UnderlineThickness.get -> int
+PowerSharp.Text.Fonts.FontMetrics.UnitsPerEm.get -> int
+PowerSharp.Text.Fonts.FontMetrics.UseTypoMetrics.get -> bool
+PowerSharp.Text.Fonts.FontMetrics.VerticalAscender.get -> int
+PowerSharp.Text.Fonts.FontMetrics.VerticalDescender.get -> int
+PowerSharp.Text.Fonts.FontMetrics.VerticalLineGap.get -> int
+PowerSharp.Text.Fonts.FontMetrics.WinAscent.get -> int
+PowerSharp.Text.Fonts.FontMetrics.WinDescent.get -> int
+PowerSharp.Text.Fonts.FontMetrics.XHeight.get -> int
+PowerSharp.Text.Fonts.FontName
+PowerSharp.Text.Fonts.FontName.EncodingId.get -> int
+PowerSharp.Text.Fonts.FontName.LanguageId.get -> int
+PowerSharp.Text.Fonts.FontName.LanguageTag.get -> string?
+PowerSharp.Text.Fonts.FontName.NameId.get -> int
+PowerSharp.Text.Fonts.FontName.PlatformId.get -> int
+PowerSharp.Text.Fonts.FontName.Value.get -> string!
+PowerSharp.Text.Fonts.FontOutlineFormat
+PowerSharp.Text.Fonts.FontOutlineFormat.BitmapOnly = 3 -> PowerSharp.Text.Fonts.FontOutlineFormat
+PowerSharp.Text.Fonts.FontOutlineFormat.Cff = 1 -> PowerSharp.Text.Fonts.FontOutlineFormat
+PowerSharp.Text.Fonts.FontOutlineFormat.Cff2 = 2 -> PowerSharp.Text.Fonts.FontOutlineFormat
+PowerSharp.Text.Fonts.FontOutlineFormat.TrueType = 0 -> PowerSharp.Text.Fonts.FontOutlineFormat
+PowerSharp.Text.Fonts.GlyphMetrics
+PowerSharp.Text.Fonts.GlyphMetrics.Advance.get -> int
+PowerSharp.Text.Fonts.GlyphMetrics.Advance.init -> void
+PowerSharp.Text.Fonts.GlyphMetrics.Bounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Text.Fonts.GlyphMetrics.Bounds.init -> void
+PowerSharp.Text.Fonts.GlyphMetrics.Deconstruct(out int Advance, out int SideBearing, out int OriginY, out PowerSharp.Primitives.Geometry.RectangleF Bounds, out bool IsVertical) -> void
+PowerSharp.Text.Fonts.GlyphMetrics.Equals(PowerSharp.Text.Fonts.GlyphMetrics other) -> bool
+PowerSharp.Text.Fonts.GlyphMetrics.GlyphMetrics() -> void
+PowerSharp.Text.Fonts.GlyphMetrics.GlyphMetrics(int Advance, int SideBearing, int OriginY, PowerSharp.Primitives.Geometry.RectangleF Bounds, bool IsVertical) -> void
+PowerSharp.Text.Fonts.GlyphMetrics.IsVertical.get -> bool
+PowerSharp.Text.Fonts.GlyphMetrics.IsVertical.init -> void
+PowerSharp.Text.Fonts.GlyphMetrics.OriginY.get -> int
+PowerSharp.Text.Fonts.GlyphMetrics.OriginY.init -> void
+PowerSharp.Text.Fonts.GlyphMetrics.SideBearing.get -> int
+PowerSharp.Text.Fonts.GlyphMetrics.SideBearing.init -> void
+PowerSharp.Text.Fonts.OpenTypeTag
+PowerSharp.Text.Fonts.OpenTypeTag.Equals(PowerSharp.Text.Fonts.OpenTypeTag other) -> bool
+PowerSharp.Text.Fonts.OpenTypeTag.OpenTypeTag() -> void
+PowerSharp.Text.Fonts.OpenTypeTag.OpenTypeTag(uint value) -> void
+PowerSharp.Text.Fonts.OpenTypeTag.Value.get -> uint
+const PowerSharp.Text.Fonts.FontFaceId.ContentHashLength = 32 -> int
+override PowerSharp.Text.Fonts.FontFace.ToString() -> string!
+override PowerSharp.Text.Fonts.FontFaceId.Equals(object? obj) -> bool
+override PowerSharp.Text.Fonts.FontFaceId.GetHashCode() -> int
+override PowerSharp.Text.Fonts.FontFaceId.ToString() -> string!
+override PowerSharp.Text.Fonts.FontLoadOptions.Equals(object? obj) -> bool
+override PowerSharp.Text.Fonts.FontLoadOptions.GetHashCode() -> int
+override PowerSharp.Text.Fonts.FontLoadOptions.ToString() -> string!
+override PowerSharp.Text.Fonts.FontName.ToString() -> string!
+override PowerSharp.Text.Fonts.GlyphMetrics.GetHashCode() -> int
+override PowerSharp.Text.Fonts.OpenTypeTag.Equals(object? obj) -> bool
+override PowerSharp.Text.Fonts.OpenTypeTag.GetHashCode() -> int
+override PowerSharp.Text.Fonts.OpenTypeTag.ToString() -> string!
+static PowerSharp.Text.Fonts.FontFace.Load(System.ReadOnlyMemory<byte> data, PowerSharp.Text.Fonts.FontLoadOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Fonts.FontFace!>!
+static PowerSharp.Text.Fonts.FontFaceId.operator !=(PowerSharp.Text.Fonts.FontFaceId? left, PowerSharp.Text.Fonts.FontFaceId? right) -> bool
+static PowerSharp.Text.Fonts.FontFaceId.operator ==(PowerSharp.Text.Fonts.FontFaceId? left, PowerSharp.Text.Fonts.FontFaceId? right) -> bool
+static PowerSharp.Text.Fonts.FontLoadOptions.Default.get -> PowerSharp.Text.Fonts.FontLoadOptions!
+static PowerSharp.Text.Fonts.FontLoadOptions.operator !=(PowerSharp.Text.Fonts.FontLoadOptions? left, PowerSharp.Text.Fonts.FontLoadOptions? right) -> bool
+static PowerSharp.Text.Fonts.FontLoadOptions.operator ==(PowerSharp.Text.Fonts.FontLoadOptions? left, PowerSharp.Text.Fonts.FontLoadOptions? right) -> bool
+static PowerSharp.Text.Fonts.GlyphMetrics.operator !=(PowerSharp.Text.Fonts.GlyphMetrics left, PowerSharp.Text.Fonts.GlyphMetrics right) -> bool
+static PowerSharp.Text.Fonts.GlyphMetrics.operator ==(PowerSharp.Text.Fonts.GlyphMetrics left, PowerSharp.Text.Fonts.GlyphMetrics right) -> bool
+static PowerSharp.Text.Fonts.OpenTypeTag.Create(string! text) -> PowerSharp.Text.Fonts.OpenTypeTag
+static PowerSharp.Text.Fonts.OpenTypeTag.operator !=(PowerSharp.Text.Fonts.OpenTypeTag left, PowerSharp.Text.Fonts.OpenTypeTag right) -> bool
+static PowerSharp.Text.Fonts.OpenTypeTag.operator ==(PowerSharp.Text.Fonts.OpenTypeTag left, PowerSharp.Text.Fonts.OpenTypeTag right) -> bool
+~override PowerSharp.Text.Fonts.GlyphMetrics.Equals(object obj) -> bool
+~override PowerSharp.Text.Fonts.GlyphMetrics.ToString() -> string

@@ -5,6 +5,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
+using System.Security.Cryptography;
 using System.Threading;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
@@ -149,6 +150,22 @@ internal sealed class TableSource
             (Source: this, record.Offset, record.Length));
         data = lazy.Value;
         return true;
+    }
+
+    /// <summary>
+    /// Computes the SHA-256 hash of the whole file (the content hash of <see cref="FontFaceId"/>). A resident file is hashed in place; a
+    /// blob is streamed, so that the file is never copied into memory as a whole (FR-LYT-003).
+    /// </summary>
+    /// <returns>The 32 bytes of the hash.</returns>
+    public byte[] ComputeSha256()
+    {
+        if (_blob is null)
+        {
+            return SHA256.HashData(_memory.Span);
+        }
+
+        using Stream stream = _blob.OpenRead();
+        return SHA256.HashData(stream);
     }
 
     private byte[] Load(long offset, int length)
