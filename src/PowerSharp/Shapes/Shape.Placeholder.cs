@@ -1,0 +1,112 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Text;
+using PowerSharp.RichText;
+
+namespace PowerSharp.Shapes;
+
+// The placeholder marker of a shape and the prompt text of layout and master placeholders (spec 07 section 4.6, T07.02.02,
+// FR-DOM-100, FR-DOM-108, SR-DOM-030). The matching of a marker to its counterpart on the layout or master is
+// the placeholder matcher (T07.02.03); the chain and the effective values that walk it are T07.02.04.
+public abstract partial class Shape
+{
+    private Placeholder? _placeholder;
+
+    /// <summary>
+    /// Gets or sets the placeholder marker of the shape (<c>p:nvPr/p:ph</c>, FR-DOM-100), or <see langword="null"/> when the
+    /// shape is not a placeholder; assigning <see langword="null"/> clears the marker.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A <see cref="PowerSharp.Placeholder"/> is an immutable value, so the property holds what was assigned: change one member
+    /// by assigning <c>marker with { … }</c>. Assigning a value equal to the current one changes nothing. A change is one
+    /// mutation of the presentation: it raises <see cref="PowerSharp.Presentation.Version"/> once, and because the placeholder
+    /// chain and every effective value are cached per presentation version (FR-DOM-105), the next read finds the shape bound
+    /// to its new counterpart, or no longer bound.
+    /// </para>
+    /// <para>
+    /// The marker alone does not move any declared value: clearing it does not first copy the shape's effective values into
+    /// declared ones (FR-DOM-109, which the operations that clear a marker apply), so a shape that inherited its frame or
+    /// text formatting from its layout looks different afterwards.
+    /// </para>
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// The type, orientation or size of the new value is not a member of its enumeration. Nothing changes.
+    /// </exception>
+    public Placeholder? Placeholder
+    {
+        get => _placeholder;
+        set
+        {
+            if (value is { } marker)
+            {
+                ModelProperty.ThrowIfUndefined(marker.Type, nameof(value));
+                ModelProperty.ThrowIfUndefined(marker.Orientation, nameof(value));
+                ModelProperty.ThrowIfUndefined(marker.Size, nameof(value));
+            }
+
+            ModelProperty.Set(this, ref _placeholder, value);
+        }
+    }
+
+    /// <summary>
+    /// Gets the prompt text of a placeholder of a layout, a master, the notes master or the handout master (FR-DOM-108): the
+    /// text its text body holds, which editors show in an empty placeholder of a slide as the hint to fill in. It is
+    /// <see langword="null"/> for a shape that is not a placeholder, for a placeholder of a slide or a notes slide, for a
+    /// shape that is not attached to a page, and for a placeholder that has no text.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The text is the agent text of the body (spec 11 section 6.5): paragraphs are joined by <c>\n</c>, line breaks are
+    /// <c>\n</c>, a field contributes its cached text, and math and preserved items contribute U+FFFC. Whether the text is a
+    /// custom prompt (<see cref="PowerSharp.Placeholder.HasCustomPrompt"/>) or the editor's default text is not decided
+    /// here: the value is the text the file stores.
+    /// </para>
+    /// <para>
+    /// The property is derived from the owning page and the text body, so reading it records nothing and following a
+    /// shape to another page changes it. Prompt text is never drawn on a slide (RR-DOM-003) and is not editable here: change
+    /// the text of the placeholder through its text body.
+    /// </para>
+    /// </remarks>
+    public string? PromptText => IsPromptTextPlaceholder && this is ITextBodyOwner owner ? ReadPromptText(owner.TextBody) : null;
+
+    /// <summary>
+    /// Gets a value indicating whether the shape is a placeholder on a layout, a master, the notes master or the handout master:
+    /// the placeholders whose text is prompt text (FR-DOM-108). Slide and notes-slide placeholders hold content, and a shape that is
+    /// not attached to a page cannot tell.
+    /// </summary>
+    internal bool IsPromptTextPlaceholder =>
+        _placeholder is not null
+        && FindAncestor<SlideBase>() is { Kind: PageKind.Layout or PageKind.Master or PageKind.NotesMaster or PageKind.HandoutMaster };
+
+    /// <summary>
+    /// Returns the agent text of <paramref name="body"/> for <see cref="PromptText"/>: paragraphs joined by <c>\n</c>, each
+    /// item contributing its agent text.
+    /// </summary>
+    /// <param name="body">The text body, or <see langword="null"/>.</param>
+    /// <returns>The text, or <see langword="null"/> when there is no body or the text is empty.</returns>
+    internal static string? ReadPromptText(TextBody? body)
+    {
+        if (body is null)
+        {
+            return null;
+        }
+
+        var builder = new StringBuilder();
+        for (int i = 0; i < body.Paragraphs.Count; i++)
+        {
+            if (i > 0)
+            {
+                builder.Append('\n');
+            }
+
+            foreach (InlineItem item in body.Paragraphs[i].Items)
+            {
+                item.AppendAgentText(builder);
+            }
+        }
+
+        return builder.Length == 0 ? null : builder.ToString();
+    }
+}
