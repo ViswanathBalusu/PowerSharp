@@ -246,3 +246,33 @@ override PowerSharp.Packaging.Cfb.CfbWriteOptions.GetHashCode() -> int
 override PowerSharp.Packaging.Cfb.CfbWriteOptions.ToString() -> string!
 static PowerSharp.Packaging.Cfb.CfbWriteOptions.operator !=(PowerSharp.Packaging.Cfb.CfbWriteOptions? left, PowerSharp.Packaging.Cfb.CfbWriteOptions? right) -> bool
 static PowerSharp.Packaging.Cfb.CfbWriteOptions.operator ==(PowerSharp.Packaging.Cfb.CfbWriteOptions? left, PowerSharp.Packaging.Cfb.CfbWriteOptions? right) -> bool
+PowerSharp.Packaging.Opc.PartName
+PowerSharp.Packaging.Opc.PartName.CompareTo(PowerSharp.Packaging.Opc.PartName other) -> int
+PowerSharp.Packaging.Opc.PartName.Equals(PowerSharp.Packaging.Opc.PartName other) -> bool
+PowerSharp.Packaging.Opc.PartName.Extension.get -> string!
+PowerSharp.Packaging.Opc.PartName.PartName() -> void
+PowerSharp.Packaging.Opc.PartName.Value.get -> string!
+PowerSharp.Packaging.Opc.PartNameError
+PowerSharp.Packaging.Opc.PartNameError.Empty = 1 -> PowerSharp.Packaging.Opc.PartNameError
+PowerSharp.Packaging.Opc.PartNameError.EmptySegment = 4 -> PowerSharp.Packaging.Opc.PartNameError
+PowerSharp.Packaging.Opc.PartNameError.EncodedSeparator = 9 -> PowerSharp.Packaging.Opc.PartNameError
+PowerSharp.Packaging.Opc.PartNameError.EncodedUnreservedCharacter = 10 -> PowerSharp.Packaging.Opc.PartNameError
+PowerSharp.Packaging.Opc.PartNameError.InvalidCharacter = 7 -> PowerSharp.Packaging.Opc.PartNameError
+PowerSharp.Packaging.Opc.PartNameError.InvalidPercentEncoding = 8 -> PowerSharp.Packaging.Opc.PartNameError
+PowerSharp.Packaging.Opc.PartNameError.MissingLeadingSlash = 2 -> PowerSharp.Packaging.Opc.PartNameError
+PowerSharp.Packaging.Opc.PartNameError.None = 0 -> PowerSharp.Packaging.Opc.PartNameError
+PowerSharp.Packaging.Opc.PartNameError.SegmentEndsWithDot = 6 -> PowerSharp.Packaging.Opc.PartNameError
+PowerSharp.Packaging.Opc.PartNameError.TooLong = 3 -> PowerSharp.Packaging.Opc.PartNameError
+PowerSharp.Packaging.Opc.PartNameError.TrailingSlash = 5 -> PowerSharp.Packaging.Opc.PartNameError
+override PowerSharp.Packaging.Opc.PartName.GetHashCode() -> int
+override PowerSharp.Packaging.Opc.PartName.ToString() -> string!
+static PowerSharp.Packaging.Opc.PartName.Parse(string! value) -> PowerSharp.Packaging.Opc.PartName
+static PowerSharp.Packaging.Opc.PartName.TryParse(System.ReadOnlySpan<char> value, out PowerSharp.Packaging.Opc.PartName name, out PowerSharp.Packaging.Opc.PartNameError error) -> bool
+static PowerSharp.Packaging.Opc.PartName.TryParse(string? value, out PowerSharp.Packaging.Opc.PartName name, out PowerSharp.Packaging.Opc.PartNameError error) -> bool
+static PowerSharp.Packaging.Opc.PartName.operator !=(PowerSharp.Packaging.Opc.PartName left, PowerSharp.Packaging.Opc.PartName right) -> bool
+static PowerSharp.Packaging.Opc.PartName.operator <(PowerSharp.Packaging.Opc.PartName left, PowerSharp.Packaging.Opc.PartName right) -> bool
+static PowerSharp.Packaging.Opc.PartName.operator <=(PowerSharp.Packaging.Opc.PartName left, PowerSharp.Packaging.Opc.PartName right) -> bool
+static PowerSharp.Packaging.Opc.PartName.operator ==(PowerSharp.Packaging.Opc.PartName left, PowerSharp.Packaging.Opc.PartName right) -> bool
+static PowerSharp.Packaging.Opc.PartName.operator >(PowerSharp.Packaging.Opc.PartName left, PowerSharp.Packaging.Opc.PartName right) -> bool
+static PowerSharp.Packaging.Opc.PartName.operator >=(PowerSharp.Packaging.Opc.PartName left, PowerSharp.Packaging.Opc.PartName right) -> bool
+~override PowerSharp.Packaging.Opc.PartName.Equals(object obj) -> bool

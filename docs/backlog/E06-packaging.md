@@ -149,7 +149,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.02.01 — PartName syntax and canonical form
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T01.01.03
 - Spec: FR-PKG-100..103, FR-PKG-110
