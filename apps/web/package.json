@@ -1,0 +1,33 @@
+{
+  "name": "powersharp-web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "PowerSharp web app: a Svelte 5 and TypeScript single-page application built by Vite to static files (spec 41, FR-AGT-400).",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "24.22.2"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "svelte": "5.60.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "eslint": "10.16.0",
+    "eslint-plugin-svelte": "3.24.1",
+    "svelte-check": "4.7.9",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}

@@ -35,3 +35,7 @@ Thumbs.db
 
 # Agent scratch copies made inside the repository
 /scratchpad/
+
+# Web app (apps/web): npm packages and build output are never committed (FR-PLT-081)
+node_modules/
+apps/web/dist/
