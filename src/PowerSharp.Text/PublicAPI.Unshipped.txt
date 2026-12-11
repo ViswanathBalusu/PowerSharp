@@ -36,6 +36,13 @@ PowerSharp.Text.Unicode.GraphemeEnumerator.GraphemeEnumerator(System.ReadOnlySpa
 PowerSharp.Text.Unicode.GraphemeEnumerator.Length.get -> int
 PowerSharp.Text.Unicode.GraphemeEnumerator.MoveNext() -> bool
 PowerSharp.Text.Unicode.GraphemeEnumerator.Start.get -> int
+PowerSharp.Text.Unicode.LineBreakEnumerator
+PowerSharp.Text.Unicode.LineBreakEnumerator.Current.get -> int
+PowerSharp.Text.Unicode.LineBreakEnumerator.GetEnumerator() -> PowerSharp.Text.Unicode.LineBreakEnumerator
+PowerSharp.Text.Unicode.LineBreakEnumerator.IsMandatory.get -> bool
+PowerSharp.Text.Unicode.LineBreakEnumerator.LineBreakEnumerator() -> void
+PowerSharp.Text.Unicode.LineBreakEnumerator.LineBreakEnumerator(System.ReadOnlySpan<char> text) -> void
+PowerSharp.Text.Unicode.LineBreakEnumerator.MoveNext() -> bool
 PowerSharp.Text.Unicode.ScriptItemizer
 PowerSharp.Text.Unicode.ScriptRun
 PowerSharp.Text.Unicode.ScriptRun.Deconstruct(out int Start, out int Length, out PowerSharp.Primitives.Unicode.UnicodeScript Script) -> void
