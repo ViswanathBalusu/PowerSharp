@@ -1311,7 +1311,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.23.04 — Release fuzzing gate
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T36.23.03
 - Spec: FR-TST-243

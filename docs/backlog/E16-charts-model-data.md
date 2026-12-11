@@ -1444,7 +1444,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.19.02 — A1 references and chart reference parsing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T16.19.01
 - Spec: FR-CHM-275, FR-CHM-301

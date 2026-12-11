@@ -525,7 +525,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.06.05 — Painting, opacity, blend modes and SVG 2 painting features
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T14.06.04
 - Spec: FR-IMG-509..510, FR-IMG-524, FR-IMG-526, RR-IMG-010

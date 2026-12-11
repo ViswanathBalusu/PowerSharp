@@ -263,7 +263,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.03.02 — Ignorable and ProcessContent
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.03.01
 - Spec: FR-PKG-232, FR-PKG-233, FR-PKG-243
@@ -303,7 +303,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.03.06 — Understood-namespace table
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.03.01
 - Spec: FR-PKG-260..263
@@ -323,7 +323,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.03.08 — Strict namespaces and conformance detection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.03.01
 - Spec: FR-PKG-300..303, FR-PKG-306, FR-PKG-308
@@ -718,7 +718,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.09.02 — Part editing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.09.01
 - Spec: FR-PKG-181, FR-PKG-182, FR-PKG-187
@@ -748,7 +748,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.09.05 — Orphan detection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.09.01
 - Spec: FR-PKG-184
@@ -768,7 +768,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.09.07 — Interleaved parts and growth hint
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.09.01
 - Spec: FR-PKG-189, FR-PKG-190
@@ -778,7 +778,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.09.08 — Nested packages only on request
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.09.01
 - Spec: FR-PKG-037, FR-PKG-526

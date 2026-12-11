@@ -977,7 +977,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.12.08 — Scene catalog and consumer hand-off
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.12.02, T03.12.03, T03.12.04, T03.12.05, T03.12.06, T03.12.07
 - Spec: TR-DLS-002, RR-DLS-002

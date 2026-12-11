@@ -209,7 +209,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.03.02 — Encrypted-container detection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T32.03.01
 - Spec: FR-SEC-001, FR-SEC-011
@@ -239,7 +239,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.03.05 — SecuritySettings and encryption settings
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T32.03.01
 - Spec: IR-SEC-001, FR-SEC-008

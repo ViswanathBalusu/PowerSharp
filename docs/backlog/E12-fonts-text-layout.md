@@ -388,7 +388,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.04.03 — GSUB lookups
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T12.04.02
 - Spec: FR-LYT-142
@@ -1520,7 +1520,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.21.04 — Fuzzing WOFF, WOFF2, EOT and MicroType Express
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Milestone: M3
 - Estimate: M
 - Depends on: T12.21.01, T12.06.05
