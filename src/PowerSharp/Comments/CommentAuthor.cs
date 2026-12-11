@@ -35,6 +35,7 @@ public sealed class CommentAuthor : ModelNode
 
     private readonly List<IAuthoredComment> _comments = [];
     private readonly CommentList _commentList;
+    private readonly LegacyCommentIndex _legacyIndexes = new();
     private string _name;
     private string _initials;
     private string? _userId;
@@ -170,6 +171,9 @@ public sealed class CommentAuthor : ModelNode
 
     /// <summary>Gets the comments of this author, top-level comments and replies, in the order they were registered.</summary>
     internal IReadOnlyList<IAuthoredComment> AuthoredComments => _comments;
+
+    /// <summary>Gets the legacy comment indexes of this author (<c>p:cm@idx</c>, <c>p:cmAuthor@lastIdx</c>, FR-DOM-169).</summary>
+    internal LegacyCommentIndex LegacyIndexes => _legacyIndexes;
 
     /// <summary>Gets a value indicating whether the comments of the author are being removed because the author is.</summary>
     internal bool IsRemovingComments => _removingComments;

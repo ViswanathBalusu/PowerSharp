@@ -22,9 +22,10 @@ namespace PowerSharp;
 /// from a counter of the presentation that only grows, so the number of a removed comment is never given to another (FR-DOM-174).
 /// </para>
 /// <para>
-/// Replies, the status of modern comments and the anchor follow with T07.04.03 (<c>AddReply</c>, <c>Status</c> and the optional
-/// modern attributes) and T07.04.04 (<c>Anchor</c>); until then <see cref="Replies"/> holds the replies that the format readers
-/// attach.
+/// <see cref="AddReply"/> adds a reply to a top-level comment, whatever the storage; a reply to a reply goes to the top-level
+/// comment (FR-DOM-165). <see cref="Status"/> and the optional attributes <see cref="StartDate"/>, <see cref="DueDate"/>,
+/// <see cref="AssignedTo"/>, <see cref="Complete"/> and <see cref="Title"/> belong to modern comments (FR-DOM-166, FR-DOM-172).
+/// The anchor follows with T07.04.04.
 /// </para>
 /// </remarks>
 public sealed class Comment : ModelNode, IAuthoredComment
@@ -33,6 +34,12 @@ public sealed class Comment : ModelNode, IAuthoredComment
     private string _text;
     private DateTimeOffset? _created;
     private Point2D? _position;
+    private CommentStatus _status;
+    private DateTimeOffset? _startDate;
+    private DateTimeOffset? _dueDate;
+    private string? _assignedTo;
+    private int? _complete;
+    private string? _title;
 
     /// <summary>Initializes a detached comment.</summary>
     /// <param name="refNumber">The ref number allocated for it.</param>
@@ -135,6 +142,101 @@ public sealed class Comment : ModelNode, IAuthoredComment
     /// <summary>Gets the storage of the comment, <see cref="CommentStorage.Legacy"/> or <see cref="CommentStorage.Modern"/>. A reply has the storage of its parent.</summary>
     public CommentStorage Storage { get; }
 
+    /// <summary>
+    /// Gets or sets the status of a modern comment or reply (<c>status</c>, SR-DOM-053): <see cref="CommentStatus.Active"/> until
+    /// it is changed or the file says otherwise. A legacy comment has no status: the getter returns <see langword="null"/> and
+    /// the setter throws (FR-DOM-166). Setting <see langword="null"/> on a modern comment restores <see cref="CommentStatus.Active"/>.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The comment is stored as <see cref="CommentStorage.Legacy"/>. Nothing changes.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The new value is not a defined <see cref="CommentStatus"/>. Nothing changes.</exception>
+    public CommentStatus? Status
+    {
+        get => Storage == CommentStorage.Modern ? _status : null;
+        set
+        {
+            ThrowIfLegacy(nameof(Status));
+            CommentStatus status = value ?? CommentStatus.Active;
+            if (!Enum.IsDefined(status))
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), status, "The comment status is not a defined CommentStatus value.");
+            }
+
+            if (_status == status)
+            {
+                return;
+            }
+
+            _status = status;
+            OnChanged(ChangeKind.Property);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the start date of the task of a modern top-level comment (<c>p188:cm@startDate</c>, FR-DOM-172), or
+    /// <see langword="null"/> when it has none (the default). Always <see langword="null"/> for legacy comments and replies.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">A value is set on a legacy comment or on a reply. Nothing changes.</exception>
+    public DateTimeOffset? StartDate
+    {
+        get => _startDate;
+        set => SetModernAttribute(ref _startDate, value, nameof(StartDate));
+    }
+
+    /// <summary>
+    /// Gets or sets the due date of the task of a modern top-level comment (<c>p188:cm@dueDate</c>, FR-DOM-172), or
+    /// <see langword="null"/> when it has none (the default). Always <see langword="null"/> for legacy comments and replies.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">A value is set on a legacy comment or on a reply. Nothing changes.</exception>
+    public DateTimeOffset? DueDate
+    {
+        get => _dueDate;
+        set => SetModernAttribute(ref _dueDate, value, nameof(DueDate));
+    }
+
+    /// <summary>
+    /// Gets or sets the people the task of a modern top-level comment is assigned to (<c>p188:cm@assignedTo</c>, FR-DOM-172), as
+    /// the file stores them (a space-separated list of author GUIDs), or <see langword="null"/> when it is not assigned (the
+    /// default). Always <see langword="null"/> for legacy comments and replies. The value is kept as given and not interpreted.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">A value is set on a legacy comment or on a reply. Nothing changes.</exception>
+    public string? AssignedTo
+    {
+        get => _assignedTo;
+        set => SetModernAttribute(ref _assignedTo, value, nameof(AssignedTo));
+    }
+
+    /// <summary>
+    /// Gets or sets how much of the task of a modern top-level comment is complete (<c>p188:cm@complete</c>, FR-DOM-172), as the
+    /// file stores it, or <see langword="null"/> when it states none (the default). Always <see langword="null"/> for legacy
+    /// comments and replies.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The new value is negative. Nothing changes.</exception>
+    /// <exception cref="InvalidOperationException">A value is set on a legacy comment or on a reply. Nothing changes.</exception>
+    public int? Complete
+    {
+        get => _complete;
+        set
+        {
+            if (value is < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), value, "The completion of a comment cannot be negative.");
+            }
+
+            SetModernAttribute(ref _complete, value, nameof(Complete));
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the title of a modern top-level comment (<c>p188:cm@title</c>, FR-DOM-172), or <see langword="null"/> when it
+    /// has none (the default). Always <see langword="null"/> for legacy comments and replies.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">A value is set on a legacy comment or on a reply. Nothing changes.</exception>
+    public string? Title
+    {
+        get => _title;
+        set => SetModernAttribute(ref _title, value, nameof(Title));
+    }
+
     /// <summary>Gets the comment this one replies to, or <see langword="null"/> for a top-level comment and for a removed one.</summary>
     public new Comment? Parent => base.Parent as Comment;
 
@@ -181,9 +283,35 @@ public sealed class Comment : ModelNode, IAuthoredComment
     }
 
     /// <summary>
+    /// Adds a reply (FR-DOM-165): a new comment with the storage of this one, listed in <see cref="Replies"/> after the replies
+    /// that exist and in <see cref="CommentAuthor.Comments"/> of <paramref name="author"/>. Replies are one level deep, so when
+    /// this comment is itself a reply the new reply is added to the top-level comment it answers. The writers store a modern
+    /// reply in the reply list of its parent and a legacy reply as a comment with <c>p15:threadingInfo</c> that names the parent.
+    /// </summary>
+    /// <param name="author">The author of the reply, one of <see cref="Presentation.CommentAuthors"/> of the presentation.</param>
+    /// <param name="text">The text of the reply; may be empty.</param>
+    /// <param name="created">
+    /// The time of the reply, or <see langword="null"/> for the current time of the presentation's <see cref="TimeProvider"/>.
+    /// </param>
+    /// <returns>The new reply; its <see cref="Parent"/> is the top-level comment.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="author"/> or <paramref name="text"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="author"/> is not an author of the presentation of this comment.</exception>
+    /// <exception cref="InvalidOperationException">This comment, or the comment it replies to, was removed from its slide.</exception>
+#pragma warning disable RS0026 // A single new overload; the creation time is optional by the specification of FR-DOM-165.
+    public Comment AddReply(CommentAuthor author, string text, DateTimeOffset? created = null)
+#pragma warning restore RS0026
+    {
+        ArgumentNullException.ThrowIfNull(author);
+        ArgumentNullException.ThrowIfNull(text);
+        Comment target = Parent ?? this;
+        DateTimeOffset? when = created ?? target.Slide?.HomePresentation.TimeProvider.GetUtcNow();
+        return target.AddReplyCore(author, text, when, null);
+    }
+
+    /// <summary>
     /// Adds a reply as a format reader reads it: the new comment has the storage of this comment, is registered with its author
-    /// and is appended to <see cref="Replies"/>. The public <c>AddReply</c> of T07.04.03 adds the flattening of replies to replies
-    /// and the creation time on top of it.
+    /// and is appended to <see cref="Replies"/>. <see cref="AddReply"/> adds the flattening of replies to replies and the creation
+    /// time on top of it.
     /// </summary>
     /// <param name="author">The author of the reply, an author of the presentation of this comment.</param>
     /// <param name="text">The text.</param>
@@ -209,6 +337,36 @@ public sealed class Comment : ModelNode, IAuthoredComment
         _replies.AttachLast(reply);
         author.RegisterComment(reply);
         return reply;
+    }
+
+    private void ThrowIfLegacy(string property)
+    {
+        if (Storage == CommentStorage.Legacy)
+        {
+            throw new InvalidOperationException(
+                "Cannot use " + property + " on " + DiagnosticName + ": it is stored as a legacy comment, which has no "
+                + property + ". Only modern threaded comments have it.");
+        }
+    }
+
+    // The optional attributes of p188:cm: not part of a legacy comment, nor of p188:reply, which has no such attributes. Clearing a
+    // value that is not there is allowed on any comment, so that code that copies the attributes need not test the storage.
+    private void SetModernAttribute<T>(ref T field, T value, string property)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value))
+        {
+            return;
+        }
+
+        ThrowIfLegacy(property);
+        if (base.Parent is Comment)
+        {
+            throw new InvalidOperationException(
+                "Cannot set " + property + " on " + DiagnosticName + ": it is a reply, and replies have no " + property + ".");
+        }
+
+        field = value;
+        OnChanged(ChangeKind.Property);
     }
 
     private void UnregisterFromAuthors()

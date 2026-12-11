@@ -51,9 +51,16 @@ PowerSharp.Animation.TimeValue.ToString(string? format, System.IFormatProvider? 
 PowerSharp.Animation.TimeValue.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 PowerSharp.Animation.TimeValue.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 PowerSharp.Comment
+PowerSharp.Comment.AddReply(PowerSharp.CommentAuthor! author, string! text, System.DateTimeOffset? created = null) -> PowerSharp.Comment!
+PowerSharp.Comment.AssignedTo.get -> string?
+PowerSharp.Comment.AssignedTo.set -> void
 PowerSharp.Comment.Author.get -> PowerSharp.CommentAuthor!
+PowerSharp.Comment.Complete.get -> int?
+PowerSharp.Comment.Complete.set -> void
 PowerSharp.Comment.Created.get -> System.DateTimeOffset?
 PowerSharp.Comment.Created.set -> void
+PowerSharp.Comment.DueDate.get -> System.DateTimeOffset?
+PowerSharp.Comment.DueDate.set -> void
 PowerSharp.Comment.Parent.get -> PowerSharp.Comment?
 PowerSharp.Comment.Position.get -> PowerSharp.Primitives.Geometry.Point2D?
 PowerSharp.Comment.Position.set -> void
@@ -61,9 +68,15 @@ PowerSharp.Comment.RefNumber.get -> int
 PowerSharp.Comment.Remove() -> void
 PowerSharp.Comment.Replies.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Comment!>!
 PowerSharp.Comment.Slide.get -> PowerSharp.Slide?
+PowerSharp.Comment.StartDate.get -> System.DateTimeOffset?
+PowerSharp.Comment.StartDate.set -> void
+PowerSharp.Comment.Status.get -> PowerSharp.CommentStatus?
+PowerSharp.Comment.Status.set -> void
 PowerSharp.Comment.Storage.get -> PowerSharp.CommentStorage
 PowerSharp.Comment.Text.get -> string!
 PowerSharp.Comment.Text.set -> void
+PowerSharp.Comment.Title.get -> string?
+PowerSharp.Comment.Title.set -> void
 PowerSharp.CommentAuthor
 PowerSharp.CommentAuthor.ColorIndex.get -> int
 PowerSharp.CommentAuthor.ColorIndex.set -> void
@@ -94,6 +107,10 @@ PowerSharp.CommentOptions.Position.get -> PowerSharp.Primitives.Geometry.Point2D
 PowerSharp.CommentOptions.Position.init -> void
 PowerSharp.CommentOptions.Storage.get -> PowerSharp.CommentStorage?
 PowerSharp.CommentOptions.Storage.init -> void
+PowerSharp.CommentStatus
+PowerSharp.CommentStatus.Active = 0 -> PowerSharp.CommentStatus
+PowerSharp.CommentStatus.Closed = 2 -> PowerSharp.CommentStatus
+PowerSharp.CommentStatus.Resolved = 1 -> PowerSharp.CommentStatus
 PowerSharp.CommentStorage
 PowerSharp.CommentStorage.AsLoaded = 0 -> PowerSharp.CommentStorage
 PowerSharp.CommentStorage.Legacy = 1 -> PowerSharp.CommentStorage
