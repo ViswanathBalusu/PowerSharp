@@ -1,0 +1,47 @@
+psdl-text 1
+page Slide 0 "stroke-miter-limit-switch"
+size 144 280
+background rgba(1 1 1 1)
+path1 = M 29.7883 6.8179 L 36 30 L 42.2117 6.8179
+stroke1 = width 8 miterLimit 3.85
+paint1 = Solid rgba(0.106 0.1648 0.4197 1)
+StrokePath path1 stroke1 paint1
+stroke2 = width 0
+paint2 = Solid rgba(1 1 1 1)
+StrokePath path1 stroke2 paint2
+path2 = M 101.7883 6.8179 L 108 30 L 114.2117 6.8179
+stroke3 = width 8 miterLimit 3.88
+StrokePath path2 stroke3 paint1
+StrokePath path2 stroke2 paint2
+path3 = M 24 65.2153 L 36 86 L 48 65.2153
+stroke4 = width 8 miterLimit 1.99
+StrokePath path3 stroke4 paint1
+StrokePath path3 stroke2 paint2
+path4 = M 96 65.2153 L 108 86 L 120 65.2153
+stroke5 = width 8 miterLimit 2.01
+StrokePath path4 stroke5 paint1
+StrokePath path4 stroke2 paint2
+path5 = M 19.0295 125.0295 L 36 142 L 52.9705 125.0295
+stroke6 = width 8 miterLimit 1.41
+StrokePath path5 stroke6 paint1
+StrokePath path5 stroke2 paint2
+path6 = M 91.0295 125.0295 L 108 142 L 124.9705 125.0295
+stroke7 = width 8 miterLimit 1.42
+StrokePath path6 stroke7 paint1
+StrokePath path6 stroke2 paint2
+path7 = M 15.2153 186 L 36 198 L 56.7847 186
+stroke8 = width 8 miterLimit 1.15
+StrokePath path7 stroke8 paint1
+StrokePath path7 stroke2 paint2
+path8 = M 87.2153 186 L 108 198 L 128.7847 186
+stroke9 = width 8 miterLimit 1.16
+StrokePath path8 stroke9 paint1
+StrokePath path8 stroke2 paint2
+path9 = M 12.8179 247.7883 L 36 254 L 59.1821 247.7883
+stroke10 = width 8 miterLimit 1.03
+StrokePath path9 stroke10 paint1
+StrokePath path9 stroke2 paint2
+path10 = M 84.8179 247.7883 L 108 254 L 131.1821 247.7883
+stroke11 = width 8 miterLimit 1.04
+StrokePath path10 stroke11 paint1
+StrokePath path10 stroke2 paint2

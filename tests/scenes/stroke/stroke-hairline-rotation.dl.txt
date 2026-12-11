@@ -1,0 +1,85 @@
+psdl-text 1
+page Slide 0 "stroke-hairline-rotation"
+size 160 160
+background rgba(1 1 1 1)
+PushTransform [1 0 0 1 0 0]
+  path1 = M 20 80 L 140 80
+  stroke1 = width 0
+  paint1 = Solid rgba(0.106 0.1648 0.4197 1)
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [0.9915 0.1306 -0.1306 0.9915 11.1265 -9.7576]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [0.9658 0.2588 -0.2588 0.9658 23.4314 -17.9795]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [0.9238 0.3826 -0.3826 0.9238 36.7043 -24.5251]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [0.866 0.5 -0.5 0.866 50.718 -29.282]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [0.7935 0.6086 -0.6086 0.7935 65.2327 -32.1692]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [0.707 0.707 -0.707 0.707 80 -33.137]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [0.6086 0.7935 -0.7935 0.6086 94.7673 -32.1692]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [0.5 0.866 -0.866 0.5 109.282 -29.282]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [0.3826 0.9238 -0.9238 0.3826 123.2957 -24.5251]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [0.2588 0.9658 -0.9658 0.2588 136.5686 -17.9795]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [0.1306 0.9915 -0.9915 0.1306 148.8735 -9.7576]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [0 1 -1 0 160 0]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [-0.1306 0.9915 -0.9915 -0.1306 169.7576 11.1265]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [-0.2588 0.9658 -0.9658 -0.2588 177.9795 23.4314]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [-0.3826 0.9238 -0.9238 -0.3826 184.5251 36.7043]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [-0.5 0.866 -0.866 -0.5 189.282 50.718]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [-0.6086 0.7935 -0.7935 -0.6086 192.1692 65.2327]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [-0.707 0.707 -0.707 -0.707 193.137 80]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [-0.7935 0.6086 -0.6086 -0.7935 192.1692 94.7673]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [-0.866 0.5 -0.5 -0.866 189.282 109.282]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [-0.9238 0.3826 -0.3826 -0.9238 184.5251 123.2957]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [-0.9658 0.2588 -0.2588 -0.9658 177.9795 136.5686]
+  StrokePath path1 stroke1 paint1
+PopTransform
+PushTransform [-0.9915 0.1306 -0.1306 -0.9915 169.7576 148.8735]
+  StrokePath path1 stroke1 paint1
+PopTransform
+path2 = M 100 80 C 100 91.0457 91.0457 100 80 100 C 68.9543 100 60 91.0457 60 80 C 60 68.9543 68.9543 60 80 60 C 91.0457 60 100 68.9543 100 80 Z
+paint2 = Solid rgba(0.851 0.3882 0.1177 1)
+StrokePath path2 stroke1 paint2
+path3 = M 20 20 C 50 -10 110 50 140 20
+paint3 = Solid rgba(0.055 0.5413 0.5413 1)
+StrokePath path3 stroke1 paint3

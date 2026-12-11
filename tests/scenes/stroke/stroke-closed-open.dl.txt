@@ -1,0 +1,24 @@
+psdl-text 1
+page Slide 0 "stroke-closed-open"
+size 240 160
+background rgba(1 1 1 1)
+path1 = M 14 62 L 40 12 L 66 62
+stroke1 = width 10
+paint1 = Solid rgba(0.106 0.1648 0.4197 1)
+StrokePath path1 stroke1 paint1
+path2 = M 94 62 L 120 12 L 146 62 Z
+StrokePath path2 stroke1 paint1
+path3 = M 174 62 L 200 12 L 226 62 L 174 62
+stroke2 = width 10 cap Square
+StrokePath path3 stroke2 paint1
+path4 = M 14 94 L 64 94 L 64 144 L 14 144 Z
+stroke3 = width 10 join Round
+paint2 = Solid rgba(0.851 0.3882 0.1177 1)
+StrokePath path4 stroke3 paint2
+path5 = M 100 120 C 100 90 140 90 140 120 C 140 150 100 150 100 120
+stroke4 = width 10 cap Round join Bevel
+paint3 = Solid rgba(0.055 0.5413 0.5413 1)
+StrokePath path5 stroke4 paint3
+path6 = M 174 130 C 174 90 226 90 226 130 C 226 150 174 150 174 130 Z
+stroke5 = width 10 join Bevel
+StrokePath path6 stroke5 paint3

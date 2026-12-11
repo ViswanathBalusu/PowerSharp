@@ -1,0 +1,59 @@
+psdl-text 1
+page Slide 0 "stroke-zero-length-caps"
+size 192 256
+background rgba(1 1 1 1)
+path1 = M 32 32 Z
+stroke1 = width 20
+paint1 = Solid rgba(0.106 0.1648 0.4197 1)
+StrokePath path1 stroke1 paint1
+path2 = M 28 32 L 36 32 M 32 28 L 32 36
+stroke2 = width 0
+paint2 = Solid rgba(0.8784 0.0627 0.0627 1)
+StrokePath path2 stroke2 paint2
+path3 = M 96 32 Z
+stroke3 = width 20 cap Square
+StrokePath path3 stroke3 paint1
+path4 = M 92 32 L 100 32 M 96 28 L 96 36
+StrokePath path4 stroke2 paint2
+path5 = M 160 32 Z
+stroke4 = width 20 cap Round
+StrokePath path5 stroke4 paint1
+path6 = M 156 32 L 164 32 M 160 28 L 160 36
+StrokePath path6 stroke2 paint2
+path7 = M 32 96 L 32 96
+StrokePath path7 stroke1 paint1
+path8 = M 28 96 L 36 96 M 32 92 L 32 100
+StrokePath path8 stroke2 paint2
+path9 = M 96 96 L 96 96
+StrokePath path9 stroke3 paint1
+path10 = M 92 96 L 100 96 M 96 92 L 96 100
+StrokePath path10 stroke2 paint2
+path11 = M 160 96 L 160 96
+StrokePath path11 stroke4 paint1
+path12 = M 156 96 L 164 96 M 160 92 L 160 100
+StrokePath path12 stroke2 paint2
+path13 = M 32 160 L 32 160 Z
+StrokePath path13 stroke1 paint1
+path14 = M 28 160 L 36 160 M 32 156 L 32 164
+StrokePath path14 stroke2 paint2
+path15 = M 96 160 L 96 160 Z
+StrokePath path15 stroke3 paint1
+path16 = M 92 160 L 100 160 M 96 156 L 96 164
+StrokePath path16 stroke2 paint2
+path17 = M 160 160 L 160 160 Z
+StrokePath path17 stroke4 paint1
+path18 = M 156 160 L 164 160 M 160 156 L 160 164
+StrokePath path18 stroke2 paint2
+PushTransform [0.866 0.5 -0.5 0.866 116.287 14.0103]
+  path19 = M 32 224 L 32 224
+  paint3 = Solid rgba(0.851 0.3882 0.1177 1)
+  StrokePath path19 stroke1 paint3
+PopTransform
+PushTransform [0.866 0.5 -0.5 0.866 124.8616 -17.9897]
+  path20 = M 96 224 L 96 224
+  StrokePath path20 stroke3 paint3
+PopTransform
+PushTransform [0.866 0.5 -0.5 0.866 133.436 -49.9897]
+  path21 = M 160 224 L 160 224
+  StrokePath path21 stroke4 paint3
+PopTransform

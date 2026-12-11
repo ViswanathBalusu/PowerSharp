@@ -927,7 +927,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.12.03 — Stroke and dash scenes
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T03.12.01
 - Spec: TR-DLS-002, RR-DLS-001

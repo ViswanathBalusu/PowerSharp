@@ -1,0 +1,64 @@
+psdl-text 1
+page Slide 0 "stroke-join-angles"
+size 288 144
+background rgba(1 1 1 1)
+path1 = M 18.306 6.7495 L 24 28 L 29.694 6.7495
+stroke1 = width 8
+paint1 = Solid rgba(0.106 0.1648 0.4197 1)
+StrokePath path1 stroke1 paint1
+stroke2 = width 0
+paint2 = Solid rgba(1 1 1 1)
+StrokePath path1 stroke2 paint2
+path2 = M 61 8.9475 L 72 28 L 83 8.9475
+StrokePath path2 stroke1 paint1
+StrokePath path2 stroke2 paint2
+path3 = M 104.4436 12.4436 L 120 28 L 135.5564 12.4436
+StrokePath path3 stroke1 paint1
+StrokePath path3 stroke2 paint2
+path4 = M 148.9475 17 L 168 28 L 187.0525 17
+StrokePath path4 stroke1 paint1
+StrokePath path4 stroke2 paint2
+path5 = M 194.7495 22.306 L 216 28 L 237.2505 22.306
+StrokePath path5 stroke1 paint1
+StrokePath path5 stroke2 paint2
+path6 = M 242.0837 26.0825 L 264 28 L 285.9163 26.0825
+StrokePath path6 stroke1 paint1
+StrokePath path6 stroke2 paint2
+path7 = M 18.306 54.7495 L 24 76 L 29.694 54.7495
+stroke3 = width 8 join Round
+StrokePath path7 stroke3 paint1
+StrokePath path7 stroke2 paint2
+path8 = M 61 56.9475 L 72 76 L 83 56.9475
+StrokePath path8 stroke3 paint1
+StrokePath path8 stroke2 paint2
+path9 = M 104.4436 60.4436 L 120 76 L 135.5564 60.4436
+StrokePath path9 stroke3 paint1
+StrokePath path9 stroke2 paint2
+path10 = M 148.9475 65 L 168 76 L 187.0525 65
+StrokePath path10 stroke3 paint1
+StrokePath path10 stroke2 paint2
+path11 = M 194.7495 70.306 L 216 76 L 237.2505 70.306
+StrokePath path11 stroke3 paint1
+StrokePath path11 stroke2 paint2
+path12 = M 242.0837 74.0825 L 264 76 L 285.9163 74.0825
+StrokePath path12 stroke3 paint1
+StrokePath path12 stroke2 paint2
+path13 = M 18.306 102.7495 L 24 124 L 29.694 102.7495
+stroke4 = width 8 join Bevel
+StrokePath path13 stroke4 paint1
+StrokePath path13 stroke2 paint2
+path14 = M 61 104.9475 L 72 124 L 83 104.9475
+StrokePath path14 stroke4 paint1
+StrokePath path14 stroke2 paint2
+path15 = M 104.4436 108.4436 L 120 124 L 135.5564 108.4436
+StrokePath path15 stroke4 paint1
+StrokePath path15 stroke2 paint2
+path16 = M 148.9475 113 L 168 124 L 187.0525 113
+StrokePath path16 stroke4 paint1
+StrokePath path16 stroke2 paint2
+path17 = M 194.7495 118.306 L 216 124 L 237.2505 118.306
+StrokePath path17 stroke4 paint1
+StrokePath path17 stroke2 paint2
+path18 = M 242.0837 122.0825 L 264 124 L 285.9163 122.0825
+StrokePath path18 stroke4 paint1
+StrokePath path18 stroke2 paint2

@@ -1,0 +1,31 @@
+psdl-text 1
+page Slide 0 "stroke-dash-joins"
+size 150 332
+background rgba(1 1 1 1)
+path1 = M 10 36 L 40 6 L 70 36 L 100 6 L 130 36
+stroke1 = width 8 cap Square dash 50 12
+paint1 = Solid rgba(0.106 0.1648 0.4197 1)
+StrokePath path1 stroke1 paint1
+path2 = M 10 82 L 40 52 L 70 82 L 100 52 L 130 82
+stroke2 = width 8 cap Square dash 50 12 capsOnDashes false
+StrokePath path2 stroke2 paint1
+path3 = M 10 128 L 40 98 L 70 128 L 100 98 L 130 128
+stroke3 = width 8 cap Square join Round dash 50 12
+StrokePath path3 stroke3 paint1
+path4 = M 10 174 L 40 144 L 70 174 L 100 144 L 130 174
+stroke4 = width 8 cap Square join Round dash 50 12 capsOnDashes false
+StrokePath path4 stroke4 paint1
+path5 = M 10 220 L 40 190 L 70 220 L 100 190 L 130 220
+stroke5 = width 8 cap Square join Bevel dash 50 12
+StrokePath path5 stroke5 paint1
+path6 = M 10 266 L 40 236 L 70 266 L 100 236 L 130 266
+stroke6 = width 8 cap Square join Bevel dash 50 12 capsOnDashes false
+StrokePath path6 stroke6 paint1
+path7 = M 14 284 L 74 284 L 74 314 L 14 314 Z
+stroke7 = width 7 dash 34 10
+paint2 = Solid rgba(0.851 0.3882 0.1177 1)
+StrokePath path7 stroke7 paint2
+path8 = M 84 284 L 134 284 L 134 314 L 84 314 Z
+stroke8 = width 7 join Round dash 34 10 capsOnDashes false
+paint3 = Solid rgba(0.055 0.5413 0.5413 1)
+StrokePath path8 stroke8 paint3

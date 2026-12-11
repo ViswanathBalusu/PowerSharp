@@ -1,0 +1,50 @@
+psdl-text 1
+page Slide 0 "stroke-dash-offsets"
+size 220 178
+background rgba(1 1 1 1)
+path1 = M 10 8 L 210 8
+stroke1 = width 6 dash 20 10
+paint1 = Solid rgba(0.106 0.1648 0.4197 1)
+StrokePath path1 stroke1 paint1
+path2 = M 10 19.5 L 210 19.5
+stroke2 = width 6 dash 20 10 dashOffset 5
+StrokePath path2 stroke2 paint1
+path3 = M 10 31 L 210 31
+stroke3 = width 6 dash 20 10 dashOffset 10
+StrokePath path3 stroke3 paint1
+path4 = M 10 42.5 L 210 42.5
+stroke4 = width 6 dash 20 10 dashOffset 20
+StrokePath path4 stroke4 paint1
+path5 = M 10 54 L 210 54
+stroke5 = width 6 dash 20 10 dashOffset 25
+StrokePath path5 stroke5 paint1
+path6 = M 10 65.5 L 210 65.5
+stroke6 = width 6 dash 20 10 dashOffset 30
+StrokePath path6 stroke6 paint1
+path7 = M 10 77 L 210 77
+stroke7 = width 6 dash 20 10 dashOffset 45
+StrokePath path7 stroke7 paint1
+path8 = M 10 88.5 L 210 88.5
+stroke8 = width 6 dash 20 10 dashOffset 65
+StrokePath path8 stroke8 paint1
+path9 = M 10 100 L 210 100
+stroke9 = width 6 dash 20 10 dashOffset -5
+StrokePath path9 stroke9 paint1
+path10 = M 10 111.5 L 210 111.5
+stroke10 = width 6 dash 20 10 dashOffset -10
+StrokePath path10 stroke10 paint1
+path11 = M 10 123 L 210 123
+stroke11 = width 6 dash 20 10 dashOffset -25
+StrokePath path11 stroke11 paint1
+path12 = M 10 134.5 L 210 134.5
+stroke12 = width 6 dash 20 10 dashOffset -30
+StrokePath path12 stroke12 paint1
+path13 = M 10 146 L 210 146
+stroke13 = width 6 dash 20 10 dashOffset -65
+StrokePath path13 stroke13 paint1
+path14 = M 10 157.5 L 210 157.5
+stroke14 = width 6 dash 20 10 dashOffset 2.5
+StrokePath path14 stroke14 paint1
+path15 = M 10 169 L 210 169
+stroke15 = width 6 dash 20 10 dashOffset -2.5
+StrokePath path15 stroke15 paint1

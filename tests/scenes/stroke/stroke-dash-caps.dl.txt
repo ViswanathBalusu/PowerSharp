@@ -1,0 +1,30 @@
+psdl-text 1
+page Slide 0 "stroke-dash-caps"
+size 220 196
+background rgba(1 1 1 1)
+path1 = M 20 14 L 200 14
+stroke1 = width 10 dash 10 18
+paint1 = Solid rgba(0.106 0.1648 0.4197 1)
+StrokePath path1 stroke1 paint1
+path2 = M 20 34 L 200 34
+stroke2 = width 10 dash 10 18 capsOnDashes false
+StrokePath path2 stroke2 paint1
+path3 = M 20 54 L 200 54
+stroke3 = width 10 cap Square dash 10 18
+StrokePath path3 stroke3 paint1
+path4 = M 20 74 L 200 74
+stroke4 = width 10 cap Square dash 10 18 capsOnDashes false
+StrokePath path4 stroke4 paint1
+path5 = M 20 94 L 200 94
+stroke5 = width 10 cap Round dash 10 18
+StrokePath path5 stroke5 paint1
+path6 = M 20 114 L 200 114
+stroke6 = width 10 cap Round dash 10 18 capsOnDashes false
+StrokePath path6 stroke6 paint1
+path7 = M 20 142 C 70 120 150 164 200 142
+stroke7 = width 8 cap Round dash 8 14
+paint2 = Solid rgba(0.851 0.3882 0.1177 1)
+StrokePath path7 stroke7 paint2
+path8 = M 20 162 C 70 140 150 184 200 162
+stroke8 = width 8 cap Round dash 8 14 capsOnDashes false
+StrokePath path8 stroke8 paint2

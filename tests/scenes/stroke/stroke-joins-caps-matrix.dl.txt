@@ -1,0 +1,43 @@
+psdl-text 1
+page Slide 0 "stroke-joins-caps-matrix"
+size 210 210
+background rgba(1 1 1 1)
+path1 = M 14 56 L 35 14 L 56 56
+stroke1 = width 14
+paint1 = Solid rgba(0.106 0.1648 0.4197 1)
+StrokePath path1 stroke1 paint1
+stroke2 = width 0
+paint2 = Solid rgba(1 1 1 1)
+StrokePath path1 stroke2 paint2
+path2 = M 84 56 L 105 14 L 126 56
+stroke3 = width 14 cap Square
+StrokePath path2 stroke3 paint1
+StrokePath path2 stroke2 paint2
+path3 = M 154 56 L 175 14 L 196 56
+stroke4 = width 14 cap Round
+StrokePath path3 stroke4 paint1
+StrokePath path3 stroke2 paint2
+path4 = M 14 126 L 35 84 L 56 126
+stroke5 = width 14 join Round
+StrokePath path4 stroke5 paint1
+StrokePath path4 stroke2 paint2
+path5 = M 84 126 L 105 84 L 126 126
+stroke6 = width 14 cap Square join Round
+StrokePath path5 stroke6 paint1
+StrokePath path5 stroke2 paint2
+path6 = M 154 126 L 175 84 L 196 126
+stroke7 = width 14 cap Round join Round
+StrokePath path6 stroke7 paint1
+StrokePath path6 stroke2 paint2
+path7 = M 14 196 L 35 154 L 56 196
+stroke8 = width 14 join Bevel
+StrokePath path7 stroke8 paint1
+StrokePath path7 stroke2 paint2
+path8 = M 84 196 L 105 154 L 126 196
+stroke9 = width 14 cap Square join Bevel
+StrokePath path8 stroke9 paint1
+StrokePath path8 stroke2 paint2
+path9 = M 154 196 L 175 154 L 196 196
+stroke10 = width 14 cap Round join Bevel
+StrokePath path9 stroke10 paint1
+StrokePath path9 stroke2 paint2
