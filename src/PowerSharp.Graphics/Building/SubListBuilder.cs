@@ -20,6 +20,7 @@ public sealed partial class DisplayListBuilder
         PageSize = parent.PageSize;
         Info = parent.Info;
         Diagnostics = parent.Diagnostics;
+        _limits = parent._limits;
         _resources = parent._resources;
         _isSubList = true;
     }

@@ -76,6 +76,10 @@ public sealed partial record ResourceLimits
         MaxFlatOpcBytes = 67_108_864L,
         MaxMergeSources = 100L,
         MaxBatchInputs = 10_000L,
+        MaxDisplayListCommands = 100_000L,
+        MaxDisplayListPathPoints = 1_000_000L,
+        MaxDisplayListResourcesPerKind = 10_000L,
+        MaxSubListDepth = 16,
     };
 
     /// <summary>
@@ -149,6 +153,10 @@ public sealed partial record ResourceLimits
         MaxFlatOpcBytes = 4_294_967_296L,
         MaxMergeSources = 10_000L,
         MaxBatchInputs = 1_000_000L,
+        MaxDisplayListCommands = 10_000_000L,
+        MaxDisplayListPathPoints = 100_000_000L,
+        MaxDisplayListResourcesPerKind = 1_000_000L,
+        MaxSubListDepth = 64,
     };
 
     /// <summary>The bit of an action rule that is set when the action <see cref="LimitAction.Fail"/> is allowed.</summary>
@@ -224,7 +232,8 @@ public sealed partial record ResourceLimits
         "MaxFormatStylesPerList" or "MaxExtraColorSchemes" or "MaxCustomColors" or
         "MaxPreservedBytesPerPart" or "MaxAlternateContentDepth" or "MaxExtensionsPerList" or
         "MaxFlatOpcBytes" or "MaxMergeSources" or "MaxBatchInputs" or
-        "MaxPerSlideOutputs" =>
+        "MaxDisplayListCommands" or "MaxDisplayListPathPoints" or "MaxDisplayListResourcesPerKind" or
+        "MaxSubListDepth" or "MaxPerSlideOutputs" =>
             AllowsFail,
         "MaxImagePixels" or "MaxImageDimension" =>
             AllowsFail | AllowsClamp | DefaultsToClamp,

@@ -1,4 +1,4 @@
-# Throw sites that construct a PowerSharpException without calling DiagnosticsReporter.ReportAndThrow (FR-DIA-112, T05.06.03).
+
 #
 # Library code reports the matching diagnostic through the operation's reporter before it throws. The architecture test ThrowSiteTests scans the IL
 # of the assemblies under src/ and fails for every method that creates an exception outside this list and without a call to ReportAndThrow or
@@ -22,6 +22,5 @@ PowerSharp.Formats.FormatTable+PendingFormat::NotYet | A placeholder reader and 
 PowerSharp.Presentation::FormatFromPath | The extension check runs before the entry point creates the operation reporter from the options.
 PowerSharp.Presentation::DetectionNotImplemented | Format detection from content is not implemented yet (FR-PKG-401); the stub runs before the operation reporter exists.
 
-# Identifier scopes and display-list builders: argument-time guards of in-memory objects that have no operation (and so no reporter).
+# Identifier scopes: an argument-time guard of an in-memory object that has no operation (and so no reporter).
 PowerSharp.IdAllocator::LowestUnused | The ID allocator belongs to the document model and is used outside an operation, so no reporter reaches it.
-PowerSharp.Graphics.Building.BuilderValidation::RequireSubList | The display-list builder checks arguments while recording; it has no operation reporter, and the caller that renders owns one.

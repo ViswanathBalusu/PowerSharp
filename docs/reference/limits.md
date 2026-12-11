@@ -8,7 +8,7 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 - **Actions:** `Fail` throws a `ResourceLimitExceededException` that names the limit. `Clamp` reduces the work to the limit and reports a diagnostic. Where a limit allows both, the action marked `(default)` applies unless `ActionOverrides` switches it.
 - **Chapters:** the owning chapter defines the limit and its default; the enforcing chapters check it and test that exceeding it fails.
 
-59 limits.
+63 limits.
 
 ## Summary
 
@@ -72,6 +72,10 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 | [MaxFlatOpcBytes](#maxflatopcbytes) | bytes | 64 MiB | 512 MiB | 4 GiB | Fail | [21](../spec/21-pptx-io.md), [06](../spec/06-packaging.md) |
 | [MaxMergeSources](#maxmergesources) | presentations | 100 | 1,000 | 10,000 | Fail | [34](../spec/34-convenience-apis.md) |
 | [MaxBatchInputs](#maxbatchinputs) | inputs | 10,000 | 100,000 | 1,000,000 | Fail | [34](../spec/34-convenience-apis.md) |
+| [MaxDisplayListCommands](#maxdisplaylistcommands) | commands per list | 100,000 | 1,000,000 | 10,000,000 | Fail | [03](../spec/03-display-list.md) |
+| [MaxDisplayListPathPoints](#maxdisplaylistpathpoints) | points per page | 1,000,000 | 10,000,000 | 100,000,000 | Fail | [03](../spec/03-display-list.md) |
+| [MaxDisplayListResourcesPerKind](#maxdisplaylistresourcesperkind) | resources per kind | 10,000 | 100,000 | 1,000,000 | Fail | [03](../spec/03-display-list.md) |
+| [MaxSubListDepth](#maxsublistdepth) | levels | 16 | 32 | 64 | Fail | [03](../spec/03-display-list.md) |
 | [MaxPerSlideOutputs](#maxperslideoutputs) | outputs | equals [MaxSlides](#maxslides) | equals [MaxSlides](#maxslides) | equals [MaxSlides](#maxslides) | Fail | [34](../spec/34-convenience-apis.md) |
 
 ## Limits
@@ -771,6 +775,54 @@ The most inputs of one batch operation.
 - Actions: Fail
 - Defined by: [34](../spec/34-convenience-apis.md)
 - Enforced in: [34](../spec/34-convenience-apis.md)
+
+<a id="maxdisplaylistcommands"></a>
+
+### MaxDisplayListCommands
+
+The most commands that one display-list builder (a page or a sub-list) may record.
+
+- Unit: commands per list
+- Preset values: Untrusted 100,000, Server (default) 1,000,000, TrustedDesktop 10,000,000
+- Actions: Fail
+- Defined by: [03](../spec/03-display-list.md)
+- Enforced in: [03](../spec/03-display-list.md)
+
+<a id="maxdisplaylistpathpoints"></a>
+
+### MaxDisplayListPathPoints
+
+The most path points that the paths of one display-list page may hold together, sub-lists included.
+
+- Unit: points per page
+- Preset values: Untrusted 1,000,000, Server (default) 10,000,000, TrustedDesktop 100,000,000
+- Actions: Fail
+- Defined by: [03](../spec/03-display-list.md)
+- Enforced in: [03](../spec/03-display-list.md)
+
+<a id="maxdisplaylistresourcesperkind"></a>
+
+### MaxDisplayListResourcesPerKind
+
+The most resources of one kind (paths, paints, strokes, images, glyph runs, sub-lists, links or tags) that one display-list page may hold.
+
+- Unit: resources per kind
+- Preset values: Untrusted 10,000, Server (default) 100,000, TrustedDesktop 1,000,000
+- Actions: Fail
+- Defined by: [03](../spec/03-display-list.md)
+- Enforced in: [03](../spec/03-display-list.md)
+
+<a id="maxsublistdepth"></a>
+
+### MaxSubListDepth
+
+The deepest nesting of display-list sub-lists that a DrawList command, pattern paint or soft mask may refer to.
+
+- Unit: levels
+- Preset values: Untrusted 16, Server (default) 32, TrustedDesktop 64
+- Actions: Fail
+- Defined by: [03](../spec/03-display-list.md)
+- Enforced in: [03](../spec/03-display-list.md)
 
 <a id="maxperslideoutputs"></a>
 

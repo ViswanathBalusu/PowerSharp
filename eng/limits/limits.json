@@ -757,6 +757,58 @@
       "enforcedIn": [34]
     },
     {
+      "name": "MaxDisplayListCommands",
+      "type": "long",
+      "unit": "commands per list",
+      "description": "The most commands that one display-list builder (a page or a sub-list) may record.",
+      "untrusted": 100000,
+      "server": 1000000,
+      "trustedDesktop": 10000000,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 3,
+      "enforcedIn": [3]
+    },
+    {
+      "name": "MaxDisplayListPathPoints",
+      "type": "long",
+      "unit": "points per page",
+      "description": "The most path points that the paths of one display-list page may hold together, sub-lists included.",
+      "untrusted": 1000000,
+      "server": 10000000,
+      "trustedDesktop": 100000000,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 3,
+      "enforcedIn": [3]
+    },
+    {
+      "name": "MaxDisplayListResourcesPerKind",
+      "type": "long",
+      "unit": "resources per kind",
+      "description": "The most resources of one kind (paths, paints, strokes, images, glyph runs, sub-lists, links or tags) that one display-list page may hold.",
+      "untrusted": 10000,
+      "server": 100000,
+      "trustedDesktop": 1000000,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 3,
+      "enforcedIn": [3]
+    },
+    {
+      "name": "MaxSubListDepth",
+      "type": "int",
+      "unit": "levels",
+      "description": "The deepest nesting of display-list sub-lists that a DrawList command, pattern paint or soft mask may refer to.",
+      "untrusted": 16,
+      "server": 32,
+      "trustedDesktop": 64,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 3,
+      "enforcedIn": [3]
+    },
+    {
       "name": "MaxPerSlideOutputs",
       "type": "long",
       "unit": "outputs",

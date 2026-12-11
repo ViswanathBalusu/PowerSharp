@@ -14,6 +14,7 @@ using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
 
 // The resource tables are closed over the types of DisplayList in BuilderResources.cs; the aliases that stand in for the types
 // that later stories define live there.
@@ -79,7 +80,8 @@ public sealed partial class DisplayListBuilder
     private readonly List<Command> _commands = [];
     private readonly CommandPayloadWriter _payloads = new();
     private readonly ScopeStack _scopes = new();
-    private BuilderResources _resources = new();
+    private readonly BuilderLimits _limits;
+    private BuilderResources _resources;
     private Matrix3x2 _currentTransform = Matrix3x2.Identity;
     private int _depthBelow;
 
@@ -88,13 +90,17 @@ public sealed partial class DisplayListBuilder
     /// <param name="info">The description of the page; the default is the first slide with an empty label.</param>
     /// <param name="background">The color that fills the page before the first command, or <see langword="null"/> for a transparent page.</param>
     /// <param name="diagnostics">
-    /// The reporter that receives the diagnostics of the builder (<c>PS0304</c>, FR-DLS-037), or <see langword="null"/> to drop the
-    /// affected commands silently. Sub-list builders share it.
+    /// The reporter that receives the diagnostics of the builder (<c>PS0304</c>, FR-DLS-037; <c>PS0511</c> when a size limit is exceeded,
+    /// FR-DLS-017), or <see langword="null"/> to drop the affected commands silently. Sub-list builders share it.
+    /// </param>
+    /// <param name="limits">
+    /// The resource limits of the operation, which bound the commands, path points, resources per kind and sub-list depth that the builder
+    /// accepts (FR-DLS-017), or <see langword="null"/> for the <see cref="ResourceLimits.Server"/> values. Sub-list builders share them.
     /// </param>
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="pageSize"/> is NaN, infinite or negative, or <paramref name="background"/> has a NaN or infinite component.
     /// </exception>
-    public DisplayListBuilder(SizeF pageSize, PageInfo info = default, ColorF? background = null, DiagnosticsReporter? diagnostics = null)
+    public DisplayListBuilder(SizeF pageSize, PageInfo info = default, ColorF? background = null, DiagnosticsReporter? diagnostics = null, ResourceLimits? limits = null)
     {
         if (!pageSize.IsFinite || pageSize.Width < 0f || pageSize.Height < 0f)
         {
@@ -110,6 +116,8 @@ public sealed partial class DisplayListBuilder
         Info = info;
         Background = background;
         Diagnostics = diagnostics;
+        _limits = new BuilderLimits(limits, diagnostics, info);
+        _resources = new BuilderResources(_limits);
     }
 
     /// <summary>Gets the reporter that receives the diagnostics of the builder, or <see langword="null"/> when there is none.</summary>
@@ -145,6 +153,7 @@ public sealed partial class DisplayListBuilder
         Matrix3x2 saved = _currentTransform;
         var composed = Matrix3x2.Multiply(transform, saved);
         BuilderValidation.RequireComposed(composed, nameof(transform));
+        RequireRoom();
         Command command = _payloads.PushTransform(transform);
         Open(command, saved);
         _currentTransform = composed;
@@ -166,6 +175,7 @@ public sealed partial class DisplayListBuilder
     {
         EnsureRecording();
         BuilderValidation.RequirePath(_resources, path, nameof(path));
+        RequireRoom();
         Open(Command.PushClip(path, fillRule, antialias), default);
     }
 
@@ -176,6 +186,7 @@ public sealed partial class DisplayListBuilder
     {
         EnsureRecording();
         BuilderValidation.RequireGlyphRun(_resources, glyphRun, nameof(glyphRun));
+        RequireRoom();
         Open(Command.PushClipGlyphs(glyphRun), default);
     }
 
@@ -221,6 +232,7 @@ public sealed partial class DisplayListBuilder
             }
         }
 
+        RequireRoom();
         Open(_payloads.PushLayer(parameters), default);
         NoteDepth(depth);
     }
@@ -239,6 +251,7 @@ public sealed partial class DisplayListBuilder
     {
         EnsureRecording();
         BuilderValidation.RequireTag(_resources, tag, nameof(tag));
+        RequireRoom();
         Open(Command.BeginTag(tag), default);
     }
 
@@ -255,6 +268,7 @@ public sealed partial class DisplayListBuilder
     public void BeginArtifact(ArtifactKind kind)
     {
         EnsureRecording();
+        RequireRoom();
         Open(Command.BeginArtifact(kind), default);
     }
 
@@ -272,6 +286,7 @@ public sealed partial class DisplayListBuilder
     public void BeginElement(string elementRef)
     {
         EnsureRecording();
+        RequireRoom();
         Open(_payloads.BeginElement(elementRef), default);
     }
 
@@ -379,7 +394,7 @@ public sealed partial class DisplayListBuilder
         _commands.Clear();
         _payloads.Clear();
         _resources.Close();
-        _resources = new BuilderResources();
+        _resources = new BuilderResources(_limits);
         _currentTransform = Matrix3x2.Identity;
         _depthBelow = 0;
         return list;
@@ -456,6 +471,7 @@ public sealed partial class DisplayListBuilder
             return;
         }
 
+        RequireRoom();
         var command = Command.FillPath(path, paint, fillRule);
         _commands.Add(command);
         NoteDepth(_resources.DepthOf(paint));
@@ -482,6 +498,7 @@ public sealed partial class DisplayListBuilder
             return;
         }
 
+        RequireRoom();
         _commands.Add(Command.StrokePath(path, stroke, paint));
         NoteDepth(_resources.DepthOf(paint));
     }
@@ -509,6 +526,7 @@ public sealed partial class DisplayListBuilder
         BuilderValidation.RequireFinite(transform, nameof(transform));
         BuilderValidation.RequireRectangle(sourceRect, nameof(sourceRect));
         BuilderValidation.RequireOpacity(opacity, nameof(opacity));
+        RequireRoom();
         _commands.Add(_payloads.DrawImage(image, transform, sourceRect, interpolation, opacity));
     }
 
@@ -562,6 +580,7 @@ public sealed partial class DisplayListBuilder
             return;
         }
 
+        RequireRoom();
         _commands.Add(_payloads.DrawGlyphRun(glyphRun, fillPaint, stroke, strokePaint));
         NoteDepth(depth);
     }
@@ -582,6 +601,7 @@ public sealed partial class DisplayListBuilder
         int depth = BuilderValidation.RequireSubList(_resources, subList, nameof(subList));
         Matrix3x2 matrix = transform ?? Matrix3x2.Identity;
         BuilderValidation.RequireFinite(matrix, nameof(transform));
+        RequireRoom();
         _commands.Add(_payloads.DrawList(subList, matrix));
         NoteDepth(depth);
     }
@@ -595,6 +615,7 @@ public sealed partial class DisplayListBuilder
         EnsureRecording();
         BuilderValidation.RequirePath(_resources, region, nameof(region));
         BuilderValidation.RequireLink(_resources, target, nameof(target));
+        RequireRoom();
         _commands.Add(Command.Link(region, target));
     }
 
@@ -675,6 +696,12 @@ public sealed partial class DisplayListBuilder
         return new BuilderScope(this, opening, _commands.Count - 1, _scopes.Count);
     }
 
+    // Checked before a command, and before the payload of the command, is created, so that a rejected call leaves the builder unchanged.
+    private void RequireRoom()
+    {
+        _limits.RequireCommandRoom(_commands.Count);
+    }
+
     private void Open(Command command, Matrix3x2 savedTransform)
     {
         _scopes.Push(command.Opcode, _commands.Count, savedTransform);
@@ -684,6 +711,7 @@ public sealed partial class DisplayListBuilder
     private void Close(Opcode closing, Command command)
     {
         EnsureRecording();
+        RequireRoom();
         if (!_scopes.TryPop(closing, _commands.Count, out ScopeStack.Entry closed, out string? error))
         {
             throw new InvalidOperationException(error);

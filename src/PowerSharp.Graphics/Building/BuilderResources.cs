@@ -38,9 +38,7 @@ namespace PowerSharp.Graphics.Building;
 /// </remarks>
 internal sealed class BuilderResources
 {
-    /// <summary>The default limit of the nesting depth of sub-lists (FR-DLS-015).</summary>
-    internal const int DefaultMaxSubListDepth = 32;
-
+    private readonly BuilderLimits _limits;
     private readonly List<PendingPath> _paths = [];
     private readonly List<PendingPaint> _paints = [];
     private readonly List<int> _paintDepths = [];
@@ -55,8 +53,17 @@ internal sealed class BuilderResources
     private readonly Dictionary<object, int> _paintIds = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<object, int> _strokeIds = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>Gets or sets the largest nesting depth of a sub-list that a command, paint or soft mask may refer to.</summary>
-    internal int MaxSubListDepth { get; set; } = DefaultMaxSubListDepth;
+    private long _pathPoints;
+
+    /// <summary>Creates empty tables.</summary>
+    /// <param name="limits">The limits that the number of resources and the number of path points are checked against (FR-DLS-017).</param>
+    internal BuilderResources(BuilderLimits limits)
+    {
+        _limits = limits;
+    }
+
+    /// <summary>Gets the limits that the tables are checked against.</summary>
+    internal BuilderLimits Limits => _limits;
 
     /// <summary>Gets a value that tells whether the page these tables belong to was built; sub-list builders of a built page cannot finish.</summary>
     internal bool IsClosed { get; private set; }
@@ -79,7 +86,15 @@ internal sealed class BuilderResources
 
     internal PathId AddPath(PendingPath path)
     {
-        return new PathId(AddShared(_paths, _pathIds, path));
+        if (_pathIds.TryGetValue(path, out int known))
+        {
+            return new PathId(known);
+        }
+
+        _limits.RequirePathPointRoom(_pathPoints, path.PointCount);
+        PathId id = new(AddShared(_paths, _pathIds, path));
+        _pathPoints += path.PointCount;
+        return id;
     }
 
     internal PaintId AddPaint(PendingPaint paint, int subListDepth)
@@ -101,30 +116,35 @@ internal sealed class BuilderResources
 
     internal ImageId AddImage(PendingImage image)
     {
+        _limits.RequireResourceRoom(_images.Count);
         _images.Add(image);
         return new ImageId(_images.Count - 1);
     }
 
     internal GlyphRunId AddGlyphRun(PendingGlyphRun glyphRun)
     {
+        _limits.RequireResourceRoom(_glyphRuns.Count);
         _glyphRuns.Add(glyphRun);
         return new GlyphRunId(_glyphRuns.Count - 1);
     }
 
     internal LinkId AddLink(PendingLink link)
     {
+        _limits.RequireResourceRoom(_links.Count);
         _links.Add(link);
         return new LinkId(_links.Count - 1);
     }
 
     internal TagId AddTag(PendingTag tag)
     {
+        _limits.RequireResourceRoom(_tags.Count);
         _tags.Add(tag);
         return new TagId(_tags.Count - 1);
     }
 
     internal SubListId AddSubList(PendingSubList subList)
     {
+        _limits.RequireResourceRoom(_subLists.Count);
         _subLists.Add(subList);
         return new SubListId(_subLists.Count - 1);
     }
@@ -167,7 +187,7 @@ internal sealed class BuilderResources
         IsClosed = true;
     }
 
-    private static int AddShared<T>(List<T> table, Dictionary<object, int> ids, T value)
+    private int AddShared<T>(List<T> table, Dictionary<object, int> ids, T value)
         where T : class
     {
         if (ids.TryGetValue(value, out int existing))
@@ -175,6 +195,7 @@ internal sealed class BuilderResources
             return existing;
         }
 
+        _limits.RequireResourceRoom(table.Count);
         table.Add(value);
         ids.Add(value, table.Count - 1);
         return table.Count - 1;

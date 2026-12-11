@@ -417,6 +417,34 @@ public sealed partial record ResourceLimits
     /// </remarks>
     public long MaxBatchInputs { get; init; } = 100_000L;
 
+    /// <summary>Gets the most commands that one display-list builder (a page or a sub-list) may record.</summary>
+    /// <remarks>
+    /// Unit: commands per list. Preset values: Untrusted 100,000, Server (default) 1,000,000, TrustedDesktop 10,000,000. Actions: Fail.
+    /// Defined by chapter 3; enforced in chapter 3.
+    /// </remarks>
+    public long MaxDisplayListCommands { get; init; } = 1_000_000L;
+
+    /// <summary>Gets the most path points that the paths of one display-list page may hold together, sub-lists included.</summary>
+    /// <remarks>
+    /// Unit: points per page. Preset values: Untrusted 1,000,000, Server (default) 10,000,000, TrustedDesktop 100,000,000. Actions: Fail.
+    /// Defined by chapter 3; enforced in chapter 3.
+    /// </remarks>
+    public long MaxDisplayListPathPoints { get; init; } = 10_000_000L;
+
+    /// <summary>Gets the most resources of one kind (paths, paints, strokes, images, glyph runs, sub-lists, links or tags) that one display-list page may hold.</summary>
+    /// <remarks>
+    /// Unit: resources per kind. Preset values: Untrusted 10,000, Server (default) 100,000, TrustedDesktop 1,000,000. Actions: Fail.
+    /// Defined by chapter 3; enforced in chapter 3.
+    /// </remarks>
+    public long MaxDisplayListResourcesPerKind { get; init; } = 100_000L;
+
+    /// <summary>Gets the deepest nesting of display-list sub-lists that a DrawList command, pattern paint or soft mask may refer to.</summary>
+    /// <remarks>
+    /// Unit: levels. Preset values: Untrusted 16, Server (default) 32, TrustedDesktop 64. Actions: Fail.
+    /// Defined by chapter 3; enforced in chapter 3.
+    /// </remarks>
+    public int MaxSubListDepth { get; init; } = 32;
+
     private long? _maxPerSlideOutputs;
 
     /// <summary>Gets the most outputs (slides, files or pages) that one split or per-slide operation may produce. Unless set, it equals MaxSlides.</summary>
@@ -498,6 +526,10 @@ public sealed partial record ResourceLimits
         "MaxFlatOpcBytes" => MaxFlatOpcBytes,
         "MaxMergeSources" => MaxMergeSources,
         "MaxBatchInputs" => MaxBatchInputs,
+        "MaxDisplayListCommands" => MaxDisplayListCommands,
+        "MaxDisplayListPathPoints" => MaxDisplayListPathPoints,
+        "MaxDisplayListResourcesPerKind" => MaxDisplayListResourcesPerKind,
+        "MaxSubListDepth" => MaxSubListDepth,
         "MaxPerSlideOutputs" => MaxPerSlideOutputs,
         _ => throw new ArgumentException(string.Create(CultureInfo.InvariantCulture, $"'{id.Name}' is not the name of a limit."), nameof(id)),
     };
@@ -562,6 +594,10 @@ public sealed partial record ResourceLimits
         RequirePositive(MaxFlatOpcBytes, nameof(MaxFlatOpcBytes));
         RequirePositive(MaxMergeSources, nameof(MaxMergeSources));
         RequirePositive(MaxBatchInputs, nameof(MaxBatchInputs));
+        RequirePositive(MaxDisplayListCommands, nameof(MaxDisplayListCommands));
+        RequirePositive(MaxDisplayListPathPoints, nameof(MaxDisplayListPathPoints));
+        RequirePositive(MaxDisplayListResourcesPerKind, nameof(MaxDisplayListResourcesPerKind));
+        RequirePositive(MaxSubListDepth, nameof(MaxSubListDepth));
         RequirePositive(MaxPerSlideOutputs, nameof(MaxPerSlideOutputs));
     }
 }

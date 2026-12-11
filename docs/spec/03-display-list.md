@@ -347,6 +347,17 @@ Added with the E03 backlog so each task cites a precise rule. They refine the ro
 | TR-DLS-007 | A precision test MUST measure coordinate error on a 56-inch page after eight nested transforms in `float` and settle open question 1. | P1 | M2 | U |
 | TR-DLS-008 | The conformance scenes MUST include sweep gradients (each extend mode, full and partial angle ranges, a transformed paint) and every composite operator over a gradient backdrop inside an isolated group, checked against the reference evaluators. | P1 | M3 | V |
 
+### 10.1 Limits
+
+Registered in the chapter 05 limit registry; exceeding one throws `ResourceLimitExceededException` naming the limit (FR-DLS-017).
+
+| Limit | Default |
+|---|---|
+| `MaxDisplayListCommands` | 1,000,000 |
+| `MaxDisplayListPathPoints` | 10,000,000 |
+| `MaxDisplayListResourcesPerKind` | 100,000 |
+| `MaxSubListDepth` | 32 |
+
 ## 11. Open questions
 
 1. ~~Whether to keep `float` everywhere or use `double` for path coordinates in very large pages (custom slide sizes up to 56 inches).~~ Decided in T03.03.08: keep `float`. The measured worst page-space error on a 56-inch page under eight nested transforms is 0.00147 pt (0.0123 device px at 600 DPI), within 1/64 px; `double` path coordinates remove under 10% of it, because the error comes from the float matrices and the final rounding. See [docs/rendering/determinism.md](../rendering/determinism.md) section 4.

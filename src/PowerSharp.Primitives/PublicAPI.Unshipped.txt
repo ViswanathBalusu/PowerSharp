@@ -1088,6 +1088,12 @@ PowerSharp.Primitives.Limits.ResourceLimits.MaxCustomXmlPartBytes.get -> long
 PowerSharp.Primitives.Limits.ResourceLimits.MaxCustomXmlPartBytes.init -> void
 PowerSharp.Primitives.Limits.ResourceLimits.MaxCustomXmlParts.get -> long
 PowerSharp.Primitives.Limits.ResourceLimits.MaxCustomXmlParts.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxDisplayListCommands.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxDisplayListCommands.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxDisplayListPathPoints.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxDisplayListPathPoints.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxDisplayListResourcesPerKind.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxDisplayListResourcesPerKind.init -> void
 PowerSharp.Primitives.Limits.ResourceLimits.MaxDuration.get -> System.TimeSpan?
 PowerSharp.Primitives.Limits.ResourceLimits.MaxDuration.init -> void
 PowerSharp.Primitives.Limits.ResourceLimits.MaxEmbeddedPackageDepth.get -> int
@@ -1158,6 +1164,8 @@ PowerSharp.Primitives.Limits.ResourceLimits.MaxSlides.get -> long
 PowerSharp.Primitives.Limits.ResourceLimits.MaxSlides.init -> void
 PowerSharp.Primitives.Limits.ResourceLimits.MaxSmartArtNodes.get -> long
 PowerSharp.Primitives.Limits.ResourceLimits.MaxSmartArtNodes.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxSubListDepth.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MaxSubListDepth.init -> void
 PowerSharp.Primitives.Limits.ResourceLimits.MaxSvgElements.get -> long
 PowerSharp.Primitives.Limits.ResourceLimits.MaxSvgElements.init -> void
 PowerSharp.Primitives.Limits.ResourceLimits.MaxTableCells.get -> long
@@ -2261,6 +2269,9 @@ static readonly PowerSharp.Primitives.Limits.LimitIds.MaxCustomProperties -> Pow
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxCustomShows -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxCustomXmlPartBytes -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxCustomXmlParts -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxDisplayListCommands -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxDisplayListPathPoints -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxDisplayListResourcesPerKind -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxDuration -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxEmbeddedPackageDepth -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxEncryptionSpinCount -> PowerSharp.Primitives.Limits.LimitId
@@ -2296,6 +2307,7 @@ static readonly PowerSharp.Primitives.Limits.LimitIds.MaxSections -> PowerSharp.
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxShapesPerSlide -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxSlides -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxSmartArtNodes -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxSubListDepth -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxSvgElements -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxTableCells -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxTagsPerOwner -> PowerSharp.Primitives.Limits.LimitId

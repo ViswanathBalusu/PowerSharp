@@ -189,6 +189,18 @@ public static class LimitIds
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxBatchInputs"/>.</summary>
     public static readonly LimitId MaxBatchInputs = new("MaxBatchInputs");
 
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxDisplayListCommands"/>.</summary>
+    public static readonly LimitId MaxDisplayListCommands = new("MaxDisplayListCommands");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxDisplayListPathPoints"/>.</summary>
+    public static readonly LimitId MaxDisplayListPathPoints = new("MaxDisplayListPathPoints");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxDisplayListResourcesPerKind"/>.</summary>
+    public static readonly LimitId MaxDisplayListResourcesPerKind = new("MaxDisplayListResourcesPerKind");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxSubListDepth"/>.</summary>
+    public static readonly LimitId MaxSubListDepth = new("MaxSubListDepth");
+
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxPerSlideOutputs"/>.</summary>
     public static readonly LimitId MaxPerSlideOutputs = new("MaxPerSlideOutputs");
 
@@ -253,6 +265,10 @@ public static class LimitIds
         MaxFlatOpcBytes,
         MaxMergeSources,
         MaxBatchInputs,
+        MaxDisplayListCommands,
+        MaxDisplayListPathPoints,
+        MaxDisplayListResourcesPerKind,
+        MaxSubListDepth,
         MaxPerSlideOutputs,
     ]);
 }

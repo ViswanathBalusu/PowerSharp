@@ -717,6 +717,10 @@ Limits registered by other chapters in their section 8 are part of the same cata
 | MaxFlatOpcBytes | bytes | 64 MiB | 512 MiB | 4 GiB | Fail | 21 (enforced by the flat OPC reader of 06) |
 | MaxMergeSources | presentations | 100 | 1,000 | 10,000 | Fail | 34 |
 | MaxBatchInputs | inputs | 10,000 | 100,000 | 1,000,000 | Fail | 34 |
+| MaxDisplayListCommands | commands per list | 100,000 | 1,000,000 | 10,000,000 | Fail | 03 |
+| MaxDisplayListPathPoints | points per page | 1,000,000 | 10,000,000 | 100,000,000 | Fail | 03 |
+| MaxDisplayListResourcesPerKind | resources per kind | 10,000 | 100,000 | 1,000,000 | Fail | 03 |
+| MaxSubListDepth | levels | 16 | 32 | 64 | Fail | 03 |
 | MaxPerSlideOutputs | outputs | equals MaxSlides | equals MaxSlides | equals MaxSlides | Fail | 34 |
 
 ### 8.2 Diagnostic codes owned by this chapter

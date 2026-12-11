@@ -11,6 +11,7 @@ using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Testing;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Graphics.Tests.Building;
@@ -238,7 +239,7 @@ public sealed class SubListTests
         SubListId deepest = FinishChainOf(page, 32);
         page.DrawList(deepest);
         Assert.AreEqual(1, page.CommandCount);
-        Assert.AreEqual(32, BuilderResources.DefaultMaxSubListDepth);
+        Assert.AreEqual(32, ResourceLimits.Server.MaxSubListDepth);
 
         // The thirty-third sub-list may be recorded (it draws a sub-list of depth 32) but drawing it would nest 33 DrawList commands.
         SubListId tooDeep = FinishChain(page, deepest);

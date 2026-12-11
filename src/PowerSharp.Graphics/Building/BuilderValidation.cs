@@ -140,11 +140,7 @@ internal static class BuilderValidation
     {
         RequireIssued(id.Index, resources.SubListCount, "sub-list", "EndSubList", paramName, field, "a sub-list that is still being recorded cannot be drawn");
         int depth = resources.DepthOf(id);
-        if (depth > resources.MaxSubListDepth)
-        {
-            throw new ResourceLimitExceededException(new LimitId("MaxSubListDepth"), resources.MaxSubListDepth, depth);
-        }
-
+        resources.Limits.RequireDepth(depth);
         return depth;
     }
 
