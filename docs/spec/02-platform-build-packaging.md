@@ -113,7 +113,7 @@ Platform rules:
 ```
 /AGENTS.md                      handoff and rules for agents
 /README.md
-/global.json                    SDK 10.0.x, rollForward latestFeature
+/global.json                    SDK 11.0.x (builds net10.0), rollForward latestFeature
 /Directory.Build.props          shared MSBuild settings (section 5)
 /Directory.Build.targets
 /Directory.Packages.props       central package management
@@ -248,7 +248,7 @@ Added with the E02 backlog so each task cites a precise rule. They refine the ro
 | FR-PLT-015 | A shared smoke scenario MUST run on every Tier 3 host (Android emulator `android-x64`, iOS simulator, MacCatalyst, browser-wasm in a headless browser, wasi-wasm under a WASI runtime) with the same steps as the AOT smoke app at the current milestone. | P1 | M0 | C |
 | FR-PLT-016 | Emulated RIDs (`linux-arm` nightly; `linux-riscv64` and `linux-loongarch64` weekly) MUST run the smoke scenario and the unit tests tagged `Portable` under QEMU user-mode emulation; results for best-effort RIDs MUST be reported but MUST NOT fail the workflow. | P2 | M0 | C |
 | FR-PLT-017 | Tests that exercise file paths MUST run on Windows and on a case-sensitive Linux file system, and library code MUST build and split paths only with `Path` APIs. | P1 | M0 | U |
-| FR-PLT-022 | `global.json` MUST pin a .NET 10 SDK version with `rollForward: latestFeature` and `allowPrerelease: false`, and MUST select Microsoft.Testing.Platform as the `dotnet test` runner. | P0 | M0 | C |
+| FR-PLT-022 | `global.json` MUST pin the .NET SDK version chosen by decision D-112 (an SDK 11.0 feature band that builds the `net10.0` target) with `rollForward: latestFeature` and `allowPrerelease: false`, and MUST select Microsoft.Testing.Platform as the `dotnet test` runner. | P0 | M0 | C |
 | FR-PLT-023 | `.editorconfig` MUST define formatting and code-style rules (indentation, LF line endings, UTF-8 without BOM, final newline, file-scoped namespaces, `using` directives outside namespaces, braces, `var` preferences, naming rules for types, members, fields, constants and type parameters) with severities, and `dotnet format --verify-no-changes` MUST pass in CI. | P0 | M0 | C |
 | FR-PLT-024 | `nuget.config` MUST clear inherited sources and credentials, declare nuget.org as the only source, and enable package source mapping with patterns that cover every package ID used. | P0 | M0 | C |
 | FR-PLT-025 | Every package version MUST be declared once in `Directory.Packages.props`; floating versions, `VersionOverride` and project-level versions MUST fail the build; each project's `packages.lock.json` MUST be committed and CI MUST restore in locked mode. | P0 | M0 | C |
@@ -318,3 +318,4 @@ Added with the E02 backlog so each task cites a precise rule. They refine the ro
 6. API reference generator for the documentation site (FR-PLT-074). Default: docfx (dotnet/docfx, .NET Foundation, MIT) as an external build-time tool; fallback is an in-house generator over the XML documentation files. Owner decides. Tracked as D-020.
 7. The npm dependency policy and allow-list for `apps/web` (section 2.4), including the compiled Svelte code inside the deck viewer file that `PowerSharp.Mcp` embeds. Default: as section 2.4 says. Owner decides. Tracked as D-109.
 8. Extending the ASP.NET Core shared-framework allowance to `PowerSharp.Agents.AgUi` and `PowerSharp.Agents.A2A`, with the adapters written in-house, instead of adopting the `AGUI.*` and `A2A*` packages. Default: in-house. Owner decides. Tracked as D-108.
+9. ~~SDK band~~ Decided: the build uses the .NET 11 SDK while every project still targets `net10.0` and runs on the .NET 10 runtime; the development machines have the .NET 11 SDK and the .NET 10 runtime, and an SDK 11 build of `net10.0` produces the same assemblies contract. Tracked as D-112.

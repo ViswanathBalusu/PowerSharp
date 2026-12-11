@@ -36,7 +36,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 - Spec: FR-PLT-020, FR-PLT-022..029, TR-PLT-005
 - Story: As an implementer, I want one pinned SDK, one set of MSBuild settings, central package versions and enforced code style, so that every project builds identically on every machine and agent.
 - Acceptance criteria:
-  1. `dotnet --version` in the repository root resolves the pinned .NET 10 SDK band; `dotnet test` uses Microsoft.Testing.Platform.
+  1. `dotnet --version` in the repository root resolves the pinned SDK band of decision D-112 (SDK 11.0, building `net10.0`); `dotnet test` uses Microsoft.Testing.Platform.
   2. A new project under `src/` inherits every setting of spec 02 §5 without adding a property.
   3. A package version in a project file, a floating version or a lock-file mismatch fails restore or build.
   4. `dotnet format --verify-no-changes` passes on a clean tree and fails on a style violation.
@@ -49,8 +49,8 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 - Depends on: none
 - Spec: FR-PLT-022
 - Files: global.json
-- Done when: `global.json` pins `sdk.version` to the newest .NET 10 SDK patch available when the task is done, with `rollForward: latestFeature` and `allowPrerelease: false`; `test.runner` is `Microsoft.Testing.Platform`; `msbuild-sdks` pins `MSTest.Sdk` to one version; `dotnet --version` in the repository root prints a 10.0 SDK.
-- Tests: tests/PowerSharp.Eng.Tests/Repository/GlobalJsonTests.cs (added in T02.01.06) asserts SDK major 10, the roll-forward and prerelease settings, the test runner and the MSTest.Sdk pin; `dotnet --info` output pasted into the PR.
+- Done when: `global.json` pins `sdk.version` to the SDK band of decision D-112 (the newest .NET 11 SDK patch available when the task is done; projects still target `net10.0`), with `rollForward: latestFeature` and `allowPrerelease: false`; `test.runner` is `Microsoft.Testing.Platform`; `msbuild-sdks` pins `MSTest.Sdk` to one version; `dotnet --version` in the repository root prints an 11.0 SDK.
+- Tests: tests/PowerSharp.Eng.Tests/Repository/GlobalJsonTests.cs (added in T02.01.06) asserts SDK major 11 (D-112), the roll-forward and prerelease settings, the test runner and the MSTest.Sdk pin; `dotnet --info` output pasted into the PR.
 
 #### T02.01.02 — Directory.Build.props and Directory.Build.targets
 

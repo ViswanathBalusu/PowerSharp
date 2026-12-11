@@ -24,6 +24,7 @@ Each decision has an ID, options, the default the spec and backlog assume, and i
 | D-018 | Owner direction: follow the latest standards | — | adopted ([ADR-0008](spec/adr/0008-latest-standards-policy.md)) | decided | 2026-11-07 |
 | D-019 | Owner direction: parity is the floor; enhance beyond it | — | adopted ([00](spec/00-overview.md), [40](spec/40-enhancements.md)) | decided | 2026-11-07 |
 | D-103 | Owner direction: a web UI in which a person generates decks with an agent, and integration with AG-UI, A2UI, MCP and A2A | — | adopted ([ADR-0010](spec/adr/0010-agent-host-and-web-app.md), [41](spec/41-agent-host-web-app.md)) | decided | 2026-12-05 |
+| D-112 | SDK band for the build ([02 §10](spec/02-platform-build-packaging.md#10-open-questions) Q9) | .NET 10 SDK, .NET 11 SDK targeting `net10.0` | .NET 11 SDK; `TargetFramework` stays `net10.0` | decided: SDK 11, target net10.0 (owner, in session) | 2026-12-11 |
 | D-104 | Front-end framework of the web app | Svelte, React with CopilotKit, Blazor | Svelte 5 with TypeScript and Vite, built to static files ([ADR-0010](spec/adr/0010-agent-host-and-web-app.md)) | decided: Svelte ("We will go with Svelte for the UI if we have to") | 2026-12-05 |
 
 ## Decisions from chapter open questions
