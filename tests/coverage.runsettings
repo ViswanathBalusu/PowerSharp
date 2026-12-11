@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Code coverage settings of every test run (T36.11.01; FR-TST-440, FR-TST-444, NFR-TST-013).
+
+  The file is read by Microsoft.Testing.Extensions.CodeCoverage through its coverage-settings option, which
+  tests/Directory.Build.props adds to the test arguments when coverage is switched on (CI=true or
+  the MSBuild property PowerSharpCoverage=true). Despite the file name, which the backlog fixed, this is the XML configuration
+  format of Microsoft code coverage (dotnet-coverage), not a VSTest <RunSettings> document; Microsoft.Testing.Platform
+  has no run-settings. All patterns are .NET regular expressions. Module paths and source paths are matched
+  against the full path, so both path separators are accepted.
+
+  Line and branch coverage are collected by the managed instrumentation of the Microsoft engine; the Cobertura
+  report holds one <package> per instrumented assembly (the per-assembly numbers FR-TST-441 gates on).
+
+  What is left out of the percentages (FR-TST-444):
+    generated code      [GeneratedCode], [ExcludeFromCodeCoverage] and the source files *.g.cs, *.g.i.cs, *.generated.cs,
+                        *.Designer.cs and everything under an obj folder (source generator output, the PublicAPI and
+                        resource generators).
+    samples             assemblies named PowerSharp.Samples.* or PowerSharp.Sample.*, and sources under a samples folder.
+    test utilities      PowerSharp.TestUtilities, the smoke scenario library and hosts (PowerSharp.Smoke.*,
+                        PowerSharp.Aot.Smoke, PowerSharp.Mcp.Smoke) and every test assembly (*.Tests).
+  The default of the engine already leaves out the test framework, the platform and the test assembly that
+  carries a test attribute; the patterns repeat the test assemblies so that a change of that default cannot
+  put them back. Only compiler-generated state machines of the code under test stay in, because their
+  MoveNext methods hold the logic of async methods: [CompilerGenerated] is deliberately not excluded.
+
+  Cost (NFR-TST-013): native instrumentation and ASP.NET collection are off; the product is managed code.
+  CollectFromChildProcesses stays at its default: setting it to False crashes the test host with an access
+  violation (exit code 7) in Microsoft.Testing.Extensions.CodeCoverage 18.12.0.
+  A change here is picked up by tests/PowerSharp.Tools.Tests (Coverage/CoverageSettingsTests).
+-->
+<Configuration>
+  <CodeCoverage>
+    <ModulePaths>
+      <Exclude>
+        <ModulePath>.*[\\/][^\\/]*\.Tests\.dll$</ModulePath>
+        <ModulePath>.*[\\/]PowerSharp\.TestUtilities\.dll$</ModulePath>
+        <ModulePath>.*[\\/]PowerSharp\.Smoke\.[^\\/]*\.dll$</ModulePath>
+        <ModulePath>.*[\\/]PowerSharp\.Aot\.Smoke\.dll$</ModulePath>
+        <ModulePath>.*[\\/]PowerSharp\.Mcp\.Smoke\.dll$</ModulePath>
+        <ModulePath>.*[\\/]PowerSharp\.Samples?\.[^\\/]*\.dll$</ModulePath>
+        <ModulePath>.*[\\/]PowerSharp\.Samples?\.dll$</ModulePath>
+      </Exclude>
+    </ModulePaths>
+
+    <Attributes>
+      <Exclude>
+        <Attribute>^System\.CodeDom\.Compiler\.GeneratedCodeAttribute$</Attribute>
+        <Attribute>^System\.Diagnostics\.CodeAnalysis\.ExcludeFromCodeCoverageAttribute$</Attribute>
+      </Exclude>
+    </Attributes>
+
+    <Sources>
+      <Exclude>
+        <Source>.*\.g\.cs$</Source>
+        <Source>.*\.g\.i\.cs$</Source>
+        <Source>.*\.generated\.cs$</Source>
+        <Source>.*\.Designer\.cs$</Source>
+        <Source>.*[\\/]obj[\\/].*</Source>
+        <Source>.*[\\/]samples[\\/].*</Source>
+      </Exclude>
+    </Sources>
+
+    <CollectAspDotNet>False</CollectAspDotNet>
+    <EnableStaticManagedInstrumentation>True</EnableStaticManagedInstrumentation>
+    <EnableDynamicManagedInstrumentation>True</EnableDynamicManagedInstrumentation>
+    <EnableStaticNativeInstrumentation>False</EnableStaticNativeInstrumentation>
+    <EnableDynamicNativeInstrumentation>False</EnableDynamicNativeInstrumentation>
+  </CodeCoverage>
+</Configuration>

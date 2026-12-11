@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="2fd09781-dd70-597b-ef2e-97c136c8403b" name="fixture@host 2026-12-11 09:54:36" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-11T09:54:11.6727803Z" queuing="2026-12-11T09:54:11.6727803Z" start="2026-12-11T09:54:11.6727803Z" finish="2026-12-11T09:54:36.8011975Z" />
+  <TestSettings name="default" id="1df305f9-b5fa-4424-b25c-55283445a400">
+    <Deployment runDeploymentRoot="fixture_2026-12-11_09_54_36" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="a7e63a6c-baa9-c3b2-0cb7-9c43fbefcf11" testId="3fde2afa-b37b-c5c3-f207-e276e1b85349" testName="Works" computerName="host" duration="00:00:00.0100000" startTime="2026-12-11T09:54:11.9856458+00:00" endTime="2026-12-11T09:54:12.0308187+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a7e63a6c-baa9-c3b2-0cb7-9c43fbefcf11" />
+    <UnitTestResult executionId="80e0444c-5a65-0f6c-f8d7-b86e5fd6b492" testId="d9789b3e-8b13-42cd-d52a-8847f30c944a" testName="AlsoWorks" computerName="host" duration="00:00:00.0200000" startTime="2026-12-11T09:54:11.9856458+00:00" endTime="2026-12-11T09:54:12.0308187+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="80e0444c-5a65-0f6c-f8d7-b86e5fd6b492" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Works" storage="e:\fixture\powersharp.beta.tests.dll" id="3fde2afa-b37b-c5c3-f207-e276e1b85349">
+      <Execution id="a7e63a6c-baa9-c3b2-0cb7-9c43fbefcf11" />
+      <TestMethod codeBase="E:\fixture\PowerSharp.Beta.Tests.dll" adapterTypeName="executor://MSTest.Sdk/4.5.3" className="PowerSharp.Beta.Tests.ThingTests" name="Works" />
+    </UnitTest>
+    <UnitTest name="AlsoWorks" storage="e:\fixture\powersharp.beta.tests.dll" id="d9789b3e-8b13-42cd-d52a-8847f30c944a">
+      <Execution id="80e0444c-5a65-0f6c-f8d7-b86e5fd6b492" />
+      <TestMethod codeBase="E:\fixture\PowerSharp.Beta.Tests.dll" adapterTypeName="executor://MSTest.Sdk/4.5.3" className="PowerSharp.Beta.Tests.ThingTests" name="AlsoWorks" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="3fde2afa-b37b-c5c3-f207-e276e1b85349" executionId="a7e63a6c-baa9-c3b2-0cb7-9c43fbefcf11" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d9789b3e-8b13-42cd-d52a-8847f30c944a" executionId="80e0444c-5a65-0f6c-f8d7-b86e5fd6b492" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="2" executed="2" passed="2" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+  </ResultSummary>
+</TestRun>

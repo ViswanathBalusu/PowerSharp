@@ -1,0 +1,102 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="e3c2749a-7459-6c34-d007-c1ca6b0dde2e" name="fixture@host 2026-12-11 09:54:36" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-11T09:54:11.6727803Z" queuing="2026-12-11T09:54:11.6727803Z" start="2026-12-11T09:54:11.6727803Z" finish="2026-12-11T09:54:36.8011975Z" />
+  <TestSettings name="default" id="1df305f9-b5fa-4424-b25c-55283445a400">
+    <Deployment runDeploymentRoot="fixture_2026-12-11_09_54_36" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="217ee145-06c8-19a9-75f1-7e73d0a554e1" testId="ba3ad4ef-5fb9-9982-40e2-16f3052cd198" testName="Parses_Header" computerName="host" duration="00:00:00.0123000" startTime="2026-12-11T09:54:11.9856458+00:00" endTime="2026-12-11T09:54:12.0308187+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="217ee145-06c8-19a9-75f1-7e73d0a554e1" />
+    <UnitTestResult executionId="5d7352df-98d3-64c7-8625-06264a2097c5" testId="3adf3c22-7039-008f-5d6f-1808d1d68fba" testName="Parses_Slowly" computerName="host" duration="00:00:12.5000000" startTime="2026-12-11T09:54:11.9856458+00:00" endTime="2026-12-11T09:54:12.0308187+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5d7352df-98d3-64c7-8625-06264a2097c5" />
+    <UnitTestResult executionId="a5c028d0-a487-872f-1cb0-199ca5571673" testId="84f09925-fff8-7b95-d1ec-dc4f1ea53cf9" testName="Flaky_Timing" computerName="host" duration="00:00:00.3000000" startTime="2026-12-11T09:54:11.9856458+00:00" endTime="2026-12-11T09:54:12.0308187+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a5c028d0-a487-872f-1cb0-199ca5571673">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.AreEqual failed. Expected:&lt;1&gt;. Actual:&lt;2&gt; (a &amp; b | c).</Message>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e9940279-b573-9be3-0ae1-94355c9a4094" testId="8658c6d1-24e5-510b-3ede-6d74b3ab69c5" testName="AlwaysFails" computerName="host" duration="00:00:00.0400000" startTime="2026-12-11T09:54:11.9856458+00:00" endTime="2026-12-11T09:54:12.0308187+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e9940279-b573-9be3-0ae1-94355c9a4094">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.Fail failed. Expected &lt;script&gt;alert("x")&lt;/script&gt; to be 'safe'.
+Second line of the message.</Message>
+          <StackTrace>   at PowerSharp.Alpha.Tests.Parsing.ReaderTests.AlwaysFails() in E:\fixture\ReaderTests.cs:line 42
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="f1f2b9a7-a2ac-3665-b94a-16dabde36a3d" testId="a772342b-c766-925e-edad-da9464dcea2d" testName="Skipped_Test" computerName="host" duration="00:00:00.0000000" startTime="2026-12-11T09:54:11.9856458+00:00" endTime="2026-12-11T09:54:12.0308187+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="NotExecuted" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f1f2b9a7-a2ac-3665-b94a-16dabde36a3d">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.Inconclusive. Needs culture data.</Message>
+          <StackTrace>   at PowerSharp.Alpha.Tests.Parsing.ReaderTests.Skipped_Test()</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="f2ae7e8e-686e-61ad-ea52-c6e5c9a73e1b" testId="49eb351a-3b6c-2524-c277-668d2c14dcdd" testName='Writes_Rows (1,"a")' computerName="host" duration="00:00:00.0020000" startTime="2026-12-11T09:54:11.9856458+00:00" endTime="2026-12-11T09:54:12.0308187+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f2ae7e8e-686e-61ad-ea52-c6e5c9a73e1b" />
+    <UnitTestResult executionId="4a19486c-f9e8-8412-d930-0af281bad913" testId="2325ba58-6d82-a9d8-1045-4ce728ef5fe6" testName='Writes_Rows (2,"b")' computerName="host" duration="00:00:00.0030000" startTime="2026-12-11T09:54:11.9856458+00:00" endTime="2026-12-11T09:54:12.0308187+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4a19486c-f9e8-8412-d930-0af281bad913" />
+    <UnitTestResult executionId="26150acd-e22b-798f-b48e-6b152670a812" testId="f5d3bfa1-455c-472c-b63a-190e1665d7e4" testName='Writes_Rows (3,"a&lt;b")' computerName="host" duration="00:00:00.0040000" startTime="2026-12-11T09:54:11.9856458+00:00" endTime="2026-12-11T09:54:12.0308187+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="26150acd-e22b-798f-b48e-6b152670a812">
+      <Output>
+        <ErrorInfo>
+          <Message>Row 3 failed: a&lt;b</Message>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="4995013c-46e0-1c75-825b-378474a3766c" testId="a30fcbf8-9743-c8dc-7003-388a85352325" testName="Writes_Fast" computerName="host" duration="00:00:00.0005000" startTime="2026-12-11T09:54:11.9856458+00:00" endTime="2026-12-11T09:54:12.0308187+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4995013c-46e0-1c75-825b-378474a3766c" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Parses_Header" storage="e:\fixture\powersharp.alpha.tests.dll" id="ba3ad4ef-5fb9-9982-40e2-16f3052cd198">
+      <Execution id="217ee145-06c8-19a9-75f1-7e73d0a554e1" />
+      <TestMethod codeBase="E:\fixture\PowerSharp.Alpha.Tests.dll" adapterTypeName="executor://MSTest.Sdk/4.5.3" className="PowerSharp.Alpha.Tests.Parsing.ReaderTests" name="Parses_Header" />
+    </UnitTest>
+    <UnitTest name="Parses_Slowly" storage="e:\fixture\powersharp.alpha.tests.dll" id="3adf3c22-7039-008f-5d6f-1808d1d68fba">
+      <Execution id="5d7352df-98d3-64c7-8625-06264a2097c5" />
+      <TestMethod codeBase="E:\fixture\PowerSharp.Alpha.Tests.dll" adapterTypeName="executor://MSTest.Sdk/4.5.3" className="PowerSharp.Alpha.Tests.Parsing.ReaderTests" name="Parses_Slowly" />
+    </UnitTest>
+    <UnitTest name="Flaky_Timing" storage="e:\fixture\powersharp.alpha.tests.dll" id="84f09925-fff8-7b95-d1ec-dc4f1ea53cf9">
+      <Execution id="a5c028d0-a487-872f-1cb0-199ca5571673" />
+      <TestMethod codeBase="E:\fixture\PowerSharp.Alpha.Tests.dll" adapterTypeName="executor://MSTest.Sdk/4.5.3" className="PowerSharp.Alpha.Tests.Parsing.ReaderTests" name="Flaky_Timing" />
+    </UnitTest>
+    <UnitTest name="AlwaysFails" storage="e:\fixture\powersharp.alpha.tests.dll" id="8658c6d1-24e5-510b-3ede-6d74b3ab69c5">
+      <Execution id="e9940279-b573-9be3-0ae1-94355c9a4094" />
+      <TestMethod codeBase="E:\fixture\PowerSharp.Alpha.Tests.dll" adapterTypeName="executor://MSTest.Sdk/4.5.3" className="PowerSharp.Alpha.Tests.Parsing.ReaderTests" name="AlwaysFails" />
+    </UnitTest>
+    <UnitTest name="Skipped_Test" storage="e:\fixture\powersharp.alpha.tests.dll" id="a772342b-c766-925e-edad-da9464dcea2d">
+      <Execution id="f1f2b9a7-a2ac-3665-b94a-16dabde36a3d" />
+      <TestMethod codeBase="E:\fixture\PowerSharp.Alpha.Tests.dll" adapterTypeName="executor://MSTest.Sdk/4.5.3" className="PowerSharp.Alpha.Tests.Parsing.ReaderTests" name="Skipped_Test" />
+    </UnitTest>
+    <UnitTest name='Writes_Rows (1,"a")' storage="e:\fixture\powersharp.alpha.tests.dll" id="49eb351a-3b6c-2524-c277-668d2c14dcdd">
+      <Execution id="f2ae7e8e-686e-61ad-ea52-c6e5c9a73e1b" />
+      <TestMethod codeBase="E:\fixture\PowerSharp.Alpha.Tests.dll" adapterTypeName="executor://MSTest.Sdk/4.5.3" className="PowerSharp.Alpha.Tests.Writing.WriterTests" name="Writes_Rows" />
+    </UnitTest>
+    <UnitTest name='Writes_Rows (2,"b")' storage="e:\fixture\powersharp.alpha.tests.dll" id="2325ba58-6d82-a9d8-1045-4ce728ef5fe6">
+      <Execution id="4a19486c-f9e8-8412-d930-0af281bad913" />
+      <TestMethod codeBase="E:\fixture\PowerSharp.Alpha.Tests.dll" adapterTypeName="executor://MSTest.Sdk/4.5.3" className="PowerSharp.Alpha.Tests.Writing.WriterTests" name="Writes_Rows" />
+    </UnitTest>
+    <UnitTest name='Writes_Rows (3,"a&lt;b")' storage="e:\fixture\powersharp.alpha.tests.dll" id="f5d3bfa1-455c-472c-b63a-190e1665d7e4">
+      <Execution id="26150acd-e22b-798f-b48e-6b152670a812" />
+      <TestMethod codeBase="E:\fixture\PowerSharp.Alpha.Tests.dll" adapterTypeName="executor://MSTest.Sdk/4.5.3" className="PowerSharp.Alpha.Tests.Writing.WriterTests" name="Writes_Rows" />
+    </UnitTest>
+    <UnitTest name="Writes_Fast" storage="e:\fixture\powersharp.alpha.tests.dll" id="a30fcbf8-9743-c8dc-7003-388a85352325">
+      <Execution id="4995013c-46e0-1c75-825b-378474a3766c" />
+      <TestMethod codeBase="E:\fixture\PowerSharp.Alpha.Tests.dll" adapterTypeName="executor://MSTest.Sdk/4.5.3" className="PowerSharp.Alpha.Tests.Writing.WriterTests" name="Writes_Fast" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="ba3ad4ef-5fb9-9982-40e2-16f3052cd198" executionId="217ee145-06c8-19a9-75f1-7e73d0a554e1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3adf3c22-7039-008f-5d6f-1808d1d68fba" executionId="5d7352df-98d3-64c7-8625-06264a2097c5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="84f09925-fff8-7b95-d1ec-dc4f1ea53cf9" executionId="a5c028d0-a487-872f-1cb0-199ca5571673" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8658c6d1-24e5-510b-3ede-6d74b3ab69c5" executionId="e9940279-b573-9be3-0ae1-94355c9a4094" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a772342b-c766-925e-edad-da9464dcea2d" executionId="f1f2b9a7-a2ac-3665-b94a-16dabde36a3d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="49eb351a-3b6c-2524-c277-668d2c14dcdd" executionId="f2ae7e8e-686e-61ad-ea52-c6e5c9a73e1b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2325ba58-6d82-a9d8-1045-4ce728ef5fe6" executionId="4a19486c-f9e8-8412-d930-0af281bad913" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f5d3bfa1-455c-472c-b63a-190e1665d7e4" executionId="26150acd-e22b-798f-b48e-6b152670a812" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a30fcbf8-9743-c8dc-7003-388a85352325" executionId="4995013c-46e0-1c75-825b-378474a3766c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="9" executed="8" passed="5" failed="3" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="1" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+  </ResultSummary>
+</TestRun>

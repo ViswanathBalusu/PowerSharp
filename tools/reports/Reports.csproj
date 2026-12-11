@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    powersharp-reports: test reporting of spec 36 section 6 (FR-TST-480). T36.18.01 adds `trx-summary`: TRX files
+    become an HTML summary per suite plus a Markdown job summary. The reader of TRX files and the merge of
+    retry attempts (TestOutcomes.cs) are shared with powersharp-flaky (tools/flaky). T36.18.03 adds the
+    nightly dashboard to this tool. A project rather than a single-file app because the tests of
+    tests/PowerSharp.Tools.Tests reference it. Never packed or published (IsPackable stays false).
+    TargetFramework, LangVersion, Nullable, analyzers and versions come from the repository root.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>powersharp-reports</AssemblyName>
+    <RootNamespace>PowerSharp.Reports</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.Tools.Tests" />
+    <InternalsVisibleTo Include="powersharp-flaky" />
+  </ItemGroup>
+
+</Project>

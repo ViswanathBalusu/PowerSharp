@@ -142,6 +142,15 @@
       "powersharp-corpus": {
         "type": "Project"
       },
+      "powersharp-flaky": {
+        "type": "Project",
+        "dependencies": {
+          "powersharp-reports": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp-reports": {
+        "type": "Project"
+      },
       "powersharp.spectool": {
         "type": "Project"
       },

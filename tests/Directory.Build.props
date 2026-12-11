@@ -48,14 +48,18 @@
     of the test application; arguments given after the double dash of the command line are added to them. Running the test executable
     directly does not apply them.
     Code coverage costs time, so it is a switch: CI (CI=true) and the property PowerSharpCoverage=true add Cobertura output
-    (FR-TST-440, FR-PLT-053); PowerSharpCoverage=false turns it off in CI. A project that sets
+    (FR-TST-440, FR-PLT-053); PowerSharpCoverage=false turns it off in CI. Line and branch coverage are collected
+    for the code under test only: tests/coverage.runsettings (property PowerSharpCoverageSettings, T36.11.01, FR-TST-444)
+    leaves out generated code, samples, test utilities and the test assemblies. Each test project writes its own
+    <Project>.cobertura.xml with one package per instrumented assembly. A project that sets
     TestingPlatformCommandLineArguments itself replaces all of this.
   -->
   <PropertyGroup Condition="'$(PowerSharpProjectKind)' == 'test'">
     <PowerSharpHangDumpTimeout Condition="'$(PowerSharpHangDumpTimeout)' == ''">5m</PowerSharpHangDumpTimeout>
     <PowerSharpCoverage Condition="'$(PowerSharpCoverage)' == '' and '$(CI)' == 'true'">true</PowerSharpCoverage>
     <TestingPlatformCommandLineArguments>--report-trx --crashdump --hangdump --hangdump-timeout $(PowerSharpHangDumpTimeout)</TestingPlatformCommandLineArguments>
-    <TestingPlatformCommandLineArguments Condition="'$(PowerSharpCoverage)' == 'true'">$(TestingPlatformCommandLineArguments) --coverage --coverage-output-format cobertura</TestingPlatformCommandLineArguments>
+    <PowerSharpCoverageSettings Condition="'$(PowerSharpCoverageSettings)' == ''">$(MSBuildThisFileDirectory)coverage.runsettings</PowerSharpCoverageSettings>
+    <TestingPlatformCommandLineArguments Condition="'$(PowerSharpCoverage)' == 'true'">$(TestingPlatformCommandLineArguments) --coverage --coverage-output-format cobertura --coverage-output $(MSBuildProjectName).cobertura.xml --coverage-settings "$(PowerSharpCoverageSettings)"</TestingPlatformCommandLineArguments>
   </PropertyGroup>
 
   <!--
