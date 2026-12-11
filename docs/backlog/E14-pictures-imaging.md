@@ -578,7 +578,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.07.01 — Format detection and content types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-170, FR-IMG-175..176, IR-IMG-002

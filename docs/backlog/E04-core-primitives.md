@@ -212,7 +212,7 @@
 
 #### T04.03.01 — ColorSpec, ColorKind and value records
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T04.01.05, T04.01.04
 - Spec: FR-CORE-130..134, FR-CORE-136, FR-CORE-142
@@ -222,7 +222,7 @@
 
 #### T04.03.02 — Scheme and system color enumerations and token tables
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.01.03
 - Spec: FR-CORE-137, FR-CORE-138, FR-CORE-140
@@ -428,7 +428,7 @@
 
 #### T04.05.08 — Escaped strings, language tags, complex-type attributes and ODF lengths
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T04.05.05, T04.05.06, T04.01.06, T04.02.04
 - Spec: FR-CORE-285..288, SR-CORE-043..046

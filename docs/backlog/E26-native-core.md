@@ -65,7 +65,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.01.03 — Status codes and last_error
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T26.01.02
 - Spec: FR-NAT-023, FR-NAT-032, FR-NAT-033
@@ -95,7 +95,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.01.06 — xtask skeleton
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T26.01.02
 - Spec: FR-NAT-006, FR-NAT-001, FR-NAT-003

@@ -173,7 +173,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.04.01 — ModelNode base and ownership
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T01.01.02
 - Spec: IR-ARC-010

@@ -52,7 +52,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.01.02 — Matrix helpers and integer pixel size
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T04.02.05, T04.02.06
 - Spec: IR-DLS-008
@@ -62,7 +62,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.01.03 — Typed resource IDs and resource tables
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: none
 - Spec: IR-DLS-003, IR-DLS-006
