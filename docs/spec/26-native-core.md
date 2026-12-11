@@ -426,3 +426,4 @@ The native core adds no operations, `DeckView` fields, refs or lint rules: it ch
 6. Whether AVX-512 paths pay off given frequency throttling on some CPUs. E26 decides from gate data.
 7. One package with all RIDs or per-RID packages for size. Proposed: one package until it exceeds 50 MB. Owner decides. Tracked as D-065.
 8. Gate thresholds for Tier 2 and Tier 3 RIDs without dedicated benchmark runners. Proposed: stay opt-in. Lead decides. Tracked as D-119.
+9. How `psr_abi_version()` reports `PS_ABI_MAJOR` and `PS_ABI_MINOR`. The placeholder crate (T02.07.01) returns `(major << 16) | minor`. Proposed: keep that packing and state it in §3.2 and `AbiVersionTests`. E26 decides in S26.01.
