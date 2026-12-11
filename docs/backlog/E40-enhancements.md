@@ -391,7 +391,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.06.03 — Formatting filters
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: review (ISO 4217 minor-unit table written from memory; check against the standard)
 - Estimate: M
 - Depends on: T40.06.02
 - Spec: FR-ENH-046
@@ -401,7 +401,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.06.04 — Truthiness and conditionals
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T40.06.02
 - Spec: FR-ENH-043
