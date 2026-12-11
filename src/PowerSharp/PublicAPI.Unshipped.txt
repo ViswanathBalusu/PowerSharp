@@ -854,6 +854,8 @@ static PowerSharp.Spreadsheet.NumberFormatContext.Default.get -> PowerSharp.Spre
 static PowerSharp.Spreadsheet.NumberFormatContext.operator !=(PowerSharp.Spreadsheet.NumberFormatContext? left, PowerSharp.Spreadsheet.NumberFormatContext? right) -> bool
 static PowerSharp.Spreadsheet.NumberFormatContext.operator ==(PowerSharp.Spreadsheet.NumberFormatContext? left, PowerSharp.Spreadsheet.NumberFormatContext? right) -> bool
 static PowerSharp.Spreadsheet.NumberFormatCulture.FromCultureInfo(System.Globalization.CultureInfo! culture) -> PowerSharp.Spreadsheet.NumberFormatCulture!
+static PowerSharp.Spreadsheet.NumberFormatCulture.FromLanguageTag(string! languageTag) -> PowerSharp.Spreadsheet.NumberFormatCulture!
+static PowerSharp.Spreadsheet.NumberFormatCulture.FromLcid(int lcid) -> PowerSharp.Spreadsheet.NumberFormatCulture!
 static PowerSharp.Spreadsheet.NumberFormatCulture.Invariant.get -> PowerSharp.Spreadsheet.NumberFormatCulture!
 static PowerSharp.Spreadsheet.NumberFormatCulture.operator !=(PowerSharp.Spreadsheet.NumberFormatCulture? left, PowerSharp.Spreadsheet.NumberFormatCulture? right) -> bool
 static PowerSharp.Spreadsheet.NumberFormatCulture.operator ==(PowerSharp.Spreadsheet.NumberFormatCulture? left, PowerSharp.Spreadsheet.NumberFormatCulture? right) -> bool

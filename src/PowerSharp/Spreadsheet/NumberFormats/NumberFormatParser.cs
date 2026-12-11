@@ -487,20 +487,20 @@ internal static class NumberFormatParser
         string rest = content.Substring(1);
         if (string.Equals(rest, "-x-sysdate", StringComparison.OrdinalIgnoreCase))
         {
-            tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Locale, -1, string.Empty, 'D'));
+            tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Locale, -1, string.Empty, LocaleTags.LongDateMarker));
             return;
         }
 
         if (string.Equals(rest, "-x-systime", StringComparison.OrdinalIgnoreCase))
         {
-            tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Locale, -1, string.Empty, 'T'));
+            tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Locale, -1, string.Empty, LocaleTags.LongTimeMarker));
             return;
         }
 
         int dash = rest.LastIndexOf('-');
         if (dash >= 0 && TryParseHex(rest, dash + 1, out int lcid))
         {
-            char system = lcid == 0xF800 ? 'D' : lcid == 0xF400 ? 'T' : '\0';
+            char system = (lcid & 0xFFFF) == LocaleTags.SystemLongDate ? LocaleTags.LongDateMarker : (lcid & 0xFFFF) == LocaleTags.SystemLongTime ? LocaleTags.LongTimeMarker : '\0';
             tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Locale, lcid, rest.Substring(0, dash), system));
             return;
         }

@@ -13,3 +13,6 @@
 
 # Pinned UCD data files: byte-exact, so the SHA-256 of eng/unicode/versions.json holds on every checkout
 eng/unicode/*/*.txt -text
+
+# Pinned CLDR data files: byte-exact, so the SHA-256 values of eng/cldr/versions.json hold on every checkout
+eng/cldr/*/** -text

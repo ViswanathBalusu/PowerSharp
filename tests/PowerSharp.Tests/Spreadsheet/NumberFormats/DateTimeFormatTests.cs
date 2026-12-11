@@ -50,24 +50,22 @@ public sealed class DateTimeFormatTests
     [Requirement("TR-CHM-013")]
     public void CorpusPairs_GiveTheTextOfExcel()
     {
-        // The pairs with a locale tag for another language than en-US need the name tables of T16.24.07 and the tag selection of
-        // T16.24.08: locale.tsv has six of them, [$-407], [$-40C] and [$-C0A] with mmmm and dddd, which are left to those tasks.
+        // locale.tsv has eight date pairs: [$-409] and the six of [$-407], [$-40C] and [$-C0A] with mmmm and dddd, whose names the
+        // LCID tags select from the culture tables of T16.24.08 (the context culture of the pairs is Invariant).
         var perFile = new SortedDictionary<string, int>(StringComparer.Ordinal);
         var dates = FormatPairs.LoadAll().Where(p => PairFormatting.HasSection(p, NumberFormatSectionKind.DateTime)).ToList();
-        var covered = dates.Where(p => !p.Code.StartsWith("[$-", StringComparison.Ordinal) || p.Code.StartsWith("[$-409]", StringComparison.Ordinal)).ToList();
-        List<string> failures = PairFormatting.Run(covered, perFile);
+        List<string> failures = PairFormatting.Run(dates, perFile);
         foreach ((string file, int count) in perFile)
         {
             TestContext.WriteLine(file + ": " + count.ToString(CultureInfo.InvariantCulture) + " pairs run");
         }
 
         Assert.IsEmpty(failures, string.Join(Environment.NewLine, failures));
-        Assert.AreEqual(6, dates.Count - covered.Count);
         Assert.AreEqual(1, perFile["colors.tsv"]);
         Assert.AreEqual(83, perFile["dates-1900.tsv"]);
         Assert.AreEqual(21, perFile["dates-1904.tsv"]);
         Assert.AreEqual(24, perFile["elapsed.tsv"]);
-        Assert.AreEqual(2, perFile["locale.tsv"]);
+        Assert.AreEqual(8, perFile["locale.tsv"]);
     }
 
     // ---- Dates derived by hand from sections 6.13.9 and 6.14 ----

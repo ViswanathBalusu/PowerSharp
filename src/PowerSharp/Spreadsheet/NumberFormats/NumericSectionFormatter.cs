@@ -47,12 +47,13 @@ internal static class NumericSectionFormatter
                 WriteSign(negative, ref writer);
                 FractionFormatter.Write(section, magnitude, context, ref writer);
                 break;
-            case NumberFormatSectionKind.DateTime when !DateTimeSectionFormatter.UsesSystemTag(section):
+            case NumberFormatSectionKind.DateTime:
                 // The caller has checked DateTimeSectionFormatter.Accepts: a serial that the section cannot show never gets here.
+                // The writer expands the system date and time tags ([$-F800], [$-F400]) and selects the names of an LCID tag.
                 DateTimeSectionFormatter.Write(section, magnitude, context, ref writer);
                 break;
             default:
-                // A section with a system date or time tag ([$-F800], [$-F400]) shows as General until T16.24.08 expands the tag.
+                // Every kind has a case above; the General text is the defensive answer to a kind added later.
                 WriteSign(negative, ref writer);
                 WriteGeneral(magnitude, negative: false, context, ref writer);
                 break;

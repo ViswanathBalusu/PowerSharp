@@ -1983,7 +1983,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.24.08 — Locale tags and culture tables
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Priority: P1
 - Depends on: T16.24.07

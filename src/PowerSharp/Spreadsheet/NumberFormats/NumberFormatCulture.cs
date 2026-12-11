@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Threading;
 
 namespace PowerSharp.Spreadsheet;
 
@@ -37,6 +38,7 @@ public sealed record NumberFormatCulture
     private string _groupSeparator = ",";
     private IReadOnlyList<string> _monthNames = s_monthNames;
     private IReadOnlyList<string> _abbreviatedMonthNames = s_abbreviatedMonthNames;
+    private IReadOnlyList<string>? _genitiveMonthNames;
     private IReadOnlyList<string> _dayNames = s_dayNames;
     private IReadOnlyList<string> _abbreviatedDayNames = s_abbreviatedDayNames;
     private string _amDesignator = "AM";
@@ -50,6 +52,10 @@ public sealed record NumberFormatCulture
     // The merged view of BuiltInCodes. It depends on the symbol and the short date pattern, so a copy made by a with expression starts without it.
     private ReadOnlyDictionary<int, string>? _builtInCodes;
 
+    // The first section of the long date and long time patterns, parsed on first use for the system tags [$-F800] and [$-F400]. A copy starts without them.
+    private NumberFormatSection? _longDateSection;
+    private NumberFormatSection? _longTimeSection;
+
     /// <summary>Initializes a new instance of the <see cref="NumberFormatCulture"/> class with the en-US conventions of <see cref="Invariant"/>.</summary>
     public NumberFormatCulture()
     {
@@ -62,6 +68,7 @@ public sealed record NumberFormatCulture
         _groupSeparator = original._groupSeparator;
         _monthNames = original._monthNames;
         _abbreviatedMonthNames = original._abbreviatedMonthNames;
+        _genitiveMonthNames = original._genitiveMonthNames;
         _dayNames = original._dayNames;
         _abbreviatedDayNames = original._abbreviatedDayNames;
         _amDesignator = original._amDesignator;
@@ -107,6 +114,18 @@ public sealed record NumberFormatCulture
     {
         get => _monthNames;
         init => _monthNames = Copy(value, 12);
+    }
+
+    /// <summary>
+    /// Gets the 12 full month names that <c>mmmm</c> shows in a section with a numeric day (<c>d</c> or <c>dd</c>), or <see langword="null"/> when the language has no such
+    /// forms and <see cref="MonthNames"/> serves all sections. The tables of cs, fi, pl, ru and uk have them (<c>15 марта 2023</c>, but <c>март</c> alone), as .NET and
+    /// Windows long dates do. The default is <see langword="null"/>. A value is copied.
+    /// </summary>
+    /// <exception cref="ArgumentException">The value does not have 12 names.</exception>
+    internal IReadOnlyList<string>? GenitiveMonthNames
+    {
+        get => _genitiveMonthNames;
+        init => _genitiveMonthNames = value is null ? null : Copy(value, 12);
     }
 
     /// <summary>Gets the 12 abbreviated month names, January first, for <c>mmm</c>. The default is <c>Jan</c> to <c>Dec</c>. A value is copied.</summary>
@@ -261,6 +280,33 @@ public sealed record NumberFormatCulture
             dates.TimeSeparator));
     }
 
+    /// <summary>
+    /// Gets the culture table of a language tag: the separators, month and day names, AM and PM designators, currency symbol, short and long date patterns and
+    /// culture codes of built-in formats of the language, compiled into the assembly from Unicode CLDR data (spec 16 section 6.13.12, FR-CHM-372). The tables do not
+    /// read ICU, NLS or the host culture, so they also work with <c>InvariantGlobalization</c>. The languages are those of the LCID table: en-US, en-GB, de-DE, fr-FR,
+    /// es-ES, it-IT, pt-BR, pt-PT, nl-NL, sv-SE, fi-FI, pl-PL, cs-CZ, ru-RU, uk-UA, tr-TR, ja-JP, zh-CN, zh-TW, ko-KR, da-DK and nb-NO. The result is shared and immutable.
+    /// </summary>
+    /// <param name="languageTag">
+    /// A tag of the table, compared without regard to case. A bare language subtag stands for its listed region (<c>de</c> is <c>de-DE</c>, <c>en</c> is <c>en-US</c>,
+    /// <c>pt</c> is <c>pt-BR</c>, <c>zh</c> is <c>zh-CN</c>, <c>no</c> is <c>nb-NO</c>), and <c>zh-Hans</c> and <c>zh-Hant</c> stand for <c>zh-CN</c> and <c>zh-TW</c>.
+    /// </param>
+    /// <returns>The table of the language, or <see cref="Invariant"/> for any other tag.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="languageTag"/> is <see langword="null"/>.</exception>
+    public static NumberFormatCulture FromLanguageTag(string languageTag)
+    {
+        return LocaleTags.FromLanguageTag(languageTag);
+    }
+
+    /// <summary>
+    /// Gets the culture table of a Windows language code identifier ([MS-LCID]), as <see cref="FromLanguageTag"/> does for a tag (spec 16 section 6.13.12, FR-CHM-372).
+    /// The bits above the low 16 select calendars, number systems and sort orders and are ignored.
+    /// </summary>
+    /// <param name="lcid">The LCID, for example <c>0x0407</c> for de-DE.</param>
+    /// <returns>The table of the language, or <see cref="Invariant"/> when the LCID is not in the table.</returns>
+    public static NumberFormatCulture FromLcid(int lcid)
+    {
+        return LocaleTags.FromLcid(lcid);
+    }
     /// <summary>Determines whether another culture has the same conventions. Names and codes are compared by value.</summary>
     /// <param name="other">The other culture.</param>
     /// <returns><see langword="true"/> when all members are equal.</returns>
@@ -285,6 +331,7 @@ public sealed record NumberFormatCulture
             && string.Equals(_longDatePattern, other._longDatePattern, StringComparison.Ordinal)
             && string.Equals(_longTimePattern, other._longTimePattern, StringComparison.Ordinal)
             && ListEquals(_monthNames, other._monthNames)
+            && (_genitiveMonthNames is null ? other._genitiveMonthNames is null : other._genitiveMonthNames is not null && ListEquals(_genitiveMonthNames, other._genitiveMonthNames))
             && ListEquals(_abbreviatedMonthNames, other._abbreviatedMonthNames)
             && ListEquals(_dayNames, other._dayNames)
             && ListEquals(_abbreviatedDayNames, other._abbreviatedDayNames)
@@ -305,6 +352,10 @@ public sealed record NumberFormatCulture
         hash.Add(_longDatePattern, StringComparer.Ordinal);
         hash.Add(_longTimePattern, StringComparer.Ordinal);
         AddList(ref hash, _monthNames);
+        if (_genitiveMonthNames is not null)
+        {
+            AddList(ref hash, _genitiveMonthNames);
+        }
         AddList(ref hash, _abbreviatedMonthNames);
         AddList(ref hash, _dayNames);
         AddList(ref hash, _abbreviatedDayNames);
@@ -346,6 +397,17 @@ public sealed record NumberFormatCulture
         return CulturePatternConverter.IsCurrencyId(id) ? CulturePatternConverter.DefaultCurrencyCode(id, _currencySymbol) : null;
     }
 
+    /// <summary>Gets the section that the system date tags <c>[$-F800]</c> and <c>[$-x-sysdate]</c> stand for: the first section of <see cref="LongDatePattern"/> (a pattern that is not a plain date and time section gives the default long date).</summary>
+    internal NumberFormatSection GetLongDateSection()
+    {
+        return _longDateSection ?? Interlocked.CompareExchange(ref _longDateSection, ParseSystemSection(_longDatePattern, "dddd, mmmm d, yyyy"), null) ?? _longDateSection!;
+    }
+
+    /// <summary>Gets the section that the system time tags <c>[$-F400]</c> and <c>[$-x-systime]</c> stand for: the first section of <see cref="LongTimePattern"/> (a pattern that is not a plain date and time section gives the default long time).</summary>
+    internal NumberFormatSection GetLongTimeSection()
+    {
+        return _longTimeSection ?? Interlocked.CompareExchange(ref _longTimeSection, ParseSystemSection(_longTimePattern, "h:mm:ss AM/PM"), null) ?? _longTimeSection!;
+    }
     /// <summary>Creates a culture from the plain data of a .NET culture. It is <see cref="FromCultureInfo"/> without the read of a <see cref="CultureInfo"/>.</summary>
     internal static NumberFormatCulture FromData(DotNetCultureData data)
     {
@@ -383,6 +445,17 @@ public sealed record NumberFormatCulture
         };
     }
 
+    private static NumberFormatSection ParseSystemSection(string pattern, string fallback)
+    {
+        var code = NumberFormatCode.Parse(pattern);
+        NumberFormatSection section = code.Sections[0];
+        if (code.Errors.Count == 0 && section.Kind == NumberFormatSectionKind.DateTime && !DateTimeSectionFormatter.UsesSystemTag(section))
+        {
+            return section;
+        }
+
+        return NumberFormatCode.Parse(fallback).Sections[0];
+    }
     private static string[] FirstTwelve(IReadOnlyList<string> names)
     {
         // The 13th entry of a .NET month-name array is empty, and calendars of 13 months are not supported.

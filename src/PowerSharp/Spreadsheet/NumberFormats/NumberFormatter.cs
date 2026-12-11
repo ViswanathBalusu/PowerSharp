@@ -191,7 +191,7 @@ public static class NumberFormatter
             return;
         }
 
-        if (section.Kind == NumberFormatSectionKind.DateTime && !DateTimeSectionFormatter.Accepts(section, value, context.DateSystem))
+        if (section.Kind == NumberFormatSectionKind.DateTime && !DateTimeSectionFormatter.Accepts(section, value, context))
         {
             // A serial below 0 or outside the date system (section 6.13.9, step 1) shows as General, like a value that no section accepts.
             NumericSectionFormatter.WriteGeneral(Math.Abs(value), value < 0, context, ref writer);

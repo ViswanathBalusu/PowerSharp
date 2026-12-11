@@ -62,6 +62,51 @@ authorization of the copyright holder.
 
 The year range follows the data files in use. `tools/UnicodeGen` (FR-LYT-100) checks it against the header of the pinned files, so the line above is corrected when the Unicode version is bumped.
 
+### Unicode CLDR locale data
+
+Used by: the culture tables of the number-format engine (`src/PowerSharp/Spreadsheet/NumberFormats/CultureTables.Data.cs`, spec 16 section 6.13.12, FR-CHM-372, T16.24.08): the month and day names, AM and PM designators, number separators, currency symbols and patterns, and short date, long date and long time patterns of 22 languages (en-US, en-GB, de-DE, fr-FR, es-ES, it-IT, pt-BR, pt-PT, nl-NL, sv-SE, fi-FI, pl-PL, cs-CZ, ru-RU, uk-UA, tr-TR, ja-JP, zh-CN, zh-TW, ko-KR, da-DK, nb-NO). The tables are compiled into `PowerSharp` by `tools/CldrGen` from the Unicode CLDR 49.0.0 JSON files (`cldr-dates-full`, `cldr-numbers-full` and `cldr-core`, https://github.com/unicode-org/cldr-json/tree/49.0.0), which are pinned with their SHA-256 in `eng/cldr/versions.json` and committed under `eng/cldr/49.0.0/`. The generator selects and reshapes the values (stand-alone month and day names, the genitive month names of cs, fi, pl, ru and uk, four-digit years in short dates, patterns in .NET syntax); it does not change them. The tables are read from the assembly: no culture data of the operating system is used.
+
+License: Unicode License v3 (SPDX `Unicode-3.0`). Copyright © 2001–2026 Unicode, Inc. The CLDR repository states that its other content, which includes these data files, is released under this license; the text below is that of the `LICENSE` file of `cldr-core` 49.0.0 (pinned as `eng/cldr/49.0.0/LICENSE`).
+
+```text
+UNICODE LICENSE V3
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
+
+SPDX-License-Identifier: Unicode-3.0
+```
 ### ECMA-376 preset shape and preset text warp definitions
 
 Used by: the preset geometry engine (spec 09, FR-SHP-080, FR-SHP-091): the 187 shapes of `presetShapeDefinitions.xml` and the 41 text warps of `presetTextWarpDefinitions.xml`, electronic attachments of ECMA-376, 5th edition (2016), Part 1, generated into the preset tables of `PowerSharp`.

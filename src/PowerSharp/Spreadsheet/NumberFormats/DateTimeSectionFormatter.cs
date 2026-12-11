@@ -13,8 +13,9 @@ namespace PowerSharp.Spreadsheet;
 /// come from <see cref="NumberFormatCulture"/>. Nothing allocates and nothing reads the host culture or time zone.
 /// </summary>
 /// <remarks>
-/// The locale tags <c>[$-409]</c> and the like have no effect here: the names come from the culture of the context (T16.24.08 selects
-/// them by LCID and expands the system tags <c>[$-F800]</c> and <c>[$-F400]</c>; a section with a system tag shows as General until then).
+/// The locale tags <c>[$-407]</c> and <c>[$€-407]</c> select the month and day names and the AM and PM designators by LCID (<see cref="LocaleTags.NamesCulture"/>);
+/// separators stay those of the context. The system tags <c>[$-F800]</c>, <c>[$-F400]</c>, <c>[$-x-sysdate]</c> and <c>[$-x-systime]</c> replace the rest of
+/// their section with the long date or long time pattern of the context culture (spec 16 section 6.13.12, rule 6; <see cref="Resolve"/>).
 /// A section with elapsed tokens and without calendar tokens accepts serials below 10^18; one with calendar tokens accepts only the
 /// serials of the date system.
 /// </remarks>
@@ -24,7 +25,7 @@ internal static class DateTimeSectionFormatter
     private const int SecondsPerDay = 86_400;
     private const int MaxFractionDigits = 9;
 
-    /// <summary>Tells whether a section holds a system date or time tag, which T16.24.08 expands.</summary>
+    /// <summary>Tells whether a section holds a system date or time tag, which <see cref="Resolve"/> expands.</summary>
     /// <param name="section">The section.</param>
     /// <returns><see langword="true"/> for <c>[$-F800]</c>, <c>[$-F400]</c>, <c>[$-x-sysdate]</c> and <c>[$-x-systime]</c>.</returns>
     public static bool UsesSystemTag(NumberFormatSection section)
@@ -41,14 +42,49 @@ internal static class DateTimeSectionFormatter
     }
 
     /// <summary>
+    /// Replaces the rest of a section, from its first system date or time tag, with the long date or long time pattern of the culture
+    /// (section 6.13.12, rule 6). The tokens before the tag stay, so a literal or an LCID tag in front of it still applies. A section without
+    /// a system tag is returned as it is.
+    /// </summary>
+    /// <param name="section">The date and time section.</param>
+    /// <param name="culture">The culture of the context.</param>
+    /// <returns>The section that formats the serial.</returns>
+    public static NumberFormatSection Resolve(NumberFormatSection section, NumberFormatCulture culture)
+    {
+        ReadOnlySpan<NumberFormatToken> tokens = section.Tokens;
+        for (int i = 0; i < tokens.Length; i++)
+        {
+            NumberFormatToken token = tokens[i];
+            if (token.Kind != NumberFormatTokenKind.Locale || token.Char == '\0')
+            {
+                continue;
+            }
+
+            NumberFormatSection expansion = token.Char == LocaleTags.LongDateMarker ? culture.GetLongDateSection() : culture.GetLongTimeSection();
+            if (i == 0)
+            {
+                return expansion;
+            }
+
+            ReadOnlySpan<NumberFormatToken> pattern = expansion.Tokens;
+            var combined = new NumberFormatToken[i + pattern.Length];
+            tokens[..i].CopyTo(combined);
+            pattern.CopyTo(combined.AsSpan(i));
+            return new NumberFormatSection(section.Text, combined, section.ColorNumber, section.Condition);
+        }
+
+        return section;
+    }
+
+    /// <summary>
     /// Tells whether the section can show a serial (section 6.13.9, step 1): the serial is 0 or more and below the limit of the date
     /// system. A section with elapsed tokens and no calendar tokens accepts any serial of 0 or more below 10^18.
     /// </summary>
     /// <param name="section">The date and time section.</param>
     /// <param name="serial">The serial, which is finite.</param>
-    /// <param name="system">The date system of the context.</param>
+    /// <param name="context">The context: the date system, and the culture whose long patterns the system tags expand to.</param>
     /// <returns><see langword="false"/> when the value shows as <c>General</c> with <c>Overflow</c> set.</returns>
-    public static bool Accepts(NumberFormatSection section, double serial, DateSystem system)
+    public static bool Accepts(NumberFormatSection section, double serial, NumberFormatContext context)
     {
         // The negated form rejects NaN; a negative zero compares as zero.
         if (!(serial >= 0))
@@ -56,13 +92,8 @@ internal static class DateTimeSectionFormatter
             return false;
         }
 
-        if (UsesSystemTag(section))
-        {
-            return true;
-        }
-
-        var plan = Plan.Scan(section);
-        return plan.HasElapsed && !plan.HasCalendar ? serial < ElapsedLimit : serial < DateSerial.GetSerialLimit(system);
+        var plan = Plan.Scan(Resolve(section, context.Culture));
+        return plan.HasElapsed && !plan.HasCalendar ? serial < ElapsedLimit : serial < DateSerial.GetSerialLimit(context.DateSystem);
     }
 
     /// <summary>Writes a serial that <see cref="Accepts"/> has accepted.</summary>
@@ -72,6 +103,9 @@ internal static class DateTimeSectionFormatter
     /// <param name="writer">The destination.</param>
     public static void Write(NumberFormatSection section, double serial, NumberFormatContext context, ref CharWriter writer)
     {
+        NumberFormatCulture culture = context.Culture;
+        NumberFormatCulture names = LocaleTags.NamesCulture(section, culture);
+        section = Resolve(section, culture);
         ReadOnlySpan<NumberFormatToken> tokens = section.Tokens;
         var plan = Plan.Scan(section);
         int digitsAfterPoint = plan.FractionDigits;
@@ -110,7 +144,6 @@ internal static class DateTimeSectionFormatter
             DateSerial.TryGetWeekday(day, context.DateSystem, out weekday);
         }
 
-        NumberFormatCulture culture = context.Culture;
         bool twelveHour = section.Has12HourDesignator;
         for (int i = 0; i < tokens.Length; i++)
         {
@@ -130,10 +163,10 @@ internal static class DateTimeSectionFormatter
 
                     break;
                 case NumberFormatTokenKind.Month:
-                    WriteMonth(token.Count, month, culture, ref writer);
+                    WriteMonth(token.Count, month, plan.HasNumericDay, names, ref writer);
                     break;
                 case NumberFormatTokenKind.Day:
-                    WriteDay(token.Count, dayOfMonth, weekday, culture, ref writer);
+                    WriteDay(token.Count, dayOfMonth, weekday, names, ref writer);
                     break;
                 case NumberFormatTokenKind.Hour:
                     {
@@ -159,7 +192,7 @@ internal static class DateTimeSectionFormatter
                     WriteFraction(fraction, digitsAfterPoint, Math.Min(token.Count, MaxFractionDigits), ref writer);
                     break;
                 case NumberFormatTokenKind.AmPm:
-                    WriteDesignator(token, secondOfDay < 43_200, culture, ref writer);
+                    WriteDesignator(token, secondOfDay < 43_200, names, ref writer);
                     break;
                 case NumberFormatTokenKind.Elapsed:
                     {
@@ -210,7 +243,7 @@ internal static class DateTimeSectionFormatter
         DecimalMath.WriteNumber((uint)value, minimumDigits, ref writer);
     }
 
-    private static void WriteMonth(int letters, int month, NumberFormatCulture culture, ref CharWriter writer)
+    private static void WriteMonth(int letters, int month, bool numericDay, NumberFormatCulture culture, ref CharWriter writer)
     {
         switch (letters)
         {
@@ -224,16 +257,22 @@ internal static class DateTimeSectionFormatter
             case 5:
                 {
                     // The first letter of the full name; a name that starts with a surrogate pair gives the pair.
-                    string name = culture.MonthNames[month - 1];
+                    string name = FullMonthName(culture, month, numericDay);
                     int length = name.Length > 1 && char.IsHighSurrogate(name[0]) ? 2 : Math.Min(1, name.Length);
                     writer.Write(name.AsSpan(0, length));
                     break;
                 }
 
             default:
-                writer.Write(culture.MonthNames[month - 1]);
+                writer.Write(FullMonthName(culture, month, numericDay));
                 break;
         }
+    }
+
+    /// <summary>The full month name: the form of a date with a numeric day (the genitive of ru, pl, cs, uk and fi) in a section that has one, and the stand-alone name otherwise.</summary>
+    private static string FullMonthName(NumberFormatCulture culture, int month, bool numericDay)
+    {
+        return numericDay && culture.GenitiveMonthNames is { } genitive ? genitive[month - 1] : culture.MonthNames[month - 1];
     }
 
     private static void WriteDay(int letters, int dayOfMonth, int weekday, NumberFormatCulture culture, ref CharWriter writer)
@@ -291,11 +330,12 @@ internal static class DateTimeSectionFormatter
     /// <summary>What a pass over the tokens of a section tells: the displayed precision and the parts it needs.</summary>
     private readonly struct Plan
     {
-        private Plan(int fractionDigits, bool hasElapsed, bool hasCalendar)
+        private Plan(int fractionDigits, bool hasElapsed, bool hasCalendar, bool hasNumericDay)
         {
             FractionDigits = fractionDigits;
             HasElapsed = hasElapsed;
             HasCalendar = hasCalendar;
+            HasNumericDay = hasNumericDay;
         }
 
         /// <summary>Gets the greatest number of fractional-second digits any token shows: the section is rounded to that unit.</summary>
@@ -303,6 +343,9 @@ internal static class DateTimeSectionFormatter
 
         /// <summary>Gets a value indicating whether the section has an elapsed token.</summary>
         public bool HasElapsed { get; }
+
+        /// <summary>Gets a value indicating whether the section has a day token of one or two letters (the day of the month as a number).</summary>
+        public bool HasNumericDay { get; }
 
         /// <summary>Gets a value indicating whether the section has a year, month or day token, which needs the calendar day.</summary>
         public bool HasCalendar { get; }
@@ -312,6 +355,7 @@ internal static class DateTimeSectionFormatter
             int fractionDigits = 0;
             bool hasElapsed = false;
             bool hasCalendar = false;
+            bool hasNumericDay = false;
             foreach (NumberFormatToken token in section.Tokens)
             {
                 switch (token.Kind)
@@ -322,9 +366,12 @@ internal static class DateTimeSectionFormatter
                     case NumberFormatTokenKind.Elapsed:
                         hasElapsed = true;
                         break;
+                    case NumberFormatTokenKind.Day:
+                        hasCalendar = true;
+                        hasNumericDay |= token.Count <= 2;
+                        break;
                     case NumberFormatTokenKind.Year:
                     case NumberFormatTokenKind.Month:
-                    case NumberFormatTokenKind.Day:
                         hasCalendar = true;
                         break;
                     default:
@@ -332,7 +379,7 @@ internal static class DateTimeSectionFormatter
                 }
             }
 
-            return new Plan(fractionDigits, hasElapsed, hasCalendar);
+            return new Plan(fractionDigits, hasElapsed, hasCalendar, hasNumericDay);
         }
     }
 }
