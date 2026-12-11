@@ -1502,7 +1502,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.21.05 — Encoder
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T14.21.03
 - Spec: FR-IMG-351
