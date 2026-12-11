@@ -35,9 +35,9 @@ public static class FormatDetector
     public const int MaxPrefixBytes = 64 * 1024;
 
     // The classifiers of the containers, in no particular order (each takes one container kind). The ZIP, CFB and XML classifiers of
-    // T06.06.02 to T06.06.04 are listed here (the XML classifier is); without one, the container falls back to the generic format
+    // T06.06.02 to T06.06.04 are listed here (the XML and CFB classifiers are); without one, the container falls back to the generic format
     // (OtherZip, OtherCfb) or Unknown.
-    private static readonly IContainerClassifier[] s_classifiers = [new XmlClassifier()];
+    private static readonly IContainerClassifier[] s_classifiers = [new XmlClassifier(), new CfbClassifier()];
 
 #pragma warning disable RS0026 // Both overloads are new and differ in the type of the first argument; the optional parameters are by spec 06 section 3.6.
 

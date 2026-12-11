@@ -386,7 +386,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.04.05 — Storage API
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T06.04.04
 - Spec: FR-PKG-341, FR-PKG-364
@@ -511,7 +511,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.06.03 — CFB-based classification
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T06.06.01, T06.04.04
 - Spec: FR-PKG-406

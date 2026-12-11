@@ -31,6 +31,9 @@ internal sealed class DetectionContext
     /// <summary>Gets the sniffed prefix: the first bytes of the input, at most 64 KiB (FR-PKG-401).</summary>
     internal ReadOnlySpan<byte> Prefix => _buffer.AsSpan(0, _length);
 
+    /// <summary>Gets the sniffed prefix as memory, for a classifier that keeps it while it reads further (the span cannot be kept).</summary>
+    internal ReadOnlyMemory<byte> PrefixMemory => _buffer.AsMemory(0, _length);
+
     /// <summary>
     /// Gets the input when it can seek, so that a classifier can read a directory structure (the ZIP central directory, the CFB
     /// directory) of at most 1 MiB; <see langword="null"/> for an input that cannot seek and for a span. A classifier may move the position;

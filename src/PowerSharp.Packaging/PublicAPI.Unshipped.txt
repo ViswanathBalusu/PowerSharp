@@ -200,3 +200,35 @@ PowerSharp.Packaging.Zip.RawZipEntry.IsCrcVerified.get -> bool
 PowerSharp.Packaging.Zip.RawZipEntry.Method.get -> ushort
 PowerSharp.Packaging.Zip.RawZipEntry.Name.get -> string!
 PowerSharp.Packaging.Zip.RawZipEntry.UncompressedSize.get -> long
+PowerSharp.Packaging.Cfb.CfbEntry
+PowerSharp.Packaging.Cfb.CfbEntry.ClassId.get -> System.Guid
+PowerSharp.Packaging.Cfb.CfbEntry.ClassId.set -> void
+PowerSharp.Packaging.Cfb.CfbEntry.CreationTimeUtc.get -> System.DateTime?
+PowerSharp.Packaging.Cfb.CfbEntry.CreationTimeUtc.set -> void
+PowerSharp.Packaging.Cfb.CfbEntry.ModifiedTimeUtc.get -> System.DateTime?
+PowerSharp.Packaging.Cfb.CfbEntry.ModifiedTimeUtc.set -> void
+PowerSharp.Packaging.Cfb.CfbEntry.Name.get -> string!
+PowerSharp.Packaging.Cfb.CfbEntry.StateBits.get -> uint
+PowerSharp.Packaging.Cfb.CfbEntry.StateBits.set -> void
+PowerSharp.Packaging.Cfb.CfbStorage
+PowerSharp.Packaging.Cfb.CfbStorage.AddStorage(string! name) -> PowerSharp.Packaging.Cfb.CfbStorage!
+PowerSharp.Packaging.Cfb.CfbStorage.AddStream(string! name) -> PowerSharp.Packaging.Cfb.CfbStreamEntry!
+PowerSharp.Packaging.Cfb.CfbStorage.Entries.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Cfb.CfbEntry!>!
+PowerSharp.Packaging.Cfb.CfbStorage.GetStorage(string! name) -> PowerSharp.Packaging.Cfb.CfbStorage?
+PowerSharp.Packaging.Cfb.CfbStorage.GetStream(string! name) -> PowerSharp.Packaging.Cfb.CfbStreamEntry?
+PowerSharp.Packaging.Cfb.CfbStorage.Remove(string! name) -> bool
+PowerSharp.Packaging.Cfb.CfbStreamEntry
+PowerSharp.Packaging.Cfb.CfbStreamEntry.Length.get -> long
+PowerSharp.Packaging.Cfb.CfbStreamEntry.OpenRead() -> System.IO.Stream!
+PowerSharp.Packaging.Cfb.CfbStreamEntry.SetContent(PowerSharp.Primitives.Blobs.BlobId blob, PowerSharp.Primitives.Blobs.BlobStore! store) -> void
+PowerSharp.Packaging.Cfb.CfbStreamEntry.SetContent(PowerSharp.Primitives.Blobs.IBlobSource! source) -> void
+PowerSharp.Packaging.Cfb.CfbStreamEntry.SetContent(System.ReadOnlyMemory<byte> content) -> void
+PowerSharp.Packaging.Cfb.CfbVersion
+PowerSharp.Packaging.Cfb.CfbVersion.V3 = 3 -> PowerSharp.Packaging.Cfb.CfbVersion
+PowerSharp.Packaging.Cfb.CfbVersion.V4 = 4 -> PowerSharp.Packaging.Cfb.CfbVersion
+PowerSharp.Packaging.Cfb.CompoundFile
+PowerSharp.Packaging.Cfb.CompoundFile.Dispose() -> void
+PowerSharp.Packaging.Cfb.CompoundFile.Root.get -> PowerSharp.Packaging.Cfb.CfbStorage!
+PowerSharp.Packaging.Cfb.CompoundFile.Version.get -> PowerSharp.Packaging.Cfb.CfbVersion
+static PowerSharp.Packaging.Cfb.CompoundFile.Create(PowerSharp.Packaging.Cfb.CfbVersion version = PowerSharp.Packaging.Cfb.CfbVersion.V3) -> PowerSharp.Packaging.Cfb.CompoundFile!
+static PowerSharp.Packaging.Cfb.CompoundFile.Open(System.IO.Stream! seekableSource, PowerSharp.Primitives.Operations.OperationScope! scope) -> PowerSharp.Packaging.Cfb.CompoundFile!
