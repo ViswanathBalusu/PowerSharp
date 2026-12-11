@@ -273,7 +273,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.03.07 — Automated dependency updates
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: XS
 - Depends on: T02.02.06
 - Spec: FR-PLT-058
