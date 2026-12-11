@@ -2497,11 +2497,11 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.37.02 — Markdown fuzz target
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: todo
 - Estimate: S
-- Depends on: T40.10.06
+- Depends on: T40.10.06, T40.11.06
 - Spec: FR-ENH-401
-- Files: fuzz/PowerSharp.Fuzz.Markdown/MarkdownTarget.cs, fuzz/PowerSharp.Fuzz.Markdown/seeds/
+- Files: fuzz/PowerSharp.Fuzz/Targets/MarkdownTargets.cs, fuzz/seeds/markdown/
 - Done when: A target parses and imports arbitrary input, accepting only success, a `PSA4004` result or `ResourceLimitExceededException`; seeds are the spec examples and pathological cases.
 - Tests: tests/PowerSharp.Import.Markdown.Tests/FuzzSmokeTests.cs runs 10,000 mutations in under 60 s.
 

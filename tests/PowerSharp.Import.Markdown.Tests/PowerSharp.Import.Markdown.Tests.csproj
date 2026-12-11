@@ -8,6 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp.Import.Markdown\PowerSharp.Import.Markdown.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+    <ProjectReference Include="..\..\fuzz\PowerSharp.Fuzz\PowerSharp.Fuzz.csproj" />
   </ItemGroup>
 
   <!-- Specification examples (tools/SpecExamplesGen; license and attribution in Conformance/LICENSE.md). -->

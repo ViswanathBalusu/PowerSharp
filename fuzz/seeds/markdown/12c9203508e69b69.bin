@@ -1,0 +1,11 @@
+## Math
+
+$$
+E = mc^2
+$$
+
+Inline $x^2$ and ~~old~~ **new**.
+
+```cs
+var x = 1;
+```

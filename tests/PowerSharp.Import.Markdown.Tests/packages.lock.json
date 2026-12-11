@@ -146,6 +146,15 @@
           "PowerSharp.Primitives": "[0.1.0-dev, )"
         }
       },
+      "powersharp.fuzz": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Import.Markdown": "[0.1.0-dev, )",
+          "PowerSharp.Packaging": "[0.1.0-dev, )",
+          "PowerSharp.Primitives": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.import.markdown": {
         "type": "Project",
         "dependencies": {
