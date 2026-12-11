@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "comment": "Known gaps between the limit tables of the spec chapters and eng/limits/limits.json that the owners of the chapters have not fixed yet (FR-DIA-139, T05.02.08). A finding listed here is a warning of `dotnet run tools/CodeGen/Limits.cs`; any other finding fails, and so does an entry that matches no finding. Fix the chapter or the catalog, then delete the entry. kind is Missing (limit * means every missing limit of the chapter), Duplicate, DifferentDefault or NotListedByOwner.",
+  "known": [
+    {
+      "chapter": 9,
+      "kind": "Missing",
+      "limit": "*",
+      "reason": "Chapter 09 section 8 registers six limits (MaxShapesPerTree, MaxGuidesPerGeometry and more) that the catalog does not list; MaxShapesPerTree and MaxGuidesPerGeometry overlap MaxShapesPerSlide and MaxGeometryGuides under other names or values."
+    },
+    {
+      "chapter": 10,
+      "kind": "Missing",
+      "limit": "*",
+      "reason": "Chapter 10 section 8 registers five limits that the catalog does not list."
+    },
+    {
+      "chapter": 11,
+      "kind": "Missing",
+      "limit": "*",
+      "reason": "Chapter 11 section 8 registers six limits under dotted names (Text.MaxRunLength and more), which the catalog name rule (identifiers) does not allow; Text.MaxTotalLength overlaps MaxTextLength."
+    },
+    {
+      "chapter": 12,
+      "kind": "Missing",
+      "limit": "*",
+      "reason": "Chapter 12 section 8 registers thirteen limits under dotted names (Font., Shaping., Layout.), which the catalog name rule does not allow; Font.MaxFileSize (512 MiB) overlaps MaxFontBytes (64 MiB)."
+    },
+    {
+      "chapter": 13,
+      "kind": "Missing",
+      "limit": "*",
+      "reason": "Chapter 13 section 8 registers MaxTableRows and MaxTableColumns, which the catalog does not list."
+    },
+    {
+      "chapter": 14,
+      "kind": "Missing",
+      "limit": "*",
+      "reason": "Chapter 14 section 8 registers eleven imaging limits (ImageLimits) that the catalog does not list."
+    },
+    {
+      "chapter": 15,
+      "kind": "Missing",
+      "limit": "*",
+      "reason": "Chapter 15 section 8 registers ten media, caption, ink and glTF limits that the catalog does not list."
+    },
+    {
+      "chapter": 17,
+      "kind": "Missing",
+      "limit": "*",
+      "reason": "Chapter 17 section 8 registers eleven chart rendering limits (ChartRenderLimits) that the catalog does not list; MaxPlottedPointsPerChart overlaps MaxChartDataPoints."
+    },
+    {
+      "chapter": 19,
+      "kind": "Missing",
+      "limit": "*",
+      "reason": "Chapter 19 section 8.2 registers six limits under dotted names (Math.), which the catalog name rule does not allow."
+    },
+    {
+      "chapter": 24,
+      "kind": "Missing",
+      "limit": "*",
+      "reason": "Chapter 24 section 8 registers MaxSceneCommandsPerPage and MaxZoomDepth, which the catalog does not list."
+    },
+    {
+      "chapter": 25,
+      "kind": "Missing",
+      "limit": "*",
+      "reason": "Chapter 25 section 8 registers four raster limits that the catalog does not list."
+    },
+    {
+      "chapter": 31,
+      "kind": "Missing",
+      "limit": "*",
+      "reason": "Chapter 31 section 8.2 registers 34 import limits (PdfImportLimits, HtmlImportLimits, WorkbookLimits and more), some under qualified names, that the catalog does not list."
+    },
+    {
+      "chapter": 9,
+      "kind": "DifferentDefault",
+      "limit": "MaxGroupDepth",
+      "reason": "Chapter 09 gives 32; the Server value of the catalog (chapter 05, and chapter 24 SceneLimits) is 64."
+    },
+    {
+      "chapter": 13,
+      "kind": "DifferentDefault",
+      "limit": "MaxTableCells",
+      "reason": "Chapter 13 gives 200,000; the Server value of the catalog (chapter 05) is 100,000."
+    },
+    {
+      "chapter": 31,
+      "kind": "DifferentDefault",
+      "limit": "MaxImagePixels",
+      "reason": "Chapter 31 gives 100,000,000 for PDF import; the Server value of the catalog (chapter 05, enforced in chapter 14) is 256 Mi (268,435,456). Rename the import limit or align it."
+    },
+    {
+      "chapter": 31,
+      "kind": "DifferentDefault",
+      "limit": "MaxTableCells",
+      "reason": "Chapter 31 gives 10,000 for table detection; the Server value of the catalog (chapter 05) is 100,000. Rename the import limit."
+    },
+    {
+      "chapter": 31,
+      "kind": "Duplicate",
+      "limit": "MaxTableCells",
+      "reason": "Chapters 13 and 31 both register MaxTableCells."
+    },
+    {
+      "chapter": 31,
+      "kind": "DifferentDefault",
+      "limit": "MaxSlides",
+      "reason": "Chapter 31 gives 1,000 for HTML import; the Server value of the catalog (chapter 05, chapter 07) is 10,000. Rename the import limit or align it."
+    },
+    {
+      "chapter": 31,
+      "kind": "Duplicate",
+      "limit": "MaxSlides",
+      "reason": "Chapters 07 and 31 both register MaxSlides."
+    }
+  ]
+}

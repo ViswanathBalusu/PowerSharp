@@ -199,7 +199,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.02.08 — Limits reference documentation
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.02.02
 - Spec: FR-DIA-137, FR-DIA-138, FR-DIA-139

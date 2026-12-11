@@ -4,3 +4,5 @@
   items:
     - name: Diagnostic code catalog
       href: reference/codes.md
+    - name: Resource limits reference
+      href: reference/limits.md
