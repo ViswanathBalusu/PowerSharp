@@ -1,5 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using System.Collections.Generic;
+
 namespace PowerSharp.Shapes;
 
 /// <summary>
@@ -8,26 +11,206 @@ namespace PowerSharp.Shapes;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Every slide, slide layout, slide master, notes slide, notes master and handout master owns exactly one tree
-/// (FR-SHP-001). A tree is created by its page or by a reader and is never moved between pages.
+/// Every slide, slide layout, slide master, notes slide, notes master and handout master owns exactly one tree, created
+/// with the page and never replaced or moved to another page (FR-SHP-001).
 /// </para>
 /// <para>
-/// This type currently carries the root collection that <see cref="Shape.Tree"/>, <see cref="Shape.ParentGroup"/> and
-/// <see cref="Shape.ZIndex"/> build on (T09.01.01). The page ownership, ID allocation, root properties, search and
-/// paint-order members of spec 09 section 3.4 are added by T09.01.02; grouping by S09.09 and alignment by S09.12.
+/// The tree owns the shape IDs of its page (spec 09 sections 3.2 and 3.7, IR-ARC-011): the root of the tree has
+/// <see cref="RootId"/>, every shape inserted into the tree or into one of its groups gets an ID from the tree's allocator
+/// when it has none or when its ID belongs to another tree (FR-SHP-012), and an ID is never handed out twice, even after its
+/// shape was removed. A new ID is one greater than the largest ID the tree ever used.
+/// </para>
+/// <para>
+/// Grouping and ungrouping are added by S09.09, alignment and distribution by S09.12; the reader that fills
+/// <see cref="RootProperties"/> from a file is T09.02.03.
 /// </para>
 /// </remarks>
 public sealed class ShapeTree : ModelNode
 {
-    /// <summary>Initializes an empty, detached tree.</summary>
+    private const string PresentationMLNamespace = "http://schemas.openxmlformats.org/presentationml/2006/main";
+    private const string DrawingMLNamespace = "http://schemas.openxmlformats.org/drawingml/2006/main";
+
+    // The ID of the root of a new tree (FR-SHP-008).
+    private const uint DefaultRootId = 1;
+
+    // The root properties PowerPoint writes for a new tree (FR-SHP-008): root ID 1, an empty name and an all-zero group
+    // transform. Payloads are immutable, so every new tree shares them.
+    private static readonly PreservedPayload s_defaultRootNonVisualProperties = PreservedPayload.CreateXml(
+        PreservedFormat.Ooxml,
+        PreservedKind.Element,
+        PreservedAnchor.BeforeChild(0),
+        PresentationMLNamespace,
+        "nvGrpSpPr",
+        "<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>",
+        prefix: "p",
+        namespaces: [new PreservedNamespace("p", PresentationMLNamespace)]);
+
+    private static readonly PreservedPayload s_defaultRootGroupProperties = PreservedPayload.CreateXml(
+        PreservedFormat.Ooxml,
+        PreservedKind.Element,
+        PreservedAnchor.BeforeChild(0),
+        PresentationMLNamespace,
+        "grpSpPr",
+        "<p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr>",
+        prefix: "p",
+        namespaces: [new PreservedNamespace("p", PresentationMLNamespace), new PreservedNamespace("a", DrawingMLNamespace)]);
+
+    private static readonly PreservedPayload[] s_defaultRootProperties = [s_defaultRootNonVisualProperties, s_defaultRootGroupProperties];
+
+    private readonly IdAllocator _ids = IdAllocator.ForShapes();
+
+    /// <summary>
+    /// Initializes an empty, detached tree whose root has ID 1, an empty name and an all-zero group transform (FR-SHP-008).
+    /// </summary>
     internal ShapeTree()
     {
         Shapes = new ShapeCollection(this);
+        RootId = DefaultRootId;
+        _ = _ids.TryReserve(DefaultRootId);
+        RootProperties = s_defaultRootProperties;
     }
 
     /// <summary>Gets the top-level shapes of the tree in z-order, index 0 backmost. Groups hold their own children.</summary>
     public ShapeCollection Shapes { get; }
 
+    /// <summary>
+    /// Gets the ID of the root of the tree (<c>p:spTree/p:nvGrpSpPr/p:cNvPr@id</c>): 1 for a new tree. No shape of the tree
+    /// has it (spec 09 section 3.2).
+    /// </summary>
+    public uint RootId { get; }
+
+    /// <summary>
+    /// Gets the non-visual and group properties of the root of the tree, in document order: the <c>p:nvGrpSpPr</c> and the
+    /// <c>p:grpSpPr</c> of <c>p:spTree</c>, kept as read and written back unchanged (FR-SHP-008, SR-SHP-001). A new tree has
+    /// the root ID 1, an empty name and an all-zero group transform.
+    /// </summary>
+    public IReadOnlyList<PreservedPayload> RootProperties { get; }
+
     /// <inheritdoc/>
     internal override string DiagnosticName => Parent is { } page ? "ShapeTree of " + page.DiagnosticName : nameof(ShapeTree);
+
+    /// <summary>
+    /// Enumerates every shape of the tree depth-first in paint order: each top-level shape in z-order and, right after a
+    /// group, the shapes inside it in their own z-order, at any depth (FR-SHP-004). The first shape is painted first.
+    /// </summary>
+    /// <returns>The shapes; enumeration is lazy and throws <see cref="InvalidOperationException"/> when the tree changes.</returns>
+    public IEnumerable<Shape> Descendants()
+    {
+        return EnumerateSubtrees(Shapes);
+    }
+
+    /// <summary>Returns the shape of the tree, at any depth, whose <see cref="Shape.Id"/> is <paramref name="id"/> (FR-SHP-011).</summary>
+    /// <param name="id">The shape ID.</param>
+    /// <returns>The shape, or <see langword="null"/> when no shape of the tree has the ID (the root's ID included).</returns>
+    public Shape? FindById(uint id)
+    {
+        foreach (Shape shape in Descendants())
+        {
+            if (shape.Id == id)
+            {
+                return shape;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Returns every shape of the tree, at any depth, whose <see cref="Shape.Name"/> is <paramref name="name"/>, compared
+    /// ordinally, in paint order (FR-SHP-011). Names need not be unique.
+    /// </summary>
+    /// <param name="name">The name; the empty string finds the shapes without a name.</param>
+    /// <returns>The matching shapes in paint order; empty when none matches.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    public IReadOnlyList<Shape> FindByName(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        List<Shape>? matches = null;
+        foreach (Shape shape in Descendants())
+        {
+            if (string.Equals(shape.Name, name, StringComparison.Ordinal))
+            {
+                (matches ??= []).Add(shape);
+            }
+        }
+
+        return matches is null ? [] : matches;
+    }
+
+    /// <summary>
+    /// Returns the first shape of the tree in paint order, at any depth, whose <see cref="Shape.AltText"/> is
+    /// <paramref name="altText"/>, compared ordinally (FR-SHP-011). Shapes without alternative text never match.
+    /// </summary>
+    /// <param name="altText">The alternative text.</param>
+    /// <returns>The shape, or <see langword="null"/> when none matches.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="altText"/> is <see langword="null"/>.</exception>
+    public Shape? FindByAltText(string altText)
+    {
+        ArgumentNullException.ThrowIfNull(altText);
+        foreach (Shape shape in Descendants())
+        {
+            if (string.Equals(shape.AltText, altText, StringComparison.Ordinal))
+            {
+                return shape;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Gives an ID of this tree to <paramref name="subtreeRoot"/> and every shape inside it, in paint order, before the
+    /// subtree is attached to the tree or to one of its groups. A shape whose ID this tree issued keeps it; a shape whose ID
+    /// was read from a file keeps it when the tree has not used it yet; every other shape, a new one (ID 0) or one that comes
+    /// from another tree, gets a new ID (FR-SHP-012, IR-ARC-011).
+    /// </summary>
+    /// <param name="subtreeRoot">The detached shape about to be attached.</param>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">Every shape ID of the tree is used.</exception>
+    internal void AssignIds(Shape subtreeRoot)
+    {
+        AssignId(subtreeRoot);
+        if (subtreeRoot is GroupShape group)
+        {
+            foreach (Shape shape in EnumerateSubtrees(group.Shapes))
+            {
+                AssignId(shape);
+            }
+        }
+    }
+
+    // Depth-first, pre-order and without recursion, so the nesting depth does not touch the call stack. Enumerators of the
+    // collections are kept, so a change to any of them during enumeration throws.
+    private static IEnumerable<Shape> EnumerateSubtrees(ShapeCollection shapes)
+    {
+        var pending = new Stack<ModelCollection<Shape>.Enumerator>();
+        pending.Push(shapes.GetEnumerator());
+        while (pending.Count > 0)
+        {
+            ModelCollection<Shape>.Enumerator enumerator = pending.Pop();
+            if (!enumerator.MoveNext())
+            {
+                continue;
+            }
+
+            Shape shape = enumerator.Current;
+            pending.Push(enumerator);
+            yield return shape;
+            if (shape is GroupShape group)
+            {
+                pending.Push(group.Shapes.GetEnumerator());
+            }
+        }
+    }
+
+    private void AssignId(Shape shape)
+    {
+        if (ReferenceEquals(shape.IdTree, this))
+        {
+            return;
+        }
+
+        uint id = shape.IdTree is null && shape.Id != 0 && _ids.TryReserve(shape.Id) ? shape.Id : _ids.Allocate();
+        shape.Id = id;
+        shape.IdTree = this;
+    }
 }

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Shapes;
 
 namespace PowerSharp;
 
@@ -22,8 +23,7 @@ namespace PowerSharp;
 /// exactly one; assigning the current value changes nothing.
 /// </para>
 /// <para>
-/// The other members of a page listed in spec 07 section 3.4 are added by the epics that own their content: the shape
-/// tree <c>Shapes</c> (chapter 09, T09.01.02), the background (chapter 10, T10.01.08), <c>CustomData</c> (T07.05.07),
+/// The other members of a page listed in spec 07 section 3.4 are added by the epics that own their content: the background (chapter 10, T10.01.08), <c>CustomData</c> (T07.05.07),
 /// the controls (chapter 15, T15.09.01), the <c>Hyperlinks</c> query (T07.07.04), <c>GetTitle</c> (FR-DOM-007, after the
 /// shape tree exists) and <c>GetEffectiveTheme</c> (chapter 08, T08.02.03).
 /// </para>
@@ -42,10 +42,17 @@ public abstract class SlideBase : ModelNode
     {
         ArgumentNullException.ThrowIfNull(presentation);
         HomePresentation = presentation;
+        Shapes = Adopt(new ShapeTree());
     }
 
     /// <summary>Gets the kind of the page, which is also its sealed type.</summary>
     public abstract PageKind Kind { get; }
+
+    /// <summary>
+    /// Gets the shape tree of the page (<c>p:cSld/p:spTree</c>, spec 09): every page owns exactly one, created with the page
+    /// and never replaced (FR-SHP-001).
+    /// </summary>
+    public ShapeTree Shapes { get; }
 
     /// <summary>
     /// Gets or sets the name of the page (<c>p:cSld@name</c>), or <see langword="null"/> when the file declares none.

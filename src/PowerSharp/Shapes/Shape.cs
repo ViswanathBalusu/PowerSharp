@@ -29,9 +29,10 @@ namespace PowerSharp.Shapes;
 /// </para>
 /// </remarks>
 [ModelHierarchy]
-public abstract class Shape : ModelNode
+public abstract partial class Shape : ModelNode
 {
     private uint _id;
+    private AlternateContentInfo? _alternateContent;
 
     /// <summary>Initializes a detached shape without an ID. Only the shape kinds of the document model derive from this class.</summary>
     private protected Shape()
@@ -98,6 +99,34 @@ public abstract class Shape : ModelNode
     public int ZIndex => ParentCollection?.IndexOf(this) ?? -1;
 
     /// <summary>
+    /// Gets the markup-compatibility block the shape was read from (<c>mc:AlternateContent</c>, FR-SHP-009), or
+    /// <see langword="null"/> when the shape is a plain child of its tree or group. The shape models the selected branch;
+    /// the block keeps every branch for re-emission (SR-SHP-070, SR-SHP-071).
+    /// </summary>
+    public AlternateContentInfo? AlternateContent
+    {
+        get => _alternateContent;
+        internal set
+        {
+            if (ReferenceEquals(_alternateContent, value))
+            {
+                return;
+            }
+
+            _alternateContent = value;
+            OnChanged(ChangeKind.Property);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the tree whose shape ID allocator issued or reserved <see cref="Id"/>, or <see langword="null"/> while the
+    /// ID was assigned outside any tree (by a reader before the shape is attached) or not at all. Inserting the shape into
+    /// that tree keeps the ID; inserting it into another tree gives it a new one (FR-SHP-012). Only
+    /// <see cref="ShapeTree"/> sets it.
+    /// </summary>
+    internal ShapeTree? IdTree { get; set; }
+
+    /// <summary>
     /// Gets the collection that holds the shape: the shapes of its tree or of its group, or <see langword="null"/> while
     /// the shape is detached.
     /// </summary>
@@ -108,7 +137,16 @@ public abstract class Shape : ModelNode
         _ => null,
     };
 
-    /// <inheritdoc/>
-    internal override string DiagnosticName =>
-        _id == 0 ? GetType().Name : GetType().Name + " " + _id.ToString(CultureInfo.InvariantCulture);
+    /// <summary>
+    /// Gets the type name of the shape, followed by its ID when it has one and by its quoted name when the name is not empty
+    /// and short (for example <c>GroupShape 7 'Title 1'</c>), for exception and diagnostic messages.
+    /// </summary>
+    internal override string DiagnosticName
+    {
+        get
+        {
+            string text = _id == 0 ? GetType().Name : GetType().Name + " " + _id.ToString(CultureInfo.InvariantCulture);
+            return Name.Length is > 0 and <= 40 ? text + " '" + Name + "'" : text;
+        }
+    }
 }

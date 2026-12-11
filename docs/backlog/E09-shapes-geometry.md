@@ -46,7 +46,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.01.02 — ShapeTree and ShapeCollection
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T09.01.01, T01.04.02
 - Spec: IR-SHP-002, FR-SHP-001, FR-SHP-003, FR-SHP-004, FR-SHP-011, FR-SHP-012, FR-SHP-008
@@ -56,7 +56,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.01.03 — Non-visual properties
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T09.01.01
 - Spec: FR-SHP-020, FR-SHP-021, FR-SHP-022, FR-SHP-026, FR-SHP-027, FR-SHP-029
@@ -86,7 +86,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.01.06 — Lock flags and per-kind support
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T09.01.01
 - Spec: IR-SHP-005, FR-SHP-041, FR-SHP-045
@@ -106,7 +106,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.01.08 — Graphic frame, content part and unknown kinds
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T09.01.01, T01.05.01
 - Spec: FR-SHP-005, FR-SHP-006, FR-SHP-007, FR-SHP-009

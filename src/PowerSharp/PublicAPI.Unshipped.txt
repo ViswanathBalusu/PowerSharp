@@ -894,14 +894,66 @@ PowerSharp.SaveOptions.UpdateModifiedTime.get -> bool
 PowerSharp.SaveOptions.UpdateModifiedTime.init -> void
 PowerSharp.SaveOptions.Vba.get -> PowerSharp.Vba.VbaWriteOptions!
 PowerSharp.SaveOptions.Vba.init -> void
+PowerSharp.Shapes.AlternateContentInfo
+PowerSharp.Shapes.AlternateContentInfo.Block.get -> PowerSharp.PreservedPayload!
+PowerSharp.Shapes.AlternateContentInfo.FallbackKind.get -> PowerSharp.Shapes.ShapeKind?
+PowerSharp.Shapes.AlternateContentInfo.IsFallbackSelected.get -> bool
+PowerSharp.Shapes.AlternateContentInfo.RequiredNamespaces.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedNamespace>!
+PowerSharp.Shapes.BlackWhiteMode
+PowerSharp.Shapes.BlackWhiteMode.Automatic = 1 -> PowerSharp.Shapes.BlackWhiteMode
+PowerSharp.Shapes.BlackWhiteMode.Black = 8 -> PowerSharp.Shapes.BlackWhiteMode
+PowerSharp.Shapes.BlackWhiteMode.BlackGray = 6 -> PowerSharp.Shapes.BlackWhiteMode
+PowerSharp.Shapes.BlackWhiteMode.BlackWhite = 7 -> PowerSharp.Shapes.BlackWhiteMode
+PowerSharp.Shapes.BlackWhiteMode.Color = 0 -> PowerSharp.Shapes.BlackWhiteMode
+PowerSharp.Shapes.BlackWhiteMode.Gray = 2 -> PowerSharp.Shapes.BlackWhiteMode
+PowerSharp.Shapes.BlackWhiteMode.GrayWhite = 5 -> PowerSharp.Shapes.BlackWhiteMode
+PowerSharp.Shapes.BlackWhiteMode.Hidden = 10 -> PowerSharp.Shapes.BlackWhiteMode
+PowerSharp.Shapes.BlackWhiteMode.InverseGray = 4 -> PowerSharp.Shapes.BlackWhiteMode
+PowerSharp.Shapes.BlackWhiteMode.LightGray = 3 -> PowerSharp.Shapes.BlackWhiteMode
+PowerSharp.Shapes.BlackWhiteMode.Unknown = 11 -> PowerSharp.Shapes.BlackWhiteMode
+PowerSharp.Shapes.BlackWhiteMode.White = 9 -> PowerSharp.Shapes.BlackWhiteMode
+PowerSharp.Shapes.ContentPart
+PowerSharp.Shapes.ContentPart.Target.get -> PowerSharp.Shapes.PartReference!
+PowerSharp.Shapes.GraphicFrame
+PowerSharp.Shapes.GraphicFrame.GraphicDataUri.get -> string!
 PowerSharp.Shapes.GroupShape
 PowerSharp.Shapes.GroupShape.Shapes.get -> PowerSharp.Shapes.ShapeCollection!
+PowerSharp.Shapes.PartReference
+PowerSharp.Shapes.PartReference.ContentType.get -> string!
+PowerSharp.Shapes.PartReference.PartName.get -> string!
+PowerSharp.Shapes.PartReference.RelationshipId.get -> string!
+PowerSharp.Shapes.PartReference.RelationshipType.get -> string!
 PowerSharp.Shapes.Shape
+PowerSharp.Shapes.Shape.AltText.get -> string?
+PowerSharp.Shapes.Shape.AltText.set -> void
+PowerSharp.Shapes.Shape.AltTextTitle.get -> string?
+PowerSharp.Shapes.Shape.AltTextTitle.set -> void
+PowerSharp.Shapes.Shape.AlternateContent.get -> PowerSharp.Shapes.AlternateContentInfo?
+PowerSharp.Shapes.Shape.BlackWhiteMode.get -> PowerSharp.Shapes.BlackWhiteMode?
+PowerSharp.Shapes.Shape.BlackWhiteMode.set -> void
+PowerSharp.Shapes.Shape.BlackWhiteModeToken.get -> string?
 PowerSharp.Shapes.Shape.Id.get -> uint
+PowerSharp.Shapes.Shape.IsHidden.get -> bool
+PowerSharp.Shapes.Shape.IsHidden.set -> void
+PowerSharp.Shapes.Shape.IsPhoto.get -> bool
+PowerSharp.Shapes.Shape.IsPhoto.set -> void
+PowerSharp.Shapes.Shape.IsUserDrawn.get -> bool
+PowerSharp.Shapes.Shape.IsUserDrawn.set -> void
+PowerSharp.Shapes.Shape.Locks.get -> PowerSharp.Shapes.ShapeLockFlags
+PowerSharp.Shapes.Shape.Locks.set -> void
+PowerSharp.Shapes.Shape.Name.get -> string!
+PowerSharp.Shapes.Shape.Name.set -> void
 PowerSharp.Shapes.Shape.ParentGroup.get -> PowerSharp.Shapes.GroupShape?
+PowerSharp.Shapes.Shape.SupportedLocks.get -> PowerSharp.Shapes.ShapeLockFlags
 PowerSharp.Shapes.Shape.Tree.get -> PowerSharp.Shapes.ShapeTree?
 PowerSharp.Shapes.Shape.ZIndex.get -> int
 PowerSharp.Shapes.ShapeCollection
+PowerSharp.Shapes.ShapeCollection.Add(PowerSharp.Shapes.Shape! shape) -> void
+PowerSharp.Shapes.ShapeCollection.Clear() -> void
+PowerSharp.Shapes.ShapeCollection.Insert(int index, PowerSharp.Shapes.Shape! shape) -> void
+PowerSharp.Shapes.ShapeCollection.Move(int fromIndex, int toIndex) -> void
+PowerSharp.Shapes.ShapeCollection.Remove(PowerSharp.Shapes.Shape! shape) -> bool
+PowerSharp.Shapes.ShapeCollection.RemoveAt(int index) -> void
 PowerSharp.Shapes.ShapeKind
 PowerSharp.Shapes.ShapeKind.Audio = 5 -> PowerSharp.Shapes.ShapeKind
 PowerSharp.Shapes.ShapeKind.AutoShape = 0 -> PowerSharp.Shapes.ShapeKind
@@ -925,8 +977,36 @@ PowerSharp.Shapes.ShapeKind.UnknownContentPart = 20 -> PowerSharp.Shapes.ShapeKi
 PowerSharp.Shapes.ShapeKind.UnknownGraphicFrame = 19 -> PowerSharp.Shapes.ShapeKind
 PowerSharp.Shapes.ShapeKind.UnknownShape = 21 -> PowerSharp.Shapes.ShapeKind
 PowerSharp.Shapes.ShapeKind.Video = 6 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeLockFlags
+PowerSharp.Shapes.ShapeLockFlags.AdjustHandles = 256 -> PowerSharp.Shapes.ShapeLockFlags
+PowerSharp.Shapes.ShapeLockFlags.AspectRatio = 16 -> PowerSharp.Shapes.ShapeLockFlags
+PowerSharp.Shapes.ShapeLockFlags.ChangeArrowheads = 512 -> PowerSharp.Shapes.ShapeLockFlags
+PowerSharp.Shapes.ShapeLockFlags.ChangeShapeType = 1024 -> PowerSharp.Shapes.ShapeLockFlags
+PowerSharp.Shapes.ShapeLockFlags.Crop = 8192 -> PowerSharp.Shapes.ShapeLockFlags
+PowerSharp.Shapes.ShapeLockFlags.Drilldown = 4096 -> PowerSharp.Shapes.ShapeLockFlags
+PowerSharp.Shapes.ShapeLockFlags.EditPoints = 128 -> PowerSharp.Shapes.ShapeLockFlags
+PowerSharp.Shapes.ShapeLockFlags.EditText = 2048 -> PowerSharp.Shapes.ShapeLockFlags
+PowerSharp.Shapes.ShapeLockFlags.Grouping = 1 -> PowerSharp.Shapes.ShapeLockFlags
+PowerSharp.Shapes.ShapeLockFlags.Move = 32 -> PowerSharp.Shapes.ShapeLockFlags
+PowerSharp.Shapes.ShapeLockFlags.None = 0 -> PowerSharp.Shapes.ShapeLockFlags
+PowerSharp.Shapes.ShapeLockFlags.Resize = 64 -> PowerSharp.Shapes.ShapeLockFlags
+PowerSharp.Shapes.ShapeLockFlags.Rotate = 8 -> PowerSharp.Shapes.ShapeLockFlags
+PowerSharp.Shapes.ShapeLockFlags.Select = 4 -> PowerSharp.Shapes.ShapeLockFlags
+PowerSharp.Shapes.ShapeLockFlags.Ungrouping = 2 -> PowerSharp.Shapes.ShapeLockFlags
 PowerSharp.Shapes.ShapeTree
+PowerSharp.Shapes.ShapeTree.Descendants() -> System.Collections.Generic.IEnumerable<PowerSharp.Shapes.Shape!>!
+PowerSharp.Shapes.ShapeTree.FindByAltText(string! altText) -> PowerSharp.Shapes.Shape?
+PowerSharp.Shapes.ShapeTree.FindById(uint id) -> PowerSharp.Shapes.Shape?
+PowerSharp.Shapes.ShapeTree.FindByName(string! name) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>!
+PowerSharp.Shapes.ShapeTree.RootId.get -> uint
+PowerSharp.Shapes.ShapeTree.RootProperties.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedPayload!>!
 PowerSharp.Shapes.ShapeTree.Shapes.get -> PowerSharp.Shapes.ShapeCollection!
+PowerSharp.Shapes.UnknownContentPart
+PowerSharp.Shapes.UnknownContentPart.Element.get -> PowerSharp.PreservedPayload!
+PowerSharp.Shapes.UnknownGraphicFrame
+PowerSharp.Shapes.UnknownGraphicFrame.GraphicData.get -> PowerSharp.PreservedPayload!
+PowerSharp.Shapes.UnknownShape
+PowerSharp.Shapes.UnknownShape.Element.get -> PowerSharp.PreservedPayload!
 PowerSharp.Slide
 PowerSharp.Slide.Hidden.get -> bool
 PowerSharp.Slide.Hidden.set -> void
@@ -941,6 +1021,7 @@ PowerSharp.SlideBase
 PowerSharp.SlideBase.CreationId.get -> uint?
 PowerSharp.SlideBase.Name.get -> string?
 PowerSharp.SlideBase.Name.set -> void
+PowerSharp.SlideBase.Shapes.get -> PowerSharp.Shapes.ShapeTree!
 PowerSharp.SlideCollection
 PowerSharp.SlideCollection.FindById(uint id) -> PowerSharp.Slide?
 PowerSharp.SlideLayout
@@ -1501,6 +1582,10 @@ override PowerSharp.SaveOptions.GetHashCode() -> int
 override PowerSharp.SaveOptions.ToString() -> string!
 override PowerSharp.SaveOptions.Validate() -> void
 override PowerSharp.Shapes.GroupShape.Kind.get -> PowerSharp.Shapes.ShapeKind
+override PowerSharp.Shapes.PartReference.ToString() -> string!
+override PowerSharp.Shapes.UnknownContentPart.Kind.get -> PowerSharp.Shapes.ShapeKind
+override PowerSharp.Shapes.UnknownGraphicFrame.Kind.get -> PowerSharp.Shapes.ShapeKind
+override PowerSharp.Shapes.UnknownShape.Kind.get -> PowerSharp.Shapes.ShapeKind
 override PowerSharp.Slide.Kind.get -> PowerSharp.PageKind
 override PowerSharp.SlideLayout.Kind.get -> PowerSharp.PageKind
 override PowerSharp.SlideMaster.Kind.get -> PowerSharp.PageKind
