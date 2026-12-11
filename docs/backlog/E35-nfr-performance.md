@@ -689,7 +689,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.11.04 — Secret hygiene tests
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: S01.08
 - Spec: NFR-NFR-176
