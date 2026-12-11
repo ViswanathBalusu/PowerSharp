@@ -412,7 +412,9 @@ public sealed class LatexParserCoreTests
         Assert.AreEqual(5, error.Length);
         Assert.AreEqual(@"\fraq", error.Found);
         Assert.IsNull(error.Expected);
-        Assert.IsEmpty(error.Suggestions);
+
+        // The suggestions are tested in LatexErrorTests; the nearest supported command of \fraq is \frac.
+        Assert.AreEqual(@"\frac", error.Suggestions[0]);
     }
 
     [TestMethod]

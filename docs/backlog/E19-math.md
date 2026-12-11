@@ -407,7 +407,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.06.06 — Errors, suggestions and macro rejection
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T19.06.01
 - Spec: FR-MTH-112, FR-MTH-231

@@ -78,11 +78,37 @@ internal static class LatexCommands
     private static readonly FrozenDictionary<string, LatexCommandInfo>.AlternateLookup<ReadOnlySpan<char>> s_textLookup =
         s_textCommands.GetAlternateLookup<ReadOnlySpan<char>>();
 
-    /// <summary>Gets the names of the math-mode commands, without the backslash; for suggestions.</summary>
+    /// <summary>Gets the names of the math-mode commands, without the backslash.</summary>
     internal static IEnumerable<string> CommandNames => s_commands.Keys;
 
-    /// <summary>Gets the names of the environments; for suggestions.</summary>
+    /// <summary>Gets the names of the environments.</summary>
     internal static IEnumerable<string> EnvironmentNames => s_environments.Keys;
+
+    /// <summary>Gets the math-mode commands that a caller can use, which are those of the table except the macro definitions that are always refused; for suggestions.</summary>
+    internal static IEnumerable<LatexCommandInfo> SupportedCommands
+    {
+        get
+        {
+            foreach (LatexCommandInfo command in s_commands.Values)
+            {
+                if (command.Role != LatexCommandRole.MacroDefinition)
+                {
+                    yield return command;
+                }
+            }
+        }
+    }
+
+    /// <summary>Gets the names of the text-mode commands, without the backslash; for suggestions inside <c>\text{…}</c>.</summary>
+    internal static IEnumerable<string> TextCommandNames => s_textCommands.Keys;
+
+    /// <summary>Finds out whether a name is a macro definition, which is refused in math and in text (FR-MTH-231).</summary>
+    /// <param name="name">The name without the backslash.</param>
+    /// <returns><see langword="true"/> for <c>def</c>, <c>newcommand</c>, <c>let</c> and their relatives.</returns>
+    internal static bool IsMacroDefinition(ReadOnlySpan<char> name)
+    {
+        return s_commandLookup.TryGetValue(name, out LatexCommandInfo? info) && info.Role == LatexCommandRole.MacroDefinition;
+    }
 
     /// <summary>Finds a math-mode command.</summary>
     /// <param name="name">The name without the backslash.</param>
@@ -139,6 +165,11 @@ internal static class LatexCommands
             new("DeclareMathOperator", string.Empty, LatexCommandRole.MacroDefinition),
             new("newenvironment", string.Empty, LatexCommandRole.MacroDefinition),
             new("renewenvironment", string.Empty, LatexCommandRole.MacroDefinition),
+            new("NewDocumentCommand", string.Empty, LatexCommandRole.MacroDefinition),
+            new("RenewDocumentCommand", string.Empty, LatexCommandRole.MacroDefinition),
+            new("ProvideDocumentCommand", string.Empty, LatexCommandRole.MacroDefinition),
+            new("DeclareDocumentCommand", string.Empty, LatexCommandRole.MacroDefinition),
+            new("DeclarePairedDelimiter", string.Empty, LatexCommandRole.MacroDefinition),
 
             // Fractions and binomials; \genfrac and \sfrac are what the canonical writer emits for other fractions (section 6.4).
             new("frac", "mm"),

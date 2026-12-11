@@ -25,9 +25,10 @@ namespace PowerSharp.Equations;
 /// </para>
 /// <para>
 /// A command is read by the signature of <see cref="LatexCommands"/>; a command that is not there but in <see cref="LatexSymbols"/> is a symbol
-/// without arguments. Any other command is unknown: it fails with PSA1902, or, when the caller allows unknown commands as text, it is kept as a
+/// without arguments. Any other command is unknown: it fails with PSA1902 and up to three similar supported commands within edit distance 2
+/// (<see cref="LatexDiagnostics"/>), or, when the caller allows unknown commands as text, it is kept as a
 /// <see cref="LatexCommandKind.Unknown"/> command without arguments, which the mappers turn into a normal-text run (FR-MTH-112). Macro definitions
-/// (<c>\def</c>, <c>\newcommand</c>, <c>\renewcommand</c>, <c>\let</c> and their relatives) always fail with PSA1902 (FR-MTH-231), and so does an
+/// (<c>\def</c>, <c>\newcommand</c>, <c>\renewcommand</c>, <c>\let</c> and their relatives) always fail with PSA1902 (FR-MTH-231), in math and inside text, and so does an
 /// environment that chapter 19 section 6.3 does not list.
 /// </para>
 /// <para>
@@ -326,7 +327,7 @@ internal sealed class LatexParser
                 case LatexCommandRole.Left:
                     return ParseDelimited(token);
                 case LatexCommandRole.MacroDefinition:
-                    Fail(LatexErrorCodes.Unsupported, token, null, "macro definitions are not supported");
+                    Fail(LatexErrorCodes.Unsupported, token, null, LatexDiagnostics.MacroDefinitionReason);
                     break;
                 case LatexCommandRole.Ordinary:
                     return ParseArguments(token, info);
@@ -349,7 +350,14 @@ internal sealed class LatexParser
     {
         if (!_allowUnknownCommands)
         {
-            Fail(LatexErrorCodes.Unsupported, token, null, "the command is not supported");
+            Fail(
+                LatexErrorCodes.Unsupported,
+                token.Start,
+                token.Length,
+                _tokens.Describe(token),
+                null,
+                "the command is not supported",
+                LatexDiagnostics.SuggestCommands(_tokens.NameOf(token), inText: false));
         }
 
         return new LatexCommand(token.Start, token.Length, _tokens.NameOf(token).ToString(), LatexCommandKind.Unknown, isStarred: false, []);
@@ -723,6 +731,12 @@ internal sealed class LatexParser
         ReadOnlySpan<char> name = _tokens.NameOf(token);
         if (!LatexCommands.TryGetText(name, out LatexCommandInfo info))
         {
+            // A macro definition is refused with or without the option for unknown commands.
+            if (LatexCommands.IsMacroDefinition(name))
+            {
+                Fail(LatexErrorCodes.Unsupported, token, null, LatexDiagnostics.MacroDefinitionReason);
+            }
+
             UnknownTextCommand(token, span);
             return;
         }
@@ -773,7 +787,14 @@ internal sealed class LatexParser
     {
         if (!_allowUnknownCommands)
         {
-            Fail(LatexErrorCodes.Unsupported, token, null, "the command is not supported in text");
+            Fail(
+                LatexErrorCodes.Unsupported,
+                token.Start,
+                token.Length,
+                _tokens.Describe(token),
+                null,
+                "the command is not supported in text",
+                LatexDiagnostics.SuggestCommands(_tokens.NameOf(token), inText: true));
         }
 
         // The command stays as written; the white space it swallowed stays as one space.
@@ -852,9 +873,16 @@ internal sealed class LatexParser
     }
 
     [DoesNotReturn]
-    private void Fail(DiagnosticCode code, int position, int length, string found, string? expected, string? reason)
+    private void Fail(
+        DiagnosticCode code,
+        int position,
+        int length,
+        string found,
+        string? expected,
+        string? reason,
+        IReadOnlyList<string>? suggestions = null)
     {
-        MathParseException.Throw(_reporter, code, _text, position, length, found, expected, reason);
+        MathParseException.Throw(_reporter, code, _text, position, length, found, expected, reason, suggestions);
     }
 
     // Collects consecutive text into one span, remembering where in the input it came from.
