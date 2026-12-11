@@ -141,6 +141,23 @@ PowerSharp.Provenance.Manifest.ProvenanceManifest.InstanceId.get -> string!
 PowerSharp.Provenance.Manifest.ProvenanceManifest.Label.get -> string!
 PowerSharp.Provenance.Manifest.ProvenanceManifest.ProvenanceManifest(System.ReadOnlySpan<byte> contentHash, System.Collections.Generic.IEnumerable<PowerSharp.Provenance.Manifest.ManifestAssertion!>? assertions = null, string? title = null, PowerSharp.Provenance.Manifest.ClaimGeneratorInfo? claimGenerator = null) -> void
 PowerSharp.Provenance.Manifest.ProvenanceManifest.Title.get -> string?
+PowerSharp.Provenance.Signing.CoseSign1
+PowerSharp.Provenance.Signing.IProvenanceSigner
+PowerSharp.Provenance.Signing.IProvenanceSigner.Algorithm.get -> PowerSharp.Provenance.Signing.ProvenanceSigningAlgorithm
+PowerSharp.Provenance.Signing.IProvenanceSigner.CertificateChain.get -> System.Collections.Generic.IReadOnlyList<System.ReadOnlyMemory<byte>>!
+PowerSharp.Provenance.Signing.IProvenanceSigner.Sign(System.ReadOnlySpan<byte> data) -> byte[]!
+PowerSharp.Provenance.Signing.ProvenanceSigningAlgorithm
+PowerSharp.Provenance.Signing.ProvenanceSigningAlgorithm.ES256 = 0 -> PowerSharp.Provenance.Signing.ProvenanceSigningAlgorithm
+PowerSharp.Provenance.Signing.ProvenanceSigningAlgorithm.ES384 = 1 -> PowerSharp.Provenance.Signing.ProvenanceSigningAlgorithm
+PowerSharp.Provenance.Signing.ProvenanceSigningAlgorithm.ES512 = 2 -> PowerSharp.Provenance.Signing.ProvenanceSigningAlgorithm
+PowerSharp.Provenance.Signing.ProvenanceSigningAlgorithm.PS256 = 3 -> PowerSharp.Provenance.Signing.ProvenanceSigningAlgorithm
+PowerSharp.Provenance.Signing.ProvenanceSigningAlgorithm.PS384 = 4 -> PowerSharp.Provenance.Signing.ProvenanceSigningAlgorithm
+PowerSharp.Provenance.Signing.ProvenanceSigningAlgorithm.PS512 = 5 -> PowerSharp.Provenance.Signing.ProvenanceSigningAlgorithm
+PowerSharp.Provenance.Signing.X509ProvenanceSigner
+PowerSharp.Provenance.Signing.X509ProvenanceSigner.Algorithm.get -> PowerSharp.Provenance.Signing.ProvenanceSigningAlgorithm
+PowerSharp.Provenance.Signing.X509ProvenanceSigner.CertificateChain.get -> System.Collections.Generic.IReadOnlyList<System.ReadOnlyMemory<byte>>!
+PowerSharp.Provenance.Signing.X509ProvenanceSigner.Sign(System.ReadOnlySpan<byte> data) -> byte[]!
+PowerSharp.Provenance.Signing.X509ProvenanceSigner.X509ProvenanceSigner(System.Security.Cryptography.X509Certificates.X509Certificate2! certificate, System.Collections.Generic.IEnumerable<System.Security.Cryptography.X509Certificates.X509Certificate2!>? intermediateCertificates = null, PowerSharp.Provenance.Signing.ProvenanceSigningAlgorithm? algorithm = null) -> void
 const PowerSharp.Provenance.Cbor.CborDecodeOptions.DefaultMaxDepth = 32 -> int
 const PowerSharp.Provenance.Cbor.CborDecodeOptions.DefaultMaxItems = 1000000 -> int
 const PowerSharp.Provenance.Cbor.CborDecodeOptions.DefaultMaxSize = 16777216 -> int
@@ -182,6 +199,9 @@ const PowerSharp.Provenance.Manifest.ManifestAction.OpenedName = "c2pa.opened" -
 const PowerSharp.Provenance.Manifest.ManifestAction.PlacedName = "c2pa.placed" -> string!
 const PowerSharp.Provenance.Manifest.ManifestStoreWriter.DefaultPlaceholderSignatureSize = 64 -> int
 const PowerSharp.Provenance.Manifest.ManifestStoreWriter.StoreLabel = "c2pa" -> string!
+const PowerSharp.Provenance.Signing.CoseSign1.AlgorithmLabel = 1 -> long
+const PowerSharp.Provenance.Signing.CoseSign1.Tag = 18 -> ulong
+const PowerSharp.Provenance.Signing.CoseSign1.X5ChainLabel = 33 -> long
 override PowerSharp.Provenance.Cbor.CborValue.ToString() -> string!
 override PowerSharp.Provenance.Jumbf.JumbfBox.ToString() -> string!
 override PowerSharp.Provenance.Jumbf.JumbfDescription.ToString() -> string!
@@ -227,6 +247,8 @@ static PowerSharp.Provenance.Manifest.HashedUri.ForSuperbox(string! url, PowerSh
 static PowerSharp.Provenance.Manifest.ManifestAction.Created(string! digitalSourceType, System.DateTimeOffset? when = null, PowerSharp.Provenance.Manifest.ClaimGeneratorInfo? softwareAgent = null, string? description = null) -> PowerSharp.Provenance.Manifest.ManifestAction!
 static PowerSharp.Provenance.Manifest.ManifestAction.Edited(string? digitalSourceType = null, System.DateTimeOffset? when = null, PowerSharp.Provenance.Manifest.ClaimGeneratorInfo? softwareAgent = null, string? description = null) -> PowerSharp.Provenance.Manifest.ManifestAction!
 static PowerSharp.Provenance.Manifest.ManifestAction.Opened(PowerSharp.Provenance.Manifest.IngredientAssertion! ingredient, System.DateTimeOffset? when = null, PowerSharp.Provenance.Manifest.ClaimGeneratorInfo? softwareAgent = null) -> PowerSharp.Provenance.Manifest.ManifestAction!
+static PowerSharp.Provenance.Signing.CoseSign1.CreateClaimSigner(PowerSharp.Provenance.Signing.IProvenanceSigner! signer) -> PowerSharp.Provenance.Manifest.ClaimSigner!
+static PowerSharp.Provenance.Signing.CoseSign1.SignDetached(PowerSharp.Provenance.Signing.IProvenanceSigner! signer, System.ReadOnlySpan<byte> payload) -> byte[]!
 static readonly PowerSharp.Provenance.Jumbf.JumbfContentTypes.Cbor -> System.Guid
 static readonly PowerSharp.Provenance.Jumbf.JumbfContentTypes.EmbeddedFile -> System.Guid
 static readonly PowerSharp.Provenance.Jumbf.JumbfContentTypes.Json -> System.Guid

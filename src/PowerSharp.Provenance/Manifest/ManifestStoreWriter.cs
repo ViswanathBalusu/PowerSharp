@@ -36,8 +36,8 @@ public static class C2paContentTypes
 /// <param name="claim">The encoded claim.</param>
 /// <returns>The encoded <c>COSE_Sign1</c>.</returns>
 /// <remarks>
-/// The COSE signing itself, and the <c>IProvenanceSigner</c> that supplies the certificate chain and the key operation,
-/// are task T40.22.04. Until then a caller (or a test) passes any delegate that returns such a structure.
+/// To sign with an <see cref="Signing.IProvenanceSigner"/> (the certificate chain plus the key operation), pass
+/// <see cref="Signing.CoseSign1.CreateClaimSigner"/>; any other delegate that returns such a structure works too.
 /// </remarks>
 public delegate byte[] ClaimSigner(ReadOnlySpan<byte> claim);
 
