@@ -54,7 +54,7 @@ internal sealed class Surface16 : IDisposable
     internal int StrideSamples { get; }
 
     /// <summary>Gets the distance in bytes between the starts of two rows; a multiple of <see cref="SurfacePool.RowAlignment"/>.</summary>
-    internal long StrideBytes => StrideSamples * 2L;
+    internal long StrideBytes => checked(StrideSamples * 2L);
 
     /// <summary>Gets a value that tells whether the surface was returned to the pool.</summary>
     internal bool IsDisposed => Volatile.Read(ref _disposed) != 0;
@@ -95,7 +95,7 @@ internal sealed class Surface16 : IDisposable
     {
         ArgumentOutOfRangeException.ThrowIfNegative(y);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(y, Height);
-        return Samples.Slice(y * StrideSamples, Width * SamplesPerPixel);
+        return Samples.Slice(checked(y * StrideSamples), checked(Width * SamplesPerPixel));
     }
 
     /// <summary>Sets every sample, padding included, to zero: transparent black.</summary>
@@ -154,7 +154,7 @@ internal sealed class Surface16 : IDisposable
         }
 
         _buffer.Dispose();
-        _owner.OnReturned(this, _buffer.Length * 2L);
+        _owner.OnReturned(this, checked(_buffer.Length * 2L));
     }
 
     private void ThrowIfSizeDiffers(int width, int height, string paramName)

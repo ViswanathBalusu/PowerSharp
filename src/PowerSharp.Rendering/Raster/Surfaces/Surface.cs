@@ -79,7 +79,7 @@ internal sealed class Surface : IDisposable
     {
         ArgumentOutOfRangeException.ThrowIfNegative(y);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(y, Height);
-        return Bytes.Slice(y * StrideBytes, Width * BytesPerPixel);
+        return Bytes.Slice(checked(y * StrideBytes), checked(Width * BytesPerPixel));
     }
 
     /// <summary>Sets every byte, padding included, to zero: transparent black.</summary>

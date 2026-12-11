@@ -686,7 +686,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.08.07 — No-throw guards, overflow checks and I/O audit
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T25.08.03
 - Spec: FR-RAS-381, FR-RAS-382, FR-RAS-383

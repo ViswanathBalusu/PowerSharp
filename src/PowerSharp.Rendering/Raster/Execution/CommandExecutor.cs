@@ -36,6 +36,14 @@ namespace PowerSharp.Rendering.Raster.Execution;
 /// pushed and before it is popped, so a hook sees the state of its own scope. An instance has no state of its own and can render any number of
 /// pages, also on several threads at once with one <see cref="RenderContext"/> each.
 /// </para>
+/// <para>
+/// A drawing command reaches its handler only through <see cref="HandlerGuards"/>, which skips what cannot change a pixel and reports
+/// geometry that is not finite as <c>PS2503</c>; an <see cref="OverflowException"/> from the checked size arithmetic of a handler or hook
+/// is reported as <c>PS2502</c> and costs that one command (FR-RAS-381, FR-RAS-382). Nothing else is caught, so that a bug of a handler is
+/// not hidden: what can leave a render is a validation <see cref="ArgumentException"/> before the first command, a
+/// <see cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException"/> of the <c>Fail</c> action, an
+/// <see cref="OperationCanceledException"/>, and the abort of the diagnostics reporter that the caller asked for.
+/// </para>
 /// </remarks>
 internal class CommandExecutor
 {
@@ -142,10 +150,10 @@ internal class CommandExecutor
         frames = larger;
     }
 
-    private static RectangleF? ClipBoundsOf(DisplayList page, PushClipView view, RasterState state)
+    private static RectangleF ClipBoundsOf(DisplayList page, PushClipView view, RenderContext context)
     {
         Path path = page.Resources.Paths[view.Path];
-        return Affine.TransformBounds(path.Bounds, state.Transform);
+        return HandlerGuards.ClipDeviceBounds(context, path);
     }
 
     private static void ReportSubListTooDeep(RenderContext context, int subList, int depth)
@@ -241,45 +249,150 @@ internal class CommandExecutor
                 break;
             case Opcode.PushClip:
                 {
+                    // The hook of a scope always runs, so that the hook of its end has something to release; a clip that cannot be placed
+                    // on the surface is an empty clip (FR-RAS-381).
                     PushClipView view = command.AsPushClip();
-                    state.PushClip(ClipBoundsOf(page, view, state));
-                    PushClip(context, view);
+                    state.PushClip(ClipBoundsOf(page, view, context));
+                    try
+                    {
+                        PushClip(context, view);
+                    }
+                    catch (OverflowException exception)
+                    {
+                        HandlerGuards.ReportOverflow(context, Opcode.PushClip, exception);
+                    }
+
                     break;
                 }
 
             case Opcode.PushClipGlyphs:
                 // The bounds of the glyph outlines are measured by the glyph clip handler; the state keeps the outer clip bounds meanwhile.
                 state.PushClip(null);
-                PushClipGlyphs(context, command.AsPushClipGlyphs());
+                try
+                {
+                    PushClipGlyphs(context, command.AsPushClipGlyphs());
+                }
+                catch (OverflowException exception)
+                {
+                    HandlerGuards.ReportOverflow(context, Opcode.PushClipGlyphs, exception);
+                }
+
                 break;
             case Opcode.PopClip:
-                PopClip(context);
+                try
+                {
+                    PopClip(context);
+                }
+                catch (OverflowException exception)
+                {
+                    HandlerGuards.ReportOverflow(context, Opcode.PopClip, exception);
+                }
+
                 state.PopClip();
                 break;
             case Opcode.PushLayer:
                 {
                     PushLayerView view = command.AsPushLayer(payloads);
                     state.PushLayer(view.Parameters);
-                    PushLayer(context, view);
+                    try
+                    {
+                        PushLayer(context, view);
+                    }
+                    catch (OverflowException exception)
+                    {
+                        HandlerGuards.ReportOverflow(context, Opcode.PushLayer, exception);
+                    }
+
                     break;
                 }
 
             case Opcode.PopLayer:
-                PopLayer(context);
+                try
+                {
+                    PopLayer(context);
+                }
+                catch (OverflowException exception)
+                {
+                    HandlerGuards.ReportOverflow(context, Opcode.PopLayer, exception);
+                }
+
                 state.PopLayer();
                 break;
+
+            // A drawing command runs its handler only when its guard allows it: finite geometry, resources that exist, a clip that leaves
+            // pixels and device bounds that reach them. A handler that still overflows loses its command, not the render (FR-RAS-381).
             case Opcode.FillPath:
-                FillPath(context, command.AsFillPath());
-                break;
+                {
+                    FillPathView view = command.AsFillPath();
+                    if (HandlerGuards.CanFill(context, view))
+                    {
+                        try
+                        {
+                            FillPath(context, view);
+                        }
+                        catch (OverflowException exception)
+                        {
+                            HandlerGuards.ReportOverflow(context, Opcode.FillPath, exception);
+                        }
+                    }
+
+                    break;
+                }
+
             case Opcode.StrokePath:
-                StrokePath(context, command.AsStrokePath());
-                break;
+                {
+                    StrokePathView view = command.AsStrokePath();
+                    if (HandlerGuards.CanStroke(context, view))
+                    {
+                        try
+                        {
+                            StrokePath(context, view);
+                        }
+                        catch (OverflowException exception)
+                        {
+                            HandlerGuards.ReportOverflow(context, Opcode.StrokePath, exception);
+                        }
+                    }
+
+                    break;
+                }
+
             case Opcode.DrawImage:
-                DrawImage(context, command.AsDrawImage(payloads));
-                break;
+                {
+                    DrawImageView view = command.AsDrawImage(payloads);
+                    if (HandlerGuards.CanDrawImage(context, view))
+                    {
+                        try
+                        {
+                            DrawImage(context, view);
+                        }
+                        catch (OverflowException exception)
+                        {
+                            HandlerGuards.ReportOverflow(context, Opcode.DrawImage, exception);
+                        }
+                    }
+
+                    break;
+                }
+
             case Opcode.DrawGlyphRun:
-                DrawGlyphRun(context, command.AsDrawGlyphRun(payloads));
-                break;
+                {
+                    DrawGlyphRunView view = command.AsDrawGlyphRun(payloads);
+                    if (HandlerGuards.CanDrawGlyphRun(context, view))
+                    {
+                        try
+                        {
+                            DrawGlyphRun(context, view);
+                        }
+                        catch (OverflowException exception)
+                        {
+                            HandlerGuards.ReportOverflow(context, Opcode.DrawGlyphRun, exception);
+                        }
+                    }
+
+                    break;
+                }
+
             case Opcode.DrawList:
                 {
                     DrawListView view = command.AsDrawList(payloads);

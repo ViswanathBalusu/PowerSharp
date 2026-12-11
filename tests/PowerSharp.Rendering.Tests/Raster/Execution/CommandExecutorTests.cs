@@ -395,8 +395,10 @@ public sealed class CommandExecutorTests
         // The page is 300 pt square, so the builder keeps the fill; the 100-pixel surface ends before the clip at (200, 200) starts.
         executor.RenderToSurface(builder.Build(), harness.Context);
 
-        Call fill = executor.Calls.Single(static c => c.Name == "FillPath");
-        Assert.IsTrue(fill.Clip.IsEmpty);
+        // The clip hook sees the empty clip; the fill inside it never reaches its handler, because its guard finds no pixel to change (T25.08.07).
+        Call clip = executor.Calls.Single(static c => c.Name == "PushClip");
+        Assert.IsTrue(clip.Clip.IsEmpty);
+        Assert.AreEqual(0, executor.Fills);
     }
 
     [TestMethod]

@@ -121,11 +121,11 @@ internal sealed class SurfacePool : IDisposable
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(height, 1);
-        long rowBytes = (long)width * bytesPerPixel;
-        long stride = (rowBytes + RowAlignment - 1) / RowAlignment * RowAlignment;
+        long rowBytes = checked((long)width * bytesPerPixel);
+        long stride = checked((rowBytes + RowAlignment - 1) / RowAlignment * RowAlignment);
 
         // Saturates instead of wrapping: a length above Array.MaxLength is refused by the caller before anything is rented.
-        long length = stride > long.MaxValue / height ? long.MaxValue : stride * height;
+        long length = stride > long.MaxValue / height ? long.MaxValue : checked(stride * height);
         return (stride, length);
     }
 
@@ -146,7 +146,7 @@ internal sealed class SurfacePool : IDisposable
         int bytes = CheckArrayLength(length);
         RentedBuffer<byte> buffer = _budget.Buffers.Rent<byte>(bytes);
         buffer.Span.Clear();
-        var surface = new Surface(this, buffer, width, height, (int)stride);
+        var surface = new Surface(this, buffer, width, height, checked((int)stride));
         Register(surface, bytes);
         return surface;
     }
@@ -168,7 +168,7 @@ internal sealed class SurfacePool : IDisposable
         int samples = CheckArrayLength(length / sizeof(ushort));
         RentedBuffer<ushort> buffer = _budget.Buffers.Rent<ushort>(samples);
         buffer.Span.Clear();
-        var surface = new Surface16(this, buffer, width, height, (int)(stride / sizeof(ushort)));
+        var surface = new Surface16(this, buffer, width, height, checked((int)(stride / sizeof(ushort))));
         Register(surface, length);
         return surface;
     }
