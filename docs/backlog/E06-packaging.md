@@ -126,7 +126,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.01.10 — Entry names never reach the file system
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T06.01.03
 - Spec: FR-PKG-036, NFR-NFR-172
