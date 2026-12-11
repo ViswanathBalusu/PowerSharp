@@ -346,7 +346,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.04.01 — Header and sector access
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.03.04, T36.21.01
 - Spec: FR-PKG-330, FR-PKG-339
