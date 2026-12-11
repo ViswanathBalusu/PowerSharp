@@ -1462,7 +1462,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.21.01 — Code tables and bit reader
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-345
