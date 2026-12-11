@@ -56,6 +56,18 @@ namespace PowerSharp.Graphics.Building;
 /// those of <c>BoundsTracker</c>. A builder is not thread-safe.
 /// </para>
 /// <para>
+/// Commands that cannot change a pixel are not recorded (FR-DLS-018, <c>NoOpFilter</c>): a fill or stroke of a path without verbs, any
+/// drawing command inside a clip whose bounds are empty, and a layer with opacity 0 together with everything inside it. A dropped scope
+/// stays on the scope stack, so <see cref="PopLayer"/> and the other closing methods are still checked, but neither its opening nor its
+/// closing command is recorded. <c>Link</c> commands and tag, artifact, element and transform scopes are always kept. Arguments are
+/// validated before a command is dropped, so a dropped command is as invalid as a recorded one; <see cref="DisplayList.DroppedCommandCount"/>
+/// reports how many commands were left out.
+/// </para>
+/// <para>
+/// <see cref="BeginElement"/>/<see cref="EndElement"/> record element annotations (FR-DLS-019) that draw nothing and may nest; the scope
+/// bounds of an annotation are the bounds of everything drawn inside it, and <see cref="DisplayList.Elements"/> lists them.
+/// </para>
+/// <para>
 /// Resources are added first and drawn by ID: <see cref="AddPath"/>, <see cref="AddPaint"/> and <see cref="AddStroke"/> return the
 /// ID that <see cref="FillPath"/>, <see cref="StrokePath"/>, <see cref="PushClip"/>, <see cref="DrawList"/> and the other
 /// commands take. Resources are interned (FR-DLS-011, FR-DLS-014): adding a resource that is structurally equal to one added before,
@@ -85,6 +97,7 @@ public sealed partial class DisplayListBuilder
     private readonly CommandPayloadWriter _payloads = new();
     private readonly ScopeStack _scopes = new();
     private readonly BoundsTracker _bounds = new();
+    private readonly NoOpFilter _noOps = new();
     private readonly BuilderLimits _limits;
     private BuilderResources _resources;
     private Matrix3x2 _currentTransform = Matrix3x2.Identity;
@@ -180,6 +193,12 @@ public sealed partial class DisplayListBuilder
     {
         EnsureRecording();
         BuilderValidation.RequirePath(_resources, path, nameof(path));
+        if (_noOps.IsHidden)
+        {
+            OpenDropped(Opcode.PushClip);
+            return;
+        }
+
         BoundsTracker.Box clip = BoundsTracker.OfPath(_resources.PathAt(path), _currentTransform);
         RequireRoom();
         Open(Command.PushClip(path, fillRule, antialias), default, clip);
@@ -192,6 +211,12 @@ public sealed partial class DisplayListBuilder
     {
         EnsureRecording();
         BuilderValidation.RequireGlyphRun(_resources, glyphRun, nameof(glyphRun));
+        if (_noOps.IsHidden)
+        {
+            OpenDropped(Opcode.PushClipGlyphs);
+            return;
+        }
+
         BoundsTracker.Box clip = BoundsTracker.OfGlyphRun(_resources.GlyphRunAt(glyphRun), null, _currentTransform);
         RequireRoom();
         Open(Command.PushClipGlyphs(glyphRun), default, clip);
@@ -237,6 +262,14 @@ public sealed partial class DisplayListBuilder
                     depth = Math.Max(depth, _resources.DepthOf(overlay.Paint));
                 }
             }
+        }
+
+        if (parameters.Opacity == 0f || _noOps.IsHidden)
+        {
+            // A layer with opacity 0 composites nothing, and neither does a layer inside one (FR-DLS-018).
+            OpenDropped(Opcode.PushLayer);
+            _noOps.EnterHiddenLayer();
+            return;
         }
 
         BoundsTracker.Box layerClip = parameters.ClipPathId is { } clipPath
@@ -403,10 +436,12 @@ public sealed partial class DisplayListBuilder
             _commands.ToArray(),
             _bounds.ToArray(),
             _resources.Freeze(),
-            _payloads.Build());
+            _payloads.Build(),
+            (int)Math.Min(int.MaxValue, _noOps.Dropped + _resources.DroppedInSubLists));
         _commands.Clear();
         _payloads.Clear();
         _bounds.Clear();
+        _noOps.Reset();
         _resources.Close();
         _resources = new BuilderResources(_limits);
         _currentTransform = Matrix3x2.Identity;
@@ -480,6 +515,12 @@ public sealed partial class DisplayListBuilder
         EnsureRecording();
         BuilderValidation.RequirePath(_resources, path, nameof(path));
         BuilderValidation.RequirePaint(_resources, paint, nameof(paint));
+        if (_noOps.CannotDraw(_resources.PathAt(path), _bounds))
+        {
+            _noOps.Drop();
+            return;
+        }
+
         if (!BuilderValidation.RequireInvertiblePaintSpace(Diagnostics, Info, _resources.PaintAt(paint), _currentTransform, nameof(FillPath)))
         {
             return;
@@ -509,6 +550,12 @@ public sealed partial class DisplayListBuilder
         BuilderValidation.RequirePath(_resources, path, nameof(path));
         BuilderValidation.RequireStroke(_resources, stroke, nameof(stroke));
         BuilderValidation.RequirePaint(_resources, paint, nameof(paint));
+        if (_noOps.CannotDraw(_resources.PathAt(path), _bounds))
+        {
+            _noOps.Drop();
+            return;
+        }
+
         if (!BuilderValidation.RequireInvertiblePaintSpace(Diagnostics, Info, _resources.PaintAt(paint), _currentTransform, nameof(StrokePath)))
         {
             return;
@@ -544,6 +591,12 @@ public sealed partial class DisplayListBuilder
         BuilderValidation.RequireFinite(transform, nameof(transform));
         BuilderValidation.RequireRectangle(sourceRect, nameof(sourceRect));
         BuilderValidation.RequireOpacity(opacity, nameof(opacity));
+        if (_noOps.CannotDraw(_bounds))
+        {
+            _noOps.Drop();
+            return;
+        }
+
         RequireRoom();
         _commands.Add(_payloads.DrawImage(image, transform, sourceRect, interpolation, opacity));
         _bounds.Paint(BoundsTracker.OfImage(transform, _currentTransform));
@@ -590,6 +643,12 @@ public sealed partial class DisplayListBuilder
             throw new ArgumentException("A glyph-run stroke needs both a stroke style and a stroke paint, or neither.", stroke.HasValue ? nameof(strokePaint) : nameof(stroke));
         }
 
+        if (_noOps.CannotDraw(_bounds))
+        {
+            _noOps.Drop();
+            return;
+        }
+
         bool fillUsable = fillPaint is not { } f
             || BuilderValidation.RequireInvertiblePaintSpace(Diagnostics, Info, _resources.PaintAt(f), _currentTransform, nameof(DrawGlyphRun));
         bool strokeUsable = strokePaint is not { } s
@@ -623,6 +682,12 @@ public sealed partial class DisplayListBuilder
         int depth = BuilderValidation.RequireSubList(_resources, subList, nameof(subList));
         Matrix3x2 matrix = transform ?? Matrix3x2.Identity;
         BuilderValidation.RequireFinite(matrix, nameof(transform));
+        if (_noOps.CannotDraw(_bounds))
+        {
+            _noOps.Drop();
+            return;
+        }
+
         RequireRoom();
         _commands.Add(_payloads.DrawList(subList, matrix));
         _bounds.Paint(BoundsTracker.OfSubList(_resources.BoundsOf(subList), matrix, _currentTransform));
@@ -718,7 +783,7 @@ public sealed partial class DisplayListBuilder
 
     private BuilderScope NewScope(Opcode opening)
     {
-        return new BuilderScope(this, opening, _commands.Count - 1, _scopes.Count);
+        return new BuilderScope(this, opening, _scopes.Innermost.CommandIndex, _scopes.Count);
     }
 
     // Checked before a command, and before the payload of the command, is created, so that a rejected call leaves the builder unchanged.
@@ -743,13 +808,36 @@ public sealed partial class DisplayListBuilder
         _bounds.OpenClip(clip);
     }
 
+    // Opens the scope of a command that the builder drops (FR-DLS-018): the scope stays on the stack so that the balance is checked, and
+    // neither the opening nor the closing command is recorded. The index is the one the opening command would have had.
+    private void OpenDropped(Opcode opening)
+    {
+        _scopes.Push(opening, _commands.Count, default, dropped: true);
+        _noOps.Drop();
+    }
+
     private void Close(Opcode closing, Command command)
     {
         EnsureRecording();
-        RequireRoom();
+        if (_scopes.Count == 0 || !_scopes.Innermost.Dropped)
+        {
+            RequireRoom();
+        }
+
         if (!_scopes.TryPop(closing, _commands.Count, out ScopeStack.Entry closed, out string? error))
         {
             throw new InvalidOperationException(error);
+        }
+
+        if (closed.Dropped)
+        {
+            _noOps.Drop();
+            if (closed.Opening == Opcode.PushLayer)
+            {
+                _noOps.LeaveHiddenLayer();
+            }
+
+            return;
         }
 
         if (closed.Opening == Opcode.PushTransform)

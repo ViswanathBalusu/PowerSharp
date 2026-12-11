@@ -89,6 +89,11 @@ internal sealed class BoundsTracker
     /// <summary>Gets the bounds of everything recorded at the outermost level: the content bounds of a sub-list.</summary>
     internal Box Total => Box.Union(_rootPaint, _rootMarks);
 
+    /// <summary>
+    /// Gets a value that tells whether the clips that are open now leave no point, so that nothing drawn here can be seen (FR-DLS-018).
+    /// </summary>
+    internal bool IsClipEmpty => _clip.IsEmpty;
+
     /// <summary>Gets the stored bounds of one command.</summary>
     /// <param name="index">The index of the command.</param>
     internal RectangleF this[int index] => _bounds[index];

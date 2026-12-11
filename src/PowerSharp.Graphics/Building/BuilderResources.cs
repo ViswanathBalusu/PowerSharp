@@ -162,6 +162,15 @@ internal sealed class BuilderResources
         return new SubListId(_subLists.Count - 1);
     }
 
+    /// <summary>Gets the number of commands that finished sub-lists dropped (FR-DLS-018); the page adds them to its own count.</summary>
+    internal long DroppedInSubLists { get; private set; }
+
+    /// <summary>Adds the commands that a finished sub-list, or an imported list, dropped.</summary>
+    internal void AddDropped(long count)
+    {
+        DroppedInSubLists = count > long.MaxValue - DroppedInSubLists ? long.MaxValue : DroppedInSubLists + count;
+    }
+
     /// <summary>Gets the content bounds of a finished sub-list in its own space; the ID must have been checked.</summary>
     internal BoundsTracker.Box BoundsOf(SubListId id)
     {

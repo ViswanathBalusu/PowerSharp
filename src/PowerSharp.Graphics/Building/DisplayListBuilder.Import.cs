@@ -33,7 +33,9 @@ public sealed partial class DisplayListBuilder
     /// The commands of the source and of each of its sub-lists are recorded again through the methods of this builder, so the imported
     /// content is validated, gets its bounds (FR-DLS-016), and counts toward the size limits and the sub-list nesting limit of this
     /// builder (FR-DLS-017): the imported sub-list is one level deeper than the deepest sub-list of the source. The page size,
-    /// background and description of the source are not part of the sub-list; a caller that needs the background draws it first.
+    /// background and description of the source are not part of the sub-list; a caller that needs the background draws it first. The
+    /// commands that the source dropped (<see cref="DisplayList.DroppedCommandCount"/>) are added to the count of the page that gets
+    /// the import (FR-DLS-018).
     /// </para>
     /// <para>
     /// When a limit is exceeded the import stops: no sub-list ID is returned, and the resources and sub-lists copied before the failure
@@ -49,7 +51,9 @@ public sealed partial class DisplayListBuilder
     {
         ArgumentNullException.ThrowIfNull(source);
         EnsureRecording();
-        return new SubListImporter(this, source).Import();
+        SubListId id = new SubListImporter(this, source).Import();
+        _resources.AddDropped(source.DroppedCommandCount);
+        return id;
     }
 
     // Copies the resources and replays the commands of one source list into a target builder. Maps hold target index + 1 so that the

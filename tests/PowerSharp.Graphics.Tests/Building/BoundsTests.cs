@@ -141,10 +141,11 @@ public sealed class BoundsTests
     }
 
     [TestMethod]
-    public void Fill_OfAnEmptyPath_HasTheEmptyRectangle()
+    public void Link_OfAnEmptyPath_HasTheEmptyRectangle()
     {
+        // A fill of an empty path is dropped by the builder (FR-DLS-018, NoOpFilterTests), so the empty region is a link, which is kept.
         DisplayListBuilder builder = NewBuilder();
-        builder.FillPath(builder.AddPath(Path.Empty), builder.AddPaint(s_red));
+        builder.Link(builder.AddPath(Path.Empty), builder.AddLink(new object()));
 
         Assert.AreEqual(default, Single(builder));
     }

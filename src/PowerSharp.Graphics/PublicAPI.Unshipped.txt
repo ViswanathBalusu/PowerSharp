@@ -1526,3 +1526,41 @@ PowerSharp.Graphics.Images.PassThroughFormatsExtensions
 override PowerSharp.Graphics.Images.MaterializedImage.ToString() -> string!
 static PowerSharp.Graphics.Images.MaterializationCache.GetBucket(PowerSharp.Graphics.Images.ImageResource! image, PowerSharp.Graphics.Geometry.Size2I targetPixelSize) -> PowerSharp.Graphics.Geometry.Size2I
 static PowerSharp.Graphics.Images.PassThroughFormatsExtensions.Contains(this PowerSharp.Graphics.Images.PassThroughFormats formats, PowerSharp.Graphics.Images.ImageFormat format) -> bool
+PowerSharp.Graphics.DisplayList.DroppedCommandCount.get -> int
+PowerSharp.Graphics.DisplayList.Elements.get -> PowerSharp.Graphics.ElementIndex!
+PowerSharp.Graphics.ElementEntry
+PowerSharp.Graphics.ElementEntry.Bounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Graphics.ElementEntry.Bounds.init -> void
+PowerSharp.Graphics.ElementEntry.CommandCount.get -> int
+PowerSharp.Graphics.ElementEntry.CommandRange.get -> System.Range
+PowerSharp.Graphics.ElementEntry.Deconstruct(out string! Ref, out int FirstCommand, out int EndCommand, out PowerSharp.Primitives.Geometry.RectangleF Bounds, out int Depth, out int ParentIndex) -> void
+PowerSharp.Graphics.ElementEntry.Depth.get -> int
+PowerSharp.Graphics.ElementEntry.Depth.init -> void
+PowerSharp.Graphics.ElementEntry.ElementEntry() -> void
+PowerSharp.Graphics.ElementEntry.ElementEntry(string! Ref, int FirstCommand, int EndCommand, PowerSharp.Primitives.Geometry.RectangleF Bounds, int Depth, int ParentIndex) -> void
+PowerSharp.Graphics.ElementEntry.EndCommand.get -> int
+PowerSharp.Graphics.ElementEntry.EndCommand.init -> void
+PowerSharp.Graphics.ElementEntry.Equals(PowerSharp.Graphics.ElementEntry other) -> bool
+PowerSharp.Graphics.ElementEntry.FirstCommand.get -> int
+PowerSharp.Graphics.ElementEntry.FirstCommand.init -> void
+PowerSharp.Graphics.ElementEntry.HasBounds.get -> bool
+PowerSharp.Graphics.ElementEntry.ParentIndex.get -> int
+PowerSharp.Graphics.ElementEntry.ParentIndex.init -> void
+PowerSharp.Graphics.ElementEntry.Ref.get -> string!
+PowerSharp.Graphics.ElementEntry.Ref.init -> void
+PowerSharp.Graphics.ElementIndex
+PowerSharp.Graphics.ElementIndex.Contains(string! elementRef) -> bool
+PowerSharp.Graphics.ElementIndex.Count.get -> int
+PowerSharp.Graphics.ElementIndex.Entries.get -> System.ReadOnlySpan<PowerSharp.Graphics.ElementEntry>
+PowerSharp.Graphics.ElementIndex.FindAll(string! elementRef) -> PowerSharp.Graphics.ElementEntry[]!
+PowerSharp.Graphics.ElementIndex.HasBounds.get -> bool
+PowerSharp.Graphics.ElementIndex.ToDebugText() -> string!
+PowerSharp.Graphics.ElementIndex.TryGetBounds(string! elementRef, out PowerSharp.Primitives.Geometry.RectangleF bounds) -> bool
+PowerSharp.Graphics.ElementIndex.TryGetEntry(string! elementRef, out PowerSharp.Graphics.ElementEntry entry) -> bool
+PowerSharp.Graphics.ElementIndex.this[int index].get -> PowerSharp.Graphics.ElementEntry
+override PowerSharp.Graphics.ElementEntry.GetHashCode() -> int
+override PowerSharp.Graphics.ElementEntry.ToString() -> string!
+override PowerSharp.Graphics.ElementIndex.ToString() -> string!
+static PowerSharp.Graphics.ElementEntry.operator !=(PowerSharp.Graphics.ElementEntry left, PowerSharp.Graphics.ElementEntry right) -> bool
+static PowerSharp.Graphics.ElementEntry.operator ==(PowerSharp.Graphics.ElementEntry left, PowerSharp.Graphics.ElementEntry right) -> bool
+~override PowerSharp.Graphics.ElementEntry.Equals(object obj) -> bool

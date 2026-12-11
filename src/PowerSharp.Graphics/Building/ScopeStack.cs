@@ -117,14 +117,18 @@ internal sealed class ScopeStack
     /// <param name="opening">The opcode that opens the scope.</param>
     /// <param name="commandIndex">The index of the opening command in the command stream.</param>
     /// <param name="savedTransform">The transform to restore when the scope closes (used by transform scopes).</param>
-    public void Push(Opcode opening, int commandIndex, Matrix3x2 savedTransform)
+    /// <param name="dropped">
+    /// <see langword="true"/> when the builder dropped the opening command (FR-DLS-018), so the closing command is dropped too;
+    /// <paramref name="commandIndex"/> is then the index the opening command would have had.
+    /// </param>
+    public void Push(Opcode opening, int commandIndex, Matrix3x2 savedTransform, bool dropped = false)
     {
         if (_count == _entries.Length)
         {
             Array.Resize(ref _entries, _count * 2);
         }
 
-        _entries[_count++] = new Entry(opening, commandIndex, savedTransform);
+        _entries[_count++] = new Entry(opening, commandIndex, savedTransform, dropped);
     }
 
     /// <summary>Closes the innermost scope if <paramref name="closing"/> matches it.</summary>
@@ -201,5 +205,6 @@ internal sealed class ScopeStack
     /// <param name="Opening">The opcode that opened the scope.</param>
     /// <param name="CommandIndex">The index of the opening command.</param>
     /// <param name="SavedTransform">The current transform before the scope opened; meaningful for transform scopes.</param>
-    internal readonly record struct Entry(Opcode Opening, int CommandIndex, Matrix3x2 SavedTransform);
+    /// <param name="Dropped">Whether the builder dropped the opening command, and so drops the closing command (FR-DLS-018).</param>
+    internal readonly record struct Entry(Opcode Opening, int CommandIndex, Matrix3x2 SavedTransform, bool Dropped = false);
 }

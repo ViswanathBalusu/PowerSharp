@@ -2,6 +2,7 @@
 
 using System;
 using System.Globalization;
+using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Colors;
@@ -60,7 +61,8 @@ public sealed class DisplayList
         Command[] commands,
         RectangleF[] commandBounds,
         DisplayListResources<PendingPath, PendingPaint, PendingStroke, PendingImage, PendingGlyphRun, PendingSubList, PendingLink, PendingTag> resources,
-        CommandPayloads payloads)
+        CommandPayloads payloads,
+        int droppedCommandCount = 0)
     {
         if (!pageSize.IsFinite || pageSize.Width < 0f || pageSize.Height < 0f)
         {
@@ -76,6 +78,7 @@ public sealed class DisplayList
         ArgumentNullException.ThrowIfNull(commandBounds);
         ArgumentNullException.ThrowIfNull(resources);
         ArgumentNullException.ThrowIfNull(payloads);
+        ArgumentOutOfRangeException.ThrowIfNegative(droppedCommandCount);
         if (commandBounds.Length != 0 && commandBounds.Length != commands.Length)
         {
             throw new ArgumentException(
@@ -101,6 +104,8 @@ public sealed class DisplayList
         _commandBounds = commandBounds;
         Resources = resources;
         Payloads = payloads;
+        DroppedCommandCount = droppedCommandCount;
+        Elements = ElementAnnotations.Build(commands, payloads, commandBounds);
     }
 
     /// <summary>Gets the size of the page in points.</summary>
@@ -124,6 +129,22 @@ public sealed class DisplayList
 
     /// <summary>Gets the frozen payload side tables (matrices, layer parameters, image and glyph-run draw parameters, element refs) of the commands.</summary>
     public CommandPayloads Payloads { get; }
+
+    /// <summary>
+    /// Gets the number of commands that the builder left out because they cannot change a pixel (FR-DLS-018): fills and strokes of
+    /// empty paths, drawing inside an empty clip, and layers with opacity 0 with what they draw, the opening and closing command of
+    /// a dropped scope counting one each. Sub-lists and imported lists are included; <c>Link</c>, tag, artifact and element
+    /// annotation commands are never dropped.
+    /// </summary>
+    /// <remarks>The count is information about how the list was produced; it is not part of the commands, and a decoded list has 0.</remarks>
+    public int DroppedCommandCount { get; }
+
+    /// <summary>
+    /// Gets the index of the element annotations of the page (FR-DLS-019): for each <c>BeginElement</c>/<c>EndElement</c> scope, its
+    /// canonical ref, its conservative page-space bounds and its command range, for vision marks, hit testing and render diffs.
+    /// </summary>
+    /// <remarks>The index is computed from the commands when the list is created; a list without element annotations has an empty index.</remarks>
+    public ElementIndex Elements { get; }
 
     /// <summary>Gets a value that tells whether the list stores page-space bounds for its commands.</summary>
     /// <remarks>When <see langword="true"/>, <see cref="CommandBounds"/> has exactly one entry per command.</remarks>
