@@ -1,0 +1,104 @@
+rect
+  cxn ang b:3cd4 pos b:hc b:t
+  cxn ang b:cd2 pos b:l b:vc
+  cxn ang b:cd4 pos b:hc b:b
+  cxn ang 0 pos b:r b:vc
+  rect b:l b:t b:r b:b
+  path w 0 h 0 fill norm stroke 1 extrusionOk 1
+    moveTo b:l b:t
+    lnTo b:r b:t
+    lnTo b:r b:b
+    lnTo b:l b:b
+    close
+roundRect
+  av adj = val 16667
+  gd a = pin 0 a:adj 50000
+  gd x1 = */ b:ss g:a 100000
+  gd x2 = +- b:r 0 g:x1
+  gd y2 = +- b:b 0 g:x1
+  gd il = */ g:x1 29289 100000
+  gd ir = +- b:r 0 g:il
+  gd ib = +- b:b 0 g:il
+  ahXY gdRefx adj minx 0 maxx 50000 pos g:x1 b:t
+  cxn ang b:3cd4 pos b:hc b:t
+  rect g:il g:il g:ir g:ib
+  path w 0 h 0 fill norm stroke 1 extrusionOk 1
+    moveTo b:l g:x1
+    arcTo g:x1 g:x1 b:cd2 b:cd4
+    lnTo g:x2 b:t
+    arcTo g:x1 g:x1 b:3cd4 b:cd4
+    lnTo b:r g:y2
+    arcTo g:x1 g:x1 0 b:cd4
+    lnTo g:x1 b:b
+    arcTo g:x1 g:x1 b:cd4 b:cd4
+    close
+pie
+  av adj1 = val 0
+  av adj2 = val -16200000
+  gd stAng = pin 0 a:adj1 21599999
+  gd enAng = pin 0 a:adj2 21599999
+  gd sw1 = +- g:enAng 0 g:stAng
+  gd sw2 = +- g:sw1 21600000 0
+  gd swAng = ?: g:sw1 g:sw1 g:sw2
+  gd wt1 = sin b:wd2 g:stAng
+  gd ht1 = cos b:hd2 g:stAng
+  gd dx1 = cat2 b:wd2 g:ht1 g:wt1
+  gd dy1 = sat2 b:hd2 g:ht1 g:wt1
+  gd x1 = +- b:hc g:dx1 0
+  gd y1 = +- b:vc g:dy1 0
+  gd g1 = at2 g:dx1 g:dy1
+  gd g2 = mod g:dx1 g:dy1 0
+  gd g3 = sqrt g:g2
+  gd g4 = abs g:dy1
+  gd g5 = tan g:g4 g:stAng
+  gd g6 = max g:g4 g:g5
+  gd g7 = min g:g4 g:g5
+  gd g8 = +/ g:g6 g:g7 2
+  gd g9 = val b:wd12
+  ahPolar gdRefang adj1 minang 0 maxang 21599999 pos g:x1 g:y1
+  ahPolar gdRefr adj2 minr 0 maxr g:g3 pos b:hc b:vc
+  ahXY pos b:l b:t
+  path w 21600 h 43200 fill darkenLess stroke 0 extrusionOk 0
+    moveTo g:x1 g:y1
+    arcTo b:wd2 b:hd2 g:stAng g:swAng
+    quadBezTo b:hc b:t b:hc b:vc
+    cubicBezTo b:l b:t -5 2147483647 g:g9 b:b
+    close
+  path w 0 h 0 fill none stroke 1 extrusionOk 1
+    moveTo b:l b:t
+    lnTo b:r b:b
+textArchUp
+  av adj = val 10800000
+  gd adval = pin 0 a:adj 21599999
+  gd wt1 = sin b:wd2 g:adval
+  gd ht1 = cos b:hd2 g:adval
+  gd dx1 = cat2 b:wd2 g:ht1 g:wt1
+  gd dy1 = sat2 b:hd2 g:ht1 g:wt1
+  gd x1 = +- b:hc g:dx1 0
+  gd y1 = +- b:vc g:dy1 0
+  gd swAng = +- 0 0 g:adval
+  ahPolar gdRefang adj minang 0 maxang 21599999 pos g:x1 g:y1
+  path w 0 h 0 fill norm stroke 1 extrusionOk 1
+    moveTo g:x1 g:y1
+    arcTo b:wd2 b:hd2 g:adval g:swAng
+textWave1
+  av adj1 = val 12500
+  av adj2 = val 0
+  gd a1 = pin 0 a:adj1 20000
+  gd a2 = pin -10000 a:adj2 10000
+  gd y1 = */ b:h g:a1 100000
+  gd dy2 = */ g:y1 10 3
+  gd y2 = +- g:y1 0 g:dy2
+  gd y3 = +- g:y1 g:dy2 0
+  gd y4 = +- b:b 0 g:y1
+  gd dx1 = */ b:w g:a2 100000
+  gd x1 = +- b:l g:dx1 0
+  gd x2 = +- b:r g:dx1 0
+  ahXY gdRefy adj1 miny 0 maxy 20000 pos b:l g:y1
+  ahXY gdRefx adj2 minx -10000 maxx 10000 pos b:hc b:b
+  path w 0 h 0 fill norm stroke 1 extrusionOk 1
+    moveTo g:x1 g:y1
+    cubicBezTo b:hc g:y2 b:hc g:y3 g:x2 g:y1
+  path w 0 h 0 fill norm stroke 1 extrusionOk 1
+    moveTo g:x1 g:y4
+    lnTo g:x2 g:y4

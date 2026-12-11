@@ -54,4 +54,10 @@
     <Compile Include="..\..\tools\CodeGen\LimitSpecScan.cs" Link="CodeGen\LimitSpecScan.cs" />
   </ItemGroup>
 
+  <!-- tools/GeometryGen is a file-based app too: its parser, byte format and generator are compiled into this project, apart from the entry file (T09.03.01). -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\GeometryGen\GeometryDefinitions.cs" Link="GeometryGen\GeometryDefinitions.cs" />
+    <Compile Include="..\..\tools\GeometryGen\GeometryGenerator.cs" Link="GeometryGen\GeometryGenerator.cs" />
+  </ItemGroup>
+
 </Project>

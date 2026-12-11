@@ -109,11 +109,62 @@ SPDX-License-Identifier: Unicode-3.0
 ```
 ### ECMA-376 preset shape and preset text warp definitions
 
-Used by: the preset geometry engine (spec 09, FR-SHP-080, FR-SHP-091): the 187 shapes of `presetShapeDefinitions.xml` and the 41 text warps of `presetTextWarpDefinitions.xml`, electronic attachments of ECMA-376, 5th edition (2016), Part 1, generated into the preset tables of `PowerSharp`.
+Used by: the preset geometry engine (spec 09, FR-SHP-080, FR-SHP-091, T09.03.01): the preset shapes of `presetShapeDefinitions.xml` and the preset text warps of `presetTextWarpDefinitions.xml`, electronic attachments of ECMA-376 Part 1, 5th edition (December 2016, `ECMA-376-1:2016`), compiled by `tools/GeometryGen` into `src/PowerSharp/Shapes/Geometry/Generated/PresetShapeTable.g.cs` and `PresetTextWarpTable.g.cs`, which are part of the `PowerSharp` assembly. The generator converts the definitions into compact tables (resolved guide references, byte-encoded formulas and paths); it does not change what they define, apart from the errata listed in `eng/ecma376/README.md`.
 
-Copyright holder: Ecma International. The attachments are published by Ecma International and ISO/IEC (ISO/IEC 29500-1) under their copyright notice.
+Source: the archive https://ecma-international.org/wp-content/uploads/ECMA-376-1_5th_edition_december_2016.zip (SHA-256 `9d0bcad9cf06054785b03762fcfadbf6bab7e54a5f9d69434e34b7fd464d4129`), attachment archive `OfficeOpenXML-DrawingMLGeometries.zip`. The two files are committed unchanged under `eng/ecma376/part1-5th-2016/` (`presetShapeDefinitions.xml` SHA-256 `2f7c868d857c1e3c4b5a6068759fe0e07d77ad58377a6618d1b02ba3507b6939`, `presetTextWarpDefinitions.xml` SHA-256 `89640bd4aeedfa2c578d1d1acc50d569865ebdef315fd4b468087c25e36acada`); `eng/ecma376/versions.json` pins them.
 
-Status: the verbatim copyright notice and permission text of the attachments are copied here, unchanged, by the task that adds the generated preset tables (FR-SHP-091, milestone M1). Until then no Ecma-derived data ships in any package.
+Copyright holder: Ecma International. The attachments carry no notice of their own. The notice below is the Ecma International default copyright notice of the Ecma text copyright policy (version 3, December 2025, https://ecma-international.org/policies/by-ipr/ecma-text-copyright-policy/), which according to that policy applies to Ecma standards that were published before the notice was added to them. Item (iv) covers the use here: the tables implement the specified preset geometries in a product that implements the standard. The adequacy of this notice for redistribution under the MIT license is owner decision D-029 (with counsel).
+
+```text
+COPYRIGHT NOTICE
+
+© Ecma International
+
+By obtaining and/or copying this work, you (the licensee) agree that you have
+read, understood, and will comply with the following terms and conditions.
+
+This document may be copied, published and distributed to others, and certain
+derivative works of it may be prepared, copied, published, and distributed, in
+whole or in part, provided that the above copyright notice and this Copyright
+License and Disclaimer are included on all such copies and derivative works.
+The only derivative works that are permissible under this Copyright License and
+Disclaimer are:
+
+(i) works which incorporate all or portion of this document for the purpose of
+providing commentary or explanation (such as an annotated version of the
+document),
+
+(ii) works which incorporate all or portion of this document for the purpose
+of incorporating features that provide accessibility,
+
+(iii) translations of this document into languages other than English and into
+different formats and
+
+(iv) works by making use of this specification in standard conformant products
+by implementing (e.g. by copy and paste wholly or partly) the functionality
+therein.
+
+However, the content of this document itself may not be modified in any way,
+including by removing the copyright notice or references to Ecma International,
+except as required to translate it into languages other than English or into a
+different format.
+
+The official version of an Ecma International document is the English language
+version on the Ecma International website. In the event of discrepancies
+between a translated version and the official version, the official version
+shall govern.
+
+The limited permissions granted above are perpetual and will not be revoked by
+Ecma International or its successors or assigns.
+
+This document and the information contained herein is provided on an "AS IS"
+basis and ECMA INTERNATIONAL DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO ANY WARRANTY THAT THE USE OF THE INFORMATION
+HEREIN WILL NOT INFRINGE ANY OWNERSHIP RIGHTS OR ANY IMPLIED WARRANTIES OF
+MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
+```
+
+The definition of `upArrow`, which the attachment lacks, is team-authored (MIT) in `tools/GeometryGen`.
 
 ### WHATWG HTML named character references
 

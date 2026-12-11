@@ -16,3 +16,6 @@ eng/unicode/*/*.txt -text
 
 # Pinned CLDR data files: byte-exact, so the SHA-256 values of eng/cldr/versions.json hold on every checkout
 eng/cldr/*/** -text
+
+# Pinned ECMA-376 attachments (preset shape and text warp definitions): byte-exact (UTF-8 with BOM, CRLF), so the SHA-256 values of eng/ecma376/versions.json hold on every checkout
+eng/ecma376/*/** -text

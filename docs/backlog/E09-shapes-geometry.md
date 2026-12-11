@@ -222,11 +222,11 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.03.01 — Definition generator, enums and token tables
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: L
 - Depends on: T36.01.01
 - Spec: IR-SHP-004, FR-SHP-081, FR-SHP-082, FR-SHP-091, FR-SHP-153, NFR-SHP-005, FR-SHP-080
-- Files: tools/GeometryGen/GeometryGen.cs, src/PowerSharp/Shapes/Geometry/Generated/PresetShapeTable.g.cs, src/PowerSharp/Shapes/Geometry/Generated/PresetTextWarpTable.g.cs, src/PowerSharp/Shapes/Geometry/PresetShape.cs, src/PowerSharp/Shapes/Geometry/PresetTextWarp.cs, THIRD-PARTY-NOTICES.txt
+- Files: tools/GeometryGen/GeometryGen.cs, src/PowerSharp/Shapes/Geometry/Generated/PresetShapeTable.g.cs, src/PowerSharp/Shapes/Geometry/Generated/PresetTextWarpTable.g.cs, src/PowerSharp/Shapes/Geometry/PresetShape.cs, src/PowerSharp/Shapes/Geometry/PresetTextWarp.cs, THIRD-PARTY-NOTICES.md
 - Done when: `dotnet run tools/GeometryGen/GeometryGen.cs -- <presetShapeDefinitions.xml> <presetTextWarpDefinitions.xml>` regenerates both tables deterministically (byte-identical output for the same inputs, input SHA-256 recorded in the header); the generator exits non-zero on unknown guides, operators or commands; `PresetShape` (187 + `Unknown`) and `PresetTextWarp` (41 + `Unknown`) enums and token tables round-trip; the Ecma notice is in third-party notices; generated data adds ≤ 160 KB.
 - Tests: tests/PowerSharp.Tests/Shapes/Geometry/GeometryGeneratorTests.cs runs the generator on a three-preset sample (golden output) and on invalid samples (each failure case); TokenTableTests.cs round-trips every token.
 
