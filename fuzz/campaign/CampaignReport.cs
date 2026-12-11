@@ -32,6 +32,7 @@ public sealed class CampaignTargetReport
         StopReason = result.StopReason;
         Findings = result.Findings.Count;
         NewFindings = newFindings;
+        FindingKinds = [.. result.Findings.Select(static finding => finding.Kind)];
         WorkerRestarts = result.WorkerRestarts;
         CorpusRestored = corpusRestored;
         CorpusSaved = corpus.Saved;
@@ -90,6 +91,9 @@ public sealed class CampaignTargetReport
 
     /// <summary>Gets the findings whose signature was not in the finding store yet (all of them when there is no store).</summary>
     public int NewFindings { get; }
+
+    /// <summary>Gets the kind of each finding of the run (T36.23.03: the statistics write the rule of each, never anything else of a finding).</summary>
+    public IReadOnlyList<FindingKind> FindingKinds { get; } = [];
 
     /// <summary>Gets the worker processes started to replace one that crashed or was killed.</summary>
     public int WorkerRestarts { get; }

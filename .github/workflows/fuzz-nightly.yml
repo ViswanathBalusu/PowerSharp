@@ -10,20 +10,39 @@
 #     not copied into it. The same folder holds campaign-state.json, which remembers when each target last had a finding.
 #   - The executions per second of every target are recorded in campaign.json and campaign.md (an artifact and the job
 #     summary): the numbers that NFR-TST-006 and the statistics of T36.23.03 read.
+#   - The statistics of every run (T36.23.03, FR-TST-242) are added to campaign-statistics.json in the corpus folder, so the cache
+#     keeps the history from night to night: per target the executions, executions per second, corpus size, findings, the time
+#     since its last finding and its cumulative fuzzing time (the 24 hours of the release gate, FR-TST-243). The job summary
+#     shows the table with the change since the previous night; campaign-statistics.json (the history) and powersharp-fuzz.sarif
+#     (this run as a harness log, one run per target) go into the artifact, and the `dashboard` job of nightly.yml reads the log
+#     for the fuzzing section of the dashboard (FR-TST-482). Findings appear there only as counts and rule IDs, no input or text.
 #   - Findings are minimized and stored by the tool in a private folder of the runner (RUNNER_TEMP). They are never uploaded,
 #     committed or put into a summary (FR-TST-500, FR-TST-503): the artifact and the summary carry counts and rates only.
-#     Reporting them (T36.23.02) and trending the statistics (T36.23.03) are later steps of this job. The step fails when a
-#     target made a finding, so a night with a finding is a red night.
+#     The step fails when a target made a finding, so a night with a finding is a red night.
+#   - Every new signature is reported in the same job (T36.23.02, FR-TST-241, FR-TST-503), in three steps. "List the reports
+#     that exist" asks the trackers for the open reports. "Plan the reports" runs `PowerSharp.Fuzz report-findings`: it reads the
+#     store and writes one file per report that has no open report yet, without a token and without network access. "Open the
+#     reports" hands those files to `gh`. A finding that can be a vulnerability (everything but a determinism difference) becomes a
+#     draft security advisory, which only the maintainers can read; the others become public issues. A report holds the target, the
+#     kind, the signature, the engine, the seed and a reference to the minimized input (path, size, SHA-256), never the input or
+#     the message of the failure. Only the first and the last step see a token, and they read no finding: the findings are read by
+#     the planning step, which has none.
 #
 # Dedicated runner (FR-TST-240): the job runs on `ubuntu-latest` until the repository variable FUZZ_RUNNER_LABELS names the
 # runner. Set it to a JSON array of runner labels, for example ["self-hosted","linux","x64","fuzz"]; the value is read with
-# fromJSON, so a plain label needs its quotes too: "ubuntu-latest". The job needs no secrets and no network after the restore.
+# fromJSON, so a plain label needs its quotes too: "ubuntu-latest". The campaign needs no secrets and no network after the
+# restore.
+#
+# Draft security advisories (FR-TST-503) need a token that may write repository security advisories: the secret
+# FUZZ_SECURITY_TOKEN (a fine-grained token with the "Repository security advisories" write permission on this repository). The
+# job token cannot do it. Without the secret, a night with a security-relevant finding fails at "Open the reports" and says so.
 #
 # Run it by hand from the Actions tab with `hours` (0 to 5) set low, for a short campaign on a branch; `targets` limits the run
 # to the named targets (space separated).
 #
-# Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`): read-only repository access, every third-party
-# action pinned to a full commit SHA with the release in a comment, no secrets.
+# Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`): read-only repository access (the job adds
+# `issues: write` for the public issues), every third-party action pinned to a full commit SHA with the release in a comment, and
+# no secret before the reporting steps.
 name: fuzz-nightly
 
 on:
@@ -65,6 +84,10 @@ jobs:
     runs-on: ${{ fromJSON(vars.FUZZ_RUNNER_LABELS || '"ubuntu-latest"') }}
     # Four hours of fuzzing, the build, the restore and the minimizing of findings fit in the 6 hours of a hosted runner.
     timeout-minutes: 350
+    # The job token is only handed to the two steps that call gh: "issues: write" is for the public issues of FR-TST-241.
+    permissions:
+      contents: read
+      issues: write
     env:
       HOURS: ${{ inputs.hours || '4' }}
       TARGETS: ${{ inputs.targets }}
@@ -119,7 +142,8 @@ jobs:
           mkdir -p "$FUZZ_DIR/report"
           args=(campaign --corpus "$FUZZ_DIR/corpus" --seeds fuzz/seeds --findings "$FUZZ_DIR/store"
                 --hours "$HOURS" --seed "$GITHUB_RUN_ID"
-                --stats "$FUZZ_DIR/report/campaign.json" --markdown "$FUZZ_DIR/report/campaign.md")
+                --stats "$FUZZ_DIR/report/campaign.json" --markdown "$FUZZ_DIR/report/campaign.md"
+                --statistics "$FUZZ_DIR/report/campaign-statistics.json" --sarif "$FUZZ_DIR/report/powersharp-fuzz.sarif")
           for name in $TARGETS; do args+=(--target "$name"); done
           dotnet fuzz/PowerSharp.Fuzz/bin/Release/net10.0/PowerSharp.Fuzz.dll "${args[@]}"
       # The corpus is saved after every target by the tool; the cache entry is written here, also after a finding or a cancel.
@@ -129,10 +153,79 @@ jobs:
         with:
           path: ${{ env.FUZZ_DIR }}/corpus
           key: fuzz-corpus-${{ github.run_id }}-${{ github.run_attempt }}
+      # T36.23.02: the open reports. No finding is read here. A listing that fails fails the step (a red night); the next step goes
+      # on without the known reports, because a duplicate report costs less than a lost one. The advisories are listed with the
+      # advisory token; a repository without it has no draft to list.
+      - name: List the reports that exist
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ADVISORY_TOKEN: ${{ secrets.FUZZ_SECURITY_TOKEN }}
+        run: |
+          if [ ! -d "$FUZZ_DIR/store" ] || [ -z "$(ls -A "$FUZZ_DIR/store")" ]; then
+            echo "No findings to report."
+            exit 0
+          fi
+          mkdir -p "$FUZZ_DIR/known"
+          gh issue list --repo "$GITHUB_REPOSITORY" --state open --search '"[fuzz]" in:title' --limit 1000 --json title > "$FUZZ_DIR/known/public.json"
+          if [ -n "$ADVISORY_TOKEN" ]; then
+            GH_TOKEN="$ADVISORY_TOKEN" gh api --paginate "repos/$GITHUB_REPOSITORY/security-advisories?per_page=100" > "$FUZZ_DIR/known/security.json"
+          else
+            echo "[]" > "$FUZZ_DIR/known/security.json"
+          fi
+      # No token here. Writes plan.tsv, summary.md, public/*.md and security/*.json to the folder issues, outside the report that is uploaded.
+      - name: Plan the reports
+        if: always()
+        run: |
+          if [ ! -d "$FUZZ_DIR/store" ]; then
+            echo "No finding store."
+            exit 0
+          fi
+          args=(report-findings --findings "$FUZZ_DIR/store" --out "$FUZZ_DIR/issues"
+                --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+          for group in public security; do
+            if [ -f "$FUZZ_DIR/known/$group.json" ]; then args+=("--known-$group" "$FUZZ_DIR/known/$group.json"); fi
+          done
+          dotnet fuzz/PowerSharp.Fuzz/bin/Release/net10.0/PowerSharp.Fuzz.dll "${args[@]}"
+      # The text of the reports comes from the plan only: no input and no message of a failure is in it. An advisory is created as
+      # a draft, which is private; an issue is public and only exists for a finding that is not security-relevant.
+      - name: Open the reports
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ADVISORY_TOKEN: ${{ secrets.FUZZ_SECURITY_TOKEN }}
+        run: |
+          plan="$FUZZ_DIR/issues/plan.tsv"
+          if [ ! -s "$plan" ]; then
+            echo "No reports to open."
+            exit 0
+          fi
+          failed=0
+          while IFS=$'\t' read -r route file title; do
+            case "$route" in
+              public)
+                gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$FUZZ_DIR/issues/$file" < /dev/null || failed=1
+                ;;
+              security)
+                if [ -z "$ADVISORY_TOKEN" ]; then
+                  echo "::error::The secret FUZZ_SECURITY_TOKEN is not set: a security-relevant finding was not reported."
+                  failed=1
+                else
+                  GH_TOKEN="$ADVISORY_TOKEN" gh api --method POST "repos/$GITHUB_REPOSITORY/security-advisories" --input "$FUZZ_DIR/issues/$file" --silent < /dev/null || failed=1
+                fi
+                ;;
+              *)
+                echo "::error::The plan names the unknown route '$route'."
+                failed=1
+                ;;
+            esac
+          done < "$plan"
+          exit "$failed"
       - name: Summarize the campaign
         if: always()
         run: |
           if [ -f "$FUZZ_DIR/report/campaign.md" ]; then cat "$FUZZ_DIR/report/campaign.md" >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -f "$FUZZ_DIR/issues/summary.md" ]; then cat "$FUZZ_DIR/issues/summary.md" >> "$GITHUB_STEP_SUMMARY"; fi
       # Counts and rates only: no input, stack or message of a finding is in these files.
       - name: Upload the campaign report
         if: always()
@@ -142,5 +235,7 @@ jobs:
           path: |
             ${{ env.FUZZ_DIR }}/report/campaign.json
             ${{ env.FUZZ_DIR }}/report/campaign.md
+            ${{ env.FUZZ_DIR }}/report/campaign-statistics.json
+            ${{ env.FUZZ_DIR }}/report/powersharp-fuzz.sarif
           if-no-files-found: warn
           retention-days: 90

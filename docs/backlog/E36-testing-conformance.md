@@ -1301,7 +1301,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.23.03 — Campaign statistics
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T36.23.01
 - Spec: FR-TST-242

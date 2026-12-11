@@ -15,9 +15,31 @@ public sealed class FuzzNightlyWorkflowTests
 {
     private const string WorkflowPath = ".github/workflows/fuzz-nightly.yml";
 
-    private static readonly string[] s_reportFiles = ["${{ env.FUZZ_DIR }}/report/campaign.json", "${{ env.FUZZ_DIR }}/report/campaign.md"];
+    private static readonly string[] s_stepsWithAToken = ["List the reports that exist", "Open the reports"];
+
+    private static readonly string[] s_stepsWithTheStore = ["Run the campaign", "List the reports that exist", "Plan the reports"];
+
+    private static readonly string[] s_reportFiles =
+    [
+        "${{ env.FUZZ_DIR }}/report/campaign.json",
+        "${{ env.FUZZ_DIR }}/report/campaign.md",
+        "${{ env.FUZZ_DIR }}/report/campaign-statistics.json",
+        "${{ env.FUZZ_DIR }}/report/powersharp-fuzz.sarif",
+    ];
 
     private static string Workflow => File.ReadAllText(RepoPaths.Combine(".github", "workflows", "fuzz-nightly.yml"));
+
+    // The steps of the job, each from its "- name:" line to the line before the next step (comments in between belong to the step above).
+    private static string[] Steps(string workflow)
+    {
+        return [.. workflow.Replace("\r\n", "\n", StringComparison.Ordinal).Split("\n      - name: ").Skip(1).Select(static part => "- name: " + part)];
+    }
+
+    private static string StepName(string step)
+    {
+        int start = "- name: ".Length;
+        return step[start..step.IndexOf('\n', StringComparison.Ordinal)];
+    }
 
     [TestMethod]
     public void FuzzNightly_PassesTheWorkflowLint()
@@ -62,16 +84,71 @@ public sealed class FuzzNightlyWorkflowTests
     }
 
     [TestMethod]
-    public void FuzzNightly_UsesNoSecrets_AndUploadsOnlyTheReportFiles()
+    public void FuzzNightly_GivesNoTokenToTheCampaignOrThePlanningOrTheCache_AndUploadsOnlyTheReportFiles()
     {
         string workflow = Workflow;
 
-        Assert.IsFalse(workflow.Contains("${{ secrets", StringComparison.Ordinal));
-        Assert.IsFalse(workflow.Contains("${{ github.token", StringComparison.Ordinal));
+        string[] withToken = [.. Steps(workflow).Where(static step => step.Contains("${{ secrets", StringComparison.Ordinal) || step.Contains("${{ github.token", StringComparison.Ordinal)).Select(StepName)];
+        CollectionAssert.AreEqual(s_stepsWithAToken, withToken);
         int upload = workflow.IndexOf("uses: actions/upload-artifact@", StringComparison.Ordinal);
         Assert.IsTrue(upload > 0);
         string[] paths = [.. workflow[upload..].Split('\n').Where(static line => line.Contains("/report/", StringComparison.Ordinal)).Select(static line => line.Trim())];
         CollectionAssert.AreEqual(s_reportFiles, paths);
+    }
+
+    [TestMethod]
+    public void FuzzNightly_RecordsTheStatistics_ForTheDashboard()
+    {
+        string workflow = Workflow;
+
+        StringAssert.Contains(workflow, "--statistics \"$FUZZ_DIR/report/campaign-statistics.json\"", StringComparison.Ordinal);
+        StringAssert.Contains(workflow, "--sarif \"$FUZZ_DIR/report/powersharp-fuzz.sarif\"", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public void FuzzNightly_ReportsTheFindings_AfterTheCampaign_InThreeSteps_AlsoAfterAFailure()
+    {
+        string workflow = Workflow;
+        string[] steps = Steps(workflow);
+        string[] names = [.. steps.Select(StepName)];
+
+        int run = Array.IndexOf(names, "Run the campaign");
+        int list = Array.IndexOf(names, "List the reports that exist");
+        int plan = Array.IndexOf(names, "Plan the reports");
+        int open = Array.IndexOf(names, "Open the reports");
+        int summarize = Array.IndexOf(names, "Summarize the campaign");
+
+        Assert.IsTrue(run >= 0 && list > run && plan > list && open > plan && summarize > open, "campaign, list, plan, open, summary");
+        StringAssert.Contains(steps[list], "if: always()", StringComparison.Ordinal);
+        StringAssert.Contains(steps[plan], "if: always()", StringComparison.Ordinal);
+        StringAssert.Contains(steps[open], "if: always()", StringComparison.Ordinal);
+        StringAssert.Contains(steps[plan], "report-findings --findings \"$FUZZ_DIR/store\" --out \"$FUZZ_DIR/issues\"", StringComparison.Ordinal);
+        StringAssert.Contains(steps[plan], "--known-$group", StringComparison.Ordinal);
+        StringAssert.Contains(steps[open], "gh issue create", StringComparison.Ordinal);
+        StringAssert.Contains(steps[open], "gh api --method POST \"repos/$GITHUB_REPOSITORY/security-advisories\"", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public void FuzzNightly_JobPermissions_AreReadOnlyContentsAndIssuesWrite_ForTheJobOnly()
+    {
+        string workflow = Workflow;
+
+        int top = workflow.IndexOf("\npermissions:\n  contents: read\n\n", StringComparison.Ordinal);
+        int job = workflow.IndexOf("    permissions:\n      contents: read\n      issues: write\n", StringComparison.Ordinal);
+        Assert.IsTrue(top > 0, "the top-level permissions stay contents: read");
+        Assert.IsTrue(job > top, "the job adds issues: write");
+        Assert.AreEqual(1, workflow.Split('\n').Count(static line => line.Trim() == "issues: write"), "only the job elevates a scope");
+    }
+
+    [TestMethod]
+    public void FuzzNightly_OnlyTheCampaignTheListGuardAndThePlanningStep_TouchTheStoreOfFindings()
+    {
+        // The step that opens the reports hands files of the plan folder to gh; it never names the store of findings.
+        string[] steps = Steps(Workflow);
+        string[] withStore = [.. steps.Where(static step => step.Contains("$FUZZ_DIR/store", StringComparison.Ordinal)).Select(StepName)];
+
+        CollectionAssert.AreEqual(s_stepsWithTheStore, withStore);
+        Assert.IsFalse(steps.Single(static step => StepName(step) == "Open the reports").Contains("$FUZZ_DIR/store", StringComparison.Ordinal));
     }
 
     [TestMethod]

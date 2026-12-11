@@ -21,7 +21,10 @@ internal static class CampaignCommand
           --findings <dir>     Store each finding in <dir>/<target>/<signature-hash>/ (as for run).
           --stats <file>       Write the report of the run as JSON: per target the slice, run time, executions, executions per
                                second, behaviours, corpus sizes and findings.
-          --markdown <file>    Write the same as a Markdown table (for the job summary).
+          --markdown <file>    Write the same as a Markdown table (for the job summary), followed by the statistics table.
+          --statistics <file>  Write the statistics history (every recorded run, cumulative fuzzing time per target) as JSON. The history is
+                               kept in <corpus>/campaign-statistics.json whether or not this option is given.
+          --sarif <file>       Write the statistics of this run as a SARIF log of the harness powersharp-fuzz, which the dashboard reads.
           --max-length <n>     Longest input in bytes. Default: 4096.
           --max-corpus <n>     Most inputs per target in the evolved corpus. Default: 2048.
           --recent-days <n>    Findings of the last n days raise a target's share of the time. Default: 14.
@@ -49,6 +52,8 @@ internal static class CampaignCommand
         string? findings = null;
         string? stats = null;
         string? markdown = null;
+        string? statisticsFile = null;
+        string? sarif = null;
         double? hours = null;
         double? seconds = null;
         long? seed = null;
@@ -104,6 +109,12 @@ internal static class CampaignCommand
                     break;
                 case "--markdown":
                     markdown = value;
+                    break;
+                case "--statistics":
+                    statisticsFile = value;
+                    break;
+                case "--sarif":
+                    sarif = value;
                     break;
                 case "--target":
                     targets.Add(value);
@@ -207,14 +218,25 @@ internal static class CampaignCommand
         output.WriteLine(string.Create(
             CultureInfo.InvariantCulture,
             $"campaign: {report.Targets.Count} targets, {report.FuzzTime.TotalSeconds:F0} s of fuzzing, {report.Executions} inputs, {report.Findings} findings ({report.NewFindings} new){(report.Cancelled ? ", cancelled" : string.Empty)}."));
+        RecordedStatistics? recorded = CampaignStatistics.Record(settings.CorpusRoot, report, error);
         if (stats is not null)
         {
             WriteFile(stats, report.ToJson());
         }
 
+        if (statisticsFile is not null && recorded is not null)
+        {
+            WriteFile(statisticsFile, recorded.Statistics.ToJson());
+        }
+
+        if (sarif is not null)
+        {
+            WriteFile(sarif, CampaignStatistics.ToSarif(report, recorded));
+        }
+
         if (markdown is not null)
         {
-            WriteFile(markdown, report.ToMarkdown());
+            WriteFile(markdown, recorded is null ? report.ToMarkdown() : report.ToMarkdown() + "\n" + recorded.Statistics.ToMarkdown());
         }
 
         return report.Findings == 0 ? Program.Success : Program.FindingsFound;

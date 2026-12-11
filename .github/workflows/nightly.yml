@@ -323,7 +323,7 @@ jobs:
   #
   # Inputs: outcomes.json of every leg (test-results-<rid>), the Cobertura report of one leg (coverage-win-x86: every leg runs
   # the same tests, so one leg gives exact numbers instead of a sum), the harness SARIF logs (artifacts named harness-*, none
-  # of the jobs above produces them yet) and the dashboard.json of the previous night (artifact nightly-dashboard), which the
+  # of the jobs above produces them yet; the fuzzing statistics come from the latest fuzz-nightly run, T36.23.03) and the dashboard.json of the previous night (artifact nightly-dashboard), which the
   # regression rules compare with. Corpus files are referenced by corpus ID only (FR-TST-483); findings of the fuzzers are
   # counted, never listed, and never reach an issue (FR-TST-503).
   dashboard:
@@ -372,6 +372,20 @@ jobs:
           gh run download "$GITHUB_RUN_ID" --dir artifacts/nightly --pattern 'test-results-*' || echo "No test results to download."
           gh run download "$GITHUB_RUN_ID" --dir artifacts/coverage-nightly --pattern 'coverage-*' || echo "No coverage reports to download."
           gh run download "$GITHUB_RUN_ID" --dir artifacts/harness --pattern 'harness-*' || echo "No harness logs in this run."
+      # T36.23.03 (FR-TST-242, FR-TST-482): the fuzzing section of the dashboard. The campaign runs in its own workflow, so the log of
+      # its newest run that has the report artifact (the campaign of the evening before; a run that is still going has none yet) is
+      # taken from there. The artifact holds counts, rates and rule IDs only (FR-TST-503); the dashboard reads its powersharp-fuzz.sarif.
+      - name: Download the fuzzing statistics of the latest campaign
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in $(gh run list --workflow fuzz-nightly.yml --limit 10 --json databaseId --jq '.[].databaseId'); do
+            if gh run download "$id" --name fuzz-campaign-report --dir artifacts/harness/fuzz-campaign-report 2>/dev/null; then
+              echo "Fuzzing statistics: campaign run $id."
+              break
+            fi
+          done
+          ls -R artifacts/harness
       # The previous night is the newest earlier run of this workflow that has a dashboard artifact; without one (the first
       # night, or the artifact expired) the dashboard has nothing to compare with and opens no regression for a drop.
       - name: Download the dashboard of the previous night

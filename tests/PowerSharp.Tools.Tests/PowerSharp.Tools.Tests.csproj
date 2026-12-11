@@ -60,4 +60,9 @@
     <Compile Include="..\..\tools\GeometryGen\GeometryGenerator.cs" Link="GeometryGen\GeometryGenerator.cs" />
   </ItemGroup>
 
+  <!-- fuzz/campaign/Statistics.cs uses only the .NET libraries, so the statistics of the nightly campaign are compiled into this project too (T36.23.03). -->
+  <ItemGroup>
+    <Compile Include="..\..\fuzz\campaign\Statistics.cs" Link="FuzzCampaign\Statistics.cs" />
+  </ItemGroup>
+
 </Project>
