@@ -2,6 +2,7 @@
 
 using System;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Vba;
 
@@ -54,9 +55,16 @@ public sealed record LoadOptions : OptionsBase
     /// </summary>
     public DiagnosticsOptions Diagnostics { get; init; } = DiagnosticsOptions.Default;
 
+    /// <summary>
+    /// Gets the policy of the blob store of the loaded presentation: the bytes of binary content that may stay in memory, whether
+    /// the rest may go to temporary files, and where (spec 01 section 6.5, FR-ARC-041, spec 07 section 3.4). The default is
+    /// <see cref="BlobStoreOptions.Default"/>.
+    /// </summary>
+    public BlobStoreOptions Blobs { get; init; } = BlobStoreOptions.Default;
+
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
-    /// <see cref="TimeProvider"/> or <see cref="Diagnostics"/> is <see langword="null"/>, <see cref="Format"/> is not a
+    /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/> or <see cref="Blobs"/> is <see langword="null"/>, <see cref="Format"/> is not a
     /// native document format, or a composed options value is
     /// invalid; for <see cref="Diagnostics"/> the <see cref="ArgumentException.ParamName"/> is <c>Diagnostics</c>.
     /// </exception>
@@ -76,6 +84,16 @@ public sealed record LoadOptions : OptionsBase
         catch (ArgumentException exception)
         {
             ThrowInvalid(nameof(Diagnostics), "Diagnostics is invalid: " + exception.Message);
+        }
+
+        RequireNotNull(Blobs, nameof(Blobs));
+        try
+        {
+            Blobs.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Blobs), "Blobs is invalid: " + exception.Message);
         }
 
         RequireNotNull(Vba, nameof(Vba));

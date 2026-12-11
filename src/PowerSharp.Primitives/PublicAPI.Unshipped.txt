@@ -14,6 +14,10 @@ PowerSharp.Primitives.Angle.ToString(string? format, System.IFormatProvider? for
 PowerSharp.Primitives.Angle.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 PowerSharp.Primitives.Angle.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 PowerSharp.Primitives.Angle.Units.get -> int
+PowerSharp.Primitives.Blobs.BlobBackingKind
+PowerSharp.Primitives.Blobs.BlobBackingKind.Memory = 1 -> PowerSharp.Primitives.Blobs.BlobBackingKind
+PowerSharp.Primitives.Blobs.BlobBackingKind.PackageRange = 0 -> PowerSharp.Primitives.Blobs.BlobBackingKind
+PowerSharp.Primitives.Blobs.BlobBackingKind.TemporaryFile = 2 -> PowerSharp.Primitives.Blobs.BlobBackingKind
 PowerSharp.Primitives.Blobs.BlobId
 PowerSharp.Primitives.Blobs.BlobId.BlobId() -> void
 PowerSharp.Primitives.Blobs.BlobId.BlobId(System.ReadOnlySpan<byte> digest) -> void
@@ -27,6 +31,37 @@ PowerSharp.Primitives.Blobs.BlobId.ToHexPrefix(int length) -> string!
 PowerSharp.Primitives.Blobs.BlobId.ToShortString() -> string!
 PowerSharp.Primitives.Blobs.BlobId.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 PowerSharp.Primitives.Blobs.BlobId.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format = default(System.ReadOnlySpan<char>), System.IFormatProvider? provider = null) -> bool
+PowerSharp.Primitives.Blobs.BlobStore
+PowerSharp.Primitives.Blobs.BlobStore.Add(System.IO.Stream! source, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Primitives.Blobs.BlobId
+PowerSharp.Primitives.Blobs.BlobStore.Add(System.ReadOnlySpan<byte> data) -> PowerSharp.Primitives.Blobs.BlobId
+PowerSharp.Primitives.Blobs.BlobStore.AddAsync(System.IO.Stream! source, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Primitives.Blobs.BlobId>
+PowerSharp.Primitives.Blobs.BlobStore.AddRange(PowerSharp.Primitives.Blobs.BlobId id, System.Func<System.IO.Stream!>! openSource, long offset, long length) -> PowerSharp.Primitives.Blobs.BlobId
+PowerSharp.Primitives.Blobs.BlobStore.AddRange(System.Func<System.IO.Stream!>! openSource, long offset, long length) -> PowerSharp.Primitives.Blobs.BlobId
+PowerSharp.Primitives.Blobs.BlobStore.BlobStore(PowerSharp.Primitives.Blobs.BlobStoreOptions? options = null, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics = null) -> void
+PowerSharp.Primitives.Blobs.BlobStore.CleanupFailures.get -> System.Collections.Generic.IReadOnlyList<System.Exception!>!
+PowerSharp.Primitives.Blobs.BlobStore.Contains(PowerSharp.Primitives.Blobs.BlobId id) -> bool
+PowerSharp.Primitives.Blobs.BlobStore.Count.get -> int
+PowerSharp.Primitives.Blobs.BlobStore.Dispose() -> void
+PowerSharp.Primitives.Blobs.BlobStore.Get(PowerSharp.Primitives.Blobs.BlobId id) -> PowerSharp.Primitives.Blobs.IBlobSource!
+PowerSharp.Primitives.Blobs.BlobStore.GetIds() -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Blobs.BlobId>!
+PowerSharp.Primitives.Blobs.BlobStore.IsDisposed.get -> bool
+PowerSharp.Primitives.Blobs.BlobStore.MemoryBytes.get -> long
+PowerSharp.Primitives.Blobs.BlobStore.Options.get -> PowerSharp.Primitives.Blobs.BlobStoreOptions!
+PowerSharp.Primitives.Blobs.BlobStore.TemporaryFileBytes.get -> long
+PowerSharp.Primitives.Blobs.BlobStore.TemporaryFileCount.get -> int
+PowerSharp.Primitives.Blobs.BlobStore.TryGet(PowerSharp.Primitives.Blobs.BlobId id, out PowerSharp.Primitives.Blobs.IBlobSource? source) -> bool
+PowerSharp.Primitives.Blobs.BlobStore.TryGetBackingKind(PowerSharp.Primitives.Blobs.BlobId id, out PowerSharp.Primitives.Blobs.BlobBackingKind kind) -> bool
+PowerSharp.Primitives.Blobs.BlobStoreOptions
+PowerSharp.Primitives.Blobs.BlobStoreOptions.<Clone>$() -> PowerSharp.Primitives.Blobs.BlobStoreOptions!
+PowerSharp.Primitives.Blobs.BlobStoreOptions.AllowTemporaryFiles.get -> bool
+PowerSharp.Primitives.Blobs.BlobStoreOptions.AllowTemporaryFiles.init -> void
+PowerSharp.Primitives.Blobs.BlobStoreOptions.BlobStoreOptions() -> void
+PowerSharp.Primitives.Blobs.BlobStoreOptions.Equals(PowerSharp.Primitives.Blobs.BlobStoreOptions? other) -> bool
+PowerSharp.Primitives.Blobs.BlobStoreOptions.MaxInMemoryBytes.get -> long
+PowerSharp.Primitives.Blobs.BlobStoreOptions.MaxInMemoryBytes.init -> void
+PowerSharp.Primitives.Blobs.BlobStoreOptions.TemporaryDirectory.get -> string?
+PowerSharp.Primitives.Blobs.BlobStoreOptions.TemporaryDirectory.init -> void
+PowerSharp.Primitives.Blobs.BlobStoreOptions.Validate() -> void
 PowerSharp.Primitives.Blobs.IBlobSource
 PowerSharp.Primitives.Blobs.IBlobSource.Length.get -> long
 PowerSharp.Primitives.Blobs.IBlobSource.OpenRead() -> System.IO.Stream!
@@ -1654,6 +1689,7 @@ const PowerSharp.Primitives.Angle.UnitsPerDegree = 60000 -> int
 const PowerSharp.Primitives.Blobs.BlobId.ByteLength = 32 -> int
 const PowerSharp.Primitives.Blobs.BlobId.HexLength = 64 -> int
 const PowerSharp.Primitives.Blobs.BlobId.ShortLength = 8 -> int
+const PowerSharp.Primitives.Blobs.BlobStoreOptions.DefaultMaxInMemoryBytes = 134217728 -> long
 const PowerSharp.Primitives.Colors.ColorText.MaxFormattedLength = 24 -> int
 const PowerSharp.Primitives.Colors.OpaqueAttribute.OnColorElement = -1 -> int
 const PowerSharp.Primitives.Colors.PresetColors.Count = 190 -> int
@@ -1721,6 +1757,9 @@ override PowerSharp.Primitives.Angle.ToString() -> string!
 override PowerSharp.Primitives.Blobs.BlobId.Equals(object? obj) -> bool
 override PowerSharp.Primitives.Blobs.BlobId.GetHashCode() -> int
 override PowerSharp.Primitives.Blobs.BlobId.ToString() -> string!
+override PowerSharp.Primitives.Blobs.BlobStoreOptions.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Blobs.BlobStoreOptions.GetHashCode() -> int
+override PowerSharp.Primitives.Blobs.BlobStoreOptions.ToString() -> string!
 override PowerSharp.Primitives.Colors.ColorF.GetHashCode() -> int
 override PowerSharp.Primitives.Colors.ColorResolution.ToString() -> string!
 override PowerSharp.Primitives.Colors.ColorResolutionStep.GetHashCode() -> int
@@ -1898,6 +1937,9 @@ static PowerSharp.Primitives.Blobs.BlobId.operator <=(PowerSharp.Primitives.Blob
 static PowerSharp.Primitives.Blobs.BlobId.operator ==(PowerSharp.Primitives.Blobs.BlobId left, PowerSharp.Primitives.Blobs.BlobId right) -> bool
 static PowerSharp.Primitives.Blobs.BlobId.operator >(PowerSharp.Primitives.Blobs.BlobId left, PowerSharp.Primitives.Blobs.BlobId right) -> bool
 static PowerSharp.Primitives.Blobs.BlobId.operator >=(PowerSharp.Primitives.Blobs.BlobId left, PowerSharp.Primitives.Blobs.BlobId right) -> bool
+static PowerSharp.Primitives.Blobs.BlobStoreOptions.Default.get -> PowerSharp.Primitives.Blobs.BlobStoreOptions!
+static PowerSharp.Primitives.Blobs.BlobStoreOptions.operator !=(PowerSharp.Primitives.Blobs.BlobStoreOptions? left, PowerSharp.Primitives.Blobs.BlobStoreOptions? right) -> bool
+static PowerSharp.Primitives.Blobs.BlobStoreOptions.operator ==(PowerSharp.Primitives.Blobs.BlobStoreOptions? left, PowerSharp.Primitives.Blobs.BlobStoreOptions? right) -> bool
 static PowerSharp.Primitives.Colors.ColorF.operator !=(PowerSharp.Primitives.Colors.ColorF left, PowerSharp.Primitives.Colors.ColorF right) -> bool
 static PowerSharp.Primitives.Colors.ColorF.operator ==(PowerSharp.Primitives.Colors.ColorF left, PowerSharp.Primitives.Colors.ColorF right) -> bool
 static PowerSharp.Primitives.Colors.ColorMetrics.AdjustForContrast(PowerSharp.Primitives.Colors.ColorF foreground, PowerSharp.Primitives.Colors.ColorF background, double targetRatio) -> PowerSharp.Primitives.Colors.ColorF

@@ -474,6 +474,8 @@ PowerSharp.KinsokuSettings.Language.get -> string?
 PowerSharp.KinsokuSettings.Language.set -> void
 PowerSharp.LayoutCollection
 PowerSharp.LoadOptions
+PowerSharp.LoadOptions.Blobs.get -> PowerSharp.Primitives.Blobs.BlobStoreOptions!
+PowerSharp.LoadOptions.Blobs.init -> void
 PowerSharp.LoadOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
 PowerSharp.LoadOptions.Diagnostics.init -> void
 PowerSharp.LoadOptions.Equals(PowerSharp.LoadOptions? other) -> bool

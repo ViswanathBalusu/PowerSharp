@@ -322,7 +322,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.07.02 — BlobStore with budget and spill
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T01.07.01
 - Spec: FR-ARC-040, FR-ARC-041
