@@ -1,15 +1,16 @@
 [package]
 name = "powersharp-render"
-description = "PowerSharp native rendering core: C ABI facade (placeholder crate, replaced by S26.01)"
+description = "PowerSharp native rendering core: C ABI facade (ps_get_api and the function table)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-# The only crate that builds a dynamic or static library; every other crate is an rlib inside the workspace.
+# The only crate that builds a dynamic or static library; every other crate is an rlib inside the workspace. Its own rlib exists
+# only so that in-workspace tests (tests/ and ps-abi-tests) can link the code; it is never shipped.
 [lib]
-crate-type = ["cdylib", "staticlib"]
+crate-type = ["cdylib", "staticlib", "rlib"]
 
 [lints]
 workspace = true

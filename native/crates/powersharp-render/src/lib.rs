@@ -1,36 +1,20 @@
-//! PowerSharp native rendering core: placeholder crate (T02.07.01).
+//! PowerSharp native rendering core: the C ABI facade (spec 26 sections 3 and 4.2).
 //!
-//! The only export is [`psr_abi_version`]. Story S26.01 replaces this file with the C ABI
-//! skeleton described in `docs/spec/26-native-core.md` section 3.2 and owns it from then on.
+//! The only export of the dynamic and static library is [`ps_get_api`]; everything else is reached through the
+//! [`PsApi`] function table it returns (FR-NAT-003). The `rlib` target exists only so that in-workspace tests
+//! (`tests/` here and the `ps-abi-tests` crate) can call the same code.
+//!
+//! - [`abi_types`]: the `#[repr(C)]` structs, function-pointer types and constants of the ABI.
+//! - [`api`]: `ps_get_api`, the static table and the versioning rule (FR-NAT-022).
+//! - [`version`]: ABI version constants and the `version()` string.
 
-// Edges of the crate graph declared by T26.01.01; S26.01 and S26.02 replace these lines with real uses.
+// Edges of the crate graph declared by T26.01.01; S26.02 and later stories replace these lines with real uses.
 use ps_compose as _;
 use ps_dl as _;
 
-/// ABI major version; mirrors `PS_ABI_MAJOR` in `native/include/powersharp_render.h`.
-pub const ABI_MAJOR: u16 = 1;
+pub mod abi_types;
+pub mod api;
+pub mod version;
 
-/// ABI minor version; mirrors `PS_ABI_MINOR` in `native/include/powersharp_render.h`.
-pub const ABI_MINOR: u16 = 0;
-
-/// Returns the ABI version as `(major << 16) | minor`.
-///
-/// This symbol is the stable bootstrap probe: a binding reads it before it asks for the function
-/// table, so its name and signature never change across ABI versions.
-#[unsafe(no_mangle)]
-pub extern "C" fn psr_abi_version() -> u32 {
-    ((ABI_MAJOR as u32) << 16) | (ABI_MINOR as u32)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn abi_version_packs_major_and_minor() {
-        let version = psr_abi_version();
-        assert_eq!(version >> 16, u32::from(ABI_MAJOR));
-        assert_eq!(version & 0xFFFF, u32::from(ABI_MINOR));
-        assert_eq!(version, 0x0001_0000);
-    }
-}
+pub use abi_types::PsApi;
+pub use api::ps_get_api;

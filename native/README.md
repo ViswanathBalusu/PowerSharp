@@ -16,7 +16,7 @@ code. Specs: [02 platform, build, packaging](../docs/spec/02-platform-build-pack
 | `Cargo.lock` | Committed; every build and test uses `--locked` |
 | `deny.toml`, `about.toml`, `about.hbs`, `THIRD-PARTY-NOTICES.txt` | cargo-deny policy; cargo-about configuration, template and the generated notices |
 | `DEPENDENCIES.md` | The zero-runtime-dependency policy and the list of build-, test- and fuzz-only crates |
-| `crates/powersharp-render` | `cdylib` + `staticlib`, the C ABI facade; the only crate that builds a library for the host |
+| `crates/powersharp-render` | `cdylib` + `staticlib` (+ `rlib` for in-workspace tests only), the C ABI facade; the only crate that builds a library for the host |
 | `crates/ps-simd`, `crates/ps-geom` | Bottom of the crate graph: no workspace dependencies |
 | `crates/ps-dl`, `crates/ps-raster`, `crates/ps-image` | Display-list decoder, coverage and compositing, image sampling; depend on the bottom two |
 | `crates/ps-paint`, `crates/ps-compose` | Paints; layers, blend modes and effects |
@@ -114,17 +114,19 @@ The release library is `target/release/powersharp_render.dll` on Windows,
 
 ## ABI rule
 
-The only export of the placeholder crate is the bootstrap probe
+The only export of the library (FR-NAT-003) is
 
 ```c
-uint32_t psr_abi_version(void);   /* (PS_ABI_MAJOR << 16) | PS_ABI_MINOR, currently 0x00010000 */
+PsStatus ps_get_api(uint16_t major, uint16_t min_minor, const PsApi** out);
 ```
 
-A binding reads it first, then negotiates the function table with `ps_get_api(major, min_minor, out)`
-(spec 26 FR-NAT-020). Its name and signature never change; it is the one symbol every ABI version
-exports, and the ABI version it reports follows SemVer: a major bump is a breaking change, a minor
-bump only adds table entries. Exports are `#[unsafe(no_mangle)] pub extern "C"` functions only;
-check the exported symbols of every built library in CI.
+A binding negotiates the function table with it (spec 26 FR-NAT-020): it succeeds when `major` is the library's ABI major
+and `min_minor` is at most its minor, and otherwise returns `PS_ERR_ABI_MISMATCH` without touching `out`. The table
+starts with `size`, `abi_major` and `abi_minor`, and `version()` returns `"<crate version>+abi.<major>.<minor>"`. The ABI
+version follows SemVer: a major bump is a breaking change, a minor bump only adds table entries (rule in
+`crates/powersharp-render/src/api.rs`). The bootstrap probe `psr_abi_version` of the placeholder crate (T02.07.01) was
+removed by T26.01.02, so its packing (spec 26 open question 9) no longer applies. Exports are
+`#[unsafe(no_mangle)] pub extern "C"` functions only; check the exported symbols of every built library in CI.
 
 ## Ownership and hand-off
 
@@ -132,7 +134,7 @@ check the exported symbols of every built library in CI.
   `deny.toml`, `about.toml`, `about.hbs` and the notices file. T26.01.01 owns the crate layout, the lint set and `clippy.toml`.
 - S26.01 replaces the contents of the placeholder crate `powersharp-render` with the C ABI skeleton
   (`ps_get_api`, the function table, status codes and `native/include/powersharp_render.h`) and owns
-  crate code from then on. It keeps `psr_abi_version` exported and does not change the build
-  contract. New crates are added under `crates/` and picked up by `members = ["crates/*"]`.
+  crate code from then on. T26.01.02 replaced the `psr_abi_version` export with `ps_get_api`; the story does not change the
+  build contract, except that the facade crate also builds an `rlib` for in-workspace tests. New crates are added under `crates/` and picked up by `members = ["crates/*"]`.
 - A crate that needs a different lint level, profile or toolchain asks for a change to the
   workspace files through this story instead of overriding them locally.

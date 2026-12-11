@@ -1,0 +1,275 @@
+//! `ps_get_api` and the function table (spec 26 sections 3.2 and 4.2).
+//!
+//! # Versioning rule (FR-NAT-022)
+//!
+//! The ABI version is `major.minor` ([`ABI_MAJOR`], [`ABI_MINOR`]).
+//!
+//! - An additive change raises the **minor** version: a new function appended at the end of [`PsApi`], or a new field
+//!   appended at the end of a struct that begins with `size`. Existing entries and fields keep their position, type and
+//!   meaning.
+//! - Any other change raises the **major** version: removing, reordering or retyping a function or field, changing the
+//!   meaning of a flag or status, or changing the calling convention.
+//!
+//! A binding asks for `(major, min_minor)`; the library answers when `major` equals its own major and `min_minor` is at
+//! most its own minor (FR-NAT-020), and the binding then reads only the entries its header version declares.
+//!
+//! # State (FR-NAT-033)
+//!
+//! The only static is [`API_TABLE`], immutable. There is no `static mut`, no `thread_local!` and no lazy cell: the CPU
+//! feature set is read from the standard library's own cache on every call.
+//!
+//! # Panics (FR-NAT-032, D-118)
+//!
+//! The release profile aborts on panic and the lints deny every panicking shortcut, so no function here can panic. The
+//! entries below run no user-controlled code.
+
+use core::ffi::c_char;
+use core::mem::size_of;
+
+use crate::abi_types::{
+    PS_ERR_ABI_MISMATCH, PS_ERR_INVALID_ARGUMENT, PS_ERR_UNSUPPORTED, PS_OK, PsApi, PsCallbacks,
+    PsContext, PsContextOptions, PsDisplayList, PsImageDesc, PsIslandParams, PsPathSink,
+    PsRenderParams, PsRenderResult, PsStatus, PsSurfaceDesc,
+};
+use crate::version::{
+    ABI_MAJOR, ABI_MINOR, DISPLAY_LIST_MAJOR, DISPLAY_LIST_MAX_MINOR, version_ptr,
+};
+
+/// The function table handed out by [`ps_get_api`]; the only static of the library (FR-NAT-033).
+pub static API_TABLE: PsApi = PsApi {
+    // A table of a few hundred bytes always fits in `u32`; the assertion below fails the build if it ever does not.
+    size: size_of::<PsApi>() as u32,
+    abi_major: ABI_MAJOR,
+    abi_minor: ABI_MINOR,
+    display_list_major: DISPLAY_LIST_MAJOR,
+    display_list_max_minor: DISPLAY_LIST_MAX_MINOR,
+    version: entry_version,
+    cpu_features: entry_cpu_features,
+    context_create: entry_context_create,
+    context_destroy: entry_context_destroy,
+    display_list_load: entry_display_list_load,
+    display_list_release: entry_display_list_release,
+    render_page: entry_render_page,
+    render_island: entry_render_island,
+    resample: entry_resample,
+    blur: entry_blur,
+    last_error: entry_last_error,
+    path_sink_move_to: entry_path_sink_point,
+    path_sink_line_to: entry_path_sink_point,
+    path_sink_quad_to: entry_path_sink_quad,
+    path_sink_cubic_to: entry_path_sink_cubic,
+    path_sink_close: entry_path_sink_close,
+};
+
+const _: () = assert!(size_of::<PsApi>() <= u32::MAX as usize);
+
+/// Negotiates the ABI and returns the function table (FR-NAT-020).
+///
+/// Writes `*out` and returns [`PS_OK`] when `major` equals [`ABI_MAJOR`] and `min_minor` is at most [`ABI_MINOR`]. Returns
+/// [`PS_ERR_ABI_MISMATCH`] otherwise, and [`PS_ERR_INVALID_ARGUMENT`] when `out` is null; in both cases `*out` is not
+/// touched. The table is `'static` and immutable; the caller must not free or write to it.
+///
+/// # Safety
+///
+/// `out` must be null or point to memory that is valid for a write of one pointer and suitably aligned.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ps_get_api(
+    major: u16,
+    min_minor: u16,
+    out: *mut *const PsApi,
+) -> PsStatus {
+    if out.is_null() {
+        return PS_ERR_INVALID_ARGUMENT;
+    }
+    if major != ABI_MAJOR || min_minor > ABI_MINOR {
+        return PS_ERR_ABI_MISMATCH;
+    }
+    // SAFETY: `out` is not null (checked above) and the caller guarantees it is valid and aligned for one pointer write.
+    unsafe { out.write(&raw const API_TABLE) };
+    PS_OK
+}
+
+extern "C" fn entry_version() -> *const c_char {
+    version_ptr()
+}
+
+extern "C" fn entry_cpu_features() -> u64 {
+    detect_cpu_features()
+}
+
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+fn detect_cpu_features() -> u64 {
+    use crate::abi_types::{PS_CPU_AVX2, PS_CPU_AVX512, PS_CPU_SSE2, PS_CPU_SSE41};
+
+    let mut bits = 0;
+    if std::arch::is_x86_feature_detected!("sse2") {
+        bits |= PS_CPU_SSE2;
+    }
+    if std::arch::is_x86_feature_detected!("sse4.1") {
+        bits |= PS_CPU_SSE41;
+    }
+    if std::arch::is_x86_feature_detected!("avx2") {
+        bits |= PS_CPU_AVX2;
+    }
+    if std::arch::is_x86_feature_detected!("avx512f")
+        && std::arch::is_x86_feature_detected!("avx512bw")
+    {
+        bits |= PS_CPU_AVX512;
+    }
+    bits
+}
+
+#[cfg(target_arch = "aarch64")]
+fn detect_cpu_features() -> u64 {
+    use crate::abi_types::PS_CPU_NEON;
+
+    if std::arch::is_aarch64_feature_detected!("neon") {
+        PS_CPU_NEON
+    } else {
+        0
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn detect_cpu_features() -> u64 {
+    use crate::abi_types::PS_CPU_SIMD128;
+
+    if cfg!(target_feature = "simd128") {
+        PS_CPU_SIMD128
+    } else {
+        0
+    }
+}
+
+#[cfg(not(any(
+    target_arch = "x86",
+    target_arch = "x86_64",
+    target_arch = "aarch64",
+    target_arch = "wasm32"
+)))]
+fn detect_cpu_features() -> u64 {
+    0
+}
+
+// The handle entries come with T26.01.04 and the rendering entries with S26.02 onwards; until then they report
+// `PS_ERR_UNSUPPORTED` without touching their arguments, and destroy and release have nothing to free.
+
+unsafe extern "C" fn entry_context_create(
+    _options: *const PsContextOptions,
+    _out: *mut *mut PsContext,
+) -> PsStatus {
+    PS_ERR_UNSUPPORTED
+}
+
+unsafe extern "C" fn entry_context_destroy(_ctx: *mut PsContext) {}
+
+unsafe extern "C" fn entry_display_list_load(
+    _ctx: *mut PsContext,
+    _data: *const u8,
+    _length: usize,
+    _out: *mut *mut PsDisplayList,
+) -> PsStatus {
+    PS_ERR_UNSUPPORTED
+}
+
+unsafe extern "C" fn entry_display_list_release(_list: *mut PsDisplayList) {}
+
+unsafe extern "C" fn entry_render_page(
+    _ctx: *mut PsContext,
+    _list: *const PsDisplayList,
+    _params: *const PsRenderParams,
+    _callbacks: *const PsCallbacks,
+    _target: *mut PsSurfaceDesc,
+    _result: *mut PsRenderResult,
+) -> PsStatus {
+    PS_ERR_UNSUPPORTED
+}
+
+unsafe extern "C" fn entry_render_island(
+    _ctx: *mut PsContext,
+    _list: *const PsDisplayList,
+    _params: *const PsIslandParams,
+    _callbacks: *const PsCallbacks,
+    _target: *mut PsSurfaceDesc,
+    _result: *mut PsRenderResult,
+) -> PsStatus {
+    PS_ERR_UNSUPPORTED
+}
+
+unsafe extern "C" fn entry_resample(
+    _ctx: *mut PsContext,
+    _source: *const PsImageDesc,
+    _target: *mut PsSurfaceDesc,
+    _filter: u32,
+) -> PsStatus {
+    PS_ERR_UNSUPPORTED
+}
+
+unsafe extern "C" fn entry_blur(
+    _ctx: *mut PsContext,
+    _image: *mut PsSurfaceDesc,
+    _sigma_x: f32,
+    _sigma_y: f32,
+) -> PsStatus {
+    PS_ERR_UNSUPPORTED
+}
+
+/// No context can exist yet, so there is never a message: reports length 0 and terminates a non-empty buffer.
+/// T26.01.03 replaces this with the error slot of the context.
+unsafe extern "C" fn entry_last_error(
+    _ctx: *const PsContext,
+    buffer: *mut c_char,
+    capacity: usize,
+) -> usize {
+    if !buffer.is_null() && capacity > 0 {
+        // SAFETY: `buffer` is not null and the caller guarantees `capacity` (at least 1) writable bytes behind it.
+        unsafe { buffer.write(0) };
+    }
+    0
+}
+
+unsafe extern "C" fn entry_path_sink_point(_sink: *mut PsPathSink, _x: f32, _y: f32) {}
+
+unsafe extern "C" fn entry_path_sink_quad(
+    _sink: *mut PsPathSink,
+    _x1: f32,
+    _y1: f32,
+    _x: f32,
+    _y: f32,
+) {
+}
+
+unsafe extern "C" fn entry_path_sink_cubic(
+    _sink: *mut PsPathSink,
+    _x1: f32,
+    _y1: f32,
+    _x2: f32,
+    _y2: f32,
+    _x: f32,
+    _y: f32,
+) {
+}
+
+unsafe extern "C" fn entry_path_sink_close(_sink: *mut PsPathSink) {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use core::ptr;
+
+    #[test]
+    fn table_size_matches_the_struct() {
+        assert_eq!(API_TABLE.size as usize, size_of::<PsApi>());
+        assert_eq!(API_TABLE.abi_major, 1);
+        assert_eq!(API_TABLE.abi_minor, 0);
+    }
+
+    #[test]
+    fn ps_get_api_hands_out_the_static_table() {
+        let mut out: *const PsApi = ptr::null();
+        // SAFETY: `out` is a valid, aligned local pointer.
+        let status = unsafe { ps_get_api(1, 0, &mut out) };
+        assert_eq!(status, PS_OK);
+        assert!(ptr::eq(out, &raw const API_TABLE));
+    }
+}

@@ -102,7 +102,8 @@ public sealed class NativeWorkspaceTests
             string? crateType = NativeFiles.Value(NativeFiles.Section(manifest, "lib"), "crate-type");
             if (name == "powersharp-render")
             {
-                Assert.AreEqual("[\"cdylib\", \"staticlib\"]", crateType);
+                // The rlib is only for in-workspace tests (T26.01.02); it is never shipped.
+                Assert.AreEqual("[\"cdylib\", \"staticlib\", \"rlib\"]", crateType);
             }
             else
             {

@@ -5,6 +5,19 @@
     <RootNamespace>PowerSharp.Rendering.Native.Tests</RootNamespace>
   </PropertyGroup>
 
+  <!--
+    Where cargo puts the native library (T26.01.02): the tests that load the real library look for
+    <dir>/release/<lib> and then <dir>/debug/<lib>, where <lib> is powersharp_render.dll, libpowersharp_render.so or
+    libpowersharp_render.dylib. Build it first with "cargo build" (release profile, locked) in native/. A test whose library is
+    not built is inconclusive, not failed. PowerSharpNativeTargetDir selects another cargo target directory.
+  -->
+  <PropertyGroup>
+    <PowerSharpNativeTargetDir Condition="'$(PowerSharpNativeTargetDir)' == ''">$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..', '..', 'native', 'target'))</PowerSharpNativeTargetDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="PowerSharp.NativeTargetDir" Value="$(PowerSharpNativeTargetDir)" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp.Rendering.Native\PowerSharp.Rendering.Native.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />

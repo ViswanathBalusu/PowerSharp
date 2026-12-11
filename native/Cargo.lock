@@ -13,6 +13,9 @@ dependencies = [
 [[package]]
 name = "ps-abi-tests"
 version = "0.1.0"
+dependencies = [
+ "powersharp-render",
+]
 
 [[package]]
 name = "ps-compose"

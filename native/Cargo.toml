@@ -21,7 +21,8 @@ publish = false
 #   ps-paint -> ps-geom, ps-image, ps-raster
 #   ps-compose -> ps-geom, ps-image, ps-paint, ps-raster, ps-simd
 #   powersharp-render -> ps-dl, ps-compose   (the only cdylib + staticlib)
-# The xtask build tool and the test-only ps-abi-tests crate are leaves nothing depends on.
+# The xtask build tool and the test-only ps-abi-tests crate are leaves nothing depends on; ps-abi-tests links the rlib of
+# powersharp-render (T26.01.02) to test the same code that the C ABI exposes.
 [workspace.dependencies]
 ps-simd = { path = "crates/ps-simd" }
 ps-geom = { path = "crates/ps-geom" }
@@ -30,6 +31,7 @@ ps-raster = { path = "crates/ps-raster" }
 ps-image = { path = "crates/ps-image" }
 ps-paint = { path = "crates/ps-paint" }
 ps-compose = { path = "crates/ps-compose" }
+powersharp-render = { path = "crates/powersharp-render" }
 
 [workspace.lints.rust]
 # `forbid` cannot be lifted by a local `#[allow]` (FR-NAT-004).
