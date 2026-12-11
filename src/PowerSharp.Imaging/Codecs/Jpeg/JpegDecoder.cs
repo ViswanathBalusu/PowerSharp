@@ -37,6 +37,13 @@ namespace PowerSharp.Imaging.Codecs.Jpeg;
 /// <see cref="DecodeContext"/>. A stream is read into memory first, up to <c>MaxInputBytes</c>. The decoder is stateless and safe to use
 /// from several threads at once (NFR-IMG-012).
 /// </para>
+/// <para>
+/// <b>DCT scaling</b> (FR-IMG-259). With <see cref="DecodeOptions.TargetSize"/> the image is decoded at 1/2, 1/4 or 1/8 of its size, the
+/// smallest of the four scales that keeps both dimensions at least the target (<see cref="ScaledIdct.ChooseShift"/>), and an image above
+/// the limits with action <c>Clamp</c> at the scale that brings it within them, up to 1/8; the planes are scaled by the reduced IDCTs
+/// of <see cref="ScaledIdct"/>, and the image is the stated size divided by the scale, rounded up. Its resolution is scaled by the
+/// same ratio, so that it keeps its size on the page. The other metadata is unchanged.
+/// </para>
 /// </remarks>
 internal sealed class JpegDecoder : IImageDecoder
 {
@@ -114,13 +121,11 @@ internal sealed class JpegDecoder : IImageDecoder
                 deduplicationKey: string.Create(CultureInfo.InvariantCulture, $"adobe-transform:{metadata.AdobeTransform}"));
         }
 
+        // JpegScanDecoder checked the stated size against the limits and chose the DCT scale; the image has the size of the scaled planes.
         PixelFormat format = ChooseFormat(componentCount, request);
-        DecodeSize size = request.CheckSize(ImageFormat.Jpeg, frame.Width, frame.Height, format);
-        if (size.IsReduced)
-        {
-            request.FailUnsupported(ImageFormat.Jpeg, "Decoding a JPEG image above the image limits at a reduced size needs DCT scaling, which this decoder does not do.");
-        }
-
+        int outputWidth = decoded.OutputWidth;
+        int outputHeight = decoded.OutputHeight;
+        var size = new DecodeSize(outputWidth, outputHeight, decoded.ScaleShift, (long)outputWidth * outputHeight * format.GetBytesPerPixel());
         using var context = new DecodeContext(request, ImageFormat.Jpeg, size, format);
         ConvertRows(decoded, transform, format, context);
         if (decoded.DamageReason is { } reason)
@@ -132,7 +137,7 @@ internal sealed class JpegDecoder : IImageDecoder
         RasterImage image = context.Finish();
         try
         {
-            Attach(image, request, metadata, format);
+            Attach(image, request, metadata, format, frame, decoded.ScaleShift);
             return image;
         }
         catch
@@ -176,18 +181,18 @@ internal sealed class JpegDecoder : IImageDecoder
     {
         JpegFrame frame = decoded.Frame;
         int count = frame.Components.Length;
-        int width = frame.Width;
+        int width = decoded.OutputWidth;
         var upsamplers = new JpegUpsampler[count];
         for (int c = 0; c < count; c++)
         {
-            upsamplers[c] = new JpegUpsampler(frame.Components[c], frame.MaxHorizontalSampling, frame.MaxVerticalSampling, width);
+            upsamplers[c] = new JpegUpsampler(decoded.GetScaledComponent(c), frame.MaxHorizontalSampling, frame.MaxVerticalSampling, width);
         }
 
         bool adobe = decoded.Metadata.HasAdobe;
         byte[] rows = ArrayPool<byte>.Shared.Rent(count * width);
         try
         {
-            for (int y = 0; y < frame.Height; y++)
+            for (int y = 0; y < decoded.OutputHeight; y++)
             {
                 for (int c = 0; c < count; c++)
                 {
@@ -212,13 +217,16 @@ internal sealed class JpegDecoder : IImageDecoder
         }
     }
 
-    // Puts the resolution, the profile and the metadata of the stream on the decoded image.
-    private static void Attach(RasterImage image, DecodeRequest request, JpegMetadata metadata, PixelFormat format)
+    // Puts the resolution, the profile and the metadata of the stream on the decoded image. A DCT-scaled image has fewer pixels for the
+    // same size on the page, so its resolution is scaled by the ratio of the sizes, as the resampler does.
+    private static void Attach(RasterImage image, DecodeRequest request, JpegMetadata metadata, PixelFormat format, JpegFrame frame, int scaleShift)
     {
         metadata.GetDpi(out double? dpiX, out double? dpiY);
         if (dpiX is not null || dpiY is not null)
         {
-            image.SetDpi(dpiX ?? double.NaN, dpiY ?? double.NaN);
+            double horizontal = scaleShift == 0 ? 1.0 : (double)image.Width / frame.Width;
+            double vertical = scaleShift == 0 ? 1.0 : (double)image.Height / frame.Height;
+            image.SetDpi((dpiX * horizontal) ?? double.NaN, (dpiY * vertical) ?? double.NaN);
         }
 
         ReadOnlyMemory<byte> profile = metadata.IccProfile;

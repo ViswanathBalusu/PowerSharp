@@ -523,11 +523,12 @@ public sealed class JpegBaselineTests
     }
 
     [TestMethod]
-    public void Decode_ImageAboveTheLimitsWithClamp_FailsWithPs1404()
+    public void Decode_ImageAboveTheLimitsWithClampBeyondOneEighth_FailsWithPs1404()
     {
+        // DCT scaling reaches 1/8 (DctScalingTests): 40 x 30 at 1/8 is 5 x 4 = 20 pixels, above 10.
         TestEncodedImage image = new TestBaselineEncoder { Width = 40, Height = 30, Components = Components("1x1") }.Encode();
         var sink = new CollectingDiagnosticsSink();
-        using var request = DecodeRequest.Create(new DecodeOptions { Diagnostics = sink, Limits = new ImageLimits { MaxPixels = 100 } }, CancellationToken.None);
+        using var request = DecodeRequest.Create(new DecodeOptions { Diagnostics = sink, Limits = new ImageLimits { MaxPixels = 10 } }, CancellationToken.None);
 
         ImageDecodeException exception = Assert.ThrowsExactly<ImageDecodeException>(() => JpegScanDecoder.Decode(image.Bytes, request));
 

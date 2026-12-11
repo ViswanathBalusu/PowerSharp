@@ -28,16 +28,48 @@ internal sealed class JpegDecodedFrame : IDisposable
     /// <param name="planes">One plane per component of <paramref name="frame"/>.</param>
     /// <param name="damageReason">What was wrong with the data, or <see langword="null"/>.</param>
     /// <param name="damageOffset">Where, or <see langword="null"/>.</param>
-    internal JpegDecodedFrame(JpegFrame frame, JpegMetadata metadata, RasterImage[] planes, string? damageReason, long? damageOffset)
+    /// <param name="scaleShift">The DCT scale of the planes, 0 to 3 (<see cref="ScaledIdct"/>); 0 for full size.</param>
+    internal JpegDecodedFrame(JpegFrame frame, JpegMetadata metadata, RasterImage[] planes, string? damageReason, long? damageOffset, int scaleShift = 0)
     {
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(metadata);
         ArgumentNullException.ThrowIfNull(planes);
+        ArgumentOutOfRangeException.ThrowIfNegative(scaleShift);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(scaleShift, ScaledIdct.MaxShift);
         Frame = frame;
         Metadata = metadata;
         _planes = planes;
         DamageReason = damageReason;
         DamageOffset = damageOffset;
+        ScaleShift = scaleShift;
+    }
+
+    /// <summary>
+    /// Gets the DCT scale of the planes: the image and its components are decoded at <c>1 ÷ 2ˢ</c> of their size, <c>s</c> from 0 to 3
+    /// (FR-IMG-259). Plane <c>i</c> is then <c>PaddedBlocksPerLine × 8 ÷ 2ˢ</c> by <c>PaddedBlocksPerColumn × 8 ÷ 2ˢ</c> samples.
+    /// </summary>
+    internal int ScaleShift { get; }
+
+    /// <summary>Gets the width of the image at the scale of the planes: the width of the frame divided by <c>2ˢ</c>, rounded up.</summary>
+    internal int OutputWidth => ScaledIdct.ScaledSize(Frame.Width, ScaleShift);
+
+    /// <summary>Gets the height of the image at the scale of the planes: the height of the frame divided by <c>2ˢ</c>, rounded up.</summary>
+    internal int OutputHeight => ScaledIdct.ScaledSize(Frame.Height, ScaleShift);
+
+    /// <summary>
+    /// Gets a component of the frame with the <see cref="JpegComponent.Width"/> and <see cref="JpegComponent.Height"/> that its samples
+    /// have at the scale of the planes, as <see cref="JpegUpsampler"/> needs them.
+    /// </summary>
+    /// <param name="index">The index of the component in the frame header.</param>
+    /// <returns>The component.</returns>
+    internal JpegComponent GetScaledComponent(int index)
+    {
+        JpegComponent component = Frame.Components[index];
+        return component with
+        {
+            Width = ScaledIdct.ScaledSize(component.Width, ScaleShift),
+            Height = ScaledIdct.ScaledSize(component.Height, ScaleShift),
+        };
     }
 
     /// <summary>Gets the frame header.</summary>
@@ -111,8 +143,16 @@ internal sealed class JpegDecodedFrame : IDisposable
 /// </para>
 /// <para>
 /// <b>Not decoded here</b> (PS1404): arithmetic coding and 12-bit precision (FR-IMG-264), lossless and
-/// hierarchical frames, and images above the pixel or dimension limits whose action is <c>Clamp</c>, which need DCT scaling to decode
-/// at a reduced size (FR-IMG-259).
+/// hierarchical frames, and images above the pixel or dimension limits whose action is <c>Clamp</c> by more than the 1/8 that DCT
+/// scaling reaches (FR-IMG-259).
+/// </para>
+/// <para>
+/// <b>DCT scaling</b> (FR-IMG-259). With <see cref="DecodeOptions.TargetSize"/> the frame is decoded at the largest reduction of 1/2, 1/4
+/// or 1/8 that keeps both dimensions at least the target (<see cref="ScaledIdct.ChooseShift"/>); an image above the limits with action
+/// <c>Clamp</c> is decoded at the reduction that <see cref="DecodeRequest.CheckSize"/> asks for, when that is 1/8 or less, and at the
+/// larger of the two when both apply. Every block then gives 4 × 4, 2 × 2 or one sample (<see cref="ScaledIdct"/>), the planes are that
+/// much smaller, and <see cref="JpegDecodedFrame.ScaleShift"/> says by how much. The entropy-coded data is decoded in full: a block costs
+/// the same to parse at any scale.
 /// </para>
 /// <para>
 /// <b>Bounds.</b> The image is sized by <see cref="DecodeRequest.CheckSize"/> before the planes are allocated, and the planes are
@@ -122,7 +162,6 @@ internal sealed class JpegDecodedFrame : IDisposable
 /// </remarks>
 internal static class JpegScanDecoder
 {
-    private const int BlockSize = 8;
     private const int LastCoefficient = 63;
     private const int MidGray = 128;
     private const int RestartMarkers = 8;
@@ -168,17 +207,18 @@ internal static class JpegScanDecoder
         };
 
         DecodeSize size = request.CheckSize(ImageFormat.Jpeg, frame.Width, frame.Height, nearest);
-        if (size.IsReduced)
+        if (size.ReductionShift > ScaledIdct.MaxShift)
         {
-            request.FailUnsupported(ImageFormat.Jpeg, "Decoding a JPEG image above the image limits at a reduced size needs DCT scaling, which this decoder does not do.");
+            request.FailUnsupported(ImageFormat.Jpeg, "Decoding a JPEG image above the image limits at less than 1/8 of its size is not supported; DCT scaling stops at 1/8.");
         }
 
+        int shift = Math.Max(size.ReductionShift, ScaledIdct.ChooseShift(frame.Width, frame.Height, request.Options.TargetSize));
         if (frame.IsProgressive)
         {
-            return JpegProgressiveDecoder.Decode(data, ref reader, request);
+            return JpegProgressiveDecoder.Decode(data, ref reader, request, shift);
         }
 
-        RasterImage[] planes = CreatePlanes(frame, request);
+        RasterImage[] planes = CreatePlanes(frame, request, shift);
         bool handedOver = false;
         try
         {
@@ -205,7 +245,7 @@ internal static class JpegScanDecoder
                 }
 
                 coded |= mask;
-                blocks += DecodeScan(data, scan, planes, ref checkpoint, ref damage);
+                blocks += DecodeScan(data, scan, planes, shift, ref checkpoint, ref damage);
             }
 
             if (reader.End != JpegReadEnd.Complete)
@@ -236,7 +276,7 @@ internal static class JpegScanDecoder
                     deduplicationKey: nameof(ImageFormat.Jpeg));
             }
 
-            var decoded = new JpegDecodedFrame(frame, reader.Metadata, planes, damage.Reason, damage.Offset);
+            var decoded = new JpegDecodedFrame(frame, reader.Metadata, planes, damage.Reason, damage.Offset, shift);
             handedOver = true;
             return decoded;
         }
@@ -270,17 +310,18 @@ internal static class JpegScanDecoder
         }
     }
 
-    // One mid-gray plane per component, covering every block that an interleaved scan codes.
-    private static RasterImage[] CreatePlanes(JpegFrame frame, DecodeRequest request)
+    // One mid-gray plane per component, covering every block that an interleaved scan codes; a block gives BlockSide(shift) samples a side.
+    private static RasterImage[] CreatePlanes(JpegFrame frame, DecodeRequest request, int shift)
     {
         ReadOnlySpan<JpegComponent> components = frame.Components;
+        int side = ScaledIdct.BlockSide(shift);
         var planes = new RasterImage[components.Length];
         try
         {
             for (int i = 0; i < components.Length; i++)
             {
-                int width = components[i].PaddedBlocksPerLine * BlockSize;
-                int height = components[i].PaddedBlocksPerColumn * BlockSize;
+                int width = components[i].PaddedBlocksPerLine * side;
+                int height = components[i].PaddedBlocksPerColumn * side;
                 RasterImage plane = request.CreateImage(new DecodeSize(width, height, 0, (long)width * height), PixelFormat.Gray8);
                 planes[i] = plane;
                 for (int y = 0; y < height; y++)
@@ -303,7 +344,7 @@ internal static class JpegScanDecoder
     }
 
     // Decodes the MCUs of one scan, interval by interval; returns the number of blocks that got samples.
-    private static long DecodeScan(ReadOnlySpan<byte> data, JpegScan scan, RasterImage[] planes, ref CancellationCheckpoint checkpoint, ref DamageNote damage)
+    private static long DecodeScan(ReadOnlySpan<byte> data, JpegScan scan, RasterImage[] planes, int shift, ref CancellationCheckpoint checkpoint, ref DamageNote damage)
     {
         var reader = new JpegBitReader(data.Slice(scan.EntropyOffset, scan.EntropyLength), 0);
         Span<int> predictors = stackalloc int[4];
@@ -321,7 +362,7 @@ internal static class JpegScanDecoder
             bool corrupt = false;
             while (mcu < end)
             {
-                if (!DecodeMcu(ref reader, scan, planes, mcu, predictors, coefficients, samples, ref written))
+                if (!DecodeMcu(ref reader, scan, planes, shift, mcu, predictors, coefficients, samples, ref written))
                 {
                     corrupt = true;
                     damage.Note("The entropy-coded data of a scan is corrupt or ends early.", scan.EntropyOffset + (long)reader.Position);
@@ -368,6 +409,7 @@ internal static class JpegScanDecoder
         ref JpegBitReader reader,
         JpegScan scan,
         RasterImage[] planes,
+        int shift,
         long mcu,
         scoped Span<int> predictors,
         scoped Span<int> coefficients,
@@ -390,7 +432,7 @@ internal static class JpegScanDecoder
                     if (outcome != BlockOutcome.Nothing)
                     {
                         RasterImage plane = planes[component.Component.Index];
-                        WriteBlock(plane, (mcuColumn * horizontal) + bx, (mcuRow * vertical) + by, coefficients, samples, hasAc);
+                        WriteBlock(plane, (mcuColumn * horizontal) + bx, (mcuRow * vertical) + by, coefficients, samples, hasAc, shift);
                         written++;
                     }
 
@@ -478,25 +520,28 @@ internal static class JpegScanDecoder
         return bits == 0 || value >= 1 << (bits - 1) ? value : value - (1 << bits) + 1;
     }
 
-    internal static void WriteBlock(RasterImage plane, int blockColumn, int blockRow, ReadOnlySpan<int> coefficients, Span<byte> samples, bool hasAc)
+    // Writes the samples of one block, BlockSide(shift) a side, at the block position of the plane: the reduced transform of the low
+    // coefficients at a scale (FR-IMG-259); a block with only a DC coefficient is one value at every scale.
+    internal static void WriteBlock(RasterImage plane, int blockColumn, int blockRow, ReadOnlySpan<int> coefficients, Span<byte> samples, bool hasAc, int shift = 0)
     {
-        int x = blockColumn * BlockSize;
-        int y = blockRow * BlockSize;
-        if (!hasAc)
+        int side = ScaledIdct.BlockSide(shift);
+        int x = blockColumn * side;
+        int y = blockRow * side;
+        if (!hasAc || shift == ScaledIdct.MaxShift)
         {
             byte value = IntegerIdct.TransformDcOnly(coefficients[0]);
-            for (int row = 0; row < BlockSize; row++)
+            for (int row = 0; row < side; row++)
             {
-                plane.GetRowSpan(y + row).Slice(x, BlockSize).Fill(value);
+                plane.GetRowSpan(y + row).Slice(x, side).Fill(value);
             }
 
             return;
         }
 
-        IntegerIdct.TransformToSamples(coefficients, samples);
-        for (int row = 0; row < BlockSize; row++)
+        ScaledIdct.Transform(coefficients, samples, shift);
+        for (int row = 0; row < side; row++)
         {
-            samples.Slice(row * BlockSize, BlockSize).CopyTo(plane.GetRowSpan(y + row).Slice(x, BlockSize));
+            samples.Slice(row * side, side).CopyTo(plane.GetRowSpan(y + row).Slice(x, side));
         }
     }
 

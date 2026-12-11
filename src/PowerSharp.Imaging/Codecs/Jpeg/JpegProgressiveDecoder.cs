@@ -50,7 +50,6 @@ namespace PowerSharp.Imaging.Codecs.Jpeg;
 /// </remarks>
 internal static class JpegProgressiveDecoder
 {
-    private const int BlockSize = 8;
     private const int LastCoefficient = 63;
     private const int MidGray = 128;
     private const int RestartMarkers = 8;
@@ -94,16 +93,17 @@ internal static class JpegProgressiveDecoder
     /// <param name="data">The whole JPEG stream.</param>
     /// <param name="reader">The marker reader, after the frame header; it delivers the scans.</param>
     /// <param name="request">The request of the decode; the caller checked the frame and its size against the limits.</param>
+    /// <param name="shift">The DCT scale of the planes, 0 to 3 (FR-IMG-259): every block is transformed to <c>8 ÷ 2ˢ</c> samples a side.</param>
     /// <returns>The planes; the caller disposes them.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
     /// <exception cref="ImageDecodeException">No block could be decoded (PS1402).</exception>
     /// <exception cref="ResourceLimitExceededException">The planes or the coefficients exceed the memory budget.</exception>
     /// <exception cref="OperationCanceledException">The caller cancelled the decode.</exception>
-    internal static JpegDecodedFrame Decode(ReadOnlySpan<byte> data, ref JpegMarkerReader reader, DecodeRequest request)
+    internal static JpegDecodedFrame Decode(ReadOnlySpan<byte> data, ref JpegMarkerReader reader, DecodeRequest request, int shift = 0)
     {
         ArgumentNullException.ThrowIfNull(request);
         JpegFrame frame = reader.Frame;
-        RasterImage[] planes = CreatePlanes(frame, request);
+        RasterImage[] planes = CreatePlanes(frame, request, shift);
         bool handedOver = false;
         try
         {
@@ -163,7 +163,7 @@ internal static class JpegProgressiveDecoder
                 }
             }
 
-            Transform(coefficients, quantization, planes, ref checkpoint);
+            Transform(coefficients, quantization, planes, shift, ref checkpoint);
             if (damage.Reason is not null)
             {
                 request.Reporter.Report(
@@ -172,7 +172,7 @@ internal static class JpegProgressiveDecoder
                     deduplicationKey: nameof(ImageFormat.Jpeg));
             }
 
-            var decoded = new JpegDecodedFrame(frame, reader.Metadata, planes, damage.Reason, damage.Offset);
+            var decoded = new JpegDecodedFrame(frame, reader.Metadata, planes, damage.Reason, damage.Offset, shift);
             handedOver = true;
             return decoded;
         }
@@ -188,17 +188,18 @@ internal static class JpegProgressiveDecoder
         }
     }
 
-    // One plane per component over the padded block grid; the transform writes every sample of it.
-    private static RasterImage[] CreatePlanes(JpegFrame frame, DecodeRequest request)
+    // One plane per component over the padded block grid, BlockSide(shift) samples per block; the transform writes every sample of it.
+    private static RasterImage[] CreatePlanes(JpegFrame frame, DecodeRequest request, int shift)
     {
         ReadOnlySpan<JpegComponent> components = frame.Components;
+        int side = ScaledIdct.BlockSide(shift);
         var planes = new RasterImage[components.Length];
         try
         {
             for (int i = 0; i < components.Length; i++)
             {
-                int width = components[i].PaddedBlocksPerLine * BlockSize;
-                int height = components[i].PaddedBlocksPerColumn * BlockSize;
+                int width = components[i].PaddedBlocksPerLine * side;
+                int height = components[i].PaddedBlocksPerColumn * side;
                 planes[i] = request.CreateImage(new DecodeSize(width, height, 0, (long)width * height), PixelFormat.Gray8);
             }
         }
@@ -581,8 +582,8 @@ internal static class JpegProgressiveDecoder
         return (short)Math.Clamp(value, -CoefficientLimit, CoefficientLimit);
     }
 
-    // Dequantizes every block and runs the IDCT once per block into the planes; a component that no scan coded stays mid-gray.
-    private static void Transform(CoefficientBuffer coefficients, QuantizationTable?[] quantization, RasterImage[] planes, ref CancellationCheckpoint checkpoint)
+    // Dequantizes every block and runs the IDCT once per block into the planes, at the DCT scale `shift`; a component that no scan coded stays mid-gray.
+    private static void Transform(CoefficientBuffer coefficients, QuantizationTable?[] quantization, RasterImage[] planes, int shift, ref CancellationCheckpoint checkpoint)
     {
         Span<int> natural = stackalloc int[IntegerIdct.BlockLength];
         Span<byte> samples = stackalloc byte[IntegerIdct.BlockLength];
@@ -623,7 +624,7 @@ internal static class JpegProgressiveDecoder
                         }
                     }
 
-                    JpegScanDecoder.WriteBlock(plane, column, row, natural, samples, hasAc);
+                    JpegScanDecoder.WriteBlock(plane, column, row, natural, samples, hasAc, shift);
                 }
             }
         }
