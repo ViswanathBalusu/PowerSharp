@@ -57,5 +57,6 @@ public sealed class SlideCollection : ModelCollection<Slide>, ISlidePositions
     {
         _presentation.PageIndex.Remove(item);
         item.Positions = null;
+        _presentation.OnSlideRemoved(item);
     }
 }
