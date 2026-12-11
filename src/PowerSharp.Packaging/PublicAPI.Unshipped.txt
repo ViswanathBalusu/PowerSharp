@@ -752,3 +752,22 @@ PowerSharp.Packaging.Opc.PackageReadOptions.Blobs.get -> PowerSharp.Primitives.B
 PowerSharp.Packaging.Opc.PackageReadOptions.Blobs.init -> void
 static PowerSharp.Packaging.Opc.OpcPackage.Create() -> PowerSharp.Packaging.Opc.OpcPackage!
 static PowerSharp.Packaging.Opc.OpcPackage.Create(PowerSharp.Primitives.Blobs.BlobStoreOptions! blobs) -> PowerSharp.Packaging.Opc.OpcPackage!
+PowerSharp.Packaging.Mce.MceOptions
+PowerSharp.Packaging.Mce.MceOptions.<Clone>$() -> PowerSharp.Packaging.Mce.MceOptions!
+PowerSharp.Packaging.Mce.MceOptions.Equals(PowerSharp.Packaging.Mce.MceOptions? other) -> bool
+PowerSharp.Packaging.Mce.MceOptions.MceOptions() -> void
+PowerSharp.Packaging.Mce.MceOptions.NonIgnorableUnknown.get -> PowerSharp.Packaging.Mce.NonIgnorableUnknownPolicy
+PowerSharp.Packaging.Mce.MceOptions.NonIgnorableUnknown.init -> void
+PowerSharp.Packaging.Mce.MceOptions.TreatMustUnderstandAsIgnorable.get -> bool
+PowerSharp.Packaging.Mce.MceOptions.TreatMustUnderstandAsIgnorable.init -> void
+PowerSharp.Packaging.Mce.MceOptions.Understood.get -> PowerSharp.Packaging.Mce.UnderstoodNamespaces!
+PowerSharp.Packaging.Mce.MceOptions.Understood.init -> void
+PowerSharp.Packaging.Mce.MceXmlReader.MceXmlReader(System.Xml.XmlReader! inner, PowerSharp.Packaging.Mce.MceOptions! options, PowerSharp.Packaging.Mce.IMcePreservationSink? sink, PowerSharp.Primitives.Operations.OperationScope! scope, string? partName = null) -> void
+PowerSharp.Packaging.Mce.NonIgnorableUnknownPolicy
+PowerSharp.Packaging.Mce.NonIgnorableUnknownPolicy.Error = 1 -> PowerSharp.Packaging.Mce.NonIgnorableUnknownPolicy
+PowerSharp.Packaging.Mce.NonIgnorableUnknownPolicy.PreserveWithWarning = 0 -> PowerSharp.Packaging.Mce.NonIgnorableUnknownPolicy
+override PowerSharp.Packaging.Mce.MceOptions.Equals(object? obj) -> bool
+override PowerSharp.Packaging.Mce.MceOptions.GetHashCode() -> int
+override PowerSharp.Packaging.Mce.MceOptions.ToString() -> string!
+static PowerSharp.Packaging.Mce.MceOptions.operator !=(PowerSharp.Packaging.Mce.MceOptions? left, PowerSharp.Packaging.Mce.MceOptions? right) -> bool
+static PowerSharp.Packaging.Mce.MceOptions.operator ==(PowerSharp.Packaging.Mce.MceOptions? left, PowerSharp.Packaging.Mce.MceOptions? right) -> bool

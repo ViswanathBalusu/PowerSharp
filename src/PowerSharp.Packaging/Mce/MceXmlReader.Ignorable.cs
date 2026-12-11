@@ -20,7 +20,7 @@ namespace PowerSharp.Packaging.Mce;
 /// <para>
 /// <b>Ignored.</b> A namespace is ignored at a node when an <c>mc:Ignorable</c> in scope there names it (the node's own element included)
 /// and the reader does not understand it. The MCE namespace, the XML namespace, the namespace of namespace declarations and no namespace are
-/// never ignored. A reader created without an understood set understands every namespace, so nothing is ignored.
+/// never ignored. A reader created without an understood set understands <see cref="UnderstoodNamespaces.Default"/>.
 /// </para>
 /// <para>
 /// <b>Elements.</b> An element in an ignored namespace is left out of the processed view with all its content, and the sink receives it
@@ -41,8 +41,8 @@ public sealed partial class MceXmlReader
 {
     private const string XmlnsUri = "http://www.w3.org/2000/xmlns/";
 
-    // Tells whether the reader understands a namespace; null when it understands every namespace.
-    private readonly Func<string, bool>? _isUnderstood;
+    // Tells whether the reader understands a namespace; the default set until a constructor gives another (FR-PKG-260).
+    private readonly Func<string, bool> _isUnderstood = UnderstoodNamespaces.Default.IsUnderstood;
 
     // The number of elements shown as children of each open shown element, the document first.
     private readonly List<int> _childCounts = [0];
@@ -137,8 +137,7 @@ public sealed partial class MceXmlReader
 
     private bool IsIgnored(string namespaceUri)
     {
-        return _isUnderstood is not null
-            && namespaceUri.Length != 0
+        return namespaceUri.Length != 0
             && _contexts.IsIgnorable(namespaceUri)
             && !MceNamespace.IsMce(namespaceUri)
             && !string.Equals(namespaceUri, MceNamespace.XmlUri, StringComparison.Ordinal)
@@ -277,7 +276,7 @@ public sealed partial class MceXmlReader
     // document order (spec 06 section 6.7 step 4).
     private void HideIgnoredAttributes()
     {
-        if (_isUnderstood is null || _contexts.InScope(MceAttributeKind.Ignorable).IsEmpty)
+        if (_contexts.InScope(MceAttributeKind.Ignorable).IsEmpty)
         {
             return;
         }

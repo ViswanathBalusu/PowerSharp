@@ -36,10 +36,16 @@ public sealed class MceContextTests
         return new OperationScope(limits ?? ResourceLimits.Server, new DiagnosticsReporter(sink));
     }
 
+    // These tests are about the contexts, not about what is ignored: the made-up namespaces in them are all understood.
+    private static bool UnderstandsEverything(string namespaceUri)
+    {
+        return true;
+    }
+
     private static MceXmlReader Create(string xml, OperationScope scope)
     {
         var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
-        return new MceXmlReader(XmlReader.Create(new StringReader(xml), settings), scope, PartName);
+        return new MceXmlReader(XmlReader.Create(new StringReader(xml), settings), scope, UnderstandsEverything, sink: null, PartName);
     }
 
     // Moves to the next element with the local name, failing the test when there is none.
@@ -557,7 +563,7 @@ public sealed class MceContextTests
         var sink = new CollectingDiagnosticsSink();
         using OperationScope scope = NewScope(sink);
         using var input = new MemoryStream(Encoding.UTF8.GetBytes(xml));
-        using var reader = new MceXmlReader(SafeXml.CreateReader(input, SafeXmlReaderOptions.Default, scope, PartName), scope, PartName);
+        using var reader = new MceXmlReader(SafeXml.CreateReader(input, SafeXmlReaderOptions.Default, scope, PartName), scope, UnderstandsEverything, sink: null, PartName);
 
         while (reader.Read())
         {

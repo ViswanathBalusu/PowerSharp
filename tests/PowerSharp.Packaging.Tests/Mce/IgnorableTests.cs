@@ -243,7 +243,7 @@ public sealed class IgnorableTests
     {
         string xml =
             "<r " + Declarations + " mc:Ignorable=\"mc xml xmlns v2\" xml:lang=\"en-US\">"
-            + "<mc:AlternateContent><mc:Fallback/></mc:AlternateContent></r>";
+            + "<mc:AlternateContent><mc:Choice Requires=\"v2\"><v2:c/></mc:Choice><mc:Fallback><f/></mc:Fallback></mc:AlternateContent></r>";
         var sink = new RecordingSink();
         using OperationScope scope = NewScope();
         using MceXmlReader reader = Create(xml, scope, sink, V1);
@@ -251,7 +251,7 @@ public sealed class IgnorableTests
         Assert.IsTrue(reader.Read());
         Assert.AreEqual(4, reader.AttributeCount);
         AssertItems(Attributes(reader), "xmlns=" + V1, "xmlns:mc=" + Mc, "xmlns:v2=" + V2, "xml:lang=en-US");
-        AssertItems(View(reader), "1 mc:AlternateContent", "2 mc:Fallback", "1 /mc:AlternateContent", "0 /r");
+        AssertItems(View(reader), "1 f", "0 /r");
         Assert.IsEmpty(sink.Calls);
     }
 
@@ -500,14 +500,15 @@ public sealed class IgnorableTests
     }
 
     [TestMethod]
-    public void ReaderWithoutAnUnderstoodSet_IgnoresNothing()
+    public void ReaderWithoutAnUnderstoodSet_UnderstandsTheDefaultSet()
     {
+        // Neither of the Circles namespaces is in UnderstoodNamespaces.Default, so the ignorable one is left out and its wrapper lifted.
         string xml = "<r " + Declarations + " mc:Ignorable=\"v2\" mc:ProcessContent=\"v2:w\"><v2:w v2:a=\"1\"><b/></v2:w></r>";
         using OperationScope scope = NewScope();
         var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
         using var reader = new MceXmlReader(XmlReader.Create(new StringReader(xml), settings), scope, PartName);
 
-        AssertItems(View(reader), "0 r", "1 v2:w v2:a=1", "2 b", "1 /v2:w", "0 /r");
+        AssertItems(View(reader), "0 r", "1 b", "0 /r");
     }
 
     [TestMethod]

@@ -44,7 +44,8 @@ namespace PowerSharp.Packaging.Mce;
 /// </remarks>
 public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
 {
-    private readonly XmlReader _inner;
+    // The reader of the part, or of the selected branch of an mc:AlternateContent while the processed view shows it.
+    private XmlReader _inner;
     private readonly DiagnosticsReporter _diagnostics;
     private readonly string? _partName;
     private readonly int _maxDepth;
@@ -72,6 +73,7 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
         _diagnostics = scope.Diagnostics;
         _partName = partName;
         _maxDepth = scope.Limits.MaxXmlDepth;
+        _maxAlternateContentDepth = scope.Limits.MaxAlternateContentDepth;
     }
 
     /// <summary>Gets the markup-compatibility values seen in the part so far (FR-PKG-240).</summary>
@@ -171,6 +173,11 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
 
             if (!_inner.Read())
             {
+                if (EndAlternateContentBranch())
+                {
+                    continue;
+                }
+
                 _contexts.Clear();
                 return false;
             }
@@ -180,12 +187,13 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
                 case XmlNodeType.Element:
                     EnterElement();
                     _popPending = _inner.IsEmptyElement;
-                    if (!PresentElement())
+                    if (TakeAlternateContent() || !PresentElement())
                     {
                         ResetAttributeView();
                         continue;
                     }
 
+                    CheckUnknownContent();
                     break;
                 case XmlNodeType.EndElement:
                     _popPending = true;
@@ -502,6 +510,7 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
         Resolve(MceAttributeKind.MustUnderstand, mustUnderstand);
         Resolve(MceAttributeKind.PreserveElements, preserveElements);
         Resolve(MceAttributeKind.PreserveAttributes, preserveAttributes);
+        CheckMustUnderstand();
         if (_hiddenAttributes.Count > 0)
         {
             BuildAttributeView(count);
