@@ -1973,7 +1973,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.24.07 — Built-in formats, Invariant culture and FromCultureInfo
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T16.24.06
 - Spec: FR-CHM-368, FR-CHM-369

@@ -429,6 +429,7 @@ PowerSharp.SourceLevel.Placeholder = 2 -> PowerSharp.SourceLevel
 PowerSharp.SourceLevel.PresentationDefault = 7 -> PowerSharp.SourceLevel
 PowerSharp.SourceLevel.ShapeStyle = 5 -> PowerSharp.SourceLevel
 PowerSharp.SourceLevel.Theme = 8 -> PowerSharp.SourceLevel
+PowerSharp.Spreadsheet.BuiltInNumberFormats
 PowerSharp.Spreadsheet.DateSerial
 PowerSharp.Spreadsheet.DateSystem
 PowerSharp.Spreadsheet.DateSystem.Excel1900 = 0 -> PowerSharp.Spreadsheet.DateSystem
@@ -486,6 +487,10 @@ PowerSharp.Spreadsheet.NumberFormatCulture.AbbreviatedDayNames.get -> System.Col
 PowerSharp.Spreadsheet.NumberFormatCulture.AbbreviatedDayNames.init -> void
 PowerSharp.Spreadsheet.NumberFormatCulture.AbbreviatedMonthNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
 PowerSharp.Spreadsheet.NumberFormatCulture.AbbreviatedMonthNames.init -> void
+PowerSharp.Spreadsheet.NumberFormatCulture.BuiltInCodes.get -> System.Collections.Generic.IReadOnlyDictionary<int, string!>!
+PowerSharp.Spreadsheet.NumberFormatCulture.BuiltInCodes.init -> void
+PowerSharp.Spreadsheet.NumberFormatCulture.CurrencySymbol.get -> string!
+PowerSharp.Spreadsheet.NumberFormatCulture.CurrencySymbol.init -> void
 PowerSharp.Spreadsheet.NumberFormatCulture.DayNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
 PowerSharp.Spreadsheet.NumberFormatCulture.DayNames.init -> void
 PowerSharp.Spreadsheet.NumberFormatCulture.DecimalSeparator.get -> string!
@@ -493,11 +498,17 @@ PowerSharp.Spreadsheet.NumberFormatCulture.DecimalSeparator.init -> void
 PowerSharp.Spreadsheet.NumberFormatCulture.Equals(PowerSharp.Spreadsheet.NumberFormatCulture? other) -> bool
 PowerSharp.Spreadsheet.NumberFormatCulture.GroupSeparator.get -> string!
 PowerSharp.Spreadsheet.NumberFormatCulture.GroupSeparator.init -> void
+PowerSharp.Spreadsheet.NumberFormatCulture.LongDatePattern.get -> string!
+PowerSharp.Spreadsheet.NumberFormatCulture.LongDatePattern.init -> void
+PowerSharp.Spreadsheet.NumberFormatCulture.LongTimePattern.get -> string!
+PowerSharp.Spreadsheet.NumberFormatCulture.LongTimePattern.init -> void
 PowerSharp.Spreadsheet.NumberFormatCulture.MonthNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
 PowerSharp.Spreadsheet.NumberFormatCulture.MonthNames.init -> void
 PowerSharp.Spreadsheet.NumberFormatCulture.NumberFormatCulture() -> void
 PowerSharp.Spreadsheet.NumberFormatCulture.PMDesignator.get -> string!
 PowerSharp.Spreadsheet.NumberFormatCulture.PMDesignator.init -> void
+PowerSharp.Spreadsheet.NumberFormatCulture.ShortDatePattern.get -> string!
+PowerSharp.Spreadsheet.NumberFormatCulture.ShortDatePattern.init -> void
 PowerSharp.Spreadsheet.NumberFormatSection
 PowerSharp.Spreadsheet.NumberFormatSection.ColorNumber.get -> int?
 PowerSharp.Spreadsheet.NumberFormatSection.HasCondition.get -> bool
@@ -748,6 +759,7 @@ static PowerSharp.PreservedRelationshipReference.operator !=(PowerSharp.Preserve
 static PowerSharp.PreservedRelationshipReference.operator ==(PowerSharp.PreservedRelationshipReference left, PowerSharp.PreservedRelationshipReference right) -> bool
 static PowerSharp.SaveOptions.operator !=(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
 static PowerSharp.SaveOptions.operator ==(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
+static PowerSharp.Spreadsheet.BuiltInNumberFormats.GetCode(int id, PowerSharp.Spreadsheet.NumberFormatCulture! culture) -> string?
 static PowerSharp.Spreadsheet.DateSerial.FromDateOnly(System.DateOnly value, PowerSharp.Spreadsheet.DateSystem system) -> double
 static PowerSharp.Spreadsheet.DateSerial.FromDateTime(System.DateTime value, PowerSharp.Spreadsheet.DateSystem system) -> double
 static PowerSharp.Spreadsheet.DateSerial.FromTimeOnly(System.TimeOnly value) -> double
@@ -764,6 +776,7 @@ static PowerSharp.Spreadsheet.NumberFormatColor.operator ==(PowerSharp.Spreadshe
 static PowerSharp.Spreadsheet.NumberFormatContext.Default.get -> PowerSharp.Spreadsheet.NumberFormatContext!
 static PowerSharp.Spreadsheet.NumberFormatContext.operator !=(PowerSharp.Spreadsheet.NumberFormatContext? left, PowerSharp.Spreadsheet.NumberFormatContext? right) -> bool
 static PowerSharp.Spreadsheet.NumberFormatContext.operator ==(PowerSharp.Spreadsheet.NumberFormatContext? left, PowerSharp.Spreadsheet.NumberFormatContext? right) -> bool
+static PowerSharp.Spreadsheet.NumberFormatCulture.FromCultureInfo(System.Globalization.CultureInfo! culture) -> PowerSharp.Spreadsheet.NumberFormatCulture!
 static PowerSharp.Spreadsheet.NumberFormatCulture.Invariant.get -> PowerSharp.Spreadsheet.NumberFormatCulture!
 static PowerSharp.Spreadsheet.NumberFormatCulture.operator !=(PowerSharp.Spreadsheet.NumberFormatCulture? left, PowerSharp.Spreadsheet.NumberFormatCulture? right) -> bool
 static PowerSharp.Spreadsheet.NumberFormatCulture.operator ==(PowerSharp.Spreadsheet.NumberFormatCulture? left, PowerSharp.Spreadsheet.NumberFormatCulture? right) -> bool
