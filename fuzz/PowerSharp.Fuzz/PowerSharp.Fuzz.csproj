@@ -5,7 +5,9 @@
     (IFuzzTarget, FR-TST-211) live in this assembly and in the PowerSharp.Fuzz.<Area> assemblies of the epics, all under fuzz/.
     T36.06.01 added the oracle (FR-TST-213) and the finding model (FR-TST-214, SR-TST-006). T36.06.02 adds the target API, the engine
     loop, the target registry and Program.cs (`list`, `smoke`, `run`), which makes this an executable: `dotnet run` on this project
-    with the argument `smoke` is the PR smoke run of FR-TST-218. The targets feed internal parsers, so the libraries that define them grant InternalsVisibleTo to this assembly (NFR-NFR-170).
+    with the argument `smoke` is the PR smoke run of FR-TST-218. T36.06.03 adds Workers/: the tool starts itself with the internal
+    `worker` command as a child process per target and watches it for crashes, hangs and memory overruns (FR-TST-217); a tool, unlike
+    library code, may launch processes. The targets feed internal parsers, so the libraries that define them grant InternalsVisibleTo to this assembly (NFR-NFR-170).
     Never packed or published (IsPackable stays false). TargetFramework, LangVersion, Nullable, analyzers and versions come from the
     repository root; fuzz/ gives the kind "tool".
   -->

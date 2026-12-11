@@ -1,0 +1,175 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System.Runtime.CompilerServices;
+using PowerSharp.Primitives.Operations;
+
+namespace PowerSharp.Fuzz.Workers;
+
+/// <summary>The faults that the self-test targets plant (T36.06.03): one per way a worker can fail.</summary>
+internal enum PlantedFault
+{
+    /// <summary>No fault: the target returns.</summary>
+    None,
+
+    /// <summary>An exception the oracle does not accept, thrown by the run itself: an ordinary finding that the worker reports.</summary>
+    Throw,
+
+    /// <summary><see cref="Environment.FailFast(string)"/>: the process ends at once.</summary>
+    Crash,
+
+    /// <summary>An unhandled exception on another thread, which ends the process.</summary>
+    ThreadCrash,
+
+    /// <summary><see cref="Environment.Exit(int)"/> from inside the run.</summary>
+    Exit,
+
+    /// <summary>A run that never returns.</summary>
+    Hang,
+
+    /// <summary>A run that keeps allocating and touching memory until it reaches <see cref="PlantedFaultTarget.AllocationCapBytes"/>.</summary>
+    Allocate,
+
+    /// <summary>Unbounded recursion: a stack overflow, which no handler can catch.</summary>
+    Recurse,
+}
+
+/// <summary>
+/// The targets of the <c>self-test</c> registry, which the worker tests run in child processes: each plants one <see cref="PlantedFault"/>
+/// and fires it for an input that contains <see cref="Trigger"/>. They live in the tool, not in the test assembly, because the worker
+/// process has to find them by name; they refer to no parser and are not in <see cref="TargetRegistry.CreateDefault"/>.
+/// </summary>
+internal static class SelfTestTargets
+{
+    /// <summary>The bytes that make a self-test target fire its fault.</summary>
+    public static ReadOnlySpan<byte> Trigger => "BOOM"u8;
+
+    /// <summary>Gets the name of the target that plants a fault.</summary>
+    /// <param name="fault">The fault.</param>
+    /// <returns>The name, for example <c>self-test.thread-crash</c>.</returns>
+    public static string NameOf(PlantedFault fault)
+    {
+        return fault switch
+        {
+            PlantedFault.None => "self-test.clean",
+            PlantedFault.Throw => "self-test.throw",
+            PlantedFault.Crash => "self-test.crash",
+            PlantedFault.ThreadCrash => "self-test.thread-crash",
+            PlantedFault.Exit => "self-test.exit",
+            PlantedFault.Hang => "self-test.hang",
+            PlantedFault.Allocate => "self-test.allocate",
+            PlantedFault.Recurse => "self-test.recurse",
+            _ => throw new ArgumentOutOfRangeException(nameof(fault), fault, null),
+        };
+    }
+
+    /// <summary>Creates the registry of every self-test target.</summary>
+    /// <returns>The registry.</returns>
+    public static TargetRegistry CreateRegistry()
+    {
+        var registry = new TargetRegistry();
+        foreach (PlantedFault fault in Enum.GetValues<PlantedFault>())
+        {
+            _ = registry.Register(new PlantedFaultTarget(fault));
+        }
+
+        return registry;
+    }
+}
+
+/// <summary>A target that returns for every input except those that contain <see cref="SelfTestTargets.Trigger"/>, where it fires its fault.</summary>
+/// <param name="fault">The fault.</param>
+internal sealed class PlantedFaultTarget(PlantedFault fault) : IFuzzTarget
+{
+    /// <summary>The most memory the allocation fault takes when no watchdog stops it: it then returns, and the worker's oracle reports the allocation.</summary>
+    public const long AllocationCapBytes = 1L << 30;
+
+    private const int ChunkBytes = 4 << 20;
+    private const int PageBytes = 4096;
+
+    /// <inheritdoc/>
+    public string Name { get; } = SelfTestTargets.NameOf(fault);
+
+    /// <summary>Gets the planted fault.</summary>
+    public PlantedFault Fault => fault;
+
+    /// <inheritdoc/>
+    public FuzzInputFormat InputFormat => FuzzInputFormat.Bytes;
+
+    /// <inheritdoc/>
+    /// <remarks>A clean seed, then the trigger, so a campaign meets the fault on its second input and has to go on after it.</remarks>
+    public IReadOnlyList<ReadOnlyMemory<byte>> Seeds { get; } = ["ok"u8.ToArray(), SelfTestTargets.Trigger.ToArray()];
+
+    /// <inheritdoc/>
+    public IReadOnlyList<string> Dictionary => [];
+
+    /// <inheritdoc/>
+    public bool CheckDeterminism => false;
+
+    /// <inheritdoc/>
+    public FuzzRunResult Run(ReadOnlySpan<byte> input, OperationScope scope)
+    {
+        if (input.IndexOf(SelfTestTargets.Trigger) >= 0)
+        {
+            Fire(fault);
+        }
+
+        return new FuzzRunResult(input.Length, "ok");
+    }
+
+    private static void Fire(PlantedFault fault)
+    {
+        switch (fault)
+        {
+            case PlantedFault.Throw:
+                throw new InvalidOperationException("planted exception");
+            case PlantedFault.Crash:
+                Environment.FailFast("planted crash");
+                break;
+            case PlantedFault.ThreadCrash:
+                var thread = new Thread(static () => throw new InvalidOperationException("planted crash on a thread"));
+                thread.Start();
+                thread.Join();
+                break;
+            case PlantedFault.Exit:
+                Environment.Exit(3);
+                break;
+            case PlantedFault.Hang:
+                Thread.Sleep(Timeout.Infinite);
+                break;
+            case PlantedFault.Allocate:
+                Allocate();
+                break;
+            case PlantedFault.Recurse:
+                _ = Recurse(0);
+                break;
+            default:
+                break;
+        }
+    }
+
+    private static void Allocate()
+    {
+        // Chunks are touched page by page so that they count as memory on every platform, and kept so the collector cannot free them.
+        List<byte[]> kept = [];
+        for (long total = 0; total < AllocationCapBytes; total += ChunkBytes)
+        {
+            byte[] chunk = new byte[ChunkBytes];
+            for (int offset = 0; offset < chunk.Length; offset += PageBytes)
+            {
+                chunk[offset] = 1;
+            }
+
+            kept.Add(chunk);
+            Thread.Sleep(5);
+        }
+
+        GC.KeepAlive(kept);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int Recurse(int depth)
+    {
+        // The addition after the call keeps it from being a tail call.
+        return Recurse(depth + 1) + 1;
+    }
+}

@@ -29,6 +29,13 @@ public sealed record RunObservation
     /// <summary>Gets the exception that ended the run, or <see langword="null"/> when it completed.</summary>
     public Exception? Exception { get; init; }
 
+    /// <summary>
+    /// Gets the full name of the exception type for failures seen from outside the process that threw it (a worker that reported an
+    /// exception, or the <c>Unhandled exception.</c> line of a worker that crashed), or <see langword="null"/>. Ignored when
+    /// <see cref="Exception"/> is set.
+    /// </summary>
+    public string? ExceptionTypeName { get; init; }
+
     /// <summary>Gets the message of a failed debug assertion that the engine captured, or <see langword="null"/>.</summary>
     public string? AssertionMessage { get; init; }
 
@@ -283,7 +290,7 @@ public sealed class Oracle
     {
         return root is not null
             ? StackSignature.Create(kind, root, Options.Signature)
-            : StackSignature.FromStackTraceText(kind, null, observation.StackTraceText, Options.Signature);
+            : StackSignature.FromStackTraceText(kind, observation.ExceptionTypeName, observation.StackTraceText, Options.Signature);
     }
 
     /// <summary>The runtime's own assertion exception (<c>DebugProvider.DebugAssertException</c>, internal), recognized by name because it cannot be referenced.</summary>

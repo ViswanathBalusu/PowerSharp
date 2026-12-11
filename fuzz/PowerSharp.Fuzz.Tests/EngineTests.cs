@@ -337,6 +337,21 @@ public sealed class EngineTests
     }
 
     [TestMethod]
+    public void DefaultMutators_StartWithTheBaselineAndIncludeEveryMutatorSetOnce()
+    {
+        IReadOnlyList<IMutator> all = DefaultMutators.All;
+        Assert.AreEqual(all.Count, all.Select(static mutator => mutator.Name).Distinct(StringComparer.Ordinal).Count());
+        CollectionAssert.AreEqual(BaselineMutators.All.ToArray(), all.Take(BaselineMutators.All.Count).ToArray());
+        foreach (IMutator mutator in ByteMutators.All.Concat(StructureMutators.All))
+        {
+            Assert.IsTrue(all.Contains(mutator), $"{mutator.Name} is missing from the default mutators.");
+        }
+
+        Assert.IsTrue(all.Any(static mutator => mutator is ZipMutator && mutator.AppliesTo(FuzzInputFormat.Zip)));
+        Assert.IsTrue(all.Any(static mutator => mutator is XmlMutator));
+    }
+
+    [TestMethod]
     public void Options_InvalidValues_Throw()
     {
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FuzzCampaignOptions { MaxInputs = 0 });

@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Numerics;
 using System.Text;
 using PowerSharp.Fuzz.Mutators;
+using PowerSharp.Fuzz.Workers;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
@@ -122,11 +123,17 @@ public sealed class FuzzCampaignOptions
     /// <summary>Gets the oracle's rules (FR-TST-213).</summary>
     public OracleOptions Oracle { get; init; } = OracleOptions.Default;
 
-    /// <summary>Gets the mutators, or <see langword="null"/> for <see cref="BaselineMutators.All"/>. Their order is part of what a seed reproduces.</summary>
+    /// <summary>Gets the mutators, or <see langword="null"/> for <see cref="DefaultMutators.All"/>. Their order is part of what a seed reproduces.</summary>
     public IReadOnlyList<IMutator>? Mutators { get; init; }
 
     /// <summary>Gets the clock of <see cref="MaxDuration"/> and of the times that findings record.</summary>
     public TimeProvider TimeProvider { get; init; } = TimeProvider.System;
+
+    /// <summary>
+    /// Gets the settings of the worker processes that run the inputs (FR-TST-217), or <see langword="null"/> to run them in this process.
+    /// The command line runs campaigns in workers; tests of the engine loop run in process.
+    /// </summary>
+    public WorkerOptions? Workers { get; init; }
 }
 
 /// <summary>Why a campaign stopped.</summary>
@@ -158,7 +165,8 @@ public sealed class FuzzCampaignResult
         IReadOnlyList<ReadOnlyMemory<byte>> corpus,
         IReadOnlyList<Finding> findings,
         TimeSpan elapsed,
-        CampaignStopReason stopReason)
+        CampaignStopReason stopReason,
+        int workerRestarts = 0)
     {
         Target = target;
         Engine = engine;
@@ -170,6 +178,7 @@ public sealed class FuzzCampaignResult
         Findings = findings;
         Elapsed = elapsed;
         StopReason = stopReason;
+        WorkerRestarts = workerRestarts;
     }
 
     /// <summary>Gets the target name.</summary>
@@ -201,21 +210,31 @@ public sealed class FuzzCampaignResult
 
     /// <summary>Gets why it stopped.</summary>
     public CampaignStopReason StopReason { get; }
+
+    /// <summary>Gets the number of worker processes started to replace one that crashed or was killed; 0 for a campaign in process.</summary>
+    public int WorkerRestarts { get; }
 }
 
 /// <summary>The outcome of one input: what the engine observed, the oracle's verdict and the behaviour signature.</summary>
 public sealed class FuzzExecution
 {
-    internal FuzzExecution(RunObservation observation, OracleVerdict verdict, FuzzRunResult result, string behaviour)
+    internal FuzzExecution(RunObservation observation, OracleVerdict verdict, FuzzRunResult result, string behaviour, WorkerEvent worker = WorkerEvent.None)
     {
         Observation = observation;
         Verdict = verdict;
         Result = result;
         Behaviour = behaviour;
+        Worker = worker;
     }
 
-    /// <summary>Gets what the engine observed.</summary>
+    /// <summary>
+    /// Gets what the engine observed. For an input that ran in a worker the observation has no exception object, only
+    /// <see cref="RunObservation.ExceptionTypeName"/>, and for a worker that ended the text of its standard error as the stack trace.
+    /// </summary>
     public RunObservation Observation { get; }
+
+    /// <summary>Gets what happened to the worker process: <see cref="WorkerEvent.None"/> for a run in process or a worker that answered.</summary>
+    public WorkerEvent Worker { get; }
 
     /// <summary>Gets the oracle's verdict.</summary>
     public OracleVerdict Verdict { get; }
@@ -244,8 +263,10 @@ public sealed class FuzzExecution
 /// sequence at another point). Timing and memory never enter the behaviour signature.
 /// </para>
 /// <para>
-/// Inputs run in this process. Worker processes with a watchdog for hangs, crashes and stack overflows are T36.06.03; until then a hang
-/// is reported only after it returns, and a crash ends the campaign.
+/// With <see cref="FuzzCampaignOptions.Workers"/> set, inputs run in a child worker process (<see cref="WorkerHost"/>, FR-TST-217): a
+/// crash, a stack overflow, a hang past the deadline or a memory overrun becomes a finding for the input that caused it, and the campaign
+/// goes on in a new worker. Without it, inputs run in this process, where a hang is reported only after it returns and a crash ends the
+/// campaign. The remarks of <see cref="WorkerHost"/> say what of a campaign in workers depends on timing.
 /// </para>
 /// <para>
 /// A failed <see cref="Debug.Assert(bool)"/> in a debug build of the library is a finding (FR-TST-213): the engine installs a
@@ -258,7 +279,7 @@ public sealed class Engine : IFuzzEngine
     public const string EngineName = "powersharp-fuzz";
 
     /// <summary>The engine version that findings record; bump it when a seed would produce other inputs than before.</summary>
-    public const string EngineVersion = "1.0";
+    public const string EngineVersion = "1.1";
 
     private const int MaxChainLength = 5;
     private const int MaxOutcomeLength = 64;
@@ -284,7 +305,7 @@ public sealed class Engine : IFuzzEngine
 
         var oracle = new Oracle(options.Oracle);
         var random = new FuzzRandom(options.Seed);
-        IReadOnlyList<IMutator> mutators = options.Mutators ?? BaselineMutators.All;
+        IReadOnlyList<IMutator> mutators = options.Mutators ?? DefaultMutators.All;
         IMutator[] structure = [.. mutators.Where(mutator => mutator.Kind == MutatorKind.Structure && mutator.AppliesTo(target.InputFormat))];
         IMutator[] generic = [.. mutators.Where(mutator => mutator.Kind == MutatorKind.Byte && mutator.AppliesTo(target.InputFormat))];
         if (structure.Length + generic.Length == 0)
@@ -298,6 +319,7 @@ public sealed class Engine : IFuzzEngine
         Dictionary<string, Finding> findingsBySignature = new(StringComparer.Ordinal);
         List<Finding> findings = [];
         TimeProvider clock = options.TimeProvider;
+        using WorkerHost? workers = options.Workers is { } isolation ? new WorkerHost(target, options.Oracle, isolation) : null;
         long started = clock.GetTimestamp();
         long executions = 0;
 
@@ -326,7 +348,7 @@ public sealed class Engine : IFuzzEngine
         InputOutcome Execute(byte[] input)
         {
             executions++;
-            FuzzExecution execution = RunInput(target, input, oracle);
+            FuzzExecution execution = workers is null ? RunInput(target, input, oracle) : workers.Run(input);
             if (execution.Verdict.Primary is { } violation)
             {
                 if (!findingsBySignature.ContainsKey(violation.Signature.Hash))
@@ -385,7 +407,7 @@ public sealed class Engine : IFuzzEngine
             }
         }
 
-        return new FuzzCampaignResult(name, EngineName, EngineVersion, options.Seed, executions, behaviours.Count, corpus.Snapshot(), findings, clock.GetElapsedTime(started), reason.Value);
+        return new FuzzCampaignResult(name, EngineName, EngineVersion, options.Seed, executions, behaviours.Count, corpus.Snapshot(), findings, clock.GetElapsedTime(started), reason.Value, workers?.Restarts ?? 0);
     }
 
     /// <summary>
