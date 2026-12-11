@@ -246,12 +246,11 @@ internal static class ModuleReader
 
         Encoding encoding = dir.Encoding;
         DirModulesSection section = ReadRecords(dir, scope);
-        HashSet<string> designerStorages = DesignerStorageNames(storage);
         var results = new List<ModuleReadResult>(section.Modules.Count);
         foreach (DirModuleRecord record in section.Modules)
         {
             scope.Cancellation.ThrowIfCancellationRequested();
-            ModuleReadResult? result = Build(record, storage, declarations, designerStorages, encoding, scope);
+            ModuleReadResult? result = Build(record, storage, declarations, encoding, scope);
             if (result is not null)
             {
                 results.Add(result);
@@ -265,7 +264,6 @@ internal static class ModuleReader
         DirModuleRecord record,
         VbaProjectStorage storage,
         ProjectModuleDeclarations declarations,
-        HashSet<string> designerStorages,
         Encoding encoding,
         OperationScope scope)
     {
@@ -281,14 +279,12 @@ internal static class ModuleReader
         string source = ReadSource(stream, record.TextOffset.GetValueOrDefault(), encoding, scope, partName);
         source = RepairVbName(source, name, partName, scope);
 
-        bool hasDesigner = designerStorages.Contains(name)
-            || (record.StreamNameUnicode is not null && designerStorages.Contains(record.StreamNameUnicode))
-            || (record.StreamName is not null && designerStorages.Contains(record.StreamName));
-        VbaModuleKind kind = ModuleKindResolver.Resolve(name, record.ModuleType, declarations, hasDesigner);
+        CfbStorage? designer = FindDesignerStorage(storage, record, name);
+        VbaModuleKind kind = ModuleKindResolver.Resolve(name, record.ModuleType, declarations, designer is not null);
         VbaModule module = kind switch
         {
             VbaModuleKind.Document => new VbaDocumentModule(name, source, declarations.TryGetDocumentCookie(name, out int cookie) ? cookie : null),
-            VbaModuleKind.Designer => new VbaDesignerModule(name, source),
+            VbaModuleKind.Designer => new VbaDesignerModule(name, source, DesignerStoragePreserver.Preserve(designer!, scope, designer!.Name)),
             VbaModuleKind.Class => new VbaClassModule(name, source),
             _ => new VbaStandardModule(name, source),
         };
@@ -311,19 +307,21 @@ internal static class ModuleReader
         return null;
     }
 
-    // The designer storages are the storages of the root that chapter 33 does not map (FR-VBA-044, FR-VBA-005).
-    private static HashSet<string> DesignerStorageNames(VbaProjectStorage storage)
+    // The designer storage of a module is the storage of the root that is named like the module's stream, or like the module, and that
+    // chapter 33 does not map (FR-VBA-044, FR-VBA-005): a storage of the root other than VBA. Names compare as the compound file compares them.
+    private static CfbStorage? FindDesignerStorage(VbaProjectStorage storage, DirModuleRecord record, string moduleName)
     {
-        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (VbaPreservedEntry entry in storage.PreservedEntries)
+        foreach (string? candidate in (ReadOnlySpan<string?>)[record.StreamNameUnicode, record.StreamName, moduleName])
         {
-            if (entry.ParentPath.Length == 0 && entry.Entry is CfbStorage)
+            if (!string.IsNullOrEmpty(candidate)
+                && storage.File.Root.GetStorage(candidate) is { } found
+                && !ReferenceEquals(found, storage.VbaStorage))
             {
-                names.Add(entry.Entry.Name);
+                return found;
             }
         }
 
-        return names;
+        return null;
     }
 
     private static string? FirstNonEmpty(string? first, string? second, string? third = null, string? fourth = null)

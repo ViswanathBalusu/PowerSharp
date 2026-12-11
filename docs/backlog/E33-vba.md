@@ -76,7 +76,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.01.05 — Designer storages
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T33.01.04
 - Spec: FR-VBA-044
