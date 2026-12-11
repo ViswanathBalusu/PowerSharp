@@ -98,7 +98,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.01.07 — Content writer and graphics-state tracker
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: L
 - Depends on: T27.01.01
 - Spec: FR-PDF-050..058, FR-PDF-066, FR-PDF-067, SR-PDF-020, SR-PDF-021, SR-PDF-024, SR-PDF-025
