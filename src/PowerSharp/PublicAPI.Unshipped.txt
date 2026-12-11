@@ -912,6 +912,18 @@ PowerSharp.RichText.FontAlignment.Unknown = 5 -> PowerSharp.RichText.FontAlignme
 PowerSharp.RichText.FormatSource
 PowerSharp.RichText.FormatSource.Neighbor = 0 -> PowerSharp.RichText.FormatSource
 PowerSharp.RichText.FormatSource.None = 1 -> PowerSharp.RichText.FormatSource
+PowerSharp.RichText.ListStyle
+PowerSharp.RichText.ListStyle.ClearDefaultLevel() -> void
+PowerSharp.RichText.ListStyle.ClearLevel(int level) -> void
+PowerSharp.RichText.ListStyle.DefaultLevel.get -> PowerSharp.RichText.ParagraphProperties?
+PowerSharp.RichText.ListStyle.GetLevel(int level) -> PowerSharp.RichText.ParagraphProperties?
+PowerSharp.RichText.ListStyle.GetOrCreateDefaultLevel() -> PowerSharp.RichText.ParagraphProperties!
+PowerSharp.RichText.ListStyle.GetOrCreateLevel(int level) -> PowerSharp.RichText.ParagraphProperties!
+PowerSharp.RichText.ListStyle.IsEmpty.get -> bool
+PowerSharp.RichText.MasterTextStyles
+PowerSharp.RichText.MasterTextStyles.Body.get -> PowerSharp.RichText.ListStyle!
+PowerSharp.RichText.MasterTextStyles.Other.get -> PowerSharp.RichText.ListStyle!
+PowerSharp.RichText.MasterTextStyles.Title.get -> PowerSharp.RichText.ListStyle!
 PowerSharp.RichText.Paragraph
 PowerSharp.RichText.Paragraph.EndProperties.get -> PowerSharp.RichText.RunProperties!
 PowerSharp.RichText.Paragraph.Level.get -> int
@@ -1063,6 +1075,7 @@ PowerSharp.RichText.TextBody.InsertParagraph(int index) -> PowerSharp.RichText.P
 PowerSharp.RichText.TextBody.InsertParagraph(int index, PowerSharp.RichText.FormatSource formatFrom) -> PowerSharp.RichText.Paragraph!
 PowerSharp.RichText.TextBody.InsertParagraph(int index, PowerSharp.RichText.Paragraph! paragraph) -> PowerSharp.RichText.Paragraph!
 PowerSharp.RichText.TextBody.IsLayoutDirty.get -> bool
+PowerSharp.RichText.TextBody.ListStyle.get -> PowerSharp.RichText.ListStyle!
 PowerSharp.RichText.TextBody.MoveParagraph(int fromIndex, int toIndex) -> void
 PowerSharp.RichText.TextBody.Paragraphs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.Paragraph!>!
 PowerSharp.RichText.TextBody.Properties.get -> PowerSharp.RichText.TextBodyProperties!

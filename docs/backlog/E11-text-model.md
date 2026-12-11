@@ -99,7 +99,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.01.07 — List styles and master text style types
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T11.01.05
 - Spec: FR-TXT-110..115

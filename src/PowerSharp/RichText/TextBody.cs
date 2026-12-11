@@ -43,6 +43,7 @@ public sealed partial class TextBody : ModelNode
     internal TextBody()
     {
         Properties = Adopt(new TextBodyProperties());
+        ListStyle = Adopt(new ListStyle());
         _paragraphs = new ParagraphList(this);
 
         // The body is detached, so building it records nothing.
@@ -54,6 +55,13 @@ public sealed partial class TextBody : ModelNode
     /// FR-TXT-030). The set exists from the creation of the body and declares nothing until a value is set.
     /// </summary>
     public TextBodyProperties Properties { get; }
+
+    /// <summary>
+    /// Gets the list style of the body (<c>a:lstStyle</c>): the default level and the nine levels that the paragraphs of this
+    /// body inherit from before the layout and master (FR-TXT-110). It exists from the creation of the body, is never replaced
+    /// and declares nothing until a level is created.
+    /// </summary>
+    public ListStyle ListStyle { get; }
 
     /// <summary>Gets the paragraphs in document order. There is always at least one.</summary>
     public IReadOnlyList<Paragraph> Paragraphs => _paragraphs;
