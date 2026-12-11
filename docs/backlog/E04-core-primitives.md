@@ -428,7 +428,7 @@
 
 #### T04.05.08 — Escaped strings, language tags, complex-type attributes and ODF lengths
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T04.05.05, T04.05.06, T04.01.06, T04.02.04
 - Spec: FR-CORE-285..288, SR-CORE-043..046

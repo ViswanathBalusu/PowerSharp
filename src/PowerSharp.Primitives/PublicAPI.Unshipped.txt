@@ -888,6 +888,8 @@ PowerSharp.Primitives.Values.DoubleField.XsdDecimal = 2 -> PowerSharp.Primitives
 PowerSharp.Primitives.Values.DoubleField.XsdDouble = 0 -> PowerSharp.Primitives.Values.DoubleField
 PowerSharp.Primitives.Values.DoubleField.XsdFloat = 1 -> PowerSharp.Primitives.Values.DoubleField
 PowerSharp.Primitives.Values.InvariantFormat
+PowerSharp.Primitives.Values.LanguageTag
+PowerSharp.Primitives.Values.OdfLength
 PowerSharp.Primitives.Values.OoxmlValueSyntax
 PowerSharp.Primitives.Values.OoxmlValueSyntax.Strict = 1 -> PowerSharp.Primitives.Values.OoxmlValueSyntax
 PowerSharp.Primitives.Values.OoxmlValueSyntax.Transitional = 0 -> PowerSharp.Primitives.Values.OoxmlValueSyntax
@@ -1275,16 +1277,35 @@ static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(int value, System.
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(int value, System.Span<char> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(long value, System.Span<byte> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(long value, System.Span<char> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.InvariantFormat.TryFormatLength(PowerSharp.Primitives.Length value, PowerSharp.Primitives.LengthUnit unit, int maxDecimals, System.Span<byte> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.InvariantFormat.TryFormatLength(PowerSharp.Primitives.Length value, PowerSharp.Primitives.LengthUnit unit, int maxDecimals, System.Span<char> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.LanguageTag.IsWellFormed(System.ReadOnlySpan<char> tag) -> bool
+static PowerSharp.Primitives.Values.OdfLength.Parse(System.ReadOnlySpan<char> s) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Length>
+static PowerSharp.Primitives.Values.OoxmlValues.DecodeXstring(System.ReadOnlySpan<char> s) -> PowerSharp.Primitives.Values.ValueParseResult<string!>
+static PowerSharp.Primitives.Values.OoxmlValues.EncodeXstring(System.ReadOnlySpan<char> s) -> string!
 static PowerSharp.Primitives.Values.OoxmlValues.ParseAngle(System.ReadOnlySpan<char> s, PowerSharp.Primitives.Values.AngleType type) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Angle>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseBoolean(System.ReadOnlySpan<char> s) -> PowerSharp.Primitives.Values.ValueParseResult<bool>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseCoordinate(System.ReadOnlySpan<char> s, PowerSharp.Primitives.Values.CoordinateType type, PowerSharp.Primitives.Values.ParseStrictness strictness) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Length>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseDecimal(System.ReadOnlySpan<char> s) -> PowerSharp.Primitives.Values.ValueParseResult<decimal>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseDouble(System.ReadOnlySpan<char> s) -> PowerSharp.Primitives.Values.ValueParseResult<double>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseInteger(System.ReadOnlySpan<char> s, long min, long max, PowerSharp.Primitives.Values.ParseStrictness strictness) -> PowerSharp.Primitives.Values.ValueParseResult<long>
+static PowerSharp.Primitives.Values.OoxmlValues.ParseLanguage(System.ReadOnlySpan<char> s) -> PowerSharp.Primitives.Values.ValueParseResult<string!>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseOnOff(System.ReadOnlySpan<char> s, PowerSharp.Primitives.Values.OoxmlValueSyntax syntax) -> PowerSharp.Primitives.Values.ValueParseResult<bool>
 static PowerSharp.Primitives.Values.OoxmlValues.ParsePercentage(System.ReadOnlySpan<char> s, PowerSharp.Primitives.Values.PercentageType type, PowerSharp.Primitives.Values.OoxmlValueSyntax syntax) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Ratio>
+static PowerSharp.Primitives.Values.OoxmlValues.ParsePoint2D(System.ReadOnlySpan<char> x, System.ReadOnlySpan<char> y, PowerSharp.Primitives.Values.ParseStrictness strictness) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Geometry.Point2D>
+static PowerSharp.Primitives.Values.OoxmlValues.ParsePositiveSize2D(System.ReadOnlySpan<char> cx, System.ReadOnlySpan<char> cy, PowerSharp.Primitives.Values.ParseStrictness strictness) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Geometry.Size2D>
+static PowerSharp.Primitives.Values.OoxmlValues.ParseRational(System.ReadOnlySpan<char> n, System.ReadOnlySpan<char> d, PowerSharp.Primitives.Values.ParseStrictness strictness) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Rational>
+static PowerSharp.Primitives.Values.OoxmlValues.ParseRelativeRect(System.ReadOnlySpan<char> l, System.ReadOnlySpan<char> t, System.ReadOnlySpan<char> r, System.ReadOnlySpan<char> b, PowerSharp.Primitives.Values.OoxmlValueSyntax syntax) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Geometry.RelativeRect>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseUniversalMeasure(System.ReadOnlySpan<char> s, bool positiveOnly) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Length>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseVmlTrueFalse(System.ReadOnlySpan<char> s, bool allowBlank) -> PowerSharp.Primitives.Values.ValueParseResult<bool?>
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatPoint2D(PowerSharp.Primitives.Geometry.Point2D value, System.Span<byte> xDestination, out int xWritten, System.Span<byte> yDestination, out int yWritten, out bool clamped) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatPoint2D(PowerSharp.Primitives.Geometry.Point2D value, System.Span<char> xDestination, out int xWritten, System.Span<char> yDestination, out int yWritten, out bool clamped) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatPositiveSize2D(PowerSharp.Primitives.Geometry.Size2D value, System.Span<byte> cxDestination, out int cxWritten, System.Span<byte> cyDestination, out int cyWritten, out bool clamped) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatPositiveSize2D(PowerSharp.Primitives.Geometry.Size2D value, System.Span<char> cxDestination, out int cxWritten, System.Span<char> cyDestination, out int cyWritten, out bool clamped) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatRational(PowerSharp.Primitives.Rational value, System.Span<byte> nDestination, out int nWritten, System.Span<byte> dDestination, out int dWritten) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatRational(PowerSharp.Primitives.Rational value, System.Span<char> nDestination, out int nWritten, System.Span<char> dDestination, out int dWritten) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatRelativeRect(PowerSharp.Primitives.Geometry.RelativeRect value, PowerSharp.Primitives.Values.OoxmlValueSyntax syntax, System.Span<byte> lDestination, out int lWritten, System.Span<byte> tDestination, out int tWritten, System.Span<byte> rDestination, out int rWritten, System.Span<byte> bDestination, out int bWritten) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatRelativeRect(PowerSharp.Primitives.Geometry.RelativeRect value, PowerSharp.Primitives.Values.OoxmlValueSyntax syntax, System.Span<char> lDestination, out int lWritten, System.Span<char> tDestination, out int tWritten, System.Span<char> rDestination, out int rWritten, System.Span<char> bDestination, out int bWritten) -> bool
 static PowerSharp.Primitives.Values.ValueParseResult<T>.operator !=(PowerSharp.Primitives.Values.ValueParseResult<T> left, PowerSharp.Primitives.Values.ValueParseResult<T> right) -> bool
 static PowerSharp.Primitives.Values.ValueParseResult<T>.operator ==(PowerSharp.Primitives.Values.ValueParseResult<T> left, PowerSharp.Primitives.Values.ValueParseResult<T> right) -> bool
 static PowerSharp.Primitives.Values.ValueParseStatusExtensions.GetSeverity(this PowerSharp.Primitives.Values.ValueParseStatus status) -> int
