@@ -35,7 +35,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.01.01 — Package open and mimetype
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ODP-001, FR-ODP-002, FR-ODP-005

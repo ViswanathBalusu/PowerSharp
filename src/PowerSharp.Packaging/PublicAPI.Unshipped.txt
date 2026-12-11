@@ -276,3 +276,22 @@ static PowerSharp.Packaging.Opc.PartName.operator ==(PowerSharp.Packaging.Opc.Pa
 static PowerSharp.Packaging.Opc.PartName.operator >(PowerSharp.Packaging.Opc.PartName left, PowerSharp.Packaging.Opc.PartName right) -> bool
 static PowerSharp.Packaging.Opc.PartName.operator >=(PowerSharp.Packaging.Opc.PartName left, PowerSharp.Packaging.Opc.PartName right) -> bool
 ~override PowerSharp.Packaging.Opc.PartName.Equals(object obj) -> bool
+PowerSharp.Packaging.Zip.ZipPackageEntry
+PowerSharp.Packaging.Zip.ZipPackageEntry.CompressedSize.get -> long
+PowerSharp.Packaging.Zip.ZipPackageEntry.Crc32.get -> uint
+PowerSharp.Packaging.Zip.ZipPackageEntry.DataOffset.get -> long
+PowerSharp.Packaging.Zip.ZipPackageEntry.Index.get -> int
+PowerSharp.Packaging.Zip.ZipPackageEntry.IsFolder.get -> bool
+PowerSharp.Packaging.Zip.ZipPackageEntry.IsReadable.get -> bool
+PowerSharp.Packaging.Zip.ZipPackageEntry.LocalHeaderOffset.get -> long
+PowerSharp.Packaging.Zip.ZipPackageEntry.Method.get -> ushort
+PowerSharp.Packaging.Zip.ZipPackageEntry.Name.get -> string!
+PowerSharp.Packaging.Zip.ZipPackageEntry.UncompressedSize.get -> long
+PowerSharp.Packaging.Zip.ZipPackageReader
+PowerSharp.Packaging.Zip.ZipPackageReader.CreateXmlReader(PowerSharp.Packaging.Zip.ZipPackageEntry! entry, PowerSharp.Packaging.Xml.SafeXmlReaderOptions! options, string? partName = null) -> System.Xml.XmlReader!
+PowerSharp.Packaging.Zip.ZipPackageReader.Dispose() -> void
+PowerSharp.Packaging.Zip.ZipPackageReader.Entries.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Zip.ZipPackageEntry!>!
+PowerSharp.Packaging.Zip.ZipPackageReader.GetLocalExtraFieldLength(PowerSharp.Packaging.Zip.ZipPackageEntry! entry) -> int
+PowerSharp.Packaging.Zip.ZipPackageReader.OpenEntry(PowerSharp.Packaging.Zip.ZipPackageEntry! entry) -> System.IO.Stream!
+PowerSharp.Packaging.Zip.ZipPackageReader.TryGetEntry(string! name, out PowerSharp.Packaging.Zip.ZipPackageEntry? entry) -> bool
+static PowerSharp.Packaging.Zip.ZipPackageReader.Open(System.IO.Stream! seekableSource, PowerSharp.Primitives.Operations.OperationScope! scope) -> PowerSharp.Packaging.Zip.ZipPackageReader!
