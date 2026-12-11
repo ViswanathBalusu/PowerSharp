@@ -622,7 +622,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.08.03 — Fallback rewrites
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T03.08.02, T03.08.04, T03.08.05, T03.07.06
 - Spec: FR-DLS-073, FR-DLS-070
@@ -706,7 +706,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.09.03 — DisplayListTextReader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.09.02
 - Spec: FR-DLS-092
@@ -716,7 +716,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.09.04 — Snapshot assertion helpers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.09.02
 - Spec: FR-DLS-093
@@ -726,7 +726,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.09.05 — Structural comparer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.09.02
 - Spec: FR-DLS-094
@@ -736,7 +736,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.09.06 — Display-list content hash
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.09.02
 - Spec: FR-DLS-095

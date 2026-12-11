@@ -108,7 +108,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.01.08 — FontFace API, tolerant repairs and font programs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.01.03, T12.01.04, T12.01.05, T12.01.06, T12.01.07
 - Spec: FR-LYT-022, FR-LYT-024..028, IR-LYT-001, IR-LYT-002, IR-LYT-004

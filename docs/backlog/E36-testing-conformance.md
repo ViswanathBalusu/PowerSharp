@@ -471,7 +471,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.06.08 — Regression inputs and seed corpora
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T36.06.07, T36.02.04
 - Spec: FR-TST-215, FR-TST-216

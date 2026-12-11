@@ -159,7 +159,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.02.02 — ZIP item mapping and relationships-part names
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.02.01, T06.01.02
 - Spec: FR-PKG-034, FR-PKG-035, FR-PKG-104..107
@@ -169,7 +169,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.02.03 — Relative references
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.02.01
 - Spec: FR-PKG-108, FR-PKG-109, FR-PKG-162
@@ -416,7 +416,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.04.08 — Rewrite fidelity and independent reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.04.06, T06.04.07
 - Spec: FR-PKG-367, TR-PKG-011
@@ -603,7 +603,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.07.02 — Truncation and header mismatches
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.07.01
 - Spec: FR-PKG-083, FR-PKG-084
@@ -613,7 +613,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.07.03 — Recovery options and reporting
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.07.01
 - Spec: FR-PKG-082
