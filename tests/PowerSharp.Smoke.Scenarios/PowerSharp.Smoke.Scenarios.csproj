@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The smoke scenario (T02.04.01, FR-PLT-060, TR-PLT-006): ordered named steps that run against an ISmokeHost and
+    print "SMOKE <step> PASS <ms>" lines. Kind "smoke" (tests/Directory.Build.props): never packed, implicit usings,
+    InvariantGlobalization. The NativeAOT host (PowerSharp.Aot.Smoke), the platform smoke hosts and the in-process
+    test run the same scenario. It references every library assembly so that all of them reach the AOT image
+    (the "assemblies" step); the analyzer projects, the tool executables and the meta-package are left out.
+    The library is not an AOT or trim target itself (the kind is not "library"); the AOT host publishes it.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Smoke.Scenarios</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Graphics\PowerSharp.Graphics.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Packaging\PowerSharp.Packaging.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Text\PowerSharp.Text.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Imaging\PowerSharp.Imaging.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering.Native\PowerSharp.Rendering.Native.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Pdf\PowerSharp.Export.Pdf.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Xps\PowerSharp.Export.Xps.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Svg\PowerSharp.Export.Svg.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Web\PowerSharp.Export.Web.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Import.Pdf\PowerSharp.Import.Pdf.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Import.Html\PowerSharp.Import.Html.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Import.Markdown\PowerSharp.Import.Markdown.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Provenance\PowerSharp.Provenance.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Ai\PowerSharp.Ai.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Ai.Tokenizers\PowerSharp.Ai.Tokenizers.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Conversion\PowerSharp.Conversion.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Mcp\PowerSharp.Mcp.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Agents\PowerSharp.Agents.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Agents.AgUi\PowerSharp.Agents.AgUi.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Agents.A2A\PowerSharp.Agents.A2A.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+  </ItemGroup>
+
+</Project>

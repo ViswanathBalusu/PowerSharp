@@ -297,7 +297,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.04.01 — Smoke scenario library and AOT host skeleton
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done (assemblies rooted via TrimmerRootAssembly; markers stay internal per T01.01.01)
 - Estimate: M
 - Depends on: none
 - Spec: FR-PLT-060, FR-PLT-061, TR-PLT-006

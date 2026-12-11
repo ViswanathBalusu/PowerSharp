@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The NativeAOT smoke app (T02.04.01, FR-PLT-021, FR-PLT-061, TR-PLT-006). It runs the scenario of
+    PowerSharp.Smoke.Scenarios and prints "SMOKE <step> PASS <ms>" lines; the exit code is 1 when a step failed.
+    Kind "smoke" (tests/Directory.Build.props): InvariantGlobalization and implicit usings, never packed.
+    Publish: dotnet publish tests/PowerSharp.Aot.Smoke -c Release -r <rid>
+    Full trimming, and every IL2xxx/IL3xxx warning (also from ILC) is an error. Every library assembly is rooted
+    below so that all of them are compiled into the image, whether or not the scenario has code in them yet.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PowerSharp.Aot.Smoke</RootNamespace>
+    <PublishAot>true</PublishAot>
+    <!-- The Tier 1 RIDs (spec 02 section 3): restore resolves all of them, so packages.lock.json is complete for locked restore on every CI leg. -->
+    <RuntimeIdentifiers>win-x64;linux-x64;linux-arm64;osx-arm64</RuntimeIdentifiers>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TrimMode>full</TrimMode>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
+    <IlcGenerateStackTraceData>false</IlcGenerateStackTraceData>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.Smoke.Scenarios\PowerSharp.Smoke.Scenarios.csproj" />
+  </ItemGroup>
+
+  <!-- Keep this list equal to the references of PowerSharp.Smoke.Scenarios (the "assemblies" step checks every one). -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="PowerSharp" />
+    <TrimmerRootAssembly Include="PowerSharp.Primitives" />
+    <TrimmerRootAssembly Include="PowerSharp.Graphics" />
+    <TrimmerRootAssembly Include="PowerSharp.Packaging" />
+    <TrimmerRootAssembly Include="PowerSharp.Text" />
+    <TrimmerRootAssembly Include="PowerSharp.Imaging" />
+    <TrimmerRootAssembly Include="PowerSharp.Rendering" />
+    <TrimmerRootAssembly Include="PowerSharp.Rendering.Native" />
+    <TrimmerRootAssembly Include="PowerSharp.Export.Pdf" />
+    <TrimmerRootAssembly Include="PowerSharp.Export.Xps" />
+    <TrimmerRootAssembly Include="PowerSharp.Export.Svg" />
+    <TrimmerRootAssembly Include="PowerSharp.Export.Web" />
+    <TrimmerRootAssembly Include="PowerSharp.Import.Pdf" />
+    <TrimmerRootAssembly Include="PowerSharp.Import.Html" />
+    <TrimmerRootAssembly Include="PowerSharp.Import.Markdown" />
+    <TrimmerRootAssembly Include="PowerSharp.Provenance" />
+    <TrimmerRootAssembly Include="PowerSharp.Ai" />
+    <TrimmerRootAssembly Include="PowerSharp.Ai.Tokenizers" />
+    <TrimmerRootAssembly Include="PowerSharp.Conversion" />
+    <TrimmerRootAssembly Include="PowerSharp.Mcp" />
+    <TrimmerRootAssembly Include="PowerSharp.Agents" />
+    <TrimmerRootAssembly Include="PowerSharp.Agents.AgUi" />
+    <TrimmerRootAssembly Include="PowerSharp.Agents.A2A" />
+  </ItemGroup>
+
+</Project>

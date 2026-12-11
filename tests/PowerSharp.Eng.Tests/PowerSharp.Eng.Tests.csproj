@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\tools\PowerSharp.Eng\PowerSharp.Eng.csproj" />
+    <ProjectReference Include="..\PowerSharp.Smoke.Scenarios\PowerSharp.Smoke.Scenarios.csproj" />
   </ItemGroup>
 
 </Project>
