@@ -519,6 +519,7 @@ PowerSharp.Graphics.Paths.PathBuilder.MoveTo(System.Numerics.Vector2 point) -> P
 PowerSharp.Graphics.Paths.PathBuilder.PathBuilder() -> void
 PowerSharp.Graphics.Paths.PathBuilder.QuadTo(System.Numerics.Vector2 control, System.Numerics.Vector2 end) -> PowerSharp.Graphics.Paths.PathBuilder!
 PowerSharp.Graphics.Paths.PathBuilder.ToPath() -> PowerSharp.Graphics.Paths.Path!
+PowerSharp.Graphics.Paths.PathGeometry
 PowerSharp.Graphics.Paths.PathTransform
 PowerSharp.Graphics.Paths.PathVerb
 PowerSharp.Graphics.Paths.PathVerb.Close = 4 -> PowerSharp.Graphics.Paths.PathVerb
@@ -1093,6 +1094,7 @@ static PowerSharp.Graphics.Paths.Path.operator !=(PowerSharp.Graphics.Paths.Path
 static PowerSharp.Graphics.Paths.Path.operator ==(PowerSharp.Graphics.Paths.Path? left, PowerSharp.Graphics.Paths.Path? right) -> bool
 static PowerSharp.Graphics.Paths.PathBounds.Compute(PowerSharp.Graphics.Paths.Path! path) -> PowerSharp.Primitives.Geometry.RectangleF
 static PowerSharp.Graphics.Paths.PathBounds.Compute(PowerSharp.Graphics.Paths.Path! path, System.Numerics.Matrix3x2 matrix) -> PowerSharp.Primitives.Geometry.RectangleF
+static PowerSharp.Graphics.Paths.PathGeometry.Union(System.Collections.Generic.IReadOnlyList<PowerSharp.Graphics.Paths.Path!>! paths, float tolerance) -> PowerSharp.Graphics.Paths.Path!
 static PowerSharp.Graphics.Paths.PathTransform.Transform(PowerSharp.Graphics.Paths.Path! path, System.Numerics.Matrix3x2 matrix) -> PowerSharp.Graphics.Paths.Path!
 static PowerSharp.Graphics.Paths.PathVerbExtensions.PointCount(this PowerSharp.Graphics.Paths.PathVerb verb) -> int
 static PowerSharp.Graphics.Paths.StrokeStyle.Hairline.get -> PowerSharp.Graphics.Paths.StrokeStyle!
