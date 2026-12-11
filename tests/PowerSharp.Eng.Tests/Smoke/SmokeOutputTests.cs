@@ -101,6 +101,8 @@ public sealed class SmokeOutputTests
         Assert.AreEqual("SMOKE DONE PASS", host.Lines[^1]);
         Assert.IsTrue(s_passLine.IsMatch(host.Lines[0]), host.Lines[0]);
         Assert.StartsWith("SMOKE assemblies PASS ", host.Lines[0]);
+        Assert.StartsWith("SMOKE create PASS ", host.Lines[1]);
+        Assert.StartsWith("SMOKE units PASS ", host.Lines[2]);
     }
 
     private sealed class RecordingHost : ISmokeHost

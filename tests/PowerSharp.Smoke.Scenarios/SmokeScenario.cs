@@ -37,11 +37,11 @@ public sealed class SmokeScenario
     /// <summary>Gets the steps in run order.</summary>
     public IReadOnlyList<SmokeStep> Steps => _steps;
 
-    /// <summary>Creates the scenario of the current milestone. M0 has the <c>assemblies</c> step; later steps are appended here.</summary>
+    /// <summary>Creates the scenario of the current milestone. M0 has the <c>assemblies</c>, <c>create</c> and <c>units</c> steps; later steps are appended here.</summary>
     /// <returns>The default scenario.</returns>
     public static SmokeScenario CreateDefault()
     {
-        return new SmokeScenario([AssembliesStep.Create()]);
+        return new SmokeScenario([AssembliesStep.Create(), .. CoreSteps.CreateAll()]);
     }
 
     /// <summary>Runs the steps and writes the result lines to <paramref name="host" />.</summary>
