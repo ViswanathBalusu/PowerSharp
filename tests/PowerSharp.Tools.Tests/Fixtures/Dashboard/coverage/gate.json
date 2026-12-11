@@ -1,0 +1,55 @@
+{
+  "schema": "powersharp-coverage-gate/1",
+  "passed": false,
+  "milestone": 3,
+  "enforced": false,
+  "enforcedFrom": 7,
+  "errors": 1,
+  "warnings": 1,
+  "assemblies": [
+    {
+      "name": "PowerSharp.Primitives",
+      "linesCovered": 92,
+      "linesValid": 100,
+      "linePercent": 92,
+      "branchesCovered": 34,
+      "branchesValid": 40,
+      "branchPercent": 85,
+      "lineTarget": 90
+    },
+    {
+      "name": "PowerSharp.Text",
+      "linesCovered": 80,
+      "linesValid": 100,
+      "linePercent": 80,
+      "branchesCovered": 32,
+      "branchesValid": 40,
+      "branchPercent": 80,
+      "lineTarget": 85
+    }
+  ],
+  "overall": {
+    "name": "(total)",
+    "linesCovered": 172,
+    "linesValid": 200,
+    "linePercent": 86,
+    "branchesCovered": 66,
+    "branchesValid": 80,
+    "branchPercent": 82.5,
+    "lineTarget": 85
+  },
+  "findings": [
+    {
+      "severity": "error",
+      "kind": "dropped",
+      "assembly": "PowerSharp.Text",
+      "message": "PowerSharp.Text: line coverage fell from 82.00% to 80.00%."
+    },
+    {
+      "severity": "warning",
+      "kind": "below-target",
+      "assembly": "PowerSharp.Text",
+      "message": "PowerSharp.Text: lines coverage 80.00% is below the target 85.00%."
+    }
+  ]
+}

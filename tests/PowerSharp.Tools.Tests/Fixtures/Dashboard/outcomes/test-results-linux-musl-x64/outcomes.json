@@ -1,0 +1,57 @@
+{
+  "schema": "powersharp-test-outcomes/1",
+  "run": {
+    "id": "77",
+    "commit": "abc123",
+    "attempts": 1
+  },
+  "summary": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "flaky": 0,
+    "skipped": 0
+  },
+  "tests": [
+    {
+      "suite": "PowerSharp.Eng.Tests",
+      "test": "PowerSharp.Eng.Tests.BuildTests.Plan_DryRun_ListsTheSteps",
+      "outcome": "passed",
+      "attempts": [
+        "passed"
+      ]
+    },
+    {
+      "suite": "PowerSharp.Eng.Tests",
+      "test": "PowerSharp.Eng.Tests.BuildTests.Restore_LockedMode_Works",
+      "outcome": "passed",
+      "attempts": [
+        "passed"
+      ]
+    },
+    {
+      "suite": "PowerSharp.Eng.Tests",
+      "test": "PowerSharp.Eng.Tests.WorkflowTests.Lint_Repository_IsClean",
+      "outcome": "passed",
+      "attempts": [
+        "passed"
+      ]
+    },
+    {
+      "suite": "PowerSharp.Text.Tests",
+      "test": "PowerSharp.Text.Tests.RunTests.Measure_Ascii_IsStable",
+      "outcome": "passed",
+      "attempts": [
+        "passed"
+      ]
+    },
+    {
+      "suite": "PowerSharp.Text.Tests",
+      "test": "PowerSharp.Text.Tests.RunTests.Measure_Cjk_IsStable",
+      "outcome": "passed",
+      "attempts": [
+        "passed"
+      ]
+    }
+  ]
+}

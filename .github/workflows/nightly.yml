@@ -315,3 +315,151 @@ jobs:
             artifacts/aot/smoke-${{ matrix.rid }}.log
           if-no-files-found: warn
           retention-days: 30
+
+  # T36.18.03 (FR-TST-482, FR-TST-483): the nightly dashboard and the regression issues. The job runs after both test jobs, also
+  # when they failed, downloads their artifacts, and turns them into a static page (index.html, dashboard.json, dashboard.md),
+  # a job summary and one issue per regression. Library code never opens an issue: the only place that does is the last step of
+  # this job, with `gh` and the job token.
+  #
+  # Inputs: outcomes.json of every leg (test-results-<rid>), the Cobertura report of one leg (coverage-win-x86: every leg runs
+  # the same tests, so one leg gives exact numbers instead of a sum), the harness SARIF logs (artifacts named harness-*, none
+  # of the jobs above produces them yet) and the dashboard.json of the previous night (artifact nightly-dashboard), which the
+  # regression rules compare with. Corpus files are referenced by corpus ID only (FR-TST-483); findings of the fuzzers are
+  # counted, never listed, and never reach an issue (FR-TST-503).
+  dashboard:
+    name: dashboard
+    needs: [test, test-musl]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      # gh run list and gh run download read the artifacts of this run and of the previous night.
+      actions: read
+      # The one write scope of the repository: `gh issue create`, `gh issue edit` and `gh issue comment` in the last step open
+      # and update the nightly-regression issues. No other job of any workflow has it.
+      issues: write
+    env:
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-nightly-dashboard-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-nightly-dashboard-
+      # Build.cs build --ci: locked restore and the Release build of the solution. It builds the reports and coverage tools
+      # (run below with --no-build) and every test assembly, which the requirement report reads.
+      - name: Build the tools and the test assemblies
+        run: dotnet run tools/Build/Build.cs -- build --ci
+      # With --pattern, gh puts every artifact into a folder of its own named like the artifact (test-results-win-x86), which
+      # the dashboard reads as the leg. A pattern that matches nothing is not an error here: the dashboard shows what exists.
+      - name: Download the results of this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p artifacts/nightly artifacts/coverage-nightly artifacts/harness
+          gh run download "$GITHUB_RUN_ID" --dir artifacts/nightly --pattern 'test-results-*' || echo "No test results to download."
+          gh run download "$GITHUB_RUN_ID" --dir artifacts/coverage-nightly --pattern 'coverage-*' || echo "No coverage reports to download."
+          gh run download "$GITHUB_RUN_ID" --dir artifacts/harness --pattern 'harness-*' || echo "No harness logs in this run."
+      # The previous night is the newest earlier run of this workflow that has a dashboard artifact; without one (the first
+      # night, or the artifact expired) the dashboard has nothing to compare with and opens no regression for a drop.
+      - name: Download the dashboard of the previous night
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p artifacts/previous
+          for id in $(gh run list --workflow nightly.yml --event schedule --limit 10 --json databaseId --jq '.[].databaseId'); do
+            if [ "$id" = "$GITHUB_RUN_ID" ]; then continue; fi
+            if gh run download "$id" --name nightly-dashboard --dir artifacts/previous 2>/dev/null; then
+              echo "Previous dashboard: run $id."
+              break
+            fi
+          done
+          ls -R artifacts/previous
+      # The coverage gate in report mode: it only produces the JSON the dashboard reads (no --base, no --changed), so a missed
+      # target does not fail the night.
+      - name: Coverage of the nightly legs
+        run: |
+          mkdir -p artifacts/gate
+          dotnet run --project tools/coverage -c Release --no-build -- gate \
+            --coverage artifacts/coverage-nightly/coverage-win-x86 \
+            --markdown artifacts/gate/gate.md --json artifacts/gate/gate.json \
+            || echo "The coverage gate has no result (exit code $?)."
+      - name: Build the dashboard
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          args=(--outcomes artifacts/nightly --manifest corpus/manifest --out artifacts/dashboard --markdown artifacts/dashboard.md
+                --run-id "$GITHUB_RUN_ID" --commit "$GITHUB_SHA" --run-url "$RUN_URL")
+          if [ -n "$(find artifacts/harness -type f \( -name '*.sarif' -o -name '*.sarif.json' \) 2>/dev/null | head -n 1)" ]; then args+=(--sarif artifacts/harness); fi
+          if [ -f artifacts/gate/gate.json ]; then args+=(--coverage-gate artifacts/gate/gate.json); fi
+          if [ -f artifacts/previous/dashboard.json ]; then args+=(--previous artifacts/previous/dashboard.json); fi
+          dotnet run --project tools/reports -c Release --no-build -- dashboard "${args[@]}"
+          cat artifacts/dashboard.md >> "$GITHUB_STEP_SUMMARY"
+      # FR-TST-443: which requirements have tests; the P0 requirements due by M0 without a test are listed. Informational: the
+      # report does not fail the night.
+      - name: Requirement coverage
+        run: |
+          dotnet run --project tools/coverage -c Release --no-build -- requirements --tests tests \
+            --markdown artifacts/requirements.md --json artifacts/requirements.json --due-by M0
+          cat artifacts/requirements.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the dashboard
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nightly-dashboard
+          path: artifacts/dashboard/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Upload the requirement coverage and the coverage gate result
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nightly-reports
+          path: |
+            artifacts/requirements.md
+            artifacts/requirements.json
+            artifacts/gate/
+          if-no-files-found: warn
+          retention-days: 30
+      # One open issue per regression, found by its label and its stable title (the dashboard writes the title of a regression
+      # from its key, never from a timestamp), so the issue of the night before is updated and a second one is never opened:
+      # the body is replaced and a comment points to the run. An issue is never closed here; a person closes it once fixed.
+      # Titles and bodies come from issues.json and the body files of the dashboard step; they reach `gh` as arguments of jq
+      # and gh, never as part of the shell script. Manual runs on other branches only report, they do not open issues.
+      - name: Open or update the regression issues
+        if: ${{ !cancelled() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          index=artifacts/dashboard/issues.json
+          if [ ! -f "$index" ]; then echo "No issues.json: the dashboard step did not run."; exit 0; fi
+          label=$(jq -r '.label' "$index")
+          count=$(jq '.issues | length' "$index")
+          echo "$count regression(s)."
+          if [ "$count" = "0" ]; then exit 0; fi
+          gh label create "$label" --color B60205 --description "Opened by the nightly workflow for a regression" --force
+          open=$(gh issue list --label "$label" --state open --limit 200 --json number,title)
+          jq -c '.issues[]' "$index" | while IFS= read -r issue; do
+            title=$(jq -r '.title' <<< "$issue")
+            body="artifacts/dashboard/$(jq -r '.bodyFile' <<< "$issue")"
+            number=$(jq -r --arg title "$title" 'map(select(.title == $title)) | first | .number // empty' <<< "$open")
+            if [ -z "$number" ]; then
+              gh issue create --title "$title" --label "$label" --body-file "$body" < /dev/null
+            else
+              gh issue edit "$number" --body-file "$body" < /dev/null
+              gh issue comment "$number" --body "Still present in the nightly run $RUN_URL." < /dev/null
+            fi
+          done

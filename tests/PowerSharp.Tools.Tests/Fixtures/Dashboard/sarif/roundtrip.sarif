@@ -1,0 +1,78 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "powersharp-roundtrip",
+          "rules": [
+            { "id": "PSH-RT-004", "name": "XmlDifference" },
+            { "id": "PSH-RT-005", "name": "BinaryPartDifference" }
+          ]
+        }
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "properties": {
+            "counts": { "files": 20 },
+            "subset": { "name": "m1-roundtrip", "version": "3" },
+            "toolVersions": { "PowerSharp": "0.1.0" }
+          }
+        }
+      ],
+      "artifacts": [
+        {
+          "location": { "uri": "corpus://vendor-private/quarterly-deck" },
+          "contents": { "text": "CONFIDENTIAL-CONTENTS-5B2E" }
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "PSH-RT-004",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": { "text": "XML differs below p:sld.\nSecond line of the message." },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "corpus://team-authored/alpha/ppt/slides/slide1.xml" },
+                "region": { "startLine": 3, "snippet": { "text": "<p:sld>OPEN-SNIPPET</p:sld>" } }
+              }
+            }
+          ],
+          "properties": { "differences": 2 }
+        },
+        {
+          "ruleId": "PSH-RT-005",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": { "text": "Part differs: CONFIDENTIAL-PAYLOAD-7F3A" },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "corpus://vendor-private/quarterly-deck/ppt/media/image1.png" },
+                "region": { "startLine": 1, "snippet": { "text": "CONFIDENTIAL-SNIPPET-9C1D" } }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "PSH-RT-004",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": { "text": "Whitespace only." },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "corpus://team-authored/alpha/ppt/slides/slide2.xml" }
+              }
+            }
+          ],
+          "properties": { "differences": 1 }
+        }
+      ]
+    }
+  ]
+}

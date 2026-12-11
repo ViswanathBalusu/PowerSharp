@@ -1,0 +1,300 @@
+{
+  "schema": "powersharp-nightly-dashboard/1",
+  "title": "Nightly dashboard",
+  "run": {
+    "id": "77",
+    "commit": "abc123",
+    "url": "https://example.test/runs/77"
+  },
+  "tests": {
+    "executions": 14,
+    "flakyTests": 1,
+    "flakyRate": 0.07142857,
+    "legs": [
+      {
+        "leg": "linux-musl-x64",
+        "runId": "77",
+        "commit": "abc123",
+        "attempts": 1,
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "executions": 5,
+        "passedOmitted": false
+      },
+      {
+        "leg": "win-x86",
+        "runId": "77",
+        "commit": "abc123",
+        "attempts": 2,
+        "total": 7,
+        "passed": 4,
+        "failed": 1,
+        "flaky": 1,
+        "skipped": 1,
+        "executions": 9,
+        "passedOmitted": false
+      }
+    ],
+    "suites": [
+      {
+        "leg": "linux-musl-x64",
+        "suite": "PowerSharp.Eng.Tests",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 0
+      },
+      {
+        "leg": "linux-musl-x64",
+        "suite": "PowerSharp.Text.Tests",
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 0
+      },
+      {
+        "leg": "win-x86",
+        "suite": "PowerSharp.Eng.Tests",
+        "total": 4,
+        "passed": 2,
+        "failed": 1,
+        "flaky": 1,
+        "skipped": 0
+      },
+      {
+        "leg": "win-x86",
+        "suite": "PowerSharp.Text.Tests",
+        "total": 3,
+        "passed": 2,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 1
+      }
+    ],
+    "problems": [
+      {
+        "leg": "win-x86",
+        "suite": "PowerSharp.Eng.Tests",
+        "test": "PowerSharp.Eng.Tests.BuildTests.Restore_LockedMode_Works",
+        "outcome": "failed"
+      },
+      {
+        "leg": "win-x86",
+        "suite": "PowerSharp.Eng.Tests",
+        "test": "PowerSharp.Eng.Tests.WorkflowTests.Lint_Repository_IsClean",
+        "outcome": "flaky"
+      }
+    ]
+  },
+  "harnesses": [
+    {
+      "harness": "powersharp-fuzz",
+      "subset": "nightly-15m",
+      "kind": "fuzz",
+      "executionSuccessful": true,
+      "counts": {
+        "corpusSize": 3400,
+        "executions": 1200000
+      },
+      "errors": 1,
+      "warnings": 0,
+      "notes": 0,
+      "failingFiles": 1,
+      "rules": [
+        {
+          "ruleId": "PSH-FZ-001",
+          "ruleName": "Crash",
+          "count": 1
+        }
+      ],
+      "metrics": [],
+      "findings": [],
+      "failingCorpusIds": []
+    },
+    {
+      "harness": "powersharp-roundtrip",
+      "subset": "m1-roundtrip",
+      "subsetVersion": "3",
+      "kind": "corpus",
+      "executionSuccessful": true,
+      "counts": {
+        "files": 20
+      },
+      "errors": 2,
+      "warnings": 1,
+      "notes": 0,
+      "failingFiles": 2,
+      "passRate": 90,
+      "rules": [
+        {
+          "ruleId": "PSH-RT-004",
+          "ruleName": "XmlDifference",
+          "count": 2
+        },
+        {
+          "ruleId": "PSH-RT-005",
+          "ruleName": "BinaryPartDifference",
+          "count": 1
+        }
+      ],
+      "metrics": [
+        {
+          "name": "differences",
+          "count": 2,
+          "min": 1,
+          "median": 1.5,
+          "mean": 1.5,
+          "max": 2
+        }
+      ],
+      "findings": [
+        {
+          "ruleId": "PSH-RT-004",
+          "ruleName": "XmlDifference",
+          "level": "error",
+          "corpusId": "team-authored/alpha",
+          "part": "ppt/slides/slide1.xml",
+          "message": "XML differs below p:sld."
+        },
+        {
+          "ruleId": "PSH-RT-004",
+          "ruleName": "XmlDifference",
+          "level": "warning",
+          "corpusId": "team-authored/alpha",
+          "part": "ppt/slides/slide2.xml",
+          "message": "Whitespace only."
+        },
+        {
+          "ruleId": "PSH-RT-005",
+          "ruleName": "BinaryPartDifference",
+          "level": "error",
+          "corpusId": "vendor-private/quarterly-deck"
+        }
+      ],
+      "failingCorpusIds": [
+        "team-authored/alpha",
+        "vendor-private/quarterly-deck"
+      ]
+    },
+    {
+      "harness": "powersharp-visual",
+      "subset": "m1-visual",
+      "kind": "visual",
+      "executionSuccessful": true,
+      "counts": {
+        "files": 40
+      },
+      "errors": 3,
+      "warnings": 0,
+      "notes": 0,
+      "failingFiles": 3,
+      "passRate": 92.5,
+      "rules": [
+        {
+          "ruleId": "PSH-VI-001",
+          "ruleName": "SsimBelowThreshold",
+          "count": 3
+        }
+      ],
+      "metrics": [
+        {
+          "name": "pixelShare",
+          "count": 3,
+          "min": 0.01,
+          "median": 0.02,
+          "mean": 0.02,
+          "max": 0.03
+        },
+        {
+          "name": "ssim",
+          "count": 3,
+          "min": 0.91,
+          "median": 0.95,
+          "mean": 0.943333,
+          "max": 0.97
+        }
+      ],
+      "findings": [
+        {
+          "ruleId": "PSH-VI-001",
+          "ruleName": "SsimBelowThreshold",
+          "level": "error",
+          "corpusId": "team-authored/alpha",
+          "part": "page/1",
+          "message": "SSIM 0.91"
+        },
+        {
+          "ruleId": "PSH-VI-001",
+          "ruleName": "SsimBelowThreshold",
+          "level": "error",
+          "corpusId": "team-authored/beta.v2",
+          "part": "page/4",
+          "message": "SSIM 0.95"
+        },
+        {
+          "ruleId": "PSH-VI-001",
+          "ruleName": "SsimBelowThreshold",
+          "level": "error",
+          "corpusId": "vendor-private/quarterly-deck"
+        }
+      ],
+      "failingCorpusIds": [
+        "team-authored/alpha",
+        "team-authored/beta.v2",
+        "vendor-private/quarterly-deck"
+      ]
+    }
+  ],
+  "coverage": {
+    "passed": false,
+    "enforced": false,
+    "errors": 1,
+    "warnings": 1,
+    "assemblies": [
+      {
+        "name": "PowerSharp.Primitives",
+        "linesCovered": 92,
+        "linesValid": 100,
+        "linePercent": 92,
+        "branchPercent": 85,
+        "lineTarget": 90
+      },
+      {
+        "name": "PowerSharp.Text",
+        "linesCovered": 80,
+        "linesValid": 100,
+        "linePercent": 80,
+        "branchPercent": 80,
+        "lineTarget": 85
+      }
+    ],
+    "overall": {
+      "name": "(total)",
+      "linesCovered": 172,
+      "linesValid": 200,
+      "linePercent": 86,
+      "branchPercent": 82.5,
+      "lineTarget": 85
+    }
+  },
+  "regressions": [
+    {
+      "key": "coverage",
+      "title": "Nightly regression: code coverage"
+    },
+    {
+      "key": "flaky-rate",
+      "title": "Nightly regression: flaky rate above 0.1%"
+    },
+    {
+      "key": "tests:PowerSharp.Eng.Tests",
+      "title": "Nightly regression: failing tests in PowerSharp.Eng.Tests"
+    }
+  ],
+  "privateFindings": 1
+}

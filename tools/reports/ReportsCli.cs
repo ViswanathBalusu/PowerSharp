@@ -20,6 +20,7 @@ internal static class ReportsCli
           trx-summary   Convert TRX files into an HTML summary per suite and a Markdown job summary (FR-TST-480).
           snapshot-summary
                         List the golden files a pull request changes, for the job summary (FR-TST-303).
+          dashboard     Aggregate the nightly results into a static dashboard page and the regression issues (FR-TST-482, FR-TST-483).
           help          Show this text.
 
         trx-summary options:
@@ -43,12 +44,31 @@ internal static class ReportsCli
           --max-listed <n>     Golden files listed in the Markdown. Default: 200; the counts always cover all of them.
           A golden file is any file below a folder named Snapshots. No change is not an error: the summary says so.
 
+        dashboard options:
+          --outcomes <file|dir>    outcomes.json of a test run (powersharp-flaky, powersharp-test-outcomes/1), or a directory searched for them
+                                   (repeatable). The leg is the folder name without a test-results- prefix, for example the RID.
+          --sarif <file|dir>       SARIF 2.1.0 logs of harnesses (*.sarif, *.sarif.json; repeatable). A log may record the number of files of its
+                                   subset in invocations[0].properties.counts.files, which gives the pass rate; counts also feed the fuzz statistics.
+          --coverage-gate <file>   The JSON of `powersharp-coverage gate --json`.
+          --manifest <file|dir>    Corpus manifests (corpus/manifest). Only files marked redistributable show their part and message; every other
+                                   corpus file is referenced by ID only (FR-TST-483). Without it every file is referenced by ID only.
+          --previous <file>        dashboard.json of the previous night, for the comparison of pass rates and coverage. A missing file is skipped.
+          --out <dir>              Write index.html, dashboard.json, dashboard.md, issues.json and issues/*.md into the directory (required).
+          --markdown <file>        Write the Markdown summary here instead of <out>/dashboard.md.
+          --title <text>           Heading of the page. Default: Nightly dashboard.
+          --run-id <id>, --commit <sha>, --run-url <url>
+                                   Identify the run on the page and in the issues.
+          --max-listed <n>         Rows of the lists. Default: 50; dashboard.json lists all failed tests.
+          At least one of --outcomes, --sarif and --coverage-gate is required. Regressions do not change the exit code: issues.json lists
+          the issues that the workflow opens or updates (label nightly-regression, title as the key), and the fuzzing harness never gets one (FR-TST-503).
+
         The suite of a result is the TRX file name without its _<tfm>_<arch> suffix. The output is deterministic:
         the same TRX files give byte-identical summaries, HTML-escaped, without timestamps.
 
         Run from source:
           dotnet run --project tools/reports -c Release -- trx-summary --input artifacts/test-results --html artifacts/test-summary
           git diff --name-status origin/main...HEAD | dotnet run --project tools/reports -c Release -- snapshot-summary --changes - --markdown artifacts/snapshots.md
+          dotnet run --project tools/reports -c Release -- dashboard --outcomes artifacts/nightly --sarif artifacts/harness --out artifacts/dashboard
 
         Exit codes: 0 summary written (failed tests do not change it; the test step reports them), 2 usage or input errors.
         """;
@@ -71,8 +91,125 @@ internal static class ReportsCli
         {
             "trx-summary" => RunTrxSummary(args, output, error),
             "snapshot-summary" => RunSnapshotSummary(args, output, error, input),
+            "dashboard" => RunDashboard(args, output, error),
             _ => Fail(error, $"unknown command '{args[0]}'. Run 'powersharp-reports help'."),
         };
+    }
+
+    private static int RunDashboard(IReadOnlyList<string> args, TextWriter output, TextWriter error)
+    {
+        List<string> outcomes = [];
+        List<string> sarif = [];
+        List<string> manifests = [];
+        string? coverageGate = null;
+        string? previousPath = null;
+        string? outDirectory = null;
+        string? markdown = null;
+        string title = "Nightly dashboard";
+        string? runId = null;
+        string? commit = null;
+        string? runUrl = null;
+        int maxListed = DashboardOptions.DefaultMaxListed;
+        for (int i = 1; i < args.Count; i++)
+        {
+            string option = args[i];
+            if (option is not ("--outcomes" or "--sarif" or "--coverage-gate" or "--manifest" or "--previous" or "--out" or "--markdown" or "--title" or "--run-id" or "--commit" or "--run-url" or "--max-listed"))
+            {
+                return Fail(error, $"unknown option '{option}'");
+            }
+
+            if (i + 1 >= args.Count)
+            {
+                return Fail(error, $"{option} needs a value");
+            }
+
+            string value = args[++i];
+            switch (option)
+            {
+                case "--outcomes":
+                    outcomes.Add(value);
+                    break;
+                case "--sarif":
+                    sarif.Add(value);
+                    break;
+                case "--manifest":
+                    manifests.Add(value);
+                    break;
+                case "--coverage-gate":
+                    coverageGate = value;
+                    break;
+                case "--previous":
+                    previousPath = value;
+                    break;
+                case "--out":
+                    outDirectory = value;
+                    break;
+                case "--markdown":
+                    markdown = value;
+                    break;
+                case "--title":
+                    title = value;
+                    break;
+                case "--run-id":
+                    runId = value;
+                    break;
+                case "--commit":
+                    commit = value;
+                    break;
+                case "--run-url":
+                    runUrl = value;
+                    break;
+                default:
+                    if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out maxListed) || maxListed == 0)
+                    {
+                        return Fail(error, "--max-listed needs a number above zero");
+                    }
+
+                    break;
+            }
+        }
+
+        if (outDirectory is null)
+        {
+            return Fail(error, "--out is required");
+        }
+
+        if (outcomes.Count == 0 && sarif.Count == 0 && coverageGate is null)
+        {
+            return Fail(error, "give at least one of --outcomes, --sarif and --coverage-gate");
+        }
+
+        try
+        {
+            TestResults tests = OutcomesReader.ReadAll(outcomes);
+            CorpusManifestIndex index = HarnessReader.ReadManifests(manifests);
+            IReadOnlyList<HarnessRun> harnesses = HarnessReader.ReadAll(sarif, index, maxListed);
+            CoverageSummary? coverage = coverageGate is null ? null : CoverageReader.Read(coverageGate);
+            PreviousDashboard previous = previousPath is not null && File.Exists(previousPath) ? PreviousDashboard.Read(previousPath) : PreviousDashboard.Empty;
+            var dashboard = Dashboard.Create(new DashboardOptions(title, runId, commit, runUrl, maxListed), tests, harnesses, coverage, previous);
+            IReadOnlyList<string> written = DashboardRender.Write(dashboard, outDirectory, markdown);
+            output.Write($"dashboard: wrote {written.Count.ToString(CultureInfo.InvariantCulture)} files to {outDirectory}\n");
+            output.Write($"dashboard: {tests.Legs.Count.ToString(CultureInfo.InvariantCulture)} test legs, {harnesses.Count.ToString(CultureInfo.InvariantCulture)} harness runs, "
+                + $"{dashboard.Regressions.Count.ToString(CultureInfo.InvariantCulture)} regressions, flaky rate {(dashboard.FlakyRate * 100).ToString("0.000", CultureInfo.InvariantCulture)}%\n");
+            foreach (Regression regression in dashboard.Regressions)
+            {
+                output.Write($"dashboard: regression: {regression.Title}\n");
+            }
+
+            return Success;
+        }
+        catch (DashboardInputException ex)
+        {
+            return Fail(error, ex.Message);
+        }
+        catch (IOException ex)
+        {
+            return Fail(error, ex.Message);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Fail(error, ex.Message);
+        }
     }
 
     private static int RunSnapshotSummary(IReadOnlyList<string> args, TextWriter output, TextWriter error, TextReader? input)

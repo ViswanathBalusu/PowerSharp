@@ -1,0 +1,77 @@
+{
+  "schema": "powersharp-test-outcomes/1",
+  "run": {
+    "id": "77",
+    "commit": "abc123",
+    "attempts": 2
+  },
+  "summary": {
+    "total": 7,
+    "passed": 4,
+    "failed": 1,
+    "flaky": 1,
+    "skipped": 1
+  },
+  "tests": [
+    {
+      "suite": "PowerSharp.Eng.Tests",
+      "test": "PowerSharp.Eng.Tests.BuildTests.Plan_DryRun_ListsTheSteps",
+      "outcome": "passed",
+      "attempts": [
+        "passed"
+      ]
+    },
+    {
+      "suite": "PowerSharp.Eng.Tests",
+      "test": "PowerSharp.Eng.Tests.BuildTests.Restore_LockedMode_Works",
+      "outcome": "failed",
+      "attempts": [
+        "failed",
+        "failed"
+      ],
+      "message": "Expected 0 but was 1. CONFIDENTIAL-TEST-MESSAGE-4D2C"
+    },
+    {
+      "suite": "PowerSharp.Eng.Tests",
+      "test": "PowerSharp.Eng.Tests.WorkflowTests.Lint_Repository_IsClean",
+      "outcome": "flaky",
+      "attempts": [
+        "failed",
+        "passed"
+      ],
+      "message": "timed out"
+    },
+    {
+      "suite": "PowerSharp.Eng.Tests",
+      "test": "PowerSharp.Eng.Tests.WorkflowTests.Pins_AllActions_AreShaPinned",
+      "outcome": "passed",
+      "attempts": [
+        "passed"
+      ]
+    },
+    {
+      "suite": "PowerSharp.Text.Tests",
+      "test": "PowerSharp.Text.Tests.RunTests.Measure_Ascii_IsStable",
+      "outcome": "passed",
+      "attempts": [
+        "passed"
+      ]
+    },
+    {
+      "suite": "PowerSharp.Text.Tests",
+      "test": "PowerSharp.Text.Tests.RunTests.Measure_Cjk_IsStable",
+      "outcome": "passed",
+      "attempts": [
+        "passed"
+      ]
+    },
+    {
+      "suite": "PowerSharp.Text.Tests",
+      "test": "PowerSharp.Text.Tests.RunTests.Shape_NeedsIcu_IsSkipped",
+      "outcome": "skipped",
+      "attempts": [
+        "skipped"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "group": "dashboard-fixture",
+  "entries": [
+    { "id": "team-authored/alpha", "redistributable": true, "status": "active" },
+    { "id": "team-authored/beta.v2", "redistributable": true, "status": "active" },
+    { "id": "vendor-private/quarterly-deck", "redistributable": false, "status": "active" },
+    { "id": "hostile/zip-bomb-01", "redistributable": false, "status": "active" }
+  ]
+}

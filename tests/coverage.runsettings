@@ -12,6 +12,14 @@
   Line and branch coverage are collected by the managed instrumentation of the Microsoft engine; the Cobertura
   report holds one <package> per instrumented assembly (the per-assembly numbers FR-TST-441 gates on).
 
+  Only dynamic instrumentation is on (EnableStaticManagedInstrumentation is False). Static instrumentation rewrites
+  the product assemblies in the output folder of the test project in place, keeps the original as <name>.dll.orig
+  and restores it when the run ends. A second coverage run on the same folder (two agents or jobs, a script next to a
+  person) or a run that was killed meets an assembly that is already rewritten and reports its lines with zero hits or
+  drops the package; a run that passed 566 tests then showed 935 instrumented lines of PowerSharp.Primitives and no hit.
+  Dynamic instrumentation instruments in memory when the assembly is loaded and leaves every file alone.
+  tests/PowerSharp.Tools.Tests (Coverage/CoverageInstrumentationTests) starts overlapping runs on a scratch project.
+
   What is left out of the percentages (FR-TST-444):
     generated code      [GeneratedCode], [ExcludeFromCodeCoverage] and the source files *.g.cs, *.g.i.cs, *.generated.cs,
                         *.Designer.cs and everything under an obj folder (source generator output, the PublicAPI and
@@ -62,7 +70,7 @@
     </Sources>
 
     <CollectAspDotNet>False</CollectAspDotNet>
-    <EnableStaticManagedInstrumentation>True</EnableStaticManagedInstrumentation>
+    <EnableStaticManagedInstrumentation>False</EnableStaticManagedInstrumentation>
     <EnableDynamicManagedInstrumentation>True</EnableDynamicManagedInstrumentation>
     <EnableStaticNativeInstrumentation>False</EnableStaticNativeInstrumentation>
     <EnableDynamicNativeInstrumentation>False</EnableDynamicNativeInstrumentation>

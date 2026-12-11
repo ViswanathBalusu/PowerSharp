@@ -1,0 +1,47 @@
+{
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "powersharp-visual",
+          "rules": [
+            { "id": "PSH-VI-001", "name": "SsimBelowThreshold" }
+          ]
+        }
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "properties": {
+            "counts": { "files": 40 },
+            "subset": { "name": "m1-visual" }
+          }
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "PSH-VI-001",
+          "level": "error",
+          "message": { "text": "SSIM 0.91" },
+          "locations": [ { "physicalLocation": { "artifactLocation": { "uri": "corpus://team-authored/alpha/page/1" } } } ],
+          "properties": { "pixelShare": 0.02, "ssim": 0.91 }
+        },
+        {
+          "ruleId": "PSH-VI-001",
+          "level": "error",
+          "message": { "text": "SSIM 0.95" },
+          "locations": [ { "physicalLocation": { "artifactLocation": { "uri": "corpus://team-authored/beta.v2/page/4" } } } ],
+          "properties": { "pixelShare": 0.01, "ssim": 0.95 }
+        },
+        {
+          "ruleId": "PSH-VI-001",
+          "level": "error",
+          "message": { "text": "SSIM 0.97" },
+          "locations": [ { "physicalLocation": { "artifactLocation": { "uri": "corpus://vendor-private/quarterly-deck/page/2" } } } ],
+          "properties": { "pixelShare": 0.03, "ssim": 0.97 }
+        }
+      ]
+    }
+  ]
+}

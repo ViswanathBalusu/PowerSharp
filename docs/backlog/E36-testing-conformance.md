@@ -1059,7 +1059,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.18.03 — Nightly dashboard and regression issues
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: review (gh run download layout, jq and gh issue steps, and the base-coverage download run only on GitHub)
 - Estimate: M
 - Depends on: T36.18.01, T36.18.02
 - Spec: FR-TST-482, FR-TST-483

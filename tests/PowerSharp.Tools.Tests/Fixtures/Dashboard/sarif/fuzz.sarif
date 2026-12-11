@@ -1,0 +1,32 @@
+{
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "powersharp-fuzz",
+          "rules": [
+            { "id": "PSH-FZ-001", "name": "Crash" }
+          ]
+        }
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "properties": {
+            "counts": { "corpusSize": 3400, "executions": 1200000 },
+            "subset": { "name": "nightly-15m" }
+          }
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "PSH-FZ-001",
+          "level": "error",
+          "message": { "text": "stack: SECRET-STACK-SIGNATURE-0A1B" },
+          "locations": [ { "physicalLocation": { "artifactLocation": { "uri": "corpus://hostile/zip-bomb-01" } } } ]
+        }
+      ]
+    }
+  ]
+}

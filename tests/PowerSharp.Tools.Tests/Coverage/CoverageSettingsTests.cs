@@ -122,10 +122,18 @@ public sealed class CoverageSettingsTests
     {
         XElement settings = CodeCoverage();
 
-        Assert.AreEqual("True", settings.Element("EnableStaticManagedInstrumentation")?.Value);
         Assert.AreEqual("True", settings.Element("EnableDynamicManagedInstrumentation")?.Value);
         Assert.AreEqual("False", settings.Element("EnableStaticNativeInstrumentation")?.Value);
         Assert.AreEqual("False", settings.Element("EnableDynamicNativeInstrumentation")?.Value);
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-440")]
+    public void Settings_StaticManagedInstrumentationIsOff()
+    {
+        // Static instrumentation rewrites the product assembly in the output folder of the test project. A second run on the
+        // same folder or a killed run then reports the instrumented lines with zero hits (see CoverageInstrumentationTests).
+        Assert.AreEqual("False", CodeCoverage().Element("EnableStaticManagedInstrumentation")?.Value);
     }
 
     [TestMethod]
