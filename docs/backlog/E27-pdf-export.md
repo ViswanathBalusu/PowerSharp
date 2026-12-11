@@ -48,7 +48,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.01.02 — Object writer, streams and counting output
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T27.01.01
 - Spec: FR-PDF-021..023, FR-PDF-038, FR-PDF-042
