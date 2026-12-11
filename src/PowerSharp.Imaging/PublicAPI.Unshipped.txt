@@ -280,3 +280,12 @@ override PowerSharp.Imaging.Svg.SvgLoadOptions.ToString() -> string!
 static PowerSharp.Imaging.Svg.SvgDocument.Load(System.ReadOnlySpan<byte> data, PowerSharp.Imaging.Svg.SvgLoadOptions! options, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Imaging.Svg.SvgDocument!
 static PowerSharp.Imaging.Svg.SvgLoadOptions.operator !=(PowerSharp.Imaging.Svg.SvgLoadOptions? left, PowerSharp.Imaging.Svg.SvgLoadOptions? right) -> bool
 static PowerSharp.Imaging.Svg.SvgLoadOptions.operator ==(PowerSharp.Imaging.Svg.SvgLoadOptions? left, PowerSharp.Imaging.Svg.SvgLoadOptions? right) -> bool
+PowerSharp.Imaging.Processing.Resampler
+PowerSharp.Imaging.ResampleFilter
+PowerSharp.Imaging.ResampleFilter.Box = 1 -> PowerSharp.Imaging.ResampleFilter
+PowerSharp.Imaging.ResampleFilter.CatmullRom = 3 -> PowerSharp.Imaging.ResampleFilter
+PowerSharp.Imaging.ResampleFilter.Lanczos3 = 5 -> PowerSharp.Imaging.ResampleFilter
+PowerSharp.Imaging.ResampleFilter.MitchellNetravali = 4 -> PowerSharp.Imaging.ResampleFilter
+PowerSharp.Imaging.ResampleFilter.Nearest = 0 -> PowerSharp.Imaging.ResampleFilter
+PowerSharp.Imaging.ResampleFilter.Triangle = 2 -> PowerSharp.Imaging.ResampleFilter
+static PowerSharp.Imaging.Processing.Resampler.Resample(PowerSharp.Imaging.RasterImage! source, int width, int height, PowerSharp.Imaging.ResampleFilter filter = PowerSharp.Imaging.ResampleFilter.Lanczos3, System.ReadOnlySpan<byte> palette = default(System.ReadOnlySpan<byte>)) -> PowerSharp.Imaging.RasterImage!

@@ -886,7 +886,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.12.03 — Separable resampling with fixed-point weights
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T14.12.01
 - Spec: FR-IMG-581
