@@ -567,3 +567,35 @@ override PowerSharp.Packaging.Mce.MceXmlReader.Settings.get -> System.Xml.XmlRea
 override PowerSharp.Packaging.Mce.MceXmlReader.Value.get -> string!
 override PowerSharp.Packaging.Mce.MceXmlReader.XmlLang.get -> string!
 override PowerSharp.Packaging.Mce.MceXmlReader.XmlSpace.get -> System.Xml.XmlSpace
+PowerSharp.Packaging.Opc.ConformanceClass
+PowerSharp.Packaging.Opc.ConformanceClass.Strict = 1 -> PowerSharp.Packaging.Opc.ConformanceClass
+PowerSharp.Packaging.Opc.ConformanceClass.Transitional = 0 -> PowerSharp.Packaging.Opc.ConformanceClass
+PowerSharp.Packaging.Opc.OpcPackage.Conformance.get -> PowerSharp.Packaging.Opc.ConformanceClass
+PowerSharp.Packaging.Opc.PackageWriteOptions
+PowerSharp.Packaging.Opc.PackageWriteOptions.<Clone>$() -> PowerSharp.Packaging.Opc.PackageWriteOptions!
+PowerSharp.Packaging.Opc.PackageWriteOptions.CompressionLevel.get -> int
+PowerSharp.Packaging.Opc.PackageWriteOptions.CompressionLevel.init -> void
+PowerSharp.Packaging.Opc.PackageWriteOptions.Conformance.get -> PowerSharp.Packaging.Opc.ConformanceClass
+PowerSharp.Packaging.Opc.PackageWriteOptions.Conformance.init -> void
+PowerSharp.Packaging.Opc.PackageWriteOptions.CopyUnchangedPartsVerbatim.get -> bool
+PowerSharp.Packaging.Opc.PackageWriteOptions.CopyUnchangedPartsVerbatim.init -> void
+PowerSharp.Packaging.Opc.PackageWriteOptions.EntryTimestamp.get -> System.DateTime
+PowerSharp.Packaging.Opc.PackageWriteOptions.EntryTimestamp.init -> void
+PowerSharp.Packaging.Opc.PackageWriteOptions.Equals(PowerSharp.Packaging.Opc.PackageWriteOptions? other) -> bool
+PowerSharp.Packaging.Opc.PackageWriteOptions.ForceRecompress.get -> bool
+PowerSharp.Packaging.Opc.PackageWriteOptions.ForceRecompress.init -> void
+PowerSharp.Packaging.Opc.PackageWriteOptions.IncompressibleContent.get -> PowerSharp.Packaging.Zip.IncompressibleContentPolicy
+PowerSharp.Packaging.Opc.PackageWriteOptions.IncompressibleContent.init -> void
+PowerSharp.Packaging.Opc.PackageWriteOptions.PackageWriteOptions() -> void
+PowerSharp.Packaging.Opc.PackageWriteOptions.ShouldCopyUnchangedPartsVerbatim.get -> bool
+PowerSharp.Packaging.Opc.PackageWriteOptions.ToZipWriteOptions() -> PowerSharp.Packaging.Zip.ZipWriteOptions!
+PowerSharp.Packaging.Opc.PackageWriteOptions.Validate() -> void
+PowerSharp.Packaging.Opc.PackageWriteOptions.WriteMode.get -> PowerSharp.Packaging.Zip.ZipWriteMode
+PowerSharp.Packaging.Opc.PackageWriteOptions.WriteMode.init -> void
+PowerSharp.Packaging.Opc.PackageWriteOptions.Zip64.get -> PowerSharp.Packaging.Zip.Zip64Mode
+PowerSharp.Packaging.Opc.PackageWriteOptions.Zip64.init -> void
+override PowerSharp.Packaging.Opc.PackageWriteOptions.Equals(object? obj) -> bool
+override PowerSharp.Packaging.Opc.PackageWriteOptions.GetHashCode() -> int
+override PowerSharp.Packaging.Opc.PackageWriteOptions.ToString() -> string!
+static PowerSharp.Packaging.Opc.PackageWriteOptions.operator !=(PowerSharp.Packaging.Opc.PackageWriteOptions? left, PowerSharp.Packaging.Opc.PackageWriteOptions? right) -> bool
+static PowerSharp.Packaging.Opc.PackageWriteOptions.operator ==(PowerSharp.Packaging.Opc.PackageWriteOptions? left, PowerSharp.Packaging.Opc.PackageWriteOptions? right) -> bool
