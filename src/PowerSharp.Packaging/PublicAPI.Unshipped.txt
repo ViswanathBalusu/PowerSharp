@@ -191,3 +191,12 @@ static PowerSharp.Packaging.Zip.ZipWriteOptions.operator !=(PowerSharp.Packaging
 static PowerSharp.Packaging.Zip.ZipWriteOptions.operator ==(PowerSharp.Packaging.Zip.ZipWriteOptions? left, PowerSharp.Packaging.Zip.ZipWriteOptions? right) -> bool
 static readonly PowerSharp.Packaging.Zip.ZipWriteOptions.MaxEntryTimestamp -> System.DateTime
 static readonly PowerSharp.Packaging.Zip.ZipWriteOptions.MinEntryTimestamp -> System.DateTime
+PowerSharp.Packaging.Zip.RawZipEntry
+PowerSharp.Packaging.Zip.RawZipEntry.CompressedSize.get -> long
+PowerSharp.Packaging.Zip.RawZipEntry.Crc32.get -> uint
+PowerSharp.Packaging.Zip.RawZipEntry.Data.get -> System.IO.Stream!
+PowerSharp.Packaging.Zip.RawZipEntry.Dispose() -> void
+PowerSharp.Packaging.Zip.RawZipEntry.IsCrcVerified.get -> bool
+PowerSharp.Packaging.Zip.RawZipEntry.Method.get -> ushort
+PowerSharp.Packaging.Zip.RawZipEntry.Name.get -> string!
+PowerSharp.Packaging.Zip.RawZipEntry.UncompressedSize.get -> long

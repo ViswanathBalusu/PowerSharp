@@ -66,7 +66,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.01.04 — Entry reading with monitoring and CRC
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T06.01.03, T05.02.05
 - Spec: FR-PKG-009..013, FR-PKG-015
@@ -76,7 +76,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.01.05 — Raw entry access
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T06.01.03
 - Spec: FR-PKG-014
