@@ -636,7 +636,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.08.02 — Display-list validation before drawing
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T25.08.01
 - Spec: FR-RAS-004
