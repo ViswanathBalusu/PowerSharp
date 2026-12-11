@@ -279,7 +279,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.06.02 — Version-stamped, thread-safe cache
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T01.06.01
 - Spec: FR-ARC-031, FR-ARC-070
@@ -289,7 +289,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.06.03 — Explain API
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T01.06.01
 - Spec: FR-ARC-030

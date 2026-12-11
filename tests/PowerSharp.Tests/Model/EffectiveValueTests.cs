@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Model;
@@ -6,7 +5,8 @@ namespace PowerSharp.Tests.Model;
 /// <summary>
 /// Tests of effective values and resolution chains (T01.06.01, FR-ARC-030, FR-ARC-031, spec 01 section 6.3): a synthetic
 /// chain of declared, layout, master and theme levels over <see cref="StyledTestNode"/>, with missing levels, "inherit"
-/// against "set to the default", and caching stamped with the presentation version.
+/// against "set to the default". Caching is tested in <see cref="EffectiveCacheTests"/>, explanations in
+/// <see cref="EffectiveExplanationTests"/>.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -304,162 +304,6 @@ public sealed class EffectiveValueTests
         Assert.AreSame(deck.Theme, theme.Node);
     }
 
-    // ---- Caching stamped with the presentation version (FR-ARC-031) ----
-
-    private static ResolutionChain<StyledTestNode, int> CountingSizeChain(StrongBox<int> calls)
-    {
-        return new ResolutionChain<StyledTestNode, int>(
-            "size",
-            DefaultSize,
-            new ResolutionStep<StyledTestNode, int>(SourceLevel.Declared, node =>
-            {
-                Interlocked.Increment(ref calls.Value);
-                return node.Size is int size ? LevelResult<int>.Declared(size, node) : LevelResult<int>.Inherit(node);
-            }),
-            ResolutionStep<StyledTestNode, int>.FromLevel(s_levels[2], ResolutionChain.Nullable(static (StyledTestNode node) => node.Size)));
-    }
-
-    [TestMethod]
-    [Requirement("FR-ARC-031")]
-    public void ResolveCached_UnmodifiedPresentation_ComputesOnce()
-    {
-        Deck deck = NewDeck();
-        deck.Master.Size = 22;
-        var calls = new StrongBox<int>();
-        ResolutionChain<StyledTestNode, int> chain = CountingSizeChain(calls);
-        StampedEffectiveValue<int>? cache = null;
-
-        EffectiveValue<int> first = chain.Resolve(deck.Shape, ref cache);
-        EffectiveValue<int> second = chain.Resolve(deck.Shape, ref cache);
-
-        Assert.AreEqual(1, calls.Value);
-        Assert.AreEqual(first, second);
-        Assert.AreEqual(new EffectiveValue<int>(22, SourceLevel.Master, deck.Master), second);
-        Assert.AreEqual(deck.Presentation.Version, cache!.Version);
-    }
-
-    [TestMethod]
-    [Requirement("FR-ARC-031")]
-    [DataRow(SourceLevel.Declared)]
-    [DataRow(SourceLevel.Layout)]
-    [DataRow(SourceLevel.Master)]
-    [DataRow(SourceLevel.Theme)]
-    public void ResolveCached_ChangeAtAnyLevel_Recomputes(SourceLevel level)
-    {
-        Deck deck = NewDeck();
-        StampedEffectiveValue<int>? cache = null;
-        EffectiveValue<int> before = s_size.Resolve(deck.Shape, ref cache);
-
-        LevelNode(deck, level).Size = 50;
-        EffectiveValue<int> after = s_size.Resolve(deck.Shape, ref cache);
-
-        Assert.AreEqual(SourceLevel.BuiltInDefault, before.Source);
-        Assert.AreEqual(new EffectiveValue<int>(50, level, LevelNode(deck, level)), after);
-        Assert.AreEqual(after, s_size.Resolve(deck.Shape));
-    }
-
-    [TestMethod]
-    [Requirement("FR-ARC-031")]
-    public void ResolveCached_LinkToALevelChanges_Recomputes()
-    {
-        Deck deck = NewDeck();
-        deck.Layout.Size = 30;
-        StampedEffectiveValue<int>? cache = null;
-        EffectiveValue<int> before = s_size.Resolve(deck.Shape, ref cache);
-
-        deck.Shape.Layout = null;
-        EffectiveValue<int> after = s_size.Resolve(deck.Shape, ref cache);
-
-        Assert.AreEqual(SourceLevel.Layout, before.Source);
-        Assert.AreEqual(SourceLevel.BuiltInDefault, after.Source);
-    }
-
-    [TestMethod]
-    [Requirement("FR-ARC-031")]
-    public void ResolveCached_UnrelatedMutation_RecomputesTheSameValue()
-    {
-        Deck deck = NewDeck();
-        var calls = new StrongBox<int>();
-        ResolutionChain<StyledTestNode, int> chain = CountingSizeChain(calls);
-        StampedEffectiveValue<int>? cache = null;
-        EffectiveValue<int> before = chain.Resolve(deck.Shape, ref cache);
-
-        deck.Nodes.Add(new StyledTestNode("unrelated"));
-        EffectiveValue<int> after = chain.Resolve(deck.Shape, ref cache);
-
-        Assert.AreEqual(2, calls.Value);
-        Assert.AreEqual(before, after);
-        Assert.AreEqual(deck.Presentation.Version, cache!.Version);
-    }
-
-    [TestMethod]
-    [Requirement("FR-ARC-031")]
-    public void ResolveCached_DetachedElement_ResolvesEveryTimeAndCachesNothing()
-    {
-        var calls = new StrongBox<int>();
-        ResolutionChain<StyledTestNode, int> chain = CountingSizeChain(calls);
-        var detached = new StyledTestNode("detached") { Size = 16 };
-        StampedEffectiveValue<int>? cache = null;
-
-        chain.Resolve(detached, ref cache);
-        detached.Size = 17;
-        EffectiveValue<int> after = chain.Resolve(detached, ref cache);
-
-        Assert.AreEqual(2, calls.Value);
-        Assert.AreEqual(17, after.Value);
-        Assert.IsNull(cache);
-    }
-
-    [TestMethod]
-    [Requirement("FR-ARC-031")]
-    public void ResolveCached_ElementMovedToPresentationAtSameVersion_Recomputes()
-    {
-        var first = new Presentation();
-        var firstNodes = new StyledTestNodeCollection(first);
-        StyledTestNode shape = firstNodes.Add(new StyledTestNode("shape"));
-        shape.Size = 10;
-        StampedEffectiveValue<int>? cache = null;
-        EffectiveValue<int> before = s_size.Resolve(shape, ref cache);
-        long cachedVersion = first.Version;
-
-        firstNodes.Remove(shape);
-        var second = new Presentation();
-        var secondNodes = new StyledTestNodeCollection(second);
-        secondNodes.Add(shape);
-        shape.Size = 20;
-        EffectiveValue<int> after = s_size.Resolve(shape, ref cache);
-
-        Assert.AreEqual(cachedVersion, second.Version, "The fixture must give both presentations the same version.");
-        Assert.AreEqual(10, before.Value);
-        Assert.AreEqual(20, after.Value);
-    }
-
-    [TestMethod]
-    [Requirement("FR-ARC-070")]
-    public void ResolveCached_ConcurrentReadersOfUnmodifiedPresentation_AgreeWithoutRecomputing()
-    {
-        Deck deck = NewDeck();
-        deck.Layout.Size = 33;
-        var calls = new StrongBox<int>();
-        ResolutionChain<StyledTestNode, int> chain = CountingSizeChain(calls);
-        StampedEffectiveValue<int>? cache = null;
-        EffectiveValue<int> expected = chain.Resolve(deck.Shape, ref cache);
-        StampedEffectiveValue<int> published = cache!;
-        var results = new EffectiveValue<int>[8 * 1000];
-
-        Parallel.For(0, 8, new ParallelOptions { MaxDegreeOfParallelism = 8 }, thread =>
-        {
-            for (int i = 0; i < 1000; i++)
-            {
-                results[(thread * 1000) + i] = chain.Resolve(deck.Shape, ref cache);
-            }
-        });
-
-        Assert.AreEqual(1, calls.Value);
-        Assert.AreSame(published, cache);
-        Assert.IsTrue(results.All(result => result == expected));
-    }
-
     // ---- Allocation ----
 
     [TestMethod]
@@ -467,16 +311,15 @@ public sealed class EffectiveValueTests
     {
         Deck deck = NewDeck();
         deck.Theme.Size = 11;
-        StampedEffectiveValue<int>? cache = null;
         s_size.Resolve(deck.Shape);
-        s_size.Resolve(deck.Shape, ref cache);
+        s_size.ResolveCached(deck.Shape);
         int sum = 0;
 
         long before = GC.GetAllocatedBytesForCurrentThread();
         for (int i = 0; i < 100; i++)
         {
             sum += s_size.Resolve(deck.Shape).Value;
-            sum += s_size.Resolve(deck.Shape, ref cache).Value;
+            sum += s_size.ResolveCached(deck.Shape).Value;
         }
 
         long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
@@ -516,10 +359,9 @@ public sealed class EffectiveValueTests
     [TestMethod]
     public void Resolve_NullContext_Throws()
     {
-        StampedEffectiveValue<int>? cache = null;
-
         Assert.ThrowsExactly<ArgumentNullException>(() => s_size.Resolve(null!));
-        Assert.ThrowsExactly<ArgumentNullException>(() => s_size.Resolve(null!, ref cache));
+        Assert.ThrowsExactly<ArgumentNullException>(() => s_size.ResolveCached(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => s_size.Explain(null!));
     }
 
     [TestMethod]

@@ -235,3 +235,82 @@ internal sealed class StyledTestNodeCollection : ModelCollection<StyledTestNode>
         return DetachItem(node);
     }
 }
+
+/// <summary>
+/// A presentation holding a theme, a master placeholder, a layout placeholder and a slide shape linked to them, for
+/// effective-value, cache and explanation tests (T01.06.02, T01.06.03).
+/// </summary>
+internal sealed class StyledTestDeck
+{
+    public StyledTestDeck()
+    {
+        Presentation = new Presentation();
+        Nodes = new StyledTestNodeCollection(Presentation);
+        Theme = Nodes.Add(new StyledTestNode("theme"));
+        Master = Nodes.Add(new StyledTestNode("master"));
+        Layout = Nodes.Add(new StyledTestNode("layout"));
+        Shape = Nodes.Add(new StyledTestNode("shape"));
+        Shape.Layout = Layout;
+        Shape.Master = Master;
+        Shape.Theme = Theme;
+    }
+
+    public Presentation Presentation { get; }
+
+    public StyledTestNodeCollection Nodes { get; }
+
+    public StyledTestNode Theme { get; }
+
+    public StyledTestNode Master { get; }
+
+    public StyledTestNode Layout { get; }
+
+    public StyledTestNode Shape { get; }
+
+    /// <summary>Returns the node of <paramref name="level"/> in the synthetic chain.</summary>
+    public StyledTestNode LevelNode(SourceLevel level)
+    {
+        return level switch
+        {
+            SourceLevel.Declared => Shape,
+            SourceLevel.Layout => Layout,
+            SourceLevel.Master => Master,
+            SourceLevel.Theme => Theme,
+            _ => throw new ArgumentOutOfRangeException(nameof(level)),
+        };
+    }
+
+    /// <summary>Adds a further shape linked to the same layout, master and theme.</summary>
+    public StyledTestNode AddShape(string name)
+    {
+        StyledTestNode shape = Nodes.Add(new StyledTestNode(name));
+        shape.Layout = Layout;
+        shape.Master = Master;
+        shape.Theme = Theme;
+        return shape;
+    }
+}
+
+/// <summary>The synthetic chains over <see cref="StyledTestNode"/>: declared, layout, master, theme, then the built-in default.</summary>
+internal static class StyledTestChains
+{
+    public const int DefaultSize = 18;
+    public const string DefaultFont = "Calibri";
+
+    public static readonly LevelProvider<StyledTestNode, StyledTestNode>[] Levels =
+    [
+        new(SourceLevel.Declared, static node => node),
+        new(SourceLevel.Layout, static node => node.Layout),
+        new(SourceLevel.Master, static node => node.Master),
+        new(SourceLevel.Theme, static node => node.Theme),
+    ];
+
+    public static readonly ResolutionChain<StyledTestNode, int> Size = ResolutionChain.Create(
+        "size", Levels, ResolutionChain.Nullable(static (StyledTestNode node) => node.Size), DefaultSize);
+
+    public static readonly ResolutionChain<StyledTestNode, string> Font = ResolutionChain.Create(
+        "font", Levels, ResolutionChain.Reference(static (StyledTestNode node) => node.Font), DefaultFont);
+
+    public static readonly ResolutionChain<StyledTestNode, string?> Effect = ResolutionChain.Create<StyledTestNode, StyledTestNode, string?>(
+        "effect", Levels, static (StyledTestNode node, out string? value) => node.TryGetEffect(out value), null);
+}

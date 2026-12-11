@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 
 namespace PowerSharp;
 
@@ -92,38 +91,12 @@ public readonly struct EffectiveValue<T> : IEquatable<EffectiveValue<T>>
     }
 
     /// <summary>
-    /// Returns the value and its level, for example <c>18 (Master)</c>. Numbers are formatted with the invariant culture.
+    /// Returns the value and its level, for example <c>18 (Master)</c>. Numbers are formatted with the invariant culture,
+    /// as in <see cref="EffectiveExplanation"/>.
     /// </summary>
     /// <returns>The text.</returns>
     public override string ToString()
     {
-        string value = Value switch
-        {
-            null => "null",
-            IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
-            _ => Value.ToString() ?? string.Empty,
-        };
-
-        return value + " (" + SourceLevelName(Source) + ")";
-    }
-
-    // Enum.ToString is reflection-free on NativeAOT but allocates and depends on metadata; the names are part of the
-    // stable vocabulary of explanations, so they are spelled out.
-    private static string SourceLevelName(SourceLevel level)
-    {
-        return level switch
-        {
-            SourceLevel.Declared => "Declared",
-            SourceLevel.ListStyle => "ListStyle",
-            SourceLevel.Placeholder => "Placeholder",
-            SourceLevel.Layout => "Layout",
-            SourceLevel.Master => "Master",
-            SourceLevel.ShapeStyle => "ShapeStyle",
-            SourceLevel.MasterTextStyle => "MasterTextStyle",
-            SourceLevel.PresentationDefault => "PresentationDefault",
-            SourceLevel.Theme => "Theme",
-            SourceLevel.BuiltInDefault => "BuiltInDefault",
-            _ => ((int)level).ToString(CultureInfo.InvariantCulture),
-        };
+        return EffectiveText.Value(Value) + " (" + EffectiveText.Level(Source) + ")";
     }
 }

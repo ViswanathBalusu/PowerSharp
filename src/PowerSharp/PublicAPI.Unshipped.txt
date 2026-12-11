@@ -4,6 +4,25 @@ PowerSharp.CreateOptions.CreateOptions() -> void
 PowerSharp.CreateOptions.Equals(PowerSharp.CreateOptions? other) -> bool
 PowerSharp.CreateOptions.TimeProvider.get -> System.TimeProvider!
 PowerSharp.CreateOptions.TimeProvider.init -> void
+PowerSharp.EffectiveExplanation
+PowerSharp.EffectiveExplanation.EffectiveStepIndex.get -> int
+PowerSharp.EffectiveExplanation.Property.get -> string!
+PowerSharp.EffectiveExplanation.Source.get -> PowerSharp.SourceLevel
+PowerSharp.EffectiveExplanation.SourceNode.get -> PowerSharp.ModelNode?
+PowerSharp.EffectiveExplanation.Steps.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.EffectiveExplanationStep>!
+PowerSharp.EffectiveExplanation.Value.get -> object?
+PowerSharp.EffectiveExplanationStep
+PowerSharp.EffectiveExplanationStep.EffectiveExplanationStep() -> void
+PowerSharp.EffectiveExplanationStep.Equals(PowerSharp.EffectiveExplanationStep other) -> bool
+PowerSharp.EffectiveExplanationStep.IsEffective.get -> bool
+PowerSharp.EffectiveExplanationStep.Level.get -> PowerSharp.SourceLevel
+PowerSharp.EffectiveExplanationStep.Node.get -> PowerSharp.ModelNode?
+PowerSharp.EffectiveExplanationStep.State.get -> PowerSharp.EffectiveStepState
+PowerSharp.EffectiveExplanationStep.Value.get -> object?
+PowerSharp.EffectiveStepState
+PowerSharp.EffectiveStepState.Absent = 0 -> PowerSharp.EffectiveStepState
+PowerSharp.EffectiveStepState.Declared = 2 -> PowerSharp.EffectiveStepState
+PowerSharp.EffectiveStepState.Inherit = 1 -> PowerSharp.EffectiveStepState
 PowerSharp.EffectiveValue<T>
 PowerSharp.EffectiveValue<T>.EffectiveValue() -> void
 PowerSharp.EffectiveValue<T>.Equals(PowerSharp.EffectiveValue<T> other) -> bool
@@ -255,6 +274,9 @@ override PowerSharp.CreateOptions.Equals(object? obj) -> bool
 override PowerSharp.CreateOptions.GetHashCode() -> int
 override PowerSharp.CreateOptions.ToString() -> string!
 override PowerSharp.CreateOptions.Validate() -> void
+override PowerSharp.EffectiveExplanation.ToString() -> string!
+override PowerSharp.EffectiveExplanationStep.GetHashCode() -> int
+override PowerSharp.EffectiveExplanationStep.ToString() -> string!
 override PowerSharp.EffectiveValue<T>.Equals(object? obj) -> bool
 override PowerSharp.EffectiveValue<T>.GetHashCode() -> int
 override PowerSharp.EffectiveValue<T>.ToString() -> string!
@@ -282,6 +304,8 @@ override sealed PowerSharp.LoadOptions.Equals(PowerSharp.Primitives.OptionsBase?
 override sealed PowerSharp.SaveOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 static PowerSharp.CreateOptions.operator !=(PowerSharp.CreateOptions? left, PowerSharp.CreateOptions? right) -> bool
 static PowerSharp.CreateOptions.operator ==(PowerSharp.CreateOptions? left, PowerSharp.CreateOptions? right) -> bool
+static PowerSharp.EffectiveExplanationStep.operator !=(PowerSharp.EffectiveExplanationStep left, PowerSharp.EffectiveExplanationStep right) -> bool
+static PowerSharp.EffectiveExplanationStep.operator ==(PowerSharp.EffectiveExplanationStep left, PowerSharp.EffectiveExplanationStep right) -> bool
 static PowerSharp.EffectiveValue<T>.operator !=(PowerSharp.EffectiveValue<T> left, PowerSharp.EffectiveValue<T> right) -> bool
 static PowerSharp.EffectiveValue<T>.operator ==(PowerSharp.EffectiveValue<T> left, PowerSharp.EffectiveValue<T> right) -> bool
 static PowerSharp.LoadOptions.operator !=(PowerSharp.LoadOptions? left, PowerSharp.LoadOptions? right) -> bool
@@ -314,6 +338,7 @@ static PowerSharp.Spreadsheet.SerialDateParts.operator !=(PowerSharp.Spreadsheet
 static PowerSharp.Spreadsheet.SerialDateParts.operator ==(PowerSharp.Spreadsheet.SerialDateParts left, PowerSharp.Spreadsheet.SerialDateParts right) -> bool
 virtual PowerSharp.Vba.VbaModule.DocumentModuleCookie.get -> int?
 ~PowerSharp.ModelCollection<T>.GetEnumerator() -> PowerSharp.ModelCollection<T>.Enumerator
+~override PowerSharp.EffectiveExplanationStep.Equals(object obj) -> bool
 ~override PowerSharp.PreservedAnchor.Equals(object obj) -> bool
 ~override PowerSharp.PreservedNamespace.Equals(object obj) -> bool
 ~override PowerSharp.PreservedNamespace.ToString() -> string

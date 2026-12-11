@@ -2,7 +2,6 @@
 
 using System;
 using System.Diagnostics.CodeAnalysis;
-using System.Threading;
 
 namespace PowerSharp;
 
@@ -184,8 +183,9 @@ internal readonly struct ResolutionStep<TContext, T>
 /// </para>
 /// <para>
 /// Resolution is pure: it reads the model and nothing else, so the same model version gives the same result
-/// (deterministic output). <see cref="Resolve(TContext, ref StampedEffectiveValue{T}?)"/> caches the result in a field of
-/// the element, stamped with the presentation version, so any mutation of the presentation invalidates it (FR-ARC-031).
+/// (deterministic output). A chain is a property group of its own: <see cref="ResolveCached"/> caches the result in
+/// <see cref="EffectiveCache"/> per (element, chain), stamped with the presentation version, so any mutation of the
+/// presentation invalidates it (FR-ARC-031). <see cref="Explain"/> reports every level with what it holds (T01.06.03).
 /// </para>
 /// </remarks>
 internal sealed class ResolutionChain<TContext, T>
@@ -194,6 +194,7 @@ internal sealed class ResolutionChain<TContext, T>
     private readonly ResolutionStep<TContext, T>[] _steps;
     private readonly T _builtInDefault;
     private readonly Func<TContext, T>? _builtInDefaultOf;
+    private readonly EffectiveGroup<TContext, EffectiveValue<T>> _group;
 
     /// <summary>Initializes a chain whose built-in default is a constant.</summary>
     /// <param name="property">The name of the property, used by explanations and diagnostics (for example <c>size</c>).</param>
@@ -233,12 +234,13 @@ internal sealed class ResolutionChain<TContext, T>
         Property = property;
         _steps = steps.ToArray();
         _builtInDefault = default!;
+        _group = new EffectiveGroup<TContext, EffectiveValue<T>>(property, Resolve);
     }
 
     /// <summary>Gets the name of the property, as explanations and diagnostics report it.</summary>
     public string Property { get; }
 
-    /// <summary>Gets the levels of the chain, strongest first, without the built-in default, for explanations (T01.06.03).</summary>
+    /// <summary>Gets the levels of the chain, strongest first, without the built-in default.</summary>
     public ReadOnlySpan<ResolutionStep<TContext, T>> Steps => _steps;
 
     /// <summary>
@@ -260,86 +262,68 @@ internal sealed class ResolutionChain<TContext, T>
             }
         }
 
-        T value = _builtInDefaultOf is null ? _builtInDefault : _builtInDefaultOf(context);
-        return new EffectiveValue<T>(value, SourceLevel.BuiltInDefault, null);
+        return new EffectiveValue<T>(BuiltInDefault(context), SourceLevel.BuiltInDefault, null);
     }
 
     /// <summary>
-    /// Returns the cached effective value of <paramref name="context"/> when <paramref name="cache"/> was computed for the
-    /// current version of its presentation; otherwise resolves it, stores it in <paramref name="cache"/> and returns it.
+    /// Returns the effective value of <paramref name="context"/> from <see cref="EffectiveCache"/> when it was computed for
+    /// the current version of the element's presentation; otherwise resolves it and publishes it there.
     /// </summary>
     /// <param name="context">The element.</param>
-    /// <param name="cache">
-    /// A field of the element that holds the last result for this chain. It is only ever replaced by a new immutable
-    /// snapshot, so concurrent readers of an unmodified presentation are safe and, once one of them has published the
-    /// result, none of them computes it again.
-    /// </param>
-    /// <returns>The effective value.</returns>
+    /// <returns>The effective value, equal to <see cref="Resolve(TContext)"/> for the same model version.</returns>
     /// <remarks>
     /// Any mutation of the presentation increments its version (FR-ARC-031), so a change at any level, in this element or
-    /// in a layout, master or theme, invalidates the cache. A detached element has no version: it is resolved on every call
-    /// and nothing is cached.
+    /// in a layout, master or theme, invalidates the cached value. Concurrent readers of an unmodified presentation are safe
+    /// and, once one of them has published the value, none computes it again (FR-ARC-070). A detached element has no
+    /// version: it is resolved on every call and nothing is cached.
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
-    public EffectiveValue<T> Resolve(TContext context, ref StampedEffectiveValue<T>? cache)
+    public EffectiveValue<T> ResolveCached(TContext context)
+    {
+        return EffectiveCache.Get(context, _group);
+    }
+
+    /// <summary>
+    /// Explains the effective value of <paramref name="context"/>: looks up every level of the chain, strongest first, and
+    /// reports for each the node it consulted, whether it is absent, inherits or declares the property, and the declared
+    /// value; the last step is the built-in default. The first declared step, or the default, is the effective one.
+    /// </summary>
+    /// <param name="context">The element.</param>
+    /// <returns>The explanation; its effective step agrees with <see cref="Resolve(TContext)"/>.</returns>
+    /// <remarks>
+    /// Levels after the effective one are looked up too, so the explanation shows what an override hides. Explaining reads
+    /// the model and nothing else and is not cached: it is meant for diagnostics, the CLI and agent views, not for hot paths.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
+    public EffectiveExplanation Explain(TContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        var stamp = PresentationVersion.Find(context);
-        if (stamp is null)
+        var steps = new EffectiveExplanationStep[_steps.Length + 1];
+        int effective = -1;
+        for (int i = 0; i < _steps.Length; i++)
         {
-            return Resolve(context);
+            ResolutionStep<TContext, T> step = _steps[i];
+            LevelResult<T> result = step.Lookup(context);
+            EffectiveStepState state = result.IsDeclared
+                ? EffectiveStepState.Declared
+                : result.Exists ? EffectiveStepState.Inherit : EffectiveStepState.Absent;
+            bool isEffective = result.IsDeclared && effective < 0;
+            if (isEffective)
+            {
+                effective = i;
+            }
+
+            steps[i] = new EffectiveExplanationStep(step.Level, result.Node, state, result.IsDeclared ? result.Value : null, isEffective);
         }
 
-        // Read the version before resolving: a result is never stamped with a version newer than the model it read.
-        long version = stamp.Current;
-        StampedEffectiveValue<T>? cached = Volatile.Read(ref cache);
-        if (cached is not null && cached.IsCurrent(stamp, version))
-        {
-            return cached.Value;
-        }
-
-        EffectiveValue<T> value = Resolve(context);
-        Interlocked.CompareExchange(ref cache, new StampedEffectiveValue<T>(stamp, version, value), cached);
-        return value;
-    }
-}
-
-/// <summary>
-/// An effective value stamped with the presentation version it was computed for: the immutable snapshot that
-/// <see cref="ResolutionChain{TContext, T}.Resolve(TContext, ref StampedEffectiveValue{T}?)"/> publishes into a field of the
-/// element.
-/// </summary>
-/// <typeparam name="T">The type of the property.</typeparam>
-internal sealed class StampedEffectiveValue<T>
-{
-    // The stamp object, not only its number, identifies the presentation: two presentations can have the same version
-    // number, and a node can move from one to the other.
-    private readonly PresentationVersion _stamp;
-
-    /// <summary>Initializes a stamped value.</summary>
-    /// <param name="stamp">The version stamp of the presentation the value was computed in.</param>
-    /// <param name="version">The version of that presentation when the value was computed.</param>
-    /// <param name="value">The value.</param>
-    internal StampedEffectiveValue(PresentationVersion stamp, long version, EffectiveValue<T> value)
-    {
-        _stamp = stamp;
-        Version = version;
-        Value = value;
+        bool isDefault = effective < 0;
+        steps[^1] = new EffectiveExplanationStep(SourceLevel.BuiltInDefault, null, EffectiveStepState.Declared, BuiltInDefault(context), isDefault);
+        return new EffectiveExplanation(Property, steps, isDefault ? _steps.Length : effective);
     }
 
-    /// <summary>Gets the presentation version the value was computed for.</summary>
-    public long Version { get; }
-
-    /// <summary>Gets the value.</summary>
-    public EffectiveValue<T> Value { get; }
-
-    /// <summary>Returns whether the value was computed for <paramref name="version"/> of the presentation of <paramref name="stamp"/>.</summary>
-    /// <param name="stamp">The version stamp of the element's presentation now.</param>
-    /// <param name="version">The current version.</param>
-    /// <returns><see langword="true"/> when the value is still valid.</returns>
-    internal bool IsCurrent(PresentationVersion stamp, long version)
+    private T BuiltInDefault(TContext context)
     {
-        return ReferenceEquals(_stamp, stamp) && Version == version;
+        return _builtInDefaultOf is null ? _builtInDefault : _builtInDefaultOf(context);
     }
 }
 
