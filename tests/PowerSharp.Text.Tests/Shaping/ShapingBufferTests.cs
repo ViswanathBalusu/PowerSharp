@@ -252,13 +252,33 @@ public sealed class ShapingBufferTests
     [Requirement("FR-LYT-141")]
     public void Mirroring_FaceWithRtlm_IsLeftToTheFeature()
     {
-        // A GSUB whose feature list has 'rtlm' (chapter 12 section 6.8): mirroring is the feature's job, so the glyphs stay.
+        // A GSUB with 'rtlm' in every language system (chapter 12 section 6.8): mirroring is the feature's job, so the glyphs stay.
+        // Its 'latn' script has only the 'TRK ' language system, so the item asks for Turkish.
+        byte[] gsub = LayoutTestData.LayoutTable([("rtlm", [])], []);
+        FontFace face = SyntheticFace(s_latin, gsub: gsub);
+
+        ShapedText shaped = Shape("(a]", face, TextDirection.RightToLeft, LanguageSystemTag.FromLanguage("tr"));
+        ShapedText common = Shape("(]", face, TextDirection.RightToLeft);
+
+        AssertGlyphs(shaped, 10, 6, 7);
+
+        // Only Common characters: no script tag, so the 'DFLT' script and its default language system, which has 'rtlm'.
+        AssertGlyphs(common, 10, 7);
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-141")]
+    [Requirement("FR-LYT-144")]
+    public void Mirroring_RtlmNotInTheChosenLanguageSystem_MirrorsTheCharacters()
+    {
+        // The 'latn' script of the GSUB has no default language system, so a Latin item without a language gets no feature and the
+        // characters are mirrored: '(' -> ')' (8), ']' -> '[' (9).
         byte[] gsub = LayoutTestData.LayoutTable([("rtlm", [])], []);
         FontFace face = SyntheticFace(s_latin, gsub: gsub);
 
         ShapedText shaped = Shape("(a]", face, TextDirection.RightToLeft);
 
-        AssertGlyphs(shaped, 10, 6, 7);
+        AssertGlyphs(shaped, 9, 6, 8);
     }
 
     [TestMethod]
@@ -269,7 +289,7 @@ public sealed class ShapingBufferTests
         string context = Text('x', 'y', 'A', 'b', CombiningGrave, CombiningAcute, 'e', CombiningAcute, 'z');
 
         // The item (A, b with grave and acute, e with acute) starts at 2 and ends at 8.
-        ShapedText shaped = TextShaper.Shared.Shape(context, 2, 6, new ShapingRequest(face, 12, TextDirection.LeftToRight, false));
+        ShapedText shaped = TextShaper.Shared.Shape(context, 2, 6, new ShapingRequest(face, 12, TextDirection.LeftToRight, ScriptTag.Unspecified, LanguageSystemTag.Default, false));
 
         AssertGlyphs(shaped, 1, 14, 15, 3, 2, 3);
         AssertClusters(shaped, 2, 3, 3, 3, 6, 6);
@@ -288,7 +308,7 @@ public sealed class ShapingBufferTests
         FontFace face = SyntheticFace(s_latin);
 
         ShapedText horizontal = Shape("Ae", face);
-        ShapedText vertical = TextShaper.Shared.Shape("Ae", 0, 2, new ShapingRequest(face, 12, TextDirection.LeftToRight, true));
+        ShapedText vertical = TextShaper.Shared.Shape("Ae", 0, 2, new ShapingRequest(face, 12, TextDirection.LeftToRight, ScriptTag.Unspecified, LanguageSystemTag.Default, true));
 
         GlyphPosition[] expected =
         [
@@ -327,7 +347,7 @@ public sealed class ShapingBufferTests
     {
         FontFace face = SyntheticFace(s_latin);
 
-        ShapedText shaped = TextShaper.Shared.Shape("abc", 3, 0, new ShapingRequest(face, 12, TextDirection.LeftToRight, false));
+        ShapedText shaped = TextShaper.Shared.Shape("abc", 3, 0, new ShapingRequest(face, 12, TextDirection.LeftToRight, ScriptTag.Unspecified, LanguageSystemTag.Default, false));
 
         Assert.AreEqual(0, shaped.GlyphCount);
         Assert.AreEqual(3, shaped.TextStart);
@@ -338,7 +358,7 @@ public sealed class ShapingBufferTests
     public void Shape_InvalidArguments_Throw()
     {
         FontFace face = SyntheticFace(s_latin);
-        var request = new ShapingRequest(face, 12, TextDirection.LeftToRight, false);
+        var request = new ShapingRequest(face, 12, TextDirection.LeftToRight, ScriptTag.Unspecified, LanguageSystemTag.Default, false);
 
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => TextShaper.Shared.Shape("abc", -1, 1, request));
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => TextShaper.Shared.Shape("abc", 2, 2, request));
@@ -397,9 +417,9 @@ public sealed class ShapingBufferTests
         Assert.AreEqual(added, buffer.Count);
     }
 
-    private static ShapedText Shape(string text, FontFace face, TextDirection direction = TextDirection.LeftToRight)
+    private static ShapedText Shape(string text, FontFace face, TextDirection direction = TextDirection.LeftToRight, LanguageSystemTag language = default)
     {
-        return TextShaper.Shared.Shape(text, 0, text.Length, new ShapingRequest(face, 12, direction, false));
+        return TextShaper.Shared.Shape(text, 0, text.Length, new ShapingRequest(face, 12, direction, ScriptTag.Unspecified, language, false));
     }
 
     private static string Text(params int[] codePoints)

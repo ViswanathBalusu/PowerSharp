@@ -19,6 +19,9 @@ public sealed partial class FontFace
     /// <summary>Gets the <c>GSUB</c> table, read on first use; <see langword="null"/> when the face has none or it is unusable (PS1202).</summary>
     internal GsubTable? Gsub => GetLayoutTables().Gsub;
 
+    /// <summary>Gets the <c>GPOS</c> table, read on first use; <see langword="null"/> when the face has none or it is unusable (PS1202).</summary>
+    internal GposTable? Gpos => GetLayoutTables().Gpos;
+
     /// <summary>
     /// Gets the advance of a glyph in font units, the value <see cref="GetGlyphMetrics"/> gives, without computing the glyph bounds when
     /// the face has <c>hmtx</c> (chapter 12 section 6.10.1, step 6: positioning starts from the <c>hmtx</c> or <c>vmtx</c> advances).
@@ -52,7 +55,10 @@ public sealed partial class FontFace
             tables = _layoutTables;
             if (tables is null)
             {
-                tables = new LayoutTables(GdefTable.Load(Checked(SfntTag.Gdef), _reporter), GsubTable.Load(Checked(SfntTag.Gsub), _reporter));
+                tables = new LayoutTables(
+                    GdefTable.Load(Checked(SfntTag.Gdef), _reporter),
+                    GsubTable.Load(Checked(SfntTag.Gsub), _reporter),
+                    GposTable.Load(Checked(SfntTag.Gpos), _reporter));
                 Volatile.Write(ref _layoutTables, tables);
             }
 
@@ -61,5 +67,5 @@ public sealed partial class FontFace
     }
 
     /// <summary>The OpenType layout tables of the face that shaping has read so far.</summary>
-    private sealed record LayoutTables(GdefTable? Gdef, GsubTable? Gsub);
+    private sealed record LayoutTables(GdefTable? Gdef, GsubTable? Gsub, GposTable? Gpos);
 }

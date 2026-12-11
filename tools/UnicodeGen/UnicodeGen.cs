@@ -14,7 +14,8 @@
 //   generate  (T12.07.02, T12.07.03, T12.07.04) Parse like parse, pack the properties of chapter 12 section 6.3 into
 //           multi-stage tries (TrieBuilder.cs, UnicodeTableGenerator.cs) and write them as C# sources: the full set to
 //           src/PowerSharp.Text/Unicode/Generated/, the core subset to src/PowerSharp.Primitives/Unicode/Generated/, and the
-//           expected values of the core sample to tests/PowerSharp.Primitives.Tests/Unicode/CoreUnicodeSample.g.cs. Files whose
+//           expected values of the core sample to tests/PowerSharp.Primitives.Tests/Unicode/CoreUnicodeSample.g.cs, and (T12.04.02) the
+//           OpenType language system tags of eng/opentype/ to src/PowerSharp.Text/Shaping/LanguageSystemTags.g.cs. Files whose
 //           content is unchanged are not rewritten and stale *.g.cs files of the two folders are removed. Fails when a set
 //           exceeds its NFR-LYT-011 budget.
 //           --check writes nothing and exits 1 when the committed files differ from a regeneration (CI).
@@ -40,6 +41,7 @@
 #:include UcdManifest.cs
 #:include TrieBuilder.cs
 #:include UnicodeTableGenerator.cs
+#:include OpenTypeTagsGen.cs
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -226,6 +228,7 @@ internal static class UnicodeGenTool
             }
 
             files.Add(UnicodeTableGenerator.EmitCoreSample(data, core));
+            files.Add(EmitLanguageSystemTags(root));
         }
         catch (InvalidDataException ex)
         {
@@ -311,6 +314,23 @@ internal static class UnicodeGenTool
 
         output.WriteLine(Invariant($"UnicodeGen: {files.Count} files generated, {changed} written, {stale.Count} removed."));
         return Success;
+    }
+
+    /// <summary>
+    /// Builds the OpenType language system tag table (T12.04.02, FR-LYT-144) from the committed registry extract and ISO 639 relations
+    /// of eng/opentype/; it is written and checked together with the Unicode tables.
+    /// </summary>
+    private static GeneratedFile EmitLanguageSystemTags(string root)
+    {
+        string Read(string relativePath)
+        {
+            string path = Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
+            return File.Exists(path) ? File.ReadAllText(path, Encoding.UTF8) : throw new InvalidDataException(relativePath + " does not exist");
+        }
+
+        List<LanguageSystemRow> registry = OpenTypeTagsGenerator.ParseRegistry(Read(OpenTypeTagsGenerator.RegistryPath));
+        Iso639Relations iso = OpenTypeTagsGenerator.ParseIso639(Read(OpenTypeTagsGenerator.Iso639Path));
+        return OpenTypeTagsGenerator.Emit(OpenTypeTagsGenerator.BuildMap(registry, iso), registry);
     }
 
     private static bool IsConsistent(UcdDataSet data, string root, TextWriter error)

@@ -52,6 +52,9 @@ internal struct GlyphInfo
 
     /// <summary>The Canonical_Combining_Class of <see cref="CodePoint"/>.</summary>
     public byte CombiningClass;
+
+    /// <summary>The feature mask (<see cref="FeaturePlan"/>): a lookup applies to the glyph when its mask shares a bit with this one.</summary>
+    public uint Mask;
 }
 
 /// <summary>

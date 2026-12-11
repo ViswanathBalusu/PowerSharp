@@ -21,9 +21,17 @@ public enum TextDirection
 /// <param name="Face">The font face. Every glyph of the result is a glyph of this face; characters it does not map become glyph 0 (font fallback happens before shaping, chapter 12 section 6.4).</param>
 /// <param name="EmSize">The font size in points, positive and finite. Positions are in font units whatever the size; the size is for size-dependent features (the kerning threshold of FR-LYT-145).</param>
 /// <param name="Direction">The direction of the item, from the parity of its bidi level.</param>
+/// <param name="Script">
+/// The script of the item, which chooses the OpenType script of the font (FR-LYT-144); <see cref="ScriptTag.Unspecified"/> takes the
+/// script of the first character of the item whose Script is not Common, Inherited or Unknown.
+/// </param>
+/// <param name="Language">
+/// The language of the item, which chooses the language system of the font (FR-LYT-144); <see cref="LanguageSystemTag.Default"/> uses
+/// the default language system of the script.
+/// </param>
 /// <param name="Vertical"><see langword="true"/> for vertical text: advances come from the vertical metrics (<c>vmtx</c> or its fallback).</param>
 /// <remarks>
-/// The script, language system, feature settings and variation coordinates of chapter 12 section 3.4 join the request with the
-/// stages that use them (T12.04.02, T12.04.06 and the variable-font support of section 4.13).
+/// The feature settings and variation coordinates of chapter 12 section 3.4 join the request with the stages that use them (T12.04.06
+/// and the variable-font support of section 4.13).
 /// </remarks>
-public readonly record struct ShapingRequest(FontFace Face, float EmSize, TextDirection Direction, bool Vertical);
+public readonly record struct ShapingRequest(FontFace Face, float EmSize, TextDirection Direction, ScriptTag Script, LanguageSystemTag Language, bool Vertical);

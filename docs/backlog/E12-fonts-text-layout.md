@@ -378,7 +378,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.04.02 — Script, language and feature selection
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.04.01
 - Spec: FR-LYT-144, FR-LYT-145

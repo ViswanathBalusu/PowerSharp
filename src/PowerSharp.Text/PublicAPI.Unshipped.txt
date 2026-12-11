@@ -314,7 +314,6 @@ PowerSharp.Text.Shaping.ShapedText.Positions.get -> System.ReadOnlySpan<PowerSha
 PowerSharp.Text.Shaping.ShapedText.TextLength.get -> int
 PowerSharp.Text.Shaping.ShapedText.TextStart.get -> int
 PowerSharp.Text.Shaping.ShapingRequest
-PowerSharp.Text.Shaping.ShapingRequest.Deconstruct(out PowerSharp.Text.Fonts.FontFace! Face, out float EmSize, out PowerSharp.Text.Shaping.TextDirection Direction, out bool Vertical) -> void
 PowerSharp.Text.Shaping.ShapingRequest.Direction.get -> PowerSharp.Text.Shaping.TextDirection
 PowerSharp.Text.Shaping.ShapingRequest.Direction.init -> void
 PowerSharp.Text.Shaping.ShapingRequest.EmSize.get -> float
@@ -323,7 +322,6 @@ PowerSharp.Text.Shaping.ShapingRequest.Equals(PowerSharp.Text.Shaping.ShapingReq
 PowerSharp.Text.Shaping.ShapingRequest.Face.get -> PowerSharp.Text.Fonts.FontFace!
 PowerSharp.Text.Shaping.ShapingRequest.Face.init -> void
 PowerSharp.Text.Shaping.ShapingRequest.ShapingRequest() -> void
-PowerSharp.Text.Shaping.ShapingRequest.ShapingRequest(PowerSharp.Text.Fonts.FontFace! Face, float EmSize, PowerSharp.Text.Shaping.TextDirection Direction, bool Vertical) -> void
 PowerSharp.Text.Shaping.ShapingRequest.Vertical.get -> bool
 PowerSharp.Text.Shaping.ShapingRequest.Vertical.init -> void
 PowerSharp.Text.Shaping.TextDirection
@@ -439,3 +437,38 @@ PowerSharp.Text.Fonts.FontTolerance
 PowerSharp.Text.Fonts.FontTolerance.Embedded = 1 -> PowerSharp.Text.Fonts.FontTolerance
 PowerSharp.Text.Fonts.FontTolerance.Tolerant = 0 -> PowerSharp.Text.Fonts.FontTolerance
 static PowerSharp.Text.Fonts.FontFace.LoadCff(System.ReadOnlyMemory<byte> cff, PowerSharp.Text.Fonts.FontLoadOptions? options = null) -> PowerSharp.Text.Fonts.FontFace!
+PowerSharp.Text.Shaping.ShapingRequest.Deconstruct(out PowerSharp.Text.Fonts.FontFace! Face, out float EmSize, out PowerSharp.Text.Shaping.TextDirection Direction, out PowerSharp.Text.Shaping.ScriptTag Script, out PowerSharp.Text.Shaping.LanguageSystemTag Language, out bool Vertical) -> void
+PowerSharp.Text.Shaping.ShapingRequest.ShapingRequest(PowerSharp.Text.Fonts.FontFace! Face, float EmSize, PowerSharp.Text.Shaping.TextDirection Direction, PowerSharp.Text.Shaping.ScriptTag Script, PowerSharp.Text.Shaping.LanguageSystemTag Language, bool Vertical) -> void
+PowerSharp.Text.Shaping.ShapingRequest.Script.get -> PowerSharp.Text.Shaping.ScriptTag
+PowerSharp.Text.Shaping.ShapingRequest.Script.init -> void
+PowerSharp.Text.Shaping.ShapingRequest.Language.get -> PowerSharp.Text.Shaping.LanguageSystemTag
+PowerSharp.Text.Shaping.ShapingRequest.Language.init -> void
+PowerSharp.Text.Shaping.ScriptTag
+PowerSharp.Text.Shaping.ScriptTag.ScriptTag() -> void
+PowerSharp.Text.Shaping.ScriptTag.Code.get -> string?
+PowerSharp.Text.Shaping.ScriptTag.IsUnspecified.get -> bool
+PowerSharp.Text.Shaping.ScriptTag.GetOpenTypeTags() -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Fonts.OpenTypeTag>!
+PowerSharp.Text.Shaping.ScriptTag.Equals(PowerSharp.Text.Shaping.ScriptTag other) -> bool
+override PowerSharp.Text.Shaping.ScriptTag.Equals(object? obj) -> bool
+override PowerSharp.Text.Shaping.ScriptTag.GetHashCode() -> int
+override PowerSharp.Text.Shaping.ScriptTag.ToString() -> string!
+static PowerSharp.Text.Shaping.ScriptTag.Unspecified.get -> PowerSharp.Text.Shaping.ScriptTag
+static PowerSharp.Text.Shaping.ScriptTag.FromScript(PowerSharp.Primitives.Unicode.UnicodeScript script) -> PowerSharp.Text.Shaping.ScriptTag
+static PowerSharp.Text.Shaping.ScriptTag.Parse(string! code) -> PowerSharp.Text.Shaping.ScriptTag
+static PowerSharp.Text.Shaping.ScriptTag.TryParse(string? code, out PowerSharp.Text.Shaping.ScriptTag tag) -> bool
+static PowerSharp.Text.Shaping.ScriptTag.operator ==(PowerSharp.Text.Shaping.ScriptTag left, PowerSharp.Text.Shaping.ScriptTag right) -> bool
+static PowerSharp.Text.Shaping.ScriptTag.operator !=(PowerSharp.Text.Shaping.ScriptTag left, PowerSharp.Text.Shaping.ScriptTag right) -> bool
+PowerSharp.Text.Shaping.LanguageSystemTag
+PowerSharp.Text.Shaping.LanguageSystemTag.LanguageSystemTag() -> void
+PowerSharp.Text.Shaping.LanguageSystemTag.Language.get -> string?
+PowerSharp.Text.Shaping.LanguageSystemTag.IsDefault.get -> bool
+PowerSharp.Text.Shaping.LanguageSystemTag.GetOpenTypeTags() -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Fonts.OpenTypeTag>!
+PowerSharp.Text.Shaping.LanguageSystemTag.Equals(PowerSharp.Text.Shaping.LanguageSystemTag other) -> bool
+override PowerSharp.Text.Shaping.LanguageSystemTag.Equals(object? obj) -> bool
+override PowerSharp.Text.Shaping.LanguageSystemTag.GetHashCode() -> int
+override PowerSharp.Text.Shaping.LanguageSystemTag.ToString() -> string!
+static PowerSharp.Text.Shaping.LanguageSystemTag.Default.get -> PowerSharp.Text.Shaping.LanguageSystemTag
+static PowerSharp.Text.Shaping.LanguageSystemTag.FromLanguage(string? language) -> PowerSharp.Text.Shaping.LanguageSystemTag
+static PowerSharp.Text.Shaping.LanguageSystemTag.FromOpenTypeTag(PowerSharp.Text.Fonts.OpenTypeTag tag) -> PowerSharp.Text.Shaping.LanguageSystemTag
+static PowerSharp.Text.Shaping.LanguageSystemTag.operator ==(PowerSharp.Text.Shaping.LanguageSystemTag left, PowerSharp.Text.Shaping.LanguageSystemTag right) -> bool
+static PowerSharp.Text.Shaping.LanguageSystemTag.operator !=(PowerSharp.Text.Shaping.LanguageSystemTag left, PowerSharp.Text.Shaping.LanguageSystemTag right) -> bool

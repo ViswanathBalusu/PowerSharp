@@ -1,7 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Text;
+using PowerSharp.Primitives.Unicode;
 using PowerSharp.Text.Fonts;
+using PowerSharp.Text.Unicode;
 
 namespace PowerSharp.Text.Shaping;
 
@@ -17,8 +20,8 @@ namespace PowerSharp.Text.Shaping;
 /// <list type="number">
 /// <item><description>Normalize: each grapheme cluster is decomposed canonically and recomposed as far as the face maps the composites.</description></item>
 /// <item><description>Map characters to glyphs with the <c>cmap</c>, variation sequences through its format 14 subtable.</description></item>
-/// <item><description>Mirror: in a right-to-left item, mirrored characters take the glyph of their Bidi_Mirroring_Glyph unless the face has <c>rtlm</c>.</description></item>
-/// <item><description>Script-shaper preprocessing, GSUB features and GPOS features: added by the stages that implement them (T12.04.02 onward).</description></item>
+/// <item><description>Mirror: in a right-to-left item, mirrored characters take the glyph of their Bidi_Mirroring_Glyph unless the feature plan has the face's <c>rtlm</c>, which then gets them.</description></item>
+/// <item><description>Script-shaper preprocessing, GSUB features and GPOS features: the <see cref="FeaturePlan"/> of the item chooses the language system of the font for the request's script and language and collects the lookups of each stage; the stages that apply them follow (T12.04.03 onward).</description></item>
 /// <item><description>Position: every glyph starts with its <c>hmtx</c> advance, or for vertical text its <c>vmtx</c> advance height downwards.</description></item>
 /// <item><description>Finish: the clusters are made monotonic, and the glyphs are put in visual order.</description></item>
 /// </list>
@@ -69,11 +72,21 @@ public sealed class TextShaper
         if (length > 0)
         {
             // Stage 1. The buffer limit cannot be reached here: canonical decomposition at most quadruples the text.
-            NormalizationStage.Run(buffer, face, context.Slice(start, length), start);
+            ReadOnlySpan<char> item = context.Slice(start, length);
+            NormalizationStage.Run(buffer, face, item, start);
+
+            // The features of the item (FR-LYT-144, FR-LYT-145); every glyph starts with the global mask.
+            ScriptTag script = request.Script.IsUnspecified ? DetectScript(item) : request.Script;
+            var plan = FeaturePlan.CreateDefault(face, script, request.Language, request.Direction, request.Vertical);
 
             // Stages 2 and 3.
             MappingStage.Map(buffer, face);
-            MappingStage.Mirror(buffer, face, MappingStage.HasMirroringFeature(face));
+            foreach (ref GlyphInfo info in buffer.Info)
+            {
+                info.Mask = FeaturePlan.GlobalMask;
+            }
+
+            MappingStage.Mirror(buffer, face, plan.GetMask(FeatureTags.Rtlm));
 
             // Stage 6, before any positioning feature: the default advances.
             SetDefaultAdvances(buffer, face);
@@ -85,6 +98,23 @@ public sealed class TextShaper
         return buffer.ToShapedText(face);
     }
 #pragma warning restore CA1822
+
+    /// <summary>Gets the script of the first character of a text whose Script is not Common, Inherited or Unknown; Common when there is none.</summary>
+    /// <param name="text">The text of the item.</param>
+    /// <returns>The script.</returns>
+    internal static ScriptTag DetectScript(ReadOnlySpan<char> text)
+    {
+        foreach (Rune rune in text.EnumerateRunes())
+        {
+            UcdScript script = UnicodeData.GetScript(rune.Value);
+            if (script is not (UcdScript.Common or UcdScript.Inherited or UcdScript.Unknown))
+            {
+                return ScriptTag.FromScript((UnicodeScript)(byte)script);
+            }
+        }
+
+        return ScriptTag.FromScript(UnicodeScript.Common);
+    }
 
     private static void SetDefaultAdvances(ShapingBuffer buffer, FontFace face)
     {

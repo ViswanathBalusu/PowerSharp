@@ -14,9 +14,6 @@ namespace PowerSharp.Text.Shaping;
 /// </summary>
 internal static class MappingStage
 {
-    /// <summary>The feature tag <c>rtlm</c>.</summary>
-    private const uint RtlmTag = 0x72746C6D;
-
     /// <summary>Maps every character of the buffer to a glyph and sets the glyph properties.</summary>
     /// <param name="buffer">The buffer, filled by the normalization stage.</param>
     /// <param name="face">The face.</param>
@@ -76,19 +73,20 @@ internal static class MappingStage
     }
 
     /// <summary>
-    /// Mirrors the characters of a right-to-left item (chapter 12 sections 6.8 and 6.10.1, step 3): a character with a
-    /// Bidi_Mirroring_Glyph takes the glyph of that character when the face maps it. A face with an <c>rtlm</c> feature mirrors through
-    /// that feature instead, which the substitution stage applies to right-to-left items, so nothing changes here.
+    /// Mirrors the characters of a right-to-left item (chapter 12 sections 6.8 and 6.10.1, step 3). When the feature plan of the item
+    /// has the face's <c>rtlm</c> feature, mirroring is that feature's job: every Bidi_Mirrored character gets the <c>rtlm</c> mask, so
+    /// the substitution stage applies the feature to it, and its glyph stays. Otherwise a character with a Bidi_Mirroring_Glyph takes the
+    /// glyph of that character when the face maps it.
     /// </summary>
     /// <param name="buffer">The mapped buffer.</param>
     /// <param name="face">The face.</param>
-    /// <param name="faceMirrors"><see langword="true"/> when the face has an <c>rtlm</c> feature.</param>
+    /// <param name="rtlmMask">The mask of <c>rtlm</c> in the item's feature plan (<see cref="FeaturePlan.GetMask"/>); 0 when the face has no <c>rtlm</c> for the item.</param>
     /// <remarks>A glyph chosen by a variation sequence is the font's explicit choice and is kept; a mirror image the face does not map leaves the glyph unchanged.</remarks>
-    public static void Mirror(ShapingBuffer buffer, FontFace face, bool faceMirrors)
+    public static void Mirror(ShapingBuffer buffer, FontFace face, uint rtlmMask)
     {
         ArgumentNullException.ThrowIfNull(buffer);
         ArgumentNullException.ThrowIfNull(face);
-        if (buffer.Direction != TextDirection.RightToLeft || faceMirrors)
+        if (buffer.Direction != TextDirection.RightToLeft)
         {
             return;
         }
@@ -97,9 +95,18 @@ internal static class MappingStage
         bool hasGlyphClasses = gdef?.GlyphClasses is not null;
         foreach (ref GlyphInfo info in buffer.Info)
         {
-            if ((info.Properties & GlyphProperties.VariationSequence) != 0
-                || !UnicodeTables.IsBidiMirrored(info.CodePoint)
-                || !UnicodeTables.TryGetBidiMirroringGlyph(info.CodePoint, out int mirrored)
+            if ((info.Properties & GlyphProperties.VariationSequence) != 0 || !UnicodeTables.IsBidiMirrored(info.CodePoint))
+            {
+                continue;
+            }
+
+            if (rtlmMask != 0)
+            {
+                info.Mask |= rtlmMask;
+                continue;
+            }
+
+            if (!UnicodeTables.TryGetBidiMirroringGlyph(info.CodePoint, out int mirrored)
                 || !face.TryGetGlyph(mirrored, out ushort glyph))
             {
                 continue;
@@ -112,28 +119,6 @@ internal static class MappingStage
         }
     }
 
-    /// <summary>Tells whether a face has an <c>rtlm</c> (right-to-left mirrored forms) feature in its <c>GSUB</c> feature list.</summary>
-    /// <param name="face">The face.</param>
-    /// <returns><see langword="true"/> when the feature list has an <c>rtlm</c> record.</returns>
-    public static bool HasMirroringFeature(FontFace face)
-    {
-        ArgumentNullException.ThrowIfNull(face);
-        if (face.Gsub is not { } gsub)
-        {
-            return false;
-        }
-
-        FeatureList features = gsub.Features;
-        for (int i = 0; i < features.Count; i++)
-        {
-            if (features.GetTag(i) == RtlmTag)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
 
     /// <summary>Tells whether a code point has the Unicode property Variation_Selector.</summary>
     /// <param name="codePoint">The code point.</param>
