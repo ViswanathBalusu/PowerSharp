@@ -876,7 +876,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.12.02 — Crop, orientation, rotation and flips
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T14.12.01
 - Spec: FR-IMG-583

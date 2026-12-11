@@ -239,3 +239,29 @@ PowerSharp.Imaging.Processing.ColorVisionSimulator
 static PowerSharp.Imaging.Processing.ColorVisionSimulator.SimulateColor(PowerSharp.Primitives.Colors.Rgba32 color, PowerSharp.Imaging.Processing.ColorVisionKind kind, double severity = 1) -> PowerSharp.Primitives.Colors.Rgba32
 static PowerSharp.Imaging.Processing.ColorVisionSimulator.SimulateColorVision(PowerSharp.Imaging.RasterImage! source, PowerSharp.Imaging.Processing.ColorVisionKind kind, double severity = 1, System.ReadOnlySpan<byte> palette = default(System.ReadOnlySpan<byte>)) -> PowerSharp.Imaging.RasterImage!
 static PowerSharp.Imaging.Processing.ColorVisionSimulator.SimulateRgba(System.ReadOnlySpan<byte> source, System.Span<byte> destination, PowerSharp.Imaging.Processing.ColorVisionKind kind, double severity = 1) -> void
+PowerSharp.Imaging.PixelRect
+PowerSharp.Imaging.PixelRect.Deconstruct(out int X, out int Y, out int Width, out int Height) -> void
+PowerSharp.Imaging.PixelRect.Equals(PowerSharp.Imaging.PixelRect other) -> bool
+PowerSharp.Imaging.PixelRect.Height.get -> int
+PowerSharp.Imaging.PixelRect.Height.init -> void
+PowerSharp.Imaging.PixelRect.PixelRect() -> void
+PowerSharp.Imaging.PixelRect.PixelRect(int X, int Y, int Width, int Height) -> void
+PowerSharp.Imaging.PixelRect.Width.get -> int
+PowerSharp.Imaging.PixelRect.Width.init -> void
+PowerSharp.Imaging.PixelRect.X.get -> int
+PowerSharp.Imaging.PixelRect.X.init -> void
+PowerSharp.Imaging.PixelRect.Y.get -> int
+PowerSharp.Imaging.PixelRect.Y.init -> void
+PowerSharp.Imaging.Processing.ImageGeometry
+override PowerSharp.Imaging.PixelRect.GetHashCode() -> int
+static PowerSharp.Imaging.PixelRect.operator !=(PowerSharp.Imaging.PixelRect left, PowerSharp.Imaging.PixelRect right) -> bool
+static PowerSharp.Imaging.PixelRect.operator ==(PowerSharp.Imaging.PixelRect left, PowerSharp.Imaging.PixelRect right) -> bool
+static PowerSharp.Imaging.Processing.ImageGeometry.Crop(PowerSharp.Imaging.RasterImage! source, PowerSharp.Imaging.PixelRect rect) -> PowerSharp.Imaging.RasterImage!
+static PowerSharp.Imaging.Processing.ImageGeometry.FlipHorizontal(PowerSharp.Imaging.RasterImage! source) -> PowerSharp.Imaging.RasterImage!
+static PowerSharp.Imaging.Processing.ImageGeometry.FlipVertical(PowerSharp.Imaging.RasterImage! source) -> PowerSharp.Imaging.RasterImage!
+static PowerSharp.Imaging.Processing.ImageGeometry.Orient(PowerSharp.Imaging.RasterImage! source, PowerSharp.Primitives.Imaging.ExifOrientation orientation) -> PowerSharp.Imaging.RasterImage!
+static PowerSharp.Imaging.Processing.ImageGeometry.Rotate180(PowerSharp.Imaging.RasterImage! source) -> PowerSharp.Imaging.RasterImage!
+static PowerSharp.Imaging.Processing.ImageGeometry.Rotate270(PowerSharp.Imaging.RasterImage! source) -> PowerSharp.Imaging.RasterImage!
+static PowerSharp.Imaging.Processing.ImageGeometry.Rotate90(PowerSharp.Imaging.RasterImage! source) -> PowerSharp.Imaging.RasterImage!
+~override PowerSharp.Imaging.PixelRect.Equals(object obj) -> bool
+~override PowerSharp.Imaging.PixelRect.ToString() -> string
