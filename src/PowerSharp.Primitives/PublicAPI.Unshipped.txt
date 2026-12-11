@@ -962,6 +962,138 @@ PowerSharp.Primitives.LengthUnit.Pica = 5 -> PowerSharp.Primitives.LengthUnit
 PowerSharp.Primitives.LengthUnit.Pixel = 10 -> PowerSharp.Primitives.LengthUnit
 PowerSharp.Primitives.LengthUnit.Point = 1 -> PowerSharp.Primitives.LengthUnit
 PowerSharp.Primitives.LengthUnit.Twip = 6 -> PowerSharp.Primitives.LengthUnit
+PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Limits.LimitId.Deconstruct(out string! Name) -> void
+PowerSharp.Primitives.Limits.LimitId.Equals(PowerSharp.Primitives.Limits.LimitId other) -> bool
+PowerSharp.Primitives.Limits.LimitId.LimitId() -> void
+PowerSharp.Primitives.Limits.LimitId.LimitId(string! Name) -> void
+PowerSharp.Primitives.Limits.LimitId.Name.get -> string!
+PowerSharp.Primitives.Limits.LimitId.Name.init -> void
+PowerSharp.Primitives.Limits.LimitIds
+PowerSharp.Primitives.Limits.ResourceLimits
+PowerSharp.Primitives.Limits.ResourceLimits.<Clone>$() -> PowerSharp.Primitives.Limits.ResourceLimits!
+PowerSharp.Primitives.Limits.ResourceLimits.Equals(PowerSharp.Primitives.Limits.ResourceLimits? other) -> bool
+PowerSharp.Primitives.Limits.ResourceLimits.Get(PowerSharp.Primitives.Limits.LimitId id) -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxAlternateContentDepth.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MaxAlternateContentDepth.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxBatchInputs.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxBatchInputs.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCfbDirectoryEntries.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCfbDirectoryEntries.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCfbStreamBytes.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCfbStreamBytes.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxChartDataPoints.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxChartDataPoints.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCommentsPerSlide.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCommentsPerSlide.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCompressionRatio.get -> double
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCompressionRatio.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCustomColors.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCustomColors.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCustomProperties.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCustomProperties.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCustomShows.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCustomShows.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCustomXmlPartBytes.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCustomXmlPartBytes.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCustomXmlParts.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCustomXmlParts.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxDuration.get -> System.TimeSpan?
+PowerSharp.Primitives.Limits.ResourceLimits.MaxDuration.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxEmbeddedPackageDepth.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MaxEmbeddedPackageDepth.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxEncryptionSpinCount.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxEncryptionSpinCount.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxEntryUncompressedBytes.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxEntryUncompressedBytes.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxExtensionsPerList.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxExtensionsPerList.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxExternalResourceBytes.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxExternalResourceBytes.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxExternalResources.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxExternalResources.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxExtraColorSchemes.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxExtraColorSchemes.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxFlatOpcBytes.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxFlatOpcBytes.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxFontBytes.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxFontBytes.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxFormatStylesPerList.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxFormatStylesPerList.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxFormulaDepth.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MaxFormulaDepth.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxGeometryGuides.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxGeometryGuides.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxGeometryPathCommands.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxGeometryPathCommands.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxGroupDepth.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MaxGroupDepth.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxImageDimension.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxImageDimension.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxImagePixels.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxImagePixels.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxInputBytes.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxInputBytes.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxLayoutsPerMaster.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxLayoutsPerMaster.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxMasters.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxMasters.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxMergeSources.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxMergeSources.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxMetafileNesting.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MaxMetafileNesting.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxMetafileRecords.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxMetafileRecords.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxPackageEntries.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxPackageEntries.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxPerSlideOutputs.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxPerSlideOutputs.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxPreservedBytesPerPart.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxPreservedBytesPerPart.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxRasterIslandPixels.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxRasterIslandPixels.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxRecordDepth.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MaxRecordDepth.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxRelationshipsPerPart.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxRelationshipsPerPart.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxRenderPixels.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxRenderPixels.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxScriptFontsPerCollection.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxScriptFontsPerCollection.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxSections.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxSections.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxShapesPerSlide.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxShapesPerSlide.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxSlides.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxSlides.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxSmartArtNodes.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxSmartArtNodes.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxSvgElements.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxSvgElements.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxTableCells.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxTableCells.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxTagsPerOwner.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxTagsPerOwner.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxTextLength.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxTextLength.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxTimingNodes.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxTimingNodes.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxTotalUncompressedBytes.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxTotalUncompressedBytes.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxXmlAttributeValueLength.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxXmlAttributeValueLength.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxXmlAttributesPerElement.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxXmlAttributesPerElement.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxXmlDepth.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MaxXmlDepth.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxXmlNameLength.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxXmlNameLength.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxXmlPartBytes.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxXmlPartBytes.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MemoryBudgetBytes.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MemoryBudgetBytes.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.ResourceLimits() -> void
+PowerSharp.Primitives.Limits.ResourceLimits.Validate() -> void
 PowerSharp.Primitives.OptionsBase
 PowerSharp.Primitives.OptionsBase.OptionsBase() -> void
 PowerSharp.Primitives.OptionsBase.OptionsBase(PowerSharp.Primitives.OptionsBase! original) -> void
@@ -1474,6 +1606,11 @@ override PowerSharp.Primitives.Imaging.SniffOptions.GetHashCode() -> int
 override PowerSharp.Primitives.Imaging.SniffOptions.ToString() -> string!
 override PowerSharp.Primitives.Length.GetHashCode() -> int
 override PowerSharp.Primitives.Length.ToString() -> string!
+override PowerSharp.Primitives.Limits.LimitId.GetHashCode() -> int
+override PowerSharp.Primitives.Limits.LimitId.ToString() -> string!
+override PowerSharp.Primitives.Limits.ResourceLimits.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Limits.ResourceLimits.GetHashCode() -> int
+override PowerSharp.Primitives.Limits.ResourceLimits.ToString() -> string!
 override PowerSharp.Primitives.OptionsBase.Equals(object? obj) -> bool
 override PowerSharp.Primitives.OptionsBase.GetHashCode() -> int
 override PowerSharp.Primitives.OptionsBase.ToString() -> string!
@@ -1776,6 +1913,11 @@ static PowerSharp.Primitives.Length.operator <=(PowerSharp.Primitives.Length lef
 static PowerSharp.Primitives.Length.operator ==(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length right) -> bool
 static PowerSharp.Primitives.Length.operator >(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length right) -> bool
 static PowerSharp.Primitives.Length.operator >=(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length right) -> bool
+static PowerSharp.Primitives.Limits.LimitId.operator !=(PowerSharp.Primitives.Limits.LimitId left, PowerSharp.Primitives.Limits.LimitId right) -> bool
+static PowerSharp.Primitives.Limits.LimitId.operator ==(PowerSharp.Primitives.Limits.LimitId left, PowerSharp.Primitives.Limits.LimitId right) -> bool
+static PowerSharp.Primitives.Limits.LimitIds.All.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Limits.LimitId>!
+static PowerSharp.Primitives.Limits.ResourceLimits.operator !=(PowerSharp.Primitives.Limits.ResourceLimits? left, PowerSharp.Primitives.Limits.ResourceLimits? right) -> bool
+static PowerSharp.Primitives.Limits.ResourceLimits.operator ==(PowerSharp.Primitives.Limits.ResourceLimits? left, PowerSharp.Primitives.Limits.ResourceLimits? right) -> bool
 static PowerSharp.Primitives.OptionsBase.RequireAtLeast(long value, long minimum, string! propertyName) -> void
 static PowerSharp.Primitives.OptionsBase.RequireNotNull(object? value, string! propertyName) -> void
 static PowerSharp.Primitives.OptionsBase.ThrowInvalid(string! propertyName, string! message) -> void
@@ -1893,6 +2035,65 @@ static readonly PowerSharp.Primitives.Geometry.Size2D.Zero -> PowerSharp.Primiti
 static readonly PowerSharp.Primitives.Length.MaxCoordinate -> PowerSharp.Primitives.Length
 static readonly PowerSharp.Primitives.Length.MinCoordinate -> PowerSharp.Primitives.Length
 static readonly PowerSharp.Primitives.Length.Zero -> PowerSharp.Primitives.Length
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxAlternateContentDepth -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxBatchInputs -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxCfbDirectoryEntries -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxCfbStreamBytes -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxChartDataPoints -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxCommentsPerSlide -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxCompressionRatio -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxCustomColors -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxCustomProperties -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxCustomShows -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxCustomXmlPartBytes -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxCustomXmlParts -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxDuration -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxEmbeddedPackageDepth -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxEncryptionSpinCount -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxEntryUncompressedBytes -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxExtensionsPerList -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxExternalResourceBytes -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxExternalResources -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxExtraColorSchemes -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxFlatOpcBytes -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxFontBytes -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxFormatStylesPerList -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxFormulaDepth -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxGeometryGuides -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxGeometryPathCommands -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxGroupDepth -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxImageDimension -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxImagePixels -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxInputBytes -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxLayoutsPerMaster -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxMasters -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxMergeSources -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxMetafileNesting -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxMetafileRecords -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxPackageEntries -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxPerSlideOutputs -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxPreservedBytesPerPart -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxRasterIslandPixels -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxRecordDepth -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxRelationshipsPerPart -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxRenderPixels -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxScriptFontsPerCollection -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxSections -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxShapesPerSlide -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxSlides -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxSmartArtNodes -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxSvgElements -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxTableCells -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxTagsPerOwner -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxTextLength -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxTimingNodes -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxTotalUncompressedBytes -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxXmlAttributeValueLength -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxXmlAttributesPerElement -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxXmlDepth -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxXmlNameLength -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxXmlPartBytes -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MemoryBudgetBytes -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Ratio.One -> PowerSharp.Primitives.Ratio
 static readonly PowerSharp.Primitives.Ratio.Zero -> PowerSharp.Primitives.Ratio
 virtual PowerSharp.Primitives.OptionsBase.EqualityContract.get -> System.Type!
@@ -1930,6 +2131,7 @@ virtual PowerSharp.Primitives.OptionsBase.PrintMembers(System.Text.StringBuilder
 ~override PowerSharp.Primitives.Geometry.Size2D.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Geometry.SizeF.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Length.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Limits.LimitId.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Progress.ProgressInfo.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Progress.ProgressInfo.ToString() -> string
 ~override PowerSharp.Primitives.Ratio.Equals(object obj) -> bool

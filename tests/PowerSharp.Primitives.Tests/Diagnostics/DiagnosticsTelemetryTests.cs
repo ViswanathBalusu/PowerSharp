@@ -231,7 +231,7 @@ public sealed class DiagnosticsTelemetryTests
         using (PowerSharpTelemetry.StartLoad())
         {
             Assert.Throws<PowerSharpException>(() =>
-                reporter.ReportAndThrow(s_clamped, new PowerSharpException("Failed."), arguments: [new("value", "1"), new("attribute", "a")]));
+                reporter.ReportAndThrow(s_clamped, new PowerSharpException(DiagnosticCode.Parse("PS0411"), "Failed."), arguments: [new("value", "1"), new("attribute", "a")]));
         }
 
         Assert.AreEqual("PS0411", Tags(spans.Single().Events.Single())["powersharp.diagnostic.code"]);
@@ -469,7 +469,7 @@ public sealed class DiagnosticsTelemetryTests
         {
             DiagnosticsTelemetry.RecordException(
                 activity,
-                new CorruptDocumentException("secret document text"),
+                new CorruptDocumentException(DiagnosticCode.Parse("PS0610"), "secret document text"),
                 DiagnosticCode.Parse("PS0411"));
         }
 
