@@ -378,7 +378,7 @@
 
 #### T04.05.03 — Booleans
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T04.05.01
 - Spec: FR-CORE-232..234
@@ -388,7 +388,7 @@
 
 #### T04.05.04 — Doubles and decimals
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T04.05.01
 - Spec: FR-CORE-237, FR-CORE-238
@@ -398,7 +398,7 @@
 
 #### T04.05.05 — Coordinates and universal measures
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T04.05.02, T04.01.02
 - Spec: FR-CORE-250..254, SR-CORE-040, SR-CORE-045
@@ -408,7 +408,7 @@
 
 #### T04.05.06 — Angles and percentages
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T04.05.02, T04.01.04, T04.01.05
 - Spec: FR-CORE-260, FR-CORE-261, FR-CORE-270..273, SR-CORE-041

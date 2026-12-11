@@ -325,7 +325,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.03.06 — Scripts, vertical orientation and East Asian width
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.07.04
 - Spec: FR-LYT-108, FR-LYT-110, FR-LYT-113
