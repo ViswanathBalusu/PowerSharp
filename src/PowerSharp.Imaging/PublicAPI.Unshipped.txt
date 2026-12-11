@@ -1,1 +1,65 @@
 #nullable enable
+PowerSharp.Imaging.ImageMetadata
+PowerSharp.Imaging.ImageMetadata.FrameDelays.get -> System.Collections.Generic.IReadOnlyList<System.TimeSpan>!
+PowerSharp.Imaging.ImageMetadata.FrameDelays.init -> void
+PowerSharp.Imaging.ImageMetadata.IccProfile.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Imaging.ImageMetadata.IccProfile.init -> void
+PowerSharp.Imaging.ImageMetadata.ImageMetadata() -> void
+PowerSharp.Imaging.ImageMetadata.LoopCount.get -> int
+PowerSharp.Imaging.ImageMetadata.LoopCount.init -> void
+PowerSharp.Imaging.ImageMetadata.Orientation.get -> PowerSharp.Primitives.Imaging.ExifOrientation
+PowerSharp.Imaging.ImageMetadata.Orientation.init -> void
+PowerSharp.Imaging.ImageMetadata.TextEntries.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Imaging.ImageTextEntry!>!
+PowerSharp.Imaging.ImageMetadata.TextEntries.init -> void
+PowerSharp.Imaging.ImageTextEntry
+PowerSharp.Imaging.ImageTextEntry.<Clone>$() -> PowerSharp.Imaging.ImageTextEntry!
+PowerSharp.Imaging.ImageTextEntry.Deconstruct(out string! Keyword, out string! Text, out string? Language) -> void
+PowerSharp.Imaging.ImageTextEntry.Equals(PowerSharp.Imaging.ImageTextEntry? other) -> bool
+PowerSharp.Imaging.ImageTextEntry.ImageTextEntry(string! Keyword, string! Text, string? Language = null) -> void
+PowerSharp.Imaging.ImageTextEntry.Keyword.get -> string!
+PowerSharp.Imaging.ImageTextEntry.Keyword.init -> void
+PowerSharp.Imaging.ImageTextEntry.Language.get -> string?
+PowerSharp.Imaging.ImageTextEntry.Language.init -> void
+PowerSharp.Imaging.ImageTextEntry.Text.get -> string!
+PowerSharp.Imaging.ImageTextEntry.Text.init -> void
+PowerSharp.Imaging.PixelFormat
+PowerSharp.Imaging.PixelFormat.Bgra32Premultiplied = 8 -> PowerSharp.Imaging.PixelFormat
+PowerSharp.Imaging.PixelFormat.Cmyk32 = 9 -> PowerSharp.Imaging.PixelFormat
+PowerSharp.Imaging.PixelFormat.Gray16 = 1 -> PowerSharp.Imaging.PixelFormat
+PowerSharp.Imaging.PixelFormat.Gray8 = 0 -> PowerSharp.Imaging.PixelFormat
+PowerSharp.Imaging.PixelFormat.GrayAlpha16 = 2 -> PowerSharp.Imaging.PixelFormat
+PowerSharp.Imaging.PixelFormat.Indexed1 = 10 -> PowerSharp.Imaging.PixelFormat
+PowerSharp.Imaging.PixelFormat.Indexed2 = 11 -> PowerSharp.Imaging.PixelFormat
+PowerSharp.Imaging.PixelFormat.Indexed4 = 12 -> PowerSharp.Imaging.PixelFormat
+PowerSharp.Imaging.PixelFormat.Indexed8 = 13 -> PowerSharp.Imaging.PixelFormat
+PowerSharp.Imaging.PixelFormat.Rgb24 = 3 -> PowerSharp.Imaging.PixelFormat
+PowerSharp.Imaging.PixelFormat.Rgb48 = 4 -> PowerSharp.Imaging.PixelFormat
+PowerSharp.Imaging.PixelFormat.Rgba32 = 5 -> PowerSharp.Imaging.PixelFormat
+PowerSharp.Imaging.PixelFormat.Rgba32Premultiplied = 7 -> PowerSharp.Imaging.PixelFormat
+PowerSharp.Imaging.PixelFormat.Rgba64 = 6 -> PowerSharp.Imaging.PixelFormat
+PowerSharp.Imaging.PixelFormatExtensions
+PowerSharp.Imaging.RasterImage
+PowerSharp.Imaging.RasterImage.Dispose() -> void
+PowerSharp.Imaging.RasterImage.DpiX.get -> double
+PowerSharp.Imaging.RasterImage.DpiY.get -> double
+PowerSharp.Imaging.RasterImage.GetRowSpan(int y) -> System.Span<byte>
+PowerSharp.Imaging.RasterImage.Height.get -> int
+PowerSharp.Imaging.RasterImage.IsDisposed.get -> bool
+PowerSharp.Imaging.RasterImage.Metadata.get -> PowerSharp.Imaging.ImageMetadata!
+PowerSharp.Imaging.RasterImage.PixelFormat.get -> PowerSharp.Imaging.PixelFormat
+PowerSharp.Imaging.RasterImage.Profile.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Imaging.RasterImage.Stride.get -> int
+PowerSharp.Imaging.RasterImage.Width.get -> int
+const PowerSharp.Imaging.PixelFormatExtensions.StrideAlignment = 4 -> int
+override PowerSharp.Imaging.ImageTextEntry.Equals(object? obj) -> bool
+override PowerSharp.Imaging.ImageTextEntry.GetHashCode() -> int
+override PowerSharp.Imaging.ImageTextEntry.ToString() -> string!
+static PowerSharp.Imaging.ImageMetadata.Empty.get -> PowerSharp.Imaging.ImageMetadata!
+static PowerSharp.Imaging.ImageTextEntry.operator !=(PowerSharp.Imaging.ImageTextEntry? left, PowerSharp.Imaging.ImageTextEntry? right) -> bool
+static PowerSharp.Imaging.ImageTextEntry.operator ==(PowerSharp.Imaging.ImageTextEntry? left, PowerSharp.Imaging.ImageTextEntry? right) -> bool
+static PowerSharp.Imaging.PixelFormatExtensions.GetBitsPerPixel(this PowerSharp.Imaging.PixelFormat format) -> int
+static PowerSharp.Imaging.PixelFormatExtensions.GetBytesPerPixel(this PowerSharp.Imaging.PixelFormat format) -> int
+static PowerSharp.Imaging.PixelFormatExtensions.GetRowBytes(this PowerSharp.Imaging.PixelFormat format, int width) -> long
+static PowerSharp.Imaging.PixelFormatExtensions.GetStride(this PowerSharp.Imaging.PixelFormat format, int width) -> long
+static PowerSharp.Imaging.RasterImage.Create(int width, int height, PowerSharp.Imaging.PixelFormat format) -> PowerSharp.Imaging.RasterImage!
+static PowerSharp.Imaging.RasterImage.Create(int width, int height, PowerSharp.Imaging.PixelFormat format, PowerSharp.Primitives.Limits.ResourceBudget! budget) -> PowerSharp.Imaging.RasterImage!

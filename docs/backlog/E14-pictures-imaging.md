@@ -131,7 +131,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.02.01 — RasterImage, pixel formats and pooled buffers
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-192, FR-IMG-195, IR-IMG-003
