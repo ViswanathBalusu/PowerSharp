@@ -495,7 +495,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.06.02 — CSS subset parser and cascade
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T14.06.01
 - Spec: FR-IMG-503, FR-IMG-510
