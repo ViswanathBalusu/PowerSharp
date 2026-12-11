@@ -1,0 +1,43 @@
+psdl-text 1
+page Slide 0 "fill-slivers"
+size 120 118
+background rgba(1 1 1 1)
+path1 = M 10.3 8 L 10.35 8 L 10.35 40 L 10.3 40 Z
+paint1 = Solid rgba(0.106 0.1648 0.4197 1)
+FillPath path1 paint1 NonZero
+path2 = M 23.3 8 L 23.4 8 L 23.4 40 L 23.3 40 Z
+FillPath path2 paint1 NonZero
+path3 = M 36.3 8 L 36.5 8 L 36.5 40 L 36.3 40 Z
+FillPath path3 paint1 NonZero
+path4 = M 49.3 8 L 49.6 8 L 49.6 40 L 49.3 40 Z
+FillPath path4 paint1 NonZero
+path5 = M 62.3 8 L 62.8 8 L 62.8 40 L 62.3 40 Z
+FillPath path5 paint1 NonZero
+path6 = M 75.3 8 L 76 8 L 76 40 L 75.3 40 Z
+FillPath path6 paint1 NonZero
+path7 = M 88.3 8 L 89.2 8 L 89.2 40 L 88.3 40 Z
+FillPath path7 paint1 NonZero
+path8 = M 101.3 8 L 102.29 8 L 102.29 40 L 101.3 40 Z
+FillPath path8 paint1 NonZero
+path9 = M 10 48.3 L 110 48.3 L 110 48.35 L 10 48.35 Z
+FillPath path9 paint1 NonZero
+path10 = M 10 53.3 L 110 53.3 L 110 53.4 L 10 53.4 Z
+FillPath path10 paint1 NonZero
+path11 = M 10 58.3 L 110 58.3 L 110 58.5 L 10 58.5 Z
+FillPath path11 paint1 NonZero
+path12 = M 10 63.3 L 110 63.3 L 110 63.6 L 10 63.6 Z
+FillPath path12 paint1 NonZero
+path13 = M 10 68.3 L 110 68.3 L 110 68.8 L 10 68.8 Z
+FillPath path13 paint1 NonZero
+path14 = M 10 73.3 L 110 73.3 L 110 74 L 10 74 Z
+FillPath path14 paint1 NonZero
+path15 = M 10 78.3 L 110 78.3 L 110 79.2 L 10 79.2 Z
+FillPath path15 paint1 NonZero
+path16 = M 10 83.3 L 110 83.3 L 110 84.29 L 10 84.29 Z
+FillPath path16 paint1 NonZero
+path17 = M 8 100 L 112 100 L 112 101 Z
+paint2 = Solid rgba(0.851 0.3882 0.1177 1)
+FillPath path17 paint2 NonZero
+path18 = M 8 108 L 112 108.4 L 8 108.2 Z
+paint3 = Solid rgba(0.055 0.5413 0.5413 1)
+FillPath path18 paint3 NonZero

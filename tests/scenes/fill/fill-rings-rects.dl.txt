@@ -1,0 +1,13 @@
+psdl-text 1
+page Slide 0 "fill-rings-rects"
+size 240 120
+background rgba(1 1 1 1)
+path1 = M 6 36 L 54 36 L 54 84 L 6 84 Z M 12 42 L 48 42 L 48 78 L 12 78 Z M 18 48 L 18 72 L 42 72 L 42 48 Z M 24 54 L 24 66 L 36 66 L 36 54 Z
+paint1 = Solid rgba(0.106 0.1648 0.4197 1)
+FillPath path1 paint1 NonZero
+path2 = M 66 36 L 114 36 L 114 84 L 66 84 Z M 72 42 L 108 42 L 108 78 L 72 78 Z M 78 48 L 78 72 L 102 72 L 102 48 Z M 84 54 L 84 66 L 96 66 L 96 54 Z
+FillPath path2 paint1 EvenOdd
+path3 = M 126 36 L 174 36 L 174 84 L 126 84 Z M 132 42 L 132 78 L 168 78 L 168 42 Z M 138 48 L 162 48 L 162 72 L 138 72 Z M 144 54 L 156 54 L 156 66 L 144 66 Z
+FillPath path3 paint1 NonZero
+path4 = M 186 36 L 234 36 L 234 84 L 186 84 Z M 192 42 L 192 78 L 228 78 L 228 42 Z M 198 48 L 222 48 L 222 72 L 198 72 Z M 204 54 L 216 54 L 216 66 L 204 66 Z
+FillPath path4 paint1 EvenOdd

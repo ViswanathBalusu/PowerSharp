@@ -1,0 +1,38 @@
+psdl-text 1
+page Slide 0 "fill-subpixel-vertical-edges"
+size 120 88
+background rgba(1 1 1 1)
+path1 = M 8 8 L 14 8 L 14 40 L 8 40 Z
+paint1 = Solid rgba(0.106 0.1648 0.4197 1)
+FillPath path1 paint1 NonZero
+path2 = M 8 48 L 14 48 L 14 80 L 8 80 Z
+paint2 = Solid rgba(0.851 0.3882 0.1177 1)
+FillPath path2 paint2 NonZero
+path3 = M 20.125 8 L 26.125 8 L 26.125 40 L 20.125 40 Z
+FillPath path3 paint1 NonZero
+path4 = M 20 48 L 26.125 48 L 26.125 80 L 20 80 Z
+FillPath path4 paint2 NonZero
+path5 = M 32.25 8 L 38.25 8 L 38.25 40 L 32.25 40 Z
+FillPath path5 paint1 NonZero
+path6 = M 32 48 L 38.25 48 L 38.25 80 L 32 80 Z
+FillPath path6 paint2 NonZero
+path7 = M 44.375 8 L 50.375 8 L 50.375 40 L 44.375 40 Z
+FillPath path7 paint1 NonZero
+path8 = M 44 48 L 50.375 48 L 50.375 80 L 44 80 Z
+FillPath path8 paint2 NonZero
+path9 = M 56.5 8 L 62.5 8 L 62.5 40 L 56.5 40 Z
+FillPath path9 paint1 NonZero
+path10 = M 56 48 L 62.5 48 L 62.5 80 L 56 80 Z
+FillPath path10 paint2 NonZero
+path11 = M 68.625 8 L 74.625 8 L 74.625 40 L 68.625 40 Z
+FillPath path11 paint1 NonZero
+path12 = M 68 48 L 74.625 48 L 74.625 80 L 68 80 Z
+FillPath path12 paint2 NonZero
+path13 = M 80.75 8 L 86.75 8 L 86.75 40 L 80.75 40 Z
+FillPath path13 paint1 NonZero
+path14 = M 80 48 L 86.75 48 L 86.75 80 L 80 80 Z
+FillPath path14 paint2 NonZero
+path15 = M 92.875 8 L 98.875 8 L 98.875 40 L 92.875 40 Z
+FillPath path15 paint1 NonZero
+path16 = M 92 48 L 98.875 48 L 98.875 80 L 92 80 Z
+FillPath path16 paint2 NonZero

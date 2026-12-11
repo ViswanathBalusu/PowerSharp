@@ -1,0 +1,21 @@
+psdl-text 1
+page Slide 0 "fill-near-vertical-edges"
+size 100 120
+background rgba(1 1 1 1)
+path1 = M 6.5 8 L 9.5 8 L 9.5 112 L 6.5 112 Z
+paint1 = Solid rgba(0.106 0.1648 0.4197 1)
+FillPath path1 paint1 NonZero
+path2 = M 17.5 8 L 20.5 8 L 20.5313 112 L 17.5313 112 Z
+FillPath path2 paint1 NonZero
+path3 = M 28.5 8 L 31.5 8 L 31.5625 112 L 28.5625 112 Z
+FillPath path3 paint1 NonZero
+path4 = M 39.5 8 L 42.5 8 L 42.625 112 L 39.625 112 Z
+FillPath path4 paint1 NonZero
+path5 = M 50.5 8 L 53.5 8 L 53.75 112 L 50.75 112 Z
+FillPath path5 paint1 NonZero
+path6 = M 61.5 8 L 64.5 8 L 65 112 L 62 112 Z
+FillPath path6 paint1 NonZero
+path7 = M 72.5 8 L 75.5 8 L 76.5 112 L 73.5 112 Z
+FillPath path7 paint1 NonZero
+path8 = M 83.5 8 L 86.5 8 L 88.5 112 L 85.5 112 Z
+FillPath path8 paint1 NonZero

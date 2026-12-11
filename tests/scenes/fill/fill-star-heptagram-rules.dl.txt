@@ -1,0 +1,9 @@
+psdl-text 1
+page Slide 0 "fill-star-heptagram-rules"
+size 240 120
+background rgba(1 1 1 1)
+path1 = M 60 8 L 82.562 106.8503 L 19.3447 27.5786 L 110.6963 71.571 L 9.3037 71.571 L 100.6553 27.5786 L 37.438 106.8503 Z
+paint1 = Solid rgba(0.106 0.1648 0.4197 1)
+FillPath path1 paint1 NonZero
+path2 = M 180 8 L 202.562 106.8503 L 139.3447 27.5786 L 230.6963 71.571 L 129.3037 71.571 L 220.6553 27.5786 L 157.438 106.8503 Z
+FillPath path2 paint1 EvenOdd

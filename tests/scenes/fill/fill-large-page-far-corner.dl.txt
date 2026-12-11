@@ -1,0 +1,50 @@
+psdl-text 1
+page Slide 0 "fill-large-page-far-corner"
+size 4032 4032
+background rgba(1 1 1 1)
+path1 = M 0 0 L 8 0 L 8 8 L 0 8 Z
+paint1 = Solid rgba(0.3333 0.3333 0.3333 1)
+FillPath path1 paint1 NonZero
+path2 = M 3984.125 3984.125 L 4024.125 3984.125 L 4024.125 4024.125 L 3984.125 4024.125 Z
+paint2 = Solid rgba(0.106 0.1648 0.4197 1)
+FillPath path2 paint2 NonZero
+path3 = M 3960 3940 L 3966 3940 L 3966 3960 L 3960 3960 Z
+paint3 = Solid rgba(0.851 0.3882 0.1177 1)
+FillPath path3 paint3 NonZero
+path4 = M 3968.125 3940.125 L 3974.125 3940.125 L 3974.125 3960.125 L 3968.125 3960.125 Z
+FillPath path4 paint3 NonZero
+path5 = M 3976.25 3940.25 L 3982.25 3940.25 L 3982.25 3960.25 L 3976.25 3960.25 Z
+FillPath path5 paint3 NonZero
+path6 = M 3984.375 3940.375 L 3990.375 3940.375 L 3990.375 3960.375 L 3984.375 3960.375 Z
+FillPath path6 paint3 NonZero
+path7 = M 3992.5 3940.5 L 3998.5 3940.5 L 3998.5 3960.5 L 3992.5 3960.5 Z
+FillPath path7 paint3 NonZero
+path8 = M 4000.625 3940.625 L 4006.625 3940.625 L 4006.625 3960.625 L 4000.625 3960.625 Z
+FillPath path8 paint3 NonZero
+path9 = M 4008.75 3940.75 L 4014.75 3940.75 L 4014.75 3960.75 L 4008.75 3960.75 Z
+FillPath path9 paint3 NonZero
+path10 = M 4016.875 3940.875 L 4022.875 3940.875 L 4022.875 3960.875 L 4016.875 3960.875 Z
+FillPath path10 paint3 NonZero
+path11 = M 4025.5 3950 L 4025.75 3950 L 4025.75 3980 L 4025.5 3980 Z
+FillPath path11 paint2 NonZero
+path12 = M 3990 4026.5 L 4020 4026.5 L 4020 4026.75 L 3990 4026.75 Z
+FillPath path12 paint2 NonZero
+path13 = M 4000.0625 4010 L 4031.875 4031.875 L 4010 4031.9375 Z
+paint4 = Solid rgba(0.055 0.5413 0.5413 1)
+FillPath path13 paint4 NonZero
+path14 = M 4020.25 3944.25 L 4020.75 3944.25 L 4020.75 3944.75 L 4020.25 3944.75 Z
+FillPath path14 paint2 NonZero
+path15 = M 4022.25 3944.25 L 4022.5 3944.25 L 4022.5 3944.5 L 4022.25 3944.5 Z
+FillPath path15 paint2 NonZero
+path16 = M 4024.25 3944.25 L 4024.375 3944.25 L 4024.375 3944.375 L 4024.25 3944.375 Z
+FillPath path16 paint2 NonZero
+path17 = M 4026.25 3944.25 L 4027 3944.25 L 4027 3945 L 4026.25 3945 Z
+FillPath path17 paint2 NonZero
+PushTransform [1 0 0 1 4000 4000]
+  path18 = M 24.5 14.5 C 24.5 20.023 20.023 24.5 14.5 24.5 C 8.977 24.5 4.5 20.023 4.5 14.5 C 4.5 8.977 8.977 4.5 14.5 4.5 C 20.023 4.5 24.5 8.977 24.5 14.5 Z
+  FillPath path18 paint2 NonZero
+PopTransform
+PushTransform [0.25 0 0 0.25 4004 3996]
+  path19 = M 60 20 L 83.5115 92.3606 L 21.9578 47.6394 L 98.0422 47.6394 L 36.4885 92.3606 Z
+  FillPath path19 paint3 EvenOdd
+PopTransform

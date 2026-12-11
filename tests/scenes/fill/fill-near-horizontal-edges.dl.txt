@@ -1,0 +1,21 @@
+psdl-text 1
+page Slide 0 "fill-near-horizontal-edges"
+size 120 100
+background rgba(1 1 1 1)
+path1 = M 8 6.5 L 112 6.5 L 112 9.5 L 8 9.5 Z
+paint1 = Solid rgba(0.106 0.1648 0.4197 1)
+FillPath path1 paint1 NonZero
+path2 = M 8 17.5 L 112 17.5313 L 112 20.5313 L 8 20.5 Z
+FillPath path2 paint1 NonZero
+path3 = M 8 28.5 L 112 28.5625 L 112 31.5625 L 8 31.5 Z
+FillPath path3 paint1 NonZero
+path4 = M 8 39.5 L 112 39.625 L 112 42.625 L 8 42.5 Z
+FillPath path4 paint1 NonZero
+path5 = M 8 50.5 L 112 50.75 L 112 53.75 L 8 53.5 Z
+FillPath path5 paint1 NonZero
+path6 = M 8 61.5 L 112 62 L 112 65 L 8 64.5 Z
+FillPath path6 paint1 NonZero
+path7 = M 8 72.5 L 112 73.5 L 112 76.5 L 8 75.5 Z
+FillPath path7 paint1 NonZero
+path8 = M 8 83.5 L 112 85.5 L 112 88.5 L 8 86.5 Z
+FillPath path8 paint1 NonZero

@@ -1,0 +1,7 @@
+psdl-text 1
+page Slide 0 "fill-star-evenodd"
+size 120 120
+background rgba(1 1 1 1)
+path1 = M 60 8 L 90.565 102.0688 L 10.5452 43.9312 L 109.4548 43.9312 L 29.435 102.0688 Z
+paint1 = Solid rgba(0.106 0.1648 0.4197 1)
+FillPath path1 paint1 EvenOdd

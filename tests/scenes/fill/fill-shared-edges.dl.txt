@@ -1,0 +1,62 @@
+psdl-text 1
+page Slide 0 "fill-shared-edges"
+size 128 64
+background rgba(1 1 1 1)
+path1 = M 4 4 L 17.9 4 L 17.9 17.9 L 4 17.9 Z
+paint1 = Solid rgba(0.106 0.1648 0.4197 1)
+FillPath path1 paint1 NonZero
+path2 = M 4 17.9 L 17.9 17.9 L 17.9 31.8 L 4 31.8 Z
+FillPath path2 paint1 NonZero
+path3 = M 4 31.8 L 17.9 31.8 L 17.9 45.7 L 4 45.7 Z
+FillPath path3 paint1 NonZero
+path4 = M 4 45.7 L 17.9 45.7 L 17.9 59.6 L 4 59.6 Z
+FillPath path4 paint1 NonZero
+path5 = M 17.9 4 L 31.8 4 L 31.8 17.9 L 17.9 17.9 Z
+FillPath path5 paint1 NonZero
+path6 = M 17.9 17.9 L 31.8 17.9 L 31.8 31.8 L 17.9 31.8 Z
+FillPath path6 paint1 NonZero
+path7 = M 17.9 31.8 L 31.8 31.8 L 31.8 45.7 L 17.9 45.7 Z
+FillPath path7 paint1 NonZero
+path8 = M 17.9 45.7 L 31.8 45.7 L 31.8 59.6 L 17.9 59.6 Z
+FillPath path8 paint1 NonZero
+path9 = M 31.8 4 L 45.7 4 L 45.7 17.9 L 31.8 17.9 Z
+FillPath path9 paint1 NonZero
+path10 = M 31.8 17.9 L 45.7 17.9 L 45.7 31.8 L 31.8 31.8 Z
+FillPath path10 paint1 NonZero
+path11 = M 31.8 31.8 L 45.7 31.8 L 45.7 45.7 L 31.8 45.7 Z
+FillPath path11 paint1 NonZero
+path12 = M 31.8 45.7 L 45.7 45.7 L 45.7 59.6 L 31.8 59.6 Z
+FillPath path12 paint1 NonZero
+path13 = M 45.7 4 L 59.6 4 L 59.6 17.9 L 45.7 17.9 Z
+FillPath path13 paint1 NonZero
+path14 = M 45.7 17.9 L 59.6 17.9 L 59.6 31.8 L 45.7 31.8 Z
+FillPath path14 paint1 NonZero
+path15 = M 45.7 31.8 L 59.6 31.8 L 59.6 45.7 L 45.7 45.7 Z
+FillPath path15 paint1 NonZero
+path16 = M 45.7 45.7 L 59.6 45.7 L 59.6 59.6 L 45.7 59.6 Z
+FillPath path16 paint1 NonZero
+path17 = M 96.3 31.8 L 123.7913 35.4124 L 118.3618 48.8508 Z
+paint2 = Solid rgba(0.851 0.3882 0.1177 1)
+FillPath path17 paint2 NonZero
+path18 = M 96.3 31.8 L 118.3618 48.8508 L 106.9404 57.7742 Z
+FillPath path18 paint2 NonZero
+path19 = M 96.3 31.8 L 106.9404 57.7742 L 92.5876 59.7913 Z
+FillPath path19 paint2 NonZero
+path20 = M 96.3 31.8 L 92.5876 59.7913 L 79.1492 54.3618 Z
+FillPath path20 paint2 NonZero
+path21 = M 96.3 31.8 L 79.1492 54.3618 L 70.2258 42.9404 Z
+FillPath path21 paint2 NonZero
+path22 = M 96.3 31.8 L 70.2258 42.9404 L 68.2087 28.5876 Z
+FillPath path22 paint2 NonZero
+path23 = M 96.3 31.8 L 68.2087 28.5876 L 73.6382 15.1492 Z
+FillPath path23 paint2 NonZero
+path24 = M 96.3 31.8 L 73.6382 15.1492 L 85.0596 6.2258 Z
+FillPath path24 paint2 NonZero
+path25 = M 96.3 31.8 L 85.0596 6.2258 L 99.4124 4.2087 Z
+FillPath path25 paint2 NonZero
+path26 = M 96.3 31.8 L 99.4124 4.2087 L 112.8508 9.6382 Z
+FillPath path26 paint2 NonZero
+path27 = M 96.3 31.8 L 112.8508 9.6382 L 121.7742 21.0596 Z
+FillPath path27 paint2 NonZero
+path28 = M 96.3 31.8 L 121.7742 21.0596 L 123.7913 35.4124 Z
+FillPath path28 paint2 NonZero
