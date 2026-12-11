@@ -1,0 +1,142 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using PowerSharp.RichText;
+
+namespace PowerSharp.Equations;
+
+/// <summary>
+/// An argument of a structure: an ordered list of nodes with an optional size (<c>m:e</c>, <c>m:num</c>, <c>m:den</c>, <c>m:sub</c>,
+/// <c>m:sup</c>, <c>m:deg</c>, <c>m:lim</c>, <c>m:fName</c>, <c>CT_OMathArg</c> of ECMA-376-1 section 22.1.2.4; spec 19 section 3.3,
+/// FR-MTH-004, FR-MTH-005, FR-MTH-074).
+/// </summary>
+/// <remarks>
+/// <para>
+/// A structure owns exactly its arguments from its creation, never replaces them and never exposes a null one (spec 19 section
+/// 3.2 invariant 1); an argument may be empty. Its <see cref="Nodes"/> follow single ownership: adding a node that already has an
+/// owner throws <see cref="InvalidOperationException"/> naming it. Every call that changes the argument records one change and marks
+/// the text body that holds it layout-dirty (FR-MTH-010).
+/// </para>
+/// </remarks>
+public sealed class MathArgument : ModelNode
+{
+    /// <summary>The smallest value of <see cref="ArgumentSize"/> (<c>ST_Integer2</c>).</summary>
+    public const int MinimumArgumentSize = -2;
+
+    /// <summary>The largest value of <see cref="ArgumentSize"/> (<c>ST_Integer2</c>).</summary>
+    public const int MaximumArgumentSize = 2;
+
+    private readonly MathNodeList _nodes;
+    private int? _argumentSize;
+
+    /// <summary>Initializes a detached, empty argument that declares no size. Structures create their arguments with it.</summary>
+    internal MathArgument()
+    {
+        _nodes = new MathNodeList(this);
+    }
+
+    /// <summary>Gets the nodes of the argument in document order.</summary>
+    public IReadOnlyList<MathNode> Nodes => _nodes;
+
+    /// <summary>
+    /// Gets or sets the declared size of the argument (<c>m:argPr/m:argSz</c>), from -2 to 2: how many levels smaller or larger the
+    /// argument is set than its context. <see langword="null"/> declares none.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value is outside -2 to 2; nothing changes.</exception>
+    public int? ArgumentSize
+    {
+        get => _argumentSize;
+        set
+        {
+            if (value is { } size && (size < MinimumArgumentSize || size > MaximumArgumentSize))
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(value),
+                    size,
+                    "The size of a math argument (m:argSz) is " + MinimumArgumentSize + " to " + MaximumArgumentSize + ".");
+            }
+
+            _ = ModelProperty.Set(this, ref _argumentSize, value);
+        }
+    }
+
+    /// <inheritdoc/>
+    internal override string DiagnosticName => "MathArgument";
+
+    /// <summary>Appends a detached node.</summary>
+    /// <param name="node">The node; it must have no owner, for example because it was built or cloned.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// <paramref name="node"/> already has an owner (the message names it) or contains this argument. Nothing changes.
+    /// </exception>
+    public void Add(MathNode node)
+    {
+        _nodes.Add(node);
+    }
+
+    /// <summary>Inserts a detached node at <paramref name="index"/>; the nodes from that position on move one step back.</summary>
+    /// <param name="index">The position, from 0 to the number of nodes inclusive.</param>
+    /// <param name="node">The node; it must have no owner.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or greater than the number of nodes.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// <paramref name="node"/> already has an owner (the message names it) or contains this argument. Nothing changes.
+    /// </exception>
+    public void Insert(int index, MathNode node)
+    {
+        _nodes.Insert(index, node);
+    }
+
+    /// <summary>Removes the node at <paramref name="index"/>; it is detached and keeps its content.</summary>
+    /// <param name="index">The position of the node.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than the number of nodes.</exception>
+    public void RemoveAt(int index)
+    {
+        _nodes.RemoveAt(index);
+    }
+
+    /// <summary>Removes every node. Clearing an empty argument changes nothing.</summary>
+    public void Clear()
+    {
+        _nodes.Clear();
+    }
+
+    /// <summary>
+    /// Creates a detached deep copy of the argument: its size, a clone of every node and the preserved content (FR-MTH-009). The copy
+    /// has no owner; a structure's clone copies each of its arguments into the arguments of the new structure.
+    /// </summary>
+    /// <returns>The copy.</returns>
+    public MathArgument Clone()
+    {
+        var copy = new MathArgument();
+        copy.CopyFrom(this);
+        return copy;
+    }
+
+    /// <summary>
+    /// Copies the size, a clone of every node and the preserved content of <paramref name="source"/> into this argument. For the clone of
+    /// a structure, whose arguments are created with it: the argument must be empty and outside any presentation, so that nothing is recorded.
+    /// </summary>
+    /// <param name="source">The argument to copy.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">This argument is part of a presentation or holds nodes.</exception>
+    internal void CopyFrom(MathArgument source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        if (Presentation is not null || _nodes.Count > 0)
+        {
+            throw new InvalidOperationException("CopyFrom fills an empty argument outside any presentation; this one is part of one or holds nodes.");
+        }
+
+        _argumentSize = source._argumentSize;
+        _nodes.AppendClonesOf(source._nodes);
+        MathCloning.CopyPreserved(source, this);
+    }
+
+    /// <summary>Marks the text body that holds the argument layout-dirty before a change is recorded (FR-MTH-010).</summary>
+    internal override void BeforeChangeRecorded()
+    {
+        TextBody.MarkLayoutDirty(this);
+    }
+}

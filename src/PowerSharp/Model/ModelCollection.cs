@@ -144,6 +144,48 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
         stamp?.Record(ChangeKind.Insert, _owner, item, index);
     }
 
+    /// <summary>
+    /// Attaches detached items to the owner and inserts them, in order, at <paramref name="index"/> as one mutation: the version
+    /// increases once and observers see one <see cref="ChangeKind.Property"/> change of the owner (a change of its content, not one
+    /// insertion per item). Nothing changes when an item is refused.
+    /// </summary>
+    /// <param name="index">The position of the first item, from 0 to <see cref="Count"/> inclusive.</param>
+    /// <param name="items">The detached, distinct items; none may be <see langword="null"/>. An empty list changes nothing.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="items"/> or one of its items is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or greater than <see cref="Count"/>.</exception>
+    /// <exception cref="InvalidOperationException">An item is owned elsewhere (the message names the owner) or would form a cycle.</exception>
+    internal void AttachRangeAt(int index, IReadOnlyList<T> items)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _items.Count);
+        if (items.Count == 0)
+        {
+            return;
+        }
+
+        var stamp = PresentationVersion.Find(_owner);
+        using var mutation = MutationScope.Begin(stamp);
+        for (int i = 0; i < items.Count; i++)
+        {
+            T item = items[i] ?? throw new ArgumentNullException(nameof(items), "The list holds a null item at position " + i + ".");
+            item.ThrowIfCannotAttachTo(_owner);
+            OnAttaching(item);
+        }
+
+        for (int i = 0; i < items.Count; i++)
+        {
+            T item = items[i];
+            AttachItem(item);
+            _items.Insert(index + i, item);
+            OnAttached(item);
+            PreservedContent? preserved = PreservedOfOwner(out int childBase);
+            preserved?.OnChildInserted(childBase + index + i);
+        }
+
+        stamp?.Record(ChangeKind.Property, _owner, _owner as ModelNode);
+    }
+
     /// <summary>Removes <paramref name="item"/> and detaches it.</summary>
     /// <param name="item">The item.</param>
     /// <returns><see langword="true"/> when the item was removed; <see langword="false"/> when it is not in this collection.</returns>

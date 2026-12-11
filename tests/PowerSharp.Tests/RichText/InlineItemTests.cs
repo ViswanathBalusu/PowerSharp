@@ -295,7 +295,7 @@ public sealed class InlineItemTests
         var math = new MathItem(xml);
 
         Assert.AreSame(xml, math.Xml);
-        Assert.AreEqual("<a14:m><m:oMath/></a14:m>", math.Xml.Text);
+        Assert.AreEqual("<a14:m><m:oMath/></a14:m>", math.Xml!.Text);
         Assert.ThrowsExactly<ArgumentNullException>(() => new MathItem(null!));
         Assert.AreEqual("xml", Assert.ThrowsExactly<ArgumentException>(() => new MathItem(UnknownPayload())).ParamName);
         Assert.ThrowsExactly<ArgumentException>(() => new MathItem(PreservedPayload.CreateRecord(PreservedAnchor.BeforeChild(0), "RT_Math", [1])));

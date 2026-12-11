@@ -3676,3 +3676,39 @@ override PowerSharp.ExternalResourceInfo.GetHashCode() -> int
 override PowerSharp.ExternalResourceInfo.ToString() -> string!
 static PowerSharp.ExternalResourceInfo.operator !=(PowerSharp.ExternalResourceInfo? left, PowerSharp.ExternalResourceInfo? right) -> bool
 static PowerSharp.ExternalResourceInfo.operator ==(PowerSharp.ExternalResourceInfo? left, PowerSharp.ExternalResourceInfo? right) -> bool
+PowerSharp.Equations.MathArgument
+PowerSharp.Equations.MathArgument.Add(PowerSharp.Equations.MathNode! node) -> void
+PowerSharp.Equations.MathArgument.ArgumentSize.get -> int?
+PowerSharp.Equations.MathArgument.ArgumentSize.set -> void
+PowerSharp.Equations.MathArgument.Clear() -> void
+PowerSharp.Equations.MathArgument.Clone() -> PowerSharp.Equations.MathArgument!
+PowerSharp.Equations.MathArgument.Insert(int index, PowerSharp.Equations.MathNode! node) -> void
+PowerSharp.Equations.MathArgument.Nodes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Equations.MathNode!>!
+PowerSharp.Equations.MathArgument.RemoveAt(int index) -> void
+PowerSharp.Equations.MathContent
+PowerSharp.Equations.MathItem.Content.get -> PowerSharp.Equations.MathContent!
+PowerSharp.Equations.MathItem.IsDisplay.get -> bool
+PowerSharp.Equations.MathItem.SetContent(PowerSharp.Equations.MathContent! content) -> void
+PowerSharp.Equations.MathNode
+PowerSharp.Equations.MathParagraph
+PowerSharp.Equations.MathParagraph.AddZone(PowerSharp.Equations.MathZone! zone) -> void
+PowerSharp.Equations.MathParagraph.InsertZone(int index, PowerSharp.Equations.MathZone! zone) -> void
+PowerSharp.Equations.MathParagraph.Justification.get -> PowerSharp.Equations.MathJustification?
+PowerSharp.Equations.MathParagraph.Justification.set -> void
+PowerSharp.Equations.MathParagraph.MathParagraph() -> void
+PowerSharp.Equations.MathParagraph.RemoveZoneAt(int index) -> void
+PowerSharp.Equations.MathParagraph.Zones.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Equations.MathZone!>!
+PowerSharp.Equations.MathZone
+PowerSharp.Equations.MathZone.Add(PowerSharp.Equations.MathNode! node) -> void
+PowerSharp.Equations.MathZone.Clear() -> void
+PowerSharp.Equations.MathZone.Insert(int index, PowerSharp.Equations.MathNode! node) -> void
+PowerSharp.Equations.MathZone.Join(PowerSharp.Equations.MathZone! other) -> PowerSharp.Equations.MathZone!
+PowerSharp.Equations.MathZone.MathZone() -> void
+PowerSharp.Equations.MathZone.Nodes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Equations.MathNode!>!
+PowerSharp.Equations.MathZone.RemoveAt(int index) -> void
+abstract PowerSharp.Equations.MathContent.Clone() -> PowerSharp.Equations.MathContent!
+abstract PowerSharp.Equations.MathNode.Clone() -> PowerSharp.Equations.MathNode!
+const PowerSharp.Equations.MathArgument.MaximumArgumentSize = 2 -> int
+const PowerSharp.Equations.MathArgument.MinimumArgumentSize = -2 -> int
+override PowerSharp.Equations.MathParagraph.Clone() -> PowerSharp.Equations.MathParagraph!
+override PowerSharp.Equations.MathZone.Clone() -> PowerSharp.Equations.MathZone!
