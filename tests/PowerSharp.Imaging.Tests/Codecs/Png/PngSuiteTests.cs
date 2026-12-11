@@ -125,7 +125,7 @@ public sealed class PngSuiteTests
         byte[] file = s_files.Value[name];
         var sink = new CollectingDiagnosticsSink();
 
-        using var image = RasterImage.Decode(file, new DecodeOptions { Diagnostics = sink });
+        using var image = RasterImage.Decode(file, new DecodeOptions { Diagnostics = sink, ApplyPngGamma = false });
 
         Assert.AreEqual(expected.Width, image.Width, name);
         Assert.AreEqual(expected.Height, image.Height, name);
@@ -136,7 +136,7 @@ public sealed class PngSuiteTests
 
         // The stream overload reads the same bytes through another path.
         using var stream = new MemoryStream(file);
-        using var fromStream = RasterImage.Decode(stream);
+        using var fromStream = RasterImage.Decode(stream, new DecodeOptions { ApplyPngGamma = false });
         CollectionAssert.AreEqual(pixels, Pixels(fromStream), name);
     }
 
@@ -148,7 +148,7 @@ public sealed class PngSuiteTests
         GoldenImage expected = s_golden.Value.Images.Single(i => i.Name == name);
         var sink = new CollectingDiagnosticsSink();
 
-        using var image = RasterImage.Decode(s_files.Value[name], new DecodeOptions { Diagnostics = sink, PreferredFormat = expected.Canonical });
+        using var image = RasterImage.Decode(s_files.Value[name], new DecodeOptions { Diagnostics = sink, PreferredFormat = expected.Canonical, ApplyPngGamma = false });
 
         Assert.AreEqual(expected.Canonical, image.PixelFormat, name);
         Assert.AreEqual(expected.Sha256, Hash(Pixels(image)), name);
@@ -184,7 +184,7 @@ public sealed class PngSuiteTests
         GoldenImage expected = s_golden.Value.CrcDamaged.Single(i => i.Name == name);
         var sink = new CollectingDiagnosticsSink();
 
-        using var image = RasterImage.Decode(s_files.Value[name], new DecodeOptions { Diagnostics = sink, PreferredFormat = expected.Canonical });
+        using var image = RasterImage.Decode(s_files.Value[name], new DecodeOptions { Diagnostics = sink, PreferredFormat = expected.Canonical, ApplyPngGamma = false });
 
         string[] codes = [.. sink.Diagnostics.Select(static d => d.Code.Value)];
         CollectionAssert.AreEqual(s_ps1403, codes, name + ": " + Describe(sink));

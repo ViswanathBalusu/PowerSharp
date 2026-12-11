@@ -40,6 +40,7 @@ internal sealed class PngRowConverter : IDisposable
     private readonly int _keyBlue;
     private readonly ushort[]? _palette;
     private readonly bool _copiesRows;
+    private readonly PngColorTransform? _transform;
     private ushort[]? _wide;
 
     /// <summary>Initializes a converter for one image.</summary>
@@ -49,9 +50,20 @@ internal sealed class PngRowConverter : IDisposable
     /// <param name="paletteAlpha">The tRNS alpha of the first palette entries; empty when there is none.</param>
     /// <param name="key">The tRNS colour of a gray or RGB image, or <see langword="null"/>.</param>
     /// <param name="maxPixels">The most pixels that one call of <see cref="Convert"/> produces: the width of the decoded image.</param>
+    /// <param name="transform">
+    /// The change of colour that a colour chunk asks for (FR-IMG-218 to FR-IMG-220), applied to the samples after the unpacking and before
+    /// the packing; <see langword="null"/> for none. The indexed targets receive the indices as they are, so it does not apply to them.
+    /// </param>
     /// <exception cref="ArgumentException"><paramref name="target"/> cannot be produced from the image.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxPixels"/> is negative or too large for one buffer.</exception>
-    internal PngRowConverter(PngHeader header, PixelFormat target, ReadOnlySpan<byte> palette, ReadOnlySpan<byte> paletteAlpha, PngTransparentColor? key, int maxPixels)
+    internal PngRowConverter(
+        PngHeader header,
+        PixelFormat target,
+        ReadOnlySpan<byte> palette,
+        ReadOnlySpan<byte> paletteAlpha,
+        PngTransparentColor? key,
+        int maxPixels,
+        PngColorTransform? transform = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(maxPixels);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(maxPixels, Array.MaxLength / 4);
@@ -77,7 +89,8 @@ internal sealed class PngRowConverter : IDisposable
             _palette = BuildPalette(palette, paletteAlpha);
         }
 
-        _copiesRows = !_hasKey && NativeFormat(header) == target;
+        _transform = IsIndexed(target) ? null : transform;
+        _copiesRows = !_hasKey && _transform is null && NativeFormat(header) == target;
         if (!IsIndexed(target))
         {
             _wide = ArrayPool<ushort>.Shared.Rent(Math.Max(4, 4 * maxPixels));
@@ -156,6 +169,7 @@ internal sealed class PngRowConverter : IDisposable
         ushort[] buffer = _wide ?? throw new ObjectDisposedException(nameof(PngRowConverter));
         Span<ushort> wide = buffer.AsSpan(0, 4 * sampling.Count);
         Expand(scanline, sampling.First, sampling.Step, wide);
+        _transform?.Apply(wide);
         Pack(wide, row, sampling.Target, sampling.TargetStep);
     }
 
@@ -205,7 +219,10 @@ internal sealed class PngRowConverter : IDisposable
         };
     }
 
-    private static bool IsIndexed(PixelFormat format)
+    /// <summary>Tells whether a pixel format holds palette indices.</summary>
+    /// <param name="format">The pixel format.</param>
+    /// <returns><see langword="true"/> for <see cref="PixelFormat.Indexed1"/> to <see cref="PixelFormat.Indexed8"/>.</returns>
+    internal static bool IsIndexed(PixelFormat format)
     {
         return format is PixelFormat.Indexed1 or PixelFormat.Indexed2 or PixelFormat.Indexed4 or PixelFormat.Indexed8;
     }

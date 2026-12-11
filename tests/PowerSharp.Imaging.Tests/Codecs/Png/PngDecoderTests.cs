@@ -56,10 +56,10 @@ public sealed class PngDecoderTests
 
     [TestMethod]
     [Requirement("FR-IMG-190")]
-    public void CodecTable_DecodesPng()
+    public void CodecTable_DecodesAndEncodesPng()
     {
         Assert.IsTrue(ImageCodecs.CanDecode(ImageFormat.Png));
-        Assert.IsFalse(ImageCodecs.CanEncode(ImageFormat.Png));
+        Assert.IsTrue(ImageCodecs.CanEncode(ImageFormat.Png));
     }
 
     // ---- Colour types, bit depths and the nearest format (FR-IMG-211, FR-IMG-192, FR-IMG-225) ----

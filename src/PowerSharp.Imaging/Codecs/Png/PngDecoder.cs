@@ -2,6 +2,7 @@
 
 using System;
 using System.Buffers;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.IO.Compression;
@@ -16,7 +17,8 @@ namespace PowerSharp.Imaging.Codecs.Png;
 /// The PNG decoder (W3C PNG Third Edition; spec 14 section 4.11): reads the chunks with <see cref="PngChunkReader"/>, concatenates the
 /// IDAT chunks, inflates them with <see cref="ZLibStream"/> up to the size that IHDR implies, reverses the filters of every scanline,
 /// reassembles the Adam7 passes and scales the samples into the nearest <see cref="PixelFormat"/> (FR-IMG-211, FR-IMG-213..215,
-/// FR-IMG-225).
+/// FR-IMG-225), applies the colour chunks (<see cref="PngColorInfo"/>, FR-IMG-218..220), exposes the metadata
+/// (<see cref="PngMetadata"/>, FR-IMG-221, FR-IMG-222) and decodes the frames of an APNG (<see cref="ApngReader"/>, FR-IMG-223).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -35,8 +37,11 @@ namespace PowerSharp.Imaging.Codecs.Png;
 /// damage leaves no row, fails with <see cref="ImageDecodeException"/>.
 /// </para>
 /// <para>
-/// The colour chunks, metadata and APNG frames are read by T14.02.06; this decoder skips them. The decoder is stateless and safe to use
-/// from several threads at once (NFR-IMG-012).
+/// Frames: <see cref="DecodeOptions.FrameIndex"/> 0 (and −1) decodes the default image as stored. A higher index of an APNG decodes the
+/// canvas after that animation frame, in <see cref="PixelFormat.Rgba32"/> (<see cref="PixelFormat.Rgba64"/> for 16-bit images), with the
+/// dispose and blend operations of the frames before it applied (spec 14 section 6.4.5); it needs the whole canvas, so an image that
+/// <c>Clamp</c> would reduce is refused with PS1404 for such a frame. An index beyond the last frame (also for a still image) selects the
+/// last frame and reports PS1415. The decoder is stateless and safe to use from several threads at once (NFR-IMG-012).
 /// </para>
 /// </remarks>
 internal sealed class PngDecoder : IImageDecoder
@@ -104,26 +109,49 @@ internal sealed class PngDecoder : IImageDecoder
         request.CancellationToken.ThrowIfCancellationRequested();
         var reader = new PngChunkReader(data, request);
         PngHeader header = reader.Header;
+        var color = new PngColorInfo(request);
+        var metadata = new PngMetadata(request);
+        var animation = new ApngReader(request, header);
         byte[] compressed = ArrayPool<byte>.Shared.Rent(Math.Min(InitialBufferBytes, data.Length));
         int compressedLength = 0;
         try
         {
             // FR-IMG-213: the IDAT chunks are one zlib stream. The reader delivers only the consecutive run, the truncated tail of a
-            // cut file included; every other chunk is for T14.02.06.
+            // cut file included; the other chunks that it delivers say how to show the image.
             long imageDataEnd = 0;
+            bool imageDataSeen = false;
             while (reader.TryRead(out PngChunk chunk))
             {
-                if (chunk.Type == PngChunkType.Idat)
+                ReadOnlySpan<byte> bytes = reader.GetData(chunk);
+                switch (chunk.Type)
                 {
-                    ReadOnlySpan<byte> bytes = reader.GetData(chunk);
-                    if (bytes.Length > compressed.Length - compressedLength)
-                    {
-                        Grow(ref compressed, compressedLength, (long)compressedLength + bytes.Length);
-                    }
+                    case PngChunkType.Idat:
+                        if (bytes.Length > compressed.Length - compressedLength)
+                        {
+                            Grow(ref compressed, compressedLength, (long)compressedLength + bytes.Length);
+                        }
 
-                    bytes.CopyTo(compressed.AsSpan(compressedLength));
-                    compressedLength += bytes.Length;
-                    imageDataEnd = (long)chunk.DataOffset + chunk.Length;
+                        bytes.CopyTo(compressed.AsSpan(compressedLength));
+                        compressedLength += bytes.Length;
+                        imageDataEnd = (long)chunk.DataOffset + chunk.Length;
+                        imageDataSeen = true;
+                        break;
+                    case PngChunkType.Actl:
+                        animation.ReadControl(bytes, chunk.Offset, imageDataSeen);
+                        break;
+                    case PngChunkType.Fctl:
+                        animation.ReadFrameControl(bytes, chunk.Offset, imageDataSeen);
+                        break;
+                    case PngChunkType.Fdat:
+                        animation.ReadFrameData(chunk);
+                        break;
+                    default:
+                        if (!metadata.Read(chunk.Type, bytes, chunk.Offset))
+                        {
+                            _ = color.Read(chunk.Type, bytes, chunk.Offset);
+                        }
+
+                        break;
                 }
             }
 
@@ -135,29 +163,41 @@ internal sealed class PngDecoder : IImageDecoder
                     reader.EndOffset);
             }
 
+            animation.Complete();
             bool hasTransparency = reader.TransparentColor is not null || !reader.PaletteAlpha.IsEmpty;
-            PixelFormat format = ChooseFormat(header, hasTransparency, request);
-            DecodeSize size = request.CheckSize(ImageFormat.Png, header.Width, header.Height, format);
-            if (header.GetRowBytes(header.Width) >= Array.MaxLength)
+            int frameIndex = SelectFrame(request, animation);
+            bool isGray = header.ColorType is PngColorType.Grayscale or PngColorType.GrayscaleAlpha;
+            string? endReason = reader.End != PngReadEnd.Complete ? reader.EndReason ?? "The data ends before the IEND chunk." : null;
+            RasterImage image;
+            if (frameIndex == 0)
             {
-                request.FailUnsupported(ImageFormat.Png, "A scanline of the image is longer than one buffer can hold.", PngHeaderOffset);
+                PixelFormat format = ChooseFormat(header, hasTransparency, request);
+                DecodeSize size = request.CheckSize(ImageFormat.Png, header.Width, header.Height, format);
+                CheckRowLength(header, request);
+                PngColorTransform? transform = PngRowConverter.IsIndexed(format) ? null : color.CreateTransform(isGray);
+                var source = new PngPixelSource(header, reader.Palette.ToArray(), reader.PaletteAlpha.ToArray(), reader.TransparentColor, transform);
+                image = DecodeImageData(request, source, compressed, compressedLength, imageDataEnd, format, size, endReason, reader.EndOffset);
+            }
+            else
+            {
+                PixelFormat canvasFormat = header.BitDepth == 16 ? PixelFormat.Rgba64 : PixelFormat.Rgba32;
+                ReportUnmetPreference(request, canvasFormat);
+                CheckRowLength(header, request);
+                var source = new PngPixelSource(header, reader.Palette.ToArray(), reader.PaletteAlpha.ToArray(), reader.TransparentColor, color.CreateTransform(isGray));
+                image = DecodeAnimated(
+                    request,
+                    data,
+                    source,
+                    animation,
+                    frameIndex,
+                    new PngImageData(compressed, compressedLength, imageDataEnd),
+                    canvasFormat,
+                    endReason,
+                    reader.EndOffset);
             }
 
-            using var converter = new PngRowConverter(header, format, reader.Palette, reader.PaletteAlpha, reader.TransparentColor, size.Width);
-            using var context = new DecodeContext(request, ImageFormat.Png, size, format);
-            context.ExpectOutput(header.ImpliedDataLength);
-            using (var input = new MemoryStream(compressed, 0, compressedLength, writable: false))
-            using (var inflater = new ZLibStream(input, CompressionMode.Decompress))
-            {
-                DecodePasses(header, inflater, imageDataEnd, size.ReductionShift, converter, context);
-            }
-
-            if (reader.End != PngReadEnd.Complete)
-            {
-                context.Damaged(reader.EndReason ?? "The data ends before the IEND chunk.", reader.EndOffset);
-            }
-
-            return context.Finish();
+            Attach(image, request, metadata, color, animation);
+            return image;
         }
         finally
         {
@@ -182,11 +222,234 @@ internal sealed class PngDecoder : IImageDecoder
             return preferred;
         }
 
+        ReportPreference(request, preferred);
+        return nearest;
+    }
+
+    private static void ReportPreference(DecodeRequest request, PixelFormat preferred)
+    {
         request.Reporter.Report(
             DiagnosticDescriptors.ImageFeatureUnsupported,
             Location,
             deduplicationKey: string.Create(CultureInfo.InvariantCulture, $"preferred:{preferred}"));
-        return nearest;
+    }
+
+    // An animation frame is composed on a straight-alpha canvas of the format named; another preferred format is reported and not given.
+    private static void ReportUnmetPreference(DecodeRequest request, PixelFormat canvasFormat)
+    {
+        if (request.Options.PreferredFormat is { } preferred && preferred != canvasFormat)
+        {
+            ReportPreference(request, preferred);
+        }
+    }
+
+    private static void CheckRowLength(PngHeader header, DecodeRequest request)
+    {
+        if (header.GetRowBytes(header.Width) >= Array.MaxLength)
+        {
+            request.FailUnsupported(ImageFormat.Png, "A scanline of the image is longer than one buffer can hold.", PngHeaderOffset);
+        }
+    }
+
+    // The frame to decode: the requested one, or the last one when the request is beyond the frames (PS1415).
+    private static int SelectFrame(DecodeRequest request, ApngReader animation)
+    {
+        int requested = Math.Max(request.Options.FrameIndex, 0);
+        int count = animation.FrameCount;
+        if (requested < count)
+        {
+            return requested;
+        }
+
+        request.Reporter.Report(DiagnosticDescriptors.PictureValueClamped, Location, deduplicationKey: "frame");
+        return count - 1;
+    }
+
+    // Puts the resolution, the profile and the metadata of the file on the decoded image.
+    private static void Attach(RasterImage image, DecodeRequest request, PngMetadata metadata, PngColorInfo color, ApngReader animation)
+    {
+        if (metadata.DpiX is not null || metadata.DpiY is not null)
+        {
+            image.SetDpi(metadata.DpiX ?? double.NaN, metadata.DpiY ?? double.NaN);
+        }
+
+        if (request.Options.Color == ColorConversion.KeepProfile && !color.IccProfile.IsEmpty && !color.HasCicp)
+        {
+            image.SetProfile(color.IccProfile);
+        }
+
+        IReadOnlyList<TimeSpan> delays = animation.GetDelays();
+        if (metadata.TextEntries.Count == 0 && metadata.Orientation == ExifOrientation.Unspecified && color.IccProfile.IsEmpty && delays.Count == 0)
+        {
+            return;
+        }
+
+        image.SetMetadata(new ImageMetadata
+        {
+            Orientation = metadata.Orientation,
+            IccProfile = color.IccProfile,
+            TextEntries = [.. metadata.TextEntries],
+            FrameDelays = delays,
+            LoopCount = animation.IsAnimated ? animation.PlayCount : 0,
+        });
+    }
+
+    // Inflates, unfilters and converts the image data of one image (the default image or one frame) into a new image.
+    private static RasterImage DecodeImageData(
+        DecodeRequest request,
+        PngPixelSource source,
+        byte[] compressed,
+        int compressedLength,
+        long dataEnd,
+        PixelFormat format,
+        DecodeSize size,
+        string? endReason,
+        long? endOffset)
+    {
+        PngHeader header = source.Header;
+        using var converter = new PngRowConverter(header, format, source.Palette, source.PaletteAlpha, source.Key, size.Width, source.Transform);
+        using var context = new DecodeContext(request, ImageFormat.Png, size, format);
+        context.ExpectOutput(header.ImpliedDataLength);
+        using (var input = new MemoryStream(compressed, 0, compressedLength, writable: false))
+        using (var inflater = new ZLibStream(input, CompressionMode.Decompress))
+        {
+            DecodePasses(header, inflater, dataEnd, size.ReductionShift, converter, context);
+        }
+
+        if (endReason is not null)
+        {
+            context.Damaged(endReason, endOffset);
+        }
+
+        return context.Finish();
+    }
+
+    // Draws the animation frames up to the one requested onto a canvas, with the dispose and blend operations of each (spec 14 6.4.5).
+    private static RasterImage DecodeAnimated(
+        DecodeRequest request,
+        ReadOnlySpan<byte> file,
+        PngPixelSource source,
+        ApngReader animation,
+        int frameIndex,
+        PngImageData defaultImage,
+        PixelFormat canvasFormat,
+        string? endReason,
+        long? endOffset)
+    {
+        PngHeader header = source.Header;
+        DecodeSize size = request.CheckSize(ImageFormat.Png, header.Width, header.Height, canvasFormat);
+        if (size.IsReduced)
+        {
+            request.FailUnsupported(ImageFormat.Png, "A frame of an animation above the image limits cannot be decoded at a reduced size.", PngHeaderOffset);
+        }
+
+        using var context = new DecodeContext(request, ImageFormat.Png, size, canvasFormat);
+        RasterImage canvas = context.Image;
+        IReadOnlyList<ApngFrame> frames = animation.AnimationFrames;
+        int last = frameIndex - animation.FirstAnimationIndex;
+        ApngFrame? previous = null;
+        ApngRegionSnapshot? snapshot = null;
+        try
+        {
+            for (int index = 0; index <= last; index++)
+            {
+                ApngFrame frame = frames[index];
+                if (previous is not null)
+                {
+                    DisposeFrame(canvas, previous, snapshot);
+                    snapshot?.Dispose();
+                    snapshot = null;
+                }
+
+                if (frame.Dispose == ApngDispose.Previous && index < last)
+                {
+                    snapshot = new ApngRegionSnapshot(canvas, frame);
+                }
+
+                using RasterImage piece = DecodeFrame(request, file, source, frame, defaultImage, canvasFormat);
+                ApngCompositor.Draw(canvas, piece, frame);
+                previous = frame;
+                context.CheckCancellation();
+            }
+        }
+        finally
+        {
+            snapshot?.Dispose();
+        }
+
+        context.CompleteRows(context.Height);
+        if (endReason is not null)
+        {
+            context.Damaged(endReason, endOffset);
+        }
+
+        return context.Finish();
+    }
+
+    private static void DisposeFrame(RasterImage canvas, ApngFrame frame, ApngRegionSnapshot? snapshot)
+    {
+        switch (frame.Dispose)
+        {
+            case ApngDispose.Background:
+                ApngCompositor.Clear(canvas, frame);
+                break;
+            case ApngDispose.Previous:
+                // On the first frame the region held nothing, so restoring it clears it, which is what the specification asks for.
+                if (snapshot is not null)
+                {
+                    snapshot.Restore(canvas);
+                }
+                else
+                {
+                    ApngCompositor.Clear(canvas, frame);
+                }
+
+                break;
+            default:
+                break;
+        }
+    }
+
+    // Decodes the image data of one frame to a new image of the frame's size, in the format of the canvas.
+    private static RasterImage DecodeFrame(
+        DecodeRequest request,
+        ReadOnlySpan<byte> file,
+        PngPixelSource source,
+        ApngFrame frame,
+        PngImageData defaultImage,
+        PixelFormat canvasFormat)
+    {
+        PngHeader frameHeader = source.Header with { Width = frame.Width, Height = frame.Height };
+        PngPixelSource frameSource = source with { Header = frameHeader };
+        long bytes = (long)frame.Width * frame.Height * canvasFormat.GetBytesPerPixel();
+        var size = new DecodeSize(frame.Width, frame.Height, 0, bytes);
+        if (frame.UsesDefaultImage)
+        {
+            return DecodeImageData(request, frameSource, defaultImage.Bytes, defaultImage.Length, defaultImage.End, canvasFormat, size, null, null);
+        }
+
+        long total = 0;
+        foreach (ApngDataRun run in frame.Runs)
+        {
+            total += run.Length;
+        }
+
+        byte[] joined = ArrayPool<byte>.Shared.Rent((int)Math.Min(total, Array.MaxLength));
+        try
+        {
+            int length = 0;
+            foreach (ApngDataRun run in frame.Runs)
+            {
+                file.Slice(run.Offset, run.Length).CopyTo(joined.AsSpan(length));
+                length += run.Length;
+            }
+
+            return DecodeImageData(request, frameSource, joined, length, frame.DataEnd, canvasFormat, size, null, null);
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(joined);
+        }
     }
 
     // Inflates, unfilters and converts every scanline of every pass, and marks the rows that are complete.
@@ -334,4 +597,10 @@ internal sealed class PngDecoder : IImageDecoder
         ArrayPool<byte>.Shared.Return(buffer);
         buffer = larger;
     }
+
+    // What the row converter needs to turn the data of an image into pixels; copies of the PLTE and tRNS bytes, so that it outlives the reader.
+    private sealed record PngPixelSource(PngHeader Header, byte[] Palette, byte[] PaletteAlpha, PngTransparentColor? Key, PngColorTransform? Transform);
+
+    // The compressed bytes of the default image (the IDAT chunks), in a pooled buffer that the decode owns, and where they end in the file.
+    private readonly record struct PngImageData(byte[] Bytes, int Length, long End);
 }

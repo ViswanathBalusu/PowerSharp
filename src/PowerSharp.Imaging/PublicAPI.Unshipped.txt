@@ -181,3 +181,40 @@ static PowerSharp.Imaging.RasterImage.Decode(System.ReadOnlySpan<byte> data, Pow
 virtual PowerSharp.Imaging.EncoderOptions.EqualityContract.get -> System.Type!
 virtual PowerSharp.Imaging.EncoderOptions.Equals(PowerSharp.Imaging.EncoderOptions? other) -> bool
 virtual PowerSharp.Imaging.EncoderOptions.PrintMembers(System.Text.StringBuilder! builder) -> bool
+override PowerSharp.Imaging.PngEncoderOptions.<Clone>$() -> PowerSharp.Imaging.PngEncoderOptions!
+override PowerSharp.Imaging.PngEncoderOptions.Equals(object? obj) -> bool
+override PowerSharp.Imaging.PngEncoderOptions.GetHashCode() -> int
+override PowerSharp.Imaging.PngEncoderOptions.ToString() -> string!
+override sealed PowerSharp.Imaging.PngEncoderOptions.Equals(PowerSharp.Imaging.EncoderOptions? other) -> bool
+PowerSharp.Imaging.PngColorMode
+PowerSharp.Imaging.PngColorMode.Auto = 0 -> PowerSharp.Imaging.PngColorMode
+PowerSharp.Imaging.PngColorMode.Gray = 1 -> PowerSharp.Imaging.PngColorMode
+PowerSharp.Imaging.PngColorMode.GrayAlpha = 2 -> PowerSharp.Imaging.PngColorMode
+PowerSharp.Imaging.PngColorMode.Palette = 5 -> PowerSharp.Imaging.PngColorMode
+PowerSharp.Imaging.PngColorMode.Rgb = 3 -> PowerSharp.Imaging.PngColorMode
+PowerSharp.Imaging.PngColorMode.Rgba = 4 -> PowerSharp.Imaging.PngColorMode
+PowerSharp.Imaging.PngEncoderOptions
+PowerSharp.Imaging.PngEncoderOptions.BitDepth.get -> int
+PowerSharp.Imaging.PngEncoderOptions.BitDepth.init -> void
+PowerSharp.Imaging.PngEncoderOptions.ColorMode.get -> PowerSharp.Imaging.PngColorMode
+PowerSharp.Imaging.PngEncoderOptions.ColorMode.init -> void
+PowerSharp.Imaging.PngEncoderOptions.Deconstruct(out PowerSharp.Imaging.PngColorMode ColorMode, out int BitDepth, out System.IO.Compression.CompressionLevel Level, out PowerSharp.Imaging.PngFilterStrategy Filter, out bool WriteSrgbChunk, out double? Dpi) -> void
+PowerSharp.Imaging.PngEncoderOptions.Dpi.get -> double?
+PowerSharp.Imaging.PngEncoderOptions.Dpi.init -> void
+PowerSharp.Imaging.PngEncoderOptions.Equals(PowerSharp.Imaging.PngEncoderOptions? other) -> bool
+PowerSharp.Imaging.PngEncoderOptions.Filter.get -> PowerSharp.Imaging.PngFilterStrategy
+PowerSharp.Imaging.PngEncoderOptions.Filter.init -> void
+PowerSharp.Imaging.PngEncoderOptions.Level.get -> System.IO.Compression.CompressionLevel
+PowerSharp.Imaging.PngEncoderOptions.Level.init -> void
+PowerSharp.Imaging.PngEncoderOptions.PngEncoderOptions(PowerSharp.Imaging.PngColorMode ColorMode = PowerSharp.Imaging.PngColorMode.Auto, int BitDepth = 8, System.IO.Compression.CompressionLevel Level = System.IO.Compression.CompressionLevel.Optimal, PowerSharp.Imaging.PngFilterStrategy Filter = PowerSharp.Imaging.PngFilterStrategy.Adaptive, bool WriteSrgbChunk = true, double? Dpi = null) -> void
+PowerSharp.Imaging.PngEncoderOptions.WriteSrgbChunk.get -> bool
+PowerSharp.Imaging.PngEncoderOptions.WriteSrgbChunk.init -> void
+PowerSharp.Imaging.PngFilterStrategy
+PowerSharp.Imaging.PngFilterStrategy.Adaptive = 0 -> PowerSharp.Imaging.PngFilterStrategy
+PowerSharp.Imaging.PngFilterStrategy.Average = 4 -> PowerSharp.Imaging.PngFilterStrategy
+PowerSharp.Imaging.PngFilterStrategy.None = 1 -> PowerSharp.Imaging.PngFilterStrategy
+PowerSharp.Imaging.PngFilterStrategy.Paeth = 5 -> PowerSharp.Imaging.PngFilterStrategy
+PowerSharp.Imaging.PngFilterStrategy.Sub = 2 -> PowerSharp.Imaging.PngFilterStrategy
+PowerSharp.Imaging.PngFilterStrategy.Up = 3 -> PowerSharp.Imaging.PngFilterStrategy
+static PowerSharp.Imaging.PngEncoderOptions.operator !=(PowerSharp.Imaging.PngEncoderOptions? left, PowerSharp.Imaging.PngEncoderOptions? right) -> bool
+static PowerSharp.Imaging.PngEncoderOptions.operator ==(PowerSharp.Imaging.PngEncoderOptions? left, PowerSharp.Imaging.PngEncoderOptions? right) -> bool
