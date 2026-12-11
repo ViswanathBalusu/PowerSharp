@@ -224,7 +224,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.03.01 — JPEG marker parser and Huffman tables
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-250, FR-IMG-260..262
