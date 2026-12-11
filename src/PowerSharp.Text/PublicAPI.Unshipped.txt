@@ -472,3 +472,6 @@ static PowerSharp.Text.Shaping.LanguageSystemTag.FromLanguage(string? language) 
 static PowerSharp.Text.Shaping.LanguageSystemTag.FromOpenTypeTag(PowerSharp.Text.Fonts.OpenTypeTag tag) -> PowerSharp.Text.Shaping.LanguageSystemTag
 static PowerSharp.Text.Shaping.LanguageSystemTag.operator ==(PowerSharp.Text.Shaping.LanguageSystemTag left, PowerSharp.Text.Shaping.LanguageSystemTag right) -> bool
 static PowerSharp.Text.Shaping.LanguageSystemTag.operator !=(PowerSharp.Text.Shaping.LanguageSystemTag left, PowerSharp.Text.Shaping.LanguageSystemTag right) -> bool
+PowerSharp.Text.Embedding.MtxDecoder
+static PowerSharp.Text.Embedding.MtxDecoder.Decode(System.ReadOnlySpan<byte> mtx) -> byte[]!
+static PowerSharp.Text.Embedding.MtxDecoder.Decode(System.ReadOnlySpan<byte> mtx, PowerSharp.Primitives.Diagnostics.IDiagnosticsSink? diagnostics) -> byte[]!

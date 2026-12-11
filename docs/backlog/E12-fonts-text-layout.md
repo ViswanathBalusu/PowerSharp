@@ -1175,7 +1175,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.06.05 — MicroType Express decoding
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: L
 - Depends on: T12.06.04
 - Spec: FR-LYT-355

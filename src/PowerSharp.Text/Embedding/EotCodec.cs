@@ -18,9 +18,8 @@ namespace PowerSharp.Text.Embedding;
 /// <para>
 /// <see cref="Decode(ReadOnlySpan{byte})"/> reads versions 0x00010000, 0x00020001 and 0x00020002 with every header field, checks
 /// <c>EOTSize</c> and <c>FontDataSize</c> against the data before it copies anything, undoes the XOR obfuscation
-/// (<c>TTEMBED_XORENCRYPTDATA</c>, key 0x50) and hands data with <c>TTEMBED_TTCOMPRESSED</c> to the MicroType Express decoder. That
-/// decoder (FR-LYT-355, T12.06.05) does not exist yet, so compressed data is rejected as unsupported (PS1201) by the one method that
-/// calls it, <c>ExpandMicroTypeExpress</c>.
+/// (<c>TTEMBED_XORENCRYPTDATA</c>, key 0x50) and hands data with <c>TTEMBED_TTCOMPRESSED</c> to <see cref="MtxDecoder"/>
+/// (FR-LYT-355), which rebuilds the sfnt from MicroType Express.
 /// </para>
 /// <para>
 /// <see cref="Encode(ReadOnlySpan{byte}, EotEncodeOptions?)"/> writes version 0x00020001 without compression or obfuscation, with the
@@ -51,7 +50,7 @@ public static class EotCodec
     /// <param name="eot">The EOT file.</param>
     /// <returns>The header fields and the font as a standard sfnt.</returns>
     /// <exception cref="CorruptDocumentException">The data is not a complete EOT file, a size field does not fit the data, or the font data is not an sfnt.</exception>
-    /// <exception cref="UnsupportedFormatException">The version is not one of the three that exist, or the font data is compressed and MicroType Express is not decoded yet.</exception>
+    /// <exception cref="UnsupportedFormatException">The version is not one of the three that exist, or the font data is compressed with a MicroType Express version that is not supported.</exception>
     public static EotFont Decode(ReadOnlySpan<byte> eot)
     {
         return Decode(eot, null);
@@ -62,7 +61,7 @@ public static class EotCodec
     /// <param name="diagnostics">The sink that receives PS1201 (before the exception) and PS1202, or <see langword="null"/> to discard them.</param>
     /// <returns>The header fields and the font as a standard sfnt.</returns>
     /// <exception cref="CorruptDocumentException">The data is not a complete EOT file, a size field does not fit the data, or the font data is not an sfnt.</exception>
-    /// <exception cref="UnsupportedFormatException">The version is not one of the three that exist, or the font data is compressed and MicroType Express is not decoded yet.</exception>
+    /// <exception cref="UnsupportedFormatException">The version is not one of the three that exist, or the font data is compressed with a MicroType Express version that is not supported.</exception>
     public static EotFont Decode(ReadOnlySpan<byte> eot, IDiagnosticsSink? diagnostics)
     {
         var reporter = new DiagnosticsReporter(diagnostics ?? DiagnosticsSinks.Null);
@@ -306,15 +305,10 @@ public static class EotCodec
     }
 
     // The hand-off to the MicroType Express decoder (FR-LYT-355, T12.06.05): the font data after the XOR was undone, the sfnt it
-    // decodes to. Until the decoder exists the data is rejected here, and this is the only place to change.
+    // decodes to.
     private static byte[] ExpandMicroTypeExpress(byte[] compressed, string? name, DiagnosticsReporter reporter)
     {
-        FontFaults.ThrowUnsupported(
-            reporter,
-            name,
-            null,
-            "The font data (" + compressed.Length.ToString(CultureInfo.InvariantCulture) + " bytes) is compressed with MicroType Express, which is not decoded yet; it is skipped.");
-        return compressed;
+        return MtxDecoder.Decode(compressed, name, reporter);
     }
 
     private static void RequireSfnt(byte[] fontData, string? name, long offset, DiagnosticsReporter reporter)

@@ -362,8 +362,9 @@ public sealed class EotCodecTests
     [Requirement("FR-LYT-355")]
     [DataRow(FlagCompressed, DisplayName = "compressed")]
     [DataRow(FlagCompressed | FlagXor, DisplayName = "compressed and obfuscated")]
-    public void Decode_Compressed_IsRejectedAsUnsupportedUntilTheMtxDecoderExists(uint flags)
+    public void Decode_CompressedDataOfAnUnknownMtxVersion_IsRejectedAsUnsupported(uint flags)
     {
+        // The first byte, 0, is not an MTX version (1 to 3).
         byte[] data = new byte[200];
         for (int i = 0; i < data.Length; i++)
         {
@@ -377,6 +378,33 @@ public sealed class EotCodecTests
 
         Assert.Contains("MicroType Express", exception.Message);
         Assert.HasCount(1, SfntTestFonts.Of(sink, "PS1201"));
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-354")]
+    [Requirement("FR-LYT-355")]
+    [DataRow(FlagCompressed, DisplayName = "compressed")]
+    [DataRow(FlagCompressed | FlagXor, DisplayName = "compressed and obfuscated")]
+    public void Decode_CompressedFontData_IsExpandedByTheMtxDecoder(uint flags)
+    {
+        byte[] font = TestFontFiles.Get(Hebrew).ReadAllBytes();
+        byte[] mtx = MtxTestEncoder.Encode(font, new MtxTestOptions { RunLength = true });
+        var sink = new CollectingDiagnosticsSink();
+
+        EotFont decoded = EotCodec.Decode((EotSample.Default with { Flags = flags }).Build(mtx), sink);
+        IReadOnlyList<FontFace> faces = FontFace.Load((EotSample.Default with { Flags = flags }).Build(mtx), new FontLoadOptions { Diagnostics = sink });
+
+        Assert.IsTrue(decoded.IsCompressed);
+        CollectionAssert.AreEqual(MtxDecoder.Decode(mtx), decoded.FontData.ToArray());
+        Assert.HasCount(1, faces);
+        FontFace expected = FontFace.Load(font)[0];
+        Assert.AreEqual(expected.GlyphCount, faces[0].GlyphCount);
+        for (int g = 0; g < expected.GlyphCount; g++)
+        {
+            Assert.AreEqual(expected.GetOutline((ushort)g).Path, faces[0].GetOutline((ushort)g).Path, "glyph " + g);
+        }
+
+        Assert.AreEqual(0, sink.Diagnostics.Count, string.Join("; ", sink.Diagnostics.Select(static d => d.Code.Value)));
     }
 
     // ------------------------------------------------------------------ damaged data (FR-LYT-430, TR-LYT-002)
