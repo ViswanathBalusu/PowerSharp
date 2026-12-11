@@ -252,7 +252,7 @@
 
 #### T04.03.05 — Color spaces and quantization
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T04.02.02, T04.03.01
 - Spec: FR-CORE-172..174, FR-CORE-198

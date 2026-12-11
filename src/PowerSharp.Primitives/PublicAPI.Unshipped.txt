@@ -131,6 +131,7 @@ PowerSharp.Primitives.Colors.PresetColor.AliceBlue = 0 -> PowerSharp.Primitives.
 PowerSharp.Primitives.Colors.PresetColor.Black = 1 -> PowerSharp.Primitives.Colors.PresetColor
 PowerSharp.Primitives.Colors.PresetColor.Unknown = 3 -> PowerSharp.Primitives.Colors.PresetColor
 PowerSharp.Primitives.Colors.PresetColor.White = 2 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.Quantization
 PowerSharp.Primitives.Colors.Rgb24
 PowerSharp.Primitives.Colors.Rgb24.B.get -> byte
 PowerSharp.Primitives.Colors.Rgb24.B.init -> void
@@ -186,6 +187,8 @@ PowerSharp.Primitives.Colors.SchemeColor.PlaceholderColor = 12 -> PowerSharp.Pri
 PowerSharp.Primitives.Colors.SchemeColor.Text1 = 1 -> PowerSharp.Primitives.Colors.SchemeColor
 PowerSharp.Primitives.Colors.SchemeColor.Text2 = 3 -> PowerSharp.Primitives.Colors.SchemeColor
 PowerSharp.Primitives.Colors.SchemeColor.Unknown = 17 -> PowerSharp.Primitives.Colors.SchemeColor
+PowerSharp.Primitives.Colors.Spaces.HslConversion
+PowerSharp.Primitives.Colors.Spaces.SrgbTransfer
 PowerSharp.Primitives.Colors.SystemColor
 PowerSharp.Primitives.Colors.SystemColor.ActiveBorder = 10 -> PowerSharp.Primitives.Colors.SystemColor
 PowerSharp.Primitives.Colors.SystemColor.ActiveCaption = 2 -> PowerSharp.Primitives.Colors.SystemColor
@@ -1074,6 +1077,14 @@ static PowerSharp.Primitives.Colors.OpaqueAttribute.operator !=(PowerSharp.Primi
 static PowerSharp.Primitives.Colors.OpaqueAttribute.operator ==(PowerSharp.Primitives.Colors.OpaqueAttribute left, PowerSharp.Primitives.Colors.OpaqueAttribute right) -> bool
 static PowerSharp.Primitives.Colors.OpaqueChild.operator !=(PowerSharp.Primitives.Colors.OpaqueChild left, PowerSharp.Primitives.Colors.OpaqueChild right) -> bool
 static PowerSharp.Primitives.Colors.OpaqueChild.operator ==(PowerSharp.Primitives.Colors.OpaqueChild left, PowerSharp.Primitives.Colors.OpaqueChild right) -> bool
+static PowerSharp.Primitives.Colors.Quantization.ToByte(double component) -> byte
+static PowerSharp.Primitives.Colors.Quantization.ToByte(float component) -> byte
+static PowerSharp.Primitives.Colors.Quantization.ToColorF(PowerSharp.Primitives.Colors.Rgb24 color) -> PowerSharp.Primitives.Colors.ColorF
+static PowerSharp.Primitives.Colors.Quantization.ToColorF(PowerSharp.Primitives.Colors.Rgba32 color) -> PowerSharp.Primitives.Colors.ColorF
+static PowerSharp.Primitives.Colors.Quantization.ToRgb24(PowerSharp.Primitives.Colors.ColorF color) -> PowerSharp.Primitives.Colors.Rgb24
+static PowerSharp.Primitives.Colors.Quantization.ToRgba32(PowerSharp.Primitives.Colors.ColorF color) -> PowerSharp.Primitives.Colors.Rgba32
+static PowerSharp.Primitives.Colors.Quantization.ToRgba32(double r, double g, double b, double a) -> PowerSharp.Primitives.Colors.Rgba32
+static PowerSharp.Primitives.Colors.Quantization.ToUnit(byte value) -> double
 static PowerSharp.Primitives.Colors.Rgb24.TryParseHex(System.ReadOnlySpan<char> text, out PowerSharp.Primitives.Colors.Rgb24 value) -> bool
 static PowerSharp.Primitives.Colors.Rgb24.operator !=(PowerSharp.Primitives.Colors.Rgb24 left, PowerSharp.Primitives.Colors.Rgb24 right) -> bool
 static PowerSharp.Primitives.Colors.Rgb24.operator ==(PowerSharp.Primitives.Colors.Rgb24 left, PowerSharp.Primitives.Colors.Rgb24 right) -> bool
@@ -1081,6 +1092,10 @@ static PowerSharp.Primitives.Colors.Rgba32.operator !=(PowerSharp.Primitives.Col
 static PowerSharp.Primitives.Colors.Rgba32.operator ==(PowerSharp.Primitives.Colors.Rgba32 left, PowerSharp.Primitives.Colors.Rgba32 right) -> bool
 static PowerSharp.Primitives.Colors.ScRgbValue.operator !=(PowerSharp.Primitives.Colors.ScRgbValue left, PowerSharp.Primitives.Colors.ScRgbValue right) -> bool
 static PowerSharp.Primitives.Colors.ScRgbValue.operator ==(PowerSharp.Primitives.Colors.ScRgbValue left, PowerSharp.Primitives.Colors.ScRgbValue right) -> bool
+static PowerSharp.Primitives.Colors.Spaces.HslConversion.HslToRgb(double hue, double saturation, double lightness, out double r, out double g, out double b) -> void
+static PowerSharp.Primitives.Colors.Spaces.HslConversion.RgbToHsl(double r, double g, double b, out double hue, out double saturation, out double lightness) -> void
+static PowerSharp.Primitives.Colors.Spaces.SrgbTransfer.Decode(double encoded) -> double
+static PowerSharp.Primitives.Colors.Spaces.SrgbTransfer.Encode(double linear) -> double
 static PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.Parse(string! template) -> PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate!
 static PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.TryParse(string? template, out PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate? result) -> bool
 static PowerSharp.Primitives.Diagnostics.Diagnostic.operator !=(PowerSharp.Primitives.Diagnostics.Diagnostic? left, PowerSharp.Primitives.Diagnostics.Diagnostic? right) -> bool
