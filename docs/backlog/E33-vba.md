@@ -36,7 +36,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.01.01 — Project storage and lazy load
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.04.01
 - Spec: FR-VBA-001, FR-VBA-002, FR-VBA-003, FR-VBA-004, FR-VBA-005

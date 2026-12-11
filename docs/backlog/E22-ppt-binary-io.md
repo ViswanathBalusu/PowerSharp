@@ -36,7 +36,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.01.01 — Record header and span reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: none
 - Spec: FR-PPT-010, FR-PPT-013, FR-PPT-014

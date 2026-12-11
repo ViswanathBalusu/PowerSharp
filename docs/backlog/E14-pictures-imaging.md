@@ -244,7 +244,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.03.03 — Progressive decoding
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T14.03.02
 - Spec: FR-IMG-251, FR-IMG-253
@@ -254,7 +254,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.03.04 — Upsampling and colour transforms
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T14.03.02
 - Spec: FR-IMG-252, FR-IMG-255..257
@@ -495,7 +495,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.06.02 — CSS subset parser and cascade
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T14.06.01
 - Spec: FR-IMG-503, FR-IMG-510
@@ -896,7 +896,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.12.04 — SIMD kernels and equivalence harness
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T14.12.03
 - Spec: FR-IMG-582, NFR-IMG-005, TR-IMG-018

@@ -45,7 +45,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.01.02 — Manifest reader and reconstruction
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T23.01.01
 - Spec: FR-ODP-003, FR-ODP-004, FR-ODP-007
@@ -65,7 +65,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.01.04 — Flat ODP reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T23.01.01
 - Spec: FR-ODP-020, FR-ODP-021, FR-ODP-022
@@ -75,7 +75,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.01.05 — Templates, options and format registration
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T23.01.01
 - Spec: FR-ODP-024, IR-ODP-001, IR-ODP-002

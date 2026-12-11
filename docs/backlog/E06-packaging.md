@@ -179,7 +179,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.02.04 — Content-types stream reader and inference
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.02.02, T06.06.06
 - Spec: FR-PKG-130..136, FR-PKG-139, SR-PKG-001
@@ -199,7 +199,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.02.06 — Relationships parts reader and writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.02.03, T06.06.06, T06.06.07
 - Spec: FR-PKG-150..161, FR-PKG-163, SR-PKG-004, SR-PKG-005
@@ -623,7 +623,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.07.04 — Damaged-archive corpus
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.07.02, T36.02.04
 - Spec: FR-PKG-080, FR-PKG-083
