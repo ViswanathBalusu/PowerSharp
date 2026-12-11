@@ -21,15 +21,32 @@ internal static class Cli
           validate    Check every corpus/manifest/<group>.json against corpus/manifest.schema.json, then
                       that entries are sorted by id, ids and sha256 values are unique across all manifests,
                       each id starts with its group, and tags are in ordinal order (SR-TST-001, SR-TST-002).
+          fetch       Download the files of the manifests by SHA-256 from the store into corpus/.cache/, in
+                      parallel; continue interrupted downloads; verify every hash (a mismatch deletes the
+                      file and fails). Retired entries are skipped (FR-TST-040, FR-TST-041).
+          verify      Re-hash corpus/.cache/ against the manifests; deletes nothing.
+          scan <file|dir>  Print the feature tags of a file, or of every file below a directory (needs no
+                      corpus directory): format, conformance class, content types, relationship types,
+                      namespaces, elements, encryption, macros, embedded objects (FR-TST-044). Unreadable
+                      files are reported as SCN001.
           help        Show this text.
 
         Options:
           --root <dir>   Repository root. Default: the nearest ancestor of the current directory that holds
                          a corpus directory.
+          --store <dir|url>  fetch: the store, a directory or an https URL. Default: POWERSHARP_CORPUS_STORE.
+                         POWERSHARP_CORPUS_STORE_QUERY holds the signed query string of reads (CI),
+                         POWERSHARP_CORPUS_STORE_WRITE_QUERY the one of writes.
+          --jobs <n>     fetch, verify: files processed at the same time, 1 to 64. Default:
+                         POWERSHARP_CORPUS_JOBS, else 8.
+          --present-only verify: accept files that are not in the cache (a partial cache).
 
         Findings are written as 'file(line): error CODE: message'. Codes: MAN001 malformed JSON, MAN002 schema
         violation, MAN003 group is not the file name, MAN004 id outside its group, MAN005 entries not sorted,
         MAN006 duplicate id, MAN007 duplicate sha256, MAN008 tags not sorted, MAN009 schema unusable.
+        fetch and verify: CAC001 not in the cache, CAC002 cached file has the wrong hash, CAC004 manifest unreadable,
+        CAC005 entry without a valid sha256, CAC010 not in the store, CAC011 download has the wrong hash (deleted),
+        CAC012 download interrupted (partial file kept), CAC013 store refused or size exceeded.
 
         Run from source:
           dotnet run --project tools/corpus -c Release -- validate
@@ -47,6 +64,7 @@ internal static class Cli
     {
         List<string> positional = [];
         string? root = null;
+        StoreOptions storeOptions = new();
         for (int i = 0; i < args.Count; i++)
         {
             string arg = args[i];
@@ -59,6 +77,14 @@ internal static class Cli
                     }
 
                     root = args[++i];
+                    break;
+                case "--store" or "--jobs" or "--present-only":
+                    string? problem = storeOptions.Take(args, ref i);
+                    if (problem is not null)
+                    {
+                        return Fail(error, problem);
+                    }
+
                     break;
                 case "-h" or "--help":
                     positional.Insert(0, "help");
@@ -80,7 +106,12 @@ internal static class Cli
             return positional.Count == 0 ? UsageError : Success;
         }
 
-        if (positional is not ["validate"])
+        if (positional is ["scan", var scanTarget])
+        {
+            return ScanCommand.Run(scanTarget, currentDirectory, output, error);
+        }
+
+        if (positional is not ["validate"] and not ["fetch"] and not ["verify"])
         {
             return Fail(error, FormattableString.Invariant($"unknown command or arguments: '{string.Join(' ', positional)}'"));
         }
@@ -89,6 +120,11 @@ internal static class Cli
         if (layout is null || !Directory.Exists(Path.Combine(layout.Root, "corpus")))
         {
             return Fail(error, "repository root not found: no corpus directory (use --root)");
+        }
+
+        if (positional[0] is "fetch" or "verify")
+        {
+            return StoreCommands.Run(positional[0], layout, storeOptions, output, error);
         }
 
         ManifestReport report = ManifestValidator.Validate(layout);

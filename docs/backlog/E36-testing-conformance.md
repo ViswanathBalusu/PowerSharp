@@ -99,7 +99,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.02.02 — Content-addressed store client
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T36.02.01
 - Spec: FR-TST-040, FR-TST-041, NFR-TST-007
@@ -119,7 +119,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.02.04 — Corpus access API and tag queries
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T36.02.02
 - Spec: FR-TST-043, FR-TST-048
@@ -129,7 +129,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.02.05 — Feature scanner
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T36.02.01
 - Spec: FR-TST-044
