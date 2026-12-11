@@ -159,7 +159,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.02.04 — Depth guards
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.02.03
 - Spec: FR-DIA-162
@@ -169,7 +169,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.02.05 — Limit-checked streams
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T05.02.03
 - Spec: FR-DIA-164, FR-DIA-165
@@ -179,7 +179,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.02.06 — Budgeted buffer pool
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T05.02.03
 - Spec: FR-DIA-163
@@ -189,7 +189,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.02.07 — Time budget
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.02.03, T05.03.03
 - Spec: FR-DIA-166
