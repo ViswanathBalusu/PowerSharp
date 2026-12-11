@@ -602,7 +602,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.08.01 — IDisplayListBackend, capabilities and backend runner
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-DLS-070, FR-DLS-072
@@ -686,7 +686,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.09.01 — Text format grammar
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-DLS-091

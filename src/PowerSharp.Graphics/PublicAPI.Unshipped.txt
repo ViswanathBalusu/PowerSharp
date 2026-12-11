@@ -1564,3 +1564,55 @@ override PowerSharp.Graphics.ElementIndex.ToString() -> string!
 static PowerSharp.Graphics.ElementEntry.operator !=(PowerSharp.Graphics.ElementEntry left, PowerSharp.Graphics.ElementEntry right) -> bool
 static PowerSharp.Graphics.ElementEntry.operator ==(PowerSharp.Graphics.ElementEntry left, PowerSharp.Graphics.ElementEntry right) -> bool
 ~override PowerSharp.Graphics.ElementEntry.Equals(object obj) -> bool
+const PowerSharp.Graphics.Backends.PlannerOptions.DefaultIslandDpi = 300 -> float
+override PowerSharp.Graphics.Backends.DocumentInfo.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Backends.DocumentInfo.GetHashCode() -> int
+override PowerSharp.Graphics.Backends.DocumentInfo.ToString() -> string!
+override PowerSharp.Graphics.Backends.PlannerOptions.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Backends.PlannerOptions.GetHashCode() -> int
+override PowerSharp.Graphics.Backends.PlannerOptions.ToString() -> string!
+PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.BackendCapabilities.BlendModes = 1 -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.BackendCapabilities.CompositeOperators = 4096 -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.BackendCapabilities.Effects = 4 -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.BackendCapabilities.ImageTiling = 64 -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.BackendCapabilities.Isolation = 1024 -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.BackendCapabilities.Links = 256 -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.BackendCapabilities.None = 0 -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.BackendCapabilities.PatternPaint = 32 -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.BackendCapabilities.RectGradients = 8 -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.BackendCapabilities.ShapeGradients = 16 -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.BackendCapabilities.SoftMasks = 2 -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.BackendCapabilities.StructureTags = 512 -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.BackendCapabilities.SweepGradients = 2048 -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.BackendCapabilities.TextAsGlyphs = 128 -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.BackendRunner
+PowerSharp.Graphics.Backends.DocumentInfo
+PowerSharp.Graphics.Backends.DocumentInfo.<Clone>$() -> PowerSharp.Graphics.Backends.DocumentInfo!
+PowerSharp.Graphics.Backends.DocumentInfo.Author.get -> string?
+PowerSharp.Graphics.Backends.DocumentInfo.DocumentInfo(string? title = null, string? author = null, string? language = null, int? pageCountHint = null, bool structureTreeWanted = false) -> void
+PowerSharp.Graphics.Backends.DocumentInfo.Equals(PowerSharp.Graphics.Backends.DocumentInfo? other) -> bool
+PowerSharp.Graphics.Backends.DocumentInfo.Language.get -> string?
+PowerSharp.Graphics.Backends.DocumentInfo.PageCountHint.get -> int?
+PowerSharp.Graphics.Backends.DocumentInfo.StructureTreeWanted.get -> bool
+PowerSharp.Graphics.Backends.DocumentInfo.Title.get -> string?
+PowerSharp.Graphics.Backends.IDisplayListBackend
+PowerSharp.Graphics.Backends.IDisplayListBackend.BeginDocument(PowerSharp.Graphics.Backends.DocumentInfo! info) -> void
+PowerSharp.Graphics.Backends.IDisplayListBackend.Capabilities.get -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.IDisplayListBackend.EndDocument() -> void
+PowerSharp.Graphics.Backends.IDisplayListBackend.RenderPage(PowerSharp.Graphics.DisplayList! page, System.Threading.CancellationToken ct) -> void
+PowerSharp.Graphics.Backends.PlannerOptions
+PowerSharp.Graphics.Backends.PlannerOptions.<Clone>$() -> PowerSharp.Graphics.Backends.PlannerOptions!
+PowerSharp.Graphics.Backends.PlannerOptions.EffectiveIslandDpi.get -> float
+PowerSharp.Graphics.Backends.PlannerOptions.Equals(PowerSharp.Graphics.Backends.PlannerOptions? other) -> bool
+PowerSharp.Graphics.Backends.PlannerOptions.IslandDpi.get -> float?
+PowerSharp.Graphics.Backends.PlannerOptions.IslandDpi.init -> void
+PowerSharp.Graphics.Backends.PlannerOptions.PlannerOptions() -> void
+static PowerSharp.Graphics.Backends.BackendRunner.Render(PowerSharp.Graphics.Backends.IDisplayListBackend! backend, PowerSharp.Graphics.Backends.DocumentInfo! info, System.Collections.Generic.IEnumerable<PowerSharp.Graphics.DisplayList!>! pages, PowerSharp.Graphics.Backends.PlannerOptions? plannerOptions = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> void
+static PowerSharp.Graphics.Backends.BackendRunner.Render(PowerSharp.Graphics.Backends.IDisplayListBackend! backend, System.Collections.Generic.IEnumerable<PowerSharp.Graphics.DisplayList!>! pages, PowerSharp.Graphics.Backends.PlannerOptions? plannerOptions, System.Threading.CancellationToken ct) -> void
+static PowerSharp.Graphics.Backends.DocumentInfo.Default.get -> PowerSharp.Graphics.Backends.DocumentInfo!
+static PowerSharp.Graphics.Backends.DocumentInfo.operator !=(PowerSharp.Graphics.Backends.DocumentInfo? left, PowerSharp.Graphics.Backends.DocumentInfo? right) -> bool
+static PowerSharp.Graphics.Backends.DocumentInfo.operator ==(PowerSharp.Graphics.Backends.DocumentInfo? left, PowerSharp.Graphics.Backends.DocumentInfo? right) -> bool
+static PowerSharp.Graphics.Backends.PlannerOptions.Default.get -> PowerSharp.Graphics.Backends.PlannerOptions!
+static PowerSharp.Graphics.Backends.PlannerOptions.operator !=(PowerSharp.Graphics.Backends.PlannerOptions? left, PowerSharp.Graphics.Backends.PlannerOptions? right) -> bool
+static PowerSharp.Graphics.Backends.PlannerOptions.operator ==(PowerSharp.Graphics.Backends.PlannerOptions? left, PowerSharp.Graphics.Backends.PlannerOptions? right) -> bool
