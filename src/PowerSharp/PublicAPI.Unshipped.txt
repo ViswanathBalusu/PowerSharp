@@ -5239,3 +5239,15 @@ static PowerSharp.Shapes.Geometry.GeometryEvaluator.EvaluateWarp(PowerSharp.Shap
 ~override PowerSharp.Shapes.Geometry.EvaluatedConnectionSite.ToString() -> string
 ~override PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.Equals(object obj) -> bool
 ~override PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.ToString() -> string
+PowerSharp.Equations.MathAccessibleTextForm
+PowerSharp.Equations.MathAccessibleTextForm.Latex = 0 -> PowerSharp.Equations.MathAccessibleTextForm
+PowerSharp.Equations.MathAccessibleTextForm.UnicodeMath = 1 -> PowerSharp.Equations.MathAccessibleTextForm
+PowerSharp.Equations.MathPlainText
+PowerSharp.Equations.MathTextMode
+PowerSharp.Equations.MathTextMode.Latex = 1 -> PowerSharp.Equations.MathTextMode
+PowerSharp.Equations.MathTextMode.Linear = 0 -> PowerSharp.Equations.MathTextMode
+PowerSharp.Equations.MathTextMode.None = 2 -> PowerSharp.Equations.MathTextMode
+static PowerSharp.Equations.MathPlainText.GetAccessibleText(PowerSharp.Equations.MathContent! content) -> string!
+static PowerSharp.Equations.MathPlainText.GetAccessibleText(PowerSharp.Equations.MathContent! content, PowerSharp.Equations.MathAccessibleTextForm form) -> string!
+static PowerSharp.Equations.MathPlainText.GetPlainText(PowerSharp.Equations.MathContent! content) -> string!
+static PowerSharp.Equations.MathPlainText.GetPlainText(PowerSharp.Equations.MathContent! content, PowerSharp.Equations.MathTextMode mode) -> string!

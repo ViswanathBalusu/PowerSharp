@@ -638,9 +638,9 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.11.02 — Plain text and accessible text
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: todo
 - Estimate: S
-- Depends on: T19.11.01
+- Depends on: T19.11.01, T19.07.01
 - Spec: FR-MTH-162, FR-MTH-163
 - Files: src/PowerSharp/Equations/MathPlainText.cs
 - Done when: [11] plain-text extraction uses UnicodeMath by default and LaTeX on request, and export accessible text defaults to LaTeX.
