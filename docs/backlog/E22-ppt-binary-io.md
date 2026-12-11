@@ -109,7 +109,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.02.02 — User-edit chain and persist directory
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T22.02.01
 - Spec: FR-PPT-020, FR-PPT-021, FR-PPT-022, FR-PPT-023, FR-PPT-024, FR-PPT-029
@@ -1063,7 +1063,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.18.02 — Persist directory, user edit and current user
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T22.18.01
 - Spec: FR-PPT-311, FR-PPT-312, FR-PPT-314
