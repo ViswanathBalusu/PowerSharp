@@ -88,7 +88,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.01.06 — Page tree, page objects and resource scopes
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T27.01.02
 - Spec: FR-PDF-012, FR-PDF-035..037, FR-PDF-040, FR-PDF-041, FR-PDF-044, SR-PDF-001..003
