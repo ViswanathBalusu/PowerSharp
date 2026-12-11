@@ -72,6 +72,12 @@
   -->
   <PropertyGroup Condition="'$(PowerSharpProjectKind)' == 'test' and ('$(Configuration)' == 'InvariantGlobalizationOff' or '$(InvariantGlobalizationOff)' == 'true')">
     <InvariantGlobalization>false</InvariantGlobalization>
+    <!--
+      CA1305 is silent while InvariantGlobalization is on, which is how test projects build by default. With it off the rule
+      would flag test code (DiagnosticCode.Parse, string interpolation in assertions) that the default build accepts, so the
+      culture matrix would not compile. Test code keeps the same rule set in both runs; library code is unaffected.
+    -->
+    <NoWarn>$(NoWarn);CA1305</NoWarn>
   </PropertyGroup>
 
   <!-- With the property but another configuration the output must not overwrite the invariant build of the same configuration. -->
