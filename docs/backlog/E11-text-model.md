@@ -49,7 +49,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.01.02 — TextBody and Paragraph containers
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T11.01.01
 - Spec: FR-TXT-001, FR-TXT-002, FR-TXT-010, FR-TXT-014, IR-TXT-001, IR-TXT-003
@@ -69,7 +69,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.01.04 — Body properties
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T11.01.01
 - Spec: FR-TXT-020..028, FR-TXT-030
@@ -79,7 +79,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.01.05 — Paragraph properties, bullets and tab stops
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T11.01.01
 - Spec: FR-TXT-040..049, FR-TXT-060..064

@@ -180,6 +180,36 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
         return item;
     }
 
+    /// <summary>
+    /// Puts the detached <paramref name="item"/> at <paramref name="index"/> in place of the item there, which is detached
+    /// and keeps its subtree. The swap is one mutation: it records a single <see cref="ChangeKind.Replace"/>. The count does
+    /// not change, so the anchors of the owner's preserved content stay where they are.
+    /// </summary>
+    /// <param name="index">The position of the item to replace.</param>
+    /// <param name="item">The new item.</param>
+    /// <returns>The replaced item, now detached.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="item"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than <see cref="Count"/>.</exception>
+    /// <exception cref="InvalidOperationException">The item is owned elsewhere (the message names the owner) or would form a cycle.</exception>
+    internal T ReplaceAt(int index, T item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _items.Count);
+        var stamp = PresentationVersion.Find(_owner);
+        using var mutation = MutationScope.Begin(stamp);
+        item.ThrowIfCannotAttachTo(_owner);
+        OnAttaching(item);
+        T old = _items[index];
+        AttachItem(item);
+        old.Detach();
+        _items[index] = item;
+        OnDetached(old);
+        OnAttached(item);
+        stamp?.Record(ChangeKind.Replace, _owner, item, index, previous: old);
+        return old;
+    }
+
     /// <summary>Removes and detaches every item. Clearing an empty collection changes nothing.</summary>
     internal void DetachAll()
     {

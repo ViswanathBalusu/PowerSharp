@@ -350,6 +350,12 @@ public sealed partial class RunProperties : ModelNode
     /// <inheritdoc/>
     internal override string DiagnosticName => "RunProperties";
 
+    /// <inheritdoc/>
+    internal override void BeforeChangeRecorded()
+    {
+        TextBody.MarkLayoutDirty(this);
+    }
+
     /// <summary>
     /// Removes every declared value, so that the properties inherit again (FR-TXT-092). The content that the model does not understand
     /// (<see cref="ModelNode.Preserved"/>) stays. A call that removes nothing records no mutation; otherwise it records one.

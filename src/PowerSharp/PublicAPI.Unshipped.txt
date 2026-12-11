@@ -796,6 +796,60 @@ PowerSharp.RichText.FontAlignment.Bottom = 4 -> PowerSharp.RichText.FontAlignmen
 PowerSharp.RichText.FontAlignment.Center = 2 -> PowerSharp.RichText.FontAlignment
 PowerSharp.RichText.FontAlignment.Top = 1 -> PowerSharp.RichText.FontAlignment
 PowerSharp.RichText.FontAlignment.Unknown = 5 -> PowerSharp.RichText.FontAlignment
+PowerSharp.RichText.FormatSource
+PowerSharp.RichText.FormatSource.Neighbor = 0 -> PowerSharp.RichText.FormatSource
+PowerSharp.RichText.FormatSource.None = 1 -> PowerSharp.RichText.FormatSource
+PowerSharp.RichText.Paragraph
+PowerSharp.RichText.Paragraph.EndProperties.get -> PowerSharp.RichText.RunProperties!
+PowerSharp.RichText.Paragraph.Level.get -> int
+PowerSharp.RichText.Paragraph.Level.set -> void
+PowerSharp.RichText.Paragraph.Paragraph() -> void
+PowerSharp.RichText.Paragraph.Properties.get -> PowerSharp.RichText.ParagraphProperties!
+PowerSharp.RichText.ParagraphProperties
+PowerSharp.RichText.ParagraphProperties.AddTabStop(PowerSharp.RichText.TabStop tabStop) -> void
+PowerSharp.RichText.ParagraphProperties.Alignment.get -> PowerSharp.RichText.TextAlignment?
+PowerSharp.RichText.ParagraphProperties.Alignment.set -> void
+PowerSharp.RichText.ParagraphProperties.AlignmentRawToken.get -> string?
+PowerSharp.RichText.ParagraphProperties.Bullet.get -> PowerSharp.RichText.Bullet?
+PowerSharp.RichText.ParagraphProperties.Bullet.set -> void
+PowerSharp.RichText.ParagraphProperties.BulletColor.get -> PowerSharp.RichText.BulletColor?
+PowerSharp.RichText.ParagraphProperties.BulletColor.set -> void
+PowerSharp.RichText.ParagraphProperties.BulletFont.get -> PowerSharp.RichText.BulletTypeface?
+PowerSharp.RichText.ParagraphProperties.BulletFont.set -> void
+PowerSharp.RichText.ParagraphProperties.BulletSize.get -> PowerSharp.RichText.BulletSize?
+PowerSharp.RichText.ParagraphProperties.BulletSize.set -> void
+PowerSharp.RichText.ParagraphProperties.DefaultRunProperties.get -> PowerSharp.RichText.RunProperties!
+PowerSharp.RichText.ParagraphProperties.DefaultTabSize.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.ParagraphProperties.DefaultTabSize.set -> void
+PowerSharp.RichText.ParagraphProperties.EastAsianLineBreak.get -> bool?
+PowerSharp.RichText.ParagraphProperties.EastAsianLineBreak.set -> void
+PowerSharp.RichText.ParagraphProperties.FontAlignment.get -> PowerSharp.RichText.FontAlignment?
+PowerSharp.RichText.ParagraphProperties.FontAlignment.set -> void
+PowerSharp.RichText.ParagraphProperties.FontAlignmentRawToken.get -> string?
+PowerSharp.RichText.ParagraphProperties.HangingPunctuation.get -> bool?
+PowerSharp.RichText.ParagraphProperties.HangingPunctuation.set -> void
+PowerSharp.RichText.ParagraphProperties.Indent.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.ParagraphProperties.Indent.set -> void
+PowerSharp.RichText.ParagraphProperties.LatinLineBreak.get -> bool?
+PowerSharp.RichText.ParagraphProperties.LatinLineBreak.set -> void
+PowerSharp.RichText.ParagraphProperties.Level.get -> int?
+PowerSharp.RichText.ParagraphProperties.Level.set -> void
+PowerSharp.RichText.ParagraphProperties.LineSpacing.get -> PowerSharp.RichText.TextSpacing?
+PowerSharp.RichText.ParagraphProperties.LineSpacing.set -> void
+PowerSharp.RichText.ParagraphProperties.MarginLeft.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.ParagraphProperties.MarginLeft.set -> void
+PowerSharp.RichText.ParagraphProperties.MarginRight.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.ParagraphProperties.MarginRight.set -> void
+PowerSharp.RichText.ParagraphProperties.ParagraphProperties() -> void
+PowerSharp.RichText.ParagraphProperties.RemoveTabStop(PowerSharp.Primitives.Length position) -> bool
+PowerSharp.RichText.ParagraphProperties.RightToLeft.get -> bool?
+PowerSharp.RichText.ParagraphProperties.RightToLeft.set -> void
+PowerSharp.RichText.ParagraphProperties.SetTabStops(System.Collections.Generic.IEnumerable<PowerSharp.RichText.TabStop>? tabStops) -> void
+PowerSharp.RichText.ParagraphProperties.SpaceAfter.get -> PowerSharp.RichText.TextSpacing?
+PowerSharp.RichText.ParagraphProperties.SpaceAfter.set -> void
+PowerSharp.RichText.ParagraphProperties.SpaceBefore.get -> PowerSharp.RichText.TextSpacing?
+PowerSharp.RichText.ParagraphProperties.SpaceBefore.set -> void
+PowerSharp.RichText.ParagraphProperties.TabStops.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TabStop>?
 PowerSharp.RichText.RunProperties
 PowerSharp.RichText.RunProperties.AlternateLanguage.get -> string?
 PowerSharp.RichText.RunProperties.AlternateLanguage.set -> void
@@ -889,6 +943,67 @@ PowerSharp.RichText.TextAnchor.Distributed = 4 -> PowerSharp.RichText.TextAnchor
 PowerSharp.RichText.TextAnchor.Justified = 3 -> PowerSharp.RichText.TextAnchor
 PowerSharp.RichText.TextAnchor.Top = 0 -> PowerSharp.RichText.TextAnchor
 PowerSharp.RichText.TextAnchor.Unknown = 5 -> PowerSharp.RichText.TextAnchor
+PowerSharp.RichText.TextBody
+PowerSharp.RichText.TextBody.AddParagraph() -> PowerSharp.RichText.Paragraph!
+PowerSharp.RichText.TextBody.AddParagraph(PowerSharp.RichText.Paragraph! paragraph) -> PowerSharp.RichText.Paragraph!
+PowerSharp.RichText.TextBody.InsertParagraph(int index) -> PowerSharp.RichText.Paragraph!
+PowerSharp.RichText.TextBody.InsertParagraph(int index, PowerSharp.RichText.FormatSource formatFrom) -> PowerSharp.RichText.Paragraph!
+PowerSharp.RichText.TextBody.InsertParagraph(int index, PowerSharp.RichText.Paragraph! paragraph) -> PowerSharp.RichText.Paragraph!
+PowerSharp.RichText.TextBody.IsLayoutDirty.get -> bool
+PowerSharp.RichText.TextBody.MoveParagraph(int fromIndex, int toIndex) -> void
+PowerSharp.RichText.TextBody.Paragraphs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.Paragraph!>!
+PowerSharp.RichText.TextBody.Properties.get -> PowerSharp.RichText.TextBodyProperties!
+PowerSharp.RichText.TextBody.RemoveParagraphAt(int index) -> void
+PowerSharp.RichText.TextBodyProperties
+PowerSharp.RichText.TextBodyProperties.Anchor.get -> PowerSharp.RichText.TextAnchor?
+PowerSharp.RichText.TextBodyProperties.Anchor.set -> void
+PowerSharp.RichText.TextBodyProperties.AnchorCenter.get -> bool?
+PowerSharp.RichText.TextBodyProperties.AnchorCenter.set -> void
+PowerSharp.RichText.TextBodyProperties.AnchorRawToken.get -> string?
+PowerSharp.RichText.TextBodyProperties.Autofit.get -> PowerSharp.RichText.Autofit?
+PowerSharp.RichText.TextBodyProperties.Autofit.set -> void
+PowerSharp.RichText.TextBodyProperties.ColumnCount.get -> int?
+PowerSharp.RichText.TextBodyProperties.ColumnCount.set -> void
+PowerSharp.RichText.TextBodyProperties.ColumnSpacing.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.TextBodyProperties.ColumnSpacing.set -> void
+PowerSharp.RichText.TextBodyProperties.CompatibleLineSpacing.get -> bool?
+PowerSharp.RichText.TextBodyProperties.CompatibleLineSpacing.set -> void
+PowerSharp.RichText.TextBodyProperties.ForceAntialias.get -> bool?
+PowerSharp.RichText.TextBodyProperties.ForceAntialias.set -> void
+PowerSharp.RichText.TextBodyProperties.FromWordArt.get -> bool?
+PowerSharp.RichText.TextBodyProperties.FromWordArt.set -> void
+PowerSharp.RichText.TextBodyProperties.HorizontalOverflow.get -> PowerSharp.RichText.TextHorizontalOverflow?
+PowerSharp.RichText.TextBodyProperties.HorizontalOverflow.set -> void
+PowerSharp.RichText.TextBodyProperties.HorizontalOverflowRawToken.get -> string?
+PowerSharp.RichText.TextBodyProperties.InsetBottom.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.TextBodyProperties.InsetBottom.set -> void
+PowerSharp.RichText.TextBodyProperties.InsetLeft.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.TextBodyProperties.InsetLeft.set -> void
+PowerSharp.RichText.TextBodyProperties.InsetRight.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.TextBodyProperties.InsetRight.set -> void
+PowerSharp.RichText.TextBodyProperties.InsetTop.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.TextBodyProperties.InsetTop.set -> void
+PowerSharp.RichText.TextBodyProperties.RightToLeftColumns.get -> bool?
+PowerSharp.RichText.TextBodyProperties.RightToLeftColumns.set -> void
+PowerSharp.RichText.TextBodyProperties.Rotation.get -> PowerSharp.Primitives.Angle?
+PowerSharp.RichText.TextBodyProperties.Rotation.set -> void
+PowerSharp.RichText.TextBodyProperties.SpaceFirstLastParagraph.get -> bool?
+PowerSharp.RichText.TextBodyProperties.SpaceFirstLastParagraph.set -> void
+PowerSharp.RichText.TextBodyProperties.TextBodyProperties() -> void
+PowerSharp.RichText.TextBodyProperties.Upright.get -> bool?
+PowerSharp.RichText.TextBodyProperties.Upright.set -> void
+PowerSharp.RichText.TextBodyProperties.VerticalOverflow.get -> PowerSharp.RichText.TextVerticalOverflow?
+PowerSharp.RichText.TextBodyProperties.VerticalOverflow.set -> void
+PowerSharp.RichText.TextBodyProperties.VerticalOverflowRawToken.get -> string?
+PowerSharp.RichText.TextBodyProperties.VerticalType.get -> PowerSharp.RichText.VerticalTextKind?
+PowerSharp.RichText.TextBodyProperties.VerticalType.set -> void
+PowerSharp.RichText.TextBodyProperties.VerticalTypeRawToken.get -> string?
+PowerSharp.RichText.TextBodyProperties.WarpPreset.get -> PowerSharp.RichText.TextWarpPreset?
+PowerSharp.RichText.TextBodyProperties.WarpPreset.set -> void
+PowerSharp.RichText.TextBodyProperties.WarpPresetRawToken.get -> string?
+PowerSharp.RichText.TextBodyProperties.Wrap.get -> PowerSharp.RichText.TextWrapping?
+PowerSharp.RichText.TextBodyProperties.Wrap.set -> void
+PowerSharp.RichText.TextBodyProperties.WrapRawToken.get -> string?
 PowerSharp.RichText.TextCaps
 PowerSharp.RichText.TextCaps.All = 2 -> PowerSharp.RichText.TextCaps
 PowerSharp.RichText.TextCaps.None = 0 -> PowerSharp.RichText.TextCaps

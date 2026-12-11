@@ -21,7 +21,7 @@ internal enum ChangeKind
     /// <summary>A node changed its position inside its collection.</summary>
     Move,
 
-    /// <summary>The node held in a single-child slot was replaced by another node.</summary>
+    /// <summary>The node held in a single-child slot, or at one position of a collection, was replaced by another node.</summary>
     Replace,
 
     /// <summary>Every node of a collection was removed in one step.</summary>

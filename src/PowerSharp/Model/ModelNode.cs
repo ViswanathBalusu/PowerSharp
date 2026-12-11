@@ -264,7 +264,17 @@ public abstract class ModelNode
     /// <param name="node">The node that changed; <see langword="null"/> means this node.</param>
     internal void OnChanged(ChangeKind kind, ModelNode? node = null)
     {
+        BeforeChangeRecorded();
         PresentationVersion.Notify(this, kind, node ?? this);
+    }
+
+    /// <summary>
+    /// Called by <see cref="OnChanged"/> on every call, before the change is recorded and whether or not the node belongs to a
+    /// presentation, so that a node can update state that observers of the change read, for example the layout-dirty flag of the
+    /// text body that contains a property set. The default does nothing. An override must not throw and must not mutate the model.
+    /// </summary>
+    internal virtual void BeforeChangeRecorded()
+    {
     }
 
     /// <summary>
