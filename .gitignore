@@ -23,6 +23,9 @@ native/fuzz/target/
 corpus/.cache/
 docs/standards/cache/
 
+# Fuzz findings and hostile corpus files stay in the private artifact store (FR-TST-500, T36.02.09)
+fuzz/findings/
+
 # Interrupted UnicodeGen downloads (the fetched UCD files themselves are committed)
 eng/unicode/**/*.download
 

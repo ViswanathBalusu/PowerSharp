@@ -169,7 +169,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.02.09 — Hostile corpus files only in the private store and sandboxed jobs
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T36.02.02, T02.03.03
 - Spec: FR-TST-500

@@ -56,7 +56,12 @@ internal sealed class WorkflowLintReport
 /// <item><description><c>WF010</c> a non-local <c>uses:</c> is not pinned to a 40-hex commit SHA (a Docker image needs an <c>@sha256:</c> digest).</description></item>
 /// <item><description><c>WF011</c> a SHA-pinned <c>uses:</c> has no <c># vX.Y.Z</c> comment naming the release.</description></item>
 /// <item><description><c>WF020</c> a workflow triggered by <c>pull_request_target</c> checks out the code of the pull request.</description></item>
+/// <item><description><c>WF030</c> a job that fetches hostile corpus files or fuzz findings can read the <c>secrets</c> context (T36.02.09, FR-TST-500).</description></item>
+/// <item><description><c>WF031</c> a job that fetches hostile corpus files or fuzz findings has network access: its commands do not run in a container started with <c>--network none</c>.</description></item>
+/// <item><description><c>WF032</c> a step publishes hostile corpus files or fuzz findings to a public place (an Actions artifact, a release, an issue, a gist).</description></item>
+/// <item><description><c>WF033</c> a step stages or commits hostile corpus files or fuzz findings.</description></item>
 /// </list>
+/// The definitions of "fetching hostile files", "no network" and "public" for <c>WF030</c> to <c>WF033</c> are on <c>CheckHostileCorpus</c> (HostileCorpusRules.cs) and in docs/dev/building.md.
 /// A local action or reusable workflow (<c>./...</c>) is never a finding.
 /// </summary>
 internal static partial class WorkflowLint
@@ -123,6 +128,7 @@ internal static partial class WorkflowLint
         CheckJobPermissions(shown, lines, findings);
         CheckUses(shown, lines, findings);
         CheckPullRequestTarget(shown, lines, findings);
+        CheckHostileCorpus(shown, lines, findings);
         findings.Sort(static (a, b) =>
         {
             int c = a.Line.CompareTo(b.Line);

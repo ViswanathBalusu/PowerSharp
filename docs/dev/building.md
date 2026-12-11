@@ -88,6 +88,40 @@ dotnet run tools/Build/Build.cs -- pack
 
 The packages land in `artifacts/packages`. The `pack` step builds first, so it needs no separate `build`.
 
+## Workflow lint rules
+
+`lint-workflows` (the `format` step) checks every file of `.github/workflows` line by line, without a YAML library. A finding is `file:line: CODE: message`.
+
+| Code | Rule |
+|---|---|
+| `WF001`, `WF002` | The file has a top-level `permissions:` block, and it is exactly `contents: read`. |
+| `WF003`, `WF004` | A job names its scopes (no `read-all` or `write-all`), and a scope raised to `write` has a comment that says why. |
+| `WF010`, `WF011` | A non-local `uses:` is pinned to a 40-character commit SHA (a Docker image to `@sha256:`), with a `# vX.Y.Z` comment. |
+| `WF020` | A `pull_request_target` workflow does not check out the pull request code. |
+| `WF030` | A job that fetches hostile corpus files or fuzz findings must not have the `secrets` context (FR-TST-500). |
+| `WF031` | A job that fetches them must run without network access (FR-TST-500). |
+| `WF032` | Hostile corpus files and fuzz findings are never published to a public place (FR-TST-500, FR-TST-483). |
+| `WF033` | They are never staged or committed with `git add` or `git commit` (FR-TST-500, FR-TST-040). |
+
+### Hostile corpus files and fuzz findings (WF030 to WF033)
+
+Hostile corpus files (the `hostile` source group) and fuzz findings live only in the private artifact store. A workflow may fetch them only in a job that has no network access and no secrets, and may never publish them. The rules are syntactic: they read the commands and `with:` inputs of the steps and do not look inside an image or a program.
+
+- **Fetching hostile files** is any of:
+  - a `powersharp-corpus` (or `tools/corpus`) `fetch` command that names `hostile` anywhere in its arguments (`--group hostile`, `--subset hostile-smoke`, a tag query with `hostile`). A negation (`not hostile`, `--exclude-group hostile`) does not count;
+  - a `fetch` with no selection option (`--group`, `--subset`, `--tag`, `--query`, `--filter`, `--only`), because it downloads every manifest entry, the `hostile` group included. Today `fetch` has no selection option, so a workflow that needs only the M1 files has to wait for `--subset`;
+  - an `actions/download-artifact` step, or a `gh run download` or `gh release download` command, whose name or pattern is `hostile`, `fuzz-findings` (also `fuzz/findings`, `fuzz_findings`) or `minimized.bin` (SR-TST-006).
+
+  A fetch with another tool (`curl`, `azcopy`) is not recognised, so it is not an allowed way to get these files.
+- **No network** means one of:
+  - the job has a `container:` whose `options` end with `--network none` (`--net none` and `--network=none` also count). Every step then runs in it;
+  - the command that fetches is a `docker run` (also `docker container run`, `podman run`, `nerdctl run`) whose last `--network` option is `none`. Then every other command of the job must be such a `docker run` too, or an inert shell command (`echo`, `printf`, `mkdir`, `cd`, `pwd`, `ls`, `test`, `[`, `true`, `false`, `exit`, `set`, `export`, `unset`). Actions that the runner runs (`actions/checkout`) are fine.
+
+  Without network, the store has to be a directory that the container mounts read-only: `docker run --network none -v "$STORE:/store:ro" ... fetch --store /store --group hostile`. An `actions/download-artifact` of findings is only accepted in a job with the `container:` form, because the action itself needs the network; fuzz findings do not belong in GitHub artifacts, which every reader of a public repository can download.
+- **No secrets** means that no line of the job, and no line outside `jobs:` (a top-level `env:`), has `${{ secrets.NAME }}` (also `secrets[...]`, `toJSON(secrets)`) or `${{ github.token }}` in an expression, and that the job has no `secrets:` key.
+- **Public** (`WF032`) is an `actions/upload-artifact` or `softprops/action-gh-release` step, or a `gh issue`, `gh pr`, `gh release` or `gh gist` command, that names hostile content in `name`, `path`, `files` or its arguments: `hostile`, `fuzz-findings`, `minimized.bin`, or `corpus/.cache` (the cache holds every fetched file). Reports refer to such files by corpus ID only.
+- The repository tests also check that nothing under `corpus/` except manifests, subset lists and the corpus tool files is committed, and that `.gitignore` ignores `corpus/.cache/` and `fuzz/findings/`. A fixed finding becomes a minimized regression input under `fuzz/regressions/<target>/` (FR-TST-215); a finding that is not fixed yet, and every hostile file, stays private (FR-TST-503).
+
 ## Troubleshooting
 
 - **Locked restore fails (NU1004, or a lock-file mismatch under `--ci`).** CI restores with `--locked-mode`. The error means a project's package references changed and `packages.lock.json` did not. Restore without the lock to update it, then commit the lock file change:
