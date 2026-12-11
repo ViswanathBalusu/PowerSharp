@@ -381,7 +381,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.06.02 — Path resolution and scopes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T40.06.01
 - Spec: FR-ENH-042

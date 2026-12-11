@@ -56,7 +56,7 @@
 
 #### T04.01.03 — Master units, twips and centipoints
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T04.01.02
 - Spec: FR-CORE-021, FR-CORE-022, FR-CORE-026
@@ -96,7 +96,7 @@
 
 #### T04.01.07 — Unit formatting
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T04.01.02, T04.01.04, T04.01.05, T04.06.01
 - Spec: FR-CORE-007, FR-CORE-008, FR-CORE-045, FR-CORE-063
@@ -149,7 +149,7 @@
 
 #### T04.02.03 — Point2D, Size2D, Rect2D and Insets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T04.01.02
 - Spec: FR-CORE-080..085, FR-CORE-088
@@ -179,7 +179,7 @@
 
 #### T04.02.06 — Affine helpers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T04.01.04, T04.02.05
 - Spec: FR-CORE-089..092, FR-CORE-094
@@ -481,7 +481,7 @@
 
 #### T04.06.04 — Culture-sensitivity analyzer rule
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T01.03.03
 - Spec: FR-CORE-300, TR-CORE-016
