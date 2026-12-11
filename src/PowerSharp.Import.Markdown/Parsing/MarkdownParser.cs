@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Import.Markdown.Parsing;
 
@@ -13,15 +14,28 @@ internal static class MarkdownParser
 {
     /// <summary>Parses a Markdown source.</summary>
     /// <param name="markdown">The source.</param>
-    /// <param name="limits">The limits, or <see langword="null"/> for <see cref="MarkdownParserLimits.Default"/>.</param>
+    /// <param name="limits">The limits, or <see langword="null"/> for <see cref="MarkdownLimits.Default"/>.</param>
     /// <param name="extensions">The GFM inline extensions to recognize; GFM tables and task list items are always recognized by the block phase.</param>
+    /// <param name="diagnostics">
+    /// The reporter that receives PS0511 before a limit exception is thrown (FR-DIA-112), or <see langword="null"/> for a
+    /// reporter of default options, whose diagnostics nobody collects.
+    /// </param>
     /// <returns>The document, whose paragraphs, headings and table cells now have their inline children, and the link reference definitions.</returns>
-    /// <exception cref="MarkdownLimitExceededException">The source is longer than <see cref="MarkdownParserLimits.MaxInputLength"/>.</exception>
-    public static BlockParseResult Parse(string markdown, MarkdownParserLimits? limits = null, InlineExtensions extensions = InlineExtensions.All)
+    /// <exception cref="ResourceLimitExceededException">
+    /// The source is longer than <see cref="MarkdownLimits.MaxInputLength"/>, block containers nest deeper than
+    /// <see cref="MarkdownLimits.MaxBlockDepth"/>, or inline containers nest deeper than <see cref="MarkdownLimits.MaxInlineDepth"/>.
+    /// </exception>
+    public static BlockParseResult Parse(
+        string markdown,
+        MarkdownLimits? limits = null,
+        InlineExtensions extensions = InlineExtensions.All,
+        DiagnosticsReporter? diagnostics = null)
     {
         ArgumentNullException.ThrowIfNull(markdown);
-        BlockParseResult result = BlockParser.Parse(markdown, limits);
-        InlineParser.ParseDocument(result.Document, result.References, extensions);
+        limits ??= MarkdownLimits.Default;
+        diagnostics ??= DiagnosticsOptions.Default.CreateReporter();
+        BlockParseResult result = BlockParser.Parse(markdown, limits, diagnostics);
+        InlineParser.ParseDocument(result.Document, result.References, extensions, limits, diagnostics);
         return result;
     }
 }

@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text;
 using PowerSharp.Import.Markdown.Parsing;
 using PowerSharp.Import.Markdown.Syntax;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Import.Markdown.Tests.Parsing;
@@ -163,7 +164,6 @@ public sealed class BlockParserTests
         Assert.IsEmpty(result.Document.Children);
         Assert.IsTrue(result.Document.Span.IsNone);
         Assert.AreEqual(0, result.References.Count);
-        Assert.IsFalse(result.NestingLimitReached);
     }
 
     [TestMethod]
@@ -958,7 +958,7 @@ public sealed class BlockParserTests
     [TestMethod]
     public void Parse_TableWithMoreColumnsThanTheLimit_IsAParagraph()
     {
-        MarkdownParserLimits limits = new() { MaxTableColumns = 2 };
+        MarkdownLimits limits = new() { MaxTableColumns = 2 };
 
         BlockParseResult narrow = BlockParser.Parse("| a | b |\n|---|---|\n", limits);
         BlockParseResult wide = BlockParser.Parse("| a | b | c |\n|---|---|---|\n", limits);
@@ -1021,118 +1021,180 @@ public sealed class BlockParserTests
     // ---------------------------------------------------------------- limits and robustness
 
     [TestMethod]
-    public void Parse_DeeplyNestedBlockQuotes_StopAtTheDepthLimitAndKeepTheRestAsText()
+    [Requirement("FR-ENH-401")]
+    public void Parse_BlockQuotesAtTheDepthLimit_Parse()
     {
-        BlockParseResult result = BlockParser.Parse(new string('>', 1000) + " x\n");
+        BlockParseResult result = BlockParser.Parse(new string('>', MarkdownLimits.DefaultMaxBlockDepth) + " x\n");
 
-        Assert.IsTrue(result.NestingLimitReached);
-        Assert.AreEqual(MarkdownParserLimits.DefaultMaxContainerDepth, result.Document.Descendants().OfType<BlockQuoteNode>().Count());
-        ParagraphNode paragraph = result.Document.Descendants().OfType<ParagraphNode>().Single();
-        Assert.AreEqual(new string('>', 1000 - MarkdownParserLimits.DefaultMaxContainerDepth) + " x", paragraph.RawContent!.Text);
+        Assert.AreEqual(MarkdownLimits.DefaultMaxBlockDepth, result.Document.Descendants().OfType<BlockQuoteNode>().Count());
+        Assert.AreEqual(MarkdownLimits.DefaultMaxBlockDepth + 1, MaxDepth(result.Document));
     }
 
     [TestMethod]
+    [Requirement("FR-ENH-401")]
+    public void Parse_BlockQuotesBeyondTheDepthLimit_ThrowAtTheMarkerThatExceedsIt()
+    {
+        string source = new('>', MarkdownLimits.DefaultMaxBlockDepth + 1000);
+
+        ResourceLimitExceededException exception = Assert.Throws<ResourceLimitExceededException>(() => BlockParser.Parse(source));
+
+        Assert.AreEqual(MarkdownLimits.BlockDepthLimitName, exception.LimitId.Name);
+        Assert.AreEqual(64L, exception.ConfiguredValue);
+        Assert.AreEqual(65L, exception.ObservedValue);
+        Assert.AreEqual(1, exception.Location!.Line);
+        Assert.AreEqual(65, exception.Location.Column);
+        Assert.AreEqual("PS0511", exception.Code.ToString());
+    }
+
+    [TestMethod]
+    [Requirement("FR-ENH-401")]
     public void Parse_NestingLimit_CanBeLowered()
     {
-        MarkdownParserLimits limits = new() { MaxContainerDepth = 3 };
+        MarkdownLimits limits = new() { MaxBlockDepth = 3 };
 
-        BlockParseResult result = BlockParser.Parse("> > > > x\n", limits);
+        BlockParseResult ok = BlockParser.Parse("> > > x\n", limits);
+        ResourceLimitExceededException exception = Assert.Throws<ResourceLimitExceededException>(() => BlockParser.Parse("> > > > x\n", limits));
 
-        Assert.IsTrue(result.NestingLimitReached);
-        AssertTreeOf(
-            """
-            document
-              block_quote
-                block_quote
-                  block_quote
-                    paragraph "> x"
-            """,
-            result);
+        Assert.AreEqual(3, ok.Document.Descendants().OfType<BlockQuoteNode>().Count());
+        Assert.AreEqual(3L, exception.ConfiguredValue);
+        Assert.AreEqual(4L, exception.ObservedValue);
+        Assert.AreEqual(7, exception.Location!.Column);
     }
 
     [TestMethod]
-    public void Parse_NestedListsBeyondTheLimit_AreLeftAsText()
+    [Requirement("FR-ENH-401")]
+    public void Parse_NestedListsBeyondTheLimit_Throw()
     {
-        MarkdownParserLimits limits = new() { MaxContainerDepth = 4 };
+        MarkdownLimits limits = new() { MaxBlockDepth = 4 };
 
-        BlockParseResult result = BlockParser.Parse("- - - - x\n", limits);
+        BlockParseResult ok = BlockParser.Parse("- - x\n", limits);
+        ResourceLimitExceededException onOneLine = Assert.Throws<ResourceLimitExceededException>(() => BlockParser.Parse("- - - x\n", limits));
+        ResourceLimitExceededException indented = Assert.Throws<ResourceLimitExceededException>(() => BlockParser.Parse("- a\n  - b\n    1. c\n", limits));
 
-        Assert.IsTrue(result.NestingLimitReached);
-        AssertTreeOf(
-            """
-            document
-              bullet_list - tight
-                item
-                  bullet_list - tight
-                    item
-                      paragraph "- - x"
-            """,
-            result);
+        Assert.AreEqual(2, ok.Document.Descendants().OfType<ListNode>().Count());
+        Assert.AreEqual(6L, onOneLine.ObservedValue);
+        Assert.AreEqual(5, onOneLine.Location!.Column);
+        Assert.AreEqual(3, indented.Location!.Line);
     }
 
     [TestMethod]
-    public void Parse_DocumentWithinTheLimits_DoesNotReportTheNestingLimit()
+    [Requirement("FR-ENH-401")]
+    public void Parse_SiblingItemsOfAList_DoNotDeepenTheNesting()
     {
-        Assert.IsFalse(BlockParser.Parse("> - a\n").NestingLimitReached);
+        MarkdownLimits limits = new() { MaxBlockDepth = 2 };
+
+        BlockParseResult result = BlockParser.Parse("- a\n- b\n- c\n\n  d\n", limits);
+
+        Assert.HasCount(3, result.Document.Descendants().OfType<ListItemNode>().ToArray());
+    }
+
+    [TestMethod]
+    [Requirement("FR-ENH-401")]
+    public void Parse_MarkersThatOpenNoContainer_AreNotCountedAgainstTheDepthLimit()
+    {
+        MarkdownLimits limits = new() { MaxBlockDepth = 1 };
+
+        // A thematic break, an ordered marker that cannot interrupt a paragraph, an empty item that cannot interrupt a paragraph and an
+        // indented code block are not containers, so a limit of one level does not reject them.
+        BlockParseResult result = BlockParser.Parse("- - -\n\npara\n2. x\n\npara\n*\n\n    - code\n", limits);
+
+        Assert.IsEmpty(result.Document.Descendants().OfType<ListNode>().ToArray());
+    }
+
+    [TestMethod]
+    public void Parse_DocumentWithinTheLimits_Parses()
+    {
+        BlockParseResult result = BlockParser.Parse("> - a\n");
+
+        Assert.HasCount(1, result.Document.Descendants().OfType<ListNode>().ToArray());
     }
 
     [TestMethod]
     [Requirement("FR-ENH-401")]
     public void Parse_SourceLongerThanTheLimit_ThrowsAndSourceAtTheLimitParses()
     {
-        MarkdownParserLimits limits = new() { MaxInputLength = 10 };
+        MarkdownLimits limits = new() { MaxInputLength = 10 };
 
         BlockParseResult ok = BlockParser.Parse("0123456789", limits);
-        MarkdownLimitExceededException exception = Assert.Throws<MarkdownLimitExceededException>(() => BlockParser.Parse("0123456789a", limits));
+        ResourceLimitExceededException exception = Assert.Throws<ResourceLimitExceededException>(() => BlockParser.Parse("0123456789a", limits));
 
         Assert.HasCount(1, ok.Document.Children);
-        Assert.AreEqual(nameof(MarkdownParserLimits.MaxInputLength), exception.LimitName);
-        Assert.AreEqual(10L, exception.Limit);
-        Assert.AreEqual(11L, exception.Actual);
-        StringAssert.Contains(exception.Message, "MaxInputLength", StringComparison.Ordinal);
+        Assert.AreEqual(MarkdownLimits.InputLengthLimitName, exception.LimitId.Name);
+        Assert.AreEqual(10L, exception.ConfiguredValue);
+        Assert.AreEqual(11L, exception.ObservedValue);
+        Assert.Contains("MaxMarkdownInputLength", exception.Message);
+    }
+
+    [TestMethod]
+    [Requirement("FR-DIA-112")]
+    public void Parse_LimitExceeded_DeliversPs0511BeforeTheExceptionIsThrown()
+    {
+        CollectingDiagnosticsSink sink = new();
+        DiagnosticsReporter reporter = new DiagnosticsOptions { Sink = sink }.CreateReporter();
+
+        Assert.Throws<ResourceLimitExceededException>(() => BlockParser.Parse("> > > x", new MarkdownLimits { MaxBlockDepth = 2 }, reporter));
+
+        Diagnostic diagnostic = Assert.ContainsSingle(sink.Diagnostics);
+        Assert.AreEqual("PS0511", diagnostic.Code.ToString());
+        Assert.AreEqual(DiagnosticSeverity.Error, diagnostic.Severity);
+        Assert.AreEqual(1, diagnostic.Location!.Line);
+        Assert.AreEqual(5, diagnostic.Location.Column);
+        Assert.Contains("MaxMarkdownBlockDepth", diagnostic.Message);
     }
 
     [TestMethod]
     public void Limits_InvalidValues_Throw()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MarkdownParserLimits { MaxInputLength = -1 });
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MarkdownParserLimits { MaxContainerDepth = 1 });
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MarkdownParserLimits { MaxTableColumns = 0 });
+        Assert.Throws<ArgumentOutOfRangeException>(() => new MarkdownLimits { MaxInputLength = -1 });
+        Assert.Throws<ArgumentOutOfRangeException>(() => new MarkdownLimits { MaxBlockDepth = 0 });
+        Assert.Throws<ArgumentOutOfRangeException>(() => new MarkdownLimits { MaxInlineDepth = 0 });
+        Assert.Throws<ArgumentOutOfRangeException>(() => new MarkdownLimits { MaxTableColumns = 0 });
+    }
+
+    [TestMethod]
+    public void Limits_Defaults_AreTheValuesOfTheBacklog()
+    {
+        MarkdownLimits limits = MarkdownLimits.Default;
+
+        Assert.AreEqual(10 * 1024 * 1024, limits.MaxInputLength);
+        Assert.AreEqual(64, limits.MaxBlockDepth);
+        Assert.AreEqual(64, limits.MaxInlineDepth);
+        Assert.AreEqual(1000, limits.MaxTableColumns);
     }
 
     // The inputs below are the shapes that make a naive block parser overflow the stack or take quadratic time. They
-    // are sized so that a quadratic algorithm would take minutes; the test timeout fails them.
+    // are sized so that a quadratic algorithm would take minutes; the test timeout fails them. The depth limit ends the
+    // deep ones early, so the long-running ones are the wide shapes.
 
     [TestMethod]
     [Requirement("FR-ENH-401")]
-    public void Parse_OneMillionBlockQuoteMarkers_DoesNotOverflowTheStack()
+    public void Parse_OneMillionBlockQuoteMarkers_ThrowsAtTheDepthLimitWithoutOverflowingTheStack()
     {
-        BlockParseResult result = BlockParser.Parse(new string('>', 1_000_000), new MarkdownParserLimits { MaxInputLength = 2_000_000 });
+        ResourceLimitExceededException exception = Assert.Throws<ResourceLimitExceededException>(
+            () => BlockParser.Parse(new string('>', 1_000_000), new MarkdownLimits { MaxInputLength = 2_000_000 }));
 
-        Assert.IsTrue(result.NestingLimitReached);
-        Assert.AreEqual(MarkdownParserLimits.DefaultMaxContainerDepth, result.Document.Descendants().OfType<BlockQuoteNode>().Count());
+        Assert.AreEqual(65L, exception.ObservedValue);
     }
 
     [TestMethod]
     [Requirement("FR-ENH-401")]
-    public void Parse_HundredThousandListMarkersOnOneLine_IsBoundedByTheDepthLimit()
+    public void Parse_HundredThousandListMarkersOnOneLine_AreBoundedByTheDepthLimit()
     {
-        BlockParseResult result = BlockParser.Parse(string.Concat(Enumerable.Repeat("- ", 100_000)) + "x\n");
+        ResourceLimitExceededException exception = Assert.Throws<ResourceLimitExceededException>(
+            () => BlockParser.Parse(string.Concat(Enumerable.Repeat("- ", 100_000)) + "x\n"));
 
-        Assert.IsTrue(result.NestingLimitReached);
-        Assert.IsLessThanOrEqualTo(MarkdownParserLimits.DefaultMaxContainerDepth + 2, MaxDepth(result.Document));
+        Assert.AreEqual(MarkdownLimits.BlockDepthLimitName, exception.LimitId.Name);
     }
 
     [TestMethod]
     [Requirement("FR-ENH-401")]
     public void Parse_ManyLinesAtMaximumDepth_ParsesInLinearTime()
     {
-        string line = new string('>', 2000) + " x\n";
+        string line = new string('>', MarkdownLimits.DefaultMaxBlockDepth) + " x\n";
 
         BlockParseResult result = BlockParser.Parse(string.Concat(Enumerable.Repeat(line, 2000)));
 
-        Assert.IsTrue(result.NestingLimitReached);
-        Assert.IsLessThanOrEqualTo(MarkdownParserLimits.DefaultMaxContainerDepth + 2, MaxDepth(result.Document));
+        Assert.AreEqual(MarkdownLimits.DefaultMaxBlockDepth + 1, MaxDepth(result.Document));
     }
 
     [TestMethod]
@@ -1191,19 +1253,12 @@ public sealed class BlockParserTests
     }
 
     [TestMethod]
-    public void Parse_ResultTree_IsNeverDeeperThanTheLimitAllows()
+    [Requirement("FR-ENH-401")]
+    public void Parse_IndentedListsThatKeepNesting_ThrowWhenTheTreeWouldBeDeeperThanTheLimitAllows()
     {
         string source = string.Concat(Enumerable.Range(0, 3000).Select(i => new string(' ', i * 2) + "- x\n"));
 
-        BlockParseResult result = BlockParser.Parse(source);
-
-        Assert.IsTrue(result.NestingLimitReached);
-        Assert.IsLessThanOrEqualTo(MarkdownParserLimits.DefaultMaxContainerDepth + 2, MaxDepth(result.Document));
-    }
-
-    private static void AssertTreeOf(string expected, BlockParseResult result)
-    {
-        Assert.AreEqual(expected.ReplaceLineEndings("\n"), BlockTreeFormatter.Format(result.Document));
+        Assert.Throws<ResourceLimitExceededException>(() => BlockParser.Parse(source));
     }
 
     private static int MaxDepth(MarkdownNode root)

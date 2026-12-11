@@ -687,7 +687,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.10.06 — Parser limits and pathological inputs
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T40.10.03, S05.02
 - Spec: FR-ENH-401

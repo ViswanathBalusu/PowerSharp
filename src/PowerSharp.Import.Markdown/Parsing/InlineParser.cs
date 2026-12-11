@@ -5,6 +5,8 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.Text;
 using PowerSharp.Import.Markdown.Syntax;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp.Import.Markdown.Parsing;
 
@@ -293,6 +295,8 @@ internal sealed partial class InlineParser
     private static readonly SearchValues<char> s_specialAutolinks = SearchValues.Create("\n\\`*_[]!<&w:");
     private static readonly SearchValues<char> s_specialAll = SearchValues.Create("\n\\`*_[]!<&~w:");
 
+    private readonly MarkdownLimits _limits;
+    private readonly DiagnosticsReporter _diagnostics;
     private readonly RawInlineContent _raw;
     private readonly string _subject;
     private readonly LinkReferenceMap _references;
@@ -309,8 +313,15 @@ internal sealed partial class InlineParser
     private bool _backticksScanned;
     private int _pos;
 
-    private InlineParser(RawInlineContent raw, LinkReferenceMap references, InlineExtensions extensions)
+    private InlineParser(
+        RawInlineContent raw,
+        LinkReferenceMap references,
+        InlineExtensions extensions,
+        MarkdownLimits limits,
+        DiagnosticsReporter diagnostics)
     {
+        _limits = limits;
+        _diagnostics = diagnostics;
         _raw = raw;
         _subject = raw.Text;
         _references = references;
@@ -344,10 +355,20 @@ internal sealed partial class InlineParser
     /// <param name="document">The document the block parser built.</param>
     /// <param name="references">The link reference definitions of the document.</param>
     /// <param name="extensions">The GFM inline extensions to recognize.</param>
-    public static void ParseDocument(DocumentNode document, LinkReferenceMap references, InlineExtensions extensions)
+    /// <param name="limits">The limits, or <see langword="null"/> for <see cref="MarkdownLimits.Default"/>.</param>
+    /// <param name="diagnostics">The reporter that receives PS0511 before a limit exception is thrown, or <see langword="null"/> for a reporter of default options.</param>
+    /// <exception cref="ResourceLimitExceededException">Inline containers nest deeper than <see cref="MarkdownLimits.MaxInlineDepth"/>.</exception>
+    public static void ParseDocument(
+        DocumentNode document,
+        LinkReferenceMap references,
+        InlineExtensions extensions,
+        MarkdownLimits? limits = null,
+        DiagnosticsReporter? diagnostics = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(references);
+        limits ??= MarkdownLimits.Default;
+        diagnostics ??= DiagnosticsOptions.Default.CreateReporter();
         List<InlineContentBlockNode> blocks = [];
         foreach (MarkdownNode node in document.DescendantsAndSelf())
         {
@@ -359,7 +380,7 @@ internal sealed partial class InlineParser
 
         foreach (InlineContentBlockNode block in blocks)
         {
-            Parse(block, references, extensions);
+            Parse(block, references, extensions, limits, diagnostics);
         }
     }
 
@@ -370,7 +391,15 @@ internal sealed partial class InlineParser
     /// <param name="block">The paragraph, heading or table cell.</param>
     /// <param name="references">The link reference definitions of the document.</param>
     /// <param name="extensions">The GFM inline extensions to recognize.</param>
-    public static void Parse(InlineContentBlockNode block, LinkReferenceMap references, InlineExtensions extensions)
+    /// <param name="limits">The limits, or <see langword="null"/> for <see cref="MarkdownLimits.Default"/>.</param>
+    /// <param name="diagnostics">The reporter that receives PS0511 before a limit exception is thrown, or <see langword="null"/> for a reporter of default options.</param>
+    /// <exception cref="ResourceLimitExceededException">Inline containers nest deeper than <see cref="MarkdownLimits.MaxInlineDepth"/>.</exception>
+    public static void Parse(
+        InlineContentBlockNode block,
+        LinkReferenceMap references,
+        InlineExtensions extensions,
+        MarkdownLimits? limits = null,
+        DiagnosticsReporter? diagnostics = null)
     {
         ArgumentNullException.ThrowIfNull(block);
         ArgumentNullException.ThrowIfNull(references);
@@ -380,7 +409,12 @@ internal sealed partial class InlineParser
             return;
         }
 
-        InlineParser parser = new(raw, references, extensions);
+        InlineParser parser = new(
+            raw,
+            references,
+            extensions,
+            limits ?? MarkdownLimits.Default,
+            diagnostics ?? DiagnosticsOptions.Default.CreateReporter());
         parser.Run();
         parser.Build(block);
     }
@@ -1371,11 +1405,13 @@ internal sealed partial class InlineParser
     }
 
     /// <summary>Converts the scratch tree into inline nodes, appended to the block, without recursion.</summary>
+    /// <exception cref="ResourceLimitExceededException">Containers nest deeper than <see cref="MarkdownLimits.MaxInlineDepth"/>.</exception>
     private void Build(InlineContentBlockNode block)
     {
         Stack<(InlineItem? Cursor, MarkdownNode Node)> frames = new();
         frames.Push((_root.FirstChild, block));
         StringBuilder? text = null;
+        int depth = 0;
         while (frames.Count > 0)
         {
             (InlineItem? item, MarkdownNode parent) = frames.Pop();
@@ -1384,6 +1420,7 @@ internal sealed partial class InlineParser
                 if (frames.Count > 0)
                 {
                     AppendTo(frames.Peek().Node, (InlineNode)parent);
+                    depth--;
                 }
 
                 continue;
@@ -1442,6 +1479,16 @@ internal sealed partial class InlineParser
                 default:
                     // A container: its children first, then it is attached to the parent (see the null cursor above),
                     // so attaching never walks a long chain of ancestors.
+                    depth++;
+                    if (depth > _limits.MaxInlineDepth)
+                    {
+                        _diagnostics.ThrowLimitExceeded(
+                            new LimitId(MarkdownLimits.InlineDepthLimitName),
+                            _limits.MaxInlineDepth,
+                            depth,
+                            span.IsNone ? null : new DiagnosticLocation(Line: span.StartLine, Column: span.StartColumn));
+                    }
+
                     InlineContainerNode container = item.Kind switch
                     {
                         InlineItemKind.Emphasis => new EmphasisNode(span),

@@ -93,17 +93,30 @@ internal abstract class MarkdownNode
             throw new InvalidOperationException("The node already has a parent; remove it from there first.");
         }
 
-        for (MarkdownNode? ancestor = this; ancestor is not null; ancestor = ancestor.Parent)
+        // A node without a parent can be an ancestor of this node only if it is the root of this node's tree, and then it
+        // has children. So a node without children needs no walk up the ancestors, which keeps building a deep tree from
+        // the top down (the block parser does) linear instead of quadratic in the depth.
+        if (ReferenceEquals(child, this) || (child._children is { Count: > 0 } && HasAncestor(child)))
         {
-            if (ReferenceEquals(ancestor, child))
-            {
-                throw new InvalidOperationException("A node cannot become a child of itself or of one of its descendants.");
-            }
+            throw new InvalidOperationException("A node cannot become a child of itself or of one of its descendants.");
         }
 
         _children ??= [];
         _children.Insert(index, child);
         child.Parent = this;
+    }
+
+    private bool HasAncestor(MarkdownNode candidate)
+    {
+        for (MarkdownNode? ancestor = Parent; ancestor is not null; ancestor = ancestor.Parent)
+        {
+            if (ReferenceEquals(ancestor, candidate))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private protected bool RemoveChild(MarkdownNode child)

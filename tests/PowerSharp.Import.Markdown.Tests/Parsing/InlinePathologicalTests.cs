@@ -1,8 +1,5 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.Diagnostics;
-using System.Globalization;
-using System.Runtime;
 using System.Text;
 using PowerSharp.Import.Markdown.Parsing;
 using PowerSharp.Import.Markdown.Syntax;
@@ -13,30 +10,15 @@ namespace PowerSharp.Import.Markdown.Tests.Parsing;
 
 // The pathological inline inputs of the reference implementations' test suites (deep nesting, many unmatched
 // brackets and emphasis delimiters, long backtick runs, unclosed comments and links), plus the GFM autolink and
-// link-deactivation cases this parser adds. Each input is parsed at a base size and at 8 times that size. Raw time
-// ratios are dominated by the memory hierarchy at these sizes (a small scratch tree fits in the caches and the first
-// GC generation, a large one does not), so the growth is divided by the growth of a linear reference input of the
-// same lengths, one inline item per character, measured interleaved with the case: a linear case stays near 1 (or
-// below), a quadratic one reaches about 8. T40.10.06 adds the 100x size and the limits.
+// link-deactivation cases this parser adds. This class owns the case table; PathologicalInputTests (T40.10.06) times
+// every case at 10 and 100 times a base size and tests the limits. The two tests here build and render trees that
+// are far deeper than the default limits allow, to show that neither the parser nor a tree walk recurses.
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("FR-ENH-060")]
 [Requirement("FR-ENH-401")]
-[DoNotParallelize]
 public sealed class InlinePathologicalTests
 {
-    private const int BaseSize = 5_000;
-
-    private const int Factor = 8;
-
-    // The growth of a case divided by the growth of the linear reference (linear about 1, quadratic about 8).
-    private const double MaxRelativeGrowth = 3;
-
-    // Below this many milliseconds for the larger input the ratio is timer noise and only the absolute bound applies.
-    private const double MinMeasurableMilliseconds = 10;
-
-    public TestContext TestContext { get; set; } = null!;
-
     public static IEnumerable<object[]> Cases
     {
         get
@@ -95,66 +77,12 @@ public sealed class InlinePathologicalTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(Cases), DynamicDataDisplayName = nameof(CaseName))]
-    public void Parse_PathologicalInput_TakesNearLinearTime(string name, Func<int, string> build)
-    {
-        string small = build(BaseSize);
-        string large = build(BaseSize * Factor);
-        string referenceSmall = Reference(small.Length);
-        string referenceLarge = Reference(large.Length);
-        Parse(small);
-        Parse(referenceSmall);
-
-        double smallTime = double.MaxValue;
-        double largeTime = double.MaxValue;
-        double referenceSmallTime = double.MaxValue;
-        double referenceLargeTime = double.MaxValue;
-        GCLatencyMode mode = GCSettings.LatencyMode;
-        try
-        {
-            GCSettings.LatencyMode = GCLatencyMode.Batch;
-            for (int run = 0; run < 3; run++)
-            {
-                smallTime = Math.Min(smallTime, Time(small));
-                referenceSmallTime = Math.Min(referenceSmallTime, Time(referenceSmall));
-                largeTime = Math.Min(largeTime, Time(large));
-                referenceLargeTime = Math.Min(referenceLargeTime, Time(referenceLarge));
-            }
-        }
-        finally
-        {
-            GCSettings.LatencyMode = mode;
-        }
-
-        double growth = largeTime / Math.Max(smallTime, 0.1);
-        double referenceGrowth = referenceLargeTime / Math.Max(referenceSmallTime, 0.1);
-        double relative = growth / referenceGrowth;
-        string report = string.Create(
-            CultureInfo.InvariantCulture,
-            $"{name}: {small.Length} chars {smallTime:F1} ms, {large.Length} chars {largeTime:F1} ms, growth {growth:F1} (reference {referenceGrowth:F1}, relative {relative:F2})");
-        TestContext.WriteLine(report);
-
-        if (largeTime >= MinMeasurableMilliseconds)
-        {
-            Assert.IsLessThan(MaxRelativeGrowth, relative, report);
-        }
-
-        Assert.IsLessThan(2500, largeTime, report);
-    }
-
-    // The linear reference: unmatched closing brackets, one inline item per character and no searching.
-    private static string Reference(int length)
-    {
-        return new string(']', length);
-    }
-
-    [TestMethod]
     public void Parse_DeeplyNestedEmphasis_BuildsAndRendersTheTreeWithoutRecursion()
     {
         const int Depth = 50_000;
         string markdown = Repeat("*a **a ", Depth) + "b" + Repeat(" a** a*", Depth);
 
-        DocumentNode document = MarkdownParser.Parse(markdown).Document;
+        DocumentNode document = MarkdownParser.Parse(markdown, new MarkdownLimits { MaxInlineDepth = int.MaxValue }).Document;
         int containers = 0;
         MarkdownNode? current = document.Children[0].Children.FirstOrDefault(c => c is InlineContainerNode);
         while (current is not null)
@@ -200,19 +128,5 @@ public sealed class InlinePathologicalTests
         }
 
         return builder.ToString();
-    }
-
-    private static double Time(string markdown)
-    {
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        var stopwatch = Stopwatch.StartNew();
-        Parse(markdown);
-        return stopwatch.Elapsed.TotalMilliseconds;
-    }
-
-    private static void Parse(string markdown)
-    {
-        _ = MarkdownParser.Parse(markdown, extensions: InlineExtensions.All);
     }
 }

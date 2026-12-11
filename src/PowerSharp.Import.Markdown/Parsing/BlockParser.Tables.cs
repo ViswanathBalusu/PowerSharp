@@ -147,7 +147,7 @@ internal sealed partial class BlockParser
 
     /// <summary>
     /// Splits the row <c>[start, end)</c> into cells and leaves their ranges in <c>_cells</c>. A leading and a
-    /// trailing pipe are optional. Scanning stops once the cells exceed <see cref="MarkdownParserLimits.MaxTableColumns"/>.
+    /// trailing pipe are optional. Scanning stops once the cells exceed <see cref="MarkdownLimits.MaxTableColumns"/>.
     /// </summary>
     private int ScanRow(int start, int end, out bool hasPipe)
     {

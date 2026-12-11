@@ -3,17 +3,18 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Import.Markdown.Syntax;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp.Import.Markdown.Parsing;
 
 /// <summary>The result of the block phase: the block tree and the link reference definitions for the inline phase.</summary>
 internal sealed class BlockParseResult
 {
-    internal BlockParseResult(DocumentNode document, LinkReferenceMap references, bool nestingLimitReached)
+    internal BlockParseResult(DocumentNode document, LinkReferenceMap references)
     {
         Document = document;
         References = references;
-        NestingLimitReached = nestingLimitReached;
     }
 
     /// <summary>
@@ -26,12 +27,6 @@ internal sealed class BlockParseResult
 
     /// <summary>Gets the link reference definitions of the document, by normalized label.</summary>
     public LinkReferenceMap References { get; }
-
-    /// <summary>
-    /// Gets a value that tells whether a block quote or list marker was left as text because it would have nested
-    /// deeper than <see cref="MarkdownParserLimits.MaxContainerDepth"/>.
-    /// </summary>
-    public bool NestingLimitReached { get; }
 }
 
 /// <summary>
@@ -48,7 +43,7 @@ internal sealed class BlockParseResult
 /// </para>
 /// <para>
 /// The parser never recurses; every loop over blocks walks parent and sibling links. Each line costs time linear
-/// in its length plus the number of open containers (at most <see cref="MarkdownParserLimits.MaxContainerDepth"/>),
+/// in its length plus the number of open containers (at most <see cref="MarkdownLimits.MaxBlockDepth"/>),
 /// and each block is closed once, so the whole source is parsed in linear time. The one extra cost is a list
 /// finalization, which visits each block of the list a bounded number of times.
 /// </para>
@@ -61,7 +56,8 @@ internal sealed partial class BlockParser
 {
     private const int CodeIndent = 4;
 
-    private readonly MarkdownParserLimits _limits;
+    private readonly MarkdownLimits _limits;
+    private readonly DiagnosticsReporter _diagnostics;
     private readonly LineReader _reader;
     private readonly string _text;
     private readonly LinkReferenceMap _references = new();
@@ -85,15 +81,19 @@ internal sealed partial class BlockParser
     private int _column;
     private int _nextNonspace;
     private int _nextNonspaceColumn;
+    private int _breakScanLine;
+    private char _breakScanChar;
+    private int _breakScanFrom;
+    private int _breakScanOther;
     private int _indent;
     private bool _indented;
     private bool _blank;
     private bool _partiallyConsumedTab;
-    private bool _nestingLimitReached;
 
-    private BlockParser(string markdown, MarkdownParserLimits limits)
+    private BlockParser(string markdown, MarkdownLimits limits, DiagnosticsReporter diagnostics)
     {
         _limits = limits;
+        _diagnostics = diagnostics;
         _reader = new LineReader(markdown);
         _text = _reader.Text;
         _document = new BlockState(BlockKind.Document, null, 1, 1) { Node = new DocumentNode(SourceSpan.None) };
@@ -120,19 +120,24 @@ internal sealed partial class BlockParser
 
     /// <summary>Parses the block structure of a Markdown source.</summary>
     /// <param name="markdown">The source.</param>
-    /// <param name="limits">The limits, or <see langword="null"/> for <see cref="MarkdownParserLimits.Default"/>.</param>
+    /// <param name="limits">The limits, or <see langword="null"/> for <see cref="MarkdownLimits.Default"/>.</param>
+    /// <param name="diagnostics">The reporter that receives PS0511 before a limit exception is thrown, or <see langword="null"/> for a reporter of default options.</param>
     /// <returns>The block tree and the link reference definitions.</returns>
-    /// <exception cref="MarkdownLimitExceededException">The source is longer than <see cref="MarkdownParserLimits.MaxInputLength"/>.</exception>
-    public static BlockParseResult Parse(string markdown, MarkdownParserLimits? limits = null)
+    /// <exception cref="ResourceLimitExceededException">
+    /// The source is longer than <see cref="MarkdownLimits.MaxInputLength"/>, or block containers nest deeper than
+    /// <see cref="MarkdownLimits.MaxBlockDepth"/>.
+    /// </exception>
+    public static BlockParseResult Parse(string markdown, MarkdownLimits? limits = null, DiagnosticsReporter? diagnostics = null)
     {
         ArgumentNullException.ThrowIfNull(markdown);
-        limits ??= MarkdownParserLimits.Default;
+        limits ??= MarkdownLimits.Default;
+        diagnostics ??= DiagnosticsOptions.Default.CreateReporter();
         if (markdown.Length > limits.MaxInputLength)
         {
-            throw new MarkdownLimitExceededException(nameof(MarkdownParserLimits.MaxInputLength), limits.MaxInputLength, markdown.Length);
+            diagnostics.ThrowLimitExceeded(new LimitId(MarkdownLimits.InputLengthLimitName), limits.MaxInputLength, markdown.Length);
         }
 
-        return new BlockParser(markdown, limits).Run();
+        return new BlockParser(markdown, limits, diagnostics).Run();
     }
 
     private static bool IsSpaceOrTab(char c)
@@ -182,7 +187,7 @@ internal sealed partial class BlockParser
             ? new SourceSpan(1, 1, _lastLineNumber, Math.Max(1, _lastLineLength))
             : SourceSpan.None;
 
-        return new BlockParseResult((DocumentNode)_document.Node!, _references, _nestingLimitReached);
+        return new BlockParseResult((DocumentNode)_document.Node!, _references);
     }
 
     private char CharAt(int index)
@@ -197,6 +202,17 @@ internal sealed partial class BlockParser
 
     private void FindNextNonspace()
     {
+        // The next non-space character stays the same while the offset has not passed it, so the containers of a line that
+        // consume part of a long indentation do not scan it again (cmark caches it the same way). Without this a document
+        // that nests k lists by indentation costs time proportional to k cubed.
+        if (_offset <= _nextNonspace)
+        {
+            _blank = _nextNonspace >= _lineLength;
+            _indent = _nextNonspaceColumn - _column;
+            _indented = _indent >= CodeIndent;
+            return;
+        }
+
         int i = _offset;
         int columns = _column;
         while (i < _lineLength)
@@ -288,6 +304,7 @@ internal sealed partial class BlockParser
         ComputeLineEnd();
         _offset = 0;
         _column = 0;
+        _nextNonspace = -1;
         _blank = false;
         _partiallyConsumedTab = false;
         _oldTip = _tip;
@@ -502,16 +519,22 @@ internal sealed partial class BlockParser
         return i >= _lineLength;
     }
 
-    private bool CanOpenContainer(BlockState container, int levels)
+    /// <summary>
+    /// Checks that a marker that was just recognized may open <paramref name="levels"/> container levels (a block quote
+    /// one, a list item two when it also opens its list).
+    /// </summary>
+    /// <exception cref="ResourceLimitExceededException">The containers would nest deeper than <see cref="MarkdownLimits.MaxBlockDepth"/>.</exception>
+    private void RequireContainerDepth(BlockState container, int levels)
     {
         int baseDepth = IsContainer(container.Kind) ? container.Depth : container.Parent!.Depth;
-        if (baseDepth + levels > _limits.MaxContainerDepth)
+        if (baseDepth + levels > _limits.MaxBlockDepth)
         {
-            _nestingLimitReached = true;
-            return false;
+            _diagnostics.ThrowLimitExceeded(
+                new LimitId(MarkdownLimits.BlockDepthLimitName),
+                _limits.MaxBlockDepth,
+                baseDepth + levels,
+                new DiagnosticLocation(Line: _lineNumber, Column: _nextNonspace + 1));
         }
-
-        return true;
     }
 
     private void CloseUnmatchedBlocks()

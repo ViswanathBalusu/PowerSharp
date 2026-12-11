@@ -38,10 +38,12 @@ internal sealed partial class BlockParser
 
     private bool TryStartBlockQuote(BlockState container)
     {
-        if (_indented || CharAt(_nextNonspace) != '>' || !CanOpenContainer(container, 1))
+        if (_indented || CharAt(_nextNonspace) != '>')
         {
             return false;
         }
+
+        RequireContainerDepth(container, 1);
 
         int markerOffset = _nextNonspace;
         AdvanceNextNonspace();
@@ -232,21 +234,7 @@ internal sealed partial class BlockParser
             return false;
         }
 
-        int count = 0;
-        for (int i = _nextNonspace; i < _lineLength; i++)
-        {
-            char current = CharAt(i);
-            if (current == c)
-            {
-                count++;
-            }
-            else if (!IsSpaceOrTab(current))
-            {
-                return false;
-            }
-        }
-
-        if (count < 3)
+        if (!RestIsThematicBreak(c))
         {
             return false;
         }
@@ -258,6 +246,49 @@ internal sealed partial class BlockParser
         return true;
     }
 
+    /// <summary>
+    /// Tells whether the rest of the line, from the next non-space character, holds only <paramref name="c"/>, spaces and tabs, and at
+    /// least three <paramref name="c"/>. The position of the first other character is remembered for the line, so that a line of
+    /// many list markers (<c>- - - - x</c>) is scanned once and not once per marker.
+    /// </summary>
+    private bool RestIsThematicBreak(char c)
+    {
+        int other;
+        if (_breakScanLine == _lineNumber && _breakScanChar == c && _nextNonspace >= _breakScanFrom && _nextNonspace <= _breakScanOther)
+        {
+            other = _breakScanOther;
+        }
+        else
+        {
+            other = _nextNonspace;
+            while (other < _lineLength && (CharAt(other) == c || IsSpaceOrTab(CharAt(other))))
+            {
+                other++;
+            }
+
+            _breakScanLine = _lineNumber;
+            _breakScanChar = c;
+            _breakScanFrom = _nextNonspace;
+            _breakScanOther = other;
+        }
+
+        if (other < _lineLength)
+        {
+            return false;
+        }
+
+        int count = 0;
+        for (int i = _nextNonspace; i < _lineLength && count < 3; i++)
+        {
+            if (CharAt(i) == c)
+            {
+                count++;
+            }
+        }
+
+        return count >= 3;
+    }
+
     private bool TryStartListItem(BlockState container)
     {
         if (_indented && container.Kind != BlockKind.List)
@@ -265,22 +296,12 @@ internal sealed partial class BlockParser
             return false;
         }
 
-        int savedOffset = _offset;
-        int savedColumn = _column;
-        bool savedPartial = _partiallyConsumedTab;
         if (!TryParseListMarker(container, out ListMarker marker))
         {
             return false;
         }
 
-        if (!CanOpenContainer(container, container.Kind == BlockKind.List ? 1 : 2))
-        {
-            _offset = savedOffset;
-            _column = savedColumn;
-            _partiallyConsumedTab = savedPartial;
-            return false;
-        }
-
+        RequireContainerDepth(container, container.Kind == BlockKind.List ? 1 : 2);
         CloseUnmatchedBlocks();
 
         // Add the list if the item does not continue the one that is open.
