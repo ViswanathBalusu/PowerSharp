@@ -3032,3 +3032,29 @@ static PowerSharp.Equations.MathBreak.operator !=(PowerSharp.Equations.MathBreak
 static PowerSharp.Equations.MathBreak.operator ==(PowerSharp.Equations.MathBreak? left, PowerSharp.Equations.MathBreak? right) -> bool
 PowerSharp.LoadOptions.SourceAccess.get -> PowerSharp.Primitives.Blobs.SourceAccess
 PowerSharp.LoadOptions.SourceAccess.init -> void
+PowerSharp.HyperlinkQuery
+PowerSharp.HyperlinkQuery.Find(PowerSharp.HyperlinkTrigger trigger) -> System.Collections.Generic.IEnumerable<PowerSharp.HyperlinkUse>!
+PowerSharp.HyperlinkQuery.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.HyperlinkUse>!
+PowerSharp.HyperlinkQuery.RemoveAll(PowerSharp.HyperlinkTrigger? trigger = null) -> int
+PowerSharp.HyperlinkTrigger
+PowerSharp.HyperlinkTrigger.Click = 0 -> PowerSharp.HyperlinkTrigger
+PowerSharp.HyperlinkTrigger.Hover = 1 -> PowerSharp.HyperlinkTrigger
+PowerSharp.HyperlinkUse
+PowerSharp.HyperlinkUse.Container.get -> PowerSharp.ModelNode!
+PowerSharp.HyperlinkUse.Container.init -> void
+PowerSharp.HyperlinkUse.ContainerRef.get -> string?
+PowerSharp.HyperlinkUse.Deconstruct(out PowerSharp.ModelNode! Container, out PowerSharp.HyperlinkTrigger Trigger, out PowerSharp.Hyperlink! Value) -> void
+PowerSharp.HyperlinkUse.Equals(PowerSharp.HyperlinkUse other) -> bool
+PowerSharp.HyperlinkUse.HyperlinkUse() -> void
+PowerSharp.HyperlinkUse.HyperlinkUse(PowerSharp.ModelNode! Container, PowerSharp.HyperlinkTrigger Trigger, PowerSharp.Hyperlink! Value) -> void
+PowerSharp.HyperlinkUse.Trigger.get -> PowerSharp.HyperlinkTrigger
+PowerSharp.HyperlinkUse.Trigger.init -> void
+PowerSharp.HyperlinkUse.Value.get -> PowerSharp.Hyperlink!
+PowerSharp.HyperlinkUse.Value.init -> void
+PowerSharp.Presentation.Hyperlinks.get -> PowerSharp.HyperlinkQuery!
+PowerSharp.SlideBase.Hyperlinks.get -> PowerSharp.HyperlinkQuery!
+override PowerSharp.HyperlinkUse.GetHashCode() -> int
+static PowerSharp.HyperlinkUse.operator !=(PowerSharp.HyperlinkUse left, PowerSharp.HyperlinkUse right) -> bool
+static PowerSharp.HyperlinkUse.operator ==(PowerSharp.HyperlinkUse left, PowerSharp.HyperlinkUse right) -> bool
+~override PowerSharp.HyperlinkUse.Equals(object obj) -> bool
+~override PowerSharp.HyperlinkUse.ToString() -> string

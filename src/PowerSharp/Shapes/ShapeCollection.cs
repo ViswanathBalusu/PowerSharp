@@ -145,7 +145,9 @@ public sealed class ShapeCollection : ModelCollection<Shape>
     /// <remarks>Gives the shape and every shape inside it an ID of the tree this collection belongs to (FR-SHP-012).</remarks>
     private protected override void OnAttaching(Shape item)
     {
-        OwningTree?.AssignIds(item);
+        ShapeTree? tree = OwningTree;
+        HyperlinkTargetTracker.ThrowIfForeignTarget(item, tree?.Presentation ?? (tree?.Parent as SlideBase)?.HomePresentation);
+        tree?.AssignIds(item);
     }
 
     /// <inheritdoc/>

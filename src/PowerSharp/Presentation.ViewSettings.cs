@@ -56,14 +56,16 @@ public sealed partial class Presentation
 
     /// <summary>
     /// Updates the settings that refer to slides after <paramref name="slide"/> was removed from <see cref="Slides"/>: its
-    /// entry leaves the collapse list of the outline view (FR-DOM-243) and it leaves every custom show (FR-DOM-024). The slide
-    /// collection calls it for every removal.
+    /// entry leaves the collapse list of the outline view (FR-DOM-243), it leaves every custom show (FR-DOM-024) and the
+    /// hyperlinks that jump to it become <see cref="Hyperlink.None"/> with <c>PS0703</c> (T07.07.04). The slide collection calls it
+    /// for every removal.
     /// </summary>
     /// <param name="slide">The removed slide, now detached.</param>
     internal void OnSlideRemoved(Slide slide)
     {
         Volatile.Read(ref _viewProperties)?.Outline?.Remove(slide);
         Volatile.Read(ref _customShows)?.OnSlideRemoved(slide);
+        _ = HyperlinkTargetTracker.OnSlideRemoved(this, slide);
     }
 
     // Attaches a new node to the presentation and publishes it; when another thread published first, that node wins and the

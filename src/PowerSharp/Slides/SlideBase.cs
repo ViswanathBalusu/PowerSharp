@@ -24,7 +24,7 @@ namespace PowerSharp;
 /// </para>
 /// <para>
 /// The other members of a page listed in spec 07 section 3.4 are added by the epics that own their content: the background (chapter 10, T10.01.08), <c>CustomData</c> (T07.05.07),
-/// the controls (chapter 15, T15.09.01), the <c>Hyperlinks</c> query (T07.07.04), <c>GetTitle</c> (FR-DOM-007, after the
+/// the controls (chapter 15, T15.09.01), <c>GetTitle</c> (FR-DOM-007, after the
 /// shape tree exists) and <c>GetEffectiveTheme</c> (chapter 08, T08.02.03).
 /// </para>
 /// </remarks>
@@ -53,6 +53,12 @@ public abstract class SlideBase : ModelNode
     /// and never replaced (FR-SHP-001).
     /// </summary>
     public ShapeTree Shapes { get; }
+
+    /// <summary>
+    /// Gets the query over the hyperlinks of the page: the click and hover actions of its shapes and the hyperlinks of their text
+    /// (FR-DOM-224). It reads the model whenever it is enumerated.
+    /// </summary>
+    public HyperlinkQuery Hyperlinks => new(this);
 
     /// <summary>
     /// Gets or sets the name of the page (<c>p:cSld@name</c>), or <see langword="null"/> when the file declares none.
