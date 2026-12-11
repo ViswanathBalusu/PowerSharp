@@ -78,7 +78,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.01.05 — Deterministic file identifier and reachability check
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T27.01.03
 - Spec: FR-PDF-029, FR-PDF-045, FR-PDF-007
