@@ -239,7 +239,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.04.01 — Time value types
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ANI-021, FR-ANI-022, FR-ANI-804

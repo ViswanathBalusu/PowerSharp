@@ -1,4 +1,31 @@
 #nullable enable
+PowerSharp.Animation.KeyTime
+PowerSharp.Animation.KeyTime.Equals(PowerSharp.Animation.KeyTime other) -> bool
+PowerSharp.Animation.KeyTime.Fraction.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.Animation.KeyTime.IsIndefinite.get -> bool
+PowerSharp.Animation.KeyTime.KeyTime() -> void
+PowerSharp.Animation.KeyTime.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+PowerSharp.Animation.KeyTime.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+PowerSharp.Animation.KeyTime.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+PowerSharp.Animation.RepeatCount
+PowerSharp.Animation.RepeatCount.Count.get -> double?
+PowerSharp.Animation.RepeatCount.Equals(PowerSharp.Animation.RepeatCount other) -> bool
+PowerSharp.Animation.RepeatCount.IsIndefinite.get -> bool
+PowerSharp.Animation.RepeatCount.RepeatCount() -> void
+PowerSharp.Animation.RepeatCount.Thousandths.get -> uint?
+PowerSharp.Animation.RepeatCount.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+PowerSharp.Animation.RepeatCount.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+PowerSharp.Animation.RepeatCount.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+PowerSharp.Animation.TimeValue
+PowerSharp.Animation.TimeValue.Equals(PowerSharp.Animation.TimeValue other) -> bool
+PowerSharp.Animation.TimeValue.IsIndefinite.get -> bool
+PowerSharp.Animation.TimeValue.Milliseconds.get -> uint?
+PowerSharp.Animation.TimeValue.Multiply(PowerSharp.Animation.RepeatCount repeat) -> PowerSharp.Animation.TimeValue
+PowerSharp.Animation.TimeValue.Time.get -> System.TimeSpan?
+PowerSharp.Animation.TimeValue.TimeValue() -> void
+PowerSharp.Animation.TimeValue.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+PowerSharp.Animation.TimeValue.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+PowerSharp.Animation.TimeValue.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 PowerSharp.CommentAuthor
 PowerSharp.CommentAuthor.ColorIndex.get -> int
 PowerSharp.CommentAuthor.ColorIndex.set -> void
@@ -779,9 +806,19 @@ PowerSharp.Vba.VbaWriteOptions.Validate() -> void
 PowerSharp.Vba.VbaWriteOptions.VbaWriteOptions() -> void
 abstract PowerSharp.Shapes.Shape.Kind.get -> PowerSharp.Shapes.ShapeKind
 abstract PowerSharp.SlideBase.Kind.get -> PowerSharp.PageKind
+const PowerSharp.Animation.KeyTime.MaxUnits = 100000 -> int
+const PowerSharp.Animation.RepeatCount.MaxCount = 1000000 -> double
+const PowerSharp.Animation.RepeatCount.MaxThousandths = 1000000000 -> uint
+const PowerSharp.Animation.TimeValue.MaxMilliseconds = 4294967295 -> uint
 const PowerSharp.Diagnostics.Sarif.DiagnosticSarifMapper.ToolName = "PowerSharp" -> string!
 const PowerSharp.PreservedMceContext.FallbackChoice = -1 -> int
 const PowerSharp.PreservedMceContext.NoChoice = -2 -> int
+override PowerSharp.Animation.KeyTime.GetHashCode() -> int
+override PowerSharp.Animation.KeyTime.ToString() -> string!
+override PowerSharp.Animation.RepeatCount.GetHashCode() -> int
+override PowerSharp.Animation.RepeatCount.ToString() -> string!
+override PowerSharp.Animation.TimeValue.GetHashCode() -> int
+override PowerSharp.Animation.TimeValue.ToString() -> string!
 override PowerSharp.CreateOptions.<Clone>$() -> PowerSharp.CreateOptions!
 override PowerSharp.CreateOptions.Equals(object? obj) -> bool
 override PowerSharp.CreateOptions.GetHashCode() -> int
@@ -864,6 +901,39 @@ override sealed PowerSharp.CreateOptions.Equals(PowerSharp.Primitives.OptionsBas
 override sealed PowerSharp.InspectOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 override sealed PowerSharp.LoadOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 override sealed PowerSharp.SaveOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.Animation.KeyTime.End.get -> PowerSharp.Animation.KeyTime
+static PowerSharp.Animation.KeyTime.FromFraction(double fraction) -> PowerSharp.Animation.KeyTime
+static PowerSharp.Animation.KeyTime.FromRatio(PowerSharp.Primitives.Ratio ratio) -> PowerSharp.Animation.KeyTime
+static PowerSharp.Animation.KeyTime.Indefinite.get -> PowerSharp.Animation.KeyTime
+static PowerSharp.Animation.KeyTime.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> PowerSharp.Animation.KeyTime
+static PowerSharp.Animation.KeyTime.Parse(string! s, System.IFormatProvider? provider) -> PowerSharp.Animation.KeyTime
+static PowerSharp.Animation.KeyTime.Start.get -> PowerSharp.Animation.KeyTime
+static PowerSharp.Animation.KeyTime.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out PowerSharp.Animation.KeyTime result) -> bool
+static PowerSharp.Animation.KeyTime.TryParse(string? s, System.IFormatProvider? provider, out PowerSharp.Animation.KeyTime result) -> bool
+static PowerSharp.Animation.KeyTime.operator !=(PowerSharp.Animation.KeyTime left, PowerSharp.Animation.KeyTime right) -> bool
+static PowerSharp.Animation.KeyTime.operator ==(PowerSharp.Animation.KeyTime left, PowerSharp.Animation.KeyTime right) -> bool
+static PowerSharp.Animation.RepeatCount.FromCount(double count) -> PowerSharp.Animation.RepeatCount
+static PowerSharp.Animation.RepeatCount.FromThousandths(uint thousandths) -> PowerSharp.Animation.RepeatCount
+static PowerSharp.Animation.RepeatCount.Indefinite.get -> PowerSharp.Animation.RepeatCount
+static PowerSharp.Animation.RepeatCount.One.get -> PowerSharp.Animation.RepeatCount
+static PowerSharp.Animation.RepeatCount.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> PowerSharp.Animation.RepeatCount
+static PowerSharp.Animation.RepeatCount.Parse(string! s, System.IFormatProvider? provider) -> PowerSharp.Animation.RepeatCount
+static PowerSharp.Animation.RepeatCount.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out PowerSharp.Animation.RepeatCount result) -> bool
+static PowerSharp.Animation.RepeatCount.TryParse(string? s, System.IFormatProvider? provider, out PowerSharp.Animation.RepeatCount result) -> bool
+static PowerSharp.Animation.RepeatCount.operator !=(PowerSharp.Animation.RepeatCount left, PowerSharp.Animation.RepeatCount right) -> bool
+static PowerSharp.Animation.RepeatCount.operator ==(PowerSharp.Animation.RepeatCount left, PowerSharp.Animation.RepeatCount right) -> bool
+static PowerSharp.Animation.TimeValue.Add(PowerSharp.Animation.TimeValue left, PowerSharp.Animation.TimeValue right) -> PowerSharp.Animation.TimeValue
+static PowerSharp.Animation.TimeValue.FromMilliseconds(uint milliseconds) -> PowerSharp.Animation.TimeValue
+static PowerSharp.Animation.TimeValue.FromTimeSpan(System.TimeSpan time) -> PowerSharp.Animation.TimeValue
+static PowerSharp.Animation.TimeValue.Indefinite.get -> PowerSharp.Animation.TimeValue
+static PowerSharp.Animation.TimeValue.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> PowerSharp.Animation.TimeValue
+static PowerSharp.Animation.TimeValue.Parse(string! s, System.IFormatProvider? provider) -> PowerSharp.Animation.TimeValue
+static PowerSharp.Animation.TimeValue.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out PowerSharp.Animation.TimeValue result) -> bool
+static PowerSharp.Animation.TimeValue.TryParse(string? s, System.IFormatProvider? provider, out PowerSharp.Animation.TimeValue result) -> bool
+static PowerSharp.Animation.TimeValue.Zero.get -> PowerSharp.Animation.TimeValue
+static PowerSharp.Animation.TimeValue.operator !=(PowerSharp.Animation.TimeValue left, PowerSharp.Animation.TimeValue right) -> bool
+static PowerSharp.Animation.TimeValue.operator +(PowerSharp.Animation.TimeValue left, PowerSharp.Animation.TimeValue right) -> PowerSharp.Animation.TimeValue
+static PowerSharp.Animation.TimeValue.operator ==(PowerSharp.Animation.TimeValue left, PowerSharp.Animation.TimeValue right) -> bool
 static PowerSharp.CreateOptions.operator !=(PowerSharp.CreateOptions? left, PowerSharp.CreateOptions? right) -> bool
 static PowerSharp.CreateOptions.operator ==(PowerSharp.CreateOptions? left, PowerSharp.CreateOptions? right) -> bool
 static PowerSharp.Diagnostics.CodeCatalog.All.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Diagnostics.CodeInfo!>!
@@ -971,6 +1041,9 @@ static PowerSharp.Vba.VbaWriteOptions.operator !=(PowerSharp.Vba.VbaWriteOptions
 static PowerSharp.Vba.VbaWriteOptions.operator ==(PowerSharp.Vba.VbaWriteOptions? left, PowerSharp.Vba.VbaWriteOptions? right) -> bool
 virtual PowerSharp.Vba.VbaModule.DocumentModuleCookie.get -> int?
 ~PowerSharp.ModelCollection<T>.GetEnumerator() -> PowerSharp.ModelCollection<T>.Enumerator
+~override PowerSharp.Animation.KeyTime.Equals(object obj) -> bool
+~override PowerSharp.Animation.RepeatCount.Equals(object obj) -> bool
+~override PowerSharp.Animation.TimeValue.Equals(object obj) -> bool
 ~override PowerSharp.EffectiveExplanationStep.Equals(object obj) -> bool
 ~override PowerSharp.PreservedAnchor.Equals(object obj) -> bool
 ~override PowerSharp.PreservedNamespace.Equals(object obj) -> bool
