@@ -415,7 +415,7 @@ public sealed class EvaluationOrderTests
         Assert.AreEqual(0.0, result["b"]);
         Assert.AreEqual(10.0, result["w"], "The built-ins are still seeded.");
         Diagnostic diagnostic = result.Invalid.Single();
-        Assert.AreEqual("MaxGeometryGuides", Argument(diagnostic, "limit"));
+        Assert.AreEqual("MaxGeometryGuides", Argument(diagnostic, "reference"));
         Assert.Contains("3 adjust values and guides", Argument(diagnostic, "reason"));
 
         Result atLimit = RunCustom([], [Gd("a", "val 1"), Gd("b", "val 2")], limits: limits);

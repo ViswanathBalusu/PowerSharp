@@ -1405,7 +1405,9 @@ Requirements: FR-PKG-409
 
 Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
-Message: `A part's declared content type contradicts its signature.`
+Message: `A part's declared content type {declared} contradicts its signature {signature}.`
+
+Arguments: `declared`, `signature`
 
 Remediation: _not written yet_
 
@@ -2529,7 +2531,9 @@ Requirements: FR-SHP-087
 
 Diagnostic, severity warning, category Limits, since 1.0.0
 
-Message: `Invalid geometry (formula error, unknown guide, cycle, limit exceeded); affected values evaluate to 0.`
+Message: `Invalid geometry ({reason}); guide {guide}, reference {reference}; affected values evaluate to 0.`
+
+Arguments: `reason`, `guide`, `reference`
 
 Remediation: _not written yet_
 
@@ -2565,7 +2569,9 @@ Requirements: SR-SHP-046
 
 Diagnostic, severity warning, category DataLoss, since 1.0.0
 
-Message: `Non-finite geometry result; path dropped.`
+Message: `Non-finite geometry result; {dropped} path(s) dropped, the first is path {path}: {reason}.`
+
+Arguments: `dropped`, `path`, `reason`
 
 Remediation: _not written yet_
 

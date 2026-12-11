@@ -307,7 +307,7 @@ public static class GeometryEvaluator
         reporter.Report(
             DiagnosticDescriptors.InvalidGeometry,
             context.Location,
-            [new KeyValuePair<string, string>("reason", reason), new KeyValuePair<string, string>("limit", "MaxGeometryGuides")],
+            [new KeyValuePair<string, string>("guide", "(whole geometry)"), new KeyValuePair<string, string>("reference", "MaxGeometryGuides"), new KeyValuePair<string, string>("reason", reason)],
             deduplicationKey: string.Concat("PS0907:limit:", context.ElementRef),
             elementRef: context.ElementRef);
     }

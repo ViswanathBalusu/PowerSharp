@@ -399,13 +399,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("The file-name extension contradicts the detected format."),
         "ps0680");
 
-    /// <summary>PS0681 info: A part's declared content type contradicts its signature.</summary>
+    /// <summary>PS0681 info: A part's declared content type {declared} contradicts its signature {signature}.</summary>
     public static readonly DiagnosticDescriptor ContentTypeSignatureMismatch = new(
         DiagnosticCode.Parse("PS0681"),
         "ContentTypeSignatureMismatch",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
-        CompositeFormatTemplate.Parse("A part's declared content type contradicts its signature."),
+        CompositeFormatTemplate.Parse("A part's declared content type {declared} contradicts its signature {signature}."),
         "ps0681");
 
     /// <summary>PS0690 warning: An OOXML part uses an encoding other than UTF-8 or UTF-16.</summary>

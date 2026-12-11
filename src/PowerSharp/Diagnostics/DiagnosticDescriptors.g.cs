@@ -381,13 +381,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Unknown preset geometry or text-warp token preserved; rectangle or no warp used."),
         "ps0906");
 
-    /// <summary>PS0907 warning: Invalid geometry (formula error, unknown guide, cycle, limit exceeded); affected values evaluate to 0.</summary>
+    /// <summary>PS0907 warning: Invalid geometry ({reason}); guide {guide}, reference {reference}; affected values evaluate to 0.</summary>
     public static readonly DiagnosticDescriptor InvalidGeometry = new(
         DiagnosticCode.Parse("PS0907"),
         "InvalidGeometry",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
-        CompositeFormatTemplate.Parse("Invalid geometry (formula error, unknown guide, cycle, limit exceeded); affected values evaluate to 0."),
+        CompositeFormatTemplate.Parse("Invalid geometry ({reason}); guide {guide}, reference {reference}; affected values evaluate to 0."),
         "ps0907");
 
     /// <summary>PS0908 warning: Connector end references a missing shape or connection site.</summary>
@@ -408,13 +408,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Coordinate outside its simple-type range clamped."),
         "ps0909");
 
-    /// <summary>PS0910 warning: Non-finite geometry result; path dropped.</summary>
+    /// <summary>PS0910 warning: Non-finite geometry result; {dropped} path(s) dropped, the first is path {path}: {reason}.</summary>
     public static readonly DiagnosticDescriptor NonFiniteGeometryResult = new(
         DiagnosticCode.Parse("PS0910"),
         "NonFiniteGeometryResult",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
-        CompositeFormatTemplate.Parse("Non-finite geometry result; path dropped."),
+        CompositeFormatTemplate.Parse("Non-finite geometry result; {dropped} path(s) dropped, the first is path {path}: {reason}."),
         "ps0910");
 
     /// <summary>PS0911 warning: Group nesting deeper than MaxGroupDepth.</summary>

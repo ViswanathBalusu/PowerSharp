@@ -1077,7 +1077,7 @@
       "chapter": 6,
       "severity": "info",
       "category": "UnexpectedContent",
-      "message": "A part's declared content type contradicts its signature.",
+      "message": "A part's declared content type {declared} contradicts its signature {signature}.",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps0681"
@@ -1593,7 +1593,7 @@
       "chapter": 9,
       "severity": "warning",
       "category": "Limits",
-      "message": "Invalid geometry (formula error, unknown guide, cycle, limit exceeded); affected values evaluate to 0.",
+      "message": "Invalid geometry ({reason}); guide {guide}, reference {reference}; affected values evaluate to 0.",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps0907"
@@ -1629,7 +1629,7 @@
       "chapter": 9,
       "severity": "warning",
       "category": "DataLoss",
-      "message": "Non-finite geometry result; path dropped.",
+      "message": "Non-finite geometry result; {dropped} path(s) dropped, the first is path {path}: {reason}.",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps0910"
