@@ -1,0 +1,11 @@
+# Test projects: documentation and test-method naming are relaxed.
+# Inherits everything else from the root .editorconfig.
+
+[*.cs]
+# No XML documentation requirements for test code.
+dotnet_diagnostic.CS1591.severity = none
+dotnet_diagnostic.CS1573.severity = none
+
+# Test methods may use Method_Scenario_Expected naming. The IDE1006 PascalCase rule from the root
+# already accepts underscore-separated segments; only the CA1707 underscore rule needs relaxing.
+dotnet_diagnostic.CA1707.severity = none

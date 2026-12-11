@@ -74,7 +74,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.01.04 — .editorconfig code-style rules
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T02.01.01
 - Spec: FR-PLT-023

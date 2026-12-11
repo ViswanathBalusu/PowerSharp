@@ -1,0 +1,10 @@
+# Library and application sources: public API documentation and identifier naming are enforced.
+# Inherits everything else from the root .editorconfig.
+
+[*.cs]
+# Public and protected members need XML documentation.
+dotnet_diagnostic.CS1591.severity = warning
+dotnet_diagnostic.CS1573.severity = warning
+
+# Externally visible identifiers must not contain underscores (CA1707).
+dotnet_diagnostic.CA1707.severity = warning
