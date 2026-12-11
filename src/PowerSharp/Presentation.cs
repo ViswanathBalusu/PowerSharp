@@ -9,16 +9,16 @@ namespace PowerSharp;
 /// Every <see cref="ModelNode"/> of the tree reaches its presentation through <see cref="ModelNode.Presentation"/>.
 /// </summary>
 /// <remarks>
-/// This is the skeleton the model-node infrastructure (T01.04.01) needs. The entry points (<c>Create</c>,
-/// <c>Load</c>, <c>Save</c>), the page collections and the other members of spec 07 section 3.4 are added by the
-/// document-model tasks of E07.
+/// The entry points (<c>Create</c>, <c>Load</c>, <c>Save</c>, <c>Inspect</c>) and disposal are in
+/// <c>Presentation.EntryPoints.cs</c> (T01.09.02). The page collections and the other members of spec 07 section 3.4
+/// are added by the document-model tasks of E07.
 /// </remarks>
-public sealed class Presentation
+public sealed partial class Presentation
 {
     private readonly PresentationVersion _versionStamp = new();
     private VbaProject? _vbaProject;
 
-    /// <summary>Initializes an empty presentation. The public entry points are the static factory methods of E07.</summary>
+    /// <summary>Initializes an empty presentation. The public entry points are <c>Create</c> and <c>Load</c>.</summary>
     internal Presentation()
     {
     }

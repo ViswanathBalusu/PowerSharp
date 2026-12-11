@@ -109,10 +109,15 @@ PowerSharp.Formats.TextFitReport.Deconstruct(out int BodiesExamined, out int Bod
 PowerSharp.Formats.TextFitReport.Equals(PowerSharp.Formats.TextFitReport? other) -> bool
 PowerSharp.Formats.TextFitReport.TextFitReport(int BodiesExamined, int BodiesUpdated) -> void
 PowerSharp.HandoutMaster
+PowerSharp.InspectOptions
+PowerSharp.InspectOptions.Equals(PowerSharp.InspectOptions? other) -> bool
+PowerSharp.InspectOptions.InspectOptions() -> void
 PowerSharp.LoadOptions
 PowerSharp.LoadOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
 PowerSharp.LoadOptions.Diagnostics.init -> void
 PowerSharp.LoadOptions.Equals(PowerSharp.LoadOptions? other) -> bool
+PowerSharp.LoadOptions.Format.get -> PowerSharp.DocumentFormat?
+PowerSharp.LoadOptions.Format.init -> void
 PowerSharp.LoadOptions.IdSeed.get -> System.Guid?
 PowerSharp.LoadOptions.IdSeed.init -> void
 PowerSharp.LoadOptions.LoadOptions() -> void
@@ -150,11 +155,18 @@ PowerSharp.PageKind.NotesSlide = 3 -> PowerSharp.PageKind
 PowerSharp.PageKind.Slide = 0 -> PowerSharp.PageKind
 PowerSharp.Pictures.IImageProcessingService
 PowerSharp.Presentation
+PowerSharp.Presentation.Dispose() -> void
+PowerSharp.Presentation.DisposeAsync() -> System.Threading.Tasks.ValueTask
 PowerSharp.Presentation.EnsureVbaProject() -> PowerSharp.Vba.VbaProject!
 PowerSharp.Presentation.RemoveVbaProject() -> bool
+PowerSharp.Presentation.Save(System.IO.Stream! stream, PowerSharp.DocumentFormat format, PowerSharp.SaveOptions? options = null) -> void
+PowerSharp.Presentation.Save(string! path, PowerSharp.SaveOptions? options = null) -> void
+PowerSharp.Presentation.SaveAsync(System.IO.Stream! stream, PowerSharp.DocumentFormat format, PowerSharp.SaveOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
 PowerSharp.Presentation.VbaProject.get -> PowerSharp.Vba.VbaProject?
 PowerSharp.Presentation.VbaProject.set -> void
 PowerSharp.Presentation.Version.get -> long
+PowerSharp.PresentationInfo
+PowerSharp.PresentationInfo.Format.get -> PowerSharp.DocumentFormat
 PowerSharp.PresentationSettings
 PowerSharp.PresentationSettings.AutoCompressPictures.get -> bool?
 PowerSharp.PresentationSettings.AutoCompressPictures.set -> void
@@ -575,6 +587,11 @@ override PowerSharp.Formats.TextFitReport.Equals(object? obj) -> bool
 override PowerSharp.Formats.TextFitReport.GetHashCode() -> int
 override PowerSharp.Formats.TextFitReport.ToString() -> string!
 override PowerSharp.HandoutMaster.Kind.get -> PowerSharp.PageKind
+override PowerSharp.InspectOptions.<Clone>$() -> PowerSharp.InspectOptions!
+override PowerSharp.InspectOptions.Equals(object? obj) -> bool
+override PowerSharp.InspectOptions.GetHashCode() -> int
+override PowerSharp.InspectOptions.ToString() -> string!
+override PowerSharp.InspectOptions.Validate() -> void
 override PowerSharp.LoadOptions.<Clone>$() -> PowerSharp.LoadOptions!
 override PowerSharp.LoadOptions.Equals(object? obj) -> bool
 override PowerSharp.LoadOptions.GetHashCode() -> int
@@ -614,6 +631,7 @@ override PowerSharp.Vba.VbaWriteOptions.Equals(object? obj) -> bool
 override PowerSharp.Vba.VbaWriteOptions.GetHashCode() -> int
 override PowerSharp.Vba.VbaWriteOptions.ToString() -> string!
 override sealed PowerSharp.CreateOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.InspectOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 override sealed PowerSharp.LoadOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 override sealed PowerSharp.SaveOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 static PowerSharp.CreateOptions.operator !=(PowerSharp.CreateOptions? left, PowerSharp.CreateOptions? right) -> bool
@@ -629,8 +647,17 @@ static PowerSharp.Formats.TextFitMeasurement.operator !=(PowerSharp.Formats.Text
 static PowerSharp.Formats.TextFitMeasurement.operator ==(PowerSharp.Formats.TextFitMeasurement? left, PowerSharp.Formats.TextFitMeasurement? right) -> bool
 static PowerSharp.Formats.TextFitReport.operator !=(PowerSharp.Formats.TextFitReport? left, PowerSharp.Formats.TextFitReport? right) -> bool
 static PowerSharp.Formats.TextFitReport.operator ==(PowerSharp.Formats.TextFitReport? left, PowerSharp.Formats.TextFitReport? right) -> bool
+static PowerSharp.InspectOptions.operator !=(PowerSharp.InspectOptions? left, PowerSharp.InspectOptions? right) -> bool
+static PowerSharp.InspectOptions.operator ==(PowerSharp.InspectOptions? left, PowerSharp.InspectOptions? right) -> bool
 static PowerSharp.LoadOptions.operator !=(PowerSharp.LoadOptions? left, PowerSharp.LoadOptions? right) -> bool
 static PowerSharp.LoadOptions.operator ==(PowerSharp.LoadOptions? left, PowerSharp.LoadOptions? right) -> bool
+static PowerSharp.Presentation.Create(PowerSharp.CreateOptions? options = null) -> PowerSharp.Presentation!
+static PowerSharp.Presentation.Inspect(System.IO.Stream! stream, PowerSharp.InspectOptions? options = null) -> PowerSharp.PresentationInfo!
+static PowerSharp.Presentation.Inspect(string! path, PowerSharp.InspectOptions? options = null) -> PowerSharp.PresentationInfo!
+static PowerSharp.Presentation.Load(System.IO.Stream! stream, PowerSharp.LoadOptions? options = null) -> PowerSharp.Presentation!
+static PowerSharp.Presentation.Load(System.ReadOnlyMemory<byte> data, PowerSharp.LoadOptions? options = null) -> PowerSharp.Presentation!
+static PowerSharp.Presentation.Load(string! path, PowerSharp.LoadOptions? options = null) -> PowerSharp.Presentation!
+static PowerSharp.Presentation.LoadAsync(System.IO.Stream! stream, PowerSharp.LoadOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Presentation!>
 static PowerSharp.PreservedAnchor.AfterChild(int index) -> PowerSharp.PreservedAnchor
 static PowerSharp.PreservedAnchor.Attributes.get -> PowerSharp.PreservedAnchor
 static PowerSharp.PreservedAnchor.BeforeChild(int index) -> PowerSharp.PreservedAnchor

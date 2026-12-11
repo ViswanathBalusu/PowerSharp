@@ -1,0 +1,499 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
+using PowerSharp.Formats;
+using PowerSharp.Primitives.Diagnostics;
+
+namespace PowerSharp;
+
+// The entry points of the presentation (spec 01 section 5, spec 07 section 3.4, IR-ARC-007): Create, Load, LoadAsync,
+// Inspect, Save, SaveAsync and disposal (T01.09.02).
+//
+// Load and Save choose a format, look up its reader or writer in the built-in FormatTable and call it; formats are
+// never discovered by reflection. The format of a load is LoadOptions.Format when given, otherwise the extension of the
+// path. Until content detection (spec 06 FR-PKG-401) is in place, loading a stream needs LoadOptions.Format. The format
+// of a save is the extension of the path or the format the caller passes. A format without a reader or writer raises
+// UnsupportedFormatException; a format whose reader or writer has not landed yet raises FeatureNotSupportedException.
+//
+// Every public entry point has an internal overload that takes the FormatTable to use, so that tests route to fake
+// readers and writers without mutable static state.
+public sealed partial class Presentation : IDisposable, IAsyncDisposable
+{
+    // The most temporary file names a save to a path tries next to its target before it gives up (spec 05 section 6.8).
+    private const int MaxTemporaryFileAttempts = 1000;
+
+    private DeterministicIds? _ids;
+    private bool _disposed;
+
+    /// <summary>Initializes an empty presentation with the identifier service <paramref name="ids"/>.</summary>
+    /// <param name="ids">The deterministic identifier service of the presentation (spec 07 section 6.10).</param>
+    internal Presentation(DeterministicIds ids)
+        : this()
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        _ids = ids;
+    }
+
+    /// <summary>
+    /// Gets the deterministic identifier service of the presentation (spec 07 section 6.10). <c>Create</c> and the format
+    /// readers pass it to the constructor; a presentation made without one, such as by a test fake, seeds it from an
+    /// empty main part on first use.
+    /// </summary>
+    internal DeterministicIds Ids => _ids ??= DeterministicIds.ForLoad(null, []);
+
+    /// <summary>Gets a value indicating whether the presentation has been disposed.</summary>
+    internal bool IsDisposed => _disposed;
+
+    /// <summary>
+    /// Creates a new, empty presentation (spec 07 FR-DOM-320). Its identifier seed is
+    /// <see cref="CreateOptions.IdSeed"/> when given, otherwise derived from <see cref="CreateOptions.TimeProvider"/>.
+    /// </summary>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <returns>The new presentation.</returns>
+    /// <exception cref="ArgumentException"><paramref name="options"/> is invalid (<see cref="CreateOptions.Validate"/>).</exception>
+    /// <remarks>
+    /// The default master, layouts, theme, slide size and text styles of FR-DOM-320 are added with the document model of
+    /// E07; until then the presentation has no pages.
+    /// </remarks>
+    public static Presentation Create(CreateOptions? options = null)
+    {
+        CreateOptions effective = options ?? new CreateOptions();
+        effective.Validate();
+        return new Presentation(DeterministicIds.ForCreate(effective));
+    }
+
+    // The overloads of Load, Inspect and Save with an optional options parameter are fixed by spec 01 section 5 and spec 07
+    // section 3.4. Their first parameters differ in type, so no call is ambiguous; RS0026 guards against adding optional
+    // parameters to an existing API, which does not apply to a new one.
+#pragma warning disable RS0026
+
+    /// <summary>Loads the presentation stored in the file at <paramref name="path"/>.</summary>
+    /// <param name="path">The path of the file. The file is opened for reading and closed before the method returns.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <returns>The loaded presentation.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="path"/> is empty, or <paramref name="options"/> is invalid.</exception>
+    /// <exception cref="UnsupportedFormatException">
+    /// <see cref="LoadOptions.Format"/> is not given and the extension of <paramref name="path"/> names no native format,
+    /// or no reader is registered for the format.
+    /// </exception>
+    /// <exception cref="FeatureNotSupportedException">The reader of the format is not implemented yet.</exception>
+    /// <exception cref="IOException">The file cannot be opened or read.</exception>
+    public static Presentation Load(string path, LoadOptions? options = null)
+    {
+        return Load(path, options, FormatTable.BuiltIn);
+    }
+
+    /// <summary>Loads the presentation stored in <paramref name="stream"/>.</summary>
+    /// <param name="stream">The readable stream, positioned at the start of the document. It is not closed.</param>
+    /// <param name="options">
+    /// The options, or <see langword="null"/> for the defaults. <see cref="LoadOptions.Format"/> is required until content
+    /// detection (spec 06 FR-PKG-401) is in place.
+    /// </param>
+    /// <returns>The loaded presentation.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="stream"/> cannot be read, or <paramref name="options"/> is invalid.</exception>
+    /// <exception cref="UnsupportedFormatException">No reader is registered for the format.</exception>
+    /// <exception cref="FeatureNotSupportedException">
+    /// <see cref="LoadOptions.Format"/> is not given (content detection is not implemented yet), or the reader of the
+    /// format is not implemented yet.
+    /// </exception>
+    public static Presentation Load(Stream stream, LoadOptions? options = null)
+    {
+        return Load(stream, options, FormatTable.BuiltIn);
+    }
+
+    /// <summary>Loads the presentation stored in <paramref name="data"/>.</summary>
+    /// <param name="data">The bytes of the document. They are read, not copied, when they are backed by an array.</param>
+    /// <param name="options">
+    /// The options, or <see langword="null"/> for the defaults. <see cref="LoadOptions.Format"/> is required until content
+    /// detection (spec 06 FR-PKG-401) is in place.
+    /// </param>
+    /// <returns>The loaded presentation.</returns>
+    /// <exception cref="ArgumentException"><paramref name="options"/> is invalid.</exception>
+    /// <exception cref="UnsupportedFormatException">No reader is registered for the format.</exception>
+    /// <exception cref="FeatureNotSupportedException">
+    /// <see cref="LoadOptions.Format"/> is not given (content detection is not implemented yet), or the reader of the
+    /// format is not implemented yet.
+    /// </exception>
+    public static Presentation Load(ReadOnlyMemory<byte> data, LoadOptions? options = null)
+    {
+        return Load(data, options, FormatTable.BuiltIn);
+    }
+
+    /// <summary>Loads the presentation stored in <paramref name="stream"/> asynchronously.</summary>
+    /// <param name="stream">The readable stream, positioned at the start of the document. It is not closed.</param>
+    /// <param name="options">
+    /// The options, or <see langword="null"/> for the defaults. <see cref="LoadOptions.Format"/> is required until content
+    /// detection (spec 06 FR-PKG-401) is in place.
+    /// </param>
+    /// <param name="cancellationToken">A token that cancels the load.</param>
+    /// <returns>A task that completes with the loaded presentation.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="stream"/> cannot be read, or <paramref name="options"/> is invalid.</exception>
+    /// <exception cref="UnsupportedFormatException">No reader is registered for the format.</exception>
+    /// <exception cref="FeatureNotSupportedException">
+    /// <see cref="LoadOptions.Format"/> is not given (content detection is not implemented yet), or the reader of the
+    /// format is not implemented yet.
+    /// </exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
+    public static ValueTask<Presentation> LoadAsync(Stream stream, LoadOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        return LoadAsync(stream, options, FormatTable.BuiltIn, cancellationToken);
+    }
+
+    /// <summary>
+    /// Reports what can be learned about the document in the file at <paramref name="path"/> without loading it
+    /// (spec 07 FR-DOM-305). It reports the format, taken from the file extension; the other members of
+    /// <see cref="PresentationInfo"/> follow with the per-format inspectors.
+    /// </summary>
+    /// <param name="path">The path of the file. The file is opened for reading and closed before the method returns.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <returns>The information about the document.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="path"/> is empty, or <paramref name="options"/> is invalid.</exception>
+    /// <exception cref="UnsupportedFormatException">The extension of <paramref name="path"/> names no native format.</exception>
+    /// <exception cref="IOException">The file cannot be opened.</exception>
+    public static PresentationInfo Inspect(string path, InspectOptions? options = null)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        (options ?? new InspectOptions()).Validate();
+        DocumentFormat format = FormatFromPath(path, "inspect");
+        using FileStream stream = OpenRead(path);
+        return InspectFile(stream, format);
+    }
+
+    /// <summary>
+    /// Reports what can be learned about the document in <paramref name="stream"/> without loading it (spec 07
+    /// FR-DOM-305). This needs content detection (spec 06 FR-PKG-401), which is not implemented yet.
+    /// </summary>
+    /// <param name="stream">The readable stream, positioned at the start of the document. It is not closed.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <returns>The information about the document.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="stream"/> cannot be read, or <paramref name="options"/> is invalid.</exception>
+    /// <exception cref="FeatureNotSupportedException">Content detection is not implemented yet.</exception>
+    public static PresentationInfo Inspect(Stream stream, InspectOptions? options = null)
+    {
+        RequireReadable(stream);
+        (options ?? new InspectOptions()).Validate();
+        throw DetectionNotImplemented("inspect");
+    }
+
+    /// <summary>
+    /// Saves the presentation to the file at <paramref name="path"/> in the format its extension names (spec 21
+    /// FR-PPTX-003). The document is written to a temporary file in the same directory that replaces the target only
+    /// when it is complete, so a failed save leaves the target unchanged (spec 05 section 6.8); the attributes and
+    /// permissions of a replaced file are not kept.
+    /// </summary>
+    /// <param name="path">The path of the file to write.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="path"/> is empty, or <paramref name="options"/> is invalid.</exception>
+    /// <exception cref="UnsupportedFormatException">
+    /// The extension of <paramref name="path"/> names no native format, or no writer is registered for the format.
+    /// </exception>
+    /// <exception cref="FeatureNotSupportedException">The writer of the format is not implemented yet.</exception>
+    /// <exception cref="IOException">The file cannot be written.</exception>
+    /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
+    public void Save(string path, SaveOptions? options = null)
+    {
+        Save(path, options, FormatTable.BuiltIn);
+    }
+
+    /// <summary>Saves the presentation to <paramref name="stream"/> in <paramref name="format"/>.</summary>
+    /// <param name="stream">The writable stream that receives the document. It is not closed.</param>
+    /// <param name="format">The native format to write.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="stream"/> cannot be written, or <paramref name="options"/> is invalid.</exception>
+    /// <exception cref="UnsupportedFormatException">
+    /// <paramref name="format"/> is <see cref="DocumentFormat.Unknown"/>, or no writer is registered for it.
+    /// </exception>
+    /// <exception cref="FeatureNotSupportedException">The writer of the format is not implemented yet.</exception>
+    /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
+    public void Save(Stream stream, DocumentFormat format, SaveOptions? options = null)
+    {
+        Save(stream, format, options, FormatTable.BuiltIn);
+    }
+
+#pragma warning restore RS0026
+
+    /// <summary>Saves the presentation to <paramref name="stream"/> in <paramref name="format"/> asynchronously.</summary>
+    /// <param name="stream">The writable stream that receives the document. It is not closed.</param>
+    /// <param name="format">The native format to write.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <param name="cancellationToken">A token that cancels the save.</param>
+    /// <returns>A task that completes when the document has been written.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="stream"/> cannot be written, or <paramref name="options"/> is invalid.</exception>
+    /// <exception cref="UnsupportedFormatException">
+    /// <paramref name="format"/> is <see cref="DocumentFormat.Unknown"/>, or no writer is registered for it.
+    /// </exception>
+    /// <exception cref="FeatureNotSupportedException">The writer of the format is not implemented yet.</exception>
+    /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
+    public ValueTask SaveAsync(Stream stream, DocumentFormat format, SaveOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        return SaveAsync(stream, format, options, FormatTable.BuiltIn, cancellationToken);
+    }
+
+    /// <summary>
+    /// Releases the resources of the presentation: the source it was loaded from and its temporary files (spec 01
+    /// section 6.5). Calling it more than once does nothing. A disposed presentation can no longer be saved.
+    /// </summary>
+    public void Dispose()
+    {
+        // The source stream and the temporary files of the blob store are released here once the blob store of
+        // spec 01 section 6.5 holds them; today a loaded presentation keeps no source open.
+        _disposed = true;
+    }
+
+    /// <summary>Releases the resources of the presentation asynchronously; see <see cref="Dispose"/>.</summary>
+    /// <returns>A task that completes when the resources have been released.</returns>
+    public ValueTask DisposeAsync()
+    {
+        Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    /// <summary>Loads the file at <paramref name="path"/> with the readers of <paramref name="formats"/>.</summary>
+    /// <param name="path">The path of the file.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <param name="formats">The readers to route to.</param>
+    /// <returns>The loaded presentation.</returns>
+    internal static Presentation Load(string path, LoadOptions? options, FormatTable formats)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentNullException.ThrowIfNull(formats);
+        LoadOptions effective = Resolve(options);
+        DocumentFormat format = effective.Format ?? FormatFromPath(path, "load");
+        IPresentationReader reader = formats.GetReader(format);
+        using FileStream stream = OpenRead(path);
+        return reader.Read(stream, format, effective);
+    }
+
+    /// <summary>Loads <paramref name="stream"/> with the readers of <paramref name="formats"/>.</summary>
+    /// <param name="stream">The readable stream.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <param name="formats">The readers to route to.</param>
+    /// <returns>The loaded presentation.</returns>
+    internal static Presentation Load(Stream stream, LoadOptions? options, FormatTable formats)
+    {
+        RequireReadable(stream);
+        ArgumentNullException.ThrowIfNull(formats);
+        LoadOptions effective = Resolve(options);
+        DocumentFormat format = effective.Format ?? throw DetectionNotImplemented("load");
+        return formats.GetReader(format).Read(stream, format, effective);
+    }
+
+    /// <summary>Loads <paramref name="data"/> with the readers of <paramref name="formats"/>.</summary>
+    /// <param name="data">The bytes of the document.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <param name="formats">The readers to route to.</param>
+    /// <returns>The loaded presentation.</returns>
+    internal static Presentation Load(ReadOnlyMemory<byte> data, LoadOptions? options, FormatTable formats)
+    {
+        using MemoryStream stream = MemoryMarshal.TryGetArray(data, out ArraySegment<byte> segment) && segment.Array is not null
+            ? new MemoryStream(segment.Array, segment.Offset, segment.Count, writable: false)
+            : new MemoryStream(data.ToArray(), writable: false);
+        return Load(stream, options, formats);
+    }
+
+    /// <summary>Loads <paramref name="stream"/> asynchronously with the readers of <paramref name="formats"/>.</summary>
+    /// <param name="stream">The readable stream.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <param name="formats">The readers to route to.</param>
+    /// <param name="cancellationToken">A token that cancels the load.</param>
+    /// <returns>A task that completes with the loaded presentation.</returns>
+    internal static ValueTask<Presentation> LoadAsync(Stream stream, LoadOptions? options, FormatTable formats, CancellationToken cancellationToken)
+    {
+        RequireReadable(stream);
+        ArgumentNullException.ThrowIfNull(formats);
+        LoadOptions effective = Resolve(options);
+        DocumentFormat format = effective.Format ?? throw DetectionNotImplemented("load");
+        IPresentationReader reader = formats.GetReader(format);
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return ValueTask.FromCanceled<Presentation>(cancellationToken);
+        }
+
+        return reader.ReadAsync(stream, format, effective, cancellationToken);
+    }
+
+    /// <summary>Saves the presentation to the file at <paramref name="path"/> with the writers of <paramref name="formats"/>.</summary>
+    /// <param name="path">The path of the file to write.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <param name="formats">The writers to route to.</param>
+    internal void Save(string path, SaveOptions? options, FormatTable formats)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentNullException.ThrowIfNull(formats);
+        SaveOptions effective = Resolve(options);
+        DocumentFormat format = FormatFromPath(path, "save");
+        IPresentationWriter writer = formats.GetWriter(format);
+
+        string target = Path.GetFullPath(path);
+        string temporary = TemporaryPathFor(target);
+        try
+        {
+            using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                writer.Write(this, stream, format, effective);
+                stream.Flush(flushToDisk: true);
+            }
+
+            File.Move(temporary, target, overwrite: true);
+        }
+        catch
+        {
+            DeleteQuietly(temporary);
+            throw;
+        }
+    }
+
+    /// <summary>Saves the presentation to <paramref name="stream"/> with the writers of <paramref name="formats"/>.</summary>
+    /// <param name="stream">The writable stream.</param>
+    /// <param name="format">The native format to write.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <param name="formats">The writers to route to.</param>
+    internal void Save(Stream stream, DocumentFormat format, SaveOptions? options, FormatTable formats)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        RequireWritable(stream);
+        ArgumentNullException.ThrowIfNull(formats);
+        SaveOptions effective = Resolve(options);
+        formats.GetWriter(format).Write(this, stream, format, effective);
+    }
+
+    /// <summary>Saves the presentation to <paramref name="stream"/> asynchronously with the writers of <paramref name="formats"/>.</summary>
+    /// <param name="stream">The writable stream.</param>
+    /// <param name="format">The native format to write.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <param name="formats">The writers to route to.</param>
+    /// <param name="cancellationToken">A token that cancels the save.</param>
+    /// <returns>A task that completes when the document has been written.</returns>
+    internal ValueTask SaveAsync(Stream stream, DocumentFormat format, SaveOptions? options, FormatTable formats, CancellationToken cancellationToken)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        RequireWritable(stream);
+        ArgumentNullException.ThrowIfNull(formats);
+        SaveOptions effective = Resolve(options);
+        IPresentationWriter writer = formats.GetWriter(format);
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return ValueTask.FromCanceled(cancellationToken);
+        }
+
+        return writer.WriteAsync(this, stream, format, effective, cancellationToken);
+    }
+
+    /// <summary>
+    /// Returns the temporary path that a save to <paramref name="target"/> writes first: the target name with a counter,
+    /// in the target's directory, the first that does not exist (spec 05 section 6.8; not random, constraint C8).
+    /// </summary>
+    /// <param name="target">The full path of the target.</param>
+    /// <returns>The temporary path.</returns>
+    /// <exception cref="IOException">Every candidate name is taken.</exception>
+    internal static string TemporaryPathFor(string target)
+    {
+        for (int counter = 1; counter <= MaxTemporaryFileAttempts; counter++)
+        {
+            string candidate = target + FormattableString.Invariant($".~{counter}.tmp");
+            if (!File.Exists(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        throw new IOException(FormattableString.Invariant($"No free temporary file name was found next to '{target}' after {MaxTemporaryFileAttempts} attempts."));
+    }
+
+    private static PresentationInfo InspectFile(FileStream stream, DocumentFormat format)
+    {
+        // The per-format inspectors of T07.15.04 read the encryption, protection, macro, signature and slide facts from
+        // the stream here (FR-DOM-305); the format is all that is known today, and opening the file proves it is there.
+        Debug.Assert(stream.CanRead, "The file is opened for reading.");
+        return new PresentationInfo(format);
+    }
+
+    private static LoadOptions Resolve(LoadOptions? options)
+    {
+        LoadOptions effective = options ?? new LoadOptions();
+        effective.Validate();
+        return effective;
+    }
+
+    private static SaveOptions Resolve(SaveOptions? options)
+    {
+        SaveOptions effective = options ?? new SaveOptions();
+        effective.Validate();
+        return effective;
+    }
+
+    private static DocumentFormat FormatFromPath(string path, string operation)
+    {
+        DocumentFormat format = FormatTable.FromExtension(path);
+        if (format == DocumentFormat.Unknown)
+        {
+            throw new UnsupportedFormatException(FormattableString.Invariant(
+                $"Cannot {operation} '{Path.GetFileName(path)}': its extension names no presentation format PowerSharp knows (.pptx, .pptm, .ppsx, .ppsm, .potx, .potm, .xml, .ppt, .pps, .pot, .odp, .otp, .fodp)."));
+        }
+
+        return format;
+    }
+
+    private static FeatureNotSupportedException DetectionNotImplemented(string operation)
+    {
+        string remedy = operation == "load"
+            ? "Set LoadOptions.Format, or load a path whose extension names the format."
+            : "Pass a path whose extension names the format.";
+        return new FeatureNotSupportedException(FormattableString.Invariant(
+            $"Cannot {operation} a stream without a format: detecting the format from the content (spec 06 FR-PKG-401) is not implemented yet. {remedy}"));
+    }
+
+    private static FileStream OpenRead(string path)
+    {
+        return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+    }
+
+    private static void RequireReadable(Stream stream)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        if (!stream.CanRead)
+        {
+            throw new ArgumentException("The stream must be readable.", nameof(stream));
+        }
+    }
+
+    private static void RequireWritable(Stream stream)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        if (!stream.CanWrite)
+        {
+            throw new ArgumentException("The stream must be writable.", nameof(stream));
+        }
+    }
+
+    private static void DeleteQuietly(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (IOException)
+        {
+            // Cleanup never throws (spec 05 section 6.7); the original exception is the one that matters.
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // As above.
+        }
+    }
+}

@@ -26,6 +26,14 @@ public sealed record LoadOptions : OptionsBase
     public TimeProvider TimeProvider { get; init; } = TimeProvider.System;
 
     /// <summary>
+    /// Gets the format of the document, or <see langword="null"/> (the default) to detect it (spec 07 section 3.4,
+    /// FR-DOM-301). Loading a path without a format takes it from the file extension; loading a stream needs it until
+    /// content detection (spec 06 FR-PKG-401) is in place. <see cref="DocumentFormat.Unknown"/> and values that are not
+    /// members of <see cref="DocumentFormat"/> are invalid; use <see langword="null"/> to detect.
+    /// </summary>
+    public DocumentFormat? Format { get; init; }
+
+    /// <summary>
     /// Gets the seed of the deterministic identifiers that the loaded presentation allocates from now on: section,
     /// comment and field GUIDs and page creation IDs (spec 07 section 6.10, FR-DOM-006, FR-DOM-150). When
     /// <see langword="null"/> (the default) the seed is the first 16 bytes of SHA-256 over the bytes of the main part,
@@ -48,12 +56,18 @@ public sealed record LoadOptions : OptionsBase
 
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
-    /// <see cref="TimeProvider"/> or <see cref="Diagnostics"/> is <see langword="null"/>, or a composed options value is
+    /// <see cref="TimeProvider"/> or <see cref="Diagnostics"/> is <see langword="null"/>, <see cref="Format"/> is not a
+    /// native document format, or a composed options value is
     /// invalid; for <see cref="Diagnostics"/> the <see cref="ArgumentException.ParamName"/> is <c>Diagnostics</c>.
     /// </exception>
     public override void Validate()
     {
         RequireNotNull(TimeProvider, nameof(TimeProvider));
+        if (Format is { } format && (format == DocumentFormat.Unknown || !Enum.IsDefined(format)))
+        {
+            ThrowInvalid(nameof(Format), FormattableString.Invariant($"The format must be a native document format, but is {format}; use null to detect the format."));
+        }
+
         RequireNotNull(Diagnostics, nameof(Diagnostics));
         try
         {
