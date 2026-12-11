@@ -5560,3 +5560,178 @@ PowerSharp.Security.SecretValue
 PowerSharp.Security.SecretValue.Dispose() -> void
 override PowerSharp.Security.SecretValue.ToString() -> string!
 static PowerSharp.Security.SecretValue.FromChars(System.ReadOnlySpan<char> value) -> PowerSharp.Security.SecretValue!
+PowerSharp.CreateOptions.Charts.get -> PowerSharp.Spreadsheet.ChartWorkbookOptions!
+PowerSharp.CreateOptions.Charts.init -> void
+PowerSharp.LoadOptions.Charts.get -> PowerSharp.Spreadsheet.ChartWorkbookOptions!
+PowerSharp.LoadOptions.Charts.init -> void
+PowerSharp.Spreadsheet.CalculationMode
+PowerSharp.Spreadsheet.CalculationMode.Manual = 0 -> PowerSharp.Spreadsheet.CalculationMode
+PowerSharp.Spreadsheet.CalculationMode.OnEdit = 2 -> PowerSharp.Spreadsheet.CalculationMode
+PowerSharp.Spreadsheet.CalculationMode.OnRefresh = 1 -> PowerSharp.Spreadsheet.CalculationMode
+PowerSharp.Spreadsheet.Cell
+PowerSharp.Spreadsheet.Cell.BuiltInNumberFormatId.get -> int?
+PowerSharp.Spreadsheet.Cell.Column.get -> int
+PowerSharp.Spreadsheet.Cell.Equals(PowerSharp.Spreadsheet.Cell? other) -> bool
+PowerSharp.Spreadsheet.Cell.Formula.get -> string?
+PowerSharp.Spreadsheet.Cell.IsHidden.get -> bool
+PowerSharp.Spreadsheet.Cell.NumberFormatCode.get -> string!
+PowerSharp.Spreadsheet.Cell.Row.get -> int
+PowerSharp.Spreadsheet.Cell.Value.get -> PowerSharp.Spreadsheet.CellValue
+PowerSharp.Spreadsheet.Cell.Worksheet.get -> PowerSharp.Spreadsheet.Worksheet!
+PowerSharp.Spreadsheet.CellError
+PowerSharp.Spreadsheet.CellError.Calc = 9 -> PowerSharp.Spreadsheet.CellError
+PowerSharp.Spreadsheet.CellError.Div0 = 1 -> PowerSharp.Spreadsheet.CellError
+PowerSharp.Spreadsheet.CellError.GettingData = 7 -> PowerSharp.Spreadsheet.CellError
+PowerSharp.Spreadsheet.CellError.NA = 6 -> PowerSharp.Spreadsheet.CellError
+PowerSharp.Spreadsheet.CellError.Name = 4 -> PowerSharp.Spreadsheet.CellError
+PowerSharp.Spreadsheet.CellError.Null = 0 -> PowerSharp.Spreadsheet.CellError
+PowerSharp.Spreadsheet.CellError.Num = 5 -> PowerSharp.Spreadsheet.CellError
+PowerSharp.Spreadsheet.CellError.Ref = 3 -> PowerSharp.Spreadsheet.CellError
+PowerSharp.Spreadsheet.CellError.Spill = 8 -> PowerSharp.Spreadsheet.CellError
+PowerSharp.Spreadsheet.CellError.Value = 2 -> PowerSharp.Spreadsheet.CellError
+PowerSharp.Spreadsheet.CellRange
+PowerSharp.Spreadsheet.CellRange.CellRange() -> void
+PowerSharp.Spreadsheet.CellRange.CellRange(PowerSharp.Spreadsheet.CellReference Start, PowerSharp.Spreadsheet.CellReference End) -> void
+PowerSharp.Spreadsheet.CellRange.Deconstruct(out PowerSharp.Spreadsheet.CellReference Start, out PowerSharp.Spreadsheet.CellReference End) -> void
+PowerSharp.Spreadsheet.CellRange.End.get -> PowerSharp.Spreadsheet.CellReference
+PowerSharp.Spreadsheet.CellRange.End.init -> void
+PowerSharp.Spreadsheet.CellRange.Equals(PowerSharp.Spreadsheet.CellRange other) -> bool
+PowerSharp.Spreadsheet.CellRange.Start.get -> PowerSharp.Spreadsheet.CellReference
+PowerSharp.Spreadsheet.CellRange.Start.init -> void
+PowerSharp.Spreadsheet.CellReference
+PowerSharp.Spreadsheet.CellReference.CellReference() -> void
+PowerSharp.Spreadsheet.CellReference.CellReference(int Row, int Column, bool RowAbsolute, bool ColumnAbsolute, string? Sheet) -> void
+PowerSharp.Spreadsheet.CellReference.Column.get -> int
+PowerSharp.Spreadsheet.CellReference.Column.init -> void
+PowerSharp.Spreadsheet.CellReference.ColumnAbsolute.get -> bool
+PowerSharp.Spreadsheet.CellReference.ColumnAbsolute.init -> void
+PowerSharp.Spreadsheet.CellReference.Deconstruct(out int Row, out int Column, out bool RowAbsolute, out bool ColumnAbsolute, out string? Sheet) -> void
+PowerSharp.Spreadsheet.CellReference.Equals(PowerSharp.Spreadsheet.CellReference other) -> bool
+PowerSharp.Spreadsheet.CellReference.Row.get -> int
+PowerSharp.Spreadsheet.CellReference.Row.init -> void
+PowerSharp.Spreadsheet.CellReference.RowAbsolute.get -> bool
+PowerSharp.Spreadsheet.CellReference.RowAbsolute.init -> void
+PowerSharp.Spreadsheet.CellReference.Sheet.get -> string?
+PowerSharp.Spreadsheet.CellReference.Sheet.init -> void
+PowerSharp.Spreadsheet.CellValue
+PowerSharp.Spreadsheet.CellValue.Boolean.get -> bool
+PowerSharp.Spreadsheet.CellValue.Boolean.init -> void
+PowerSharp.Spreadsheet.CellValue.CellValue() -> void
+PowerSharp.Spreadsheet.CellValue.CellValue(PowerSharp.Spreadsheet.CellValueKind Kind, double Number, string? Text, bool Boolean, PowerSharp.Spreadsheet.CellError Error) -> void
+PowerSharp.Spreadsheet.CellValue.Deconstruct(out PowerSharp.Spreadsheet.CellValueKind Kind, out double Number, out string? Text, out bool Boolean, out PowerSharp.Spreadsheet.CellError Error) -> void
+PowerSharp.Spreadsheet.CellValue.Equals(PowerSharp.Spreadsheet.CellValue other) -> bool
+PowerSharp.Spreadsheet.CellValue.Error.get -> PowerSharp.Spreadsheet.CellError
+PowerSharp.Spreadsheet.CellValue.Error.init -> void
+PowerSharp.Spreadsheet.CellValue.IsEmpty.get -> bool
+PowerSharp.Spreadsheet.CellValue.Kind.get -> PowerSharp.Spreadsheet.CellValueKind
+PowerSharp.Spreadsheet.CellValue.Kind.init -> void
+PowerSharp.Spreadsheet.CellValue.Number.get -> double
+PowerSharp.Spreadsheet.CellValue.Number.init -> void
+PowerSharp.Spreadsheet.CellValue.Text.get -> string?
+PowerSharp.Spreadsheet.CellValue.Text.init -> void
+PowerSharp.Spreadsheet.CellValueKind
+PowerSharp.Spreadsheet.CellValueKind.Boolean = 3 -> PowerSharp.Spreadsheet.CellValueKind
+PowerSharp.Spreadsheet.CellValueKind.Empty = 0 -> PowerSharp.Spreadsheet.CellValueKind
+PowerSharp.Spreadsheet.CellValueKind.Error = 4 -> PowerSharp.Spreadsheet.CellValueKind
+PowerSharp.Spreadsheet.CellValueKind.Number = 1 -> PowerSharp.Spreadsheet.CellValueKind
+PowerSharp.Spreadsheet.CellValueKind.Text = 2 -> PowerSharp.Spreadsheet.CellValueKind
+PowerSharp.Spreadsheet.ChartWorkbook
+PowerSharp.Spreadsheet.ChartWorkbook.DateSystem.get -> PowerSharp.Spreadsheet.DateSystem
+PowerSharp.Spreadsheet.ChartWorkbook.DateSystem.set -> void
+PowerSharp.Spreadsheet.ChartWorkbook.DefinedNames.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.DefinedName!>!
+PowerSharp.Spreadsheet.ChartWorkbook.Worksheets.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.Worksheet!>!
+PowerSharp.Spreadsheet.ChartWorkbookException
+PowerSharp.Spreadsheet.ChartWorkbookException.CellReference.get -> string?
+PowerSharp.Spreadsheet.ChartWorkbookException.ChartWorkbookException(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, string! message, string? cellReference = null, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null, System.Exception? innerException = null) -> void
+PowerSharp.Spreadsheet.ChartWorkbookOptions
+PowerSharp.Spreadsheet.ChartWorkbookOptions.<Clone>$() -> PowerSharp.Spreadsheet.ChartWorkbookOptions!
+PowerSharp.Spreadsheet.ChartWorkbookOptions.Calculation.get -> PowerSharp.Spreadsheet.CalculationMode
+PowerSharp.Spreadsheet.ChartWorkbookOptions.Calculation.init -> void
+PowerSharp.Spreadsheet.ChartWorkbookOptions.ChartWorkbookOptions() -> void
+PowerSharp.Spreadsheet.ChartWorkbookOptions.Equals(PowerSharp.Spreadsheet.ChartWorkbookOptions? other) -> bool
+PowerSharp.Spreadsheet.ChartWorkbookOptions.FormatCulture.get -> PowerSharp.Spreadsheet.NumberFormatCulture!
+PowerSharp.Spreadsheet.ChartWorkbookOptions.FormatCulture.init -> void
+PowerSharp.Spreadsheet.ChartWorkbookOptions.MaxCells.get -> int
+PowerSharp.Spreadsheet.ChartWorkbookOptions.MaxCells.init -> void
+PowerSharp.Spreadsheet.ChartWorkbookOptions.MaxEvaluationDepth.get -> int
+PowerSharp.Spreadsheet.ChartWorkbookOptions.MaxEvaluationDepth.init -> void
+PowerSharp.Spreadsheet.ChartWorkbookOptions.MaxFormulaLength.get -> int
+PowerSharp.Spreadsheet.ChartWorkbookOptions.MaxFormulaLength.init -> void
+PowerSharp.Spreadsheet.ChartWorkbookOptions.RecalculateVolatileFunctions.get -> bool
+PowerSharp.Spreadsheet.ChartWorkbookOptions.RecalculateVolatileFunctions.init -> void
+PowerSharp.Spreadsheet.ChartWorkbookOptions.RecoverWorkbookFromCache.get -> bool
+PowerSharp.Spreadsheet.ChartWorkbookOptions.RecoverWorkbookFromCache.init -> void
+PowerSharp.Spreadsheet.ChartWorkbookOptions.ThrowOnCircularReference.get -> bool
+PowerSharp.Spreadsheet.ChartWorkbookOptions.ThrowOnCircularReference.init -> void
+PowerSharp.Spreadsheet.DefinedName
+PowerSharp.Spreadsheet.DefinedName.<Clone>$() -> PowerSharp.Spreadsheet.DefinedName!
+PowerSharp.Spreadsheet.DefinedName.Deconstruct(out string! Name, out string! Formula, out int? LocalSheetIndex, out bool Hidden) -> void
+PowerSharp.Spreadsheet.DefinedName.DefinedName(string! Name, string! Formula, int? LocalSheetIndex, bool Hidden) -> void
+PowerSharp.Spreadsheet.DefinedName.Equals(PowerSharp.Spreadsheet.DefinedName? other) -> bool
+PowerSharp.Spreadsheet.DefinedName.Formula.get -> string!
+PowerSharp.Spreadsheet.DefinedName.Formula.init -> void
+PowerSharp.Spreadsheet.DefinedName.Hidden.get -> bool
+PowerSharp.Spreadsheet.DefinedName.Hidden.init -> void
+PowerSharp.Spreadsheet.DefinedName.LocalSheetIndex.get -> int?
+PowerSharp.Spreadsheet.DefinedName.LocalSheetIndex.init -> void
+PowerSharp.Spreadsheet.DefinedName.Name.get -> string!
+PowerSharp.Spreadsheet.DefinedName.Name.init -> void
+PowerSharp.Spreadsheet.FormulaCircularReferenceException
+PowerSharp.Spreadsheet.FormulaCircularReferenceException.Cycle.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Spreadsheet.FormulaCircularReferenceException.FormulaCircularReferenceException(System.Collections.Generic.IReadOnlyList<string!>! cycle, string? cellReference = null) -> void
+PowerSharp.Spreadsheet.FormulaSyntaxException
+PowerSharp.Spreadsheet.FormulaSyntaxException.FormulaSyntaxException(int position, string! reason, string? cellReference = null) -> void
+PowerSharp.Spreadsheet.FormulaSyntaxException.Position.get -> int
+PowerSharp.Spreadsheet.InvalidCellReferenceException
+PowerSharp.Spreadsheet.InvalidCellReferenceException.InvalidCellReferenceException(string! referenceText, string! reason, string? cellReference = null) -> void
+PowerSharp.Spreadsheet.SpreadsheetTable
+PowerSharp.Spreadsheet.SpreadsheetTable.Columns.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Spreadsheet.SpreadsheetTable.DisplayName.get -> string!
+PowerSharp.Spreadsheet.SpreadsheetTable.HeaderRowCount.get -> int
+PowerSharp.Spreadsheet.SpreadsheetTable.Name.get -> string!
+PowerSharp.Spreadsheet.SpreadsheetTable.Range.get -> PowerSharp.Spreadsheet.CellRange
+PowerSharp.Spreadsheet.SpreadsheetTable.TotalsRowCount.get -> int
+PowerSharp.Spreadsheet.UnsupportedCellValueException
+PowerSharp.Spreadsheet.UnsupportedCellValueException.UnsupportedCellValueException(System.Type? valueType, string! reason, string? cellReference = null) -> void
+PowerSharp.Spreadsheet.UnsupportedCellValueException.ValueType.get -> System.Type?
+PowerSharp.Spreadsheet.Worksheet
+PowerSharp.Spreadsheet.Worksheet.Index.get -> int
+PowerSharp.Spreadsheet.Worksheet.IsColumnHidden(int column) -> bool
+PowerSharp.Spreadsheet.Worksheet.IsRowHidden(int row) -> bool
+PowerSharp.Spreadsheet.Worksheet.Name.get -> string!
+PowerSharp.Spreadsheet.Worksheet.Tables.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.SpreadsheetTable!>!
+PowerSharp.Spreadsheet.Worksheet.UsedRange.get -> PowerSharp.Spreadsheet.CellRange?
+PowerSharp.Spreadsheet.Worksheet.this[int row, int column].get -> PowerSharp.Spreadsheet.Cell!
+override PowerSharp.Spreadsheet.Cell.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.Cell.GetHashCode() -> int
+override PowerSharp.Spreadsheet.CellRange.GetHashCode() -> int
+override PowerSharp.Spreadsheet.CellReference.GetHashCode() -> int
+override PowerSharp.Spreadsheet.CellValue.GetHashCode() -> int
+override PowerSharp.Spreadsheet.ChartWorkbookOptions.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.ChartWorkbookOptions.GetHashCode() -> int
+override PowerSharp.Spreadsheet.ChartWorkbookOptions.ToString() -> string!
+override PowerSharp.Spreadsheet.DefinedName.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.DefinedName.GetHashCode() -> int
+override PowerSharp.Spreadsheet.DefinedName.ToString() -> string!
+static PowerSharp.Spreadsheet.CellRange.operator !=(PowerSharp.Spreadsheet.CellRange left, PowerSharp.Spreadsheet.CellRange right) -> bool
+static PowerSharp.Spreadsheet.CellRange.operator ==(PowerSharp.Spreadsheet.CellRange left, PowerSharp.Spreadsheet.CellRange right) -> bool
+static PowerSharp.Spreadsheet.CellReference.operator !=(PowerSharp.Spreadsheet.CellReference left, PowerSharp.Spreadsheet.CellReference right) -> bool
+static PowerSharp.Spreadsheet.CellReference.operator ==(PowerSharp.Spreadsheet.CellReference left, PowerSharp.Spreadsheet.CellReference right) -> bool
+static PowerSharp.Spreadsheet.CellValue.Empty.get -> PowerSharp.Spreadsheet.CellValue
+static PowerSharp.Spreadsheet.CellValue.FromBoolean(bool value) -> PowerSharp.Spreadsheet.CellValue
+static PowerSharp.Spreadsheet.CellValue.FromError(PowerSharp.Spreadsheet.CellError error) -> PowerSharp.Spreadsheet.CellValue
+static PowerSharp.Spreadsheet.CellValue.FromNumber(double number) -> PowerSharp.Spreadsheet.CellValue
+static PowerSharp.Spreadsheet.CellValue.FromText(string! text) -> PowerSharp.Spreadsheet.CellValue
+static PowerSharp.Spreadsheet.CellValue.operator !=(PowerSharp.Spreadsheet.CellValue left, PowerSharp.Spreadsheet.CellValue right) -> bool
+static PowerSharp.Spreadsheet.CellValue.operator ==(PowerSharp.Spreadsheet.CellValue left, PowerSharp.Spreadsheet.CellValue right) -> bool
+static PowerSharp.Spreadsheet.ChartWorkbookOptions.Default.get -> PowerSharp.Spreadsheet.ChartWorkbookOptions!
+static PowerSharp.Spreadsheet.ChartWorkbookOptions.operator !=(PowerSharp.Spreadsheet.ChartWorkbookOptions? left, PowerSharp.Spreadsheet.ChartWorkbookOptions? right) -> bool
+static PowerSharp.Spreadsheet.ChartWorkbookOptions.operator ==(PowerSharp.Spreadsheet.ChartWorkbookOptions? left, PowerSharp.Spreadsheet.ChartWorkbookOptions? right) -> bool
+static PowerSharp.Spreadsheet.DefinedName.operator !=(PowerSharp.Spreadsheet.DefinedName? left, PowerSharp.Spreadsheet.DefinedName? right) -> bool
+static PowerSharp.Spreadsheet.DefinedName.operator ==(PowerSharp.Spreadsheet.DefinedName? left, PowerSharp.Spreadsheet.DefinedName? right) -> bool
+~override PowerSharp.Spreadsheet.CellRange.Equals(object obj) -> bool
+~override PowerSharp.Spreadsheet.CellRange.ToString() -> string
+~override PowerSharp.Spreadsheet.CellReference.Equals(object obj) -> bool
+~override PowerSharp.Spreadsheet.CellReference.ToString() -> string
+~override PowerSharp.Spreadsheet.CellValue.Equals(object obj) -> bool
+~override PowerSharp.Spreadsheet.CellValue.ToString() -> string

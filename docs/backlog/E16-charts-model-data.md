@@ -1434,7 +1434,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.19.01 — Spreadsheet core types, exceptions, options and diagnostics
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T05.01.01
 - Spec: IR-CHM-003, IR-CHM-004, IR-CHM-005, FR-CHM-323

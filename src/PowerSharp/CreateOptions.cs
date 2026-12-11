@@ -2,6 +2,7 @@
 
 using System;
 using PowerSharp.Primitives;
+using PowerSharp.Spreadsheet;
 
 namespace PowerSharp;
 
@@ -31,12 +32,19 @@ public sealed record CreateOptions : OptionsBase
     /// </summary>
     public Guid? IdSeed { get; init; }
 
+    /// <summary>
+    /// Gets the options of the workbooks behind the charts of the new presentation: whether a missing workbook is rebuilt from the chart caches, the culture of number formatting,
+    /// when formulas recalculate and the limits of a workbook (spec 16 section 3.19, IR-CHM-005). The default is <see cref="ChartWorkbookOptions.Default"/>.
+    /// </summary>
+    public ChartWorkbookOptions Charts { get; init; } = ChartWorkbookOptions.Default;
+
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
-    /// <see cref="TimeProvider"/> is <see langword="null"/>, or a composed options value is invalid.
+    /// <see cref="TimeProvider"/> or <see cref="Charts"/> is <see langword="null"/>, or a composed options value is invalid.
     /// </exception>
     public override void Validate()
     {
         RequireNotNull(TimeProvider, nameof(TimeProvider));
+        RequireNotNull(Charts, nameof(Charts));
     }
 }

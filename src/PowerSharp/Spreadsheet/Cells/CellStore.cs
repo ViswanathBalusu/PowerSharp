@@ -1,0 +1,194 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+
+namespace PowerSharp.Spreadsheet;
+
+/// <summary>What a worksheet stores for one cell that is not blank and unformatted.</summary>
+/// <remarks>The value, which is the cached value of a formula cell, the formula text and the number format. A record that holds none of them is removed.</remarks>
+internal struct CellRecord
+{
+    /// <summary>The value, or the cached value of a formula cell.</summary>
+    internal CellValue Value;
+
+    /// <summary>The formula text in A1 notation without the leading <c>=</c>, or <see langword="null"/>.</summary>
+    internal string? Formula;
+
+    /// <summary>The number-format code, or <see langword="null"/> for <c>General</c>.</summary>
+    internal string? NumberFormat;
+
+    /// <summary>The built-in number-format ID that goes with <see cref="NumberFormat"/>, or <see langword="null"/> when the code is custom.</summary>
+    internal int? BuiltInNumberFormatId;
+
+    /// <summary>Gets a value that tells whether the record holds nothing and so need not be stored.</summary>
+    internal readonly bool IsEmpty => Value.Kind == CellValueKind.Empty && Formula is null && NumberFormat is null;
+}
+
+/// <summary>
+/// The sparse storage of the cells of one worksheet (spec 16 section 3.15): a cell takes room only when it has a value, a formula or a number
+/// format, so a worksheet that sets one cell at XFD1048576 holds one record, and the handles that <see cref="Cell"/> hands out take none.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The store knows nothing of the workbook, of formulas or of formats beyond what a record holds; checking of values, parsing and the limits of
+/// <see cref="ChartWorkbookOptions"/> belong to the callers. It is not safe for concurrent use.
+/// </para>
+/// </remarks>
+internal sealed class CellStore
+{
+    private readonly Dictionary<long, CellRecord> _records = [];
+    private int _minRow = int.MaxValue;
+    private int _maxRow = -1;
+    private int _minColumn = int.MaxValue;
+    private int _maxColumn = -1;
+    private bool _boundsStale;
+
+    /// <summary>Gets the number of cells that take room.</summary>
+    internal int Count => _records.Count;
+
+    /// <summary>Gets the bounds of the stored cells.</summary>
+    /// <param name="firstRow">The first row that holds a cell.</param>
+    /// <param name="firstColumn">The first column that holds a cell.</param>
+    /// <param name="lastRow">The last row that holds a cell.</param>
+    /// <param name="lastColumn">The last column that holds a cell.</param>
+    /// <returns><see langword="false"/> when the store is empty.</returns>
+    internal bool TryGetBounds(out int firstRow, out int firstColumn, out int lastRow, out int lastColumn)
+    {
+        if (_boundsStale)
+        {
+            RecomputeBounds();
+        }
+
+        firstRow = _minRow;
+        firstColumn = _minColumn;
+        lastRow = _maxRow;
+        lastColumn = _maxColumn;
+        return _records.Count > 0;
+    }
+
+    /// <summary>Reads what is stored for a cell.</summary>
+    /// <param name="row">The zero-based row.</param>
+    /// <param name="column">The zero-based column.</param>
+    /// <param name="record">The record, or <c>default</c> when nothing is stored.</param>
+    /// <returns><see langword="true"/> when a record is stored.</returns>
+    internal bool TryGet(int row, int column, out CellRecord record)
+    {
+        return _records.TryGetValue(KeyOf(row, column), out record);
+    }
+
+    /// <summary>Sets the value of a cell and keeps its formula and format. An empty value on a cell that holds nothing else removes the cell.</summary>
+    /// <param name="row">The zero-based row.</param>
+    /// <param name="column">The zero-based column.</param>
+    /// <param name="value">The value.</param>
+    internal void SetValue(int row, int column, CellValue value)
+    {
+        Update(row, column, static (ref CellRecord record, CellValue state) => record.Value = state, value);
+    }
+
+    /// <summary>Sets the formula of a cell and keeps its value as the cached value. <see langword="null"/> removes the formula.</summary>
+    /// <param name="row">The zero-based row.</param>
+    /// <param name="column">The zero-based column.</param>
+    /// <param name="formula">The formula without <c>=</c>, or <see langword="null"/>.</param>
+    internal void SetFormula(int row, int column, string? formula)
+    {
+        Update(row, column, static (ref CellRecord record, string? state) => record.Formula = state, formula);
+    }
+
+    /// <summary>Sets the number format of a cell. <see langword="null"/> or <c>General</c> without an ID is the default and is not stored.</summary>
+    /// <param name="row">The zero-based row.</param>
+    /// <param name="column">The zero-based column.</param>
+    /// <param name="code">The format code, or <see langword="null"/> for <c>General</c>.</param>
+    /// <param name="builtInId">The built-in ID of the code, or <see langword="null"/> when it is custom.</param>
+    internal void SetNumberFormat(int row, int column, string? code, int? builtInId)
+    {
+        bool isDefault = code is null || (string.Equals(code, "General", StringComparison.Ordinal) && (builtInId is null or 0));
+        Update(
+            row,
+            column,
+            static (ref CellRecord record, (string? Code, int? Id) state) =>
+            {
+                record.NumberFormat = state.Code;
+                record.BuiltInNumberFormatId = state.Id;
+            },
+            isDefault ? ((string?)null, (int?)null) : (code, builtInId));
+    }
+
+    /// <summary>Removes a cell: its value, formula and format.</summary>
+    /// <param name="row">The zero-based row.</param>
+    /// <param name="column">The zero-based column.</param>
+    /// <returns><see langword="true"/> when the cell took room.</returns>
+    internal bool Remove(int row, int column)
+    {
+        bool removed = _records.Remove(KeyOf(row, column));
+        if (removed)
+        {
+            _boundsStale = true;
+        }
+
+        return removed;
+    }
+
+    /// <summary>Removes every cell.</summary>
+    internal void Clear()
+    {
+        _records.Clear();
+        _minRow = int.MaxValue;
+        _maxRow = -1;
+        _minColumn = int.MaxValue;
+        _maxColumn = -1;
+        _boundsStale = false;
+    }
+
+    private delegate void Mutation<TState>(ref CellRecord record, TState state);
+
+    private static long KeyOf(int row, int column)
+    {
+        return ((long)row * SpreadsheetGrid.MaxColumns) + column;
+    }
+
+    private void Update<TState>(int row, int column, Mutation<TState> mutation, TState state)
+    {
+        long key = KeyOf(row, column);
+        ref CellRecord record = ref CollectionsMarshal.GetValueRefOrAddDefault(_records, key, out bool exists);
+        mutation(ref record, state);
+        if (record.IsEmpty)
+        {
+            _records.Remove(key);
+            if (exists)
+            {
+                _boundsStale = true;
+            }
+
+            return;
+        }
+
+        if (!exists)
+        {
+            _minRow = Math.Min(_minRow, row);
+            _maxRow = Math.Max(_maxRow, row);
+            _minColumn = Math.Min(_minColumn, column);
+            _maxColumn = Math.Max(_maxColumn, column);
+        }
+    }
+
+    private void RecomputeBounds()
+    {
+        _minRow = int.MaxValue;
+        _maxRow = -1;
+        _minColumn = int.MaxValue;
+        _maxColumn = -1;
+        foreach (long key in _records.Keys)
+        {
+            int row = (int)(key / SpreadsheetGrid.MaxColumns);
+            int column = (int)(key % SpreadsheetGrid.MaxColumns);
+            _minRow = Math.Min(_minRow, row);
+            _maxRow = Math.Max(_maxRow, row);
+            _minColumn = Math.Min(_minColumn, column);
+            _maxColumn = Math.Max(_maxColumn, column);
+        }
+
+        _boundsStale = false;
+    }
+}

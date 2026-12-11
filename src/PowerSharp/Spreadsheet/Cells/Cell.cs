@@ -1,0 +1,101 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Runtime.CompilerServices;
+
+namespace PowerSharp.Spreadsheet;
+
+/// <summary>
+/// A handle on one cell of a worksheet (spec 16 section 3.15). Row and column are zero-based. The handle takes no room in the worksheet: the
+/// worksheet allocates storage for the cell only when a value, a formula or a number format is set, so any cell of the grid can be asked for
+/// at no cost and a cell that was never set reads as empty with the number format <c>General</c>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Two handles are equal when they address the same cell of the same worksheet, so a handle can be kept as a key. A handle does not follow its
+/// cell when rows or columns are inserted or deleted above or to the left of it. The members that change a cell (<c>SetValue</c>,
+/// <c>SetFormula</c>, <c>SetNumberFormat</c>), <c>Calculate</c> and <c>Explain</c> come with the editing and calculation of spec 16 sections 3.15,
+/// 6.11 and 6.12. Workbooks are not safe for concurrent use.
+/// </para>
+/// </remarks>
+public sealed partial class Cell : IEquatable<Cell>
+{
+    /// <summary>The code and ID of the default number format.</summary>
+    private const string GeneralCode = "General";
+
+    internal Cell(Worksheet worksheet, int row, int column)
+    {
+        Worksheet = worksheet;
+        Row = row;
+        Column = column;
+    }
+
+    /// <summary>Gets the worksheet that holds the cell.</summary>
+    public Worksheet Worksheet { get; }
+
+    /// <summary>Gets the zero-based row of the cell.</summary>
+    public int Row { get; }
+
+    /// <summary>Gets the zero-based column of the cell.</summary>
+    public int Column { get; }
+
+    /// <summary>
+    /// Gets the value of the cell: the empty value when nothing was set, and for a formula cell the cached value, which a recalculation replaces.
+    /// </summary>
+    public CellValue Value => Worksheet.Store.TryGet(Row, Column, out CellRecord record) ? record.Value : default;
+
+    /// <summary>Gets the formula of the cell in A1 notation without the leading <c>=</c>, or <see langword="null"/> when the cell holds no formula.</summary>
+    public string? Formula => Worksheet.Store.TryGet(Row, Column, out CellRecord record) ? record.Formula : null;
+
+    /// <summary>Gets the effective number-format code of the cell: <c>General</c> when none was set.</summary>
+    public string NumberFormatCode => Worksheet.Store.TryGet(Row, Column, out CellRecord record) && record.NumberFormat is { } code ? code : GeneralCode;
+
+    /// <summary>
+    /// Gets the built-in number-format ID that the code of the cell has (spec 16 section 6.13): 0 for <c>General</c>, or <see langword="null"/>
+    /// when the format is custom.
+    /// </summary>
+    public int? BuiltInNumberFormatId => Worksheet.Store.TryGet(Row, Column, out CellRecord record) && record.NumberFormat is not null ? record.BuiltInNumberFormatId : 0;
+
+    /// <summary>Gets a value that tells whether the row or the column of the cell is hidden (FR-CHM-274).</summary>
+    public bool IsHidden => Worksheet.IsRowHidden(Row) || Worksheet.IsColumnHidden(Column);
+
+    /// <summary>Gets a value that tells whether another cell is the same cell of the same worksheet.</summary>
+    /// <param name="other">The other handle, or <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> when both handles address the same cell.</returns>
+    public bool Equals(Cell? other)
+    {
+        return other is not null && ReferenceEquals(Worksheet, other.Worksheet) && Row == other.Row && Column == other.Column;
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj)
+    {
+        return Equals(obj as Cell);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(RuntimeHelpers.GetHashCode(Worksheet), Row, Column);
+    }
+
+    internal void StoreValue(CellValue value)
+    {
+        Worksheet.Store.SetValue(Row, Column, value);
+    }
+
+    internal void StoreFormula(string? formula)
+    {
+        Worksheet.Store.SetFormula(Row, Column, formula);
+    }
+
+    internal void StoreNumberFormat(string? code, int? builtInId)
+    {
+        Worksheet.Store.SetNumberFormat(Row, Column, code, builtInId);
+    }
+
+    internal void StoreClear()
+    {
+        Worksheet.Store.Remove(Row, Column);
+    }
+}

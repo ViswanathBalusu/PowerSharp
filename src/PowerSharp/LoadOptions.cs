@@ -5,6 +5,7 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Fonts;
+using PowerSharp.Spreadsheet;
 using PowerSharp.Vba;
 
 namespace PowerSharp;
@@ -80,9 +81,15 @@ public sealed record LoadOptions : OptionsBase
     /// </summary>
     public FontOptions Fonts { get; init; } = FontOptions.Default;
 
+    /// <summary>
+    /// Gets the options of the workbooks behind charts: whether a missing workbook is rebuilt from the chart caches, the culture of number formatting,
+    /// when formulas recalculate and the limits of a workbook (spec 16 section 3.19, IR-CHM-005). The default is <see cref="ChartWorkbookOptions.Default"/>.
+    /// </summary>
+    public ChartWorkbookOptions Charts { get; init; } = ChartWorkbookOptions.Default;
+
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
-    /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/>, <see cref="Blobs"/> or <see cref="Fonts"/> is <see langword="null"/>, <see cref="Format"/> is not a
+    /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/>, <see cref="Blobs"/>, <see cref="Fonts"/>, <see cref="Vba"/> or <see cref="Charts"/> is <see langword="null"/>, <see cref="Format"/> is not a
     /// native document format, <see cref="SourceAccess"/> is not a member of the enumeration, or a composed options value is
     /// invalid; for <see cref="Diagnostics"/> the <see cref="ArgumentException.ParamName"/> is <c>Diagnostics</c>.
     /// </exception>
@@ -130,5 +137,6 @@ public sealed record LoadOptions : OptionsBase
         }
 
         RequireNotNull(Vba, nameof(Vba));
+        RequireNotNull(Charts, nameof(Charts));
     }
 }

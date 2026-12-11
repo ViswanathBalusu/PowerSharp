@@ -1,0 +1,79 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+
+namespace PowerSharp.Spreadsheet;
+
+/// <summary>
+/// The spreadsheet behind a chart, or a standalone workbook of the import (spec 16 sections 3.15 and 6.11, IR-CHM-003): worksheets of sparse
+/// cells, defined names and the date system. The type lives in <c>PowerSharp.Spreadsheet</c> and depends on nothing of the chart model, so the
+/// import of chapter 31 uses it too.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A workbook is made by the workbook reader or by the writer of a new workbook; it has no public constructor. Indices are zero-based. The
+/// editing members (<c>AddWorksheet</c>, <c>GetCell</c>, <c>AddDefinedName</c>, <c>Clear</c>), the formula engine (<c>Recalculate</c>) and the
+/// package members come with the tasks of spec 16 sections 4.18 to 4.21 and 6.11 to 6.14. Workbooks are not safe for concurrent use.
+/// </para>
+/// </remarks>
+public sealed partial class ChartWorkbook
+{
+    private readonly List<Worksheet> _worksheets = [];
+    private readonly List<DefinedName> _definedNames = [];
+    private readonly ReadOnlyCollection<Worksheet> _worksheetsView;
+    private readonly ReadOnlyCollection<DefinedName> _definedNamesView;
+    private DateSystem _dateSystem;
+
+    internal ChartWorkbook(ChartWorkbookOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        Options = options;
+        _worksheetsView = new ReadOnlyCollection<Worksheet>(_worksheets);
+        _definedNamesView = new ReadOnlyCollection<DefinedName>(_definedNames);
+    }
+
+    /// <summary>Gets the worksheets in workbook order, hidden ones included.</summary>
+    public IReadOnlyList<Worksheet> Worksheets => _worksheetsView;
+
+    /// <summary>Gets the defined names in the order of the workbook, workbook-scoped and sheet-scoped.</summary>
+    public IReadOnlyList<DefinedName> DefinedNames => _definedNamesView;
+
+    /// <summary>
+    /// Gets or sets the date system in which the serials of the workbook are read (<c>x:workbookPr@date1904</c>). The default is
+    /// <see cref="DateSystem.Excel1900"/>. Changing it does not change a stored serial.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value set is not a member of <see cref="DateSystem"/>.</exception>
+    public DateSystem DateSystem
+    {
+        get => _dateSystem;
+        set
+        {
+            if (!Enum.IsDefined(value))
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), value, "The value is not a member of DateSystem.");
+            }
+
+            _dateSystem = value;
+        }
+    }
+
+    internal ChartWorkbookOptions Options { get; }
+
+    /// <summary>Appends a worksheet without checking its name; the editing API checks names (FR-CHM-277).</summary>
+    internal Worksheet AppendWorksheet(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        var worksheet = new Worksheet(this, _worksheets.Count, name);
+        _worksheets.Add(worksheet);
+        return worksheet;
+    }
+
+    /// <summary>Appends a defined name without checking it.</summary>
+    internal void AppendDefinedName(DefinedName name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        _definedNames.Add(name);
+    }
+}
