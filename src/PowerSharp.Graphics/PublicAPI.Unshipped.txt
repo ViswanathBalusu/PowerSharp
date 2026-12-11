@@ -433,6 +433,7 @@ PowerSharp.Graphics.Paths.FlatSubpath.Start.get -> int
 PowerSharp.Graphics.Paths.FlatSubpath.Start.init -> void
 PowerSharp.Graphics.Paths.Flattener
 PowerSharp.Graphics.Paths.Path
+PowerSharp.Graphics.Paths.Path.Bounds.get -> PowerSharp.Primitives.Geometry.RectangleF
 PowerSharp.Graphics.Paths.Path.EnumerateSubpaths() -> PowerSharp.Graphics.Paths.SubpathEnumerator
 PowerSharp.Graphics.Paths.Path.Equals(PowerSharp.Graphics.Paths.Path? other) -> bool
 PowerSharp.Graphics.Paths.Path.IsEmpty.get -> bool
@@ -441,7 +442,10 @@ PowerSharp.Graphics.Paths.Path.Points.get -> System.ReadOnlySpan<System.Numerics
 PowerSharp.Graphics.Paths.Path.SubpathCount.get -> int
 PowerSharp.Graphics.Paths.Path.VerbCount.get -> int
 PowerSharp.Graphics.Paths.Path.Verbs.get -> System.ReadOnlySpan<PowerSharp.Graphics.Paths.PathVerb>
+PowerSharp.Graphics.Paths.PathBounds
 PowerSharp.Graphics.Paths.PathBuilder
+PowerSharp.Graphics.Paths.PathBuilder.ArcTo(System.Numerics.Vector2 center, System.Numerics.Vector2 radii, float rotationRadians, float startRadians, float sweepRadians) -> PowerSharp.Graphics.Paths.PathBuilder!
+PowerSharp.Graphics.Paths.PathBuilder.ArcTo(System.Numerics.Vector2 radii, float rotationRadians, bool largeArc, bool clockwise, System.Numerics.Vector2 end) -> PowerSharp.Graphics.Paths.PathBuilder!
 PowerSharp.Graphics.Paths.PathBuilder.Clear() -> PowerSharp.Graphics.Paths.PathBuilder!
 PowerSharp.Graphics.Paths.PathBuilder.Close() -> PowerSharp.Graphics.Paths.PathBuilder!
 PowerSharp.Graphics.Paths.PathBuilder.CubicTo(System.Numerics.Vector2 control1, System.Numerics.Vector2 control2, System.Numerics.Vector2 end) -> PowerSharp.Graphics.Paths.PathBuilder!
@@ -451,6 +455,7 @@ PowerSharp.Graphics.Paths.PathBuilder.MoveTo(System.Numerics.Vector2 point) -> P
 PowerSharp.Graphics.Paths.PathBuilder.PathBuilder() -> void
 PowerSharp.Graphics.Paths.PathBuilder.QuadTo(System.Numerics.Vector2 control, System.Numerics.Vector2 end) -> PowerSharp.Graphics.Paths.PathBuilder!
 PowerSharp.Graphics.Paths.PathBuilder.ToPath() -> PowerSharp.Graphics.Paths.Path!
+PowerSharp.Graphics.Paths.PathTransform
 PowerSharp.Graphics.Paths.PathVerb
 PowerSharp.Graphics.Paths.PathVerb.Close = 4 -> PowerSharp.Graphics.Paths.PathVerb
 PowerSharp.Graphics.Paths.PathVerb.CubicTo = 3 -> PowerSharp.Graphics.Paths.PathVerb
@@ -889,6 +894,9 @@ static PowerSharp.Graphics.Paths.Flattener.UserSpaceTolerance(System.Numerics.Ma
 static PowerSharp.Graphics.Paths.Path.Empty.get -> PowerSharp.Graphics.Paths.Path!
 static PowerSharp.Graphics.Paths.Path.operator !=(PowerSharp.Graphics.Paths.Path? left, PowerSharp.Graphics.Paths.Path? right) -> bool
 static PowerSharp.Graphics.Paths.Path.operator ==(PowerSharp.Graphics.Paths.Path? left, PowerSharp.Graphics.Paths.Path? right) -> bool
+static PowerSharp.Graphics.Paths.PathBounds.Compute(PowerSharp.Graphics.Paths.Path! path) -> PowerSharp.Primitives.Geometry.RectangleF
+static PowerSharp.Graphics.Paths.PathBounds.Compute(PowerSharp.Graphics.Paths.Path! path, System.Numerics.Matrix3x2 matrix) -> PowerSharp.Primitives.Geometry.RectangleF
+static PowerSharp.Graphics.Paths.PathTransform.Transform(PowerSharp.Graphics.Paths.Path! path, System.Numerics.Matrix3x2 matrix) -> PowerSharp.Graphics.Paths.Path!
 static PowerSharp.Graphics.Paths.PathVerbExtensions.PointCount(this PowerSharp.Graphics.Paths.PathVerb verb) -> int
 static PowerSharp.Graphics.Paths.StrokeStyle.Hairline.get -> PowerSharp.Graphics.Paths.StrokeStyle!
 static PowerSharp.Graphics.Paths.StrokeStyle.operator !=(PowerSharp.Graphics.Paths.StrokeStyle? left, PowerSharp.Graphics.Paths.StrokeStyle? right) -> bool

@@ -221,7 +221,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.03.02 — Arc conversion
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.03.01
 - Spec: FR-DLS-023
@@ -241,7 +241,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.03.04 — Tight bounds and path transform
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.03.01
 - Spec: FR-DLS-021, FR-DLS-025, TR-DLS-003

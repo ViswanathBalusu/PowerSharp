@@ -2,9 +2,11 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Graphics.Paths;
 
@@ -121,6 +123,112 @@ public sealed class PathBuilder
     }
 
     /// <summary>
+    /// Adds an elliptical arc given by its center, as cubic Bézier segments of at most 90° each (FR-DLS-023), connected to the
+    /// current point the way a canvas arc is: the subpath continues with a line to the arc's start point, or starts there when
+    /// no subpath is open.
+    /// </summary>
+    /// <param name="center">The center of the ellipse.</param>
+    /// <param name="radii">The semi-axes before rotation: <c>X</c> along the ellipse's x axis, <c>Y</c> along its y axis. Negative values count as their absolute value.</param>
+    /// <param name="rotationRadians">The rotation of the ellipse's x axis in radians, clockwise in y-down space.</param>
+    /// <param name="startRadians">The parametric start angle in radians: the arc starts at <c>center + R·(rx·cos t, ry·sin t)</c>, with <c>R</c> the rotation. For a circle it is the polar angle; for an ellipse see <see cref="EllipseMath.ParametricFromPolar(double, double, double)"/>.</param>
+    /// <param name="sweepRadians">The signed sweep in radians; positive turns clockwise in y-down space. Values beyond ±360° are clamped to ±360° (a full ellipse).</param>
+    /// <returns>This builder.</returns>
+    /// <remarks>
+    /// <para>
+    /// The sweep is split into the fewest equal segments of at most 90°, each with control distance <c>4/3·tan(θ/4)</c>, which
+    /// keeps the radial error of the arc at or below 0.03% of the radius. A full turn ends exactly at its start point. A sweep of
+    /// zero adds only the connection to the start point. When a radius is zero the ellipse is a line segment, and the arc is a
+    /// line to the point at the end angle. The end points of all segments are computed with <see cref="DeterministicMath"/> and
+    /// rounded to <see cref="float"/> once, so the result is identical on every platform.
+    /// </para>
+    /// <para>
+    /// The line to the start point is left out when the current point is within <see cref="Tolerance.PagePoints"/> of it on both
+    /// axes, so arcs chained end to start (and arcs started at a point computed from the arc) stay one unbroken curve.
+    /// </para>
+    /// </remarks>
+    /// <exception cref="ArgumentException">An argument is NaN or infinite, or a computed point is not finite.</exception>
+    [SuppressMessage(
+        "PowerSharp.Api",
+        "PSR003",
+        Justification = "Arc parameters are float radians and page-space floats like the other path members (spec 03 section 4.2, FR-DLS-023); a 60000th-degree Angle cannot hold SVG rotations exactly.")]
+    public PathBuilder ArcTo(Vector2 center, Vector2 radii, float rotationRadians, float startRadians, float sweepRadians)
+    {
+        ThrowIfNotFinite(center, nameof(center));
+        ThrowIfNotFinite(radii, nameof(radii));
+        ThrowIfNotFinite(rotationRadians, nameof(rotationRadians));
+        ThrowIfNotFinite(startRadians, nameof(startRadians));
+        ThrowIfNotFinite(sweepRadians, nameof(sweepRadians));
+
+        double radiusX = Math.Abs((double)radii.X);
+        double radiusY = Math.Abs((double)radii.Y);
+        (double sinRotation, double cosRotation) = DeterministicMath.SinCos(rotationRadians);
+        var ellipse = new ArcEllipse(center.X, center.Y, radiusX, radiusY, sinRotation, cosRotation);
+        double sweep = Math.Clamp((double)sweepRadians, -ArcConverter.MaxSweepRadians, ArcConverter.MaxSweepRadians);
+
+        Vector2 startPoint = ArcConverter.PointAt(ellipse, startRadians);
+        ThrowIfNotFinite(startPoint, nameof(center));
+        ConnectToArcStart(startPoint);
+        if (sweep == 0.0)
+        {
+            return this;
+        }
+
+        if (radiusX == 0.0 || radiusY == 0.0)
+        {
+            return LineTo(ArcConverter.PointAt(ellipse, startRadians + sweep));
+        }
+
+        bool fullTurn = Math.Abs(sweep) == ArcConverter.MaxSweepRadians;
+        AddArcCubics(ellipse, startRadians, sweep, fullTurn, startPoint);
+        return this;
+    }
+
+    /// <summary>
+    /// Adds an elliptical arc from the current point to <paramref name="end"/> in the endpoint form of SVG, as cubic Bézier
+    /// segments of at most 90° each (FR-DLS-023).
+    /// </summary>
+    /// <param name="radii">The semi-axes before rotation: <c>X</c> along the ellipse's x axis, <c>Y</c> along its y axis. Negative values count as their absolute value; radii that are too small to reach <paramref name="end"/> are scaled up uniformly.</param>
+    /// <param name="rotationRadians">The rotation of the ellipse's x axis in radians, clockwise in y-down space.</param>
+    /// <param name="largeArc">Selects the arc that sweeps more than 180° of the two ellipses through both points (the SVG large-arc flag).</param>
+    /// <param name="clockwise">Selects the arc that runs in the direction of increasing angle, clockwise in y-down space (the SVG sweep flag).</param>
+    /// <param name="end">The end point of the arc.</param>
+    /// <returns>This builder.</returns>
+    /// <remarks>
+    /// The center, start angle and sweep follow SVG 1.1 Appendix F.6.5 and F.6.6. When <paramref name="end"/> equals the current
+    /// point the arc is left out, and when a radius is zero it becomes a line to <paramref name="end"/> (F.6.2). The last segment
+    /// ends exactly at <paramref name="end"/>. See <see cref="ArcTo(Vector2, Vector2, float, float, float)"/> for the segment
+    /// construction.
+    /// </remarks>
+    /// <exception cref="ArgumentException">An argument is NaN or infinite, or a computed point is not finite.</exception>
+    [SuppressMessage(
+        "PowerSharp.Api",
+        "PSR003",
+        Justification = "Arc parameters are float radians and page-space floats like the other path members (spec 03 section 4.2, FR-DLS-023); a 60000th-degree Angle cannot hold SVG rotations exactly.")]
+    public PathBuilder ArcTo(Vector2 radii, float rotationRadians, bool largeArc, bool clockwise, Vector2 end)
+    {
+        ThrowIfNotFinite(radii, nameof(radii));
+        ThrowIfNotFinite(rotationRadians, nameof(rotationRadians));
+        ThrowIfNotFinite(end, nameof(end));
+
+        Vector2 from = _currentPoint;
+        if (from == end)
+        {
+            return this;
+        }
+
+        double radiusX = Math.Abs((double)radii.X);
+        double radiusY = Math.Abs((double)radii.Y);
+        if (radiusX == 0.0 || radiusY == 0.0)
+        {
+            return LineTo(end);
+        }
+
+        ArcConverter.EndpointToCenter(from, end, radiusX, radiusY, rotationRadians, largeArc, clockwise, out ArcEllipse ellipse, out double start, out double sweep);
+        AddArcCubics(ellipse, start, sweep, true, end);
+        return this;
+    }
+
+    /// <summary>
     /// Closes the current subpath with a segment back to its start point, which becomes the current point. Does nothing when
     /// no subpath is open.
     /// </summary>
@@ -168,6 +276,43 @@ public sealed class PathBuilder
 
         int subpaths = MemoryMarshal.AsBytes(verbs).Count((byte)PathVerb.MoveTo);
         return new Path(verbs.ToArray(), points.ToArray(), subpaths);
+    }
+
+    private static void ThrowIfNotFinite(float value, string parameterName)
+    {
+        if (!float.IsFinite(value))
+        {
+            throw new ArgumentException(string.Create(CultureInfo.InvariantCulture, $"{parameterName} is {value}; arc parameters must be finite (FR-DLS-013)."), parameterName);
+        }
+    }
+
+    // Continues the subpath with a line to the start of an arc given by its center, or starts the subpath there.
+    private void ConnectToArcStart(Vector2 startPoint)
+    {
+        if (!_subpathOpen)
+        {
+            MoveTo(startPoint);
+        }
+        else if (!Tolerance.NearlyEqual(_currentPoint.X, startPoint.X) || !Tolerance.NearlyEqual(_currentPoint.Y, startPoint.Y))
+        {
+            LineTo(startPoint);
+        }
+    }
+
+    // Adds the cubic segments of an arc; the last end point is replaced by lastPoint when snapLast is set.
+    private void AddArcCubics(in ArcEllipse ellipse, double startRadians, double sweepRadians, bool snapLast, Vector2 lastPoint)
+    {
+        Span<Vector2> points = stackalloc Vector2[3 * ArcConverter.MaxSegments];
+        int count = ArcConverter.WriteCubics(ellipse, startRadians, sweepRadians, points);
+        if (snapLast && count > 0)
+        {
+            points[(3 * count) - 1] = lastPoint;
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            CubicTo(points[3 * i], points[(3 * i) + 1], points[(3 * i) + 2]);
+        }
     }
 
     private static void ThrowIfNotFinite(Vector2 point, string parameterName)

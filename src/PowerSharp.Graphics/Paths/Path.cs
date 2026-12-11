@@ -34,6 +34,8 @@ namespace PowerSharp.Graphics.Paths;
 /// </remarks>
 public sealed class Path : IEquatable<Path>
 {
+    private static readonly Func<Path, RectangleF> s_computeBounds = PathBounds.Compute;
+
     private readonly PathVerb[] _verbs;
     private readonly Vector2[] _points;
     private readonly BoundsSlot _bounds = new();
@@ -66,6 +68,13 @@ public sealed class Path : IEquatable<Path>
 
     /// <summary>Gets a value that tells whether the path has no verbs; filling or stroking it draws nothing.</summary>
     public bool IsEmpty => _verbs.Length == 0;
+
+    /// <summary>
+    /// Gets the tight bounds of the path geometry, from its end points and the extrema of its curves (FR-DLS-025); the empty path
+    /// has the default rectangle. The value is computed on first use and cached, so reading it from several threads is safe
+    /// and costs nothing after the first call. Stroke width is not included.
+    /// </summary>
+    public RectangleF Bounds => GetOrComputeBounds(s_computeBounds);
 
     /// <summary>Tells whether two Path instances are structurally equal; see <see cref="Equals(Path)"/>.</summary>
     /// <param name="left">The first path, or <see langword="null"/>.</param>
