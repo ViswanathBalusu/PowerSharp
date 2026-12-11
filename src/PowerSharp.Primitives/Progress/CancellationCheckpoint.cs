@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp.Primitives.Progress;
 
@@ -175,7 +176,7 @@ public struct CancellationCheckpoint
 
         long configured = (long)limit.TotalMilliseconds;
         long observed = (long)_time!.GetElapsedTime(_startTimestamp).TotalMilliseconds;
-        var exception = new ResourceLimitExceededException("MaxDuration", configured, Math.Max(observed, configured));
+        var exception = new ResourceLimitExceededException(LimitIds.MaxDuration, configured, Math.Max(observed, configured));
         if (_diagnostics is null)
         {
             throw exception;

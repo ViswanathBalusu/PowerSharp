@@ -644,6 +644,7 @@ PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.Report(PowerSharp.Primitiv
 PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.ReportAndThrow(PowerSharp.Primitives.Diagnostics.Diagnostic! diagnostic, PowerSharp.Primitives.Diagnostics.PowerSharpException! exception) -> void
 PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.ReportAndThrow(PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor! descriptor, PowerSharp.Primitives.Diagnostics.PowerSharpException! exception, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null, System.ReadOnlySpan<System.Collections.Generic.KeyValuePair<string!, string!>> arguments = default(System.ReadOnlySpan<System.Collections.Generic.KeyValuePair<string!, string!>>), string? elementRef = null) -> void
 PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.ThrowIfAborted() -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.ThrowLimitExceeded(PowerSharp.Primitives.Limits.LimitId limitId, long configuredValue, long observedValue, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null) -> void
 PowerSharp.Primitives.Diagnostics.DiagnosticsSinks
 PowerSharp.Primitives.Diagnostics.DiagnosticsTelemetry
 PowerSharp.Primitives.Diagnostics.EncryptedDocumentException
@@ -666,9 +667,9 @@ PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.SpanNames
 PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.TagNames
 PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException
 PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException.ConfiguredValue.get -> long
-PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException.LimitName.get -> string!
+PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException.LimitId.get -> PowerSharp.Primitives.Limits.LimitId
 PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException.ObservedValue.get -> long
-PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException.ResourceLimitExceededException(string! limitName, long configuredValue, long observedValue, System.Exception? innerException = null) -> void
+PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException.ResourceLimitExceededException(PowerSharp.Primitives.Limits.LimitId limitId, long configuredValue, long observedValue, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null, System.Exception? innerException = null) -> void
 PowerSharp.Primitives.Diagnostics.UnsupportedFormatException
 PowerSharp.Primitives.Diagnostics.UnsupportedFormatException.UnsupportedFormatException(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, string! message, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null, System.Exception? innerException = null) -> void
 PowerSharp.Primitives.Geometry.Affine

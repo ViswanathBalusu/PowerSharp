@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp;
 
@@ -166,7 +167,7 @@ internal sealed class IdAllocator
         long capacity = (long)Max - Min + 1;
         if (_used.Count >= capacity)
         {
-            throw new ResourceLimitExceededException(LimitName, capacity, (long)_used.Count + 1);
+            throw new ResourceLimitExceededException(new LimitId(LimitName), capacity, (long)_used.Count + 1);
         }
 
         uint candidate = Min;

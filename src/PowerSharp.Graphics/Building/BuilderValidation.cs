@@ -8,6 +8,7 @@ using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp.Graphics.Building;
 
@@ -141,7 +142,7 @@ internal static class BuilderValidation
         int depth = resources.DepthOf(id);
         if (depth > resources.MaxSubListDepth)
         {
-            throw new ResourceLimitExceededException("MaxSubListDepth", resources.MaxSubListDepth, depth);
+            throw new ResourceLimitExceededException(new LimitId("MaxSubListDepth"), resources.MaxSubListDepth, depth);
         }
 
         return depth;

@@ -2,6 +2,7 @@
 
 using System.Reflection;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Primitives.Tests.Errors;
@@ -100,8 +101,8 @@ public sealed class ExceptionCodeTests
     [TestMethod]
     public void Code_ResourceLimitExceeded_IsPs0511ForEveryLimitButMaxDuration()
     {
-        var limit = new ResourceLimitExceededException("MaxImagePixels", 1, 2);
-        var time = new ResourceLimitExceededException("MaxDuration", 5000, 5001);
+        var limit = new ResourceLimitExceededException(LimitIds.MaxImagePixels, 1, 2);
+        var time = new ResourceLimitExceededException(LimitIds.MaxDuration, 5000, 5001);
 
         Assert.AreEqual("PS0511", limit.Code.Value);
         Assert.AreEqual(DiagnosticDescriptors.LimitExceeded.Code, limit.Code);

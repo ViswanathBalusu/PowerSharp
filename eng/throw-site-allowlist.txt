@@ -1,0 +1,27 @@
+# Throw sites that construct a PowerSharpException without calling DiagnosticsReporter.ReportAndThrow (FR-DIA-112, T05.06.03).
+#
+# Library code reports the matching diagnostic through the operation's reporter before it throws. The architecture test ThrowSiteTests scans the IL
+# of the assemblies under src/ and fails for every method that creates an exception outside this list and without a call to ReportAndThrow or
+# ThrowLimitExceeded. A site belongs here only while no reporter reaches it; the reason says why, and the entry is removed in the change that
+# gives the site a reporter. An entry that matches no site fails the test, so the list cannot go stale.
+#
+# Format, one entry per line:  Type | reason   or   Type::Method | reason
+# Type is the full name as the IL has it (nested types joined with '+'); a lambda, a local function or a state machine counts as the method that holds it.
+
+# Binding template parser, lexer and filter evaluator (chapter 40). They are pure functions of the template text; the binding operation that owns a
+# reporter and catches these exceptions does not exist yet.
+PowerSharp.Binding.Expressions.BindingLexer | Pure lexer without a reporter; the binding operation of chapter 40 is not built yet and will report what the parser throws.
+PowerSharp.Binding.Expressions.BindingParser | Pure parser without a reporter; the binding operation of chapter 40 is not built yet and will report what the parser throws.
+PowerSharp.Binding.Expressions.BindingFilters | Pure filter evaluator without a reporter; the binding operation of chapter 40 is not built yet and will report what a filter throws.
+PowerSharp.Binding.Expressions.BindingFilters+Scalar | Pure filter evaluator without a reporter; the binding operation of chapter 40 is not built yet and will report what a filter throws.
+
+# Format plumbing of Presentation (chapter 06): the checks run before the operation creates its reporter, or in a table that has none.
+PowerSharp.Formats.FormatTable::GetReader | The format table is shared and has no operation reporter; the entry points that call it have not created one at that point.
+PowerSharp.Formats.FormatTable::GetWriter | The format table is shared and has no operation reporter; the entry points that call it have not created one at that point.
+PowerSharp.Formats.FormatTable+PendingFormat::NotYet | A placeholder reader and writer for a format whose implementation is registered later; it has no reporter and is replaced when the format lands.
+PowerSharp.Presentation::FormatFromPath | The extension check runs before the entry point creates the operation reporter from the options.
+PowerSharp.Presentation::DetectionNotImplemented | Format detection from content is not implemented yet (FR-PKG-401); the stub runs before the operation reporter exists.
+
+# Identifier scopes and display-list builders: argument-time guards of in-memory objects that have no operation (and so no reporter).
+PowerSharp.IdAllocator::LowestUnused | The ID allocator belongs to the document model and is used outside an operation, so no reporter reaches it.
+PowerSharp.Graphics.Building.BuilderValidation::RequireSubList | The display-list builder checks arguments while recording; it has no operation reporter, and the caller that renders owns one.

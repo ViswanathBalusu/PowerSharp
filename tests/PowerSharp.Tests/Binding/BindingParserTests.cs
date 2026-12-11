@@ -551,7 +551,7 @@ public sealed class BindingParserTests
     {
         ResourceLimitExceededException exception = Assert.Throws<ResourceLimitExceededException>(() => BindingParser.Parse(Nested(17)));
 
-        Assert.AreEqual(BindingParser.NestingLimitName, exception.LimitName);
+        Assert.AreEqual(BindingParser.NestingLimitName, exception.LimitId.Name);
         Assert.AreEqual(16, exception.ConfiguredValue);
         Assert.AreEqual(17, exception.ObservedValue);
     }

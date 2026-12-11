@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Progress;
 using PowerSharp.Testing;
 
@@ -254,7 +255,7 @@ public sealed class CheckpointTests
 
         ResourceLimitExceededException thrown = Assert.ThrowsExactly<ResourceLimitExceededException>(() => checkpoint.Check());
         Assert.AreEqual("PS0512", thrown.Code.Value);
-        Assert.AreEqual("MaxDuration", thrown.LimitName);
+        Assert.AreEqual(LimitIds.MaxDuration, thrown.LimitId);
         Assert.AreEqual(5000L, thrown.ConfiguredValue);
         Assert.AreEqual(6000L, thrown.ObservedValue);
     }

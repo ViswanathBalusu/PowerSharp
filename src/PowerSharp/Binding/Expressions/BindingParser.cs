@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp.Binding.Expressions;
 
@@ -464,7 +465,7 @@ internal sealed class BindingParser
 
         if (_blocks.Count >= _maxDepth)
         {
-            throw new ResourceLimitExceededException(NestingLimitName, _maxDepth, (long)_blocks.Count + 1);
+            throw new ResourceLimitExceededException(new LimitId(NestingLimitName), _maxDepth, (long)_blocks.Count + 1);
         }
 
         _blocks.Add(new OpenBlock(block, offset, hasElse: false));

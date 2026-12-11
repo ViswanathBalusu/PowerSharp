@@ -470,7 +470,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.06.02 — ResourceLimitExceededException details
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: XS
 - Depends on: T05.06.01, T05.02.01
 - Spec: FR-DIA-111
@@ -480,7 +480,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.06.03 — Report-before-throw enforcement
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.06.01, T05.01.03
 - Spec: FR-DIA-112, FR-DIA-113

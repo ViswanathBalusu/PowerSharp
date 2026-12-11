@@ -203,7 +203,7 @@ public sealed class IdAllocatorTests
 
         ResourceLimitExceededException exception = Assert.ThrowsExactly<ResourceLimitExceededException>(() => allocator.Allocate());
 
-        Assert.AreEqual("Small", exception.LimitName);
+        Assert.AreEqual("Small", exception.LimitId.Name);
         Assert.AreEqual(3L, exception.ConfiguredValue);
         Assert.AreEqual(4L, exception.ObservedValue);
         Assert.AreEqual(3, allocator.Count);

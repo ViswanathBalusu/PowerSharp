@@ -246,10 +246,10 @@ public sealed class SubListTests
         DisplayListBuilder another = page.BeginSubList();
         ResourceLimitExceededException fromSub = Assert.Throws<ResourceLimitExceededException>(() => another.DrawList(tooDeep));
 
-        Assert.AreEqual("MaxSubListDepth", fromPage.LimitName);
+        Assert.AreEqual("MaxSubListDepth", fromPage.LimitId.Name);
         Assert.AreEqual(32L, fromPage.ConfiguredValue);
         Assert.AreEqual(33L, fromPage.ObservedValue);
-        Assert.AreEqual("MaxSubListDepth", fromSub.LimitName);
+        Assert.AreEqual("MaxSubListDepth", fromSub.LimitId.Name);
         Assert.AreEqual(1, page.CommandCount, "The rejected DrawList records nothing.");
         Assert.AreEqual(0, another.CommandCount);
         Assert.AreEqual(33, page.Build().Resources[tooDeep].Depth);

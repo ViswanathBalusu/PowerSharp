@@ -2,6 +2,7 @@
 
 using System.Globalization;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Primitives.Tests.Diagnostics;
@@ -733,7 +734,7 @@ public sealed class ReporterPipelineTests
 
         Assert.ThrowsExactly<ResourceLimitExceededException>(() => reporter.ReportAndThrow(
             s_clamped,
-            new ResourceLimitExceededException("MaxSlides", 10, 11),
+            new ResourceLimitExceededException(LimitIds.MaxSlides, 10, 11),
             location,
             [new("value", "11"), new("attribute", "count")],
             "/slide[11]"));

@@ -261,48 +261,6 @@ public sealed partial class DiagnosticsReporter
     }
 
     /// <summary>
-    /// Reports the diagnostic that matches a failure, then throws the exception (FR-DIA-112), so that collected diagnostics and
-    /// telemetry show the failure. The diagnostic goes through the whole pipeline.
-    /// </summary>
-    /// <param name="diagnostic">The diagnostic that matches the failure.</param>
-    /// <param name="exception">The exception to throw.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="diagnostic"/> or <paramref name="exception"/> is <see langword="null"/>.</exception>
-    /// <exception cref="PowerSharpException"><paramref name="exception"/>, always.</exception>
-    [DoesNotReturn]
-    public void ReportAndThrow(Diagnostic diagnostic, PowerSharpException exception)
-    {
-        ArgumentNullException.ThrowIfNull(diagnostic);
-        ArgumentNullException.ThrowIfNull(exception);
-        Report(diagnostic, null);
-        throw exception;
-    }
-
-    /// <summary>
-    /// Reports the diagnostic of a descriptor that matches a failure, then throws the exception (FR-DIA-112). The diagnostic goes
-    /// through the whole pipeline.
-    /// </summary>
-    /// <param name="descriptor">The descriptor of the code that matches the failure.</param>
-    /// <param name="exception">The exception to throw.</param>
-    /// <param name="location">Where the problem is, or <see langword="null"/>.</param>
-    /// <param name="arguments">The template arguments, as for <see cref="Report(DiagnosticDescriptor, DiagnosticLocation?, ReadOnlySpan{KeyValuePair{string, string}}, string?, string?)"/>.</param>
-    /// <param name="elementRef">The canonical element reference, or <see langword="null"/>.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="descriptor"/> or <paramref name="exception"/> is <see langword="null"/>.</exception>
-    /// <exception cref="PowerSharpException"><paramref name="exception"/>, always.</exception>
-    [DoesNotReturn]
-    public void ReportAndThrow(
-        DiagnosticDescriptor descriptor,
-        PowerSharpException exception,
-        DiagnosticLocation? location = null,
-        ReadOnlySpan<KeyValuePair<string, string>> arguments = default,
-        string? elementRef = null)
-    {
-        ArgumentNullException.ThrowIfNull(descriptor);
-        ArgumentNullException.ThrowIfNull(exception);
-        Report(descriptor, location, arguments, null, elementRef);
-        throw exception;
-    }
-
-    /// <summary>
     /// Throws <see cref="DiagnosticAbortedException"/> when the operation was asked to abort, after delivering PS0504
     /// (<c>OperationAborted</c>); otherwise does nothing. Checkpoints call it (spec 05 section 6.4).
     /// </summary>

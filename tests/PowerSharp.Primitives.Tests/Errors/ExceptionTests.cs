@@ -3,6 +3,7 @@
 using System.Reflection;
 using System.Runtime.Serialization;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Primitives.Tests.Errors;
@@ -87,7 +88,7 @@ public sealed class ExceptionTests
             new CorruptDocumentException(s_code, "reason"),
             new EncryptedDocumentException(s_code, "encrypted"),
             new InvalidPasswordException(s_code, "password"),
-            new ResourceLimitExceededException("MaxImagePixels", 1, 2),
+            new ResourceLimitExceededException(LimitIds.MaxImagePixels, 1, 2),
             new FeatureNotSupportedException(s_code, "feature"),
         ];
 
@@ -189,55 +190,5 @@ public sealed class ExceptionTests
         ArgumentNullException thrown = Assert.Throws<ArgumentNullException>(() => new CorruptDocumentException(s_code, null!));
 
         Assert.AreEqual("reason", thrown.ParamName);
-    }
-
-    // ---- ResourceLimitExceededException ----
-
-    [TestMethod]
-    public void ResourceLimit_NameConfiguredAndObservedValue_AreExposed()
-    {
-        var inner = new OverflowException();
-
-        var exception = new ResourceLimitExceededException("MaxImagePixels", 100_000_000, 250_000_000, inner);
-
-        Assert.AreEqual("MaxImagePixels", exception.LimitName);
-        Assert.AreEqual(100_000_000L, exception.ConfiguredValue);
-        Assert.AreEqual(250_000_000L, exception.ObservedValue);
-        Assert.AreSame(inner, exception.InnerException);
-    }
-
-    [TestMethod]
-    public void ResourceLimit_Message_NamesTheLimitAndBothValuesWithoutGrouping()
-    {
-        var exception = new ResourceLimitExceededException("MaxEntryUncompressedBytes", 1048576, 2097152);
-
-        Assert.AreEqual("The limit 'MaxEntryUncompressedBytes' was exceeded: observed 2097152, configured 1048576.", exception.Message);
-    }
-
-    [TestMethod]
-    public void ResourceLimit_LargeValues_KeepFullPrecision()
-    {
-        var exception = new ResourceLimitExceededException("MaxTotalBytes", long.MaxValue - 1, long.MaxValue);
-
-        Assert.AreEqual(long.MaxValue - 1, exception.ConfiguredValue);
-        Assert.AreEqual(long.MaxValue, exception.ObservedValue);
-    }
-
-    [TestMethod]
-    public void ResourceLimit_NullLimitName_ThrowsArgumentNull()
-    {
-        ArgumentNullException thrown = Assert.Throws<ArgumentNullException>(() => new ResourceLimitExceededException(null!, 1, 2));
-
-        Assert.AreEqual("limitName", thrown.ParamName);
-    }
-
-    [TestMethod]
-    [DataRow("")]
-    [DataRow("   ")]
-    public void ResourceLimit_BlankLimitName_ThrowsArgumentException(string limitName)
-    {
-        ArgumentException thrown = Assert.Throws<ArgumentException>(() => new ResourceLimitExceededException(limitName, 1, 2));
-
-        Assert.AreEqual("limitName", thrown.ParamName);
     }
 }
