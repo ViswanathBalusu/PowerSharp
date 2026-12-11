@@ -9,7 +9,7 @@ internal sealed class CommandOptions
     [
         "--group", "--name", "--license", "--source", "--attribution", "--producer", "--producer-version",
         "--producer-build", "--manual-tag", "--known-issue", "--opens-without-repair", "--schema-valid",
-        "--notes", "--added", "--reason", "--format",
+        "--notes", "--added", "--reason", "--format", "--reviewer",
     ];
 
     /// <summary>Gets the <c>--group</c> value.</summary>
@@ -63,12 +63,21 @@ internal sealed class CommandOptions
     /// <summary>Gets the <c>--format</c> value.</summary>
     public string? Format { get; private set; }
 
+    /// <summary>Gets the <c>--reviewer</c> value.</summary>
+    public string? Reviewer { get; private set; }
+
+    /// <summary>Gets a value that tells whether <c>--accept</c> was given (<c>privacy-review</c>).</summary>
+    public bool Accept { get; private set; }
+
+    /// <summary>Gets a value that tells whether <c>--check</c> was given (<c>notices</c>).</summary>
+    public bool Check { get; private set; }
+
     /// <summary>Tells whether an argument is an option of these commands.</summary>
     /// <param name="argument">The argument.</param>
     /// <returns><see langword="true"/> for an option that <see cref="Take"/> handles.</returns>
     public static bool Handles(string argument)
     {
-        return argument == "--redistributable" || Array.IndexOf(s_valueOptions, argument) >= 0;
+        return argument is "--redistributable" or "--accept" or "--check" || Array.IndexOf(s_valueOptions, argument) >= 0;
     }
 
     /// <summary>Takes an option from the arguments.</summary>
@@ -78,10 +87,19 @@ internal sealed class CommandOptions
     public string? Take(IReadOnlyList<string> args, ref int index)
     {
         string option = args[index];
-        if (option == "--redistributable")
+        switch (option)
         {
-            Redistributable = true;
-            return null;
+            case "--redistributable":
+                Redistributable = true;
+                return null;
+            case "--accept":
+                Accept = true;
+                return null;
+            case "--check":
+                Check = true;
+                return null;
+            default:
+                break;
         }
 
         if (index + 1 >= args.Count)
@@ -147,6 +165,9 @@ internal sealed class CommandOptions
                 break;
             case "--reason":
                 Reason = value;
+                break;
+            case "--reviewer":
+                Reviewer = value;
                 break;
             default:
                 Format = value;

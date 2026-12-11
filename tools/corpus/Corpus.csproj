@@ -4,7 +4,8 @@
     powersharp-corpus: the corpus tool of spec 36 (FR-TST-041). T36.02.01 adds `validate`: the manifests in
     corpus/manifest are checked against corpus/manifest.schema.json plus the rules JSON Schema cannot express
     (sorting, unique IDs and hashes). S36.02 adds fetch, verify, scan, add, tag, retire and report (the commands that
-    change or read the manifests are in Commands/); query and the license and privacy checks follow. A project rather
+    change or read the manifests are in Commands/); T36.02.06 adds the license checks and notices (Licensing.cs) and
+    T36.02.07 the privacy scan and review (Privacy.cs); query follows. A project rather
     than a single-file app because the commands, the scanner and the store are several files that the tests of
     tests/PowerSharp.Tools.Tests reference. Never packed or published (IsPackable stays
     false). TargetFramework, LangVersion, Nullable, analyzers and versions come from the repository root.
@@ -18,6 +19,11 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="PowerSharp.Tools.Tests" />
+  </ItemGroup>
+
+  <!-- The pinned SPDX license list (T36.02.06) travels inside the tool, so 'add' needs no file next to it. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\eng\spdx-licenses.json" LogicalName="PowerSharp.CorpusTool.spdx-licenses.json" />
   </ItemGroup>
 
 </Project>

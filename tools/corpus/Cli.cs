@@ -33,7 +33,10 @@ internal static class Cli
                       manifest (retired entries included), scan it for tags, write a manifest entry with the
                       privacy review pending, keep the entries sorted, validate the manifests, and upload the
                       file to the store. Nothing is written when any step fails. Requires --group, --license
-                      and --source; the id is <group>/<name>, the name from --name or the file name.
+                      and --source; the id is <group>/<name>, the name from --name or the file name. add also checks
+                      the license (SPDX expression against the pinned list, recorded permissions, MIT or CC0-1.0 for
+                      team files; copyleft files get the tag license:non-embeddable) and runs the privacy scan: files
+                      produced by Aspose software are rejected, the other findings are printed for the review.
           tag <id> +tag -tag ...
                       Add (+) and remove (-) manual tags of an entry; scanner tags are never changed.
           retire <id> --reason <text>
@@ -41,6 +44,22 @@ internal static class Cli
                       in its manifest, so its id and hash are never reused by add.
           report      Counts per format, source group, tag and subset, and the features (el: and feature:
                       tags) that fewer than three files have (FR-TST-051).
+          check-licenses
+                      Apply the license rules to every active entry (FR-TST-070 to FR-TST-072, FR-TST-075).
+          notices [--check]
+                      Generate the notices of redistributed files whose licenses require attribution into the
+                      marked block of THIRD-PARTY-NOTICES.md; --check only verifies that it is up to date (FR-TST-076).
+          privacy-scan <file|dir>
+                      Print the privacy findings of a file, or of every file below a directory (needs no corpus
+                      directory): e-mail addresses, phone numbers, author, last-modified-by and comment author
+                      names, custom properties, local file paths, thumbnails; Aspose-produced files are errors
+                      (FR-TST-073, FR-TST-074).
+          privacy-review <id> --reviewer <name> [--accept]
+                      Scan the cached file of the entry and record privacyReview { reviewer, date } (today, UTC).
+                      Findings to review need --accept; an Aspose-produced file is never accepted.
+          privacy-check
+                      Fail when a subset lists an entry whose privacy review is pending, or an entry whose producer
+                      names Aspose software (FR-TST-073, FR-TST-074).
           help        Show this text.
 
         Options:
@@ -59,6 +78,7 @@ internal static class Cli
                --opens-without-repair <true|false>, --schema-valid <true|false> (default: true unless the scanner
                reports a problem), --redistributable, --notes <text>, --added <yyyy-MM-dd> (default: today, UTC).
           retire: --reason <text> (required).
+          privacy-review: --reviewer <name> (required), --accept. notices: --check.
           report: --format <markdown|text>. Default markdown. Subsets are corpus/subsets/<name>.txt, one id
                per line, '#' starts a comment.
 
@@ -73,6 +93,16 @@ internal static class Cli
         id, TAG002 retired entry, TAG003 not a manual tag of the entry. retire: RET001 unknown id, RET002 already
         retired, RET010 (warning) a subset still lists the id. add, tag and retire refuse to run when the manifests
         are not valid and take their change back when it would make them invalid.
+        licenses: LIC001 not a valid SPDX expression, LIC002 unknown license id, LIC003 LicenseRef that is not
+        LicenseRef-permission-<n>, LIC004 permission not recorded in corpus/permissions.json, LIC005 team file not MIT
+        or CC0-1.0, LIC006 redistributable but the license does not allow it, LIC007 unknown exception id, LIC008
+        (warning) deprecated id, LIC010 team file without tool version or purpose, LIC011 and LIC020 (warnings),
+        LIC030 non-embeddable file without the tag, LIC050 permissions file invalid, NOT001 notices out of date,
+        NOT002 notice markers damaged.
+        privacy: PRV001 e-mail address, PRV002 phone number, PRV003 author, PRV004 last modified by, PRV005 comment
+        author, PRV006 company or manager, PRV007 custom properties, PRV008 local file path, PRV009 thumbnail, PRV010
+        macros, embedded objects, custom XML, PRV020 and PRV021 Aspose software (errors), PRV031 to PRV036
+        privacy-review, PRV040 and PRV041 privacy-check, PRV050 encrypted, PRV090 unreadable part, PRV099 more findings.
 
         Run from source:
           dotnet run --project tools/corpus -c Release -- validate
@@ -146,7 +176,12 @@ internal static class Cli
             return ScanCommand.Run(scanTarget, currentDirectory, output, error);
         }
 
-        if (positional is not ["validate"] and not ["fetch"] and not ["verify"] and not ["add", _] and not ["tag", _, _, ..] and not ["retire", _] and not ["report"])
+        if (positional is ["privacy-scan", var privacyTarget])
+        {
+            return PrivacyScanCommand.Run(privacyTarget, currentDirectory, output, error);
+        }
+
+        if (positional is not ["validate"] and not ["fetch"] and not ["verify"] and not ["add", _] and not ["tag", _, _, ..] and not ["retire", _] and not ["report"] and not ["check-licenses"] and not ["notices"] and not ["privacy-review", _] and not ["privacy-check"])
         {
             return Fail(error, FormattableString.Invariant($"unknown command or arguments: '{string.Join(' ', positional)}'"));
         }
@@ -167,6 +202,14 @@ internal static class Cli
                 return RetireCommand.Run(retireId, commandOptions.Reason, layout, output, error);
             case ["report"]:
                 return ReportCommand.Run(commandOptions.Format, layout, output, error);
+            case ["check-licenses"]:
+                return CheckLicensesCommand.Run(layout, output, error);
+            case ["notices"]:
+                return NoticesCommand.Run(commandOptions.Check, layout, output, error);
+            case ["privacy-review", var reviewId]:
+                return PrivacyReviewCommand.Run(reviewId, commandOptions.Reviewer, commandOptions.Accept, layout, output, error);
+            case ["privacy-check"]:
+                return PrivacyCheckCommand.Run(layout, output, error);
         }
 
         if (positional[0] is "fetch" or "verify")

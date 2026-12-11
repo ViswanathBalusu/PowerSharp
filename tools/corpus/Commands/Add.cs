@@ -13,7 +13,9 @@ namespace PowerSharp.CorpusTool;
 /// ADD003 the id is taken by an active entry; ADD004 the id belongs to a retired entry and is never reused (FR-TST-050);
 /// ADD005 the file is below an <c>Aspose.Slides</c> directory, which is never read (ADR-0006); ADD006 the upload failed
 /// and the manifest was put back. A manifest that is not valid before or after the change is reported with its own
-/// MAN codes and nothing is written.
+/// MAN codes and nothing is written. The license rules (LIC codes, <see cref="LicenseChecker"/>) and the Aspose check of
+/// the privacy scan (PRV020, PRV021, FR-TST-074) reject the file before anything is written; the other privacy
+/// findings (<see cref="PrivacyScanner"/>) are printed after the summary line for the maintainer who reviews the file.
 /// </remarks>
 internal static class AddCommand
 {
@@ -79,14 +81,45 @@ internal static class AddCommand
                 return Reject(output, findings, "the manifests are not valid; run 'validate' and fix them first");
             }
 
+            var permissions = PermissionRegistry.Load(layout, out IReadOnlyList<Finding> permissionProblems);
+            if (permissionProblems.Count > 0)
+            {
+                return Reject(output, permissionProblems, "the permissions file is not valid");
+            }
+
+            string display = file.Replace('\\', '/');
+            LicenseVerdict license = LicenseChecker.Evaluate(
+                new LicenseSubject(options.License ?? string.Empty, options.Source ?? string.Empty, options.Redistributable, options.Producer ?? ProducerUnknown, options.ProducerVersion ?? ProducerUnknown, options.Attribution ?? "none", options.Notes),
+                SpdxLicenseList.Default,
+                permissions);
+            if (license.HasErrors)
+            {
+                foreach (LicenseFinding finding in license.Findings)
+                {
+                    output.WriteLine(finding.Format(display));
+                }
+
+                output.WriteLine(FormattableString.Invariant($"corpus add: the license check failed; nothing was added ({license.Findings.Count(static f => f.IsError)} errors)."));
+                return Cli.ValidationFailed;
+            }
+
+            if (PrivacyScanner.IsAsposeProducer(options.Producer))
+            {
+                output.WriteLine(new PrivacyFinding("PRV020", true, "--producer", "the producer names Aspose software; files produced by Aspose software never enter the corpus (ADR-0006, FR-TST-074)").Format(display));
+                output.WriteLine("corpus add: nothing was added.");
+                return Cli.ValidationFailed;
+            }
+
             string sha256;
             long size;
             ScanResult scan;
+            PrivacyScanResult privacy;
             try
             {
                 sha256 = Sha256Hex.OfFileAsync(full, CancellationToken.None).GetAwaiter().GetResult();
                 size = new FileInfo(full).Length;
                 scan = Scanner.ScanFile(full);
+                privacy = PrivacyScanner.ScanFile(full);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -102,8 +135,19 @@ internal static class AddCommand
                 return Cli.ValidationFailed;
             }
 
+            if (privacy.Rejected)
+            {
+                foreach (PrivacyFinding finding in privacy.Findings.Where(static f => f.Rejects))
+                {
+                    output.WriteLine(finding.Format(display));
+                }
+
+                output.WriteLine("corpus add: the file was produced by Aspose software or taken from Aspose samples; nothing was added (ADR-0006, FR-TST-074).");
+                return Cli.ValidationFailed;
+            }
+
             ManifestDocument manifest = model.GetOrCreate(group);
-            manifest.InsertSorted(NewEntry(options, id, sha256, size, scan, added));
+            manifest.InsertSorted(NewEntry(options, id, sha256, size, scan, added, !license.Embeddable));
             findings = model.Save(manifest);
             if (findings.Count > 0)
             {
@@ -127,6 +171,24 @@ internal static class AddCommand
             }
 
             output.WriteLine(FormattableString.Invariant($"corpus add: {id} ({scan.Format}, {size} bytes, {scan.Tags.Count} tags, sha256 {sha256}) added to {layout.Relative(manifest.Path)}; privacy review pending; stored in the {store.Description}."));
+            foreach (LicenseFinding warning in license.Findings)
+            {
+                output.WriteLine(warning.Format(display));
+            }
+
+            if (!license.Embeddable)
+            {
+                output.WriteLine(FormattableString.Invariant($"corpus add: the license does not allow embedding the file in packages or samples; it is tagged '{LicenseChecker.NonEmbeddableTag}' (FR-TST-072)."));
+            }
+
+            foreach (PrivacyFinding finding in privacy.ReviewFindings)
+            {
+                output.WriteLine(finding.Format(display));
+            }
+
+            output.WriteLine(privacy.ReviewFindings.Count == 0
+                ? FormattableString.Invariant($"corpus add: the privacy scan found nothing; a maintainer still records the review: 'privacy-review {id} --reviewer <name>'.")
+                : FormattableString.Invariant($"corpus add: {privacy.ReviewFindings.Count} privacy findings need a maintainer's review before the file enters a subset: check them, then 'privacy-review {id} --reviewer <name> --accept'."));
             return Cli.Success;
         }
     }
@@ -203,11 +265,12 @@ internal static class AddCommand
         return null;
     }
 
-    private static JsonObject NewEntry(CommandOptions options, string id, string sha256, long size, ScanResult scan, string added)
+    private static JsonObject NewEntry(CommandOptions options, string id, string sha256, long size, ScanResult scan, string added, bool nonEmbeddable)
     {
         bool scanProblem = scan.Format == "unknown" || scan.Tags.Any(static t => t.StartsWith("scan:", StringComparison.Ordinal));
         JsonArray tags = [.. scan.Tags.Select(static t => (JsonNode?)JsonValue.Create(t))];
-        JsonArray manualTags = [.. options.ManualTags.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).Select(static t => (JsonNode?)JsonValue.Create(t))];
+        IEnumerable<string> manualTagValues = nonEmbeddable ? options.ManualTags.Append(LicenseChecker.NonEmbeddableTag) : options.ManualTags;
+        JsonArray manualTags = [.. manualTagValues.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).Select(static t => (JsonNode?)JsonValue.Create(t))];
         JsonArray knownIssues = [.. options.KnownIssues.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).Select(static t => (JsonNode?)JsonValue.Create(t))];
         JsonObject entry = new()
         {
@@ -256,7 +319,7 @@ internal static class AddCommand
         return Cli.ValidationFailed;
     }
 
-    private static bool HasAsposeSegment(string path)
+    internal static bool HasAsposeSegment(string path)
     {
         foreach (string segment in path.Split('/', '\\'))
         {

@@ -228,17 +228,18 @@ public sealed class CommandTests
 
     [TestMethod]
     [Requirement("FR-TST-049")]
-    public void Add_InvalidLicense_FailsTheSchemaAndWritesAndUploadsNothing()
+    public void Add_InvalidLicense_IsRejectedByTheLicenseCheckAndWritesAndUploadsNothing()
     {
         using var repo = new Repo();
         string file = repo.Incoming("a.pptx", Pptx("a"));
 
         Result result = repo.Run("--store", repo.StoreDirectory, "add", file, "--group", Team, "--license", "MIT!", "--source", "team", "--added", Today);
 
+        // T36.02.06: the license check runs before the manifest is written, so the schema is only a second line of defence.
         Assert.AreEqual(Cli.ValidationFailed, result.ExitCode, result.Output);
-        Assert.Contains("error MAN002", result.Output);
-        Assert.Contains("/license", result.Output);
-        Assert.Contains("the entry would make the manifests invalid; nothing was added", result.Output);
+        Assert.Contains("error LIC001", result.Output);
+        Assert.Contains("'MIT!' is not a valid SPDX license expression", result.Output);
+        Assert.Contains("corpus add: the license check failed; nothing was added (1 errors).", result.Output);
         Assert.IsFalse(File.Exists(repo.ManifestPath(Team)), "the new manifest is taken back");
         Assert.IsFalse(Directory.Exists(repo.StoreDirectory), "nothing is uploaded");
     }

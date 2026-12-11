@@ -20,6 +20,7 @@
     <None Update="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
     <!-- The committed manifest schema, so the corpus tests run against the real file (T36.02.01). -->
     <None Include="..\..\corpus\manifest.schema.json" Link="Fixtures\Corpus\manifest.schema.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\eng\spdx-licenses.json" Link="Fixtures\Corpus\spdx-licenses.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- The coverage settings and the file that wires them into every test run, so the tests check the real files (T36.11.01). -->
     <None Include="..\coverage.runsettings" Link="Fixtures\Coverage\coverage.runsettings" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Directory.Build.props" Link="Fixtures\Coverage\tests.Directory.Build.props" CopyToOutputDirectory="PreserveNewest" />
