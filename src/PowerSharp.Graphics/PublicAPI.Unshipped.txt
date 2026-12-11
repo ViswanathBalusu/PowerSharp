@@ -1652,3 +1652,52 @@ override PowerSharp.Graphics.Paints.SweepGradientPaint.Equals(PowerSharp.Graphic
 override PowerSharp.Graphics.Paints.SweepGradientPaint.GetHashCode() -> int
 override PowerSharp.Graphics.Paints.SweepGradientPaint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
 override PowerSharp.Graphics.Paints.SweepGradientPaint.ToString() -> string!
+PowerSharp.Graphics.Backends.IRasterIslandRenderer
+PowerSharp.Graphics.Backends.IRasterIslandRenderer.Render(PowerSharp.Graphics.Backends.IslandRequest! request, System.Threading.CancellationToken ct) -> PowerSharp.Graphics.Backends.RasterIsland!
+PowerSharp.Graphics.Backends.IslandBackground
+PowerSharp.Graphics.Backends.IslandBackground.Backdrop = 2 -> PowerSharp.Graphics.Backends.IslandBackground
+PowerSharp.Graphics.Backends.IslandBackground.PageBackground = 1 -> PowerSharp.Graphics.Backends.IslandBackground
+PowerSharp.Graphics.Backends.IslandBackground.Transparent = 0 -> PowerSharp.Graphics.Backends.IslandBackground
+PowerSharp.Graphics.Backends.IslandRequest
+PowerSharp.Graphics.Backends.IslandRequest.Background.get -> PowerSharp.Graphics.Backends.IslandBackground
+PowerSharp.Graphics.Backends.IslandRequest.Bounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Graphics.Backends.IslandRequest.CommandCount.get -> int
+PowerSharp.Graphics.Backends.IslandRequest.Commands.get -> System.ReadOnlySpan<PowerSharp.Graphics.Commands.Command>
+PowerSharp.Graphics.Backends.IslandRequest.Dpi.get -> float
+PowerSharp.Graphics.Backends.IslandRequest.FirstCommand.get -> int
+PowerSharp.Graphics.Backends.IslandRequest.Page.get -> PowerSharp.Graphics.DisplayList!
+PowerSharp.Graphics.Backends.IslandRequest.Payloads.get -> PowerSharp.Graphics.Commands.CommandPayloads!
+PowerSharp.Graphics.Backends.IslandRequest.SubListId.get -> PowerSharp.Graphics.Resources.SubListId?
+PowerSharp.Graphics.Backends.IslandResolution
+PowerSharp.Graphics.Backends.IslandResolution.Deconstruct(out float Dpi, out float RequestedDpi, out PowerSharp.Graphics.Geometry.Size2I PixelSize) -> void
+PowerSharp.Graphics.Backends.IslandResolution.Dpi.get -> float
+PowerSharp.Graphics.Backends.IslandResolution.Dpi.init -> void
+PowerSharp.Graphics.Backends.IslandResolution.Equals(PowerSharp.Graphics.Backends.IslandResolution other) -> bool
+PowerSharp.Graphics.Backends.IslandResolution.IsReduced.get -> bool
+PowerSharp.Graphics.Backends.IslandResolution.IslandResolution() -> void
+PowerSharp.Graphics.Backends.IslandResolution.IslandResolution(float Dpi, float RequestedDpi, PowerSharp.Graphics.Geometry.Size2I PixelSize) -> void
+PowerSharp.Graphics.Backends.IslandResolution.PixelCount.get -> long
+PowerSharp.Graphics.Backends.IslandResolution.PixelSize.get -> PowerSharp.Graphics.Geometry.Size2I
+PowerSharp.Graphics.Backends.IslandResolution.PixelSize.init -> void
+PowerSharp.Graphics.Backends.IslandResolution.RequestedDpi.get -> float
+PowerSharp.Graphics.Backends.IslandResolution.RequestedDpi.init -> void
+PowerSharp.Graphics.Backends.RasterIsland
+PowerSharp.Graphics.Backends.RasterIsland.Dispose() -> void
+PowerSharp.Graphics.Backends.RasterIsland.Dpi.get -> float
+PowerSharp.Graphics.Backends.RasterIsland.Image.get -> PowerSharp.Graphics.Images.MaterializedImage!
+PowerSharp.Graphics.Backends.RasterIsland.IsDisposed.get -> bool
+PowerSharp.Graphics.Backends.RasterIsland.PixelSize.get -> PowerSharp.Graphics.Geometry.Size2I
+PowerSharp.Graphics.Backends.RasterIsland.Placement.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Graphics.Backends.RasterIsland.RasterIsland(PowerSharp.Graphics.Images.MaterializedImage! image, PowerSharp.Primitives.Geometry.RectangleF placement, float dpi) -> void
+const PowerSharp.Graphics.Backends.IslandResolution.MinimumPixelLimit = 16 -> long
+override PowerSharp.Graphics.Backends.IslandRequest.ToString() -> string!
+override PowerSharp.Graphics.Backends.IslandResolution.GetHashCode() -> int
+override PowerSharp.Graphics.Backends.RasterIsland.ToString() -> string!
+static PowerSharp.Graphics.Backends.IslandRequest.ForCommandRange(PowerSharp.Graphics.DisplayList! page, int firstCommand, int commandCount, PowerSharp.Primitives.Geometry.RectangleF bounds, float dpi, PowerSharp.Graphics.Backends.IslandBackground background = PowerSharp.Graphics.Backends.IslandBackground.Transparent) -> PowerSharp.Graphics.Backends.IslandRequest!
+static PowerSharp.Graphics.Backends.IslandRequest.ForPage(PowerSharp.Graphics.DisplayList! page, PowerSharp.Primitives.Geometry.RectangleF bounds, float dpi) -> PowerSharp.Graphics.Backends.IslandRequest!
+static PowerSharp.Graphics.Backends.IslandRequest.ForSubList(PowerSharp.Graphics.DisplayList! page, PowerSharp.Graphics.Resources.SubListId subList, PowerSharp.Primitives.Geometry.RectangleF bounds, float dpi, PowerSharp.Graphics.Backends.IslandBackground background = PowerSharp.Graphics.Backends.IslandBackground.Transparent) -> PowerSharp.Graphics.Backends.IslandRequest!
+static PowerSharp.Graphics.Backends.IslandResolution.Choose(PowerSharp.Primitives.Geometry.RectangleF bounds, float? requestedDpi, long pixelLimit, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? reporter = null, int? pageIndex = null) -> PowerSharp.Graphics.Backends.IslandResolution
+static PowerSharp.Graphics.Backends.IslandResolution.operator !=(PowerSharp.Graphics.Backends.IslandResolution left, PowerSharp.Graphics.Backends.IslandResolution right) -> bool
+static PowerSharp.Graphics.Backends.IslandResolution.operator ==(PowerSharp.Graphics.Backends.IslandResolution left, PowerSharp.Graphics.Backends.IslandResolution right) -> bool
+~override PowerSharp.Graphics.Backends.IslandResolution.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Backends.IslandResolution.ToString() -> string

@@ -632,7 +632,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.08.04 — IRasterIslandRenderer contract and island resolution
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.08.01, T05.01.01, S05.02
 - Spec: FR-DLS-074, FR-DLS-075
@@ -662,7 +662,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.08.07 — Recording and null backends for tests
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.08.01
 - Spec: FR-DLS-078
@@ -863,7 +863,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.11.03 — Build allocation test
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.11.01
 - Spec: NFR-DLS-001, IR-DLS-004
