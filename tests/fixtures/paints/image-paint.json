@@ -1,0 +1,319 @@
+{
+  "format": "powersharp-paint-fixtures",
+  "version": 1,
+  "description": "Image paints (OOXML blipFill with tile): tile modes, alignment, scale, paint transform, nearest and bilinear sampling of small images given as pixels (spec 03 sections 4.3 and 6.4).",
+  "images": { "ramp4x2": { "width": 4, "height": 2, "dpi": 72, "pixels": ["000032ff", "280032ff", "500032ff", "780032ff", "006432ff", "286432ff", "506432ff", "786432ff"] }, "alpha2x1": { "width": 2, "height": 1, "dpi": 72, "pixels": ["ff000080", "0000ffff"] } },
+  "cases": [
+    {
+      "name": "tile-nearest",
+      "description": "Tile mode tile, top-left alignment, scale 10 (a 4 x 2 image of 72 dpi is a tile of 40 x 20, pixels of 10 x 10): nearest sampling gives the pixel that contains the point in every tile, also at negative indexes; a pixel edge belongs to the pixel that it starts.",
+      "fillBox": [0, 0, 100, 100], "interpolation": "nearest",
+      "paint": { "kind": "image", "image": "ramp4x2", "tileMode": "tile", "alignment": "topLeft", "scale": [10, 10] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [5, 5], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [15, 5], "expect": [0.1568627450980392, 0, 0.19607843137254902, 1] },
+        { "at": [25, 5], "expect": [0.3137254901960784, 0, 0.19607843137254902, 1] },
+        { "at": [35, 5], "expect": [0.47058823529411764, 0, 0.19607843137254902, 1] },
+        { "at": [5, 15], "expect": [0, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [35, 15], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [45, 5], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [85, 5], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [125, 35], "expect": [0, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [-35, -15], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [-5, 5], "expect": [0.47058823529411764, 0, 0.19607843137254902, 1] },
+        { "at": [40, 20], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [0, 0], "expect": [0, 0, 0.19607843137254902, 1] }
+      ]
+    },
+    {
+      "name": "flipx-nearest",
+      "description": "Tile mode flipX: tiles with an odd index on the flipped axis are mirrored (index -1 is odd), so the picture is continuous across the seams.",
+      "fillBox": [0, 0, 100, 100], "interpolation": "nearest",
+      "paint": { "kind": "image", "image": "ramp4x2", "tileMode": "flipX", "alignment": "topLeft", "scale": [10, 10] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [5, 5], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [35, 15], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [45, 5], "expect": [0.47058823529411764, 0, 0.19607843137254902, 1] },
+        { "at": [75, 15], "expect": [0, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [5, 25], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [35, 35], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [45, 25], "expect": [0.47058823529411764, 0, 0.19607843137254902, 1] },
+        { "at": [-35, 5], "expect": [0.47058823529411764, 0, 0.19607843137254902, 1] },
+        { "at": [-5, 5], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [-5, -5], "expect": [0, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [5, -5], "expect": [0, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [85, 45], "expect": [0, 0, 0.19607843137254902, 1] }
+      ]
+    },
+    {
+      "name": "flipy-nearest",
+      "description": "Tile mode flipY: tiles with an odd index on the flipped axis are mirrored (index -1 is odd), so the picture is continuous across the seams.",
+      "fillBox": [0, 0, 100, 100], "interpolation": "nearest",
+      "paint": { "kind": "image", "image": "ramp4x2", "tileMode": "flipY", "alignment": "topLeft", "scale": [10, 10] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [5, 5], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [35, 15], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [45, 5], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [75, 15], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [5, 25], "expect": [0, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [35, 35], "expect": [0.47058823529411764, 0, 0.19607843137254902, 1] },
+        { "at": [45, 25], "expect": [0, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [-35, 5], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [-5, 5], "expect": [0.47058823529411764, 0, 0.19607843137254902, 1] },
+        { "at": [-5, -5], "expect": [0.47058823529411764, 0, 0.19607843137254902, 1] },
+        { "at": [5, -5], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [85, 45], "expect": [0, 0, 0.19607843137254902, 1] }
+      ]
+    },
+    {
+      "name": "flipxy-nearest",
+      "description": "Tile mode flipXY: tiles with an odd index on the flipped axis are mirrored (index -1 is odd), so the picture is continuous across the seams.",
+      "fillBox": [0, 0, 100, 100], "interpolation": "nearest",
+      "paint": { "kind": "image", "image": "ramp4x2", "tileMode": "flipXY", "alignment": "topLeft", "scale": [10, 10] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [5, 5], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [35, 15], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [45, 5], "expect": [0.47058823529411764, 0, 0.19607843137254902, 1] },
+        { "at": [75, 15], "expect": [0, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [5, 25], "expect": [0, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [35, 35], "expect": [0.47058823529411764, 0, 0.19607843137254902, 1] },
+        { "at": [45, 25], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [-35, 5], "expect": [0.47058823529411764, 0, 0.19607843137254902, 1] },
+        { "at": [-5, 5], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [-5, -5], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [5, -5], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [85, 45], "expect": [0, 0, 0.19607843137254902, 1] }
+      ]
+    },
+    {
+      "name": "none-nearest",
+      "description": "Tile mode none: only the tile at the alignment position is painted; everywhere else is transparent black.",
+      "fillBox": [0, 0, 100, 100], "interpolation": "nearest",
+      "paint": { "kind": "image", "image": "ramp4x2", "tileMode": "none", "alignment": "topLeft", "scale": [10, 10] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [5, 5], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [35, 15], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [45, 5], "expect": [0, 0, 0, 0] },
+        { "at": [5, 25], "expect": [0, 0, 0, 0] },
+        { "at": [-5, 5], "expect": [0, 0, 0, 0] },
+        { "at": [100, 100], "expect": [0, 0, 0, 0] },
+        { "at": [39.999, 19.999], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [40, 5], "expect": [0, 0, 0, 0] },
+        { "at": [5, 20], "expect": [0, 0, 0, 0] }
+      ]
+    },
+    {
+      "name": "none-aligned-center",
+      "description": "Tile mode none with alignment center: the 40 x 20 tile has its 'center' point on the same point of the fill box (0, 0, 100, 100), so its top-left corner is at (30, 40).",
+      "fillBox": [0, 0, 100, 100], "interpolation": "nearest",
+      "paint": { "kind": "image", "image": "ramp4x2", "tileMode": "none", "alignment": "center", "scale": [10, 10] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [35, 45], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [65, 55], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [25, 45], "expect": [0, 0, 0, 0] },
+        { "at": [75, 45], "expect": [0, 0, 0, 0] },
+        { "at": [35, 35], "expect": [0, 0, 0, 0] },
+        { "at": [55, 52], "expect": [0.3137254901960784, 0.39215686274509803, 0.19607843137254902, 1] }
+      ]
+    },
+    {
+      "name": "none-aligned-bottomRight",
+      "description": "Tile mode none with alignment bottomRight: the 40 x 20 tile has its 'bottomRight' point on the same point of the fill box (0, 0, 100, 100), so its top-left corner is at (60, 80).",
+      "fillBox": [0, 0, 100, 100], "interpolation": "nearest",
+      "paint": { "kind": "image", "image": "ramp4x2", "tileMode": "none", "alignment": "bottomRight", "scale": [10, 10] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [65, 85], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [95, 95], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [55, 85], "expect": [0, 0, 0, 0] },
+        { "at": [105, 85], "expect": [0, 0, 0, 0] },
+        { "at": [65, 75], "expect": [0, 0, 0, 0] },
+        { "at": [85, 92], "expect": [0.3137254901960784, 0.39215686274509803, 0.19607843137254902, 1] }
+      ]
+    },
+    {
+      "name": "none-aligned-topRight",
+      "description": "Tile mode none with alignment topRight: the 40 x 20 tile has its 'topRight' point on the same point of the fill box (0, 0, 100, 100), so its top-left corner is at (60, 0).",
+      "fillBox": [0, 0, 100, 100], "interpolation": "nearest",
+      "paint": { "kind": "image", "image": "ramp4x2", "tileMode": "none", "alignment": "topRight", "scale": [10, 10] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [65, 5], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [95, 15], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [55, 5], "expect": [0, 0, 0, 0] },
+        { "at": [105, 5], "expect": [0, 0, 0, 0] },
+        { "at": [65, -5], "expect": [0, 0, 0, 0] },
+        { "at": [85, 12], "expect": [0.3137254901960784, 0.39215686274509803, 0.19607843137254902, 1] }
+      ]
+    },
+    {
+      "name": "none-aligned-bottomLeft",
+      "description": "Tile mode none with alignment bottomLeft: the 40 x 20 tile has its 'bottomLeft' point on the same point of the fill box (0, 0, 100, 100), so its top-left corner is at (0, 80).",
+      "fillBox": [0, 0, 100, 100], "interpolation": "nearest",
+      "paint": { "kind": "image", "image": "ramp4x2", "tileMode": "none", "alignment": "bottomLeft", "scale": [10, 10] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [5, 85], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [35, 95], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [-5, 85], "expect": [0, 0, 0, 0] },
+        { "at": [45, 85], "expect": [0, 0, 0, 0] },
+        { "at": [5, 75], "expect": [0, 0, 0, 0] },
+        { "at": [25, 92], "expect": [0.3137254901960784, 0.39215686274509803, 0.19607843137254902, 1] }
+      ]
+    },
+    {
+      "name": "none-aligned-top",
+      "description": "Tile mode none with alignment top: the 40 x 20 tile has its 'top' point on the same point of the fill box (0, 0, 100, 100), so its top-left corner is at (30, 0).",
+      "fillBox": [0, 0, 100, 100], "interpolation": "nearest",
+      "paint": { "kind": "image", "image": "ramp4x2", "tileMode": "none", "alignment": "top", "scale": [10, 10] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [35, 5], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [65, 15], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [25, 5], "expect": [0, 0, 0, 0] },
+        { "at": [75, 5], "expect": [0, 0, 0, 0] },
+        { "at": [35, -5], "expect": [0, 0, 0, 0] },
+        { "at": [55, 12], "expect": [0.3137254901960784, 0.39215686274509803, 0.19607843137254902, 1] }
+      ]
+    },
+    {
+      "name": "none-aligned-left",
+      "description": "Tile mode none with alignment left: the 40 x 20 tile has its 'left' point on the same point of the fill box (0, 0, 100, 100), so its top-left corner is at (0, 40).",
+      "fillBox": [0, 0, 100, 100], "interpolation": "nearest",
+      "paint": { "kind": "image", "image": "ramp4x2", "tileMode": "none", "alignment": "left", "scale": [10, 10] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [5, 45], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [35, 55], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [-5, 45], "expect": [0, 0, 0, 0] },
+        { "at": [45, 45], "expect": [0, 0, 0, 0] },
+        { "at": [5, 35], "expect": [0, 0, 0, 0] },
+        { "at": [25, 52], "expect": [0.3137254901960784, 0.39215686274509803, 0.19607843137254902, 1] }
+      ]
+    },
+    {
+      "name": "none-aligned-right",
+      "description": "Tile mode none with alignment right: the 40 x 20 tile has its 'right' point on the same point of the fill box (0, 0, 100, 100), so its top-left corner is at (60, 40).",
+      "fillBox": [0, 0, 100, 100], "interpolation": "nearest",
+      "paint": { "kind": "image", "image": "ramp4x2", "tileMode": "none", "alignment": "right", "scale": [10, 10] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [65, 45], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [95, 55], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [55, 45], "expect": [0, 0, 0, 0] },
+        { "at": [105, 45], "expect": [0, 0, 0, 0] },
+        { "at": [65, 35], "expect": [0, 0, 0, 0] },
+        { "at": [85, 52], "expect": [0.3137254901960784, 0.39215686274509803, 0.19607843137254902, 1] }
+      ]
+    },
+    {
+      "name": "none-aligned-bottom",
+      "description": "Tile mode none with alignment bottom: the 40 x 20 tile has its 'bottom' point on the same point of the fill box (0, 0, 100, 100), so its top-left corner is at (30, 80).",
+      "fillBox": [0, 0, 100, 100], "interpolation": "nearest",
+      "paint": { "kind": "image", "image": "ramp4x2", "tileMode": "none", "alignment": "bottom", "scale": [10, 10] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [35, 85], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [65, 95], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [25, 85], "expect": [0, 0, 0, 0] },
+        { "at": [75, 85], "expect": [0, 0, 0, 0] },
+        { "at": [35, 75], "expect": [0, 0, 0, 0] },
+        { "at": [55, 92], "expect": [0.3137254901960784, 0.39215686274509803, 0.19607843137254902, 1] }
+      ]
+    },
+    {
+      "name": "tile-aligned-center",
+      "description": "Tile mode tile with center alignment: tile (0, 0) is centered in the fill box, so the grid has its seams at x = 30 + 40 i and y = 40 + 20 j.",
+      "fillBox": [0, 0, 100, 100], "interpolation": "nearest",
+      "paint": { "kind": "image", "image": "ramp4x2", "tileMode": "tile", "alignment": "center", "scale": [10, 10] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [35, 45], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [25, 45], "expect": [0.47058823529411764, 0, 0.19607843137254902, 1] },
+        { "at": [65, 55], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [30, 40], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [69.999, 59.999], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [-5, 5], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [100, 100], "expect": [0.47058823529411764, 0, 0.19607843137254902, 1] }
+      ]
+    },
+    {
+      "name": "tile-scale-2x",
+      "description": "Scale 20 x 20: pixels are 20 x 20 and the tile is 80 x 40.",
+      "fillBox": [0, 0, 100, 100], "interpolation": "nearest",
+      "paint": { "kind": "image", "image": "ramp4x2", "tileMode": "tile", "alignment": "topLeft", "scale": [20, 20] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [10, 10], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [30, 10], "expect": [0.1568627450980392, 0, 0.19607843137254902, 1] },
+        { "at": [70, 30], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [90, 10], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [110, 30], "expect": [0.1568627450980392, 0.39215686274509803, 0.19607843137254902, 1] }
+      ]
+    },
+    {
+      "name": "tile-with-paint-transform",
+      "description": "The paint transform translate(7, 3) moves the tiling space: page (12, 8) is tiling (5, 5), the first pixel.",
+      "fillBox": [0, 0, 100, 100], "interpolation": "nearest",
+      "paint": { "kind": "image", "image": "ramp4x2", "tileMode": "tile", "alignment": "topLeft", "scale": [10, 10], "transform": [1, 0, 0, 1, 7, 3] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [12, 8], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [22, 8], "expect": [0.1568627450980392, 0, 0.19607843137254902, 1] },
+        { "at": [12, 18], "expect": [0, 0.39215686274509803, 0.19607843137254902, 1] },
+        { "at": [52, 8], "expect": [0, 0, 0.19607843137254902, 1] },
+        { "at": [46, 8], "expect": [0.47058823529411764, 0, 0.19607843137254902, 1] }
+      ]
+    },
+    {
+      "name": "bilinear-tile",
+      "description": "Bilinear sampling, tile mode: exact pixel colors at the texel centers (10 i + 5, 10 j + 5), a linear blend between neighbouring centers, and wrap-around addressing across the seam between tiles.",
+      "fillBox": [0, 0, 100, 100], "interpolation": "bilinear",
+      "paint": { "kind": "image", "image": "ramp4x2", "tileMode": "tile", "alignment": "topLeft", "scale": [10, 10] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [5, 5], "expect": [0, 0, 0.19607843137254902, 1], "note": "a texel center" },
+        { "at": [35, 15], "expect": [0.47058823529411764, 0.39215686274509803, 0.19607843137254902, 1], "note": "a texel center" },
+        { "at": [10, 5], "expect": [0.0784313725490196, 0, 0.19607843137254902, 1], "note": "halfway between texels (0,0) and (1,0)" },
+        { "at": [12.5, 5], "expect": [0.11764705882352941, 0, 0.19607843137254902, 1], "note": "three quarters towards texel (1,0)" },
+        { "at": [5, 10], "expect": [0, 0.19607843137254902, 0.19607843137254902, 1], "note": "halfway between texels (0,0) and (0,1)" },
+        { "at": [10, 10], "expect": [0.0784313725490196, 0.19607843137254902, 0.19607843137254902, 1], "note": "the middle of four texels" },
+        { "at": [40, 5], "expect": [0.23529411764705882, 0, 0.19607843137254902, 1], "note": "the seam between two tiles: the texels 3 and 0 blend (wrap)" },
+        { "at": [0, 5], "expect": [0.23529411764705882, 0, 0.19607843137254902, 1], "note": "the left edge: the texel 3 of the previous tile and the texel 0 blend (wrap)" },
+        { "at": [5, 20], "expect": [0, 0.19607843137254902, 0.19607843137254902, 1], "note": "the seam between rows of tiles (wrap)" }
+      ]
+    },
+    {
+      "name": "bilinear-flipx",
+      "description": "Bilinear sampling, flip X: across a vertical seam the neighbouring texel is the mirrored one, so the seam shows the edge texel unchanged.",
+      "fillBox": [0, 0, 100, 100], "interpolation": "bilinear",
+      "paint": { "kind": "image", "image": "ramp4x2", "tileMode": "flipX", "alignment": "topLeft", "scale": [10, 10] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [40, 5], "expect": [0.47058823529411764, 0, 0.19607843137254902, 1], "note": "the seam: mirror addressing repeats the edge texel" },
+        { "at": [0, 5], "expect": [0, 0, 0.19607843137254902, 1], "note": "the left edge of tile 0" },
+        { "at": [45, 5], "expect": [0.47058823529411764, 0, 0.19607843137254902, 1], "note": "a texel center of the mirrored tile: pixel 3" },
+        { "at": [75, 5], "expect": [0, 0, 0.19607843137254902, 1], "note": "the center of the last texel of the mirrored tile: pixel 0" },
+        { "at": [36, 5], "expect": [0.47058823529411764, 0, 0.19607843137254902, 1], "note": "inside the edge texel" }
+      ]
+    },
+    {
+      "name": "alpha-pixels",
+      "description": "The image 2 x 1 of 72 dpi with a half-transparent red pixel and an opaque blue one (straight alpha in the file; the materialized pixels are premultiplied): nearest sampling returns the straight color, red with alpha 128/255.",
+      "fillBox": [0, 0, 100, 100], "interpolation": "nearest",
+      "paint": { "kind": "image", "image": "alpha2x1", "tileMode": "tile", "alignment": "topLeft", "scale": [10, 10] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [5, 5], "expect": [1, 0, 0, 0.5019607843137255] },
+        { "at": [15, 5], "expect": [0, 0, 1, 1] },
+        { "at": [25, 5], "expect": [1, 0, 0, 0.5019607843137255] }
+      ]
+    }
+  ]
+}

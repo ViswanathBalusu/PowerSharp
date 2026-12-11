@@ -1,0 +1,250 @@
+{
+  "format": "powersharp-paint-fixtures",
+  "version": 1,
+  "description": "Linear gradients: stop boundaries, the three extend modes, hard stops, interpolation space, alpha mode, axis geometry and paint transforms (ISO 32000-2 8.7.4.5 axial shading).",
+  "cases": [
+    {
+      "name": "two-stops-pad",
+      "description": "Black to white from x=0 to x=10: t = x/10 on the axis; outside [0, 1] the extend mode 'pad' maps t.",
+      "paint": { "kind": "linear", "start": [0, 0], "end": [10, 0], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [-5, 0], "expect": [0, 0, 0, 1] },
+        { "at": [0, 0], "expect": [0, 0, 0, 1] },
+        { "at": [2.5, 0], "expect": [0.25, 0.25, 0.25, 1] },
+        { "at": [5, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [7.5, 0], "expect": [0.75, 0.75, 0.75, 1] },
+        { "at": [10, 0], "expect": [1, 1, 1, 1] },
+        { "at": [15, 0], "expect": [1, 1, 1, 1] },
+        { "at": [5, 100], "expect": [0.5, 0.5, 0.5, 1], "note": "the value does not depend on y, only on the projection onto the axis" }
+      ]
+    },
+    {
+      "name": "two-stops-repeat",
+      "description": "Black to white from x=0 to x=10: t = x/10 on the axis; outside [0, 1] the extend mode 'repeat' maps t.",
+      "paint": { "kind": "linear", "start": [0, 0], "end": [10, 0], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "repeat", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [-12.5, 0], "expect": [0.75, 0.75, 0.75, 1] },
+        { "at": [-2.5, 0], "expect": [0.75, 0.75, 0.75, 1] },
+        { "at": [0, 0], "expect": [0, 0, 0, 1], "boundary": true, "note": "an integer t is the seam of the repeat mode: the colors on both sides differ" },
+        { "at": [2.5, 0], "expect": [0.25, 0.25, 0.25, 1] },
+        { "at": [5, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [12.5, 0], "expect": [0.25, 0.25, 0.25, 1] },
+        { "at": [17.5, 0], "expect": [0.75, 0.75, 0.75, 1] },
+        { "at": [25, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [5, 100], "expect": [0.5, 0.5, 0.5, 1], "note": "the value does not depend on y, only on the projection onto the axis" }
+      ]
+    },
+    {
+      "name": "two-stops-reflect",
+      "description": "Black to white from x=0 to x=10: t = x/10 on the axis; outside [0, 1] the extend mode 'reflect' maps t.",
+      "paint": { "kind": "linear", "start": [0, 0], "end": [10, 0], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "reflect", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [-12.5, 0], "expect": [0.75, 0.75, 0.75, 1] },
+        { "at": [-5, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [-2.5, 0], "expect": [0.25, 0.25, 0.25, 1] },
+        { "at": [0, 0], "expect": [0, 0, 0, 1] },
+        { "at": [2.5, 0], "expect": [0.25, 0.25, 0.25, 1] },
+        { "at": [5, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [10, 0], "expect": [1, 1, 1, 1] },
+        { "at": [12.5, 0], "expect": [0.75, 0.75, 0.75, 1] },
+        { "at": [15, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [17.5, 0], "expect": [0.25, 0.25, 0.25, 1] },
+        { "at": [20, 0], "expect": [0, 0, 0, 1] },
+        { "at": [25, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [5, 100], "expect": [0.5, 0.5, 0.5, 1], "note": "the value does not depend on y, only on the projection onto the axis" }
+      ]
+    },
+    {
+      "name": "three-stops-boundaries",
+      "description": "Red at 0, green at 0.4, blue at 1: linear between stops, exact colors at the stop offsets, padded outside.",
+      "paint": { "kind": "linear", "start": [0, 0], "end": [10, 0], "stops": [{ "offset": 0, "color": [1, 0, 0, 1] }, { "offset": 0.4, "color": [0, 1, 0, 1] }, { "offset": 1, "color": [0, 0, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 0], "expect": [1, 0, 0, 1] },
+        { "at": [2, 0], "expect": [0.5, 0.5, 0, 1] },
+        { "at": [4, 0], "expect": [0, 1, 0, 1] },
+        { "at": [7, 0], "expect": [0, 0.5000000000000001, 0.4999999999999999, 1] },
+        { "at": [10, 0], "expect": [0, 0, 1, 1] },
+        { "at": [-3, 0], "expect": [1, 0, 0, 1] },
+        { "at": [13, 0], "expect": [0, 0, 1, 1] }
+      ]
+    },
+    {
+      "name": "hard-stop",
+      "description": "Two stops at offset 0.5: black before, white from the offset on; the later stop wins at exactly 0.5.",
+      "paint": { "kind": "linear", "start": [0, 0], "end": [10, 0], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 0.5, "color": [0, 0, 0, 1] }, { "offset": 0.5, "color": [1, 1, 1, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [2.5, 0], "expect": [0, 0, 0, 1] },
+        { "at": [4.999, 0], "expect": [0, 0, 0, 1] },
+        { "at": [5, 0], "expect": [1, 1, 1, 1], "boundary": true, "note": "exactly on the hard stop; the reference evaluator takes the later stop" },
+        { "at": [5.001, 0], "expect": [1, 1, 1, 1] },
+        { "at": [7.5, 0], "expect": [1, 1, 1, 1] }
+      ]
+    },
+    {
+      "name": "first-offset-above-zero",
+      "description": "The first stop is at 0.25 and the last at 0.75: the first color holds before 0.25 and the last after 0.75 in every extend mode.",
+      "paint": { "kind": "linear", "start": [0, 0], "end": [10, 0], "stops": [{ "offset": 0.25, "color": [1, 0, 0, 1] }, { "offset": 0.75, "color": [0, 0, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 0], "expect": [1, 0, 0, 1] },
+        { "at": [2.5, 0], "expect": [1, 0, 0, 1], "note": "at the first stop" },
+        { "at": [5, 0], "expect": [0.5, 0, 0.5, 1] },
+        { "at": [7.5, 0], "expect": [0, 0, 1, 1] },
+        { "at": [10, 0], "expect": [0, 0, 1, 1] }
+      ]
+    },
+    {
+      "name": "single-stop",
+      "description": "A single stop is a solid color.",
+      "paint": { "kind": "linear", "start": [0, 0], "end": [10, 0], "stops": [{ "offset": 0, "color": [0.2, 0.4, 0.6, 0.8] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [-5, 0], "expect": [0.20000000000000004, 0.4000000000000001, 0.6, 0.8] },
+        { "at": [5, 0], "expect": [0.20000000000000004, 0.4000000000000001, 0.6, 0.8] },
+        { "at": [50, 0], "expect": [0.20000000000000004, 0.4000000000000001, 0.6, 0.8] }
+      ]
+    },
+    {
+      "name": "linear-light-interpolation",
+      "description": "Interpolation space linear-srgb: the sRGB components are decoded to linear light, interpolated and encoded again (black to white at t = 0.25, 0.5, 0.75).",
+      "paint": { "kind": "linear", "start": [0, 0], "end": [10, 0], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "linear-srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-5,
+      "samples": [
+        { "at": [0, 0], "expect": [0, 0, 0, 1] },
+        { "at": [2.5, 0], "expect": [0.5370987304831942, 0.5370987304831942, 0.5370987304831942, 1] },
+        { "at": [5, 0], "expect": [0.7353569830524495, 0.7353569830524495, 0.7353569830524495, 1] },
+        { "at": [7.5, 0], "expect": [0.8808250210902997, 0.8808250210902997, 0.8808250210902997, 1] },
+        { "at": [10, 0], "expect": [0.9999999999999999, 0.9999999999999999, 0.9999999999999999, 1] }
+      ]
+    },
+    {
+      "name": "linear-light-red-green",
+      "description": "Linear light: red to green at the middle gives (enc(0.5), enc(0.5), 0).",
+      "paint": { "kind": "linear", "start": [0, 0], "end": [10, 0], "stops": [{ "offset": 0, "color": [1, 0, 0, 1] }, { "offset": 1, "color": [0, 1, 0, 1] }], "extend": "pad", "space": "linear-srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-5,
+      "samples": [
+        { "at": [5, 0], "expect": [0.7353569830524495, 0.7353569830524495, 0, 1] },
+        { "at": [2.5, 0], "expect": [0.8808250210902997, 0.5370987304831942, 0, 1] }
+      ]
+    },
+    {
+      "name": "alpha-premultiplied",
+      "description": "Opaque red to transparent blue with premultiplied interpolation: the color stays red while the alpha falls (at t = 0.5 the premultiplied (0.5, 0, 0, 0.5) is (1, 0, 0) at alpha 0.5).",
+      "paint": { "kind": "linear", "start": [0, 0], "end": [10, 0], "stops": [{ "offset": 0, "color": [1, 0, 0, 1] }, { "offset": 1, "color": [0, 0, 1, 0] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 0], "expect": [1, 0, 0, 1] },
+        { "at": [5, 0], "expect": [1, 0, 0, 0.5] },
+        { "at": [7.5, 0], "expect": [1, 0, 0, 0.25] },
+        { "at": [10, 0], "expect": [0, 0, 0, 0] }
+      ]
+    },
+    {
+      "name": "alpha-straight",
+      "description": "The same stops with straight alpha interpolation: the four components are interpolated independently ((0.5, 0, 0.5, 0.5) at the middle).",
+      "paint": { "kind": "linear", "start": [0, 0], "end": [10, 0], "stops": [{ "offset": 0, "color": [1, 0, 0, 1] }, { "offset": 1, "color": [0, 0, 1, 0] }], "extend": "pad", "space": "srgb", "alpha": "straight" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 0], "expect": [1, 0, 0, 1] },
+        { "at": [5, 0], "expect": [0.5, 0, 0.5, 0.5] },
+        { "at": [7.5, 0], "expect": [0.25, 0, 0.75, 0.25] },
+        { "at": [10, 0], "expect": [0, 0, 1, 0] }
+      ]
+    },
+    {
+      "name": "diagonal-axis",
+      "description": "The axis from (0, 0) to (10, 10): t is the projection (x + y) / 20, so (10, 0) and (0, 10) have the same color as (5, 5).",
+      "paint": { "kind": "linear", "start": [0, 0], "end": [10, 10], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 0], "expect": [0, 0, 0, 1] },
+        { "at": [5, 5], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [10, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [0, 10], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [2, 4], "expect": [0.3, 0.3, 0.3, 1] },
+        { "at": [10, 10], "expect": [1, 1, 1, 1] },
+        { "at": [15, 5], "expect": [1, 1, 1, 1] },
+        { "at": [-5, -5], "expect": [0, 0, 0, 1] },
+        { "at": [20, 20], "expect": [1, 1, 1, 1] }
+      ]
+    },
+    {
+      "name": "vertical-axis-offset",
+      "description": "A vertical axis from (10, 20) to (10, 60): t = (y - 20) / 40 whatever x is.",
+      "paint": { "kind": "linear", "start": [10, 20], "end": [10, 60], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [10, 20], "expect": [0, 0, 0, 1] },
+        { "at": [0, 30], "expect": [0.25, 0.25, 0.25, 1] },
+        { "at": [99, 40], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [10, 60], "expect": [1, 1, 1, 1] },
+        { "at": [10, 80], "expect": [1, 1, 1, 1] },
+        { "at": [10, 0], "expect": [0, 0, 0, 1] }
+      ]
+    },
+    {
+      "name": "transform-scale",
+      "description": "The paint transform scale(2): the axis in page space runs from x = 0 to x = 20.",
+      "paint": { "kind": "linear", "start": [0, 0], "end": [10, 0], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied", "transform": [2, 0, 0, 2, 0, 0] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 0], "expect": [0, 0, 0, 1] },
+        { "at": [10, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [5, 0], "expect": [0.25, 0.25, 0.25, 1] },
+        { "at": [20, 0], "expect": [1, 1, 1, 1] },
+        { "at": [40, 0], "expect": [1, 1, 1, 1] }
+      ]
+    },
+    {
+      "name": "transform-translate",
+      "description": "The paint transform translate(10, 0): the axis in page space runs from x = 10 to x = 20.",
+      "paint": { "kind": "linear", "start": [0, 0], "end": [10, 0], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied", "transform": [1, 0, 0, 1, 10, 0] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [5, 0], "expect": [0, 0, 0, 1] },
+        { "at": [15, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [12.5, 0], "expect": [0.25, 0.25, 0.25, 1] },
+        { "at": [25, 0], "expect": [1, 1, 1, 1] }
+      ]
+    },
+    {
+      "name": "transform-rotate-90",
+      "description": "The paint transform [0 1 -1 0 0 0] (row vectors, p' = p x M) turns the x axis of the paint into the y axis of the page: page (0, y) is paint (y, 0).",
+      "paint": { "kind": "linear", "start": [0, 0], "end": [10, 0], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied", "transform": [0, 1, -1, 0, 0, 0] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 0], "expect": [0, 0, 0, 1] },
+        { "at": [0, 5], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [0, 2.5], "expect": [0.25, 0.25, 0.25, 1] },
+        { "at": [0, 10], "expect": [1, 1, 1, 1] },
+        { "at": [7, 5], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [0, -5], "expect": [0, 0, 0, 1] }
+      ]
+    },
+    {
+      "name": "transform-singular",
+      "description": "A paint transform that cannot be inverted draws nothing (FR-DLS-037): every sample is transparent black.",
+      "paint": { "kind": "linear", "start": [0, 0], "end": [10, 0], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied", "transform": [0, 0, 0, 0, 0, 0] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 0], "expect": [0, 0, 0, 0] },
+        { "at": [5, 0], "expect": [0, 0, 0, 0] }
+      ]
+    },
+    {
+      "name": "degenerate-axis",
+      "description": "Start and end coincide: there is no direction and the plane has the last stop color in every extend mode.",
+      "paint": { "kind": "linear", "start": [3, 3], "end": [3, 3], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [3, 3], "expect": [1, 1, 1, 1] },
+        { "at": [-10, 40], "expect": [1, 1, 1, 1] }
+      ]
+    }
+  ]
+}

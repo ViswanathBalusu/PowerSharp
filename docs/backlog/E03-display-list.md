@@ -365,7 +365,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.04.06 — Analytic paint fixtures shared with E25 and E26
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.04.04, T03.04.05
 - Spec: TR-DLS-005
@@ -843,7 +843,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.11.01 — Typical-slide scene generator
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: NFR-DLS-001
@@ -873,7 +873,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.11.04 — Geometry allocation tests
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.03.05, T03.03.06
 - Spec: NFR-DLS-003

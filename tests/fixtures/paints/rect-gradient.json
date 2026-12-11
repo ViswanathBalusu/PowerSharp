@@ -1,0 +1,79 @@
+{
+  "format": "powersharp-paint-fixtures",
+  "version": 1,
+  "description": "Rect gradients (OOXML rect path): t is the max-norm distance from the focus rectangle normalized between the focus rectangle and the bounds (spec 03 section 6.5).",
+  "cases": [
+    {
+      "name": "black-to-white",
+      "description": "Focus rectangle (40, 30, 20, 20) inside bounds (0, 0, 100, 80): t = max(|dx|/hx, |dy|/hy) with the room hx = 40 and hy = 30 on every side; t = 0 inside the focus rectangle and 1 on and beyond the bounds.",
+      "paint": { "kind": "rect", "focus": [40, 30, 20, 20], "bounds": [0, 0, 100, 80], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [50, 40], "expect": [0, 0, 0, 1], "note": "inside the focus rectangle" },
+        { "at": [40, 40], "expect": [0, 0, 0, 1], "note": "on the left edge of the focus rectangle" },
+        { "at": [60, 50], "expect": [0, 0, 0, 1] },
+        { "at": [30, 40], "expect": [0.25, 0.25, 0.25, 1] },
+        { "at": [20, 40], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [0, 40], "expect": [1, 1, 1, 1] },
+        { "at": [-20, 40], "expect": [1, 1, 1, 1] },
+        { "at": [80, 40], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [100, 40], "expect": [1, 1, 1, 1] },
+        { "at": [150, 40], "expect": [1, 1, 1, 1] },
+        { "at": [50, 15], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [50, 0], "expect": [1, 1, 1, 1] },
+        { "at": [50, 65], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [50, 80], "expect": [1, 1, 1, 1] },
+        { "at": [20, 15], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [30, 10], "expect": [0.6666666666666666, 0.6666666666666666, 0.6666666666666666, 1], "note": "max-norm: dy/hy = 20/30 beats dx/hx = 10/40, a Euclidean distance would differ" },
+        { "at": [10, 20], "expect": [0.75, 0.75, 0.75, 1], "note": "max-norm: dx/hx = 30/40 beats dy/hy = 10/30" },
+        { "at": [90, 70], "expect": [0.75, 0.75, 0.75, 1] },
+        { "at": [0, 0], "expect": [1, 1, 1, 1] },
+        { "at": [100, 80], "expect": [1, 1, 1, 1], "note": "the bounds corner" }
+      ]
+    },
+    {
+      "name": "point-focus-three-stops",
+      "description": "A focus rectangle without size (a point) at the center of the bounds, with three stops: t = max(|dx|/50, |dy|/40).",
+      "paint": { "kind": "rect", "focus": [50, 40, 0, 0], "bounds": [0, 0, 100, 80], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 0.5, "color": [1, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [50, 40], "expect": [0, 0, 0, 1] },
+        { "at": [75, 40], "expect": [1, 0, 0, 1] },
+        { "at": [25, 40], "expect": [1, 0, 0, 1] },
+        { "at": [50, 20], "expect": [1, 0, 0, 1] },
+        { "at": [50, 60], "expect": [1, 0, 0, 1] },
+        { "at": [75, 60], "expect": [1, 0, 0, 1] },
+        { "at": [0, 0], "expect": [1, 1, 1, 1] },
+        { "at": [100, 80], "expect": [1, 1, 1, 1] },
+        { "at": [120, 40], "expect": [1, 1, 1, 1] }
+      ]
+    },
+    {
+      "name": "linear-light",
+      "description": "The rect gradient in linear light: the color follows the ramp of t.",
+      "paint": { "kind": "rect", "focus": [40, 30, 20, 20], "bounds": [0, 0, 100, 80], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "space": "linear-srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-5,
+      "samples": [
+        { "at": [50, 40], "expect": [0, 0, 0, 1] },
+        { "at": [60, 40], "expect": [0, 0, 0, 1] },
+        { "at": [70, 40], "expect": [0.5370987304831942, 0.5370987304831942, 0.5370987304831942, 1] },
+        { "at": [80, 40], "expect": [0.7353569830524495, 0.7353569830524495, 0.7353569830524495, 1] },
+        { "at": [35, 40], "expect": [0.3885728590463344, 0.3885728590463344, 0.3885728590463344, 1] },
+        { "at": [30, 40], "expect": [0.5370987304831942, 0.5370987304831942, 0.5370987304831942, 1] }
+      ]
+    },
+    {
+      "name": "transform-translate",
+      "description": "The same gradient moved by the paint transform translate(200, 100): the sample points are the page positions of the paint-space points of the first case.",
+      "paint": { "kind": "rect", "focus": [40, 30, 20, 20], "bounds": [0, 0, 100, 80], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "space": "srgb", "alpha": "premultiplied", "transform": [1, 0, 0, 1, 200, 100] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [250, 140], "expect": [0, 0, 0, 1] },
+        { "at": [230, 140], "expect": [0.25, 0.25, 0.25, 1] },
+        { "at": [200, 140], "expect": [1, 1, 1, 1] },
+        { "at": [280, 140], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [250, 100], "expect": [1, 1, 1, 1] }
+      ]
+    }
+  ]
+}

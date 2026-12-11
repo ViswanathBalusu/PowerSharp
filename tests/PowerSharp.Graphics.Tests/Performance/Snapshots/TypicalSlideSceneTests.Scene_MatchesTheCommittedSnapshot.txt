@@ -1,0 +1,239 @@
+page Slide 0 "Typical slide" lang=en-US ref=slide:256 960 x 540 pt
+commands 138, dropped 0
+resources: 26 paths, 31 paints, 8 strokes, 2 images, 12 glyph runs
+paint 0: SolidPaint (0.375, 0.375, 0.1875, 1)
+paint 1: SolidPaint (0.4375, 0.3125, 0.5625, 1)
+paint 2: SolidPaint (0.3125, 0, 0.875, 0.25)
+paint 3: SolidPaint (0.5625, 0.8125, 0.0625, 1)
+paint 4: SolidPaint (0.5, 0.5, 0.875, 1)
+paint 5: LinearGradientPaint (558, 10) -> (671, 84), 3 stops [0: (0.5, 0.8125, 0.25, 1), 0.5: (0, 0.4375, 0.9375, 1), 1: (0.1875, 0.8125, 0.75, 0.75)], Pad, Srgb, Premultiplied
+paint 6: SolidPaint (0.8125, 0.0625, 0.5625, 1)
+paint 7: LinearGradientPaint (832, 10) -> (948, 85), 3 stops [0: (0.875, 0.5, 0.8125, 1), 0.5: (0.5625, 1, 0.1875, 1), 1: (0.6875, 0.25, 1, 0.75)], Pad, Srgb, Premultiplied
+paint 8: SolidPaint (1, 0.3125, 0.625, 1)
+paint 9: LinearGradientPaint (147, 110) -> (254, 184), 3 stops [0: (0.875, 0, 0.1875, 1), 0.5: (0.0625, 0.9375, 0.125, 1), 1: (0.25, 0.375, 0.4375, 0.75)], Pad, Srgb, Premultiplied
+paint 10: SolidPaint (0.1, 0.1, 0.1, 1)
+paint 11: SolidPaint (0.4375, 0.625, 0.3125, 0.25)
+paint 12: SolidPaint (0.125, 0.75, 0.0625, 1)
+paint 13: RadialGradientPaint focal (598.125, 145) r=0, end (611.5, 145) r=53.5, 3 stops [0: (0.375, 0.5625, 0.875, 1), 0.5: (0.5625, 0, 1, 1), 1: (0.75, 0.0625, 0.6875, 0.75)], Pad, Srgb, Premultiplied
+paint 14: SolidPaint (0.375, 0.75, 0.625, 1)
+paint 15: SolidPaint (0.9375, 0.6875, 0.75, 1)
+paint 16: SolidPaint (0.25, 0.8125, 0.5, 1)
+paint 17: SolidPaint (0.875, 0.8125, 0.3125, 0.25)
+paint 18: SolidPaint (0.0625, 0.5625, 0, 1)
+paint 19: RadialGradientPaint focal (462.625, 245) r=0, end (476.5, 245) r=55.5, 3 stops [0: (0.4375, 0.9375, 0.375, 1), 0.5: (0.75, 0.625, 0.0625, 1), 1: (0.3125, 0.375, 0.8125, 0.75)], Pad, Srgb, Premultiplied
+paint 20: RadialGradientPaint focal (601.875, 244.5) r=0, end (616.5, 244.5) r=58.5, 3 stops [0: (0.3125, 0.5625, 0.625, 1), 0.5: (0.0625, 0.375, 1, 1), 1: (0.4375, 0.5625, 0.6875, 0.75)], Pad, Srgb, Premultiplied
+paint 21: SolidPaint (0.75, 0.9375, 0.0625, 1)
+paint 22: SolidPaint (0.8125, 0.375, 0.875, 1)
+paint 23: RectGradientPaint focus (36.25, 327, 52.5, 34), bounds (10, 310, 105, 68), 3 stops [0: (0.75, 0.3125, 0.375, 1), 0.5: (0.625, 0, 0, 1), 1: (0.5625, 0.5, 1, 0.75)], Srgb, Premultiplied
+paint 24: SolidPaint (0.0625, 0.375, 0.6875, 1)
+paint 25: SolidPaint (0.4375, 0, 0.125, 1)
+paint 26: SolidPaint (0.375, 0.875, 0.4375, 0.25)
+paint 27: SolidPaint (0.6875, 0.625, 0.4375, 1)
+paint 28: SolidPaint (0.9375, 0.125, 0.9375, 1)
+paint 29: SolidPaint (0.5625, 0.3125, 0.3125, 1)
+paint 30: ShapeGradientPaint boundary path 25, focus (888, 344, 4, 4), 3 stops [0: (1, 0.5, 0.0625, 1), 0.5: (0.375, 0.9375, 0.4375, 1), 1: (0.4375, 1, 0.4375, 0.75)], Srgb, Premultiplied
+stroke 0: StrokeStyle { Width = 2.5, Cap = Round, Join = Round, MiterLimit = 10, DashArray = [8, 4], DashOffset = 0, CapsOnDashes = True }
+stroke 1: StrokeStyle { Width = 2.5, Cap = Flat, Join = Miter, MiterLimit = 10, DashArray = [12, 3, 2, 3], DashOffset = 1, CapsOnDashes = True }
+stroke 2: StrokeStyle { Width = 2, Cap = Round, Join = Round, MiterLimit = 10, DashArray = [8, 4], DashOffset = 2, CapsOnDashes = True }
+stroke 3: StrokeStyle { Width = 2, Cap = Flat, Join = Miter, MiterLimit = 10, DashArray = [12, 3, 2, 3], DashOffset = 3, CapsOnDashes = True }
+stroke 4: StrokeStyle { Width = 3.5, Cap = Round, Join = Round, MiterLimit = 10, DashArray = [8, 4], DashOffset = 4, CapsOnDashes = True }
+stroke 5: StrokeStyle { Width = 3, Cap = Flat, Join = Miter, MiterLimit = 10, DashArray = [12, 3, 2, 3], DashOffset = 5, CapsOnDashes = True }
+stroke 6: StrokeStyle { Width = 3.5, Cap = Round, Join = Round, MiterLimit = 10, DashArray = [8, 4], DashOffset = 6, CapsOnDashes = True }
+stroke 7: StrokeStyle { Width = 2, Cap = Flat, Join = Miter, MiterLimit = 10, DashArray = [12, 3, 2, 3], DashOffset = 7, CapsOnDashes = True }
+image 0: ImageResource Jpeg 0972d66a 1280 x 960, crop (0, 0, 1, 1)
+image 1: ImageResource Png 3408f501 800 x 600, crop (0, 0, 1, 1)
+glyph run 0: 60 glyphs at (24, 428) 10 pt "quarterly milestone milestone design review review market re"
+glyph run 1: 52 glyphs at (494, 428) 10 pt "plan forecast team metric revenue market market scal"
+glyph run 2: 48 glyphs at (24, 448) 10 pt "risk forecast team launch design customer goal b"
+glyph run 3: 44 glyphs at (494, 448) 10 pt "budget roadmap customer customer pipeline pl"
+glyph run 4: 40 glyphs at (24, 468) 10 pt "design forecast focus quarterly design q"
+glyph run 5: 40 glyphs at (494, 468) 10 pt "metric team revenue quarterly quarterly "
+glyph run 6: 38 glyphs at (24, 488) 10 pt "quarterly metric roadmap market goal t"
+glyph run 7: 36 glyphs at (494, 488) 10 pt "launch budget review focus goal reve"
+glyph run 8: 34 glyphs at (24, 508) 10 pt "metric customer plan milestone rev"
+glyph run 9: 32 glyphs at (494, 508) 10 pt "customer metric pipeline design "
+glyph run 10: 38 glyphs at (24, 528) 10 pt "risk focus plan design budget customer"
+glyph run 11: 38 glyphs at (494, 528) 10 pt "quarterly team design design team plan"
+elements:
+element "slide:256/shape:1" depth 0 commands 0..2 bounds 8.75 8.75 109.5 80.5
+element "slide:256/shape:2" depth 0 commands 3..5 bounds 147 10 114 78
+element "slide:256/shape:3" depth 0 commands 6..9 bounds 271.5 -2.5 130 103
+element "slide:256/shape:4" depth 0 commands 10..12 bounds 421 10 106 78
+element "slide:256/shape:5" depth 0 commands 13..15 bounds 558 10 113 74
+element "slide:256/shape:6" depth 0 commands 16..18 bounds 694 9 116 78
+element "slide:256/group:1" depth 0 commands 19..65 bounds 24.099995 20.800007 909.86005 446.2
+element "slide:256/group:1/shape:7" depth 1 commands 21..23 bounds 821.44 20.800007 112.52002 72.750015
+element "slide:256/group:1/shape:8" depth 1 commands 24..26 bounds 24.099995 117.80001 111.55002 68.87
+element "slide:256/group:1/shape:9" depth 1 commands 27..29 bounds 156.99 117.80001 103.78999 71.78001
+element "slide:256/group:1/shape:10" depth 1 commands 30..32 bounds 37.679993 418.5 349.2 9.700043
+element "slide:256/group:1/shape:11" depth 1 commands 33..36 bounds 280.18 108.100006 129.98001 97.000015
+element "slide:256/group:1/shape:12" depth 1 commands 37..39 bounds 493.58 418.5 302.64005 9.700043
+element "slide:256/group:1/shape:13" depth 1 commands 40..42 bounds 422.77 117.8 103.79007 68.87001
+element "slide:256/group:1/shape:14" depth 1 commands 43..45 bounds 37.679993 437.9 279.36002 9.700043
+element "slide:256/group:1/shape:15" depth 1 commands 46..48 bounds 555.66003 117.80001 103.78998 67.9
+element "slide:256/group:1/shape:16" depth 1 commands 49..51 bounds 493.58 437.9 256.08005 9.700043
+element "slide:256/group:1/shape:17" depth 1 commands 52..54 bounds 686.8525 116.10251 115.91504 71.29501
+element "slide:256/group:1/shape:18" depth 1 commands 55..57 bounds 37.679993 457.30002 232.80002 9.700012
+element "slide:256/group:1/shape:19" depth 1 commands 58..60 bounds 821.44 117.80001 101.85004 75.659996
+element "slide:256/group:1/shape:20" depth 1 commands 61..63 bounds 493.58 457.30002 232.80008 9.700012
+element "slide:256/group:2" depth 0 commands 66..108 bounds 2.345677 167.3429 955.2921 371.23535
+element "slide:256/group:2/shape:21" depth 1 commands 69..71 bounds 10.156013 441.39362 227.98201 30.343231
+element "slide:256/group:2/shape:22" depth 1 commands 72..74 bounds 14.181414 171.22203 115.62662 88.428604
+element "slide:256/group:2/shape:23" depth 1 commands 75..78 bounds 139.09341 172.95526 136.80402 108.28296
+element "slide:256/group:2/shape:24" depth 1 commands 79..81 bounds 288.0688 195.71762 115.63925 77.56201
+element "slide:256/group:2/shape:25" depth 1 commands 82..84 bounds 424.342 207.96542 116.813995 79.6434
+element "slide:256/group:2/shape:26" depth 1 commands 85..87 bounds 478.276 483.41162 216.03003 29.270447
+element "slide:256/group:2/shape:27" depth 1 commands 88..90 bounds 560.8834 220.21323 122.70056 79.18381
+element "slide:256/group:2/shape:28" depth 1 commands 91..93 bounds 700.2342 236.91768 106.76422 71.368515
+element "slide:256/group:2/shape:29" depth 1 commands 94..96 bounds 8.368012 461.3136 204.078 28.197632
+element "slide:256/group:2/shape:30" depth 1 commands 97..99 bounds 832.89343 244.70883 116.62256 88.518005
+element "slide:256/group:2/shape:31" depth 1 commands 100..102 bounds 6.2248135 270.82202 110.659195 77.11499
+element "slide:256/group:2/shape:32" depth 1 commands 103..105 bounds 476.488 503.3316 192.126 27.124878
+element "slide:256/group:3" depth 0 commands 109..137 bounds 53.619976 302.14682 898.62 225.65323
+element "slide:256/group:3/shape:33" depth 1 commands 111..113 bounds 165.30066 310.44067 114.25867 70.15866
+element "slide:256/group:3/shape:34" depth 1 commands 114..116 bounds 299.69092 312.2 113.73813 70.56
+element "slide:256/group:3/shape:35" depth 1 commands 117..120 bounds 426.07678 302.14682 129.86646 97.52637
+element "slide:256/group:3/shape:36" depth 1 commands 121..123 bounds 568.3562 312.2 114.7276 76.44
+element "slide:256/group:3/shape:37" depth 1 commands 124..126 bounds 700.7 312.2 112.47998 72.51999
+element "slide:256/group:3/shape:38" depth 1 commands 127..129 bounds 53.619976 518 223.94002 9.800049
+element "slide:256/group:3/shape:39" depth 1 commands 130..132 bounds 834.96 312.2 117.27997 70.56
+element "slide:256/group:3/shape:40" depth 1 commands 133..135 bounds 514.22 518 223.94006 9.800049
+commands:
+   0 BeginElement slide:256/shape:1 bounds [8.75 8.75 109.5 80.5]
+   1   StrokePath path 0 stroke 0 paint 0 bounds [8.75 8.75 109.5 80.5]
+   2 EndElement bounds [8.75 8.75 109.5 80.5]
+   3 BeginElement slide:256/shape:2 bounds [147 10 114 78]
+   4   FillPath path 1 paint 1 NonZero bounds [147 10 114 78]
+   5 EndElement bounds [147 10 114 78]
+   6 BeginElement slide:256/shape:3 bounds [271.5 -2.5 130 103]
+   7   FillPath path 2 paint 2 NonZero bounds [284 10 105 78]
+   8   StrokePath path 2 stroke 1 paint 3 bounds [271.5 -2.5 130 103]
+   9 EndElement bounds [271.5 -2.5 130 103]
+  10 BeginElement slide:256/shape:4 bounds [421 10 106 78]
+  11   FillPath path 3 paint 4 NonZero bounds [421 10 106 78]
+  12 EndElement bounds [421 10 106 78]
+  13 BeginElement slide:256/shape:5 bounds [558 10 113 74]
+  14   FillPath path 4 paint 5 NonZero bounds [558 10 113 74]
+  15 EndElement bounds [558 10 113 74]
+  16 BeginElement slide:256/shape:6 bounds [694 9 116 78]
+  17   StrokePath path 5 stroke 2 paint 6 bounds [694 9 116 78]
+  18 EndElement bounds [694 9 116 78]
+  19 BeginElement slide:256/group:1 bounds [24.1 20.8 909.86 446.2]
+  20   PushTransform [0.97 0 0 0.97 14.4 11.1] bounds [24.1 20.8 909.86 446.2]
+  21     BeginElement slide:256/group:1/shape:7 bounds [821.44 20.8 112.52 72.75]
+  22       FillPath path 6 paint 7 NonZero bounds [821.44 20.8 112.52 72.75]
+  23     EndElement bounds [821.44 20.8 112.52 72.75]
+  24     BeginElement slide:256/group:1/shape:8 bounds [24.1 117.8 111.55 68.87]
+  25       FillPath path 7 paint 8 NonZero bounds [24.1 117.8 111.55 68.87]
+  26     EndElement bounds [24.1 117.8 111.55 68.87]
+  27     BeginElement slide:256/group:1/shape:9 bounds [156.99 117.8 103.79 71.78]
+  28       FillPath path 8 paint 9 NonZero bounds [156.99 117.8 103.79 71.78]
+  29     EndElement bounds [156.99 117.8 103.79 71.78]
+  30     BeginElement slide:256/group:1/shape:10 bounds [37.68 418.5 349.2 9.7]
+  31       DrawGlyphRun run 0 fill 10 bounds [37.68 418.5 349.2 9.7]
+  32     EndElement bounds [37.68 418.5 349.2 9.7]
+  33     BeginElement slide:256/group:1/shape:11 bounds [280.18 108.1 129.98 97]
+  34       FillPath path 9 paint 11 NonZero bounds [289.88 117.8 110.58 77.6]
+  35       StrokePath path 9 stroke 3 paint 12 bounds [280.18 108.1 129.98 97]
+  36     EndElement bounds [280.18 108.1 129.98 97]
+  37     BeginElement slide:256/group:1/shape:12 bounds [493.58 418.5 302.64 9.7]
+  38       DrawGlyphRun run 1 fill 10 bounds [493.58 418.5 302.64 9.7]
+  39     EndElement bounds [493.58 418.5 302.64 9.7]
+  40     BeginElement slide:256/group:1/shape:13 bounds [422.77 117.8 103.79 68.87]
+  41       DrawImage image 0 [107 0 0 71 421 110] Bilinear opacity 1 bounds [422.77 117.8 103.79 68.87]
+  42     EndElement bounds [422.77 117.8 103.79 68.87]
+  43     BeginElement slide:256/group:1/shape:14 bounds [37.68 437.9 279.36 9.7]
+  44       DrawGlyphRun run 2 fill 10 bounds [37.68 437.9 279.36 9.7]
+  45     EndElement bounds [37.68 437.9 279.36 9.7]
+  46     BeginElement slide:256/group:1/shape:15 bounds [555.66 117.8 103.79 67.9]
+  47       FillPath path 10 paint 13 NonZero bounds [555.66 117.8 103.79 67.9]
+  48     EndElement bounds [555.66 117.8 103.79 67.9]
+  49     BeginElement slide:256/group:1/shape:16 bounds [493.58 437.9 256.08 9.7]
+  50       DrawGlyphRun run 3 fill 10 bounds [493.58 437.9 256.08 9.7]
+  51     EndElement bounds [493.58 437.9 256.08 9.7]
+  52     BeginElement slide:256/group:1/shape:17 bounds [686.853 116.103 115.915 71.295]
+  53       StrokePath path 11 stroke 4 paint 14 bounds [686.853 116.103 115.915 71.295]
+  54     EndElement bounds [686.853 116.103 115.915 71.295]
+  55     BeginElement slide:256/group:1/shape:18 bounds [37.68 457.3 232.8 9.7]
+  56       DrawGlyphRun run 4 fill 10 bounds [37.68 457.3 232.8 9.7]
+  57     EndElement bounds [37.68 457.3 232.8 9.7]
+  58     BeginElement slide:256/group:1/shape:19 bounds [821.44 117.8 101.85 75.66]
+  59       FillPath path 12 paint 15 NonZero bounds [821.44 117.8 101.85 75.66]
+  60     EndElement bounds [821.44 117.8 101.85 75.66]
+  61     BeginElement slide:256/group:1/shape:20 bounds [493.58 457.3 232.8 9.7]
+  62       DrawGlyphRun run 5 fill 10 bounds [493.58 457.3 232.8 9.7]
+  63     EndElement bounds [493.58 457.3 232.8 9.7]
+  64   PopTransform bounds [24.1 20.8 909.86 446.2]
+  65 EndElement bounds [24.1 20.8 909.86 446.2]
+  66 BeginElement slide:256/group:2 bounds [2.346 167.343 955.292 371.235]
+  67   PushTransform [0.996 0.089 -0.089 0.996 30.058 -38.832] bounds [2.346 167.343 955.292 371.235]
+  68     PushLayer opacity 0.9 Normal isolated True effects [OuterShadowEffect color (0, 0, 0, 0.5), blur 4, distance 3, direction 0.7853982, scale (1, 1), skew (0, 0), Bottom, rotate True] bounds [2.346 167.343 955.292 371.235]
+  69       BeginElement slide:256/group:2/shape:21 bounds [10.156 441.394 227.982 30.343]
+  70         DrawGlyphRun run 6 fill 10 bounds [10.156 441.394 227.982 30.343]
+  71       EndElement bounds [10.156 441.394 227.982 30.343]
+  72       BeginElement slide:256/group:2/shape:22 bounds [14.181 171.222 115.627 88.429]
+  73         FillPath path 13 paint 16 NonZero bounds [14.181 171.222 115.627 88.429]
+  74       EndElement bounds [14.181 171.222 115.627 88.429]
+  75       BeginElement slide:256/group:2/shape:23 bounds [139.093 172.955 136.804 108.283]
+  76         FillPath path 14 paint 17 NonZero bounds [154.094 187.955 106.804 78.283]
+  77         StrokePath path 14 stroke 5 paint 18 bounds [139.093 172.955 136.804 108.283]
+  78       EndElement bounds [139.093 172.955 136.804 108.283]
+  79       BeginElement slide:256/group:2/shape:24 bounds [288.069 195.718 115.639 77.562]
+  80         DrawImage image 1 [110 0 0 68 284 210] Bilinear opacity 1 bounds [288.069 195.718 115.639 77.562]
+  81       EndElement bounds [288.069 195.718 115.639 77.562]
+  82       BeginElement slide:256/group:2/shape:25 bounds [424.342 207.965 116.814 79.643]
+  83         FillPath path 15 paint 19 NonZero bounds [424.342 207.965 116.814 79.643]
+  84       EndElement bounds [424.342 207.965 116.814 79.643]
+  85       BeginElement slide:256/group:2/shape:26 bounds [478.276 483.412 216.03 29.27]
+  86         DrawGlyphRun run 7 fill 10 bounds [478.276 483.412 216.03 29.27]
+  87       EndElement bounds [478.276 483.412 216.03 29.27]
+  88       BeginElement slide:256/group:2/shape:27 bounds [560.883 220.213 122.701 79.184]
+  89         FillPath path 16 paint 20 NonZero bounds [560.883 220.213 122.701 79.184]
+  90       EndElement bounds [560.883 220.213 122.701 79.184]
+  91       BeginElement slide:256/group:2/shape:28 bounds [700.234 236.918 106.764 71.369]
+  92         FillPath path 17 paint 21 NonZero bounds [700.234 236.918 106.764 71.369]
+  93       EndElement bounds [700.234 236.918 106.764 71.369]
+  94       BeginElement slide:256/group:2/shape:29 bounds [8.368 461.314 204.078 28.198]
+  95         DrawGlyphRun run 8 fill 10 bounds [8.368 461.314 204.078 28.198]
+  96       EndElement bounds [8.368 461.314 204.078 28.198]
+  97       BeginElement slide:256/group:2/shape:30 bounds [832.893 244.709 116.623 88.518]
+  98         FillPath path 18 paint 22 NonZero bounds [832.893 244.709 116.623 88.518]
+  99       EndElement bounds [832.893 244.709 116.623 88.518]
+ 100       BeginElement slide:256/group:2/shape:31 bounds [6.225 270.822 110.659 77.115]
+ 101         FillPath path 19 paint 23 NonZero bounds [6.225 270.822 110.659 77.115]
+ 102       EndElement bounds [6.225 270.822 110.659 77.115]
+ 103       BeginElement slide:256/group:2/shape:32 bounds [476.488 503.332 192.126 27.125]
+ 104         DrawGlyphRun run 9 fill 10 bounds [476.488 503.332 192.126 27.125]
+ 105       EndElement bounds [476.488 503.332 192.126 27.125]
+ 106     PopLayer bounds [2.346 167.343 955.292 371.235]
+ 107   PopTransform bounds [2.346 167.343 955.292 371.235]
+ 108 EndElement bounds [2.346 167.343 955.292 371.235]
+ 109 BeginElement slide:256/group:3 bounds [53.62 302.147 898.62 225.653]
+ 110   PushTransform [0.98 0 0.05 0.98 4.1 8.4] bounds [53.62 302.147 898.62 225.653]
+ 111     BeginElement slide:256/group:3/shape:33 bounds [165.301 310.441 114.259 70.159]
+ 112       StrokePath path 20 stroke 6 paint 24 bounds [165.301 310.441 114.259 70.159]
+ 113     EndElement bounds [165.301 310.441 114.259 70.159]
+ 114     BeginElement slide:256/group:3/shape:34 bounds [299.691 312.2 113.738 70.56]
+ 115       FillPath path 21 paint 25 NonZero bounds [299.691 312.2 113.738 70.56]
+ 116     EndElement bounds [299.691 312.2 113.738 70.56]
+ 117     BeginElement slide:256/group:3/shape:35 bounds [426.077 302.147 129.867 97.526]
+ 118       FillPath path 22 paint 26 NonZero bounds [436.13 312.2 109.76 77.42]
+ 119       StrokePath path 22 stroke 7 paint 27 bounds [426.077 302.147 129.867 97.526]
+ 120     EndElement bounds [426.077 302.147 129.867 97.526]
+ 121     BeginElement slide:256/group:3/shape:36 bounds [568.356 312.2 114.728 76.44]
+ 122       FillPath path 23 paint 28 NonZero bounds [568.356 312.2 114.728 76.44]
+ 123     EndElement bounds [568.356 312.2 114.728 76.44]
+ 124     BeginElement slide:256/group:3/shape:37 bounds [700.7 312.2 112.48 72.52]
+ 125       FillPath path 24 paint 29 NonZero bounds [700.7 312.2 112.48 72.52]
+ 126     EndElement bounds [700.7 312.2 112.48 72.52]
+ 127     BeginElement slide:256/group:3/shape:38 bounds [53.62 518 223.94 9.8]
+ 128       DrawGlyphRun run 10 fill 10 bounds [53.62 518 223.94 9.8]
+ 129     EndElement bounds [53.62 518 223.94 9.8]
+ 130     BeginElement slide:256/group:3/shape:39 bounds [834.96 312.2 117.28 70.56]
+ 131       FillPath path 25 paint 30 NonZero bounds [834.96 312.2 117.28 70.56]
+ 132     EndElement bounds [834.96 312.2 117.28 70.56]
+ 133     BeginElement slide:256/group:3/shape:40 bounds [514.22 518 223.94 9.8]
+ 134       DrawGlyphRun run 11 fill 10 bounds [514.22 518 223.94 9.8]
+ 135     EndElement bounds [514.22 518 223.94 9.8]
+ 136   PopTransform bounds [53.62 302.147 898.62 225.653]
+ 137 EndElement bounds [53.62 302.147 898.62 225.653]

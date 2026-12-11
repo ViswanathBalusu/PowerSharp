@@ -11,6 +11,7 @@ using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
+using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
@@ -707,6 +708,26 @@ public sealed partial class DisplayListBuilder
         RequireRoom();
         _commands.Add(Command.Link(region, target));
         _bounds.Mark(bounds);
+    }
+
+    /// <summary>Adds an image resource to the resources of the page and returns its ID.</summary>
+    /// <param name="image">The image resource; it is immutable and validated when it is created.</param>
+    /// <returns>The ID of the image; adding an equal image again returns the same ID.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="image"/> is <see langword="null"/>.</exception>
+    public ImageId AddImage(ImageResource image)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        return _resources.AddImage(image);
+    }
+
+    /// <summary>Adds a glyph run to the resources of the page and returns its ID.</summary>
+    /// <param name="glyphRun">The glyph run; it is immutable and validated when it is created.</param>
+    /// <returns>The ID of the glyph run; adding an equal run again returns the same ID.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="glyphRun"/> is <see langword="null"/>.</exception>
+    public GlyphRunId AddGlyphRun(GlyphRun glyphRun)
+    {
+        ArgumentNullException.ThrowIfNull(glyphRun);
+        return _resources.AddGlyphRun(glyphRun);
     }
 
     // The resource types below are defined by later stories (T03.06.01 images, T03.07.02 glyph runs, S03.15 tags and links). Until

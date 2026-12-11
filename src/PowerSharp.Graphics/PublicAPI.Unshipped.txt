@@ -1616,3 +1616,5 @@ static PowerSharp.Graphics.Backends.DocumentInfo.operator ==(PowerSharp.Graphics
 static PowerSharp.Graphics.Backends.PlannerOptions.Default.get -> PowerSharp.Graphics.Backends.PlannerOptions!
 static PowerSharp.Graphics.Backends.PlannerOptions.operator !=(PowerSharp.Graphics.Backends.PlannerOptions? left, PowerSharp.Graphics.Backends.PlannerOptions? right) -> bool
 static PowerSharp.Graphics.Backends.PlannerOptions.operator ==(PowerSharp.Graphics.Backends.PlannerOptions? left, PowerSharp.Graphics.Backends.PlannerOptions? right) -> bool
+PowerSharp.Graphics.Building.DisplayListBuilder.AddGlyphRun(PowerSharp.Graphics.Text.GlyphRun! glyphRun) -> PowerSharp.Graphics.Resources.GlyphRunId
+PowerSharp.Graphics.Building.DisplayListBuilder.AddImage(PowerSharp.Graphics.Images.ImageResource! image) -> PowerSharp.Graphics.Resources.ImageId

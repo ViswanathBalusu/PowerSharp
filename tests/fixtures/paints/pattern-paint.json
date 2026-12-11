@@ -1,0 +1,81 @@
+{
+  "format": "powersharp-paint-fixtures",
+  "version": 1,
+  "description": "Pattern paints with an image tile (OOXML pattFill and EMF hatch brushes after scene construction): the tile rectangle, the unbounded unflipped repetition and the paint transform (spec 03 section 4.3).",
+  "images": { "checker2x2": { "width": 2, "height": 2, "dpi": 72, "pixels": ["ff0000ff", "00ff00ff", "0000ffff", "ffffffff"] } },
+  "cases": [
+    {
+      "name": "tile-rect-at-origin",
+      "description": "A pattern whose tile is a 2 x 2 image stretched over the tile rectangle (0, 0, 8, 8): the tiles repeat without bound in both directions without flipping; each quadrant of a tile has one pixel color.",
+      "interpolation": "nearest",
+      "paint": { "kind": "pattern", "image": "checker2x2", "tileRect": [0, 0, 8, 8] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [2, 2], "expect": [1, 0, 0, 1] },
+        { "at": [6, 2], "expect": [0, 1, 0, 1] },
+        { "at": [2, 6], "expect": [0, 0, 1, 1] },
+        { "at": [6, 6], "expect": [1, 1, 1, 1] },
+        { "at": [10, 2], "expect": [1, 0, 0, 1] },
+        { "at": [14, 2], "expect": [0, 1, 0, 1] },
+        { "at": [10, 14], "expect": [0, 0, 1, 1] },
+        { "at": [18, 18], "expect": [1, 0, 0, 1] },
+        { "at": [-2, -2], "expect": [1, 1, 1, 1] },
+        { "at": [-6, 2], "expect": [1, 0, 0, 1] },
+        { "at": [2, -6], "expect": [1, 0, 0, 1] },
+        { "at": [-10, -10], "expect": [1, 1, 1, 1] },
+        { "at": [4, 4], "expect": [1, 1, 1, 1] },
+        { "at": [8, 0], "expect": [1, 0, 0, 1] },
+        { "at": [16, 16], "expect": [1, 0, 0, 1] }
+      ]
+    },
+    {
+      "name": "tile-rect-offset",
+      "description": "The tile rectangle (3, 5, 8, 8) starts the grid at its own origin: page (5, 7) is the first quadrant of tile (0, 0).",
+      "interpolation": "nearest",
+      "paint": { "kind": "pattern", "image": "checker2x2", "tileRect": [3, 5, 8, 8] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [5, 7], "expect": [1, 0, 0, 1] },
+        { "at": [9, 7], "expect": [0, 1, 0, 1] },
+        { "at": [5, 11], "expect": [0, 0, 1, 1] },
+        { "at": [9, 11], "expect": [1, 1, 1, 1] },
+        { "at": [13, 7], "expect": [1, 0, 0, 1] },
+        { "at": [17, 7], "expect": [0, 1, 0, 1] },
+        { "at": [-1, 3], "expect": [1, 1, 1, 1] },
+        { "at": [-5, -1], "expect": [1, 0, 0, 1] },
+        { "at": [3, 5], "expect": [1, 0, 0, 1] },
+        { "at": [11, 13], "expect": [1, 0, 0, 1] }
+      ]
+    },
+    {
+      "name": "transform-scale",
+      "description": "The paint transform scale(2) enlarges the tiles to 16 x 16 in page space.",
+      "interpolation": "nearest",
+      "paint": { "kind": "pattern", "image": "checker2x2", "tileRect": [0, 0, 8, 8], "transform": [2, 0, 0, 2, 0, 0] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [4, 4], "expect": [1, 0, 0, 1] },
+        { "at": [12, 4], "expect": [0, 1, 0, 1] },
+        { "at": [4, 12], "expect": [0, 0, 1, 1] },
+        { "at": [12, 12], "expect": [1, 1, 1, 1] },
+        { "at": [20, 4], "expect": [1, 0, 0, 1] },
+        { "at": [-4, -4], "expect": [1, 1, 1, 1] }
+      ]
+    },
+    {
+      "name": "transform-translate",
+      "description": "The paint transform translate(100, 50) moves the tile grid.",
+      "interpolation": "nearest",
+      "paint": { "kind": "pattern", "image": "checker2x2", "tileRect": [0, 0, 8, 8], "transform": [1, 0, 0, 1, 100, 50] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [102, 52], "expect": [1, 0, 0, 1] },
+        { "at": [106, 52], "expect": [0, 1, 0, 1] },
+        { "at": [102, 56], "expect": [0, 0, 1, 1] },
+        { "at": [106, 56], "expect": [1, 1, 1, 1] },
+        { "at": [98, 48], "expect": [1, 1, 1, 1] },
+        { "at": [110, 52], "expect": [1, 0, 0, 1] }
+      ]
+    }
+  ]
+}

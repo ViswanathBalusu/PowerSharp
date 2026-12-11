@@ -1,0 +1,267 @@
+{
+  "format": "powersharp-paint-fixtures",
+  "version": 1,
+  "description": "Radial gradients: concentric circles, focal points inside, on and outside the end circle, extend modes, uncovered regions, growing circles and transforms (ISO 32000-2 8.7.4.5 radial shading, largest s with r(s) >= 0).",
+  "cases": [
+    {
+      "name": "concentric-pad",
+      "description": "Concentric circles, radius 0 to 10, black to white: t = distance / 10; beyond the end circle the extend mode 'pad' applies.",
+      "paint": { "kind": "radial", "focalCenter": [0, 0], "focalRadius": 0, "center": [0, 0], "radius": 10, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 0], "expect": [0, 0, 0, 1] },
+        { "at": [5, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [0, 5], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [3, 4], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [10, 0], "expect": [1, 1, 1, 1] },
+        { "at": [20, 0], "expect": [1, 1, 1, 1] },
+        { "at": [0, -30], "expect": [1, 1, 1, 1] }
+      ]
+    },
+    {
+      "name": "concentric-repeat",
+      "description": "Concentric circles, radius 0 to 10, black to white: t = distance / 10; beyond the end circle the extend mode 'repeat' applies.",
+      "paint": { "kind": "radial", "focalCenter": [0, 0], "focalRadius": 0, "center": [0, 0], "radius": 10, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "repeat", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 0], "expect": [0, 0, 0, 1], "boundary": true, "note": "an integer s is the seam of the repeat mode: the colors on both sides differ" },
+        { "at": [5, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [3, 4], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [12.5, 0], "expect": [0.25, 0.25, 0.25, 1] },
+        { "at": [0, -15], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [0, 20], "expect": [0, 0, 0, 1], "boundary": true, "note": "an integer s is the seam of the repeat mode: the colors on both sides differ" },
+        { "at": [25, 0], "expect": [0.5, 0.5, 0.5, 1] }
+      ]
+    },
+    {
+      "name": "concentric-reflect",
+      "description": "Concentric circles, radius 0 to 10, black to white: t = distance / 10; beyond the end circle the extend mode 'reflect' applies.",
+      "paint": { "kind": "radial", "focalCenter": [0, 0], "focalRadius": 0, "center": [0, 0], "radius": 10, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "reflect", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 0], "expect": [0, 0, 0, 1] },
+        { "at": [5, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [3, 4], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [12.5, 0], "expect": [0.75, 0.75, 0.75, 1] },
+        { "at": [0, -15], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [0, 20], "expect": [0, 0, 0, 1] },
+        { "at": [25, 0], "expect": [0.5, 0.5, 0.5, 1] }
+      ]
+    },
+    {
+      "name": "concentric-inner-radius-pad",
+      "description": "Focal radius 4, end radius 10: t = (distance - 4) / 6, and a point inside the focal circle has a negative t that the extend mode 'pad' maps.",
+      "paint": { "kind": "radial", "focalCenter": [0, 0], "focalRadius": 4, "center": [0, 0], "radius": 10, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [1, 0], "expect": [0, 0, 0, 1] },
+        { "at": [2, 0], "expect": [0, 0, 0, 1] },
+        { "at": [4, 0], "expect": [0, 0, 0, 1] },
+        { "at": [7, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [10, 0], "expect": [1, 1, 1, 1] },
+        { "at": [0, -13], "expect": [1, 1, 1, 1] },
+        { "at": [0, 16], "expect": [1, 1, 1, 1] }
+      ]
+    },
+    {
+      "name": "concentric-inner-radius-repeat",
+      "description": "Focal radius 4, end radius 10: t = (distance - 4) / 6, and a point inside the focal circle has a negative t that the extend mode 'repeat' maps.",
+      "paint": { "kind": "radial", "focalCenter": [0, 0], "focalRadius": 4, "center": [0, 0], "radius": 10, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "repeat", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [1, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [2, 0], "expect": [0.6666666666666667, 0.6666666666666667, 0.6666666666666667, 1] },
+        { "at": [4, 0], "expect": [0, 0, 0, 1], "boundary": true, "note": "an integer s is the seam of the repeat mode: the colors on both sides differ" },
+        { "at": [7, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [10, 0], "expect": [1, 1, 1, 1], "boundary": true, "note": "an integer s is the seam of the repeat mode: the colors on both sides differ" },
+        { "at": [0, -13], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [0, 16], "expect": [0, 0, 0, 1], "boundary": true, "note": "an integer s is the seam of the repeat mode: the colors on both sides differ" }
+      ]
+    },
+    {
+      "name": "concentric-inner-radius-reflect",
+      "description": "Focal radius 4, end radius 10: t = (distance - 4) / 6, and a point inside the focal circle has a negative t that the extend mode 'reflect' maps.",
+      "paint": { "kind": "radial", "focalCenter": [0, 0], "focalRadius": 4, "center": [0, 0], "radius": 10, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "reflect", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [1, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [2, 0], "expect": [0.33333333333333326, 0.33333333333333326, 0.33333333333333326, 1] },
+        { "at": [4, 0], "expect": [0, 0, 0, 1] },
+        { "at": [7, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [10, 0], "expect": [1, 1, 1, 1] },
+        { "at": [0, -13], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [0, 16], "expect": [0, 0, 0, 1] }
+      ]
+    },
+    {
+      "name": "focal-inside-pad",
+      "description": "Focal point (2, 0) with radius 0 inside the end circle (center (0, 0), radius 10): rays from the focal point; t = 0 at the focal point, 1 on the end circle, beyond it the extend mode 'pad' applies.",
+      "paint": { "kind": "radial", "focalCenter": [2, 0], "focalRadius": 0, "center": [0, 0], "radius": 10, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [2, 0], "expect": [0, 0, 0, 1] },
+        { "at": [10, 0], "expect": [1, 1, 1, 1] },
+        { "at": [12, 0], "expect": [1, 1, 1, 1] },
+        { "at": [-8, 0], "expect": [0.8333333333333334, 0.8333333333333334, 0.8333333333333334, 1] },
+        { "at": [2, 5], "expect": [0.5103103630798288, 0.5103103630798288, 0.5103103630798288, 1] },
+        { "at": [2, 10], "expect": [1, 1, 1, 1] },
+        { "at": [6, 6], "expect": [0.8240162014429657, 0.8240162014429657, 0.8240162014429657, 1] },
+        { "at": [-4, -3], "expect": [0.5709705453537528, 0.5709705453537528, 0.5709705453537528, 1] }
+      ]
+    },
+    {
+      "name": "focal-inside-repeat",
+      "description": "Focal point (2, 0) with radius 0 inside the end circle (center (0, 0), radius 10): rays from the focal point; t = 0 at the focal point, 1 on the end circle, beyond it the extend mode 'repeat' applies.",
+      "paint": { "kind": "radial", "focalCenter": [2, 0], "focalRadius": 0, "center": [0, 0], "radius": 10, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "repeat", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [2, 0], "expect": [0, 0, 0, 1], "boundary": true, "note": "an integer s is the seam of the repeat mode: the colors on both sides differ" },
+        { "at": [10, 0], "expect": [1, 1, 1, 1], "boundary": true, "note": "an integer s is the seam of the repeat mode: the colors on both sides differ" },
+        { "at": [12, 0], "expect": [0.25, 0.25, 0.25, 1] },
+        { "at": [-8, 0], "expect": [0.8333333333333334, 0.8333333333333334, 0.8333333333333334, 1] },
+        { "at": [2, 5], "expect": [0.5103103630798288, 0.5103103630798288, 0.5103103630798288, 1] },
+        { "at": [2, 10], "expect": [0.0206207261596576, 0.0206207261596576, 0.0206207261596576, 1] },
+        { "at": [6, 6], "expect": [0.8240162014429657, 0.8240162014429657, 0.8240162014429657, 1] },
+        { "at": [-4, -3], "expect": [0.5709705453537528, 0.5709705453537528, 0.5709705453537528, 1] }
+      ]
+    },
+    {
+      "name": "focal-inside-reflect",
+      "description": "Focal point (2, 0) with radius 0 inside the end circle (center (0, 0), radius 10): rays from the focal point; t = 0 at the focal point, 1 on the end circle, beyond it the extend mode 'reflect' applies.",
+      "paint": { "kind": "radial", "focalCenter": [2, 0], "focalRadius": 0, "center": [0, 0], "radius": 10, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "reflect", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [2, 0], "expect": [0, 0, 0, 1] },
+        { "at": [10, 0], "expect": [1, 1, 1, 1] },
+        { "at": [12, 0], "expect": [0.75, 0.75, 0.75, 1] },
+        { "at": [-8, 0], "expect": [0.8333333333333334, 0.8333333333333334, 0.8333333333333334, 1] },
+        { "at": [2, 5], "expect": [0.5103103630798288, 0.5103103630798288, 0.5103103630798288, 1] },
+        { "at": [2, 10], "expect": [0.9793792738403424, 0.9793792738403424, 0.9793792738403424, 1] },
+        { "at": [6, 6], "expect": [0.8240162014429657, 0.8240162014429657, 0.8240162014429657, 1] },
+        { "at": [-4, -3], "expect": [0.5709705453537528, 0.5709705453537528, 0.5709705453537528, 1] }
+      ]
+    },
+    {
+      "name": "focal-on-edge",
+      "description": "The focal point (10, 0) lies on the end circle (center (0, 0), radius 10): only the half plane on the circle side is painted; t = 0.5 at the center, and points on the far side of the focal point are not painted.",
+      "paint": { "kind": "radial", "focalCenter": [10, 0], "focalRadius": 0, "center": [0, 0], "radius": 10, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [5, 0], "expect": [0.25, 0.25, 0.25, 1] },
+        { "at": [-5, 0], "expect": [0.75, 0.75, 0.75, 1] },
+        { "at": [-10, 0], "expect": [1, 1, 1, 1] },
+        { "at": [-15, 0], "expect": [1, 1, 1, 1] },
+        { "at": [15, 0], "expect": [0, 0, 0, 0], "note": "not covered by any circle of the family: nothing is painted" },
+        { "at": [10, 5], "expect": [0, 0, 0, 0], "note": "not covered by any circle of the family: nothing is painted" },
+        { "at": [10, -5], "expect": [0, 0, 0, 0], "note": "not covered by any circle of the family: nothing is painted" },
+        { "at": [20, 0], "expect": [0, 0, 0, 0], "note": "not covered by any circle of the family: nothing is painted" },
+        { "at": [5, 5], "expect": [0.5, 0.5, 0.5, 1] }
+      ]
+    },
+    {
+      "name": "focal-on-edge-repeat",
+      "description": "The same circles with the repeat extend mode: s > 1 on the far side of the end circle wraps.",
+      "paint": { "kind": "radial", "focalCenter": [10, 0], "focalRadius": 0, "center": [0, 0], "radius": 10, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "repeat", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 0], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [-15, 0], "expect": [0.25, 0.25, 0.25, 1] },
+        { "at": [-17.5, 0], "expect": [0.375, 0.375, 0.375, 1] },
+        { "at": [5, 0], "expect": [0.25, 0.25, 0.25, 1] }
+      ]
+    },
+    {
+      "name": "focal-outside-cone",
+      "description": "The focal point (-20, 0), radius 0, lies outside the end circle (center (0, 0), radius 5): the painted region is the cone from the focal point to the circle and beyond; the larger root of the quadratic is used and other points are not painted.",
+      "paint": { "kind": "radial", "focalCenter": [-20, 0], "focalRadius": 0, "center": [0, 0], "radius": 5, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 0], "expect": [1, 1, 1, 1] },
+        { "at": [-10, 0], "expect": [0.6666666666666666, 0.6666666666666666, 0.6666666666666666, 1] },
+        { "at": [-10, 1], "expect": [0.6562605927639051, 0.6562605927639051, 0.6562605927639051, 1] },
+        { "at": [-10, -1], "expect": [0.6562605927639051, 0.6562605927639051, 0.6562605927639051, 1] },
+        { "at": [-10, 20], "expect": [0, 0, 0, 0], "note": "not covered by any circle of the family: nothing is painted" },
+        { "at": [-30, 0], "expect": [0, 0, 0, 0], "note": "not covered by any circle of the family: nothing is painted" },
+        { "at": [0, 3], "expect": [1, 1, 1, 1] },
+        { "at": [10, 0], "expect": [1, 1, 1, 1] },
+        { "at": [0, 4], "expect": [1, 1, 1, 1] }
+      ]
+    },
+    {
+      "name": "moving-circle-radius-grows",
+      "description": "Circles from center (0, 0) radius 5 to center (30, 0) radius 15 (a cone whose circles are nested): t = 0 on the first circle, 1 on the second.",
+      "paint": { "kind": "radial", "focalCenter": [0, 0], "focalRadius": 5, "center": [30, 0], "radius": 15, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 0], "expect": [0.25, 0.25, 0.25, 1] },
+        { "at": [15, 0], "expect": [1, 1, 1, 1] },
+        { "at": [30, 0], "expect": [1, 1, 1, 1] },
+        { "at": [45, 0], "expect": [1, 1, 1, 1] },
+        { "at": [60, 0], "expect": [1, 1, 1, 1] },
+        { "at": [15, 10], "expect": [0.75, 0.75, 0.75, 1] },
+        { "at": [-10, 0], "expect": [0, 0, 0, 1] }
+      ]
+    },
+    {
+      "name": "three-stops-with-alpha",
+      "description": "Red, yellow and half-transparent blue stops with premultiplied alpha on concentric circles (radius 10).",
+      "paint": { "kind": "radial", "focalCenter": [0, 0], "focalRadius": 0, "center": [0, 0], "radius": 10, "stops": [{ "offset": 0, "color": [1, 0, 0, 1] }, { "offset": 0.5, "color": [1, 1, 0, 1] }, { "offset": 1, "color": [0, 0, 1, 0.5] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 0], "expect": [1, 0, 0, 1] },
+        { "at": [2.5, 0], "expect": [1, 0.5, 0, 1] },
+        { "at": [5, 0], "expect": [1, 1, 0, 1] },
+        { "at": [7.5, 0], "expect": [0.6666666666666666, 0.6666666666666666, 0.3333333333333333, 0.75] },
+        { "at": [10, 0], "expect": [0, 0, 1, 0.5] },
+        { "at": [14, 0], "expect": [0, 0, 1, 0.5] }
+      ]
+    },
+    {
+      "name": "linear-light",
+      "description": "Concentric circles, black to white, interpolated in linear light.",
+      "paint": { "kind": "radial", "focalCenter": [0, 0], "focalRadius": 0, "center": [0, 0], "radius": 10, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "linear-srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-5,
+      "samples": [
+        { "at": [0, 0], "expect": [0, 0, 0, 1] },
+        { "at": [2.5, 0], "expect": [0.5370987304831942, 0.5370987304831942, 0.5370987304831942, 1] },
+        { "at": [5, 0], "expect": [0.7353569830524495, 0.7353569830524495, 0.7353569830524495, 1] },
+        { "at": [10, 0], "expect": [0.9999999999999999, 0.9999999999999999, 0.9999999999999999, 1] }
+      ]
+    },
+    {
+      "name": "transform-scale-translate",
+      "description": "The paint transform scale(2) then translate(100, 50): the end circle in page space has center (100, 50) and radius 20.",
+      "paint": { "kind": "radial", "focalCenter": [0, 0], "focalRadius": 0, "center": [0, 0], "radius": 10, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied", "transform": [2, 0, 0, 2, 100, 50] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [100, 50], "expect": [0, 0, 0, 1] },
+        { "at": [110, 50], "expect": [0.5, 0.5, 0.5, 1] },
+        { "at": [100, 70], "expect": [1, 1, 1, 1] },
+        { "at": [130, 50], "expect": [1, 1, 1, 1] },
+        { "at": [112, 66], "expect": [1, 1, 1, 1] }
+      ]
+    },
+    {
+      "name": "zero-radius",
+      "description": "Identical circles of radius 0 carry no direction: the whole plane has the last stop color.",
+      "paint": { "kind": "radial", "focalCenter": [0, 0], "focalRadius": 0, "center": [0, 0], "radius": 0, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 0], "expect": [1, 1, 1, 1] },
+        { "at": [10, 10], "expect": [1, 1, 1, 1] }
+      ]
+    },
+    {
+      "name": "identical-circles",
+      "description": "Identical circles of radius 10 carry no direction and are not painted.",
+      "paint": { "kind": "radial", "focalCenter": [0, 0], "focalRadius": 10, "center": [0, 0], "radius": 10, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 0], "expect": [0, 0, 0, 0] },
+        { "at": [5, 0], "expect": [0, 0, 0, 0] },
+        { "at": [20, 0], "expect": [0, 0, 0, 0] }
+      ]
+    }
+  ]
+}

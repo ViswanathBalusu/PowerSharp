@@ -1,0 +1,66 @@
+{
+  "format": "powersharp-paint-fixtures",
+  "version": 1,
+  "description": "Shape gradients (OOXML shape path): t = d_focus / (d_focus + d_boundary) with exact distances (spec 03 section 6.5). The boundary is a polygon given in paint space; the paint refers to it as path 0.",
+  "cases": [
+    {
+      "name": "rectangle-boundary",
+      "description": "Boundary rectangle (0, 0)-(100, 60), focus rectangle (45, 25, 10, 10): t = d_focus / (d_focus + d_boundary) with Euclidean distances to the focus rectangle and to the nearest boundary segment.",
+      "paint": { "kind": "shape", "boundary": { "polygon": [[0, 0], [100, 0], [100, 60], [0, 60]] }, "focus": [45, 25, 10, 10], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [50, 30], "expect": [0, 0, 0, 1], "note": "inside the focus rectangle: t = 0" },
+        { "at": [45, 30], "expect": [0, 0, 0, 1], "note": "on the edge of the focus rectangle: t = 0" },
+        { "at": [40, 30], "expect": [0.14285714285714285, 0.14285714285714285, 0.14285714285714285, 1] },
+        { "at": [20, 30], "expect": [0.5555555555555556, 0.5555555555555556, 0.5555555555555556, 1] },
+        { "at": [5, 30], "expect": [0.8888888888888888, 0.8888888888888888, 0.8888888888888888, 1] },
+        { "at": [0, 30], "expect": [1, 1, 1, 1], "note": "on the boundary: t = 1" },
+        { "at": [50, 5], "expect": [0.8, 0.8, 0.8, 1] },
+        { "at": [50, 59], "expect": [0.96, 0.96, 0.96, 1] },
+        { "at": [30, 10], "expect": [0.6796227589829593, 0.6796227589829593, 0.6796227589829593, 1], "note": "diagonal to the focus corner: d_focus = hypot(15, 15), d_boundary = 10" },
+        { "at": [100, 30], "expect": [1, 1, 1, 1] },
+        { "at": [70, 45], "expect": [0.545836543402008, 0.545836543402008, 0.545836543402008, 1] },
+        { "at": [80, 55], "expect": [0.8649218940641787, 0.8649218940641787, 0.8649218940641787, 1] }
+      ]
+    },
+    {
+      "name": "triangle-boundary",
+      "description": "Boundary triangle (0, 0), (100, 0), (50, 80), small focus rectangle (48, 30, 4, 4): the nearest boundary segment is a side or the base, distances are exact point-to-segment distances.",
+      "paint": { "kind": "shape", "boundary": { "polygon": [[0, 0], [100, 0], [50, 80]] }, "focus": [48, 30, 4, 4], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [50, 10], "expect": [0.6666666666666666, 0.6666666666666666, 0.6666666666666666, 1] },
+        { "at": [50, 60], "expect": [0.710382925138602, 0.710382925138602, 0.710382925138602, 1] },
+        { "at": [50, 32], "expect": [0, 0, 0, 1] },
+        { "at": [20, 5], "expect": [0.8824543036190502, 0.8824543036190502, 0.8824543036190502, 1] },
+        { "at": [50, 0], "expect": [1, 1, 1, 1] },
+        { "at": [80, 5], "expect": [0.8824543036190502, 0.8824543036190502, 0.8824543036190502, 1] },
+        { "at": [50, 70], "expect": [0.8716709259003413, 0.8716709259003413, 0.8716709259003413, 1] }
+      ]
+    },
+    {
+      "name": "point-focus-three-stops",
+      "description": "A focus rectangle without size at (50, 30) in the rectangle boundary, three stops.",
+      "paint": { "kind": "shape", "boundary": { "polygon": [[0, 0], [100, 0], [100, 60], [0, 60]] }, "focus": [50, 30, 0, 0], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 0.5, "color": [1, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [50, 30], "expect": [0, 0, 0, 1] },
+        { "at": [25, 30], "expect": [1, 0, 0, 1] },
+        { "at": [10, 30], "expect": [1, 0.6000000000000001, 0.6000000000000001, 1] },
+        { "at": [50, 15], "expect": [1, 0, 0, 1] },
+        { "at": [50, 3], "expect": [1, 0.8, 0.8, 1] }
+      ]
+    },
+    {
+      "name": "linear-light",
+      "description": "The rectangle boundary in linear light.",
+      "paint": { "kind": "shape", "boundary": { "polygon": [[0, 0], [100, 0], [100, 60], [0, 60]] }, "focus": [45, 25, 10, 10], "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "space": "linear-srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-5,
+      "samples": [
+        { "at": [40, 30], "expect": [0.4139518746386432, 0.4139518746386432, 0.4139518746386432, 1] },
+        { "at": [20, 30], "expect": [0.7708266920069267, 0.7708266920069267, 0.7708266920069267, 1] },
+        { "at": [5, 30], "expect": [0.9494744828080542, 0.9494744828080542, 0.9494744828080542, 1] }
+      ]
+    }
+  ]
+}
