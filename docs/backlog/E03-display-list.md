@@ -42,7 +42,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.01.01 — Premultiplied colour and 8-bit colour conversion
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T04.03.01, T04.03.05
 - Spec: IR-DLS-002, IR-DLS-007

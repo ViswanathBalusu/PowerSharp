@@ -1,4 +1,5 @@
 #nullable enable
+PowerSharp.Graphics.ColorFExtensions
 PowerSharp.Graphics.Commands.ArtifactKind
 PowerSharp.Graphics.Commands.ArtifactKind.Background = 0 -> PowerSharp.Graphics.Commands.ArtifactKind
 PowerSharp.Graphics.Commands.ArtifactKind.Layout = 2 -> PowerSharp.Graphics.Commands.ArtifactKind
@@ -137,6 +138,19 @@ PowerSharp.Graphics.Images.ImageInterpolation.Nearest = 1 -> PowerSharp.Graphics
 PowerSharp.Graphics.Paths.FillRule
 PowerSharp.Graphics.Paths.FillRule.EvenOdd = 1 -> PowerSharp.Graphics.Paths.FillRule
 PowerSharp.Graphics.Paths.FillRule.NonZero = 0 -> PowerSharp.Graphics.Paths.FillRule
+PowerSharp.Graphics.PremultipliedColorF
+PowerSharp.Graphics.PremultipliedColorF.A.get -> float
+PowerSharp.Graphics.PremultipliedColorF.A.init -> void
+PowerSharp.Graphics.PremultipliedColorF.B.get -> float
+PowerSharp.Graphics.PremultipliedColorF.B.init -> void
+PowerSharp.Graphics.PremultipliedColorF.Deconstruct(out float R, out float G, out float B, out float A) -> void
+PowerSharp.Graphics.PremultipliedColorF.Equals(PowerSharp.Graphics.PremultipliedColorF other) -> bool
+PowerSharp.Graphics.PremultipliedColorF.G.get -> float
+PowerSharp.Graphics.PremultipliedColorF.G.init -> void
+PowerSharp.Graphics.PremultipliedColorF.PremultipliedColorF() -> void
+PowerSharp.Graphics.PremultipliedColorF.PremultipliedColorF(float R, float G, float B, float A) -> void
+PowerSharp.Graphics.PremultipliedColorF.R.get -> float
+PowerSharp.Graphics.PremultipliedColorF.R.init -> void
 PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>
 PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.DisplayListResources(PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.PathId, TPath>! paths, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.PaintId, TPaint>! paints, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.StrokeId, TStroke>! strokes, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.ImageId, TImage>! images, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.GlyphRunId, TGlyphRun>! glyphRuns, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.SubListId, TSubList>! subLists, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.LinkId, TLink>! links, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.TagId, TTag>! tags) -> void
 PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.GlyphRunCount.get -> int
@@ -257,6 +271,7 @@ override PowerSharp.Graphics.Commands.PushTransformView.ToString() -> string!
 override PowerSharp.Graphics.Commands.StrokePathView.GetHashCode() -> int
 override PowerSharp.Graphics.Geometry.Size2I.GetHashCode() -> int
 override PowerSharp.Graphics.Geometry.Size2I.ToString() -> string!
+override PowerSharp.Graphics.PremultipliedColorF.GetHashCode() -> int
 override PowerSharp.Graphics.Resources.GlyphRunId.GetHashCode() -> int
 override PowerSharp.Graphics.Resources.ImageId.GetHashCode() -> int
 override PowerSharp.Graphics.Resources.LinkId.GetHashCode() -> int
@@ -265,6 +280,10 @@ override PowerSharp.Graphics.Resources.PathId.GetHashCode() -> int
 override PowerSharp.Graphics.Resources.StrokeId.GetHashCode() -> int
 override PowerSharp.Graphics.Resources.SubListId.GetHashCode() -> int
 override PowerSharp.Graphics.Resources.TagId.GetHashCode() -> int
+static PowerSharp.Graphics.ColorFExtensions.FromRgba8(PowerSharp.Primitives.Colors.Rgba32 color) -> PowerSharp.Primitives.Colors.ColorF
+static PowerSharp.Graphics.ColorFExtensions.Premultiply(this PowerSharp.Primitives.Colors.ColorF color) -> PowerSharp.Graphics.PremultipliedColorF
+static PowerSharp.Graphics.ColorFExtensions.ToRgba8(this PowerSharp.Primitives.Colors.ColorF color) -> PowerSharp.Primitives.Colors.Rgba32
+static PowerSharp.Graphics.ColorFExtensions.Unpremultiply(this PowerSharp.Graphics.PremultipliedColorF color) -> PowerSharp.Primitives.Colors.ColorF
 static PowerSharp.Graphics.Commands.BeginArtifactView.operator !=(PowerSharp.Graphics.Commands.BeginArtifactView left, PowerSharp.Graphics.Commands.BeginArtifactView right) -> bool
 static PowerSharp.Graphics.Commands.BeginArtifactView.operator ==(PowerSharp.Graphics.Commands.BeginArtifactView left, PowerSharp.Graphics.Commands.BeginArtifactView right) -> bool
 static PowerSharp.Graphics.Commands.BeginElementView.operator !=(PowerSharp.Graphics.Commands.BeginElementView left, PowerSharp.Graphics.Commands.BeginElementView right) -> bool
@@ -298,6 +317,8 @@ static PowerSharp.Graphics.Geometry.MatrixMath.GeometricMeanScale(System.Numeric
 static PowerSharp.Graphics.Geometry.MatrixMath.IsAxisAligned(System.Numerics.Matrix3x2 matrix) -> bool
 static PowerSharp.Graphics.Geometry.Size2I.operator !=(PowerSharp.Graphics.Geometry.Size2I left, PowerSharp.Graphics.Geometry.Size2I right) -> bool
 static PowerSharp.Graphics.Geometry.Size2I.operator ==(PowerSharp.Graphics.Geometry.Size2I left, PowerSharp.Graphics.Geometry.Size2I right) -> bool
+static PowerSharp.Graphics.PremultipliedColorF.operator !=(PowerSharp.Graphics.PremultipliedColorF left, PowerSharp.Graphics.PremultipliedColorF right) -> bool
+static PowerSharp.Graphics.PremultipliedColorF.operator ==(PowerSharp.Graphics.PremultipliedColorF left, PowerSharp.Graphics.PremultipliedColorF right) -> bool
 static PowerSharp.Graphics.Resources.GlyphRunId.operator !=(PowerSharp.Graphics.Resources.GlyphRunId left, PowerSharp.Graphics.Resources.GlyphRunId right) -> bool
 static PowerSharp.Graphics.Resources.GlyphRunId.operator ==(PowerSharp.Graphics.Resources.GlyphRunId left, PowerSharp.Graphics.Resources.GlyphRunId right) -> bool
 static PowerSharp.Graphics.Resources.ImageId.operator !=(PowerSharp.Graphics.Resources.ImageId left, PowerSharp.Graphics.Resources.ImageId right) -> bool
@@ -340,6 +361,8 @@ static PowerSharp.Graphics.Resources.TagId.operator ==(PowerSharp.Graphics.Resou
 ~override PowerSharp.Graphics.Commands.StrokePathView.Equals(object obj) -> bool
 ~override PowerSharp.Graphics.Commands.StrokePathView.ToString() -> string
 ~override PowerSharp.Graphics.Geometry.Size2I.Equals(object obj) -> bool
+~override PowerSharp.Graphics.PremultipliedColorF.Equals(object obj) -> bool
+~override PowerSharp.Graphics.PremultipliedColorF.ToString() -> string
 ~override PowerSharp.Graphics.Resources.GlyphRunId.Equals(object obj) -> bool
 ~override PowerSharp.Graphics.Resources.GlyphRunId.ToString() -> string
 ~override PowerSharp.Graphics.Resources.ImageId.Equals(object obj) -> bool
