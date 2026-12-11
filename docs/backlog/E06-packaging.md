@@ -106,7 +106,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.01.08 — Verbatim raw copy and cross-RID determinism
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.01.05, T06.01.07
 - Spec: FR-PKG-061, FR-PKG-063, FR-PKG-067
@@ -116,7 +116,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.01.09 — Package limits before allocation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.01.04
 - Spec: FR-PKG-520..522, FR-PKG-527

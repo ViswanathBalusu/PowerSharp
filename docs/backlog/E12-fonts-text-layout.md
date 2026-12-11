@@ -68,7 +68,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.01.04 — TrueType outlines
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.01.02
 - Spec: FR-LYT-012, FR-LYT-023
@@ -78,7 +78,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.01.05 — CFF and Type 2 charstrings
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T12.01.02
 - Spec: FR-LYT-013, FR-LYT-014
@@ -88,7 +88,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.01.06 — Vertical metrics, kern and BASE
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.01.02
 - Spec: FR-LYT-016, FR-LYT-017, FR-LYT-020

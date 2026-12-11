@@ -224,7 +224,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.03.01 — JPEG marker parser and Huffman tables
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-250, FR-IMG-260..262
@@ -866,7 +866,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.12.01 — Pixel-format conversions and premultiplication
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-580, FR-IMG-584
@@ -1462,7 +1462,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.21.01 — Code tables and bit reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-345
