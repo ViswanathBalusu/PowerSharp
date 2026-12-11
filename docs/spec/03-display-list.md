@@ -349,5 +349,5 @@ Added with the E03 backlog so each task cites a precise rule. They refine the ro
 
 ## 11. Open questions
 
-1. Whether to keep `float` everywhere or use `double` for path coordinates in very large pages (custom slide sizes up to 56 inches). Decide in E03 with a precision test.
+1. ~~Whether to keep `float` everywhere or use `double` for path coordinates in very large pages (custom slide sizes up to 56 inches).~~ Decided in T03.03.08: keep `float`. The measured worst page-space error on a 56-inch page under eight nested transforms is 0.00147 pt (0.0123 device px at 600 DPI), within 1/64 px; `double` path coordinates remove under 10% of it, because the error comes from the float matrices and the final rounding. See [docs/rendering/determinism.md](../rendering/determinism.md) section 4.
 2. Exact PowerPoint effect composition order. E10 measures it on reference renders and updates section 4.5.
