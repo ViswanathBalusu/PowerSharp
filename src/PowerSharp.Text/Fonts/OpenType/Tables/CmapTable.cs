@@ -233,6 +233,52 @@ internal sealed class CmapTable
         return false;
     }
 
+    /// <summary>
+    /// Adds every code point that <see cref="TryGetGlyph(int, out ushort)"/> maps to a glyph to a set (FR-LYT-044): the codes of the
+    /// chosen subtable (for a symbol subtable also the codes U+0020 to U+00FF that its U+F020 to U+F0FF codes answer, for a Mac OS Roman
+    /// subtable the characters of the codes it maps), then those of the format 13 subtables.
+    /// </summary>
+    /// <param name="builder">The set.</param>
+    public void AddCoverage(CodePointSetBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        if (_primary is not null && _primaryRecord is { } selected)
+        {
+            if (selected.PlatformId != 1)
+            {
+                _primary.AddCodes(builder);
+            }
+
+            if (selected is { PlatformId: 3, EncodingId: 0 })
+            {
+                for (int code = 0x20; code <= 0xFF; code++)
+                {
+                    if (_primary.TryGetGlyph((uint)(code + 0xF000), out _))
+                    {
+                        builder.Add(code);
+                    }
+                }
+            }
+            else if (selected.PlatformId == 1)
+            {
+                // The codes of the subtable are bytes, not characters: add the characters that map to them.
+                for (int code = 0; code <= 0xFF; code++)
+                {
+                    char character = MacRomanEncoding.ToChar((byte)code);
+                    if (MacRomanEncoding.TryGetByte(character, out byte mapped) && _primary.TryGetGlyph(mapped, out _))
+                    {
+                        builder.Add(character);
+                    }
+                }
+            }
+        }
+
+        foreach (CmapSubtable subtable in _manyToOne)
+        {
+            subtable.AddCodes(builder);
+        }
+    }
+
     /// <summary>Maps a code point through the symbol subtable (platform 3, encoding 0) with the symbol rule of FR-LYT-011, whatever subtable normal lookups use.</summary>
     /// <param name="codePoint">The code point: U+0020 to U+00FF is moved to U+F020 to U+F0FF first.</param>
     /// <param name="glyphId">The glyph ID, 0 when not mapped.</param>

@@ -53,6 +53,16 @@ internal abstract class CmapSubtable
         return true;
     }
 
+    /// <summary>Gets the glyph count of <c>maxp</c>; a glyph ID at or above it is not mapped.</summary>
+    private protected int GlyphCount => _glyphCount;
+
+    /// <summary>
+    /// Adds every code that <see cref="TryGetGlyph(uint, out ushort)"/> maps to a set of code points (FR-LYT-044), without looking up the
+    /// codes that no group, segment or array covers.
+    /// </summary>
+    /// <param name="builder">The set.</param>
+    public abstract void AddCodes(CodePointSetBuilder builder);
+
     /// <summary>Parses the subtable that starts at the first byte of the data.</summary>
     /// <param name="data">The bytes from the start of the subtable to the end of the <c>cmap</c> table.</param>
     /// <param name="offsetInTable">The offset of the subtable in the <c>cmap</c> table, for diagnostics.</param>
@@ -82,6 +92,19 @@ internal abstract class CmapSubtable
     /// <summary>Gets the glyph ID of a code, or a value that is not a glyph (0 or less) when the code is not mapped. The caller checks the range.</summary>
     private protected abstract int Lookup(uint code);
 
+    /// <summary>Adds the codes of an inclusive range that map to a glyph.</summary>
+    private protected void AddMapped(CodePointSetBuilder builder, uint first, uint last)
+    {
+        last = Math.Min(last, CodePointSetBuilder.MaxCodePoint);
+        for (uint code = first; code <= last; code++)
+        {
+            if (TryGetGlyph(code, out _))
+            {
+                builder.Add((int)code);
+            }
+        }
+    }
+
     private static CmapSubtable? FormatNotSupported(int offsetInTable, int format, in TableDiagnostics diagnostics)
     {
         diagnostics.Fault(offsetInTable, "A cmap subtable has format " + format.ToString(System.Globalization.CultureInfo.InvariantCulture) + ", which is not read; it is skipped.");
@@ -103,6 +126,11 @@ internal sealed class CmapFormat0 : CmapSubtable
     }
 
     public override int Format => 0;
+
+    public override void AddCodes(CodePointSetBuilder builder)
+    {
+        AddMapped(builder, 0, 255);
+    }
 
     public static CmapFormat0? Read(ReadOnlyMemory<byte> data, int offsetInTable, int glyphCount, in TableDiagnostics diagnostics)
     {
@@ -146,6 +174,14 @@ internal sealed class CmapFormat4 : CmapSubtable
 
     /// <summary>Gets the number of segments that were kept.</summary>
     public int SegmentCount => _ends.Length;
+
+    public override void AddCodes(CodePointSetBuilder builder)
+    {
+        for (int i = 0; i < _ends.Length; i++)
+        {
+            AddMapped(builder, _starts[i], _ends[i]);
+        }
+    }
 
     public static CmapFormat4? Read(ReadOnlyMemory<byte> data, int offsetInTable, int glyphCount, in TableDiagnostics diagnostics)
     {
@@ -310,6 +346,14 @@ internal sealed class CmapFormat6 : CmapSubtable
 
     public override int Format => 6;
 
+    public override void AddCodes(CodePointSetBuilder builder)
+    {
+        if (_entryCount > 0)
+        {
+            AddMapped(builder, (uint)_firstCode, (uint)(_firstCode + _entryCount - 1));
+        }
+    }
+
     public static CmapFormat6? Read(ReadOnlyMemory<byte> data, int offsetInTable, int glyphCount, in TableDiagnostics diagnostics)
     {
         if (data.Length < HeaderLength)
@@ -357,6 +401,14 @@ internal sealed class CmapFormat10 : CmapSubtable
     }
 
     public override int Format => 10;
+
+    public override void AddCodes(CodePointSetBuilder builder)
+    {
+        if (_entryCount > 0 && _firstCode <= CodePointSetBuilder.MaxCodePoint)
+        {
+            AddMapped(builder, _firstCode, (uint)Math.Min((long)_firstCode + _entryCount - 1, CodePointSetBuilder.MaxCodePoint));
+        }
+    }
 
     public static CmapFormat10? Read(ReadOnlyMemory<byte> data, int offsetInTable, int glyphCount, in TableDiagnostics diagnostics)
     {
@@ -413,6 +465,39 @@ internal sealed class CmapFormat12 : CmapSubtable
 
     /// <summary>Gets the number of groups that were kept.</summary>
     public int GroupCount => _groupCount;
+
+    public override void AddCodes(CodePointSetBuilder builder)
+    {
+        ReadOnlySpan<byte> groups = _groups.Span;
+        for (int i = 0; i < _groupCount; i++)
+        {
+            ReadOnlySpan<byte> group = groups.Slice(i * GroupLength, GroupLength);
+            long start = BinaryPrimitives.ReadUInt32BigEndian(group);
+            long end = BinaryPrimitives.ReadUInt32BigEndian(group.Slice(4));
+            long glyph = BinaryPrimitives.ReadUInt32BigEndian(group.Slice(8));
+
+            // The same rule as TryGetGlyph: a glyph from 1 to the glyph count minus 1. In format 12 the glyph grows with the code.
+            long first = start;
+            long last = end;
+            if (_isManyToOne)
+            {
+                if (glyph < 1 || glyph >= GlyphCount)
+                {
+                    continue;
+                }
+            }
+            else
+            {
+                first = Math.Max(first, start + (1 - glyph));
+                last = Math.Min(last, start + (GlyphCount - 1 - glyph));
+            }
+
+            if (first <= last)
+            {
+                builder.Add((int)first, (int)last);
+            }
+        }
+    }
 
     public static CmapFormat12? Read(ReadOnlyMemory<byte> data, int offsetInTable, int glyphCount, bool manyToOne, in TableDiagnostics diagnostics)
     {
