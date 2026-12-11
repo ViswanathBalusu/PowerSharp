@@ -365,7 +365,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.05.06 — Custom XML parts
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T07.01.06, S06.02
 - Spec: FR-DOM-200..202, FR-DOM-204, FR-DOM-206, FR-DOM-207

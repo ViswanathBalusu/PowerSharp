@@ -256,6 +256,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         // spec 01 section 6.5 holds them; today a loaded presentation keeps no source open.
         _disposed = true;
         _vbaProjectReader?.Dispose();
+        DisposeBlobs();
     }
 
     /// <summary>Releases the resources of the presentation asynchronously; see <see cref="Dispose"/>.</summary>

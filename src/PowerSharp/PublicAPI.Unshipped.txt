@@ -5735,3 +5735,23 @@ static PowerSharp.Spreadsheet.DefinedName.operator ==(PowerSharp.Spreadsheet.Def
 ~override PowerSharp.Spreadsheet.CellReference.ToString() -> string
 ~override PowerSharp.Spreadsheet.CellValue.Equals(object obj) -> bool
 ~override PowerSharp.Spreadsheet.CellValue.ToString() -> string
+PowerSharp.CustomXmlPart
+PowerSharp.CustomXmlPart.Data.get -> System.ReadOnlyMemory<byte>
+PowerSharp.CustomXmlPart.GetXml() -> string!
+PowerSharp.CustomXmlPart.ItemId.get -> System.Guid
+PowerSharp.CustomXmlPart.ItemId.set -> void
+PowerSharp.CustomXmlPart.Remove() -> void
+PowerSharp.CustomXmlPart.RootElement.get -> System.Xml.XmlQualifiedName!
+PowerSharp.CustomXmlPart.SchemaReferences.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.CustomXmlPart.SetData(System.ReadOnlyMemory<byte> xml) -> void
+PowerSharp.CustomXmlPart.SetSchemaReferences(System.Collections.Generic.IEnumerable<string!>! uris) -> void
+PowerSharp.CustomXmlPart.SetXml(string! xml) -> void
+PowerSharp.CustomXmlPartCollection
+PowerSharp.CustomXmlPartCollection.Add(System.Guid itemId, System.ReadOnlyMemory<byte> data) -> PowerSharp.CustomXmlPart!
+PowerSharp.CustomXmlPartCollection.Add(System.Guid itemId, string! xml) -> PowerSharp.CustomXmlPart!
+PowerSharp.CustomXmlPartCollection.Add(System.ReadOnlyMemory<byte> data) -> PowerSharp.CustomXmlPart!
+PowerSharp.CustomXmlPartCollection.Add(string! xml) -> PowerSharp.CustomXmlPart!
+PowerSharp.CustomXmlPartCollection.Clear() -> void
+PowerSharp.CustomXmlPartCollection.FindByItemId(System.Guid itemId) -> PowerSharp.CustomXmlPart?
+PowerSharp.CustomXmlPartCollection.Remove(PowerSharp.CustomXmlPart! part) -> bool
+PowerSharp.Presentation.CustomXmlParts.get -> PowerSharp.CustomXmlPartCollection!
