@@ -5477,3 +5477,80 @@ static PowerSharp.Formats.Odf.OdpSaveOptions.operator !=(PowerSharp.Formats.Odf.
 static PowerSharp.Formats.Odf.OdpSaveOptions.operator ==(PowerSharp.Formats.Odf.OdpSaveOptions? left, PowerSharp.Formats.Odf.OdpSaveOptions? right) -> bool
 PowerSharp.LoadOptions.Fonts.get -> PowerSharp.Primitives.Fonts.FontOptions!
 PowerSharp.LoadOptions.Fonts.init -> void
+PowerSharp.Enhancements.EnhancementLimits
+PowerSharp.Enhancements.EnhancementLimits.<Clone>$() -> PowerSharp.Enhancements.EnhancementLimits!
+PowerSharp.Enhancements.EnhancementLimits.EnhancementLimits() -> void
+PowerSharp.Enhancements.EnhancementLimits.Equals(PowerSharp.Enhancements.EnhancementLimits? other) -> bool
+PowerSharp.Enhancements.EnhancementLimits.Get(PowerSharp.Primitives.Limits.LimitId id) -> long
+PowerSharp.Enhancements.EnhancementLimits.MaxBindingNestingDepth.get -> int
+PowerSharp.Enhancements.EnhancementLimits.MaxBindingNestingDepth.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxCborItems.get -> int
+PowerSharp.Enhancements.EnhancementLimits.MaxCborItems.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxCborNestingDepth.get -> int
+PowerSharp.Enhancements.EnhancementLimits.MaxCborNestingDepth.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxDeckAsCodeFileBytes.get -> long
+PowerSharp.Enhancements.EnhancementLimits.MaxDeckAsCodeFileBytes.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxDeckAsCodeFiles.get -> int
+PowerSharp.Enhancements.EnhancementLimits.MaxDeckAsCodeFiles.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxDiffShapesPerSlidePair.get -> int
+PowerSharp.Enhancements.EnhancementLimits.MaxDiffShapesPerSlidePair.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxDiffSimilarityCells.get -> long
+PowerSharp.Enhancements.EnhancementLimits.MaxDiffSimilarityCells.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxDiffSlides.get -> int
+PowerSharp.Enhancements.EnhancementLimits.MaxDiffSlides.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxGeneratedParagraphs.get -> int
+PowerSharp.Enhancements.EnhancementLimits.MaxGeneratedParagraphs.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxGeneratedSlides.get -> int
+PowerSharp.Enhancements.EnhancementLimits.MaxGeneratedSlides.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxJumbfBoxCount.get -> int
+PowerSharp.Enhancements.EnhancementLimits.MaxJumbfBoxCount.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxJumbfNestingDepth.get -> int
+PowerSharp.Enhancements.EnhancementLimits.MaxJumbfNestingDepth.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxManifestBytes.get -> long
+PowerSharp.Enhancements.EnhancementLimits.MaxManifestBytes.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxMarkdownBlockDepth.get -> int
+PowerSharp.Enhancements.EnhancementLimits.MaxMarkdownBlockDepth.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxMarkdownInlineDepth.get -> int
+PowerSharp.Enhancements.EnhancementLimits.MaxMarkdownInlineDepth.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxMarkdownInputLength.get -> int
+PowerSharp.Enhancements.EnhancementLimits.MaxMarkdownInputLength.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxMarkdownSlides.get -> int
+PowerSharp.Enhancements.EnhancementLimits.MaxMarkdownSlides.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxMarkdownTableColumns.get -> int
+PowerSharp.Enhancements.EnhancementLimits.MaxMarkdownTableColumns.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxRenderCacheBytes.get -> long
+PowerSharp.Enhancements.EnhancementLimits.MaxRenderCacheBytes.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxXliffInlineNestingDepth.get -> int
+PowerSharp.Enhancements.EnhancementLimits.MaxXliffInlineNestingDepth.init -> void
+PowerSharp.Enhancements.EnhancementLimits.MaxXliffUnits.get -> int
+PowerSharp.Enhancements.EnhancementLimits.MaxXliffUnits.init -> void
+PowerSharp.Enhancements.EnhancementLimits.Resources.get -> PowerSharp.Primitives.Limits.ResourceLimits!
+PowerSharp.Enhancements.EnhancementLimits.Resources.init -> void
+PowerSharp.Enhancements.EnhancementLimits.Validate() -> void
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxBindingNestingDepth = 16 -> int
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxCborItems = 1000000 -> int
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxCborNestingDepth = 32 -> int
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxDeckAsCodeFileBytes = 67108864 -> long
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxDeckAsCodeFiles = 10000 -> int
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxDiffShapesPerSlidePair = 10000 -> int
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxDiffSimilarityCells = 1000000 -> long
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxDiffSlides = 2000 -> int
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxGeneratedParagraphs = 10000 -> int
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxGeneratedSlides = 1000 -> int
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxJumbfBoxCount = 1000000 -> int
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxJumbfNestingDepth = 32 -> int
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxManifestBytes = 16777216 -> long
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxMarkdownBlockDepth = 64 -> int
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxMarkdownInlineDepth = 64 -> int
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxMarkdownInputLength = 10485760 -> int
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxMarkdownSlides = 1000 -> int
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxMarkdownTableColumns = 1000 -> int
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxRenderCacheBytes = 268435456 -> long
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxXliffInlineNestingDepth = 32 -> int
+const PowerSharp.Enhancements.EnhancementLimits.DefaultMaxXliffUnits = 200000 -> int
+override PowerSharp.Enhancements.EnhancementLimits.Equals(object? obj) -> bool
+override PowerSharp.Enhancements.EnhancementLimits.GetHashCode() -> int
+override PowerSharp.Enhancements.EnhancementLimits.ToString() -> string!
+static PowerSharp.Enhancements.EnhancementLimits.Default.get -> PowerSharp.Enhancements.EnhancementLimits!
+static PowerSharp.Enhancements.EnhancementLimits.operator !=(PowerSharp.Enhancements.EnhancementLimits? left, PowerSharp.Enhancements.EnhancementLimits? right) -> bool
+static PowerSharp.Enhancements.EnhancementLimits.operator ==(PowerSharp.Enhancements.EnhancementLimits? left, PowerSharp.Enhancements.EnhancementLimits? right) -> bool

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
+using PowerSharp.Enhancements;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 
@@ -61,6 +62,18 @@ internal sealed class BindingParser
         ArgumentNullException.ThrowIfNull(text);
         ArgumentOutOfRangeException.ThrowIfNegative(maxNestingDepth);
         return new BindingParser(text, checkBlocks: true, maxNestingDepth).Run();
+    }
+
+    /// <summary>Parses a complete template with the nesting limit of <paramref name="limits"/> (<see cref="EnhancementLimits.MaxBindingNestingDepth"/>).</summary>
+    /// <param name="text">The template text.</param>
+    /// <param name="limits">The enhancement limits to read the nesting limit from.</param>
+    /// <returns>The nodes in source order; they tile <paramref name="text"/> without gaps.</returns>
+    /// <exception cref="BindingSyntaxException">The template is malformed or its blocks are unbalanced.</exception>
+    /// <exception cref="ResourceLimitExceededException">Blocks nest deeper than the limit.</exception>
+    public static IReadOnlyList<BindingNode> ParseWithLimits(string text, EnhancementLimits limits)
+    {
+        ArgumentNullException.ThrowIfNull(limits);
+        return Parse(text, limits.MaxBindingNestingDepth);
     }
 
     /// <summary>

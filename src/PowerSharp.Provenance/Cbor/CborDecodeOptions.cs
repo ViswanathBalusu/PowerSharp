@@ -1,5 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using PowerSharp.Enhancements;
+
 namespace PowerSharp.Provenance.Cbor;
 
 /// <summary>Limits and checks for <see cref="CborCodec"/> decoding of untrusted data (FR-ENH-408).</summary>
@@ -19,6 +22,21 @@ public sealed class CborDecodeOptions
 
     /// <summary>Gets a shared instance with the default limits.</summary>
     public static CborDecodeOptions Default { get; } = new();
+
+    /// <summary>Creates the options that <paramref name="limits"/> configures for manifest decoding: its manifest size, CBOR nesting depth and item count.</summary>
+    /// <param name="limits">The enhancement limits (FR-ENH-408).</param>
+    /// <returns>Options whose <see cref="MaxSize"/> is <see cref="EnhancementLimits.MaxManifestBytes"/> (at most <see cref="int.MaxValue"/>), whose <see cref="MaxDepth"/> is <see cref="EnhancementLimits.MaxCborNestingDepth"/> and whose <see cref="MaxItems"/> is <see cref="EnhancementLimits.MaxCborItems"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="limits"/> is <see langword="null"/>.</exception>
+    public static CborDecodeOptions FromEnhancementLimits(EnhancementLimits limits)
+    {
+        ArgumentNullException.ThrowIfNull(limits);
+        return new CborDecodeOptions
+        {
+            MaxSize = (int)Math.Min(limits.MaxManifestBytes, int.MaxValue),
+            MaxDepth = limits.MaxCborNestingDepth,
+            MaxItems = limits.MaxCborItems,
+        };
+    }
 
     /// <summary>Gets the maximum input size in bytes. Larger input is rejected before it is read.</summary>
     public int MaxSize { get; init; } = DefaultMaxSize;

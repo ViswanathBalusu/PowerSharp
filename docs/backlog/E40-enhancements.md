@@ -2487,7 +2487,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.37.01 — EnhancementLimits options
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-400, FR-ENH-401, FR-ENH-405..409

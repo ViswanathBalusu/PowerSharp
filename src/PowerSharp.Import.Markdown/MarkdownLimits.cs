@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Enhancements;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 
@@ -55,6 +56,22 @@ internal sealed class MarkdownLimits
 
     /// <summary>Gets the limits with their default values.</summary>
     public static MarkdownLimits Default { get; } = new();
+
+    /// <summary>Gets the limits that <paramref name="limits"/> configures for Markdown import (FR-ENH-401, spec 40 section 8).</summary>
+    /// <param name="limits">The enhancement limits.</param>
+    /// <returns>The input length, the block and inline nesting depths and the table column limit of <paramref name="limits"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="limits"/> is <see langword="null"/>.</exception>
+    public static MarkdownLimits From(EnhancementLimits limits)
+    {
+        ArgumentNullException.ThrowIfNull(limits);
+        return new MarkdownLimits
+        {
+            MaxInputLength = limits.MaxMarkdownInputLength,
+            MaxBlockDepth = limits.MaxMarkdownBlockDepth,
+            MaxInlineDepth = limits.MaxMarkdownInlineDepth,
+            MaxTableColumns = limits.MaxMarkdownTableColumns,
+        };
+    }
 
     /// <summary>
     /// Gets the longest source, in UTF-16 code units, that is parsed (default 10 Mi). A longer source throws

@@ -1,5 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using PowerSharp.Enhancements;
+
 namespace PowerSharp.Provenance.Jumbf;
 
 /// <summary>Limits that bound the work and memory <see cref="JumbfReader"/> spends on untrusted input (FR-ENH-408).</summary>
@@ -19,6 +22,21 @@ public sealed class JumbfReaderOptions
 
     /// <summary>Gets a shared instance with the default limits.</summary>
     public static JumbfReaderOptions Default { get; } = new();
+
+    /// <summary>Creates the options that <paramref name="limits"/> configures for manifest reading: its manifest size, JUMBF nesting depth and box count.</summary>
+    /// <param name="limits">The enhancement limits (FR-ENH-408).</param>
+    /// <returns>Options whose <see cref="MaxSize"/> is <see cref="EnhancementLimits.MaxManifestBytes"/> (at most <see cref="int.MaxValue"/>), whose <see cref="MaxNestingDepth"/> is <see cref="EnhancementLimits.MaxJumbfNestingDepth"/> and whose <see cref="MaxBoxCount"/> is <see cref="EnhancementLimits.MaxJumbfBoxCount"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="limits"/> is <see langword="null"/>.</exception>
+    public static JumbfReaderOptions FromEnhancementLimits(EnhancementLimits limits)
+    {
+        ArgumentNullException.ThrowIfNull(limits);
+        return new JumbfReaderOptions
+        {
+            MaxSize = (int)Math.Min(limits.MaxManifestBytes, int.MaxValue),
+            MaxNestingDepth = limits.MaxJumbfNestingDepth,
+            MaxBoxCount = limits.MaxJumbfBoxCount,
+        };
+    }
 
     /// <summary>Gets the maximum input size in bytes. Larger input is rejected before it is parsed.</summary>
     public int MaxSize { get; init; } = DefaultMaxSize;

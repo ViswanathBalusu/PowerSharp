@@ -307,3 +307,5 @@ PowerSharp.Provenance.Signing.TimestampRequest.MessageImprint.get -> System.Read
 static PowerSharp.Provenance.Binding.DataHashAssertion.TryParse(PowerSharp.Provenance.Cbor.CborValue! content, out PowerSharp.Provenance.Binding.DataHashAssertion? assertion) -> bool
 static PowerSharp.Provenance.Binding.DataHashAssertion.TryReadFromManifestStore(System.ReadOnlyMemory<byte> manifestStore, out PowerSharp.Provenance.Binding.DataHashAssertion? assertion) -> bool
 static PowerSharp.Provenance.Signing.CoseSign1.CreateClaimSigner(PowerSharp.Provenance.Signing.IProvenanceSigner! signer, PowerSharp.Provenance.Signing.ITimestampClient? timestampClient = null) -> PowerSharp.Provenance.Manifest.ClaimSigner!
+static PowerSharp.Provenance.Cbor.CborDecodeOptions.FromEnhancementLimits(PowerSharp.Enhancements.EnhancementLimits! limits) -> PowerSharp.Provenance.Cbor.CborDecodeOptions!
+static PowerSharp.Provenance.Jumbf.JumbfReaderOptions.FromEnhancementLimits(PowerSharp.Enhancements.EnhancementLimits! limits) -> PowerSharp.Provenance.Jumbf.JumbfReaderOptions!
