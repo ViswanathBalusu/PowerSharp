@@ -659,7 +659,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.11.01 — Threat model document
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: review (draft pending owner review)
 - Estimate: M
 - Depends on: none
 - Spec: FR-NFR-110, FR-NFR-112
