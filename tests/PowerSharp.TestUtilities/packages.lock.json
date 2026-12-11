@@ -15,6 +15,9 @@
         "type": "Transitive",
         "resolved": "4.5.3",
         "contentHash": "2d9suQBg9VeZ9pAStOXLz6l7Co9olPnrb6PpMBadiOZ6ggQpDkKxYXV1Z86Z/7xRij/3/QnzmBEUJ5YgtR6WeQ=="
+      },
+      "powersharp.primitives": {
+        "type": "Project"
       }
     }
   }

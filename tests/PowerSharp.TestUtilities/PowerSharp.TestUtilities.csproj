@@ -17,6 +17,14 @@
   </ItemGroup>
 
   <!--
+    T36.28.01 (FR-TST-022): RecordingDiagnosticsSink implements IDiagnosticsSink of PowerSharp.Primitives, so the utilities
+    reference that one product project (no package). PowerSharp.Primitives depends on nothing of the test tree.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
+  </ItemGroup>
+
+  <!--
     T36.21.04 (FR-TST-323): the literal XML parts of the minimal presentation (Builders/Templates/Transitional and
     Builders/Templates/Strict) are embedded, so MinimalPptx reads them without any file access. The default resource
     name is PowerSharp.Testing.Builders.Templates.<Variant>.<file>.

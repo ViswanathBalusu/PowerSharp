@@ -23,7 +23,16 @@
 // --root <dir> is the repository root (default: the nearest ancestor of the current directory or of this file that holds PowerSharp.slnx).
 //
 // Exit codes: 0 success, 1 stale files or a registry that cannot be generated from, 2 usage error.
-// The full validation of FR-DIA-086 and FR-DIA-087 (duplicates, blocks, removed codes, spec tables, raise sites) is T05.01.06.
+//
+//   dotnet run tools/CodeRegistry/CodeRegistry.cs -- validate [--previous <path>] [--root <dir>]
+//
+// validate (T05.01.06, FR-DIA-080 to FR-DIA-082, FR-DIA-086, FR-DIA-087) changes nothing and lists every problem it finds, one line each,
+// then exits 1. It fails on malformed codes, duplicate codes and names, codes outside the blocks of their chapter, codes of the previous
+// registry that are gone or reused, stale generated files, spec code tables (docs/spec/*.md) that differ from the registry, raise sites in
+// src that use an unregistered code or descriptor, and raise sites that pass other arguments than the placeholders of the message template.
+// --previous <path> is the registry as it is on the main branch; CI writes it with `git show origin/main:eng/diagnostics/registry.json`
+// (the tool itself starts no process). Without it the removed-code rule is skipped and says so. The header of Validate.cs describes what
+// the raise-site rules recognise.
 // Local files only; no network access.
 //
 // File-based apps publish with NativeAOT by default, which would restore the ILCompiler packages. This repository
@@ -32,6 +41,7 @@
 #:property InvariantGlobalization=true
 #:include RegistryModel.cs
 #:include RegistryGenerator.cs
+#:include Validate.cs
 #:include CodeRegistryTool.cs
 using System;
 using PowerSharp.CodeRegistry;

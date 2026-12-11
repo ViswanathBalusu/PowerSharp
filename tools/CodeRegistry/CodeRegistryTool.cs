@@ -41,6 +41,7 @@ internal static class CodeRegistryTool
         string command = "generate";
         bool check = false;
         string? rootOption = null;
+        string? previousOption = null;
         bool commandSeen = false;
         for (int i = 0; i < args.Length; i++)
         {
@@ -53,7 +54,11 @@ internal static class CodeRegistryTool
             {
                 rootOption = args[++i];
             }
-            else if (arg is "generate" or "help" && !commandSeen)
+            else if (arg == "--previous" && i + 1 < args.Length)
+            {
+                previousOption = args[++i];
+            }
+            else if (arg is "generate" or "validate" or "help" && !commandSeen)
             {
                 command = arg;
                 commandSeen = true;
@@ -68,8 +73,15 @@ internal static class CodeRegistryTool
         if (command == "help")
         {
             output.WriteLine("Usage: dotnet run tools/CodeRegistry/CodeRegistry.cs -- [generate] [--check] [--root <dir>]");
+            output.WriteLine("       dotnet run tools/CodeRegistry/CodeRegistry.cs -- validate [--previous <registry.json of the main branch>] [--root <dir>]");
             output.WriteLine("See the header of tools/CodeRegistry/CodeRegistry.cs.");
             return Success;
+        }
+
+        if ((previousOption is not null && command != "validate") || (check && command == "validate"))
+        {
+            error.WriteLine("CodeRegistry: --previous belongs to 'validate' and --check to 'generate'; try 'help'");
+            return UsageError;
         }
 
         string? root = rootOption is null ? FindRoot(Directory.GetCurrentDirectory(), scriptPath) : Path.GetFullPath(rootOption);
@@ -81,7 +93,7 @@ internal static class CodeRegistryTool
 
         try
         {
-            return Generate(root, check, output, error);
+            return command == "validate" ? ValidateRegistry(root, previousOption, output, error) : Generate(root, check, output, error);
         }
         catch (RegistryException ex)
         {
@@ -93,6 +105,29 @@ internal static class CodeRegistryTool
             error.WriteLine("CodeRegistry: a file could not be read or written: " + ex.Message);
             return Failed;
         }
+    }
+
+    private static int ValidateRegistry(string root, string? previousPath, TextWriter output, TextWriter error)
+    {
+        ValidationResult result = RegistryValidator.Validate(root, previousPath is null ? null : Path.GetFullPath(previousPath));
+        foreach (string note in result.Notes)
+        {
+            output.WriteLine("CodeRegistry: validate: " + note);
+        }
+
+        if (result.Findings.Count == 0)
+        {
+            output.WriteLine("CodeRegistry: validate: passed.");
+            return Success;
+        }
+
+        error.WriteLine("CodeRegistry: validate: " + result.Findings.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + " findings:");
+        foreach (ValidationFinding finding in result.Findings)
+        {
+            error.WriteLine("  [" + finding.Rule + "] " + finding.Message);
+        }
+
+        return Failed;
     }
 
     private static int Generate(string root, bool check, TextWriter output, TextWriter error)

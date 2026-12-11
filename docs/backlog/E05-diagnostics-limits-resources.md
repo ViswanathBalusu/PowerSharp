@@ -86,7 +86,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.01.06 — Registry validation in CI
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T05.01.05
 - Spec: FR-DIA-080..082, FR-DIA-086, FR-DIA-087, TR-DIA-004

@@ -128,6 +128,10 @@ jobs:
     name: test (${{ matrix.rid }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
+    permissions:
+      contents: read
+      # Read only: gh run list and gh run download fetch the Cobertura reports of the last run on the default branch (coverage gate).
+      actions: read
     strategy:
       fail-fast: false
       matrix:
@@ -144,6 +148,9 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # A pull request needs the history of its base branch for `git diff origin/<base>...HEAD` below (0 = full history);
+          # other runs need none. Written as `not a pull request && 1 || 0` because 0 is falsy in an expression.
+          fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}
           persist-credentials: false
       - name: Install the .NET SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -177,6 +184,66 @@ jobs:
         run: |
           dotnet run --project tools/PowerSharp.Eng -c Release -- summarize-trx --html artifacts/test-summary --title "Test results $RID"
           if [ -f artifacts/test-results/flaky.md ]; then cat artifacts/test-results/flaky.md >> "$GITHUB_STEP_SUMMARY"; fi
+      # Pull requests only, on one leg (linux-x64): the two reports below are the same on every leg, so one summary is enough.
+      # FR-TST-303: the golden files (folders named Snapshots) that the pull request adds, changes, deletes or renames,
+      # for the reviewer of the job summary. The base branch comes in through the environment, not into the script text.
+      - name: Summarize the changed snapshots
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && matrix.rid == 'linux-x64' }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          mkdir -p artifacts
+          git -c core.quotepath=false diff --name-status "origin/$BASE_REF...HEAD" \
+            | dotnet run --project tools/reports -c Release --no-build -- snapshot-summary --changes - --markdown artifacts/snapshots.md
+          cat artifacts/snapshots.md >> "$GITHUB_STEP_SUMMARY"
+      # T36.11.02, FR-TST-441, FR-TST-442: the coverage gate. The Cobertura reports are the <Project>.cobertura.xml files that the
+      # test projects write into artifacts/test-results/attempt1 (powersharp-flaky runs attempt 2 without coverage). The targets
+      # are eng/coverage-targets.json: a missed target is a warning before M7 and an error from M7 on. The comparison with the
+      # base branch (an assembly that the pull request touches must not lose more than 0.5 points of line coverage, unless the
+      # description has a `Coverage-Justification:` line) needs the reports of the default branch: they are the artifact
+      # coverage-linux-x64 of the last successful push run of this workflow (14 days of retention). Without one, for example in
+      # the first fortnight or after a quiet one, the step still checks the targets and says that it has no base.
+      # The pull request description reaches the step through the environment (it is text of the author, never script text).
+      - name: Coverage gate
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && matrix.rid == 'linux-x64' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BASE_REF: ${{ github.base_ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          RID: ${{ matrix.rid }}
+        run: |
+          mkdir -p artifacts
+          git -c core.quotepath=false diff --name-only "origin/$BASE_REF...HEAD" > artifacts/changed.txt
+          printf '%s\n' "$PR_BODY" > artifacts/pr.md
+          args=(--coverage artifacts/test-results/attempt1 --changed artifacts/changed.txt --pr-description artifacts/pr.md
+                --markdown artifacts/coverage-gate.md --json artifacts/coverage-gate.json)
+          base_run=$(gh run list --workflow ci.yml --branch "$DEFAULT_BRANCH" --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true)
+          if [ -n "$base_run" ] && gh run download "$base_run" --name "coverage-$RID" --dir artifacts/coverage-base; then
+            args+=(--base artifacts/coverage-base)
+            echo "Base coverage: run $base_run."
+          else
+            echo "::notice::No coverage of the default branch is available; the gate checks the targets only."
+          fi
+          set +e
+          dotnet run --project tools/coverage -c Release --no-build -- gate "${args[@]}"
+          status=$?
+          set -e
+          if [ -f artifacts/coverage-gate.md ]; then cat artifacts/coverage-gate.md >> "$GITHUB_STEP_SUMMARY"; fi
+          exit "$status"
+      - name: Upload the snapshot summary and the coverage gate result
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && matrix.rid == 'linux-x64' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-reports-${{ matrix.rid }}
+          path: |
+            artifacts/snapshots.md
+            artifacts/coverage-gate.md
+            artifacts/coverage-gate.json
+            artifacts/changed.txt
+          if-no-files-found: ignore
+          retention-days: 14
       # One artifact of the folder of the run: TRX files of both attempts, crash and hang dumps (*.dmp), outcomes.json and flaky.md.
       - name: Upload the test results (TRX, dumps, outcomes)
         if: always()
@@ -391,6 +458,18 @@ jobs:
           git diff --exit-code -- docs/backlog/STATUS.md docs/backlog/index.json
       - name: Validate the corpus manifests
         run: dotnet run --project tools/corpus -c Release -- validate
+      # T05.01.06: registry, generated descriptor files, spec code tables and raise sites agree, and no code that the
+      # default branch has is removed (compared with its registry; skipped when it has none yet).
+      - name: Validate the diagnostic code registry
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          previous="$RUNNER_TEMP/registry.main.json"
+          if git fetch --quiet --depth=1 origin "$DEFAULT_BRANCH" && git show FETCH_HEAD:eng/diagnostics/registry.json > "$previous" 2>/dev/null; then
+            dotnet run tools/CodeRegistry/CodeRegistry.cs -- validate --previous "$previous"
+          else
+            dotnet run tools/CodeRegistry/CodeRegistry.cs -- validate
+          fi
 
   # Generated files must equal a regeneration from their inputs.
   generated:

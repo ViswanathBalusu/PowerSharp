@@ -69,6 +69,8 @@ Namespace `PowerSharp.Testing`, project `tests/PowerSharp.TestUtilities` (spec 3
 | `TestRandom` | seeded random source; `Create()` and `CreateWithSeed(int)` |
 | `TestTempDirectory` | a temporary folder deleted on `Dispose` (use in `using`) |
 | `TestStreams` | stream wrappers for failure cases: non-seekable, slow reads, failing after N bytes, length changes |
+| `Diagnostics/RecordingDiagnosticsSink` | an `IDiagnosticsSink` that records and asserts exact codes (`AssertCodes`, `AssertCodesInAnyOrder`), counts (`AssertCount`), absence (`AssertNone(severity)`), severities, locations (`AssertLocation`, `AssertPart`) and template arguments; failures list everything recorded |
+| `Diagnostics/StrictDiagnosticsScope` | strict mode: `using var strict = sink.Strict(allowedCodes)` fails the test at the end of the scope on an unexpected warning or error; `StrictDiagnosticsScope.Run` keeps the body's own exception |
 | `TestTimeouts` | `Default` (10 s) and `Slow` (4 min) for `[Timeout]` |
 | `TestGlobalization` | `IsInvariant` and `RequireCultureData()` |
 | `Builders/ZipBuilder` | builds ZIP containers with controlled entries, layout and corrupt parts |
