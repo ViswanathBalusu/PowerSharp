@@ -243,7 +243,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.07.03 — Core subset in PowerSharp.Primitives
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T12.07.02
 - Spec: FR-LYT-100, FR-LYT-101
@@ -253,7 +253,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.07.04 — Full property set in PowerSharp.Text
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.07.02
 - Spec: FR-LYT-101
