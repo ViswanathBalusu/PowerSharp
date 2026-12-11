@@ -366,7 +366,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.04.03 — Directory entries and tree traversal
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T06.04.02
 - Spec: FR-PKG-333..336, FR-PKG-341
