@@ -152,6 +152,19 @@ PowerSharp.Spreadsheet.DateSerial
 PowerSharp.Spreadsheet.DateSystem
 PowerSharp.Spreadsheet.DateSystem.Excel1900 = 0 -> PowerSharp.Spreadsheet.DateSystem
 PowerSharp.Spreadsheet.DateSystem.Excel1904 = 1 -> PowerSharp.Spreadsheet.DateSystem
+PowerSharp.Spreadsheet.FormattedValue
+PowerSharp.Spreadsheet.FormattedValue.Color.get -> PowerSharp.Spreadsheet.NumberFormatColor?
+PowerSharp.Spreadsheet.FormattedValue.Color.init -> void
+PowerSharp.Spreadsheet.FormattedValue.Deconstruct(out string! Text, out PowerSharp.Spreadsheet.NumberFormatColor? Color, out bool IsNumber, out bool Overflow) -> void
+PowerSharp.Spreadsheet.FormattedValue.Equals(PowerSharp.Spreadsheet.FormattedValue other) -> bool
+PowerSharp.Spreadsheet.FormattedValue.FormattedValue() -> void
+PowerSharp.Spreadsheet.FormattedValue.FormattedValue(string! Text, PowerSharp.Spreadsheet.NumberFormatColor? Color, bool IsNumber, bool Overflow) -> void
+PowerSharp.Spreadsheet.FormattedValue.IsNumber.get -> bool
+PowerSharp.Spreadsheet.FormattedValue.IsNumber.init -> void
+PowerSharp.Spreadsheet.FormattedValue.Overflow.get -> bool
+PowerSharp.Spreadsheet.FormattedValue.Overflow.init -> void
+PowerSharp.Spreadsheet.FormattedValue.Text.get -> string!
+PowerSharp.Spreadsheet.FormattedValue.Text.init -> void
 PowerSharp.Spreadsheet.GeneralFormatMode
 PowerSharp.Spreadsheet.GeneralFormatMode.Cell = 1 -> PowerSharp.Spreadsheet.GeneralFormatMode
 PowerSharp.Spreadsheet.GeneralFormatMode.Chart = 0 -> PowerSharp.Spreadsheet.GeneralFormatMode
@@ -163,12 +176,42 @@ PowerSharp.Spreadsheet.NumberFormatCode.IsPercent.get -> bool
 PowerSharp.Spreadsheet.NumberFormatCode.IsText.get -> bool
 PowerSharp.Spreadsheet.NumberFormatCode.Sections.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.NumberFormatSection!>!
 PowerSharp.Spreadsheet.NumberFormatCode.Text.get -> string!
+PowerSharp.Spreadsheet.NumberFormatColor
+PowerSharp.Spreadsheet.NumberFormatColor.Deconstruct(out int Number) -> void
+PowerSharp.Spreadsheet.NumberFormatColor.Equals(PowerSharp.Spreadsheet.NumberFormatColor other) -> bool
+PowerSharp.Spreadsheet.NumberFormatColor.GetRgb(System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Colors.Rgb24>? indexedColors = null) -> PowerSharp.Primitives.Colors.Rgb24
+PowerSharp.Spreadsheet.NumberFormatColor.Name.get -> string?
+PowerSharp.Spreadsheet.NumberFormatColor.Number.get -> int
+PowerSharp.Spreadsheet.NumberFormatColor.Number.init -> void
+PowerSharp.Spreadsheet.NumberFormatColor.NumberFormatColor() -> void
+PowerSharp.Spreadsheet.NumberFormatColor.NumberFormatColor(int Number) -> void
+PowerSharp.Spreadsheet.NumberFormatContext
+PowerSharp.Spreadsheet.NumberFormatContext.<Clone>$() -> PowerSharp.Spreadsheet.NumberFormatContext!
+PowerSharp.Spreadsheet.NumberFormatContext.Culture.get -> PowerSharp.Spreadsheet.NumberFormatCulture!
+PowerSharp.Spreadsheet.NumberFormatContext.Culture.init -> void
+PowerSharp.Spreadsheet.NumberFormatContext.DateSystem.get -> PowerSharp.Spreadsheet.DateSystem
+PowerSharp.Spreadsheet.NumberFormatContext.DateSystem.init -> void
+PowerSharp.Spreadsheet.NumberFormatContext.Deconstruct(out PowerSharp.Spreadsheet.NumberFormatCulture! Culture, out PowerSharp.Spreadsheet.DateSystem DateSystem, out PowerSharp.Spreadsheet.GeneralFormatMode GeneralMode) -> void
+PowerSharp.Spreadsheet.NumberFormatContext.Equals(PowerSharp.Spreadsheet.NumberFormatContext? other) -> bool
+PowerSharp.Spreadsheet.NumberFormatContext.GeneralMode.get -> PowerSharp.Spreadsheet.GeneralFormatMode
+PowerSharp.Spreadsheet.NumberFormatContext.GeneralMode.init -> void
+PowerSharp.Spreadsheet.NumberFormatContext.NumberFormatContext() -> void
+PowerSharp.Spreadsheet.NumberFormatContext.NumberFormatContext(PowerSharp.Spreadsheet.NumberFormatCulture! Culture, PowerSharp.Spreadsheet.DateSystem DateSystem = PowerSharp.Spreadsheet.DateSystem.Excel1900, PowerSharp.Spreadsheet.GeneralFormatMode GeneralMode = PowerSharp.Spreadsheet.GeneralFormatMode.Chart) -> void
+PowerSharp.Spreadsheet.NumberFormatCulture
+PowerSharp.Spreadsheet.NumberFormatCulture.<Clone>$() -> PowerSharp.Spreadsheet.NumberFormatCulture!
+PowerSharp.Spreadsheet.NumberFormatCulture.DecimalSeparator.get -> string!
+PowerSharp.Spreadsheet.NumberFormatCulture.DecimalSeparator.init -> void
+PowerSharp.Spreadsheet.NumberFormatCulture.Equals(PowerSharp.Spreadsheet.NumberFormatCulture? other) -> bool
+PowerSharp.Spreadsheet.NumberFormatCulture.GroupSeparator.get -> string!
+PowerSharp.Spreadsheet.NumberFormatCulture.GroupSeparator.init -> void
+PowerSharp.Spreadsheet.NumberFormatCulture.NumberFormatCulture() -> void
 PowerSharp.Spreadsheet.NumberFormatSection
 PowerSharp.Spreadsheet.NumberFormatSection.ColorNumber.get -> int?
 PowerSharp.Spreadsheet.NumberFormatSection.HasCondition.get -> bool
 PowerSharp.Spreadsheet.NumberFormatSection.IsDateTime.get -> bool
 PowerSharp.Spreadsheet.NumberFormatSection.IsPercent.get -> bool
 PowerSharp.Spreadsheet.NumberFormatSection.Text.get -> string!
+PowerSharp.Spreadsheet.NumberFormatter
 PowerSharp.Spreadsheet.SerialDateParts
 PowerSharp.Spreadsheet.SerialDateParts.Day.get -> int
 PowerSharp.Spreadsheet.SerialDateParts.Day.init -> void
@@ -295,7 +338,15 @@ override PowerSharp.SaveOptions.Equals(object? obj) -> bool
 override PowerSharp.SaveOptions.GetHashCode() -> int
 override PowerSharp.SaveOptions.ToString() -> string!
 override PowerSharp.SaveOptions.Validate() -> void
+override PowerSharp.Spreadsheet.FormattedValue.GetHashCode() -> int
 override PowerSharp.Spreadsheet.NumberFormatCode.ToString() -> string!
+override PowerSharp.Spreadsheet.NumberFormatColor.GetHashCode() -> int
+override PowerSharp.Spreadsheet.NumberFormatContext.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.NumberFormatContext.GetHashCode() -> int
+override PowerSharp.Spreadsheet.NumberFormatContext.ToString() -> string!
+override PowerSharp.Spreadsheet.NumberFormatCulture.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.NumberFormatCulture.GetHashCode() -> int
+override PowerSharp.Spreadsheet.NumberFormatCulture.ToString() -> string!
 override PowerSharp.Spreadsheet.NumberFormatSection.ToString() -> string!
 override PowerSharp.Spreadsheet.SerialDateParts.GetHashCode() -> int
 override PowerSharp.Vba.VbaDocumentModule.DocumentModuleCookie.get -> int?
@@ -332,8 +383,23 @@ static PowerSharp.Spreadsheet.DateSerial.GetSerialLimit(PowerSharp.Spreadsheet.D
 static PowerSharp.Spreadsheet.DateSerial.TryGetParts(double serial, PowerSharp.Spreadsheet.DateSystem system, out PowerSharp.Spreadsheet.SerialDateParts parts) -> bool
 static PowerSharp.Spreadsheet.DateSerial.TryToDateOnly(double serial, PowerSharp.Spreadsheet.DateSystem system, out System.DateOnly value) -> bool
 static PowerSharp.Spreadsheet.DateSerial.TryToDateTime(double serial, PowerSharp.Spreadsheet.DateSystem system, out System.DateTime value) -> bool
+static PowerSharp.Spreadsheet.FormattedValue.operator !=(PowerSharp.Spreadsheet.FormattedValue left, PowerSharp.Spreadsheet.FormattedValue right) -> bool
+static PowerSharp.Spreadsheet.FormattedValue.operator ==(PowerSharp.Spreadsheet.FormattedValue left, PowerSharp.Spreadsheet.FormattedValue right) -> bool
 static PowerSharp.Spreadsheet.NumberFormatCode.General.get -> PowerSharp.Spreadsheet.NumberFormatCode!
 static PowerSharp.Spreadsheet.NumberFormatCode.Parse(string! code) -> PowerSharp.Spreadsheet.NumberFormatCode!
+static PowerSharp.Spreadsheet.NumberFormatColor.operator !=(PowerSharp.Spreadsheet.NumberFormatColor left, PowerSharp.Spreadsheet.NumberFormatColor right) -> bool
+static PowerSharp.Spreadsheet.NumberFormatColor.operator ==(PowerSharp.Spreadsheet.NumberFormatColor left, PowerSharp.Spreadsheet.NumberFormatColor right) -> bool
+static PowerSharp.Spreadsheet.NumberFormatContext.Default.get -> PowerSharp.Spreadsheet.NumberFormatContext!
+static PowerSharp.Spreadsheet.NumberFormatContext.operator !=(PowerSharp.Spreadsheet.NumberFormatContext? left, PowerSharp.Spreadsheet.NumberFormatContext? right) -> bool
+static PowerSharp.Spreadsheet.NumberFormatContext.operator ==(PowerSharp.Spreadsheet.NumberFormatContext? left, PowerSharp.Spreadsheet.NumberFormatContext? right) -> bool
+static PowerSharp.Spreadsheet.NumberFormatCulture.Invariant.get -> PowerSharp.Spreadsheet.NumberFormatCulture!
+static PowerSharp.Spreadsheet.NumberFormatCulture.operator !=(PowerSharp.Spreadsheet.NumberFormatCulture? left, PowerSharp.Spreadsheet.NumberFormatCulture? right) -> bool
+static PowerSharp.Spreadsheet.NumberFormatCulture.operator ==(PowerSharp.Spreadsheet.NumberFormatCulture? left, PowerSharp.Spreadsheet.NumberFormatCulture? right) -> bool
+static PowerSharp.Spreadsheet.NumberFormatter.Format(double value, PowerSharp.Spreadsheet.NumberFormatCode! code, PowerSharp.Spreadsheet.NumberFormatContext! context) -> PowerSharp.Spreadsheet.FormattedValue
+static PowerSharp.Spreadsheet.NumberFormatter.TryFormat(System.ReadOnlySpan<char> text, PowerSharp.Spreadsheet.NumberFormatCode! code, PowerSharp.Spreadsheet.NumberFormatContext! context, System.Span<char> destination, out int charsWritten) -> bool
+static PowerSharp.Spreadsheet.NumberFormatter.TryFormat(System.ReadOnlySpan<char> text, PowerSharp.Spreadsheet.NumberFormatCode! code, PowerSharp.Spreadsheet.NumberFormatContext! context, System.Span<char> destination, out int charsWritten, out PowerSharp.Spreadsheet.NumberFormatColor? color) -> bool
+static PowerSharp.Spreadsheet.NumberFormatter.TryFormat(double value, PowerSharp.Spreadsheet.NumberFormatCode! code, PowerSharp.Spreadsheet.NumberFormatContext! context, System.Span<char> destination, out int charsWritten) -> bool
+static PowerSharp.Spreadsheet.NumberFormatter.TryFormat(double value, PowerSharp.Spreadsheet.NumberFormatCode! code, PowerSharp.Spreadsheet.NumberFormatContext! context, System.Span<char> destination, out int charsWritten, out PowerSharp.Spreadsheet.NumberFormatColor? color, out bool overflow) -> bool
 static PowerSharp.Spreadsheet.SerialDateParts.operator !=(PowerSharp.Spreadsheet.SerialDateParts left, PowerSharp.Spreadsheet.SerialDateParts right) -> bool
 static PowerSharp.Spreadsheet.SerialDateParts.operator ==(PowerSharp.Spreadsheet.SerialDateParts left, PowerSharp.Spreadsheet.SerialDateParts right) -> bool
 virtual PowerSharp.Vba.VbaModule.DocumentModuleCookie.get -> int?
@@ -344,5 +410,9 @@ virtual PowerSharp.Vba.VbaModule.DocumentModuleCookie.get -> int?
 ~override PowerSharp.PreservedNamespace.ToString() -> string
 ~override PowerSharp.PreservedRelationshipReference.Equals(object obj) -> bool
 ~override PowerSharp.PreservedRelationshipReference.ToString() -> string
+~override PowerSharp.Spreadsheet.FormattedValue.Equals(object obj) -> bool
+~override PowerSharp.Spreadsheet.FormattedValue.ToString() -> string
+~override PowerSharp.Spreadsheet.NumberFormatColor.Equals(object obj) -> bool
+~override PowerSharp.Spreadsheet.NumberFormatColor.ToString() -> string
 ~override PowerSharp.Spreadsheet.SerialDateParts.Equals(object obj) -> bool
 ~override PowerSharp.Spreadsheet.SerialDateParts.ToString() -> string

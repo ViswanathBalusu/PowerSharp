@@ -338,21 +338,12 @@ public sealed class RoundingAndGeneralTests
     [Requirement("FR-CHM-367")]
     public void RoundingPairsOfTheCorpus_GiveTheTextOfExcel()
     {
-        // The rounding.tsv pairs use only 0, 0.0.., #,##0 and a percent sign. FixedText stands in for the numeric sections of T16.24.03.
+        // The rounding.tsv pairs run through the numeric sections of NumberFormatter (T16.24.03).
         int run = 0;
         foreach (FormatPair pair in FormatPairs.LoadAll().Where(p => p.Category == "rounding"))
         {
-            System.Text.RegularExpressions.Match match = System.Text.RegularExpressions.Regex.Match(pair.Code, @"^(?<int>#,##0|0)(?:\.(?<frac>0+))?(?<pct>%)?$", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(5));
-            Assert.IsTrue(match.Success, "unexpected code in " + pair.Name);
-            int decimals = match.Groups["frac"].Length;
-            bool percent = match.Groups["pct"].Success;
-            var digits = DecimalDigits.FromDouble(pair.Value.Number);
-            if (percent)
-            {
-                digits = digits.ScaleByPowerOfTen(2);
-            }
-
-            string text = FixedText(digits.RoundToDecimals(decimals), decimals, match.Groups["int"].Value.Length > 1) + (percent ? "%" : string.Empty);
+            var context = new NumberFormatContext(NumberFormatCulture.Invariant, pair.DateSystem);
+            string text = NumberFormatter.Format(pair.Value.Number, NumberFormatCode.Parse(pair.Code), context).Text;
 
             Assert.AreEqual(pair.Expected, text, pair.Name);
             run++;
