@@ -27,7 +27,7 @@ namespace PowerSharp.Equations;
 /// <see cref="SetContent(MathContent)"/> drops the verbatim XML, because the content is then authoritative.
 /// </para>
 /// </remarks>
-public sealed class MathItem : InlineItem
+public sealed partial class MathItem : InlineItem
 {
     /// <summary>The namespace of the <c>a14:m</c> element.</summary>
     internal const string ElementNamespace = "http://schemas.microsoft.com/office/drawing/2010/main";

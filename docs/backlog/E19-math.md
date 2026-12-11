@@ -335,9 +335,9 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.05.05 — Editing structures and items
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: todo
 - Estimate: M
-- Depends on: T19.05.01
+- Depends on: T19.05.01, T11.11.01
 - Spec: FR-MTH-070..076
 - Files: src/PowerSharp/Equations/Structures/MathMatrix.Editing.cs, src/PowerSharp/Equations/MathZone.Editing.cs, src/PowerSharp/Equations/MathItemFormatting.cs, src/PowerSharp/RichText/Paragraph.Math.cs
 - Done when: Matrix row and column insertion and removal with column alignment ranges, `Delimit`, delimiter and equation-array argument editing, `Join`, `SetContent`, `ApplyFormat` and paragraph insertion of inline and display math behave as specified.

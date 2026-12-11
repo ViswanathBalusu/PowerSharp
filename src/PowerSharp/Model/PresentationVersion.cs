@@ -100,6 +100,10 @@ internal sealed class PresentationVersion
 {
     private long _current;
 
+    // The number of open change batches and whether a mutation was swallowed by them (see ChangeBatch). Only the writer reads or writes them.
+    private int _batchDepth;
+    private bool _batchChanged;
+
     // The detector of concurrent mutation (FR-ARC-071); null when it is off, which is the Release default.
     private MutationGuard? _guard = MutationGuard.CreateDefault();
 
@@ -191,9 +195,39 @@ internal sealed class PresentationVersion
         // mutators already hold a scope that began before they changed their storage; the guard counts nested scopes of the
         // same thread.
         using var mutation = MutationScope.Begin(this);
+        if (_batchDepth > 0)
+        {
+            // Inside a change batch the mutation is part of the one change that the batch records when it ends.
+            _batchChanged = true;
+            return Current;
+        }
+
         long version = Interlocked.Increment(ref _current);
         Action<PresentationChange>? observers = Changed;
         observers?.Invoke(new PresentationChange(version, kind, scope, node, index, previousIndex, previous, removed));
         return version;
+    }
+
+    /// <summary>Opens a change batch: until <see cref="EndBatch"/>, mutations of this presentation change the model but are not recorded one by one.</summary>
+    internal void BeginBatch()
+    {
+        _batchDepth++;
+    }
+
+    /// <summary>
+    /// Closes a change batch. When the outermost batch closes and a mutation happened inside it, records one
+    /// <see cref="ChangeKind.Property"/> change of <paramref name="scope"/> (the version increases once and observers see one
+    /// change of the content of <paramref name="scope"/>).
+    /// </summary>
+    /// <param name="scope">The node whose content the batch changed.</param>
+    internal void EndBatch(ModelNode scope)
+    {
+        if (--_batchDepth > 0 || !_batchChanged)
+        {
+            return;
+        }
+
+        _batchChanged = false;
+        _ = Record(ChangeKind.Property, scope, scope);
     }
 }
