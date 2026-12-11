@@ -138,7 +138,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.02.01 — Machine-readable allow-list and schema
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: none
 - Spec: FR-PLT-004, FR-PLT-007, FR-PLT-009
@@ -148,7 +148,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.02.02 — Runtime closure reader for project.assets.json
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T02.02.01
 - Spec: FR-PLT-005, TR-PLT-001
@@ -158,7 +158,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.02.03 — Scope rules, findings and closure report
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T02.02.02
 - Spec: FR-PLT-001, FR-PLT-002, FR-PLT-007, TR-PLT-002
@@ -168,7 +168,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.02.04 — Framework reference audit
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: XS
 - Depends on: T02.02.03
 - Spec: FR-PLT-006
@@ -178,7 +178,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.02.05 — License expression check
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T02.02.03
 - Spec: FR-PLT-008

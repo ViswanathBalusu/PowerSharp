@@ -35,7 +35,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.01.01 — Create the solution and library projects
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T02.01.02
 - Spec: IR-ARC-001
@@ -45,7 +45,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.01.02 — Project references per layer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.01.01
 - Spec: IR-ARC-001
