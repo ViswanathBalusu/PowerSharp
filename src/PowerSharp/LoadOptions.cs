@@ -4,6 +4,7 @@ using System;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Fonts;
 using PowerSharp.Vba;
 
 namespace PowerSharp;
@@ -71,9 +72,17 @@ public sealed record LoadOptions : OptionsBase
     /// </summary>
     public SourceAccess SourceAccess { get; init; } = SourceAccess.KeepOpen;
 
+    /// <summary>
+    /// Gets the font settings of the load: the font sources, the substitution and fallback rules and the default fonts that layout
+    /// and rendering use for the loaded presentation (spec 12 section 3.3, FR-LYT-401, spec 07 section 3.4). The default is
+    /// <see cref="FontOptions.Default"/>. The record is plain data of <c>PowerSharp.Primitives</c>; the font provider is built from
+    /// it by <c>PowerSharp.Text</c>.
+    /// </summary>
+    public FontOptions Fonts { get; init; } = FontOptions.Default;
+
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
-    /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/> or <see cref="Blobs"/> is <see langword="null"/>, <see cref="Format"/> is not a
+    /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/>, <see cref="Blobs"/> or <see cref="Fonts"/> is <see langword="null"/>, <see cref="Format"/> is not a
     /// native document format, <see cref="SourceAccess"/> is not a member of the enumeration, or a composed options value is
     /// invalid; for <see cref="Diagnostics"/> the <see cref="ArgumentException.ParamName"/> is <c>Diagnostics</c>.
     /// </exception>
@@ -108,6 +117,16 @@ public sealed record LoadOptions : OptionsBase
         if (!Enum.IsDefined(SourceAccess))
         {
             ThrowInvalid(nameof(SourceAccess), FormattableString.Invariant($"The source access must be KeepOpen, CopyToTemp or LoadIntoMemory, but is {(int)SourceAccess}."));
+        }
+
+        RequireNotNull(Fonts, nameof(Fonts));
+        try
+        {
+            Fonts.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Fonts), "Fonts is invalid: " + exception.Message);
         }
 
         RequireNotNull(Vba, nameof(Vba));

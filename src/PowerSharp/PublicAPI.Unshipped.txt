@@ -5475,3 +5475,5 @@ static PowerSharp.Formats.Odf.OdpLoadOptions.operator !=(PowerSharp.Formats.Odf.
 static PowerSharp.Formats.Odf.OdpLoadOptions.operator ==(PowerSharp.Formats.Odf.OdpLoadOptions? left, PowerSharp.Formats.Odf.OdpLoadOptions? right) -> bool
 static PowerSharp.Formats.Odf.OdpSaveOptions.operator !=(PowerSharp.Formats.Odf.OdpSaveOptions? left, PowerSharp.Formats.Odf.OdpSaveOptions? right) -> bool
 static PowerSharp.Formats.Odf.OdpSaveOptions.operator ==(PowerSharp.Formats.Odf.OdpSaveOptions? left, PowerSharp.Formats.Odf.OdpSaveOptions? right) -> bool
+PowerSharp.LoadOptions.Fonts.get -> PowerSharp.Primitives.Fonts.FontOptions!
+PowerSharp.LoadOptions.Fonts.init -> void

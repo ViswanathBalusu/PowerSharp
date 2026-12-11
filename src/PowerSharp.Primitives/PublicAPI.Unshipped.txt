@@ -2817,3 +2817,93 @@ static PowerSharp.Primitives.Resources.ResourceOutcome.operator ==(PowerSharp.Pr
 static PowerSharp.Primitives.Resources.ResourceReference.operator !=(PowerSharp.Primitives.Resources.ResourceReference? left, PowerSharp.Primitives.Resources.ResourceReference? right) -> bool
 static PowerSharp.Primitives.Resources.ResourceReference.operator ==(PowerSharp.Primitives.Resources.ResourceReference? left, PowerSharp.Primitives.Resources.ResourceReference? right) -> bool
 static PowerSharp.Primitives.Resources.ResourceResolvers.FileSystem(PowerSharp.Primitives.Resources.FileSystemResolverOptions! options) -> PowerSharp.Primitives.Resources.IResourceResolver!
+PowerSharp.Primitives.Fonts.FontFallbackRule
+PowerSharp.Primitives.Fonts.FontFallbackRule.<Clone>$() -> PowerSharp.Primitives.Fonts.FontFallbackRule!
+PowerSharp.Primitives.Fonts.FontFallbackRule.Deconstruct(out int FirstCodePoint, out int LastCodePoint, out System.Collections.Generic.IReadOnlyList<string!>! Families) -> void
+PowerSharp.Primitives.Fonts.FontFallbackRule.Equals(PowerSharp.Primitives.Fonts.FontFallbackRule? other) -> bool
+PowerSharp.Primitives.Fonts.FontFallbackRule.Families.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Primitives.Fonts.FontFallbackRule.Families.init -> void
+PowerSharp.Primitives.Fonts.FontFallbackRule.FirstCodePoint.get -> int
+PowerSharp.Primitives.Fonts.FontFallbackRule.FirstCodePoint.init -> void
+PowerSharp.Primitives.Fonts.FontFallbackRule.FontFallbackRule(int FirstCodePoint, int LastCodePoint, System.Collections.Generic.IReadOnlyList<string!>! Families) -> void
+PowerSharp.Primitives.Fonts.FontFallbackRule.LastCodePoint.get -> int
+PowerSharp.Primitives.Fonts.FontFallbackRule.LastCodePoint.init -> void
+PowerSharp.Primitives.Fonts.FontFallbackRule.Validate() -> void
+PowerSharp.Primitives.Fonts.FontOptions
+PowerSharp.Primitives.Fonts.FontOptions.<Clone>$() -> PowerSharp.Primitives.Fonts.FontOptions!
+PowerSharp.Primitives.Fonts.FontOptions.DefaultEastAsianFont.get -> string!
+PowerSharp.Primitives.Fonts.FontOptions.DefaultEastAsianFont.init -> void
+PowerSharp.Primitives.Fonts.FontOptions.DefaultHanScript.get -> string!
+PowerSharp.Primitives.Fonts.FontOptions.DefaultHanScript.init -> void
+PowerSharp.Primitives.Fonts.FontOptions.DefaultRegularFont.get -> string!
+PowerSharp.Primitives.Fonts.FontOptions.DefaultRegularFont.init -> void
+PowerSharp.Primitives.Fonts.FontOptions.DefaultSymbolFont.get -> string!
+PowerSharp.Primitives.Fonts.FontOptions.DefaultSymbolFont.init -> void
+PowerSharp.Primitives.Fonts.FontOptions.Equals(PowerSharp.Primitives.Fonts.FontOptions? other) -> bool
+PowerSharp.Primitives.Fonts.FontOptions.FallbackRules.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Fonts.FontFallbackRule!>!
+PowerSharp.Primitives.Fonts.FontOptions.FallbackRules.init -> void
+PowerSharp.Primitives.Fonts.FontOptions.FontOptions() -> void
+PowerSharp.Primitives.Fonts.FontOptions.MathFallbackFonts.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Primitives.Fonts.FontOptions.MathFallbackFonts.init -> void
+PowerSharp.Primitives.Fonts.FontOptions.Sources.get -> PowerSharp.Primitives.Fonts.FontSources!
+PowerSharp.Primitives.Fonts.FontOptions.Sources.init -> void
+PowerSharp.Primitives.Fonts.FontOptions.SubstitutionRules.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Fonts.FontSubstitutionRule!>!
+PowerSharp.Primitives.Fonts.FontOptions.SubstitutionRules.init -> void
+PowerSharp.Primitives.Fonts.FontOptions.UseBuiltInFallbacks.get -> bool
+PowerSharp.Primitives.Fonts.FontOptions.UseBuiltInFallbacks.init -> void
+PowerSharp.Primitives.Fonts.FontOptions.UseBuiltInSubstitutions.get -> bool
+PowerSharp.Primitives.Fonts.FontOptions.UseBuiltInSubstitutions.init -> void
+PowerSharp.Primitives.Fonts.FontOptions.Validate() -> void
+PowerSharp.Primitives.Fonts.FontSources
+PowerSharp.Primitives.Fonts.FontSources.<Clone>$() -> PowerSharp.Primitives.Fonts.FontSources!
+PowerSharp.Primitives.Fonts.FontSources.Equals(PowerSharp.Primitives.Fonts.FontSources? other) -> bool
+PowerSharp.Primitives.Fonts.FontSources.Files.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Primitives.Fonts.FontSources.Files.init -> void
+PowerSharp.Primitives.Fonts.FontSources.Folders.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Primitives.Fonts.FontSources.Folders.init -> void
+PowerSharp.Primitives.Fonts.FontSources.FontSources() -> void
+PowerSharp.Primitives.Fonts.FontSources.IncludeDocumentFonts.get -> bool
+PowerSharp.Primitives.Fonts.FontSources.IncludeDocumentFonts.init -> void
+PowerSharp.Primitives.Fonts.FontSources.IncludeSystemFonts.get -> bool
+PowerSharp.Primitives.Fonts.FontSources.IncludeSystemFonts.init -> void
+PowerSharp.Primitives.Fonts.FontSources.IndexCacheDirectory.get -> string?
+PowerSharp.Primitives.Fonts.FontSources.IndexCacheDirectory.init -> void
+PowerSharp.Primitives.Fonts.FontSources.MemoryFonts.get -> System.Collections.Generic.IReadOnlyList<System.ReadOnlyMemory<byte>>!
+PowerSharp.Primitives.Fonts.FontSources.MemoryFonts.init -> void
+PowerSharp.Primitives.Fonts.FontSources.PreferInstalledOverDocument.get -> bool
+PowerSharp.Primitives.Fonts.FontSources.PreferInstalledOverDocument.init -> void
+PowerSharp.Primitives.Fonts.FontSubstitutionCondition
+PowerSharp.Primitives.Fonts.FontSubstitutionCondition.Always = 1 -> PowerSharp.Primitives.Fonts.FontSubstitutionCondition
+PowerSharp.Primitives.Fonts.FontSubstitutionCondition.WhenMissing = 0 -> PowerSharp.Primitives.Fonts.FontSubstitutionCondition
+PowerSharp.Primitives.Fonts.FontSubstitutionRule
+PowerSharp.Primitives.Fonts.FontSubstitutionRule.<Clone>$() -> PowerSharp.Primitives.Fonts.FontSubstitutionRule!
+PowerSharp.Primitives.Fonts.FontSubstitutionRule.Condition.get -> PowerSharp.Primitives.Fonts.FontSubstitutionCondition
+PowerSharp.Primitives.Fonts.FontSubstitutionRule.Condition.init -> void
+PowerSharp.Primitives.Fonts.FontSubstitutionRule.Deconstruct(out string! SourceFamily, out string! TargetFamily, out PowerSharp.Primitives.Fonts.FontSubstitutionCondition Condition) -> void
+PowerSharp.Primitives.Fonts.FontSubstitutionRule.Equals(PowerSharp.Primitives.Fonts.FontSubstitutionRule? other) -> bool
+PowerSharp.Primitives.Fonts.FontSubstitutionRule.FontSubstitutionRule(string! SourceFamily, string! TargetFamily, PowerSharp.Primitives.Fonts.FontSubstitutionCondition Condition = PowerSharp.Primitives.Fonts.FontSubstitutionCondition.WhenMissing) -> void
+PowerSharp.Primitives.Fonts.FontSubstitutionRule.SourceFamily.get -> string!
+PowerSharp.Primitives.Fonts.FontSubstitutionRule.SourceFamily.init -> void
+PowerSharp.Primitives.Fonts.FontSubstitutionRule.TargetFamily.get -> string!
+PowerSharp.Primitives.Fonts.FontSubstitutionRule.TargetFamily.init -> void
+override PowerSharp.Primitives.Fonts.FontFallbackRule.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Fonts.FontFallbackRule.GetHashCode() -> int
+override PowerSharp.Primitives.Fonts.FontFallbackRule.ToString() -> string!
+override PowerSharp.Primitives.Fonts.FontOptions.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Fonts.FontOptions.GetHashCode() -> int
+override PowerSharp.Primitives.Fonts.FontOptions.ToString() -> string!
+override PowerSharp.Primitives.Fonts.FontSources.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Fonts.FontSources.GetHashCode() -> int
+override PowerSharp.Primitives.Fonts.FontSources.ToString() -> string!
+override PowerSharp.Primitives.Fonts.FontSubstitutionRule.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Fonts.FontSubstitutionRule.GetHashCode() -> int
+override PowerSharp.Primitives.Fonts.FontSubstitutionRule.ToString() -> string!
+static PowerSharp.Primitives.Fonts.FontFallbackRule.operator !=(PowerSharp.Primitives.Fonts.FontFallbackRule? left, PowerSharp.Primitives.Fonts.FontFallbackRule? right) -> bool
+static PowerSharp.Primitives.Fonts.FontFallbackRule.operator ==(PowerSharp.Primitives.Fonts.FontFallbackRule? left, PowerSharp.Primitives.Fonts.FontFallbackRule? right) -> bool
+static PowerSharp.Primitives.Fonts.FontOptions.Default.get -> PowerSharp.Primitives.Fonts.FontOptions!
+static PowerSharp.Primitives.Fonts.FontOptions.operator !=(PowerSharp.Primitives.Fonts.FontOptions? left, PowerSharp.Primitives.Fonts.FontOptions? right) -> bool
+static PowerSharp.Primitives.Fonts.FontOptions.operator ==(PowerSharp.Primitives.Fonts.FontOptions? left, PowerSharp.Primitives.Fonts.FontOptions? right) -> bool
+static PowerSharp.Primitives.Fonts.FontSources.operator !=(PowerSharp.Primitives.Fonts.FontSources? left, PowerSharp.Primitives.Fonts.FontSources? right) -> bool
+static PowerSharp.Primitives.Fonts.FontSources.operator ==(PowerSharp.Primitives.Fonts.FontSources? left, PowerSharp.Primitives.Fonts.FontSources? right) -> bool
+static PowerSharp.Primitives.Fonts.FontSubstitutionRule.operator !=(PowerSharp.Primitives.Fonts.FontSubstitutionRule? left, PowerSharp.Primitives.Fonts.FontSubstitutionRule? right) -> bool
+static PowerSharp.Primitives.Fonts.FontSubstitutionRule.operator ==(PowerSharp.Primitives.Fonts.FontSubstitutionRule? left, PowerSharp.Primitives.Fonts.FontSubstitutionRule? right) -> bool

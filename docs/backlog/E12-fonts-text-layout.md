@@ -131,7 +131,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.02.01 — Font sources, options and rule records
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-LYT-040, FR-LYT-401
