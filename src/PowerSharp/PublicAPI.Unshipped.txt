@@ -31,6 +31,7 @@ PowerSharp.EffectiveValue<T>.Equals(PowerSharp.EffectiveValue<T> other) -> bool
 PowerSharp.EffectiveValue<T>.Source.get -> PowerSharp.SourceLevel
 PowerSharp.EffectiveValue<T>.SourceNode.get -> PowerSharp.ModelNode?
 PowerSharp.EffectiveValue<T>.Value.get -> T
+PowerSharp.HandoutMaster
 PowerSharp.LoadOptions
 PowerSharp.LoadOptions.Equals(PowerSharp.LoadOptions? other) -> bool
 PowerSharp.LoadOptions.IdSeed.get -> System.Guid?
@@ -53,6 +54,15 @@ PowerSharp.ModelNode.HasPreserved.get -> bool
 PowerSharp.ModelNode.Parent.get -> PowerSharp.ModelNode?
 PowerSharp.ModelNode.Presentation.get -> PowerSharp.Presentation?
 PowerSharp.ModelNode.Preserved.get -> PowerSharp.PreservedContent!
+PowerSharp.NotesMaster
+PowerSharp.NotesSlide
+PowerSharp.PageKind
+PowerSharp.PageKind.HandoutMaster = 5 -> PowerSharp.PageKind
+PowerSharp.PageKind.Layout = 1 -> PowerSharp.PageKind
+PowerSharp.PageKind.Master = 2 -> PowerSharp.PageKind
+PowerSharp.PageKind.NotesMaster = 4 -> PowerSharp.PageKind
+PowerSharp.PageKind.NotesSlide = 3 -> PowerSharp.PageKind
+PowerSharp.PageKind.Slide = 0 -> PowerSharp.PageKind
 PowerSharp.Presentation
 PowerSharp.Presentation.Version.get -> long
 PowerSharp.PreservedAnchor
@@ -141,6 +151,13 @@ PowerSharp.SaveOptions.TimeProvider.get -> System.TimeProvider!
 PowerSharp.SaveOptions.TimeProvider.init -> void
 PowerSharp.SaveOptions.UpdateModifiedTime.get -> bool
 PowerSharp.SaveOptions.UpdateModifiedTime.init -> void
+PowerSharp.Slide
+PowerSharp.SlideBase
+PowerSharp.SlideBase.CreationId.get -> uint?
+PowerSharp.SlideBase.Name.get -> string?
+PowerSharp.SlideBase.Name.set -> void
+PowerSharp.SlideLayout
+PowerSharp.SlideMaster
 PowerSharp.SourceLevel
 PowerSharp.SourceLevel.BuiltInDefault = 9 -> PowerSharp.SourceLevel
 PowerSharp.SourceLevel.Declared = 0 -> PowerSharp.SourceLevel
@@ -314,6 +331,7 @@ PowerSharp.Vba.VbaRegisteredReference.LibId.set -> void
 PowerSharp.Vba.VbaRegisteredReference.MajorVersion.get -> uint
 PowerSharp.Vba.VbaRegisteredReference.MinorVersion.get -> uint
 PowerSharp.Vba.VbaStandardModule
+abstract PowerSharp.SlideBase.Kind.get -> PowerSharp.PageKind
 const PowerSharp.PreservedMceContext.FallbackChoice = -1 -> int
 const PowerSharp.PreservedMceContext.NoChoice = -2 -> int
 override PowerSharp.CreateOptions.<Clone>$() -> PowerSharp.CreateOptions!
@@ -327,11 +345,14 @@ override PowerSharp.EffectiveExplanationStep.ToString() -> string!
 override PowerSharp.EffectiveValue<T>.Equals(object? obj) -> bool
 override PowerSharp.EffectiveValue<T>.GetHashCode() -> int
 override PowerSharp.EffectiveValue<T>.ToString() -> string!
+override PowerSharp.HandoutMaster.Kind.get -> PowerSharp.PageKind
 override PowerSharp.LoadOptions.<Clone>$() -> PowerSharp.LoadOptions!
 override PowerSharp.LoadOptions.Equals(object? obj) -> bool
 override PowerSharp.LoadOptions.GetHashCode() -> int
 override PowerSharp.LoadOptions.ToString() -> string!
 override PowerSharp.LoadOptions.Validate() -> void
+override PowerSharp.NotesMaster.Kind.get -> PowerSharp.PageKind
+override PowerSharp.NotesSlide.Kind.get -> PowerSharp.PageKind
 override PowerSharp.PreservedAnchor.GetHashCode() -> int
 override PowerSharp.PreservedAnchor.ToString() -> string!
 override PowerSharp.PreservedNamespace.GetHashCode() -> int
@@ -342,6 +363,9 @@ override PowerSharp.SaveOptions.Equals(object? obj) -> bool
 override PowerSharp.SaveOptions.GetHashCode() -> int
 override PowerSharp.SaveOptions.ToString() -> string!
 override PowerSharp.SaveOptions.Validate() -> void
+override PowerSharp.Slide.Kind.get -> PowerSharp.PageKind
+override PowerSharp.SlideLayout.Kind.get -> PowerSharp.PageKind
+override PowerSharp.SlideMaster.Kind.get -> PowerSharp.PageKind
 override PowerSharp.Spreadsheet.FormattedValue.GetHashCode() -> int
 override PowerSharp.Spreadsheet.NumberFormatCode.ToString() -> string!
 override PowerSharp.Spreadsheet.NumberFormatColor.GetHashCode() -> int

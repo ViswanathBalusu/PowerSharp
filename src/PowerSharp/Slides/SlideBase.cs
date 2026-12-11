@@ -1,0 +1,115 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+
+namespace PowerSharp;
+
+/// <summary>
+/// The common base of the six page kinds of a presentation: <see cref="Slide"/>, <see cref="SlideLayout"/>,
+/// <see cref="SlideMaster"/>, <see cref="NotesSlide"/>, <see cref="NotesMaster"/> and <see cref="HandoutMaster"/>
+/// (spec 07 sections 3.1 and 3.4, FR-DOM-005, IR-DOM-001). It holds the common slide data of a page (<c>p:cSld</c>)
+/// and its identity.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Pages are model nodes. Only the presentation's collections, its format readers and its importer create pages, and a
+/// page belongs to the presentation it was created for for its whole life (INV-DOM-1): it can be removed and inserted
+/// again in that presentation, but never attached to another one. Copying a page into another presentation goes through
+/// that presentation's importer (spec 07 section 6.7).
+/// </para>
+/// <para>
+/// Every setter that changes a value records one mutation, so <see cref="PowerSharp.Presentation.Version"/> increases by
+/// exactly one; assigning the current value changes nothing.
+/// </para>
+/// <para>
+/// The other members of a page listed in spec 07 section 3.4 are added by the epics that own their content: the shape
+/// tree <c>Shapes</c> (chapter 09, T09.01.02), the background (chapter 10, T10.01.08), <c>CustomData</c> (T07.05.07),
+/// the controls (chapter 15, T15.09.01), the <c>Hyperlinks</c> query (T07.07.04), <c>GetTitle</c> (FR-DOM-007, after the
+/// shape tree exists) and <c>GetEffectiveTheme</c> (chapter 08, T08.02.03).
+/// </para>
+/// </remarks>
+[ModelHierarchy]
+public abstract class SlideBase : ModelNode
+{
+    private string? _name;
+    private uint? _creationId;
+
+    /// <summary>Initializes a detached page that belongs to <paramref name="presentation"/>.</summary>
+    /// <param name="presentation">The presentation the page is created for; the page can only ever be attached to it.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
+    private protected SlideBase(Presentation presentation)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        HomePresentation = presentation;
+    }
+
+    /// <summary>Gets the kind of the page, which is also its sealed type.</summary>
+    public abstract PageKind Kind { get; }
+
+    /// <summary>
+    /// Gets or sets the name of the page (<c>p:cSld@name</c>), or <see langword="null"/> when the file declares none.
+    /// Names need not be unique (FR-DOM-032). An empty string is a declared, empty name and is kept as such.
+    /// </summary>
+    public string? Name
+    {
+        get => _name;
+        set
+        {
+            if (string.Equals(_name, value, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _name = value;
+            OnChanged(ChangeKind.Property);
+        }
+    }
+
+    /// <summary>
+    /// Gets the creation ID of the page (<c>p14:creationId</c>), or <see langword="null"/> when the page has none. A
+    /// loaded value round-trips unchanged; new pages and clones receive a fresh value from the presentation's
+    /// deterministic identifier service (FR-DOM-006, spec 07 section 6.10).
+    /// </summary>
+    public uint? CreationId
+    {
+        get => _creationId;
+        internal set
+        {
+            if (_creationId == value)
+            {
+                return;
+            }
+
+            _creationId = value;
+            OnChanged(ChangeKind.Property);
+        }
+    }
+
+    /// <summary>
+    /// Gets the presentation this page was created for. Unlike <see cref="ModelNode.Presentation"/>, which is
+    /// <see langword="null"/> while the page is detached, it never changes.
+    /// </summary>
+    internal Presentation HomePresentation { get; }
+
+    /// <inheritdoc/>
+    internal override string DiagnosticName => _name is null ? GetType().Name : GetType().Name + " '" + _name + "'";
+
+    /// <summary>
+    /// Checks that this page may be attached in <paramref name="target"/>: a page belongs only to the presentation it
+    /// was created for (decision D-150). The page collections, the single-page slots and the readers call this before
+    /// they attach a page; the ownership checks of <see cref="ModelNode"/> (one owner at a time) still apply after it.
+    /// </summary>
+    /// <param name="target">The presentation the page is about to join.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="target"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The page belongs to another presentation; the message names the importer.</exception>
+    internal void ThrowIfFromAnotherPresentation(Presentation target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        if (!ReferenceEquals(HomePresentation, target))
+        {
+            throw new InvalidOperationException(
+                "Cannot attach " + DiagnosticName + " to this presentation: it belongs to another presentation. "
+                + "Copy it with the target presentation's Importer instead.");
+        }
+    }
+}

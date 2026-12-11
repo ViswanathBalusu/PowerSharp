@@ -314,3 +314,33 @@ internal static class StyledTestChains
     public static readonly ResolutionChain<StyledTestNode, string?> Effect = ResolutionChain.Create<StyledTestNode, StyledTestNode, string?>(
         "effect", Levels, static (StyledTestNode node, out string? value) => node.TryGetEffect(out value), null);
 }
+
+/// <summary>
+/// A collection of pages owned directly by a presentation, in the shape the page collections of T07.01.02 take: a page is
+/// checked against its home presentation before it is attached (D-150).
+/// </summary>
+/// <typeparam name="TPage">The page kind.</typeparam>
+internal sealed class TestPageCollection<TPage> : ModelCollection<TPage>
+    where TPage : SlideBase
+{
+    private readonly Presentation _presentation;
+
+    public TestPageCollection(Presentation owner)
+        : base(owner)
+    {
+        _presentation = owner;
+    }
+
+    public TPage Add(TPage page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        page.ThrowIfFromAnotherPresentation(_presentation);
+        AttachLast(page);
+        return page;
+    }
+
+    public bool Remove(TPage page)
+    {
+        return DetachItem(page);
+    }
+}
