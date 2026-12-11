@@ -107,7 +107,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.02.01 — Scope stack and balance validation
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T03.01.05, T03.05.01
 - Spec: FR-DLS-010, FR-DLS-012
@@ -231,7 +231,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.03.03 — Flattening with Wang's formula
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T03.03.01
 - Spec: FR-DLS-024, NFR-DLS-003, TR-DLS-003
