@@ -473,7 +473,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.06.03 — IImageMaterializer contract and cache
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T03.06.02
 - Spec: FR-DLS-053
@@ -483,7 +483,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.06.04 — Pass-through eligibility
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.06.02
 - Spec: FR-DLS-054

@@ -1490,3 +1490,39 @@ virtual PowerSharp.Graphics.Images.Effects.ImageEffect.PrintMembers(System.Text.
 ~override PowerSharp.Graphics.Text.GlyphCluster.ToString() -> string
 ~override PowerSharp.Graphics.Text.SyntheticStyle.Equals(object obj) -> bool
 PowerSharp.Graphics.Building.DisplayListBuilder.ImportSubList(PowerSharp.Graphics.DisplayList! source) -> PowerSharp.Graphics.Resources.SubListId
+PowerSharp.Graphics.Images.IImageMaterializer
+PowerSharp.Graphics.Images.IImageMaterializer.Materialize(PowerSharp.Graphics.Images.ImageResource! image, PowerSharp.Graphics.Geometry.Size2I targetPixelSize, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Graphics.Images.MaterializedImage!
+PowerSharp.Graphics.Images.ImageResource.IsPassThroughEligible.get -> bool
+PowerSharp.Graphics.Images.ImageResource.IsPassThroughEligibleFor(PowerSharp.Graphics.Images.PassThroughFormats formats) -> bool
+PowerSharp.Graphics.Images.MaterializationCache
+PowerSharp.Graphics.Images.MaterializationCache.CapacityBytes.get -> long
+PowerSharp.Graphics.Images.MaterializationCache.Clear() -> void
+PowerSharp.Graphics.Images.MaterializationCache.Count.get -> int
+PowerSharp.Graphics.Images.MaterializationCache.Dispose() -> void
+PowerSharp.Graphics.Images.MaterializationCache.HitCount.get -> long
+PowerSharp.Graphics.Images.MaterializationCache.MaterializationCache(PowerSharp.Graphics.Images.IImageMaterializer! inner, long capacityBytes) -> void
+PowerSharp.Graphics.Images.MaterializationCache.Materialize(PowerSharp.Graphics.Images.ImageResource! image, PowerSharp.Graphics.Geometry.Size2I targetPixelSize, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Graphics.Images.MaterializedImage!
+PowerSharp.Graphics.Images.MaterializationCache.MissCount.get -> long
+PowerSharp.Graphics.Images.MaterializationCache.ResidentBytes.get -> long
+PowerSharp.Graphics.Images.MaterializedImage
+PowerSharp.Graphics.Images.MaterializedImage.ByteCount.get -> long
+PowerSharp.Graphics.Images.MaterializedImage.Dispose() -> void
+PowerSharp.Graphics.Images.MaterializedImage.IsDisposed.get -> bool
+PowerSharp.Graphics.Images.MaterializedImage.MaterializedImage(PowerSharp.Primitives.Limits.RentedBuffer<byte>! pixels, PowerSharp.Graphics.Geometry.Size2I size, int stride) -> void
+PowerSharp.Graphics.Images.MaterializedImage.Memory.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Graphics.Images.MaterializedImage.Pixels.get -> System.ReadOnlySpan<byte>
+PowerSharp.Graphics.Images.MaterializedImage.Size.get -> PowerSharp.Graphics.Geometry.Size2I
+PowerSharp.Graphics.Images.MaterializedImage.Stride.get -> int
+PowerSharp.Graphics.Images.PassThroughFormats
+PowerSharp.Graphics.Images.PassThroughFormats.AllNamedRaster = PowerSharp.Graphics.Images.PassThroughFormats.Png | PowerSharp.Graphics.Images.PassThroughFormats.Jpeg | PowerSharp.Graphics.Images.PassThroughFormats.Gif | PowerSharp.Graphics.Images.PassThroughFormats.Bmp | PowerSharp.Graphics.Images.PassThroughFormats.Tiff | PowerSharp.Graphics.Images.PassThroughFormats.WebP -> PowerSharp.Graphics.Images.PassThroughFormats
+PowerSharp.Graphics.Images.PassThroughFormats.Bmp = 8 -> PowerSharp.Graphics.Images.PassThroughFormats
+PowerSharp.Graphics.Images.PassThroughFormats.Gif = 4 -> PowerSharp.Graphics.Images.PassThroughFormats
+PowerSharp.Graphics.Images.PassThroughFormats.Jpeg = 2 -> PowerSharp.Graphics.Images.PassThroughFormats
+PowerSharp.Graphics.Images.PassThroughFormats.None = 0 -> PowerSharp.Graphics.Images.PassThroughFormats
+PowerSharp.Graphics.Images.PassThroughFormats.Png = 1 -> PowerSharp.Graphics.Images.PassThroughFormats
+PowerSharp.Graphics.Images.PassThroughFormats.Tiff = 16 -> PowerSharp.Graphics.Images.PassThroughFormats
+PowerSharp.Graphics.Images.PassThroughFormats.WebP = 32 -> PowerSharp.Graphics.Images.PassThroughFormats
+PowerSharp.Graphics.Images.PassThroughFormatsExtensions
+override PowerSharp.Graphics.Images.MaterializedImage.ToString() -> string!
+static PowerSharp.Graphics.Images.MaterializationCache.GetBucket(PowerSharp.Graphics.Images.ImageResource! image, PowerSharp.Graphics.Geometry.Size2I targetPixelSize) -> PowerSharp.Graphics.Geometry.Size2I
+static PowerSharp.Graphics.Images.PassThroughFormatsExtensions.Contains(this PowerSharp.Graphics.Images.PassThroughFormats formats, PowerSharp.Graphics.Images.ImageFormat format) -> bool

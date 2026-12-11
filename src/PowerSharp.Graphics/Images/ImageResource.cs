@@ -110,6 +110,42 @@ public sealed class ImageResource : IEquatable<ImageResource>
     /// <summary>Gets a value that tells whether the image is a vector image that carries a sub-list instead of pixels.</summary>
     public bool IsVector => VectorContent is not null;
 
+    /// <summary>
+    /// Gets a value that tells whether a backend may copy the encoded source into its output unchanged, as far as the image itself is
+    /// concerned (FR-DLS-054): the image has no effects, its crop is the whole image, it is a raster image, and its pixels need no
+    /// color conversion to sRGB. Whether the backend can embed the codec is a question for <see cref="IsPassThroughEligibleFor"/>.
+    /// </summary>
+    /// <remarks>
+    /// A color conversion is needed for <see cref="ImageColorSpace.Cmyk"/>, <see cref="ImageColorSpace.Lab"/> and
+    /// <see cref="ImageColorSpace.ProfiledRgb"/>; the color space of the resource decides, so an <see cref="ImageColorSpace.Srgb"/> or
+    /// <see cref="ImageColorSpace.Gray"/> image needs none even when <see cref="IccProfile"/> names a profile. A crop counts as the whole
+    /// image when it equals <c>(0, 0, 1, 1)</c> as a number, so a crop with a negative zero is the whole image. Every other crop, including one that
+    /// only adds padding, and every effect, including one that changes nothing, make the image ineligible.
+    /// </remarks>
+    public bool IsPassThroughEligible =>
+        !IsVector
+        && Effects.IsEmpty
+        && HasFullCrop
+        && !RequiresColorConversion;
+
+    /// <summary>
+    /// Tells whether a backend that embeds the given codecs unchanged may embed the encoded source: <see cref="IsPassThroughEligible"/>
+    /// is true and the format of the image is in the set (FR-DLS-054).
+    /// </summary>
+    /// <param name="formats">The codecs that the backend embeds unchanged.</param>
+    /// <returns>
+    /// <see langword="true"/> when the image is eligible and <paramref name="formats"/> holds <see cref="Format"/>; never for
+    /// <see cref="ImageFormat.Other"/> or a vector format, which no set holds.
+    /// </returns>
+    public bool IsPassThroughEligibleFor(PassThroughFormats formats)
+    {
+        return IsPassThroughEligible && formats.Contains(Format);
+    }
+
+    private bool HasFullCrop => Crop.X == 0f && Crop.Y == 0f && Crop.Width == 1f && Crop.Height == 1f;
+
+    private bool RequiresColorConversion => ColorSpace is ImageColorSpace.Cmyk or ImageColorSpace.Lab or ImageColorSpace.ProfiledRgb;
+
     /// <summary>Creates the resource of a raster image.</summary>
     /// <param name="source">The identity of the encoded bytes; not the default (all-zero) ID.</param>
     /// <param name="format">The container format; not <see cref="ImageFormat.Emf"/>, <see cref="ImageFormat.Wmf"/> or <see cref="ImageFormat.Svg"/>.</param>
