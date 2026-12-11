@@ -94,7 +94,8 @@
       "powersharp.provenance": {
         "type": "Project",
         "dependencies": {
-          "PowerSharp": "[0.1.0-dev, )"
+          "PowerSharp": "[0.1.0-dev, )",
+          "System.Formats.Cbor": "[11.0.1, )"
         }
       },
       "powersharp.rendering": {
@@ -112,6 +113,12 @@
           "PowerSharp.Graphics": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )"
         }
+      },
+      "System.Formats.Cbor": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "8trLF3kGan4H65o4+Rim1nRKZ7G8asrujlhzaJHtPBsbNYhgZH90c+UvimY7ctoMcXxnc/AjPzc0RB7qortkfA=="
       }
     }
   }
