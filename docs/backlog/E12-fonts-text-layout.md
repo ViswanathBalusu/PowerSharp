@@ -285,7 +285,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.03.02 — Bidi weak, neutral and implicit rules
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.03.01
 - Spec: FR-LYT-102

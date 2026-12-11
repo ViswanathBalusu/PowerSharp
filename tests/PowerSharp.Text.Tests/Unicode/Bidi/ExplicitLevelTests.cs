@@ -58,13 +58,13 @@ public sealed class ExplicitLevelTests
     }
 
     [TestMethod]
-    [DataRow("a" + Rle + "b" + Pdf + "c", BidiDirection.LeftToRight, new byte[] { 0, 0, 1, 0, 0 })]
-    [DataRow("a\u202Ab" + Pdf + "c", BidiDirection.RightToLeft, new byte[] { 1, 1, 2, 1, 1 })]
-    [DataRow("a" + Rle + Rle + "b" + Pdf + "c" + Pdf + "d", BidiDirection.LeftToRight, new byte[] { 0, 0, 1, 3, 1, 1, 0, 0 })]
-    [DataRow("a" + Rli + "b" + Lri + "c" + Pdi + "d" + Pdi + "e", BidiDirection.LeftToRight, new byte[] { 0, 0, 1, 1, 2, 1, 1, 0, 0 })]
+    [DataRow("a" + Rle + "b" + Pdf + "c", BidiDirection.LeftToRight, new byte[] { 0, 0, 2, 2, 0 })]
+    [DataRow("a\u202Ab" + Pdf + "c", BidiDirection.RightToLeft, new byte[] { 2, 2, 2, 2, 2 })]
+    [DataRow("a" + Rle + Rle + "b" + Pdf + "c" + Pdf + "d", BidiDirection.LeftToRight, new byte[] { 0, 0, 0, 4, 4, 2, 2, 0 })]
+    [DataRow("a" + Rli + "b" + Lri + "c" + Pdi + "d" + Pdi + "e", BidiDirection.LeftToRight, new byte[] { 0, 0, 2, 2, 2, 2, 2, 0, 0 })]
     [DataRow("a" + Rli + "\uD83D\uDE00" + Pdi, BidiDirection.LeftToRight, new byte[] { 0, 0, 1, 1, 0 })]
-    [DataRow(Rle + "a\u2029b", BidiDirection.LeftToRight, new byte[] { 0, 1, 0, 0 })]
-    public void Create_ExplicitFormattingCharacters_GiveTheExplicitLevels(string text, BidiDirection direction, byte[] expected)
+    [DataRow(Rle + "a\u2029b", BidiDirection.LeftToRight, new byte[] { 0, 2, 0, 0 })]
+    public void Create_ExplicitFormattingCharacters_GiveTheResolvedLevels(string text, BidiDirection direction, byte[] expected)
     {
         CollectionAssert.AreEqual(expected, BidiParagraph.Create(text, direction).Levels.ToArray());
     }
@@ -80,7 +80,7 @@ public sealed class ExplicitLevelTests
         var rightToLeft = BidiParagraph.Create("a" + high + "b" + low + Alef, BidiDirection.RightToLeft);
 
         Assert.AreEqual(1, auto.ParagraphLevel);
-        CollectionAssert.AreEqual(new byte[] { 1, 1, 1, 1, 1 }, rightToLeft.Levels.ToArray());
+        CollectionAssert.AreEqual(new byte[] { 2, 2, 2, 1, 1 }, rightToLeft.Levels.ToArray());
     }
 
     // Rules X1 to X8 on classes, in the notation of BidiTest.txt.
@@ -273,8 +273,9 @@ public sealed class ExplicitLevelTests
     {
         var paragraph = BidiParagraph.Create("ab" + Rle + "c", BidiDirection.LeftToRight, [new BidiEmbeddingRun(0, 2), new BidiEmbeddingRun(2, 2)]);
 
-        // The second run's own RLE nests in its virtual embedding: c is at level 3, and the virtual PDF of the second run pops it.
-        CollectionAssert.AreEqual(new byte[] { 1, 1, 1, 3 }, paragraph.Levels.ToArray());
+        // The second run's own RLE nests in its virtual embedding: c is at explicit level 3 (resolved 4), and the virtual PDF of the
+        // second run pops it. The removed RLE takes the level of the b before it.
+        CollectionAssert.AreEqual(new byte[] { 2, 2, 2, 4 }, paragraph.Levels.ToArray());
     }
 
     [TestMethod]
@@ -283,7 +284,7 @@ public sealed class ExplicitLevelTests
     {
         var paragraph = BidiParagraph.Create("\uD802\uDC00a", BidiDirection.LeftToRight, [new BidiEmbeddingRun(1, 2)]);
 
-        CollectionAssert.AreEqual(new byte[] { 0, 0, 1 }, paragraph.Levels.ToArray());
+        CollectionAssert.AreEqual(new byte[] { 1, 1, 2 }, paragraph.Levels.ToArray());
     }
 
     [TestMethod]
@@ -304,7 +305,7 @@ public sealed class ExplicitLevelTests
         Assert.ThrowsExactly<ArgumentException>(() => BidiParagraph.Create("abcd", BidiDirection.LeftToRight, [new BidiEmbeddingRun(0, 2), new BidiEmbeddingRun(1, 2)]));
     }
 
-    // The parts of the conformance files that the explicit rules decide. Full conformance is T12.03.03.
+    // The parts of the conformance files that the explicit rules decide. The resolved levels are checked in ResolutionTests.
     [TestMethod]
     [Requirement("FR-LYT-104")]
     public void BidiCharacterTest_ParagraphLevels_MatchEveryLine()
@@ -320,7 +321,7 @@ public sealed class ExplicitLevelTests
 
             string[] fields = line.Split(';');
             int[] codePoints = ParseCodePoints(fields[0]);
-            string text = ToText(codePoints, out int[] offsets);
+            string text = ToText(codePoints, out _);
             var direction = (BidiDirection)int.Parse(fields[1], CultureInfo.InvariantCulture);
             var paragraph = BidiParagraph.Create(text, direction);
             lines++;
@@ -333,7 +334,11 @@ public sealed class ExplicitLevelTests
 
             string[] resolved = fields[3].Split(' ', StringSplitOptions.RemoveEmptyEntries);
             UcdBidiClass[] classes = Array.ConvertAll(codePoints, UnicodeData.GetBidiClass);
-            byte[] explicitLevels = Array.ConvertAll(offsets, offset => paragraph.Levels[offset]);
+            int[] matches = new int[classes.Length];
+            var types = new UcdBidiClass[classes.Length];
+            byte[] explicitLevels = new byte[classes.Length];
+            ExplicitLevels.MatchIsolates(classes, matches);
+            ExplicitLevels.ResolveLevels(classes, matches, paragraph.ParagraphLevel, types, explicitLevels);
             string? failure = CheckResolvedLevels(classes, explicitLevels, paragraph.ParagraphLevel, resolved);
             if (failure is not null)
             {

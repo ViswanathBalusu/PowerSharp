@@ -25,12 +25,14 @@ internal readonly record struct BidiEmbeddingRun(int Start, int Length)
 /// U+2028). A paragraph separator inside the text still ends every embedding, override and isolate (rule X8) and takes the
 /// paragraph level. The paragraph level comes from the given direction, or from rules P2 and P3 for
 /// <see cref="BidiDirection.Auto"/>. Explicit embeddings, overrides and isolates are resolved by rules X1 to X8 with the maximum
-/// depth of 125; deeper ones are ignored as the overflow counters of UAX #9 say.
+/// depth of 125; deeper ones are ignored as the overflow counters of UAX #9 say. Rule X10 forms the isolating run sequences, and
+/// in each of them the weak types (W1 to W7), the paired brackets (BD16 and N0, with canonical equivalents), the neutral and
+/// isolate types (N1, N2) and the implicit levels (I1, I2) are resolved.
 /// </para>
 /// <para>
 /// A code point that is not valid UTF-16 (an unpaired surrogate) is treated as U+FFFD. Both code units of a surrogate pair get
-/// the level of their code point. The characters that rule X9 removes (embedding and override initiators, PDF and BN) get the
-/// level that section 5.2 of UAX #9 gives them when they are retained.
+/// the level of their code point. The characters that rule X9 removes (embedding and override initiators, PDF and BN) take the
+/// resolved level of the character before them, or the paragraph level at the start, so that they never split a run of one level.
 /// </para>
 /// </remarks>
 public sealed class BidiParagraph
@@ -44,10 +46,11 @@ public sealed class BidiParagraph
         EmbeddingOverflow = embeddingOverflow;
     }
 
-    /// <summary>Gets the embedding level of every UTF-16 code unit of the text.</summary>
+    /// <summary>Gets the resolved embedding level of every UTF-16 code unit of the text.</summary>
     /// <remarks>
-    /// These are the explicit levels of rules X1 to X8; the weak, neutral and implicit rules (W1 to I2) refine them in the next
-    /// step of the implementation.
+    /// These are the levels after rules I1 and I2, from 0 to 126, before the per-line rules: rule L1, which resets trailing white
+    /// space, segment and paragraph separators and isolate formatting characters to the paragraph level, applies to each line
+    /// after line breaking, together with the reordering of rule L2.
     /// </remarks>
     public ReadOnlySpan<byte> Levels => _levels;
 
@@ -97,14 +100,15 @@ public sealed class BidiParagraph
         // One entry per code point, plus a virtual RLE and PDF per right-to-left run.
         int capacity = text.Length + (2 * rightToLeftRuns.Length);
         UcdBidiClass[] classBuffer = ArrayPool<UcdBidiClass>.Shared.Rent(2 * capacity);
-        int[] indexBuffer = ArrayPool<int>.Shared.Rent(2 * capacity);
+        int[] indexBuffer = ArrayPool<int>.Shared.Rent(3 * capacity);
         byte[] levelBuffer = ArrayPool<byte>.Shared.Rent(capacity);
         try
         {
-            int count = Classify(text, rightToLeftRuns, classBuffer.AsSpan(0, capacity), indexBuffer.AsSpan(0, capacity));
+            int count = Classify(text, rightToLeftRuns, classBuffer.AsSpan(0, capacity), indexBuffer.AsSpan(0, capacity), indexBuffer.AsSpan(2 * capacity, capacity), out bool hasBrackets);
             ReadOnlySpan<UcdBidiClass> classes = classBuffer.AsSpan(0, count);
             ReadOnlySpan<int> offsets = indexBuffer.AsSpan(0, count);
             Span<int> matches = indexBuffer.AsSpan(capacity, count);
+            ReadOnlySpan<int> brackets = hasBrackets ? indexBuffer.AsSpan(2 * capacity, count) : [];
             Span<UcdBidiClass> types = classBuffer.AsSpan(capacity, count);
             Span<byte> levels = levelBuffer.AsSpan(0, count);
 
@@ -116,6 +120,7 @@ public sealed class BidiParagraph
                 _ => ExplicitLevels.GetFirstStrongLevel(classes, matches, 0, count),
             };
             bool overflow = ExplicitLevels.ResolveLevels(classes, matches, paragraphLevel, types, levels);
+            ImplicitLevels.Resolve(classes, brackets, matches, paragraphLevel, types, levels);
 
             byte[] result = new byte[text.Length];
             for (int i = 0; i < count; i++)
@@ -143,19 +148,24 @@ public sealed class BidiParagraph
         }
     }
 
-    /// <summary>Gets the Bidi_Class of every code point, with a virtual RLE before and PDF after every right-to-left run.</summary>
+    /// <summary>
+    /// Gets the Bidi_Class and the bracket value (<see cref="PairedBrackets.GetBracket"/>) of every code point, with a virtual RLE
+    /// before and PDF after every right-to-left run.
+    /// </summary>
     /// <returns>The number of entries; <paramref name="offsets"/> holds the UTF-16 index of each, -1 for the virtual ones.</returns>
-    private static int Classify(ReadOnlySpan<char> text, ReadOnlySpan<BidiEmbeddingRun> runs, Span<UcdBidiClass> classes, Span<int> offsets)
+    private static int Classify(ReadOnlySpan<char> text, ReadOnlySpan<BidiEmbeddingRun> runs, Span<UcdBidiClass> classes, Span<int> offsets, Span<int> brackets, out bool hasBrackets)
     {
         int count = 0;
         int run = 0;
         int runEnd = -1;
         int i = 0;
+        hasBrackets = false;
         while (i < text.Length)
         {
             if (runEnd >= 0 && i >= runEnd)
             {
                 classes[count] = UcdBidiClass.PopDirectionalFormat;
+                brackets[count] = 0;
                 offsets[count++] = -1;
                 runEnd = -1;
             }
@@ -166,6 +176,7 @@ public sealed class BidiParagraph
                 if (next.End > i)
                 {
                     classes[count] = UcdBidiClass.RightToLeftEmbedding;
+                    brackets[count] = 0;
                     offsets[count++] = -1;
                     runEnd = next.End;
                 }
@@ -179,7 +190,11 @@ public sealed class BidiParagraph
                 codePoint = rune.Value;
             }
 
-            classes[count] = UnicodeTables.GetBidiClass(codePoint);
+            UcdBidiClass bidiClass = UnicodeTables.GetBidiClass(codePoint);
+            int bracket = bidiClass == UcdBidiClass.OtherNeutral ? PairedBrackets.GetBracket(codePoint) : 0;
+            hasBrackets |= bracket != 0;
+            classes[count] = bidiClass;
+            brackets[count] = bracket;
             offsets[count++] = i;
             i += consumed;
         }
@@ -187,6 +202,7 @@ public sealed class BidiParagraph
         if (runEnd >= 0)
         {
             classes[count] = UcdBidiClass.PopDirectionalFormat;
+            brackets[count] = 0;
             offsets[count++] = -1;
         }
 
