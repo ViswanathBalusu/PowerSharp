@@ -1,0 +1,310 @@
+{
+  "schema": 1,
+  "title": "LaTeX math symbol table (T19.08.01, FR-MTH-111)",
+  "description": "Team-authored map of LaTeX math command names (without the backslash) to one Unicode code point each. The names are those of LaTeX itself (latex.ltx, latexsym, amsmath, amssymb) plus a few names of mathtools, stmaryrd and unicode-math that PowerPoint users type. Each code point was chosen from the Unicode Standard (UnicodeData.txt of the pinned UCD) and UTR #25, and is checked against the W3C XML entity definitions (through the named character references of the WHATWG HTML Living Standard, which are the W3C HTML MathML set) by tools/MathTablesGen. No table of any LaTeX package or of unicode-math was copied. Run `dotnet run tools/MathTablesGen/MathTablesGen.cs` to regenerate LatexSymbols.g.cs.",
+  "kinds": ["Greek", "Letter", "Ordinary", "Relation", "BinaryOperator", "Arrow", "LargeOperator", "Delimiter", "Punctuation", "Space"],
+  "packages": ["Latex", "Amssymb", "Extra"],
+  "entityExceptions": {
+    "epsilon": "TeX shows the lunate form; the entity is the curly form U+03B5 (the pair is swapped, as in TeX and unicode-math)",
+    "varepsilon": "TeX shows the curly form U+03B5; the entity varepsilon is the lunate form U+03F5",
+    "phi": "TeX shows the straight form U+03D5; the entity phi is U+03C6",
+    "varphi": "TeX shows the curly form U+03C6; the entity varphi is the straight form U+03D5",
+    "ast": "TeX draws the centred asterisk operator U+2217; the entity ast is the ASCII asterisk",
+    "star": "TeX draws the five-pointed outline star operator U+22C6; the entity star is the white star U+2606",
+    "circ": "TeX draws the ring operator U+2218; the entity circ is the spacing circumflex U+02C6",
+    "bullet": "TeX draws the bullet operator U+2219; the entity bullet is the text bullet U+2022",
+    "cdot": "TeX draws the dot operator U+22C5; the entity cdot is the Latin small c with dot above",
+    "oslash": "TeX draws the circled division slash U+2298; the entity oslash is the Latin small o with stroke",
+    "triangle": "TeX draws the large up triangle U+25B3; the entity triangle is the small U+25B5 (vartriangle)",
+    "iff": "The long double arrow U+27FA is used (amsmath); the entity iff is U+21D4",
+    "Diamond": "latexsym draws the white diamond U+25C7; the entity Diamond is the diamond operator U+22C4",
+    "asymp": "TeX draws the equivalent-to sign U+224D; the entity asymp is the almost-equal sign U+2248",
+    "barwedge": "amssymb draws the logical NAND sign U+22BC; the entity barwedge is the projective sign U+2305",
+    "boxbox": "stmaryrd draws the squared square U+29C8; the entity boxbox is the two joined squares U+29C9",
+    "centerdot": "amssymb draws a small centred square U+2B1D (as unicode-math does); the entity centerdot is the middle dot U+00B7",
+    "rightsquigarrow": "amssymb draws the squiggle arrow U+21DD; the entity rightsquigarrow is the wave arrow U+219D (rightwavearrow here)",
+    "heartsuit": "TeX draws the white heart U+2661; the entity heartsuit is the black heart U+2665",
+    "diamondsuit": "TeX draws the white diamond suit U+2662; the entity diamondsuit is the black one U+2666",
+    "blacksquare": "amssymb draws the full-size black square U+25A0; the entity blacksquare is the small U+25AA",
+    "blacktriangle": "amssymb draws the large black triangle U+25B2; the entity blacktriangle is the small U+25B4",
+    "blacktriangledown": "amssymb draws the large black triangle U+25BC; the entity is the small U+25BE",
+    "blacktriangleleft": "amssymb draws the large black triangle U+25C0; the entity is the small U+25C2",
+    "blacktriangleright": "amssymb draws the large black triangle U+25B6; the entity is the small U+25B8"
+  },
+  "groups": [
+    {
+      "id": "greek-lowercase", "kind": "Greek", "package": "Latex",
+      "symbols": {
+        "alpha": "03B1", "beta": "03B2", "gamma": "03B3", "delta": "03B4", "epsilon": "03F5", "varepsilon": "03B5",
+        "zeta": "03B6", "eta": "03B7", "theta": "03B8", "vartheta": "03D1", "iota": "03B9", "kappa": "03BA",
+        "lambda": "03BB", "mu": "03BC", "nu": "03BD", "xi": "03BE", "omicron": "03BF", "pi": "03C0",
+        "varpi": "03D6", "rho": "03C1", "varrho": "03F1", "sigma": "03C3", "varsigma": "03C2", "tau": "03C4",
+        "upsilon": "03C5", "phi": "03D5", "varphi": "03C6", "chi": "03C7", "psi": "03C8", "omega": "03C9"
+      }
+    },
+    {
+      "id": "greek-uppercase", "kind": "Greek", "package": "Latex",
+      "symbols": {
+        "Gamma": "0393", "Delta": "0394", "Theta": "0398", "Lambda": "039B", "Xi": "039E", "Pi": "03A0",
+        "Sigma": "03A3", "Upsilon": "03A5", "Phi": "03A6", "Psi": "03A8", "Omega": "03A9",
+        "Alpha": "0391", "Beta": "0392", "Epsilon": "0395", "Zeta": "0396", "Eta": "0397", "Iota": "0399",
+        "Kappa": "039A", "Mu": "039C", "Nu": "039D", "Omicron": "039F", "Rho": "03A1", "Tau": "03A4", "Chi": "03A7"
+      }
+    },
+    {
+      "id": "greek-amssymb", "kind": "Greek", "package": "Amssymb",
+      "symbols": { "digamma": "03DD", "varkappa": "03F0" }
+    },
+    {
+      "id": "letters-latex", "kind": "Letter", "package": "Latex",
+      "symbols": {
+        "aleph": "2135", "ell": "2113", "hbar": "210F", "wp": "2118", "Re": "211C", "Im": "2111",
+        "imath": "0131", "jmath": "0237"
+      }
+    },
+    {
+      "id": "letters-amssymb", "kind": "Letter", "package": "Amssymb",
+      "symbols": {
+        "beth": "2136", "gimel": "2137", "daleth": "2138", "Bbbk": "1D55C", "eth": "00F0", "mho": "2127",
+        "Finv": "2132", "Game": "2141"
+      },
+      "aliases": { "hslash": "hbar" }
+    },
+    {
+      "id": "ordinary-latex", "kind": "Ordinary", "package": "Latex",
+      "symbols": {
+        "infty": "221E", "nabla": "2207", "partial": "2202", "forall": "2200", "exists": "2203",
+        "emptyset": "2205", "neg": "00AC", "top": "22A4", "bot": "22A5", "angle": "2220", "surd": "221A",
+        "triangle": "25B3", "prime": "2032", "flat": "266D", "natural": "266E", "sharp": "266F",
+        "clubsuit": "2663", "diamondsuit": "2662", "heartsuit": "2661", "spadesuit": "2660",
+        "backslash": "005C", "S": "00A7", "P": "00B6", "copyright": "00A9", "pounds": "00A3", "degree": "00B0"
+      },
+      "aliases": { "lnot": "neg", "mathsterling": "pounds", "mathparagraph": "P", "mathsection": "S" }
+    },
+    {
+      "id": "ordinary-extra", "kind": "Ordinary", "package": "Extra",
+      "symbols": {
+        "Box": "25A1", "Diamond": "25C7", "increment": "2206", "QED": "220E", "cuberoot": "221B", "fourthroot": "221C",
+        "rightangle": "221F", "invamp": "214B", "diameter": "2300", "turnednot": "2310", "house": "2302",
+        "profline": "2312", "profsurf": "2313", "recorder": "2315", "viewdata": "2317",
+        "measuredrightangle": "22BE", "varlrtriangle": "22BF", "oblong": "25AF"
+      },
+      "aliases": { "bindnasrepma": "invamp" }
+    },
+    {
+      "id": "ordinary-amssymb", "kind": "Ordinary", "package": "Amssymb",
+      "symbols": {
+        "blacksquare": "25A0", "lozenge": "25CA", "blacklozenge": "29EB", "bigstar": "2605",
+        "complement": "2201", "circledS": "24C8", "diagup": "2571", "diagdown": "2572", "nexists": "2204",
+        "triangledown": "25BF", "vartriangle": "25B5", "blacktriangle": "25B2", "blacktriangledown": "25BC",
+        "measuredangle": "2221", "sphericalangle": "2222", "backprime": "2035", "checkmark": "2713",
+        "maltese": "2720", "yen": "00A5", "circledR": "00AE"
+      },
+      "aliases": { "varnothing": "emptyset", "square": "Box" }
+    },
+    {
+      "id": "dots", "kind": "Ordinary", "package": "Latex",
+      "symbols": { "ldots": "2026", "cdots": "22EF", "vdots": "22EE", "ddots": "22F1" },
+      "aliases": {
+        "dots": "ldots", "dotsc": "ldots", "dotso": "ldots", "mathellipsis": "ldots",
+        "dotsb": "cdots", "dotsm": "cdots", "dotsi": "cdots"
+      }
+    },
+    {
+      "id": "dots-extra", "kind": "Ordinary", "package": "Extra",
+      "symbols": { "iddots": "22F0" }
+    },
+    {
+      "id": "control-symbols", "kind": "Punctuation", "package": "Latex",
+      "symbols": {
+        "$": "0024", "%": "0025", "&": "0026", "#": "0023", "_": "005F", "colon": "003A", "ldotp": "002E",
+        "cdotp": "00B7"
+      },
+      "aliases": { "mathdollar": "$", "mathunderscore": "_" }
+    },
+    {
+      "id": "spaces", "kind": "Space", "package": "Latex",
+      "symbols": { ",": "2009", ":": "205F", ";": "2004", "quad": "2003", "enspace": "2002" },
+      "aliases": { "thinspace": ",", "medspace": ":", "thickspace": ";" }
+    },
+    {
+      "id": "relations-latex", "kind": "Relation", "package": "Latex",
+      "symbols": {
+        "leq": "2264", "geq": "2265", "neq": "2260", "equiv": "2261", "approx": "2248", "cong": "2245",
+        "sim": "223C", "simeq": "2243", "asymp": "224D", "doteq": "2250", "propto": "221D", "models": "22A7",
+        "mid": "2223", "parallel": "2225", "prec": "227A", "succ": "227B", "preceq": "2AAF", "succeq": "2AB0",
+        "ll": "226A", "gg": "226B", "subset": "2282", "supset": "2283", "subseteq": "2286", "supseteq": "2287",
+        "sqsubset": "228F", "sqsupset": "2290", "sqsubseteq": "2291", "sqsupseteq": "2292", "in": "2208",
+        "ni": "220B", "notin": "2209", "vdash": "22A2", "dashv": "22A3", "smile": "2323", "frown": "2322",
+        "bowtie": "22C8", "Join": "2A1D"
+      },
+      "aliases": { "le": "leq", "ge": "geq", "ne": "neq", "owns": "ni", "perp": "bot" }
+    },
+    {
+      "id": "relations-amssymb", "kind": "Relation", "package": "Amssymb",
+      "symbols": {
+        "vDash": "22A8", "Vdash": "22A9", "Vvdash": "22AA", "nvdash": "22AC", "nvDash": "22AD", "nVdash": "22AE",
+        "nVDash": "22AF", "leqq": "2266", "geqq": "2267", "leqslant": "2A7D", "geqslant": "2A7E",
+        "eqslantless": "2A95", "eqslantgtr": "2A96", "lesssim": "2272", "gtrsim": "2273", "lessapprox": "2A85",
+        "gtrapprox": "2A86", "approxeq": "224A", "lessdot": "22D6", "gtrdot": "22D7", "lll": "22D8", "ggg": "22D9",
+        "lessgtr": "2276", "gtrless": "2277", "lesseqgtr": "22DA", "gtreqless": "22DB", "lesseqqgtr": "2A8B",
+        "gtreqqless": "2A8C", "doteqdot": "2251", "risingdotseq": "2253", "fallingdotseq": "2252",
+        "backsim": "223D", "backsimeq": "22CD", "subseteqq": "2AC5", "supseteqq": "2AC6", "Subset": "22D0",
+        "Supset": "22D1", "preccurlyeq": "227C", "succcurlyeq": "227D", "curlyeqprec": "22DE",
+        "curlyeqsucc": "22DF", "precsim": "227E", "succsim": "227F", "precapprox": "2AB7", "succapprox": "2AB8",
+        "vartriangleleft": "22B2", "vartriangleright": "22B3", "trianglelefteq": "22B4", "trianglerighteq": "22B5",
+        "bumpeq": "224F", "Bumpeq": "224E", "between": "226C", "pitchfork": "22D4", "backepsilon": "03F6",
+        "therefore": "2234", "because": "2235", "eqcirc": "2256", "circeq": "2257", "triangleq": "225C",
+        "blacktriangleleft": "25C0", "blacktriangleright": "25B6", "multimap": "22B8", "eqsim": "2242",
+        "ncong": "2247", "nsim": "2241", "nleq": "2270", "ngeq": "2271", "nless": "226E", "ngtr": "226F",
+        "lneq": "2A87", "gneq": "2A88", "lneqq": "2268", "gneqq": "2269", "lnsim": "22E6", "gnsim": "22E7",
+        "lnapprox": "2A89", "gnapprox": "2A8A", "nprec": "2280", "nsucc": "2281", "npreceq": "22E0",
+        "nsucceq": "22E1", "precneqq": "2AB5", "succneqq": "2AB6", "precnsim": "22E8", "succnsim": "22E9",
+        "precnapprox": "2AB9", "succnapprox": "2ABA", "nsubseteq": "2288", "nsupseteq": "2289",
+        "subsetneq": "228A", "supsetneq": "228B", "subsetneqq": "2ACB", "supsetneqq": "2ACC",
+        "ntriangleleft": "22EA", "ntriangleright": "22EB", "ntrianglelefteq": "22EC", "ntrianglerighteq": "22ED",
+        "nmid": "2224", "nparallel": "2226"
+      },
+      "aliases": {
+        "smallsmile": "smile", "smallfrown": "frown", "shortmid": "mid", "shortparallel": "parallel",
+        "nshortmid": "nmid", "nshortparallel": "nparallel", "thicksim": "sim", "thickapprox": "approx",
+        "varpropto": "propto", "llless": "lll", "gggtr": "ggg", "Doteq": "doteqdot", "unlhd": "trianglelefteq",
+        "unrhd": "trianglerighteq"
+      }
+    },
+    {
+      "id": "relations-extra", "kind": "Relation", "package": "Extra",
+      "symbols": {
+        "coloneqq": "2254", "eqqcolon": "2255", "Coloneqq": "2A74", "nsqsubseteq": "22E2", "nsqsupseteq": "22E3",
+        "eqdef": "225D", "measeq": "225E", "questeq": "225F", "nequiv": "2262", "Equiv": "2263",
+        "nsubset": "2284", "nsupset": "2285", "eqless": "22DC", "eqgtr": "22DD", "nlessgtr": "2278",
+        "ngtrless": "2279", "sqsubsetneq": "22E4", "sqsupsetneq": "22E5", "starequal": "225B",
+        "wedgeq": "2259", "veeeq": "225A", "Colon": "2237", "smallin": "220A", "smallni": "220D", "nni": "220C",
+        "mathratio": "2236", "dotsminusdots": "223A", "kernelcontraction": "223B", "lazysinv": "223E",
+        "sinewave": "223F", "nsime": "2244", "simneqq": "2246", "napprox": "2249", "approxident": "224B",
+        "backcong": "224C", "arceq": "2258", "notasymp": "226D", "nlesssim": "2274", "ngtrsim": "2275",
+        "assert": "22A6", "origof": "22B6", "imageof": "22B7"
+      },
+      "aliases": { "nin": "notin" }
+    },
+    {
+      "id": "binary-latex", "kind": "BinaryOperator", "package": "Latex",
+      "symbols": {
+        "pm": "00B1", "mp": "2213", "times": "00D7", "div": "00F7", "cdot": "22C5", "ast": "2217", "star": "22C6",
+        "circ": "2218", "bullet": "2219", "oplus": "2295", "ominus": "2296", "otimes": "2297", "oslash": "2298",
+        "odot": "2299", "bigcirc": "25EF", "cap": "2229", "cup": "222A", "uplus": "228E", "sqcap": "2293",
+        "sqcup": "2294", "vee": "2228", "wedge": "2227", "setminus": "2216", "wr": "2240", "diamond": "22C4",
+        "bigtriangledown": "25BD", "triangleleft": "25C3", "triangleright": "25B9",
+        "amalg": "2A3F", "dagger": "2020", "ddagger": "2021"
+      },
+      "aliases": { "bigtriangleup": "triangle", "lor": "vee", "land": "wedge", "dag": "dagger", "ddag": "ddagger" }
+    },
+    {
+      "id": "binary-extra", "kind": "BinaryOperator", "package": "Extra",
+      "symbols": {
+        "lhd": "25C1", "rhd": "25B7", "dotminus": "2238", "hermitmatrix": "22B9", "barvee": "22BD",
+        "boxslash": "29C4", "boxbslash": "29C5", "boxast": "29C6", "boxcircle": "29C7", "boxbox": "29C8",
+        "fatsemi": "2A1F", "interleave": "2AF4", "sslash": "2AFD", "talloblong": "2AFE", "Times": "2A2F",
+        "dottimes": "2A30", "timesbar": "2A31", "smashtimes": "2A33", "Otimes": "2A37", "odiv": "2A38",
+        "triangleplus": "2A39", "triangleminus": "2A3A", "triangletimes": "2A3B", "intprod": "2A3C",
+        "intprodr": "2A3D", "fcmp": "2A3E", "plusdot": "2A25", "minusdot": "2A2A"
+      }
+    },
+    {
+      "id": "binary-amssymb", "kind": "BinaryOperator", "package": "Amssymb",
+      "symbols": {
+        "dotplus": "2214", "ltimes": "22C9", "rtimes": "22CA", "leftthreetimes": "22CB", "rightthreetimes": "22CC",
+        "curlywedge": "22CF", "curlyvee": "22CE", "circleddash": "229D", "circledast": "229B", "circledcirc": "229A",
+        "boxplus": "229E", "boxminus": "229F", "boxtimes": "22A0", "boxdot": "22A1", "veebar": "22BB",
+        "barwedge": "22BC", "doublebarwedge": "2306", "intercal": "22BA", "Cap": "22D2", "Cup": "22D3",
+        "divideontimes": "22C7", "centerdot": "2B1D"
+      },
+      "aliases": { "smallsetminus": "setminus", "doublecap": "Cap", "doublecup": "Cup" }
+    },
+    {
+      "id": "arrows-latex", "kind": "Arrow", "package": "Latex",
+      "symbols": {
+        "leftarrow": "2190", "rightarrow": "2192", "uparrow": "2191", "downarrow": "2193", "leftrightarrow": "2194",
+        "updownarrow": "2195", "nwarrow": "2196", "nearrow": "2197", "searrow": "2198", "swarrow": "2199",
+        "Leftarrow": "21D0", "Rightarrow": "21D2", "Uparrow": "21D1", "Downarrow": "21D3", "Leftrightarrow": "21D4",
+        "Updownarrow": "21D5", "mapsto": "21A6", "hookleftarrow": "21A9", "hookrightarrow": "21AA",
+        "leftharpoonup": "21BC", "leftharpoondown": "21BD", "rightharpoonup": "21C0", "rightharpoondown": "21C1",
+        "rightleftharpoons": "21CC", "leadsto": "21DD", "longleftarrow": "27F5", "longrightarrow": "27F6",
+        "longleftrightarrow": "27F7", "Longleftarrow": "27F8", "Longrightarrow": "27F9",
+        "Longleftrightarrow": "27FA", "longmapsto": "27FC"
+      },
+      "aliases": {
+        "to": "rightarrow", "gets": "leftarrow", "iff": "Longleftrightarrow", "implies": "Longrightarrow",
+        "impliedby": "Longleftarrow"
+      }
+    },
+    {
+      "id": "arrows-amssymb", "kind": "Arrow", "package": "Amssymb",
+      "symbols": {
+        "upharpoonright": "21BE", "upharpoonleft": "21BF", "downharpoonright": "21C2", "downharpoonleft": "21C3",
+        "leftrightarrows": "21C6", "rightleftarrows": "21C4", "leftleftarrows": "21C7", "rightrightarrows": "21C9",
+        "upuparrows": "21C8", "downdownarrows": "21CA", "leftrightharpoons": "21CB", "Lleftarrow": "21DA",
+        "Rrightarrow": "21DB", "leftarrowtail": "21A2", "rightarrowtail": "21A3", "twoheadleftarrow": "219E",
+        "twoheadrightarrow": "21A0", "curvearrowleft": "21B6", "curvearrowright": "21B7", "circlearrowleft": "21BA",
+        "circlearrowright": "21BB", "Lsh": "21B0", "Rsh": "21B1", "looparrowleft": "21AB", "looparrowright": "21AC",
+        "leftrightsquigarrow": "21AD", "nleftarrow": "219A", "nrightarrow": "219B", "nLeftarrow": "21CD",
+        "nRightarrow": "21CF", "nleftrightarrow": "21AE", "nLeftrightarrow": "21CE", "dashrightarrow": "21E2",
+        "dashleftarrow": "21E0"
+      },
+      "aliases": { "restriction": "upharpoonright", "rightsquigarrow": "leadsto" }
+    },
+    {
+      "id": "arrows-extra", "kind": "Arrow", "package": "Extra",
+      "symbols": {
+        "mapsfrom": "21A4", "Mapsfrom": "2906", "Mapsto": "2907", "longmapsfrom": "27FB", "Longmapsfrom": "27FD",
+        "Longmapsto": "27FE", "updownarrows": "21C5", "downuparrows": "21F5", "rightthreearrows": "21F6",
+        "twoheaduparrow": "219F", "twoheaddownarrow": "21A1", "rightwavearrow": "219D", "leftwavearrow": "219C",
+        "downzigzagarrow": "21AF", "barleftarrow": "21E4", "rightarrowbar": "21E5", "leftwhitearrow": "21E6",
+        "upwhitearrow": "21E7", "rightwhitearrow": "21E8", "downwhitearrow": "21E9"
+      }
+    },
+    {
+      "id": "large-operators", "kind": "LargeOperator", "package": "Latex",
+      "symbols": {
+        "sum": "2211", "prod": "220F", "coprod": "2210", "int": "222B", "oint": "222E", "bigcap": "22C2",
+        "bigcup": "22C3", "bigvee": "22C1", "bigwedge": "22C0", "bigoplus": "2A01", "bigotimes": "2A02",
+        "bigodot": "2A00", "biguplus": "2A04", "bigsqcup": "2A06"
+      },
+      "aliases": { "smallint": "int" }
+    },
+    {
+      "id": "large-operators-extra", "kind": "LargeOperator", "package": "Extra",
+      "symbols": {
+        "iint": "222C", "iiint": "222D", "iiiint": "2A0C", "oiint": "222F", "oiiint": "2230", "bigsqcap": "2A05",
+        "intclockwise": "2231", "varointclockwise": "2232", "ointctrclockwise": "2233", "fint": "2A0F",
+        "sqint": "2A16", "bigcupdot": "2A03", "bigtimes": "2A09", "conjquant": "2A07", "disjquant": "2A08",
+        "modtwosum": "2A0A", "sumint": "2A0B", "intbar": "2A0D", "intBar": "2A0E", "cirfnint": "2A10",
+        "awint": "2A11", "rppolint": "2A12", "scpolint": "2A13", "npolint": "2A14", "pointint": "2A15",
+        "intlarhk": "2A17", "intx": "2A18", "intcap": "2A19", "intcup": "2A1A", "upint": "2A1B", "lowint": "2A1C"
+      }
+    },
+    {
+      "id": "delimiters-latex", "kind": "Delimiter", "package": "Latex",
+      "symbols": {
+        "lbrace": "007B", "rbrace": "007D", "lbrack": "005B", "rbrack": "005D", "langle": "27E8", "rangle": "27E9",
+        "lceil": "2308", "rceil": "2309", "lfloor": "230A", "rfloor": "230B", "vert": "007C", "Vert": "2016",
+        "lgroup": "27EE", "rgroup": "27EF", "lmoustache": "23B0", "rmoustache": "23B1"
+      },
+      "aliases": {
+        "{": "lbrace", "}": "rbrace", "|": "Vert", "lvert": "vert", "rvert": "vert", "lVert": "Vert", "rVert": "Vert",
+        "arrowvert": "vert", "Arrowvert": "Vert"
+      }
+    },
+    {
+      "id": "delimiters-extra", "kind": "Delimiter", "package": "Extra",
+      "symbols": {
+        "lparen": "0028", "rparen": "0029", "llbracket": "27E6", "rrbracket": "27E7", "lAngle": "27EA",
+        "rAngle": "27EB", "llparenthesis": "2987", "rrparenthesis": "2988"
+      }
+    },
+    {
+      "id": "delimiters-amssymb", "kind": "Delimiter", "package": "Amssymb",
+      "symbols": { "ulcorner": "231C", "urcorner": "231D", "llcorner": "231E", "lrcorner": "231F" }
+    }
+  ]
+}
