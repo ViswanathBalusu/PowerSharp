@@ -56,7 +56,7 @@
 
 #### T04.01.03 — Master units, twips and centipoints
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T04.01.02
 - Spec: FR-CORE-021, FR-CORE-022, FR-CORE-026
@@ -96,7 +96,7 @@
 
 #### T04.01.07 — Unit formatting
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T04.01.02, T04.01.04, T04.01.05, T04.06.01
 - Spec: FR-CORE-007, FR-CORE-008, FR-CORE-045, FR-CORE-063

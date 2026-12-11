@@ -24,7 +24,7 @@ namespace PowerSharp.Primitives;
 /// result does not fit (FR-CORE-042), independent of the <c>checked</c>/<c>unchecked</c> context of the caller.
 /// </para>
 /// </remarks>
-public readonly record struct Angle :
+public readonly partial record struct Angle :
     IComparable<Angle>,
     IAdditionOperators<Angle, Angle, Angle>,
     ISubtractionOperators<Angle, Angle, Angle>,

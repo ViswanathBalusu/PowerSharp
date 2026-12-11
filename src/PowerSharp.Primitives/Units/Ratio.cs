@@ -18,7 +18,7 @@ namespace PowerSharp.Primitives;
 /// Addition, subtraction and negation use checked 32-bit arithmetic and throw <see cref="OverflowException"/>
 /// when the result does not fit (FR-CORE-064), independent of the <c>checked</c>/<c>unchecked</c> context of the caller.
 /// </remarks>
-public readonly record struct Ratio :
+public readonly partial record struct Ratio :
     IComparable<Ratio>,
     IAdditionOperators<Ratio, Ratio, Ratio>,
     ISubtractionOperators<Ratio, Ratio, Ratio>,
