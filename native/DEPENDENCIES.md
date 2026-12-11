@@ -28,8 +28,19 @@ Entries expected from later tasks, each to be approved in its own pull request a
 
 | Crate | Task | Purpose |
 |---|---|---|
-| `cc` | T26.01.05 | Build-only: compiles the C harness of `ps-abi-tests` with the platform C compiler |
+| `cc` | T26.01.05 | Build-only: compiles the C harness of `ps-abi-tests` with the platform C compiler. **Pending approval; not in `Cargo.toml` or `Cargo.lock` yet** (draft entry below) |
 | `libfuzzer-sys` | S26.14 | Fuzz-only: the libFuzzer entry point of `ps-fuzz` (separate workspace in `fuzz/`) |
+
+Draft entry for `cc`, to move into the table above in the pull request that adds it and gets it approved:
+
+| Crate | Used by | Purpose | License | Approver |
+|---|---|---|---|---|
+| `cc` (pinned exact version, `--locked`) | `crates/ps-abi-tests/build.rs`, as a `[build-dependencies]` entry only | Finds the platform C and C++ compiler (gcc, clang, MSVC) and compiles `tests/c-harness/harness.c` and `header_check.cpp` for the ABI conformance tests (TR-NAT-001, TR-NAT-002). Test-only: no shipped library depends on it | MIT OR Apache-2.0 (both on the `deny.toml` allow-list) | pending |
+
+Until it is approved, `build.rs` of `ps-abi-tests` compiles nothing, `tests/c_harness.rs` holds an ignored placeholder, and the
+harness is compiled by hand (the header of `harness.c` gives the MSVC and gcc/clang command lines). The `cc` crate runs the
+platform compiler during the build; it reads no network and has no runtime effect on the library, but recent versions pull in
+small transitive crates (to be verified with `cargo tree` when the version is pinned) that need entries too.
 
 ## Tools that are not part of the crate graph
 
