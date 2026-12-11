@@ -78,7 +78,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.01.05 — CFF and Type 2 charstrings
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: L
 - Depends on: T12.01.02
 - Spec: FR-LYT-013, FR-LYT-014
