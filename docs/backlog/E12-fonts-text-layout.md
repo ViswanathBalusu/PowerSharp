@@ -275,7 +275,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.03.01 — Bidi explicit levels and isolates
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.07.04
 - Spec: FR-LYT-102, FR-LYT-103, FR-LYT-105
@@ -305,7 +305,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.03.04 — Line breaking
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T12.07.04
 - Spec: FR-LYT-106
@@ -335,7 +335,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.03.07 — Graphemes, words and emoji sequences
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.07.04
 - Spec: FR-LYT-109, FR-LYT-111
@@ -345,7 +345,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.03.08 — Normalization and case mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.07.04
 - Spec: FR-LYT-112, FR-LYT-114, FR-LYT-117
