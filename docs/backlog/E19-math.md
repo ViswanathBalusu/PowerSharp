@@ -367,7 +367,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.06.02 — Scripts, fractions, radicals, operators and functions
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T19.06.01
 - Spec: FR-MTH-110, FR-MTH-118, FR-MTH-119
