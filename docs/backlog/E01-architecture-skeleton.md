@@ -150,7 +150,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.03.03 — PowerSharp API analyzers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T01.03.01
 - Spec: IR-ARC-003

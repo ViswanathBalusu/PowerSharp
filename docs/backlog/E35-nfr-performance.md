@@ -659,7 +659,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.11.01 — Threat model document
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: none
 - Spec: FR-NFR-110, FR-NFR-112
@@ -719,7 +719,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.11.07 — Security policy and regression rule
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: XS
 - Depends on: none
 - Spec: NFR-NFR-183, NFR-NFR-184
@@ -729,7 +729,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.11.08 — Security architecture tests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.02.01
 - Spec: NFR-NFR-170, NFR-NFR-171, NFR-NFR-172, NFR-NFR-174, NFR-NFR-175

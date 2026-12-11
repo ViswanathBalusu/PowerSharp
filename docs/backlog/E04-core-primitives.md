@@ -451,7 +451,7 @@
 
 #### T04.06.01 — Integer and decimal formatting
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.01.03
 - Spec: FR-CORE-301, FR-CORE-303, FR-CORE-305
