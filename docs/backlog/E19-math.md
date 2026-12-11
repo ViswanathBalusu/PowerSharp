@@ -56,7 +56,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.01.03 — Runs and control properties
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T19.01.02
 - Spec: FR-MTH-006, FR-MTH-050, FR-MTH-051, FR-MTH-054
@@ -66,7 +66,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.01.04 — Structures: accent to group character
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T19.01.02
 - Spec: FR-MTH-020..028
@@ -76,7 +76,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.01.05 — Structures: limits to scripts
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T19.01.02
 - Spec: FR-MTH-007, FR-MTH-029..034

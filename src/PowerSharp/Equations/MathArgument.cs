@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using PowerSharp.RichText;
 
 namespace PowerSharp.Equations;
@@ -29,6 +30,7 @@ public sealed class MathArgument : ModelNode
 
     private readonly MathNodeList _nodes;
     private int? _argumentSize;
+    private RunProperties? _controlProperties;
 
     /// <summary>Initializes a detached, empty argument that declares no size. Structures create their arguments with it.</summary>
     internal MathArgument()
@@ -60,6 +62,29 @@ public sealed class MathArgument : ModelNode
             _ = ModelProperty.Set(this, ref _argumentSize, value);
         }
     }
+
+    /// <summary>
+    /// Gets the control properties of the argument (the trailing <c>m:ctrlPr</c>, SR-MTH-037): the DrawingML character formatting of
+    /// the argument's end mark (FR-MTH-006). They are created, declaring nothing, the first time they are read.
+    /// </summary>
+    public RunProperties ControlProperties
+    {
+        get
+        {
+            RunProperties? existing = Volatile.Read(ref _controlProperties);
+            if (existing is not null)
+            {
+                return existing;
+            }
+
+            // The loser of a race discards its instance, which is attached to this argument but referenced by nothing else.
+            RunProperties created = Adopt(new RunProperties());
+            return Interlocked.CompareExchange(ref _controlProperties, created, null) ?? created;
+        }
+    }
+
+    /// <summary>Gets the control properties if they were created, without creating them; for writers, which write <c>m:ctrlPr</c> only for an argument that has them.</summary>
+    internal RunProperties? ControlPropertiesOrNull => Volatile.Read(ref _controlProperties);
 
     /// <inheritdoc/>
     internal override string DiagnosticName => "MathArgument";
@@ -130,6 +155,11 @@ public sealed class MathArgument : ModelNode
         }
 
         _argumentSize = source._argumentSize;
+        if (Volatile.Read(ref source._controlProperties) is { } sourceProperties)
+        {
+            _controlProperties = Adopt(sourceProperties.Clone());
+        }
+
         _nodes.AppendClonesOf(source._nodes);
         MathCloning.CopyPreserved(source, this);
     }

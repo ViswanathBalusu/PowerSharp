@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using PowerSharp.RichText;
 
 namespace PowerSharp.Equations;
@@ -25,10 +26,45 @@ namespace PowerSharp.Equations;
 [ModelHierarchy]
 public abstract class MathNode : ModelNode
 {
+    private RunProperties? _controlProperties;
+
     /// <summary>Initializes a detached node. Only the model types of the document core derive from this class.</summary>
     internal MathNode()
     {
     }
+
+    /// <summary>
+    /// Gets the control properties (<c>m:ctrlPr</c>) of a structure: the DrawingML character formatting of its own glyphs, such as
+    /// the delimiters, the operator or the radical sign (FR-MTH-006, FR-MTH-051). The properties are created, declaring nothing,
+    /// the first time they are read; <see langword="null"/> for a node that has none: a <see cref="MathRun"/>, which formats its
+    /// text through its own properties, and a preserved node.
+    /// </summary>
+    public RunProperties? ControlProperties
+    {
+        get
+        {
+            if (!HasControlProperties)
+            {
+                return null;
+            }
+
+            RunProperties? existing = Volatile.Read(ref _controlProperties);
+            if (existing is not null)
+            {
+                return existing;
+            }
+
+            // The loser of a race discards its instance, which is attached to this node but referenced by nothing else.
+            RunProperties created = Adopt(new RunProperties());
+            return Interlocked.CompareExchange(ref _controlProperties, created, null) ?? created;
+        }
+    }
+
+    /// <summary>Gets a value indicating whether the kind of node has control properties; a run and a preserved node do not.</summary>
+    internal virtual bool HasControlProperties => true;
+
+    /// <summary>Gets the control properties if they were created, without creating them; for writers, which write <c>m:ctrlPr</c> only for a node that has them.</summary>
+    internal RunProperties? ControlPropertiesOrNull => Volatile.Read(ref _controlProperties);
 
     /// <summary>
     /// Creates a detached deep copy: the declared values, the control properties, the arguments with their nodes and the preserved
@@ -41,6 +77,26 @@ public abstract class MathNode : ModelNode
     internal override void BeforeChangeRecorded()
     {
         TextBody.MarkLayoutDirty(this);
+    }
+
+    /// <summary>Creates an argument that this node owns for its whole life, for the constructor of a structure (spec 19 section 3.2 invariant 1).</summary>
+    /// <returns>An empty argument that declares nothing.</returns>
+    private protected MathArgument CreateArgument()
+    {
+        return Adopt(new MathArgument());
+    }
+
+    /// <summary>Copies the control properties and the preserved content of this node onto the detached <paramref name="copy"/> (FR-MTH-009).</summary>
+    /// <param name="copy">The clone, of the same kind, whose declared values and arguments the caller copied.</param>
+    private protected void CopyCommonTo(MathNode copy)
+    {
+        ArgumentNullException.ThrowIfNull(copy);
+        if (Volatile.Read(ref _controlProperties) is { } source)
+        {
+            copy._controlProperties = copy.Adopt(source.Clone());
+        }
+
+        MathCloning.CopyPreserved(this, copy);
     }
 }
 
