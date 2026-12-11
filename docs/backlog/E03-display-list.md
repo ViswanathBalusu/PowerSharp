@@ -1135,7 +1135,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.15.03 — Backend contract for associated content
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: XS
 - Depends on: T03.15.01, T03.08.07
 - Spec: FR-DLS-101

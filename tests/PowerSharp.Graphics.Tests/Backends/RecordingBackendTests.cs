@@ -8,9 +8,11 @@ using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Resources;
+using PowerSharp.Graphics.Tags;
 using PowerSharp.Graphics.Testing;
 using PowerSharp.Graphics.Tests.Building;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
 
@@ -21,6 +23,7 @@ namespace PowerSharp.Graphics.Tests.Backends;
 [TestCategory(TestCategories.Unit)]
 [Requirement("FR-DLS-078")]
 [Requirement("FR-DLS-072")]
+[Requirement("FR-DLS-101")]
 public sealed class RecordingBackendTests
 {
     private static DisplayList Page(int index, bool withContent = true)
@@ -384,5 +387,159 @@ public sealed class RecordingBackendTests
 
         Assert.AreEqual(Opcode.FillPath, ((RecordingBackend)backends[0]).Pages[0].Commands[0].Opcode);
         Assert.AreEqual(1, ((NullBackend)backends[1]).PageCount);
+    }
+
+    // ------------------------------------------------------------------ associated content (FR-DLS-101, T03.15.03)
+
+    private const string MathMl = "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x</mi><mo>=</mo><mn>2</mn></math>";
+
+    // The MathML above as UTF-8, written out by hand so that the expected bytes do not come from the encoder under test.
+    private static readonly byte[] s_mathMlBytes =
+    [
+        0x3C, 0x6D, 0x61, 0x74, 0x68, 0x20, 0x78, 0x6D, 0x6C, 0x6E, 0x73, 0x3D, 0x22, 0x68, 0x74, 0x74, 0x70, 0x3A, 0x2F, 0x2F, 0x77, 0x77,
+        0x77, 0x2E, 0x77, 0x33, 0x2E, 0x6F, 0x72, 0x67, 0x2F, 0x31, 0x39, 0x39, 0x38, 0x2F, 0x4D, 0x61, 0x74, 0x68, 0x2F, 0x4D, 0x61, 0x74,
+        0x68, 0x4D, 0x4C, 0x22, 0x3E, 0x3C, 0x6D, 0x69, 0x3E, 0x78, 0x3C, 0x2F, 0x6D, 0x69, 0x3E, 0x3C, 0x6D, 0x6F, 0x3E, 0x3D, 0x3C, 0x2F,
+        0x6D, 0x6F, 0x3E, 0x3C, 0x6D, 0x6E, 0x3E, 0x32, 0x3C, 0x2F, 0x6D, 0x6E, 0x3E, 0x3C, 0x2F, 0x6D, 0x61, 0x74, 0x68, 0x3E,
+    ];
+
+    // A page with a formula, then plain content: BeginTag(Formula with MathML and a second item) FillPath EndTag, FillPath.
+    private static DisplayList FormulaPage()
+    {
+        var builder = new DisplayListBuilder(new SizeF(960f, 540f), new PageInfo(PageKind.Slide, 0, "Slide 1"), new ColorF(1f, 1f, 1f, 1f));
+        PathId path = builder.AddPath(BuilderFixtures.Triangle);
+        PaintId paint = builder.AddPaint(BuilderFixtures.Red);
+        var tag = new StructureTag(
+            StructureRole.Formula,
+            alternateText: "x equals two",
+            associatedContent:
+            [
+                AssociatedContent.CreateText(AssociatedContent.MathMlMediaType, MathMl, "formula.xml"),
+                AssociatedContent.Create("application/x-tex", [0x78, 0x3D, 0x32]),
+            ]);
+        builder.BeginTag(builder.AddTag(tag));
+        builder.FillPath(path, paint);
+        builder.EndTag();
+        builder.FillPath(path, paint);
+        return builder.Build();
+    }
+
+    private static StructureTag TagOf(DisplayList page)
+    {
+        foreach (Command command in page.Commands)
+        {
+            if (command.Opcode == Opcode.BeginTag)
+            {
+                return (StructureTag)page.Resources.Tags[command.AsBeginTag().Tag];
+            }
+        }
+
+        throw new AssertFailedException("The page has no BeginTag command.");
+    }
+
+    [TestMethod]
+    public void AssociatedContent_ReachesABackendWithStructureTagsUnchanged()
+    {
+        var backend = new RecordingBackend();
+
+        BackendRunner.Render(backend, [FormulaPage()], null, default);
+
+        DisplayList received = backend.Pages[0];
+        Assert.AreEqual(1, received.Resources.TagCount);
+        Opcode[] opcodes = [.. backend.Pages[0].Commands.ToArray().Select(command => command.Opcode)];
+        CollectionAssert.AreEqual(new[] { Opcode.BeginTag, Opcode.FillPath, Opcode.EndTag, Opcode.FillPath }, opcodes);
+        StructureTag tag = TagOf(received);
+        Assert.AreEqual(StructureRole.Formula, tag.Role);
+        Assert.AreEqual("x equals two", tag.AlternateText);
+        Assert.HasCount(2, tag.AssociatedContent);
+        Assert.AreEqual("application/mathml+xml", tag.AssociatedContent[0].MediaType);
+        Assert.AreEqual("formula.xml", tag.AssociatedContent[0].Name);
+        CollectionAssert.AreEqual(s_mathMlBytes, tag.AssociatedContent[0].Bytes.ToArray());
+        Assert.AreEqual("application/x-tex", tag.AssociatedContent[1].MediaType);
+        Assert.IsNull(tag.AssociatedContent[1].Name);
+        CollectionAssert.AreEqual(new byte[] { 0x78, 0x3D, 0x32 }, tag.AssociatedContent[1].Bytes.ToArray());
+    }
+
+    [TestMethod]
+    public void AssociatedContent_ReachesASpyThroughTheBeginTagCommandOfTheRenderedPage()
+    {
+        // A backend reads the content at the BeginTag command while it renders the page, not afterwards.
+        var seen = new List<string>();
+        var backend = new RecordingBackend
+        {
+            OnRenderPage = (page, _) =>
+            {
+                foreach (Command command in page.Commands.ToArray())
+                {
+                    if (command.Opcode == Opcode.BeginTag && page.Resources.Tags[command.AsBeginTag().Tag] is StructureTag tag)
+                    {
+                        seen.AddRange(tag.AssociatedContent.Select(item => item.MediaType + ":" + item.Length));
+                    }
+                }
+            },
+        };
+
+        BackendRunner.Render(backend, [FormulaPage()], null, default);
+
+        List<string> expected = ["application/mathml+xml:" + s_mathMlBytes.Length, "application/x-tex:3"];
+        CollectionAssert.AreEqual(expected, seen);
+    }
+
+    [TestMethod]
+    public void AssociatedContent_IsLeftOutOfThePagesOfABackendWithoutStructureTags()
+    {
+        var backend = new RecordingBackend(RecordingBackend.AllCapabilities & ~BackendCapabilities.StructureTags);
+
+        BackendRunner.Render(backend, [FormulaPage()], null, default);
+
+        DisplayList received = backend.Pages[0];
+        Opcode[] opcodes = [.. received.Commands.ToArray().Select(command => command.Opcode)];
+        CollectionAssert.AreEqual(new[] { Opcode.FillPath, Opcode.FillPath }, opcodes);
+        Assert.AreEqual(0, received.Resources.TagCount);
+        Assert.AreEqual(1, backend.EndedDocumentCount);
+    }
+
+    [TestMethod]
+    public void AssociatedContent_IsIgnoredWithoutAnErrorAndReportedOnceAsAFallback()
+    {
+        var sink = new CollectingDiagnosticsSink();
+        DiagnosticsReporter reporter = (DiagnosticsOptions.Default with { Sink = sink, MinimumSeverity = DiagnosticSeverity.Info }).CreateReporter();
+        var backend = new RecordingBackend(BackendCapabilities.None);
+
+        BackendRunner.Render(backend, [FormulaPage()], new PlannerOptions { Diagnostics = reporter }, default);
+
+        Assert.AreEqual(1, backend.EndedDocumentCount);
+        Diagnostic[] fallbacks = [.. sink.Diagnostics.Where(diagnostic => diagnostic.Code.Value == "PS0302")];
+        Assert.HasCount(1, fallbacks);
+        Assert.AreEqual("StructureTags", fallbacks[0].Arguments.Single(argument => argument.Key == "capability").Value);
+        Assert.AreEqual("Ignore", fallbacks[0].Arguments.Single(argument => argument.Key == "rule").Value);
+        Assert.AreEqual(0, sink.Diagnostics.Count(diagnostic => diagnostic.Severity >= DiagnosticSeverity.Warning));
+    }
+
+    [TestMethod]
+    public void NullBackend_IgnoresAssociatedContentWithAndWithoutStructureTags()
+    {
+        var withTags = new NullBackend();
+        var withoutTags = new NullBackend(BackendCapabilities.None);
+
+        BackendRunner.Render(withTags, [FormulaPage()], null, default);
+        BackendRunner.Render(withoutTags, [FormulaPage()], null, default);
+
+        // It only counts commands: with the capability it gets BeginTag, two fills and EndTag; without it the two fills.
+        Assert.AreEqual(4L, withTags.CommandCount);
+        Assert.AreEqual(2L, withoutTags.CommandCount);
+        Assert.AreEqual(1, withTags.EndedDocumentCount);
+        Assert.AreEqual(1, withoutTags.EndedDocumentCount);
+    }
+
+    [TestMethod]
+    public void AssociatedContent_OfAPageThatNeedsNoFallbackReachesTheBackendInTheSamePage()
+    {
+        // A backend that supports every construct gets the page itself, so its tags and payloads cannot differ from what was built.
+        DisplayList page = FormulaPage();
+        var backend = new RecordingBackend();
+
+        BackendRunner.Render(backend, [page], null, default);
+
+        Assert.AreSame(page, backend.Pages[0]);
     }
 }

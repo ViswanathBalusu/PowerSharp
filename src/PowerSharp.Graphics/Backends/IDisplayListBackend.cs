@@ -19,6 +19,15 @@ namespace PowerSharp.Graphics.Backends;
 /// construct whose flag it does not declare, and it implements no fallback itself. A backend must not retain a page after
 /// <see cref="RenderPage"/> returns unless it documents a cache (FR-DLS-072).
 /// </para>
+/// <para>
+/// <b>Associated content (FR-DLS-101).</b> A backend that declares <see cref="BackendCapabilities.StructureTags"/> receives the associated
+/// content of a structure element with its <c>BeginTag</c> command: the <c>TagId</c> of the command indexes the tag table of the page
+/// (<c>page.Resources.Tags</c>), and the <see cref="Tags.StructureTag"/> there lists its <see cref="Tags.StructureTag.AssociatedContent"/>
+/// items in order, unchanged. PDF 2.0 writes each item as an associated file of the structure element and HTML inlines MathML; a backend
+/// that does not support an item leaves it out without an error. A backend without <see cref="BackendCapabilities.StructureTags"/>
+/// ignores associated content: the planner leaves the tags out of its pages (reported as PS0302), so there is none to ignore. The
+/// contract is described in docs/rendering/backend-contract.md.
+/// </para>
 /// </remarks>
 public interface IDisplayListBackend
 {
