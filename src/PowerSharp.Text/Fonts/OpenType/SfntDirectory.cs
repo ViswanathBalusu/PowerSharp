@@ -147,7 +147,7 @@ internal static class SfntTag
 internal sealed class SfntDirectory
 {
     /// <summary>The most tables a font may have: <c>Font.MaxTables</c> (chapter 12 section 8.2).</summary>
-    public const int MaxTables = 512;
+    public const int MaxTables = TextLimits.MaxTables;
 
     /// <summary>The version of a TrueType-outline sfnt, <c>0x00010000</c>.</summary>
     public const uint TrueTypeVersion = 0x00010000;

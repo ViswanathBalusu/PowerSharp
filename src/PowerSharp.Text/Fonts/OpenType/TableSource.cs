@@ -27,14 +27,14 @@ namespace PowerSharp.Text.Fonts.OpenType;
 /// </para>
 /// <para>
 /// The size of the file is checked against <see cref="MaxFileSize"/> when the source is created (FR-LYT-430, FR-LYT-043). The
-/// limits of chapter 12 section 8.2 are not registered in <c>ResourceLimits</c> yet (they use dotted names), so the value is a
-/// constant here.
+/// limits of chapter 12 section 8.2 are not in the catalog of <c>ResourceLimits</c> (they use dotted names); <see cref="TextLimits"/>
+/// holds them.
 /// </para>
 /// </remarks>
 internal sealed class TableSource
 {
     /// <summary>The largest font file that is read, in bytes: <c>Font.MaxFileSize</c>, 512 MiB (chapter 12 section 8.2).</summary>
-    public const long MaxFileSize = 512L * 1024 * 1024;
+    public const long MaxFileSize = TextLimits.MaxFileSize;
 
     private readonly ReadOnlyMemory<byte> _memory;
     private readonly IBlobSource? _blob;

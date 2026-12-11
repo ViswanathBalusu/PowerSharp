@@ -54,10 +54,10 @@ internal readonly record struct GlyfGlyphHeader(int ContourCount, short XMin, sh
 internal sealed class GlyfTable
 {
     /// <summary>The deepest nesting of composite glyphs: <c>Font.MaxCompositeDepth</c> (chapter 12 section 8.2).</summary>
-    public const int MaxCompositeDepth = 16;
+    public const int MaxCompositeDepth = TextLimits.MaxCompositeDepth;
 
     /// <summary>The most components that one top-level glyph loads, counted over its whole tree: <c>Font.MaxCompositeComponents</c> (chapter 12 section 8.2).</summary>
-    public const int MaxCompositeComponents = 1024;
+    public const int MaxCompositeComponents = TextLimits.MaxCompositeComponents;
 
     /// <summary>The most points that one top-level glyph holds after flattening; four times the 65,536 points of one simple glyph.</summary>
     public const int MaxOutlinePoints = 262_144;

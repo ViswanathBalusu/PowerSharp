@@ -87,7 +87,7 @@ internal ref struct Type2Interpreter
     public const int TransientArraySize = 32;
 
     /// <summary>The most operations per glyph, operators and segments together: <c>Font.MaxCharstringOperations</c> (chapter 12 section 8.2).</summary>
-    public const int MaxOperations = 65_536;
+    public const int MaxOperations = TextLimits.MaxCharstringOperations;
 
     private const int One = 1 << 16;
 

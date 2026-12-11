@@ -1490,7 +1490,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.21.01 — Font, shaping and layout limits
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T12.01.08
 - Spec: FR-LYT-430, FR-LYT-434
