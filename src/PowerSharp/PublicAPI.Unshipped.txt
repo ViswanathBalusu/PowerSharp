@@ -148,6 +148,8 @@ PowerSharp.Animation.TimeValue.TryFormat(System.Span<byte> utf8Destination, out 
 PowerSharp.Animation.TimeValue.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 PowerSharp.Comment
 PowerSharp.Comment.AddReply(PowerSharp.CommentAuthor! author, string! text, System.DateTimeOffset? created = null) -> PowerSharp.Comment!
+PowerSharp.Comment.Anchor.get -> PowerSharp.CommentAnchor!
+PowerSharp.Comment.Anchor.set -> void
 PowerSharp.Comment.AssignedTo.get -> string?
 PowerSharp.Comment.AssignedTo.set -> void
 PowerSharp.Comment.Author.get -> PowerSharp.CommentAuthor!
@@ -173,6 +175,8 @@ PowerSharp.Comment.Text.get -> string!
 PowerSharp.Comment.Text.set -> void
 PowerSharp.Comment.Title.get -> string?
 PowerSharp.Comment.Title.set -> void
+PowerSharp.CommentAnchor
+PowerSharp.CommentAnchor.CommentAnchor(PowerSharp.CommentAnchor! original) -> void
 PowerSharp.CommentAuthor
 PowerSharp.CommentAuthor.ColorIndex.get -> int
 PowerSharp.CommentAuthor.ColorIndex.set -> void
@@ -1278,6 +1282,14 @@ PowerSharp.SaveOptions.UpdateModifiedTime.get -> bool
 PowerSharp.SaveOptions.UpdateModifiedTime.init -> void
 PowerSharp.SaveOptions.Vba.get -> PowerSharp.Vba.VbaWriteOptions!
 PowerSharp.SaveOptions.Vba.init -> void
+PowerSharp.ShapeAnchor
+PowerSharp.ShapeAnchor.CreationId.get -> System.Guid?
+PowerSharp.ShapeAnchor.CreationId.init -> void
+PowerSharp.ShapeAnchor.Deconstruct(out uint ShapeId, out System.Guid? CreationId) -> void
+PowerSharp.ShapeAnchor.Equals(PowerSharp.ShapeAnchor? other) -> bool
+PowerSharp.ShapeAnchor.ShapeAnchor(uint ShapeId, System.Guid? CreationId) -> void
+PowerSharp.ShapeAnchor.ShapeId.get -> uint
+PowerSharp.ShapeAnchor.ShapeId.init -> void
 PowerSharp.Shapes.AlternateContentInfo
 PowerSharp.Shapes.AlternateContentInfo.Block.get -> PowerSharp.PreservedPayload!
 PowerSharp.Shapes.AlternateContentInfo.FallbackKind.get -> PowerSharp.Shapes.ShapeKind?
@@ -1426,6 +1438,9 @@ PowerSharp.Slide.ShowMasterPlaceholderAnimations.get -> bool
 PowerSharp.Slide.ShowMasterPlaceholderAnimations.set -> void
 PowerSharp.Slide.ShowMasterShapes.get -> bool
 PowerSharp.Slide.ShowMasterShapes.set -> void
+PowerSharp.SlideAnchor
+PowerSharp.SlideAnchor.Equals(PowerSharp.SlideAnchor? other) -> bool
+PowerSharp.SlideAnchor.SlideAnchor() -> void
 PowerSharp.SlideBase
 PowerSharp.SlideBase.CreationId.get -> uint?
 PowerSharp.SlideBase.Name.get -> string?
@@ -1699,6 +1714,24 @@ PowerSharp.Spreadsheet.SerialDateParts.SerialDateParts() -> void
 PowerSharp.Spreadsheet.SerialDateParts.SerialDateParts(int Year, int Month, int Day, int Hour, int Minute, int Second, int Millisecond) -> void
 PowerSharp.Spreadsheet.SerialDateParts.Year.get -> int
 PowerSharp.Spreadsheet.SerialDateParts.Year.init -> void
+PowerSharp.TextRangeAnchor
+PowerSharp.TextRangeAnchor.CreationId.get -> System.Guid?
+PowerSharp.TextRangeAnchor.CreationId.init -> void
+PowerSharp.TextRangeAnchor.Deconstruct(out uint ShapeId, out System.Guid? CreationId, out int Start, out int Length) -> void
+PowerSharp.TextRangeAnchor.Equals(PowerSharp.TextRangeAnchor? other) -> bool
+PowerSharp.TextRangeAnchor.Length.get -> int
+PowerSharp.TextRangeAnchor.Length.init -> void
+PowerSharp.TextRangeAnchor.ShapeId.get -> uint
+PowerSharp.TextRangeAnchor.ShapeId.init -> void
+PowerSharp.TextRangeAnchor.Start.get -> int
+PowerSharp.TextRangeAnchor.Start.init -> void
+PowerSharp.TextRangeAnchor.TextRangeAnchor(uint ShapeId, System.Guid? CreationId, int Start, int Length) -> void
+PowerSharp.UnknownAnchor
+PowerSharp.UnknownAnchor.Deconstruct(out string! RawXml) -> void
+PowerSharp.UnknownAnchor.Equals(PowerSharp.UnknownAnchor? other) -> bool
+PowerSharp.UnknownAnchor.RawXml.get -> string!
+PowerSharp.UnknownAnchor.RawXml.init -> void
+PowerSharp.UnknownAnchor.UnknownAnchor(string! RawXml) -> void
 PowerSharp.Vba.VbaClassModule
 PowerSharp.Vba.VbaControlReference
 PowerSharp.Vba.VbaControlReference.Cookie.get -> uint
@@ -1828,6 +1861,7 @@ PowerSharp.ViewType.Slide = 1 -> PowerSharp.ViewType
 PowerSharp.ViewType.SlideMaster = 2 -> PowerSharp.ViewType
 PowerSharp.ViewType.SlideSorter = 7 -> PowerSharp.ViewType
 PowerSharp.ViewType.SlideThumbnail = 8 -> PowerSharp.ViewType
+abstract PowerSharp.CommentAnchor.<Clone>$() -> PowerSharp.CommentAnchor!
 abstract PowerSharp.RichText.Autofit.<Clone>$() -> PowerSharp.RichText.Autofit!
 abstract PowerSharp.RichText.Bullet.<Clone>$() -> PowerSharp.RichText.Bullet!
 abstract PowerSharp.RichText.BulletColor.<Clone>$() -> PowerSharp.RichText.BulletColor!
@@ -1850,6 +1884,9 @@ override PowerSharp.Animation.RepeatCount.GetHashCode() -> int
 override PowerSharp.Animation.RepeatCount.ToString() -> string!
 override PowerSharp.Animation.TimeValue.GetHashCode() -> int
 override PowerSharp.Animation.TimeValue.ToString() -> string!
+override PowerSharp.CommentAnchor.Equals(object? obj) -> bool
+override PowerSharp.CommentAnchor.GetHashCode() -> int
+override PowerSharp.CommentAnchor.ToString() -> string!
 override PowerSharp.CommentOptions.Equals(object? obj) -> bool
 override PowerSharp.CommentOptions.GetHashCode() -> int
 override PowerSharp.CommentOptions.ToString() -> string!
@@ -1997,6 +2034,10 @@ override PowerSharp.SaveOptions.Equals(object? obj) -> bool
 override PowerSharp.SaveOptions.GetHashCode() -> int
 override PowerSharp.SaveOptions.ToString() -> string!
 override PowerSharp.SaveOptions.Validate() -> void
+override PowerSharp.ShapeAnchor.<Clone>$() -> PowerSharp.ShapeAnchor!
+override PowerSharp.ShapeAnchor.Equals(object? obj) -> bool
+override PowerSharp.ShapeAnchor.GetHashCode() -> int
+override PowerSharp.ShapeAnchor.ToString() -> string!
 override PowerSharp.Shapes.AutoShape.Kind.get -> PowerSharp.Shapes.ShapeKind
 override PowerSharp.Shapes.ConnectionEnd.GetHashCode() -> int
 override PowerSharp.Shapes.Connector.Kind.get -> PowerSharp.Shapes.ShapeKind
@@ -2006,6 +2047,10 @@ override PowerSharp.Shapes.UnknownContentPart.Kind.get -> PowerSharp.Shapes.Shap
 override PowerSharp.Shapes.UnknownGraphicFrame.Kind.get -> PowerSharp.Shapes.ShapeKind
 override PowerSharp.Shapes.UnknownShape.Kind.get -> PowerSharp.Shapes.ShapeKind
 override PowerSharp.Slide.Kind.get -> PowerSharp.PageKind
+override PowerSharp.SlideAnchor.<Clone>$() -> PowerSharp.SlideAnchor!
+override PowerSharp.SlideAnchor.Equals(object? obj) -> bool
+override PowerSharp.SlideAnchor.GetHashCode() -> int
+override PowerSharp.SlideAnchor.ToString() -> string!
 override PowerSharp.SlideLayout.Kind.get -> PowerSharp.PageKind
 override PowerSharp.SlideMaster.Kind.get -> PowerSharp.PageKind
 override PowerSharp.SlideShowRange.GetHashCode() -> int
@@ -2021,6 +2066,14 @@ override PowerSharp.Spreadsheet.NumberFormatCulture.GetHashCode() -> int
 override PowerSharp.Spreadsheet.NumberFormatCulture.ToString() -> string!
 override PowerSharp.Spreadsheet.NumberFormatSection.ToString() -> string!
 override PowerSharp.Spreadsheet.SerialDateParts.GetHashCode() -> int
+override PowerSharp.TextRangeAnchor.<Clone>$() -> PowerSharp.TextRangeAnchor!
+override PowerSharp.TextRangeAnchor.Equals(object? obj) -> bool
+override PowerSharp.TextRangeAnchor.GetHashCode() -> int
+override PowerSharp.TextRangeAnchor.ToString() -> string!
+override PowerSharp.UnknownAnchor.<Clone>$() -> PowerSharp.UnknownAnchor!
+override PowerSharp.UnknownAnchor.Equals(object? obj) -> bool
+override PowerSharp.UnknownAnchor.GetHashCode() -> int
+override PowerSharp.UnknownAnchor.ToString() -> string!
 override PowerSharp.Vba.VbaDocumentModule.DocumentModuleCookie.get -> int?
 override PowerSharp.Vba.VbaReadOptions.Equals(object? obj) -> bool
 override PowerSharp.Vba.VbaReadOptions.GetHashCode() -> int
@@ -2047,6 +2100,10 @@ override sealed PowerSharp.RichText.BulletTypeface.FollowText.Equals(PowerSharp.
 override sealed PowerSharp.RichText.UnderlineFill.FollowText.Equals(PowerSharp.RichText.UnderlineFill? other) -> bool
 override sealed PowerSharp.RichText.UnderlineLine.FollowText.Equals(PowerSharp.RichText.UnderlineLine? other) -> bool
 override sealed PowerSharp.SaveOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.ShapeAnchor.Equals(PowerSharp.CommentAnchor? other) -> bool
+override sealed PowerSharp.SlideAnchor.Equals(PowerSharp.CommentAnchor? other) -> bool
+override sealed PowerSharp.TextRangeAnchor.Equals(PowerSharp.CommentAnchor? other) -> bool
+override sealed PowerSharp.UnknownAnchor.Equals(PowerSharp.CommentAnchor? other) -> bool
 static PowerSharp.Animation.KeyTime.End.get -> PowerSharp.Animation.KeyTime
 static PowerSharp.Animation.KeyTime.FromFraction(double fraction) -> PowerSharp.Animation.KeyTime
 static PowerSharp.Animation.KeyTime.FromRatio(PowerSharp.Primitives.Ratio ratio) -> PowerSharp.Animation.KeyTime
@@ -2080,6 +2137,8 @@ static PowerSharp.Animation.TimeValue.Zero.get -> PowerSharp.Animation.TimeValue
 static PowerSharp.Animation.TimeValue.operator !=(PowerSharp.Animation.TimeValue left, PowerSharp.Animation.TimeValue right) -> bool
 static PowerSharp.Animation.TimeValue.operator +(PowerSharp.Animation.TimeValue left, PowerSharp.Animation.TimeValue right) -> PowerSharp.Animation.TimeValue
 static PowerSharp.Animation.TimeValue.operator ==(PowerSharp.Animation.TimeValue left, PowerSharp.Animation.TimeValue right) -> bool
+static PowerSharp.CommentAnchor.operator !=(PowerSharp.CommentAnchor? left, PowerSharp.CommentAnchor? right) -> bool
+static PowerSharp.CommentAnchor.operator ==(PowerSharp.CommentAnchor? left, PowerSharp.CommentAnchor? right) -> bool
 static PowerSharp.CommentOptions.operator !=(PowerSharp.CommentOptions? left, PowerSharp.CommentOptions? right) -> bool
 static PowerSharp.CommentOptions.operator ==(PowerSharp.CommentOptions? left, PowerSharp.CommentOptions? right) -> bool
 static PowerSharp.CreateOptions.operator !=(PowerSharp.CreateOptions? left, PowerSharp.CreateOptions? right) -> bool
@@ -2214,8 +2273,12 @@ static PowerSharp.RichText.UnderlineLine.operator !=(PowerSharp.RichText.Underli
 static PowerSharp.RichText.UnderlineLine.operator ==(PowerSharp.RichText.UnderlineLine? left, PowerSharp.RichText.UnderlineLine? right) -> bool
 static PowerSharp.SaveOptions.operator !=(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
 static PowerSharp.SaveOptions.operator ==(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
+static PowerSharp.ShapeAnchor.operator !=(PowerSharp.ShapeAnchor? left, PowerSharp.ShapeAnchor? right) -> bool
+static PowerSharp.ShapeAnchor.operator ==(PowerSharp.ShapeAnchor? left, PowerSharp.ShapeAnchor? right) -> bool
 static PowerSharp.Shapes.ConnectionEnd.operator !=(PowerSharp.Shapes.ConnectionEnd left, PowerSharp.Shapes.ConnectionEnd right) -> bool
 static PowerSharp.Shapes.ConnectionEnd.operator ==(PowerSharp.Shapes.ConnectionEnd left, PowerSharp.Shapes.ConnectionEnd right) -> bool
+static PowerSharp.SlideAnchor.operator !=(PowerSharp.SlideAnchor? left, PowerSharp.SlideAnchor? right) -> bool
+static PowerSharp.SlideAnchor.operator ==(PowerSharp.SlideAnchor? left, PowerSharp.SlideAnchor? right) -> bool
 static PowerSharp.SlideShowRange.All.get -> PowerSharp.SlideShowRange
 static PowerSharp.SlideShowRange.FromCustomShow(PowerSharp.CustomShow! show) -> PowerSharp.SlideShowRange
 static PowerSharp.SlideShowRange.FromSlides(int start, int end) -> PowerSharp.SlideShowRange
@@ -2254,12 +2317,19 @@ static PowerSharp.Spreadsheet.NumberFormatter.TryFormat(double value, PowerSharp
 static PowerSharp.Spreadsheet.NumberFormatter.TryFormat(double value, PowerSharp.Spreadsheet.NumberFormatCode! code, PowerSharp.Spreadsheet.NumberFormatContext! context, System.Span<char> destination, out int charsWritten, out PowerSharp.Spreadsheet.NumberFormatColor? color, out bool overflow) -> bool
 static PowerSharp.Spreadsheet.SerialDateParts.operator !=(PowerSharp.Spreadsheet.SerialDateParts left, PowerSharp.Spreadsheet.SerialDateParts right) -> bool
 static PowerSharp.Spreadsheet.SerialDateParts.operator ==(PowerSharp.Spreadsheet.SerialDateParts left, PowerSharp.Spreadsheet.SerialDateParts right) -> bool
+static PowerSharp.TextRangeAnchor.operator !=(PowerSharp.TextRangeAnchor? left, PowerSharp.TextRangeAnchor? right) -> bool
+static PowerSharp.TextRangeAnchor.operator ==(PowerSharp.TextRangeAnchor? left, PowerSharp.TextRangeAnchor? right) -> bool
+static PowerSharp.UnknownAnchor.operator !=(PowerSharp.UnknownAnchor? left, PowerSharp.UnknownAnchor? right) -> bool
+static PowerSharp.UnknownAnchor.operator ==(PowerSharp.UnknownAnchor? left, PowerSharp.UnknownAnchor? right) -> bool
 static PowerSharp.Vba.VbaReadOptions.Default.get -> PowerSharp.Vba.VbaReadOptions!
 static PowerSharp.Vba.VbaReadOptions.operator !=(PowerSharp.Vba.VbaReadOptions? left, PowerSharp.Vba.VbaReadOptions? right) -> bool
 static PowerSharp.Vba.VbaReadOptions.operator ==(PowerSharp.Vba.VbaReadOptions? left, PowerSharp.Vba.VbaReadOptions? right) -> bool
 static PowerSharp.Vba.VbaWriteOptions.Default.get -> PowerSharp.Vba.VbaWriteOptions!
 static PowerSharp.Vba.VbaWriteOptions.operator !=(PowerSharp.Vba.VbaWriteOptions? left, PowerSharp.Vba.VbaWriteOptions? right) -> bool
 static PowerSharp.Vba.VbaWriteOptions.operator ==(PowerSharp.Vba.VbaWriteOptions? left, PowerSharp.Vba.VbaWriteOptions? right) -> bool
+virtual PowerSharp.CommentAnchor.EqualityContract.get -> System.Type!
+virtual PowerSharp.CommentAnchor.Equals(PowerSharp.CommentAnchor? other) -> bool
+virtual PowerSharp.CommentAnchor.PrintMembers(System.Text.StringBuilder! builder) -> bool
 virtual PowerSharp.RichText.Autofit.EqualityContract.get -> System.Type!
 virtual PowerSharp.RichText.Autofit.Equals(PowerSharp.RichText.Autofit? other) -> bool
 virtual PowerSharp.RichText.Autofit.PrintMembers(System.Text.StringBuilder! builder) -> bool

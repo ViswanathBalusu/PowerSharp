@@ -25,11 +25,14 @@ namespace PowerSharp;
 /// <see cref="AddReply"/> adds a reply to a top-level comment, whatever the storage; a reply to a reply goes to the top-level
 /// comment (FR-DOM-165). <see cref="Status"/> and the optional attributes <see cref="StartDate"/>, <see cref="DueDate"/>,
 /// <see cref="AssignedTo"/>, <see cref="Complete"/> and <see cref="Title"/> belong to modern comments (FR-DOM-166, FR-DOM-172).
-/// The anchor follows with T07.04.04.
+/// A modern comment can be anchored to a shape or a text range of its slide through <see cref="Anchor"/>; deleting that shape
+/// retargets the comment to the slide (FR-DOM-167, FR-DOM-168).
 /// </para>
 /// </remarks>
 public sealed class Comment : ModelNode, IAuthoredComment
 {
+    private static readonly SlideAnchor s_slideAnchor = new();
+
     private readonly CommentReplyCollection _replies;
     private string _text;
     private DateTimeOffset? _created;
@@ -40,6 +43,7 @@ public sealed class Comment : ModelNode, IAuthoredComment
     private string? _assignedTo;
     private int? _complete;
     private string? _title;
+    private CommentAnchor? _anchor;
 
     /// <summary>Initializes a detached comment.</summary>
     /// <param name="refNumber">The ref number allocated for it.</param>
@@ -168,6 +172,41 @@ public sealed class Comment : ModelNode, IAuthoredComment
 
             _status = status;
             OnChanged(ChangeKind.Property);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets what the comment is attached to (FR-DOM-167): a <see cref="SlideAnchor"/> until another anchor is set, a
+    /// <see cref="ShapeAnchor"/>, a <see cref="TextRangeAnchor"/> or an <see cref="UnknownAnchor"/>. A legacy comment is always
+    /// anchored to its slide, and a reply has the anchor of the top-level comment it answers. Never <see langword="null"/>.
+    /// </summary>
+    /// <remarks>
+    /// A shape or text range anchor has to name a shape of the comment's slide, at any depth in a group; when the anchor has a
+    /// creation ID and the shape has one too, they have to be equal. The range of a text range anchor is not compared with the text
+    /// of the shape. When the shape is removed from the slide, the comment is retargeted to a <see cref="SlideAnchor"/> and
+    /// <c>PS0709</c> is reported to the diagnostics of the edit (FR-DOM-168); a shape that is removed in order to be inserted
+    /// elsewhere is removed as well, so its comments are retargeted too.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The new value is <see langword="null"/>. Nothing changes.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// A value other than a <see cref="SlideAnchor"/> is set on a legacy comment, or any other value on a reply; or a shape or text
+    /// range anchor is set on a comment that was removed from its slide. Nothing changes.
+    /// </exception>
+    /// <exception cref="ArgumentException">The anchor names a shape that is not on the slide or has another creation ID, or is an unknown anchor without XML. Nothing changes.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The start or length of a text range anchor is negative or the range ends beyond the largest <see cref="int"/>. Nothing changes.</exception>
+    public CommentAnchor Anchor
+    {
+        get => Parent is { } thread ? thread.Anchor : _anchor ?? s_slideAnchor;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (Anchor.Equals(value))
+            {
+                return;
+            }
+
+            CommentAnchorTracker.ThrowIfCannotAnchor(this, value);
+            ReplaceAnchor(value);
         }
     }
 
@@ -337,6 +376,19 @@ public sealed class Comment : ModelNode, IAuthoredComment
         _replies.AttachLast(reply);
         author.RegisterComment(reply);
         return reply;
+    }
+
+    /// <summary>Stores <paramref name="anchor"/> without checking it; the caller has checked it or knows that its target is gone.</summary>
+    /// <param name="anchor">The new anchor.</param>
+    internal void ReplaceAnchor(CommentAnchor anchor)
+    {
+        if (Anchor.Equals(anchor))
+        {
+            return;
+        }
+
+        _anchor = anchor is SlideAnchor ? null : anchor;
+        OnChanged(ChangeKind.Property);
     }
 
     private void ThrowIfLegacy(string property)

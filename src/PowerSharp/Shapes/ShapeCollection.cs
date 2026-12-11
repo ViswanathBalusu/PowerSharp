@@ -147,4 +147,11 @@ public sealed class ShapeCollection : ModelCollection<Shape>
     {
         OwningTree?.AssignIds(item);
     }
+
+    /// <inheritdoc/>
+    /// <remarks>Retargets the comments anchored to the shape or to a shape inside it to their slide (FR-DOM-168).</remarks>
+    private protected override void OnDetached(Shape item)
+    {
+        CommentAnchorTracker.OnShapeRemoved(OwningTree, item);
+    }
 }

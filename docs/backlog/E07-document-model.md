@@ -273,7 +273,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.04.04 — Anchors and shape-deletion retargeting
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T07.04.02, S09.01
 - Spec: FR-DOM-167, FR-DOM-168
