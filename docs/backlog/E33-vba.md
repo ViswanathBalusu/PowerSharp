@@ -108,7 +108,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.02.01 — Project, module and reference types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T01.01.01
 - Spec: IR-VBA-001, IR-VBA-002
@@ -140,7 +140,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.03.01 — Decompression
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: none
 - Spec: FR-VBA-010, FR-VBA-011, FR-VBA-012, FR-VBA-014
