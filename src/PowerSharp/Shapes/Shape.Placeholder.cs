@@ -72,6 +72,25 @@ public abstract partial class Shape
     public string? PromptText => IsPromptTextPlaceholder && this is ITextBodyOwner owner ? ReadPromptText(owner.TextBody) : null;
 
     /// <summary>
+    /// Explains how the placeholder finds its parent (FR-DOM-110): the rule of spec 07 section 6.1 that bound it, the parent
+    /// and the placeholders that rule considered, searched on the layout of a slide, the master of a layout or the notes master
+    /// of a notes slide.
+    /// </summary>
+    /// <returns>
+    /// The binding. A shape that is not a placeholder, a placeholder of a master, a shape that is not attached to a page and a
+    /// page without a counterpart page give <see cref="PlaceholderBindingRule.None"/> and no counterpart. Slides are searched
+    /// on their layout once slides are bound to one (T07.09.01); until then their binding has no counterpart.
+    /// </returns>
+    /// <remarks>
+    /// The explanation reads the model and records and reports nothing; it is not cached, so it is meant for diagnostics, the
+    /// command line and agent views, not for hot paths.
+    /// </remarks>
+    public PlaceholderBinding ExplainPlaceholderBinding()
+    {
+        return PlaceholderMatcher.Match(this, PlaceholderMatcher.FindCounterpart(this));
+    }
+
+    /// <summary>
     /// Gets a value indicating whether the shape is a placeholder on a layout, a master, the notes master or the handout master:
     /// the placeholders whose text is prompt text (FR-DOM-108). Slide and notes-slide placeholders hold content, and a shape that is
     /// not attached to a page cannot tell.

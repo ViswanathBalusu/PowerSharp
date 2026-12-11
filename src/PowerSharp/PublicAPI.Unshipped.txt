@@ -3644,3 +3644,16 @@ virtual PowerSharp.Animation.Formulas.FormulaNode.PrintMembers(System.Text.Strin
 ~override PowerSharp.Animation.MotionPathParseError.ToString() -> string
 ~override PowerSharp.Animation.SlidePoint.Equals(object obj) -> bool
 ~override PowerSharp.Animation.SlidePoint.ToString() -> string
+PowerSharp.PlaceholderBinding
+PowerSharp.PlaceholderBinding.Candidates.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>!
+PowerSharp.PlaceholderBinding.Counterpart.get -> PowerSharp.SlideBase?
+PowerSharp.PlaceholderBinding.Parent.get -> PowerSharp.Shapes.Shape?
+PowerSharp.PlaceholderBinding.Rule.get -> PowerSharp.PlaceholderBindingRule
+PowerSharp.PlaceholderBinding.Shape.get -> PowerSharp.Shapes.Shape!
+PowerSharp.PlaceholderBindingRule
+PowerSharp.PlaceholderBindingRule.Index = 1 -> PowerSharp.PlaceholderBindingRule
+PowerSharp.PlaceholderBindingRule.None = 0 -> PowerSharp.PlaceholderBindingRule
+PowerSharp.PlaceholderBindingRule.Type = 4 -> PowerSharp.PlaceholderBindingRule
+PowerSharp.PlaceholderBindingRule.TypeClass = 3 -> PowerSharp.PlaceholderBindingRule
+PowerSharp.PlaceholderBindingRule.TypeFallback = 2 -> PowerSharp.PlaceholderBindingRule
+PowerSharp.Shapes.Shape.ExplainPlaceholderBinding() -> PowerSharp.PlaceholderBinding!
