@@ -97,7 +97,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 
 #### T00.02.03 — Legal review request package
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: review (brief written; owner to send it to counsel)
 - Estimate: S
 - Depends on: T00.02.01
 - Spec: FR-GEN-006

@@ -117,7 +117,7 @@
     "id": "T00.02.03",
     "title": "Legal review request package",
     "parent": "S00.02",
-    "status": "in-progress",
+    "status": "review",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
