@@ -18,9 +18,9 @@ namespace PowerSharp.Shapes;
 /// that is not part of a tree gets its ID when the group is inserted into one.
 /// </para>
 /// <para>
-/// Every mutation records one change of the presentation. The z-order methods are added by S09.10, the kind-specific
-/// factories by the chapters that own each kind (IR-SHP-002), and the removal of a group left empty (FR-SHP-207) by
-/// T09.01.07.
+/// Every mutation records one change of the presentation. A removal that would leave the group holding this collection
+/// empty removes the group too, with every enclosing group left empty, as that one change (FR-SHP-207). The z-order methods
+/// are added by S09.10 and the kind-specific factories by the chapters that own each kind (IR-SHP-002).
 /// </para>
 /// </remarks>
 public sealed class ShapeCollection : ModelCollection<Shape>
@@ -79,27 +79,53 @@ public sealed class ShapeCollection : ModelCollection<Shape>
         AttachAt(index, shape);
     }
 
-    /// <summary>Removes <paramref name="shape"/> from this collection and detaches it, with its subtree and its ID.</summary>
+    /// <summary>
+    /// Removes <paramref name="shape"/> from this collection and detaches it, with its subtree and its ID. When it is the last
+    /// child of a group, the group is removed too (FR-SHP-207).
+    /// </summary>
     /// <param name="shape">The shape.</param>
     /// <returns><see langword="true"/> when the shape was removed; <see langword="false"/> when it is not in this collection.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="shape"/> is <see langword="null"/>.</exception>
     public bool Remove(Shape shape)
     {
         ArgumentNullException.ThrowIfNull(shape);
-        return DetachItem(shape);
+        int index = IndexOf(shape);
+        if (index < 0)
+        {
+            return false;
+        }
+
+        RemoveAt(index);
+        return true;
     }
 
-    /// <summary>Removes the shape at <paramref name="index"/> and detaches it, with its subtree and its ID.</summary>
+    /// <summary>
+    /// Removes the shape at <paramref name="index"/> and detaches it, with its subtree and its ID. When it is the last child of
+    /// a group, the group is removed too (FR-SHP-207).
+    /// </summary>
     /// <param name="index">The z position.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than the count.</exception>
     public void RemoveAt(int index)
     {
+        if (index == 0 && Count == 1 && Owner is GroupShape group && group.RemoveWithAllChildren())
+        {
+            return;
+        }
+
         _ = DetachAt(index);
     }
 
-    /// <summary>Removes and detaches every shape of this collection. Clearing an empty collection changes nothing.</summary>
+    /// <summary>
+    /// Removes and detaches every shape of this collection; the collection of a group removes the group too (FR-SHP-207).
+    /// Clearing an empty collection changes nothing.
+    /// </summary>
     public void Clear()
     {
+        if (Owner is GroupShape group && group.RemoveWithAllChildren())
+        {
+            return;
+        }
+
         DetachAll();
     }
 
