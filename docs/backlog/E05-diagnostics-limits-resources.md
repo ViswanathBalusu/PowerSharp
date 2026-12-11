@@ -398,7 +398,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.05.01 — SourceAccess behaviours
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T01.07.03, T05.03.04
 - Spec: FR-DIA-290, FR-DIA-292, FR-DIA-294

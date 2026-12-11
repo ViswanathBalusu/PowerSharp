@@ -699,7 +699,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.11.05 — Temporary-file permissions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: S01.07
 - Spec: NFR-NFR-177

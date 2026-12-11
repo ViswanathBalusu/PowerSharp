@@ -38,7 +38,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.01.01 — Bounds-checked reader, sfnt directory and collections
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: none
 - Spec: FR-LYT-001, FR-LYT-002, FR-LYT-003

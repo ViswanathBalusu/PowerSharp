@@ -36,7 +36,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.01.01 — Import report contracts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.08.01
 - Spec: FR-IMP-006
@@ -56,7 +56,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.01.03 — Import diagnostic codes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.01.01
 - Spec: FR-IMP-004, FR-IMP-505
@@ -86,7 +86,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.01.06 — Import source normalization
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.07.02
 - Spec: FR-IMP-008, FR-IMP-009

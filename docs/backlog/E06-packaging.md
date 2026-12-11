@@ -366,7 +366,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.04.03 — Directory entries and tree traversal
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.04.02
 - Spec: FR-PKG-333..336, FR-PKG-341
@@ -521,7 +521,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.06.04 — XML-based classification
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.06.01, T06.06.06
 - Spec: FR-PKG-407, FR-PKG-408
@@ -561,7 +561,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.06.08 — Invalid-character recovery
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.06.06
 - Spec: FR-PKG-444

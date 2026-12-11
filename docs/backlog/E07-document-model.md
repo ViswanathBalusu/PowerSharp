@@ -139,7 +139,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.02.04 — Chain levels in the effective-value resolver
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T07.02.03, T01.06.02
 - Spec: FR-DOM-105, FR-DOM-106
@@ -149,7 +149,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.02.05 — Text-style class for orphan placeholders
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: XS
 - Depends on: T07.02.03
 - Spec: FR-DOM-107
@@ -315,7 +315,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.05.01 — Core and extended properties
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T07.01.02
 - Spec: FR-DOM-180, FR-DOM-181, FR-DOM-187
@@ -325,7 +325,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.05.02 — PropertyValue
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: none
 - Spec: FR-DOM-184, FR-DOM-185

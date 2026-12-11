@@ -45,7 +45,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.01.02 — Resolution and step registry
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T38.01.01, S07.01, S09.01, S11.01
 - Spec: FR-AIX-001, FR-AIX-101, FR-AIX-102, FR-AIX-210
