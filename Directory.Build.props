@@ -113,6 +113,24 @@
     <AdditionalFiles Include="$(MSBuildProjectDirectory)/PublicAPI.Unshipped.txt" Condition="Exists('$(MSBuildProjectDirectory)/PublicAPI.Unshipped.txt')" />
   </ItemGroup>
 
+  <!--
+    PowerSharp API analyzers PSR001 to PSR005 (IR-ARC-003, T01.03.03; spec 01 section 12, API3 to API6 and API12).
+    The analyzer assembly is built from tools/PowerSharp.Analyzers and loaded into the compiler of every library;
+    ReferenceOutputAssembly=false keeps it out of the references, PrivateAssets=all out of the package dependencies.
+    The [ModelHierarchy] opt-in of PSR001 is an internal attribute that every library compiles from
+    eng/ModelHierarchyAttribute.cs (the analyzer matches it by name). Both items exist only when the files do:
+    the synthetic repositories of tests/PowerSharp.Eng.Tests copy the props and targets of eng/ but no tools/.
+  -->
+  <ItemGroup Condition="'$(PowerSharpProjectKind)' == 'library' and Exists('$(PowerSharpRepoRoot)tools/PowerSharp.Analyzers/PowerSharp.Analyzers.csproj')">
+    <ProjectReference Include="$(PowerSharpRepoRoot)tools/PowerSharp.Analyzers/PowerSharp.Analyzers.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PowerSharpProjectKind)' == 'library' and '$(MSBuildProjectName)' != 'PowerSharp.All' and Exists('$(PowerSharpEngDir)ModelHierarchyAttribute.cs')">
+    <Compile Include="$(PowerSharpEngDir)ModelHierarchyAttribute.cs" Link="eng/ModelHierarchyAttribute.cs" Visible="false" />
+  </ItemGroup>
+
   <!-- Roslyn analyzers and generators run inside the compiler host and target netstandard2.0 (ADR-0005). -->
   <PropertyGroup Condition="'$(PowerSharpProjectKind)' == 'analyzer'">
     <TargetFramework>netstandard2.0</TargetFramework>

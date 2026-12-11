@@ -9,6 +9,7 @@ namespace PowerSharp.Vba;
 /// <see cref="VbaStandardModule"/>, <see cref="VbaClassModule"/>, <see cref="VbaDocumentModule"/> or
 /// <see cref="VbaDesignerModule"/>. Only the project's readers and <see cref="VbaModuleCollection"/> create modules.
 /// </summary>
+[ModelHierarchy]
 public abstract class VbaModule
 {
     private string _sourceCode;

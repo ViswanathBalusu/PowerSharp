@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    PowerSharp.Analyzers lives under tools/ because it is repository tooling that is never packed, but it is a Roslyn
+    component loaded by the compiler: it needs the analyzer kind (netstandard2.0, extended analyzer rules; ADR-0005,
+    spec 02 section 5). The kind is a folder-level decision like src/Directory.Build.props, so the root file picks it up.
+  -->
+  <PropertyGroup Condition="'$(PowerSharpProjectKind)' == ''">
+    <PowerSharpProjectKind>analyzer</PowerSharpProjectKind>
+  </PropertyGroup>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+</Project>

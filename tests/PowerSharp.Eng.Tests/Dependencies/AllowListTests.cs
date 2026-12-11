@@ -76,7 +76,7 @@ public sealed class AllowListTests
             "PowerSharp.Agents.AgUi",
             "PowerSharp.Agents.A2A",
             "PowerSharp.AgentServer");
-        AssertScoped(allowList, AllowListKind.Package, "Microsoft.CodeAnalysis.CSharp", AllowListScope.Build, "PowerSharp.Generators", "PowerSharp.Migration.Analyzers");
+        AssertScoped(allowList, AllowListKind.Package, "Microsoft.CodeAnalysis.CSharp", AllowListScope.Build, "PowerSharp.Generators", "PowerSharp.Migration.Analyzers", "PowerSharp.Analyzers", "PowerSharp.Analyzers.Tests");
     }
 
     [TestMethod]

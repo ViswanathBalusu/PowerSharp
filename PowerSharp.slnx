@@ -37,6 +37,7 @@
     <Project Path="tests/PowerSharp.Ai.TestKit/PowerSharp.Ai.TestKit.csproj" />
     <Project Path="tests/PowerSharp.Ai.Tests/PowerSharp.Ai.Tests.csproj" />
     <Project Path="tests/PowerSharp.Ai.Tokenizers.Tests/PowerSharp.Ai.Tokenizers.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Analyzers.Tests/PowerSharp.Analyzers.Tests.csproj" />
     <Project Path="tests/PowerSharp.Aot.Smoke/PowerSharp.Aot.Smoke.csproj" />
     <Project Path="tests/PowerSharp.Architecture.Tests/PowerSharp.Architecture.Tests.csproj" />
     <Project Path="tests/PowerSharp.Cli.Tests/PowerSharp.Cli.Tests.csproj" />
@@ -71,6 +72,7 @@
   <Folder Name="/tools/">
     <Project Path="tools/corpus/Corpus.csproj" />
     <Project Path="tools/flaky/Flaky.csproj" />
+    <Project Path="tools/PowerSharp.Analyzers/PowerSharp.Analyzers.csproj" />
     <Project Path="tools/PowerSharp.Eng/PowerSharp.Eng.csproj" />
     <Project Path="tools/PowerSharp.SpecTool/PowerSharp.SpecTool.csproj" />
     <Project Path="tools/reports/Reports.csproj" />

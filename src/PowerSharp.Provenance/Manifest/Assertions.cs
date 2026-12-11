@@ -57,6 +57,7 @@ public static class DigitalSourceTypes
 /// library are <see cref="ActionsAssertion"/>, <see cref="IngredientAssertion"/>, <see cref="CreativeWorkAssertion"/>
 /// and the generic <see cref="CborAssertion"/>.
 /// </summary>
+[ModelHierarchy]
 public abstract class ManifestAssertion
 {
     private protected ManifestAssertion(string label)

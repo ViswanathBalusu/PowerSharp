@@ -1,0 +1,22 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    Unit tests of tools/PowerSharp.Analyzers (T01.03.03, IR-ARC-003). The analyzers run against snippets that are compiled
+    in memory with Microsoft.CodeAnalysis.CSharp (build-time package of spec 02 section 2.2, never shipped). The
+    reference assemblies come from the running shared framework, so the tests need no network. The analyzer assembly
+    grants InternalsVisibleTo to this project through Directory.Build.targets. MSTest.Sdk is pinned in global.json.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Analyzers.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\PowerSharp.Analyzers\PowerSharp.Analyzers.csproj" />
+    <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
+</Project>
