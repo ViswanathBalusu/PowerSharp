@@ -1063,7 +1063,7 @@
 
 #### T39.16.01 — ScriptedChatClient
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T36.01.01
 - Spec: TR-AIS-001, TR-AIS-005

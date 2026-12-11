@@ -1,0 +1,25 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    Scripted fake chat client and its script builder (T39.16.01, TR-AIS-001, TR-AIS-005): a class library for tests
+    of the AI features and of the agent loop, never a test runner (IsTestApplication=false) and never packed
+    (folder rule: kind "test", tests/Directory.Build.props). It references MSTest because script mismatches are
+    reported as MSTest assertion failures, and Microsoft.Extensions.AI.Abstractions for IChatClient (spec 02
+    section 2.1; the package version is central, Directory.Packages.props). It does not reference a network chat
+    client, and nothing may (T39.16.04). Namespace: PowerSharp.Ai.TestKit (docs/api/namespaces.md).
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Ai.TestKit</RootNamespace>
+    <IsTestApplication>false</IsTestApplication>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" />
+  </ItemGroup>
+
+  <!-- FR-TST-010: internals are visible to the project's own test project only. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.Ai.TestKit.Tests" />
+  </ItemGroup>
+
+</Project>
