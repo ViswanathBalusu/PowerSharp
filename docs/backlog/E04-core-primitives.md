@@ -262,7 +262,7 @@
 
 #### T04.03.06 — Transform engine: alpha, hue, saturation and luminance
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T04.03.04, T04.03.05
 - Spec: FR-CORE-163, FR-CORE-168..170, FR-CORE-174, FR-CORE-175

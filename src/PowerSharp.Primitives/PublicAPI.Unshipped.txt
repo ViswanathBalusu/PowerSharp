@@ -1073,6 +1073,12 @@ PowerSharp.Primitives.Values.AngleType.Angle = 0 -> PowerSharp.Primitives.Values
 PowerSharp.Primitives.Values.AngleType.FixedAngle = 1 -> PowerSharp.Primitives.Values.AngleType
 PowerSharp.Primitives.Values.AngleType.FovAngle = 3 -> PowerSharp.Primitives.Values.AngleType
 PowerSharp.Primitives.Values.AngleType.PositiveFixedAngle = 2 -> PowerSharp.Primitives.Values.AngleType
+PowerSharp.Primitives.Values.Base64Decoder
+PowerSharp.Primitives.Values.Base64Decoder.Base64Decoder() -> void
+PowerSharp.Primitives.Values.Base64Decoder.Decode(System.ReadOnlySpan<byte> source, System.Span<byte> destination, bool isFinalBlock, out int bytesConsumed, out int bytesWritten) -> System.Buffers.OperationStatus
+PowerSharp.Primitives.Values.Base64Decoder.Decode(System.ReadOnlySpan<char> source, System.Span<byte> destination, bool isFinalBlock, out int charsConsumed, out int bytesWritten) -> System.Buffers.OperationStatus
+PowerSharp.Primitives.Values.Base64Decoder.IsComplete.get -> bool
+PowerSharp.Primitives.Values.Base64Text
 PowerSharp.Primitives.Values.CoordinateType
 PowerSharp.Primitives.Values.CoordinateType.Coordinate = 0 -> PowerSharp.Primitives.Values.CoordinateType
 PowerSharp.Primitives.Values.CoordinateType.Coordinate32 = 2 -> PowerSharp.Primitives.Values.CoordinateType
@@ -1085,6 +1091,12 @@ PowerSharp.Primitives.Values.DoubleField
 PowerSharp.Primitives.Values.DoubleField.XsdDecimal = 2 -> PowerSharp.Primitives.Values.DoubleField
 PowerSharp.Primitives.Values.DoubleField.XsdDouble = 0 -> PowerSharp.Primitives.Values.DoubleField
 PowerSharp.Primitives.Values.DoubleField.XsdFloat = 1 -> PowerSharp.Primitives.Values.DoubleField
+PowerSharp.Primitives.Values.HexBinaryDecoder
+PowerSharp.Primitives.Values.HexBinaryDecoder.Decode(System.ReadOnlySpan<byte> source, System.Span<byte> destination, bool isFinalBlock, out int bytesConsumed, out int bytesWritten) -> System.Buffers.OperationStatus
+PowerSharp.Primitives.Values.HexBinaryDecoder.Decode(System.ReadOnlySpan<char> source, System.Span<byte> destination, bool isFinalBlock, out int charsConsumed, out int bytesWritten) -> System.Buffers.OperationStatus
+PowerSharp.Primitives.Values.HexBinaryDecoder.HexBinaryDecoder() -> void
+PowerSharp.Primitives.Values.HexBinaryDecoder.IsComplete.get -> bool
+PowerSharp.Primitives.Values.HexBinaryText
 PowerSharp.Primitives.Values.InvariantFormat
 PowerSharp.Primitives.Values.LanguageTag
 PowerSharp.Primitives.Values.OdfLength
@@ -1120,6 +1132,30 @@ PowerSharp.Primitives.Values.ValueParseStatus.NonCanonical = 1 -> PowerSharp.Pri
 PowerSharp.Primitives.Values.ValueParseStatus.Ok = 0 -> PowerSharp.Primitives.Values.ValueParseStatus
 PowerSharp.Primitives.Values.ValueParseStatus.Rounded = 3 -> PowerSharp.Primitives.Values.ValueParseStatus
 PowerSharp.Primitives.Values.ValueParseStatusExtensions
+PowerSharp.Primitives.Values.W3cDateTime
+PowerSharp.Primitives.Values.W3cDateTime.Deconstruct(out System.DateTimeOffset Value, out PowerSharp.Primitives.Values.W3cPrecision Precision, out bool HasOffset) -> void
+PowerSharp.Primitives.Values.W3cDateTime.Equals(PowerSharp.Primitives.Values.W3cDateTime other) -> bool
+PowerSharp.Primitives.Values.W3cDateTime.FractionDigits.get -> int
+PowerSharp.Primitives.Values.W3cDateTime.FractionDigits.init -> void
+PowerSharp.Primitives.Values.W3cDateTime.HasOffset.get -> bool
+PowerSharp.Primitives.Values.W3cDateTime.HasOffset.init -> void
+PowerSharp.Primitives.Values.W3cDateTime.IsZulu.get -> bool
+PowerSharp.Primitives.Values.W3cDateTime.IsZulu.init -> void
+PowerSharp.Primitives.Values.W3cDateTime.Precision.get -> PowerSharp.Primitives.Values.W3cPrecision
+PowerSharp.Primitives.Values.W3cDateTime.Precision.init -> void
+PowerSharp.Primitives.Values.W3cDateTime.TryFormat(System.Span<byte> destination, out int written) -> bool
+PowerSharp.Primitives.Values.W3cDateTime.TryFormat(System.Span<char> destination, out int written) -> bool
+PowerSharp.Primitives.Values.W3cDateTime.Value.get -> System.DateTimeOffset
+PowerSharp.Primitives.Values.W3cDateTime.Value.init -> void
+PowerSharp.Primitives.Values.W3cDateTime.W3cDateTime() -> void
+PowerSharp.Primitives.Values.W3cDateTime.W3cDateTime(System.DateTimeOffset Value, PowerSharp.Primitives.Values.W3cPrecision Precision, bool HasOffset) -> void
+PowerSharp.Primitives.Values.W3cPrecision
+PowerSharp.Primitives.Values.W3cPrecision.Date = 2 -> PowerSharp.Primitives.Values.W3cPrecision
+PowerSharp.Primitives.Values.W3cPrecision.FractionalSeconds = 5 -> PowerSharp.Primitives.Values.W3cPrecision
+PowerSharp.Primitives.Values.W3cPrecision.Minutes = 3 -> PowerSharp.Primitives.Values.W3cPrecision
+PowerSharp.Primitives.Values.W3cPrecision.Seconds = 4 -> PowerSharp.Primitives.Values.W3cPrecision
+PowerSharp.Primitives.Values.W3cPrecision.Year = 0 -> PowerSharp.Primitives.Values.W3cPrecision
+PowerSharp.Primitives.Values.W3cPrecision.YearMonth = 1 -> PowerSharp.Primitives.Values.W3cPrecision
 abstract PowerSharp.Primitives.OptionsBase.<Clone>$() -> PowerSharp.Primitives.OptionsBase!
 abstract PowerSharp.Primitives.OptionsBase.Validate() -> void
 const PowerSharp.Primitives.Angle.FullCircleUnits = 21600000 -> int
@@ -1169,6 +1205,7 @@ const PowerSharp.Primitives.Length.EmuPerPoint = 12700 -> long
 const PowerSharp.Primitives.Length.EmuPerTwip = 635 -> long
 const PowerSharp.Primitives.Ratio.UnitsPerWhole = 100000 -> int
 const PowerSharp.Primitives.Threading.ParallelismPolicy.ForceSequentialSwitchName = "PowerSharp.Threading.ForceSequential" -> string!
+const PowerSharp.Primitives.Values.W3cDateTime.MaxFractionDigits = 255 -> int
 override PowerSharp.Primitives.Angle.GetHashCode() -> int
 override PowerSharp.Primitives.Angle.ToString() -> string!
 override PowerSharp.Primitives.Colors.ColorF.GetHashCode() -> int
@@ -1227,6 +1264,7 @@ override PowerSharp.Primitives.Ratio.GetHashCode() -> int
 override PowerSharp.Primitives.Ratio.ToString() -> string!
 override PowerSharp.Primitives.Rational.GetHashCode() -> int
 override PowerSharp.Primitives.Values.ValueParseResult<T>.GetHashCode() -> int
+override PowerSharp.Primitives.Values.W3cDateTime.GetHashCode() -> int
 static PowerSharp.Primitives.Angle.FromDegrees(double degrees) -> PowerSharp.Primitives.Angle
 static PowerSharp.Primitives.Angle.FromRadians(double radians) -> PowerSharp.Primitives.Angle
 static PowerSharp.Primitives.Angle.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> PowerSharp.Primitives.Angle
@@ -1517,6 +1555,12 @@ static PowerSharp.Primitives.Unicode.CoreUnicode.GetScript(int codePoint) -> Pow
 static PowerSharp.Primitives.Unicode.CoreUnicode.GetStrongFontSlot(int codePoint) -> PowerSharp.Primitives.Unicode.FontSlot?
 static PowerSharp.Primitives.Unicode.CoreUnicode.IsDefaultIgnorableCodePoint(int codePoint) -> bool
 static PowerSharp.Primitives.Unicode.CoreUnicode.UnicodeVersion.get -> System.Version!
+static PowerSharp.Primitives.Values.Base64Text.Decode(System.ReadOnlySpan<byte> source, System.Span<byte> destination, out int bytesWritten) -> System.Buffers.OperationStatus
+static PowerSharp.Primitives.Values.Base64Text.Decode(System.ReadOnlySpan<char> source, System.Span<byte> destination, out int bytesWritten) -> System.Buffers.OperationStatus
+static PowerSharp.Primitives.Values.Base64Text.GetMaxDecodedLength(int encodedLength) -> int
+static PowerSharp.Primitives.Values.HexBinaryText.Decode(System.ReadOnlySpan<byte> source, System.Span<byte> destination, out int bytesWritten) -> System.Buffers.OperationStatus
+static PowerSharp.Primitives.Values.HexBinaryText.Decode(System.ReadOnlySpan<char> source, System.Span<byte> destination, out int bytesWritten) -> System.Buffers.OperationStatus
+static PowerSharp.Primitives.Values.HexBinaryText.GetMaxDecodedLength(int encodedLength) -> int
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(decimal value, System.Span<byte> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(decimal value, System.Span<char> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(double value, PowerSharp.Primitives.Values.DoubleField field, System.Span<byte> destination, out int written) -> bool
@@ -1536,6 +1580,8 @@ static PowerSharp.Primitives.Values.OoxmlValues.ParseBoolean(System.ReadOnlySpan
 static PowerSharp.Primitives.Values.OoxmlValues.ParseCoordinate(System.ReadOnlySpan<char> s, PowerSharp.Primitives.Values.CoordinateType type, PowerSharp.Primitives.Values.ParseStrictness strictness) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Length>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseDecimal(System.ReadOnlySpan<char> s) -> PowerSharp.Primitives.Values.ValueParseResult<decimal>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseDouble(System.ReadOnlySpan<char> s) -> PowerSharp.Primitives.Values.ValueParseResult<double>
+static PowerSharp.Primitives.Values.OoxmlValues.ParseGuid(System.ReadOnlySpan<char> s) -> PowerSharp.Primitives.Values.ValueParseResult<System.Guid>
+static PowerSharp.Primitives.Values.OoxmlValues.ParseHexColorRgb(System.ReadOnlySpan<char> s) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Colors.Rgb24>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseInteger(System.ReadOnlySpan<char> s, long min, long max, PowerSharp.Primitives.Values.ParseStrictness strictness) -> PowerSharp.Primitives.Values.ValueParseResult<long>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseLanguage(System.ReadOnlySpan<char> s) -> PowerSharp.Primitives.Values.ValueParseResult<string!>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseOnOff(System.ReadOnlySpan<char> s, PowerSharp.Primitives.Values.OoxmlValueSyntax syntax) -> PowerSharp.Primitives.Values.ValueParseResult<bool>
@@ -1546,6 +1592,11 @@ static PowerSharp.Primitives.Values.OoxmlValues.ParseRational(System.ReadOnlySpa
 static PowerSharp.Primitives.Values.OoxmlValues.ParseRelativeRect(System.ReadOnlySpan<char> l, System.ReadOnlySpan<char> t, System.ReadOnlySpan<char> r, System.ReadOnlySpan<char> b, PowerSharp.Primitives.Values.OoxmlValueSyntax syntax) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Geometry.RelativeRect>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseUniversalMeasure(System.ReadOnlySpan<char> s, bool positiveOnly) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Length>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseVmlTrueFalse(System.ReadOnlySpan<char> s, bool allowBlank) -> PowerSharp.Primitives.Values.ValueParseResult<bool?>
+static PowerSharp.Primitives.Values.OoxmlValues.ParseW3cDateTime(System.ReadOnlySpan<char> s) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Values.W3cDateTime>
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatGuid(System.Guid value, System.Span<byte> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatGuid(System.Guid value, System.Span<char> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatHexColorRgb(PowerSharp.Primitives.Colors.Rgb24 value, System.Span<byte> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatHexColorRgb(PowerSharp.Primitives.Colors.Rgb24 value, System.Span<char> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.OoxmlValues.TryFormatPoint2D(PowerSharp.Primitives.Geometry.Point2D value, System.Span<byte> xDestination, out int xWritten, System.Span<byte> yDestination, out int yWritten, out bool clamped) -> bool
 static PowerSharp.Primitives.Values.OoxmlValues.TryFormatPoint2D(PowerSharp.Primitives.Geometry.Point2D value, System.Span<char> xDestination, out int xWritten, System.Span<char> yDestination, out int yWritten, out bool clamped) -> bool
 static PowerSharp.Primitives.Values.OoxmlValues.TryFormatPositiveSize2D(PowerSharp.Primitives.Geometry.Size2D value, System.Span<byte> cxDestination, out int cxWritten, System.Span<byte> cyDestination, out int cyWritten, out bool clamped) -> bool
@@ -1558,6 +1609,9 @@ static PowerSharp.Primitives.Values.ValueParseResult<T>.operator !=(PowerSharp.P
 static PowerSharp.Primitives.Values.ValueParseResult<T>.operator ==(PowerSharp.Primitives.Values.ValueParseResult<T> left, PowerSharp.Primitives.Values.ValueParseResult<T> right) -> bool
 static PowerSharp.Primitives.Values.ValueParseStatusExtensions.GetSeverity(this PowerSharp.Primitives.Values.ValueParseStatus status) -> int
 static PowerSharp.Primitives.Values.ValueParseStatusExtensions.MostSevere(this PowerSharp.Primitives.Values.ValueParseStatus first, PowerSharp.Primitives.Values.ValueParseStatus second) -> PowerSharp.Primitives.Values.ValueParseStatus
+static PowerSharp.Primitives.Values.W3cDateTime.FromUtc(System.DateTimeOffset value) -> PowerSharp.Primitives.Values.W3cDateTime
+static PowerSharp.Primitives.Values.W3cDateTime.operator !=(PowerSharp.Primitives.Values.W3cDateTime left, PowerSharp.Primitives.Values.W3cDateTime right) -> bool
+static PowerSharp.Primitives.Values.W3cDateTime.operator ==(PowerSharp.Primitives.Values.W3cDateTime left, PowerSharp.Primitives.Values.W3cDateTime right) -> bool
 static readonly PowerSharp.Primitives.Angle.Half -> PowerSharp.Primitives.Angle
 static readonly PowerSharp.Primitives.Angle.Quarter -> PowerSharp.Primitives.Angle
 static readonly PowerSharp.Primitives.Angle.Zero -> PowerSharp.Primitives.Angle
@@ -1607,3 +1661,5 @@ virtual PowerSharp.Primitives.OptionsBase.PrintMembers(System.Text.StringBuilder
 ~override PowerSharp.Primitives.Rational.ToString() -> string
 ~override PowerSharp.Primitives.Values.ValueParseResult<T>.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Values.ValueParseResult<T>.ToString() -> string
+~override PowerSharp.Primitives.Values.W3cDateTime.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Values.W3cDateTime.ToString() -> string
