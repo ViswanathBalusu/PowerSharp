@@ -1,0 +1,15 @@
+# Locale and currency tags (spec 16 section 6.13.12). The context culture is Invariant; the tag selects the names.
+# Source of the expected texts: spec-16-6.13.12. See README.md in this directory for the file format and provenance.
+code	value	date_system	culture	mode	expected	source
+[$€-407]#,##0.00	1234.5	1900	Invariant	Chart	€1,234.50	spec-16-6.13.12
+[$$-409]#,##0	1234	1900	Invariant	Chart	$1,234	spec-16-6.13.12
+[$USD]#,##0	5	1900	Invariant	Chart	USD5	spec-16-6.13.12
+[$-409]mmmm	45000	1900	Invariant	Chart	March	spec-16-6.13.12
+[$-407]mmmm	45000	1900	Invariant	Chart	März	spec-16-6.13.12
+[$-407]dddd	44927	1900	Invariant	Chart	Sonntag	spec-16-6.13.12
+[$-40C]mmmm	45000	1900	Invariant	Chart	mars	spec-16-6.13.12
+[$-40C]dddd	44927	1900	Invariant	Chart	dimanche	spec-16-6.13.12
+[$-C0A]mmmm	45000	1900	Invariant	Chart	marzo	spec-16-6.13.12
+[$-C0A]dddd	44927	1900	Invariant	Chart	domingo	spec-16-6.13.12
+[$-409]d-mmm-yy	44927	1900	Invariant	Chart	1-Jan-23	spec-16-6.13.12
+[$¥-411]#,##0	1000	1900	Invariant	Chart	¥1,000	spec-16-6.13.12

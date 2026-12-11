@@ -1,0 +1,27 @@
+# Rounding on decimal digits: 15 significant digits, then half away from zero (spec 16 section 6.13.8).
+# Source of the expected texts: spec-16-6.13.8. See README.md in this directory for the file format and provenance.
+code	value	date_system	culture	mode	expected	source
+0.00	1.005	1900	Invariant	Chart	1.01	spec-16-6.13.8
+0.00	0.285	1900	Invariant	Chart	0.29	spec-16-6.13.8
+0.00	2.675	1900	Invariant	Chart	2.68	spec-16-6.13.8
+0.00	1.255	1900	Invariant	Chart	1.26	spec-16-6.13.8
+0	1.5	1900	Invariant	Chart	2	spec-16-6.13.8
+0	2.5	1900	Invariant	Chart	3	spec-16-6.13.8
+0	-2.5	1900	Invariant	Chart	-3	spec-16-6.13.8
+0.0	0.25	1900	Invariant	Chart	0.3	spec-16-6.13.8
+0.0	0.35	1900	Invariant	Chart	0.4	spec-16-6.13.8
+0.0	0.45	1900	Invariant	Chart	0.5	spec-16-6.13.8
+0.00	0.994999999999999	1900	Invariant	Chart	0.99	spec-16-6.13.8
+0.00	0.9950000000000001	1900	Invariant	Chart	1.00	spec-16-6.13.8
+0.0	0.049999999999999996	1900	Invariant	Chart	0.1	spec-16-6.13.8
+0	0.49999999999999994	1900	Invariant	Chart	1	spec-16-6.13.8
+0	-0.2	1900	Invariant	Chart	-0	spec-16-6.13.8
+0	-0	1900	Invariant	Chart	0	spec-16-6.13.8
+0.00	-0.001	1900	Invariant	Chart	-0.00	spec-16-6.13.8
+0.0	-0.04	1900	Invariant	Chart	-0.0	spec-16-6.13.8
+#,##0	999.5	1900	Invariant	Chart	1,000	spec-16-6.13.8
+#,##0	999999.5	1900	Invariant	Chart	1,000,000	spec-16-6.13.8
+0.0%	0.99995	1900	Invariant	Chart	100.0%	spec-16-6.13.8
+0.0	1e-20	1900	Invariant	Chart	0.0	spec-16-6.13.8
+0.00	1234567890123.456	1900	Invariant	Chart	1234567890123.46	spec-16-6.13.8
+0.000	1234567890123.456	1900	Invariant	Chart	1234567890123.460	spec-16-6.13.8

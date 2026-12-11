@@ -1,0 +1,15 @@
+# Text sections and the @ token (spec 16 section 6.13.1).
+# Source of the expected texts: spec-16-6.13.1. See README.md in this directory for the file format and provenance.
+code	value	date_system	culture	mode	expected	source
+@	t:abc	1900	Invariant	Chart	abc	spec-16-6.13.1
+"x"@"y"	t:abc	1900	Invariant	Chart	xabcy	spec-16-6.13.1
+@@	t:ab	1900	Invariant	Chart	abab	spec-16-6.13.1
+_(@_)	t:abc	1900	Invariant	Chart	 abc 	spec-16-6.13.1
+@*-	t:ab	1900	Invariant	Chart	ab	spec-16-6.13.1
+[Red]@	t:abc	1900	Invariant	Chart	abc	spec-16-6.13.1
+0;0;0;@	t:q	1900	Invariant	Chart	q	spec-16-6.13.1
+0;0;0;"["@"]"	t:x	1900	Invariant	Chart	[x]	spec-16-6.13.1
+0	t:abc	1900	Invariant	Chart	abc	spec-16-6.13.1
+General	t:abc	1900	Invariant	Chart	abc	spec-16-6.13.1
+0.00	t:123	1900	Invariant	Chart	123	spec-16-6.13.1
+@" "@	t:x	1900	Invariant	Chart	x x	spec-16-6.13.1

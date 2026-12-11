@@ -1,0 +1,24 @@
+# Dates and times in the 1904 date system (spec 16 sections 6.13.9 and 6.14).
+# Source of the expected texts: spec-16-6.14. See README.md in this directory for the file format and provenance.
+code	value	date_system	culture	mode	expected	source
+m/d/yyyy	0	1904	Invariant	Chart	1/1/1904	spec-16-6.14
+m/d/yyyy	1	1904	Invariant	Chart	1/2/1904	spec-16-6.14
+m/d/yyyy	58	1904	Invariant	Chart	2/28/1904	spec-16-6.14
+m/d/yyyy	59	1904	Invariant	Chart	2/29/1904	spec-16-6.14
+m/d/yyyy	60	1904	Invariant	Chart	3/1/1904	spec-16-6.14
+m/d/yyyy	1461	1904	Invariant	Chart	1/1/1908	spec-16-6.14
+m/d/yyyy	43465	1904	Invariant	Chart	1/1/2023	spec-16-6.14
+m/d/yyyy	43538	1904	Invariant	Chart	3/15/2023	spec-16-6.14
+m/d/yyyy	2957003	1904	Invariant	Chart	12/31/9999	spec-16-6.14
+m/d/yyyy	-1	1904	Invariant	Chart	-1	spec-16-6.14
+m/d/yyyy	2957004	1904	Invariant	Chart	2957004	spec-16-6.14
+yyyy-mm-dd	0	1904	Invariant	Chart	1904-01-01	spec-16-6.14
+yyyy-mm-dd	43538	1904	Invariant	Chart	2023-03-15	spec-16-6.14
+dddd	0	1904	Invariant	Chart	Friday	spec-16-6.14
+dddd	43465	1904	Invariant	Chart	Sunday	spec-16-6.14
+ddd	43538	1904	Invariant	Chart	Wed	spec-16-6.14
+mmm d	43538	1904	Invariant	Chart	Mar 15	spec-16-6.14
+mmmm yyyy	43465	1904	Invariant	Chart	January 2023	spec-16-6.14
+h:mm AM/PM	0.5	1904	Invariant	Chart	12:00 PM	spec-16-6.14
+m/d/yyyy h:mm	43538.75	1904	Invariant	Chart	3/15/2023 18:00	spec-16-6.14
+yyyy-mm-dd hh:mm:ss	0.25	1904	Invariant	Chart	1904-01-01 06:00:00	spec-16-6.14

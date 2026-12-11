@@ -1912,7 +1912,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.24.01 — Format-code parser, classification and conformance pairs
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHM-360, FR-CHM-361, FR-CHM-909, TR-CHM-013
@@ -1953,7 +1953,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.24.05 — Date systems and serials
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHM-365, FR-CHM-276

@@ -1,0 +1,43 @@
+# Section selection and the text, boolean and error values (spec 16 section 6.13.3).
+# Source of the expected texts: spec-16-6.13.3. See README.md in this directory for the file format and provenance.
+code	value	date_system	culture	mode	expected	source
+0;-0	5	1900	Invariant	Chart	5	spec-16-6.13.3
+0;-0	-5	1900	Invariant	Chart	-5	spec-16-6.13.3
+0;(0)	-5	1900	Invariant	Chart	(5)	spec-16-6.13.3
+0;(0)	5	1900	Invariant	Chart	5	spec-16-6.13.3
+0;(0)	0	1900	Invariant	Chart	0	spec-16-6.13.3
+0.00;(0.00)	0	1900	Invariant	Chart	0.00	spec-16-6.13.3
+#,##0_);(#,##0)	1234	1900	Invariant	Chart	1,234 	spec-16-6.13.3
+#,##0_);(#,##0)	-1234	1900	Invariant	Chart	(1,234)	spec-16-6.13.3
+#,##0_);(#,##0)	0	1900	Invariant	Chart	0 	spec-16-6.13.3
+#,##0_);[Red](#,##0)	-1234.5	1900	Invariant	Chart	(1,235)	spec-16-6.13.3
+$#,##0_);($#,##0)	-50	1900	Invariant	Chart	($50)	spec-16-6.13.3
+0;-0;"zero"	0	1900	Invariant	Chart	zero	spec-16-6.13.3
+0;-0;"zero"	3	1900	Invariant	Chart	3	spec-16-6.13.3
+0;-0;"zero"	-3	1900	Invariant	Chart	-3	spec-16-6.13.3
+0;-0;"zero"	0.4	1900	Invariant	Chart	0	spec-16-6.13.3
+0;-0;;@	0	1900	Invariant	Chart		spec-16-6.13.3
+0;-0;;@	t:abc	1900	Invariant	Chart	abc	spec-16-6.13.3
+"pos "0;"neg "0;"zero"	5	1900	Invariant	Chart	pos 5	spec-16-6.13.3
+"pos "0;"neg "0;"zero"	-5	1900	Invariant	Chart	neg 5	spec-16-6.13.3
+"pos "0;"neg "0;"zero"	0	1900	Invariant	Chart	zero	spec-16-6.13.3
+0;;	-5	1900	Invariant	Chart		spec-16-6.13.3
+0;;	5	1900	Invariant	Chart	5	spec-16-6.13.3
+0;;	0	1900	Invariant	Chart		spec-16-6.13.3
+;;;	5	1900	Invariant	Chart		spec-16-6.13.3
+;;;	t:abc	1900	Invariant	Chart		spec-16-6.13.3
+0.0;-0.0;"-"	0.04	1900	Invariant	Chart	0.0	spec-16-6.13.3
+0.0;-0.0;"-"	-0.04	1900	Invariant	Chart	-0.0	spec-16-6.13.3
+0.0;-0.0;"-"	0	1900	Invariant	Chart	-	spec-16-6.13.3
+@	t:hello	1900	Invariant	Chart	hello	spec-16-6.13.3
+"Text: "@	t:abc	1900	Invariant	Chart	Text: abc	spec-16-6.13.3
+0;0;0;"text: "@	t:abc	1900	Invariant	Chart	text: abc	spec-16-6.13.3
+0;0;0;"text: "@	5	1900	Invariant	Chart	5	spec-16-6.13.3
+0	b:TRUE	1900	Invariant	Chart	TRUE	spec-16-6.13.3
+0	b:FALSE	1900	Invariant	Chart	FALSE	spec-16-6.13.3
+0.00	e:#N/A	1900	Invariant	Chart	#N/A	spec-16-6.13.3
+0.00	e:#DIV/0!	1900	Invariant	Chart	#DIV/0!	spec-16-6.13.3
+0	t:abc	1900	Invariant	Chart	abc	spec-16-6.13.3
+0;0	t:abc	1900	Invariant	Chart	abc	spec-16-6.13.3
+0	-5	1900	Invariant	Chart	-5	spec-16-6.13.3
+[Red]0	-5	1900	Invariant	Chart	-5	spec-16-6.13.3

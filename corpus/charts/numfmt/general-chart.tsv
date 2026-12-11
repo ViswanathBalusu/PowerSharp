@@ -1,0 +1,33 @@
+# General in Chart mode: at most 10 significant digits (spec 16 section 6.13.7).
+# Source of the expected texts: spec-16-6.13.7. See README.md in this directory for the file format and provenance.
+code	value	date_system	culture	mode	expected	source
+General	0	1900	Invariant	Chart	0	spec-16-6.13.7
+General	-0	1900	Invariant	Chart	0	spec-16-6.13.7
+General	1	1900	Invariant	Chart	1	spec-16-6.13.7
+General	-1	1900	Invariant	Chart	-1	spec-16-6.13.7
+General	1.5	1900	Invariant	Chart	1.5	spec-16-6.13.7
+General	100	1900	Invariant	Chart	100	spec-16-6.13.7
+General	0.1	1900	Invariant	Chart	0.1	spec-16-6.13.7
+General	0.3333333333333333	1900	Invariant	Chart	0.3333333333	spec-16-6.13.7
+General	-0.3333333333333333	1900	Invariant	Chart	-0.3333333333	spec-16-6.13.7
+General	0.6666666666666666	1900	Invariant	Chart	0.6666666667	spec-16-6.13.7
+General	0.30000000000000004	1900	Invariant	Chart	0.3	spec-16-6.13.7
+General	3.14159265358979	1900	Invariant	Chart	3.141592654	spec-16-6.13.7
+General	123456789	1900	Invariant	Chart	123456789	spec-16-6.13.7
+General	1234567890	1900	Invariant	Chart	1234567890	spec-16-6.13.7
+General	1000000000	1900	Invariant	Chart	1000000000	spec-16-6.13.7
+General	12345678901	1900	Invariant	Chart	1.23457E+10	spec-16-6.13.7
+General	12345678901234	1900	Invariant	Chart	1.23457E+13	spec-16-6.13.7
+General	10000000000	1900	Invariant	Chart	1E+10	spec-16-6.13.7
+General	0.00001	1900	Invariant	Chart	0.00001	spec-16-6.13.7
+General	0.00001234	1900	Invariant	Chart	0.00001234	spec-16-6.13.7
+General	0.000012345678	1900	Invariant	Chart	0.000012345678	spec-16-6.13.7
+General	0.000001	1900	Invariant	Chart	1E-06	spec-16-6.13.7
+General	1.5e-7	1900	Invariant	Chart	1.5E-07	spec-16-6.13.7
+General	1.23456789e-8	1900	Invariant	Chart	1.23457E-08	spec-16-6.13.7
+General	123456.7890123	1900	Invariant	Chart	123456.789	spec-16-6.13.7
+General	1234567.891	1900	Invariant	Chart	1234567.891	spec-16-6.13.7
+General	-1234.5678	1900	Invariant	Chart	-1234.5678	spec-16-6.13.7
+General	t:hello	1900	Invariant	Chart	hello	spec-16-6.13.7
+General	b:TRUE	1900	Invariant	Chart	TRUE	spec-16-6.13.7
+General	e:#N/A	1900	Invariant	Chart	#N/A	spec-16-6.13.7

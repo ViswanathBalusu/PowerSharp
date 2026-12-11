@@ -1,0 +1,20 @@
+# Color tokens do not change the text (spec 16 section 6.13.10).
+# Source of the expected texts: spec-16-6.13.10. See README.md in this directory for the file format and provenance.
+code	value	date_system	culture	mode	expected	source
+[Red]0.0	1.25	1900	Invariant	Chart	1.3	spec-16-6.13.10
+[Blue]#,##0	1234.4	1900	Invariant	Chart	1,234	spec-16-6.13.10
+[Color10]0	7	1900	Invariant	Chart	7	spec-16-6.13.10
+[green]0.00	2	1900	Invariant	Chart	2.00	spec-16-6.13.10
+[Red]0;[Blue]-0	5	1900	Invariant	Chart	5	spec-16-6.13.10
+[Red]0;[Blue]-0	-5	1900	Invariant	Chart	-5	spec-16-6.13.10
+[Red]0;[Blue]-0	0	1900	Invariant	Chart	0	spec-16-6.13.10
+[Magenta]"x"0	3	1900	Invariant	Chart	x3	spec-16-6.13.10
+[Cyan][<5]0;[Yellow]0.0	3	1900	Invariant	Chart	3	spec-16-6.13.10
+[Cyan][<5]0;[Yellow]0.0	7	1900	Invariant	Chart	7.0	spec-16-6.13.10
+[Black]@	t:abc	1900	Invariant	Chart	abc	spec-16-6.13.10
+[Red]General	1.5	1900	Invariant	Chart	1.5	spec-16-6.13.10
+[White]yyyy	45000	1900	Invariant	Chart	2023	spec-16-6.13.10
+[Color56]0	9	1900	Invariant	Chart	9	spec-16-6.13.10
+[Color 12]0.0	9	1900	Invariant	Chart	9.0	spec-16-6.13.10
+[RED]0	1	1900	Invariant	Chart	1	spec-16-6.13.10
+0[Red]	4	1900	Invariant	Chart	4	spec-16-6.13.10

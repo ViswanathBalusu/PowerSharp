@@ -1,0 +1,22 @@
+# General in Cell mode: the 11-character rule (spec 16 section 6.13.7).
+# Source of the expected texts: spec-16-6.13.7. See README.md in this directory for the file format and provenance.
+code	value	date_system	culture	mode	expected	source
+General	0	1900	Invariant	Cell	0	spec-16-6.13.7
+General	1.5	1900	Invariant	Cell	1.5	spec-16-6.13.7
+General	0.3333333333333333	1900	Invariant	Cell	0.333333333	spec-16-6.13.7
+General	-0.3333333333333333	1900	Invariant	Cell	-0.333333333	spec-16-6.13.7
+General	0.30000000000000004	1900	Invariant	Cell	0.3	spec-16-6.13.7
+General	123456789	1900	Invariant	Cell	123456789	spec-16-6.13.7
+General	12345678901	1900	Invariant	Cell	12345678901	spec-16-6.13.7
+General	99999999999	1900	Invariant	Cell	99999999999	spec-16-6.13.7
+General	123456789012	1900	Invariant	Cell	1.23457E+11	spec-16-6.13.7
+General	100000000000	1900	Invariant	Cell	1E+11	spec-16-6.13.7
+General	0.000012345678	1900	Invariant	Cell	1.23457E-05	spec-16-6.13.7
+General	0.00001	1900	Invariant	Cell	0.00001	spec-16-6.13.7
+General	1e-10	1900	Invariant	Cell	1E-10	spec-16-6.13.7
+General	1234567.891	1900	Invariant	Cell	1234567.891	spec-16-6.13.7
+General	12345.6789012	1900	Invariant	Cell	12345.6789	spec-16-6.13.7
+General	123456.789012	1900	Invariant	Cell	123456.789	spec-16-6.13.7
+General	t:hello	1900	Invariant	Cell	hello	spec-16-6.13.7
+General	b:FALSE	1900	Invariant	Cell	FALSE	spec-16-6.13.7
+General	e:#DIV/0!	1900	Invariant	Cell	#DIV/0!	spec-16-6.13.7

@@ -31,6 +31,43 @@ PowerSharp.SaveOptions.TimeProvider.get -> System.TimeProvider!
 PowerSharp.SaveOptions.TimeProvider.init -> void
 PowerSharp.SaveOptions.UpdateModifiedTime.get -> bool
 PowerSharp.SaveOptions.UpdateModifiedTime.init -> void
+PowerSharp.Spreadsheet.DateSerial
+PowerSharp.Spreadsheet.DateSystem
+PowerSharp.Spreadsheet.DateSystem.Excel1900 = 0 -> PowerSharp.Spreadsheet.DateSystem
+PowerSharp.Spreadsheet.DateSystem.Excel1904 = 1 -> PowerSharp.Spreadsheet.DateSystem
+PowerSharp.Spreadsheet.NumberFormatCode
+PowerSharp.Spreadsheet.NumberFormatCode.Errors.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Spreadsheet.NumberFormatCode.IsDateTime.get -> bool
+PowerSharp.Spreadsheet.NumberFormatCode.IsGeneral.get -> bool
+PowerSharp.Spreadsheet.NumberFormatCode.IsPercent.get -> bool
+PowerSharp.Spreadsheet.NumberFormatCode.IsText.get -> bool
+PowerSharp.Spreadsheet.NumberFormatCode.Sections.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.NumberFormatSection!>!
+PowerSharp.Spreadsheet.NumberFormatCode.Text.get -> string!
+PowerSharp.Spreadsheet.NumberFormatSection
+PowerSharp.Spreadsheet.NumberFormatSection.ColorNumber.get -> int?
+PowerSharp.Spreadsheet.NumberFormatSection.HasCondition.get -> bool
+PowerSharp.Spreadsheet.NumberFormatSection.IsDateTime.get -> bool
+PowerSharp.Spreadsheet.NumberFormatSection.IsPercent.get -> bool
+PowerSharp.Spreadsheet.NumberFormatSection.Text.get -> string!
+PowerSharp.Spreadsheet.SerialDateParts
+PowerSharp.Spreadsheet.SerialDateParts.Day.get -> int
+PowerSharp.Spreadsheet.SerialDateParts.Day.init -> void
+PowerSharp.Spreadsheet.SerialDateParts.Deconstruct(out int Year, out int Month, out int Day, out int Hour, out int Minute, out int Second, out int Millisecond) -> void
+PowerSharp.Spreadsheet.SerialDateParts.Equals(PowerSharp.Spreadsheet.SerialDateParts other) -> bool
+PowerSharp.Spreadsheet.SerialDateParts.Hour.get -> int
+PowerSharp.Spreadsheet.SerialDateParts.Hour.init -> void
+PowerSharp.Spreadsheet.SerialDateParts.Millisecond.get -> int
+PowerSharp.Spreadsheet.SerialDateParts.Millisecond.init -> void
+PowerSharp.Spreadsheet.SerialDateParts.Minute.get -> int
+PowerSharp.Spreadsheet.SerialDateParts.Minute.init -> void
+PowerSharp.Spreadsheet.SerialDateParts.Month.get -> int
+PowerSharp.Spreadsheet.SerialDateParts.Month.init -> void
+PowerSharp.Spreadsheet.SerialDateParts.Second.get -> int
+PowerSharp.Spreadsheet.SerialDateParts.Second.init -> void
+PowerSharp.Spreadsheet.SerialDateParts.SerialDateParts() -> void
+PowerSharp.Spreadsheet.SerialDateParts.SerialDateParts(int Year, int Month, int Day, int Hour, int Minute, int Second, int Millisecond) -> void
+PowerSharp.Spreadsheet.SerialDateParts.Year.get -> int
+PowerSharp.Spreadsheet.SerialDateParts.Year.init -> void
 PowerSharp.Vba.VbaClassModule
 PowerSharp.Vba.VbaControlReference
 PowerSharp.Vba.VbaControlReference.Cookie.get -> uint
@@ -125,6 +162,9 @@ override PowerSharp.SaveOptions.Equals(object? obj) -> bool
 override PowerSharp.SaveOptions.GetHashCode() -> int
 override PowerSharp.SaveOptions.ToString() -> string!
 override PowerSharp.SaveOptions.Validate() -> void
+override PowerSharp.Spreadsheet.NumberFormatCode.ToString() -> string!
+override PowerSharp.Spreadsheet.NumberFormatSection.ToString() -> string!
+override PowerSharp.Spreadsheet.SerialDateParts.GetHashCode() -> int
 override PowerSharp.Vba.VbaDocumentModule.DocumentModuleCookie.get -> int?
 override sealed PowerSharp.CreateOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 override sealed PowerSharp.LoadOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
@@ -135,5 +175,18 @@ static PowerSharp.LoadOptions.operator !=(PowerSharp.LoadOptions? left, PowerSha
 static PowerSharp.LoadOptions.operator ==(PowerSharp.LoadOptions? left, PowerSharp.LoadOptions? right) -> bool
 static PowerSharp.SaveOptions.operator !=(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
 static PowerSharp.SaveOptions.operator ==(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
+static PowerSharp.Spreadsheet.DateSerial.FromDateOnly(System.DateOnly value, PowerSharp.Spreadsheet.DateSystem system) -> double
+static PowerSharp.Spreadsheet.DateSerial.FromDateTime(System.DateTime value, PowerSharp.Spreadsheet.DateSystem system) -> double
+static PowerSharp.Spreadsheet.DateSerial.FromTimeOnly(System.TimeOnly value) -> double
+static PowerSharp.Spreadsheet.DateSerial.GetSerialLimit(PowerSharp.Spreadsheet.DateSystem system) -> double
+static PowerSharp.Spreadsheet.DateSerial.TryGetParts(double serial, PowerSharp.Spreadsheet.DateSystem system, out PowerSharp.Spreadsheet.SerialDateParts parts) -> bool
+static PowerSharp.Spreadsheet.DateSerial.TryToDateOnly(double serial, PowerSharp.Spreadsheet.DateSystem system, out System.DateOnly value) -> bool
+static PowerSharp.Spreadsheet.DateSerial.TryToDateTime(double serial, PowerSharp.Spreadsheet.DateSystem system, out System.DateTime value) -> bool
+static PowerSharp.Spreadsheet.NumberFormatCode.General.get -> PowerSharp.Spreadsheet.NumberFormatCode!
+static PowerSharp.Spreadsheet.NumberFormatCode.Parse(string! code) -> PowerSharp.Spreadsheet.NumberFormatCode!
+static PowerSharp.Spreadsheet.SerialDateParts.operator !=(PowerSharp.Spreadsheet.SerialDateParts left, PowerSharp.Spreadsheet.SerialDateParts right) -> bool
+static PowerSharp.Spreadsheet.SerialDateParts.operator ==(PowerSharp.Spreadsheet.SerialDateParts left, PowerSharp.Spreadsheet.SerialDateParts right) -> bool
 virtual PowerSharp.Vba.VbaModule.DocumentModuleCookie.get -> int?
 ~PowerSharp.ModelCollection<T>.GetEnumerator() -> PowerSharp.ModelCollection<T>.Enumerator
+~override PowerSharp.Spreadsheet.SerialDateParts.Equals(object obj) -> bool
+~override PowerSharp.Spreadsheet.SerialDateParts.ToString() -> string

@@ -1,0 +1,86 @@
+# Dates and times in the 1900 date system, including serial 0 and the 1900-02-29 day (spec 16 sections 6.13.9 and 6.14).
+# Source of the expected texts: spec-16-6.13.9. See README.md in this directory for the file format and provenance.
+code	value	date_system	culture	mode	expected	source
+m/d/yyyy	1	1900	Invariant	Chart	1/1/1900	spec-16-6.13.9
+m/d/yyyy	0	1900	Invariant	Chart	1/0/1900	spec-16-6.13.9
+m/d/yyyy	0.5	1900	Invariant	Chart	1/0/1900	spec-16-6.13.9
+m/d/yyyy	59	1900	Invariant	Chart	2/28/1900	spec-16-6.13.9
+m/d/yyyy	60	1900	Invariant	Chart	2/29/1900	spec-16-6.13.9
+m/d/yyyy	61	1900	Invariant	Chart	3/1/1900	spec-16-6.13.9
+m/d/yyyy	366	1900	Invariant	Chart	12/31/1900	spec-16-6.13.9
+m/d/yyyy	367	1900	Invariant	Chart	1/1/1901	spec-16-6.13.9
+m/d/yyyy	25569	1900	Invariant	Chart	1/1/1970	spec-16-6.13.9
+m/d/yyyy	36526	1900	Invariant	Chart	1/1/2000	spec-16-6.13.9
+m/d/yyyy	36585	1900	Invariant	Chart	2/29/2000	spec-16-6.13.9
+m/d/yyyy	44927	1900	Invariant	Chart	1/1/2023	spec-16-6.13.9
+m/d/yyyy	45000	1900	Invariant	Chart	3/15/2023	spec-16-6.13.9
+m/d/yyyy	2958465	1900	Invariant	Chart	12/31/9999	spec-16-6.13.9
+m/d/yyyy	-1	1900	Invariant	Chart	-1	spec-16-6.13.9
+m/d/yyyy	2958466	1900	Invariant	Chart	2958466	spec-16-6.13.9
+yyyy-mm-dd	44927	1900	Invariant	Chart	2023-01-01	spec-16-6.13.9
+yyyy-mm-dd	45000	1900	Invariant	Chart	2023-03-15	spec-16-6.13.9
+yyyy-mm-dd	0	1900	Invariant	Chart	1900-01-00	spec-16-6.13.9
+yyyy-mm-dd	60	1900	Invariant	Chart	1900-02-29	spec-16-6.13.9
+yyyy-mm-dd	2958465	1900	Invariant	Chart	9999-12-31	spec-16-6.13.9
+d-mmm-yy	44927	1900	Invariant	Chart	1-Jan-23	spec-16-6.13.9
+d-mmm-yy	25569	1900	Invariant	Chart	1-Jan-70	spec-16-6.13.9
+d-mmm	45000	1900	Invariant	Chart	15-Mar	spec-16-6.13.9
+mmm-yy	45000	1900	Invariant	Chart	Mar-23	spec-16-6.13.9
+mmmm d, yyyy	45000	1900	Invariant	Chart	March 15, 2023	spec-16-6.13.9
+dddd, mmmm d, yyyy	44927	1900	Invariant	Chart	Sunday, January 1, 2023	spec-16-6.13.9
+d mmmm yyyy	61	1900	Invariant	Chart	1 March 1900	spec-16-6.13.9
+mmmmm	45000	1900	Invariant	Chart	M	spec-16-6.13.9
+mmmmm	44927	1900	Invariant	Chart	J	spec-16-6.13.9
+mmmm	44927	1900	Invariant	Chart	January	spec-16-6.13.9
+mmm	45000	1900	Invariant	Chart	Mar	spec-16-6.13.9
+ddd	45000	1900	Invariant	Chart	Wed	spec-16-6.13.9
+dddd	44927	1900	Invariant	Chart	Sunday	spec-16-6.13.9
+dddd	1	1900	Invariant	Chart	Sunday	spec-16-6.13.9
+dddd	0	1900	Invariant	Chart	Saturday	spec-16-6.13.9
+dddd	59	1900	Invariant	Chart	Tuesday	spec-16-6.13.9
+dddd	60	1900	Invariant	Chart	Wednesday	spec-16-6.13.9
+dddd	61	1900	Invariant	Chart	Thursday	spec-16-6.13.9
+yy	45000	1900	Invariant	Chart	23	spec-16-6.13.9
+y	45000	1900	Invariant	Chart	23	spec-16-6.13.9
+yyy	45000	1900	Invariant	Chart	2023	spec-16-6.13.9
+yyyy	45000	1900	Invariant	Chart	2023	spec-16-6.13.9
+yy	36526	1900	Invariant	Chart	00	spec-16-6.13.9
+yyyy	1	1900	Invariant	Chart	1900	spec-16-6.13.9
+d	44927	1900	Invariant	Chart	1	spec-16-6.13.9
+dd	44927	1900	Invariant	Chart	01	spec-16-6.13.9
+d	0	1900	Invariant	Chart	0	spec-16-6.13.9
+dd	0	1900	Invariant	Chart	00	spec-16-6.13.9
+m	45000	1900	Invariant	Chart	3	spec-16-6.13.9
+mm	45000	1900	Invariant	Chart	03	spec-16-6.13.9
+h:mm	0.5	1900	Invariant	Chart	12:00	spec-16-6.13.9
+h:mm	0	1900	Invariant	Chart	0:00	spec-16-6.13.9
+h:mm	0.25	1900	Invariant	Chart	6:00	spec-16-6.13.9
+h:mm	0.75	1900	Invariant	Chart	18:00	spec-16-6.13.9
+h:mm	1.5	1900	Invariant	Chart	12:00	spec-16-6.13.9
+h:mm	0.999988425925926	1900	Invariant	Chart	23:59	spec-16-6.13.9
+hh:mm	0.25	1900	Invariant	Chart	06:00	spec-16-6.13.9
+h:mm:ss	0.5	1900	Invariant	Chart	12:00:00	spec-16-6.13.9
+h:mm:ss	0.999988425925926	1900	Invariant	Chart	23:59:59	spec-16-6.13.9
+h:mm AM/PM	0	1900	Invariant	Chart	12:00 AM	spec-16-6.13.9
+h:mm AM/PM	0.25	1900	Invariant	Chart	6:00 AM	spec-16-6.13.9
+h:mm AM/PM	0.5	1900	Invariant	Chart	12:00 PM	spec-16-6.13.9
+h:mm AM/PM	0.75	1900	Invariant	Chart	6:00 PM	spec-16-6.13.9
+h:mm AM/PM	0.999988425925926	1900	Invariant	Chart	11:59 PM	spec-16-6.13.9
+h:mm AM/PM	45000.5	1900	Invariant	Chart	12:00 PM	spec-16-6.13.9
+h:mm:ss AM/PM	0.5	1900	Invariant	Chart	12:00:00 PM	spec-16-6.13.9
+h:mm a/p	0.5	1900	Invariant	Chart	12:00 p	spec-16-6.13.9
+h:mm a/p	0.25	1900	Invariant	Chart	6:00 a	spec-16-6.13.9
+h:mm A/P	0.25	1900	Invariant	Chart	6:00 A	spec-16-6.13.9
+h:mm am/pm	0.75	1900	Invariant	Chart	6:00 pm	spec-16-6.13.9
+h:mm am/pm	0.25	1900	Invariant	Chart	6:00 am	spec-16-6.13.9
+h AM/PM	0.5	1900	Invariant	Chart	12 PM	spec-16-6.13.9
+h	0.75	1900	Invariant	Chart	18	spec-16-6.13.9
+hh	0.125	1900	Invariant	Chart	03	spec-16-6.13.9
+m/d/yyyy h:mm	45000.5	1900	Invariant	Chart	3/15/2023 12:00	spec-16-6.13.9
+yyyy-mm-dd hh:mm:ss	45000.75	1900	Invariant	Chart	2023-03-15 18:00:00	spec-16-6.13.9
+yyyy-mm-dd hh:mm:ss.000	45000.5	1900	Invariant	Chart	2023-03-15 12:00:00.000	spec-16-6.13.9
+mm:ss	0.000706018518518519	1900	Invariant	Chart	01:01	spec-16-6.13.9
+mm:ss.0	0.0000115740740740741	1900	Invariant	Chart	00:01.0	spec-16-6.13.9
+h:mm	0.437488425925926	1900	Invariant	Chart	10:29	spec-16-6.13.9
+h:mm	0.43749537037037	1900	Invariant	Chart	10:30	spec-16-6.13.9
+h:mm:ss	0.43749537037037	1900	Invariant	Chart	10:30:00	spec-16-6.13.9
