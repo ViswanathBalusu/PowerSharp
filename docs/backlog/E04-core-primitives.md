@@ -272,7 +272,7 @@
 
 #### T04.03.07 — Transform engine: tint, shade, comp, inv, gray, gamma and RGB families
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T04.03.06
 - Spec: FR-CORE-164..167, FR-CORE-171, FR-CORE-172, FR-CORE-176

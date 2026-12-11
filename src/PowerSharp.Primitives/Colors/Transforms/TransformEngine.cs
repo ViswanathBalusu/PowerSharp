@@ -24,7 +24,17 @@ internal static class TransformEngine
     /// </remarks>
     internal static RunningColor Apply(RunningColor color, ReadOnlySpan<ColorTransform> transforms)
     {
-        var state = new State(color.Clamped());
+        return Apply(color, transforms, TransformSpaceTable.Default);
+    }
+
+    /// <summary>Applies transforms in list order to a color, taking the working space of each RGB-family kind from a table.</summary>
+    /// <param name="color">The base color; its components are clamped to [0, 1] first (NaN counts as 0).</param>
+    /// <param name="transforms">The transforms, applied from the first to the last.</param>
+    /// <param name="spaces">The working spaces of the RGB families (FR-CORE-176).</param>
+    /// <returns>The color after the last transform, clamped to [0, 1], in gamma-encoded RGB.</returns>
+    internal static RunningColor Apply(RunningColor color, ReadOnlySpan<ColorTransform> transforms, TransformSpaceTable spaces)
+    {
+        var state = new State(color.Clamped(), spaces);
         foreach (ColorTransform transform in transforms)
         {
             state.Step(transform);
@@ -39,7 +49,17 @@ internal static class TransformEngine
     /// <returns>The color after the transform, clamped to [0, 1], in gamma-encoded RGB.</returns>
     internal static RunningColor Apply(RunningColor color, ColorTransform transform)
     {
-        return Apply(color, new ReadOnlySpan<ColorTransform>(in transform));
+        return Apply(color, new ReadOnlySpan<ColorTransform>(in transform), TransformSpaceTable.Default);
+    }
+
+    /// <summary>Applies one transform to a color, taking the working space of RGB-family kinds from a table.</summary>
+    /// <param name="color">The base color; its components are clamped to [0, 1] first.</param>
+    /// <param name="transform">The transform.</param>
+    /// <param name="spaces">The working spaces of the RGB families (FR-CORE-176).</param>
+    /// <returns>The color after the transform, clamped to [0, 1], in gamma-encoded RGB.</returns>
+    internal static RunningColor Apply(RunningColor color, ColorTransform transform, TransformSpaceTable spaces)
+    {
+        return Apply(color, new ReadOnlySpan<ColorTransform>(in transform), spaces);
     }
 
     /// <summary>Clamps a value to [0, 1]; NaN becomes 0.</summary>
@@ -66,9 +86,11 @@ internal static class TransformEngine
         private double _l;
         private double _a;
         private bool _isHsl;
+        private readonly TransformSpaceTable _spaces;
 
-        public State(RunningColor color)
+        public State(RunningColor color, TransformSpaceTable spaces)
         {
+            _spaces = spaces;
             _r = color.R;
             _g = color.G;
             _b = color.B;
@@ -91,8 +113,11 @@ internal static class TransformEngine
                 EnsureHsl();
                 HslTransforms.Apply(transform, ref _h, ref _s, ref _l);
             }
-
-            // The remaining families (tint, shade, comp, inv, gray, the RGB families, gamma and invGamma) are added by T04.03.07.
+            else if (RgbTransforms.IsRgbKind(kind))
+            {
+                EnsureRgb();
+                RgbTransforms.Apply(transform, _spaces.GetSpace(kind), ref _r, ref _g, ref _b);
+            }
         }
 
         public RunningColor ToRunningColor()
