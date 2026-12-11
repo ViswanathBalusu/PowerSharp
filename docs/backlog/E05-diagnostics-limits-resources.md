@@ -149,7 +149,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.02.03 — ResourceBudget checks and charges
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T05.02.02, T05.01.03, T01.08.02
 - Spec: FR-DIA-160, FR-DIA-161, FR-DIA-167

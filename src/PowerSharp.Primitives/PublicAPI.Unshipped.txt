@@ -966,6 +966,9 @@ PowerSharp.Primitives.LengthUnit.Twip = 6 -> PowerSharp.Primitives.LengthUnit
 PowerSharp.Primitives.Limits.LimitAction
 PowerSharp.Primitives.Limits.LimitAction.Clamp = 1 -> PowerSharp.Primitives.Limits.LimitAction
 PowerSharp.Primitives.Limits.LimitAction.Fail = 0 -> PowerSharp.Primitives.Limits.LimitAction
+PowerSharp.Primitives.Limits.LimitDecision
+PowerSharp.Primitives.Limits.LimitDecision.Clamp = 1 -> PowerSharp.Primitives.Limits.LimitDecision
+PowerSharp.Primitives.Limits.LimitDecision.WithinLimit = 0 -> PowerSharp.Primitives.Limits.LimitDecision
 PowerSharp.Primitives.Limits.LimitId
 PowerSharp.Primitives.Limits.LimitId.Deconstruct(out string! Name) -> void
 PowerSharp.Primitives.Limits.LimitId.Equals(PowerSharp.Primitives.Limits.LimitId other) -> bool
@@ -974,6 +977,15 @@ PowerSharp.Primitives.Limits.LimitId.LimitId(string! Name) -> void
 PowerSharp.Primitives.Limits.LimitId.Name.get -> string!
 PowerSharp.Primitives.Limits.LimitId.Name.init -> void
 PowerSharp.Primitives.Limits.LimitIds
+PowerSharp.Primitives.Limits.ResourceBudget
+PowerSharp.Primitives.Limits.ResourceBudget.Cancellation.get -> System.Threading.CancellationToken
+PowerSharp.Primitives.Limits.ResourceBudget.Charge(PowerSharp.Primitives.Limits.LimitId id, long amount, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null) -> void
+PowerSharp.Primitives.Limits.ResourceBudget.Check(PowerSharp.Primitives.Limits.LimitId id, long observed, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null) -> PowerSharp.Primitives.Limits.LimitDecision
+PowerSharp.Primitives.Limits.ResourceBudget.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsReporter!
+PowerSharp.Primitives.Limits.ResourceBudget.GetCharged(PowerSharp.Primitives.Limits.LimitId id) -> long
+PowerSharp.Primitives.Limits.ResourceBudget.Limits.get -> PowerSharp.Primitives.Limits.ResourceLimits!
+PowerSharp.Primitives.Limits.ResourceBudget.Release(PowerSharp.Primitives.Limits.LimitId id, long amount) -> void
+PowerSharp.Primitives.Limits.ResourceBudget.ResourceBudget(PowerSharp.Primitives.Limits.ResourceLimits! limits, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter! diagnostics, System.Threading.CancellationToken cancellation) -> void
 PowerSharp.Primitives.Limits.ResourceLimits
 PowerSharp.Primitives.Limits.ResourceLimits.<Clone>$() -> PowerSharp.Primitives.Limits.ResourceLimits!
 PowerSharp.Primitives.Limits.ResourceLimits.ActionOverrides.get -> System.Collections.Generic.IReadOnlyDictionary<PowerSharp.Primitives.Limits.LimitId, PowerSharp.Primitives.Limits.LimitAction>!
@@ -1937,6 +1949,7 @@ static PowerSharp.Primitives.Length.operator >=(PowerSharp.Primitives.Length lef
 static PowerSharp.Primitives.Limits.LimitId.operator !=(PowerSharp.Primitives.Limits.LimitId left, PowerSharp.Primitives.Limits.LimitId right) -> bool
 static PowerSharp.Primitives.Limits.LimitId.operator ==(PowerSharp.Primitives.Limits.LimitId left, PowerSharp.Primitives.Limits.LimitId right) -> bool
 static PowerSharp.Primitives.Limits.LimitIds.All.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Limits.LimitId>!
+static PowerSharp.Primitives.Limits.ResourceBudget.ForNested(PowerSharp.Primitives.Limits.ResourceBudget? outer, PowerSharp.Primitives.Limits.ResourceLimits! limits, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter! diagnostics, System.Threading.CancellationToken cancellation) -> PowerSharp.Primitives.Limits.ResourceBudget!
 static PowerSharp.Primitives.Limits.ResourceLimits.GetDefaultAction(PowerSharp.Primitives.Limits.LimitId id) -> PowerSharp.Primitives.Limits.LimitAction
 static PowerSharp.Primitives.Limits.ResourceLimits.IsActionAllowed(PowerSharp.Primitives.Limits.LimitId id, PowerSharp.Primitives.Limits.LimitAction action) -> bool
 static PowerSharp.Primitives.Limits.ResourceLimits.Server.get -> PowerSharp.Primitives.Limits.ResourceLimits!
