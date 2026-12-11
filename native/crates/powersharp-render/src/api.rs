@@ -25,6 +25,13 @@
 //! and `context_create` have no context and report through their status only; `last_error(NULL, ...)` reports the fixed
 //! text "no context".
 //!
+//! # Handles (FR-NAT-024, FR-NAT-021, FR-NAT-025)
+//!
+//! `context_create` and `display_list_load` return heap objects that only `context_destroy` and `display_list_release`
+//! free; both accept null. Every handle starts with a type tag that each entry checks, so a handle of the wrong kind is
+//! `PS_ERR_INVALID_ARGUMENT` (see [`crate::handles`]). Input structs may be larger than the 1.0 version (only the 1.0
+//! fields are read) but not smaller, and no pointer to a caller's buffer survives a call.
+//!
 //! # Panics (FR-NAT-032, D-118)
 //!
 //! The release profile aborts on panic and the lints deny every panicking shortcut, so no function here can panic. The
@@ -32,16 +39,17 @@
 
 use core::ffi::c_char;
 use core::mem::size_of;
+use core::ptr;
 
 use crate::abi_types::{
     PsApi, PsCallbacks, PsContext, PsContextOptions, PsDisplayList, PsImageDesc, PsIslandParams,
     PsPathSink, PsRenderParams, PsRenderResult, PsStatus, PsSurfaceDesc,
 };
 use crate::error::Error;
-use crate::ffi;
 use crate::version::{
     ABI_MAJOR, ABI_MINOR, DISPLAY_LIST_MAJOR, DISPLAY_LIST_MAX_MINOR, version_ptr,
 };
+use crate::{context, display_list, ffi, handles};
 
 /// The function table handed out by [`ps_get_api`]; the only static of the library (FR-NAT-033).
 pub static API_TABLE: PsApi = PsApi {
@@ -164,45 +172,77 @@ fn detect_cpu_features() -> u64 {
     0
 }
 
-// The handle entries come with T26.01.04 and the rendering entries with S26.02 onwards; until then they fail with
-// `PS_ERR_UNSUPPORTED` and a message in the context's error slot (when a context is passed) without touching any other
-// argument, and destroy and release have nothing to free.
+// The handle entries below are implemented by T26.01.04 (`crate::context`, `crate::display_list`, `crate::handles`); the
+// rendering entries come with S26.02 onwards. Until then they check the kind of the handles they receive and fail with
+// `PS_ERR_UNSUPPORTED` and a message in the context's error slot (when a live context is passed) without touching any
+// other argument.
 
 /// The failure of every entry that a later story implements.
 fn not_implemented(message: &'static str) -> Error {
     Error::unsupported(message)
 }
 
-unsafe extern "C" fn entry_context_create(
-    _options: *const PsContextOptions,
-    _out: *mut *mut PsContext,
-) -> PsStatus {
-    // `context_create` has no context to hold a message and reports through its status only.
-    ffi::entry::<()>(None, || {
-        Err(not_implemented("context_create is not implemented yet"))
-    })
+/// Rejects a non-null handle of the wrong kind with `PS_ERR_INVALID_ARGUMENT`: a display list passed as a context, a
+/// context passed as a display list, or a released or foreign pointer (FR-NAT-024). Null passes; what a null handle means
+/// is decided by the story that implements the entry.
+///
+/// # Safety
+///
+/// `ctx` and `list` must satisfy [`handles::kind_of`].
+unsafe fn check_handle_kinds(
+    ctx: *const PsContext,
+    list: *const PsDisplayList,
+) -> Result<(), Error> {
+    if !ctx.is_null() {
+        // SAFETY: the contract of `kind_of` is part of this function's contract.
+        unsafe { handles::context_ref(ctx) }?;
+    }
+    if !list.is_null() {
+        // SAFETY: as above.
+        unsafe { handles::list_ref(list) }?;
+    }
+    Ok(())
 }
 
-unsafe extern "C" fn entry_context_destroy(_ctx: *mut PsContext) {}
+/// `context_create`: see [`context::create`]. It has no context to hold a message and reports through its status only.
+unsafe extern "C" fn entry_context_create(
+    options: *const PsContextOptions,
+    out: *mut *mut PsContext,
+) -> PsStatus {
+    // SAFETY: the pointers satisfy the ABI contract of `context_create`: null or valid.
+    ffi::entry(None, || unsafe { context::create(options, out) })
+}
 
+/// `context_destroy`: see [`context::destroy`]; accepts null.
+unsafe extern "C" fn entry_context_destroy(ctx: *mut PsContext) {
+    // SAFETY: the ABI contract of `context_destroy`: null or a context of this library that no thread uses any more.
+    unsafe { context::destroy(ctx) };
+}
+
+/// `display_list_load`: see [`display_list::load`].
 unsafe extern "C" fn entry_display_list_load(
     ctx: *mut PsContext,
-    _data: *const u8,
-    _length: usize,
-    _out: *mut *mut PsDisplayList,
+    data: *const u8,
+    length: usize,
+    out: *mut *mut PsDisplayList,
 ) -> PsStatus {
     // SAFETY: the caller passes null or a live context that no other thread uses (FR-NAT-031).
     let slot = unsafe { ffi::error_slot(ctx) };
-    ffi::entry::<()>(slot, || {
-        Err(not_implemented("display_list_load is not implemented yet"))
+    // SAFETY: the pointers satisfy the ABI contract of `display_list_load`: null or valid.
+    ffi::entry(slot, || unsafe {
+        display_list::load(ctx, data, length, out)
     })
 }
 
-unsafe extern "C" fn entry_display_list_release(_list: *mut PsDisplayList) {}
+/// `display_list_release`: see [`display_list::release`]; accepts null.
+unsafe extern "C" fn entry_display_list_release(list: *mut PsDisplayList) {
+    // SAFETY: the ABI contract of `display_list_release`: null or a list of this library that no context uses any more.
+    unsafe { display_list::release(list) };
+}
 
 unsafe extern "C" fn entry_render_page(
     ctx: *mut PsContext,
-    _list: *const PsDisplayList,
+    list: *const PsDisplayList,
     _params: *const PsRenderParams,
     _callbacks: *const PsCallbacks,
     _target: *mut PsSurfaceDesc,
@@ -211,13 +251,15 @@ unsafe extern "C" fn entry_render_page(
     // SAFETY: the caller passes null or a live context that no other thread uses (FR-NAT-031).
     let slot = unsafe { ffi::error_slot(ctx) };
     ffi::entry::<()>(slot, || {
+        // SAFETY: the handles are null or handles of this library (the ABI contract).
+        unsafe { check_handle_kinds(ctx, list) }?;
         Err(not_implemented("render_page is not implemented yet"))
     })
 }
 
 unsafe extern "C" fn entry_render_island(
     ctx: *mut PsContext,
-    _list: *const PsDisplayList,
+    list: *const PsDisplayList,
     _params: *const PsIslandParams,
     _callbacks: *const PsCallbacks,
     _target: *mut PsSurfaceDesc,
@@ -226,6 +268,8 @@ unsafe extern "C" fn entry_render_island(
     // SAFETY: the caller passes null or a live context that no other thread uses (FR-NAT-031).
     let slot = unsafe { ffi::error_slot(ctx) };
     ffi::entry::<()>(slot, || {
+        // SAFETY: the handles are null or handles of this library (the ABI contract).
+        unsafe { check_handle_kinds(ctx, list) }?;
         Err(not_implemented("render_island is not implemented yet"))
     })
 }
@@ -239,6 +283,8 @@ unsafe extern "C" fn entry_resample(
     // SAFETY: the caller passes null or a live context that no other thread uses (FR-NAT-031).
     let slot = unsafe { ffi::error_slot(ctx) };
     ffi::entry::<()>(slot, || {
+        // SAFETY: the handle is null or a handle of this library (the ABI contract).
+        unsafe { check_handle_kinds(ctx, ptr::null()) }?;
         Err(not_implemented("resample is not implemented yet"))
     })
 }
@@ -251,7 +297,11 @@ unsafe extern "C" fn entry_blur(
 ) -> PsStatus {
     // SAFETY: the caller passes null or a live context that no other thread uses (FR-NAT-031).
     let slot = unsafe { ffi::error_slot(ctx) };
-    ffi::entry::<()>(slot, || Err(not_implemented("blur is not implemented yet")))
+    ffi::entry::<()>(slot, || {
+        // SAFETY: the handle is null or a handle of this library (the ABI contract).
+        unsafe { check_handle_kinds(ctx, ptr::null()) }?;
+        Err(not_implemented("blur is not implemented yet"))
+    })
 }
 
 /// Copies the latest error message of `ctx` into `buffer` and returns its length; see [`ffi::last_error`] for the rules.

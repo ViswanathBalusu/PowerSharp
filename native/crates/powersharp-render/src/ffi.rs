@@ -36,14 +36,19 @@ pub fn entry<T>(slot: Option<&ErrorSlot>, body: impl FnOnce() -> Result<T, Error
     }
 }
 
-/// The error slot of a context pointer received over the ABI, or `None` for null.
+/// The error slot of a context pointer received over the ABI, or `None` for null and for a pointer whose handle tag is not
+/// that of a live context (a display list, a released handle or anything else), so a wrong-kind handle is never read as a
+/// context.
 ///
 /// # Safety
 ///
-/// `ctx` must be null or point to a live [`PsContext`] that stays valid for `'a` and that no other thread uses.
+/// `ctx` must be null, point to a live [`PsContext`] that stays valid for `'a` and that no other thread uses, or satisfy
+/// [`crate::handles::kind_of`].
 pub unsafe fn error_slot<'a>(ctx: *const PsContext) -> Option<&'a ErrorSlot> {
-    // SAFETY: the caller guarantees that a non-null `ctx` points to a live `PsContext` for `'a`; `as_ref` maps null to `None`.
-    unsafe { ctx.as_ref() }.map(PsContext::error_slot)
+    // SAFETY: the contract of `context_ref` is part of this function's contract.
+    unsafe { crate::handles::context_ref(ctx) }
+        .ok()
+        .map(PsContext::error_slot)
 }
 
 /// Copies the latest error message of `ctx` into `buffer` and returns its length in bytes.

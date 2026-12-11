@@ -6,6 +6,9 @@
 //!
 //! - [`abi_types`]: the `#[repr(C)]` structs, function-pointer types and constants of the ABI.
 //! - [`api`]: `ps_get_api`, the static table and the versioning rule (FR-NAT-022).
+//! - [`context`]: `PsContext`, its limits and `context_create` / `context_destroy` (FR-NAT-024).
+//! - [`display_list`]: `PsDisplayList` and `display_list_load` / `display_list_release` (FR-NAT-024, FR-NAT-025).
+//! - [`handles`]: the type tags that tell the two handle kinds apart, and fallible allocation of handles.
 //! - [`status`]: the status codes of spec 26 section 6.2.
 //! - [`error`]: the internal [`error::Error`] enum (one variant per negative status) and the per-context error slot.
 //! - [`ffi`]: `entry`, which turns a `Result` into a status and records the message, and the `last_error` implementation.
@@ -17,8 +20,11 @@ use ps_dl as _;
 
 pub mod abi_types;
 pub mod api;
+pub mod context;
+pub mod display_list;
 pub mod error;
 pub mod ffi;
+pub mod handles;
 pub mod status;
 pub mod version;
 
