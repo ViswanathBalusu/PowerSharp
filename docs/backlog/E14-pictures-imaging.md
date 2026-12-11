@@ -234,7 +234,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.03.02 — Baseline and extended sequential decoding
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: L
 - Depends on: T14.03.01
 - Spec: FR-IMG-251, FR-IMG-254, FR-IMG-258, FR-IMG-263
