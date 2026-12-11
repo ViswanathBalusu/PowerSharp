@@ -305,7 +305,7 @@
 
 #### T04.04.01 — Relative luminance and contrast ratio
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T04.03.05
 - Spec: FR-CORE-210, FR-CORE-211, TR-CORE-012
@@ -315,7 +315,7 @@
 
 #### T04.04.02 — CIELAB and CIEDE2000
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T04.03.05
 - Spec: FR-CORE-212, TR-CORE-013
@@ -335,7 +335,7 @@
 
 #### T04.04.04 — Color text formats
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T04.03.05
 - Spec: FR-CORE-213
