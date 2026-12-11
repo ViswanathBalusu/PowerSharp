@@ -3,3 +3,55 @@ PowerSharp.Rendering.Export.IPageExporter
 PowerSharp.Rendering.Export.IPageExporter.Export(PowerSharp.Presentation! presentation, System.IO.Stream! output) -> void
 PowerSharp.Rendering.Export.IPageExporter.ExportAsync(PowerSharp.Presentation! presentation, System.IO.Stream! output, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 PowerSharp.Rendering.Export.IPageExporter.Format.get -> string!
+PowerSharp.Rendering.Raster.ManagedRasterBackend
+PowerSharp.Rendering.Raster.ManagedRasterBackend.BeginDocument(PowerSharp.Graphics.Backends.DocumentInfo! info) -> void
+PowerSharp.Rendering.Raster.ManagedRasterBackend.Capabilities.get -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Rendering.Raster.ManagedRasterBackend.EndDocument() -> void
+PowerSharp.Rendering.Raster.ManagedRasterBackend.ManagedRasterBackend(PowerSharp.Rendering.Raster.RasterBackendOptions? options = null) -> void
+PowerSharp.Rendering.Raster.ManagedRasterBackend.Render(PowerSharp.Graphics.Backends.IslandRequest! request, System.Threading.CancellationToken ct) -> PowerSharp.Graphics.Backends.RasterIsland!
+PowerSharp.Rendering.Raster.ManagedRasterBackend.RenderPage(PowerSharp.Graphics.DisplayList! page, System.Threading.CancellationToken ct) -> void
+PowerSharp.Rendering.Raster.RasterBackendOptions
+PowerSharp.Rendering.Raster.RasterBackendOptions.<Clone>$() -> PowerSharp.Rendering.Raster.RasterBackendOptions!
+PowerSharp.Rendering.Raster.RasterBackendOptions.Budget.get -> PowerSharp.Primitives.Limits.ResourceBudget?
+PowerSharp.Rendering.Raster.RasterBackendOptions.Budget.init -> void
+PowerSharp.Rendering.Raster.RasterBackendOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink?
+PowerSharp.Rendering.Raster.RasterBackendOptions.Diagnostics.init -> void
+PowerSharp.Rendering.Raster.RasterBackendOptions.Equals(PowerSharp.Rendering.Raster.RasterBackendOptions? other) -> bool
+PowerSharp.Rendering.Raster.RasterBackendOptions.GlyphCacheBytes.get -> long
+PowerSharp.Rendering.Raster.RasterBackendOptions.GlyphCacheBytes.init -> void
+PowerSharp.Rendering.Raster.RasterBackendOptions.ImageMaterializer.get -> PowerSharp.Graphics.Images.IImageMaterializer?
+PowerSharp.Rendering.Raster.RasterBackendOptions.ImageMaterializer.init -> void
+PowerSharp.Rendering.Raster.RasterBackendOptions.Limits.get -> PowerSharp.Rendering.Raster.RasterLimits!
+PowerSharp.Rendering.Raster.RasterBackendOptions.Limits.init -> void
+PowerSharp.Rendering.Raster.RasterBackendOptions.RasterBackendOptions() -> void
+PowerSharp.Rendering.Raster.RasterBackendOptions.Validate() -> void
+PowerSharp.Rendering.Raster.RasterLimits
+PowerSharp.Rendering.Raster.RasterLimits.<Clone>$() -> PowerSharp.Rendering.Raster.RasterLimits!
+PowerSharp.Rendering.Raster.RasterLimits.Deconstruct(out long MaxRenderPixels, out int MaxRenderDimension, out long MaxRasterIslandPixels, out int MaxRasterLayerDepth, out long MaxRasterLayerPixels, out float MaxEffectRadiusPoints) -> void
+PowerSharp.Rendering.Raster.RasterLimits.Equals(PowerSharp.Rendering.Raster.RasterLimits? other) -> bool
+PowerSharp.Rendering.Raster.RasterLimits.MaxEffectRadiusPoints.get -> float
+PowerSharp.Rendering.Raster.RasterLimits.MaxEffectRadiusPoints.init -> void
+PowerSharp.Rendering.Raster.RasterLimits.MaxRasterIslandPixels.get -> long
+PowerSharp.Rendering.Raster.RasterLimits.MaxRasterIslandPixels.init -> void
+PowerSharp.Rendering.Raster.RasterLimits.MaxRasterLayerDepth.get -> int
+PowerSharp.Rendering.Raster.RasterLimits.MaxRasterLayerDepth.init -> void
+PowerSharp.Rendering.Raster.RasterLimits.MaxRasterLayerPixels.get -> long
+PowerSharp.Rendering.Raster.RasterLimits.MaxRasterLayerPixels.init -> void
+PowerSharp.Rendering.Raster.RasterLimits.MaxRenderDimension.get -> int
+PowerSharp.Rendering.Raster.RasterLimits.MaxRenderDimension.init -> void
+PowerSharp.Rendering.Raster.RasterLimits.MaxRenderPixels.get -> long
+PowerSharp.Rendering.Raster.RasterLimits.MaxRenderPixels.init -> void
+PowerSharp.Rendering.Raster.RasterLimits.RasterLimits(long MaxRenderPixels = 268435456, int MaxRenderDimension = 32768, long MaxRasterIslandPixels = 67108864, int MaxRasterLayerDepth = 64, long MaxRasterLayerPixels = 1073741824, float MaxEffectRadiusPoints = 500) -> void
+const PowerSharp.Rendering.Raster.RasterBackendOptions.DefaultGlyphCacheBytes = 16777216 -> long
+override PowerSharp.Rendering.Raster.RasterBackendOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Raster.RasterBackendOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Raster.RasterBackendOptions.ToString() -> string!
+override PowerSharp.Rendering.Raster.RasterLimits.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Raster.RasterLimits.GetHashCode() -> int
+override PowerSharp.Rendering.Raster.RasterLimits.ToString() -> string!
+static PowerSharp.Rendering.Raster.RasterBackendOptions.Default.get -> PowerSharp.Rendering.Raster.RasterBackendOptions!
+static PowerSharp.Rendering.Raster.RasterBackendOptions.operator !=(PowerSharp.Rendering.Raster.RasterBackendOptions? left, PowerSharp.Rendering.Raster.RasterBackendOptions? right) -> bool
+static PowerSharp.Rendering.Raster.RasterBackendOptions.operator ==(PowerSharp.Rendering.Raster.RasterBackendOptions? left, PowerSharp.Rendering.Raster.RasterBackendOptions? right) -> bool
+static PowerSharp.Rendering.Raster.RasterLimits.Default.get -> PowerSharp.Rendering.Raster.RasterLimits!
+static PowerSharp.Rendering.Raster.RasterLimits.operator !=(PowerSharp.Rendering.Raster.RasterLimits? left, PowerSharp.Rendering.Raster.RasterLimits? right) -> bool
+static PowerSharp.Rendering.Raster.RasterLimits.operator ==(PowerSharp.Rendering.Raster.RasterLimits? left, PowerSharp.Rendering.Raster.RasterLimits? right) -> bool

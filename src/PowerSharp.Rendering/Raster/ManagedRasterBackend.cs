@@ -1,0 +1,115 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Threading;
+using PowerSharp.Graphics;
+using PowerSharp.Graphics.Backends;
+
+namespace PowerSharp.Rendering.Raster;
+
+/// <summary>
+/// The managed rasterizer: the reference implementation of the raster semantics of spec 03 section 6, which draws display lists into
+/// pooled premultiplied surfaces and renders raster islands for vector backends (spec 25, FR-RAS-001).
+/// </summary>
+/// <remarks>
+/// <para>
+/// The backend declares every <see cref="BackendCapabilities"/> flag except <see cref="BackendCapabilities.SweepGradients"/> and
+/// <see cref="BackendCapabilities.CompositeOperators"/>, which are added with the M3 paint features (T25.21.03), so that
+/// <see cref="BackendRunner"/> rewrites those constructs for it until then.
+/// </para>
+/// <para>
+/// An instance holds no state between pages other than the document that is open and the caches of its options. Drawing is added by
+/// the tasks that follow this one; until then <see cref="RenderPage"/> and the island renderer check their arguments, honour
+/// cancellation and then throw <see cref="NotSupportedException"/>.
+/// </para>
+/// </remarks>
+public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRenderer
+{
+    // Every flag that the rasterizer draws natively. The two M3 flags are left out until T25.21.03; the list is explicit so that a flag
+    // that is added to the enum is a decision here and not a silent claim.
+    private const BackendCapabilities Supported =
+        BackendCapabilities.BlendModes
+        | BackendCapabilities.SoftMasks
+        | BackendCapabilities.Effects
+        | BackendCapabilities.RectGradients
+        | BackendCapabilities.ShapeGradients
+        | BackendCapabilities.PatternPaint
+        | BackendCapabilities.ImageTiling
+        | BackendCapabilities.TextAsGlyphs
+        | BackendCapabilities.Links
+        | BackendCapabilities.StructureTags
+        | BackendCapabilities.Isolation;
+
+    private int _documentOpen;
+
+    /// <summary>Initializes a new instance.</summary>
+    /// <param name="options">The limits, budget, materializer, diagnostics sink and glyph cache budget, or <see langword="null"/> for <see cref="RasterBackendOptions.Default"/>.</param>
+    /// <exception cref="ArgumentException">The options are invalid (<see cref="RasterBackendOptions.Validate"/>).</exception>
+    public ManagedRasterBackend(RasterBackendOptions? options = null)
+    {
+        RasterBackendOptions resolved = options ?? RasterBackendOptions.Default;
+        resolved.Validate();
+        Options = resolved;
+    }
+
+    /// <summary>
+    /// Gets the constructs that the rasterizer draws natively: every <see cref="BackendCapabilities"/> flag except
+    /// <see cref="BackendCapabilities.SweepGradients"/> and <see cref="BackendCapabilities.CompositeOperators"/> (T25.21.03).
+    /// </summary>
+    public BackendCapabilities Capabilities => Supported;
+
+    /// <summary>Gets the validated options of the backend.</summary>
+    internal RasterBackendOptions Options { get; }
+
+    /// <summary>Starts a document. A document that was left open by a failed render is abandoned.</summary>
+    /// <param name="info">The document properties; the rasterizer renders pages independently and uses none of them.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="info"/> is <see langword="null"/>.</exception>
+    public void BeginDocument(DocumentInfo info)
+    {
+        ArgumentNullException.ThrowIfNull(info);
+        Volatile.Write(ref _documentOpen, 1);
+    }
+
+    /// <summary>Renders the next page of the document.</summary>
+    /// <param name="page">The page, already rewritten for <see cref="Capabilities"/>.</param>
+    /// <param name="ct">The token that stops the render.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="page"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">No document was begun.</exception>
+    /// <exception cref="OperationCanceledException">The token was canceled.</exception>
+    /// <exception cref="NotSupportedException">Always, once the arguments and the state are checked: drawing is added by T25.08.03 and T25.09.08.</exception>
+    public void RenderPage(DisplayList page, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        if (Volatile.Read(ref _documentOpen) == 0)
+        {
+            throw new InvalidOperationException("No document is open; call BeginDocument before RenderPage.");
+        }
+
+        ct.ThrowIfCancellationRequested();
+        throw new NotSupportedException("The managed rasterizer cannot draw pages yet: command execution is added by T25.08.03 and the page pipeline by T25.09.08.");
+    }
+
+    /// <summary>Finishes the document.</summary>
+    /// <exception cref="InvalidOperationException">No document was begun.</exception>
+    public void EndDocument()
+    {
+        if (Interlocked.Exchange(ref _documentOpen, 0) == 0)
+        {
+            throw new InvalidOperationException("No document is open; call BeginDocument before EndDocument.");
+        }
+    }
+
+    /// <summary>Renders a raster island for a vector backend.</summary>
+    /// <param name="request">The island to render.</param>
+    /// <param name="ct">The token that stops the render.</param>
+    /// <returns>Never returns normally yet.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
+    /// <exception cref="OperationCanceledException">The token was canceled.</exception>
+    /// <exception cref="NotSupportedException">Always, once the arguments are checked: island rendering is added by the raster island renderer of S25.06.</exception>
+    public RasterIsland Render(IslandRequest request, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ct.ThrowIfCancellationRequested();
+        throw new NotSupportedException("The managed rasterizer cannot render raster islands yet: command execution is added by T25.08.03 and island rendering by the raster island renderer of S25.06.");
+    }
+}
