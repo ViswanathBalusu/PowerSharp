@@ -1,0 +1,25 @@
+// Banned platform font and native interop APIs of PowerSharp.Text (spec 12 FR-LYT-433, T12.21.02).
+//
+// Fonts never execute code and are never handed to the operating system: no hinting interpreter, no installation of a font into
+// the host, no loading of a font through a platform font API. Every font byte is read by the managed parsers of this project, so
+// layout is identical on every platform (spec 12 section 1, RR-LYT-003). The platform font APIs (GDI and DirectWrite on Windows,
+// CoreText on macOS, fontconfig and FreeType on Linux, AddFontResource and AddFontMemResourceEx among them) are native functions,
+// so the way to reach any of them is an import of a native library. This file bans the means: a use of a symbol below in this
+// project is RS0030, an error because warnings are errors.
+//
+// The platform font types of System.Drawing (InstalledFontCollection, PrivateFontCollection, FontFamily and the rest) are
+// already banned for every library by N:System.Drawing in eng/BannedSymbols.txt, and Microsoft.Win32.Registry (the Windows font
+// list and the font installation keys) by the same file.
+//
+// This file adds to eng/BannedSymbols.txt, which applies to every library. It is wired in PowerSharp.Text.csproj as an
+// AdditionalFiles item. Format and rules are those of eng/BannedSymbols.txt. A justified exception is a local
+// "#pragma warning disable RS0030" with the reason in a comment. tests/PowerSharp.Architecture.Tests/TextSecurityTests.cs
+// checks that the file is wired in and that each entry resolves, and scans the compiled assembly for what a banned-symbols rule
+// cannot see: imported native methods, hinting interpreters and file writes that would install a font.
+// ---------------------------------------------------------------------------
+// Native library imports (FR-LYT-433)
+// ---------------------------------------------------------------------------
+T:System.Runtime.InteropServices.DllImportAttribute;Fonts are never loaded through platform font APIs, and these are native functions. Parse the font bytes with the managed readers of PowerSharp.Text (FR-LYT-433).
+T:System.Runtime.InteropServices.LibraryImportAttribute;Fonts are never loaded through platform font APIs, and these are native functions. Parse the font bytes with the managed readers of PowerSharp.Text (FR-LYT-433).
+T:System.Runtime.InteropServices.NativeLibrary;Loading a native library is the way to reach a platform font API. Parse the font bytes with the managed readers of PowerSharp.Text (FR-LYT-433).
+T:System.Runtime.InteropServices.DllImportResolver;Resolving native libraries is the way to reach a platform font API (FR-LYT-433).

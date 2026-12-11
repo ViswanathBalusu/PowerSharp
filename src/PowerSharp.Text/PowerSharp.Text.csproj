@@ -5,6 +5,14 @@
     <PackageTags>powersharp;fonts;opentype;unicode;text-layout;shaping</PackageTags>
   </PropertyGroup>
 
+  <!--
+    Fonts never execute code and never reach a platform font API (FR-LYT-433, T12.21.02): BannedSymbols.txt makes native library
+    imports an RS0030 error in this project. The file adds to eng/BannedSymbols.txt, which applies to every library.
+  -->
+  <ItemGroup>
+    <AdditionalFiles Include="BannedSymbols.txt" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
     <ProjectReference Include="..\PowerSharp.Graphics\PowerSharp.Graphics.csproj" />
