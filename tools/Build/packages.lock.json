@@ -3,6 +3,12 @@
   "dependencies": {
     "net10.0": {
       "powersharp-eng": {
+        "type": "Project",
+        "dependencies": {
+          "powersharp-reports": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp-reports": {
         "type": "Project"
       }
     }

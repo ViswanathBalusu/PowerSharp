@@ -42,23 +42,25 @@ public sealed class BuildPlanTests
                   dotnet format PowerSharp.slnx --verify-no-changes --no-restore --verbosity minimal
              3. check-sources: check unsafe code and OS branches (powersharp-eng check-sources)
                   dotnet run --project tools/PowerSharp.Eng -c Release -- check-sources
-             4. spec-validate: validate the specification (powersharp-spec spec validate)
+             4. lint-workflows: check the GitHub workflows for permissions and pinned actions (powersharp-eng lint-workflows)
+                  dotnet run --project tools/PowerSharp.Eng -c Release -- lint-workflows .github/workflows
+             5. spec-validate: validate the specification (powersharp-spec spec validate)
                   dotnet run --project tools/PowerSharp.SpecTool -c Release -- spec validate
-             5. backlog-validate: validate the backlog (powersharp-spec backlog validate)
+             6. backlog-validate: validate the backlog (powersharp-spec backlog validate)
                   dotnet run --project tools/PowerSharp.SpecTool -c Release -- backlog validate
-             6. build: build the solution with warnings as errors
+             7. build: build the solution with warnings as errors
                   dotnet build PowerSharp.slnx -c Release --no-restore -bl:artifacts/logs/build.binlog
-             7. test: run every test project (TRX report, crash and hang dumps)
+             8. test: run every test project (TRX report, crash and hang dumps)
                   dotnet test --solution PowerSharp.slnx -c Release --no-build
-             8. audit-deps: audit the runtime dependency closure (powersharp-eng audit-deps)
+             9. audit-deps: audit the runtime dependency closure (powersharp-eng audit-deps)
                   dotnet run --project tools/PowerSharp.Eng -c Release -- audit-deps
-             9. pack: pack the packable projects into artifacts/packages
+            10. pack: pack the packable projects into artifacts/packages
                   dotnet pack PowerSharp.slnx -c Release --no-build -o artifacts/packages
-            10. aot-restore: restore the AOT smoke app for linux-x64
+            11. aot-restore: restore the AOT smoke app for linux-x64
                   dotnet restore tests/PowerSharp.Aot.Smoke -r linux-x64
-            11. aot-publish: publish the AOT smoke app for linux-x64
+            12. aot-publish: publish the AOT smoke app for linux-x64
                   dotnet publish tests/PowerSharp.Aot.Smoke -c Release -r linux-x64 --no-restore -o artifacts/aot/linux-x64
-            12. aot-run: run the AOT smoke app and require SMOKE DONE PASS
+            13. aot-run: run the AOT smoke app and require SMOKE DONE PASS
                   artifacts/aot/linux-x64/PowerSharp.Aot.Smoke
                   expect line: SMOKE DONE PASS
 
@@ -143,7 +145,7 @@ public sealed class BuildPlanTests
 
     [TestMethod]
     [DataRow("restore", "restore")]
-    [DataRow("format", "restore,format,check-sources")]
+    [DataRow("format", "restore,format,check-sources,lint-workflows")]
     [DataRow("build", "restore,build")]
     [DataRow("test", "restore,build,test")]
     [DataRow("layering", "restore,build,layering")]
@@ -151,7 +153,7 @@ public sealed class BuildPlanTests
     [DataRow("audit", "restore,audit-deps")]
     [DataRow("pack", "restore,build,pack")]
     [DataRow("aot", "aot-restore,aot-publish,aot-run")]
-    [DataRow("all", "restore,format,check-sources,spec-validate,backlog-validate,build,test,audit-deps,pack,aot-restore,aot-publish,aot-run")]
+    [DataRow("all", "restore,format,check-sources,lint-workflows,spec-validate,backlog-validate,build,test,audit-deps,pack,aot-restore,aot-publish,aot-run")]
     public void Create_SelectsTheStepsOfTheCommandInOrder(string command, string expectedIds)
     {
         var plan = BuildPlan.Create(command, Options());
@@ -255,11 +257,52 @@ public sealed class BuildPlanTests
     }
 
     [TestMethod]
+    public void Test_OnCi_RunsThroughTheFlakyWrapperWithTheSameTestArguments()
+    {
+        var plan = BuildPlan.Create("test", Options(ci: true));
+
+        BuildStep test = plan.Steps.Single(static step => step.Id == "test");
+        Assert.AreEqual(
+            "dotnet run --project tools/flaky -c Release -- run --results artifacts/test-results --summary artifacts/test-results/flaky.md -- --solution PowerSharp.slnx -c Release --no-build -p:PowerSharpCoverage=true",
+            test.CommandLine);
+        StringAssert.Contains(test.Title, "retrying failed tests once", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public void Test_OnCi_StoresTheRunIdAndTheCommitInTheOutcomes()
+    {
+        var options = new BuildOptions("linux-x64", "Release", Ci: true, Coverage: false, BuildHostOs.Linux, RunId: "42", Commit: "abc123");
+
+        BuildStep test = BuildPlan.Create("test", options).Steps.Single(static step => step.Id == "test");
+
+        StringAssert.Contains(test.CommandLine, "--run-id 42 --commit abc123 -- --solution", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public void Test_OffCi_IgnoresTheRunIdAndRunsThePlainTestCommand()
+    {
+        var options = new BuildOptions("linux-x64", "Release", Ci: false, Coverage: false, BuildHostOs.Linux, RunId: "42", Commit: "abc123");
+
+        BuildStep test = BuildPlan.Create("test", options).Steps.Single(static step => step.Id == "test");
+
+        Assert.AreEqual("dotnet test --solution PowerSharp.slnx -c Release --no-build", test.CommandLine);
+    }
+
+    [TestMethod]
+    public void Parse_PassesTheRunIdAndTheCommitOfTheEnvironmentOn()
+    {
+        var line = BuildCommandLine.Parse(["test"], "linux-x64", BuildHostOs.Linux, ciFromEnvironment: true, runId: "7", commit: "f00");
+
+        Assert.AreEqual("7", line.Options!.RunId);
+        Assert.AreEqual("f00", line.Options.Commit);
+    }
+
+    [TestMethod]
     public void Configuration_FlowsIntoEveryStepThatTakesOne()
     {
         var plan = BuildPlan.Create("all", Options(configuration: "Debug"));
 
-        foreach (string id in new[] { "check-sources", "spec-validate", "backlog-validate", "build", "test", "audit-deps", "pack", "aot-publish" })
+        foreach (string id in new[] { "check-sources", "lint-workflows", "spec-validate", "backlog-validate", "build", "test", "audit-deps", "pack", "aot-publish" })
         {
             BuildStep step = plan.Steps.Single(step => step.Id == id);
             int index = step.Arguments.ToList().IndexOf("-c");

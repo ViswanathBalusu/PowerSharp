@@ -20,9 +20,9 @@ Help: `dotnet run tools/Build/Build.cs -- help`.
 | Command | Steps, in order |
 |---|---|
 | `restore` | `dotnet restore PowerSharp.slnx` (locked with `--ci`) |
-| `format` | restore, `dotnet format PowerSharp.slnx --verify-no-changes`, `check-sources` (unsafe code and OS branches) |
+| `format` | restore, `dotnet format PowerSharp.slnx --verify-no-changes`, `check-sources` (unsafe code and OS branches), `lint-workflows` (permissions and pinned actions of `.github/workflows`) |
 | `build` | restore, `dotnet build PowerSharp.slnx`, binlog at `artifacts/logs/build.binlog` |
-| `test` | restore, build, run every test project (TRX, crash and hang dumps, coverage with `--coverage`) |
+| `test` | restore, build, run every test project (TRX, crash and hang dumps, coverage with `--coverage`). With `--ci` the run goes through `powersharp-flaky` (failed tests run once more; results in `artifacts/test-results`) |
 | `layering` | restore, build, run `tests/PowerSharp.Architecture.Tests` |
 | `spec` | validate `docs/spec` and `docs/backlog` (`powersharp-spec spec validate` and `backlog validate`) |
 | `audit` | restore, audit the runtime dependency closure against the allow-list |

@@ -233,7 +233,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.03.03 — Workflow hardening and workflow lint
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T02.03.01
 - Spec: FR-PLT-052, TR-PLT-004
@@ -243,17 +243,17 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.03.04 — Test results, coverage and dumps
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: review (hang-dump artifact from a deliberately hanging test on a branch, after the first GitHub run)
 - Estimate: S
 - Depends on: T02.03.01, T36.01.01
 - Spec: FR-PLT-053
 - Files: tests/Directory.Build.props, Directory.Packages.props, .github/workflows/ci.yml, tools/PowerSharp.Eng/Reporting/TrxSummary.cs
-- Done when: Test projects enable the Microsoft.Testing.Platform TRX report, code coverage (Cobertura output), crash dump and hang dump (10-minute timeout) extensions; the `test` job uploads TRX, coverage and dumps per RID; `powersharp-eng summarize-trx` writes failed tests (class, method, first message line) to `$GITHUB_STEP_SUMMARY`.
+- Done when: Test projects enable the Microsoft.Testing.Platform TRX report, code coverage (Cobertura output), crash dump and hang dump (5-minute timeout, FR-TST-011 and T36.01.04) extensions; the `test` job uploads TRX, coverage and dumps per RID; `powersharp-eng summarize-trx` writes failed tests (class, method, first message line) to `$GITHUB_STEP_SUMMARY`.
 - Tests: tests/PowerSharp.Eng.Tests/Reporting/TrxSummaryTests.cs parses a fixture TRX with passed, failed and skipped tests; a branch with a deliberately hanging test produces a hang-dump artifact (run link recorded).
 
 #### T02.03.05 — NuGet caching and cold-cache run
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: review (first scheduled run on GitHub)
 - Estimate: XS
 - Depends on: T02.03.01
 - Spec: FR-PLT-054
@@ -386,7 +386,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.01 — Nightly Tier 2 test matrix
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: review (first nightly run on GitHub; runner labels windows-11-arm and macos-15-intel unconfirmed)
 - Estimate: M
 - Depends on: none
 - Spec: FR-PLT-011, FR-PLT-010

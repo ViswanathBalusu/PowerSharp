@@ -8,7 +8,8 @@
 # `dotnet run tools/Build/Build.cs -- <command> --dry-run` prints the steps a job runs. CI=true (set below) switches
 # the build to locked restore, warnings as errors and Cobertura coverage.
 #
-# Rules for this file (T02.03.03 enforces them with `powersharp-eng lint-workflows`):
+# Rules for this file (T02.03.03: `powersharp-eng lint-workflows .github/workflows` enforces them in the `format` job,
+# and `Build.cs format` runs it locally):
 #   - Read-only repository access at the top of the file; a job that needs more declares it itself.
 #   - Every third-party action is pinned to a full commit SHA, with the release in a comment. To update a pin, look
 #     up the release tag with `gh api repos/<owner>/<repo>/git/ref/tags/<tag>` (dereference an annotated tag through
@@ -26,6 +27,10 @@ on:
     types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
+  # Weekly cold-cache run (T02.03.05, FR-PLT-054): Mondays 03:30 UTC, on the default branch. A scheduled run has no inputs,
+  # so COLD_CACHE below is true for the schedule; the cache steps are skipped and every package comes from the feed.
+  schedule:
+    - cron: "30 3 * * 1"
   workflow_dispatch:
     inputs:
       cold-cache:
@@ -42,6 +47,8 @@ permissions:
 
 env:
   CI: "true"
+  # "true" skips the NuGet package cache: always on the weekly schedule, and on request for a manual run.
+  COLD_CACHE: ${{ github.event_name == 'schedule' || inputs.cold-cache == true }}
   DOTNET_NOLOGO: "1"
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
@@ -52,8 +59,9 @@ defaults:
     shell: bash
 
 jobs:
-  # dotnet format --verify-no-changes and powersharp-eng check-sources (Build.cs: restore, format, check-sources).
-  # TODO(T02.03.03): add `powersharp-eng lint-workflows .github/workflows` here once the command exists.
+  # dotnet format --verify-no-changes, powersharp-eng check-sources and powersharp-eng lint-workflows (Build.cs: restore,
+  # format, check-sources, lint-workflows). The workflow lint (T02.03.03) checks permissions and pinned actions of every
+  # file in .github/workflows, including this one.
   format:
     name: format
     runs-on: ubuntu-latest
@@ -70,14 +78,14 @@ jobs:
           global-json-file: global.json
           dotnet-version: 10.0.x
       - name: Restore the NuGet package cache
-        if: inputs.cold-cache != true
+        if: env.COLD_CACHE != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-
-      - name: Format and source policy
+      - name: Format, source policy and workflow lint
         run: dotnet run tools/Build/Build.cs -- format --ci
 
   # Release build with locked restore and warnings as errors (RS0016/RS0017 public API errors, banned APIs, trim and AOT analyzers).
@@ -96,7 +104,7 @@ jobs:
           global-json-file: global.json
           dotnet-version: 10.0.x
       - name: Restore the NuGet package cache
-        if: inputs.cold-cache != true
+        if: env.COLD_CACHE != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
@@ -143,26 +151,41 @@ jobs:
           global-json-file: global.json
           dotnet-version: 10.0.x
       - name: Restore the NuGet package cache
-        if: inputs.cold-cache != true
+        if: env.COLD_CACHE != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-
-      # Build.cs test: restore (locked), build, then every test project with TRX, crash and hang dumps and, because
-      # CI=true, Cobertura coverage (tests/Directory.Build.props, tests/coverage.runsettings).
+      # Build.cs test --ci: restore (locked), build, then every test project through powersharp-flaky (tools/flaky, T36.12.01):
+      # `dotnet test --solution` into artifacts/test-results/attempt1 with TRX, crash and hang dumps and, because CI=true,
+      # Cobertura coverage (tests/Directory.Build.props, tests/coverage.runsettings); the failed tests run once more into
+      # attempt2. A test that passes on the retry is reported as flaky (outcomes.json, flaky.md) and does not fail the job;
+      # a test that fails twice, or a crash, does.
       - name: Test
         env:
           RID: ${{ matrix.rid }}
         run: dotnet run tools/Build/Build.cs -- test --ci --rid "$RID"
-      # TODO(T02.03.04): write the failed tests of the TRX files to $GITHUB_STEP_SUMMARY (powersharp-eng summarize-trx).
-      - name: Upload the test results (TRX)
+      # T02.03.04, T36.18.01: the summary of the TRX files (counts per suite, failed and flaky tests with the first line of
+      # the message, slowest tests) goes to the job summary and, as HTML pages, to artifacts/test-summary. The step only
+      # reports; the Test step decides whether the job fails.
+      - name: Summarize the test results
+        if: always()
+        env:
+          RID: ${{ matrix.rid }}
+        run: |
+          dotnet run --project tools/PowerSharp.Eng -c Release -- summarize-trx --html artifacts/test-summary --title "Test results $RID"
+          if [ -f artifacts/test-results/flaky.md ]; then cat artifacts/test-results/flaky.md >> "$GITHUB_STEP_SUMMARY"; fi
+      # One artifact of the folder of the run: TRX files of both attempts, crash and hang dumps (*.dmp), outcomes.json and flaky.md.
+      - name: Upload the test results (TRX, dumps, outcomes)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-results-${{ matrix.rid }}
-          path: "**/TestResults/**/*.trx"
+          path: |
+            artifacts/test-results/**
+            !artifacts/test-results/**/*.cobertura.xml
           if-no-files-found: warn
           retention-days: 14
       - name: Upload the code coverage (Cobertura)
@@ -170,17 +193,17 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-${{ matrix.rid }}
-          path: "**/TestResults/**/*.cobertura.xml"
+          path: artifacts/test-results/**/*.cobertura.xml
           if-no-files-found: warn
           retention-days: 14
-      - name: Upload the crash and hang dumps
-        if: failure() || cancelled()
+      - name: Upload the HTML test summary
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dumps-${{ matrix.rid }}
-          path: "**/*.dmp"
+          name: test-summary-${{ matrix.rid }}
+          path: artifacts/test-summary/
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 14
 
   # The architecture tests: project layering, banned APIs (Build.cs layering: restore, build, tests/PowerSharp.Architecture.Tests).
   layering:
@@ -198,7 +221,7 @@ jobs:
           global-json-file: global.json
           dotnet-version: 10.0.x
       - name: Restore the NuGet package cache
-        if: inputs.cold-cache != true
+        if: env.COLD_CACHE != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
@@ -279,7 +302,7 @@ jobs:
           global-json-file: global.json
           dotnet-version: 10.0.x
       - name: Restore the NuGet package cache
-        if: inputs.cold-cache != true
+        if: env.COLD_CACHE != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
@@ -349,7 +372,7 @@ jobs:
           global-json-file: global.json
           dotnet-version: 10.0.x
       - name: Restore the NuGet package cache
-        if: inputs.cold-cache != true
+        if: env.COLD_CACHE != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
@@ -385,7 +408,7 @@ jobs:
           global-json-file: global.json
           dotnet-version: 10.0.x
       - name: Restore the NuGet package cache
-        if: inputs.cold-cache != true
+        if: env.COLD_CACHE != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
@@ -417,7 +440,7 @@ jobs:
           global-json-file: global.json
           dotnet-version: 10.0.x
       - name: Restore the NuGet package cache
-        if: inputs.cold-cache != true
+        if: env.COLD_CACHE != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages

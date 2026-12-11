@@ -31,7 +31,9 @@ public enum BuildHostOs
 /// <param name="Ci">True on CI (<c>CI=true</c>): locked restore, and every step gets <c>CI=true</c> in its environment.</param>
 /// <param name="Coverage">True to collect Cobertura code coverage in the test step; CI always does.</param>
 /// <param name="HostOs">The operating system the plan runs on.</param>
-public sealed record BuildOptions(string Rid, string Configuration, bool Ci, bool Coverage, BuildHostOs HostOs)
+/// <param name="RunId">The CI run identifier (<c>GITHUB_RUN_ID</c>) that the CI test step stores in <c>outcomes.json</c>, or <see langword="null"/>.</param>
+/// <param name="Commit">The commit (<c>GITHUB_SHA</c>) that the CI test step stores in <c>outcomes.json</c>, or <see langword="null"/>.</param>
+public sealed record BuildOptions(string Rid, string Configuration, bool Ci, bool Coverage, BuildHostOs HostOs, string? RunId = null, string? Commit = null)
 {
     /// <summary>Whether the test step collects coverage.</summary>
     public bool CollectCoverage => Coverage || Ci;
@@ -91,6 +93,9 @@ public sealed class BuildPlan
     /// <summary>The NativeAOT smoke app project (T02.04.01).</summary>
     public const string SmokeProject = "tests/PowerSharp.Aot.Smoke";
 
+    /// <summary>The folder of the TRX files, dumps and outcomes of the CI test step (<c>powersharp-flaky run --results</c>).</summary>
+    public const string TestResultsFolder = "artifacts/test-results";
+
     /// <summary>The last line the smoke app prints when every step passed (TR-PLT-006).</summary>
     public const string SmokeDoneLine = "SMOKE DONE PASS";
 
@@ -102,6 +107,7 @@ public sealed class BuildPlan
         "restore",
         "format",
         "check-sources",
+        "lint-workflows",
         "spec-validate",
         "backlog-validate",
         "build",
@@ -116,7 +122,7 @@ public sealed class BuildPlan
     private static readonly BuildCommandInfo[] s_commands =
     [
         new("restore", "restore the solution (locked mode when CI=true)", ["restore"]),
-        new("format", "verify formatting and the source policy (dotnet format, check-sources)", ["restore", "format", "check-sources"]),
+        new("format", "verify formatting, the source policy and the workflows (dotnet format, check-sources, lint-workflows)", ["restore", "format", "check-sources", "lint-workflows"]),
         new("build", "restore and build the solution", ["restore", "build"]),
         new("test", "restore, build and run every test project", ["restore", "build", "test"]),
         new("layering", "restore, build and run the architecture tests (layering, banned APIs)", ["restore", "build", "layering"]),
@@ -234,10 +240,33 @@ public sealed class BuildPlan
             aotRestore.Add("--locked-mode");
         }
 
+        // On CI the test step is the retry wrapper powersharp-flaky (T36.12.01, FR-TST-460, FR-TST-463): it runs the same
+        // `dotnet test` arguments (flaky adds the `test` word) into artifacts/test-results/attempt1, retries the failed tests once into attempt2, writes
+        // outcomes.json and flaky.md, and fails only for a test that failed on both attempts. Locally the plain command runs.
         List<string> test = ["test", "--solution", Solution, "-c", configuration, "--no-build"];
         if (options.CollectCoverage)
         {
             test.Add("-p:PowerSharpCoverage=true");
+        }
+
+        string testTitle = "run every test project (TRX report, crash and hang dumps" + (options.CollectCoverage ? ", coverage" : string.Empty) + ")";
+        if (options.Ci)
+        {
+            List<string> flaky = ["run", "--project", "tools/flaky", "-c", configuration, "--", "run", "--results", TestResultsFolder, "--summary", TestResultsFolder + "/flaky.md"];
+            if (!string.IsNullOrEmpty(options.RunId))
+            {
+                flaky.AddRange(["--run-id", options.RunId]);
+            }
+
+            if (!string.IsNullOrEmpty(options.Commit))
+            {
+                flaky.AddRange(["--commit", options.Commit]);
+            }
+
+            flaky.Add("--");
+            flaky.AddRange(test.Skip(1));
+            test = flaky;
+            testTitle = "run every test project, retrying failed tests once (powersharp-flaky run: TRX report, crash and hang dumps, coverage)";
         }
 
         return
@@ -245,10 +274,11 @@ public sealed class BuildPlan
             Step(options, "restore", "restore the solution" + (options.Ci ? " (locked)" : string.Empty), "dotnet", restore),
             Step(options, "format", "verify formatting (dotnet format)", "dotnet", ["format", Solution, "--verify-no-changes", "--no-restore", "--verbosity", "minimal"]),
             Step(options, "check-sources", "check unsafe code and OS branches (powersharp-eng check-sources)", "dotnet", EngineRun(configuration, "check-sources")),
+            Step(options, "lint-workflows", "check the GitHub workflows for permissions and pinned actions (powersharp-eng lint-workflows)", "dotnet", EngineRun(configuration, "lint-workflows", ".github/workflows")),
             Step(options, "spec-validate", "validate the specification (powersharp-spec spec validate)", "dotnet", SpecRun(configuration, "spec", "validate")),
             Step(options, "backlog-validate", "validate the backlog (powersharp-spec backlog validate)", "dotnet", SpecRun(configuration, "backlog", "validate")),
             Step(options, "build", "build the solution with warnings as errors", "dotnet", ["build", Solution, "-c", configuration, "--no-restore", "-bl:artifacts/logs/build.binlog"]),
-            Step(options, "test", "run every test project (TRX report, crash and hang dumps" + (options.CollectCoverage ? ", coverage" : string.Empty) + ")", "dotnet", test),
+            Step(options, "test", testTitle, "dotnet", test),
             Step(options, "layering", "run the architecture tests", "dotnet", ["test", "--project", "tests/PowerSharp.Architecture.Tests", "-c", configuration, "--no-build"]),
             Step(options, "audit-deps", "audit the runtime dependency closure (powersharp-eng audit-deps)", "dotnet", EngineRun(configuration, "audit-deps")),
             Step(options, "pack", "pack the packable projects into artifacts/packages", "dotnet", ["pack", Solution, "-c", configuration, "--no-build", "-o", "artifacts/packages"]),
@@ -341,7 +371,9 @@ public sealed class BuildCommandLine
     /// <param name="hostRid">The runtime identifier of this machine, the default of <c>--rid</c>.</param>
     /// <param name="hostOs">The operating system of this machine.</param>
     /// <param name="ciFromEnvironment">Whether <c>CI=true</c> is set in the environment.</param>
-    public static BuildCommandLine Parse(IReadOnlyList<string> args, string hostRid, BuildHostOs hostOs, bool ciFromEnvironment)
+    /// <param name="runId">The run identifier of the CI system (<c>GITHUB_RUN_ID</c>), or <see langword="null"/>.</param>
+    /// <param name="commit">The commit of the CI run (<c>GITHUB_SHA</c>), or <see langword="null"/>.</param>
+    public static BuildCommandLine Parse(IReadOnlyList<string> args, string hostRid, BuildHostOs hostOs, bool ciFromEnvironment, string? runId = null, string? commit = null)
     {
         ArgumentNullException.ThrowIfNull(args);
         string? command = null;
@@ -420,7 +452,7 @@ public sealed class BuildCommandLine
             return Fail($"'{configuration}' is not a configuration name");
         }
 
-        return new BuildCommandLine(command, new BuildOptions(rid, configuration, ci, coverage, hostOs), dryRun, false, null);
+        return new BuildCommandLine(command, new BuildOptions(rid, configuration, ci, coverage, hostOs, runId, commit), dryRun, false, null);
     }
 
     private static BuildCommandLine Fail(string message)
