@@ -1,0 +1,22 @@
+psdl-text 1
+page Slide 0 "paint-sweep-partial-range"
+size 180 120
+background rgba(1 1 1 1)
+path1 = M 4 4 L 56 4 L 56 56 L 4 56 Z
+paint1 = SweepGradient center (30 30) startAngle 0.7854 endAngle 2.3562 stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.5 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.1882 0.8784 1)
+FillPath path1 paint1 NonZero
+path2 = M 64 4 L 116 4 L 116 56 L 64 56 Z
+paint2 = SweepGradient center (90 30) startAngle 2.3562 endAngle 0.7854 stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.5 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.1882 0.8784 1)
+FillPath path2 paint2 NonZero
+path3 = M 124 4 L 176 4 L 176 56 L 124 56 Z
+paint3 = SweepGradient center (150 30) startAngle -1.5708 endAngle 1.5708 stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.5 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.1882 0.8784 1)
+FillPath path3 paint3 NonZero
+path4 = M 4 64 L 56 64 L 56 116 L 4 116 Z
+paint4 = SweepGradient center (30 90) startAngle 0 endAngle 0.5237 stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.5 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.1882 0.8784 1) extend Repeat
+FillPath path4 paint4 NonZero
+path5 = M 64 64 L 116 64 L 116 116 L 64 116 Z
+paint5 = SweepGradient center (90 90) startAngle 0 endAngle 0.5237 stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.5 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.1882 0.8784 1) extend Reflect
+FillPath path5 paint5 NonZero
+path6 = M 124 64 L 176 64 L 176 116 L 124 116 Z
+paint6 = SweepGradient center (150 90) startAngle 0 endAngle 12.5664 stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.5 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.1882 0.8784 1)
+FillPath path6 paint6 NonZero

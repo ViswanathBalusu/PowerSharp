@@ -1,0 +1,13 @@
+psdl-text 1
+page Slide 0 "paint-sweep-full-range"
+size 180 60
+background rgba(1 1 1 1)
+path1 = M 4 4 L 56 4 L 56 56 L 4 56 Z
+paint1 = SweepGradient center (30 30) startAngle 0 endAngle 6.2832 stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.1667 rgba(1 0.8472 0 1) stop 0.3333 rgba(0.1255 0.6902 0.251 1) stop 0.5 rgba(0.0627 0.7844 0.8784 1) stop 0.6667 rgba(0.0627 0.1882 0.8784 1) stop 0.8333 rgba(0.8157 0.1255 0.753 1) stop 1 rgba(0.8784 0.0627 0.0627 1)
+FillPath path1 paint1 NonZero
+path2 = M 116 30 C 116 44.3599 104.3599 56 90 56 C 75.6401 56 64 44.3599 64 30 C 64 15.6401 75.6401 4 90 4 C 104.3599 4 116 15.6401 116 30 Z
+paint2 = SweepGradient center (90 30) startAngle 0 endAngle 6.2832 stop 0 rgba(0.8784 0.0627 0.0627 1) stop 1 rgba(0.0627 0.1882 0.8784 1)
+FillPath path2 paint2 NonZero
+path3 = M 124 4 L 176 4 L 176 56 L 124 56 Z
+paint3 = SweepGradient center (150 30) startAngle 0 endAngle 6.2832 stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.25 rgba(0.8784 0.0627 0.0627 1) stop 0.25 rgba(1 0.8472 0 1) stop 0.5 rgba(1 0.8472 0 1) stop 0.5 rgba(0.1255 0.6902 0.251 1) stop 0.75 rgba(0.1255 0.6902 0.251 1) stop 0.75 rgba(0.0627 0.1882 0.8784 1) stop 1 rgba(0.0627 0.1882 0.8784 1)
+FillPath path3 paint3 NonZero

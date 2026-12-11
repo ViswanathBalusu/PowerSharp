@@ -1,0 +1,24 @@
+psdl-text 1
+page Slide 0 "composite-operator-plus-lighter"
+size 138 72
+background rgba(0.851 0.851 0.851 1)
+PushLayer opacity 1 isolated
+  path1 = M 12 12 L 48 12 L 48 60 L 12 60 Z
+  paint1 = LinearGradient start (12 0) end (48 0) stop 0 rgba(0.102 0.302 0.8 1) stop 1 rgba(0.2 0.8 0.4 0.4)
+  FillPath path1 paint1 NonZero
+  PushLayer opacity 1 composite PlusLighter
+    path2 = M 6 6 L 66 6 L 66 66 L 6 66 Z
+    paint2 = LinearGradient start (6 6) end (66 66) stop 0 rgba(0.95 0.45 0.1 0) stop 0.2 rgba(0.95 0.45 0.1 0) stop 1 rgba(0.9 0.1 0.5 1)
+    FillPath path2 paint2 NonZero
+  PopLayer
+PopLayer
+PushLayer opacity 1 isolated
+  path3 = M 78 12 L 114 12 L 114 60 L 78 60 Z
+  paint3 = LinearGradient start (78 0) end (114 0) stop 0 rgba(0.102 0.302 0.8 1) stop 1 rgba(0.2 0.8 0.4 0.4)
+  FillPath path3 paint3 NonZero
+  PushLayer opacity 0.625 composite PlusLighter
+    path4 = M 72 6 L 132 6 L 132 66 L 72 66 Z
+    paint4 = LinearGradient start (72 6) end (132 66) stop 0 rgba(0.95 0.45 0.1 0) stop 0.2 rgba(0.95 0.45 0.1 0) stop 1 rgba(0.9 0.1 0.5 1)
+    FillPath path4 paint4 NonZero
+  PopLayer
+PopLayer

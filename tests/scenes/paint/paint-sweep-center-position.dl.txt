@@ -1,0 +1,13 @@
+psdl-text 1
+page Slide 0 "paint-sweep-center-position"
+size 180 60
+background rgba(1 1 1 1)
+path1 = M 4 4 L 56 4 L 56 56 L 4 56 Z
+paint1 = SweepGradient center (4 4) startAngle 0 endAngle 1.5708 stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.5 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.1882 0.8784 1)
+FillPath path1 paint1 NonZero
+path2 = M 64 4 L 116 4 L 116 56 L 64 56 Z
+paint2 = SweepGradient center (40 30) startAngle 5.236 endAngle 6.2832 stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.5 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.1882 0.8784 1) extend Repeat
+FillPath path2 paint2 NonZero
+path3 = M 176 30 C 176 44.3599 164.3599 56 150 56 C 135.6401 56 124 44.3599 124 30 C 124 15.6401 135.6401 4 150 4 C 164.3599 4 176 15.6401 176 30 Z M 162 30 C 162 36.6277 156.6277 42 150 42 C 143.3723 42 138 36.6277 138 30 C 138 23.3723 143.3723 18 150 18 C 156.6277 18 162 23.3723 162 30 Z
+paint3 = SweepGradient center (150 30) startAngle 0 endAngle 6.2832 stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.25 rgba(1 0.8472 0 1) stop 0.5 rgba(0.1255 0.6902 0.251 1) stop 0.75 rgba(0.0627 0.1882 0.8784 1) stop 1 rgba(0.8784 0.0627 0.0627 1)
+FillPath path3 paint3 EvenOdd

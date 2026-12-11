@@ -1,0 +1,13 @@
+psdl-text 1
+page Slide 0 "paint-sweep-extend-modes"
+size 180 60
+background rgba(1 1 1 1)
+path1 = M 4 4 L 56 4 L 56 56 L 4 56 Z
+paint1 = SweepGradient center (30 30) startAngle 0.7854 endAngle 3.927 stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.5 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.1882 0.8784 1)
+FillPath path1 paint1 NonZero
+path2 = M 64 4 L 116 4 L 116 56 L 64 56 Z
+paint2 = SweepGradient center (90 30) startAngle 0.7854 endAngle 3.927 stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.5 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.1882 0.8784 1) extend Repeat
+FillPath path2 paint2 NonZero
+path3 = M 124 4 L 176 4 L 176 56 L 124 56 Z
+paint3 = SweepGradient center (150 30) startAngle 0.7854 endAngle 3.927 stop 0 rgba(0.8784 0.0627 0.0627 1) stop 0.5 rgba(1 0.8472 0 1) stop 1 rgba(0.0627 0.1882 0.8784 1) extend Reflect
+FillPath path3 paint3 NonZero
