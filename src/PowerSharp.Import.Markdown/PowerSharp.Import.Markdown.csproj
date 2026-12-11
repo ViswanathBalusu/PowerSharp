@@ -8,4 +8,8 @@
     <ProjectReference Include="..\PowerSharp\PowerSharp.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.Import.Markdown.Tests" />
+  </ItemGroup>
+
 </Project>

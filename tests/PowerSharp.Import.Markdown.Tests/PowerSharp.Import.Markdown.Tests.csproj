@@ -1,0 +1,12 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!-- Tests of the CommonMark and GFM parser and the Markdown-to-deck import (E40). MSTest.Sdk is pinned in global.json. -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Import.Markdown.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Import.Markdown\PowerSharp.Import.Markdown.csproj" />
+  </ItemGroup>
+
+</Project>

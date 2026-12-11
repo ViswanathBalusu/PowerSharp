@@ -637,7 +637,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.10.01 — Markdown AST
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-060
