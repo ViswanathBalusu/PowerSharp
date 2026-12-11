@@ -1790,3 +1790,12 @@ PowerSharp.Graphics.Debug.DisplayListDifference.RightValue.get -> string!
 PowerSharp.Graphics.Debug.DisplayListDifference.ScopePath.get -> string!
 override PowerSharp.Graphics.Debug.DisplayListDifference.ToString() -> string!
 static PowerSharp.Graphics.Debug.DisplayListComparer.FindFirstDifference(PowerSharp.Graphics.DisplayList! left, PowerSharp.Graphics.DisplayList! right) -> PowerSharp.Graphics.Debug.DisplayListDifference?
+PowerSharp.Graphics.Debug.DisplayListTextException
+PowerSharp.Graphics.Debug.DisplayListTextException.Column.get -> int
+PowerSharp.Graphics.Debug.DisplayListTextException.Detail.get -> string!
+PowerSharp.Graphics.Debug.DisplayListTextException.DisplayListTextException(string! detail, int line, int column, System.Exception? innerException = null) -> void
+PowerSharp.Graphics.Debug.DisplayListTextException.Line.get -> int
+PowerSharp.Graphics.Debug.DisplayListTextReader
+PowerSharp.Graphics.Debug.IFontFaceResolver
+PowerSharp.Graphics.Debug.IFontFaceResolver.Resolve(PowerSharp.Graphics.Text.FontFaceIdentity! identity) -> PowerSharp.Graphics.Text.IFontFaceRef?
+static PowerSharp.Graphics.Debug.DisplayListTextReader.Read(string! text, PowerSharp.Graphics.Debug.IFontFaceResolver? faceResolver = null, System.Func<string!, PowerSharp.Primitives.Blobs.BlobId?>? blobLookup = null, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics = null, PowerSharp.Primitives.Limits.ResourceLimits? limits = null) -> PowerSharp.Graphics.DisplayList!
