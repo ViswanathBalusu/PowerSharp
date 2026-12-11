@@ -780,7 +780,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.10.03 — Encoder: paints, images, glyph runs, sub-lists and commands
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T03.10.02, T03.07.06
 - Spec: FR-DLS-080, FR-DLS-084

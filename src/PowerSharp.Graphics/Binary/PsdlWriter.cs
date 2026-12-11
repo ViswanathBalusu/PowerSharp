@@ -6,14 +6,24 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
 using System.Text;
+using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Effects;
+using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Images.Effects;
+using PowerSharp.Graphics.Layers;
+using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Graphics.Resources;
+using PowerSharp.Graphics.Tags;
+using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Graphics.Binary;
 
 /// <summary>
 /// Writes the binary form of a display list, PSDL version 1.0 (docs/formats/psdl.md, spec 03 section 8, FR-DLS-080, FR-DLS-082,
-/// FR-DLS-083): the form in which display lists are handed to the native rendering core and kept in caches.
+/// FR-DLS-083, FR-DLS-084): the form in which display lists are handed to the native rendering core and kept in caches.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -23,14 +33,24 @@ namespace PowerSharp.Graphics.Binary;
 /// </para>
 /// <para>
 /// <b>One byte sequence per list.</b> Equal display lists give equal bytes on every platform and in every process: resource tables are
-/// written in resource-ID order, the slices that records name (path verbs and points, dashes) in the order of their owners, the strings
-/// once each sorted by their UTF-8 bytes, floats as their exact bit patterns (<c>-0</c> stays <c>-0</c>) and every unused byte as 0
-/// (docs/formats/psdl.md section 10). Strings are UTF-8; an unpaired UTF-16 surrogate becomes U+FFFD, as <see cref="Encoding.UTF8"/> does.
+/// written in resource-ID order, the slices that records name (path verbs and points, dashes, gradient stops, glyphs, layer effects,
+/// associated content) in the order of their owners, image effects depth first, the strings once each sorted by their UTF-8 bytes, floats
+/// as their exact bit patterns (<c>-0</c> stays <c>-0</c>) and every unused byte as 0 (docs/formats/psdl.md section 10). Strings are UTF-8;
+/// an unpaired UTF-16 surrogate becomes U+FFFD, as <see cref="Encoding.UTF8"/> does.
 /// </para>
 /// <para>
-/// <b>What is written.</b> This version writes the page description, the strings, the paths and the stroke styles of a list, including
-/// resources that no command reaches. Commands, paints, images, glyph runs, sub-lists, link targets and structure tags are encoded by
-/// the next step of the encoder (task T03.10.03); until then a list that holds one of them cannot be written and the call throws
+/// <b>What is written.</b> The page description, the command streams of the page and of every sub-list (opcode byte plus payload), and every
+/// resource of the list, including resources that no command reaches: paths, strokes, paints with their gradient stops, images with their
+/// effect chains and handles, glyph runs, layers with their effect stacks and soft masks, structure tags with their associated content,
+/// element annotations and, when the list has them, the command bounds. Glyph runs are stored the way the native side draws them: an outline
+/// path per distinct (face, glyph) in em units, shared by every glyph that uses it, and a matrix per glyph from
+/// <see cref="GlyphRunGeometry.GetGlyphTransforms(GlyphRun)"/>; the optional glyph-run information keeps the face identity, glyph IDs,
+/// positions, clusters and source text for a managed decoder. Images are stored as handles of an <see cref="ImageHandleTable"/>, never as
+/// pixels.
+/// </para>
+/// <para>
+/// <b>Not in version 1.0.</b> Sweep gradients and composite operators other than source-over belong to minor version 1 of the format, and
+/// link targets have no resource type yet; a list that holds one of them cannot be written and the call throws
 /// <see cref="NotSupportedException"/> before it writes anything.
 /// </para>
 /// <para>
@@ -45,20 +65,49 @@ public static class PsdlWriter
 
     internal const ushort MinorVersion = 0;
 
-    /// <summary>Writes the binary form of a display list to a buffer writer.</summary>
+    /// <summary>Writes the binary form of a display list to a buffer writer, with the default options.</summary>
     /// <param name="list">The display list.</param>
     /// <param name="output">The destination; the bytes of the file are appended to what it already holds.</param>
     /// <exception cref="ArgumentNullException"><paramref name="list"/> or <paramref name="output"/> is <see langword="null"/>.</exception>
     /// <exception cref="NotSupportedException">
-    /// The list has commands, paints, images, glyph runs, sub-lists, link targets or structure tags, which this version of the writer does not
-    /// encode yet (see the remarks); nothing is written.
+    /// The list has a sweep gradient, a layer with a composite operator other than source-over, or link targets, which version 1.0 of the
+    /// format does not encode (see the remarks); nothing is written.
     /// </exception>
-    /// <exception cref="InvalidOperationException">An array of the list (path points, dashes or string bytes) is too large for the 32-bit counts of the format; nothing is written.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// An array of the list is too large for the 32-bit counts of the format, or a resource-table entry is not of the type that its table
+    /// holds (an image entry that is not an <see cref="ImageResource"/>, a glyph-run entry that is not a <see cref="GlyphRun"/>, a tag entry
+    /// that is not a <see cref="StructureTag"/>); nothing is written.
+    /// </exception>
     public static void Write(DisplayList list, IBufferWriter<byte> output)
+    {
+        Write(list, output, PsdlWriteOptions.Default);
+    }
+
+    /// <summary>Writes the binary form of a display list to a buffer writer.</summary>
+    /// <param name="list">The display list.</param>
+    /// <param name="output">The destination; the bytes of the file are appended to what it already holds.</param>
+    /// <param name="options">The image handles to store and whether the glyph-run information is written.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="list"/>, <paramref name="output"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The image handle table of <paramref name="options"/> was created for another display list.</exception>
+    /// <exception cref="NotSupportedException">
+    /// The list has a sweep gradient, a layer with a composite operator other than source-over, or link targets, which version 1.0 of the
+    /// format does not encode (see the remarks); nothing is written.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// An array of the list is too large for the 32-bit counts of the format, or a resource-table entry is not of the type that its table
+    /// holds; nothing is written.
+    /// </exception>
+    public static void Write(DisplayList list, IBufferWriter<byte> output, PsdlWriteOptions options)
     {
         ArgumentNullException.ThrowIfNull(list);
         ArgumentNullException.ThrowIfNull(output);
-        var file = new FileLayout(list);
+        ArgumentNullException.ThrowIfNull(options);
+        if (options.ImageHandles is { } handles && !ReferenceEquals(handles.List, list))
+        {
+            throw new ArgumentException("The image handle table was created for another display list; create one with ImageHandleTable.Create for this list.", nameof(options));
+        }
+
+        var file = new FileLayout(list, options);
         file.Write(output);
     }
 
@@ -195,49 +244,167 @@ public static class PsdlWriter
         public ulong Length => PsdlSectionWriter.ArrayHeaderLength + ((ulong)Count * Stride);
     }
 
+    // An IMAGE_EFFECTS record in file order: the effect and, for an AlphaModulate record, the position of its nested chain.
+    private readonly record struct ImageEffectEntry(ImageEffect Effect, uint NestedFirst);
+
+    // The key of a deduplicated glyph outline (docs/formats/psdl.md section 5.8): the face identity and the glyph ID. The synthetic bold width
+    // is part of the key in the format; GlyphRun carries no synthetic style yet, so it is 0 for every outline and left out here.
+    private readonly record struct OutlineKey(FontFaceIdentity Face, uint GlyphId);
+
     // The plan of one file: everything whose size must be known before the section table can be written, gathered in one walk of the
     // list, then the bytes in one pass.
     private sealed class FileLayout
     {
         private const uint PageStride = 56;
+        private const uint SubListStride = 12;
         private const uint StringIndexStride = 8;
         private const uint PathStride = 16;
         private const uint PointStride = 8;
         private const uint StrokeStride = 24;
         private const uint DashStride = 4;
+        private const uint PaintStride = 80;
+        private const uint StopStride = 20;
+        private const uint ImageStride = 128;
+        private const uint ImageEffectStride = 48;
+        private const uint OutlineStride = 24;
+        private const uint RunStride = 24;
+        private const uint GlyphStride = 32;
+        private const uint LayerStride = 40;
+        private const uint EffectStride = 56;
+        private const uint MaskStride = 288;
+        private const uint TagStride = 48;
+        private const uint ElementStride = 4;
+        private const uint BoundsStride = 16;
+        private const uint RunInfoStride = 72;
+        private const uint GlyphInfoStride = 24;
+        private const uint RunTextStride = 2;
+        private const uint ContentStride = 16;
 
         private readonly DisplayList _list;
+        private readonly ImageHandleTable? _handles;
+        private readonly bool _includeRunInfo;
         private readonly StringTable _strings = new();
         private readonly List<Section> _sections = [];
 
+        // The command streams: the page, then the sub-lists in SubListId order.
+        private readonly SubList[] _subLists;
+        private readonly uint[] _subListBytes;
+        private readonly uint _pageBytes;
+        private readonly uint _commandBytes;
+
+        // The records that the encoder numbers itself, in stream order (section 5.9 and 5.10).
+        private readonly List<LayerParams> _layers = [];
+        private readonly List<string> _elementRefs = [];
+
+        // The typed resource tables.
+        private readonly Paint[] _paints;
+        private readonly ImageResource[] _images;
+        private readonly GlyphRun[] _runs;
+        private readonly StructureTag[] _tags;
+
         // The geometry whose verbs and points fill PATH_VERBS and PATH_POINTS, in tiling order: the paths of the list in PathId order,
-        // followed (from T03.10.03) by the embedded glyph outlines.
+        // followed by the embedded glyph outlines in outline order.
         private readonly List<Path> _geometry = [];
         private readonly int _pathCount;
+        private readonly long _pathVerbCount;
+        private readonly long _pathPointCount;
+
+        // Image effects laid out depth first, and the first record of the top-level chain of each image.
+        private readonly List<ImageEffectEntry> _imageEffects = [];
+        private readonly uint[] _imageEffectFirst;
+
+        // Glyphs in GlyphRunId order and visual order: the outline record and the matrix of each.
+        private readonly Dictionary<OutlineKey, int> _outlineIndexes = [];
+        private readonly List<uint> _glyphOutlines = [];
+        private readonly List<Matrix3x2> _glyphMatrices = [];
+
         private readonly uint _verbCount;
         private readonly uint _pointCount;
         private readonly uint _dashCount;
+        private readonly uint _stopCount;
+        private readonly uint _effectCount;
+        private readonly uint _maskCount;
+        private readonly uint _glyphCount;
+        private readonly uint _runTextLength;
+        private readonly uint _contentCount;
+        private readonly uint _contentByteCount;
 
-        internal FileLayout(DisplayList list)
+        internal FileLayout(DisplayList list, PsdlWriteOptions options)
         {
             _list = list;
-            RejectWhatIsNotEncodedYet(list);
+            _handles = options.ImageHandles;
+            _includeRunInfo = options.IncludeGlyphRunInfo;
 
-            PageInfo info = list.Info;
-            _strings.Add(info.Label);
-            _strings.AddOptional(info.Language);
-            _strings.AddOptional(info.SourceElementRef);
-            _strings.Freeze();
+            if (list.Resources.LinkCount != 0)
+            {
+                throw new NotSupportedException(
+                    "The binary form of link targets is written when the LinkTarget type exists (spec 03 section 4.8, docs/formats/psdl.md section 5.10); this display list has link targets.");
+            }
 
+            _paints = TypedPaints(list);
+            _images = Typed<ImageResource>(list.Resources.Images.AsSpan(), "image", nameof(ImageResource));
+            _runs = Typed<GlyphRun>(list.Resources.GlyphRuns.AsSpan(), "glyph-run", nameof(GlyphRun));
+            _tags = Typed<StructureTag>(list.Resources.Tags.AsSpan(), "structure tag", nameof(StructureTag));
+
+            // Command streams (sections 5.1 and 5.2), and the layers and element refs they number, in stream order.
+            _subLists = list.Resources.SubLists.AsSpan().ToArray();
+            _subListBytes = new uint[_subLists.Length];
+            _pageBytes = ToCount(PsdlCommandWriter.MeasureStream(list.Commands), "bytes of page commands");
+            long commandBytes = _pageBytes;
+            CollectNumbered(list.Commands, list.Payloads);
+            for (int i = 0; i < _subLists.Length; i++)
+            {
+                SubList subList = _subLists[i];
+                _subListBytes[i] = ToCount(PsdlCommandWriter.MeasureStream(subList.Commands), "bytes of sub-list commands");
+                commandBytes += _subListBytes[i];
+                CollectNumbered(subList.Commands, subList.Payloads);
+            }
+
+            _commandBytes = ToCount(commandBytes, "bytes of commands");
+
+            CollectStrings(list);
+
+            // Paths first, then the glyph outlines (section 5.4 and 5.8).
             _geometry.AddRange(list.Resources.Paths.AsSpan());
             _pathCount = _geometry.Count;
-            long verbs = 0;
-            long points = 0;
             foreach (Path path in _geometry)
             {
-                verbs += path.VerbCount;
-                points += path.PointCount;
+                _pathVerbCount += path.VerbCount;
+                _pathPointCount += path.PointCount;
             }
+
+            long verbs = _pathVerbCount;
+            long points = _pathPointCount;
+            long runText = 0;
+            foreach (GlyphRun run in _runs)
+            {
+                Matrix3x2[] matrices = GlyphRunGeometry.GetGlyphTransforms(run);
+                ReadOnlySpan<uint> glyphIds = run.GlyphIds;
+                FontFaceIdentity face = run.Face.Identity;
+                for (int i = 0; i < glyphIds.Length; i++)
+                {
+                    var key = new OutlineKey(face, glyphIds[i]);
+                    if (!_outlineIndexes.TryGetValue(key, out int outline))
+                    {
+                        Path path = run.Face.GetOutline(glyphIds[i]);
+                        outline = _geometry.Count - _pathCount;
+                        _outlineIndexes.Add(key, outline);
+                        _geometry.Add(path);
+                        verbs += path.VerbCount;
+                        points += path.PointCount;
+                    }
+
+                    _glyphOutlines.Add((uint)outline);
+                    _glyphMatrices.Add(matrices[i]);
+                }
+
+                runText += run.SourceText.Length;
+            }
+
+            _verbCount = ToCount(verbs, "path verbs");
+            _pointCount = ToCount(points, "path points");
+            _glyphCount = ToCount(_glyphOutlines.Count, "glyphs");
+            _runTextLength = _includeRunInfo ? ToCount(runText, "UTF-16 code units of glyph-run text") : 0;
 
             long dashes = 0;
             foreach (StrokeStyle stroke in list.Resources.Strokes.AsSpan())
@@ -245,12 +412,49 @@ public static class PsdlWriter
                 dashes += stroke.DashArray.Length;
             }
 
-            _verbCount = ToCount(verbs, "path verbs");
-            _pointCount = ToCount(points, "path points");
             _dashCount = ToCount(dashes, "dash entries");
+
+            long stops = 0;
+            foreach (Paint paint in _paints)
+            {
+                stops += StopsOf(paint)?.Count ?? 0;
+            }
+
+            _stopCount = ToCount(stops, "gradient stops");
+
+            _imageEffectFirst = new uint[_images.Length];
+            for (int i = 0; i < _images.Length; i++)
+            {
+                _imageEffectFirst[i] = (uint)_imageEffects.Count;
+                LayOutImageEffects(_images[i].Effects);
+            }
+
+            long effects = 0;
+            int masks = 0;
+            foreach (LayerParams layer in _layers)
+            {
+                effects += layer.Effects?.Count ?? 0;
+                masks += layer.Mask is null ? 0 : 1;
+            }
+
+            _effectCount = ToCount(effects, "layer effects");
+            _maskCount = (uint)masks;
+
+            long contentItems = 0;
+            long contentBytes = 0;
+            foreach (StructureTag tag in _tags)
+            {
+                contentItems += tag.AssociatedContent.Length;
+                contentBytes += tag.AssociatedContentBytes;
+            }
+
+            _contentCount = ToCount(contentItems, "associated content items");
+            _contentByteCount = ToCount(contentBytes, "bytes of associated content");
 
             // Ascending kind order; a section without records is left out, except PAGE (docs/formats/psdl.md section 10 rule 2).
             _sections.Add(new Section(PsdlSectionKind.Page, 1, PageStride));
+            AddIfNotEmpty(PsdlSectionKind.Commands, _commandBytes, 1);
+            AddIfNotEmpty(PsdlSectionKind.SubLists, (uint)_subLists.Length, SubListStride);
             AddIfNotEmpty(PsdlSectionKind.StringIndex, (uint)_strings.Count, StringIndexStride);
             AddIfNotEmpty(PsdlSectionKind.StringBytes, (uint)_strings.ByteCount, 1);
             AddIfNotEmpty(PsdlSectionKind.Paths, (uint)_pathCount, PathStride);
@@ -258,6 +462,28 @@ public static class PsdlWriter
             AddIfNotEmpty(PsdlSectionKind.PathPoints, _pointCount, PointStride);
             AddIfNotEmpty(PsdlSectionKind.Strokes, (uint)list.Resources.StrokeCount, StrokeStride);
             AddIfNotEmpty(PsdlSectionKind.Dashes, _dashCount, DashStride);
+            AddIfNotEmpty(PsdlSectionKind.Paints, (uint)_paints.Length, PaintStride);
+            AddIfNotEmpty(PsdlSectionKind.GradientStops, _stopCount, StopStride);
+            AddIfNotEmpty(PsdlSectionKind.Images, (uint)_images.Length, ImageStride);
+            AddIfNotEmpty(PsdlSectionKind.ImageEffects, ToCount(_imageEffects.Count, "image effects"), ImageEffectStride);
+            AddIfNotEmpty(PsdlSectionKind.GlyphOutlines, (uint)_outlineIndexes.Count, OutlineStride);
+            AddIfNotEmpty(PsdlSectionKind.GlyphRuns, (uint)_runs.Length, RunStride);
+            AddIfNotEmpty(PsdlSectionKind.Glyphs, _glyphCount, GlyphStride);
+            AddIfNotEmpty(PsdlSectionKind.Layers, ToCount(_layers.Count, "layers"), LayerStride);
+            AddIfNotEmpty(PsdlSectionKind.Effects, _effectCount, EffectStride);
+            AddIfNotEmpty(PsdlSectionKind.Masks, _maskCount, MaskStride);
+            AddIfNotEmpty(PsdlSectionKind.Tags, (uint)_tags.Length, TagStride);
+            AddIfNotEmpty(PsdlSectionKind.Elements, ToCount(_elementRefs.Count, "element annotations"), ElementStride);
+            AddIfNotEmpty(PsdlSectionKind.Bounds, (uint)list.CommandBounds.Length, BoundsStride);
+            if (_includeRunInfo)
+            {
+                AddIfNotEmpty(PsdlSectionKind.RunInfo, (uint)_runs.Length, RunInfoStride);
+                AddIfNotEmpty(PsdlSectionKind.GlyphInfo, _glyphCount, GlyphInfoStride);
+                AddIfNotEmpty(PsdlSectionKind.RunText, _runTextLength, RunTextStride);
+            }
+
+            AddIfNotEmpty(PsdlSectionKind.AssociatedContent, _contentCount, ContentStride);
+            AddIfNotEmpty(PsdlSectionKind.ContentBytes, _contentByteCount, 1);
         }
 
         internal void Write(IBufferWriter<byte> output)
@@ -300,23 +526,38 @@ public static class PsdlWriter
             writer.Flush();
         }
 
-        private static void RejectWhatIsNotEncodedYet(DisplayList list)
+        private static Paint[] TypedPaints(DisplayList list)
         {
-            string? what =
-                list.CommandCount != 0 ? "commands" :
-                list.Resources.PaintCount != 0 ? "paints" :
-                list.Resources.ImageCount != 0 ? "images" :
-                list.Resources.GlyphRunCount != 0 ? "glyph runs" :
-                list.Resources.SubListCount != 0 ? "sub-lists" :
-                list.Resources.LinkCount != 0 ? "link targets" :
-                list.Resources.TagCount != 0 ? "structure tags" :
-                null;
-            if (what is not null)
+            Paint[] paints = list.Resources.Paints.AsSpan().ToArray();
+            foreach (Paint paint in paints)
             {
-                throw new NotSupportedException(
-                    "The binary form of commands, paints, images, glyph runs, sub-lists, link targets and structure tags is written by the next step of the encoder (task T03.10.03); this display list has "
-                    + what + ".");
+                switch (paint)
+                {
+                    case SolidPaint or LinearGradientPaint or RadialGradientPaint or RectGradientPaint or ShapeGradientPaint or PatternPaint or ImagePaint:
+                        break;
+                    case SweepGradientPaint:
+                        throw new NotSupportedException(
+                            "Sweep gradients are encoded by minor version 1 of the binary format (docs/formats/psdl.md section 11, task T03.14.05); version 1.0 has no paint record for them, and this display list has one.");
+                    default:
+                        throw new NotSupportedException(
+                            string.Create(CultureInfo.InvariantCulture, $"The binary format has no paint record for the paint type {paint.GetType().Name}."));
+                }
             }
+
+            return paints;
+        }
+
+        private static T[] Typed<T>(ReadOnlySpan<object> entries, string what, string typeName)
+            where T : class
+        {
+            var typed = new T[entries.Length];
+            for (int i = 0; i < entries.Length; i++)
+            {
+                typed[i] = entries[i] as T ?? throw new InvalidOperationException(
+                    string.Create(CultureInfo.InvariantCulture, $"The {what} table holds entry {i}, which is not a {typeName}, so it has no binary form."));
+            }
+
+            return typed;
         }
 
         private static uint ToCount(long count, string what)
@@ -328,6 +569,144 @@ public static class PsdlWriter
             }
 
             return (uint)count;
+        }
+
+        private static GradientStops? StopsOf(Paint paint)
+        {
+            return paint switch
+            {
+                LinearGradientPaint linear => linear.Stops,
+                RadialGradientPaint radial => radial.Stops,
+                RectGradientPaint rect => rect.Stops,
+                ShapeGradientPaint shape => shape.Stops,
+                _ => null,
+            };
+        }
+
+        // The numeric value of the ImageEffectKind enumeration of docs/formats/psdl.md section 3.3; the library has no such enumeration,
+        // so the values are the order of the image effect records in that table.
+        private static byte ImageEffectKindOf(ImageEffect effect)
+        {
+            return effect switch
+            {
+                AlphaBiLevelEffect => 0,
+                AlphaCeilingEffect => 1,
+                AlphaFloorEffect => 2,
+                AlphaInverseEffect => 3,
+                AlphaModulateEffect => 4,
+                AlphaModulateFixedEffect => 5,
+                AlphaReplaceEffect => 6,
+                BiLevelEffect => 7,
+                BlurImageEffect => 8,
+                ColorChangeEffect => 9,
+                ColorReplaceEffect => 10,
+                DuotoneEffect => 11,
+                FillOverlayImageEffect => 12,
+                GrayscaleEffect => 13,
+                HslEffect => 14,
+                LuminanceEffect => 15,
+                TintEffect => 16,
+                _ => throw new InvalidOperationException(
+                    string.Create(CultureInfo.InvariantCulture, $"The binary format has no image effect record for {effect.GetType().Name}.")),
+            };
+        }
+
+        private static void Put(Span<float> parameters, int at, ColorF color)
+        {
+            parameters[at] = color.R;
+            parameters[at + 1] = color.G;
+            parameters[at + 2] = color.B;
+            parameters[at + 3] = color.A;
+        }
+
+        private static void Put(Span<float> parameters, int at, RectangleF rect)
+        {
+            parameters[at] = rect.X;
+            parameters[at + 1] = rect.Y;
+            parameters[at + 2] = rect.Width;
+            parameters[at + 3] = rect.Height;
+        }
+
+        // The layers and element refs of one stream, in the order its PushLayer and BeginElement commands come.
+        private void CollectNumbered(ReadOnlySpan<Command> commands, CommandPayloads payloads)
+        {
+            foreach (Command command in commands)
+            {
+                if (command.Opcode == Opcode.PushLayer)
+                {
+                    LayerParams layer = command.AsPushLayer(payloads).Parameters;
+                    if (layer.Composite != CompositeOperator.SourceOver)
+                    {
+                        throw new NotSupportedException(
+                            "Composite operators other than SourceOver are encoded by minor version 1 of the binary format (docs/formats/psdl.md section 11, task T03.14.05); this display list has a layer with "
+                            + layer.Composite.ToString() + ".");
+                    }
+
+                    _layers.Add(layer);
+                }
+                else if (command.Opcode == Opcode.BeginElement)
+                {
+                    _elementRefs.Add(command.AsBeginElement(payloads).ElementRef);
+                }
+            }
+        }
+
+        // Every string that a field of the file refers to (docs/formats/psdl.md section 7).
+        private void CollectStrings(DisplayList list)
+        {
+            PageInfo info = list.Info;
+            _strings.Add(info.Label);
+            _strings.AddOptional(info.Language);
+            _strings.AddOptional(info.SourceElementRef);
+            foreach (string elementRef in _elementRefs)
+            {
+                _strings.Add(elementRef);
+            }
+
+            foreach (StructureTag tag in _tags)
+            {
+                _strings.AddOptional(tag.AlternateText);
+                _strings.AddOptional(tag.ActualText);
+                _strings.AddOptional(tag.Language);
+                _strings.AddOptional(tag.Title);
+                foreach (AssociatedContent item in tag.AssociatedContent)
+                {
+                    _strings.Add(item.MediaType);
+                    _strings.AddOptional(item.Name);
+                }
+            }
+
+            if (_includeRunInfo)
+            {
+                foreach (GlyphRun run in _runs)
+                {
+                    _strings.Add(run.Face.Identity.Family);
+                    _strings.AddOptional(run.Language);
+                }
+            }
+
+            _strings.Freeze();
+        }
+
+        // Image effects depth first (docs/formats/psdl.md section 5.7): the records of a chain back to back, then the nested chain of each
+        // of its AlphaModulate records in order, each followed by its own nested chains.
+        private void LayOutImageEffects(ImageEffectChain chain)
+        {
+            int start = _imageEffects.Count;
+            ReadOnlySpan<ImageEffect> effects = chain.AsSpan();
+            foreach (ImageEffect effect in effects)
+            {
+                _imageEffects.Add(new ImageEffectEntry(effect, 0));
+            }
+
+            for (int i = 0; i < effects.Length; i++)
+            {
+                if (effects[i] is AlphaModulateEffect modulate)
+                {
+                    _imageEffects[start + i] = new ImageEffectEntry(modulate, (uint)_imageEffects.Count);
+                    LayOutImageEffects(modulate.Content);
+                }
+            }
         }
 
         private void AddIfNotEmpty(PsdlSectionKind kind, uint count, uint stride)
@@ -344,6 +723,12 @@ public static class PsdlWriter
             {
                 case PsdlSectionKind.Page:
                     WritePage(ref writer);
+                    break;
+                case PsdlSectionKind.Commands:
+                    WriteCommands(ref writer);
+                    break;
+                case PsdlSectionKind.SubLists:
+                    WriteSubLists(ref writer);
                     break;
                 case PsdlSectionKind.StringIndex:
                     WriteStringIndex(ref writer);
@@ -393,6 +778,114 @@ public static class PsdlWriter
                     }
 
                     break;
+                case PsdlSectionKind.Paints:
+                    WritePaints(ref writer);
+                    break;
+                case PsdlSectionKind.GradientStops:
+                    foreach (Paint paint in _paints)
+                    {
+                        if (StopsOf(paint) is { } stops)
+                        {
+                            foreach (GradientStop stop in stops.AsSpan())
+                            {
+                                writer.WriteF32(stop.Offset);
+                                writer.WriteColor(stop.Color);
+                            }
+                        }
+                    }
+
+                    break;
+                case PsdlSectionKind.Images:
+                    WriteImages(ref writer);
+                    break;
+                case PsdlSectionKind.ImageEffects:
+                    foreach (ImageEffectEntry entry in _imageEffects)
+                    {
+                        WriteImageEffect(ref writer, entry);
+                    }
+
+                    break;
+                case PsdlSectionKind.GlyphOutlines:
+                    WriteGlyphOutlines(ref writer);
+                    break;
+                case PsdlSectionKind.GlyphRuns:
+                    WriteGlyphRuns(ref writer);
+                    break;
+                case PsdlSectionKind.Glyphs:
+                    WriteGlyphs(ref writer);
+                    break;
+                case PsdlSectionKind.Layers:
+                    WriteLayers(ref writer);
+                    break;
+                case PsdlSectionKind.Effects:
+                    foreach (LayerParams layer in _layers)
+                    {
+                        if (layer.Effects is { } stack)
+                        {
+                            foreach (Effect effect in stack.AsSpan())
+                            {
+                                WriteEffect(ref writer, effect);
+                            }
+                        }
+                    }
+
+                    break;
+                case PsdlSectionKind.Masks:
+                    foreach (LayerParams layer in _layers)
+                    {
+                        if (layer.Mask is { } mask)
+                        {
+                            WriteMask(ref writer, mask);
+                        }
+                    }
+
+                    break;
+                case PsdlSectionKind.Tags:
+                    WriteTags(ref writer);
+                    break;
+                case PsdlSectionKind.Elements:
+                    foreach (string elementRef in _elementRefs)
+                    {
+                        writer.WriteU32(_strings.IndexOf(elementRef));
+                    }
+
+                    break;
+                case PsdlSectionKind.Bounds:
+                    foreach (RectangleF bounds in _list.CommandBounds)
+                    {
+                        writer.WriteRect(bounds);
+                    }
+
+                    break;
+                case PsdlSectionKind.RunInfo:
+                    WriteRunInfo(ref writer);
+                    break;
+                case PsdlSectionKind.GlyphInfo:
+                    WriteGlyphInfo(ref writer);
+                    break;
+                case PsdlSectionKind.RunText:
+                    foreach (GlyphRun run in _runs)
+                    {
+                        foreach (char c in run.SourceText)
+                        {
+                            writer.WriteU16(c);
+                        }
+                    }
+
+                    break;
+                case PsdlSectionKind.AssociatedContent:
+                    WriteAssociatedContent(ref writer);
+                    break;
+                case PsdlSectionKind.ContentBytes:
+                    foreach (StructureTag tag in _tags)
+                    {
+                        foreach (AssociatedContent item in tag.AssociatedContent)
+                        {
+                            writer.WriteBytes(item.Bytes.Span);
+                        }
+                    }
+
+                    break;
                 default:
                     throw new InvalidOperationException(
                         string.Create(CultureInfo.InvariantCulture, $"The encoder has no writer for section kind {kind}."));
@@ -407,10 +900,7 @@ public static class PsdlWriter
             writer.WriteF32(_list.PageSize.Height);
             if (_list.Background is ColorF background)
             {
-                writer.WriteF32(background.R);
-                writer.WriteF32(background.G);
-                writer.WriteF32(background.B);
-                writer.WriteF32(background.A);
+                writer.WriteColor(background);
             }
             else
             {
@@ -424,11 +914,35 @@ public static class PsdlWriter
             writer.WriteU32(_strings.IndexOf(info.Label));
             writer.WriteU32(_strings.IndexOrNone(info.Language));
             writer.WriteU32(_strings.IndexOrNone(info.SourceElementRef));
+            writer.WriteU32((uint)_list.CommandCount);
+            writer.WriteU32(_pageBytes);
+            writer.WriteU32(0);
+        }
 
-            // The command stream is written from T03.10.03; a list that this version accepts has no commands.
-            writer.WriteU32(0);
-            writer.WriteU32(0);
-            writer.WriteU32(0);
+        // COMMANDS: the page stream, then the stream of every sub-list in SubListId order (section 5.2 and 6). PushLayer and BeginElement
+        // take the LAYERS and ELEMENTS records in the same order in which CollectNumbered listed them.
+        private void WriteCommands(ref PsdlSectionWriter writer)
+        {
+            uint nextLayer = 0;
+            uint nextElement = 0;
+            PsdlCommandWriter.WriteStream(ref writer, _list.Commands, _list.Payloads, ref nextLayer, ref nextElement);
+            foreach (SubList subList in _subLists)
+            {
+                PsdlCommandWriter.WriteStream(ref writer, subList.Commands, subList.Payloads, ref nextLayer, ref nextElement);
+            }
+        }
+
+        // SUBLISTS: offset, command count and byte length of each sub-list stream; the streams tile COMMANDS after the page stream.
+        private void WriteSubLists(ref PsdlSectionWriter writer)
+        {
+            uint offset = _pageBytes;
+            for (int i = 0; i < _subLists.Length; i++)
+            {
+                writer.WriteU32(offset);
+                writer.WriteU32((uint)_subLists[i].CommandCount);
+                writer.WriteU32(_subListBytes[i]);
+                offset += _subListBytes[i];
+            }
         }
 
         // STRING_INDEX: offset and length of each string in STRING_BYTES (section 5.3). The strings are back to back in table order, so
@@ -478,6 +992,535 @@ public static class PsdlWriter
                 writer.WriteBool(stroke.CapsOnDashes);
                 writer.WriteU8(0);
                 dashFirst += dashCount;
+            }
+        }
+
+        // PAINTS: one record of 80 bytes per paint in PaintId order; the stop ranges of the gradients tile GRADIENT_STOPS (section 5.6).
+        private void WritePaints(ref PsdlSectionWriter writer)
+        {
+            uint stopFirst = 0;
+            foreach (Paint paint in _paints)
+            {
+                WritePaint(ref writer, paint, ref stopFirst);
+            }
+        }
+
+        private static void WritePaint(ref PsdlSectionWriter writer, Paint paint, ref uint stopFirst)
+        {
+            Span<float> geometry = stackalloc float[8];
+            geometry.Clear();
+            byte extend = 0;
+            byte space = 0;
+            byte alpha = 0;
+            byte tileMode = 0;
+            byte alignment = 0;
+            byte tileSource = 0;
+            uint reference = 0;
+            Matrix3x2 transform = default;
+            switch (paint)
+            {
+                case SolidPaint solid:
+                    Put(geometry, 0, solid.Color);
+                    break;
+                case LinearGradientPaint linear:
+                    geometry[0] = linear.Start.X;
+                    geometry[1] = linear.Start.Y;
+                    geometry[2] = linear.End.X;
+                    geometry[3] = linear.End.Y;
+                    extend = (byte)linear.Extend;
+                    space = (byte)linear.Space;
+                    alpha = (byte)linear.AlphaInterpolation;
+                    transform = linear.Transform;
+                    break;
+                case RadialGradientPaint radial:
+                    geometry[0] = radial.FocalCenter.X;
+                    geometry[1] = radial.FocalCenter.Y;
+                    geometry[2] = radial.Center.X;
+                    geometry[3] = radial.Center.Y;
+                    geometry[4] = radial.FocalRadius;
+                    geometry[5] = radial.Radius;
+                    extend = (byte)radial.Extend;
+                    space = (byte)radial.Space;
+                    alpha = (byte)radial.AlphaInterpolation;
+                    transform = radial.Transform;
+                    break;
+                case RectGradientPaint rect:
+                    Put(geometry, 0, rect.Focus);
+                    Put(geometry, 4, rect.Bounds);
+                    space = (byte)rect.Space;
+                    alpha = (byte)rect.AlphaInterpolation;
+                    transform = rect.Transform;
+                    break;
+                case ShapeGradientPaint shape:
+                    reference = (uint)shape.Boundary.Index;
+                    Put(geometry, 0, shape.Focus);
+                    space = (byte)shape.Space;
+                    alpha = (byte)shape.AlphaInterpolation;
+                    transform = shape.Transform;
+                    break;
+                case PatternPaint pattern:
+                    if (pattern.TileSubList is { } tile)
+                    {
+                        reference = (uint)tile.Index;
+                    }
+                    else
+                    {
+                        tileSource = 1;
+                        reference = (uint)pattern.TileImage.GetValueOrDefault().Index;
+                    }
+
+                    Put(geometry, 0, pattern.TileRect);
+                    transform = pattern.Transform;
+                    break;
+                case ImagePaint image:
+                    reference = (uint)image.Image.Index;
+                    geometry[0] = image.ScaleX;
+                    geometry[1] = image.ScaleY;
+                    tileMode = (byte)image.TileMode;
+                    alignment = (byte)image.Alignment;
+                    transform = image.Transform;
+                    break;
+                default:
+                    throw new InvalidOperationException(
+                        string.Create(CultureInfo.InvariantCulture, $"The binary format has no paint record for {paint.GetType().Name}."));
+            }
+
+            uint stopCount = (uint)(StopsOf(paint)?.Count ?? 0);
+            writer.WriteU8((byte)paint.Kind);
+            writer.WriteU8(extend);
+            writer.WriteU8(space);
+            writer.WriteU8(alpha);
+            writer.WriteU8(tileMode);
+            writer.WriteU8(alignment);
+            writer.WriteU8(tileSource);
+            writer.WriteU8(0);
+            writer.WriteU32(stopCount == 0 ? 0 : stopFirst);
+            writer.WriteU32(stopCount);
+            writer.WriteU32(reference);
+            writer.WriteU32(0);
+            writer.WriteMatrix(transform);
+            foreach (float value in geometry)
+            {
+                writer.WriteF32(value);
+            }
+
+            stopFirst += stopCount;
+        }
+
+        // IMAGES: one record of 128 bytes per image in ImageId order (section 5.7).
+        private void WriteImages(ref PsdlSectionWriter writer)
+        {
+            for (int i = 0; i < _images.Length; i++)
+            {
+                ImageResource image = _images[i];
+                var id = new ImageId(i);
+                writer.WriteU8((byte)image.Format);
+                writer.WriteU8((byte)image.ColorSpace);
+                writer.WriteBool(image.IsVector);
+                writer.WriteBool(image.IccProfile.HasValue);
+                writer.WriteU32(_handles?.GetHandle(id) ?? (uint)i);
+                writer.WriteU32((uint)image.PixelSize.Width);
+                writer.WriteU32((uint)image.PixelSize.Height);
+                writer.WriteF32(image.DpiX);
+                writer.WriteF32(image.DpiY);
+                writer.WriteRect(image.Crop);
+                writer.WriteU32(_imageEffectFirst[i]);
+                writer.WriteU32((uint)image.Effects.Count);
+                if (image.VectorContent is { } content)
+                {
+                    SizeF size = image.VectorSize.GetValueOrDefault();
+                    writer.WriteU32((uint)content.Index);
+                    writer.WriteF32(size.Width);
+                    writer.WriteF32(size.Height);
+                }
+                else
+                {
+                    writer.WriteU32(PsdlSectionWriter.None);
+                    writer.WriteU32(0);
+                    writer.WriteU32(0);
+                }
+
+                writer.WriteU32(0);
+                writer.WriteBlob(image.Source);
+                if (image.IccProfile is { } icc)
+                {
+                    writer.WriteBlob(icc);
+                }
+                else
+                {
+                    writer.WriteZeros(32);
+                }
+            }
+        }
+
+        // IMAGE_EFFECTS: one record of 48 bytes (section 5.7).
+        private static void WriteImageEffect(ref PsdlSectionWriter writer, ImageEffectEntry entry)
+        {
+            Span<float> parameters = stackalloc float[8];
+            parameters.Clear();
+            bool flag = false;
+            byte blend = 0;
+            uint reference = 0;
+            uint nestedCount = 0;
+            switch (entry.Effect)
+            {
+                case AlphaBiLevelEffect alphaBiLevel:
+                    parameters[0] = alphaBiLevel.Threshold;
+                    break;
+                case AlphaCeilingEffect or AlphaFloorEffect or GrayscaleEffect:
+                    break;
+                case AlphaInverseEffect inverse:
+                    if (inverse.Color is { } color)
+                    {
+                        flag = true;
+                        Put(parameters, 0, color);
+                    }
+
+                    break;
+                case AlphaModulateEffect modulate:
+                    reference = entry.NestedFirst;
+                    nestedCount = (uint)modulate.Content.Count;
+                    break;
+                case AlphaModulateFixedEffect fixedAmount:
+                    parameters[0] = fixedAmount.Amount;
+                    break;
+                case AlphaReplaceEffect replace:
+                    parameters[0] = replace.Alpha;
+                    break;
+                case BiLevelEffect biLevel:
+                    parameters[0] = biLevel.Threshold;
+                    break;
+                case BlurImageEffect blur:
+                    parameters[0] = blur.Radius;
+                    flag = blur.Grow;
+                    break;
+                case ColorChangeEffect change:
+                    Put(parameters, 0, change.From);
+                    Put(parameters, 4, change.To);
+                    flag = change.UseAlpha;
+                    break;
+                case ColorReplaceEffect replaceColor:
+                    Put(parameters, 0, replaceColor.Color);
+                    break;
+                case DuotoneEffect duotone:
+                    Put(parameters, 0, duotone.Color1);
+                    Put(parameters, 4, duotone.Color2);
+                    break;
+                case FillOverlayImageEffect overlay:
+                    reference = (uint)overlay.Paint.Index;
+                    blend = (byte)overlay.Blend;
+                    break;
+                case HslEffect hsl:
+                    reference = (uint)hsl.Hue.Units;
+                    parameters[0] = hsl.Saturation;
+                    parameters[1] = hsl.Luminance;
+                    break;
+                case LuminanceEffect luminance:
+                    parameters[0] = luminance.Brightness;
+                    parameters[1] = luminance.Contrast;
+                    break;
+                case TintEffect tint:
+                    reference = (uint)tint.Hue.Units;
+                    parameters[0] = tint.Amount;
+                    break;
+                default:
+                    throw new InvalidOperationException(
+                        string.Create(CultureInfo.InvariantCulture, $"The binary format has no image effect record for {entry.Effect.GetType().Name}."));
+            }
+
+            writer.WriteU8(ImageEffectKindOf(entry.Effect));
+            writer.WriteBool(flag);
+            writer.WriteU8(0);
+            writer.WriteU8(blend);
+            writer.WriteU32(reference);
+            writer.WriteU32(nestedCount);
+            foreach (float value in parameters)
+            {
+                writer.WriteF32(value);
+            }
+
+            writer.WriteU32(0);
+        }
+
+        // GLYPH_OUTLINES: one record of 24 bytes per distinct outline, all embedded; their ranges follow those of the paths (section 5.8).
+        private void WriteGlyphOutlines(ref PsdlSectionWriter writer)
+        {
+            uint verbFirst = (uint)_pathVerbCount;
+            uint pointFirst = (uint)_pathPointCount;
+            for (int i = _pathCount; i < _geometry.Count; i++)
+            {
+                Path outline = _geometry[i];
+                writer.WriteU32(1);
+                writer.WriteU32(verbFirst);
+                writer.WriteU32((uint)outline.VerbCount);
+                writer.WriteU32(pointFirst);
+                writer.WriteU32((uint)outline.PointCount);
+                writer.WriteU32(0);
+                verbFirst += (uint)outline.VerbCount;
+                pointFirst += (uint)outline.PointCount;
+            }
+        }
+
+        // GLYPH_RUNS: one record of 24 bytes per run in GlyphRunId order; the glyph ranges tile GLYPHS (section 5.8). GlyphRun has no
+        // synthetic style yet, so the bold width and the oblique angle that are already applied are 0.
+        private void WriteGlyphRuns(ref PsdlSectionWriter writer)
+        {
+            uint glyphFirst = 0;
+            foreach (GlyphRun run in _runs)
+            {
+                writer.WriteU32(glyphFirst);
+                writer.WriteU32((uint)run.GlyphCount);
+                writer.WriteF32(run.EmSize);
+                writer.WriteF32(0f);
+                writer.WriteF32(0f);
+                writer.WriteU8((byte)run.Orientation);
+                writer.WriteZeros(3);
+                glyphFirst += (uint)run.GlyphCount;
+            }
+        }
+
+        // GLYPHS: one record of 32 bytes per glyph: the outline record, the matrix from em units to page space and the form (section 5.8).
+        private void WriteGlyphs(ref PsdlSectionWriter writer)
+        {
+            int glyph = 0;
+            foreach (GlyphRun run in _runs)
+            {
+                foreach (VerticalGlyphForm form in run.GlyphForms)
+                {
+                    writer.WriteU32(_glyphOutlines[glyph]);
+                    writer.WriteMatrix(_glyphMatrices[glyph]);
+                    writer.WriteU8((byte)form);
+                    writer.WriteZeros(3);
+                    glyph++;
+                }
+            }
+        }
+
+        // LAYERS: one record of 40 bytes per PushLayer command in stream order; the effect ranges tile EFFECTS and the masks are numbered
+        // in layer order (section 5.9).
+        private void WriteLayers(ref PsdlSectionWriter writer)
+        {
+            uint effectFirst = 0;
+            uint mask = 0;
+            foreach (LayerParams layer in _layers)
+            {
+                uint effectCount = (uint)(layer.Effects?.Count ?? 0);
+                writer.WriteF32(layer.Opacity);
+                writer.WriteU8((byte)layer.Blend);
+                writer.WriteBool(layer.Isolated);
+                writer.WriteBool(layer.Bounds.HasValue);
+                writer.WriteU8(0);
+                writer.WriteU32(layer.ClipPathId is { } clip ? (uint)clip.Index : PsdlSectionWriter.None);
+                writer.WriteU32(layer.Mask is null ? PsdlSectionWriter.None : mask++);
+                writer.WriteU32(effectFirst);
+                writer.WriteU32(effectCount);
+                if (layer.Bounds is { } bounds)
+                {
+                    writer.WriteRect(bounds);
+                }
+                else
+                {
+                    writer.WriteZeros(16);
+                }
+
+                effectFirst += effectCount;
+            }
+        }
+
+        // EFFECTS: one record of 56 bytes per layer effect (section 5.9).
+        private static void WriteEffect(ref PsdlSectionWriter writer, Effect effect)
+        {
+            Span<float> parameters = stackalloc float[12];
+            parameters.Clear();
+            byte alignment = 0;
+            bool flag = false;
+            byte blend = 0;
+            uint reference = 0;
+            switch (effect)
+            {
+                case OuterShadowEffect shadow:
+                    Put(parameters, 0, shadow.Color);
+                    parameters[4] = shadow.BlurRadius;
+                    parameters[5] = shadow.Distance;
+                    parameters[6] = shadow.Direction;
+                    parameters[7] = shadow.ScaleX;
+                    parameters[8] = shadow.ScaleY;
+                    parameters[9] = shadow.SkewX;
+                    parameters[10] = shadow.SkewY;
+                    alignment = (byte)shadow.Alignment;
+                    flag = shadow.RotateWithShape;
+                    break;
+                case InnerShadowEffect inner:
+                    Put(parameters, 0, inner.Color);
+                    parameters[4] = inner.BlurRadius;
+                    parameters[5] = inner.Distance;
+                    parameters[6] = inner.Direction;
+                    break;
+                case GlowEffect glow:
+                    Put(parameters, 0, glow.Color);
+                    parameters[4] = glow.Radius;
+                    break;
+                case SoftEdgeEffect softEdge:
+                    parameters[0] = softEdge.Radius;
+                    break;
+                case ReflectionEffect reflection:
+                    parameters[0] = reflection.BlurRadius;
+                    parameters[1] = reflection.StartOpacity;
+                    parameters[2] = reflection.EndOpacity;
+                    parameters[3] = reflection.StartPosition;
+                    parameters[4] = reflection.EndPosition;
+                    parameters[5] = reflection.Distance;
+                    parameters[6] = reflection.Direction;
+                    parameters[7] = reflection.FadeDirection;
+                    parameters[8] = reflection.ScaleX;
+                    parameters[9] = reflection.ScaleY;
+                    parameters[10] = reflection.SkewX;
+                    parameters[11] = reflection.SkewY;
+                    alignment = (byte)reflection.Alignment;
+                    flag = reflection.RotateWithShape;
+                    break;
+                case BlurEffect blur:
+                    parameters[0] = blur.Radius;
+                    flag = blur.GrowBounds;
+                    break;
+                case FillOverlayEffect overlay:
+                    reference = (uint)overlay.Paint.Index;
+                    blend = (byte)overlay.Blend;
+                    break;
+                default:
+                    throw new InvalidOperationException(
+                        string.Create(CultureInfo.InvariantCulture, $"The binary format has no layer effect record for {effect.GetType().Name}."));
+            }
+
+            writer.WriteU8((byte)effect.Kind);
+            writer.WriteU8(alignment);
+            writer.WriteBool(flag);
+            writer.WriteU8(blend);
+            writer.WriteU32(reference);
+            foreach (float value in parameters)
+            {
+                writer.WriteF32(value);
+            }
+        }
+
+        // MASKS: one record of 288 bytes per layer that has a soft mask (section 5.9).
+        private static void WriteMask(ref PsdlSectionWriter writer, SoftMask mask)
+        {
+            writer.WriteU8((byte)mask.Kind);
+            writer.WriteBool(mask.HasTransferTable);
+            writer.WriteU16(0);
+            writer.WriteU32((uint)mask.SubList.Index);
+            if (mask.Kind == SoftMaskKind.Luminosity && mask.BackdropColor is { } backdrop)
+            {
+                writer.WriteColor(backdrop);
+            }
+            else
+            {
+                writer.WriteZeros(16);
+            }
+
+            writer.WriteZeros(8);
+            if (mask.HasTransferTable)
+            {
+                writer.WriteBytes(mask.TransferTable);
+            }
+            else
+            {
+                writer.WriteZeros(SoftMask.TransferTableLength);
+            }
+        }
+
+        // TAGS: one record of 48 bytes per structure tag in TagId order; the associated content ranges tile ASSOCIATED_CONTENT (section 5.10).
+        private void WriteTags(ref PsdlSectionWriter writer)
+        {
+            uint contentFirst = 0;
+            foreach (StructureTag tag in _tags)
+            {
+                ushort flags = (ushort)((tag.BoundingBox.HasValue ? 1 : 0) | (tag.ReadingOrder.HasValue ? 2 : 0));
+                uint contentCount = (uint)tag.AssociatedContent.Length;
+                writer.WriteU8((byte)tag.Role);
+                writer.WriteU8(0);
+                writer.WriteU16(flags);
+                writer.WriteU32(_strings.IndexOrNone(tag.AlternateText));
+                writer.WriteU32(_strings.IndexOrNone(tag.ActualText));
+                writer.WriteU32(_strings.IndexOrNone(tag.Language));
+                writer.WriteU32(_strings.IndexOrNone(tag.Title));
+                if (tag.BoundingBox is { } box)
+                {
+                    writer.WriteRect(box);
+                }
+                else
+                {
+                    writer.WriteZeros(16);
+                }
+
+                writer.WriteU32((uint)tag.ReadingOrder.GetValueOrDefault());
+                writer.WriteU32(contentFirst);
+                writer.WriteU32(contentCount);
+                contentFirst += contentCount;
+            }
+        }
+
+        // ASSOCIATED_CONTENT: one record of 16 bytes per item, in tag order; the byte ranges tile CONTENT_BYTES (section 5.10).
+        private void WriteAssociatedContent(ref PsdlSectionWriter writer)
+        {
+            uint byteFirst = 0;
+            foreach (StructureTag tag in _tags)
+            {
+                foreach (AssociatedContent item in tag.AssociatedContent)
+                {
+                    uint length = (uint)item.Bytes.Length;
+                    writer.WriteU32(_strings.IndexOf(item.MediaType));
+                    writer.WriteU32(_strings.IndexOrNone(item.Name));
+                    writer.WriteU32(byteFirst);
+                    writer.WriteU32(length);
+                    byteFirst += length;
+                }
+            }
+        }
+
+        // RUN_INFO: one record of 72 bytes per run in GlyphRunId order; the text ranges tile RUN_TEXT (section 5.12).
+        private void WriteRunInfo(ref PsdlSectionWriter writer)
+        {
+            uint textFirst = 0;
+            foreach (GlyphRun run in _runs)
+            {
+                FontFaceIdentity face = run.Face.Identity;
+                uint textLength = (uint)run.SourceText.Length;
+                writer.WriteU32(_strings.IndexOf(face.Family));
+                writer.WriteU32((uint)face.Weight);
+                writer.WriteU32((uint)face.FaceIndex);
+                writer.WriteU8((byte)face.Stretch);
+                writer.WriteU8((byte)face.Style);
+                writer.WriteU8((byte)run.BidiLevel);
+                writer.WriteU8(0);
+                writer.WritePoint(run.Origin);
+                writer.WriteU32(_strings.IndexOrNone(run.Language));
+                writer.WriteU32(textFirst);
+                writer.WriteU32(textLength);
+                writer.WriteU32(0);
+                writer.WriteBytes(face.ContentHash);
+                textFirst += textLength;
+            }
+        }
+
+        // GLYPH_INFO: one record of 24 bytes per glyph, parallel to GLYPHS (section 5.12).
+        private void WriteGlyphInfo(ref PsdlSectionWriter writer)
+        {
+            foreach (GlyphRun run in _runs)
+            {
+                ReadOnlySpan<uint> glyphIds = run.GlyphIds;
+                ReadOnlySpan<float> advances = run.Positions.Advances;
+                ReadOnlySpan<PointF> offsets = run.Positions.Offsets;
+                ReadOnlySpan<GlyphCluster> clusters = run.Clusters;
+                for (int i = 0; i < glyphIds.Length; i++)
+                {
+                    writer.WriteU32(glyphIds[i]);
+                    writer.WriteF32(advances[i]);
+                    writer.WritePoint(offsets[i]);
+                    writer.WriteU32((uint)clusters[i].Start);
+                    writer.WriteU32((uint)clusters[i].Length);
+                }
             }
         }
     }

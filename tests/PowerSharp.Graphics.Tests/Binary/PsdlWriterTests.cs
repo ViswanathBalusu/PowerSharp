@@ -9,6 +9,7 @@ using System.Numerics;
 using System.Text;
 using PowerSharp.Graphics.Binary;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
@@ -298,33 +299,69 @@ public sealed class PsdlWriterTests
         Assert.AreEqual("1 4 9", Kinds(file));
     }
 
-    // ------------------------------------------------------------------ what is not encoded yet
+    // ------------------------------------------------------------------ the example of the format document
+
+    // The file of the example of docs/formats/psdl.md section 12: a 100 x 50 slide with one path, one solid red paint and one FillPath
+    // command, 448 bytes in 7 sections. The lines are those of the document, 16 bytes each.
+    private static readonly string s_exampleFileHex = string.Concat(
+    [
+        "50 53 44 4c 01 00 00 00 00 00 00 00 07 00 00 00",
+        "01 00 00 00 01 00 00 00 b8 00 00 00 00 00 00 00",
+        "40 00 00 00 00 00 00 00 02 00 00 00 01 00 00 00",
+        "f8 00 00 00 00 00 00 00 12 00 00 00 00 00 00 00",
+        "04 00 00 00 01 00 00 00 10 01 00 00 00 00 00 00",
+        "10 00 00 00 00 00 00 00 06 00 00 00 01 00 00 00",
+        "20 01 00 00 00 00 00 00 18 00 00 00 00 00 00 00",
+        "07 00 00 00 01 00 00 00 38 01 00 00 00 00 00 00",
+        "0c 00 00 00 00 00 00 00 08 00 00 00 01 00 00 00",
+        "48 01 00 00 00 00 00 00 20 00 00 00 00 00 00 00",
+        "0b 00 00 00 01 00 00 00 68 01 00 00 00 00 00 00",
+        "58 00 00 00 00 00 00 00 01 00 00 00 38 00 00 00",
+        "00 00 c8 42 00 00 48 42 00 00 00 00 00 00 00 00",
+        "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+        "00 00 00 00 ff ff ff ff ff ff ff ff 01 00 00 00",
+        "0a 00 00 00 00 00 00 00 0a 00 00 00 01 00 00 00",
+        "08 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+        "01 00 00 00 08 00 00 00 00 00 00 00 00 00 00 00",
+        "01 00 00 00 10 00 00 00 00 00 00 00 04 00 00 00",
+        "00 00 00 00 03 00 00 00 04 00 00 00 01 00 00 00",
+        "00 01 01 04 00 00 00 00 03 00 00 00 08 00 00 00",
+        "00 00 00 00 00 00 00 00 00 00 c8 42 00 00 00 00",
+        "00 00 c8 42 00 00 48 42 01 00 00 00 50 00 00 00",
+        "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+        "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+        "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+        "00 00 80 3f 00 00 00 00 00 00 00 00 00 00 80 3f",
+        "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+    ]);
 
     [TestMethod]
-    public void Write_ListWithACommand_IsNotSupportedYetAndWritesNothing()
+    public void Write_TheExampleOfSection12_IsTheByteExactFileOfTheFormatDocument()
     {
-        var builder = new DisplayListBuilder(new SizeF(10f, 10f));
-        PathId path = builder.AddPath(new PathBuilder().MoveTo(new Vector2(0f, 0f)).LineTo(new Vector2(10f, 10f)).LineTo(new Vector2(0f, 10f)).Close().ToPath());
-        builder.FillPath(path, builder.AddPaint(new SolidPaint(new ColorF(1f, 0f, 0f, 1f))));
-        DisplayList list = builder.Build();
-        var output = new ArrayBufferWriter<byte>();
+        // The builder always computes command bounds, which the example does not have, so the list is made with the constructor.
+        var path = new PathBuilder().MoveTo(new Vector2(0f, 0f)).LineTo(new Vector2(100f, 0f)).LineTo(new Vector2(100f, 50f)).Close().ToPath();
+        var resources = new DisplayListResources<Path, Paint, StrokeStyle, object, object, SubList, object, object>(
+            ResourceTable.Create<PathId, Path>([path]),
+            ResourceTable.Create<PaintId, Paint>([new SolidPaint(new ColorF(1f, 0f, 0f, 1f))]),
+            ResourceTable.Empty<StrokeId, StrokeStyle>(),
+            ResourceTable.Empty<ImageId, object>(),
+            ResourceTable.Empty<GlyphRunId, object>(),
+            ResourceTable.Empty<SubListId, SubList>(),
+            ResourceTable.Empty<LinkId, object>(),
+            ResourceTable.Empty<TagId, object>());
+        var list = new DisplayList(
+            new SizeF(100f, 50f),
+            null,
+            new PageInfo(PageKind.Slide, 0, string.Empty),
+            [Command.FillPath(new PathId(0), new PaintId(0), FillRule.NonZero)],
+            [],
+            resources,
+            CommandPayloads.EmptyInstance);
 
-        NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => PsdlWriter.Write(list, output));
+        byte[] bytes = Encode(list);
 
-        Assert.Contains("commands", exception.Message);
-        Assert.AreEqual(0, output.WrittenCount);
-    }
-
-    [TestMethod]
-    public void Write_ListWithAPaintThatNoCommandUses_IsNotSupportedYet()
-    {
-        var builder = new DisplayListBuilder(new SizeF(10f, 10f));
-        builder.AddPaint(new SolidPaint(new ColorF(0f, 0f, 1f, 1f)));
-        DisplayList list = builder.Build();
-
-        NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => PsdlWriter.Write(list, new ArrayBufferWriter<byte>()));
-
-        Assert.Contains("paints", exception.Message);
+        Assert.HasCount(448, bytes);
+        Assert.AreEqual(Hex(s_exampleFileHex), Hex(bytes));
     }
 
     [TestMethod]

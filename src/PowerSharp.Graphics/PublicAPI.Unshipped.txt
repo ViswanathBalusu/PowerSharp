@@ -1884,3 +1884,17 @@ static PowerSharp.Graphics.Tags.StructureTag.OrderSiblings(System.ReadOnlySpan<P
 static PowerSharp.Graphics.Tags.StructureTag.RequireUniqueReadingOrder(System.ReadOnlySpan<PowerSharp.Graphics.Tags.StructureTag!> siblings) -> void
 PowerSharp.Graphics.Binary.PsdlWriter
 static PowerSharp.Graphics.Binary.PsdlWriter.Write(PowerSharp.Graphics.DisplayList! list, System.Buffers.IBufferWriter<byte>! output) -> void
+PowerSharp.Graphics.Binary.ImageHandleTable
+PowerSharp.Graphics.Binary.ImageHandleTable.Count.get -> int
+PowerSharp.Graphics.Binary.ImageHandleTable.GetHandle(PowerSharp.Graphics.Resources.ImageId image) -> uint
+PowerSharp.Graphics.Binary.ImageHandleTable.TryGetImage(uint handle, out PowerSharp.Graphics.Images.ImageResource? image) -> bool
+PowerSharp.Graphics.Binary.PsdlWriteOptions
+PowerSharp.Graphics.Binary.PsdlWriteOptions.ImageHandles.get -> PowerSharp.Graphics.Binary.ImageHandleTable?
+PowerSharp.Graphics.Binary.PsdlWriteOptions.ImageHandles.init -> void
+PowerSharp.Graphics.Binary.PsdlWriteOptions.IncludeGlyphRunInfo.get -> bool
+PowerSharp.Graphics.Binary.PsdlWriteOptions.IncludeGlyphRunInfo.init -> void
+PowerSharp.Graphics.Binary.PsdlWriteOptions.PsdlWriteOptions() -> void
+static PowerSharp.Graphics.Binary.ImageHandleTable.Create(PowerSharp.Graphics.DisplayList! list) -> PowerSharp.Graphics.Binary.ImageHandleTable!
+static PowerSharp.Graphics.Binary.ImageHandleTable.Create(PowerSharp.Graphics.DisplayList! list, System.ReadOnlySpan<uint> handles) -> PowerSharp.Graphics.Binary.ImageHandleTable!
+static PowerSharp.Graphics.Binary.PsdlWriteOptions.Default.get -> PowerSharp.Graphics.Binary.PsdlWriteOptions!
+static PowerSharp.Graphics.Binary.PsdlWriter.Write(PowerSharp.Graphics.DisplayList! list, System.Buffers.IBufferWriter<byte>! output, PowerSharp.Graphics.Binary.PsdlWriteOptions! options) -> void

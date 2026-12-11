@@ -3,6 +3,10 @@
 using System;
 using System.Buffers;
 using System.Buffers.Binary;
+using System.Numerics;
+using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Graphics.Binary;
 
@@ -149,9 +153,58 @@ internal ref struct PsdlSectionWriter
         _used += sizeof(float);
     }
 
+    /// <summary>Writes a <c>point</c>: x, then y (docs/formats/psdl.md section 3.1).</summary>
+    /// <param name="value">The point.</param>
+    internal void WritePoint(PointF value)
+    {
+        WriteF32(value.X);
+        WriteF32(value.Y);
+    }
+
+    /// <summary>Writes a <c>rect</c>: x, y, width, height (docs/formats/psdl.md section 3.1).</summary>
+    /// <param name="value">The rectangle.</param>
+    internal void WriteRect(RectangleF value)
+    {
+        WriteF32(value.X);
+        WriteF32(value.Y);
+        WriteF32(value.Width);
+        WriteF32(value.Height);
+    }
+
+    /// <summary>Writes a <c>color</c>: red, green, blue, alpha (docs/formats/psdl.md section 3.1).</summary>
+    /// <param name="value">The color.</param>
+    internal void WriteColor(ColorF value)
+    {
+        WriteF32(value.R);
+        WriteF32(value.G);
+        WriteF32(value.B);
+        WriteF32(value.A);
+    }
+
+    /// <summary>Writes a <c>matrix</c>: M11, M12, M21, M22, M31, M32 (docs/formats/psdl.md section 3.1).</summary>
+    /// <param name="value">The matrix.</param>
+    internal void WriteMatrix(Matrix3x2 value)
+    {
+        WriteF32(value.M11);
+        WriteF32(value.M12);
+        WriteF32(value.M21);
+        WriteF32(value.M22);
+        WriteF32(value.M31);
+        WriteF32(value.M32);
+    }
+
+    /// <summary>Writes a <c>blob id</c>: the 32 bytes of the SHA-256 digest in the order of its hexadecimal text (docs/formats/psdl.md section 3.1).</summary>
+    /// <param name="value">The blob identity.</param>
+    internal void WriteBlob(BlobId value)
+    {
+        Span<byte> digest = stackalloc byte[BlobId.ByteLength];
+        value.CopyTo(digest);
+        WriteBytes(digest);
+    }
+
     /// <summary>Writes bytes as they are, in chunks when they are longer than the span the destination hands out.</summary>
     /// <param name="bytes">The bytes.</param>
-    internal void WriteBytes(ReadOnlySpan<byte> bytes)
+    internal void WriteBytes(scoped ReadOnlySpan<byte> bytes)
     {
         while (!bytes.IsEmpty)
         {
