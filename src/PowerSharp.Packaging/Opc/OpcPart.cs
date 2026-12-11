@@ -4,6 +4,7 @@ using System;
 using System.IO;
 using System.Threading;
 using PowerSharp.Packaging.Zip;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 
@@ -27,33 +28,69 @@ namespace PowerSharp.Packaging.Opc;
 /// lost. Reading the content of different parts from several threads at once is safe, and so is the first access to
 /// <see cref="Relationships"/>; the collection itself is not thread-safe.
 /// </para>
+/// <para>
+/// A part is edited through <see cref="OpenWrite"/>, which replaces its content with a blob of the package's blob store, through
+/// <see cref="ContentType"/> and through its <see cref="Relationships"/>; <see cref="IsModified"/> tells whether any of that happened
+/// (FR-PKG-187). Edits are not thread-safe: do not edit a package while another thread reads or edits it.
+/// </para>
 /// </remarks>
-public sealed class OpcPart
+public sealed partial class OpcPart
 {
     private readonly OpcPackage _package;
-    private readonly PartContent _content;
     private readonly ZipEntryInfo? _relationshipsEntry;
     private readonly Lock _gate = new();
+    private PartContent _content;
+    private string _contentType;
     private RelationshipCollection? _relationships;
+    // The open write stream, which its caller owns and disposes; only its identity is kept here.
+    private object? _writer;
     private int _signatureChecked;
+    private bool _modified;
+    private bool _deleted;
 
     internal OpcPart(OpcPackage package, PartName name, string contentType, PartContent content, ZipEntryInfo? relationshipsEntry)
     {
         _package = package;
         Name = name;
-        ContentType = contentType;
+        _contentType = contentType;
         _content = content;
         _relationshipsEntry = relationshipsEntry;
     }
 
-    /// <summary>Gets the name of the part.</summary>
-    public PartName Name { get; }
+    /// <summary>Gets the name of the part; <see cref="OpcPackage.RenamePart(PartName, PartName)"/> changes it.</summary>
+    public PartName Name { get; private set; }
 
     /// <summary>
-    /// Gets the content type of the part as the content-types stream declares it, or as it was inferred for a part that has none (FR-PKG-131,
-    /// FR-PKG-132).
+    /// Gets or sets the content type of the part: as the content-types stream declares it, as it was inferred for a part that has none
+    /// (FR-PKG-131, FR-PKG-132), or as it was set. Setting a different text sets <see cref="IsModified"/> and updates
+    /// <see cref="OpcPackage.ContentTypes"/> (FR-PKG-187); setting the same text changes nothing.
     /// </summary>
-    public string ContentType { get; }
+    /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The value is not a media type (<see cref="Opc.ContentType.TryParse(ReadOnlySpan{char}, out Opc.ContentType)"/>).</exception>
+    /// <exception cref="InvalidOperationException">The part was deleted from its package.</exception>
+    /// <exception cref="ObjectDisposedException">The package was disposed.</exception>
+    public string ContentType
+    {
+        get => _contentType;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (!Opc.ContentType.TryParse(value, out _))
+            {
+                throw new ArgumentException("The content type is not a media type (type/subtype with optional parameters).", nameof(value));
+            }
+
+            ThrowIfDeleted();
+            if (string.Equals(_contentType, value, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _contentType = value;
+            _package.OnContentTypeChanged(this);
+            _modified = true;
+        }
+    }
 
     /// <summary>
     /// Gets the relationships whose source is this part, in the order of its relationships part (FR-PKG-150). They are read on the first access
@@ -87,15 +124,22 @@ public sealed class OpcPart
 
     /// <summary>
     /// Gets a value indicating whether the content, the content type or the relationships of the part changed since the package was opened
-    /// (FR-PKG-187). It is <see langword="false"/> for every part of a package that was only read.
+    /// (FR-PKG-187), which format writers use to decide whether a part can be copied verbatim. It is <see langword="false"/> for every part of a
+    /// package that was only read, and <see langword="true"/> for a part that was added (<see cref="OpcPackage.AddPart(PartName, string)"/>) or
+    /// renamed (<see cref="OpcPackage.RenamePart(PartName, PartName)"/>), whose content was written (<see cref="OpenWrite"/>), whose content type
+    /// was set to another text, or whose relationships were added, removed or rewritten, including the rewrite of a target that denoted a renamed
+    /// part. Reading never sets it.
     /// </summary>
-    public bool IsModified { get; }
+    public bool IsModified => _modified || Volatile.Read(ref _relationships) is { Version: not 0 };
 
     /// <summary>Gets a value indicating whether <see cref="Relationships"/> has been read (or created) already.</summary>
     internal bool RelationshipsLoaded => Volatile.Read(ref _relationships) is not null;
 
-    /// <summary>Gets the content of the part.</summary>
-    internal PartContent Content => _content;
+    /// <summary>Gets the content of the part: its source entry until <see cref="OpenWrite"/> replaced it.</summary>
+    internal PartContent Content => Volatile.Read(ref _content);
+
+    /// <summary>Gets a value indicating whether the part was deleted from its package.</summary>
+    internal bool IsDeleted => _deleted;
 
     /// <summary>
     /// Opens the content of the part: a new, forward-only stream every time, bounded by the limits of the operation and checked against the
@@ -113,7 +157,101 @@ public sealed class OpcPart
             _package.CheckSignature(this);
         }
 
-        return _content.OpenRead();
+        return Content.OpenRead();
+    }
+
+    /// <summary>
+    /// Opens a stream that replaces the content of the part (FR-PKG-183, FR-PKG-187). The bytes written to it are buffered within the policy of
+    /// <see cref="PackageReadOptions.Blobs"/> (in memory while they fit, then in a temporary file when that is allowed), and when the stream is
+    /// disposed they are stored in the blob store of the package and become the content of the part, which sets <see cref="IsModified"/>. Until
+    /// then <see cref="OpenRead"/> returns the previous content. Writing nothing replaces the content with empty content.
+    /// </summary>
+    /// <returns>A forward-only, write-only stream; dispose it to commit the content.</returns>
+    /// <remarks>
+    /// <para>
+    /// One write stream can be open per part at a time. The source package is never changed: the previous content stays in the source entry
+    /// (or in the blob store) and a save writes the new one. Disposing the stream after the package was disposed discards the bytes. When the
+    /// content does not fit in memory and temporary files are not allowed, the write fails with <see cref="ResourceLimitExceededException"/>
+    /// (PS0511, limit <c>MemoryBudgetBytes</c>); after a failed write the stream accepts nothing more and disposing it discards the bytes, so the
+    /// previous content stays. A failure of the commit itself is thrown by <see cref="Stream.Dispose()"/> and also leaves the previous content.
+    /// </para>
+    /// <para>
+    /// The content of a written part is held twice for a moment when the stream is disposed: once in the buffer of the stream and once in the blob
+    /// store, which copies it. Use one write stream per part rather than writing the same content to many parts; the store keeps equal content
+    /// once.
+    /// </para>
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">A write stream of the part is open already, or the part was deleted from its package.</exception>
+    /// <exception cref="ObjectDisposedException">The package was disposed.</exception>
+    public Stream OpenWrite()
+    {
+        ThrowIfDeleted();
+        lock (_gate)
+        {
+            if (_writer is not null)
+            {
+                throw new InvalidOperationException("A write stream of the part " + Name.Value + " is open already; dispose it first.");
+            }
+
+            var writer = new PartWriteStream(this, _package);
+            _writer = writer;
+            return writer;
+        }
+    }
+
+    /// <summary>
+    /// Ends a write stream of the part: replaces the content with the blob that the stream stored, or only forgets the stream when it stored
+    /// nothing (it failed, or the package was disposed).
+    /// </summary>
+    internal void EndWrite(PartWriteStream writer, PartContent? content)
+    {
+        lock (_gate)
+        {
+            if (ReferenceEquals(_writer, writer))
+            {
+                _writer = null;
+            }
+
+            if (content is not null)
+            {
+                Volatile.Write(ref _content, content);
+                _modified = true;
+            }
+        }
+    }
+
+    /// <summary>Gives the part a new name (FR-PKG-182); its relationships move with it.</summary>
+    internal void Rename(PartName name)
+    {
+        Name = name;
+        if (Volatile.Read(ref _relationships) is { } relationships)
+        {
+            relationships.MoveSource(name);
+        }
+
+        _modified = true;
+    }
+
+    /// <summary>Marks a part that was added to the package: it is new, so it is modified, and it has no relationships yet.</summary>
+    internal void MarkAdded()
+    {
+        _modified = true;
+        Volatile.Write(ref _relationships, new RelationshipCollection(Name));
+    }
+
+    /// <summary>Marks the part as deleted from its package (FR-PKG-181): it can still be read, but no longer changed.</summary>
+    internal void MarkDeleted()
+    {
+        _deleted = true;
+    }
+
+    private void ThrowIfDeleted()
+    {
+        _package.ThrowIfDisposedForEdit();
+        if (_deleted)
+        {
+            throw new InvalidOperationException("The part " + Name.Value + " was deleted from its package.");
+        }
     }
 }
 
@@ -152,5 +290,46 @@ internal sealed class SourceEntryContent : PartContent
     public override Stream OpenRead()
     {
         return _package.OpenEntry(Entry);
+    }
+}
+
+/// <summary>
+/// The content of a part that was written or added: a blob of the blob store of the package (FR-PKG-183), or nothing for a part that was added
+/// and not written yet.
+/// </summary>
+internal sealed class BlobPartContent : PartContent
+{
+    private static readonly byte[] s_nothing = [];
+
+    private readonly IBlobSource? _source;
+
+    private BlobPartContent(BlobId blob, IBlobSource? source)
+    {
+        Blob = blob;
+        _source = source;
+    }
+
+    /// <summary>Gets the content of a part that was added and not written: no bytes, and no blob.</summary>
+    public static BlobPartContent Empty { get; } = new(default, null);
+
+    /// <summary>Gets the identifier of the blob, or <c>default</c> for <see cref="Empty"/>.</summary>
+    public BlobId Blob { get; }
+
+    /// <inheritdoc/>
+    public override long? Length => _source?.Length ?? 0;
+
+    /// <summary>Creates the content of a blob of a store.</summary>
+    /// <param name="store">The store; it must outlive the content.</param>
+    /// <param name="blob">The blob.</param>
+    /// <returns>The content.</returns>
+    public static BlobPartContent For(BlobStore store, BlobId blob)
+    {
+        return new BlobPartContent(blob, store.Get(blob));
+    }
+
+    /// <inheritdoc/>
+    public override Stream OpenRead()
+    {
+        return _source is null ? new MemoryStream(s_nothing, writable: false) : _source.OpenRead();
     }
 }

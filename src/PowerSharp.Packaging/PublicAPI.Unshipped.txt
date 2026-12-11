@@ -742,3 +742,13 @@ static PowerSharp.Packaging.Namespaces.OoxmlNamespaces.ToTransitional(string! na
 static PowerSharp.Packaging.Namespaces.OoxmlNamespaces.ToTransitionalRelationshipType(string! relationshipType) -> string!
 ~override PowerSharp.Packaging.Namespaces.OoxmlNamespacePair.Equals(object obj) -> bool
 ~override PowerSharp.Packaging.Namespaces.OoxmlNamespacePair.ToString() -> string
+PowerSharp.Packaging.Opc.OpcPackage.AddPart(PowerSharp.Packaging.Opc.PartName name, string! contentType) -> PowerSharp.Packaging.Opc.OpcPart!
+PowerSharp.Packaging.Opc.OpcPackage.DeletePart(PowerSharp.Packaging.Opc.PartName name) -> void
+PowerSharp.Packaging.Opc.OpcPackage.IsModified.get -> bool
+PowerSharp.Packaging.Opc.OpcPackage.RenamePart(PowerSharp.Packaging.Opc.PartName from, PowerSharp.Packaging.Opc.PartName to) -> void
+PowerSharp.Packaging.Opc.OpcPart.ContentType.set -> void
+PowerSharp.Packaging.Opc.OpcPart.OpenWrite() -> System.IO.Stream!
+PowerSharp.Packaging.Opc.PackageReadOptions.Blobs.get -> PowerSharp.Primitives.Blobs.BlobStoreOptions!
+PowerSharp.Packaging.Opc.PackageReadOptions.Blobs.init -> void
+static PowerSharp.Packaging.Opc.OpcPackage.Create() -> PowerSharp.Packaging.Opc.OpcPackage!
+static PowerSharp.Packaging.Opc.OpcPackage.Create(PowerSharp.Primitives.Blobs.BlobStoreOptions! blobs) -> PowerSharp.Packaging.Opc.OpcPackage!

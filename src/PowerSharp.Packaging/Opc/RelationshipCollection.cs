@@ -49,7 +49,14 @@ public sealed class RelationshipCollection : IReadOnlyList<Relationship>
     }
 
     /// <summary>Gets the part that owns the relationships, or <see langword="null"/> for the package relationships.</summary>
-    public PartName? Source { get; }
+    public PartName? Source { get; private set; }
+
+    /// <summary>
+    /// Gets the number of changes made to the collection since it was created or read: every <see cref="Add"/>, <see cref="AddInternal"/>,
+    /// successful <see cref="Remove"/> and rewrite of a target counts, the relationships that the reader adds do not. A part is modified when the
+    /// value is not zero (FR-PKG-187).
+    /// </summary>
+    internal int Version { get; private set; }
 
     /// <inheritdoc />
     public int Count => _items.Count;
@@ -116,6 +123,7 @@ public sealed class RelationshipCollection : IReadOnlyList<Relationship>
         }
 
         Insert(relationship);
+        Version++;
         return relationship;
     }
 
@@ -142,6 +150,7 @@ public sealed class RelationshipCollection : IReadOnlyList<Relationship>
         string reference = Source is { } source ? source.MakeRelative(target) : target.Value[1..];
         var relationship = new Relationship(id, type, reference, TargetMode.Internal) { ResolvedTarget = target };
         Insert(relationship);
+        Version++;
         return relationship;
     }
 
@@ -165,6 +174,7 @@ public sealed class RelationshipCollection : IReadOnlyList<Relationship>
             _maxSuffixStale = true;
         }
 
+        Version++;
         return true;
     }
 
@@ -273,6 +283,82 @@ public sealed class RelationshipCollection : IReadOnlyList<Relationship>
     internal void AddRead(Relationship relationship)
     {
         Insert(relationship);
+    }
+
+    /// <summary>
+    /// Rewrites the internal targets that denote a renamed part (FR-PKG-182): each relationship whose resolved target is <paramref name="from"/>
+    /// gets the relative reference from <see cref="Source"/> to <paramref name="to"/> (from the package root for the package relationships, as
+    /// SR-PKG-005 writes them), with its fragment kept. Its identifier, type and position stay; nothing else changes.
+    /// </summary>
+    /// <param name="from">The old name of the part.</param>
+    /// <param name="to">The new name of the part.</param>
+    /// <returns>The number of relationships that were rewritten.</returns>
+    internal int Retarget(PartName from, PartName to)
+    {
+        int count = 0;
+        for (int i = 0; i < _items.Count; i++)
+        {
+            Relationship relationship = _items[i];
+            if (relationship.TargetMode == TargetMode.Internal && relationship.ResolvedTarget is { } target && target.Equals(from))
+            {
+                Replace(i, relationship with { Target = Reference(Source, to, relationship.Fragment), ResolvedTarget = to });
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>
+    /// Moves the relationships to the new name of their renamed source part (FR-PKG-182). A relationship to the part itself follows the part. Every
+    /// other internal target that resolved keeps denoting its part: its text is kept when it still resolves to that part (and fragment) from the
+    /// new name, and is replaced with the relative reference from the new name otherwise, with its fragment kept. Internal targets that did not
+    /// resolve and external targets are kept as written, as a relative reference that did not resolve has no part to keep.
+    /// </summary>
+    /// <param name="to">The new name of the source part.</param>
+    internal void MoveSource(PartName to)
+    {
+        PartName? from = Source;
+        Source = to;
+        Version++;
+        for (int i = 0; i < _items.Count; i++)
+        {
+            Relationship relationship = _items[i];
+            if (relationship.TargetMode != TargetMode.Internal || relationship.ResolvedTarget is not { } target)
+            {
+                continue;
+            }
+
+            PartName destination = from is { } old && target.Equals(old) ? to : target;
+            if (to.TryResolve(relationship.Target, out PartName resolved, out string? fragment)
+                && resolved.Equals(destination)
+                && string.Equals(fragment, relationship.Fragment, StringComparison.Ordinal))
+            {
+                if (!string.Equals(resolved.Value, target.Value, StringComparison.Ordinal))
+                {
+                    Replace(i, relationship with { ResolvedTarget = resolved });
+                }
+
+                continue;
+            }
+
+            Replace(i, relationship with { Target = Reference(to, destination, relationship.Fragment), ResolvedTarget = destination });
+        }
+    }
+
+    // The target text for a part: relative to the folder of the source, or to the package root for the package relationships (SR-PKG-005).
+    private static string Reference(PartName? source, PartName target, string? fragment)
+    {
+        string path = (source ?? s_packageRoot).MakeRelative(target);
+        return fragment is null ? path : string.Concat(path, "#", fragment);
+    }
+
+    // Puts a relationship with the same identifier in the place of another.
+    private void Replace(int index, Relationship relationship)
+    {
+        _items[index] = relationship;
+        _byId[relationship.Id] = relationship;
+        Version++;
     }
 
     private IEnumerable<Relationship> EnumerateByType(string type)

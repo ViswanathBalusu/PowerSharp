@@ -21,11 +21,19 @@ namespace PowerSharp.Packaging.Opc;
 /// letters; the keys of <see cref="Overrides"/> are part names, which are equal up to ASCII case. Both dictionaries enumerate in the order of the
 /// stream. A reader that infers the content type of a part that had none (FR-PKG-132) records the inferred type as an override of that part.
 /// </para>
+/// <para>
+/// The map of an <see cref="OpcPackage"/> follows the edits of the package, so that the content type of every part is always
+/// <see cref="OpcPart.ContentType"/>: adding a part, renaming it or setting its content type adds an override unless the default of its extension
+/// gives the same text, and deleting or renaming a part removes the override of its old name (FR-PKG-181, FR-PKG-182). The defaults are never
+/// changed. Where an override that an edit adds enumerates is not specified (it depends only on the sequence of edits); the writer sorts the
+/// entries anyway (FR-PKG-137).
+/// </para>
 /// </remarks>
 public sealed class ContentTypeMap
 {
     private readonly ReadOnlyDictionary<string, string> _defaults;
     private readonly ReadOnlyDictionary<PartName, string> _overrides;
+    private readonly Dictionary<PartName, string> _overrideEntries;
 
     internal ContentTypeMap(Dictionary<string, string> defaults, Dictionary<PartName, string> overrides)
     {
@@ -33,6 +41,7 @@ public sealed class ContentTypeMap
         ArgumentNullException.ThrowIfNull(overrides);
         _defaults = new ReadOnlyDictionary<string, string>(defaults);
         _overrides = new ReadOnlyDictionary<PartName, string>(overrides);
+        _overrideEntries = overrides;
     }
 
     /// <summary>Gets the <c>Default</c> entries: extension (lowercase ASCII, no dot) to content type.</summary>
@@ -53,5 +62,27 @@ public sealed class ContentTypeMap
 
         string extension = part.Extension;
         return extension.Length > 0 && _defaults.TryGetValue(extension, out contentType) ? contentType : null;
+    }
+
+    /// <summary>
+    /// Records the content type of a part after an edit of the package (FR-PKG-181, FR-PKG-182): no override when the default of its extension
+    /// gives exactly this text, an override otherwise, so that <see cref="GetContentType(PartName)"/> returns it.
+    /// </summary>
+    /// <param name="part">The part.</param>
+    /// <param name="contentType">Its content type.</param>
+    internal void Set(PartName part, string contentType)
+    {
+        _ = _overrideEntries.Remove(part);
+        if (!string.Equals(GetContentType(part), contentType, StringComparison.Ordinal))
+        {
+            _overrideEntries[part] = contentType;
+        }
+    }
+
+    /// <summary>Removes the override of a part that was deleted or renamed (FR-PKG-181, FR-PKG-182); the defaults stay.</summary>
+    /// <param name="part">The part.</param>
+    internal void Remove(PartName part)
+    {
+        _ = _overrideEntries.Remove(part);
     }
 }

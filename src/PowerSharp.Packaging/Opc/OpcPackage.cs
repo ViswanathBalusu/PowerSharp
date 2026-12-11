@@ -54,16 +54,21 @@ public enum PackageFormat
 /// parts from several threads at once is safe.
 /// </para>
 /// <para>
-/// The conformance class is Strict when the main document relationship of the package (<c>officeDocument</c>) has the Strict relationship type
-/// (spec 06 section 6.9), and Transitional otherwise. Detection from the root element of the main part (FR-PKG-300) belongs to the conformance
-/// detector of chapter 06 section 4.13, which reads part content and so is not run at open.
+/// The package can be edited (FR-PKG-181 to FR-PKG-183, FR-PKG-187): <see cref="AddPart(PartName, string)"/>,
+/// <see cref="DeletePart(PartName)"/> and <see cref="RenamePart(PartName, PartName)"/> keep the content types, the relationships parts and the
+/// targets that point to a renamed part consistent; <see cref="OpcPart.OpenWrite"/> replaces the content of a part with a blob of a blob store
+/// that the package owns (with the policy of <see cref="PackageReadOptions.Blobs"/>), while unchanged parts stay backed by their source entries;
+/// and <see cref="OpcPart.IsModified"/> and <see cref="IsModified"/> tell what changed. <see cref="Create()"/> makes an empty package to fill.
+/// Edits do not need the operation that the package was opened in, except to read relationships that were not read yet. Edits are not
+/// thread-safe.
+/// </para>
+/// <para>
+/// The conformance class (<see cref="Conformance"/>) is detected on its first use, not at open, because it reads the root element of the main part
+/// (FR-PKG-300); see <see cref="Namespaces.ConformanceDetector"/>.
 /// </para>
 /// </remarks>
-public sealed class OpcPackage : IDisposable
+public sealed partial class OpcPackage : IDisposable
 {
-    private const string TransitionalOfficeDocumentType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument";
-    private const string StrictOfficeDocumentType = "http://purl.oclc.org/ooxml/officeDocument/relationships/officeDocument";
-
     private readonly ZipReader _reader;
     private readonly OperationScope _scope;
     private readonly PackageReadOptions _options;
@@ -86,10 +91,10 @@ public sealed class OpcPackage : IDisposable
     /// <summary>Gets the container that the package was read from.</summary>
     public PackageFormat Format { get; } = PackageFormat.Zip;
 
-    /// <summary>Gets the conformance class of the package, as the main document relationship tells it (see the remarks).</summary>
-    public ConformanceClass Conformance { get; private set; }
-
-    /// <summary>Gets the parts in package order, which is the order of the central directory; relationships parts are not among them.</summary>
+    /// <summary>
+    /// Gets the parts in package order, which is the order of the central directory, with added parts last and renamed parts in their place;
+    /// relationships parts are not among them.
+    /// </summary>
     public IReadOnlyList<OpcPart> Parts { get; }
 
     /// <summary>Gets the package relationships, read from <c>/_rels/.rels</c> at open; empty when the package has none.</summary>
@@ -216,14 +221,16 @@ public sealed class OpcPackage : IDisposable
     }
 
     /// <summary>
-    /// Ends the use of the package: content and relationships that were not read yet can no longer be read. Streams that are open stay valid
-    /// until they or the operation end. The source is not disposed. Calling it again has no effect.
+    /// Ends the use of the package: content and relationships that were not read yet can no longer be read, the blob store of written content
+    /// and the temporary files of write streams are released, and a package made by <see cref="Create()"/> ends its operation. Streams of the
+    /// source that are open stay valid until they or the operation end. The source is not disposed. Calling it again has no effect.
     /// </summary>
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _disposed, 1) == 0)
         {
             _reader.Dispose();
+            ReleaseEditing();
         }
     }
 
@@ -258,7 +265,7 @@ public sealed class OpcPackage : IDisposable
     internal RelationshipCollection ReadRelationships(PartName relationshipsPart, ZipEntryInfo entry)
     {
         ThrowIfDisposed();
-        var options = new RelationshipsReadOptions { PartExists = PartExists, KnownTypes = _options.KnownRelationshipTypes };
+        var options = new RelationshipsReadOptions { PartExists = PartExists, KnownTypes = _options.KnownRelationshipTypes, NormalizeStrictTypes = _options.NormalizeStrictRelationshipTypes };
         try
         {
             using Stream stream = _reader.OpenEntry(entry);
@@ -290,30 +297,13 @@ public sealed class OpcPackage : IDisposable
         }
     }
 
-    private static ConformanceClass DetectConformance(RelationshipCollection packageRelationships)
-    {
-        foreach (Relationship relationship in packageRelationships)
-        {
-            if (string.Equals(relationship.Type, StrictOfficeDocumentType, StringComparison.Ordinal))
-            {
-                return ConformanceClass.Strict;
-            }
-
-            if (string.Equals(relationship.Type, TransitionalOfficeDocumentType, StringComparison.Ordinal))
-            {
-                return ConformanceClass.Transitional;
-            }
-        }
-
-        return ConformanceClass.Transitional;
-    }
-
     // Steps 5 to 7 of the read pipeline (spec 06 section 6.1) and the OPC layer above them: map the items to parts, read the content types and
     // the package relationships, and leave every part backed by its entry.
     private void Read()
     {
         ImmutableArray<ZipEntryInfo> entries = _reader.Directory.Entries;
-        ImmutableArray<ZipItemMapping> mappings = ZipPartMapper.Map(entries, _scope);
+        ZipPartMapping mapped = ZipPartMapper.MapAll(entries, _reader.Validity, _scope);
+        ImmutableArray<ZipItemMapping> mappings = mapped.Items;
         var relationshipsParts = new Dictionary<PartName, ZipEntryInfo>();
         var candidates = new List<(PartName Name, ZipEntryInfo Entry)>();
         var names = new HashSet<PartName>();
@@ -368,7 +358,7 @@ public sealed class OpcPackage : IDisposable
                 relationshipsEntry = relationshipsParts.GetValueOrDefault(relationshipsName);
             }
 
-            var part = new OpcPart(this, name, contentType, new SourceEntryContent(this, entry), relationshipsEntry);
+            var part = new OpcPart(this, name, contentType, CreateContent(mapped, entry), relationshipsEntry);
             _parts.Add(part);
             _byName.Add(name, part);
         }
@@ -376,7 +366,6 @@ public sealed class OpcPackage : IDisposable
         Relationships = relationshipsParts.TryGetValue(PartName.PackageRelationships, out ZipEntryInfo? packageEntry)
             ? ReadRelationships(PartName.PackageRelationships, packageEntry)
             : new RelationshipCollection();
-        Conformance = DetectConformance(Relationships);
     }
 
     private bool PartExists(PartName name)

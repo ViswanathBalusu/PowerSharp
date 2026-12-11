@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Packaging.Zip;
+using PowerSharp.Primitives.Blobs;
 
 namespace PowerSharp.Packaging.Opc;
 
@@ -34,13 +35,45 @@ public sealed record PackageReadOptions
     /// </summary>
     public IReadOnlyCollection<string>? KnownRelationshipTypes { get; init; }
 
+    /// <summary>
+    /// Gets a value indicating whether Strict relationship types of the Office document vocabulary are read as their Transitional counterparts
+    /// (FR-PKG-302), in the package relationships and in those of every part; <see cref="Relationship.OriginalType"/> keeps the written type. The
+    /// default is <see langword="false"/>: types are kept as written until the writer maps them back (FR-PKG-304, FR-PKG-307). Format readers that
+    /// look for relationships by Transitional type set it. The conformance class (<see cref="OpcPackage.Conformance"/>) does not depend on it.
+    /// </summary>
+    public bool NormalizeStrictRelationshipTypes { get; init; }
+
+    /// <summary>
+    /// Gets the policy of the blob store that holds the content written to the parts of the package (FR-PKG-183): how much of it stays in memory
+    /// and whether the rest may go to temporary files. Parts that are not written stay in the source and take none of it. The default is
+    /// <see cref="BlobStoreOptions.Default"/>.
+    /// </summary>
+    public BlobStoreOptions Blobs { get; init; } = BlobStoreOptions.Default;
+
     /// <summary>Checks the options.</summary>
-    /// <exception cref="ArgumentException"><see cref="Recovery"/> is not a member of <see cref="ZipRecoveryMode"/>; <see cref="ArgumentException.ParamName"/> names the property.</exception>
+    /// <exception cref="ArgumentException">
+    /// <see cref="Recovery"/> is not a member of <see cref="ZipRecoveryMode"/>, or <see cref="Blobs"/> is <see langword="null"/> or invalid;
+    /// <see cref="ArgumentException.ParamName"/> names the property.
+    /// </exception>
     public void Validate()
     {
         if (!Enum.IsDefined(Recovery))
         {
             throw new ArgumentException("The recovery mode is not a member of ZipRecoveryMode.", nameof(Recovery));
+        }
+
+        if (Blobs is null)
+        {
+            throw new ArgumentException("The blob store options must not be null.", nameof(Blobs));
+        }
+
+        try
+        {
+            Blobs.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            throw new ArgumentException("The blob store options are invalid: " + exception.Message, nameof(Blobs), exception);
         }
     }
 
