@@ -260,6 +260,42 @@
       "added": "2026-12-11",
       "status": "active",
       "notes": "Bundled test font set (FR-TST-023, T36.28.02)"
+    },
+    {
+      "id": "public-web/pngsuite-2017jul19.zip",
+      "sha256": "f9b919cbc2dbca6284941c50adbe23294e3d6fb1d005a06ef5686835c7d2de60",
+      "size": 125022,
+      "format": "unknown",
+      "source": "http://www.schaik.com/pngsuite/PngSuite-2017jul19.zip",
+      "license": "LicenseRef-permission-1",
+      "attribution": "(c) Willem van Schaik, 1996, 2011",
+      "producer": { "application": "PngSuite", "version": "2017jul19", "build": "unknown" },
+      "tags": ["container:zip", "format:unknown"],
+      "manualTags": ["codec-golden", "license:non-embeddable", "png-suite"],
+      "expectations": { "opensWithoutRepair": true, "schemaValid": true, "knownIssues": [] },
+      "redistributable": true,
+      "privacyReview": { "reviewer": null, "date": null },
+      "added": "2026-12-11",
+      "status": "active",
+      "notes": "PngSuite 2017jul19 zip, the official archive of http://www.schaik.com/pngsuite/ (T14.02.05, TR-IMG-001): 176 PNG files, valid images and the x* corrupt ones. Test only."
+    },
+    {
+      "id": "public-web/pngsuite.license.txt",
+      "sha256": "71e1f5bf865131b5d9996e76a78372146283e5089e50f900ae927a6458b62101",
+      "size": 167,
+      "format": "unknown",
+      "source": "http://www.schaik.com/pngsuite/PngSuite.LICENSE",
+      "license": "LicenseRef-permission-1",
+      "attribution": "(c) Willem van Schaik, 1996, 2011",
+      "producer": { "application": "PngSuite", "version": "2017jul19", "build": "unknown" },
+      "tags": ["container:unrecognized", "format:unknown"],
+      "manualTags": ["codec-golden", "license-text", "license:non-embeddable"],
+      "expectations": { "opensWithoutRepair": true, "schemaValid": true, "knownIssues": [] },
+      "redistributable": true,
+      "privacyReview": { "reviewer": null, "date": null },
+      "added": "2026-12-11",
+      "status": "active",
+      "notes": "Licence text published with PngSuite (identical to PngSuite.LICENSE in the zip); T14.02.05"
     }
   ]
 }

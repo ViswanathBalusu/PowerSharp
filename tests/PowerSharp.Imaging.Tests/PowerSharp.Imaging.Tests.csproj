@@ -10,4 +10,9 @@
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 
+  <!-- T14.02.05: the golden hashes of the PngSuite images (Codecs/Png/pngsuite-golden.json), read by PngSuiteTests without any file access. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Codecs\Png\pngsuite-golden.json" LogicalName="pngsuite-golden.json" />
+  </ItemGroup>
+
 </Project>

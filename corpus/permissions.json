@@ -1,0 +1,11 @@
+{
+  "permissions": [
+    {
+      "id": "LicenseRef-permission-1",
+      "grantor": "Willem van Schaik (PngSuite, (c) 1996, 2011), by the public PngSuite.LICENSE file at http://www.schaik.com/pngsuite/PngSuite.LICENSE",
+      "date": "2025-05-04",
+      "scope": "The PngSuite test images (PngSuite-2017jul19.zip and the PNG files in it): 'Permission to use, copy, modify and distribute these images for any purpose and without fee is hereby granted.' The grant is published as PngSuite.LICENSE (167 bytes, SHA-256 71e1f5bf865131b5d9996e76a78372146283e5089e50f900ae927a6458b62101, last modified 2025-05-04 on the server); it is not an SPDX license, so the corpus records it as a permission. Files under it are used for testing only and are never embedded in packages or samples (FR-TST-072).",
+      "redistributable": true
+    }
+  ]
+}

@@ -329,6 +329,22 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
+## PngSuite test images
+
+Used by: the PNG decoder tests (spec 14, TR-IMG-001, T14.02.05): `tests/PowerSharp.Imaging.Tests/Codecs/Png/PngSuiteTests.cs` decodes every image of the suite and compares it with the golden hashes in `pngsuite-golden.json`. The suite is the corpus file `public-web/pngsuite-2017jul19.zip` (the newest archive on http://www.schaik.com/pngsuite/, SHA-256 `f9b919cbc2dbca6284941c50adbe23294e3d6fb1d005a06ef5686835c7d2de60`, 125,022 bytes, 176 PNG files), kept in the content-addressed corpus store and fetched into `corpus/.cache/` by `tools/corpus`. It is **not** part of the repository, of any NuGet package or of any sample; the images are used unmodified, only for testing.
+
+Copyright holder: Willem van Schaik. The suite carries no SPDX license, only the permission below, published as `PngSuite.LICENSE` (corpus file `public-web/pngsuite.license.txt`, SHA-256 `71e1f5bf865131b5d9996e76a78372146283e5089e50f900ae927a6458b62101`, identical to the file inside the archive). The corpus records it as `LicenseRef-permission-1` in `corpus/permissions.json`. The golden hashes in `pngsuite-golden.json` are facts computed from the images (SHA-256 of decoded pixels), not copies of them.
+
+```text
+PngSuite
+--------
+
+Permission to use, copy, modify and distribute these images for any
+purpose and without fee is hereby granted.
+
+
+(c) Willem van Schaik, 1996, 2011
+```
 ## Pending additions
 
 Further bundled data is added to this file by the task that introduces it, in the same change. Currently tracked:
@@ -355,4 +371,6 @@ The test corpus files below are redistributed under licenses that require attrib
 - `public-web/noto-sans-thai-regular.ttf`: license `OFL-1.1`; source https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSansThai/unhinted/ttf/NotoSansThai-Regular.ttf; attribution: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/thai)
 - `public-web/noto-sans-thai.ofl.txt`: license `OFL-1.1`; source https://raw.githubusercontent.com/notofonts/thai/main/OFL.txt; attribution: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/thai)
 - `public-web/noto-sans.ofl.txt`: license `OFL-1.1`; source https://raw.githubusercontent.com/notofonts/latin-greek-cyrillic/main/OFL.txt; attribution: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+- `public-web/pngsuite-2017jul19.zip`: license `LicenseRef-permission-1`; source http://www.schaik.com/pngsuite/PngSuite-2017jul19.zip; attribution: (c) Willem van Schaik, 1996, 2011
+- `public-web/pngsuite.license.txt`: license `LicenseRef-permission-1`; source http://www.schaik.com/pngsuite/PngSuite.LICENSE; attribution: (c) Willem van Schaik, 1996, 2011
 <!-- corpus-notices:end -->
