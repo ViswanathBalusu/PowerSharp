@@ -384,6 +384,9 @@ public sealed class BuiltInPropertiesTests
     {
         using var presentation = Presentation.Create();
         DocumentProperties properties = presentation.Properties;
+
+        // Create declares the creation time and the presentation format (FR-DOM-188, section 6.9); nothing is declared after this call.
+        properties.ClearBuiltIn();
         long version = presentation.Version;
 
         properties.ClearBuiltIn();
@@ -404,6 +407,7 @@ public sealed class BuiltInPropertiesTests
     public void ClearBuiltIn_OnJustTheStatistics_ChangesNothing()
     {
         using var presentation = Presentation.Create();
+        presentation.Properties.ClearBuiltIn();
         presentation.Properties.Extended.Words = 40;
         long version = presentation.Version;
 

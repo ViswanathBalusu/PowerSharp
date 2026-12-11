@@ -66,6 +66,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         effective.Validate();
         var presentation = new Presentation(DeterministicIds.ForCreate(effective));
         presentation.ApplyCommentCreateOptions(effective);
+        presentation.InitializeProperties(effective);
         return presentation;
     }
 

@@ -33,6 +33,25 @@ public sealed record SaveOptions : OptionsBase
     public bool UpdateModifiedTime { get; init; }
 
     /// <summary>
+    /// Gets the name that saving gives the last-modified-by core property when <see cref="UpdateModifiedTime"/> is set, or
+    /// <see langword="null"/> (the default) to leave that property as it is: the library has no user of its own to name, so the
+    /// caller says who saves (FR-DOM-188). It has no effect without <see cref="UpdateModifiedTime"/>.
+    /// </summary>
+    public string? LastModifiedBy { get; init; }
+
+    /// <summary>
+    /// Gets a value that tells whether saving adds one to the revision core property (FR-DOM-188). The default is
+    /// <see langword="false"/>: saving never changes the revision on its own. A missing or non-numeric revision counts as 0.
+    /// </summary>
+    public bool IncrementRevision { get; init; }
+
+    /// <summary>
+    /// Gets whether saving recomputes the statistics, the heading pairs and the titles of parts of the extended properties
+    /// (FR-DOM-182). The default is <see cref="StatisticsPolicy.UpdateIfModified"/>.
+    /// </summary>
+    public StatisticsPolicy Statistics { get; init; } = StatisticsPolicy.UpdateIfModified;
+
+    /// <summary>
     /// Gets the options of writing the VBA project of the presentation (spec 33 IR-VBA-003). The default is
     /// <see cref="VbaWriteOptions.Default"/>.
     /// </summary>
@@ -55,12 +74,18 @@ public sealed record SaveOptions : OptionsBase
 
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
-    /// <see cref="TimeProvider"/> or <see cref="Diagnostics"/> is <see langword="null"/>, or a composed options value is
-    /// invalid; for <see cref="Diagnostics"/> the <see cref="ArgumentException.ParamName"/> is <c>Diagnostics</c>.
+    /// <see cref="TimeProvider"/> or <see cref="Diagnostics"/> is <see langword="null"/>, <see cref="Statistics"/> is not a
+    /// member of <see cref="StatisticsPolicy"/>, or a composed options value is invalid; for <see cref="Diagnostics"/> the
+    /// <see cref="ArgumentException.ParamName"/> is <c>Diagnostics</c>.
     /// </exception>
     public override void Validate()
     {
         RequireNotNull(TimeProvider, nameof(TimeProvider));
+        if (!Enum.IsDefined(Statistics))
+        {
+            ThrowInvalid(nameof(Statistics), "Statistics is not a member of StatisticsPolicy.");
+        }
+
         RequireNotNull(Diagnostics, nameof(Diagnostics));
         try
         {
