@@ -2,6 +2,9 @@
 
 using System;
 using System.IO;
+using System.Runtime.Versioning;
+using System.Security.AccessControl;
+using System.Security.Principal;
 
 namespace PowerSharp.Primitives.IO;
 
@@ -31,5 +34,43 @@ internal static class TemporaryDirectoryDefaults
         {
             options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
         }
+    }
+
+    /// <summary>
+    /// Makes sure that an open file is readable and writable by its owner only. On Unix the mode of the file is read, and set to 0600
+    /// when any other permission bit is present (a file system that ignores the creation mode, or a file that was not created with
+    /// it). On Windows the access rules of the file are replaced by one rule that allows the current user full control, and the file
+    /// stops inheriting the rules of its directory, which for a shared directory such as <c>C:\Temp</c> would let other users read it.
+    /// </summary>
+    /// <param name="file">The open file, which this process has just created.</param>
+    /// <exception cref="IOException">The mode or the access rules could not be read or set.</exception>
+    /// <exception cref="UnauthorizedAccessException">The process may not change the permissions of the file.</exception>
+    internal static void EnsureOwnerOnly(FileStream file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        if (OperatingSystem.IsWindows())
+        {
+            RestrictToCurrentUser(file.Name);
+        }
+        else
+        {
+            const UnixFileMode OwnerOnly = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            if (File.GetUnixFileMode(file.SafeFileHandle) != OwnerOnly)
+            {
+                File.SetUnixFileMode(file.SafeFileHandle, OwnerOnly);
+            }
+        }
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static void RestrictToCurrentUser(string path)
+    {
+        // The file is opened by path with only the right to change its rules, which does not conflict with the sharing mode of the open stream.
+        SecurityIdentifier user = WindowsIdentity.GetCurrent().User
+            ?? throw new IOException("The identity of the current user is not known.");
+        var security = new FileSecurity();
+        security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+        security.AddAccessRule(new FileSystemAccessRule(user, FileSystemRights.FullControl, AccessControlType.Allow));
+        new FileInfo(path).SetAccessControl(security);
     }
 }

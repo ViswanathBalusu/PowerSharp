@@ -249,7 +249,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.03.06 — Random source and temporary-file hygiene
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T32.03.05, T01.07.02
 - Spec: IR-SEC-004, FR-SEC-009, FR-SEC-057

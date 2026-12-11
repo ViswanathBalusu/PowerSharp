@@ -2919,3 +2919,9 @@ static readonly PowerSharp.Primitives.Limits.LimitIds.MaxEffectRadiusPoints -> P
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxRasterLayerDepth -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxRasterLayerPixels -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxRenderDimension -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Blobs.SecureTempFile
+PowerSharp.Primitives.Blobs.SecureTempFile.Dispose() -> void
+PowerSharp.Primitives.Blobs.SecureTempFile.IsDisposed.get -> bool
+PowerSharp.Primitives.Blobs.SecureTempFile.Path.get -> string!
+PowerSharp.Primitives.Blobs.SecureTempFile.Stream.get -> System.IO.FileStream!
+static PowerSharp.Primitives.Blobs.SecureTempFile.Create(PowerSharp.Primitives.Blobs.BlobStore! store, long expectedBytes = 0) -> PowerSharp.Primitives.Blobs.SecureTempFile!
