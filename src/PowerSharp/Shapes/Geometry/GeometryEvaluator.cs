@@ -6,16 +6,23 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using PowerSharp.Diagnostics;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp.Shapes.Geometry;
 
 /// <summary>
-/// Evaluates geometry definitions (spec 09 sections 3.6 and 6.4). This part evaluates the guides, steps 1 to 3 of section 6.4: the
-/// built-in guides from the size, then the adjust values, then the guides, in definition order (FR-SHP-118 to FR-SHP-121).
+/// Evaluates geometry for a shape size (spec 09 sections 3.6 and 6.4, IR-SHP-007): the built-in guides from the size, then the
+/// adjust values, then the guides, in definition order (FR-SHP-118 to FR-SHP-121), then the paths (FR-SHP-130 to FR-SHP-140).
 /// </summary>
 /// <remarks>
+/// <para>
+/// <b>Paths.</b> <see cref="Evaluate(ShapeGeometry, Length, Length, DiagnosticsReporter?)"/> evaluates the paths in shape-local EMU,
+/// each scaled from its own coordinate space, with arcs converted to cubic Béziers by the rule of section 6.7, and computes their
+/// tight bounds; a path with a coordinate that is not finite is dropped and reported as <c>PS0910</c> (see
+/// <see cref="PathEvaluator"/> and <see cref="ArcConverter"/>).
+/// </para>
 /// <para>
 /// <b>Order.</b> The built-ins are seeded from the width and height (<see cref="BuiltInGuides"/>). Each adjust value then takes the
 /// declared value of the same name when the caller gives one (a <c>a:prstGeom/a:avLst</c> entry, FR-SHP-083; the last one wins when a
@@ -44,8 +51,67 @@ namespace PowerSharp.Shapes.Geometry;
 /// (NFR-SHP-003). Evaluation is pure and safe to run concurrently (NFR-SHP-008).
 /// </para>
 /// </remarks>
-internal static class GeometryEvaluator
+public static class GeometryEvaluator
 {
+    /// <summary>
+    /// Evaluates geometry for a shape size: a pure function whose result callers may cache under the geometry and the size
+    /// (spec 09 section 6.4).
+    /// </summary>
+    /// <param name="geometry">The geometry. A preset with <see cref="PresetShape.Unknown"/> evaluates as <c>rect</c> (FR-SHP-087).</param>
+    /// <param name="width">The width of the shape.</param>
+    /// <param name="height">The height of the shape.</param>
+    /// <param name="diagnostics">
+    /// Where <c>PS0907</c> (invalid geometry) and <c>PS0910</c> (a path dropped because a coordinate is not finite) go, or
+    /// <see langword="null"/> to report nothing.
+    /// </param>
+    /// <returns>The evaluated paths, their bounds and the value of every guide.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="geometry"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="geometry"/> is a kind of geometry this version cannot evaluate yet.</exception>
+    public static EvaluatedGeometry Evaluate(ShapeGeometry geometry, Length width, Length height, DiagnosticsReporter? diagnostics = null)
+    {
+        ArgumentNullException.ThrowIfNull(geometry);
+        var context = new GeometryEvaluationContext(diagnostics);
+        return geometry switch
+        {
+            PresetGeometry preset => EvaluateDefinition(
+                GuideProgram.ForPreset(preset.Preset),
+                GeometryBody.ForPreset(preset.Preset),
+                width.Emu,
+                height.Emu,
+                preset.Adjustments,
+                context),
+            _ => throw new ArgumentException("This kind of geometry cannot be evaluated yet.", nameof(geometry)),
+        };
+    }
+
+    /// <summary>Evaluates a compiled definition: its guides, then its paths and their bounds.</summary>
+    /// <param name="program">The compiled adjust values and guides.</param>
+    /// <param name="body">The compiled paths, handles, sites and text rectangle of the same definition.</param>
+    /// <param name="width">The width of the shape in EMU.</param>
+    /// <param name="height">The height of the shape in EMU.</param>
+    /// <param name="adjustValues">The declared adjust values that override the defaults by name, or <see langword="null"/> for none.</param>
+    /// <param name="context">Where diagnostics go and the limits.</param>
+    /// <returns>The evaluated geometry; empty when the definition exceeds the guide limit (FR-SHP-303).</returns>
+    internal static EvaluatedGeometry EvaluateDefinition(
+        GuideProgram program,
+        GeometryBody body,
+        double width,
+        double height,
+        IReadOnlyList<GeometryGuide>? adjustValues,
+        in GeometryEvaluationContext context)
+    {
+        ArgumentNullException.ThrowIfNull(program);
+        ArgumentNullException.ThrowIfNull(body);
+        double[] slots = new double[program.SlotCount];
+        if (!EvaluateGuides(program, slots, width, height, adjustValues, context))
+        {
+            return new EvaluatedGeometry(program, slots, [], EvaluatedRect.Empty);
+        }
+
+        EvaluatedPath[] paths = PathEvaluator.Evaluate(body, slots, width, height, context, out EvaluatedRect bounds);
+        return new EvaluatedGeometry(program, slots, paths, bounds);
+    }
+
     /// <summary>
     /// Evaluates the guides of a program into a pooled buffer; dispose the result to return the buffer.
     /// </summary>
@@ -124,8 +190,11 @@ internal static class GeometryEvaluator
         return true;
     }
 
-    // The last declared adjust value with the name, or -1.
-    private static int FindDeclared(IReadOnlyList<GeometryGuide> adjustValues, string name)
+    /// <summary>Finds the last declared adjust value with a name.</summary>
+    /// <param name="adjustValues">The declared adjust values.</param>
+    /// <param name="name">The name.</param>
+    /// <returns>Its position, or -1.</returns>
+    internal static int FindDeclared(IReadOnlyList<GeometryGuide> adjustValues, string name)
     {
         for (int i = adjustValues.Count - 1; i >= 0; i--)
         {
@@ -138,8 +207,12 @@ internal static class GeometryEvaluator
         return -1;
     }
 
-    // A declared adjust value sees the built-in guides only (SR-SHP-051); the built-ins are already in their slots.
-    private static double EvaluateDeclared(GeometryGuide declared, ReadOnlySpan<double> slots, in GeometryEvaluationContext context)
+    /// <summary>Computes a declared adjust value, which sees the built-in guides only (SR-SHP-051); an invalid reference is 0 and reported.</summary>
+    /// <param name="declared">The declared adjust value.</param>
+    /// <param name="slots">The slots, with the built-ins seeded.</param>
+    /// <param name="context">Where diagnostics go.</param>
+    /// <returns>The value.</returns>
+    internal static double EvaluateDeclared(GeometryGuide declared, ReadOnlySpan<double> slots, in GeometryEvaluationContext context)
     {
         GuideFormula formula = declared.Formula;
         if (!TryReadBuiltIn(formula.A, slots, out double x, out string? bad)

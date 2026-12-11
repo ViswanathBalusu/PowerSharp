@@ -46,6 +46,20 @@ internal static class BuiltInGuides
     /// <summary>The slot of <c>h</c>.</summary>
     internal const int Height = 5;
 
+    /// <summary>The slot of <c>ss</c>, the shorter side.</summary>
+    internal const int ShortSide = 9;
+
+    /// <summary>The first of the angle constants <c>cd2</c> to <c>7cd8</c>, which take the slots from here to <see cref="Count"/> - 1.</summary>
+    internal const int FirstAngle = 32;
+
+    /// <summary>Tells whether the value of a built-in guide depends on the size of the shape: all but <c>l</c>, <c>t</c> and the angle constants.</summary>
+    /// <param name="slot">The slot, 0 to <see cref="Count"/> - 1.</param>
+    /// <returns><see langword="true"/> when the value depends on the width or the height.</returns>
+    internal static bool DependsOnSize(int slot)
+    {
+        return slot is >= Right and < FirstAngle;
+    }
+
     /// <summary>Gets the name of a built-in guide.</summary>
     /// <param name="slot">The slot, 0 to <see cref="Count"/> - 1.</param>
     /// <returns>The name, for example <c>wd2</c>.</returns>

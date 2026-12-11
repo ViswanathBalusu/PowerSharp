@@ -283,6 +283,23 @@ internal sealed class GuideProgram
         return FormulaOperators.Evaluate((GuideOperator)op, Read(operands[0], slots), Read(operands[1], slots), Read(operands[2], slots));
     }
 
+    /// <summary>Gets the operator of a formula, or <see langword="null"/> when the formula was compiled as invalid.</summary>
+    /// <param name="formula">The formula: adjust values from 0, then guides.</param>
+    /// <returns>The operator, or <see langword="null"/>.</returns>
+    internal GuideOperator? GetOperator(int formula)
+    {
+        byte op = _operators[formula];
+        return op == InvalidOperator ? null : (GuideOperator)op;
+    }
+
+    /// <summary>Gets the three operands of a formula; those the operator does not take are the literal 0.</summary>
+    /// <param name="formula">The formula: adjust values from 0, then guides.</param>
+    /// <returns>The operands.</returns>
+    internal ReadOnlySpan<GuideOperand> GetOperands(int formula)
+    {
+        return _operands.AsSpan(formula * OperandsPerFormula, OperandsPerFormula);
+    }
+
     /// <summary>Tells whether the formula of an adjust value or guide was compiled as invalid.</summary>
     /// <param name="formula">The formula: adjust values from 0, then guides.</param>
     /// <returns><see langword="true"/> when the formula evaluates to 0 because of an invalid reference.</returns>
@@ -373,15 +390,18 @@ internal sealed class GuideProgram
         return true;
     }
 
-    /// <summary>Reads the unsigned LEB128 numbers and operands of a compiled definition.</summary>
-    private ref struct TableReader
+    /// <summary>Reads the unsigned LEB128 numbers and operands of a compiled definition (also the handles, sites and paths: <see cref="GeometryBody"/>).</summary>
+    internal ref struct TableReader
     {
         private readonly ReadOnlySpan<byte> _data;
 
-        public TableReader(ReadOnlySpan<byte> data)
+        public TableReader(ReadOnlySpan<byte> data, int position = 0)
         {
             _data = data;
+            Position = position;
         }
+
+        public readonly bool AtEnd => Position == _data.Length;
 
         public int Position { get; private set; }
 

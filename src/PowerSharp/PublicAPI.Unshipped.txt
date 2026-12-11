@@ -4982,3 +4982,147 @@ PowerSharp.Equations.MathParagraph.EffectiveJustification.get -> PowerSharp.Equa
 PowerSharp.Equations.PreservedMathNode
 PowerSharp.Equations.PreservedMathNode.Payload.get -> PowerSharp.PreservedPayload!
 override PowerSharp.Equations.PreservedMathNode.Clone() -> PowerSharp.Equations.PreservedMathNode!
+PowerSharp.Shapes.Geometry.AdjustmentInfo
+PowerSharp.Shapes.Geometry.AdjustmentInfo.<Clone>$() -> PowerSharp.Shapes.Geometry.AdjustmentInfo!
+PowerSharp.Shapes.Geometry.AdjustmentInfo.AdjustmentInfo(string! Name, long DefaultValue, long Value, long? Minimum, long? Maximum, PowerSharp.Shapes.Geometry.AdjustmentUnit Unit, int? HandleIndex) -> void
+PowerSharp.Shapes.Geometry.AdjustmentInfo.Deconstruct(out string! Name, out long DefaultValue, out long Value, out long? Minimum, out long? Maximum, out PowerSharp.Shapes.Geometry.AdjustmentUnit Unit, out int? HandleIndex) -> void
+PowerSharp.Shapes.Geometry.AdjustmentInfo.DefaultValue.get -> long
+PowerSharp.Shapes.Geometry.AdjustmentInfo.DefaultValue.init -> void
+PowerSharp.Shapes.Geometry.AdjustmentInfo.Equals(PowerSharp.Shapes.Geometry.AdjustmentInfo? other) -> bool
+PowerSharp.Shapes.Geometry.AdjustmentInfo.HandleIndex.get -> int?
+PowerSharp.Shapes.Geometry.AdjustmentInfo.HandleIndex.init -> void
+PowerSharp.Shapes.Geometry.AdjustmentInfo.Maximum.get -> long?
+PowerSharp.Shapes.Geometry.AdjustmentInfo.Maximum.init -> void
+PowerSharp.Shapes.Geometry.AdjustmentInfo.Minimum.get -> long?
+PowerSharp.Shapes.Geometry.AdjustmentInfo.Minimum.init -> void
+PowerSharp.Shapes.Geometry.AdjustmentInfo.Name.get -> string!
+PowerSharp.Shapes.Geometry.AdjustmentInfo.Name.init -> void
+PowerSharp.Shapes.Geometry.AdjustmentInfo.Unit.get -> PowerSharp.Shapes.Geometry.AdjustmentUnit
+PowerSharp.Shapes.Geometry.AdjustmentInfo.Unit.init -> void
+PowerSharp.Shapes.Geometry.AdjustmentInfo.Value.get -> long
+PowerSharp.Shapes.Geometry.AdjustmentInfo.Value.init -> void
+PowerSharp.Shapes.Geometry.AdjustmentUnit
+PowerSharp.Shapes.Geometry.AdjustmentUnit.Angle = 3 -> PowerSharp.Shapes.Geometry.AdjustmentUnit
+PowerSharp.Shapes.Geometry.AdjustmentUnit.Coordinate = 5 -> PowerSharp.Shapes.Geometry.AdjustmentUnit
+PowerSharp.Shapes.Geometry.AdjustmentUnit.HeightRatio = 2 -> PowerSharp.Shapes.Geometry.AdjustmentUnit
+PowerSharp.Shapes.Geometry.AdjustmentUnit.Ratio = 4 -> PowerSharp.Shapes.Geometry.AdjustmentUnit
+PowerSharp.Shapes.Geometry.AdjustmentUnit.ShortSideRatio = 0 -> PowerSharp.Shapes.Geometry.AdjustmentUnit
+PowerSharp.Shapes.Geometry.AdjustmentUnit.WidthRatio = 1 -> PowerSharp.Shapes.Geometry.AdjustmentUnit
+PowerSharp.Shapes.Geometry.EvaluatedGeometry
+PowerSharp.Shapes.Geometry.EvaluatedGeometry.GetGuide(string! name) -> double
+PowerSharp.Shapes.Geometry.EvaluatedGeometry.PathBounds.get -> PowerSharp.Shapes.Geometry.EvaluatedRect
+PowerSharp.Shapes.Geometry.EvaluatedGeometry.Paths.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.EvaluatedPath!>!
+PowerSharp.Shapes.Geometry.EvaluatedPath
+PowerSharp.Shapes.Geometry.EvaluatedPath.<Clone>$() -> PowerSharp.Shapes.Geometry.EvaluatedPath!
+PowerSharp.Shapes.Geometry.EvaluatedPath.Deconstruct(out PowerSharp.Shapes.Geometry.PathFillMode Fill, out bool Stroke, out bool ExtrusionOk, out System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.EvaluatedSegment>! Segments) -> void
+PowerSharp.Shapes.Geometry.EvaluatedPath.Equals(PowerSharp.Shapes.Geometry.EvaluatedPath? other) -> bool
+PowerSharp.Shapes.Geometry.EvaluatedPath.EvaluatedPath(PowerSharp.Shapes.Geometry.PathFillMode Fill, bool Stroke, bool ExtrusionOk, System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.EvaluatedSegment>! Segments) -> void
+PowerSharp.Shapes.Geometry.EvaluatedPath.ExtrusionOk.get -> bool
+PowerSharp.Shapes.Geometry.EvaluatedPath.ExtrusionOk.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedPath.Fill.get -> PowerSharp.Shapes.Geometry.PathFillMode
+PowerSharp.Shapes.Geometry.EvaluatedPath.Fill.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedPath.Segments.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.EvaluatedSegment>!
+PowerSharp.Shapes.Geometry.EvaluatedPath.Segments.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedPath.Stroke.get -> bool
+PowerSharp.Shapes.Geometry.EvaluatedPath.Stroke.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedRect
+PowerSharp.Shapes.Geometry.EvaluatedRect.Bottom.get -> double
+PowerSharp.Shapes.Geometry.EvaluatedRect.Bottom.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedRect.Deconstruct(out double Left, out double Top, out double Right, out double Bottom) -> void
+PowerSharp.Shapes.Geometry.EvaluatedRect.Equals(PowerSharp.Shapes.Geometry.EvaluatedRect other) -> bool
+PowerSharp.Shapes.Geometry.EvaluatedRect.EvaluatedRect() -> void
+PowerSharp.Shapes.Geometry.EvaluatedRect.EvaluatedRect(double Left, double Top, double Right, double Bottom) -> void
+PowerSharp.Shapes.Geometry.EvaluatedRect.Height.get -> double
+PowerSharp.Shapes.Geometry.EvaluatedRect.Left.get -> double
+PowerSharp.Shapes.Geometry.EvaluatedRect.Left.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedRect.Right.get -> double
+PowerSharp.Shapes.Geometry.EvaluatedRect.Right.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedRect.Top.get -> double
+PowerSharp.Shapes.Geometry.EvaluatedRect.Top.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedRect.Width.get -> double
+PowerSharp.Shapes.Geometry.EvaluatedSegment
+PowerSharp.Shapes.Geometry.EvaluatedSegment.Deconstruct(out PowerSharp.Shapes.Geometry.SegmentKind Kind, out double X1, out double Y1, out double X2, out double Y2, out double X3, out double Y3) -> void
+PowerSharp.Shapes.Geometry.EvaluatedSegment.Equals(PowerSharp.Shapes.Geometry.EvaluatedSegment other) -> bool
+PowerSharp.Shapes.Geometry.EvaluatedSegment.EvaluatedSegment() -> void
+PowerSharp.Shapes.Geometry.EvaluatedSegment.EvaluatedSegment(PowerSharp.Shapes.Geometry.SegmentKind Kind, double X1, double Y1, double X2, double Y2, double X3, double Y3) -> void
+PowerSharp.Shapes.Geometry.EvaluatedSegment.Kind.get -> PowerSharp.Shapes.Geometry.SegmentKind
+PowerSharp.Shapes.Geometry.EvaluatedSegment.Kind.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedSegment.X1.get -> double
+PowerSharp.Shapes.Geometry.EvaluatedSegment.X1.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedSegment.X2.get -> double
+PowerSharp.Shapes.Geometry.EvaluatedSegment.X2.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedSegment.X3.get -> double
+PowerSharp.Shapes.Geometry.EvaluatedSegment.X3.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedSegment.Y1.get -> double
+PowerSharp.Shapes.Geometry.EvaluatedSegment.Y1.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedSegment.Y2.get -> double
+PowerSharp.Shapes.Geometry.EvaluatedSegment.Y2.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedSegment.Y3.get -> double
+PowerSharp.Shapes.Geometry.EvaluatedSegment.Y3.init -> void
+PowerSharp.Shapes.Geometry.GeometryEvaluator
+PowerSharp.Shapes.Geometry.PathFillMode
+PowerSharp.Shapes.Geometry.PathFillMode.Darken = 4 -> PowerSharp.Shapes.Geometry.PathFillMode
+PowerSharp.Shapes.Geometry.PathFillMode.DarkenLess = 5 -> PowerSharp.Shapes.Geometry.PathFillMode
+PowerSharp.Shapes.Geometry.PathFillMode.Lighten = 2 -> PowerSharp.Shapes.Geometry.PathFillMode
+PowerSharp.Shapes.Geometry.PathFillMode.LightenLess = 3 -> PowerSharp.Shapes.Geometry.PathFillMode
+PowerSharp.Shapes.Geometry.PathFillMode.None = 0 -> PowerSharp.Shapes.Geometry.PathFillMode
+PowerSharp.Shapes.Geometry.PathFillMode.Normal = 1 -> PowerSharp.Shapes.Geometry.PathFillMode
+PowerSharp.Shapes.Geometry.PresetGeometry
+PowerSharp.Shapes.Geometry.PresetGeometry.Adjustments.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.GeometryGuide>!
+PowerSharp.Shapes.Geometry.PresetGeometry.DescribeAdjustments() -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.AdjustmentInfo!>!
+PowerSharp.Shapes.Geometry.PresetGeometry.DescribeAdjustments(PowerSharp.Primitives.Length width, PowerSharp.Primitives.Length height) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.AdjustmentInfo!>!
+PowerSharp.Shapes.Geometry.PresetGeometry.Equals(PowerSharp.Shapes.Geometry.PresetGeometry? other) -> bool
+PowerSharp.Shapes.Geometry.PresetGeometry.GetAdjustment(string! name) -> long
+PowerSharp.Shapes.Geometry.PresetGeometry.Preset.get -> PowerSharp.Shapes.Geometry.PresetShape
+PowerSharp.Shapes.Geometry.PresetGeometry.PresetGeometry(PowerSharp.Shapes.Geometry.PresetShape preset, System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.GeometryGuide>! adjustments, string? rawToken = null) -> void
+PowerSharp.Shapes.Geometry.PresetGeometry.RawToken.get -> string?
+PowerSharp.Shapes.Geometry.PresetGeometry.WithAdjustment(string! name, long value) -> PowerSharp.Shapes.Geometry.PresetGeometry!
+PowerSharp.Shapes.Geometry.PresetGeometry.WithDefaultAdjustments() -> PowerSharp.Shapes.Geometry.PresetGeometry!
+PowerSharp.Shapes.Geometry.PresetGeometry.WithPreset(PowerSharp.Shapes.Geometry.PresetShape preset, System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.GeometryGuide>? adjustments = null) -> PowerSharp.Shapes.Geometry.PresetGeometry!
+PowerSharp.Shapes.Geometry.SegmentKind
+PowerSharp.Shapes.Geometry.SegmentKind.Close = 4 -> PowerSharp.Shapes.Geometry.SegmentKind
+PowerSharp.Shapes.Geometry.SegmentKind.CubicTo = 3 -> PowerSharp.Shapes.Geometry.SegmentKind
+PowerSharp.Shapes.Geometry.SegmentKind.LineTo = 1 -> PowerSharp.Shapes.Geometry.SegmentKind
+PowerSharp.Shapes.Geometry.SegmentKind.MoveTo = 0 -> PowerSharp.Shapes.Geometry.SegmentKind
+PowerSharp.Shapes.Geometry.SegmentKind.QuadTo = 2 -> PowerSharp.Shapes.Geometry.SegmentKind
+PowerSharp.Shapes.Geometry.ShapeGeometry
+PowerSharp.Shapes.Geometry.ShapeGeometry.ShapeGeometry(PowerSharp.Shapes.Geometry.ShapeGeometry! original) -> void
+abstract PowerSharp.Shapes.Geometry.ShapeGeometry.<Clone>$() -> PowerSharp.Shapes.Geometry.ShapeGeometry!
+override PowerSharp.Shapes.Geometry.AdjustmentInfo.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.AdjustmentInfo.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.AdjustmentInfo.ToString() -> string!
+override PowerSharp.Shapes.Geometry.EvaluatedPath.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.EvaluatedPath.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.EvaluatedPath.ToString() -> string!
+override PowerSharp.Shapes.Geometry.EvaluatedRect.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.EvaluatedSegment.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.PresetGeometry.<Clone>$() -> PowerSharp.Shapes.Geometry.PresetGeometry!
+override PowerSharp.Shapes.Geometry.PresetGeometry.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.PresetGeometry.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.PresetGeometry.ToString() -> string!
+override PowerSharp.Shapes.Geometry.ShapeGeometry.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.ShapeGeometry.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.ShapeGeometry.ToString() -> string!
+override sealed PowerSharp.Shapes.Geometry.PresetGeometry.Equals(PowerSharp.Shapes.Geometry.ShapeGeometry? other) -> bool
+static PowerSharp.Shapes.Geometry.AdjustmentInfo.operator !=(PowerSharp.Shapes.Geometry.AdjustmentInfo? left, PowerSharp.Shapes.Geometry.AdjustmentInfo? right) -> bool
+static PowerSharp.Shapes.Geometry.AdjustmentInfo.operator ==(PowerSharp.Shapes.Geometry.AdjustmentInfo? left, PowerSharp.Shapes.Geometry.AdjustmentInfo? right) -> bool
+static PowerSharp.Shapes.Geometry.EvaluatedPath.operator !=(PowerSharp.Shapes.Geometry.EvaluatedPath? left, PowerSharp.Shapes.Geometry.EvaluatedPath? right) -> bool
+static PowerSharp.Shapes.Geometry.EvaluatedPath.operator ==(PowerSharp.Shapes.Geometry.EvaluatedPath? left, PowerSharp.Shapes.Geometry.EvaluatedPath? right) -> bool
+static PowerSharp.Shapes.Geometry.EvaluatedRect.Empty.get -> PowerSharp.Shapes.Geometry.EvaluatedRect
+static PowerSharp.Shapes.Geometry.EvaluatedRect.operator !=(PowerSharp.Shapes.Geometry.EvaluatedRect left, PowerSharp.Shapes.Geometry.EvaluatedRect right) -> bool
+static PowerSharp.Shapes.Geometry.EvaluatedRect.operator ==(PowerSharp.Shapes.Geometry.EvaluatedRect left, PowerSharp.Shapes.Geometry.EvaluatedRect right) -> bool
+static PowerSharp.Shapes.Geometry.EvaluatedSegment.operator !=(PowerSharp.Shapes.Geometry.EvaluatedSegment left, PowerSharp.Shapes.Geometry.EvaluatedSegment right) -> bool
+static PowerSharp.Shapes.Geometry.EvaluatedSegment.operator ==(PowerSharp.Shapes.Geometry.EvaluatedSegment left, PowerSharp.Shapes.Geometry.EvaluatedSegment right) -> bool
+static PowerSharp.Shapes.Geometry.GeometryEvaluator.Evaluate(PowerSharp.Shapes.Geometry.ShapeGeometry! geometry, PowerSharp.Primitives.Length width, PowerSharp.Primitives.Length height, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics = null) -> PowerSharp.Shapes.Geometry.EvaluatedGeometry!
+static PowerSharp.Shapes.Geometry.PresetGeometry.Create(PowerSharp.Shapes.Geometry.PresetShape preset) -> PowerSharp.Shapes.Geometry.PresetGeometry!
+static PowerSharp.Shapes.Geometry.PresetGeometry.operator !=(PowerSharp.Shapes.Geometry.PresetGeometry? left, PowerSharp.Shapes.Geometry.PresetGeometry? right) -> bool
+static PowerSharp.Shapes.Geometry.PresetGeometry.operator ==(PowerSharp.Shapes.Geometry.PresetGeometry? left, PowerSharp.Shapes.Geometry.PresetGeometry? right) -> bool
+static PowerSharp.Shapes.Geometry.ShapeGeometry.operator !=(PowerSharp.Shapes.Geometry.ShapeGeometry? left, PowerSharp.Shapes.Geometry.ShapeGeometry? right) -> bool
+static PowerSharp.Shapes.Geometry.ShapeGeometry.operator ==(PowerSharp.Shapes.Geometry.ShapeGeometry? left, PowerSharp.Shapes.Geometry.ShapeGeometry? right) -> bool
+virtual PowerSharp.Shapes.Geometry.ShapeGeometry.EqualityContract.get -> System.Type!
+virtual PowerSharp.Shapes.Geometry.ShapeGeometry.Equals(PowerSharp.Shapes.Geometry.ShapeGeometry? other) -> bool
+virtual PowerSharp.Shapes.Geometry.ShapeGeometry.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~override PowerSharp.Shapes.Geometry.EvaluatedRect.Equals(object obj) -> bool
+~override PowerSharp.Shapes.Geometry.EvaluatedRect.ToString() -> string
+~override PowerSharp.Shapes.Geometry.EvaluatedSegment.Equals(object obj) -> bool
+~override PowerSharp.Shapes.Geometry.EvaluatedSegment.ToString() -> string
