@@ -5554,3 +5554,9 @@ override PowerSharp.Enhancements.EnhancementLimits.ToString() -> string!
 static PowerSharp.Enhancements.EnhancementLimits.Default.get -> PowerSharp.Enhancements.EnhancementLimits!
 static PowerSharp.Enhancements.EnhancementLimits.operator !=(PowerSharp.Enhancements.EnhancementLimits? left, PowerSharp.Enhancements.EnhancementLimits? right) -> bool
 static PowerSharp.Enhancements.EnhancementLimits.operator ==(PowerSharp.Enhancements.EnhancementLimits? left, PowerSharp.Enhancements.EnhancementLimits? right) -> bool
+PowerSharp.Security.ISecretProvider
+PowerSharp.Security.ISecretProvider.GetSecret(string! reference) -> PowerSharp.Security.SecretValue?
+PowerSharp.Security.SecretValue
+PowerSharp.Security.SecretValue.Dispose() -> void
+override PowerSharp.Security.SecretValue.ToString() -> string!
+static PowerSharp.Security.SecretValue.FromChars(System.ReadOnlySpan<char> value) -> PowerSharp.Security.SecretValue!
