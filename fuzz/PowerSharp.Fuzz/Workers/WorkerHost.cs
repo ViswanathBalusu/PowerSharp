@@ -82,6 +82,7 @@ public sealed class WorkerOptions
     private readonly string _registry = DefaultRegistry;
     private readonly TimeSpan _hangGrace = DefaultHangGrace;
     private readonly TimeSpan _startupTimeout = DefaultStartupTimeout;
+    private readonly WorkerLimits _limits = new();
 
     /// <summary>Gets the program that runs the workers, or <see langword="null"/> for <see cref="WorkerCommand.ForThisTool"/>.</summary>
     public WorkerCommand? Command { get; init; }
@@ -126,6 +127,20 @@ public sealed class WorkerOptions
 
     /// <summary>Gets the step of the watchdog, or <see langword="null"/> for its default of 20 milliseconds.</summary>
     public TimeSpan? PollInterval { get; init; }
+
+    /// <summary>
+    /// Gets the limits that the operating system enforces on every worker (FR-TST-501). There is no way to start a worker without them:
+    /// the default value gives the memory limit and processor-time limit that <see cref="WorkerLimits"/> describes.
+    /// </summary>
+    public WorkerLimits Limits
+    {
+        get => _limits;
+        init
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            _limits = value;
+        }
+    }
 }
 
 /// <summary>
@@ -162,6 +177,7 @@ public sealed class WorkerHost : IDisposable
     private readonly Oracle _oracle;
     private readonly WorkerOptions _options;
     private readonly WorkerCommand _command;
+    private readonly ResolvedWorkerLimits _limits;
     private readonly Watchdog _watchdog;
     private WorkerProcess? _worker;
     private bool _replacing;
@@ -185,6 +201,7 @@ public sealed class WorkerHost : IDisposable
         _oracle = new Oracle(oracle);
         _options = options ?? new WorkerOptions();
         _command = _options.Command ?? WorkerCommand.ForThisTool();
+        _limits = _options.Limits.Resolve(oracle);
         _watchdog = new Watchdog(DeadlineOf(oracle.TimeBudget, target.CheckDeterminism ? 2 : 1, _options.HangGrace), oracle.MemoryBudgetBytes, _options.PollInterval);
     }
 
@@ -197,6 +214,12 @@ public sealed class WorkerHost : IDisposable
     /// <summary>Gets the number of workers started to replace one that crashed or was killed.</summary>
     public int Restarts { get; private set; }
 
+    /// <summary>
+    /// Gets the number of workers that were replaced before they crashed because the processor time that they had used left too little of
+    /// the operating system's limit for another input (<see cref="WorkerLimits.CpuTime"/>).
+    /// </summary>
+    public int Recycles { get; private set; }
+
     /// <summary>Gets the process ID of the current worker, or <see langword="null"/> when none runs.</summary>
     public int? WorkerProcessId => _worker?.ProcessId;
 
@@ -207,6 +230,7 @@ public sealed class WorkerHost : IDisposable
     public FuzzExecution Run(ReadOnlySpan<byte> input)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+        RecycleWhenWorn();
         WorkerProcess worker = _worker ??= Start();
         worker.ResetError();
 
@@ -222,7 +246,7 @@ public sealed class WorkerHost : IDisposable
             }
             catch (InvalidDataException exception)
             {
-                (int code, string error) = Discard(kill: true);
+                (int code, string error, _) = Discard(kill: true);
                 var observation = new RunObservation { Fault = WorkerFault.Crash, StackTraceText = error, Elapsed = watch.Elapsed };
                 return Judge(observation, WorkerEvent.Ended, "w:protocol", FindingKind.WorkerCrash, string.Create(CultureInfo.InvariantCulture, $"The worker sent an invalid result frame (exit code {code}): {exception.Message}"));
             }
@@ -231,7 +255,20 @@ public sealed class WorkerHost : IDisposable
         if (watch.Verdict == WatchdogVerdict.Ended)
         {
             // A worker that broke the protocol may still run; one that ended gets the time to write its crash report and exit.
-            (int code, string error) = Discard(kill: worker.ProtocolBroken);
+            (int code, string error, bool limited) = Discard(kill: worker.ProtocolBroken);
+            if (limited)
+            {
+                // The operating system ended the worker at its limit: it is the processor-time limit, because memory past the limit is a
+                // failed allocation, not a termination.
+                // A worker that used its whole processor-time allowance has overrun the run's time budget however short the wall-clock time
+                // was (a limit below the budget, a machine that is busy), so the observation counts as at least over the budget.
+                TimeSpan elapsed = watch.Elapsed > _oracle.Options.TimeBudget ? watch.Elapsed : _oracle.Options.TimeBudget + TimeSpan.FromTicks(1);
+                var limit = new RunObservation { Elapsed = elapsed, MemoryBytes = watch.MemoryGrowth };
+                return Judge(limit, WorkerEvent.KilledByLimit, "w:os-limit", FindingKind.TimeBudgetExceeded, string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"The operating system ended the worker at its processor-time limit of {_limits.CpuTime.TotalSeconds:F3} s (exit code {code}); the budget of a run is {_oracle.Options.TimeBudget.TotalSeconds:F3} s."));
+            }
+
             WorkerFault fault = CrashReport.Classify(code, error);
             var observation = new RunObservation
             {
@@ -300,7 +337,7 @@ public sealed class WorkerHost : IDisposable
 
     private WorkerProcess Start()
     {
-        var worker = WorkerProcess.Start(_command, WorkerServer.Arguments(_name, _options.Registry, _oracle.Options));
+        var worker = WorkerProcess.Start(_command, WorkerServer.Arguments(_name, _options.Registry, _oracle.Options, Environment.ProcessId), _limits);
         bool started = false;
         try
         {
@@ -344,14 +381,29 @@ public sealed class WorkerHost : IDisposable
         }
     }
 
-    private (int ExitCode, string Error) Discard(bool kill)
+    /// <summary>
+    /// Replaces a worker that has run inputs and has used so much processor time that the next input, which the watchdog may let run for
+    /// its whole deadline, could meet the operating system's limit; a fresh worker always runs its first input.
+    /// </summary>
+    private void RecycleWhenWorn()
+    {
+        if (_worker is { InputsRun: > 0 } worker && worker.CpuTime + _watchdog.Deadline + _watchdog.Deadline > _limits.CpuTime)
+        {
+            _worker = null;
+            Recycles++;
+            worker.Dispose();
+        }
+    }
+
+    private (int ExitCode, string Error, bool LimitKill) Discard(bool kill)
     {
         WorkerProcess worker = _worker!;
         _worker = null;
         _replacing = true;
         try
         {
-            return worker.End(kill, s_endTimeout);
+            (int code, string error) = worker.End(kill, s_endTimeout);
+            return (code, error, worker.EndedAtLimit(code, _limits));
         }
         finally
         {
@@ -378,11 +430,13 @@ internal sealed class WorkerProcess : IWatchedWorker, IDisposable
     private readonly StringBuilder _error = new();
     private readonly Lock _errorLock = new();
     private readonly Thread _errorReader;
+    private readonly WindowsJobObject? _job;
     private bool _disposed;
 
-    private WorkerProcess(Process process)
+    private WorkerProcess(Process process, WindowsJobObject? job)
     {
         _process = process;
+        _job = job;
         _input = process.StandardInput.BaseStream;
         _output = process.StandardOutput.BaseStream;
         ProcessId = process.Id;
@@ -392,6 +446,25 @@ internal sealed class WorkerProcess : IWatchedWorker, IDisposable
 
     /// <summary>Gets the process ID.</summary>
     public int ProcessId { get; }
+
+    /// <summary>Gets the number of inputs sent to the worker.</summary>
+    public int InputsRun { get; private set; }
+
+    /// <summary>Gets the processor time the worker has used so far (user and kernel time), or zero when it has ended.</summary>
+    public TimeSpan CpuTime
+    {
+        get
+        {
+            try
+            {
+                return _process.TotalProcessorTime;
+            }
+            catch (Exception exception) when (exception is InvalidOperationException or ObjectDisposedException or Win32Exception or NotSupportedException)
+            {
+                return TimeSpan.Zero;
+            }
+        }
+    }
 
     /// <summary>Gets the memory after start-up, the baseline of the watchdog.</summary>
     public long BaselineMemory { get; private set; }
@@ -420,9 +493,10 @@ internal sealed class WorkerProcess : IWatchedWorker, IDisposable
     /// <summary>Starts a worker.</summary>
     /// <param name="command">The program.</param>
     /// <param name="arguments">The arguments of the <c>worker</c> command.</param>
+    /// <param name="limits">The limits that the operating system enforces on the process (FR-TST-501).</param>
     /// <returns>The worker.</returns>
-    /// <exception cref="InvalidOperationException">The process could not be started.</exception>
-    public static WorkerProcess Start(WorkerCommand command, IReadOnlyList<string> arguments)
+    /// <exception cref="InvalidOperationException">The process could not be started or could not be put under the limits.</exception>
+    public static WorkerProcess Start(WorkerCommand command, IReadOnlyList<string> arguments, ResolvedWorkerLimits limits)
     {
         var info = new ProcessStartInfo(command.FileName)
         {
@@ -440,14 +514,65 @@ internal sealed class WorkerProcess : IWatchedWorker, IDisposable
 
         // A crashing worker must not stop to write a dump: crashes are expected here, and the finding keeps the input instead.
         info.Environment["DOTNET_DbgEnableMiniDump"] = "0";
+        limits.Wrap(info);
+        Process process;
         try
         {
-            return new WorkerProcess(Process.Start(info) ?? throw new InvalidOperationException($"The worker '{command.FileName}' did not start."));
+            process = Process.Start(info) ?? throw new InvalidOperationException($"The worker '{command.FileName}' did not start.");
         }
         catch (Win32Exception exception)
         {
             throw new InvalidOperationException($"The worker '{command.FileName}' could not be started: {exception.Message}", exception);
         }
+
+        WindowsJobObject? job = null;
+        try
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                job = WindowsJobObject.Create(process.Handle, limits.MemoryBytes, limits.CpuTime);
+            }
+
+            return new WorkerProcess(process, job);
+        }
+        catch
+        {
+            // A worker that the operating system cannot limit must not run: FR-TST-501 has no unlimited mode.
+            job?.Dispose();
+            try
+            {
+                process.Kill(entireProcessTree: true);
+            }
+            catch (Exception exception) when (exception is InvalidOperationException or Win32Exception or NotSupportedException)
+            {
+                // It has ended already.
+            }
+
+            process.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Decides whether the operating system ended the worker at its processor-time limit. Called after the worker has ended and before
+    /// <see cref="Dispose"/>.
+    /// </summary>
+    /// <param name="exitCode">The exit code of the worker.</param>
+    /// <param name="limits">The limits of the worker.</param>
+    /// <returns><see langword="true"/> when the operating system ended the worker for the time it used.</returns>
+    public bool EndedAtLimit(int exitCode, ResolvedWorkerLimits limits)
+    {
+        if (_job is not null)
+        {
+            return _job.TerminatedByLimit;
+        }
+
+        // On Unix the kernel signals SIGXCPU at the soft limit and SIGKILL at the hard one, both set by ulimit; the shell reports a signal
+        // as 128 plus its number. A process killed from outside (the watchdog) is never asked here: it has its own verdict.
+        const int SigXcpu = 24;
+        const int SigKill = 9;
+        return !OperatingSystem.IsWindows()
+            && (exitCode == 128 + SigXcpu || (exitCode == 128 + SigKill && CpuTime >= limits.CpuTime - TimeSpan.FromSeconds(1)));
     }
 
     /// <summary>Records the memory now as the baseline.</summary>
@@ -470,6 +595,7 @@ internal sealed class WorkerProcess : IWatchedWorker, IDisposable
     /// <returns><see langword="false"/> when the worker's input pipe is closed: the worker has ended.</returns>
     public bool TrySend(ReadOnlySpan<byte> input)
     {
+        InputsRun++;
         try
         {
             WorkerProtocol.WriteFrame(_input, input);
@@ -559,6 +685,7 @@ internal sealed class WorkerProcess : IWatchedWorker, IDisposable
 
         _ = _errorReader.Join(s_stopTimeout);
         _process.Dispose();
+        _job?.Dispose();
     }
 
     private void ReadError()

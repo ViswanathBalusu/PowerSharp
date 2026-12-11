@@ -59,6 +59,10 @@ public sealed class ProgramTests
     [DataRow("run")]
     [DataRow("run", "--target", "markdown")]
     [DataRow("list", "extra")]
+    [DataRow("minimize")]
+    [DataRow("minimize", "no-such-findings-folder-for-the-test")]
+    [DataRow("smoke", "--budget", "0")]
+    [DataRow("smoke", "--minimize-seconds", "-1")]
     public void BadArguments_AreUsageErrors(params string[] args)
     {
         (int exitCode, _, string error) = Invoke(TargetRegistry.CreateDefault(), args);
@@ -110,4 +114,57 @@ public sealed class ProgramTests
         Assert.AreEqual(Program.DefaultSeed, metadata.Seed);
         Assert.AreEqual(Engine.EngineName, metadata.Engine);
     }
-}
+
+    [TestMethod]
+    [Requirement("FR-TST-214")]
+    public void Smoke_MinimizeOption_StoresTheMinimizedInput_AndAnotherRunStoresNothingNew()
+    {
+        using var temp = new TestTempDirectory();
+        TargetRegistry registry = new TargetRegistry().Register(new PlantedBugTarget());
+
+        (int exitCode, string output, _) = Invoke(registry, "smoke", "--inputs", "2000", "--findings", temp.Path, "--minimize");
+
+        Assert.AreEqual(Program.FindingsFound, exitCode, output);
+        Assert.Contains("    minimized ", output);
+        string folder = Directory.GetDirectories(Path.Combine(temp.Path, "planted-bug")).Single();
+        CollectionAssert.AreEqual("BUG"u8.ToArray(), File.ReadAllBytes(Path.Combine(folder, FindingLayout.MinimizedFileName)));
+        Assert.IsGreaterThan(3, new FileInfo(Path.Combine(folder, FindingLayout.InputFileName)).Length);
+
+        (_, string again, _) = Invoke(registry, "smoke", "--inputs", "2000", "--findings", temp.Path, "--minimize");
+
+        Assert.IsTrue(again.Contains("already stored in", StringComparison.Ordinal) || again.Contains("merged into", StringComparison.Ordinal), again);
+        Assert.HasCount(1, Directory.GetDirectories(Path.Combine(temp.Path, "planted-bug")));
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-214")]
+    public void Minimize_StoredFindings_GetAMinimizedInputOnce()
+    {
+        using var temp = new TestTempDirectory();
+        TargetRegistry registry = new TargetRegistry().Register(new PlantedBugTarget());
+        _ = Invoke(registry, "smoke", "--inputs", "2000", "--findings", temp.Path);
+        string folder = Directory.GetDirectories(Path.Combine(temp.Path, "planted-bug")).Single();
+        Assert.IsFalse(File.Exists(Path.Combine(folder, FindingLayout.MinimizedFileName)));
+
+        (int exitCode, string output, string error) = Invoke(registry, "minimize", temp.Path, "--budget", "500");
+
+        Assert.AreEqual(Program.Success, exitCode, error + output);
+        Assert.Contains("1 findings minimized.", output);
+        CollectionAssert.AreEqual("BUG"u8.ToArray(), File.ReadAllBytes(Path.Combine(folder, FindingLayout.MinimizedFileName)));
+
+        (_, string second, _) = Invoke(registry, "minimize", temp.Path);
+
+        Assert.Contains("0 findings minimized.", second);
+    }
+
+    [TestMethod]
+    public void Minimize_FindingOfAnUnregisteredTarget_IsSkipped()
+    {
+        using var temp = new TestTempDirectory();
+        _ = Invoke(new TargetRegistry().Register(new PlantedBugTarget()), "smoke", "--inputs", "2000", "--findings", temp.Path);
+
+        (int exitCode, string output, _) = Invoke(new TargetRegistry(), "minimize", temp.Path);
+
+        Assert.AreEqual(Program.Success, exitCode);
+        Assert.Contains("skipped, the target is not registered", output);
+    }}

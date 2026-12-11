@@ -1,6 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.CompilerServices;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 
 namespace PowerSharp.Fuzz.Workers;
@@ -31,6 +35,15 @@ internal enum PlantedFault
 
     /// <summary>Unbounded recursion: a stack overflow, which no handler can catch.</summary>
     Recurse,
+
+    /// <summary>A run that loops without ever waiting: it uses processor time until something ends it (T36.06.09).</summary>
+    Spin,
+
+    /// <summary>No fault: for every input, with or without the trigger, the run reports whether its limits equal <c>ResourceLimits.Untrusted</c> (T36.06.09).</summary>
+    ReportLimits,
+
+    /// <summary>A run that starts a process of its own and reports how it ended: a worker under the active-process limit of a job object cannot (T36.06.09).</summary>
+    SpawnProcess,
 }
 
 /// <summary>
@@ -58,6 +71,9 @@ internal static class SelfTestTargets
             PlantedFault.Hang => "self-test.hang",
             PlantedFault.Allocate => "self-test.allocate",
             PlantedFault.Recurse => "self-test.recurse",
+            PlantedFault.Spin => "self-test.spin",
+            PlantedFault.ReportLimits => "self-test.limits",
+            PlantedFault.SpawnProcess => "self-test.spawn",
             _ => throw new ArgumentOutOfRangeException(nameof(fault), fault, null),
         };
     }
@@ -82,6 +98,12 @@ internal sealed class PlantedFaultTarget(PlantedFault fault) : IFuzzTarget
 {
     /// <summary>The most memory the allocation fault takes when no watchdog stops it: it then returns, and the worker's oracle reports the allocation.</summary>
     public const long AllocationCapBytes = 1L << 30;
+
+    /// <summary>The outcome of the limits target when its scope carries <c>ResourceLimits.Untrusted</c>.</summary>
+    public const string LimitsAreUntrusted = "limits:untrusted";
+
+    /// <summary>The outcome of the limits target when its scope carries other limits.</summary>
+    public const string LimitsAreNotUntrusted = "limits:other";
 
     private const int ChunkBytes = 4 << 20;
     private const int PageBytes = 4096;
@@ -108,6 +130,16 @@ internal sealed class PlantedFaultTarget(PlantedFault fault) : IFuzzTarget
     /// <inheritdoc/>
     public FuzzRunResult Run(ReadOnlySpan<byte> input, OperationScope scope)
     {
+        if (fault == PlantedFault.ReportLimits)
+        {
+            return new FuzzRunResult(input.Length, scope.Limits.Equals(ResourceLimits.Untrusted) ? LimitsAreUntrusted : LimitsAreNotUntrusted);
+        }
+
+        if (fault == PlantedFault.SpawnProcess && input.IndexOf(SelfTestTargets.Trigger) >= 0)
+        {
+            return new FuzzRunResult(input.Length, SpawnProcess());
+        }
+
         if (input.IndexOf(SelfTestTargets.Trigger) >= 0)
         {
             Fire(fault);
@@ -142,8 +174,49 @@ internal sealed class PlantedFaultTarget(PlantedFault fault) : IFuzzTarget
             case PlantedFault.Recurse:
                 _ = Recurse(0);
                 break;
+            case PlantedFault.Spin:
+                Spin();
+                break;
             default:
                 break;
+        }
+    }
+
+    private static string SpawnProcess()
+    {
+        // A shell that ends at once with exit code 0 when it is allowed to run.
+        try
+        {
+            var info = new ProcessStartInfo(OperatingSystem.IsWindows() ? "cmd.exe" : "/bin/sh", OperatingSystem.IsWindows() ? "/c exit 0" : "-c \"exit 0\"") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+            using var child = Process.Start(info);
+            if (child is null)
+            {
+                return "spawn:none";
+            }
+
+            _ = child.StandardOutput.ReadToEnd();
+            if (!child.WaitForExit(TimeSpan.FromSeconds(30)))
+            {
+                child.Kill();
+                return "spawn:timeout";
+            }
+
+            return string.Create(CultureInfo.InvariantCulture, $"spawn:exit={child.ExitCode}");
+        }
+        catch (Exception exception) when (exception is Win32Exception or InvalidOperationException or IOException)
+        {
+            return "spawn:failed";
+        }
+    }
+
+    private static void Spin()
+    {
+        // Volatile access keeps the loop from being removed; the loop never waits, so it uses a processor for as long as it runs.
+        long counter = 0;
+        while (true)
+        {
+            _ = Volatile.Read(ref counter);
+            Volatile.Write(ref counter, counter + 1);
         }
     }
 

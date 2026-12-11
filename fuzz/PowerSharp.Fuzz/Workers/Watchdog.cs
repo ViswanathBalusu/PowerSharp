@@ -18,6 +18,9 @@ public enum WorkerEvent
 
     /// <summary>The watchdog killed the worker because its memory grew past the budget.</summary>
     KilledForMemory,
+
+    /// <summary>The operating system ended the worker because it used up the processor time that <see cref="WorkerLimits.CpuTime"/> allows (FR-TST-501).</summary>
+    KilledByLimit,
 }
 
 /// <summary>The watchdog's decision for one input.</summary>

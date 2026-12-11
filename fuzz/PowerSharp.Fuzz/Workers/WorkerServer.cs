@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 
 namespace PowerSharp.Fuzz.Workers;
@@ -11,9 +13,11 @@ namespace PowerSharp.Fuzz.Workers;
 /// frame, until the parent closes its input.
 /// </summary>
 /// <remarks>
-/// Command line: <c>worker &lt;target&gt; [--registry default|self-test] [--time-budget-ticks &lt;n&gt;] [--memory-budget &lt;bytes&gt;]</c>. The
-/// budgets are those of the parent's <see cref="OracleOptions"/>, so a run that returns late or allocates too much is judged here exactly as
-/// it is in process; a run that never returns is the parent's watchdog's business.
+/// Command line: <c>worker &lt;target&gt; [--registry default|self-test] [--time-budget-ticks &lt;n&gt;] [--memory-budget &lt;bytes&gt;]
+/// [--parent-pid &lt;id&gt;]</c>. The budgets are those of the parent's <see cref="OracleOptions"/>, so a run that returns late or allocates too
+/// much is judged here exactly as it is in process; a run that never returns is the parent's watchdog's business. With <c>--parent-pid</c>
+/// the worker ends as soon as that process is gone, also while it runs an input: a worker must not outlive a fuzz tool that was killed
+/// (FR-TST-501; on Windows the job object does the same from outside, this is the way on Unix).
 /// </remarks>
 internal static class WorkerServer
 {
@@ -28,6 +32,9 @@ internal static class WorkerServer
 
     /// <summary>Exit code when the input stream broke inside a frame or carried an invalid frame.</summary>
     public const int ProtocolError = 3;
+
+    /// <summary>Exit code of a worker that ended because its parent process was gone.</summary>
+    public const int ParentGone = 4;
 
     /// <summary>Creates the registry that a worker loads its target from.</summary>
     /// <param name="name"><see cref="WorkerOptions.DefaultRegistry"/> or <see cref="WorkerOptions.SelfTestRegistry"/>.</param>
@@ -46,10 +53,11 @@ internal static class WorkerServer
     /// <param name="target">The target name.</param>
     /// <param name="registry">The registry name.</param>
     /// <param name="oracle">The budgets.</param>
+    /// <param name="parentProcessId">The process that the worker watches and ends with, or <see langword="null"/> for none.</param>
     /// <returns>The arguments, starting with <see cref="Command"/>.</returns>
-    public static string[] Arguments(string target, string registry, OracleOptions oracle)
+    public static string[] Arguments(string target, string registry, OracleOptions oracle, int? parentProcessId = null)
     {
-        return
+        string[] arguments =
         [
             Command,
             target,
@@ -60,6 +68,7 @@ internal static class WorkerServer
             "--memory-budget",
             oracle.MemoryBudgetBytes.ToString(CultureInfo.InvariantCulture),
         ];
+        return parentProcessId is { } parent ? [.. arguments, "--parent-pid", parent.ToString(CultureInfo.InvariantCulture)] : arguments;
     }
 
     /// <summary>Runs the worker loop.</summary>
@@ -83,6 +92,7 @@ internal static class WorkerServer
         string registryName = WorkerOptions.DefaultRegistry;
         TimeSpan timeBudget = OracleOptions.DefaultTimeBudget;
         long memoryBudget = OracleOptions.DefaultMemoryBudgetBytes;
+        int? parentId = null;
         for (int i = 2; i < args.Count; i += 2)
         {
             if (i + 1 >= args.Count)
@@ -105,6 +115,10 @@ internal static class WorkerServer
                 case "--memory-budget":
                     valid = long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out memoryBudget) && memoryBudget > 0;
                     break;
+                case "--parent-pid":
+                    valid = int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int parent) && parent > 0;
+                    parentId = parent;
+                    break;
                 default:
                     return Fail(error, $"unknown worker option '{args[i]}'.");
             }
@@ -126,6 +140,11 @@ internal static class WorkerServer
         }
 
         var oracle = new Oracle(new OracleOptions { TimeBudget = timeBudget, MemoryBudgetBytes = memoryBudget });
+        if (parentId is { } parentProcess)
+        {
+            WatchParent(parentProcess);
+        }
+
         WorkerProtocol.WriteFrame(output, WorkerProtocol.EncodeReady(target.Name, Environment.ProcessId));
         while (true)
         {
@@ -148,6 +167,39 @@ internal static class WorkerServer
             FuzzExecution execution = Engine.RunInput(target, request, oracle);
             WorkerProtocol.WriteFrame(output, WorkerProtocol.EncodeExecution(execution));
         }
+    }
+
+    /// <summary>Ends this process when the parent process ends, whatever this process is doing.</summary>
+    private static void WatchParent(int processId)
+    {
+        Process? parent = null;
+        try
+        {
+            parent = Process.GetProcessById(processId);
+        }
+        catch (ArgumentException)
+        {
+            // The parent has already ended.
+        }
+
+        var watcher = new Thread(() =>
+        {
+            try
+            {
+                parent?.WaitForExit();
+            }
+            catch (Exception exception) when (exception is InvalidOperationException or Win32Exception or NotSupportedException)
+            {
+                // The parent cannot be waited for any longer; it is gone or its state is unreadable, and either way this worker is orphaned.
+            }
+
+            Environment.Exit(ParentGone);
+        })
+        {
+            IsBackground = true,
+            Name = "PowerSharp.Fuzz parent watch",
+        };
+        watcher.Start();
     }
 
     private static int Fail(TextWriter error, string message)
