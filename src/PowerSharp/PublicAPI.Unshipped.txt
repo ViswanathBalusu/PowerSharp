@@ -4840,3 +4840,69 @@ override PowerSharp.Equations.MathSubSuperscript.Clone() -> PowerSharp.Equations
 override PowerSharp.Equations.MathSubscript.Clone() -> PowerSharp.Equations.MathSubscript!
 override PowerSharp.Equations.MathSuperscript.Clone() -> PowerSharp.Equations.MathSuperscript!
 override PowerSharp.Equations.MathUpperLimit.Clone() -> PowerSharp.Equations.MathUpperLimit!
+PowerSharp.Agent.Refs.IRefStepResolver.TryGetStep(object! parent, object! node, out PowerSharp.Agent.Refs.RefStep refStep) -> bool
+PowerSharp.Agent.Refs.RefAliasResult
+PowerSharp.Agent.Refs.RefAliasResult.Equals(PowerSharp.Agent.Refs.RefAliasResult other) -> bool
+PowerSharp.Agent.Refs.RefAliasResult.Error.get -> PowerSharp.Agent.Refs.RefError?
+PowerSharp.Agent.Refs.RefAliasResult.Message.get -> string?
+PowerSharp.Agent.Refs.RefAliasResult.Ref.get -> PowerSharp.Agent.Refs.ElementRef?
+PowerSharp.Agent.Refs.RefAliasResult.RefAliasResult() -> void
+PowerSharp.Agent.Refs.RefAliasResult.Succeeded.get -> bool
+PowerSharp.Agent.Refs.RefAliasResult.SyntaxError.get -> PowerSharp.Agent.Refs.RefSyntaxError?
+PowerSharp.Agent.Refs.RefAliases
+PowerSharp.Agent.Refs.RefError.ValidLength.get -> int?
+PowerSharp.Agent.Refs.RefErrorReason.Ambiguous = 4 -> PowerSharp.Agent.Refs.RefErrorReason
+PowerSharp.Agent.Refs.RefErrorReason.InvalidRange = 5 -> PowerSharp.Agent.Refs.RefErrorReason
+PowerSharp.Agent.Refs.RefResolver.Of(object! node) -> PowerSharp.Agent.Refs.ElementRef!
+PowerSharp.Agent.Refs.RefResolver.TryOf(object? node, out PowerSharp.Agent.Refs.ElementRef? reference) -> bool
+PowerSharp.Agent.Refs.TextRange
+PowerSharp.Agent.Refs.TextRange.Body.get -> PowerSharp.RichText.TextBody?
+PowerSharp.Agent.Refs.TextRange.End.get -> int
+PowerSharp.Agent.Refs.TextRange.EndParagraphIndex.get -> int
+PowerSharp.Agent.Refs.TextRange.EndParagraphOffset.get -> int
+PowerSharp.Agent.Refs.TextRange.IsEmpty.get -> bool
+PowerSharp.Agent.Refs.TextRange.Length.get -> int
+PowerSharp.Agent.Refs.TextRange.Paragraph.get -> PowerSharp.RichText.Paragraph?
+PowerSharp.Agent.Refs.TextRange.Range.get -> PowerSharp.Agent.Refs.RefRange
+PowerSharp.Agent.Refs.TextRange.Segments.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Refs.TextRangeSegment>!
+PowerSharp.Agent.Refs.TextRange.Start.get -> int
+PowerSharp.Agent.Refs.TextRange.StartParagraphIndex.get -> int
+PowerSharp.Agent.Refs.TextRange.StartParagraphOffset.get -> int
+PowerSharp.Agent.Refs.TextRange.TextLength.get -> int
+PowerSharp.Agent.Refs.TextRange.ToRef() -> PowerSharp.Agent.Refs.ElementRef!
+PowerSharp.Agent.Refs.TextRange.ToRef(PowerSharp.Agent.Refs.RefResolver! resolver) -> PowerSharp.Agent.Refs.ElementRef!
+PowerSharp.Agent.Refs.TextRangeSegment
+PowerSharp.Agent.Refs.TextRangeSegment.Equals(PowerSharp.Agent.Refs.TextRangeSegment other) -> bool
+PowerSharp.Agent.Refs.TextRangeSegment.IsParagraphBreak.get -> bool
+PowerSharp.Agent.Refs.TextRangeSegment.IsWholeItem.get -> bool
+PowerSharp.Agent.Refs.TextRangeSegment.Item.get -> PowerSharp.RichText.InlineItem?
+PowerSharp.Agent.Refs.TextRangeSegment.ItemEnd.get -> int
+PowerSharp.Agent.Refs.TextRangeSegment.ItemIndex.get -> int
+PowerSharp.Agent.Refs.TextRangeSegment.ItemStart.get -> int
+PowerSharp.Agent.Refs.TextRangeSegment.Length.get -> int
+PowerSharp.Agent.Refs.TextRangeSegment.Paragraph.get -> PowerSharp.RichText.Paragraph!
+PowerSharp.Agent.Refs.TextRangeSegment.ParagraphIndex.get -> int
+PowerSharp.Agent.Refs.TextRangeSegment.ParagraphStart.get -> int
+PowerSharp.Agent.Refs.TextRangeSegment.TextRangeSegment() -> void
+override PowerSharp.Agent.Refs.RefAliasResult.Equals(object? obj) -> bool
+override PowerSharp.Agent.Refs.RefAliasResult.GetHashCode() -> int
+override PowerSharp.Agent.Refs.RefAliasResult.ToString() -> string!
+override PowerSharp.Agent.Refs.TextRange.ToString() -> string!
+override PowerSharp.Agent.Refs.TextRangeSegment.Equals(object? obj) -> bool
+override PowerSharp.Agent.Refs.TextRangeSegment.GetHashCode() -> int
+override PowerSharp.Agent.Refs.TextRangeSegment.ToString() -> string!
+static PowerSharp.Agent.Refs.ElementRef.Of(object! node) -> PowerSharp.Agent.Refs.ElementRef!
+static PowerSharp.Agent.Refs.ElementRef.TryOf(object? node, out PowerSharp.Agent.Refs.ElementRef? reference) -> bool
+static PowerSharp.Agent.Refs.RefAliasResult.operator !=(PowerSharp.Agent.Refs.RefAliasResult left, PowerSharp.Agent.Refs.RefAliasResult right) -> bool
+static PowerSharp.Agent.Refs.RefAliasResult.operator ==(PowerSharp.Agent.Refs.RefAliasResult left, PowerSharp.Agent.Refs.RefAliasResult right) -> bool
+static PowerSharp.Agent.Refs.RefAliases.Normalize(PowerSharp.Presentation! presentation, System.ReadOnlySpan<char> text) -> PowerSharp.Agent.Refs.RefAliasResult
+static PowerSharp.Agent.Refs.RefAliases.Normalize(PowerSharp.Presentation! presentation, string! text) -> PowerSharp.Agent.Refs.RefAliasResult
+static PowerSharp.Agent.Refs.RefAliases.TryNormalize(PowerSharp.Presentation! presentation, string? text, out PowerSharp.Agent.Refs.ElementRef? reference) -> bool
+static PowerSharp.Agent.Refs.TextRange.Create(PowerSharp.RichText.Paragraph! paragraph) -> PowerSharp.Agent.Refs.TextRange!
+static PowerSharp.Agent.Refs.TextRange.Create(PowerSharp.RichText.Paragraph! paragraph, PowerSharp.Agent.Refs.RefRange range) -> PowerSharp.Agent.Refs.TextRange!
+static PowerSharp.Agent.Refs.TextRange.Create(PowerSharp.RichText.TextBody! body) -> PowerSharp.Agent.Refs.TextRange!
+static PowerSharp.Agent.Refs.TextRange.Create(PowerSharp.RichText.TextBody! body, PowerSharp.Agent.Refs.RefRange range) -> PowerSharp.Agent.Refs.TextRange!
+static PowerSharp.Agent.Refs.TextRange.TryResolve(PowerSharp.Agent.Refs.RefResolver! resolver, PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out PowerSharp.Agent.Refs.TextRange? range, out PowerSharp.Agent.Refs.RefError? error) -> bool
+static PowerSharp.Agent.Refs.TextRange.TryResolve(PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out PowerSharp.Agent.Refs.TextRange? range, out PowerSharp.Agent.Refs.RefError? error) -> bool
+static PowerSharp.Agent.Refs.TextRangeSegment.operator !=(PowerSharp.Agent.Refs.TextRangeSegment left, PowerSharp.Agent.Refs.TextRangeSegment right) -> bool
+static PowerSharp.Agent.Refs.TextRangeSegment.operator ==(PowerSharp.Agent.Refs.TextRangeSegment left, PowerSharp.Agent.Refs.TextRangeSegment right) -> bool

@@ -67,6 +67,21 @@ internal static class CoreStepResolvers
                 ? RefStepResult.Found(shape)
                 : RefStepResult.Failed(RefErrorReason.NotFound, "The page has no shape with ID " + Number(refStep.Id) + ".");
         }
+
+        public bool TryGetStep(object parent, object node, out RefStep refStep)
+        {
+            // The shape belongs to the tree of the page (the caller walks up from the shape) and its ID finds it: the tree that
+            // issued the ID is the page's, or, for an ID that was read from a file, a lookup confirms it.
+            if (parent is SlideBase page && node is Shape shape && shape.Id != 0
+                && (ReferenceEquals(shape.IdTree, page.Shapes) || ReferenceEquals(page.Shapes.FindById(shape.Id), shape)))
+            {
+                refStep = RefStep.Shape(shape.Id);
+                return true;
+            }
+
+            refStep = default;
+            return false;
+        }
     }
 
     /// <summary><c>text</c> under a node that can hold a text body (a text shape, later a table cell): the <see cref="TextBody"/>.</summary>
@@ -84,6 +99,18 @@ internal static class CoreStepResolvers
             return owner.TextBody is { } body
                 ? RefStepResult.Found(body)
                 : RefStepResult.Failed(RefErrorReason.NotFound, "The " + parent.GetType().Name + " has no text body.");
+        }
+
+        public bool TryGetStep(object parent, object node, out RefStep refStep)
+        {
+            if (parent is ITextBodyOwner owner && node is TextBody body && ReferenceEquals(owner.TextBody, body))
+            {
+                refStep = RefStep.Text;
+                return true;
+            }
+
+            refStep = default;
+            return false;
         }
     }
 
@@ -103,6 +130,25 @@ internal static class CoreStepResolvers
             return refStep.Index < paragraphs.Count
                 ? RefStepResult.Found(paragraphs[refStep.Index])
                 : RefStepResult.Failed(RefErrorReason.IndexOutOfRange, "The text body has " + Count(paragraphs.Count, "paragraph", "paragraphs"));
+        }
+
+        public bool TryGetStep(object parent, object node, out RefStep refStep)
+        {
+            if (parent is TextBody body && node is Paragraph paragraph)
+            {
+                IReadOnlyList<Paragraph> paragraphs = body.Paragraphs;
+                for (int i = 0; i < paragraphs.Count; i++)
+                {
+                    if (ReferenceEquals(paragraphs[i], paragraph))
+                    {
+                        refStep = RefStep.Paragraph(i);
+                        return true;
+                    }
+                }
+            }
+
+            refStep = default;
+            return false;
         }
     }
 
@@ -124,6 +170,26 @@ internal static class CoreStepResolvers
                 : RefStepResult.Failed(
                     RefErrorReason.IndexOutOfRange,
                     "The paragraph has " + Count(items.Count, "inline item (run, break, field or math)", "inline items (runs, breaks, fields and math)"));
+        }
+
+        // A math item is addressed as math:<k>, which does not move when runs are inserted; every other item as run:<j>.
+        public bool TryGetStep(object parent, object node, out RefStep refStep)
+        {
+            if (parent is Paragraph paragraph && node is InlineItem and not MathItem)
+            {
+                IReadOnlyList<InlineItem> items = paragraph.Items;
+                for (int i = 0; i < items.Count; i++)
+                {
+                    if (ReferenceEquals(items[i], node))
+                    {
+                        refStep = RefStep.Run(i);
+                        return true;
+                    }
+                }
+            }
+
+            refStep = default;
+            return false;
         }
     }
 
@@ -155,6 +221,30 @@ internal static class CoreStepResolvers
 
             return RefStepResult.Failed(RefErrorReason.IndexOutOfRange, "The paragraph has " + Count(seen, "math item", "math items"));
         }
+
+        public bool TryGetStep(object parent, object node, out RefStep refStep)
+        {
+            if (parent is Paragraph paragraph && node is MathItem)
+            {
+                int seen = 0;
+                foreach (InlineItem item in paragraph.Items)
+                {
+                    if (ReferenceEquals(item, node))
+                    {
+                        refStep = RefStep.WithIndex(RefStepKind.Math, seen);
+                        return true;
+                    }
+
+                    if (item is MathItem)
+                    {
+                        seen++;
+                    }
+                }
+            }
+
+            refStep = default;
+            return false;
+        }
     }
 
     /// <summary><c>comment:&lt;RefNumber&gt;</c> under a slide: the comment or reply of the slide with that <see cref="Comment.RefNumber"/>.</summary>
@@ -182,6 +272,18 @@ internal static class CoreStepResolvers
 
             return RefStepResult.Failed(RefErrorReason.NotFound, "The slide has no comment with number " + Number(refStep.Id) + ".");
         }
+
+        public bool TryGetStep(object parent, object node, out RefStep refStep)
+        {
+            if (parent is Slide slide && node is Comment comment && comment.RefNumber > 0 && ReferenceEquals(comment.Slide, slide))
+            {
+                refStep = RefStep.WithId(RefStepKind.Comment, (uint)comment.RefNumber);
+                return true;
+            }
+
+            refStep = default;
+            return false;
+        }
     }
 
     /// <summary><c>timing</c> under a slide, layout or master: its <see cref="SlideTiming"/>.</summary>
@@ -207,6 +309,25 @@ internal static class CoreStepResolvers
                 ? RefStepResult.Found(timing)
                 : RefStepResult.Failed(RefErrorReason.NotFound, "The " + parent.GetType().Name + " has no animation timing.");
         }
+
+        public bool TryGetStep(object parent, object node, out RefStep refStep)
+        {
+            SlideTiming? timing = parent switch
+            {
+                Slide slide => slide.Timing,
+                SlideLayout layout => layout.Timing,
+                SlideMaster master => master.Timing,
+                _ => null,
+            };
+            if (timing is not null && ReferenceEquals(timing, node))
+            {
+                refStep = RefStep.Create(RefStepKind.Timing);
+                return true;
+            }
+
+            refStep = default;
+            return false;
+        }
     }
 
     /// <summary><c>node:&lt;p:cTn@id&gt;</c> under <c>timing</c>: the <see cref="TimeNode"/> with that ID.</summary>
@@ -228,6 +349,19 @@ internal static class CoreStepResolvers
                 && timing.FindNode(id) is { } node
                 ? RefStepResult.Found(node)
                 : RefStepResult.Failed(RefErrorReason.NotFound, "The timing has no time node with ID " + key + ".");
+        }
+
+        public bool TryGetStep(object parent, object node, out RefStep refStep)
+        {
+            if (parent is SlideTiming timing && node is TimeNode timeNode && timeNode.Timing.HasId
+                && ReferenceEquals(timing.FindNode(timeNode.Timing.Id), timeNode))
+            {
+                refStep = RefStep.WithKey(RefStepKind.Node, Number(timeNode.Timing.Id));
+                return true;
+            }
+
+            refStep = default;
+            return false;
         }
     }
 }

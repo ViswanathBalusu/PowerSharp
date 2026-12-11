@@ -40,6 +40,9 @@ public sealed class RefResolver
     // Indexed by RefStepKind up to the largest registered kind; an empty array for a kind without resolver.
     private readonly IRefStepResolver[][] _byKind;
 
+    // Every registered resolver in registration order, for the inverse direction (Of).
+    private readonly IRefStepResolver[] _registered;
+
     /// <summary>Creates a resolver with exactly the given step resolvers.</summary>
     /// <param name="stepResolvers">
     /// The step resolvers, tried in this order for steps of their kind. To extend the core set, pass
@@ -83,7 +86,8 @@ public sealed class RefResolver
             _byKind[i] = byKind[i]?.ToArray() ?? [];
         }
 
-        StepResolvers = new ReadOnlyCollection<IRefStepResolver>(all.ToArray());
+        _registered = all.ToArray();
+        StepResolvers = new ReadOnlyCollection<IRefStepResolver>(_registered);
     }
 
     /// <summary>Gets the resolver with the core step resolvers, which <see cref="ElementRef.Resolve(Presentation)"/> uses.</summary>
@@ -91,6 +95,42 @@ public sealed class RefResolver
 
     /// <summary>Gets the registered step resolvers in registration order.</summary>
     public IReadOnlyList<IRefStepResolver> StepResolvers { get; }
+
+    /// <summary>Gets the registered resolvers without a wrapper; callers must not change the array.</summary>
+    internal IRefStepResolver[] Registered => _registered;
+
+    /// <summary>
+    /// Returns the canonical ref of a model node, the inverse of <see cref="Resolve(Presentation, ElementRef)"/>: resolving the ref
+    /// against the node's presentation returns the same node (spec 38 FR-AIX-100). The steps come from the registered resolvers'
+    /// <see cref="IRefStepResolver.TryGetStep(object, object, out RefStep)"/>.
+    /// </summary>
+    /// <param name="node">The presentation, a page or a node inside a page.</param>
+    /// <returns>The ref: <c>deck</c> for the presentation, otherwise a scope and the steps that lead to the node.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// The node is not addressable: it is detached, its page is not part of the presentation, it is not a model node, or no registered
+    /// resolver addresses it. The message names the type, never document text.
+    /// </exception>
+    public ElementRef Of(object node)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        return TryOf(node, out ElementRef? reference, out string? problem) ? reference : throw new ArgumentException(problem, nameof(node));
+    }
+
+    /// <summary>Tries to create the canonical ref of a model node (see <see cref="Of(object)"/>).</summary>
+    /// <param name="node">The node, or <see langword="null"/>.</param>
+    /// <param name="reference">The ref, or <see langword="null"/> when the node is <see langword="null"/> or not addressable.</param>
+    /// <returns><see langword="true"/> when the node has a canonical ref.</returns>
+    public bool TryOf(object? node, [NotNullWhen(true)] out ElementRef? reference)
+    {
+        if (node is null)
+        {
+            reference = null;
+            return false;
+        }
+
+        return TryOf(node, out reference, out _);
+    }
 
     /// <summary>Resolves a ref against a presentation.</summary>
     /// <param name="presentation">The presentation.</param>
@@ -172,6 +212,11 @@ public sealed class RefResolver
 
         node = current;
         return true;
+    }
+
+    private bool TryOf(object node, [NotNullWhen(true)] out ElementRef? reference, [NotNullWhen(false)] out string? problem)
+    {
+        return ElementRefFactory.TryCreate(this, node, out reference, out problem);
     }
 
     private static object? ResolveScope(Presentation presentation, ElementRef reference, out RefError? error)

@@ -21,7 +21,7 @@ namespace PowerSharp.Agent.Refs;
 /// canonical form only (case-sensitive names, numbers without leading zeros, lowercase image hashes, no whitespace) and report the position of
 /// the first error. <see cref="ToString"/> returns the canonical form, so <c>Parse(r.ToString()) == r</c> for every ref and
 /// <c>Parse(s).ToString() == s</c> for every accepted text. Input aliases such as <c>slide#3</c> are rewritten to canonical refs before
-/// this parser sees them (T38.01.03).
+/// this parser sees them (<see cref="RefAliases"/>, T38.01.03).
 /// </para>
 /// <para>
 /// A ref is immutable and compares by value: two refs are equal when their canonical texts are equal (ordinal). In JSON it is its canonical
@@ -152,6 +152,35 @@ public sealed class ElementRef : IEquatable<ElementRef>
     public static bool TryParse(ReadOnlySpan<char> text, [NotNullWhen(true)] out ElementRef? result, [NotNullWhen(false)] out RefSyntaxError? error)
     {
         return RefParser.TryParse(text, null, out result, out error);
+    }
+
+    /// <summary>
+    /// Returns the canonical ref of a model node, the inverse of <see cref="Resolve(Presentation)"/>: resolving the ref against the
+    /// node's presentation returns the same node (spec 38 FR-AIX-100). Uses the core step resolvers of <see cref="RefResolver.Default"/>;
+    /// <see cref="RefResolver.Of(object)"/> uses the resolvers of a resolver that has area steps registered.
+    /// </summary>
+    /// <param name="node">
+    /// The presentation (<c>deck</c>), a page, or a node inside a page: a shape, a text body, a paragraph, a run or another inline item,
+    /// a math item, a comment, a slide's timing or one of its time nodes. A math item is addressed as <c>math:k</c>, every other
+    /// inline item as <c>run:j</c>, and a shape of a group directly under its page.
+    /// </param>
+    /// <returns>The canonical ref, made of ids and positions only.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// The node is not addressable: it is detached, its page is not part of the presentation, or no step resolver addresses its type.
+    /// </exception>
+    public static ElementRef Of(object node)
+    {
+        return RefResolver.Default.Of(node);
+    }
+
+    /// <summary>Tries to create the canonical ref of a model node (see <see cref="Of(object)"/>).</summary>
+    /// <param name="node">The node, or <see langword="null"/>.</param>
+    /// <param name="reference">The ref, or <see langword="null"/> when the node is <see langword="null"/> or not addressable.</param>
+    /// <returns><see langword="true"/> when the node has a canonical ref.</returns>
+    public static bool TryOf(object? node, [NotNullWhen(true)] out ElementRef? reference)
+    {
+        return RefResolver.Default.TryOf(node, out reference);
     }
 
     /// <summary>Tells whether two refs are equal.</summary>

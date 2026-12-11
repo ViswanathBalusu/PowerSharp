@@ -55,7 +55,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.01.03 — Input aliases
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T38.01.02
 - Spec: FR-AIX-004, FR-AIX-102
@@ -65,7 +65,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.01.04 — Canonical refs for nodes
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T38.01.02
 - Spec: FR-AIX-100
@@ -75,7 +75,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.01.05 — Text ranges
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T38.01.02
 - Spec: FR-AIX-103

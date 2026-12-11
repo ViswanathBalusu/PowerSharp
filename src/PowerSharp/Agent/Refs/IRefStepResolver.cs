@@ -38,6 +38,29 @@ public interface IRefStepResolver
     /// parents of that type.
     /// </returns>
     RefStepResult Resolve(object parent, RefStep refStep);
+
+    /// <summary>
+    /// The inverse of <see cref="Resolve(object, RefStep)"/>: gives the step of this resolver's <see cref="Kind"/> that leads from
+    /// <paramref name="parent"/> to <paramref name="node"/> (spec 38 FR-AIX-100). <see cref="ElementRef.Of(object)"/> asks the
+    /// registered resolvers this for each ancestor of a node, nearest first, until one of them answers.
+    /// </summary>
+    /// <param name="parent">
+    /// An ancestor of <paramref name="node"/> in the model: the node a ref would resolve to before the step. It need not be the
+    /// direct <see cref="ModelNode.Parent"/>: a shape in a group is addressed directly under its page.
+    /// </param>
+    /// <param name="node">The node to address.</param>
+    /// <param name="refStep">The step, with <see cref="RefStep.Kind"/> equal to <see cref="Kind"/>, or <c>default</c> when the result is <see langword="false"/>.</param>
+    /// <returns>
+    /// <see langword="true"/> when <c>Resolve(parent, refStep)</c> returns <paramref name="node"/> (the same instance); otherwise
+    /// <see langword="false"/>. The default implementation returns <see langword="false"/>, which means the resolver's nodes have no
+    /// canonical ref until it overrides this method. An implementation must be deterministic, must not change the model and must not
+    /// build the step from document text.
+    /// </returns>
+    bool TryGetStep(object parent, object node, out RefStep refStep)
+    {
+        refStep = default;
+        return false;
+    }
 }
 
 /// <summary>The outcome of <see cref="IRefStepResolver.Resolve(object, RefStep)"/>: a node, a failure, or not applicable.</summary>
@@ -95,7 +118,7 @@ public readonly struct RefStepResult : IEquatable<RefStepResult>
     public static RefStepResult Failed(RefErrorReason reason, string message)
     {
         ArgumentException.ThrowIfNullOrEmpty(message);
-        if (reason is < RefErrorReason.NotFound or > RefErrorReason.NotSupported)
+        if (reason is < RefErrorReason.NotFound or > RefErrorReason.InvalidRange)
         {
             throw new ArgumentOutOfRangeException(nameof(reason), reason, "The value is not a defined ref error reason.");
         }
