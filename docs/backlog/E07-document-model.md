@@ -129,7 +129,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.02.03 — Placeholder matcher
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T07.02.02
 - Spec: FR-DOM-101..104, FR-DOM-110

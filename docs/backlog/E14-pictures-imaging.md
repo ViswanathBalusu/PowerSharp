@@ -171,7 +171,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.02.05 — PNG inflate, unfiltering, Adam7 and sample scaling
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T14.02.04
 - Spec: FR-IMG-211, FR-IMG-213..215, FR-IMG-225

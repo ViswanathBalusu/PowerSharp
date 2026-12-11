@@ -46,7 +46,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.01.02 — Central directory parsing and name decoding
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.01.01
 - Spec: FR-PKG-003, FR-PKG-004, FR-PKG-016, FR-PKG-017, FR-PKG-031
@@ -356,7 +356,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.04.02 — FAT, DIFAT and chain walking
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.04.01
 - Spec: FR-PKG-331, FR-PKG-332, FR-PKG-525

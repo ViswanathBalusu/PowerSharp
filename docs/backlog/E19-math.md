@@ -46,7 +46,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.01.02 — Items, paragraphs, zones and arguments
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T19.01.01
 - Spec: FR-MTH-001, FR-MTH-002, FR-MTH-004, FR-MTH-005, FR-MTH-009, FR-MTH-010, IR-MTH-002

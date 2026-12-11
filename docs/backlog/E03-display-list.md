@@ -147,7 +147,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.02.05 — Conservative per-command and per-scope bounds
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.02.04, T03.03.04, T03.05.03, T03.06.05, T03.07.02
 - Spec: FR-DLS-016
@@ -187,7 +187,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.02.09 — Importing a display list as a sub-list
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.02.03, T03.02.04
 - Spec: FR-DLS-102, FR-DLS-015
@@ -473,7 +473,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.06.03 — IImageMaterializer contract and cache
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.06.02
 - Spec: FR-DLS-053
@@ -483,7 +483,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.06.04 — Pass-through eligibility
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.06.02
 - Spec: FR-DLS-054
