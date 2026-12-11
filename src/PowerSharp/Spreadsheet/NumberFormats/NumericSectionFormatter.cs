@@ -10,8 +10,9 @@ namespace PowerSharp.Spreadsheet;
 /// Rounding works on decimal digits (<see cref="DecimalDigits"/>, FR-CHM-367). Nothing allocates and nothing reads the host culture.
 /// </summary>
 /// <remarks>
-/// The scientific, fraction and date sections belong to T16.24.04 and T16.24.06. Until they exist, a number selected into such a
-/// section shows as <c>General</c> in the section's color (see <see cref="Write"/>).
+/// The scientific, fraction and date sections are written by <see cref="ScientificFormatter"/> (T16.24.04), <see cref="FractionFormatter"/>
+/// (T16.24.04) and <see cref="DateTimeSectionFormatter"/> (T16.24.06); the digit placeholders of the first two are written by
+/// <see cref="WriteRounded"/> and <see cref="WriteIntegerDigit"/> of this class.
 /// </remarks>
 internal static class NumericSectionFormatter
 {
@@ -38,8 +39,20 @@ internal static class NumericSectionFormatter
                 // A number in a text section: the @ shows the number as General does, with its sign.
                 WriteGeneralAndLiterals(section, magnitude, context, ref writer, negative);
                 break;
+            case NumberFormatSectionKind.Scientific:
+                WriteSign(negative, ref writer);
+                ScientificFormatter.Write(section, magnitude, context, ref writer);
+                break;
+            case NumberFormatSectionKind.Fraction:
+                WriteSign(negative, ref writer);
+                FractionFormatter.Write(section, magnitude, context, ref writer);
+                break;
+            case NumberFormatSectionKind.DateTime when !DateTimeSectionFormatter.UsesSystemTag(section):
+                // The caller has checked DateTimeSectionFormatter.Accepts: a serial that the section cannot show never gets here.
+                DateTimeSectionFormatter.Write(section, magnitude, context, ref writer);
+                break;
             default:
-                // Scientific, fraction and date sections (T16.24.04, T16.24.06) show as General until they exist.
+                // A section with a system date or time tag ([$-F800], [$-F400]) shows as General until T16.24.08 expands the tag.
                 WriteSign(negative, ref writer);
                 WriteGeneral(magnitude, negative: false, context, ref writer);
                 break;
@@ -70,7 +83,7 @@ internal static class NumericSectionFormatter
         }
     }
 
-    private static void WriteSign(bool negative, ref CharWriter writer)
+    internal static void WriteSign(bool negative, ref CharWriter writer)
     {
         if (negative)
         {
@@ -95,7 +108,7 @@ internal static class NumericSectionFormatter
         }
     }
 
-    private static void WriteLiteralToken(NumberFormatToken token, ref CharWriter writer)
+    internal static void WriteLiteralToken(NumberFormatToken token, ref CharWriter writer)
     {
         switch (token.Kind)
         {
@@ -117,9 +130,62 @@ internal static class NumericSectionFormatter
 
     private static void WriteNumeric(NumberFormatSection section, double magnitude, NumberFormatContext context, ref CharWriter writer)
     {
-        ReadOnlySpan<NumberFormatToken> tokens = section.Tokens;
-        int integerPlaceholders = 0;
-        int fractionPlaceholders = 0;
+        CountPlaceholders(section.Tokens, out int integerPlaceholders, out int fractionPlaceholders);
+
+        // Steps 2 and 3: each percent sign multiplies by 100 and each scaling comma divides by 1,000, exactly on the digits.
+        var digits = DecimalDigits.FromDouble(magnitude);
+        int power = (2 * section.PercentCount) - (3 * section.ScalingCount);
+        if (power != 0)
+        {
+            digits = digits.ScaleByPowerOfTen(power);
+        }
+
+        // Step 5: round to the fraction placeholders; the integer digits are positions 0 and up, the fraction digits -1 and down.
+        WriteRounded(section, digits.RoundToDecimals(fractionPlaceholders), integerPlaceholders, fractionPlaceholders, context, 0, ref writer);
+    }
+
+    /// <summary>
+    /// Writes digits against a run of placeholders, aligned to the right: digits beyond the leftmost placeholder come first, and a
+    /// placeholder without a digit shows <c>0</c> for <c>0</c>, a space for <c>?</c> and nothing for <c>#</c>.
+    /// </summary>
+    /// <param name="digits">The digits, most significant first.</param>
+    /// <param name="placeholders">The digit placeholder tokens, left to right.</param>
+    /// <param name="writer">The destination.</param>
+    internal static void WriteRightAligned(scoped ReadOnlySpan<char> digits, ReadOnlySpan<NumberFormatToken> placeholders, ref CharWriter writer)
+    {
+        int length = digits.Length;
+        int count = placeholders.Length;
+        for (int extra = 0; extra < length - count; extra++)
+        {
+            writer.Write(digits[extra]);
+        }
+
+        for (int slot = 0; slot < count; slot++)
+        {
+            int position = count - 1 - slot;
+            if (position < length)
+            {
+                writer.Write(digits[length - 1 - position]);
+            }
+            else if (placeholders[slot].Char == '0')
+            {
+                writer.Write('0');
+            }
+            else if (placeholders[slot].Char == '?')
+            {
+                writer.Write(' ');
+            }
+        }
+    }
+
+    /// <summary>Counts the digit placeholders before and after the decimal point; the exponent, numerator and denominator placeholders are not counted.</summary>
+    /// <param name="tokens">The tokens of the section.</param>
+    /// <param name="integerPlaceholders">The number of placeholders before the decimal point.</param>
+    /// <param name="fractionPlaceholders">The number of placeholders after the decimal point.</param>
+    internal static void CountPlaceholders(ReadOnlySpan<NumberFormatToken> tokens, out int integerPlaceholders, out int fractionPlaceholders)
+    {
+        integerPlaceholders = 0;
+        fractionPlaceholders = 0;
         foreach (NumberFormatToken token in tokens)
         {
             if (token.Kind == NumberFormatTokenKind.Digit)
@@ -134,17 +200,30 @@ internal static class NumericSectionFormatter
                 }
             }
         }
+    }
 
-        // Steps 2 and 3: each percent sign multiplies by 100 and each scaling comma divides by 1,000, exactly on the digits.
-        var digits = DecimalDigits.FromDouble(magnitude);
-        int power = (2 * section.PercentCount) - (3 * section.ScalingCount);
-        if (power != 0)
-        {
-            digits = digits.ScaleByPowerOfTen(power);
-        }
-
-        // Step 5: round to the fraction placeholders; the integer digits are positions 0 and up, the fraction digits -1 and down.
-        DecimalDigits rounded = digits.RoundToDecimals(fractionPlaceholders);
+    /// <summary>
+    /// Steps 6 to 10 of section 6.13.4 for a number that is already scaled and rounded: distributes the digits over the integer and
+    /// fraction placeholders with the grouping, the decimal point and the literals of the section. The mantissa of scientific
+    /// notation uses the same steps, and its exponent is written where the <c>E+</c> or <c>E-</c> token stands.
+    /// </summary>
+    /// <param name="section">The section.</param>
+    /// <param name="rounded">The number, rounded to the fraction placeholders.</param>
+    /// <param name="integerPlaceholders">The number of integer placeholders of the section.</param>
+    /// <param name="fractionPlaceholders">The number of fraction placeholders of the section.</param>
+    /// <param name="context">The context.</param>
+    /// <param name="exponent">The exponent that an <c>E+</c> or <c>E-</c> token of the section shows.</param>
+    /// <param name="writer">The destination.</param>
+    internal static void WriteRounded(
+        NumberFormatSection section,
+        DecimalDigits rounded,
+        int integerPlaceholders,
+        int fractionPlaceholders,
+        NumberFormatContext context,
+        int exponent,
+        ref CharWriter writer)
+    {
+        ReadOnlySpan<NumberFormatToken> tokens = section.Tokens;
         int integerDigits = rounded.IsZero || rounded.Exponent < 0 ? 0 : rounded.Exponent + 1;
         int lastNonZeroFraction = 0;
         for (int place = fractionPlaceholders; place >= 1; place--)
@@ -159,8 +238,9 @@ internal static class NumericSectionFormatter
         bool grouping = section.HasGrouping;
         int integerIndex = 0;
         int fractionIndex = 0;
-        foreach (NumberFormatToken token in tokens)
+        for (int tokenIndex = 0; tokenIndex < tokens.Length; tokenIndex++)
         {
+            NumberFormatToken token = tokens[tokenIndex];
             switch (token.Kind)
             {
                 case NumberFormatTokenKind.Digit when token.Part == NumberFormatDigitPart.Integer:
@@ -209,6 +289,10 @@ internal static class NumericSectionFormatter
 
                     writer.Write(context.Culture.DecimalSeparator);
                     break;
+                case NumberFormatTokenKind.Exponent:
+                    // The exponent placeholders that follow the sign emit nothing of their own: this call writes them.
+                    ScientificFormatter.WriteExponent(tokens, tokenIndex, exponent, ref writer);
+                    break;
                 default:
                     WriteLiteralToken(token, ref writer);
                     break;
@@ -217,7 +301,7 @@ internal static class NumericSectionFormatter
     }
 
     /// <summary>Writes the digit at a decimal position for the placeholder at it, and the group separator after it when one belongs there.</summary>
-    private static void WriteIntegerDigit(
+    internal static void WriteIntegerDigit(
         DecimalDigits rounded,
         int position,
         char placeholder,

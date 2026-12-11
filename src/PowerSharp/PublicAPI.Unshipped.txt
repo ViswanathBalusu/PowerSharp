@@ -409,12 +409,24 @@ PowerSharp.Spreadsheet.NumberFormatContext.NumberFormatContext() -> void
 PowerSharp.Spreadsheet.NumberFormatContext.NumberFormatContext(PowerSharp.Spreadsheet.NumberFormatCulture! Culture, PowerSharp.Spreadsheet.DateSystem DateSystem = PowerSharp.Spreadsheet.DateSystem.Excel1900, PowerSharp.Spreadsheet.GeneralFormatMode GeneralMode = PowerSharp.Spreadsheet.GeneralFormatMode.Chart) -> void
 PowerSharp.Spreadsheet.NumberFormatCulture
 PowerSharp.Spreadsheet.NumberFormatCulture.<Clone>$() -> PowerSharp.Spreadsheet.NumberFormatCulture!
+PowerSharp.Spreadsheet.NumberFormatCulture.AMDesignator.get -> string!
+PowerSharp.Spreadsheet.NumberFormatCulture.AMDesignator.init -> void
+PowerSharp.Spreadsheet.NumberFormatCulture.AbbreviatedDayNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Spreadsheet.NumberFormatCulture.AbbreviatedDayNames.init -> void
+PowerSharp.Spreadsheet.NumberFormatCulture.AbbreviatedMonthNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Spreadsheet.NumberFormatCulture.AbbreviatedMonthNames.init -> void
+PowerSharp.Spreadsheet.NumberFormatCulture.DayNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Spreadsheet.NumberFormatCulture.DayNames.init -> void
 PowerSharp.Spreadsheet.NumberFormatCulture.DecimalSeparator.get -> string!
 PowerSharp.Spreadsheet.NumberFormatCulture.DecimalSeparator.init -> void
 PowerSharp.Spreadsheet.NumberFormatCulture.Equals(PowerSharp.Spreadsheet.NumberFormatCulture? other) -> bool
 PowerSharp.Spreadsheet.NumberFormatCulture.GroupSeparator.get -> string!
 PowerSharp.Spreadsheet.NumberFormatCulture.GroupSeparator.init -> void
+PowerSharp.Spreadsheet.NumberFormatCulture.MonthNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Spreadsheet.NumberFormatCulture.MonthNames.init -> void
 PowerSharp.Spreadsheet.NumberFormatCulture.NumberFormatCulture() -> void
+PowerSharp.Spreadsheet.NumberFormatCulture.PMDesignator.get -> string!
+PowerSharp.Spreadsheet.NumberFormatCulture.PMDesignator.init -> void
 PowerSharp.Spreadsheet.NumberFormatSection
 PowerSharp.Spreadsheet.NumberFormatSection.ColorNumber.get -> int?
 PowerSharp.Spreadsheet.NumberFormatSection.HasCondition.get -> bool

@@ -1942,7 +1942,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.24.04 — Scientific notation and fractions
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Priority: P1
 - Depends on: T16.24.03
@@ -1963,7 +1963,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.24.06 — Date and time sections
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T16.24.03, T16.24.05
 - Spec: FR-CHM-365
