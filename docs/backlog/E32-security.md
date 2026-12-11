@@ -219,7 +219,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.03.03 — Password sources and attempts
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T32.03.02
 - Spec: FR-SEC-003, FR-SEC-004, IR-SEC-003
