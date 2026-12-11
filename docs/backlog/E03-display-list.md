@@ -47,7 +47,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 - Depends on: T04.03.01, T04.03.05
 - Spec: IR-DLS-002, IR-DLS-007
 - Files: src/PowerSharp.Graphics/PremultipliedColorF.cs, src/PowerSharp.Graphics/ColorFExtensions.cs
-- Done when: The display list uses `ColorF` from PowerSharp.Primitives (T04.03.01) and converts EMU with `ToPagePoints` (FR-CORE-025); it defines no colour type of its own. `PremultipliedColorF` exists, `Premultiply()` and `Unpremultiply()` extensions on `ColorF` reject NaN and infinities, and `FromRgba8`/`ToRgba8` round half to even (reusing the chapter 04 quantization of T04.03.05 where it exists).
+- Done when: The display list uses `ColorF` from PowerSharp.Primitives (T04.03.01) and converts EMU with `ToPagePoints` (FR-CORE-025); it defines no colour type of its own. `PremultipliedColorF` exists, `Premultiply()` and `Unpremultiply()` extensions on `ColorF` reject NaN and infinities, and `FromRgba8`/`ToRgba8` quantize through the chapter 04 `Quantization` of T04.03.05 (tie rule of FR-CORE-198).
 - Tests: tests/PowerSharp.Graphics.Tests/PremultipliedColorFTests.cs (8-bit round trip for all 256 values, premultiply and unpremultiply at alpha 0, 1/255 and 1, NaN rejection).
 
 #### T03.01.02 — Matrix helpers and integer pixel size

@@ -263,7 +263,7 @@ Added with the E03 backlog so each task cites a precise rule. They refine the ro
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| IR-DLS-002 | `ColorF` MUST store straight (unpremultiplied) non-linear sRGB components and alpha as `float` in [0, 1], reject NaN and infinities at construction, and provide `FromRgba8`, `ToRgba8` (round half to even) and premultiplication helpers. | P0 | M2 | U |
+| IR-DLS-002 | `ColorF` MUST store straight (unpremultiplied) non-linear sRGB components and alpha as `float` in [0, 1], reject NaN and infinities at construction, and provide `FromRgba8`, `ToRgba8` (rounding with the tie rule of FR-CORE-198 in chapter 04, so the display list and every 8-bit backend quantize alike; this replaced an earlier "round half to even") and premultiplication helpers. | P0 | M2 | U |
 | IR-DLS-003 | Resource references MUST be typed `readonly record struct` IDs (`PathId`, `PaintId`, `StrokeId`, `ImageId`, `GlyphRunId`, `SubListId`, `LinkId`, `TagId`) indexing into `DisplayListResources`, so one kind cannot be passed where another is expected. | P0 | M2 | A |
 | IR-DLS-004 | `Command` MUST be an unmanaged struct (opcode plus payload indices into side tables) so a display list's command array holds no object references and enumerates without allocation. | P1 | M2 | B |
 | IR-DLS-005 | `PageInfo` MUST carry page kind (`Slide`, `NotesPage`, `HandoutPage`, `ShapeThumbnail`, `Other`), zero-based page index, label, BCP 47 language tag and the source element ref used by vision marks ([38](38-ai-agent-interface.md) section 8). | P0 | M2 | U |
