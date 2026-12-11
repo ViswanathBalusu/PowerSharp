@@ -1908,7 +1908,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.28.01 — Bare CFF faces
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.01.05, T12.01.08
 - Spec: FR-LYT-030, FR-LYT-032
@@ -1918,7 +1918,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.28.02 — Embedded-program tolerance and metric overrides
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.01.08
 - Spec: FR-LYT-031, FR-LYT-032
