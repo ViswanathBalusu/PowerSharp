@@ -72,27 +72,125 @@ PowerSharp.Provenance.Jumbf.JumbfReaderOptions.MaxNestingDepth.init -> void
 PowerSharp.Provenance.Jumbf.JumbfReaderOptions.MaxSize.get -> int
 PowerSharp.Provenance.Jumbf.JumbfReaderOptions.MaxSize.init -> void
 PowerSharp.Provenance.Jumbf.JumbfWriter
+PowerSharp.Provenance.Manifest.ActionsAssertion
+PowerSharp.Provenance.Manifest.ActionsAssertion.Actions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Provenance.Manifest.ManifestAction!>!
+PowerSharp.Provenance.Manifest.ActionsAssertion.ActionsAssertion(System.Collections.Generic.IEnumerable<PowerSharp.Provenance.Manifest.ManifestAction!>! actions) -> void
+PowerSharp.Provenance.Manifest.C2paContentTypes
+PowerSharp.Provenance.Manifest.CborAssertion
+PowerSharp.Provenance.Manifest.CborAssertion.CborAssertion(string! label, PowerSharp.Provenance.Cbor.CborValue! value) -> void
+PowerSharp.Provenance.Manifest.CborAssertion.Value.get -> PowerSharp.Provenance.Cbor.CborValue!
+PowerSharp.Provenance.Manifest.Claim
+PowerSharp.Provenance.Manifest.Claim.Claim(string! instanceId, PowerSharp.Provenance.Manifest.ClaimGeneratorInfo! generator, System.Collections.Generic.IEnumerable<PowerSharp.Provenance.Manifest.HashedUri!>! createdAssertions, string? title = null) -> void
+PowerSharp.Provenance.Manifest.Claim.CreatedAssertions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Provenance.Manifest.HashedUri!>!
+PowerSharp.Provenance.Manifest.Claim.Encode() -> byte[]!
+PowerSharp.Provenance.Manifest.Claim.Generator.get -> PowerSharp.Provenance.Manifest.ClaimGeneratorInfo!
+PowerSharp.Provenance.Manifest.Claim.InstanceId.get -> string!
+PowerSharp.Provenance.Manifest.Claim.Title.get -> string?
+PowerSharp.Provenance.Manifest.Claim.ToCbor() -> PowerSharp.Provenance.Cbor.CborValue!
+PowerSharp.Provenance.Manifest.ClaimGeneratorInfo
+PowerSharp.Provenance.Manifest.ClaimGeneratorInfo.ClaimGeneratorInfo(string! name, string? version = null) -> void
+PowerSharp.Provenance.Manifest.ClaimGeneratorInfo.Name.get -> string!
+PowerSharp.Provenance.Manifest.ClaimGeneratorInfo.UserAgent.get -> string!
+PowerSharp.Provenance.Manifest.ClaimGeneratorInfo.Version.get -> string?
+PowerSharp.Provenance.Manifest.ClaimSigner
+PowerSharp.Provenance.Manifest.CreativeWorkAssertion
+PowerSharp.Provenance.Manifest.CreativeWorkAssertion.Authors.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Provenance.Manifest.CreativeWorkAuthor!>!
+PowerSharp.Provenance.Manifest.CreativeWorkAssertion.CreativeWorkAssertion(System.Collections.Generic.IEnumerable<PowerSharp.Provenance.Manifest.CreativeWorkAuthor!>! authors) -> void
+PowerSharp.Provenance.Manifest.CreativeWorkAuthor
+PowerSharp.Provenance.Manifest.CreativeWorkAuthor.CreativeWorkAuthor(string! name, bool isOrganization = false, string? identifier = null) -> void
+PowerSharp.Provenance.Manifest.CreativeWorkAuthor.Identifier.get -> string?
+PowerSharp.Provenance.Manifest.CreativeWorkAuthor.IsOrganization.get -> bool
+PowerSharp.Provenance.Manifest.CreativeWorkAuthor.Name.get -> string!
+PowerSharp.Provenance.Manifest.DigitalSourceTypes
+PowerSharp.Provenance.Manifest.HashedUri
+PowerSharp.Provenance.Manifest.HashedUri.Hash.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Provenance.Manifest.HashedUri.HashedUri(string! url, System.ReadOnlySpan<byte> hash) -> void
+PowerSharp.Provenance.Manifest.HashedUri.Url.get -> string!
+PowerSharp.Provenance.Manifest.IngredientAssertion
+PowerSharp.Provenance.Manifest.IngredientAssertion.Format.get -> string?
+PowerSharp.Provenance.Manifest.IngredientAssertion.IngredientAssertion(PowerSharp.Provenance.Manifest.IngredientRelationship relationship, string? title = null, string? format = null) -> void
+PowerSharp.Provenance.Manifest.IngredientAssertion.InstanceId.get -> string?
+PowerSharp.Provenance.Manifest.IngredientAssertion.InstanceId.init -> void
+PowerSharp.Provenance.Manifest.IngredientAssertion.Manifest.get -> PowerSharp.Provenance.Manifest.ProvenanceManifest?
+PowerSharp.Provenance.Manifest.IngredientAssertion.Manifest.init -> void
+PowerSharp.Provenance.Manifest.IngredientAssertion.Relationship.get -> PowerSharp.Provenance.Manifest.IngredientRelationship
+PowerSharp.Provenance.Manifest.IngredientAssertion.Title.get -> string?
+PowerSharp.Provenance.Manifest.IngredientRelationship
+PowerSharp.Provenance.Manifest.IngredientRelationship.ComponentOf = 1 -> PowerSharp.Provenance.Manifest.IngredientRelationship
+PowerSharp.Provenance.Manifest.IngredientRelationship.InputTo = 2 -> PowerSharp.Provenance.Manifest.IngredientRelationship
+PowerSharp.Provenance.Manifest.IngredientRelationship.ParentOf = 0 -> PowerSharp.Provenance.Manifest.IngredientRelationship
+PowerSharp.Provenance.Manifest.ManifestAction
+PowerSharp.Provenance.Manifest.ManifestAction.Description.get -> string?
+PowerSharp.Provenance.Manifest.ManifestAction.DigitalSourceType.get -> string?
+PowerSharp.Provenance.Manifest.ManifestAction.Ingredients.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Provenance.Manifest.IngredientAssertion!>!
+PowerSharp.Provenance.Manifest.ManifestAction.ManifestAction(string! name, string? digitalSourceType = null, System.DateTimeOffset? when = null, PowerSharp.Provenance.Manifest.ClaimGeneratorInfo? softwareAgent = null, string? description = null, System.Collections.Generic.IEnumerable<PowerSharp.Provenance.Manifest.IngredientAssertion!>? ingredients = null) -> void
+PowerSharp.Provenance.Manifest.ManifestAction.Name.get -> string!
+PowerSharp.Provenance.Manifest.ManifestAction.SoftwareAgent.get -> PowerSharp.Provenance.Manifest.ClaimGeneratorInfo?
+PowerSharp.Provenance.Manifest.ManifestAction.When.get -> System.DateTimeOffset?
+PowerSharp.Provenance.Manifest.ManifestAssertion
+PowerSharp.Provenance.Manifest.ManifestAssertion.Label.get -> string!
+PowerSharp.Provenance.Manifest.ManifestStoreWriter
+PowerSharp.Provenance.Manifest.ManifestStoreWriter.BuildStore(PowerSharp.Provenance.Manifest.ProvenanceManifest! manifest) -> PowerSharp.Provenance.Jumbf.JumbfBox!
+PowerSharp.Provenance.Manifest.ManifestStoreWriter.ManifestStoreWriter(System.TimeProvider? timeProvider = null, PowerSharp.Provenance.Manifest.ClaimSigner? signer = null, int placeholderSignatureSize = 64) -> void
+PowerSharp.Provenance.Manifest.ManifestStoreWriter.Write(PowerSharp.Provenance.Manifest.ProvenanceManifest! manifest) -> byte[]!
+PowerSharp.Provenance.Manifest.ProvenanceManifest
+PowerSharp.Provenance.Manifest.ProvenanceManifest.Assertions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Provenance.Manifest.ManifestAssertion!>!
+PowerSharp.Provenance.Manifest.ProvenanceManifest.ClaimGenerator.get -> PowerSharp.Provenance.Manifest.ClaimGeneratorInfo!
+PowerSharp.Provenance.Manifest.ProvenanceManifest.ContentHash.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Provenance.Manifest.ProvenanceManifest.InstanceId.get -> string!
+PowerSharp.Provenance.Manifest.ProvenanceManifest.Label.get -> string!
+PowerSharp.Provenance.Manifest.ProvenanceManifest.ProvenanceManifest(System.ReadOnlySpan<byte> contentHash, System.Collections.Generic.IEnumerable<PowerSharp.Provenance.Manifest.ManifestAssertion!>? assertions = null, string? title = null, PowerSharp.Provenance.Manifest.ClaimGeneratorInfo? claimGenerator = null) -> void
+PowerSharp.Provenance.Manifest.ProvenanceManifest.Title.get -> string?
 const PowerSharp.Provenance.Cbor.CborDecodeOptions.DefaultMaxDepth = 32 -> int
 const PowerSharp.Provenance.Cbor.CborDecodeOptions.DefaultMaxItems = 1000000 -> int
 const PowerSharp.Provenance.Cbor.CborDecodeOptions.DefaultMaxSize = 16777216 -> int
 const PowerSharp.Provenance.Cbor.CborDecodeOptions.HardMaxDepth = 64 -> int
-const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.BinaryData = 1651795042 -> uint
-const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.Cbor = 1650811762 -> uint
-const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.Description = 1785950564 -> uint
-const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.EmbeddedFileDescription = 1650746466 -> uint
-const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.Json = 1786606446 -> uint
+const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.BinaryData = 1651074146 -> uint
+const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.Cbor = 1667395442 -> uint
+const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.Description = 1786080612 -> uint
+const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.EmbeddedFileDescription = 1650877538 -> uint
+const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.Json = 1785950062 -> uint
 const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.Padding = 1718773093 -> uint
-const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.Private = 1886154103 -> uint
-const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.Superbox = 1786476898 -> uint
+const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.Private = 1886546294 -> uint
+const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.Superbox = 1786080610 -> uint
 const PowerSharp.Provenance.Jumbf.JumbfDescription.Sha256Length = 32 -> int
 const PowerSharp.Provenance.Jumbf.JumbfReaderOptions.DefaultMaxBoxCount = 1000000 -> int
 const PowerSharp.Provenance.Jumbf.JumbfReaderOptions.DefaultMaxNestingDepth = 32 -> int
 const PowerSharp.Provenance.Jumbf.JumbfReaderOptions.DefaultMaxSize = 16777216 -> int
 const PowerSharp.Provenance.Jumbf.JumbfReaderOptions.HardMaxNestingDepth = 256 -> int
 const PowerSharp.Provenance.Jumbf.JumbfWriter.MaxNestingDepth = 64 -> int
+const PowerSharp.Provenance.Manifest.ActionsAssertion.AssertionLabel = "c2pa.actions.v2" -> string!
+const PowerSharp.Provenance.Manifest.Claim.HashAlgorithm = "sha256" -> string!
+const PowerSharp.Provenance.Manifest.Claim.Label = "c2pa.claim.v2" -> string!
+const PowerSharp.Provenance.Manifest.Claim.SignatureUri = "self#jumbf=c2pa.signature" -> string!
+const PowerSharp.Provenance.Manifest.CreativeWorkAssertion.AssertionLabel = "stds.schema-org.CreativeWork" -> string!
+const PowerSharp.Provenance.Manifest.DigitalSourceTypes.AlgorithmicMedia = "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia" -> string!
+const PowerSharp.Provenance.Manifest.DigitalSourceTypes.AlgorithmicallyEnhanced = "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicallyEnhanced" -> string!
+const PowerSharp.Provenance.Manifest.DigitalSourceTypes.Composite = "http://cv.iptc.org/newscodes/digitalsourcetype/composite" -> string!
+const PowerSharp.Provenance.Manifest.DigitalSourceTypes.CompositeSynthetic = "http://cv.iptc.org/newscodes/digitalsourcetype/compositeSynthetic" -> string!
+const PowerSharp.Provenance.Manifest.DigitalSourceTypes.CompositeWithTrainedAlgorithmicMedia = "http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia" -> string!
+const PowerSharp.Provenance.Manifest.DigitalSourceTypes.DataDrivenMedia = "http://cv.iptc.org/newscodes/digitalsourcetype/dataDrivenMedia" -> string!
+const PowerSharp.Provenance.Manifest.DigitalSourceTypes.DigitalCapture = "http://cv.iptc.org/newscodes/digitalsourcetype/digitalCapture" -> string!
+const PowerSharp.Provenance.Manifest.DigitalSourceTypes.DigitalCreation = "http://cv.iptc.org/newscodes/digitalsourcetype/digitalCreation" -> string!
+const PowerSharp.Provenance.Manifest.DigitalSourceTypes.HumanEdits = "http://cv.iptc.org/newscodes/digitalsourcetype/humanEdits" -> string!
+const PowerSharp.Provenance.Manifest.DigitalSourceTypes.ScreenCapture = "http://cv.iptc.org/newscodes/digitalsourcetype/screenCapture" -> string!
+const PowerSharp.Provenance.Manifest.DigitalSourceTypes.TrainedAlgorithmicMedia = "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia" -> string!
+const PowerSharp.Provenance.Manifest.IngredientAssertion.AssertionLabel = "c2pa.ingredient.v3" -> string!
+const PowerSharp.Provenance.Manifest.ManifestAction.CreatedName = "c2pa.created" -> string!
+const PowerSharp.Provenance.Manifest.ManifestAction.EditedName = "c2pa.edited" -> string!
+const PowerSharp.Provenance.Manifest.ManifestAction.OpenedName = "c2pa.opened" -> string!
+const PowerSharp.Provenance.Manifest.ManifestAction.PlacedName = "c2pa.placed" -> string!
+const PowerSharp.Provenance.Manifest.ManifestStoreWriter.DefaultPlaceholderSignatureSize = 64 -> int
+const PowerSharp.Provenance.Manifest.ManifestStoreWriter.StoreLabel = "c2pa" -> string!
 override PowerSharp.Provenance.Cbor.CborValue.ToString() -> string!
 override PowerSharp.Provenance.Jumbf.JumbfBox.ToString() -> string!
 override PowerSharp.Provenance.Jumbf.JumbfDescription.ToString() -> string!
+override PowerSharp.Provenance.Manifest.Claim.ToString() -> string!
+override PowerSharp.Provenance.Manifest.ClaimGeneratorInfo.ToString() -> string!
+override PowerSharp.Provenance.Manifest.HashedUri.ToString() -> string!
+override PowerSharp.Provenance.Manifest.ManifestAction.ToString() -> string!
+override PowerSharp.Provenance.Manifest.ManifestAssertion.ToString() -> string!
+override PowerSharp.Provenance.Manifest.ProvenanceManifest.ToString() -> string!
 static PowerSharp.Provenance.Cbor.CborCodec.Decode(System.ReadOnlyMemory<byte> data, PowerSharp.Provenance.Cbor.CborDecodeOptions? options = null) -> PowerSharp.Provenance.Cbor.CborValue!
 static PowerSharp.Provenance.Cbor.CborCodec.Encode(PowerSharp.Provenance.Cbor.CborValue! value) -> byte[]!
 static PowerSharp.Provenance.Cbor.CborCodec.TryDecode(System.ReadOnlyMemory<byte> data, PowerSharp.Provenance.Cbor.CborDecodeOptions? options, out PowerSharp.Provenance.Cbor.CborValue? value, out string? error) -> bool
@@ -120,9 +218,21 @@ static PowerSharp.Provenance.Jumbf.JumbfEmbeddedFile.TryParse(PowerSharp.Provena
 static PowerSharp.Provenance.Jumbf.JumbfReader.Read(System.ReadOnlyMemory<byte> data, PowerSharp.Provenance.Jumbf.JumbfReaderOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Provenance.Jumbf.JumbfBox!>!
 static PowerSharp.Provenance.Jumbf.JumbfReader.ReadSingle(System.ReadOnlyMemory<byte> data, PowerSharp.Provenance.Jumbf.JumbfReaderOptions? options = null) -> PowerSharp.Provenance.Jumbf.JumbfBox!
 static PowerSharp.Provenance.Jumbf.JumbfReader.TryRead(System.ReadOnlyMemory<byte> data, PowerSharp.Provenance.Jumbf.JumbfReaderOptions? options, out System.Collections.Generic.IReadOnlyList<PowerSharp.Provenance.Jumbf.JumbfBox!>! boxes, out string? error) -> bool
+static PowerSharp.Provenance.Jumbf.JumbfReaderOptions.Default.get -> PowerSharp.Provenance.Jumbf.JumbfReaderOptions!
 static PowerSharp.Provenance.Jumbf.JumbfWriter.GetEncodedLength(PowerSharp.Provenance.Jumbf.JumbfBox! box, bool forceExtendedLengths = false) -> long
 static PowerSharp.Provenance.Jumbf.JumbfWriter.Write(PowerSharp.Provenance.Jumbf.JumbfBox! box, bool forceExtendedLengths = false) -> byte[]!
-static PowerSharp.Provenance.Jumbf.JumbfReaderOptions.Default.get -> PowerSharp.Provenance.Jumbf.JumbfReaderOptions!
+static PowerSharp.Provenance.Manifest.ClaimGeneratorInfo.Default.get -> PowerSharp.Provenance.Manifest.ClaimGeneratorInfo!
+static PowerSharp.Provenance.Manifest.HashedUri.ComputeSuperboxHash(PowerSharp.Provenance.Jumbf.JumbfBox! superbox) -> byte[]!
+static PowerSharp.Provenance.Manifest.HashedUri.ForSuperbox(string! url, PowerSharp.Provenance.Jumbf.JumbfBox! superbox) -> PowerSharp.Provenance.Manifest.HashedUri!
+static PowerSharp.Provenance.Manifest.ManifestAction.Created(string! digitalSourceType, System.DateTimeOffset? when = null, PowerSharp.Provenance.Manifest.ClaimGeneratorInfo? softwareAgent = null, string? description = null) -> PowerSharp.Provenance.Manifest.ManifestAction!
+static PowerSharp.Provenance.Manifest.ManifestAction.Edited(string? digitalSourceType = null, System.DateTimeOffset? when = null, PowerSharp.Provenance.Manifest.ClaimGeneratorInfo? softwareAgent = null, string? description = null) -> PowerSharp.Provenance.Manifest.ManifestAction!
+static PowerSharp.Provenance.Manifest.ManifestAction.Opened(PowerSharp.Provenance.Manifest.IngredientAssertion! ingredient, System.DateTimeOffset? when = null, PowerSharp.Provenance.Manifest.ClaimGeneratorInfo? softwareAgent = null) -> PowerSharp.Provenance.Manifest.ManifestAction!
 static readonly PowerSharp.Provenance.Jumbf.JumbfContentTypes.Cbor -> System.Guid
 static readonly PowerSharp.Provenance.Jumbf.JumbfContentTypes.EmbeddedFile -> System.Guid
 static readonly PowerSharp.Provenance.Jumbf.JumbfContentTypes.Json -> System.Guid
+static readonly PowerSharp.Provenance.Manifest.C2paContentTypes.AssertionStore -> System.Guid
+static readonly PowerSharp.Provenance.Manifest.C2paContentTypes.Claim -> System.Guid
+static readonly PowerSharp.Provenance.Manifest.C2paContentTypes.ClaimSignature -> System.Guid
+static readonly PowerSharp.Provenance.Manifest.C2paContentTypes.Manifest -> System.Guid
+static readonly PowerSharp.Provenance.Manifest.C2paContentTypes.ManifestStore -> System.Guid
+virtual PowerSharp.Provenance.Manifest.ClaimSigner.Invoke(System.ReadOnlySpan<byte> claim) -> byte[]!

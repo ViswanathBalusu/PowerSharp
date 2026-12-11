@@ -1492,7 +1492,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.22.03 — Manifest model: claims and assertions
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T40.22.01, T40.22.02
 - Spec: FR-ENH-160
