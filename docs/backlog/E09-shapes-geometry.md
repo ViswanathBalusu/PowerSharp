@@ -242,7 +242,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.03.03 — Formula operators
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T09.03.02
 - Spec: FR-SHP-102..117, TR-SHP-002
