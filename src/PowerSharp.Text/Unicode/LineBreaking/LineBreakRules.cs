@@ -55,14 +55,27 @@ internal enum LineBreakNumberState : byte
 }
 
 /// <summary>
-/// The rules LB1 to LB31 of UAX #14 (Unicode 17.0) without tailoring (chapter 12 section 6.9, FR-LYT-106), as a forward state
-/// machine: the state holds the lookbehind the rules need (the class and traits of the last unit and of the unit before it, the
-/// last unit before a run of spaces, the number context of LB25 and the parity of regional indicators of LB30a), and the few
-/// rules that look ahead (LB15b, LB15c, LB19a, LB25 and LB28a) read at most two units beyond the current one.
+/// The rules LB1 to LB31 of UAX #14 (Unicode 17.0) with the optional PowerPoint tailorings of chapter 12 section 6.9 (FR-LYT-106,
+/// FR-LYT-107), as a forward state machine: the state holds the lookbehind the rules need (the class and traits of the last unit
+/// and of the unit before it, the last unit before a run of spaces, the number context of LB25 and the parity of regional
+/// indicators of LB30a), and the few rules that look ahead (LB15b, LB15c, LB19a, LB25 and LB28a) read at most two units beyond the
+/// current one.
 /// </summary>
 /// <remarks>
+/// <para>
 /// A unit is a character with the combining marks and joiners that LB9 attaches to it; LB10 makes a mark that nothing takes an
-/// AL. The state is a value type of a few bytes: it never allocates, does not recurse and gives the same result for the same text.
+/// AL. The state is a value type of a few bytes and a reference to the immutable tailoring: it never allocates, does not recurse
+/// and gives the same result for the same text.
+/// </para>
+/// <para>
+/// Without a tailoring the rules are the default of UAX #14, with CJ resolved to NS as LB1 and <c>LineBreakTest.txt</c> have it.
+/// A tailoring changes three things. The class of a code point: CJ becomes ID or NS by the CJ mode, and a kinsoku set makes the
+/// characters it lists CL (not at the start of a line) or OP (not at the end of a line) before any rule reads them. The decision
+/// between two units after rules LB4 to LB31: <c>eaLnBrk = false</c> removes a permitted break between ID and ID, AL, HL or NU
+/// (either way round), and <c>latinLnBrk = true</c> permits a break between two units of AL, HL or NU that no rule permitted,
+/// except where the two code points are one grapheme cluster (after a Prepend character, before an Extend, ZWJ or SpacingMark
+/// character, or after a joiner). Mandatory breaks, and the opportunity at the end of text, never change.
+/// </para>
 /// </remarks>
 internal struct LineBreakRules
 {
@@ -73,7 +86,10 @@ internal struct LineBreakRules
     internal const Lb EndOfText = (Lb)0xFF;
 
     private const int DottedCircle = 0x25CC;
+    private const int SoftHyphen = 0x00AD;
+    private const int Tab = 0x0009;
 
+    private readonly LineBreakTailoring? _tailoring;
     private Lb _left;
     private LineBreakTraits _leftTraits;
     private bool _leftEndsWithJoiner;
@@ -83,10 +99,19 @@ internal struct LineBreakRules
     private bool _beforeSpacesOpensQuote;
     private LineBreakNumberState _number;
     private int _regionalIndicators;
+    private bool _lastIsPrepend;
+
+    /// <summary>Initializes the rules at the start of text, without tailoring.</summary>
+    public LineBreakRules()
+        : this(null)
+    {
+    }
 
     /// <summary>Initializes the rules at the start of text.</summary>
-    public LineBreakRules()
+    /// <param name="tailoring">The tailoring, or <see langword="null"/> for the default of UAX #14.</param>
+    public LineBreakRules(LineBreakTailoring? tailoring)
     {
+        _tailoring = tailoring;
         _left = StartOfText;
         _beforeLeft = StartOfText;
         _beforeSpaces = StartOfText;
@@ -97,9 +122,13 @@ internal struct LineBreakRules
 
     /// <summary>Resolves the Line_Break class of a code point by LB1 and gets its other traits.</summary>
     /// <param name="codePoint">A code point 0 to 0x10FFFF; a lone surrogate counts as SG.</param>
+    /// <param name="tailoring">The tailoring, or <see langword="null"/> for the default of UAX #14.</param>
     /// <param name="traits">Receives the traits.</param>
-    /// <returns>The class: AI, SG and XX become AL, SA becomes CM for Mn and Mc and AL otherwise, and CJ becomes NS.</returns>
-    internal static Lb Resolve(int codePoint, out LineBreakTraits traits)
+    /// <returns>
+    /// The class: AI, SG and XX become AL, SA becomes CM for Mn and Mc and AL otherwise, and CJ becomes NS, or ID with the CJ mode
+    /// <see cref="ConditionalJapaneseStarter.Normal"/>. A kinsoku set then makes the characters it lists CL or OP.
+    /// </returns>
+    internal static Lb Resolve(int codePoint, LineBreakTailoring? tailoring, out LineBreakTraits traits)
     {
         Lb value = UnicodeTables.GetLineBreak(codePoint);
         UcdGeneralCategory category = UnicodeTables.GetGeneralCategory(codePoint);
@@ -127,13 +156,40 @@ internal struct LineBreakRules
             traits |= LineBreakTraits.DottedCircle;
         }
 
-        return value switch
+        Lb resolved = value switch
         {
             Lb.Ambiguous or Lb.Surrogate or Lb.Unknown => Lb.Alphabetic,
             Lb.ComplexContext => category is UcdGeneralCategory.NonspacingMark or UcdGeneralCategory.SpacingMark ? Lb.CombiningMark : Lb.Alphabetic,
-            Lb.ConditionalJapaneseStarter => Lb.Nonstarter,
+            Lb.ConditionalJapaneseStarter => tailoring?.CjMode == ConditionalJapaneseStarter.Normal ? Lb.Ideographic : Lb.Nonstarter,
             _ => value,
         };
+
+        return tailoring?.Kinsoku is { } kinsoku ? ApplyKinsoku(kinsoku, codePoint, resolved) : resolved;
+    }
+
+    /// <summary>Makes a character that a kinsoku set lists CL (not at the start of a line), OP (not at the end) or GL (neither).</summary>
+    /// <remarks>
+    /// The characters that carry a break rule of their own stay as they are: hard breaks, spaces, zero width space and joiner,
+    /// combining marks, word joiner and glue, and the soft hyphen and the tab, which permit a break after them (chapter 12 section
+    /// 6.9.5: U+00A0, U+2011, U+202F and U+2060 never break, U+200B and U+00AD and a tab permit one after them).
+    /// </remarks>
+    private static Lb ApplyKinsoku(KinsokuSet kinsoku, int codePoint, Lb value)
+    {
+        if (value is Lb.MandatoryBreak or Lb.CarriageReturn or Lb.LineFeed or Lb.NextLine or Lb.Space or Lb.ZWSpace or Lb.ZWJ
+            or Lb.CombiningMark or Lb.WordJoiner or Lb.Glue
+            || codePoint is SoftHyphen or Tab)
+        {
+            return value;
+        }
+
+        bool notAtStart = kinsoku.IsNotAtLineStart(codePoint);
+        bool notAtEnd = kinsoku.IsNotAtLineEnd(codePoint);
+        if (notAtStart && notAtEnd)
+        {
+            return Lb.Glue;
+        }
+
+        return notAtStart ? Lb.ClosePunctuation : notAtEnd ? Lb.OpenPunctuation : value;
     }
 
     /// <summary>Reads the code point at an index; a surrogate that is not part of a pair is read alone.</summary>
@@ -157,15 +213,16 @@ internal struct LineBreakRules
     /// <summary>Reads the class of the next unit: skips the combining marks and joiners that belong to the current unit (LB9) and resolves the code point after them.</summary>
     /// <param name="text">The text.</param>
     /// <param name="index">The UTF-16 index after the current code point; receives the index after the unit's first code point.</param>
+    /// <param name="tailoring">The tailoring, or <see langword="null"/>.</param>
     /// <param name="traits">Receives the traits of the unit; none at the end of text.</param>
     /// <returns>The class of the next unit, or <see cref="EndOfText"/>.</returns>
-    internal static Lb PeekUnit(ReadOnlySpan<char> text, ref int index, out LineBreakTraits traits)
+    internal static Lb PeekUnit(ReadOnlySpan<char> text, ref int index, LineBreakTailoring? tailoring, out LineBreakTraits traits)
     {
         while (index < text.Length)
         {
             int codePoint = ReadCodePoint(text, index, out int length);
             index += length;
-            Lb value = Resolve(codePoint, out traits);
+            Lb value = Resolve(codePoint, tailoring, out traits);
             if (value is not (Lb.CombiningMark or Lb.ZWJ))
             {
                 return value;
@@ -183,15 +240,25 @@ internal struct LineBreakRules
     /// <returns>The decision for the position before the code point; <see cref="LineBreakDecision.NoBreak"/> at the start of text (LB2).</returns>
     internal LineBreakDecision Next(int codePoint, ReadOnlySpan<char> text, int next)
     {
-        Lb right = Resolve(codePoint, out LineBreakTraits traits);
+        Lb right = Resolve(codePoint, _tailoring, out LineBreakTraits traits);
         bool joiner = right == Lb.ZWJ;
+        UcdGraphemeClusterBreak cluster = _tailoring is { LatinLineBreak: true }
+            ? UnicodeTables.GetGraphemeClusterBreak(codePoint)
+            : UcdGraphemeClusterBreak.Other;
         if (_left == StartOfText)
         {
             Push(right is Lb.CombiningMark or Lb.ZWJ ? Lb.Alphabetic : right, traits, joiner);
+            _lastIsPrepend = cluster == UcdGraphemeClusterBreak.Prepend;
             return LineBreakDecision.NoBreak;
         }
 
         LineBreakDecision decision = Decide(ref right, traits, text, next, out bool attached);
+        if (_tailoring is not null && !attached)
+        {
+            decision = Tailor(_tailoring, decision, right, cluster);
+        }
+
+        _lastIsPrepend = cluster == UcdGraphemeClusterBreak.Prepend;
         if (attached)
         {
             _leftEndsWithJoiner = joiner;
@@ -199,6 +266,35 @@ internal struct LineBreakRules
         else
         {
             Push(right, traits, joiner);
+        }
+
+        return decision;
+    }
+
+    /// <summary>
+    /// Applies <c>eaLnBrk</c> and <c>latinLnBrk</c> (chapter 12 section 6.9.3) to the decision of rules LB4 to LB31 between the last
+    /// unit and a code point of class <paramref name="right"/>.
+    /// </summary>
+    private readonly LineBreakDecision Tailor(LineBreakTailoring tailoring, LineBreakDecision decision, Lb right, UcdGraphemeClusterBreak cluster)
+    {
+        Lb left = _left;
+        if (decision == LineBreakDecision.Break)
+        {
+            // eaLnBrk = false: East Asian text breaks only at spaces and the explicit opportunities, so a permitted break between an
+            // ideograph and an ideograph, letter or number is removed.
+            bool ideographAndWord = (left == Lb.Ideographic && right is Lb.Ideographic or Lb.Alphabetic or Lb.HebrewLetter or Lb.Numeric)
+                || (right == Lb.Ideographic && left is Lb.Alphabetic or Lb.HebrewLetter or Lb.Numeric);
+            return !tailoring.EastAsianLineBreak && ideographAndWord ? LineBreakDecision.NoBreak : decision;
+        }
+
+        // latinLnBrk = true: a break between any two grapheme clusters inside a sequence of letters and numbers, but not inside a
+        // cluster (a Prepend character before, an Extend, ZWJ or SpacingMark character after) or an emoji sequence (after a ZWJ).
+        if (decision == LineBreakDecision.NoBreak && tailoring.LatinLineBreak
+            && left is Lb.Alphabetic or Lb.HebrewLetter or Lb.Numeric && right is Lb.Alphabetic or Lb.HebrewLetter or Lb.Numeric
+            && !_leftEndsWithJoiner && !_lastIsPrepend
+            && cluster is not (UcdGraphemeClusterBreak.Extend or UcdGraphemeClusterBreak.ZWJ or UcdGraphemeClusterBreak.SpacingMark))
+        {
+            return LineBreakDecision.Break;
         }
 
         return decision;
@@ -300,7 +396,7 @@ internal struct LineBreakRules
         if (right == Lb.Quotation && (traits & LineBreakTraits.FinalQuote) != 0)
         {
             int index = next;
-            if (IsFinalQuoteFollower(PeekUnit(text, ref index, out _)))
+            if (IsFinalQuoteFollower(PeekUnit(text, ref index, _tailoring, out _)))
             {
                 return LineBreakDecision.NoBreak;
             }
@@ -312,7 +408,7 @@ internal struct LineBreakRules
             if (left == Lb.Space)
             {
                 int index = next;
-                if (PeekUnit(text, ref index, out _) == Lb.Numeric)
+                if (PeekUnit(text, ref index, _tailoring, out _) == Lb.Numeric)
                 {
                     return LineBreakDecision.Break;
                 }
@@ -363,7 +459,7 @@ internal struct LineBreakRules
             }
 
             int index = next;
-            Lb after = PeekUnit(text, ref index, out LineBreakTraits afterTraits);
+            Lb after = PeekUnit(text, ref index, _tailoring, out LineBreakTraits afterTraits);
             if (after == EndOfText || (afterTraits & LineBreakTraits.EastAsian) == 0)
             {
                 return true;
@@ -451,7 +547,7 @@ internal struct LineBreakRules
         if (leftAksara && rightAksara)
         {
             int index = next;
-            if (PeekUnit(text, ref index, out _) == Lb.ViramaFinal)
+            if (PeekUnit(text, ref index, _tailoring, out _) == Lb.ViramaFinal)
             {
                 return LineBreakDecision.NoBreak;
             }
@@ -495,8 +591,8 @@ internal struct LineBreakRules
         if (right == Lb.OpenPunctuation && left is Lb.PostfixNumeric or Lb.PrefixNumeric)
         {
             int index = next;
-            Lb first = PeekUnit(text, ref index, out _);
-            return first == Lb.Numeric || (first == Lb.InfixNumeric && PeekUnit(text, ref index, out _) == Lb.Numeric);
+            Lb first = PeekUnit(text, ref index, _tailoring, out _);
+            return first == Lb.Numeric || (first == Lb.InfixNumeric && PeekUnit(text, ref index, _tailoring, out _) == Lb.Numeric);
         }
 
         return false;

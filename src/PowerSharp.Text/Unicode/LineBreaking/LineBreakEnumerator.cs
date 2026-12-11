@@ -11,7 +11,8 @@ namespace PowerSharp.Text.Unicode;
 /// <remarks>
 /// <para>
 /// The rules are LB1 to LB31 of the UAX #14 revision that matches the Unicode version of <see cref="UnicodeData"/>, with the
-/// default resolution of LB1 (AI, SG and XX are AL, SA is CM for marks and AL otherwise, CJ is NS) and no tailoring, including the
+/// default resolution of LB1 (AI, SG and XX are AL, SA is CM for marks and AL otherwise, CJ is NS) unless a
+/// <see cref="LineBreakTailoring"/> is given (<see cref="LineBreakTailoring.PowerPoint"/> resolves CJ to ID), including the
 /// quotation rules LB15a to LB15d and LB19a, the hyphen rules LB20a and LB21a, the numeric rule LB25, the Brahmic orthographic
 /// syllables of LB28a, regional indicator pairs (LB30a) and emoji modifiers (LB30b). The enumerator is a forward-only
 /// <see langword="ref struct"/> over the caller's memory: it keeps constant state, never allocates, and the same text always gives
@@ -38,12 +39,24 @@ public ref struct LineBreakEnumerator
     private int _current;
     private bool _mandatory;
 
-    /// <summary>Initializes an enumerator over text.</summary>
+    /// <summary>Initializes an enumerator over text with the default of UAX #14 and no tailoring.</summary>
     /// <param name="text">The text, UTF-16.</param>
     public LineBreakEnumerator(ReadOnlySpan<char> text)
+        : this(text, null)
+    {
+    }
+
+    /// <summary>Initializes an enumerator over text with the PowerPoint tailorings of chapter 12 section 6.9 (FR-LYT-107).</summary>
+    /// <param name="text">The text, UTF-16.</param>
+    /// <param name="tailoring">
+    /// The tailoring, or <see langword="null"/> for the default of UAX #14, which the conformance file tests. A kinsoku set of the
+    /// tailoring applies to all of the text: the caller passes it only for text in the language of the set, see
+    /// <see cref="KinsokuSet.AppliesTo"/>.
+    /// </param>
+    public LineBreakEnumerator(ReadOnlySpan<char> text, LineBreakTailoring? tailoring)
     {
         _text = text;
-        _rules = new LineBreakRules();
+        _rules = new LineBreakRules(tailoring);
         _next = 0;
         _current = 0;
         _mandatory = false;

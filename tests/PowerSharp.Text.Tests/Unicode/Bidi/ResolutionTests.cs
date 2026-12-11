@@ -11,8 +11,7 @@ namespace PowerSharp.Text.Tests.Unicode.Bidi;
 /// <summary>
 /// The resolution of UAX #9 after the explicit levels (T12.03.02): the weak types W1 to W7, the paired brackets of BD16 and N0
 /// with canonical equivalents, the neutral and isolate types N1 and N2 and the implicit levels I1 and I2, applied per isolating
-/// run sequence; and the resolved levels of every case of BidiTest.txt and BidiCharacterTest.txt, with rule L1 applied by the
-/// test to the paragraph as one line.
+/// run sequence. The conformance files, with the library's rules L1 and L2, are run by <see cref="BidiConformanceTests"/>.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -207,167 +206,6 @@ public sealed class ResolutionTests
         Assert.AreEqual(1, levels[0]);
     }
 
-    // Conformance: every case of BidiTest.txt and every line of BidiCharacterTest.txt, levels only (L1 applied here).
-    [TestMethod]
-    [Requirement("FR-LYT-104")]
-    public void BidiTest_ResolvedLevels_MatchEveryCase()
-    {
-        int cases = 0;
-        int passed = 0;
-        int[] expected = [];
-        List<string> failures = [];
-        var types = new UcdBidiClass[256];
-        byte[] levels = new byte[256];
-        int[] matches = new int[256];
-        foreach (string line in File.ReadLines(Path.Combine(UcdDirectory(), "BidiTest.txt"), Encoding.UTF8))
-        {
-            if (line.Length == 0 || line[0] == '#')
-            {
-                continue;
-            }
-
-            if (line.StartsWith("@Levels:", StringComparison.Ordinal))
-            {
-                expected = ParseLevels(line["@Levels:".Length..]);
-                continue;
-            }
-
-            if (line[0] == '@')
-            {
-                continue;
-            }
-
-            string[] fields = line.Split(';');
-            UcdBidiClass[] classes = ParseClasses(fields[0]);
-            int bits = int.Parse(fields[1], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
-            ExplicitLevels.MatchIsolates(classes, matches);
-            for (int bit = 0; bit < 3; bit++)
-            {
-                if ((bits & (1 << bit)) == 0)
-                {
-                    continue;
-                }
-
-                byte paragraphLevel = bit switch
-                {
-                    0 => ExplicitLevels.GetFirstStrongLevel(classes, matches, 0, classes.Length),
-                    1 => 0,
-                    _ => 1,
-                };
-                Span<byte> resolved = levels.AsSpan(0, classes.Length);
-                ExplicitLevels.ResolveLevels(classes, matches, paragraphLevel, types, resolved);
-                ImplicitLevels.Resolve(classes, [], matches, paragraphLevel, types, resolved);
-                ApplyL1(classes, paragraphLevel, resolved);
-                cases++;
-                if (Matches(expected, resolved))
-                {
-                    passed++;
-                }
-                else if (failures.Count < 20)
-                {
-                    failures.Add(string.Create(CultureInfo.InvariantCulture, $"{line} (paragraph bit {1 << bit}): got {FormatLevels(classes, resolved)}"));
-                }
-            }
-        }
-
-        TestContext.WriteLine(string.Create(CultureInfo.InvariantCulture, $"BidiTest.txt: {passed} of {cases} cases pass."));
-        Assert.IsGreaterThan(700_000, cases);
-        Assert.AreEqual(cases, passed, string.Join(Environment.NewLine, failures));
-    }
-
-    [TestMethod]
-    [Requirement("FR-LYT-104")]
-    public void BidiCharacterTest_ResolvedLevels_MatchEveryLine()
-    {
-        int lines = 0;
-        int passed = 0;
-        List<string> failures = [];
-        foreach (string line in File.ReadLines(Path.Combine(UcdDirectory(), "BidiCharacterTest.txt"), Encoding.UTF8))
-        {
-            if (line.Length == 0 || line[0] == '#')
-            {
-                continue;
-            }
-
-            string[] fields = line.Split(';');
-            int[] codePoints = ParseCodePoints(fields[0]);
-            string text = ToText(codePoints, out int[] offsets);
-            var paragraph = BidiParagraph.Create(text, (BidiDirection)int.Parse(fields[1], CultureInfo.InvariantCulture));
-            UcdBidiClass[] classes = Array.ConvertAll(codePoints, UnicodeData.GetBidiClass);
-            byte[] resolved = Array.ConvertAll(offsets, offset => paragraph.Levels[offset]);
-            ApplyL1(classes, paragraph.ParagraphLevel, resolved);
-            lines++;
-            if (paragraph.ParagraphLevel == int.Parse(fields[2], CultureInfo.InvariantCulture) && Matches(ParseLevels(fields[3]), resolved))
-            {
-                passed++;
-            }
-            else if (failures.Count < 20)
-            {
-                failures.Add(string.Create(CultureInfo.InvariantCulture, $"{line}: paragraph level {paragraph.ParagraphLevel}, levels {FormatLevels(classes, resolved)}"));
-            }
-        }
-
-        TestContext.WriteLine(string.Create(CultureInfo.InvariantCulture, $"BidiCharacterTest.txt: {passed} of {lines} lines pass."));
-        Assert.IsGreaterThan(90_000, lines);
-        Assert.AreEqual(lines, passed, string.Join(Environment.NewLine, failures));
-    }
-
-    /// <summary>
-    /// Rule L1 for a paragraph that is one line, as the conformance files apply it: segment and paragraph separators, and every
-    /// sequence of white space and isolate formatting characters before them or at the end of the line, take the paragraph level.
-    /// The characters that rule X9 removes do not interrupt such a sequence. The library's L1 comes with T12.03.03.
-    /// </summary>
-    private static void ApplyL1(ReadOnlySpan<UcdBidiClass> classes, byte paragraphLevel, Span<byte> levels)
-    {
-        bool reset = true;
-        for (int i = classes.Length - 1; i >= 0; i--)
-        {
-            UcdBidiClass bidiClass = classes[i];
-            if (bidiClass is UcdBidiClass.SegmentSeparator or UcdBidiClass.ParagraphSeparator)
-            {
-                levels[i] = paragraphLevel;
-                reset = true;
-            }
-            else if (bidiClass == UcdBidiClass.WhiteSpace || ExplicitLevels.IsIsolateInitiator(bidiClass)
-                || bidiClass == UcdBidiClass.PopDirectionalIsolate || ExplicitLevels.IsRemovedByX9(bidiClass))
-            {
-                if (reset)
-                {
-                    levels[i] = paragraphLevel;
-                }
-            }
-            else
-            {
-                reset = false;
-            }
-        }
-    }
-
-    /// <summary>Compares levels with the expected ones of a conformance file, where -1 stands for x (removed by X9).</summary>
-    private static bool Matches(int[] expected, ReadOnlySpan<byte> levels)
-    {
-        if (expected.Length != levels.Length)
-        {
-            return false;
-        }
-
-        for (int i = 0; i < expected.Length; i++)
-        {
-            if (expected[i] >= 0 && expected[i] != levels[i])
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private static int[] ParseLevels(string field)
-    {
-        string[] tokens = field.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
-        return Array.ConvertAll(tokens, token => token == "x" ? -1 : int.Parse(token, CultureInfo.InvariantCulture));
-    }
-
     private static string FormatLevels(ReadOnlySpan<UcdBidiClass> classes, ReadOnlySpan<byte> levels)
     {
         var builder = new StringBuilder();
@@ -409,7 +247,7 @@ public sealed class ResolutionTests
         return BidiParagraph.Create(text, direction).Levels.ToArray();
     }
 
-    private static UcdBidiClass[] ParseClasses(string classes)
+    internal static UcdBidiClass[] ParseClasses(string classes)
     {
         string[] tokens = classes.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
         return Array.ConvertAll(tokens, token => token switch
@@ -441,26 +279,7 @@ public sealed class ResolutionTests
         });
     }
 
-    private static int[] ParseCodePoints(string field)
-    {
-        string[] tokens = field.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return Array.ConvertAll(tokens, token => int.Parse(token, NumberStyles.HexNumber, CultureInfo.InvariantCulture));
-    }
-
-    private static string ToText(int[] codePoints, out int[] offsets)
-    {
-        var builder = new StringBuilder();
-        offsets = new int[codePoints.Length];
-        for (int i = 0; i < codePoints.Length; i++)
-        {
-            offsets[i] = builder.Length;
-            builder.Append(char.ConvertFromUtf32(codePoints[i]));
-        }
-
-        return builder.ToString();
-    }
-
-    private static string UcdDirectory()
+    internal static string UcdDirectory()
     {
         DirectoryInfo? directory = new(AppContext.BaseDirectory);
         while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "PowerSharp.slnx")))

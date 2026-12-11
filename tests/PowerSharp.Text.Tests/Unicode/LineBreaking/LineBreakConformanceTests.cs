@@ -152,7 +152,7 @@ public sealed class LineBreakConformanceTests
     }
 
     /// <summary>Parses a case ("x 0041 / 0020 x ..." with U+00D7 for x and U+00F7 for /) into the text and the UTF-16 indices of the U+00F7 marks.</summary>
-    private static (string Text, List<int> Breaks) ParseCase(string data)
+    internal static (string Text, List<int> Breaks) ParseCase(string data)
     {
         StringBuilder text = new();
         List<int> breaks = [];
@@ -179,7 +179,7 @@ public sealed class LineBreakConformanceTests
         return (text.ToString(), breaks);
     }
 
-    private static string RepositoryRoot()
+    internal static string RepositoryRoot()
     {
         DirectoryInfo? directory = new(AppContext.BaseDirectory);
         while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "PowerSharp.slnx")))

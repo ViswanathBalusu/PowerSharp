@@ -295,7 +295,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.03.03 — Bidi line reordering and conformance
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.03.02
 - Spec: FR-LYT-102, FR-LYT-104
@@ -315,7 +315,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.03.05 — PowerPoint line-breaking tailorings
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.03.04
 - Spec: FR-LYT-107

@@ -1,10 +1,45 @@
 #nullable enable
+PowerSharp.Text.Unicode.UnicodeData
+static PowerSharp.Text.Unicode.UnicodeData.UnicodeVersion.get -> System.Version!
+PowerSharp.Text.Unicode.ScriptItemizer
+PowerSharp.Text.Unicode.ScriptRun
+PowerSharp.Text.Unicode.ScriptRun.Deconstruct(out int Start, out int Length, out PowerSharp.Primitives.Unicode.UnicodeScript Script) -> void
+PowerSharp.Text.Unicode.ScriptRun.End.get -> int
+PowerSharp.Text.Unicode.ScriptRun.Equals(PowerSharp.Text.Unicode.ScriptRun other) -> bool
+PowerSharp.Text.Unicode.ScriptRun.Length.get -> int
+PowerSharp.Text.Unicode.ScriptRun.Length.init -> void
+PowerSharp.Text.Unicode.ScriptRun.Script.get -> PowerSharp.Primitives.Unicode.UnicodeScript
+PowerSharp.Text.Unicode.ScriptRun.Script.init -> void
+PowerSharp.Text.Unicode.ScriptRun.ScriptRun() -> void
+PowerSharp.Text.Unicode.ScriptRun.ScriptRun(int Start, int Length, PowerSharp.Primitives.Unicode.UnicodeScript Script) -> void
+PowerSharp.Text.Unicode.ScriptRun.Start.get -> int
+PowerSharp.Text.Unicode.ScriptRun.Start.init -> void
+override PowerSharp.Text.Unicode.ScriptRun.GetHashCode() -> int
+~override PowerSharp.Text.Unicode.ScriptRun.ToString() -> string
+static PowerSharp.Text.Unicode.ScriptItemizer.Itemize(System.ReadOnlySpan<char> text) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Unicode.ScriptRun>!
+static PowerSharp.Text.Unicode.ScriptItemizer.Itemize(System.ReadOnlySpan<char> text, System.Collections.Generic.List<PowerSharp.Text.Unicode.ScriptRun>! runs) -> void
+static PowerSharp.Text.Unicode.ScriptRun.operator !=(PowerSharp.Text.Unicode.ScriptRun left, PowerSharp.Text.Unicode.ScriptRun right) -> bool
+static PowerSharp.Text.Unicode.ScriptRun.operator ==(PowerSharp.Text.Unicode.ScriptRun left, PowerSharp.Text.Unicode.ScriptRun right) -> bool
+PowerSharp.Text.Unicode.VerticalOrientation
+PowerSharp.Text.Unicode.VerticalOrientationClass
+PowerSharp.Text.Unicode.VerticalOrientationClass.Rotated = 0 -> PowerSharp.Text.Unicode.VerticalOrientationClass
+PowerSharp.Text.Unicode.VerticalOrientationClass.TransformedRotated = 1 -> PowerSharp.Text.Unicode.VerticalOrientationClass
+PowerSharp.Text.Unicode.VerticalOrientationClass.TransformedUpright = 2 -> PowerSharp.Text.Unicode.VerticalOrientationClass
+PowerSharp.Text.Unicode.VerticalOrientationClass.Upright = 3 -> PowerSharp.Text.Unicode.VerticalOrientationClass
+static PowerSharp.Text.Unicode.VerticalOrientation.Get(int codePoint) -> PowerSharp.Text.Unicode.VerticalOrientationClass
+static PowerSharp.Text.Unicode.VerticalOrientation.GetEastAsianWidth(int codePoint) -> PowerSharp.Primitives.Unicode.UnicodeEastAsianWidth
+static PowerSharp.Text.Unicode.VerticalOrientation.IsEastAsianWide(int codePoint, bool ambiguousIsWide) -> bool
+static PowerSharp.Text.Unicode.VerticalOrientation.IsUpright(int codePoint, bool hasVerticalAlternate) -> bool
+static PowerSharp.Text.Unicode.VerticalOrientation.UsesVerticalAlternate(int codePoint) -> bool
+~override PowerSharp.Text.Unicode.ScriptRun.Equals(object obj) -> bool
 PowerSharp.Text.Unicode.BidiDirection
 PowerSharp.Text.Unicode.BidiDirection.Auto = 2 -> PowerSharp.Text.Unicode.BidiDirection
 PowerSharp.Text.Unicode.BidiDirection.LeftToRight = 0 -> PowerSharp.Text.Unicode.BidiDirection
 PowerSharp.Text.Unicode.BidiDirection.RightToLeft = 1 -> PowerSharp.Text.Unicode.BidiDirection
 PowerSharp.Text.Unicode.BidiParagraph
 PowerSharp.Text.Unicode.BidiParagraph.Levels.get -> System.ReadOnlySpan<byte>
+PowerSharp.Text.Unicode.BidiParagraph.ReorderLine(int start, int length, System.Span<int> visualToLogical) -> void
+static PowerSharp.Text.Unicode.BidiParagraph.Create(System.ReadOnlySpan<char> text, PowerSharp.Text.Unicode.BidiDirection baseDirection) -> PowerSharp.Text.Unicode.BidiParagraph!
 PowerSharp.Text.Unicode.EmojiPresentation
 PowerSharp.Text.Unicode.EmojiPresentation.Emoji = 1 -> PowerSharp.Text.Unicode.EmojiPresentation
 PowerSharp.Text.Unicode.EmojiPresentation.Text = 0 -> PowerSharp.Text.Unicode.EmojiPresentation
@@ -36,39 +71,6 @@ PowerSharp.Text.Unicode.GraphemeEnumerator.GraphemeEnumerator(System.ReadOnlySpa
 PowerSharp.Text.Unicode.GraphemeEnumerator.Length.get -> int
 PowerSharp.Text.Unicode.GraphemeEnumerator.MoveNext() -> bool
 PowerSharp.Text.Unicode.GraphemeEnumerator.Start.get -> int
-PowerSharp.Text.Unicode.LineBreakEnumerator
-PowerSharp.Text.Unicode.LineBreakEnumerator.Current.get -> int
-PowerSharp.Text.Unicode.LineBreakEnumerator.GetEnumerator() -> PowerSharp.Text.Unicode.LineBreakEnumerator
-PowerSharp.Text.Unicode.LineBreakEnumerator.IsMandatory.get -> bool
-PowerSharp.Text.Unicode.LineBreakEnumerator.LineBreakEnumerator() -> void
-PowerSharp.Text.Unicode.LineBreakEnumerator.LineBreakEnumerator(System.ReadOnlySpan<char> text) -> void
-PowerSharp.Text.Unicode.LineBreakEnumerator.MoveNext() -> bool
-PowerSharp.Text.Unicode.Normalizer
-PowerSharp.Text.Unicode.ScriptItemizer
-PowerSharp.Text.Unicode.ScriptRun
-PowerSharp.Text.Unicode.ScriptRun.Deconstruct(out int Start, out int Length, out PowerSharp.Primitives.Unicode.UnicodeScript Script) -> void
-PowerSharp.Text.Unicode.ScriptRun.End.get -> int
-PowerSharp.Text.Unicode.ScriptRun.Equals(PowerSharp.Text.Unicode.ScriptRun other) -> bool
-PowerSharp.Text.Unicode.ScriptRun.Length.get -> int
-PowerSharp.Text.Unicode.ScriptRun.Length.init -> void
-PowerSharp.Text.Unicode.ScriptRun.Script.get -> PowerSharp.Primitives.Unicode.UnicodeScript
-PowerSharp.Text.Unicode.ScriptRun.Script.init -> void
-PowerSharp.Text.Unicode.ScriptRun.ScriptRun() -> void
-PowerSharp.Text.Unicode.ScriptRun.ScriptRun(int Start, int Length, PowerSharp.Primitives.Unicode.UnicodeScript Script) -> void
-PowerSharp.Text.Unicode.ScriptRun.Start.get -> int
-PowerSharp.Text.Unicode.ScriptRun.Start.init -> void
-PowerSharp.Text.Unicode.UnicodeData
-PowerSharp.Text.Unicode.UnicodeNormalizationForm
-PowerSharp.Text.Unicode.UnicodeNormalizationForm.Nfc = 0 -> PowerSharp.Text.Unicode.UnicodeNormalizationForm
-PowerSharp.Text.Unicode.UnicodeNormalizationForm.Nfd = 1 -> PowerSharp.Text.Unicode.UnicodeNormalizationForm
-PowerSharp.Text.Unicode.UnicodeNormalizationForm.Nfkc = 2 -> PowerSharp.Text.Unicode.UnicodeNormalizationForm
-PowerSharp.Text.Unicode.UnicodeNormalizationForm.Nfkd = 3 -> PowerSharp.Text.Unicode.UnicodeNormalizationForm
-PowerSharp.Text.Unicode.VerticalOrientation
-PowerSharp.Text.Unicode.VerticalOrientationClass
-PowerSharp.Text.Unicode.VerticalOrientationClass.Rotated = 0 -> PowerSharp.Text.Unicode.VerticalOrientationClass
-PowerSharp.Text.Unicode.VerticalOrientationClass.TransformedRotated = 1 -> PowerSharp.Text.Unicode.VerticalOrientationClass
-PowerSharp.Text.Unicode.VerticalOrientationClass.TransformedUpright = 2 -> PowerSharp.Text.Unicode.VerticalOrientationClass
-PowerSharp.Text.Unicode.VerticalOrientationClass.Upright = 3 -> PowerSharp.Text.Unicode.VerticalOrientationClass
 PowerSharp.Text.Unicode.WordBoundaryEnumerator
 PowerSharp.Text.Unicode.WordBoundaryEnumerator.Current.get -> System.ReadOnlySpan<char>
 PowerSharp.Text.Unicode.WordBoundaryEnumerator.End.get -> int
@@ -78,20 +80,52 @@ PowerSharp.Text.Unicode.WordBoundaryEnumerator.MoveNext() -> bool
 PowerSharp.Text.Unicode.WordBoundaryEnumerator.Start.get -> int
 PowerSharp.Text.Unicode.WordBoundaryEnumerator.WordBoundaryEnumerator() -> void
 PowerSharp.Text.Unicode.WordBoundaryEnumerator.WordBoundaryEnumerator(System.ReadOnlySpan<char> text) -> void
-override PowerSharp.Text.Unicode.ScriptRun.GetHashCode() -> int
-static PowerSharp.Text.Unicode.BidiParagraph.Create(System.ReadOnlySpan<char> text, PowerSharp.Text.Unicode.BidiDirection baseDirection) -> PowerSharp.Text.Unicode.BidiParagraph!
+PowerSharp.Text.Unicode.LineBreakEnumerator
+PowerSharp.Text.Unicode.LineBreakEnumerator.Current.get -> int
+PowerSharp.Text.Unicode.LineBreakEnumerator.GetEnumerator() -> PowerSharp.Text.Unicode.LineBreakEnumerator
+PowerSharp.Text.Unicode.LineBreakEnumerator.IsMandatory.get -> bool
+PowerSharp.Text.Unicode.LineBreakEnumerator.LineBreakEnumerator() -> void
+PowerSharp.Text.Unicode.LineBreakEnumerator.LineBreakEnumerator(System.ReadOnlySpan<char> text) -> void
+PowerSharp.Text.Unicode.LineBreakEnumerator.LineBreakEnumerator(System.ReadOnlySpan<char> text, PowerSharp.Text.Unicode.LineBreakTailoring? tailoring) -> void
+PowerSharp.Text.Unicode.LineBreakEnumerator.MoveNext() -> bool
+PowerSharp.Text.Unicode.ConditionalJapaneseStarter
+PowerSharp.Text.Unicode.ConditionalJapaneseStarter.Normal = 0 -> PowerSharp.Text.Unicode.ConditionalJapaneseStarter
+PowerSharp.Text.Unicode.ConditionalJapaneseStarter.Strict = 1 -> PowerSharp.Text.Unicode.ConditionalJapaneseStarter
+PowerSharp.Text.Unicode.KinsokuSet
+PowerSharp.Text.Unicode.KinsokuSet.AppliesTo(string? language) -> bool
+PowerSharp.Text.Unicode.KinsokuSet.Equals(PowerSharp.Text.Unicode.KinsokuSet? other) -> bool
+PowerSharp.Text.Unicode.KinsokuSet.KinsokuSet(string! language, string! notAtLineStart, string! notAtLineEnd) -> void
+PowerSharp.Text.Unicode.KinsokuSet.Language.get -> string!
+PowerSharp.Text.Unicode.KinsokuSet.NotAtLineEnd.get -> string!
+PowerSharp.Text.Unicode.KinsokuSet.NotAtLineStart.get -> string!
+override PowerSharp.Text.Unicode.KinsokuSet.Equals(object? obj) -> bool
+override PowerSharp.Text.Unicode.KinsokuSet.GetHashCode() -> int
+PowerSharp.Text.Unicode.LineBreakTailoring
+PowerSharp.Text.Unicode.LineBreakTailoring.<Clone>$() -> PowerSharp.Text.Unicode.LineBreakTailoring!
+PowerSharp.Text.Unicode.LineBreakTailoring.CjMode.get -> PowerSharp.Text.Unicode.ConditionalJapaneseStarter
+PowerSharp.Text.Unicode.LineBreakTailoring.CjMode.init -> void
+PowerSharp.Text.Unicode.LineBreakTailoring.Deconstruct(out bool EastAsianLineBreak, out bool LatinLineBreak, out PowerSharp.Text.Unicode.KinsokuSet? Kinsoku, out PowerSharp.Text.Unicode.ConditionalJapaneseStarter CjMode) -> void
+PowerSharp.Text.Unicode.LineBreakTailoring.EastAsianLineBreak.get -> bool
+PowerSharp.Text.Unicode.LineBreakTailoring.EastAsianLineBreak.init -> void
+PowerSharp.Text.Unicode.LineBreakTailoring.Equals(PowerSharp.Text.Unicode.LineBreakTailoring? other) -> bool
+PowerSharp.Text.Unicode.LineBreakTailoring.Kinsoku.get -> PowerSharp.Text.Unicode.KinsokuSet?
+PowerSharp.Text.Unicode.LineBreakTailoring.Kinsoku.init -> void
+PowerSharp.Text.Unicode.LineBreakTailoring.LatinLineBreak.get -> bool
+PowerSharp.Text.Unicode.LineBreakTailoring.LatinLineBreak.init -> void
+PowerSharp.Text.Unicode.LineBreakTailoring.LineBreakTailoring(bool EastAsianLineBreak, bool LatinLineBreak, PowerSharp.Text.Unicode.KinsokuSet? Kinsoku, PowerSharp.Text.Unicode.ConditionalJapaneseStarter CjMode) -> void
+override PowerSharp.Text.Unicode.LineBreakTailoring.Equals(object? obj) -> bool
+override PowerSharp.Text.Unicode.LineBreakTailoring.GetHashCode() -> int
+override PowerSharp.Text.Unicode.LineBreakTailoring.ToString() -> string!
+static PowerSharp.Text.Unicode.LineBreakTailoring.IsHangingPunctuation(int codePoint) -> bool
+static PowerSharp.Text.Unicode.LineBreakTailoring.operator !=(PowerSharp.Text.Unicode.LineBreakTailoring? left, PowerSharp.Text.Unicode.LineBreakTailoring? right) -> bool
+static PowerSharp.Text.Unicode.LineBreakTailoring.operator ==(PowerSharp.Text.Unicode.LineBreakTailoring? left, PowerSharp.Text.Unicode.LineBreakTailoring? right) -> bool
+static PowerSharp.Text.Unicode.LineBreakTailoring.PowerPoint.get -> PowerSharp.Text.Unicode.LineBreakTailoring!
+PowerSharp.Text.Unicode.Normalizer
+PowerSharp.Text.Unicode.UnicodeNormalizationForm
+PowerSharp.Text.Unicode.UnicodeNormalizationForm.Nfc = 0 -> PowerSharp.Text.Unicode.UnicodeNormalizationForm
+PowerSharp.Text.Unicode.UnicodeNormalizationForm.Nfd = 1 -> PowerSharp.Text.Unicode.UnicodeNormalizationForm
+PowerSharp.Text.Unicode.UnicodeNormalizationForm.Nfkc = 2 -> PowerSharp.Text.Unicode.UnicodeNormalizationForm
+PowerSharp.Text.Unicode.UnicodeNormalizationForm.Nfkd = 3 -> PowerSharp.Text.Unicode.UnicodeNormalizationForm
 static PowerSharp.Text.Unicode.Normalizer.IsNormalized(System.ReadOnlySpan<char> text, PowerSharp.Text.Unicode.UnicodeNormalizationForm form) -> bool
 static PowerSharp.Text.Unicode.Normalizer.Normalize(string! text, PowerSharp.Text.Unicode.UnicodeNormalizationForm form) -> string!
 static PowerSharp.Text.Unicode.Normalizer.TryNormalize(System.ReadOnlySpan<char> text, PowerSharp.Text.Unicode.UnicodeNormalizationForm form, System.Span<char> destination, out int charsWritten) -> bool
-static PowerSharp.Text.Unicode.ScriptItemizer.Itemize(System.ReadOnlySpan<char> text) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Unicode.ScriptRun>!
-static PowerSharp.Text.Unicode.ScriptItemizer.Itemize(System.ReadOnlySpan<char> text, System.Collections.Generic.List<PowerSharp.Text.Unicode.ScriptRun>! runs) -> void
-static PowerSharp.Text.Unicode.ScriptRun.operator !=(PowerSharp.Text.Unicode.ScriptRun left, PowerSharp.Text.Unicode.ScriptRun right) -> bool
-static PowerSharp.Text.Unicode.ScriptRun.operator ==(PowerSharp.Text.Unicode.ScriptRun left, PowerSharp.Text.Unicode.ScriptRun right) -> bool
-static PowerSharp.Text.Unicode.UnicodeData.UnicodeVersion.get -> System.Version!
-static PowerSharp.Text.Unicode.VerticalOrientation.Get(int codePoint) -> PowerSharp.Text.Unicode.VerticalOrientationClass
-static PowerSharp.Text.Unicode.VerticalOrientation.GetEastAsianWidth(int codePoint) -> PowerSharp.Primitives.Unicode.UnicodeEastAsianWidth
-static PowerSharp.Text.Unicode.VerticalOrientation.IsEastAsianWide(int codePoint, bool ambiguousIsWide) -> bool
-static PowerSharp.Text.Unicode.VerticalOrientation.IsUpright(int codePoint, bool hasVerticalAlternate) -> bool
-static PowerSharp.Text.Unicode.VerticalOrientation.UsesVerticalAlternate(int codePoint) -> bool
-~override PowerSharp.Text.Unicode.ScriptRun.Equals(object obj) -> bool
-~override PowerSharp.Text.Unicode.ScriptRun.ToString() -> string
