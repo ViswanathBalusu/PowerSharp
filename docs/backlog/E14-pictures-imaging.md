@@ -608,7 +608,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.07.04 — Robustness and allocation checks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T14.07.02, T14.07.03
 - Spec: FR-IMG-176, NFR-IMG-008

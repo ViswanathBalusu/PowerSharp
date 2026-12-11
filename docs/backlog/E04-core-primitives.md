@@ -272,7 +272,7 @@
 
 #### T04.03.07 — Transform engine: tint, shade, comp, inv, gray, gamma and RGB families
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T04.03.06
 - Spec: FR-CORE-164..167, FR-CORE-171, FR-CORE-172, FR-CORE-176
@@ -491,7 +491,7 @@
 
 #### T04.06.05 — Culture and globalization-mode matrix
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T04.06.03
 - Spec: FR-CORE-306, TR-CORE-009

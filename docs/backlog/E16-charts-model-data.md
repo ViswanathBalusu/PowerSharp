@@ -1932,7 +1932,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.24.03 — Section selection, numeric sections, colors and formatter API
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T16.24.02
 - Spec: FR-CHM-362, FR-CHM-371, IR-CHM-006
