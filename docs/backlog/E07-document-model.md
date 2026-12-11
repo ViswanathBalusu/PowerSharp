@@ -76,11 +76,11 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.01.05 — Presentation settings and page flags
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T07.01.01
 - Spec: FR-DOM-003, FR-DOM-026, FR-DOM-027, FR-DOM-031, FR-DOM-032, FR-DOM-040, FR-DOM-041, FR-DOM-055
-- Files: src/PowerSharp/Slides/PresentationSettings.cs, src/PowerSharp/Slides/SlideLayoutType.cs, src/PowerSharp/Slides/Slide.cs, src/PowerSharp/Slides/SlideLayout.cs, src/PowerSharp/Slides/SlideMaster.cs
+- Files: src/PowerSharp/Slides/PresentationSettings.cs, src/PowerSharp/Slides/SlideLayoutType.cs, src/PowerSharp/Slides/Slide.cs, src/PowerSharp/Slides/SlideLayout.cs, src/PowerSharp/Slides/SlideMaster.cs, src/PowerSharp/Slides/NotesSlide.cs
 - Done when: `PresentationSettings` holds the ten nullable attributes with defaults; slides expose `Hidden`, `Index`, `Number`, `ShowMasterShapes` and `ShowMasterPlaceholderAnimations`; layouts expose `LayoutType` (36 values plus `Unknown` with raw token), `MatchingName`, `Preserve`, `UserDrawn`; masters expose `Preserve`.
 - Tests: tests/PowerSharp.Tests/Slides/PageFlagsTests.cs covers defaults when null, `Number` with hidden slides and `FirstSlideNumber` changes, and `Unknown` layout tokens keeping their spelling.
 
