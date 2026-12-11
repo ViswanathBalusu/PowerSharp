@@ -159,7 +159,7 @@
 
 #### T04.02.04 — RelativeRect
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T04.02.03, T04.01.05
 - Spec: FR-CORE-086
@@ -189,7 +189,7 @@
 
 #### T04.02.07 — Affine decomposition and ellipse helpers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T04.02.06, T04.02.02
 - Spec: FR-CORE-093, FR-CORE-095

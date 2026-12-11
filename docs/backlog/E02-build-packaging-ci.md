@@ -532,7 +532,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.06.06 — Package content verifier
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T02.06.03, T02.02.03
 - Spec: FR-PLT-048, TR-PLT-003

@@ -55,7 +55,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.01.02 — ps_get_api and function table
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T26.01.01
 - Spec: FR-NAT-003, FR-NAT-020, FR-NAT-021, FR-NAT-022, FR-NAT-033
