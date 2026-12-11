@@ -1,0 +1,53 @@
+psdl-text 1
+page Slide 0 "glyph-stroked"
+size 492 290
+background rgba(1 1 1 1)
+PushTransform [1 0 0 1 16 8]
+  face1 = Face "PowerSharp Box Glyph" weight 400 stretch Normal style Normal index 0 hash sha256:d1f5a8dee52d1359ae4174df9cb00ec126553ee79385d5dee0b4217364cd91e1
+  run1 = GlyphRun {
+    face face1
+    em 56
+    origin (0 62)
+    text "KW"
+    glyph 75 33.6 (0 0) 0 1
+    glyph 87 33.6 (0 0) 1 1
+  }
+  stroke1 = width 2
+  paint1 = Solid rgba(0.753 0.1882 0.1255 1)
+  DrawGlyphRun run1 stroke stroke1 paint1
+PopTransform
+PushTransform [1 0 0 1 176 8]
+  stroke2 = width 0
+  paint2 = Solid rgba(0.1255 0.1255 0.1255 1)
+  DrawGlyphRun run1 stroke stroke2 paint2
+PopTransform
+PushTransform [1 0 0 1 336 8]
+  stroke3 = width 8
+  DrawGlyphRun run1 stroke stroke3 paint2
+PopTransform
+PushTransform [1 0 0 1 16 100]
+  stroke4 = width 8 cap Round join Round
+  DrawGlyphRun run1 stroke stroke4 paint2
+PopTransform
+PushTransform [1 0 0 1 176 100]
+  stroke5 = width 8 join Bevel
+  DrawGlyphRun run1 stroke stroke5 paint2
+PopTransform
+PushTransform [1 0 0 1 336 100]
+  paint3 = Solid rgba(0.9412 0.753 0.1255 1)
+  stroke6 = width 3
+  DrawGlyphRun run1 fill paint3 stroke stroke6 paint2
+PopTransform
+PushTransform [1 0 0 1 16 192]
+  stroke7 = width 2 dash 6 4
+  DrawGlyphRun run1 stroke stroke7 paint2
+PopTransform
+PushTransform [1 0 0 1 176 192]
+  stroke8 = width 12 miterLimit 1
+  DrawGlyphRun run1 stroke stroke8 paint2
+PopTransform
+PushTransform [1 0 0 1 336 192]
+  stroke9 = width 6 join Round
+  paint4 = LinearGradient start (0 20) end (70 62) stop 0 rgba(1 0.1882 0.1882 1) stop 0.5 rgba(1 0.8157 0.1882 1) stop 1 rgba(0.1882 0.3765 1 1)
+  DrawGlyphRun run1 stroke stroke9 paint4
+PopTransform

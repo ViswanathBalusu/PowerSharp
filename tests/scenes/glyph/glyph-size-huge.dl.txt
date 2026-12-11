@@ -1,0 +1,17 @@
+psdl-text 1
+page Slide 0 "glyph-size-huge"
+size 520 440
+background rgba(1 1 1 1)
+face1 = Face "PowerSharp Box Glyph" weight 400 stretch Normal style Normal index 0 hash sha256:d1f5a8dee52d1359ae4174df9cb00ec126553ee79385d5dee0b4217364cd91e1
+run1 = GlyphRun {
+  face face1
+  em 400
+  origin (20 360)
+  text "ab"
+  glyph 43690 240 (0 0) 0 1
+  glyph 21845 240 (0 0) 1 1
+}
+paint1 = LinearGradient start (20 80) end (500 360) stop 0 rgba(1 0.1882 0.1882 1) stop 0.5 rgba(1 0.8157 0.1882 1) stop 1 rgba(0.1882 0.3765 1 1)
+stroke1 = width 6 join Round
+paint2 = Solid rgba(0.1255 0.1255 0.1255 1)
+DrawGlyphRun run1 fill paint1 stroke stroke1 paint2

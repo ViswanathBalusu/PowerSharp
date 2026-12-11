@@ -1,0 +1,54 @@
+psdl-text 1
+page Slide 0 "glyph-rtl-run"
+size 420 240
+background rgba(1 1 1 1)
+face1 = Face "PowerSharp Box Glyph" weight 400 stretch Normal style Normal index 0 hash sha256:d1f5a8dee52d1359ae4174df9cb00ec126553ee79385d5dee0b4217364cd91e1
+run1 = GlyphRun {
+  face face1
+  em 48
+  origin (20 60)
+  bidi 1
+  lang "he"
+  text "שלום"
+  glyph 1501 28.8 (0 0) 3 1
+  glyph 1493 28.8 (0 0) 2 1
+  glyph 1500 28.8 (0 0) 1 1
+  glyph 1513 28.8 (0 0) 0 1
+}
+paint1 = Solid rgba(0.1255 0.1255 0.1255 1)
+DrawGlyphRun run1 fill paint1
+run2 = GlyphRun {
+  face face1
+  em 48
+  origin (20 130)
+  bidi 1
+  lang "ar"
+  text "بلا"
+  glyph 65275 36 (0 0) 1 2
+  glyph 1576 28.8 (0 0) 0 1
+}
+paint2 = Solid rgba(0.1255 0.3137 0.753 1)
+DrawGlyphRun run2 fill paint2
+run3 = GlyphRun {
+  face face1
+  em 48
+  origin (220 130)
+  bidi 2
+  text "123"
+  glyph 49 28.8 (0 0) 0 1
+  glyph 50 28.8 (0 0) 1 1
+  glyph 51 28.8 (0 0) 2 1
+}
+paint3 = Solid rgba(0.753 0.1882 0.1255 1)
+DrawGlyphRun run3 fill paint3
+run4 = GlyphRun {
+  face face1
+  em 36
+  origin (20 200)
+  bidi 125
+  text "xyz"
+  glyph 122 21.6 (0 0) 2 1
+  glyph 121 21.6 (0 0) 1 1
+  glyph 120 21.6 (0 0) 0 1
+}
+DrawGlyphRun run4 fill paint1

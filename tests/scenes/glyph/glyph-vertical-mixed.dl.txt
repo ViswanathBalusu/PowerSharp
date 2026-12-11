@@ -1,0 +1,56 @@
+psdl-text 1
+page Slide 0 "glyph-vertical-mixed"
+size 260 340
+background rgba(1 1 1 1)
+path1 = M 59.75 10 L 60.25 10 L 60.25 330 L 59.75 330 Z
+paint1 = Solid rgba(0.7844 0.7844 0.7844 1)
+FillPath path1 paint1 NonZero
+path2 = M 159.75 10 L 160.25 10 L 160.25 330 L 159.75 330 Z
+FillPath path2 paint1 NonZero
+path3 = M 219.75 10 L 220.25 10 L 220.25 330 L 219.75 330 Z
+FillPath path3 paint1 NonZero
+face1 = Face "PowerSharp Box Glyph" weight 400 stretch Normal style Normal index 0 hash sha256:d1f5a8dee52d1359ae4174df9cb00ec126553ee79385d5dee0b4217364cd91e1
+run1 = GlyphRun {
+  face face1
+  em 40
+  origin (60 20)
+  orientation Vertical
+  text "日本語A1語"
+  glyph 26085 40 (0 0) 0 1
+  glyph 26412 40 (0 0) 1 1
+  glyph 35486 40 (0 0) 2 1
+  glyph 65 24 (0 0) 3 1 Rotated90
+  glyph 49 24 (0 0) 4 1 Rotated90
+  glyph 35486 40 (0 0) 5 1
+}
+paint2 = Solid rgba(0.1255 0.1255 0.1255 1)
+DrawGlyphRun run1 fill paint2
+run2 = GlyphRun {
+  face face1
+  em 28
+  origin (160 20)
+  orientation Vertical
+  text "ア、Bc"
+  glyph 12450 28 (0 0) 0 1
+  glyph 12289 28 (14 -14) 1 1
+  glyph 66 16.8 (0 0) 2 1 Rotated90
+  glyph 99 16.8 (0 0) 3 1 Rotated90
+}
+paint3 = Solid rgba(0.1255 0.3137 0.753 1)
+DrawGlyphRun run2 fill paint3
+run3 = GlyphRun {
+  face face1
+  em 18
+  origin (220 20)
+  orientation Vertical
+  text "VERTICAL"
+  glyph 86 10.8 (0 0) 0 1 Rotated90
+  glyph 69 10.8 (0 0) 1 1 Rotated90
+  glyph 82 10.8 (0 0) 2 1 Rotated90
+  glyph 84 10.8 (0 0) 3 1 Rotated90
+  glyph 73 10.8 (0 0) 4 1 Rotated90
+  glyph 67 10.8 (0 0) 5 1 Rotated90
+  glyph 65 10.8 (0 0) 6 1 Rotated90
+  glyph 76 10.8 (0 0) 7 1 Rotated90
+}
+DrawGlyphRun run3 fill paint2

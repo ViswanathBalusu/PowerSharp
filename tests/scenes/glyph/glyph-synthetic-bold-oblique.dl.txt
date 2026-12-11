@@ -1,0 +1,156 @@
+psdl-text 1
+page Slide 0 "glyph-synthetic-bold-oblique"
+size 480 340
+background rgba(1 1 1 1)
+face1 = Face "PowerSharp Box Glyph" weight 400 stretch Normal style Normal index 0 hash sha256:d1f5a8dee52d1359ae4174df9cb00ec126553ee79385d5dee0b4217364cd91e1
+run1 = GlyphRun {
+  face face1
+  em 48
+  origin (20 52)
+  text "Hxyz"
+  glyph 72 28.8 (0 0) 0 1
+  glyph 120 28.8 (0 0) 1 1
+  glyph 121 28.8 (0 0) 2 1
+  glyph 122 28.8 (0 0) 3 1
+}
+paint1 = Solid rgba(0.1255 0.1255 0.1255 1)
+DrawGlyphRun run1 fill paint1
+run2 = GlyphRun {
+  face face1
+  em 48
+  origin (20 104)
+  text "Hxyz"
+  glyph 72 28.8 (0 0) 0 1
+  glyph 120 28.8 (0 0) 1 1
+  glyph 121 28.8 (0 0) 2 1
+  glyph 122 28.8 (0 0) 3 1
+}
+stroke1 = width 1.92 join Round
+DrawGlyphRun run2 fill paint1 stroke stroke1 paint1
+run3 = GlyphRun {
+  face face1
+  em 48
+  origin (20 156)
+  text "Hxyz"
+  glyph 72 28.8 (0 0) 0 1
+  glyph 120 28.8 (0 0) 1 1
+  glyph 121 28.8 (0 0) 2 1
+  glyph 122 28.8 (0 0) 3 1
+}
+stroke2 = width 4.8 join Round
+DrawGlyphRun run3 fill paint1 stroke stroke2 paint1
+PushTransform [1 0 -0.2126 1 44.212 0]
+  run4 = GlyphRun {
+    face face1
+    em 48
+    origin (20 208)
+    text "Hxyz"
+    glyph 72 28.8 (0 0) 0 1
+    glyph 120 28.8 (0 0) 1 1
+    glyph 121 28.8 (0 0) 2 1
+    glyph 122 28.8 (0 0) 3 1
+  }
+  DrawGlyphRun run4 fill paint1
+PopTransform
+PushTransform [1 0 -0.2126 1 55.2646 0]
+  run5 = GlyphRun {
+    face face1
+    em 48
+    origin (20 260)
+    text "Hxyz"
+    glyph 72 28.8 (0 0) 0 1
+    glyph 120 28.8 (0 0) 1 1
+    glyph 121 28.8 (0 0) 2 1
+    glyph 122 28.8 (0 0) 3 1
+  }
+  stroke3 = width 2.88 join Round
+  DrawGlyphRun run5 fill paint1 stroke stroke3 paint1
+PopTransform
+PushTransform [1 0 0.2126 1 -66.3176 0]
+  run6 = GlyphRun {
+    face face1
+    em 48
+    origin (20 312)
+    text "Hxyz"
+    glyph 72 28.8 (0 0) 0 1
+    glyph 120 28.8 (0 0) 1 1
+    glyph 121 28.8 (0 0) 2 1
+    glyph 122 28.8 (0 0) 3 1
+  }
+  DrawGlyphRun run6 fill paint1
+PopTransform
+run7 = GlyphRun {
+  face face1
+  em 24
+  origin (280 52)
+  text "Hxyz"
+  glyph 72 14.4 (0 0) 0 1
+  glyph 120 14.4 (0 0) 1 1
+  glyph 121 14.4 (0 0) 2 1
+  glyph 122 14.4 (0 0) 3 1
+}
+DrawGlyphRun run7 fill paint1
+run8 = GlyphRun {
+  face face1
+  em 24
+  origin (280 104)
+  text "Hxyz"
+  glyph 72 14.4 (0 0) 0 1
+  glyph 120 14.4 (0 0) 1 1
+  glyph 121 14.4 (0 0) 2 1
+  glyph 122 14.4 (0 0) 3 1
+}
+stroke4 = width 0.96 join Round
+DrawGlyphRun run8 fill paint1 stroke stroke4 paint1
+run9 = GlyphRun {
+  face face1
+  em 24
+  origin (280 156)
+  text "Hxyz"
+  glyph 72 14.4 (0 0) 0 1
+  glyph 120 14.4 (0 0) 1 1
+  glyph 121 14.4 (0 0) 2 1
+  glyph 122 14.4 (0 0) 3 1
+}
+stroke5 = width 2.4 join Round
+DrawGlyphRun run9 fill paint1 stroke stroke5 paint1
+PushTransform [1 0 -0.2126 1 44.212 0]
+  run10 = GlyphRun {
+    face face1
+    em 24
+    origin (280 208)
+    text "Hxyz"
+    glyph 72 14.4 (0 0) 0 1
+    glyph 120 14.4 (0 0) 1 1
+    glyph 121 14.4 (0 0) 2 1
+    glyph 122 14.4 (0 0) 3 1
+  }
+  DrawGlyphRun run10 fill paint1
+PopTransform
+PushTransform [1 0 -0.2126 1 55.2646 0]
+  run11 = GlyphRun {
+    face face1
+    em 24
+    origin (280 260)
+    text "Hxyz"
+    glyph 72 14.4 (0 0) 0 1
+    glyph 120 14.4 (0 0) 1 1
+    glyph 121 14.4 (0 0) 2 1
+    glyph 122 14.4 (0 0) 3 1
+  }
+  stroke6 = width 1.44 join Round
+  DrawGlyphRun run11 fill paint1 stroke stroke6 paint1
+PopTransform
+PushTransform [1 0 0.2126 1 -66.3176 0]
+  run12 = GlyphRun {
+    face face1
+    em 24
+    origin (280 312)
+    text "Hxyz"
+    glyph 72 14.4 (0 0) 0 1
+    glyph 120 14.4 (0 0) 1 1
+    glyph 121 14.4 (0 0) 2 1
+    glyph 122 14.4 (0 0) 3 1
+  }
+  DrawGlyphRun run12 fill paint1
+PopTransform
