@@ -1,0 +1,403 @@
+# The `web` workflow (T41.09.03, spec 02 section 8, FR-PLT-081, FR-PLT-082, FR-PLT-083, FR-PLT-085, spec 41 TR-AGT-004, TR-AGT-012).
+#
+# It builds, checks and tests the web app (apps/web) and runs it, and the official protocol clients, against the agent server
+# (apps/agent-server) with the scripted chat client. It runs for a pull request, a push to main and a nightly schedule.
+#
+# Jobs:
+#   changes      decides whether the heavy jobs run: a pull request or a push that touches /apps, the agent packages (src and tests of
+#                PowerSharp.Agents, PowerSharp.Agents.AgUi, PowerSharp.Agents.A2A and the agent server), the MCP package that embeds the
+#                deck viewer, or this file. A schedule and a manual run always run them.
+#   check        npm ci --ignore-scripts on the Node.js version of apps/web/.nvmrc, then the npm policy checks (allow-list, licenses,
+#                install scripts, advisories, import graph), the tests of those checks, the type check, lint, the unit tests and the build.
+#   e2e          the web app against the agent server with the scripted chat client in Chromium, Firefox and WebKit (TR-AGT-012).
+#   interop      the official AG-UI client (and, from M6, the official A2A client SDK) against the agent server (TR-AGT-004, TR-AGT-006).
+#   web-success  the aggregate check. It runs always, so a pull request that matches no path still gets a result: the heavy jobs are
+#                then skipped, and a skipped job is a pass. Branch protection requires it next to `ci-success` (FR-PLT-085); a new job
+#                of this workflow MUST be added to its `needs`.
+#
+# The e2e and interop jobs are written ahead of the code they run. A "ready" step probes for the agent server project and the npm script
+# (`test:e2e`, `test:interop`) and, while one is missing, the job reports a notice and passes without doing anything else, so that the
+# job starts to run, with no change to this file, when T41.08.01 and T41.10.12 land. How the server is told to use the scripted chat client
+# is not fixed yet: AGENT_SERVER_ARGS below is the one place to change when T41.08.01 and T41.08.09 decide it.
+#
+# Supply chain (FR-PLT-081, D-147): Node.js comes from actions/setup-node at the version of apps/web/.nvmrc, and the job fails when
+# `node --version` is anything else; packages come from registry.npmjs.org through the committed package-lock.json with install scripts
+# off. The Playwright browsers are the one download that has no pinned digest yet (see the e2e job).
+#
+# Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`): read-only repository access, every third-party
+# action pinned to a full commit SHA with the release in a comment, no secrets, no privileged pull request trigger.
+name: web
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+  schedule:
+    # Nightly, 02:45 UTC (nightly.yml runs at 02:00).
+    - cron: "45 2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+  # The agent server of the e2e and interop jobs: loopback only, and the scripted chat client (no model, no network; TR-AGT-001).
+  AGENT_SERVER_URL: http://127.0.0.1:5199
+  AGENT_SERVER_ARGS: --urls http://127.0.0.1:5199 --scripted-chat
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      web: ${{ steps.paths.outputs.web }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The history of the base branch (or of the push) for the diff below.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Decide whether the web jobs run
+        id: paths
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          pattern='^(apps/|src/PowerSharp\.Agents(\.AgUi|\.A2A)?/|tests/PowerSharp\.(Agents|AgentServer)[^/]*/|src/PowerSharp\.Mcp/|\.github/workflows/web\.yml$)'
+          web=true
+          case "$EVENT" in
+            pull_request)
+              changed=$(git diff --name-only "origin/$BASE_REF...HEAD")
+              ;;
+            push)
+              if [ -n "$BEFORE" ] && ! printf '%s' "$BEFORE" | grep -Eq '^0+$' && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+                changed=$(git diff --name-only "$BEFORE" HEAD)
+              else
+                changed=""
+                echo "No usable base commit for this push; the web jobs run."
+              fi
+              ;;
+            *)
+              changed=""
+              echo "A $EVENT run always runs the web jobs."
+              ;;
+          esac
+          if [ -n "$changed" ]; then
+            if printf '%s\n' "$changed" | grep -Eq "$pattern"; then
+              echo "A changed path belongs to the web app or the agent packages:"
+              printf '%s\n' "$changed" | grep -E "$pattern" | head -n 20
+            else
+              web=false
+              echo "No changed path belongs to the web app or the agent packages; the web jobs are skipped."
+            fi
+          fi
+          echo "web=$web" >> "$GITHUB_OUTPUT"
+
+  # The npm policy, the type check, lint, the unit tests and the build of apps/web (FR-PLT-081, FR-PLT-082, FR-PLT-083).
+  check:
+    name: check
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/web
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Node.js
+        # The version is the LTS release pinned in apps/web/.nvmrc (also `engines` in package.json).
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: apps/web/.nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Check the Node.js version
+        run: |
+          expected="v$(tr -d '[:space:]' < .nvmrc)"
+          actual="$(node --version)"
+          echo "Node.js $actual (pinned: $expected), npm $(npm --version)"
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::Node.js is $actual but apps/web/.nvmrc pins $expected."
+            exit 1
+          fi
+      - name: Install the packages from the lock file
+        run: npm ci --ignore-scripts
+      # Allow-list, licenses, install scripts, exact versions, registry and advisories of high or critical severity (check-policy.mjs, needs
+      # the registry), then the import graph of the shipped entry points (check-imports.mjs).
+      - name: Policy checks
+        run: npm run check
+      - name: Tests of the policy checks
+        run: npm run test:policy
+      - name: Type check
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Upload the built web app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-dist
+          path: apps/web/dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  # The web app against the agent server with the scripted chat client, in three browser engines (TR-AGT-012). A Content-Security-Policy
+  # violation in any test fails the test; that rule lives in the suite (T41.10.12), not here.
+  e2e:
+    name: e2e (${{ matrix.browser }})
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Look for the agent server and the end-to-end suite
+        id: ready
+        run: |
+          ready=true
+          if [ ! -f apps/agent-server/PowerSharp.AgentServer.csproj ]; then
+            ready=false
+            echo "::notice::apps/agent-server/PowerSharp.AgentServer.csproj does not exist yet (T41.08.01); the end-to-end job has nothing to run."
+          fi
+          if ! node -e 'process.exit(require("./apps/web/package.json").scripts?.["test:e2e"] ? 0 : 1)'; then
+            ready=false
+            echo "::notice::apps/web has no test:e2e script yet (T41.10.12); the end-to-end job has nothing to run."
+          fi
+          echo "ready=$ready" >> "$GITHUB_OUTPUT"
+      - name: Install the .NET SDK
+        if: steps.ready.outputs.ready == 'true'
+        # global.json pins the SDK (11, D-112); every project still targets net10.0, so the 10 runtime is needed to run the server.
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        if: steps.ready.outputs.ready == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-web-${{ runner.os }}-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-web-${{ runner.os }}-
+      - name: Install Node.js
+        if: steps.ready.outputs.ready == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: apps/web/.nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install the packages from the lock file
+        if: steps.ready.outputs.ready == 'true'
+        working-directory: apps/web
+        run: npm ci --ignore-scripts
+      - name: Build the web app
+        if: steps.ready.outputs.ready == 'true'
+        working-directory: apps/web
+        run: npm run build
+      # D-147 gap: the browsers are downloaded by Playwright (a development package, pinned by the lock file) from its own CDN, and no
+      # digest of the download is pinned or checked here. Pending owner decision D-147; the step stays the only unpinned download.
+      - name: Install the Playwright browser
+        if: steps.ready.outputs.ready == 'true'
+        working-directory: apps/web
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: npx --no-install playwright install --with-deps "$BROWSER"
+      - name: Publish the agent server
+        if: steps.ready.outputs.ready == 'true'
+        run: dotnet publish apps/agent-server/PowerSharp.AgentServer.csproj -c Release -o artifacts/agent-server
+      # The server listens on loopback only and runs with the scripted chat client. Its log (with the start-up line of the loopback
+      # token, FR-AGT-353) goes to a file that the suite reads through POWERSHARP_AGENT_SERVER_LOG; the token is never echoed to the job log.
+      - name: Start the agent server
+        if: steps.ready.outputs.ready == 'true'
+        run: |
+          mkdir -p artifacts/e2e
+          # AGENT_SERVER_ARGS is deliberately unquoted: it holds several words.
+          # shellcheck disable=SC2086
+          nohup dotnet artifacts/agent-server/PowerSharp.AgentServer.dll $AGENT_SERVER_ARGS > artifacts/e2e/agent-server.log 2>&1 &
+          echo "AGENT_SERVER_PID=$!" >> "$GITHUB_ENV"
+          for attempt in $(seq 1 60); do
+            if curl -fsS "$AGENT_SERVER_URL/healthz" > /dev/null 2>&1; then
+              echo "The agent server answers /healthz."
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::The agent server did not answer /healthz within 60 seconds."
+          sed -E 's/(token=)[A-Za-z0-9_-]+/\1REDACTED/g' artifacts/e2e/agent-server.log | tail -n 50
+          exit 1
+      - name: End-to-end tests
+        if: steps.ready.outputs.ready == 'true'
+        working-directory: apps/web
+        env:
+          BROWSER: ${{ matrix.browser }}
+          POWERSHARP_AGENT_SERVER_URL: ${{ env.AGENT_SERVER_URL }}
+          POWERSHARP_AGENT_SERVER_LOG: ${{ github.workspace }}/artifacts/e2e/agent-server.log
+        run: npm run test:e2e -- --project="$BROWSER"
+      - name: Stop the agent server
+        if: ${{ always() && steps.ready.outputs.ready == 'true' }}
+        run: |
+          if [ -n "${AGENT_SERVER_PID:-}" ]; then kill "$AGENT_SERVER_PID" 2>/dev/null || true; fi
+      - name: Redact the loopback token from the server log
+        if: ${{ always() && steps.ready.outputs.ready == 'true' }}
+        run: |
+          if [ -f artifacts/e2e/agent-server.log ]; then sed -i -E 's/(token=)[A-Za-z0-9_-]+/\1REDACTED/g' artifacts/e2e/agent-server.log; fi
+      - name: Upload the reports and traces
+        if: ${{ always() && steps.ready.outputs.ready == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-${{ matrix.browser }}
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+            artifacts/e2e/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The official protocol clients against the agent server with the scripted chat client: the AG-UI JavaScript client completes the
+  # scripted scenarios (TR-AGT-004); the official A2A client SDK joins at M6 (TR-AGT-006, T41.07.11), in the same script.
+  interop:
+    name: interop
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Look for the agent server and the interoperability suite
+        id: ready
+        run: |
+          ready=true
+          if [ ! -f apps/agent-server/PowerSharp.AgentServer.csproj ]; then
+            ready=false
+            echo "::notice::apps/agent-server/PowerSharp.AgentServer.csproj does not exist yet (T41.08.01); the interoperability job has nothing to run."
+          fi
+          if ! node -e 'process.exit(require("./apps/web/package.json").scripts?.["test:interop"] ? 0 : 1)'; then
+            ready=false
+            echo "::notice::apps/web has no test:interop script yet (T41.10.x); the interoperability job has nothing to run."
+          fi
+          echo "ready=$ready" >> "$GITHUB_OUTPUT"
+      - name: Install the .NET SDK
+        if: steps.ready.outputs.ready == 'true'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        if: steps.ready.outputs.ready == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-web-${{ runner.os }}-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-web-${{ runner.os }}-
+      - name: Install Node.js
+        if: steps.ready.outputs.ready == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: apps/web/.nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install the packages from the lock file
+        if: steps.ready.outputs.ready == 'true'
+        working-directory: apps/web
+        run: npm ci --ignore-scripts
+      - name: Publish the agent server
+        if: steps.ready.outputs.ready == 'true'
+        run: dotnet publish apps/agent-server/PowerSharp.AgentServer.csproj -c Release -o artifacts/agent-server
+      - name: Start the agent server
+        if: steps.ready.outputs.ready == 'true'
+        run: |
+          mkdir -p artifacts/interop
+          # AGENT_SERVER_ARGS is deliberately unquoted: it holds several words.
+          # shellcheck disable=SC2086
+          nohup dotnet artifacts/agent-server/PowerSharp.AgentServer.dll $AGENT_SERVER_ARGS > artifacts/interop/agent-server.log 2>&1 &
+          echo "AGENT_SERVER_PID=$!" >> "$GITHUB_ENV"
+          for attempt in $(seq 1 60); do
+            if curl -fsS "$AGENT_SERVER_URL/healthz" > /dev/null 2>&1; then
+              echo "The agent server answers /healthz."
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::The agent server did not answer /healthz within 60 seconds."
+          sed -E 's/(token=)[A-Za-z0-9_-]+/\1REDACTED/g' artifacts/interop/agent-server.log | tail -n 50
+          exit 1
+      - name: Interoperability tests
+        if: steps.ready.outputs.ready == 'true'
+        working-directory: apps/web
+        env:
+          POWERSHARP_AGENT_SERVER_URL: ${{ env.AGENT_SERVER_URL }}
+          POWERSHARP_AGENT_SERVER_LOG: ${{ github.workspace }}/artifacts/interop/agent-server.log
+        run: npm run test:interop
+      - name: Stop the agent server
+        if: ${{ always() && steps.ready.outputs.ready == 'true' }}
+        run: |
+          if [ -n "${AGENT_SERVER_PID:-}" ]; then kill "$AGENT_SERVER_PID" 2>/dev/null || true; fi
+      - name: Redact the loopback token from the server log
+        if: ${{ always() && steps.ready.outputs.ready == 'true' }}
+        run: |
+          if [ -f artifacts/interop/agent-server.log ]; then sed -i -E 's/(token=)[A-Za-z0-9_-]+/\1REDACTED/g' artifacts/interop/agent-server.log; fi
+      - name: Upload the server log
+        if: ${{ always() && steps.ready.outputs.ready == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: interop
+          path: artifacts/interop/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The one check of this workflow that branch protection requires, next to `ci-success`. It always runs, so a pull request that
+  # touches no web path still gets a result. A skipped job (no path matched) is fine; a failed or cancelled one is not.
+  web-success:
+    name: web-success
+    if: always()
+    needs:
+      - changes
+      - check
+      - e2e
+      - interop
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail when a required job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "::error::At least one job of the web workflow failed or was cancelled."
+          exit 1
+      - name: All required jobs passed
+        run: echo "All required jobs passed or were skipped."

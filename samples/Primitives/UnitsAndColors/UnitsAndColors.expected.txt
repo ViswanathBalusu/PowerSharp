@@ -1,0 +1,30 @@
+== Units ==
+width 12191695 EMU, height 6858000 EMU, gap 6350 EMU
+gap in points 0.5
+2.54 cm is 914400 EMU, 1 in, 300 px at 300 DPI
+one EMU in page points: 0.000079
+
+== Colors ==
+declared: Scheme accent1 +1 transforms
+accent1 darker 25%: 2F5597
+accent1 lighter 40%: 8FAADC
+CornflowerBlue preset: 6495ED
+HSL 210 60% 50%: 3380CC
+accent2 missing: 000000 codes: PS0404
+
+== Contrast ==
+white on black: 21.00
+text1 on background1: 21.00
+accent1 darker 25% on white: 7.37
+accent1 lighter 40% on white: 2.34
+gray text adjusted to 4.5:1: 777777 ratio 4.50
+
+== Literals ==
+Length.Parse 2.54cm: 914400 EMU
+Length.Parse 12 PT: 152400 EMU
+Angle.Parse 0.5turn: 10800000 units
+Ratio.Parse 12.5%: 12500 units
+Length.TryParse 1.5: False 0
+Length.TryParse 50%: False 0
+Length.TryParse 1.5tw: False 0
+Length.TryParse 2.54cm: True 914400

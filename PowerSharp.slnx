@@ -73,6 +73,9 @@
     <Project Path="tests/PowerSharp.Text.Tests/PowerSharp.Text.Tests.csproj" />
     <Project Path="tests/PowerSharp.Tools.Tests/PowerSharp.Tools.Tests.csproj" />
   </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Primitives/UnitsAndColors/UnitsAndColors.csproj" />
+  </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/corpus/Corpus.csproj" />
     <Project Path="tools/coverage/Coverage.csproj" />
