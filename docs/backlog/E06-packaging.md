@@ -229,7 +229,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.02.09 — Sniffer use for missing and contradicting content types
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Milestone: M1
 - Estimate: S
 - Depends on: T06.02.04, T06.06.05

@@ -36,7 +36,8 @@ internal enum ContentTypesStreamState
 /// <param name="Map">The content types: the entries of the stream and an override for each part whose type was inferred.</param>
 /// <param name="State">What the stream was. For <see cref="ContentTypesStreamState.Missing"/> and <see cref="ContentTypesStreamState.Unreadable"/> every content type in the map was inferred.</param>
 /// <param name="InferredCount">The number of parts that had no content type and got an inferred one (PS0623 each).</param>
-internal sealed record ContentTypesReadResult(ContentTypeMap Map, ContentTypesStreamState State, int InferredCount);
+/// <param name="SignatureMismatchCount">The number of parts whose declared content type contradicts their signature (PS0681 each); the declared types are kept.</param>
+internal sealed record ContentTypesReadResult(ContentTypeMap Map, ContentTypesStreamState State, int InferredCount, int SignatureMismatchCount = 0);
 
 /// <summary>
 /// Reads the first bytes of a part for the media sniffer.
@@ -63,7 +64,7 @@ internal delegate int PartHeaderReader(PartName part, Span<byte> buffer);
 /// <item><description>Content types are kept as read, whatever the case of their names (FR-PKG-135).</description></item>
 /// </list>
 /// <para>
-/// A part that has neither an override nor a default gets a content type from <see cref="ConventionalContentTypes.Infer"/> (the media sniffer, then the
+/// A part that has neither an override nor a default gets a content type from <see cref="ContentTypeSniffing.Infer"/> (the media sniffer, then the
 /// table of spec 06 section 6.5, else <c>application/octet-stream</c>), recorded as an override of the part, with PS0623 (FR-PKG-132). A stream that
 /// is missing or unreadable is PS0626: an error with a <see cref="CorruptDocumentException"/> when recovery is not allowed, a warning when it is, and
 /// then no entry of the stream is used and every part gets an inferred type (FR-PKG-136). Since the table ends in <c>application/octet-stream</c>,
@@ -172,8 +173,8 @@ internal static class ContentTypesReader
             HandleStreamFailure(state, null, allowRecovery, scope);
         }
 
-        int inferred = InferMissing(parts, readHeader, defaults, overrides, scope);
-        return new ContentTypesReadResult(new ContentTypeMap(defaults, overrides), state, inferred);
+        int inferred = ResolveParts(parts, readHeader, defaults, overrides, scope, out int mismatched);
+        return new ContentTypesReadResult(new ContentTypeMap(defaults, overrides), state, inferred, mismatched);
     }
 
     private static bool TryReadEntries(
@@ -360,27 +361,47 @@ internal static class ContentTypesReader
         });
     }
 
-    private static int InferMissing(
+    // Gives every part without a content type an inferred one (PS0623) and reports every part whose declared type contradicts its signature
+    // (PS0681; FR-PKG-132, FR-PKG-422). A declared type is never changed; the first bytes of a part are read only for a part that has no type
+    // or whose declared type is in a media family that the sniffer tells, so that XML parts cost nothing.
+    private static int ResolveParts(
         IReadOnlyList<PartName> parts,
         PartHeaderReader? readHeader,
         Dictionary<string, string> defaults,
         Dictionary<PartName, string> overrides,
-        OperationScope scope)
+        OperationScope scope,
+        out int mismatched)
     {
         int inferred = 0;
+        mismatched = 0;
         Span<byte> buffer = stackalloc byte[MediaSniffer.MaxBytes];
         CancellationCheckpoint checkpoint = scope.CreateCheckpoint();
         foreach (PartName part in parts)
         {
             checkpoint.Tick();
             string extension = part.Extension;
-            if (overrides.ContainsKey(part) || (extension.Length > 0 && defaults.ContainsKey(extension)))
+            if (overrides.TryGetValue(part, out string? declared) || (extension.Length > 0 && defaults.TryGetValue(extension, out declared)))
             {
+                if (readHeader is not null && ContentTypeSniffing.IsChecked(declared))
+                {
+                    int count = Math.Clamp(readHeader(part, buffer), 0, buffer.Length);
+                    if (ContentTypeSniffing.Contradicts(declared, buffer[..count], out string? sniffed))
+                    {
+                        mismatched++;
+                        string name = MessageText.Sanitize(part.Value);
+                        scope.Diagnostics.Report(
+                            DiagnosticDescriptors.ContentTypeSignatureMismatch,
+                            new DiagnosticLocation(PartName: name),
+                            [new KeyValuePair<string, string>("declared", MessageText.Sanitize(declared)), new KeyValuePair<string, string>("signature", sniffed)],
+                            deduplicationKey: name);
+                    }
+                }
+
                 continue;
             }
 
             int length = readHeader is null ? 0 : Math.Clamp(readHeader(part, buffer), 0, buffer.Length);
-            overrides.Add(part, ConventionalContentTypes.Infer(extension, buffer[..length]));
+            overrides.Add(part, ContentTypeSniffing.Infer(extension, buffer[..length]));
             inferred++;
             scope.Diagnostics.Report(DiagnosticDescriptors.MissingContentType, new DiagnosticLocation(PartName: MessageText.Sanitize(part.Value)));
         }

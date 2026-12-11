@@ -300,11 +300,11 @@ public sealed class ContentTypesReaderTests
     }
 
     [TestMethod]
-    public void Read_PartsThatHaveATypeAreNotSniffedOrReported()
+    public void Read_PartsThatHaveATypeThatIsNotAMediaFamilyAreNotSniffedOrReported()
     {
         using var run = new Run();
         int calls = 0;
-        string xml = Types(Default("png", "image/png"), Override("/a/b.dat", "x/y"));
+        string xml = Types(Default("xml", "application/xml"), Override("/a/b.dat", "x/y"));
         Func<Stream> open = () => new MemoryStream(Encoding.UTF8.GetBytes(xml));
         PartHeaderReader counting = (PartName _, Span<byte> _) =>
         {
@@ -312,7 +312,7 @@ public sealed class ContentTypesReaderTests
             return 0;
         };
 
-        ContentTypesReadResult result = ContentTypesReader.Read(open, [Part("/a/b.dat"), Part("/m/a.png")], counting, allowRecovery: true, run.Scope);
+        ContentTypesReadResult result = ContentTypesReader.Read(open, [Part("/a/b.dat"), Part("/m/a.xml")], counting, allowRecovery: true, run.Scope);
 
         Assert.AreEqual(0, calls);
         Assert.AreEqual(0, result.InferredCount);

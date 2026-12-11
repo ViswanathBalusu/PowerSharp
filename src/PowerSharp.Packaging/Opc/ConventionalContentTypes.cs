@@ -4,7 +4,6 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using PowerSharp.Packaging.Detection;
 
 namespace PowerSharp.Packaging.Opc;
 
@@ -78,41 +77,5 @@ internal static class ConventionalContentTypes
         return ContentType.TryParse(contentType, out ContentType actual)
             && ContentType.TryParse(conventional, out ContentType expected)
             && actual.Equals(expected);
-    }
-
-    /// <summary>
-    /// Infers the content type of a part that has none (FR-PKG-132, spec 06 section 6.5): first by the media sniffer, then by the extension
-    /// table, else <see cref="Fallback"/>.
-    /// </summary>
-    /// <remarks>
-    /// A signature wins over the extension when it names a specific media type with at least high confidence. A signature of a container
-    /// family says less than the extension does, so the extension table wins for them: ZIP (an embedded <c>xlsx</c> or <c>docx</c>), compound
-    /// file (an embedded <c>bin</c>), ASF (<c>wma</c> against <c>wmv</c>) and the font formats (<c>fntdata</c>). A weak signature loses to
-    /// the table too. Without an entry in the table, any signature wins.
-    /// </remarks>
-    /// <param name="extension">The extension of the part in lowercase ASCII without the dot, or the empty string.</param>
-    /// <param name="header">The first bytes of the part (at most <see cref="MediaSniffer.MaxBytes"/> are looked at); empty when the part cannot be read.</param>
-    /// <returns>The content type.</returns>
-    public static string Infer(string extension, ReadOnlySpan<byte> header)
-    {
-        SniffResult sniffed = MediaSniffer.Sniff(header);
-        bool byTable = TryGet(extension, out string? conventional);
-        if (sniffed.IsMatch)
-        {
-            bool specific = sniffed.Confidence >= DetectionConfidence.High && !IsContainerFamily(sniffed.MediaType);
-            if (!byTable || specific)
-            {
-                return sniffed.MediaType;
-            }
-        }
-
-        return byTable ? conventional! : Fallback;
-    }
-
-    private static bool IsContainerFamily(string mediaType)
-    {
-        return mediaType is MediaSignatures.Zip or MediaSignatures.Cfb or MediaSignatures.Asf
-            or MediaSignatures.Eot or MediaSignatures.Ttf or MediaSignatures.Otf or MediaSignatures.FontCollection
-            or MediaSignatures.Woff or MediaSignatures.Woff2;
     }
 }
