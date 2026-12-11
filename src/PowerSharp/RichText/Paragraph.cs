@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 
 namespace PowerSharp.RichText;
 
@@ -21,18 +22,24 @@ namespace PowerSharp.RichText;
 /// replaced and never <see langword="null"/>; they declare nothing until a value is set.
 /// </para>
 /// <para>
-/// The remaining members arrive with the types they hold: the inline items (<c>Items</c>, <c>Runs</c>, <c>AppendRun</c>,
-/// <c>AppendLineBreak</c>, <c>AppendField</c>, <c>InsertItem</c>, <c>RemoveItemAt</c>) with T11.01.03, <c>Text</c> with
-/// T11.10.01, <c>SplitAt</c> and <c>MergeWithNext</c> with T11.10.05.
+/// <see cref="Items"/> holds the content in document order: runs, line breaks, fields, math and preserved inline content
+/// (FR-TXT-002). Items follow single ownership too; every call that adds, inserts or removes one records one change.
+/// </para>
+/// <para>
+/// The remaining members arrive with the types they hold: <c>Text</c> with T11.10.01, <c>SplitAt</c> and <c>MergeWithNext</c>
+/// with T11.10.05.
 /// </para>
 /// </remarks>
 public sealed partial class Paragraph : ModelNode
 {
+    private readonly InlineItemList _items;
+
     /// <summary>Initializes a detached, empty paragraph that declares no properties.</summary>
     public Paragraph()
     {
         Properties = Adopt(new ParagraphProperties());
         EndProperties = Adopt(new RunProperties());
+        _items = new InlineItemList(this);
     }
 
     /// <summary>
@@ -59,13 +66,136 @@ public sealed partial class Paragraph : ModelNode
         set => Properties.Level = value;
     }
 
+    /// <summary>Gets the inline items of the paragraph in document order (FR-TXT-002, SR-TXT-131).</summary>
+    public IReadOnlyList<InlineItem> Items => _items;
+
+    /// <summary>Gets the runs among <see cref="Items"/>, in document order; the other items are skipped.</summary>
+    public IEnumerable<Run> Runs
+    {
+        get
+        {
+            foreach (InlineItem item in _items)
+            {
+                if (item is Run run)
+                {
+                    yield return run;
+                }
+            }
+        }
+    }
+
     /// <summary>Gets the text body that holds this paragraph, or <see langword="null"/> while the paragraph is detached.</summary>
     internal TextBody? Body => Parent as TextBody;
+
+    /// <summary>Appends a run.</summary>
+    /// <param name="text">The text; it may be empty.</param>
+    /// <param name="properties">The run properties to copy, or <see langword="null"/> to declare none; the run owns a copy.</param>
+    /// <returns>The new run.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="text"/> holds a line or paragraph separator, a character that XML 1.0 does not allow or an unpaired
+    /// surrogate (FR-TXT-003, FR-TXT-004); the message names the code point and its index, and nothing changes.
+    /// </exception>
+    public Run AppendRun(string text, RunProperties? properties = null)
+    {
+        var run = new Run(text, properties);
+        Attach(_items.Count, run);
+        return run;
+    }
+
+    /// <summary>Appends a line break (<c>a:br</c>).</summary>
+    /// <param name="properties">The run properties to copy, or <see langword="null"/> to declare none; the break owns a copy.</param>
+    /// <returns>The new line break.</returns>
+    public LineBreak AppendLineBreak(RunProperties? properties = null)
+    {
+        var lineBreak = new LineBreak(properties);
+        Attach(_items.Count, lineBreak);
+        return lineBreak;
+    }
+
+    /// <summary>
+    /// Appends a field with an empty cached text. When the paragraph belongs to a presentation the field gets the next GUID of
+    /// its deterministic generator at once (FR-TXT-011).
+    /// </summary>
+    /// <param name="type">The field type, for example <see cref="FieldType.SlideNumber"/>.</param>
+    /// <param name="properties">The run properties to copy, or <see langword="null"/> to declare none; the field owns a copy.</param>
+    /// <returns>The new field.</returns>
+    public TextField AppendField(FieldType type, RunProperties? properties = null)
+    {
+        var field = new TextField(type, properties);
+        Attach(_items.Count, field);
+        return field;
+    }
+
+    /// <summary>
+    /// Inserts a detached item at <paramref name="index"/>. A field without a GUID that comes into a presentation this way gets
+    /// the next GUID of its deterministic generator (FR-TXT-011).
+    /// </summary>
+    /// <param name="index">The position, from 0 to the number of items inclusive.</param>
+    /// <param name="item">The item.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="item"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or greater than the number of items.</exception>
+    /// <exception cref="InvalidOperationException"><paramref name="item"/> already has an owner; the message names it.</exception>
+    public void InsertItem(int index, InlineItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _items.Count);
+        item.ThrowIfCannotAttachTo(this);
+        Attach(index, item);
+    }
+
+    /// <summary>Removes the item at <paramref name="index"/>; it is detached and keeps its properties and text.</summary>
+    /// <param name="index">The position of the item.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than the number of items.</exception>
+    public void RemoveItemAt(int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _items.Count);
+        TextBody.MarkLayoutDirty(this);
+        _items.DetachAt(index);
+    }
+
+    /// <summary>
+    /// Appends the content of a paragraph-level text (spec 11 section 6.6.1): the text between U+000B and U+2028 becomes runs and
+    /// each of those characters a <see cref="LineBreak"/>, all with copies of <paramref name="properties"/>; empty segments add no
+    /// run. Meant for a paragraph that is not yet handed out, so that the caller's single insertion is the only recorded change.
+    /// </summary>
+    /// <param name="text">
+    /// The text, already checked with <see cref="TextValidation.ThrowIfInvalidParagraphText"/>.
+    /// </param>
+    /// <param name="properties">The run properties every new item copies.</param>
+    internal void AppendParagraphText(string text, RunProperties properties)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(properties);
+        int start = 0;
+        for (int i = 0; i <= text.Length; i++)
+        {
+            bool end = i == text.Length;
+            if (!end && !TextValidation.IsLineBreak(text[i]))
+            {
+                continue;
+            }
+
+            if (i > start)
+            {
+                Attach(_items.Count, new Run(text[start..i], properties));
+            }
+
+            if (!end)
+            {
+                Attach(_items.Count, new LineBreak(properties));
+            }
+
+            start = i + 1;
+        }
+    }
 
     /// <summary>
     /// Creates a detached, empty paragraph that carries copies of this paragraph's paragraph properties and
     /// end-of-paragraph run properties: the paragraph that replaces the last one when it is removed (FR-TXT-001), and the
-    /// paragraph <see cref="TextBody.InsertParagraph(int, FormatSource)"/> creates from a neighbour (FR-TXT-240).
+    /// paragraph <see cref="TextBody.InsertParagraph(int, string?, FormatSource)"/> creates from a neighbour (FR-TXT-240).
     /// </summary>
     /// <returns>The new paragraph. It has no inline items and no preserved content.</returns>
     internal Paragraph CreateEmptyWithSameFormatting()
@@ -100,5 +230,28 @@ public sealed partial class Paragraph : ModelNode
         target.EndProperties.Detach();
         target.Properties = target.Adopt(properties);
         target.EndProperties = target.Adopt(endProperties);
+    }
+
+    // Marks the body before the collection records the insertion, so that observers of the change see the body layout-dirty,
+    // then gives a field that comes into a presentation its GUID.
+    private void Attach(int index, InlineItem item)
+    {
+        TextBody.MarkLayoutDirty(this);
+        _items.AttachAt(index, item);
+        if (item is TextField field)
+        {
+            field.EnsureId();
+        }
+    }
+
+    // The inline items are the known children that the anchors of the paragraph's preserved content count. When the readers of
+    // S11.02 keep unknown children of a:p around a:pPr or a:endParaRPr, they decide whether those take part, in which case this
+    // paragraph overrides PreservedChildBase to place the items after a:pPr.
+    private sealed class InlineItemList : ModelCollection<InlineItem>
+    {
+        internal InlineItemList(Paragraph owner)
+            : base(owner)
+        {
+        }
     }
 }

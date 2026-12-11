@@ -473,7 +473,7 @@ public sealed class ParagraphFormattingTests
         Format(p[2], TextAlignment.Right, bold: false);
         long version = presentation.Version;
 
-        Paragraph inserted = body.InsertParagraph(2, FormatSource.Neighbor);
+        Paragraph inserted = body.InsertParagraph(2, formatFrom: FormatSource.Neighbor);
 
         Assert.AreSame(inserted, body.Paragraphs[2]);
         AssertFormatMatches(p[1], inserted);
@@ -491,7 +491,7 @@ public sealed class ParagraphFormattingTests
         Format(p[0], TextAlignment.Center, bold: true);
         Format(p[1], TextAlignment.Right, bold: false);
 
-        Paragraph inserted = body.InsertParagraph(0, FormatSource.Neighbor);
+        Paragraph inserted = body.InsertParagraph(0, formatFrom: FormatSource.Neighbor);
 
         AssertFormatMatches(p[0], inserted);
     }
@@ -503,7 +503,7 @@ public sealed class ParagraphFormattingTests
         Format(p[0], TextAlignment.Center, bold: true);
         Format(p[1], TextAlignment.Right, bold: false);
 
-        Paragraph inserted = body.InsertParagraph(2, FormatSource.Neighbor);
+        Paragraph inserted = body.InsertParagraph(2, formatFrom: FormatSource.Neighbor);
 
         AssertFormatMatches(p[1], inserted);
     }
@@ -528,9 +528,9 @@ public sealed class ParagraphFormattingTests
         Format(p[0], TextAlignment.Center, bold: true);
         Format(p[1], TextAlignment.Right, bold: false);
 
-        Paragraph first = body.InsertParagraph(0, FormatSource.None);
-        Paragraph middle = body.InsertParagraph(2, FormatSource.None);
-        Paragraph last = body.InsertParagraph(4, FormatSource.None);
+        Paragraph first = body.InsertParagraph(0, formatFrom: FormatSource.None);
+        Paragraph middle = body.InsertParagraph(2, formatFrom: FormatSource.None);
+        Paragraph last = body.InsertParagraph(4, formatFrom: FormatSource.None);
 
         AssertDeclaresNothing(first);
         AssertDeclaresNothing(middle);
@@ -543,7 +543,7 @@ public sealed class ParagraphFormattingTests
     {
         (_, TextBody body, Paragraph[] p) = NewBodyWith(1);
         Format(p[0], TextAlignment.Center, bold: true);
-        Paragraph inserted = body.InsertParagraph(1, FormatSource.Neighbor);
+        Paragraph inserted = body.InsertParagraph(1, formatFrom: FormatSource.Neighbor);
 
         inserted.Properties.Alignment = TextAlignment.Justify;
         inserted.Properties.RemoveTabStop(new Length(100));
@@ -565,7 +565,7 @@ public sealed class ParagraphFormattingTests
         (_, TextBody body, Paragraph[] p) = NewBodyWith(1);
         p[0].Properties.SetAlignmentToken("futureAlignment");
 
-        Paragraph inserted = body.InsertParagraph(1, FormatSource.Neighbor);
+        Paragraph inserted = body.InsertParagraph(1, formatFrom: FormatSource.Neighbor);
 
         Assert.AreEqual(TextAlignment.Unknown, inserted.Properties.Alignment);
         Assert.AreEqual("futureAlignment", inserted.Properties.AlignmentRawToken);
@@ -577,9 +577,9 @@ public sealed class ParagraphFormattingTests
         (_, TextBody body, Paragraph[] p) = NewBodyWith(1);
         p[0].Properties.SetTabStops([]);
 
-        Paragraph withEmptyList = body.InsertParagraph(1, FormatSource.Neighbor);
-        Paragraph none = body.InsertParagraph(1, FormatSource.None);
-        Paragraph fromNone = body.InsertParagraph(2, FormatSource.Neighbor);
+        Paragraph withEmptyList = body.InsertParagraph(1, formatFrom: FormatSource.Neighbor);
+        Paragraph none = body.InsertParagraph(1, formatFrom: FormatSource.None);
+        Paragraph fromNone = body.InsertParagraph(2, formatFrom: FormatSource.Neighbor);
 
         Assert.IsNotNull(withEmptyList.Properties.TabStops);
         Assert.IsEmpty(withEmptyList.Properties.TabStops);
@@ -594,7 +594,7 @@ public sealed class ParagraphFormattingTests
         Format(p[0], TextAlignment.Center, bold: true);
         p[0].Preserved.Add(Payload("paragraphExt"));
 
-        Paragraph inserted = body.InsertParagraph(1, FormatSource.Neighbor);
+        Paragraph inserted = body.InsertParagraph(1, formatFrom: FormatSource.Neighbor);
 
         Assert.IsFalse(inserted.HasPreserved);
         Assert.IsTrue(inserted.Properties.HasPreserved);

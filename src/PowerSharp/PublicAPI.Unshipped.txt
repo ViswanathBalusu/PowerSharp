@@ -336,6 +336,7 @@ PowerSharp.EffectiveValue<T>.Equals(PowerSharp.EffectiveValue<T> other) -> bool
 PowerSharp.EffectiveValue<T>.Source.get -> PowerSharp.SourceLevel
 PowerSharp.EffectiveValue<T>.SourceNode.get -> PowerSharp.ModelNode?
 PowerSharp.EffectiveValue<T>.Value.get -> T
+PowerSharp.Equations.MathItem
 PowerSharp.Formats.AutofitRecompute
 PowerSharp.Formats.AutofitRecompute.Always = 1 -> PowerSharp.Formats.AutofitRecompute
 PowerSharp.Formats.AutofitRecompute.Dirty = 0 -> PowerSharp.Formats.AutofitRecompute
@@ -918,6 +919,10 @@ PowerSharp.RichText.FontAlignment.Unknown = 5 -> PowerSharp.RichText.FontAlignme
 PowerSharp.RichText.FormatSource
 PowerSharp.RichText.FormatSource.Neighbor = 0 -> PowerSharp.RichText.FormatSource
 PowerSharp.RichText.FormatSource.None = 1 -> PowerSharp.RichText.FormatSource
+PowerSharp.RichText.InlineItem
+PowerSharp.RichText.LineBreak
+PowerSharp.RichText.LineBreak.LineBreak(PowerSharp.RichText.RunProperties? properties = null) -> void
+PowerSharp.RichText.LineBreak.Properties.get -> PowerSharp.RichText.RunProperties!
 PowerSharp.RichText.ListStyle
 PowerSharp.RichText.ListStyle.ClearDefaultLevel() -> void
 PowerSharp.RichText.ListStyle.ClearLevel(int level) -> void
@@ -931,11 +936,18 @@ PowerSharp.RichText.MasterTextStyles.Body.get -> PowerSharp.RichText.ListStyle!
 PowerSharp.RichText.MasterTextStyles.Other.get -> PowerSharp.RichText.ListStyle!
 PowerSharp.RichText.MasterTextStyles.Title.get -> PowerSharp.RichText.ListStyle!
 PowerSharp.RichText.Paragraph
+PowerSharp.RichText.Paragraph.AppendField(PowerSharp.RichText.FieldType type, PowerSharp.RichText.RunProperties? properties = null) -> PowerSharp.RichText.TextField!
+PowerSharp.RichText.Paragraph.AppendLineBreak(PowerSharp.RichText.RunProperties? properties = null) -> PowerSharp.RichText.LineBreak!
+PowerSharp.RichText.Paragraph.AppendRun(string! text, PowerSharp.RichText.RunProperties? properties = null) -> PowerSharp.RichText.Run!
 PowerSharp.RichText.Paragraph.EndProperties.get -> PowerSharp.RichText.RunProperties!
+PowerSharp.RichText.Paragraph.InsertItem(int index, PowerSharp.RichText.InlineItem! item) -> void
+PowerSharp.RichText.Paragraph.Items.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.InlineItem!>!
 PowerSharp.RichText.Paragraph.Level.get -> int
 PowerSharp.RichText.Paragraph.Level.set -> void
 PowerSharp.RichText.Paragraph.Paragraph() -> void
 PowerSharp.RichText.Paragraph.Properties.get -> PowerSharp.RichText.ParagraphProperties!
+PowerSharp.RichText.Paragraph.RemoveItemAt(int index) -> void
+PowerSharp.RichText.Paragraph.Runs.get -> System.Collections.Generic.IEnumerable<PowerSharp.RichText.Run!>!
 PowerSharp.RichText.ParagraphProperties
 PowerSharp.RichText.ParagraphProperties.AddTabStop(PowerSharp.RichText.TabStop tabStop) -> void
 PowerSharp.RichText.ParagraphProperties.Alignment.get -> PowerSharp.RichText.TextAlignment?
@@ -981,6 +993,13 @@ PowerSharp.RichText.ParagraphProperties.SpaceAfter.set -> void
 PowerSharp.RichText.ParagraphProperties.SpaceBefore.get -> PowerSharp.RichText.TextSpacing?
 PowerSharp.RichText.ParagraphProperties.SpaceBefore.set -> void
 PowerSharp.RichText.ParagraphProperties.TabStops.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TabStop>?
+PowerSharp.RichText.PreservedInline
+PowerSharp.RichText.PreservedInline.Payload.get -> PowerSharp.PreservedPayload!
+PowerSharp.RichText.Run
+PowerSharp.RichText.Run.Properties.get -> PowerSharp.RichText.RunProperties!
+PowerSharp.RichText.Run.Run(string! text, PowerSharp.RichText.RunProperties? properties = null) -> void
+PowerSharp.RichText.Run.Text.get -> string!
+PowerSharp.RichText.Run.Text.set -> void
 PowerSharp.RichText.RunProperties
 PowerSharp.RichText.RunProperties.AlternateLanguage.get -> string?
 PowerSharp.RichText.RunProperties.AlternateLanguage.set -> void
@@ -1077,12 +1096,13 @@ PowerSharp.RichText.TextAnchor.Unknown = 5 -> PowerSharp.RichText.TextAnchor
 PowerSharp.RichText.TextBody
 PowerSharp.RichText.TextBody.AddParagraph() -> PowerSharp.RichText.Paragraph!
 PowerSharp.RichText.TextBody.AddParagraph(PowerSharp.RichText.Paragraph! paragraph) -> PowerSharp.RichText.Paragraph!
-PowerSharp.RichText.TextBody.InsertParagraph(int index) -> PowerSharp.RichText.Paragraph!
-PowerSharp.RichText.TextBody.InsertParagraph(int index, PowerSharp.RichText.FormatSource formatFrom) -> PowerSharp.RichText.Paragraph!
+PowerSharp.RichText.TextBody.AddParagraph(string? text) -> PowerSharp.RichText.Paragraph!
 PowerSharp.RichText.TextBody.InsertParagraph(int index, PowerSharp.RichText.Paragraph! paragraph) -> PowerSharp.RichText.Paragraph!
+PowerSharp.RichText.TextBody.InsertParagraph(int index, string? text = null, PowerSharp.RichText.FormatSource formatFrom = PowerSharp.RichText.FormatSource.Neighbor) -> PowerSharp.RichText.Paragraph!
 PowerSharp.RichText.TextBody.IsLayoutDirty.get -> bool
 PowerSharp.RichText.TextBody.ListStyle.get -> PowerSharp.RichText.ListStyle!
 PowerSharp.RichText.TextBody.MoveParagraph(int fromIndex, int toIndex) -> void
+PowerSharp.RichText.TextBody.Owner.get -> PowerSharp.ModelNode?
 PowerSharp.RichText.TextBody.Paragraphs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.Paragraph!>!
 PowerSharp.RichText.TextBody.Properties.get -> PowerSharp.RichText.TextBodyProperties!
 PowerSharp.RichText.TextBody.RemoveParagraphAt(int index) -> void
@@ -1141,6 +1161,15 @@ PowerSharp.RichText.TextCaps.All = 2 -> PowerSharp.RichText.TextCaps
 PowerSharp.RichText.TextCaps.None = 0 -> PowerSharp.RichText.TextCaps
 PowerSharp.RichText.TextCaps.Small = 1 -> PowerSharp.RichText.TextCaps
 PowerSharp.RichText.TextCaps.Unknown = 3 -> PowerSharp.RichText.TextCaps
+PowerSharp.RichText.TextField
+PowerSharp.RichText.TextField.CachedText.get -> string!
+PowerSharp.RichText.TextField.CachedText.set -> void
+PowerSharp.RichText.TextField.Id.get -> System.Guid
+PowerSharp.RichText.TextField.ParagraphProperties.get -> PowerSharp.RichText.ParagraphProperties?
+PowerSharp.RichText.TextField.Properties.get -> PowerSharp.RichText.RunProperties!
+PowerSharp.RichText.TextField.TextField(PowerSharp.RichText.FieldType type, PowerSharp.RichText.RunProperties? properties = null) -> void
+PowerSharp.RichText.TextField.Type.get -> PowerSharp.RichText.FieldType
+PowerSharp.RichText.TextField.Type.set -> void
 PowerSharp.RichText.TextFont
 PowerSharp.RichText.TextFont.<Clone>$() -> PowerSharp.RichText.TextFont!
 PowerSharp.RichText.TextFont.Charset.get -> byte?
@@ -1869,6 +1898,7 @@ abstract PowerSharp.RichText.Bullet.<Clone>$() -> PowerSharp.RichText.Bullet!
 abstract PowerSharp.RichText.BulletColor.<Clone>$() -> PowerSharp.RichText.BulletColor!
 abstract PowerSharp.RichText.BulletSize.<Clone>$() -> PowerSharp.RichText.BulletSize!
 abstract PowerSharp.RichText.BulletTypeface.<Clone>$() -> PowerSharp.RichText.BulletTypeface!
+abstract PowerSharp.RichText.InlineItem.AgentLength.get -> int
 abstract PowerSharp.RichText.UnderlineFill.<Clone>$() -> PowerSharp.RichText.UnderlineFill!
 abstract PowerSharp.RichText.UnderlineLine.<Clone>$() -> PowerSharp.RichText.UnderlineLine!
 abstract PowerSharp.Shapes.Shape.Kind.get -> PowerSharp.Shapes.ShapeKind
@@ -1909,6 +1939,7 @@ override PowerSharp.EffectiveExplanationStep.ToString() -> string!
 override PowerSharp.EffectiveValue<T>.Equals(object? obj) -> bool
 override PowerSharp.EffectiveValue<T>.GetHashCode() -> int
 override PowerSharp.EffectiveValue<T>.ToString() -> string!
+override PowerSharp.Equations.MathItem.AgentLength.get -> int
 override PowerSharp.Formats.LayoutServices.Equals(object? obj) -> bool
 override PowerSharp.Formats.LayoutServices.GetHashCode() -> int
 override PowerSharp.Formats.LayoutServices.ToString() -> string!
@@ -2012,7 +2043,11 @@ override PowerSharp.RichText.BulletTypeface.FollowText.ToString() -> string!
 override PowerSharp.RichText.BulletTypeface.GetHashCode() -> int
 override PowerSharp.RichText.BulletTypeface.ToString() -> string!
 override PowerSharp.RichText.FieldType.GetHashCode() -> int
+override PowerSharp.RichText.LineBreak.AgentLength.get -> int
+override PowerSharp.RichText.PreservedInline.AgentLength.get -> int
+override PowerSharp.RichText.Run.AgentLength.get -> int
 override PowerSharp.RichText.TabStop.GetHashCode() -> int
+override PowerSharp.RichText.TextField.AgentLength.get -> int
 override PowerSharp.RichText.TextFont.Equals(object? obj) -> bool
 override PowerSharp.RichText.TextFont.GetHashCode() -> int
 override PowerSharp.RichText.TextFont.ToString() -> string!

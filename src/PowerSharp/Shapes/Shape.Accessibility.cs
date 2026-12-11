@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.RichText;
 
 namespace PowerSharp.Shapes;
 
@@ -99,13 +100,12 @@ public abstract partial class Shape
 
     /// <summary>
     /// Returns a short plain-text summary of the text the shape holds, for <see cref="GetAccessibleName"/>, or
-    /// <see langword="null"/> when the shape holds no text. The base implementation holds no text.
+    /// <see langword="null"/> when the shape holds no text: the one-line summary of its text body when the shape kind hosts one
+    /// through the text-body owner contract (<see cref="ITextBodyOwner"/>, spec 11 FR-TXT-009).
     /// </summary>
     /// <returns>The summary, or <see langword="null"/>.</returns>
-    // TODO(T11.01.08): AutoShape overrides this with a summary of its TextBody once the text-body owner contract of chapter 11
-    // lets shapes host a TextBody; the text model is not part of the shape model yet.
     internal virtual string? GetTextSummary()
     {
-        return null;
+        return this is ITextBodyOwner owner ? TextBodyOwner.GetSummary(owner.TextBody) : null;
     }
 }

@@ -140,7 +140,7 @@ public sealed class TextBodyTests
     {
         (_, TextBody body, Paragraph[] before) = NewBodyWith(1);
 
-        Paragraph inserted = body.InsertParagraph(0, formatFrom);
+        Paragraph inserted = body.InsertParagraph(0, formatFrom: formatFrom);
 
         AssertOrder(body, inserted, before[0]);
         Assert.IsFalse(inserted.HasPreserved);
@@ -181,7 +181,7 @@ public sealed class TextBodyTests
     {
         (_, TextBody body, Paragraph[] before) = NewBodyWith(1);
 
-        ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => body.InsertParagraph(0, (FormatSource)7));
+        ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => body.InsertParagraph(0, formatFrom: (FormatSource)7));
 
         Assert.AreEqual("formatFrom", exception.ParamName);
         AssertOrder(body, before);
@@ -192,7 +192,7 @@ public sealed class TextBodyTests
     {
         var body = new TextBody();
 
-        Assert.AreEqual("paragraph", Assert.ThrowsExactly<ArgumentNullException>(() => body.AddParagraph(null!)).ParamName);
+        Assert.AreEqual("paragraph", Assert.ThrowsExactly<ArgumentNullException>(() => body.AddParagraph((Paragraph)null!)).ParamName);
         Assert.AreEqual("paragraph", Assert.ThrowsExactly<ArgumentNullException>(() => body.InsertParagraph(0, (Paragraph)null!)).ParamName);
     }
 
@@ -379,7 +379,7 @@ public sealed class TextBodyTests
             (static body => body.AddParagraph(), "AddParagraph()"),
             (static body => body.AddParagraph(new Paragraph()), "AddParagraph(Paragraph)"),
             (static body => body.InsertParagraph(0), "InsertParagraph(0)"),
-            (static body => body.InsertParagraph(1, FormatSource.None), "InsertParagraph(1, None)"),
+            (static body => body.InsertParagraph(1, formatFrom: FormatSource.None), "InsertParagraph(1, None)"),
             (static body => body.InsertParagraph(2, new Paragraph()), "InsertParagraph(2, Paragraph)"),
             (static body => body.RemoveParagraphAt(1), "RemoveParagraphAt(1)"),
             (static body => body.MoveParagraph(0, 2), "MoveParagraph(0, 2)"),
@@ -436,7 +436,7 @@ public sealed class TextBodyTests
         [
             (static body => body.AddParagraph(), "AddParagraph()"),
             (static body => body.AddParagraph(new Paragraph()), "AddParagraph(Paragraph)"),
-            (static body => body.InsertParagraph(0, FormatSource.Neighbor), "InsertParagraph(0, Neighbor)"),
+            (static body => body.InsertParagraph(0, formatFrom: FormatSource.Neighbor), "InsertParagraph(0, Neighbor)"),
             (static body => body.InsertParagraph(0, new Paragraph()), "InsertParagraph(0, Paragraph)"),
             (static body => body.RemoveParagraphAt(0), "RemoveParagraphAt(0)"),
             (static body => body.MoveParagraph(1, 0), "MoveParagraph(1, 0)"),

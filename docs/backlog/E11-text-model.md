@@ -59,7 +59,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.01.03 — Inline items and text validation
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T11.01.02
 - Spec: FR-TXT-003, FR-TXT-004, FR-TXT-011, FR-TXT-012, FR-TXT-013
@@ -109,7 +109,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.01.08 — Text body owner contract
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T11.01.02
 - Spec: FR-TXT-009

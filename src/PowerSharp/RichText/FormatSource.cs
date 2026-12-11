@@ -3,7 +3,7 @@
 namespace PowerSharp.RichText;
 
 /// <summary>
-/// Selects where <see cref="TextBody.InsertParagraph(int, FormatSource)"/> takes the formatting of a new paragraph from
+/// Selects where <see cref="TextBody.InsertParagraph(int, string?, FormatSource)"/> takes the formatting of a new paragraph from
 /// (spec 11 FR-TXT-240).
 /// </summary>
 public enum FormatSource

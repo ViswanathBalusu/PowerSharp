@@ -25,10 +25,9 @@ namespace PowerSharp.RichText;
 /// layout-dirty before the version increments.
 /// </para>
 /// <para>
-/// The rest of the body arrives with the types it holds: <c>Owner</c> and the creation through a shape or table cell with
-/// T11.01.08, <c>ListStyle</c> (<c>a:lstStyle</c>) with T11.01.07,
-/// the <c>text</c> argument of <see cref="AddParagraph()"/> and <see cref="InsertParagraph(int, FormatSource)"/> with the
-/// runs of T11.01.03, and <c>SetText</c> with T11.10.01.
+/// A shape kind that can hold text (chapter 09) or a table cell (chapter 13) hosts a body through the internal owner contract
+/// <c>ITextBodyOwner</c> (FR-TXT-009); <see cref="Owner"/> names it. The rest of the body arrives with the types it holds:
+/// <c>SetText</c> with T11.10.01.
 /// </para>
 /// </remarks>
 public sealed partial class TextBody : ModelNode
@@ -67,19 +66,48 @@ public sealed partial class TextBody : ModelNode
     public IReadOnlyList<Paragraph> Paragraphs => _paragraphs;
 
     /// <summary>
+    /// Gets the node that holds the body: a shape, a table cell or another text container (FR-TXT-009), or
+    /// <see langword="null"/> while the body is detached.
+    /// </summary>
+    public new ModelNode? Owner => Parent;
+
+    /// <summary>
     /// Gets a value indicating whether the text or its formatting changed since the body was loaded or last fitted, so that
     /// autofit has to be computed again (FR-TXT-014, FR-TXT-245).
     /// </summary>
     public bool IsLayoutDirty => _isLayoutDirty;
 
     /// <summary>
-    /// Appends an empty paragraph formatted like the last paragraph, as <see cref="InsertParagraph(int, FormatSource)"/> at the
-    /// end with <see cref="FormatSource.Neighbor"/> does.
+    /// Appends an empty paragraph formatted like the last paragraph, as <see cref="InsertParagraph(int, string?, FormatSource)"/>
+    /// at the end with <see cref="FormatSource.Neighbor"/> does.
     /// </summary>
     /// <returns>The new paragraph.</returns>
     public Paragraph AddParagraph()
     {
-        return InsertParagraph(_paragraphs.Count, FormatSource.Neighbor);
+        return InsertParagraph(_paragraphs.Count, null, FormatSource.Neighbor);
+    }
+
+    /// <summary>
+    /// Appends a paragraph formatted like the last paragraph with <paramref name="text"/> as its content, as
+    /// <see cref="InsertParagraph(int, string?, FormatSource)"/> at the end with <see cref="FormatSource.Neighbor"/> does.
+    /// </summary>
+    /// <param name="text">
+    /// The text of the paragraph, or <see langword="null"/> or empty for an empty paragraph. U+000B and U+2028 become line
+    /// breaks.
+    /// </param>
+    /// <returns>The new paragraph.</returns>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="text"/> holds U+000A, U+000D or U+2029, a character that XML 1.0 does not allow or an unpaired surrogate;
+    /// the message names the code point and its index, and nothing changes.
+    /// </exception>
+    /// <remarks>
+    /// Spec 11 section 3.3 writes <c>AddParagraph(string? text = null)</c>; the optional parameter is split into this overload
+    /// and <see cref="AddParagraph()"/> because an overload with an optional parameter must have the most parameters of its
+    /// overloads (RS0027), and <see cref="AddParagraph(Paragraph)"/> has as many. Calls read the same.
+    /// </remarks>
+    public Paragraph AddParagraph(string? text)
+    {
+        return InsertParagraph(_paragraphs.Count, text, FormatSource.Neighbor);
     }
 
     /// <summary>Appends a detached paragraph, for example one built with the <see cref="Paragraph"/> constructor or cloned.</summary>
@@ -93,22 +121,15 @@ public sealed partial class TextBody : ModelNode
     }
 
     /// <summary>
-    /// Inserts an empty paragraph at <paramref name="index"/> formatted like its neighbour, as
-    /// <see cref="InsertParagraph(int, FormatSource)"/> with <see cref="FormatSource.Neighbor"/> does.
+    /// Inserts a paragraph at <paramref name="index"/> whose paragraph properties and end-of-paragraph run properties are copied
+    /// from the neighbour that <paramref name="formatFrom"/> selects (FR-TXT-240), with <paramref name="text"/> as its content.
     /// </summary>
     /// <param name="index">The position of the new paragraph, from 0 to the number of paragraphs inclusive.</param>
-    /// <returns>The new paragraph.</returns>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or greater than the number of paragraphs.</exception>
-    public Paragraph InsertParagraph(int index)
-    {
-        return InsertParagraph(index, FormatSource.Neighbor);
-    }
-
-    /// <summary>
-    /// Inserts an empty paragraph at <paramref name="index"/> whose paragraph properties and end-of-paragraph run properties
-    /// are copied from the neighbour that <paramref name="formatFrom"/> selects (FR-TXT-240).
-    /// </summary>
-    /// <param name="index">The position of the new paragraph, from 0 to the number of paragraphs inclusive.</param>
+    /// <param name="text">
+    /// The text of the paragraph, or <see langword="null"/> or empty for an empty paragraph. It becomes one run, split into runs
+    /// and <see cref="LineBreak"/> items at U+000B and U+2028 (spec 11 section 6.6.1); every run and break declares a copy of the
+    /// new paragraph's end-of-paragraph run properties, so the text looks like text typed into the empty paragraph.
+    /// </param>
     /// <param name="formatFrom">
     /// <see cref="FormatSource.Neighbor"/> to copy the formatting of the previous paragraph, or of the next one at index 0;
     /// <see cref="FormatSource.None"/> to declare nothing.
@@ -118,18 +139,29 @@ public sealed partial class TextBody : ModelNode
     /// <paramref name="index"/> is negative or greater than the number of paragraphs, or <paramref name="formatFrom"/> is not
     /// a member of <see cref="FormatSource"/>.
     /// </exception>
-    /// <remarks>
-    /// The spec signature <c>InsertParagraph(int index, string? text = null, FormatSource formatFrom = FormatSource.Neighbor)</c>
-    /// replaces this overload and <see cref="InsertParagraph(int)"/> once runs exist (T11.01.03).
-    /// </remarks>
-    public Paragraph InsertParagraph(int index, FormatSource formatFrom)
+    /// <exception cref="ArgumentException">
+    /// <paramref name="text"/> holds U+000A, U+000D or U+2029 (one call inserts one paragraph), a character that XML 1.0 does not
+    /// allow or an unpaired surrogate; the message names the code point and its index, and nothing changes.
+    /// </exception>
+    public Paragraph InsertParagraph(int index, string? text = null, FormatSource formatFrom = FormatSource.Neighbor)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _paragraphs.Count);
         ModelProperty.ThrowIfUndefined(formatFrom, nameof(formatFrom));
+        if (text is not null)
+        {
+            TextValidation.ThrowIfInvalidParagraphText(text, nameof(text));
+        }
+
         Paragraph paragraph = formatFrom == FormatSource.Neighbor
             ? _paragraphs[index > 0 ? index - 1 : 0].CreateEmptyWithSameFormatting()
             : new Paragraph();
+        if (!string.IsNullOrEmpty(text))
+        {
+            // The paragraph is detached, so filling it records nothing; inserting it is the one recorded change.
+            paragraph.AppendParagraphText(text, paragraph.EndProperties);
+        }
+
         _isLayoutDirty = true;
         _paragraphs.AttachAt(index, paragraph);
         return paragraph;
