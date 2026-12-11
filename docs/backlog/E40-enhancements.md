@@ -677,7 +677,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.10.05 — Spec conformance runner
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T40.10.04
 - Spec: TR-ENH-004

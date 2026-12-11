@@ -203,7 +203,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.04.04 — Concurrent mutation detector
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.04.03
 - Spec: FR-ARC-071

@@ -75,7 +75,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.01.04 — Handle lifecycle
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T26.01.03
 - Spec: FR-NAT-024, FR-NAT-021, FR-NAT-025
