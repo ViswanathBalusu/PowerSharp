@@ -218,3 +218,15 @@ PowerSharp.Imaging.PngFilterStrategy.Sub = 2 -> PowerSharp.Imaging.PngFilterStra
 PowerSharp.Imaging.PngFilterStrategy.Up = 3 -> PowerSharp.Imaging.PngFilterStrategy
 static PowerSharp.Imaging.PngEncoderOptions.operator !=(PowerSharp.Imaging.PngEncoderOptions? left, PowerSharp.Imaging.PngEncoderOptions? right) -> bool
 static PowerSharp.Imaging.PngEncoderOptions.operator ==(PowerSharp.Imaging.PngEncoderOptions? left, PowerSharp.Imaging.PngEncoderOptions? right) -> bool
+PowerSharp.Imaging.Processing.AlphaFlatten
+PowerSharp.Imaging.Processing.PixelConverter
+PowerSharp.Imaging.Processing.Premultiply
+static PowerSharp.Imaging.Processing.AlphaFlatten.Flatten(PowerSharp.Imaging.RasterImage! source, PowerSharp.Imaging.PixelFormat destinationFormat, PowerSharp.Primitives.Colors.Rgba32 background, System.ReadOnlySpan<byte> palette = default(System.ReadOnlySpan<byte>), PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? reporter = null) -> PowerSharp.Imaging.RasterImage!
+static PowerSharp.Imaging.Processing.AlphaFlatten.FlattenRow(System.ReadOnlySpan<byte> source, PowerSharp.Imaging.PixelFormat sourceFormat, System.Span<byte> destination, PowerSharp.Imaging.PixelFormat destinationFormat, int width, PowerSharp.Primitives.Colors.Rgba32 background, System.ReadOnlySpan<byte> palette = default(System.ReadOnlySpan<byte>), PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? reporter = null) -> void
+static PowerSharp.Imaging.Processing.PixelConverter.CanConvert(PowerSharp.Imaging.PixelFormat source, PowerSharp.Imaging.PixelFormat destination) -> bool
+static PowerSharp.Imaging.Processing.PixelConverter.Convert(PowerSharp.Imaging.RasterImage! source, PowerSharp.Imaging.PixelFormat format, System.ReadOnlySpan<byte> palette = default(System.ReadOnlySpan<byte>), PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? reporter = null) -> PowerSharp.Imaging.RasterImage!
+static PowerSharp.Imaging.Processing.PixelConverter.ConvertRow(System.ReadOnlySpan<byte> source, PowerSharp.Imaging.PixelFormat sourceFormat, System.Span<byte> destination, PowerSharp.Imaging.PixelFormat destinationFormat, int width, System.ReadOnlySpan<byte> palette = default(System.ReadOnlySpan<byte>), PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? reporter = null) -> void
+static PowerSharp.Imaging.Processing.Premultiply.Apply(byte color, byte alpha) -> byte
+static PowerSharp.Imaging.Processing.Premultiply.ApplyRow(System.ReadOnlySpan<byte> source, System.Span<byte> destination, bool swapRedBlue = false) -> void
+static PowerSharp.Imaging.Processing.Premultiply.Remove(byte color, byte alpha) -> byte
+static PowerSharp.Imaging.Processing.Premultiply.RemoveRow(System.ReadOnlySpan<byte> source, System.Span<byte> destination, bool swapRedBlue = false) -> void
