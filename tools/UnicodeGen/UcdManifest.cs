@@ -38,8 +38,11 @@ internal enum UcdFormat
     /// <summary>emoji-zwj-sequences.txt.</summary>
     EmojiSequences,
 
+    /// <summary>CaseFolding.txt.</summary>
+    CaseFolding,
+
     /// <summary>
-    /// A conformance test file or another input of the test projects (BidiTest.txt, NormalizationTest.txt, emoji-test.txt, CaseFolding.txt and so on).
+    /// A conformance test file or another input of the test projects (BidiTest.txt, NormalizationTest.txt, emoji-test.txt and so on).
     /// It is fetched and pinned like the others but the generator never parses it.
     /// </summary>
     TestData,
@@ -85,12 +88,12 @@ internal static class UcdCatalog
         new("BidiBrackets.txt", "ucd/BidiBrackets.txt", UcdFormat.BidiBrackets, null),
         new("SpecialCasing.txt", "ucd/SpecialCasing.txt", UcdFormat.SpecialCasing, null),
         new("emoji-zwj-sequences.txt", "emoji/emoji-zwj-sequences.txt", UcdFormat.EmojiSequences, null),
+        new("CaseFolding.txt", "ucd/CaseFolding.txt", UcdFormat.CaseFolding, null),
 
         // Conformance inputs of the test projects (spec 12 section 1, spec 36 section 3): pinned and verified, never parsed by the generator.
         new("BidiTest.txt", "ucd/BidiTest.txt", UcdFormat.TestData, null),
         new("BidiCharacterTest.txt", "ucd/BidiCharacterTest.txt", UcdFormat.TestData, null),
         new("NormalizationTest.txt", "ucd/NormalizationTest.txt", UcdFormat.TestData, null),
-        new("CaseFolding.txt", "ucd/CaseFolding.txt", UcdFormat.TestData, null),
         new("LineBreakTest.txt", "ucd/auxiliary/LineBreakTest.txt", UcdFormat.TestData, null),
         new("GraphemeBreakTest.txt", "ucd/auxiliary/GraphemeBreakTest.txt", UcdFormat.TestData, null),
         new("WordBreakTest.txt", "ucd/auxiliary/WordBreakTest.txt", UcdFormat.TestData, null),
@@ -447,6 +450,9 @@ internal sealed class UcdDataSet
     /// <summary>Gets the sequences of emoji-zwj-sequences.txt.</summary>
     public required IReadOnlyList<EmojiSequence> EmojiZwjSequences { get; init; }
 
+    /// <summary>Gets the lines of CaseFolding.txt.</summary>
+    public required IReadOnlyList<CaseFoldingEntry> CaseFolding { get; init; }
+
     /// <summary>Gets the header of each file by file name.</summary>
     public required SortedDictionary<string, UcdHeader> Headers { get; init; }
 
@@ -475,6 +481,7 @@ internal sealed class UcdDataSet
         SortedDictionary<int, BidiBracket> brackets = [];
         IReadOnlyList<SpecialCasingEntry> special = [];
         IReadOnlyList<EmojiSequence> zwj = [];
+        IReadOnlyList<CaseFoldingEntry> folding = [];
 
         foreach (UcdFileSpec spec in UcdCatalog.Files)
         {
@@ -526,6 +533,9 @@ internal sealed class UcdDataSet
                     case UcdFormat.EmojiSequences:
                         zwj = UcdParsers.ParseEmojiSequences(document);
                         break;
+                    case UcdFormat.CaseFolding:
+                        folding = UcdParsers.ParseCaseFolding(document);
+                        break;
                     default:
                         throw new InvalidOperationException($"unhandled format {spec.Format}");
                 }
@@ -555,6 +565,7 @@ internal sealed class UcdDataSet
             BidiBrackets = brackets,
             SpecialCasing = special,
             EmojiZwjSequences = zwj,
+            CaseFolding = folding,
             Headers = headers,
         };
     }
@@ -617,6 +628,7 @@ internal sealed class UcdDataSet
         lines.Add($"BidiBrackets.txt: {BidiBrackets.Count} brackets");
         lines.Add($"SpecialCasing.txt: {SpecialCasing.Count} entries ({SpecialCasing.Count(e => e.Condition is not null)} conditional)");
         lines.Add($"emoji-zwj-sequences.txt: {EmojiZwjSequences.Count} sequences");
+        lines.Add($"CaseFolding.txt: {CaseFolding.Count} entries");
         lines.Add($"Canonical_Combining_Class: {UnicodeData.CombiningClass.RangeCount} ranges");
         lines.Add($"{Properties.Count} property maps (ranges / code points with a value):");
         foreach ((string name, RangeMap<string> map) in Properties)

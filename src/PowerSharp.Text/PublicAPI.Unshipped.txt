@@ -43,6 +43,7 @@ PowerSharp.Text.Unicode.LineBreakEnumerator.IsMandatory.get -> bool
 PowerSharp.Text.Unicode.LineBreakEnumerator.LineBreakEnumerator() -> void
 PowerSharp.Text.Unicode.LineBreakEnumerator.LineBreakEnumerator(System.ReadOnlySpan<char> text) -> void
 PowerSharp.Text.Unicode.LineBreakEnumerator.MoveNext() -> bool
+PowerSharp.Text.Unicode.Normalizer
 PowerSharp.Text.Unicode.ScriptItemizer
 PowerSharp.Text.Unicode.ScriptRun
 PowerSharp.Text.Unicode.ScriptRun.Deconstruct(out int Start, out int Length, out PowerSharp.Primitives.Unicode.UnicodeScript Script) -> void
@@ -57,6 +58,11 @@ PowerSharp.Text.Unicode.ScriptRun.ScriptRun(int Start, int Length, PowerSharp.Pr
 PowerSharp.Text.Unicode.ScriptRun.Start.get -> int
 PowerSharp.Text.Unicode.ScriptRun.Start.init -> void
 PowerSharp.Text.Unicode.UnicodeData
+PowerSharp.Text.Unicode.UnicodeNormalizationForm
+PowerSharp.Text.Unicode.UnicodeNormalizationForm.Nfc = 0 -> PowerSharp.Text.Unicode.UnicodeNormalizationForm
+PowerSharp.Text.Unicode.UnicodeNormalizationForm.Nfd = 1 -> PowerSharp.Text.Unicode.UnicodeNormalizationForm
+PowerSharp.Text.Unicode.UnicodeNormalizationForm.Nfkc = 2 -> PowerSharp.Text.Unicode.UnicodeNormalizationForm
+PowerSharp.Text.Unicode.UnicodeNormalizationForm.Nfkd = 3 -> PowerSharp.Text.Unicode.UnicodeNormalizationForm
 PowerSharp.Text.Unicode.VerticalOrientation
 PowerSharp.Text.Unicode.VerticalOrientationClass
 PowerSharp.Text.Unicode.VerticalOrientationClass.Rotated = 0 -> PowerSharp.Text.Unicode.VerticalOrientationClass
@@ -74,6 +80,9 @@ PowerSharp.Text.Unicode.WordBoundaryEnumerator.WordBoundaryEnumerator() -> void
 PowerSharp.Text.Unicode.WordBoundaryEnumerator.WordBoundaryEnumerator(System.ReadOnlySpan<char> text) -> void
 override PowerSharp.Text.Unicode.ScriptRun.GetHashCode() -> int
 static PowerSharp.Text.Unicode.BidiParagraph.Create(System.ReadOnlySpan<char> text, PowerSharp.Text.Unicode.BidiDirection baseDirection) -> PowerSharp.Text.Unicode.BidiParagraph!
+static PowerSharp.Text.Unicode.Normalizer.IsNormalized(System.ReadOnlySpan<char> text, PowerSharp.Text.Unicode.UnicodeNormalizationForm form) -> bool
+static PowerSharp.Text.Unicode.Normalizer.Normalize(string! text, PowerSharp.Text.Unicode.UnicodeNormalizationForm form) -> string!
+static PowerSharp.Text.Unicode.Normalizer.TryNormalize(System.ReadOnlySpan<char> text, PowerSharp.Text.Unicode.UnicodeNormalizationForm form, System.Span<char> destination, out int charsWritten) -> bool
 static PowerSharp.Text.Unicode.ScriptItemizer.Itemize(System.ReadOnlySpan<char> text) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Unicode.ScriptRun>!
 static PowerSharp.Text.Unicode.ScriptItemizer.Itemize(System.ReadOnlySpan<char> text, System.Collections.Generic.List<PowerSharp.Text.Unicode.ScriptRun>! runs) -> void
 static PowerSharp.Text.Unicode.ScriptRun.operator !=(PowerSharp.Text.Unicode.ScriptRun left, PowerSharp.Text.Unicode.ScriptRun right) -> bool

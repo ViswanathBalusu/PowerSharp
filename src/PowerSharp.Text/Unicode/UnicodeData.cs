@@ -292,6 +292,14 @@ public static class UnicodeData
         return UnicodeTables.TryGetFullCaseMapping(codePoint, kind, out mapping);
     }
 
+    /// <summary>Gets the full case folding of a code point: the lines of CaseFolding.txt with status C and F (the Turkic lines are not included).</summary>
+    /// <returns><see langword="true"/> when the code point folds to something other than itself.</returns>
+    internal static bool TryGetFullCaseFolding(int codePoint, out ReadOnlySpan<int> mapping)
+    {
+        Check(codePoint);
+        return UnicodeTables.TryGetFullCaseFolding(codePoint, out mapping);
+    }
+
     /// <summary>Gets the first entry and the number of entries of the conditional case mappings (lines of SpecialCasing.txt with a language or context) of a code point.</summary>
     /// <returns><see langword="true"/> when the code point has conditional mappings.</returns>
     internal static bool TryGetConditionalCasing(int codePoint, out int first, out int count)

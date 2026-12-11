@@ -178,6 +178,9 @@ internal enum SequenceTableKind
     /// <summary>Three sequences per key (lower, title, upper): <c>TryGetFullCaseMapping</c>.</summary>
     FullCaseMapping,
 
+    /// <summary>One sequence per key, the full case folding (status C and F of CaseFolding.txt): <c>TryGetFullCaseFolding</c>.</summary>
+    CaseFolding,
+
     /// <summary>Three sequences and two columns (language, context) per key, keys may repeat: accessors by entry index.</summary>
     ConditionalCaseMapping,
 }
@@ -593,7 +596,7 @@ internal static partial class UnicodeTableGenerator
             Mappings = mappings,
             ScriptExtensionSets = sets,
             Enums = CaseEnums(data),
-            SequenceTables = [DecompositionTable(data), FullCaseMappingTable(data), ConditionalCaseMappingTable(data)],
+            SequenceTables = [DecompositionTable(data), FullCaseMappingTable(data), ConditionalCaseMappingTable(data), CaseFoldingTable(data)],
             SequenceLists = [EmojiZwjSequenceList(data)],
         };
     }
@@ -947,6 +950,22 @@ internal static partial class UnicodeTableGenerator
             .Select(d => (d.Key, (IReadOnlyList<IReadOnlyList<int>>)[d.Value.CodePoints]))
             .ToList();
         return SequenceTable.Create("Decomposition", "canonical and compatibility decomposition mappings", SequenceTableKind.Decomposition, 1, rows);
+    }
+
+    private static SequenceTable CaseFoldingTable(UcdDataSet data)
+    {
+        // Full case folding is C + F; S (simple, where F exists) and T (Turkic, applied by the algorithm) are not stored.
+        SortedDictionary<int, IReadOnlyList<int>> folding = [];
+        foreach (CaseFoldingEntry entry in data.CaseFolding.Where(e => e.Status is 'C' or 'F'))
+        {
+            if (!folding.TryAdd(entry.CodePoint, entry.Mapping))
+            {
+                throw new InvalidDataException($"CaseFolding.txt lists U+{entry.CodePoint:X4} twice with status C or F");
+            }
+        }
+
+        var rows = folding.Select(f => (f.Key, (IReadOnlyList<IReadOnlyList<int>>)[f.Value])).ToList();
+        return SequenceTable.Create("CaseFolding", "full case foldings: status C and F of CaseFolding.txt", SequenceTableKind.CaseFolding, 1, rows);
     }
 
     private static SequenceTable FullCaseMappingTable(UcdDataSet data)
@@ -1413,6 +1432,19 @@ internal static partial class UnicodeTableGenerator
                 w.Line($"mapping = {table.Name}Data[start..end];");
                 w.Line("return true;");
                 w.Close();
+                w.Line();
+                w.Line("/// <summary>Gets the number of code points that have a decomposition mapping (normalization builds its composition table from them).</summary>");
+                w.Line($"public static int {table.Name}Count => {table.Name}Keys.Length;");
+                w.Line();
+                w.Line("/// <summary>Gets a code point that has a decomposition mapping, by its index in ascending order.</summary>");
+                w.Line("/// <param name=\"index\">0 to Count - 1.</param>");
+                w.Line("/// <param name=\"mapping\">The one-step mapping of the code point.</param>");
+                w.Line("/// <returns>The code point.</returns>");
+                w.Line($"public static int Get{table.Name}At(int index, out ReadOnlySpan<int> mapping)");
+                w.Open();
+                w.Line($"mapping = {table.Name}Data[{table.Name}Offsets[index]..{table.Name}Offsets[index + 1]];");
+                w.Line($"return {table.Name}Keys[index];");
+                w.Close();
                 break;
             case SequenceTableKind.FullCaseMapping:
                 w.Line("/// <summary>Gets a full case mapping of a code point, unconditional: the lines of SpecialCasing.txt without a condition, else the simple mapping of UnicodeData.txt. The conditional lines are in the ConditionalCasing accessors.</summary>");
@@ -1437,6 +1469,26 @@ internal static partial class UnicodeTableGenerator
                 w.Line();
                 w.Line("mapping = default;");
                 w.Line("return false;");
+                w.Close();
+                break;
+            case SequenceTableKind.CaseFolding:
+                w.Line("/// <summary>Gets the full case folding of a code point (status C and F of CaseFolding.txt; the Turkic mappings are not included).</summary>");
+                w.Line("/// <param name=\"codePoint\">The code point.</param>");
+                w.Line("/// <param name=\"mapping\">The code points of the folding; empty when the result is <see langword=\"false\"/>.</param>");
+                w.Line("/// <returns><see langword=\"true\"/> when the code point folds to something other than itself.</returns>");
+                w.Line("public static bool TryGetFullCaseFolding(int codePoint, out ReadOnlySpan<int> mapping)");
+                w.Open();
+                w.Line($"int index = {table.Name}Keys.BinarySearch(codePoint);");
+                w.Line("if (index < 0)");
+                w.Open();
+                w.Line("mapping = default;");
+                w.Line("return false;");
+                w.Close();
+                w.Line();
+                w.Line($"int start = {table.Name}Offsets[index];");
+                w.Line($"int end = {table.Name}Offsets[index + 1];");
+                w.Line($"mapping = {table.Name}Data[start..end];");
+                w.Line("return true;");
                 w.Close();
                 break;
             case SequenceTableKind.ConditionalCaseMapping:

@@ -305,7 +305,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.03.04 — Line breaking
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: L
 - Depends on: T12.07.04
 - Spec: FR-LYT-106
@@ -345,7 +345,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.03.08 — Normalization and case mapping
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.07.04
 - Spec: FR-LYT-112, FR-LYT-114, FR-LYT-117

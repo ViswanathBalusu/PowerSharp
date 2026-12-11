@@ -174,6 +174,7 @@ public sealed class UnicodeGenInputTests
         Assert.AreEqual(new BidiBracket(0x29, 'o'), data.BidiBrackets[0x28]);
         Assert.AreEqual(230, data.UnicodeData.CombiningClass.TryGetValue(0x0301, out int ccc) ? ccc : -1);
         Assert.HasCount(1, data.SpecialCasing.Where(e => e.CodePoint == 0xDF));
+        Assert.IsTrue(data.CaseFolding.Any(e => e.CodePoint == 0xDF && e.Status == 'F'));
         Assert.IsGreaterThan(1000, data.EmojiZwjSequences.Count);
         Assert.AreEqual(CodePointRange.CodeSpaceSize, data.Properties["Line_Break"].CodePointCount);
         Assert.AreEqual(2025, data.Headers["Scripts.txt"].CopyrightYear);
@@ -185,7 +186,7 @@ public sealed class UnicodeGenInputTests
     {
         string[] expected =
         [
-            "BidiTest.txt", "BidiCharacterTest.txt", "NormalizationTest.txt", "CaseFolding.txt", "LineBreakTest.txt", "GraphemeBreakTest.txt",
+            "BidiTest.txt", "BidiCharacterTest.txt", "NormalizationTest.txt", "LineBreakTest.txt", "GraphemeBreakTest.txt",
             "WordBreakTest.txt", "SentenceBreakTest.txt", "SentenceBreakProperty.txt", "emoji-test.txt",
         ];
 
@@ -294,6 +295,7 @@ public sealed class UnicodeGenInputTests
                 UcdFormat.BidiBrackets => "0028; 0029; o\n",
                 UcdFormat.SpecialCasing => "00DF; 00DF; 0053 0073; 0053 0053;\n",
                 UcdFormat.EmojiSequences => "1F468 200D 1F466 ; RGI_Emoji_ZWJ_Sequence ; family\n",
+                UcdFormat.CaseFolding => "0041; C; 0061; # LATIN CAPITAL LETTER A\n",
                 UcdFormat.TestData => "# " + System.IO.Path.GetFileNameWithoutExtension(spec.Name) + "-17.0.0.txt\n0041 ; not parsed by the generator\n",
                 _ => throw new InvalidOperationException(spec.Format.ToString()),
             };

@@ -329,6 +329,23 @@ public sealed class TrieBuilderTests
     }
 
     [TestMethod]
+    public void TextTables_CaseFolding_HoldsTheCommonAndFullLinesOfCaseFoldingTxt()
+    {
+        SequenceTable table = Tables.SequenceTables.Single(t => t.Name == "CaseFolding");
+        var expected = Data.CaseFolding.Where(e => e.Status is 'C' or 'F').ToDictionary(e => e.CodePoint, e => e.Mapping);
+
+        Assert.AreEqual(SequenceTableKind.CaseFolding, table.Kind);
+        Assert.HasCount(expected.Count, table.Keys);
+        for (int index = 0; index < table.Keys.Length; index++)
+        {
+            Assert.IsTrue(table.Get(index, 0).SequenceEqual(expected[table.Keys[index]].ToArray()), $"U+{table.Keys[index]:X4}");
+        }
+
+        Assert.IsTrue(expected.ContainsKey(0xDF), "the full folding of U+00DF");
+        Assert.IsFalse(expected.ContainsKey(0x1E9E) && expected[0x1E9E].Count == 1, "the simple folding of U+1E9E (status S) is not stored");
+    }
+
+    [TestMethod]
     public void TextTables_DecompositionType_MatchesUnicodeDataForEveryCodePoint()
     {
         PackedTrie trie = Tables.Tries.Single(t => t.Name == "DecompositionType");

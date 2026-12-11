@@ -498,6 +498,12 @@ internal sealed record BidiBracket(int Pair, char Type);
 /// <param name="Condition">The condition list (for example "Final_Sigma" or "tr"), or <see langword="null"/> for an unconditional mapping.</param>
 internal sealed record SpecialCasingEntry(int CodePoint, IReadOnlyList<int> Lower, IReadOnlyList<int> Title, IReadOnlyList<int> Upper, string? Condition);
 
+/// <summary>A line of CaseFolding.txt.</summary>
+/// <param name="CodePoint">The code point.</param>
+/// <param name="Status">The status: 'C' common, 'F' full, 'S' simple, 'T' Turkic.</param>
+/// <param name="Mapping">The folded code points.</param>
+internal sealed record CaseFoldingEntry(int CodePoint, char Status, IReadOnlyList<int> Mapping);
+
 /// <summary>A line of an emoji sequence file.</summary>
 /// <param name="CodePoints">The sequence.</param>
 /// <param name="Type">The type field (for example "RGI_Emoji_ZWJ_Sequence").</param>
@@ -915,6 +921,29 @@ internal static class UcdParsers
                 ParseSequence(record.LineNumber, fields[2], allowEmpty: true),
                 ParseSequence(record.LineNumber, fields[3], allowEmpty: true),
                 fields.Count == 5 && fields[4].Length > 0 ? fields[4] : null));
+        }
+
+        return result;
+    }
+
+    /// <summary>Parses CaseFolding.txt ("code; status; mapping; # name").</summary>
+    /// <param name="document">The document.</param>
+    /// <returns>The entries in file order.</returns>
+    /// <exception cref="UcdFormatException">A line is malformed.</exception>
+    public static List<CaseFoldingEntry> ParseCaseFolding(UcdDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        List<CaseFoldingEntry> result = [];
+        foreach (UcdRawRecord record in document.Records)
+        {
+            // Lines end with a semicolon before the comment, so the last field is empty.
+            IReadOnlyList<string> fields = record.Fields.Count > 0 && record.Fields[^1].Length == 0 ? [.. record.Fields.Take(record.Fields.Count - 1)] : record.Fields;
+            if (fields.Count != 3 || fields[1].Length != 1 || !"CFST".Contains(fields[1][0]))
+            {
+                throw new UcdFormatException(record.LineNumber, "CaseFolding.txt lines are 'code; C, F, S or T; mapping;'");
+            }
+
+            result.Add(new CaseFoldingEntry(SingleCodePoint(record, fields[0]), fields[1][0], ParseSequence(record.LineNumber, fields[2], allowEmpty: false)));
         }
 
         return result;

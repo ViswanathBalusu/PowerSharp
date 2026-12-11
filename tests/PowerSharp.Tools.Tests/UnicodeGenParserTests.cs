@@ -458,6 +458,41 @@ public sealed class UnicodeGenParserTests
     }
 
     [TestMethod]
+    public void ParseCaseFolding_Excerpt_ReadsStatusAndMapping()
+    {
+        const string Text = """
+            # CaseFolding-17.0.0.txt
+            0041; C; 0061; # LATIN CAPITAL LETTER A
+            00DF; F; 0073 0073; # LATIN SMALL LETTER SHARP S
+            0130; T; 0069; # LATIN CAPITAL LETTER I WITH DOT ABOVE
+            1E9E; S; 00DF; # LATIN CAPITAL LETTER SHARP S
+            """;
+
+        List<CaseFoldingEntry> entries = UcdParsers.ParseCaseFolding(UcdReader.Read(Text));
+
+        Assert.HasCount(4, entries);
+        Assert.AreEqual(0x41, entries[0].CodePoint);
+        Assert.AreEqual('C', entries[0].Status);
+        AssertSequence(entries[0].Mapping, 0x61);
+        Assert.AreEqual('F', entries[1].Status);
+        AssertSequence(entries[1].Mapping, 0x73, 0x73);
+        Assert.AreEqual('T', entries[2].Status);
+        Assert.AreEqual('S', entries[3].Status);
+    }
+
+    [TestMethod]
+    [DataRow("0041; X; 0061;\n")]
+    [DataRow("0041; C;\n")]
+    [DataRow("0041; C; ;\n")]
+    [DataRow("0041; CF; 0061;\n")]
+    public void ParseCaseFolding_MalformedLine_Fails(string text)
+    {
+        UcdFormatException exception = Assert.ThrowsExactly<UcdFormatException>(() => UcdParsers.ParseCaseFolding(UcdReader.Read(text)));
+
+        Assert.AreEqual(1, exception.LineNumber);
+    }
+
+    [TestMethod]
     public void ParseEmojiSequences_ZwjExcerpt_ReadsSequencesTypeAndDescription()
     {
         const string Text = """
