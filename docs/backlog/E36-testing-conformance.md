@@ -139,7 +139,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.02.06 — License checks and notices
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T36.02.03
 - Spec: FR-TST-070..072, FR-TST-075, FR-TST-076
@@ -149,7 +149,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.02.07 — Privacy scan and review workflow
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T36.02.05
 - Spec: FR-TST-073, FR-TST-074
@@ -682,7 +682,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.11.02 — Coverage gates
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T36.11.01
 - Spec: FR-TST-441, FR-TST-442
@@ -692,7 +692,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.11.03 — Requirement coverage report
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T36.11.01, T00.03.01
 - Spec: FR-TST-443, FR-TST-012
@@ -1132,7 +1132,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.20.03 — Update mode and CI guard
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T36.20.01
 - Spec: FR-TST-302, FR-TST-303

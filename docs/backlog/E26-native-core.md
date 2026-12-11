@@ -45,7 +45,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.01.01 — Workspace, toolchain, profiles and lints
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T02.07.01
 - Spec: FR-NAT-001, FR-NAT-002, FR-NAT-004, FR-NAT-005, FR-NAT-212, FR-NAT-243
