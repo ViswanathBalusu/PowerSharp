@@ -295,3 +295,6 @@ PowerSharp.Packaging.Zip.ZipPackageReader.GetLocalExtraFieldLength(PowerSharp.Pa
 PowerSharp.Packaging.Zip.ZipPackageReader.OpenEntry(PowerSharp.Packaging.Zip.ZipPackageEntry! entry) -> System.IO.Stream!
 PowerSharp.Packaging.Zip.ZipPackageReader.TryGetEntry(string! name, out PowerSharp.Packaging.Zip.ZipPackageEntry? entry) -> bool
 static PowerSharp.Packaging.Zip.ZipPackageReader.Open(System.IO.Stream! seekableSource, PowerSharp.Primitives.Operations.OperationScope! scope) -> PowerSharp.Packaging.Zip.ZipPackageReader!
+PowerSharp.Packaging.Opc.PartName.MakeRelative(PowerSharp.Packaging.Opc.PartName target) -> string!
+PowerSharp.Packaging.Opc.PartName.TryResolve(string! relativeReference, out PowerSharp.Packaging.Opc.PartName target) -> bool
+PowerSharp.Packaging.Opc.PartName.TryResolve(string! relativeReference, out PowerSharp.Packaging.Opc.PartName target, out string? fragment) -> bool
