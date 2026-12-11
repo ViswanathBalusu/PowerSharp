@@ -1859,7 +1859,6 @@ PowerSharp.Graphics.Tags.StructureTag.BoundingBox.get -> PowerSharp.Primitives.G
 PowerSharp.Graphics.Tags.StructureTag.Equals(PowerSharp.Graphics.Tags.StructureTag? other) -> bool
 PowerSharp.Graphics.Tags.StructureTag.Language.get -> string?
 PowerSharp.Graphics.Tags.StructureTag.Role.get -> PowerSharp.Graphics.Tags.StructureRole
-PowerSharp.Graphics.Tags.StructureTag.StructureTag(PowerSharp.Graphics.Tags.StructureRole role, string? alternateText = null, string? actualText = null, string? language = null, string? title = null, PowerSharp.Primitives.Geometry.RectangleF? boundingBox = null, System.Collections.Generic.IEnumerable<PowerSharp.Graphics.Tags.AssociatedContent!>? associatedContent = null) -> void
 PowerSharp.Graphics.Tags.StructureTag.Title.get -> string?
 const PowerSharp.Graphics.Tags.AssociatedContent.MathMlMediaType = "application/mathml+xml" -> string!
 const PowerSharp.Graphics.Tags.AssociatedContent.MaxMediaTypeNameLength = 127 -> int
@@ -1877,3 +1876,9 @@ static PowerSharp.Graphics.Tags.AssociatedContent.operator ==(PowerSharp.Graphic
 static PowerSharp.Graphics.Tags.StructureTag.operator !=(PowerSharp.Graphics.Tags.StructureTag? left, PowerSharp.Graphics.Tags.StructureTag? right) -> bool
 static PowerSharp.Graphics.Tags.StructureTag.operator ==(PowerSharp.Graphics.Tags.StructureTag? left, PowerSharp.Graphics.Tags.StructureTag? right) -> bool
 PowerSharp.Graphics.Building.DisplayListBuilder.AddTag(PowerSharp.Graphics.Tags.StructureTag! tag) -> PowerSharp.Graphics.Resources.TagId
+PowerSharp.Graphics.Tags.StructureRole.Annot = 24 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.Link = 23 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureTag.ReadingOrder.get -> int?
+PowerSharp.Graphics.Tags.StructureTag.StructureTag(PowerSharp.Graphics.Tags.StructureRole role, string? alternateText = null, string? actualText = null, string? language = null, string? title = null, PowerSharp.Primitives.Geometry.RectangleF? boundingBox = null, System.Collections.Generic.IEnumerable<PowerSharp.Graphics.Tags.AssociatedContent!>? associatedContent = null, int? readingOrder = null) -> void
+static PowerSharp.Graphics.Tags.StructureTag.OrderSiblings(System.ReadOnlySpan<PowerSharp.Graphics.Tags.StructureTag!> siblings) -> System.Collections.Immutable.ImmutableArray<int>
+static PowerSharp.Graphics.Tags.StructureTag.RequireUniqueReadingOrder(System.ReadOnlySpan<PowerSharp.Graphics.Tags.StructureTag!> siblings) -> void

@@ -354,7 +354,7 @@ public sealed class AssociatedContentTests
         string[] expected =
         [
             "Document", "Part", "Sect", "H1", "H2", "H3", "H4", "H5", "H6", "P", "Span", "L", "LI", "Lbl", "LBody", "Table", "TR", "TH", "TD",
-            "Figure", "Caption", "Formula", "Note",
+            "Figure", "Caption", "Formula", "Note", "Link", "Annot",
         ];
 
         for (int i = 0; i < expected.Length; i++)

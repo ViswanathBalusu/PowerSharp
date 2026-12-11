@@ -7,8 +7,8 @@ namespace PowerSharp.Graphics.Tags;
 /// ISO 32000-2 section 14.8.4 standard structure types, WAI-ARIA and HTML elements for the HTML export).
 /// </summary>
 /// <remarks>
-/// The numeric values are stable; they are stored in the binary encoding. The roles <c>Link</c> and <c>Annot</c> of FR-DLS-104 follow
-/// <see cref="Note"/> when story T03.15.04 adds them.
+/// The numeric values are stable; they are stored in the binary encoding (docs/formats/psdl.md, the <c>StructureRole</c> enumeration). The
+/// roles <see cref="Link"/> and <see cref="Annot"/> of FR-DLS-104 follow <see cref="Note"/>.
 /// </remarks>
 public enum StructureRole
 {
@@ -80,4 +80,10 @@ public enum StructureRole
 
     /// <summary>A note, for example a footnote or the notes of a slide.</summary>
     Note = 22,
+
+    /// <summary>A link: content that a <c>Link</c> command makes active (the PDF/UA <c>Link</c> structure element, an HTML <c>a</c> element; FR-DLS-104).</summary>
+    Link = 23,
+
+    /// <summary>An annotation such as a comment or a widget (the PDF/UA <c>Annot</c> structure element; FR-DLS-104).</summary>
+    Annot = 24,
 }

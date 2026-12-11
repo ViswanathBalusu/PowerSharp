@@ -1145,7 +1145,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.15.04 — Link and Annot roles and reading order
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.15.01
 - Spec: FR-DLS-104
