@@ -580,9 +580,6 @@ public sealed class LatexStructureTests
 
     [TestMethod]
     [DataRow(@"\text{a}")]
-    [DataRow(@"\left(x\right)")]
-    [DataRow(@"\hat x")]
-    [DataRow(@"\overline{x}")]
     [DataRow(@"\begin{matrix}a\end{matrix}")]
     [DataRow(@"\mathbf{x}")]
     public void ConstructsOfTheOtherMappers_FailWithPSA1902_UntilTheyAreAttached(string latex)

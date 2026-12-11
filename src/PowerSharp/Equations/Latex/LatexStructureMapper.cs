@@ -45,8 +45,8 @@ internal sealed record LatexMappingWarning(int Position, int Length, string Mess
 /// recursion is bounded as well: the parser limits the groups, and every other level of recursion is a structure of the model.
 /// </para>
 /// <para>
-/// A command that another mapper of chapter 19 section 6.3 owns (delimiters, accents, environments, fonts, text, spacing, colour) fails with
-/// PSA1902 until that mapper is attached at <see cref="MapCommand"/>.
+/// Delimited groups, accents, braces, boxes and phantoms are mapped by <see cref="LatexDecorationMapper"/>. A command that another mapper of chapter
+/// 19 section 6.3 owns (environments, fonts, text, spacing, colour) fails with PSA1902 until that mapper is attached at <see cref="MapCommand"/>.
 /// </para>
 /// </remarks>
 internal sealed class LatexStructureMapper
@@ -67,6 +67,7 @@ internal sealed class LatexStructureMapper
 
     private readonly string _input;
     private readonly DiagnosticsReporter? _reporter;
+    private readonly LatexDecorationMapper _decorations;
     private readonly List<LatexMappingWarning> _warnings = [];
     private readonly Dictionary<IReadOnlyList<LatexSyntax>, int[]> _partners = new(ReferenceEqualityComparer.Instance);
     private int _depth;
@@ -80,6 +81,7 @@ internal sealed class LatexStructureMapper
         ArgumentNullException.ThrowIfNull(input);
         _input = input;
         _reporter = reporter;
+        _decorations = new LatexDecorationMapper(this);
     }
 
     /// <summary>Gets the constructs that were converted with a loss, in input order.</summary>
@@ -137,7 +139,7 @@ internal sealed class LatexStructureMapper
         return sink.Finish();
     }
 
-    private List<MathNode> MapGroup(LatexGroup group)
+    internal List<MathNode> MapGroup(LatexGroup group)
     {
         return MapRange(group.Items, 0, group.Items.Count);
     }
@@ -177,6 +179,9 @@ internal sealed class LatexStructureMapper
                 return MapNary(items, index, end, command, scripts, sink);
             case LatexCommand { Kind: LatexCommandKind.Command } command when IsFunction(command):
                 return MapFunction(items, index, end, command, scripts, sink);
+            case LatexCommand { Kind: LatexCommandKind.Command } command when LatexDecorationMapper.IsBraceCommand(command):
+                sink.Add(_decorations.MapBrace(command, scripts));
+                return index + 1;
             default:
                 break;
         }
@@ -217,7 +222,7 @@ internal sealed class LatexStructureMapper
     }
 
     // The nodes of the superscript, with the primes in front of them (x'^2 is x with the superscript "prime 2"); null when there is neither.
-    private List<MathNode>? SuperscriptOf(LatexScripts scripts)
+    internal List<MathNode>? SuperscriptOf(LatexScripts scripts)
     {
         if (scripts.Primes == 0 && scripts.Superscript is null)
         {
@@ -294,6 +299,9 @@ internal sealed class LatexStructureMapper
                 CheckRunText(unknown, written);
                 sink.Add(MathBuilder.Normal(written));
                 break;
+            case LatexDelimited delimited:
+                sink.Add(_decorations.MapDelimited(delimited));
+                break;
             case LatexCommand command:
                 MapCommand(command, sink);
                 break;
@@ -311,7 +319,7 @@ internal sealed class LatexStructureMapper
     }
 
     // Math run text excludes what XML 1.0 and the run rules of chapter 11 refuse: the line and paragraph separators and two non-characters.
-    private void CheckRunText(LatexSyntax at, string text)
+    internal void CheckRunText(LatexSyntax at, string text)
     {
         foreach (char c in text)
         {
@@ -359,7 +367,11 @@ internal sealed class LatexStructureMapper
                 sink.Add(Build(command, () => MathBuilder.PreSubSup(Spec(baseNodes), Spec(subscript), Spec(superscript))));
                 break;
             default:
-                Unsupported(command);
+                if (!_decorations.TryMapCommand(command, sink))
+                {
+                    Unsupported(command);
+                }
+
                 break;
         }
     }
@@ -457,7 +469,7 @@ internal sealed class LatexStructureMapper
         return Build(command, () => MathBuilder.Sqrt(Spec(radicand)));
     }
 
-    private static LatexGroup ArgumentGroup(LatexCommand command, int index)
+    internal static LatexGroup ArgumentGroup(LatexCommand command, int index)
     {
         return (LatexGroup)command.Arguments[index]!;
     }
@@ -747,7 +759,7 @@ internal sealed class LatexStructureMapper
 
     // ------------------------------------------------------------------ helpers
 
-    private static MathSpec Spec(List<MathNode> nodes)
+    internal static MathSpec Spec(List<MathNode> nodes)
     {
         switch (nodes.Count)
         {
@@ -767,7 +779,7 @@ internal sealed class LatexStructureMapper
     }
 
     // Runs a builder and turns its refusal of a too deep nesting into the PSA1906 error of the LaTeX reader.
-    private T Build<T>(LatexSyntax at, Func<T> factory)
+    internal T Build<T>(LatexSyntax at, Func<T> factory)
         where T : MathNode
     {
         try
@@ -802,7 +814,7 @@ internal sealed class LatexStructureMapper
         _depth--;
     }
 
-    private void Warn(LatexSyntax at, string message)
+    internal void Warn(LatexSyntax at, string message)
     {
         _warnings.Add(new LatexMappingWarning(at.Start, at.Length, message));
     }
@@ -813,7 +825,7 @@ internal sealed class LatexStructureMapper
     }
 
     [DoesNotReturn]
-    private void Fail(DiagnosticCode code, LatexSyntax at, string? expected, string? reason)
+    internal void Fail(DiagnosticCode code, LatexSyntax at, string? expected, string? reason)
     {
         int length = Math.Clamp(at.Length, 0, Math.Max(_input.Length - at.Start, 0));
         string found = length == 0 ? "end of input" : MessageText.Sanitize(_input.AsSpan(at.Start, length));
@@ -821,7 +833,7 @@ internal sealed class LatexStructureMapper
     }
 
     // The nodes of a sequence under construction. Plain text gathers in one run; a structure or a run with properties ends it.
-    private sealed class NodeSink
+    internal sealed class NodeSink
     {
         private readonly List<MathNode> _nodes = [];
         private readonly StringBuilder _text = new();
