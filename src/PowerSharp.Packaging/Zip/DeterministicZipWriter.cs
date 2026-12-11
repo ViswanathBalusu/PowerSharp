@@ -25,8 +25,18 @@ namespace PowerSharp.Packaging.Zip;
 /// Entries are written in the order they are created (FR-PKG-051). <see cref="CreateEntry"/> returns a write-only stream; disposing it ends the
 /// entry. In <see cref="ZipWriteMode.Buffered"/> mode the content is compressed into temporary storage (<see cref="ZipWriteOptions.TemporaryStorage"/>)
 /// while its CRC-32 and sizes are counted, and only then are the local header, with the final values, and the data written, so the archive has
-/// no data descriptors and the output is never sought; it need not be seekable. <see cref="Finish"/> writes the central directory and the end
-/// records. One entry is open at a time.
+/// no data descriptors and the output is never sought; it need not be seekable. In <see cref="ZipWriteMode.Streaming"/> mode each entry's local
+/// header is written as soon as the entry's method is known and its data follows as it is produced, with general-purpose bit 3 and a signed data
+/// descriptor after the data (FR-PKG-060), so nothing is buffered and the output is never sought either; see
+/// <c>DeterministicZipWriter.Streaming.cs</c>. <see cref="Finish"/> writes the central directory and the end records. One entry is open at a
+/// time.
+/// </para>
+/// <para>
+/// Entries whose content is already compressed are stored under <see cref="IncompressibleContentPolicy.Store"/> (FR-PKG-056): by the content type
+/// given to <see cref="CreateEntry"/> or by the signature in the first bytes of the content (<c>IncompressibleContent.cs</c>). The first entry
+/// named <c>mimetype</c> that is created with <see cref="EntryCompression.Store"/> is the ODF mimetype entry (FR-PKG-064): it is written as a
+/// stored entry with the sizes and the CRC in its local header, no extra field (not even a Zip64 field, whatever <see cref="Zip64Mode"/> says
+/// for the other entries, unless its size needs one) and no data descriptor, in both modes.
 /// </para>
 /// <para>
 /// Every header carries fixed values (FR-PKG-052 to FR-PKG-054): the MS-DOS date and time of <see cref="ZipWriteOptions.EntryTimestamp"/>,
@@ -56,13 +66,16 @@ namespace PowerSharp.Packaging.Zip;
 /// output, which stays the caller's. The writer is not thread-safe.
 /// </para>
 /// </remarks>
-public sealed class DeterministicZipWriter : IDisposable, IAsyncDisposable
+public sealed partial class DeterministicZipWriter : IDisposable, IAsyncDisposable
 {
     /// <summary>The value at and above which a size or an offset needs Zip64 (APPNOTE 4.4.1.4): 0xFFFFFFFF.</summary>
     internal const long DefaultZip64Threshold = ZipSignatures.Marker32;
 
     /// <summary>The largest entry count that the end record holds without the Zip64 end records.</summary>
     internal const long MaxEntriesWithoutZip64 = ushort.MaxValue;
+
+    /// <summary>The name of the first entry of an ODF package (ODF 1.3 Part 2 section 3.3; FR-PKG-064).</summary>
+    private const string OdfMimetypeName = "mimetype";
 
     private const int StepLength = ZipEntrySpool.ChunkLength;
 
@@ -91,7 +104,6 @@ public sealed class DeterministicZipWriter : IDisposable, IAsyncDisposable
     /// <param name="scope">The operation: diagnostics, limits, cancellation, buffers, temporary files and progress.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="output"/> is not writable or <paramref name="options"/> is invalid.</exception>
-    /// <exception cref="NotSupportedException"><see cref="ZipWriteOptions.Mode"/> is <see cref="ZipWriteMode.Streaming"/>, which is not available yet.</exception>
     public DeterministicZipWriter(Stream output, ZipWriteOptions options, OperationScope scope)
         : this(output, options, scope, null)
     {
@@ -107,7 +119,6 @@ public sealed class DeterministicZipWriter : IDisposable, IAsyncDisposable
     /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="output"/>, <paramref name="options"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="output"/> is not writable or <paramref name="options"/> is invalid.</exception>
-    /// <exception cref="NotSupportedException"><see cref="ZipWriteOptions.Mode"/> is <see cref="ZipWriteMode.Streaming"/>, which is not available yet.</exception>
     public DeterministicZipWriter(Stream output, ZipWriteOptions options, OperationScope scope, ProgressScope? progress)
     {
         ArgumentNullException.ThrowIfNull(output);
@@ -119,11 +130,6 @@ public sealed class DeterministicZipWriter : IDisposable, IAsyncDisposable
         }
 
         options.Validate();
-        if (options.Mode != ZipWriteMode.Buffered)
-        {
-            throw new NotSupportedException("Only the buffered write mode is available.");
-        }
-
         _output = output;
         _options = options;
         _scope = scope;
@@ -172,8 +178,10 @@ public sealed class DeterministicZipWriter : IDisposable, IAsyncDisposable
     /// </param>
     /// <param name="compression">How the entry is compressed; <see cref="EntryCompression.Default"/> follows the options.</param>
     /// <param name="contentTypeHint">
-    /// The content type of the entry, or <see langword="null"/>, for <see cref="IncompressibleContentPolicy.Store"/> (FR-PKG-056). The
-    /// incompressible-content policy arrives with the streaming mode (T06.01.07); until then the hint is not used.
+    /// The content type of the entry, or <see langword="null"/> when it is not known. With <see cref="EntryCompression.Default"/> and
+    /// <see cref="IncompressibleContentPolicy.Store"/> an entry whose type is one of an already-compressed format (JPEG, PNG, GIF, WebP, MP3, the
+    /// MP4 family, WMA, WMV, ZIP-based packages, WOFF, WOFF2) is stored; without a decisive type the signature in the first bytes of the content
+    /// decides (FR-PKG-056).
     /// </param>
     /// <returns>A write-only stream; dispose it to end the entry.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="itemName"/> is <see langword="null"/>.</exception>
@@ -218,7 +226,6 @@ public sealed class DeterministicZipWriter : IDisposable, IAsyncDisposable
             throw;
         }
 
-        _ = contentTypeHint;
         _ = _names.Add(itemName);
         int level = compression switch
         {
@@ -226,7 +233,17 @@ public sealed class DeterministicZipWriter : IDisposable, IAsyncDisposable
             EntryCompression.Compress => _options.CompressionLevel == 0 ? ZipWriteOptions.DefaultCompressionLevel : _options.CompressionLevel,
             _ => _options.CompressionLevel,
         };
-        _openEntry = new EntryStream(this, itemName, nameBytes, level);
+        StoreDecision decision = level == 0
+            ? StoreDecision.Store
+            : IncompressibleContent.Decide(compression, _options.IncompressibleContent, contentTypeHint);
+        if (decision == StoreDecision.Store)
+        {
+            level = 0;
+        }
+
+        bool odfMimetype = compression == EntryCompression.Store && _entries.Count == 0 && string.Equals(itemName, OdfMimetypeName, StringComparison.Ordinal);
+        bool streaming = _options.Mode == ZipWriteMode.Streaming && !odfMimetype;
+        _openEntry = new EntryStream(this, itemName, nameBytes, level, decision == StoreDecision.Sniff, streaming, odfMimetype);
         return _openEntry;
     }
 
@@ -364,7 +381,8 @@ public sealed class DeterministicZipWriter : IDisposable, IAsyncDisposable
                     sizesNeed ? "The entry is too large for the 32-bit size fields." : "The entry starts too far into the archive for the 32-bit offset field.");
             }
 
-            bool always = _options.Zip64 == Zip64Mode.Always;
+            // The ODF mimetype entry has no extra field (FR-PKG-064), so Zip64Mode.Always does not apply to it.
+            bool always = _options.Zip64 == Zip64Mode.Always && !entry.IsOdfMimetype;
             ushort flags = Ascii.IsValid(entry.ItemName) ? (ushort)0 : ZipRecordWriter.Utf8NameFlag;
             var written = new ZipWrittenEntry(
                 entry.NameBytes,
@@ -511,7 +529,10 @@ public sealed class DeterministicZipWriter : IDisposable, IAsyncDisposable
     private sealed class EntryStream : Stream
     {
         private readonly DeterministicZipWriter _writer;
-        private readonly int _level;
+        private readonly StreamingSink? _streamingSink;
+        private readonly Stream _sink;
+        private int _level;
+        private bool _sniff;
         private RentedBuffer<byte>? _block;
         private int _blockFill;
         private DeflateStream? _deflate;
@@ -519,17 +540,40 @@ public sealed class DeterministicZipWriter : IDisposable, IAsyncDisposable
         private long _size;
         private bool _closed;
 
-        public EntryStream(DeterministicZipWriter writer, string itemName, byte[] nameBytes, int level)
+        /// <param name="writer">The writer.</param>
+        /// <param name="itemName">The item name.</param>
+        /// <param name="nameBytes">The item name as UTF-8.</param>
+        /// <param name="level">The Deflate level, or 0 for a stored entry.</param>
+        /// <param name="sniff">Whether the first bytes of the content decide whether the entry is stored (FR-PKG-056).</param>
+        /// <param name="streaming">Whether the entry is written in streaming layout, with a data descriptor (FR-PKG-060).</param>
+        /// <param name="odfMimetype">Whether this is the ODF mimetype entry (FR-PKG-064).</param>
+        public EntryStream(DeterministicZipWriter writer, string itemName, byte[] nameBytes, int level, bool sniff, bool streaming, bool odfMimetype)
         {
             _writer = writer;
             ItemName = itemName;
             NameBytes = nameBytes;
             _level = level;
+            _sniff = sniff;
+            IsOdfMimetype = odfMimetype;
+            if (streaming)
+            {
+                _streamingSink = new StreamingSink(writer, this);
+                _sink = _streamingSink;
+            }
+            else
+            {
+                _sink = writer._spool;
+            }
         }
 
         public string ItemName { get; }
 
         public byte[] NameBytes { get; }
+
+        public bool IsOdfMimetype { get; }
+
+        /// <summary>Gets the method of the entry's data: stored for an empty entry or a level of 0, else Deflate. It is final once data reaches the sink.</summary>
+        public ushort Method => _size == 0 || _level == 0 ? ZipRecordWriter.MethodStored : ZipRecordWriter.MethodDeflate;
 
         public override bool CanRead => false;
 
@@ -650,22 +694,24 @@ public sealed class DeterministicZipWriter : IDisposable, IAsyncDisposable
         {
             _crc = ZipChecksum.Update(_crc, data);
             _size += data.Length;
-            if (_level == 0)
-            {
-                WriteStored(data);
-                return;
-            }
-
-            _block ??= _writer._scope.Buffers.Rent<byte>(StepLength);
+            _streamingSink?.CheckUncompressedSize(_size);
             while (!data.IsEmpty)
             {
+                if (_level == 0 && _blockFill == 0)
+                {
+                    // A stored entry: the content goes to the sink as it comes (also when the signature decided so after the first block).
+                    WriteStored(data);
+                    return;
+                }
+
+                _block ??= _writer._scope.Buffers.Rent<byte>(StepLength);
                 int count = Math.Min(StepLength - _blockFill, data.Length);
                 data[..count].CopyTo(_block.Span[_blockFill..]);
                 _blockFill += count;
                 data = data[count..];
                 if (_blockFill == StepLength)
                 {
-                    Deflate();
+                    FlushBlock();
                 }
             }
         }
@@ -676,61 +722,82 @@ public sealed class DeterministicZipWriter : IDisposable, IAsyncDisposable
             {
                 int count = Math.Min(StepLength, data.Length);
                 _writer._checkpoint.Check();
-                _writer._spool.Write(data[..count]);
+                _sink.Write(data[..count]);
                 data = data[count..];
             }
         }
 
-        /// <summary>Passes the full or final block to the encoder; the encoder is created with the first block, so empty entries never have one.</summary>
-        private void Deflate()
+        /// <summary>
+        /// Passes the full or final block to the encoder, or to the sink when the entry is stored. The first block decides by its signature whether
+        /// an entry with <see cref="IncompressibleContentPolicy.Store"/> is stored (FR-PKG-056); the encoder is created with the first block it
+        /// gets, so empty entries never have one.
+        /// </summary>
+        private void FlushBlock()
         {
             _writer._checkpoint.Check();
-            _deflate ??= new DeflateStream(
-                _writer._spool,
-                new ZLibCompressionOptions { CompressionLevel = _level, CompressionStrategy = ZLibCompressionStrategy.Default },
-                leaveOpen: true);
-            _deflate.Write(_block!.Span[.._blockFill]);
+            if (_sniff)
+            {
+                _sniff = false;
+                if (IncompressibleContent.HasIncompressibleSignature(_block!.Span[..Math.Min(_blockFill, IncompressibleContent.SignatureLength)]))
+                {
+                    _level = 0;
+                }
+            }
+
+            if (_level == 0)
+            {
+                WriteStored(_block!.Span[.._blockFill]);
+            }
+            else
+            {
+                _deflate ??= new DeflateStream(
+                    _sink,
+                    new ZLibCompressionOptions { CompressionLevel = _level, CompressionStrategy = ZLibCompressionStrategy.Default },
+                    leaveOpen: true);
+                _deflate.Write(_block!.Span[.._blockFill]);
+            }
+
             _blockFill = 0;
         }
 
         private void Complete()
         {
-            ushort method;
-            if (_size == 0)
+            try
             {
-                // FR-PKG-057: empty entries are stored with CRC 0 and sizes 0.
-                method = ZipRecordWriter.MethodStored;
-            }
-            else if (_level == 0)
-            {
-                method = ZipRecordWriter.MethodStored;
-            }
-            else
-            {
-                method = ZipRecordWriter.MethodDeflate;
-                try
+                // An entry shorter than one block is still in the block; flushing it settles the method (signature check) before the method is read.
+                if (_blockFill > 0)
                 {
-                    if (_blockFill > 0)
-                    {
-                        Deflate();
-                    }
+                    FlushBlock();
+                }
 
-                    // Disposing the encoder writes the final block into the spool.
+                if (_size > 0 && _level != 0)
+                {
+                    // Disposing the encoder writes the final block into the sink.
                     _deflate!.Dispose();
                     _deflate = null;
                 }
-                catch
-                {
-                    _writer.Fault();
-                    throw;
-                }
+            }
+            catch
+            {
+                _writer.Fault();
+                throw;
             }
 
-            _writer.CommitEntry(this, method, ZipChecksum.Finish(_crc), _size);
+            // FR-PKG-057: empty entries are stored with CRC 0 and sizes 0 (Method reads the size).
+            if (_streamingSink is { } sink)
+            {
+                _writer.CommitStreamingEntry(this, sink, ZipChecksum.Finish(_crc), _size);
+            }
+            else
+            {
+                _writer.CommitEntry(this, Method, ZipChecksum.Finish(_crc), _size);
+            }
         }
 
         private void Release()
         {
+            // An encoder that is still here belongs to an abandoned entry; what it still writes must not reach the output.
+            _streamingSink?.Discard();
             _deflate?.Dispose();
             _deflate = null;
             _block?.Dispose();

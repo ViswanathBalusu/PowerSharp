@@ -96,7 +96,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.01.07 — Streaming mode, incompressible content and empty entries
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T06.01.06
 - Spec: FR-PKG-056, FR-PKG-057, FR-PKG-060, FR-PKG-064

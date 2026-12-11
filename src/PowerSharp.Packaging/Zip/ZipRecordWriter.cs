@@ -63,6 +63,15 @@ internal static class ZipRecordWriter
     /// <summary>General-purpose bit 11: the name is UTF-8 (APPNOTE 4.4.4 and appendix D; FR-PKG-054).</summary>
     public const ushort Utf8NameFlag = 0x0800;
 
+    /// <summary>General-purpose bit 3: the CRC and the sizes follow the data in a data descriptor (APPNOTE 4.4.4; FR-PKG-054, FR-PKG-060).</summary>
+    public const ushort DataDescriptorFlag = 0x0008;
+
+    /// <summary>The length of a signed data descriptor with 32-bit sizes (APPNOTE 4.3.9).</summary>
+    public const int DataDescriptorLength32 = 16;
+
+    /// <summary>The length of a signed data descriptor with 64-bit sizes (APPNOTE 4.3.9.2).</summary>
+    public const int DataDescriptorLengthZip64 = 24;
+
     /// <summary>The method of a stored entry (APPNOTE 4.4.5).</summary>
     public const ushort MethodStored = 0;
 
@@ -124,6 +133,57 @@ internal static class ZipRecordWriter
     /// <returns>The number of bytes written.</returns>
     public static int WriteLocalHeader(Span<byte> destination, in ZipWrittenEntry entry, ushort dosTime, ushort dosDate)
     {
+        return WriteLocalHeader(destination, entry, dosTime, dosDate, deferred: false);
+    }
+
+    /// <summary>
+    /// Writes the local file header of an entry whose CRC and sizes follow the data in a data descriptor (APPNOTE 4.3.7, 4.4.4 bit 3): the CRC
+    /// and both 32-bit sizes are 0, and the Zip64 field, which <see cref="ZipWrittenEntry.SizesInZip64"/> asks for, holds zero sizes.
+    /// </summary>
+    /// <param name="destination">At least <see cref="LocalHeaderLength"/> bytes.</param>
+    /// <param name="entry">The entry; its <see cref="ZipWrittenEntry.Flags"/> carry <see cref="DataDescriptorFlag"/>.</param>
+    /// <param name="dosTime">The MS-DOS time.</param>
+    /// <param name="dosDate">The MS-DOS date.</param>
+    /// <returns>The number of bytes written.</returns>
+    public static int WriteDeferredLocalHeader(Span<byte> destination, in ZipWrittenEntry entry, ushort dosTime, ushort dosDate)
+    {
+        return WriteLocalHeader(destination, entry, dosTime, dosDate, deferred: true);
+    }
+
+    /// <summary>Gets the length of the data descriptor of an entry: signature, CRC and two sizes of 4 bytes, or of 8 bytes with Zip64 sizes.</summary>
+    /// <param name="entry">The entry.</param>
+    /// <returns>16 or 24.</returns>
+    public static int DataDescriptorLength(in ZipWrittenEntry entry)
+    {
+        return entry.SizesInZip64 ? DataDescriptorLengthZip64 : DataDescriptorLength32;
+    }
+
+    /// <summary>Writes the signed data descriptor that follows the data of an entry written with <see cref="DataDescriptorFlag"/> (APPNOTE 4.3.9).</summary>
+    /// <param name="destination">At least <see cref="DataDescriptorLength"/> bytes.</param>
+    /// <param name="entry">The entry with its final CRC and sizes; 64-bit sizes are written when <see cref="ZipWrittenEntry.SizesInZip64"/> is set.</param>
+    /// <returns>The number of bytes written.</returns>
+    public static int WriteDataDescriptor(Span<byte> destination, in ZipWrittenEntry entry)
+    {
+        int length = DataDescriptorLength(entry);
+        Span<byte> descriptor = destination[..length];
+        BinaryPrimitives.WriteUInt32LittleEndian(descriptor, ZipSignatures.DataDescriptor);
+        BinaryPrimitives.WriteUInt32LittleEndian(descriptor[4..], entry.Crc32);
+        if (entry.SizesInZip64)
+        {
+            BinaryPrimitives.WriteInt64LittleEndian(descriptor[8..], entry.CompressedSize);
+            BinaryPrimitives.WriteInt64LittleEndian(descriptor[16..], entry.UncompressedSize);
+        }
+        else
+        {
+            BinaryPrimitives.WriteUInt32LittleEndian(descriptor[8..], (uint)entry.CompressedSize);
+            BinaryPrimitives.WriteUInt32LittleEndian(descriptor[12..], (uint)entry.UncompressedSize);
+        }
+
+        return length;
+    }
+
+    private static int WriteLocalHeader(Span<byte> destination, in ZipWrittenEntry entry, ushort dosTime, ushort dosDate, bool deferred)
+    {
         int length = LocalHeaderLength(entry);
         Span<byte> header = destination[..length];
         BinaryPrimitives.WriteUInt32LittleEndian(header, ZipSignatures.LocalFileHeader);
@@ -132,9 +192,18 @@ internal static class ZipRecordWriter
         BinaryPrimitives.WriteUInt16LittleEndian(header[8..], entry.Method);
         BinaryPrimitives.WriteUInt16LittleEndian(header[10..], dosTime);
         BinaryPrimitives.WriteUInt16LittleEndian(header[12..], dosDate);
-        BinaryPrimitives.WriteUInt32LittleEndian(header[14..], entry.Crc32);
-        BinaryPrimitives.WriteUInt32LittleEndian(header[18..], entry.SizesInZip64 ? ZipSignatures.Marker32 : (uint)entry.CompressedSize);
-        BinaryPrimitives.WriteUInt32LittleEndian(header[22..], entry.SizesInZip64 ? ZipSignatures.Marker32 : (uint)entry.UncompressedSize);
+        if (deferred)
+        {
+            // Bit 3: the CRC and the sizes are 0 here and follow the data (APPNOTE 4.4.4); the Zip64 field, when present, holds zero sizes.
+            header.Slice(14, 12).Clear();
+        }
+        else
+        {
+            BinaryPrimitives.WriteUInt32LittleEndian(header[14..], entry.Crc32);
+            BinaryPrimitives.WriteUInt32LittleEndian(header[18..], entry.SizesInZip64 ? ZipSignatures.Marker32 : (uint)entry.CompressedSize);
+            BinaryPrimitives.WriteUInt32LittleEndian(header[22..], entry.SizesInZip64 ? ZipSignatures.Marker32 : (uint)entry.UncompressedSize);
+        }
+
         BinaryPrimitives.WriteUInt16LittleEndian(header[26..], (ushort)entry.NameBytes.Length);
         BinaryPrimitives.WriteUInt16LittleEndian(header[28..], (ushort)(entry.SizesInZip64 ? LocalZip64FieldLength : 0));
         entry.NameBytes.CopyTo(header[ZipSignatures.LocalFileHeaderLength..]);
@@ -143,8 +212,8 @@ internal static class ZipRecordWriter
             Span<byte> field = header[(ZipSignatures.LocalFileHeaderLength + entry.NameBytes.Length)..];
             BinaryPrimitives.WriteUInt16LittleEndian(field, ZipSignatures.Zip64ExtraFieldId);
             BinaryPrimitives.WriteUInt16LittleEndian(field[2..], LocalZip64FieldLength - 4);
-            BinaryPrimitives.WriteInt64LittleEndian(field[4..], entry.UncompressedSize);
-            BinaryPrimitives.WriteInt64LittleEndian(field[12..], entry.CompressedSize);
+            BinaryPrimitives.WriteInt64LittleEndian(field[4..], deferred ? 0 : entry.UncompressedSize);
+            BinaryPrimitives.WriteInt64LittleEndian(field[12..], deferred ? 0 : entry.CompressedSize);
         }
 
         return length;

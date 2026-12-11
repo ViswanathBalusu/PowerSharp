@@ -1026,7 +1026,7 @@ public sealed class ZipWriterTests
         Assert.ThrowsExactly<ArgumentNullException>(() => new DeterministicZipWriter(output, ZipWriteOptions.Default, null!));
         Assert.ThrowsExactly<ArgumentException>(() => new DeterministicZipWriter(readOnly, ZipWriteOptions.Default, scope));
         Assert.ThrowsExactly<ArgumentException>(() => new DeterministicZipWriter(output, new ZipWriteOptions { CompressionLevel = 10 }, scope));
-        Assert.ThrowsExactly<NotSupportedException>(() => new DeterministicZipWriter(output, new ZipWriteOptions { Mode = ZipWriteMode.Streaming }, scope));
+        Assert.ThrowsExactly<ArgumentException>(() => new DeterministicZipWriter(output, new ZipWriteOptions { Mode = (ZipWriteMode)9 }, scope));
     }
 
     [TestMethod]

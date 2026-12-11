@@ -30,7 +30,10 @@ public enum ZipWriteMode
     /// </summary>
     Buffered,
 
-    /// <summary>Each entry is written as it is produced, with general-purpose bit 3 and a signed data descriptor after the data (T06.01.07).</summary>
+    /// <summary>
+    /// Each entry is written as it is produced, with general-purpose bit 3 and a signed data descriptor after the data; nothing is buffered and the
+    /// output is never sought (FR-PKG-060). The ODF <c>mimetype</c> entry is the exception (FR-PKG-064): it has no data descriptor.
+    /// </summary>
     Streaming,
 }
 
