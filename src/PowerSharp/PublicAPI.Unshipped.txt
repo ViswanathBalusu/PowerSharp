@@ -5388,3 +5388,90 @@ static PowerSharp.Equations.MathFluent.WithLimitAbove(this PowerSharp.Equations.
 static PowerSharp.Equations.MathFluent.WithLimitAbove(this PowerSharp.Equations.MathZone! zone, PowerSharp.Equations.MathSpec limit) -> PowerSharp.Equations.MathUpperLimit!
 static PowerSharp.Equations.MathFluent.WithLimitBelow(this PowerSharp.Equations.MathNode! node, PowerSharp.Equations.MathSpec limit) -> PowerSharp.Equations.MathLowerLimit!
 static PowerSharp.Equations.MathFluent.WithLimitBelow(this PowerSharp.Equations.MathZone! zone, PowerSharp.Equations.MathSpec limit) -> PowerSharp.Equations.MathLowerLimit!
+PowerSharp.Formats.Odf.OdfCipher
+PowerSharp.Formats.Odf.OdfCipher.Aes256Cbc = 0 -> PowerSharp.Formats.Odf.OdfCipher
+PowerSharp.Formats.Odf.OdfCipher.Aes256Gcm = 1 -> PowerSharp.Formats.Odf.OdfCipher
+PowerSharp.Formats.Odf.OdfEncryptionOptions
+PowerSharp.Formats.Odf.OdfEncryptionOptions.Cipher.get -> PowerSharp.Formats.Odf.OdfCipher
+PowerSharp.Formats.Odf.OdfEncryptionOptions.Cipher.init -> void
+PowerSharp.Formats.Odf.OdfEncryptionOptions.EncryptThumbnail.get -> bool
+PowerSharp.Formats.Odf.OdfEncryptionOptions.EncryptThumbnail.init -> void
+PowerSharp.Formats.Odf.OdfEncryptionOptions.Equals(PowerSharp.Formats.Odf.OdfEncryptionOptions? other) -> bool
+PowerSharp.Formats.Odf.OdfEncryptionOptions.OdfEncryptionOptions() -> void
+PowerSharp.Formats.Odf.OdfEncryptionOptions.Pbkdf2Iterations.get -> int
+PowerSharp.Formats.Odf.OdfEncryptionOptions.Pbkdf2Iterations.init -> void
+PowerSharp.Formats.Odf.OdfExtensions
+PowerSharp.Formats.Odf.OdfExtensions.LibreOffice = 1 -> PowerSharp.Formats.Odf.OdfExtensions
+PowerSharp.Formats.Odf.OdfExtensions.None = 0 -> PowerSharp.Formats.Odf.OdfExtensions
+PowerSharp.Formats.Odf.OdfExtensions.PowerSharpRoundTrip = 2 -> PowerSharp.Formats.Odf.OdfExtensions
+PowerSharp.Formats.Odf.OdfVersion
+PowerSharp.Formats.Odf.OdfVersion.Odf12 = 0 -> PowerSharp.Formats.Odf.OdfVersion
+PowerSharp.Formats.Odf.OdfVersion.Odf13 = 1 -> PowerSharp.Formats.Odf.OdfVersion
+PowerSharp.Formats.Odf.OdfVersion.Odf14 = 2 -> PowerSharp.Formats.Odf.OdfVersion
+PowerSharp.Formats.Odf.OdpLoadOptions
+PowerSharp.Formats.Odf.OdpLoadOptions.Equals(PowerSharp.Formats.Odf.OdpLoadOptions? other) -> bool
+PowerSharp.Formats.Odf.OdpLoadOptions.OdpLoadOptions() -> void
+PowerSharp.Formats.Odf.OdpLoadOptions.ReadExtensions.get -> bool
+PowerSharp.Formats.Odf.OdpLoadOptions.ReadExtensions.init -> void
+PowerSharp.Formats.Odf.OdpLoadOptions.ReportConversion.get -> bool
+PowerSharp.Formats.Odf.OdpLoadOptions.ReportConversion.init -> void
+PowerSharp.Formats.Odf.OdpLoadOptions.UnitlessGradientAngles.get -> PowerSharp.Formats.Odf.UnitlessAngleMode
+PowerSharp.Formats.Odf.OdpLoadOptions.UnitlessGradientAngles.init -> void
+PowerSharp.Formats.Odf.OdpLoadOptions.UseRoundTripMarkers.get -> bool
+PowerSharp.Formats.Odf.OdpLoadOptions.UseRoundTripMarkers.init -> void
+PowerSharp.Formats.Odf.OdpSaveOptions
+PowerSharp.Formats.Odf.OdpSaveOptions.EmbedFonts.get -> bool
+PowerSharp.Formats.Odf.OdpSaveOptions.EmbedFonts.init -> void
+PowerSharp.Formats.Odf.OdpSaveOptions.Encryption.get -> PowerSharp.Formats.Odf.OdfEncryptionOptions!
+PowerSharp.Formats.Odf.OdpSaveOptions.Encryption.init -> void
+PowerSharp.Formats.Odf.OdpSaveOptions.Equals(PowerSharp.Formats.Odf.OdpSaveOptions? other) -> bool
+PowerSharp.Formats.Odf.OdpSaveOptions.Extensions.get -> PowerSharp.Formats.Odf.OdfExtensions
+PowerSharp.Formats.Odf.OdpSaveOptions.Extensions.init -> void
+PowerSharp.Formats.Odf.OdpSaveOptions.Flat.get -> bool
+PowerSharp.Formats.Odf.OdpSaveOptions.Flat.init -> void
+PowerSharp.Formats.Odf.OdpSaveOptions.OdpSaveOptions() -> void
+PowerSharp.Formats.Odf.OdpSaveOptions.TableStyles.get -> PowerSharp.Formats.Odf.TableStyleOutput
+PowerSharp.Formats.Odf.OdpSaveOptions.TableStyles.init -> void
+PowerSharp.Formats.Odf.OdpSaveOptions.Template.get -> bool
+PowerSharp.Formats.Odf.OdpSaveOptions.Template.init -> void
+PowerSharp.Formats.Odf.OdpSaveOptions.Version.get -> PowerSharp.Formats.Odf.OdfVersion
+PowerSharp.Formats.Odf.OdpSaveOptions.Version.init -> void
+PowerSharp.Formats.Odf.OdpSaveOptions.WriteObjectReplacements.get -> bool
+PowerSharp.Formats.Odf.OdpSaveOptions.WriteObjectReplacements.init -> void
+PowerSharp.Formats.Odf.OdpSaveOptions.WriteSvgRasterFallback.get -> bool
+PowerSharp.Formats.Odf.OdpSaveOptions.WriteSvgRasterFallback.init -> void
+PowerSharp.Formats.Odf.OdpSaveOptions.WriteThumbnail.get -> bool
+PowerSharp.Formats.Odf.OdpSaveOptions.WriteThumbnail.init -> void
+PowerSharp.Formats.Odf.TableStyleOutput
+PowerSharp.Formats.Odf.TableStyleOutput.DirectOnly = 1 -> PowerSharp.Formats.Odf.TableStyleOutput
+PowerSharp.Formats.Odf.TableStyleOutput.TemplateAndDirect = 0 -> PowerSharp.Formats.Odf.TableStyleOutput
+PowerSharp.Formats.Odf.UnitlessAngleMode
+PowerSharp.Formats.Odf.UnitlessAngleMode.ByGenerator = 0 -> PowerSharp.Formats.Odf.UnitlessAngleMode
+PowerSharp.Formats.Odf.UnitlessAngleMode.Degrees = 1 -> PowerSharp.Formats.Odf.UnitlessAngleMode
+PowerSharp.Formats.Odf.UnitlessAngleMode.TenthsOfDegree = 2 -> PowerSharp.Formats.Odf.UnitlessAngleMode
+const PowerSharp.Formats.Odf.OdfEncryptionOptions.MaxPbkdf2Iterations = 10000000 -> int
+const PowerSharp.Formats.Odf.OdfEncryptionOptions.MinPbkdf2Iterations = 10000 -> int
+override PowerSharp.Formats.Odf.OdfEncryptionOptions.<Clone>$() -> PowerSharp.Formats.Odf.OdfEncryptionOptions!
+override PowerSharp.Formats.Odf.OdfEncryptionOptions.Equals(object? obj) -> bool
+override PowerSharp.Formats.Odf.OdfEncryptionOptions.GetHashCode() -> int
+override PowerSharp.Formats.Odf.OdfEncryptionOptions.ToString() -> string!
+override PowerSharp.Formats.Odf.OdfEncryptionOptions.Validate() -> void
+override PowerSharp.Formats.Odf.OdpLoadOptions.<Clone>$() -> PowerSharp.Formats.Odf.OdpLoadOptions!
+override PowerSharp.Formats.Odf.OdpLoadOptions.Equals(object? obj) -> bool
+override PowerSharp.Formats.Odf.OdpLoadOptions.GetHashCode() -> int
+override PowerSharp.Formats.Odf.OdpLoadOptions.ToString() -> string!
+override PowerSharp.Formats.Odf.OdpLoadOptions.Validate() -> void
+override PowerSharp.Formats.Odf.OdpSaveOptions.<Clone>$() -> PowerSharp.Formats.Odf.OdpSaveOptions!
+override PowerSharp.Formats.Odf.OdpSaveOptions.Equals(object? obj) -> bool
+override PowerSharp.Formats.Odf.OdpSaveOptions.GetHashCode() -> int
+override PowerSharp.Formats.Odf.OdpSaveOptions.ToString() -> string!
+override PowerSharp.Formats.Odf.OdpSaveOptions.Validate() -> void
+override sealed PowerSharp.Formats.Odf.OdfEncryptionOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.Formats.Odf.OdpLoadOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.Formats.Odf.OdpSaveOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.Formats.Odf.OdfEncryptionOptions.operator !=(PowerSharp.Formats.Odf.OdfEncryptionOptions? left, PowerSharp.Formats.Odf.OdfEncryptionOptions? right) -> bool
+static PowerSharp.Formats.Odf.OdfEncryptionOptions.operator ==(PowerSharp.Formats.Odf.OdfEncryptionOptions? left, PowerSharp.Formats.Odf.OdfEncryptionOptions? right) -> bool
+static PowerSharp.Formats.Odf.OdpLoadOptions.operator !=(PowerSharp.Formats.Odf.OdpLoadOptions? left, PowerSharp.Formats.Odf.OdpLoadOptions? right) -> bool
+static PowerSharp.Formats.Odf.OdpLoadOptions.operator ==(PowerSharp.Formats.Odf.OdpLoadOptions? left, PowerSharp.Formats.Odf.OdpLoadOptions? right) -> bool
+static PowerSharp.Formats.Odf.OdpSaveOptions.operator !=(PowerSharp.Formats.Odf.OdpSaveOptions? left, PowerSharp.Formats.Odf.OdpSaveOptions? right) -> bool
+static PowerSharp.Formats.Odf.OdpSaveOptions.operator ==(PowerSharp.Formats.Odf.OdpSaveOptions? left, PowerSharp.Formats.Odf.OdpSaveOptions? right) -> bool

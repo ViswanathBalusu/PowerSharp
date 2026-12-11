@@ -75,9 +75,9 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.01.05 — Templates, options and format registration
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: todo
 - Estimate: S
-- Depends on: T23.01.01
+- Depends on: T23.01.01, T22.22.01
 - Spec: FR-ODP-024, IR-ODP-001, IR-ODP-002
 - Files: src/PowerSharp/Formats/Odf/OdpLoadOptions.cs, src/PowerSharp/Formats/Odf/OdpSaveOptions.cs, src/PowerSharp/Formats/Odf/OdfEncryptionOptions.cs, src/PowerSharp/Formats/FormatTable.cs
 - Done when: Options records exist with defaults and validation of spec §3.3; OTP loads as a template; ODP, OTP and FODP register in the format table; public API is baselined.
