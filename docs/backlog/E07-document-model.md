@@ -335,7 +335,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.05.03 — Custom property collection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T07.05.02
 - Spec: FR-DOM-183, FR-DOM-190
@@ -345,7 +345,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.05.04 — Timestamp and revision policy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T07.05.01, T01.08.01
 - Spec: FR-DOM-188, FR-DOM-189
@@ -355,7 +355,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.05.05 — Document statistics
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T07.05.01, S09.01, S11.01
 - Spec: FR-DOM-182

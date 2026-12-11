@@ -303,7 +303,7 @@
 
 #### T34.05.02 — Snapshot semantics
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T34.05.01
 - Spec: FR-LOW-082
@@ -313,7 +313,7 @@
 
 #### T34.05.03 — ForEach methods
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T34.05.01
 - Spec: FR-LOW-083

@@ -56,7 +56,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.01.03 — Local headers, overlap detection and entry validity
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.01.02
 - Spec: FR-PKG-005..007, FR-PKG-013, FR-PKG-032..035, FR-PKG-038
@@ -86,7 +86,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.01.06 — Deterministic ZIP writer: buffered mode and Zip64
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T06.01.02, T01.07.02
 - Spec: FR-PKG-050..055, FR-PKG-057..059, FR-PKG-062, FR-PKG-065, FR-PKG-066, SR-PKG-012, SR-PKG-013
@@ -376,7 +376,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.04.04 — Stream reading
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.04.03, T01.07.02
 - Spec: FR-PKG-337, FR-PKG-338, FR-PKG-340, FR-PKG-342
@@ -406,7 +406,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.04.07 — Red-black directory tree
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.04.03
 - Spec: FR-PKG-362

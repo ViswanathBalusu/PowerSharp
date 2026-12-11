@@ -167,7 +167,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.02.07 — Dropping commands that cannot draw
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.02.05
 - Spec: FR-DLS-018
@@ -177,7 +177,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.02.08 — Element annotations for vision marks and hit testing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.02.05
 - Spec: FR-DLS-019
@@ -355,7 +355,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.04.05 — Reference evaluator for pattern and image paints
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.04.03, T03.06.03
 - Spec: FR-DLS-033, FR-DLS-036

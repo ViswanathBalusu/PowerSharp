@@ -335,7 +335,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.04.04 — Resolution service
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T05.04.02, T05.04.03, T05.02.05
 - Spec: FR-DIA-231, FR-DIA-233, FR-DIA-237..242
@@ -345,7 +345,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.04.05 — File-system sandbox resolver
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T05.04.02
 - Spec: FR-DIA-261..265, TR-DIA-010
@@ -408,7 +408,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.05.02 — Spooling non-seekable sources
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.05.01
 - Spec: FR-DIA-291
@@ -418,7 +418,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.05.03 — Source change detection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.05.01
 - Spec: FR-DIA-293, FR-DIA-296
@@ -428,7 +428,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.05.04 — StreamAccess for media ingestion
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.05.01
 - Spec: FR-DIA-295

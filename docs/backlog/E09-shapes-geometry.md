@@ -252,7 +252,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.03.04 — Evaluation pipeline and built-in guides
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T09.03.03
 - Spec: FR-SHP-118, FR-SHP-119, FR-SHP-120, FR-SHP-121
