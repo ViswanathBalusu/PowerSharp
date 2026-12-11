@@ -1,0 +1,215 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+
+namespace PowerSharp;
+
+/// <summary>
+/// The base of every node of the document model: pages, shapes, text, tables, themes and the other owned parts of a
+/// <see cref="PowerSharp.Presentation"/> (spec 01 section 6.1, IR-ARC-010).
+/// </summary>
+/// <remarks>
+/// <para>
+/// The model is a tree rooted at a presentation. A node has at most one owner at a time: another node (its
+/// <see cref="Parent"/>) or, for top-level nodes such as pages, the presentation itself. A node that has no owner is
+/// detached; it is either new or was removed, and it keeps its own subtree. Owners are set only by the typed
+/// <c>Add…</c>, <c>Insert…</c>, <c>Remove…</c> and <c>Move…</c> methods of the model and by the format readers,
+/// through <see cref="ModelCollection{T}"/> or a single-child slot of the owning node.
+/// </para>
+/// <para>
+/// Inserting a node that already has an owner throws <see cref="InvalidOperationException"/>; moving a node between
+/// owners is a remove followed by an insert, and copying it into another presentation goes through that
+/// presentation's importer. Nodes have reference identity.
+/// </para>
+/// <para>
+/// A presentation is not thread-safe for mutation (spec 01 section 8); reading <see cref="Parent"/> and
+/// <see cref="Presentation"/> of an unmodified tree from several threads is safe.
+/// </para>
+/// </remarks>
+[ModelHierarchy]
+public abstract class ModelNode
+{
+    // The owner is a ModelNode (the parent), a Presentation (a top-level node) or null (detached). One field keeps the
+    // invariant "exactly one owner" structural: there is no second link that could disagree with the first.
+    private object? _owner;
+
+    /// <summary>Initializes a detached node. Only model types of the document core derive from this class.</summary>
+    private protected ModelNode()
+    {
+    }
+
+    /// <summary>
+    /// Gets the node that owns this node, or <see langword="null"/> when the node is owned directly by the
+    /// presentation (for example a page) or is detached.
+    /// </summary>
+    public ModelNode? Parent => _owner as ModelNode;
+
+    /// <summary>
+    /// Gets the presentation this node belongs to, found through its chain of owners, or <see langword="null"/> while
+    /// the node, or one of its ancestors, is detached.
+    /// </summary>
+    public Presentation? Presentation
+    {
+        get
+        {
+            ModelNode node = this;
+            while (node._owner is ModelNode parent)
+            {
+                node = parent;
+            }
+
+            return node._owner as Presentation;
+        }
+    }
+
+    /// <summary>Gets the current owner: the parent node, the presentation, or <see langword="null"/> when detached.</summary>
+    internal object? Owner => _owner;
+
+    /// <summary>Gets a value indicating whether the node has an owner.</summary>
+    internal bool IsAttached => _owner is not null;
+
+    /// <summary>
+    /// Gets a short name of the node for exception and diagnostic messages. The default is the type name; area types
+    /// override it to add their identity, for example the slide ID.
+    /// </summary>
+    internal virtual string DiagnosticName => GetType().Name;
+
+    /// <summary>Returns the nearest ancestor of type <typeparamref name="TAncestor"/>, not counting this node.</summary>
+    /// <typeparam name="TAncestor">The ancestor type, for example the owning page.</typeparam>
+    /// <returns>The ancestor, or <see langword="null"/> when no ancestor has the type.</returns>
+    internal TAncestor? FindAncestor<TAncestor>()
+        where TAncestor : ModelNode
+    {
+        for (ModelNode? node = Parent; node is not null; node = node.Parent)
+        {
+            if (node is TAncestor match)
+            {
+                return match;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Returns whether this node is <paramref name="node"/> or one of its ancestors.</summary>
+    /// <param name="node">The node to test.</param>
+    /// <returns><see langword="true"/> when <paramref name="node"/> lies in the subtree of this node.</returns>
+    internal bool IsSelfOrAncestorOf(ModelNode node)
+    {
+        for (ModelNode? current = node; current is not null; current = current.Parent)
+        {
+            if (ReferenceEquals(current, this))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Makes <paramref name="parent"/> the owner of this detached node.</summary>
+    /// <param name="parent">The new parent.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="parent"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The node already has an owner (the message names it), or <paramref name="parent"/> is this node or lies in its
+    /// subtree.
+    /// </exception>
+    internal void AttachTo(ModelNode parent)
+    {
+        ArgumentNullException.ThrowIfNull(parent);
+        ThrowIfCannotAttachTo(parent);
+        _owner = parent;
+    }
+
+    /// <summary>Makes <paramref name="presentation"/> the direct owner of this detached top-level node.</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The node already has an owner (the message names it).</exception>
+    internal void AttachTo(Presentation presentation)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        ThrowIfCannotAttachTo(presentation);
+        _owner = presentation;
+    }
+
+    /// <summary>
+    /// Checks that this node can be attached to <paramref name="owner"/> without changing anything, so that a caller
+    /// can validate before it mutates its own storage.
+    /// </summary>
+    /// <param name="owner">The prospective owner: a <see cref="ModelNode"/> or a <see cref="PowerSharp.Presentation"/>.</param>
+    /// <exception cref="InvalidOperationException">
+    /// The node already has an owner (the message names it), or <paramref name="owner"/> is this node or lies in its
+    /// subtree.
+    /// </exception>
+    internal void ThrowIfCannotAttachTo(object owner)
+    {
+        if (_owner is not null)
+        {
+            string where = ReferenceEquals(_owner, owner) ? " already" : string.Empty;
+            throw new InvalidOperationException(
+                "Cannot attach " + DiagnosticName + " to " + Describe(owner) + ": it is" + where + " owned by "
+                + Describe(_owner) + ". Remove it from its current owner first, or insert a copy.");
+        }
+
+        if (owner is ModelNode parent && IsSelfOrAncestorOf(parent))
+        {
+            throw new InvalidOperationException(
+                "Cannot attach " + DiagnosticName + " to " + Describe(owner)
+                + ": the target is the node itself or lies inside it, which would make the model a cycle.");
+        }
+    }
+
+    /// <summary>Removes the link to the owner. The node keeps its subtree. Detaching a detached node does nothing.</summary>
+    internal void Detach()
+    {
+        _owner = null;
+    }
+
+    /// <summary>
+    /// Replaces the node held in a single-child slot of this node (for example a text body or a notes page): the new
+    /// value is attached to this node first, then the old value is detached. Assigning the node the slot already holds
+    /// does nothing.
+    /// </summary>
+    /// <typeparam name="TChild">The type of the slot.</typeparam>
+    /// <param name="slot">The field that holds the child.</param>
+    /// <param name="value">The new child, or <see langword="null"/> to empty the slot.</param>
+    /// <returns><see langword="true"/> when the slot changed.</returns>
+    /// <exception cref="InvalidOperationException"><paramref name="value"/> is owned elsewhere or would form a cycle.</exception>
+    private protected bool SetChild<TChild>(ref TChild? slot, TChild? value)
+        where TChild : ModelNode
+    {
+        if (ReferenceEquals(slot, value))
+        {
+            return false;
+        }
+
+        value?.AttachTo(this);
+        slot?.Detach();
+        slot = value;
+        return true;
+    }
+
+    /// <summary>Attaches a detached child that this node holds for its whole life, typically from a constructor.</summary>
+    /// <typeparam name="TChild">The type of the child.</typeparam>
+    /// <param name="child">The child.</param>
+    /// <returns><paramref name="child"/>, now owned by this node.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="child"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException"><paramref name="child"/> is owned elsewhere or would form a cycle.</exception>
+    private protected TChild Adopt<TChild>(TChild child)
+        where TChild : ModelNode
+    {
+        ArgumentNullException.ThrowIfNull(child);
+        child.AttachTo(this);
+        return child;
+    }
+
+    private static string Describe(object owner)
+    {
+        return owner switch
+        {
+            ModelNode node => node.DiagnosticName,
+            PowerSharp.Presentation => "the presentation",
+            _ => owner.GetType().Name,
+        };
+    }
+}

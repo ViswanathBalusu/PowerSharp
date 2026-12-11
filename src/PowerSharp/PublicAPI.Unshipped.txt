@@ -9,6 +9,20 @@ PowerSharp.LoadOptions.Equals(PowerSharp.LoadOptions? other) -> bool
 PowerSharp.LoadOptions.LoadOptions() -> void
 PowerSharp.LoadOptions.TimeProvider.get -> System.TimeProvider!
 PowerSharp.LoadOptions.TimeProvider.init -> void
+PowerSharp.ModelCollection<T>
+PowerSharp.ModelCollection<T>.Contains(T! item) -> bool
+PowerSharp.ModelCollection<T>.Count.get -> int
+PowerSharp.ModelCollection<T>.Enumerator
+PowerSharp.ModelCollection<T>.Enumerator.Current.get -> T!
+PowerSharp.ModelCollection<T>.Enumerator.Dispose() -> void
+PowerSharp.ModelCollection<T>.Enumerator.Enumerator() -> void
+PowerSharp.ModelCollection<T>.Enumerator.MoveNext() -> bool
+PowerSharp.ModelCollection<T>.IndexOf(T! item) -> int
+PowerSharp.ModelCollection<T>.this[int index].get -> T!
+PowerSharp.ModelNode
+PowerSharp.ModelNode.Parent.get -> PowerSharp.ModelNode?
+PowerSharp.ModelNode.Presentation.get -> PowerSharp.Presentation?
+PowerSharp.Presentation
 PowerSharp.SaveOptions
 PowerSharp.SaveOptions.Equals(PowerSharp.SaveOptions? other) -> bool
 PowerSharp.SaveOptions.SaveOptions() -> void
@@ -121,3 +135,4 @@ static PowerSharp.LoadOptions.operator ==(PowerSharp.LoadOptions? left, PowerSha
 static PowerSharp.SaveOptions.operator !=(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
 static PowerSharp.SaveOptions.operator ==(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
 virtual PowerSharp.Vba.VbaModule.DocumentModuleCookie.get -> int?
+~PowerSharp.ModelCollection<T>.GetEnumerator() -> PowerSharp.ModelCollection<T>.Enumerator
