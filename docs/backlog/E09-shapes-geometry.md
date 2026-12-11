@@ -222,7 +222,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.03.01 — Definition generator, enums and token tables
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T36.01.01
 - Spec: IR-SHP-004, FR-SHP-081, FR-SHP-082, FR-SHP-091, FR-SHP-153, NFR-SHP-005, FR-SHP-080

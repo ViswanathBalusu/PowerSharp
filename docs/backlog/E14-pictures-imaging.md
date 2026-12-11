@@ -141,7 +141,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.02.02 — Codec table, decode options and limits
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T14.02.01
 - Spec: FR-IMG-190..191, FR-IMG-194, FR-IMG-197, FR-IMG-700..702, IR-IMG-005..006

@@ -453,7 +453,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.06.01 — ImageResource and image source descriptor
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: none
 - Spec: FR-DLS-050, FR-DLS-051

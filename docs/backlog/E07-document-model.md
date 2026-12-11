@@ -109,7 +109,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.02.01 — Placeholder value type and enums
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T07.01.01
 - Spec: FR-DOM-100, FR-DOM-101, FR-DOM-111
@@ -273,7 +273,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.04.04 — Anchors and shape-deletion retargeting
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T07.04.02, S09.01
 - Spec: FR-DOM-167, FR-DOM-168
@@ -551,7 +551,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.08.02 — Drawing guides
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T07.08.01, T07.04.05
 - Spec: FR-DOM-245, FR-DOM-246

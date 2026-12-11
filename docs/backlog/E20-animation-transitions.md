@@ -279,7 +279,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.04.05 — Conditions and condition lists
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T20.04.03
 - Spec: FR-ANI-040..045
@@ -289,7 +289,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.04.06 — Iteration and effective defaults
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T20.04.03
 - Spec: FR-ANI-030, FR-ANI-046, FR-ANI-047
@@ -299,7 +299,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.04.07 — SlideTiming root and part accessors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T20.04.04
 - Spec: FR-ANI-001, FR-ANI-002, FR-ANI-009
