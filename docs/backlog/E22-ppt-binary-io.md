@@ -66,7 +66,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.01.04 — Stream set and preserved root parts
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T22.01.01
 - Spec: FR-PPT-001, FR-PPT-003, FR-PPT-004, FR-PPT-006
