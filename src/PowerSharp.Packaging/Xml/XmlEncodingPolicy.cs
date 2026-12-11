@@ -123,8 +123,9 @@ internal static class XmlEncodingPolicy
         {
             return Encoding.GetEncoding(name);
         }
-        catch (ArgumentException)
+        catch (Exception exception) when (exception is ArgumentException or NotSupportedException)
         {
+            // ArgumentException: no such encoding. NotSupportedException: a name that the framework knows and disables, UTF-7 (SYSLIB0001).
             return null;
         }
     }
