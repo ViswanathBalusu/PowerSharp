@@ -29,6 +29,18 @@ internal static class Cli
                       corpus directory): format, conformance class, content types, relationship types,
                       namespaces, elements, encryption, macros, embedded objects (FR-TST-044). Unreadable
                       files are reported as SCN001.
+          add <file>  Add a file to the corpus (FR-TST-049): hash it, reject content that is already in any
+                      manifest (retired entries included), scan it for tags, write a manifest entry with the
+                      privacy review pending, keep the entries sorted, validate the manifests, and upload the
+                      file to the store. Nothing is written when any step fails. Requires --group, --license
+                      and --source; the id is <group>/<name>, the name from --name or the file name.
+          tag <id> +tag -tag ...
+                      Add (+) and remove (-) manual tags of an entry; scanner tags are never changed.
+          retire <id> --reason <text>
+                      Set the status to retired and record the reason in notes (FR-TST-050). The entry stays
+                      in its manifest, so its id and hash are never reused by add.
+          report      Counts per format, source group, tag and subset, and the features (el: and feature:
+                      tags) that fewer than three files have (FR-TST-051).
           help        Show this text.
 
         Options:
@@ -40,6 +52,15 @@ internal static class Cli
           --jobs <n>     fetch, verify: files processed at the same time, 1 to 64. Default:
                          POWERSHARP_CORPUS_JOBS, else 8.
           --present-only verify: accept files that are not in the cache (a partial cache).
+          --store <dir|url>  add also uploads to it (same default as fetch).
+          add: --group <g> --license <spdx> --source <team|url> (required); --name <name>,
+               --attribution <text> (default none), --producer <application>, --producer-version <v>,
+               --producer-build <b> (default unknown), --manual-tag <tag> and --known-issue <id> (repeatable),
+               --opens-without-repair <true|false>, --schema-valid <true|false> (default: true unless the scanner
+               reports a problem), --redistributable, --notes <text>, --added <yyyy-MM-dd> (default: today, UTC).
+          retire: --reason <text> (required).
+          report: --format <markdown|text>. Default markdown. Subsets are corpus/subsets/<name>.txt, one id
+               per line, '#' starts a comment.
 
         Findings are written as 'file(line): error CODE: message'. Codes: MAN001 malformed JSON, MAN002 schema
         violation, MAN003 group is not the file name, MAN004 id outside its group, MAN005 entries not sorted,
@@ -47,6 +68,11 @@ internal static class Cli
         fetch and verify: CAC001 not in the cache, CAC002 cached file has the wrong hash, CAC004 manifest unreadable,
         CAC005 entry without a valid sha256, CAC010 not in the store, CAC011 download has the wrong hash (deleted),
         CAC012 download interrupted (partial file kept), CAC013 store refused or size exceeded.
+        add: ADD002 content already in the corpus, ADD003 id taken, ADD004 id of a retired entry (never reused),
+        ADD005 file below Aspose.Slides (never read), ADD006 upload failed (manifest put back). tag: TAG001 unknown
+        id, TAG002 retired entry, TAG003 not a manual tag of the entry. retire: RET001 unknown id, RET002 already
+        retired, RET010 (warning) a subset still lists the id. add, tag and retire refuse to run when the manifests
+        are not valid and take their change back when it would make them invalid.
 
         Run from source:
           dotnet run --project tools/corpus -c Release -- validate
@@ -65,6 +91,7 @@ internal static class Cli
         List<string> positional = [];
         string? root = null;
         StoreOptions storeOptions = new();
+        CommandOptions commandOptions = new();
         for (int i = 0; i < args.Count; i++)
         {
             string arg = args[i];
@@ -86,7 +113,15 @@ internal static class Cli
                     }
 
                     break;
-                case "-h" or "--help":
+                case var _ when CommandOptions.Handles(arg):
+                    string? commandProblem = commandOptions.Take(args, ref i);
+                    if (commandProblem is not null)
+                    {
+                        return Fail(error, commandProblem);
+                    }
+
+                    break;
+                case "-h" or "--help" when positional is not ["tag", ..]:
                     positional.Insert(0, "help");
                     break;
                 default:
@@ -111,7 +146,7 @@ internal static class Cli
             return ScanCommand.Run(scanTarget, currentDirectory, output, error);
         }
 
-        if (positional is not ["validate"] and not ["fetch"] and not ["verify"])
+        if (positional is not ["validate"] and not ["fetch"] and not ["verify"] and not ["add", _] and not ["tag", _, _, ..] and not ["retire", _] and not ["report"])
         {
             return Fail(error, FormattableString.Invariant($"unknown command or arguments: '{string.Join(' ', positional)}'"));
         }
@@ -120,6 +155,18 @@ internal static class Cli
         if (layout is null || !Directory.Exists(Path.Combine(layout.Root, "corpus")))
         {
             return Fail(error, "repository root not found: no corpus directory (use --root)");
+        }
+
+        switch (positional)
+        {
+            case ["add", var file]:
+                return AddCommand.Run(file, layout, currentDirectory, commandOptions, storeOptions, output, error);
+            case ["tag", var tagId, .. var changes]:
+                return TagCommand.Run(tagId, changes, layout, output, error);
+            case ["retire", var retireId]:
+                return RetireCommand.Run(retireId, commandOptions.Reason, layout, output, error);
+            case ["report"]:
+                return ReportCommand.Run(commandOptions.Format, layout, output, error);
         }
 
         if (positional[0] is "fetch" or "verify")
@@ -137,7 +184,11 @@ internal static class Cli
         return report.Findings.Count == 0 ? Success : ValidationFailed;
     }
 
-    private static int Fail(TextWriter error, string message)
+    /// <summary>Writes a usage error and the hint to the help.</summary>
+    /// <param name="error">Standard error.</param>
+    /// <param name="message">The message.</param>
+    /// <returns><see cref="UsageError"/>.</returns>
+    internal static int Fail(TextWriter error, string message)
     {
         error.WriteLine(message);
         error.WriteLine("Run 'powersharp-corpus help' for usage.");

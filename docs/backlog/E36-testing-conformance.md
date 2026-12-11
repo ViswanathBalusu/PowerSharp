@@ -109,7 +109,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.02.03 — Corpus tool commands
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T36.02.02
 - Spec: FR-TST-041, FR-TST-049..051
