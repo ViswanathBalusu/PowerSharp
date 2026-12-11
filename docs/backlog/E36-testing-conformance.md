@@ -119,7 +119,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.02.04 — Corpus access API and tag queries
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T36.02.02
 - Spec: FR-TST-043, FR-TST-048
