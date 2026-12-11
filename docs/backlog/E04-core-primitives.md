@@ -471,7 +471,7 @@
 
 #### T04.06.03 — Simple-type formatters
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T04.06.01, T04.05.06, T04.05.07
 - Spec: FR-CORE-252, FR-CORE-254, FR-CORE-274, FR-CORE-275, FR-CORE-280, FR-CORE-281, FR-CORE-283

@@ -1606,10 +1606,22 @@ static PowerSharp.Primitives.Values.OoxmlValues.ParseRelativeRect(System.ReadOnl
 static PowerSharp.Primitives.Values.OoxmlValues.ParseUniversalMeasure(System.ReadOnlySpan<char> s, bool positiveOnly) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Length>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseVmlTrueFalse(System.ReadOnlySpan<char> s, bool allowBlank) -> PowerSharp.Primitives.Values.ValueParseResult<bool?>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseW3cDateTime(System.ReadOnlySpan<char> s) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Values.W3cDateTime>
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatAngle(PowerSharp.Primitives.Angle value, PowerSharp.Primitives.Values.AngleType type, System.Span<byte> destination, out int written, out bool clamped) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatAngle(PowerSharp.Primitives.Angle value, PowerSharp.Primitives.Values.AngleType type, System.Span<char> destination, out int written, out bool clamped) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatBoolean(bool value, System.Span<byte> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatBoolean(bool value, System.Span<char> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatBooleanWords(bool value, System.Span<byte> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatBooleanWords(bool value, System.Span<char> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatCoordinate(PowerSharp.Primitives.Length value, PowerSharp.Primitives.Values.CoordinateType type, System.Span<byte> destination, out int written, out bool clamped) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatCoordinate(PowerSharp.Primitives.Length value, PowerSharp.Primitives.Values.CoordinateType type, System.Span<char> destination, out int written, out bool clamped) -> bool
 static PowerSharp.Primitives.Values.OoxmlValues.TryFormatGuid(System.Guid value, System.Span<byte> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.OoxmlValues.TryFormatGuid(System.Guid value, System.Span<char> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.OoxmlValues.TryFormatHexColorRgb(PowerSharp.Primitives.Colors.Rgb24 value, System.Span<byte> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.OoxmlValues.TryFormatHexColorRgb(PowerSharp.Primitives.Colors.Rgb24 value, System.Span<char> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatNewW3cDateTime(System.DateTimeOffset value, System.Span<byte> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatNewW3cDateTime(System.DateTimeOffset value, System.Span<char> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatPercentage(PowerSharp.Primitives.Ratio value, PowerSharp.Primitives.Values.PercentageType type, PowerSharp.Primitives.Values.OoxmlValueSyntax syntax, System.Span<byte> destination, out int written, out bool clamped) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.TryFormatPercentage(PowerSharp.Primitives.Ratio value, PowerSharp.Primitives.Values.PercentageType type, PowerSharp.Primitives.Values.OoxmlValueSyntax syntax, System.Span<char> destination, out int written, out bool clamped) -> bool
 static PowerSharp.Primitives.Values.OoxmlValues.TryFormatPoint2D(PowerSharp.Primitives.Geometry.Point2D value, System.Span<byte> xDestination, out int xWritten, System.Span<byte> yDestination, out int yWritten, out bool clamped) -> bool
 static PowerSharp.Primitives.Values.OoxmlValues.TryFormatPoint2D(PowerSharp.Primitives.Geometry.Point2D value, System.Span<char> xDestination, out int xWritten, System.Span<char> yDestination, out int yWritten, out bool clamped) -> bool
 static PowerSharp.Primitives.Values.OoxmlValues.TryFormatPositiveSize2D(PowerSharp.Primitives.Geometry.Size2D value, System.Span<byte> cxDestination, out int cxWritten, System.Span<byte> cyDestination, out int cyWritten, out bool clamped) -> bool
