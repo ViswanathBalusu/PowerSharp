@@ -59,6 +59,7 @@
     <Project Path="tests/PowerSharp.Mcp.Tool.Tests/PowerSharp.Mcp.Tool.Tests.csproj" />
     <Project Path="tests/PowerSharp.Migration.Analyzers.Tests/PowerSharp.Migration.Analyzers.Tests.csproj" />
     <Project Path="tests/PowerSharp.Packaging.Tests/PowerSharp.Packaging.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Primitives.Tests.InvariantOff/PowerSharp.Primitives.Tests.InvariantOff.csproj" />
     <Project Path="tests/PowerSharp.Primitives.Tests/PowerSharp.Primitives.Tests.csproj" />
     <Project Path="tests/PowerSharp.Provenance.Tests/PowerSharp.Provenance.Tests.csproj" />
     <Project Path="tests/PowerSharp.Rendering.Native.Tests/PowerSharp.Rendering.Native.Tests.csproj" />

@@ -1,0 +1,28 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    The culture half of the culture and globalization-mode matrix of chapter 04 (T04.06.05, FR-CORE-306, TR-CORE-009, FR-TST-008).
+    tests/PowerSharp.Primitives.Tests runs with InvariantGlobalization on, as every test project does; this project compiles the
+    matrix of that project (CultureMatrixTests with its probes and golden text) and runs it with InvariantGlobalization off, so the same
+    golden text meets the real ICU or NLS data of tr-TR, ar-SA, fa-IR, de-DE and hi-IN. The ICU libraries must be installed on Linux.
+    It uses the public API of PowerSharp.Primitives only, so it needs no InternalsVisibleTo grant. A test project does not otherwise
+    set InvariantGlobalization (tests/Directory.Build.props); this one needs the culture data in every run, which is the documented
+    exception. MSTest.Sdk is pinned in global.json.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Primitives.Tests</RootNamespace>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Primitives.Tests\Values\CultureMatrixTests.cs" Link="Values\CultureMatrixTests.cs" />
+    <Compile Include="..\PowerSharp.Primitives.Tests\Values\CultureMatrixProbes.cs" Link="Values\CultureMatrixProbes.cs" />
+    <Compile Include="..\PowerSharp.Primitives.Tests\Values\CultureMatrixGolden.cs" Link="Values\CultureMatrixGolden.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
+    <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
+</Project>

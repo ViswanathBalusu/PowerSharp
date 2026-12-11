@@ -491,7 +491,7 @@
 
 #### T04.06.05 — Culture and globalization-mode matrix
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T04.06.03
 - Spec: FR-CORE-306, TR-CORE-009
