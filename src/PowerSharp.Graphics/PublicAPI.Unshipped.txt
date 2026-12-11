@@ -1781,3 +1781,12 @@ static PowerSharp.Graphics.Backends.IslandBounds.ForCommand(PowerSharp.Graphics.
 static PowerSharp.Graphics.Backends.IslandBounds.ForEntry(PowerSharp.Graphics.DisplayList! page, PowerSharp.Graphics.Backends.FallbackEntry entry, float? requestedDpi, long pixelLimit, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? reporter = null) -> PowerSharp.Graphics.Backends.IslandBounds!
 ~override PowerSharp.Graphics.Backends.BackdropRange.Equals(object obj) -> bool
 PowerSharp.Graphics.DisplayList.ContentHash.get -> System.UInt128
+PowerSharp.Graphics.Debug.DisplayListComparer
+PowerSharp.Graphics.Debug.DisplayListDifference
+PowerSharp.Graphics.Debug.DisplayListDifference.CommandIndex.get -> int
+PowerSharp.Graphics.Debug.DisplayListDifference.Field.get -> string!
+PowerSharp.Graphics.Debug.DisplayListDifference.LeftValue.get -> string!
+PowerSharp.Graphics.Debug.DisplayListDifference.RightValue.get -> string!
+PowerSharp.Graphics.Debug.DisplayListDifference.ScopePath.get -> string!
+override PowerSharp.Graphics.Debug.DisplayListDifference.ToString() -> string!
+static PowerSharp.Graphics.Debug.DisplayListComparer.FindFirstDifference(PowerSharp.Graphics.DisplayList! left, PowerSharp.Graphics.DisplayList! right) -> PowerSharp.Graphics.Debug.DisplayListDifference?
