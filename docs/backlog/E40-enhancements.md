@@ -1502,7 +1502,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.22.04 — COSE signing through IProvenanceSigner
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T40.22.03
 - Spec: FR-ENH-166, FR-ENH-403
