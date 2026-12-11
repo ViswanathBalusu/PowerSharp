@@ -293,7 +293,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.04.06 — Storage conversion
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T07.04.03, T07.04.04, T07.04.05
 - Spec: FR-DOM-170, FR-DOM-171

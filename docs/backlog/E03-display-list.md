@@ -127,7 +127,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.02.03 — Structural interning of resources
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.02.01, T03.03.01, T03.04.01, T03.06.01, T03.07.02
 - Spec: FR-DLS-011, FR-DLS-014
@@ -463,7 +463,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.06.02 — Image-effect descriptors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.06.01
 - Spec: FR-DLS-052
@@ -493,7 +493,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.06.05 — DrawImage parameters and destination mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.06.01, T03.01.04
 - Spec: FR-DLS-055
@@ -503,7 +503,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.06.06 — Vector image resources
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.06.01, T03.02.04
 - Spec: FR-DLS-051, FR-DLS-055
