@@ -7,8 +7,9 @@ namespace PowerSharp.Primitives.Colors;
 /// section 6.8.
 /// </summary>
 /// <remarks>
-/// INTERIM: created by T04.03.01 only because <see cref="ColorSpec"/> needs the type; T04.03.04 owns this file and
-/// may rewrite it (the member list and order are the ones of spec 04 section 3.4).
+/// The numeric value of a member is its position in the schema group, so that <see cref="ColorTransform.ElementName"/>
+/// and the name lookup <see cref="ColorTransform.TryGetKind(System.ReadOnlySpan{char}, out ColorTransformKind)"/> index
+/// tables by it. The summary of each member names its element.
 /// </remarks>
 public enum ColorTransformKind
 {

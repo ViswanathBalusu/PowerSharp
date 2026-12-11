@@ -37,10 +37,12 @@ PowerSharp.Primitives.Colors.ColorKind.System = 4 -> PowerSharp.Primitives.Color
 PowerSharp.Primitives.Colors.ColorKind.Unknown = 6 -> PowerSharp.Primitives.Colors.ColorKind
 PowerSharp.Primitives.Colors.ColorSpec
 PowerSharp.Primitives.Colors.ColorSpec.AddTransform(PowerSharp.Primitives.Colors.ColorTransform transform) -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Primitives.Colors.ColorSpec.Darker(PowerSharp.Primitives.Ratio amount) -> PowerSharp.Primitives.Colors.ColorSpec!
 PowerSharp.Primitives.Colors.ColorSpec.Equals(PowerSharp.Primitives.Colors.ColorSpec? other) -> bool
 PowerSharp.Primitives.Colors.ColorSpec.Hsl.get -> PowerSharp.Primitives.Colors.HslValue
 PowerSharp.Primitives.Colors.ColorSpec.Kind.get -> PowerSharp.Primitives.Colors.ColorKind
 PowerSharp.Primitives.Colors.ColorSpec.LastColor.get -> PowerSharp.Primitives.Colors.Rgb24?
+PowerSharp.Primitives.Colors.ColorSpec.Lighter(PowerSharp.Primitives.Ratio amount) -> PowerSharp.Primitives.Colors.ColorSpec!
 PowerSharp.Primitives.Colors.ColorSpec.OpaqueAttributes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Colors.OpaqueAttribute>!
 PowerSharp.Primitives.Colors.ColorSpec.OpaqueChildren.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Colors.OpaqueChild>!
 PowerSharp.Primitives.Colors.ColorSpec.Preset.get -> PowerSharp.Primitives.Colors.PresetColor
@@ -56,12 +58,17 @@ PowerSharp.Primitives.Colors.ColorSpec.WithOpaqueChildren(System.Collections.Gen
 PowerSharp.Primitives.Colors.ColorSpec.WithTransforms(System.Collections.Generic.IEnumerable<PowerSharp.Primitives.Colors.ColorTransform>! transforms) -> PowerSharp.Primitives.Colors.ColorSpec!
 PowerSharp.Primitives.Colors.ColorTokens
 PowerSharp.Primitives.Colors.ColorTransform
+PowerSharp.Primitives.Colors.ColorTransform.AngleValue.get -> PowerSharp.Primitives.Angle
 PowerSharp.Primitives.Colors.ColorTransform.ColorTransform() -> void
 PowerSharp.Primitives.Colors.ColorTransform.ColorTransform(PowerSharp.Primitives.Colors.ColorTransformKind Kind, int Value) -> void
 PowerSharp.Primitives.Colors.ColorTransform.Deconstruct(out PowerSharp.Primitives.Colors.ColorTransformKind Kind, out int Value) -> void
+PowerSharp.Primitives.Colors.ColorTransform.ElementName.get -> string!
 PowerSharp.Primitives.Colors.ColorTransform.Equals(PowerSharp.Primitives.Colors.ColorTransform other) -> bool
+PowerSharp.Primitives.Colors.ColorTransform.HasValue.get -> bool
+PowerSharp.Primitives.Colors.ColorTransform.IsInSchemaRange.get -> bool
 PowerSharp.Primitives.Colors.ColorTransform.Kind.get -> PowerSharp.Primitives.Colors.ColorTransformKind
 PowerSharp.Primitives.Colors.ColorTransform.Kind.init -> void
+PowerSharp.Primitives.Colors.ColorTransform.RatioValue.get -> PowerSharp.Primitives.Ratio
 PowerSharp.Primitives.Colors.ColorTransform.Value.get -> int
 PowerSharp.Primitives.Colors.ColorTransform.Value.init -> void
 PowerSharp.Primitives.Colors.ColorTransformKind
@@ -128,9 +135,197 @@ PowerSharp.Primitives.Colors.OpaqueChild.Xml.get -> string!
 PowerSharp.Primitives.Colors.OpaqueChild.Xml.init -> void
 PowerSharp.Primitives.Colors.PresetColor
 PowerSharp.Primitives.Colors.PresetColor.AliceBlue = 0 -> PowerSharp.Primitives.Colors.PresetColor
-PowerSharp.Primitives.Colors.PresetColor.Black = 1 -> PowerSharp.Primitives.Colors.PresetColor
-PowerSharp.Primitives.Colors.PresetColor.Unknown = 3 -> PowerSharp.Primitives.Colors.PresetColor
-PowerSharp.Primitives.Colors.PresetColor.White = 2 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.AntiqueWhite = 1 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Aqua = 2 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Aquamarine = 3 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Azure = 4 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Beige = 5 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Bisque = 6 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Black = 7 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.BlanchedAlmond = 8 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Blue = 9 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.BlueViolet = 10 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Brown = 11 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.BurlyWood = 12 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.CadetBlue = 13 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Chartreuse = 14 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Chocolate = 15 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Coral = 16 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.CornflowerBlue = 17 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Cornsilk = 18 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Crimson = 19 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Cyan = 20 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DarkBlue = 21 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DarkCyan = 22 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DarkGoldenrod = 23 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DarkGray = 24 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DarkGreen = 25 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DarkGrey = 26 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DarkKhaki = 27 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DarkMagenta = 28 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DarkOliveGreen = 29 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DarkOrange = 30 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DarkOrchid = 31 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DarkRed = 32 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DarkSalmon = 33 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DarkSeaGreen = 34 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DarkSlateBlue = 35 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DarkSlateGray = 36 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DarkSlateGrey = 37 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DarkTurquoise = 38 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DarkViolet = 39 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DeepPink = 40 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DeepSkyBlue = 41 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DimGray = 42 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DimGrey = 43 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DkBlue = 44 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DkCyan = 45 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DkGoldenrod = 46 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DkGray = 47 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DkGreen = 48 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DkGrey = 49 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DkKhaki = 50 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DkMagenta = 51 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DkOliveGreen = 52 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DkOrange = 53 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DkOrchid = 54 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DkRed = 55 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DkSalmon = 56 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DkSeaGreen = 57 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DkSlateBlue = 58 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DkSlateGray = 59 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DkSlateGrey = 60 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DkTurquoise = 61 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DkViolet = 62 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.DodgerBlue = 63 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Firebrick = 64 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.FloralWhite = 65 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.ForestGreen = 66 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Fuchsia = 67 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Gainsboro = 68 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.GhostWhite = 69 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Gold = 70 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Goldenrod = 71 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Gray = 72 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Green = 73 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.GreenYellow = 74 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Grey = 75 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Honeydew = 76 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.HotPink = 77 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.IndianRed = 78 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Indigo = 79 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Ivory = 80 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Khaki = 81 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Lavender = 82 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LavenderBlush = 83 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LawnGreen = 84 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LemonChiffon = 85 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LightBlue = 86 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LightCoral = 87 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LightCyan = 88 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LightGoldenrodYellow = 89 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LightGray = 90 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LightGreen = 91 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LightGrey = 92 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LightPink = 93 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LightSalmon = 94 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LightSeaGreen = 95 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LightSkyBlue = 96 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LightSlateGray = 97 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LightSlateGrey = 98 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LightSteelBlue = 99 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LightYellow = 100 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Lime = 101 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LimeGreen = 102 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Linen = 103 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LtBlue = 104 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LtCoral = 105 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LtCyan = 106 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LtGoldenrodYellow = 107 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LtGray = 108 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LtGreen = 109 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LtGrey = 110 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LtPink = 111 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LtSalmon = 112 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LtSeaGreen = 113 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LtSkyBlue = 114 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LtSlateGray = 115 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LtSlateGrey = 116 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LtSteelBlue = 117 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.LtYellow = 118 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Magenta = 119 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Maroon = 120 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MedAquamarine = 121 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MedBlue = 122 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MedOrchid = 123 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MedPurple = 124 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MedSeaGreen = 125 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MedSlateBlue = 126 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MedSpringGreen = 127 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MedTurquoise = 128 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MedVioletRed = 129 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MediumAquamarine = 130 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MediumBlue = 131 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MediumOrchid = 132 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MediumPurple = 133 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MediumSeaGreen = 134 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MediumSlateBlue = 135 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MediumSpringGreen = 136 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MediumTurquoise = 137 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MediumVioletRed = 138 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MidnightBlue = 139 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MintCream = 140 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.MistyRose = 141 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Moccasin = 142 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.NavajoWhite = 143 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Navy = 144 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.OldLace = 145 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Olive = 146 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.OliveDrab = 147 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Orange = 148 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.OrangeRed = 149 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Orchid = 150 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.PaleGoldenrod = 151 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.PaleGreen = 152 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.PaleTurquoise = 153 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.PaleVioletRed = 154 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.PapayaWhip = 155 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.PeachPuff = 156 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Peru = 157 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Pink = 158 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Plum = 159 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.PowderBlue = 160 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Purple = 161 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Red = 162 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.RosyBrown = 163 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.RoyalBlue = 164 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.SaddleBrown = 165 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Salmon = 166 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.SandyBrown = 167 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.SeaGreen = 168 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.SeaShell = 169 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Sienna = 170 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Silver = 171 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.SkyBlue = 172 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.SlateBlue = 173 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.SlateGray = 174 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.SlateGrey = 175 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Snow = 176 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.SpringGreen = 177 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.SteelBlue = 178 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Tan = 179 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Teal = 180 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Thistle = 181 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Tomato = 182 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Turquoise = 183 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Unknown = 190 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Violet = 184 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Wheat = 185 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.White = 186 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.WhiteSmoke = 187 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.Yellow = 188 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColor.YellowGreen = 189 -> PowerSharp.Primitives.Colors.PresetColor
+PowerSharp.Primitives.Colors.PresetColors
 PowerSharp.Primitives.Colors.Quantization
 PowerSharp.Primitives.Colors.Rgb24
 PowerSharp.Primitives.Colors.Rgb24.B.get -> byte
@@ -930,6 +1125,7 @@ abstract PowerSharp.Primitives.OptionsBase.Validate() -> void
 const PowerSharp.Primitives.Angle.FullCircleUnits = 21600000 -> int
 const PowerSharp.Primitives.Angle.UnitsPerDegree = 60000 -> int
 const PowerSharp.Primitives.Colors.OpaqueAttribute.OnColorElement = -1 -> int
+const PowerSharp.Primitives.Colors.PresetColors.Count = 190 -> int
 const PowerSharp.Primitives.Diagnostics.CollectingDiagnosticsSink.DefaultCapacity = 10000 -> int
 const PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.DefaultMaxPerCode = 100 -> int
 const PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.DefaultMaxTotal = 10000 -> int
@@ -1069,6 +1265,36 @@ static PowerSharp.Primitives.Colors.ColorTokens.GetSystemToken(PowerSharp.Primit
 static PowerSharp.Primitives.Colors.ColorTokens.GetSystemTokenUtf8(PowerSharp.Primitives.Colors.SystemColor color) -> System.ReadOnlySpan<byte>
 static PowerSharp.Primitives.Colors.ColorTokens.SchemeColorCount.get -> int
 static PowerSharp.Primitives.Colors.ColorTokens.SystemColorCount.get -> int
+static PowerSharp.Primitives.Colors.ColorTransform.Alpha(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.AlphaModulation(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.AlphaOffset(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.Blue(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.BlueModulation(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.BlueOffset(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.Complement() -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.Gamma() -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.Gray() -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.Green(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.GreenModulation(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.GreenOffset(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.Hue(PowerSharp.Primitives.Angle value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.HueModulation(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.HueOffset(PowerSharp.Primitives.Angle value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.Inverse() -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.InverseGamma() -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.Luminance(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.LuminanceModulation(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.LuminanceOffset(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.Red(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.RedModulation(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.RedOffset(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.Saturation(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.SaturationModulation(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.SaturationOffset(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.Shade(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.Tint(PowerSharp.Primitives.Ratio value) -> PowerSharp.Primitives.Colors.ColorTransform
+static PowerSharp.Primitives.Colors.ColorTransform.TryGetKind(System.ReadOnlySpan<byte> utf8ElementName, out PowerSharp.Primitives.Colors.ColorTransformKind kind) -> bool
+static PowerSharp.Primitives.Colors.ColorTransform.TryGetKind(System.ReadOnlySpan<char> elementName, out PowerSharp.Primitives.Colors.ColorTransformKind kind) -> bool
 static PowerSharp.Primitives.Colors.ColorTransform.operator !=(PowerSharp.Primitives.Colors.ColorTransform left, PowerSharp.Primitives.Colors.ColorTransform right) -> bool
 static PowerSharp.Primitives.Colors.ColorTransform.operator ==(PowerSharp.Primitives.Colors.ColorTransform left, PowerSharp.Primitives.Colors.ColorTransform right) -> bool
 static PowerSharp.Primitives.Colors.HslValue.operator !=(PowerSharp.Primitives.Colors.HslValue left, PowerSharp.Primitives.Colors.HslValue right) -> bool
@@ -1077,6 +1303,13 @@ static PowerSharp.Primitives.Colors.OpaqueAttribute.operator !=(PowerSharp.Primi
 static PowerSharp.Primitives.Colors.OpaqueAttribute.operator ==(PowerSharp.Primitives.Colors.OpaqueAttribute left, PowerSharp.Primitives.Colors.OpaqueAttribute right) -> bool
 static PowerSharp.Primitives.Colors.OpaqueChild.operator !=(PowerSharp.Primitives.Colors.OpaqueChild left, PowerSharp.Primitives.Colors.OpaqueChild right) -> bool
 static PowerSharp.Primitives.Colors.OpaqueChild.operator ==(PowerSharp.Primitives.Colors.OpaqueChild left, PowerSharp.Primitives.Colors.OpaqueChild right) -> bool
+static PowerSharp.Primitives.Colors.PresetColors.FromToken(System.ReadOnlySpan<byte> utf8Token) -> PowerSharp.Primitives.Colors.PresetColor
+static PowerSharp.Primitives.Colors.PresetColors.FromToken(System.ReadOnlySpan<char> token) -> PowerSharp.Primitives.Colors.PresetColor
+static PowerSharp.Primitives.Colors.PresetColors.GetCanonical(PowerSharp.Primitives.Colors.PresetColor color) -> PowerSharp.Primitives.Colors.PresetColor
+static PowerSharp.Primitives.Colors.PresetColors.GetRgb(PowerSharp.Primitives.Colors.PresetColor color) -> PowerSharp.Primitives.Colors.Rgb24
+static PowerSharp.Primitives.Colors.PresetColors.GetToken(PowerSharp.Primitives.Colors.PresetColor color) -> string!
+static PowerSharp.Primitives.Colors.PresetColors.GetTokenUtf8(PowerSharp.Primitives.Colors.PresetColor color) -> System.ReadOnlySpan<byte>
+static PowerSharp.Primitives.Colors.PresetColors.IsFirstEditionToken(PowerSharp.Primitives.Colors.PresetColor color) -> bool
 static PowerSharp.Primitives.Colors.Quantization.ToByte(double component) -> byte
 static PowerSharp.Primitives.Colors.Quantization.ToByte(float component) -> byte
 static PowerSharp.Primitives.Colors.Quantization.ToColorF(PowerSharp.Primitives.Colors.Rgb24 color) -> PowerSharp.Primitives.Colors.ColorF

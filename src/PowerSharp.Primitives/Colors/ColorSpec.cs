@@ -203,7 +203,7 @@ public sealed class ColorSpec : IEquatable<ColorSpec>
     /// <param name="lastColor">The <c>lastClr</c> of a system color, or <see langword="null"/>; allowed only for <see cref="ColorKind.System"/>.</param>
     /// <returns>The spec.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="token"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException"><paramref name="kind"/> is not one of the four allowed kinds, <paramref name="lastColor"/> is given for another kind, or <paramref name="token"/> is a schema token of the scheme or system enumeration (use <see cref="FromScheme"/> or <see cref="FromSystem"/>).</exception>
+    /// <exception cref="ArgumentException"><paramref name="kind"/> is not one of the four allowed kinds, <paramref name="lastColor"/> is given for another kind, or <paramref name="token"/> is a schema token of the scheme, system or preset enumeration (use <see cref="FromScheme"/>, <see cref="FromSystem"/> or <see cref="FromPreset"/>).</exception>
     public static ColorSpec FromUnknownToken(ColorKind kind, string token, Rgb24? lastColor = null)
     {
         ArgumentNullException.ThrowIfNull(token);
@@ -224,6 +224,12 @@ public sealed class ColorSpec : IEquatable<ColorSpec>
 
                 break;
             case ColorKind.Preset:
+                if (PresetColors.FromToken(token) != PresetColor.Unknown)
+                {
+                    throw new ArgumentException("The token is a schema token; create the spec with FromPreset.", nameof(token));
+                }
+
+                break;
             case ColorKind.Unknown:
                 break;
             default:
@@ -298,6 +304,32 @@ public sealed class ColorSpec : IEquatable<ColorSpec>
         _transforms.CopyTo(copy, 0);
         copy[^1] = transform;
         return new ColorSpec(_core, copy, _children, _attributes);
+    }
+
+    /// <summary>
+    /// Returns a copy of this spec with <c>LuminanceModulation(1 - amount)</c> and <c>LuminanceOffset(amount)</c> appended
+    /// after the existing transforms, the pair PowerPoint writes for the lighter variants of its color palette (FR-CORE-135).
+    /// </summary>
+    /// <param name="amount">How much lighter, 0 percent (unchanged) to 100 percent (white).</param>
+    /// <returns>A new spec.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="amount"/> is below 0 percent or above 100 percent.</exception>
+    public ColorSpec Lighter(Ratio amount)
+    {
+        ValidateAmount(amount);
+        return Append(ColorTransform.LuminanceModulation(Ratio.One - amount), ColorTransform.LuminanceOffset(amount));
+    }
+
+    /// <summary>
+    /// Returns a copy of this spec with <c>LuminanceModulation(1 - amount)</c> appended after the existing transforms, the
+    /// transform PowerPoint writes for the darker variants of its color palette (FR-CORE-135).
+    /// </summary>
+    /// <param name="amount">How much darker, 0 percent (unchanged) to 100 percent (black).</param>
+    /// <returns>A new spec.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="amount"/> is below 0 percent or above 100 percent.</exception>
+    public ColorSpec Darker(Ratio amount)
+    {
+        ValidateAmount(amount);
+        return Append(ColorTransform.LuminanceModulation(Ratio.One - amount), null);
     }
 
     /// <summary>
@@ -492,6 +524,28 @@ public sealed class ColorSpec : IEquatable<ColorSpec>
         return _transforms.Length == 0
             ? string.Create(CultureInfo.InvariantCulture, $"{_core.Kind} {value}")
             : string.Create(CultureInfo.InvariantCulture, $"{_core.Kind} {value} +{_transforms.Length} transforms");
+    }
+
+    private static void ValidateAmount(Ratio amount)
+    {
+        if (amount.Units < 0 || amount.Units > Ratio.UnitsPerWhole)
+        {
+            throw new ArgumentOutOfRangeException(nameof(amount), amount, "The amount must be between 0 percent and 100 percent.");
+        }
+    }
+
+    private ColorSpec Append(ColorTransform first, ColorTransform? second)
+    {
+        int count = _transforms.Length;
+        var copy = new ColorTransform[count + (second.HasValue ? 2 : 1)];
+        _transforms.CopyTo(copy, 0);
+        copy[count] = first;
+        if (second.HasValue)
+        {
+            copy[count + 1] = second.Value;
+        }
+
+        return new ColorSpec(_core, copy, _children, _attributes);
     }
 
     private static ColorSpec Create(Core core)

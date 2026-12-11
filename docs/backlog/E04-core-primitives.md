@@ -232,7 +232,7 @@
 
 #### T04.03.03 — Preset colors generated from ECMA-376
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T04.03.02
 - Spec: FR-CORE-139, FR-CORE-141, FR-CORE-143
@@ -242,7 +242,7 @@
 
 #### T04.03.04 — ColorTransform and ColorTransformKind
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T04.03.01
 - Spec: FR-CORE-135, FR-CORE-160..162
