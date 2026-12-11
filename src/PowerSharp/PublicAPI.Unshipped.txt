@@ -5168,3 +5168,9 @@ static PowerSharp.Equations.MathSpec.implicit operator PowerSharp.Equations.Math
 static PowerSharp.Equations.MathSpec.implicit operator PowerSharp.Equations.MathSpec(string! text) -> PowerSharp.Equations.MathSpec
 static PowerSharp.Equations.MathSpec.operator !=(PowerSharp.Equations.MathSpec left, PowerSharp.Equations.MathSpec right) -> bool
 static PowerSharp.Equations.MathSpec.operator ==(PowerSharp.Equations.MathSpec left, PowerSharp.Equations.MathSpec right) -> bool
+PowerSharp.Equations.MathParseException
+PowerSharp.Equations.MathParseException.Expected.get -> string?
+PowerSharp.Equations.MathParseException.Found.get -> string!
+PowerSharp.Equations.MathParseException.Length.get -> int
+PowerSharp.Equations.MathParseException.Position.get -> int
+PowerSharp.Equations.MathParseException.Suggestions.get -> System.Collections.Generic.IReadOnlyList<string!>!

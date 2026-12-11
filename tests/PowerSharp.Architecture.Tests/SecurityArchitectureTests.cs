@@ -24,10 +24,12 @@ public sealed class SecurityArchitectureTests
 {
     /// <summary>
     /// Parsers whose fuzz target is scheduled but does not exist yet: simple type name to the backlog task that adds the target. An entry
-    /// disappears when the target lands (the test fails for a stale entry). Empty today, because the fuzz registry does not exist either
-    /// (<see cref="FuzzCoverage.RegistryPath"/>, T36.06.02); the fuzz test is inconclusive until it does.
+    /// disappears when the target lands (the test fails for a stale entry).
     /// </summary>
-    private static readonly Dictionary<string, string> s_pendingFuzzTargets = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, string> s_pendingFuzzTargets = new(StringComparer.Ordinal)
+    {
+        ["LatexParser"] = "T19.22.03",
+    };
 
     private static readonly Lazy<IReadOnlyList<MetadataFacts>> s_libraries = new(ReadLibraries);
 
