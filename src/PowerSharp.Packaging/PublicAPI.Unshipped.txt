@@ -468,3 +468,54 @@ static PowerSharp.Packaging.Opc.PackageThumbnail.operator !=(PowerSharp.Packagin
 static PowerSharp.Packaging.Opc.PackageThumbnail.operator ==(PowerSharp.Packaging.Opc.PackageThumbnail? left, PowerSharp.Packaging.Opc.PackageThumbnail? right) -> bool
 static PowerSharp.Packaging.Opc.SignedContentChange.operator !=(PowerSharp.Packaging.Opc.SignedContentChange? left, PowerSharp.Packaging.Opc.SignedContentChange? right) -> bool
 static PowerSharp.Packaging.Opc.SignedContentChange.operator ==(PowerSharp.Packaging.Opc.SignedContentChange? left, PowerSharp.Packaging.Opc.SignedContentChange? right) -> bool
+PowerSharp.Packaging.Opc.CorePropertiesCodec
+PowerSharp.Packaging.Opc.CorePropertiesData
+PowerSharp.Packaging.Opc.CorePropertiesData.<Clone>$() -> PowerSharp.Packaging.Opc.CorePropertiesData!
+PowerSharp.Packaging.Opc.CorePropertiesData.Category.get -> string?
+PowerSharp.Packaging.Opc.CorePropertiesData.Category.init -> void
+PowerSharp.Packaging.Opc.CorePropertiesData.ContentStatus.get -> string?
+PowerSharp.Packaging.Opc.CorePropertiesData.ContentStatus.init -> void
+PowerSharp.Packaging.Opc.CorePropertiesData.CorePropertiesData() -> void
+PowerSharp.Packaging.Opc.CorePropertiesData.Created.get -> PowerSharp.Primitives.Values.W3cDateTime?
+PowerSharp.Packaging.Opc.CorePropertiesData.Created.init -> void
+PowerSharp.Packaging.Opc.CorePropertiesData.Creator.get -> string?
+PowerSharp.Packaging.Opc.CorePropertiesData.Creator.init -> void
+PowerSharp.Packaging.Opc.CorePropertiesData.Description.get -> string?
+PowerSharp.Packaging.Opc.CorePropertiesData.Description.init -> void
+PowerSharp.Packaging.Opc.CorePropertiesData.ElementLanguages.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+PowerSharp.Packaging.Opc.CorePropertiesData.ElementLanguages.init -> void
+PowerSharp.Packaging.Opc.CorePropertiesData.Equals(PowerSharp.Packaging.Opc.CorePropertiesData? other) -> bool
+PowerSharp.Packaging.Opc.CorePropertiesData.Identifier.get -> string?
+PowerSharp.Packaging.Opc.CorePropertiesData.Identifier.init -> void
+PowerSharp.Packaging.Opc.CorePropertiesData.Keywords.get -> string?
+PowerSharp.Packaging.Opc.CorePropertiesData.Keywords.init -> void
+PowerSharp.Packaging.Opc.CorePropertiesData.Language.get -> string?
+PowerSharp.Packaging.Opc.CorePropertiesData.Language.init -> void
+PowerSharp.Packaging.Opc.CorePropertiesData.LastModifiedBy.get -> string?
+PowerSharp.Packaging.Opc.CorePropertiesData.LastModifiedBy.init -> void
+PowerSharp.Packaging.Opc.CorePropertiesData.LastPrinted.get -> PowerSharp.Primitives.Values.W3cDateTime?
+PowerSharp.Packaging.Opc.CorePropertiesData.LastPrinted.init -> void
+PowerSharp.Packaging.Opc.CorePropertiesData.Modified.get -> PowerSharp.Primitives.Values.W3cDateTime?
+PowerSharp.Packaging.Opc.CorePropertiesData.Modified.init -> void
+PowerSharp.Packaging.Opc.CorePropertiesData.PreservedElements.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Packaging.Opc.CorePropertiesData.PreservedElements.init -> void
+PowerSharp.Packaging.Opc.CorePropertiesData.Revision.get -> string?
+PowerSharp.Packaging.Opc.CorePropertiesData.Revision.init -> void
+PowerSharp.Packaging.Opc.CorePropertiesData.Subject.get -> string?
+PowerSharp.Packaging.Opc.CorePropertiesData.Subject.init -> void
+PowerSharp.Packaging.Opc.CorePropertiesData.Title.get -> string?
+PowerSharp.Packaging.Opc.CorePropertiesData.Title.init -> void
+PowerSharp.Packaging.Opc.CorePropertiesData.Version.get -> string?
+PowerSharp.Packaging.Opc.CorePropertiesData.Version.init -> void
+const PowerSharp.Packaging.Opc.CorePropertiesCodec.LegacyRelationshipType = "http://schemas.openxmlformats.org/officedocument/2006/relationships/metadata/core-properties" -> string!
+const PowerSharp.Packaging.Opc.CorePropertiesCodec.Namespace = "http://schemas.openxmlformats.org/package/2006/metadata/core-properties" -> string!
+const PowerSharp.Packaging.Opc.CorePropertiesCodec.PartContentType = "application/vnd.openxmlformats-package.core-properties+xml" -> string!
+const PowerSharp.Packaging.Opc.CorePropertiesCodec.RelationshipType = "http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" -> string!
+override PowerSharp.Packaging.Opc.CorePropertiesData.Equals(object? obj) -> bool
+override PowerSharp.Packaging.Opc.CorePropertiesData.GetHashCode() -> int
+override PowerSharp.Packaging.Opc.CorePropertiesData.ToString() -> string!
+static PowerSharp.Packaging.Opc.CorePropertiesCodec.FindPart(PowerSharp.Packaging.Opc.RelationshipCollection! packageRelationships) -> PowerSharp.Packaging.Opc.PartName?
+static PowerSharp.Packaging.Opc.CorePropertiesCodec.Read(System.IO.Stream! input, PowerSharp.Primitives.Operations.OperationScope! scope, PowerSharp.Packaging.Opc.PartName? part = null) -> PowerSharp.Packaging.Opc.CorePropertiesData!
+static PowerSharp.Packaging.Opc.CorePropertiesCodec.Write(PowerSharp.Packaging.Opc.CorePropertiesData! data, System.IO.Stream! output) -> void
+static PowerSharp.Packaging.Opc.CorePropertiesData.operator !=(PowerSharp.Packaging.Opc.CorePropertiesData? left, PowerSharp.Packaging.Opc.CorePropertiesData? right) -> bool
+static PowerSharp.Packaging.Opc.CorePropertiesData.operator ==(PowerSharp.Packaging.Opc.CorePropertiesData? left, PowerSharp.Packaging.Opc.CorePropertiesData? right) -> bool
