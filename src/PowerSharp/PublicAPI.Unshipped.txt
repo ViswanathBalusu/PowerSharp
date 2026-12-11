@@ -717,6 +717,70 @@ PowerSharp.RichText.FontAlignment.Bottom = 4 -> PowerSharp.RichText.FontAlignmen
 PowerSharp.RichText.FontAlignment.Center = 2 -> PowerSharp.RichText.FontAlignment
 PowerSharp.RichText.FontAlignment.Top = 1 -> PowerSharp.RichText.FontAlignment
 PowerSharp.RichText.FontAlignment.Unknown = 5 -> PowerSharp.RichText.FontAlignment
+PowerSharp.RichText.RunProperties
+PowerSharp.RichText.RunProperties.AlternateLanguage.get -> string?
+PowerSharp.RichText.RunProperties.AlternateLanguage.set -> void
+PowerSharp.RichText.RunProperties.Baseline.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.RichText.RunProperties.Baseline.set -> void
+PowerSharp.RichText.RunProperties.Bold.get -> bool?
+PowerSharp.RichText.RunProperties.Bold.set -> void
+PowerSharp.RichText.RunProperties.Bookmark.get -> string?
+PowerSharp.RichText.RunProperties.Bookmark.set -> void
+PowerSharp.RichText.RunProperties.Caps.get -> PowerSharp.RichText.TextCaps?
+PowerSharp.RichText.RunProperties.Caps.set -> void
+PowerSharp.RichText.RunProperties.CapsRawToken.get -> string?
+PowerSharp.RichText.RunProperties.ClearAll() -> void
+PowerSharp.RichText.RunProperties.ClickHyperlink.get -> PowerSharp.Hyperlink?
+PowerSharp.RichText.RunProperties.ClickHyperlink.set -> void
+PowerSharp.RichText.RunProperties.ComplexScript.get -> PowerSharp.RichText.TextFont?
+PowerSharp.RichText.RunProperties.ComplexScript.set -> void
+PowerSharp.RichText.RunProperties.Dirty.get -> bool?
+PowerSharp.RichText.RunProperties.Dirty.set -> void
+PowerSharp.RichText.RunProperties.EastAsian.get -> PowerSharp.RichText.TextFont?
+PowerSharp.RichText.RunProperties.EastAsian.set -> void
+PowerSharp.RichText.RunProperties.EffectiveDirty.get -> bool
+PowerSharp.RichText.RunProperties.EffectiveSmartTagClean.get -> bool
+PowerSharp.RichText.RunProperties.EffectiveSmartTagId.get -> uint
+PowerSharp.RichText.RunProperties.EffectiveSpellingError.get -> bool
+PowerSharp.RichText.RunProperties.Highlight.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.RichText.RunProperties.Highlight.set -> void
+PowerSharp.RichText.RunProperties.HoverHyperlink.get -> PowerSharp.Hyperlink?
+PowerSharp.RichText.RunProperties.HoverHyperlink.set -> void
+PowerSharp.RichText.RunProperties.Italic.get -> bool?
+PowerSharp.RichText.RunProperties.Italic.set -> void
+PowerSharp.RichText.RunProperties.KerningMinSize.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.RunProperties.KerningMinSize.set -> void
+PowerSharp.RichText.RunProperties.Kumimoji.get -> bool?
+PowerSharp.RichText.RunProperties.Kumimoji.set -> void
+PowerSharp.RichText.RunProperties.Language.get -> string?
+PowerSharp.RichText.RunProperties.Language.set -> void
+PowerSharp.RichText.RunProperties.Latin.get -> PowerSharp.RichText.TextFont?
+PowerSharp.RichText.RunProperties.Latin.set -> void
+PowerSharp.RichText.RunProperties.NoProof.get -> bool?
+PowerSharp.RichText.RunProperties.NoProof.set -> void
+PowerSharp.RichText.RunProperties.NormalizeHeight.get -> bool?
+PowerSharp.RichText.RunProperties.NormalizeHeight.set -> void
+PowerSharp.RichText.RunProperties.RightToLeft.get -> bool?
+PowerSharp.RichText.RunProperties.RightToLeft.set -> void
+PowerSharp.RichText.RunProperties.RunProperties() -> void
+PowerSharp.RichText.RunProperties.Size.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.RunProperties.Size.set -> void
+PowerSharp.RichText.RunProperties.SmartTagClean.get -> bool?
+PowerSharp.RichText.RunProperties.SmartTagClean.set -> void
+PowerSharp.RichText.RunProperties.SmartTagId.get -> uint?
+PowerSharp.RichText.RunProperties.SmartTagId.set -> void
+PowerSharp.RichText.RunProperties.Spacing.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.RunProperties.Spacing.set -> void
+PowerSharp.RichText.RunProperties.SpellingError.get -> bool?
+PowerSharp.RichText.RunProperties.SpellingError.set -> void
+PowerSharp.RichText.RunProperties.Strike.get -> PowerSharp.RichText.TextStrike?
+PowerSharp.RichText.RunProperties.Strike.set -> void
+PowerSharp.RichText.RunProperties.StrikeRawToken.get -> string?
+PowerSharp.RichText.RunProperties.Symbol.get -> PowerSharp.RichText.TextFont?
+PowerSharp.RichText.RunProperties.Symbol.set -> void
+PowerSharp.RichText.RunProperties.Underline.get -> PowerSharp.RichText.TextUnderline?
+PowerSharp.RichText.RunProperties.Underline.set -> void
+PowerSharp.RichText.RunProperties.UnderlineRawToken.get -> string?
 PowerSharp.RichText.TabAlignment
 PowerSharp.RichText.TabAlignment.Center = 1 -> PowerSharp.RichText.TabAlignment
 PowerSharp.RichText.TabAlignment.Decimal = 3 -> PowerSharp.RichText.TabAlignment

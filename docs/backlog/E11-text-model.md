@@ -89,7 +89,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.01.06 — Run properties
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T11.01.01
 - Spec: FR-TXT-080..085, FR-TXT-087, FR-TXT-089..092
