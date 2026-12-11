@@ -149,7 +149,7 @@
 
 #### T04.02.03 — Point2D, Size2D, Rect2D and Insets
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T04.01.02
 - Spec: FR-CORE-080..085, FR-CORE-088
@@ -179,7 +179,7 @@
 
 #### T04.02.06 — Affine helpers
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T04.01.04, T04.02.05
 - Spec: FR-CORE-089..092, FR-CORE-094
