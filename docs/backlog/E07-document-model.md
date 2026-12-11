@@ -987,7 +987,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.15.02 — Format hint and repair policy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T07.15.01, T05.01.01
 - Spec: FR-DOM-301, FR-DOM-304
@@ -997,7 +997,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.15.03 — Drop embedded binaries and default language
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T07.15.01
 - Spec: FR-DOM-302, FR-DOM-303
@@ -1007,7 +1007,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.15.04 — PresentationInfo and Inspect contract
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T07.15.01, T01.09.02
 - Spec: FR-DOM-305, FR-DOM-306, FR-DOM-308, FR-DOM-309

@@ -293,7 +293,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.03.05 — Preservation records
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.03.03, T01.05.01
 - Spec: FR-PKG-236, FR-PKG-240, FR-PKG-241
@@ -738,7 +738,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.09.04 — Verbatim copy on save
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.09.03, T06.01.08
 - Spec: FR-PKG-186, FR-PKG-067
