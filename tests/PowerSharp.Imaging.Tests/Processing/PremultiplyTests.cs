@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Imaging.Processing;
+using PowerSharp.Imaging.Processing.Simd;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Imaging.Tests.Processing;
@@ -138,8 +139,8 @@ public sealed class PremultiplyTests
         byte[] vector = new byte[pixels.Length];
         byte[] publicPath = new byte[pixels.Length];
 
-        Premultiply.ApplyRow(pixels, scalar, false, allowVector: false);
-        Premultiply.ApplyRow(pixels, vector, false, allowVector: true);
+        Premultiply.ApplyRow(pixels, scalar, false, SimdLevel.Scalar);
+        Premultiply.ApplyRow(pixels, vector, false, SimdLevels.Best);
         Premultiply.ApplyRow(pixels, publicPath);
 
         CollectionAssert.AreEqual(scalar, vector);
@@ -167,8 +168,8 @@ public sealed class PremultiplyTests
         byte[] scalar = new byte[pixels.Length];
         byte[] vector = new byte[pixels.Length];
 
-        Premultiply.RemoveRow(pixels, scalar, false, allowVector: false);
-        Premultiply.RemoveRow(pixels, vector, false, allowVector: true);
+        Premultiply.RemoveRow(pixels, scalar, false, SimdLevel.Scalar);
+        Premultiply.RemoveRow(pixels, vector, false, SimdLevels.Best);
 
         CollectionAssert.AreEqual(scalar, vector);
         for (int i = 0; i < 65_536; i++)
@@ -194,9 +195,9 @@ public sealed class PremultiplyTests
         byte[] scalar = new byte[pixels.Length];
         byte[] vector = new byte[pixels.Length];
 
-        Premultiply.ApplyRow(pixels, plain, false, allowVector: false);
-        Premultiply.ApplyRow(pixels, scalar, true, allowVector: false);
-        Premultiply.ApplyRow(pixels, vector, true, allowVector: true);
+        Premultiply.ApplyRow(pixels, plain, false, SimdLevel.Scalar);
+        Premultiply.ApplyRow(pixels, scalar, true, SimdLevel.Scalar);
+        Premultiply.ApplyRow(pixels, vector, true, SimdLevels.Best);
 
         CollectionAssert.AreEqual(scalar, vector);
         for (int i = 0; i < 65_536; i++)
@@ -206,8 +207,8 @@ public sealed class PremultiplyTests
             Assert.AreEqual(plain[(4 * i) + 2], scalar[4 * i]);
         }
 
-        Premultiply.RemoveRow(pixels, scalar, true, allowVector: false);
-        Premultiply.RemoveRow(pixels, vector, true, allowVector: true);
+        Premultiply.RemoveRow(pixels, scalar, true, SimdLevel.Scalar);
+        Premultiply.RemoveRow(pixels, vector, true, SimdLevels.Best);
         CollectionAssert.AreEqual(scalar, vector);
     }
 
@@ -223,11 +224,11 @@ public sealed class PremultiplyTests
             {
                 byte[] scalar = new byte[row.Length];
                 byte[] vector = new byte[row.Length];
-                Premultiply.ApplyRow(row, scalar, swap, allowVector: false);
-                Premultiply.ApplyRow(row, vector, swap, allowVector: true);
+                Premultiply.ApplyRow(row, scalar, swap, SimdLevel.Scalar);
+                Premultiply.ApplyRow(row, vector, swap, SimdLevels.Best);
                 CollectionAssert.AreEqual(scalar, vector, $"apply, {pixelCount} pixels, swap {swap}");
-                Premultiply.RemoveRow(row, scalar, swap, allowVector: false);
-                Premultiply.RemoveRow(row, vector, swap, allowVector: true);
+                Premultiply.RemoveRow(row, scalar, swap, SimdLevel.Scalar);
+                Premultiply.RemoveRow(row, vector, swap, SimdLevels.Best);
                 CollectionAssert.AreEqual(scalar, vector, $"remove, {pixelCount} pixels, swap {swap}");
             }
         }

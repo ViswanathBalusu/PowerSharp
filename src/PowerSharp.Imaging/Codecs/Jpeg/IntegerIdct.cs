@@ -2,6 +2,7 @@
 
 using System;
 using System.Runtime.Intrinsics;
+using PowerSharp.Imaging.Processing.Simd;
 
 namespace PowerSharp.Imaging.Codecs.Jpeg;
 
@@ -26,9 +27,10 @@ namespace PowerSharp.Imaging.Codecs.Jpeg;
 /// 2.643 × 300 is below 1,024). They only keep damaged data from overflowing. Precision 12 (FR-IMG-264) needs wider first-pass values.
 /// </para>
 /// <para>
-/// <b>Paths.</b> <see cref="TransformScalar"/>, <see cref="TransformVector128"/> and <see cref="TransformVector256"/> perform the same
-/// integer operations on the same values (a lane of a vector is one column of the block), so they agree bit for bit;
-/// <see cref="Transform(ReadOnlySpan{int}, Span{int})"/> picks the widest that the hardware accelerates. All three skip coefficient rows and first-pass values that are
+/// <b>Paths.</b> <see cref="TransformScalar"/>, <see cref="TransformVector128"/>, <see cref="TransformVector256"/> and <see cref="TransformVector512"/> perform the same
+/// integer operations on the same values (a lane of a vector is one column of the block; a 512-bit vector holds two rows), so they agree bit for bit;
+/// <see cref="Transform(ReadOnlySpan{int}, Span{int})"/> picks the widest that the hardware accelerates (<see cref="SimdLevels.Best"/>), and the overloads that take a
+/// <see cref="SimdLevel"/> force one (TR-IMG-018). Every path skips coefficient rows and first-pass values that are
 /// zero, which adds nothing to any sum. A block whose only non-zero coefficient is the DC coefficient gives 64 equal samples,
 /// <see cref="TransformDcOnly"/>, computed with the same operations.
 /// </para>
@@ -92,13 +94,23 @@ internal static class IntegerIdct
     /// <exception cref="ArgumentException">A span has fewer than 64 elements.</exception>
     internal static void TransformToSamples(ReadOnlySpan<int> coefficients, Span<byte> destination)
     {
+        TransformToSamples(coefficients, destination, SimdLevels.Best);
+    }
+
+    /// <summary>Computes the samples of a block like <see cref="TransformToSamples(ReadOnlySpan{int}, Span{byte})"/> with the paths of one <see cref="SimdLevel"/>.</summary>
+    /// <param name="coefficients">The 64 dequantized coefficients in natural order.</param>
+    /// <param name="destination">The 64 samples in natural order.</param>
+    /// <param name="level">The widest vector width to use.</param>
+    /// <exception cref="ArgumentException">A span has fewer than 64 elements.</exception>
+    internal static void TransformToSamples(ReadOnlySpan<int> coefficients, Span<byte> destination, SimdLevel level)
+    {
         if (destination.Length < BlockLength)
         {
             throw new ArgumentException("The destination holds fewer than 64 samples.", nameof(destination));
         }
 
         Span<int> values = stackalloc int[BlockLength];
-        Transform(coefficients, values, SampleBias);
+        Transform(coefficients, values, SampleBias, level);
         for (int i = 0; i < BlockLength; i++)
         {
             destination[i] = (byte)Math.Clamp(values[i], 0, MaxSample);
@@ -107,7 +119,7 @@ internal static class IntegerIdct
 
     /// <summary>
     /// Computes the level-shifted, clamped sample of a block whose only non-zero coefficient is <paramref name="dc"/>: the value of each
-    /// of its 64 samples, identical to what <see cref="TransformToSamples"/> gives for that block.
+    /// of its 64 samples, identical to what <see cref="TransformToSamples(ReadOnlySpan{int}, Span{byte})"/> gives for that block.
     /// </summary>
     /// <param name="dc">The dequantized DC coefficient.</param>
     /// <returns>The sample, 0 to 255.</returns>
@@ -167,20 +179,50 @@ internal static class IntegerIdct
         Vectors256(coefficients, output, Pass2Rounding);
     }
 
-    private static void Transform(ReadOnlySpan<int> coefficients, Span<int> output, int bias)
+    /// <summary>
+    /// Computes the inverse DCT like <see cref="Transform(ReadOnlySpan{int}, Span{int})"/> with 512-bit vectors (two rows per vector).
+    /// Without hardware support the vectors are emulated, with the same result.
+    /// </summary>
+    /// <param name="coefficients">The 64 coefficients in natural order.</param>
+    /// <param name="output">The 64 values in natural order.</param>
+    /// <exception cref="ArgumentException">A span has fewer than 64 elements.</exception>
+    internal static void TransformVector512(ReadOnlySpan<int> coefficients, Span<int> output)
     {
         CheckLengths(coefficients, output);
-        if (Vector256.IsHardwareAccelerated)
+        Vectors512(coefficients, output, Pass2Rounding);
+    }
+
+    /// <summary>Computes the inverse DCT like <see cref="Transform(ReadOnlySpan{int}, Span{int})"/> with the paths of one <see cref="SimdLevel"/>.</summary>
+    /// <param name="coefficients">The 64 coefficients in natural order.</param>
+    /// <param name="output">The 64 values in natural order.</param>
+    /// <param name="level">The widest vector width to use.</param>
+    /// <exception cref="ArgumentException">A span has fewer than 64 elements.</exception>
+    internal static void Transform(ReadOnlySpan<int> coefficients, Span<int> output, SimdLevel level)
+    {
+        Transform(coefficients, output, Pass2Rounding, level);
+    }
+    private static void Transform(ReadOnlySpan<int> coefficients, Span<int> output, int bias)
+    {
+        Transform(coefficients, output, bias, SimdLevels.Best);
+    }
+
+    private static void Transform(ReadOnlySpan<int> coefficients, Span<int> output, int bias, SimdLevel level)
+    {
+        CheckLengths(coefficients, output);
+        switch (level)
         {
-            Vectors256(coefficients, output, bias);
-        }
-        else if (Vector128.IsHardwareAccelerated)
-        {
-            Vectors128(coefficients, output, bias);
-        }
-        else
-        {
-            Scalar(coefficients, output, bias);
+            case SimdLevel.Vector512:
+                Vectors512(coefficients, output, bias);
+                break;
+            case SimdLevel.Vector256:
+                Vectors256(coefficients, output, bias);
+                break;
+            case SimdLevel.Vector128:
+                Vectors128(coefficients, output, bias);
+                break;
+            default:
+                Scalar(coefficients, output, bias);
+                break;
         }
     }
 
@@ -373,6 +415,68 @@ internal static class IntegerIdct
             }
 
             Vector256.ShiftRightArithmetic(sum, Pass2Shift).CopyTo(output.Slice(y * Size, Size));
+        }
+    }
+
+    private static void Vectors512(ReadOnlySpan<int> coefficients, Span<int> output, int bias)
+    {
+        ReadOnlySpan<int> pass1 = Pass1Matrix;
+        ReadOnlySpan<int> pass2 = Pass2Matrix;
+        Span<Vector512<int>> rowsOf = stackalloc Vector512<int>[Size];
+        Span<int> intermediate = stackalloc int[BlockLength];
+        var inputMin = Vector256.Create(-InputLimit);
+        var inputMax = Vector256.Create(InputLimit);
+        int rows = 0;
+        for (int v = 0; v < Size; v++)
+        {
+            var row = Vector256.Min(Vector256.Max(Vector256.Create(coefficients.Slice(v * Size, Size)), inputMin), inputMax);
+            rowsOf[v] = Vector512.Create(row, row);
+            if (row != Vector256<int>.Zero)
+            {
+                rows |= 1 << v;
+            }
+        }
+
+        // Each vector holds the output rows y and y + 1: the first half is for y, the second for y + 1.
+        var rounding = Vector512.Create(Pass1Rounding);
+        var intermediateMin = Vector512.Create(IntermediateMin);
+        var intermediateMax = Vector512.Create(IntermediateMax);
+        for (int y = 0; y < Size; y += 2)
+        {
+            Vector512<int> sum = rounding;
+            for (int v = 0; v < Size; v++)
+            {
+                if ((rows & (1 << v)) != 0)
+                {
+                    sum += rowsOf[v] * Vector512.Create(Vector256.Create(pass1[(y * Size) + v]), Vector256.Create(pass1[((y + 1) * Size) + v]));
+                }
+            }
+
+            Vector512.Min(Vector512.Max(Vector512.ShiftRightArithmetic(sum, Pass1Shift), intermediateMin), intermediateMax)
+                .CopyTo(intermediate.Slice(y * Size, 2 * Size));
+        }
+
+        for (int u = 0; u < Size; u++)
+        {
+            var row = Vector256.Create(pass2.Slice(u * Size, Size));
+            rowsOf[u] = Vector512.Create(row, row);
+        }
+
+        var start = Vector512.Create(bias);
+        for (int y = 0; y < Size; y += 2)
+        {
+            Vector512<int> sum = start;
+            for (int u = 0; u < Size; u++)
+            {
+                int g0 = intermediate[(y * Size) + u];
+                int g1 = intermediate[((y + 1) * Size) + u];
+                if ((g0 | g1) != 0)
+                {
+                    sum += Vector512.Create(Vector256.Create(g0), Vector256.Create(g1)) * rowsOf[u];
+                }
+            }
+
+            Vector512.ShiftRightArithmetic(sum, Pass2Shift).CopyTo(output.Slice(y * Size, 2 * Size));
         }
     }
 }

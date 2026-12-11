@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Imaging.Processing.Simd;
 
 namespace PowerSharp.Imaging.Processing;
 
@@ -47,7 +48,7 @@ public static class Premultiply
     public static void ApplyRow(ReadOnlySpan<byte> source, Span<byte> destination, bool swapRedBlue = false)
     {
         Check(source, destination);
-        PixelKernels.PremultiplyRgba(source, destination.Slice(0, source.Length), swapRedBlue, allowVector: true);
+        PixelKernels.PremultiplyRgba(source, destination.Slice(0, source.Length), swapRedBlue, SimdLevels.Best);
     }
 
     /// <summary>
@@ -62,21 +63,21 @@ public static class Premultiply
     public static void RemoveRow(ReadOnlySpan<byte> source, Span<byte> destination, bool swapRedBlue = false)
     {
         Check(source, destination);
-        PixelKernels.UnpremultiplyRgba(source, destination.Slice(0, source.Length), swapRedBlue, allowVector: true);
+        PixelKernels.UnpremultiplyRgba(source, destination.Slice(0, source.Length), swapRedBlue, SimdLevels.Best);
     }
 
-    /// <summary>The scalar-only or vector forms for the equivalence tests (TR-IMG-018).</summary>
-    internal static void ApplyRow(ReadOnlySpan<byte> source, Span<byte> destination, bool swapRedBlue, bool allowVector)
+    /// <summary>The forms with the kernels of one vector width for the equivalence tests (TR-IMG-018).</summary>
+    internal static void ApplyRow(ReadOnlySpan<byte> source, Span<byte> destination, bool swapRedBlue, SimdLevel level)
     {
         Check(source, destination);
-        PixelKernels.PremultiplyRgba(source, destination.Slice(0, source.Length), swapRedBlue, allowVector);
+        PixelKernels.PremultiplyRgba(source, destination.Slice(0, source.Length), swapRedBlue, level);
     }
 
-    /// <summary>The scalar-only or vector forms for the equivalence tests (TR-IMG-018).</summary>
-    internal static void RemoveRow(ReadOnlySpan<byte> source, Span<byte> destination, bool swapRedBlue, bool allowVector)
+    /// <summary>The forms with the kernels of one vector width for the equivalence tests (TR-IMG-018).</summary>
+    internal static void RemoveRow(ReadOnlySpan<byte> source, Span<byte> destination, bool swapRedBlue, SimdLevel level)
     {
         Check(source, destination);
-        PixelKernels.UnpremultiplyRgba(source, destination.Slice(0, source.Length), swapRedBlue, allowVector);
+        PixelKernels.UnpremultiplyRgba(source, destination.Slice(0, source.Length), swapRedBlue, level);
     }
 
     private static void Check(ReadOnlySpan<byte> source, Span<byte> destination)

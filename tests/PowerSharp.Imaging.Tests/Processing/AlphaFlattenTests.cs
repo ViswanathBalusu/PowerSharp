@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Imaging.Processing;
+using PowerSharp.Imaging.Processing.Simd;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Testing;
@@ -43,10 +44,10 @@ public sealed class AlphaFlattenTests
         return pixels;
     }
 
-    private static byte[] Flatten(byte[] source, PixelFormat sourceFormat, PixelFormat destinationFormat, int width, Rgba32 background, byte[]? palette, bool vector)
+    private static byte[] Flatten(byte[] source, PixelFormat sourceFormat, PixelFormat destinationFormat, int width, Rgba32 background, byte[]? palette, SimdLevel level)
     {
         byte[] destination = new byte[(int)destinationFormat.GetRowBytes(width)];
-        AlphaFlatten.Flatten(source, sourceFormat, destination, destinationFormat, width, background, palette, null, vector);
+        AlphaFlatten.Flatten(source, sourceFormat, destination, destinationFormat, width, background, palette, null, level);
         return destination;
     }
 
@@ -57,10 +58,10 @@ public sealed class AlphaFlattenTests
         foreach (Rgba32 background in s_opaqueBackgrounds)
         {
             int[] backgroundSamples = [background.R, background.G, background.B];
-            foreach (bool vector in new[] { false, true })
+            foreach (SimdLevel level in SimdLevels.All)
             {
-                byte[] rgb = Flatten(pixels, PixelFormat.Rgba32, PixelFormat.Rgb24, 65_536, background, null, vector);
-                byte[] rgba = Flatten(pixels, PixelFormat.Rgba32, PixelFormat.Rgba32, 65_536, background, null, vector);
+                byte[] rgb = Flatten(pixels, PixelFormat.Rgba32, PixelFormat.Rgb24, 65_536, background, null, level);
+                byte[] rgba = Flatten(pixels, PixelFormat.Rgba32, PixelFormat.Rgba32, 65_536, background, null, level);
                 for (int i = 0; i < 65_536; i++)
                 {
                     int alpha = pixels[(4 * i) + 3];
@@ -69,7 +70,7 @@ public sealed class AlphaFlattenTests
                         int expected = Round255((pixels[(4 * i) + c] * alpha) + (backgroundSamples[c] * (255 - alpha)));
                         if (rgb[(3 * i) + c] != expected || rgba[(4 * i) + c] != expected)
                         {
-                            Assert.Fail($"{(vector ? "vector" : "scalar")}, background {background}: colour {pixels[(4 * i) + c]} at alpha {alpha} gave {rgb[(3 * i) + c]} / {rgba[(4 * i) + c]}, expected {expected}.");
+                            Assert.Fail($"{level}, background {background}: colour {pixels[(4 * i) + c]} at alpha {alpha} gave {rgb[(3 * i) + c]} / {rgba[(4 * i) + c]}, expected {expected}.");
                         }
                     }
 
@@ -85,7 +86,7 @@ public sealed class AlphaFlattenTests
         var background = new Rgba32(10, 20, 30, 255);
         byte[] source = [200, 150, 100, 255, 200, 150, 100, 0];
 
-        byte[] result = Flatten(source, PixelFormat.Rgba32, PixelFormat.Rgb24, 2, background, null, vector: true);
+        byte[] result = Flatten(source, PixelFormat.Rgba32, PixelFormat.Rgb24, 2, background, null, level: SimdLevels.Best);
 
         CollectionAssert.AreEqual(new byte[] { 200, 150, 100, 10, 20, 30 }, result);
     }
@@ -108,9 +109,9 @@ public sealed class AlphaFlattenTests
         var background = new Rgba32(200, 100, 50, 128);
         byte[] pixels = AllPairs();
         int[] samples = [background.R, background.G, background.B];
-        foreach (bool vector in new[] { false, true })
+        foreach (SimdLevel level in SimdLevels.All)
         {
-            byte[] result = Flatten(pixels, PixelFormat.Rgba32, PixelFormat.Rgba32, 65_536, background, null, vector);
+            byte[] result = Flatten(pixels, PixelFormat.Rgba32, PixelFormat.Rgba32, 65_536, background, null, level);
             for (int i = 0; i < 65_536; i++)
             {
                 int alpha = pixels[(4 * i) + 3];
@@ -122,7 +123,7 @@ public sealed class AlphaFlattenTests
                     int expected = outAlpha == 0 ? 0 : Math.Min(255, ((premultiplied * 255) + (outAlpha / 2)) / outAlpha);
                     if (result[(4 * i) + c] != expected)
                     {
-                        Assert.Fail($"{(vector ? "vector" : "scalar")}: colour {pixels[(4 * i) + c]} at alpha {alpha} gave {result[(4 * i) + c]}, expected {expected}.");
+                        Assert.Fail($"{level}: colour {pixels[(4 * i) + c]} at alpha {alpha} gave {result[(4 * i) + c]}, expected {expected}.");
                     }
                 }
             }
@@ -135,7 +136,7 @@ public sealed class AlphaFlattenTests
         var background = new Rgba32(200, 100, 50, 128);
         byte[] source = [11, 22, 33, 255, 99, 99, 99, 0];
 
-        byte[] result = Flatten(source, PixelFormat.Rgba32, PixelFormat.Rgba32, 2, background, null, vector: true);
+        byte[] result = Flatten(source, PixelFormat.Rgba32, PixelFormat.Rgba32, 2, background, null, level: SimdLevels.Best);
 
         CollectionAssert.AreEqual(new byte[] { 11, 22, 33, 255 }, result.AsSpan(0, 4).ToArray());
         Assert.AreEqual((byte)128, result[7]);
@@ -155,9 +156,9 @@ public sealed class AlphaFlattenTests
         // Gray and alpha.
         byte[] grayAlpha = new byte[2 * width];
         random.NextBytes(grayAlpha);
-        foreach (bool vector in new[] { false, true })
+        foreach (SimdLevel level in SimdLevels.All)
         {
-            byte[] rgb = Flatten(grayAlpha, PixelFormat.GrayAlpha16, PixelFormat.Rgb24, width, background, null, vector);
+            byte[] rgb = Flatten(grayAlpha, PixelFormat.GrayAlpha16, PixelFormat.Rgb24, width, background, null, level);
             for (int i = 0; i < width; i++)
             {
                 for (int c = 0; c < 3; c++)
@@ -172,14 +173,14 @@ public sealed class AlphaFlattenTests
         random.NextBytes(bgraP);
         byte[] straight = new byte[4 * width];
         PixelConverter.ConvertRow(bgraP, PixelFormat.Bgra32Premultiplied, straight, PixelFormat.Rgba32, width);
-        byte[] viaStraight = Flatten(straight, PixelFormat.Rgba32, PixelFormat.Rgb24, width, background, null, vector: false);
-        byte[] direct = Flatten(bgraP, PixelFormat.Bgra32Premultiplied, PixelFormat.Rgb24, width, background, null, vector: true);
+        byte[] viaStraight = Flatten(straight, PixelFormat.Rgba32, PixelFormat.Rgb24, width, background, null, level: SimdLevel.Scalar);
+        byte[] direct = Flatten(bgraP, PixelFormat.Bgra32Premultiplied, PixelFormat.Rgb24, width, background, null, level: SimdLevels.Best);
         CollectionAssert.AreEqual(viaStraight, direct);
 
         // 16-bit: reduced to 8 bits, composited, scaled back by 257.
         byte[] rgba64 = new byte[8 * width];
         random.NextBytes(rgba64);
-        byte[] rgb48 = Flatten(rgba64, PixelFormat.Rgba64, PixelFormat.Rgb48, width, background, null, vector: true);
+        byte[] rgb48 = Flatten(rgba64, PixelFormat.Rgba64, PixelFormat.Rgb48, width, background, null, level: SimdLevels.Best);
         for (int i = 0; i < width; i++)
         {
             int alpha = (((rgba64[(8 * i) + 6] | (rgba64[(8 * i) + 7] << 8)) * 255) + 32_767) / 65_535;
@@ -194,7 +195,7 @@ public sealed class AlphaFlattenTests
         // Indexed: the palette gives the alpha.
         byte[] palette = [255, 0, 0, 255, 0, 255, 0, 0, 0, 0, 255, 100];
         byte[] indices = [0, 1, 2, 3];
-        byte[] fromIndices = Flatten(indices, PixelFormat.Indexed8, PixelFormat.Rgb24, 4, background, palette, vector: true);
+        byte[] fromIndices = Flatten(indices, PixelFormat.Indexed8, PixelFormat.Rgb24, 4, background, palette, level: SimdLevels.Best);
         CollectionAssert.AreEqual(
             new byte[]
             {

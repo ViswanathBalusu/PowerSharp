@@ -4,7 +4,7 @@ using System;
 using System.Buffers;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using System.Runtime.Intrinsics;
+using PowerSharp.Imaging.Processing.Simd;
 
 namespace PowerSharp.Imaging.Processing;
 
@@ -43,16 +43,13 @@ namespace PowerSharp.Imaging.Processing;
 public static class Resampler
 {
     /// <summary>The largest 16-bit intermediate: 255 × 128.</summary>
-    private const int IntermediateMaximum = 255 << IntermediateBits;
-
-    /// <summary>The fractional bits of the 16-bit intermediate (value × 128).</summary>
-    private const int IntermediateBits = 7;
+    private const int IntermediateMaximum = ResampleSimd.IntermediateMaximum;
 
     /// <summary>The shift of the horizontal pass: the weight bits less the intermediate bits.</summary>
-    private const int HorizontalShift = ContributionTable.WeightBits - IntermediateBits;
+    private const int HorizontalShift = ResampleSimd.HorizontalShift;
 
     /// <summary>The shift of the vertical pass: the weight bits and the intermediate bits.</summary>
-    private const int VerticalShift = ContributionTable.WeightBits + IntermediateBits;
+    private const int VerticalShift = ResampleSimd.VerticalShift;
 
     /// <summary>Resizes an image.</summary>
     /// <param name="source">The image to resize; it is not changed.</param>
@@ -68,17 +65,22 @@ public static class Resampler
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The result or the intermediate rows do not fit in memory (see <see cref="RasterImage.Create(int, int, PixelFormat)"/>).</exception>
     public static RasterImage Resample(RasterImage source, int width, int height, ResampleFilter filter = ResampleFilter.Lanczos3, ReadOnlySpan<byte> palette = default)
     {
-        return Resample(source, width, height, filter, palette, allowVector: true);
+        return Resample(source, width, height, filter, palette, SimdLevels.Best);
     }
 
-    /// <summary>The resampling with the scalar kernels only, or with the vector kernels where the hardware has them (TR-IMG-018).</summary>
-    internal static RasterImage Resample(RasterImage source, int width, int height, ResampleFilter filter, ReadOnlySpan<byte> palette, bool allowVector)
+    /// <summary>The resampling with the kernels of one vector width, <see cref="SimdLevel.Scalar"/> for the scalar ones (TR-IMG-018).</summary>
+    internal static RasterImage Resample(RasterImage source, int width, int height, ResampleFilter filter, ReadOnlySpan<byte> palette, SimdLevel level)
     {
         ArgumentNullException.ThrowIfNull(source);
         ObjectDisposedException.ThrowIf(source.IsDisposed, source);
         ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(height, 1);
         _ = ResampleKernels.GetDoubledRadius(filter);
+        if (!SimdLevels.IsDefined(level))
+        {
+            throw new ArgumentOutOfRangeException(nameof(level), level, "The vector width is not a defined value.");
+        }
+
         PixelFormat sourceFormat = source.PixelFormat;
         if (filter == ResampleFilter.Nearest)
         {
@@ -101,41 +103,33 @@ public static class Resampler
         int firstRow = rows.FirstSource;
 
         // The scratch rows are images too, so that their bytes count against the memory budget like the result; once the intermediate
-        // rows (8 bytes per pixel) exist, the 4 × width sums and bytes fit in arrays.
+        // rows (8 bytes per pixel) exist, the 4 × width bytes of an output row fit in an array.
         var intermediate = RasterImage.Create(width, rows.EndSource - firstRow, PixelFormat.Rgba64);
         RasterImage? sourceRow = null;
         RasterImage? result = null;
         byte[] outputRow = ArrayPool<byte>.Shared.Rent(4 * width);
-        int[] sums = ArrayPool<int>.Shared.Rent(4 * width);
         try
         {
             sourceRow = RasterImage.Create(source.Width, 1, PixelFormat.Rgba32Premultiplied);
             Span<byte> premultiplied = sourceRow.GetRowSpan(0);
             for (int y = firstRow; y < rows.EndSource; y++)
             {
-                PixelConverter.Convert(source.GetRowSpan(y), sourceFormat, premultiplied, PixelFormat.Rgba32Premultiplied, source.Width, palette, null, null, allowVector);
-                HorizontalPass(premultiplied, Words(intermediate.GetRowSpan(y - firstRow)), columns, allowVector);
+                PixelConverter.Convert(source.GetRowSpan(y), sourceFormat, premultiplied, PixelFormat.Rgba32Premultiplied, source.Width, palette, null, null, level);
+                HorizontalPass(premultiplied, Words(intermediate.GetRowSpan(y - firstRow)), columns, level);
             }
 
             result = RasterImage.Create(width, height, format);
-            Span<int> accumulator = sums.AsSpan(0, 4 * width);
             Span<byte> output = outputRow.AsSpan(0, 4 * width);
             bool direct = format == PixelFormat.Rgba32Premultiplied;
+            ReadOnlySpan<ushort> words = MemoryMarshal.Cast<byte, ushort>(intermediate.GetBufferSpan());
+            int stride = intermediate.Stride / sizeof(ushort);
             for (int y = 0; y < height; y++)
             {
-                int start = rows.GetStart(y) - firstRow;
-                ReadOnlySpan<int> weights = rows.GetWeights(y);
-                accumulator.Clear();
-                for (int k = 0; k < weights.Length; k++)
-                {
-                    Accumulate(Words(intermediate.GetRowSpan(start + k)), weights[k], accumulator, allowVector);
-                }
-
                 Span<byte> target = direct ? result.GetRowSpan(y) : output;
-                RoundRow(accumulator, target, allowVector);
+                VerticalRow(words, stride, rows.GetStart(y) - firstRow, rows.GetWeights(y), target, 4 * width, level);
                 if (!direct)
                 {
-                    PixelConverter.Convert(output, PixelFormat.Rgba32Premultiplied, result.GetRowSpan(y), format, width, default, null, null, allowVector);
+                    PixelConverter.Convert(output, PixelFormat.Rgba32Premultiplied, result.GetRowSpan(y), format, width, default, null, null, level);
                 }
             }
 
@@ -148,7 +142,6 @@ public static class Resampler
             result?.Dispose();
             sourceRow?.Dispose();
             intermediate.Dispose();
-            ArrayPool<int>.Shared.Return(sums);
             ArrayPool<byte>.Shared.Return(outputRow);
         }
     }
@@ -157,39 +150,20 @@ public static class Resampler
     /// The horizontal pass of one row: premultiplied <c>R, G, B, A</c> bytes, <see cref="ContributionTable.SourceLength"/> pixels, to
     /// 16-bit intermediates (value × 128), <see cref="ContributionTable.Length"/> pixels.
     /// </summary>
-    internal static void HorizontalPass(ReadOnlySpan<byte> source, Span<ushort> destination, ContributionTable table, bool allowVector)
+    internal static void HorizontalPass(ReadOnlySpan<byte> source, Span<ushort> destination, ContributionTable table, SimdLevel level)
     {
         if (source.Length < 4L * table.SourceLength || destination.Length < 4L * table.Length)
         {
             throw new ArgumentException("A row is shorter than the pixels of its table.", nameof(source));
         }
 
-        int x = 0;
-        if (allowVector && Vector128.IsHardwareAccelerated && BitConverter.IsLittleEndian)
+        if (level != SimdLevel.Scalar)
         {
-            ref byte src = ref MemoryMarshal.GetReference(source);
-            ref ushort dst = ref MemoryMarshal.GetReference(destination);
-            var bias = Vector128.Create(1 << (HorizontalShift - 1));
-            var maximum = Vector128.Create(IntermediateMaximum);
-            for (; x < table.Length; x++)
-            {
-                ref byte first = ref Unsafe.Add(ref src, 4 * table.GetStart(x));
-                ReadOnlySpan<int> weights = table.GetWeights(x);
-                Vector128<int> sum = Vector128<int>.Zero;
-                for (int k = 0; k < weights.Length; k++)
-                {
-                    uint pixel = Unsafe.ReadUnaligned<uint>(ref Unsafe.Add(ref first, 4 * k));
-                    Vector128<int> samples = Vector128.WidenLower(Vector128.WidenLower(Vector128.CreateScalarUnsafe(pixel).AsByte())).AsInt32();
-                    sum += samples * Vector128.Create(weights[k]);
-                }
-
-                var value = Vector128.Min(Vector128.Max((sum + bias) >> HorizontalShift, Vector128<int>.Zero), maximum);
-                ulong packed = Vector128.Narrow(value, value).AsUInt64().ToScalar();
-                Unsafe.WriteUnaligned(ref Unsafe.As<ushort, byte>(ref Unsafe.Add(ref dst, 4 * x)), packed);
-            }
+            ResampleSimd.HorizontalRow(source, destination, table, level);
+            return;
         }
 
-        for (; x < table.Length; x++)
+        for (int x = 0; x < table.Length; x++)
         {
             int start = 4 * table.GetStart(x);
             ReadOnlySpan<int> weights = table.GetWeights(x);
@@ -214,73 +188,48 @@ public static class Resampler
         }
     }
 
-    /// <summary>Adds one weighted row of intermediates to the sums of the vertical pass.</summary>
-    internal static void Accumulate(ReadOnlySpan<ushort> row, int weight, Span<int> sums, bool allowVector)
-    {
-        int length = sums.Length;
-        if (row.Length < length)
-        {
-            throw new ArgumentException("The row is shorter than the sums.", nameof(row));
-        }
-
-        int i = 0;
-        if (allowVector && Vector128.IsHardwareAccelerated)
-        {
-            ref ushort src = ref MemoryMarshal.GetReference(row);
-            ref int dst = ref MemoryMarshal.GetReference(sums);
-            var factor = Vector128.Create(weight);
-            for (; i <= length - 8; i += 8)
-            {
-                (Vector128<uint> low, Vector128<uint> high) = Vector128.Widen(Vector128.LoadUnsafe(ref src, (nuint)i));
-                (Vector128.LoadUnsafe(ref dst, (nuint)i) + (low.AsInt32() * factor)).StoreUnsafe(ref dst, (nuint)i);
-                (Vector128.LoadUnsafe(ref dst, (nuint)(i + 4)) + (high.AsInt32() * factor)).StoreUnsafe(ref dst, (nuint)(i + 4));
-            }
-        }
-
-        for (; i < length; i++)
-        {
-            sums[i] += weight * row[i];
-        }
-    }
-
     /// <summary>
-    /// Rounds the sums of the vertical pass to premultiplied bytes: <c>(Σ + 2^20) >> 21</c> clamped to 0..255, then each colour sample
-    /// lowered to the alpha of its pixel.
+    /// The vertical pass of one output row: the weighted sum of the intermediate rows <c>firstRow</c> to <c>firstRow + weights.Length - 1</c>
+    /// of a buffer, rounded to 8 bits, <c>(Σ + 2^20) >> 21</c> clamped to 0..255; a colour sample above the alpha of its pixel is
+    /// lowered to the alpha.
     /// </summary>
-    internal static void RoundRow(ReadOnlySpan<int> sums, Span<byte> destination, bool allowVector)
+    /// <param name="buffer">The intermediate rows, <paramref name="stride"/> samples apart.</param>
+    /// <param name="stride">The distance in samples between the starts of two rows; at least <paramref name="length"/>.</param>
+    /// <param name="firstRow">The index of the row of the first weight.</param>
+    /// <param name="weights">The weights of the rows, at least one.</param>
+    /// <param name="destination">Receives the bytes; at least <paramref name="length"/> long.</param>
+    /// <param name="length">The number of samples of a row, four per pixel.</param>
+    /// <param name="level">The widest vector width the kernel may use.</param>
+    internal static void VerticalRow(ReadOnlySpan<ushort> buffer, int stride, int firstRow, ReadOnlySpan<int> weights, Span<byte> destination, int length, SimdLevel level)
     {
-        int length = sums.Length;
-        if ((length & 3) != 0 || destination.Length < length)
+        if ((length & 3) != 0 || length < 0 || destination.Length < length || weights.Length == 0 || firstRow < 0 || stride < length
+            || (length > 0 && buffer.Length < (((long)(firstRow + weights.Length - 1)) * stride) + length))
         {
-            throw new ArgumentException("The sums are not whole pixels or the destination is shorter.", nameof(destination));
+            throw new ArgumentException("The rows or the destination do not hold the pixels of the vertical pass.", nameof(buffer));
         }
 
-        int i = 0;
-        if (allowVector && Vector128.IsHardwareAccelerated)
-        {
-            ref int src = ref MemoryMarshal.GetReference(sums);
-            ref byte dst = ref MemoryMarshal.GetReference(destination);
-            var bias = Vector128.Create(1 << (VerticalShift - 1));
-            var maximum = Vector128.Create(255);
-            var alphaIndices = Vector128.Create((byte)3, 3, 3, 3, 7, 7, 7, 7, 11, 11, 11, 11, 15, 15, 15, 15);
-            for (; i <= length - 16; i += 16)
-            {
-                Vector128<uint> a = RoundLanes(Vector128.LoadUnsafe(ref src, (nuint)i), bias, maximum);
-                Vector128<uint> b = RoundLanes(Vector128.LoadUnsafe(ref src, (nuint)(i + 4)), bias, maximum);
-                Vector128<uint> c = RoundLanes(Vector128.LoadUnsafe(ref src, (nuint)(i + 8)), bias, maximum);
-                Vector128<uint> d = RoundLanes(Vector128.LoadUnsafe(ref src, (nuint)(i + 12)), bias, maximum);
-                var bytes = Vector128.Narrow(Vector128.Narrow(a, b), Vector128.Narrow(c, d));
-                Vector128.Min(bytes, Vector128.Shuffle(bytes, alphaIndices)).StoreUnsafe(ref dst, (nuint)i);
-            }
-        }
-
+        int i = level == SimdLevel.Scalar ? 0 : ResampleSimd.VerticalRow(buffer, stride, firstRow, weights, destination, length, level);
         for (; i < length; i += 4)
         {
-            int alpha = ToByte(sums[i + 3]);
-            destination[i] = (byte)Math.Min(ToByte(sums[i]), alpha);
-            destination[i + 1] = (byte)Math.Min(ToByte(sums[i + 1]), alpha);
-            destination[i + 2] = (byte)Math.Min(ToByte(sums[i + 2]), alpha);
-            destination[i + 3] = (byte)alpha;
+            int red = 0;
+            int green = 0;
+            int blue = 0;
+            int alpha = 0;
+            for (int k = 0; k < weights.Length; k++)
+            {
+                int weight = weights[k];
+                int index = (int)(((long)(firstRow + k) * stride) + i);
+                red += weight * buffer[index];
+                green += weight * buffer[index + 1];
+                blue += weight * buffer[index + 2];
+                alpha += weight * buffer[index + 3];
+            }
+
+            int a = ToByte(alpha);
+            destination[i] = (byte)Math.Min(ToByte(red), a);
+            destination[i + 1] = (byte)Math.Min(ToByte(green), a);
+            destination[i + 2] = (byte)Math.Min(ToByte(blue), a);
+            destination[i + 3] = (byte)a;
         }
     }
 
@@ -296,17 +245,10 @@ public static class Resampler
         return Math.Clamp((sum + (1 << (VerticalShift - 1))) >> VerticalShift, 0, 255);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static Vector128<uint> RoundLanes(Vector128<int> sums, Vector128<int> bias, Vector128<int> maximum)
-    {
-        return Vector128.Min(Vector128.Max((sums + bias) >> VerticalShift, Vector128<int>.Zero), maximum).AsUInt32();
-    }
-
     private static Span<ushort> Words(Span<byte> row)
     {
         return MemoryMarshal.Cast<byte, ushort>(row);
     }
-
     /// <summary>Copies the pixel under the centre of each output pixel, in the format of the source.</summary>
     private static RasterImage ResampleNearest(RasterImage source, int width, int height)
     {

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Imaging.Processing;
+using PowerSharp.Imaging.Processing.Simd;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Testing;
 
@@ -228,14 +229,14 @@ public sealed class PixelConverterTests
         return bytes;
     }
 
-    private static byte[] Convert(byte[] source, PixelFormat sourceFormat, PixelFormat destinationFormat, int width, byte[] palette, bool vector)
+    private static byte[] Convert(byte[] source, PixelFormat sourceFormat, PixelFormat destinationFormat, int width, byte[] palette, SimdLevel level)
     {
         long rowBytes = destinationFormat.GetRowBytes(width);
 
         // Guard bytes after the row: the kernels must not write past the pixels they were asked for.
         byte[] destination = new byte[rowBytes + 16];
         Array.Fill(destination, (byte)0xCD);
-        PixelConverter.Convert(source, sourceFormat, destination.AsSpan(0, (int)rowBytes), destinationFormat, width, palette, null, null, vector);
+        PixelConverter.Convert(source, sourceFormat, destination.AsSpan(0, (int)rowBytes), destinationFormat, width, palette, null, null, level);
         for (int i = (int)rowBytes; i < destination.Length; i++)
         {
             Assert.AreEqual((byte)0xCD, destination[i], $"{sourceFormat} to {destinationFormat}: byte {i} past the row was written.");
@@ -279,7 +280,7 @@ public sealed class PixelConverterTests
     }
 
     [TestMethod]
-    public void ConvertRow_EveryPair_MatchesTheReferenceOfSection6111_ScalarAndVector()
+    public void ConvertRow_EveryPair_MatchesTheReferenceOfSection6111_OnEveryLevel()
     {
         Random random = TestRandom.Create();
         byte[] palette = RandomBytes(random, 4 * 150);
@@ -299,8 +300,10 @@ public sealed class PixelConverterTests
                     byte[] row = RandomBytes(random, (int)source.GetRowBytes(width));
                     byte[] expected = Expected(row, source, destination, width, palette);
                     string what = $"{source} to {destination}, width {width}";
-                    AssertSame(expected, Convert(row, source, destination, width, palette, vector: false), what + " (scalar)");
-                    AssertSame(expected, Convert(row, source, destination, width, palette, vector: true), what + " (vector)");
+                    foreach (SimdLevel level in SimdLevels.All)
+                    {
+                        AssertSame(expected, Convert(row, source, destination, width, palette, level), what + " (" + level + ")");
+                    }
                 }
             }
         }
@@ -314,7 +317,7 @@ public sealed class PixelConverterTests
     {
         Random random = TestRandom.Create();
         byte[] row = RandomBytes(random, 4 * 77);
-        byte[] expected = Convert(row, PixelFormat.Rgba32, PixelFormat.Bgra32Premultiplied, 77, [], vector: false);
+        byte[] expected = Convert(row, PixelFormat.Rgba32, PixelFormat.Bgra32Premultiplied, 77, [], level: SimdLevel.Scalar);
         byte[] actual = new byte[4 * 77];
 
         PixelConverter.ConvertRow(row, PixelFormat.Rgba32, actual, PixelFormat.Bgra32Premultiplied, 77);
@@ -418,15 +421,15 @@ public sealed class PixelConverterTests
             gray16[(2 * v) + 1] = (byte)(v >> 8);
         }
 
-        foreach (bool vector in new[] { false, true })
+        foreach (SimdLevel level in SimdLevels.All)
         {
             byte[] gray8 = new byte[65_536];
-            PixelConverter.Convert(gray16, PixelFormat.Gray16, gray8, PixelFormat.Gray8, 65_536, [], null, null, vector);
+            PixelConverter.Convert(gray16, PixelFormat.Gray16, gray8, PixelFormat.Gray8, 65_536, [], null, null, level);
             for (int v = 0; v < 65_536; v++)
             {
                 if (gray8[v] != (byte)(((v * 255) + 32_767) / 65_535))
                 {
-                    Assert.Fail($"{(vector ? "vector" : "scalar")}: 16 to 8 bits of {v} is {gray8[v]}.");
+                    Assert.Fail($"{level}: 16 to 8 bits of {v} is {gray8[v]}.");
                 }
             }
 
@@ -443,12 +446,12 @@ public sealed class PixelConverterTests
                 }
             }
 
-            PixelConverter.Convert(rgba64, PixelFormat.Rgba64, rgba32, PixelFormat.Rgba32, 16_384, [], null, null, vector);
+            PixelConverter.Convert(rgba64, PixelFormat.Rgba64, rgba32, PixelFormat.Rgba32, 16_384, [], null, null, level);
             for (int i = 0; i < rgba32.Length; i++)
             {
                 if (rgba32[i] != gray8[i])
                 {
-                    Assert.Fail($"{(vector ? "vector" : "scalar")}: RGBA 64 to RGBA 32 differs at sample {i}.");
+                    Assert.Fail($"{level}: RGBA 64 to RGBA 32 differs at sample {i}.");
                 }
             }
         }
@@ -463,12 +466,12 @@ public sealed class PixelConverterTests
             gray8[v] = (byte)v;
         }
 
-        foreach (bool vector in new[] { false, true })
+        foreach (SimdLevel level in SimdLevels.All)
         {
             byte[] gray16 = new byte[512];
             byte[] back = new byte[256];
-            PixelConverter.Convert(gray8, PixelFormat.Gray8, gray16, PixelFormat.Gray16, 256, [], null, null, vector);
-            PixelConverter.Convert(gray16, PixelFormat.Gray16, back, PixelFormat.Gray8, 256, [], null, null, vector);
+            PixelConverter.Convert(gray8, PixelFormat.Gray8, gray16, PixelFormat.Gray16, 256, [], null, null, level);
+            PixelConverter.Convert(gray16, PixelFormat.Gray16, back, PixelFormat.Gray8, 256, [], null, null, level);
             for (int v = 0; v < 256; v++)
             {
                 Assert.AreEqual(v * 257, gray16[2 * v] | (gray16[(2 * v) + 1] << 8));
@@ -493,12 +496,12 @@ public sealed class PixelConverterTests
             straight[(4 * i) + 3] = (byte)(i >> 8);
         }
 
-        foreach (bool vector in new[] { false, true })
+        foreach (SimdLevel level in SimdLevels.All)
         {
             byte[] rgbaP = new byte[straight.Length];
             byte[] bgraP = new byte[straight.Length];
-            PixelConverter.Convert(straight, PixelFormat.Rgba32, rgbaP, PixelFormat.Rgba32Premultiplied, 65_536, [], null, null, vector);
-            PixelConverter.Convert(straight, PixelFormat.Rgba32, bgraP, PixelFormat.Bgra32Premultiplied, 65_536, [], null, null, vector);
+            PixelConverter.Convert(straight, PixelFormat.Rgba32, rgbaP, PixelFormat.Rgba32Premultiplied, 65_536, [], null, null, level);
+            PixelConverter.Convert(straight, PixelFormat.Rgba32, bgraP, PixelFormat.Bgra32Premultiplied, 65_536, [], null, null, level);
             for (int i = 0; i < 65_536; i++)
             {
                 int a = straight[(4 * i) + 3];
@@ -507,7 +510,7 @@ public sealed class PixelConverterTests
                     byte expected = (byte)Round255(straight[(4 * i) + c] * a);
                     if (rgbaP[(4 * i) + c] != expected || bgraP[(4 * i) + (2 - c)] != expected)
                     {
-                        Assert.Fail($"{(vector ? "vector" : "scalar")}: premultiplying {straight[(4 * i) + c]} by {a} gave {rgbaP[(4 * i) + c]} / {bgraP[(4 * i) + (2 - c)]}, expected {expected}.");
+                        Assert.Fail($"{level}: premultiplying {straight[(4 * i) + c]} by {a} gave {rgbaP[(4 * i) + c]} / {bgraP[(4 * i) + (2 - c)]}, expected {expected}.");
                     }
                 }
 
@@ -530,12 +533,12 @@ public sealed class PixelConverterTests
             premultiplied[(4 * i) + 3] = (byte)(i >> 8);
         }
 
-        foreach (bool vector in new[] { false, true })
+        foreach (SimdLevel level in SimdLevels.All)
         {
             byte[] rgba = new byte[premultiplied.Length];
             byte[] fromBgra = new byte[premultiplied.Length];
-            PixelConverter.Convert(premultiplied, PixelFormat.Rgba32Premultiplied, rgba, PixelFormat.Rgba32, 65_536, [], null, null, vector);
-            PixelConverter.Convert(premultiplied, PixelFormat.Bgra32Premultiplied, fromBgra, PixelFormat.Rgba32, 65_536, [], null, null, vector);
+            PixelConverter.Convert(premultiplied, PixelFormat.Rgba32Premultiplied, rgba, PixelFormat.Rgba32, 65_536, [], null, null, level);
+            PixelConverter.Convert(premultiplied, PixelFormat.Bgra32Premultiplied, fromBgra, PixelFormat.Rgba32, 65_536, [], null, null, level);
             for (int i = 0; i < 65_536; i++)
             {
                 int a = premultiplied[(4 * i) + 3];
@@ -544,7 +547,7 @@ public sealed class PixelConverterTests
                     byte expected = (byte)Unpremultiplied(premultiplied[(4 * i) + c], a);
                     if (rgba[(4 * i) + c] != expected || fromBgra[(4 * i) + (2 - c)] != expected)
                     {
-                        Assert.Fail($"{(vector ? "vector" : "scalar")}: unpremultiplying {premultiplied[(4 * i) + c]} by alpha {a} gave {rgba[(4 * i) + c]} / {fromBgra[(4 * i) + (2 - c)]}, expected {expected}.");
+                        Assert.Fail($"{level}: unpremultiplying {premultiplied[(4 * i) + c]} by alpha {a} gave {rgba[(4 * i) + c]} / {fromBgra[(4 * i) + (2 - c)]}, expected {expected}.");
                     }
                 }
 
@@ -818,7 +821,7 @@ public sealed class PixelConverterTests
                 }
 
                 byte[] row = RandomBytes(random, (int)source.GetRowBytes(600));
-                byte[] expected = Convert(row, source, destination, 600, palette, vector: true);
+                byte[] expected = Convert(row, source, destination, 600, palette, level: SimdLevels.Best);
                 byte[] inPlace = [.. row];
 
                 PixelConverter.ConvertRow(inPlace, source, inPlace, destination, 600, palette);

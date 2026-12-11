@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Imaging.Processing.Simd;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 
@@ -46,7 +47,7 @@ public static class AlphaFlatten
         ReadOnlySpan<byte> palette = default,
         DiagnosticsReporter? reporter = null)
     {
-        Flatten(source, sourceFormat, destination, destinationFormat, width, background, palette, reporter, allowVector: true);
+        Flatten(source, sourceFormat, destination, destinationFormat, width, background, palette, reporter, SimdLevels.Best);
     }
 
     /// <summary>Composites an image onto a background and converts the result to a pixel format; the result has the size, resolution, profile and metadata of the source.</summary>
@@ -66,7 +67,7 @@ public static class AlphaFlatten
         return PixelConverter.ConvertImage(source, destinationFormat, palette, reporter, background);
     }
 
-    /// <summary>The flattening of one row with the scalar or vector kernels (TR-IMG-018).</summary>
+    /// <summary>The flattening of one row with the kernels of one vector width (TR-IMG-018).</summary>
     internal static void Flatten(
         ReadOnlySpan<byte> source,
         PixelFormat sourceFormat,
@@ -76,8 +77,8 @@ public static class AlphaFlatten
         Rgba32 background,
         ReadOnlySpan<byte> palette,
         DiagnosticsReporter? reporter,
-        bool allowVector)
+        SimdLevel level)
     {
-        PixelConverter.Convert(source, sourceFormat, destination, destinationFormat, width, palette, reporter, background, allowVector);
+        PixelConverter.Convert(source, sourceFormat, destination, destinationFormat, width, palette, reporter, background, level);
     }
 }

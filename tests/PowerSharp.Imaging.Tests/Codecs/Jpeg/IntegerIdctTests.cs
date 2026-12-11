@@ -2,13 +2,14 @@
 
 using System.Globalization;
 using PowerSharp.Imaging.Codecs.Jpeg;
+using PowerSharp.Imaging.Processing.Simd;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Imaging.Tests.Codecs.Jpeg;
 
 /// <summary>
 /// Tests of the integer IDCT of the JPEG decoder (T14.03.02, FR-IMG-258): the accuracy test of IEEE 1180-1990 against a double-precision
-/// reference written here, bit identity of the scalar, 128-bit and 256-bit paths, the DC-only shortcut and the constant tables.
+/// reference written here, bit identity of the scalar, 128-bit, 256-bit and 512-bit paths, the DC-only shortcut and the constant tables.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -91,7 +92,7 @@ public sealed class IntegerIdctTests
         Assert.IsTrue(samples.All(static value => value == 128));
     }
 
-    /// <summary>The three paths agree bit for bit, also on values far outside any valid stream, which exercise the clamps.</summary>
+    /// <summary>The four paths agree bit for bit, also on values far outside any valid stream, which exercise the clamps.</summary>
     [TestMethod]
     [DataRow(2048, 0.9)]
     [DataRow(2048, 0.1)]
@@ -104,7 +105,10 @@ public sealed class IntegerIdctTests
         int[] scalar = new int[64];
         int[] vector128 = new int[64];
         int[] vector256 = new int[64];
+        int[] vector512 = new int[64];
         int[] chosen = new int[64];
+        byte[] samplesScalar = new byte[64];
+        byte[] samplesOther = new byte[64];
         for (int block = 0; block < 5_000; block++)
         {
             for (int i = 0; i < 64; i++)
@@ -115,10 +119,20 @@ public sealed class IntegerIdctTests
             IntegerIdct.TransformScalar(coefficients, scalar);
             IntegerIdct.TransformVector128(coefficients, vector128);
             IntegerIdct.TransformVector256(coefficients, vector256);
+            IntegerIdct.TransformVector512(coefficients, vector512);
             IntegerIdct.Transform(coefficients, chosen);
             CollectionAssert.AreEqual(scalar, vector128);
             CollectionAssert.AreEqual(scalar, vector256);
+            CollectionAssert.AreEqual(scalar, vector512);
             CollectionAssert.AreEqual(scalar, chosen);
+            IntegerIdct.TransformToSamples(coefficients, samplesScalar, SimdLevel.Scalar);
+            foreach (SimdLevel level in SimdLevels.All)
+            {
+                IntegerIdct.Transform(coefficients, chosen, level);
+                CollectionAssert.AreEqual(scalar, chosen, level.ToString());
+                IntegerIdct.TransformToSamples(coefficients, samplesOther, level);
+                CollectionAssert.AreEqual(samplesScalar, samplesOther, level.ToString());
+            }
         }
     }
 

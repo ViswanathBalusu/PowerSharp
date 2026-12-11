@@ -3,6 +3,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using PowerSharp.Imaging.Diagnostics;
+using PowerSharp.Imaging.Processing.Simd;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 
@@ -37,7 +38,7 @@ namespace PowerSharp.Imaging.Processing;
 /// </para>
 /// <para>
 /// Row conversion allocates nothing: it works through a few kilobytes of stack in chunks of 256 pixels, with
-/// <see cref="System.Runtime.Intrinsics.Vector128"/> kernels where they help (FR-IMG-582).
+/// the vector kernels of <see cref="ConvertSimd"/> (128, 256 and 512 bits, by what the hardware accelerates) where they help (FR-IMG-582).
 /// </para>
 /// </remarks>
 public static class PixelConverter
@@ -77,7 +78,7 @@ public static class PixelConverter
         ReadOnlySpan<byte> palette = default,
         DiagnosticsReporter? reporter = null)
     {
-        Convert(source, sourceFormat, destination, destinationFormat, width, palette, reporter, null, allowVector: true);
+        Convert(source, sourceFormat, destination, destinationFormat, width, palette, reporter, null, SimdLevels.Best);
     }
 
     /// <summary>Converts an image to another pixel format; the result has the size, resolution, profile and metadata of the source.</summary>
@@ -99,6 +100,12 @@ public static class PixelConverter
     /// <summary>Converts an image, optionally compositing it on a background first (<see cref="AlphaFlatten"/>).</summary>
     internal static RasterImage ConvertImage(RasterImage source, PixelFormat format, ReadOnlySpan<byte> palette, DiagnosticsReporter? reporter, Rgba32? background)
     {
+        return ConvertImage(source, format, palette, reporter, background, SimdLevels.Best);
+    }
+
+    /// <summary>The conversion of an image with the kernels of one <see cref="SimdLevel"/> (TR-IMG-018).</summary>
+    internal static RasterImage ConvertImage(RasterImage source, PixelFormat format, ReadOnlySpan<byte> palette, DiagnosticsReporter? reporter, Rgba32? background, SimdLevel level)
+    {
         ArgumentNullException.ThrowIfNull(source);
         ObjectDisposedException.ThrowIf(source.IsDisposed, source);
         if (!CanConvert(source.PixelFormat, format) || (background is not null && IsIndexed(format)))
@@ -112,7 +119,7 @@ public static class PixelConverter
         {
             for (int y = 0; y < source.Height; y++)
             {
-                Convert(source.GetRowSpan(y), source.PixelFormat, result.GetRowSpan(y), format, source.Width, palette, reporter, background, allowVector: true);
+                Convert(source.GetRowSpan(y), source.PixelFormat, result.GetRowSpan(y), format, source.Width, palette, reporter, background, level);
             }
 
             result.SetDpi(source.DpiX, source.DpiY);
@@ -129,7 +136,7 @@ public static class PixelConverter
 
     /// <summary>
     /// The conversion of one row. <paramref name="background"/> composites the straight pixels at 8 bits before they are written;
-    /// <paramref name="allowVector"/> <see langword="false"/> forces the scalar kernels (TR-IMG-018).
+    /// <paramref name="level"/> is the widest vector width the kernels may use, <see cref="SimdLevel.Scalar"/> for none (TR-IMG-018).
     /// </summary>
     internal static void Convert(
         ReadOnlySpan<byte> source,
@@ -140,7 +147,7 @@ public static class PixelConverter
         ReadOnlySpan<byte> palette,
         DiagnosticsReporter? reporter,
         Rgba32? background,
-        bool allowVector)
+        SimdLevel level)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(width);
         long sourceRow = sourceFormat.GetRowBytes(width);
@@ -186,19 +193,19 @@ public static class PixelConverter
 
             if (IsPremultiplied(sourceFormat) && IsPremultiplied(destinationFormat))
             {
-                PixelKernels.SwapRedBlue(source, destination, allowVector);
+                PixelKernels.SwapRedBlue(source, destination, level);
                 return;
             }
 
             if (sourceFormat == PixelFormat.Rgba32 && IsPremultiplied(destinationFormat))
             {
-                PixelKernels.PremultiplyRgba(source, destination, destinationFormat == PixelFormat.Bgra32Premultiplied, allowVector);
+                PixelKernels.PremultiplyRgba(source, destination, destinationFormat == PixelFormat.Bgra32Premultiplied, level);
                 return;
             }
 
             if (IsPremultiplied(sourceFormat) && destinationFormat == PixelFormat.Rgba32)
             {
-                PixelKernels.UnpremultiplyRgba(source, destination, sourceFormat == PixelFormat.Bgra32Premultiplied, allowVector);
+                PixelKernels.UnpremultiplyRgba(source, destination, sourceFormat == PixelFormat.Bgra32Premultiplied, level);
                 return;
             }
         }
@@ -238,31 +245,31 @@ public static class PixelConverter
                     PixelKernels.GrayReplaceWide(wide, count);
                 }
 
-                PixelKernels.Narrow(wide, rgba, 4 * count, allowVector);
+                PixelKernels.Narrow(wide, rgba, 4 * count, level);
             }
             else
             {
-                Unpack8(from, sourceFormat, rgba, indices, count, palette, allowVector);
+                Unpack8(from, sourceFormat, rgba, indices, count, palette, level);
             }
 
             if (flatten)
             {
-                PixelKernels.FlattenRgba(rgba, count, flat.R, flat.G, flat.B, flat.A, allowVector);
+                PixelKernels.FlattenRgba(rgba, count, flat.R, flat.G, flat.B, flat.A, level);
             }
 
             if (destinationWide)
             {
                 if (destinationGray)
                 {
-                    PixelKernels.GrayReplaceRgba(rgba, count, allowVector);
+                    PixelKernels.GrayReplaceRgba(rgba, count, level);
                 }
 
-                PixelKernels.Widen(rgba, wide, 4 * count, allowVector);
+                PixelKernels.Widen(rgba, wide, 4 * count, level);
                 Pack16(wide, to, destinationFormat, count);
             }
             else
             {
-                Pack8(rgba, to, destinationFormat, count, allowVector);
+                Pack8(rgba, to, destinationFormat, count, level);
             }
         }
     }
@@ -306,7 +313,7 @@ public static class PixelConverter
 
     // ------------------------------------------------------------------ unpacking to the pivots
 
-    private static void Unpack8(ReadOnlySpan<byte> source, PixelFormat format, Span<byte> rgba, Span<byte> indices, int count, ReadOnlySpan<byte> palette, bool allowVector)
+    private static void Unpack8(ReadOnlySpan<byte> source, PixelFormat format, Span<byte> rgba, Span<byte> indices, int count, ReadOnlySpan<byte> palette, SimdLevel level)
     {
         switch (format)
         {
@@ -314,13 +321,13 @@ public static class PixelConverter
                 source.Slice(0, 4 * count).CopyTo(rgba);
                 break;
             case PixelFormat.Rgba32Premultiplied:
-                PixelKernels.UnpremultiplyRgba(source.Slice(0, 4 * count), rgba, false, allowVector);
+                PixelKernels.UnpremultiplyRgba(source.Slice(0, 4 * count), rgba, false, level);
                 break;
             case PixelFormat.Bgra32Premultiplied:
-                PixelKernels.UnpremultiplyRgba(source.Slice(0, 4 * count), rgba, true, allowVector);
+                PixelKernels.UnpremultiplyRgba(source.Slice(0, 4 * count), rgba, true, level);
                 break;
             case PixelFormat.Rgb24:
-                PixelKernels.Rgb24ToRgba(source, rgba, count, allowVector);
+                PixelKernels.Rgb24ToRgba(source, rgba, count, level);
                 break;
             case PixelFormat.Gray8:
                 for (int i = 0; i < count; i++)
@@ -413,7 +420,7 @@ public static class PixelConverter
 
     // ------------------------------------------------------------------ packing from the pivots
 
-    private static void Pack8(ReadOnlySpan<byte> rgba, Span<byte> destination, PixelFormat format, int count, bool allowVector)
+    private static void Pack8(ReadOnlySpan<byte> rgba, Span<byte> destination, PixelFormat format, int count, SimdLevel level)
     {
         switch (format)
         {
@@ -421,19 +428,19 @@ public static class PixelConverter
                 rgba.Slice(0, 4 * count).CopyTo(destination);
                 break;
             case PixelFormat.Rgba32Premultiplied:
-                PixelKernels.PremultiplyRgba(rgba.Slice(0, 4 * count), destination, false, allowVector);
+                PixelKernels.PremultiplyRgba(rgba.Slice(0, 4 * count), destination, false, level);
                 break;
             case PixelFormat.Bgra32Premultiplied:
-                PixelKernels.PremultiplyRgba(rgba.Slice(0, 4 * count), destination, true, allowVector);
+                PixelKernels.PremultiplyRgba(rgba.Slice(0, 4 * count), destination, true, level);
                 break;
             case PixelFormat.Rgb24:
-                PixelKernels.RgbaToRgb24(rgba, destination, count, allowVector);
+                PixelKernels.RgbaToRgb24(rgba, destination, count, level);
                 break;
             case PixelFormat.Gray8:
-                PixelKernels.GrayFromRgba(rgba, destination, count, allowVector);
+                PixelKernels.GrayFromRgba(rgba, destination, count, level);
                 break;
             case PixelFormat.GrayAlpha16:
-                PixelKernels.GrayAlphaFromRgba(rgba, destination, count, allowVector);
+                PixelKernels.GrayAlphaFromRgba(rgba, destination, count, level);
                 break;
             case PixelFormat.Cmyk32:
                 for (int i = 0; i < count; i++)

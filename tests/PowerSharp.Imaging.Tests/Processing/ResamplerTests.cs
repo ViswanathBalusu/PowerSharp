@@ -2,6 +2,7 @@
 
 using System.Security.Cryptography;
 using PowerSharp.Imaging.Processing;
+using PowerSharp.Imaging.Processing.Simd;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Imaging;
 using PowerSharp.Testing;
@@ -286,7 +287,7 @@ public sealed class ResamplerTests
     }
 
     [TestMethod]
-    public void Resample_VectorEqualsScalar_OnRandomImages_EveryFilterAndSize()
+    public void Resample_EveryLevelEqualsScalar_OnRandomImages_EveryFilterAndSize()
     {
         Random random = TestRandom.Create();
         (int Width, int Height)[] sizes = [(1, 1), (3, 2), (7, 5), (16, 9), (31, 23), (45, 12), (64, 64), (5, 70)];
@@ -297,16 +298,19 @@ public sealed class ResamplerTests
             {
                 foreach ((int width, int height) in sizes)
                 {
-                    using RasterImage scalar = Resampler.Resample(source, width, height, filter, default, allowVector: false);
-                    using RasterImage vector = Resampler.Resample(source, width, height, filter, default, allowVector: true);
-                    CollectionAssert.AreEqual(Bytes(scalar), Bytes(vector), $"{format} {filter} {width}x{height}");
+                    using RasterImage scalar = Resampler.Resample(source, width, height, filter, default, SimdLevel.Scalar);
+                    foreach (SimdLevel level in SimdLevels.All)
+                    {
+                        using RasterImage other = Resampler.Resample(source, width, height, filter, default, level);
+                        CollectionAssert.AreEqual(Bytes(scalar), Bytes(other), $"{format} {filter} {width}x{height} {level}");
+                    }
                 }
             }
         }
     }
 
     [TestMethod]
-    public void Kernels_VectorEqualsScalar_OnRandomAndExtremeInputs()
+    public void Kernels_EveryLevelEqualsScalar_OnRandomAndExtremeInputs()
     {
         Random random = TestRandom.Create();
         for (int round = 0; round < 200; round++)
@@ -317,49 +321,101 @@ public sealed class ResamplerTests
             byte[] pixels = new byte[4 * sourceLength];
             random.NextBytes(pixels);
             ushort[] scalar = new ushort[4 * destinationLength];
-            ushort[] vector = new ushort[4 * destinationLength];
-            Resampler.HorizontalPass(pixels, scalar, table, allowVector: false);
-            Resampler.HorizontalPass(pixels, vector, table, allowVector: true);
-            CollectionAssert.AreEqual(scalar, vector, $"horizontal, round {round}");
-
-            int length = 4 * random.Next(1, 30);
-            ushort[] row = new ushort[length];
-            int[] sumsScalar = new int[length];
-            for (int i = 0; i < length; i++)
+            Resampler.HorizontalPass(pixels, scalar, table, SimdLevel.Scalar);
+            foreach (SimdLevel level in SimdLevels.All)
             {
-                row[i] = (ushort)random.Next(0, 32641);
-                sumsScalar[i] = random.Next(-40_000_000, 600_000_000);
+                ushort[] other = new ushort[4 * destinationLength];
+                Resampler.HorizontalPass(pixels, other, table, level);
+                CollectionAssert.AreEqual(scalar, other, $"horizontal, round {round}, {level}");
             }
 
-            int[] sumsVector = [.. sumsScalar];
-            int weight = random.Next(-3000, 20000);
-            Resampler.Accumulate(row, weight, sumsScalar, allowVector: false);
-            Resampler.Accumulate(row, weight, sumsVector, allowVector: true);
-            CollectionAssert.AreEqual(sumsScalar, sumsVector, $"accumulate, round {round}");
+            // The vertical pass: random taps, the extreme and negative weights of the cubic and Lanczos lobes, rows with padding.
+            int length = 4 * random.Next(1, 30);
+            int stride = length + random.Next(0, 9);
+            int firstRow = random.Next(0, 4);
+            int[] weights = new int[random.Next(1, 7)];
+            for (int k = 0; k < weights.Length; k++)
+            {
+                weights[k] = random.Next(-4000, 12000);
+            }
+
+            ushort[] rows = new ushort[(firstRow + weights.Length) * stride];
+            for (int i = 0; i < rows.Length; i++)
+            {
+                rows[i] = (ushort)random.Next(0, 32641);
+            }
 
             byte[] bytesScalar = new byte[length];
-            byte[] bytesVector = new byte[length];
-            Resampler.RoundRow(sumsScalar, bytesScalar, allowVector: false);
-            Resampler.RoundRow(sumsScalar, bytesVector, allowVector: true);
-            CollectionAssert.AreEqual(bytesScalar, bytesVector, $"round, round {round}");
+            Resampler.VerticalRow(rows, stride, firstRow, weights, bytesScalar, length, SimdLevel.Scalar);
+            AssertVerticalReference(rows, stride, firstRow, weights, length, bytesScalar);
+            foreach (SimdLevel level in SimdLevels.All)
+            {
+                byte[] bytesOther = new byte[length];
+                Resampler.VerticalRow(rows, stride, firstRow, weights, bytesOther, length, level);
+                CollectionAssert.AreEqual(bytesScalar, bytesOther, $"vertical, round {round}, {level}");
+            }
         }
     }
 
     [TestMethod]
-    public void RoundRow_RoundsHalvesUp_ClampsAndLowersColourToAlpha()
+    public void VerticalRow_RoundsHalvesUp_ClampsAndLowersColourToAlpha_OnEveryLevel()
     {
-        // One unit of the result is 2^21; 2^20 is a half.
-        const int Unit = 1 << 21;
-        int[] sums = [(10 * Unit) + (Unit / 2), (10 * Unit) + (Unit / 2) - 1, -5 * Unit, 300 * Unit, 200 * Unit, 50 * Unit, 0, 100 * Unit];
-        byte[] result = new byte[8];
+        // One unit of the result is 2^21 and a weight of 16,384 is one, so an intermediate of 128 × v gives the sum v × 2^21.
+        // The first pixel: 10.5 rounds up to 11, just below it to 10, 0 stays, 255 stays. The second has alpha 100: 200 is lowered to
+        // it, 50 and 0 stay.
+        ushort[] row = [1344, 1343, 0, 32640, 25600, 6400, 0, 12800];
+        byte[] expected = [11, 10, 0, 255, 100, 50, 0, 100];
+        foreach (SimdLevel level in SimdLevels.All)
+        {
+            byte[] result = new byte[8];
+            Resampler.VerticalRow(row, 8, 0, [16384], result, 8, level);
+            CollectionAssert.AreEqual(expected, result, level.ToString());
 
-        Resampler.RoundRow(sums, result, allowVector: false);
-
-        // The first pixel: 10.5 rounds up to 11, just below it to 10, -5 clamps to 0, 300 to 255. The second has alpha 100: 200 is
-        // lowered to it, 50 and 0 stay.
-        CollectionAssert.AreEqual(new byte[] { 11, 10, 0, 255, 100, 50, 0, 100 }, result);
+            // A negative sum clamps to 0, a sum above 255 to 255 (then the colour is lowered to the alpha, also 255).
+            Resampler.VerticalRow(row, 8, 0, [-16384], result, 8, level);
+            CollectionAssert.AreEqual(new byte[8], result, level.ToString());
+            ushort[] bright = [32640, 32640, 0, 32640, 32640, 32640, 0, 32640];
+            Resampler.VerticalRow(bright, 8, 0, [40000], result, 8, level);
+            CollectionAssert.AreEqual(new byte[] { 255, 255, 0, 255, 255, 255, 0, 255 }, result, level.ToString());
+        }
     }
 
+    [TestMethod]
+    public void VerticalRow_ShortBuffers_Throw()
+    {
+        ushort[] rows = new ushort[16];
+        byte[] result = new byte[8];
+        Assert.ThrowsExactly<ArgumentException>(() => Resampler.VerticalRow(rows, 8, 0, [8192, 8192, 1], result, 8, SimdLevel.Scalar));
+        Assert.ThrowsExactly<ArgumentException>(() => Resampler.VerticalRow(rows, 8, 0, [16384], new byte[7], 8, SimdLevel.Scalar));
+        Assert.ThrowsExactly<ArgumentException>(() => Resampler.VerticalRow(rows, 8, 0, [], result, 8, SimdLevel.Vector256));
+        Assert.ThrowsExactly<ArgumentException>(() => Resampler.VerticalRow(rows, 6, 0, [16384], result, 8, SimdLevel.Vector256));
+    }
+
+    private static void AssertVerticalReference(ushort[] rows, int stride, int firstRow, int[] weights, int length, byte[] actual)
+    {
+        // A reading of the rule in 64-bit arithmetic: the sum of the weighted samples, plus half, floored to a multiple of 2^21.
+        for (int i = 0; i < length; i += 4)
+        {
+            long[] value = new long[4];
+            for (int c = 0; c < 4; c++)
+            {
+                long sum = 0;
+                for (int k = 0; k < weights.Length; k++)
+                {
+                    sum += (long)weights[k] * rows[((firstRow + k) * stride) + i + c];
+                }
+
+                value[c] = Math.Clamp((sum + (1L << 20)) >> 21, 0, 255);
+            }
+
+            for (int c = 0; c < 3; c++)
+            {
+                Assert.AreEqual((byte)Math.Min(value[c], value[3]), actual[i + c], $"sample {i + c}");
+            }
+
+            Assert.AreEqual((byte)value[3], actual[i + 3], $"alpha {i + 3}");
+        }
+    }
     [TestMethod]
     public void Resample_GoldenChart_EqualsTheReference_AndThes_goldenHashes()
     {

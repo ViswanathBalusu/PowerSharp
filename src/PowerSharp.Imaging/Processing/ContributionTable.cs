@@ -36,6 +36,7 @@ internal sealed class ContributionTable
     private readonly int[] _starts;
     private readonly int[] _offsets;
     private readonly int[] _weights;
+    private short[]? _shortWeights;
 
     private ContributionTable(int sourceLength, int[] starts, int[] offsets, int[] weights)
     {
@@ -47,6 +48,11 @@ internal sealed class ContributionTable
         int first = int.MaxValue;
         int end = 0;
         bool identity = starts.Length == sourceLength;
+        bool fits = true;
+        foreach (int weight in weights)
+        {
+            fits &= weight is >= short.MinValue and <= short.MaxValue;
+        }
         for (int i = 0; i < starts.Length; i++)
         {
             int count = offsets[i + 1] - offsets[i];
@@ -57,6 +63,8 @@ internal sealed class ContributionTable
         }
 
         MaxCount = maxCount;
+        WeightsFitInt16 = fits;
+
         FirstSource = first;
         EndSource = end;
         IsIdentity = identity;
@@ -76,6 +84,9 @@ internal sealed class ContributionTable
 
     /// <summary>Gets one past the last source index that contributes to any output sample.</summary>
     internal int EndSource { get; }
+
+    /// <summary>Gets a value that tells whether every weight fits in a signed 16-bit integer, which the multiply-add kernels of <see cref="Simd.ResampleSimd"/> need.</summary>
+    internal bool WeightsFitInt16 { get; }
 
     /// <summary>Gets a value that tells whether every output sample is the source sample of the same index with the weight 1.</summary>
     internal bool IsIdentity { get; }
@@ -207,6 +218,36 @@ internal sealed class ContributionTable
         int offset = _offsets[index];
         return _weights.AsSpan(offset, _offsets[index + 1] - offset);
     }
+
+    /// <summary>Gets the weights of all output samples as 16-bit integers, at the offsets of <see cref="Offsets"/>; only when <see cref="WeightsFitInt16"/>.</summary>
+    /// <exception cref="InvalidOperationException">A weight does not fit in 16 bits.</exception>
+    internal ReadOnlySpan<short> GetShortWeights()
+    {
+        short[]? shorts = _shortWeights;
+        if (shorts is null)
+        {
+            if (!WeightsFitInt16)
+            {
+                throw new InvalidOperationException("A weight does not fit in 16 bits.");
+            }
+
+            shorts = new short[_weights.Length];
+            for (int i = 0; i < shorts.Length; i++)
+            {
+                shorts[i] = (short)_weights[i];
+            }
+
+            _shortWeights = shorts;
+        }
+
+        return shorts;
+    }
+
+    /// <summary>Gets the first contributor of every output sample, what <see cref="GetStart"/> returns, for kernels that walk the table without a call per sample.</summary>
+    internal ReadOnlySpan<int> Starts => _starts;
+
+    /// <summary>Gets the index of the first weight of every output sample in the weights, and one past the last weight at the end: <see cref="Length"/> + 1 entries, which are also the offsets in <see cref="GetShortWeights"/>.</summary>
+    internal ReadOnlySpan<int> Offsets => _offsets;
 
     /// <summary>The source index under the centre of an output sample: ⌊(2i + 1) n_in ÷ (2 n_out)⌋, which is below n_in.</summary>
     internal static int NearestSource(int index, int sourceLength, int destinationLength)
