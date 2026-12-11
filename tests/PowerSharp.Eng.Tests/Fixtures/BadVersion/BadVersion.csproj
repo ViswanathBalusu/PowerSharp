@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Must fail: a version on the PackageReference (PSPKG001). -->
+  <ItemGroup>
+    <PackageReference Include="System.IO.Hashing" Version="11.0.1" />
+  </ItemGroup>
+</Project>

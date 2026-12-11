@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Must fail: VersionOverride (PSPKG002). -->
+  <ItemGroup>
+    <PackageReference Include="System.IO.Hashing" VersionOverride="10.0.0" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,78 @@
+<Project>
+  <!--
+    Central package management (spec 02 section 2, FR-PLT-025, FR-PLT-001).
+
+    Every package version is declared here once and nowhere else. Project files use
+    <PackageReference Include="..." /> without Version or VersionOverride; eng/LockedRestore.targets
+    fails the build when one does. Only packages of the allow-list (spec 02 sections 2.1 and 2.2) may
+    appear below. Adding one needs the approval recorded in eng/dependency-allowlist.json (T02.02.01).
+
+    Packages that are pending an owner decision (BenchmarkDotNet, SharpFuzz; spec 02 section 2.2) are
+    deliberately absent until the decision is recorded.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+    <!-- Floating versions are rejected by NuGet here and by eng/LockedRestore.targets in PackageReference. -->
+    <CentralPackageFloatingVersionsEnabled>false</CentralPackageFloatingVersionsEnabled>
+  </PropertyGroup>
+
+  <!-- Runtime dependencies for every library package (spec 02 section 2.1). -->
+  <ItemGroup Label="Runtime: every library">
+    <PackageVersion Include="System.Security.Cryptography.Xml" Version="11.0.1" />
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
+    <PackageVersion Include="System.IO.Hashing" Version="11.0.1" />
+    <PackageVersion Include="System.Numerics.Tensors" Version="11.0.1" />
+  </ItemGroup>
+
+  <!-- Runtime dependencies that only the named package may reference (spec 02 section 2.1). -->
+  <ItemGroup Label="Runtime: package-scoped">
+    <!-- PowerSharp.Ai, PowerSharp.Agents -->
+    <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="11.1.0" />
+    <!-- PowerSharp.Ai.Tokenizers -->
+    <PackageVersion Include="Microsoft.ML.Tokenizers" Version="3.0.0" />
+    <!-- PowerSharp.Mcp; pending owner decision D-012 -->
+    <PackageVersion Include="ModelContextProtocol" Version="2.4.1" />
+    <!-- PowerSharp.Provenance; pending owner decision D-016 -->
+    <PackageVersion Include="System.Formats.Cbor" Version="11.0.1" />
+  </ItemGroup>
+
+  <!--
+    Build-time analyzer reference of PowerSharp.Generators and the PowerSharp analyzers (never a runtime
+    dependency). Pinned to the Roslyn of the .NET 10 SDK (5.0.x) so the generator loads in the oldest
+    compiler a net10.0 consumer can use; raise it only when the supported SDK floor moves.
+  -->
+  <ItemGroup Label="Build: analyzers and generators">
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Build: packaging, SourceLink, SBOM, API compatibility">
+    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.101" />
+    <PackageVersion Include="Microsoft.Sbom.Targets" Version="4.1.13" />
+    <PackageVersion Include="Microsoft.DotNet.ApiCompat.Task" Version="11.0.101" />
+  </ItemGroup>
+
+  <!-- Test-time (spec 02 section 2.2, ADR-0004). MSTest.Sdk itself is pinned in global.json. -->
+  <!--
+    MSTest.Sdk (global.json) injects its own PackageVersion items for Microsoft.Testing.Platform and the
+    extensions it enables (CodeCoverage, TrxReport, CrashDump, HangDump) when central package management
+    is on, at the versions it ships with; declaring them again would fail with NU1506. The entries below
+    therefore apply to projects that do not use MSTest.Sdk, and must stay equal to the MSTest.Sdk versions.
+  -->
+  <ItemGroup Label="Test: Microsoft.Testing.Platform and extensions" Condition="'$(UsingMSTestSdk)' != 'true'">
+    <PackageVersion Include="Microsoft.Testing.Platform" Version="2.5.3" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.3" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.CrashDump" Version="2.5.3" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.HangDump" Version="2.5.3" />
+  </ItemGroup>
+
+  <ItemGroup Label="Test: Roslyn analyzer and source-generator testing">
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzer.Testing" Version="1.1.4" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Analyzer.Testing" Version="1.1.4" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.CodeFix.Testing" Version="1.1.4" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.SourceGenerators.Testing" Version="1.1.4" />
+  </ItemGroup>
+</Project>

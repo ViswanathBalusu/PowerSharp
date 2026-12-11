@@ -1,0 +1,33 @@
+<Project InitialTargets="PowerSharpCheckPackageReferences">
+  <!--
+    Package version policy (FR-PLT-025, T02.01.03). Imported from Directory.Build.targets.
+
+    Package versions are declared once, in Directory.Packages.props. A project that writes a version
+    anywhere else, or one that uses a floating version, fails before restore and before build.
+    Locked restore is switched on by Directory.Build.props when CI=true (RestoreLockedMode); every
+    project commits its packages.lock.json.
+  -->
+  <Target Name="PowerSharpCheckPackageReferences">
+    <ItemGroup>
+      <!-- References that the SDK adds itself (NETStandard.Library on netstandard2.0, for example) are marked IsImplicitlyDefined and carry their own version. -->
+      <_PowerSharpUserRef Include="@(PackageReference)" Condition="'%(PackageReference.IsImplicitlyDefined)' != 'true'" />
+      <_PowerSharpVersioned Include="@(_PowerSharpUserRef)" Condition="'%(_PowerSharpUserRef.Version)' != ''" />
+      <_PowerSharpOverridden Include="@(_PowerSharpUserRef)" Condition="'%(_PowerSharpUserRef.VersionOverride)' != ''" />
+      <_PowerSharpFloatingRef Include="@(_PowerSharpUserRef)" Condition="$([System.String]::Copy('%(_PowerSharpUserRef.Version)').Contains('*')) or $([System.String]::Copy('%(_PowerSharpUserRef.VersionOverride)').Contains('*'))" />
+      <_PowerSharpFloatingCentral Include="@(PackageVersion)" Condition="$([System.String]::Copy('%(PackageVersion.Version)').Contains('*'))" />
+    </ItemGroup>
+
+    <Error Condition="'@(_PowerSharpFloatingRef)' != ''"
+           Code="PSPKG003"
+           Text="Project '$(MSBuildProjectName)': PackageReference '%(_PowerSharpFloatingRef.Identity)' uses a floating version. Use an exact version in Directory.Packages.props (FR-PLT-025)." />
+    <Error Condition="'@(_PowerSharpFloatingCentral)' != ''"
+           Code="PSPKG004"
+           Text="Project '$(MSBuildProjectName)': PackageVersion '%(_PowerSharpFloatingCentral.Identity)' in Directory.Packages.props uses a floating version '%(_PowerSharpFloatingCentral.Version)'. Use an exact version (FR-PLT-025)." />
+    <Error Condition="'@(_PowerSharpVersioned)' != ''"
+           Code="PSPKG001"
+           Text="Project '$(MSBuildProjectName)': PackageReference '%(_PowerSharpVersioned.Identity)' sets Version='%(_PowerSharpVersioned.Version)'. Declare the version once in Directory.Packages.props and reference the package without a version (FR-PLT-025)." />
+    <Error Condition="'@(_PowerSharpOverridden)' != ''"
+           Code="PSPKG002"
+           Text="Project '$(MSBuildProjectName)': PackageReference '%(_PowerSharpOverridden.Identity)' sets VersionOverride='%(_PowerSharpOverridden.VersionOverride)'. Version overrides are not allowed; change Directory.Packages.props (FR-PLT-025)." />
+  </Target>
+</Project>
