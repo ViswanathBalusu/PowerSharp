@@ -329,3 +329,34 @@ override PowerSharp.Imaging.CcittFaxParameters.ToString() -> string!
 static PowerSharp.Imaging.CcittFax.Decode(System.ReadOnlySpan<byte> data, PowerSharp.Imaging.CcittFaxParameters! parameters, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken), PowerSharp.Imaging.DecodeOptions? options = null) -> PowerSharp.Imaging.Bitonal!
 static PowerSharp.Imaging.CcittFaxParameters.operator !=(PowerSharp.Imaging.CcittFaxParameters? left, PowerSharp.Imaging.CcittFaxParameters? right) -> bool
 static PowerSharp.Imaging.CcittFaxParameters.operator ==(PowerSharp.Imaging.CcittFaxParameters? left, PowerSharp.Imaging.CcittFaxParameters? right) -> bool
+PowerSharp.Imaging.ChromaSubsampling
+PowerSharp.Imaging.ChromaSubsampling.Yuv420 = 2 -> PowerSharp.Imaging.ChromaSubsampling
+PowerSharp.Imaging.ChromaSubsampling.Yuv422 = 1 -> PowerSharp.Imaging.ChromaSubsampling
+PowerSharp.Imaging.ChromaSubsampling.Yuv444 = 0 -> PowerSharp.Imaging.ChromaSubsampling
+PowerSharp.Imaging.JpegEncoderOptions
+PowerSharp.Imaging.JpegEncoderOptions.Background.get -> PowerSharp.Primitives.Colors.Rgba32?
+PowerSharp.Imaging.JpegEncoderOptions.Background.init -> void
+PowerSharp.Imaging.JpegEncoderOptions.Deconstruct(out int Quality, out PowerSharp.Imaging.ChromaSubsampling Subsampling, out bool OptimizeHuffman, out int RestartInterval, out double? Dpi, out bool EmbedProfile, out PowerSharp.Primitives.Colors.Rgba32? Background, out PowerSharp.Primitives.Diagnostics.IDiagnosticsSink? Diagnostics) -> void
+PowerSharp.Imaging.JpegEncoderOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink?
+PowerSharp.Imaging.JpegEncoderOptions.Diagnostics.init -> void
+PowerSharp.Imaging.JpegEncoderOptions.Dpi.get -> double?
+PowerSharp.Imaging.JpegEncoderOptions.Dpi.init -> void
+PowerSharp.Imaging.JpegEncoderOptions.EmbedProfile.get -> bool
+PowerSharp.Imaging.JpegEncoderOptions.EmbedProfile.init -> void
+PowerSharp.Imaging.JpegEncoderOptions.Equals(PowerSharp.Imaging.JpegEncoderOptions? other) -> bool
+PowerSharp.Imaging.JpegEncoderOptions.JpegEncoderOptions(int Quality = 90, PowerSharp.Imaging.ChromaSubsampling Subsampling = PowerSharp.Imaging.ChromaSubsampling.Yuv420, bool OptimizeHuffman = false, int RestartInterval = 0, double? Dpi = null, bool EmbedProfile = true, PowerSharp.Primitives.Colors.Rgba32? Background = null, PowerSharp.Primitives.Diagnostics.IDiagnosticsSink? Diagnostics = null) -> void
+PowerSharp.Imaging.JpegEncoderOptions.OptimizeHuffman.get -> bool
+PowerSharp.Imaging.JpegEncoderOptions.OptimizeHuffman.init -> void
+PowerSharp.Imaging.JpegEncoderOptions.Quality.get -> int
+PowerSharp.Imaging.JpegEncoderOptions.Quality.init -> void
+PowerSharp.Imaging.JpegEncoderOptions.RestartInterval.get -> int
+PowerSharp.Imaging.JpegEncoderOptions.RestartInterval.init -> void
+PowerSharp.Imaging.JpegEncoderOptions.Subsampling.get -> PowerSharp.Imaging.ChromaSubsampling
+PowerSharp.Imaging.JpegEncoderOptions.Subsampling.init -> void
+override PowerSharp.Imaging.JpegEncoderOptions.<Clone>$() -> PowerSharp.Imaging.JpegEncoderOptions!
+override PowerSharp.Imaging.JpegEncoderOptions.Equals(object? obj) -> bool
+override PowerSharp.Imaging.JpegEncoderOptions.GetHashCode() -> int
+override PowerSharp.Imaging.JpegEncoderOptions.ToString() -> string!
+override sealed PowerSharp.Imaging.JpegEncoderOptions.Equals(PowerSharp.Imaging.EncoderOptions? other) -> bool
+static PowerSharp.Imaging.JpegEncoderOptions.operator !=(PowerSharp.Imaging.JpegEncoderOptions? left, PowerSharp.Imaging.JpegEncoderOptions? right) -> bool
+static PowerSharp.Imaging.JpegEncoderOptions.operator ==(PowerSharp.Imaging.JpegEncoderOptions? left, PowerSharp.Imaging.JpegEncoderOptions? right) -> bool

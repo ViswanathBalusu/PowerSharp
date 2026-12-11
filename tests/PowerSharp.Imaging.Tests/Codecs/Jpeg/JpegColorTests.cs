@@ -615,7 +615,7 @@ public sealed class JpegColorTests
         using var image = RasterImage.Decode(stream);
 
         Assert.IsTrue(ImageCodecs.CanDecode(ImageFormat.Jpeg));
-        Assert.IsFalse(ImageCodecs.CanEncode(ImageFormat.Jpeg));
+        Assert.IsTrue(ImageCodecs.CanEncode(ImageFormat.Jpeg));
         AssertBlocks(image, s_ycbcrGolden, "stream");
     }
 }
