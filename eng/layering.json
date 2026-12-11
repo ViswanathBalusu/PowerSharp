@@ -39,6 +39,10 @@
       "rank": 6,
       "description": "Conversion, MCP, CLI and the agent host with its adapters."
     },
+    "opt": {
+      "rank": 7,
+      "description": "Optional bridge packages outside the main graph; they reference lower layers and nothing references them (spec 01 section 3, layer 'opt')."
+    },
     "build": {
       "rank": null,
       "description": "Roslyn generators and analyzers (netstandard2.0). They reference no PowerSharp assembly and no assembly may reference them with a project reference."
@@ -348,6 +352,20 @@
       "frameworkReferences": ["Microsoft.AspNetCore.App"],
       "packageReferences": []
     },
+    "PowerSharp.Extensions.Logging": {
+      "layer": "opt",
+      "kind": "library",
+      "path": "src/PowerSharp.Extensions.Logging/PowerSharp.Extensions.Logging.csproj",
+      "targetFramework": "net10.0",
+      "references": ["PowerSharp.Primitives"],
+      "frameworkReferences": [],
+      "packageReferences": [
+        {
+          "id": "Microsoft.Extensions.Logging.Abstractions",
+          "status": "planned"
+        }
+      ]
+    },
     "PowerSharp.All": {
       "layer": "meta",
       "kind": "meta",
@@ -457,6 +475,22 @@
       ],
       "reason": "The agent host knows no web framework and no protocol; AG-UI and A2A are adapters on top of it (FR-AGT-001, ADR-0010).",
       "requirements": ["FR-AGT-001"]
+    },
+    {
+      "rule": "no-logging-framework-in-the-core",
+      "from": [
+        "PowerSharp.Primitives",
+        "PowerSharp",
+        "PowerSharp.Rendering",
+        "PowerSharp.Ai",
+        "PowerSharp.Conversion",
+        "PowerSharp.Mcp",
+        "PowerSharp.Agents",
+        "PowerSharp.All"
+      ],
+      "to": ["PowerSharp.Extensions.Logging"],
+      "reason": "Diagnostics leave the library through IDiagnosticsSink only; the bridge to Microsoft.Extensions.Logging is a separate optional package that no other package references (IR-DIA-004, ADR-0011).",
+      "requirements": ["IR-DIA-004"]
     },
     {
       "rule": "cli-uses-conversion-only",

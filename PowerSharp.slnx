@@ -12,6 +12,7 @@
     <Project Path="src/PowerSharp.Export.Svg/PowerSharp.Export.Svg.csproj" />
     <Project Path="src/PowerSharp.Export.Web/PowerSharp.Export.Web.csproj" />
     <Project Path="src/PowerSharp.Export.Xps/PowerSharp.Export.Xps.csproj" />
+    <Project Path="src/PowerSharp.Extensions.Logging/PowerSharp.Extensions.Logging.csproj" />
     <Project Path="src/PowerSharp.Generators/PowerSharp.Generators.csproj" />
     <Project Path="src/PowerSharp.Graphics/PowerSharp.Graphics.csproj" />
     <Project Path="src/PowerSharp.Imaging/PowerSharp.Imaging.csproj" />
@@ -47,6 +48,7 @@
     <Project Path="tests/PowerSharp.Export.Svg.Tests/PowerSharp.Export.Svg.Tests.csproj" />
     <Project Path="tests/PowerSharp.Export.Web.Tests/PowerSharp.Export.Web.Tests.csproj" />
     <Project Path="tests/PowerSharp.Export.Xps.Tests/PowerSharp.Export.Xps.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Extensions.Logging.Tests/PowerSharp.Extensions.Logging.Tests.csproj" />
     <Project Path="tests/PowerSharp.Generators.Tests/PowerSharp.Generators.Tests.csproj" />
     <Project Path="tests/PowerSharp.Graphics.Testing/PowerSharp.Graphics.Testing.csproj" />
     <Project Path="tests/PowerSharp.Graphics.Tests/PowerSharp.Graphics.Tests.csproj" />

@@ -67,6 +67,7 @@
     "PowerSharp.Agents": { "kind": "library" },
     "PowerSharp.Agents.AgUi": { "kind": "library" },
     "PowerSharp.Agents.A2A": { "kind": "library" },
+    "PowerSharp.Extensions.Logging": { "kind": "library" },
     "PowerSharp.Compat.AsposeSlides": { "kind": "library" },
     "PowerSharp.Generators": { "kind": "analyzer" },
     "PowerSharp.Migration.Analyzers": { "kind": "analyzer" },

@@ -139,10 +139,10 @@
       "id": "Microsoft.Extensions.DependencyInjection.Abstractions",
       "kind": "package",
       "scope": "runtime",
-      "allowedIn": ["PowerSharp.Mcp", "PowerSharp.Mcp.Tool"],
+      "allowedIn": ["PowerSharp.Extensions.Logging", "PowerSharp.Mcp", "PowerSharp.Mcp.Tool"],
       "license": "MIT",
       "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
-      "notes": "Dependency of ModelContextProtocol (through Microsoft.Extensions.Hosting.Abstractions)."
+      "notes": "Dependency of ModelContextProtocol (through Microsoft.Extensions.Hosting.Abstractions) and of Microsoft.Extensions.Logging.Abstractions (the logging bridge, ADR-0011)."
     },
     {
       "id": "Microsoft.Extensions.Diagnostics.Abstractions",
@@ -175,10 +175,10 @@
       "id": "Microsoft.Extensions.Logging.Abstractions",
       "kind": "package",
       "scope": "runtime",
-      "allowedIn": ["PowerSharp.Mcp", "PowerSharp.Mcp.Tool"],
+      "allowedIn": ["PowerSharp.Extensions.Logging", "PowerSharp.Mcp", "PowerSharp.Mcp.Tool"],
       "license": "MIT",
-      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
-      "notes": "Dependency of ModelContextProtocol.Core (Microsoft package)."
+      "approval": "adr/0011-logging-bridge.md",
+      "notes": "ILogger for the optional logging bridge PowerSharp.Extensions.Logging (ADR-0011; no other library package references it directly, IR-DIA-004). PowerSharp.Mcp and PowerSharp.Mcp.Tool also reach it as a dependency of ModelContextProtocol.Core (Microsoft package)."
     },
     {
       "id": "Microsoft.Extensions.Options",

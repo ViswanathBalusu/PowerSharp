@@ -12,5 +12,6 @@
 | [0008](0008-latest-standards-policy.md) | Latest-standards policy (with the 2026-11 baseline) | Accepted |
 | [0009](0009-mit-license.md) | MIT license | Accepted |
 | [0010](0010-agent-host-and-web-app.md) | Agent host, open agent protocols and a Svelte web app | Accepted for the direction; dependency, priority and deployment choices pending D-107 to D-111 |
+| [0011](0011-logging-bridge.md) | `PowerSharp.Extensions.Logging` bridge and `Microsoft.Extensions.Logging.Abstractions` for that package only | Accepted (D-007; standing approval D-151) |
 
 Template: Context · Decision · Consequences · Alternatives considered. New ADRs take the next number and are linked here.

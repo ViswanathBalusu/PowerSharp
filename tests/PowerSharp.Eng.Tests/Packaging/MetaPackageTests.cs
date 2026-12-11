@@ -22,6 +22,8 @@ public sealed class MetaPackageTests
     private static readonly string[] s_excludedByRequirement =
     [
         "PowerSharp.Mcp", "PowerSharp.Agents.AgUi", "PowerSharp.Agents.A2A", "PowerSharp.Cli", "PowerSharp.Generators", "PowerSharp.Compat.AsposeSlides",
+        // The optional logging bridge (ADR-0011) is not part of the meta-package either; FR-PLT-045 names it once D-007 is reflected in spec 02.
+        "PowerSharp.Extensions.Logging",
     ];
 
     private static readonly string[] s_mustBeIncluded = ["PowerSharp.Ai", "PowerSharp.Agents"];

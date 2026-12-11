@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Bridge from PowerSharp diagnostics to Microsoft.Extensions.Logging.</Description>
+    <PackageTags>powersharp;diagnostics;logging;ilogger;microsoft-extensions-logging</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- ILogger for the diagnostics sink; allowed for this package only (ADR-0011, decision D-007, IR-DIA-004). -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+</Project>

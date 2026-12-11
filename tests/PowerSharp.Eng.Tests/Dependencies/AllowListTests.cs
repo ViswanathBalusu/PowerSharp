@@ -66,6 +66,7 @@ public sealed class AllowListTests
         AssertScoped(allowList, AllowListKind.Package, "Microsoft.ML.Tokenizers", AllowListScope.Runtime, "PowerSharp.Ai.Tokenizers");
         AssertScoped(allowList, AllowListKind.Package, "ModelContextProtocol", AllowListScope.Runtime, "PowerSharp.Mcp", "PowerSharp.Mcp.Tool");
         AssertScoped(allowList, AllowListKind.Package, "System.Formats.Cbor", AllowListScope.Runtime, "PowerSharp.Provenance");
+        AssertScoped(allowList, AllowListKind.Package, "Microsoft.Extensions.Logging.Abstractions", AllowListScope.Runtime, "PowerSharp.Extensions.Logging", "PowerSharp.Mcp", "PowerSharp.Mcp.Tool");
         AssertScoped(
             allowList,
             AllowListKind.Framework,
