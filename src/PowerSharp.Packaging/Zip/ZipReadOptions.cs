@@ -1,12 +1,16 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.ComponentModel;
+
 namespace PowerSharp.Packaging.Zip;
 
 /// <summary>
 /// When the reader rebuilds the entry list of an archive from its local file headers instead of reading the central directory (FR-PKG-082;
-/// spec 06 sections 4.4 and 6.4).
+/// spec 06 sections 4.4 and 6.4). It is public so that <see cref="ZipPackageReader.Open(System.IO.Stream, PowerSharp.Primitives.Operations.OperationScope, ZipRecoveryMode)"/>
+/// can offer recovery to the readers of other formats and to tests that cannot see internals (FR-TST-010).
 /// </summary>
-internal enum ZipRecoveryMode
+[EditorBrowsable(EditorBrowsableState.Advanced)]
+public enum ZipRecoveryMode
 {
     /// <summary>
     /// Never: an archive whose end records or central directory are missing, cut off or inconsistent is rejected with

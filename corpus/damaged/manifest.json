@@ -1,0 +1,995 @@
+{
+  "schema": 1,
+  "generator": "tools/bombs/GenerateDamagedZips.cs",
+  "description": "Damaged ZIP archives for the recovery of spec 06 section 6.4 (T06.07.04). Regenerate with: dotnet run tools/bombs/GenerateDamagedZips.cs. onFailure is the result with ZipRecoveryMode.OnFailure (the default); always is the result with ZipRecoveryMode.Always and is left out when it is the same. parts lists the item names that can be read, in archive order.",
+  "decks": [
+    {
+      "id": "deck-a",
+      "format": "pptx",
+      "description": "A presentation package of twelve parts: Deflate with fixed Huffman blocks, one Deflate part in uncompressed blocks, one stored image, and two parts with data descriptors (one signed, one unsigned).",
+      "size": 22996,
+      "parts": [
+        {
+          "name": "[Content_Types].xml",
+          "method": "deflate-fixed-huffman",
+          "descriptor": false,
+          "size": 1295,
+          "sha256": "1a9626c1fc02d1df2c23cd78b1b46b38ac818850528770420ef015743b2cea94"
+        },
+        {
+          "name": "_rels/.rels",
+          "method": "deflate-fixed-huffman",
+          "descriptor": false,
+          "size": 603,
+          "sha256": "7eb599f884f60aefc229cd1c24817fd89d1c9c9d600468bf89ca6174b2223bd5"
+        },
+        {
+          "name": "ppt/presentation.xml",
+          "method": "deflate-fixed-huffman",
+          "descriptor": true,
+          "size": 2428,
+          "sha256": "8c8d3999e72fac64979e9ad112e1c468608f5fbe6a47e5ff9c0a23e3381f41c3"
+        },
+        {
+          "name": "ppt/_rels/presentation.xml.rels",
+          "method": "deflate-fixed-huffman",
+          "descriptor": false,
+          "size": 583,
+          "sha256": "c3a98f4a6d17b936e737d4955cfa686d216562787f18ea47f5499a081a8b9e09"
+        },
+        {
+          "name": "ppt/slideMasters/slideMaster1.xml",
+          "method": "deflate-fixed-huffman",
+          "descriptor": true,
+          "size": 2872,
+          "sha256": "32832dd82e62085b75f31e59a183655bd3e6968393faa68e0919205a78bb5939"
+        },
+        {
+          "name": "ppt/slideLayouts/slideLayout1.xml",
+          "method": "deflate-stored-blocks",
+          "descriptor": false,
+          "size": 1888,
+          "sha256": "3a18bae808fc20f3378ee5edeb146854105ffdf4348b83c81271166d71fa8e92"
+        },
+        {
+          "name": "ppt/slides/slide1.xml",
+          "method": "deflate-fixed-huffman",
+          "descriptor": false,
+          "size": 3890,
+          "sha256": "b310e1a54621fd63cace1a21df1cf2bb5f9bc62e0c7c911b0d41632c88f793c5"
+        },
+        {
+          "name": "ppt/slides/_rels/slide1.xml.rels",
+          "method": "deflate-fixed-huffman",
+          "descriptor": false,
+          "size": 453,
+          "sha256": "cda5fc4604f198f086b843f4dd9c13dc3ed493d5381e70f239af8bc59fcbd3d0"
+        },
+        {
+          "name": "ppt/theme/theme1.xml",
+          "method": "deflate-fixed-huffman",
+          "descriptor": false,
+          "size": 3369,
+          "sha256": "48a1548a00ec6288dbf33573122cd3ca108da26aca4639d4fda07dd5bf8378e3"
+        },
+        {
+          "name": "ppt/media/image1.png",
+          "method": "stored",
+          "descriptor": false,
+          "size": 2500,
+          "sha256": "ed4fd7ae0415547fb9aec4f63a5d28700b527bcd8a953ae026589ed56f23558e"
+        },
+        {
+          "name": "docProps/core.xml",
+          "method": "deflate-fixed-huffman",
+          "descriptor": false,
+          "size": 705,
+          "sha256": "a2749664265051150cc3c1b3ff7466bbe3ee72cb6ed2603710a3dd046d7d77bc"
+        },
+        {
+          "name": "docProps/app.xml",
+          "method": "deflate-fixed-huffman",
+          "descriptor": false,
+          "size": 877,
+          "sha256": "039f4a7184695e97da52944f7e8fb0f67d9ab89d974dc48f05eb83fbf6fe2d20"
+        }
+      ]
+    },
+    {
+      "id": "deck-b",
+      "format": "odp",
+      "description": "An OpenDocument-style presentation package of eight parts, every part stored without compression and without data descriptors, so that every entry is delimited by its size.",
+      "size": 13367,
+      "parts": [
+        {
+          "name": "mimetype",
+          "method": "stored",
+          "descriptor": false,
+          "size": 47,
+          "sha256": "3c03c9c6a27bc0026fe221d13b8492e15a7b16186970543818510e89f0a247b5"
+        },
+        {
+          "name": "content.xml",
+          "method": "stored",
+          "descriptor": false,
+          "size": 3756,
+          "sha256": "32e7d7c766400fb11400e2e8f29941bc6e0983af3c6e592074daacd9c2ca4581"
+        },
+        {
+          "name": "styles.xml",
+          "method": "stored",
+          "descriptor": false,
+          "size": 3064,
+          "sha256": "12bbe5b1352e1a7d33a95cc33c7915c93861e9982234fe276f470e584f587673"
+        },
+        {
+          "name": "meta.xml",
+          "method": "stored",
+          "descriptor": false,
+          "size": 880,
+          "sha256": "e533b178b4f915d6702d439b4c59c3861a8c01d8db9ee888d1a2556293b9f0c8"
+        },
+        {
+          "name": "settings.xml",
+          "method": "stored",
+          "descriptor": false,
+          "size": 1214,
+          "sha256": "186a5145af0bf26582da2669a69cee300000557c9f560211dd410c896fbeb58d"
+        },
+        {
+          "name": "META-INF/manifest.xml",
+          "method": "stored",
+          "descriptor": false,
+          "size": 650,
+          "sha256": "effb3e0edca9d53f09f79837f47039c08a96085a6f125a65c827757fd354c923"
+        },
+        {
+          "name": "Pictures/image1.png",
+          "method": "stored",
+          "descriptor": false,
+          "size": 2000,
+          "sha256": "bb741e715133ffc47da1174af66a3eecbdcd0173a5e539fa27be2086d2021773"
+        },
+        {
+          "name": "Thumbnails/thumbnail.png",
+          "method": "stored",
+          "descriptor": false,
+          "size": 900,
+          "sha256": "d61a7f7cb1beb7ffa2860af645e34ac81dab94b530346a0e5eb1004f96951a30"
+        }
+      ]
+    }
+  ],
+  "archives": [
+    {
+      "id": "deck-a/none",
+      "deck": "deck-a",
+      "damage": "none",
+      "description": "The intact archive: the control. The central directory is read as it is; recovery that is forced rebuilds the same list.",
+      "size": 22996,
+      "sha256": "cd49b0b0d4c086e7d66f367d8f1c6b5d587272588807d5303d730fe637ccdd73",
+      "onFailure": {
+        "opens": true,
+        "recovered": false,
+        "truncatedEntry": false,
+        "parts": [
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "ppt/presentation.xml",
+          "ppt/_rels/presentation.xml.rels",
+          "ppt/slideMasters/slideMaster1.xml",
+          "ppt/slideLayouts/slideLayout1.xml",
+          "ppt/slides/slide1.xml",
+          "ppt/slides/_rels/slide1.xml.rels",
+          "ppt/theme/theme1.xml",
+          "ppt/media/image1.png",
+          "docProps/core.xml",
+          "docProps/app.xml"
+        ]
+      },
+      "always": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "ppt/presentation.xml",
+          "ppt/_rels/presentation.xml.rels",
+          "ppt/slideMasters/slideMaster1.xml",
+          "ppt/slideLayouts/slideLayout1.xml",
+          "ppt/slides/slide1.xml",
+          "ppt/slides/_rels/slide1.xml.rels",
+          "ppt/theme/theme1.xml",
+          "ppt/media/image1.png",
+          "docProps/core.xml",
+          "docProps/app.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-a/truncate-01-inside-first-header",
+      "deck": "deck-a",
+      "damage": "truncate",
+      "description": "The archive is cut off inside the fixed part of the first local header, at offset 20.",
+      "offset": 20,
+      "size": 20,
+      "sha256": "29ec1d6d488faf8f76464e7e0bf4fd65dd1236f1a4f49dff8486605f44e7bbc7",
+      "onFailure": {
+        "opens": false,
+        "recovered": true,
+        "truncatedEntry": true,
+        "parts": []
+      }
+    },
+    {
+      "id": "deck-a/truncate-02-inside-data-of-entry-2",
+      "deck": "deck-a",
+      "damage": "truncate",
+      "description": "The archive is cut off in the middle of the data of entry 2, at offset 3257.",
+      "offset": 3257,
+      "size": 3257,
+      "sha256": "51c0ce96271b0e593ac3ed845f144eafec18ff32ff67062a08ab6b42b68a2d92",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": true,
+        "parts": [
+          "[Content_Types].xml",
+          "_rels/.rels"
+        ]
+      }
+    },
+    {
+      "id": "deck-a/truncate-03-after-first-record",
+      "deck": "deck-a",
+      "damage": "truncate",
+      "description": "The archive is cut off exactly after the first entry, at offset 1346.",
+      "offset": 1346,
+      "size": 1346,
+      "sha256": "03e9a8d078cea46a620522c9eb44eaf003c8df726412a755b484df4b791d9d87",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "[Content_Types].xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-a/truncate-04-inside-name-of-entry-3",
+      "deck": "deck-a",
+      "damage": "truncate",
+      "description": "The archive is cut off inside the name of the local header of entry 3, at offset 4521.",
+      "offset": 4521,
+      "size": 4521,
+      "sha256": "77df7610ff8cb2263645e6ca26112ada1c662fd0f3b584b1fb4959df32d59ebb",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": true,
+        "parts": [
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "ppt/presentation.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-a/truncate-05-inside-data-of-entry-5",
+      "deck": "deck-a",
+      "damage": "truncate",
+      "description": "The archive is cut off in the middle of the data of entry 5, at offset 9092.",
+      "offset": 9092,
+      "size": 9092,
+      "sha256": "0a61990a0b945ef02f79a48202bb2cfd8e5a8ab34f4bec7879e87994776f03f3",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": true,
+        "parts": [
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "ppt/presentation.xml",
+          "ppt/_rels/presentation.xml.rels",
+          "ppt/slideMasters/slideMaster1.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-a/truncate-06-last-byte-missing-of-entry-6",
+      "deck": "deck-a",
+      "damage": "truncate",
+      "description": "The archive is cut off one byte before the end of the data of entry 6, at offset 13981.",
+      "offset": 13981,
+      "size": 13981,
+      "sha256": "4ea45ff25a7227c4316fd3a198247397df5f69ef3ad191ae64021225c840ecaa",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": true,
+        "parts": [
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "ppt/presentation.xml",
+          "ppt/_rels/presentation.xml.rels",
+          "ppt/slideMasters/slideMaster1.xml",
+          "ppt/slideLayouts/slideLayout1.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-a/truncate-07-after-record-of-entry-4",
+      "deck": "deck-a",
+      "damage": "truncate",
+      "description": "The archive is cut off exactly after entry 4 and its data descriptor, if it has one, at offset 8083.",
+      "offset": 8083,
+      "size": 8083,
+      "sha256": "f486e48797679cae1d4c6074555028139d8898bff58378237f16bfac3484234a",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "ppt/presentation.xml",
+          "ppt/_rels/presentation.xml.rels",
+          "ppt/slideMasters/slideMaster1.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-a/truncate-08-inside-central-directory",
+      "deck": "deck-a",
+      "damage": "truncate",
+      "description": "The archive is cut off inside the first header of the central directory, at offset 22174.",
+      "offset": 22174,
+      "size": 22174,
+      "sha256": "ef92f2fd687212067decb2b603c6624ef634dd2f3f4412e9a61f749438068209",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "ppt/presentation.xml",
+          "ppt/_rels/presentation.xml.rels",
+          "ppt/slideMasters/slideMaster1.xml",
+          "ppt/slideLayouts/slideLayout1.xml",
+          "ppt/slides/slide1.xml",
+          "ppt/slides/_rels/slide1.xml.rels",
+          "ppt/theme/theme1.xml",
+          "ppt/media/image1.png",
+          "docProps/core.xml",
+          "docProps/app.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-a/truncate-09-inside-last-central-header",
+      "deck": "deck-a",
+      "damage": "truncate",
+      "description": "The archive is cut off five bytes before the end record, inside the last header of the central directory, at offset 22969.",
+      "offset": 22969,
+      "size": 22969,
+      "sha256": "f23e8c664f13067458c88c99ca56b00eabda60d0d949a97f331d936a202edf36",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "ppt/presentation.xml",
+          "ppt/_rels/presentation.xml.rels",
+          "ppt/slideMasters/slideMaster1.xml",
+          "ppt/slideLayouts/slideLayout1.xml",
+          "ppt/slides/slide1.xml",
+          "ppt/slides/_rels/slide1.xml.rels",
+          "ppt/theme/theme1.xml",
+          "ppt/media/image1.png",
+          "docProps/core.xml",
+          "docProps/app.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-a/truncate-10-inside-end-record",
+      "deck": "deck-a",
+      "damage": "truncate",
+      "description": "The archive is cut off inside the end record, at offset 22986.",
+      "offset": 22986,
+      "size": 22986,
+      "sha256": "ee574d9e2fb45ab55645c86b2aa43feb8808c7f3ab66012339f7105ee908a1ed",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "ppt/presentation.xml",
+          "ppt/_rels/presentation.xml.rels",
+          "ppt/slideMasters/slideMaster1.xml",
+          "ppt/slideLayouts/slideLayout1.xml",
+          "ppt/slides/slide1.xml",
+          "ppt/slides/_rels/slide1.xml.rels",
+          "ppt/theme/theme1.xml",
+          "ppt/media/image1.png",
+          "docProps/core.xml",
+          "docProps/app.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-a/central-directory-removed",
+      "deck": "deck-a",
+      "damage": "central-directory-removed",
+      "description": "The central directory headers are cut out and the end record is kept: it still names the directory that is gone.",
+      "offset": 22149,
+      "size": 22171,
+      "sha256": "36e11cb438714d34c75948fce4ad78156d191e76f102db2aa3a3723ba3f9e406",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "ppt/presentation.xml",
+          "ppt/_rels/presentation.xml.rels",
+          "ppt/slideMasters/slideMaster1.xml",
+          "ppt/slideLayouts/slideLayout1.xml",
+          "ppt/slides/slide1.xml",
+          "ppt/slides/_rels/slide1.xml.rels",
+          "ppt/theme/theme1.xml",
+          "ppt/media/image1.png",
+          "docProps/core.xml",
+          "docProps/app.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-a/central-directory-and-end-record-removed",
+      "deck": "deck-a",
+      "damage": "central-directory-and-end-record-removed",
+      "description": "The archive ends where the central directory started: no directory and no end record, as when a writer was stopped before it finished.",
+      "offset": 22149,
+      "size": 22149,
+      "sha256": "48b97383d77436d30b17ab680601c65db858b82493ebeb15d11e98be3c6d6b20",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "ppt/presentation.xml",
+          "ppt/_rels/presentation.xml.rels",
+          "ppt/slideMasters/slideMaster1.xml",
+          "ppt/slideLayouts/slideLayout1.xml",
+          "ppt/slides/slide1.xml",
+          "ppt/slides/_rels/slide1.xml.rels",
+          "ppt/theme/theme1.xml",
+          "ppt/media/image1.png",
+          "docProps/core.xml",
+          "docProps/app.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-a/central-directory-zeroed",
+      "deck": "deck-a",
+      "damage": "central-directory-zeroed",
+      "description": "The central directory headers are overwritten with zero bytes; the end record is intact.",
+      "offset": 22149,
+      "size": 22996,
+      "sha256": "59a1a2301116e12681728731e234f8fc70ad00d694c3c027a4b6890ecc53df78",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "ppt/presentation.xml",
+          "ppt/_rels/presentation.xml.rels",
+          "ppt/slideMasters/slideMaster1.xml",
+          "ppt/slideLayouts/slideLayout1.xml",
+          "ppt/slides/slide1.xml",
+          "ppt/slides/_rels/slide1.xml.rels",
+          "ppt/theme/theme1.xml",
+          "ppt/media/image1.png",
+          "docProps/core.xml",
+          "docProps/app.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-a/garbage-prefix",
+      "deck": "deck-a",
+      "damage": "garbage-prefix",
+      "description": "Thirty-seven bytes that are no ZIP record come before the first local header, and the offsets of the end record were not adjusted.",
+      "offset": 0,
+      "size": 23033,
+      "sha256": "63c4dd7ddb32b53cd8e49a17a660c1cf14bc309a2556b98b727915875a258007",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "ppt/presentation.xml",
+          "ppt/_rels/presentation.xml.rels",
+          "ppt/slideMasters/slideMaster1.xml",
+          "ppt/slideLayouts/slideLayout1.xml",
+          "ppt/slides/slide1.xml",
+          "ppt/slides/_rels/slide1.xml.rels",
+          "ppt/theme/theme1.xml",
+          "ppt/media/image1.png",
+          "docProps/core.xml",
+          "docProps/app.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-a/corrupted-local-header",
+      "deck": "deck-a",
+      "damage": "corrupted-local-header",
+      "description": "The signature of the local header of entry 5 (ppt/slideLayouts/slideLayout1.xml) is damaged; the central directory is intact. The central directory is read as it is and only that entry is lost; recovery that is forced stops at the damaged header.",
+      "offset": 8083,
+      "size": 22996,
+      "sha256": "62fb81570d99cd49c949ea7f69826a9cc58410f1e34f37aaba60e82ad3819d9d",
+      "onFailure": {
+        "opens": true,
+        "recovered": false,
+        "truncatedEntry": false,
+        "parts": [
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "ppt/presentation.xml",
+          "ppt/_rels/presentation.xml.rels",
+          "ppt/slideMasters/slideMaster1.xml",
+          "ppt/slides/slide1.xml",
+          "ppt/slides/_rels/slide1.xml.rels",
+          "ppt/theme/theme1.xml",
+          "ppt/media/image1.png",
+          "docProps/core.xml",
+          "docProps/app.xml"
+        ]
+      },
+      "always": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "ppt/presentation.xml",
+          "ppt/_rels/presentation.xml.rels",
+          "ppt/slideMasters/slideMaster1.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-a/corrupted-local-header-without-central-directory",
+      "deck": "deck-a",
+      "damage": "corrupted-local-header-without-central-directory",
+      "description": "The signature of the local header of entry 5 (ppt/slideLayouts/slideLayout1.xml) is damaged and the central directory is gone: the scan stops at the damaged header and the entries before it survive.",
+      "offset": 8083,
+      "size": 22149,
+      "sha256": "46148d2646348d0de3469a626c31912597ed54def98ca751f0450c85a031206e",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "ppt/presentation.xml",
+          "ppt/_rels/presentation.xml.rels",
+          "ppt/slideMasters/slideMaster1.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-b/none",
+      "deck": "deck-b",
+      "damage": "none",
+      "description": "The intact archive: the control. The central directory is read as it is; recovery that is forced rebuilds the same list.",
+      "size": 13367,
+      "sha256": "f5deaff4fc1f1fc3325e2b66418e252aade081addac812a05f34dd3dcc836172",
+      "onFailure": {
+        "opens": true,
+        "recovered": false,
+        "truncatedEntry": false,
+        "parts": [
+          "mimetype",
+          "content.xml",
+          "styles.xml",
+          "meta.xml",
+          "settings.xml",
+          "META-INF/manifest.xml",
+          "Pictures/image1.png",
+          "Thumbnails/thumbnail.png"
+        ]
+      },
+      "always": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "mimetype",
+          "content.xml",
+          "styles.xml",
+          "meta.xml",
+          "settings.xml",
+          "META-INF/manifest.xml",
+          "Pictures/image1.png",
+          "Thumbnails/thumbnail.png"
+        ]
+      }
+    },
+    {
+      "id": "deck-b/truncate-01-inside-first-header",
+      "deck": "deck-b",
+      "damage": "truncate",
+      "description": "The archive is cut off inside the fixed part of the first local header, at offset 20.",
+      "offset": 20,
+      "size": 20,
+      "sha256": "deffdc48acff9544ca451673158580d31723f69f57aa1cbf3e687d58b75ddd9c",
+      "onFailure": {
+        "opens": false,
+        "recovered": true,
+        "truncatedEntry": true,
+        "parts": []
+      }
+    },
+    {
+      "id": "deck-b/truncate-02-inside-data-of-entry-2",
+      "deck": "deck-b",
+      "damage": "truncate",
+      "description": "The archive is cut off in the middle of the data of entry 2, at offset 5454.",
+      "offset": 5454,
+      "size": 5454,
+      "sha256": "61c2e6af18b91d4c1a4d3311611aaf4cc10d9c5fa13f58f936f365f4a7c7bea3",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": true,
+        "parts": [
+          "mimetype",
+          "content.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-b/truncate-03-after-first-record",
+      "deck": "deck-b",
+      "damage": "truncate",
+      "description": "The archive is cut off exactly after the first entry, at offset 85.",
+      "offset": 85,
+      "size": 85,
+      "sha256": "7fd054664db7d9251345d5e7f787eaa586834fd28ebd1b9eb4f45304bf1d4b15",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "mimetype"
+        ]
+      }
+    },
+    {
+      "id": "deck-b/truncate-04-inside-name-of-entry-3",
+      "deck": "deck-b",
+      "damage": "truncate",
+      "description": "The archive is cut off inside the name of the local header of entry 3, at offset 7019.",
+      "offset": 7019,
+      "size": 7019,
+      "sha256": "ff2e1e556ad0e4218f7fe61dd231514f0dcd74dfc539a0b1e051c4b89182c687",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": true,
+        "parts": [
+          "mimetype",
+          "content.xml",
+          "styles.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-b/truncate-05-inside-data-of-entry-5",
+      "deck": "deck-b",
+      "damage": "truncate",
+      "description": "The archive is cut off in the middle of the data of entry 5, at offset 9536.",
+      "offset": 9536,
+      "size": 9536,
+      "sha256": "da6caba26c5e154bd214eb6cecbac8f690a3d4346af5f937d51cfd4c8e148947",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": true,
+        "parts": [
+          "mimetype",
+          "content.xml",
+          "styles.xml",
+          "meta.xml",
+          "settings.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-b/truncate-06-last-byte-missing-of-entry-6",
+      "deck": "deck-b",
+      "damage": "truncate",
+      "description": "The archive is cut off one byte before the end of the data of entry 6, at offset 11909.",
+      "offset": 11909,
+      "size": 11909,
+      "sha256": "0b6d52dbb064880068af57722962c72ef096775231eeb932d2bea9ae8c25b2a8",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": true,
+        "parts": [
+          "mimetype",
+          "content.xml",
+          "styles.xml",
+          "meta.xml",
+          "settings.xml",
+          "META-INF/manifest.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-b/truncate-07-after-record-of-entry-4",
+      "deck": "deck-b",
+      "damage": "truncate",
+      "description": "The archive is cut off exactly after entry 4 and its data descriptor, if it has one, at offset 9160.",
+      "offset": 9160,
+      "size": 9160,
+      "sha256": "1ab701a267d2ed5804fea47d5f7d61b54311334637e3a012e693ceeaebc59420",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "mimetype",
+          "content.xml",
+          "styles.xml",
+          "meta.xml",
+          "settings.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-b/truncate-08-inside-central-directory",
+      "deck": "deck-b",
+      "damage": "truncate",
+      "description": "The archive is cut off inside the first header of the central directory, at offset 12889.",
+      "offset": 12889,
+      "size": 12889,
+      "sha256": "2c61a5fb8b7b5e9f16049cde92775fafc6860561051f33c79f0233b5abd3420a",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "mimetype",
+          "content.xml",
+          "styles.xml",
+          "meta.xml",
+          "settings.xml",
+          "META-INF/manifest.xml",
+          "Pictures/image1.png",
+          "Thumbnails/thumbnail.png"
+        ]
+      }
+    },
+    {
+      "id": "deck-b/truncate-09-inside-last-central-header",
+      "deck": "deck-b",
+      "damage": "truncate",
+      "description": "The archive is cut off five bytes before the end record, inside the last header of the central directory, at offset 13340.",
+      "offset": 13340,
+      "size": 13340,
+      "sha256": "39c1b77ef54877c5ed8976385fafe46f980cb2e223efaf81165e7d79303f02a3",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "mimetype",
+          "content.xml",
+          "styles.xml",
+          "meta.xml",
+          "settings.xml",
+          "META-INF/manifest.xml",
+          "Pictures/image1.png",
+          "Thumbnails/thumbnail.png"
+        ]
+      }
+    },
+    {
+      "id": "deck-b/truncate-10-inside-end-record",
+      "deck": "deck-b",
+      "damage": "truncate",
+      "description": "The archive is cut off inside the end record, at offset 13357.",
+      "offset": 13357,
+      "size": 13357,
+      "sha256": "f8fe832c23aa94cae7a967cc31bb96fd828539e84625ece290a47570aa828ece",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "mimetype",
+          "content.xml",
+          "styles.xml",
+          "meta.xml",
+          "settings.xml",
+          "META-INF/manifest.xml",
+          "Pictures/image1.png",
+          "Thumbnails/thumbnail.png"
+        ]
+      }
+    },
+    {
+      "id": "deck-b/central-directory-removed",
+      "deck": "deck-b",
+      "damage": "central-directory-removed",
+      "description": "The central directory headers are cut out and the end record is kept: it still names the directory that is gone.",
+      "offset": 12864,
+      "size": 12886,
+      "sha256": "1f6b1ca69d99c43b1743117cf522e7bb94e207cb86334671f598c4d7f03abe89",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "mimetype",
+          "content.xml",
+          "styles.xml",
+          "meta.xml",
+          "settings.xml",
+          "META-INF/manifest.xml",
+          "Pictures/image1.png",
+          "Thumbnails/thumbnail.png"
+        ]
+      }
+    },
+    {
+      "id": "deck-b/central-directory-and-end-record-removed",
+      "deck": "deck-b",
+      "damage": "central-directory-and-end-record-removed",
+      "description": "The archive ends where the central directory started: no directory and no end record, as when a writer was stopped before it finished.",
+      "offset": 12864,
+      "size": 12864,
+      "sha256": "a92bc3829592766411b62e650bd17394881a22bea2dec0f7d845739254afea06",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "mimetype",
+          "content.xml",
+          "styles.xml",
+          "meta.xml",
+          "settings.xml",
+          "META-INF/manifest.xml",
+          "Pictures/image1.png",
+          "Thumbnails/thumbnail.png"
+        ]
+      }
+    },
+    {
+      "id": "deck-b/central-directory-zeroed",
+      "deck": "deck-b",
+      "damage": "central-directory-zeroed",
+      "description": "The central directory headers are overwritten with zero bytes; the end record is intact.",
+      "offset": 12864,
+      "size": 13367,
+      "sha256": "c456fc98051498d3b4d6cc9f7a97c515b33ff5c9b8f5e3c09ed7792e029b4ec2",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "mimetype",
+          "content.xml",
+          "styles.xml",
+          "meta.xml",
+          "settings.xml",
+          "META-INF/manifest.xml",
+          "Pictures/image1.png",
+          "Thumbnails/thumbnail.png"
+        ]
+      }
+    },
+    {
+      "id": "deck-b/garbage-prefix",
+      "deck": "deck-b",
+      "damage": "garbage-prefix",
+      "description": "Thirty-seven bytes that are no ZIP record come before the first local header, and the offsets of the end record were not adjusted.",
+      "offset": 0,
+      "size": 13404,
+      "sha256": "646615ce879bfaa75a1785ecb655ec9ec7a29659679ab4dd0a03c66625097514",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "mimetype",
+          "content.xml",
+          "styles.xml",
+          "meta.xml",
+          "settings.xml",
+          "META-INF/manifest.xml",
+          "Pictures/image1.png",
+          "Thumbnails/thumbnail.png"
+        ]
+      }
+    },
+    {
+      "id": "deck-b/corrupted-local-header",
+      "deck": "deck-b",
+      "damage": "corrupted-local-header",
+      "description": "The signature of the local header of entry 5 (META-INF/manifest.xml) is damaged; the central directory is intact. The central directory is read as it is and only that entry is lost; recovery that is forced stops at the damaged header.",
+      "offset": 9160,
+      "size": 13367,
+      "sha256": "d0f4819a67ea8ef56e0d6279b335a9fed22e4bf0c060a25bc750d727f742088a",
+      "onFailure": {
+        "opens": true,
+        "recovered": false,
+        "truncatedEntry": false,
+        "parts": [
+          "mimetype",
+          "content.xml",
+          "styles.xml",
+          "meta.xml",
+          "settings.xml",
+          "Pictures/image1.png",
+          "Thumbnails/thumbnail.png"
+        ]
+      },
+      "always": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "mimetype",
+          "content.xml",
+          "styles.xml",
+          "meta.xml",
+          "settings.xml"
+        ]
+      }
+    },
+    {
+      "id": "deck-b/corrupted-local-header-without-central-directory",
+      "deck": "deck-b",
+      "damage": "corrupted-local-header-without-central-directory",
+      "description": "The signature of the local header of entry 5 (META-INF/manifest.xml) is damaged and the central directory is gone: the scan stops at the damaged header and the entries before it survive.",
+      "offset": 9160,
+      "size": 12864,
+      "sha256": "d2ea8c58bd06e791298d1a3175fc08a2244a2a1486ee89e9937e1f5a4cbded5d",
+      "onFailure": {
+        "opens": true,
+        "recovered": true,
+        "truncatedEntry": false,
+        "parts": [
+          "mimetype",
+          "content.xml",
+          "styles.xml",
+          "meta.xml",
+          "settings.xml"
+        ]
+      }
+    }
+  ]
+}

@@ -12,7 +12,17 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\fuzz\PowerSharp.Fuzz\PowerSharp.Fuzz.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Packaging\PowerSharp.Packaging.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
+  <!--
+    T06.07.04: the damaged archives of tools/bombs/GenerateDamagedZips.cs (a file-based app) are regenerated in process, so the generator is
+    compiled in as a source file, and the committed manifest is copied next to the test assembly. The ZIP builder comes from the test utilities.
+  -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\bombs\DamagedZipGenerator.cs" Link="Bombs\DamagedZipGenerator.cs" />
+    <None Include="..\..\corpus\damaged\manifest.json" Link="Fixtures\damaged-manifest.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -75,8 +75,9 @@ public sealed class ZipPackageEntry
 /// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="Open"/> reads the end records and the central directory and decides which entries can be read, in that order, with the limits of
-/// the operation applied before anything is allocated per entry (FR-PKG-031). Entries that cannot be read are reported (PS0603 to PS0613)
+/// <see cref="Open(Stream, OperationScope)"/> reads the end records and the central directory and decides which entries can be read, in that order, with the limits of
+/// the operation applied before anything is allocated per entry (FR-PKG-031). <see cref="Open(Stream, OperationScope, ZipRecoveryMode)"/> does the same and, as its
+/// recovery mode says, rebuilds the entry list from the local file headers when the central directory is damaged (FR-PKG-080, FR-PKG-082; spec 06 section 6.4). Entries that cannot be read are reported (PS0603 to PS0613)
 /// and are not returned by <see cref="TryGetEntry"/>; they stay in <see cref="Entries"/> with <see cref="ZipPackageEntry.IsReadable"/> false.
 /// </para>
 /// <para>
@@ -94,8 +95,15 @@ public sealed class ZipPackageReader : IDisposable
     private readonly ImmutableArray<ZipPackageEntry> _entries;
     private readonly Dictionary<string, ZipPackageEntry> _byName;
 
-    private ZipPackageReader(Stream source, OperationScope scope, ZipReader reader, ImmutableArray<ZipPackageEntry> entries, Dictionary<string, ZipPackageEntry> byName)
+    private ZipPackageReader(
+        Stream source,
+        OperationScope scope,
+        ZipReader reader,
+        ImmutableArray<ZipPackageEntry> entries,
+        Dictionary<string, ZipPackageEntry> byName,
+        bool wasRecovered)
     {
+        WasRecovered = wasRecovered;
         _source = source;
         _scope = scope;
         _reader = reader;
@@ -105,6 +113,12 @@ public sealed class ZipPackageReader : IDisposable
 
     /// <summary>Gets every entry of the central directory, in directory order, including folders and entries that cannot be read.</summary>
     public IReadOnlyList<ZipPackageEntry> Entries => _entries;
+
+    /// <summary>
+    /// Gets a value indicating whether the entries were rebuilt from the local file headers instead of being read from the central directory
+    /// (FR-PKG-080, FR-PKG-082): the flag that inspection reports as <c>package.recovered</c>. PS0615 was reported when it is set.
+    /// </summary>
+    public bool WasRecovered { get; }
 
     /// <summary>Opens an archive: reads its central directory and decides which entries can be read.</summary>
     /// <param name="seekableSource">The archive, readable and seekable. It stays open when the reader is disposed.</param>
@@ -117,6 +131,29 @@ public sealed class ZipPackageReader : IDisposable
     /// <exception cref="CorruptDocumentException">The end records or the central directory are inconsistent, or the source is not a ZIP archive (PS0610).</exception>
     public static ZipPackageReader Open(Stream seekableSource, OperationScope scope)
     {
+        return Open(seekableSource, scope, ZipRecoveryMode.Off);
+    }
+
+    /// <summary>
+    /// Opens an archive like <see cref="Open(Stream, OperationScope)"/>, and, as <paramref name="recovery"/> says, rebuilds the entry list from the
+    /// local file headers when the end records or the central directory are missing, cut off or inconsistent (FR-PKG-080 to FR-PKG-084).
+    /// </summary>
+    /// <param name="seekableSource">The archive, readable and seekable. It stays open when the reader is disposed.</param>
+    /// <param name="scope">The operation scope: limits, diagnostics, cancellation and registration of the entry streams.</param>
+    /// <param name="recovery">
+    /// <see cref="ZipRecoveryMode.Off"/> never rebuilds the list; <see cref="ZipRecoveryMode.OnFailure"/> rebuilds it when the central directory fails
+    /// with PS0610; <see cref="ZipRecoveryMode.Always"/> ignores the central directory. A rebuilt list is reported with PS0615 and flagged by
+    /// <see cref="WasRecovered"/>; a truncated final entry is dropped with PS0616.
+    /// </param>
+    /// <returns>The reader; dispose it when done.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="seekableSource"/> cannot be read or sought.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="recovery"/> is not a defined value.</exception>
+    /// <exception cref="ResourceLimitExceededException">The source is larger than <c>MaxInputBytes</c> or the archive has more entries than <c>MaxPackageEntries</c> (PS0511).</exception>
+    /// <exception cref="UnsupportedFormatException">The archive or one of its entries is on a disk other than 0 (PS0605).</exception>
+    /// <exception cref="CorruptDocumentException">The structure is damaged (PS0610) and recovery is off or finds no entry, or the source is not a ZIP archive.</exception>
+    public static ZipPackageReader Open(Stream seekableSource, OperationScope scope, ZipRecoveryMode recovery)
+    {
         ArgumentNullException.ThrowIfNull(seekableSource);
         ArgumentNullException.ThrowIfNull(scope);
         if (!seekableSource.CanRead || !seekableSource.CanSeek)
@@ -124,7 +161,7 @@ public sealed class ZipPackageReader : IDisposable
             throw new ArgumentException("The source must be readable and seekable.", nameof(seekableSource));
         }
 
-        var directory = ZipDirectory.Read(seekableSource, scope);
+        var directory = ZipDirectory.Scan(seekableSource, new ZipReadOptions { Recovery = recovery }, scope);
         var reader = new ZipReader(seekableSource, directory, scope);
         try
         {
@@ -140,7 +177,7 @@ public sealed class ZipPackageReader : IDisposable
                 }
             }
 
-            return new ZipPackageReader(seekableSource, scope, reader, entries.MoveToImmutable(), byName);
+            return new ZipPackageReader(seekableSource, scope, reader, entries.MoveToImmutable(), byName, directory.WasRecovered);
         }
         catch
         {

@@ -377,3 +377,9 @@ static PowerSharp.Packaging.Opc.Relationship.operator !=(PowerSharp.Packaging.Op
 static PowerSharp.Packaging.Opc.Relationship.operator ==(PowerSharp.Packaging.Opc.Relationship? left, PowerSharp.Packaging.Opc.Relationship? right) -> bool
 static PowerSharp.Packaging.Opc.RelationshipsReader.Read(System.IO.Stream! input, PowerSharp.Packaging.Opc.PartName relationshipsPart, PowerSharp.Primitives.Operations.OperationScope! scope, PowerSharp.Packaging.Opc.RelationshipsReadOptions? options = null) -> PowerSharp.Packaging.Opc.RelationshipCollection!
 static PowerSharp.Packaging.Opc.RelationshipsWriter.Write(PowerSharp.Packaging.Opc.RelationshipCollection! relationships, System.IO.Stream! output) -> bool
+PowerSharp.Packaging.Zip.ZipRecoveryMode
+PowerSharp.Packaging.Zip.ZipRecoveryMode.Always = 2 -> PowerSharp.Packaging.Zip.ZipRecoveryMode
+PowerSharp.Packaging.Zip.ZipRecoveryMode.Off = 0 -> PowerSharp.Packaging.Zip.ZipRecoveryMode
+PowerSharp.Packaging.Zip.ZipRecoveryMode.OnFailure = 1 -> PowerSharp.Packaging.Zip.ZipRecoveryMode
+PowerSharp.Packaging.Zip.ZipPackageReader.WasRecovered.get -> bool
+static PowerSharp.Packaging.Zip.ZipPackageReader.Open(System.IO.Stream! seekableSource, PowerSharp.Primitives.Operations.OperationScope! scope, PowerSharp.Packaging.Zip.ZipRecoveryMode recovery) -> PowerSharp.Packaging.Zip.ZipPackageReader!
