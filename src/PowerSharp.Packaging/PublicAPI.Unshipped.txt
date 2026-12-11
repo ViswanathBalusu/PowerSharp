@@ -645,3 +645,4 @@ PowerSharp.Packaging.Mce.UnderstoodNamespaces.IsUnderstood(string! namespaceUri)
 PowerSharp.Packaging.Mce.UnderstoodNamespaces.With(params string![]! namespaceUris) -> PowerSharp.Packaging.Mce.UnderstoodNamespaces!
 PowerSharp.Packaging.Mce.UnderstoodNamespaces.Without(params string![]! namespaceUris) -> PowerSharp.Packaging.Mce.UnderstoodNamespaces!
 static PowerSharp.Packaging.Mce.UnderstoodNamespaces.Default.get -> PowerSharp.Packaging.Mce.UnderstoodNamespaces!
+PowerSharp.Packaging.Opc.OpcPackage.FindOrphanParts() -> System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.OpcPart!>!
