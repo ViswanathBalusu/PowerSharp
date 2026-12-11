@@ -962,7 +962,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.09.01 — Web project skeleton
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: none
 - Spec: FR-AGT-400, FR-AGT-005, FR-PLT-080, FR-PLT-081

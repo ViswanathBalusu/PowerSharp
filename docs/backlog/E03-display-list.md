@@ -345,7 +345,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.04.04 — Reference evaluator for rect and shape gradients
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.04.03, T03.03.03
 - Spec: FR-DLS-035
@@ -409,7 +409,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.05.03 — Effect bounds expansion
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.05.02, T03.01.02
 - Spec: FR-DLS-044
@@ -419,7 +419,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.05.04 — Effect length and direction conversion
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.05.02
 - Spec: FR-DLS-046
@@ -429,7 +429,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.05.05 — Effect composition plan
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.05.02
 - Spec: FR-DLS-041
@@ -537,7 +537,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.07.02 — GlyphRun type and validation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.07.01
 - Spec: FR-DLS-060, FR-DLS-065
