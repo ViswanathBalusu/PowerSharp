@@ -19,6 +19,7 @@ namespace PowerSharp.Shapes.Geometry;
 internal sealed class GeometryBody
 {
     private static readonly GeometryBody?[] s_presets = new GeometryBody?[PresetShapeTokens.Count];
+    private static readonly GeometryBody?[] s_warps = new GeometryBody?[PresetTextWarpTokens.Count];
 
     private GeometryBody(CompiledHandle[] handles, CompiledSite[] sites, GuideOperand[]? textRect, CompiledPath[] paths)
     {
@@ -52,6 +53,26 @@ internal sealed class GeometryBody
             var program = GuideProgram.ForPreset((PresetShape)index);
             body = Read(PresetShapeTable.GetDefinition((PresetShape)index), program.BodyOffset, program.AdjustCount);
             body = Interlocked.CompareExchange(ref s_presets[index], body, null) ?? body;
+        }
+
+        return body;
+    }
+
+    /// <summary>
+    /// Gets the body of a preset text warp (<c>presetTextWarpDefinitions.xml</c>): the handles and the paths of its envelope;
+    /// <see cref="PresetTextWarp.Unknown"/> is that of <c>textNoShape</c>, which has none (FR-SHP-153).
+    /// </summary>
+    /// <param name="warp">The preset text warp.</param>
+    /// <returns>The body, read on first use and shared.</returns>
+    internal static GeometryBody ForTextWarp(PresetTextWarp warp)
+    {
+        int index = (uint)warp < PresetTextWarpTokens.Count ? (int)warp : (int)PresetTextWarp.NoShape;
+        GeometryBody? body = Volatile.Read(ref s_warps[index]);
+        if (body is null)
+        {
+            var program = GuideProgram.ForTextWarp((PresetTextWarp)index);
+            body = Read(PresetTextWarpTable.GetDefinition((PresetTextWarp)index), program.BodyOffset, program.AdjustCount);
+            body = Interlocked.CompareExchange(ref s_warps[index], body, null) ?? body;
         }
 
         return body;

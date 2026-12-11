@@ -5174,3 +5174,68 @@ PowerSharp.Equations.MathParseException.Found.get -> string!
 PowerSharp.Equations.MathParseException.Length.get -> int
 PowerSharp.Equations.MathParseException.Position.get -> int
 PowerSharp.Equations.MathParseException.Suggestions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Shapes.Geometry.EvaluatedConnectionSite
+PowerSharp.Shapes.Geometry.EvaluatedConnectionSite.Deconstruct(out double X, out double Y, out double Direction) -> void
+PowerSharp.Shapes.Geometry.EvaluatedConnectionSite.Direction.get -> double
+PowerSharp.Shapes.Geometry.EvaluatedConnectionSite.Direction.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedConnectionSite.Equals(PowerSharp.Shapes.Geometry.EvaluatedConnectionSite other) -> bool
+PowerSharp.Shapes.Geometry.EvaluatedConnectionSite.EvaluatedConnectionSite() -> void
+PowerSharp.Shapes.Geometry.EvaluatedConnectionSite.EvaluatedConnectionSite(double X, double Y, double Direction) -> void
+PowerSharp.Shapes.Geometry.EvaluatedConnectionSite.X.get -> double
+PowerSharp.Shapes.Geometry.EvaluatedConnectionSite.X.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedConnectionSite.Y.get -> double
+PowerSharp.Shapes.Geometry.EvaluatedConnectionSite.Y.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedGeometry.ConnectionSites.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.EvaluatedConnectionSite>!
+PowerSharp.Shapes.Geometry.EvaluatedGeometry.Handles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.EvaluatedHandle!>!
+PowerSharp.Shapes.Geometry.EvaluatedGeometry.TextRect.get -> PowerSharp.Shapes.Geometry.EvaluatedRect
+PowerSharp.Shapes.Geometry.EvaluatedHandle
+PowerSharp.Shapes.Geometry.EvaluatedHandle.<Clone>$() -> PowerSharp.Shapes.Geometry.EvaluatedHandle!
+PowerSharp.Shapes.Geometry.EvaluatedHandle.Deconstruct(out PowerSharp.Shapes.Geometry.HandleKind Kind, out double X, out double Y, out PowerSharp.Shapes.Geometry.EvaluatedHandleBinding First, out PowerSharp.Shapes.Geometry.EvaluatedHandleBinding Second) -> void
+PowerSharp.Shapes.Geometry.EvaluatedHandle.Equals(PowerSharp.Shapes.Geometry.EvaluatedHandle? other) -> bool
+PowerSharp.Shapes.Geometry.EvaluatedHandle.EvaluatedHandle(PowerSharp.Shapes.Geometry.HandleKind Kind, double X, double Y, PowerSharp.Shapes.Geometry.EvaluatedHandleBinding First, PowerSharp.Shapes.Geometry.EvaluatedHandleBinding Second) -> void
+PowerSharp.Shapes.Geometry.EvaluatedHandle.First.get -> PowerSharp.Shapes.Geometry.EvaluatedHandleBinding
+PowerSharp.Shapes.Geometry.EvaluatedHandle.First.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedHandle.Kind.get -> PowerSharp.Shapes.Geometry.HandleKind
+PowerSharp.Shapes.Geometry.EvaluatedHandle.Kind.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedHandle.Second.get -> PowerSharp.Shapes.Geometry.EvaluatedHandleBinding
+PowerSharp.Shapes.Geometry.EvaluatedHandle.Second.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedHandle.X.get -> double
+PowerSharp.Shapes.Geometry.EvaluatedHandle.X.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedHandle.Y.get -> double
+PowerSharp.Shapes.Geometry.EvaluatedHandle.Y.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedHandleBinding
+PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.Deconstruct(out string? Guide, out double? Minimum, out double? Maximum) -> void
+PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.Equals(PowerSharp.Shapes.Geometry.EvaluatedHandleBinding other) -> bool
+PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.EvaluatedHandleBinding() -> void
+PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.EvaluatedHandleBinding(string? Guide, double? Minimum, double? Maximum) -> void
+PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.Guide.get -> string?
+PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.Guide.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.Maximum.get -> double?
+PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.Maximum.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.Minimum.get -> double?
+PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.Minimum.init -> void
+PowerSharp.Shapes.Geometry.EvaluatedTextWarp
+PowerSharp.Shapes.Geometry.EvaluatedTextWarp.GetGuide(string! name) -> double
+PowerSharp.Shapes.Geometry.EvaluatedTextWarp.Handles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.EvaluatedHandle!>!
+PowerSharp.Shapes.Geometry.EvaluatedTextWarp.PathBounds.get -> PowerSharp.Shapes.Geometry.EvaluatedRect
+PowerSharp.Shapes.Geometry.EvaluatedTextWarp.Paths.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.EvaluatedPath!>!
+PowerSharp.Shapes.Geometry.EvaluatedTextWarp.Warp.get -> PowerSharp.Shapes.Geometry.PresetTextWarp
+PowerSharp.Shapes.Geometry.HandleKind
+PowerSharp.Shapes.Geometry.HandleKind.Polar = 1 -> PowerSharp.Shapes.Geometry.HandleKind
+PowerSharp.Shapes.Geometry.HandleKind.XY = 0 -> PowerSharp.Shapes.Geometry.HandleKind
+override PowerSharp.Shapes.Geometry.EvaluatedConnectionSite.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.EvaluatedHandle.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.EvaluatedHandle.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.EvaluatedHandle.ToString() -> string!
+override PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.GetHashCode() -> int
+static PowerSharp.Shapes.Geometry.EvaluatedConnectionSite.operator !=(PowerSharp.Shapes.Geometry.EvaluatedConnectionSite left, PowerSharp.Shapes.Geometry.EvaluatedConnectionSite right) -> bool
+static PowerSharp.Shapes.Geometry.EvaluatedConnectionSite.operator ==(PowerSharp.Shapes.Geometry.EvaluatedConnectionSite left, PowerSharp.Shapes.Geometry.EvaluatedConnectionSite right) -> bool
+static PowerSharp.Shapes.Geometry.EvaluatedHandle.operator !=(PowerSharp.Shapes.Geometry.EvaluatedHandle? left, PowerSharp.Shapes.Geometry.EvaluatedHandle? right) -> bool
+static PowerSharp.Shapes.Geometry.EvaluatedHandle.operator ==(PowerSharp.Shapes.Geometry.EvaluatedHandle? left, PowerSharp.Shapes.Geometry.EvaluatedHandle? right) -> bool
+static PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.operator !=(PowerSharp.Shapes.Geometry.EvaluatedHandleBinding left, PowerSharp.Shapes.Geometry.EvaluatedHandleBinding right) -> bool
+static PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.operator ==(PowerSharp.Shapes.Geometry.EvaluatedHandleBinding left, PowerSharp.Shapes.Geometry.EvaluatedHandleBinding right) -> bool
+static PowerSharp.Shapes.Geometry.GeometryEvaluator.EvaluateWarp(PowerSharp.Shapes.Geometry.PresetTextWarp warp, System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.GeometryGuide>! adjustments, PowerSharp.Primitives.Length width, PowerSharp.Primitives.Length height, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics = null) -> PowerSharp.Shapes.Geometry.EvaluatedTextWarp!
+~override PowerSharp.Shapes.Geometry.EvaluatedConnectionSite.Equals(object obj) -> bool
+~override PowerSharp.Shapes.Geometry.EvaluatedConnectionSite.ToString() -> string
+~override PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.Equals(object obj) -> bool
+~override PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.ToString() -> string

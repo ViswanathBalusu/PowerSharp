@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Threading;
 
 namespace PowerSharp.Shapes.Geometry;
 
@@ -11,18 +12,41 @@ namespace PowerSharp.Shapes.Geometry;
 /// cubic Béziers, their tight bounds, and the value of every built-in guide, adjust value and guide.
 /// </summary>
 /// <remarks>
+/// <para>
 /// The result of <see cref="GeometryEvaluator.Evaluate"/>; it is immutable and safe to share between threads. Callers cache it
 /// under the geometry and the size (spec 09 section 6.4).
+/// </para>
+/// <para>
+/// Besides the paths it carries the connection sites (<see cref="ConnectionSites"/>), the adjust handles (<see cref="Handles"/>)
+/// and the text rectangle (<see cref="TextRect"/>), all in shape-local EMU and computed from the same guide values. The sites and
+/// the handles are computed the first time they are read, so a renderer that reads only the paths does not pay for them; the
+/// values never change.
+/// </para>
 /// </remarks>
 public sealed class EvaluatedGeometry
 {
     private readonly GuideProgram _program;
+    private readonly GeometryBody? _body;
     private readonly double[] _slots;
+    private readonly double _width;
+    private readonly double _height;
+    private IReadOnlyList<EvaluatedConnectionSite>? _sites;
+    private IReadOnlyList<EvaluatedHandle>? _handles;
 
-    internal EvaluatedGeometry(GuideProgram program, double[] slots, EvaluatedPath[] paths, EvaluatedRect pathBounds)
+    internal EvaluatedGeometry(
+        GuideProgram program,
+        GeometryBody? body,
+        double[] slots,
+        double width,
+        double height,
+        EvaluatedPath[] paths,
+        EvaluatedRect pathBounds)
     {
         _program = program;
+        _body = body;
         _slots = slots;
+        _width = width;
+        _height = height;
         Paths = new ReadOnlyCollection<EvaluatedPath>(paths);
         PathBounds = pathBounds;
     }
@@ -38,6 +62,52 @@ public sealed class EvaluatedGeometry
     /// the curve does not reach excluded (FR-SHP-140); <see cref="EvaluatedRect.Empty"/> when there is no segment.
     /// </summary>
     public EvaluatedRect PathBounds { get; }
+
+    /// <summary>
+    /// Gets the connection sites (<c>a:cxnLst</c>) in list order, in shape-local EMU with their outward directions; the position of
+    /// a site is its site index (FR-SHP-135). Empty when the geometry has none (FR-SHP-167) or exceeds a geometry limit.
+    /// </summary>
+    public IReadOnlyList<EvaluatedConnectionSite> ConnectionSites
+    {
+        get
+        {
+            IReadOnlyList<EvaluatedConnectionSite>? sites = Volatile.Read(ref _sites);
+            if (sites is null)
+            {
+                sites = _body is null ? Array.Empty<EvaluatedConnectionSite>() : Array.AsReadOnly(SiteEvaluator.Evaluate(_body, _slots));
+                sites = Interlocked.CompareExchange(ref _sites, sites, null) ?? sites;
+            }
+
+            return sites;
+        }
+    }
+
+    /// <summary>
+    /// Gets the adjust handles (<c>a:ahLst</c>) in list order: the position of each in shape-local EMU, the adjust values it is bound
+    /// to and their evaluated limits (FR-SHP-137). Empty when the geometry has none or exceeds a geometry limit.
+    /// </summary>
+    public IReadOnlyList<EvaluatedHandle> Handles
+    {
+        get
+        {
+            IReadOnlyList<EvaluatedHandle>? handles = Volatile.Read(ref _handles);
+            if (handles is null)
+            {
+                handles = _body is null ? Array.Empty<EvaluatedHandle>() : Array.AsReadOnly(HandleEvaluator.Evaluate(_program, _body, _slots));
+                handles = Interlocked.CompareExchange(ref _handles, handles, null) ?? handles;
+            }
+
+            return handles;
+        }
+    }
+
+    /// <summary>
+    /// Gets the text rectangle (<c>a:rect</c>) in shape-local EMU, normalized so that left &lt;= right and top &lt;= bottom; the
+    /// full shape, from (0, 0) to the width and height, when the geometry defines none (FR-SHP-136).
+    /// </summary>
+    public EvaluatedRect TextRect => _body is null
+        ? TextRectEvaluator.Normalize(0.0, 0.0, _width, _height)
+        : TextRectEvaluator.Evaluate(_body, _slots, _width, _height);
 
     /// <summary>
     /// Gets the value of a built-in guide (spec 09 section 6.6), adjust value or guide of the geometry; a name defined more than once

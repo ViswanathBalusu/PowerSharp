@@ -64,7 +64,10 @@ public static class GeometryEvaluator
     /// Where <c>PS0907</c> (invalid geometry) and <c>PS0910</c> (a path dropped because a coordinate is not finite) go, or
     /// <see langword="null"/> to report nothing.
     /// </param>
-    /// <returns>The evaluated paths, their bounds and the value of every guide.</returns>
+    /// <returns>
+    /// The evaluated paths, their bounds, the value of every guide, and the connection sites, adjust handles and text rectangle
+    /// (FR-SHP-135 to FR-SHP-137), in one immutable result.
+    /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="geometry"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="geometry"/> is a kind of geometry this version cannot evaluate yet.</exception>
     public static EvaluatedGeometry Evaluate(ShapeGeometry geometry, Length width, Length height, DiagnosticsReporter? diagnostics = null)
@@ -105,11 +108,41 @@ public static class GeometryEvaluator
         double[] slots = new double[program.SlotCount];
         if (!EvaluateGuides(program, slots, width, height, adjustValues, context))
         {
-            return new EvaluatedGeometry(program, slots, [], EvaluatedRect.Empty);
+            return new EvaluatedGeometry(program, null, slots, width, height, [], EvaluatedRect.Empty);
         }
 
         EvaluatedPath[] paths = PathEvaluator.Evaluate(body, slots, width, height, context, out EvaluatedRect bounds);
-        return new EvaluatedGeometry(program, slots, paths, bounds);
+        return new EvaluatedGeometry(program, body, slots, width, height, paths, bounds);
+    }
+
+    /// <summary>
+    /// Evaluates a preset text warp for a text box size (spec 09 section 4.9, FR-SHP-150 to FR-SHP-152; ECMA-376 Part 1 section
+    /// 20.1.9.19, <c>a:prstTxWarp</c>): the paths of its envelope, with the same pipeline as <see cref="Evaluate"/> and the same
+    /// handling of adjust values as preset geometry.
+    /// </summary>
+    /// <param name="warp">The preset text warp. <see cref="PresetTextWarp.Unknown"/> and <see cref="PresetTextWarp.NoShape"/> have no envelope.</param>
+    /// <param name="adjustments">
+    /// The declared adjust values (<c>a:prstTxWarp/a:avLst</c>), which override the defaults by name, the last one when a name is
+    /// declared twice; names the warp does not define are ignored, and values outside the limits of the handles are limited only
+    /// by the warp's own <c>pin</c> guides (FR-SHP-083, FR-SHP-084).
+    /// </param>
+    /// <param name="width">The width of the text box.</param>
+    /// <param name="height">The height of the text box.</param>
+    /// <param name="diagnostics">
+    /// Where <c>PS0907</c> (invalid geometry) and <c>PS0910</c> (a path dropped because a coordinate is not finite) go, or
+    /// <see langword="null"/> to report nothing.
+    /// </param>
+    /// <returns>The envelope paths in text-box local EMU, their bounds and the value of every guide.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="adjustments"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="warp"/> is not a member of <see cref="PresetTextWarp"/>.</exception>
+    public static EvaluatedTextWarp EvaluateWarp(
+        PresetTextWarp warp,
+        IReadOnlyList<GeometryGuide> adjustments,
+        Length width,
+        Length height,
+        DiagnosticsReporter? diagnostics = null)
+    {
+        return TextWarpEvaluator.Evaluate(warp, adjustments, width.Emu, height.Emu, new GeometryEvaluationContext(diagnostics));
     }
 
     /// <summary>

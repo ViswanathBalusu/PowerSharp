@@ -282,7 +282,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.03.07 — Connection sites, handles and text rectangle
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T09.03.05
 - Spec: FR-SHP-135, FR-SHP-136, FR-SHP-137, IR-SHP-007, TR-SHP-001
@@ -292,7 +292,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.03.08 — Preset text-warp evaluation
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T09.03.05
 - Spec: FR-SHP-150, FR-SHP-151, FR-SHP-152, FR-SHP-154, TR-SHP-009
