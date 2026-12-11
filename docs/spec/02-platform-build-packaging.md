@@ -189,6 +189,7 @@ Unsafe code is allowed only in `PowerSharp.Graphics`, `PowerSharp.Imaging`, `Pow
 | `PowerSharp.All` | Meta-package (includes `PowerSharp.Ai` and `PowerSharp.Agents`; excludes `PowerSharp.Mcp`, `PowerSharp.Agents.AgUi` and `PowerSharp.Agents.A2A`, which need the ASP.NET Core shared framework) |
 | Agent server (not a NuGet package) | Release archive with `PowerSharp.AgentServer` and the built web app ([41](41-agent-host-web-app.md) FR-AGT-367) |
 | `PowerSharp.Cli` | .NET tool (`powersharp`) |
+| `PowerSharp.SpecTool` (repository tool, never published) | .NET tool (`powersharp-spec`) packed only into the local tool feed so `dotnet tool run powersharp-spec` works in the repository ([00](00-overview.md) FR-GEN-004, E00 T00.03.01) |
 
 Package rules:
 
