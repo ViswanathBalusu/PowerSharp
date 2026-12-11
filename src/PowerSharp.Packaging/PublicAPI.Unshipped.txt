@@ -599,3 +599,39 @@ override PowerSharp.Packaging.Opc.PackageWriteOptions.GetHashCode() -> int
 override PowerSharp.Packaging.Opc.PackageWriteOptions.ToString() -> string!
 static PowerSharp.Packaging.Opc.PackageWriteOptions.operator !=(PowerSharp.Packaging.Opc.PackageWriteOptions? left, PowerSharp.Packaging.Opc.PackageWriteOptions? right) -> bool
 static PowerSharp.Packaging.Opc.PackageWriteOptions.operator ==(PowerSharp.Packaging.Opc.PackageWriteOptions? left, PowerSharp.Packaging.Opc.PackageWriteOptions? right) -> bool
+PowerSharp.Packaging.Opc.OpcPackage
+PowerSharp.Packaging.Opc.OpcPackage.ContentTypes.get -> PowerSharp.Packaging.Opc.ContentTypeMap!
+PowerSharp.Packaging.Opc.OpcPackage.Dispose() -> void
+PowerSharp.Packaging.Opc.OpcPackage.Format.get -> PowerSharp.Packaging.Opc.PackageFormat
+PowerSharp.Packaging.Opc.OpcPackage.GetPart(PowerSharp.Packaging.Opc.PartName name) -> PowerSharp.Packaging.Opc.OpcPart?
+PowerSharp.Packaging.Opc.OpcPackage.Parts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.OpcPart!>!
+PowerSharp.Packaging.Opc.OpcPackage.Relationships.get -> PowerSharp.Packaging.Opc.RelationshipCollection!
+PowerSharp.Packaging.Opc.OpcPackage.Signatures.get -> PowerSharp.Packaging.Opc.PackageSignatureInfo!
+PowerSharp.Packaging.Opc.OpcPackage.WasRecovered.get -> bool
+PowerSharp.Packaging.Opc.OpcPart
+PowerSharp.Packaging.Opc.OpcPart.ContentType.get -> string!
+PowerSharp.Packaging.Opc.OpcPart.IsModified.get -> bool
+PowerSharp.Packaging.Opc.OpcPart.Length.get -> long?
+PowerSharp.Packaging.Opc.OpcPart.Name.get -> PowerSharp.Packaging.Opc.PartName
+PowerSharp.Packaging.Opc.OpcPart.OpenRead() -> System.IO.Stream!
+PowerSharp.Packaging.Opc.OpcPart.Relationships.get -> PowerSharp.Packaging.Opc.RelationshipCollection!
+PowerSharp.Packaging.Opc.PackageFormat
+PowerSharp.Packaging.Opc.PackageFormat.FlatOpc = 1 -> PowerSharp.Packaging.Opc.PackageFormat
+PowerSharp.Packaging.Opc.PackageFormat.Zip = 0 -> PowerSharp.Packaging.Opc.PackageFormat
+PowerSharp.Packaging.Opc.PackageReadOptions
+PowerSharp.Packaging.Opc.PackageReadOptions.<Clone>$() -> PowerSharp.Packaging.Opc.PackageReadOptions!
+PowerSharp.Packaging.Opc.PackageReadOptions.Equals(PowerSharp.Packaging.Opc.PackageReadOptions? other) -> bool
+PowerSharp.Packaging.Opc.PackageReadOptions.KnownRelationshipTypes.get -> System.Collections.Generic.IReadOnlyCollection<string!>?
+PowerSharp.Packaging.Opc.PackageReadOptions.KnownRelationshipTypes.init -> void
+PowerSharp.Packaging.Opc.PackageReadOptions.PackageReadOptions() -> void
+PowerSharp.Packaging.Opc.PackageReadOptions.Recovery.get -> PowerSharp.Packaging.Zip.ZipRecoveryMode
+PowerSharp.Packaging.Opc.PackageReadOptions.Recovery.init -> void
+PowerSharp.Packaging.Opc.PackageReadOptions.Validate() -> void
+override PowerSharp.Packaging.Opc.PackageReadOptions.Equals(object? obj) -> bool
+override PowerSharp.Packaging.Opc.PackageReadOptions.GetHashCode() -> int
+override PowerSharp.Packaging.Opc.PackageReadOptions.ToString() -> string!
+static PowerSharp.Packaging.Opc.OpcPackage.Open(PowerSharp.Primitives.Blobs.PackageSource! source, PowerSharp.Packaging.Opc.PackageReadOptions! options, PowerSharp.Primitives.Operations.OperationScope! scope) -> PowerSharp.Packaging.Opc.OpcPackage!
+static PowerSharp.Packaging.Opc.OpcPackage.Open(System.IO.Stream! seekableSource, PowerSharp.Packaging.Opc.PackageReadOptions! options, PowerSharp.Primitives.Operations.OperationScope! scope) -> PowerSharp.Packaging.Opc.OpcPackage!
+static PowerSharp.Packaging.Opc.PackageReadOptions.Default.get -> PowerSharp.Packaging.Opc.PackageReadOptions!
+static PowerSharp.Packaging.Opc.PackageReadOptions.operator !=(PowerSharp.Packaging.Opc.PackageReadOptions? left, PowerSharp.Packaging.Opc.PackageReadOptions? right) -> bool
+static PowerSharp.Packaging.Opc.PackageReadOptions.operator ==(PowerSharp.Packaging.Opc.PackageReadOptions? left, PowerSharp.Packaging.Opc.PackageReadOptions? right) -> bool

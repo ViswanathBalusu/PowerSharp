@@ -708,7 +708,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.09.01 — Package open with lazy parts
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T06.02.05, T06.02.06, T01.07.02
 - Spec: FR-PKG-180, FR-PKG-183, FR-PKG-188

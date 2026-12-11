@@ -94,11 +94,12 @@ internal static class ContentTypesReader
     /// <param name="mappings">The verdicts of <see cref="ZipPartMapper.Map"/> for the entries of <paramref name="zip"/>, in directory order.</param>
     /// <param name="allowRecovery">Whether a missing or unreadable stream is recovered by inference (FR-PKG-136).</param>
     /// <param name="scope">The operation scope.</param>
+    /// <param name="checkSignatures">Whether parts with a declared media type are read now to check their signature (PS0681); a package that opens lazily passes <see langword="false"/> and checks on first read.</param>
     /// <returns>The map and what the stream was.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="zip"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="mappings"/> does not belong to the entries of <paramref name="zip"/>.</exception>
     /// <exception cref="CorruptDocumentException">The stream is missing or unreadable and <paramref name="allowRecovery"/> is <see langword="false"/> (PS0626).</exception>
-    public static ContentTypesReadResult Read(ZipReader zip, ImmutableArray<ZipItemMapping> mappings, bool allowRecovery, OperationScope scope)
+    public static ContentTypesReadResult Read(ZipReader zip, ImmutableArray<ZipItemMapping> mappings, bool allowRecovery, OperationScope scope, bool checkSignatures = true)
     {
         ArgumentNullException.ThrowIfNull(zip);
         ArgumentNullException.ThrowIfNull(scope);
@@ -129,7 +130,7 @@ internal static class ContentTypesReader
         }
 
         Func<Stream>? open = stream is { } item ? () => zip.OpenEntry(item) : null;
-        return Read(open, parts, (PartName part, Span<byte> buffer) => ReadHeader(zip, readable, part, buffer), allowRecovery, scope);
+        return Read(open, parts, (PartName part, Span<byte> buffer) => ReadHeader(zip, readable, part, buffer), allowRecovery, scope, checkSignatures);
     }
 
     /// <summary>Reads the content types of a package whose stream and parts are given.</summary>
@@ -138,6 +139,7 @@ internal static class ContentTypesReader
     /// <param name="readHeader">Reads the first bytes of a part for the media sniffer, or <see langword="null"/> to infer from the extension alone.</param>
     /// <param name="allowRecovery">Whether a missing or unreadable stream is recovered by inference (FR-PKG-136).</param>
     /// <param name="scope">The operation scope.</param>
+    /// <param name="checkSignatures">Whether <paramref name="readHeader"/> is also called for parts with a declared media type, to check their signature (PS0681); with <see langword="false"/> it is called only for parts without a content type.</param>
     /// <returns>The map and what the stream was.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="parts"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
     /// <exception cref="CorruptDocumentException">The stream is missing or unreadable and <paramref name="allowRecovery"/> is <see langword="false"/> (PS0626).</exception>
@@ -146,7 +148,8 @@ internal static class ContentTypesReader
         IReadOnlyList<PartName> parts,
         PartHeaderReader? readHeader,
         bool allowRecovery,
-        OperationScope scope)
+        OperationScope scope,
+        bool checkSignatures = true)
     {
         ArgumentNullException.ThrowIfNull(parts);
         ArgumentNullException.ThrowIfNull(scope);
@@ -173,7 +176,7 @@ internal static class ContentTypesReader
             HandleStreamFailure(state, null, allowRecovery, scope);
         }
 
-        int inferred = ResolveParts(parts, readHeader, defaults, overrides, scope, out int mismatched);
+        int inferred = ResolveParts(parts, readHeader, checkSignatures, defaults, overrides, scope, out int mismatched);
         return new ContentTypesReadResult(new ContentTypeMap(defaults, overrides), state, inferred, mismatched);
     }
 
@@ -367,6 +370,7 @@ internal static class ContentTypesReader
     private static int ResolveParts(
         IReadOnlyList<PartName> parts,
         PartHeaderReader? readHeader,
+        bool checkSignatures,
         Dictionary<string, string> defaults,
         Dictionary<PartName, string> overrides,
         OperationScope scope,
@@ -382,18 +386,12 @@ internal static class ContentTypesReader
             string extension = part.Extension;
             if (overrides.TryGetValue(part, out string? declared) || (extension.Length > 0 && defaults.TryGetValue(extension, out declared)))
             {
-                if (readHeader is not null && ContentTypeSniffing.IsChecked(declared))
+                if (readHeader is not null && checkSignatures && ContentTypeSniffing.IsChecked(declared))
                 {
                     int count = Math.Clamp(readHeader(part, buffer), 0, buffer.Length);
-                    if (ContentTypeSniffing.Contradicts(declared, buffer[..count], out string? sniffed))
+                    if (ReportIfContradicts(part, declared, buffer[..count], scope))
                     {
                         mismatched++;
-                        string name = MessageText.Sanitize(part.Value);
-                        scope.Diagnostics.Report(
-                            DiagnosticDescriptors.ContentTypeSignatureMismatch,
-                            new DiagnosticLocation(PartName: name),
-                            [new KeyValuePair<string, string>("declared", MessageText.Sanitize(declared)), new KeyValuePair<string, string>("signature", sniffed)],
-                            deduplicationKey: name);
                     }
                 }
 
@@ -409,14 +407,43 @@ internal static class ContentTypesReader
         return inferred;
     }
 
+    /// <summary>
+    /// Reports PS0681 when the signature of a part contradicts its declared content type (FR-PKG-422); the declared type is not changed.
+    /// </summary>
+    /// <param name="part">The part.</param>
+    /// <param name="declared">The declared content type, as read.</param>
+    /// <param name="header">The first bytes of the part.</param>
+    /// <param name="scope">The operation scope.</param>
+    /// <returns><see langword="true"/> when the signature contradicts the type and PS0681 was reported.</returns>
+    internal static bool ReportIfContradicts(PartName part, string declared, ReadOnlySpan<byte> header, OperationScope scope)
+    {
+        if (!ContentTypeSniffing.Contradicts(declared, header, out string? sniffed))
+        {
+            return false;
+        }
+
+        string name = MessageText.Sanitize(part.Value);
+        scope.Diagnostics.Report(
+            DiagnosticDescriptors.ContentTypeSignatureMismatch,
+            new DiagnosticLocation(PartName: name),
+            [new KeyValuePair<string, string>("declared", MessageText.Sanitize(declared)), new KeyValuePair<string, string>("signature", sniffed)],
+            deduplicationKey: name);
+        return true;
+    }
+
     // The first bytes of a part of the archive; nothing for a part that cannot be read or whose data is damaged (the zip layer has reported that).
     private static int ReadHeader(ZipReader zip, Dictionary<PartName, ZipEntryInfo> readable, PartName part, Span<byte> buffer)
     {
-        if (!readable.TryGetValue(part, out ZipEntryInfo? entry))
-        {
-            return 0;
-        }
+        return readable.TryGetValue(part, out ZipEntryInfo? entry) ? ReadHeader(zip, entry, buffer) : 0;
+    }
 
+    /// <summary>Reads the first bytes of a readable entry into a buffer; what was read before damaged compressed data counts.</summary>
+    /// <param name="zip">The reader of the archive.</param>
+    /// <param name="entry">A readable entry of <paramref name="zip"/>.</param>
+    /// <param name="buffer">The buffer to fill.</param>
+    /// <returns>The number of bytes read.</returns>
+    internal static int ReadHeader(ZipReader zip, ZipEntryInfo entry, Span<byte> buffer)
+    {
         int total = 0;
         try
         {
