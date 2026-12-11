@@ -896,7 +896,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.12.04 — SIMD kernels and equivalence harness
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T14.12.03
 - Spec: FR-IMG-582, NFR-IMG-005, TR-IMG-018
