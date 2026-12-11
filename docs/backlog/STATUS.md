@@ -3,7 +3,7 @@
 
 | Epic | Title | Stories | Tasks | Done | In progress | Blocked | Est. (task-days) |
 |---|---|---|---|---|---|---|---|
-| [E00](E00-program-setup.md) | Program setup and governance | 5 | 12 | 5 | 0 | 0 | 13 |
+| [E00](E00-program-setup.md) | Program setup and governance | 5 | 12 | 5 | 2 | 0 | 13 |
 | [E01](E01-architecture-skeleton.md) | Architecture skeleton and API conventions | 9 | 30 | 0 | 0 | 0 | 39.5 |
 | [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 11 | 74 | 6 | 2 | 0 | 97 |
 | [E03](E03-display-list.md) | Display list and rendering contract | 15 | 92 | 0 | 0 | 0 | 134.3 |
@@ -45,12 +45,10 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 113 | 0 | 0 | 0 | 146.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 216 | 0 | 0 | 0 | 324 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 145 | 0 | 0 | 0 | 247 |
-| **Total** | | 915 | 4765 | 11 | 2 | 0 | 6993 |
+| **Total** | | 915 | 4765 | 11 | 4 | 0 | 6993 |
 
 Requirements defined in the spec: 8857.
 
 ## Next ready tasks
 
 - T00.02.01 (M0, P0, S) — Create the decision log
-- T00.03.03 (M0, P0, S) — Coverage gate
-- T00.04.02 (M0, P1, S) — Citation check and fetch script
