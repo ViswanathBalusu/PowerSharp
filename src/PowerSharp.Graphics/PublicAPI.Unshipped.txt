@@ -1882,3 +1882,5 @@ PowerSharp.Graphics.Tags.StructureTag.ReadingOrder.get -> int?
 PowerSharp.Graphics.Tags.StructureTag.StructureTag(PowerSharp.Graphics.Tags.StructureRole role, string? alternateText = null, string? actualText = null, string? language = null, string? title = null, PowerSharp.Primitives.Geometry.RectangleF? boundingBox = null, System.Collections.Generic.IEnumerable<PowerSharp.Graphics.Tags.AssociatedContent!>? associatedContent = null, int? readingOrder = null) -> void
 static PowerSharp.Graphics.Tags.StructureTag.OrderSiblings(System.ReadOnlySpan<PowerSharp.Graphics.Tags.StructureTag!> siblings) -> System.Collections.Immutable.ImmutableArray<int>
 static PowerSharp.Graphics.Tags.StructureTag.RequireUniqueReadingOrder(System.ReadOnlySpan<PowerSharp.Graphics.Tags.StructureTag!> siblings) -> void
+PowerSharp.Graphics.Binary.PsdlWriter
+static PowerSharp.Graphics.Binary.PsdlWriter.Write(PowerSharp.Graphics.DisplayList! list, System.Buffers.IBufferWriter<byte>! output) -> void

@@ -770,7 +770,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.10.02 — Encoder: header, section table, strings, paths and strokes
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T03.10.01
 - Spec: FR-DLS-080, FR-DLS-082, FR-DLS-083
