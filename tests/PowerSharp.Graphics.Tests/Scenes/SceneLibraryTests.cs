@@ -20,6 +20,8 @@ public sealed class SceneLibraryTests
     // SHA-256 of the three bytes "abc" (FIPS 180-4 appendix B.1).
     private const string AbcDigest = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
+    private const string CatalogPath = "docs/testing/conformance-scenes.md";
+
     private static readonly byte[] s_abc = [0x61, 0x62, 0x63];
 
     private static readonly int[] s_allDpis = [72, 96, 300];
@@ -390,7 +392,231 @@ public sealed class SceneLibraryTests
         Assert.IsEmpty(ConformanceScenes.FindUnlistedFiles(directory.Path));
     }
 
+    // ------------------------------------------------------------------ catalog (T03.12.08)
+    [TestMethod]
+    [Requirement("RR-DLS-002")]
+    public void RealLibrary_Catalog_ListsEveryScene_WithItsPageSizeToleranceAndResolutions()
+    {
+        string catalog = File.ReadAllText(System.IO.Path.Combine(ConformanceScenes.SceneDirectory, "..", "..", CatalogPath));
+
+        List<string> problems = CheckCatalog(ConformanceScenes.All, catalog);
+
+        Assert.IsEmpty(problems, CatalogPath + " disagrees with the manifest: " + string.Join("; ", problems));
+    }
+
+    [TestMethod]
+    public void Catalog_ThatMatchesTheManifest_HasNoProblems()
+    {
+        List<string> problems = CheckCatalog(CatalogScenes(), CatalogText());
+
+        Assert.IsEmpty(problems);
+    }
+
+    [TestMethod]
+    public void Catalog_WithoutARowForAScene_NamesTheScene()
+    {
+        string catalog = CatalogText().Replace("| `far-corner` | 4032 x 4032.5 | DPIs 72, 300 | Far. |\n", string.Empty, StringComparison.Ordinal);
+
+        List<string> problems = CheckCatalog(CatalogScenes(), catalog);
+
+        AssertOneProblem("\"far-corner\" has no row", problems);
+    }
+
+    [TestMethod]
+    public void Catalog_WithARowForAnUnknownScene_NamesTheRow()
+    {
+        string catalog = CatalogText() + "| `ghost` | 10 x 10 | A scene that the manifest does not list. | 6.1 |\n";
+
+        List<string> problems = CheckCatalog(CatalogScenes(), catalog);
+
+        AssertOneProblem("\"ghost\" is not in the manifest", problems);
+    }
+
+    [TestMethod]
+    public void Catalog_WithTheSameSceneTwice_ReportsTheSecondRow()
+    {
+        string catalog = CatalogText() + "| `star` | 120 x 120 | integer-exact again. | 6.1 |\n";
+
+        List<string> problems = CheckCatalog(CatalogScenes(), catalog);
+
+        AssertOneProblem("\"star\" has two rows", problems);
+    }
+
+    [TestMethod]
+    public void Catalog_WithAWrongPageSize_ReportsThePage()
+    {
+        string catalog = CatalogText().Replace("4032 x 4032.5", "4032 x 4032", StringComparison.Ordinal);
+
+        List<string> problems = CheckCatalog(CatalogScenes(), catalog);
+
+        AssertOneProblem("\"far-corner\" lists the page 4032 x 4032, the manifest says 4032 x 4032.5", problems);
+    }
+
+    [TestMethod]
+    public void Catalog_WithoutAPageSize_ReportsTheRow()
+    {
+        string catalog = CatalogText().Replace("| `far-corner` | 4032 x 4032.5 |", "| `far-corner` | wide |", StringComparison.Ordinal);
+
+        List<string> problems = CheckCatalog(CatalogScenes(), catalog);
+
+        AssertOneProblem("\"far-corner\" has no page size in its second cell", problems);
+    }
+
+    [TestMethod]
+    public void Catalog_ThatForgetsOrInventsTheIntegerExactClass_ReportsIt()
+    {
+        string forgotten = CatalogText().Replace("integer-exact. | 6.1", "Exact. | 6.1", StringComparison.Ordinal);
+        string invented = CatalogText().Replace("| Far. |", "| Far, integer-exact. |", StringComparison.Ordinal);
+
+        AssertOneProblem("\"star\" is integer-exact in the manifest and its row does not say so", CheckCatalog(CatalogScenes(), forgotten));
+        AssertOneProblem("\"far-corner\" says integer-exact and the manifest does not", CheckCatalog(CatalogScenes(), invented));
+    }
+
+    [TestMethod]
+    public void Catalog_ThatForgetsOrInventsTheReducedResolutions_ReportsIt()
+    {
+        string forgotten = CatalogText().Replace("DPIs 72, 300 | Far.", "Far.", StringComparison.Ordinal);
+        string invented = CatalogText().Replace("A star, integer-exact.", "A star, DPIs 72, 96, 300, integer-exact.", StringComparison.Ordinal);
+
+        AssertOneProblem("\"far-corner\" renders at 72, 300 DPI in the manifest and its row does not say \"DPIs 72, 300\"", CheckCatalog(CatalogScenes(), forgotten));
+        AssertOneProblem("\"star\" renders at every DPI in the manifest and its row names DPIs", CheckCatalog(CatalogScenes(), invented));
+    }
+
+    [TestMethod]
+    public void Catalog_RowsOfTheOperatorTables_NeedNoPageSize()
+    {
+        using TestTempDirectory directory = new();
+        directory.WriteAllText("scenes.json", Manifest(Entry("composite-operator-xor", "composite", pageSize: "[138, 72]")));
+        IReadOnlyList<ConformanceSceneInfo> scenes = ConformanceScenes.ReadManifest(directory.Path);
+
+        Assert.IsEmpty(CheckCatalog(scenes, "| `composite-operator-xor` | `Xor` | The source where there is no backdrop. |\n"));
+    }
+
+    [TestMethod]
+    public void Catalog_ProseAndHeaderLines_AreNotRows()
+    {
+        string catalog = "# Catalog\n\n| Scene | Page (pt) | What | Rule |\n|---|---|---|---|\n| 6.1 | Coverage. |\n" + CatalogText();
+
+        Assert.IsEmpty(CheckCatalog(CatalogScenes(), catalog));
+    }
+
     // ------------------------------------------------------------------ helpers
+    private static void AssertOneProblem(string expected, List<string> problems)
+    {
+        Assert.HasCount(1, problems, string.Join("; ", problems));
+        Assert.AreEqual(expected, problems[0]);
+    }
+
+    // The two scenes of the hand-made catalog tests: one integer-exact, one with the reduced resolutions and a fractional page height.
+    private static IReadOnlyList<ConformanceSceneInfo> CatalogScenes()
+    {
+        using TestTempDirectory directory = new();
+        directory.WriteAllText(
+            "scenes.json",
+            Manifest(
+                Entry("star", "fill", pageSize: "[120, 120]", tolerance: "integer-exact"),
+                Entry("far-corner", "fill", pageSize: "[4032, 4032.5]", dpis: "[72, 300]")));
+        return ConformanceScenes.ReadManifest(directory.Path);
+    }
+
+    private static string CatalogText()
+    {
+        return "# Catalog\n\n| Scene | Page (pt) | What it checks | Rule |\n|---|---|---|---|\n"
+            + "| `star` | 120 x 120 | A star, integer-exact. | 6.1 |\n"
+            + "| `far-corner` | 4032 x 4032.5 | DPIs 72, 300 | Far. |\n";
+    }
+
+    // The rows of the catalog are the lines whose first cell is a scene name in backticks. Every scene of the manifest must have exactly one row,
+    // every row must name a scene of the manifest, the page size cell (the second cell, except in the operator tables) must be the page of the
+    // manifest, and the row must say "integer-exact" and "DPIs a, b" exactly when the manifest entry is integer-exact or lists fewer resolutions.
+    private static List<string> CheckCatalog(IReadOnlyList<ConformanceSceneInfo> scenes, string catalog)
+    {
+        var problems = new List<string>();
+        var rows = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        foreach (string line in catalog.Split('\n'))
+        {
+            string[] cells = line.TrimEnd('\r').Split('|');
+            if (cells.Length < 3 || cells[0].Length != 0)
+            {
+                continue;
+            }
+
+            string first = cells[1].Trim();
+            if (first.Length < 3 || first[0] != '`' || first[^1] != '`')
+            {
+                continue;
+            }
+
+            string name = first[1..^1];
+            if (!rows.TryAdd(name, cells))
+            {
+                problems.Add($"\"{name}\" has two rows");
+            }
+        }
+
+        var known = new HashSet<string>(StringComparer.Ordinal);
+        foreach (ConformanceSceneInfo info in scenes)
+        {
+            _ = known.Add(info.Name);
+            if (!rows.TryGetValue(info.Name, out string[]? cells))
+            {
+                problems.Add($"\"{info.Name}\" has no row");
+                continue;
+            }
+
+            string page = FormattableString.Invariant($"{info.PageWidth:R} x {info.PageHeight:R}");
+            string listed = cells[2].Trim();
+            if (listed.Length > 0 && char.IsAsciiDigit(listed[0]))
+            {
+                if (!string.Equals(listed, page, StringComparison.Ordinal))
+                {
+                    problems.Add($"\"{info.Name}\" lists the page {listed}, the manifest says {page}");
+                }
+            }
+            else if (!info.Name.StartsWith("composite-operator-", StringComparison.Ordinal))
+            {
+                problems.Add($"\"{info.Name}\" has no page size in its second cell");
+            }
+
+            string row = string.Join("|", cells);
+            bool integerExact = info.Tolerance == ConformanceTolerance.IntegerExact;
+            if (integerExact && !row.Contains("integer-exact", StringComparison.Ordinal))
+            {
+                problems.Add($"\"{info.Name}\" is integer-exact in the manifest and its row does not say so");
+            }
+            else if (!integerExact && row.Contains("integer-exact", StringComparison.Ordinal))
+            {
+                problems.Add($"\"{info.Name}\" says integer-exact and the manifest does not");
+            }
+
+            if (info.Dpis.Count == ConformanceScenes.Dpis.Count)
+            {
+                if (row.Contains("DPIs ", StringComparison.Ordinal))
+                {
+                    problems.Add($"\"{info.Name}\" renders at every DPI in the manifest and its row names DPIs");
+                }
+            }
+            else
+            {
+                string dpis = string.Join(", ", info.Dpis);
+                if (!row.Contains("DPIs " + dpis, StringComparison.Ordinal))
+                {
+                    problems.Add($"\"{info.Name}\" renders at {dpis} DPI in the manifest and its row does not say \"DPIs {dpis}\"");
+                }
+            }
+        }
+
+        foreach (string name in rows.Keys)
+        {
+            if (!known.Contains(name))
+            {
+                problems.Add($"\"{name}\" is not in the manifest");
+            }
+        }
+
+        return problems;
+    }
+
     // A glyph scene in non-canonical form (a comment, indentation, an @name blob), with the hash of the face and the blob reference as parameters.
     private static string GlyphScene(string faceHash, string blob)
     {
