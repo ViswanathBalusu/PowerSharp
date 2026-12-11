@@ -229,6 +229,63 @@ public sealed class NativeWorkspaceTests
         StringAssert.Contains(dependencies, "approver", StringComparison.OrdinalIgnoreCase);
     }
 
+    // ----- xtask (T26.01.06, FR-NAT-006) -----
+
+    [TestMethod]
+    public void CargoConfigAliasesXtaskToTheBuildTool()
+    {
+        string config = NativeFiles.Read(".cargo", "config.toml");
+
+        Assert.AreEqual("\"run --package xtask --\"", NativeFiles.Value(NativeFiles.Section(config, "alias"), "xtask"));
+    }
+
+    [TestMethod]
+    public void TheXtaskRidTableIsTheRidTableOfTheEngineTool()
+    {
+        Dictionary<string, string> artifacts = new(StringComparer.Ordinal)
+        {
+            ["DLL"] = "powersharp_render.dll",
+            ["SO"] = "libpowersharp_render.so",
+            ["DYLIB"] = "libpowersharp_render.dylib",
+            ["STATIC"] = "libpowersharp_render.a",
+        };
+        string source = NativeFiles.Read("xtask", "src", "rids.rs");
+
+        string[] xtask = [.. Regex.Matches(source, @"(?m)^\s*row\(""([^""]+)"", ""([^""]+)"", (DLL|SO|DYLIB|STATIC)\),?\s*$")
+            .Select(match => $"{match.Groups[1].Value} {match.Groups[2].Value} {artifacts[match.Groups[3].Value]}")];
+        string[] engine = [.. NativeRids.All.Select(static rid => $"{rid.Rid} {rid.Triple} {rid.Artifact}")];
+
+        Assert.HasCount(24, xtask);
+        Expect.Sequence(xtask, engine);
+    }
+
+    [TestMethod]
+    public void TheXtaskCratePolicyHasNoThirdPartyDependenciesAndTheCommandsOfFrNat006()
+    {
+        string manifest = NativeFiles.Read("xtask", "Cargo.toml");
+        string cli = NativeFiles.Read("xtask", "src", "cli.rs");
+
+        Assert.HasCount(0, NativeFiles.Section(manifest, "dependencies"), "xtask is hand-written: no clap, no serde (FR-NAT-212)");
+        foreach (string command in new[] { "\"build\"", "\"test\"", "\"pack\"", "\"gate\"", "\"repro-check\"" })
+        {
+            StringAssert.Contains(cli, command, StringComparison.Ordinal);
+        }
+
+        foreach (string file in new[] { "main", "cli", "rids", "build", "test", "exports", "pack", "gate", "repro" })
+        {
+            Assert.IsTrue(File.Exists(Path.Combine(NativeFiles.Root, "xtask", "src", file + ".rs")), file + ".rs");
+        }
+    }
+
+    [TestMethod]
+    public void TheNativeWorkflowCallsXtaskBuildAndTest()
+    {
+        string workflow = File.ReadAllText(RepoPaths.Combine(".github", "workflows", "native.yml"));
+
+        StringAssert.Contains(workflow, "cargo xtask test --rid", StringComparison.Ordinal);
+        StringAssert.Contains(workflow, "cargo xtask build --rid", StringComparison.Ordinal);
+    }
+
     // ----- reproducibility settings of .cargo/config.toml (T02.07.02) -----
 
     [TestMethod]

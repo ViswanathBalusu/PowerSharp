@@ -21,7 +21,7 @@ code. Specs: [02 platform, build, packaging](../docs/spec/02-platform-build-pack
 | `crates/ps-dl`, `crates/ps-raster`, `crates/ps-image` | Display-list decoder, coverage and compositing, image sampling; depend on the bottom two |
 | `crates/ps-paint`, `crates/ps-compose` | Paints; layers, blend modes and effects |
 | `crates/ps-abi-tests` | Test-only: C ABI conformance (T26.01.05) |
-| `xtask` | Build tool (placeholder until T26.01.06) |
+| `xtask` | Build tool, run as `cargo xtask <command>` (alias in `.cargo/config.toml`): `build`, `test`, `pack`, `gate`, `repro-check` |
 | `fuzz` | `ps-fuzz`, a separate cargo-fuzz workspace (skeleton until S26.14) |
 | `target/` | Build output, git-ignored |
 
@@ -111,6 +111,24 @@ RUSTUP_TOOLCHAIN=1.100.1 cargo build --release --locked
 The release library is `target/release/powersharp_render.dll` on Windows,
 `libpowersharp_render.so` on Linux and `libpowersharp_render.dylib` on macOS, plus
 `libpowersharp_render.a` / `powersharp_render.lib` for the static library.
+
+## cargo xtask (FR-NAT-006)
+
+`cargo xtask <command>` runs the build tool of `xtask/` from anywhere inside `native/`. It has no third-party
+dependencies, never downloads anything and never runs `rustup`; a Rust target or tool that is missing is reported with a
+message and you install it. Exit status: 0 success, 1 a check or command failed, 2 usage error, 3 not implemented yet.
+
+| Command | What it does |
+|---|---|
+| `build --rid <rid> [--out <dir>]` | `cargo build --release --locked --target <triple> -p powersharp-render` and copies the artifact of spec 26 section 6.5 to `<dir>/<rid>/` (default `<dir>`: `target/dist`) |
+| `test [--rid <rid>] [--bless]` | Checks that `rust-toolchain.toml` pins an exact `1.MINOR.PATCH`, that every crate is on edition 2024 and that no `allow` of `clippy::disallowed_methods` or `clippy::disallowed_types` appears outside a `tests` folder; runs `cargo test --workspace --locked`; builds the release library and checks that it exports only `ps_get_api` (PE export table read directly, `nm -D --defined-only` on Linux and Android, `nm -gU` on macOS; static libraries have no exports and are skipped). `--bless` sets `PS_NATIVE_BLESS=1` for the test processes so that snapshot tests rewrite their expected files |
+| `pack --artifacts <dir> --out <dir>` | Not implemented yet (S26.16), exit 3 |
+| `gate --rid <rid>` | Not implemented yet (S26.15), exit 3 |
+| `repro-check --rid <rid>` | Not implemented yet (S26.16), exit 3 |
+
+`--rid` takes any RID of the table; for a RID other than the machine's own, the Rust target must already be installed
+(`rustup target add <triple>`), and `test` runs the tests of that target through whatever runner the cargo configuration
+names. Set `RUSTUP_TOOLCHAIN` as described above when the machine does not have every target of `rust-toolchain.toml`.
 
 ## ABI rule
 

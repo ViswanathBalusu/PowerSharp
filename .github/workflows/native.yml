@@ -110,12 +110,15 @@ jobs:
       - name: Clippy
         working-directory: native
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      # `cargo xtask test` checks the toolchain pin, edition 2024 and the disallowed-lint allows, runs
+      # `cargo test --workspace --locked`, builds the release library and checks that it exports only ps_get_api
+      # (T26.01.06, FR-NAT-003, FR-NAT-006).
       - name: Test
         working-directory: native
-        run: cargo test --workspace --locked
+        run: cargo xtask test --rid "${{ matrix.rid }}"
       - name: Build the release library
         working-directory: native
-        run: cargo build --release --locked --package powersharp-render
+        run: cargo xtask build --rid "${{ matrix.rid }}" --out ../artifacts/native-xtask
 
   # FR-PLT-033: each host RID is built twice from different checkout paths and the SHA-256 of the native assets is
   # compared. The tool prints the hashes, writes them next to the asset and exits 1 when the builds differ.

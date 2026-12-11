@@ -6,6 +6,9 @@
 //!
 //! - [`abi_types`]: the `#[repr(C)]` structs, function-pointer types and constants of the ABI.
 //! - [`api`]: `ps_get_api`, the static table and the versioning rule (FR-NAT-022).
+//! - [`status`]: the status codes of spec 26 section 6.2.
+//! - [`error`]: the internal [`error::Error`] enum (one variant per negative status) and the per-context error slot.
+//! - [`ffi`]: `entry`, which turns a `Result` into a status and records the message, and the `last_error` implementation.
 //! - [`version`]: ABI version constants and the `version()` string.
 
 // Edges of the crate graph declared by T26.01.01; S26.02 and later stories replace these lines with real uses.
@@ -14,6 +17,9 @@ use ps_dl as _;
 
 pub mod abi_types;
 pub mod api;
+pub mod error;
+pub mod ffi;
+pub mod status;
 pub mod version;
 
 pub use abi_types::PsApi;

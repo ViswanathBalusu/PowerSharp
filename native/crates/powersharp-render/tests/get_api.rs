@@ -194,18 +194,20 @@ fn destroy_release_and_path_sink_entries_accept_null() {
 }
 
 #[test]
-fn last_error_without_a_message_reports_zero_and_terminates_the_buffer() {
+fn last_error_with_a_null_context_reports_the_fixed_text_and_a_null_buffer_only_its_length() {
     let api = table();
-    let mut buffer = [0x7f as c_char; 4];
+    let mut buffer = [0x7f as c_char; 16];
 
-    // SAFETY: `buffer` has 4 writable bytes and the capacity says so; a null context is accepted.
+    // SAFETY: `buffer` has 16 writable bytes and the capacity says so; a null context is accepted.
     let length = unsafe { (api.last_error)(ptr::null(), buffer.as_mut_ptr(), buffer.len()) };
     // SAFETY: a null buffer with capacity 0 must write nothing.
     let none = unsafe { (api.last_error)(ptr::null(), ptr::null_mut(), 0) };
 
-    assert_eq!(length, 0);
-    assert_eq!(buffer.first().copied(), Some(0));
-    assert_eq!(none, 0);
+    assert_eq!(length, "no context".len());
+    // SAFETY: the library wrote a NUL-terminated string into `buffer`.
+    let text = unsafe { CStr::from_ptr(buffer.as_ptr()) };
+    assert_eq!(text.to_str(), Ok("no context"));
+    assert_eq!(none, "no context".len());
 }
 
 #[test]

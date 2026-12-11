@@ -35,6 +35,9 @@ public sealed class AbiVersionTests
     // display_list_load, display_list_release, render_page, render_island, resample, blur, last_error and five path_sink_*.
     private const int TableFunctionCount = 16;
 
+    // Position of last_error among the table functions (version is 0).
+    private const int LastErrorIndex = 10;
+
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate int GetApiDelegate(ushort major, ushort minMinor, ref IntPtr api);
 
@@ -43,6 +46,9 @@ public sealed class AbiVersionTests
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate IntPtr VersionDelegate();
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate nuint LastErrorDelegate(IntPtr context, [In, Out] byte[]? buffer, nuint capacity);
 
     [TestMethod]
     [Requirement("FR-NAT-020")]
@@ -127,6 +133,33 @@ public sealed class AbiVersionTests
         Assert.IsTrue(Regex.IsMatch(text, @"^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?\+abi\.1\.0$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)), text);
         Assert.AreEqual($"+abi.{AbiMajor}.{AbiMinor}", text[text.IndexOf("+abi.", StringComparison.Ordinal)..]);
         Assert.AreEqual(first, second, "the string is static, so the pointer is stable");
+    }
+
+    [TestMethod]
+    [Requirement("FR-NAT-023")]
+    public void LastError_NullContext_ReportsTheFixedTextTruncatedToTheCapacity()
+    {
+        using var core = NativeCore.LoadOrInconclusive();
+        IntPtr api = core.NegotiateOrFail();
+        int firstFunction = (12 + IntPtr.Size - 1) / IntPtr.Size * IntPtr.Size;
+        LastErrorDelegate lastError = Marshal.GetDelegateForFunctionPointer<LastErrorDelegate>(Marshal.ReadIntPtr(api, firstFunction + (LastErrorIndex * IntPtr.Size)));
+
+        byte[] roomy = new byte[32];
+        Array.Fill(roomy, (byte)0x55);
+        nuint length = lastError(IntPtr.Zero, roomy, (nuint)roomy.Length);
+        byte[] tight = new byte[5];
+        Array.Fill(tight, (byte)0x55);
+        nuint tightLength = lastError(IntPtr.Zero, tight, (nuint)tight.Length);
+        nuint nothing = lastError(IntPtr.Zero, null, 0);
+
+        Assert.AreEqual((nuint)10, length);
+        Assert.AreEqual("no context", System.Text.Encoding.UTF8.GetString(roomy, 0, 10));
+        Assert.AreEqual((byte)0, roomy[10]);
+        Assert.AreEqual((byte)0x55, roomy[11], "bytes after the terminating NUL are not written");
+        Assert.AreEqual((nuint)10, tightLength, "the return value is the full length");
+        Assert.AreEqual("no c", System.Text.Encoding.UTF8.GetString(tight, 0, 4));
+        Assert.AreEqual((byte)0, tight[4]);
+        Assert.AreEqual((nuint)10, nothing);
     }
 
     [TestMethod]

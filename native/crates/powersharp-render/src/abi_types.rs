@@ -4,22 +4,18 @@
 //! the types mirror `native/include/powersharp_render.h` (T26.01.05 adds the header and the layout baselines that check
 //! them). A change to a struct is an ABI change and follows the minor/major rule stated in [`crate::api`].
 //!
-//! The status codes of spec 26 section 6.2 get their own module in T26.01.03; this module defines the type
-//! [`PsStatus`] and the four codes that `ps_get_api` and the function-table entries return before then.
+//! The status codes of spec 26 section 6.2 live in [`crate::status`] and are re-exported here, so that callers can keep
+//! using `abi_types::PS_OK` and its siblings.
 
 use core::ffi::{c_char, c_void};
 
-/// Result of an ABI function: [`PS_OK`] is 0 and every error is negative (spec 26 section 6.2).
-pub type PsStatus = i32;
+use crate::error::ErrorSlot;
 
-/// The call succeeded.
-pub const PS_OK: PsStatus = 0;
-/// A pointer or struct argument was null or invalid.
-pub const PS_ERR_INVALID_ARGUMENT: PsStatus = -1;
-/// The requested ABI major or minor is not provided by this library.
-pub const PS_ERR_ABI_MISMATCH: PsStatus = -2;
-/// The command or feature is not implemented; the binding renders the page with the managed backend.
-pub const PS_ERR_UNSUPPORTED: PsStatus = -9;
+pub use crate::status::{
+    PS_ERR_ABI_MISMATCH, PS_ERR_CALLBACK, PS_ERR_CANCELLED, PS_ERR_DECODE, PS_ERR_INTERNAL,
+    PS_ERR_INVALID_ARGUMENT, PS_ERR_LIMIT, PS_ERR_OUT_OF_MEMORY, PS_ERR_UNSUPPORTED,
+    PS_ERR_UNSUPPORTED_VERSION, PS_OK, PsStatus,
+};
 
 /// Pixel format of [`PsSurfaceDesc`] and [`PsImageDesc`]: premultiplied RGBA, 8 bits per channel (the only 1.0 format).
 pub const PS_FORMAT_RGBA8_PREMUL: u32 = 1;
@@ -52,11 +48,28 @@ pub const PS_CPU_NEON: u64 = 1 << 16;
 /// `cpu_features()` bit: WebAssembly SIMD128.
 pub const PS_CPU_SIMD128: u64 = 1 << 24;
 
-/// Opaque, single-threaded rendering context (FR-NAT-024, FR-NAT-031). T26.01.04 gives it its contents.
+/// Opaque, single-threaded rendering context (FR-NAT-024, FR-NAT-031). It holds the error slot that `last_error` reads
+/// (T26.01.03); T26.01.04 adds the limits and the handle tag.
 #[repr(C)]
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct PsContext {
-    _private: [u8; 0],
+    errors: ErrorSlot,
+}
+
+impl PsContext {
+    /// A context with an empty error slot.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            errors: ErrorSlot::new(),
+        }
+    }
+
+    /// The slot that [`crate::ffi::entry`] writes failures to and `last_error` reads from.
+    #[must_use]
+    pub const fn error_slot(&self) -> &ErrorSlot {
+        &self.errors
+    }
 }
 
 /// Opaque, immutable, shareable display list (FR-NAT-024, FR-NAT-031). T26.01.04 gives it its contents.

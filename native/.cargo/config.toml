@@ -21,5 +21,11 @@ rustflags = ["-C", "target-feature=+crt-static", "-C", "link-arg=/Brepro"]
 [target.'cfg(any(target_os = "linux", target_os = "android"))']
 rustflags = ["-C", "link-arg=-Wl,--build-id=sha1"]
 
+# `cargo xtask <command>` runs the build tool of native/xtask (T26.01.06, FR-NAT-006): build, test, pack, gate and
+# repro-check. Run it from inside native/ with RUSTUP_TOOLCHAIN set when the machine does not have every target of
+# rust-toolchain.toml installed (see README.md).
+[alias]
+xtask = "run --package xtask --"
+
 [term]
 color = "auto"

@@ -18,6 +18,13 @@
 //! The only static is [`API_TABLE`], immutable. There is no `static mut`, no `thread_local!` and no lazy cell: the CPU
 //! feature set is read from the standard library's own cache on every call.
 //!
+//! # Statuses and messages (FR-NAT-023)
+//!
+//! Every function that returns a status runs its body through [`ffi::entry`], which maps an [`Error`] to its code of
+//! [`crate::status`] and, when a context is passed, records the message in that context for `last_error`. `ps_get_api`
+//! and `context_create` have no context and report through their status only; `last_error(NULL, ...)` reports the fixed
+//! text "no context".
+//!
 //! # Panics (FR-NAT-032, D-118)
 //!
 //! The release profile aborts on panic and the lints deny every panicking shortcut, so no function here can panic. The
@@ -27,10 +34,11 @@ use core::ffi::c_char;
 use core::mem::size_of;
 
 use crate::abi_types::{
-    PS_ERR_ABI_MISMATCH, PS_ERR_INVALID_ARGUMENT, PS_ERR_UNSUPPORTED, PS_OK, PsApi, PsCallbacks,
-    PsContext, PsContextOptions, PsDisplayList, PsImageDesc, PsIslandParams, PsPathSink,
-    PsRenderParams, PsRenderResult, PsStatus, PsSurfaceDesc,
+    PsApi, PsCallbacks, PsContext, PsContextOptions, PsDisplayList, PsImageDesc, PsIslandParams,
+    PsPathSink, PsRenderParams, PsRenderResult, PsStatus, PsSurfaceDesc,
 };
+use crate::error::Error;
+use crate::ffi;
 use crate::version::{
     ABI_MAJOR, ABI_MINOR, DISPLAY_LIST_MAJOR, DISPLAY_LIST_MAX_MINOR, version_ptr,
 };
@@ -78,15 +86,20 @@ pub unsafe extern "C" fn ps_get_api(
     min_minor: u16,
     out: *mut *const PsApi,
 ) -> PsStatus {
-    if out.is_null() {
-        return PS_ERR_INVALID_ARGUMENT;
-    }
-    if major != ABI_MAJOR || min_minor > ABI_MINOR {
-        return PS_ERR_ABI_MISMATCH;
-    }
-    // SAFETY: `out` is not null (checked above) and the caller guarantees it is valid and aligned for one pointer write.
-    unsafe { out.write(&raw const API_TABLE) };
-    PS_OK
+    // No context exists yet, so a failure is reported through the status only.
+    ffi::entry(None, || {
+        if out.is_null() {
+            return Err(Error::invalid_argument("ps_get_api: out is null"));
+        }
+        if major != ABI_MAJOR || min_minor > ABI_MINOR {
+            return Err(Error::abi_mismatch(
+                "ps_get_api: the requested ABI version is not provided by this library",
+            ));
+        }
+        // SAFETY: `out` is not null (checked above) and the caller guarantees it is valid and aligned for one pointer write.
+        unsafe { out.write(&raw const API_TABLE) };
+        Ok(())
+    })
 }
 
 extern "C" fn entry_version() -> *const c_char {
@@ -151,81 +164,104 @@ fn detect_cpu_features() -> u64 {
     0
 }
 
-// The handle entries come with T26.01.04 and the rendering entries with S26.02 onwards; until then they report
-// `PS_ERR_UNSUPPORTED` without touching their arguments, and destroy and release have nothing to free.
+// The handle entries come with T26.01.04 and the rendering entries with S26.02 onwards; until then they fail with
+// `PS_ERR_UNSUPPORTED` and a message in the context's error slot (when a context is passed) without touching any other
+// argument, and destroy and release have nothing to free.
+
+/// The failure of every entry that a later story implements.
+fn not_implemented(message: &'static str) -> Error {
+    Error::unsupported(message)
+}
 
 unsafe extern "C" fn entry_context_create(
     _options: *const PsContextOptions,
     _out: *mut *mut PsContext,
 ) -> PsStatus {
-    PS_ERR_UNSUPPORTED
+    // `context_create` has no context to hold a message and reports through its status only.
+    ffi::entry::<()>(None, || {
+        Err(not_implemented("context_create is not implemented yet"))
+    })
 }
 
 unsafe extern "C" fn entry_context_destroy(_ctx: *mut PsContext) {}
 
 unsafe extern "C" fn entry_display_list_load(
-    _ctx: *mut PsContext,
+    ctx: *mut PsContext,
     _data: *const u8,
     _length: usize,
     _out: *mut *mut PsDisplayList,
 ) -> PsStatus {
-    PS_ERR_UNSUPPORTED
+    // SAFETY: the caller passes null or a live context that no other thread uses (FR-NAT-031).
+    let slot = unsafe { ffi::error_slot(ctx) };
+    ffi::entry::<()>(slot, || {
+        Err(not_implemented("display_list_load is not implemented yet"))
+    })
 }
 
 unsafe extern "C" fn entry_display_list_release(_list: *mut PsDisplayList) {}
 
 unsafe extern "C" fn entry_render_page(
-    _ctx: *mut PsContext,
+    ctx: *mut PsContext,
     _list: *const PsDisplayList,
     _params: *const PsRenderParams,
     _callbacks: *const PsCallbacks,
     _target: *mut PsSurfaceDesc,
     _result: *mut PsRenderResult,
 ) -> PsStatus {
-    PS_ERR_UNSUPPORTED
+    // SAFETY: the caller passes null or a live context that no other thread uses (FR-NAT-031).
+    let slot = unsafe { ffi::error_slot(ctx) };
+    ffi::entry::<()>(slot, || {
+        Err(not_implemented("render_page is not implemented yet"))
+    })
 }
 
 unsafe extern "C" fn entry_render_island(
-    _ctx: *mut PsContext,
+    ctx: *mut PsContext,
     _list: *const PsDisplayList,
     _params: *const PsIslandParams,
     _callbacks: *const PsCallbacks,
     _target: *mut PsSurfaceDesc,
     _result: *mut PsRenderResult,
 ) -> PsStatus {
-    PS_ERR_UNSUPPORTED
+    // SAFETY: the caller passes null or a live context that no other thread uses (FR-NAT-031).
+    let slot = unsafe { ffi::error_slot(ctx) };
+    ffi::entry::<()>(slot, || {
+        Err(not_implemented("render_island is not implemented yet"))
+    })
 }
 
 unsafe extern "C" fn entry_resample(
-    _ctx: *mut PsContext,
+    ctx: *mut PsContext,
     _source: *const PsImageDesc,
     _target: *mut PsSurfaceDesc,
     _filter: u32,
 ) -> PsStatus {
-    PS_ERR_UNSUPPORTED
+    // SAFETY: the caller passes null or a live context that no other thread uses (FR-NAT-031).
+    let slot = unsafe { ffi::error_slot(ctx) };
+    ffi::entry::<()>(slot, || {
+        Err(not_implemented("resample is not implemented yet"))
+    })
 }
 
 unsafe extern "C" fn entry_blur(
-    _ctx: *mut PsContext,
+    ctx: *mut PsContext,
     _image: *mut PsSurfaceDesc,
     _sigma_x: f32,
     _sigma_y: f32,
 ) -> PsStatus {
-    PS_ERR_UNSUPPORTED
+    // SAFETY: the caller passes null or a live context that no other thread uses (FR-NAT-031).
+    let slot = unsafe { ffi::error_slot(ctx) };
+    ffi::entry::<()>(slot, || Err(not_implemented("blur is not implemented yet")))
 }
 
-/// No context can exist yet, so there is never a message: reports length 0 and terminates a non-empty buffer.
-/// T26.01.03 replaces this with the error slot of the context.
+/// Copies the latest error message of `ctx` into `buffer` and returns its length; see [`ffi::last_error`] for the rules.
 unsafe extern "C" fn entry_last_error(
-    _ctx: *const PsContext,
+    ctx: *const PsContext,
     buffer: *mut c_char,
     capacity: usize,
 ) -> usize {
-    if !buffer.is_null() && capacity > 0 {
-        // SAFETY: `buffer` is not null and the caller guarantees `capacity` (at least 1) writable bytes behind it.
-        unsafe { buffer.write(0) };
-    }
-    0
+    // SAFETY: the caller passes null or a live context, and null or `capacity` writable bytes (the ABI contract).
+    unsafe { ffi::last_error(ctx, buffer, capacity) }
 }
 
 unsafe extern "C" fn entry_path_sink_point(_sink: *mut PsPathSink, _x: f32, _y: f32) {}
@@ -255,6 +291,7 @@ unsafe extern "C" fn entry_path_sink_close(_sink: *mut PsPathSink) {}
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::status::PS_OK;
     use core::ptr;
 
     #[test]
