@@ -160,10 +160,90 @@ PowerSharp.Graphics.DisplayList.Info.get -> PowerSharp.Graphics.PageInfo
 PowerSharp.Graphics.DisplayList.PageSize.get -> PowerSharp.Primitives.Geometry.SizeF
 PowerSharp.Graphics.DisplayList.Payloads.get -> PowerSharp.Graphics.Commands.CommandPayloads!
 PowerSharp.Graphics.DisplayList.Resources.get -> PowerSharp.Graphics.Resources.DisplayListResources<PowerSharp.Graphics.Paths.Path!, PowerSharp.Graphics.Paints.Paint!, PowerSharp.Graphics.Paths.StrokeStyle!, object!, object!, object!, object!, object!>!
+PowerSharp.Graphics.Effects.BlurEffect
+PowerSharp.Graphics.Effects.BlurEffect.BlurEffect(float radius, bool growBounds) -> void
+PowerSharp.Graphics.Effects.BlurEffect.Equals(PowerSharp.Graphics.Effects.BlurEffect? other) -> bool
+PowerSharp.Graphics.Effects.BlurEffect.GrowBounds.get -> bool
+PowerSharp.Graphics.Effects.BlurEffect.Radius.get -> float
+PowerSharp.Graphics.Effects.Effect
+PowerSharp.Graphics.Effects.Effect.Effect(PowerSharp.Graphics.Effects.Effect! original) -> void
+PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectAlignment.Bottom = 7 -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectAlignment.BottomLeft = 6 -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectAlignment.BottomRight = 8 -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectAlignment.Center = 4 -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectAlignment.Left = 3 -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectAlignment.Right = 5 -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectAlignment.Top = 1 -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectAlignment.TopLeft = 0 -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectAlignment.TopRight = 2 -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectKind
+PowerSharp.Graphics.Effects.EffectKind.Blur = 5 -> PowerSharp.Graphics.Effects.EffectKind
+PowerSharp.Graphics.Effects.EffectKind.FillOverlay = 6 -> PowerSharp.Graphics.Effects.EffectKind
+PowerSharp.Graphics.Effects.EffectKind.Glow = 2 -> PowerSharp.Graphics.Effects.EffectKind
+PowerSharp.Graphics.Effects.EffectKind.InnerShadow = 1 -> PowerSharp.Graphics.Effects.EffectKind
+PowerSharp.Graphics.Effects.EffectKind.OuterShadow = 0 -> PowerSharp.Graphics.Effects.EffectKind
+PowerSharp.Graphics.Effects.EffectKind.Reflection = 4 -> PowerSharp.Graphics.Effects.EffectKind
+PowerSharp.Graphics.Effects.EffectKind.SoftEdge = 3 -> PowerSharp.Graphics.Effects.EffectKind
 PowerSharp.Graphics.Effects.EffectStack
+PowerSharp.Graphics.Effects.EffectStack.Add(PowerSharp.Graphics.Effects.Effect! effect) -> PowerSharp.Graphics.Effects.EffectStack!
+PowerSharp.Graphics.Effects.EffectStack.AsSpan() -> System.ReadOnlySpan<PowerSharp.Graphics.Effects.Effect!>
 PowerSharp.Graphics.Effects.EffectStack.Count.get -> int
 PowerSharp.Graphics.Effects.EffectStack.Equals(PowerSharp.Graphics.Effects.EffectStack? other) -> bool
+PowerSharp.Graphics.Effects.EffectStack.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Graphics.Effects.Effect!>!
 PowerSharp.Graphics.Effects.EffectStack.IsEmpty.get -> bool
+PowerSharp.Graphics.Effects.EffectStack.this[int index].get -> PowerSharp.Graphics.Effects.Effect!
+PowerSharp.Graphics.Effects.FillOverlayEffect
+PowerSharp.Graphics.Effects.FillOverlayEffect.Blend.get -> PowerSharp.Graphics.Layers.BlendMode
+PowerSharp.Graphics.Effects.FillOverlayEffect.Equals(PowerSharp.Graphics.Effects.FillOverlayEffect? other) -> bool
+PowerSharp.Graphics.Effects.FillOverlayEffect.FillOverlayEffect(PowerSharp.Graphics.Resources.PaintId paint, PowerSharp.Graphics.Layers.BlendMode blend = PowerSharp.Graphics.Layers.BlendMode.Normal) -> void
+PowerSharp.Graphics.Effects.FillOverlayEffect.Paint.get -> PowerSharp.Graphics.Resources.PaintId
+PowerSharp.Graphics.Effects.GlowEffect
+PowerSharp.Graphics.Effects.GlowEffect.Color.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Graphics.Effects.GlowEffect.Equals(PowerSharp.Graphics.Effects.GlowEffect? other) -> bool
+PowerSharp.Graphics.Effects.GlowEffect.GlowEffect(PowerSharp.Primitives.Colors.ColorF color, float radius) -> void
+PowerSharp.Graphics.Effects.GlowEffect.Radius.get -> float
+PowerSharp.Graphics.Effects.InnerShadowEffect
+PowerSharp.Graphics.Effects.InnerShadowEffect.BlurRadius.get -> float
+PowerSharp.Graphics.Effects.InnerShadowEffect.Color.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Graphics.Effects.InnerShadowEffect.Direction.get -> float
+PowerSharp.Graphics.Effects.InnerShadowEffect.Distance.get -> float
+PowerSharp.Graphics.Effects.InnerShadowEffect.Equals(PowerSharp.Graphics.Effects.InnerShadowEffect? other) -> bool
+PowerSharp.Graphics.Effects.InnerShadowEffect.InnerShadowEffect(PowerSharp.Primitives.Colors.ColorF color, float blurRadius, float distance, float direction) -> void
+PowerSharp.Graphics.Effects.OuterShadowEffect
+PowerSharp.Graphics.Effects.OuterShadowEffect.Alignment.get -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.OuterShadowEffect.BlurRadius.get -> float
+PowerSharp.Graphics.Effects.OuterShadowEffect.Color.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Graphics.Effects.OuterShadowEffect.Direction.get -> float
+PowerSharp.Graphics.Effects.OuterShadowEffect.Distance.get -> float
+PowerSharp.Graphics.Effects.OuterShadowEffect.Equals(PowerSharp.Graphics.Effects.OuterShadowEffect? other) -> bool
+PowerSharp.Graphics.Effects.OuterShadowEffect.OuterShadowEffect(PowerSharp.Primitives.Colors.ColorF color, float blurRadius, float distance, float direction, float scaleX = 1, float scaleY = 1, float skewX = 0, float skewY = 0, PowerSharp.Graphics.Effects.EffectAlignment alignment = PowerSharp.Graphics.Effects.EffectAlignment.Bottom, bool rotateWithShape = true) -> void
+PowerSharp.Graphics.Effects.OuterShadowEffect.RotateWithShape.get -> bool
+PowerSharp.Graphics.Effects.OuterShadowEffect.ScaleX.get -> float
+PowerSharp.Graphics.Effects.OuterShadowEffect.ScaleY.get -> float
+PowerSharp.Graphics.Effects.OuterShadowEffect.SkewX.get -> float
+PowerSharp.Graphics.Effects.OuterShadowEffect.SkewY.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect
+PowerSharp.Graphics.Effects.ReflectionEffect.Alignment.get -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.ReflectionEffect.BlurRadius.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.Direction.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.Distance.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.EndOpacity.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.EndPosition.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.Equals(PowerSharp.Graphics.Effects.ReflectionEffect? other) -> bool
+PowerSharp.Graphics.Effects.ReflectionEffect.FadeDirection.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.ReflectionEffect(float blurRadius, float startOpacity, float endOpacity, float startPosition, float endPosition, float distance, float direction, float fadeDirection, float scaleX = 1, float scaleY = 1, float skewX = 0, float skewY = 0, PowerSharp.Graphics.Effects.EffectAlignment alignment = PowerSharp.Graphics.Effects.EffectAlignment.Bottom, bool rotateWithShape = true) -> void
+PowerSharp.Graphics.Effects.ReflectionEffect.RotateWithShape.get -> bool
+PowerSharp.Graphics.Effects.ReflectionEffect.ScaleX.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.ScaleY.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.SkewX.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.SkewY.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.StartOpacity.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.StartPosition.get -> float
+PowerSharp.Graphics.Effects.SoftEdgeEffect
+PowerSharp.Graphics.Effects.SoftEdgeEffect.Equals(PowerSharp.Graphics.Effects.SoftEdgeEffect? other) -> bool
+PowerSharp.Graphics.Effects.SoftEdgeEffect.Radius.get -> float
+PowerSharp.Graphics.Effects.SoftEdgeEffect.SoftEdgeEffect(float radius) -> void
 PowerSharp.Graphics.Geometry.MatrixMath
 PowerSharp.Graphics.Geometry.Size2I
 PowerSharp.Graphics.Geometry.Size2I.Deconstruct(out int Width, out int Height) -> void
@@ -575,6 +655,8 @@ PowerSharp.Graphics.Text.IFontFaceRef.Identity.get -> PowerSharp.Graphics.Text.F
 PowerSharp.Graphics.Text.IFontFaceRef.Metrics.get -> PowerSharp.Graphics.Text.FontFaceMetrics
 PowerSharp.Graphics.Text.IFontFaceRef.Program.get -> PowerSharp.Graphics.Text.FontProgram!
 PowerSharp.Graphics.Text.IFontFaceRef.UnitsPerEm.get -> int
+abstract PowerSharp.Graphics.Effects.Effect.<Clone>$() -> PowerSharp.Graphics.Effects.Effect!
+abstract PowerSharp.Graphics.Effects.Effect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
 abstract PowerSharp.Graphics.Paints.Paint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
 abstract PowerSharp.Graphics.Paints.Paint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
 const PowerSharp.Graphics.Layers.SoftMask.TransferTableLength = 256 -> int
@@ -607,8 +689,47 @@ override PowerSharp.Graphics.Commands.PushTransformView.GetHashCode() -> int
 override PowerSharp.Graphics.Commands.PushTransformView.ToString() -> string!
 override PowerSharp.Graphics.Commands.StrokePathView.GetHashCode() -> int
 override PowerSharp.Graphics.DisplayList.ToString() -> string!
+override PowerSharp.Graphics.Effects.BlurEffect.<Clone>$() -> PowerSharp.Graphics.Effects.BlurEffect!
+override PowerSharp.Graphics.Effects.BlurEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.BlurEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.BlurEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
+override PowerSharp.Graphics.Effects.BlurEffect.ToString() -> string!
+override PowerSharp.Graphics.Effects.Effect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.Effect.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.Effect.ToString() -> string!
 override PowerSharp.Graphics.Effects.EffectStack.Equals(object? obj) -> bool
 override PowerSharp.Graphics.Effects.EffectStack.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.EffectStack.ToString() -> string!
+override PowerSharp.Graphics.Effects.FillOverlayEffect.<Clone>$() -> PowerSharp.Graphics.Effects.FillOverlayEffect!
+override PowerSharp.Graphics.Effects.FillOverlayEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.FillOverlayEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.FillOverlayEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
+override PowerSharp.Graphics.Effects.FillOverlayEffect.ToString() -> string!
+override PowerSharp.Graphics.Effects.GlowEffect.<Clone>$() -> PowerSharp.Graphics.Effects.GlowEffect!
+override PowerSharp.Graphics.Effects.GlowEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.GlowEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.GlowEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
+override PowerSharp.Graphics.Effects.GlowEffect.ToString() -> string!
+override PowerSharp.Graphics.Effects.InnerShadowEffect.<Clone>$() -> PowerSharp.Graphics.Effects.InnerShadowEffect!
+override PowerSharp.Graphics.Effects.InnerShadowEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.InnerShadowEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.InnerShadowEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
+override PowerSharp.Graphics.Effects.InnerShadowEffect.ToString() -> string!
+override PowerSharp.Graphics.Effects.OuterShadowEffect.<Clone>$() -> PowerSharp.Graphics.Effects.OuterShadowEffect!
+override PowerSharp.Graphics.Effects.OuterShadowEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.OuterShadowEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.OuterShadowEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
+override PowerSharp.Graphics.Effects.OuterShadowEffect.ToString() -> string!
+override PowerSharp.Graphics.Effects.ReflectionEffect.<Clone>$() -> PowerSharp.Graphics.Effects.ReflectionEffect!
+override PowerSharp.Graphics.Effects.ReflectionEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.ReflectionEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.ReflectionEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
+override PowerSharp.Graphics.Effects.ReflectionEffect.ToString() -> string!
+override PowerSharp.Graphics.Effects.SoftEdgeEffect.<Clone>$() -> PowerSharp.Graphics.Effects.SoftEdgeEffect!
+override PowerSharp.Graphics.Effects.SoftEdgeEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.SoftEdgeEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.SoftEdgeEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
+override PowerSharp.Graphics.Effects.SoftEdgeEffect.ToString() -> string!
 override PowerSharp.Graphics.Geometry.Size2I.GetHashCode() -> int
 override PowerSharp.Graphics.Geometry.Size2I.ToString() -> string!
 override PowerSharp.Graphics.Layers.LayerParams.GetHashCode() -> int
@@ -674,6 +795,13 @@ override PowerSharp.Graphics.Text.FontFaceMetrics.ToString() -> string!
 override PowerSharp.Graphics.Text.FontProgram.ToString() -> string!
 override abstract PowerSharp.Graphics.Paints.Paint.GetHashCode() -> int
 override abstract PowerSharp.Graphics.Paints.Paint.ToString() -> string!
+override sealed PowerSharp.Graphics.Effects.BlurEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
+override sealed PowerSharp.Graphics.Effects.FillOverlayEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
+override sealed PowerSharp.Graphics.Effects.GlowEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
+override sealed PowerSharp.Graphics.Effects.InnerShadowEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
+override sealed PowerSharp.Graphics.Effects.OuterShadowEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
+override sealed PowerSharp.Graphics.Effects.ReflectionEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
+override sealed PowerSharp.Graphics.Effects.SoftEdgeEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
 override sealed PowerSharp.Graphics.Paints.Paint.Equals(object? obj) -> bool
 static PowerSharp.Graphics.ColorFExtensions.FromRgba8(PowerSharp.Primitives.Colors.Rgba32 color) -> PowerSharp.Primitives.Colors.ColorF
 static PowerSharp.Graphics.ColorFExtensions.Premultiply(this PowerSharp.Primitives.Colors.ColorF color) -> PowerSharp.Graphics.PremultipliedColorF
@@ -707,9 +835,27 @@ static PowerSharp.Graphics.Commands.PushTransformView.operator !=(PowerSharp.Gra
 static PowerSharp.Graphics.Commands.PushTransformView.operator ==(PowerSharp.Graphics.Commands.PushTransformView left, PowerSharp.Graphics.Commands.PushTransformView right) -> bool
 static PowerSharp.Graphics.Commands.StrokePathView.operator !=(PowerSharp.Graphics.Commands.StrokePathView left, PowerSharp.Graphics.Commands.StrokePathView right) -> bool
 static PowerSharp.Graphics.Commands.StrokePathView.operator ==(PowerSharp.Graphics.Commands.StrokePathView left, PowerSharp.Graphics.Commands.StrokePathView right) -> bool
+static PowerSharp.Graphics.Effects.BlurEffect.operator !=(PowerSharp.Graphics.Effects.BlurEffect? left, PowerSharp.Graphics.Effects.BlurEffect? right) -> bool
+static PowerSharp.Graphics.Effects.BlurEffect.operator ==(PowerSharp.Graphics.Effects.BlurEffect? left, PowerSharp.Graphics.Effects.BlurEffect? right) -> bool
+static PowerSharp.Graphics.Effects.Effect.operator !=(PowerSharp.Graphics.Effects.Effect? left, PowerSharp.Graphics.Effects.Effect? right) -> bool
+static PowerSharp.Graphics.Effects.Effect.operator ==(PowerSharp.Graphics.Effects.Effect? left, PowerSharp.Graphics.Effects.Effect? right) -> bool
+static PowerSharp.Graphics.Effects.EffectStack.Create(System.Collections.Generic.IEnumerable<PowerSharp.Graphics.Effects.Effect!>! effects) -> PowerSharp.Graphics.Effects.EffectStack!
+static PowerSharp.Graphics.Effects.EffectStack.Create(params System.ReadOnlySpan<PowerSharp.Graphics.Effects.Effect!> effects) -> PowerSharp.Graphics.Effects.EffectStack!
 static PowerSharp.Graphics.Effects.EffectStack.Empty.get -> PowerSharp.Graphics.Effects.EffectStack!
 static PowerSharp.Graphics.Effects.EffectStack.operator !=(PowerSharp.Graphics.Effects.EffectStack? left, PowerSharp.Graphics.Effects.EffectStack? right) -> bool
 static PowerSharp.Graphics.Effects.EffectStack.operator ==(PowerSharp.Graphics.Effects.EffectStack? left, PowerSharp.Graphics.Effects.EffectStack? right) -> bool
+static PowerSharp.Graphics.Effects.FillOverlayEffect.operator !=(PowerSharp.Graphics.Effects.FillOverlayEffect? left, PowerSharp.Graphics.Effects.FillOverlayEffect? right) -> bool
+static PowerSharp.Graphics.Effects.FillOverlayEffect.operator ==(PowerSharp.Graphics.Effects.FillOverlayEffect? left, PowerSharp.Graphics.Effects.FillOverlayEffect? right) -> bool
+static PowerSharp.Graphics.Effects.GlowEffect.operator !=(PowerSharp.Graphics.Effects.GlowEffect? left, PowerSharp.Graphics.Effects.GlowEffect? right) -> bool
+static PowerSharp.Graphics.Effects.GlowEffect.operator ==(PowerSharp.Graphics.Effects.GlowEffect? left, PowerSharp.Graphics.Effects.GlowEffect? right) -> bool
+static PowerSharp.Graphics.Effects.InnerShadowEffect.operator !=(PowerSharp.Graphics.Effects.InnerShadowEffect? left, PowerSharp.Graphics.Effects.InnerShadowEffect? right) -> bool
+static PowerSharp.Graphics.Effects.InnerShadowEffect.operator ==(PowerSharp.Graphics.Effects.InnerShadowEffect? left, PowerSharp.Graphics.Effects.InnerShadowEffect? right) -> bool
+static PowerSharp.Graphics.Effects.OuterShadowEffect.operator !=(PowerSharp.Graphics.Effects.OuterShadowEffect? left, PowerSharp.Graphics.Effects.OuterShadowEffect? right) -> bool
+static PowerSharp.Graphics.Effects.OuterShadowEffect.operator ==(PowerSharp.Graphics.Effects.OuterShadowEffect? left, PowerSharp.Graphics.Effects.OuterShadowEffect? right) -> bool
+static PowerSharp.Graphics.Effects.ReflectionEffect.operator !=(PowerSharp.Graphics.Effects.ReflectionEffect? left, PowerSharp.Graphics.Effects.ReflectionEffect? right) -> bool
+static PowerSharp.Graphics.Effects.ReflectionEffect.operator ==(PowerSharp.Graphics.Effects.ReflectionEffect? left, PowerSharp.Graphics.Effects.ReflectionEffect? right) -> bool
+static PowerSharp.Graphics.Effects.SoftEdgeEffect.operator !=(PowerSharp.Graphics.Effects.SoftEdgeEffect? left, PowerSharp.Graphics.Effects.SoftEdgeEffect? right) -> bool
+static PowerSharp.Graphics.Effects.SoftEdgeEffect.operator ==(PowerSharp.Graphics.Effects.SoftEdgeEffect? left, PowerSharp.Graphics.Effects.SoftEdgeEffect? right) -> bool
 static PowerSharp.Graphics.Geometry.MatrixMath.AxisScales(System.Numerics.Matrix3x2 matrix) -> System.Numerics.Vector2
 static PowerSharp.Graphics.Geometry.MatrixMath.GeometricMeanScale(System.Numerics.Matrix3x2 matrix) -> float
 static PowerSharp.Graphics.Geometry.MatrixMath.IsAxisAligned(System.Numerics.Matrix3x2 matrix) -> bool
@@ -774,6 +920,9 @@ static PowerSharp.Graphics.Text.FontFaceIdentity.operator ==(PowerSharp.Graphics
 static PowerSharp.Graphics.Text.FontFaceMetrics.operator !=(PowerSharp.Graphics.Text.FontFaceMetrics left, PowerSharp.Graphics.Text.FontFaceMetrics right) -> bool
 static PowerSharp.Graphics.Text.FontFaceMetrics.operator ==(PowerSharp.Graphics.Text.FontFaceMetrics left, PowerSharp.Graphics.Text.FontFaceMetrics right) -> bool
 static PowerSharp.Graphics.Text.FontProgram.Create(PowerSharp.Graphics.Text.FontProgramFormat format, System.ReadOnlyMemory<byte> bytes) -> PowerSharp.Graphics.Text.FontProgram!
+virtual PowerSharp.Graphics.Effects.Effect.EqualityContract.get -> System.Type!
+virtual PowerSharp.Graphics.Effects.Effect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
+virtual PowerSharp.Graphics.Effects.Effect.PrintMembers(System.Text.StringBuilder! builder) -> bool
 ~override PowerSharp.Graphics.Commands.BeginArtifactView.Equals(object obj) -> bool
 ~override PowerSharp.Graphics.Commands.BeginArtifactView.ToString() -> string
 ~override PowerSharp.Graphics.Commands.BeginElementView.Equals(object obj) -> bool

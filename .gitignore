@@ -32,3 +32,6 @@ eng/unicode/**/*.download
 # OS
 .DS_Store
 Thumbs.db
+
+# Agent scratch copies made inside the repository
+/scratchpad/

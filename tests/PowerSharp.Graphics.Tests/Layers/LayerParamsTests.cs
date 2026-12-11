@@ -54,7 +54,7 @@ public sealed class LayerParamsTests
     public void Constructor_StoresEveryField()
     {
         var bounds = new RectangleF(1f, 2f, 30f, 40f);
-        var effects = EffectStack.CreatePlaceholder(2);
+        EffectStack effects = CreateEffects(2);
         var layer = new LayerParams(0.25f, BlendMode.SoftLight, true, new PathId(7), s_alphaMask, effects, bounds);
 
         Assert.AreEqual(0.25f, layer.Opacity);
@@ -155,7 +155,7 @@ public sealed class LayerParamsTests
     public void IsPassThrough_TruthTable()
     {
         var clip = new PathId(0);
-        var effects = EffectStack.CreatePlaceholder(1);
+        EffectStack effects = CreateEffects(1);
         (string Name, LayerParams Layer, bool Expected)[] rows =
         [
             ("plain", new LayerParams(1f), true),
@@ -185,16 +185,16 @@ public sealed class LayerParamsTests
     [TestMethod]
     public void Equality_IsStructuralAndIncludesTheMask()
     {
-        var first = new LayerParams(0.5f, BlendMode.Overlay, false, new PathId(1), SoftMask.CreateAlpha(new SubListId(2)), EffectStack.CreatePlaceholder(1), new RectangleF(0f, 0f, 5f, 5f));
-        var same = new LayerParams(0.5f, BlendMode.Overlay, false, new PathId(1), SoftMask.CreateAlpha(new SubListId(2)), EffectStack.CreatePlaceholder(1), new RectangleF(0f, 0f, 5f, 5f));
+        var first = new LayerParams(0.5f, BlendMode.Overlay, false, new PathId(1), SoftMask.CreateAlpha(new SubListId(2)), CreateEffects(1), new RectangleF(0f, 0f, 5f, 5f));
+        var same = new LayerParams(0.5f, BlendMode.Overlay, false, new PathId(1), SoftMask.CreateAlpha(new SubListId(2)), CreateEffects(1), new RectangleF(0f, 0f, 5f, 5f));
 
         Assert.AreEqual(first, same);
         Assert.AreEqual(first.GetHashCode(), same.GetHashCode());
         Assert.IsTrue(first == same);
-        Assert.AreNotEqual(first, new LayerParams(0.6f, BlendMode.Overlay, false, new PathId(1), SoftMask.CreateAlpha(new SubListId(2)), EffectStack.CreatePlaceholder(1), new RectangleF(0f, 0f, 5f, 5f)));
-        Assert.AreNotEqual(first, new LayerParams(0.5f, BlendMode.Overlay, false, new PathId(1), SoftMask.CreateAlpha(new SubListId(3)), EffectStack.CreatePlaceholder(1), new RectangleF(0f, 0f, 5f, 5f)));
-        Assert.AreNotEqual(first, new LayerParams(0.5f, BlendMode.Overlay, true, new PathId(1), SoftMask.CreateAlpha(new SubListId(2)), EffectStack.CreatePlaceholder(1), new RectangleF(0f, 0f, 5f, 5f)));
-        Assert.AreNotEqual(first, new LayerParams(0.5f, BlendMode.Overlay, false, new PathId(1), null, EffectStack.CreatePlaceholder(1), new RectangleF(0f, 0f, 5f, 5f)));
+        Assert.AreNotEqual(first, new LayerParams(0.6f, BlendMode.Overlay, false, new PathId(1), SoftMask.CreateAlpha(new SubListId(2)), CreateEffects(1), new RectangleF(0f, 0f, 5f, 5f)));
+        Assert.AreNotEqual(first, new LayerParams(0.5f, BlendMode.Overlay, false, new PathId(1), SoftMask.CreateAlpha(new SubListId(3)), CreateEffects(1), new RectangleF(0f, 0f, 5f, 5f)));
+        Assert.AreNotEqual(first, new LayerParams(0.5f, BlendMode.Overlay, true, new PathId(1), SoftMask.CreateAlpha(new SubListId(2)), CreateEffects(1), new RectangleF(0f, 0f, 5f, 5f)));
+        Assert.AreNotEqual(first, new LayerParams(0.5f, BlendMode.Overlay, false, new PathId(1), null, CreateEffects(1), new RectangleF(0f, 0f, 5f, 5f)));
         Assert.AreNotEqual(first, new LayerParams(0.5f, BlendMode.Overlay, false, new PathId(1), SoftMask.CreateAlpha(new SubListId(2)), null, new RectangleF(0f, 0f, 5f, 5f)));
     }
 
@@ -339,7 +339,7 @@ public sealed class LayerParamsTests
         try
         {
             CultureInfo.CurrentCulture = new CultureInfo("de-DE");
-            var layer = new LayerParams(0.5f, BlendMode.Multiply, true, new PathId(2), SoftMask.CreateLuminosity(new SubListId(3), new ColorF(0.25f, 0f, 0f, 1f), CreateInvertingTable()), EffectStack.CreatePlaceholder(2), new RectangleF(0.5f, 1.5f, 10f, 20f));
+            var layer = new LayerParams(0.5f, BlendMode.Multiply, true, new PathId(2), SoftMask.CreateLuminosity(new SubListId(3), new ColorF(0.25f, 0f, 0f, 1f), CreateInvertingTable()), CreateEffects(2), new RectangleF(0.5f, 1.5f, 10f, 20f));
 
             Assert.AreEqual(
                 "PushLayer opacity 0.5 Multiply isolated clip 2 mask SoftMask Luminosity sub 3 backdrop (0.25 0 0 1) table effects 2 bounds (0.5 1.5 10 20)",
@@ -377,6 +377,18 @@ public sealed class LayerParamsTests
         ImmutabilityAssert.IsImmutable(typeof(PushLayerView));
         ImmutabilityAssert.IsImmutable(typeof(BlendMode));
         ImmutabilityAssert.IsImmutable(typeof(SoftMaskKind));
+    }
+
+    // A stack of `count` soft edges with radii 1, 2, ...: equal for equal counts, different otherwise.
+    private static EffectStack CreateEffects(int count)
+    {
+        var effects = new Effect[count];
+        for (int i = 0; i < count; i++)
+        {
+            effects[i] = new SoftEdgeEffect(i + 1);
+        }
+
+        return EffectStack.Create(effects);
     }
 
     private static byte[] CreateInvertingTable()
