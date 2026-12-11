@@ -646,7 +646,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.08.03 — Command dispatch, state stack and DrawList
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T25.08.02, T25.08.04
 - Spec: FR-RAS-002, FR-RAS-003, FR-RAS-006

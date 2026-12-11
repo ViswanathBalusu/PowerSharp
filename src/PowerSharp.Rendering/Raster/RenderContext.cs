@@ -1,0 +1,181 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Numerics;
+using System.Threading;
+using PowerSharp.Graphics;
+using PowerSharp.Graphics.Images;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Progress;
+using PowerSharp.Rendering.Raster.Execution;
+using PowerSharp.Rendering.Raster.Surfaces;
+
+namespace PowerSharp.Rendering.Raster;
+
+/// <summary>
+/// Everything that the command executor and its drawing handlers need to render one page into one surface: the target surface and its
+/// pool, the drawing state, the limits, the diagnostics, the resource budget, the antialias flag and the interpolation override
+/// (spec 25 section 3.2, FR-RAS-002, FR-RAS-006).
+/// </summary>
+/// <remarks>
+/// <para>
+/// A context belongs to one render on one thread. The raster pipeline creates it after it has sized and rented the page surface, passes it to
+/// <see cref="CommandExecutor.RenderToSurface(DisplayList, RenderContext)"/>, and returns the surfaces of the pool when the render ends.
+/// The context does not own the pool, the surface or the budget.
+/// </para>
+/// <para>
+/// While a page renders, <see cref="Page"/> is the display list that is being executed, so that handlers can read its resources; the
+/// executor clears it when the page completes, fails or is cancelled, so that no display list is kept after a page (spec 25, T25.08.03).
+/// A context can render several pages one after the other.
+/// </para>
+/// </remarks>
+internal sealed class RenderContext
+{
+    private readonly CancellationCheckpoint _checkpoint;
+
+    /// <summary>Initializes a context.</summary>
+    /// <param name="surfaces">The pool of the render, from which the page surface was rented and from which layer surfaces are rented.</param>
+    /// <param name="target">The page surface that the commands draw into.</param>
+    /// <param name="budget">The resource budget of the operation: memory, the <c>MaxDuration</c> timer and the abort flag of its reporter.</param>
+    /// <param name="limits">The limits of the rasterizer.</param>
+    /// <param name="diagnostics">The reporter that receives the <c>PS25xx</c> diagnostics, or <see langword="null"/> for the reporter of <paramref name="budget"/>.</param>
+    /// <param name="deviceTransform">
+    /// The transform from page space (points) to device space (pixels) that the commands start with (spec 25 section 6.1), or
+    /// <see langword="null"/> for the identity.
+    /// </param>
+    /// <param name="antialias"><see langword="false"/> to sample every edge at pixel centres (<c>RasterOptions.Antialias</c>).</param>
+    /// <param name="interpolationOverride">The resampling filter that replaces the one of every image command, or <see langword="null"/> to honour each command (RR-RAS-007).</param>
+    /// <param name="cancellation">The token of the caller, checked between commands with the signals of <paramref name="budget"/> (FR-RAS-006).</param>
+    /// <exception cref="ArgumentNullException"><paramref name="surfaces"/>, <paramref name="target"/>, <paramref name="budget"/> or <paramref name="limits"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">An entry of <paramref name="deviceTransform"/> is NaN or infinite.</exception>
+    /// <exception cref="ObjectDisposedException"><paramref name="target"/> was returned to its pool.</exception>
+    internal RenderContext(
+        SurfacePool surfaces,
+        Surface target,
+        ResourceBudget budget,
+        RasterLimits limits,
+        DiagnosticsReporter? diagnostics = null,
+        Matrix3x2? deviceTransform = null,
+        bool antialias = true,
+        ImageInterpolation? interpolationOverride = null,
+        CancellationToken cancellation = default)
+    {
+        ArgumentNullException.ThrowIfNull(surfaces);
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(budget);
+        ArgumentNullException.ThrowIfNull(limits);
+        ObjectDisposedException.ThrowIf(target.IsDisposed, target);
+        Matrix3x2 device = deviceTransform ?? Matrix3x2.Identity;
+        if (!IsFinite(device))
+        {
+            throw new ArgumentOutOfRangeException(nameof(deviceTransform), device, "The device transform must have finite entries.");
+        }
+
+        Surfaces = surfaces;
+        Target = target;
+        Budget = budget;
+        Limits = limits;
+        Diagnostics = diagnostics ?? budget.Diagnostics;
+        DeviceTransform = device;
+        Antialias = antialias;
+        InterpolationOverride = interpolationOverride;
+        Cancellation = cancellation;
+        State = new RasterState(device, new RectangleF(0f, 0f, target.Width, target.Height), target);
+
+        // Interval 1: Check looks at the signals every time, and the executor calls it once per command.
+        _checkpoint = budget.CreateCheckpoint(1);
+    }
+
+    /// <summary>Gets the pool that layer, mask and effect surfaces are rented from.</summary>
+    internal SurfacePool Surfaces { get; }
+
+    /// <summary>Gets the page surface. The surface that drawing goes to at a given moment is <see cref="RasterState.Target"/>, which a layer redirects.</summary>
+    internal Surface Target { get; }
+
+    /// <summary>Gets the resource budget of the operation.</summary>
+    internal ResourceBudget Budget { get; }
+
+    /// <summary>Gets the limits of the rasterizer.</summary>
+    internal RasterLimits Limits { get; }
+
+    /// <summary>Gets the reporter of the <c>PS25xx</c> diagnostics.</summary>
+    internal DiagnosticsReporter Diagnostics { get; }
+
+    /// <summary>Gets the transform from page space to device space that every page starts with.</summary>
+    internal Matrix3x2 DeviceTransform { get; }
+
+    /// <summary>Gets a value that tells whether edges are antialiased; when <see langword="false"/>, coverage is 0 or 255 by pixel-centre sampling.</summary>
+    internal bool Antialias { get; }
+
+    /// <summary>Gets the resampling filter that replaces the one of every image command, or <see langword="null"/> to honour each command.</summary>
+    internal ImageInterpolation? InterpolationOverride { get; }
+
+    /// <summary>Gets the token of the caller.</summary>
+    internal CancellationToken Cancellation { get; }
+
+    /// <summary>Gets the drawing state: the transform, clip and layer stack, and the surface that drawing goes to.</summary>
+    internal RasterState State { get; }
+
+    /// <summary>Gets the display list that is being executed, or <see langword="null"/> between pages.</summary>
+    internal DisplayList? Page { get; private set; }
+
+    /// <summary>Gets the sub-list whose command is being executed: its index in the sub-list table, or −1 for the page's own commands.</summary>
+    internal int SubListIndex { get; private set; } = -1;
+
+    /// <summary>Gets the index of the command that is being executed within its stream (the page or <see cref="SubListIndex"/>).</summary>
+    internal int CommandIndex { get; private set; } = -1;
+
+    /// <summary>Gets the location that diagnostics of the current page report: its page index.</summary>
+    internal DiagnosticLocation? Location => Page is { } page ? new DiagnosticLocation(PageIndex: page.Info.Index) : null;
+
+    /// <summary>
+    /// Throws when the render must stop: the caller's token is cancelled, the operation's budget token is cancelled (its
+    /// <c>MaxDuration</c> elapsed, PS0512) or its reporter was asked to abort (FR-RAS-006).
+    /// </summary>
+    /// <exception cref="OperationCanceledException">The token of the caller or of the budget was cancelled.</exception>
+    /// <exception cref="ResourceLimitExceededException">The time budget of the operation is spent.</exception>
+    /// <exception cref="DiagnosticAbortedException">The operation was asked to abort.</exception>
+    internal void ThrowIfCancellationRequested()
+    {
+        Cancellation.ThrowIfCancellationRequested();
+        _checkpoint.Check();
+    }
+
+    /// <summary>Starts executing a page.</summary>
+    /// <exception cref="InvalidOperationException">Another page is being executed with this context.</exception>
+    internal void BeginPage(DisplayList page)
+    {
+        if (Page is not null)
+        {
+            throw new InvalidOperationException("The render context is executing another page; a context renders one page at a time.");
+        }
+
+        Page = page;
+        SubListIndex = -1;
+        CommandIndex = -1;
+    }
+
+    /// <summary>Records which command is being executed, for diagnostics.</summary>
+    internal void SetPosition(int subListIndex, int commandIndex)
+    {
+        SubListIndex = subListIndex;
+        CommandIndex = commandIndex;
+    }
+
+    /// <summary>Ends the page, whatever its outcome: resets the state and forgets the display list.</summary>
+    internal void EndPage()
+    {
+        State.Reset();
+        Page = null;
+        SubListIndex = -1;
+        CommandIndex = -1;
+    }
+
+    private static bool IsFinite(Matrix3x2 m)
+    {
+        return float.IsFinite(m.M11) && float.IsFinite(m.M12) && float.IsFinite(m.M21)
+            && float.IsFinite(m.M22) && float.IsFinite(m.M31) && float.IsFinite(m.M32);
+    }
+}

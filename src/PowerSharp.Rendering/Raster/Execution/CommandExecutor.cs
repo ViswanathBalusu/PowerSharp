@@ -1,0 +1,314 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Buffers;
+using System.Collections.Generic;
+using PowerSharp.Graphics;
+using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Paths;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Diagnostics;
+
+namespace PowerSharp.Rendering.Raster.Execution;
+
+/// <summary>
+/// Executes the commands of a display list into a surface: walks them in drawing order, keeps the transform, clip and layer state of
+/// <see cref="RasterState"/>, draws sub-lists for <c>DrawList</c>, checks cancellation between commands and dispatches every drawing command
+/// through one switch to its handler method (spec 25 section 3.2, FR-RAS-002, FR-RAS-003, FR-RAS-006).
+/// </summary>
+/// <remarks>
+/// <para>
+/// <see cref="RenderToSurface(DisplayList, RenderContext)"/> validates the list first (<see cref="DisplayListValidator"/>, FR-RAS-004), so
+/// the walk never meets an unbalanced scope, a dangling resource ID or a sub-list cycle. <c>BeginTag</c>, <c>EndTag</c>,
+/// <c>BeginArtifact</c>, <c>EndArtifact</c>, <c>Link</c> and the element annotations draw nothing; an element annotation only names the
+/// element that the diagnostics of the commands inside it refer to.
+/// </para>
+/// <para>
+/// <c>DrawList</c> executes the sub-list with its matrix pre-multiplied onto the current transform and inherits the clip and the layer. A
+/// sub-list that would be drawn more than <see cref="RasterLimits.MaxRasterLayerDepth"/> sub-lists deep is skipped with <c>PS2502</c>. The
+/// sub-lists are entered without recursion, on a frame stack rented from <see cref="ArrayPool{T}.Shared"/>, so a deep chain cannot exhaust
+/// the call stack whatever the limit is.
+/// </para>
+/// <para>
+/// The handler methods (<see cref="FillPath"/>, <see cref="StrokePath"/>, <see cref="DrawImage"/>, <see cref="DrawGlyphRun"/> and the clip
+/// and layer hooks) are filled in by the drawing tasks of chapter 25; until then they draw nothing. The scope hooks run after the state was
+/// pushed and before it is popped, so a hook sees the state of its own scope. An instance has no state of its own and can render any number of
+/// pages, also on several threads at once with one <see cref="RenderContext"/> each.
+/// </para>
+/// </remarks>
+internal class CommandExecutor
+{
+    /// <summary>
+    /// Validates a page and executes its commands into the surface of a context. The context forgets the page and its state returns to the
+    /// start when the page completes, fails or is cancelled, so no display list is kept afterwards.
+    /// </summary>
+    /// <param name="page">The page to render.</param>
+    /// <param name="context">The context of the render.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="page"/> or <paramref name="context"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The page violates a rule of <see cref="DisplayListValidator"/>; nothing was drawn.</exception>
+    /// <exception cref="InvalidOperationException">The context is executing another page.</exception>
+    /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The time budget of the operation is spent (PS0512).</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.DiagnosticAbortedException">The operation was asked to abort.</exception>
+    internal void RenderToSurface(DisplayList page, RenderContext context)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(context);
+        DisplayListValidator.Validate(page);
+        context.BeginPage(page);
+        Frame[]? frames = null;
+        try
+        {
+            Execute(page, context, ref frames);
+        }
+        finally
+        {
+            if (frames is not null)
+            {
+                ArrayPool<Frame>.Shared.Return(frames, clearArray: true);
+            }
+
+            context.EndPage();
+        }
+    }
+
+    /// <summary>Fills a path with a paint. Filled in by the path and paint tasks; draws nothing until then.</summary>
+    /// <param name="context">The context of the render, with the current state.</param>
+    /// <param name="command">The fields of the command.</param>
+    internal virtual void FillPath(RenderContext context, FillPathView command)
+    {
+    }
+
+    /// <summary>Strokes a path. Filled in by the stroke tasks; draws nothing until then.</summary>
+    /// <param name="context">The context of the render, with the current state.</param>
+    /// <param name="command">The fields of the command.</param>
+    internal virtual void StrokePath(RenderContext context, StrokePathView command)
+    {
+    }
+
+    /// <summary>Draws an image. Filled in by the image tasks; draws nothing until then.</summary>
+    /// <param name="context">The context of the render, with the current state.</param>
+    /// <param name="command">The fields of the command.</param>
+    internal virtual void DrawImage(RenderContext context, DrawImageView command)
+    {
+    }
+
+    /// <summary>Draws a glyph run. Filled in by the glyph tasks; draws nothing until then.</summary>
+    /// <param name="context">The context of the render, with the current state.</param>
+    /// <param name="command">The fields of the command.</param>
+    internal virtual void DrawGlyphRun(RenderContext context, DrawGlyphRunView command)
+    {
+    }
+
+    /// <summary>Called after the state of a <c>PushClip</c> was pushed; the clip tasks build the clip coverage here.</summary>
+    /// <param name="context">The context of the render, with the state of the new clip scope.</param>
+    /// <param name="command">The fields of the command.</param>
+    internal virtual void PushClip(RenderContext context, PushClipView command)
+    {
+    }
+
+    /// <summary>Called after the state of a <c>PushClipGlyphs</c> was pushed; the glyph clip task builds the clip coverage here.</summary>
+    /// <param name="context">The context of the render, with the state of the new clip scope.</param>
+    /// <param name="command">The fields of the command.</param>
+    internal virtual void PushClipGlyphs(RenderContext context, PushClipGlyphsView command)
+    {
+    }
+
+    /// <summary>Called before the state of a clip scope is popped; the clip tasks release the clip coverage here.</summary>
+    /// <param name="context">The context of the render, with the state of the clip scope that closes.</param>
+    internal virtual void PopClip(RenderContext context)
+    {
+    }
+
+    /// <summary>Called after the state of a <c>PushLayer</c> was pushed; the layer tasks allocate the layer surface and redirect <see cref="RasterState.Target"/> here.</summary>
+    /// <param name="context">The context of the render, with the state of the new layer scope.</param>
+    /// <param name="command">The fields of the command.</param>
+    internal virtual void PushLayer(RenderContext context, PushLayerView command)
+    {
+    }
+
+    /// <summary>Called before the state of a layer scope is popped; the layer tasks composite the layer onto <see cref="RasterState.LayerParent"/> here.</summary>
+    /// <param name="context">The context of the render, with the state of the layer scope that closes.</param>
+    internal virtual void PopLayer(RenderContext context)
+    {
+    }
+
+    private static void Grow(ref Frame[] frames)
+    {
+        Frame[] larger = ArrayPool<Frame>.Shared.Rent(checked(frames.Length * 2));
+        Array.Copy(frames, larger, frames.Length);
+        ArrayPool<Frame>.Shared.Return(frames, clearArray: true);
+        frames = larger;
+    }
+
+    private static RectangleF? ClipBoundsOf(DisplayList page, PushClipView view, RasterState state)
+    {
+        Path path = page.Resources.Paths[view.Path];
+        return Affine.TransformBounds(path.Bounds, state.Transform);
+    }
+
+    private static void ReportSubListTooDeep(RenderContext context, int subList, int depth)
+    {
+        DiagnosticDescriptor descriptor = DiagnosticDescriptors.RasterLayerLimitReached;
+        DiagnosticsReporter reporter = context.Diagnostics;
+        if (!reporter.IsEnabled(descriptor))
+        {
+            return;
+        }
+
+        int pageIndex = context.Page!.Info.Index;
+        string limit = MessageText.Invariant(context.Limits.MaxRasterLayerDepth);
+        string subListText = MessageText.Invariant(subList);
+        reporter.Report(
+            descriptor,
+            context.Location,
+            [
+                new KeyValuePair<string, string>("limit", nameof(RasterLimits.MaxRasterLayerDepth)),
+                new KeyValuePair<string, string>("configured", limit),
+                new KeyValuePair<string, string>("observed", MessageText.Invariant(depth)),
+                new KeyValuePair<string, string>("subList", subListText),
+                new KeyValuePair<string, string>("command", MessageText.Invariant(context.CommandIndex)),
+                new KeyValuePair<string, string>("action", "sub-list skipped"),
+            ],
+            deduplicationKey: string.Concat(MessageText.Invariant(pageIndex), "|DrawList|", subListText),
+            elementRef: context.State.ElementRef);
+    }
+
+    // Walks the page and the sub-lists it draws. Each frame is one command stream that is being executed; a DrawList pushes a frame and the
+    // end of a sub-list pops it, so the walk needs no recursion.
+    private void Execute(DisplayList page, RenderContext context, ref Frame[]? frames)
+    {
+        ReadOnlySpan<SubList> subLists = page.Resources.SubLists.AsSpan();
+        RasterState state = context.State;
+        frames = ArrayPool<Frame>.Shared.Rent(8);
+        frames[0] = new Frame(-1, 0);
+        int count = 1;
+        while (count > 0)
+        {
+            int listIndex = frames[count - 1].SubList;
+            SubList? list = listIndex < 0 ? null : subLists[listIndex];
+            ReadOnlySpan<Command> commands = list is null ? page.Commands : list.Commands;
+            CommandPayloads payloads = list is null ? page.Payloads : list.Payloads;
+            int next = frames[count - 1].Next;
+            int entered = -1;
+            while (next < commands.Length)
+            {
+                context.SetPosition(listIndex, next);
+                context.ThrowIfCancellationRequested();
+                entered = Dispatch(page, commands[next], payloads, context);
+                next++;
+                if (entered >= 0)
+                {
+                    break;
+                }
+            }
+
+            if (entered >= 0)
+            {
+                frames[count - 1].Next = next;
+                if (count == frames.Length)
+                {
+                    Frame[] full = frames;
+                    Grow(ref full);
+                    frames = full;
+                }
+
+                frames[count++] = new Frame(entered, 0);
+                continue;
+            }
+
+            if (listIndex >= 0)
+            {
+                state.PopSubList();
+            }
+
+            count--;
+        }
+    }
+
+    // Executes one command. Returns the index of the sub-list that a DrawList entered (its state is pushed already), or -1.
+    private int Dispatch(DisplayList page, Command command, CommandPayloads payloads, RenderContext context)
+    {
+        RasterState state = context.State;
+        switch (command.Opcode)
+        {
+            case Opcode.PushTransform:
+                state.PushTransform(command.AsPushTransform(payloads).Transform);
+                break;
+            case Opcode.PopTransform:
+                state.PopTransform();
+                break;
+            case Opcode.PushClip:
+                {
+                    PushClipView view = command.AsPushClip();
+                    state.PushClip(ClipBoundsOf(page, view, state));
+                    PushClip(context, view);
+                    break;
+                }
+
+            case Opcode.PushClipGlyphs:
+                // The bounds of the glyph outlines are measured by the glyph clip handler; the state keeps the outer clip bounds meanwhile.
+                state.PushClip(null);
+                PushClipGlyphs(context, command.AsPushClipGlyphs());
+                break;
+            case Opcode.PopClip:
+                PopClip(context);
+                state.PopClip();
+                break;
+            case Opcode.PushLayer:
+                {
+                    PushLayerView view = command.AsPushLayer(payloads);
+                    state.PushLayer(view.Parameters);
+                    PushLayer(context, view);
+                    break;
+                }
+
+            case Opcode.PopLayer:
+                PopLayer(context);
+                state.PopLayer();
+                break;
+            case Opcode.FillPath:
+                FillPath(context, command.AsFillPath());
+                break;
+            case Opcode.StrokePath:
+                StrokePath(context, command.AsStrokePath());
+                break;
+            case Opcode.DrawImage:
+                DrawImage(context, command.AsDrawImage(payloads));
+                break;
+            case Opcode.DrawGlyphRun:
+                DrawGlyphRun(context, command.AsDrawGlyphRun(payloads));
+                break;
+            case Opcode.DrawList:
+                {
+                    DrawListView view = command.AsDrawList(payloads);
+                    int depth = state.SubListDepth + 1;
+                    if (depth > context.Limits.MaxRasterLayerDepth)
+                    {
+                        ReportSubListTooDeep(context, view.SubList.Index, depth);
+                        break;
+                    }
+
+                    state.PushSubList(view.Transform);
+                    return view.SubList.Index;
+                }
+
+            case Opcode.BeginElement:
+                state.PushElement(command.AsBeginElement(payloads).ElementRef);
+                break;
+            case Opcode.EndElement:
+                state.PopElement();
+                break;
+            default:
+                // BeginTag, EndTag, BeginArtifact, EndArtifact and Link carry structure and hyperlinks for other backends and draw nothing
+                // (FR-RAS-002). The validator has rejected every other opcode.
+                break;
+        }
+
+        return -1;
+    }
+
+    // One command stream being executed: the sub-list (-1 for the page) and the index of its next command.
+    private record struct Frame(int SubList, int Next);
+}
