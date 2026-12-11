@@ -438,3 +438,4 @@ PowerSharp.Text.Fonts.FontMetricOverrides.IsEmpty.get -> bool
 PowerSharp.Text.Fonts.FontTolerance
 PowerSharp.Text.Fonts.FontTolerance.Embedded = 1 -> PowerSharp.Text.Fonts.FontTolerance
 PowerSharp.Text.Fonts.FontTolerance.Tolerant = 0 -> PowerSharp.Text.Fonts.FontTolerance
+static PowerSharp.Text.Fonts.FontFace.LoadCff(System.ReadOnlyMemory<byte> cff, PowerSharp.Text.Fonts.FontLoadOptions? options = null) -> PowerSharp.Text.Fonts.FontFace!

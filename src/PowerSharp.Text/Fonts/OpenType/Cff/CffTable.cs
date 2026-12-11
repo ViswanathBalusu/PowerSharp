@@ -44,6 +44,7 @@ internal sealed class CffTable
     private readonly CffFdSelect? _fdSelect;
     private readonly double[] _fontMatrix;
     private readonly double[] _fontBBox;
+    private readonly double[]?[] _fontDictMatrices;
     private Dictionary<string, int>? _glyphsByName;
 
     private CffTable(in TableDiagnostics diagnostics, in Parts parts)
@@ -56,6 +57,7 @@ internal sealed class CffTable
         _fdSelect = parts.FdSelect;
         _fontMatrix = parts.FontMatrix;
         _fontBBox = parts.FontBBox;
+        _fontDictMatrices = parts.FontDictMatrices ?? [];
         MajorVersion = parts.Major;
         MinorVersion = parts.Minor;
         FontName = parts.FontName;
@@ -99,6 +101,14 @@ internal sealed class CffTable
 
     /// <summary>Gets <c>FontBBox</c> of the Top DICT: x min, y min, x max and y max in font units, by default 0 0 0 0.</summary>
     public ReadOnlySpan<double> FontBBox => _fontBBox;
+
+    /// <summary>Gets <c>FontMatrix</c> of a Font DICT of a CID-keyed font (Adobe Technical Note #5176, section 9), which concatenates with that of the Top DICT.</summary>
+    /// <param name="fontDictIndex">The Font DICT index, see <see cref="GetFontDictIndex"/>.</param>
+    /// <returns>The six numbers; empty when the Font DICT has none (always for a name-keyed font) or the index is outside the FDArray.</returns>
+    public ReadOnlySpan<double> GetFontDictMatrix(int fontDictIndex)
+    {
+        return (uint)fontDictIndex < (uint)_fontDictMatrices.Length ? _fontDictMatrices[fontDictIndex] : default;
+    }
 
     /// <summary>Gets <c>isFixedPitch</c> of the Top DICT.</summary>
     public bool IsFixedPitch => TopDict.GetNumber(CffDict.IsFixedPitch, 0) != 0;
@@ -457,6 +467,22 @@ internal sealed class CffTable
         return defaults;
     }
 
+    private static double[]? ReadOptionalArray(CffDict dict, int op, int count, string name, int dictOffset, in TableDiagnostics diagnostics)
+    {
+        if (!dict.Contains(op))
+        {
+            return null;
+        }
+
+        if (dict.TryGetArray(op, count, out double[]? values) && Array.TrueForAll(values!, double.IsFinite))
+        {
+            return values;
+        }
+
+        diagnostics.Fault(dictOffset, name + " does not have " + count.ToString(CultureInfo.InvariantCulture) + " numbers and is ignored.");
+        return null;
+    }
+
     private static void ReadCidStructures(ReadOnlyMemory<byte> data, CffDict topDict, int glyphCount, ref Parts parts, in TableDiagnostics diagnostics)
     {
         int fdArrayOffset = topDict.GetInteger(CffDict.FdArray, -1);
@@ -469,6 +495,7 @@ internal sealed class CffTable
         // FDSelect stores Font DICT numbers in one byte, so at most 256 Font DICTs can be selected.
         int used = Math.Min(fdArray.Count, 256);
         var privateDicts = new CffPrivateDict[used];
+        double[]?[] matrices = new double[used][];
         for (int fd = 0; fd < used; fd++)
         {
             int dictOffset = fdArray.GetItemOffset(fd);
@@ -480,9 +507,11 @@ internal sealed class CffTable
             }
 
             privateDicts[fd] = ReadPrivateDict(data, fontDict, "Private DICT of a Font DICT", dictOffset, diagnostics);
+            matrices[fd] = ReadOptionalArray(fontDict, CffDict.FontMatrix, 6, "FontMatrix of a Font DICT", dictOffset, diagnostics);
         }
 
         parts.PrivateDicts = privateDicts;
+        parts.FontDictMatrices = matrices;
         int fdSelectOffset = topDict.GetInteger(CffDict.FdSelect, -1);
         string? selectFault = null;
         if (fdSelectOffset > 0 && CffFdSelect.TryParse(data.Span, fdSelectOffset, glyphCount, used, out CffFdSelect? select, out selectFault))
@@ -615,6 +644,7 @@ internal sealed class CffTable
         public double[] FontMatrix;
         public double[] FontBBox;
         public CffPrivateDict[] PrivateDicts;
+        public double[]?[]? FontDictMatrices;
         public CffFdSelect? FdSelect;
         public CffCharset Charset;
         public CffEncoding? Encoding;

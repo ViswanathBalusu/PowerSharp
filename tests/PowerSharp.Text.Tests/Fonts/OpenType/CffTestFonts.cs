@@ -169,8 +169,8 @@ internal sealed class RecordingPathSink : ICharstringPathSink
     }
 }
 
-/// <summary>A Font DICT of a CID-keyed test font: its Private DICT values and local subroutines.</summary>
-internal sealed record CffTestFontDict(int DefaultWidth, int NominalWidth, IReadOnlyList<byte[]> LocalSubrs);
+/// <summary>A Font DICT of a CID-keyed test font: its Private DICT values and local subroutines, and the encoded operands of its <c>FontMatrix</c> when it has one.</summary>
+internal sealed record CffTestFontDict(int DefaultWidth, int NominalWidth, IReadOnlyList<byte[]> LocalSubrs, byte[]? FontMatrixOperands = null);
 
 /// <summary>Builds CFF fonts byte by byte. Offsets in DICTs use the five-byte integer form so that the layout can be computed in one pass.</summary>
 internal sealed class CffFontBuilder
@@ -318,7 +318,7 @@ internal sealed class CffFontBuilder
         {
             // FDArray first (fixed-length Font DICTs), then each Private DICT with its local subroutines.
             List<CffTestFontDict> fontDicts = FontDicts!;
-            int fdArrayLength = Index([.. fontDicts.Select(static _ => FontDict(0, 0))]).Length;
+            int fdArrayLength = Index([.. fontDicts.Select(static fd => FontDict(0, 0, fd.FontMatrixOperands))]).Length;
             fdArrayOffset = position;
             int privatePosition = position + fdArrayLength;
             var fontDictBytes = new List<byte[]>();
@@ -326,7 +326,7 @@ internal sealed class CffFontBuilder
             foreach (CffTestFontDict fd in fontDicts)
             {
                 byte[] privateDict = PrivateDict(fd.DefaultWidth, fd.NominalWidth, fd.LocalSubrs.Count > 0);
-                fontDictBytes.Add(FontDict(privateDict.Length, privatePosition + privates.Count));
+                fontDictBytes.Add(FontDict(privateDict.Length, privatePosition + privates.Count, fd.FontMatrixOperands));
                 privates.AddRange(privateDict);
                 if (fd.LocalSubrs.Count > 0)
                 {
@@ -365,9 +365,10 @@ internal sealed class CffFontBuilder
         return System.Text.Encoding.Latin1.GetBytes(text);
     }
 
-    private static byte[] FontDict(int privateSize, int privateOffset)
+    private static byte[] FontDict(int privateSize, int privateOffset, byte[]? fontMatrixOperands = null)
     {
-        return [.. Int32(privateSize), .. Int32(privateOffset), .. Op(CffDict.Private)];
+        byte[] matrix = fontMatrixOperands is null ? [] : [.. fontMatrixOperands, .. Op(CffDict.FontMatrix)];
+        return [.. matrix, .. Int32(privateSize), .. Int32(privateOffset), .. Op(CffDict.Private)];
     }
 
     private byte[] TopDict(bool cid, int charset, int encoding, int charStrings, int privateSize, int privateOffset, int fdArray, int fdSelect)
