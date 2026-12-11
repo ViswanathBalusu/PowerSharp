@@ -121,6 +121,118 @@ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
 ```
 
+## Bundled test fonts (OFL-1.1)
+
+Used by: every rendering test (spec 36, FR-TST-023): `corpus/fonts/test-font-set.json` lists the set, `TestFontFiles` in `tests/PowerSharp.TestUtilities` serves it. The fonts are corpus files of the group `public-web`: they live in the content-addressed corpus store, are fetched into `corpus/.cache/` by `tools/corpus` and are **not** part of the repository, of any NuGet package or of any sample. The test-only use is the reason they are listed here as well as in the generated corpus notices below.
+
+License: SIL Open Font License, Version 1.1 (SPDX `OFL-1.1`). The fonts are unmodified copies of the published Noto files; none is sold by itself.
+
+| Font | Copyright notice of the font file | Source |
+|---|---|---|
+| Noto Sans (Latin, Greek, Cyrillic) | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic) | https://github.com/notofonts/latin-greek-cyrillic |
+| Noto Sans Arabic | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic) | https://github.com/notofonts/arabic |
+| Noto Sans Hebrew | Copyright 2024 The Noto Project Authors (https://github.com/notofonts/hebrew) | https://github.com/notofonts/hebrew |
+| Noto Sans Devanagari | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari) | https://github.com/notofonts/devanagari |
+| Noto Sans Thai | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/thai) | https://github.com/notofonts/thai |
+| Noto Sans CJK SC (Han, Kana, Hangul) | Copyright 2014-2021 Adobe (http://www.adobe.com/). | https://github.com/notofonts/noto-cjk |
+| Noto Color Emoji | Copyright 2022 Google Inc. | https://github.com/google/fonts (`ofl/notocoloremoji`), from https://github.com/googlefonts/noto-emoji |
+
+The exact download URL, size and SHA-256 of every font file, and of the license text published with it, are in `corpus/fonts/test-font-set.json` and `corpus/manifest/public-web.json`. The license text of each font is the OFL-1.1 text below; the license files of the Noto script repositories, of Noto CJK and of Noto Emoji differ from it only in the copyright line, the line wrapping and the web address of the FAQ.
+
+```text
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+```
+
 ## Pending additions
 
 Further bundled data is added to this file by the task that introduces it, in the same change. Currently tracked:
@@ -133,5 +245,18 @@ Further bundled data is added to this file by the task that introduces it, in th
 
 The test corpus files below are redistributed under licenses that require attribution (spec 36, FR-TST-076). Files that are not redistributed, and files under licenses without that requirement, are not listed. Files under copyleft licenses are only used for testing and are never embedded in packages or samples.
 
-No redistributed corpus file requires attribution.
+- `public-web/noto-color-emoji-regular.ttf`: license `OFL-1.1`; source https://raw.githubusercontent.com/google/fonts/main/ofl/notocoloremoji/NotoColorEmoji-Regular.ttf; attribution: Copyright 2022 Google Inc.
+- `public-web/noto-color-emoji.ofl.txt`: license `OFL-1.1`; source https://raw.githubusercontent.com/google/fonts/main/ofl/notocoloremoji/OFL.txt; attribution: Copyright 2022 Google Inc.
+- `public-web/noto-sans-arabic-regular.ttf`: license `OFL-1.1`; source https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSansArabic/unhinted/ttf/NotoSansArabic-Regular.ttf; attribution: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
+- `public-web/noto-sans-arabic.ofl.txt`: license `OFL-1.1`; source https://raw.githubusercontent.com/notofonts/arabic/main/OFL.txt; attribution: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
+- `public-web/noto-sans-cjk-sc-regular.otf`: license `OFL-1.1`; source https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf; attribution: Copyright 2014-2021 Adobe (http://www.adobe.com/).
+- `public-web/noto-sans-cjk.ofl.txt`: license `OFL-1.1`; source https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/LICENSE; attribution: Copyright 2014-2021 Adobe (http://www.adobe.com/).
+- `public-web/noto-sans-devanagari-regular.ttf`: license `OFL-1.1`; source https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSansDevanagari/unhinted/ttf/NotoSansDevanagari-Regular.ttf; attribution: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari)
+- `public-web/noto-sans-devanagari.ofl.txt`: license `OFL-1.1`; source https://raw.githubusercontent.com/notofonts/devanagari/main/OFL.txt; attribution: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari)
+- `public-web/noto-sans-hebrew-regular.ttf`: license `OFL-1.1`; source https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSansHebrew/unhinted/ttf/NotoSansHebrew-Regular.ttf; attribution: Copyright 2024 The Noto Project Authors (https://github.com/notofonts/hebrew)
+- `public-web/noto-sans-hebrew.ofl.txt`: license `OFL-1.1`; source https://raw.githubusercontent.com/notofonts/hebrew/main/OFL.txt; attribution: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/hebrew)
+- `public-web/noto-sans-regular.ttf`: license `OFL-1.1`; source https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSans/unhinted/ttf/NotoSans-Regular.ttf; attribution: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+- `public-web/noto-sans-thai-regular.ttf`: license `OFL-1.1`; source https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSansThai/unhinted/ttf/NotoSansThai-Regular.ttf; attribution: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/thai)
+- `public-web/noto-sans-thai.ofl.txt`: license `OFL-1.1`; source https://raw.githubusercontent.com/notofonts/thai/main/OFL.txt; attribution: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/thai)
+- `public-web/noto-sans.ofl.txt`: license `OFL-1.1`; source https://raw.githubusercontent.com/notofonts/latin-greek-cyrillic/main/OFL.txt; attribution: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 <!-- corpus-notices:end -->
