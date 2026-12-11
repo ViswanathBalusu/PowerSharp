@@ -36,7 +36,7 @@
 
 #### T04.01.01 — Length storage, constants and checked arithmetic
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T01.01.02, T01.01.03
 - Spec: FR-CORE-001..006, FR-CORE-009
@@ -86,7 +86,7 @@
 
 #### T04.01.06 — Rational for CT_Ratio
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: XS
 - Depends on: T01.01.03
 - Spec: FR-CORE-065, FR-CORE-066
@@ -129,7 +129,7 @@
 
 #### T04.02.01 — Deterministic trigonometry
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T01.01.03
 - Spec: FR-CORE-110, FR-CORE-111, FR-CORE-113
@@ -169,7 +169,7 @@
 
 #### T04.02.05 — Page-space types and tolerances
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.01.03
 - Spec: FR-CORE-087, FR-CORE-096

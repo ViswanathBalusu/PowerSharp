@@ -263,7 +263,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.03.06 — Local build entry point mirroring CI
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T02.01.06, T02.01.08
 - Spec: FR-PLT-028
