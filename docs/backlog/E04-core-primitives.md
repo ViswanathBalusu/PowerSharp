@@ -325,7 +325,7 @@
 
 #### T04.04.03 — Nearest theme color and contrast adjustment
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T04.04.01, T04.04.02, T04.03.08
 - Spec: FR-CORE-215, FR-CORE-216
@@ -924,7 +924,7 @@
 
 #### T04.15.01 — Units and precision guide
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T04.01.08
 - Spec: IR-CORE-002
@@ -934,7 +934,7 @@
 
 #### T04.15.02 — Color model guide
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T04.03.08
 - Spec: IR-CORE-002
@@ -944,7 +944,7 @@
 
 #### T04.15.03 — Diagnostic and error catalog entries
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.01.05
 - Spec: FR-CORE-343

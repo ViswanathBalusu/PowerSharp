@@ -251,7 +251,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.03.05 — Stroker: offsets, joins, caps and miter fallback
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T03.03.03, T03.03.04
 - Spec: FR-DLS-026, FR-DLS-021, NFR-DLS-003, TR-DLS-003
@@ -281,7 +281,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.03.08 — Float precision study for large pages
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.03.04
 - Spec: TR-DLS-007, IR-DLS-007
@@ -291,7 +291,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.03.09 — DeterministicMath in geometry and paint evaluation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T04.02.01, T04.02.02, T03.03.02
 - Spec: FR-DLS-103

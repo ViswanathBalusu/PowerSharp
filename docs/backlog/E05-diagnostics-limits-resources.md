@@ -129,7 +129,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.02.01 — Limit catalog source and generated ResourceLimits
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T05.01.01
 - Spec: FR-DIA-130, FR-DIA-133, FR-DIA-134, FR-DIA-136, SR-DIA-007
@@ -222,7 +222,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.03.01 — Progress types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.01.01
 - Spec: FR-DIA-210, FR-DIA-215
@@ -242,7 +242,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.03.03 — CancellationCheckpoint
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.01.03
 - Spec: FR-DIA-190, FR-DIA-192, FR-DIA-198
@@ -460,7 +460,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.06.01 — Code and location on exceptions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.08.02, T05.01.01
 - Spec: FR-DIA-110, FR-DIA-114
@@ -598,7 +598,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.09.01 — Human catalog in the documentation site
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.01.05
 - Spec: FR-DIA-084
@@ -608,7 +608,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.09.02 — Agent catalog and CodeCatalog API
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.01.05
 - Spec: FR-DIA-085, FR-DIA-089, SR-DIA-004
@@ -618,7 +618,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.09.03 — SARIF mapping of diagnostics
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T05.01.02
 - Spec: SR-DIA-005, TR-DIA-013
@@ -628,7 +628,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.09.04 — Remediation completeness gate
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.01.06
 - Spec: FR-DIA-088
