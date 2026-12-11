@@ -305,7 +305,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.04.01 — Resolver contracts
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.01.01
 - Spec: FR-DIA-230, FR-DIA-232

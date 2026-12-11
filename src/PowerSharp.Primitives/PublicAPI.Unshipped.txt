@@ -2465,3 +2465,178 @@ virtual PowerSharp.Primitives.OptionsBase.PrintMembers(System.Text.StringBuilder
 ~override PowerSharp.Primitives.Values.ValueParseResult<T>.ToString() -> string
 ~override PowerSharp.Primitives.Values.W3cDateTime.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Values.W3cDateTime.ToString() -> string
+PowerSharp.Primitives.Resources.IResourceResolver
+PowerSharp.Primitives.Resources.IResourceResolver.ResolveAsync(PowerSharp.Primitives.Resources.ResourceRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<PowerSharp.Primitives.Resources.ResourceResolution!>
+PowerSharp.Primitives.Resources.ResourceContent
+PowerSharp.Primitives.Resources.ResourceContent.<Clone>$() -> PowerSharp.Primitives.Resources.ResourceContent!
+PowerSharp.Primitives.Resources.ResourceContent.CacheKey.get -> System.Uri?
+PowerSharp.Primitives.Resources.ResourceContent.CacheKey.init -> void
+PowerSharp.Primitives.Resources.ResourceContent.Deconstruct(out System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.IO.Stream!>>! OpenAsync, out long? Length, out string? MediaType, out System.Uri? CacheKey) -> void
+PowerSharp.Primitives.Resources.ResourceContent.Equals(PowerSharp.Primitives.Resources.ResourceContent? other) -> bool
+PowerSharp.Primitives.Resources.ResourceContent.Length.get -> long?
+PowerSharp.Primitives.Resources.ResourceContent.Length.init -> void
+PowerSharp.Primitives.Resources.ResourceContent.MediaType.get -> string?
+PowerSharp.Primitives.Resources.ResourceContent.MediaType.init -> void
+PowerSharp.Primitives.Resources.ResourceContent.OpenAsync.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.IO.Stream!>>!
+PowerSharp.Primitives.Resources.ResourceContent.OpenAsync.init -> void
+PowerSharp.Primitives.Resources.ResourceContent.ResourceContent(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.IO.Stream!>>! OpenAsync, long? Length, string? MediaType, System.Uri? CacheKey = null) -> void
+PowerSharp.Primitives.Resources.ResourceKind
+PowerSharp.Primitives.Resources.ResourceKind.Audio = 1 -> PowerSharp.Primitives.Resources.ResourceKind
+PowerSharp.Primitives.Resources.ResourceKind.Document = 7 -> PowerSharp.Primitives.Resources.ResourceKind
+PowerSharp.Primitives.Resources.ResourceKind.Image = 0 -> PowerSharp.Primitives.Resources.ResourceKind
+PowerSharp.Primitives.Resources.ResourceKind.OleObject = 3 -> PowerSharp.Primitives.Resources.ResourceKind
+PowerSharp.Primitives.Resources.ResourceKind.Other = 8 -> PowerSharp.Primitives.Resources.ResourceKind
+PowerSharp.Primitives.Resources.ResourceKind.Stylesheet = 6 -> PowerSharp.Primitives.Resources.ResourceKind
+PowerSharp.Primitives.Resources.ResourceKind.SvgImage = 5 -> PowerSharp.Primitives.Resources.ResourceKind
+PowerSharp.Primitives.Resources.ResourceKind.Video = 2 -> PowerSharp.Primitives.Resources.ResourceKind
+PowerSharp.Primitives.Resources.ResourceKind.Workbook = 4 -> PowerSharp.Primitives.Resources.ResourceKind
+PowerSharp.Primitives.Resources.ResourcePurpose
+PowerSharp.Primitives.Resources.ResourcePurpose.Embed = 2 -> PowerSharp.Primitives.Resources.ResourcePurpose
+PowerSharp.Primitives.Resources.ResourcePurpose.Export = 1 -> PowerSharp.Primitives.Resources.ResourcePurpose
+PowerSharp.Primitives.Resources.ResourcePurpose.Import = 3 -> PowerSharp.Primitives.Resources.ResourcePurpose
+PowerSharp.Primitives.Resources.ResourcePurpose.Lint = 5 -> PowerSharp.Primitives.Resources.ResourcePurpose
+PowerSharp.Primitives.Resources.ResourcePurpose.Operation = 4 -> PowerSharp.Primitives.Resources.ResourcePurpose
+PowerSharp.Primitives.Resources.ResourcePurpose.Render = 0 -> PowerSharp.Primitives.Resources.ResourcePurpose
+PowerSharp.Primitives.Resources.ResourceRequest
+PowerSharp.Primitives.Resources.ResourceRequest.<Clone>$() -> PowerSharp.Primitives.Resources.ResourceRequest!
+PowerSharp.Primitives.Resources.ResourceRequest.AcceptedMediaTypes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Primitives.Resources.ResourceRequest.AcceptedMediaTypes.init -> void
+PowerSharp.Primitives.Resources.ResourceRequest.BaseUri.get -> System.Uri?
+PowerSharp.Primitives.Resources.ResourceRequest.BaseUri.init -> void
+PowerSharp.Primitives.Resources.ResourceRequest.Deconstruct(out PowerSharp.Primitives.Resources.ResourceKind Kind, out PowerSharp.Primitives.Resources.ResourcePurpose Purpose, out string! Target, out System.Uri? ResolvedUri, out System.Uri? BaseUri, out string? SourcePartName, out string? RelationshipId, out string? OwnerRef, out System.Collections.Generic.IReadOnlyList<string!>! AcceptedMediaTypes, out long MaxBytes) -> void
+PowerSharp.Primitives.Resources.ResourceRequest.Equals(PowerSharp.Primitives.Resources.ResourceRequest? other) -> bool
+PowerSharp.Primitives.Resources.ResourceRequest.Kind.get -> PowerSharp.Primitives.Resources.ResourceKind
+PowerSharp.Primitives.Resources.ResourceRequest.Kind.init -> void
+PowerSharp.Primitives.Resources.ResourceRequest.MaxBytes.get -> long
+PowerSharp.Primitives.Resources.ResourceRequest.MaxBytes.init -> void
+PowerSharp.Primitives.Resources.ResourceRequest.OwnerRef.get -> string?
+PowerSharp.Primitives.Resources.ResourceRequest.OwnerRef.init -> void
+PowerSharp.Primitives.Resources.ResourceRequest.Purpose.get -> PowerSharp.Primitives.Resources.ResourcePurpose
+PowerSharp.Primitives.Resources.ResourceRequest.Purpose.init -> void
+PowerSharp.Primitives.Resources.ResourceRequest.RelationshipId.get -> string?
+PowerSharp.Primitives.Resources.ResourceRequest.RelationshipId.init -> void
+PowerSharp.Primitives.Resources.ResourceRequest.ResolvedUri.get -> System.Uri?
+PowerSharp.Primitives.Resources.ResourceRequest.ResolvedUri.init -> void
+PowerSharp.Primitives.Resources.ResourceRequest.ResourceRequest(PowerSharp.Primitives.Resources.ResourceKind Kind, PowerSharp.Primitives.Resources.ResourcePurpose Purpose, string! Target, System.Uri? ResolvedUri, System.Uri? BaseUri, string? SourcePartName, string? RelationshipId, string? OwnerRef, System.Collections.Generic.IReadOnlyList<string!>! AcceptedMediaTypes, long MaxBytes) -> void
+PowerSharp.Primitives.Resources.ResourceRequest.SourcePartName.get -> string?
+PowerSharp.Primitives.Resources.ResourceRequest.SourcePartName.init -> void
+PowerSharp.Primitives.Resources.ResourceRequest.Target.get -> string!
+PowerSharp.Primitives.Resources.ResourceRequest.Target.init -> void
+PowerSharp.Primitives.Resources.ResourceResolution
+PowerSharp.Primitives.Resources.ResourceResolution.Denied
+PowerSharp.Primitives.Resources.ResourceResolution.Denied.Deconstruct(out string! Reason) -> void
+PowerSharp.Primitives.Resources.ResourceResolution.Denied.Denied(string! Reason) -> void
+PowerSharp.Primitives.Resources.ResourceResolution.Denied.Equals(PowerSharp.Primitives.Resources.ResourceResolution.Denied? other) -> bool
+PowerSharp.Primitives.Resources.ResourceResolution.Denied.Reason.get -> string!
+PowerSharp.Primitives.Resources.ResourceResolution.Denied.Reason.init -> void
+PowerSharp.Primitives.Resources.ResourceResolution.NotFound
+PowerSharp.Primitives.Resources.ResourceResolution.NotFound.Deconstruct(out string? Reason) -> void
+PowerSharp.Primitives.Resources.ResourceResolution.NotFound.Equals(PowerSharp.Primitives.Resources.ResourceResolution.NotFound? other) -> bool
+PowerSharp.Primitives.Resources.ResourceResolution.NotFound.NotFound(string? Reason = null) -> void
+PowerSharp.Primitives.Resources.ResourceResolution.NotFound.Reason.get -> string?
+PowerSharp.Primitives.Resources.ResourceResolution.NotFound.Reason.init -> void
+PowerSharp.Primitives.Resources.ResourceResolution.Provided
+PowerSharp.Primitives.Resources.ResourceResolution.Provided.Content.get -> PowerSharp.Primitives.Resources.ResourceContent!
+PowerSharp.Primitives.Resources.ResourceResolution.Provided.Content.init -> void
+PowerSharp.Primitives.Resources.ResourceResolution.Provided.Deconstruct(out PowerSharp.Primitives.Resources.ResourceContent! Content) -> void
+PowerSharp.Primitives.Resources.ResourceResolution.Provided.Equals(PowerSharp.Primitives.Resources.ResourceResolution.Provided? other) -> bool
+PowerSharp.Primitives.Resources.ResourceResolution.Provided.Provided(PowerSharp.Primitives.Resources.ResourceContent! Content) -> void
+PowerSharp.Primitives.Resources.ResourceResolution.Redirect
+PowerSharp.Primitives.Resources.ResourceResolution.Redirect.Deconstruct(out System.Uri! Target) -> void
+PowerSharp.Primitives.Resources.ResourceResolution.Redirect.Equals(PowerSharp.Primitives.Resources.ResourceResolution.Redirect? other) -> bool
+PowerSharp.Primitives.Resources.ResourceResolution.Redirect.Redirect(System.Uri! Target) -> void
+PowerSharp.Primitives.Resources.ResourceResolution.Redirect.Target.get -> System.Uri!
+PowerSharp.Primitives.Resources.ResourceResolution.Redirect.Target.init -> void
+PowerSharp.Primitives.Resources.ResourceResolution.ResourceResolution(PowerSharp.Primitives.Resources.ResourceResolution! original) -> void
+PowerSharp.Primitives.Resources.ResourceResolution.Skip
+PowerSharp.Primitives.Resources.ResourceResolution.Skip.Equals(PowerSharp.Primitives.Resources.ResourceResolution.Skip? other) -> bool
+PowerSharp.Primitives.Resources.ResourceResolution.Skip.Skip() -> void
+PowerSharp.Primitives.Resources.ResourceResolution.UseDefault
+PowerSharp.Primitives.Resources.ResourceResolution.UseDefault.Equals(PowerSharp.Primitives.Resources.ResourceResolution.UseDefault? other) -> bool
+PowerSharp.Primitives.Resources.ResourceResolution.UseDefault.UseDefault() -> void
+PowerSharp.Primitives.Resources.ResourceResolutionOptions
+PowerSharp.Primitives.Resources.ResourceResolutionOptions.<Clone>$() -> PowerSharp.Primitives.Resources.ResourceResolutionOptions!
+PowerSharp.Primitives.Resources.ResourceResolutionOptions.AllowedSchemes.get -> System.Collections.Generic.IReadOnlySet<string!>!
+PowerSharp.Primitives.Resources.ResourceResolutionOptions.AllowedSchemes.init -> void
+PowerSharp.Primitives.Resources.ResourceResolutionOptions.BaseUri.get -> System.Uri?
+PowerSharp.Primitives.Resources.ResourceResolutionOptions.BaseUri.init -> void
+PowerSharp.Primitives.Resources.ResourceResolutionOptions.CacheResults.get -> bool
+PowerSharp.Primitives.Resources.ResourceResolutionOptions.CacheResults.init -> void
+PowerSharp.Primitives.Resources.ResourceResolutionOptions.DecodeDataUris.get -> bool
+PowerSharp.Primitives.Resources.ResourceResolutionOptions.DecodeDataUris.init -> void
+PowerSharp.Primitives.Resources.ResourceResolutionOptions.Equals(PowerSharp.Primitives.Resources.ResourceResolutionOptions? other) -> bool
+PowerSharp.Primitives.Resources.ResourceResolutionOptions.MaxRedirects.get -> int
+PowerSharp.Primitives.Resources.ResourceResolutionOptions.MaxRedirects.init -> void
+PowerSharp.Primitives.Resources.ResourceResolutionOptions.PerResourceTimeout.get -> System.TimeSpan
+PowerSharp.Primitives.Resources.ResourceResolutionOptions.PerResourceTimeout.init -> void
+PowerSharp.Primitives.Resources.ResourceResolutionOptions.Resolver.get -> PowerSharp.Primitives.Resources.IResourceResolver!
+PowerSharp.Primitives.Resources.ResourceResolutionOptions.Resolver.init -> void
+PowerSharp.Primitives.Resources.ResourceResolutionOptions.ResourceResolutionOptions() -> void
+PowerSharp.Primitives.Resources.ResourceResolutionOptions.Validate() -> void
+abstract PowerSharp.Primitives.Resources.ResourceResolution.<Clone>$() -> PowerSharp.Primitives.Resources.ResourceResolution!
+override PowerSharp.Primitives.Resources.ResourceContent.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Resources.ResourceContent.GetHashCode() -> int
+override PowerSharp.Primitives.Resources.ResourceContent.ToString() -> string!
+override PowerSharp.Primitives.Resources.ResourceRequest.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Resources.ResourceRequest.GetHashCode() -> int
+override PowerSharp.Primitives.Resources.ResourceRequest.ToString() -> string!
+override PowerSharp.Primitives.Resources.ResourceResolution.Denied.<Clone>$() -> PowerSharp.Primitives.Resources.ResourceResolution.Denied!
+override PowerSharp.Primitives.Resources.ResourceResolution.Denied.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Resources.ResourceResolution.Denied.GetHashCode() -> int
+override PowerSharp.Primitives.Resources.ResourceResolution.Denied.ToString() -> string!
+override PowerSharp.Primitives.Resources.ResourceResolution.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Resources.ResourceResolution.GetHashCode() -> int
+override PowerSharp.Primitives.Resources.ResourceResolution.NotFound.<Clone>$() -> PowerSharp.Primitives.Resources.ResourceResolution.NotFound!
+override PowerSharp.Primitives.Resources.ResourceResolution.NotFound.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Resources.ResourceResolution.NotFound.GetHashCode() -> int
+override PowerSharp.Primitives.Resources.ResourceResolution.NotFound.ToString() -> string!
+override PowerSharp.Primitives.Resources.ResourceResolution.Provided.<Clone>$() -> PowerSharp.Primitives.Resources.ResourceResolution.Provided!
+override PowerSharp.Primitives.Resources.ResourceResolution.Provided.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Resources.ResourceResolution.Provided.GetHashCode() -> int
+override PowerSharp.Primitives.Resources.ResourceResolution.Provided.ToString() -> string!
+override PowerSharp.Primitives.Resources.ResourceResolution.Redirect.<Clone>$() -> PowerSharp.Primitives.Resources.ResourceResolution.Redirect!
+override PowerSharp.Primitives.Resources.ResourceResolution.Redirect.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Resources.ResourceResolution.Redirect.GetHashCode() -> int
+override PowerSharp.Primitives.Resources.ResourceResolution.Redirect.ToString() -> string!
+override PowerSharp.Primitives.Resources.ResourceResolution.Skip.<Clone>$() -> PowerSharp.Primitives.Resources.ResourceResolution.Skip!
+override PowerSharp.Primitives.Resources.ResourceResolution.Skip.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Resources.ResourceResolution.Skip.GetHashCode() -> int
+override PowerSharp.Primitives.Resources.ResourceResolution.Skip.ToString() -> string!
+override PowerSharp.Primitives.Resources.ResourceResolution.ToString() -> string!
+override PowerSharp.Primitives.Resources.ResourceResolution.UseDefault.<Clone>$() -> PowerSharp.Primitives.Resources.ResourceResolution.UseDefault!
+override PowerSharp.Primitives.Resources.ResourceResolution.UseDefault.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Resources.ResourceResolution.UseDefault.GetHashCode() -> int
+override PowerSharp.Primitives.Resources.ResourceResolution.UseDefault.ToString() -> string!
+override PowerSharp.Primitives.Resources.ResourceResolutionOptions.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Resources.ResourceResolutionOptions.GetHashCode() -> int
+override PowerSharp.Primitives.Resources.ResourceResolutionOptions.ToString() -> string!
+override sealed PowerSharp.Primitives.Resources.ResourceResolution.Denied.Equals(PowerSharp.Primitives.Resources.ResourceResolution? other) -> bool
+override sealed PowerSharp.Primitives.Resources.ResourceResolution.NotFound.Equals(PowerSharp.Primitives.Resources.ResourceResolution? other) -> bool
+override sealed PowerSharp.Primitives.Resources.ResourceResolution.Provided.Equals(PowerSharp.Primitives.Resources.ResourceResolution? other) -> bool
+override sealed PowerSharp.Primitives.Resources.ResourceResolution.Redirect.Equals(PowerSharp.Primitives.Resources.ResourceResolution? other) -> bool
+override sealed PowerSharp.Primitives.Resources.ResourceResolution.Skip.Equals(PowerSharp.Primitives.Resources.ResourceResolution? other) -> bool
+override sealed PowerSharp.Primitives.Resources.ResourceResolution.UseDefault.Equals(PowerSharp.Primitives.Resources.ResourceResolution? other) -> bool
+static PowerSharp.Primitives.Resources.ResourceContent.FromBytes(System.ReadOnlyMemory<byte> bytes, string? mediaType) -> PowerSharp.Primitives.Resources.ResourceContent!
+static PowerSharp.Primitives.Resources.ResourceContent.operator !=(PowerSharp.Primitives.Resources.ResourceContent? left, PowerSharp.Primitives.Resources.ResourceContent? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceContent.operator ==(PowerSharp.Primitives.Resources.ResourceContent? left, PowerSharp.Primitives.Resources.ResourceContent? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceRequest.operator !=(PowerSharp.Primitives.Resources.ResourceRequest? left, PowerSharp.Primitives.Resources.ResourceRequest? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceRequest.operator ==(PowerSharp.Primitives.Resources.ResourceRequest? left, PowerSharp.Primitives.Resources.ResourceRequest? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceResolution.Denied.operator !=(PowerSharp.Primitives.Resources.ResourceResolution.Denied? left, PowerSharp.Primitives.Resources.ResourceResolution.Denied? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceResolution.Denied.operator ==(PowerSharp.Primitives.Resources.ResourceResolution.Denied? left, PowerSharp.Primitives.Resources.ResourceResolution.Denied? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceResolution.NotFound.operator !=(PowerSharp.Primitives.Resources.ResourceResolution.NotFound? left, PowerSharp.Primitives.Resources.ResourceResolution.NotFound? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceResolution.NotFound.operator ==(PowerSharp.Primitives.Resources.ResourceResolution.NotFound? left, PowerSharp.Primitives.Resources.ResourceResolution.NotFound? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceResolution.Provided.operator !=(PowerSharp.Primitives.Resources.ResourceResolution.Provided? left, PowerSharp.Primitives.Resources.ResourceResolution.Provided? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceResolution.Provided.operator ==(PowerSharp.Primitives.Resources.ResourceResolution.Provided? left, PowerSharp.Primitives.Resources.ResourceResolution.Provided? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceResolution.Redirect.operator !=(PowerSharp.Primitives.Resources.ResourceResolution.Redirect? left, PowerSharp.Primitives.Resources.ResourceResolution.Redirect? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceResolution.Redirect.operator ==(PowerSharp.Primitives.Resources.ResourceResolution.Redirect? left, PowerSharp.Primitives.Resources.ResourceResolution.Redirect? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceResolution.Skip.operator !=(PowerSharp.Primitives.Resources.ResourceResolution.Skip? left, PowerSharp.Primitives.Resources.ResourceResolution.Skip? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceResolution.Skip.operator ==(PowerSharp.Primitives.Resources.ResourceResolution.Skip? left, PowerSharp.Primitives.Resources.ResourceResolution.Skip? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceResolution.UseDefault.operator !=(PowerSharp.Primitives.Resources.ResourceResolution.UseDefault? left, PowerSharp.Primitives.Resources.ResourceResolution.UseDefault? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceResolution.UseDefault.operator ==(PowerSharp.Primitives.Resources.ResourceResolution.UseDefault? left, PowerSharp.Primitives.Resources.ResourceResolution.UseDefault? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceResolution.operator !=(PowerSharp.Primitives.Resources.ResourceResolution? left, PowerSharp.Primitives.Resources.ResourceResolution? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceResolution.operator ==(PowerSharp.Primitives.Resources.ResourceResolution? left, PowerSharp.Primitives.Resources.ResourceResolution? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceResolutionOptions.operator !=(PowerSharp.Primitives.Resources.ResourceResolutionOptions? left, PowerSharp.Primitives.Resources.ResourceResolutionOptions? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceResolutionOptions.operator ==(PowerSharp.Primitives.Resources.ResourceResolutionOptions? left, PowerSharp.Primitives.Resources.ResourceResolutionOptions? right) -> bool
+virtual PowerSharp.Primitives.Resources.ResourceResolution.EqualityContract.get -> System.Type!
+virtual PowerSharp.Primitives.Resources.ResourceResolution.Equals(PowerSharp.Primitives.Resources.ResourceResolution? other) -> bool
+virtual PowerSharp.Primitives.Resources.ResourceResolution.PrintMembers(System.Text.StringBuilder! builder) -> bool
