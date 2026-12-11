@@ -3250,3 +3250,397 @@ static PowerSharp.Shapes.Geometry.GuideFormula.TryParse(string? fmla, out PowerS
 static PowerSharp.Shapes.Geometry.GuideFormula.operator !=(PowerSharp.Shapes.Geometry.GuideFormula? left, PowerSharp.Shapes.Geometry.GuideFormula? right) -> bool
 static PowerSharp.Shapes.Geometry.GuideFormula.operator ==(PowerSharp.Shapes.Geometry.GuideFormula? left, PowerSharp.Shapes.Geometry.GuideFormula? right) -> bool
 ~override PowerSharp.Shapes.Geometry.GeometryValue.Equals(object obj) -> bool
+PowerSharp.Animation.AnimatedAttribute
+PowerSharp.Animation.AnimatedAttribute.AnimatedAttribute() -> void
+PowerSharp.Animation.AnimatedAttribute.AnimatedAttribute(string! name) -> void
+PowerSharp.Animation.AnimatedAttribute.Equals(PowerSharp.Animation.AnimatedAttribute other) -> bool
+PowerSharp.Animation.AnimatedAttribute.IsWellKnown.get -> bool
+PowerSharp.Animation.AnimatedAttribute.Name.get -> string!
+PowerSharp.Animation.AnimationTarget
+PowerSharp.Animation.AnimationTarget.AnimationTarget(PowerSharp.Animation.AnimationTarget! original) -> void
+PowerSharp.Animation.AttributeNameList
+PowerSharp.Animation.AttributeNameList.Add(PowerSharp.Animation.AnimatedAttribute attribute) -> void
+PowerSharp.Animation.AttributeNameList.Clear() -> void
+PowerSharp.Animation.AttributeNameList.Contains(PowerSharp.Animation.AnimatedAttribute attribute) -> bool
+PowerSharp.Animation.AttributeNameList.Count.get -> int
+PowerSharp.Animation.AttributeNameList.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Animation.AnimatedAttribute>!
+PowerSharp.Animation.AttributeNameList.IndexOf(PowerSharp.Animation.AnimatedAttribute attribute) -> int
+PowerSharp.Animation.AttributeNameList.Insert(int index, PowerSharp.Animation.AnimatedAttribute attribute) -> void
+PowerSharp.Animation.AttributeNameList.Remove(PowerSharp.Animation.AnimatedAttribute attribute) -> bool
+PowerSharp.Animation.AttributeNameList.RemoveAt(int index) -> void
+PowerSharp.Animation.AttributeNameList.this[int index].get -> PowerSharp.Animation.AnimatedAttribute
+PowerSharp.Animation.BehaviorAccumulate
+PowerSharp.Animation.BehaviorAccumulate.Always = 1 -> PowerSharp.Animation.BehaviorAccumulate
+PowerSharp.Animation.BehaviorAccumulate.None = 0 -> PowerSharp.Animation.BehaviorAccumulate
+PowerSharp.Animation.BehaviorAccumulate.Unknown = 2 -> PowerSharp.Animation.BehaviorAccumulate
+PowerSharp.Animation.BehaviorAdditive
+PowerSharp.Animation.BehaviorAdditive.Base = 0 -> PowerSharp.Animation.BehaviorAdditive
+PowerSharp.Animation.BehaviorAdditive.Multiply = 3 -> PowerSharp.Animation.BehaviorAdditive
+PowerSharp.Animation.BehaviorAdditive.None = 4 -> PowerSharp.Animation.BehaviorAdditive
+PowerSharp.Animation.BehaviorAdditive.Replace = 2 -> PowerSharp.Animation.BehaviorAdditive
+PowerSharp.Animation.BehaviorAdditive.Sum = 1 -> PowerSharp.Animation.BehaviorAdditive
+PowerSharp.Animation.BehaviorAdditive.Unknown = 5 -> PowerSharp.Animation.BehaviorAdditive
+PowerSharp.Animation.BehaviorNode
+PowerSharp.Animation.BehaviorNode.Accumulate.get -> PowerSharp.Animation.BehaviorAccumulate?
+PowerSharp.Animation.BehaviorNode.Accumulate.set -> void
+PowerSharp.Animation.BehaviorNode.AccumulateToken.get -> string?
+PowerSharp.Animation.BehaviorNode.Additive.get -> PowerSharp.Animation.BehaviorAdditive?
+PowerSharp.Animation.BehaviorNode.Additive.set -> void
+PowerSharp.Animation.BehaviorNode.AdditiveToken.get -> string?
+PowerSharp.Animation.BehaviorNode.AttributeNames.get -> PowerSharp.Animation.AttributeNameList!
+PowerSharp.Animation.BehaviorNode.By.get -> string?
+PowerSharp.Animation.BehaviorNode.By.set -> void
+PowerSharp.Animation.BehaviorNode.From.get -> string?
+PowerSharp.Animation.BehaviorNode.From.set -> void
+PowerSharp.Animation.BehaviorNode.Override.get -> PowerSharp.Animation.BehaviorOverride?
+PowerSharp.Animation.BehaviorNode.Override.set -> void
+PowerSharp.Animation.BehaviorNode.OverrideToken.get -> string?
+PowerSharp.Animation.BehaviorNode.RuntimeContext.get -> string?
+PowerSharp.Animation.BehaviorNode.RuntimeContext.set -> void
+PowerSharp.Animation.BehaviorNode.Target.get -> PowerSharp.Animation.AnimationTarget?
+PowerSharp.Animation.BehaviorNode.Target.set -> void
+PowerSharp.Animation.BehaviorNode.To.get -> string?
+PowerSharp.Animation.BehaviorNode.To.set -> void
+PowerSharp.Animation.BehaviorNode.TransformType.get -> PowerSharp.Animation.BehaviorTransformType?
+PowerSharp.Animation.BehaviorNode.TransformType.set -> void
+PowerSharp.Animation.BehaviorNode.TransformTypeToken.get -> string?
+PowerSharp.Animation.BehaviorOverride
+PowerSharp.Animation.BehaviorOverride.ChildStyle = 1 -> PowerSharp.Animation.BehaviorOverride
+PowerSharp.Animation.BehaviorOverride.Normal = 0 -> PowerSharp.Animation.BehaviorOverride
+PowerSharp.Animation.BehaviorOverride.Unknown = 2 -> PowerSharp.Animation.BehaviorOverride
+PowerSharp.Animation.BehaviorTransformType
+PowerSharp.Animation.BehaviorTransformType.Image = 1 -> PowerSharp.Animation.BehaviorTransformType
+PowerSharp.Animation.BehaviorTransformType.Point = 0 -> PowerSharp.Animation.BehaviorTransformType
+PowerSharp.Animation.BehaviorTransformType.Unknown = 2 -> PowerSharp.Animation.BehaviorTransformType
+PowerSharp.Animation.Formulas.AnimationFormula
+PowerSharp.Animation.Formulas.AnimationFormula.Equals(PowerSharp.Animation.Formulas.AnimationFormula? other) -> bool
+PowerSharp.Animation.Formulas.AnimationFormula.IsSupported.get -> bool
+PowerSharp.Animation.Formulas.AnimationFormula.RawText.get -> string!
+PowerSharp.Animation.Formulas.AnimationFormula.Root.get -> PowerSharp.Animation.Formulas.FormulaNode!
+PowerSharp.Animation.Formulas.AnimationFormula.ToCanonicalString() -> string!
+PowerSharp.Animation.Formulas.FormulaBinaryNode
+PowerSharp.Animation.Formulas.FormulaBinaryNode.Equals(PowerSharp.Animation.Formulas.FormulaBinaryNode? other) -> bool
+PowerSharp.Animation.Formulas.FormulaBinaryNode.Left.get -> PowerSharp.Animation.Formulas.FormulaNode!
+PowerSharp.Animation.Formulas.FormulaBinaryNode.Operator.get -> PowerSharp.Animation.Formulas.FormulaBinaryOperator
+PowerSharp.Animation.Formulas.FormulaBinaryNode.Right.get -> PowerSharp.Animation.Formulas.FormulaNode!
+PowerSharp.Animation.Formulas.FormulaBinaryOperator
+PowerSharp.Animation.Formulas.FormulaBinaryOperator.Add = 0 -> PowerSharp.Animation.Formulas.FormulaBinaryOperator
+PowerSharp.Animation.Formulas.FormulaBinaryOperator.Divide = 3 -> PowerSharp.Animation.Formulas.FormulaBinaryOperator
+PowerSharp.Animation.Formulas.FormulaBinaryOperator.Modulo = 4 -> PowerSharp.Animation.Formulas.FormulaBinaryOperator
+PowerSharp.Animation.Formulas.FormulaBinaryOperator.Multiply = 2 -> PowerSharp.Animation.Formulas.FormulaBinaryOperator
+PowerSharp.Animation.Formulas.FormulaBinaryOperator.Power = 5 -> PowerSharp.Animation.Formulas.FormulaBinaryOperator
+PowerSharp.Animation.Formulas.FormulaBinaryOperator.Subtract = 1 -> PowerSharp.Animation.Formulas.FormulaBinaryOperator
+PowerSharp.Animation.Formulas.FormulaCallNode
+PowerSharp.Animation.Formulas.FormulaCallNode.Arguments.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.Formulas.FormulaNode!>!
+PowerSharp.Animation.Formulas.FormulaCallNode.Equals(PowerSharp.Animation.Formulas.FormulaCallNode? other) -> bool
+PowerSharp.Animation.Formulas.FormulaCallNode.Function.get -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaCallNode.Name.get -> string!
+PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Abs = 0 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Acos = 1 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Asin = 2 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Atan = 3 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Ceil = 4 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Cos = 5 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Cosh = 6 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Deg = 7 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Exp = 8 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Floor = 9 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Ln = 10 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Max = 11 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Min = 12 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Rad = 13 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Rand = 14 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Sin = 15 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Sinh = 16 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Sqrt = 17 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Tan = 18 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Tanh = 19 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaFunction.Unknown = 20 -> PowerSharp.Animation.Formulas.FormulaFunction
+PowerSharp.Animation.Formulas.FormulaNode
+PowerSharp.Animation.Formulas.FormulaNode.FormulaNode(PowerSharp.Animation.Formulas.FormulaNode! original) -> void
+PowerSharp.Animation.Formulas.FormulaNumberNode
+PowerSharp.Animation.Formulas.FormulaNumberNode.Equals(PowerSharp.Animation.Formulas.FormulaNumberNode? other) -> bool
+PowerSharp.Animation.Formulas.FormulaNumberNode.Value.get -> double
+PowerSharp.Animation.Formulas.FormulaParseError
+PowerSharp.Animation.Formulas.FormulaParseError.Deconstruct(out int Position, out string! Message, out bool IsLimitExceeded) -> void
+PowerSharp.Animation.Formulas.FormulaParseError.Equals(PowerSharp.Animation.Formulas.FormulaParseError other) -> bool
+PowerSharp.Animation.Formulas.FormulaParseError.FormulaParseError() -> void
+PowerSharp.Animation.Formulas.FormulaParseError.FormulaParseError(int Position, string! Message, bool IsLimitExceeded) -> void
+PowerSharp.Animation.Formulas.FormulaParseError.IsLimitExceeded.get -> bool
+PowerSharp.Animation.Formulas.FormulaParseError.IsLimitExceeded.init -> void
+PowerSharp.Animation.Formulas.FormulaParseError.Message.get -> string!
+PowerSharp.Animation.Formulas.FormulaParseError.Message.init -> void
+PowerSharp.Animation.Formulas.FormulaParseError.Position.get -> int
+PowerSharp.Animation.Formulas.FormulaParseError.Position.init -> void
+PowerSharp.Animation.Formulas.FormulaUnaryNode
+PowerSharp.Animation.Formulas.FormulaUnaryNode.Equals(PowerSharp.Animation.Formulas.FormulaUnaryNode? other) -> bool
+PowerSharp.Animation.Formulas.FormulaUnaryNode.Operand.get -> PowerSharp.Animation.Formulas.FormulaNode!
+PowerSharp.Animation.Formulas.FormulaUnaryNode.Operator.get -> PowerSharp.Animation.Formulas.FormulaUnaryOperator
+PowerSharp.Animation.Formulas.FormulaUnaryOperator
+PowerSharp.Animation.Formulas.FormulaUnaryOperator.Negate = 1 -> PowerSharp.Animation.Formulas.FormulaUnaryOperator
+PowerSharp.Animation.Formulas.FormulaUnaryOperator.Plus = 0 -> PowerSharp.Animation.Formulas.FormulaUnaryOperator
+PowerSharp.Animation.Formulas.FormulaVariableKind
+PowerSharp.Animation.Formulas.FormulaVariableKind.E = 2 -> PowerSharp.Animation.Formulas.FormulaVariableKind
+PowerSharp.Animation.Formulas.FormulaVariableKind.Pi = 1 -> PowerSharp.Animation.Formulas.FormulaVariableKind
+PowerSharp.Animation.Formulas.FormulaVariableKind.PptH = 6 -> PowerSharp.Animation.Formulas.FormulaVariableKind
+PowerSharp.Animation.Formulas.FormulaVariableKind.PptW = 5 -> PowerSharp.Animation.Formulas.FormulaVariableKind
+PowerSharp.Animation.Formulas.FormulaVariableKind.PptX = 3 -> PowerSharp.Animation.Formulas.FormulaVariableKind
+PowerSharp.Animation.Formulas.FormulaVariableKind.PptY = 4 -> PowerSharp.Animation.Formulas.FormulaVariableKind
+PowerSharp.Animation.Formulas.FormulaVariableKind.Unknown = 7 -> PowerSharp.Animation.Formulas.FormulaVariableKind
+PowerSharp.Animation.Formulas.FormulaVariableKind.Value = 0 -> PowerSharp.Animation.Formulas.FormulaVariableKind
+PowerSharp.Animation.Formulas.FormulaVariableNode
+PowerSharp.Animation.Formulas.FormulaVariableNode.Equals(PowerSharp.Animation.Formulas.FormulaVariableNode? other) -> bool
+PowerSharp.Animation.Formulas.FormulaVariableNode.IsDeclared.get -> bool
+PowerSharp.Animation.Formulas.FormulaVariableNode.Kind.get -> PowerSharp.Animation.Formulas.FormulaVariableKind
+PowerSharp.Animation.Formulas.FormulaVariableNode.Name.get -> string!
+PowerSharp.Animation.MotionPath
+PowerSharp.Animation.MotionPath.Equals(PowerSharp.Animation.MotionPath? other) -> bool
+PowerSharp.Animation.MotionPath.PointCount.get -> int
+PowerSharp.Animation.MotionPath.RawText.get -> string?
+PowerSharp.Animation.MotionPath.Segments.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.MotionPathSegment!>!
+PowerSharp.Animation.MotionPath.ToCanonicalString() -> string!
+PowerSharp.Animation.MotionPathCommand
+PowerSharp.Animation.MotionPathCommand.Close = 3 -> PowerSharp.Animation.MotionPathCommand
+PowerSharp.Animation.MotionPathCommand.CurveTo = 2 -> PowerSharp.Animation.MotionPathCommand
+PowerSharp.Animation.MotionPathCommand.End = 4 -> PowerSharp.Animation.MotionPathCommand
+PowerSharp.Animation.MotionPathCommand.LineTo = 1 -> PowerSharp.Animation.MotionPathCommand
+PowerSharp.Animation.MotionPathCommand.MoveTo = 0 -> PowerSharp.Animation.MotionPathCommand
+PowerSharp.Animation.MotionPathParseError
+PowerSharp.Animation.MotionPathParseError.Deconstruct(out int Position, out string! Message, out bool IsLimitExceeded) -> void
+PowerSharp.Animation.MotionPathParseError.Equals(PowerSharp.Animation.MotionPathParseError other) -> bool
+PowerSharp.Animation.MotionPathParseError.IsLimitExceeded.get -> bool
+PowerSharp.Animation.MotionPathParseError.IsLimitExceeded.init -> void
+PowerSharp.Animation.MotionPathParseError.Message.get -> string!
+PowerSharp.Animation.MotionPathParseError.Message.init -> void
+PowerSharp.Animation.MotionPathParseError.MotionPathParseError() -> void
+PowerSharp.Animation.MotionPathParseError.MotionPathParseError(int Position, string! Message, bool IsLimitExceeded) -> void
+PowerSharp.Animation.MotionPathParseError.Position.get -> int
+PowerSharp.Animation.MotionPathParseError.Position.init -> void
+PowerSharp.Animation.MotionPathSegment
+PowerSharp.Animation.MotionPathSegment.Command.get -> PowerSharp.Animation.MotionPathCommand
+PowerSharp.Animation.MotionPathSegment.Equals(PowerSharp.Animation.MotionPathSegment? other) -> bool
+PowerSharp.Animation.MotionPathSegment.IsRelative.get -> bool
+PowerSharp.Animation.MotionPathSegment.Points.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.SlidePoint>!
+PowerSharp.Animation.SlidePoint
+PowerSharp.Animation.SlidePoint.Deconstruct(out double X, out double Y) -> void
+PowerSharp.Animation.SlidePoint.Equals(PowerSharp.Animation.SlidePoint other) -> bool
+PowerSharp.Animation.SlidePoint.SlidePoint() -> void
+PowerSharp.Animation.SlidePoint.SlidePoint(double X, double Y) -> void
+PowerSharp.Animation.SlidePoint.X.get -> double
+PowerSharp.Animation.SlidePoint.X.init -> void
+PowerSharp.Animation.SlidePoint.Y.get -> double
+PowerSharp.Animation.SlidePoint.Y.init -> void
+abstract PowerSharp.Animation.AnimationTarget.<Clone>$() -> PowerSharp.Animation.AnimationTarget!
+abstract PowerSharp.Animation.Formulas.FormulaNode.<Clone>$() -> PowerSharp.Animation.Formulas.FormulaNode!
+const PowerSharp.Animation.Formulas.AnimationFormula.DefaultMaxDepth = 256 -> int
+const PowerSharp.Animation.Formulas.AnimationFormula.DefaultMaxLength = 4096 -> int
+const PowerSharp.Animation.MotionPath.DefaultMaxPoints = 10000 -> int
+override PowerSharp.Animation.AnimatedAttribute.GetHashCode() -> int
+override PowerSharp.Animation.AnimatedAttribute.ToString() -> string!
+override PowerSharp.Animation.AnimationTarget.Equals(object? obj) -> bool
+override PowerSharp.Animation.AnimationTarget.GetHashCode() -> int
+override PowerSharp.Animation.AnimationTarget.ToString() -> string!
+override PowerSharp.Animation.Formulas.AnimationFormula.Equals(object? obj) -> bool
+override PowerSharp.Animation.Formulas.AnimationFormula.GetHashCode() -> int
+override PowerSharp.Animation.Formulas.AnimationFormula.ToString() -> string!
+override PowerSharp.Animation.Formulas.FormulaBinaryNode.<Clone>$() -> PowerSharp.Animation.Formulas.FormulaBinaryNode!
+override PowerSharp.Animation.Formulas.FormulaBinaryNode.Equals(object? obj) -> bool
+override PowerSharp.Animation.Formulas.FormulaBinaryNode.GetHashCode() -> int
+override PowerSharp.Animation.Formulas.FormulaCallNode.<Clone>$() -> PowerSharp.Animation.Formulas.FormulaCallNode!
+override PowerSharp.Animation.Formulas.FormulaCallNode.Equals(object? obj) -> bool
+override PowerSharp.Animation.Formulas.FormulaCallNode.GetHashCode() -> int
+override PowerSharp.Animation.Formulas.FormulaNode.Equals(object? obj) -> bool
+override PowerSharp.Animation.Formulas.FormulaNode.GetHashCode() -> int
+override PowerSharp.Animation.Formulas.FormulaNumberNode.<Clone>$() -> PowerSharp.Animation.Formulas.FormulaNumberNode!
+override PowerSharp.Animation.Formulas.FormulaNumberNode.Equals(object? obj) -> bool
+override PowerSharp.Animation.Formulas.FormulaNumberNode.GetHashCode() -> int
+override PowerSharp.Animation.Formulas.FormulaParseError.GetHashCode() -> int
+override PowerSharp.Animation.Formulas.FormulaUnaryNode.<Clone>$() -> PowerSharp.Animation.Formulas.FormulaUnaryNode!
+override PowerSharp.Animation.Formulas.FormulaUnaryNode.Equals(object? obj) -> bool
+override PowerSharp.Animation.Formulas.FormulaUnaryNode.GetHashCode() -> int
+override PowerSharp.Animation.Formulas.FormulaVariableNode.<Clone>$() -> PowerSharp.Animation.Formulas.FormulaVariableNode!
+override PowerSharp.Animation.Formulas.FormulaVariableNode.Equals(object? obj) -> bool
+override PowerSharp.Animation.Formulas.FormulaVariableNode.GetHashCode() -> int
+override PowerSharp.Animation.MotionPath.Equals(object? obj) -> bool
+override PowerSharp.Animation.MotionPath.GetHashCode() -> int
+override PowerSharp.Animation.MotionPath.ToString() -> string!
+override PowerSharp.Animation.MotionPathParseError.GetHashCode() -> int
+override PowerSharp.Animation.MotionPathSegment.Equals(object? obj) -> bool
+override PowerSharp.Animation.MotionPathSegment.GetHashCode() -> int
+override PowerSharp.Animation.MotionPathSegment.ToString() -> string!
+override PowerSharp.Animation.SlidePoint.GetHashCode() -> int
+override sealed PowerSharp.Animation.Formulas.FormulaBinaryNode.Equals(PowerSharp.Animation.Formulas.FormulaNode? other) -> bool
+override sealed PowerSharp.Animation.Formulas.FormulaCallNode.Equals(PowerSharp.Animation.Formulas.FormulaNode? other) -> bool
+override sealed PowerSharp.Animation.Formulas.FormulaNode.ToString() -> string!
+override sealed PowerSharp.Animation.Formulas.FormulaNumberNode.Equals(PowerSharp.Animation.Formulas.FormulaNode? other) -> bool
+override sealed PowerSharp.Animation.Formulas.FormulaUnaryNode.Equals(PowerSharp.Animation.Formulas.FormulaNode? other) -> bool
+override sealed PowerSharp.Animation.Formulas.FormulaVariableNode.Equals(PowerSharp.Animation.Formulas.FormulaNode? other) -> bool
+static PowerSharp.Animation.AnimatedAttribute.operator !=(PowerSharp.Animation.AnimatedAttribute left, PowerSharp.Animation.AnimatedAttribute right) -> bool
+static PowerSharp.Animation.AnimatedAttribute.operator ==(PowerSharp.Animation.AnimatedAttribute left, PowerSharp.Animation.AnimatedAttribute right) -> bool
+static PowerSharp.Animation.AnimationTarget.operator !=(PowerSharp.Animation.AnimationTarget? left, PowerSharp.Animation.AnimationTarget? right) -> bool
+static PowerSharp.Animation.AnimationTarget.operator ==(PowerSharp.Animation.AnimationTarget? left, PowerSharp.Animation.AnimationTarget? right) -> bool
+static PowerSharp.Animation.Formulas.AnimationFormula.Parse(string! text) -> PowerSharp.Animation.Formulas.AnimationFormula!
+static PowerSharp.Animation.Formulas.AnimationFormula.TryParse(string? text, int maxLength, int maxDepth, out PowerSharp.Animation.Formulas.AnimationFormula? formula, out PowerSharp.Animation.Formulas.FormulaParseError error) -> bool
+static PowerSharp.Animation.Formulas.AnimationFormula.TryParse(string? text, out PowerSharp.Animation.Formulas.AnimationFormula? formula) -> bool
+static PowerSharp.Animation.Formulas.FormulaBinaryNode.operator !=(PowerSharp.Animation.Formulas.FormulaBinaryNode? left, PowerSharp.Animation.Formulas.FormulaBinaryNode? right) -> bool
+static PowerSharp.Animation.Formulas.FormulaBinaryNode.operator ==(PowerSharp.Animation.Formulas.FormulaBinaryNode? left, PowerSharp.Animation.Formulas.FormulaBinaryNode? right) -> bool
+static PowerSharp.Animation.Formulas.FormulaCallNode.operator !=(PowerSharp.Animation.Formulas.FormulaCallNode? left, PowerSharp.Animation.Formulas.FormulaCallNode? right) -> bool
+static PowerSharp.Animation.Formulas.FormulaCallNode.operator ==(PowerSharp.Animation.Formulas.FormulaCallNode? left, PowerSharp.Animation.Formulas.FormulaCallNode? right) -> bool
+static PowerSharp.Animation.Formulas.FormulaNode.operator !=(PowerSharp.Animation.Formulas.FormulaNode? left, PowerSharp.Animation.Formulas.FormulaNode? right) -> bool
+static PowerSharp.Animation.Formulas.FormulaNode.operator ==(PowerSharp.Animation.Formulas.FormulaNode? left, PowerSharp.Animation.Formulas.FormulaNode? right) -> bool
+static PowerSharp.Animation.Formulas.FormulaNumberNode.operator !=(PowerSharp.Animation.Formulas.FormulaNumberNode? left, PowerSharp.Animation.Formulas.FormulaNumberNode? right) -> bool
+static PowerSharp.Animation.Formulas.FormulaNumberNode.operator ==(PowerSharp.Animation.Formulas.FormulaNumberNode? left, PowerSharp.Animation.Formulas.FormulaNumberNode? right) -> bool
+static PowerSharp.Animation.Formulas.FormulaParseError.operator !=(PowerSharp.Animation.Formulas.FormulaParseError left, PowerSharp.Animation.Formulas.FormulaParseError right) -> bool
+static PowerSharp.Animation.Formulas.FormulaParseError.operator ==(PowerSharp.Animation.Formulas.FormulaParseError left, PowerSharp.Animation.Formulas.FormulaParseError right) -> bool
+static PowerSharp.Animation.Formulas.FormulaUnaryNode.operator !=(PowerSharp.Animation.Formulas.FormulaUnaryNode? left, PowerSharp.Animation.Formulas.FormulaUnaryNode? right) -> bool
+static PowerSharp.Animation.Formulas.FormulaUnaryNode.operator ==(PowerSharp.Animation.Formulas.FormulaUnaryNode? left, PowerSharp.Animation.Formulas.FormulaUnaryNode? right) -> bool
+static PowerSharp.Animation.Formulas.FormulaVariableNode.operator !=(PowerSharp.Animation.Formulas.FormulaVariableNode? left, PowerSharp.Animation.Formulas.FormulaVariableNode? right) -> bool
+static PowerSharp.Animation.Formulas.FormulaVariableNode.operator ==(PowerSharp.Animation.Formulas.FormulaVariableNode? left, PowerSharp.Animation.Formulas.FormulaVariableNode? right) -> bool
+static PowerSharp.Animation.MotionPath.Create(System.Collections.Generic.IEnumerable<PowerSharp.Animation.MotionPathSegment!>! segments) -> PowerSharp.Animation.MotionPath!
+static PowerSharp.Animation.MotionPath.Parse(string! text) -> PowerSharp.Animation.MotionPath!
+static PowerSharp.Animation.MotionPath.TryParse(string? text, int maxPoints, out PowerSharp.Animation.MotionPath? path, out PowerSharp.Animation.MotionPathParseError error) -> bool
+static PowerSharp.Animation.MotionPath.TryParse(string? text, out PowerSharp.Animation.MotionPath? path) -> bool
+static PowerSharp.Animation.MotionPathParseError.operator !=(PowerSharp.Animation.MotionPathParseError left, PowerSharp.Animation.MotionPathParseError right) -> bool
+static PowerSharp.Animation.MotionPathParseError.operator ==(PowerSharp.Animation.MotionPathParseError left, PowerSharp.Animation.MotionPathParseError right) -> bool
+static PowerSharp.Animation.MotionPathSegment.Close(bool relative = false) -> PowerSharp.Animation.MotionPathSegment!
+static PowerSharp.Animation.MotionPathSegment.CurveTo(PowerSharp.Animation.SlidePoint control1, PowerSharp.Animation.SlidePoint control2, PowerSharp.Animation.SlidePoint end, bool relative = false) -> PowerSharp.Animation.MotionPathSegment!
+static PowerSharp.Animation.MotionPathSegment.End(bool relative = false) -> PowerSharp.Animation.MotionPathSegment!
+static PowerSharp.Animation.MotionPathSegment.LineTo(PowerSharp.Animation.SlidePoint point, bool relative = false) -> PowerSharp.Animation.MotionPathSegment!
+static PowerSharp.Animation.MotionPathSegment.MoveTo(PowerSharp.Animation.SlidePoint point, bool relative = false) -> PowerSharp.Animation.MotionPathSegment!
+static PowerSharp.Animation.SlidePoint.operator !=(PowerSharp.Animation.SlidePoint left, PowerSharp.Animation.SlidePoint right) -> bool
+static PowerSharp.Animation.SlidePoint.operator ==(PowerSharp.Animation.SlidePoint left, PowerSharp.Animation.SlidePoint right) -> bool
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionAutorotationcenter -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionBackdepth -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionColor -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionColormode -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionForedepth -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionLockrotationcenter -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionOn -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionOrientationX -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionOrientationY -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionOrientationZ -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionOrientationangle -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionPlane -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionRender -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionRotationangleX -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionRotationangleY -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionRotationcenterX -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionRotationcenterY -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionRotationcenterZ -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionSkewamt -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionSkewangle -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionType -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionViewpointX -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionViewpointY -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionViewpointZ -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionViewpointoriginX -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ExtrusionViewpointoriginY -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.FillAngle -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.FillColor -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.FillColor2 -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.FillColorShorthand -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.FillFocus -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.FillFocuspositionX -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.FillFocuspositionY -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.FillFocussizeX -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.FillFocussizeY -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.FillMethod -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.FillOn -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.FillOpacity -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.FillOpacity2 -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.FillType -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.Image -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ImageDataBlacklevel -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ImageDataChromakey -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ImageDataCropBottom -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ImageDataCropLeft -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ImageDataCropRight -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ImageDataCropTop -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ImageDataGain -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ImageDataGamma -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ImageDataGrayscale -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.PptC -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.PptH -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.PptR -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.PptW -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.PptX -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.PptY -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.R -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ScaleX -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ScaleY -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ShadowColor -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ShadowColor2 -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ShadowMatrixPerspectiveX -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ShadowMatrixPerspectiveY -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ShadowMatrixXtox -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ShadowMatrixXtoy -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ShadowMatrixYtox -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ShadowMatrixYtoy -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ShadowOffset2X -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ShadowOffset2Y -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ShadowOffsetX -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ShadowOffsetY -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ShadowOn -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ShadowOpacity -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ShadowOriginX -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ShadowOriginY -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.ShadowType -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.SkewMatrixPerspectiveX -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.SkewMatrixPerspectiveY -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.SkewMatrixXtox -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.SkewMatrixXtoy -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.SkewMatrixYtox -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.SkewMatrixYtoy -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.SkewOffsetX -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.SkewOffsetY -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.SkewOn -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.SkewOriginX -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.SkewOriginY -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StrokeColor -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StrokeColor2 -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StrokeDashstyle -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StrokeEndArrow -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StrokeEndArrowLength -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StrokeEndArrowWidth -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StrokeFilltype -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StrokeImagesizeX -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StrokeImagesizeY -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StrokeLinestyle -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StrokeOn -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StrokeOpacity -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StrokeSrc -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StrokeStartArrow -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StrokeStartArrowLength -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StrokeStartArrowWidth -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StrokeWeight -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StyleColor -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StyleFontFamily -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StyleFontSize -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StyleFontStyle -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StyleFontWeight -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StyleOpacity -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StyleRotation -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StyleSRotation -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StyleTextDecorationLineThrough -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StyleTextDecorationUnderline -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StyleTextEffectEmboss -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StyleTextEffectOutline -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StyleTextShadow -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StyleTextTransform -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.StyleVisibility -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.Xshear -> PowerSharp.Animation.AnimatedAttribute
+static readonly PowerSharp.Animation.AnimatedAttribute.Yshear -> PowerSharp.Animation.AnimatedAttribute
+virtual PowerSharp.Animation.AnimationTarget.EqualityContract.get -> System.Type!
+virtual PowerSharp.Animation.AnimationTarget.Equals(PowerSharp.Animation.AnimationTarget? other) -> bool
+virtual PowerSharp.Animation.AnimationTarget.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual PowerSharp.Animation.Formulas.FormulaNode.EqualityContract.get -> System.Type!
+virtual PowerSharp.Animation.Formulas.FormulaNode.Equals(PowerSharp.Animation.Formulas.FormulaNode? other) -> bool
+virtual PowerSharp.Animation.Formulas.FormulaNode.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~override PowerSharp.Animation.AnimatedAttribute.Equals(object obj) -> bool
+~override PowerSharp.Animation.Formulas.FormulaParseError.Equals(object obj) -> bool
+~override PowerSharp.Animation.Formulas.FormulaParseError.ToString() -> string
+~override PowerSharp.Animation.MotionPathParseError.Equals(object obj) -> bool
+~override PowerSharp.Animation.MotionPathParseError.ToString() -> string
+~override PowerSharp.Animation.SlidePoint.Equals(object obj) -> bool
+~override PowerSharp.Animation.SlidePoint.ToString() -> string

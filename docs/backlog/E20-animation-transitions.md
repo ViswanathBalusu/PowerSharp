@@ -322,7 +322,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.05.01 — Common behavior data and attribute vocabulary
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-060, FR-ANI-061
@@ -478,7 +478,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.07.01 — Motion path model, parser and formatter
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-230, FR-ANI-231, FR-ANI-450
@@ -508,7 +508,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.07.04 — Formula parser
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-235, FR-ANI-236, FR-ANI-430
