@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Xml;
 using PowerSharp.Packaging.Diagnostics;
+using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -158,8 +159,19 @@ public static class RelationshipsReader
             }
         }
 
+        string? originalType = null;
+        if (context.NormalizeStrictTypes)
+        {
+            string normalized = OoxmlNamespaces.ToTransitionalRelationshipType(type);
+            if (!ReferenceEquals(normalized, type))
+            {
+                originalType = type;
+                type = normalized;
+            }
+        }
+
         type = context.AcceptType(type, reader, id);
-        Relationship relationship = new(id, type, target, mode);
+        Relationship relationship = new(id, type, target, mode) { OriginalType = originalType };
         if (mode == TargetMode.Internal)
         {
             if (context.Collection.TryResolveTarget(target, out PartName resolved, out string? fragment))
@@ -200,6 +212,7 @@ public static class RelationshipsReader
             Collection = collection;
             _partText = partText;
             PartExists = options?.PartExists;
+            NormalizeStrictTypes = options?.NormalizeStrictTypes ?? false;
             if (options is { KnownTypes: { } knownTypes, Lenient: true })
             {
                 _known = new HashSet<string>(StringComparer.Ordinal);
@@ -220,6 +233,8 @@ public static class RelationshipsReader
         public RelationshipCollection Collection { get; }
 
         public Func<PartName, bool>? PartExists { get; }
+
+        public bool NormalizeStrictTypes { get; }
 
         public void Report(DiagnosticDescriptor descriptor, XmlReader reader, string? key)
         {

@@ -28,4 +28,12 @@ public sealed class RelationshipsReadOptions
     /// <see langword="true"/>. When it is <see langword="false"/> the type is kept as written and nothing is reported.
     /// </summary>
     public bool Lenient { get; init; } = true;
+
+    /// <summary>
+    /// Gets a value indicating whether a Strict relationship type of the Office document vocabulary is read as its Transitional counterpart
+    /// (FR-PKG-302): <see cref="Relationship.Type"/> then holds the Transitional type and <see cref="Relationship.OriginalType"/> the one that was
+    /// written. The default is <see langword="false"/>: every type is kept as written, so that a relationships part that is read and written again
+    /// keeps its text. Normalization comes before the known-type check, so <see cref="KnownTypes"/> holds Transitional spellings when it is set.
+    /// </summary>
+    public bool NormalizeStrictTypes { get; init; }
 }

@@ -28,4 +28,10 @@ public sealed record Relationship(string Id, string Type, string Target, TargetM
     /// none or does not resolve. <see cref="Target"/> still holds the whole text.
     /// </summary>
     public string? Fragment { get; init; }
+
+    /// <summary>
+    /// Gets the type as the relationships part wrote it when reading changed <see cref="Type"/> (a Strict type read as its Transitional
+    /// counterpart, FR-PKG-302), or <see langword="null"/> when the type is as written.
+    /// </summary>
+    public string? OriginalType { get; init; }
 }

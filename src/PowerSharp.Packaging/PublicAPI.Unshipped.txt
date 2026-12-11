@@ -656,3 +656,89 @@ PowerSharp.Packaging.Opc.NestedPackageOpener.Open(System.IO.Stream! seekableSour
 PowerSharp.Packaging.Opc.OpcPackage.NestedPackages.get -> PowerSharp.Packaging.Opc.NestedPackageOpener!
 PowerSharp.Packaging.Opc.OpcPackage.NestingDepth.get -> int
 static PowerSharp.Packaging.Opc.NestedPackageOpener.Create(PowerSharp.Primitives.Operations.OperationScope! scope, int depth = 0) -> PowerSharp.Packaging.Opc.NestedPackageOpener!
+PowerSharp.Packaging.Namespaces.ConformanceDetector
+PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader
+PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.HasLineInfo() -> bool
+PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.LineNumber.get -> int
+PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.LinePosition.get -> int
+PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.NamespaceNormalizingReader(System.Xml.XmlReader! inner) -> void
+PowerSharp.Packaging.Namespaces.OoxmlNamespacePair
+PowerSharp.Packaging.Namespaces.OoxmlNamespacePair.Deconstruct(out string! Vocabulary, out string! Transitional, out string! Strict) -> void
+PowerSharp.Packaging.Namespaces.OoxmlNamespacePair.Equals(PowerSharp.Packaging.Namespaces.OoxmlNamespacePair other) -> bool
+PowerSharp.Packaging.Namespaces.OoxmlNamespacePair.OoxmlNamespacePair() -> void
+PowerSharp.Packaging.Namespaces.OoxmlNamespacePair.OoxmlNamespacePair(string! Vocabulary, string! Transitional, string! Strict) -> void
+PowerSharp.Packaging.Namespaces.OoxmlNamespacePair.Strict.get -> string!
+PowerSharp.Packaging.Namespaces.OoxmlNamespacePair.Strict.init -> void
+PowerSharp.Packaging.Namespaces.OoxmlNamespacePair.Transitional.get -> string!
+PowerSharp.Packaging.Namespaces.OoxmlNamespacePair.Transitional.init -> void
+PowerSharp.Packaging.Namespaces.OoxmlNamespacePair.Vocabulary.get -> string!
+PowerSharp.Packaging.Namespaces.OoxmlNamespacePair.Vocabulary.init -> void
+PowerSharp.Packaging.Namespaces.OoxmlNamespaces
+PowerSharp.Packaging.Opc.OpcPackage.ValueSyntax.get -> PowerSharp.Primitives.Values.OoxmlValueSyntax
+PowerSharp.Packaging.Opc.PackageReadOptions.NormalizeStrictRelationshipTypes.get -> bool
+PowerSharp.Packaging.Opc.PackageReadOptions.NormalizeStrictRelationshipTypes.init -> void
+PowerSharp.Packaging.Opc.Relationship.OriginalType.get -> string?
+PowerSharp.Packaging.Opc.Relationship.OriginalType.init -> void
+PowerSharp.Packaging.Opc.RelationshipsReadOptions.NormalizeStrictTypes.get -> bool
+PowerSharp.Packaging.Opc.RelationshipsReadOptions.NormalizeStrictTypes.init -> void
+const PowerSharp.Packaging.Namespaces.OoxmlNamespaces.DrawingMlStrict = "http://purl.oclc.org/ooxml/drawingml/main" -> string!
+const PowerSharp.Packaging.Namespaces.OoxmlNamespaces.DrawingMlTransitional = "http://schemas.openxmlformats.org/drawingml/2006/main" -> string!
+const PowerSharp.Packaging.Namespaces.OoxmlNamespaces.PresentationMlStrict = "http://purl.oclc.org/ooxml/presentationml/main" -> string!
+const PowerSharp.Packaging.Namespaces.OoxmlNamespaces.PresentationMlTransitional = "http://schemas.openxmlformats.org/presentationml/2006/main" -> string!
+const PowerSharp.Packaging.Namespaces.OoxmlNamespaces.RelationshipsStrict = "http://purl.oclc.org/ooxml/officeDocument/relationships" -> string!
+const PowerSharp.Packaging.Namespaces.OoxmlNamespaces.RelationshipsTransitional = "http://schemas.openxmlformats.org/officeDocument/2006/relationships" -> string!
+const PowerSharp.Packaging.Namespaces.OoxmlNamespaces.StrictNamespacePrefix = "http://purl.oclc.org/ooxml/" -> string!
+const PowerSharp.Packaging.Namespaces.OoxmlNamespaces.StrictRelationshipTypePrefix = "http://purl.oclc.org/ooxml/officeDocument/relationships/" -> string!
+const PowerSharp.Packaging.Namespaces.OoxmlNamespaces.TransitionalRelationshipTypePrefix = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/" -> string!
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.AttributeCount.get -> int
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.BaseURI.get -> string!
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.CanReadValueChunk.get -> bool
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.CanResolveEntity.get -> bool
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.Close() -> void
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.Depth.get -> int
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.EOF.get -> bool
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.GetAttribute(int i) -> string!
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.GetAttribute(string! name) -> string?
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.GetAttribute(string! name, string? namespaceURI) -> string?
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.HasValue.get -> bool
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.IsDefault.get -> bool
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.IsEmptyElement.get -> bool
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.LocalName.get -> string!
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.LookupNamespace(string! prefix) -> string?
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.MoveToAttribute(int i) -> void
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.MoveToAttribute(string! name) -> bool
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.MoveToAttribute(string! name, string? ns) -> bool
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.MoveToElement() -> bool
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.MoveToFirstAttribute() -> bool
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.MoveToNextAttribute() -> bool
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.Name.get -> string!
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.NameTable.get -> System.Xml.XmlNameTable!
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.NamespaceURI.get -> string!
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.NodeType.get -> System.Xml.XmlNodeType
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.Prefix.get -> string!
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.QuoteChar.get -> char
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.Read() -> bool
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.ReadAttributeValue() -> bool
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.ReadState.get -> System.Xml.ReadState
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.ReadValueChunk(char[]! buffer, int index, int count) -> int
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.ResolveEntity() -> void
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.Settings.get -> System.Xml.XmlReaderSettings?
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.Value.get -> string!
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.XmlLang.get -> string!
+override PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.XmlSpace.get -> System.Xml.XmlSpace
+override PowerSharp.Packaging.Namespaces.OoxmlNamespacePair.GetHashCode() -> int
+static PowerSharp.Packaging.Namespaces.ConformanceDetector.Classify(string? rootNamespaceUri, string? conformanceAttribute) -> PowerSharp.Packaging.Opc.ConformanceClass
+static PowerSharp.Packaging.Namespaces.ConformanceDetector.DetectFromMainPart(System.IO.Stream! mainPart, PowerSharp.Primitives.Operations.OperationScope! scope, string? partName = null) -> PowerSharp.Packaging.Opc.ConformanceClass?
+static PowerSharp.Packaging.Namespaces.ConformanceDetector.DetectFromRelationships(PowerSharp.Packaging.Opc.RelationshipCollection! packageRelationships) -> PowerSharp.Packaging.Opc.ConformanceClass
+static PowerSharp.Packaging.Namespaces.ConformanceDetector.GetValueSyntax(PowerSharp.Packaging.Opc.ConformanceClass conformance) -> PowerSharp.Primitives.Values.OoxmlValueSyntax
+static PowerSharp.Packaging.Namespaces.OoxmlNamespacePair.operator !=(PowerSharp.Packaging.Namespaces.OoxmlNamespacePair left, PowerSharp.Packaging.Namespaces.OoxmlNamespacePair right) -> bool
+static PowerSharp.Packaging.Namespaces.OoxmlNamespacePair.operator ==(PowerSharp.Packaging.Namespaces.OoxmlNamespacePair left, PowerSharp.Packaging.Namespaces.OoxmlNamespacePair right) -> bool
+static PowerSharp.Packaging.Namespaces.OoxmlNamespaces.IsStrict(string? namespaceUri) -> bool
+static PowerSharp.Packaging.Namespaces.OoxmlNamespaces.IsStrictFamily(string? namespaceUri) -> bool
+static PowerSharp.Packaging.Namespaces.OoxmlNamespaces.Table.get -> System.Collections.Immutable.ImmutableArray<PowerSharp.Packaging.Namespaces.OoxmlNamespacePair>
+static PowerSharp.Packaging.Namespaces.OoxmlNamespaces.ToStrict(string! namespaceUri) -> string!
+static PowerSharp.Packaging.Namespaces.OoxmlNamespaces.ToStrictRelationshipType(string! relationshipType) -> string!
+static PowerSharp.Packaging.Namespaces.OoxmlNamespaces.ToTransitional(string! namespaceUri) -> string!
+static PowerSharp.Packaging.Namespaces.OoxmlNamespaces.ToTransitionalRelationshipType(string! relationshipType) -> string!
+~override PowerSharp.Packaging.Namespaces.OoxmlNamespacePair.Equals(object obj) -> bool
+~override PowerSharp.Packaging.Namespaces.OoxmlNamespacePair.ToString() -> string
