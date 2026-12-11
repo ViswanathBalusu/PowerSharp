@@ -54,6 +54,14 @@ internal static class TraversalDeck
         return notes;
     }
 
+    /// <summary>Creates a shape that is not in any collection.</summary>
+    internal static AutoShape NewShape(string name)
+    {
+        AutoShape shape = Construct<AutoShape>();
+        shape.Name = name;
+        return shape;
+    }
+
     internal static AutoShape AddShape(SlideBase page, string name)
     {
         return AddShape(page.Shapes.Shapes, name);
@@ -78,6 +86,27 @@ internal static class TraversalDeck
         group.Name = name;
         into.Add(group);
         return group;
+    }
+
+    /// <summary>Inserts a new slide at <paramref name="index"/> of the presentation.</summary>
+    internal static Slide InsertSlide(Presentation presentation, int index)
+    {
+        Slide slide = Construct<Slide>(presentation);
+        AssignNewId(presentation, slide);
+        _ = presentation.Slides.GetType().GetMethod("AttachAt", Any)!.Invoke(presentation.Slides, [index, slide]);
+        return slide;
+    }
+
+    /// <summary>Removes a slide, a master or a layout from its collection, as the later public removal operations will.</summary>
+    internal static void Remove(object collection, object item)
+    {
+        _ = collection.GetType().GetMethod("DetachItem", Any)!.Invoke(collection, [item]);
+    }
+
+    /// <summary>Moves an element of a slide, master or layout collection.</summary>
+    internal static void Move(object collection, int from, int to)
+    {
+        _ = collection.GetType().GetMethod("MoveItem", Any)!.Invoke(collection, [from, to]);
     }
 
     private static T Construct<T>(params object[] arguments)

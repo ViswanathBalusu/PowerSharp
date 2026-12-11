@@ -109,3 +109,9 @@ static PowerSharp.Conversion.SlideItem.operator !=(PowerSharp.Conversion.SlideIt
 static PowerSharp.Conversion.SlideItem.operator ==(PowerSharp.Conversion.SlideItem left, PowerSharp.Conversion.SlideItem right) -> bool
 static PowerSharp.Conversion.TraversalOptions.operator !=(PowerSharp.Conversion.TraversalOptions? left, PowerSharp.Conversion.TraversalOptions? right) -> bool
 static PowerSharp.Conversion.TraversalOptions.operator ==(PowerSharp.Conversion.TraversalOptions? left, PowerSharp.Conversion.TraversalOptions? right) -> bool
+static PowerSharp.Conversion.PresentationTraversal.ForEachLayout(PowerSharp.Presentation! presentation, System.Action<PowerSharp.SlideLayout!, int>! action) -> void
+static PowerSharp.Conversion.PresentationTraversal.ForEachMaster(PowerSharp.Presentation! presentation, System.Action<PowerSharp.SlideMaster!, int>! action) -> void
+static PowerSharp.Conversion.PresentationTraversal.ForEachParagraph(PowerSharp.Presentation! presentation, System.Action<PowerSharp.Conversion.ParagraphItem>! action, PowerSharp.Conversion.TraversalOptions? options = null) -> void
+static PowerSharp.Conversion.PresentationTraversal.ForEachRun(PowerSharp.Presentation! presentation, System.Action<PowerSharp.Conversion.RunItem>! action, PowerSharp.Conversion.TraversalOptions? options = null) -> void
+static PowerSharp.Conversion.PresentationTraversal.ForEachShape(PowerSharp.Presentation! presentation, System.Action<PowerSharp.Conversion.ShapeItem>! action, PowerSharp.Conversion.TraversalOptions? options = null) -> void
+static PowerSharp.Conversion.PresentationTraversal.ForEachSlide(PowerSharp.Presentation! presentation, System.Action<PowerSharp.Slide!, int>! action) -> void

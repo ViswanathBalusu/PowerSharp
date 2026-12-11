@@ -23,7 +23,7 @@ namespace PowerSharp.Conversion;
 /// depends on the model alone, never on hash codes, clocks or the machine.
 /// </para>
 /// <para>
-/// <b>Laziness.</b> Nothing is read before the first <c>MoveNext</c>, and each element is read when the enumeration reaches it.
+/// <b>Laziness.</b> Nothing is read before the first <c>MoveNext</c>, and each collection is read when the enumeration reaches it (see Mutation below).
 /// Group nesting is walked with a small explicit stack that is allocated only when a group is met, so the depth of a deck never
 /// touches the call stack. Arguments are checked when the method is called, not when the result is enumerated.
 /// </para>
@@ -38,9 +38,18 @@ namespace PowerSharp.Conversion;
 /// part of this enumeration.
 /// </para>
 /// <para>
-/// <b>Mutation.</b> The collections are read by index, so a change made by the caller while an enumeration runs never throws a
-/// collection-modified exception. The exact view an enumeration sees after such a change (snapshot of each collection when it is
-/// reached, removed elements skipped, FR-LOW-082) is completed by T34.05.02.
+/// <b>Mutation (FR-LOW-082).</b> The caller may add, remove, move and edit anything while an enumeration runs, and nothing the
+/// caller does makes the enumeration throw. An enumeration copies each collection when it reaches it: the slides (or masters) when
+/// the first element is requested, the shapes of a page when the page is reached, the children of a group when the enumeration
+/// descends into it, the paragraphs of a shape when the shape is reached, and the inline items of a paragraph when the paragraph is
+/// reached. It then visits the copy in order and, just before each element, checks that the element is still in its collection:
+/// an element that was removed (or moved to another collection) before it is reached is skipped, an element that was inserted after
+/// the copy was taken is not visited, and the children of a group, the shapes of a page and the text of a shape that left the
+/// presentation (or its page) are skipped with it. A page that is enumerated on its own stays enumerable when it is detached. The
+/// <c>Index</c> of an item is the position of the element in its container at the moment the enumeration reaches it, so
+/// <c>container[item.Index]</c> is the element even after earlier elements were removed or inserted; the model's own collection
+/// enumerators, which throw when their collection changes, are never used. A change to the properties of an element is seen as it
+/// is when the element is reached. The enumerations are not thread-safe against concurrent mutation (spec 01 section 8).
 /// </para>
 /// </remarks>
 public static partial class PresentationTraversal
@@ -113,7 +122,7 @@ public static partial class PresentationTraversal
     public static IEnumerable<ShapeItem> Shapes(SlideBase page, TraversalOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(page);
-        return EnumerateShapesOfPage(page, (options ?? s_defaultOptions).RecurseGroups);
+        return EnumerateShapesOfPage(page, (options ?? s_defaultOptions).RecurseGroups, PageAnchor.None);
     }
 
 #pragma warning restore RS0026
@@ -169,58 +178,85 @@ public static partial class PresentationTraversal
     private static IEnumerable<SlideItem> EnumerateSlides(Presentation presentation)
     {
         SlideCollection slides = presentation.Slides;
-        for (int index = 0; index < slides.Count; index++)
+        Slide[] snapshot = TraversalSnapshot.Take(slides);
+        int hint = 0;
+        foreach (Slide slide in snapshot)
         {
-            yield return new SlideItem(slides[index], index);
+            int index = TraversalSnapshot.Locate(slides, slide, hint);
+            if (index < 0)
+            {
+                continue;
+            }
+
+            hint = index;
+            yield return new SlideItem(slide, index);
         }
     }
 
     private static IEnumerable<PageItem<SlideMaster>> EnumerateMasters(Presentation presentation)
     {
         MasterCollection masters = presentation.Masters;
-        for (int index = 0; index < masters.Count; index++)
+        SlideMaster[] snapshot = TraversalSnapshot.Take(masters);
+        int hint = 0;
+        foreach (SlideMaster master in snapshot)
         {
-            yield return new PageItem<SlideMaster>(masters[index], index);
+            int index = TraversalSnapshot.Locate(masters, master, hint);
+            if (index < 0)
+            {
+                continue;
+            }
+
+            hint = index;
+            yield return new PageItem<SlideMaster>(master, index);
         }
     }
 
     private static IEnumerable<PageItem<SlideLayout>> EnumerateLayouts(Presentation presentation)
     {
-        MasterCollection masters = presentation.Masters;
-        for (int masterIndex = 0; masterIndex < masters.Count; masterIndex++)
+        foreach (PageItem<SlideMaster> masterItem in EnumerateMasters(presentation))
         {
-            LayoutCollection layouts = masters[masterIndex].Layouts;
-            for (int index = 0; index < layouts.Count; index++)
+            SlideMaster master = masterItem.Page;
+            LayoutCollection layouts = master.Layouts;
+            SlideLayout[] snapshot = TraversalSnapshot.Take(layouts);
+            int hint = 0;
+            foreach (SlideLayout layout in snapshot)
             {
-                yield return new PageItem<SlideLayout>(layouts[index], index);
+                // The master can be removed while its layouts are visited; its layouts then leave the presentation with it.
+                if (!ReferenceEquals(master.Presentation, presentation))
+                {
+                    break;
+                }
+
+                int index = TraversalSnapshot.Locate(layouts, layout, hint);
+                if (index < 0)
+                {
+                    continue;
+                }
+
+                hint = index;
+                yield return new PageItem<SlideLayout>(layout, index);
             }
         }
     }
 
-    private static IEnumerable<ShapeItem> EnumerateShapes(Presentation presentation, TraversalOptions options, TraversalSources sources)
+    // The pages of a presentation-wide enumeration in the order of FR-LOW-081, each with the anchor that tells whether it is still
+    // part of the presentation. A notes slide is anchored to its slide, a layout or a master to itself.
+    private static IEnumerable<PageVisit> EnumeratePages(Presentation presentation, TraversalOptions options, TraversalSources sources)
     {
-        bool recurse = options.RecurseGroups;
-
-        SlideCollection slides = presentation.Slides;
-        for (int slideIndex = 0; slideIndex < slides.Count; slideIndex++)
+        foreach (SlideItem item in EnumerateSlides(presentation))
         {
-            Slide slide = slides[slideIndex];
+            Slide slide = item.Slide;
             if (slide.Hidden && !options.IncludeHiddenSlides)
             {
                 continue;
             }
 
-            foreach (ShapeItem item in EnumerateShapesOfPage(slide, recurse))
-            {
-                yield return item;
-            }
+            var anchor = new PageAnchor(presentation, slide);
+            yield return new PageVisit(slide, anchor);
 
-            if (options.IncludeNotes && sources.NotesOf(slide) is { } notes)
+            if (options.IncludeNotes && anchor.IsPresent && sources.NotesOf(slide) is { } notes)
             {
-                foreach (ShapeItem item in EnumerateShapesOfPage(notes, recurse))
-                {
-                    yield return item;
-                }
+                yield return new PageVisit(notes, anchor);
             }
         }
 
@@ -228,10 +264,7 @@ public static partial class PresentationTraversal
         {
             foreach (PageItem<SlideLayout> layout in EnumerateLayouts(presentation))
             {
-                foreach (ShapeItem item in EnumerateShapesOfPage(layout.Page, recurse))
-                {
-                    yield return item;
-                }
+                yield return new PageVisit(layout.Page, new PageAnchor(presentation, layout.Page));
             }
         }
 
@@ -239,38 +272,70 @@ public static partial class PresentationTraversal
         {
             foreach (PageItem<SlideMaster> master in EnumerateMasters(presentation))
             {
-                foreach (ShapeItem item in EnumerateShapesOfPage(master.Page, recurse))
-                {
-                    yield return item;
-                }
+                yield return new PageVisit(master.Page, new PageAnchor(presentation, master.Page));
+            }
+        }
+    }
+
+    private static IEnumerable<ShapeItem> EnumerateShapes(Presentation presentation, TraversalOptions options, TraversalSources sources)
+    {
+        bool recurse = options.RecurseGroups;
+        foreach (PageVisit visit in EnumeratePages(presentation, options, sources))
+        {
+            foreach (ShapeItem item in EnumerateShapesOfPage(visit.Page, recurse, visit.Anchor))
+            {
+                yield return item;
             }
         }
     }
 
     // Pre-order, depth first, without recursion: a group is yielded, then its children, then the siblings after it. The stack of
-    // suspended parents exists only once a group was entered.
-    private static IEnumerable<ShapeItem> EnumerateShapesOfPage(SlideBase page, bool recurseGroups)
+    // suspended parents exists only once a group was entered. Each shape collection is copied when it is reached; a shape is
+    // visited only if it is still in its collection and under the page, and the enumeration of the page stops when the page
+    // itself left the presentation.
+    private static IEnumerable<ShapeItem> EnumerateShapesOfPage(SlideBase page, bool recurseGroups, PageAnchor anchor)
     {
         ShapeCollection current = page.Shapes.Shapes;
+        Shape[] items = TraversalSnapshot.Take(current);
         int next = 0;
-        Stack<(ShapeCollection Shapes, int Next)>? suspended = null;
+        int hint = 0;
+        Stack<(ShapeCollection Shapes, Shape[] Items, int Next, int Hint)>? suspended = null;
         while (true)
         {
-            if (next < current.Count)
+            if (next < items.Length)
             {
-                int index = next++;
-                Shape shape = current[index];
+                Shape shape = items[next++];
+                if (!anchor.IsPresent)
+                {
+                    yield break;
+                }
+
+                int index = TraversalSnapshot.Locate(current, shape, hint);
+                if (index < 0 || !TraversalSnapshot.IsUnder(shape, page))
+                {
+                    continue;
+                }
+
+                hint = index;
                 yield return new ShapeItem(shape, page, index);
+
+                // The caller has handled the group by now; it may have removed or moved it, and then its children are not visited.
                 if (recurseGroups && shape is GroupShape group)
                 {
-                    (suspended ??= new Stack<(ShapeCollection, int)>()).Push((current, next));
-                    current = group.Shapes;
-                    next = 0;
+                    int groupIndex = TraversalSnapshot.Locate(current, group, hint);
+                    if (groupIndex >= 0 && TraversalSnapshot.IsUnder(group, page) && anchor.IsPresent)
+                    {
+                        (suspended ??= new Stack<(ShapeCollection, Shape[], int, int)>()).Push((current, items, next, groupIndex));
+                        current = group.Shapes;
+                        items = TraversalSnapshot.Take(current);
+                        next = 0;
+                        hint = 0;
+                    }
                 }
             }
             else if (suspended is { Count: > 0 })
             {
-                (current, next) = suspended.Pop();
+                (current, items, next, hint) = suspended.Pop();
             }
             else
             {
@@ -279,35 +344,99 @@ public static partial class PresentationTraversal
         }
     }
 
+    private static IEnumerable<ParagraphVisit> EnumerateParagraphVisits(
+        Presentation presentation,
+        TraversalOptions options,
+        TraversalSources sources)
+    {
+        bool recurse = options.RecurseGroups;
+        foreach (PageVisit visit in EnumeratePages(presentation, options, sources))
+        {
+            foreach (ShapeItem shape in EnumerateShapesOfPage(visit.Page, recurse, visit.Anchor))
+            {
+                if (sources.ParagraphsOf(shape.Shape) is not { } paragraphs)
+                {
+                    continue;
+                }
+
+                // The paragraphs of the text body are copied when the enumeration reaches the shape. Before each one, the shape
+                // must still be on its page and the paragraph still in the text body, which is read again for the purpose.
+                Paragraph[] snapshot = TraversalSnapshot.Take(paragraphs);
+                int hint = 0;
+                foreach (Paragraph paragraph in snapshot)
+                {
+                    if (!visit.Anchor.IsPresent || !TraversalSnapshot.IsUnder(shape.Shape, shape.Page))
+                    {
+                        break;
+                    }
+
+                    if (sources.ParagraphsOf(shape.Shape) is not { } live)
+                    {
+                        break;
+                    }
+
+                    int index = TraversalSnapshot.Locate(live, paragraph, hint);
+                    if (index < 0)
+                    {
+                        continue;
+                    }
+
+                    hint = index;
+                    yield return new ParagraphVisit(new ParagraphItem(paragraph, shape.Shape, shape.Page, index), visit.Anchor);
+                }
+            }
+        }
+    }
+
     private static IEnumerable<ParagraphItem> EnumerateParagraphs(Presentation presentation, TraversalOptions options, TraversalSources sources)
     {
-        foreach (ShapeItem shape in EnumerateShapes(presentation, options, sources))
+        foreach (ParagraphVisit visit in EnumerateParagraphVisits(presentation, options, sources))
         {
-            if (sources.ParagraphsOf(shape.Shape) is not { } paragraphs)
-            {
-                continue;
-            }
-
-            for (int index = 0; index < paragraphs.Count; index++)
-            {
-                yield return new ParagraphItem(paragraphs[index], shape.Shape, shape.Page, index);
-            }
+            yield return visit.Item;
         }
     }
 
     private static IEnumerable<RunItem> EnumerateRuns(Presentation presentation, TraversalOptions options, TraversalSources sources)
     {
-        foreach (ParagraphItem paragraph in EnumerateParagraphs(presentation, options, sources))
+        foreach (ParagraphVisit visit in EnumerateParagraphVisits(presentation, options, sources))
         {
-            IReadOnlyList<InlineItem> items = paragraph.Paragraph.Items;
-            for (int index = 0; index < items.Count; index++)
+            ParagraphItem owner = visit.Item;
+            IReadOnlyList<InlineItem> items = owner.Paragraph.Items;
+            InlineItem[] snapshot = TraversalSnapshot.Take(items);
+            int hint = 0;
+            foreach (InlineItem inline in snapshot)
             {
-                if (items[index] is Run run)
+                if (inline is not Run run)
                 {
-                    yield return new RunItem(run, paragraph.Paragraph, paragraph.Shape, paragraph.Page, index);
+                    continue;
                 }
+
+                if (!IsParagraphPresent(visit, sources))
+                {
+                    break;
+                }
+
+                int index = TraversalSnapshot.Locate(items, inline, hint);
+                if (index < 0)
+                {
+                    continue;
+                }
+
+                hint = index;
+                yield return new RunItem(run, owner.Paragraph, owner.Shape, owner.Page, index);
             }
         }
+    }
+
+    // A paragraph is present while its page is in the presentation, its shape is under the page and the text body of the shape still
+    // lists it.
+    private static bool IsParagraphPresent(ParagraphVisit visit, TraversalSources sources)
+    {
+        ParagraphItem item = visit.Item;
+        return visit.Anchor.IsPresent
+            && TraversalSnapshot.IsUnder(item.Shape, item.Page)
+            && sources.ParagraphsOf(item.Shape) is { } live
+            && TraversalSnapshot.Locate(live, item.Paragraph, item.Index) >= 0;
     }
 }
 
