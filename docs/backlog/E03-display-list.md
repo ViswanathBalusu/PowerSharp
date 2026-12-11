@@ -736,7 +736,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.09.06 — Display-list content hash
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.09.02
 - Spec: FR-DLS-095

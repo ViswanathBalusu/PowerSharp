@@ -4,6 +4,7 @@ using System;
 using System.Globalization;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Debug;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
@@ -51,6 +52,7 @@ public sealed class DisplayList
 {
     private readonly Command[] _commands;
     private readonly RectangleF[] _commandBounds;
+    private readonly DisplayListHash.Cell _contentHash = new();
 
     // The caller hands over ownership of the arrays and must not change them afterwards; the builder and the decoders pass
     // arrays they created for this list only.
@@ -176,6 +178,30 @@ public sealed class DisplayList
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _commandBounds.Length);
         return _commandBounds[index];
     }
+
+    /// <summary>
+    /// Gets a stable 128-bit hash of the content of the page (FR-DLS-095): an <c>XxHash128</c> over the UTF-8 bytes of the canonical text of
+    /// <see cref="DisplayListTextWriter"/>, so it walks the same traversal as the debug text. It covers the header (page kind, index, label,
+    /// language, source element, size and background), the commands in drawing order, the resources in the order of their first use, floats
+    /// rounded to 1/4096 point, the element annotations, the <c>BlobId</c> of every image and the identity of every font face.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Two lists that are structurally equal have the same hash, whatever the numeric values of their resource IDs or the order in which the
+    /// builder was called; a list that differs in one rounded number, color, element reference or image blob has another hash (up to the
+    /// 2^-128 chance of a collision). Information about how the list was produced (command bounds, element bounds, the dropped-command count and
+    /// resources that no command reaches) is not part of the hash. The value is the same in every process and on every platform and does not
+    /// depend on the culture, so render caches and render diffs can keep it.
+    /// </para>
+    /// <para>
+    /// The hash is computed the first time it is read and kept; reading it again, from any thread, returns the stored value. A list that has a
+    /// construct without a text form yet (structure tags and link targets, see <see cref="DisplayListTextWriter"/>) has no hash: reading the
+    /// property throws and is tried again at the next read.
+    /// </para>
+    /// </remarks>
+    /// <exception cref="NotSupportedException">The list uses a construct that has no text form yet.</exception>
+    /// <exception cref="InvalidOperationException">The list holds a resource-table entry that cannot be written, such as an image entry that is not an image.</exception>
+    public UInt128 ContentHash => _contentHash.GetOrCompute(this);
 
     /// <summary>Formats the page description, the page size and the command count with the invariant culture, for debugging.</summary>
     /// <returns>For example <c>Slide 0 "Slide 1": 960 x 540 pt, 42 commands</c>.</returns>
