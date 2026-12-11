@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Evaluated with -getProperty for release tags, prerelease tags, invalid tags, CI runs and local builds (FR-PLT-029). -->
+</Project>

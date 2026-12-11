@@ -44,7 +44,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.01.01 — global.json SDK pin and roll-forward policy
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: XS
 - Depends on: none
 - Spec: FR-PLT-022
@@ -54,7 +54,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.01.02 — Directory.Build.props and Directory.Build.targets
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T02.01.01, T02.01.03
 - Spec: FR-PLT-020, FR-PLT-026
@@ -64,7 +64,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.01.03 — Directory.Packages.props central package management and lock files
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T02.01.05
 - Spec: FR-PLT-025, FR-PLT-001
@@ -84,7 +84,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.01.05 — nuget.config with package source mapping
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: XS
 - Depends on: T02.01.01
 - Spec: FR-PLT-024
@@ -114,7 +114,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.01.08 — Version computation
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T02.01.02
 - Spec: FR-PLT-029

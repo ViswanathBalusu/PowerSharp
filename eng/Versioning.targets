@@ -1,0 +1,62 @@
+<Project>
+  <!--
+    Version computation (FR-PLT-029, T02.01.08). Imported from Directory.Build.props, so the properties
+    below exist before the SDK computes AssemblyVersion, FileVersion and the package version.
+
+    Inputs
+      PowerSharpReleaseTag   a release tag, vMAJOR.MINOR.PATCH[-PRERELEASE] (for example v1.2.3-preview.4)
+      PowerSharpRunNumber    the CI run number (defaults to GITHUB_RUN_NUMBER, then 0)
+      CI                     true on CI hosts
+      SourceRevisionId       the commit SHA (SourceLink sets it); not read here, see InformationalVersion below
+
+    Outputs
+      Version                tag without the leading v; otherwise VersionPrefix plus -ci.<run> (CI) or -dev
+      AssemblyVersion        MAJOR.0.0.0
+      FileVersion            MAJOR.MINOR.PATCH.<run or 0>
+      InformationalVersion   Version here; the SDK target AddSourceRevisionToInformationalVersion appends +<commit SHA>
+                             (SourceRevisionId, set by SourceLink or on the command line) when the project is built
+  -->
+  <PropertyGroup>
+    <PowerSharpRunNumber Condition="'$(PowerSharpRunNumber)' == ''">$(GITHUB_RUN_NUMBER)</PowerSharpRunNumber>
+    <PowerSharpRunNumber Condition="'$(PowerSharpRunNumber)' == ''">0</PowerSharpRunNumber>
+    <!-- A SemVer 2 core (no leading zeros) with an optional prerelease; build metadata is not allowed in a tag. -->
+    <_PowerSharpTagPattern>^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-((0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?$</_PowerSharpTagPattern>
+    <_PowerSharpRunNumberIsValid>$([System.Text.RegularExpressions.Regex]::IsMatch('$(PowerSharpRunNumber)', '^[0-9]{1,9}$'))</_PowerSharpRunNumberIsValid>
+    <_PowerSharpTagIsValid Condition="'$(PowerSharpReleaseTag)' != ''">$([System.Text.RegularExpressions.Regex]::IsMatch('$(PowerSharpReleaseTag)', '$(_PowerSharpTagPattern)'))</_PowerSharpTagIsValid>
+  </PropertyGroup>
+
+  <!--
+    Invalid input must fail every evaluation, including "dotnet msbuild -getProperty", where no target runs.
+    MSBuild has no evaluation-time error, so invalid input makes a property function throw; the message is
+    part of the failing expression and names the rule.
+  -->
+  <PropertyGroup>
+    <_PowerSharpVersionInputError Condition="'$(PowerSharpReleaseTag)' != '' and '$(_PowerSharpTagIsValid)' != 'true'">PSVER001 project $(MSBuildProjectName): PowerSharpReleaseTag $(PowerSharpReleaseTag) is not a release tag - use vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-PRERELEASE such as v1.2.3 or v1.2.3-preview.4 (FR-PLT-029)</_PowerSharpVersionInputError>
+    <_PowerSharpVersionInputError Condition="'$(_PowerSharpRunNumberIsValid)' != 'true'">PSVER002 project $(MSBuildProjectName): PowerSharpRunNumber $(PowerSharpRunNumber) is not a number of up to nine digits (FR-PLT-029)</_PowerSharpVersionInputError>
+    <_PowerSharpVersionInputFailure Condition="'$(_PowerSharpVersionInputError)' != ''">$([System.Int32]::Parse('$(_PowerSharpVersionInputError)'))</_PowerSharpVersionInputFailure>
+  </PropertyGroup>
+
+  <!-- A release tag decides the version. -->
+  <PropertyGroup Condition="'$(PowerSharpReleaseTag)' != ''">
+    <_PowerSharpTagVersion>$(PowerSharpReleaseTag.Substring(1))</_PowerSharpTagVersion>
+    <_PowerSharpTagCore>$([System.Text.RegularExpressions.Regex]::Replace('$(_PowerSharpTagVersion)', '^([0-9]+\.[0-9]+\.[0-9]+).*$', '$1'))</_PowerSharpTagCore>
+    <VersionPrefix>$(_PowerSharpTagCore)</VersionPrefix>
+    <VersionSuffix>$([System.Text.RegularExpressions.Regex]::Replace('$(_PowerSharpTagVersion)', '^[0-9]+\.[0-9]+\.[0-9]+(-|$)', ''))</VersionSuffix>
+    <Version>$(_PowerSharpTagVersion)</Version>
+  </PropertyGroup>
+
+  <!-- Untagged builds: the prefix of eng/Version.props with -ci.<run> on CI or -dev locally. -->
+  <PropertyGroup Condition="'$(PowerSharpReleaseTag)' == ''">
+    <VersionSuffix Condition="'$(CI)' == 'true'">ci.$(PowerSharpRunNumber)</VersionSuffix>
+    <VersionSuffix Condition="'$(CI)' != 'true'">dev</VersionSuffix>
+    <Version>$(VersionPrefix)-$(VersionSuffix)</Version>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <_PowerSharpVersionMajor>$(VersionPrefix.Split('.')[0])</_PowerSharpVersionMajor>
+    <AssemblyVersion>$(_PowerSharpVersionMajor).0.0.0</AssemblyVersion>
+    <!-- The fourth FileVersion part is a 16-bit number, so a very high run number wraps. -->
+    <FileVersion>$(VersionPrefix).$([MSBuild]::Modulo($(PowerSharpRunNumber), 65536))</FileVersion>
+    <InformationalVersion>$(Version)</InformationalVersion>
+  </PropertyGroup>
+</Project>

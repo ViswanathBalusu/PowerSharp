@@ -1,0 +1,9 @@
+<Project>
+  <!--
+    The version of untagged builds (FR-PLT-029). Release builds take the version from the release tag
+    through PowerSharpReleaseTag (see eng/Versioning.targets). Raise this when the next release line starts.
+  -->
+  <PropertyGroup>
+    <VersionPrefix>0.1.0</VersionPrefix>
+  </PropertyGroup>
+</Project>
