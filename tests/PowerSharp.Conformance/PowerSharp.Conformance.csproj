@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\fuzz\PowerSharp.Fuzz\PowerSharp.Fuzz.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Imaging\PowerSharp.Imaging.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Packaging\PowerSharp.Packaging.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>

@@ -787,7 +787,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.13.02 — Preset matrix runs
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T05.13.01, T05.02.05
 - Spec: TR-DIA-006, NFR-DIA-008, NFR-DIA-009
