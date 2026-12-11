@@ -247,7 +247,6 @@ static PowerSharp.Provenance.Manifest.HashedUri.ForSuperbox(string! url, PowerSh
 static PowerSharp.Provenance.Manifest.ManifestAction.Created(string! digitalSourceType, System.DateTimeOffset? when = null, PowerSharp.Provenance.Manifest.ClaimGeneratorInfo? softwareAgent = null, string? description = null) -> PowerSharp.Provenance.Manifest.ManifestAction!
 static PowerSharp.Provenance.Manifest.ManifestAction.Edited(string? digitalSourceType = null, System.DateTimeOffset? when = null, PowerSharp.Provenance.Manifest.ClaimGeneratorInfo? softwareAgent = null, string? description = null) -> PowerSharp.Provenance.Manifest.ManifestAction!
 static PowerSharp.Provenance.Manifest.ManifestAction.Opened(PowerSharp.Provenance.Manifest.IngredientAssertion! ingredient, System.DateTimeOffset? when = null, PowerSharp.Provenance.Manifest.ClaimGeneratorInfo? softwareAgent = null) -> PowerSharp.Provenance.Manifest.ManifestAction!
-static PowerSharp.Provenance.Signing.CoseSign1.CreateClaimSigner(PowerSharp.Provenance.Signing.IProvenanceSigner! signer) -> PowerSharp.Provenance.Manifest.ClaimSigner!
 static PowerSharp.Provenance.Signing.CoseSign1.SignDetached(PowerSharp.Provenance.Signing.IProvenanceSigner! signer, System.ReadOnlySpan<byte> payload) -> byte[]!
 static readonly PowerSharp.Provenance.Jumbf.JumbfContentTypes.Cbor -> System.Guid
 static readonly PowerSharp.Provenance.Jumbf.JumbfContentTypes.EmbeddedFile -> System.Guid
@@ -258,3 +257,53 @@ static readonly PowerSharp.Provenance.Manifest.C2paContentTypes.ClaimSignature -
 static readonly PowerSharp.Provenance.Manifest.C2paContentTypes.Manifest -> System.Guid
 static readonly PowerSharp.Provenance.Manifest.C2paContentTypes.ManifestStore -> System.Guid
 virtual PowerSharp.Provenance.Manifest.ClaimSigner.Invoke(System.ReadOnlySpan<byte> claim) -> byte[]!
+const PowerSharp.Provenance.Binding.DataHashBinding.AssertionLabel = "c2pa.hash.data" -> string!
+const PowerSharp.Provenance.Binding.DataHashBinding.DefaultName = "jumbf manifest" -> string!
+override PowerSharp.Provenance.Binding.DataHashRange.ToString() -> string!
+PowerSharp.Provenance.Binding.DataHashAssertion
+PowerSharp.Provenance.Binding.DataHashAssertion.Algorithm.get -> string?
+PowerSharp.Provenance.Binding.DataHashAssertion.Exclusions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Provenance.Binding.DataHashRange!>!
+PowerSharp.Provenance.Binding.DataHashAssertion.Hash.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Provenance.Binding.DataHashAssertion.Name.get -> string?
+PowerSharp.Provenance.Binding.DataHashAssertion.Verify(System.IO.Stream! asset) -> PowerSharp.Provenance.Binding.DataHashStatus
+PowerSharp.Provenance.Binding.DataHashAssertion.Verify(System.ReadOnlySpan<byte> asset) -> PowerSharp.Provenance.Binding.DataHashStatus
+PowerSharp.Provenance.Binding.DataHashBinding
+PowerSharp.Provenance.Binding.DataHashBinding.Complete(System.IO.Stream! output) -> byte[]!
+PowerSharp.Provenance.Binding.DataHashBinding.Complete(System.ReadOnlySpan<byte> output) -> byte[]!
+PowerSharp.Provenance.Binding.DataHashBinding.ComputeHash(System.IO.Stream! output) -> byte[]!
+PowerSharp.Provenance.Binding.DataHashBinding.ComputeHash(System.ReadOnlySpan<byte> output) -> byte[]!
+PowerSharp.Provenance.Binding.DataHashBinding.CreatePlaceholder() -> byte[]!
+PowerSharp.Provenance.Binding.DataHashBinding.DataHashBinding(PowerSharp.Provenance.Manifest.ProvenanceManifest! manifest, PowerSharp.Provenance.Signing.IProvenanceSigner! signer, long manifestOffset, int reservedSize, PowerSharp.Provenance.Binding.DataHashBindingOptions? options = null) -> void
+PowerSharp.Provenance.Binding.DataHashBinding.Exclusion.get -> PowerSharp.Provenance.Binding.DataHashRange!
+PowerSharp.Provenance.Binding.DataHashBinding.ManifestOffset.get -> long
+PowerSharp.Provenance.Binding.DataHashBinding.Name.get -> string!
+PowerSharp.Provenance.Binding.DataHashBinding.ReservedSize.get -> int
+PowerSharp.Provenance.Binding.DataHashBindingOptions
+PowerSharp.Provenance.Binding.DataHashBindingOptions.DataHashBindingOptions() -> void
+PowerSharp.Provenance.Binding.DataHashBindingOptions.Exclusion.get -> PowerSharp.Provenance.Binding.DataHashRange?
+PowerSharp.Provenance.Binding.DataHashBindingOptions.Exclusion.init -> void
+PowerSharp.Provenance.Binding.DataHashBindingOptions.Name.get -> string?
+PowerSharp.Provenance.Binding.DataHashBindingOptions.Name.init -> void
+PowerSharp.Provenance.Binding.DataHashBindingOptions.TimeProvider.get -> System.TimeProvider?
+PowerSharp.Provenance.Binding.DataHashBindingOptions.TimeProvider.init -> void
+PowerSharp.Provenance.Binding.DataHashBindingOptions.TimestampClient.get -> PowerSharp.Provenance.Signing.ITimestampClient?
+PowerSharp.Provenance.Binding.DataHashBindingOptions.TimestampClient.init -> void
+PowerSharp.Provenance.Binding.DataHashRange
+PowerSharp.Provenance.Binding.DataHashRange.DataHashRange(long start, long length) -> void
+PowerSharp.Provenance.Binding.DataHashRange.End.get -> long
+PowerSharp.Provenance.Binding.DataHashRange.Length.get -> long
+PowerSharp.Provenance.Binding.DataHashRange.Start.get -> long
+PowerSharp.Provenance.Binding.DataHashStatus
+PowerSharp.Provenance.Binding.DataHashStatus.HashMismatch = 1 -> PowerSharp.Provenance.Binding.DataHashStatus
+PowerSharp.Provenance.Binding.DataHashStatus.InvalidExclusions = 3 -> PowerSharp.Provenance.Binding.DataHashStatus
+PowerSharp.Provenance.Binding.DataHashStatus.UnsupportedAlgorithm = 2 -> PowerSharp.Provenance.Binding.DataHashStatus
+PowerSharp.Provenance.Binding.DataHashStatus.Valid = 0 -> PowerSharp.Provenance.Binding.DataHashStatus
+PowerSharp.Provenance.Signing.ITimestampClient
+PowerSharp.Provenance.Signing.ITimestampClient.GetTimestampToken(PowerSharp.Provenance.Signing.TimestampRequest! request) -> byte[]!
+PowerSharp.Provenance.Signing.TimestampRequest
+PowerSharp.Provenance.Signing.TimestampRequest.HashAlgorithm.get -> System.Security.Cryptography.HashAlgorithmName
+PowerSharp.Provenance.Signing.TimestampRequest.HashAlgorithmOid.get -> string!
+PowerSharp.Provenance.Signing.TimestampRequest.MessageImprint.get -> System.ReadOnlyMemory<byte>
+static PowerSharp.Provenance.Binding.DataHashAssertion.TryParse(PowerSharp.Provenance.Cbor.CborValue! content, out PowerSharp.Provenance.Binding.DataHashAssertion? assertion) -> bool
+static PowerSharp.Provenance.Binding.DataHashAssertion.TryReadFromManifestStore(System.ReadOnlyMemory<byte> manifestStore, out PowerSharp.Provenance.Binding.DataHashAssertion? assertion) -> bool
+static PowerSharp.Provenance.Signing.CoseSign1.CreateClaimSigner(PowerSharp.Provenance.Signing.IProvenanceSigner! signer, PowerSharp.Provenance.Signing.ITimestampClient? timestampClient = null) -> PowerSharp.Provenance.Manifest.ClaimSigner!

@@ -1512,7 +1512,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.22.05 — Hard binding and timestamps
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: review (sigTst2 payload and final pad to check against the C2PA reference tool in T40.22.06)
 - Estimate: M
 - Depends on: T40.22.04
 - Spec: FR-ENH-167

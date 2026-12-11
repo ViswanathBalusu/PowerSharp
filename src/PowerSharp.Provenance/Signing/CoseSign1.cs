@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Security.Cryptography;
 using PowerSharp.Provenance.Cbor;
 using PowerSharp.Provenance.Manifest;
 
@@ -16,8 +17,9 @@ namespace PowerSharp.Provenance.Signing;
 /// </summary>
 /// <remarks>
 /// The signature is computed over the <c>Sig_structure</c> <c>["Signature1", protected, external_aad, payload]</c> with
-/// an empty external AAD. A trusted timestamp (<c>sigTst2</c>, RFC 3161) is optional in C2PA and is added by task
-/// T40.22.05, not here. Verification is part of the validator (S40.23).
+/// an empty external AAD. A trusted timestamp (<c>sigTst2</c>, RFC 3161) is optional in C2PA; it is requested from a
+/// caller-supplied <see cref="ITimestampClient"/> through <see cref="CreateClaimSigner"/>
+/// (FR-ENH-167) and goes into the unprotected header. Verification is part of the validator (S40.23).
 /// </remarks>
 public static class CoseSign1
 {
@@ -31,6 +33,8 @@ public static class CoseSign1
     public const long X5ChainLabel = 33;
 
     private const string SignatureContext = "Signature1";
+    private const string CounterSignatureContext = "CounterSignature";
+    private const int MinimumRsaSignatureLength = 256;
 
     /// <summary>Signs a payload and returns a tagged COSE_Sign1 that does not contain the payload.</summary>
     /// <param name="signer">The signer that supplies the algorithm, the certificate chain and the signature.</param>
@@ -43,27 +47,7 @@ public static class CoseSign1
     /// </exception>
     public static byte[] SignDetached(IProvenanceSigner signer, ReadOnlySpan<byte> payload)
     {
-        ArgumentNullException.ThrowIfNull(signer);
-        ProvenanceSigningAlgorithm algorithm = signer.Algorithm;
-        long algorithmId = GetCoseAlgorithmId(algorithm);
-        IReadOnlyList<ReadOnlyMemory<byte>> chain = signer.CertificateChain
-            ?? throw new InvalidOperationException("The signer has no certificate chain.");
-
-        byte[] protectedHeader = EncodeProtectedHeader(algorithmId, chain);
-        byte[] toBeSigned = EncodeSignatureStructure(protectedHeader, payload);
-        byte[]? signature = signer.Sign(toBeSigned);
-        ValidateSignature(algorithm, signature);
-
-        return CborCodec.Encode(
-            CborValue.CreateTag(
-                Tag,
-                CborValue.CreateArray(
-                [
-                    CborValue.FromByteString(protectedHeader),
-                    CborValue.CreateMap([]),
-                    CborValue.Null,
-                    CborValue.FromByteString(signature),
-                ])));
+        return SignParts(signer, payload, null).Encode();
     }
 
     /// <summary>
@@ -71,12 +55,86 @@ public static class CoseSign1
     /// the detached payload of a COSE_Sign1 signed through <paramref name="signer"/>.
     /// </summary>
     /// <param name="signer">The signer.</param>
-    /// <returns>A delegate that holds a reference to <paramref name="signer"/>.</returns>
+    /// <param name="timestampClient">
+    /// The caller's time-stamp client, or <see langword="null"/> for no time-stamp (and no network access). With a client,
+    /// each signature is sent to it for an RFC 3161 time-stamp, which goes into the unprotected header as <c>sigTst2</c> (FR-ENH-167).
+    /// </param>
+    /// <returns>A delegate that holds references to <paramref name="signer"/> and <paramref name="timestampClient"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="signer"/> is <see langword="null"/>.</exception>
-    public static ClaimSigner CreateClaimSigner(IProvenanceSigner signer)
+    public static ClaimSigner CreateClaimSigner(IProvenanceSigner signer, ITimestampClient? timestampClient = null)
     {
         ArgumentNullException.ThrowIfNull(signer);
-        return claim => SignDetached(signer, claim);
+        return claim => SignParts(signer, claim, timestampClient).Encode();
+    }
+
+    /// <summary>Signs a payload and, when a client is given, time-stamps the signature.</summary>
+    internal static CoseSignatureParts SignParts(IProvenanceSigner signer, ReadOnlySpan<byte> payload, ITimestampClient? timestampClient)
+    {
+        ArgumentNullException.ThrowIfNull(signer);
+        ProvenanceSigningAlgorithm algorithm = signer.Algorithm;
+        byte[] protectedHeader = CreateProtectedHeader(signer);
+        byte[] toBeSigned = EncodeSignatureStructure(protectedHeader, payload);
+        byte[]? signature = signer.Sign(toBeSigned);
+        ValidateSignature(algorithm, signature);
+        byte[]? token = timestampClient is null ? null : RequestTimestamp(timestampClient, algorithm, protectedHeader, signature);
+        return new CoseSignatureParts(protectedHeader, signature, token);
+    }
+
+    /// <summary>
+    /// Creates parts with the real protected header and an all-zero signature of the size the algorithm gives (for RSA,
+    /// that of a 2048-bit key, the smallest allowed), without calling the key operation: a placeholder that is as large
+    /// as the signature will be, for reserving space.
+    /// </summary>
+    internal static CoseSignatureParts CreatePlaceholderParts(IProvenanceSigner signer)
+    {
+        ArgumentNullException.ThrowIfNull(signer);
+        ProvenanceSigningAlgorithm algorithm = signer.Algorithm;
+        byte[] protectedHeader = CreateProtectedHeader(signer);
+        int length = GetFixedSignatureLength(algorithm);
+        return new CoseSignatureParts(protectedHeader, new byte[length == 0 ? MinimumRsaSignatureLength : length], null);
+    }
+
+    private static byte[] CreateProtectedHeader(IProvenanceSigner signer)
+    {
+        long algorithmId = GetCoseAlgorithmId(signer.Algorithm);
+        IReadOnlyList<ReadOnlyMemory<byte>> chain = signer.CertificateChain
+            ?? throw new InvalidOperationException("The signer has no certificate chain.");
+        return EncodeProtectedHeader(algorithmId, chain);
+    }
+
+    private static byte[] RequestTimestamp(
+        ITimestampClient client,
+        ProvenanceSigningAlgorithm algorithm,
+        byte[] protectedHeader,
+        byte[] signature)
+    {
+        // C2PA "Time-stamps", version 2: the payload is the whole serialized bstr of the signature (major type and length
+        // included), the stamped value is the hash of the RFC 9052 section 4.4 ToBeSigned with context CounterSignature,
+        // and the hash is the one of the claim signature where possible.
+        byte[] payload = CborCodec.Encode(CborValue.FromByteString(signature));
+        byte[] toBeSigned = CborCodec.Encode(
+            CborValue.CreateArray(
+            [
+                CborValue.FromText(CounterSignatureContext),
+                CborValue.FromByteString(protectedHeader),
+                CborValue.FromByteString(ReadOnlyMemory<byte>.Empty),
+                CborValue.FromByteString(payload),
+            ]));
+
+        (HashAlgorithmName name, string oid, byte[] digest) = algorithm switch
+        {
+            ProvenanceSigningAlgorithm.ES256 or ProvenanceSigningAlgorithm.PS256 => (HashAlgorithmName.SHA256, "2.16.840.1.101.3.4.2.1", SHA256.HashData(toBeSigned)),
+            ProvenanceSigningAlgorithm.ES384 or ProvenanceSigningAlgorithm.PS384 => (HashAlgorithmName.SHA384, "2.16.840.1.101.3.4.2.2", SHA384.HashData(toBeSigned)),
+            _ => (HashAlgorithmName.SHA512, "2.16.840.1.101.3.4.2.3", SHA512.HashData(toBeSigned)),
+        };
+
+        byte[]? token = client.GetTimestampToken(new TimestampRequest(name, oid, digest));
+        if (token is null || token.Length < 2 || token[0] != 0x30)
+        {
+            throw new InvalidOperationException("The time-stamp client must return a DER-encoded RFC 3161 TimeStampToken (a CMS ContentInfo, which starts with a SEQUENCE).");
+        }
+
+        return token;
     }
 
     /// <summary>Gets the COSE algorithm identifier of an algorithm (RFC 9053 tables 1 and 4: -7, -35, -36, -37, -38, -39).</summary>
