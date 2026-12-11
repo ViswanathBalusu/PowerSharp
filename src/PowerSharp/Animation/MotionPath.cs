@@ -27,7 +27,7 @@ namespace PowerSharp.Animation;
 /// (FR-ANI-450) and the behavior keeps the raw text; it is not an exception of the load.
 /// </para>
 /// </remarks>
-public sealed class MotionPath : IEquatable<MotionPath>
+public sealed partial class MotionPath : IEquatable<MotionPath>
 {
     /// <summary>The default limit of the number of points of a path, 10,000 (FR-ANI-800).</summary>
     public const int DefaultMaxPoints = 10_000;

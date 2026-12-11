@@ -4310,3 +4310,123 @@ virtual PowerSharp.Animation.AnimVariant.PrintMembers(System.Text.StringBuilder!
 ~override PowerSharp.Animation.FilterParseError.Equals(object obj) -> bool
 ~override PowerSharp.Animation.FilterParseError.ToString() -> string
 ~override PowerSharp.Animation.MediaCommand.Equals(object obj) -> bool
+PowerSharp.Animation.FlattenedMotionPath
+PowerSharp.Animation.FlattenedMotionPath.Lengths.get -> System.ReadOnlySpan<double>
+PowerSharp.Animation.FlattenedMotionPath.PointAtFraction(double fraction) -> PowerSharp.Animation.SlidePoint
+PowerSharp.Animation.FlattenedMotionPath.PointAtLength(double length) -> PowerSharp.Animation.SlidePoint
+PowerSharp.Animation.FlattenedMotionPath.Points.get -> System.ReadOnlySpan<PowerSharp.Animation.SlidePoint>
+PowerSharp.Animation.FlattenedMotionPath.Tolerance.get -> double
+PowerSharp.Animation.FlattenedMotionPath.TotalLength.get -> double
+PowerSharp.Animation.Formulas.FormulaBindings
+PowerSharp.Animation.Formulas.FormulaBindings.DeclaredH.get -> double
+PowerSharp.Animation.Formulas.FormulaBindings.DeclaredH.init -> void
+PowerSharp.Animation.Formulas.FormulaBindings.DeclaredW.get -> double
+PowerSharp.Animation.Formulas.FormulaBindings.DeclaredW.init -> void
+PowerSharp.Animation.Formulas.FormulaBindings.DeclaredX.get -> double
+PowerSharp.Animation.Formulas.FormulaBindings.DeclaredX.init -> void
+PowerSharp.Animation.Formulas.FormulaBindings.DeclaredY.get -> double
+PowerSharp.Animation.Formulas.FormulaBindings.DeclaredY.init -> void
+PowerSharp.Animation.Formulas.FormulaBindings.Equals(PowerSharp.Animation.Formulas.FormulaBindings other) -> bool
+PowerSharp.Animation.Formulas.FormulaBindings.FormulaBindings() -> void
+PowerSharp.Animation.Formulas.FormulaBindings.H.get -> double
+PowerSharp.Animation.Formulas.FormulaBindings.H.init -> void
+PowerSharp.Animation.Formulas.FormulaBindings.Value.get -> double
+PowerSharp.Animation.Formulas.FormulaBindings.Value.init -> void
+PowerSharp.Animation.Formulas.FormulaBindings.W.get -> double
+PowerSharp.Animation.Formulas.FormulaBindings.W.init -> void
+PowerSharp.Animation.Formulas.FormulaBindings.X.get -> double
+PowerSharp.Animation.Formulas.FormulaBindings.X.init -> void
+PowerSharp.Animation.Formulas.FormulaBindings.Y.get -> double
+PowerSharp.Animation.Formulas.FormulaBindings.Y.init -> void
+PowerSharp.Animation.Formulas.FormulaEvaluator
+PowerSharp.Animation.Formulas.FormulaEvaluator.Evaluate(in PowerSharp.Animation.Formulas.FormulaBindings bindings, in PowerSharp.Animation.Formulas.SeededRandom random) -> double
+PowerSharp.Animation.Formulas.FormulaEvaluator.Evaluate(in PowerSharp.Animation.Formulas.FormulaBindings bindings, in PowerSharp.Animation.Formulas.SeededRandom random, out bool domainError) -> double
+PowerSharp.Animation.Formulas.FormulaEvaluator.Formula.get -> PowerSharp.Animation.Formulas.AnimationFormula!
+PowerSharp.Animation.Formulas.FormulaEvaluator.HasReportedDomainError.get -> bool
+PowerSharp.Animation.Formulas.FormulaEvaluator.RandomCallCount.get -> int
+PowerSharp.Animation.Formulas.FormulaEvaluator.TryReportDomainError() -> bool
+PowerSharp.Animation.Formulas.SeededRandom
+PowerSharp.Animation.Formulas.SeededRandom.Deconstruct(out ulong Seed) -> void
+PowerSharp.Animation.Formulas.SeededRandom.DoubleAt(ulong index) -> double
+PowerSharp.Animation.Formulas.SeededRandom.Equals(PowerSharp.Animation.Formulas.SeededRandom other) -> bool
+PowerSharp.Animation.Formulas.SeededRandom.Seed.get -> ulong
+PowerSharp.Animation.Formulas.SeededRandom.Seed.init -> void
+PowerSharp.Animation.Formulas.SeededRandom.SeededRandom() -> void
+PowerSharp.Animation.Formulas.SeededRandom.SeededRandom(ulong Seed) -> void
+PowerSharp.Animation.Formulas.SeededRandom.UInt64At(ulong index) -> ulong
+PowerSharp.Animation.MotionPath.Bounds.get -> PowerSharp.Animation.MotionPathBounds
+PowerSharp.Animation.MotionPath.Reverse() -> PowerSharp.Animation.MotionPath!
+PowerSharp.Animation.MotionPath.Transform(System.Numerics.Matrix3x2 matrix) -> PowerSharp.Animation.MotionPath!
+PowerSharp.Animation.MotionPathBounds
+PowerSharp.Animation.MotionPathBounds.Bottom.get -> double
+PowerSharp.Animation.MotionPathBounds.Bottom.init -> void
+PowerSharp.Animation.MotionPathBounds.Deconstruct(out double Left, out double Top, out double Right, out double Bottom) -> void
+PowerSharp.Animation.MotionPathBounds.Equals(PowerSharp.Animation.MotionPathBounds other) -> bool
+PowerSharp.Animation.MotionPathBounds.Height.get -> double
+PowerSharp.Animation.MotionPathBounds.Left.get -> double
+PowerSharp.Animation.MotionPathBounds.Left.init -> void
+PowerSharp.Animation.MotionPathBounds.MotionPathBounds() -> void
+PowerSharp.Animation.MotionPathBounds.MotionPathBounds(double Left, double Top, double Right, double Bottom) -> void
+PowerSharp.Animation.MotionPathBounds.Right.get -> double
+PowerSharp.Animation.MotionPathBounds.Right.init -> void
+PowerSharp.Animation.MotionPathBounds.Top.get -> double
+PowerSharp.Animation.MotionPathBounds.Top.init -> void
+PowerSharp.Animation.MotionPathBounds.Width.get -> double
+PowerSharp.Animation.MotionPathBuilder
+PowerSharp.Animation.MotionPathBuilder.ArcTo(PowerSharp.Animation.SlidePoint center, double radiusX, double radiusY, PowerSharp.Primitives.Angle start, PowerSharp.Primitives.Angle sweep) -> PowerSharp.Animation.MotionPathBuilder!
+PowerSharp.Animation.MotionPathBuilder.Build() -> PowerSharp.Animation.MotionPath!
+PowerSharp.Animation.MotionPathBuilder.Close() -> PowerSharp.Animation.MotionPathBuilder!
+PowerSharp.Animation.MotionPathBuilder.CurveTo(PowerSharp.Animation.SlidePoint control1, PowerSharp.Animation.SlidePoint control2, PowerSharp.Animation.SlidePoint end, bool relative = false) -> PowerSharp.Animation.MotionPathBuilder!
+PowerSharp.Animation.MotionPathBuilder.End() -> PowerSharp.Animation.MotionPathBuilder!
+PowerSharp.Animation.MotionPathBuilder.LineTo(PowerSharp.Animation.SlidePoint point, bool relative = false) -> PowerSharp.Animation.MotionPathBuilder!
+PowerSharp.Animation.MotionPathBuilder.MotionPathBuilder() -> void
+PowerSharp.Animation.MotionPathBuilder.MoveTo(PowerSharp.Animation.SlidePoint point, bool relative = false) -> PowerSharp.Animation.MotionPathBuilder!
+PowerSharp.Animation.MotionPathBuilder.SegmentCount.get -> int
+PowerSharp.Animation.MotionPathGeometry
+PowerSharp.Animation.MotionPointType
+PowerSharp.Animation.MotionPointType.Auto = 0 -> PowerSharp.Animation.MotionPointType
+PowerSharp.Animation.MotionPointType.Corner = 1 -> PowerSharp.Animation.MotionPointType
+PowerSharp.Animation.MotionPointType.CurveAuto = 4 -> PowerSharp.Animation.MotionPointType
+PowerSharp.Animation.MotionPointType.CurveCorner = 5 -> PowerSharp.Animation.MotionPointType
+PowerSharp.Animation.MotionPointType.CurveSmooth = 7 -> PowerSharp.Animation.MotionPointType
+PowerSharp.Animation.MotionPointType.CurveStraight = 6 -> PowerSharp.Animation.MotionPointType
+PowerSharp.Animation.MotionPointType.Smooth = 3 -> PowerSharp.Animation.MotionPointType
+PowerSharp.Animation.MotionPointType.Straight = 2 -> PowerSharp.Animation.MotionPointType
+PowerSharp.Animation.MotionPointTypes
+const PowerSharp.Animation.Formulas.FormulaEvaluator.MaxDepth = 256 -> int
+const PowerSharp.Animation.MotionPathGeometry.DefaultTolerance = 0.0001 -> double
+const PowerSharp.Animation.MotionPathGeometry.MaxCurveParts = 1024 -> int
+override PowerSharp.Animation.Formulas.FormulaBindings.GetHashCode() -> int
+override PowerSharp.Animation.Formulas.SeededRandom.GetHashCode() -> int
+override PowerSharp.Animation.MotionPathBounds.GetHashCode() -> int
+static PowerSharp.Animation.Formulas.FormulaBindings.operator !=(PowerSharp.Animation.Formulas.FormulaBindings left, PowerSharp.Animation.Formulas.FormulaBindings right) -> bool
+static PowerSharp.Animation.Formulas.FormulaBindings.operator ==(PowerSharp.Animation.Formulas.FormulaBindings left, PowerSharp.Animation.Formulas.FormulaBindings right) -> bool
+static PowerSharp.Animation.Formulas.FormulaEvaluator.TryCompile(PowerSharp.Animation.Formulas.AnimationFormula! formula, out PowerSharp.Animation.Formulas.FormulaEvaluator? evaluator) -> bool
+static PowerSharp.Animation.Formulas.SeededRandom.FromIds(uint slideId, uint timeNodeId, int iteration) -> PowerSharp.Animation.Formulas.SeededRandom
+static PowerSharp.Animation.Formulas.SeededRandom.operator !=(PowerSharp.Animation.Formulas.SeededRandom left, PowerSharp.Animation.Formulas.SeededRandom right) -> bool
+static PowerSharp.Animation.Formulas.SeededRandom.operator ==(PowerSharp.Animation.Formulas.SeededRandom left, PowerSharp.Animation.Formulas.SeededRandom right) -> bool
+static PowerSharp.Animation.MotionPathBounds.operator !=(PowerSharp.Animation.MotionPathBounds left, PowerSharp.Animation.MotionPathBounds right) -> bool
+static PowerSharp.Animation.MotionPathBounds.operator ==(PowerSharp.Animation.MotionPathBounds left, PowerSharp.Animation.MotionPathBounds right) -> bool
+static PowerSharp.Animation.MotionPathBuilder.Arc(PowerSharp.Animation.SlidePoint center, double radiusX, double radiusY, PowerSharp.Primitives.Angle start, PowerSharp.Primitives.Angle sweep) -> PowerSharp.Animation.MotionPath!
+static PowerSharp.Animation.MotionPathBuilder.Bezier(PowerSharp.Animation.SlidePoint start, PowerSharp.Animation.SlidePoint control1, PowerSharp.Animation.SlidePoint control2, PowerSharp.Animation.SlidePoint end) -> PowerSharp.Animation.MotionPath!
+static PowerSharp.Animation.MotionPathBuilder.Circle(PowerSharp.Animation.SlidePoint center, double radiusX, double radiusY, PowerSharp.Primitives.Angle start = default(PowerSharp.Primitives.Angle), bool clockwise = true) -> PowerSharp.Animation.MotionPath!
+static PowerSharp.Animation.MotionPathBuilder.Line(PowerSharp.Animation.SlidePoint from, PowerSharp.Animation.SlidePoint to) -> PowerSharp.Animation.MotionPath!
+static PowerSharp.Animation.MotionPathBuilder.Polygon(System.Collections.Generic.IEnumerable<PowerSharp.Animation.SlidePoint>! vertices, bool closed = true) -> PowerSharp.Animation.MotionPath!
+static PowerSharp.Animation.MotionPathGeometry.Flatten(PowerSharp.Animation.MotionPath! path, double tolerance = 0.0001) -> PowerSharp.Animation.FlattenedMotionPath!
+static PowerSharp.Animation.MotionPathGeometry.Length(PowerSharp.Animation.MotionPath! path, double tolerance = 0.0001) -> double
+static PowerSharp.Animation.MotionPathGeometry.PointAtFraction(PowerSharp.Animation.MotionPath! path, double fraction, double tolerance = 0.0001) -> PowerSharp.Animation.SlidePoint
+static PowerSharp.Animation.MotionPathGeometry.Rotate(PowerSharp.Animation.MotionPath! path, PowerSharp.Animation.SlidePoint center, PowerSharp.Primitives.Angle angle) -> PowerSharp.Animation.MotionPath!
+static PowerSharp.Animation.MotionPathGeometry.Scale(PowerSharp.Animation.MotionPath! path, double scaleX, double scaleY) -> PowerSharp.Animation.MotionPath!
+static PowerSharp.Animation.MotionPathGeometry.ScaleToTarget(PowerSharp.Animation.MotionPath! template, double referenceWidth, double referenceHeight, double targetWidth, double targetHeight, double slideWidth, double slideHeight, bool keepTemplateLength = false) -> PowerSharp.Animation.MotionPath!
+static PowerSharp.Animation.MotionPointTypes.ForPath(PowerSharp.Animation.MotionPath! path, PowerSharp.Animation.MotionPointType type = PowerSharp.Animation.MotionPointType.Auto) -> string!
+static PowerSharp.Animation.MotionPointTypes.Format(System.Collections.Generic.IEnumerable<PowerSharp.Animation.MotionPointType>! types) -> string!
+static PowerSharp.Animation.MotionPointTypes.ToLetter(PowerSharp.Animation.MotionPointType type) -> char
+static PowerSharp.Animation.MotionPointTypes.TryFromLetter(char letter, out PowerSharp.Animation.MotionPointType type) -> bool
+static PowerSharp.Animation.MotionPointTypes.TryParse(string? text, PowerSharp.Animation.MotionPath! path, out System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.MotionPointType>? types) -> bool
+static PowerSharp.Animation.MotionPointTypes.TryParse(string? text, int pointCount, out System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.MotionPointType>? types) -> bool
+~override PowerSharp.Animation.Formulas.FormulaBindings.Equals(object obj) -> bool
+~override PowerSharp.Animation.Formulas.FormulaBindings.ToString() -> string
+~override PowerSharp.Animation.Formulas.SeededRandom.Equals(object obj) -> bool
+~override PowerSharp.Animation.Formulas.SeededRandom.ToString() -> string
+~override PowerSharp.Animation.MotionPathBounds.Equals(object obj) -> bool
+~override PowerSharp.Animation.MotionPathBounds.ToString() -> string
