@@ -50,6 +50,18 @@ public readonly record struct W3cDateTime(DateTimeOffset Value, W3cPrecision Pre
         };
     }
 
+    /// <summary>
+    /// Returns the W3CDTF text of the value, as <see cref="TryFormat(Span{char}, out int)"/> writes it. It never depends on the
+    /// current culture (the compiler-generated record text printed the <see cref="DateTimeOffset"/> with it).
+    /// </summary>
+    /// <returns>The W3CDTF text.</returns>
+    public override string ToString()
+    {
+        Span<char> buffer = stackalloc char[MaxFormattedLength];
+        int length = Write(buffer);
+        return new string(buffer.Slice(0, length));
+    }
+
     /// <summary>Writes the value in the form it was read in, or in the form of <see cref="FromUtc"/> for a new value.</summary>
     /// <param name="destination">The span that receives the characters. It is not written to when it is too small.</param>
     /// <param name="written">The number of characters written, or zero when the method returns <see langword="false"/>.</param>

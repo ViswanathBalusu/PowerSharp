@@ -1354,6 +1354,7 @@ override PowerSharp.Primitives.Ratio.ToString() -> string!
 override PowerSharp.Primitives.Rational.GetHashCode() -> int
 override PowerSharp.Primitives.Values.ValueParseResult<T>.GetHashCode() -> int
 override PowerSharp.Primitives.Values.W3cDateTime.GetHashCode() -> int
+override PowerSharp.Primitives.Values.W3cDateTime.ToString() -> string!
 static PowerSharp.Primitives.Angle.FromDegrees(double degrees) -> PowerSharp.Primitives.Angle
 static PowerSharp.Primitives.Angle.FromRadians(double radians) -> PowerSharp.Primitives.Angle
 static PowerSharp.Primitives.Angle.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> PowerSharp.Primitives.Angle
