@@ -139,7 +139,7 @@
 
 #### T04.02.02 — Deterministic power, exponential and logarithm
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done (NativeAOT golden run pending the ILCompiler package)
 - Estimate: M
 - Depends on: T04.02.01
 - Spec: FR-CORE-110, FR-CORE-111
