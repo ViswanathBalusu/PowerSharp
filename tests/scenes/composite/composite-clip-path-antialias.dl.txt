@@ -1,0 +1,72 @@
+psdl-text 1
+page Slide 0 "composite-clip-path-antialias"
+size 672 276
+background rgba(1 1 1 1)
+PushTransform [1 0 0 1 12 12]
+  path1 = M 0 0 L 120 0 L 120 120 L 0 120 Z
+  paint1 = Solid rgba(0.8472 0.8472 0.8472 1)
+  FillPath path1 paint1 NonZero
+  path2 = M 104 60 C 104 84.3005 84.3005 104 60 104 C 35.6995 104 16 84.3005 16 60 C 16 35.6995 35.6995 16 60 16 C 84.3005 16 104 35.6995 104 60 Z
+  PushClip path2 NonZero antialias
+    paint2 = LinearGradient start (0 0) end (120 120) stop 0 rgba(0.8784 0.1882 0.1255 1) stop 1 rgba(0.1255 0.1882 0.8784 1)
+    FillPath path1 paint2 NonZero
+  PopClip
+PopTransform
+PushTransform [1 0 0 1 144 12]
+  FillPath path1 paint1 NonZero
+  PushClip path2 NonZero aliased
+    FillPath path1 paint2 NonZero
+  PopClip
+PopTransform
+PushTransform [1 0 0 1 276 12]
+  FillPath path1 paint1 NonZero
+  path3 = M 60 8 L 90.5647 102.0688 L 10.5452 43.9312 L 109.4548 43.9312 L 29.4353 102.0688 Z
+  PushClip path3 EvenOdd antialias
+    FillPath path1 paint2 NonZero
+  PopClip
+PopTransform
+PushTransform [1 0 0 1 408 12]
+  FillPath path1 paint1 NonZero
+  PushClip path3 EvenOdd aliased
+    FillPath path1 paint2 NonZero
+  PopClip
+PopTransform
+PushTransform [1 0 0 1 540 12]
+  FillPath path1 paint1 NonZero
+  path4 = M 20.25 12.5 L 100.75 40.5 L 90.25 108.5 L 15.5 80.25 Z
+  PushClip path4 NonZero antialias
+    FillPath path1 paint2 NonZero
+  PopClip
+PopTransform
+PushTransform [1 0 0 1 12 144]
+  FillPath path1 paint1 NonZero
+  PushClip path4 NonZero aliased
+    FillPath path1 paint2 NonZero
+  PopClip
+PopTransform
+PushTransform [1 0 0 1 144 144]
+  FillPath path1 paint1 NonZero
+  path5 = M 10.3 10.25 L 110.7 10.25 L 110.7 10.75 L 10.3 10.75 Z
+  PushClip path5 NonZero antialias
+    FillPath path1 paint2 NonZero
+  PopClip
+PopTransform
+PushTransform [1 0 0 1 276 144]
+  FillPath path1 paint1 NonZero
+  PushClip path5 NonZero aliased
+    FillPath path1 paint2 NonZero
+  PopClip
+PopTransform
+PushTransform [1 0 0 1 408 144]
+  FillPath path1 paint1 NonZero
+  path6 = M 10.5 10.5 L 50.5 10.5 L 50.5 50.5 L 10.5 50.5 Z
+  PushClip path6 NonZero antialias
+    FillPath path1 paint2 NonZero
+  PopClip
+PopTransform
+PushTransform [1 0 0 1 540 144]
+  FillPath path1 paint1 NonZero
+  PushClip path6 NonZero aliased
+    FillPath path1 paint2 NonZero
+  PopClip
+PopTransform

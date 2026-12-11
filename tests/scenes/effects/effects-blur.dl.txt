@@ -1,0 +1,47 @@
+psdl-text 1
+page Slide 0 "effects-blur"
+size 780 156
+background rgba(1 1 1 1)
+path1 = M 8 8 L 148 8 L 148 148 L 8 148 Z
+paint1 = Solid rgba(0.9412 0.9412 0.9412 1)
+FillPath path1 paint1 NonZero
+PushLayer opacity 1 bounds (44 44 68 64) effect Blur radius 0 grow false
+  path2 = M 96 70 C 96 84.3594 84.3594 96 70 96 C 55.6406 96 44 84.3594 44 70 C 44 55.6406 55.6406 44 70 44 C 84.3594 44 96 55.6406 96 70 Z
+  paint2 = Solid rgba(0.9412 0.502 0.1255 1)
+  FillPath path2 paint2 NonZero
+  path3 = M 68 72 L 112 72 L 112 108 L 68 108 Z
+  paint3 = Solid rgba(0.125 0.3765 0.753 0.85)
+  FillPath path3 paint3 NonZero
+PopLayer
+path4 = M 164 8 L 304 8 L 304 148 L 164 148 Z
+FillPath path4 paint1 NonZero
+PushLayer opacity 1 bounds (200 44 68 64) effect Blur radius 1 grow false
+  path5 = M 252 70 C 252 84.3594 240.3594 96 226 96 C 211.6406 96 200 84.3594 200 70 C 200 55.6406 211.6406 44 226 44 C 240.3594 44 252 55.6406 252 70 Z
+  FillPath path5 paint2 NonZero
+  path6 = M 224 72 L 268 72 L 268 108 L 224 108 Z
+  FillPath path6 paint3 NonZero
+PopLayer
+path7 = M 320 8 L 460 8 L 460 148 L 320 148 Z
+FillPath path7 paint1 NonZero
+PushLayer opacity 1 bounds (356 44 68 64) effect Blur radius 12 grow false
+  path8 = M 408 70 C 408 84.3594 396.3594 96 382 96 C 367.6406 96 356 84.3594 356 70 C 356 55.6406 367.6406 44 382 44 C 396.3594 44 408 55.6406 408 70 Z
+  FillPath path8 paint2 NonZero
+  path9 = M 380 72 L 424 72 L 424 108 L 380 108 Z
+  FillPath path9 paint3 NonZero
+PopLayer
+path10 = M 476 8 L 616 8 L 616 148 L 476 148 Z
+FillPath path10 paint1 NonZero
+PushLayer opacity 1 bounds (512 44 68 64) effect Blur radius 12 grow true
+  path11 = M 564 70 C 564 84.3594 552.3594 96 538 96 C 523.6406 96 512 84.3594 512 70 C 512 55.6406 523.6406 44 538 44 C 552.3594 44 564 55.6406 564 70 Z
+  FillPath path11 paint2 NonZero
+  path12 = M 536 72 L 580 72 L 580 108 L 536 108 Z
+  FillPath path12 paint3 NonZero
+PopLayer
+path13 = M 632 8 L 772 8 L 772 148 L 632 148 Z
+FillPath path13 paint1 NonZero
+PushLayer opacity 1 bounds (668 44 68 64) effect Blur radius 150 grow true
+  path14 = M 720 70 C 720 84.3594 708.3594 96 694 96 C 679.6406 96 668 84.3594 668 70 C 668 55.6406 679.6406 44 694 44 C 708.3594 44 720 55.6406 720 70 Z
+  FillPath path14 paint2 NonZero
+  path15 = M 692 72 L 736 72 L 736 108 L 692 108 Z
+  FillPath path15 paint3 NonZero
+PopLayer

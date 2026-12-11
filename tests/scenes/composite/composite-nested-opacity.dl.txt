@@ -1,0 +1,51 @@
+psdl-text 1
+page Slide 0 "composite-nested-opacity"
+size 548 160
+background rgba(1 1 1 1)
+PushTransform [1 0 0 1 12 15]
+  path1 = M 0 0 L 10 0 L 10 130 L 0 130 Z M 20 0 L 30 0 L 30 130 L 20 130 Z M 40 0 L 50 0 L 50 130 L 40 130 Z M 60 0 L 70 0 L 70 130 L 60 130 Z M 80 0 L 90 0 L 90 130 L 80 130 Z M 100 0 L 110 0 L 110 130 L 100 130 Z M 120 0 L 130 0 L 130 130 L 120 130 Z
+  paint1 = Solid rgba(0.251 0.251 0.251 1)
+  FillPath path1 paint1 NonZero
+  path2 = M 73 50 C 73 65.464 60.464 78 45 78 C 29.536 78 17 65.464 17 50 C 17 34.536 29.536 22 45 22 C 60.464 22 73 34.536 73 50 Z
+  paint2 = Solid rgba(0.8784 0.1882 0.1255 0.5)
+  FillPath path2 paint2 NonZero
+  path3 = M 113 50 C 113 65.464 100.464 78 85 78 C 69.536 78 57 65.464 57 50 C 57 34.536 69.536 22 85 22 C 100.464 22 113 34.536 113 50 Z
+  paint3 = Solid rgba(0.1255 0.702 0.251 0.5)
+  FillPath path3 paint3 NonZero
+  path4 = M 93 85 C 93 100.464 80.464 113 65 113 C 49.536 113 37 100.464 37 85 C 37 69.536 49.536 57 65 57 C 80.464 57 93 69.536 93 85 Z
+  paint4 = Solid rgba(0.1255 0.3137 0.8784 0.5)
+  FillPath path4 paint4 NonZero
+PopTransform
+PushTransform [1 0 0 1 146 15]
+  FillPath path1 paint1 NonZero
+  PushLayer opacity 0.5 bounds (10 10 110 110)
+    paint5 = Solid rgba(0.8784 0.1882 0.1255 1)
+    FillPath path2 paint5 NonZero
+    paint6 = Solid rgba(0.1255 0.6902 0.251 1)
+    FillPath path3 paint6 NonZero
+    paint7 = Solid rgba(0.1255 0.3137 0.8784 1)
+    FillPath path4 paint7 NonZero
+  PopLayer
+PopTransform
+PushTransform [1 0 0 1 280 15]
+  FillPath path1 paint1 NonZero
+  PushLayer opacity 0.8 bounds (10 10 110 110)
+    FillPath path4 paint7 NonZero
+    PushLayer opacity 0.5 bounds (10 10 110 110)
+      FillPath path2 paint5 NonZero
+      FillPath path3 paint6 NonZero
+    PopLayer
+  PopLayer
+PopTransform
+PushTransform [1 0 0 1 414 15]
+  FillPath path1 paint1 NonZero
+  PushLayer opacity 0.7 bounds (10 10 110 110)
+    FillPath path2 paint5 NonZero
+    PushLayer opacity 0.7 bounds (10 10 110 110)
+      FillPath path3 paint6 NonZero
+      PushLayer opacity 0.7 bounds (10 10 110 110)
+        FillPath path4 paint7 NonZero
+      PopLayer
+    PopLayer
+  PopLayer
+PopTransform

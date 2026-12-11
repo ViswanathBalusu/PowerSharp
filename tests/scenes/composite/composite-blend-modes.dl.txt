@@ -1,0 +1,157 @@
+psdl-text 1
+page Slide 0 "composite-blend-modes"
+size 508 508
+background rgba(1 1 1 1)
+PushTransform [1 0 0 1 12 12]
+  path1 = M 0 0 L 112 0 L 112 112 L 0 112 Z
+  paint1 = LinearGradient start (0 0) end (112 0) stop 0 rgba(0.91 0.251 0.1648 1) stop 0.5 rgba(0.1882 0.6902 0.6274 1) stop 1 rgba(0.1882 0.3137 0.8157 1)
+  FillPath path1 paint1 NonZero
+  paint2 = LinearGradient start (0 0) end (0 112) stop 0 rgba(1 1 1 0.7) stop 1 rgba(0 0 0 0.7)
+  FillPath path1 paint2 NonZero
+  PushLayer opacity 1 bounds (16 16 84 84)
+    path2 = M 16 16 L 96 16 L 96 96 L 16 96 Z
+    paint3 = LinearGradient start (0 16) end (0 96) stop 0 rgba(1 1 1 1) stop 0.5 rgba(0.6902 0.251 0.8157 1) stop 1 rgba(0 0 0 1)
+    FillPath path2 paint3 NonZero
+    path3 = M 100 70 C 100 86.5686 86.5686 100 70 100 C 53.4314 100 40 86.5686 40 70 C 40 53.4314 53.4314 40 70 40 C 86.5686 40 100 53.4314 100 70 Z
+    paint4 = Solid rgba(0.125 0.78 0.25 0.7)
+    FillPath path3 paint4 NonZero
+    path4 = M 60 40 C 60 51.0457 51.0457 60 40 60 C 28.9543 60 20 51.0457 20 40 C 20 28.9543 28.9543 20 40 20 C 51.0457 20 60 28.9543 60 40 Z
+    paint5 = Solid rgba(0.9412 0.8157 0.1255 1)
+    FillPath path4 paint5 NonZero
+  PopLayer
+PopTransform
+PushTransform [1 0 0 1 136 12]
+  FillPath path1 paint1 NonZero
+  FillPath path1 paint2 NonZero
+  PushLayer opacity 1 blend Multiply bounds (16 16 84 84)
+    FillPath path2 paint3 NonZero
+    FillPath path3 paint4 NonZero
+    FillPath path4 paint5 NonZero
+  PopLayer
+PopTransform
+PushTransform [1 0 0 1 260 12]
+  FillPath path1 paint1 NonZero
+  FillPath path1 paint2 NonZero
+  PushLayer opacity 1 blend Screen bounds (16 16 84 84)
+    FillPath path2 paint3 NonZero
+    FillPath path3 paint4 NonZero
+    FillPath path4 paint5 NonZero
+  PopLayer
+PopTransform
+PushTransform [1 0 0 1 384 12]
+  FillPath path1 paint1 NonZero
+  FillPath path1 paint2 NonZero
+  PushLayer opacity 1 blend Overlay bounds (16 16 84 84)
+    FillPath path2 paint3 NonZero
+    FillPath path3 paint4 NonZero
+    FillPath path4 paint5 NonZero
+  PopLayer
+PopTransform
+PushTransform [1 0 0 1 12 136]
+  FillPath path1 paint1 NonZero
+  FillPath path1 paint2 NonZero
+  PushLayer opacity 1 blend Darken bounds (16 16 84 84)
+    FillPath path2 paint3 NonZero
+    FillPath path3 paint4 NonZero
+    FillPath path4 paint5 NonZero
+  PopLayer
+PopTransform
+PushTransform [1 0 0 1 136 136]
+  FillPath path1 paint1 NonZero
+  FillPath path1 paint2 NonZero
+  PushLayer opacity 1 blend Lighten bounds (16 16 84 84)
+    FillPath path2 paint3 NonZero
+    FillPath path3 paint4 NonZero
+    FillPath path4 paint5 NonZero
+  PopLayer
+PopTransform
+PushTransform [1 0 0 1 260 136]
+  FillPath path1 paint1 NonZero
+  FillPath path1 paint2 NonZero
+  PushLayer opacity 1 blend ColorDodge bounds (16 16 84 84)
+    FillPath path2 paint3 NonZero
+    FillPath path3 paint4 NonZero
+    FillPath path4 paint5 NonZero
+  PopLayer
+PopTransform
+PushTransform [1 0 0 1 384 136]
+  FillPath path1 paint1 NonZero
+  FillPath path1 paint2 NonZero
+  PushLayer opacity 1 blend ColorBurn bounds (16 16 84 84)
+    FillPath path2 paint3 NonZero
+    FillPath path3 paint4 NonZero
+    FillPath path4 paint5 NonZero
+  PopLayer
+PopTransform
+PushTransform [1 0 0 1 12 260]
+  FillPath path1 paint1 NonZero
+  FillPath path1 paint2 NonZero
+  PushLayer opacity 1 blend HardLight bounds (16 16 84 84)
+    FillPath path2 paint3 NonZero
+    FillPath path3 paint4 NonZero
+    FillPath path4 paint5 NonZero
+  PopLayer
+PopTransform
+PushTransform [1 0 0 1 136 260]
+  FillPath path1 paint1 NonZero
+  FillPath path1 paint2 NonZero
+  PushLayer opacity 1 blend SoftLight bounds (16 16 84 84)
+    FillPath path2 paint3 NonZero
+    FillPath path3 paint4 NonZero
+    FillPath path4 paint5 NonZero
+  PopLayer
+PopTransform
+PushTransform [1 0 0 1 260 260]
+  FillPath path1 paint1 NonZero
+  FillPath path1 paint2 NonZero
+  PushLayer opacity 1 blend Difference bounds (16 16 84 84)
+    FillPath path2 paint3 NonZero
+    FillPath path3 paint4 NonZero
+    FillPath path4 paint5 NonZero
+  PopLayer
+PopTransform
+PushTransform [1 0 0 1 384 260]
+  FillPath path1 paint1 NonZero
+  FillPath path1 paint2 NonZero
+  PushLayer opacity 1 blend Exclusion bounds (16 16 84 84)
+    FillPath path2 paint3 NonZero
+    FillPath path3 paint4 NonZero
+    FillPath path4 paint5 NonZero
+  PopLayer
+PopTransform
+PushTransform [1 0 0 1 12 384]
+  FillPath path1 paint1 NonZero
+  FillPath path1 paint2 NonZero
+  PushLayer opacity 1 blend Hue bounds (16 16 84 84)
+    FillPath path2 paint3 NonZero
+    FillPath path3 paint4 NonZero
+    FillPath path4 paint5 NonZero
+  PopLayer
+PopTransform
+PushTransform [1 0 0 1 136 384]
+  FillPath path1 paint1 NonZero
+  FillPath path1 paint2 NonZero
+  PushLayer opacity 1 blend Saturation bounds (16 16 84 84)
+    FillPath path2 paint3 NonZero
+    FillPath path3 paint4 NonZero
+    FillPath path4 paint5 NonZero
+  PopLayer
+PopTransform
+PushTransform [1 0 0 1 260 384]
+  FillPath path1 paint1 NonZero
+  FillPath path1 paint2 NonZero
+  PushLayer opacity 1 blend Color bounds (16 16 84 84)
+    FillPath path2 paint3 NonZero
+    FillPath path3 paint4 NonZero
+    FillPath path4 paint5 NonZero
+  PopLayer
+PopTransform
+PushTransform [1 0 0 1 384 384]
+  FillPath path1 paint1 NonZero
+  FillPath path1 paint2 NonZero
+  PushLayer opacity 1 blend Luminosity bounds (16 16 84 84)
+    FillPath path2 paint3 NonZero
+    FillPath path3 paint4 NonZero
+    FillPath path4 paint5 NonZero
+  PopLayer
+PopTransform

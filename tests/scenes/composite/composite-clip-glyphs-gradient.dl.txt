@@ -1,0 +1,52 @@
+psdl-text 1
+page Slide 0 "composite-clip-glyphs-gradient"
+size 420 300
+background rgba(1 1 1 1)
+face1 = Face "PowerSharp Box Glyph" weight 400 stretch Normal style Normal index 0 hash sha256:d1f5a8dee52d1359ae4174df9cb00ec126553ee79385d5dee0b4217364cd91e1
+run1 = GlyphRun {
+  face face1
+  em 96
+  origin (20 110)
+  text "GRAD"
+  glyph 71 57.6 (0 0) 0 1
+  glyph 82 57.6 (0 0) 1 1
+  glyph 65 57.6 (0 0) 2 1
+  glyph 68 57.6 (0 0) 3 1
+}
+PushClipGlyphs run1
+  path1 = M 0 0 L 420 0 L 420 120 L 0 120 Z
+  paint1 = LinearGradient start (20 0) end (260 0) stop 0 rgba(1 0.1882 0.1882 1) stop 0.33 rgba(1 0.8157 0.1882 1) stop 0.66 rgba(0.1882 0.8157 0.3765 1) stop 1 rgba(0.1882 0.3765 1 1) extend Reflect
+  FillPath path1 paint1 NonZero
+PopClip
+PushTransform [0.9849 0.1736 -0.1736 0.9849 10 90]
+  run2 = GlyphRun {
+    face face1
+    em 72
+    origin (30 120)
+    text "ABC"
+    glyph 65 43.2 (0 0) 0 1
+    glyph 66 43.2 (0 0) 1 1
+    glyph 67 43.2 (0 0) 2 1
+  }
+  PushClipGlyphs run2
+    path2 = M 0 60 L 420 60 L 420 130 L 0 130 Z
+    paint2 = RadialGradient focal (100 95) focalRadius 0 center (100 95) radius 80 stop 0 rgba(1 1 1 1) stop 0.5 rgba(1 0.502 0 1) stop 1 rgba(0.251 0 0.502 1)
+    FillPath path2 paint2 NonZero
+  PopClip
+PopTransform
+run3 = GlyphRun {
+  face face1
+  em 24
+  origin (20 40)
+  text "SWEEP"
+  glyph 83 14.4 (0 0) 0 1
+  glyph 87 14.4 (0 0) 1 1
+  glyph 69 14.4 (0 0) 2 1
+  glyph 69 14.4 (0 0) 3 1
+  glyph 80 14.4 (0 0) 4 1
+}
+PushClipGlyphs run3
+  path3 = M 0 20 L 200 20 L 200 50 L 0 50 Z
+  paint3 = SweepGradient center (80 35) startAngle 0 endAngle 6.2832 stop 0 rgba(1 0 0 1) stop 0.5 rgba(0 1 0 1) stop 1 rgba(0 0 1 1)
+  FillPath path3 paint3 NonZero
+PopClip

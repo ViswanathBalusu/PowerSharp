@@ -1,0 +1,33 @@
+psdl-text 1
+page Slide 0 "effects-stack"
+size 570 230
+background rgba(1 1 1 1)
+path1 = M 8 8 L 182 8 L 182 222 L 8 222 Z
+paint1 = Solid rgba(0.9412 0.9412 0.9412 1)
+FillPath path1 paint1 NonZero
+paint2 = LinearGradient start (61 95) end (129 95) stop 0 rgba(1 1 1 1) stop 1 rgba(0.1255 0.251 0.502 1)
+PushLayer opacity 1 bounds (61 61 68 64) effect SoftEdge radius 5 effect Blur radius 2 grow false effect InnerShadow color rgba(0 0 0 0.6) blur 4 distance 5 direction 0.7854 effect FillOverlay paint2 blend SoftLight effect Reflection blur 3 startOpacity 0.5 endOpacity 0 startPosition 0 endPosition 0.6 distance 4 direction 1.5708 fadeDirection 1.5708 scale 1 -1 skew 0 0 align Bottom rotateWithShape true effect OuterShadow color rgba(0 0 0 0.5) blur 6 distance 10 direction 0.7854 scale 1 1 skew 0 0 align Center rotateWithShape false effect Glow color rgba(1 0.9 0.2 0.8) radius 12
+  path2 = M 113 87 C 113 101.3594 101.3594 113 87 113 C 72.6406 113 61 101.3594 61 87 C 61 72.6406 72.6406 61 87 61 C 101.3594 61 113 72.6406 113 87 Z
+  paint3 = Solid rgba(0.9412 0.502 0.1255 1)
+  FillPath path2 paint3 NonZero
+  path3 = M 85 89 L 129 89 L 129 125 L 85 125 Z
+  paint4 = Solid rgba(0.125 0.3765 0.753 0.85)
+  FillPath path3 paint4 NonZero
+PopLayer
+path4 = M 198 8 L 372 8 L 372 222 L 198 222 Z
+FillPath path4 paint1 NonZero
+paint5 = LinearGradient start (251 95) end (319 95) stop 0 rgba(1 1 1 1) stop 1 rgba(0.1255 0.251 0.502 1)
+PushLayer opacity 1 bounds (251 61 68 64) effect Glow color rgba(1 0.9 0.2 0.8) radius 12 effect OuterShadow color rgba(0 0 0 0.5) blur 6 distance 10 direction 0.7854 scale 1 1 skew 0 0 align Center rotateWithShape false effect Reflection blur 3 startOpacity 0.5 endOpacity 0 startPosition 0 endPosition 0.6 distance 4 direction 1.5708 fadeDirection 1.5708 scale 1 -1 skew 0 0 align Bottom rotateWithShape true effect FillOverlay paint5 blend SoftLight effect InnerShadow color rgba(0 0 0 0.6) blur 4 distance 5 direction 0.7854 effect Blur radius 2 grow false effect SoftEdge radius 5
+  path5 = M 303 87 C 303 101.3594 291.3594 113 277 113 C 262.6406 113 251 101.3594 251 87 C 251 72.6406 262.6406 61 277 61 C 291.3594 61 303 72.6406 303 87 Z
+  FillPath path5 paint3 NonZero
+  path6 = M 275 89 L 319 89 L 319 125 L 275 125 Z
+  FillPath path6 paint4 NonZero
+PopLayer
+path7 = M 388 8 L 562 8 L 562 222 L 388 222 Z
+FillPath path7 paint1 NonZero
+PushLayer opacity 1 bounds (441 61 68 64) effect Glow color rgba(1 0 0 0.6) radius 16 effect Glow color rgba(0 0 1 0.6) radius 6 effect OuterShadow color rgba(0 0.5 0 0.6) blur 0 distance 10 direction 0.7854 scale 1 1 skew 0 0 align Center rotateWithShape false effect OuterShadow color rgba(0.5 0 0.5 0.6) blur 8 distance 14 direction 0.7854 scale 1 1 skew 0 0 align Center rotateWithShape false
+  path8 = M 493 87 C 493 101.3594 481.3594 113 467 113 C 452.6406 113 441 101.3594 441 87 C 441 72.6406 452.6406 61 467 61 C 481.3594 61 493 72.6406 493 87 Z
+  FillPath path8 paint3 NonZero
+  path9 = M 465 89 L 509 89 L 509 125 L 465 125 Z
+  FillPath path9 paint4 NonZero
+PopLayer

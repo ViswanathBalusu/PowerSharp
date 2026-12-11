@@ -1,0 +1,47 @@
+psdl-text 1
+page Slide 0 "effects-reflection"
+size 780 200
+background rgba(1 1 1 1)
+path1 = M 8 8 L 148 8 L 148 192 L 8 192 Z
+paint1 = Solid rgba(0.9412 0.9412 0.9412 1)
+FillPath path1 paint1 NonZero
+PushLayer opacity 1 bounds (44 32 68 64) effect Reflection blur 0 startOpacity 0.5 endOpacity 0 startPosition 0 endPosition 0.5 distance 0 direction 1.5708 fadeDirection 1.5708 scale 1 -1 skew 0 0 align Bottom rotateWithShape true
+  path2 = M 96 58 C 96 72.3594 84.3594 84 70 84 C 55.6406 84 44 72.3594 44 58 C 44 43.6406 55.6406 32 70 32 C 84.3594 32 96 43.6406 96 58 Z
+  paint2 = Solid rgba(0.9412 0.502 0.1255 1)
+  FillPath path2 paint2 NonZero
+  path3 = M 68 60 L 112 60 L 112 96 L 68 96 Z
+  paint3 = Solid rgba(0.125 0.3765 0.753 0.85)
+  FillPath path3 paint3 NonZero
+PopLayer
+path4 = M 164 8 L 304 8 L 304 192 L 164 192 Z
+FillPath path4 paint1 NonZero
+PushLayer opacity 1 bounds (200 32 68 64) effect Reflection blur 6 startOpacity 1 endOpacity 1 startPosition 0 endPosition 1 distance 20 direction 1.5708 fadeDirection 1.5708 scale 1 -1 skew 0 0 align Bottom rotateWithShape true
+  path5 = M 252 58 C 252 72.3594 240.3594 84 226 84 C 211.6406 84 200 72.3594 200 58 C 200 43.6406 211.6406 32 226 32 C 240.3594 32 252 43.6406 252 58 Z
+  FillPath path5 paint2 NonZero
+  path6 = M 224 60 L 268 60 L 268 96 L 224 96 Z
+  FillPath path6 paint3 NonZero
+PopLayer
+path7 = M 320 8 L 460 8 L 460 192 L 320 192 Z
+FillPath path7 paint1 NonZero
+PushLayer opacity 1 bounds (356 32 68 64) effect Reflection blur 0 startOpacity 0.8 endOpacity 0 startPosition 0.1 endPosition 0.9 distance 5 direction 0.7854 fadeDirection 0.7854 scale 1 -1 skew -0.4 0 align Bottom rotateWithShape true
+  path8 = M 408 58 C 408 72.3594 396.3594 84 382 84 C 367.6406 84 356 72.3594 356 58 C 356 43.6406 367.6406 32 382 32 C 396.3594 32 408 43.6406 408 58 Z
+  FillPath path8 paint2 NonZero
+  path9 = M 380 60 L 424 60 L 424 96 L 380 96 Z
+  FillPath path9 paint3 NonZero
+PopLayer
+path10 = M 476 8 L 616 8 L 616 192 L 476 192 Z
+FillPath path10 paint1 NonZero
+PushLayer opacity 1 bounds (512 32 68 64) effect Reflection blur 2 startOpacity 0 endOpacity 1 startPosition 0.2 endPosition 0.8 distance 0 direction 0 fadeDirection 4.7124 scale 0.5 -0.5 skew 0 0 align Top rotateWithShape false
+  path11 = M 564 58 C 564 72.3594 552.3594 84 538 84 C 523.6406 84 512 72.3594 512 58 C 512 43.6406 523.6406 32 538 32 C 552.3594 32 564 43.6406 564 58 Z
+  FillPath path11 paint2 NonZero
+  path12 = M 536 60 L 580 60 L 580 96 L 536 96 Z
+  FillPath path12 paint3 NonZero
+PopLayer
+path13 = M 632 8 L 772 8 L 772 192 L 632 192 Z
+FillPath path13 paint1 NonZero
+PushLayer opacity 1 bounds (668 32 68 64) effect Reflection blur 40 startOpacity 0.5 endOpacity 0.5 startPosition 0 endPosition 1 distance 0 direction 1.5708 fadeDirection 1.5708 scale 1 -1 skew 0 0 align Bottom rotateWithShape true
+  path14 = M 720 58 C 720 72.3594 708.3594 84 694 84 C 679.6406 84 668 72.3594 668 58 C 668 43.6406 679.6406 32 694 32 C 708.3594 32 720 43.6406 720 58 Z
+  FillPath path14 paint2 NonZero
+  path15 = M 692 60 L 736 60 L 736 96 L 692 96 Z
+  FillPath path15 paint3 NonZero
+PopLayer

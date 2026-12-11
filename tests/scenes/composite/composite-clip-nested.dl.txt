@@ -1,0 +1,59 @@
+psdl-text 1
+page Slide 0 "composite-clip-nested"
+size 620 164
+background rgba(1 1 1 1)
+PushTransform [1 0 0 1 12 12]
+  path1 = M 0 0 L 140 0 L 140 140 L 0 140 Z
+  paint1 = Solid rgba(0.8472 0.8472 0.8472 1)
+  FillPath path1 paint1 NonZero
+  path2 = M 126 70 C 126 100.928 100.928 126 70 126 C 39.072 126 14 100.928 14 70 C 14 39.072 39.072 14 70 14 C 100.928 14 126 39.072 126 70 Z
+  PushClip path2 NonZero antialias
+    PushTransform [0.9397 0.342 -0.342 0.9397 25 -20]
+      path3 = M 30 30 L 110 30 L 110 110 L 30 110 Z
+      PushClip path3 NonZero antialias
+        PushTransform [1 0 0 1 0 0]
+          path4 = M 70 6 L 107.6184 121.777 L 9.1323 50.223 L 130.8677 50.223 L 32.3816 121.777 Z
+          PushClip path4 EvenOdd aliased
+            paint2 = LinearGradient start (0 0) end (140 140) stop 0 rgba(0.8784 0.1882 0.1255 1) stop 0.5 rgba(0.9412 0.8157 0.1255 1) stop 1 rgba(0.1255 0.1882 0.8784 1)
+            FillPath path1 paint2 NonZero
+          PopClip
+        PopTransform
+      PopClip
+    PopTransform
+  PopClip
+PopTransform
+PushTransform [1 0 0 1 164 12]
+  FillPath path1 paint1 NonZero
+  PushClip path2 NonZero antialias
+    PushTransform [0.6 0 0 0.6 40 40]
+      PushClip path4 NonZero antialias
+        FillPath path1 paint2 NonZero
+      PopClip
+    PopTransform
+  PopClip
+PopTransform
+PushTransform [1 0 0 1 316 12]
+  FillPath path1 paint1 NonZero
+  PushClip path2 NonZero antialias
+    PushLayer opacity 0.6 bounds (0 0 140 140)
+      path5 = M 0 55 L 140 55 L 140 85 L 0 85 Z
+      PushClip path5 NonZero aliased
+        FillPath path1 paint2 NonZero
+      PopClip
+      PushClip path3 NonZero antialias
+        paint3 = Solid rgba(0 0 0 0.8)
+        FillPath path1 paint3 NonZero
+      PopClip
+    PopLayer
+  PopClip
+PopTransform
+PushTransform [1 0 0 1 468 12]
+  FillPath path1 paint1 NonZero
+  path6 = M 130 70 C 130 103.1372 103.1372 130 70 130 C 36.8628 130 10 103.1372 10 70 C 10 36.8628 36.8628 10 70 10 C 103.1372 10 130 36.8628 130 70 Z M 102 70 C 102 87.673 87.673 102 70 102 C 52.327 102 38 87.673 38 70 C 38 52.327 52.327 38 70 38 C 87.673 38 102 52.327 102 70 Z
+  PushClip path6 EvenOdd antialias
+    FillPath path1 paint2 NonZero
+    path7 = empty
+    PushClip path7 NonZero antialias
+    PopClip
+  PopClip
+PopTransform
