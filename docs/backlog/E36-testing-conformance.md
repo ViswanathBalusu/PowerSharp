@@ -672,7 +672,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.11.01 — Coverage collection and publishing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T36.01.04
 - Spec: FR-TST-440, FR-TST-444, NFR-TST-013
@@ -714,7 +714,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.12.01 — Retry and flaky recording
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T36.01.04
 - Spec: FR-TST-460, FR-TST-463
@@ -1018,7 +1018,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.18.01 — TRX and HTML summaries
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T36.01.04
 - Spec: FR-TST-480
@@ -1028,7 +1028,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.18.02 — SARIF writer for harness findings
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T36.01.01
 - Spec: FR-TST-481, SR-TST-005, TR-TST-011
@@ -1112,7 +1112,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.20.01 — Snapshot API and storage
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T36.01.01
 - Spec: FR-TST-300
@@ -1311,7 +1311,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.24.01 — Testing guide
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T36.01.04
 - Spec: FR-TST-001..012
