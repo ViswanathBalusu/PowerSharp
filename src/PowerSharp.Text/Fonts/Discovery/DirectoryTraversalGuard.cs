@@ -59,7 +59,7 @@ internal sealed class DirectoryTraversalGuard
         ArgumentNullException.ThrowIfNull(reporter);
         _reporter = reporter;
         _identify = identify ?? ResolveRealPath;
-        _entered = new HashSet<string>(OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+        _entered = new HashSet<string>(SystemFontFolders.PathComparer);
     }
 
     /// <summary>Gets the number of files that the walk has examined (<see cref="TryAdmitFile"/> calls that were not refused for the count).</summary>
