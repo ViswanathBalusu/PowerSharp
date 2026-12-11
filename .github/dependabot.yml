@@ -1,0 +1,72 @@
+# Automated dependency updates (FR-PLT-058, T02.03.07).
+# Every ecosystem is checked weekly (Monday, UTC). Pull requests carry the `dependencies`
+# label and the `deps` commit prefix, and run the full `ci` workflow, including the
+# `dependency-audit` job, before merge.
+#
+# The npm job for /apps/web is added by T41.09.05 once that folder exists. Do not add it here.
+version: 2
+updates:
+  # GitHub Actions. Dependabot keeps the SHA pins in .github/workflows and updates the
+  # `# vX.Y.Z` version comment next to each pin.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    commit-message:
+      prefix: deps
+      include: scope
+
+  # NuGet. Versions live in Directory.Packages.props (central package management).
+  - package-ecosystem: nuget
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 10
+    groups:
+      microsoft-extensions:
+        patterns:
+          - "Microsoft.Extensions.*"
+      microsoft-codeanalysis:
+        patterns:
+          - "Microsoft.CodeAnalysis*"
+      microsoft-testing:
+        patterns:
+          - "Microsoft.Testing.*"
+      mstest:
+        patterns:
+          - "MSTest*"
+      system:
+        patterns:
+          - "System.*"
+    labels:
+      - dependencies
+    commit-message:
+      prefix: deps
+      include: scope
+
+  # Cargo. The native rendering core lives in /native (created by a later task; the job is
+  # kept so the first Cargo update runs as soon as the folder exists).
+  - package-ecosystem: cargo
+    directory: "/native"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    commit-message:
+      prefix: deps
+      include: scope
+
+  # npm: intentionally absent. T41.09.05 adds the /apps/web job (FR-PLT-080, FR-PLT-081).
