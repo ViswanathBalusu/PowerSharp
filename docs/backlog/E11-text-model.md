@@ -611,11 +611,11 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.09.01 — Language tag validation
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-TXT-210
-- Files: src/PowerSharp.Primitives/Text/LanguageTag.cs
+- Files: src/PowerSharp/RichText/RunProperties.cs (the check is the existing src/PowerSharp.Primitives/Values/LanguageTag.cs)
 - Done when: `LanguageTag.IsWellFormed` implements the RFC 5646 well-formedness grammar (language, extlang, script, region, variants, extensions, private use, grandfathered tags) without registry data, and run setters use it.
 - Tests: tests/PowerSharp.Primitives.Tests/Text/LanguageTagTests.cs covers valid and invalid tags from RFC 5646 appendix A examples.
 

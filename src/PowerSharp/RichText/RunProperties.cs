@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Values;
 
 namespace PowerSharp.RichText;
 
@@ -206,18 +207,35 @@ public sealed partial class RunProperties : ModelNode
         }
     }
 
-    /// <summary>Gets or sets the declared language tag (<c>lang</c>), kept exactly as given, without case normalization (SR-TXT-081).</summary>
+    /// <summary>
+    /// Gets or sets the declared language tag (<c>lang</c>), kept exactly as given, without case normalization (SR-TXT-081). The setter
+    /// accepts only a well-formed BCP 47 tag (RFC 5646; <see cref="LanguageTag.IsWellFormed"/>) or <see langword="null"/>; a reader keeps
+    /// any string that a file holds (FR-TXT-210).
+    /// </summary>
+    /// <exception cref="ArgumentException">The value is not a well-formed language tag, for example "en_US", "0409" or the empty string.</exception>
     public string? Language
     {
         get => _language;
-        set => ModelProperty.Set(this, ref _language, value);
+        set
+        {
+            ThrowIfNotLanguageTag(value, nameof(Language));
+            ModelProperty.Set(this, ref _language, value);
+        }
     }
 
-    /// <summary>Gets or sets the declared alternate language tag (<c>altLang</c>), kept exactly as given (SR-TXT-081).</summary>
+    /// <summary>
+    /// Gets or sets the declared alternate language tag (<c>altLang</c>), kept exactly as given (SR-TXT-081). The same rule as
+    /// <see cref="Language"/> applies (FR-TXT-210).
+    /// </summary>
+    /// <exception cref="ArgumentException">The value is not a well-formed language tag.</exception>
     public string? AlternateLanguage
     {
         get => _alternateLanguage;
-        set => ModelProperty.Set(this, ref _alternateLanguage, value);
+        set
+        {
+            ThrowIfNotLanguageTag(value, nameof(AlternateLanguage));
+            ModelProperty.Set(this, ref _alternateLanguage, value);
+        }
     }
 
     /// <summary>Gets or sets the declared kumimoji flag (<c>kumimoji</c>), which marks vertical-text East Asian character handling.</summary>
@@ -436,6 +454,26 @@ public sealed partial class RunProperties : ModelNode
         ModelProperty.Set(this, ref _baseline, baseline);
     }
 
+    /// <summary>
+    /// Sets the language tag of a file without the syntax check of the public setter, because a file's <c>lang</c> round-trips verbatim
+    /// whatever it holds (FR-TXT-210). For readers.
+    /// </summary>
+    /// <param name="language">The attribute value as read, or <see langword="null"/> for none.</param>
+    internal void SetLanguageFromFile(string? language)
+    {
+        ModelProperty.Set(this, ref _language, language);
+    }
+
+    /// <summary>
+    /// Sets the alternate language tag of a file without the syntax check of the public setter, because a file's <c>altLang</c>
+    /// round-trips verbatim whatever it holds (FR-TXT-210). For readers.
+    /// </summary>
+    /// <param name="alternateLanguage">The attribute value as read, or <see langword="null"/> for none.</param>
+    internal void SetAlternateLanguageFromFile(string? alternateLanguage)
+    {
+        ModelProperty.Set(this, ref _alternateLanguage, alternateLanguage);
+    }
+
     /// <summary>Creates a detached copy that declares the same values and holds the same preserved payloads (spec 11 section 6.6).</summary>
     /// <returns>The copy, which has no owner.</returns>
     internal RunProperties Clone()
@@ -495,6 +533,14 @@ public sealed partial class RunProperties : ModelNode
 
         field = default;
         return true;
+    }
+
+    private static void ThrowIfNotLanguageTag(string? value, string paramName)
+    {
+        if (value is not null && !LanguageTag.IsWellFormed(value))
+        {
+            throw new ArgumentException("The value is not a well-formed BCP 47 language tag (RFC 5646), for example \"en-US\" or \"zh-Hans-CN\".", paramName);
+        }
     }
 
     private static Length? RoundPoints(Length? value, long minCentipoints, long maxCentipoints, string paramName, string message)
