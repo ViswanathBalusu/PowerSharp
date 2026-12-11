@@ -262,7 +262,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.03.05 — Atomic file writer
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.03.04
 - Spec: FR-DIA-195
@@ -282,7 +282,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.03.07 — Cancellation test kit
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T05.03.04, T36.01.01
 - Spec: TR-DIA-007, FR-DIA-191, FR-DIA-193

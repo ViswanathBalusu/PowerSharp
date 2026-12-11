@@ -887,6 +887,7 @@ PowerSharp.Primitives.Geometry.SizeF.ToVector2() -> System.Numerics.Vector2
 PowerSharp.Primitives.Geometry.SizeF.Width.get -> float
 PowerSharp.Primitives.Geometry.SizeF.Width.init -> void
 PowerSharp.Primitives.Geometry.Tolerance
+PowerSharp.Primitives.IO.AtomicFileWriter
 PowerSharp.Primitives.IO.CountingStream
 PowerSharp.Primitives.IO.CountingStream.BytesRead.get -> long
 PowerSharp.Primitives.IO.CountingStream.BytesWritten.get -> long
@@ -2176,6 +2177,11 @@ static PowerSharp.Primitives.Geometry.Tolerance.UlpDistance(double a, double b) 
 static PowerSharp.Primitives.Geometry.Tolerance.UlpDistance(float a, float b) -> uint
 static PowerSharp.Primitives.Geometry.Tolerance.WithinUlps(double a, double b, int ulps) -> bool
 static PowerSharp.Primitives.Geometry.Tolerance.WithinUlps(float a, float b, int ulps) -> bool
+static PowerSharp.Primitives.IO.AtomicFileWriter.Write(PowerSharp.Primitives.Operations.OperationScope! scope, string! path, System.Action<System.IO.Stream!>! write) -> void
+static PowerSharp.Primitives.IO.AtomicFileWriter.Write(string! path, System.Action<System.IO.Stream!>! write) -> void
+static PowerSharp.Primitives.IO.AtomicFileWriter.Write(string! path, System.Action<System.IO.Stream!>! write, System.Threading.CancellationToken cancellationToken) -> void
+static PowerSharp.Primitives.IO.AtomicFileWriter.WriteAsync(PowerSharp.Primitives.Operations.OperationScope! scope, string! path, System.Func<System.IO.Stream!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! write, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+static PowerSharp.Primitives.IO.AtomicFileWriter.WriteAsync(string! path, System.Func<System.IO.Stream!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! write, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 static PowerSharp.Primitives.Imaging.ImageInfo.operator !=(PowerSharp.Primitives.Imaging.ImageInfo? left, PowerSharp.Primitives.Imaging.ImageInfo? right) -> bool
 static PowerSharp.Primitives.Imaging.ImageInfo.operator ==(PowerSharp.Primitives.Imaging.ImageInfo? left, PowerSharp.Primitives.Imaging.ImageInfo? right) -> bool
 static PowerSharp.Primitives.Imaging.ImageSniffer.DetectFormat(System.ReadOnlySpan<byte> head) -> PowerSharp.Primitives.Imaging.ImageFormat
