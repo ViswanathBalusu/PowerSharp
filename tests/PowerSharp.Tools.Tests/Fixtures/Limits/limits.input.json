@@ -81,6 +81,19 @@
       "enforcedIn": [14, 25]
     },
     {
+      "name": "MaxRasterIslandPixels",
+      "type": "long",
+      "unit": "pixels per island",
+      "description": "The most pixels of one raster island, which is reduced to fit.",
+      "untrusted": "16 Mi",
+      "server": "64 Mi",
+      "trustedDesktop": "256 Mi",
+      "actions": ["Clamp"],
+      "defaultAction": "Clamp",
+      "owner": 5,
+      "enforcedIn": [3, 25]
+    },
+    {
       "name": "MaxMetafileRecords",
       "type": "long",
       "unit": "records",

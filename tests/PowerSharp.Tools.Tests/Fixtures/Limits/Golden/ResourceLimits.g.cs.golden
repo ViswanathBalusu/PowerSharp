@@ -53,6 +53,13 @@ public sealed partial record ResourceLimits
     /// </remarks>
     public long MaxImagePixels { get; init; } = 268_435_456L;
 
+    /// <summary>Gets the most pixels of one raster island, which is reduced to fit.</summary>
+    /// <remarks>
+    /// Unit: pixels per island. Preset values: Untrusted 16 Mi, Server (default) 64 Mi, TrustedDesktop 256 Mi. Actions: Clamp.
+    /// Defined by chapter 5; enforced in chapters 3, 25.
+    /// </remarks>
+    public long MaxRasterIslandPixels { get; init; } = 67_108_864L;
+
     /// <summary>Gets the most records of one metafile.</summary>
     /// <remarks>
     /// Unit: records. Preset values: Untrusted 1 M, Server (default) 10 M, TrustedDesktop 100 M. Actions: Fail.
@@ -110,6 +117,7 @@ public sealed partial record ResourceLimits
         "MaxCompressionRatio" => ToLong(MaxCompressionRatio),
         "MaxXmlDepth" => MaxXmlDepth,
         "MaxImagePixels" => MaxImagePixels,
+        "MaxRasterIslandPixels" => MaxRasterIslandPixels,
         "MaxMetafileRecords" => MaxMetafileRecords,
         "MaxSlides" => MaxSlides,
         "MaxDuration" => ToMilliseconds(MaxDuration),
@@ -126,6 +134,7 @@ public sealed partial record ResourceLimits
         RequirePositive(MaxCompressionRatio, nameof(MaxCompressionRatio));
         RequirePositive(MaxXmlDepth, nameof(MaxXmlDepth));
         RequirePositive(MaxImagePixels, nameof(MaxImagePixels));
+        RequirePositive(MaxRasterIslandPixels, nameof(MaxRasterIslandPixels));
         RequirePositive(MaxMetafileRecords, nameof(MaxMetafileRecords));
         RequirePositive(MaxSlides, nameof(MaxSlides));
         RequirePositive(MaxDuration, nameof(MaxDuration));

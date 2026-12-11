@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 
@@ -20,12 +21,34 @@ namespace PowerSharp.Primitives.Limits;
 /// <see cref="Validate"/> checks the result.
 /// </para>
 /// <para>
-/// A new instance carries the values of the <c>Server</c> preset (FR-DIA-131). The limit <see cref="MaxPerSlideOutputs"/> has no
+/// A new instance carries the values of the <see cref="Server"/> preset (FR-DIA-131), so <c>new ResourceLimits()</c> equals
+/// <see cref="Server"/>; <see cref="Untrusted"/> and <see cref="TrustedDesktop"/> are the other named presets, generated from the
+/// same catalog. The limit <see cref="MaxPerSlideOutputs"/> has no
 /// value of its own unless it is set: it equals <see cref="MaxSlides"/>, also in a copy with another <see cref="MaxSlides"/>.
 /// </para>
 /// </remarks>
 public sealed partial record ResourceLimits
 {
+    private ActionOverrideDictionary? _actionOverrides;
+
+    /// <summary>
+    /// Gets the actions that replace the default action of single limits, by limit (FR-DIA-135). Only a limit for which the catalog of
+    /// spec 05 section 8.1 lists both actions can be switched between <see cref="LimitAction.Fail"/> and
+    /// <see cref="LimitAction.Clamp"/>; an entry with an action that the limit does not allow, with a name that is not a limit or
+    /// with an undefined action is rejected when it is set. The value is a copy that no caller can change; the default is empty.
+    /// <see cref="GetAction"/> gives the action that applies to a limit.
+    /// </summary>
+    /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// A key is not the identifier of a limit, or an action is not allowed for its limit; <see cref="ArgumentException.ParamName"/> is
+    /// <c>ActionOverrides</c>.
+    /// </exception>
+    public IReadOnlyDictionary<LimitId, LimitAction> ActionOverrides
+    {
+        get => (IReadOnlyDictionary<LimitId, LimitAction>?)_actionOverrides ?? ActionOverrideDictionary.Empty;
+        init => _actionOverrides = ActionOverrideDictionary.Create(value, nameof(ActionOverrides));
+    }
+
     /// <summary>Checks the limits.</summary>
     /// <remarks>
     /// Every limit must be positive, <see cref="MaxCompressionRatio"/> must be at least 1, <see cref="MaxEntryUncompressedBytes"/> must

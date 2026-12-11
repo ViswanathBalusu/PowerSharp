@@ -440,6 +440,7 @@ internal static class LimitsGenerator
     private const string DefaultInput = "eng/limits/limits.json";
     private const string LimitsPath = "src/PowerSharp.Primitives/Limits/ResourceLimits.g.cs";
     private const string IdsPath = "src/PowerSharp.Primitives/Limits/LimitIds.g.cs";
+    private const string PresetsPath = "src/PowerSharp.Primitives/Limits/ResourceLimits.Presets.g.cs";
 
     public static int Run(string[] args, TextWriter output, TextWriter error)
     {
@@ -490,7 +491,7 @@ internal static class LimitsGenerator
             return 2;
         }
 
-        (string Path, string Source)[] files = [(LimitsPath, EmitResourceLimits(catalog)), (IdsPath, EmitLimitIds(catalog))];
+        (string Path, string Source)[] files = [(LimitsPath, EmitResourceLimits(catalog)), (IdsPath, EmitLimitIds(catalog)), (PresetsPath, EmitPresets(catalog))];
         if (check)
         {
             bool stale = false;
@@ -510,7 +511,7 @@ internal static class LimitsGenerator
                 return 1;
             }
 
-            output.WriteLine($"{LimitsPath} and {IdsPath} are up to date ({catalog.Limits.Count} limits).");
+            output.WriteLine($"{LimitsPath}, {IdsPath} and {PresetsPath} are up to date ({catalog.Limits.Count} limits).");
             return 0;
         }
 
@@ -522,7 +523,7 @@ internal static class LimitsGenerator
             File.WriteAllText(target, source, utf8);
         }
 
-        output.WriteLine($"Wrote {LimitsPath} and {IdsPath}: {catalog.Limits.Count} limits.");
+        output.WriteLine($"Wrote {LimitsPath}, {IdsPath} and {PresetsPath}: {catalog.Limits.Count} limits.");
         return 0;
     }
 
@@ -636,6 +637,178 @@ internal static class LimitsGenerator
 
         s.Append("    ]);\n}\n");
         return s.ToString();
+    }
+
+    /// <summary>
+    /// Writes the C# source of the presets and of the action rules of <c>ResourceLimits</c> (T05.02.02, FR-DIA-131, FR-DIA-135);
+    /// line endings are LF.
+    /// </summary>
+    public static string EmitPresets(LimitCatalog catalog)
+    {
+        StringBuilder s = new();
+        AppendHeader(s, "ResourceLimits", "Do not edit: run `dotnet run tools/CodeGen/Limits.cs` (T05.02.02, FR-DIA-131, FR-DIA-135).");
+        s.Append("""
+            using System;
+            using System.Globalization;
+
+            namespace PowerSharp.Primitives.Limits;
+
+            public sealed partial record ResourceLimits
+            {
+                /// <summary>
+                /// Gets the preset for documents from unknown parties, such as uploads, agents and MCP clients: the lowest values of the
+                /// catalog and a time limit of 60 seconds per operation (spec 05 section 8.1, FR-DIA-131). Each value is at most the
+                /// value of <see cref="Server"/>.
+                /// </summary>
+                public static ResourceLimits Untrusted { get; } = new()
+                {
+
+            """);
+        AppendPresetValues(s, catalog, limit => limit.Untrusted);
+        s.Append("""
+                };
+
+                /// <summary>
+                /// Gets the preset for the batch conversion of business documents, the default of every options record (spec 05
+                /// section 8.1, FR-DIA-131). It has the values that a new <see cref="ResourceLimits"/> carries, so that
+                /// <c>new ResourceLimits()</c> is equal to this instance.
+                /// </summary>
+                public static ResourceLimits Server { get; } = new();
+
+                /// <summary>
+                /// Gets the preset for the local files of the user: the highest values of the catalog and no time limit (spec 05
+                /// section 8.1, FR-DIA-131). Each value is at least the value of <see cref="Server"/>.
+                /// </summary>
+                public static ResourceLimits TrustedDesktop { get; } = new()
+                {
+
+            """);
+        AppendPresetValues(s, catalog, limit => limit.TrustedDesktop);
+        s.Append("""
+                };
+
+                /// <summary>The bit of an action rule that is set when the action <see cref="LimitAction.Fail"/> is allowed.</summary>
+                internal const int AllowsFail = 1;
+
+                /// <summary>The bit of an action rule that is set when the action <see cref="LimitAction.Clamp"/> is allowed.</summary>
+                internal const int AllowsClamp = 2;
+
+                private const int DefaultsToClamp = 4;
+
+                /// <summary>
+                /// Gets the action that a limit takes when no override is set (spec 05 section 8.1).
+                /// </summary>
+                /// <param name="id">The identifier of the limit, one of the members of <see cref="LimitIds"/>.</param>
+                /// <returns>The default action of the limit.</returns>
+                /// <exception cref="ArgumentException"><paramref name="id"/> is not the identifier of a limit.</exception>
+                public static LimitAction GetDefaultAction(LimitId id)
+                {
+                    return (RequireActionRule(id) & DefaultsToClamp) != 0 ? LimitAction.Clamp : LimitAction.Fail;
+                }
+
+                /// <summary>
+                /// Tells whether the catalog allows an action for a limit: a limit that lists both actions can be switched between
+                /// <see cref="LimitAction.Fail"/> and <see cref="LimitAction.Clamp"/>, and every other limit allows only its own action
+                /// (spec 05 section 8.1, FR-DIA-135).
+                /// </summary>
+                /// <param name="id">The identifier of the limit, one of the members of <see cref="LimitIds"/>.</param>
+                /// <param name="action">The action.</param>
+                /// <returns><see langword="true"/> when <paramref name="action"/> is one of the allowed actions of the limit.</returns>
+                /// <exception cref="ArgumentException"><paramref name="id"/> is not the identifier of a limit.</exception>
+                public static bool IsActionAllowed(LimitId id, LimitAction action)
+                {
+                    int rule = RequireActionRule(id);
+                    return action switch
+                    {
+                        LimitAction.Fail => (rule & AllowsFail) != 0,
+                        LimitAction.Clamp => (rule & AllowsClamp) != 0,
+                        _ => false,
+                    };
+                }
+
+                /// <summary>
+                /// Gets the action that applies to a limit of this instance: the entry of <see cref="ActionOverrides"/> if there is one,
+                /// otherwise the default action of the limit.
+                /// </summary>
+                /// <param name="id">The identifier of the limit, one of the members of <see cref="LimitIds"/>.</param>
+                /// <returns>The action that is taken when the limit is exceeded.</returns>
+                /// <exception cref="ArgumentException"><paramref name="id"/> is not the identifier of a limit.</exception>
+                public LimitAction GetAction(LimitId id)
+                {
+                    LimitAction defaultAction = GetDefaultAction(id);
+                    return ActionOverrides.TryGetValue(id, out LimitAction action) ? action : defaultAction;
+                }
+
+                /// <summary>Gets the action rule of a limit: the bits <see cref="AllowsFail"/>, <see cref="AllowsClamp"/> and the default; -1 for an unknown name.</summary>
+                internal static int ActionRule(string? name) => name switch
+                {
+
+            """);
+        List<(int Rule, List<string> Names)> groups = [];
+        foreach (LimitDefinition limit in catalog.Limits)
+        {
+            int rule = (limit.Actions.Contains("Fail") ? 1 : 0) | (limit.Actions.Contains("Clamp") ? 2 : 0) | (limit.DefaultAction == "Clamp" ? 4 : 0);
+            int index = groups.FindIndex(g => g.Rule == rule);
+            if (index < 0)
+            {
+                groups.Add((rule, [limit.Name]));
+            }
+            else
+            {
+                groups[index].Names.Add(limit.Name);
+            }
+        }
+
+        foreach ((int rule, List<string> names) in groups)
+        {
+            string expression = string.Join(" | ", new[] { (rule & 1) != 0 ? "AllowsFail" : null, (rule & 2) != 0 ? "AllowsClamp" : null, (rule & 4) != 0 ? "DefaultsToClamp" : null }.Where(n => n is not null));
+            s.Append("        ");
+            for (int i = 0; i < names.Count; i++)
+            {
+                if (i > 0)
+                {
+                    s.Append(i % 3 == 0 ? " or\n        " : " or ");
+                }
+
+                s.Append(CultureInfo.InvariantCulture, $"\"{names[i]}\"");
+            }
+
+            s.Append(CultureInfo.InvariantCulture, $" =>\n            {expression},\n");
+        }
+
+        s.Append("""
+                    _ => -1,
+                };
+
+                private static int RequireActionRule(LimitId id)
+                {
+                    int rule = ActionRule(id.Name);
+                    if (rule < 0)
+                    {
+                        throw new ArgumentException(string.Create(CultureInfo.InvariantCulture, $"'{id.Name}' is not the name of a limit."), nameof(id));
+                    }
+
+                    return rule;
+                }
+            }
+
+            """);
+        return s.ToString();
+    }
+
+    private static void AppendPresetValues(StringBuilder s, LimitCatalog catalog, Func<LimitDefinition, LimitValue?> preset)
+    {
+        foreach (LimitDefinition limit in catalog.Limits)
+        {
+            if (limit.DerivedFrom is not null)
+            {
+                continue;
+            }
+
+            LimitValue? value = preset(limit);
+            string literal = value is null ? "null" : Literal(limit.Type, value);
+            s.Append(CultureInfo.InvariantCulture, $"        {limit.Name} = {literal},\n");
+        }
     }
 
     private static void AppendHeader(StringBuilder s, string type, string instruction)

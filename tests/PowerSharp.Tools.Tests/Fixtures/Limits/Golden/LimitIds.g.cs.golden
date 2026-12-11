@@ -33,6 +33,9 @@ public static class LimitIds
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxImagePixels"/>.</summary>
     public static readonly LimitId MaxImagePixels = new("MaxImagePixels");
 
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxRasterIslandPixels"/>.</summary>
+    public static readonly LimitId MaxRasterIslandPixels = new("MaxRasterIslandPixels");
+
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxMetafileRecords"/>.</summary>
     public static readonly LimitId MaxMetafileRecords = new("MaxMetafileRecords");
 
@@ -57,6 +60,7 @@ public static class LimitIds
         MaxCompressionRatio,
         MaxXmlDepth,
         MaxImagePixels,
+        MaxRasterIslandPixels,
         MaxMetafileRecords,
         MaxSlides,
         MaxDuration,

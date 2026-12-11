@@ -7,7 +7,7 @@ using PowerSharp.CodeGen;
 namespace PowerSharp.Tools.Tests;
 
 /// <summary>
-/// Tests of tools/CodeGen/Limits.cs (T05.02.01, FR-DIA-130, FR-DIA-136, SR-DIA-007): the generated <c>ResourceLimits</c> members and
+/// Tests of tools/CodeGen/Limits.cs (T05.02.01 and T05.02.02, FR-DIA-130, FR-DIA-131, FR-DIA-135, FR-DIA-136, SR-DIA-007): the generated <c>ResourceLimits</c> members, presets and
 /// <c>LimitIds</c> compared with golden files for a fixture catalog, idempotence, the <c>--check</c> mode, the rules that an invalid
 /// catalog breaks, and that the committed catalog agrees with the limit tables of spec chapter 05 and the committed files with a
 /// regeneration. Set <c>POWERSHARP_UPDATE_GOLDEN=1</c> to rewrite the golden files from the current output.
@@ -17,10 +17,13 @@ public sealed partial class LimitsGeneratorTests
 {
     private const string LimitsPath = "src/PowerSharp.Primitives/Limits/ResourceLimits.g.cs";
     private const string IdsPath = "src/PowerSharp.Primitives/Limits/LimitIds.g.cs";
+    private const string PresetsPath = "src/PowerSharp.Primitives/Limits/ResourceLimits.Presets.g.cs";
 
-    private static readonly string[] s_goldenFiles = [LimitsPath, IdsPath];
+    private static readonly string[] s_goldenFiles = [LimitsPath, IdsPath, PresetsPath];
 
     private static readonly string[] s_clampThenFail = ["Clamp", "Fail"];
+
+    private static readonly string[] s_clamp = ["Clamp"];
 
     [TestMethod]
     public void Generate_FixtureCatalog_MatchesTheGoldenFiles()
@@ -30,7 +33,7 @@ public sealed partial class LimitsGeneratorTests
         CliOutput result = tree.Run();
 
         Assert.AreEqual(0, result.ExitCode, result.Error);
-        StringAssert.Contains(result.Output, "11 limits");
+        StringAssert.Contains(result.Output, "12 limits");
         bool update = Environment.GetEnvironmentVariable("POWERSHARP_UPDATE_GOLDEN") == "1";
         foreach (string relative in s_goldenFiles)
         {
@@ -155,7 +158,7 @@ public sealed partial class LimitsGeneratorTests
         var catalog = LimitCatalog.Parse(File.ReadAllText(FixturePath("limits.input.json")));
 
         var byName = catalog.Limits.ToDictionary(l => l.Name, StringComparer.Ordinal);
-        Assert.AreEqual(11, catalog.Limits.Count);
+        Assert.AreEqual(12, catalog.Limits.Count);
         Assert.AreEqual(8d * 1024 * 1024 * 1024, byName["MaxTotalUncompressedBytes"].Server!.Number);
         Assert.AreEqual(10_000.5, byName["MaxCompressionRatio"].TrustedDesktop!.Number);
         Assert.AreEqual(10_000_000d, byName["MaxMetafileRecords"].Server!.Number);
@@ -165,6 +168,7 @@ public sealed partial class LimitsGeneratorTests
         Assert.AreEqual(2000d, byName["MaxShortDuration"].TrustedDesktop!.Number);
         Assert.AreEqual("MaxSlides", byName["MaxPerSlideOutputs"].DerivedFrom);
         CollectionAssert.AreEqual(s_clampThenFail, byName["MaxImagePixels"].Actions.ToArray());
+        CollectionAssert.AreEqual(s_clamp, byName["MaxRasterIslandPixels"].Actions.ToArray());
     }
 
     [TestMethod]

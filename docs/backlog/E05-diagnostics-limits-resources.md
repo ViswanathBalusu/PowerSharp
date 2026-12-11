@@ -139,7 +139,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.02.02 — Limit presets
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.02.01
 - Spec: FR-DIA-131, FR-DIA-135
