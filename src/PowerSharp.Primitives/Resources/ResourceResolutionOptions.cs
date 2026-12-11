@@ -14,7 +14,7 @@ namespace PowerSharp.Primitives.Resources;
 /// <remarks>
 /// <para>
 /// The record is immutable; change a copy with a <c>with</c> expression. The defaults are the safe ones: the resolver is
-/// <c>ResourceResolvers.DenyAll</c>, so nothing external is ever fetched until the caller supplies a resolver.
+/// <see cref="ResourceResolvers.DenyAll"/>, so nothing external is ever fetched until the caller supplies a resolver.
 /// </para>
 /// <para>
 /// <see cref="AllowedSchemes"/> only narrows what the resolver is asked: the schemes <c>javascript</c>, <c>vbscript</c>,
@@ -31,7 +31,7 @@ public sealed record ResourceResolutionOptions
         FrozenSet.ToFrozenSet(["file", "data", "http", "https"], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Gets the resolver that answers requests. The default is <c>ResourceResolvers.DenyAll</c>, which denies every request.
+    /// Gets the resolver that answers requests. The default is <see cref="ResourceResolvers.DenyAll"/>, which denies every request.
     /// It must be thread-safe (<see cref="IResourceResolver"/>) and must not be <see langword="null"/>.
     /// </summary>
     public IResourceResolver Resolver { get; init; } = DenyAllResourceResolver.Instance;

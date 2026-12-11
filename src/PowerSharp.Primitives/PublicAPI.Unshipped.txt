@@ -2688,3 +2688,45 @@ static PowerSharp.Primitives.Blobs.PackageSource.Open(System.IO.Stream! stream, 
 static PowerSharp.Primitives.Blobs.PackageSource.Open(System.IO.Stream! stream, PowerSharp.Primitives.Blobs.SourceAccess access, PowerSharp.Primitives.Blobs.BlobStore! store, System.Threading.CancellationToken cancellationToken) -> PowerSharp.Primitives.Blobs.PackageSource!
 static PowerSharp.Primitives.Blobs.PackageSource.Open(string! path, PowerSharp.Primitives.Blobs.SourceAccess access, PowerSharp.Primitives.Blobs.BlobStore! store) -> PowerSharp.Primitives.Blobs.PackageSource!
 static PowerSharp.Primitives.Blobs.PackageSource.Open(string! path, PowerSharp.Primitives.Blobs.SourceAccess access, PowerSharp.Primitives.Blobs.BlobStore! store, System.Threading.CancellationToken cancellationToken) -> PowerSharp.Primitives.Blobs.PackageSource!
+PowerSharp.Primitives.Resources.DataUri
+PowerSharp.Primitives.Resources.DataUriContent
+PowerSharp.Primitives.Resources.DataUriContent.Bytes.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Primitives.Resources.DataUriContent.Charset.get -> string?
+PowerSharp.Primitives.Resources.DataUriContent.MediaType.get -> string!
+PowerSharp.Primitives.Resources.DataUriStatus
+PowerSharp.Primitives.Resources.DataUriStatus.Decoded = 0 -> PowerSharp.Primitives.Resources.DataUriStatus
+PowerSharp.Primitives.Resources.DataUriStatus.Malformed = 1 -> PowerSharp.Primitives.Resources.DataUriStatus
+PowerSharp.Primitives.Resources.DataUriStatus.TooLarge = 2 -> PowerSharp.Primitives.Resources.DataUriStatus
+PowerSharp.Primitives.Resources.ResourceResolvers
+PowerSharp.Primitives.Resources.ResourceTargetCheck
+PowerSharp.Primitives.Resources.ResourceTargetCheck.<Clone>$() -> PowerSharp.Primitives.Resources.ResourceTargetCheck!
+PowerSharp.Primitives.Resources.ResourceTargetCheck.Deconstruct(out PowerSharp.Primitives.Resources.ResourceTargetOutcome Outcome, out string? Scheme, out System.Uri? ResolvedUri) -> void
+PowerSharp.Primitives.Resources.ResourceTargetCheck.Equals(PowerSharp.Primitives.Resources.ResourceTargetCheck? other) -> bool
+PowerSharp.Primitives.Resources.ResourceTargetCheck.Outcome.get -> PowerSharp.Primitives.Resources.ResourceTargetOutcome
+PowerSharp.Primitives.Resources.ResourceTargetCheck.Outcome.init -> void
+PowerSharp.Primitives.Resources.ResourceTargetCheck.ResolvedUri.get -> System.Uri?
+PowerSharp.Primitives.Resources.ResourceTargetCheck.ResolvedUri.init -> void
+PowerSharp.Primitives.Resources.ResourceTargetCheck.ResourceTargetCheck(PowerSharp.Primitives.Resources.ResourceTargetOutcome Outcome, string? Scheme, System.Uri? ResolvedUri) -> void
+PowerSharp.Primitives.Resources.ResourceTargetCheck.Scheme.get -> string?
+PowerSharp.Primitives.Resources.ResourceTargetCheck.Scheme.init -> void
+PowerSharp.Primitives.Resources.ResourceTargetOutcome
+PowerSharp.Primitives.Resources.ResourceTargetOutcome.Accepted = 0 -> PowerSharp.Primitives.Resources.ResourceTargetOutcome
+PowerSharp.Primitives.Resources.ResourceTargetOutcome.Malformed = 1 -> PowerSharp.Primitives.Resources.ResourceTargetOutcome
+PowerSharp.Primitives.Resources.ResourceTargetOutcome.SchemeNotAllowed = 2 -> PowerSharp.Primitives.Resources.ResourceTargetOutcome
+PowerSharp.Primitives.Resources.ResourceUris
+override PowerSharp.Primitives.Resources.ResourceTargetCheck.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Resources.ResourceTargetCheck.GetHashCode() -> int
+override PowerSharp.Primitives.Resources.ResourceTargetCheck.ToString() -> string!
+static PowerSharp.Primitives.Resources.DataUri.IsDataUri(string! reference) -> bool
+static PowerSharp.Primitives.Resources.DataUri.TryDecode(string! reference, long maxBytes, out PowerSharp.Primitives.Resources.DataUriContent? content) -> PowerSharp.Primitives.Resources.DataUriStatus
+static PowerSharp.Primitives.Resources.ResourceResolvers.Callback(System.Func<PowerSharp.Primitives.Resources.ResourceRequest!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<PowerSharp.Primitives.Resources.ResourceResolution!>>! callback) -> PowerSharp.Primitives.Resources.IResourceResolver!
+static PowerSharp.Primitives.Resources.ResourceResolvers.Chain(params PowerSharp.Primitives.Resources.IResourceResolver![]! resolvers) -> PowerSharp.Primitives.Resources.IResourceResolver!
+static PowerSharp.Primitives.Resources.ResourceResolvers.DenyAll.get -> PowerSharp.Primitives.Resources.IResourceResolver!
+static PowerSharp.Primitives.Resources.ResourceResolvers.InMemory(System.Collections.Generic.IReadOnlyDictionary<System.Uri!, PowerSharp.Primitives.Resources.ResourceContent!>! resources) -> PowerSharp.Primitives.Resources.IResourceResolver!
+static PowerSharp.Primitives.Resources.ResourceTargetCheck.operator !=(PowerSharp.Primitives.Resources.ResourceTargetCheck? left, PowerSharp.Primitives.Resources.ResourceTargetCheck? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceTargetCheck.operator ==(PowerSharp.Primitives.Resources.ResourceTargetCheck? left, PowerSharp.Primitives.Resources.ResourceTargetCheck? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceUris.AlwaysDeniedSchemes.get -> System.Collections.Generic.IReadOnlySet<string!>!
+static PowerSharp.Primitives.Resources.ResourceUris.Evaluate(string! target, System.Uri? baseUri, System.Collections.Generic.IReadOnlySet<string!>! allowedSchemes) -> PowerSharp.Primitives.Resources.ResourceTargetCheck!
+static PowerSharp.Primitives.Resources.ResourceUris.IsSchemeAllowed(string! scheme, System.Collections.Generic.IReadOnlySet<string!>! allowedSchemes) -> bool
+static PowerSharp.Primitives.Resources.ResourceUris.Normalize(System.Uri! uri) -> string!
+static PowerSharp.Primitives.Resources.ResourceUris.TryResolve(string! reference, System.Uri? baseUri, out System.Uri? resolved) -> bool

@@ -7,7 +7,7 @@ namespace PowerSharp.Primitives.Resources;
 
 /// <summary>
 /// The resolver that denies every request and touches nothing (FR-DIA-230): the default of
-/// <see cref="ResourceResolutionOptions.Resolver"/>. <c>ResourceResolvers.DenyAll</c> (T05.04.02) returns <see cref="Instance"/>.
+/// <see cref="ResourceResolutionOptions.Resolver"/>. <see cref="ResourceResolvers.DenyAll"/> returns <see cref="Instance"/>.
 /// </summary>
 internal sealed class DenyAllResourceResolver : IResourceResolver
 {

@@ -315,7 +315,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.04.02 — Built-in resolvers
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.04.01
 - Spec: FR-DIA-233..235
@@ -325,7 +325,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.04.03 — URI handling and data URIs
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T05.04.01
 - Spec: FR-DIA-236, FR-DIA-260

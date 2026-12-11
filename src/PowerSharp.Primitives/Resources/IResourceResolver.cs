@@ -8,7 +8,7 @@ namespace PowerSharp.Primitives.Resources;
 /// <summary>
 /// Supplies the content of a resource that lies outside the document package: a linked picture, a linked media file, an external
 /// workbook, an external stylesheet (spec 05 section 3.5, FR-DIA-230). PowerSharp reaches external content only through this
-/// interface, and its default is <c>ResourceResolvers.DenyAll</c>, so a caller that sets no resolver never causes file or network
+/// interface, and its default is <see cref="ResourceResolvers.DenyAll"/>, so a caller that sets no resolver never causes file or network
 /// access. Loading a document never asks a resolver for anything (FR-DIA-231); requests happen only when content is needed.
 /// </summary>
 /// <remarks>
