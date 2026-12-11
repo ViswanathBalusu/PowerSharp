@@ -36,7 +36,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.01.01 — End records and Zip64 locator
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T05.03.04, T36.21.01
 - Spec: FR-PKG-001, FR-PKG-002, FR-PKG-008, FR-PKG-030, FR-PKG-039
