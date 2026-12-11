@@ -1,0 +1,9 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!-- Tests of PowerSharp.Provenance: JUMBF boxes, CBOR, manifests and signing (S40.22). MSTest.Sdk is pinned in global.json. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Provenance\PowerSharp.Provenance.csproj" />
+  </ItemGroup>
+
+</Project>

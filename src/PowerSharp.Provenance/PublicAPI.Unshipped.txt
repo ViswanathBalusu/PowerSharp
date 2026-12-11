@@ -1,0 +1,128 @@
+#nullable enable
+PowerSharp.Provenance.Cbor.CborCodec
+PowerSharp.Provenance.Cbor.CborDecodeOptions
+PowerSharp.Provenance.Cbor.CborDecodeOptions.CborDecodeOptions() -> void
+PowerSharp.Provenance.Cbor.CborDecodeOptions.MaxDepth.get -> int
+PowerSharp.Provenance.Cbor.CborDecodeOptions.MaxDepth.init -> void
+PowerSharp.Provenance.Cbor.CborDecodeOptions.MaxItems.get -> int
+PowerSharp.Provenance.Cbor.CborDecodeOptions.MaxItems.init -> void
+PowerSharp.Provenance.Cbor.CborDecodeOptions.MaxSize.get -> int
+PowerSharp.Provenance.Cbor.CborDecodeOptions.MaxSize.init -> void
+PowerSharp.Provenance.Cbor.CborDecodeOptions.RequireDeterministic.get -> bool
+PowerSharp.Provenance.Cbor.CborDecodeOptions.RequireDeterministic.init -> void
+PowerSharp.Provenance.Cbor.CborKind
+PowerSharp.Provenance.Cbor.CborKind.Array = 3 -> PowerSharp.Provenance.Cbor.CborKind
+PowerSharp.Provenance.Cbor.CborKind.Boolean = 6 -> PowerSharp.Provenance.Cbor.CborKind
+PowerSharp.Provenance.Cbor.CborKind.ByteString = 1 -> PowerSharp.Provenance.Cbor.CborKind
+PowerSharp.Provenance.Cbor.CborKind.FloatingPoint = 9 -> PowerSharp.Provenance.Cbor.CborKind
+PowerSharp.Provenance.Cbor.CborKind.Integral = 0 -> PowerSharp.Provenance.Cbor.CborKind
+PowerSharp.Provenance.Cbor.CborKind.Map = 4 -> PowerSharp.Provenance.Cbor.CborKind
+PowerSharp.Provenance.Cbor.CborKind.Null = 7 -> PowerSharp.Provenance.Cbor.CborKind
+PowerSharp.Provenance.Cbor.CborKind.Tag = 5 -> PowerSharp.Provenance.Cbor.CborKind
+PowerSharp.Provenance.Cbor.CborKind.TextString = 2 -> PowerSharp.Provenance.Cbor.CborKind
+PowerSharp.Provenance.Cbor.CborKind.Undefined = 8 -> PowerSharp.Provenance.Cbor.CborKind
+PowerSharp.Provenance.Cbor.CborValue
+PowerSharp.Provenance.Cbor.CborValue.BooleanValue.get -> bool
+PowerSharp.Provenance.Cbor.CborValue.ByteStringValue.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Provenance.Cbor.CborValue.Entries.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<PowerSharp.Provenance.Cbor.CborValue!, PowerSharp.Provenance.Cbor.CborValue!>>!
+PowerSharp.Provenance.Cbor.CborValue.FloatValue.get -> double
+PowerSharp.Provenance.Cbor.CborValue.IntegerValue.get -> long
+PowerSharp.Provenance.Cbor.CborValue.Items.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Provenance.Cbor.CborValue!>!
+PowerSharp.Provenance.Cbor.CborValue.Kind.get -> PowerSharp.Provenance.Cbor.CborKind
+PowerSharp.Provenance.Cbor.CborValue.TagContent.get -> PowerSharp.Provenance.Cbor.CborValue!
+PowerSharp.Provenance.Cbor.CborValue.TagNumber.get -> ulong
+PowerSharp.Provenance.Cbor.CborValue.TextValue.get -> string!
+PowerSharp.Provenance.Cbor.CborValue.TryGetValue(long key, out PowerSharp.Provenance.Cbor.CborValue? value) -> bool
+PowerSharp.Provenance.Cbor.CborValue.TryGetValue(string! key, out PowerSharp.Provenance.Cbor.CborValue? value) -> bool
+PowerSharp.Provenance.Jumbf.JumbfBox
+PowerSharp.Provenance.Jumbf.JumbfBox.Children.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Provenance.Jumbf.JumbfBox!>!
+PowerSharp.Provenance.Jumbf.JumbfBox.Description.get -> PowerSharp.Provenance.Jumbf.JumbfDescription?
+PowerSharp.Provenance.Jumbf.JumbfBox.IsSuperbox.get -> bool
+PowerSharp.Provenance.Jumbf.JumbfBox.Label.get -> string?
+PowerSharp.Provenance.Jumbf.JumbfBox.Payload.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Provenance.Jumbf.JumbfBox.TryGetChild(uint type, out PowerSharp.Provenance.Jumbf.JumbfBox! child) -> bool
+PowerSharp.Provenance.Jumbf.JumbfBox.TryGetChildByLabel(string! label, out PowerSharp.Provenance.Jumbf.JumbfBox! child) -> bool
+PowerSharp.Provenance.Jumbf.JumbfBox.Type.get -> uint
+PowerSharp.Provenance.Jumbf.JumbfBoxTypes
+PowerSharp.Provenance.Jumbf.JumbfContentTypes
+PowerSharp.Provenance.Jumbf.JumbfDescription
+PowerSharp.Provenance.Jumbf.JumbfDescription.HasSha256.get -> bool
+PowerSharp.Provenance.Jumbf.JumbfDescription.Id.get -> uint?
+PowerSharp.Provenance.Jumbf.JumbfDescription.JumbfDescription(System.Guid typeUuid, string? label = null, bool requestable = false, uint? id = null, System.ReadOnlySpan<byte> sha256 = default(System.ReadOnlySpan<byte>), PowerSharp.Provenance.Jumbf.JumbfBox? privateBox = null) -> void
+PowerSharp.Provenance.Jumbf.JumbfDescription.Label.get -> string?
+PowerSharp.Provenance.Jumbf.JumbfDescription.PrivateBox.get -> PowerSharp.Provenance.Jumbf.JumbfBox?
+PowerSharp.Provenance.Jumbf.JumbfDescription.Requestable.get -> bool
+PowerSharp.Provenance.Jumbf.JumbfDescription.Sha256.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Provenance.Jumbf.JumbfDescription.Toggles.get -> byte
+PowerSharp.Provenance.Jumbf.JumbfDescription.TypeUuid.get -> System.Guid
+PowerSharp.Provenance.Jumbf.JumbfEmbeddedFile
+PowerSharp.Provenance.Jumbf.JumbfEmbeddedFile.Data.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Provenance.Jumbf.JumbfEmbeddedFile.FileName.get -> string?
+PowerSharp.Provenance.Jumbf.JumbfEmbeddedFile.IsExternal.get -> bool
+PowerSharp.Provenance.Jumbf.JumbfEmbeddedFile.JumbfEmbeddedFile(string! mediaType, System.ReadOnlyMemory<byte> data, string? fileName = null, bool isExternal = false) -> void
+PowerSharp.Provenance.Jumbf.JumbfEmbeddedFile.MediaType.get -> string!
+PowerSharp.Provenance.Jumbf.JumbfEmbeddedFile.ToBox(string? label = null) -> PowerSharp.Provenance.Jumbf.JumbfBox!
+PowerSharp.Provenance.Jumbf.JumbfReader
+PowerSharp.Provenance.Jumbf.JumbfReaderOptions
+PowerSharp.Provenance.Jumbf.JumbfReaderOptions.JumbfReaderOptions() -> void
+PowerSharp.Provenance.Jumbf.JumbfReaderOptions.MaxBoxCount.get -> int
+PowerSharp.Provenance.Jumbf.JumbfReaderOptions.MaxBoxCount.init -> void
+PowerSharp.Provenance.Jumbf.JumbfReaderOptions.MaxNestingDepth.get -> int
+PowerSharp.Provenance.Jumbf.JumbfReaderOptions.MaxNestingDepth.init -> void
+PowerSharp.Provenance.Jumbf.JumbfReaderOptions.MaxSize.get -> int
+PowerSharp.Provenance.Jumbf.JumbfReaderOptions.MaxSize.init -> void
+PowerSharp.Provenance.Jumbf.JumbfWriter
+const PowerSharp.Provenance.Cbor.CborDecodeOptions.DefaultMaxDepth = 32 -> int
+const PowerSharp.Provenance.Cbor.CborDecodeOptions.DefaultMaxItems = 1000000 -> int
+const PowerSharp.Provenance.Cbor.CborDecodeOptions.DefaultMaxSize = 16777216 -> int
+const PowerSharp.Provenance.Cbor.CborDecodeOptions.HardMaxDepth = 64 -> int
+const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.BinaryData = 1651795042 -> uint
+const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.Cbor = 1650811762 -> uint
+const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.Description = 1785950564 -> uint
+const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.EmbeddedFileDescription = 1650746466 -> uint
+const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.Json = 1786606446 -> uint
+const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.Padding = 1718773093 -> uint
+const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.Private = 1886154103 -> uint
+const PowerSharp.Provenance.Jumbf.JumbfBoxTypes.Superbox = 1786476898 -> uint
+const PowerSharp.Provenance.Jumbf.JumbfDescription.Sha256Length = 32 -> int
+const PowerSharp.Provenance.Jumbf.JumbfReaderOptions.DefaultMaxBoxCount = 1000000 -> int
+const PowerSharp.Provenance.Jumbf.JumbfReaderOptions.DefaultMaxNestingDepth = 32 -> int
+const PowerSharp.Provenance.Jumbf.JumbfReaderOptions.DefaultMaxSize = 16777216 -> int
+const PowerSharp.Provenance.Jumbf.JumbfReaderOptions.HardMaxNestingDepth = 256 -> int
+const PowerSharp.Provenance.Jumbf.JumbfWriter.MaxNestingDepth = 64 -> int
+override PowerSharp.Provenance.Cbor.CborValue.ToString() -> string!
+override PowerSharp.Provenance.Jumbf.JumbfBox.ToString() -> string!
+override PowerSharp.Provenance.Jumbf.JumbfDescription.ToString() -> string!
+static PowerSharp.Provenance.Cbor.CborCodec.Decode(System.ReadOnlyMemory<byte> data, PowerSharp.Provenance.Cbor.CborDecodeOptions? options = null) -> PowerSharp.Provenance.Cbor.CborValue!
+static PowerSharp.Provenance.Cbor.CborCodec.Encode(PowerSharp.Provenance.Cbor.CborValue! value) -> byte[]!
+static PowerSharp.Provenance.Cbor.CborCodec.TryDecode(System.ReadOnlyMemory<byte> data, PowerSharp.Provenance.Cbor.CborDecodeOptions? options, out PowerSharp.Provenance.Cbor.CborValue? value, out string? error) -> bool
+static PowerSharp.Provenance.Cbor.CborDecodeOptions.Default.get -> PowerSharp.Provenance.Cbor.CborDecodeOptions!
+static PowerSharp.Provenance.Cbor.CborValue.CreateArray(System.Collections.Generic.IEnumerable<PowerSharp.Provenance.Cbor.CborValue!>! items) -> PowerSharp.Provenance.Cbor.CborValue!
+static PowerSharp.Provenance.Cbor.CborValue.CreateMap(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<PowerSharp.Provenance.Cbor.CborValue!, PowerSharp.Provenance.Cbor.CborValue!>>! entries) -> PowerSharp.Provenance.Cbor.CborValue!
+static PowerSharp.Provenance.Cbor.CborValue.CreateTag(ulong tagNumber, PowerSharp.Provenance.Cbor.CborValue! content) -> PowerSharp.Provenance.Cbor.CborValue!
+static PowerSharp.Provenance.Cbor.CborValue.CreateTextMap(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, PowerSharp.Provenance.Cbor.CborValue!>>! entries) -> PowerSharp.Provenance.Cbor.CborValue!
+static PowerSharp.Provenance.Cbor.CborValue.FromBoolean(bool value) -> PowerSharp.Provenance.Cbor.CborValue!
+static PowerSharp.Provenance.Cbor.CborValue.FromByteString(System.ReadOnlyMemory<byte> value) -> PowerSharp.Provenance.Cbor.CborValue!
+static PowerSharp.Provenance.Cbor.CborValue.FromFloat(double value) -> PowerSharp.Provenance.Cbor.CborValue!
+static PowerSharp.Provenance.Cbor.CborValue.FromInteger(long value) -> PowerSharp.Provenance.Cbor.CborValue!
+static PowerSharp.Provenance.Cbor.CborValue.FromText(string! value) -> PowerSharp.Provenance.Cbor.CborValue!
+static PowerSharp.Provenance.Cbor.CborValue.Null.get -> PowerSharp.Provenance.Cbor.CborValue!
+static PowerSharp.Provenance.Cbor.CborValue.Undefined.get -> PowerSharp.Provenance.Cbor.CborValue!
+static PowerSharp.Provenance.Jumbf.JumbfBox.CreateCbor(System.ReadOnlyMemory<byte> cbor) -> PowerSharp.Provenance.Jumbf.JumbfBox!
+static PowerSharp.Provenance.Jumbf.JumbfBox.CreateCborSuperbox(string! label, System.ReadOnlyMemory<byte> cbor) -> PowerSharp.Provenance.Jumbf.JumbfBox!
+static PowerSharp.Provenance.Jumbf.JumbfBox.CreateContent(uint type, System.ReadOnlyMemory<byte> payload) -> PowerSharp.Provenance.Jumbf.JumbfBox!
+static PowerSharp.Provenance.Jumbf.JumbfBox.CreateJson(System.ReadOnlyMemory<byte> utf8Json) -> PowerSharp.Provenance.Jumbf.JumbfBox!
+static PowerSharp.Provenance.Jumbf.JumbfBox.CreateJsonSuperbox(string! label, System.ReadOnlyMemory<byte> utf8Json) -> PowerSharp.Provenance.Jumbf.JumbfBox!
+static PowerSharp.Provenance.Jumbf.JumbfBox.CreateSuperbox(PowerSharp.Provenance.Jumbf.JumbfDescription! description, System.Collections.Generic.IEnumerable<PowerSharp.Provenance.Jumbf.JumbfBox!>? children = null) -> PowerSharp.Provenance.Jumbf.JumbfBox!
+static PowerSharp.Provenance.Jumbf.JumbfBoxTypes.FromString(string! code) -> uint
+static PowerSharp.Provenance.Jumbf.JumbfBoxTypes.ToText(uint type) -> string!
+static PowerSharp.Provenance.Jumbf.JumbfEmbeddedFile.TryParse(PowerSharp.Provenance.Jumbf.JumbfBox! box, out PowerSharp.Provenance.Jumbf.JumbfEmbeddedFile? file) -> bool
+static PowerSharp.Provenance.Jumbf.JumbfReader.Read(System.ReadOnlyMemory<byte> data, PowerSharp.Provenance.Jumbf.JumbfReaderOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Provenance.Jumbf.JumbfBox!>!
+static PowerSharp.Provenance.Jumbf.JumbfReader.ReadSingle(System.ReadOnlyMemory<byte> data, PowerSharp.Provenance.Jumbf.JumbfReaderOptions? options = null) -> PowerSharp.Provenance.Jumbf.JumbfBox!
+static PowerSharp.Provenance.Jumbf.JumbfReader.TryRead(System.ReadOnlyMemory<byte> data, PowerSharp.Provenance.Jumbf.JumbfReaderOptions? options, out System.Collections.Generic.IReadOnlyList<PowerSharp.Provenance.Jumbf.JumbfBox!>! boxes, out string? error) -> bool
+static PowerSharp.Provenance.Jumbf.JumbfWriter.GetEncodedLength(PowerSharp.Provenance.Jumbf.JumbfBox! box, bool forceExtendedLengths = false) -> long
+static PowerSharp.Provenance.Jumbf.JumbfWriter.Write(PowerSharp.Provenance.Jumbf.JumbfBox! box, bool forceExtendedLengths = false) -> byte[]!
+static PowerSharp.Provenance.Jumbf.JumbfReaderOptions.Default.get -> PowerSharp.Provenance.Jumbf.JumbfReaderOptions!
+static readonly PowerSharp.Provenance.Jumbf.JumbfContentTypes.Cbor -> System.Guid
+static readonly PowerSharp.Provenance.Jumbf.JumbfContentTypes.EmbeddedFile -> System.Guid
+static readonly PowerSharp.Provenance.Jumbf.JumbfContentTypes.Json -> System.Guid

@@ -1472,7 +1472,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.22.01 — JUMBF boxes
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-160
@@ -1482,7 +1482,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.22.02 — CBOR encoding
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-160

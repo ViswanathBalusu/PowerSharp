@@ -2,10 +2,20 @@
 
   <PropertyGroup>
     <Description>C2PA manifest creation, signing, embedding and verification for PowerSharp.</Description>
+    <PackageTags>powersharp;c2pa;provenance;content-credentials;signing</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\PowerSharp\PowerSharp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- CBOR for claims, assertions and COSE (decision D-016, spec 02 section 2). -->
+    <PackageReference Include="System.Formats.Cbor" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.Provenance.Tests" />
   </ItemGroup>
 
 </Project>
