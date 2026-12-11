@@ -999,7 +999,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.13.01 — Sweep-line edge intersection
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T03.03.05
 - Spec: FR-DLS-100

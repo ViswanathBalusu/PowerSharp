@@ -485,6 +485,15 @@ PowerSharp.Graphics.Paths.FlatSubpath.IsClosed.init -> void
 PowerSharp.Graphics.Paths.FlatSubpath.Start.get -> int
 PowerSharp.Graphics.Paths.FlatSubpath.Start.init -> void
 PowerSharp.Graphics.Paths.Flattener
+PowerSharp.Graphics.Paths.GridPoint
+PowerSharp.Graphics.Paths.GridPoint.Deconstruct(out int X, out int Y) -> void
+PowerSharp.Graphics.Paths.GridPoint.Equals(PowerSharp.Graphics.Paths.GridPoint other) -> bool
+PowerSharp.Graphics.Paths.GridPoint.GridPoint() -> void
+PowerSharp.Graphics.Paths.GridPoint.GridPoint(int X, int Y) -> void
+PowerSharp.Graphics.Paths.GridPoint.X.get -> int
+PowerSharp.Graphics.Paths.GridPoint.X.init -> void
+PowerSharp.Graphics.Paths.GridPoint.Y.get -> int
+PowerSharp.Graphics.Paths.GridPoint.Y.init -> void
 PowerSharp.Graphics.Paths.Hairline
 PowerSharp.Graphics.Paths.HitTester
 PowerSharp.Graphics.Paths.Path
@@ -553,6 +562,21 @@ PowerSharp.Graphics.Paths.SubpathEnumerator.Current.get -> PowerSharp.Graphics.P
 PowerSharp.Graphics.Paths.SubpathEnumerator.GetEnumerator() -> PowerSharp.Graphics.Paths.SubpathEnumerator
 PowerSharp.Graphics.Paths.SubpathEnumerator.MoveNext() -> bool
 PowerSharp.Graphics.Paths.SubpathEnumerator.SubpathEnumerator() -> void
+PowerSharp.Graphics.Paths.SweepEdge
+PowerSharp.Graphics.Paths.SweepEdge.Deconstruct(out PowerSharp.Graphics.Paths.GridPoint From, out PowerSharp.Graphics.Paths.GridPoint To, out int WindingLeft, out int WindingRight) -> void
+PowerSharp.Graphics.Paths.SweepEdge.Equals(PowerSharp.Graphics.Paths.SweepEdge other) -> bool
+PowerSharp.Graphics.Paths.SweepEdge.From.get -> PowerSharp.Graphics.Paths.GridPoint
+PowerSharp.Graphics.Paths.SweepEdge.From.init -> void
+PowerSharp.Graphics.Paths.SweepEdge.SweepEdge() -> void
+PowerSharp.Graphics.Paths.SweepEdge.SweepEdge(PowerSharp.Graphics.Paths.GridPoint From, PowerSharp.Graphics.Paths.GridPoint To, int WindingLeft, int WindingRight) -> void
+PowerSharp.Graphics.Paths.SweepEdge.To.get -> PowerSharp.Graphics.Paths.GridPoint
+PowerSharp.Graphics.Paths.SweepEdge.To.init -> void
+PowerSharp.Graphics.Paths.SweepEdge.Weight.get -> int
+PowerSharp.Graphics.Paths.SweepEdge.WindingLeft.get -> int
+PowerSharp.Graphics.Paths.SweepEdge.WindingLeft.init -> void
+PowerSharp.Graphics.Paths.SweepEdge.WindingRight.get -> int
+PowerSharp.Graphics.Paths.SweepEdge.WindingRight.init -> void
+PowerSharp.Graphics.Paths.SweepLine
 PowerSharp.Graphics.PremultipliedColorF
 PowerSharp.Graphics.PremultipliedColorF.A.get -> float
 PowerSharp.Graphics.PremultipliedColorF.A.init -> void
@@ -792,6 +816,7 @@ const PowerSharp.Graphics.Paths.Flattener.DefaultTolerance = 0.1 -> float
 const PowerSharp.Graphics.Paths.Flattener.MaxSegmentsPerCurve = 4096 -> int
 const PowerSharp.Graphics.Paths.Hairline.DeviceWidth = 1 -> float
 const PowerSharp.Graphics.Paths.StrokeStyle.DefaultMiterLimit = 10 -> float
+const PowerSharp.Graphics.Paths.SweepLine.MaxGridCoordinate = 536870912 -> int
 const PowerSharp.Graphics.Text.FontFaceIdentity.BoldWeight = 700 -> int
 const PowerSharp.Graphics.Text.FontFaceIdentity.ContentHashLength = 32 -> int
 const PowerSharp.Graphics.Text.FontFaceIdentity.MaxWeight = 1000 -> int
@@ -910,12 +935,14 @@ override PowerSharp.Graphics.Paints.SolidPaint.Kind.get -> PowerSharp.Graphics.P
 override PowerSharp.Graphics.Paints.SolidPaint.ToString() -> string!
 override PowerSharp.Graphics.Paths.DashRun.GetHashCode() -> int
 override PowerSharp.Graphics.Paths.FlatSubpath.GetHashCode() -> int
+override PowerSharp.Graphics.Paths.GridPoint.GetHashCode() -> int
 override PowerSharp.Graphics.Paths.Path.Equals(object? obj) -> bool
 override PowerSharp.Graphics.Paths.Path.GetHashCode() -> int
 override PowerSharp.Graphics.Paths.Path.ToString() -> string!
 override PowerSharp.Graphics.Paths.StrokeStyle.Equals(object? obj) -> bool
 override PowerSharp.Graphics.Paths.StrokeStyle.GetHashCode() -> int
 override PowerSharp.Graphics.Paths.StrokeStyle.ToString() -> string!
+override PowerSharp.Graphics.Paths.SweepEdge.GetHashCode() -> int
 override PowerSharp.Graphics.PremultipliedColorF.GetHashCode() -> int
 override PowerSharp.Graphics.Resources.GlyphRunId.GetHashCode() -> int
 override PowerSharp.Graphics.Resources.ImageId.GetHashCode() -> int
@@ -1054,6 +1081,8 @@ static PowerSharp.Graphics.Paths.Flattener.FlattenCubic(System.Numerics.Vector2 
 static PowerSharp.Graphics.Paths.Flattener.FlattenQuadratic(System.Numerics.Vector2 p0, System.Numerics.Vector2 p1, System.Numerics.Vector2 p2, float tolerance, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points) -> int
 static PowerSharp.Graphics.Paths.Flattener.QuadraticSegmentCount(System.Numerics.Vector2 p0, System.Numerics.Vector2 p1, System.Numerics.Vector2 p2, float tolerance) -> int
 static PowerSharp.Graphics.Paths.Flattener.UserSpaceTolerance(System.Numerics.Matrix3x2 transform, float targetTolerance) -> float
+static PowerSharp.Graphics.Paths.GridPoint.operator !=(PowerSharp.Graphics.Paths.GridPoint left, PowerSharp.Graphics.Paths.GridPoint right) -> bool
+static PowerSharp.Graphics.Paths.GridPoint.operator ==(PowerSharp.Graphics.Paths.GridPoint left, PowerSharp.Graphics.Paths.GridPoint right) -> bool
 static PowerSharp.Graphics.Paths.Hairline.IsHairline(PowerSharp.Graphics.Paths.StrokeStyle! style) -> bool
 static PowerSharp.Graphics.Paths.Hairline.UserSpaceWidth(System.Numerics.Matrix3x2 transform) -> float
 static PowerSharp.Graphics.Paths.HitTester.ContainsPoint(PowerSharp.Graphics.Paths.Path! path, System.Numerics.Vector2 point, PowerSharp.Graphics.Paths.FillRule fillRule, float tolerance) -> bool
@@ -1073,6 +1102,11 @@ static PowerSharp.Graphics.Paths.Stroker.Stroke(PowerSharp.Graphics.Paths.Path! 
 static PowerSharp.Graphics.Paths.Stroker.Stroke(PowerSharp.Graphics.Paths.Path! path, PowerSharp.Graphics.Paths.StrokeStyle! style, float tolerance) -> PowerSharp.Graphics.Paths.Path!
 static PowerSharp.Graphics.Paths.Stroker.StrokeDashes(System.ReadOnlySpan<System.Numerics.Vector2> dashPoints, System.ReadOnlySpan<PowerSharp.Graphics.Paths.DashRun> dashes, PowerSharp.Graphics.Paths.StrokeStyle! style, System.Numerics.Matrix3x2 transform, float tolerance, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points, System.Buffers.IBufferWriter<PowerSharp.Graphics.Paths.FlatSubpath>! contours) -> void
 static PowerSharp.Graphics.Paths.Stroker.StrokePolylines(System.ReadOnlySpan<System.Numerics.Vector2> flatPoints, System.ReadOnlySpan<PowerSharp.Graphics.Paths.FlatSubpath> subpaths, PowerSharp.Graphics.Paths.StrokeStyle! style, System.Numerics.Matrix3x2 transform, float tolerance, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points, System.Buffers.IBufferWriter<PowerSharp.Graphics.Paths.FlatSubpath>! contours) -> void
+static PowerSharp.Graphics.Paths.SweepEdge.operator !=(PowerSharp.Graphics.Paths.SweepEdge left, PowerSharp.Graphics.Paths.SweepEdge right) -> bool
+static PowerSharp.Graphics.Paths.SweepEdge.operator ==(PowerSharp.Graphics.Paths.SweepEdge left, PowerSharp.Graphics.Paths.SweepEdge right) -> bool
+static PowerSharp.Graphics.Paths.SweepLine.Snap(System.Numerics.Vector2 point, float gridStep) -> PowerSharp.Graphics.Paths.GridPoint
+static PowerSharp.Graphics.Paths.SweepLine.Split(System.ReadOnlySpan<System.Numerics.Vector2> points, System.ReadOnlySpan<PowerSharp.Graphics.Paths.FlatSubpath> subpaths, float gridStep, System.Buffers.IBufferWriter<PowerSharp.Graphics.Paths.SweepEdge>! edges) -> void
+static PowerSharp.Graphics.Paths.SweepLine.ToPoint(PowerSharp.Graphics.Paths.GridPoint point, float gridStep) -> System.Numerics.Vector2
 static PowerSharp.Graphics.PremultipliedColorF.operator !=(PowerSharp.Graphics.PremultipliedColorF left, PowerSharp.Graphics.PremultipliedColorF right) -> bool
 static PowerSharp.Graphics.PremultipliedColorF.operator ==(PowerSharp.Graphics.PremultipliedColorF left, PowerSharp.Graphics.PremultipliedColorF right) -> bool
 static PowerSharp.Graphics.Resources.GlyphRunId.operator !=(PowerSharp.Graphics.Resources.GlyphRunId left, PowerSharp.Graphics.Resources.GlyphRunId right) -> bool
@@ -1154,6 +1188,10 @@ virtual PowerSharp.Graphics.Effects.Effect.PrintMembers(System.Text.StringBuilde
 ~override PowerSharp.Graphics.Paths.DashRun.ToString() -> string
 ~override PowerSharp.Graphics.Paths.FlatSubpath.Equals(object obj) -> bool
 ~override PowerSharp.Graphics.Paths.FlatSubpath.ToString() -> string
+~override PowerSharp.Graphics.Paths.GridPoint.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Paths.GridPoint.ToString() -> string
+~override PowerSharp.Graphics.Paths.SweepEdge.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Paths.SweepEdge.ToString() -> string
 ~override PowerSharp.Graphics.PremultipliedColorF.Equals(object obj) -> bool
 ~override PowerSharp.Graphics.PremultipliedColorF.ToString() -> string
 ~override PowerSharp.Graphics.Resources.GlyphRunId.Equals(object obj) -> bool
