@@ -19,7 +19,10 @@ namespace PowerSharp;
 /// runs <see cref="SlideShowRange.All"/> slides. <see cref="ShowScrollbar"/> applies to <see cref="SlideShowMode.Browsed"/> and
 /// <see cref="KioskRestart"/> to <see cref="SlideShowMode.Kiosk"/>; the other mode's setting is kept, but not written.
 /// </para>
-/// <para>The range that starts a custom show is added with the custom shows (T07.08.04).</para>
+/// <para>
+/// The range may run a custom show of the presentation (<see cref="SlideShowRange.FromCustomShow"/>). Removing that show from
+/// <see cref="Presentation.CustomShows"/> resets the range to <see cref="SlideShowRange.All"/> (FR-DOM-263).
+/// </para>
 /// </remarks>
 public sealed class SlideShowSettings : ModelNode
 {
@@ -159,10 +162,21 @@ public sealed class SlideShowSettings : ModelNode
     }
 
     /// <summary>Gets or sets the slides the show runs; <see cref="SlideShowRange.All"/> unless the file declares a range.</summary>
+    /// <exception cref="ArgumentException">The value runs a custom show that is not a custom show of the presentation (FR-DOM-261), for example one that was removed. Nothing changes.</exception>
     public SlideShowRange Range
     {
         get => _range;
-        set => ModelProperty.Set(this, ref _range, value);
+        set
+        {
+            if (value.Show is { } show && !ReferenceEquals(show.Presentation, Presentation))
+            {
+                throw new ArgumentException(
+                    "The range runs the " + show.DiagnosticName + ", which is not a custom show of this presentation (FR-DOM-261).",
+                    nameof(value));
+            }
+
+            ModelProperty.Set(this, ref _range, value);
+        }
     }
 
     /// <summary>Gets <see cref="ShowScrollbar"/>, or <see langword="true"/> when it is undeclared.</summary>

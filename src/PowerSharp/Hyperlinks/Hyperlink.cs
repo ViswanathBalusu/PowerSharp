@@ -30,9 +30,11 @@ namespace PowerSharp;
 /// target by reference and a sound by content.
 /// </para>
 /// <para>
-/// Not yet here, with their owners: parsing and formatting of the <c>action</c> attribute (T07.07.02), the validity test of
-/// URLs and <c>Classify</c> (T07.07.03), the custom-show target (public <c>ToCustomShow</c> and <c>TargetCustomShow</c> with
-/// <c>CustomShow</c>, T07.08.04) and the PPTX mapping (T07.07.05). The agent operation is T07.20.06 and the lint rule PSL0710
+/// <see cref="IsValidUri"/> and <see cref="Classify"/> (FR-DOM-223, FR-DOM-229) use <c>HyperlinkUrl</c>; the parser and
+/// formatter of the <c>action</c> attribute is <c>PpActionUri</c> (T07.07.02).
+/// </para>
+/// <para>
+/// Not yet here, with their owners: the PPTX mapping (T07.07.05). The agent operation is T07.20.06 and the lint rule PSL0710
 /// is T07.21.03.
 /// </para>
 /// </remarks>
@@ -63,6 +65,9 @@ public sealed record Hyperlink
 
     /// <summary>Gets the slide a <see cref="HyperlinkActionType.Slide"/> link jumps to, or <see langword="null"/> for other actions.</summary>
     public Slide? TargetSlide { get; private init; }
+
+    /// <summary>Gets the custom show a <see cref="HyperlinkActionType.CustomShow"/> link starts, or <see langword="null"/> for other actions.</summary>
+    public CustomShow? TargetCustomShow => CustomShowTarget as CustomShow;
 
     /// <summary>
     /// Gets a value indicating whether a <see cref="HyperlinkActionType.CustomShow"/> link returns to the slide it started
@@ -163,7 +168,7 @@ public sealed record Hyperlink
     public static Hyperlink ToUrl(string url, bool allowUnsafeScheme = false)
     {
         ArgumentException.ThrowIfNullOrEmpty(url);
-        if (!allowUnsafeScheme && HasUnsafeScheme(url))
+        if (!allowUnsafeScheme && HyperlinkUrl.HasUnsafeScheme(url))
         {
             throw new ArgumentException(
                 "The URL has the scheme javascript, vbscript or data, which hyperlinks refuse by default (FR-DOM-228). Pass allowUnsafeScheme to keep it.",
@@ -242,12 +247,68 @@ public sealed record Hyperlink
         return new Hyperlink(HyperlinkActionType.OleVerb) { OleVerb = verb };
     }
 
-    /// <summary>The target of a custom-show link; the public <c>TargetCustomShow</c> of <c>CustomShow</c> type follows with T07.08.04.</summary>
+    /// <summary>
+    /// Gets a value indicating whether the link is anything but a <see cref="HyperlinkActionType.Url"/> link whose string fails
+    /// the URI-reference grammar of RFC 3986 (FR-DOM-223). The string of such a link is kept exactly as given; PPTX stores it in
+    /// <c>invalidUrl</c>. It is <see langword="true"/> for every other action.
+    /// </summary>
+    public bool IsValidUri => ActionType != HyperlinkActionType.Url || HyperlinkUrl.IsValidUri(Url);
+
+    /// <summary>
+    /// Says what following the link would reach, so that callers and the security scan can filter links without parsing URIs
+    /// themselves (FR-DOM-229). Nothing is followed. Slide jumps, custom shows, media, OLE verbs and no action are
+    /// <see cref="HyperlinkRisk.Internal"/>; <see cref="HyperlinkActionType.OpenFile"/> and
+    /// <see cref="HyperlinkActionType.OpenPresentation"/> are <see cref="HyperlinkRisk.ExternalFile"/>, or
+    /// <see cref="HyperlinkRisk.UnsafeScheme"/> when their path has an unsafe scheme; a URL is classified by its scheme
+    /// (<c>javascript</c>, <c>vbscript</c> and <c>data</c> are <see cref="HyperlinkRisk.UnsafeScheme"/>; <c>file</c>, drive
+    /// and UNC paths and relative references <see cref="HyperlinkRisk.ExternalFile"/>; a reference to a fragment of the same
+    /// document <see cref="HyperlinkRisk.Internal"/>; anything else <see cref="HyperlinkRisk.ExternalWeb"/>). A link of an
+    /// unknown action is classified by its raw target and is <see cref="HyperlinkRisk.Internal"/> without one.
+    /// </summary>
+    /// <returns>The risk class.</returns>
+    public HyperlinkRisk Classify()
+    {
+        switch (ActionType)
+        {
+            case HyperlinkActionType.Url:
+                return HyperlinkUrl.Classify(Url);
+            case HyperlinkActionType.OpenFile:
+            case HyperlinkActionType.OpenPresentation:
+                return HyperlinkUrl.HasUnsafeScheme(Path) ? HyperlinkRisk.UnsafeScheme : HyperlinkRisk.ExternalFile;
+            case HyperlinkActionType.Program:
+                return HyperlinkRisk.Program;
+            case HyperlinkActionType.Macro:
+                return HyperlinkRisk.Macro;
+            case HyperlinkActionType.Unknown:
+                if (HyperlinkUrl.HasUnsafeScheme(RawAction) || HyperlinkUrl.HasUnsafeScheme(RawTarget))
+                {
+                    return HyperlinkRisk.UnsafeScheme;
+                }
+
+                return RawTarget is null ? HyperlinkRisk.Internal : HyperlinkUrl.Classify(RawTarget);
+            default:
+                return HyperlinkRisk.Internal;
+        }
+    }
+
+    /// <summary>The target of a custom-show link as a node; <see cref="TargetCustomShow"/> is the public view of it.</summary>
     internal ModelNode? CustomShowTarget { get; private init; }
 
     /// <summary>
-    /// Creates a link that starts a custom show. Internal until <c>CustomShow</c> exists (T07.08.04), which adds the public
-    /// overload of this name over it.
+    /// Creates a link that starts <paramref name="show"/>. When the show is removed from the presentation, the link becomes
+    /// <see cref="None"/> (FR-DOM-225, FR-DOM-263).
+    /// </summary>
+    /// <param name="show">The custom show; it must belong to the presentation of the shape that holds the link.</param>
+    /// <param name="returnAfter">Whether the show returns to the slide it started from when the custom show ends.</param>
+    /// <returns>The link.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="show"/> is <see langword="null"/>.</exception>
+    public static Hyperlink ToCustomShow(CustomShow show, bool returnAfter)
+    {
+        return ToCustomShow((ModelNode)show, returnAfter);
+    }
+
+    /// <summary>
+    /// Creates a link that starts a custom show from its node; the public overload over <see cref="CustomShow"/> calls it.
     /// </summary>
     /// <param name="show">The custom show node, which belongs to the presentation of the shape that holds the link.</param>
     /// <param name="returnAfter">Whether the show returns to the starting slide when the custom show ends.</param>
@@ -269,57 +330,5 @@ public sealed record Hyperlink
     internal static Hyperlink Unknown(string? rawAction, string? rawTarget)
     {
         return new Hyperlink(HyperlinkActionType.Unknown) { RawAction = rawAction, RawTarget = rawTarget };
-    }
-
-    // Whether the scheme of the string is javascript, vbscript or data. The scheme is read the way applications read it:
-    // control characters and spaces before it are skipped and tabs and line breaks inside it are ignored, so that
-    // "\tjava\nscript:" is found as well as "JavaScript:". A string without a valid scheme, such as a relative reference or a
-    // Windows path, is not unsafe. T07.07.03 moves URL handling into HyperlinkUrl and keeps this rule.
-    private static bool HasUnsafeScheme(string url)
-    {
-        int i = 0;
-        while (i < url.Length && url[i] <= ' ')
-        {
-            i++;
-        }
-
-        if (i >= url.Length || !char.IsAsciiLetter(url[i]))
-        {
-            return false;
-        }
-
-        // The longest unsafe scheme, vbscript or javascript, has 10 letters; a longer scheme cannot be one of them.
-        Span<char> scheme = stackalloc char[10];
-        int length = 0;
-        for (; i < url.Length; i++)
-        {
-            char c = url[i];
-            if (c == ':')
-            {
-                break;
-            }
-
-            if (c is '\t' or '\r' or '\n')
-            {
-                continue;
-            }
-
-            if (!(char.IsAsciiLetterOrDigit(c) || c is '+' or '-' or '.') || length == scheme.Length)
-            {
-                return false;
-            }
-
-            scheme[length++] = c;
-        }
-
-        if (i >= url.Length)
-        {
-            return false;
-        }
-
-        ReadOnlySpan<char> text = scheme[..length];
-        return text.Equals("javascript", StringComparison.OrdinalIgnoreCase)
-            || text.Equals("vbscript", StringComparison.OrdinalIgnoreCase)
-            || text.Equals("data", StringComparison.OrdinalIgnoreCase);
     }
 }

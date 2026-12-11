@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 
 namespace PowerSharp;
@@ -23,8 +24,8 @@ namespace PowerSharp;
 /// section 8.3, FR-DOM-189).
 /// </para>
 /// <para>
-/// The comments of an author (FR-DOM-160) are added with the comment model of T07.04.02, which makes the public
-/// <c>Comments</c> list of this type and implements the internal hook that removing an author uses (FR-DOM-162).
+/// The comments of an author (FR-DOM-160) are created with <see cref="SlideCommentCollection.Add"/>; each registers with its
+/// author, appears in <see cref="Comments"/> and implements the internal hook that removing an author uses (FR-DOM-162).
 /// </para>
 /// </remarks>
 public sealed class CommentAuthor : ModelNode
@@ -33,6 +34,7 @@ public sealed class CommentAuthor : ModelNode
     internal const string DefaultProviderId = "None";
 
     private readonly List<IAuthoredComment> _comments = [];
+    private readonly CommentList _commentList;
     private string _name;
     private string _initials;
     private string? _userId;
@@ -53,6 +55,7 @@ public sealed class CommentAuthor : ModelNode
         _initials = initials;
         _legacyId = legacyId;
         _modernId = modernId;
+        _commentList = new CommentList(_comments);
     }
 
     /// <summary>Gets or sets the display name of the author (<c>p:cmAuthor@name</c>, <c>p188:author@name</c>). Never <see langword="null"/>.</summary>
@@ -154,6 +157,13 @@ public sealed class CommentAuthor : ModelNode
             SetColorIndex(value);
         }
     }
+
+    /// <summary>
+    /// Gets the comments this author wrote, top-level comments and replies, in the order they were created (FR-DOM-160). A live
+    /// view: removing a comment, or its slide's comments, takes it out. Comments of a slide that was removed from the
+    /// presentation but not discarded are still listed.
+    /// </summary>
+    public IReadOnlyList<Comment> Comments => _commentList;
 
     /// <inheritdoc/>
     internal override string DiagnosticName => "comment author '" + _name + "'";
@@ -258,6 +268,35 @@ public sealed class CommentAuthor : ModelNode
         {
             _comments.Clear();
             _removingComments = false;
+        }
+    }
+
+    // The read-only list behind Comments. Every registered item is a Comment: the comment model is the only implementer of
+    // IAuthoredComment that is ever registered with a real author.
+    private sealed class CommentList : IReadOnlyList<Comment>
+    {
+        private readonly List<IAuthoredComment> _items;
+
+        internal CommentList(List<IAuthoredComment> items)
+        {
+            _items = items;
+        }
+
+        public int Count => _items.Count;
+
+        public Comment this[int index] => (Comment)_items[index];
+
+        public IEnumerator<Comment> GetEnumerator()
+        {
+            foreach (IAuthoredComment item in _items)
+            {
+                yield return (Comment)item;
+            }
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
         }
     }
 }

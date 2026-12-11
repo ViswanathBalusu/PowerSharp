@@ -253,7 +253,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.04.02 — Comment model and slide comment collection
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T07.04.01
 - Spec: FR-DOM-163, FR-DOM-164, FR-DOM-173, FR-DOM-174
@@ -479,7 +479,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.07.02 — ppaction URI parser and formatter
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T07.07.01
 - Spec: FR-DOM-222, SR-DOM-081
@@ -489,7 +489,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.07.03 — URL handling and safety classification
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T07.07.01
 - Spec: FR-DOM-223, FR-DOM-228, FR-DOM-229
@@ -571,7 +571,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.08.04 — Custom shows
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T07.08.03
 - Spec: FR-DOM-262, FR-DOM-263

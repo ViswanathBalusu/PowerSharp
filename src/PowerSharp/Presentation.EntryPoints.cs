@@ -64,7 +64,9 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     {
         CreateOptions effective = options ?? new CreateOptions();
         effective.Validate();
-        return new Presentation(DeterministicIds.ForCreate(effective));
+        var presentation = new Presentation(DeterministicIds.ForCreate(effective));
+        presentation.ApplyCommentCreateOptions(effective);
+        return presentation;
     }
 
     // The overloads of Load, Inspect and Save with an optional options parameter are fixed by spec 01 section 5 and spec 07

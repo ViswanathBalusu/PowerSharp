@@ -1,11 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Threading;
+
 namespace PowerSharp;
 
 /// <summary>A slide of the presentation (<c>p:sld</c>, spec 07 section 4.2).</summary>
 /// <remarks>
 /// New slides take their IDs from the presentation's slide ID space (FR-DOM-021, T07.01.03). The slide-specific members of
-/// spec 07 section 3.4 are added by later tasks: the layout binding with <c>ApplyLayout</c> and <c>Reset</c> (T07.09.04), notes (T07.11.01), comments, section membership and
+/// spec 07 section 3.4 are added by later tasks: the layout binding with <c>ApplyLayout</c> and <c>Reset</c> (T07.09.04), notes (T07.11.01), section membership and
 /// header and footer (E07), the theme override (chapter 08) and the transition and timing (chapter 20).
 /// </remarks>
 public sealed class Slide : SlideBase
@@ -13,6 +15,10 @@ public sealed class Slide : SlideBase
     private bool _hidden;
     private bool _showMasterShapes = true;
     private bool _showMasterPlaceholderAnimations = true;
+
+    // Created on first use so that a slide without comments pays nothing. Published with a compare-and-swap so that concurrent
+    // readers of an unmodified presentation (FR-ARC-070) see one collection.
+    private SlideCommentCollection? _comments;
 
     /// <summary>Initializes a detached slide that belongs to <paramref name="presentation"/>.</summary>
     /// <param name="presentation">The presentation the slide is created for.</param>
@@ -122,6 +128,35 @@ public sealed class Slide : SlideBase
         }
     }
 
+    /// <summary>
+    /// Gets the top-level comments of the slide in file order (FR-DOM-164, FR-DOM-173). Never <see langword="null"/>; the slide owns
+    /// the collection for its whole life, and it is empty for a slide without comments.
+    /// </summary>
+    public SlideCommentCollection Comments
+    {
+        get
+        {
+            SlideCommentCollection? existing = Volatile.Read(ref _comments);
+            if (existing is not null)
+            {
+                return existing;
+            }
+
+            var created = new SlideCommentCollection(this);
+            return Interlocked.CompareExchange(ref _comments, created, null) ?? created;
+        }
+    }
+
+    /// <summary>Gets the comment collection if it was created, without creating it.</summary>
+    internal SlideCommentCollection? CommentsOrNull => Volatile.Read(ref _comments);
+
     /// <summary>Gets or sets the slide order this slide reads its position from; set by the slide collection and by tests.</summary>
     internal ISlidePositions? Positions { get; set; }
+
+    /// <inheritdoc/>
+    internal override int PreservedChildBase(object collection)
+    {
+        // The comments are stored in parts of their own, not among the children of p:sld, so they take no part in the anchors.
+        return collection is SlideCommentCollection ? -1 : base.PreservedChildBase(collection);
+    }
 }

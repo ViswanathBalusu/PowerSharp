@@ -50,9 +50,24 @@ PowerSharp.Animation.TimeValue.TimeValue() -> void
 PowerSharp.Animation.TimeValue.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 PowerSharp.Animation.TimeValue.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 PowerSharp.Animation.TimeValue.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+PowerSharp.Comment
+PowerSharp.Comment.Author.get -> PowerSharp.CommentAuthor!
+PowerSharp.Comment.Created.get -> System.DateTimeOffset?
+PowerSharp.Comment.Created.set -> void
+PowerSharp.Comment.Parent.get -> PowerSharp.Comment?
+PowerSharp.Comment.Position.get -> PowerSharp.Primitives.Geometry.Point2D?
+PowerSharp.Comment.Position.set -> void
+PowerSharp.Comment.RefNumber.get -> int
+PowerSharp.Comment.Remove() -> void
+PowerSharp.Comment.Replies.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Comment!>!
+PowerSharp.Comment.Slide.get -> PowerSharp.Slide?
+PowerSharp.Comment.Storage.get -> PowerSharp.CommentStorage
+PowerSharp.Comment.Text.get -> string!
+PowerSharp.Comment.Text.set -> void
 PowerSharp.CommentAuthor
 PowerSharp.CommentAuthor.ColorIndex.get -> int
 PowerSharp.CommentAuthor.ColorIndex.set -> void
+PowerSharp.CommentAuthor.Comments.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Comment!>!
 PowerSharp.CommentAuthor.Initials.get -> string!
 PowerSharp.CommentAuthor.Initials.set -> void
 PowerSharp.CommentAuthor.LegacyId.get -> uint?
@@ -69,6 +84,20 @@ PowerSharp.CommentAuthorCollection.Clear() -> void
 PowerSharp.CommentAuthorCollection.FindByName(string! name) -> PowerSharp.CommentAuthor?
 PowerSharp.CommentAuthorCollection.FindByNameAndInitials(string! name, string! initials) -> PowerSharp.CommentAuthor?
 PowerSharp.CommentAuthorCollection.Remove(PowerSharp.CommentAuthor! author) -> bool
+PowerSharp.CommentOptions
+PowerSharp.CommentOptions.<Clone>$() -> PowerSharp.CommentOptions!
+PowerSharp.CommentOptions.CommentOptions() -> void
+PowerSharp.CommentOptions.Created.get -> System.DateTimeOffset?
+PowerSharp.CommentOptions.Created.init -> void
+PowerSharp.CommentOptions.Equals(PowerSharp.CommentOptions? other) -> bool
+PowerSharp.CommentOptions.Position.get -> PowerSharp.Primitives.Geometry.Point2D?
+PowerSharp.CommentOptions.Position.init -> void
+PowerSharp.CommentOptions.Storage.get -> PowerSharp.CommentStorage?
+PowerSharp.CommentOptions.Storage.init -> void
+PowerSharp.CommentStorage
+PowerSharp.CommentStorage.AsLoaded = 0 -> PowerSharp.CommentStorage
+PowerSharp.CommentStorage.Legacy = 1 -> PowerSharp.CommentStorage
+PowerSharp.CommentStorage.Modern = 2 -> PowerSharp.CommentStorage
 PowerSharp.CommonSlideViewProperties
 PowerSharp.CommonSlideViewProperties.CommonSlideViewProperties() -> void
 PowerSharp.CommonSlideViewProperties.EffectiveShowGuides.get -> bool
@@ -100,6 +129,18 @@ PowerSharp.CreateOptions.IdSeed.get -> System.Guid?
 PowerSharp.CreateOptions.IdSeed.init -> void
 PowerSharp.CreateOptions.TimeProvider.get -> System.TimeProvider!
 PowerSharp.CreateOptions.TimeProvider.init -> void
+PowerSharp.CustomShow
+PowerSharp.CustomShow.Id.get -> uint
+PowerSharp.CustomShow.Name.get -> string!
+PowerSharp.CustomShow.Name.set -> void
+PowerSharp.CustomShow.SetSlides(System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>! slides) -> void
+PowerSharp.CustomShow.Slides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>!
+PowerSharp.CustomShowCollection
+PowerSharp.CustomShowCollection.Add(string! name, System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>! slides) -> PowerSharp.CustomShow!
+PowerSharp.CustomShowCollection.Clear() -> void
+PowerSharp.CustomShowCollection.FindById(uint id) -> PowerSharp.CustomShow?
+PowerSharp.CustomShowCollection.FindByName(string! name) -> PowerSharp.CustomShow?
+PowerSharp.CustomShowCollection.Remove(PowerSharp.CustomShow! show) -> bool
 PowerSharp.Diagnostics.CodeCatalog
 PowerSharp.Diagnostics.CodeInfo
 PowerSharp.Diagnostics.CodeInfo.<Clone>$() -> PowerSharp.Diagnostics.CodeInfo!
@@ -243,6 +284,7 @@ PowerSharp.HandoutMaster
 PowerSharp.Hyperlink
 PowerSharp.Hyperlink.<Clone>$() -> PowerSharp.Hyperlink!
 PowerSharp.Hyperlink.ActionType.get -> PowerSharp.HyperlinkActionType
+PowerSharp.Hyperlink.Classify() -> PowerSharp.HyperlinkRisk
 PowerSharp.Hyperlink.ColorSource.get -> PowerSharp.HyperlinkColorSource
 PowerSharp.Hyperlink.ColorSource.init -> void
 PowerSharp.Hyperlink.EndSounds.get -> bool
@@ -252,6 +294,7 @@ PowerSharp.Hyperlink.HighlightClick.get -> bool
 PowerSharp.Hyperlink.HighlightClick.init -> void
 PowerSharp.Hyperlink.History.get -> bool
 PowerSharp.Hyperlink.History.init -> void
+PowerSharp.Hyperlink.IsValidUri.get -> bool
 PowerSharp.Hyperlink.MacroName.get -> string?
 PowerSharp.Hyperlink.OleVerb.get -> int?
 PowerSharp.Hyperlink.Path.get -> string?
@@ -261,6 +304,7 @@ PowerSharp.Hyperlink.ReturnAfterCustomShow.get -> bool
 PowerSharp.Hyperlink.SlideIndexInTarget.get -> int?
 PowerSharp.Hyperlink.Sound.get -> PowerSharp.HyperlinkSound?
 PowerSharp.Hyperlink.Sound.init -> void
+PowerSharp.Hyperlink.TargetCustomShow.get -> PowerSharp.CustomShow?
 PowerSharp.Hyperlink.TargetFrame.get -> string?
 PowerSharp.Hyperlink.TargetFrame.init -> void
 PowerSharp.Hyperlink.TargetSlide.get -> PowerSharp.Slide?
@@ -288,6 +332,13 @@ PowerSharp.HyperlinkActionType.Url = 1 -> PowerSharp.HyperlinkActionType
 PowerSharp.HyperlinkColorSource
 PowerSharp.HyperlinkColorSource.Text = 1 -> PowerSharp.HyperlinkColorSource
 PowerSharp.HyperlinkColorSource.Theme = 0 -> PowerSharp.HyperlinkColorSource
+PowerSharp.HyperlinkRisk
+PowerSharp.HyperlinkRisk.ExternalFile = 2 -> PowerSharp.HyperlinkRisk
+PowerSharp.HyperlinkRisk.ExternalWeb = 1 -> PowerSharp.HyperlinkRisk
+PowerSharp.HyperlinkRisk.Internal = 0 -> PowerSharp.HyperlinkRisk
+PowerSharp.HyperlinkRisk.Macro = 4 -> PowerSharp.HyperlinkRisk
+PowerSharp.HyperlinkRisk.Program = 3 -> PowerSharp.HyperlinkRisk
+PowerSharp.HyperlinkRisk.UnsafeScheme = 5 -> PowerSharp.HyperlinkRisk
 PowerSharp.HyperlinkSound
 PowerSharp.HyperlinkSound.BuiltIn.get -> bool
 PowerSharp.HyperlinkSound.Data.get -> System.ReadOnlyMemory<byte>
@@ -419,9 +470,13 @@ PowerSharp.PhotoAlbumSettings.ShowCaptions.set -> void
 PowerSharp.Pictures.IImageProcessingService
 PowerSharp.Presentation
 PowerSharp.Presentation.CommentAuthors.get -> PowerSharp.CommentAuthorCollection!
+PowerSharp.Presentation.CommentStorage.get -> PowerSharp.CommentStorage
+PowerSharp.Presentation.CommentStorage.set -> void
+PowerSharp.Presentation.CustomShows.get -> PowerSharp.CustomShowCollection!
 PowerSharp.Presentation.Dispose() -> void
 PowerSharp.Presentation.DisposeAsync() -> System.Threading.Tasks.ValueTask
 PowerSharp.Presentation.EnsureVbaProject() -> PowerSharp.Vba.VbaProject!
+PowerSharp.Presentation.EnumerateComments() -> System.Collections.Generic.IEnumerable<PowerSharp.Comment!>!
 PowerSharp.Presentation.FindById(uint id) -> PowerSharp.SlideBase?
 PowerSharp.Presentation.FirstSlideNumber.get -> int
 PowerSharp.Presentation.FirstSlideNumber.set -> void
@@ -1100,6 +1155,7 @@ PowerSharp.Shapes.UnknownGraphicFrame.GraphicData.get -> PowerSharp.PreservedPay
 PowerSharp.Shapes.UnknownShape
 PowerSharp.Shapes.UnknownShape.Element.get -> PowerSharp.PreservedPayload!
 PowerSharp.Slide
+PowerSharp.Slide.Comments.get -> PowerSharp.SlideCommentCollection!
 PowerSharp.Slide.Hidden.get -> bool
 PowerSharp.Slide.Hidden.set -> void
 PowerSharp.Slide.Id.get -> uint
@@ -1116,6 +1172,8 @@ PowerSharp.SlideBase.Name.set -> void
 PowerSharp.SlideBase.Shapes.get -> PowerSharp.Shapes.ShapeTree!
 PowerSharp.SlideCollection
 PowerSharp.SlideCollection.FindById(uint id) -> PowerSharp.Slide?
+PowerSharp.SlideCommentCollection
+PowerSharp.SlideCommentCollection.Add(PowerSharp.CommentAuthor! author, string! text, PowerSharp.CommentOptions? options = null) -> PowerSharp.Comment!
 PowerSharp.SlideLayout
 PowerSharp.SlideLayout.Id.get -> uint
 PowerSharp.SlideLayout.LayoutType.get -> PowerSharp.SlideLayoutType
@@ -1186,10 +1244,12 @@ PowerSharp.SlideShowRange
 PowerSharp.SlideShowRange.End.get -> int
 PowerSharp.SlideShowRange.Equals(PowerSharp.SlideShowRange other) -> bool
 PowerSharp.SlideShowRange.Kind.get -> PowerSharp.SlideShowRangeKind
+PowerSharp.SlideShowRange.Show.get -> PowerSharp.CustomShow?
 PowerSharp.SlideShowRange.SlideShowRange() -> void
 PowerSharp.SlideShowRange.Start.get -> int
 PowerSharp.SlideShowRangeKind
 PowerSharp.SlideShowRangeKind.All = 0 -> PowerSharp.SlideShowRangeKind
+PowerSharp.SlideShowRangeKind.CustomShow = 2 -> PowerSharp.SlideShowRangeKind
 PowerSharp.SlideShowRangeKind.Slides = 1 -> PowerSharp.SlideShowRangeKind
 PowerSharp.SlideShowSettings
 PowerSharp.SlideShowSettings.EffectiveKioskRestart.get -> System.TimeSpan
@@ -1529,6 +1589,9 @@ override PowerSharp.Animation.RepeatCount.GetHashCode() -> int
 override PowerSharp.Animation.RepeatCount.ToString() -> string!
 override PowerSharp.Animation.TimeValue.GetHashCode() -> int
 override PowerSharp.Animation.TimeValue.ToString() -> string!
+override PowerSharp.CommentOptions.Equals(object? obj) -> bool
+override PowerSharp.CommentOptions.GetHashCode() -> int
+override PowerSharp.CommentOptions.ToString() -> string!
 override PowerSharp.CreateOptions.<Clone>$() -> PowerSharp.CreateOptions!
 override PowerSharp.CreateOptions.Equals(object? obj) -> bool
 override PowerSharp.CreateOptions.GetHashCode() -> int
@@ -1753,6 +1816,8 @@ static PowerSharp.Animation.TimeValue.Zero.get -> PowerSharp.Animation.TimeValue
 static PowerSharp.Animation.TimeValue.operator !=(PowerSharp.Animation.TimeValue left, PowerSharp.Animation.TimeValue right) -> bool
 static PowerSharp.Animation.TimeValue.operator +(PowerSharp.Animation.TimeValue left, PowerSharp.Animation.TimeValue right) -> PowerSharp.Animation.TimeValue
 static PowerSharp.Animation.TimeValue.operator ==(PowerSharp.Animation.TimeValue left, PowerSharp.Animation.TimeValue right) -> bool
+static PowerSharp.CommentOptions.operator !=(PowerSharp.CommentOptions? left, PowerSharp.CommentOptions? right) -> bool
+static PowerSharp.CommentOptions.operator ==(PowerSharp.CommentOptions? left, PowerSharp.CommentOptions? right) -> bool
 static PowerSharp.CreateOptions.operator !=(PowerSharp.CreateOptions? left, PowerSharp.CreateOptions? right) -> bool
 static PowerSharp.CreateOptions.operator ==(PowerSharp.CreateOptions? left, PowerSharp.CreateOptions? right) -> bool
 static PowerSharp.Diagnostics.CodeCatalog.All.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Diagnostics.CodeInfo!>!
@@ -1788,6 +1853,7 @@ static PowerSharp.Hyperlink.PreviousSlide.get -> PowerSharp.Hyperlink!
 static PowerSharp.Hyperlink.RunMacro(string! name) -> PowerSharp.Hyperlink!
 static PowerSharp.Hyperlink.RunProgram(string! path) -> PowerSharp.Hyperlink!
 static PowerSharp.Hyperlink.StartStopMedia.get -> PowerSharp.Hyperlink!
+static PowerSharp.Hyperlink.ToCustomShow(PowerSharp.CustomShow! show, bool returnAfter) -> PowerSharp.Hyperlink!
 static PowerSharp.Hyperlink.ToSlide(PowerSharp.Slide! slide) -> PowerSharp.Hyperlink!
 static PowerSharp.Hyperlink.ToUrl(string! url, bool allowUnsafeScheme = false) -> PowerSharp.Hyperlink!
 static PowerSharp.Hyperlink.operator !=(PowerSharp.Hyperlink? left, PowerSharp.Hyperlink? right) -> bool
@@ -1885,6 +1951,7 @@ static PowerSharp.RichText.UnderlineLine.operator ==(PowerSharp.RichText.Underli
 static PowerSharp.SaveOptions.operator !=(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
 static PowerSharp.SaveOptions.operator ==(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
 static PowerSharp.SlideShowRange.All.get -> PowerSharp.SlideShowRange
+static PowerSharp.SlideShowRange.FromCustomShow(PowerSharp.CustomShow! show) -> PowerSharp.SlideShowRange
 static PowerSharp.SlideShowRange.FromSlides(int start, int end) -> PowerSharp.SlideShowRange
 static PowerSharp.SlideShowRange.operator !=(PowerSharp.SlideShowRange left, PowerSharp.SlideShowRange right) -> bool
 static PowerSharp.SlideShowRange.operator ==(PowerSharp.SlideShowRange left, PowerSharp.SlideShowRange right) -> bool
