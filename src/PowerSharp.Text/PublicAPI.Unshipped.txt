@@ -493,3 +493,95 @@ static PowerSharp.Text.Embedding.OdttfObfuscation.TryGetKey(System.ReadOnlySpan<
 static PowerSharp.Text.Fonts.FontFormatSniffer.Detect(System.ReadOnlySpan<byte> data) -> PowerSharp.Text.Fonts.FontDataFormat
 static PowerSharp.Text.Fonts.FontFormatSniffer.Detect(System.ReadOnlySpan<byte> data, string? contentType, string? partName) -> PowerSharp.Text.Fonts.FontDataFormat
 static PowerSharp.Text.Fonts.FontFormatSniffer.IsObfuscatedContentType(string? contentType) -> bool
+PowerSharp.Text.Fonts.FallbackRequest
+PowerSharp.Text.Fonts.FallbackRequest.Bold.get -> bool
+PowerSharp.Text.Fonts.FallbackRequest.Bold.init -> void
+PowerSharp.Text.Fonts.FallbackRequest.Cluster.get -> string!
+PowerSharp.Text.Fonts.FallbackRequest.Cluster.init -> void
+PowerSharp.Text.Fonts.FallbackRequest.Deconstruct(out string! Cluster, out bool Bold, out bool Italic, out string? Language) -> void
+PowerSharp.Text.Fonts.FallbackRequest.Equals(PowerSharp.Text.Fonts.FallbackRequest other) -> bool
+PowerSharp.Text.Fonts.FallbackRequest.FallbackRequest() -> void
+PowerSharp.Text.Fonts.FallbackRequest.FallbackRequest(string! Cluster, bool Bold = false, bool Italic = false, string? Language = null) -> void
+PowerSharp.Text.Fonts.FallbackRequest.Italic.get -> bool
+PowerSharp.Text.Fonts.FallbackRequest.Italic.init -> void
+PowerSharp.Text.Fonts.FallbackRequest.Language.get -> string?
+PowerSharp.Text.Fonts.FallbackRequest.Language.init -> void
+PowerSharp.Text.Fonts.FontFamilyInfo
+PowerSharp.Text.Fonts.FontFamilyInfo.<Clone>$() -> PowerSharp.Text.Fonts.FontFamilyInfo!
+PowerSharp.Text.Fonts.FontFamilyInfo.Deconstruct(out string! Name, out int FaceCount, out System.Collections.Generic.IReadOnlyList<string!>! SubfamilyNames) -> void
+PowerSharp.Text.Fonts.FontFamilyInfo.Equals(PowerSharp.Text.Fonts.FontFamilyInfo? other) -> bool
+PowerSharp.Text.Fonts.FontFamilyInfo.FaceCount.get -> int
+PowerSharp.Text.Fonts.FontFamilyInfo.FaceCount.init -> void
+PowerSharp.Text.Fonts.FontFamilyInfo.FontFamilyInfo(string! Name, int FaceCount, System.Collections.Generic.IReadOnlyList<string!>! SubfamilyNames) -> void
+PowerSharp.Text.Fonts.FontFamilyInfo.Name.get -> string!
+PowerSharp.Text.Fonts.FontFamilyInfo.Name.init -> void
+PowerSharp.Text.Fonts.FontFamilyInfo.SubfamilyNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Text.Fonts.FontFamilyInfo.SubfamilyNames.init -> void
+PowerSharp.Text.Fonts.FontProvider
+PowerSharp.Text.Fonts.FontProvider.ClearCaches() -> void
+PowerSharp.Text.Fonts.FontProvider.Dispose() -> void
+PowerSharp.Text.Fonts.FontProvider.FindFallback(in PowerSharp.Text.Fonts.FallbackRequest request) -> PowerSharp.Text.Fonts.FontFace?
+PowerSharp.Text.Fonts.FontProvider.GetFamilies() -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Fonts.FontFamilyInfo!>!
+PowerSharp.Text.Fonts.FontProvider.Resolve(in PowerSharp.Text.Fonts.FontRequest request) -> PowerSharp.Text.Fonts.FontResolution!
+PowerSharp.Text.Fonts.FontProvider.Version.get -> long
+PowerSharp.Text.Fonts.FontProvider.WithDocumentFonts(System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Fonts.FontFace!>! faces) -> PowerSharp.Text.Fonts.FontProvider!
+PowerSharp.Text.Fonts.FontRequest
+PowerSharp.Text.Fonts.FontRequest.Bold.get -> bool
+PowerSharp.Text.Fonts.FontRequest.Bold.init -> void
+PowerSharp.Text.Fonts.FontRequest.Deconstruct(out string! Family, out bool Bold, out bool Italic, out PowerSharp.Primitives.Unicode.FontSlot Slot, out PowerSharp.Primitives.Unicode.UnicodeScript? Script, out string? Language) -> void
+PowerSharp.Text.Fonts.FontRequest.Equals(PowerSharp.Text.Fonts.FontRequest other) -> bool
+PowerSharp.Text.Fonts.FontRequest.Family.get -> string!
+PowerSharp.Text.Fonts.FontRequest.Family.init -> void
+PowerSharp.Text.Fonts.FontRequest.FontRequest() -> void
+PowerSharp.Text.Fonts.FontRequest.FontRequest(string! Family, bool Bold = false, bool Italic = false, PowerSharp.Primitives.Unicode.FontSlot Slot = PowerSharp.Primitives.Unicode.FontSlot.Latin, PowerSharp.Primitives.Unicode.UnicodeScript? Script = null, string? Language = null) -> void
+PowerSharp.Text.Fonts.FontRequest.Italic.get -> bool
+PowerSharp.Text.Fonts.FontRequest.Italic.init -> void
+PowerSharp.Text.Fonts.FontRequest.Language.get -> string?
+PowerSharp.Text.Fonts.FontRequest.Language.init -> void
+PowerSharp.Text.Fonts.FontRequest.Script.get -> PowerSharp.Primitives.Unicode.UnicodeScript?
+PowerSharp.Text.Fonts.FontRequest.Script.init -> void
+PowerSharp.Text.Fonts.FontRequest.Slot.get -> PowerSharp.Primitives.Unicode.FontSlot
+PowerSharp.Text.Fonts.FontRequest.Slot.init -> void
+PowerSharp.Text.Fonts.FontResolution
+PowerSharp.Text.Fonts.FontResolution.<Clone>$() -> PowerSharp.Text.Fonts.FontResolution!
+PowerSharp.Text.Fonts.FontResolution.Deconstruct(out PowerSharp.Text.Fonts.FontFace? Face, out PowerSharp.Text.Fonts.FontRequest Request, out bool SyntheticBold, out bool SyntheticItalic) -> void
+PowerSharp.Text.Fonts.FontResolution.Equals(PowerSharp.Text.Fonts.FontResolution? other) -> bool
+PowerSharp.Text.Fonts.FontResolution.Face.get -> PowerSharp.Text.Fonts.FontFace?
+PowerSharp.Text.Fonts.FontResolution.Face.init -> void
+PowerSharp.Text.Fonts.FontResolution.FontResolution(PowerSharp.Text.Fonts.FontFace? Face, PowerSharp.Text.Fonts.FontRequest Request, bool SyntheticBold = false, bool SyntheticItalic = false) -> void
+PowerSharp.Text.Fonts.FontResolution.IsResolved.get -> bool
+PowerSharp.Text.Fonts.FontResolution.Request.get -> PowerSharp.Text.Fonts.FontRequest
+PowerSharp.Text.Fonts.FontResolution.Request.init -> void
+PowerSharp.Text.Fonts.FontResolution.SyntheticBold.get -> bool
+PowerSharp.Text.Fonts.FontResolution.SyntheticBold.init -> void
+PowerSharp.Text.Fonts.FontResolution.SyntheticItalic.get -> bool
+PowerSharp.Text.Fonts.FontResolution.SyntheticItalic.init -> void
+PowerSharp.Text.Fonts.IFontProvider
+PowerSharp.Text.Fonts.IFontProvider.FindFallback(in PowerSharp.Text.Fonts.FallbackRequest request) -> PowerSharp.Text.Fonts.FontFace?
+PowerSharp.Text.Fonts.IFontProvider.GetFamilies() -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Fonts.FontFamilyInfo!>!
+PowerSharp.Text.Fonts.IFontProvider.Resolve(in PowerSharp.Text.Fonts.FontRequest request) -> PowerSharp.Text.Fonts.FontResolution!
+PowerSharp.Text.Fonts.IFontProvider.Version.get -> long
+PowerSharp.Text.PowerSharpTextDefaults
+override PowerSharp.Text.Fonts.FallbackRequest.GetHashCode() -> int
+override PowerSharp.Text.Fonts.FontFamilyInfo.Equals(object? obj) -> bool
+override PowerSharp.Text.Fonts.FontFamilyInfo.GetHashCode() -> int
+override PowerSharp.Text.Fonts.FontFamilyInfo.ToString() -> string!
+override PowerSharp.Text.Fonts.FontRequest.GetHashCode() -> int
+override PowerSharp.Text.Fonts.FontResolution.Equals(object? obj) -> bool
+override PowerSharp.Text.Fonts.FontResolution.GetHashCode() -> int
+override PowerSharp.Text.Fonts.FontResolution.ToString() -> string!
+static PowerSharp.Text.Fonts.FallbackRequest.operator !=(PowerSharp.Text.Fonts.FallbackRequest left, PowerSharp.Text.Fonts.FallbackRequest right) -> bool
+static PowerSharp.Text.Fonts.FallbackRequest.operator ==(PowerSharp.Text.Fonts.FallbackRequest left, PowerSharp.Text.Fonts.FallbackRequest right) -> bool
+static PowerSharp.Text.Fonts.FontFamilyInfo.operator !=(PowerSharp.Text.Fonts.FontFamilyInfo? left, PowerSharp.Text.Fonts.FontFamilyInfo? right) -> bool
+static PowerSharp.Text.Fonts.FontFamilyInfo.operator ==(PowerSharp.Text.Fonts.FontFamilyInfo? left, PowerSharp.Text.Fonts.FontFamilyInfo? right) -> bool
+static PowerSharp.Text.Fonts.FontProvider.Create(PowerSharp.Primitives.Fonts.FontOptions? options = null, PowerSharp.Primitives.Diagnostics.IDiagnosticsSink? diagnostics = null) -> PowerSharp.Text.Fonts.FontProvider!
+static PowerSharp.Text.Fonts.FontProvider.GetDefaultSystemFolders() -> System.Collections.Generic.IReadOnlyList<string!>!
+static PowerSharp.Text.Fonts.FontRequest.operator !=(PowerSharp.Text.Fonts.FontRequest left, PowerSharp.Text.Fonts.FontRequest right) -> bool
+static PowerSharp.Text.Fonts.FontRequest.operator ==(PowerSharp.Text.Fonts.FontRequest left, PowerSharp.Text.Fonts.FontRequest right) -> bool
+static PowerSharp.Text.Fonts.FontResolution.operator !=(PowerSharp.Text.Fonts.FontResolution? left, PowerSharp.Text.Fonts.FontResolution? right) -> bool
+static PowerSharp.Text.Fonts.FontResolution.operator ==(PowerSharp.Text.Fonts.FontResolution? left, PowerSharp.Text.Fonts.FontResolution? right) -> bool
+static PowerSharp.Text.PowerSharpTextDefaults.FontProvider.get -> PowerSharp.Text.Fonts.FontProvider!
+~override PowerSharp.Text.Fonts.FallbackRequest.Equals(object obj) -> bool
+~override PowerSharp.Text.Fonts.FallbackRequest.ToString() -> string
+~override PowerSharp.Text.Fonts.FontRequest.Equals(object obj) -> bool
+~override PowerSharp.Text.Fonts.FontRequest.ToString() -> string

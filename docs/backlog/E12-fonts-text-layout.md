@@ -161,7 +161,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.02.04 — Font provider
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.02.03
 - Spec: FR-LYT-047, FR-LYT-048, FR-LYT-049, FR-LYT-051
