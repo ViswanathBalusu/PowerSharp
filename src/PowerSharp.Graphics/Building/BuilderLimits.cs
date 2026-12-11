@@ -2,6 +2,7 @@
 
 using System;
 using System.Diagnostics.CodeAnalysis;
+using PowerSharp.Graphics.Tags;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 
@@ -30,6 +31,19 @@ namespace PowerSharp.Graphics.Building;
 /// </remarks>
 internal sealed class BuilderLimits
 {
+    /// <summary>The most bytes that one associated content item of a structure tag may hold (1 MiB).</summary>
+    /// <remarks>
+    /// Chapter 05 has no limit for associated content yet (spec gap, reported with T03.15.01), so the two limits below are fixed values of
+    /// the builder. When chapter 05 §8.1 registers them, they are read from <see cref="ResourceLimits"/> like the limits above.
+    /// </remarks>
+    internal const long AssociatedContentItemLimit = 1L << 20;
+
+    /// <summary>The most bytes that all associated content items of one structure tag may hold together (4 MiB).</summary>
+    internal const long AssociatedContentListLimit = 4L << 20;
+
+    private static readonly LimitId s_associatedContentItem = new("MaxAssociatedContentItemBytes");
+    private static readonly LimitId s_associatedContentList = new("MaxAssociatedContentListBytes");
+
     private readonly DiagnosticsReporter? _reporter;
     private readonly PageInfo _page;
 
@@ -91,6 +105,25 @@ internal sealed class BuilderLimits
         if (stored >= MaxResourcesPerKind)
         {
             Exceed(LimitIds.MaxDisplayListResourcesPerKind, MaxResourcesPerKind, (long)stored + 1);
+        }
+    }
+
+    /// <summary>Requires that the associated content of a structure tag is within the byte limits of an item and of the whole list (FR-DLS-101).</summary>
+    /// <param name="tag">The tag that is about to be stored.</param>
+    /// <exception cref="ResourceLimitExceededException">An item is longer than <see cref="AssociatedContentItemLimit"/> bytes, or the items together are longer than <see cref="AssociatedContentListLimit"/> bytes.</exception>
+    internal void RequireAssociatedContent(StructureTag tag)
+    {
+        foreach (AssociatedContent item in tag.AssociatedContent)
+        {
+            if (item.Length > AssociatedContentItemLimit)
+            {
+                Exceed(s_associatedContentItem, AssociatedContentItemLimit, item.Length);
+            }
+        }
+
+        if (tag.AssociatedContentBytes > AssociatedContentListLimit)
+        {
+            Exceed(s_associatedContentList, AssociatedContentListLimit, tag.AssociatedContentBytes);
         }
     }
 

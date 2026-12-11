@@ -1821,3 +1821,59 @@ PowerSharp.Graphics.Backends.PlannerOptions.BackendName.init -> void
 const PowerSharp.Graphics.Backends.FallbackReporting.BackendTagName = "powersharp.render.fallback.backend" -> string!
 const PowerSharp.Graphics.Backends.FallbackReporting.CapabilityTagName = "powersharp.render.fallback.capability" -> string!
 const PowerSharp.Graphics.Backends.FallbackReporting.FallbacksInstrumentName = "powersharp.render.fallbacks" -> string!
+PowerSharp.Graphics.Tags.AssociatedContent
+PowerSharp.Graphics.Tags.AssociatedContent.Bytes.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Graphics.Tags.AssociatedContent.Equals(PowerSharp.Graphics.Tags.AssociatedContent? other) -> bool
+PowerSharp.Graphics.Tags.AssociatedContent.Length.get -> int
+PowerSharp.Graphics.Tags.AssociatedContent.MediaType.get -> string!
+PowerSharp.Graphics.Tags.AssociatedContent.Name.get -> string?
+PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.Caption = 20 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.Document = 0 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.Figure = 19 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.Formula = 21 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.H1 = 3 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.H2 = 4 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.H3 = 5 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.H4 = 6 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.H5 = 7 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.H6 = 8 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.L = 11 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.LBody = 14 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.LI = 12 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.Lbl = 13 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.Note = 22 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.P = 9 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.Part = 1 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.Sect = 2 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.Span = 10 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.TD = 18 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.TH = 17 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.TR = 16 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureRole.Table = 15 -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureTag
+PowerSharp.Graphics.Tags.StructureTag.ActualText.get -> string?
+PowerSharp.Graphics.Tags.StructureTag.AlternateText.get -> string?
+PowerSharp.Graphics.Tags.StructureTag.AssociatedContent.get -> System.Collections.Immutable.ImmutableArray<PowerSharp.Graphics.Tags.AssociatedContent!>
+PowerSharp.Graphics.Tags.StructureTag.BoundingBox.get -> PowerSharp.Primitives.Geometry.RectangleF?
+PowerSharp.Graphics.Tags.StructureTag.Equals(PowerSharp.Graphics.Tags.StructureTag? other) -> bool
+PowerSharp.Graphics.Tags.StructureTag.Language.get -> string?
+PowerSharp.Graphics.Tags.StructureTag.Role.get -> PowerSharp.Graphics.Tags.StructureRole
+PowerSharp.Graphics.Tags.StructureTag.StructureTag(PowerSharp.Graphics.Tags.StructureRole role, string? alternateText = null, string? actualText = null, string? language = null, string? title = null, PowerSharp.Primitives.Geometry.RectangleF? boundingBox = null, System.Collections.Generic.IEnumerable<PowerSharp.Graphics.Tags.AssociatedContent!>? associatedContent = null) -> void
+PowerSharp.Graphics.Tags.StructureTag.Title.get -> string?
+const PowerSharp.Graphics.Tags.AssociatedContent.MathMlMediaType = "application/mathml+xml" -> string!
+const PowerSharp.Graphics.Tags.AssociatedContent.MaxMediaTypeNameLength = 127 -> int
+override PowerSharp.Graphics.Tags.AssociatedContent.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Tags.AssociatedContent.GetHashCode() -> int
+override PowerSharp.Graphics.Tags.AssociatedContent.ToString() -> string!
+override PowerSharp.Graphics.Tags.StructureTag.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Tags.StructureTag.GetHashCode() -> int
+override PowerSharp.Graphics.Tags.StructureTag.ToString() -> string!
+static PowerSharp.Graphics.Tags.AssociatedContent.Create(string! mediaType, System.ReadOnlySpan<byte> bytes, string? name = null) -> PowerSharp.Graphics.Tags.AssociatedContent!
+static PowerSharp.Graphics.Tags.AssociatedContent.CreateText(string! mediaType, string! text, string? name = null) -> PowerSharp.Graphics.Tags.AssociatedContent!
+static PowerSharp.Graphics.Tags.AssociatedContent.IsValidMediaType(string? mediaType) -> bool
+static PowerSharp.Graphics.Tags.AssociatedContent.operator !=(PowerSharp.Graphics.Tags.AssociatedContent? left, PowerSharp.Graphics.Tags.AssociatedContent? right) -> bool
+static PowerSharp.Graphics.Tags.AssociatedContent.operator ==(PowerSharp.Graphics.Tags.AssociatedContent? left, PowerSharp.Graphics.Tags.AssociatedContent? right) -> bool
+static PowerSharp.Graphics.Tags.StructureTag.operator !=(PowerSharp.Graphics.Tags.StructureTag? left, PowerSharp.Graphics.Tags.StructureTag? right) -> bool
+static PowerSharp.Graphics.Tags.StructureTag.operator ==(PowerSharp.Graphics.Tags.StructureTag? left, PowerSharp.Graphics.Tags.StructureTag? right) -> bool
+PowerSharp.Graphics.Building.DisplayListBuilder.AddTag(PowerSharp.Graphics.Tags.StructureTag! tag) -> PowerSharp.Graphics.Resources.TagId

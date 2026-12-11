@@ -1115,7 +1115,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.15.01 — StructureTag associated content items
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.01.03
 - Spec: FR-DLS-101

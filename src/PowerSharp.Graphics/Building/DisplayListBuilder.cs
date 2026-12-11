@@ -12,6 +12,7 @@ using PowerSharp.Graphics.Layers.Reference;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
+using PowerSharp.Graphics.Tags;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
@@ -732,9 +733,25 @@ public sealed partial class DisplayListBuilder
         return _resources.AddGlyphRun(glyphRun);
     }
 
-    // The resource types below are defined by later stories (T03.06.01 images, T03.07.02 glyph runs, S03.15 tags and links). Until
-    // then the builder keeps whatever the caller hands over and only issues IDs for it, so that the existence checks work; the story
-    // that defines the type replaces object by it and makes the method public.
+    /// <summary>Adds a structure tag to the resources of the page and returns its ID.</summary>
+    /// <param name="tag">The structure tag; it is immutable and validated when it is created.</param>
+    /// <returns>The ID of the tag; every call stores a new tag, because each <see cref="BeginTag"/> scope is its own structure element.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="tag"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ResourceLimitExceededException">
+    /// An associated content item of the tag is longer than 1 MiB, the items together are longer than 4 MiB, or the page already holds the
+    /// most tags (FR-DLS-017, FR-DLS-101). The payload is rejected, never truncated, and PS0511 goes to the reporter of the builder first.
+    /// </exception>
+    public TagId AddTag(StructureTag tag)
+    {
+        ArgumentNullException.ThrowIfNull(tag);
+        _limits.RequireAssociatedContent(tag);
+        return _resources.AddTag(tag);
+    }
+
+    // The resource types below are defined by later stories (T03.06.01 images, T03.07.02 glyph runs, link targets of spec 03 section
+    // 4.8). Until then the builder keeps whatever the caller hands over and only issues IDs for it, so that the existence checks work;
+    // the story that defines the type replaces object by it and makes the method public. A structure tag that arrives as an object (a
+    // tag imported from another list, a tag of a rewritten list) is checked like one added with AddTag(StructureTag).
     internal ImageId AddImage(object image)
     {
         ArgumentNullException.ThrowIfNull(image);
@@ -756,7 +773,7 @@ public sealed partial class DisplayListBuilder
     internal TagId AddTag(object tag)
     {
         ArgumentNullException.ThrowIfNull(tag);
-        return _resources.AddTag(tag);
+        return tag is StructureTag structureTag ? AddTag(structureTag) : _resources.AddTag(tag);
     }
 
     // Called by BuilderScope.Dispose. depth is the number of open scopes right after the scope opened.
