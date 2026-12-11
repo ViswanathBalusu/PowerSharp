@@ -1,0 +1,13 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!-- Tests of fuzz/PowerSharp.Fuzz (T36.06.01 onward, TR-TST-004). MSTest.Sdk is pinned in global.json. -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Fuzz.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.Fuzz\PowerSharp.Fuzz.csproj" />
+    <ProjectReference Include="..\..\tests\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
+</Project>
