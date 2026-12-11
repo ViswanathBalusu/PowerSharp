@@ -233,3 +233,16 @@ PowerSharp.Packaging.Cfb.CompoundFile.Version.get -> PowerSharp.Packaging.Cfb.Cf
 static PowerSharp.Packaging.Cfb.CompoundFile.Create(PowerSharp.Packaging.Cfb.CfbVersion version = PowerSharp.Packaging.Cfb.CfbVersion.V3) -> PowerSharp.Packaging.Cfb.CompoundFile!
 static PowerSharp.Packaging.Cfb.CompoundFile.Open(System.IO.Stream! seekableSource, PowerSharp.Primitives.Operations.OperationScope! scope) -> PowerSharp.Packaging.Cfb.CompoundFile!
 PowerSharp.Packaging.Zip.DeterministicZipWriter.CopyRawEntry(PowerSharp.Packaging.Zip.RawZipEntry! entry, string? itemName = null) -> void
+PowerSharp.Packaging.Cfb.CfbWriteOptions
+PowerSharp.Packaging.Cfb.CfbWriteOptions.<Clone>$() -> PowerSharp.Packaging.Cfb.CfbWriteOptions!
+PowerSharp.Packaging.Cfb.CfbWriteOptions.CfbWriteOptions(PowerSharp.Packaging.Cfb.CfbVersion? Version = null) -> void
+PowerSharp.Packaging.Cfb.CfbWriteOptions.Deconstruct(out PowerSharp.Packaging.Cfb.CfbVersion? Version) -> void
+PowerSharp.Packaging.Cfb.CfbWriteOptions.Equals(PowerSharp.Packaging.Cfb.CfbWriteOptions? other) -> bool
+PowerSharp.Packaging.Cfb.CfbWriteOptions.Version.get -> PowerSharp.Packaging.Cfb.CfbVersion?
+PowerSharp.Packaging.Cfb.CfbWriteOptions.Version.init -> void
+PowerSharp.Packaging.Cfb.CompoundFile.Save(System.IO.Stream! output, PowerSharp.Packaging.Cfb.CfbWriteOptions! options, PowerSharp.Primitives.Operations.OperationScope! scope) -> void
+override PowerSharp.Packaging.Cfb.CfbWriteOptions.Equals(object? obj) -> bool
+override PowerSharp.Packaging.Cfb.CfbWriteOptions.GetHashCode() -> int
+override PowerSharp.Packaging.Cfb.CfbWriteOptions.ToString() -> string!
+static PowerSharp.Packaging.Cfb.CfbWriteOptions.operator !=(PowerSharp.Packaging.Cfb.CfbWriteOptions? left, PowerSharp.Packaging.Cfb.CfbWriteOptions? right) -> bool
+static PowerSharp.Packaging.Cfb.CfbWriteOptions.operator ==(PowerSharp.Packaging.Cfb.CfbWriteOptions? left, PowerSharp.Packaging.Cfb.CfbWriteOptions? right) -> bool
