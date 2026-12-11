@@ -7,7 +7,7 @@ namespace PowerSharp.Graphics.Text;
 /// units (spec 03 section 4.7, FR-DLS-062).
 /// </summary>
 /// <remarks>
-/// The type is a plain carrier and does not validate; <see cref="GlyphRun.Create"/> checks that the range lies inside the source
+/// The type is a plain carrier and does not validate; <see cref="GlyphRun"/> and <see cref="ClusterMap"/> check that the range lies inside the source
 /// text. A ligature glyph has a range of several characters, the glyphs of one decomposed cluster share one range, and a glyph
 /// that stands for no text (a hyphen that layout inserted) has a length of 0. Its properties are declared without
 /// <see langword="init"/> accessors, so a cluster cannot change after it is created.

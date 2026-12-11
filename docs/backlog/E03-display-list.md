@@ -251,7 +251,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.03.05 — Stroker: offsets, joins, caps and miter fallback
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: L
 - Depends on: T03.03.03, T03.03.04
 - Spec: FR-DLS-026, FR-DLS-021, NFR-DLS-003, TR-DLS-003
@@ -281,7 +281,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.03.08 — Float precision study for large pages
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.03.04
 - Spec: TR-DLS-007, IR-DLS-007
@@ -291,7 +291,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.03.09 — DeterministicMath in geometry and paint evaluation
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T04.02.01, T04.02.02, T03.03.02
 - Spec: FR-DLS-103
@@ -325,7 +325,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.04.02 — Paint transforms and the non-invertible case
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.04.01, T03.02.02, T05.01.01
 - Spec: FR-DLS-037
@@ -547,7 +547,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.07.03 — Cluster map
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T03.07.02
 - Spec: FR-DLS-062, FR-DLS-060
@@ -567,7 +567,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.07.05 — Vertical glyph runs
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.07.02
 - Spec: FR-DLS-064

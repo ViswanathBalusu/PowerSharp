@@ -1,49 +1,166 @@
 #nullable enable
-PowerSharp.Graphics.Building.BuilderScope
-PowerSharp.Graphics.Building.BuilderScope.BuilderScope() -> void
-PowerSharp.Graphics.Building.BuilderScope.Dispose() -> void
-PowerSharp.Graphics.Building.DisplayListBuilder
-PowerSharp.Graphics.Building.DisplayListBuilder.AddPaint(PowerSharp.Graphics.Paints.Paint! paint) -> PowerSharp.Graphics.Resources.PaintId
-PowerSharp.Graphics.Building.DisplayListBuilder.AddPath(PowerSharp.Graphics.Paths.Path! path) -> PowerSharp.Graphics.Resources.PathId
-PowerSharp.Graphics.Building.DisplayListBuilder.AddStroke(PowerSharp.Graphics.Paths.StrokeStyle! stroke) -> PowerSharp.Graphics.Resources.StrokeId
-PowerSharp.Graphics.Building.DisplayListBuilder.Artifact(PowerSharp.Graphics.Commands.ArtifactKind kind) -> PowerSharp.Graphics.Building.BuilderScope
-PowerSharp.Graphics.Building.DisplayListBuilder.Background.get -> PowerSharp.Primitives.Colors.ColorF?
-PowerSharp.Graphics.Building.DisplayListBuilder.BeginArtifact(PowerSharp.Graphics.Commands.ArtifactKind kind) -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.BeginElement(string! elementRef) -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.BeginSubList() -> PowerSharp.Graphics.Building.DisplayListBuilder!
-PowerSharp.Graphics.Building.DisplayListBuilder.BeginTag(PowerSharp.Graphics.Resources.TagId tag) -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.Build() -> PowerSharp.Graphics.DisplayList!
-PowerSharp.Graphics.Building.DisplayListBuilder.Clip(PowerSharp.Graphics.Resources.PathId path, PowerSharp.Graphics.Paths.FillRule fillRule = PowerSharp.Graphics.Paths.FillRule.NonZero, bool antialias = true) -> PowerSharp.Graphics.Building.BuilderScope
-PowerSharp.Graphics.Building.DisplayListBuilder.ClipGlyphs(PowerSharp.Graphics.Resources.GlyphRunId glyphRun) -> PowerSharp.Graphics.Building.BuilderScope
-PowerSharp.Graphics.Building.DisplayListBuilder.CommandCount.get -> int
-PowerSharp.Graphics.Building.DisplayListBuilder.CurrentTransform.get -> System.Numerics.Matrix3x2
-PowerSharp.Graphics.Building.DisplayListBuilder.DisplayListBuilder(PowerSharp.Primitives.Geometry.SizeF pageSize, PowerSharp.Graphics.PageInfo info = default(PowerSharp.Graphics.PageInfo), PowerSharp.Primitives.Colors.ColorF? background = null) -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.DrawGlyphRun(PowerSharp.Graphics.Resources.GlyphRunId glyphRun, PowerSharp.Graphics.Resources.PaintId? fillPaint = null, PowerSharp.Graphics.Resources.StrokeId? stroke = null, PowerSharp.Graphics.Resources.PaintId? strokePaint = null) -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.DrawImage(PowerSharp.Graphics.Resources.ImageId image, System.Numerics.Matrix3x2 transform, PowerSharp.Primitives.Geometry.RectangleF sourceRect, PowerSharp.Graphics.Images.ImageInterpolation interpolation = PowerSharp.Graphics.Images.ImageInterpolation.Bilinear, float opacity = 1) -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.DrawList(PowerSharp.Graphics.Resources.SubListId subList, System.Numerics.Matrix3x2? transform = null) -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.Element(string! elementRef) -> PowerSharp.Graphics.Building.BuilderScope
-PowerSharp.Graphics.Building.DisplayListBuilder.EndArtifact() -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.EndElement() -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.EndSubList() -> PowerSharp.Graphics.Resources.SubListId
-PowerSharp.Graphics.Building.DisplayListBuilder.EndTag() -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.FillPath(PowerSharp.Graphics.Resources.PathId path, PowerSharp.Graphics.Resources.PaintId paint, PowerSharp.Graphics.Paths.FillRule fillRule = PowerSharp.Graphics.Paths.FillRule.NonZero) -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.Info.get -> PowerSharp.Graphics.PageInfo
-PowerSharp.Graphics.Building.DisplayListBuilder.IsSubList.get -> bool
-PowerSharp.Graphics.Building.DisplayListBuilder.Layer(PowerSharp.Graphics.Layers.LayerParams parameters) -> PowerSharp.Graphics.Building.BuilderScope
-PowerSharp.Graphics.Building.DisplayListBuilder.Link(PowerSharp.Graphics.Resources.PathId region, PowerSharp.Graphics.Resources.LinkId target) -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.PageSize.get -> PowerSharp.Primitives.Geometry.SizeF
-PowerSharp.Graphics.Building.DisplayListBuilder.PopClip() -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.PopLayer() -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.PopTransform() -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.PushClip(PowerSharp.Graphics.Resources.PathId path, PowerSharp.Graphics.Paths.FillRule fillRule = PowerSharp.Graphics.Paths.FillRule.NonZero, bool antialias = true) -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.PushClipGlyphs(PowerSharp.Graphics.Resources.GlyphRunId glyphRun) -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.PushLayer(PowerSharp.Graphics.Layers.LayerParams parameters) -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.PushTransform(System.Numerics.Matrix3x2 transform) -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.ScopeDepth.get -> int
-PowerSharp.Graphics.Building.DisplayListBuilder.StrokePath(PowerSharp.Graphics.Resources.PathId path, PowerSharp.Graphics.Resources.StrokeId stroke, PowerSharp.Graphics.Resources.PaintId paint) -> void
-PowerSharp.Graphics.Building.DisplayListBuilder.Tag(PowerSharp.Graphics.Resources.TagId tag) -> PowerSharp.Graphics.Building.BuilderScope
-PowerSharp.Graphics.Building.DisplayListBuilder.Transform(System.Numerics.Matrix3x2 transform) -> PowerSharp.Graphics.Building.BuilderScope
-PowerSharp.Graphics.ColorFExtensions
+~override PowerSharp.Graphics.Geometry.Size2I.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Resources.GlyphRunId.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Resources.GlyphRunId.ToString() -> string
+~override PowerSharp.Graphics.Resources.ImageId.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Resources.ImageId.ToString() -> string
+~override PowerSharp.Graphics.Resources.LinkId.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Resources.LinkId.ToString() -> string
+~override PowerSharp.Graphics.Resources.PaintId.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Resources.PaintId.ToString() -> string
+~override PowerSharp.Graphics.Resources.PathId.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Resources.PathId.ToString() -> string
+~override PowerSharp.Graphics.Resources.StrokeId.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Resources.StrokeId.ToString() -> string
+~override PowerSharp.Graphics.Resources.SubListId.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Resources.SubListId.ToString() -> string
+~override PowerSharp.Graphics.Resources.TagId.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Resources.TagId.ToString() -> string
+override PowerSharp.Graphics.Geometry.Size2I.GetHashCode() -> int
+override PowerSharp.Graphics.Geometry.Size2I.ToString() -> string!
+override PowerSharp.Graphics.Resources.GlyphRunId.GetHashCode() -> int
+override PowerSharp.Graphics.Resources.ImageId.GetHashCode() -> int
+override PowerSharp.Graphics.Resources.LinkId.GetHashCode() -> int
+override PowerSharp.Graphics.Resources.PaintId.GetHashCode() -> int
+override PowerSharp.Graphics.Resources.PathId.GetHashCode() -> int
+override PowerSharp.Graphics.Resources.StrokeId.GetHashCode() -> int
+override PowerSharp.Graphics.Resources.SubListId.GetHashCode() -> int
+override PowerSharp.Graphics.Resources.TagId.GetHashCode() -> int
+PowerSharp.Graphics.Geometry.MatrixMath
+PowerSharp.Graphics.Geometry.Size2I
+PowerSharp.Graphics.Geometry.Size2I.Deconstruct(out int Width, out int Height) -> void
+PowerSharp.Graphics.Geometry.Size2I.Equals(PowerSharp.Graphics.Geometry.Size2I other) -> bool
+PowerSharp.Graphics.Geometry.Size2I.Height.get -> int
+PowerSharp.Graphics.Geometry.Size2I.Height.init -> void
+PowerSharp.Graphics.Geometry.Size2I.IsEmpty.get -> bool
+PowerSharp.Graphics.Geometry.Size2I.PixelCount.get -> long
+PowerSharp.Graphics.Geometry.Size2I.Size2I() -> void
+PowerSharp.Graphics.Geometry.Size2I.Size2I(int Width, int Height) -> void
+PowerSharp.Graphics.Geometry.Size2I.ToSizeF() -> PowerSharp.Primitives.Geometry.SizeF
+PowerSharp.Graphics.Geometry.Size2I.Width.get -> int
+PowerSharp.Graphics.Geometry.Size2I.Width.init -> void
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.DisplayListResources(PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.PathId, TPath>! paths, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.PaintId, TPaint>! paints, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.StrokeId, TStroke>! strokes, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.ImageId, TImage>! images, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.GlyphRunId, TGlyphRun>! glyphRuns, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.SubListId, TSubList>! subLists, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.LinkId, TLink>! links, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.TagId, TTag>! tags) -> void
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.GlyphRunCount.get -> int
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.GlyphRuns.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.GlyphRunId, TGlyphRun>!
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.ImageCount.get -> int
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.Images.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.ImageId, TImage>!
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.LinkCount.get -> int
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.Links.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.LinkId, TLink>!
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.PaintCount.get -> int
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.Paints.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.PaintId, TPaint>!
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.PathCount.get -> int
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.Paths.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.PathId, TPath>!
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.StrokeCount.get -> int
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.Strokes.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.StrokeId, TStroke>!
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.SubListCount.get -> int
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.SubLists.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.SubListId, TSubList>!
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TagCount.get -> int
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.Tags.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.TagId, TTag>!
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.GlyphRunId id].get -> TGlyphRun
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.ImageId id].get -> TImage
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.LinkId id].get -> TLink
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.PaintId id].get -> TPaint
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.PathId id].get -> TPath
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.StrokeId id].get -> TStroke
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.SubListId id].get -> TSubList
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.TagId id].get -> TTag
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.GlyphRunId id, out TGlyphRun value) -> bool
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.ImageId id, out TImage value) -> bool
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.LinkId id, out TLink value) -> bool
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.PaintId id, out TPaint value) -> bool
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.PathId id, out TPath value) -> bool
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.StrokeId id, out TStroke value) -> bool
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.SubListId id, out TSubList value) -> bool
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.TagId id, out TTag value) -> bool
+PowerSharp.Graphics.Resources.GlyphRunId
+PowerSharp.Graphics.Resources.GlyphRunId.Deconstruct(out int Index) -> void
+PowerSharp.Graphics.Resources.GlyphRunId.Equals(PowerSharp.Graphics.Resources.GlyphRunId other) -> bool
+PowerSharp.Graphics.Resources.GlyphRunId.GlyphRunId() -> void
+PowerSharp.Graphics.Resources.GlyphRunId.GlyphRunId(int Index) -> void
+PowerSharp.Graphics.Resources.GlyphRunId.Index.get -> int
+PowerSharp.Graphics.Resources.GlyphRunId.Index.init -> void
+PowerSharp.Graphics.Resources.ImageId
+PowerSharp.Graphics.Resources.ImageId.Deconstruct(out int Index) -> void
+PowerSharp.Graphics.Resources.ImageId.Equals(PowerSharp.Graphics.Resources.ImageId other) -> bool
+PowerSharp.Graphics.Resources.ImageId.ImageId() -> void
+PowerSharp.Graphics.Resources.ImageId.ImageId(int Index) -> void
+PowerSharp.Graphics.Resources.ImageId.Index.get -> int
+PowerSharp.Graphics.Resources.ImageId.Index.init -> void
+PowerSharp.Graphics.Resources.IResourceId
+PowerSharp.Graphics.Resources.IResourceId.Index.get -> int
+PowerSharp.Graphics.Resources.LinkId
+PowerSharp.Graphics.Resources.LinkId.Deconstruct(out int Index) -> void
+PowerSharp.Graphics.Resources.LinkId.Equals(PowerSharp.Graphics.Resources.LinkId other) -> bool
+PowerSharp.Graphics.Resources.LinkId.Index.get -> int
+PowerSharp.Graphics.Resources.LinkId.Index.init -> void
+PowerSharp.Graphics.Resources.LinkId.LinkId() -> void
+PowerSharp.Graphics.Resources.LinkId.LinkId(int Index) -> void
+PowerSharp.Graphics.Resources.PaintId
+PowerSharp.Graphics.Resources.PaintId.Deconstruct(out int Index) -> void
+PowerSharp.Graphics.Resources.PaintId.Equals(PowerSharp.Graphics.Resources.PaintId other) -> bool
+PowerSharp.Graphics.Resources.PaintId.Index.get -> int
+PowerSharp.Graphics.Resources.PaintId.Index.init -> void
+PowerSharp.Graphics.Resources.PaintId.PaintId() -> void
+PowerSharp.Graphics.Resources.PaintId.PaintId(int Index) -> void
+PowerSharp.Graphics.Resources.PathId
+PowerSharp.Graphics.Resources.PathId.Deconstruct(out int Index) -> void
+PowerSharp.Graphics.Resources.PathId.Equals(PowerSharp.Graphics.Resources.PathId other) -> bool
+PowerSharp.Graphics.Resources.PathId.Index.get -> int
+PowerSharp.Graphics.Resources.PathId.Index.init -> void
+PowerSharp.Graphics.Resources.PathId.PathId() -> void
+PowerSharp.Graphics.Resources.PathId.PathId(int Index) -> void
+PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>
+PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>.AsSpan() -> System.ReadOnlySpan<TValue>
+PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>.Contains(TId id) -> bool
+PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>.Count.get -> int
+PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>.this[TId id].get -> TValue
+PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>.TryGet(TId id, out TValue value) -> bool
+PowerSharp.Graphics.Resources.StrokeId
+PowerSharp.Graphics.Resources.StrokeId.Deconstruct(out int Index) -> void
+PowerSharp.Graphics.Resources.StrokeId.Equals(PowerSharp.Graphics.Resources.StrokeId other) -> bool
+PowerSharp.Graphics.Resources.StrokeId.Index.get -> int
+PowerSharp.Graphics.Resources.StrokeId.Index.init -> void
+PowerSharp.Graphics.Resources.StrokeId.StrokeId() -> void
+PowerSharp.Graphics.Resources.StrokeId.StrokeId(int Index) -> void
+PowerSharp.Graphics.Resources.SubListId
+PowerSharp.Graphics.Resources.SubListId.Deconstruct(out int Index) -> void
+PowerSharp.Graphics.Resources.SubListId.Equals(PowerSharp.Graphics.Resources.SubListId other) -> bool
+PowerSharp.Graphics.Resources.SubListId.Index.get -> int
+PowerSharp.Graphics.Resources.SubListId.Index.init -> void
+PowerSharp.Graphics.Resources.SubListId.SubListId() -> void
+PowerSharp.Graphics.Resources.SubListId.SubListId(int Index) -> void
+PowerSharp.Graphics.Resources.TagId
+PowerSharp.Graphics.Resources.TagId.Deconstruct(out int Index) -> void
+PowerSharp.Graphics.Resources.TagId.Equals(PowerSharp.Graphics.Resources.TagId other) -> bool
+PowerSharp.Graphics.Resources.TagId.Index.get -> int
+PowerSharp.Graphics.Resources.TagId.Index.init -> void
+PowerSharp.Graphics.Resources.TagId.TagId() -> void
+PowerSharp.Graphics.Resources.TagId.TagId(int Index) -> void
+static PowerSharp.Graphics.Geometry.MatrixMath.AxisScales(System.Numerics.Matrix3x2 matrix) -> System.Numerics.Vector2
+static PowerSharp.Graphics.Geometry.MatrixMath.GeometricMeanScale(System.Numerics.Matrix3x2 matrix) -> float
+static PowerSharp.Graphics.Geometry.MatrixMath.IsAxisAligned(System.Numerics.Matrix3x2 matrix) -> bool
+static PowerSharp.Graphics.Geometry.Size2I.operator !=(PowerSharp.Graphics.Geometry.Size2I left, PowerSharp.Graphics.Geometry.Size2I right) -> bool
+static PowerSharp.Graphics.Geometry.Size2I.operator ==(PowerSharp.Graphics.Geometry.Size2I left, PowerSharp.Graphics.Geometry.Size2I right) -> bool
+static PowerSharp.Graphics.Resources.GlyphRunId.operator !=(PowerSharp.Graphics.Resources.GlyphRunId left, PowerSharp.Graphics.Resources.GlyphRunId right) -> bool
+static PowerSharp.Graphics.Resources.GlyphRunId.operator ==(PowerSharp.Graphics.Resources.GlyphRunId left, PowerSharp.Graphics.Resources.GlyphRunId right) -> bool
+static PowerSharp.Graphics.Resources.ImageId.operator !=(PowerSharp.Graphics.Resources.ImageId left, PowerSharp.Graphics.Resources.ImageId right) -> bool
+static PowerSharp.Graphics.Resources.ImageId.operator ==(PowerSharp.Graphics.Resources.ImageId left, PowerSharp.Graphics.Resources.ImageId right) -> bool
+static PowerSharp.Graphics.Resources.LinkId.operator !=(PowerSharp.Graphics.Resources.LinkId left, PowerSharp.Graphics.Resources.LinkId right) -> bool
+static PowerSharp.Graphics.Resources.LinkId.operator ==(PowerSharp.Graphics.Resources.LinkId left, PowerSharp.Graphics.Resources.LinkId right) -> bool
+static PowerSharp.Graphics.Resources.PaintId.operator !=(PowerSharp.Graphics.Resources.PaintId left, PowerSharp.Graphics.Resources.PaintId right) -> bool
+static PowerSharp.Graphics.Resources.PaintId.operator ==(PowerSharp.Graphics.Resources.PaintId left, PowerSharp.Graphics.Resources.PaintId right) -> bool
+static PowerSharp.Graphics.Resources.PathId.operator !=(PowerSharp.Graphics.Resources.PathId left, PowerSharp.Graphics.Resources.PathId right) -> bool
+static PowerSharp.Graphics.Resources.PathId.operator ==(PowerSharp.Graphics.Resources.PathId left, PowerSharp.Graphics.Resources.PathId right) -> bool
+static PowerSharp.Graphics.Resources.StrokeId.operator !=(PowerSharp.Graphics.Resources.StrokeId left, PowerSharp.Graphics.Resources.StrokeId right) -> bool
+static PowerSharp.Graphics.Resources.StrokeId.operator ==(PowerSharp.Graphics.Resources.StrokeId left, PowerSharp.Graphics.Resources.StrokeId right) -> bool
+static PowerSharp.Graphics.Resources.SubListId.operator !=(PowerSharp.Graphics.Resources.SubListId left, PowerSharp.Graphics.Resources.SubListId right) -> bool
+static PowerSharp.Graphics.Resources.SubListId.operator ==(PowerSharp.Graphics.Resources.SubListId left, PowerSharp.Graphics.Resources.SubListId right) -> bool
+static PowerSharp.Graphics.Resources.TagId.operator !=(PowerSharp.Graphics.Resources.TagId left, PowerSharp.Graphics.Resources.TagId right) -> bool
+static PowerSharp.Graphics.Resources.TagId.operator ==(PowerSharp.Graphics.Resources.TagId left, PowerSharp.Graphics.Resources.TagId right) -> bool
+PowerSharp.Graphics.Resources.ResourceTable
+static PowerSharp.Graphics.Resources.ResourceTable.Create<TId, TValue>(System.ReadOnlySpan<TValue> values) -> PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>!
+static PowerSharp.Graphics.Resources.ResourceTable.Empty<TId, TValue>() -> PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>!
 PowerSharp.Graphics.Commands.ArtifactKind
 PowerSharp.Graphics.Commands.ArtifactKind.Background = 0 -> PowerSharp.Graphics.Commands.ArtifactKind
 PowerSharp.Graphics.Commands.ArtifactKind.Layout = 2 -> PowerSharp.Graphics.Commands.ArtifactKind
@@ -161,6 +278,107 @@ PowerSharp.Graphics.Commands.StrokePathView.Paint.get -> PowerSharp.Graphics.Res
 PowerSharp.Graphics.Commands.StrokePathView.Path.get -> PowerSharp.Graphics.Resources.PathId
 PowerSharp.Graphics.Commands.StrokePathView.Stroke.get -> PowerSharp.Graphics.Resources.StrokeId
 PowerSharp.Graphics.Commands.StrokePathView.StrokePathView() -> void
+PowerSharp.Graphics.Images.ImageInterpolation
+PowerSharp.Graphics.Images.ImageInterpolation.Bicubic = 2 -> PowerSharp.Graphics.Images.ImageInterpolation
+PowerSharp.Graphics.Images.ImageInterpolation.Bilinear = 0 -> PowerSharp.Graphics.Images.ImageInterpolation
+PowerSharp.Graphics.Images.ImageInterpolation.HighQuality = 3 -> PowerSharp.Graphics.Images.ImageInterpolation
+PowerSharp.Graphics.Images.ImageInterpolation.Nearest = 1 -> PowerSharp.Graphics.Images.ImageInterpolation
+PowerSharp.Graphics.Paths.FillRule
+PowerSharp.Graphics.Paths.FillRule.EvenOdd = 1 -> PowerSharp.Graphics.Paths.FillRule
+PowerSharp.Graphics.Paths.FillRule.NonZero = 0 -> PowerSharp.Graphics.Paths.FillRule
+override PowerSharp.Graphics.Commands.BeginArtifactView.GetHashCode() -> int
+override PowerSharp.Graphics.Commands.BeginElementView.GetHashCode() -> int
+override PowerSharp.Graphics.Commands.BeginTagView.GetHashCode() -> int
+override PowerSharp.Graphics.Commands.Command.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Commands.Command.GetHashCode() -> int
+override PowerSharp.Graphics.Commands.Command.ToString() -> string!
+override PowerSharp.Graphics.Commands.DrawGlyphRunView.GetHashCode() -> int
+override PowerSharp.Graphics.Commands.DrawImageView.GetHashCode() -> int
+override PowerSharp.Graphics.Commands.DrawImageView.ToString() -> string!
+override PowerSharp.Graphics.Commands.DrawListView.GetHashCode() -> int
+override PowerSharp.Graphics.Commands.DrawListView.ToString() -> string!
+override PowerSharp.Graphics.Commands.FillPathView.GetHashCode() -> int
+override PowerSharp.Graphics.Commands.LinkView.GetHashCode() -> int
+override PowerSharp.Graphics.Commands.PushClipGlyphsView.GetHashCode() -> int
+override PowerSharp.Graphics.Commands.PushClipView.GetHashCode() -> int
+override PowerSharp.Graphics.Commands.PushLayerView.GetHashCode() -> int
+override PowerSharp.Graphics.Commands.PushTransformView.GetHashCode() -> int
+override PowerSharp.Graphics.Commands.PushTransformView.ToString() -> string!
+override PowerSharp.Graphics.Commands.StrokePathView.GetHashCode() -> int
+static PowerSharp.Graphics.Commands.BeginArtifactView.operator !=(PowerSharp.Graphics.Commands.BeginArtifactView left, PowerSharp.Graphics.Commands.BeginArtifactView right) -> bool
+static PowerSharp.Graphics.Commands.BeginArtifactView.operator ==(PowerSharp.Graphics.Commands.BeginArtifactView left, PowerSharp.Graphics.Commands.BeginArtifactView right) -> bool
+static PowerSharp.Graphics.Commands.BeginElementView.operator !=(PowerSharp.Graphics.Commands.BeginElementView left, PowerSharp.Graphics.Commands.BeginElementView right) -> bool
+static PowerSharp.Graphics.Commands.BeginElementView.operator ==(PowerSharp.Graphics.Commands.BeginElementView left, PowerSharp.Graphics.Commands.BeginElementView right) -> bool
+static PowerSharp.Graphics.Commands.BeginTagView.operator !=(PowerSharp.Graphics.Commands.BeginTagView left, PowerSharp.Graphics.Commands.BeginTagView right) -> bool
+static PowerSharp.Graphics.Commands.BeginTagView.operator ==(PowerSharp.Graphics.Commands.BeginTagView left, PowerSharp.Graphics.Commands.BeginTagView right) -> bool
+static PowerSharp.Graphics.Commands.Command.operator !=(PowerSharp.Graphics.Commands.Command left, PowerSharp.Graphics.Commands.Command right) -> bool
+static PowerSharp.Graphics.Commands.Command.operator ==(PowerSharp.Graphics.Commands.Command left, PowerSharp.Graphics.Commands.Command right) -> bool
+static PowerSharp.Graphics.Commands.DrawGlyphRunView.operator !=(PowerSharp.Graphics.Commands.DrawGlyphRunView left, PowerSharp.Graphics.Commands.DrawGlyphRunView right) -> bool
+static PowerSharp.Graphics.Commands.DrawGlyphRunView.operator ==(PowerSharp.Graphics.Commands.DrawGlyphRunView left, PowerSharp.Graphics.Commands.DrawGlyphRunView right) -> bool
+static PowerSharp.Graphics.Commands.DrawImageView.operator !=(PowerSharp.Graphics.Commands.DrawImageView left, PowerSharp.Graphics.Commands.DrawImageView right) -> bool
+static PowerSharp.Graphics.Commands.DrawImageView.operator ==(PowerSharp.Graphics.Commands.DrawImageView left, PowerSharp.Graphics.Commands.DrawImageView right) -> bool
+static PowerSharp.Graphics.Commands.DrawListView.operator !=(PowerSharp.Graphics.Commands.DrawListView left, PowerSharp.Graphics.Commands.DrawListView right) -> bool
+static PowerSharp.Graphics.Commands.DrawListView.operator ==(PowerSharp.Graphics.Commands.DrawListView left, PowerSharp.Graphics.Commands.DrawListView right) -> bool
+static PowerSharp.Graphics.Commands.FillPathView.operator !=(PowerSharp.Graphics.Commands.FillPathView left, PowerSharp.Graphics.Commands.FillPathView right) -> bool
+static PowerSharp.Graphics.Commands.FillPathView.operator ==(PowerSharp.Graphics.Commands.FillPathView left, PowerSharp.Graphics.Commands.FillPathView right) -> bool
+static PowerSharp.Graphics.Commands.LinkView.operator !=(PowerSharp.Graphics.Commands.LinkView left, PowerSharp.Graphics.Commands.LinkView right) -> bool
+static PowerSharp.Graphics.Commands.LinkView.operator ==(PowerSharp.Graphics.Commands.LinkView left, PowerSharp.Graphics.Commands.LinkView right) -> bool
+static PowerSharp.Graphics.Commands.PushClipGlyphsView.operator !=(PowerSharp.Graphics.Commands.PushClipGlyphsView left, PowerSharp.Graphics.Commands.PushClipGlyphsView right) -> bool
+static PowerSharp.Graphics.Commands.PushClipGlyphsView.operator ==(PowerSharp.Graphics.Commands.PushClipGlyphsView left, PowerSharp.Graphics.Commands.PushClipGlyphsView right) -> bool
+static PowerSharp.Graphics.Commands.PushClipView.operator !=(PowerSharp.Graphics.Commands.PushClipView left, PowerSharp.Graphics.Commands.PushClipView right) -> bool
+static PowerSharp.Graphics.Commands.PushClipView.operator ==(PowerSharp.Graphics.Commands.PushClipView left, PowerSharp.Graphics.Commands.PushClipView right) -> bool
+static PowerSharp.Graphics.Commands.PushLayerView.operator !=(PowerSharp.Graphics.Commands.PushLayerView left, PowerSharp.Graphics.Commands.PushLayerView right) -> bool
+static PowerSharp.Graphics.Commands.PushLayerView.operator ==(PowerSharp.Graphics.Commands.PushLayerView left, PowerSharp.Graphics.Commands.PushLayerView right) -> bool
+static PowerSharp.Graphics.Commands.PushTransformView.operator !=(PowerSharp.Graphics.Commands.PushTransformView left, PowerSharp.Graphics.Commands.PushTransformView right) -> bool
+static PowerSharp.Graphics.Commands.PushTransformView.operator ==(PowerSharp.Graphics.Commands.PushTransformView left, PowerSharp.Graphics.Commands.PushTransformView right) -> bool
+static PowerSharp.Graphics.Commands.StrokePathView.operator !=(PowerSharp.Graphics.Commands.StrokePathView left, PowerSharp.Graphics.Commands.StrokePathView right) -> bool
+static PowerSharp.Graphics.Commands.StrokePathView.operator ==(PowerSharp.Graphics.Commands.StrokePathView left, PowerSharp.Graphics.Commands.StrokePathView right) -> bool
+~override PowerSharp.Graphics.Commands.BeginArtifactView.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Commands.BeginArtifactView.ToString() -> string
+~override PowerSharp.Graphics.Commands.BeginElementView.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Commands.BeginElementView.ToString() -> string
+~override PowerSharp.Graphics.Commands.BeginTagView.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Commands.BeginTagView.ToString() -> string
+~override PowerSharp.Graphics.Commands.DrawGlyphRunView.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Commands.DrawGlyphRunView.ToString() -> string
+~override PowerSharp.Graphics.Commands.DrawImageView.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Commands.DrawListView.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Commands.FillPathView.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Commands.FillPathView.ToString() -> string
+~override PowerSharp.Graphics.Commands.LinkView.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Commands.LinkView.ToString() -> string
+~override PowerSharp.Graphics.Commands.PushClipGlyphsView.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Commands.PushClipGlyphsView.ToString() -> string
+~override PowerSharp.Graphics.Commands.PushClipView.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Commands.PushClipView.ToString() -> string
+~override PowerSharp.Graphics.Commands.PushLayerView.Equals(object obj) -> bool
+override PowerSharp.Graphics.Commands.PushLayerView.ToString() -> string!
+~override PowerSharp.Graphics.Commands.PushTransformView.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Commands.StrokePathView.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Commands.StrokePathView.ToString() -> string
+~override PowerSharp.Graphics.PremultipliedColorF.Equals(object obj) -> bool
+~override PowerSharp.Graphics.PremultipliedColorF.ToString() -> string
+override PowerSharp.Graphics.PremultipliedColorF.GetHashCode() -> int
+PowerSharp.Graphics.ColorFExtensions
+PowerSharp.Graphics.PremultipliedColorF
+PowerSharp.Graphics.PremultipliedColorF.A.get -> float
+PowerSharp.Graphics.PremultipliedColorF.A.init -> void
+PowerSharp.Graphics.PremultipliedColorF.B.get -> float
+PowerSharp.Graphics.PremultipliedColorF.B.init -> void
+PowerSharp.Graphics.PremultipliedColorF.Deconstruct(out float R, out float G, out float B, out float A) -> void
+PowerSharp.Graphics.PremultipliedColorF.Equals(PowerSharp.Graphics.PremultipliedColorF other) -> bool
+PowerSharp.Graphics.PremultipliedColorF.G.get -> float
+PowerSharp.Graphics.PremultipliedColorF.G.init -> void
+PowerSharp.Graphics.PremultipliedColorF.PremultipliedColorF() -> void
+PowerSharp.Graphics.PremultipliedColorF.PremultipliedColorF(float R, float G, float B, float A) -> void
+PowerSharp.Graphics.PremultipliedColorF.R.get -> float
+PowerSharp.Graphics.PremultipliedColorF.R.init -> void
+static PowerSharp.Graphics.ColorFExtensions.FromRgba8(PowerSharp.Primitives.Colors.Rgba32 color) -> PowerSharp.Primitives.Colors.ColorF
+static PowerSharp.Graphics.ColorFExtensions.Premultiply(this PowerSharp.Primitives.Colors.ColorF color) -> PowerSharp.Graphics.PremultipliedColorF
+static PowerSharp.Graphics.ColorFExtensions.ToRgba8(this PowerSharp.Primitives.Colors.ColorF color) -> PowerSharp.Primitives.Colors.Rgba32
+static PowerSharp.Graphics.ColorFExtensions.Unpremultiply(this PowerSharp.Graphics.PremultipliedColorF color) -> PowerSharp.Primitives.Colors.ColorF
+static PowerSharp.Graphics.PremultipliedColorF.operator !=(PowerSharp.Graphics.PremultipliedColorF left, PowerSharp.Graphics.PremultipliedColorF right) -> bool
+static PowerSharp.Graphics.PremultipliedColorF.operator ==(PowerSharp.Graphics.PremultipliedColorF left, PowerSharp.Graphics.PremultipliedColorF right) -> bool
 PowerSharp.Graphics.DisplayList
 PowerSharp.Graphics.DisplayList.Background.get -> PowerSharp.Primitives.Colors.ColorF?
 PowerSharp.Graphics.DisplayList.CommandBounds.get -> System.ReadOnlySpan<PowerSharp.Primitives.Geometry.RectangleF>
@@ -171,128 +389,32 @@ PowerSharp.Graphics.DisplayList.HasCommandBounds.get -> bool
 PowerSharp.Graphics.DisplayList.Info.get -> PowerSharp.Graphics.PageInfo
 PowerSharp.Graphics.DisplayList.PageSize.get -> PowerSharp.Primitives.Geometry.SizeF
 PowerSharp.Graphics.DisplayList.Payloads.get -> PowerSharp.Graphics.Commands.CommandPayloads!
-PowerSharp.Graphics.DisplayList.Resources.get -> PowerSharp.Graphics.Resources.DisplayListResources<PowerSharp.Graphics.Paths.Path!, PowerSharp.Graphics.Paints.Paint!, PowerSharp.Graphics.Paths.StrokeStyle!, object!, object!, PowerSharp.Graphics.SubList!, object!, object!>!
-PowerSharp.Graphics.Effects.BlurEffect
-PowerSharp.Graphics.Effects.BlurEffect.BlurEffect(float radius, bool growBounds) -> void
-PowerSharp.Graphics.Effects.BlurEffect.Equals(PowerSharp.Graphics.Effects.BlurEffect? other) -> bool
-PowerSharp.Graphics.Effects.BlurEffect.GrowBounds.get -> bool
-PowerSharp.Graphics.Effects.BlurEffect.Radius.get -> float
-PowerSharp.Graphics.Effects.Effect
-PowerSharp.Graphics.Effects.Effect.Effect(PowerSharp.Graphics.Effects.Effect! original) -> void
-PowerSharp.Graphics.Effects.EffectAlignment
-PowerSharp.Graphics.Effects.EffectAlignment.Bottom = 7 -> PowerSharp.Graphics.Effects.EffectAlignment
-PowerSharp.Graphics.Effects.EffectAlignment.BottomLeft = 6 -> PowerSharp.Graphics.Effects.EffectAlignment
-PowerSharp.Graphics.Effects.EffectAlignment.BottomRight = 8 -> PowerSharp.Graphics.Effects.EffectAlignment
-PowerSharp.Graphics.Effects.EffectAlignment.Center = 4 -> PowerSharp.Graphics.Effects.EffectAlignment
-PowerSharp.Graphics.Effects.EffectAlignment.Left = 3 -> PowerSharp.Graphics.Effects.EffectAlignment
-PowerSharp.Graphics.Effects.EffectAlignment.Right = 5 -> PowerSharp.Graphics.Effects.EffectAlignment
-PowerSharp.Graphics.Effects.EffectAlignment.Top = 1 -> PowerSharp.Graphics.Effects.EffectAlignment
-PowerSharp.Graphics.Effects.EffectAlignment.TopLeft = 0 -> PowerSharp.Graphics.Effects.EffectAlignment
-PowerSharp.Graphics.Effects.EffectAlignment.TopRight = 2 -> PowerSharp.Graphics.Effects.EffectAlignment
-PowerSharp.Graphics.Effects.EffectBounds
-PowerSharp.Graphics.Effects.EffectCompositionPlan
-PowerSharp.Graphics.Effects.EffectCompositionPlan.AsSpan() -> System.ReadOnlySpan<PowerSharp.Graphics.Effects.EffectPass!>
-PowerSharp.Graphics.Effects.EffectCompositionPlan.Count.get -> int
-PowerSharp.Graphics.Effects.EffectCompositionPlan.Equals(PowerSharp.Graphics.Effects.EffectCompositionPlan? other) -> bool
-PowerSharp.Graphics.Effects.EffectCompositionPlan.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Graphics.Effects.EffectPass!>!
-PowerSharp.Graphics.Effects.EffectCompositionPlan.IsContentOnly.get -> bool
-PowerSharp.Graphics.Effects.EffectCompositionPlan.this[int index].get -> PowerSharp.Graphics.Effects.EffectPass!
-PowerSharp.Graphics.Effects.EffectKind
-PowerSharp.Graphics.Effects.EffectKind.Blur = 5 -> PowerSharp.Graphics.Effects.EffectKind
-PowerSharp.Graphics.Effects.EffectKind.FillOverlay = 6 -> PowerSharp.Graphics.Effects.EffectKind
-PowerSharp.Graphics.Effects.EffectKind.Glow = 2 -> PowerSharp.Graphics.Effects.EffectKind
-PowerSharp.Graphics.Effects.EffectKind.InnerShadow = 1 -> PowerSharp.Graphics.Effects.EffectKind
-PowerSharp.Graphics.Effects.EffectKind.OuterShadow = 0 -> PowerSharp.Graphics.Effects.EffectKind
-PowerSharp.Graphics.Effects.EffectKind.Reflection = 4 -> PowerSharp.Graphics.Effects.EffectKind
-PowerSharp.Graphics.Effects.EffectKind.SoftEdge = 3 -> PowerSharp.Graphics.Effects.EffectKind
-PowerSharp.Graphics.Effects.EffectPass
-PowerSharp.Graphics.Effects.EffectPass.<Clone>$() -> PowerSharp.Graphics.Effects.EffectPass!
-PowerSharp.Graphics.Effects.EffectPass.Effect.get -> PowerSharp.Graphics.Effects.Effect?
-PowerSharp.Graphics.Effects.EffectPass.Equals(PowerSharp.Graphics.Effects.EffectPass? other) -> bool
-PowerSharp.Graphics.Effects.EffectPass.IsContent.get -> bool
-PowerSharp.Graphics.Effects.EffectPass.Stage.get -> PowerSharp.Graphics.Effects.EffectPassStage
-PowerSharp.Graphics.Effects.EffectPassStage
-PowerSharp.Graphics.Effects.EffectPassStage.Content = 2 -> PowerSharp.Graphics.Effects.EffectPassStage
-PowerSharp.Graphics.Effects.EffectPassStage.ContentFilter = 0 -> PowerSharp.Graphics.Effects.EffectPassStage
-PowerSharp.Graphics.Effects.EffectPassStage.OutputLayer = 1 -> PowerSharp.Graphics.Effects.EffectPassStage
-PowerSharp.Graphics.Effects.EffectSpace
+PowerSharp.Graphics.DisplayList.Resources.get -> PowerSharp.Graphics.Resources.DisplayListResources<PowerSharp.Graphics.Paths.Path!, PowerSharp.Graphics.Paints.Paint!, PowerSharp.Graphics.Paths.StrokeStyle!, object!, object!, object!, object!, object!>!
+override PowerSharp.Graphics.DisplayList.ToString() -> string!
+PowerSharp.Graphics.PageInfo
+PowerSharp.Graphics.PageInfo.Equals(PowerSharp.Graphics.PageInfo other) -> bool
+PowerSharp.Graphics.PageInfo.Index.get -> int
+PowerSharp.Graphics.PageInfo.Kind.get -> PowerSharp.Graphics.PageKind
+PowerSharp.Graphics.PageInfo.Label.get -> string!
+PowerSharp.Graphics.PageInfo.Language.get -> string?
+PowerSharp.Graphics.PageInfo.PageInfo() -> void
+PowerSharp.Graphics.PageInfo.PageInfo(PowerSharp.Graphics.PageKind kind, int index, string! label, string? language = null, string? sourceElementRef = null) -> void
+PowerSharp.Graphics.PageInfo.SourceElementRef.get -> string?
+override PowerSharp.Graphics.PageInfo.GetHashCode() -> int
+override PowerSharp.Graphics.PageInfo.ToString() -> string!
+static PowerSharp.Graphics.PageInfo.operator !=(PowerSharp.Graphics.PageInfo left, PowerSharp.Graphics.PageInfo right) -> bool
+static PowerSharp.Graphics.PageInfo.operator ==(PowerSharp.Graphics.PageInfo left, PowerSharp.Graphics.PageInfo right) -> bool
+~override PowerSharp.Graphics.PageInfo.Equals(object obj) -> bool
+PowerSharp.Graphics.PageKind
+PowerSharp.Graphics.PageKind.HandoutPage = 2 -> PowerSharp.Graphics.PageKind
+PowerSharp.Graphics.PageKind.NotesPage = 1 -> PowerSharp.Graphics.PageKind
+PowerSharp.Graphics.PageKind.Other = 4 -> PowerSharp.Graphics.PageKind
+PowerSharp.Graphics.PageKind.ShapeThumbnail = 3 -> PowerSharp.Graphics.PageKind
+PowerSharp.Graphics.PageKind.Slide = 0 -> PowerSharp.Graphics.PageKind
 PowerSharp.Graphics.Effects.EffectStack
-PowerSharp.Graphics.Effects.EffectStack.Add(PowerSharp.Graphics.Effects.Effect! effect) -> PowerSharp.Graphics.Effects.EffectStack!
-PowerSharp.Graphics.Effects.EffectStack.AsSpan() -> System.ReadOnlySpan<PowerSharp.Graphics.Effects.Effect!>
 PowerSharp.Graphics.Effects.EffectStack.Count.get -> int
 PowerSharp.Graphics.Effects.EffectStack.Equals(PowerSharp.Graphics.Effects.EffectStack? other) -> bool
-PowerSharp.Graphics.Effects.EffectStack.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Graphics.Effects.Effect!>!
 PowerSharp.Graphics.Effects.EffectStack.IsEmpty.get -> bool
-PowerSharp.Graphics.Effects.EffectStack.this[int index].get -> PowerSharp.Graphics.Effects.Effect!
-PowerSharp.Graphics.Effects.FillOverlayEffect
-PowerSharp.Graphics.Effects.FillOverlayEffect.Blend.get -> PowerSharp.Graphics.Layers.BlendMode
-PowerSharp.Graphics.Effects.FillOverlayEffect.Equals(PowerSharp.Graphics.Effects.FillOverlayEffect? other) -> bool
-PowerSharp.Graphics.Effects.FillOverlayEffect.FillOverlayEffect(PowerSharp.Graphics.Resources.PaintId paint, PowerSharp.Graphics.Layers.BlendMode blend = PowerSharp.Graphics.Layers.BlendMode.Normal) -> void
-PowerSharp.Graphics.Effects.FillOverlayEffect.Paint.get -> PowerSharp.Graphics.Resources.PaintId
-PowerSharp.Graphics.Effects.GlowEffect
-PowerSharp.Graphics.Effects.GlowEffect.Color.get -> PowerSharp.Primitives.Colors.ColorF
-PowerSharp.Graphics.Effects.GlowEffect.Equals(PowerSharp.Graphics.Effects.GlowEffect? other) -> bool
-PowerSharp.Graphics.Effects.GlowEffect.GlowEffect(PowerSharp.Primitives.Colors.ColorF color, float radius) -> void
-PowerSharp.Graphics.Effects.GlowEffect.Radius.get -> float
-PowerSharp.Graphics.Effects.InnerShadowEffect
-PowerSharp.Graphics.Effects.InnerShadowEffect.BlurRadius.get -> float
-PowerSharp.Graphics.Effects.InnerShadowEffect.Color.get -> PowerSharp.Primitives.Colors.ColorF
-PowerSharp.Graphics.Effects.InnerShadowEffect.Direction.get -> float
-PowerSharp.Graphics.Effects.InnerShadowEffect.Distance.get -> float
-PowerSharp.Graphics.Effects.InnerShadowEffect.Equals(PowerSharp.Graphics.Effects.InnerShadowEffect? other) -> bool
-PowerSharp.Graphics.Effects.InnerShadowEffect.InnerShadowEffect(PowerSharp.Primitives.Colors.ColorF color, float blurRadius, float distance, float direction) -> void
-PowerSharp.Graphics.Effects.OuterShadowEffect
-PowerSharp.Graphics.Effects.OuterShadowEffect.Alignment.get -> PowerSharp.Graphics.Effects.EffectAlignment
-PowerSharp.Graphics.Effects.OuterShadowEffect.BlurRadius.get -> float
-PowerSharp.Graphics.Effects.OuterShadowEffect.Color.get -> PowerSharp.Primitives.Colors.ColorF
-PowerSharp.Graphics.Effects.OuterShadowEffect.Direction.get -> float
-PowerSharp.Graphics.Effects.OuterShadowEffect.Distance.get -> float
-PowerSharp.Graphics.Effects.OuterShadowEffect.Equals(PowerSharp.Graphics.Effects.OuterShadowEffect? other) -> bool
-PowerSharp.Graphics.Effects.OuterShadowEffect.OuterShadowEffect(PowerSharp.Primitives.Colors.ColorF color, float blurRadius, float distance, float direction, float scaleX = 1, float scaleY = 1, float skewX = 0, float skewY = 0, PowerSharp.Graphics.Effects.EffectAlignment alignment = PowerSharp.Graphics.Effects.EffectAlignment.Bottom, bool rotateWithShape = true) -> void
-PowerSharp.Graphics.Effects.OuterShadowEffect.RotateWithShape.get -> bool
-PowerSharp.Graphics.Effects.OuterShadowEffect.ScaleX.get -> float
-PowerSharp.Graphics.Effects.OuterShadowEffect.ScaleY.get -> float
-PowerSharp.Graphics.Effects.OuterShadowEffect.SkewX.get -> float
-PowerSharp.Graphics.Effects.OuterShadowEffect.SkewY.get -> float
-PowerSharp.Graphics.Effects.ReflectionEffect
-PowerSharp.Graphics.Effects.ReflectionEffect.Alignment.get -> PowerSharp.Graphics.Effects.EffectAlignment
-PowerSharp.Graphics.Effects.ReflectionEffect.BlurRadius.get -> float
-PowerSharp.Graphics.Effects.ReflectionEffect.Direction.get -> float
-PowerSharp.Graphics.Effects.ReflectionEffect.Distance.get -> float
-PowerSharp.Graphics.Effects.ReflectionEffect.EndOpacity.get -> float
-PowerSharp.Graphics.Effects.ReflectionEffect.EndPosition.get -> float
-PowerSharp.Graphics.Effects.ReflectionEffect.Equals(PowerSharp.Graphics.Effects.ReflectionEffect? other) -> bool
-PowerSharp.Graphics.Effects.ReflectionEffect.FadeDirection.get -> float
-PowerSharp.Graphics.Effects.ReflectionEffect.ReflectionEffect(float blurRadius, float startOpacity, float endOpacity, float startPosition, float endPosition, float distance, float direction, float fadeDirection, float scaleX = 1, float scaleY = 1, float skewX = 0, float skewY = 0, PowerSharp.Graphics.Effects.EffectAlignment alignment = PowerSharp.Graphics.Effects.EffectAlignment.Bottom, bool rotateWithShape = true) -> void
-PowerSharp.Graphics.Effects.ReflectionEffect.RotateWithShape.get -> bool
-PowerSharp.Graphics.Effects.ReflectionEffect.ScaleX.get -> float
-PowerSharp.Graphics.Effects.ReflectionEffect.ScaleY.get -> float
-PowerSharp.Graphics.Effects.ReflectionEffect.SkewX.get -> float
-PowerSharp.Graphics.Effects.ReflectionEffect.SkewY.get -> float
-PowerSharp.Graphics.Effects.ReflectionEffect.StartOpacity.get -> float
-PowerSharp.Graphics.Effects.ReflectionEffect.StartPosition.get -> float
-PowerSharp.Graphics.Effects.SoftEdgeEffect
-PowerSharp.Graphics.Effects.SoftEdgeEffect.Equals(PowerSharp.Graphics.Effects.SoftEdgeEffect? other) -> bool
-PowerSharp.Graphics.Effects.SoftEdgeEffect.Radius.get -> float
-PowerSharp.Graphics.Effects.SoftEdgeEffect.SoftEdgeEffect(float radius) -> void
-PowerSharp.Graphics.Geometry.MatrixMath
-PowerSharp.Graphics.Geometry.Size2I
-PowerSharp.Graphics.Geometry.Size2I.Deconstruct(out int Width, out int Height) -> void
-PowerSharp.Graphics.Geometry.Size2I.Equals(PowerSharp.Graphics.Geometry.Size2I other) -> bool
-PowerSharp.Graphics.Geometry.Size2I.Height.get -> int
-PowerSharp.Graphics.Geometry.Size2I.Height.init -> void
-PowerSharp.Graphics.Geometry.Size2I.IsEmpty.get -> bool
-PowerSharp.Graphics.Geometry.Size2I.PixelCount.get -> long
-PowerSharp.Graphics.Geometry.Size2I.Size2I() -> void
-PowerSharp.Graphics.Geometry.Size2I.Size2I(int Width, int Height) -> void
-PowerSharp.Graphics.Geometry.Size2I.ToSizeF() -> PowerSharp.Primitives.Geometry.SizeF
-PowerSharp.Graphics.Geometry.Size2I.Width.get -> int
-PowerSharp.Graphics.Geometry.Size2I.Width.init -> void
-PowerSharp.Graphics.Images.ImageInterpolation
-PowerSharp.Graphics.Images.ImageInterpolation.Bicubic = 2 -> PowerSharp.Graphics.Images.ImageInterpolation
-PowerSharp.Graphics.Images.ImageInterpolation.Bilinear = 0 -> PowerSharp.Graphics.Images.ImageInterpolation
-PowerSharp.Graphics.Images.ImageInterpolation.HighQuality = 3 -> PowerSharp.Graphics.Images.ImageInterpolation
-PowerSharp.Graphics.Images.ImageInterpolation.Nearest = 1 -> PowerSharp.Graphics.Images.ImageInterpolation
 PowerSharp.Graphics.Layers.BlendMode
 PowerSharp.Graphics.Layers.BlendMode.Color = 14 -> PowerSharp.Graphics.Layers.BlendMode
 PowerSharp.Graphics.Layers.BlendMode.ColorBurn = 7 -> PowerSharp.Graphics.Layers.BlendMode
@@ -333,21 +455,139 @@ PowerSharp.Graphics.Layers.SoftMask.TransferTable.get -> System.ReadOnlySpan<byt
 PowerSharp.Graphics.Layers.SoftMaskKind
 PowerSharp.Graphics.Layers.SoftMaskKind.Alpha = 0 -> PowerSharp.Graphics.Layers.SoftMaskKind
 PowerSharp.Graphics.Layers.SoftMaskKind.Luminosity = 1 -> PowerSharp.Graphics.Layers.SoftMaskKind
-PowerSharp.Graphics.PageInfo
-PowerSharp.Graphics.PageInfo.Equals(PowerSharp.Graphics.PageInfo other) -> bool
-PowerSharp.Graphics.PageInfo.Index.get -> int
-PowerSharp.Graphics.PageInfo.Kind.get -> PowerSharp.Graphics.PageKind
-PowerSharp.Graphics.PageInfo.Label.get -> string!
-PowerSharp.Graphics.PageInfo.Language.get -> string?
-PowerSharp.Graphics.PageInfo.PageInfo() -> void
-PowerSharp.Graphics.PageInfo.PageInfo(PowerSharp.Graphics.PageKind kind, int index, string! label, string? language = null, string? sourceElementRef = null) -> void
-PowerSharp.Graphics.PageInfo.SourceElementRef.get -> string?
-PowerSharp.Graphics.PageKind
-PowerSharp.Graphics.PageKind.HandoutPage = 2 -> PowerSharp.Graphics.PageKind
-PowerSharp.Graphics.PageKind.NotesPage = 1 -> PowerSharp.Graphics.PageKind
-PowerSharp.Graphics.PageKind.Other = 4 -> PowerSharp.Graphics.PageKind
-PowerSharp.Graphics.PageKind.ShapeThumbnail = 3 -> PowerSharp.Graphics.PageKind
-PowerSharp.Graphics.PageKind.Slide = 0 -> PowerSharp.Graphics.PageKind
+const PowerSharp.Graphics.Layers.SoftMask.TransferTableLength = 256 -> int
+override PowerSharp.Graphics.Effects.EffectStack.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.EffectStack.GetHashCode() -> int
+override PowerSharp.Graphics.Layers.LayerParams.GetHashCode() -> int
+override PowerSharp.Graphics.Layers.LayerParams.ToString() -> string!
+override PowerSharp.Graphics.Layers.SoftMask.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Layers.SoftMask.GetHashCode() -> int
+override PowerSharp.Graphics.Layers.SoftMask.ToString() -> string!
+static PowerSharp.Graphics.Effects.EffectStack.Empty.get -> PowerSharp.Graphics.Effects.EffectStack!
+static PowerSharp.Graphics.Effects.EffectStack.operator !=(PowerSharp.Graphics.Effects.EffectStack? left, PowerSharp.Graphics.Effects.EffectStack? right) -> bool
+static PowerSharp.Graphics.Effects.EffectStack.operator ==(PowerSharp.Graphics.Effects.EffectStack? left, PowerSharp.Graphics.Effects.EffectStack? right) -> bool
+static PowerSharp.Graphics.Layers.LayerParams.Default.get -> PowerSharp.Graphics.Layers.LayerParams
+static PowerSharp.Graphics.Layers.LayerParams.operator !=(PowerSharp.Graphics.Layers.LayerParams left, PowerSharp.Graphics.Layers.LayerParams right) -> bool
+static PowerSharp.Graphics.Layers.LayerParams.operator ==(PowerSharp.Graphics.Layers.LayerParams left, PowerSharp.Graphics.Layers.LayerParams right) -> bool
+static PowerSharp.Graphics.Layers.SoftMask.CreateAlpha(PowerSharp.Graphics.Resources.SubListId subList, System.ReadOnlySpan<byte> transferTable = default(System.ReadOnlySpan<byte>)) -> PowerSharp.Graphics.Layers.SoftMask!
+static PowerSharp.Graphics.Layers.SoftMask.CreateLuminosity(PowerSharp.Graphics.Resources.SubListId subList) -> PowerSharp.Graphics.Layers.SoftMask!
+static PowerSharp.Graphics.Layers.SoftMask.CreateLuminosity(PowerSharp.Graphics.Resources.SubListId subList, PowerSharp.Primitives.Colors.ColorF backdropColor, System.ReadOnlySpan<byte> transferTable = default(System.ReadOnlySpan<byte>)) -> PowerSharp.Graphics.Layers.SoftMask!
+static PowerSharp.Graphics.Layers.SoftMask.operator !=(PowerSharp.Graphics.Layers.SoftMask? left, PowerSharp.Graphics.Layers.SoftMask? right) -> bool
+static PowerSharp.Graphics.Layers.SoftMask.operator ==(PowerSharp.Graphics.Layers.SoftMask? left, PowerSharp.Graphics.Layers.SoftMask? right) -> bool
+~override PowerSharp.Graphics.Layers.LayerParams.Equals(object obj) -> bool
+PowerSharp.Graphics.Paths.Path
+PowerSharp.Graphics.Paths.Path.EnumerateSubpaths() -> PowerSharp.Graphics.Paths.SubpathEnumerator
+PowerSharp.Graphics.Paths.Path.Equals(PowerSharp.Graphics.Paths.Path? other) -> bool
+PowerSharp.Graphics.Paths.Path.IsEmpty.get -> bool
+PowerSharp.Graphics.Paths.Path.PointCount.get -> int
+PowerSharp.Graphics.Paths.Path.Points.get -> System.ReadOnlySpan<System.Numerics.Vector2>
+PowerSharp.Graphics.Paths.Path.SubpathCount.get -> int
+PowerSharp.Graphics.Paths.Path.VerbCount.get -> int
+PowerSharp.Graphics.Paths.Path.Verbs.get -> System.ReadOnlySpan<PowerSharp.Graphics.Paths.PathVerb>
+PowerSharp.Graphics.Paths.PathBuilder
+PowerSharp.Graphics.Paths.PathBuilder.Clear() -> PowerSharp.Graphics.Paths.PathBuilder!
+PowerSharp.Graphics.Paths.PathBuilder.Close() -> PowerSharp.Graphics.Paths.PathBuilder!
+PowerSharp.Graphics.Paths.PathBuilder.CubicTo(System.Numerics.Vector2 control1, System.Numerics.Vector2 control2, System.Numerics.Vector2 end) -> PowerSharp.Graphics.Paths.PathBuilder!
+PowerSharp.Graphics.Paths.PathBuilder.CurrentPoint.get -> System.Numerics.Vector2
+PowerSharp.Graphics.Paths.PathBuilder.LineTo(System.Numerics.Vector2 point) -> PowerSharp.Graphics.Paths.PathBuilder!
+PowerSharp.Graphics.Paths.PathBuilder.MoveTo(System.Numerics.Vector2 point) -> PowerSharp.Graphics.Paths.PathBuilder!
+PowerSharp.Graphics.Paths.PathBuilder.PathBuilder() -> void
+PowerSharp.Graphics.Paths.PathBuilder.QuadTo(System.Numerics.Vector2 control, System.Numerics.Vector2 end) -> PowerSharp.Graphics.Paths.PathBuilder!
+PowerSharp.Graphics.Paths.PathBuilder.ToPath() -> PowerSharp.Graphics.Paths.Path!
+PowerSharp.Graphics.Paths.PathVerb
+PowerSharp.Graphics.Paths.PathVerb.Close = 4 -> PowerSharp.Graphics.Paths.PathVerb
+PowerSharp.Graphics.Paths.PathVerb.CubicTo = 3 -> PowerSharp.Graphics.Paths.PathVerb
+PowerSharp.Graphics.Paths.PathVerb.LineTo = 1 -> PowerSharp.Graphics.Paths.PathVerb
+PowerSharp.Graphics.Paths.PathVerb.MoveTo = 0 -> PowerSharp.Graphics.Paths.PathVerb
+PowerSharp.Graphics.Paths.PathVerb.QuadTo = 2 -> PowerSharp.Graphics.Paths.PathVerb
+PowerSharp.Graphics.Paths.PathVerbExtensions
+PowerSharp.Graphics.Paths.StrokeCap
+PowerSharp.Graphics.Paths.StrokeCap.Flat = 0 -> PowerSharp.Graphics.Paths.StrokeCap
+PowerSharp.Graphics.Paths.StrokeCap.Round = 2 -> PowerSharp.Graphics.Paths.StrokeCap
+PowerSharp.Graphics.Paths.StrokeCap.Square = 1 -> PowerSharp.Graphics.Paths.StrokeCap
+PowerSharp.Graphics.Paths.StrokeJoin
+PowerSharp.Graphics.Paths.StrokeJoin.Bevel = 2 -> PowerSharp.Graphics.Paths.StrokeJoin
+PowerSharp.Graphics.Paths.StrokeJoin.Miter = 0 -> PowerSharp.Graphics.Paths.StrokeJoin
+PowerSharp.Graphics.Paths.StrokeJoin.Round = 1 -> PowerSharp.Graphics.Paths.StrokeJoin
+PowerSharp.Graphics.Paths.StrokeStyle
+PowerSharp.Graphics.Paths.StrokeStyle.Cap.get -> PowerSharp.Graphics.Paths.StrokeCap
+PowerSharp.Graphics.Paths.StrokeStyle.CapsOnDashes.get -> bool
+PowerSharp.Graphics.Paths.StrokeStyle.DashArray.get -> System.ReadOnlySpan<float>
+PowerSharp.Graphics.Paths.StrokeStyle.DashOffset.get -> float
+PowerSharp.Graphics.Paths.StrokeStyle.DashPatternLength.get -> float
+PowerSharp.Graphics.Paths.StrokeStyle.Equals(PowerSharp.Graphics.Paths.StrokeStyle? other) -> bool
+PowerSharp.Graphics.Paths.StrokeStyle.IsDashed.get -> bool
+PowerSharp.Graphics.Paths.StrokeStyle.IsHairline.get -> bool
+PowerSharp.Graphics.Paths.StrokeStyle.Join.get -> PowerSharp.Graphics.Paths.StrokeJoin
+PowerSharp.Graphics.Paths.StrokeStyle.MiterLimit.get -> float
+PowerSharp.Graphics.Paths.StrokeStyle.StrokeStyle(float width, PowerSharp.Graphics.Paths.StrokeCap cap = PowerSharp.Graphics.Paths.StrokeCap.Flat, PowerSharp.Graphics.Paths.StrokeJoin join = PowerSharp.Graphics.Paths.StrokeJoin.Miter, float miterLimit = 10, System.ReadOnlySpan<float> dashArray = default(System.ReadOnlySpan<float>), float dashOffset = 0, bool capsOnDashes = true) -> void
+PowerSharp.Graphics.Paths.StrokeStyle.Width.get -> float
+PowerSharp.Graphics.Paths.Subpath
+PowerSharp.Graphics.Paths.Subpath.IsClosed.get -> bool
+PowerSharp.Graphics.Paths.Subpath.PointIndex.get -> int
+PowerSharp.Graphics.Paths.Subpath.Points.get -> System.ReadOnlySpan<System.Numerics.Vector2>
+PowerSharp.Graphics.Paths.Subpath.StartPoint.get -> System.Numerics.Vector2
+PowerSharp.Graphics.Paths.Subpath.Subpath() -> void
+PowerSharp.Graphics.Paths.Subpath.VerbIndex.get -> int
+PowerSharp.Graphics.Paths.Subpath.Verbs.get -> System.ReadOnlySpan<PowerSharp.Graphics.Paths.PathVerb>
+PowerSharp.Graphics.Paths.SubpathEnumerator
+PowerSharp.Graphics.Paths.SubpathEnumerator.Current.get -> PowerSharp.Graphics.Paths.Subpath
+PowerSharp.Graphics.Paths.SubpathEnumerator.GetEnumerator() -> PowerSharp.Graphics.Paths.SubpathEnumerator
+PowerSharp.Graphics.Paths.SubpathEnumerator.MoveNext() -> bool
+PowerSharp.Graphics.Paths.SubpathEnumerator.SubpathEnumerator() -> void
+const PowerSharp.Graphics.Paths.StrokeStyle.DefaultMiterLimit = 10 -> float
+override PowerSharp.Graphics.Paths.Path.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Paths.Path.GetHashCode() -> int
+override PowerSharp.Graphics.Paths.Path.ToString() -> string!
+override PowerSharp.Graphics.Paths.StrokeStyle.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Paths.StrokeStyle.GetHashCode() -> int
+override PowerSharp.Graphics.Paths.StrokeStyle.ToString() -> string!
+static PowerSharp.Graphics.Paths.Path.Empty.get -> PowerSharp.Graphics.Paths.Path!
+static PowerSharp.Graphics.Paths.Path.operator !=(PowerSharp.Graphics.Paths.Path? left, PowerSharp.Graphics.Paths.Path? right) -> bool
+static PowerSharp.Graphics.Paths.Path.operator ==(PowerSharp.Graphics.Paths.Path? left, PowerSharp.Graphics.Paths.Path? right) -> bool
+static PowerSharp.Graphics.Paths.PathVerbExtensions.PointCount(this PowerSharp.Graphics.Paths.PathVerb verb) -> int
+static PowerSharp.Graphics.Paths.StrokeStyle.Hairline.get -> PowerSharp.Graphics.Paths.StrokeStyle!
+static PowerSharp.Graphics.Paths.StrokeStyle.operator !=(PowerSharp.Graphics.Paths.StrokeStyle? left, PowerSharp.Graphics.Paths.StrokeStyle? right) -> bool
+static PowerSharp.Graphics.Paths.StrokeStyle.operator ==(PowerSharp.Graphics.Paths.StrokeStyle? left, PowerSharp.Graphics.Paths.StrokeStyle? right) -> bool
+~override PowerSharp.Graphics.Paints.GradientStop.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Paints.GradientStop.ToString() -> string
+abstract PowerSharp.Graphics.Paints.Paint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
+abstract PowerSharp.Graphics.Paints.Paint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
+override abstract PowerSharp.Graphics.Paints.Paint.GetHashCode() -> int
+override abstract PowerSharp.Graphics.Paints.Paint.ToString() -> string!
+override PowerSharp.Graphics.Paints.GradientStop.GetHashCode() -> int
+override PowerSharp.Graphics.Paints.GradientStops.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Paints.GradientStops.GetHashCode() -> int
+override PowerSharp.Graphics.Paints.GradientStops.ToString() -> string!
+override PowerSharp.Graphics.Paints.ImagePaint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
+override PowerSharp.Graphics.Paints.ImagePaint.GetHashCode() -> int
+override PowerSharp.Graphics.Paints.ImagePaint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
+override PowerSharp.Graphics.Paints.ImagePaint.ToString() -> string!
+override PowerSharp.Graphics.Paints.LinearGradientPaint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
+override PowerSharp.Graphics.Paints.LinearGradientPaint.GetHashCode() -> int
+override PowerSharp.Graphics.Paints.LinearGradientPaint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
+override PowerSharp.Graphics.Paints.LinearGradientPaint.ToString() -> string!
+override PowerSharp.Graphics.Paints.PatternPaint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
+override PowerSharp.Graphics.Paints.PatternPaint.GetHashCode() -> int
+override PowerSharp.Graphics.Paints.PatternPaint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
+override PowerSharp.Graphics.Paints.PatternPaint.ToString() -> string!
+override PowerSharp.Graphics.Paints.RadialGradientPaint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
+override PowerSharp.Graphics.Paints.RadialGradientPaint.GetHashCode() -> int
+override PowerSharp.Graphics.Paints.RadialGradientPaint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
+override PowerSharp.Graphics.Paints.RadialGradientPaint.ToString() -> string!
+override PowerSharp.Graphics.Paints.RectGradientPaint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
+override PowerSharp.Graphics.Paints.RectGradientPaint.GetHashCode() -> int
+override PowerSharp.Graphics.Paints.RectGradientPaint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
+override PowerSharp.Graphics.Paints.RectGradientPaint.ToString() -> string!
+override PowerSharp.Graphics.Paints.ShapeGradientPaint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
+override PowerSharp.Graphics.Paints.ShapeGradientPaint.GetHashCode() -> int
+override PowerSharp.Graphics.Paints.ShapeGradientPaint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
+override PowerSharp.Graphics.Paints.ShapeGradientPaint.ToString() -> string!
+override PowerSharp.Graphics.Paints.SolidPaint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
+override PowerSharp.Graphics.Paints.SolidPaint.GetHashCode() -> int
+override PowerSharp.Graphics.Paints.SolidPaint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
+override PowerSharp.Graphics.Paints.SolidPaint.ToString() -> string!
+override sealed PowerSharp.Graphics.Paints.Paint.Equals(object? obj) -> bool
 PowerSharp.Graphics.Paints.AlphaInterpolation
 PowerSharp.Graphics.Paints.AlphaInterpolation.Premultiplied = 0 -> PowerSharp.Graphics.Paints.AlphaInterpolation
 PowerSharp.Graphics.Paints.AlphaInterpolation.Straight = 1 -> PowerSharp.Graphics.Paints.AlphaInterpolation
@@ -448,27 +688,54 @@ PowerSharp.Graphics.Paints.ShapeGradientPaint.Transform.get -> System.Numerics.M
 PowerSharp.Graphics.Paints.SolidPaint
 PowerSharp.Graphics.Paints.SolidPaint.Color.get -> PowerSharp.Primitives.Colors.ColorF
 PowerSharp.Graphics.Paints.SolidPaint.SolidPaint(PowerSharp.Primitives.Colors.ColorF color) -> void
-PowerSharp.Graphics.Paths.DashRun
-PowerSharp.Graphics.Paths.DashRun.Count.get -> int
-PowerSharp.Graphics.Paths.DashRun.Count.init -> void
-PowerSharp.Graphics.Paths.DashRun.DashRun() -> void
-PowerSharp.Graphics.Paths.DashRun.DashRun(int Start, int Count, bool IsClosed, bool StartIsSubpathEnd, bool EndIsSubpathEnd) -> void
-PowerSharp.Graphics.Paths.DashRun.Deconstruct(out int Start, out int Count, out bool IsClosed, out bool StartIsSubpathEnd, out bool EndIsSubpathEnd) -> void
-PowerSharp.Graphics.Paths.DashRun.EndIsSubpathEnd.get -> bool
-PowerSharp.Graphics.Paths.DashRun.EndIsSubpathEnd.init -> void
-PowerSharp.Graphics.Paths.DashRun.Equals(PowerSharp.Graphics.Paths.DashRun other) -> bool
-PowerSharp.Graphics.Paths.DashRun.HasEndCap(bool capsOnDashes) -> bool
-PowerSharp.Graphics.Paths.DashRun.HasStartCap(bool capsOnDashes) -> bool
-PowerSharp.Graphics.Paths.DashRun.IsClosed.get -> bool
-PowerSharp.Graphics.Paths.DashRun.IsClosed.init -> void
-PowerSharp.Graphics.Paths.DashRun.Start.get -> int
-PowerSharp.Graphics.Paths.DashRun.Start.init -> void
-PowerSharp.Graphics.Paths.DashRun.StartIsSubpathEnd.get -> bool
-PowerSharp.Graphics.Paths.DashRun.StartIsSubpathEnd.init -> void
-PowerSharp.Graphics.Paths.Dasher
-PowerSharp.Graphics.Paths.FillRule
-PowerSharp.Graphics.Paths.FillRule.EvenOdd = 1 -> PowerSharp.Graphics.Paths.FillRule
-PowerSharp.Graphics.Paths.FillRule.NonZero = 0 -> PowerSharp.Graphics.Paths.FillRule
+static PowerSharp.Graphics.Paints.GradientStop.operator !=(PowerSharp.Graphics.Paints.GradientStop left, PowerSharp.Graphics.Paints.GradientStop right) -> bool
+static PowerSharp.Graphics.Paints.GradientStop.operator ==(PowerSharp.Graphics.Paints.GradientStop left, PowerSharp.Graphics.Paints.GradientStop right) -> bool
+static PowerSharp.Graphics.Paints.GradientStops.Create(System.ReadOnlySpan<PowerSharp.Graphics.Paints.GradientStop> stops) -> PowerSharp.Graphics.Paints.GradientStops!
+static PowerSharp.Graphics.Paints.GradientStops.Solid(PowerSharp.Primitives.Colors.ColorF color) -> PowerSharp.Graphics.Paints.GradientStops!
+static PowerSharp.Graphics.Paints.PatternPaint.FromImage(PowerSharp.Graphics.Resources.ImageId tile, PowerSharp.Primitives.Geometry.RectangleF tileRect, System.Numerics.Matrix3x2? transform = null) -> PowerSharp.Graphics.Paints.PatternPaint!
+static PowerSharp.Graphics.Paints.PatternPaint.FromSubList(PowerSharp.Graphics.Resources.SubListId tile, PowerSharp.Primitives.Geometry.RectangleF tileRect, System.Numerics.Matrix3x2? transform = null) -> PowerSharp.Graphics.Paints.PatternPaint!
+PowerSharp.Graphics.Building.BuilderScope
+PowerSharp.Graphics.Building.BuilderScope.BuilderScope() -> void
+PowerSharp.Graphics.Building.BuilderScope.Dispose() -> void
+PowerSharp.Graphics.Building.DisplayListBuilder
+PowerSharp.Graphics.Building.DisplayListBuilder.Artifact(PowerSharp.Graphics.Commands.ArtifactKind kind) -> PowerSharp.Graphics.Building.BuilderScope
+PowerSharp.Graphics.Building.DisplayListBuilder.Background.get -> PowerSharp.Primitives.Colors.ColorF?
+PowerSharp.Graphics.Building.DisplayListBuilder.BeginArtifact(PowerSharp.Graphics.Commands.ArtifactKind kind) -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.BeginElement(string! elementRef) -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.BeginTag(PowerSharp.Graphics.Resources.TagId tag) -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.Build() -> PowerSharp.Graphics.DisplayList!
+PowerSharp.Graphics.Building.DisplayListBuilder.Clip(PowerSharp.Graphics.Resources.PathId path, PowerSharp.Graphics.Paths.FillRule fillRule = PowerSharp.Graphics.Paths.FillRule.NonZero, bool antialias = true) -> PowerSharp.Graphics.Building.BuilderScope
+PowerSharp.Graphics.Building.DisplayListBuilder.ClipGlyphs(PowerSharp.Graphics.Resources.GlyphRunId glyphRun) -> PowerSharp.Graphics.Building.BuilderScope
+PowerSharp.Graphics.Building.DisplayListBuilder.CommandCount.get -> int
+PowerSharp.Graphics.Building.DisplayListBuilder.CurrentTransform.get -> System.Numerics.Matrix3x2
+PowerSharp.Graphics.Building.DisplayListBuilder.DisplayListBuilder(PowerSharp.Primitives.Geometry.SizeF pageSize, PowerSharp.Graphics.PageInfo info = default(PowerSharp.Graphics.PageInfo), PowerSharp.Primitives.Colors.ColorF? background = null, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics = null) -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.Element(string! elementRef) -> PowerSharp.Graphics.Building.BuilderScope
+PowerSharp.Graphics.Building.DisplayListBuilder.EndArtifact() -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.EndElement() -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.EndTag() -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.Info.get -> PowerSharp.Graphics.PageInfo
+PowerSharp.Graphics.Building.DisplayListBuilder.Layer(PowerSharp.Graphics.Layers.LayerParams parameters) -> PowerSharp.Graphics.Building.BuilderScope
+PowerSharp.Graphics.Building.DisplayListBuilder.PageSize.get -> PowerSharp.Primitives.Geometry.SizeF
+PowerSharp.Graphics.Building.DisplayListBuilder.PopClip() -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.PopLayer() -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.PopTransform() -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.PushClip(PowerSharp.Graphics.Resources.PathId path, PowerSharp.Graphics.Paths.FillRule fillRule = PowerSharp.Graphics.Paths.FillRule.NonZero, bool antialias = true) -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.PushClipGlyphs(PowerSharp.Graphics.Resources.GlyphRunId glyphRun) -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.PushLayer(PowerSharp.Graphics.Layers.LayerParams parameters) -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.PushTransform(System.Numerics.Matrix3x2 transform) -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.ScopeDepth.get -> int
+PowerSharp.Graphics.Building.DisplayListBuilder.Tag(PowerSharp.Graphics.Resources.TagId tag) -> PowerSharp.Graphics.Building.BuilderScope
+PowerSharp.Graphics.Building.DisplayListBuilder.Transform(System.Numerics.Matrix3x2 transform) -> PowerSharp.Graphics.Building.BuilderScope
+PowerSharp.Graphics.Paths.Path.Bounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Graphics.Paths.PathBounds
+PowerSharp.Graphics.Paths.PathBuilder.ArcTo(System.Numerics.Vector2 center, System.Numerics.Vector2 radii, float rotationRadians, float startRadians, float sweepRadians) -> PowerSharp.Graphics.Paths.PathBuilder!
+PowerSharp.Graphics.Paths.PathBuilder.ArcTo(System.Numerics.Vector2 radii, float rotationRadians, bool largeArc, bool clockwise, System.Numerics.Vector2 end) -> PowerSharp.Graphics.Paths.PathBuilder!
+PowerSharp.Graphics.Paths.PathTransform
+static PowerSharp.Graphics.Paths.PathBounds.Compute(PowerSharp.Graphics.Paths.Path! path) -> PowerSharp.Primitives.Geometry.RectangleF
+static PowerSharp.Graphics.Paths.PathBounds.Compute(PowerSharp.Graphics.Paths.Path! path, System.Numerics.Matrix3x2 matrix) -> PowerSharp.Primitives.Geometry.RectangleF
+static PowerSharp.Graphics.Paths.PathTransform.Transform(PowerSharp.Graphics.Paths.Path! path, System.Numerics.Matrix3x2 matrix) -> PowerSharp.Graphics.Paths.Path!
+const PowerSharp.Graphics.Paths.Flattener.DefaultTolerance = 0.1 -> float
+const PowerSharp.Graphics.Paths.Flattener.MaxSegmentsPerCurve = 4096 -> int
 PowerSharp.Graphics.Paths.FlatSubpath
 PowerSharp.Graphics.Paths.FlatSubpath.Count.get -> int
 PowerSharp.Graphics.Paths.FlatSubpath.Count.init -> void
@@ -481,190 +748,158 @@ PowerSharp.Graphics.Paths.FlatSubpath.IsClosed.init -> void
 PowerSharp.Graphics.Paths.FlatSubpath.Start.get -> int
 PowerSharp.Graphics.Paths.FlatSubpath.Start.init -> void
 PowerSharp.Graphics.Paths.Flattener
-PowerSharp.Graphics.Paths.Hairline
-PowerSharp.Graphics.Paths.HitTester
-PowerSharp.Graphics.Paths.Path
-PowerSharp.Graphics.Paths.Path.Bounds.get -> PowerSharp.Primitives.Geometry.RectangleF
-PowerSharp.Graphics.Paths.Path.EnumerateSubpaths() -> PowerSharp.Graphics.Paths.SubpathEnumerator
-PowerSharp.Graphics.Paths.Path.Equals(PowerSharp.Graphics.Paths.Path? other) -> bool
-PowerSharp.Graphics.Paths.Path.IsEmpty.get -> bool
-PowerSharp.Graphics.Paths.Path.PointCount.get -> int
-PowerSharp.Graphics.Paths.Path.Points.get -> System.ReadOnlySpan<System.Numerics.Vector2>
-PowerSharp.Graphics.Paths.Path.SubpathCount.get -> int
-PowerSharp.Graphics.Paths.Path.VerbCount.get -> int
-PowerSharp.Graphics.Paths.Path.Verbs.get -> System.ReadOnlySpan<PowerSharp.Graphics.Paths.PathVerb>
-PowerSharp.Graphics.Paths.PathBounds
-PowerSharp.Graphics.Paths.PathBuilder
-PowerSharp.Graphics.Paths.PathBuilder.ArcTo(System.Numerics.Vector2 center, System.Numerics.Vector2 radii, float rotationRadians, float startRadians, float sweepRadians) -> PowerSharp.Graphics.Paths.PathBuilder!
-PowerSharp.Graphics.Paths.PathBuilder.ArcTo(System.Numerics.Vector2 radii, float rotationRadians, bool largeArc, bool clockwise, System.Numerics.Vector2 end) -> PowerSharp.Graphics.Paths.PathBuilder!
-PowerSharp.Graphics.Paths.PathBuilder.Clear() -> PowerSharp.Graphics.Paths.PathBuilder!
-PowerSharp.Graphics.Paths.PathBuilder.Close() -> PowerSharp.Graphics.Paths.PathBuilder!
-PowerSharp.Graphics.Paths.PathBuilder.CubicTo(System.Numerics.Vector2 control1, System.Numerics.Vector2 control2, System.Numerics.Vector2 end) -> PowerSharp.Graphics.Paths.PathBuilder!
-PowerSharp.Graphics.Paths.PathBuilder.CurrentPoint.get -> System.Numerics.Vector2
-PowerSharp.Graphics.Paths.PathBuilder.LineTo(System.Numerics.Vector2 point) -> PowerSharp.Graphics.Paths.PathBuilder!
-PowerSharp.Graphics.Paths.PathBuilder.MoveTo(System.Numerics.Vector2 point) -> PowerSharp.Graphics.Paths.PathBuilder!
-PowerSharp.Graphics.Paths.PathBuilder.PathBuilder() -> void
-PowerSharp.Graphics.Paths.PathBuilder.QuadTo(System.Numerics.Vector2 control, System.Numerics.Vector2 end) -> PowerSharp.Graphics.Paths.PathBuilder!
-PowerSharp.Graphics.Paths.PathBuilder.ToPath() -> PowerSharp.Graphics.Paths.Path!
-PowerSharp.Graphics.Paths.PathTransform
-PowerSharp.Graphics.Paths.PathVerb
-PowerSharp.Graphics.Paths.PathVerb.Close = 4 -> PowerSharp.Graphics.Paths.PathVerb
-PowerSharp.Graphics.Paths.PathVerb.CubicTo = 3 -> PowerSharp.Graphics.Paths.PathVerb
-PowerSharp.Graphics.Paths.PathVerb.LineTo = 1 -> PowerSharp.Graphics.Paths.PathVerb
-PowerSharp.Graphics.Paths.PathVerb.MoveTo = 0 -> PowerSharp.Graphics.Paths.PathVerb
-PowerSharp.Graphics.Paths.PathVerb.QuadTo = 2 -> PowerSharp.Graphics.Paths.PathVerb
-PowerSharp.Graphics.Paths.PathVerbExtensions
-PowerSharp.Graphics.Paths.StrokeCap
-PowerSharp.Graphics.Paths.StrokeCap.Flat = 0 -> PowerSharp.Graphics.Paths.StrokeCap
-PowerSharp.Graphics.Paths.StrokeCap.Round = 2 -> PowerSharp.Graphics.Paths.StrokeCap
-PowerSharp.Graphics.Paths.StrokeCap.Square = 1 -> PowerSharp.Graphics.Paths.StrokeCap
-PowerSharp.Graphics.Paths.StrokeJoin
-PowerSharp.Graphics.Paths.StrokeJoin.Bevel = 2 -> PowerSharp.Graphics.Paths.StrokeJoin
-PowerSharp.Graphics.Paths.StrokeJoin.Miter = 0 -> PowerSharp.Graphics.Paths.StrokeJoin
-PowerSharp.Graphics.Paths.StrokeJoin.Round = 1 -> PowerSharp.Graphics.Paths.StrokeJoin
-PowerSharp.Graphics.Paths.StrokeStyle
-PowerSharp.Graphics.Paths.StrokeStyle.Cap.get -> PowerSharp.Graphics.Paths.StrokeCap
-PowerSharp.Graphics.Paths.StrokeStyle.CapsOnDashes.get -> bool
-PowerSharp.Graphics.Paths.StrokeStyle.DashArray.get -> System.ReadOnlySpan<float>
-PowerSharp.Graphics.Paths.StrokeStyle.DashOffset.get -> float
-PowerSharp.Graphics.Paths.StrokeStyle.DashPatternLength.get -> float
-PowerSharp.Graphics.Paths.StrokeStyle.Equals(PowerSharp.Graphics.Paths.StrokeStyle? other) -> bool
-PowerSharp.Graphics.Paths.StrokeStyle.IsDashed.get -> bool
-PowerSharp.Graphics.Paths.StrokeStyle.IsHairline.get -> bool
-PowerSharp.Graphics.Paths.StrokeStyle.Join.get -> PowerSharp.Graphics.Paths.StrokeJoin
-PowerSharp.Graphics.Paths.StrokeStyle.MiterLimit.get -> float
-PowerSharp.Graphics.Paths.StrokeStyle.StrokeStyle(float width, PowerSharp.Graphics.Paths.StrokeCap cap = PowerSharp.Graphics.Paths.StrokeCap.Flat, PowerSharp.Graphics.Paths.StrokeJoin join = PowerSharp.Graphics.Paths.StrokeJoin.Miter, float miterLimit = 10, System.ReadOnlySpan<float> dashArray = default(System.ReadOnlySpan<float>), float dashOffset = 0, bool capsOnDashes = true) -> void
-PowerSharp.Graphics.Paths.StrokeStyle.Width.get -> float
-PowerSharp.Graphics.Paths.Subpath
-PowerSharp.Graphics.Paths.Subpath.IsClosed.get -> bool
-PowerSharp.Graphics.Paths.Subpath.PointIndex.get -> int
-PowerSharp.Graphics.Paths.Subpath.Points.get -> System.ReadOnlySpan<System.Numerics.Vector2>
-PowerSharp.Graphics.Paths.Subpath.StartPoint.get -> System.Numerics.Vector2
-PowerSharp.Graphics.Paths.Subpath.Subpath() -> void
-PowerSharp.Graphics.Paths.Subpath.VerbIndex.get -> int
-PowerSharp.Graphics.Paths.Subpath.Verbs.get -> System.ReadOnlySpan<PowerSharp.Graphics.Paths.PathVerb>
-PowerSharp.Graphics.Paths.SubpathEnumerator
-PowerSharp.Graphics.Paths.SubpathEnumerator.Current.get -> PowerSharp.Graphics.Paths.Subpath
-PowerSharp.Graphics.Paths.SubpathEnumerator.GetEnumerator() -> PowerSharp.Graphics.Paths.SubpathEnumerator
-PowerSharp.Graphics.Paths.SubpathEnumerator.MoveNext() -> bool
-PowerSharp.Graphics.Paths.SubpathEnumerator.SubpathEnumerator() -> void
-PowerSharp.Graphics.PremultipliedColorF
-PowerSharp.Graphics.PremultipliedColorF.A.get -> float
-PowerSharp.Graphics.PremultipliedColorF.A.init -> void
-PowerSharp.Graphics.PremultipliedColorF.B.get -> float
-PowerSharp.Graphics.PremultipliedColorF.B.init -> void
-PowerSharp.Graphics.PremultipliedColorF.Deconstruct(out float R, out float G, out float B, out float A) -> void
-PowerSharp.Graphics.PremultipliedColorF.Equals(PowerSharp.Graphics.PremultipliedColorF other) -> bool
-PowerSharp.Graphics.PremultipliedColorF.G.get -> float
-PowerSharp.Graphics.PremultipliedColorF.G.init -> void
-PowerSharp.Graphics.PremultipliedColorF.PremultipliedColorF() -> void
-PowerSharp.Graphics.PremultipliedColorF.PremultipliedColorF(float R, float G, float B, float A) -> void
-PowerSharp.Graphics.PremultipliedColorF.R.get -> float
-PowerSharp.Graphics.PremultipliedColorF.R.init -> void
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.DisplayListResources(PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.PathId, TPath>! paths, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.PaintId, TPaint>! paints, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.StrokeId, TStroke>! strokes, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.ImageId, TImage>! images, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.GlyphRunId, TGlyphRun>! glyphRuns, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.SubListId, TSubList>! subLists, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.LinkId, TLink>! links, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.TagId, TTag>! tags) -> void
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.GlyphRunCount.get -> int
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.GlyphRuns.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.GlyphRunId, TGlyphRun>!
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.ImageCount.get -> int
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.Images.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.ImageId, TImage>!
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.LinkCount.get -> int
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.Links.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.LinkId, TLink>!
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.PaintCount.get -> int
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.Paints.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.PaintId, TPaint>!
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.PathCount.get -> int
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.Paths.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.PathId, TPath>!
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.StrokeCount.get -> int
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.Strokes.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.StrokeId, TStroke>!
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.SubListCount.get -> int
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.SubLists.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.SubListId, TSubList>!
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TagCount.get -> int
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.Tags.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.TagId, TTag>!
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.GlyphRunId id, out TGlyphRun value) -> bool
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.ImageId id, out TImage value) -> bool
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.LinkId id, out TLink value) -> bool
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.PaintId id, out TPaint value) -> bool
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.PathId id, out TPath value) -> bool
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.StrokeId id, out TStroke value) -> bool
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.SubListId id, out TSubList value) -> bool
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.TagId id, out TTag value) -> bool
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.GlyphRunId id].get -> TGlyphRun
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.ImageId id].get -> TImage
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.LinkId id].get -> TLink
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.PaintId id].get -> TPaint
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.PathId id].get -> TPath
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.StrokeId id].get -> TStroke
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.SubListId id].get -> TSubList
-PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.TagId id].get -> TTag
-PowerSharp.Graphics.Resources.GlyphRunId
-PowerSharp.Graphics.Resources.GlyphRunId.Deconstruct(out int Index) -> void
-PowerSharp.Graphics.Resources.GlyphRunId.Equals(PowerSharp.Graphics.Resources.GlyphRunId other) -> bool
-PowerSharp.Graphics.Resources.GlyphRunId.GlyphRunId() -> void
-PowerSharp.Graphics.Resources.GlyphRunId.GlyphRunId(int Index) -> void
-PowerSharp.Graphics.Resources.GlyphRunId.Index.get -> int
-PowerSharp.Graphics.Resources.GlyphRunId.Index.init -> void
-PowerSharp.Graphics.Resources.IResourceId
-PowerSharp.Graphics.Resources.IResourceId.Index.get -> int
-PowerSharp.Graphics.Resources.ImageId
-PowerSharp.Graphics.Resources.ImageId.Deconstruct(out int Index) -> void
-PowerSharp.Graphics.Resources.ImageId.Equals(PowerSharp.Graphics.Resources.ImageId other) -> bool
-PowerSharp.Graphics.Resources.ImageId.ImageId() -> void
-PowerSharp.Graphics.Resources.ImageId.ImageId(int Index) -> void
-PowerSharp.Graphics.Resources.ImageId.Index.get -> int
-PowerSharp.Graphics.Resources.ImageId.Index.init -> void
-PowerSharp.Graphics.Resources.LinkId
-PowerSharp.Graphics.Resources.LinkId.Deconstruct(out int Index) -> void
-PowerSharp.Graphics.Resources.LinkId.Equals(PowerSharp.Graphics.Resources.LinkId other) -> bool
-PowerSharp.Graphics.Resources.LinkId.Index.get -> int
-PowerSharp.Graphics.Resources.LinkId.Index.init -> void
-PowerSharp.Graphics.Resources.LinkId.LinkId() -> void
-PowerSharp.Graphics.Resources.LinkId.LinkId(int Index) -> void
-PowerSharp.Graphics.Resources.PaintId
-PowerSharp.Graphics.Resources.PaintId.Deconstruct(out int Index) -> void
-PowerSharp.Graphics.Resources.PaintId.Equals(PowerSharp.Graphics.Resources.PaintId other) -> bool
-PowerSharp.Graphics.Resources.PaintId.Index.get -> int
-PowerSharp.Graphics.Resources.PaintId.Index.init -> void
-PowerSharp.Graphics.Resources.PaintId.PaintId() -> void
-PowerSharp.Graphics.Resources.PaintId.PaintId(int Index) -> void
-PowerSharp.Graphics.Resources.PathId
-PowerSharp.Graphics.Resources.PathId.Deconstruct(out int Index) -> void
-PowerSharp.Graphics.Resources.PathId.Equals(PowerSharp.Graphics.Resources.PathId other) -> bool
-PowerSharp.Graphics.Resources.PathId.Index.get -> int
-PowerSharp.Graphics.Resources.PathId.Index.init -> void
-PowerSharp.Graphics.Resources.PathId.PathId() -> void
-PowerSharp.Graphics.Resources.PathId.PathId(int Index) -> void
-PowerSharp.Graphics.Resources.ResourceTable
-PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>
-PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>.AsSpan() -> System.ReadOnlySpan<TValue>
-PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>.Contains(TId id) -> bool
-PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>.Count.get -> int
-PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>.TryGet(TId id, out TValue value) -> bool
-PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>.this[TId id].get -> TValue
-PowerSharp.Graphics.Resources.StrokeId
-PowerSharp.Graphics.Resources.StrokeId.Deconstruct(out int Index) -> void
-PowerSharp.Graphics.Resources.StrokeId.Equals(PowerSharp.Graphics.Resources.StrokeId other) -> bool
-PowerSharp.Graphics.Resources.StrokeId.Index.get -> int
-PowerSharp.Graphics.Resources.StrokeId.Index.init -> void
-PowerSharp.Graphics.Resources.StrokeId.StrokeId() -> void
-PowerSharp.Graphics.Resources.StrokeId.StrokeId(int Index) -> void
-PowerSharp.Graphics.Resources.SubListId
-PowerSharp.Graphics.Resources.SubListId.Deconstruct(out int Index) -> void
-PowerSharp.Graphics.Resources.SubListId.Equals(PowerSharp.Graphics.Resources.SubListId other) -> bool
-PowerSharp.Graphics.Resources.SubListId.Index.get -> int
-PowerSharp.Graphics.Resources.SubListId.Index.init -> void
-PowerSharp.Graphics.Resources.SubListId.SubListId() -> void
-PowerSharp.Graphics.Resources.SubListId.SubListId(int Index) -> void
-PowerSharp.Graphics.Resources.TagId
-PowerSharp.Graphics.Resources.TagId.Deconstruct(out int Index) -> void
-PowerSharp.Graphics.Resources.TagId.Equals(PowerSharp.Graphics.Resources.TagId other) -> bool
-PowerSharp.Graphics.Resources.TagId.Index.get -> int
-PowerSharp.Graphics.Resources.TagId.Index.init -> void
-PowerSharp.Graphics.Resources.TagId.TagId() -> void
-PowerSharp.Graphics.Resources.TagId.TagId(int Index) -> void
-PowerSharp.Graphics.SubList
-PowerSharp.Graphics.SubList.CommandCount.get -> int
-PowerSharp.Graphics.SubList.Commands.get -> System.ReadOnlySpan<PowerSharp.Graphics.Commands.Command>
-PowerSharp.Graphics.SubList.Depth.get -> int
-PowerSharp.Graphics.SubList.Payloads.get -> PowerSharp.Graphics.Commands.CommandPayloads!
+override PowerSharp.Graphics.Paths.FlatSubpath.GetHashCode() -> int
+static PowerSharp.Graphics.Paths.FlatSubpath.operator !=(PowerSharp.Graphics.Paths.FlatSubpath left, PowerSharp.Graphics.Paths.FlatSubpath right) -> bool
+static PowerSharp.Graphics.Paths.FlatSubpath.operator ==(PowerSharp.Graphics.Paths.FlatSubpath left, PowerSharp.Graphics.Paths.FlatSubpath right) -> bool
+static PowerSharp.Graphics.Paths.Flattener.CubicSegmentCount(System.Numerics.Vector2 p0, System.Numerics.Vector2 p1, System.Numerics.Vector2 p2, System.Numerics.Vector2 p3, float tolerance) -> int
+static PowerSharp.Graphics.Paths.Flattener.FlattenCubic(System.Numerics.Vector2 p0, System.Numerics.Vector2 p1, System.Numerics.Vector2 p2, System.Numerics.Vector2 p3, float tolerance, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points) -> int
+static PowerSharp.Graphics.Paths.Flattener.FlattenQuadratic(System.Numerics.Vector2 p0, System.Numerics.Vector2 p1, System.Numerics.Vector2 p2, float tolerance, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points) -> int
+static PowerSharp.Graphics.Paths.Flattener.Flatten(PowerSharp.Graphics.Paths.Path! path, float tolerance, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points, System.Buffers.IBufferWriter<PowerSharp.Graphics.Paths.FlatSubpath>! subpaths) -> void
+static PowerSharp.Graphics.Paths.Flattener.Flatten(PowerSharp.Graphics.Paths.Path! path, System.Numerics.Matrix3x2 transform, float tolerance, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points, System.Buffers.IBufferWriter<PowerSharp.Graphics.Paths.FlatSubpath>! subpaths) -> void
+static PowerSharp.Graphics.Paths.Flattener.QuadraticSegmentCount(System.Numerics.Vector2 p0, System.Numerics.Vector2 p1, System.Numerics.Vector2 p2, float tolerance) -> int
+static PowerSharp.Graphics.Paths.Flattener.UserSpaceTolerance(System.Numerics.Matrix3x2 transform, float targetTolerance) -> float
+~override PowerSharp.Graphics.Paths.FlatSubpath.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Paths.FlatSubpath.ToString() -> string
+~override PowerSharp.Graphics.Text.FontFaceMetrics.Equals(object obj) -> bool
+abstract PowerSharp.Graphics.Effects.Effect.<Clone>$() -> PowerSharp.Graphics.Effects.Effect!
+abstract PowerSharp.Graphics.Effects.Effect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
+const PowerSharp.Graphics.Text.FontFaceIdentity.BoldWeight = 700 -> int
+const PowerSharp.Graphics.Text.FontFaceIdentity.ContentHashLength = 32 -> int
+const PowerSharp.Graphics.Text.FontFaceIdentity.MaxWeight = 1000 -> int
+const PowerSharp.Graphics.Text.FontFaceIdentity.MinWeight = 1 -> int
+const PowerSharp.Graphics.Text.FontFaceIdentity.RegularWeight = 400 -> int
+override PowerSharp.Graphics.Effects.BlurEffect.<Clone>$() -> PowerSharp.Graphics.Effects.BlurEffect!
+override PowerSharp.Graphics.Effects.BlurEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.BlurEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.BlurEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
+override PowerSharp.Graphics.Effects.BlurEffect.ToString() -> string!
+override PowerSharp.Graphics.Effects.Effect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.Effect.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.Effect.ToString() -> string!
+override PowerSharp.Graphics.Effects.EffectStack.ToString() -> string!
+override PowerSharp.Graphics.Effects.FillOverlayEffect.<Clone>$() -> PowerSharp.Graphics.Effects.FillOverlayEffect!
+override PowerSharp.Graphics.Effects.FillOverlayEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.FillOverlayEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.FillOverlayEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
+override PowerSharp.Graphics.Effects.FillOverlayEffect.ToString() -> string!
+override PowerSharp.Graphics.Effects.GlowEffect.<Clone>$() -> PowerSharp.Graphics.Effects.GlowEffect!
+override PowerSharp.Graphics.Effects.GlowEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.GlowEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.GlowEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
+override PowerSharp.Graphics.Effects.GlowEffect.ToString() -> string!
+override PowerSharp.Graphics.Effects.InnerShadowEffect.<Clone>$() -> PowerSharp.Graphics.Effects.InnerShadowEffect!
+override PowerSharp.Graphics.Effects.InnerShadowEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.InnerShadowEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.InnerShadowEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
+override PowerSharp.Graphics.Effects.InnerShadowEffect.ToString() -> string!
+override PowerSharp.Graphics.Effects.OuterShadowEffect.<Clone>$() -> PowerSharp.Graphics.Effects.OuterShadowEffect!
+override PowerSharp.Graphics.Effects.OuterShadowEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.OuterShadowEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.OuterShadowEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
+override PowerSharp.Graphics.Effects.OuterShadowEffect.ToString() -> string!
+override PowerSharp.Graphics.Effects.ReflectionEffect.<Clone>$() -> PowerSharp.Graphics.Effects.ReflectionEffect!
+override PowerSharp.Graphics.Effects.ReflectionEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.ReflectionEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.ReflectionEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
+override PowerSharp.Graphics.Effects.ReflectionEffect.ToString() -> string!
+override PowerSharp.Graphics.Effects.SoftEdgeEffect.<Clone>$() -> PowerSharp.Graphics.Effects.SoftEdgeEffect!
+override PowerSharp.Graphics.Effects.SoftEdgeEffect.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.SoftEdgeEffect.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.SoftEdgeEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
+override PowerSharp.Graphics.Effects.SoftEdgeEffect.ToString() -> string!
+override PowerSharp.Graphics.Text.FontFaceIdentity.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Text.FontFaceIdentity.GetHashCode() -> int
+override PowerSharp.Graphics.Text.FontFaceIdentity.ToString() -> string!
+override PowerSharp.Graphics.Text.FontFaceMetrics.GetHashCode() -> int
+override PowerSharp.Graphics.Text.FontFaceMetrics.ToString() -> string!
+override PowerSharp.Graphics.Text.FontProgram.ToString() -> string!
+override sealed PowerSharp.Graphics.Effects.BlurEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
+override sealed PowerSharp.Graphics.Effects.FillOverlayEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
+override sealed PowerSharp.Graphics.Effects.GlowEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
+override sealed PowerSharp.Graphics.Effects.InnerShadowEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
+override sealed PowerSharp.Graphics.Effects.OuterShadowEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
+override sealed PowerSharp.Graphics.Effects.ReflectionEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
+override sealed PowerSharp.Graphics.Effects.SoftEdgeEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
+PowerSharp.Graphics.Effects.BlurEffect
+PowerSharp.Graphics.Effects.BlurEffect.BlurEffect(float radius, bool growBounds) -> void
+PowerSharp.Graphics.Effects.BlurEffect.Equals(PowerSharp.Graphics.Effects.BlurEffect? other) -> bool
+PowerSharp.Graphics.Effects.BlurEffect.GrowBounds.get -> bool
+PowerSharp.Graphics.Effects.BlurEffect.Radius.get -> float
+PowerSharp.Graphics.Effects.Effect
+PowerSharp.Graphics.Effects.Effect.Effect(PowerSharp.Graphics.Effects.Effect! original) -> void
+PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectAlignment.Bottom = 7 -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectAlignment.BottomLeft = 6 -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectAlignment.BottomRight = 8 -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectAlignment.Center = 4 -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectAlignment.Left = 3 -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectAlignment.Right = 5 -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectAlignment.Top = 1 -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectAlignment.TopLeft = 0 -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectAlignment.TopRight = 2 -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectKind
+PowerSharp.Graphics.Effects.EffectKind.Blur = 5 -> PowerSharp.Graphics.Effects.EffectKind
+PowerSharp.Graphics.Effects.EffectKind.FillOverlay = 6 -> PowerSharp.Graphics.Effects.EffectKind
+PowerSharp.Graphics.Effects.EffectKind.Glow = 2 -> PowerSharp.Graphics.Effects.EffectKind
+PowerSharp.Graphics.Effects.EffectKind.InnerShadow = 1 -> PowerSharp.Graphics.Effects.EffectKind
+PowerSharp.Graphics.Effects.EffectKind.OuterShadow = 0 -> PowerSharp.Graphics.Effects.EffectKind
+PowerSharp.Graphics.Effects.EffectKind.Reflection = 4 -> PowerSharp.Graphics.Effects.EffectKind
+PowerSharp.Graphics.Effects.EffectKind.SoftEdge = 3 -> PowerSharp.Graphics.Effects.EffectKind
+PowerSharp.Graphics.Effects.EffectStack.Add(PowerSharp.Graphics.Effects.Effect! effect) -> PowerSharp.Graphics.Effects.EffectStack!
+PowerSharp.Graphics.Effects.EffectStack.AsSpan() -> System.ReadOnlySpan<PowerSharp.Graphics.Effects.Effect!>
+PowerSharp.Graphics.Effects.EffectStack.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Graphics.Effects.Effect!>!
+PowerSharp.Graphics.Effects.EffectStack.this[int index].get -> PowerSharp.Graphics.Effects.Effect!
+PowerSharp.Graphics.Effects.FillOverlayEffect
+PowerSharp.Graphics.Effects.FillOverlayEffect.Blend.get -> PowerSharp.Graphics.Layers.BlendMode
+PowerSharp.Graphics.Effects.FillOverlayEffect.Equals(PowerSharp.Graphics.Effects.FillOverlayEffect? other) -> bool
+PowerSharp.Graphics.Effects.FillOverlayEffect.FillOverlayEffect(PowerSharp.Graphics.Resources.PaintId paint, PowerSharp.Graphics.Layers.BlendMode blend = PowerSharp.Graphics.Layers.BlendMode.Normal) -> void
+PowerSharp.Graphics.Effects.FillOverlayEffect.Paint.get -> PowerSharp.Graphics.Resources.PaintId
+PowerSharp.Graphics.Effects.GlowEffect
+PowerSharp.Graphics.Effects.GlowEffect.Color.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Graphics.Effects.GlowEffect.Equals(PowerSharp.Graphics.Effects.GlowEffect? other) -> bool
+PowerSharp.Graphics.Effects.GlowEffect.GlowEffect(PowerSharp.Primitives.Colors.ColorF color, float radius) -> void
+PowerSharp.Graphics.Effects.GlowEffect.Radius.get -> float
+PowerSharp.Graphics.Effects.InnerShadowEffect
+PowerSharp.Graphics.Effects.InnerShadowEffect.BlurRadius.get -> float
+PowerSharp.Graphics.Effects.InnerShadowEffect.Color.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Graphics.Effects.InnerShadowEffect.Direction.get -> float
+PowerSharp.Graphics.Effects.InnerShadowEffect.Distance.get -> float
+PowerSharp.Graphics.Effects.InnerShadowEffect.Equals(PowerSharp.Graphics.Effects.InnerShadowEffect? other) -> bool
+PowerSharp.Graphics.Effects.InnerShadowEffect.InnerShadowEffect(PowerSharp.Primitives.Colors.ColorF color, float blurRadius, float distance, float direction) -> void
+PowerSharp.Graphics.Effects.OuterShadowEffect
+PowerSharp.Graphics.Effects.OuterShadowEffect.Alignment.get -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.OuterShadowEffect.BlurRadius.get -> float
+PowerSharp.Graphics.Effects.OuterShadowEffect.Color.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Graphics.Effects.OuterShadowEffect.Direction.get -> float
+PowerSharp.Graphics.Effects.OuterShadowEffect.Distance.get -> float
+PowerSharp.Graphics.Effects.OuterShadowEffect.Equals(PowerSharp.Graphics.Effects.OuterShadowEffect? other) -> bool
+PowerSharp.Graphics.Effects.OuterShadowEffect.OuterShadowEffect(PowerSharp.Primitives.Colors.ColorF color, float blurRadius, float distance, float direction, float scaleX = 1, float scaleY = 1, float skewX = 0, float skewY = 0, PowerSharp.Graphics.Effects.EffectAlignment alignment = PowerSharp.Graphics.Effects.EffectAlignment.Bottom, bool rotateWithShape = true) -> void
+PowerSharp.Graphics.Effects.OuterShadowEffect.RotateWithShape.get -> bool
+PowerSharp.Graphics.Effects.OuterShadowEffect.ScaleX.get -> float
+PowerSharp.Graphics.Effects.OuterShadowEffect.ScaleY.get -> float
+PowerSharp.Graphics.Effects.OuterShadowEffect.SkewX.get -> float
+PowerSharp.Graphics.Effects.OuterShadowEffect.SkewY.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect
+PowerSharp.Graphics.Effects.ReflectionEffect.Alignment.get -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.ReflectionEffect.BlurRadius.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.Direction.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.Distance.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.EndOpacity.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.EndPosition.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.Equals(PowerSharp.Graphics.Effects.ReflectionEffect? other) -> bool
+PowerSharp.Graphics.Effects.ReflectionEffect.FadeDirection.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.ReflectionEffect(float blurRadius, float startOpacity, float endOpacity, float startPosition, float endPosition, float distance, float direction, float fadeDirection, float scaleX = 1, float scaleY = 1, float skewX = 0, float skewY = 0, PowerSharp.Graphics.Effects.EffectAlignment alignment = PowerSharp.Graphics.Effects.EffectAlignment.Bottom, bool rotateWithShape = true) -> void
+PowerSharp.Graphics.Effects.ReflectionEffect.RotateWithShape.get -> bool
+PowerSharp.Graphics.Effects.ReflectionEffect.ScaleX.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.ScaleY.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.SkewX.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.SkewY.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.StartOpacity.get -> float
+PowerSharp.Graphics.Effects.ReflectionEffect.StartPosition.get -> float
+PowerSharp.Graphics.Effects.SoftEdgeEffect
+PowerSharp.Graphics.Effects.SoftEdgeEffect.Equals(PowerSharp.Graphics.Effects.SoftEdgeEffect? other) -> bool
+PowerSharp.Graphics.Effects.SoftEdgeEffect.Radius.get -> float
+PowerSharp.Graphics.Effects.SoftEdgeEffect.SoftEdgeEffect(float radius) -> void
 PowerSharp.Graphics.Text.FontFaceIdentity
 PowerSharp.Graphics.Text.FontFaceIdentity.ContentHash.get -> System.ReadOnlySpan<byte>
 PowerSharp.Graphics.Text.FontFaceIdentity.Equals(PowerSharp.Graphics.Text.FontFaceIdentity? other) -> bool
@@ -678,8 +913,8 @@ PowerSharp.Graphics.Text.FontFaceMetrics.Ascender.get -> float
 PowerSharp.Graphics.Text.FontFaceMetrics.Descender.get -> float
 PowerSharp.Graphics.Text.FontFaceMetrics.Equals(PowerSharp.Graphics.Text.FontFaceMetrics other) -> bool
 PowerSharp.Graphics.Text.FontFaceMetrics.FontFaceMetrics() -> void
-PowerSharp.Graphics.Text.FontFaceMetrics.FontFaceMetrics(float ascender, float descender, float lineGap) -> void
 PowerSharp.Graphics.Text.FontFaceMetrics.FontFaceMetrics(float ascender, float descender, float lineGap, float verticalAscender, float verticalDescender, float verticalLineGap) -> void
+PowerSharp.Graphics.Text.FontFaceMetrics.FontFaceMetrics(float ascender, float descender, float lineGap) -> void
 PowerSharp.Graphics.Text.FontFaceMetrics.LineGap.get -> float
 PowerSharp.Graphics.Text.FontFaceMetrics.VerticalAscender.get -> float
 PowerSharp.Graphics.Text.FontFaceMetrics.VerticalDescender.get -> float
@@ -707,6 +942,107 @@ PowerSharp.Graphics.Text.FontProgramFormat.Cff = 1 -> PowerSharp.Graphics.Text.F
 PowerSharp.Graphics.Text.FontProgramFormat.Cff2 = 2 -> PowerSharp.Graphics.Text.FontProgramFormat
 PowerSharp.Graphics.Text.FontProgramFormat.TrueType = 0 -> PowerSharp.Graphics.Text.FontProgramFormat
 PowerSharp.Graphics.Text.FontProgramFormat.Woff2 = 3 -> PowerSharp.Graphics.Text.FontProgramFormat
+PowerSharp.Graphics.Text.IFontFaceRef
+PowerSharp.Graphics.Text.IFontFaceRef.GetHorizontalAdvance(uint glyphId) -> float
+PowerSharp.Graphics.Text.IFontFaceRef.GetOutline(uint glyphId) -> PowerSharp.Graphics.Paths.Path!
+PowerSharp.Graphics.Text.IFontFaceRef.GetVerticalAdvance(uint glyphId) -> float
+PowerSharp.Graphics.Text.IFontFaceRef.GlyphCount.get -> int
+PowerSharp.Graphics.Text.IFontFaceRef.Identity.get -> PowerSharp.Graphics.Text.FontFaceIdentity!
+PowerSharp.Graphics.Text.IFontFaceRef.Metrics.get -> PowerSharp.Graphics.Text.FontFaceMetrics
+PowerSharp.Graphics.Text.IFontFaceRef.Program.get -> PowerSharp.Graphics.Text.FontProgram!
+PowerSharp.Graphics.Text.IFontFaceRef.UnitsPerEm.get -> int
+static PowerSharp.Graphics.Effects.BlurEffect.operator !=(PowerSharp.Graphics.Effects.BlurEffect? left, PowerSharp.Graphics.Effects.BlurEffect? right) -> bool
+static PowerSharp.Graphics.Effects.BlurEffect.operator ==(PowerSharp.Graphics.Effects.BlurEffect? left, PowerSharp.Graphics.Effects.BlurEffect? right) -> bool
+static PowerSharp.Graphics.Effects.Effect.operator !=(PowerSharp.Graphics.Effects.Effect? left, PowerSharp.Graphics.Effects.Effect? right) -> bool
+static PowerSharp.Graphics.Effects.Effect.operator ==(PowerSharp.Graphics.Effects.Effect? left, PowerSharp.Graphics.Effects.Effect? right) -> bool
+static PowerSharp.Graphics.Effects.EffectStack.Create(params System.ReadOnlySpan<PowerSharp.Graphics.Effects.Effect!> effects) -> PowerSharp.Graphics.Effects.EffectStack!
+static PowerSharp.Graphics.Effects.EffectStack.Create(System.Collections.Generic.IEnumerable<PowerSharp.Graphics.Effects.Effect!>! effects) -> PowerSharp.Graphics.Effects.EffectStack!
+static PowerSharp.Graphics.Effects.FillOverlayEffect.operator !=(PowerSharp.Graphics.Effects.FillOverlayEffect? left, PowerSharp.Graphics.Effects.FillOverlayEffect? right) -> bool
+static PowerSharp.Graphics.Effects.FillOverlayEffect.operator ==(PowerSharp.Graphics.Effects.FillOverlayEffect? left, PowerSharp.Graphics.Effects.FillOverlayEffect? right) -> bool
+static PowerSharp.Graphics.Effects.GlowEffect.operator !=(PowerSharp.Graphics.Effects.GlowEffect? left, PowerSharp.Graphics.Effects.GlowEffect? right) -> bool
+static PowerSharp.Graphics.Effects.GlowEffect.operator ==(PowerSharp.Graphics.Effects.GlowEffect? left, PowerSharp.Graphics.Effects.GlowEffect? right) -> bool
+static PowerSharp.Graphics.Effects.InnerShadowEffect.operator !=(PowerSharp.Graphics.Effects.InnerShadowEffect? left, PowerSharp.Graphics.Effects.InnerShadowEffect? right) -> bool
+static PowerSharp.Graphics.Effects.InnerShadowEffect.operator ==(PowerSharp.Graphics.Effects.InnerShadowEffect? left, PowerSharp.Graphics.Effects.InnerShadowEffect? right) -> bool
+static PowerSharp.Graphics.Effects.OuterShadowEffect.operator !=(PowerSharp.Graphics.Effects.OuterShadowEffect? left, PowerSharp.Graphics.Effects.OuterShadowEffect? right) -> bool
+static PowerSharp.Graphics.Effects.OuterShadowEffect.operator ==(PowerSharp.Graphics.Effects.OuterShadowEffect? left, PowerSharp.Graphics.Effects.OuterShadowEffect? right) -> bool
+static PowerSharp.Graphics.Effects.ReflectionEffect.operator !=(PowerSharp.Graphics.Effects.ReflectionEffect? left, PowerSharp.Graphics.Effects.ReflectionEffect? right) -> bool
+static PowerSharp.Graphics.Effects.ReflectionEffect.operator ==(PowerSharp.Graphics.Effects.ReflectionEffect? left, PowerSharp.Graphics.Effects.ReflectionEffect? right) -> bool
+static PowerSharp.Graphics.Effects.SoftEdgeEffect.operator !=(PowerSharp.Graphics.Effects.SoftEdgeEffect? left, PowerSharp.Graphics.Effects.SoftEdgeEffect? right) -> bool
+static PowerSharp.Graphics.Effects.SoftEdgeEffect.operator ==(PowerSharp.Graphics.Effects.SoftEdgeEffect? left, PowerSharp.Graphics.Effects.SoftEdgeEffect? right) -> bool
+static PowerSharp.Graphics.Text.FontFaceIdentity.Create(string! family, int weight, PowerSharp.Graphics.Text.FontFaceStretch stretch, PowerSharp.Graphics.Text.FontFaceStyle style, int faceIndex, System.ReadOnlySpan<byte> contentHash) -> PowerSharp.Graphics.Text.FontFaceIdentity!
+static PowerSharp.Graphics.Text.FontFaceIdentity.ForProgram(string! family, int weight, PowerSharp.Graphics.Text.FontFaceStretch stretch, PowerSharp.Graphics.Text.FontFaceStyle style, int faceIndex, PowerSharp.Graphics.Text.FontProgram! program) -> PowerSharp.Graphics.Text.FontFaceIdentity!
+static PowerSharp.Graphics.Text.FontFaceIdentity.operator !=(PowerSharp.Graphics.Text.FontFaceIdentity? left, PowerSharp.Graphics.Text.FontFaceIdentity? right) -> bool
+static PowerSharp.Graphics.Text.FontFaceIdentity.operator ==(PowerSharp.Graphics.Text.FontFaceIdentity? left, PowerSharp.Graphics.Text.FontFaceIdentity? right) -> bool
+static PowerSharp.Graphics.Text.FontFaceMetrics.operator !=(PowerSharp.Graphics.Text.FontFaceMetrics left, PowerSharp.Graphics.Text.FontFaceMetrics right) -> bool
+static PowerSharp.Graphics.Text.FontFaceMetrics.operator ==(PowerSharp.Graphics.Text.FontFaceMetrics left, PowerSharp.Graphics.Text.FontFaceMetrics right) -> bool
+static PowerSharp.Graphics.Text.FontProgram.Create(PowerSharp.Graphics.Text.FontProgramFormat format, System.ReadOnlyMemory<byte> bytes) -> PowerSharp.Graphics.Text.FontProgram!
+virtual PowerSharp.Graphics.Effects.Effect.EqualityContract.get -> System.Type!
+virtual PowerSharp.Graphics.Effects.Effect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
+virtual PowerSharp.Graphics.Effects.Effect.PrintMembers(System.Text.StringBuilder! builder) -> bool
+*REMOVED*PowerSharp.Graphics.DisplayList.Resources.get -> PowerSharp.Graphics.Resources.DisplayListResources<PowerSharp.Graphics.Paths.Path!, PowerSharp.Graphics.Paints.Paint!, PowerSharp.Graphics.Paths.StrokeStyle!, object!, object!, object!, object!, object!>!
+PowerSharp.Graphics.DisplayList.Resources.get -> PowerSharp.Graphics.Resources.DisplayListResources<PowerSharp.Graphics.Paths.Path!, PowerSharp.Graphics.Paints.Paint!, PowerSharp.Graphics.Paths.StrokeStyle!, object!, object!, PowerSharp.Graphics.SubList!, object!, object!>!
+PowerSharp.Graphics.SubList
+PowerSharp.Graphics.SubList.CommandCount.get -> int
+PowerSharp.Graphics.SubList.Commands.get -> System.ReadOnlySpan<PowerSharp.Graphics.Commands.Command>
+PowerSharp.Graphics.SubList.Depth.get -> int
+PowerSharp.Graphics.SubList.Payloads.get -> PowerSharp.Graphics.Commands.CommandPayloads!
+override PowerSharp.Graphics.SubList.ToString() -> string!
+PowerSharp.Graphics.Building.DisplayListBuilder.AddPath(PowerSharp.Graphics.Paths.Path! path) -> PowerSharp.Graphics.Resources.PathId
+PowerSharp.Graphics.Building.DisplayListBuilder.AddPaint(PowerSharp.Graphics.Paints.Paint! paint) -> PowerSharp.Graphics.Resources.PaintId
+PowerSharp.Graphics.Building.DisplayListBuilder.AddStroke(PowerSharp.Graphics.Paths.StrokeStyle! stroke) -> PowerSharp.Graphics.Resources.StrokeId
+PowerSharp.Graphics.Building.DisplayListBuilder.FillPath(PowerSharp.Graphics.Resources.PathId path, PowerSharp.Graphics.Resources.PaintId paint, PowerSharp.Graphics.Paths.FillRule fillRule = PowerSharp.Graphics.Paths.FillRule.NonZero) -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.StrokePath(PowerSharp.Graphics.Resources.PathId path, PowerSharp.Graphics.Resources.StrokeId stroke, PowerSharp.Graphics.Resources.PaintId paint) -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.DrawImage(PowerSharp.Graphics.Resources.ImageId image, System.Numerics.Matrix3x2 transform, PowerSharp.Primitives.Geometry.RectangleF sourceRect, PowerSharp.Graphics.Images.ImageInterpolation interpolation = PowerSharp.Graphics.Images.ImageInterpolation.Bilinear, float opacity = 1) -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.DrawGlyphRun(PowerSharp.Graphics.Resources.GlyphRunId glyphRun, PowerSharp.Graphics.Resources.PaintId? fillPaint = null, PowerSharp.Graphics.Resources.StrokeId? stroke = null, PowerSharp.Graphics.Resources.PaintId? strokePaint = null) -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.DrawList(PowerSharp.Graphics.Resources.SubListId subList, System.Numerics.Matrix3x2? transform = null) -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.BeginSubList() -> PowerSharp.Graphics.Building.DisplayListBuilder!
+PowerSharp.Graphics.Building.DisplayListBuilder.EndSubList() -> PowerSharp.Graphics.Resources.SubListId
+PowerSharp.Graphics.Building.DisplayListBuilder.IsSubList.get -> bool
+PowerSharp.Graphics.Building.DisplayListBuilder.Link(PowerSharp.Graphics.Resources.PathId region, PowerSharp.Graphics.Resources.LinkId target) -> void
+~override PowerSharp.Graphics.Paths.DashRun.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Paths.DashRun.ToString() -> string
+const PowerSharp.Graphics.Paths.Dasher.MaxDashesPerSubpath = 1000000 -> int
+const PowerSharp.Graphics.Paths.Hairline.DeviceWidth = 1 -> float
+override PowerSharp.Graphics.Paths.DashRun.GetHashCode() -> int
+PowerSharp.Graphics.Paths.Dasher
+PowerSharp.Graphics.Paths.DashRun
+PowerSharp.Graphics.Paths.DashRun.Count.get -> int
+PowerSharp.Graphics.Paths.DashRun.Count.init -> void
+PowerSharp.Graphics.Paths.DashRun.DashRun() -> void
+PowerSharp.Graphics.Paths.DashRun.DashRun(int Start, int Count, bool IsClosed, bool StartIsSubpathEnd, bool EndIsSubpathEnd) -> void
+PowerSharp.Graphics.Paths.DashRun.Deconstruct(out int Start, out int Count, out bool IsClosed, out bool StartIsSubpathEnd, out bool EndIsSubpathEnd) -> void
+PowerSharp.Graphics.Paths.DashRun.EndIsSubpathEnd.get -> bool
+PowerSharp.Graphics.Paths.DashRun.EndIsSubpathEnd.init -> void
+PowerSharp.Graphics.Paths.DashRun.Equals(PowerSharp.Graphics.Paths.DashRun other) -> bool
+PowerSharp.Graphics.Paths.DashRun.HasEndCap(bool capsOnDashes) -> bool
+PowerSharp.Graphics.Paths.DashRun.HasStartCap(bool capsOnDashes) -> bool
+PowerSharp.Graphics.Paths.DashRun.IsClosed.get -> bool
+PowerSharp.Graphics.Paths.DashRun.IsClosed.init -> void
+PowerSharp.Graphics.Paths.DashRun.Start.get -> int
+PowerSharp.Graphics.Paths.DashRun.Start.init -> void
+PowerSharp.Graphics.Paths.DashRun.StartIsSubpathEnd.get -> bool
+PowerSharp.Graphics.Paths.DashRun.StartIsSubpathEnd.init -> void
+PowerSharp.Graphics.Paths.Hairline
+PowerSharp.Graphics.Paths.HitTester
+static PowerSharp.Graphics.Paths.Dasher.Dash(PowerSharp.Graphics.Paths.Path! path, PowerSharp.Graphics.Paths.StrokeStyle! style, float tolerance, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points, System.Buffers.IBufferWriter<PowerSharp.Graphics.Paths.DashRun>! dashes) -> void
+static PowerSharp.Graphics.Paths.Dasher.Dash(PowerSharp.Graphics.Paths.Path! path, System.ReadOnlySpan<float> dashArray, float offset, float tolerance, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points, System.Buffers.IBufferWriter<PowerSharp.Graphics.Paths.DashRun>! dashes) -> void
+static PowerSharp.Graphics.Paths.Dasher.Dash(System.ReadOnlySpan<System.Numerics.Vector2> flatPoints, System.ReadOnlySpan<PowerSharp.Graphics.Paths.FlatSubpath> subpaths, System.ReadOnlySpan<float> dashArray, float offset, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points, System.Buffers.IBufferWriter<PowerSharp.Graphics.Paths.DashRun>! dashes) -> void
+static PowerSharp.Graphics.Paths.DashRun.operator !=(PowerSharp.Graphics.Paths.DashRun left, PowerSharp.Graphics.Paths.DashRun right) -> bool
+static PowerSharp.Graphics.Paths.DashRun.operator ==(PowerSharp.Graphics.Paths.DashRun left, PowerSharp.Graphics.Paths.DashRun right) -> bool
+static PowerSharp.Graphics.Paths.Hairline.IsHairline(PowerSharp.Graphics.Paths.StrokeStyle! style) -> bool
+static PowerSharp.Graphics.Paths.Hairline.UserSpaceWidth(System.Numerics.Matrix3x2 transform) -> float
+static PowerSharp.Graphics.Paths.HitTester.ContainsPoint(PowerSharp.Graphics.Paths.Path! path, System.Numerics.Vector2 point, PowerSharp.Graphics.Paths.FillRule fillRule, float tolerance) -> bool
+static PowerSharp.Graphics.Paths.HitTester.IsOnStroke(PowerSharp.Graphics.Paths.Path! path, PowerSharp.Graphics.Paths.StrokeStyle! style, System.Numerics.Vector2 point, float tolerance) -> bool
+~override PowerSharp.Graphics.Text.GlyphCluster.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Text.GlyphCluster.ToString() -> string
+const PowerSharp.Graphics.Text.GlyphRun.MaxBidiLevel = 125 -> int
+override PowerSharp.Graphics.Text.GlyphCluster.GetHashCode() -> int
+override PowerSharp.Graphics.Text.GlyphPositions.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Text.GlyphPositions.GetHashCode() -> int
+override PowerSharp.Graphics.Text.GlyphPositions.ToString() -> string!
+override PowerSharp.Graphics.Text.GlyphRun.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Text.GlyphRun.GetHashCode() -> int
+override PowerSharp.Graphics.Text.GlyphRun.ToString() -> string!
 PowerSharp.Graphics.Text.GlyphCluster
 PowerSharp.Graphics.Text.GlyphCluster.Deconstruct(out int Start, out int Length) -> void
 PowerSharp.Graphics.Text.GlyphCluster.End.get -> int
@@ -741,319 +1077,6 @@ PowerSharp.Graphics.Text.GlyphRun.Orientation.get -> PowerSharp.Graphics.Text.Gl
 PowerSharp.Graphics.Text.GlyphRun.Origin.get -> PowerSharp.Primitives.Geometry.PointF
 PowerSharp.Graphics.Text.GlyphRun.Positions.get -> PowerSharp.Graphics.Text.GlyphPositions!
 PowerSharp.Graphics.Text.GlyphRun.SourceText.get -> string!
-PowerSharp.Graphics.Text.IFontFaceRef
-PowerSharp.Graphics.Text.IFontFaceRef.GetHorizontalAdvance(uint glyphId) -> float
-PowerSharp.Graphics.Text.IFontFaceRef.GetOutline(uint glyphId) -> PowerSharp.Graphics.Paths.Path!
-PowerSharp.Graphics.Text.IFontFaceRef.GetVerticalAdvance(uint glyphId) -> float
-PowerSharp.Graphics.Text.IFontFaceRef.GlyphCount.get -> int
-PowerSharp.Graphics.Text.IFontFaceRef.Identity.get -> PowerSharp.Graphics.Text.FontFaceIdentity!
-PowerSharp.Graphics.Text.IFontFaceRef.Metrics.get -> PowerSharp.Graphics.Text.FontFaceMetrics
-PowerSharp.Graphics.Text.IFontFaceRef.Program.get -> PowerSharp.Graphics.Text.FontProgram!
-PowerSharp.Graphics.Text.IFontFaceRef.UnitsPerEm.get -> int
-abstract PowerSharp.Graphics.Effects.Effect.<Clone>$() -> PowerSharp.Graphics.Effects.Effect!
-abstract PowerSharp.Graphics.Effects.Effect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
-abstract PowerSharp.Graphics.Paints.Paint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
-abstract PowerSharp.Graphics.Paints.Paint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
-const PowerSharp.Graphics.Layers.SoftMask.TransferTableLength = 256 -> int
-const PowerSharp.Graphics.Paths.Dasher.MaxDashesPerSubpath = 1000000 -> int
-const PowerSharp.Graphics.Paths.Flattener.DefaultTolerance = 0.1 -> float
-const PowerSharp.Graphics.Paths.Flattener.MaxSegmentsPerCurve = 4096 -> int
-const PowerSharp.Graphics.Paths.Hairline.DeviceWidth = 1 -> float
-const PowerSharp.Graphics.Paths.StrokeStyle.DefaultMiterLimit = 10 -> float
-const PowerSharp.Graphics.Text.FontFaceIdentity.BoldWeight = 700 -> int
-const PowerSharp.Graphics.Text.FontFaceIdentity.ContentHashLength = 32 -> int
-const PowerSharp.Graphics.Text.FontFaceIdentity.MaxWeight = 1000 -> int
-const PowerSharp.Graphics.Text.FontFaceIdentity.MinWeight = 1 -> int
-const PowerSharp.Graphics.Text.FontFaceIdentity.RegularWeight = 400 -> int
-const PowerSharp.Graphics.Text.GlyphRun.MaxBidiLevel = 125 -> int
-override PowerSharp.Graphics.Commands.BeginArtifactView.GetHashCode() -> int
-override PowerSharp.Graphics.Commands.BeginElementView.GetHashCode() -> int
-override PowerSharp.Graphics.Commands.BeginTagView.GetHashCode() -> int
-override PowerSharp.Graphics.Commands.Command.Equals(object? obj) -> bool
-override PowerSharp.Graphics.Commands.Command.GetHashCode() -> int
-override PowerSharp.Graphics.Commands.Command.ToString() -> string!
-override PowerSharp.Graphics.Commands.DrawGlyphRunView.GetHashCode() -> int
-override PowerSharp.Graphics.Commands.DrawImageView.GetHashCode() -> int
-override PowerSharp.Graphics.Commands.DrawImageView.ToString() -> string!
-override PowerSharp.Graphics.Commands.DrawListView.GetHashCode() -> int
-override PowerSharp.Graphics.Commands.DrawListView.ToString() -> string!
-override PowerSharp.Graphics.Commands.FillPathView.GetHashCode() -> int
-override PowerSharp.Graphics.Commands.LinkView.GetHashCode() -> int
-override PowerSharp.Graphics.Commands.PushClipGlyphsView.GetHashCode() -> int
-override PowerSharp.Graphics.Commands.PushClipView.GetHashCode() -> int
-override PowerSharp.Graphics.Commands.PushLayerView.GetHashCode() -> int
-override PowerSharp.Graphics.Commands.PushLayerView.ToString() -> string!
-override PowerSharp.Graphics.Commands.PushTransformView.GetHashCode() -> int
-override PowerSharp.Graphics.Commands.PushTransformView.ToString() -> string!
-override PowerSharp.Graphics.Commands.StrokePathView.GetHashCode() -> int
-override PowerSharp.Graphics.DisplayList.ToString() -> string!
-override PowerSharp.Graphics.Effects.BlurEffect.<Clone>$() -> PowerSharp.Graphics.Effects.BlurEffect!
-override PowerSharp.Graphics.Effects.BlurEffect.Equals(object? obj) -> bool
-override PowerSharp.Graphics.Effects.BlurEffect.GetHashCode() -> int
-override PowerSharp.Graphics.Effects.BlurEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
-override PowerSharp.Graphics.Effects.BlurEffect.ToString() -> string!
-override PowerSharp.Graphics.Effects.Effect.Equals(object? obj) -> bool
-override PowerSharp.Graphics.Effects.Effect.GetHashCode() -> int
-override PowerSharp.Graphics.Effects.Effect.ToString() -> string!
-override PowerSharp.Graphics.Effects.EffectCompositionPlan.Equals(object? obj) -> bool
-override PowerSharp.Graphics.Effects.EffectCompositionPlan.GetHashCode() -> int
-override PowerSharp.Graphics.Effects.EffectCompositionPlan.ToString() -> string!
-override PowerSharp.Graphics.Effects.EffectPass.Equals(object? obj) -> bool
-override PowerSharp.Graphics.Effects.EffectPass.GetHashCode() -> int
-override PowerSharp.Graphics.Effects.EffectPass.ToString() -> string!
-override PowerSharp.Graphics.Effects.EffectStack.Equals(object? obj) -> bool
-override PowerSharp.Graphics.Effects.EffectStack.GetHashCode() -> int
-override PowerSharp.Graphics.Effects.EffectStack.ToString() -> string!
-override PowerSharp.Graphics.Effects.FillOverlayEffect.<Clone>$() -> PowerSharp.Graphics.Effects.FillOverlayEffect!
-override PowerSharp.Graphics.Effects.FillOverlayEffect.Equals(object? obj) -> bool
-override PowerSharp.Graphics.Effects.FillOverlayEffect.GetHashCode() -> int
-override PowerSharp.Graphics.Effects.FillOverlayEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
-override PowerSharp.Graphics.Effects.FillOverlayEffect.ToString() -> string!
-override PowerSharp.Graphics.Effects.GlowEffect.<Clone>$() -> PowerSharp.Graphics.Effects.GlowEffect!
-override PowerSharp.Graphics.Effects.GlowEffect.Equals(object? obj) -> bool
-override PowerSharp.Graphics.Effects.GlowEffect.GetHashCode() -> int
-override PowerSharp.Graphics.Effects.GlowEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
-override PowerSharp.Graphics.Effects.GlowEffect.ToString() -> string!
-override PowerSharp.Graphics.Effects.InnerShadowEffect.<Clone>$() -> PowerSharp.Graphics.Effects.InnerShadowEffect!
-override PowerSharp.Graphics.Effects.InnerShadowEffect.Equals(object? obj) -> bool
-override PowerSharp.Graphics.Effects.InnerShadowEffect.GetHashCode() -> int
-override PowerSharp.Graphics.Effects.InnerShadowEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
-override PowerSharp.Graphics.Effects.InnerShadowEffect.ToString() -> string!
-override PowerSharp.Graphics.Effects.OuterShadowEffect.<Clone>$() -> PowerSharp.Graphics.Effects.OuterShadowEffect!
-override PowerSharp.Graphics.Effects.OuterShadowEffect.Equals(object? obj) -> bool
-override PowerSharp.Graphics.Effects.OuterShadowEffect.GetHashCode() -> int
-override PowerSharp.Graphics.Effects.OuterShadowEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
-override PowerSharp.Graphics.Effects.OuterShadowEffect.ToString() -> string!
-override PowerSharp.Graphics.Effects.ReflectionEffect.<Clone>$() -> PowerSharp.Graphics.Effects.ReflectionEffect!
-override PowerSharp.Graphics.Effects.ReflectionEffect.Equals(object? obj) -> bool
-override PowerSharp.Graphics.Effects.ReflectionEffect.GetHashCode() -> int
-override PowerSharp.Graphics.Effects.ReflectionEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
-override PowerSharp.Graphics.Effects.ReflectionEffect.ToString() -> string!
-override PowerSharp.Graphics.Effects.SoftEdgeEffect.<Clone>$() -> PowerSharp.Graphics.Effects.SoftEdgeEffect!
-override PowerSharp.Graphics.Effects.SoftEdgeEffect.Equals(object? obj) -> bool
-override PowerSharp.Graphics.Effects.SoftEdgeEffect.GetHashCode() -> int
-override PowerSharp.Graphics.Effects.SoftEdgeEffect.Kind.get -> PowerSharp.Graphics.Effects.EffectKind
-override PowerSharp.Graphics.Effects.SoftEdgeEffect.ToString() -> string!
-override PowerSharp.Graphics.Geometry.Size2I.GetHashCode() -> int
-override PowerSharp.Graphics.Geometry.Size2I.ToString() -> string!
-override PowerSharp.Graphics.Layers.LayerParams.GetHashCode() -> int
-override PowerSharp.Graphics.Layers.LayerParams.ToString() -> string!
-override PowerSharp.Graphics.Layers.SoftMask.Equals(object? obj) -> bool
-override PowerSharp.Graphics.Layers.SoftMask.GetHashCode() -> int
-override PowerSharp.Graphics.Layers.SoftMask.ToString() -> string!
-override PowerSharp.Graphics.PageInfo.GetHashCode() -> int
-override PowerSharp.Graphics.PageInfo.ToString() -> string!
-override PowerSharp.Graphics.Paints.GradientStop.GetHashCode() -> int
-override PowerSharp.Graphics.Paints.GradientStops.Equals(object? obj) -> bool
-override PowerSharp.Graphics.Paints.GradientStops.GetHashCode() -> int
-override PowerSharp.Graphics.Paints.GradientStops.ToString() -> string!
-override PowerSharp.Graphics.Paints.ImagePaint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
-override PowerSharp.Graphics.Paints.ImagePaint.GetHashCode() -> int
-override PowerSharp.Graphics.Paints.ImagePaint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
-override PowerSharp.Graphics.Paints.ImagePaint.ToString() -> string!
-override PowerSharp.Graphics.Paints.LinearGradientPaint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
-override PowerSharp.Graphics.Paints.LinearGradientPaint.GetHashCode() -> int
-override PowerSharp.Graphics.Paints.LinearGradientPaint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
-override PowerSharp.Graphics.Paints.LinearGradientPaint.ToString() -> string!
-override PowerSharp.Graphics.Paints.PatternPaint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
-override PowerSharp.Graphics.Paints.PatternPaint.GetHashCode() -> int
-override PowerSharp.Graphics.Paints.PatternPaint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
-override PowerSharp.Graphics.Paints.PatternPaint.ToString() -> string!
-override PowerSharp.Graphics.Paints.RadialGradientPaint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
-override PowerSharp.Graphics.Paints.RadialGradientPaint.GetHashCode() -> int
-override PowerSharp.Graphics.Paints.RadialGradientPaint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
-override PowerSharp.Graphics.Paints.RadialGradientPaint.ToString() -> string!
-override PowerSharp.Graphics.Paints.RectGradientPaint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
-override PowerSharp.Graphics.Paints.RectGradientPaint.GetHashCode() -> int
-override PowerSharp.Graphics.Paints.RectGradientPaint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
-override PowerSharp.Graphics.Paints.RectGradientPaint.ToString() -> string!
-override PowerSharp.Graphics.Paints.ShapeGradientPaint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
-override PowerSharp.Graphics.Paints.ShapeGradientPaint.GetHashCode() -> int
-override PowerSharp.Graphics.Paints.ShapeGradientPaint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
-override PowerSharp.Graphics.Paints.ShapeGradientPaint.ToString() -> string!
-override PowerSharp.Graphics.Paints.SolidPaint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
-override PowerSharp.Graphics.Paints.SolidPaint.GetHashCode() -> int
-override PowerSharp.Graphics.Paints.SolidPaint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
-override PowerSharp.Graphics.Paints.SolidPaint.ToString() -> string!
-override PowerSharp.Graphics.Paths.DashRun.GetHashCode() -> int
-override PowerSharp.Graphics.Paths.FlatSubpath.GetHashCode() -> int
-override PowerSharp.Graphics.Paths.Path.Equals(object? obj) -> bool
-override PowerSharp.Graphics.Paths.Path.GetHashCode() -> int
-override PowerSharp.Graphics.Paths.Path.ToString() -> string!
-override PowerSharp.Graphics.Paths.StrokeStyle.Equals(object? obj) -> bool
-override PowerSharp.Graphics.Paths.StrokeStyle.GetHashCode() -> int
-override PowerSharp.Graphics.Paths.StrokeStyle.ToString() -> string!
-override PowerSharp.Graphics.PremultipliedColorF.GetHashCode() -> int
-override PowerSharp.Graphics.Resources.GlyphRunId.GetHashCode() -> int
-override PowerSharp.Graphics.Resources.ImageId.GetHashCode() -> int
-override PowerSharp.Graphics.Resources.LinkId.GetHashCode() -> int
-override PowerSharp.Graphics.Resources.PaintId.GetHashCode() -> int
-override PowerSharp.Graphics.Resources.PathId.GetHashCode() -> int
-override PowerSharp.Graphics.Resources.StrokeId.GetHashCode() -> int
-override PowerSharp.Graphics.Resources.SubListId.GetHashCode() -> int
-override PowerSharp.Graphics.Resources.TagId.GetHashCode() -> int
-override PowerSharp.Graphics.SubList.ToString() -> string!
-override PowerSharp.Graphics.Text.FontFaceIdentity.Equals(object? obj) -> bool
-override PowerSharp.Graphics.Text.FontFaceIdentity.GetHashCode() -> int
-override PowerSharp.Graphics.Text.FontFaceIdentity.ToString() -> string!
-override PowerSharp.Graphics.Text.FontFaceMetrics.GetHashCode() -> int
-override PowerSharp.Graphics.Text.FontFaceMetrics.ToString() -> string!
-override PowerSharp.Graphics.Text.FontProgram.ToString() -> string!
-override PowerSharp.Graphics.Text.GlyphCluster.GetHashCode() -> int
-override PowerSharp.Graphics.Text.GlyphPositions.Equals(object? obj) -> bool
-override PowerSharp.Graphics.Text.GlyphPositions.GetHashCode() -> int
-override PowerSharp.Graphics.Text.GlyphPositions.ToString() -> string!
-override PowerSharp.Graphics.Text.GlyphRun.Equals(object? obj) -> bool
-override PowerSharp.Graphics.Text.GlyphRun.GetHashCode() -> int
-override PowerSharp.Graphics.Text.GlyphRun.ToString() -> string!
-override abstract PowerSharp.Graphics.Paints.Paint.GetHashCode() -> int
-override abstract PowerSharp.Graphics.Paints.Paint.ToString() -> string!
-override sealed PowerSharp.Graphics.Effects.BlurEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
-override sealed PowerSharp.Graphics.Effects.FillOverlayEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
-override sealed PowerSharp.Graphics.Effects.GlowEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
-override sealed PowerSharp.Graphics.Effects.InnerShadowEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
-override sealed PowerSharp.Graphics.Effects.OuterShadowEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
-override sealed PowerSharp.Graphics.Effects.ReflectionEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
-override sealed PowerSharp.Graphics.Effects.SoftEdgeEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
-override sealed PowerSharp.Graphics.Paints.Paint.Equals(object? obj) -> bool
-static PowerSharp.Graphics.ColorFExtensions.FromRgba8(PowerSharp.Primitives.Colors.Rgba32 color) -> PowerSharp.Primitives.Colors.ColorF
-static PowerSharp.Graphics.ColorFExtensions.Premultiply(this PowerSharp.Primitives.Colors.ColorF color) -> PowerSharp.Graphics.PremultipliedColorF
-static PowerSharp.Graphics.ColorFExtensions.ToRgba8(this PowerSharp.Primitives.Colors.ColorF color) -> PowerSharp.Primitives.Colors.Rgba32
-static PowerSharp.Graphics.ColorFExtensions.Unpremultiply(this PowerSharp.Graphics.PremultipliedColorF color) -> PowerSharp.Primitives.Colors.ColorF
-static PowerSharp.Graphics.Commands.BeginArtifactView.operator !=(PowerSharp.Graphics.Commands.BeginArtifactView left, PowerSharp.Graphics.Commands.BeginArtifactView right) -> bool
-static PowerSharp.Graphics.Commands.BeginArtifactView.operator ==(PowerSharp.Graphics.Commands.BeginArtifactView left, PowerSharp.Graphics.Commands.BeginArtifactView right) -> bool
-static PowerSharp.Graphics.Commands.BeginElementView.operator !=(PowerSharp.Graphics.Commands.BeginElementView left, PowerSharp.Graphics.Commands.BeginElementView right) -> bool
-static PowerSharp.Graphics.Commands.BeginElementView.operator ==(PowerSharp.Graphics.Commands.BeginElementView left, PowerSharp.Graphics.Commands.BeginElementView right) -> bool
-static PowerSharp.Graphics.Commands.BeginTagView.operator !=(PowerSharp.Graphics.Commands.BeginTagView left, PowerSharp.Graphics.Commands.BeginTagView right) -> bool
-static PowerSharp.Graphics.Commands.BeginTagView.operator ==(PowerSharp.Graphics.Commands.BeginTagView left, PowerSharp.Graphics.Commands.BeginTagView right) -> bool
-static PowerSharp.Graphics.Commands.Command.operator !=(PowerSharp.Graphics.Commands.Command left, PowerSharp.Graphics.Commands.Command right) -> bool
-static PowerSharp.Graphics.Commands.Command.operator ==(PowerSharp.Graphics.Commands.Command left, PowerSharp.Graphics.Commands.Command right) -> bool
-static PowerSharp.Graphics.Commands.DrawGlyphRunView.operator !=(PowerSharp.Graphics.Commands.DrawGlyphRunView left, PowerSharp.Graphics.Commands.DrawGlyphRunView right) -> bool
-static PowerSharp.Graphics.Commands.DrawGlyphRunView.operator ==(PowerSharp.Graphics.Commands.DrawGlyphRunView left, PowerSharp.Graphics.Commands.DrawGlyphRunView right) -> bool
-static PowerSharp.Graphics.Commands.DrawImageView.operator !=(PowerSharp.Graphics.Commands.DrawImageView left, PowerSharp.Graphics.Commands.DrawImageView right) -> bool
-static PowerSharp.Graphics.Commands.DrawImageView.operator ==(PowerSharp.Graphics.Commands.DrawImageView left, PowerSharp.Graphics.Commands.DrawImageView right) -> bool
-static PowerSharp.Graphics.Commands.DrawListView.operator !=(PowerSharp.Graphics.Commands.DrawListView left, PowerSharp.Graphics.Commands.DrawListView right) -> bool
-static PowerSharp.Graphics.Commands.DrawListView.operator ==(PowerSharp.Graphics.Commands.DrawListView left, PowerSharp.Graphics.Commands.DrawListView right) -> bool
-static PowerSharp.Graphics.Commands.FillPathView.operator !=(PowerSharp.Graphics.Commands.FillPathView left, PowerSharp.Graphics.Commands.FillPathView right) -> bool
-static PowerSharp.Graphics.Commands.FillPathView.operator ==(PowerSharp.Graphics.Commands.FillPathView left, PowerSharp.Graphics.Commands.FillPathView right) -> bool
-static PowerSharp.Graphics.Commands.LinkView.operator !=(PowerSharp.Graphics.Commands.LinkView left, PowerSharp.Graphics.Commands.LinkView right) -> bool
-static PowerSharp.Graphics.Commands.LinkView.operator ==(PowerSharp.Graphics.Commands.LinkView left, PowerSharp.Graphics.Commands.LinkView right) -> bool
-static PowerSharp.Graphics.Commands.PushClipGlyphsView.operator !=(PowerSharp.Graphics.Commands.PushClipGlyphsView left, PowerSharp.Graphics.Commands.PushClipGlyphsView right) -> bool
-static PowerSharp.Graphics.Commands.PushClipGlyphsView.operator ==(PowerSharp.Graphics.Commands.PushClipGlyphsView left, PowerSharp.Graphics.Commands.PushClipGlyphsView right) -> bool
-static PowerSharp.Graphics.Commands.PushClipView.operator !=(PowerSharp.Graphics.Commands.PushClipView left, PowerSharp.Graphics.Commands.PushClipView right) -> bool
-static PowerSharp.Graphics.Commands.PushClipView.operator ==(PowerSharp.Graphics.Commands.PushClipView left, PowerSharp.Graphics.Commands.PushClipView right) -> bool
-static PowerSharp.Graphics.Commands.PushLayerView.operator !=(PowerSharp.Graphics.Commands.PushLayerView left, PowerSharp.Graphics.Commands.PushLayerView right) -> bool
-static PowerSharp.Graphics.Commands.PushLayerView.operator ==(PowerSharp.Graphics.Commands.PushLayerView left, PowerSharp.Graphics.Commands.PushLayerView right) -> bool
-static PowerSharp.Graphics.Commands.PushTransformView.operator !=(PowerSharp.Graphics.Commands.PushTransformView left, PowerSharp.Graphics.Commands.PushTransformView right) -> bool
-static PowerSharp.Graphics.Commands.PushTransformView.operator ==(PowerSharp.Graphics.Commands.PushTransformView left, PowerSharp.Graphics.Commands.PushTransformView right) -> bool
-static PowerSharp.Graphics.Commands.StrokePathView.operator !=(PowerSharp.Graphics.Commands.StrokePathView left, PowerSharp.Graphics.Commands.StrokePathView right) -> bool
-static PowerSharp.Graphics.Commands.StrokePathView.operator ==(PowerSharp.Graphics.Commands.StrokePathView left, PowerSharp.Graphics.Commands.StrokePathView right) -> bool
-static PowerSharp.Graphics.Effects.BlurEffect.operator !=(PowerSharp.Graphics.Effects.BlurEffect? left, PowerSharp.Graphics.Effects.BlurEffect? right) -> bool
-static PowerSharp.Graphics.Effects.BlurEffect.operator ==(PowerSharp.Graphics.Effects.BlurEffect? left, PowerSharp.Graphics.Effects.BlurEffect? right) -> bool
-static PowerSharp.Graphics.Effects.Effect.operator !=(PowerSharp.Graphics.Effects.Effect? left, PowerSharp.Graphics.Effects.Effect? right) -> bool
-static PowerSharp.Graphics.Effects.Effect.operator ==(PowerSharp.Graphics.Effects.Effect? left, PowerSharp.Graphics.Effects.Effect? right) -> bool
-static PowerSharp.Graphics.Effects.EffectBounds.Compute(PowerSharp.Primitives.Geometry.RectangleF contentBounds, PowerSharp.Graphics.Effects.EffectStack? stack) -> PowerSharp.Primitives.Geometry.RectangleF
-static PowerSharp.Graphics.Effects.EffectBounds.OutputBounds(PowerSharp.Primitives.Geometry.RectangleF contentBounds, PowerSharp.Graphics.Effects.Effect! effect) -> PowerSharp.Primitives.Geometry.RectangleF
-static PowerSharp.Graphics.Effects.EffectCompositionPlan.Create(PowerSharp.Graphics.Effects.EffectStack? stack) -> PowerSharp.Graphics.Effects.EffectCompositionPlan!
-static PowerSharp.Graphics.Effects.EffectCompositionPlan.operator !=(PowerSharp.Graphics.Effects.EffectCompositionPlan? left, PowerSharp.Graphics.Effects.EffectCompositionPlan? right) -> bool
-static PowerSharp.Graphics.Effects.EffectCompositionPlan.operator ==(PowerSharp.Graphics.Effects.EffectCompositionPlan? left, PowerSharp.Graphics.Effects.EffectCompositionPlan? right) -> bool
-static PowerSharp.Graphics.Effects.EffectPass.operator !=(PowerSharp.Graphics.Effects.EffectPass? left, PowerSharp.Graphics.Effects.EffectPass? right) -> bool
-static PowerSharp.Graphics.Effects.EffectPass.operator ==(PowerSharp.Graphics.Effects.EffectPass? left, PowerSharp.Graphics.Effects.EffectPass? right) -> bool
-static PowerSharp.Graphics.Effects.EffectSpace.ToPageDirection(float angle, System.Numerics.Matrix3x2 transform) -> float
-static PowerSharp.Graphics.Effects.EffectSpace.ToPageLength(float length, System.Numerics.Matrix3x2 transform) -> float
-static PowerSharp.Graphics.Effects.EffectStack.Create(System.Collections.Generic.IEnumerable<PowerSharp.Graphics.Effects.Effect!>! effects) -> PowerSharp.Graphics.Effects.EffectStack!
-static PowerSharp.Graphics.Effects.EffectStack.Create(params System.ReadOnlySpan<PowerSharp.Graphics.Effects.Effect!> effects) -> PowerSharp.Graphics.Effects.EffectStack!
-static PowerSharp.Graphics.Effects.EffectStack.Empty.get -> PowerSharp.Graphics.Effects.EffectStack!
-static PowerSharp.Graphics.Effects.EffectStack.operator !=(PowerSharp.Graphics.Effects.EffectStack? left, PowerSharp.Graphics.Effects.EffectStack? right) -> bool
-static PowerSharp.Graphics.Effects.EffectStack.operator ==(PowerSharp.Graphics.Effects.EffectStack? left, PowerSharp.Graphics.Effects.EffectStack? right) -> bool
-static PowerSharp.Graphics.Effects.FillOverlayEffect.operator !=(PowerSharp.Graphics.Effects.FillOverlayEffect? left, PowerSharp.Graphics.Effects.FillOverlayEffect? right) -> bool
-static PowerSharp.Graphics.Effects.FillOverlayEffect.operator ==(PowerSharp.Graphics.Effects.FillOverlayEffect? left, PowerSharp.Graphics.Effects.FillOverlayEffect? right) -> bool
-static PowerSharp.Graphics.Effects.GlowEffect.operator !=(PowerSharp.Graphics.Effects.GlowEffect? left, PowerSharp.Graphics.Effects.GlowEffect? right) -> bool
-static PowerSharp.Graphics.Effects.GlowEffect.operator ==(PowerSharp.Graphics.Effects.GlowEffect? left, PowerSharp.Graphics.Effects.GlowEffect? right) -> bool
-static PowerSharp.Graphics.Effects.InnerShadowEffect.operator !=(PowerSharp.Graphics.Effects.InnerShadowEffect? left, PowerSharp.Graphics.Effects.InnerShadowEffect? right) -> bool
-static PowerSharp.Graphics.Effects.InnerShadowEffect.operator ==(PowerSharp.Graphics.Effects.InnerShadowEffect? left, PowerSharp.Graphics.Effects.InnerShadowEffect? right) -> bool
-static PowerSharp.Graphics.Effects.OuterShadowEffect.operator !=(PowerSharp.Graphics.Effects.OuterShadowEffect? left, PowerSharp.Graphics.Effects.OuterShadowEffect? right) -> bool
-static PowerSharp.Graphics.Effects.OuterShadowEffect.operator ==(PowerSharp.Graphics.Effects.OuterShadowEffect? left, PowerSharp.Graphics.Effects.OuterShadowEffect? right) -> bool
-static PowerSharp.Graphics.Effects.ReflectionEffect.operator !=(PowerSharp.Graphics.Effects.ReflectionEffect? left, PowerSharp.Graphics.Effects.ReflectionEffect? right) -> bool
-static PowerSharp.Graphics.Effects.ReflectionEffect.operator ==(PowerSharp.Graphics.Effects.ReflectionEffect? left, PowerSharp.Graphics.Effects.ReflectionEffect? right) -> bool
-static PowerSharp.Graphics.Effects.SoftEdgeEffect.operator !=(PowerSharp.Graphics.Effects.SoftEdgeEffect? left, PowerSharp.Graphics.Effects.SoftEdgeEffect? right) -> bool
-static PowerSharp.Graphics.Effects.SoftEdgeEffect.operator ==(PowerSharp.Graphics.Effects.SoftEdgeEffect? left, PowerSharp.Graphics.Effects.SoftEdgeEffect? right) -> bool
-static PowerSharp.Graphics.Geometry.MatrixMath.AxisScales(System.Numerics.Matrix3x2 matrix) -> System.Numerics.Vector2
-static PowerSharp.Graphics.Geometry.MatrixMath.GeometricMeanScale(System.Numerics.Matrix3x2 matrix) -> float
-static PowerSharp.Graphics.Geometry.MatrixMath.IsAxisAligned(System.Numerics.Matrix3x2 matrix) -> bool
-static PowerSharp.Graphics.Geometry.Size2I.operator !=(PowerSharp.Graphics.Geometry.Size2I left, PowerSharp.Graphics.Geometry.Size2I right) -> bool
-static PowerSharp.Graphics.Geometry.Size2I.operator ==(PowerSharp.Graphics.Geometry.Size2I left, PowerSharp.Graphics.Geometry.Size2I right) -> bool
-static PowerSharp.Graphics.Layers.LayerParams.Default.get -> PowerSharp.Graphics.Layers.LayerParams
-static PowerSharp.Graphics.Layers.LayerParams.operator !=(PowerSharp.Graphics.Layers.LayerParams left, PowerSharp.Graphics.Layers.LayerParams right) -> bool
-static PowerSharp.Graphics.Layers.LayerParams.operator ==(PowerSharp.Graphics.Layers.LayerParams left, PowerSharp.Graphics.Layers.LayerParams right) -> bool
-static PowerSharp.Graphics.Layers.SoftMask.CreateAlpha(PowerSharp.Graphics.Resources.SubListId subList, System.ReadOnlySpan<byte> transferTable = default(System.ReadOnlySpan<byte>)) -> PowerSharp.Graphics.Layers.SoftMask!
-static PowerSharp.Graphics.Layers.SoftMask.CreateLuminosity(PowerSharp.Graphics.Resources.SubListId subList) -> PowerSharp.Graphics.Layers.SoftMask!
-static PowerSharp.Graphics.Layers.SoftMask.CreateLuminosity(PowerSharp.Graphics.Resources.SubListId subList, PowerSharp.Primitives.Colors.ColorF backdropColor, System.ReadOnlySpan<byte> transferTable = default(System.ReadOnlySpan<byte>)) -> PowerSharp.Graphics.Layers.SoftMask!
-static PowerSharp.Graphics.Layers.SoftMask.operator !=(PowerSharp.Graphics.Layers.SoftMask? left, PowerSharp.Graphics.Layers.SoftMask? right) -> bool
-static PowerSharp.Graphics.Layers.SoftMask.operator ==(PowerSharp.Graphics.Layers.SoftMask? left, PowerSharp.Graphics.Layers.SoftMask? right) -> bool
-static PowerSharp.Graphics.PageInfo.operator !=(PowerSharp.Graphics.PageInfo left, PowerSharp.Graphics.PageInfo right) -> bool
-static PowerSharp.Graphics.PageInfo.operator ==(PowerSharp.Graphics.PageInfo left, PowerSharp.Graphics.PageInfo right) -> bool
-static PowerSharp.Graphics.Paints.GradientStop.operator !=(PowerSharp.Graphics.Paints.GradientStop left, PowerSharp.Graphics.Paints.GradientStop right) -> bool
-static PowerSharp.Graphics.Paints.GradientStop.operator ==(PowerSharp.Graphics.Paints.GradientStop left, PowerSharp.Graphics.Paints.GradientStop right) -> bool
-static PowerSharp.Graphics.Paints.GradientStops.Create(System.ReadOnlySpan<PowerSharp.Graphics.Paints.GradientStop> stops) -> PowerSharp.Graphics.Paints.GradientStops!
-static PowerSharp.Graphics.Paints.GradientStops.Solid(PowerSharp.Primitives.Colors.ColorF color) -> PowerSharp.Graphics.Paints.GradientStops!
-static PowerSharp.Graphics.Paints.PatternPaint.FromImage(PowerSharp.Graphics.Resources.ImageId tile, PowerSharp.Primitives.Geometry.RectangleF tileRect, System.Numerics.Matrix3x2? transform = null) -> PowerSharp.Graphics.Paints.PatternPaint!
-static PowerSharp.Graphics.Paints.PatternPaint.FromSubList(PowerSharp.Graphics.Resources.SubListId tile, PowerSharp.Primitives.Geometry.RectangleF tileRect, System.Numerics.Matrix3x2? transform = null) -> PowerSharp.Graphics.Paints.PatternPaint!
-static PowerSharp.Graphics.Paths.DashRun.operator !=(PowerSharp.Graphics.Paths.DashRun left, PowerSharp.Graphics.Paths.DashRun right) -> bool
-static PowerSharp.Graphics.Paths.DashRun.operator ==(PowerSharp.Graphics.Paths.DashRun left, PowerSharp.Graphics.Paths.DashRun right) -> bool
-static PowerSharp.Graphics.Paths.Dasher.Dash(PowerSharp.Graphics.Paths.Path! path, PowerSharp.Graphics.Paths.StrokeStyle! style, float tolerance, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points, System.Buffers.IBufferWriter<PowerSharp.Graphics.Paths.DashRun>! dashes) -> void
-static PowerSharp.Graphics.Paths.Dasher.Dash(PowerSharp.Graphics.Paths.Path! path, System.ReadOnlySpan<float> dashArray, float offset, float tolerance, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points, System.Buffers.IBufferWriter<PowerSharp.Graphics.Paths.DashRun>! dashes) -> void
-static PowerSharp.Graphics.Paths.Dasher.Dash(System.ReadOnlySpan<System.Numerics.Vector2> flatPoints, System.ReadOnlySpan<PowerSharp.Graphics.Paths.FlatSubpath> subpaths, System.ReadOnlySpan<float> dashArray, float offset, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points, System.Buffers.IBufferWriter<PowerSharp.Graphics.Paths.DashRun>! dashes) -> void
-static PowerSharp.Graphics.Paths.FlatSubpath.operator !=(PowerSharp.Graphics.Paths.FlatSubpath left, PowerSharp.Graphics.Paths.FlatSubpath right) -> bool
-static PowerSharp.Graphics.Paths.FlatSubpath.operator ==(PowerSharp.Graphics.Paths.FlatSubpath left, PowerSharp.Graphics.Paths.FlatSubpath right) -> bool
-static PowerSharp.Graphics.Paths.Flattener.CubicSegmentCount(System.Numerics.Vector2 p0, System.Numerics.Vector2 p1, System.Numerics.Vector2 p2, System.Numerics.Vector2 p3, float tolerance) -> int
-static PowerSharp.Graphics.Paths.Flattener.Flatten(PowerSharp.Graphics.Paths.Path! path, System.Numerics.Matrix3x2 transform, float tolerance, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points, System.Buffers.IBufferWriter<PowerSharp.Graphics.Paths.FlatSubpath>! subpaths) -> void
-static PowerSharp.Graphics.Paths.Flattener.Flatten(PowerSharp.Graphics.Paths.Path! path, float tolerance, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points, System.Buffers.IBufferWriter<PowerSharp.Graphics.Paths.FlatSubpath>! subpaths) -> void
-static PowerSharp.Graphics.Paths.Flattener.FlattenCubic(System.Numerics.Vector2 p0, System.Numerics.Vector2 p1, System.Numerics.Vector2 p2, System.Numerics.Vector2 p3, float tolerance, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points) -> int
-static PowerSharp.Graphics.Paths.Flattener.FlattenQuadratic(System.Numerics.Vector2 p0, System.Numerics.Vector2 p1, System.Numerics.Vector2 p2, float tolerance, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points) -> int
-static PowerSharp.Graphics.Paths.Flattener.QuadraticSegmentCount(System.Numerics.Vector2 p0, System.Numerics.Vector2 p1, System.Numerics.Vector2 p2, float tolerance) -> int
-static PowerSharp.Graphics.Paths.Flattener.UserSpaceTolerance(System.Numerics.Matrix3x2 transform, float targetTolerance) -> float
-static PowerSharp.Graphics.Paths.Hairline.IsHairline(PowerSharp.Graphics.Paths.StrokeStyle! style) -> bool
-static PowerSharp.Graphics.Paths.Hairline.UserSpaceWidth(System.Numerics.Matrix3x2 transform) -> float
-static PowerSharp.Graphics.Paths.HitTester.ContainsPoint(PowerSharp.Graphics.Paths.Path! path, System.Numerics.Vector2 point, PowerSharp.Graphics.Paths.FillRule fillRule, float tolerance) -> bool
-static PowerSharp.Graphics.Paths.HitTester.IsOnStroke(PowerSharp.Graphics.Paths.Path! path, PowerSharp.Graphics.Paths.StrokeStyle! style, System.Numerics.Vector2 point, float tolerance) -> bool
-static PowerSharp.Graphics.Paths.Path.Empty.get -> PowerSharp.Graphics.Paths.Path!
-static PowerSharp.Graphics.Paths.Path.operator !=(PowerSharp.Graphics.Paths.Path? left, PowerSharp.Graphics.Paths.Path? right) -> bool
-static PowerSharp.Graphics.Paths.Path.operator ==(PowerSharp.Graphics.Paths.Path? left, PowerSharp.Graphics.Paths.Path? right) -> bool
-static PowerSharp.Graphics.Paths.PathBounds.Compute(PowerSharp.Graphics.Paths.Path! path) -> PowerSharp.Primitives.Geometry.RectangleF
-static PowerSharp.Graphics.Paths.PathBounds.Compute(PowerSharp.Graphics.Paths.Path! path, System.Numerics.Matrix3x2 matrix) -> PowerSharp.Primitives.Geometry.RectangleF
-static PowerSharp.Graphics.Paths.PathTransform.Transform(PowerSharp.Graphics.Paths.Path! path, System.Numerics.Matrix3x2 matrix) -> PowerSharp.Graphics.Paths.Path!
-static PowerSharp.Graphics.Paths.PathVerbExtensions.PointCount(this PowerSharp.Graphics.Paths.PathVerb verb) -> int
-static PowerSharp.Graphics.Paths.StrokeStyle.Hairline.get -> PowerSharp.Graphics.Paths.StrokeStyle!
-static PowerSharp.Graphics.Paths.StrokeStyle.operator !=(PowerSharp.Graphics.Paths.StrokeStyle? left, PowerSharp.Graphics.Paths.StrokeStyle? right) -> bool
-static PowerSharp.Graphics.Paths.StrokeStyle.operator ==(PowerSharp.Graphics.Paths.StrokeStyle? left, PowerSharp.Graphics.Paths.StrokeStyle? right) -> bool
-static PowerSharp.Graphics.PremultipliedColorF.operator !=(PowerSharp.Graphics.PremultipliedColorF left, PowerSharp.Graphics.PremultipliedColorF right) -> bool
-static PowerSharp.Graphics.PremultipliedColorF.operator ==(PowerSharp.Graphics.PremultipliedColorF left, PowerSharp.Graphics.PremultipliedColorF right) -> bool
-static PowerSharp.Graphics.Resources.GlyphRunId.operator !=(PowerSharp.Graphics.Resources.GlyphRunId left, PowerSharp.Graphics.Resources.GlyphRunId right) -> bool
-static PowerSharp.Graphics.Resources.GlyphRunId.operator ==(PowerSharp.Graphics.Resources.GlyphRunId left, PowerSharp.Graphics.Resources.GlyphRunId right) -> bool
-static PowerSharp.Graphics.Resources.ImageId.operator !=(PowerSharp.Graphics.Resources.ImageId left, PowerSharp.Graphics.Resources.ImageId right) -> bool
-static PowerSharp.Graphics.Resources.ImageId.operator ==(PowerSharp.Graphics.Resources.ImageId left, PowerSharp.Graphics.Resources.ImageId right) -> bool
-static PowerSharp.Graphics.Resources.LinkId.operator !=(PowerSharp.Graphics.Resources.LinkId left, PowerSharp.Graphics.Resources.LinkId right) -> bool
-static PowerSharp.Graphics.Resources.LinkId.operator ==(PowerSharp.Graphics.Resources.LinkId left, PowerSharp.Graphics.Resources.LinkId right) -> bool
-static PowerSharp.Graphics.Resources.PaintId.operator !=(PowerSharp.Graphics.Resources.PaintId left, PowerSharp.Graphics.Resources.PaintId right) -> bool
-static PowerSharp.Graphics.Resources.PaintId.operator ==(PowerSharp.Graphics.Resources.PaintId left, PowerSharp.Graphics.Resources.PaintId right) -> bool
-static PowerSharp.Graphics.Resources.PathId.operator !=(PowerSharp.Graphics.Resources.PathId left, PowerSharp.Graphics.Resources.PathId right) -> bool
-static PowerSharp.Graphics.Resources.PathId.operator ==(PowerSharp.Graphics.Resources.PathId left, PowerSharp.Graphics.Resources.PathId right) -> bool
-static PowerSharp.Graphics.Resources.ResourceTable.Create<TId, TValue>(System.ReadOnlySpan<TValue> values) -> PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>!
-static PowerSharp.Graphics.Resources.ResourceTable.Empty<TId, TValue>() -> PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>!
-static PowerSharp.Graphics.Resources.StrokeId.operator !=(PowerSharp.Graphics.Resources.StrokeId left, PowerSharp.Graphics.Resources.StrokeId right) -> bool
-static PowerSharp.Graphics.Resources.StrokeId.operator ==(PowerSharp.Graphics.Resources.StrokeId left, PowerSharp.Graphics.Resources.StrokeId right) -> bool
-static PowerSharp.Graphics.Resources.SubListId.operator !=(PowerSharp.Graphics.Resources.SubListId left, PowerSharp.Graphics.Resources.SubListId right) -> bool
-static PowerSharp.Graphics.Resources.SubListId.operator ==(PowerSharp.Graphics.Resources.SubListId left, PowerSharp.Graphics.Resources.SubListId right) -> bool
-static PowerSharp.Graphics.Resources.TagId.operator !=(PowerSharp.Graphics.Resources.TagId left, PowerSharp.Graphics.Resources.TagId right) -> bool
-static PowerSharp.Graphics.Resources.TagId.operator ==(PowerSharp.Graphics.Resources.TagId left, PowerSharp.Graphics.Resources.TagId right) -> bool
-static PowerSharp.Graphics.Text.FontFaceIdentity.Create(string! family, int weight, PowerSharp.Graphics.Text.FontFaceStretch stretch, PowerSharp.Graphics.Text.FontFaceStyle style, int faceIndex, System.ReadOnlySpan<byte> contentHash) -> PowerSharp.Graphics.Text.FontFaceIdentity!
-static PowerSharp.Graphics.Text.FontFaceIdentity.ForProgram(string! family, int weight, PowerSharp.Graphics.Text.FontFaceStretch stretch, PowerSharp.Graphics.Text.FontFaceStyle style, int faceIndex, PowerSharp.Graphics.Text.FontProgram! program) -> PowerSharp.Graphics.Text.FontFaceIdentity!
-static PowerSharp.Graphics.Text.FontFaceIdentity.operator !=(PowerSharp.Graphics.Text.FontFaceIdentity? left, PowerSharp.Graphics.Text.FontFaceIdentity? right) -> bool
-static PowerSharp.Graphics.Text.FontFaceIdentity.operator ==(PowerSharp.Graphics.Text.FontFaceIdentity? left, PowerSharp.Graphics.Text.FontFaceIdentity? right) -> bool
-static PowerSharp.Graphics.Text.FontFaceMetrics.operator !=(PowerSharp.Graphics.Text.FontFaceMetrics left, PowerSharp.Graphics.Text.FontFaceMetrics right) -> bool
-static PowerSharp.Graphics.Text.FontFaceMetrics.operator ==(PowerSharp.Graphics.Text.FontFaceMetrics left, PowerSharp.Graphics.Text.FontFaceMetrics right) -> bool
-static PowerSharp.Graphics.Text.FontProgram.Create(PowerSharp.Graphics.Text.FontProgramFormat format, System.ReadOnlyMemory<byte> bytes) -> PowerSharp.Graphics.Text.FontProgram!
 static PowerSharp.Graphics.Text.GlyphCluster.operator !=(PowerSharp.Graphics.Text.GlyphCluster left, PowerSharp.Graphics.Text.GlyphCluster right) -> bool
 static PowerSharp.Graphics.Text.GlyphCluster.operator ==(PowerSharp.Graphics.Text.GlyphCluster left, PowerSharp.Graphics.Text.GlyphCluster right) -> bool
 static PowerSharp.Graphics.Text.GlyphPositions.Create(System.ReadOnlySpan<float> advances, System.ReadOnlySpan<PowerSharp.Primitives.Geometry.PointF> offsets) -> PowerSharp.Graphics.Text.GlyphPositions!
@@ -1064,58 +1087,74 @@ static PowerSharp.Graphics.Text.GlyphPositions.operator ==(PowerSharp.Graphics.T
 static PowerSharp.Graphics.Text.GlyphRun.Create(PowerSharp.Graphics.Text.IFontFaceRef! face, float emSize, System.ReadOnlySpan<uint> glyphIds, PowerSharp.Graphics.Text.GlyphPositions! positions, PowerSharp.Primitives.Geometry.PointF origin, PowerSharp.Graphics.Text.GlyphOrientation orientation, int bidiLevel, string? language, string! sourceText, System.ReadOnlySpan<PowerSharp.Graphics.Text.GlyphCluster> clusters) -> PowerSharp.Graphics.Text.GlyphRun!
 static PowerSharp.Graphics.Text.GlyphRun.operator !=(PowerSharp.Graphics.Text.GlyphRun? left, PowerSharp.Graphics.Text.GlyphRun? right) -> bool
 static PowerSharp.Graphics.Text.GlyphRun.operator ==(PowerSharp.Graphics.Text.GlyphRun? left, PowerSharp.Graphics.Text.GlyphRun? right) -> bool
-virtual PowerSharp.Graphics.Effects.Effect.EqualityContract.get -> System.Type!
-virtual PowerSharp.Graphics.Effects.Effect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
-virtual PowerSharp.Graphics.Effects.Effect.PrintMembers(System.Text.StringBuilder! builder) -> bool
-~override PowerSharp.Graphics.Commands.BeginArtifactView.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Commands.BeginArtifactView.ToString() -> string
-~override PowerSharp.Graphics.Commands.BeginElementView.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Commands.BeginElementView.ToString() -> string
-~override PowerSharp.Graphics.Commands.BeginTagView.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Commands.BeginTagView.ToString() -> string
-~override PowerSharp.Graphics.Commands.DrawGlyphRunView.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Commands.DrawGlyphRunView.ToString() -> string
-~override PowerSharp.Graphics.Commands.DrawImageView.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Commands.DrawListView.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Commands.FillPathView.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Commands.FillPathView.ToString() -> string
-~override PowerSharp.Graphics.Commands.LinkView.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Commands.LinkView.ToString() -> string
-~override PowerSharp.Graphics.Commands.PushClipGlyphsView.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Commands.PushClipGlyphsView.ToString() -> string
-~override PowerSharp.Graphics.Commands.PushClipView.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Commands.PushClipView.ToString() -> string
-~override PowerSharp.Graphics.Commands.PushLayerView.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Commands.PushTransformView.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Commands.StrokePathView.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Commands.StrokePathView.ToString() -> string
-~override PowerSharp.Graphics.Geometry.Size2I.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Layers.LayerParams.Equals(object obj) -> bool
-~override PowerSharp.Graphics.PageInfo.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Paints.GradientStop.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Paints.GradientStop.ToString() -> string
-~override PowerSharp.Graphics.Paths.DashRun.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Paths.DashRun.ToString() -> string
-~override PowerSharp.Graphics.Paths.FlatSubpath.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Paths.FlatSubpath.ToString() -> string
-~override PowerSharp.Graphics.PremultipliedColorF.Equals(object obj) -> bool
-~override PowerSharp.Graphics.PremultipliedColorF.ToString() -> string
-~override PowerSharp.Graphics.Resources.GlyphRunId.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Resources.GlyphRunId.ToString() -> string
-~override PowerSharp.Graphics.Resources.ImageId.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Resources.ImageId.ToString() -> string
-~override PowerSharp.Graphics.Resources.LinkId.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Resources.LinkId.ToString() -> string
-~override PowerSharp.Graphics.Resources.PaintId.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Resources.PaintId.ToString() -> string
-~override PowerSharp.Graphics.Resources.PathId.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Resources.PathId.ToString() -> string
-~override PowerSharp.Graphics.Resources.StrokeId.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Resources.StrokeId.ToString() -> string
-~override PowerSharp.Graphics.Resources.SubListId.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Resources.SubListId.ToString() -> string
-~override PowerSharp.Graphics.Resources.TagId.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Resources.TagId.ToString() -> string
-~override PowerSharp.Graphics.Text.FontFaceMetrics.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Text.GlyphCluster.Equals(object obj) -> bool
-~override PowerSharp.Graphics.Text.GlyphCluster.ToString() -> string
+PowerSharp.Graphics.Effects.EffectBounds
+PowerSharp.Graphics.Effects.EffectCompositionPlan
+PowerSharp.Graphics.Effects.EffectCompositionPlan.AsSpan() -> System.ReadOnlySpan<PowerSharp.Graphics.Effects.EffectPass!>
+PowerSharp.Graphics.Effects.EffectCompositionPlan.Count.get -> int
+PowerSharp.Graphics.Effects.EffectCompositionPlan.Equals(PowerSharp.Graphics.Effects.EffectCompositionPlan? other) -> bool
+PowerSharp.Graphics.Effects.EffectCompositionPlan.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Graphics.Effects.EffectPass!>!
+PowerSharp.Graphics.Effects.EffectCompositionPlan.IsContentOnly.get -> bool
+PowerSharp.Graphics.Effects.EffectCompositionPlan.this[int index].get -> PowerSharp.Graphics.Effects.EffectPass!
+PowerSharp.Graphics.Effects.EffectPass
+PowerSharp.Graphics.Effects.EffectPass.<Clone>$() -> PowerSharp.Graphics.Effects.EffectPass!
+PowerSharp.Graphics.Effects.EffectPass.Effect.get -> PowerSharp.Graphics.Effects.Effect?
+PowerSharp.Graphics.Effects.EffectPass.Equals(PowerSharp.Graphics.Effects.EffectPass? other) -> bool
+PowerSharp.Graphics.Effects.EffectPass.IsContent.get -> bool
+PowerSharp.Graphics.Effects.EffectPass.Stage.get -> PowerSharp.Graphics.Effects.EffectPassStage
+PowerSharp.Graphics.Effects.EffectPassStage
+PowerSharp.Graphics.Effects.EffectPassStage.Content = 2 -> PowerSharp.Graphics.Effects.EffectPassStage
+PowerSharp.Graphics.Effects.EffectPassStage.ContentFilter = 0 -> PowerSharp.Graphics.Effects.EffectPassStage
+PowerSharp.Graphics.Effects.EffectPassStage.OutputLayer = 1 -> PowerSharp.Graphics.Effects.EffectPassStage
+PowerSharp.Graphics.Effects.EffectSpace
+override PowerSharp.Graphics.Effects.EffectCompositionPlan.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.EffectCompositionPlan.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.EffectCompositionPlan.ToString() -> string!
+override PowerSharp.Graphics.Effects.EffectPass.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.EffectPass.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.EffectPass.ToString() -> string!
+static PowerSharp.Graphics.Effects.EffectBounds.Compute(PowerSharp.Primitives.Geometry.RectangleF contentBounds, PowerSharp.Graphics.Effects.EffectStack? stack) -> PowerSharp.Primitives.Geometry.RectangleF
+static PowerSharp.Graphics.Effects.EffectBounds.OutputBounds(PowerSharp.Primitives.Geometry.RectangleF contentBounds, PowerSharp.Graphics.Effects.Effect! effect) -> PowerSharp.Primitives.Geometry.RectangleF
+static PowerSharp.Graphics.Effects.EffectCompositionPlan.Create(PowerSharp.Graphics.Effects.EffectStack? stack) -> PowerSharp.Graphics.Effects.EffectCompositionPlan!
+static PowerSharp.Graphics.Effects.EffectCompositionPlan.operator !=(PowerSharp.Graphics.Effects.EffectCompositionPlan? left, PowerSharp.Graphics.Effects.EffectCompositionPlan? right) -> bool
+static PowerSharp.Graphics.Effects.EffectCompositionPlan.operator ==(PowerSharp.Graphics.Effects.EffectCompositionPlan? left, PowerSharp.Graphics.Effects.EffectCompositionPlan? right) -> bool
+static PowerSharp.Graphics.Effects.EffectPass.operator !=(PowerSharp.Graphics.Effects.EffectPass? left, PowerSharp.Graphics.Effects.EffectPass? right) -> bool
+static PowerSharp.Graphics.Effects.EffectPass.operator ==(PowerSharp.Graphics.Effects.EffectPass? left, PowerSharp.Graphics.Effects.EffectPass? right) -> bool
+static PowerSharp.Graphics.Effects.EffectSpace.ToPageDirection(float angle, System.Numerics.Matrix3x2 transform) -> float
+static PowerSharp.Graphics.Effects.EffectSpace.ToPageLength(float length, System.Numerics.Matrix3x2 transform) -> float
+PowerSharp.Graphics.Paths.Stroker
+static PowerSharp.Graphics.Paths.Stroker.Stroke(PowerSharp.Graphics.Paths.Path! path, PowerSharp.Graphics.Paths.StrokeStyle! style, float tolerance) -> PowerSharp.Graphics.Paths.Path!
+static PowerSharp.Graphics.Paths.Stroker.Stroke(PowerSharp.Graphics.Paths.Path! path, PowerSharp.Graphics.Paths.StrokeStyle! style, System.Numerics.Matrix3x2 transform, float tolerance) -> PowerSharp.Graphics.Paths.Path!
+static PowerSharp.Graphics.Paths.Stroker.Stroke(PowerSharp.Graphics.Paths.Path! path, PowerSharp.Graphics.Paths.StrokeStyle! style, System.Numerics.Matrix3x2 transform, float tolerance, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points, System.Buffers.IBufferWriter<PowerSharp.Graphics.Paths.FlatSubpath>! contours) -> void
+static PowerSharp.Graphics.Paths.Stroker.StrokeDashes(System.ReadOnlySpan<System.Numerics.Vector2> dashPoints, System.ReadOnlySpan<PowerSharp.Graphics.Paths.DashRun> dashes, PowerSharp.Graphics.Paths.StrokeStyle! style, System.Numerics.Matrix3x2 transform, float tolerance, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points, System.Buffers.IBufferWriter<PowerSharp.Graphics.Paths.FlatSubpath>! contours) -> void
+static PowerSharp.Graphics.Paths.Stroker.StrokePolylines(System.ReadOnlySpan<System.Numerics.Vector2> flatPoints, System.ReadOnlySpan<PowerSharp.Graphics.Paths.FlatSubpath> subpaths, PowerSharp.Graphics.Paths.StrokeStyle! style, System.Numerics.Matrix3x2 transform, float tolerance, System.Buffers.IBufferWriter<System.Numerics.Vector2>! points, System.Buffers.IBufferWriter<PowerSharp.Graphics.Paths.FlatSubpath>! contours) -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsReporter?
+PowerSharp.Graphics.Paints.PaintSpace
+static PowerSharp.Graphics.Paints.PaintSpace.Compose(System.Numerics.Matrix3x2 paintTransform, System.Numerics.Matrix3x2 currentTransform) -> System.Numerics.Matrix3x2
+static PowerSharp.Graphics.Paints.PaintSpace.TransformOf(PowerSharp.Graphics.Paints.Paint! paint) -> System.Numerics.Matrix3x2
+static PowerSharp.Graphics.Paints.PaintSpace.TryCompute(PowerSharp.Graphics.Paints.Paint! paint, System.Numerics.Matrix3x2 currentTransform, out System.Numerics.Matrix3x2 paintSpace) -> bool
+PowerSharp.Graphics.Text.ClusterMap
+PowerSharp.Graphics.Text.ClusterMap.BidiLevel.get -> int
+PowerSharp.Graphics.Text.ClusterMap.Clusters.get -> System.ReadOnlySpan<PowerSharp.Graphics.Text.GlyphCluster>
+PowerSharp.Graphics.Text.ClusterMap.Equals(PowerSharp.Graphics.Text.ClusterMap? other) -> bool
+PowerSharp.Graphics.Text.ClusterMap.GetCluster(int glyphIndex) -> PowerSharp.Graphics.Text.GlyphCluster
+PowerSharp.Graphics.Text.ClusterMap.GetClusterGlyphRange(int glyphIndex) -> System.Range
+PowerSharp.Graphics.Text.ClusterMap.GetGlyphRange(System.Range textRange) -> System.Range
+PowerSharp.Graphics.Text.ClusterMap.GetTextRange(System.Range glyphRange) -> System.Range
+PowerSharp.Graphics.Text.ClusterMap.GlyphCount.get -> int
+PowerSharp.Graphics.Text.ClusterMap.IsRightToLeft.get -> bool
+PowerSharp.Graphics.Text.ClusterMap.TextLength.get -> int
+override PowerSharp.Graphics.Text.ClusterMap.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Text.ClusterMap.GetHashCode() -> int
+override PowerSharp.Graphics.Text.ClusterMap.ToString() -> string!
+static PowerSharp.Graphics.Text.ClusterMap.Create(string! sourceText, int bidiLevel, System.ReadOnlySpan<PowerSharp.Graphics.Text.GlyphCluster> clusters) -> PowerSharp.Graphics.Text.ClusterMap!
+static PowerSharp.Graphics.Text.ClusterMap.ForRun(PowerSharp.Graphics.Text.GlyphRun! run) -> PowerSharp.Graphics.Text.ClusterMap!
+static PowerSharp.Graphics.Text.ClusterMap.operator !=(PowerSharp.Graphics.Text.ClusterMap? left, PowerSharp.Graphics.Text.ClusterMap? right) -> bool
+static PowerSharp.Graphics.Text.ClusterMap.operator ==(PowerSharp.Graphics.Text.ClusterMap? left, PowerSharp.Graphics.Text.ClusterMap? right) -> bool
+PowerSharp.Graphics.Text.GlyphRun.CopyGlyphOrigins(System.Span<PowerSharp.Primitives.Geometry.PointF> destination) -> void
+PowerSharp.Graphics.Text.GlyphRun.GetGlyphForm(int index) -> PowerSharp.Graphics.Text.VerticalGlyphForm
+PowerSharp.Graphics.Text.GlyphRun.GetGlyphOrigin(int index) -> PowerSharp.Primitives.Geometry.PointF
+PowerSharp.Graphics.Text.GlyphRun.GlyphForms.get -> System.ReadOnlySpan<PowerSharp.Graphics.Text.VerticalGlyphForm>
+static PowerSharp.Graphics.Text.GlyphRun.Create(PowerSharp.Graphics.Text.IFontFaceRef! face, float emSize, System.ReadOnlySpan<uint> glyphIds, PowerSharp.Graphics.Text.GlyphPositions! positions, PowerSharp.Primitives.Geometry.PointF origin, PowerSharp.Graphics.Text.GlyphOrientation orientation, int bidiLevel, string? language, string! sourceText, System.ReadOnlySpan<PowerSharp.Graphics.Text.GlyphCluster> clusters, System.ReadOnlySpan<PowerSharp.Graphics.Text.VerticalGlyphForm> forms) -> PowerSharp.Graphics.Text.GlyphRun!
+PowerSharp.Graphics.Text.VerticalGlyphForm
+PowerSharp.Graphics.Text.VerticalGlyphForm.Rotated90 = 1 -> PowerSharp.Graphics.Text.VerticalGlyphForm
+PowerSharp.Graphics.Text.VerticalGlyphForm.Upright = 0 -> PowerSharp.Graphics.Text.VerticalGlyphForm

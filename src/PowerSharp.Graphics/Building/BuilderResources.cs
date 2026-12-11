@@ -141,6 +141,12 @@ internal sealed class BuilderResources
         return _paintDepths[id.Index];
     }
 
+    /// <summary>Gets the paint that an ID refers to; the ID must have been checked.</summary>
+    internal PendingPaint PaintAt(PaintId id)
+    {
+        return _paints[id.Index];
+    }
+
     /// <summary>Freezes a copy of the tables as the resources of a display list.</summary>
     internal DisplayListResources<PendingPath, PendingPaint, PendingStroke, PendingImage, PendingGlyphRun, PendingSubList, PendingLink, PendingTag> Freeze()
     {

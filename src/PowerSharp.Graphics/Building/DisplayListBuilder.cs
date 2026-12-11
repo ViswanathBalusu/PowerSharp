@@ -12,6 +12,7 @@ using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 
 // The resource tables are closed over the types of DisplayList in BuilderResources.cs; the aliases that stand in for the types
@@ -60,6 +61,13 @@ namespace PowerSharp.Graphics.Building;
 /// validated when they are created (stroke styles, paints, layer parameters) cannot be invalid when they arrive.
 /// </para>
 /// <para>
+/// A paint transform may be singular, so it is not an argument error. Paint space is the paint transform times
+/// <see cref="CurrentTransform"/> (<see cref="PaintSpace"/>); a fill, a stroke or a glyph run whose paint space cannot be inverted
+/// draws nothing, so the builder drops the command and reports <c>PS0304</c> (a warning with the page index, the paint kind and the
+/// command) to <see cref="Diagnostics"/> (FR-DLS-037). The builder is unchanged by a dropped command, and a solid paint is never
+/// dropped.
+/// </para>
+/// <para>
 /// Reusable content is recorded in a sub-list: <see cref="BeginSubList"/> returns a builder for it that shares this builder's
 /// resource tables, and <see cref="EndSubList"/> on that builder finishes it and returns the <see cref="SubListId"/> that
 /// <see cref="DrawList"/>, <see cref="PatternPaint.FromSubList(SubListId, RectangleF, Matrix3x2?)"/> and <see cref="SoftMask"/>
@@ -79,10 +87,14 @@ public sealed partial class DisplayListBuilder
     /// <param name="pageSize">The size of the page in points.</param>
     /// <param name="info">The description of the page; the default is the first slide with an empty label.</param>
     /// <param name="background">The color that fills the page before the first command, or <see langword="null"/> for a transparent page.</param>
+    /// <param name="diagnostics">
+    /// The reporter that receives the diagnostics of the builder (<c>PS0304</c>, FR-DLS-037), or <see langword="null"/> to drop the
+    /// affected commands silently. Sub-list builders share it.
+    /// </param>
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="pageSize"/> is NaN, infinite or negative, or <paramref name="background"/> has a NaN or infinite component.
     /// </exception>
-    public DisplayListBuilder(SizeF pageSize, PageInfo info = default, ColorF? background = null)
+    public DisplayListBuilder(SizeF pageSize, PageInfo info = default, ColorF? background = null, DiagnosticsReporter? diagnostics = null)
     {
         if (!pageSize.IsFinite || pageSize.Width < 0f || pageSize.Height < 0f)
         {
@@ -97,7 +109,11 @@ public sealed partial class DisplayListBuilder
         PageSize = pageSize;
         Info = info;
         Background = background;
+        Diagnostics = diagnostics;
     }
+
+    /// <summary>Gets the reporter that receives the diagnostics of the builder, or <see langword="null"/> when there is none.</summary>
+    public DiagnosticsReporter? Diagnostics { get; }
 
     /// <summary>Gets the size of the page in points.</summary>
     public SizeF PageSize { get; }
@@ -424,12 +440,22 @@ public sealed partial class DisplayListBuilder
     /// <param name="path">The path to fill.</param>
     /// <param name="paint">The paint.</param>
     /// <param name="fillRule">The rule that decides what is inside the path.</param>
+    /// <remarks>
+    /// The command is dropped, and <c>PS0304</c> is reported to <see cref="Diagnostics"/>, when the paint space (the paint transform
+    /// times <see cref="CurrentTransform"/>, see <see cref="PaintSpace"/>) cannot be inverted (FR-DLS-037).
+    /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="path"/> or <paramref name="paint"/> was not issued by this builder, or <paramref name="fillRule"/> is not defined.</exception>
+    /// <exception cref="DiagnosticAbortedException">Reporting <c>PS0304</c> aborted the operation; the command is not recorded.</exception>
     public void FillPath(PathId path, PaintId paint, FillRule fillRule = FillRule.NonZero)
     {
         EnsureRecording();
         BuilderValidation.RequirePath(_resources, path, nameof(path));
         BuilderValidation.RequirePaint(_resources, paint, nameof(paint));
+        if (!BuilderValidation.RequireInvertiblePaintSpace(Diagnostics, Info, _resources.PaintAt(paint), _currentTransform, nameof(FillPath)))
+        {
+            return;
+        }
+
         var command = Command.FillPath(path, paint, fillRule);
         _commands.Add(command);
         NoteDepth(_resources.DepthOf(paint));
@@ -439,13 +465,23 @@ public sealed partial class DisplayListBuilder
     /// <param name="path">The path to stroke.</param>
     /// <param name="stroke">The stroke style: width, caps, joins and dashes.</param>
     /// <param name="paint">The paint of the stroke.</param>
+    /// <remarks>
+    /// The command is dropped, and <c>PS0304</c> is reported to <see cref="Diagnostics"/>, when the paint space cannot be inverted
+    /// (FR-DLS-037); see <see cref="FillPath"/>.
+    /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="path"/>, <paramref name="stroke"/> or <paramref name="paint"/> was not issued by this builder.</exception>
+    /// <exception cref="DiagnosticAbortedException">Reporting <c>PS0304</c> aborted the operation; the command is not recorded.</exception>
     public void StrokePath(PathId path, StrokeId stroke, PaintId paint)
     {
         EnsureRecording();
         BuilderValidation.RequirePath(_resources, path, nameof(path));
         BuilderValidation.RequireStroke(_resources, stroke, nameof(stroke));
         BuilderValidation.RequirePaint(_resources, paint, nameof(paint));
+        if (!BuilderValidation.RequireInvertiblePaintSpace(Diagnostics, Info, _resources.PaintAt(paint), _currentTransform, nameof(StrokePath)))
+        {
+            return;
+        }
+
         _commands.Add(Command.StrokePath(path, stroke, paint));
         NoteDepth(_resources.DepthOf(paint));
     }
@@ -481,8 +517,13 @@ public sealed partial class DisplayListBuilder
     /// <param name="fillPaint">The paint of the glyph fill, or <see langword="null"/> for none.</param>
     /// <param name="stroke">The stroke style of the glyph outline, or <see langword="null"/> for no stroke; with <paramref name="strokePaint"/>.</param>
     /// <param name="strokePaint">The paint of the glyph stroke, or <see langword="null"/> for no stroke; with <paramref name="stroke"/>.</param>
+    /// <remarks>
+    /// The whole command is dropped when the paint space of the fill paint or of the stroke paint cannot be inverted (FR-DLS-037);
+    /// <c>PS0304</c> is reported to <see cref="Diagnostics"/> for each such paint. See <see cref="FillPath"/>.
+    /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">An ID was not issued by this builder.</exception>
     /// <exception cref="ArgumentException">Exactly one of <paramref name="stroke"/> and <paramref name="strokePaint"/> is given.</exception>
+    /// <exception cref="DiagnosticAbortedException">Reporting <c>PS0304</c> aborted the operation; the command is not recorded.</exception>
     public void DrawGlyphRun(GlyphRunId glyphRun, PaintId? fillPaint = null, StrokeId? stroke = null, PaintId? strokePaint = null)
     {
         EnsureRecording();
@@ -503,6 +544,22 @@ public sealed partial class DisplayListBuilder
         {
             BuilderValidation.RequirePaint(_resources, outline, nameof(strokePaint));
             depth = Math.Max(depth, _resources.DepthOf(outline));
+        }
+
+        // The pairing is an argument error and wins over a drop; every paint is checked before the command is dropped, so that each
+        // unusable paint is reported.
+        if (stroke.HasValue != strokePaint.HasValue)
+        {
+            throw new ArgumentException("A glyph-run stroke needs both a stroke style and a stroke paint, or neither.", stroke.HasValue ? nameof(strokePaint) : nameof(stroke));
+        }
+
+        bool fillUsable = fillPaint is not { } f
+            || BuilderValidation.RequireInvertiblePaintSpace(Diagnostics, Info, _resources.PaintAt(f), _currentTransform, nameof(DrawGlyphRun));
+        bool strokeUsable = strokePaint is not { } s
+            || BuilderValidation.RequireInvertiblePaintSpace(Diagnostics, Info, _resources.PaintAt(s), _currentTransform, nameof(DrawGlyphRun));
+        if (!fillUsable || !strokeUsable)
+        {
+            return;
         }
 
         _commands.Add(_payloads.DrawGlyphRun(glyphRun, fillPaint, stroke, strokePaint));

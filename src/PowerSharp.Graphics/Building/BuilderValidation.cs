@@ -1,11 +1,14 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
+using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp.Graphics.Building;
 
@@ -139,10 +142,56 @@ internal static class BuilderValidation
         int depth = resources.DepthOf(id);
         if (depth > resources.MaxSubListDepth)
         {
-            throw new ResourceLimitExceededException("MaxSubListDepth", resources.MaxSubListDepth, depth);
+            throw new ResourceLimitExceededException(new LimitId("MaxSubListDepth"), resources.MaxSubListDepth, depth);
         }
 
         return depth;
+    }
+
+    /// <summary>
+    /// Tells whether a command may draw with a paint under the current transform, and reports <c>PS0304</c> when it may not
+    /// (FR-DLS-037).
+    /// </summary>
+    /// <param name="reporter">The reporter of the builder, or <see langword="null"/> when the builder has none; the answer does not depend on it.</param>
+    /// <param name="page">The page that the builder records; its index is the page index of the diagnostic.</param>
+    /// <param name="paint">The paint of the command.</param>
+    /// <param name="currentTransform">The transform that is current where the command is recorded.</param>
+    /// <param name="command">The command that wants to draw, named in the diagnostic.</param>
+    /// <returns>
+    /// <see langword="true"/> when the paint space (<see cref="PaintSpace"/>) can be inverted; <see langword="false"/> when the builder
+    /// must drop the command, after the diagnostic was reported.
+    /// </returns>
+    /// <exception cref="DiagnosticAbortedException">The diagnostic aborted the operation (<c>abortAt</c> or a sink that answers abort).</exception>
+    internal static bool RequireInvertiblePaintSpace(DiagnosticsReporter? reporter, PageInfo page, Paint paint, Matrix3x2 currentTransform, string command)
+    {
+        if (PaintSpace.TryCompute(paint, currentTransform, out _))
+        {
+            return true;
+        }
+
+        if (reporter is not null)
+        {
+            DiagnosticDescriptor descriptor = Graphics.Diagnostics.DiagnosticDescriptors.NonInvertiblePaintTransform;
+            if (reporter.IsEnabled(descriptor))
+            {
+                string kind = paint.Kind.ToString();
+                string pageIndex = MessageText.Invariant(page.Index);
+                reporter.Report(
+                    descriptor,
+                    new DiagnosticLocation(PageIndex: page.Index),
+                    [
+                        new KeyValuePair<string, string>("paintKind", kind),
+                        new KeyValuePair<string, string>("command", command),
+                        new KeyValuePair<string, string>("pageIndex", pageIndex),
+                    ],
+                    deduplicationKey: string.Concat(pageIndex, "|", kind, "|", command),
+                    elementRef: page.SourceElementRef);
+            }
+
+            reporter.ThrowIfAborted();
+        }
+
+        return false;
     }
 
     private static void RequireFiniteEntry(float value, string paramName, string entry)

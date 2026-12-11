@@ -22,17 +22,27 @@ namespace PowerSharp.Graphics.Text;
 /// highlight) are never part of a run; scene construction emits them as separate paths (FR-DLS-065).
 /// </para>
 /// <para>
-/// <b>Validation.</b> <see cref="Create"/> rejects a face that is <see langword="null"/>; an em size that is not finite and
-/// greater than 0; glyph IDs, positions and clusters of different counts; glyph IDs the face does not have; NaN or infinite
-/// advances, offsets or origin; an orientation that is not defined; a bidi level above <see cref="MaxBidiLevel"/>; a language
-/// tag that is not well-formed; and cluster ranges that leave the source text. The structure of the cluster map (monotonic
-/// order, no split surrogate pairs, every character covered) is the subject of the cluster-map type of T03.07.03.
+/// <b>Vertical runs.</b> In a vertical run (FR-DLS-064) the glyphs advance down the column (+y). <see cref="Origin"/> lies on
+/// the em-box center line of the column, which stays at <c>x = Origin.X</c> for every glyph until an offset moves it; each
+/// glyph is <see cref="VerticalGlyphForm.Upright"/> or <see cref="VerticalGlyphForm.Rotated90"/>, as the text engine decided.
+/// <see cref="GetGlyphOrigin"/> gives the pen position of each glyph for both orientations. The advances are the vertical
+/// advances of the face (<see cref="IFontFaceRef.GetVerticalAdvance"/>) scaled to points, or whatever the text engine
+/// computed after kerning and justification.
+/// </para>
+/// <para>
+/// <b>Validation.</b> <see cref="Create(IFontFaceRef, float, ReadOnlySpan{uint}, GlyphPositions, PointF, GlyphOrientation, int, string, string, ReadOnlySpan{GlyphCluster}, ReadOnlySpan{VerticalGlyphForm})"/>
+/// rejects a face that is <see langword="null"/>; an em size that is not finite and greater than 0; glyph IDs, positions,
+/// clusters and glyph forms of different counts; a glyph form that is not defined, or not upright in a horizontal run; glyph IDs
+/// the face does not have; NaN or infinite advances, offsets or origin; an orientation that is not defined; a bidi level above
+/// <see cref="MaxBidiLevel"/>; a language tag that is not well-formed; and cluster ranges that leave the source text. The
+/// structure of the cluster map (monotonic order, no split surrogate pairs, every character covered) is checked by
+/// <see cref="ClusterMap"/> (T03.07.03), not here.
 /// </para>
 /// <para>
 /// <b>Equality.</b> Two runs are equal when their faces have equal <see cref="FontFaceIdentity"/> (the faces need not be the
 /// same object), and the size, glyph IDs, positions, origin, orientation, bidi level, language (ordinal), source text
-/// (ordinal) and clusters are all equal, so resource interning (FR-DLS-011) stores equal runs once. The run owns private
-/// copies of every array it is created from and has no mutating member, so it is safe to share between threads.
+/// (ordinal), clusters and glyph forms are all equal, so resource interning (FR-DLS-011) stores equal runs once. The run owns
+/// private copies of every array it is created from and has no mutating member, so it is safe to share between threads.
 /// </para>
 /// </remarks>
 public sealed class GlyphRun : IEquatable<GlyphRun>
@@ -42,6 +52,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
 
     private readonly uint[] _glyphIds;
     private readonly GlyphCluster[] _clusters;
+    private readonly VerticalGlyphForm[] _forms;
 
     // The caller hands over validated arrays that nothing else refers to.
     private GlyphRun(
@@ -54,7 +65,8 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
         int bidiLevel,
         string? language,
         string sourceText,
-        GlyphCluster[] clusters)
+        GlyphCluster[] clusters,
+        VerticalGlyphForm[] forms)
     {
         Face = face;
         EmSize = emSize;
@@ -66,6 +78,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
         Language = language;
         SourceText = sourceText;
         _clusters = clusters;
+        _forms = forms;
     }
 
     /// <summary>Gets the font face of every glyph of the run.</summary>
@@ -104,6 +117,12 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
     /// <summary>Gets, for every glyph in visual order, the UTF-16 range of <see cref="SourceText"/> it stands for, as a read-only view of the private storage.</summary>
     public ReadOnlySpan<GlyphCluster> Clusters => _clusters;
 
+    /// <summary>
+    /// Gets, for every glyph in visual order, how it stands in its column, as a read-only view of the private storage. Every entry
+    /// of a horizontal run is <see cref="VerticalGlyphForm.Upright"/>.
+    /// </summary>
+    public ReadOnlySpan<VerticalGlyphForm> GlyphForms => _forms;
+
     /// <summary>Tells whether two runs are equal; see <see cref="Equals(GlyphRun)"/>.</summary>
     /// <param name="left">The first run, or <see langword="null"/>.</param>
     /// <param name="right">The second run, or <see langword="null"/>.</param>
@@ -122,7 +141,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
         return !(left == right);
     }
 
-    /// <summary>Creates a glyph run after validating its contents.</summary>
+    /// <summary>Creates a glyph run after validating its contents; every glyph is <see cref="VerticalGlyphForm.Upright"/>.</summary>
     /// <param name="face">The font face of the glyphs.</param>
     /// <param name="emSize">The size of one em in points; finite and greater than 0.</param>
     /// <param name="glyphIds">The glyph IDs in visual order, each less than <see cref="IFontFaceRef.GlyphCount"/>; the run keeps a copy.</param>
@@ -156,6 +175,50 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
         string sourceText,
         ReadOnlySpan<GlyphCluster> clusters)
     {
+        return Create(face, emSize, glyphIds, positions, origin, orientation, bidiLevel, language, sourceText, clusters, new VerticalGlyphForm[glyphIds.Length]);
+    }
+
+    /// <summary>Creates a glyph run after validating its contents, with the form of every glyph in its column.</summary>
+    /// <param name="face">The font face of the glyphs.</param>
+    /// <param name="emSize">The size of one em in points; finite and greater than 0.</param>
+    /// <param name="glyphIds">The glyph IDs in visual order, each less than <see cref="IFontFaceRef.GlyphCount"/>; the run keeps a copy.</param>
+    /// <param name="positions">The advances and offsets of the glyphs in points, as many as <paramref name="glyphIds"/>.</param>
+    /// <param name="origin">
+    /// The origin of the first glyph in page space, in points; finite. For a horizontal run it lies on the baseline; for a vertical
+    /// run it lies on the center line of the column (the em-box center line), where the pen of every glyph stays.
+    /// </param>
+    /// <param name="orientation">The direction in which the glyphs advance.</param>
+    /// <param name="bidiLevel">The Unicode bidi embedding level, 0 to <see cref="MaxBidiLevel"/>.</param>
+    /// <param name="language">The BCP 47 language tag of the text, or <see langword="null"/> when it is unknown.</param>
+    /// <param name="sourceText">The text the run was shaped from, in logical order; empty for a run without text.</param>
+    /// <param name="clusters">For each glyph in visual order, the UTF-16 range of <paramref name="sourceText"/> it stands for, as many as <paramref name="glyphIds"/>; the run keeps a copy.</param>
+    /// <param name="forms">For each glyph in visual order, whether it is upright or turned a quarter turn, as many as <paramref name="glyphIds"/>; all must be <see cref="VerticalGlyphForm.Upright"/> when <paramref name="orientation"/> is horizontal; the run keeps a copy.</param>
+    /// <returns>The glyph run.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="face"/>, <paramref name="positions"/> or <paramref name="sourceText"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="positions"/>, <paramref name="clusters"/> or <paramref name="forms"/> does not have as many entries as
+    /// <paramref name="glyphIds"/>, <paramref name="language"/> is not a well-formed BCP 47 tag, or a horizontal run has a glyph
+    /// that is not <see cref="VerticalGlyphForm.Upright"/>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="emSize"/> is not finite or not greater than 0, <paramref name="origin"/> has a NaN or infinite component,
+    /// <paramref name="orientation"/> or a form is not a defined value, <paramref name="bidiLevel"/> is outside 0 to
+    /// <see cref="MaxBidiLevel"/>, a glyph ID is not less than <see cref="IFontFaceRef.GlyphCount"/>, or a cluster range is
+    /// negative or leaves <paramref name="sourceText"/>.
+    /// </exception>
+    public static GlyphRun Create(
+        IFontFaceRef face,
+        float emSize,
+        ReadOnlySpan<uint> glyphIds,
+        GlyphPositions positions,
+        PointF origin,
+        GlyphOrientation orientation,
+        int bidiLevel,
+        string? language,
+        string sourceText,
+        ReadOnlySpan<GlyphCluster> clusters,
+        ReadOnlySpan<VerticalGlyphForm> forms)
+    {
         ArgumentNullException.ThrowIfNull(face);
         ArgumentNullException.ThrowIfNull(positions);
         ArgumentNullException.ThrowIfNull(sourceText);
@@ -176,6 +239,13 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
             throw new ArgumentException(
                 string.Create(CultureInfo.InvariantCulture, $"There are {glyphIds.Length} glyph IDs but {clusters.Length} clusters; each glyph needs one cluster."),
                 nameof(clusters));
+        }
+
+        if (forms.Length != glyphIds.Length)
+        {
+            throw new ArgumentException(
+                string.Create(CultureInfo.InvariantCulture, $"There are {glyphIds.Length} glyph IDs but {forms.Length} glyph forms; each glyph needs one form."),
+                nameof(forms));
         }
 
         if (!origin.IsFinite)
@@ -211,6 +281,19 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
                     string.Create(CultureInfo.InvariantCulture, $"Glyph {i} has ID {glyphIds[i]}, but the face has {faceGlyphCount} glyphs."));
             }
 
+            VerticalGlyphForm form = forms[i];
+            if (!Enum.IsDefined(form))
+            {
+                throw new ArgumentOutOfRangeException(nameof(forms), form, string.Create(CultureInfo.InvariantCulture, $"The form of glyph {i} is not a defined VerticalGlyphForm value."));
+            }
+
+            if (form != VerticalGlyphForm.Upright && orientation == GlyphOrientation.Horizontal)
+            {
+                throw new ArgumentException(
+                    string.Create(CultureInfo.InvariantCulture, $"Glyph {i} is {form}, but only the glyphs of a vertical run can be turned."),
+                    nameof(forms));
+            }
+
             GlyphCluster cluster = clusters[i];
             if (cluster.Start < 0 || cluster.Length < 0 || cluster.Start > sourceText.Length || cluster.Length > sourceText.Length - cluster.Start)
             {
@@ -231,7 +314,8 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
             bidiLevel,
             language,
             sourceText,
-            clusters.ToArray());
+            clusters.ToArray(),
+            forms.ToArray());
     }
 
     /// <summary>Gets the glyph ID of a glyph.</summary>
@@ -256,6 +340,66 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
         return _clusters[index];
     }
 
+    /// <summary>Gets how a glyph stands in its column.</summary>
+    /// <param name="index">The zero-based index of the glyph in visual order.</param>
+    /// <returns>The form; always <see cref="VerticalGlyphForm.Upright"/> in a horizontal run.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than <see cref="GlyphCount"/>.</exception>
+    public VerticalGlyphForm GetGlyphForm(int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _forms.Length);
+        return _forms[index];
+    }
+
+    /// <summary>
+    /// Gets the page-space origin of a glyph: the point where its pen stands after the advances of the glyphs before it, moved by
+    /// its own offset (FR-DLS-064).
+    /// </summary>
+    /// <param name="index">The zero-based index of the glyph in visual order.</param>
+    /// <returns>
+    /// For a horizontal run, <see cref="Origin"/> plus the advances of the preceding glyphs along +x plus the offset of the glyph;
+    /// for a vertical run, <see cref="Origin"/> plus the advances of the preceding glyphs down +y plus the offset of the glyph,
+    /// so that without offsets every glyph stays on the em-box center line <c>x = Origin.X</c>. The sum is accumulated in
+    /// double precision from the first glyph on and rounded once, so <see cref="CopyGlyphOrigins"/> returns the same values.
+    /// </returns>
+    /// <remarks>The cost is proportional to <paramref name="index"/>; use <see cref="CopyGlyphOrigins"/> to get every origin of a run.</remarks>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than <see cref="GlyphCount"/>.</exception>
+    public PointF GetGlyphOrigin(int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _glyphIds.Length);
+        ReadOnlySpan<float> advances = Positions.Advances;
+        double pen = 0d;
+        for (int i = 0; i < index; i++)
+        {
+            pen += advances[i];
+        }
+
+        return PlaceGlyph(pen, Positions.GetOffset(index));
+    }
+
+    /// <summary>Writes the page-space origin of every glyph, as <see cref="GetGlyphOrigin"/> defines it.</summary>
+    /// <param name="destination">The span that receives one origin per glyph in visual order; it may be longer than <see cref="GlyphCount"/>, and the rest is not touched.</param>
+    /// <exception cref="ArgumentException"><paramref name="destination"/> is shorter than <see cref="GlyphCount"/>.</exception>
+    public void CopyGlyphOrigins(Span<PointF> destination)
+    {
+        if (destination.Length < _glyphIds.Length)
+        {
+            throw new ArgumentException(
+                string.Create(CultureInfo.InvariantCulture, $"The destination has room for {destination.Length} origins but the run has {_glyphIds.Length} glyphs."),
+                nameof(destination));
+        }
+
+        ReadOnlySpan<float> advances = Positions.Advances;
+        ReadOnlySpan<PointF> offsets = Positions.Offsets;
+        double pen = 0d;
+        for (int i = 0; i < _glyphIds.Length; i++)
+        {
+            destination[i] = PlaceGlyph(pen, offsets[i]);
+            pen += advances[i];
+        }
+    }
+
     /// <summary>
     /// Tells whether another run has an equal face identity, em size, glyph IDs, positions, origin, orientation, bidi level,
     /// language, source text and clusters.
@@ -278,6 +422,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
             && string.Equals(SourceText, other.SourceText, StringComparison.Ordinal)
             && _glyphIds.AsSpan().SequenceEqual(other._glyphIds)
             && _clusters.AsSpan().SequenceEqual(other._clusters)
+            && _forms.AsSpan().SequenceEqual(other._forms)
             && Positions.Equals(other.Positions)
             && Face.Identity.Equals(other.Face.Identity);
     }
@@ -303,6 +448,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
         hash.Add(_glyphIds.Length);
         hash.AddBytes(MemoryMarshal.AsBytes(_glyphIds.AsSpan()));
         hash.AddBytes(MemoryMarshal.AsBytes(_clusters.AsSpan()));
+        hash.AddBytes(MemoryMarshal.AsBytes(_forms.AsSpan()));
         hash.Add(Positions);
         return hash.ToHashCode();
     }
@@ -315,5 +461,13 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
         return string.Create(
             CultureInfo.InvariantCulture,
             $"GlyphRun({GlyphCount} glyphs, {Face.Identity}, {EmSize}pt, {Orientation}, level {BidiLevel}, {language}, {SourceText.Length} chars at ({Origin.X}, {Origin.Y}))");
+    }
+
+    // The origin of a glyph whose pen is "pen" points along the run from Origin: along +x when horizontal, down +y when vertical.
+    private PointF PlaceGlyph(double pen, PointF offset)
+    {
+        return Orientation == GlyphOrientation.Vertical
+            ? new PointF((float)(Origin.X + (double)offset.X), (float)(Origin.Y + pen + offset.Y))
+            : new PointF((float)(Origin.X + pen + offset.X), (float)(Origin.Y + (double)offset.Y));
     }
 }
