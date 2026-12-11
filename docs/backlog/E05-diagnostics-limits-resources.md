@@ -232,7 +232,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.03.02 — ProgressReporter
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T05.03.01
 - Spec: FR-DIA-211..214

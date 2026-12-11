@@ -199,6 +199,18 @@ public sealed class ProgressReporter                      // internal helper, pu
     public ProgressScope BeginPhase(ProgressPhase phase, double weight, long? total, ProgressUnit unit);
     public void Complete();
 }
+public sealed class ProgressScope : IDisposable           // one phase; a nested weight is a share of its parent's span
+{
+    public ProgressPhase Phase { get; }
+    public long? Total { get; }
+    public ProgressUnit Unit { get; }
+    public long Completed { get; }
+    public ProgressScope BeginPhase(ProgressPhase phase, double weight, long? total, ProgressUnit unit);
+    public void Advance(long delta = 1, string? currentItem = null, int? slideIndex = null);
+    public void SetCompleted(long completed, string? currentItem = null, int? slideIndex = null);
+    public void Complete();                               // reports the phase done; Dispose alone never reports
+    public void Dispose();
+}
 public struct CancellationCheckpoint                      // amortized token checks in hot loops
 {
     public CancellationCheckpoint(CancellationToken token, int interval = 1024);

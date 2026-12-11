@@ -1140,6 +1140,20 @@ PowerSharp.Primitives.Progress.ProgressPhase.Rendering = 6 -> PowerSharp.Primiti
 PowerSharp.Primitives.Progress.ProgressPhase.Resolving = 3 -> PowerSharp.Primitives.Progress.ProgressPhase
 PowerSharp.Primitives.Progress.ProgressPhase.Signing = 9 -> PowerSharp.Primitives.Progress.ProgressPhase
 PowerSharp.Primitives.Progress.ProgressPhase.Writing = 4 -> PowerSharp.Primitives.Progress.ProgressPhase
+PowerSharp.Primitives.Progress.ProgressReporter
+PowerSharp.Primitives.Progress.ProgressReporter.BeginPhase(PowerSharp.Primitives.Progress.ProgressPhase phase, double weight, long? total, PowerSharp.Primitives.Progress.ProgressUnit unit) -> PowerSharp.Primitives.Progress.ProgressScope!
+PowerSharp.Primitives.Progress.ProgressReporter.Complete() -> void
+PowerSharp.Primitives.Progress.ProgressReporter.ProgressReporter(System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>? sink, System.TimeProvider! time) -> void
+PowerSharp.Primitives.Progress.ProgressScope
+PowerSharp.Primitives.Progress.ProgressScope.Advance(long delta = 1, string? currentItem = null, int? slideIndex = null) -> void
+PowerSharp.Primitives.Progress.ProgressScope.BeginPhase(PowerSharp.Primitives.Progress.ProgressPhase phase, double weight, long? total, PowerSharp.Primitives.Progress.ProgressUnit unit) -> PowerSharp.Primitives.Progress.ProgressScope!
+PowerSharp.Primitives.Progress.ProgressScope.Complete() -> void
+PowerSharp.Primitives.Progress.ProgressScope.Completed.get -> long
+PowerSharp.Primitives.Progress.ProgressScope.Dispose() -> void
+PowerSharp.Primitives.Progress.ProgressScope.Phase.get -> PowerSharp.Primitives.Progress.ProgressPhase
+PowerSharp.Primitives.Progress.ProgressScope.SetCompleted(long completed, string? currentItem = null, int? slideIndex = null) -> void
+PowerSharp.Primitives.Progress.ProgressScope.Total.get -> long?
+PowerSharp.Primitives.Progress.ProgressScope.Unit.get -> PowerSharp.Primitives.Progress.ProgressUnit
 PowerSharp.Primitives.Progress.ProgressUnit
 PowerSharp.Primitives.Progress.ProgressUnit.Bytes = 0 -> PowerSharp.Primitives.Progress.ProgressUnit
 PowerSharp.Primitives.Progress.ProgressUnit.Items = 5 -> PowerSharp.Primitives.Progress.ProgressUnit
