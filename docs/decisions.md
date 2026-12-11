@@ -11,7 +11,7 @@ Targets: a pending decision is due by the date shown, or before the named milest
 | D-003 | BenchmarkDotNet as dev-only exception | allow, in-house harness | in-house harness until decided ([ADR-0004](spec/adr/0004-test-and-benchmark-tooling.md)) | pending | before M2 starts | |
 | D-004 | SharpFuzz/libFuzzer as dev-only exception | allow, in-house fuzzer | in-house fuzzer until decided | pending | 2026-12-31 (needed in M0) | |
 | D-005 | Code-signing certificate for packages and native binaries | owner supplies, unsigned pre-1.0 | unsigned pre-1.0 | pending | before M3 starts | |
-| D-006 | Namespace table for the document core | per E01 T01.01.04 proposal | table in `docs/api/namespaces.md` (proposal complete 2026-12-11, awaiting API review sign-off) | pending | 2026-12-31 (needed in M0) | |
+| D-006 | Namespace table for the document core | per E01 T01.01.04 proposal | table in `docs/api/namespaces.md` | decided: table approved by the owner; font-source contracts move to Primitives (ch 07 `LoadOptions.Fonts`), and `PowerSharp.Ai` exposes an export interface that `PowerSharp.Conversion` implements, with the MCP and agent hosts registering the export tool (ch 27/39) | — | 2026-12-11 |
 | D-007 | `Microsoft.Extensions.Logging` bridge package in 1.0 | ship, defer | defer | pending | 2026-12-31 (needed in M0) | |
 | D-008 | Publish `PowerSharp.Text` and `PowerSharp.Imaging` as standalone packages | yes, internal-facing only | yes | pending | before M4 starts | |
 | D-009 | Bundled fallback fonts (OFL fonts such as Noto and STIX Two Math) | separate optional package, none | separate optional package | pending | before M4 starts | |
