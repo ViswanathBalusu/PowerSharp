@@ -87,7 +87,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 
 #### T00.02.02 — Link open questions across all chapters
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T00.02.01, T00.03.01
 - Spec: FR-GEN-003
@@ -97,7 +97,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 
 #### T00.02.03 — Legal review request package
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T00.02.01
 - Spec: FR-GEN-006

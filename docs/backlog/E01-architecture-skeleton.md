@@ -65,7 +65,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.01.04 — Namespace table
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T00.02.01
 - Spec: IR-ARC-003
