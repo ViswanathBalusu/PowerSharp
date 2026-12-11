@@ -289,3 +289,43 @@ PowerSharp.Imaging.ResampleFilter.MitchellNetravali = 4 -> PowerSharp.Imaging.Re
 PowerSharp.Imaging.ResampleFilter.Nearest = 0 -> PowerSharp.Imaging.ResampleFilter
 PowerSharp.Imaging.ResampleFilter.Triangle = 2 -> PowerSharp.Imaging.ResampleFilter
 static PowerSharp.Imaging.Processing.Resampler.Resample(PowerSharp.Imaging.RasterImage! source, int width, int height, PowerSharp.Imaging.ResampleFilter filter = PowerSharp.Imaging.ResampleFilter.Lanczos3, System.ReadOnlySpan<byte> palette = default(System.ReadOnlySpan<byte>)) -> PowerSharp.Imaging.RasterImage!
+PowerSharp.Imaging.Bitonal
+PowerSharp.Imaging.Bitonal.Bitonal(int width, int height, System.ReadOnlySpan<byte> rows) -> void
+PowerSharp.Imaging.Bitonal.CopyRows(System.Span<byte> destination, bool blackIs1) -> void
+PowerSharp.Imaging.Bitonal.DamagedRows.get -> int
+PowerSharp.Imaging.Bitonal.Height.get -> int
+PowerSharp.Imaging.Bitonal.Rows.get -> System.ReadOnlySpan<byte>
+PowerSharp.Imaging.Bitonal.Stride.get -> int
+PowerSharp.Imaging.Bitonal.Width.get -> int
+PowerSharp.Imaging.CcittFax
+PowerSharp.Imaging.CcittFaxParameters
+PowerSharp.Imaging.CcittFaxParameters.<Clone>$() -> PowerSharp.Imaging.CcittFaxParameters!
+PowerSharp.Imaging.CcittFaxParameters.BlackIs1.get -> bool
+PowerSharp.Imaging.CcittFaxParameters.BlackIs1.init -> void
+PowerSharp.Imaging.CcittFaxParameters.ByteAlignedRowsWithoutEol.get -> bool
+PowerSharp.Imaging.CcittFaxParameters.ByteAlignedRowsWithoutEol.init -> void
+PowerSharp.Imaging.CcittFaxParameters.CcittFaxParameters(int K = 0, int Columns = 1728, int Rows = 0, bool EncodedByteAlign = false, bool BlackIs1 = false, bool EndOfBlock = true, bool EndOfLine = false, int DamagedRowsBeforeError = 0, bool ByteAlignedRowsWithoutEol = false, bool LeastSignificantBitFirst = false) -> void
+PowerSharp.Imaging.CcittFaxParameters.Columns.get -> int
+PowerSharp.Imaging.CcittFaxParameters.Columns.init -> void
+PowerSharp.Imaging.CcittFaxParameters.DamagedRowsBeforeError.get -> int
+PowerSharp.Imaging.CcittFaxParameters.DamagedRowsBeforeError.init -> void
+PowerSharp.Imaging.CcittFaxParameters.Deconstruct(out int K, out int Columns, out int Rows, out bool EncodedByteAlign, out bool BlackIs1, out bool EndOfBlock, out bool EndOfLine, out int DamagedRowsBeforeError, out bool ByteAlignedRowsWithoutEol, out bool LeastSignificantBitFirst) -> void
+PowerSharp.Imaging.CcittFaxParameters.EncodedByteAlign.get -> bool
+PowerSharp.Imaging.CcittFaxParameters.EncodedByteAlign.init -> void
+PowerSharp.Imaging.CcittFaxParameters.EndOfBlock.get -> bool
+PowerSharp.Imaging.CcittFaxParameters.EndOfBlock.init -> void
+PowerSharp.Imaging.CcittFaxParameters.EndOfLine.get -> bool
+PowerSharp.Imaging.CcittFaxParameters.EndOfLine.init -> void
+PowerSharp.Imaging.CcittFaxParameters.Equals(PowerSharp.Imaging.CcittFaxParameters? other) -> bool
+PowerSharp.Imaging.CcittFaxParameters.K.get -> int
+PowerSharp.Imaging.CcittFaxParameters.K.init -> void
+PowerSharp.Imaging.CcittFaxParameters.LeastSignificantBitFirst.get -> bool
+PowerSharp.Imaging.CcittFaxParameters.LeastSignificantBitFirst.init -> void
+PowerSharp.Imaging.CcittFaxParameters.Rows.get -> int
+PowerSharp.Imaging.CcittFaxParameters.Rows.init -> void
+override PowerSharp.Imaging.CcittFaxParameters.Equals(object? obj) -> bool
+override PowerSharp.Imaging.CcittFaxParameters.GetHashCode() -> int
+override PowerSharp.Imaging.CcittFaxParameters.ToString() -> string!
+static PowerSharp.Imaging.CcittFax.Decode(System.ReadOnlySpan<byte> data, PowerSharp.Imaging.CcittFaxParameters! parameters, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken), PowerSharp.Imaging.DecodeOptions? options = null) -> PowerSharp.Imaging.Bitonal!
+static PowerSharp.Imaging.CcittFaxParameters.operator !=(PowerSharp.Imaging.CcittFaxParameters? left, PowerSharp.Imaging.CcittFaxParameters? right) -> bool
+static PowerSharp.Imaging.CcittFaxParameters.operator ==(PowerSharp.Imaging.CcittFaxParameters? left, PowerSharp.Imaging.CcittFaxParameters? right) -> bool
