@@ -304,23 +304,31 @@ internal ref struct SniffReader
         _count = ReadInto(buffer, 0, want);
     }
 
-    // Reads and drops bytes of a stream that cannot seek. The window is left empty at the new position.
+    // Reads and drops bytes of a stream that cannot seek. When the skip succeeds the window is left empty at the new
+    // position. When the data ends first, the window keeps what it holds (the dropped bytes go behind it) so that fields
+    // before the missing data stay readable, as they are on a span.
     private bool Discard(long count)
     {
         byte[] buffer = _buffer!;
-        _count = 0;
+        int scratch = buffer.Length - _count >= 4096 ? _count : 0;
         while (count > 0)
         {
-            int step = (int)Math.Min(count, buffer.Length);
-            int got = ReadInto(buffer, 0, step);
+            int step = (int)Math.Min(count, buffer.Length - scratch);
+            int got = ReadInto(buffer, scratch, step);
             count -= got;
             if (got < step)
             {
-                _start = _streamPosition;
+                if (scratch == 0)
+                {
+                    _count = 0;
+                    _start = _streamPosition;
+                }
+
                 return false;
             }
         }
 
+        _count = 0;
         _start = _streamPosition;
         return true;
     }

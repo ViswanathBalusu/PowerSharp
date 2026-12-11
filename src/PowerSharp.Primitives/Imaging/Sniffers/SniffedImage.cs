@@ -100,7 +100,8 @@ internal struct SniffedImage
             y = 0;
         }
 
-        int frames = Math.Clamp(FrameCount, 0, options.MaxFrames);
+        // TIFF pages are capped by MaxTiffPages (FR-IMG-172), which may be larger than MaxFrames; every other count by MaxFrames.
+        int frames = Math.Clamp(FrameCount, 0, Format == ImageFormat.Tiff ? options.MaxTiffPages : options.MaxFrames);
         return new ImageInfo(
             Format,
             PixelWidth,
