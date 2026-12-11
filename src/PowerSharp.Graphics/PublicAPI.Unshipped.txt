@@ -440,7 +440,6 @@ PowerSharp.Graphics.Layers.LayerParams.Equals(PowerSharp.Graphics.Layers.LayerPa
 PowerSharp.Graphics.Layers.LayerParams.IsPassThrough.get -> bool
 PowerSharp.Graphics.Layers.LayerParams.Isolated.get -> bool
 PowerSharp.Graphics.Layers.LayerParams.LayerParams() -> void
-PowerSharp.Graphics.Layers.LayerParams.LayerParams(float opacity, PowerSharp.Graphics.Layers.BlendMode blend = PowerSharp.Graphics.Layers.BlendMode.Normal, bool isolated = false, PowerSharp.Graphics.Resources.PathId? clipPathId = null, PowerSharp.Graphics.Layers.SoftMask? mask = null, PowerSharp.Graphics.Effects.EffectStack? effects = null, PowerSharp.Primitives.Geometry.RectangleF? bounds = null) -> void
 PowerSharp.Graphics.Layers.LayerParams.Mask.get -> PowerSharp.Graphics.Layers.SoftMask?
 PowerSharp.Graphics.Layers.LayerParams.Opacity.get -> float
 PowerSharp.Graphics.Layers.SoftMask
@@ -1618,3 +1617,23 @@ static PowerSharp.Graphics.Backends.PlannerOptions.operator !=(PowerSharp.Graphi
 static PowerSharp.Graphics.Backends.PlannerOptions.operator ==(PowerSharp.Graphics.Backends.PlannerOptions? left, PowerSharp.Graphics.Backends.PlannerOptions? right) -> bool
 PowerSharp.Graphics.Building.DisplayListBuilder.AddGlyphRun(PowerSharp.Graphics.Text.GlyphRun! glyphRun) -> PowerSharp.Graphics.Resources.GlyphRunId
 PowerSharp.Graphics.Building.DisplayListBuilder.AddImage(PowerSharp.Graphics.Images.ImageResource! image) -> PowerSharp.Graphics.Resources.ImageId
+PowerSharp.Graphics.Layers.ColrCompositeModes
+PowerSharp.Graphics.Layers.CompositeOperator
+PowerSharp.Graphics.Layers.CompositeOperator.Clear = 1 -> PowerSharp.Graphics.Layers.CompositeOperator
+PowerSharp.Graphics.Layers.CompositeOperator.Copy = 2 -> PowerSharp.Graphics.Layers.CompositeOperator
+PowerSharp.Graphics.Layers.CompositeOperator.Destination = 3 -> PowerSharp.Graphics.Layers.CompositeOperator
+PowerSharp.Graphics.Layers.CompositeOperator.DestinationAtop = 10 -> PowerSharp.Graphics.Layers.CompositeOperator
+PowerSharp.Graphics.Layers.CompositeOperator.DestinationIn = 6 -> PowerSharp.Graphics.Layers.CompositeOperator
+PowerSharp.Graphics.Layers.CompositeOperator.DestinationOut = 8 -> PowerSharp.Graphics.Layers.CompositeOperator
+PowerSharp.Graphics.Layers.CompositeOperator.DestinationOver = 4 -> PowerSharp.Graphics.Layers.CompositeOperator
+PowerSharp.Graphics.Layers.CompositeOperator.PlusLighter = 12 -> PowerSharp.Graphics.Layers.CompositeOperator
+PowerSharp.Graphics.Layers.CompositeOperator.SourceAtop = 9 -> PowerSharp.Graphics.Layers.CompositeOperator
+PowerSharp.Graphics.Layers.CompositeOperator.SourceIn = 5 -> PowerSharp.Graphics.Layers.CompositeOperator
+PowerSharp.Graphics.Layers.CompositeOperator.SourceOut = 7 -> PowerSharp.Graphics.Layers.CompositeOperator
+PowerSharp.Graphics.Layers.CompositeOperator.SourceOver = 0 -> PowerSharp.Graphics.Layers.CompositeOperator
+PowerSharp.Graphics.Layers.CompositeOperator.Xor = 11 -> PowerSharp.Graphics.Layers.CompositeOperator
+PowerSharp.Graphics.Layers.LayerParams.Composite.get -> PowerSharp.Graphics.Layers.CompositeOperator
+PowerSharp.Graphics.Layers.LayerParams.LayerParams(float opacity, PowerSharp.Graphics.Layers.BlendMode blend = PowerSharp.Graphics.Layers.BlendMode.Normal, bool isolated = false, PowerSharp.Graphics.Resources.PathId? clipPathId = null, PowerSharp.Graphics.Layers.SoftMask? mask = null, PowerSharp.Graphics.Effects.EffectStack? effects = null, PowerSharp.Primitives.Geometry.RectangleF? bounds = null, PowerSharp.Graphics.Layers.CompositeOperator composite = PowerSharp.Graphics.Layers.CompositeOperator.SourceOver) -> void
+const PowerSharp.Graphics.Layers.ColrCompositeModes.Count = 28 -> int
+static PowerSharp.Graphics.Layers.ColrCompositeModes.Map(int compositeMode) -> (PowerSharp.Graphics.Layers.BlendMode Blend, PowerSharp.Graphics.Layers.CompositeOperator Composite)
+static PowerSharp.Graphics.Layers.ColrCompositeModes.TryMap(int compositeMode, out PowerSharp.Graphics.Layers.BlendMode blend, out PowerSharp.Graphics.Layers.CompositeOperator composite) -> bool

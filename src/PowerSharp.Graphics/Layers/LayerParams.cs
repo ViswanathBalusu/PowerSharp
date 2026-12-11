@@ -19,7 +19,9 @@ namespace PowerSharp.Graphics.Layers;
 /// the plain layer of opacity 1.
 /// </para>
 /// <para>
-/// The compositing operator of FR-DLS-047 is added by the composite-operator story (T03.14.02).
+/// The layer result is blended with <see cref="Blend"/> and then composited with <see cref="Composite"/> (FR-DLS-047), the
+/// default being <see cref="CompositeOperator.SourceOver"/>. The compositing operator comes last in the constructor so that
+/// existing positional calls keep their meaning.
 /// </para>
 /// </remarks>
 public readonly record struct LayerParams
@@ -32,8 +34,9 @@ public readonly record struct LayerParams
     /// <param name="mask">The soft mask that multiplies the group result, or <see langword="null"/> for none.</param>
     /// <param name="effects">The ordered image-space effects, or <see langword="null"/> for none.</param>
     /// <param name="bounds">A conservative bounds hint of the group content in page space, or <see langword="null"/> when unknown.</param>
+    /// <param name="composite">The operator that composites the blended group result with its backdrop (FR-DLS-047).</param>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="opacity"/> is NaN or outside [0, 1]; <paramref name="blend"/> is not defined; <paramref name="clipPathId"/>
+    /// <paramref name="opacity"/> is NaN or outside [0, 1]; <paramref name="blend"/> or <paramref name="composite"/> is not defined; <paramref name="clipPathId"/>
     /// has a negative index; <paramref name="bounds"/> has a NaN or infinite component or a negative size.
     /// </exception>
     public LayerParams(
@@ -43,7 +46,8 @@ public readonly record struct LayerParams
         PathId? clipPathId = null,
         SoftMask? mask = null,
         EffectStack? effects = null,
-        RectangleF? bounds = null)
+        RectangleF? bounds = null,
+        CompositeOperator composite = CompositeOperator.SourceOver)
     {
         if (!(opacity >= 0f && opacity <= 1f))
         {
@@ -53,6 +57,11 @@ public readonly record struct LayerParams
         if ((uint)blend > (uint)BlendMode.Luminosity)
         {
             throw new ArgumentOutOfRangeException(nameof(blend), blend, "The blend mode is not defined.");
+        }
+
+        if ((uint)composite > (uint)CompositeOperator.PlusLighter)
+        {
+            throw new ArgumentOutOfRangeException(nameof(composite), composite, "The composite operator is not defined.");
         }
 
         if (clipPathId is { Index: < 0 })
@@ -72,9 +81,10 @@ public readonly record struct LayerParams
         Mask = mask;
         Effects = effects;
         Bounds = bounds;
+        Composite = composite;
     }
 
-    /// <summary>Gets the plain layer: opacity 1, <see cref="BlendMode.Normal"/>, not isolated, without clip, mask, effects or bounds hint.</summary>
+    /// <summary>Gets the plain layer: opacity 1, <see cref="BlendMode.Normal"/>, <see cref="CompositeOperator.SourceOver"/>, not isolated, without clip, mask, effects or bounds hint.</summary>
     public static LayerParams Default { get; } = new LayerParams(1f);
 
     /// <summary>Gets the opacity of the group result, in [0, 1].</summary>
@@ -99,19 +109,26 @@ public readonly record struct LayerParams
     /// <summary>Gets the conservative bounds hint of the group content in page space, or <see langword="null"/> when unknown.</summary>
     public RectangleF? Bounds { get; }
 
+    /// <summary>Gets the operator that composites the blended group result with its backdrop (FR-DLS-047); <see cref="CompositeOperator.SourceOver"/> by default.</summary>
+    public CompositeOperator Composite { get; }
+
     /// <summary>
     /// Gets a value that tells whether the layer has no visible effect of its own, so that a backend may draw its content
-    /// directly (FR-DLS-045): opacity 1, <see cref="BlendMode.Normal"/>, no mask, no clip and no effects.
+    /// directly (FR-DLS-045): opacity 1, <see cref="BlendMode.Normal"/>, <see cref="CompositeOperator.SourceOver"/>, no mask, no clip and no effects.
     /// </summary>
-    /// <remarks>An empty effect stack counts as no effects. <see cref="Isolated"/> and <see cref="Bounds"/> are not considered, as the specification defines.</remarks>
+    /// <remarks>
+    /// An empty effect stack counts as no effects. <see cref="Isolated"/> and <see cref="Bounds"/> are not considered, as the specification defines.
+    /// An operator other than source-over changes the backdrop where the content does not reach, so such a layer is never pass-through.
+    /// </remarks>
     public bool IsPassThrough =>
         Opacity == 1f
         && Blend == BlendMode.Normal
+        && Composite == CompositeOperator.SourceOver
         && Mask is null
         && ClipPathId is null
         && (Effects is null || Effects.IsEmpty);
 
-    /// <summary>Deconstructs the parameters into their fields.</summary>
+    /// <summary>Deconstructs the parameters into their fields. <see cref="Composite"/> is not part of the deconstruction, which keeps its seven values; read the property.</summary>
     /// <param name="opacity">Receives <see cref="Opacity"/>.</param>
     /// <param name="blend">Receives <see cref="Blend"/>.</param>
     /// <param name="isolated">Receives <see cref="Isolated"/>.</param>
@@ -138,10 +155,15 @@ public readonly record struct LayerParams
     }
 
     /// <summary>Formats the parameters with the invariant culture.</summary>
-    /// <returns>For example <c>PushLayer opacity 0.5 Multiply isolated clip 2 mask SoftMask Alpha sub 1 effects 1 bounds (0 0 10 10)</c>.</returns>
+    /// <returns>For example <c>PushLayer opacity 0.5 Multiply composite Xor isolated clip 2 mask SoftMask Alpha sub 1 effects 1 bounds (0 0 10 10)</c>.</returns>
     public override string ToString()
     {
         string text = string.Create(CultureInfo.InvariantCulture, $"PushLayer opacity {Opacity:R} {Blend}");
+        if (Composite != CompositeOperator.SourceOver)
+        {
+            text += " composite " + Composite;
+        }
+
         if (Isolated)
         {
             text += " isolated";

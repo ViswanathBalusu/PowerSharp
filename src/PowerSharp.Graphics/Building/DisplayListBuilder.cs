@@ -8,6 +8,7 @@ using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Layers;
+using PowerSharp.Graphics.Layers.Reference;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
@@ -265,9 +266,10 @@ public sealed partial class DisplayListBuilder
             }
         }
 
-        if (parameters.Opacity == 0f || _noOps.IsHidden)
+        if ((parameters.Opacity == 0f && Compositor.KeepsBackdropWhereSourceIsTransparent(parameters.Composite)) || _noOps.IsHidden)
         {
-            // A layer with opacity 0 composites nothing, and neither does a layer inside one (FR-DLS-018).
+            // A layer with opacity 0 composites nothing, and neither does a layer inside one (FR-DLS-018). An operator that
+            // clears or replaces the backdrop under a transparent source (Clear, Copy, SourceIn and others) still changes pixels.
             OpenDropped(Opcode.PushLayer);
             _noOps.EnterHiddenLayer();
             return;

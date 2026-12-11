@@ -327,7 +327,7 @@ public sealed partial class DisplayListBuilder
                 return parameters;
             }
 
-            return new LayerParams(parameters.Opacity, parameters.Blend, parameters.Isolated, clip, mask, effects, parameters.Bounds);
+            return new LayerParams(parameters.Opacity, parameters.Blend, parameters.Isolated, clip, mask, effects, parameters.Bounds, parameters.Composite);
         }
 
         private SoftMask MapMask(SoftMask mask)
