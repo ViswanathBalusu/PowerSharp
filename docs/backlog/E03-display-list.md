@@ -527,7 +527,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.07.01 — IFontFaceRef contract and box-glyph test face
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-DLS-061

@@ -524,12 +524,68 @@ PowerSharp.Graphics.Resources.TagId.Index.get -> int
 PowerSharp.Graphics.Resources.TagId.Index.init -> void
 PowerSharp.Graphics.Resources.TagId.TagId() -> void
 PowerSharp.Graphics.Resources.TagId.TagId(int Index) -> void
+PowerSharp.Graphics.Text.FontFaceIdentity
+PowerSharp.Graphics.Text.FontFaceIdentity.ContentHash.get -> System.ReadOnlySpan<byte>
+PowerSharp.Graphics.Text.FontFaceIdentity.Equals(PowerSharp.Graphics.Text.FontFaceIdentity? other) -> bool
+PowerSharp.Graphics.Text.FontFaceIdentity.FaceIndex.get -> int
+PowerSharp.Graphics.Text.FontFaceIdentity.Family.get -> string!
+PowerSharp.Graphics.Text.FontFaceIdentity.Stretch.get -> PowerSharp.Graphics.Text.FontFaceStretch
+PowerSharp.Graphics.Text.FontFaceIdentity.Style.get -> PowerSharp.Graphics.Text.FontFaceStyle
+PowerSharp.Graphics.Text.FontFaceIdentity.Weight.get -> int
+PowerSharp.Graphics.Text.FontFaceMetrics
+PowerSharp.Graphics.Text.FontFaceMetrics.Ascender.get -> float
+PowerSharp.Graphics.Text.FontFaceMetrics.Descender.get -> float
+PowerSharp.Graphics.Text.FontFaceMetrics.Equals(PowerSharp.Graphics.Text.FontFaceMetrics other) -> bool
+PowerSharp.Graphics.Text.FontFaceMetrics.FontFaceMetrics() -> void
+PowerSharp.Graphics.Text.FontFaceMetrics.FontFaceMetrics(float ascender, float descender, float lineGap) -> void
+PowerSharp.Graphics.Text.FontFaceMetrics.FontFaceMetrics(float ascender, float descender, float lineGap, float verticalAscender, float verticalDescender, float verticalLineGap) -> void
+PowerSharp.Graphics.Text.FontFaceMetrics.LineGap.get -> float
+PowerSharp.Graphics.Text.FontFaceMetrics.VerticalAscender.get -> float
+PowerSharp.Graphics.Text.FontFaceMetrics.VerticalDescender.get -> float
+PowerSharp.Graphics.Text.FontFaceMetrics.VerticalLineGap.get -> float
+PowerSharp.Graphics.Text.FontFaceStretch
+PowerSharp.Graphics.Text.FontFaceStretch.Condensed = 3 -> PowerSharp.Graphics.Text.FontFaceStretch
+PowerSharp.Graphics.Text.FontFaceStretch.Expanded = 7 -> PowerSharp.Graphics.Text.FontFaceStretch
+PowerSharp.Graphics.Text.FontFaceStretch.ExtraCondensed = 2 -> PowerSharp.Graphics.Text.FontFaceStretch
+PowerSharp.Graphics.Text.FontFaceStretch.ExtraExpanded = 8 -> PowerSharp.Graphics.Text.FontFaceStretch
+PowerSharp.Graphics.Text.FontFaceStretch.Normal = 5 -> PowerSharp.Graphics.Text.FontFaceStretch
+PowerSharp.Graphics.Text.FontFaceStretch.SemiCondensed = 4 -> PowerSharp.Graphics.Text.FontFaceStretch
+PowerSharp.Graphics.Text.FontFaceStretch.SemiExpanded = 6 -> PowerSharp.Graphics.Text.FontFaceStretch
+PowerSharp.Graphics.Text.FontFaceStretch.UltraCondensed = 1 -> PowerSharp.Graphics.Text.FontFaceStretch
+PowerSharp.Graphics.Text.FontFaceStretch.UltraExpanded = 9 -> PowerSharp.Graphics.Text.FontFaceStretch
+PowerSharp.Graphics.Text.FontFaceStyle
+PowerSharp.Graphics.Text.FontFaceStyle.Italic = 1 -> PowerSharp.Graphics.Text.FontFaceStyle
+PowerSharp.Graphics.Text.FontFaceStyle.Normal = 0 -> PowerSharp.Graphics.Text.FontFaceStyle
+PowerSharp.Graphics.Text.FontFaceStyle.Oblique = 2 -> PowerSharp.Graphics.Text.FontFaceStyle
+PowerSharp.Graphics.Text.FontProgram
+PowerSharp.Graphics.Text.FontProgram.Bytes.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Graphics.Text.FontProgram.ContentHash.get -> System.ReadOnlySpan<byte>
+PowerSharp.Graphics.Text.FontProgram.Format.get -> PowerSharp.Graphics.Text.FontProgramFormat
+PowerSharp.Graphics.Text.FontProgramFormat
+PowerSharp.Graphics.Text.FontProgramFormat.Cff = 1 -> PowerSharp.Graphics.Text.FontProgramFormat
+PowerSharp.Graphics.Text.FontProgramFormat.Cff2 = 2 -> PowerSharp.Graphics.Text.FontProgramFormat
+PowerSharp.Graphics.Text.FontProgramFormat.TrueType = 0 -> PowerSharp.Graphics.Text.FontProgramFormat
+PowerSharp.Graphics.Text.FontProgramFormat.Woff2 = 3 -> PowerSharp.Graphics.Text.FontProgramFormat
+PowerSharp.Graphics.Text.IFontFaceRef
+PowerSharp.Graphics.Text.IFontFaceRef.GetHorizontalAdvance(uint glyphId) -> float
+PowerSharp.Graphics.Text.IFontFaceRef.GetOutline(uint glyphId) -> PowerSharp.Graphics.Paths.Path!
+PowerSharp.Graphics.Text.IFontFaceRef.GetVerticalAdvance(uint glyphId) -> float
+PowerSharp.Graphics.Text.IFontFaceRef.GlyphCount.get -> int
+PowerSharp.Graphics.Text.IFontFaceRef.Identity.get -> PowerSharp.Graphics.Text.FontFaceIdentity!
+PowerSharp.Graphics.Text.IFontFaceRef.Metrics.get -> PowerSharp.Graphics.Text.FontFaceMetrics
+PowerSharp.Graphics.Text.IFontFaceRef.Program.get -> PowerSharp.Graphics.Text.FontProgram!
+PowerSharp.Graphics.Text.IFontFaceRef.UnitsPerEm.get -> int
 abstract PowerSharp.Graphics.Paints.Paint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
 abstract PowerSharp.Graphics.Paints.Paint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
 const PowerSharp.Graphics.Layers.SoftMask.TransferTableLength = 256 -> int
 const PowerSharp.Graphics.Paths.Flattener.DefaultTolerance = 0.1 -> float
 const PowerSharp.Graphics.Paths.Flattener.MaxSegmentsPerCurve = 4096 -> int
 const PowerSharp.Graphics.Paths.StrokeStyle.DefaultMiterLimit = 10 -> float
+const PowerSharp.Graphics.Text.FontFaceIdentity.BoldWeight = 700 -> int
+const PowerSharp.Graphics.Text.FontFaceIdentity.ContentHashLength = 32 -> int
+const PowerSharp.Graphics.Text.FontFaceIdentity.MaxWeight = 1000 -> int
+const PowerSharp.Graphics.Text.FontFaceIdentity.MinWeight = 1 -> int
+const PowerSharp.Graphics.Text.FontFaceIdentity.RegularWeight = 400 -> int
 override PowerSharp.Graphics.Commands.BeginArtifactView.GetHashCode() -> int
 override PowerSharp.Graphics.Commands.BeginElementView.GetHashCode() -> int
 override PowerSharp.Graphics.Commands.BeginTagView.GetHashCode() -> int
@@ -610,6 +666,12 @@ override PowerSharp.Graphics.Resources.PathId.GetHashCode() -> int
 override PowerSharp.Graphics.Resources.StrokeId.GetHashCode() -> int
 override PowerSharp.Graphics.Resources.SubListId.GetHashCode() -> int
 override PowerSharp.Graphics.Resources.TagId.GetHashCode() -> int
+override PowerSharp.Graphics.Text.FontFaceIdentity.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Text.FontFaceIdentity.GetHashCode() -> int
+override PowerSharp.Graphics.Text.FontFaceIdentity.ToString() -> string!
+override PowerSharp.Graphics.Text.FontFaceMetrics.GetHashCode() -> int
+override PowerSharp.Graphics.Text.FontFaceMetrics.ToString() -> string!
+override PowerSharp.Graphics.Text.FontProgram.ToString() -> string!
 override abstract PowerSharp.Graphics.Paints.Paint.GetHashCode() -> int
 override abstract PowerSharp.Graphics.Paints.Paint.ToString() -> string!
 override sealed PowerSharp.Graphics.Paints.Paint.Equals(object? obj) -> bool
@@ -705,6 +767,13 @@ static PowerSharp.Graphics.Resources.SubListId.operator !=(PowerSharp.Graphics.R
 static PowerSharp.Graphics.Resources.SubListId.operator ==(PowerSharp.Graphics.Resources.SubListId left, PowerSharp.Graphics.Resources.SubListId right) -> bool
 static PowerSharp.Graphics.Resources.TagId.operator !=(PowerSharp.Graphics.Resources.TagId left, PowerSharp.Graphics.Resources.TagId right) -> bool
 static PowerSharp.Graphics.Resources.TagId.operator ==(PowerSharp.Graphics.Resources.TagId left, PowerSharp.Graphics.Resources.TagId right) -> bool
+static PowerSharp.Graphics.Text.FontFaceIdentity.Create(string! family, int weight, PowerSharp.Graphics.Text.FontFaceStretch stretch, PowerSharp.Graphics.Text.FontFaceStyle style, int faceIndex, System.ReadOnlySpan<byte> contentHash) -> PowerSharp.Graphics.Text.FontFaceIdentity!
+static PowerSharp.Graphics.Text.FontFaceIdentity.ForProgram(string! family, int weight, PowerSharp.Graphics.Text.FontFaceStretch stretch, PowerSharp.Graphics.Text.FontFaceStyle style, int faceIndex, PowerSharp.Graphics.Text.FontProgram! program) -> PowerSharp.Graphics.Text.FontFaceIdentity!
+static PowerSharp.Graphics.Text.FontFaceIdentity.operator !=(PowerSharp.Graphics.Text.FontFaceIdentity? left, PowerSharp.Graphics.Text.FontFaceIdentity? right) -> bool
+static PowerSharp.Graphics.Text.FontFaceIdentity.operator ==(PowerSharp.Graphics.Text.FontFaceIdentity? left, PowerSharp.Graphics.Text.FontFaceIdentity? right) -> bool
+static PowerSharp.Graphics.Text.FontFaceMetrics.operator !=(PowerSharp.Graphics.Text.FontFaceMetrics left, PowerSharp.Graphics.Text.FontFaceMetrics right) -> bool
+static PowerSharp.Graphics.Text.FontFaceMetrics.operator ==(PowerSharp.Graphics.Text.FontFaceMetrics left, PowerSharp.Graphics.Text.FontFaceMetrics right) -> bool
+static PowerSharp.Graphics.Text.FontProgram.Create(PowerSharp.Graphics.Text.FontProgramFormat format, System.ReadOnlyMemory<byte> bytes) -> PowerSharp.Graphics.Text.FontProgram!
 ~override PowerSharp.Graphics.Commands.BeginArtifactView.Equals(object obj) -> bool
 ~override PowerSharp.Graphics.Commands.BeginArtifactView.ToString() -> string
 ~override PowerSharp.Graphics.Commands.BeginElementView.Equals(object obj) -> bool
@@ -752,3 +821,4 @@ static PowerSharp.Graphics.Resources.TagId.operator ==(PowerSharp.Graphics.Resou
 ~override PowerSharp.Graphics.Resources.SubListId.ToString() -> string
 ~override PowerSharp.Graphics.Resources.TagId.Equals(object obj) -> bool
 ~override PowerSharp.Graphics.Resources.TagId.ToString() -> string
+~override PowerSharp.Graphics.Text.FontFaceMetrics.Equals(object obj) -> bool
