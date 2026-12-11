@@ -18,6 +18,7 @@
     <ToolCommandName>powersharp-spec</ToolCommandName>
     <PackageId>PowerSharp.SpecTool</PackageId>
     <Description>PowerSharp repository tool: spec and backlog validation, coverage and status reports. Never published.</Description>
+    <PackageTags>powersharp;spec;backlog;tool</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 
