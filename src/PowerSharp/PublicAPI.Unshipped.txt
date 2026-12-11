@@ -4906,3 +4906,59 @@ static PowerSharp.Agent.Refs.TextRange.TryResolve(PowerSharp.Agent.Refs.RefResol
 static PowerSharp.Agent.Refs.TextRange.TryResolve(PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out PowerSharp.Agent.Refs.TextRange? range, out PowerSharp.Agent.Refs.RefError? error) -> bool
 static PowerSharp.Agent.Refs.TextRangeSegment.operator !=(PowerSharp.Agent.Refs.TextRangeSegment left, PowerSharp.Agent.Refs.TextRangeSegment right) -> bool
 static PowerSharp.Agent.Refs.TextRangeSegment.operator ==(PowerSharp.Agent.Refs.TextRangeSegment left, PowerSharp.Agent.Refs.TextRangeSegment right) -> bool
+PowerSharp.Formats.ImportLimit
+PowerSharp.Formats.ImportLimit.Deconstruct(out PowerSharp.Primitives.Limits.LimitId Id, out long Value, out PowerSharp.Primitives.Limits.LimitAction OnExcess, out PowerSharp.Primitives.Diagnostics.DiagnosticCode Report) -> void
+PowerSharp.Formats.ImportLimit.Equals(PowerSharp.Formats.ImportLimit other) -> bool
+PowerSharp.Formats.ImportLimit.Id.get -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Formats.ImportLimit.Id.init -> void
+PowerSharp.Formats.ImportLimit.ImportLimit() -> void
+PowerSharp.Formats.ImportLimit.ImportLimit(PowerSharp.Primitives.Limits.LimitId Id, long Value, PowerSharp.Primitives.Limits.LimitAction OnExcess, PowerSharp.Primitives.Diagnostics.DiagnosticCode Report = default(PowerSharp.Primitives.Diagnostics.DiagnosticCode)) -> void
+PowerSharp.Formats.ImportLimit.OnExcess.get -> PowerSharp.Primitives.Limits.LimitAction
+PowerSharp.Formats.ImportLimit.OnExcess.init -> void
+PowerSharp.Formats.ImportLimit.Report.get -> PowerSharp.Primitives.Diagnostics.DiagnosticCode
+PowerSharp.Formats.ImportLimit.Report.init -> void
+PowerSharp.Formats.ImportLimit.Value.get -> long
+PowerSharp.Formats.ImportLimit.Value.init -> void
+PowerSharp.Formats.LimitGuard
+PowerSharp.Formats.LimitGuard.Aggregator.get -> PowerSharp.Formats.ImportDiagnosticAggregator?
+PowerSharp.Formats.LimitGuard.Aggregator.set -> void
+PowerSharp.Formats.LimitGuard.CancellationToken.get -> System.Threading.CancellationToken
+PowerSharp.Formats.LimitGuard.Charge(PowerSharp.Formats.ImportLimit limit, long amount, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null) -> long
+PowerSharp.Formats.LimitGuard.Check(PowerSharp.Formats.ImportLimit limit, long observed, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null) -> PowerSharp.Primitives.Limits.LimitDecision
+PowerSharp.Formats.LimitGuard.GetCharged(PowerSharp.Formats.ImportLimit limit) -> long
+PowerSharp.Formats.LimitGuard.LimitGuard(PowerSharp.Primitives.Diagnostics.DiagnosticsReporter! reporter, System.Threading.CancellationToken cancellationToken) -> void
+PowerSharp.Formats.LimitGuard.LimitGuard(PowerSharp.Primitives.Diagnostics.DiagnosticsReporter! reporter, int checkpointInterval, System.Threading.CancellationToken cancellationToken) -> void
+PowerSharp.Formats.LimitGuard.LimitGuard(PowerSharp.Primitives.Operations.OperationScope! scope) -> void
+PowerSharp.Formats.LimitGuard.LimitGuard(PowerSharp.Primitives.Operations.OperationScope! scope, int checkpointInterval) -> void
+PowerSharp.Formats.LimitGuard.ResetCharged(PowerSharp.Formats.ImportLimit limit) -> void
+PowerSharp.Formats.LimitGuard.ThrowIfCancellationRequested() -> void
+PowerSharp.Formats.LimitGuard.Tick() -> void
+PowerSharp.Spreadsheet.Import.WorkbookLimitKind
+PowerSharp.Spreadsheet.Import.WorkbookLimitKind.MaxCellsRead = 0 -> PowerSharp.Spreadsheet.Import.WorkbookLimitKind
+PowerSharp.Spreadsheet.Import.WorkbookLimitKind.MaxFormulaChars = 3 -> PowerSharp.Spreadsheet.Import.WorkbookLimitKind
+PowerSharp.Spreadsheet.Import.WorkbookLimitKind.MaxSharedStrings = 1 -> PowerSharp.Spreadsheet.Import.WorkbookLimitKind
+PowerSharp.Spreadsheet.Import.WorkbookLimitKind.MaxStyles = 2 -> PowerSharp.Spreadsheet.Import.WorkbookLimitKind
+PowerSharp.Spreadsheet.Import.WorkbookLimits
+PowerSharp.Spreadsheet.Import.WorkbookLimits.<Clone>$() -> PowerSharp.Spreadsheet.Import.WorkbookLimits!
+PowerSharp.Spreadsheet.Import.WorkbookLimits.Equals(PowerSharp.Spreadsheet.Import.WorkbookLimits? other) -> bool
+PowerSharp.Spreadsheet.Import.WorkbookLimits.MaxCellsRead.get -> long
+PowerSharp.Spreadsheet.Import.WorkbookLimits.MaxCellsRead.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookLimits.MaxFormulaChars.get -> int
+PowerSharp.Spreadsheet.Import.WorkbookLimits.MaxFormulaChars.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookLimits.MaxSharedStrings.get -> int
+PowerSharp.Spreadsheet.Import.WorkbookLimits.MaxSharedStrings.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookLimits.MaxStyles.get -> int
+PowerSharp.Spreadsheet.Import.WorkbookLimits.MaxStyles.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookLimits.WorkbookLimits() -> void
+PowerSharp.Spreadsheet.Import.WorkbookLimits.this[PowerSharp.Spreadsheet.Import.WorkbookLimitKind limit].get -> PowerSharp.Formats.ImportLimit
+override PowerSharp.Formats.ImportLimit.GetHashCode() -> int
+override PowerSharp.Spreadsheet.Import.WorkbookLimits.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.Import.WorkbookLimits.GetHashCode() -> int
+override PowerSharp.Spreadsheet.Import.WorkbookLimits.ToString() -> string!
+static PowerSharp.Formats.ImportLimit.operator !=(PowerSharp.Formats.ImportLimit left, PowerSharp.Formats.ImportLimit right) -> bool
+static PowerSharp.Formats.ImportLimit.operator ==(PowerSharp.Formats.ImportLimit left, PowerSharp.Formats.ImportLimit right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookLimits.Default.get -> PowerSharp.Spreadsheet.Import.WorkbookLimits!
+static PowerSharp.Spreadsheet.Import.WorkbookLimits.operator !=(PowerSharp.Spreadsheet.Import.WorkbookLimits? left, PowerSharp.Spreadsheet.Import.WorkbookLimits? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookLimits.operator ==(PowerSharp.Spreadsheet.Import.WorkbookLimits? left, PowerSharp.Spreadsheet.Import.WorkbookLimits? right) -> bool
+~override PowerSharp.Formats.ImportLimit.Equals(object obj) -> bool
+~override PowerSharp.Formats.ImportLimit.ToString() -> string

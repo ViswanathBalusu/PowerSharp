@@ -66,7 +66,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.01.04 — Import limit records and guards
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T31.01.03, S05.02
 - Spec: FR-IMP-003, FR-IMP-500

@@ -1,1 +1,89 @@
 #nullable enable
+const PowerSharp.Import.Pdf.PdfImportLimits.DecompressionRatioThresholdBytes = 1048576 -> long
+override PowerSharp.Import.Pdf.PdfImportLimits.Equals(object? obj) -> bool
+override PowerSharp.Import.Pdf.PdfImportLimits.GetHashCode() -> int
+override PowerSharp.Import.Pdf.PdfImportLimits.ToString() -> string!
+PowerSharp.Import.Pdf.PdfImportLimits
+PowerSharp.Import.Pdf.PdfImportLimits.<Clone>$() -> PowerSharp.Import.Pdf.PdfImportLimits!
+PowerSharp.Import.Pdf.PdfImportLimits.Equals(PowerSharp.Import.Pdf.PdfImportLimits? other) -> bool
+PowerSharp.Import.Pdf.PdfImportLimits.MaxCMapRanges.get -> int
+PowerSharp.Import.Pdf.PdfImportLimits.MaxCMapRanges.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxDecompressionRatio.get -> int
+PowerSharp.Import.Pdf.PdfImportLimits.MaxDecompressionRatio.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxFileBytes.get -> long
+PowerSharp.Import.Pdf.PdfImportLimits.MaxFileBytes.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxFonts.get -> int
+PowerSharp.Import.Pdf.PdfImportLimits.MaxFonts.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxFormDepth.get -> int
+PowerSharp.Import.Pdf.PdfImportLimits.MaxFormDepth.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxFunctionSamples.get -> int
+PowerSharp.Import.Pdf.PdfImportLimits.MaxFunctionSamples.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxGlyphsPerPage.get -> int
+PowerSharp.Import.Pdf.PdfImportLimits.MaxGlyphsPerPage.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxGraphicsStateDepth.get -> int
+PowerSharp.Import.Pdf.PdfImportLimits.MaxGraphicsStateDepth.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxImagePixels.get -> long
+PowerSharp.Import.Pdf.PdfImportLimits.MaxImagePixels.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxObjectNesting.get -> int
+PowerSharp.Import.Pdf.PdfImportLimits.MaxObjectNesting.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxObjects.get -> int
+PowerSharp.Import.Pdf.PdfImportLimits.MaxObjects.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxObjectStreamObjects.get -> int
+PowerSharp.Import.Pdf.PdfImportLimits.MaxObjectStreamObjects.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxOperatorsPerPage.get -> int
+PowerSharp.Import.Pdf.PdfImportLimits.MaxOperatorsPerPage.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxPages.get -> int
+PowerSharp.Import.Pdf.PdfImportLimits.MaxPages.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxPageTreeNodes.get -> int
+PowerSharp.Import.Pdf.PdfImportLimits.MaxPageTreeNodes.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxPatternDepth.get -> int
+PowerSharp.Import.Pdf.PdfImportLimits.MaxPatternDepth.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxRepairScanBytes.get -> long
+PowerSharp.Import.Pdf.PdfImportLimits.MaxRepairScanBytes.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxStreamDecodedBytes.get -> long
+PowerSharp.Import.Pdf.PdfImportLimits.MaxStreamDecodedBytes.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxStringBytes.get -> long
+PowerSharp.Import.Pdf.PdfImportLimits.MaxStringBytes.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxTableCells.get -> int
+PowerSharp.Import.Pdf.PdfImportLimits.MaxTableCells.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxTotalDecodedBytes.get -> long
+PowerSharp.Import.Pdf.PdfImportLimits.MaxTotalDecodedBytes.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxTrailerScanBytes.get -> long
+PowerSharp.Import.Pdf.PdfImportLimits.MaxTrailerScanBytes.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxType3Depth.get -> int
+PowerSharp.Import.Pdf.PdfImportLimits.MaxType3Depth.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxType4Operations.get -> int
+PowerSharp.Import.Pdf.PdfImportLimits.MaxType4Operations.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.MaxXrefSections.get -> int
+PowerSharp.Import.Pdf.PdfImportLimits.MaxXrefSections.init -> void
+PowerSharp.Import.Pdf.PdfImportLimits.PdfImportLimits() -> void
+PowerSharp.Import.Pdf.PdfImportLimits.this[PowerSharp.Import.Pdf.PdfLimitKind limit].get -> PowerSharp.Formats.ImportLimit
+PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxCMapRanges = 21 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxDecompressionRatio = 9 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxFileBytes = 0 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxFonts = 22 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxFormDepth = 15 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxFunctionSamples = 19 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxGlyphsPerPage = 23 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxGraphicsStateDepth = 14 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxImagePixels = 18 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxObjectNesting = 5 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxObjects = 1 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxObjectStreamObjects = 10 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxOperatorsPerPage = 13 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxPages = 11 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxPageTreeNodes = 12 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxPatternDepth = 17 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxRepairScanBytes = 4 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxStreamDecodedBytes = 7 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxStringBytes = 6 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxTableCells = 24 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxTotalDecodedBytes = 8 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxTrailerScanBytes = 3 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxType3Depth = 16 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxType4Operations = 20 -> PowerSharp.Import.Pdf.PdfLimitKind
+PowerSharp.Import.Pdf.PdfLimitKind.MaxXrefSections = 2 -> PowerSharp.Import.Pdf.PdfLimitKind
+static PowerSharp.Import.Pdf.PdfImportLimits.Default.get -> PowerSharp.Import.Pdf.PdfImportLimits!
+static PowerSharp.Import.Pdf.PdfImportLimits.operator !=(PowerSharp.Import.Pdf.PdfImportLimits? left, PowerSharp.Import.Pdf.PdfImportLimits? right) -> bool
+static PowerSharp.Import.Pdf.PdfImportLimits.operator ==(PowerSharp.Import.Pdf.PdfImportLimits? left, PowerSharp.Import.Pdf.PdfImportLimits? right) -> bool

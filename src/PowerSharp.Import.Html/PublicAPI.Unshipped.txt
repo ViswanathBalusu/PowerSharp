@@ -1,1 +1,37 @@
 #nullable enable
+override PowerSharp.Import.Html.HtmlImportLimits.Equals(object? obj) -> bool
+override PowerSharp.Import.Html.HtmlImportLimits.GetHashCode() -> int
+override PowerSharp.Import.Html.HtmlImportLimits.ToString() -> string!
+PowerSharp.Import.Html.HtmlImportLimits
+PowerSharp.Import.Html.HtmlImportLimits.<Clone>$() -> PowerSharp.Import.Html.HtmlImportLimits!
+PowerSharp.Import.Html.HtmlImportLimits.Equals(PowerSharp.Import.Html.HtmlImportLimits? other) -> bool
+PowerSharp.Import.Html.HtmlImportLimits.HtmlImportLimits() -> void
+PowerSharp.Import.Html.HtmlImportLimits.MaxAttributesPerElement.get -> int
+PowerSharp.Import.Html.HtmlImportLimits.MaxAttributesPerElement.init -> void
+PowerSharp.Import.Html.HtmlImportLimits.MaxInputChars.get -> int
+PowerSharp.Import.Html.HtmlImportLimits.MaxInputChars.init -> void
+PowerSharp.Import.Html.HtmlImportLimits.MaxNestingDepth.get -> int
+PowerSharp.Import.Html.HtmlImportLimits.MaxNestingDepth.init -> void
+PowerSharp.Import.Html.HtmlImportLimits.MaxParagraphs.get -> int
+PowerSharp.Import.Html.HtmlImportLimits.MaxParagraphs.init -> void
+PowerSharp.Import.Html.HtmlImportLimits.MaxResourceBytes.get -> long
+PowerSharp.Import.Html.HtmlImportLimits.MaxResourceBytes.init -> void
+PowerSharp.Import.Html.HtmlImportLimits.MaxResourceCount.get -> int
+PowerSharp.Import.Html.HtmlImportLimits.MaxResourceCount.init -> void
+PowerSharp.Import.Html.HtmlImportLimits.MaxSlides.get -> int
+PowerSharp.Import.Html.HtmlImportLimits.MaxSlides.init -> void
+PowerSharp.Import.Html.HtmlImportLimits.MaxStyleBytes.get -> long
+PowerSharp.Import.Html.HtmlImportLimits.MaxStyleBytes.init -> void
+PowerSharp.Import.Html.HtmlImportLimits.this[PowerSharp.Import.Html.HtmlLimitKind limit].get -> PowerSharp.Formats.ImportLimit
+PowerSharp.Import.Html.HtmlLimitKind
+PowerSharp.Import.Html.HtmlLimitKind.MaxAttributesPerElement = 2 -> PowerSharp.Import.Html.HtmlLimitKind
+PowerSharp.Import.Html.HtmlLimitKind.MaxInputChars = 0 -> PowerSharp.Import.Html.HtmlLimitKind
+PowerSharp.Import.Html.HtmlLimitKind.MaxNestingDepth = 1 -> PowerSharp.Import.Html.HtmlLimitKind
+PowerSharp.Import.Html.HtmlLimitKind.MaxParagraphs = 3 -> PowerSharp.Import.Html.HtmlLimitKind
+PowerSharp.Import.Html.HtmlLimitKind.MaxResourceBytes = 6 -> PowerSharp.Import.Html.HtmlLimitKind
+PowerSharp.Import.Html.HtmlLimitKind.MaxResourceCount = 7 -> PowerSharp.Import.Html.HtmlLimitKind
+PowerSharp.Import.Html.HtmlLimitKind.MaxSlides = 4 -> PowerSharp.Import.Html.HtmlLimitKind
+PowerSharp.Import.Html.HtmlLimitKind.MaxStyleBytes = 5 -> PowerSharp.Import.Html.HtmlLimitKind
+static PowerSharp.Import.Html.HtmlImportLimits.Default.get -> PowerSharp.Import.Html.HtmlImportLimits!
+static PowerSharp.Import.Html.HtmlImportLimits.operator !=(PowerSharp.Import.Html.HtmlImportLimits? left, PowerSharp.Import.Html.HtmlImportLimits? right) -> bool
+static PowerSharp.Import.Html.HtmlImportLimits.operator ==(PowerSharp.Import.Html.HtmlImportLimits? left, PowerSharp.Import.Html.HtmlImportLimits? right) -> bool
