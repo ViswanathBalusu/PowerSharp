@@ -24,7 +24,7 @@ namespace PowerSharp.Imaging;
 /// An image is not thread-safe: one thread writes its rows, and the image is shared only after that, read-only.
 /// </para>
 /// </remarks>
-public sealed class RasterImage : IDisposable
+public sealed partial class RasterImage : IDisposable
 {
     /// <summary>The resolution that an image states when the file states none or states a value outside 1 to 100,000 (spec 14 section 6.1).</summary>
     private const double DefaultDpi = 96.0;

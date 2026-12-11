@@ -1,4 +1,8 @@
 #nullable enable
+const PowerSharp.Imaging.PixelFormatExtensions.StrideAlignment = 4 -> int
+override PowerSharp.Imaging.ImageTextEntry.Equals(object? obj) -> bool
+override PowerSharp.Imaging.ImageTextEntry.GetHashCode() -> int
+override PowerSharp.Imaging.ImageTextEntry.ToString() -> string!
 PowerSharp.Imaging.ImageMetadata
 PowerSharp.Imaging.ImageMetadata.FrameDelays.get -> System.Collections.Generic.IReadOnlyList<System.TimeSpan>!
 PowerSharp.Imaging.ImageMetadata.FrameDelays.init -> void
@@ -50,10 +54,6 @@ PowerSharp.Imaging.RasterImage.PixelFormat.get -> PowerSharp.Imaging.PixelFormat
 PowerSharp.Imaging.RasterImage.Profile.get -> System.ReadOnlyMemory<byte>
 PowerSharp.Imaging.RasterImage.Stride.get -> int
 PowerSharp.Imaging.RasterImage.Width.get -> int
-const PowerSharp.Imaging.PixelFormatExtensions.StrideAlignment = 4 -> int
-override PowerSharp.Imaging.ImageTextEntry.Equals(object? obj) -> bool
-override PowerSharp.Imaging.ImageTextEntry.GetHashCode() -> int
-override PowerSharp.Imaging.ImageTextEntry.ToString() -> string!
 static PowerSharp.Imaging.ImageMetadata.Empty.get -> PowerSharp.Imaging.ImageMetadata!
 static PowerSharp.Imaging.ImageTextEntry.operator !=(PowerSharp.Imaging.ImageTextEntry? left, PowerSharp.Imaging.ImageTextEntry? right) -> bool
 static PowerSharp.Imaging.ImageTextEntry.operator ==(PowerSharp.Imaging.ImageTextEntry? left, PowerSharp.Imaging.ImageTextEntry? right) -> bool
@@ -61,5 +61,123 @@ static PowerSharp.Imaging.PixelFormatExtensions.GetBitsPerPixel(this PowerSharp.
 static PowerSharp.Imaging.PixelFormatExtensions.GetBytesPerPixel(this PowerSharp.Imaging.PixelFormat format) -> int
 static PowerSharp.Imaging.PixelFormatExtensions.GetRowBytes(this PowerSharp.Imaging.PixelFormat format, int width) -> long
 static PowerSharp.Imaging.PixelFormatExtensions.GetStride(this PowerSharp.Imaging.PixelFormat format, int width) -> long
-static PowerSharp.Imaging.RasterImage.Create(int width, int height, PowerSharp.Imaging.PixelFormat format) -> PowerSharp.Imaging.RasterImage!
 static PowerSharp.Imaging.RasterImage.Create(int width, int height, PowerSharp.Imaging.PixelFormat format, PowerSharp.Primitives.Limits.ResourceBudget! budget) -> PowerSharp.Imaging.RasterImage!
+static PowerSharp.Imaging.RasterImage.Create(int width, int height, PowerSharp.Imaging.PixelFormat format) -> PowerSharp.Imaging.RasterImage!
+~override PowerSharp.Imaging.Codecs.ImageCodecInfo.Equals(object obj) -> bool
+~override PowerSharp.Imaging.Codecs.ImageCodecInfo.ToString() -> string
+abstract PowerSharp.Imaging.EncoderOptions.<Clone>$() -> PowerSharp.Imaging.EncoderOptions!
+override PowerSharp.Imaging.Codecs.ImageCodecInfo.GetHashCode() -> int
+override PowerSharp.Imaging.DecodeOptions.Equals(object? obj) -> bool
+override PowerSharp.Imaging.DecodeOptions.GetHashCode() -> int
+override PowerSharp.Imaging.DecodeOptions.ToString() -> string!
+override PowerSharp.Imaging.EncoderOptions.Equals(object? obj) -> bool
+override PowerSharp.Imaging.EncoderOptions.GetHashCode() -> int
+override PowerSharp.Imaging.EncoderOptions.ToString() -> string!
+override PowerSharp.Imaging.ImageLimits.Equals(object? obj) -> bool
+override PowerSharp.Imaging.ImageLimits.GetHashCode() -> int
+override PowerSharp.Imaging.ImageLimits.ToString() -> string!
+PowerSharp.Imaging.Codecs.ImageCodecInfo
+PowerSharp.Imaging.Codecs.ImageCodecInfo.CanDecode.get -> bool
+PowerSharp.Imaging.Codecs.ImageCodecInfo.CanDecode.init -> void
+PowerSharp.Imaging.Codecs.ImageCodecInfo.CanEncode.get -> bool
+PowerSharp.Imaging.Codecs.ImageCodecInfo.CanEncode.init -> void
+PowerSharp.Imaging.Codecs.ImageCodecInfo.Deconstruct(out PowerSharp.Primitives.Imaging.ImageFormat Format, out bool CanDecode, out bool CanEncode) -> void
+PowerSharp.Imaging.Codecs.ImageCodecInfo.Equals(PowerSharp.Imaging.Codecs.ImageCodecInfo other) -> bool
+PowerSharp.Imaging.Codecs.ImageCodecInfo.Format.get -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Imaging.Codecs.ImageCodecInfo.Format.init -> void
+PowerSharp.Imaging.Codecs.ImageCodecInfo.ImageCodecInfo() -> void
+PowerSharp.Imaging.Codecs.ImageCodecInfo.ImageCodecInfo(PowerSharp.Primitives.Imaging.ImageFormat Format, bool CanDecode, bool CanEncode) -> void
+PowerSharp.Imaging.Codecs.ImageCodecs
+PowerSharp.Imaging.ColorConversion
+PowerSharp.Imaging.ColorConversion.KeepProfile = 1 -> PowerSharp.Imaging.ColorConversion
+PowerSharp.Imaging.ColorConversion.None = 2 -> PowerSharp.Imaging.ColorConversion
+PowerSharp.Imaging.ColorConversion.ToSrgb = 0 -> PowerSharp.Imaging.ColorConversion
+PowerSharp.Imaging.DecodeOptions
+PowerSharp.Imaging.DecodeOptions.<Clone>$() -> PowerSharp.Imaging.DecodeOptions!
+PowerSharp.Imaging.DecodeOptions.ApplyOrientation.get -> bool
+PowerSharp.Imaging.DecodeOptions.ApplyOrientation.init -> void
+PowerSharp.Imaging.DecodeOptions.ApplyPngGamma.get -> bool
+PowerSharp.Imaging.DecodeOptions.ApplyPngGamma.init -> void
+PowerSharp.Imaging.DecodeOptions.Color.get -> PowerSharp.Imaging.ColorConversion
+PowerSharp.Imaging.DecodeOptions.Color.init -> void
+PowerSharp.Imaging.DecodeOptions.DecodeOptions() -> void
+PowerSharp.Imaging.DecodeOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink?
+PowerSharp.Imaging.DecodeOptions.Diagnostics.init -> void
+PowerSharp.Imaging.DecodeOptions.Equals(PowerSharp.Imaging.DecodeOptions? other) -> bool
+PowerSharp.Imaging.DecodeOptions.FrameIndex.get -> int
+PowerSharp.Imaging.DecodeOptions.FrameIndex.init -> void
+PowerSharp.Imaging.DecodeOptions.Limits.get -> PowerSharp.Imaging.ImageLimits!
+PowerSharp.Imaging.DecodeOptions.Limits.init -> void
+PowerSharp.Imaging.DecodeOptions.PreferredFormat.get -> PowerSharp.Imaging.PixelFormat?
+PowerSharp.Imaging.DecodeOptions.PreferredFormat.init -> void
+PowerSharp.Imaging.DecodeOptions.TargetSize.get -> PowerSharp.Graphics.Geometry.Size2I?
+PowerSharp.Imaging.DecodeOptions.TargetSize.init -> void
+PowerSharp.Imaging.DecodeOptions.ToneMapping.get -> PowerSharp.Imaging.HdrToneMapping
+PowerSharp.Imaging.DecodeOptions.ToneMapping.init -> void
+PowerSharp.Imaging.EncoderOptions
+PowerSharp.Imaging.EncoderOptions.EncoderOptions(PowerSharp.Imaging.EncoderOptions! original) -> void
+PowerSharp.Imaging.HdrToneMapping
+PowerSharp.Imaging.HdrToneMapping.Bt2390 = 0 -> PowerSharp.Imaging.HdrToneMapping
+PowerSharp.Imaging.HdrToneMapping.Clip = 1 -> PowerSharp.Imaging.HdrToneMapping
+PowerSharp.Imaging.ImageDecodeException
+PowerSharp.Imaging.ImageDecodeException.Format.get -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Imaging.ImageDecodeException.ImageDecodeException(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, PowerSharp.Primitives.Imaging.ImageFormat format, string! reason, long? offset = null, System.Exception? innerException = null) -> void
+PowerSharp.Imaging.ImageDecodeException.Offset.get -> long?
+PowerSharp.Imaging.ImageDecodeException.Reason.get -> string!
+PowerSharp.Imaging.ImageLimits
+PowerSharp.Imaging.ImageLimits.<Clone>$() -> PowerSharp.Imaging.ImageLimits!
+PowerSharp.Imaging.ImageLimits.Action.get -> PowerSharp.Primitives.Limits.LimitAction
+PowerSharp.Imaging.ImageLimits.Action.init -> void
+PowerSharp.Imaging.ImageLimits.Deconstruct(out long MaxPixels, out int MaxDimension, out int MaxFrames, out int MaxTiffPages, out int MaxIfdEntries, out int MaxIccBytes, out long MaxMetafileRecords, out int MaxMetafileObjects, out int MaxStateDepth, out int MaxSvgElements, out int MaxSvgDepth, out int MaxSvgUseExpansions, out int MaxEntityCharacters, out int MaxNestedImages, out long MaxDecodedTextBytes) -> void
+PowerSharp.Imaging.ImageLimits.Equals(PowerSharp.Imaging.ImageLimits? other) -> bool
+PowerSharp.Imaging.ImageLimits.ImageLimits(long MaxPixels = 268435456, int MaxDimension = 32768, int MaxFrames = 1000, int MaxTiffPages = 10000, int MaxIfdEntries = 4096, int MaxIccBytes = 4194304, long MaxMetafileRecords = 10000000, int MaxMetafileObjects = 65535, int MaxStateDepth = 1024, int MaxSvgElements = 1000000, int MaxSvgDepth = 256, int MaxSvgUseExpansions = 100000, int MaxEntityCharacters = 1000000, int MaxNestedImages = 8, long MaxDecodedTextBytes = 1048576) -> void
+PowerSharp.Imaging.ImageLimits.MaxDecodedTextBytes.get -> long
+PowerSharp.Imaging.ImageLimits.MaxDecodedTextBytes.init -> void
+PowerSharp.Imaging.ImageLimits.MaxDimension.get -> int
+PowerSharp.Imaging.ImageLimits.MaxDimension.init -> void
+PowerSharp.Imaging.ImageLimits.MaxEntityCharacters.get -> int
+PowerSharp.Imaging.ImageLimits.MaxEntityCharacters.init -> void
+PowerSharp.Imaging.ImageLimits.MaxFrames.get -> int
+PowerSharp.Imaging.ImageLimits.MaxFrames.init -> void
+PowerSharp.Imaging.ImageLimits.MaxIccBytes.get -> int
+PowerSharp.Imaging.ImageLimits.MaxIccBytes.init -> void
+PowerSharp.Imaging.ImageLimits.MaxIfdEntries.get -> int
+PowerSharp.Imaging.ImageLimits.MaxIfdEntries.init -> void
+PowerSharp.Imaging.ImageLimits.MaxMetafileObjects.get -> int
+PowerSharp.Imaging.ImageLimits.MaxMetafileObjects.init -> void
+PowerSharp.Imaging.ImageLimits.MaxMetafileRecords.get -> long
+PowerSharp.Imaging.ImageLimits.MaxMetafileRecords.init -> void
+PowerSharp.Imaging.ImageLimits.MaxNestedImages.get -> int
+PowerSharp.Imaging.ImageLimits.MaxNestedImages.init -> void
+PowerSharp.Imaging.ImageLimits.MaxPixels.get -> long
+PowerSharp.Imaging.ImageLimits.MaxPixels.init -> void
+PowerSharp.Imaging.ImageLimits.MaxStateDepth.get -> int
+PowerSharp.Imaging.ImageLimits.MaxStateDepth.init -> void
+PowerSharp.Imaging.ImageLimits.MaxSvgDepth.get -> int
+PowerSharp.Imaging.ImageLimits.MaxSvgDepth.init -> void
+PowerSharp.Imaging.ImageLimits.MaxSvgElements.get -> int
+PowerSharp.Imaging.ImageLimits.MaxSvgElements.init -> void
+PowerSharp.Imaging.ImageLimits.MaxSvgUseExpansions.get -> int
+PowerSharp.Imaging.ImageLimits.MaxSvgUseExpansions.init -> void
+PowerSharp.Imaging.ImageLimits.MaxTiffPages.get -> int
+PowerSharp.Imaging.ImageLimits.MaxTiffPages.init -> void
+PowerSharp.Imaging.RasterImage.Encode(System.IO.Stream! output, PowerSharp.Imaging.EncoderOptions! options, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> void
+static PowerSharp.Imaging.Codecs.ImageCodecInfo.operator !=(PowerSharp.Imaging.Codecs.ImageCodecInfo left, PowerSharp.Imaging.Codecs.ImageCodecInfo right) -> bool
+static PowerSharp.Imaging.Codecs.ImageCodecInfo.operator ==(PowerSharp.Imaging.Codecs.ImageCodecInfo left, PowerSharp.Imaging.Codecs.ImageCodecInfo right) -> bool
+static PowerSharp.Imaging.Codecs.ImageCodecs.All.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Imaging.Codecs.ImageCodecInfo>!
+static PowerSharp.Imaging.Codecs.ImageCodecs.CanDecode(PowerSharp.Primitives.Imaging.ImageFormat format) -> bool
+static PowerSharp.Imaging.Codecs.ImageCodecs.CanEncode(PowerSharp.Primitives.Imaging.ImageFormat format) -> bool
+static PowerSharp.Imaging.Codecs.ImageCodecs.Get(PowerSharp.Primitives.Imaging.ImageFormat format) -> PowerSharp.Imaging.Codecs.ImageCodecInfo
+static PowerSharp.Imaging.DecodeOptions.operator !=(PowerSharp.Imaging.DecodeOptions? left, PowerSharp.Imaging.DecodeOptions? right) -> bool
+static PowerSharp.Imaging.DecodeOptions.operator ==(PowerSharp.Imaging.DecodeOptions? left, PowerSharp.Imaging.DecodeOptions? right) -> bool
+static PowerSharp.Imaging.EncoderOptions.operator !=(PowerSharp.Imaging.EncoderOptions? left, PowerSharp.Imaging.EncoderOptions? right) -> bool
+static PowerSharp.Imaging.EncoderOptions.operator ==(PowerSharp.Imaging.EncoderOptions? left, PowerSharp.Imaging.EncoderOptions? right) -> bool
+static PowerSharp.Imaging.ImageLimits.Default.get -> PowerSharp.Imaging.ImageLimits!
+static PowerSharp.Imaging.ImageLimits.From(PowerSharp.Primitives.Limits.ResourceLimits! limits) -> PowerSharp.Imaging.ImageLimits!
+static PowerSharp.Imaging.ImageLimits.operator !=(PowerSharp.Imaging.ImageLimits? left, PowerSharp.Imaging.ImageLimits? right) -> bool
+static PowerSharp.Imaging.ImageLimits.operator ==(PowerSharp.Imaging.ImageLimits? left, PowerSharp.Imaging.ImageLimits? right) -> bool
+static PowerSharp.Imaging.RasterImage.Decode(System.IO.Stream! data, PowerSharp.Imaging.DecodeOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Imaging.RasterImage!
+static PowerSharp.Imaging.RasterImage.Decode(System.ReadOnlySpan<byte> data, PowerSharp.Imaging.DecodeOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Imaging.RasterImage!
+virtual PowerSharp.Imaging.EncoderOptions.EqualityContract.get -> System.Type!
+virtual PowerSharp.Imaging.EncoderOptions.Equals(PowerSharp.Imaging.EncoderOptions? other) -> bool
+virtual PowerSharp.Imaging.EncoderOptions.PrintMembers(System.Text.StringBuilder! builder) -> bool
