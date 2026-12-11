@@ -358,7 +358,7 @@
 
 #### T04.05.01 — Parse results, whitespace collapse and integers
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T04.01.01
 - Spec: FR-CORE-230, FR-CORE-231, FR-CORE-235, FR-CORE-236, FR-CORE-239, FR-CORE-240
@@ -368,7 +368,7 @@
 
 #### T04.05.02 — Exact decimal text arithmetic
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T01.01.03
 - Spec: FR-CORE-251, FR-CORE-272

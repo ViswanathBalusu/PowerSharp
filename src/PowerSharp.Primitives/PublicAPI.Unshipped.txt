@@ -486,6 +486,30 @@ PowerSharp.Primitives.Unicode.UnicodeScript.Yezidi = 169 -> PowerSharp.Primitive
 PowerSharp.Primitives.Unicode.UnicodeScript.Yi = 170 -> PowerSharp.Primitives.Unicode.UnicodeScript
 PowerSharp.Primitives.Unicode.UnicodeScript.ZanabazarSquare = 171 -> PowerSharp.Primitives.Unicode.UnicodeScript
 PowerSharp.Primitives.Values.InvariantFormat
+PowerSharp.Primitives.Values.OoxmlValues
+PowerSharp.Primitives.Values.ParseStrictness
+PowerSharp.Primitives.Values.ParseStrictness.Lenient = 0 -> PowerSharp.Primitives.Values.ParseStrictness
+PowerSharp.Primitives.Values.ParseStrictness.Strict = 1 -> PowerSharp.Primitives.Values.ParseStrictness
+PowerSharp.Primitives.Values.ValueParseResult<T>
+PowerSharp.Primitives.Values.ValueParseResult<T>.Deconstruct(out T Value, out PowerSharp.Primitives.Values.ValueParseStatus Status, out string? DiagnosticCode) -> void
+PowerSharp.Primitives.Values.ValueParseResult<T>.DiagnosticCode.get -> string?
+PowerSharp.Primitives.Values.ValueParseResult<T>.DiagnosticCode.init -> void
+PowerSharp.Primitives.Values.ValueParseResult<T>.Equals(PowerSharp.Primitives.Values.ValueParseResult<T> other) -> bool
+PowerSharp.Primitives.Values.ValueParseResult<T>.HasValue.get -> bool
+PowerSharp.Primitives.Values.ValueParseResult<T>.Status.get -> PowerSharp.Primitives.Values.ValueParseStatus
+PowerSharp.Primitives.Values.ValueParseResult<T>.Status.init -> void
+PowerSharp.Primitives.Values.ValueParseResult<T>.Value.get -> T
+PowerSharp.Primitives.Values.ValueParseResult<T>.Value.init -> void
+PowerSharp.Primitives.Values.ValueParseResult<T>.ValueParseResult() -> void
+PowerSharp.Primitives.Values.ValueParseResult<T>.ValueParseResult(T Value, PowerSharp.Primitives.Values.ValueParseStatus Status, string? DiagnosticCode) -> void
+PowerSharp.Primitives.Values.ValueParseStatus
+PowerSharp.Primitives.Values.ValueParseStatus.Clamped = 2 -> PowerSharp.Primitives.Values.ValueParseStatus
+PowerSharp.Primitives.Values.ValueParseStatus.Empty = 5 -> PowerSharp.Primitives.Values.ValueParseStatus
+PowerSharp.Primitives.Values.ValueParseStatus.Invalid = 4 -> PowerSharp.Primitives.Values.ValueParseStatus
+PowerSharp.Primitives.Values.ValueParseStatus.NonCanonical = 1 -> PowerSharp.Primitives.Values.ValueParseStatus
+PowerSharp.Primitives.Values.ValueParseStatus.Ok = 0 -> PowerSharp.Primitives.Values.ValueParseStatus
+PowerSharp.Primitives.Values.ValueParseStatus.Rounded = 3 -> PowerSharp.Primitives.Values.ValueParseStatus
+PowerSharp.Primitives.Values.ValueParseStatusExtensions
 abstract PowerSharp.Primitives.OptionsBase.<Clone>$() -> PowerSharp.Primitives.OptionsBase!
 abstract PowerSharp.Primitives.OptionsBase.Validate() -> void
 const PowerSharp.Primitives.Angle.FullCircleUnits = 21600000 -> int
@@ -554,6 +578,7 @@ override PowerSharp.Primitives.OptionsBase.GetHashCode() -> int
 override PowerSharp.Primitives.OptionsBase.ToString() -> string!
 override PowerSharp.Primitives.Ratio.GetHashCode() -> int
 override PowerSharp.Primitives.Rational.GetHashCode() -> int
+override PowerSharp.Primitives.Values.ValueParseResult<T>.GetHashCode() -> int
 static PowerSharp.Primitives.Angle.FromDegrees(double degrees) -> PowerSharp.Primitives.Angle
 static PowerSharp.Primitives.Angle.FromRadians(double radians) -> PowerSharp.Primitives.Angle
 static PowerSharp.Primitives.Angle.operator !=(PowerSharp.Primitives.Angle left, PowerSharp.Primitives.Angle right) -> bool
@@ -704,6 +729,11 @@ static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(int value, System.
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(int value, System.Span<char> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(long value, System.Span<byte> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(long value, System.Span<char> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.OoxmlValues.ParseInteger(System.ReadOnlySpan<char> s, long min, long max, PowerSharp.Primitives.Values.ParseStrictness strictness) -> PowerSharp.Primitives.Values.ValueParseResult<long>
+static PowerSharp.Primitives.Values.ValueParseResult<T>.operator !=(PowerSharp.Primitives.Values.ValueParseResult<T> left, PowerSharp.Primitives.Values.ValueParseResult<T> right) -> bool
+static PowerSharp.Primitives.Values.ValueParseResult<T>.operator ==(PowerSharp.Primitives.Values.ValueParseResult<T> left, PowerSharp.Primitives.Values.ValueParseResult<T> right) -> bool
+static PowerSharp.Primitives.Values.ValueParseStatusExtensions.GetSeverity(this PowerSharp.Primitives.Values.ValueParseStatus status) -> int
+static PowerSharp.Primitives.Values.ValueParseStatusExtensions.MostSevere(this PowerSharp.Primitives.Values.ValueParseStatus first, PowerSharp.Primitives.Values.ValueParseStatus second) -> PowerSharp.Primitives.Values.ValueParseStatus
 static readonly PowerSharp.Primitives.Angle.Half -> PowerSharp.Primitives.Angle
 static readonly PowerSharp.Primitives.Angle.Quarter -> PowerSharp.Primitives.Angle
 static readonly PowerSharp.Primitives.Angle.Zero -> PowerSharp.Primitives.Angle
@@ -727,3 +757,5 @@ virtual PowerSharp.Primitives.OptionsBase.PrintMembers(System.Text.StringBuilder
 ~override PowerSharp.Primitives.Ratio.ToString() -> string
 ~override PowerSharp.Primitives.Rational.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Rational.ToString() -> string
+~override PowerSharp.Primitives.Values.ValueParseResult<T>.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Values.ValueParseResult<T>.ToString() -> string
