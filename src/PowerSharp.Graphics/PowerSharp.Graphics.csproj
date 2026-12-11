@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Display list, path model, stroker, paints and effect descriptors of PowerSharp.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
+  </ItemGroup>
+
+</Project>

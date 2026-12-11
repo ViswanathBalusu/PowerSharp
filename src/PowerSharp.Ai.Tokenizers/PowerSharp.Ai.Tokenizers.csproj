@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Exact model tokenizers for token budgets in PowerSharp.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.Ai\PowerSharp.Ai.csproj" />
+  </ItemGroup>
+
+</Project>

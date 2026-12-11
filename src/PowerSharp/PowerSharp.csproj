@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Document model, PPTX, PPT and ODP readers and writers, editing operations and the agent interface core of PowerSharp.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
+    <ProjectReference Include="..\PowerSharp.Packaging\PowerSharp.Packaging.csproj" />
+  </ItemGroup>
+
+</Project>

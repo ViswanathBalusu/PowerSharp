@@ -1,0 +1,40 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PowerSharp.Agents.A2A/PowerSharp.Agents.A2A.csproj" />
+    <Project Path="src/PowerSharp.Agents.AgUi/PowerSharp.Agents.AgUi.csproj" />
+    <Project Path="src/PowerSharp.Agents/PowerSharp.Agents.csproj" />
+    <Project Path="src/PowerSharp.Ai.Tokenizers/PowerSharp.Ai.Tokenizers.csproj" />
+    <Project Path="src/PowerSharp.Ai/PowerSharp.Ai.csproj" />
+    <Project Path="src/PowerSharp.All/PowerSharp.All.csproj" />
+    <Project Path="src/PowerSharp.Cli/PowerSharp.Cli.csproj" />
+    <Project Path="src/PowerSharp.Conversion/PowerSharp.Conversion.csproj" />
+    <Project Path="src/PowerSharp.Export.Pdf/PowerSharp.Export.Pdf.csproj" />
+    <Project Path="src/PowerSharp.Export.Svg/PowerSharp.Export.Svg.csproj" />
+    <Project Path="src/PowerSharp.Export.Web/PowerSharp.Export.Web.csproj" />
+    <Project Path="src/PowerSharp.Export.Xps/PowerSharp.Export.Xps.csproj" />
+    <Project Path="src/PowerSharp.Generators/PowerSharp.Generators.csproj" />
+    <Project Path="src/PowerSharp.Graphics/PowerSharp.Graphics.csproj" />
+    <Project Path="src/PowerSharp.Imaging/PowerSharp.Imaging.csproj" />
+    <Project Path="src/PowerSharp.Import.Html/PowerSharp.Import.Html.csproj" />
+    <Project Path="src/PowerSharp.Import.Markdown/PowerSharp.Import.Markdown.csproj" />
+    <Project Path="src/PowerSharp.Import.Pdf/PowerSharp.Import.Pdf.csproj" />
+    <Project Path="src/PowerSharp.Mcp.Tool/PowerSharp.Mcp.Tool.csproj" />
+    <Project Path="src/PowerSharp.Mcp/PowerSharp.Mcp.csproj" />
+    <Project Path="src/PowerSharp.Migration.Analyzers/PowerSharp.Migration.Analyzers.csproj" />
+    <Project Path="src/PowerSharp.Packaging/PowerSharp.Packaging.csproj" />
+    <Project Path="src/PowerSharp.Primitives/PowerSharp.Primitives.csproj" />
+    <Project Path="src/PowerSharp.Provenance/PowerSharp.Provenance.csproj" />
+    <Project Path="src/PowerSharp.Rendering.Native/PowerSharp.Rendering.Native.csproj" />
+    <Project Path="src/PowerSharp.Rendering/PowerSharp.Rendering.csproj" />
+    <Project Path="src/PowerSharp.Text/PowerSharp.Text.csproj" />
+    <Project Path="src/PowerSharp/PowerSharp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PowerSharp.Eng.Tests/PowerSharp.Eng.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Tools.Tests/PowerSharp.Tools.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/PowerSharp.Eng/PowerSharp.Eng.csproj" />
+    <Project Path="tools/PowerSharp.SpecTool/PowerSharp.SpecTool.csproj" />
+  </Folder>
+</Solution>

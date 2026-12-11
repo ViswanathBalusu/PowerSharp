@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>HTML subset parser and HTML-to-text-frame conversion for PowerSharp.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp\PowerSharp.csproj" />
+  </ItemGroup>
+
+</Project>

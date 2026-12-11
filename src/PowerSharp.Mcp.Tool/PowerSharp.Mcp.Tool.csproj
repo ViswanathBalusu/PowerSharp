@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>The powersharp-mcp .NET tool, an MCP server for PowerSharp.</Description>
+    <OutputType>Exe</OutputType>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>powersharp-mcp</ToolCommandName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.Mcp\PowerSharp.Mcp.csproj" />
+  </ItemGroup>
+
+</Project>

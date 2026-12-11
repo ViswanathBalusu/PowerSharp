@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>PDF writer with PDF/A, PDF/UA and encryption for PowerSharp.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+    <ProjectReference Include="..\PowerSharp.Text\PowerSharp.Text.csproj" />
+    <ProjectReference Include="..\PowerSharp.Imaging\PowerSharp.Imaging.csproj" />
+  </ItemGroup>
+
+</Project>

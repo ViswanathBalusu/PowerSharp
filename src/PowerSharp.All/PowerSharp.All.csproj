@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Meta-package that references the PowerSharp library packages.</Description>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
+    <ProjectReference Include="..\PowerSharp.Graphics\PowerSharp.Graphics.csproj" />
+    <ProjectReference Include="..\PowerSharp.Packaging\PowerSharp.Packaging.csproj" />
+    <ProjectReference Include="..\PowerSharp.Text\PowerSharp.Text.csproj" />
+    <ProjectReference Include="..\PowerSharp.Imaging\PowerSharp.Imaging.csproj" />
+    <ProjectReference Include="..\PowerSharp\PowerSharp.csproj" />
+    <ProjectReference Include="..\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+    <ProjectReference Include="..\PowerSharp.Rendering.Native\PowerSharp.Rendering.Native.csproj" />
+    <ProjectReference Include="..\PowerSharp.Export.Pdf\PowerSharp.Export.Pdf.csproj" />
+    <ProjectReference Include="..\PowerSharp.Export.Xps\PowerSharp.Export.Xps.csproj" />
+    <ProjectReference Include="..\PowerSharp.Export.Svg\PowerSharp.Export.Svg.csproj" />
+    <ProjectReference Include="..\PowerSharp.Export.Web\PowerSharp.Export.Web.csproj" />
+    <ProjectReference Include="..\PowerSharp.Import.Pdf\PowerSharp.Import.Pdf.csproj" />
+    <ProjectReference Include="..\PowerSharp.Import.Html\PowerSharp.Import.Html.csproj" />
+    <ProjectReference Include="..\PowerSharp.Import.Markdown\PowerSharp.Import.Markdown.csproj" />
+    <ProjectReference Include="..\PowerSharp.Provenance\PowerSharp.Provenance.csproj" />
+    <ProjectReference Include="..\PowerSharp.Ai\PowerSharp.Ai.csproj" />
+    <ProjectReference Include="..\PowerSharp.Ai.Tokenizers\PowerSharp.Ai.Tokenizers.csproj" />
+    <ProjectReference Include="..\PowerSharp.Conversion\PowerSharp.Conversion.csproj" />
+    <ProjectReference Include="..\PowerSharp.Agents\PowerSharp.Agents.csproj" />
+  </ItemGroup>
+
+</Project>

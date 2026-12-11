@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Units, geometry, color, diagnostics, limits, blob store and other shared primitives of PowerSharp.</Description>
+  </PropertyGroup>
+
+</Project>

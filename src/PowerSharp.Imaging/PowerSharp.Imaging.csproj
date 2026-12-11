@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Raster codecs, metafile and SVG interpreters, image processing and color management of PowerSharp.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
+    <ProjectReference Include="..\PowerSharp.Graphics\PowerSharp.Graphics.csproj" />
+    <ProjectReference Include="..\PowerSharp.Text\PowerSharp.Text.csproj" />
+  </ItemGroup>
+
+</Project>

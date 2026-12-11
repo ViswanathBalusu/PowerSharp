@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Agent host for PowerSharp: workspaces, threads, runs, interactions and the deck agent loop.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.Ai\PowerSharp.Ai.csproj" />
+    <ProjectReference Include="..\PowerSharp.Conversion\PowerSharp.Conversion.csproj" />
+  </ItemGroup>
+
+</Project>

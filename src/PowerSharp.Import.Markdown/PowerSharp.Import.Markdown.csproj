@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>CommonMark and GFM parser and Markdown-to-deck conversion for PowerSharp.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp\PowerSharp.csproj" />
+  </ItemGroup>
+
+</Project>

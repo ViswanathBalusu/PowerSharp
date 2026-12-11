@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Font parsing, substitution, Unicode algorithms, OpenType shaping and paragraph layout of PowerSharp.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
+    <ProjectReference Include="..\PowerSharp.Graphics\PowerSharp.Graphics.csproj" />
+  </ItemGroup>
+
+</Project>

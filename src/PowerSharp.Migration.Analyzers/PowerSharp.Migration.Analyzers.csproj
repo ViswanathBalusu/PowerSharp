@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Roslyn analyzers and code fixes for code migrating from Aspose.Slides; build-time only.</Description>
+  </PropertyGroup>
+
+</Project>
