@@ -28,7 +28,8 @@ internal static class FontRepair
 
     /// <summary>
     /// Recognizes font data in a format that is not read (FR-LYT-028, FR-LYT-029): Type 1 (PFA and PFB), BDF and PCF bitmap fonts, Mac
-    /// resource-fork fonts (a resource fork or <c>.dfont</c>, and AppleSingle and AppleDouble files), WOFF, WOFF 2.0 and Embedded OpenType.
+    /// resource-fork fonts (a resource fork or <c>.dfont</c>, and AppleSingle and AppleDouble files) and WOFF. WOFF 2.0 data never gets
+    /// here: <c>FontFace.Load</c> decodes it first (<c>Woff2Decoder.DecodeIfWoff2</c>, FR-LYT-352).
     /// </summary>
     /// <param name="start">The first bytes of the data, up to <see cref="SignatureLength"/>.</param>
     /// <returns>A sentence that names the format and says that the data is skipped; <see langword="null"/> for any other data.</returns>
@@ -66,8 +67,6 @@ internal static class FontRepair
                     return "The data is a Mac resource fork (or a .dfont file); resource-fork fonts are not supported and it is skipped.";
                 case 0x774F4646:
                     return "The data is a WOFF font, which is not decoded yet; it is skipped.";
-                case 0x774F4632:
-                    return "The data is a WOFF 2.0 font, which is not decoded yet; it is skipped.";
                 case 0x00010000:
                 case 0x4F54544F:
                 case 0x74727565:
@@ -77,12 +76,7 @@ internal static class FontRepair
             }
         }
 
-        // An EOT header is little-endian and has the magic number 0x504C at offset 34.
-        if (start.Length >= SignatureLength && start[34] == 0x4C && start[35] == 0x50)
-        {
-            return "The data is an Embedded OpenType (EOT) font, which is not decoded yet; it is skipped.";
-        }
-
+        // Embedded OpenType (magic number 0x504C at offset 34) is decoded before this method sees the data (EotCodec.TryOpenSource).
         return null;
     }
 

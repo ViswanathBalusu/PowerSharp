@@ -1165,7 +1165,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.06.04 — EOT
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-LYT-354, FR-LYT-356, SR-LYT-014

@@ -93,7 +93,9 @@ public enum ColorGlyphFormats
 /// table is first read), unordered <c>loca</c> entries, a short <c>hmtx</c>, malformed <c>cmap</c> format 4 segments and undecodable
 /// name records. A face whose <c>head</c>, <c>maxp</c> or <c>cmap</c> is missing or broken, or that has neither outlines nor bitmaps,
 /// is skipped with PS1201 (chapter 12 section 6.1.1). Type 1, BDF, PCF and Mac resource-fork fonts are skipped with PS1201
-/// (FR-LYT-028); WOFF, WOFF 2.0 and EOT data are skipped with PS1201 until their decoders exist (FR-LYT-029).
+/// (FR-LYT-028); WOFF data is skipped with PS1201 until its decoder exists (FR-LYT-029). WOFF 2.0 data is decoded to the sfnt font or
+/// collection it holds (FR-LYT-352); WOFF 2.0 that is damaged or exceeds <c>Font.MaxDecompressedSize</c> is skipped with PS1201. Embedded OpenType (EOT) is
+/// decoded to the sfnt it holds (FR-LYT-354); EOT that is damaged, of an unknown version or compressed with MicroType Express is skipped with PS1201.
 /// </para>
 /// <para>
 /// The hinting and device tables (<c>gasp</c>, <c>hdmx</c>, <c>VDMX</c>, <c>cvt </c>, <c>fpgm</c>, <c>prep</c>, <c>DSIG</c>,
@@ -269,13 +271,15 @@ public sealed partial class FontFace : IFontFaceRef
 
     /// <summary>
     /// Loads the faces of font data: a single sfnt font (TrueType or CFF outlines) or every face of a TrueType or OpenType collection
-    /// (FR-LYT-001, FR-LYT-002). Faces that cannot be used are skipped with PS1201; faults that can be repaired are reported with PS1202.
+    /// (FR-LYT-001, FR-LYT-002), also when WOFF 2.0 wraps it (FR-LYT-352; the faces then read the decoded sfnt data, which is what
+    /// <see cref="Id"/> hashes and <see cref="GetFontProgram"/> returns). Faces that cannot be used are skipped with PS1201; faults that
+    /// can be repaired are reported with PS1202.
     /// </summary>
     /// <param name="data">The font data. It is used in place and must not change while the faces live.</param>
     /// <param name="options">The options, or <see langword="null"/> for <see cref="FontLoadOptions.Default"/>.</param>
     /// <returns>
     /// The usable faces in collection order; only the face of <see cref="FontLoadOptions.FaceIndex"/> when it is set. Empty when the data
-    /// is not a supported font (Type 1, BDF, PCF, resource fork, WOFF, WOFF 2.0, EOT or anything else), is damaged beyond repair, or does
+    /// is not a supported font (Type 1, BDF, PCF, resource fork, WOFF, undecodable WOFF 2.0 or EOT, or anything else), is damaged beyond repair, or does
     /// not have the requested face; PS1201 says why.
     /// </returns>
     /// <exception cref="DiagnosticAbortedException">The sink of <see cref="FontLoadOptions.Diagnostics"/> aborted the load.</exception>
@@ -520,6 +524,11 @@ public sealed partial class FontFace : IFontFaceRef
         bool collection;
         try
         {
+            // Embedded OpenType (EOT) is decoded to the sfnt it holds (FR-LYT-029, FR-LYT-354); the decoded font replaces the source.
+            source = Embedding.EotCodec.TryOpenSource(source, reporter) ?? source;
+
+            // WOFF 2.0 is decoded to the sfnt font or collection it holds (FR-LYT-029, FR-LYT-352); the decoded font replaces the source.
+            source = Embedding.Woff2Decoder.DecodeIfWoff2(source, reporter);
             int probe = (int)Math.Min(source.Length, FontRepair.SignatureLength);
             ReadOnlySpan<byte> start = source.TryRead(0, probe, out ReadOnlyMemory<byte> head) ? head.Span : default;
             if (FontRepair.DescribeUnsupportedFormat(start) is { } reason)

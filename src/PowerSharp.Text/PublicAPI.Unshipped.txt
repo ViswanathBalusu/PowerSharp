@@ -342,3 +342,60 @@ static PowerSharp.Text.Shaping.TextShaper.Shared.get -> PowerSharp.Text.Shaping.
 ~override PowerSharp.Text.Shaping.GlyphPosition.ToString() -> string
 ~override PowerSharp.Text.Shaping.ShapingRequest.Equals(object obj) -> bool
 ~override PowerSharp.Text.Shaping.ShapingRequest.ToString() -> string
+PowerSharp.Text.Embedding.EotAttributes
+PowerSharp.Text.Embedding.EotAttributes.Compressed = 4 -> PowerSharp.Text.Embedding.EotAttributes
+PowerSharp.Text.Embedding.EotAttributes.EmbedEudc = 32 -> PowerSharp.Text.Embedding.EotAttributes
+PowerSharp.Text.Embedding.EotAttributes.FailIfVariationSimulated = 16 -> PowerSharp.Text.Embedding.EotAttributes
+PowerSharp.Text.Embedding.EotAttributes.None = 0 -> PowerSharp.Text.Embedding.EotAttributes
+PowerSharp.Text.Embedding.EotAttributes.Subset = 1 -> PowerSharp.Text.Embedding.EotAttributes
+PowerSharp.Text.Embedding.EotAttributes.ValidationTests = 64 -> PowerSharp.Text.Embedding.EotAttributes
+PowerSharp.Text.Embedding.EotAttributes.WebObject = 128 -> PowerSharp.Text.Embedding.EotAttributes
+PowerSharp.Text.Embedding.EotAttributes.XorEncryptData = 268435456 -> PowerSharp.Text.Embedding.EotAttributes
+PowerSharp.Text.Embedding.EotCodec
+PowerSharp.Text.Embedding.EotEncodeOptions
+PowerSharp.Text.Embedding.EotEncodeOptions.<Clone>$() -> PowerSharp.Text.Embedding.EotEncodeOptions!
+PowerSharp.Text.Embedding.EotEncodeOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink?
+PowerSharp.Text.Embedding.EotEncodeOptions.Diagnostics.init -> void
+PowerSharp.Text.Embedding.EotEncodeOptions.EotEncodeOptions() -> void
+PowerSharp.Text.Embedding.EotEncodeOptions.Equals(PowerSharp.Text.Embedding.EotEncodeOptions? other) -> bool
+PowerSharp.Text.Embedding.EotEncodeOptions.IsSubset.get -> bool
+PowerSharp.Text.Embedding.EotEncodeOptions.IsSubset.init -> void
+PowerSharp.Text.Embedding.EotFont
+PowerSharp.Text.Embedding.EotFont.Charset.get -> byte
+PowerSharp.Text.Embedding.EotFont.CheckSumAdjustment.get -> uint
+PowerSharp.Text.Embedding.EotFont.CodePageRange1.get -> uint
+PowerSharp.Text.Embedding.EotFont.CodePageRange2.get -> uint
+PowerSharp.Text.Embedding.EotFont.EudcCodePage.get -> uint
+PowerSharp.Text.Embedding.EotFont.EudcFlags.get -> uint
+PowerSharp.Text.Embedding.EotFont.EudcFontData.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Text.Embedding.EotFont.FamilyName.get -> string!
+PowerSharp.Text.Embedding.EotFont.Flags.get -> PowerSharp.Text.Embedding.EotAttributes
+PowerSharp.Text.Embedding.EotFont.FontData.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Text.Embedding.EotFont.FsType.get -> ushort
+PowerSharp.Text.Embedding.EotFont.FullName.get -> string!
+PowerSharp.Text.Embedding.EotFont.IsCompressed.get -> bool
+PowerSharp.Text.Embedding.EotFont.IsItalic.get -> bool
+PowerSharp.Text.Embedding.EotFont.IsObfuscated.get -> bool
+PowerSharp.Text.Embedding.EotFont.IsSubset.get -> bool
+PowerSharp.Text.Embedding.EotFont.Panose.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Text.Embedding.EotFont.RootString.get -> string!
+PowerSharp.Text.Embedding.EotFont.RootStringCheckSum.get -> uint?
+PowerSharp.Text.Embedding.EotFont.StyleName.get -> string!
+PowerSharp.Text.Embedding.EotFont.UnicodeRange1.get -> uint
+PowerSharp.Text.Embedding.EotFont.UnicodeRange2.get -> uint
+PowerSharp.Text.Embedding.EotFont.UnicodeRange3.get -> uint
+PowerSharp.Text.Embedding.EotFont.UnicodeRange4.get -> uint
+PowerSharp.Text.Embedding.EotFont.Version.get -> uint
+PowerSharp.Text.Embedding.EotFont.VersionName.get -> string!
+PowerSharp.Text.Embedding.EotFont.Weight.get -> uint
+PowerSharp.Text.Embedding.Woff2Codec
+override PowerSharp.Text.Embedding.EotEncodeOptions.Equals(object? obj) -> bool
+override PowerSharp.Text.Embedding.EotEncodeOptions.GetHashCode() -> int
+override PowerSharp.Text.Embedding.EotEncodeOptions.ToString() -> string!
+static PowerSharp.Text.Embedding.EotCodec.Decode(System.ReadOnlySpan<byte> eot) -> PowerSharp.Text.Embedding.EotFont!
+static PowerSharp.Text.Embedding.EotCodec.Decode(System.ReadOnlySpan<byte> eot, PowerSharp.Primitives.Diagnostics.IDiagnosticsSink? diagnostics) -> PowerSharp.Text.Embedding.EotFont!
+static PowerSharp.Text.Embedding.EotCodec.Encode(System.ReadOnlySpan<byte> sfnt, PowerSharp.Text.Embedding.EotEncodeOptions? options = null) -> byte[]!
+static PowerSharp.Text.Embedding.EotEncodeOptions.Default.get -> PowerSharp.Text.Embedding.EotEncodeOptions!
+static PowerSharp.Text.Embedding.EotEncodeOptions.operator !=(PowerSharp.Text.Embedding.EotEncodeOptions? left, PowerSharp.Text.Embedding.EotEncodeOptions? right) -> bool
+static PowerSharp.Text.Embedding.EotEncodeOptions.operator ==(PowerSharp.Text.Embedding.EotEncodeOptions? left, PowerSharp.Text.Embedding.EotEncodeOptions? right) -> bool
+static PowerSharp.Text.Embedding.Woff2Codec.Decode(System.ReadOnlySpan<byte> woff2) -> byte[]!
