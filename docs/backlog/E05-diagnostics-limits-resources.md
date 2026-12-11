@@ -56,7 +56,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.01.03 — Diagnostics reporter pipeline
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: L
 - Depends on: T05.01.02
 - Spec: FR-DIA-040..046, FR-DIA-048, FR-DIA-049, FR-DIA-112
