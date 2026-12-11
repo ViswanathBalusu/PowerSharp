@@ -504,7 +504,6 @@ public sealed class JpegBaselineTests
     // ---- What the decoder refuses ----
 
     [TestMethod]
-    [DataRow(0xC2, 8)]
     [DataRow(0xC1, 12)]
     [DataRow(0xC9, 8)]
     [DataRow(0xC3, 8)]

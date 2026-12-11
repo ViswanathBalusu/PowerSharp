@@ -107,7 +107,10 @@ internal sealed class JpegDecodedFrame : IDisposable
 /// <see cref="ImageDecodeException"/> (PS1402).
 /// </para>
 /// <para>
-/// <b>Not decoded here</b> (PS1404): progressive frames (T14.03.03), arithmetic coding and 12-bit precision (FR-IMG-264), lossless and
+/// <b>Progressive frames</b> (SOF2) are handed to <see cref="JpegProgressiveDecoder"/> after the checks of the frame and its size.
+/// </para>
+/// <para>
+/// <b>Not decoded here</b> (PS1404): arithmetic coding and 12-bit precision (FR-IMG-264), lossless and
 /// hierarchical frames, and images above the pixel or dimension limits whose action is <c>Clamp</c>, which need DCT scaling to decode
 /// at a reduced size (FR-IMG-259).
 /// </para>
@@ -168,6 +171,11 @@ internal static class JpegScanDecoder
         if (size.IsReduced)
         {
             request.FailUnsupported(ImageFormat.Jpeg, "Decoding a JPEG image above the image limits at a reduced size needs DCT scaling, which this decoder does not do.");
+        }
+
+        if (frame.IsProgressive)
+        {
+            return JpegProgressiveDecoder.Decode(data, ref reader, request);
         }
 
         RasterImage[] planes = CreatePlanes(frame, request);
@@ -254,11 +262,6 @@ internal static class JpegScanDecoder
         if (frame.IsArithmetic)
         {
             request.FailUnsupported(ImageFormat.Jpeg, "Arithmetic-coded JPEG frames are not supported.");
-        }
-
-        if (frame.IsProgressive)
-        {
-            request.FailUnsupported(ImageFormat.Jpeg, "Progressive JPEG frames are not decoded by the sequential decoder.");
         }
 
         if (frame.Precision != 8)
@@ -470,12 +473,12 @@ internal static class JpegScanDecoder
     }
 
     // T.81 F.2.2.1 EXTEND: a value of `bits` bits whose first bit is 0 is negative.
-    private static int Extend(int value, int bits)
+    internal static int Extend(int value, int bits)
     {
         return bits == 0 || value >= 1 << (bits - 1) ? value : value - (1 << bits) + 1;
     }
 
-    private static void WriteBlock(RasterImage plane, int blockColumn, int blockRow, ReadOnlySpan<int> coefficients, Span<byte> samples, bool hasAc)
+    internal static void WriteBlock(RasterImage plane, int blockColumn, int blockRow, ReadOnlySpan<int> coefficients, Span<byte> samples, bool hasAc)
     {
         int x = blockColumn * BlockSize;
         int y = blockRow * BlockSize;
@@ -498,7 +501,7 @@ internal static class JpegScanDecoder
     }
 
     // The first damage of the decode, which PS1402 names.
-    private struct DamageNote
+    internal struct DamageNote
     {
         internal string? Reason { get; private set; }
 

@@ -407,7 +407,7 @@ internal sealed class TestBaselineEncoder
         }
     }
 
-    private static int Category(int value)
+    internal static int Category(int value)
     {
         int magnitude = Math.Abs(value);
         int bits = 0;
@@ -420,7 +420,7 @@ internal sealed class TestBaselineEncoder
         return bits;
     }
 
-    private static int Bits(int value, int size)
+    internal static int Bits(int value, int size)
     {
         return value >= 0 ? value : (value - 1) & ((1 << size) - 1);
     }
@@ -466,7 +466,7 @@ internal sealed class TestBaselineEncoder
 
     // Annex K.2: code lengths from the frequencies with a reserved symbol of frequency 1 (so that no code is all ones), limited to 16 bits
     // with the Adjust_BITS procedure of figure K.3, symbols ordered by code length.
-    private static (byte[] Counts, byte[] Symbols, Dictionary<int, (int Code, int Length)> Codes) BuildTable(long[] frequencies)
+    internal static (byte[] Counts, byte[] Symbols, Dictionary<int, (int Code, int Length)> Codes) BuildTable(long[] frequencies)
     {
         const int Reserved = 256;
         var nodes = new List<(long Frequency, List<int> Symbols)>();
@@ -545,7 +545,7 @@ internal sealed class TestBaselineEncoder
     }
 
     // Writes bits most significant first with byte stuffing; Flush pads with one bits (T.81 F.1.2.3).
-    private sealed class BitWriter(List<byte>? output)
+    internal sealed class BitWriter(List<byte>? output)
     {
         private int _buffer;
         private int _count;

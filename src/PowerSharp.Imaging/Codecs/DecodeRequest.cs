@@ -127,6 +127,19 @@ internal sealed class DecodeRequest : IDisposable
         return RasterImage.Create(size.Width, size.Height, format, _budget);
     }
 
+    /// <summary>
+    /// Rents a working buffer of the decode (coefficients, rows) from the buffer pool of its budget, charged to <c>MemoryBudgetBytes</c>
+    /// before the array is taken from the pool (FR-IMG-700, FR-DIA-163). The contents are undefined.
+    /// </summary>
+    /// <typeparam name="T">The element type.</typeparam>
+    /// <param name="length">The number of elements; zero or more.</param>
+    /// <returns>The buffer; dispose it to return it.</returns>
+    /// <exception cref="ResourceLimitExceededException">The buffer does not fit in the memory budget with the buffers rented already (PS0511).</exception>
+    internal RentedBuffer<T> RentBuffer<T>(int length)
+    {
+        return _budget.Buffers.Rent<T>(length);
+    }
+
     /// <summary>Reports PS1402 and throws an <see cref="ImageDecodeException"/> for data that cannot be decoded at all (FR-IMG-193).</summary>
     /// <param name="format">The format of the image.</param>
     /// <param name="reason">What is wrong, in one sentence; text of the file must be sanitized.</param>
