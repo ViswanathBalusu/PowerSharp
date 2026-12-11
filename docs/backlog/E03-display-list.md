@@ -1019,7 +1019,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.13.03 — Union property suite and synthetic-bold switch
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.13.02
 - Spec: FR-DLS-100, TR-DLS-003
