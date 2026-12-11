@@ -2550,7 +2550,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.37.07 — Private-key handling review
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Milestone: M6
 - Estimate: S
 - Depends on: T40.22.04
