@@ -1,0 +1,6 @@
+{
+  "format": "powersharp-conformance-scenes",
+  "version": 1,
+  "description": "The conformance-scene library of PowerSharp (spec 03, TR-DLS-002): named display lists in PSDL text form that every rasterizer, exporter and the native core read. Scenes are added by S03.12 and S03.14; see README.md.",
+  "scenes": []
+}

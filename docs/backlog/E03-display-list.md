@@ -907,7 +907,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.12.01 — Scene manifest and loader
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: TR-DLS-002
