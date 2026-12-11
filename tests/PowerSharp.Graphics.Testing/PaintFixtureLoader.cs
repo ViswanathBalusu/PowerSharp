@@ -239,6 +239,9 @@ public static class PaintFixtureLoader
                         Space(element, where),
                         Alpha(element, where),
                         Transform(element, where));
+                case "sweep":
+                    Keys(element, where + " paint", "kind", "center", "startAngle", "endAngle", "stops", "extend", "space", "alpha", "transform");
+                    return new SweepGradientPaint(Point(element, "center", where), Number(element, "startAngle", where), Number(element, "endAngle", where), Stops(element, where), Extend(element, where), Space(element, where), Alpha(element, where), Transform(element, where));
                 case "rect":
                     Keys(element, where + " paint", "kind", "focus", "bounds", "stops", "space", "alpha", "transform");
                     return new RectGradientPaint(Rectangle(element, "focus", where), Rectangle(element, "bounds", where), Stops(element, where), Space(element, where), Alpha(element, where), Transform(element, where));
@@ -262,7 +265,7 @@ public static class PaintFixtureLoader
                     image = Image(element, where);
                     return PatternPaint.FromImage(new ImageId(0), Rectangle(element, "tileRect", where), Transform(element, where));
                 default:
-                    throw Fail(where, "kind", $"\"{kind}\" is not solid, linear, radial, rect, shape, image or pattern");
+                    throw Fail(where, "kind", $"\"{kind}\" is not solid, linear, radial, sweep, rect, shape, image or pattern");
             }
         }
 

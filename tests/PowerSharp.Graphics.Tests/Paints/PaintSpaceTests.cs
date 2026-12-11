@@ -45,6 +45,7 @@ public sealed class PaintSpaceTests
         var box = new RectangleF(0f, 0f, 4f, 4f);
         yield return Linear(transform);
         yield return Radial(transform);
+        yield return new SweepGradientPaint(new PointF(1f, 1f), 0f, 3f, s_stops, transform: transform);
         yield return new RectGradientPaint(box, box, s_stops, transform: transform);
         yield return new ShapeGradientPaint(new PathId(0), box, s_stops, transform: transform);
         yield return PatternPaint.FromSubList(new SubListId(0), box, transform);
@@ -124,7 +125,7 @@ public sealed class PaintSpaceTests
             count++;
         }
 
-        Assert.AreEqual(7, count);
+        Assert.AreEqual(8, count);
         Assert.AreEqual(Matrix3x2.Identity, PaintSpace.TransformOf(Linear()));
     }
 

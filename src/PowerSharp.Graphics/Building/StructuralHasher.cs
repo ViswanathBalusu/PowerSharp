@@ -148,6 +148,12 @@ internal sealed class StructuralHasher
                 WriteSingle(radial.Radius);
                 WriteGradient(radial.Stops, (int)radial.Extend, radial.Space, radial.AlphaInterpolation, radial.Transform);
                 return true;
+            case SweepGradientPaint sweep:
+                WritePoint(sweep.Center);
+                WriteSingle(sweep.StartAngle);
+                WriteSingle(sweep.EndAngle);
+                WriteGradient(sweep.Stops, (int)sweep.Extend, sweep.Space, sweep.AlphaInterpolation, sweep.Transform);
+                return true;
             case RectGradientPaint rect:
                 WriteRectangle(rect.Focus);
                 WriteRectangle(rect.Bounds);

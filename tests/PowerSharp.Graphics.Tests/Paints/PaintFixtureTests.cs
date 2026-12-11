@@ -78,7 +78,7 @@ public sealed class PaintFixtureTests
     {
         IReadOnlyList<PaintFixtureCase> cases = s_cases.Value;
 
-        foreach (PaintKind kind in new[] { PaintKind.Solid, PaintKind.LinearGradient, PaintKind.RadialGradient, PaintKind.RectGradient, PaintKind.ShapeGradient, PaintKind.Pattern, PaintKind.Image })
+        foreach (PaintKind kind in new[] { PaintKind.Solid, PaintKind.LinearGradient, PaintKind.RadialGradient, PaintKind.SweepGradient, PaintKind.RectGradient, PaintKind.ShapeGradient, PaintKind.Pattern, PaintKind.Image })
         {
             PaintFixtureCase[] ofKind = cases.Where(c => c.Kind == kind).ToArray();
             Assert.IsGreaterThanOrEqualTo(3, ofKind.Length, $"{kind} needs at least 3 cases.");
@@ -91,14 +91,14 @@ public sealed class PaintFixtureTests
     }
 
     [TestMethod]
-    public void Fixtures_CoverEveryExtendModeOfLinearAndRadialGradients()
+    public void Fixtures_CoverEveryExtendModeOfLinearRadialAndSweepGradients()
     {
-        foreach (PaintKind kind in new[] { PaintKind.LinearGradient, PaintKind.RadialGradient })
+        foreach (PaintKind kind in new[] { PaintKind.LinearGradient, PaintKind.RadialGradient, PaintKind.SweepGradient })
         {
             var modes = new HashSet<ExtendMode>();
             foreach (PaintFixtureCase fixture in s_cases.Value.Where(c => c.Kind == kind))
             {
-                modes.Add(fixture.Paint is LinearGradientPaint linear ? linear.Extend : ((RadialGradientPaint)fixture.Paint).Extend);
+                modes.Add(fixture.Paint switch { LinearGradientPaint linear => linear.Extend, SweepGradientPaint sweep => sweep.Extend, _ => ((RadialGradientPaint)fixture.Paint).Extend });
             }
 
             CollectionAssert.AreEquivalent(new[] { ExtendMode.Pad, ExtendMode.Repeat, ExtendMode.Reflect }, modes.ToArray(), $"{kind}");

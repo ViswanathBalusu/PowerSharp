@@ -5,9 +5,9 @@ using System;
 namespace PowerSharp.Graphics.Paints;
 
 /// <summary>
-/// What a fill or stroke of the display list is painted with (spec 03 section 4.3, FR-DLS-030): one of the seven sealed
+/// What a fill or stroke of the display list is painted with (spec 03 section 4.3, FR-DLS-030): one of the eight sealed
 /// kinds <see cref="SolidPaint"/>, <see cref="LinearGradientPaint"/>, <see cref="RadialGradientPaint"/>,
-/// <see cref="RectGradientPaint"/>, <see cref="ShapeGradientPaint"/>, <see cref="PatternPaint"/> and <see cref="ImagePaint"/>.
+/// <see cref="SweepGradientPaint"/>, <see cref="RectGradientPaint"/>, <see cref="ShapeGradientPaint"/>, <see cref="PatternPaint"/> and <see cref="ImagePaint"/>.
 /// </summary>
 /// <remarks>
 /// <para>

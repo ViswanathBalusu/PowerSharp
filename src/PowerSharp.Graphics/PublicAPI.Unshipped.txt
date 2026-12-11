@@ -1637,3 +1637,18 @@ PowerSharp.Graphics.Layers.LayerParams.LayerParams(float opacity, PowerSharp.Gra
 const PowerSharp.Graphics.Layers.ColrCompositeModes.Count = 28 -> int
 static PowerSharp.Graphics.Layers.ColrCompositeModes.Map(int compositeMode) -> (PowerSharp.Graphics.Layers.BlendMode Blend, PowerSharp.Graphics.Layers.CompositeOperator Composite)
 static PowerSharp.Graphics.Layers.ColrCompositeModes.TryMap(int compositeMode, out PowerSharp.Graphics.Layers.BlendMode blend, out PowerSharp.Graphics.Layers.CompositeOperator composite) -> bool
+PowerSharp.Graphics.Paints.PaintKind.SweepGradient = 7 -> PowerSharp.Graphics.Paints.PaintKind
+PowerSharp.Graphics.Paints.SweepGradientPaint
+PowerSharp.Graphics.Paints.SweepGradientPaint.AlphaInterpolation.get -> PowerSharp.Graphics.Paints.AlphaInterpolation
+PowerSharp.Graphics.Paints.SweepGradientPaint.Center.get -> PowerSharp.Primitives.Geometry.PointF
+PowerSharp.Graphics.Paints.SweepGradientPaint.EndAngle.get -> float
+PowerSharp.Graphics.Paints.SweepGradientPaint.Extend.get -> PowerSharp.Graphics.Paints.ExtendMode
+PowerSharp.Graphics.Paints.SweepGradientPaint.Space.get -> PowerSharp.Graphics.Paints.GradientSpace
+PowerSharp.Graphics.Paints.SweepGradientPaint.StartAngle.get -> float
+PowerSharp.Graphics.Paints.SweepGradientPaint.Stops.get -> PowerSharp.Graphics.Paints.GradientStops!
+PowerSharp.Graphics.Paints.SweepGradientPaint.SweepGradientPaint(PowerSharp.Primitives.Geometry.PointF center, float startAngle, float endAngle, PowerSharp.Graphics.Paints.GradientStops! stops, PowerSharp.Graphics.Paints.ExtendMode extend = PowerSharp.Graphics.Paints.ExtendMode.Pad, PowerSharp.Graphics.Paints.GradientSpace space = PowerSharp.Graphics.Paints.GradientSpace.Srgb, PowerSharp.Graphics.Paints.AlphaInterpolation alphaInterpolation = PowerSharp.Graphics.Paints.AlphaInterpolation.Premultiplied, System.Numerics.Matrix3x2? transform = null) -> void
+PowerSharp.Graphics.Paints.SweepGradientPaint.Transform.get -> System.Numerics.Matrix3x2
+override PowerSharp.Graphics.Paints.SweepGradientPaint.Equals(PowerSharp.Graphics.Paints.Paint? other) -> bool
+override PowerSharp.Graphics.Paints.SweepGradientPaint.GetHashCode() -> int
+override PowerSharp.Graphics.Paints.SweepGradientPaint.Kind.get -> PowerSharp.Graphics.Paints.PaintKind
+override PowerSharp.Graphics.Paints.SweepGradientPaint.ToString() -> string!

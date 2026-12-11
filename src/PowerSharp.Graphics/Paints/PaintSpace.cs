@@ -44,6 +44,7 @@ public static class PaintSpace
             SolidPaint => Matrix3x2.Identity,
             LinearGradientPaint linear => linear.Transform,
             RadialGradientPaint radial => radial.Transform,
+            SweepGradientPaint sweep => sweep.Transform,
             RectGradientPaint rect => rect.Transform,
             ShapeGradientPaint shape => shape.Transform,
             PatternPaint pattern => pattern.Transform,

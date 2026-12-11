@@ -30,7 +30,7 @@ public sealed class PaintTypeTests
     private static readonly RectangleF s_otherRectangle = new(0f, 0f, 200f, 100f);
 
     private static readonly string[] s_kindNames =
-        ["ImagePaint", "LinearGradientPaint", "PatternPaint", "RadialGradientPaint", "RectGradientPaint", "ShapeGradientPaint", "SolidPaint"];
+        ["ImagePaint", "LinearGradientPaint", "PatternPaint", "RadialGradientPaint", "RectGradientPaint", "ShapeGradientPaint", "SolidPaint", "SweepGradientPaint"];
 
     private static readonly ImageTileMode[] s_tileModesInOrder =
         [ImageTileMode.None, ImageTileMode.Tile, ImageTileMode.FlipX, ImageTileMode.FlipY, ImageTileMode.FlipXY];
@@ -46,16 +46,17 @@ public sealed class PaintTypeTests
             new ShapeGradientPaint(new PathId(2), s_rectangle, s_stops),
             PatternPaint.FromSubList(new SubListId(1), s_rectangle),
             new ImagePaint(new ImageId(3)),
+            new SweepGradientPaint(new PointF(5f, 6f), 0.5f, 3f, s_stops),
         ];
     }
 
     [TestMethod]
-    public void PaintHasExactlySevenSealedKinds()
+    public void PaintHasExactlyEightSealedKinds()
     {
         Type[] kinds = typeof(Paint).Assembly.GetTypes().Where(static t => t.IsSubclassOf(typeof(Paint))).ToArray();
 
         Assert.IsTrue(typeof(Paint).IsAbstract);
-        Assert.HasCount(7, kinds);
+        Assert.HasCount(8, kinds);
         Assert.IsTrue(kinds.All(static t => t.IsSealed && t.IsPublic), "Every kind is a public sealed class.");
 
         string[] names = kinds.Select(static t => t.Name).Order(StringComparer.Ordinal).ToArray();
@@ -80,7 +81,7 @@ public sealed class PaintTypeTests
             new[]
             {
                 PaintKind.Solid, PaintKind.LinearGradient, PaintKind.RadialGradient, PaintKind.RectGradient,
-                PaintKind.ShapeGradient, PaintKind.Pattern, PaintKind.Image,
+                PaintKind.ShapeGradient, PaintKind.Pattern, PaintKind.Image, PaintKind.SweepGradient,
             },
             paints.Select(static p => p.Kind).ToArray());
         Assert.HasCount(Enum.GetValues<PaintKind>().Length, paints);

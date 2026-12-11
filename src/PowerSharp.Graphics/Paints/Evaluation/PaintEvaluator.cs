@@ -15,7 +15,7 @@ namespace PowerSharp.Graphics.Paints.Evaluation;
 /// <remarks>
 /// <para>
 /// This type handles <see cref="SolidPaint"/>, <see cref="LinearGradientPaint"/>, <see cref="RadialGradientPaint"/>,
-/// <see cref="RectGradientPaint"/> (<see cref="RectGradient"/>) and <see cref="ShapeGradientPaint"/> (<see cref="ShapeGradient"/>).
+/// <see cref="SweepGradientPaint"/> (<see cref="SweepShading"/>), <see cref="RectGradientPaint"/> (<see cref="RectGradient"/>) and <see cref="ShapeGradientPaint"/> (<see cref="ShapeGradient"/>).
 /// A shape gradient needs the path its <see cref="ShapeGradientPaint.Boundary"/> refers to, which the paint does not
 /// hold, so it is evaluated by <see cref="Evaluate(Paint, PointF, Path)"/>; the overload without the path raises
 /// <see cref="NotSupportedException"/> for it. <see cref="PatternPaint"/> and <see cref="ImagePaint"/> are evaluated by
@@ -90,6 +90,13 @@ internal static class PaintEvaluator
                 }
 
                 return RadialShading.Evaluate(radial, new GradientRamp(radial.Stops, radial.Space, radial.AlphaInterpolation), rx, ry);
+            case SweepGradientPaint sweep:
+                if (!TryToPaintSpace(sweep.Transform, pagePoint, out double wx, out double wy))
+                {
+                    return default;
+                }
+
+                return SweepShading.Evaluate(sweep, new GradientRamp(sweep.Stops, sweep.Space, sweep.AlphaInterpolation), wx, wy);
             case RectGradientPaint rect:
                 if (!TryToPaintSpace(rect.Transform, pagePoint, out double ax, out double ay))
                 {

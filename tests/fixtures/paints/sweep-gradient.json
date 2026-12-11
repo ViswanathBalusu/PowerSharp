@@ -1,0 +1,362 @@
+{
+  "format": "powersharp-paint-fixtures",
+  "version": 1,
+  "description": "Sweep gradients (spec 03 FR-DLS-038, OpenType 1.9.1 PaintSweepGradient): t = (theta - start) / (end - start) with theta the angle of the point about the center in [0, 2 pi), measured from the positive x axis toward the positive y axis of the paint space; the center takes theta = 0; extend modes; equal angles.",
+  "cases": [
+    {
+      "name": "full-turn-pad",
+      "description": "A full turn from 0 to 2 pi, black to white, center at the origin: t = theta / 2 pi with theta the angle of the point measured from the positive x axis toward the positive y axis (clockwise on the y-down page). The distance from the center does not matter; the center itself takes theta = 0.",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": 0, "endAngle": 6.2831855, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [10, 0], "expect": [0.0, 0.0, 0.0, 1.0], "note": "theta = 0 on the positive x axis" },
+        { "at": [0, 10], "expect": [0.2499999930431164, 0.2499999930431164, 0.2499999930431164, 1.0], "note": "positive y is clockwise on the y-down page: a quarter turn" },
+        { "at": [-10, 0], "expect": [0.4999999860862328, 0.4999999860862328, 0.4999999860862328, 1.0] },
+        { "at": [0, -10], "expect": [0.7499999791293492, 0.7499999791293492, 0.7499999791293492, 1.0] },
+        { "at": [7.0711, 7.0711], "expect": [0.1249999965215582, 0.1249999965215582, 0.1249999965215582, 1.0], "note": "an eighth of a turn: t = 0.125" },
+        { "at": [-7.0711, 7.0711], "expect": [0.3749999895646746, 0.3749999895646746, 0.3749999895646746, 1.0] },
+        { "at": [-7.0711, -7.0711], "expect": [0.624999982607791, 0.624999982607791, 0.624999982607791, 1.0] },
+        { "at": [7.0711, -7.0711], "expect": [0.8749999756509074, 0.8749999756509074, 0.8749999756509074, 1.0] },
+        { "at": [100, 0], "expect": [0.0, 0.0, 0.0, 1.0], "note": "distance from the center does not matter" },
+        { "at": [0.5, 0], "expect": [0.0, 0.0, 0.0, 1.0] },
+        { "at": [0, 0], "expect": [0.0, 0.0, 0.0, 1.0], "note": "the center takes theta = 0" },
+        { "at": [10, -0.0175], "expect": [0.9997214513129427, 0.9997214513129427, 0.9997214513129427, 1.0] },
+        { "at": [3, 4], "expect": [0.14758361354354507, 0.14758361354354507, 0.14758361354354507, 1.0], "note": "the point (3, 4) is at 53.13 degrees" },
+        { "at": [-3, 4], "expect": [0.3524163725426877, 0.3524163725426877, 0.3524163725426877, 1.0] },
+        { "at": [-3, -4], "expect": [0.6475835996297779, 0.6475835996297779, 0.6475835996297779, 1.0] },
+        { "at": [3, -4], "expect": [0.8524163586289205, 0.8524163586289205, 0.8524163586289205, 1.0] }
+      ]
+    },
+    {
+      "name": "three-stops-boundaries",
+      "description": "Angles 0 to 4 radians, stops at offsets 0, 0.25 (theta = 1) and 0.75 (theta = 3): colors at the stop boundaries, between them and in the pad regions on both sides (theta above 4 is the last stop color).",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": 0, "endAngle": 4, "stops": [{ "offset": 0, "color": [1, 0, 0, 1] }, { "offset": 0.25, "color": [0, 1, 0, 1] }, { "offset": 0.75, "color": [0, 0, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [10, 0], "expect": [1.0, 0.0, 0.0, 1.0] },
+        { "at": [5.40302, 8.41471], "expect": [0.0, 0.9999998620011248, 1.379988752159278e-07, 1.0], "note": "stop offset 0.25 (theta = 1)" },
+        { "at": [-4.16147, 9.09297], "expect": [0.0, 0.4999998375710628, 0.5000001624289372, 1.0] },
+        { "at": [-9.89992, 1.4112], "expect": [0.0, 3.008332338794162e-08, 0.9999999699166766, 1.0], "note": "stop offset 0.75 (theta = 3)" },
+        { "at": [8.77583, 4.79426], "expect": [0.49999981582188413, 0.5000001841781159, 0.0, 1.0] },
+        { "at": [-9.36457, -3.50783], "expect": [0.0, 0.0, 1.0, 1.0] },
+        { "at": [-6.53644, -7.56802], "expect": [0.0, 0.0, 1.0, 1.0], "note": "the end angle: t = 1" },
+        { "at": [2.83662, -9.58924], "expect": [0.0, 0.0, 1.0, 1.0], "note": "pad: beyond the end angle" },
+        { "at": [9.6017, -2.79415], "expect": [0.0, 0.0, 1.0, 1.0], "note": "pad: still the last stop just before the seam" }
+      ]
+    },
+    {
+      "name": "partial-range-pad",
+      "description": "Range 45 to 135 degrees (pi / 4 to 3 pi / 4), red to blue, pad: the first color before 45 degrees and the last after 135 degrees, whatever the side of the seam.",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": 0.7853982, "endAngle": 2.3561945, "stops": [{ "offset": 0, "color": [1, 0, 0, 1] }, { "offset": 1, "color": [0, 0, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [10, 0], "expect": [1.0, 0.0, 0.0, 1.0] },
+        { "at": [8.6603, 5], "expect": [1.0, 0.0, 0.0, 1.0] },
+        { "at": [7.0711, 7.0711], "expect": [1.0, 0.0, 0.0, 1.0] },
+        { "at": [5, 8.6603], "expect": [0.8333318744345664, 0.0, 0.1666681255654337, 1.0] },
+        { "at": [0, 10], "expect": [0.5000000088547876, 0.0, 0.49999999114521243, 1.0] },
+        { "at": [-5, 8.6603], "expect": [0.16666814327500867, 0.0, 0.8333318567249913, 1.0] },
+        { "at": [-7.0711, 7.0711], "expect": [3.7958074461386104e-09, 0.0, 0.9999999962041926, 1.0] },
+        { "at": [-9.3969, 3.4202], "expect": [0.0, 0.0, 1.0, 1.0] },
+        { "at": [-9.3969, -3.4202], "expect": [0.0, 0.0, 1.0, 1.0] },
+        { "at": [0, -10], "expect": [0.0, 0.0, 1.0, 1.0] },
+        { "at": [5, -8.6603], "expect": [0.0, 0.0, 1.0, 1.0] },
+        { "at": [8.6603, -5], "expect": [0.0, 0.0, 1.0, 1.0] }
+      ]
+    },
+    {
+      "name": "partial-range-repeat",
+      "description": "Range 45 to 135 degrees (pi / 4 to 3 pi / 4), red to blue, repeat: the ramp restarts every 90 degrees, so it spirals around the center; angles below the start repeat from the other end (t = theta - start over the range, theta in [0, 2 pi) only).",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": 0.7853982, "endAngle": 2.3561945, "stops": [{ "offset": 0, "color": [1, 0, 0, 1] }, { "offset": 1, "color": [0, 0, 1, 1] }], "extend": "repeat", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [10, 0], "expect": [0.5000000189727479, 0.0, 0.49999998102725207, 1.0] },
+        { "at": [8.6603, 5], "expect": [0.16666815339296903, 0.0, 0.833331846607031, 1.0] },
+        { "at": [7.0711, 7.0711], "expect": [1.3913767693551904e-08, 0.0, 0.9999999860862323, 1.0], "boundary": true, "note": "the start angle is the seam of the repeat mode; the float rounding of the angle decides the side" },
+        { "at": [5, 8.6603], "expect": [0.8333318744345664, 0.0, 0.1666681255654337, 1.0] },
+        { "at": [0, 10], "expect": [0.5000000088547876, 0.0, 0.49999999114521243, 1.0] },
+        { "at": [-5, 8.6603], "expect": [0.16666814327500867, 0.0, 0.8333318567249913, 1.0] },
+        { "at": [-7.0711, 7.0711], "expect": [3.7958074461386104e-09, 0.0, 0.9999999962041926, 1.0], "boundary": true, "note": "the end angle is the seam of the repeat mode; the float rounding of the angle decides the side" },
+        { "at": [-9.3969, 3.4202], "expect": [0.7222227108044468, 0.0, 0.2777772891955532, 1.0] },
+        { "at": [-9.3969, -3.4202], "expect": [0.27777728666920787, 0.0, 0.7222227133307921, 1.0] },
+        { "at": [0, -10], "expect": [0.4999999886188671, 0.0, 0.5000000113811329, 1.0] },
+        { "at": [5, -8.6603], "expect": [0.1666681230390883, 0.0, 0.8333318769609117, 1.0] },
+        { "at": [8.6603, -5], "expect": [0.8333318440806852, 0.0, 0.16666815591931483, 1.0] }
+      ]
+    },
+    {
+      "name": "partial-range-reflect",
+      "description": "Range 45 to 135 degrees (pi / 4 to 3 pi / 4), red to blue, reflect: the ramp runs back and forth with a period of 180 degrees.",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": 0.7853982, "endAngle": 2.3561945, "stops": [{ "offset": 0, "color": [1, 0, 0, 1] }, { "offset": 1, "color": [0, 0, 1, 1] }], "extend": "reflect", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [10, 0], "expect": [0.4999999810272522, 0.0, 0.5000000189727478, 1.0] },
+        { "at": [8.6603, 5], "expect": [0.833331846607031, 0.0, 0.16666815339296903, 1.0] },
+        { "at": [7.0711, 7.0711], "expect": [0.9999999860862323, 0.0, 1.3913767693551904e-08, 1.0] },
+        { "at": [5, 8.6603], "expect": [0.8333318744345664, 0.0, 0.1666681255654337, 1.0] },
+        { "at": [0, 10], "expect": [0.5000000088547876, 0.0, 0.49999999114521243, 1.0] },
+        { "at": [-5, 8.6603], "expect": [0.16666814327500867, 0.0, 0.8333318567249913, 1.0] },
+        { "at": [-7.0711, 7.0711], "expect": [3.7958074461386104e-09, 0.0, 0.9999999962041926, 1.0] },
+        { "at": [-9.3969, 3.4202], "expect": [0.2777772891955532, 0.0, 0.7222227108044468, 1.0] },
+        { "at": [-9.3969, -3.4202], "expect": [0.7222227133307921, 0.0, 0.27777728666920787, 1.0] },
+        { "at": [0, -10], "expect": [0.4999999886188671, 0.0, 0.5000000113811329, 1.0] },
+        { "at": [5, -8.6603], "expect": [0.1666681230390883, 0.0, 0.8333318769609117, 1.0] },
+        { "at": [8.6603, -5], "expect": [0.16666815591931483, 0.0, 0.8333318440806852, 1.0] }
+      ]
+    },
+    {
+      "name": "start-above-end",
+      "description": "Start angle 3 pi / 4 above the end angle pi / 4: the color line runs the other way (offset 0 at 135 degrees, offset 1 at 45 degrees); reflect shows both the direction and the extension.",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": 2.3561945, "endAngle": 0.7853982, "stops": [{ "offset": 0, "color": [1, 0, 0, 1] }, { "offset": 1, "color": [0, 0, 1, 1] }], "extend": "reflect", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [10, 0], "expect": [0.5000000189727478, 0.0, 0.4999999810272522, 1.0] },
+        { "at": [7.0711, 7.0711], "expect": [1.3913767693551904e-08, 0.0, 0.9999999860862323, 1.0] },
+        { "at": [5, 8.6603], "expect": [0.16666812556543364, 0.0, 0.8333318744345664, 1.0] },
+        { "at": [0, 10], "expect": [0.49999999114521243, 0.0, 0.5000000088547876, 1.0] },
+        { "at": [-5, 8.6603], "expect": [0.8333318567249912, 0.0, 0.16666814327500873, 1.0] },
+        { "at": [-7.0711, 7.0711], "expect": [0.9999999962041926, 0.0, 3.795807437203025e-09, 1.0] },
+        { "at": [-10, 0], "expect": [0.4999999987368273, 0.0, 0.5000000012631727, 1.0] },
+        { "at": [-3.4202, -9.3969], "expect": [0.2777772993135137, 0.0, 0.7222227006864863, 1.0] },
+        { "at": [7.0711, -7.0711], "expect": [0.9999999835598867, 0.0, 1.644011327073258e-08, 1.0] }
+      ]
+    },
+    {
+      "name": "range-below-zero",
+      "description": "Range -pi / 2 to pi / 2 (start below 0): OpenType draws one ray per angle in [0, 360) and no more, so theta = 270 degrees is t = 2 (pad: the last color) and not t = 0 as a wrap-around to -90 degrees would give.",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": -1.5707964, "endAngle": 1.5707964, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [10, 0], "expect": [0.5, 0.5, 0.5, 1.0], "note": "theta = 0: t = 0.5" },
+        { "at": [7.0711, 7.0711], "expect": [0.7499999930431164, 0.7499999930431164, 0.7499999930431164, 1.0] },
+        { "at": [0, 10], "expect": [0.9999999860862328, 0.9999999860862328, 0.9999999860862328, 1.0] },
+        { "at": [-7.0711, 7.0711], "expect": [1.0, 1.0, 1.0, 1.0] },
+        { "at": [-10, 0], "expect": [1.0, 1.0, 1.0, 1.0] },
+        { "at": [-7.0711, -7.0711], "expect": [1.0, 1.0, 1.0, 1.0] },
+        { "at": [0, -10], "expect": [1.0, 1.0, 1.0, 1.0], "note": "theta = 270 degrees: t = 2, clamped by pad" },
+        { "at": [7.0711, -7.0711], "expect": [1.0, 1.0, 1.0, 1.0] },
+        { "at": [9.8481, -1.7365], "expect": [1.0, 1.0, 1.0, 1.0] }
+      ]
+    },
+    {
+      "name": "range-below-zero-repeat",
+      "description": "Range -pi / 2 to pi / 2, repeat: theta = 270 degrees is t = 2, which repeats to 0, so the colors agree with the wrap-around here; theta = 200 degrees is t = 1.6111 and repeats to 0.6111.",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": -1.5707964, "endAngle": 1.5707964, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "repeat", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [9.8481, 1.7365], "expect": [0.5555560034509065, 0.5555560034509065, 0.5555560034509065, 1.0] },
+        { "at": [7.0711, 7.0711], "expect": [0.7499999930431164, 0.7499999930431164, 0.7499999930431164, 1.0] },
+        { "at": [1.7365, 9.8481], "expect": [0.9444439826353264, 0.9444439826353264, 0.9444439826353264, 1.0] },
+        { "at": [-7.0711, 7.0711], "expect": [0.24999997912934924, 0.24999997912934924, 0.24999997912934924, 1.0] },
+        { "at": [-9.3969, -3.4202], "expect": [0.6111113239901, 0.6111113239901, 0.6111113239901, 1.0] },
+        { "at": [-7.0711, -7.0711], "expect": [0.749999965215582, 0.749999965215582, 0.749999965215582, 1.0] },
+        { "at": [5, -8.6603], "expect": [0.16666588472436628, 0.16666588472436628, 0.16666588472436628, 1.0] },
+        { "at": [9.8481, -1.7365], "expect": [0.4444439408940246, 0.4444439408940246, 0.4444439408940246, 1.0] }
+      ]
+    },
+    {
+      "name": "range-above-full-turn",
+      "description": "Range pi to 3 pi (more than a full turn): only theta in [0, 2 pi) is drawn, so angles below 180 degrees are before the start (pad: the first color) and the ramp reaches t = 0.5 at 360 degrees.",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": 3.1415927, "endAngle": 9.424778, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [10, 0], "expect": [0.0, 0.0, 0.0, 1.0] },
+        { "at": [0, 10], "expect": [0.0, 0.0, 0.0, 1.0] },
+        { "at": [-9.9985, 0.1745], "expect": [0.0, 0.0, 0.0, 1.0] },
+        { "at": [-10, 0], "expect": [0.0, 0.0, 0.0, 1.0] },
+        { "at": [-7.0711, -7.0711], "expect": [0.1249999873509773, 0.1249999873509773, 0.1249999873509773, 1.0] },
+        { "at": [0, -10], "expect": [0.24999998861572234, 0.24999998861572234, 0.24999998861572234, 1.0] },
+        { "at": [9.9985, -0.1745], "expect": [0.4972226025874941, 0.4972226025874941, 0.4972226025874941, 1.0] }
+      ]
+    },
+    {
+      "name": "equal-angles-pad",
+      "description": "Equal start and end angles (3 radians), pad: the first stop color below the angle and the last stop color at and above it (OpenType leaves pad unspecified for equal angles; this is the limit of a vanishing range).",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": 3, "endAngle": 3, "stops": [{ "offset": 0, "color": [1, 0, 0, 1] }, { "offset": 1, "color": [0, 0, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [10, 0], "expect": [1.0, 0.0, 0.0, 1.0] },
+        { "at": [7.0711, 7.0711], "expect": [1.0, 0.0, 0.0, 1.0] },
+        { "at": [0, 10], "expect": [1.0, 0.0, 0.0, 1.0] },
+        { "at": [-9.8481, 1.7365], "expect": [1.0, 0.0, 0.0, 1.0], "note": "theta = 2.97 rad is below 3 rad" },
+        { "at": [-10, 0], "expect": [0.0, 0.0, 1.0, 1.0], "note": "theta = pi is above 3 rad" },
+        { "at": [0, -10], "expect": [0.0, 0.0, 1.0, 1.0] },
+        { "at": [0, 0], "expect": [1.0, 0.0, 0.0, 1.0] }
+      ]
+    },
+    {
+      "name": "equal-angles-repeat",
+      "description": "Equal start and end angles, repeat: nothing is drawn (OpenType 1.9.1, PaintSweepGradient).",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": 3, "endAngle": 3, "stops": [{ "offset": 0, "color": [1, 0, 0, 1] }, { "offset": 1, "color": [0, 0, 1, 1] }], "extend": "repeat", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [10, 0], "expect": [0.0, 0.0, 0.0, 0.0] },
+        { "at": [7.0711, 7.0711], "expect": [0.0, 0.0, 0.0, 0.0] },
+        { "at": [0, 10], "expect": [0.0, 0.0, 0.0, 0.0] },
+        { "at": [-9.8481, 1.7365], "expect": [0.0, 0.0, 0.0, 0.0], "note": "theta = 2.97 rad is below 3 rad" },
+        { "at": [-10, 0], "expect": [0.0, 0.0, 0.0, 0.0], "note": "theta = pi is above 3 rad" },
+        { "at": [0, -10], "expect": [0.0, 0.0, 0.0, 0.0] },
+        { "at": [0, 0], "expect": [0.0, 0.0, 0.0, 0.0] }
+      ]
+    },
+    {
+      "name": "equal-angles-reflect",
+      "description": "Equal start and end angles, reflect: nothing is drawn (OpenType 1.9.1, PaintSweepGradient).",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": 3, "endAngle": 3, "stops": [{ "offset": 0, "color": [1, 0, 0, 1] }, { "offset": 1, "color": [0, 0, 1, 1] }], "extend": "reflect", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [10, 0], "expect": [0.0, 0.0, 0.0, 0.0] },
+        { "at": [7.0711, 7.0711], "expect": [0.0, 0.0, 0.0, 0.0] },
+        { "at": [0, 10], "expect": [0.0, 0.0, 0.0, 0.0] },
+        { "at": [-9.8481, 1.7365], "expect": [0.0, 0.0, 0.0, 0.0], "note": "theta = 2.97 rad is below 3 rad" },
+        { "at": [-10, 0], "expect": [0.0, 0.0, 0.0, 0.0], "note": "theta = pi is above 3 rad" },
+        { "at": [0, -10], "expect": [0.0, 0.0, 0.0, 0.0] },
+        { "at": [0, 0], "expect": [0.0, 0.0, 0.0, 0.0] }
+      ]
+    },
+    {
+      "name": "off-origin-center",
+      "description": "Center (50, 40): the angle is measured about the center, black to white over a full turn; the center itself takes theta = 0 (t = 0).",
+      "paint": { "kind": "sweep", "center": [50, 40], "startAngle": 0, "endAngle": 6.2831855, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [60, 40], "expect": [0.0, 0.0, 0.0, 1.0] },
+        { "at": [50, 50], "expect": [0.2499999930431164, 0.2499999930431164, 0.2499999930431164, 1.0] },
+        { "at": [40, 40], "expect": [0.4999999860862328, 0.4999999860862328, 0.4999999860862328, 1.0] },
+        { "at": [50, 30], "expect": [0.7499999791293492, 0.7499999791293492, 0.7499999791293492, 1.0] },
+        { "at": [50, 40], "expect": [0.0, 0.0, 0.0, 1.0], "note": "the center takes theta = 0" },
+        { "at": [58, 46], "expect": [0.10241637949957132, 0.10241637949957132, 0.10241637949957132, 1.0] },
+        { "at": [0, 0], "expect": [0.607388339359241, 0.607388339359241, 0.607388339359241, 1.0] },
+        { "at": [150, 40], "expect": [0.0, 0.0, 0.0, 1.0] }
+      ]
+    },
+    {
+      "name": "hard-stop-at-zero",
+      "description": "Two stops at offset 0 and one at offset 1 over a full turn: at theta = 0 exactly the later stop of the pair wins (blue); just past the positive x axis the ramp goes from blue to green.",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": 0, "endAngle": 6.2831855, "stops": [{ "offset": 0, "color": [1, 0, 0, 1] }, { "offset": 0, "color": [0, 0, 1, 1] }, { "offset": 1, "color": [0, 1, 0, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [10, 0], "expect": [0.0, 0.0, 1.0, 1.0], "boundary": true, "note": "on the positive x axis the later stop at offset 0 wins" },
+        { "at": [10, 0.5], "expect": [0.0, 0.007951125406827965, 0.992048874593172, 1.0] },
+        { "at": [0, 10], "expect": [0.0, 0.2499999930431164, 0.7500000069568836, 1.0] },
+        { "at": [-10, 0], "expect": [0.0, 0.4999999860862328, 0.5000000139137672, 1.0] },
+        { "at": [0, -10], "expect": [0.0, 0.7499999791293492, 0.25000002087065076, 1.0] },
+        { "at": [10, -0.0175], "expect": [0.0, 0.9997214513129427, 0.00027854868705734503, 1.0] }
+      ]
+    },
+    {
+      "name": "translucent-premultiplied",
+      "description": "Three stops with alpha (0.5, 1, 0.25) over a full turn, srgb, premultiplied alpha interpolation.",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": 0, "endAngle": 6.2831855, "stops": [{ "offset": 0, "color": [1, 0, 0, 0.5] }, { "offset": 0.5, "color": [0, 1, 0, 1] }, { "offset": 1, "color": [0, 0, 1, 0.25] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [10, 0], "expect": [1.0, 0.0, 0.0, 0.5] },
+        { "at": [8.6603, 5], "expect": [0.7142868019286878, 0.2857131980713122, 0.0, 0.5833329632328341] },
+        { "at": [0, 10], "expect": [0.3333333457011265, 0.6666666542988734, 0.0, 0.7499999930431165] },
+        { "at": [-8.6603, 5], "expect": [0.09090866701760754, 0.9090913329823924, 0.0, 0.9166670228533987] },
+        { "at": [-10, 0], "expect": [1.3913767387544463e-08, 0.9999999860862326, 0.0, 0.9999999860862328] },
+        { "at": [-5, -8.6603], "expect": [0.0, 0.8888885784621402, 0.11111142153785977, 0.7499994761552276] },
+        { "at": [5, -8.6603], "expect": [0.0, 0.6666674486080496, 0.3333325513919503, 0.5000005864567252] },
+        { "at": [9.8481, -1.7365], "expect": [0.0, 0.19047767029591628, 0.8095223297040837, 0.29166704432948154] }
+      ]
+    },
+    {
+      "name": "translucent-straight",
+      "description": "Three stops with alpha (0.5, 1, 0.25) over a full turn, srgb, straight alpha interpolation.",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": 0, "endAngle": 6.2831855, "stops": [{ "offset": 0, "color": [1, 0, 0, 0.5] }, { "offset": 0.5, "color": [0, 1, 0, 1] }, { "offset": 1, "color": [0, 0, 1, 0.25] }], "extend": "pad", "space": "srgb", "alpha": "straight" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [10, 0], "expect": [1.0, 0.0, 0.0, 0.5] },
+        { "at": [8.6603, 5], "expect": [0.8333340735343318, 0.1666659264656682, 0.0, 0.5833329632328341] },
+        { "at": [0, 10], "expect": [0.5000000139137672, 0.4999999860862328, 0.0, 0.7499999930431165] },
+        { "at": [-8.6603, 5], "expect": [0.16666595429320252, 0.8333340457067975, 0.0, 0.9166670228533987] },
+        { "at": [-10, 0], "expect": [2.7827534387903086e-08, 0.9999999721724656, 0.0, 0.9999999860862328] },
+        { "at": [-5, -8.6603], "expect": [0.0, 0.66666596820697, 0.33333403179303, 0.7499994761552276] },
+        { "at": [5, -8.6603], "expect": [0.0, 0.3333341152756335, 0.6666658847243665, 0.5000005864567252] },
+        { "at": [9.8481, -1.7365], "expect": [0.0, 0.055556059105975386, 0.9444439408940246, 0.29166704432948154] }
+      ]
+    },
+    {
+      "name": "linear-light",
+      "description": "Black to white over a full turn interpolated in linear light: the colour at t is the sRGB encoding of t decoded as linear light (t = 0.5 gives 0.7353569830524495).",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": 0, "endAngle": 6.2831855, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "linear-srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-5,
+      "samples": [
+        { "at": [10, 0], "expect": [0.0, 0.0, 0.0, 1.0] },
+        { "at": [7.0711, 7.0711], "expect": [0.38857285390319307, 0.38857285390319307, 0.38857285390319307, 1.0] },
+        { "at": [0, 10], "expect": [0.5370987236179241, 0.5370987236179241, 0.5370987236179241, 1.0] },
+        { "at": [-10, 0], "expect": [0.7353569738884135, 0.7353569738884135, 0.7353569738884135, 1.0] },
+        { "at": [0, -10], "expect": [0.88082501023959, 0.88082501023959, 0.88082501023959, 1.0] },
+        { "at": [7.0711, -7.0711], "expect": [0.9429048729221274, 0.9429048729221274, 0.9429048729221274, 1.0] }
+      ]
+    },
+    {
+      "name": "transform-translate",
+      "description": "A paint transform that translates by (30, 20): the sweep center (0, 0) of paint space is at (30, 20) in the space of the command.",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": 0, "endAngle": 6.2831855, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied", "transform": [1, 0, 0, 1, 30, 20] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [40, 20], "expect": [0.0, 0.0, 0.0, 1.0] },
+        { "at": [30, 30], "expect": [0.2499999930431164, 0.2499999930431164, 0.2499999930431164, 1.0] },
+        { "at": [20, 20], "expect": [0.4999999860862328, 0.4999999860862328, 0.4999999860862328, 1.0] },
+        { "at": [30, 10], "expect": [0.7499999791293492, 0.7499999791293492, 0.7499999791293492, 1.0] },
+        { "at": [30, 20], "expect": [0.0, 0.0, 0.0, 1.0], "note": "the center takes theta = 0" },
+        { "at": [0, 0], "expect": [0.5935835043875335, 0.5935835043875335, 0.5935835043875335, 1.0] }
+      ]
+    },
+    {
+      "name": "transform-non-uniform-scale",
+      "description": "A paint transform that scales x by 2 and y by 1: a sample is mapped back into paint space first, so equal angles in the command space are not equal angles in paint space (the point (10, 10) is (5, 10) in paint space: theta = 63.43 degrees, not 45).",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": 0, "endAngle": 6.2831855, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied", "transform": [2, 0, 0, 1, 0, 0] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [10, 0], "expect": [0.0, 0.0, 0.0, 1.0] },
+        { "at": [0, 10], "expect": [0.2499999930431164, 0.2499999930431164, 0.2499999930431164, 1.0] },
+        { "at": [-10, 0], "expect": [0.4999999860862328, 0.4999999860862328, 0.4999999860862328, 1.0] },
+        { "at": [0, -10], "expect": [0.7499999791293492, 0.7499999791293492, 0.7499999791293492, 1.0] },
+        { "at": [10, 10], "expect": [0.17620818627134385, 0.17620818627134385, 0.17620818627134385, 1.0], "note": "paint-space point (5, 10)" },
+        { "at": [-10, 10], "expect": [0.3237917998148889, 0.3237917998148889, 0.3237917998148889, 1.0] },
+        { "at": [-10, -10], "expect": [0.6762081723575767, 0.6762081723575767, 0.6762081723575767, 1.0] },
+        { "at": [10, -10], "expect": [0.8237917859011218, 0.8237917859011218, 0.8237917859011218, 1.0] },
+        { "at": [20, 5], "expect": [0.07379180677177254, 0.07379180677177254, 0.07379180677177254, 1.0] }
+      ]
+    },
+    {
+      "name": "transform-rotate-quarter",
+      "description": "A paint transform that rotates by 90 degrees (the row-vector matrix [0, 1, -1, 0, 0, 0] maps (1, 0) to (0, 1)): the sample (0, 10) is the paint-space point (10, 0), theta = 0.",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": 0, "endAngle": 6.2831855, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied", "transform": [0, 1, -1, 0, 0, 0] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 10], "expect": [0.0, 0.0, 0.0, 1.0] },
+        { "at": [-10, 0], "expect": [0.2499999930431164, 0.2499999930431164, 0.2499999930431164, 1.0] },
+        { "at": [0, -10], "expect": [0.4999999860862328, 0.4999999860862328, 0.4999999860862328, 1.0] },
+        { "at": [10, 0], "expect": [0.7499999791293492, 0.7499999791293492, 0.7499999791293492, 1.0] },
+        { "at": [7, 7], "expect": [0.8749999756509074, 0.8749999756509074, 0.8749999756509074, 1.0] }
+      ]
+    },
+    {
+      "name": "transform-singular",
+      "description": "A paint transform that cannot be inverted draws nothing (FR-DLS-037): every sample is transparent black.",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": 0, "endAngle": 6.2831855, "stops": [{ "offset": 0, "color": [0, 0, 0, 1] }, { "offset": 1, "color": [1, 1, 1, 1] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied", "transform": [1, 0, 2, 0, 0, 0] },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [0, 0], "expect": [0.0, 0.0, 0.0, 0.0] },
+        { "at": [10, 0], "expect": [0.0, 0.0, 0.0, 0.0] },
+        { "at": [0, 10], "expect": [0.0, 0.0, 0.0, 0.0] },
+        { "at": [-5, 5], "expect": [0.0, 0.0, 0.0, 0.0] }
+      ]
+    },
+    {
+      "name": "single-stop",
+      "description": "One stop is a gradient with one stop: its color everywhere, the center included.",
+      "paint": { "kind": "sweep", "center": [0, 0], "startAngle": 0, "endAngle": 6.2831855, "stops": [{ "offset": 0.3, "color": [0.2, 0.4, 0.6, 0.8] }], "extend": "pad", "space": "srgb", "alpha": "premultiplied" },
+      "tolerance": 1e-6,
+      "samples": [
+        { "at": [10, 0], "expect": [0.20000000298023224, 0.4000000059604645, 0.6000000238418579, 0.800000011920929] },
+        { "at": [0, 10], "expect": [0.20000000298023224, 0.4000000059604645, 0.6000000238418579, 0.800000011920929] },
+        { "at": [-10, 0], "expect": [0.20000000298023224, 0.4000000059604645, 0.6000000238418579, 0.800000011920929] },
+        { "at": [0, 0], "expect": [0.20000000298023224, 0.4000000059604645, 0.6000000238418579, 0.800000011920929] }
+      ]
+    }
+  ]
+}

@@ -31,4 +31,7 @@ public enum PaintKind
 
     /// <summary>An image that is placed or tiled: <see cref="ImagePaint"/>.</summary>
     Image = 6,
+
+    /// <summary>A gradient that sweeps around a center by angle: <see cref="SweepGradientPaint"/>.</summary>
+    SweepGradient = 7,
 }
