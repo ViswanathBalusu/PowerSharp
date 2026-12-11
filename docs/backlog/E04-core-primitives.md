@@ -398,7 +398,7 @@
 
 #### T04.05.05 — Coordinates and universal measures
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T04.05.02, T04.01.02
 - Spec: FR-CORE-250..254, SR-CORE-040, SR-CORE-045
@@ -408,7 +408,7 @@
 
 #### T04.05.06 — Angles and percentages
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T04.05.02, T04.01.04, T04.01.05
 - Spec: FR-CORE-260, FR-CORE-261, FR-CORE-270..273, SR-CORE-041
