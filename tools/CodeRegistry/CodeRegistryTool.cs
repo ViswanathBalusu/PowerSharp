@@ -115,6 +115,17 @@ internal static class CodeRegistryTool
             output.WriteLine("CodeRegistry: validate: " + note);
         }
 
+        const int WarningsShown = 5;
+        foreach (string warning in result.Warnings.Take(WarningsShown))
+        {
+            output.WriteLine("CodeRegistry: validate: warning: " + warning);
+        }
+
+        if (result.Warnings.Count > WarningsShown)
+        {
+            output.WriteLine("CodeRegistry: validate: warning: " + (result.Warnings.Count - WarningsShown).ToString(System.Globalization.CultureInfo.InvariantCulture) + " more warnings are not shown (" + result.Warnings.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + " in all).");
+        }
+
         if (result.Findings.Count == 0)
         {
             output.WriteLine("CodeRegistry: validate: passed.");

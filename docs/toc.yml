@@ -1,0 +1,6 @@
+# Navigation of the documentation site (spec 02 FR-PLT-074; the generator is pending decision D-020, docfx is the default).
+# Every href is relative to this folder. Tests/PowerSharp.Tools.Tests/DocsCatalogLinkTests.cs checks that each href exists.
+- name: Reference
+  items:
+    - name: Diagnostic code catalog
+      href: reference/codes.md

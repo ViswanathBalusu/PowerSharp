@@ -6,6 +6,43 @@ PowerSharp.CreateOptions.IdSeed.get -> System.Guid?
 PowerSharp.CreateOptions.IdSeed.init -> void
 PowerSharp.CreateOptions.TimeProvider.get -> System.TimeProvider!
 PowerSharp.CreateOptions.TimeProvider.init -> void
+PowerSharp.Diagnostics.CodeCatalog
+PowerSharp.Diagnostics.CodeInfo
+PowerSharp.Diagnostics.CodeInfo.<Clone>$() -> PowerSharp.Diagnostics.CodeInfo!
+PowerSharp.Diagnostics.CodeInfo.Category.get -> PowerSharp.Primitives.Diagnostics.DiagnosticCategory?
+PowerSharp.Diagnostics.CodeInfo.Category.init -> void
+PowerSharp.Diagnostics.CodeInfo.Chapter.get -> int
+PowerSharp.Diagnostics.CodeInfo.Chapter.init -> void
+PowerSharp.Diagnostics.CodeInfo.Code.get -> PowerSharp.Primitives.Diagnostics.DiagnosticCode
+PowerSharp.Diagnostics.CodeInfo.Code.init -> void
+PowerSharp.Diagnostics.CodeInfo.CodeInfo(PowerSharp.Primitives.Diagnostics.DiagnosticCode Code, string! Name, PowerSharp.Primitives.Diagnostics.DiagnosticCodeKind Kind, int Chapter, PowerSharp.Primitives.Diagnostics.DiagnosticSeverity? Severity, PowerSharp.Primitives.Diagnostics.DiagnosticCategory? Category, string! MessageTemplate, string! Remediation, bool IsRetired, string! HelpUrl) -> void
+PowerSharp.Diagnostics.CodeInfo.Deconstruct(out PowerSharp.Primitives.Diagnostics.DiagnosticCode Code, out string! Name, out PowerSharp.Primitives.Diagnostics.DiagnosticCodeKind Kind, out int Chapter, out PowerSharp.Primitives.Diagnostics.DiagnosticSeverity? Severity, out PowerSharp.Primitives.Diagnostics.DiagnosticCategory? Category, out string! MessageTemplate, out string! Remediation, out bool IsRetired, out string! HelpUrl) -> void
+PowerSharp.Diagnostics.CodeInfo.Equals(PowerSharp.Diagnostics.CodeInfo? other) -> bool
+PowerSharp.Diagnostics.CodeInfo.HelpUrl.get -> string!
+PowerSharp.Diagnostics.CodeInfo.HelpUrl.init -> void
+PowerSharp.Diagnostics.CodeInfo.IsRetired.get -> bool
+PowerSharp.Diagnostics.CodeInfo.IsRetired.init -> void
+PowerSharp.Diagnostics.CodeInfo.Kind.get -> PowerSharp.Primitives.Diagnostics.DiagnosticCodeKind
+PowerSharp.Diagnostics.CodeInfo.Kind.init -> void
+PowerSharp.Diagnostics.CodeInfo.MessageTemplate.get -> string!
+PowerSharp.Diagnostics.CodeInfo.MessageTemplate.init -> void
+PowerSharp.Diagnostics.CodeInfo.Name.get -> string!
+PowerSharp.Diagnostics.CodeInfo.Name.init -> void
+PowerSharp.Diagnostics.CodeInfo.Remediation.get -> string!
+PowerSharp.Diagnostics.CodeInfo.Remediation.init -> void
+PowerSharp.Diagnostics.CodeInfo.Severity.get -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity?
+PowerSharp.Diagnostics.CodeInfo.Severity.init -> void
+PowerSharp.Diagnostics.Sarif.DiagnosticSarifMapper
+PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions
+PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions.<Clone>$() -> PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions!
+PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions.DiagnosticSarifOptions() -> void
+PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions.Equals(PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions? other) -> bool
+PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions.InformationUri.get -> string?
+PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions.InformationUri.init -> void
+PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions.SourcePath.get -> string?
+PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions.SourcePath.init -> void
+PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions.ToolVersion.get -> string?
+PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions.ToolVersion.init -> void
 PowerSharp.DocumentFormat
 PowerSharp.DocumentFormat.Fodp = 14 -> PowerSharp.DocumentFormat
 PowerSharp.DocumentFormat.Odp = 12 -> PowerSharp.DocumentFormat
@@ -564,6 +601,7 @@ PowerSharp.Vba.VbaWriteOptions.PreserveSignaturesWhenUnchanged.init -> void
 PowerSharp.Vba.VbaWriteOptions.Validate() -> void
 PowerSharp.Vba.VbaWriteOptions.VbaWriteOptions() -> void
 abstract PowerSharp.SlideBase.Kind.get -> PowerSharp.PageKind
+const PowerSharp.Diagnostics.Sarif.DiagnosticSarifMapper.ToolName = "PowerSharp" -> string!
 const PowerSharp.PreservedMceContext.FallbackChoice = -1 -> int
 const PowerSharp.PreservedMceContext.NoChoice = -2 -> int
 override PowerSharp.CreateOptions.<Clone>$() -> PowerSharp.CreateOptions!
@@ -571,6 +609,12 @@ override PowerSharp.CreateOptions.Equals(object? obj) -> bool
 override PowerSharp.CreateOptions.GetHashCode() -> int
 override PowerSharp.CreateOptions.ToString() -> string!
 override PowerSharp.CreateOptions.Validate() -> void
+override PowerSharp.Diagnostics.CodeInfo.Equals(object? obj) -> bool
+override PowerSharp.Diagnostics.CodeInfo.GetHashCode() -> int
+override PowerSharp.Diagnostics.CodeInfo.ToString() -> string!
+override PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions.Equals(object? obj) -> bool
+override PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions.GetHashCode() -> int
+override PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions.ToString() -> string!
 override PowerSharp.EffectiveExplanation.ToString() -> string!
 override PowerSharp.EffectiveExplanationStep.GetHashCode() -> int
 override PowerSharp.EffectiveExplanationStep.ToString() -> string!
@@ -636,6 +680,15 @@ override sealed PowerSharp.LoadOptions.Equals(PowerSharp.Primitives.OptionsBase?
 override sealed PowerSharp.SaveOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 static PowerSharp.CreateOptions.operator !=(PowerSharp.CreateOptions? left, PowerSharp.CreateOptions? right) -> bool
 static PowerSharp.CreateOptions.operator ==(PowerSharp.CreateOptions? left, PowerSharp.CreateOptions? right) -> bool
+static PowerSharp.Diagnostics.CodeCatalog.All.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Diagnostics.CodeInfo!>!
+static PowerSharp.Diagnostics.CodeCatalog.PowerSharpVersion.get -> string!
+static PowerSharp.Diagnostics.CodeCatalog.TryGet(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, out PowerSharp.Diagnostics.CodeInfo? info) -> bool
+static PowerSharp.Diagnostics.CodeInfo.operator !=(PowerSharp.Diagnostics.CodeInfo? left, PowerSharp.Diagnostics.CodeInfo? right) -> bool
+static PowerSharp.Diagnostics.CodeInfo.operator ==(PowerSharp.Diagnostics.CodeInfo? left, PowerSharp.Diagnostics.CodeInfo? right) -> bool
+static PowerSharp.Diagnostics.Sarif.DiagnosticSarifMapper.ToJson(System.Collections.Generic.IEnumerable<PowerSharp.Primitives.Diagnostics.Diagnostic!>! diagnostics, PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions? options = null) -> string!
+static PowerSharp.Diagnostics.Sarif.DiagnosticSarifMapper.Write(System.Collections.Generic.IEnumerable<PowerSharp.Primitives.Diagnostics.Diagnostic!>! diagnostics, System.IO.Stream! output, PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions? options = null) -> void
+static PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions.operator !=(PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions? left, PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions? right) -> bool
+static PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions.operator ==(PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions? left, PowerSharp.Diagnostics.Sarif.DiagnosticSarifOptions? right) -> bool
 static PowerSharp.EffectiveExplanationStep.operator !=(PowerSharp.EffectiveExplanationStep left, PowerSharp.EffectiveExplanationStep right) -> bool
 static PowerSharp.EffectiveExplanationStep.operator ==(PowerSharp.EffectiveExplanationStep left, PowerSharp.EffectiveExplanationStep right) -> bool
 static PowerSharp.EffectiveValue<T>.operator !=(PowerSharp.EffectiveValue<T> left, PowerSharp.EffectiveValue<T> right) -> bool

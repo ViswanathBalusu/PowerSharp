@@ -5,6 +5,11 @@
     <RootNamespace>PowerSharp.Tests</RootNamespace>
   </PropertyGroup>
 
+  <!-- The JSON Schema subset validator of the registry tests; the repository allows no JSON Schema library (spec 02 section 2). Used for the SARIF output (T05.09.03). -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Primitives.Tests\Diagnostics\MiniJsonSchema.cs" Link="Diagnostics\MiniJsonSchema.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />

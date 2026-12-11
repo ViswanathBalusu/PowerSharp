@@ -32,6 +32,10 @@
 // src that use an unregistered code or descriptor, and raise sites that pass other arguments than the placeholders of the message template.
 // It also scans every docs/spec/*.md file for PS, PSA and PSL codes (T05.01.08, FR-DIA-090) and fails for each code that is not registered,
 // is registered twice, or is registered for another chapter than the one whose block holds it; SpecScan.cs describes what it allows.
+// It also checks the remediation text (T05.09.04, FR-DIA-088): an active PSA or PSL code whose remediation, trimmed, is shorter than 40
+// characters is a finding, and an active PS code without remediation is a warning (warnings are listed and do not fail the run). While the
+// text of the seed registry is still being written (due by milestone M2), eng/diagnostics/remediation-debt.json lists the PSA and PSL codes
+// that are exempt; an entry that is no longer needed is a warning, so the list only shrinks, and a code that is not listed fails.
 // --previous <path> is the registry as it is on the main branch; CI writes it with `git show origin/main:eng/diagnostics/registry.json`
 // (the tool itself starts no process). Without it the removed-code rule is skipped and says so. The header of Validate.cs describes what
 // the raise-site rules recognise.

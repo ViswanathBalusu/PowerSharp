@@ -1,0 +1,414 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "$comment": "A reduced copy of the OASIS SARIF 2.1.0 JSON schema (errata 01). The repository allows no downloads at build time, so this file keeps the definitions that the SARIF output of diagnostics uses (spec 05 SR-DIA-005, TR-DIA-013): sarifLog, run, tool, toolComponent, reportingDescriptor, multiformatMessageString, reportingConfiguration, result, message, location, physicalLocation, artifactLocation, region and propertyBag. For each of them the required members, the types, the enumerations, the minimums and additionalProperties: false are those of the standard; members that PowerSharp never writes are left out, so a log that uses one fails here until the official file replaces this one. The tests read the file through MiniJsonSchema, which supports every keyword used below.",
+  "title": "Static Analysis Results Format (SARIF) Version 2.1.0 JSON Schema (subset)",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri"
+    },
+    "version": {
+      "enum": [
+        "2.1.0"
+      ]
+    },
+    "runs": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "$ref": "#/definitions/run"
+      }
+    },
+    "properties": {
+      "$ref": "#/definitions/propertyBag"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "runs"
+  ],
+  "definitions": {
+    "artifactLocation": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "uriBaseId": {
+          "type": "string"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": -1
+        },
+        "description": {
+          "$ref": "#/definitions/message"
+        },
+        "properties": {
+          "$ref": "#/definitions/propertyBag"
+        }
+      },
+      "additionalProperties": false
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": -1
+        },
+        "physicalLocation": {
+          "$ref": "#/definitions/physicalLocation"
+        },
+        "message": {
+          "$ref": "#/definitions/message"
+        },
+        "properties": {
+          "$ref": "#/definitions/propertyBag"
+        }
+      },
+      "additionalProperties": false
+    },
+    "message": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "markdown": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "arguments": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string"
+          }
+        },
+        "properties": {
+          "$ref": "#/definitions/propertyBag"
+        }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "text"
+          ]
+        },
+        {
+          "required": [
+            "id"
+          ]
+        }
+      ]
+    },
+    "multiformatMessageString": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "markdown": {
+          "type": "string"
+        },
+        "properties": {
+          "$ref": "#/definitions/propertyBag"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "physicalLocation": {
+      "type": "object",
+      "properties": {
+        "artifactLocation": {
+          "$ref": "#/definitions/artifactLocation"
+        },
+        "region": {
+          "$ref": "#/definitions/region"
+        },
+        "contextRegion": {
+          "$ref": "#/definitions/region"
+        },
+        "properties": {
+          "$ref": "#/definitions/propertyBag"
+        }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "artifactLocation"
+          ]
+        }
+      ]
+    },
+    "propertyBag": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "region": {
+      "type": "object",
+      "properties": {
+        "startLine": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "startColumn": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endLine": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endColumn": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "charOffset": {
+          "type": "integer",
+          "minimum": -1
+        },
+        "charLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "byteOffset": {
+          "type": "integer",
+          "minimum": -1
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "message": {
+          "$ref": "#/definitions/message"
+        },
+        "sourceLanguage": {
+          "type": "string"
+        },
+        "properties": {
+          "$ref": "#/definitions/propertyBag"
+        }
+      },
+      "additionalProperties": false
+    },
+    "reportingConfiguration": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "level": {
+          "enum": [
+            "none",
+            "note",
+            "warning",
+            "error"
+          ],
+          "default": "warning"
+        },
+        "rank": {
+          "type": "number",
+          "default": -1.0,
+          "minimum": -1.0,
+          "maximum": 100.0
+        },
+        "properties": {
+          "$ref": "#/definitions/propertyBag"
+        }
+      },
+      "additionalProperties": false
+    },
+    "reportingDescriptor": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "shortDescription": {
+          "$ref": "#/definitions/multiformatMessageString"
+        },
+        "fullDescription": {
+          "$ref": "#/definitions/multiformatMessageString"
+        },
+        "defaultConfiguration": {
+          "$ref": "#/definitions/reportingConfiguration"
+        },
+        "helpUri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "help": {
+          "$ref": "#/definitions/multiformatMessageString"
+        },
+        "properties": {
+          "$ref": "#/definitions/propertyBag"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "type": "string"
+        },
+        "ruleIndex": {
+          "type": "integer",
+          "default": -1,
+          "minimum": -1
+        },
+        "kind": {
+          "enum": [
+            "notApplicable",
+            "pass",
+            "fail",
+            "review",
+            "open",
+            "informational"
+          ],
+          "default": "fail"
+        },
+        "level": {
+          "enum": [
+            "none",
+            "note",
+            "warning",
+            "error"
+          ],
+          "default": "warning"
+        },
+        "message": {
+          "$ref": "#/definitions/message"
+        },
+        "locations": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/definitions/location"
+          }
+        },
+        "occurrenceCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rank": {
+          "type": "number",
+          "default": -1.0,
+          "minimum": -1.0,
+          "maximum": 100.0
+        },
+        "properties": {
+          "$ref": "#/definitions/propertyBag"
+        }
+      },
+      "required": [
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "run": {
+      "type": "object",
+      "properties": {
+        "tool": {
+          "$ref": "#/definitions/tool"
+        },
+        "results": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/definitions/result"
+          }
+        },
+        "columnKind": {
+          "enum": [
+            "utf16CodeUnits",
+            "unicodeCodePoints"
+          ]
+        },
+        "properties": {
+          "$ref": "#/definitions/propertyBag"
+        }
+      },
+      "required": [
+        "tool"
+      ],
+      "additionalProperties": false
+    },
+    "tool": {
+      "type": "object",
+      "properties": {
+        "driver": {
+          "$ref": "#/definitions/toolComponent"
+        },
+        "properties": {
+          "$ref": "#/definitions/propertyBag"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "driver"
+      ]
+    },
+    "toolComponent": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "fullName": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "semanticVersion": {
+          "type": "string"
+        },
+        "informationUri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "shortDescription": {
+          "$ref": "#/definitions/multiformatMessageString"
+        },
+        "fullDescription": {
+          "$ref": "#/definitions/multiformatMessageString"
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/definitions/reportingDescriptor"
+          }
+        },
+        "properties": {
+          "$ref": "#/definitions/propertyBag"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

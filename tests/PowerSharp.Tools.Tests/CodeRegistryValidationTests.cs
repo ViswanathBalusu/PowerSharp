@@ -26,8 +26,8 @@ public sealed class CodeRegistryValidationTests
             {"code": "PS0501", "name": "PerCodeCapReached", "kind": "diagnostic", "chapter": 5, "severity": "warning", "category": "Limits", "message": "{count} more diagnostics with the code {code} were left out.", "remediation": "Raise MaxPerCode.", "status": "active", "since": "1.0.0", "requirements": ["FR-DIA-043"]},
             {"code": "PS0502", "name": "TotalCapReached", "kind": "diagnostic", "chapter": 5, "severity": "warning", "category": "Limits", "message": "The cap of {cap} diagnostics was reached.", "remediation": "Raise MaxTotal.", "status": "active", "since": "1.0.0", "requirements": []},
             {"code": "PS0503", "name": "SinkFailed", "kind": "diagnostic", "chapter": 5, "severity": "error", "category": "KnownIssue", "message": "The sink threw.", "remediation": "Fix the sink.", "status": "retired", "since": "1.0.0", "retiredIn": "1.1.0", "requirements": []},
-            {"code": "PSA3801", "name": "ElementNotFound", "kind": "operationError", "chapter": 38, "message": "No element has the reference {ref}.", "remediation": "Use a reference from the last DeckView.", "status": "active", "since": "1.0.0", "requirements": []},
-            {"code": "PSL3801", "name": "UnreadableTitle", "kind": "lintRule", "chapter": 38, "severity": "warning", "message": "The title of slide {slide} cannot be read.", "remediation": "Give the slide a title.", "status": "active", "since": "1.0.0", "requirements": []}
+            {"code": "PSA3801", "name": "ElementNotFound", "kind": "operationError", "chapter": 38, "message": "No element has the reference {ref}.", "remediation": "Use a reference from the last DeckView, or read the deck again to get the current references.", "status": "active", "since": "1.0.0", "requirements": []},
+            {"code": "PSL3801", "name": "UnreadableTitle", "kind": "lintRule", "chapter": 38, "severity": "warning", "message": "The title of slide {slide} cannot be read.", "remediation": "Give the slide a title in its title placeholder, or turn the lint rule off for this deck.", "status": "active", "since": "1.0.0", "requirements": []}
           ]
         }
         """;
@@ -463,6 +463,159 @@ public sealed class CodeRegistryValidationTests
 
         Assert.AreEqual(1, result.ExitCode);
         StringAssert.Contains(result.Error, "[registry] eng/diagnostics/registry.json does not exist.");
+    }
+
+    [TestMethod]
+    [DataRow("\"remediation\": \"Use a reference from the last DeckView, or read the deck again to get the current references.\"", "\"remediation\": \"\"", "PSA3801 ElementNotFound has no remediation text")]
+    [DataRow("\"remediation\": \"Use a reference from the last DeckView, or read the deck again to get the current references.\"", "\"remediation\": \"   \"", "PSA3801 ElementNotFound has no remediation text")]
+    [DataRow("\"remediation\": \"Use a reference from the last DeckView, or read the deck again to get the current references.\"", "\"remediation\": \"Use a reference from the last DeckView.\"", "PSA3801 ElementNotFound has only 39 characters of remediation text")]
+    [DataRow("\"remediation\": \"Use a reference from the last DeckView, or read the deck again to get the current references.\"", "\"remediation\": \"  Use a reference from the last DeckView.  \"", "only 39 characters")]
+    [DataRow("\"remediation\": \"Give the slide a title in its title placeholder, or turn the lint rule off for this deck.\"", "\"remediation\": \"Add a title.\"", "PSL3801 UnreadableTitle has only 12 characters of remediation text")]
+    [DataRow("\"remediation\": \"Give the slide a title in its title placeholder, or turn the lint rule off for this deck.\"", "\"remediation\": \"\"", "PSL3801 UnreadableTitle has no remediation text")]
+    public void Validate_ActivePsaOrPslWithShortRemediation_FailsTheGate(string find, string replace, string expected)
+    {
+        using var tree = ValidationTree.Create();
+        tree.SetRegistry(Mutate(BaseRegistry, find, replace));
+        Assert.AreEqual(0, tree.Generate().ExitCode);
+
+        CliOutput result = tree.Validate();
+
+        Assert.AreEqual(1, result.ExitCode, result.Output);
+        StringAssert.Contains(result.Error, "[remediation] ");
+        StringAssert.Contains(result.Error, expected);
+        StringAssert.Contains(result.Error, "at least 40 characters");
+    }
+
+    [TestMethod]
+    public void Validate_RemediationOfExactlyFortyCharacters_Passes()
+    {
+        const string Forty = "Read the deck again and rebuild the plan";
+        Assert.AreEqual(40, Forty.Length);
+        using var tree = ValidationTree.Create();
+        tree.SetRegistry(Mutate(BaseRegistry, "Use a reference from the last DeckView, or read the deck again to get the current references.", "  " + Forty + "  "));
+        Assert.AreEqual(0, tree.Generate().ExitCode);
+
+        CliOutput result = tree.Validate();
+
+        Assert.AreEqual(0, result.ExitCode, result.Error);
+        StringAssert.Contains(result.Output, "validate: passed.");
+    }
+
+    [TestMethod]
+    public void Validate_RetiredPsaWithoutRemediation_IsNotGated()
+    {
+        using var tree = ValidationTree.Create();
+        tree.SetRegistry(Mutate(
+            BaseRegistry,
+            "\"remediation\": \"Use a reference from the last DeckView, or read the deck again to get the current references.\", \"status\": \"active\", \"since\": \"1.0.0\"",
+            "\"remediation\": \"\", \"status\": \"retired\", \"since\": \"1.0.0\", \"retiredIn\": \"1.1.0\""));
+        Assert.AreEqual(0, tree.Generate().ExitCode);
+
+        CliOutput result = tree.Validate();
+
+        Assert.AreEqual(0, result.ExitCode, result.Error);
+    }
+
+    [TestMethod]
+    public void Validate_PsWithoutRemediation_WarnsAndPasses()
+    {
+        using var tree = ValidationTree.Create();
+        tree.SetRegistry(Mutate(BaseRegistry, "\"remediation\": \"Raise MaxTotal.\"", "\"remediation\": \"\""));
+        Assert.AreEqual(0, tree.Generate().ExitCode);
+
+        CliOutput result = tree.Validate();
+
+        Assert.AreEqual(0, result.ExitCode, result.Error);
+        StringAssert.Contains(result.Output, "warning: PS0502 TotalCapReached has no remediation text");
+        StringAssert.Contains(result.Output, "validate: passed.");
+        StringAssert.Contains(result.Output, "1 active PS codes have no remediation text");
+        Assert.IsFalse(result.Output.Contains("warning: PS0501", StringComparison.Ordinal), "A PS code with remediation text is not a warning.");
+        Assert.IsFalse(result.Output.Contains("warning: PS0503", StringComparison.Ordinal), "A retired code is not a warning.");
+    }
+
+    [TestMethod]
+    public void Validate_ManyWarnings_AreSummarizedAfterTheFirstFive()
+    {
+        using var tree = ValidationTree.Create();
+        var extra = new StringBuilder();
+        for (int number = 10; number < 17; number++)
+        {
+            extra.Append("    {\"code\": \"PS05").Append(number).Append("\", \"name\": \"Extra").Append(number).Append("\", \"kind\": \"diagnostic\", \"chapter\": 5, \"severity\": \"info\", \"category\": \"Limits\", \"message\": \"Extra.\", \"remediation\": \"\", \"status\": \"active\", \"since\": \"1.0.0\", \"requirements\": []},\n");
+        }
+
+        tree.SetRegistry(Mutate(BaseRegistry, "\"codes\": [\n", "\"codes\": [\n" + extra));
+        Assert.AreEqual(0, tree.Generate().ExitCode);
+
+        CliOutput result = tree.Validate();
+
+        Assert.AreEqual(0, result.ExitCode, result.Error);
+        Assert.AreEqual(5, result.Output.Split('\n').Count(line => line.Contains("validate: warning: PS05", StringComparison.Ordinal) && line.Contains("has no remediation text", StringComparison.Ordinal)));
+        StringAssert.Contains(result.Output, "validate: warning: 2 more warnings are not shown (7 in all).");
+    }
+
+    [TestMethod]
+    public void Validate_DebtList_ExemptsListedCodesOnly()
+    {
+        using var tree = ValidationTree.Create();
+        tree.SetRegistry(Mutate(Mutate(BaseRegistry, "Use a reference from the last DeckView, or read the deck again to get the current references.", "Short."), "Give the slide a title in its title placeholder, or turn the lint rule off for this deck.", "Short."));
+        Assert.AreEqual(0, tree.Generate().ExitCode);
+        tree.Write("eng/diagnostics/remediation-debt.json", "{\"schemaVersion\": 1, \"codes\": [\"PSA3801\"]}\n");
+
+        CliOutput result = tree.Validate();
+
+        Assert.AreEqual(1, result.ExitCode, result.Output);
+        StringAssert.Contains(result.Error, "[remediation] PSL3801 UnreadableTitle has only 6 characters");
+        Assert.IsFalse(result.Error.Contains("PSA3801", StringComparison.Ordinal), "A listed code is exempt:\n" + result.Error);
+        StringAssert.Contains(result.Output, "Remediation: 1 active PSA and PSL codes are still on the debt list");
+
+        tree.Write("eng/diagnostics/remediation-debt.json", "{\"schemaVersion\": 1, \"codes\": [\"PSA3801\", \"PSL3801\"]}\n");
+        CliOutput exempt = tree.Validate();
+
+        Assert.AreEqual(0, exempt.ExitCode, exempt.Error);
+        StringAssert.Contains(exempt.Output, "Remediation: 2 active PSA and PSL codes are still on the debt list");
+    }
+
+    [TestMethod]
+    public void Validate_StaleDebtEntries_WarnSoTheListOnlyShrinks()
+    {
+        using var tree = ValidationTree.Create();
+        tree.Write("eng/diagnostics/remediation-debt.json", "{\"schemaVersion\": 1, \"codes\": [\"PSA3801\", \"PS0501\", \"PSA3899\", \"PS0503\"]}\n");
+
+        CliOutput result = tree.Validate();
+
+        Assert.AreEqual(0, result.ExitCode, result.Error);
+        StringAssert.Contains(result.Output, "warning: PSA3801 now has remediation text and is still listed in eng/diagnostics/remediation-debt.json");
+        StringAssert.Contains(result.Output, "warning: PS0501 is listed in eng/diagnostics/remediation-debt.json but is not an active PSA or PSL code");
+        StringAssert.Contains(result.Output, "warning: PSA3899 is listed in eng/diagnostics/remediation-debt.json but is not an active PSA or PSL code");
+        StringAssert.Contains(result.Output, "warning: PS0503 is listed in eng/diagnostics/remediation-debt.json but is not an active PSA or PSL code");
+    }
+
+    [TestMethod]
+    [DataRow("{ \"codes\": [", "is not valid JSON")]
+    [DataRow("[\"PSA3801\"]", "must be an object with a codes array")]
+    [DataRow("{\"codes\": \"PSA3801\"}", "must be an object with a codes array")]
+    [DataRow("{\"codes\": [\"PSA3801\", 7, \"nope\"]}", "holds an entry that is not a code: 7")]
+    public void Validate_MalformedDebtList_Fails(string text, string expected)
+    {
+        using var tree = ValidationTree.Create();
+        tree.Write("eng/diagnostics/remediation-debt.json", text + "\n");
+
+        CliOutput result = tree.Validate();
+
+        Assert.AreEqual(1, result.ExitCode, result.Output);
+        StringAssert.Contains(result.Error, "[registry] eng/diagnostics/remediation-debt.json");
+        StringAssert.Contains(result.Error, expected);
+    }
+
+    [TestMethod]
+    public void RemediationDebtList_Committed_IsSortedAndHasNoDuplicates()
+    {
+        string path = Path.Combine(RepositoryRoot(), "eng", "diagnostics", "remediation-debt.json");
+        using var debt = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path, Encoding.UTF8));
+        string[] listed = [.. debt.RootElement.GetProperty("codes").EnumerateArray().Select(e => e.GetString()!)];
+
+        CollectionAssert.AreEqual(listed.Order(StringComparer.Ordinal).ToArray(), listed, "The debt list is kept in ordinal order.");
+        Assert.AreEqual(listed.Length, listed.Distinct(StringComparer.Ordinal).Count(), "The debt list repeats a code.");
     }
 
     [TestMethod]

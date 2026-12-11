@@ -30,7 +30,6 @@ internal static class MetadataScans
         ("System.Net.Security", Network),
         ("System.Net.Http.Json", Network),
         ("System.Reflection.Emit", CodeGeneration),
-        ("System.CodeDom.Compiler", CodeGeneration),
         ("System.Drawing", Platform),
         ("System.Management.Automation", Script),
         ("Microsoft.PowerShell", Script),
@@ -72,6 +71,11 @@ internal static class MetadataScans
         ("Microsoft.Win32.Registry", Platform),
         ("Microsoft.Win32.RegistryKey", Platform),
         ("Microsoft.CSharp.CSharpCodeProvider", CodeGeneration),
+        // System.CodeDom.Compiler is banned by type, not as a namespace: source generators (System.Text.Json and others) mark their output
+        // with GeneratedCodeAttribute from that namespace, which is compile-time code and harmless.
+        ("System.CodeDom.Compiler.CodeDomProvider", CodeGeneration),
+        ("System.CodeDom.Compiler.ICodeCompiler", CodeGeneration),
+        ("System.CodeDom.Compiler.CompilerParameters", CodeGeneration),
         ("System.Runtime.InteropServices.ComImportAttribute", Platform),
         ("System.Runtime.InteropServices.Marshalling.GeneratedComInterfaceAttribute", Platform),
         ("System.Xml.Xsl.XslCompiledTransform", Script),

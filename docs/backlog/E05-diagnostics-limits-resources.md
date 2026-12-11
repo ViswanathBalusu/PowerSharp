@@ -555,11 +555,11 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.08.01 — Package skeleton and dependency approval
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.01.02
 - Spec: IR-DIA-004
-- Files: docs/decisions.md, docs/spec/adr/0010-logging-bridge.md, src/PowerSharp.Extensions.Logging/PowerSharp.Extensions.Logging.csproj
+- Files: docs/decisions.md, docs/spec/adr/0011-logging-bridge.md, src/PowerSharp.Extensions.Logging/PowerSharp.Extensions.Logging.csproj
 - Done when: D-007 is decided; when approved, an ADR adds `Microsoft.Extensions.Logging.Abstractions` to the allow-list for this package only and the project exists with the dependency audit updated.
 - Tests: The dependency-audit test (TR-PLT-001) passes with the new package.
 
@@ -598,7 +598,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.09.01 — Human catalog in the documentation site
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.01.05
 - Spec: FR-DIA-084
@@ -608,7 +608,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.09.02 — Agent catalog and CodeCatalog API
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.01.05
 - Spec: FR-DIA-085, FR-DIA-089, SR-DIA-004
@@ -618,7 +618,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.09.03 — SARIF mapping of diagnostics
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T05.01.02
 - Spec: SR-DIA-005, TR-DIA-013
@@ -628,7 +628,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.09.04 — Remediation completeness gate
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.01.06
 - Spec: FR-DIA-088

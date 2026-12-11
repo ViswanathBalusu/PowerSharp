@@ -22,6 +22,9 @@ internal sealed class ValidationResult
     /// <summary>Gets the findings in a deterministic order. The registry is valid when there are none.</summary>
     public List<ValidationFinding> Findings { get; } = [];
 
+    /// <summary>Gets what is not wrong enough to fail the run, such as a PS code without remediation; a run with only warnings passes.</summary>
+    public List<string> Warnings { get; } = [];
+
     /// <summary>Gets what was checked and what could not be checked, for the report of a run that passes too.</summary>
     public List<string> Notes { get; } = [];
 }
@@ -37,8 +40,12 @@ internal sealed class ValidationResult
 /// <item><description>the generated files are what <c>generate</c> would write (<see cref="Stale"/>);</description></item>
 /// <item><description>the code tables of <c>docs/spec/*.md</c> agree with the registry in code, owning chapter, name and severity (<see cref="SpecTable"/>);</description></item>
 /// <item><description>every code that any chapter of <c>docs/spec</c> mentions is registered once and for the chapter whose block holds it (FR-DIA-090; <see cref="SpecScan"/>);</description></item>
-/// <item><description>the sources under <c>src</c> raise only registered codes, and pass exactly the placeholders of the template (<see cref="UnregisteredRaise"/>, <see cref="RaiseArguments"/>).</description></item>
+/// <item><description>the sources under <c>src</c> raise only registered codes, and pass exactly the placeholders of the template (<see cref="UnregisteredRaise"/>, <see cref="RaiseArguments"/>);</description></item>
+/// <item><description>every active PSA and PSL code has remediation text of at least <see cref="MinimumRemediationLength"/> characters, and an active PS code without remediation is a warning (FR-DIA-088, T05.09.04; <see cref="Remediation"/>).</description></item>
 /// </list>
+/// The remediation rule has a ratchet for the seed registry, whose text is written by milestone M2: the codes that are listed in
+/// <c>eng/diagnostics/remediation-debt.json</c> are counted and not reported, a code that is not listed and falls short is a finding, and an entry
+/// that is no longer needed is a warning, so that the list only shrinks. A repository without that file has no exemptions.
 /// The raise-site rules read the sources with a small C# tokenizer, not a compiler, and know two kinds of raise site. A string
 /// literal that is exactly a code (<c>"PS0411"</c>) is a use of that code. A <c>DiagnosticDescriptors.Name</c> expression that is an
 /// argument of a call is a raise site; the call's arguments are checked when they name their values, as the pairs
@@ -61,6 +68,13 @@ internal static class RegistryValidator
     public const string UnregisteredRaise = "unregistered-raise";
     public const string RaiseArguments = "raise-arguments";
     public const string RegistryRule = "registry";
+    public const string Remediation = "remediation";
+
+    /// <summary>The least number of characters (after trimming) of the remediation text of an active PSA or PSL code (FR-DIA-088).</summary>
+    public const int MinimumRemediationLength = 40;
+
+    /// <summary>The file with the codes whose remediation text is still to be written, relative to the repository root.</summary>
+    public const string RemediationDebtPath = "eng/diagnostics/remediation-debt.json";
 
     private static readonly UTF8Encoding s_utf8 = new(encoderShouldEmitUTF8Identifier: false);
 
@@ -110,6 +124,7 @@ internal static class RegistryValidator
         CheckSpecTables(root, registry, result);
         CheckSpecMentions(root, registry, result);
         CheckRaiseSites(root, registry, result);
+        CheckRemediation(root, registry, result);
         return result;
     }
 
@@ -450,6 +465,105 @@ internal static class RegistryValidator
         }
 
         return cells;
+    }
+
+    private static void CheckRemediation(string root, RawRegistry registry, ValidationResult result)
+    {
+        HashSet<string> debt = ReadRemediationDebt(root, result);
+        int owed = 0;
+        int withoutText = 0;
+        foreach (RawCode code in registry.Codes.OrderBy(c => c.Code, StringComparer.Ordinal))
+        {
+            if (!string.Equals(code.Status, "active", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            int length = (code.Remediation ?? string.Empty).Trim().Length;
+            if (KindOf(code) == RegistryFile.KindDiagnostic)
+            {
+                if (length == 0)
+                {
+                    withoutText++;
+                    result.Warnings.Add(code.Code + " " + (code.Name ?? string.Empty) + " has no remediation text; a PS code should say how to avoid or fix what it reports (FR-DIA-088).");
+                }
+
+                continue;
+            }
+
+            if (length >= MinimumRemediationLength)
+            {
+                continue;
+            }
+
+            if (debt.Contains(code.Code))
+            {
+                owed++;
+                continue;
+            }
+
+            string has = length == 0 ? "no remediation text" : "only " + length.ToString(CultureInfo.InvariantCulture) + " characters of remediation text";
+            result.Findings.Add(new ValidationFinding(Remediation, code.Code + " " + (code.Name ?? string.Empty) + " has " + has + "; every active PSA and PSL code needs at least " + MinimumRemediationLength.ToString(CultureInfo.InvariantCulture) + " characters that state what was expected and how to fix it (FR-DIA-088)."));
+        }
+
+        var byCode = new Dictionary<string, RawCode>(StringComparer.Ordinal);
+        foreach (RawCode code in registry.Codes)
+        {
+            byCode.TryAdd(code.Code, code);
+        }
+
+        foreach (string listed in debt.Order(StringComparer.Ordinal))
+        {
+            if (!byCode.TryGetValue(listed, out RawCode? entry) || KindOf(entry) == RegistryFile.KindDiagnostic || !string.Equals(entry.Status, "active", StringComparison.Ordinal))
+            {
+                result.Warnings.Add(listed + " is listed in " + RemediationDebtPath + " but is not an active PSA or PSL code of the registry; remove the entry.");
+            }
+            else if ((entry.Remediation ?? string.Empty).Trim().Length >= MinimumRemediationLength)
+            {
+                result.Warnings.Add(listed + " now has remediation text and is still listed in " + RemediationDebtPath + "; remove the entry so that the list only shrinks.");
+            }
+        }
+
+        result.Notes.Add(Format($"Remediation: {owed} active PSA and PSL codes are still on the debt list {RemediationDebtPath} (due by milestone M2), {withoutText} active PS codes have no remediation text."));
+    }
+
+    private static HashSet<string> ReadRemediationDebt(string root, ValidationResult result)
+    {
+        var debt = new HashSet<string>(StringComparer.Ordinal);
+        string path = Path.Combine(root, RemediationDebtPath.Replace('/', Path.DirectorySeparatorChar));
+        if (!File.Exists(path))
+        {
+            return debt;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(File.ReadAllText(path, s_utf8), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Disallow });
+            if (document.RootElement.ValueKind != JsonValueKind.Object
+                || !document.RootElement.TryGetProperty("codes", out JsonElement codes) || codes.ValueKind != JsonValueKind.Array)
+            {
+                result.Findings.Add(new ValidationFinding(RegistryRule, RemediationDebtPath + " must be an object with a codes array of code strings."));
+                return debt;
+            }
+
+            foreach (JsonElement item in codes.EnumerateArray())
+            {
+                if (item.ValueKind == JsonValueKind.String && s_code.IsMatch(item.GetString()!))
+                {
+                    debt.Add(item.GetString()!);
+                }
+                else
+                {
+                    result.Findings.Add(new ValidationFinding(RegistryRule, RemediationDebtPath + " holds an entry that is not a code: " + item.GetRawText() + "."));
+                }
+            }
+        }
+        catch (JsonException ex)
+        {
+            result.Findings.Add(new ValidationFinding(RegistryRule, RemediationDebtPath + " is not valid JSON: " + ex.Message));
+        }
+
+        return debt;
     }
 
     private static void CheckRaiseSites(string root, RawRegistry registry, ValidationResult result)
@@ -1009,7 +1123,7 @@ internal static class RegistryValidator
 
     private sealed record RawBlock(string Key, int? Chapter);
 
-    private sealed record RawCode(string Code, string? Name, string? Kind, int? Chapter, string? Severity, string? Category, string? Message, string? Status, string? RetiredIn);
+    private sealed record RawCode(string Code, string? Name, string? Kind, int? Chapter, string? Severity, string? Category, string? Message, string? Status, string? RetiredIn, string? Remediation);
 
     /// <summary>The registry read as leniently as possible: a wrong member type is a finding, not an exception, so that one run reports every problem.</summary>
     private sealed class RawRegistry
@@ -1073,7 +1187,7 @@ internal static class RegistryValidator
                     }
 
                     int? entryChapter = element.TryGetProperty("chapter", out JsonElement entryChapterElement) && entryChapterElement.ValueKind == JsonValueKind.Number && entryChapterElement.TryGetInt32(out int entryNumber) ? entryNumber : null;
-                    codes.Add(new RawCode(code, String(element, "name"), String(element, "kind"), entryChapter, String(element, "severity"), String(element, "category"), String(element, "message"), String(element, "status"), String(element, "retiredIn")));
+                    codes.Add(new RawCode(code, String(element, "name"), String(element, "kind"), entryChapter, String(element, "severity"), String(element, "category"), String(element, "message"), String(element, "status"), String(element, "retiredIn"), String(element, "remediation")));
                 }
 
                 return new RawRegistry(blocks, codes);
