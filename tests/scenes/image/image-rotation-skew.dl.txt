@@ -1,0 +1,15 @@
+psdl-text 1
+page Slide 0 "image-rotation-skew"
+size 600 300
+background rgba(1 1 1 1)
+img1 = Raster blob sha256:63f40350521f8d671b4409c23e2dfa949748324f44491349ef7eb62b0ee51a8d format Png size 64 48
+DrawImage img1 [96 0 0 72 22 44]
+DrawImage img1 [92.729 24.8467 -18.635 69.5466 152.953 32.8035]
+DrawImage img1 [83.1384 48 -36 62.3538 286.431 24.823]
+DrawImage img1 [67.8823 67.8823 -50.9116 50.9116 421.5146 20.603]
+DrawImage img1 [48 83.1384 -62.3538 36 557.177 20.431] interpolation Bicubic
+DrawImage img1 [0 96 -72 0 106 162]
+DrawImage img1 [96 0 36 72 124 174]
+DrawImage img1 [96 38.4 0 72 262 154.8]
+DrawImage img1 [-96 0 0 72 478 174]
+DrawImage img1 [90.2104 32.834 -24.6255 67.658 517.2075 159.7542] interpolation Nearest

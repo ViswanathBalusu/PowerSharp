@@ -1,0 +1,9 @@
+psdl-text 1
+page Slide 0 "image-interpolation-quadruple"
+size 540 540
+background rgba(1 1 1 1)
+img1 = Raster blob sha256:9003fa6323ba9901ce5e17ee9e1e084201f92d3cc2329fb60fbbd044fb1859ea format Png size 64 64
+DrawImage img1 [256 0 0 256 8 8] interpolation Nearest
+DrawImage img1 [256 0 0 256 276 8]
+DrawImage img1 [256 0 0 256 8 276] interpolation Bicubic
+DrawImage img1 [256 0 0 256 276 276] interpolation HighQuality

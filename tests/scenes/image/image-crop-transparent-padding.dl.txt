@@ -1,0 +1,54 @@
+psdl-text 1
+page Slide 0 "image-crop-transparent-padding"
+size 560 240
+background rgba(1 1 1 1)
+PushTransform [1 0 0 1 20 20]
+  path1 = M 0 0 L 100 0 L 100 75 L 0 75 Z
+  paint1 = Solid rgba(0.1882 0.1882 0.1882 1)
+  FillPath path1 paint1 NonZero
+  img1 = Raster blob sha256:63f40350521f8d671b4409c23e2dfa949748324f44491349ef7eb62b0ee51a8d format Png size 64 48
+  DrawImage img1 [100 0 0 75 0 0]
+PopTransform
+PushTransform [1 0 0 1 128 20]
+  FillPath path1 paint1 NonZero
+  img2 = Raster blob sha256:63f40350521f8d671b4409c23e2dfa949748324f44491349ef7eb62b0ee51a8d format Png size 64 48 crop (-0.25 -0.25 1.5 1.5)
+  DrawImage img2 [100 0 0 75 0 0]
+PopTransform
+PushTransform [1 0 0 1 236 20]
+  FillPath path1 paint1 NonZero
+  img3 = Raster blob sha256:63f40350521f8d671b4409c23e2dfa949748324f44491349ef7eb62b0ee51a8d format Png size 64 48 crop (0.5 0.5 1 1)
+  DrawImage img3 [100 0 0 75 0 0]
+PopTransform
+PushTransform [1 0 0 1 344 20]
+  FillPath path1 paint1 NonZero
+  img4 = Raster blob sha256:63f40350521f8d671b4409c23e2dfa949748324f44491349ef7eb62b0ee51a8d format Png size 64 48 crop (0.25 0.25 0.5 0.5)
+  DrawImage img4 [100 0 0 75 0 0]
+PopTransform
+PushTransform [1 0 0 1 452 20]
+  FillPath path1 paint1 NonZero
+  img5 = Raster blob sha256:63f40350521f8d671b4409c23e2dfa949748324f44491349ef7eb62b0ee51a8d format Png size 64 48 crop (-1 0 2 1)
+  DrawImage img5 [100 0 0 75 0 0]
+PopTransform
+PushTransform [1 0 0 1 20 130]
+  FillPath path1 paint1 NonZero
+  DrawImage img1 [100 0 0 75 0 0]
+PopTransform
+PushTransform [1 0 0 1 128 130]
+  FillPath path1 paint1 NonZero
+  DrawImage img1 [100 0 0 75 0 0] src (-0.25 -0.25 1.5 1.5)
+PopTransform
+PushTransform [1 0 0 1 236 130]
+  FillPath path1 paint1 NonZero
+  DrawImage img1 [100 0 0 75 0 0] src (0.5 0.5 1 1)
+PopTransform
+PushTransform [1 0 0 1 344 130]
+  FillPath path1 paint1 NonZero
+  DrawImage img1 [100 0 0 75 0 0] src (0.25 0.25 0.5 0.5)
+PopTransform
+PushTransform [1 0 0 1 452 130]
+  FillPath path1 paint1 NonZero
+  DrawImage img1 [100 0 0 75 0 0] src (-1 0 2 1)
+PopTransform
+PushTransform [1 0 0 1 20 205]
+  DrawImage img4 [40 0 0 30 0 0] src (-0.5 -0.5 2 2) interpolation Nearest
+PopTransform

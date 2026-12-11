@@ -1,0 +1,56 @@
+psdl-text 1
+page Slide 0 "image-effects-chains"
+size 592 256
+background rgba(1 1 1 1)
+PushTransform [1 0 0 1 16 16]
+  path1 = M 0 0 L 64 0 L 64 96 L 0 96 Z
+  paint1 = Solid rgba(0.1255 0.1255 0.1255 1)
+  FillPath path1 paint1 NonZero
+  path2 = M 64 0 L 128 0 L 128 96 L 64 96 Z
+  paint2 = Solid rgba(0.8784 0.8784 0.8784 1)
+  FillPath path2 paint2 NonZero
+  img1 = Raster blob sha256:63f40350521f8d671b4409c23e2dfa949748324f44491349ef7eb62b0ee51a8d format Png size 64 48 effect Luminance brightness 0.3 contrast 0.5 effect BiLevel threshold 0.5
+  DrawImage img1 [128 0 0 96 0 0]
+PopTransform
+PushTransform [1 0 0 1 160 16]
+  FillPath path1 paint1 NonZero
+  FillPath path2 paint2 NonZero
+  img2 = Raster blob sha256:63f40350521f8d671b4409c23e2dfa949748324f44491349ef7eb62b0ee51a8d format Png size 64 48 effect BiLevel threshold 0.5 effect Luminance brightness 0.3 contrast 0.5
+  DrawImage img2 [128 0 0 96 0 0]
+PopTransform
+PushTransform [1 0 0 1 304 16]
+  FillPath path1 paint1 NonZero
+  FillPath path2 paint2 NonZero
+  img3 = Raster blob sha256:63f40350521f8d671b4409c23e2dfa949748324f44491349ef7eb62b0ee51a8d format Png size 64 48 effect Grayscale effect Hsl hue 5400000 saturation 0.8 luminance 0
+  DrawImage img3 [128 0 0 96 0 0]
+PopTransform
+PushTransform [1 0 0 1 448 16]
+  FillPath path1 paint1 NonZero
+  FillPath path2 paint2 NonZero
+  img4 = Raster blob sha256:63f40350521f8d671b4409c23e2dfa949748324f44491349ef7eb62b0ee51a8d format Png size 64 48 effect Hsl hue 5400000 saturation 0.8 luminance 0 effect Grayscale
+  DrawImage img4 [128 0 0 96 0 0]
+PopTransform
+PushTransform [1 0 0 1 16 144]
+  FillPath path1 paint1 NonZero
+  FillPath path2 paint2 NonZero
+  img5 = Raster blob sha256:63f40350521f8d671b4409c23e2dfa949748324f44491349ef7eb62b0ee51a8d format Png size 64 48 effect Duotone color1 rgba(0.0627 0.0627 0.3765 1) color2 rgba(1 0.8157 0.3765 1) effect AlphaModulateFixed amount 0.5
+  DrawImage img5 [128 0 0 96 0 0]
+PopTransform
+PushTransform [1 0 0 1 160 144]
+  FillPath path1 paint1 NonZero
+  FillPath path2 paint2 NonZero
+  img6 = Raster blob sha256:63f40350521f8d671b4409c23e2dfa949748324f44491349ef7eb62b0ee51a8d format Png size 64 48 effect AlphaModulateFixed amount 0.5 effect Duotone color1 rgba(0.0627 0.0627 0.3765 1) color2 rgba(1 0.8157 0.3765 1)
+  DrawImage img6 [128 0 0 96 0 0]
+PopTransform
+PushTransform [1 0 0 1 304 144]
+  FillPath path1 paint1 NonZero
+  FillPath path2 paint2 NonZero
+  img7 = Raster blob sha256:e321e0f91691a1abc698ad96419c44579e354ed3aece51687a3134b1c1e8594a format Png size 64 48 effect AlphaModulateFixed amount 0.5 effect Grayscale
+  DrawImage img7 [128 0 0 96 0 0]
+PopTransform
+PushTransform [1 0 0 1 448 144]
+  FillPath path1 paint1 NonZero
+  FillPath path2 paint2 NonZero
+  img8 = Raster blob sha256:e321e0f91691a1abc698ad96419c44579e354ed3aece51687a3134b1c1e8594a format Png size 64 48 effect AlphaBiLevel threshold 0.5 effect Duotone color1 rgba(0.0627 0.0627 0.3765 1) color2 rgba(1 0.8157 0.3765 1)
+  DrawImage img8 [128 0 0 96 0 0]
+PopTransform

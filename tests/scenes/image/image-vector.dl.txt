@@ -1,0 +1,29 @@
+psdl-text 1
+page Slide 0 "image-vector"
+size 580 420
+background rgba(1 1 1 1)
+sub1 = {
+  path1 = M 4 4 L 116 4 L 116 76 L 4 76 Z
+  paint1 = Solid rgba(0.1255 0.3765 0.753 1)
+  FillPath path1 paint1 NonZero
+  path2 = M 64 40 C 64 53.255 53.255 64 40 64 C 26.745 64 16 53.255 16 40 C 16 26.745 26.745 16 40 16 C 53.255 16 64 26.745 64 40 Z
+  paint2 = Solid rgba(0.9412 0.753 0.1255 1)
+  FillPath path2 paint2 NonZero
+  path3 = M 70 62 L 96 18 L 110 62 Z
+  paint3 = Solid rgba(1 1 1 1)
+  FillPath path3 paint3 NonZero
+}
+img1 = Vector blob sha256:c54e75c65e3fb621740c1b5b175ea79732bb2e84d616dc81b1b9ef98568a7cf2 format Svg content sub1 intrinsic 120 80
+DrawImage img1 [120 0 0 80 20 20]
+DrawImage img1 [360 0 0 240 160 20]
+img2 = Vector blob sha256:c54e75c65e3fb621740c1b5b175ea79732bb2e84d616dc81b1b9ef98568a7cf2 format Svg content sub1 intrinsic 120 80 crop (0.25 0.25 0.5 0.5)
+DrawImage img2 [120 0 0 80 20 120]
+img3 = Vector blob sha256:c54e75c65e3fb621740c1b5b175ea79732bb2e84d616dc81b1b9ef98568a7cf2 format Svg content sub1 intrinsic 120 80 crop (-0.2 -0.2 1.4 1.4)
+DrawImage img3 [120 0 0 80 20 220]
+DrawImage img1 [103.923 60 -40 69.282 58.0386 285.359]
+path4 = M 300 290 L 420 290 L 420 370 L 300 370 Z
+paint4 = Solid rgba(0.8157 0.8157 0.8157 1)
+FillPath path4 paint4 NonZero
+DrawImage img1 [120 0 0 80 300 290] opacity 0.5
+img4 = Vector blob sha256:c54e75c65e3fb621740c1b5b175ea79732bb2e84d616dc81b1b9ef98568a7cf2 format Svg content sub1 intrinsic 120 80 effect Grayscale
+DrawImage img4 [120 0 0 80 440 290]

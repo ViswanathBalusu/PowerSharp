@@ -1,0 +1,20 @@
+psdl-text 1
+page Slide 0 "image-opacity"
+size 600 250
+background rgba(1 1 1 1)
+path1 = M 0 0 L 20 0 L 20 250 L 0 250 Z M 40 0 L 60 0 L 60 250 L 40 250 Z M 80 0 L 100 0 L 100 250 L 80 250 Z M 120 0 L 140 0 L 140 250 L 120 250 Z M 160 0 L 180 0 L 180 250 L 160 250 Z M 200 0 L 220 0 L 220 250 L 200 250 Z M 240 0 L 260 0 L 260 250 L 240 250 Z M 280 0 L 300 0 L 300 250 L 280 250 Z M 320 0 L 340 0 L 340 250 L 320 250 Z M 360 0 L 380 0 L 380 250 L 360 250 Z M 400 0 L 420 0 L 420 250 L 400 250 Z M 440 0 L 460 0 L 460 250 L 440 250 Z M 480 0 L 500 0 L 500 250 L 480 250 Z M 520 0 L 540 0 L 540 250 L 520 250 Z M 560 0 L 580 0 L 580 250 L 560 250 Z
+paint1 = Solid rgba(0 0 0 1)
+FillPath path1 paint1 NonZero
+img1 = Raster blob sha256:63f40350521f8d671b4409c23e2dfa949748324f44491349ef7eb62b0ee51a8d format Png size 64 48
+DrawImage img1 [96 0 0 72 20 20]
+DrawImage img1 [96 0 0 72 136 20] opacity 0.75
+DrawImage img1 [96 0 0 72 252 20] opacity 0.5
+DrawImage img1 [96 0 0 72 368 20] opacity 0.25
+DrawImage img1 [96 0 0 72 484 20] opacity 0.1
+img2 = Raster blob sha256:e321e0f91691a1abc698ad96419c44579e354ed3aece51687a3134b1c1e8594a format Png size 64 48
+DrawImage img2 [96 0 0 72 20 130]
+DrawImage img2 [96 0 0 72 136 130] opacity 0.5
+img3 = Raster blob sha256:9003fa6323ba9901ce5e17ee9e1e084201f92d3cc2329fb60fbbd044fb1859ea format Png size 64 64
+DrawImage img3 [72 0 0 72 252 130] interpolation Nearest opacity 0.5
+DrawImage img1 [90.2104 32.834 -24.6255 67.658 387.2075 115.7542] opacity 0.5
+DrawImage img1 [96 0 0 72 484 130] opacity 0
