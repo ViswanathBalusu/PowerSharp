@@ -963,6 +963,18 @@ PowerSharp.Primitives.LengthUnit.Pica = 5 -> PowerSharp.Primitives.LengthUnit
 PowerSharp.Primitives.LengthUnit.Pixel = 10 -> PowerSharp.Primitives.LengthUnit
 PowerSharp.Primitives.LengthUnit.Point = 1 -> PowerSharp.Primitives.LengthUnit
 PowerSharp.Primitives.LengthUnit.Twip = 6 -> PowerSharp.Primitives.LengthUnit
+PowerSharp.Primitives.Limits.BudgetedBufferPool
+PowerSharp.Primitives.Limits.BudgetedBufferPool.BudgetedBufferPool(PowerSharp.Primitives.Limits.ResourceBudget! budget, bool? captureAllocationStacks = null) -> void
+PowerSharp.Primitives.Limits.BudgetedBufferPool.CapturesAllocationStacks.get -> bool
+PowerSharp.Primitives.Limits.BudgetedBufferPool.GetOutstanding() -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Limits.OutstandingBuffer>!
+PowerSharp.Primitives.Limits.BudgetedBufferPool.OutstandingBytes.get -> long
+PowerSharp.Primitives.Limits.BudgetedBufferPool.OutstandingCount.get -> int
+PowerSharp.Primitives.Limits.BudgetedBufferPool.Rent<T>(int minimumLength, bool clearOnReturn = false) -> PowerSharp.Primitives.Limits.RentedBuffer<T>!
+PowerSharp.Primitives.Limits.BudgetedBufferPool.ReturnOutstanding() -> int
+PowerSharp.Primitives.Limits.DepthScope
+PowerSharp.Primitives.Limits.DepthScope.Depth.get -> int
+PowerSharp.Primitives.Limits.DepthScope.DepthScope() -> void
+PowerSharp.Primitives.Limits.DepthScope.Dispose() -> void
 PowerSharp.Primitives.Limits.LimitAction
 PowerSharp.Primitives.Limits.LimitAction.Clamp = 1 -> PowerSharp.Primitives.Limits.LimitAction
 PowerSharp.Primitives.Limits.LimitAction.Fail = 0 -> PowerSharp.Primitives.Limits.LimitAction
@@ -977,15 +989,42 @@ PowerSharp.Primitives.Limits.LimitId.LimitId(string! Name) -> void
 PowerSharp.Primitives.Limits.LimitId.Name.get -> string!
 PowerSharp.Primitives.Limits.LimitId.Name.init -> void
 PowerSharp.Primitives.Limits.LimitIds
+PowerSharp.Primitives.Limits.OutstandingBuffer
+PowerSharp.Primitives.Limits.OutstandingBuffer.AllocationStack.get -> string?
+PowerSharp.Primitives.Limits.OutstandingBuffer.AllocationStack.init -> void
+PowerSharp.Primitives.Limits.OutstandingBuffer.Bytes.get -> long
+PowerSharp.Primitives.Limits.OutstandingBuffer.Bytes.init -> void
+PowerSharp.Primitives.Limits.OutstandingBuffer.Deconstruct(out string! ElementType, out long Bytes, out string? AllocationStack) -> void
+PowerSharp.Primitives.Limits.OutstandingBuffer.ElementType.get -> string!
+PowerSharp.Primitives.Limits.OutstandingBuffer.ElementType.init -> void
+PowerSharp.Primitives.Limits.OutstandingBuffer.Equals(PowerSharp.Primitives.Limits.OutstandingBuffer other) -> bool
+PowerSharp.Primitives.Limits.OutstandingBuffer.OutstandingBuffer() -> void
+PowerSharp.Primitives.Limits.OutstandingBuffer.OutstandingBuffer(string! ElementType, long Bytes, string? AllocationStack) -> void
+PowerSharp.Primitives.Limits.RentedBuffer<T>
+PowerSharp.Primitives.Limits.RentedBuffer<T>.Array.get -> T[]!
+PowerSharp.Primitives.Limits.RentedBuffer<T>.Dispose() -> void
+PowerSharp.Primitives.Limits.RentedBuffer<T>.IsReturned.get -> bool
+PowerSharp.Primitives.Limits.RentedBuffer<T>.Length.get -> int
+PowerSharp.Primitives.Limits.RentedBuffer<T>.Memory.get -> System.Memory<T>
+PowerSharp.Primitives.Limits.RentedBuffer<T>.Span.get -> System.Span<T>
 PowerSharp.Primitives.Limits.ResourceBudget
+PowerSharp.Primitives.Limits.ResourceBudget.Buffers.get -> PowerSharp.Primitives.Limits.BudgetedBufferPool!
+PowerSharp.Primitives.Limits.ResourceBudget.CallerCancellation.get -> System.Threading.CancellationToken
 PowerSharp.Primitives.Limits.ResourceBudget.Cancellation.get -> System.Threading.CancellationToken
 PowerSharp.Primitives.Limits.ResourceBudget.Charge(PowerSharp.Primitives.Limits.LimitId id, long amount, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null) -> void
 PowerSharp.Primitives.Limits.ResourceBudget.Check(PowerSharp.Primitives.Limits.LimitId id, long observed, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null) -> PowerSharp.Primitives.Limits.LimitDecision
+PowerSharp.Primitives.Limits.ResourceBudget.CreateCheckpoint(int interval = 1024) -> PowerSharp.Primitives.Progress.CancellationCheckpoint
 PowerSharp.Primitives.Limits.ResourceBudget.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsReporter!
+PowerSharp.Primitives.Limits.ResourceBudget.Dispose() -> void
+PowerSharp.Primitives.Limits.ResourceBudget.EnterDepth(PowerSharp.Primitives.Limits.LimitId id, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null) -> PowerSharp.Primitives.Limits.DepthScope
+PowerSharp.Primitives.Limits.ResourceBudget.EnterInheritedDepth(PowerSharp.Primitives.Limits.LimitId id, int inheritedDepth, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null) -> PowerSharp.Primitives.Limits.DepthScope
 PowerSharp.Primitives.Limits.ResourceBudget.GetCharged(PowerSharp.Primitives.Limits.LimitId id) -> long
+PowerSharp.Primitives.Limits.ResourceBudget.GetDepth(PowerSharp.Primitives.Limits.LimitId id) -> int
 PowerSharp.Primitives.Limits.ResourceBudget.Limits.get -> PowerSharp.Primitives.Limits.ResourceLimits!
 PowerSharp.Primitives.Limits.ResourceBudget.Release(PowerSharp.Primitives.Limits.LimitId id, long amount) -> void
 PowerSharp.Primitives.Limits.ResourceBudget.ResourceBudget(PowerSharp.Primitives.Limits.ResourceLimits! limits, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter! diagnostics, System.Threading.CancellationToken cancellation) -> void
+PowerSharp.Primitives.Limits.ResourceBudget.ResourceBudget(PowerSharp.Primitives.Limits.ResourceLimits! limits, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter! diagnostics, System.TimeProvider? timeProvider, System.Threading.CancellationToken cancellation) -> void
+PowerSharp.Primitives.Limits.ResourceBudget.TimeProvider.get -> System.TimeProvider!
 PowerSharp.Primitives.Limits.ResourceLimits
 PowerSharp.Primitives.Limits.ResourceLimits.<Clone>$() -> PowerSharp.Primitives.Limits.ResourceLimits!
 PowerSharp.Primitives.Limits.ResourceLimits.ActionOverrides.get -> System.Collections.Generic.IReadOnlyDictionary<PowerSharp.Primitives.Limits.LimitId, PowerSharp.Primitives.Limits.LimitAction>!
@@ -1113,6 +1152,17 @@ PowerSharp.Primitives.Limits.ResourceLimits.MemoryBudgetBytes.get -> long
 PowerSharp.Primitives.Limits.ResourceLimits.MemoryBudgetBytes.init -> void
 PowerSharp.Primitives.Limits.ResourceLimits.ResourceLimits() -> void
 PowerSharp.Primitives.Limits.ResourceLimits.Validate() -> void
+PowerSharp.Primitives.Limits.TimeBudget
+PowerSharp.Primitives.Limits.TimeBudget.CallerToken.get -> System.Threading.CancellationToken
+PowerSharp.Primitives.Limits.TimeBudget.CreateCheckpoint(PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics, int interval = 1024) -> PowerSharp.Primitives.Progress.CancellationCheckpoint
+PowerSharp.Primitives.Limits.TimeBudget.Dispose() -> void
+PowerSharp.Primitives.Limits.TimeBudget.Elapsed.get -> System.TimeSpan
+PowerSharp.Primitives.Limits.TimeBudget.HasTimer.get -> bool
+PowerSharp.Primitives.Limits.TimeBudget.IsExpired.get -> bool
+PowerSharp.Primitives.Limits.TimeBudget.MaxDuration.get -> System.TimeSpan?
+PowerSharp.Primitives.Limits.TimeBudget.TimeBudget(System.TimeSpan? maxDuration, System.TimeProvider? timeProvider, System.Threading.CancellationToken callerToken) -> void
+PowerSharp.Primitives.Limits.TimeBudget.TimeProvider.get -> System.TimeProvider!
+PowerSharp.Primitives.Limits.TimeBudget.Token.get -> System.Threading.CancellationToken
 PowerSharp.Primitives.OptionsBase
 PowerSharp.Primitives.OptionsBase.OptionsBase() -> void
 PowerSharp.Primitives.OptionsBase.OptionsBase(PowerSharp.Primitives.OptionsBase! original) -> void
@@ -1642,6 +1692,7 @@ override PowerSharp.Primitives.Length.GetHashCode() -> int
 override PowerSharp.Primitives.Length.ToString() -> string!
 override PowerSharp.Primitives.Limits.LimitId.GetHashCode() -> int
 override PowerSharp.Primitives.Limits.LimitId.ToString() -> string!
+override PowerSharp.Primitives.Limits.OutstandingBuffer.GetHashCode() -> int
 override PowerSharp.Primitives.Limits.ResourceLimits.Equals(object? obj) -> bool
 override PowerSharp.Primitives.Limits.ResourceLimits.GetHashCode() -> int
 override PowerSharp.Primitives.Limits.ResourceLimits.ToString() -> string!
@@ -1950,6 +2001,8 @@ static PowerSharp.Primitives.Length.operator >=(PowerSharp.Primitives.Length lef
 static PowerSharp.Primitives.Limits.LimitId.operator !=(PowerSharp.Primitives.Limits.LimitId left, PowerSharp.Primitives.Limits.LimitId right) -> bool
 static PowerSharp.Primitives.Limits.LimitId.operator ==(PowerSharp.Primitives.Limits.LimitId left, PowerSharp.Primitives.Limits.LimitId right) -> bool
 static PowerSharp.Primitives.Limits.LimitIds.All.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Limits.LimitId>!
+static PowerSharp.Primitives.Limits.OutstandingBuffer.operator !=(PowerSharp.Primitives.Limits.OutstandingBuffer left, PowerSharp.Primitives.Limits.OutstandingBuffer right) -> bool
+static PowerSharp.Primitives.Limits.OutstandingBuffer.operator ==(PowerSharp.Primitives.Limits.OutstandingBuffer left, PowerSharp.Primitives.Limits.OutstandingBuffer right) -> bool
 static PowerSharp.Primitives.Limits.ResourceBudget.ForNested(PowerSharp.Primitives.Limits.ResourceBudget? outer, PowerSharp.Primitives.Limits.ResourceLimits! limits, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter! diagnostics, System.Threading.CancellationToken cancellation) -> PowerSharp.Primitives.Limits.ResourceBudget!
 static PowerSharp.Primitives.Limits.ResourceLimits.GetDefaultAction(PowerSharp.Primitives.Limits.LimitId id) -> PowerSharp.Primitives.Limits.LimitAction
 static PowerSharp.Primitives.Limits.ResourceLimits.IsActionAllowed(PowerSharp.Primitives.Limits.LimitId id, PowerSharp.Primitives.Limits.LimitAction action) -> bool
@@ -2173,6 +2226,8 @@ virtual PowerSharp.Primitives.OptionsBase.PrintMembers(System.Text.StringBuilder
 ~override PowerSharp.Primitives.Geometry.SizeF.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Length.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Limits.LimitId.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Limits.OutstandingBuffer.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Limits.OutstandingBuffer.ToString() -> string
 ~override PowerSharp.Primitives.Progress.ProgressInfo.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Progress.ProgressInfo.ToString() -> string
 ~override PowerSharp.Primitives.Ratio.Equals(object obj) -> bool

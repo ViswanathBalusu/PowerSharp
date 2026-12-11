@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Progress;
 
 namespace PowerSharp.Primitives.Limits;
 
@@ -27,23 +28,41 @@ namespace PowerSharp.Primitives.Limits;
 /// <see cref="LimitIds.MaxDuration"/>) and then <see cref="ResourceLimitExceededException"/> is thrown. Reporting a clamp
 /// delivers PS0510.
 /// </para>
+/// <para>
+/// The budget also carries the other resources of the operation: depth counters (<see cref="EnterDepth"/>, FR-DIA-162), the buffer
+/// pool (<see cref="Buffers"/>, FR-DIA-163) and the <c>MaxDuration</c> timer that is linked into <see cref="Cancellation"/>
+/// (FR-DIA-166). The timer makes the budget disposable: the operation that created the budget disposes it when it ends.
+/// </para>
 /// </remarks>
-public sealed class ResourceBudget
+public sealed class ResourceBudget : IDisposable
 {
     private readonly ConcurrentDictionary<LimitId, Counter> _totals = new();
+    private readonly TimeBudget _time;
+    private BudgetedBufferPool? _buffers;
 
-    /// <summary>Initializes a new instance.</summary>
+    /// <summary>Initializes a new instance whose <c>MaxDuration</c> timer runs on <see cref="TimeProvider.System"/>.</summary>
     /// <param name="limits">The limits of the operation. The instance is immutable, so the budget keeps it without copying.</param>
     /// <param name="diagnostics">The reporter of the operation, which receives PS0510, PS0511 and PS0512.</param>
     /// <param name="cancellation">The cancellation token of the caller.</param>
     /// <exception cref="ArgumentNullException"><paramref name="limits"/> or <paramref name="diagnostics"/> is <see langword="null"/>.</exception>
     public ResourceBudget(ResourceLimits limits, DiagnosticsReporter diagnostics, CancellationToken cancellation)
+        : this(limits, diagnostics, null, cancellation)
+    {
+    }
+
+    /// <summary>Initializes a new instance whose <c>MaxDuration</c> timer runs on the given clock (FR-DIA-166).</summary>
+    /// <param name="limits">The limits of the operation. The instance is immutable, so the budget keeps it without copying.</param>
+    /// <param name="diagnostics">The reporter of the operation, which receives PS0510, PS0511 and PS0512.</param>
+    /// <param name="timeProvider">The operation's clock, which tests replace; <see langword="null"/> means <see cref="TimeProvider.System"/>.</param>
+    /// <param name="cancellation">The cancellation token of the caller.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="limits"/> or <paramref name="diagnostics"/> is <see langword="null"/>.</exception>
+    public ResourceBudget(ResourceLimits limits, DiagnosticsReporter diagnostics, TimeProvider? timeProvider, CancellationToken cancellation)
     {
         ArgumentNullException.ThrowIfNull(limits);
         ArgumentNullException.ThrowIfNull(diagnostics);
         Limits = limits;
         Diagnostics = diagnostics;
-        Cancellation = cancellation;
+        _time = new TimeBudget(limits.MaxDuration, timeProvider, cancellation);
     }
 
     /// <summary>Gets the limits of the operation.</summary>
@@ -52,8 +71,101 @@ public sealed class ResourceBudget
     /// <summary>Gets the reporter that receives the diagnostics of limit checks.</summary>
     public DiagnosticsReporter Diagnostics { get; }
 
-    /// <summary>Gets the cancellation token of the operation.</summary>
-    public CancellationToken Cancellation { get; }
+    /// <summary>
+    /// Gets the cancellation token of the operation: the caller's token linked with the <c>MaxDuration</c> timer (FR-DIA-166). It is
+    /// the caller's token itself when the limits have no maximum duration. A token that was cancelled does not say whether the
+    /// caller or the timer did it; <see cref="CreateCheckpoint"/> tells the two apart.
+    /// </summary>
+    public CancellationToken Cancellation => _time.Token;
+
+    /// <summary>Gets the cancellation token that the caller passed in.</summary>
+    public CancellationToken CallerCancellation => _time.CallerToken;
+
+    /// <summary>Gets the clock of the operation, the one that times <c>MaxDuration</c>.</summary>
+    public TimeProvider TimeProvider => _time.TimeProvider;
+
+    /// <summary>Gets the buffer pool of the operation, which charges <see cref="LimitIds.MemoryBudgetBytes"/> (FR-DIA-163).</summary>
+    public BudgetedBufferPool Buffers
+    {
+        get
+        {
+            BudgetedBufferPool? pool = Volatile.Read(ref _buffers);
+            if (pool is not null)
+            {
+                return pool;
+            }
+
+            var created = new BudgetedBufferPool(this);
+            return Interlocked.CompareExchange(ref _buffers, created, null) ?? created;
+        }
+    }
+
+    /// <summary>
+    /// Stops the <c>MaxDuration</c> timer and releases the linked token source. Call it when the operation ends, on the budget that
+    /// the operation created; a nested operation that took the budget of an outer one with <see cref="ForNested"/> does not dispose
+    /// it. The call is idempotent, and <see cref="Cancellation"/> stays usable.
+    /// </summary>
+    public void Dispose()
+    {
+        _time.Dispose();
+    }
+
+    /// <summary>
+    /// Creates a checkpoint for a hot loop of the operation. It watches the caller's token, the <c>MaxDuration</c> timer and the abort
+    /// flag of <see cref="Diagnostics"/>, and translates what it finds as spec 05 section 6.4 says: the caller's cancellation is an
+    /// <see cref="OperationCanceledException"/>, an expired time budget is a <see cref="ResourceLimitExceededException"/> with PS0512
+    /// (FR-DIA-166).
+    /// </summary>
+    /// <param name="interval">The number of <see cref="CancellationCheckpoint.Tick"/> calls between two looks at the signals; at least 1.</param>
+    /// <returns>The checkpoint.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="interval"/> is less than 1.</exception>
+    public CancellationCheckpoint CreateCheckpoint(int interval = CancellationCheckpoint.DefaultInterval)
+    {
+        return _time.CreateCheckpoint(Diagnostics, interval);
+    }
+
+    /// <summary>
+    /// Enters one level of nesting for a depth limit such as <see cref="LimitIds.MaxXmlDepth"/> and returns the scope that leaves it
+    /// again (FR-DIA-162). The depth counter is per thread, budget and limit.
+    /// </summary>
+    /// <param name="id">The depth limit, one of the members of <see cref="LimitIds"/>.</param>
+    /// <param name="location">Where the nesting was entered, or <see langword="null"/>.</param>
+    /// <returns>The scope; dispose it when the level ends, with <see langword="using"/>.</returns>
+    /// <exception cref="ArgumentException"><paramref name="id"/> is not the identifier of a limit.</exception>
+    /// <exception cref="ResourceLimitExceededException">
+    /// The new depth is above the limit, after PS0511 was delivered; the depth counter is unchanged. A depth cannot be reduced, so the
+    /// failure does not depend on the action of the limit.
+    /// </exception>
+    public DepthScope EnterDepth(LimitId id, DiagnosticLocation? location = null)
+    {
+        return DepthCounters.Enter(this, id, 0, location);
+    }
+
+    /// <summary>
+    /// Enters the first level of work that was handed over from another thread, which continues at the depth of the thread that handed
+    /// it over (spec 05 section 6.2).
+    /// </summary>
+    /// <param name="id">The depth limit, one of the members of <see cref="LimitIds"/>.</param>
+    /// <param name="inheritedDepth">The depth of the handing-over thread, from <see cref="GetDepth"/> or <see cref="DepthScope.Depth"/>.</param>
+    /// <param name="location">Where the nesting was entered, or <see langword="null"/>.</param>
+    /// <returns>The scope, whose <see cref="DepthScope.Depth"/> is one more than <paramref name="inheritedDepth"/>.</returns>
+    /// <exception cref="ArgumentException"><paramref name="id"/> is not the identifier of a limit.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="inheritedDepth"/> is negative.</exception>
+    /// <exception cref="ResourceLimitExceededException">The new depth is above the limit, after PS0511 was delivered.</exception>
+    public DepthScope EnterInheritedDepth(LimitId id, int inheritedDepth, DiagnosticLocation? location = null)
+    {
+        return DepthCounters.Enter(this, id, inheritedDepth, location);
+    }
+
+    /// <summary>Gets the depth that the calling thread has entered for a limit of this budget.</summary>
+    /// <param name="id">The depth limit, one of the members of <see cref="LimitIds"/>.</param>
+    /// <returns>The depth; 0 when the calling thread has no open scope for the limit.</returns>
+    /// <exception cref="ArgumentException"><paramref name="id"/> is not the identifier of a limit.</exception>
+    public int GetDepth(LimitId id)
+    {
+        _ = Limits.Get(id);
+        return DepthCounters.Get(this, id);
+    }
 
     /// <summary>
     /// Gives the budget that an operation uses: the budget of the operation it is nested in, or a new one when it is not nested

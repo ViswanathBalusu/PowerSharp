@@ -77,7 +77,8 @@ public struct CancellationCheckpoint
         TimeSpan? maxDuration,
         TimeProvider? timeProvider,
         CancellationToken callerToken,
-        CancellationToken budgetToken)
+        CancellationToken budgetToken,
+        long? startTimestamp = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(interval, 1);
         if (maxDuration is { } duration)
@@ -93,7 +94,7 @@ public struct CancellationCheckpoint
         if (maxDuration is not null)
         {
             _time = timeProvider ?? TimeProvider.System;
-            _startTimestamp = _time.GetTimestamp();
+            _startTimestamp = startTimestamp ?? _time.GetTimestamp();
         }
     }
 
@@ -119,6 +120,22 @@ public struct CancellationCheckpoint
         CancellationToken budgetToken)
     {
         return new CancellationCheckpoint(interval, diagnostics, maxDuration, timeProvider, callerToken, budgetToken);
+    }
+
+    /// <summary>
+    /// Creates a checkpoint whose observed duration is measured from the start of the time budget instead of from the creation of
+    /// the checkpoint (T05.02.07).
+    /// </summary>
+    internal static CancellationCheckpoint ForBudget(
+        DiagnosticsReporter? diagnostics,
+        TimeSpan? maxDuration,
+        TimeProvider? timeProvider,
+        long startTimestamp,
+        int interval,
+        CancellationToken callerToken,
+        CancellationToken budgetToken)
+    {
+        return new CancellationCheckpoint(interval, diagnostics, maxDuration, timeProvider, callerToken, budgetToken, startTimestamp);
     }
 
     /// <summary>

@@ -44,7 +44,7 @@ public sealed class ResourceBudgetTests
     {
         using var source = new CancellationTokenSource();
         var reporter = new DiagnosticsReporter(new CollectingDiagnosticsSink());
-        ResourceLimits limits = ResourceLimits.Untrusted;
+        ResourceLimits limits = ResourceLimits.Server;
 
         var budget = new ResourceBudget(limits, reporter, source.Token);
 
@@ -370,7 +370,7 @@ public sealed class ResourceBudgetTests
         Assert.AreNotSame(first, second);
         Assert.AreSame(ResourceLimits.Untrusted, first.Limits);
         Assert.AreSame(reporter, first.Diagnostics);
-        Assert.AreEqual(source.Token, first.Cancellation);
+        Assert.AreEqual(source.Token, first.CallerCancellation);
         first.Charge(LimitIds.MaxPackageEntries, 5);
         Assert.AreEqual(0, second.GetCharged(LimitIds.MaxPackageEntries));
     }
