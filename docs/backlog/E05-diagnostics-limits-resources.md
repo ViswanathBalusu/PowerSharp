@@ -355,7 +355,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.04.06 — External resource inventory
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.04.01, S07.01
 - Spec: FR-DIA-244

@@ -3657,3 +3657,22 @@ PowerSharp.PlaceholderBindingRule.Type = 4 -> PowerSharp.PlaceholderBindingRule
 PowerSharp.PlaceholderBindingRule.TypeClass = 3 -> PowerSharp.PlaceholderBindingRule
 PowerSharp.PlaceholderBindingRule.TypeFallback = 2 -> PowerSharp.PlaceholderBindingRule
 PowerSharp.Shapes.Shape.ExplainPlaceholderBinding() -> PowerSharp.PlaceholderBinding!
+PowerSharp.ExternalResourceInfo
+PowerSharp.ExternalResourceInfo.<Clone>$() -> PowerSharp.ExternalResourceInfo!
+PowerSharp.ExternalResourceInfo.Deconstruct(out PowerSharp.Primitives.Resources.ResourceKind Kind, out string? OwnerRef, out string! Target, out string? RelationshipId) -> void
+PowerSharp.ExternalResourceInfo.Equals(PowerSharp.ExternalResourceInfo? other) -> bool
+PowerSharp.ExternalResourceInfo.ExternalResourceInfo(PowerSharp.Primitives.Resources.ResourceKind Kind, string? OwnerRef, string! Target, string? RelationshipId) -> void
+PowerSharp.ExternalResourceInfo.Kind.get -> PowerSharp.Primitives.Resources.ResourceKind
+PowerSharp.ExternalResourceInfo.Kind.init -> void
+PowerSharp.ExternalResourceInfo.OwnerRef.get -> string?
+PowerSharp.ExternalResourceInfo.OwnerRef.init -> void
+PowerSharp.ExternalResourceInfo.RelationshipId.get -> string?
+PowerSharp.ExternalResourceInfo.RelationshipId.init -> void
+PowerSharp.ExternalResourceInfo.Target.get -> string!
+PowerSharp.ExternalResourceInfo.Target.init -> void
+PowerSharp.Presentation.GetExternalResources() -> System.Collections.Generic.IReadOnlyList<PowerSharp.ExternalResourceInfo!>!
+override PowerSharp.ExternalResourceInfo.Equals(object? obj) -> bool
+override PowerSharp.ExternalResourceInfo.GetHashCode() -> int
+override PowerSharp.ExternalResourceInfo.ToString() -> string!
+static PowerSharp.ExternalResourceInfo.operator !=(PowerSharp.ExternalResourceInfo? left, PowerSharp.ExternalResourceInfo? right) -> bool
+static PowerSharp.ExternalResourceInfo.operator ==(PowerSharp.ExternalResourceInfo? left, PowerSharp.ExternalResourceInfo? right) -> bool
