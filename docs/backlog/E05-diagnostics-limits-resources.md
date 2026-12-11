@@ -365,7 +365,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.04.07 — HTTP resolver sample with SSRF protections
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.04.02
 - Spec: FR-DIA-266

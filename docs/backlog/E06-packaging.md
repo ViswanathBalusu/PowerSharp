@@ -571,7 +571,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.06.09 — Safe XML attack test suite
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.06.06, T06.06.08
 - Spec: TR-PKG-014, NFR-NFR-171

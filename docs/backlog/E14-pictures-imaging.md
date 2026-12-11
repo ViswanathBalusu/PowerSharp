@@ -181,7 +181,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.02.06 — PNG colour chunks, metadata, eXIf and APNG frames
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T14.02.05
 - Spec: FR-IMG-218..223
@@ -191,7 +191,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.02.07 — PNG encoder
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T14.02.05
 - Spec: FR-IMG-196, FR-IMG-230..233, NFR-IMG-010
