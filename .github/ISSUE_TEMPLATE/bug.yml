@@ -1,0 +1,74 @@
+name: Bug report
+description: Report a defect in PowerSharp behaviour, output or diagnostics.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug. Attach the smallest file that shows the problem. Do not attach files you do not have the right to share.
+  - type: input
+    id: spec-requirement
+    attributes:
+      label: Related requirement ID (if known)
+      description: For example FR-TXT-042. Leave empty if none applies.
+      placeholder: FR-XXX-000
+    validations:
+      required: false
+  - type: input
+    id: corpus-file
+    attributes:
+      label: Corpus file
+      description: File name of the presentation that triggers the bug, and where it can be obtained (attach it or give a public link).
+      placeholder: example.pptx
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: Format
+      description: Format of the corpus file.
+      options:
+        - PPTX
+        - PPT
+        - ODP
+        - Other (describe below)
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What should happen, and the public standard or spec section that says so, if you know it.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: What happens instead, including diagnostic codes and messages.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Code or operations used, with the PowerSharp version.
+      render: csharp
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: .NET SDK and runtime version, operating system, and RID if relevant.
+      placeholder: ".NET 10.0.x, Windows 11, win-x64"
+    validations:
+      required: true
+  - type: checkboxes
+    id: clean-room
+    attributes:
+      label: Provenance
+      options:
+        - label: The attached file was not produced by or taken from Aspose.Slides, and I have the right to share it.
+          required: true

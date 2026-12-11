@@ -1,0 +1,50 @@
+name: Spec gap
+description: Report a missing, wrong or ambiguous part of the specification.
+title: "[Spec gap]: "
+labels: ["spec", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The specification in docs/spec is normative. If it is wrong or silent, report it here; the fix is made in the chapter, with the reason, in the same change.
+  - type: input
+    id: chapter
+    attributes:
+      label: Chapter
+      description: The spec chapter concerned, for example 02 (file docs/spec/02-platform-build-packaging.md).
+      placeholder: "02"
+    validations:
+      required: true
+  - type: input
+    id: requirement
+    attributes:
+      label: Requirement ID
+      description: The requirement concerned, for example FR-TXT-042. Use "missing" if no row exists.
+      placeholder: FR-XXX-000
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of gap
+      options:
+        - Wrong
+        - Missing
+        - Ambiguous
+        - Conflicts with another chapter or ADR
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What is wrong or missing
+      description: Describe the gap and cite the section and line if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested resolution
+      description: Optional. What the chapter should say, and the public standard it should cite.
+    validations:
+      required: false
