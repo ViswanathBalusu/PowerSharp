@@ -1,0 +1,82 @@
+#nullable enable
+PowerSharp.Vba.VbaClassModule
+PowerSharp.Vba.VbaControlReference
+PowerSharp.Vba.VbaControlReference.Cookie.get -> uint
+PowerSharp.Vba.VbaControlReference.LibIdExtended.get -> string!
+PowerSharp.Vba.VbaControlReference.LibIdExtended.set -> void
+PowerSharp.Vba.VbaControlReference.LibIdTwiddled.get -> string!
+PowerSharp.Vba.VbaControlReference.LibIdTwiddled.set -> void
+PowerSharp.Vba.VbaControlReference.OriginalTypeLib.get -> System.Guid
+PowerSharp.Vba.VbaDesignerModule
+PowerSharp.Vba.VbaDocumentModule
+PowerSharp.Vba.VbaModule
+PowerSharp.Vba.VbaModule.IsPrivate.get -> bool
+PowerSharp.Vba.VbaModule.Kind.get -> PowerSharp.Vba.VbaModuleKind
+PowerSharp.Vba.VbaModule.Name.get -> string!
+PowerSharp.Vba.VbaModule.SourceCode.get -> string!
+PowerSharp.Vba.VbaModule.SourceCode.set -> void
+PowerSharp.Vba.VbaModuleCollection
+PowerSharp.Vba.VbaModuleCollection.AddClassModule(string! name) -> PowerSharp.Vba.VbaClassModule!
+PowerSharp.Vba.VbaModuleCollection.AddStandardModule(string! name) -> PowerSharp.Vba.VbaStandardModule!
+PowerSharp.Vba.VbaModuleCollection.Count.get -> int
+PowerSharp.Vba.VbaModuleCollection.Find(string! name) -> PowerSharp.Vba.VbaModule?
+PowerSharp.Vba.VbaModuleCollection.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Vba.VbaModule!>!
+PowerSharp.Vba.VbaModuleCollection.Remove(string! name) -> bool
+PowerSharp.Vba.VbaModuleCollection.this[int index].get -> PowerSharp.Vba.VbaModule!
+PowerSharp.Vba.VbaModuleKind
+PowerSharp.Vba.VbaModuleKind.Class = 1 -> PowerSharp.Vba.VbaModuleKind
+PowerSharp.Vba.VbaModuleKind.Designer = 3 -> PowerSharp.Vba.VbaModuleKind
+PowerSharp.Vba.VbaModuleKind.Document = 2 -> PowerSharp.Vba.VbaModuleKind
+PowerSharp.Vba.VbaModuleKind.Standard = 0 -> PowerSharp.Vba.VbaModuleKind
+PowerSharp.Vba.VbaProject
+PowerSharp.Vba.VbaProject.CodePage.get -> int
+PowerSharp.Vba.VbaProject.Constants.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Vba.VbaProjectConstant!>!
+PowerSharp.Vba.VbaProject.Description.get -> string?
+PowerSharp.Vba.VbaProject.Description.set -> void
+PowerSharp.Vba.VbaProject.HelpContextId.get -> int
+PowerSharp.Vba.VbaProject.HelpContextId.set -> void
+PowerSharp.Vba.VbaProject.HelpFile1.get -> string?
+PowerSharp.Vba.VbaProject.HelpFile1.set -> void
+PowerSharp.Vba.VbaProject.HelpFile2.get -> string?
+PowerSharp.Vba.VbaProject.HelpFile2.set -> void
+PowerSharp.Vba.VbaProject.IsLocked.get -> bool
+PowerSharp.Vba.VbaProject.IsVisible.get -> bool
+PowerSharp.Vba.VbaProject.Modules.get -> PowerSharp.Vba.VbaModuleCollection!
+PowerSharp.Vba.VbaProject.Name.get -> string!
+PowerSharp.Vba.VbaProject.Name.set -> void
+PowerSharp.Vba.VbaProject.References.get -> PowerSharp.Vba.VbaReferenceCollection!
+PowerSharp.Vba.VbaProject.VbaProject() -> void
+PowerSharp.Vba.VbaProject.VbaProject(string! name) -> void
+PowerSharp.Vba.VbaProject.Version.get -> PowerSharp.Vba.VbaProjectVersion!
+PowerSharp.Vba.VbaProjectConstant
+PowerSharp.Vba.VbaProjectConstant.Name.get -> string!
+PowerSharp.Vba.VbaProjectConstant.Value.get -> string!
+PowerSharp.Vba.VbaProjectConstant.VbaProjectConstant(string! name, string! value) -> void
+PowerSharp.Vba.VbaProjectReference
+PowerSharp.Vba.VbaProjectReference.LibIdAbsolute.get -> string!
+PowerSharp.Vba.VbaProjectReference.LibIdAbsolute.set -> void
+PowerSharp.Vba.VbaProjectReference.LibIdRelative.get -> string!
+PowerSharp.Vba.VbaProjectReference.LibIdRelative.set -> void
+PowerSharp.Vba.VbaProjectVersion
+PowerSharp.Vba.VbaProjectVersion.Major.get -> uint
+PowerSharp.Vba.VbaProjectVersion.Minor.get -> ushort
+PowerSharp.Vba.VbaProjectVersion.VbaProjectVersion(uint major, ushort minor) -> void
+PowerSharp.Vba.VbaReference
+PowerSharp.Vba.VbaReference.Name.get -> string!
+PowerSharp.Vba.VbaReference.Name.set -> void
+PowerSharp.Vba.VbaReferenceCollection
+PowerSharp.Vba.VbaReferenceCollection.AddProject(string! name, string! libIdAbsolute, string! libIdRelative) -> PowerSharp.Vba.VbaProjectReference!
+PowerSharp.Vba.VbaReferenceCollection.AddRegistered(string! name, string! libId) -> PowerSharp.Vba.VbaRegisteredReference!
+PowerSharp.Vba.VbaReferenceCollection.Count.get -> int
+PowerSharp.Vba.VbaReferenceCollection.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Vba.VbaReference!>!
+PowerSharp.Vba.VbaReferenceCollection.Remove(PowerSharp.Vba.VbaReference! reference) -> bool
+PowerSharp.Vba.VbaReferenceCollection.this[int index].get -> PowerSharp.Vba.VbaReference!
+PowerSharp.Vba.VbaRegisteredReference
+PowerSharp.Vba.VbaRegisteredReference.LibId.get -> string!
+PowerSharp.Vba.VbaRegisteredReference.LibId.set -> void
+PowerSharp.Vba.VbaRegisteredReference.Lcid.get -> uint
+PowerSharp.Vba.VbaRegisteredReference.MajorVersion.get -> uint
+PowerSharp.Vba.VbaRegisteredReference.MinorVersion.get -> uint
+PowerSharp.Vba.VbaStandardModule
+override PowerSharp.Vba.VbaDocumentModule.DocumentModuleCookie.get -> int?
+virtual PowerSharp.Vba.VbaModule.DocumentModuleCookie.get -> int?

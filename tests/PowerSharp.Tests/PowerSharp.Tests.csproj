@@ -1,0 +1,12 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!-- Unit tests of the PowerSharp assembly: the VBA model and MS-OVBA compression (E33). MSTest.Sdk is pinned in global.json. -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+  </ItemGroup>
+
+</Project>
