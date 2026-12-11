@@ -46,7 +46,7 @@ internal sealed class ZipDirectory
     private const int NeedsEightBytes = 8;
     private const int DiskStartBytes = 4;
 
-    private ZipDirectory(ZipEndRecords endRecords, ImmutableArray<ZipEntryInfo> entries)
+    internal ZipDirectory(ZipEndRecords endRecords, ImmutableArray<ZipEntryInfo> entries)
     {
         EndRecords = endRecords;
         Entries = entries;

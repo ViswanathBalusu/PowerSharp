@@ -593,7 +593,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.07.01 — Local-header recovery scan
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T06.01.04
 - Spec: FR-PKG-080, FR-PKG-081
