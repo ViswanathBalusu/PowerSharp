@@ -349,6 +349,22 @@ public sealed class CommandTests
     }
 
     [TestMethod]
+    [Requirement("FR-TST-047")]
+    [DataRow("malformed")]
+    [DataRow("hostile")]
+    public void Add_ToMalformedOrHostileGroup_TagsTheEntryWithItsGroup(string group)
+    {
+        using var repo = new Repo();
+
+        Result result = repo.Add(repo.Incoming("odd.pptx", Pptx("odd")), group, "odd", "--manual-tag", "feature:table");
+
+        Assert.AreEqual(Cli.Success, result.ExitCode, result.Output + result.Error);
+        using JsonDocument manifest = repo.ManifestJson(group);
+        AssertStrings(Strings(manifest.RootElement.GetProperty("entries")[0].GetProperty("manualTags")), "feature:table", group);
+        AssertValid(repo, 1, 1);
+    }
+
+    [TestMethod]
     [Requirement("FR-TST-041")]
     [Requirement("FR-TST-044")]
     public void Tag_AddsAndRemovesManualTagsInOrderAndLeavesTheScannerTagsAlone()
@@ -488,6 +504,20 @@ public sealed class CommandTests
             "corpus/subsets/m1-roundtrip.txt: warning RET010: the subset 'm1-roundtrip' still lists the retired id 'team-authored/alpha'; remove it in the same pull request\n"
             + "corpus retire: team-authored/alpha retired in corpus/manifest/team-authored.json; the id and the hash stay taken.\n",
             result.Output);
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-048")]
+    public void Retire_SubsetWithTrailingComment_StillFindsTheId()
+    {
+        using var repo = new Repo();
+        Assert.AreEqual(Cli.Success, repo.Add(repo.Incoming("a.pptx", Pptx("a")), Team, "alpha").ExitCode);
+        repo.WriteText("corpus/subsets/m1-roundtrip.txt", "# members\nteam-authored/alpha   # the blank deck\n");
+
+        Result result = repo.Run("retire", "team-authored/alpha", "--reason", "gone");
+
+        Assert.AreEqual(Cli.Success, result.ExitCode, result.Output);
+        Assert.Contains("warning RET010: the subset 'm1-roundtrip' still lists the retired id 'team-authored/alpha'", result.Output);
     }
 
     [TestMethod]

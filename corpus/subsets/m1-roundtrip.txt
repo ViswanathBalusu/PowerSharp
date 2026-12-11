@@ -1,0 +1,9 @@
+# m1-roundtrip: the files every M1 round-trip run covers (T36.02.08, FR-TST-048).
+#
+# Intended members: redistributable, privacy-reviewed files from the m365, ppt2016-2021,
+# libreoffice, google-slides, keynote-export, team-authored and powersharp-generated groups.
+# Files of the malformed and hostile groups stay out (FR-TST-047); a robustness subset
+# selects them on purpose.
+#
+# No member yet: a member needs a corpus file in the store and a recorded privacy review
+# (docs/testing/corpus.md). Add the ids below, sorted, one per line.

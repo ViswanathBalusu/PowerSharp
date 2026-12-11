@@ -1,0 +1,5 @@
+{
+  "$schema": "../manifest.schema.json",
+  "group": "keynote-export",
+  "entries": []
+}

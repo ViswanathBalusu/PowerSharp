@@ -159,7 +159,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.02.08 — Initial groups and milestone subsets
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: review (groups and subsets are empty until real files, the store (D-093) and the bomb and damaged-archive generators exist)
 - Estimate: S
 - Depends on: T36.02.03, T36.02.07
 - Spec: FR-TST-047, FR-TST-048
@@ -1342,7 +1342,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.24.02 — Corpus contribution guide
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T36.02.07
 - Spec: FR-TST-070..076

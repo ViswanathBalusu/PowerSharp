@@ -16,10 +16,13 @@ namespace PowerSharp.CorpusTool;
 /// MAN codes and nothing is written. The license rules (LIC codes, <see cref="LicenseChecker"/>) and the Aspose check of
 /// the privacy scan (PRV020, PRV021, FR-TST-074) reject the file before anything is written; the other privacy
 /// findings (<see cref="PrivacyScanner"/>) are printed after the summary line for the maintainer who reviews the file.
+/// A file added to the <c>malformed</c> or <c>hostile</c> group gets the manual tag of the group (FR-TST-047).
 /// </remarks>
 internal static class AddCommand
 {
     private const string ProducerUnknown = "unknown";
+    private const string MalformedGroup = "malformed";
+    private const string HostileGroup = "hostile";
 
     /// <summary>Adds a file to the corpus.</summary>
     /// <param name="file">The file, absolute or relative to <paramref name="currentDirectory"/>.</param>
@@ -270,6 +273,13 @@ internal static class AddCommand
         bool scanProblem = scan.Format == "unknown" || scan.Tags.Any(static t => t.StartsWith("scan:", StringComparison.Ordinal));
         JsonArray tags = [.. scan.Tags.Select(static t => (JsonNode?)JsonValue.Create(t))];
         IEnumerable<string> manualTagValues = nonEmbeddable ? options.ManualTags.Append(LicenseChecker.NonEmbeddableTag) : options.ManualTags;
+        string group = id[..id.IndexOf('/', StringComparison.Ordinal)];
+        if (group is MalformedGroup or HostileGroup)
+        {
+            // FR-TST-047: files of these groups carry the tag of their group, so that "not malformed" and "not hostile" keep them out.
+            manualTagValues = manualTagValues.Append(group);
+        }
+
         JsonArray manualTags = [.. manualTagValues.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).Select(static t => (JsonNode?)JsonValue.Create(t))];
         JsonArray knownIssues = [.. options.KnownIssues.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).Select(static t => (JsonNode?)JsonValue.Create(t))];
         JsonObject entry = new()

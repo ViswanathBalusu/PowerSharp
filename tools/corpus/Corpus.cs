@@ -304,8 +304,10 @@ internal static class CorpusSubsets
             List<string> ids = [];
             foreach (string raw in File.ReadAllLines(file))
             {
-                string line = raw.Trim();
-                if (line.Length > 0 && line[0] != '#')
+                // The format of corpus/subsets/README.md: '#' starts a comment that runs to the end of the line, also after an id.
+                int hash = raw.IndexOf('#', StringComparison.Ordinal);
+                string line = (hash >= 0 ? raw[..hash] : raw).Trim();
+                if (line.Length > 0)
                 {
                     ids.Add(line);
                 }

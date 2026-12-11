@@ -1,0 +1,8 @@
+# m0-smoke: the few small files every harness can run in seconds (T36.02.08, FR-TST-048).
+#
+# Intended members: small, redistributable, privacy-reviewed files of the team-authored and
+# powersharp-generated groups (a blank deck, a title-and-content deck, one deck per file
+# format). Never malformed or hostile files.
+#
+# No member yet: a member needs a corpus file in the store and a recorded privacy review
+# (docs/testing/corpus.md). Add the ids below, sorted, one per line.
