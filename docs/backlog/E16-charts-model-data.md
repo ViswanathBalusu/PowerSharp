@@ -1922,7 +1922,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.24.02 — Decimal rounding and General modes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T16.24.01
 - Spec: FR-CHM-366, FR-CHM-367
