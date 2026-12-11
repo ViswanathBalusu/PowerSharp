@@ -118,7 +118,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.02.02 — Options and wiring
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: XS
 - Depends on: T33.02.01, T01.08.01
 - Spec: IR-VBA-003, FR-VBA-003

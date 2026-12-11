@@ -96,7 +96,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 #### T37.02.01 — Informational version metadata
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.01.01
 - Spec: FR-CMP-006
@@ -116,7 +116,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 #### T37.02.03 — Licensing-code architecture test
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.02.01
 - Spec: FR-CMP-004, FR-CMP-005, TR-CMP-004

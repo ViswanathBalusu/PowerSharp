@@ -66,7 +66,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.01.04 — DiagnosticsOptions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.01.03, T01.08.01
 - Spec: FR-DIA-060..063
