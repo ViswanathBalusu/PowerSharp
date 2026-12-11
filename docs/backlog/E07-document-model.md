@@ -36,7 +36,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.01.01 — Page kinds and SlideBase
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T01.04.01
 - Spec: FR-DOM-005, IR-DOM-001
@@ -86,7 +86,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.01.06 — Deterministic identifier service
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.04.02
 - Spec: FR-DOM-006, FR-DOM-150
