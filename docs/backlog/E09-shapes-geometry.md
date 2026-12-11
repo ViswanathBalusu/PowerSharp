@@ -76,7 +76,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.01.05 — Decorative flag, creation ID and accessible name
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T09.01.03
 - Spec: FR-SHP-023, FR-SHP-024, FR-SHP-030
@@ -96,7 +96,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.01.07 — AutoShape, GroupShape and Connector classes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T09.01.02, T09.01.06
 - Spec: IR-SHP-001, FR-SHP-002, FR-SHP-207

@@ -252,7 +252,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.03.04 — Operation scope and cleanup
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T05.03.03, T05.02.06
 - Spec: FR-DIA-045, FR-DIA-193, FR-DIA-194

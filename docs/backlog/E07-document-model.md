@@ -263,7 +263,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.04.03 — Replies and status
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T07.04.02
 - Spec: FR-DOM-165, FR-DOM-166, FR-DOM-172
@@ -283,7 +283,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.04.05 — Legacy indexes and positions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T07.04.02
 - Spec: FR-DOM-169, FR-DOM-175

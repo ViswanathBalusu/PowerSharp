@@ -157,7 +157,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.02.06 — Builder size limits
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.02.04, S05.02
 - Spec: FR-DLS-017

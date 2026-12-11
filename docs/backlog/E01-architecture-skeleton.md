@@ -312,7 +312,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.07.01 — BlobId and blob sources
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.01.02
 - Spec: FR-ARC-040
