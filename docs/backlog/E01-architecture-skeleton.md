@@ -326,8 +326,8 @@ Projects and references, layering and banned-API enforcement, public API baselin
 - Estimate: M
 - Depends on: T01.07.01
 - Spec: FR-ARC-040, FR-ARC-041
-- Files: src/PowerSharp.Primitives/Blobs/BlobStore.cs, src/PowerSharp.Primitives/Blobs/BlobStoreOptions.cs
-- Done when: Backings for package-range (lazy, reads from a source stream factory), memory and temp file; `MaxInMemoryBytes`, `AllowTemporaryFiles`, `TemporaryDirectory`; temp files created with `FileOptions.DeleteOnClose` where the OS supports it and explicitly deleted otherwise; thread-safe.
+- Files: src/PowerSharp.Primitives/Blobs/BlobStore.cs, src/PowerSharp.Primitives/Blobs/BlobStoreOptions.cs, src/PowerSharp/LoadOptions.cs
+- Done when: Backings for package-range (lazy, reads from a source stream factory), memory and temp file; `MaxInMemoryBytes`, `AllowTemporaryFiles`, `TemporaryDirectory`; temp files created with `FileOptions.DeleteOnClose` where the OS supports it and explicitly deleted otherwise; thread-safe; `BlobStoreOptions` is composed as `LoadOptions.Blobs` (spec 07 §3.4).
 - Tests: tests/PowerSharp.Primitives.Tests/Blobs/BlobStoreTests.cs (dedupe, budget, spill, failure when spill disallowed, cleanup after exception).
 
 #### T01.07.03 — Source access modes
@@ -365,12 +365,12 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.08.01 — Options conventions
 
-- Status: review (DiagnosticsOptions, BlobStoreOptions and FontOptions composed in when their types exist)
+- Status: done
 - Estimate: S
 - Depends on: T01.01.02
 - Spec: IR-ARC-005, IR-ARC-009
 - Files: src/PowerSharp.Primitives/Options/OptionsBase.cs, src/PowerSharp/LoadOptions.cs, src/PowerSharp/SaveOptions.cs, src/PowerSharp/CreateOptions.cs
-- Done when: Shared option components (`DiagnosticsOptions`, `FontOptions` placeholder, `BlobStoreOptions`, `TimeProvider`, `CancellationToken` passed separately) are composed into `LoadOptions`/`SaveOptions`/`CreateOptions`; `Validate()` throws `ArgumentException` with the property name; `TimeProvider` defaults to `TimeProvider.System`; `SaveOptions.UpdateModifiedTime` defaults to false.
+- Done when: `TimeProvider` (default `TimeProvider.System`) and `IdSeed` are composed into `LoadOptions`/`SaveOptions`/`CreateOptions`, with the `CancellationToken` passed separately; `Validate()` throws `ArgumentException` with the property name; `SaveOptions.UpdateModifiedTime` defaults to false. The shared components `DiagnosticsOptions`, `BlobStoreOptions` and `FontOptions` are composed by the tasks that create them (T05.01.04, T01.07.02, T12.02.01), so this task does not wait on them.
 - Tests: tests/PowerSharp.Tests/Options/OptionsTests.cs (validation, `with` copies, defaults).
 
 #### T01.08.02 — Exception hierarchy

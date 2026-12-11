@@ -135,9 +135,9 @@ Not in this epic: the text model and effective values (E11); scene construction 
 - Estimate: S
 - Depends on: none
 - Spec: FR-LYT-040, FR-LYT-401
-- Files: src/PowerSharp.Text/Fonts/FontSources.cs, src/PowerSharp.Text/Fonts/FontOptions.cs, src/PowerSharp.Text/Fonts/FontSubstitutionRule.cs, src/PowerSharp.Text/Fonts/FontFallbackRule.cs
-- Done when: `FontSources`, `FontOptions`, `FontSubstitutionRule` and `FontFallbackRule` are sealed records validated on construction (valid code-point ranges, non-empty families, existing defaults).
-- Tests: tests/PowerSharp.Text.Tests/Fonts/FontOptionsTests.cs covers validation and `with` copies.
+- Files: src/PowerSharp.Primitives/Fonts/FontSources.cs, src/PowerSharp.Primitives/Fonts/FontOptions.cs, src/PowerSharp.Primitives/Fonts/FontSubstitutionRule.cs, src/PowerSharp.Primitives/Fonts/FontFallbackRule.cs, src/PowerSharp/LoadOptions.cs
+- Done when: `FontSources`, `FontOptions`, `FontSubstitutionRule` and `FontFallbackRule` are sealed records validated on construction (valid code-point ranges, non-empty families, existing defaults). They live in `PowerSharp.Primitives.Fonts` (spec 01 §3 L0 row, spec 12 §3.3) so the core needs no Text reference, and `FontOptions` is composed as `LoadOptions.Fonts` (spec 07 §3.4).
+- Tests: tests/PowerSharp.Primitives.Tests/Fonts/FontOptionsTests.cs covers validation and `with` copies.
 
 #### T12.02.02 — System font discovery
 
