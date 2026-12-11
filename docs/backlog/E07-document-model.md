@@ -76,7 +76,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.01.05 — Presentation settings and page flags
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T07.01.01
 - Spec: FR-DOM-003, FR-DOM-026, FR-DOM-027, FR-DOM-031, FR-DOM-032, FR-DOM-040, FR-DOM-041, FR-DOM-055
