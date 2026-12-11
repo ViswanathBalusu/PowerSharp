@@ -5855,3 +5855,32 @@ PowerSharp.Vba.VbaMacro.ModuleName.get -> string!
 PowerSharp.Vba.VbaMacro.Name.get -> string!
 PowerSharp.Vba.VbaMacro.ParameterCount.get -> int
 static PowerSharp.Vba.MacroEnumerator.Enumerate(PowerSharp.Vba.VbaProject! project) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Vba.VbaMacro!>!
+PowerSharp.Formats.ImportProvenance
+PowerSharp.Formats.ImportProvenance.<Clone>$() -> PowerSharp.Formats.ImportProvenance!
+PowerSharp.Formats.ImportProvenance.Chart.get -> string?
+PowerSharp.Formats.ImportProvenance.Equals(PowerSharp.Formats.ImportProvenance? other) -> bool
+PowerSharp.Formats.ImportProvenance.ImportProvenance(PowerSharp.Formats.ImportSourceKind kind, string! sourceSha256, string! importerVersion, int? page = null, string? range = null, string? chart = null) -> void
+PowerSharp.Formats.ImportProvenance.ImporterVersion.get -> string!
+PowerSharp.Formats.ImportProvenance.Kind.get -> PowerSharp.Formats.ImportSourceKind
+PowerSharp.Formats.ImportProvenance.Page.get -> int?
+PowerSharp.Formats.ImportProvenance.Range.get -> string?
+PowerSharp.Formats.ImportProvenance.SourceSha256.get -> string!
+PowerSharp.Formats.ProvenanceTags
+const PowerSharp.Formats.ImportProvenance.MaxTextLength = 255 -> int
+const PowerSharp.Formats.ProvenanceTags.NamePrefix = "PowerSharp.Import." -> string!
+override PowerSharp.Formats.ImportProvenance.Equals(object? obj) -> bool
+override PowerSharp.Formats.ImportProvenance.GetHashCode() -> int
+override PowerSharp.Formats.ImportProvenance.ToString() -> string!
+static PowerSharp.Formats.ImportProvenance.FromSource(PowerSharp.Formats.ImportSourceKind kind, PowerSharp.Formats.ImportSource! source, string! importerVersion, int? page = null, string? range = null, string? chart = null) -> PowerSharp.Formats.ImportProvenance!
+static PowerSharp.Formats.ImportProvenance.operator !=(PowerSharp.Formats.ImportProvenance? left, PowerSharp.Formats.ImportProvenance? right) -> bool
+static PowerSharp.Formats.ImportProvenance.operator ==(PowerSharp.Formats.ImportProvenance? left, PowerSharp.Formats.ImportProvenance? right) -> bool
+static PowerSharp.Formats.ProvenanceTags.HasAny(PowerSharp.CustomData! data) -> bool
+static PowerSharp.Formats.ProvenanceTags.Remove(PowerSharp.CustomData! data) -> int
+static PowerSharp.Formats.ProvenanceTags.TryRead(PowerSharp.CustomData! data, out PowerSharp.Formats.ImportProvenance? provenance) -> bool
+static PowerSharp.Formats.ProvenanceTags.Write(PowerSharp.CustomData! data, PowerSharp.Formats.ImportProvenance! provenance, bool recordProvenance) -> bool
+static readonly PowerSharp.Formats.ProvenanceTags.ChartName -> string!
+static readonly PowerSharp.Formats.ProvenanceTags.ImporterVersionName -> string!
+static readonly PowerSharp.Formats.ProvenanceTags.KindName -> string!
+static readonly PowerSharp.Formats.ProvenanceTags.PageName -> string!
+static readonly PowerSharp.Formats.ProvenanceTags.RangeName -> string!
+static readonly PowerSharp.Formats.ProvenanceTags.SourceName -> string!
