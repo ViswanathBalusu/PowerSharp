@@ -1,0 +1,13 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!-- Tests of the repository tools: powersharp-spec (T00.03.01). MSTest.Sdk is pinned in global.json. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\PowerSharp.SpecTool\PowerSharp.SpecTool.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

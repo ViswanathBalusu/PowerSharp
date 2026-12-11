@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    powersharp-spec: validates docs/spec and docs/backlog, reports Aspose.Slides inventory coverage,
+    lists ready tasks and regenerates docs/backlog/STATUS.md and docs/backlog/index.json (T00.03.01, FR-GEN-004).
+    Packed as a local .NET tool (see .config/dotnet-tools.json); `powersharp-spec help` explains how to
+    run it through `dotnet tool run` or straight from source with `dotnet run`.
+    TargetFramework, LangVersion, Nullable, analyzers and versions come from the repository root.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PowerSharp.SpecTool</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <IsPackable>true</IsPackable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>powersharp-spec</ToolCommandName>
+    <PackageId>PowerSharp.SpecTool</PackageId>
+    <Description>PowerSharp repository tool: spec and backlog validation, coverage and status reports. Never published.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.Tools.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,10 @@
+{
+  "source": "fixture",
+  "types": [
+    { "name": "Aspose.Slides.Presentation", "kind": "class" },
+    { "name": "Aspose.Slides.IPresentation", "kind": "interface" },
+    { "name": "Aspose.Slides.Charts.IChartSeries", "kind": "interface" },
+    { "name": "Aspose.Slides.Charts.IChartTitle", "kind": "interface" },
+    { "name": "Aspose.Slides.Export.MarkdownSaveOptions+MarkdownImageSavingHandler", "kind": "delegate" }
+  ]
+}

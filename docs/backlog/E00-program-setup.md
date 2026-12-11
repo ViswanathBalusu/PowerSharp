@@ -119,7 +119,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 
 #### T00.03.01 — Build the spec and backlog tool
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: L
 - Depends on: T02.01.01
 - Spec: FR-GEN-004

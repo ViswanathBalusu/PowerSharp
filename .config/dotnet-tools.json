@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "isRoot": true,
+  "tools": {
+    "powersharp.spectool": {
+      "version": "0.1.0",
+      "commands": [
+        "powersharp-spec"
+      ],
+      "rollForward": false
+    }
+  }
+}
