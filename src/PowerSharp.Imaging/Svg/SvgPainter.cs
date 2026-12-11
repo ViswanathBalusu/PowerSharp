@@ -150,6 +150,9 @@ internal readonly record struct SvgCompositing(float Opacity, BlendMode Blend, b
 /// <c>vector-effect: non-scaling-stroke</c> the transform to the nearest viewport space. A paint transform is composed with it, so that
 /// the paint stays where the user space puts it.
 /// </param>
+/// <param name="Builder">The builder that receives the drawing command; a pattern records its tile sub-list through it.</param>
+/// <param name="Context">The length context of the shape, whose viewport percentages of the server's attributes refer to.</param>
+/// <param name="Host">What the interpretation offers the server (cascade, limits, rendering of pattern content), or <see langword="null"/> when there is none.</param>
 internal readonly record struct SvgPaintServerRequest(
     SvgElement Element,
     SvgStyle Style,
@@ -157,7 +160,10 @@ internal readonly record struct SvgPaintServerRequest(
     SvgPaintPart Part,
     Path Geometry,
     float Opacity,
-    Matrix3x2 SpaceTransform);
+    Matrix3x2 SpaceTransform,
+    DisplayListBuilder Builder,
+    SvgLengthContext Context,
+    ISvgPaintServerHost? Host);
 
 /// <summary>Creates the display-list paints of SVG paint servers (task T14.06.06 implements it; spec 14 section 6.9.7, FR-IMG-511, FR-IMG-512).</summary>
 internal interface ISvgPaintServerSource
@@ -237,19 +243,22 @@ internal sealed class SvgPainter
     private readonly DiagnosticsReporter? _reporter;
     private readonly ISvgPaintServerSource? _servers;
     private readonly ISvgMarkerSource? _markers;
+    private readonly ISvgPaintServerHost? _host;
 
     /// <summary>Initializes the painter of one interpretation.</summary>
     /// <param name="document">The document whose <c>url(#id)</c> references are resolved.</param>
     /// <param name="reporter">The reporter that receives PS1410, or <see langword="null"/>.</param>
     /// <param name="servers">The source of gradient and pattern paints, or <see langword="null"/> while there is none.</param>
     /// <param name="markers">The source of markers, or <see langword="null"/> while there is none.</param>
-    internal SvgPainter(SvgDocument document, DiagnosticsReporter? reporter, ISvgPaintServerSource? servers = null, ISvgMarkerSource? markers = null)
+    /// <param name="host">What the paint servers need from the interpretation, or <see langword="null"/> when they are not used.</param>
+    internal SvgPainter(SvgDocument document, DiagnosticsReporter? reporter, ISvgPaintServerSource? servers = null, ISvgMarkerSource? markers = null, ISvgPaintServerHost? host = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         _document = document;
         _reporter = reporter;
         _servers = servers;
         _markers = markers;
+        _host = host;
     }
 
     private delegate bool ValueParser<T>(string text, out T value);
@@ -458,7 +467,8 @@ internal sealed class SvgPainter
     /// <param name="geometry">The geometry in the user space of the shape.</param>
     /// <param name="context">The length context of the shape.</param>
     /// <param name="userToViewport">The transform from the user space of the shape to the nearest viewport space, for <c>non-scaling-stroke</c>.</param>
-    internal void PaintShape(DisplayListBuilder builder, SvgElement element, SvgStyle style, Path geometry, in SvgLengthContext context, Matrix3x2 userToViewport)
+    /// <param name="compositingApplied">Whether a layer that the caller opened (for a clip path or mask, task T14.06.07) already applies the opacity, blend mode and isolation of the shape, so that they are not applied again.</param>
+    internal void PaintShape(DisplayListBuilder builder, SvgElement element, SvgStyle style, Path geometry, in SvgLengthContext context, Matrix3x2 userToViewport, bool compositingApplied = false)
     {
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentNullException.ThrowIfNull(element);
@@ -475,6 +485,11 @@ internal sealed class SvgPainter
             return;
         }
 
+        if (compositingApplied)
+        {
+            compositing = new SvgCompositing(1f, BlendMode.Normal, false);
+        }
+
         StrokeStyle? stroke = GetStrokeStyle(style, context);
         Matrix3x2 strokeSpace = Matrix3x2.Identity;
         Matrix3x2 strokeInverse = Matrix3x2.Identity;
@@ -486,8 +501,8 @@ internal sealed class SvgPainter
             strokeSpace = userToViewport;
         }
 
-        Paint? fill = ResolvePaint(element, style, SvgPaintPart.Fill, geometry, 1f, Matrix3x2.Identity);
-        Paint? strokePaint = stroke is null ? null : ResolvePaint(element, style, SvgPaintPart.Stroke, geometry, 1f, strokeSpace);
+        Paint? fill = ResolvePaint(element, style, SvgPaintPart.Fill, geometry, 1f, Matrix3x2.Identity, builder, context);
+        Paint? strokePaint = stroke is null ? null : ResolvePaint(element, style, SvgPaintPart.Stroke, geometry, 1f, strokeSpace, builder, context);
         bool markers = _markers is not null && _markers.HasMarkers(element, style);
         int parts = (fill is null ? 0 : 1) + (strokePaint is null ? 0 : 1) + (markers ? 1 : 0);
         if (parts == 0)
@@ -501,11 +516,11 @@ internal sealed class SvgPainter
             // One painted part: opacity multiplies its alpha (spec 14 section 6.9.6).
             if (fill is not null)
             {
-                fill = ResolvePaint(element, style, SvgPaintPart.Fill, geometry, compositing.Opacity, Matrix3x2.Identity);
+                fill = ResolvePaint(element, style, SvgPaintPart.Fill, geometry, compositing.Opacity, Matrix3x2.Identity, builder, context);
             }
             else
             {
-                strokePaint = ResolvePaint(element, style, SvgPaintPart.Stroke, geometry, compositing.Opacity, strokeSpace);
+                strokePaint = ResolvePaint(element, style, SvgPaintPart.Stroke, geometry, compositing.Opacity, strokeSpace, builder, context);
             }
         }
 
@@ -544,12 +559,15 @@ internal sealed class SvgPainter
     /// <param name="geometry">The geometry of the shape, for paint servers.</param>
     /// <param name="opacity">The element opacity folded into the paint, or 1.</param>
     /// <param name="spaceTransform">The transform from the user space to the space of the drawing command, for paint servers.</param>
+    /// <param name="builder">The builder that receives the drawing command, for paint servers that record resources.</param>
+    /// <param name="context">The length context of the shape, for paint servers.</param>
     /// <returns>The paint, or <see langword="null"/> when the part paints nothing.</returns>
-    internal Paint? ResolvePaint(SvgElement element, SvgStyle style, SvgPaintPart part, Path geometry, float opacity, Matrix3x2 spaceTransform)
+    internal Paint? ResolvePaint(SvgElement element, SvgStyle style, SvgPaintPart part, Path geometry, float opacity, Matrix3x2 spaceTransform, DisplayListBuilder builder, SvgLengthContext context)
     {
         ArgumentNullException.ThrowIfNull(element);
         ArgumentNullException.ThrowIfNull(style);
         ArgumentNullException.ThrowIfNull(geometry);
+        ArgumentNullException.ThrowIfNull(builder);
         bool isFill = part == SvgPaintPart.Fill;
         float alpha = GetOpacity(style, isFill ? CssProperty.FillOpacity : CssProperty.StrokeOpacity) * opacity;
         if (!(alpha > 0f))
@@ -567,7 +585,7 @@ internal sealed class SvgPainter
                 {
                     if (_servers is not null)
                     {
-                        var request = new SvgPaintServerRequest(element, style, server, part, geometry, alpha, spaceTransform);
+                        var request = new SvgPaintServerRequest(element, style, server, part, geometry, alpha, spaceTransform, builder, context, _host);
                         if (_servers.TryCreatePaint(request, out Paint? created))
                         {
                             return created;

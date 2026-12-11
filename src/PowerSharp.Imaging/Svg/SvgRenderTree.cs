@@ -45,6 +45,9 @@ internal sealed record SvgRenderOptions
 
     /// <summary>Gets the source of markers (task T14.19.02), or <see langword="null"/>: shapes then have no markers.</summary>
     internal ISvgMarkerSource? Markers { get; init; }
+
+    /// <summary>Gets the source of glyph runs and boxes of text for clip paths and bounding boxes (task T14.19.01), or <see langword="null"/>: text children of a <c>clipPath</c> then contribute nothing (PS1410).</summary>
+    internal ISvgTextClipSource? TextClips { get; init; }
 }
 
 /// <summary>
@@ -77,8 +80,13 @@ internal sealed record SvgRenderOptions
 /// <c>MaxSvgUseExpansions</c> is reached, interpretation stops and keeps what it produced (spec 14 section 6.9.11).
 /// </para>
 /// <para>
+/// <b>Clip paths and masks</b> (spec 14 section 6.9.8, FR-IMG-513, FR-IMG-514). The <c>clip-path</c> and <c>mask</c> of a container, <c>use</c>,
+/// shape or nested <c>svg</c> are applied by <see cref="SvgClipMask"/> right after its transform: clip scopes, or a layer with a soft
+/// mask that takes the element's opacity and blend mode. The content of a <c>mask</c> is rendered by this tree into a sub-list.
+/// </para>
+/// <para>
 /// <b>Not rendered yet.</b> <c>text</c> (task T14.19.01) and <c>image</c> (an <c>ImageResource</c> needs the identity of the encoded bytes,
-/// which the scene pipeline provides) are skipped by this walk; clip paths and masks (T14.06.07) and filters (T14.19.03) are not applied.
+/// which the scene pipeline provides) are skipped by this walk; filters (T14.19.03) and the clip path and mask of the root <c>svg</c> are not applied.
 /// </para>
 /// <para>
 /// <b>Safety.</b> The walk keeps its own stack, so no recursion depends on the input: the nesting of rendered elements, <c>use</c> instances
@@ -87,10 +95,11 @@ internal sealed record SvgRenderOptions
 /// belongs to one interpretation, renders once, and is not safe for concurrent use.
 /// </para>
 /// </remarks>
-internal sealed class SvgRenderTree
+internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
 {
     private static readonly DiagnosticLocation s_location = new(PartName: nameof(ImageFormat.Svg));
 
+    private readonly SvgRenderOptions _options;
     private readonly SvgDocument _document;
     private readonly DiagnosticsReporter _reporter;
     private readonly SvgLimits _limits;
@@ -100,6 +109,7 @@ internal sealed class SvgRenderTree
     private readonly List<ScopeKind> _scopes = [];
     private CancellationCheckpoint _checkpoint;
     private DisplayListBuilder? _builder;
+    private SvgClipMask? _clipMask;
     private bool _stopped;
 
     /// <summary>Initializes the render tree of one interpretation.</summary>
@@ -113,6 +123,7 @@ internal sealed class SvgRenderTree
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(reporter);
+        _options = options;
         _document = document;
         _reporter = reporter;
         _checkpoint = new CancellationCheckpoint(ct);
@@ -120,7 +131,22 @@ internal sealed class SvgRenderTree
         _languages = options.SystemLanguages ?? SvgSwitch.CreateDefaultLanguages((string?)null);
         Cascade = Cascade.Create(document, reporter, _checkpoint);
         UseExpander = new SvgUseExpander(document, Cascade, options.Limits, reporter);
-        _painter = new SvgPainter(document, reporter, options.PaintServers, options.Markers);
+        _painter = new SvgPainter(document, reporter, options.PaintServers, options.Markers, this);
+    }
+
+    // The tree that renders the content of a paint server (a pattern tile) into another builder: it shares the document, the cascade
+    // and the options of its parent, and has a work stack, scopes and use counters of its own.
+    private SvgRenderTree(SvgRenderTree parent)
+    {
+        _options = parent._options;
+        _document = parent._document;
+        _reporter = parent._reporter;
+        _checkpoint = parent._checkpoint;
+        _limits = parent._limits;
+        _languages = parent._languages;
+        Cascade = parent.Cascade;
+        UseExpander = new SvgUseExpander(_document, Cascade, _options.Limits, _reporter);
+        _painter = new SvgPainter(_document, _reporter, _options.PaintServers, _options.Markers, this);
     }
 
     private enum ScopeKind : byte
@@ -153,6 +179,55 @@ internal sealed class SvgRenderTree
 
     /// <summary>Gets a value that tells whether a limit stopped the interpretation before the end of the document.</summary>
     internal bool IsStopped => _stopped;
+
+    /// <inheritdoc/>
+    SvgDocument ISvgPaintServerHost.Document => _document;
+
+    /// <inheritdoc/>
+    Cascade ISvgPaintServerHost.Cascade => Cascade;
+
+    /// <inheritdoc/>
+    DiagnosticsReporter ISvgPaintServerHost.Reporter => _reporter;
+
+    /// <inheritdoc/>
+    SvgLimits ISvgPaintServerHost.Limits => _limits;
+
+    /// <inheritdoc/>
+    void ISvgPaintServerHost.RenderContent(DisplayListBuilder builder, SvgElement container, double viewportWidth, double viewportHeight)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentNullException.ThrowIfNull(container);
+        var content = new SvgRenderTree(this);
+        content._builder = builder;
+        SvgStyle style = Cascade.GetStyle(container);
+        content.PushChildren(container, style, viewportWidth, viewportHeight, Matrix3x2.Identity, depth: 2);
+        content.Run();
+    }
+
+    // The clipping and masking of this interpretation, created when the first element needs it.
+    private SvgClipMask ClipMask => _clipMask ??= new SvgClipMask(_document, Cascade, _limits, _reporter, _languages, _options.TextClips, this);
+
+    /// <inheritdoc/>
+    void ISvgContentRenderer.RenderChildren(DisplayListBuilder target, SvgElement container, SvgStyle containerStyle, double viewportWidth, double viewportHeight, Matrix3x2 userToViewport, int depth)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(container);
+        ArgumentNullException.ThrowIfNull(containerStyle);
+
+        // The content of a mask runs on this tree's own work stack, above the entries of the element that has the mask, into another builder.
+        DisplayListBuilder? saved = _builder;
+        int floor = _work.Count;
+        _builder = target;
+        try
+        {
+            PushChildren(container, containerStyle, viewportWidth, viewportHeight, userToViewport, depth);
+            Run(floor);
+        }
+        finally
+        {
+            _builder = saved;
+        }
+    }
 
     /// <summary>Renders the document at its intrinsic size (spec 14 section 6.1.9), in pixels: one user unit of the root viewport per unit of the builder.</summary>
     /// <param name="builder">The builder that receives the commands; its current transform maps image pixels to its space.</param>
@@ -244,9 +319,10 @@ internal sealed class SvgRenderTree
             && float.IsFinite(matrix.M22) && float.IsFinite(matrix.M31) && float.IsFinite(matrix.M32);
     }
 
-    private void Run()
+    // Runs the work stack down to a floor: 0 for a whole interpretation, the height of the stack for the content of a mask that is rendered in between.
+    private void Run(int floor = 0)
     {
-        while (_work.Count > 0)
+        while (_work.Count > floor)
         {
             WorkItem item = _work[^1];
             _work.RemoveAt(_work.Count - 1);
@@ -343,19 +419,20 @@ internal sealed class SvgRenderTree
         }
 
         int opened = 0;
-        if (!TryPushTransform(transform, ref opened))
+        Matrix3x2 userToViewport = transform * item.UserToViewport;
+        if (!TryPushTransform(transform, ref opened)
+            || !TryOpenClipMask(item, element, style, userToViewport, null, compositing, ref opened, out bool layered))
         {
             Close(opened);
             return;
         }
 
-        if (compositing.NeedsGroupLayer)
+        if (!layered && compositing.NeedsGroupLayer)
         {
             PushLayer(compositing.ToLayerParams(), ref opened);
         }
 
         PushExit(opened, default, hasUse: false);
-        Matrix3x2 userToViewport = transform * item.UserToViewport;
         if (onlyChild is not null)
         {
             _work.Add(WorkItem.ForEnter(onlyChild, style, null, item.ViewportWidth, item.ViewportHeight, userToViewport, item.Depth + 1, EnterMode.Normal));
@@ -381,13 +458,14 @@ internal sealed class SvgRenderTree
         }
 
         int opened = 0;
-        if (!TryPushTransform(transform, ref opened))
+        if (!TryPushTransform(transform, ref opened)
+            || !TryOpenClipMask(item, element, style, transform * item.UserToViewport, null, compositing, ref opened, out bool layered))
         {
             Close(opened);
             return;
         }
 
-        if (compositing.NeedsGroupLayer)
+        if (!layered && compositing.NeedsGroupLayer)
         {
             PushLayer(compositing.ToLayerParams(), ref opened);
         }
@@ -417,7 +495,13 @@ internal sealed class SvgRenderTree
         }
 
         int opened = 0;
-        if (compositing.NeedsGroupLayer)
+        if (!TryOpenClipMask(item, element, style, item.UserToViewport, null, compositing, ref opened, out bool layered))
+        {
+            Close(opened);
+            return;
+        }
+
+        if (!layered && compositing.NeedsGroupLayer)
         {
             PushLayer(compositing.ToLayerParams(), ref opened);
         }
@@ -449,7 +533,15 @@ internal sealed class SvgRenderTree
 
         int opened = 0;
         bool placed = TryPushTransform(transform, ref opened);
-        if (placed && compositing.NeedsGroupLayer)
+        bool layered = false;
+        if (placed && !TryOpenClipMask(item, element, style, transform * item.UserToViewport, null, compositing, ref opened, out layered))
+        {
+            Close(opened);
+            UseExpander.Leave(instance);
+            return;
+        }
+
+        if (placed && !layered && compositing.NeedsGroupLayer)
         {
             PushLayer(compositing.ToLayerParams(), ref opened);
         }
@@ -496,12 +588,52 @@ internal sealed class SvgRenderTree
         }
 
         int opened = 0;
-        if (TryPushTransform(transform, ref opened))
+        Matrix3x2 userToViewport = transform * item.UserToViewport;
+        if (TryPushTransform(transform, ref opened)
+            && TryOpenClipMask(item, element, style, userToViewport, geometry, SvgPainter.GetCompositing(style), ref opened, out bool layered))
         {
-            _painter.PaintShape(_builder!, element, style, geometry, context, transform * item.UserToViewport);
+            _painter.PaintShape(_builder!, element, style, geometry, context, userToViewport, compositingApplied: layered);
         }
 
         Close(opened);
+    }
+
+    // Opens the clip scopes and the masked layer of an element, whose transform is pushed; false when the element is not rendered.
+    // layered tells that a layer took the opacity and blend mode of the element, so that the caller does not open its own.
+    private bool TryOpenClipMask(in WorkItem item, SvgElement element, SvgStyle style, Matrix3x2 userToViewport, Path? geometry, SvgCompositing compositing, ref int opened, out bool layered)
+    {
+        layered = false;
+        if (!SvgClipMask.HasClipOrMask(style))
+        {
+            return true;
+        }
+
+        if (compositing.IsInvisible)
+        {
+            return false;
+        }
+
+        // A list of its own: the content of a mask is rendered in the middle of the call and opens scopes of its own.
+        var opening = new SvgScopeList();
+        bool rendered = ClipMask.TryOpen(
+            _builder!,
+            element,
+            style,
+            item.ViewportWidth,
+            item.ViewportHeight,
+            userToViewport,
+            item.Depth,
+            geometry,
+            compositing,
+            opening,
+            out layered);
+        for (int i = 0; i < opening.Count; i++)
+        {
+            _scopes.Add(opening[i] == SvgScopeKind.Layer ? ScopeKind.Layer : ScopeKind.Clip);
+            opened++;
+        }
+
+        return rendered;
     }
 
     // The transform of an element; false when it is singular, so that nothing of the element can be seen.
