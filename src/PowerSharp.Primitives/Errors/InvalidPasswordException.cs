@@ -13,18 +13,15 @@ namespace PowerSharp.Primitives.Diagnostics;
 /// </remarks>
 public sealed class InvalidPasswordException : PowerSharpException
 {
-    /// <summary>Initializes a new instance with a message.</summary>
-    /// <param name="message">The message that describes the failure. It must not contain the password.</param>
-    public InvalidPasswordException(string message)
-        : base(message)
-    {
-    }
-
-    /// <summary>Initializes a new instance with a message and the exception that caused it.</summary>
-    /// <param name="message">The message that describes the failure. It must not contain the password.</param>
+    /// <summary>Initializes a new instance.</summary>
+    /// <param name="code">The registered code of the failure. It must not be <c>default</c>.</param>
+    /// <param name="message">The message that describes the failure, on one line. It must not contain the password.</param>
+    /// <param name="location">Where in the source the encryption was found, or <see langword="null"/>.</param>
     /// <param name="innerException">The exception that caused this one, or <see langword="null"/>.</param>
-    public InvalidPasswordException(string message, Exception? innerException)
-        : base(message, innerException)
+    /// <exception cref="ArgumentException"><paramref name="code"/> is <c>default(DiagnosticCode)</c>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
+    public InvalidPasswordException(DiagnosticCode code, string message, DiagnosticLocation? location = null, Exception? innerException = null)
+        : base(code, message, location, innerException)
     {
     }
 }

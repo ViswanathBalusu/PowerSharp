@@ -222,7 +222,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.03.01 — Progress types
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.01.01
 - Spec: FR-DIA-210, FR-DIA-215
@@ -242,7 +242,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.03.03 — CancellationCheckpoint
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.01.03
 - Spec: FR-DIA-190, FR-DIA-192, FR-DIA-198
@@ -460,7 +460,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.06.01 — Code and location on exceptions
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T01.08.02, T05.01.01
 - Spec: FR-DIA-110, FR-DIA-114

@@ -16,13 +16,17 @@ namespace PowerSharp.Binding.Expressions;
 /// </remarks>
 internal sealed class BindingSyntaxException : PowerSharpException
 {
+    // Placeholder: the registry has no code for binding template errors yet. PSA4003 (unresolved binding path) is the nearest registered
+    // chapter 40 operation error; replace it when a dedicated code is registered.
+    private static readonly DiagnosticCode s_code = DiagnosticCode.Parse("PSA4003", CultureInfo.InvariantCulture);
+
     /// <summary>Initializes a new instance.</summary>
     /// <param name="offset">The zero-based offset in the parsed text where the problem was detected.</param>
     /// <param name="expected">What the grammar expects at <paramref name="offset"/>.</param>
     /// <param name="found">What was found there instead.</param>
     /// <param name="relatedOffset">The offset of the construct the problem relates to (for example the open tag of an unclosed block), or <see langword="null"/>.</param>
     public BindingSyntaxException(int offset, string expected, string found, int? relatedOffset = null)
-        : base(BuildMessage(offset, expected, found, relatedOffset))
+        : base(s_code, BuildMessage(offset, expected, found, relatedOffset))
     {
         Offset = offset;
         Expected = expected;

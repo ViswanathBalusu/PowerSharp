@@ -21,7 +21,7 @@ public sealed class DiagnosticAbortedException : PowerSharpException
     /// <param name="diagnostic">The diagnostic that aborted the operation.</param>
     /// <exception cref="ArgumentNullException"><paramref name="diagnostic"/> is <see langword="null"/>.</exception>
     public DiagnosticAbortedException(Diagnostic diagnostic)
-        : base(BuildMessage(diagnostic))
+        : base(DiagnosticDescriptors.OperationAborted.Code, BuildMessage(diagnostic), diagnostic.Location)
     {
         Diagnostic = diagnostic;
     }

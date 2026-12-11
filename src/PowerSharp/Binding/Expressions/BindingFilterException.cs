@@ -18,12 +18,16 @@ namespace PowerSharp.Binding.Expressions;
 /// </remarks>
 internal sealed class BindingFilterException : PowerSharpException
 {
+    // Placeholder: the registry has no code for binding template errors yet. PSA4003 (unresolved binding path) is the nearest registered
+    // chapter 40 operation error; replace it when a dedicated code is registered.
+    private static readonly DiagnosticCode s_code = DiagnosticCode.Parse("PSA4003", CultureInfo.InvariantCulture);
+
     /// <summary>Initializes a new instance.</summary>
     /// <param name="offset">The zero-based offset in the parsed text of the offending token.</param>
     /// <param name="filterName">The name of the filter, or an empty string when the error is not about one filter.</param>
     /// <param name="reason">What is wrong.</param>
     public BindingFilterException(int offset, string filterName, string reason)
-        : base(BuildMessage(offset, filterName, reason))
+        : base(s_code, BuildMessage(offset, filterName, reason))
     {
         Offset = offset;
         FilterName = filterName;

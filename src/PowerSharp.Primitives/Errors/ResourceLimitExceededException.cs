@@ -18,7 +18,7 @@ public sealed class ResourceLimitExceededException : PowerSharpException
     /// <param name="innerException">The exception that caused this one, or <see langword="null"/>.</param>
     /// <exception cref="ArgumentException"><paramref name="limitName"/> is <see langword="null"/>, empty or white space.</exception>
     public ResourceLimitExceededException(string limitName, long configuredValue, long observedValue, Exception? innerException = null)
-        : base(BuildMessage(limitName, configuredValue, observedValue), innerException)
+        : base(CodeOf(limitName), BuildMessage(limitName, configuredValue, observedValue), null, innerException)
     {
         LimitName = limitName;
         ConfiguredValue = configuredValue;
@@ -33,6 +33,14 @@ public sealed class ResourceLimitExceededException : PowerSharpException
 
     /// <summary>Gets the observed value that exceeded the limit.</summary>
     public long ObservedValue { get; }
+
+    /// <summary>PS0512 for the time limit <c>MaxDuration</c> and PS0511 for every other limit (FR-DIA-111).</summary>
+    private static DiagnosticCode CodeOf(string limitName)
+    {
+        return string.Equals(limitName, "MaxDuration", StringComparison.Ordinal)
+            ? DiagnosticDescriptors.TimeLimitExceeded.Code
+            : DiagnosticDescriptors.LimitExceeded.Code;
+    }
 
     private static string BuildMessage(string limitName, long configuredValue, long observedValue)
     {

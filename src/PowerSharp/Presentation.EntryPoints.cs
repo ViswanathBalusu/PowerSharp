@@ -442,7 +442,9 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         DocumentFormat format = FormatTable.FromExtension(path);
         if (format == DocumentFormat.Unknown)
         {
-            throw new UnsupportedFormatException(FormattableString.Invariant(
+            throw new UnsupportedFormatException(
+                operation == "save" ? FormatErrorCodes.Write : FormatErrorCodes.Read,
+                FormattableString.Invariant(
                 $"Cannot {operation} '{Path.GetFileName(path)}': its extension names no presentation format PowerSharp knows (.pptx, .pptm, .ppsx, .ppsm, .potx, .potm, .xml, .ppt, .pps, .pot, .odp, .otp, .fodp)."));
         }
 
@@ -454,7 +456,9 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         string remedy = operation == "load"
             ? "Set LoadOptions.Format, or load a path whose extension names the format."
             : "Pass a path whose extension names the format.";
-        return new FeatureNotSupportedException(FormattableString.Invariant(
+        return new FeatureNotSupportedException(
+            operation == "save" ? FormatErrorCodes.Write : FormatErrorCodes.Read,
+            FormattableString.Invariant(
             $"Cannot {operation} a stream without a format: detecting the format from the content (spec 06 FR-PKG-401) is not implemented yet. {remedy}"));
     }
 

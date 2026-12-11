@@ -126,7 +126,7 @@ internal sealed class FormatTable
             }
         }
 
-        throw new UnsupportedFormatException(FormattableString.Invariant($"PowerSharp cannot read the format {format}: no reader is registered for it."));
+        throw new UnsupportedFormatException(FormatErrorCodes.Read, FormattableString.Invariant($"PowerSharp cannot read the format {format}: no reader is registered for it."));
     }
 
     /// <summary>Returns the writer of <paramref name="format"/>.</summary>
@@ -143,7 +143,7 @@ internal sealed class FormatTable
             }
         }
 
-        throw new UnsupportedFormatException(FormattableString.Invariant($"PowerSharp cannot write the format {format}: no writer is registered for it."));
+        throw new UnsupportedFormatException(FormatErrorCodes.Write, FormattableString.Invariant($"PowerSharp cannot write the format {format}: no writer is registered for it."));
     }
 
     private static bool Lists(IReadOnlyList<DocumentFormat> formats, DocumentFormat format)
@@ -203,7 +203,9 @@ internal sealed class FormatTable
 
         private FeatureNotSupportedException NotYet(string operation, DocumentFormat format)
         {
-            return new FeatureNotSupportedException(FormattableString.Invariant(
+            return new FeatureNotSupportedException(
+                operation == "Reading" ? FormatErrorCodes.Read : FormatErrorCodes.Write,
+                FormattableString.Invariant(
                 $"{operation} the format {format} is not implemented yet; its reader and writer are registered by {_owner}."));
         }
     }

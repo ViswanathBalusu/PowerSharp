@@ -10,18 +10,15 @@ namespace PowerSharp.Primitives.Diagnostics;
 /// <remarks>A wrong password is reported with <see cref="InvalidPasswordException"/> instead.</remarks>
 public sealed class EncryptedDocumentException : PowerSharpException
 {
-    /// <summary>Initializes a new instance with a message.</summary>
-    /// <param name="message">The message that describes the failure.</param>
-    public EncryptedDocumentException(string message)
-        : base(message)
-    {
-    }
-
-    /// <summary>Initializes a new instance with a message and the exception that caused it.</summary>
-    /// <param name="message">The message that describes the failure.</param>
+    /// <summary>Initializes a new instance.</summary>
+    /// <param name="code">The registered code of the failure. It must not be <c>default</c>.</param>
+    /// <param name="message">The message that describes the failure, on one line. Document text in it must already be sanitized with <see cref="MessageText"/>.</param>
+    /// <param name="location">Where in the source the encryption was found, or <see langword="null"/>.</param>
     /// <param name="innerException">The exception that caused this one, or <see langword="null"/>.</param>
-    public EncryptedDocumentException(string message, Exception? innerException)
-        : base(message, innerException)
+    /// <exception cref="ArgumentException"><paramref name="code"/> is <c>default(DiagnosticCode)</c>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
+    public EncryptedDocumentException(DiagnosticCode code, string message, DiagnosticLocation? location = null, Exception? innerException = null)
+        : base(code, message, location, innerException)
     {
     }
 }

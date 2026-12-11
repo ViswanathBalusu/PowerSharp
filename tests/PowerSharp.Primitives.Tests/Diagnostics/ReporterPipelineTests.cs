@@ -702,7 +702,7 @@ public sealed class ReporterPipelineTests
     {
         var sink = new CollectingDiagnosticsSink();
         var reporter = new DiagnosticsReporter(sink);
-        var exception = new CorruptDocumentException("Broken.");
+        var exception = new CorruptDocumentException(DiagnosticCode.Parse("PS0610"), "Broken.");
         Diagnostic diagnostic = Make(severity: DiagnosticSeverity.Error, message: "Broken.");
         int countAtThrow = -1;
 
@@ -752,7 +752,7 @@ public sealed class ReporterPipelineTests
     public void ReportAndThrow_ThrowsWithTheNullSinkToo()
     {
         var reporter = new DiagnosticsReporter(DiagnosticsSinks.Null);
-        var exception = new FeatureNotSupportedException("Nope.");
+        var exception = new FeatureNotSupportedException(DiagnosticCode.Parse("PS0102"), "Nope.");
 
         Assert.AreSame(exception, Assert.ThrowsExactly<FeatureNotSupportedException>(() => reporter.ReportAndThrow(s_clamped, exception)));
         Assert.AreEqual(1, reporter.Complete().Entries.Single().Count);

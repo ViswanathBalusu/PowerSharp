@@ -13,6 +13,8 @@ namespace PowerSharp.Primitives.Tests.Errors;
 [Requirement("IR-ARC-006")]
 public sealed class ExceptionTests
 {
+    private static readonly DiagnosticCode s_code = DiagnosticCode.Parse("PS0610");
+
     private static readonly Type[] DerivedTypes =
     [
         typeof(UnsupportedFormatException),
@@ -81,12 +83,12 @@ public sealed class ExceptionTests
     {
         PowerSharpException[] exceptions =
         [
-            new UnsupportedFormatException("format"),
-            new CorruptDocumentException("reason"),
-            new EncryptedDocumentException("encrypted"),
-            new InvalidPasswordException("password"),
+            new UnsupportedFormatException(s_code, "format"),
+            new CorruptDocumentException(s_code, "reason"),
+            new EncryptedDocumentException(s_code, "encrypted"),
+            new InvalidPasswordException(s_code, "password"),
             new ResourceLimitExceededException("MaxImagePixels", 1, 2),
-            new FeatureNotSupportedException("feature"),
+            new FeatureNotSupportedException(s_code, "feature"),
         ];
 
         foreach (PowerSharpException exception in exceptions)
@@ -107,17 +109,17 @@ public sealed class ExceptionTests
     {
         var inner = new InvalidOperationException("inner");
 
-        Assert.AreEqual("m", new PowerSharpException("m").Message);
-        Assert.IsNull(new PowerSharpException("m").InnerException);
-        Assert.AreSame(inner, new PowerSharpException("m", inner).InnerException);
-        Assert.AreEqual("u", new UnsupportedFormatException("u", inner).Message);
-        Assert.AreSame(inner, new UnsupportedFormatException("u", inner).InnerException);
-        Assert.AreEqual("e", new EncryptedDocumentException("e").Message);
-        Assert.AreSame(inner, new EncryptedDocumentException("e", inner).InnerException);
-        Assert.AreEqual("p", new InvalidPasswordException("p").Message);
-        Assert.AreSame(inner, new InvalidPasswordException("p", inner).InnerException);
-        Assert.AreEqual("f", new FeatureNotSupportedException("f").Message);
-        Assert.AreSame(inner, new FeatureNotSupportedException("f", inner).InnerException);
+        Assert.AreEqual("m", new PowerSharpException(s_code, "m").Message);
+        Assert.IsNull(new PowerSharpException(s_code, "m").InnerException);
+        Assert.AreSame(inner, new PowerSharpException(s_code, "m", innerException: inner).InnerException);
+        Assert.AreEqual("u", new UnsupportedFormatException(s_code, "u", innerException: inner).Message);
+        Assert.AreSame(inner, new UnsupportedFormatException(s_code, "u", innerException: inner).InnerException);
+        Assert.AreEqual("e", new EncryptedDocumentException(s_code, "e").Message);
+        Assert.AreSame(inner, new EncryptedDocumentException(s_code, "e", innerException: inner).InnerException);
+        Assert.AreEqual("p", new InvalidPasswordException(s_code, "p").Message);
+        Assert.AreSame(inner, new InvalidPasswordException(s_code, "p", innerException: inner).InnerException);
+        Assert.AreEqual("f", new FeatureNotSupportedException(s_code, "f").Message);
+        Assert.AreSame(inner, new FeatureNotSupportedException(s_code, "f", innerException: inner).InnerException);
     }
 
     // ---- CorruptDocumentException ----
@@ -127,7 +129,7 @@ public sealed class ExceptionTests
     {
         var inner = new FormatException("xml");
 
-        var exception = new CorruptDocumentException("Unexpected end of element.", "/ppt/slides/slide1.xml", 1234, inner);
+        var exception = new CorruptDocumentException(s_code, "Unexpected end of element.", "/ppt/slides/slide1.xml", 1234, inner);
 
         Assert.AreEqual("Unexpected end of element.", exception.Reason);
         Assert.AreEqual("/ppt/slides/slide1.xml", exception.PartName);
@@ -139,7 +141,7 @@ public sealed class ExceptionTests
     [TestMethod]
     public void CorruptDocument_ReasonOnly_UsesTheReasonAsMessage()
     {
-        var exception = new CorruptDocumentException("Not a package.");
+        var exception = new CorruptDocumentException(s_code, "Not a package.");
 
         Assert.AreEqual("Not a package.", exception.Message);
         Assert.IsNull(exception.PartName);
@@ -149,7 +151,7 @@ public sealed class ExceptionTests
     [TestMethod]
     public void CorruptDocument_PartWithoutOffset_NamesOnlyThePart()
     {
-        var exception = new CorruptDocumentException("Missing relationship target.", partName: "/ppt/_rels/presentation.xml.rels");
+        var exception = new CorruptDocumentException(s_code, "Missing relationship target.", partName: "/ppt/_rels/presentation.xml.rels");
 
         Assert.AreEqual("Missing relationship target. (part '/ppt/_rels/presentation.xml.rels')", exception.Message);
         Assert.IsNull(exception.Offset);
@@ -158,7 +160,7 @@ public sealed class ExceptionTests
     [TestMethod]
     public void CorruptDocument_OffsetWithoutPart_NamesOnlyTheOffsetWithoutGrouping()
     {
-        var exception = new CorruptDocumentException("Bad compound file header.", offset: 1234567);
+        var exception = new CorruptDocumentException(s_code, "Bad compound file header.", offset: 1234567);
 
         Assert.AreEqual("Bad compound file header. (offset 1234567)", exception.Message);
         Assert.IsNull(exception.PartName);
@@ -167,7 +169,7 @@ public sealed class ExceptionTests
     [TestMethod]
     public void CorruptDocument_OffsetZero_IsAValidOffset()
     {
-        var exception = new CorruptDocumentException("Bad signature.", "/x", 0);
+        var exception = new CorruptDocumentException(s_code, "Bad signature.", "/x", 0);
 
         Assert.AreEqual(0L, exception.Offset);
         StringAssert.EndsWith(exception.Message, "offset 0)", StringComparison.Ordinal);
@@ -176,7 +178,7 @@ public sealed class ExceptionTests
     [TestMethod]
     public void CorruptDocument_NegativeOffset_ThrowsArgumentOutOfRange()
     {
-        ArgumentOutOfRangeException thrown = Assert.Throws<ArgumentOutOfRangeException>(() => new CorruptDocumentException("r", "/x", -1));
+        ArgumentOutOfRangeException thrown = Assert.Throws<ArgumentOutOfRangeException>(() => new CorruptDocumentException(s_code, "r", "/x", -1));
 
         Assert.AreEqual("offset", thrown.ParamName);
     }
@@ -184,7 +186,7 @@ public sealed class ExceptionTests
     [TestMethod]
     public void CorruptDocument_NullReason_ThrowsArgumentNull()
     {
-        ArgumentNullException thrown = Assert.Throws<ArgumentNullException>(() => new CorruptDocumentException(null!));
+        ArgumentNullException thrown = Assert.Throws<ArgumentNullException>(() => new CorruptDocumentException(s_code, null!));
 
         Assert.AreEqual("reason", thrown.ParamName);
     }
