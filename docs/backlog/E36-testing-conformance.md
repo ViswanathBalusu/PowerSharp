@@ -411,7 +411,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.06.02 — Fuzz target API, engine loop and smoke runner
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: L
 - Depends on: T36.06.01
 - Spec: FR-TST-210, FR-TST-211, FR-TST-218

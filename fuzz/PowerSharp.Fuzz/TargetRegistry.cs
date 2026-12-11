@@ -1,0 +1,72 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using PowerSharp.Fuzz.Targets;
+
+namespace PowerSharp.Fuzz;
+
+/// <summary>
+/// The fuzz targets by name (FR-TST-211). <see cref="CreateDefault"/> lists every target of the harness; NFR-NFR-170 requires one for every
+/// parser and importer of the libraries, and the architecture test <c>Parsers_CompiledLibraries_HaveARegisteredFuzzTarget</c> fails for a
+/// parser that no target refers to.
+/// </summary>
+/// <remarks>
+/// To add a target: implement <see cref="IFuzzTarget"/> in <c>fuzz/</c> (a target of an epic's own assembly lives in
+/// <c>fuzz/PowerSharp.Fuzz.&lt;Area&gt;</c>), refer to the parser type it feeds, and add it to <see cref="CreateDefault"/>.
+/// </remarks>
+public sealed class TargetRegistry
+{
+    private readonly SortedDictionary<string, IFuzzTarget> _targets = new(StringComparer.Ordinal);
+
+    /// <summary>Gets the registered targets in ordinal name order.</summary>
+    public IReadOnlyList<IFuzzTarget> Targets => [.. _targets.Values];
+
+    /// <summary>Creates the registry of every target of the harness.</summary>
+    /// <returns>The registry.</returns>
+    public static TargetRegistry CreateDefault()
+    {
+        return new TargetRegistry()
+
+            // PowerSharp.Import.Markdown
+            .Register(new MarkdownDocumentTarget())
+            .Register(new MarkdownBlockTarget())
+            .Register(new MarkdownInlineTarget())
+            .Register(new MarkdownLinkReferenceTarget())
+
+            // PowerSharp
+            .Register(new ElementRefTarget())
+            .Register(new AnimationFormulaTarget())
+            .Register(new MotionPathTarget())
+            .Register(new BindingTemplateTarget())
+            .Register(new NumberFormatTarget())
+            .Register(new GuideFormulaTarget())
+
+            // PowerSharp.Packaging
+            .Register(new SafeXmlTarget());
+    }
+
+    /// <summary>Registers a target.</summary>
+    /// <param name="target">The target.</param>
+    /// <returns>This registry.</returns>
+    /// <exception cref="ArgumentException">The name is not a valid target name, or a target of that name is registered.</exception>
+    public TargetRegistry Register(IFuzzTarget target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        string name = FindingLayout.ValidateTargetName(target.Name);
+        if (!_targets.TryAdd(name, target))
+        {
+            throw new ArgumentException($"A fuzz target named '{name}' is already registered.", nameof(target));
+        }
+
+        return this;
+    }
+
+    /// <summary>Finds a target by name (ordinal, case-sensitive).</summary>
+    /// <param name="name">The name.</param>
+    /// <param name="target">The target, or <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> when the target is registered.</returns>
+    public bool TryGet(string name, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out IFuzzTarget? target)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        return _targets.TryGetValue(name, out target);
+    }
+}

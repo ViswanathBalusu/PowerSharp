@@ -1,0 +1,91 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using PowerSharp.Fuzz.Tests.Fixtures;
+using PowerSharp.Testing;
+
+namespace PowerSharp.Fuzz.Tests;
+
+/// <summary>Tests of the target registry of T36.06.02 (FR-TST-211, NFR-NFR-170) and of the registered targets.</summary>
+[TestClass]
+[TestCategory(TestCategories.Unit)]
+public sealed class TargetRegistryTests
+{
+    private static readonly string[] s_expectedTargets =
+    [
+        "animation-formula", "binding-template", "element-ref", "guide-formula", "markdown", "markdown-blocks", "markdown-inlines",
+        "markdown-link-references", "motion-path", "number-format", "safe-xml",
+    ];
+
+    [TestMethod]
+    [Requirement("FR-TST-211")]
+    public void CreateDefault_RegistersEveryTargetByName()
+    {
+        var registry = TargetRegistry.CreateDefault();
+
+        CollectionAssert.AreEqual(s_expectedTargets, registry.Targets.Select(static target => target.Name).ToArray());
+        foreach (string name in s_expectedTargets)
+        {
+            Assert.IsTrue(registry.TryGet(name, out IFuzzTarget? target));
+            Assert.AreEqual(name, target.Name);
+        }
+
+        Assert.IsFalse(registry.TryGet("Markdown", out _), "Names are case-sensitive.");
+    }
+
+    [TestMethod]
+    public void Register_DuplicateName_Throws()
+    {
+        TargetRegistry registry = new TargetRegistry().Register(new RecordingTarget("same"));
+
+        Assert.ThrowsExactly<ArgumentException>(() => registry.Register(new RecordingTarget("same")));
+    }
+
+    [TestMethod]
+    [DataRow("")]
+    [DataRow("../escape")]
+    [DataRow("-leading")]
+    [DataRow("with space")]
+    public void Register_InvalidName_Throws(string name)
+    {
+        Assert.ThrowsExactly<ArgumentException>(() => new TargetRegistry().Register(new RecordingTarget(name)));
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-213")]
+    public void DefaultTargets_Seeds_PassTheOracle()
+    {
+        List<string> failures = [];
+        foreach (IFuzzTarget target in TargetRegistry.CreateDefault().Targets)
+        {
+            Assert.IsNotEmpty(target.Seeds, $"{target.Name} has no seed.");
+            foreach (ReadOnlyMemory<byte> seed in target.Seeds)
+            {
+                FuzzExecution execution = Engine.RunInput(target, seed.Span);
+                if (execution.Verdict.Primary is { } violation)
+                {
+                    failures.Add($"{target.Name}: {violation.Kind} {violation.Message}");
+                }
+            }
+        }
+
+        Assert.IsEmpty(failures, string.Join(Environment.NewLine, failures));
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-218")]
+    [TestCategory(TestCategories.Fuzz)]
+    public void DefaultTargets_ShortCampaign_FindsNothingAndGrowsTheCorpus()
+    {
+        // A small, fixed-seed version of the smoke run: every target accepts the mutated inputs of 500 steps without a finding.
+        var engine = new Engine();
+        List<string> failures = [];
+        foreach (IFuzzTarget target in TargetRegistry.CreateDefault().Targets)
+        {
+            FuzzCampaignResult result = engine.Run(target, new FuzzCampaignOptions { Seed = 20261211, MaxInputs = 500, MaxDuration = TimeSpan.FromSeconds(60) });
+            failures.AddRange(result.Findings.Select(finding => $"{target.Name}: {finding.Kind} {finding.Message}"));
+            Assert.IsGreaterThan(target.Seeds.Count, result.Corpus.Count, $"{target.Name} found no new behaviour in 500 inputs.");
+        }
+
+        Assert.IsEmpty(failures, string.Join(Environment.NewLine, failures));
+    }
+}
