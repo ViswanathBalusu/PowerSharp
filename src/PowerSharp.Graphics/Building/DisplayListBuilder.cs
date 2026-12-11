@@ -51,12 +51,14 @@ namespace PowerSharp.Graphics.Building;
 /// <para>
 /// <see cref="Build"/> hands the recorded commands and the resources to a new <see cref="DisplayList"/> and resets the builder to
 /// an empty page of the same size, background and description, so one builder can produce several pages and a finished list never
-/// changes. Interning, bounds and limits are added by the following stories of E03. A builder is not thread-safe.
+/// changes. Bounds are added by a following story of E03. A builder is not thread-safe.
 /// </para>
 /// <para>
 /// Resources are added first and drawn by ID: <see cref="AddPath"/>, <see cref="AddPaint"/> and <see cref="AddStroke"/> return the
 /// ID that <see cref="FillPath"/>, <see cref="StrokePath"/>, <see cref="PushClip"/>, <see cref="DrawList"/> and the other
-/// commands take. Every entry point checks its arguments before it records anything (FR-DLS-010, FR-DLS-013): a number must be
+/// commands take. Resources are interned (FR-DLS-011, FR-DLS-014): adding a resource that is structurally equal to one added before,
+/// with every number compared by its bit pattern (so <c>0</c> and <c>-0</c> differ), returns the earlier ID and stores nothing, and IDs
+/// are assigned in order of first use, so the same sequence of calls always yields the same IDs. Every entry point checks its arguments before it records anything (FR-DLS-010, FR-DLS-013): a number must be
 /// finite, an opacity must be in [0, 1], and an ID must have been issued by this builder, otherwise the call throws
 /// <see cref="ArgumentOutOfRangeException"/> naming the parameter and the field, and the builder is unchanged. Values that are
 /// validated when they are created (stroke styles, paints, layer parameters) cannot be invalid when they arrive.
@@ -402,7 +404,7 @@ public sealed partial class DisplayListBuilder
 
     /// <summary>Adds a path to the resources of the page and returns its ID.</summary>
     /// <param name="path">The path; it is immutable and validated when it is created.</param>
-    /// <returns>The ID of the path; adding the same instance again returns the same ID.</returns>
+    /// <returns>The ID of the path; adding a path with the same verbs and bit-identical points again returns the same ID.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
     public PathId AddPath(Path path)
     {
@@ -412,7 +414,7 @@ public sealed partial class DisplayListBuilder
 
     /// <summary>Adds a paint to the resources of the page and returns its ID.</summary>
     /// <param name="paint">The paint. The IDs it holds (a pattern tile, the boundary path of a shape gradient, the image of an image paint) must have been issued by this builder.</param>
-    /// <returns>The ID of the paint; adding the same instance again returns the same ID.</returns>
+    /// <returns>The ID of the paint; adding a paint of the same kind with bit-identical values and the same IDs again returns the same ID.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="paint"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">An ID in <paramref name="paint"/> was not issued by this builder; the message names the field, for example <c>paint.TileSubList</c>.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The paint refers to a sub-list nested deeper than the limit.</exception>
@@ -443,7 +445,7 @@ public sealed partial class DisplayListBuilder
 
     /// <summary>Adds a stroke style to the resources of the page and returns its ID.</summary>
     /// <param name="stroke">The stroke style; it is immutable and validated when it is created.</param>
-    /// <returns>The ID of the stroke style; adding the same instance again returns the same ID.</returns>
+    /// <returns>The ID of the stroke style; adding a style with bit-identical values again returns the same ID.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="stroke"/> is <see langword="null"/>.</exception>
     public StrokeId AddStroke(StrokeStyle stroke)
     {

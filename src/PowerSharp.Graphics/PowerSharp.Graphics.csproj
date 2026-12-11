@@ -18,4 +18,9 @@
     <ProjectReference Include="..\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
   </ItemGroup>
 
+  <!-- XxHash3 over the canonical form of resources for structural interning (FR-DLS-014, T03.02.03); allowed by spec 02 section 2.1. -->
+  <ItemGroup>
+    <PackageReference Include="System.IO.Hashing" />
+  </ItemGroup>
+
 </Project>

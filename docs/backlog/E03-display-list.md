@@ -127,7 +127,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.02.03 — Structural interning of resources
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T03.02.01, T03.03.01, T03.04.01, T03.06.01, T03.07.02
 - Spec: FR-DLS-011, FR-DLS-014

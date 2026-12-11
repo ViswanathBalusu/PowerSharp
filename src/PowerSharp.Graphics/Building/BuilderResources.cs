@@ -1,6 +1,5 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using PowerSharp.Graphics.Resources;
@@ -26,8 +25,14 @@ namespace PowerSharp.Graphics.Building;
 /// <remarks>
 /// <para>
 /// An ID is valid for the builder exactly when this object issued it, so <see cref="BuilderValidation"/> tests IDs against the
-/// counts here. IDs are assigned in order of first use, so the same call sequence always gives the same IDs. Until structural
-/// interning exists (T03.02.03) one instance added twice is stored once, and two equal instances are stored twice.
+/// counts here. IDs are assigned in order of first use, so the same call sequence always gives the same IDs.
+/// </para>
+/// <para>
+/// Paths, paints, strokes, images (<see cref="Images.ImageResource"/>) and glyph runs (<see cref="Text.GlyphRun"/>) are interned
+/// (FR-DLS-011, FR-DLS-014, <see cref="ResourceInterner{T}"/>): a value that is structurally equal to a stored one, with floats compared
+/// by their bit patterns, gets the stored one's ID, is not stored again and does not count against the resource or path-point limits
+/// again. Links, tags, sub-lists and image or glyph-run values of other types (the builder still takes <see langword="object"/> for
+/// those kinds) are stored each time they are added.
 /// </para>
 /// <para>
 /// Sub-lists are added when they are finished, so a sub-list can only refer to sub-lists with lower IDs and the references
@@ -39,19 +44,15 @@ namespace PowerSharp.Graphics.Building;
 internal sealed class BuilderResources
 {
     private readonly BuilderLimits _limits;
-    private readonly List<PendingPath> _paths = [];
-    private readonly List<PendingPaint> _paints = [];
+    private readonly ResourceInterner<PendingPath> _paths;
+    private readonly ResourceInterner<PendingPaint> _paints;
     private readonly List<int> _paintDepths = [];
-    private readonly List<PendingStroke> _strokes = [];
-    private readonly List<PendingImage> _images = [];
-    private readonly List<PendingGlyphRun> _glyphRuns = [];
+    private readonly ResourceInterner<PendingStroke> _strokes;
+    private readonly ResourceInterner<PendingImage> _images;
+    private readonly ResourceInterner<PendingGlyphRun> _glyphRuns;
     private readonly List<PendingSubList> _subLists = [];
     private readonly List<PendingLink> _links = [];
     private readonly List<PendingTag> _tags = [];
-
-    private readonly Dictionary<object, int> _pathIds = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<object, int> _paintIds = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<object, int> _strokeIds = new(ReferenceEqualityComparer.Instance);
 
     private long _pathPoints;
 
@@ -60,6 +61,15 @@ internal sealed class BuilderResources
     internal BuilderResources(BuilderLimits limits)
     {
         _limits = limits;
+
+        // The tables are used one call at a time, so they share the two writers of canonical forms.
+        var probe = new StructuralHasher();
+        var stored = new StructuralHasher();
+        _paths = new ResourceInterner<PendingPath>(probe, stored);
+        _paints = new ResourceInterner<PendingPaint>(probe, stored);
+        _strokes = new ResourceInterner<PendingStroke>(probe, stored);
+        _images = new ResourceInterner<PendingImage>(probe, stored);
+        _glyphRuns = new ResourceInterner<PendingGlyphRun>(probe, stored);
     }
 
     /// <summary>Gets the limits that the tables are checked against.</summary>
@@ -86,46 +96,46 @@ internal sealed class BuilderResources
 
     internal PathId AddPath(PendingPath path)
     {
-        if (_pathIds.TryGetValue(path, out int known))
+        ResourceInterner<PendingPath>.Lookup lookup = _paths.Find(path);
+        if (lookup.Found)
         {
-            return new PathId(known);
+            return new PathId(lookup.Index);
         }
 
         _limits.RequirePathPointRoom(_pathPoints, path.PointCount);
-        PathId id = new(AddShared(_paths, _pathIds, path));
+        _limits.RequireResourceRoom(_paths.Count);
+        PathId id = new(_paths.Add(path, lookup));
         _pathPoints += path.PointCount;
         return id;
     }
 
     internal PaintId AddPaint(PendingPaint paint, int subListDepth)
     {
-        int before = _paints.Count;
-        int index = AddShared(_paints, _paintIds, paint);
-        if (index == before)
+        ResourceInterner<PendingPaint>.Lookup lookup = _paints.Find(paint);
+        if (lookup.Found)
         {
-            _paintDepths.Add(subListDepth);
+            return new PaintId(lookup.Index);
         }
 
+        _limits.RequireResourceRoom(_paints.Count);
+        int index = _paints.Add(paint, lookup);
+        _paintDepths.Add(subListDepth);
         return new PaintId(index);
     }
 
     internal StrokeId AddStroke(PendingStroke stroke)
     {
-        return new StrokeId(AddShared(_strokes, _strokeIds, stroke));
+        return new StrokeId(Intern(_strokes, stroke));
     }
 
     internal ImageId AddImage(PendingImage image)
     {
-        _limits.RequireResourceRoom(_images.Count);
-        _images.Add(image);
-        return new ImageId(_images.Count - 1);
+        return new ImageId(Intern(_images, image));
     }
 
     internal GlyphRunId AddGlyphRun(PendingGlyphRun glyphRun)
     {
-        _limits.RequireResourceRoom(_glyphRuns.Count);
-        _glyphRuns.Add(glyphRun);
-        return new GlyphRunId(_glyphRuns.Count - 1);
+        return new GlyphRunId(Intern(_glyphRuns, glyphRun));
     }
 
     internal LinkId AddLink(PendingLink link)
@@ -171,11 +181,11 @@ internal sealed class BuilderResources
     internal DisplayListResources<PendingPath, PendingPaint, PendingStroke, PendingImage, PendingGlyphRun, PendingSubList, PendingLink, PendingTag> Freeze()
     {
         return new DisplayListResources<PendingPath, PendingPaint, PendingStroke, PendingImage, PendingGlyphRun, PendingSubList, PendingLink, PendingTag>(
-            ResourceTable.Create<PathId, PendingPath>(CollectionsMarshal.AsSpan(_paths)),
-            ResourceTable.Create<PaintId, PendingPaint>(CollectionsMarshal.AsSpan(_paints)),
-            ResourceTable.Create<StrokeId, PendingStroke>(CollectionsMarshal.AsSpan(_strokes)),
-            ResourceTable.Create<ImageId, PendingImage>(CollectionsMarshal.AsSpan(_images)),
-            ResourceTable.Create<GlyphRunId, PendingGlyphRun>(CollectionsMarshal.AsSpan(_glyphRuns)),
+            ResourceTable.Create<PathId, PendingPath>(_paths.AsSpan()),
+            ResourceTable.Create<PaintId, PendingPaint>(_paints.AsSpan()),
+            ResourceTable.Create<StrokeId, PendingStroke>(_strokes.AsSpan()),
+            ResourceTable.Create<ImageId, PendingImage>(_images.AsSpan()),
+            ResourceTable.Create<GlyphRunId, PendingGlyphRun>(_glyphRuns.AsSpan()),
             ResourceTable.Create<SubListId, PendingSubList>(CollectionsMarshal.AsSpan(_subLists)),
             ResourceTable.Create<LinkId, PendingLink>(CollectionsMarshal.AsSpan(_links)),
             ResourceTable.Create<TagId, PendingTag>(CollectionsMarshal.AsSpan(_tags)));
@@ -187,17 +197,17 @@ internal sealed class BuilderResources
         IsClosed = true;
     }
 
-    private int AddShared<T>(List<T> table, Dictionary<object, int> ids, T value)
+    // Returns the ID of a stored equal value, or stores the value when the table has room.
+    private int Intern<T>(ResourceInterner<T> table, T value)
         where T : class
     {
-        if (ids.TryGetValue(value, out int existing))
+        ResourceInterner<T>.Lookup lookup = table.Find(value);
+        if (lookup.Found)
         {
-            return existing;
+            return lookup.Index;
         }
 
         _limits.RequireResourceRoom(table.Count);
-        table.Add(value);
-        ids.Add(value, table.Count - 1);
-        return table.Count - 1;
+        return table.Add(value, lookup);
     }
 }

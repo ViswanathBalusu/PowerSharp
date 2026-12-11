@@ -210,7 +210,8 @@
       "powersharp.graphics": {
         "type": "Project",
         "dependencies": {
-          "PowerSharp.Primitives": "[0.1.0-dev, )"
+          "PowerSharp.Primitives": "[0.1.0-dev, )",
+          "System.IO.Hashing": "[11.0.1, )"
         }
       },
       "powersharp.imaging": {
@@ -295,6 +296,12 @@
         "requested": "[11.0.1, )",
         "resolved": "11.0.1",
         "contentHash": "8trLF3kGan4H65o4+Rim1nRKZ7G8asrujlhzaJHtPBsbNYhgZH90c+UvimY7ctoMcXxnc/AjPzc0RB7qortkfA=="
+      },
+      "System.IO.Hashing": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "ES2UAKbqf2VlwjGDGDj3kosrDEJ9BtEQ45MBmNKZ72wXgGsyyuv+FDORkunOYfWgf14PVbSFzLwaOeBgyXZwTg=="
       }
     }
   }
