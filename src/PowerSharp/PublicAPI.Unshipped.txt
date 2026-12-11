@@ -3864,3 +3864,52 @@ static PowerSharp.PropertyValue.operator ==(PowerSharp.PropertyValue left, Power
 ~override PowerSharp.HeadingPair.Equals(object obj) -> bool
 ~override PowerSharp.HeadingPair.ToString() -> string
 ~override PowerSharp.PropertyValue.Equals(object obj) -> bool
+PowerSharp.Agent.Refs.ElementRef.Resolve(PowerSharp.Presentation! presentation) -> PowerSharp.Agent.Refs.RefResolution
+PowerSharp.Agent.Refs.IRefStepResolver
+PowerSharp.Agent.Refs.IRefStepResolver.Kind.get -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.IRefStepResolver.Resolve(object! parent, PowerSharp.Agent.Refs.RefStep refStep) -> PowerSharp.Agent.Refs.RefStepResult
+PowerSharp.Agent.Refs.RefError
+PowerSharp.Agent.Refs.RefError.ClosestNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Agent.Refs.RefError.Message.get -> string!
+PowerSharp.Agent.Refs.RefError.NearestAncestor.get -> PowerSharp.Agent.Refs.ElementRef!
+PowerSharp.Agent.Refs.RefError.Reason.get -> PowerSharp.Agent.Refs.RefErrorReason
+PowerSharp.Agent.Refs.RefError.Ref.get -> PowerSharp.Agent.Refs.ElementRef!
+PowerSharp.Agent.Refs.RefError.StepIndex.get -> int
+PowerSharp.Agent.Refs.RefErrorReason
+PowerSharp.Agent.Refs.RefErrorReason.IndexOutOfRange = 1 -> PowerSharp.Agent.Refs.RefErrorReason
+PowerSharp.Agent.Refs.RefErrorReason.NotFound = 0 -> PowerSharp.Agent.Refs.RefErrorReason
+PowerSharp.Agent.Refs.RefErrorReason.NotSupported = 3 -> PowerSharp.Agent.Refs.RefErrorReason
+PowerSharp.Agent.Refs.RefErrorReason.StepNotApplicable = 2 -> PowerSharp.Agent.Refs.RefErrorReason
+PowerSharp.Agent.Refs.RefResolution
+PowerSharp.Agent.Refs.RefResolution.Equals(PowerSharp.Agent.Refs.RefResolution other) -> bool
+PowerSharp.Agent.Refs.RefResolution.Error.get -> PowerSharp.Agent.Refs.RefError?
+PowerSharp.Agent.Refs.RefResolution.Node.get -> object?
+PowerSharp.Agent.Refs.RefResolution.RefResolution() -> void
+PowerSharp.Agent.Refs.RefResolution.Succeeded.get -> bool
+PowerSharp.Agent.Refs.RefResolver
+PowerSharp.Agent.Refs.RefResolver.RefResolver(System.Collections.Generic.IEnumerable<PowerSharp.Agent.Refs.IRefStepResolver!>! stepResolvers) -> void
+PowerSharp.Agent.Refs.RefResolver.Resolve(PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference) -> PowerSharp.Agent.Refs.RefResolution
+PowerSharp.Agent.Refs.RefResolver.StepResolvers.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Refs.IRefStepResolver!>!
+PowerSharp.Agent.Refs.RefResolver.TryResolve(PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out object? node, out PowerSharp.Agent.Refs.RefError? error) -> bool
+PowerSharp.Agent.Refs.RefStepResult
+PowerSharp.Agent.Refs.RefStepResult.Equals(PowerSharp.Agent.Refs.RefStepResult other) -> bool
+PowerSharp.Agent.Refs.RefStepResult.IsApplicable.get -> bool
+PowerSharp.Agent.Refs.RefStepResult.IsFound.get -> bool
+PowerSharp.Agent.Refs.RefStepResult.Message.get -> string?
+PowerSharp.Agent.Refs.RefStepResult.Node.get -> object?
+PowerSharp.Agent.Refs.RefStepResult.Reason.get -> PowerSharp.Agent.Refs.RefErrorReason
+PowerSharp.Agent.Refs.RefStepResult.RefStepResult() -> void
+override PowerSharp.Agent.Refs.RefError.ToString() -> string!
+override PowerSharp.Agent.Refs.RefResolution.Equals(object? obj) -> bool
+override PowerSharp.Agent.Refs.RefResolution.GetHashCode() -> int
+override PowerSharp.Agent.Refs.RefResolution.ToString() -> string!
+override PowerSharp.Agent.Refs.RefStepResult.Equals(object? obj) -> bool
+override PowerSharp.Agent.Refs.RefStepResult.GetHashCode() -> int
+static PowerSharp.Agent.Refs.RefResolution.operator !=(PowerSharp.Agent.Refs.RefResolution left, PowerSharp.Agent.Refs.RefResolution right) -> bool
+static PowerSharp.Agent.Refs.RefResolution.operator ==(PowerSharp.Agent.Refs.RefResolution left, PowerSharp.Agent.Refs.RefResolution right) -> bool
+static PowerSharp.Agent.Refs.RefResolver.Default.get -> PowerSharp.Agent.Refs.RefResolver!
+static PowerSharp.Agent.Refs.RefStepResult.Failed(PowerSharp.Agent.Refs.RefErrorReason reason, string! message) -> PowerSharp.Agent.Refs.RefStepResult
+static PowerSharp.Agent.Refs.RefStepResult.Found(object! node) -> PowerSharp.Agent.Refs.RefStepResult
+static PowerSharp.Agent.Refs.RefStepResult.NotApplicable.get -> PowerSharp.Agent.Refs.RefStepResult
+static PowerSharp.Agent.Refs.RefStepResult.operator !=(PowerSharp.Agent.Refs.RefStepResult left, PowerSharp.Agent.Refs.RefStepResult right) -> bool
+static PowerSharp.Agent.Refs.RefStepResult.operator ==(PowerSharp.Agent.Refs.RefStepResult left, PowerSharp.Agent.Refs.RefStepResult right) -> bool

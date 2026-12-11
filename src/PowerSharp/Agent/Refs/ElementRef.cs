@@ -26,7 +26,8 @@ namespace PowerSharp.Agent.Refs;
 /// <para>
 /// A ref is immutable and compares by value: two refs are equal when their canonical texts are equal (ordinal). In JSON it is its canonical
 /// string (<see cref="ElementRefJsonConverter"/>, FR-AIX-104), which works with source-generated serializer contexts under NativeAOT and
-/// trimming. Resolving a ref against a presentation is the job of the resolver (T38.01.02); a well-formed ref may still not resolve.
+/// trimming. <see cref="Resolve(Presentation)"/> resolves a ref against a presentation through <see cref="RefResolver.Default"/>; a
+/// well-formed ref may still not resolve, and the failure is a <see cref="RefError"/> value.
 /// </para>
 /// </remarks>
 [JsonConverter(typeof(ElementRefJsonConverter))]
@@ -196,6 +197,15 @@ public sealed class ElementRef : IEquatable<ElementRef>
         return Nullable.Equals(range, Range) ? this : new ElementRef(Scope, _steps, range, null);
     }
 
+    /// <summary>Resolves the ref against a presentation with the core step resolvers (<see cref="RefResolver.Default"/>, spec 38 section 4.2).</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <returns>The node the ref addresses, or the <see cref="RefError"/> that says where and why it does not resolve.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
+    public RefResolution Resolve(Presentation presentation)
+    {
+        return RefResolver.Default.Resolve(presentation, this);
+    }
+
     /// <summary>Tells whether this ref equals another: the canonical texts are equal (ordinal).</summary>
     /// <param name="other">The other ref, or <see langword="null"/>.</param>
     /// <returns><see langword="true"/> when they address the same element and range.</returns>
@@ -222,6 +232,9 @@ public sealed class ElementRef : IEquatable<ElementRef>
     {
         return _text ??= Format();
     }
+
+    /// <summary>Gets the steps without the read-only wrapper of <see cref="Steps"/>.</summary>
+    internal ReadOnlySpan<RefStep> StepSpan => _steps;
 
     /// <summary>Creates a ref from parts that the parser has validated, keeping the parsed text as the canonical text.</summary>
     /// <param name="scope">The scope.</param>
