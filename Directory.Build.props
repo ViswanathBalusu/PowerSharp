@@ -1,0 +1,98 @@
+<Project>
+  <!--
+    Shared MSBuild settings for every project of the repository (spec 02 section 5, FR-PLT-020).
+    A new project under src/ gets all of them without adding a property.
+
+    Project kinds (PowerSharpProjectKind) decide the settings that differ between projects:
+      library    src/                          runtime library, tool or app packages; AOT and trim analysis, XML docs
+      analyzer   src/ (generators, analyzers)  Roslyn components loaded by the compiler; netstandard2.0 (ADR-0005)
+      test       tests/                        unit, integration, conformance and visual tests
+      smoke      tests/ (*.Smoke*)             NativeAOT smoke app, smoke scenario library and platform smoke hosts
+      tool       tools/, benchmarks/, fuzz/    build, backlog and benchmark tooling; never shipped
+      sample     samples/                      runnable samples
+      app        apps/                         applications such as PowerSharp.AgentServer; never packed
+      other      anything else
+
+    src/Directory.Build.props and tests/Directory.Build.props set the kind of their folders and import this
+    file. A project may be forced into another kind with -p:PowerSharpProjectKind=... (used by policy fixtures).
+  -->
+
+  <PropertyGroup>
+    <PowerSharpRepoRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)'))</PowerSharpRepoRoot>
+    <PowerSharpEngDir>$(PowerSharpRepoRoot)eng$([System.IO.Path]::DirectorySeparatorChar)</PowerSharpEngDir>
+  </PropertyGroup>
+
+  <!-- Versions (FR-PLT-029). -->
+  <Import Project="$(PowerSharpEngDir)Version.props" />
+  <Import Project="$(PowerSharpEngDir)Versioning.targets" />
+
+  <!-- Project kind from the folder, unless a folder-level props file or the command line decided it. -->
+  <PropertyGroup Condition="'$(PowerSharpProjectKind)' == ''">
+    <_PowerSharpProjectDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)'))</_PowerSharpProjectDir>
+    <PowerSharpProjectKind Condition="$(_PowerSharpProjectDir.StartsWith('$([MSBuild]::NormalizeDirectory('$(PowerSharpRepoRoot)', 'src'))', System.StringComparison.OrdinalIgnoreCase))">library</PowerSharpProjectKind>
+    <PowerSharpProjectKind Condition="'$(PowerSharpProjectKind)' == '' and $(_PowerSharpProjectDir.StartsWith('$([MSBuild]::NormalizeDirectory('$(PowerSharpRepoRoot)', 'tests'))', System.StringComparison.OrdinalIgnoreCase))">test</PowerSharpProjectKind>
+    <PowerSharpProjectKind Condition="'$(PowerSharpProjectKind)' == '' and $(_PowerSharpProjectDir.StartsWith('$([MSBuild]::NormalizeDirectory('$(PowerSharpRepoRoot)', 'tools'))', System.StringComparison.OrdinalIgnoreCase))">tool</PowerSharpProjectKind>
+    <PowerSharpProjectKind Condition="'$(PowerSharpProjectKind)' == '' and $(_PowerSharpProjectDir.StartsWith('$([MSBuild]::NormalizeDirectory('$(PowerSharpRepoRoot)', 'benchmarks'))', System.StringComparison.OrdinalIgnoreCase))">tool</PowerSharpProjectKind>
+    <PowerSharpProjectKind Condition="'$(PowerSharpProjectKind)' == '' and $(_PowerSharpProjectDir.StartsWith('$([MSBuild]::NormalizeDirectory('$(PowerSharpRepoRoot)', 'fuzz'))', System.StringComparison.OrdinalIgnoreCase))">tool</PowerSharpProjectKind>
+    <PowerSharpProjectKind Condition="'$(PowerSharpProjectKind)' == '' and $(_PowerSharpProjectDir.StartsWith('$([MSBuild]::NormalizeDirectory('$(PowerSharpRepoRoot)', 'samples'))', System.StringComparison.OrdinalIgnoreCase))">sample</PowerSharpProjectKind>
+    <PowerSharpProjectKind Condition="'$(PowerSharpProjectKind)' == '' and $(_PowerSharpProjectDir.StartsWith('$([MSBuild]::NormalizeDirectory('$(PowerSharpRepoRoot)', 'apps'))', System.StringComparison.OrdinalIgnoreCase))">app</PowerSharpProjectKind>
+    <PowerSharpProjectKind Condition="'$(PowerSharpProjectKind)' == ''">other</PowerSharpProjectKind>
+  </PropertyGroup>
+
+  <!-- Settings of every project (spec 02 section 5). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <Deterministic>true</Deterministic>
+    <IsPackable>false</IsPackable>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+  <!--
+    The projects that may be packed (spec 02 section 7, FR-PLT-026). Directory.Build.targets fails the build
+    when any other project sets IsPackable=true. The meta-package, the two tool packages, the analyzers and
+    the optional migration packages are on the list; applications under /apps never are.
+    PowerSharp.SpecTool (powersharp-spec) is the one repository tool packed as a local .NET tool for the
+    tool manifest (AGENTS.md); it is never published. Spec 02 section 7 does not list it yet.
+  -->
+  <PropertyGroup>
+    <PowerSharpPackableProjects>;PowerSharp;PowerSharp.Primitives;PowerSharp.Graphics;PowerSharp.Packaging;PowerSharp.Text;PowerSharp.Imaging;PowerSharp.Rendering;PowerSharp.Rendering.Native;PowerSharp.Export.Pdf;PowerSharp.Export.Xps;PowerSharp.Export.Svg;PowerSharp.Export.Web;PowerSharp.Import.Pdf;PowerSharp.Import.Html;PowerSharp.Import.Markdown;PowerSharp.Conversion;PowerSharp.Ai;PowerSharp.Ai.Tokenizers;PowerSharp.Provenance;PowerSharp.Generators;PowerSharp.Mcp;PowerSharp.Mcp.Tool;PowerSharp.Agents;PowerSharp.Agents.AgUi;PowerSharp.Agents.A2A;PowerSharp.All;PowerSharp.Cli;PowerSharp.Compat.AsposeSlides;PowerSharp.Migration.Analyzers;PowerSharp.SpecTool;</PowerSharpPackableProjects>
+    <PowerSharpUnsafeProjects>;PowerSharp.Graphics;PowerSharp.Imaging;PowerSharp.Rendering;PowerSharp.Rendering.Native;</PowerSharpUnsafeProjects>
+  </PropertyGroup>
+  <PropertyGroup Condition="('$(PowerSharpProjectKind)' == 'library' or '$(PowerSharpProjectKind)' == 'analyzer') and $(PowerSharpPackableProjects.Contains(';$(MSBuildProjectName);'))">
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <!-- CI: reproducible output and locked restore. -->
+  <PropertyGroup Condition="'$(CI)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <RestoreLockedMode>true</RestoreLockedMode>
+  </PropertyGroup>
+
+  <!-- Libraries: analysis for NativeAOT and trimming, documentation (FR-PLT-026). -->
+  <PropertyGroup Condition="'$(PowerSharpProjectKind)' == 'library'">
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- Roslyn analyzers and generators run inside the compiler host and target netstandard2.0 (ADR-0005). -->
+  <PropertyGroup Condition="'$(PowerSharpProjectKind)' == 'analyzer'">
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+  </PropertyGroup>
+
+  <!-- Everything that is not a library or analyzer may use implicit usings; test and smoke projects prove culture independence. -->
+  <PropertyGroup Condition="'$(PowerSharpProjectKind)' != 'library' and '$(PowerSharpProjectKind)' != 'analyzer'">
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(PowerSharpProjectKind)' == 'test' or '$(PowerSharpProjectKind)' == 'smoke'">
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+</Project>

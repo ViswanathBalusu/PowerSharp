@@ -1,0 +1,23 @@
+<Project>
+  <!--
+    Policy fixtures for tests/PowerSharp.Eng.Tests (T02.01.02, T02.01.03, T02.01.08). Each folder holds one
+    project that the repository policy tests evaluate or build with "dotnet msbuild". They are not part of
+    PowerSharp.slnx, and the test project excludes this folder from its own globs.
+
+    The fixtures behave like library projects under src/ (kind library) so that the library rules apply;
+    pass -p:PowerSharpProjectKind=... to evaluate one as another kind. They keep no packages.lock.json.
+  -->
+  <PropertyGroup>
+    <PowerSharpProjectKind Condition="'$(PowerSharpProjectKind)' == ''">library</PowerSharpProjectKind>
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+    <RestoreLockedMode>false</RestoreLockedMode>
+  </PropertyGroup>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!-- Imported file wins over the import's own settings, so the lock-file settings are repeated after it. -->
+  <PropertyGroup>
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+    <RestoreLockedMode>false</RestoreLockedMode>
+  </PropertyGroup>
+</Project>

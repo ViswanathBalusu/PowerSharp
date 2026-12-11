@@ -1,0 +1,13 @@
+<Project>
+  <!--
+    Projects under src/ are shipped code. They are libraries (AOT and trim analysis, XML documentation)
+    except the two Roslyn components of ADR-0005, which target netstandard2.0. The remaining settings
+    come from the repository root.
+  -->
+  <PropertyGroup Condition="'$(PowerSharpProjectKind)' == ''">
+    <PowerSharpProjectKind>library</PowerSharpProjectKind>
+    <PowerSharpProjectKind Condition="'$(MSBuildProjectName)' == 'PowerSharp.Generators' or '$(MSBuildProjectName)' == 'PowerSharp.Migration.Analyzers'">analyzer</PowerSharpProjectKind>
+  </PropertyGroup>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+</Project>

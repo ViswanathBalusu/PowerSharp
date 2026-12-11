@@ -1,0 +1,37 @@
+<Project InitialTargets="PowerSharpCheckProjectPolicy">
+  <!--
+    Per-project policy of spec 02 sections 5 and 7 (FR-PLT-026, T02.01.02). Each rule is a build error that
+    names the project. The checks run first in every build and restore (InitialTargets), so a fixture or a
+    real project that breaks a rule fails before anything compiles.
+  -->
+  <Import Project="$(PowerSharpEngDir)LockedRestore.targets" />
+
+  <Target Name="PowerSharpCheckProjectPolicy">
+    <PropertyGroup>
+      <_PowerSharpProjectToken>;$(MSBuildProjectName);</_PowerSharpProjectToken>
+    </PropertyGroup>
+
+    <!-- Unsafe code only in the four assemblies of spec 02 section 5. -->
+    <Error Condition="'$(AllowUnsafeBlocks)' == 'true' and !$(PowerSharpUnsafeProjects.Contains('$(_PowerSharpProjectToken)'))"
+           Code="PSBLD001"
+           Text="Project '$(MSBuildProjectName)' sets AllowUnsafeBlocks=true. Unsafe code is allowed only in PowerSharp.Graphics, PowerSharp.Imaging, PowerSharp.Rendering and PowerSharp.Rendering.Native, and every unsafe block needs a // SAFETY: comment (spec 02 section 5, FR-PLT-026)." />
+
+    <!-- Only the packages of spec 02 section 7 may be packed. -->
+    <Error Condition="'$(IsPackable)' == 'true' and !$(PowerSharpPackableProjects.Contains('$(_PowerSharpProjectToken)'))"
+           Code="PSBLD002"
+           Text="Project '$(MSBuildProjectName)' sets IsPackable=true but is not a package of spec 02 section 7. Remove IsPackable, or add the package to the list in spec 02 section 7 and to PowerSharpPackableProjects in Directory.Build.props (FR-PLT-026)." />
+
+    <!-- Libraries keep AOT and trim analysis on. -->
+    <Error Condition="'$(PowerSharpProjectKind)' == 'library' and '$(IsAotCompatible)' != 'true'"
+           Code="PSBLD003"
+           Text="Project '$(MSBuildProjectName)' is a library but sets IsAotCompatible='$(IsAotCompatible)'. Libraries must stay NativeAOT and trimming compatible (spec 02 section 5, FR-PLT-026)." />
+    <Error Condition="'$(PowerSharpProjectKind)' == 'library' and '$(IsTrimmable)' != 'true'"
+           Code="PSBLD004"
+           Text="Project '$(MSBuildProjectName)' is a library but sets IsTrimmable='$(IsTrimmable)'. Libraries must stay trimmable (spec 02 section 5, FR-PLT-026)." />
+
+    <!-- Library-only settings do not belong on tests, tools, samples and apps. -->
+    <Error Condition="'$(PowerSharpProjectKind)' != 'library' and '$(PowerSharpProjectKind)' != 'analyzer' and ('$(IsAotCompatible)' == 'true' or '$(IsTrimmable)' == 'true')"
+           Code="PSBLD005"
+           Text="Project '$(MSBuildProjectName)' (kind '$(PowerSharpProjectKind)') sets IsAotCompatible or IsTrimmable. These are settings of library projects under src/ only (spec 02 section 5, FR-PLT-026)." />
+  </Target>
+</Project>
