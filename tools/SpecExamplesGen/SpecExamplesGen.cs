@@ -24,7 +24,7 @@
 //   --root <dir>       repository root (default: the nearest ancestor of the current directory that holds PowerSharp.slnx)
 //
 // Exit codes: 0 success, 1 check mismatch, 2 usage or input error. Local files only; no network access.
-// The examples are part of the CommonMark Spec (CC BY-SA 4.0); see the LICENSE.md next to the output.
+// The examples are part of the CommonMark Spec (CC BY-SA 4.0); see tests/PowerSharp.Import.Markdown.Tests/Conformance/LICENSE.md.
 //
 // File-based apps publish with NativeAOT by default, which would restore the ILCompiler packages. This repository
 // allows no packages beyond the .NET shared framework for tools (spec 02 section 2), so it is off.
