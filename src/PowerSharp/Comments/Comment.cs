@@ -29,7 +29,7 @@ namespace PowerSharp;
 /// retargets the comment to the slide (FR-DOM-167, FR-DOM-168).
 /// </para>
 /// </remarks>
-public sealed class Comment : ModelNode, IAuthoredComment
+public sealed partial class Comment : ModelNode, IAuthoredComment
 {
     private static readonly SlideAnchor s_slideAnchor = new();
 
@@ -99,6 +99,7 @@ public sealed class Comment : ModelNode, IAuthoredComment
             }
 
             _text = value;
+            RichBodyXml = null;
             OnChanged(ChangeKind.Property);
         }
     }
@@ -144,7 +145,7 @@ public sealed class Comment : ModelNode, IAuthoredComment
     }
 
     /// <summary>Gets the storage of the comment, <see cref="CommentStorage.Legacy"/> or <see cref="CommentStorage.Modern"/>. A reply has the storage of its parent.</summary>
-    public CommentStorage Storage { get; }
+    public CommentStorage Storage { get; private set; }
 
     /// <summary>
     /// Gets or sets the status of a modern comment or reply (<c>status</c>, SR-DOM-053): <see cref="CommentStatus.Active"/> until

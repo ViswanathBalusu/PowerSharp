@@ -1,0 +1,96 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using PowerSharp.Primitives.Geometry;
+
+namespace PowerSharp;
+
+// The state of a comment that only one storage uses, and the switch between the storages (spec 07 section 6.8, FR-DOM-170,
+// FR-DOM-171, T07.04.06). The members are internal: the format readers fill them, the writers read them and
+// CommentStorageConverter drives the switch.
+public sealed partial class Comment
+{
+    /// <summary>
+    /// Gets or sets the XML of the rich <c>p188:txBody</c> of a modern comment as the file holds it, or <see langword="null"/> when
+    /// the body is plain paragraphs of <see cref="Text"/> (FR-DOM-171). Setting <see cref="Text"/> to another value clears it; the
+    /// storage conversion to legacy drops it. A format reader sets it only for a body that plain paragraphs would not reproduce.
+    /// </summary>
+    internal string? RichBodyXml { get; set; }
+
+    /// <summary>
+    /// Gets or sets the GUID of a modern comment (<c>p188:cm@id</c>), or <see langword="null"/> while none is assigned: the comment
+    /// was read from a legacy file or made in legacy storage, and the conversion to modern storage assigns one (spec 07 section 6.8).
+    /// </summary>
+    internal Guid? ModernId { get; set; }
+
+    /// <summary>
+    /// Gets or sets the legacy index of the comment (<c>p:cm@idx</c>, FR-DOM-169), or <see langword="null"/> while none is assigned:
+    /// the comment was made in modern storage, and the conversion to legacy storage assigns one from the author's indexes.
+    /// </summary>
+    internal uint? LegacyIdx { get; set; }
+
+    /// <summary>
+    /// Switches the comment to <see cref="CommentStorage.Modern"/>. Everything a legacy comment holds stays; the status is
+    /// <see cref="CommentStatus.Active"/> and the anchor the slide, as for every legacy comment.
+    /// </summary>
+    internal void SwitchToModern()
+    {
+        if (Storage == CommentStorage.Modern)
+        {
+            return;
+        }
+
+        Storage = CommentStorage.Modern;
+        OnChanged(ChangeKind.Property);
+    }
+
+    /// <summary>
+    /// Switches the comment to <see cref="CommentStorage.Legacy"/>: drops what legacy storage cannot hold (the status, a shape or text
+    /// range anchor, the rich body, the dates, the assignment, the completion and the title), writes the creation time in UTC and
+    /// rounds the position to whole eighth points (FR-DOM-175).
+    /// </summary>
+    /// <returns><see langword="true"/> when data was dropped (<c>PS0721</c>); rounding and the UTC offset lose nothing and are not counted.</returns>
+    internal bool SwitchToLegacy()
+    {
+        if (Storage == CommentStorage.Legacy)
+        {
+            return false;
+        }
+
+        bool lost = _status != CommentStatus.Active
+            || _anchor is not null
+            || RichBodyXml is not null
+            || _startDate is not null
+            || _dueDate is not null
+            || _assignedTo is not null
+            || _complete is not null
+            || _title is not null;
+        _status = CommentStatus.Active;
+        _anchor = null;
+        RichBodyXml = null;
+        _startDate = null;
+        _dueDate = null;
+        _assignedTo = null;
+        _complete = null;
+        _title = null;
+        _created = _created?.ToUniversalTime();
+        _position = _position is { } position ? ToEighthPoints(position) : null;
+        Storage = CommentStorage.Legacy;
+        OnChanged(ChangeKind.Property);
+        return lost;
+    }
+
+    // The nearest eighth points, ties away from zero. A point whose rounded value no longer fits 64 bits of EMU is kept as it is.
+    private static Point2D ToEighthPoints(Point2D point)
+    {
+        try
+        {
+            (long x, long y) = MasterUnits.FromPoint(point);
+            return MasterUnits.ToPoint(x, y);
+        }
+        catch (OverflowException)
+        {
+            return point;
+        }
+    }
+}
