@@ -176,7 +176,27 @@ PowerSharp.Primitives.Diagnostics.UnsupportedFormatException
 PowerSharp.Primitives.Diagnostics.UnsupportedFormatException.UnsupportedFormatException(string! message) -> void
 PowerSharp.Primitives.Diagnostics.UnsupportedFormatException.UnsupportedFormatException(string! message, System.Exception? innerException) -> void
 PowerSharp.Primitives.Geometry.Affine
+PowerSharp.Primitives.Geometry.AffineDecomposition
+PowerSharp.Primitives.Geometry.AffineDecomposition.AffineDecomposition() -> void
+PowerSharp.Primitives.Geometry.AffineDecomposition.AffineDecomposition(PowerSharp.Primitives.Geometry.PointF Translation, double ScaleX, double ScaleY, double RotationRadians, double SkewFactor) -> void
+PowerSharp.Primitives.Geometry.AffineDecomposition.Deconstruct(out PowerSharp.Primitives.Geometry.PointF Translation, out double ScaleX, out double ScaleY, out double RotationRadians, out double SkewFactor) -> void
+PowerSharp.Primitives.Geometry.AffineDecomposition.Equals(PowerSharp.Primitives.Geometry.AffineDecomposition other) -> bool
+PowerSharp.Primitives.Geometry.AffineDecomposition.IsReflection.get -> bool
+PowerSharp.Primitives.Geometry.AffineDecomposition.Rotation.get -> PowerSharp.Primitives.Angle
+PowerSharp.Primitives.Geometry.AffineDecomposition.RotationRadians.get -> double
+PowerSharp.Primitives.Geometry.AffineDecomposition.RotationRadians.init -> void
+PowerSharp.Primitives.Geometry.AffineDecomposition.ScaleX.get -> double
+PowerSharp.Primitives.Geometry.AffineDecomposition.ScaleX.init -> void
+PowerSharp.Primitives.Geometry.AffineDecomposition.ScaleY.get -> double
+PowerSharp.Primitives.Geometry.AffineDecomposition.ScaleY.init -> void
+PowerSharp.Primitives.Geometry.AffineDecomposition.SkewFactor.get -> double
+PowerSharp.Primitives.Geometry.AffineDecomposition.SkewFactor.init -> void
+PowerSharp.Primitives.Geometry.AffineDecomposition.SkewRadians.get -> double
+PowerSharp.Primitives.Geometry.AffineDecomposition.ToMatrix() -> System.Numerics.Matrix3x2
+PowerSharp.Primitives.Geometry.AffineDecomposition.Translation.get -> PowerSharp.Primitives.Geometry.PointF
+PowerSharp.Primitives.Geometry.AffineDecomposition.Translation.init -> void
 PowerSharp.Primitives.Geometry.DeterministicMath
+PowerSharp.Primitives.Geometry.EllipseMath
 PowerSharp.Primitives.Geometry.Insets
 PowerSharp.Primitives.Geometry.Insets.Bottom.get -> PowerSharp.Primitives.Length
 PowerSharp.Primitives.Geometry.Insets.Bottom.init -> void
@@ -278,6 +298,21 @@ PowerSharp.Primitives.Geometry.RectangleF.X.get -> float
 PowerSharp.Primitives.Geometry.RectangleF.X.init -> void
 PowerSharp.Primitives.Geometry.RectangleF.Y.get -> float
 PowerSharp.Primitives.Geometry.RectangleF.Y.init -> void
+PowerSharp.Primitives.Geometry.RelativeRect
+PowerSharp.Primitives.Geometry.RelativeRect.ApplyTo(PowerSharp.Primitives.Geometry.Rect2D bounds) -> PowerSharp.Primitives.Geometry.Rect2D
+PowerSharp.Primitives.Geometry.RelativeRect.Bottom.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Primitives.Geometry.RelativeRect.Bottom.init -> void
+PowerSharp.Primitives.Geometry.RelativeRect.Deconstruct(out PowerSharp.Primitives.Ratio Left, out PowerSharp.Primitives.Ratio Top, out PowerSharp.Primitives.Ratio Right, out PowerSharp.Primitives.Ratio Bottom) -> void
+PowerSharp.Primitives.Geometry.RelativeRect.Equals(PowerSharp.Primitives.Geometry.RelativeRect other) -> bool
+PowerSharp.Primitives.Geometry.RelativeRect.IsNone.get -> bool
+PowerSharp.Primitives.Geometry.RelativeRect.Left.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Primitives.Geometry.RelativeRect.Left.init -> void
+PowerSharp.Primitives.Geometry.RelativeRect.RelativeRect() -> void
+PowerSharp.Primitives.Geometry.RelativeRect.RelativeRect(PowerSharp.Primitives.Ratio Left, PowerSharp.Primitives.Ratio Top, PowerSharp.Primitives.Ratio Right, PowerSharp.Primitives.Ratio Bottom) -> void
+PowerSharp.Primitives.Geometry.RelativeRect.Right.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Primitives.Geometry.RelativeRect.Right.init -> void
+PowerSharp.Primitives.Geometry.RelativeRect.Top.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Primitives.Geometry.RelativeRect.Top.init -> void
 PowerSharp.Primitives.Geometry.Size2D
 PowerSharp.Primitives.Geometry.Size2D.Deconstruct(out PowerSharp.Primitives.Length Width, out PowerSharp.Primitives.Length Height) -> void
 PowerSharp.Primitives.Geometry.Size2D.Equals(PowerSharp.Primitives.Geometry.Size2D other) -> bool
@@ -710,6 +745,8 @@ override PowerSharp.Primitives.Diagnostics.DiagnosticSummary.ToString() -> strin
 override PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.Equals(object? obj) -> bool
 override PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.GetHashCode() -> int
 override PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.ToString() -> string!
+override PowerSharp.Primitives.Geometry.AffineDecomposition.GetHashCode() -> int
+override PowerSharp.Primitives.Geometry.AffineDecomposition.ToString() -> string!
 override PowerSharp.Primitives.Geometry.Insets.GetHashCode() -> int
 override PowerSharp.Primitives.Geometry.Insets.ToString() -> string!
 override PowerSharp.Primitives.Geometry.Point2D.GetHashCode() -> int
@@ -720,6 +757,8 @@ override PowerSharp.Primitives.Geometry.Rect2D.GetHashCode() -> int
 override PowerSharp.Primitives.Geometry.Rect2D.ToString() -> string!
 override PowerSharp.Primitives.Geometry.RectangleF.GetHashCode() -> int
 override PowerSharp.Primitives.Geometry.RectangleF.ToString() -> string!
+override PowerSharp.Primitives.Geometry.RelativeRect.GetHashCode() -> int
+override PowerSharp.Primitives.Geometry.RelativeRect.ToString() -> string!
 override PowerSharp.Primitives.Geometry.Size2D.GetHashCode() -> int
 override PowerSharp.Primitives.Geometry.Size2D.ToString() -> string!
 override PowerSharp.Primitives.Geometry.SizeF.GetHashCode() -> int
@@ -806,11 +845,14 @@ static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.StartLoad(string? f
 static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.StartOperationTimer() -> long
 static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.StartRenderPage(int pageIndex, string? backend = null) -> System.Diagnostics.Activity?
 static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.StartSave(string? format = null) -> System.Diagnostics.Activity?
+static PowerSharp.Primitives.Geometry.Affine.Decompose(System.Numerics.Matrix3x2 m) -> PowerSharp.Primitives.Geometry.AffineDecomposition
 static PowerSharp.Primitives.Geometry.Affine.Flip(bool horizontal, bool vertical, PowerSharp.Primitives.Geometry.PointF center) -> System.Numerics.Matrix3x2
 static PowerSharp.Primitives.Geometry.Affine.RectToRect(PowerSharp.Primitives.Geometry.RectangleF source, PowerSharp.Primitives.Geometry.RectangleF destination) -> System.Numerics.Matrix3x2
 static PowerSharp.Primitives.Geometry.Affine.Rotation(PowerSharp.Primitives.Angle angle, PowerSharp.Primitives.Geometry.PointF center) -> System.Numerics.Matrix3x2
 static PowerSharp.Primitives.Geometry.Affine.TransformBounds(PowerSharp.Primitives.Geometry.RectangleF rect, System.Numerics.Matrix3x2 m) -> PowerSharp.Primitives.Geometry.RectangleF
 static PowerSharp.Primitives.Geometry.Affine.TryInvert(System.Numerics.Matrix3x2 m, out System.Numerics.Matrix3x2 inverse) -> bool
+static PowerSharp.Primitives.Geometry.AffineDecomposition.operator !=(PowerSharp.Primitives.Geometry.AffineDecomposition left, PowerSharp.Primitives.Geometry.AffineDecomposition right) -> bool
+static PowerSharp.Primitives.Geometry.AffineDecomposition.operator ==(PowerSharp.Primitives.Geometry.AffineDecomposition left, PowerSharp.Primitives.Geometry.AffineDecomposition right) -> bool
 static PowerSharp.Primitives.Geometry.DeterministicMath.Atan(double value) -> double
 static PowerSharp.Primitives.Geometry.DeterministicMath.Atan2(double y, double x) -> double
 static PowerSharp.Primitives.Geometry.DeterministicMath.Cos(double radians) -> double
@@ -820,6 +862,10 @@ static PowerSharp.Primitives.Geometry.DeterministicMath.Pow(double x, double y) 
 static PowerSharp.Primitives.Geometry.DeterministicMath.Sin(double radians) -> double
 static PowerSharp.Primitives.Geometry.DeterministicMath.SinCos(double radians) -> (double Sin, double Cos)
 static PowerSharp.Primitives.Geometry.DeterministicMath.Tan(double radians) -> double
+static PowerSharp.Primitives.Geometry.EllipseMath.ParametricFromPolar(double radiusX, double radiusY, double polarAngle) -> double
+static PowerSharp.Primitives.Geometry.EllipseMath.PointAt(float radiusX, float radiusY, PowerSharp.Primitives.Angle parametricAngle) -> PowerSharp.Primitives.Geometry.PointF
+static PowerSharp.Primitives.Geometry.EllipseMath.PointAt(float radiusX, float radiusY, double parametricAngle) -> PowerSharp.Primitives.Geometry.PointF
+static PowerSharp.Primitives.Geometry.EllipseMath.PolarFromParametric(double radiusX, double radiusY, double parametricAngle) -> double
 static PowerSharp.Primitives.Geometry.Insets.Uniform(PowerSharp.Primitives.Length all) -> PowerSharp.Primitives.Geometry.Insets
 static PowerSharp.Primitives.Geometry.Insets.operator !=(PowerSharp.Primitives.Geometry.Insets left, PowerSharp.Primitives.Geometry.Insets right) -> bool
 static PowerSharp.Primitives.Geometry.Insets.operator ==(PowerSharp.Primitives.Geometry.Insets left, PowerSharp.Primitives.Geometry.Insets right) -> bool
@@ -841,6 +887,8 @@ static PowerSharp.Primitives.Geometry.RectangleF.Intersect(PowerSharp.Primitives
 static PowerSharp.Primitives.Geometry.RectangleF.Union(PowerSharp.Primitives.Geometry.RectangleF a, PowerSharp.Primitives.Geometry.RectangleF b) -> PowerSharp.Primitives.Geometry.RectangleF
 static PowerSharp.Primitives.Geometry.RectangleF.operator !=(PowerSharp.Primitives.Geometry.RectangleF left, PowerSharp.Primitives.Geometry.RectangleF right) -> bool
 static PowerSharp.Primitives.Geometry.RectangleF.operator ==(PowerSharp.Primitives.Geometry.RectangleF left, PowerSharp.Primitives.Geometry.RectangleF right) -> bool
+static PowerSharp.Primitives.Geometry.RelativeRect.operator !=(PowerSharp.Primitives.Geometry.RelativeRect left, PowerSharp.Primitives.Geometry.RelativeRect right) -> bool
+static PowerSharp.Primitives.Geometry.RelativeRect.operator ==(PowerSharp.Primitives.Geometry.RelativeRect left, PowerSharp.Primitives.Geometry.RelativeRect right) -> bool
 static PowerSharp.Primitives.Geometry.Size2D.explicit operator PowerSharp.Primitives.Geometry.SizeF(PowerSharp.Primitives.Geometry.Size2D size) -> PowerSharp.Primitives.Geometry.SizeF
 static PowerSharp.Primitives.Geometry.Size2D.operator !=(PowerSharp.Primitives.Geometry.Size2D left, PowerSharp.Primitives.Geometry.Size2D right) -> bool
 static PowerSharp.Primitives.Geometry.Size2D.operator ==(PowerSharp.Primitives.Geometry.Size2D left, PowerSharp.Primitives.Geometry.Size2D right) -> bool
@@ -950,8 +998,10 @@ static PowerSharp.Primitives.Values.ValueParseStatusExtensions.MostSevere(this P
 static readonly PowerSharp.Primitives.Angle.Half -> PowerSharp.Primitives.Angle
 static readonly PowerSharp.Primitives.Angle.Quarter -> PowerSharp.Primitives.Angle
 static readonly PowerSharp.Primitives.Angle.Zero -> PowerSharp.Primitives.Angle
+static readonly PowerSharp.Primitives.Geometry.AffineDecomposition.Identity -> PowerSharp.Primitives.Geometry.AffineDecomposition
 static readonly PowerSharp.Primitives.Geometry.Insets.Zero -> PowerSharp.Primitives.Geometry.Insets
 static readonly PowerSharp.Primitives.Geometry.Point2D.Zero -> PowerSharp.Primitives.Geometry.Point2D
+static readonly PowerSharp.Primitives.Geometry.RelativeRect.None -> PowerSharp.Primitives.Geometry.RelativeRect
 static readonly PowerSharp.Primitives.Geometry.Size2D.Zero -> PowerSharp.Primitives.Geometry.Size2D
 static readonly PowerSharp.Primitives.Length.MaxCoordinate -> PowerSharp.Primitives.Length
 static readonly PowerSharp.Primitives.Length.MinCoordinate -> PowerSharp.Primitives.Length
@@ -963,11 +1013,13 @@ virtual PowerSharp.Primitives.OptionsBase.Equals(PowerSharp.Primitives.OptionsBa
 virtual PowerSharp.Primitives.OptionsBase.PrintMembers(System.Text.StringBuilder! builder) -> bool
 ~override PowerSharp.Primitives.Angle.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Diagnostics.DiagnosticCode.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Geometry.AffineDecomposition.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Geometry.Insets.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Geometry.Point2D.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Geometry.PointF.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Geometry.Rect2D.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Geometry.RectangleF.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Geometry.RelativeRect.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Geometry.Size2D.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Geometry.SizeF.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Length.Equals(object obj) -> bool
