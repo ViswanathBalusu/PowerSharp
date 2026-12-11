@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Threading;
+using PowerSharp.Primitives.IO;
 
 namespace PowerSharp.Primitives.Operations;
 
@@ -43,8 +44,7 @@ public sealed class TemporaryFileRegistry
 
     private const int MaxNameAttempts = 10_000;
 
-    private static readonly StringComparison s_pathComparison =
-        OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+    private static readonly StringComparison s_pathComparison = TemporaryDirectoryDefaults.PathComparison;
 
     private readonly Lock _gate = new();
     private readonly List<string> _paths = [];
@@ -203,10 +203,7 @@ public sealed class TemporaryFileRegistry
                 Share = FileShare.Read,
                 Options = options,
             };
-            if (!OperatingSystem.IsWindows())
-            {
-                streamOptions.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
-            }
+            TemporaryDirectoryDefaults.RestrictToOwner(streamOptions);
 
             FileStream stream;
             try
