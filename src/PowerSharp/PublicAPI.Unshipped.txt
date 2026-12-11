@@ -47,6 +47,12 @@ PowerSharp.EffectiveValue<T>.Equals(PowerSharp.EffectiveValue<T> other) -> bool
 PowerSharp.EffectiveValue<T>.Source.get -> PowerSharp.SourceLevel
 PowerSharp.EffectiveValue<T>.SourceNode.get -> PowerSharp.ModelNode?
 PowerSharp.EffectiveValue<T>.Value.get -> T
+PowerSharp.Formats.AutofitRecompute
+PowerSharp.Formats.AutofitRecompute.Always = 1 -> PowerSharp.Formats.AutofitRecompute
+PowerSharp.Formats.AutofitRecompute.Dirty = 0 -> PowerSharp.Formats.AutofitRecompute
+PowerSharp.Formats.IChartSnapshotService
+PowerSharp.Formats.IFontEmbeddingService
+PowerSharp.Formats.IMathSnapshotService
 PowerSharp.Formats.IPresentationReader
 PowerSharp.Formats.IPresentationReader.Formats.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.DocumentFormat>!
 PowerSharp.Formats.IPresentationReader.Read(System.IO.Stream! stream, PowerSharp.DocumentFormat format, PowerSharp.LoadOptions! options) -> PowerSharp.Presentation!
@@ -55,6 +61,53 @@ PowerSharp.Formats.IPresentationWriter
 PowerSharp.Formats.IPresentationWriter.Formats.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.DocumentFormat>!
 PowerSharp.Formats.IPresentationWriter.Write(PowerSharp.Presentation! presentation, System.IO.Stream! stream, PowerSharp.DocumentFormat format, PowerSharp.SaveOptions! options) -> void
 PowerSharp.Formats.IPresentationWriter.WriteAsync(PowerSharp.Presentation! presentation, System.IO.Stream! stream, PowerSharp.DocumentFormat format, PowerSharp.SaveOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+PowerSharp.Formats.ITextFitService
+PowerSharp.Formats.ITextFitService.Apply(PowerSharp.Presentation! presentation, PowerSharp.Formats.AutofitRecompute scope, System.Threading.CancellationToken cancellationToken) -> PowerSharp.Formats.TextFitReport!
+PowerSharp.Formats.ITextFitService.Measure(PowerSharp.ModelNode! textOwner, System.Threading.CancellationToken cancellationToken) -> PowerSharp.Formats.TextFitMeasurement!
+PowerSharp.Formats.LayoutServices
+PowerSharp.Formats.LayoutServices.<Clone>$() -> PowerSharp.Formats.LayoutServices!
+PowerSharp.Formats.LayoutServices.ChartSnapshot.get -> PowerSharp.Formats.IChartSnapshotService?
+PowerSharp.Formats.LayoutServices.ChartSnapshot.init -> void
+PowerSharp.Formats.LayoutServices.Equals(PowerSharp.Formats.LayoutServices? other) -> bool
+PowerSharp.Formats.LayoutServices.FontEmbedding.get -> PowerSharp.Formats.IFontEmbeddingService?
+PowerSharp.Formats.LayoutServices.FontEmbedding.init -> void
+PowerSharp.Formats.LayoutServices.Images.get -> PowerSharp.Pictures.IImageProcessingService?
+PowerSharp.Formats.LayoutServices.Images.init -> void
+PowerSharp.Formats.LayoutServices.LayoutServices() -> void
+PowerSharp.Formats.LayoutServices.MathSnapshot.get -> PowerSharp.Formats.IMathSnapshotService?
+PowerSharp.Formats.LayoutServices.MathSnapshot.init -> void
+PowerSharp.Formats.LayoutServices.RecomputeAutofit.get -> PowerSharp.Formats.AutofitRecompute
+PowerSharp.Formats.LayoutServices.RecomputeAutofit.init -> void
+PowerSharp.Formats.LayoutServices.SmartArt.get -> PowerSharp.SmartArt.ISmartArtLayoutService?
+PowerSharp.Formats.LayoutServices.SmartArt.init -> void
+PowerSharp.Formats.LayoutServices.TextFit.get -> PowerSharp.Formats.ITextFitService?
+PowerSharp.Formats.LayoutServices.TextFit.init -> void
+PowerSharp.Formats.LayoutServices.Thumbnail.get -> PowerSharp.Formats.Pptx.IThumbnailService?
+PowerSharp.Formats.LayoutServices.Thumbnail.init -> void
+PowerSharp.Formats.LayoutServices.Validate() -> void
+PowerSharp.Formats.Pptx.IThumbnailService
+PowerSharp.Formats.TextFitMeasurement
+PowerSharp.Formats.TextFitMeasurement.<Clone>$() -> PowerSharp.Formats.TextFitMeasurement!
+PowerSharp.Formats.TextFitMeasurement.Deconstruct(out bool Overflows, out PowerSharp.Primitives.Ratio FontScale, out PowerSharp.Primitives.Ratio LineSpacingReduction, out PowerSharp.Primitives.Length RequiredHeight) -> void
+PowerSharp.Formats.TextFitMeasurement.Equals(PowerSharp.Formats.TextFitMeasurement? other) -> bool
+PowerSharp.Formats.TextFitMeasurement.FontScale.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formats.TextFitMeasurement.FontScale.init -> void
+PowerSharp.Formats.TextFitMeasurement.LineSpacingReduction.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formats.TextFitMeasurement.LineSpacingReduction.init -> void
+PowerSharp.Formats.TextFitMeasurement.Overflows.get -> bool
+PowerSharp.Formats.TextFitMeasurement.Overflows.init -> void
+PowerSharp.Formats.TextFitMeasurement.RequiredHeight.get -> PowerSharp.Primitives.Length
+PowerSharp.Formats.TextFitMeasurement.RequiredHeight.init -> void
+PowerSharp.Formats.TextFitMeasurement.TextFitMeasurement(bool Overflows, PowerSharp.Primitives.Ratio FontScale, PowerSharp.Primitives.Ratio LineSpacingReduction, PowerSharp.Primitives.Length RequiredHeight) -> void
+PowerSharp.Formats.TextFitReport
+PowerSharp.Formats.TextFitReport.<Clone>$() -> PowerSharp.Formats.TextFitReport!
+PowerSharp.Formats.TextFitReport.BodiesExamined.get -> int
+PowerSharp.Formats.TextFitReport.BodiesExamined.init -> void
+PowerSharp.Formats.TextFitReport.BodiesUpdated.get -> int
+PowerSharp.Formats.TextFitReport.BodiesUpdated.init -> void
+PowerSharp.Formats.TextFitReport.Deconstruct(out int BodiesExamined, out int BodiesUpdated) -> void
+PowerSharp.Formats.TextFitReport.Equals(PowerSharp.Formats.TextFitReport? other) -> bool
+PowerSharp.Formats.TextFitReport.TextFitReport(int BodiesExamined, int BodiesUpdated) -> void
 PowerSharp.HandoutMaster
 PowerSharp.LoadOptions
 PowerSharp.LoadOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
@@ -95,6 +148,7 @@ PowerSharp.PageKind.Master = 2 -> PowerSharp.PageKind
 PowerSharp.PageKind.NotesMaster = 4 -> PowerSharp.PageKind
 PowerSharp.PageKind.NotesSlide = 3 -> PowerSharp.PageKind
 PowerSharp.PageKind.Slide = 0 -> PowerSharp.PageKind
+PowerSharp.Pictures.IImageProcessingService
 PowerSharp.Presentation
 PowerSharp.Presentation.EnsureVbaProject() -> PowerSharp.Vba.VbaProject!
 PowerSharp.Presentation.RemoveVbaProject() -> bool
@@ -215,6 +269,8 @@ PowerSharp.SaveOptions
 PowerSharp.SaveOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
 PowerSharp.SaveOptions.Diagnostics.init -> void
 PowerSharp.SaveOptions.Equals(PowerSharp.SaveOptions? other) -> bool
+PowerSharp.SaveOptions.Layout.get -> PowerSharp.Formats.LayoutServices!
+PowerSharp.SaveOptions.Layout.init -> void
 PowerSharp.SaveOptions.SaveOptions() -> void
 PowerSharp.SaveOptions.TimeProvider.get -> System.TimeProvider!
 PowerSharp.SaveOptions.TimeProvider.init -> void
@@ -290,6 +346,7 @@ PowerSharp.SlideLayoutType.VerticalTitleAndTextOverChart = 27 -> PowerSharp.Slid
 PowerSharp.SlideMaster
 PowerSharp.SlideMaster.Preserve.get -> bool
 PowerSharp.SlideMaster.Preserve.set -> void
+PowerSharp.SmartArt.ISmartArtLayoutService
 PowerSharp.SourceLevel
 PowerSharp.SourceLevel.BuiltInDefault = 9 -> PowerSharp.SourceLevel
 PowerSharp.SourceLevel.Declared = 0 -> PowerSharp.SourceLevel
@@ -496,6 +553,15 @@ override PowerSharp.EffectiveExplanationStep.ToString() -> string!
 override PowerSharp.EffectiveValue<T>.Equals(object? obj) -> bool
 override PowerSharp.EffectiveValue<T>.GetHashCode() -> int
 override PowerSharp.EffectiveValue<T>.ToString() -> string!
+override PowerSharp.Formats.LayoutServices.Equals(object? obj) -> bool
+override PowerSharp.Formats.LayoutServices.GetHashCode() -> int
+override PowerSharp.Formats.LayoutServices.ToString() -> string!
+override PowerSharp.Formats.TextFitMeasurement.Equals(object? obj) -> bool
+override PowerSharp.Formats.TextFitMeasurement.GetHashCode() -> int
+override PowerSharp.Formats.TextFitMeasurement.ToString() -> string!
+override PowerSharp.Formats.TextFitReport.Equals(object? obj) -> bool
+override PowerSharp.Formats.TextFitReport.GetHashCode() -> int
+override PowerSharp.Formats.TextFitReport.ToString() -> string!
 override PowerSharp.HandoutMaster.Kind.get -> PowerSharp.PageKind
 override PowerSharp.LoadOptions.<Clone>$() -> PowerSharp.LoadOptions!
 override PowerSharp.LoadOptions.Equals(object? obj) -> bool
@@ -544,6 +610,13 @@ static PowerSharp.EffectiveExplanationStep.operator !=(PowerSharp.EffectiveExpla
 static PowerSharp.EffectiveExplanationStep.operator ==(PowerSharp.EffectiveExplanationStep left, PowerSharp.EffectiveExplanationStep right) -> bool
 static PowerSharp.EffectiveValue<T>.operator !=(PowerSharp.EffectiveValue<T> left, PowerSharp.EffectiveValue<T> right) -> bool
 static PowerSharp.EffectiveValue<T>.operator ==(PowerSharp.EffectiveValue<T> left, PowerSharp.EffectiveValue<T> right) -> bool
+static PowerSharp.Formats.LayoutServices.None.get -> PowerSharp.Formats.LayoutServices!
+static PowerSharp.Formats.LayoutServices.operator !=(PowerSharp.Formats.LayoutServices? left, PowerSharp.Formats.LayoutServices? right) -> bool
+static PowerSharp.Formats.LayoutServices.operator ==(PowerSharp.Formats.LayoutServices? left, PowerSharp.Formats.LayoutServices? right) -> bool
+static PowerSharp.Formats.TextFitMeasurement.operator !=(PowerSharp.Formats.TextFitMeasurement? left, PowerSharp.Formats.TextFitMeasurement? right) -> bool
+static PowerSharp.Formats.TextFitMeasurement.operator ==(PowerSharp.Formats.TextFitMeasurement? left, PowerSharp.Formats.TextFitMeasurement? right) -> bool
+static PowerSharp.Formats.TextFitReport.operator !=(PowerSharp.Formats.TextFitReport? left, PowerSharp.Formats.TextFitReport? right) -> bool
+static PowerSharp.Formats.TextFitReport.operator ==(PowerSharp.Formats.TextFitReport? left, PowerSharp.Formats.TextFitReport? right) -> bool
 static PowerSharp.LoadOptions.operator !=(PowerSharp.LoadOptions? left, PowerSharp.LoadOptions? right) -> bool
 static PowerSharp.LoadOptions.operator ==(PowerSharp.LoadOptions? left, PowerSharp.LoadOptions? right) -> bool
 static PowerSharp.PreservedAnchor.AfterChild(int index) -> PowerSharp.PreservedAnchor

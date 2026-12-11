@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Formats;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Vba;
@@ -44,6 +45,14 @@ public sealed record SaveOptions : OptionsBase
     /// </summary>
     public DiagnosticsOptions Diagnostics { get; init; } = DiagnosticsOptions.Default;
 
+    /// <summary>
+    /// Gets the optional save-time layout services: text fit, SmartArt layout, chart and equation snapshots,
+    /// thumbnails, font embedding and image processing (spec 01 section 3.2, IR-ARC-008). The default is
+    /// <see cref="LayoutServices.None"/>, which has no service; writers then keep the declared values and mark
+    /// dependent caches stale.
+    /// </summary>
+    public LayoutServices Layout { get; init; } = LayoutServices.None;
+
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
     /// <see cref="TimeProvider"/> or <see cref="Diagnostics"/> is <see langword="null"/>, or a composed options value is
@@ -70,6 +79,16 @@ public sealed record SaveOptions : OptionsBase
         catch (ArgumentException exception)
         {
             ThrowInvalid(nameof(Vba), "Vba is invalid: " + exception.Message);
+        }
+
+        RequireNotNull(Layout, nameof(Layout));
+        try
+        {
+            Layout.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Layout), "Layout is invalid: " + exception.Message);
         }
     }
 }
