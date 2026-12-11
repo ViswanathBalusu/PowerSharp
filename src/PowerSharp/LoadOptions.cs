@@ -23,6 +23,14 @@ public sealed record LoadOptions : OptionsBase
     /// </summary>
     public TimeProvider TimeProvider { get; init; } = TimeProvider.System;
 
+    /// <summary>
+    /// Gets the seed of the deterministic identifiers that the loaded presentation allocates from now on: section,
+    /// comment and field GUIDs and page creation IDs (spec 07 section 6.10, FR-DOM-006, FR-DOM-150). When
+    /// <see langword="null"/> (the default) the seed is the first 16 bytes of SHA-256 over the bytes of the main part,
+    /// so loading the same file twice gives the same new identifiers. Identifiers already in the file keep their values.
+    /// </summary>
+    public Guid? IdSeed { get; init; }
+
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
     /// <see cref="TimeProvider"/> is <see langword="null"/>, or a composed options value is invalid.

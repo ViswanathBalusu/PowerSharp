@@ -2,6 +2,8 @@
 PowerSharp.CreateOptions
 PowerSharp.CreateOptions.CreateOptions() -> void
 PowerSharp.CreateOptions.Equals(PowerSharp.CreateOptions? other) -> bool
+PowerSharp.CreateOptions.IdSeed.get -> System.Guid?
+PowerSharp.CreateOptions.IdSeed.init -> void
 PowerSharp.CreateOptions.TimeProvider.get -> System.TimeProvider!
 PowerSharp.CreateOptions.TimeProvider.init -> void
 PowerSharp.EffectiveExplanation
@@ -31,6 +33,8 @@ PowerSharp.EffectiveValue<T>.SourceNode.get -> PowerSharp.ModelNode?
 PowerSharp.EffectiveValue<T>.Value.get -> T
 PowerSharp.LoadOptions
 PowerSharp.LoadOptions.Equals(PowerSharp.LoadOptions? other) -> bool
+PowerSharp.LoadOptions.IdSeed.get -> System.Guid?
+PowerSharp.LoadOptions.IdSeed.init -> void
 PowerSharp.LoadOptions.LoadOptions() -> void
 PowerSharp.LoadOptions.TimeProvider.get -> System.TimeProvider!
 PowerSharp.LoadOptions.TimeProvider.init -> void
