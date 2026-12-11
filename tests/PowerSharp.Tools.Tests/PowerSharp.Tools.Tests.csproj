@@ -2,13 +2,15 @@
 
   <!--
     Tests of the repository tools: powersharp-spec (T00.03.01), powersharp-corpus (T36.02.01, Corpus/),
-    powersharp-flaky (T36.12.01, Flaky/), powersharp-reports (T36.18.01, Reports/) and the coverage settings (T36.11.01, Coverage/).
+    powersharp-flaky (T36.12.01, Flaky/), powersharp-reports (T36.18.01 and T36.20.03, Reports/), the coverage settings (T36.11.01, Coverage/),
+    the coverage gate (T36.11.02, Coverage/) and the requirement coverage report (T36.11.03, RequirementCoverage/) of powersharp-coverage.
     MSTest.Sdk is pinned in global.json.
   -->
 
   <ItemGroup>
     <ProjectReference Include="..\..\tools\PowerSharp.SpecTool\PowerSharp.SpecTool.csproj" />
     <ProjectReference Include="..\..\tools\corpus\Corpus.csproj" />
+    <ProjectReference Include="..\..\tools\coverage\Coverage.csproj" />
     <ProjectReference Include="..\..\tools\flaky\Flaky.csproj" />
     <ProjectReference Include="..\..\tools\reports\Reports.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
@@ -21,6 +23,8 @@
     <!-- The coverage settings and the file that wires them into every test run, so the tests check the real files (T36.11.01). -->
     <None Include="..\coverage.runsettings" Link="Fixtures\Coverage\coverage.runsettings" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Directory.Build.props" Link="Fixtures\Coverage\tests.Directory.Build.props" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The committed coverage targets, so the gate tests run against the real file (T36.11.02). -->
+    <None Include="..\..\eng\coverage-targets.json" Link="Fixtures\Coverage\coverage-targets.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- tools/UnicodeGen is a file-based app, so its parsers are compiled into this project as source files (T12.07.01). -->
@@ -30,5 +34,6 @@
     <Compile Include="..\..\tools\UnicodeGen\TrieBuilder.cs" Link="UnicodeGen\TrieBuilder.cs" />
     <Compile Include="..\..\tools\UnicodeGen\UnicodeTableGenerator.cs" Link="UnicodeGen\UnicodeTableGenerator.cs" />
   </ItemGroup>
+
 
 </Project>

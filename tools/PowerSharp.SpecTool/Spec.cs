@@ -17,7 +17,10 @@ internal sealed record Chapter(string Number, string FileName, string FullPath, 
 /// <param name="Number">Numeric part.</param>
 /// <param name="Chapter">Defining chapter.</param>
 /// <param name="Line">1-based line of the row.</param>
-internal sealed record Requirement(string Id, string Kind, string Area, int Number, Chapter Chapter, int Line);
+/// <param name="Priority">Priority cell (<c>P0</c>–<c>P3</c>), or empty when the row has no valid priority.</param>
+/// <param name="Milestone">Milestone cell (<c>M2</c> or a range such as <c>M2–M4</c>), or empty when the row has none.</param>
+/// <param name="Verify">Verify cell (letters such as <c>U, R</c>), or empty when the row has none.</param>
+internal sealed record Requirement(string Id, string Kind, string Area, int Number, Chapter Chapter, int Line, string Priority = "", string Milestone = "", string Verify = "");
 
 /// <summary>A data row of a chapter's feature coverage matrix.</summary>
 /// <param name="Chapter">Chapter holding the row.</param>
@@ -297,7 +300,16 @@ internal static partial class SpecParser
 
             if (valid)
             {
-                requirement = new Requirement(id, kind, area, int.Parse(number, System.Globalization.CultureInfo.InvariantCulture), chapter, row.Line);
+                requirement = new Requirement(
+                    id,
+                    kind,
+                    area,
+                    int.Parse(number, System.Globalization.CultureInfo.InvariantCulture),
+                    chapter,
+                    row.Line,
+                    cells.Count >= 3 && Priority().IsMatch(cells[2]) ? cells[2] : string.Empty,
+                    cells.Count >= 4 ? cells[3] : string.Empty,
+                    cells.Count >= 5 ? cells[4] : string.Empty);
             }
         }
 

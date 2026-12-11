@@ -24,6 +24,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="PowerSharp.Tools.Tests" />
+    <!-- tools/coverage reuses the spec parser for the requirement coverage report (T36.11.03). -->
+    <InternalsVisibleTo Include="powersharp-coverage" />
   </ItemGroup>
 
 </Project>

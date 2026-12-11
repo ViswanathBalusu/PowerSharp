@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    powersharp-coverage: the coverage tooling of spec 36 section 4.18 (FR-TST-441..443).
+    `gate` (T36.11.02, CoverageGate.cs) compares the per-assembly line and branch coverage of the Cobertura reports of a test run
+    with eng/coverage-targets.json and with the reports of the base branch, and fails a pull request that lowers an assembly by more
+    than 0.5 points without a justification line in its description.
+    `requirements` (T36.11.03, RequirementCoverage.cs) reads the [Requirement] attributes of the compiled test assemblies with
+    System.Reflection.Metadata (part of the shared framework; nothing is loaded or run), matches them with the requirement rows that
+    the spec tool parses (it references tools/PowerSharp.SpecTool for that) and reports the tests of every requirement and the
+    P0 requirements that have none. A project rather than a single-file app because tests/PowerSharp.Tools.Tests reference it.
+    Never packed or published (IsPackable stays false).
+    TargetFramework, LangVersion, Nullable, analyzers and versions come from the repository root.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>powersharp-coverage</AssemblyName>
+    <RootNamespace>PowerSharp.Coverage</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.SpecTool\PowerSharp.SpecTool.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.Tools.Tests" />
+  </ItemGroup>
+
+</Project>

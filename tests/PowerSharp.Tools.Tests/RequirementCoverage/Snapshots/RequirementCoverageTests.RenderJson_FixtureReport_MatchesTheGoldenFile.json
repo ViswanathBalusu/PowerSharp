@@ -1,0 +1,159 @@
+{
+  "schema": "powersharp-requirement-coverage/1",
+  "summary": {
+    "requirements": 7,
+    "withTests": 3,
+    "assemblies": 1,
+    "tests": 5,
+    "testsWithRequirements": 5,
+    "unknownIds": 1
+  },
+  "chapters": [
+    {
+      "chapter": "01-alpha",
+      "all": {
+        "total": 4,
+        "withTests": 2
+      },
+      "P0": {
+        "total": 2,
+        "withTests": 1
+      },
+      "P1": {
+        "total": 1,
+        "withTests": 1
+      },
+      "P2": {
+        "total": 1,
+        "withTests": 0
+      },
+      "P3": {
+        "total": 0,
+        "withTests": 0
+      }
+    },
+    {
+      "chapter": "02-beta",
+      "all": {
+        "total": 3,
+        "withTests": 1
+      },
+      "P0": {
+        "total": 2,
+        "withTests": 1
+      },
+      "P1": {
+        "total": 0,
+        "withTests": 0
+      },
+      "P2": {
+        "total": 0,
+        "withTests": 0
+      },
+      "P3": {
+        "total": 1,
+        "withTests": 0
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "id": "FR-AAA-001",
+      "chapter": "01-alpha.md",
+      "priority": "P0",
+      "milestone": "M0",
+      "verify": "U",
+      "tests": [
+        {
+          "assembly": "Fixture.Tests",
+          "name": "Fixture.Tests.AlphaTests+Inner.NestedTest"
+        },
+        {
+          "assembly": "Fixture.Tests",
+          "name": "Fixture.Tests.AlphaTests.Test1"
+        },
+        {
+          "assembly": "Fixture.Tests",
+          "name": "Fixture.Tests.AlphaTests.Test2"
+        }
+      ]
+    },
+    {
+      "id": "FR-AAA-002",
+      "chapter": "01-alpha.md",
+      "priority": "P0",
+      "milestone": "M2",
+      "verify": "U",
+      "tests": []
+    },
+    {
+      "id": "FR-AAA-003",
+      "chapter": "01-alpha.md",
+      "priority": "P1",
+      "milestone": "M1",
+      "verify": "U, R",
+      "tests": [
+        {
+          "assembly": "Fixture.Tests",
+          "name": "Fixture.Tests.AlphaTests.Test2"
+        },
+        {
+          "assembly": "Fixture.Tests",
+          "name": "Fixture.Tests.BetaTests.Custom"
+        }
+      ]
+    },
+    {
+      "id": "FR-AAA-004",
+      "chapter": "01-alpha.md",
+      "priority": "P2",
+      "milestone": "M0–M3",
+      "verify": "R",
+      "tests": []
+    },
+    {
+      "id": "NFR-BBB-001",
+      "chapter": "02-beta.md",
+      "priority": "P0",
+      "milestone": "M0",
+      "verify": "B",
+      "tests": [
+        {
+          "assembly": "Fixture.Tests",
+          "name": "Fixture.Tests.BetaTests.AnnotatedHelper"
+        }
+      ]
+    },
+    {
+      "id": "FR-BBB-002",
+      "chapter": "02-beta.md",
+      "priority": "P0",
+      "milestone": "M5",
+      "verify": "C",
+      "tests": []
+    },
+    {
+      "id": "FR-BBB-003",
+      "chapter": "02-beta.md",
+      "priority": "P3",
+      "milestone": "M1",
+      "verify": "M",
+      "tests": []
+    }
+  ],
+  "p0WithoutTests": [
+    "FR-AAA-002",
+    "FR-BBB-002"
+  ],
+  "unknown": [
+    {
+      "id": "FR-ZZZ-999",
+      "tests": [
+        {
+          "assembly": "Fixture.Tests",
+          "name": "Fixture.Tests.AlphaTests.Test2"
+        }
+      ]
+    }
+  ]
+}

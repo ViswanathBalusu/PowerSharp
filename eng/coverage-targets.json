@@ -1,0 +1,37 @@
+{
+  "$comment": "Coverage targets of spec 36 section 4.18 (FR-TST-441, FR-TST-442), read by 'powersharp-coverage gate' (tools/coverage, T36.11.02). See the 'format' field. Decision D-094 may change the numbers.",
+  "version": 1,
+  "format": [
+    "enforcedFrom: the milestone (M0-M7) from which a missed target fails the gate; before it the gate reports the miss as a warning. FR-TST-441 is a P0 requirement of M7.",
+    "currentMilestone: the milestone the project is in. Raise it when a milestone starts; 'powersharp-coverage gate --milestone Mn' overrides it for one run.",
+    "maxDropPoints: the largest fall of the line coverage of an assembly that a pull request touches, in percentage points, that needs no 'Coverage-Justification: <reason>' line in the pull-request description (FR-TST-442).",
+    "targets[]: name, assemblies (assembly names; * matches any characters; each matching assembly of the run is checked on its own) and lines and/or branches, the minimum percentages. A name without * that is missing from the run is a finding.",
+    "overall: include (name patterns of the assemblies that count, so tools and other assemblies in the Cobertura files do not) and lines, the minimum percentage of all of them together."
+  ],
+  "enforcedFrom": "M7",
+  "currentMilestone": "M0",
+  "maxDropPoints": 0.5,
+  "targets": [
+    {
+      "name": "Foundation libraries (FR-TST-441)",
+      "assemblies": ["PowerSharp.Primitives", "PowerSharp.Packaging"],
+      "lines": 90,
+      "branches": 80
+    },
+    {
+      "name": "Core libraries (FR-TST-441)",
+      "assemblies": ["PowerSharp", "PowerSharp.Graphics", "PowerSharp.Text", "PowerSharp.Imaging", "PowerSharp.Rendering"],
+      "lines": 85,
+      "branches": 75
+    },
+    {
+      "name": "Exporters and importers (FR-TST-441)",
+      "assemblies": ["PowerSharp.Export.*", "PowerSharp.Import.*"],
+      "lines": 80
+    }
+  ],
+  "overall": {
+    "include": ["PowerSharp", "PowerSharp.*"],
+    "lines": 85
+  }
+}

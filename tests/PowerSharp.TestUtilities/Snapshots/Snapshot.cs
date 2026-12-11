@@ -16,7 +16,7 @@ namespace PowerSharp.Testing.Snapshots;
 /// file are normalized before they are compared (<see cref="Normalize"/>), so line ends and trailing white space in
 /// the file never matter. A missing golden file is a failure, not a pass. The golden files are written only when the
 /// environment variable <see cref="UpdateEnvironmentVariable"/> is <c>1</c> (FR-TST-302); the file then holds the
-/// normalized output and the test passes.
+/// normalized output and the test passes. In a CI run (<see cref="SnapshotMode"/>) the variable makes every call fail at once.
 /// </para>
 /// <para>
 /// The folder is derived from <see cref="CallerFilePathAttribute"/>. In a build with deterministic source paths
@@ -27,7 +27,7 @@ namespace PowerSharp.Testing.Snapshots;
 public static class Snapshot
 {
     /// <summary>The environment variable that makes <see cref="Match"/> write golden files instead of failing.</summary>
-    public const string UpdateEnvironmentVariable = "POWERSHARP_UPDATE_SNAPSHOTS";
+    public const string UpdateEnvironmentVariable = SnapshotMode.UpdateEnvironmentVariable;
 
     /// <summary>The name of the folder that holds the golden files, beside the test file.</summary>
     public const string FolderName = "Snapshots";
@@ -64,7 +64,7 @@ public static class Snapshot
     {
         ArgumentNullException.ThrowIfNull(actual);
         string path = GetGoldenPath(callerFilePath, callerMemberName, name, extension);
-        _ = Verify(actual, path, IsUpdateRequested(Environment.GetEnvironmentVariable(UpdateEnvironmentVariable)));
+        MatchAt(actual, path, Environment.GetEnvironmentVariable);
     }
 
     /// <summary>Gets the path of the golden file of a test.</summary>
@@ -114,10 +114,17 @@ public static class Snapshot
     /// <returns><see langword="true"/> only for <c>1</c>.</returns>
     internal static bool IsUpdateRequested(string? value)
     {
-        return string.Equals(value, "1", StringComparison.Ordinal);
+        return SnapshotMode.IsUpdateRequested(value);
     }
 
-    /// <summary>The testable core of <see cref="Match"/>: the golden path and the mode are parameters.</summary>
+    /// <summary>The testable body of <see cref="Match"/>: the golden path and the environment are parameters. The CI guard of <see cref="SnapshotMode"/> runs first, so a forbidden update request fails even when the output matches.</summary>
+    internal static void MatchAt(string actual, string goldenPath, Func<string, string?> getVariable)
+    {
+        bool update = SnapshotMode.Resolve(getVariable);
+        _ = Verify(actual, goldenPath, update);
+    }
+
+    /// <summary>The testable core of <see cref="MatchAt"/>: the golden path and the mode are parameters.</summary>
     internal static Outcome Verify(string actual, string goldenPath, bool update)
     {
         string normalized = Normalize(actual);

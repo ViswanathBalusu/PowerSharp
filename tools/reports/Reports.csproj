@@ -4,7 +4,8 @@
     powersharp-reports: test reporting of spec 36 section 6 (FR-TST-480). T36.18.01 adds `trx-summary`: TRX files
     become an HTML summary per suite plus a Markdown job summary. The reader of TRX files and the merge of
     retry attempts (TestOutcomes.cs) are shared with powersharp-flaky (tools/flaky) and by `powersharp-eng summarize-trx` (T02.03.04, a thin wrapper that appends the Markdown summary to $GITHUB_STEP_SUMMARY). T36.18.03 adds the
-    nightly dashboard to this tool. A project rather than a single-file app because the tests of
+    nightly dashboard to this tool. T36.20.03 adds `snapshot-summary` (SnapshotSummary.cs): the golden files a pull request changes, read from
+    the name-status output of git diff, for the job summary (FR-TST-303). A project rather than a single-file app because the tests of
     tests/PowerSharp.Tools.Tests reference it. Never packed or published (IsPackable stays false).
     TargetFramework, LangVersion, Nullable, analyzers and versions come from the repository root.
   -->

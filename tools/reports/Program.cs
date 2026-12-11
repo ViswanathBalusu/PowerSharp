@@ -10,6 +10,6 @@ internal static class Program
         Console.OutputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
         Console.Out.NewLine = "\n";
         Console.Error.NewLine = "\n";
-        return ReportsCli.Run(args, Console.Out, Console.Error);
+        return ReportsCli.Run(args, Console.Out, Console.Error, Console.In);
     }
 }
