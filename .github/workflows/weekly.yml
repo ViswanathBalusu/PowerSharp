@@ -1,0 +1,126 @@
+# The `weekly` workflow, Tier 3 platform builds and smoke tests (spec 02 section 8, section 3, FR-PLT-015, FR-PLT-016).
+#
+# Tier 3 RIDs are built and smoke-tested once a week and on request. This file starts with the browser-wasm job (T02.05.06);
+# the QEMU legs (T02.05.02), Android (T02.05.04), Apple platforms (T02.05.05) and WASI (T02.05.07) add their jobs here.
+#
+# browser-wasm: tests/PowerSharp.Smoke.Browser is published for browser-wasm with WasmEnableThreads=false (the single-threaded
+# .NET WebAssembly runtime, FR-PLT-012), served from 127.0.0.1 and run in a headless Chromium by
+# tests/PowerSharp.Smoke.Browser/run-headless.mjs. The job passes only when the page console shows `SMOKE DONE PASS` and
+# `SMOKE no-threads PASS` (library parallelism ran sequentially on the main thread, FR-PLT-014). A second run loads the page
+# with a fixture step that starts a Thread, the failure a library that ignores FR-PLT-012 would cause, and the job fails unless
+# that run fails in exactly that step: a green job therefore means that the check can fail.
+#
+# No workload is installed: the interpreter build of the browser-wasm runtime needs neither the `wasm-tools` workload nor
+# emscripten, and `dotnet publish` runs the IL trimmer without it. No npm package is used (spec 02 section 2.4): run-headless.mjs
+# uses only what Node.js 22 and newer ship.
+#
+# The browser is Chrome for Testing's chrome-headless-shell. Its version, URL and SHA-256 are pinned in
+# tests/PowerSharp.Smoke.Browser/chrome-for-testing.json; the job refuses a download whose digest differs (D-147).
+#
+# Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`): read-only repository access, every third-party
+# action pinned to a full commit SHA with the release in a comment, no secrets.
+name: weekly
+
+on:
+  schedule:
+    # Sundays 04:00 UTC.
+    - cron: "0 4 * * 0"
+  workflow_dispatch:
+
+concurrency:
+  group: weekly-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  browser-wasm:
+    name: browser-wasm (headless, no threads)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PIN: tests/PowerSharp.Smoke.Browser/chrome-for-testing.json
+      APP: tests/PowerSharp.Smoke.Browser/bin/Release/net10.0/publish/wwwroot
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        # global.json pins the SDK (11, D-112); every project still targets net10.0, so the 10 runtime and its browser-wasm pack are used.
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Install Node.js
+        # run-headless.mjs needs the global WebSocket of Node.js 22 and newer.
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-weekly-browser-wasm-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-weekly-browser-wasm-
+      # The digest comes from the pin file in the repository, never from the network. A mismatch stops the job before the zip is unpacked.
+      - name: Download and verify the headless Chromium
+        run: |
+          pin_url=$(jq -r '.platforms.linux64.url' "$PIN")
+          pin_sha=$(jq -r '.platforms.linux64.sha256' "$PIN")
+          pin_exe=$(jq -r '.platforms.linux64.executable' "$PIN")
+          case "$pin_url" in
+            https://storage.googleapis.com/chrome-for-testing-public/*) ;;
+            *) echo "The browser must come from storage.googleapis.com/chrome-for-testing-public, not $pin_url"; exit 1 ;;
+          esac
+          dir="$RUNNER_TEMP/browser"
+          mkdir -p "$dir/unpacked"
+          curl -fsSL --retry 5 --output "$dir/browser.zip" "$pin_url"
+          echo "$pin_sha  $dir/browser.zip" | sha256sum --check --strict -
+          unzip -q "$dir/browser.zip" -d "$dir/unpacked"
+          echo "POWERSHARP_SMOKE_BROWSER=$dir/unpacked/$pin_exe" >> "$GITHUB_ENV"
+          "$dir/unpacked/$pin_exe" --version
+      # CI=true: locked restore and warnings as errors, like every other job. Every IL2xxx and IL3xxx trim warning is an error (see the project).
+      - name: Publish the browser-wasm smoke app
+        run: dotnet publish tests/PowerSharp.Smoke.Browser/PowerSharp.Smoke.Browser.csproj -c Release
+      - name: Run the smoke scenario in headless Chromium
+        run: |
+          mkdir -p artifacts/browser-smoke
+          node tests/PowerSharp.Smoke.Browser/run-headless.mjs --app "$APP" --require --log artifacts/browser-smoke/console.log 2>&1 | tee artifacts/browser-smoke/run.log
+      # The negative control runs even when the scenario failed, so one run shows both results.
+      - name: Check that starting a Thread in the page fails the run
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/PowerSharp.Smoke.Browser/run-headless.mjs --app "$APP" --require --fixture --log artifacts/browser-smoke/fixture-console.log 2>&1 | tee artifacts/browser-smoke/fixture.log
+      - name: Report the SMOKE lines
+        if: always()
+        run: |
+          {
+            echo "### browser-wasm smoke (no threads)"
+            echo '```'
+            for log in artifacts/browser-smoke/run.log artifacts/browser-smoke/fixture.log; do
+              if [ -f "$log" ]; then echo "# $(basename "$log")"; grep -E '^SMOKE ' "$log" || true; fi
+            done
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the console logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-smoke
+          path: artifacts/browser-smoke/
+          if-no-files-found: warn
+          retention-days: 30

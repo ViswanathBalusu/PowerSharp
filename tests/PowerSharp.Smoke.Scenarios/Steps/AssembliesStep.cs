@@ -9,6 +9,9 @@ namespace PowerSharp.Smoke.Scenarios.Steps;
 /// succeeds in a NativeAOT image only for assemblies that the host rooted (TrimmerRootAssembly in PowerSharp.Aot.Smoke). It does not
 /// touch the internal <c>AssemblyMarker</c> types: reflection over them is not trim safe (IL2026) and a public marker or
 /// InternalsVisibleTo would break T01.01.01 and FR-TST-010.
+/// A host without the ASP.NET Core shared framework (the browser-wasm host, T02.05.06, which compiles these sources itself) defines
+/// POWERSHARP_SMOKE_NO_ASPNETCORE and leaves out the three assemblies that need it (FR-PLT-006: PowerSharp.Mcp,
+/// PowerSharp.Agents.AgUi, PowerSharp.Agents.A2A).
 /// </summary>
 internal static class AssembliesStep
 {
@@ -33,10 +36,12 @@ internal static class AssembliesStep
         "PowerSharp.Ai",
         "PowerSharp.Ai.Tokenizers",
         "PowerSharp.Conversion",
-        "PowerSharp.Mcp",
         "PowerSharp.Agents",
+#if !POWERSHARP_SMOKE_NO_ASPNETCORE
+        "PowerSharp.Mcp",
         "PowerSharp.Agents.AgUi",
         "PowerSharp.Agents.A2A",
+#endif
     ];
 
     internal static SmokeStep Create()

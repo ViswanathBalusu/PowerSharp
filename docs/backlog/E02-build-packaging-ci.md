@@ -436,7 +436,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.06 — Browser WebAssembly smoke without threads
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: review (the weekly run on GitHub, with its link recorded, waits until the repository has a GitHub remote; passes locally in headless Chromium)
 - Estimate: M
 - Depends on: T02.05.03
 - Spec: FR-PLT-015, FR-PLT-012, FR-PLT-014
