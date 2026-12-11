@@ -1,4 +1,6 @@
 #nullable enable
+PowerSharp.Animation.ExclusiveTimeNode
+PowerSharp.Animation.ExclusiveTimeNode.ExclusiveTimeNode() -> void
 PowerSharp.Animation.KeyTime
 PowerSharp.Animation.KeyTime.Equals(PowerSharp.Animation.KeyTime other) -> bool
 PowerSharp.Animation.KeyTime.Fraction.get -> PowerSharp.Primitives.Ratio?
@@ -7,6 +9,14 @@ PowerSharp.Animation.KeyTime.KeyTime() -> void
 PowerSharp.Animation.KeyTime.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 PowerSharp.Animation.KeyTime.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 PowerSharp.Animation.KeyTime.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+PowerSharp.Animation.NextAction
+PowerSharp.Animation.NextAction.None = 0 -> PowerSharp.Animation.NextAction
+PowerSharp.Animation.NextAction.Seek = 1 -> PowerSharp.Animation.NextAction
+PowerSharp.Animation.ParallelTimeNode
+PowerSharp.Animation.ParallelTimeNode.ParallelTimeNode() -> void
+PowerSharp.Animation.PreviousAction
+PowerSharp.Animation.PreviousAction.None = 0 -> PowerSharp.Animation.PreviousAction
+PowerSharp.Animation.PreviousAction.SkipTimed = 1 -> PowerSharp.Animation.PreviousAction
 PowerSharp.Animation.RepeatCount
 PowerSharp.Animation.RepeatCount.Count.get -> double?
 PowerSharp.Animation.RepeatCount.Equals(PowerSharp.Animation.RepeatCount other) -> bool
@@ -16,6 +26,20 @@ PowerSharp.Animation.RepeatCount.Thousandths.get -> uint?
 PowerSharp.Animation.RepeatCount.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 PowerSharp.Animation.RepeatCount.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 PowerSharp.Animation.RepeatCount.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+PowerSharp.Animation.SequenceTimeNode
+PowerSharp.Animation.SequenceTimeNode.Concurrent.get -> bool?
+PowerSharp.Animation.SequenceTimeNode.Concurrent.set -> void
+PowerSharp.Animation.SequenceTimeNode.NextAction.get -> PowerSharp.Animation.NextAction?
+PowerSharp.Animation.SequenceTimeNode.NextAction.set -> void
+PowerSharp.Animation.SequenceTimeNode.PreviousAction.get -> PowerSharp.Animation.PreviousAction?
+PowerSharp.Animation.SequenceTimeNode.PreviousAction.set -> void
+PowerSharp.Animation.SequenceTimeNode.SequenceTimeNode() -> void
+PowerSharp.Animation.TimeNode
+PowerSharp.Animation.TimeNodeList
+PowerSharp.Animation.TimeNodeList.Add(PowerSharp.Animation.TimeNode! node) -> void
+PowerSharp.Animation.TimeNodeList.Insert(int index, PowerSharp.Animation.TimeNode! node) -> void
+PowerSharp.Animation.TimeNodeList.Move(int fromIndex, int toIndex) -> void
+PowerSharp.Animation.TimeNodeList.Remove(PowerSharp.Animation.TimeNode! node) -> bool
 PowerSharp.Animation.TimeValue
 PowerSharp.Animation.TimeValue.Equals(PowerSharp.Animation.TimeValue other) -> bool
 PowerSharp.Animation.TimeValue.IsIndefinite.get -> bool

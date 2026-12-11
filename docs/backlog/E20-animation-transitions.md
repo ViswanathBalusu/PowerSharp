@@ -249,7 +249,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.04.02 — Time node hierarchy and child lists
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T20.04.01
 - Spec: FR-ANI-003, FR-ANI-004, FR-ANI-005, FR-ANI-007, IR-ANI-002, IR-ANI-004
