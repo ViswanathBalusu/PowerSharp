@@ -461,7 +461,7 @@
 
 #### T04.06.02 — Shortest round-trip double formatting
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: L
 - Depends on: T04.06.01
 - Spec: FR-CORE-302, FR-CORE-304, FR-CORE-305

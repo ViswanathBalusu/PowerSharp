@@ -485,6 +485,10 @@ PowerSharp.Primitives.Unicode.UnicodeScript.WarangCiti = 165 -> PowerSharp.Primi
 PowerSharp.Primitives.Unicode.UnicodeScript.Yezidi = 169 -> PowerSharp.Primitives.Unicode.UnicodeScript
 PowerSharp.Primitives.Unicode.UnicodeScript.Yi = 170 -> PowerSharp.Primitives.Unicode.UnicodeScript
 PowerSharp.Primitives.Unicode.UnicodeScript.ZanabazarSquare = 171 -> PowerSharp.Primitives.Unicode.UnicodeScript
+PowerSharp.Primitives.Values.DoubleField
+PowerSharp.Primitives.Values.DoubleField.XsdDecimal = 2 -> PowerSharp.Primitives.Values.DoubleField
+PowerSharp.Primitives.Values.DoubleField.XsdDouble = 0 -> PowerSharp.Primitives.Values.DoubleField
+PowerSharp.Primitives.Values.DoubleField.XsdFloat = 1 -> PowerSharp.Primitives.Values.DoubleField
 PowerSharp.Primitives.Values.InvariantFormat
 PowerSharp.Primitives.Values.OoxmlValues
 PowerSharp.Primitives.Values.ParseStrictness
@@ -725,6 +729,8 @@ static PowerSharp.Primitives.Unicode.CoreUnicode.IsDefaultIgnorableCodePoint(int
 static PowerSharp.Primitives.Unicode.CoreUnicode.UnicodeVersion.get -> System.Version!
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(decimal value, System.Span<byte> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(decimal value, System.Span<char> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(double value, PowerSharp.Primitives.Values.DoubleField field, System.Span<byte> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(double value, PowerSharp.Primitives.Values.DoubleField field, System.Span<char> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(int value, System.Span<byte> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(int value, System.Span<char> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(long value, System.Span<byte> destination, out int written) -> bool
