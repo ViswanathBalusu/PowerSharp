@@ -356,7 +356,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.04.02 — FAT, DIFAT and chain walking
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T06.04.01
 - Spec: FR-PKG-331, FR-PKG-332, FR-PKG-525

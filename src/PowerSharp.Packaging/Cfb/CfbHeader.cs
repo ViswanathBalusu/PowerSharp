@@ -207,8 +207,9 @@ internal sealed class CfbHeader
     }
 
     // The failure is created and reported in one place (FR-DIA-112), with the offset of the field that makes the file unreadable.
+    // The FAT and chain readers of the same format use it for their PS0671 failures.
     [DoesNotReturn]
-    private static void ThrowCorrupt(DiagnosticsReporter diagnostics, string field, long offset, string reason)
+    internal static void ThrowCorrupt(DiagnosticsReporter diagnostics, string field, long? offset, string reason)
     {
         var location = new DiagnosticLocation(ByteOffset: offset, RecordPath: field);
         var exception = new CorruptDocumentException(DiagnosticDescriptors.CfbChainCorrupt.Code, reason, location);
