@@ -777,7 +777,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.13.01 — Bomb corpus
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T36.21.01
 - Spec: TR-DIA-006
@@ -797,7 +797,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.13.03 — Limit test kit for enforcing epics
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.02.03, T36.01.01
 - Spec: TR-DIA-005

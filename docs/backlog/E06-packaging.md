@@ -189,7 +189,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.02.05 — Content-types stream writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.02.04, T06.06.07
 - Spec: FR-PKG-137, FR-PKG-138, SR-PKG-002, SR-PKG-003
@@ -229,7 +229,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.02.09 — Sniffer use for missing and contradicting content types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Milestone: M1
 - Estimate: S
 - Depends on: T06.02.04, T06.06.05

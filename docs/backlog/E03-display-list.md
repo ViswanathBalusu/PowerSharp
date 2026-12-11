@@ -652,7 +652,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.08.06 — Fallback diagnostics and metrics
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.08.03, T05.01.01, T01.08.03
 - Spec: FR-DLS-077
@@ -760,7 +760,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.10.01 — Binary format document
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: none
 - Spec: FR-DLS-081, FR-DLS-082, FR-DLS-086
@@ -907,7 +907,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.12.01 — Scene manifest and loader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: none
 - Spec: TR-DLS-002
@@ -1115,7 +1115,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.15.01 — StructureTag associated content items
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.01.03
 - Spec: FR-DLS-101

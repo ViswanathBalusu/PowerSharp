@@ -131,7 +131,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.02.01 — Font sources, options and rule records
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: none
 - Spec: FR-LYT-040, FR-LYT-401
@@ -368,7 +368,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.04.01 — Shaping buffer, mapping and clusters
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.01.08, T12.03.08
 - Spec: FR-LYT-140, FR-LYT-141, FR-LYT-149
@@ -1145,7 +1145,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.06.02 — WOFF 2.0 decoding
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: none
 - Spec: FR-LYT-352
@@ -1165,7 +1165,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.06.04 — EOT
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: none
 - Spec: FR-LYT-354, FR-LYT-356, SR-LYT-014
@@ -1490,7 +1490,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.21.01 — Font, shaping and layout limits
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T12.01.08
 - Spec: FR-LYT-430, FR-LYT-434

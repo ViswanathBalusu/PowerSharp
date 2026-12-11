@@ -46,7 +46,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.01.02 — dir stream records
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T33.01.01, T33.03.01
 - Spec: FR-VBA-020, FR-VBA-021, FR-VBA-025, FR-VBA-026, SR-VBA-002

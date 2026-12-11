@@ -1281,7 +1281,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.23.01 — Nightly campaign runner
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T36.06.03
 - Spec: FR-TST-240, NFR-TST-006

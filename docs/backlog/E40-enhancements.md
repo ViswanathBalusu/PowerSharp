@@ -2497,7 +2497,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.37.02 — Markdown fuzz target
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T40.10.06
 - Spec: FR-ENH-401
