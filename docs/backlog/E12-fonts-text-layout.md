@@ -1135,7 +1135,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.06.01 — WOFF 1.0
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-LYT-350, FR-LYT-351

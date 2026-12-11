@@ -417,3 +417,6 @@ static PowerSharp.Text.Embedding.Woff2Codec.Encode(System.ReadOnlySpan<byte> sfn
 static PowerSharp.Text.Embedding.Woff2EncodeOptions.Default.get -> PowerSharp.Text.Embedding.Woff2EncodeOptions!
 static PowerSharp.Text.Embedding.Woff2EncodeOptions.operator !=(PowerSharp.Text.Embedding.Woff2EncodeOptions? left, PowerSharp.Text.Embedding.Woff2EncodeOptions? right) -> bool
 static PowerSharp.Text.Embedding.Woff2EncodeOptions.operator ==(PowerSharp.Text.Embedding.Woff2EncodeOptions? left, PowerSharp.Text.Embedding.Woff2EncodeOptions? right) -> bool
+PowerSharp.Text.Embedding.WoffCodec
+static PowerSharp.Text.Embedding.WoffCodec.Decode(System.ReadOnlySpan<byte> woff) -> byte[]!
+static PowerSharp.Text.Embedding.WoffCodec.Encode(System.ReadOnlySpan<byte> sfnt) -> byte[]!

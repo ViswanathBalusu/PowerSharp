@@ -28,8 +28,8 @@ internal static class FontRepair
 
     /// <summary>
     /// Recognizes font data in a format that is not read (FR-LYT-028, FR-LYT-029): Type 1 (PFA and PFB), BDF and PCF bitmap fonts, Mac
-    /// resource-fork fonts (a resource fork or <c>.dfont</c>, and AppleSingle and AppleDouble files) and WOFF. WOFF 2.0 data never gets
-    /// here: <c>FontFace.Load</c> decodes it first (<c>Woff2Decoder.DecodeIfWoff2</c>, FR-LYT-352).
+    /// resource-fork fonts (a resource fork or <c>.dfont</c>, and AppleSingle and AppleDouble files). WOFF and WOFF 2.0 data never get
+    /// here: <c>FontFace.Load</c> decodes them first (<c>WoffCodec.DecodeIfWoff</c>, FR-LYT-350; <c>Woff2Decoder.DecodeIfWoff2</c>, FR-LYT-352).
     /// </summary>
     /// <param name="start">The first bytes of the data, up to <see cref="SignatureLength"/>.</param>
     /// <returns>A sentence that names the format and says that the data is skipped; <see langword="null"/> for any other data.</returns>
@@ -65,8 +65,6 @@ internal static class FontRepair
                     return "The data is an AppleSingle or AppleDouble file that holds a Mac resource fork; resource-fork fonts are not supported and it is skipped.";
                 case 0x00000100:
                     return "The data is a Mac resource fork (or a .dfont file); resource-fork fonts are not supported and it is skipped.";
-                case 0x774F4646:
-                    return "The data is a WOFF font, which is not decoded yet; it is skipped.";
                 case 0x00010000:
                 case 0x4F54544F:
                 case 0x74727565:
