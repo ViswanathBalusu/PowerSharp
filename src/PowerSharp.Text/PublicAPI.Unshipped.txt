@@ -399,3 +399,21 @@ static PowerSharp.Text.Embedding.EotEncodeOptions.Default.get -> PowerSharp.Text
 static PowerSharp.Text.Embedding.EotEncodeOptions.operator !=(PowerSharp.Text.Embedding.EotEncodeOptions? left, PowerSharp.Text.Embedding.EotEncodeOptions? right) -> bool
 static PowerSharp.Text.Embedding.EotEncodeOptions.operator ==(PowerSharp.Text.Embedding.EotEncodeOptions? left, PowerSharp.Text.Embedding.EotEncodeOptions? right) -> bool
 static PowerSharp.Text.Embedding.Woff2Codec.Decode(System.ReadOnlySpan<byte> woff2) -> byte[]!
+PowerSharp.Text.Embedding.Woff2EncodeOptions
+PowerSharp.Text.Embedding.Woff2EncodeOptions.<Clone>$() -> PowerSharp.Text.Embedding.Woff2EncodeOptions!
+PowerSharp.Text.Embedding.Woff2EncodeOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink?
+PowerSharp.Text.Embedding.Woff2EncodeOptions.Diagnostics.init -> void
+PowerSharp.Text.Embedding.Woff2EncodeOptions.Equals(PowerSharp.Text.Embedding.Woff2EncodeOptions? other) -> bool
+PowerSharp.Text.Embedding.Woff2EncodeOptions.Quality.get -> int
+PowerSharp.Text.Embedding.Woff2EncodeOptions.Quality.init -> void
+PowerSharp.Text.Embedding.Woff2EncodeOptions.Woff2EncodeOptions() -> void
+const PowerSharp.Text.Embedding.Woff2EncodeOptions.DefaultQuality = 11 -> int
+const PowerSharp.Text.Embedding.Woff2EncodeOptions.MaxQuality = 11 -> int
+const PowerSharp.Text.Embedding.Woff2EncodeOptions.MinQuality = 0 -> int
+override PowerSharp.Text.Embedding.Woff2EncodeOptions.Equals(object? obj) -> bool
+override PowerSharp.Text.Embedding.Woff2EncodeOptions.GetHashCode() -> int
+override PowerSharp.Text.Embedding.Woff2EncodeOptions.ToString() -> string!
+static PowerSharp.Text.Embedding.Woff2Codec.Encode(System.ReadOnlySpan<byte> sfnt, PowerSharp.Text.Embedding.Woff2EncodeOptions? options = null) -> byte[]!
+static PowerSharp.Text.Embedding.Woff2EncodeOptions.Default.get -> PowerSharp.Text.Embedding.Woff2EncodeOptions!
+static PowerSharp.Text.Embedding.Woff2EncodeOptions.operator !=(PowerSharp.Text.Embedding.Woff2EncodeOptions? left, PowerSharp.Text.Embedding.Woff2EncodeOptions? right) -> bool
+static PowerSharp.Text.Embedding.Woff2EncodeOptions.operator ==(PowerSharp.Text.Embedding.Woff2EncodeOptions? left, PowerSharp.Text.Embedding.Woff2EncodeOptions? right) -> bool

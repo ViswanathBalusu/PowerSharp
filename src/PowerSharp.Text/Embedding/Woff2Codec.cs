@@ -18,6 +18,10 @@ namespace PowerSharp.Text.Embedding;
 /// most 100 times the compressed size. <c>FontFace.Load</c> decodes WOFF 2.0 data itself, so a caller only needs this class for the
 /// sfnt bytes.
 /// </para>
+/// <para>
+/// Encoding writes every table with the null transform and compresses them in one Brotli stream (<see cref="Encode"/>); see
+/// <see cref="Woff2EncodeOptions"/> for the quality.
+/// </para>
 /// </remarks>
 public static class Woff2Codec
 {
@@ -31,5 +35,23 @@ public static class Woff2Codec
         var reporter = new DiagnosticsReporter(DiagnosticsSinks.Null);
         FontFaults.RequireFileSize(reporter, null, woff2.Length);
         return Woff2Decoder.Decode(woff2, reporter, null);
+    }
+
+    /// <summary>
+    /// Encodes a standard sfnt font, or a font collection, as WOFF 2.0 (FR-LYT-353): every table with the null transform, all tables in
+    /// one Brotli stream. <see cref="Decode(ReadOnlySpan{byte})"/> returns the same tables, so that encoding then decoding gives the
+    /// input font (a <c>DSIG</c> table is left out, and the checksums and padding are those of a canonically written font).
+    /// </summary>
+    /// <param name="sfnt">The font: a TrueType or OpenType font, or a collection.</param>
+    /// <param name="options">The options, or <see langword="null"/> for <see cref="Woff2EncodeOptions.Default"/> (Brotli quality 11).</param>
+    /// <returns>The WOFF 2.0 file; the same input and quality always give the same bytes.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><see cref="Woff2EncodeOptions.Quality"/> is not from 0 to 11.</exception>
+    /// <exception cref="CorruptDocumentException">The data is not a usable sfnt font, or it is larger than <c>Font.MaxFileSize</c> or its tables than <c>Font.MaxDecompressedSize</c> (PS1201, reported first).</exception>
+    /// <exception cref="UnsupportedFormatException">The data is in another font format, such as WOFF (PS1201, reported first).</exception>
+    public static byte[] Encode(ReadOnlySpan<byte> sfnt, Woff2EncodeOptions? options = null)
+    {
+        options ??= Woff2EncodeOptions.Default;
+        var reporter = new DiagnosticsReporter(options.Diagnostics ?? DiagnosticsSinks.Null);
+        return Woff2Encoder.Encode(sfnt, options.Quality, reporter);
     }
 }
