@@ -11,8 +11,8 @@ namespace PowerSharp.Primitives.Resources;
 /// <summary>
 /// The built-in <see cref="IResourceResolver"/> implementations (spec 05 section 3.5, FR-DIA-230, FR-DIA-234, FR-DIA-235): a resolver
 /// that denies everything, one that serves content held in memory, one that delegates to a function, and one that asks several
-/// resolvers in order. None of them touches the file system or the network; the sandboxed file-system resolver (T05.04.05) and the
-/// sample HTTP resolver are separate.
+/// resolvers in order, and the sandboxed file-system resolver (<see cref="FileSystem"/>). Only the last touches the file system, and only
+/// below its roots; none uses the network, and the sample HTTP resolver is outside the library.
 /// </summary>
 /// <remarks>
 /// All resolvers that this class returns are immutable and thread-safe. They never return <see langword="null"/>.
@@ -27,6 +27,34 @@ public static class ResourceResolvers
     /// </summary>
     /// <value>The one shared instance, which is thread-safe.</value>
     public static IResourceResolver DenyAll => DenyAllResourceResolver.Instance;
+
+    /// <summary>
+    /// Creates the sandboxed file-system resolver (spec 05 section 6.9, FR-DIA-261 to FR-DIA-265): it serves <c>file:</c> URIs, and
+    /// relative targets that reach it without a base URI, from below <see cref="FileSystemResolverOptions.AllowedRoots"/> only.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// It denies (PS0530) UNC paths unless <see cref="FileSystemResolverOptions.AllowUncPaths"/> is set, device and extended paths
+    /// (<c>\\?\</c>, <c>\\.\</c>) and reserved device names such as <c>CON</c>, alternate data streams, control characters, paths that
+    /// canonicalize to a place outside the roots, links whose final target lies outside the roots (and any link when
+    /// <see cref="FileSystemResolverOptions.AllowLinksInsideRoots"/> is <see langword="false"/>), directories, and files larger than
+    /// <see cref="FileSystemResolverOptions.MaxBytes"/>. A file that does not exist is <see cref="ResourceResolution.NotFound"/>. The
+    /// text checks are the same on every platform; only the case rule of a root is the one its file system reports.
+    /// </para>
+    /// <para>
+    /// A request in another scheme gets <see cref="ResourceResolution.UseDefault"/>, so the resolver can be part of a <see cref="Chain"/>.
+    /// The provided content opens the file read-only with <see cref="System.IO.FileShare.Read"/> each time it is opened; its media type is
+    /// not set, because the resolver does not read the file to find it out.
+    /// </para>
+    /// </remarks>
+    /// <param name="options">The sandbox. The roots are canonicalized and probed when the resolver is created.</param>
+    /// <returns>An immutable, thread-safe resolver.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The options are invalid (see <see cref="FileSystemResolverOptions.Validate"/>).</exception>
+    public static IResourceResolver FileSystem(FileSystemResolverOptions options)
+    {
+        return new FileSystemResourceResolver(options);
+    }
 
     /// <summary>
     /// Creates a resolver that serves the content in <paramref name="resources"/>, matched by the resolved URI of the request

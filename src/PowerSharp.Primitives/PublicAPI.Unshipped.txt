@@ -2734,3 +2734,86 @@ PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.ThrowSourceModified(string
 PowerSharp.Primitives.Resources.StreamAccess
 PowerSharp.Primitives.Resources.StreamAccess.CopyAndRelease = 0 -> PowerSharp.Primitives.Resources.StreamAccess
 PowerSharp.Primitives.Resources.StreamAccess.KeepOpen = 1 -> PowerSharp.Primitives.Resources.StreamAccess
+PowerSharp.Primitives.Resources.FileSystemResolverOptions
+PowerSharp.Primitives.Resources.FileSystemResolverOptions.<Clone>$() -> PowerSharp.Primitives.Resources.FileSystemResolverOptions!
+PowerSharp.Primitives.Resources.FileSystemResolverOptions.AllowLinksInsideRoots.get -> bool
+PowerSharp.Primitives.Resources.FileSystemResolverOptions.AllowLinksInsideRoots.init -> void
+PowerSharp.Primitives.Resources.FileSystemResolverOptions.AllowUncPaths.get -> bool
+PowerSharp.Primitives.Resources.FileSystemResolverOptions.AllowUncPaths.init -> void
+PowerSharp.Primitives.Resources.FileSystemResolverOptions.AllowedRoots.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Primitives.Resources.FileSystemResolverOptions.AllowedRoots.init -> void
+PowerSharp.Primitives.Resources.FileSystemResolverOptions.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! AllowedRoots) -> void
+PowerSharp.Primitives.Resources.FileSystemResolverOptions.Equals(PowerSharp.Primitives.Resources.FileSystemResolverOptions? other) -> bool
+PowerSharp.Primitives.Resources.FileSystemResolverOptions.FileSystemResolverOptions(System.Collections.Generic.IReadOnlyList<string!>! AllowedRoots) -> void
+PowerSharp.Primitives.Resources.FileSystemResolverOptions.MaxBytes.get -> long
+PowerSharp.Primitives.Resources.FileSystemResolverOptions.MaxBytes.init -> void
+PowerSharp.Primitives.Resources.FileSystemResolverOptions.Validate() -> void
+PowerSharp.Primitives.Resources.ResourceCache
+PowerSharp.Primitives.Resources.ResourceCache.Count.get -> int
+PowerSharp.Primitives.Resources.ResourceCache.Dispose() -> void
+PowerSharp.Primitives.Resources.ResourceCache.IsDisposed.get -> bool
+PowerSharp.Primitives.Resources.ResourceCache.ResourceCache() -> void
+PowerSharp.Primitives.Resources.ResourceOutcome
+PowerSharp.Primitives.Resources.ResourceOutcome.<Clone>$() -> PowerSharp.Primitives.Resources.ResourceOutcome!
+PowerSharp.Primitives.Resources.ResourceOutcome.Blob.get -> PowerSharp.Primitives.Blobs.BlobId?
+PowerSharp.Primitives.Resources.ResourceOutcome.Detail.get -> string?
+PowerSharp.Primitives.Resources.ResourceOutcome.Equals(PowerSharp.Primitives.Resources.ResourceOutcome? other) -> bool
+PowerSharp.Primitives.Resources.ResourceOutcome.IsResolved.get -> bool
+PowerSharp.Primitives.Resources.ResourceOutcome.Length.get -> long
+PowerSharp.Primitives.Resources.ResourceOutcome.MediaType.get -> string?
+PowerSharp.Primitives.Resources.ResourceOutcome.ResolvedUri.get -> System.Uri?
+PowerSharp.Primitives.Resources.ResourceOutcome.Status.get -> PowerSharp.Primitives.Resources.ResourceOutcomeStatus
+PowerSharp.Primitives.Resources.ResourceOutcome.Substitute.get -> string?
+PowerSharp.Primitives.Resources.ResourceOutcomeStatus
+PowerSharp.Primitives.Resources.ResourceOutcomeStatus.Denied = 2 -> PowerSharp.Primitives.Resources.ResourceOutcomeStatus
+PowerSharp.Primitives.Resources.ResourceOutcomeStatus.InvalidTarget = 7 -> PowerSharp.Primitives.Resources.ResourceOutcomeStatus
+PowerSharp.Primitives.Resources.ResourceOutcomeStatus.NotFound = 3 -> PowerSharp.Primitives.Resources.ResourceOutcomeStatus
+PowerSharp.Primitives.Resources.ResourceOutcomeStatus.QuotaReached = 11 -> PowerSharp.Primitives.Resources.ResourceOutcomeStatus
+PowerSharp.Primitives.Resources.ResourceOutcomeStatus.RedirectLimit = 10 -> PowerSharp.Primitives.Resources.ResourceOutcomeStatus
+PowerSharp.Primitives.Resources.ResourceOutcomeStatus.Resolved = 0 -> PowerSharp.Primitives.Resources.ResourceOutcomeStatus
+PowerSharp.Primitives.Resources.ResourceOutcomeStatus.ResolverFailed = 9 -> PowerSharp.Primitives.Resources.ResourceOutcomeStatus
+PowerSharp.Primitives.Resources.ResourceOutcomeStatus.SchemeNotAllowed = 8 -> PowerSharp.Primitives.Resources.ResourceOutcomeStatus
+PowerSharp.Primitives.Resources.ResourceOutcomeStatus.Skipped = 1 -> PowerSharp.Primitives.Resources.ResourceOutcomeStatus
+PowerSharp.Primitives.Resources.ResourceOutcomeStatus.TimedOut = 6 -> PowerSharp.Primitives.Resources.ResourceOutcomeStatus
+PowerSharp.Primitives.Resources.ResourceOutcomeStatus.TooLarge = 5 -> PowerSharp.Primitives.Resources.ResourceOutcomeStatus
+PowerSharp.Primitives.Resources.ResourceOutcomeStatus.UnacceptableMediaType = 4 -> PowerSharp.Primitives.Resources.ResourceOutcomeStatus
+PowerSharp.Primitives.Resources.ResourceReference
+PowerSharp.Primitives.Resources.ResourceReference.<Clone>$() -> PowerSharp.Primitives.Resources.ResourceReference!
+PowerSharp.Primitives.Resources.ResourceReference.AcceptedMediaTypes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Primitives.Resources.ResourceReference.AcceptedMediaTypes.init -> void
+PowerSharp.Primitives.Resources.ResourceReference.Deconstruct(out PowerSharp.Primitives.Resources.ResourceKind Kind, out PowerSharp.Primitives.Resources.ResourcePurpose Purpose, out string! Target) -> void
+PowerSharp.Primitives.Resources.ResourceReference.Equals(PowerSharp.Primitives.Resources.ResourceReference? other) -> bool
+PowerSharp.Primitives.Resources.ResourceReference.Kind.get -> PowerSharp.Primitives.Resources.ResourceKind
+PowerSharp.Primitives.Resources.ResourceReference.Kind.init -> void
+PowerSharp.Primitives.Resources.ResourceReference.OwnerRef.get -> string?
+PowerSharp.Primitives.Resources.ResourceReference.OwnerRef.init -> void
+PowerSharp.Primitives.Resources.ResourceReference.Purpose.get -> PowerSharp.Primitives.Resources.ResourcePurpose
+PowerSharp.Primitives.Resources.ResourceReference.Purpose.init -> void
+PowerSharp.Primitives.Resources.ResourceReference.RelationshipId.get -> string?
+PowerSharp.Primitives.Resources.ResourceReference.RelationshipId.init -> void
+PowerSharp.Primitives.Resources.ResourceReference.ResourceReference(PowerSharp.Primitives.Resources.ResourceKind Kind, PowerSharp.Primitives.Resources.ResourcePurpose Purpose, string! Target) -> void
+PowerSharp.Primitives.Resources.ResourceReference.SourcePartName.get -> string?
+PowerSharp.Primitives.Resources.ResourceReference.SourcePartName.init -> void
+PowerSharp.Primitives.Resources.ResourceReference.Target.get -> string!
+PowerSharp.Primitives.Resources.ResourceReference.Target.init -> void
+PowerSharp.Primitives.Resources.ResourceResolutionService
+PowerSharp.Primitives.Resources.ResourceResolutionService.RequestCount.get -> long
+PowerSharp.Primitives.Resources.ResourceResolutionService.ResolveAsync(PowerSharp.Primitives.Resources.ResourceReference! reference, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Primitives.Resources.ResourceOutcome!>
+PowerSharp.Primitives.Resources.ResourceResolutionService.ResourceResolutionService(PowerSharp.Primitives.Resources.ResourceResolutionOptions! options, PowerSharp.Primitives.Operations.OperationScope! scope, PowerSharp.Primitives.Blobs.BlobStore! blobs, PowerSharp.Primitives.Resources.ResourceCache! cache) -> void
+const PowerSharp.Primitives.Resources.FileSystemResolverOptions.DefaultMaxBytes = 268435456 -> long
+override PowerSharp.Primitives.Resources.FileSystemResolverOptions.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Resources.FileSystemResolverOptions.GetHashCode() -> int
+override PowerSharp.Primitives.Resources.FileSystemResolverOptions.ToString() -> string!
+override PowerSharp.Primitives.Resources.ResourceOutcome.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Resources.ResourceOutcome.GetHashCode() -> int
+override PowerSharp.Primitives.Resources.ResourceOutcome.ToString() -> string!
+override PowerSharp.Primitives.Resources.ResourceReference.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Resources.ResourceReference.GetHashCode() -> int
+override PowerSharp.Primitives.Resources.ResourceReference.ToString() -> string!
+static PowerSharp.Primitives.Resources.FileSystemResolverOptions.operator !=(PowerSharp.Primitives.Resources.FileSystemResolverOptions? left, PowerSharp.Primitives.Resources.FileSystemResolverOptions? right) -> bool
+static PowerSharp.Primitives.Resources.FileSystemResolverOptions.operator ==(PowerSharp.Primitives.Resources.FileSystemResolverOptions? left, PowerSharp.Primitives.Resources.FileSystemResolverOptions? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceOutcome.operator !=(PowerSharp.Primitives.Resources.ResourceOutcome? left, PowerSharp.Primitives.Resources.ResourceOutcome? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceOutcome.operator ==(PowerSharp.Primitives.Resources.ResourceOutcome? left, PowerSharp.Primitives.Resources.ResourceOutcome? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceReference.operator !=(PowerSharp.Primitives.Resources.ResourceReference? left, PowerSharp.Primitives.Resources.ResourceReference? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceReference.operator ==(PowerSharp.Primitives.Resources.ResourceReference? left, PowerSharp.Primitives.Resources.ResourceReference? right) -> bool
+static PowerSharp.Primitives.Resources.ResourceResolvers.FileSystem(PowerSharp.Primitives.Resources.FileSystemResolverOptions! options) -> PowerSharp.Primitives.Resources.IResourceResolver!

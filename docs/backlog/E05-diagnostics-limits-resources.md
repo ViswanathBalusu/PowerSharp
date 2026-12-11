@@ -335,7 +335,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.04.04 — Resolution service
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: L
 - Depends on: T05.04.02, T05.04.03, T05.02.05
 - Spec: FR-DIA-231, FR-DIA-233, FR-DIA-237..242
@@ -345,7 +345,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.04.05 — File-system sandbox resolver
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: L
 - Depends on: T05.04.02
 - Spec: FR-DIA-261..265, TR-DIA-010
