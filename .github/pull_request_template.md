@@ -31,6 +31,10 @@ Evidence:
 - [ ] `powersharp-spec backlog validate` and `backlog status` run clean
 - [ ] No file under `Aspose.Slides/` is opened, copied or committed
 
+## API review
+
+- [ ] This PR does not change any `PublicAPI.Unshipped.txt`, or the API review is complete: each item of the checklist in [docs/api/review-guide.md](../docs/api/review-guide.md) is checked and the sign-off is recorded in docs/decisions.md
+
 ## Clean-room attestation
 
 - [ ] I did not open, decompile, run or copy anything in `Aspose.Slides/`, and I did not read Aspose documentation while implementing this change. The work is based on `docs/spec`, public standards and files the team created or observed ([ADR-0006](../docs/spec/adr/0006-clean-room-process.md)).

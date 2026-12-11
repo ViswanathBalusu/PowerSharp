@@ -140,7 +140,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.03.02 — API review guide and checklist
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: IR-ARC-003
