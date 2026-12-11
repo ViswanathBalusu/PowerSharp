@@ -80,6 +80,25 @@ dotnet publish tests/PowerSharp.Aot.Smoke -c Release -r linux-x64 --no-restore -
 
 NativeAOT links for the machine it runs on. A `--rid` for another OS or architecture links only when that toolchain is installed; `Build.cs` prints a note when the RID is not the host's.
 
+## Running the samples
+
+Every sample is a project at `samples/<Area>/<Name>/<Name>.csproj` with a `Program.cs` and a transcript, `<Name>.expected.txt`, next to it: the exact standard output of the sample. `run-samples` discovers every `samples/**/*.csproj`, runs it and compares its standard output with the transcript:
+
+```bash
+dotnet run --project tools/PowerSharp.Eng -c Release -- run-samples                 # build each sample, then run it
+dotnet run --project tools/PowerSharp.Eng -c Release -- run-samples --no-build      # run what the solution build produced (as CI does)
+```
+
+Options: `--configuration <c>` (default `Release`), `--no-build` (`dotnet run --no-build`; without it each sample is built first, with `dotnet build`), `--samples <dir>` (default `samples/`), `--timeout <seconds>` (per build or run, default 300).
+
+- A sample runs with its project folder as the working directory, without a launch profile and without standard input. Only standard output is compared; standard error is shown only when the sample fails.
+- Line endings (`\r\n`, `\r`) and whitespace at the end of the whole text do not count. Everything else does, including spaces at the end of a line.
+- The first difference is printed as a unified-style hunk: the two file labels, a `@@ line N` line, up to three lines of context, then the expected line (`-`) and the actual line (`+`).
+- The run exits with `1` when a sample differs, exits with a code other than `0`, fails to build, runs out of time or has no `<Name>.expected.txt`, and with `2` for a usage error. It always runs the remaining samples.
+- To change a transcript after you changed a sample on purpose, run the sample (`dotnet run --project samples/<Area>/<Name> -c Release`), check the output and save it as `<Name>.expected.txt`. Output that contains a date, a path, a random value or a machine name does not belong in a sample.
+
+The `build` job of CI runs `run-samples --no-build` after the solution build.
+
 ## Packing locally
 
 ```bash

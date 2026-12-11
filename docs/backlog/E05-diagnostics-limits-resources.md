@@ -575,7 +575,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.08.03 — Logging bridge documentation
 
-- Status: review
+- Status: done
 - Estimate: S
 - Depends on: T05.08.02
 - Spec: IR-DIA-004

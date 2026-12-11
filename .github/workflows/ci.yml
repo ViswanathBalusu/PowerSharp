@@ -113,6 +113,11 @@ jobs:
             nuget-${{ runner.os }}-${{ runner.arch }}-
       - name: Build
         run: dotnet run tools/Build/Build.cs -- build --ci
+      # Every samples/**/*.csproj (built by the step above) runs with `dotnet run --no-build`; its standard output must equal
+      # the <Name>.expected.txt next to the project, apart from line endings and whitespace at the end of the text
+      # (powersharp-eng run-samples, docs/dev/building.md). A sample that differs, crashes or has no expected file fails the job.
+      - name: Run the samples and check their output
+        run: dotnet run --project tools/PowerSharp.Eng -c Release -- run-samples --configuration Release --no-build
       - name: Upload the build log
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
