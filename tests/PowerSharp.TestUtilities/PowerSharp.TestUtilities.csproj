@@ -16,4 +16,13 @@
     <InternalsVisibleTo Include="PowerSharp.TestUtilities.Tests" />
   </ItemGroup>
 
+  <!--
+    T36.21.04 (FR-TST-323): the literal XML parts of the minimal presentation (Builders/Templates/Transitional and
+    Builders/Templates/Strict) are embedded, so MinimalPptx reads them without any file access. The default resource
+    name is PowerSharp.Testing.Builders.Templates.<Variant>.<file>.
+  -->
+  <ItemGroup>
+    <EmbeddedResource Include="Builders\Templates\**\*.xml" />
+  </ItemGroup>
+
 </Project>

@@ -1185,7 +1185,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.21.04 — Minimal presentation templates
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: review (open once in PowerPoint on the reference runner; XSD validation with S36.05)
 - Estimate: M
 - Depends on: T36.21.02
 - Spec: FR-TST-323
