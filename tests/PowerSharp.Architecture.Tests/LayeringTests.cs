@@ -98,7 +98,7 @@ public sealed class LayeringTests
         LayeringManifest manifest = s_manifest.Value;
         List<string> violations = [];
 
-        violations.AddRange(LayeringChecker.CheckEdges(manifest, RepositoryReader.CompiledEdges(s_compiled.Value, manifest)));
+        violations.AddRange(LayeringChecker.CheckCompiledEdges(manifest, RepositoryReader.CompiledEdges(s_compiled.Value, manifest)));
         violations.AddRange(LayeringChecker.CheckSharedFrameworkUse(manifest, RepositoryReader.AllCompiledEdges(s_compiled.Value)));
 
         AssertNone(violations);

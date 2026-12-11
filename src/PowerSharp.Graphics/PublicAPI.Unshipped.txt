@@ -117,6 +117,17 @@ PowerSharp.Graphics.Commands.StrokePathView.Paint.get -> PowerSharp.Graphics.Res
 PowerSharp.Graphics.Commands.StrokePathView.Path.get -> PowerSharp.Graphics.Resources.PathId
 PowerSharp.Graphics.Commands.StrokePathView.Stroke.get -> PowerSharp.Graphics.Resources.StrokeId
 PowerSharp.Graphics.Commands.StrokePathView.StrokePathView() -> void
+PowerSharp.Graphics.DisplayList
+PowerSharp.Graphics.DisplayList.Background.get -> PowerSharp.Primitives.Colors.ColorF?
+PowerSharp.Graphics.DisplayList.CommandBounds.get -> System.ReadOnlySpan<PowerSharp.Primitives.Geometry.RectangleF>
+PowerSharp.Graphics.DisplayList.CommandCount.get -> int
+PowerSharp.Graphics.DisplayList.Commands.get -> System.ReadOnlySpan<PowerSharp.Graphics.Commands.Command>
+PowerSharp.Graphics.DisplayList.GetCommandBounds(int index) -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Graphics.DisplayList.HasCommandBounds.get -> bool
+PowerSharp.Graphics.DisplayList.Info.get -> PowerSharp.Graphics.PageInfo
+PowerSharp.Graphics.DisplayList.PageSize.get -> PowerSharp.Primitives.Geometry.SizeF
+PowerSharp.Graphics.DisplayList.Payloads.get -> PowerSharp.Graphics.Commands.CommandPayloads<object!>!
+PowerSharp.Graphics.DisplayList.Resources.get -> PowerSharp.Graphics.Resources.DisplayListResources<object!, object!, object!, object!, object!, object!, object!, object!>!
 PowerSharp.Graphics.Geometry.MatrixMath
 PowerSharp.Graphics.Geometry.Size2I
 PowerSharp.Graphics.Geometry.Size2I.Deconstruct(out int Width, out int Height) -> void
@@ -135,6 +146,21 @@ PowerSharp.Graphics.Images.ImageInterpolation.Bicubic = 2 -> PowerSharp.Graphics
 PowerSharp.Graphics.Images.ImageInterpolation.Bilinear = 0 -> PowerSharp.Graphics.Images.ImageInterpolation
 PowerSharp.Graphics.Images.ImageInterpolation.HighQuality = 3 -> PowerSharp.Graphics.Images.ImageInterpolation
 PowerSharp.Graphics.Images.ImageInterpolation.Nearest = 1 -> PowerSharp.Graphics.Images.ImageInterpolation
+PowerSharp.Graphics.PageInfo
+PowerSharp.Graphics.PageInfo.Equals(PowerSharp.Graphics.PageInfo other) -> bool
+PowerSharp.Graphics.PageInfo.Index.get -> int
+PowerSharp.Graphics.PageInfo.Kind.get -> PowerSharp.Graphics.PageKind
+PowerSharp.Graphics.PageInfo.Label.get -> string!
+PowerSharp.Graphics.PageInfo.Language.get -> string?
+PowerSharp.Graphics.PageInfo.PageInfo() -> void
+PowerSharp.Graphics.PageInfo.PageInfo(PowerSharp.Graphics.PageKind kind, int index, string! label, string? language = null, string? sourceElementRef = null) -> void
+PowerSharp.Graphics.PageInfo.SourceElementRef.get -> string?
+PowerSharp.Graphics.PageKind
+PowerSharp.Graphics.PageKind.HandoutPage = 2 -> PowerSharp.Graphics.PageKind
+PowerSharp.Graphics.PageKind.NotesPage = 1 -> PowerSharp.Graphics.PageKind
+PowerSharp.Graphics.PageKind.Other = 4 -> PowerSharp.Graphics.PageKind
+PowerSharp.Graphics.PageKind.ShapeThumbnail = 3 -> PowerSharp.Graphics.PageKind
+PowerSharp.Graphics.PageKind.Slide = 0 -> PowerSharp.Graphics.PageKind
 PowerSharp.Graphics.Paths.FillRule
 PowerSharp.Graphics.Paths.FillRule.EvenOdd = 1 -> PowerSharp.Graphics.Paths.FillRule
 PowerSharp.Graphics.Paths.FillRule.NonZero = 0 -> PowerSharp.Graphics.Paths.FillRule
@@ -269,8 +295,11 @@ override PowerSharp.Graphics.Commands.PushLayerView<TLayer>.GetHashCode() -> int
 override PowerSharp.Graphics.Commands.PushTransformView.GetHashCode() -> int
 override PowerSharp.Graphics.Commands.PushTransformView.ToString() -> string!
 override PowerSharp.Graphics.Commands.StrokePathView.GetHashCode() -> int
+override PowerSharp.Graphics.DisplayList.ToString() -> string!
 override PowerSharp.Graphics.Geometry.Size2I.GetHashCode() -> int
 override PowerSharp.Graphics.Geometry.Size2I.ToString() -> string!
+override PowerSharp.Graphics.PageInfo.GetHashCode() -> int
+override PowerSharp.Graphics.PageInfo.ToString() -> string!
 override PowerSharp.Graphics.PremultipliedColorF.GetHashCode() -> int
 override PowerSharp.Graphics.Resources.GlyphRunId.GetHashCode() -> int
 override PowerSharp.Graphics.Resources.ImageId.GetHashCode() -> int
@@ -317,6 +346,8 @@ static PowerSharp.Graphics.Geometry.MatrixMath.GeometricMeanScale(System.Numeric
 static PowerSharp.Graphics.Geometry.MatrixMath.IsAxisAligned(System.Numerics.Matrix3x2 matrix) -> bool
 static PowerSharp.Graphics.Geometry.Size2I.operator !=(PowerSharp.Graphics.Geometry.Size2I left, PowerSharp.Graphics.Geometry.Size2I right) -> bool
 static PowerSharp.Graphics.Geometry.Size2I.operator ==(PowerSharp.Graphics.Geometry.Size2I left, PowerSharp.Graphics.Geometry.Size2I right) -> bool
+static PowerSharp.Graphics.PageInfo.operator !=(PowerSharp.Graphics.PageInfo left, PowerSharp.Graphics.PageInfo right) -> bool
+static PowerSharp.Graphics.PageInfo.operator ==(PowerSharp.Graphics.PageInfo left, PowerSharp.Graphics.PageInfo right) -> bool
 static PowerSharp.Graphics.PremultipliedColorF.operator !=(PowerSharp.Graphics.PremultipliedColorF left, PowerSharp.Graphics.PremultipliedColorF right) -> bool
 static PowerSharp.Graphics.PremultipliedColorF.operator ==(PowerSharp.Graphics.PremultipliedColorF left, PowerSharp.Graphics.PremultipliedColorF right) -> bool
 static PowerSharp.Graphics.Resources.GlyphRunId.operator !=(PowerSharp.Graphics.Resources.GlyphRunId left, PowerSharp.Graphics.Resources.GlyphRunId right) -> bool
@@ -361,6 +392,7 @@ static PowerSharp.Graphics.Resources.TagId.operator ==(PowerSharp.Graphics.Resou
 ~override PowerSharp.Graphics.Commands.StrokePathView.Equals(object obj) -> bool
 ~override PowerSharp.Graphics.Commands.StrokePathView.ToString() -> string
 ~override PowerSharp.Graphics.Geometry.Size2I.Equals(object obj) -> bool
+~override PowerSharp.Graphics.PageInfo.Equals(object obj) -> bool
 ~override PowerSharp.Graphics.PremultipliedColorF.Equals(object obj) -> bool
 ~override PowerSharp.Graphics.PremultipliedColorF.ToString() -> string
 ~override PowerSharp.Graphics.Resources.GlyphRunId.Equals(object obj) -> bool

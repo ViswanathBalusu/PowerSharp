@@ -80,6 +80,20 @@ internal static class LayeringChecker
         return CheckEdges(manifest, edges, requireDeclared: true);
     }
 
+    /// <summary>
+    /// Checks the references of compiled assemblies. The compiler writes an AssemblyRef for every assembly whose types the
+    /// code uses, including assemblies reached only through a declared reference (generated diagnostics descriptors use
+    /// Primitives types in every library), so a reference is allowed when it is in the transitive closure of the
+    /// referencing assembly's reference list; the layer rules apply as in <see cref="CheckEdges(LayeringManifest, IEnumerable{ReferenceEdge})"/>.
+    /// </summary>
+    /// <param name="manifest">The manifest.</param>
+    /// <param name="edges">The references found in AssemblyRef tables.</param>
+    /// <returns>The violations.</returns>
+    public static IReadOnlyList<string> CheckCompiledEdges(LayeringManifest manifest, IEnumerable<ReferenceEdge> edges)
+    {
+        return CheckEdges(manifest, edges, requireDeclared: true, transitive: true);
+    }
+
     /// <summary>Finds reference cycles in a set of references.</summary>
     /// <param name="edges">The references.</param>
     /// <returns>One message per cycle found, naming every assembly on it.</returns>
@@ -253,7 +267,32 @@ internal static class LayeringChecker
         return violations;
     }
 
-    private static List<string> CheckEdges(LayeringManifest manifest, IEnumerable<ReferenceEdge> edges, bool requireDeclared)
+    private static SortedSet<string> ReachableFrom(LayeringManifest manifest, string start)
+    {
+        SortedSet<string> seen = new(StringComparer.Ordinal);
+        Stack<string> pending = new();
+        pending.Push(start);
+        while (pending.Count > 0)
+        {
+            string name = pending.Pop();
+            if (!manifest.Assemblies.TryGetValue(name, out AssemblyDefinition? definition))
+            {
+                continue;
+            }
+
+            foreach (string reference in definition.References)
+            {
+                if (seen.Add(reference))
+                {
+                    pending.Push(reference);
+                }
+            }
+        }
+
+        return seen;
+    }
+
+    private static List<string> CheckEdges(LayeringManifest manifest, IEnumerable<ReferenceEdge> edges, bool requireDeclared, bool transitive = false)
     {
         SortedSet<string> violations = new(StringComparer.Ordinal);
         foreach (ReferenceEdge edge in edges)
@@ -276,7 +315,7 @@ internal static class LayeringChecker
             int? toRank = manifest.RankOf(edge.To);
             List<string> reasons = [];
 
-            if (requireDeclared && !from.References.Contains(edge.To, StringComparer.Ordinal))
+            if (requireDeclared && !(transitive ? ReachableFrom(manifest, edge.From).Contains(edge.To) : from.References.Contains(edge.To, StringComparer.Ordinal)))
             {
                 reasons.Add($"{edge.To} is not in the reference list of {edge.From} in eng/layering.json (spec 01 section 3)");
             }
