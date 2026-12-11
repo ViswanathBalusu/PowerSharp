@@ -696,8 +696,8 @@
 - Estimate: M
 - Depends on: T04.10.01, T04.03.03
 - Spec: FR-CORE-325
-- Files: src/PowerSharp/Agent/Literals/ColorLiteralParser.cs, src/PowerSharp/Agent/Literals/ColorLiteralJson.cs
-- Done when: The string grammar (hex, rgb, hsl, scrgb, scheme names and aliases, preset and `sys:` names, transform calls, `lighter`/`darker`) and the JSON object form parse into `ColorSpec`; names are case-insensitive.
+- Files: src/PowerSharp/Agent/Literals/ColorLiteralParser.cs, src/PowerSharp/Agent/Literals/ColorLiteralJson.cs, docs/articles/primitives/colors.md
+- Done when: The string grammar (hex, rgb, hsl, scrgb, scheme names and aliases, preset and `sys:` names, transform calls, `lighter`/`darker`) and the JSON object form parse into `ColorSpec`; names are case-insensitive. The colors guide (docs/articles/primitives/colors.md §10) documents the grammar with compiled examples, replacing the note that it is not yet implemented (moved here from T04.15.02, which landed before the parser).
 - Tests: tests/PowerSharp.Tests/Agent/Literals/ColorLiteralTests.cs covers every grammar branch, `#36c` expansion, `#RRGGBBAA` alpha, `rgb(68 114 196 / 50%)`, `accent1 lighter(40%)` expansion, and equivalence of string and object forms.
 
 #### T04.10.03 — Canonical literal output
@@ -924,7 +924,7 @@
 
 #### T04.15.01 — Units and precision guide
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T04.01.08
 - Spec: IR-CORE-002
@@ -934,7 +934,7 @@
 
 #### T04.15.02 — Color model guide
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T04.03.08
 - Spec: IR-CORE-002
@@ -944,7 +944,7 @@
 
 #### T04.15.03 — Diagnostic and error catalog entries
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.01.05
 - Spec: FR-CORE-343

@@ -133,7 +133,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Scheme or placeholder color recursion exceeded 8 levels or looped; black used.`
 
-Remediation: _not written yet_
+Remediation: A scheme or placeholder color refers back to itself, directly or through other slots, or the chain of references is deeper than 8 levels. The color resolves to opaque black. Give the slot a base color (sRGB, scRGB, HSL, system or preset) instead of a reference, so that the chain ends.
 
 Requirements: FR-CORE-192
 
@@ -145,7 +145,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Unknown color model, preset, scheme or system token; black used, token kept.`
 
-Remediation: _not written yet_
+Remediation: The color model, preset name, scheme slot or system color name is not one that PowerSharp recognizes. The color resolves to opaque black, and the token is kept for writing. Use a name from the schema token list, for example `accent1` or `cornflowerBlue`.
 
 Requirements: FR-CORE-195
 
@@ -157,7 +157,7 @@ Diagnostic, severity info, category MinorFormattingLoss, since 1.0.0
 
 Message: `Base or transform value outside its range; clamped for resolution, kept as read.`
 
-Remediation: _not written yet_
+Remediation: A base value or a transform value is outside its range, for example an scRGB or HSL component above 100%, or an alpha above 100%. The resolver clamps the value it uses, and the file keeps the value as read. Use a value inside the range of the element.
 
 Requirements: FR-CORE-199, SR-CORE-026
 
@@ -169,7 +169,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `No theme color for the slot in this context; black used.`
 
-Remediation: _not written yet_
+Remediation: The color context has no color for this theme slot, so the color resolves to opaque black. Give the context a color for the slot, from the deck theme, or use a slot that the theme defines.
 
 Requirements: FR-CORE-193
 
@@ -181,7 +181,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `phClr used outside a style reference; black used.`
 
-Remediation: _not written yet_
+Remediation: `phClr` was used where no style reference supplies a color, so the color resolves to opaque black. Use `phClr` only inside a style reference, or replace it with a theme slot such as `accent1`.
 
 Requirements: FR-CORE-193
 
@@ -193,7 +193,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `More than one color choice where one is allowed; the first is used, the others preserved.`
 
-Remediation: _not written yet_
+Remediation: A color element has more than one color choice where the schema allows one. The first choice is used, and the others are kept in the file. Keep one color choice in each color element.
 
 Requirements: SR-CORE-008
 
@@ -205,7 +205,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `More than 256 transforms; the rest are kept but not applied.`
 
-Remediation: _not written yet_
+Remediation: A color has more than 256 transforms. The first 256 are applied, and the rest are kept but not applied. Remove the extra transforms, or combine them into fewer transforms.
 
 Requirements: FR-CORE-177
 
@@ -217,7 +217,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `A value could not be parsed for its type, or a required value is missing; the default is used.`
 
-Remediation: _not written yet_
+Remediation: The text of a value does not match its type, or a required value is missing, so the default for the attribute is used. Write the value in the form that the schema allows for its type.
 
 Requirements: FR-CORE-240, SR-CORE-002, SR-CORE-003, SR-CORE-025
 
@@ -231,7 +231,7 @@ Message: `The value {value} of {attribute} is outside the range of {type} and wa
 
 Arguments: `value`, `attribute`, `type`, `clamped`
 
-Remediation: The file contains a value outside the schema range. PowerSharp uses the nearest valid value; re-save the file to make it valid.
+Remediation: A value is outside the range of its type. It is clamped to the nearest bound, or normalized for an angle. Write a value inside the range of the attribute.
 
 Requirements: FR-CORE-235, FR-CORE-252, FR-CORE-261, FR-CORE-273, SR-CORE-045
 
@@ -243,7 +243,7 @@ Diagnostic, severity info, category Compatibility, since 1.0.0
 
 Message: `A value was accepted leniently (Transitional form in Strict, decimal in an integer field, on/off, unbraced GUID).`
 
-Remediation: _not written yet_
+Remediation: A value is accepted, but it is not in the canonical form of the schema. Examples are on or off where the strict form expects true or false, a decimal in an integer field, and a GUID without braces. The value is read as written. Write the canonical form.
 
 Requirements: FR-CORE-233, FR-CORE-236, FR-CORE-271
 
@@ -255,7 +255,7 @@ Diagnostic, severity info, category MinorFormattingLoss, since 1.0.0
 
 Message: `A value was rounded to model precision.`
 
-Remediation: _not written yet_
+Remediation: A value has more precision than the model stores, so it was rounded. The model stores 1 EMU for lengths, 1/60,000 degree for angles and 1/100,000 for ratios. Write values at the model precision to avoid the rounding.
 
 Requirements: FR-CORE-272
 
@@ -267,7 +267,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Not an xsd:boolean or ST_OnOff value.`
 
-Remediation: _not written yet_
+Remediation: The text is not an xsd:boolean value or an ST_OnOff value. Write true, false, 1 or 0. In an ST_OnOff field, on and off are also accepted.
 
 Requirements: FR-CORE-232
 
@@ -279,7 +279,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Not an ST_Guid value.`
 
-Remediation: _not written yet_
+Remediation: The text is not a GUID in the schema form. Write the GUID with braces and hyphens, for example {12345678-1234-1234-1234-123456789ABC}.
 
 <a id="ps0416"></a>
 
@@ -289,7 +289,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Not a W3CDTF date-time.`
 
-Remediation: _not written yet_
+Remediation: The text is not a W3C date and time (W3CDTF). Write a date such as 2026-12-11, or a date and time such as 2026-12-11T09:30:00Z.
 
 <a id="ps0417"></a>
 
@@ -299,7 +299,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Not six hex digits.`
 
-Remediation: _not written yet_
+Remediation: The text is not six hexadecimal digits. Write an RGB color as six digits, such as 4472C4, without a leading #.
 
 Requirements: SR-CORE-001
 
@@ -311,7 +311,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Not a universal measure.`
 
-Remediation: _not written yet_
+Remediation: The text is not a universal measure. Write a number with an optional decimal part, followed by one of the lowercase units mm, cm, in, pt, pc or pi, for example 2.54cm.
 
 <a id="ps0420"></a>
 
@@ -321,7 +321,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `A writer clamped a model value to its schema range.`
 
-Remediation: _not written yet_
+Remediation: A model value was outside its schema range when it was written, so the writer clamped it. Keep model values inside the range of their element, so that the saved file matches the model.
 
 Requirements: FR-CORE-252, FR-CORE-273, SR-CORE-026
 
@@ -333,7 +333,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `NaN or infinity could not be written to the target field; the default was written.`
 
-Remediation: _not written yet_
+Remediation: A value was NaN or infinity and could not be written to its field. The writer wrote the default instead. Set finite values before you save.
 
 Requirements: FR-CORE-304
 
@@ -345,7 +345,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `A CT_Ratio has a zero denominator; treated as 1/1.`
 
-Remediation: _not written yet_
+Remediation: A ratio pair has a zero denominator, so it has no value. The pair is kept as written and is treated as 1/1. Correct the denominator in the source file.
 
 Requirements: FR-CORE-066
 
@@ -357,7 +357,7 @@ Operation error, since 1.0.0
 
 Message: `Invalid length literal.`
 
-Remediation: units list; "use an integer for EMU"
+Remediation: Write an integer number of EMU, or a number followed by a unit: emu, pt, in, cm, mm, pc or px, for example 12pt. A percent is not allowed for a length without a reference dimension.
 
 Requirements: FR-CORE-326, FR-CORE-341, FR-FMT-401, TR-CORE-014
 
@@ -369,7 +369,7 @@ Operation error, since 1.0.0
 
 Message: `Invalid angle literal.`
 
-Remediation: "degrees as a number, or '45deg'"
+Remediation: Write degrees as a number, such as 45, or with a unit: 45deg, 0.5turn or 1rad.
 
 Requirements: FR-CORE-341
 
@@ -381,7 +381,7 @@ Operation error, since 1.0.0
 
 Message: `Invalid ratio literal, or a fraction above 1 for a [0, 1] parameter.`
 
-Remediation: "write '75%' for seventy-five percent"
+Remediation: Write a percent with the % sign directly after the number, such as 75%, or a fraction such as 0.75. For a parameter that takes 0 to 100%, a value above 100% is not accepted.
 
 Requirements: FR-CORE-324, FR-CORE-341
 
@@ -393,7 +393,7 @@ Operation error, since 1.0.0
 
 Message: `Invalid color literal.`
 
-Remediation: nearest valid form
+Remediation: The color literal is not valid. Use a hex color such as #4472C4, a scheme name such as accent1, a preset name, or sys: followed by a system color name. Add transforms as name(value) and separate them with spaces.
 
 Requirements: FR-CORE-341
 
@@ -405,7 +405,7 @@ Operation error, since 1.0.0
 
 Message: `Unknown color name.`
 
-Remediation: up to three nearest preset or scheme names by edit distance
+Remediation: The color name is not a scheme, preset or system color name. Use one of the names that the error lists, and check the spelling.
 
 <a id="psa0406"></a>
 
@@ -415,7 +415,7 @@ Operation error, since 1.0.0
 
 Message: `Theme color slot not available in this deck.`
 
-Remediation: nearest defined slot
+Remediation: The deck does not define this theme slot. Use a slot that the deck defines, or add the slot to the theme.
 
 <a id="psa0407"></a>
 
@@ -425,7 +425,7 @@ Operation error, since 1.0.0
 
 Message: `Literal out of range for the parameter.`
 
-Remediation: the clamped value
+Remediation: The value is outside the range of the parameter. Use a value inside the range that the error gives.
 
 <a id="psa0408"></a>
 
@@ -435,7 +435,7 @@ Operation error, since 1.0.0
 
 Message: `Unit not allowed for the parameter (for example '%' without a reference dimension).`
 
-Remediation: an absolute alternative
+Remediation: The unit is not allowed for this parameter. A percent length needs a reference dimension, so use an absolute unit such as pt or in.
 
 <a id="psa0409"></a>
 
@@ -445,7 +445,7 @@ Operation error, since 1.0.0
 
 Message: `Invalid transform call (unknown name, missing or extra argument, argument of the wrong type).`
 
-Remediation: corrected call
+Remediation: The transform name or its argument is not valid. Use one of the 28 transform names, with one value in parentheses when the transform takes one, for example lumMod(75%). Transforms without a value take empty parentheses, as in comp() and inv().
 
 <a id="psa0410"></a>
 
@@ -455,7 +455,7 @@ Operation error, since 1.0.0
 
 Message: `Literal too long or nested too deeply.`
 
-Remediation: _not written yet_
+Remediation: The literal is longer than the length limit for its parameter, or it is nested too deeply. Shorten the literal to the limit in spec 04 section 8.
 
 Requirements: FR-CORE-326, FR-FMT-401, TR-CORE-014
 
