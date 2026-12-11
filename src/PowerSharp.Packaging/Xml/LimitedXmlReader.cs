@@ -77,6 +77,13 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo
     /// <inheritdoc />
     public override bool CanResolveEntity => _inner.CanResolveEntity;
 
+    /// <summary>
+    /// Gets a value indicating whether <see cref="ReadValueChunk"/> works, which it does as long as the wrapped reader supports it (the
+    /// framework's text reader does). A consumer that reads a very long text node, such as the base64 content of a flat OpenDocument file,
+    /// reads it in chunks through this member and never builds the whole value as a string.
+    /// </summary>
+    public override bool CanReadValueChunk => _inner.CanReadValueChunk;
+
     /// <inheritdoc />
     public override int Depth => _inner.Depth;
 
@@ -261,6 +268,20 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo
     public override void ResolveEntity()
     {
         _inner.ResolveEntity();
+    }
+
+    /// <summary>
+    /// Reads the value of the current text node in pieces. The call goes straight to the wrapped reader: a forbidden character in the part
+    /// is not recovered here, because a recovered reader would start the node again and the pieces that were handed out are gone; the
+    /// <see cref="XmlException"/> reaches the consumer.
+    /// </summary>
+    /// <param name="buffer">The array that receives the characters.</param>
+    /// <param name="index">The position in <paramref name="buffer"/> where the characters start.</param>
+    /// <param name="count">The most characters to read.</param>
+    /// <returns>The number of characters read; 0 at the end of the value.</returns>
+    public override int ReadValueChunk(char[] buffer, int index, int count)
+    {
+        return _inner.ReadValueChunk(buffer, index, count);
     }
 
     /// <inheritdoc />

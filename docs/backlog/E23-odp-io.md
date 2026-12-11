@@ -65,7 +65,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.01.04 — Flat ODP reader
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T23.01.01
 - Spec: FR-ODP-020, FR-ODP-021, FR-ODP-022
