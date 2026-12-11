@@ -51,6 +51,7 @@ internal sealed class BuilderResources
     private readonly ResourceInterner<PendingImage> _images;
     private readonly ResourceInterner<PendingGlyphRun> _glyphRuns;
     private readonly List<PendingSubList> _subLists = [];
+    private readonly List<BoundsTracker.Box> _subListBounds = [];
     private readonly List<PendingLink> _links = [];
     private readonly List<PendingTag> _tags = [];
 
@@ -152,11 +153,37 @@ internal sealed class BuilderResources
         return new TagId(_tags.Count - 1);
     }
 
-    internal SubListId AddSubList(PendingSubList subList)
+    /// <summary>Adds a finished sub-list with the bounds of its content in its own space (FR-DLS-016).</summary>
+    internal SubListId AddSubList(PendingSubList subList, BoundsTracker.Box contentBounds)
     {
         _limits.RequireResourceRoom(_subLists.Count);
         _subLists.Add(subList);
+        _subListBounds.Add(contentBounds);
         return new SubListId(_subLists.Count - 1);
+    }
+
+    /// <summary>Gets the content bounds of a finished sub-list in its own space; the ID must have been checked.</summary>
+    internal BoundsTracker.Box BoundsOf(SubListId id)
+    {
+        return _subListBounds[id.Index];
+    }
+
+    /// <summary>Gets the path that an ID refers to; the ID must have been checked.</summary>
+    internal PendingPath PathAt(PathId id)
+    {
+        return _paths[id.Index];
+    }
+
+    /// <summary>Gets the stroke style that an ID refers to; the ID must have been checked.</summary>
+    internal PendingStroke StrokeAt(StrokeId id)
+    {
+        return _strokes[id.Index];
+    }
+
+    /// <summary>Gets the glyph-run resource that an ID refers to; the ID must have been checked.</summary>
+    internal PendingGlyphRun GlyphRunAt(GlyphRunId id)
+    {
+        return _glyphRuns[id.Index];
     }
 
     /// <summary>Gets the nesting depth of a finished sub-list; the ID must have been checked.</summary>

@@ -1489,3 +1489,4 @@ virtual PowerSharp.Graphics.Images.Effects.ImageEffect.PrintMembers(System.Text.
 ~override PowerSharp.Graphics.Text.GlyphCluster.Equals(object obj) -> bool
 ~override PowerSharp.Graphics.Text.GlyphCluster.ToString() -> string
 ~override PowerSharp.Graphics.Text.SyntheticStyle.Equals(object obj) -> bool
+PowerSharp.Graphics.Building.DisplayListBuilder.ImportSubList(PowerSharp.Graphics.DisplayList! source) -> PowerSharp.Graphics.Resources.SubListId

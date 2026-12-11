@@ -88,10 +88,11 @@ public sealed partial class DisplayListBuilder
         }
 
         var subList = new SubList(_commands.ToArray(), _payloads.Build(), _depthBelow + 1);
-        SubListId id = _resources.AddSubList(subList);
+        SubListId id = _resources.AddSubList(subList, _bounds.Total);
         _finished = true;
         _commands.Clear();
         _payloads.Clear();
+        _bounds.Clear();
         return id;
     }
 

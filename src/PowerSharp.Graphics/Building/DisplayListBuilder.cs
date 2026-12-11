@@ -51,7 +51,9 @@ namespace PowerSharp.Graphics.Building;
 /// <para>
 /// <see cref="Build"/> hands the recorded commands and the resources to a new <see cref="DisplayList"/> and resets the builder to
 /// an empty page of the same size, background and description, so one builder can produce several pages and a finished list never
-/// changes. Bounds are added by a following story of E03. A builder is not thread-safe.
+/// changes. Every command gets conservative bounds in the space of the builder (FR-DLS-016): the painted area of a drawing command, the
+/// whole scope for the opening and closing commands of a scope; <see cref="DisplayList.CommandBounds"/> returns them, and the rules are
+/// those of <c>BoundsTracker</c>. A builder is not thread-safe.
 /// </para>
 /// <para>
 /// Resources are added first and drawn by ID: <see cref="AddPath"/>, <see cref="AddPaint"/> and <see cref="AddStroke"/> return the
@@ -82,6 +84,7 @@ public sealed partial class DisplayListBuilder
     private readonly List<Command> _commands = [];
     private readonly CommandPayloadWriter _payloads = new();
     private readonly ScopeStack _scopes = new();
+    private readonly BoundsTracker _bounds = new();
     private readonly BuilderLimits _limits;
     private BuilderResources _resources;
     private Matrix3x2 _currentTransform = Matrix3x2.Identity;
@@ -177,8 +180,9 @@ public sealed partial class DisplayListBuilder
     {
         EnsureRecording();
         BuilderValidation.RequirePath(_resources, path, nameof(path));
+        BoundsTracker.Box clip = BoundsTracker.OfPath(_resources.PathAt(path), _currentTransform);
         RequireRoom();
-        Open(Command.PushClip(path, fillRule, antialias), default);
+        Open(Command.PushClip(path, fillRule, antialias), default, clip);
     }
 
     /// <summary>Intersects the clip with the outlines of a glyph run and opens a clip scope.</summary>
@@ -188,8 +192,9 @@ public sealed partial class DisplayListBuilder
     {
         EnsureRecording();
         BuilderValidation.RequireGlyphRun(_resources, glyphRun, nameof(glyphRun));
+        BoundsTracker.Box clip = BoundsTracker.OfGlyphRun(_resources.GlyphRunAt(glyphRun), null, _currentTransform);
         RequireRoom();
-        Open(Command.PushClipGlyphs(glyphRun), default);
+        Open(Command.PushClipGlyphs(glyphRun), default, clip);
     }
 
     /// <summary>Closes the innermost scope, which must be a <see cref="PushClip"/> or <see cref="PushClipGlyphs"/> scope, and restores the previous clip.</summary>
@@ -234,8 +239,14 @@ public sealed partial class DisplayListBuilder
             }
         }
 
+        BoundsTracker.Box layerClip = parameters.ClipPathId is { } clipPath
+            ? BoundsTracker.OfPath(_resources.PathAt(clipPath), _currentTransform)
+            : BoundsTracker.Box.Unbounded;
         RequireRoom();
-        Open(_payloads.PushLayer(parameters), default);
+        Command command = _payloads.PushLayer(parameters);
+        _scopes.Push(command.Opcode, _commands.Count, default);
+        _commands.Add(command);
+        _bounds.OpenLayer(parameters, layerClip);
         NoteDepth(depth);
     }
 
@@ -390,11 +401,12 @@ public sealed partial class DisplayListBuilder
             Background,
             Info,
             _commands.ToArray(),
-            [],
+            _bounds.ToArray(),
             _resources.Freeze(),
             _payloads.Build());
         _commands.Clear();
         _payloads.Clear();
+        _bounds.Clear();
         _resources.Close();
         _resources = new BuilderResources(_limits);
         _currentTransform = Matrix3x2.Identity;
@@ -473,9 +485,11 @@ public sealed partial class DisplayListBuilder
             return;
         }
 
+        BoundsTracker.Box bounds = BoundsTracker.OfPath(_resources.PathAt(path), _currentTransform);
         RequireRoom();
         var command = Command.FillPath(path, paint, fillRule);
         _commands.Add(command);
+        _bounds.Paint(bounds);
         NoteDepth(_resources.DepthOf(paint));
     }
 
@@ -500,8 +514,10 @@ public sealed partial class DisplayListBuilder
             return;
         }
 
+        BoundsTracker.Box bounds = BoundsTracker.OfStroke(_resources.PathAt(path), _resources.StrokeAt(stroke), _currentTransform);
         RequireRoom();
         _commands.Add(Command.StrokePath(path, stroke, paint));
+        _bounds.Paint(bounds);
         NoteDepth(_resources.DepthOf(paint));
     }
 
@@ -530,6 +546,7 @@ public sealed partial class DisplayListBuilder
         BuilderValidation.RequireOpacity(opacity, nameof(opacity));
         RequireRoom();
         _commands.Add(_payloads.DrawImage(image, transform, sourceRect, interpolation, opacity));
+        _bounds.Paint(BoundsTracker.OfImage(transform, _currentTransform));
     }
 
     /// <summary>Draws a glyph run.</summary>
@@ -582,8 +599,11 @@ public sealed partial class DisplayListBuilder
             return;
         }
 
+        StrokeStyle? outlineStyle = stroke is { } strokeStyle ? _resources.StrokeAt(strokeStyle) : null;
+        BoundsTracker.Box bounds = BoundsTracker.OfGlyphRun(_resources.GlyphRunAt(glyphRun), outlineStyle, _currentTransform);
         RequireRoom();
         _commands.Add(_payloads.DrawGlyphRun(glyphRun, fillPaint, stroke, strokePaint));
+        _bounds.Paint(bounds);
         NoteDepth(depth);
     }
 
@@ -605,6 +625,7 @@ public sealed partial class DisplayListBuilder
         BuilderValidation.RequireFinite(matrix, nameof(transform));
         RequireRoom();
         _commands.Add(_payloads.DrawList(subList, matrix));
+        _bounds.Paint(BoundsTracker.OfSubList(_resources.BoundsOf(subList), matrix, _currentTransform));
         NoteDepth(depth);
     }
 
@@ -617,8 +638,10 @@ public sealed partial class DisplayListBuilder
         EnsureRecording();
         BuilderValidation.RequirePath(_resources, region, nameof(region));
         BuilderValidation.RequireLink(_resources, target, nameof(target));
+        BoundsTracker.Box bounds = BoundsTracker.OfPath(_resources.PathAt(region), _currentTransform);
         RequireRoom();
         _commands.Add(Command.Link(region, target));
+        _bounds.Mark(bounds);
     }
 
     // The resource types below are defined by later stories (T03.06.01 images, T03.07.02 glyph runs, S03.15 tags and links). Until
@@ -704,10 +727,20 @@ public sealed partial class DisplayListBuilder
         _limits.RequireCommandRoom(_commands.Count);
     }
 
+    // Opens a scope that neither clips nor composites: transform, tag, artifact and element scopes.
     private void Open(Command command, Matrix3x2 savedTransform)
     {
         _scopes.Push(command.Opcode, _commands.Count, savedTransform);
         _commands.Add(command);
+        _bounds.OpenScope();
+    }
+
+    // Opens a clip scope; clip is the bounds of the clip in the space of the builder.
+    private void Open(Command command, Matrix3x2 savedTransform, BoundsTracker.Box clip)
+    {
+        _scopes.Push(command.Opcode, _commands.Count, savedTransform);
+        _commands.Add(command);
+        _bounds.OpenClip(clip);
     }
 
     private void Close(Opcode closing, Command command)
@@ -725,5 +758,6 @@ public sealed partial class DisplayListBuilder
         }
 
         _commands.Add(command);
+        _bounds.Close();
     }
 }

@@ -147,7 +147,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.02.05 — Conservative per-command and per-scope bounds
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T03.02.04, T03.03.04, T03.05.03, T03.06.05, T03.07.02
 - Spec: FR-DLS-016
@@ -187,11 +187,11 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.02.09 — Importing a display list as a sub-list
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.02.03, T03.02.04
 - Spec: FR-DLS-102, FR-DLS-015
-- Files: src/PowerSharp.Graphics/DisplayListBuilder.Import.cs, tests/PowerSharp.Graphics.Tests/Builder/ImportSubListTests.cs
+- Files: src/PowerSharp.Graphics/Building/DisplayListBuilder.Import.cs, tests/PowerSharp.Graphics.Tests/Building/ImportSubListTests.cs
 - Done when: `DisplayListBuilder.ImportSubList(DisplayList source)` returns a `SubListId` whose commands draw exactly as the source, with every resource copied into the parent's tables under new typed IDs and interned against existing identical resources; nesting depth and size limits count the imported content.
 - Tests: ImportSubListTests (a two-level source with shared paints keeps one copy, IDs never collide, debug text of `DrawList` of the import equals the source's commands, depth limit enforced).
 
