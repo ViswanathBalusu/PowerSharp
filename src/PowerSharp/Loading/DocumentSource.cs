@@ -3,6 +3,7 @@
 using System;
 using System.IO;
 using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp;
 
@@ -24,6 +25,11 @@ namespace PowerSharp;
 /// <see langword="true"/>. A stream of the caller is never disposed, whatever the mode: <see cref="Dispose"/> only stops using it.
 /// </para>
 /// <para>
+/// While the original is still in use (<see cref="SourceAccess.KeepOpen"/>) the source remembers its length and, for a file, its
+/// last-write time, and checks them before it hands out a stream and before each lazy read of a registered range; a change fails the
+/// read with <see cref="CorruptDocumentException"/> and PS0553 instead of mixing old and new content (FR-DIA-293, T05.05.03).
+/// </para>
+/// <para>
 /// The source does not own the blob store; the presentation does, because the blobs outlive the load. Disposing the source deletes
 /// the temporary copy of the original and gives back the memory it reserved in the store.
 /// </para>
@@ -31,17 +37,23 @@ namespace PowerSharp;
 internal sealed class DocumentSource : IDisposable
 {
     private readonly PackageSource _package;
+    private readonly SourceGuard? _guard;
 
     /// <summary>Initializes a source around an opened package source.</summary>
     /// <param name="package">The opened source; this object takes ownership and disposes it.</param>
     /// <param name="store">The blob store that the source was opened with.</param>
     /// <param name="requestedAccess">The mode that the caller asked for.</param>
     /// <param name="fileName">The name of the file without its directory, or <see langword="null"/> for a stream.</param>
-    internal DocumentSource(PackageSource package, BlobStore store, SourceAccess requestedAccess, string? fileName)
+    /// <param name="guard">
+    /// The guard that detects a change of an original that is still in use (FR-DIA-293), or <see langword="null"/> when the original
+    /// was released and nothing can change under the source. The source calls it before every read.
+    /// </param>
+    internal DocumentSource(PackageSource package, BlobStore store, SourceAccess requestedAccess, string? fileName, SourceGuard? guard = null)
     {
         ArgumentNullException.ThrowIfNull(package);
         ArgumentNullException.ThrowIfNull(store);
         _package = package;
+        _guard = guard;
         Blobs = store;
         RequestedAccess = requestedAccess;
         FileName = fileName;
@@ -75,6 +87,13 @@ internal sealed class DocumentSource : IDisposable
     /// </summary>
     public bool IsOriginalReleased => Access != SourceAccess.KeepOpen;
 
+    /// <summary>
+    /// Gets a value that tells whether every read of the source first checks that the original has not changed (FR-DIA-293): it is
+    /// <see langword="true"/> exactly while the original is still in use, that is while <see cref="Access"/> is
+    /// <see cref="SourceAccess.KeepOpen"/>.
+    /// </summary>
+    internal bool IsGuarded => _guard is not null;
+
     /// <summary>Gets the blob store that the media of the document are registered in.</summary>
     public BlobStore Blobs { get; }
 
@@ -84,8 +103,13 @@ internal sealed class DocumentSource : IDisposable
     /// <summary>Opens a new stream over the whole document, with its own position at the start.</summary>
     /// <returns>A readable, seekable stream. Disposing it leaves the source open, so a reader can use <c>using</c> freely.</returns>
     /// <exception cref="ObjectDisposedException">The source was disposed.</exception>
+    /// <exception cref="CorruptDocumentException">
+    /// The original, which is still in use, changed since the source was opened (PS0553, FR-DIA-293).
+    /// </exception>
     public Stream OpenRead()
     {
+        ObjectDisposedException.ThrowIf(IsDisposed, this);
+        _guard?.Verify();
         return _package.OpenRead();
     }
 
@@ -101,7 +125,7 @@ internal sealed class DocumentSource : IDisposable
     public BlobId AddRange(long offset, long length)
     {
         CheckRange(offset, length);
-        return Blobs.AddRange(_package.OpenRead, offset, length);
+        return Blobs.AddRange(OpenRead, offset, length);
     }
 
     /// <summary>
@@ -118,7 +142,7 @@ internal sealed class DocumentSource : IDisposable
     public BlobId AddRange(BlobId id, long offset, long length)
     {
         CheckRange(offset, length);
-        return Blobs.AddRange(id, _package.OpenRead, offset, length);
+        return Blobs.AddRange(id, OpenRead, offset, length);
     }
 
     /// <summary>

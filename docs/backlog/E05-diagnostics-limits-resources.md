@@ -408,7 +408,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.05.02 — Spooling non-seekable sources
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.05.01
 - Spec: FR-DIA-291
@@ -418,7 +418,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.05.03 — Source change detection
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.05.01
 - Spec: FR-DIA-293, FR-DIA-296
@@ -428,7 +428,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.05.04 — StreamAccess for media ingestion
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.05.01
 - Spec: FR-DIA-295

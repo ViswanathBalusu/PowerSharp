@@ -87,4 +87,24 @@ public sealed partial class DiagnosticsReporter
             location,
             ResourceLimitExceededException.ArgumentsOf(limitId, configuredValue, observedValue));
     }
+
+    /// <summary>
+    /// Reports PS0553 for a source that changed while the presentation still depended on it, then throws
+    /// <see cref="CorruptDocumentException"/> (FR-DIA-293, FR-DIA-296, FR-DIA-112). The diagnostic and the exception say the same thing.
+    /// </summary>
+    /// <param name="source">
+    /// The name of the source: a file name without its directory, or a label such as <c>media stream</c>. It is truncated and escaped
+    /// like every document-derived value (<see cref="MessageText.Sanitize(string?)"/>).
+    /// </param>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <exception cref="CorruptDocumentException">Always, after the diagnostic was reported.</exception>
+    [DoesNotReturn]
+    public void ThrowSourceModified(string source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        DiagnosticDescriptor descriptor = DiagnosticDescriptors.SourceModified;
+        KeyValuePair<string, string>[] arguments = [new KeyValuePair<string, string>("source", MessageText.Sanitize(source))];
+        var exception = new CorruptDocumentException(descriptor.Code, descriptor.MessageTemplate.Format(arguments));
+        ReportAndThrow(descriptor, exception, arguments: arguments);
+    }
 }

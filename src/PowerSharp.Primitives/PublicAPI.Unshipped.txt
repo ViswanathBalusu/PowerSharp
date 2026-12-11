@@ -2730,3 +2730,7 @@ static PowerSharp.Primitives.Resources.ResourceUris.Evaluate(string! target, Sys
 static PowerSharp.Primitives.Resources.ResourceUris.IsSchemeAllowed(string! scheme, System.Collections.Generic.IReadOnlySet<string!>! allowedSchemes) -> bool
 static PowerSharp.Primitives.Resources.ResourceUris.Normalize(System.Uri! uri) -> string!
 static PowerSharp.Primitives.Resources.ResourceUris.TryResolve(string! reference, System.Uri? baseUri, out System.Uri? resolved) -> bool
+PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.ThrowSourceModified(string! source) -> void
+PowerSharp.Primitives.Resources.StreamAccess
+PowerSharp.Primitives.Resources.StreamAccess.CopyAndRelease = 0 -> PowerSharp.Primitives.Resources.StreamAccess
+PowerSharp.Primitives.Resources.StreamAccess.KeepOpen = 1 -> PowerSharp.Primitives.Resources.StreamAccess
