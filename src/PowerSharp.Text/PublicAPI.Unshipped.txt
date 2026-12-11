@@ -1,4 +1,35 @@
 #nullable enable
+PowerSharp.Text.Unicode.EmojiPresentation
+PowerSharp.Text.Unicode.EmojiPresentation.Emoji = 1 -> PowerSharp.Text.Unicode.EmojiPresentation
+PowerSharp.Text.Unicode.EmojiPresentation.Text = 0 -> PowerSharp.Text.Unicode.EmojiPresentation
+PowerSharp.Text.Unicode.EmojiSequenceEnumerator
+PowerSharp.Text.Unicode.EmojiSequenceEnumerator.Current.get -> System.ReadOnlySpan<char>
+PowerSharp.Text.Unicode.EmojiSequenceEnumerator.EmojiSequenceEnumerator() -> void
+PowerSharp.Text.Unicode.EmojiSequenceEnumerator.EmojiSequenceEnumerator(System.ReadOnlySpan<char> text) -> void
+PowerSharp.Text.Unicode.EmojiSequenceEnumerator.End.get -> int
+PowerSharp.Text.Unicode.EmojiSequenceEnumerator.GetEnumerator() -> PowerSharp.Text.Unicode.EmojiSequenceEnumerator
+PowerSharp.Text.Unicode.EmojiSequenceEnumerator.Kind.get -> PowerSharp.Text.Unicode.EmojiSequenceKind
+PowerSharp.Text.Unicode.EmojiSequenceEnumerator.Length.get -> int
+PowerSharp.Text.Unicode.EmojiSequenceEnumerator.MoveNext() -> bool
+PowerSharp.Text.Unicode.EmojiSequenceEnumerator.Presentation.get -> PowerSharp.Text.Unicode.EmojiPresentation
+PowerSharp.Text.Unicode.EmojiSequenceEnumerator.Start.get -> int
+PowerSharp.Text.Unicode.EmojiSequenceKind
+PowerSharp.Text.Unicode.EmojiSequenceKind.Character = 1 -> PowerSharp.Text.Unicode.EmojiSequenceKind
+PowerSharp.Text.Unicode.EmojiSequenceKind.Flag = 4 -> PowerSharp.Text.Unicode.EmojiSequenceKind
+PowerSharp.Text.Unicode.EmojiSequenceKind.Keycap = 2 -> PowerSharp.Text.Unicode.EmojiSequenceKind
+PowerSharp.Text.Unicode.EmojiSequenceKind.Modifier = 3 -> PowerSharp.Text.Unicode.EmojiSequenceKind
+PowerSharp.Text.Unicode.EmojiSequenceKind.None = 0 -> PowerSharp.Text.Unicode.EmojiSequenceKind
+PowerSharp.Text.Unicode.EmojiSequenceKind.Tag = 5 -> PowerSharp.Text.Unicode.EmojiSequenceKind
+PowerSharp.Text.Unicode.EmojiSequenceKind.Zwj = 6 -> PowerSharp.Text.Unicode.EmojiSequenceKind
+PowerSharp.Text.Unicode.GraphemeEnumerator
+PowerSharp.Text.Unicode.GraphemeEnumerator.Current.get -> System.ReadOnlySpan<char>
+PowerSharp.Text.Unicode.GraphemeEnumerator.End.get -> int
+PowerSharp.Text.Unicode.GraphemeEnumerator.GetEnumerator() -> PowerSharp.Text.Unicode.GraphemeEnumerator
+PowerSharp.Text.Unicode.GraphemeEnumerator.GraphemeEnumerator() -> void
+PowerSharp.Text.Unicode.GraphemeEnumerator.GraphemeEnumerator(System.ReadOnlySpan<char> text) -> void
+PowerSharp.Text.Unicode.GraphemeEnumerator.Length.get -> int
+PowerSharp.Text.Unicode.GraphemeEnumerator.MoveNext() -> bool
+PowerSharp.Text.Unicode.GraphemeEnumerator.Start.get -> int
 PowerSharp.Text.Unicode.ScriptItemizer
 PowerSharp.Text.Unicode.ScriptRun
 PowerSharp.Text.Unicode.ScriptRun.Deconstruct(out int Start, out int Length, out PowerSharp.Primitives.Unicode.UnicodeScript Script) -> void
@@ -19,6 +50,15 @@ PowerSharp.Text.Unicode.VerticalOrientationClass.Rotated = 0 -> PowerSharp.Text.
 PowerSharp.Text.Unicode.VerticalOrientationClass.TransformedRotated = 1 -> PowerSharp.Text.Unicode.VerticalOrientationClass
 PowerSharp.Text.Unicode.VerticalOrientationClass.TransformedUpright = 2 -> PowerSharp.Text.Unicode.VerticalOrientationClass
 PowerSharp.Text.Unicode.VerticalOrientationClass.Upright = 3 -> PowerSharp.Text.Unicode.VerticalOrientationClass
+PowerSharp.Text.Unicode.WordBoundaryEnumerator
+PowerSharp.Text.Unicode.WordBoundaryEnumerator.Current.get -> System.ReadOnlySpan<char>
+PowerSharp.Text.Unicode.WordBoundaryEnumerator.End.get -> int
+PowerSharp.Text.Unicode.WordBoundaryEnumerator.GetEnumerator() -> PowerSharp.Text.Unicode.WordBoundaryEnumerator
+PowerSharp.Text.Unicode.WordBoundaryEnumerator.Length.get -> int
+PowerSharp.Text.Unicode.WordBoundaryEnumerator.MoveNext() -> bool
+PowerSharp.Text.Unicode.WordBoundaryEnumerator.Start.get -> int
+PowerSharp.Text.Unicode.WordBoundaryEnumerator.WordBoundaryEnumerator() -> void
+PowerSharp.Text.Unicode.WordBoundaryEnumerator.WordBoundaryEnumerator(System.ReadOnlySpan<char> text) -> void
 override PowerSharp.Text.Unicode.ScriptRun.GetHashCode() -> int
 static PowerSharp.Text.Unicode.ScriptItemizer.Itemize(System.ReadOnlySpan<char> text) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Unicode.ScriptRun>!
 static PowerSharp.Text.Unicode.ScriptItemizer.Itemize(System.ReadOnlySpan<char> text, System.Collections.Generic.List<PowerSharp.Text.Unicode.ScriptRun>! runs) -> void
