@@ -420,3 +420,21 @@ static PowerSharp.Text.Embedding.Woff2EncodeOptions.operator ==(PowerSharp.Text.
 PowerSharp.Text.Embedding.WoffCodec
 static PowerSharp.Text.Embedding.WoffCodec.Decode(System.ReadOnlySpan<byte> woff) -> byte[]!
 static PowerSharp.Text.Embedding.WoffCodec.Encode(System.ReadOnlySpan<byte> sfnt) -> byte[]!
+PowerSharp.Text.Fonts.FontLoadOptions.Metrics.get -> PowerSharp.Text.Fonts.FontMetricOverrides?
+PowerSharp.Text.Fonts.FontLoadOptions.Metrics.init -> void
+PowerSharp.Text.Fonts.FontLoadOptions.Tolerance.get -> PowerSharp.Text.Fonts.FontTolerance
+PowerSharp.Text.Fonts.FontLoadOptions.Tolerance.init -> void
+PowerSharp.Text.Fonts.FontMetricOverrides
+PowerSharp.Text.Fonts.FontMetricOverrides.Advances.get -> System.Collections.Generic.IReadOnlyDictionary<ushort, int>?
+PowerSharp.Text.Fonts.FontMetricOverrides.Advances.init -> void
+PowerSharp.Text.Fonts.FontMetricOverrides.Ascent.get -> int?
+PowerSharp.Text.Fonts.FontMetricOverrides.Ascent.init -> void
+PowerSharp.Text.Fonts.FontMetricOverrides.Descent.get -> int?
+PowerSharp.Text.Fonts.FontMetricOverrides.Descent.init -> void
+PowerSharp.Text.Fonts.FontMetricOverrides.FamilyName.get -> string?
+PowerSharp.Text.Fonts.FontMetricOverrides.FamilyName.init -> void
+PowerSharp.Text.Fonts.FontMetricOverrides.FontMetricOverrides() -> void
+PowerSharp.Text.Fonts.FontMetricOverrides.IsEmpty.get -> bool
+PowerSharp.Text.Fonts.FontTolerance
+PowerSharp.Text.Fonts.FontTolerance.Embedded = 1 -> PowerSharp.Text.Fonts.FontTolerance
+PowerSharp.Text.Fonts.FontTolerance.Tolerant = 0 -> PowerSharp.Text.Fonts.FontTolerance

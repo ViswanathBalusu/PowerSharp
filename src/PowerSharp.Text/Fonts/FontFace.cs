@@ -93,7 +93,7 @@ public enum ColorGlyphFormats
 /// table is first read), unordered <c>loca</c> entries, a short <c>hmtx</c>, malformed <c>cmap</c> format 4 segments and undecodable
 /// name records. A face whose <c>head</c>, <c>maxp</c> or <c>cmap</c> is missing or broken, or that has neither outlines nor bitmaps,
 /// is skipped with PS1201 (chapter 12 section 6.1.1). Type 1, BDF, PCF and Mac resource-fork fonts are skipped with PS1201
-/// (FR-LYT-028); WOFF data is skipped with PS1201 until its decoder exists (FR-LYT-029). WOFF 2.0 data is decoded to the sfnt font or
+/// (FR-LYT-028); WOFF 1.0 data is inflated to the sfnt font it holds (FR-LYT-350); WOFF that is damaged or exceeds <c>Font.MaxDecompressedSize</c> is skipped with PS1201. WOFF 2.0 data is decoded to the sfnt font or
 /// collection it holds (FR-LYT-352); WOFF 2.0 that is damaged or exceeds <c>Font.MaxDecompressedSize</c> is skipped with PS1201. Embedded OpenType (EOT) is
 /// decoded to the sfnt it holds (FR-LYT-354); EOT that is damaged, of an unknown version or compressed with MicroType Express is skipped with PS1201.
 /// </para>
@@ -122,6 +122,7 @@ public sealed partial class FontFace : IFontFaceRef
 
     private readonly SfntDirectory _directory;
     private readonly DiagnosticsReporter _reporter;
+    private readonly FontMetricOverrides? _overrides;
     private readonly bool _inCollection;
     private readonly HeadTable _head;
     private readonly MaxpTable _maxp;
@@ -140,11 +141,12 @@ public sealed partial class FontFace : IFontFaceRef
     private readonly Lazy<FontFaceIdentity> _identity;
     private readonly Lazy<FontProgram> _program;
 
-    private FontFace(SfntDirectory directory, bool inCollection, DiagnosticsReporter reporter)
+    private FontFace(SfntDirectory directory, bool inCollection, DiagnosticsReporter reporter, FontMetricOverrides? overrides = null)
     {
         _directory = directory;
         _reporter = reporter;
         _inCollection = inCollection;
+        _overrides = overrides is { IsEmpty: false } ? overrides : null;
 
         _head = RequireTable(HeadTable.Load(Checked(SfntTag.Head), reporter), "The face has no head table.");
         _maxp = RequireTable(MaxpTable.Load(Checked(SfntTag.Maxp), reporter), "The face has no maxp table.");
@@ -169,9 +171,9 @@ public sealed partial class FontFace : IFontFaceRef
 
         _names = DecodeNames(name);
         TypographicFamilyName = NonEmpty(name?.TypographicFamilyName);
-        FamilyName = NonEmpty(name?.FamilyName) ?? TypographicFamilyName ?? NonEmpty(name?.PostScriptName) ?? NonEmpty(name?.FullName) ?? MissingFamilyName();
+        FamilyName = _overrides?.FamilyName ?? NonEmpty(name?.FamilyName) ?? TypographicFamilyName ?? NonEmpty(name?.PostScriptName) ?? NonEmpty(name?.FullName) ?? MissingFamilyName();
         SubfamilyName = NonEmpty(name?.SubfamilyName) ?? NonEmpty(name?.TypographicSubfamilyName) ?? StyleName(IsBold, IsItalic);
-        FullName = NonEmpty(name?.FullName) ?? (SubfamilyName == "Regular" ? FamilyName : FamilyName + " " + SubfamilyName);
+        FullName = (_overrides?.FamilyName is null ? NonEmpty(name?.FullName) : null) ?? (SubfamilyName == "Regular" ? FamilyName : FamilyName + " " + SubfamilyName);
         PostScriptName = NonEmpty(name?.PostScriptName);
 
         const LazyThreadSafetyMode Mode = LazyThreadSafetyMode.ExecutionAndPublication;
@@ -279,7 +281,7 @@ public sealed partial class FontFace : IFontFaceRef
     /// <param name="options">The options, or <see langword="null"/> for <see cref="FontLoadOptions.Default"/>.</param>
     /// <returns>
     /// The usable faces in collection order; only the face of <see cref="FontLoadOptions.FaceIndex"/> when it is set. Empty when the data
-    /// is not a supported font (Type 1, BDF, PCF, resource fork, WOFF, undecodable WOFF 2.0 or EOT, or anything else), is damaged beyond repair, or does
+    /// is not a supported font (Type 1, BDF, PCF, resource fork, undecodable WOFF, WOFF 2.0 or EOT, or anything else), is damaged beyond repair, or does
     /// not have the requested face; PS1201 says why.
     /// </returns>
     /// <exception cref="DiagnosticAbortedException">The sink of <see cref="FontLoadOptions.Diagnostics"/> aborted the load.</exception>
@@ -297,7 +299,7 @@ public sealed partial class FontFace : IFontFaceRef
             return [];
         }
 
-        return Load(source, options.FaceIndex, reporter);
+        return Load(source, options.FaceIndex, reporter, options);
     }
 
     /// <summary>Maps a code point to a glyph through the <c>cmap</c> subtable chosen by chapter 12 section 6.1.2, with the symbol-font rule of FR-LYT-011.</summary>
@@ -351,6 +353,11 @@ public sealed partial class FontFace : IFontFaceRef
             int left = box.HasBounds ? (int)MathF.Floor(box.Bounds.Left) : 0;
             advance = box.HasWidth ? (int)MathF.Round(box.Width) : box.HasBounds ? Math.Max(0, (int)MathF.Ceiling(box.Bounds.Right)) : 0;
             sideBearing = left;
+        }
+
+        if (_overrides is not null && _overrides.TryGetAdvance(glyphId, out int overridden))
+        {
+            advance = overridden;
         }
 
         return new GlyphMetrics(Math.Max(advance, 0), sideBearing, 0, box.Bounds, false);
@@ -518,6 +525,17 @@ public sealed partial class FontFace : IFontFaceRef
     /// <returns>The usable faces.</returns>
     internal static IReadOnlyList<FontFace> Load(TableSource source, int? faceIndex, DiagnosticsReporter reporter)
     {
+        return Load(source, faceIndex, reporter, null);
+    }
+
+    /// <summary>Loads the faces of a font file with the tolerance and metric overrides of <paramref name="options"/> (FR-LYT-031, FR-LYT-032).</summary>
+    /// <param name="source">The font file.</param>
+    /// <param name="faceIndex">The only face to load, or <see langword="null"/> for all.</param>
+    /// <param name="reporter">The reporter, which the faces keep for the tables they read later.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <returns>The usable faces.</returns>
+    internal static IReadOnlyList<FontFace> Load(TableSource source, int? faceIndex, DiagnosticsReporter reporter, FontLoadOptions? options)
+    {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(reporter);
         int count;
@@ -529,6 +547,7 @@ public sealed partial class FontFace : IFontFaceRef
 
             // WOFF 2.0 is decoded to the sfnt font or collection it holds (FR-LYT-029, FR-LYT-352); the decoded font replaces the source.
             source = Embedding.Woff2Decoder.DecodeIfWoff2(source, reporter);
+            source = Embedding.WoffCodec.DecodeIfWoff(source, reporter);
             int probe = (int)Math.Min(source.Length, FontRepair.SignatureLength);
             ReadOnlySpan<byte> start = source.TryRead(0, probe, out ReadOnlyMemory<byte> head) ? head.Span : default;
             if (FontRepair.DescribeUnsupportedFormat(start) is { } reason)
@@ -541,6 +560,12 @@ public sealed partial class FontFace : IFontFaceRef
             if (faceIndex is int requested && requested >= count)
             {
                 FontFaults.ThrowUnusable(reporter, source.Name, null, string.Create(CultureInfo.InvariantCulture, $"Face {requested} was requested, but the font data has {count} faces."));
+            }
+
+            if (options?.Tolerance == FontTolerance.Embedded && !collection)
+            {
+                // Missing tables are defaulted and every fault is reported now (FR-LYT-031); the faces then read the repaired font.
+                source = EmbeddedProgramRepair.Repair(source, reporter);
             }
         }
         catch (CorruptDocumentException)
@@ -559,7 +584,7 @@ public sealed partial class FontFace : IFontFaceRef
         {
             try
             {
-                faces.Add(new FontFace(SfntDirectory.Open(source, index, reporter), collection, reporter));
+                faces.Add(new FontFace(SfntDirectory.Open(source, index, reporter), collection, reporter, options?.Metrics));
             }
             catch (CorruptDocumentException)
             {
@@ -802,18 +827,20 @@ public sealed partial class FontFace : IFontFaceRef
         int underlinePosition = _post?.UnderlinePosition ?? (cff is not null ? (int)Math.Round(cff.UnderlinePosition) : -(unitsPerEm / 10));
         int underlineThickness = _post?.UnderlineThickness ?? (cff is not null ? (int)Math.Round(cff.UnderlineThickness) : unitsPerEm / 20);
         VerticalMetrics vertical = _vertical.Value;
+        int? ascent = _overrides?.Ascent;
+        int? descent = _overrides?.Descent;
         return new FontMetrics
         {
             UnitsPerEm = unitsPerEm,
-            Ascender = _hhea?.Ascender ?? _os2.TypoAscender,
-            Descender = _hhea?.Descender ?? _os2.TypoDescender,
+            Ascender = ascent ?? _hhea?.Ascender ?? _os2.TypoAscender,
+            Descender = descent ?? _hhea?.Descender ?? _os2.TypoDescender,
             LineGap = _hhea?.LineGap ?? _os2.TypoLineGap,
-            TypoAscender = _os2.TypoAscender,
-            TypoDescender = _os2.TypoDescender,
+            TypoAscender = ascent ?? _os2.TypoAscender,
+            TypoDescender = descent ?? _os2.TypoDescender,
             TypoLineGap = _os2.TypoLineGap,
             UseTypoMetrics = _os2.UseTypoMetrics,
-            WinAscent = _os2.WinAscent,
-            WinDescent = _os2.WinDescent,
+            WinAscent = ascent is int a ? Math.Max(a, 0) : _os2.WinAscent,
+            WinDescent = descent is int d ? Math.Max(-d, 0) : _os2.WinDescent,
             XHeight = xHeight,
             CapHeight = capHeight,
             UnderlinePosition = underlinePosition,
