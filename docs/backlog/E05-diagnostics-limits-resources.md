@@ -272,7 +272,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.03.06 — Percentage progress adapter
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: XS
 - Depends on: T05.03.02
 - Spec: FR-DIA-216

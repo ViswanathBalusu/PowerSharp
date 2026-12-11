@@ -1121,6 +1121,7 @@ PowerSharp.Primitives.Progress.CancellationCheckpoint.CancellationCheckpoint() -
 PowerSharp.Primitives.Progress.CancellationCheckpoint.CancellationCheckpoint(System.Threading.CancellationToken token, int interval = 1024) -> void
 PowerSharp.Primitives.Progress.CancellationCheckpoint.Check() -> void
 PowerSharp.Primitives.Progress.CancellationCheckpoint.Tick() -> void
+PowerSharp.Primitives.Progress.ProgressAdapters
 PowerSharp.Primitives.Progress.ProgressInfo
 PowerSharp.Primitives.Progress.ProgressInfo.Completed.get -> long
 PowerSharp.Primitives.Progress.ProgressInfo.Completed.init -> void
@@ -1963,6 +1964,7 @@ static PowerSharp.Primitives.OptionsBase.ThrowInvalid(string! propertyName, stri
 static PowerSharp.Primitives.OptionsBase.operator !=(PowerSharp.Primitives.OptionsBase? left, PowerSharp.Primitives.OptionsBase? right) -> bool
 static PowerSharp.Primitives.OptionsBase.operator ==(PowerSharp.Primitives.OptionsBase? left, PowerSharp.Primitives.OptionsBase? right) -> bool
 static PowerSharp.Primitives.Progress.CancellationCheckpoint.ForBudget(PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics, System.TimeSpan? maxDuration, System.TimeProvider? timeProvider, int interval, System.Threading.CancellationToken callerToken, System.Threading.CancellationToken budgetToken) -> PowerSharp.Primitives.Progress.CancellationCheckpoint
+static PowerSharp.Primitives.Progress.ProgressAdapters.FromPercent(System.Action<double>! percentCallback) -> System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>!
 static PowerSharp.Primitives.Progress.ProgressInfo.operator !=(PowerSharp.Primitives.Progress.ProgressInfo left, PowerSharp.Primitives.Progress.ProgressInfo right) -> bool
 static PowerSharp.Primitives.Progress.ProgressInfo.operator ==(PowerSharp.Primitives.Progress.ProgressInfo left, PowerSharp.Primitives.Progress.ProgressInfo right) -> bool
 static PowerSharp.Primitives.Ratio.FromFraction(double fraction) -> PowerSharp.Primitives.Ratio
