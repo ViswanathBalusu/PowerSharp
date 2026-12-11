@@ -335,7 +335,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.04.03 — Reference evaluator for solid, linear and radial paints
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T03.04.01
 - Spec: FR-DLS-033, FR-DLS-034, FR-DLS-032

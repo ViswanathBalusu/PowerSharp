@@ -1,0 +1,114 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Numerics;
+using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
+
+namespace PowerSharp.Graphics.Paints.Evaluation;
+
+/// <summary>
+/// The reference evaluator of paints (spec 03 section 6.5, FR-DLS-033, FR-DLS-034, FR-DLS-032): it returns the color of a paint at
+/// a point, and the managed rasterizer, the raster islands and the native core are compared against it (TR-DLS-005).
+/// </summary>
+/// <remarks>
+/// <para>
+/// This type handles <see cref="SolidPaint"/>, <see cref="LinearGradientPaint"/> and <see cref="RadialGradientPaint"/>. The
+/// other paint kinds are added by T03.04.04 (rect and shape gradients) and T03.04.05 (pattern and image paints); until then
+/// they raise <see cref="NotSupportedException"/>.
+/// </para>
+/// <para>
+/// The point is in the space of the command that uses the paint, which is the space the paint transform maps into: page space
+/// when the command has no current transform. The evaluator maps it into paint space with the inverse of the paint transform and
+/// evaluates the paint there. A paint transform that cannot be inverted (the rule of
+/// <see cref="Affine.TryInvert(Matrix3x2, out Matrix3x2)"/> that the builder uses for <c>PS0304</c>) draws nothing (FR-DLS-037):
+/// every point is transparent black, also for a single-stop gradient. A gradient evaluated at a point with a NaN or
+/// infinite coordinate gives transparent black, too.
+/// </para>
+/// <para>
+/// The result has straight alpha and gamma-encoded sRGB components, like <see cref="ColorF"/> everywhere in the display list.
+/// Computation is in double precision in a fixed operation order and rounds to float once (see <see cref="GradientRamp"/>), so
+/// the result is deterministic and is the value other implementations are measured against, within their own precision.
+/// Geometry that has no direction or leaves a point uncovered is defined by <see cref="AxialShading"/> and
+/// <see cref="RadialShading"/>. The evaluator keeps no state and is safe to call from any number of threads; it prepares the
+/// stops on every call, so a caller that evaluates millions of points should expect that cost.
+/// </para>
+/// </remarks>
+internal static class PaintEvaluator
+{
+    /// <summary>Gets the color of a paint at a point, with straight alpha.</summary>
+    /// <param name="paint">The paint.</param>
+    /// <param name="pagePoint">The point in the space of the command that uses the paint (see the remarks of the type).</param>
+    /// <returns>The straight-alpha color; transparent black where the paint draws nothing.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="paint"/> is <see langword="null"/>.</exception>
+    /// <exception cref="NotSupportedException">The paint is of a kind that this evaluator does not handle yet.</exception>
+    internal static ColorF Evaluate(Paint paint, PointF pagePoint)
+    {
+        ArgumentNullException.ThrowIfNull(paint);
+        switch (paint)
+        {
+            case SolidPaint solid:
+                return solid.Color;
+            case LinearGradientPaint linear:
+                if (!TryToPaintSpace(linear.Transform, pagePoint, out double lx, out double ly))
+                {
+                    return default;
+                }
+
+                return AxialShading.Evaluate(linear, new GradientRamp(linear.Stops, linear.Space, linear.AlphaInterpolation), lx, ly);
+            case RadialGradientPaint radial:
+                if (!TryToPaintSpace(radial.Transform, pagePoint, out double rx, out double ry))
+                {
+                    return default;
+                }
+
+                return RadialShading.Evaluate(radial, new GradientRamp(radial.Stops, radial.Space, radial.AlphaInterpolation), rx, ry);
+            default:
+                throw new NotSupportedException($"The reference evaluator does not handle {paint.Kind} paints yet.");
+        }
+    }
+
+    /// <summary>Gets the premultiplied color of a paint at a point.</summary>
+    /// <param name="paint">The paint.</param>
+    /// <param name="pagePoint">The point, as for <see cref="Evaluate(Paint, PointF)"/>.</param>
+    /// <returns>The color of <see cref="Evaluate(Paint, PointF)"/> with its components multiplied by its alpha.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="paint"/> is <see langword="null"/>.</exception>
+    /// <exception cref="NotSupportedException">The paint is of a kind that this evaluator does not handle yet.</exception>
+    internal static PremultipliedColorF EvaluatePremultiplied(Paint paint, PointF pagePoint)
+    {
+        return Evaluate(paint, pagePoint).Premultiply();
+    }
+
+    // Maps a point through the inverse of the paint transform in double precision. The matrix uses the row-vector convention
+    // of spec 03 section 3, p' = p x M, so p = (p' - translation) x M^-1 with the 2 x 2 inverse written out.
+    private static bool TryToPaintSpace(Matrix3x2 transform, PointF point, out double x, out double y)
+    {
+        x = point.X;
+        y = point.Y;
+        if (!point.IsFinite)
+        {
+            return false;
+        }
+
+        if (transform.IsIdentity)
+        {
+            return true;
+        }
+
+        if (!Affine.TryInvert(transform, out _))
+        {
+            return false;
+        }
+
+        double a = transform.M11;
+        double b = transform.M12;
+        double c = transform.M21;
+        double d = transform.M22;
+        double determinant = (a * d) - (b * c);
+        double u = x - transform.M31;
+        double v = y - transform.M32;
+        x = ((u * d) - (v * c)) / determinant;
+        y = ((a * v) - (b * u)) / determinant;
+        return true;
+    }
+}
