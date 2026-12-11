@@ -1701,3 +1701,44 @@ static PowerSharp.Graphics.Backends.IslandResolution.operator !=(PowerSharp.Grap
 static PowerSharp.Graphics.Backends.IslandResolution.operator ==(PowerSharp.Graphics.Backends.IslandResolution left, PowerSharp.Graphics.Backends.IslandResolution right) -> bool
 ~override PowerSharp.Graphics.Backends.IslandResolution.Equals(object obj) -> bool
 ~override PowerSharp.Graphics.Backends.IslandResolution.ToString() -> string
+PowerSharp.Graphics.Backends.FallbackEntry
+PowerSharp.Graphics.Backends.FallbackEntry.Capability.get -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.FallbackEntry.Capability.init -> void
+PowerSharp.Graphics.Backends.FallbackEntry.CommandIndex.get -> int
+PowerSharp.Graphics.Backends.FallbackEntry.CommandIndex.init -> void
+PowerSharp.Graphics.Backends.FallbackEntry.Deconstruct(out PowerSharp.Graphics.Resources.SubListId? SubList, out int CommandIndex, out int EndIndex, out PowerSharp.Graphics.Backends.BackendCapabilities Capability, out PowerSharp.Graphics.Backends.FallbackRule Rule) -> void
+PowerSharp.Graphics.Backends.FallbackEntry.EndIndex.get -> int
+PowerSharp.Graphics.Backends.FallbackEntry.EndIndex.init -> void
+PowerSharp.Graphics.Backends.FallbackEntry.Equals(PowerSharp.Graphics.Backends.FallbackEntry other) -> bool
+PowerSharp.Graphics.Backends.FallbackEntry.FallbackEntry() -> void
+PowerSharp.Graphics.Backends.FallbackEntry.FallbackEntry(PowerSharp.Graphics.Resources.SubListId? SubList, int CommandIndex, int EndIndex, PowerSharp.Graphics.Backends.BackendCapabilities Capability, PowerSharp.Graphics.Backends.FallbackRule Rule) -> void
+PowerSharp.Graphics.Backends.FallbackEntry.IsScope.get -> bool
+PowerSharp.Graphics.Backends.FallbackEntry.Rule.get -> PowerSharp.Graphics.Backends.FallbackRule
+PowerSharp.Graphics.Backends.FallbackEntry.Rule.init -> void
+PowerSharp.Graphics.Backends.FallbackEntry.SubList.get -> PowerSharp.Graphics.Resources.SubListId?
+PowerSharp.Graphics.Backends.FallbackEntry.SubList.init -> void
+PowerSharp.Graphics.Backends.FallbackPlan
+PowerSharp.Graphics.Backends.FallbackPlan.AffectedCapabilities.get -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.FallbackPlan.Capabilities.get -> PowerSharp.Graphics.Backends.BackendCapabilities
+PowerSharp.Graphics.Backends.FallbackPlan.Count.get -> int
+PowerSharp.Graphics.Backends.FallbackPlan.CountOf(PowerSharp.Graphics.Backends.BackendCapabilities capability) -> int
+PowerSharp.Graphics.Backends.FallbackPlan.Entries.get -> System.ReadOnlySpan<PowerSharp.Graphics.Backends.FallbackEntry>
+PowerSharp.Graphics.Backends.FallbackPlan.IsEmpty.get -> bool
+PowerSharp.Graphics.Backends.FallbackPlan.List.get -> PowerSharp.Graphics.DisplayList!
+PowerSharp.Graphics.Backends.FallbackPlan.this[int index].get -> PowerSharp.Graphics.Backends.FallbackEntry
+PowerSharp.Graphics.Backends.FallbackPlanner
+PowerSharp.Graphics.Backends.FallbackRule
+PowerSharp.Graphics.Backends.FallbackRule.BackdropIsland = 2 -> PowerSharp.Graphics.Backends.FallbackRule
+PowerSharp.Graphics.Backends.FallbackRule.FillIsland = 3 -> PowerSharp.Graphics.Backends.FallbackRule
+PowerSharp.Graphics.Backends.FallbackRule.GlyphOutlines = 5 -> PowerSharp.Graphics.Backends.FallbackRule
+PowerSharp.Graphics.Backends.FallbackRule.Ignore = 6 -> PowerSharp.Graphics.Backends.FallbackRule
+PowerSharp.Graphics.Backends.FallbackRule.LayerIsland = 1 -> PowerSharp.Graphics.Backends.FallbackRule
+PowerSharp.Graphics.Backends.FallbackRule.TileExpansion = 4 -> PowerSharp.Graphics.Backends.FallbackRule
+override PowerSharp.Graphics.Backends.FallbackEntry.GetHashCode() -> int
+override PowerSharp.Graphics.Backends.FallbackEntry.ToString() -> string!
+override PowerSharp.Graphics.Backends.FallbackPlan.ToString() -> string!
+static PowerSharp.Graphics.Backends.FallbackEntry.operator !=(PowerSharp.Graphics.Backends.FallbackEntry left, PowerSharp.Graphics.Backends.FallbackEntry right) -> bool
+static PowerSharp.Graphics.Backends.FallbackEntry.operator ==(PowerSharp.Graphics.Backends.FallbackEntry left, PowerSharp.Graphics.Backends.FallbackEntry right) -> bool
+static PowerSharp.Graphics.Backends.FallbackPlanner.Plan(PowerSharp.Graphics.DisplayList! list, PowerSharp.Graphics.Backends.BackendCapabilities capabilities) -> PowerSharp.Graphics.Backends.FallbackPlan!
+static PowerSharp.Graphics.Backends.FallbackPlanner.RuleFor(PowerSharp.Graphics.Backends.BackendCapabilities capability) -> PowerSharp.Graphics.Backends.FallbackRule
+~override PowerSharp.Graphics.Backends.FallbackEntry.Equals(object obj) -> bool

@@ -84,13 +84,13 @@ public static class BackendRunner
         backend.EndDocument();
     }
 
-    // The seam of the fallback planner (FR-DLS-073): T03.08.02 replaces the body with FallbackPlanner, which returns the page itself
-    // when the backend supports every construct the page uses and the rewritten page otherwise. Until the planner exists every
-    // page is passed through unchanged.
+    // The seam of the fallback planner (FR-DLS-073). The analysis (T03.08.02) finds what the backend cannot draw and returns the page
+    // itself when it can draw everything; T03.08.03 applies the plan with the rewriter and the options (the island resolution), and
+    // until then a page that needs fallbacks is passed through unchanged.
     private static DisplayList Plan(DisplayList page, BackendCapabilities capabilities, PlannerOptions options)
     {
-        _ = capabilities;
         _ = options;
-        return page;
+        FallbackPlan plan = FallbackPlanner.Plan(page, capabilities);
+        return plan.List;
     }
 }
