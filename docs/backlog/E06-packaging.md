@@ -56,7 +56,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.01.03 — Local headers, overlap detection and entry validity
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T06.01.02
 - Spec: FR-PKG-005..007, FR-PKG-013, FR-PKG-032..035, FR-PKG-038
