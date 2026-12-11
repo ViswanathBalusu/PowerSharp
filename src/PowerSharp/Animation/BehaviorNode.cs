@@ -152,6 +152,23 @@ public abstract class BehaviorNode : TimeNode
     }
 
     /// <summary>
+    /// Returns what the behavior animates for evaluation (FR-ANI-074): its own <see cref="Target"/> when it declares one, and else the
+    /// target of the nearest ancestor effect, which is the first explicit target of a behavior of that effect, in document order; with
+    /// no effect among the ancestors, of the first behavior of the container that holds this one. Reading does not change the
+    /// behavior, so the file keeps the absent target.
+    /// </summary>
+    /// <returns>The target, or <see langword="null"/> when neither the behavior nor an effect above it has one.</returns>
+    public AnimationTarget? GetEffectiveTarget()
+    {
+        if (_target is { } own)
+        {
+            return own;
+        }
+
+        return Parent is TimeNode container ? BehaviorTargets.Resolve(container) : null;
+    }
+
+    /// <summary>
     /// Gets the names of the attributes that the behavior animates (<c>p:attrNameLst</c>), in order. The list is never
     /// <see langword="null"/>; a behavior that has no names has an empty list, which is not written.
     /// </summary>

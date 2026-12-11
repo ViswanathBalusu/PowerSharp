@@ -4962,3 +4962,18 @@ static PowerSharp.Spreadsheet.Import.WorkbookLimits.operator !=(PowerSharp.Sprea
 static PowerSharp.Spreadsheet.Import.WorkbookLimits.operator ==(PowerSharp.Spreadsheet.Import.WorkbookLimits? left, PowerSharp.Spreadsheet.Import.WorkbookLimits? right) -> bool
 ~override PowerSharp.Formats.ImportLimit.Equals(object obj) -> bool
 ~override PowerSharp.Formats.ImportLimit.ToString() -> string
+PowerSharp.Animation.BehaviorList
+PowerSharp.Animation.BehaviorList.AddAnimate(PowerSharp.Animation.AnimationTarget? target = null) -> PowerSharp.Animation.AnimateBehavior!
+PowerSharp.Animation.BehaviorList.AddColor(PowerSharp.Animation.AnimationTarget? target = null) -> PowerSharp.Animation.AnimateColorBehavior!
+PowerSharp.Animation.BehaviorList.AddCommand(PowerSharp.Animation.AnimationTarget? target = null) -> PowerSharp.Animation.CommandBehavior!
+PowerSharp.Animation.BehaviorList.AddEffect(PowerSharp.Animation.AnimationTarget? target = null) -> PowerSharp.Animation.AnimateEffectBehavior!
+PowerSharp.Animation.BehaviorList.AddMotion(PowerSharp.Animation.AnimationTarget? target = null) -> PowerSharp.Animation.AnimateMotionBehavior!
+PowerSharp.Animation.BehaviorList.AddRotation(PowerSharp.Animation.AnimationTarget? target = null) -> PowerSharp.Animation.AnimateRotationBehavior!
+PowerSharp.Animation.BehaviorList.AddScale(PowerSharp.Animation.AnimationTarget? target = null) -> PowerSharp.Animation.AnimateScaleBehavior!
+PowerSharp.Animation.BehaviorList.AddSet(PowerSharp.Animation.AnimationTarget? target = null) -> PowerSharp.Animation.SetBehavior!
+PowerSharp.Animation.BehaviorList.Count.get -> int
+PowerSharp.Animation.BehaviorList.GetEffectiveTarget() -> PowerSharp.Animation.AnimationTarget?
+PowerSharp.Animation.BehaviorList.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Animation.BehaviorNode!>!
+PowerSharp.Animation.BehaviorList.this[int index].get -> PowerSharp.Animation.BehaviorNode!
+PowerSharp.Animation.BehaviorNode.GetEffectiveTarget() -> PowerSharp.Animation.AnimationTarget?
+PowerSharp.Animation.CommonTimeNode.Behaviors.get -> PowerSharp.Animation.BehaviorList!
