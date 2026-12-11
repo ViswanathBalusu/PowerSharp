@@ -416,7 +416,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.04.08 — Rewrite fidelity and independent reader
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T06.04.06, T06.04.07
 - Spec: FR-PKG-367, TR-PKG-011

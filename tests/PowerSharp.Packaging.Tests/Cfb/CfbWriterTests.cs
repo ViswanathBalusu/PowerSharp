@@ -19,8 +19,8 @@ namespace PowerSharp.Packaging.Tests.Cfb;
 /// The compound file writer (T06.04.06): the layout of FR-PKG-361, the header and directory entries of SR-PKG-014 and SR-PKG-015,
 /// the metadata of FR-PKG-363, version 3 and 4 and the automatic switch of FR-PKG-360 (PS0676), the range lock sector, the limits,
 /// streaming from blobs (FR-PKG-366) and byte-identical output (FR-PKG-365, golden SHA-256). Every file is read back with the
-/// PowerSharp reader and with <see cref="RawCfb"/>, a minimal reader in this file written from [MS-CFB] that shares no code with the
-/// library and checks the strict layout on the way.
+/// PowerSharp reader and with <see cref="ReferenceCfbReader"/>, the independent reader of T06.04.08 written from [MS-CFB], which shares
+/// no code with the library and checks the strict layout on the way.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -157,14 +157,14 @@ public sealed class CfbWriterTests
     }
 
     // The same tree read independently: every stream by path.
-    private static void AssertRawMatches(CfbStorage expected, RawCfb raw, int storageId)
+    private static void AssertRawMatches(CfbStorage expected, ReferenceCfbReader raw, int storageId)
     {
-        List<RawCfb.Entry> children = raw.Children(storageId);
+        List<ReferenceCfbReader.Entry> children = raw.Children(storageId);
         CollectionAssert.AreEqual(expected.Entries.Select(e => e.Name).ToArray(), children.Select(e => e.Name).ToArray());
         for (int i = 0; i < children.Count; i++)
         {
             CfbEntry entry = expected.Entries[i];
-            RawCfb.Entry rawEntry = children[i];
+            ReferenceCfbReader.Entry rawEntry = children[i];
             Assert.AreEqual(entry.ClassId, rawEntry.Clsid);
             Assert.AreEqual(entry.StateBits, rawEntry.StateBits);
             if (entry is CfbStorage storage)
@@ -192,7 +192,7 @@ public sealed class CfbWriterTests
         byte[] bytes = Save(file);
 
         Assert.HasCount(3 * 512, bytes);
-        var raw = new RawCfb(bytes);
+        var raw = new ReferenceCfbReader(bytes);
         CollectionAssert.AreEqual(new byte[] { 0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1 }, bytes[..8]);
         Assert.IsTrue(bytes.AsSpan(8, 16).IndexOfAnyExcept((byte)0) < 0, "The header CLSID is zero.");
         Assert.AreEqual(0x003E, raw.U16(24));
@@ -220,7 +220,7 @@ public sealed class CfbWriterTests
         Assert.AreEqual(EndOfChain, raw.Fat[1]);
         Assert.IsTrue(raw.Fat.Skip(2).All(value => value == FreeSect));
 
-        RawCfb.Entry root = raw.Entries[0];
+        ReferenceCfbReader.Entry root = raw.Entries[0];
         Assert.AreEqual("Root Entry", root.Name);
         Assert.AreEqual(22, root.NameLength);
         Assert.AreEqual(5, root.Type);
@@ -262,12 +262,12 @@ public sealed class CfbWriterTests
         file.Root.AddStream("\u0005SummaryInformation").SetContent(Pattern(3));
         file.Root.AddStorage(longest);
 
-        var raw = new RawCfb(Save(file));
+        var raw = new ReferenceCfbReader(Save(file));
 
-        RawCfb.Entry summary = raw.Entries.Single(e => e.Name == "\u0005SummaryInformation");
+        ReferenceCfbReader.Entry summary = raw.Entries.Single(e => e.Name == "\u0005SummaryInformation");
         Assert.AreEqual((19 + 1) * 2, summary.NameLength);
         Assert.IsTrue(summary.RawName.AsSpan(38).IndexOfAnyExcept((byte)0) < 0, "The name field is zero after the name.");
-        RawCfb.Entry storage = raw.Entries.Single(e => e.Name == longest);
+        ReferenceCfbReader.Entry storage = raw.Entries.Single(e => e.Name == longest);
         Assert.AreEqual(64, storage.NameLength);
         Assert.AreEqual(0, BinaryPrimitives.ReadUInt16LittleEndian(storage.RawName.AsSpan(62)));
     }
@@ -289,15 +289,15 @@ public sealed class CfbWriterTests
         file.Root.AddStorage("Plain");
         file.Root.AddStream("Stream").SetContent(Pattern(5));
 
-        var raw = new RawCfb(Save(file));
+        var raw = new ReferenceCfbReader(Save(file));
 
         Assert.AreEqual(classId, raw.Entries[0].Clsid);
-        RawCfb.Entry entry = raw.Entries.Single(e => e.Name == "Set");
+        ReferenceCfbReader.Entry entry = raw.Entries.Single(e => e.Name == "Set");
         Assert.AreEqual(classId, entry.Clsid);
         Assert.AreEqual(0xA5A5A5A5u, entry.StateBits);
         Assert.AreEqual((ulong)created.ToFileTimeUtc(), entry.Created);
         Assert.AreEqual((ulong)modified.ToFileTimeUtc(), entry.Modified);
-        foreach (RawCfb.Entry other in raw.Entries.Where(e => e.Name is "Plain" or "Stream"))
+        foreach (ReferenceCfbReader.Entry other in raw.Entries.Where(e => e.Name is "Plain" or "Stream"))
         {
             Assert.AreEqual(Guid.Empty, other.Clsid);
             Assert.AreEqual(0u, other.StateBits);
@@ -328,7 +328,7 @@ public sealed class CfbWriterTests
             readSink.AssertNone();
         }
 
-        var raw = new RawCfb(bytes);
+        var raw = new ReferenceCfbReader(bytes);
         Assert.AreEqual(version == CfbVersion.V4 ? 4096 : 512, raw.SectorSize);
         AssertRawMatches(file.Root, raw, 0);
     }
@@ -351,8 +351,8 @@ public sealed class CfbWriterTests
 
         byte[] bytes = Save(file);
 
-        var raw = new RawCfb(bytes);
-        RawCfb.Entry entry = raw.Entries.Single(e => e.Name == "S");
+        var raw = new ReferenceCfbReader(bytes);
+        ReferenceCfbReader.Entry entry = raw.Entries.Single(e => e.Name == "S");
         Assert.AreEqual((ulong)length, entry.Size);
         if (length == 0)
         {
@@ -394,7 +394,7 @@ public sealed class CfbWriterTests
             {
                 AssertSameTree(opened.Root, again.Root);
                 CfbStorage pool = again.Root.GetStorage("ObjectPool")!;
-                RawCfb.Entry raw = new RawCfb(bytes).Entries.Single(e => e.Name == "ObjectPool");
+                ReferenceCfbReader.Entry raw = new ReferenceCfbReader(bytes).Entries.Single(e => e.Name == "ObjectPool");
                 Assert.AreEqual(0x01D9_0000_1234_5678ul, raw.Created);
                 Assert.AreEqual(0x01DA_0000_8765_4321ul, raw.Modified);
                 Assert.AreEqual(7u, pool.StateBits);
@@ -414,14 +414,14 @@ public sealed class CfbWriterTests
         using (scope)
         using (opened)
         {
-            Assert.AreEqual(4096, new RawCfb(Save(opened)).SectorSize);
-            Assert.AreEqual(512, new RawCfb(Save(opened, new CfbWriteOptions(CfbVersion.V3))).SectorSize);
+            Assert.AreEqual(4096, new ReferenceCfbReader(Save(opened)).SectorSize);
+            Assert.AreEqual(512, new ReferenceCfbReader(Save(opened, new CfbWriteOptions(CfbVersion.V3))).SectorSize);
         }
 
         using var created = CompoundFile.Create(CfbVersion.V4);
-        Assert.AreEqual(4096, new RawCfb(Save(created)).SectorSize);
-        Assert.AreEqual(512, new RawCfb(Save(CompoundFile.Create())).SectorSize);
-        Assert.AreEqual(4096, new RawCfb(Save(CompoundFile.Create(), new CfbWriteOptions(CfbVersion.V4))).SectorSize);
+        Assert.AreEqual(4096, new ReferenceCfbReader(Save(created)).SectorSize);
+        Assert.AreEqual(512, new ReferenceCfbReader(Save(CompoundFile.Create())).SectorSize);
+        Assert.AreEqual(4096, new ReferenceCfbReader(Save(CompoundFile.Create(), new CfbWriteOptions(CfbVersion.V4))).SectorSize);
     }
 
     [TestMethod]
@@ -435,7 +435,7 @@ public sealed class CfbWriterTests
 
         byte[] bytes = Save(file);
 
-        var raw = new RawCfb(bytes);
+        var raw = new ReferenceCfbReader(bytes);
         Assert.AreEqual(4, raw.U16(26));
         Assert.AreEqual(12, raw.U16(30));
         Assert.AreEqual(2u, raw.U32(40), "41 entries fill two directory sectors of 32 entries.");
@@ -452,9 +452,9 @@ public sealed class CfbWriterTests
     {
         using CompoundFile file = BuildSample(version);
 
-        var raw = new RawCfb(Save(file));
+        var raw = new ReferenceCfbReader(Save(file));
 
-        // RawCfb checked that every chain is a run of consecutive sectors and that no sector inside the file is free.
+        // ReferenceCfbReader checked that every chain is a run of consecutive sectors and that no sector inside the file is free.
         uint fatCount = raw.U32(44);
         uint directory = raw.U32(48);
         uint miniFat = raw.U32(60);
@@ -469,10 +469,10 @@ public sealed class CfbWriterTests
         Assert.AreEqual(fatCount, directory);
         int directorySectors = raw.ChainOf(directory).Count;
         Assert.AreEqual(directory + (uint)directorySectors, miniFat);
-        RawCfb.Entry root = raw.Entries[0];
+        ReferenceCfbReader.Entry root = raw.Entries[0];
         Assert.AreEqual(miniFat + miniFatCount, root.Start, "The mini stream follows the mini FAT.");
         uint next = root.Start + (uint)raw.ChainOf(root.Start).Count;
-        foreach (RawCfb.Entry stream in raw.Entries.Where(e => e.Type == 2 && e.Size >= 4096))
+        foreach (ReferenceCfbReader.Entry stream in raw.Entries.Where(e => e.Type == 2 && e.Size >= 4096))
         {
             Assert.AreEqual(next, stream.Start, stream.Name);
             next += (uint)raw.ChainOf(stream.Start).Count;
@@ -482,7 +482,7 @@ public sealed class CfbWriterTests
 
         // The mini streams follow each other in directory order, from mini sector 0.
         uint mini = 0;
-        foreach (RawCfb.Entry stream in raw.Entries.Where(e => e.Type == 2 && e.Size is > 0 and < 4096))
+        foreach (ReferenceCfbReader.Entry stream in raw.Entries.Where(e => e.Type == 2 && e.Size is > 0 and < 4096))
         {
             Assert.AreEqual(mini, stream.Start, stream.Name);
             mini += (uint)((stream.Size + 63) / 64);
@@ -501,7 +501,7 @@ public sealed class CfbWriterTests
             file.Root.AddStorage(name).AddStream("x").SetContent(Pattern(3));
         }
 
-        var raw = new RawCfb(Save(file));
+        var raw = new ReferenceCfbReader(Save(file));
 
         string[] expected = [.. names.Order(Comparer<string>.Create(static (a, b) => CfbNameComparer.CompareNames(a, b)))];
         CollectionAssert.AreEqual(expected, raw.Entries.Skip(1).Take(names.Length).Select(e => e.Name).ToArray());
@@ -510,7 +510,7 @@ public sealed class CfbWriterTests
         Assert.AreEqual((uint)(1 + tree.Root), raw.Entries[0].Child);
         for (int position = 0; position < names.Length; position++)
         {
-            RawCfb.Entry entry = raw.Entries[1 + position];
+            ReferenceCfbReader.Entry entry = raw.Entries[1 + position];
             Assert.AreEqual((byte)tree.GetColor(position), entry.Color);
             Assert.AreEqual(tree.GetLeft(position) < 0 ? NoStream : (uint)(1 + tree.GetLeft(position)), entry.Left);
             Assert.AreEqual(tree.GetRight(position) < 0 ? NoStream : (uint)(1 + tree.GetRight(position)), entry.Right);
@@ -528,7 +528,7 @@ public sealed class CfbWriterTests
 
         byte[] bytes = Save(file);
 
-        var raw = new RawCfb(bytes);
+        var raw = new ReferenceCfbReader(bytes);
         uint fatCount = raw.U32(44);
         Assert.IsGreaterThan(109u, fatCount);
         Assert.AreEqual(1u, raw.U32(72));
@@ -557,7 +557,7 @@ public sealed class CfbWriterTests
 
         byte[] bytes = Save(file);
 
-        var raw = new RawCfb(bytes);
+        var raw = new ReferenceCfbReader(bytes);
         Assert.IsGreaterThan(1u, raw.U32(64), "More than one mini FAT sector.");
         Assert.AreEqual(76, raw.ChainOf(raw.U32(48)).Count, "301 entries fill 76 directory sectors.");
         AssertRawMatches(file.Root, raw, 0);
@@ -609,7 +609,7 @@ public sealed class CfbWriterTests
         CfbWriter.Write(file, output, new CfbWriteOptions(), scope, version3SectorLimit: 4);
 
         sink.AssertCodes("PS0676");
-        var raw = new RawCfb(output.ToArray());
+        var raw = new ReferenceCfbReader(output.ToArray());
         Assert.AreEqual(4096, raw.SectorSize);
         CollectionAssert.AreEqual(Pattern(4096), raw.ReadStream(raw.Entries[1]));
     }
@@ -626,7 +626,7 @@ public sealed class CfbWriterTests
         CfbWriter.Write(file, output, new CfbWriteOptions(), scope, version3SectorLimit: 10);
 
         sink.AssertNone();
-        Assert.AreEqual(512, new RawCfb(output.ToArray()).SectorSize);
+        Assert.AreEqual(512, new ReferenceCfbReader(output.ToArray()).SectorSize);
     }
 
     [TestMethod]
@@ -643,11 +643,11 @@ public sealed class CfbWriterTests
         CfbWriter.Write(file, output, new CfbWriteOptions(), scope, version4RangeLockSector: 3);
 
         byte[] bytes = output.ToArray();
-        var raw = new RawCfb(bytes, rangeLockSector: 3);
+        var raw = new ReferenceCfbReader(bytes, rangeLockSector: 3);
         Assert.AreEqual(11L * 4096, bytes.Length);
         Assert.AreEqual(EndOfChain, raw.Fat[3]);
         Assert.IsTrue(bytes.AsSpan(4 * 4096, 4096).IndexOfAnyExcept((byte)0) < 0, "The range lock sector is zero.");
-        RawCfb.Entry a = raw.Entries.Single(e => e.Name == "A");
+        ReferenceCfbReader.Entry a = raw.Entries.Single(e => e.Name == "A");
         CollectionAssert.AreEqual(new uint[] { 2, 4, 5, 6, 7 }, raw.ChainOf(a.Start).ToArray());
         CollectionAssert.AreEqual(Pattern(4096 * 5, 2), raw.ReadStream(a));
         CollectionAssert.AreEqual(Pattern(4096 * 2, 3), raw.ReadStream(raw.Entries.Single(e => e.Name == "B")));
@@ -710,7 +710,7 @@ public sealed class CfbWriterTests
         BlobId id = store.Add(Pattern(9000, 6));
         file.Root.AddStream("Stored").SetContent(id, store);
 
-        var raw = new RawCfb(Save(file));
+        var raw = new ReferenceCfbReader(Save(file));
 
         Assert.IsLessThanOrEqualTo(64 * 1024, source.LargestRead);
         Assert.AreEqual(1, source.Opened);
@@ -1007,270 +1007,6 @@ public sealed class CfbWriterTests
         public override void SetLength(long value)
         {
             throw new NotSupportedException();
-        }
-    }
-
-    /// <summary>
-    /// A minimal compound file reader written from [MS-CFB] for these tests; it shares no code with the library. It also checks the
-    /// strict layout of the writer: every chain is a run of consecutive sectors (apart from a range lock sector), and no sector inside
-    /// the file is free.
-    /// </summary>
-    private sealed class RawCfb
-    {
-        private readonly byte[] _bytes;
-        private readonly byte[] _miniStream;
-
-        public RawCfb(byte[] bytes, long rangeLockSector = -1)
-        {
-            _bytes = bytes;
-            SectorSize = 1 << U16(30);
-            Assert.AreEqual(0, bytes.Length % SectorSize, "The file is whole sectors.");
-            int perSector = SectorSize / 4;
-            uint fatCount = U32(44);
-            var fatSectors = new List<uint>();
-            for (int i = 0; i < Math.Min(109, fatCount); i++)
-            {
-                fatSectors.Add(U32(76 + (i * 4)));
-            }
-
-            uint difat = U32(68);
-            for (uint d = 0; d < U32(72); d++)
-            {
-                for (int i = 0; i < perSector - 1 && fatSectors.Count < fatCount; i++)
-                {
-                    fatSectors.Add(SectorU32(difat, i));
-                }
-
-                difat = SectorU32(difat, perSector - 1);
-            }
-
-            Assert.AreEqual(EndOfChain, difat);
-            var fat = new List<uint>();
-            foreach (uint sector in fatSectors)
-            {
-                for (int i = 0; i < perSector; i++)
-                {
-                    fat.Add(SectorU32(sector, i));
-                }
-            }
-
-            Fat = fat;
-            long sectors = (bytes.Length / SectorSize) - 1;
-            for (int s = 0; s < sectors; s++)
-            {
-                Assert.AreNotEqual(FreeSect, fat[s], "Sector " + s + " inside the file is free.");
-                if (fat[s] < 0xFFFFFFFA && fat[s] != s + 1)
-                {
-                    Assert.AreEqual(rangeLockSector, s + 1L, "Chains run through consecutive sectors.");
-                    Assert.AreEqual((uint)(s + 2), fat[s]);
-                }
-            }
-
-            for (long s = sectors; s < fat.Count; s++)
-            {
-                Assert.AreEqual(FreeSect, fat[(int)s], "FAT entries past the end of the file are free.");
-            }
-
-            byte[] directory = ReadChain(U32(48), long.MaxValue);
-            for (int offset = 0; offset < directory.Length; offset += 128)
-            {
-                Entries.Add(new Entry(Entries.Count, directory.AsSpan(offset, 128)));
-            }
-
-            Entries.RemoveAll(e => e.Type == 0);
-            Entry root = Entries[0];
-            _miniStream = root.Size == 0 ? [] : ReadChain(root.Start, (long)root.Size);
-            uint miniFat = U32(60);
-            byte[] miniFatBytes = miniFat == EndOfChain ? [] : ReadChain(miniFat, long.MaxValue);
-            Assert.AreEqual((long)U32(64) * SectorSize, miniFatBytes.Length);
-            for (int i = 0; i < miniFatBytes.Length; i += 4)
-            {
-                MiniFat.Add(BinaryPrimitives.ReadUInt32LittleEndian(miniFatBytes.AsSpan(i)));
-            }
-        }
-
-        public int SectorSize { get; }
-
-        public long Length => _bytes.Length;
-
-        public List<uint> Fat { get; }
-
-        public List<uint> MiniFat { get; } = [];
-
-        public List<Entry> Entries { get; } = [];
-
-        public ushort U16(int offset)
-        {
-            return BinaryPrimitives.ReadUInt16LittleEndian(_bytes.AsSpan(offset));
-        }
-
-        public uint U32(int offset)
-        {
-            return BinaryPrimitives.ReadUInt32LittleEndian(_bytes.AsSpan(offset));
-        }
-
-        public List<uint> ChainOf(uint start)
-        {
-            var chain = new List<uint>();
-            for (uint sector = start; sector != EndOfChain; sector = Fat[(int)sector])
-            {
-                Assert.IsLessThan((long)Fat.Count, (long)sector);
-                chain.Add(sector);
-                Assert.IsLessThan(Fat.Count + 1, chain.Count, "The chain loops.");
-            }
-
-            return chain;
-        }
-
-        public byte[] ReadStream(Entry entry)
-        {
-            if (entry.Size == 0)
-            {
-                return [];
-            }
-
-            if (entry.Size >= 4096)
-            {
-                return ReadChain(entry.Start, (long)entry.Size);
-            }
-
-            using var result = new MemoryStream();
-            uint mini = entry.Start;
-            uint previous = mini;
-            while (result.Length < (long)entry.Size)
-            {
-                Assert.AreNotEqual(EndOfChain, mini, "The mini chain is too short.");
-                Assert.IsTrue(mini == previous || mini == previous + 1, "Mini chains are consecutive.");
-                int take = (int)Math.Min(64, (long)entry.Size - result.Length);
-                result.Write(_miniStream, (int)(mini * 64), take);
-                previous = mini;
-                mini = MiniFat[(int)mini];
-            }
-
-            Assert.AreEqual(EndOfChain, mini, "The mini chain ends with the stream.");
-            return result.ToArray();
-        }
-
-        // The entries below a storage, by an in-order walk of its sibling tree, which must give strictly ascending names.
-        public List<Entry> Children(int storageId)
-        {
-            var result = new List<Entry>();
-            Walk(Entries[storageId].Child, result);
-            for (int i = 1; i < result.Count; i++)
-            {
-                Assert.IsLessThan(0, CompareNames(result[i - 1].Name, result[i].Name), "Siblings are in CFB name order.");
-            }
-
-            return result;
-        }
-
-        // [MS-CFB] section 2.6.4: shorter names first, then by code unit after uppercasing. The test names are ASCII apart from
-        // control characters, so invariant uppercasing of ASCII letters is enough here.
-        private static int CompareNames(string a, string b)
-        {
-            if (a.Length != b.Length)
-            {
-                return a.Length.CompareTo(b.Length);
-            }
-
-            for (int i = 0; i < a.Length; i++)
-            {
-                int x = a[i] is >= 'a' and <= 'z' ? a[i] - 32 : a[i];
-                int y = b[i] is >= 'a' and <= 'z' ? b[i] - 32 : b[i];
-                if (x != y)
-                {
-                    return x.CompareTo(y);
-                }
-            }
-
-            return 0;
-        }
-
-        private void Walk(uint id, List<Entry> result)
-        {
-            if (id == NoStream)
-            {
-                return;
-            }
-
-            Entry entry = Entries[(int)id];
-            Walk(entry.Left, result);
-            result.Add(entry);
-            Walk(entry.Right, result);
-        }
-
-        private uint SectorU32(uint sector, int index)
-        {
-            return U32((int)((sector + 1L) * SectorSize) + (index * 4));
-        }
-
-        private byte[] ReadChain(uint start, long size)
-        {
-            using var result = new MemoryStream();
-            foreach (uint sector in ChainOf(start))
-            {
-                result.Write(_bytes, (int)((sector + 1L) * SectorSize), SectorSize);
-            }
-
-            if (size != long.MaxValue)
-            {
-                Assert.AreEqual((size + SectorSize - 1) / SectorSize * SectorSize, result.Length, "The chain has as many sectors as the size needs.");
-                result.SetLength(size);
-            }
-
-            return result.ToArray();
-        }
-
-        public sealed class Entry
-        {
-            public Entry(int id, ReadOnlySpan<byte> bytes)
-            {
-                Id = id;
-                RawName = bytes[..64].ToArray();
-                NameLength = BinaryPrimitives.ReadUInt16LittleEndian(bytes[64..]);
-                Name = NameLength == 0 ? string.Empty : Encoding.Unicode.GetString(bytes[..(NameLength - 2)]);
-                Type = bytes[66];
-                Color = bytes[67];
-                Left = BinaryPrimitives.ReadUInt32LittleEndian(bytes[68..]);
-                Right = BinaryPrimitives.ReadUInt32LittleEndian(bytes[72..]);
-                Child = BinaryPrimitives.ReadUInt32LittleEndian(bytes[76..]);
-                Clsid = new Guid(bytes.Slice(80, 16));
-                StateBits = BinaryPrimitives.ReadUInt32LittleEndian(bytes[96..]);
-                Created = BinaryPrimitives.ReadUInt64LittleEndian(bytes[100..]);
-                Modified = BinaryPrimitives.ReadUInt64LittleEndian(bytes[108..]);
-                Start = BinaryPrimitives.ReadUInt32LittleEndian(bytes[116..]);
-                Size = BinaryPrimitives.ReadUInt64LittleEndian(bytes[120..]);
-            }
-
-            public int Id { get; }
-
-            public byte[] RawName { get; }
-
-            public ushort NameLength { get; }
-
-            public string Name { get; }
-
-            public byte Type { get; }
-
-            public byte Color { get; }
-
-            public uint Left { get; }
-
-            public uint Right { get; }
-
-            public uint Child { get; }
-
-            public Guid Clsid { get; }
-
-            public uint StateBits { get; }
-
-            public ulong Created { get; }
-
-            public ulong Modified { get; }
-
-            public uint Start { get; }
-
-            public ulong Size { get; }
         }
     }
 }
