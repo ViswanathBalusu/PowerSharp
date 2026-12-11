@@ -386,3 +386,85 @@ static PowerSharp.Packaging.Zip.ZipPackageReader.Open(System.IO.Stream! seekable
 PowerSharp.Packaging.Opc.ContentTypesWriter
 static PowerSharp.Packaging.Opc.ContentTypesWriter.Write(PowerSharp.Packaging.Opc.ContentTypeMap! map, System.Collections.Generic.IEnumerable<PowerSharp.Packaging.Opc.PartName>! parts, System.IO.Stream! output) -> void
 static PowerSharp.Packaging.Opc.ContentTypesWriter.Write(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<PowerSharp.Packaging.Opc.PartName, string!>>! parts, System.IO.Stream! output) -> void
+PowerSharp.Packaging.Opc.ISignedContentChangeHook
+PowerSharp.Packaging.Opc.ISignedContentChangeHook.OnSignedContentChanged(PowerSharp.Packaging.Opc.SignedContentChange! change) -> PowerSharp.Packaging.Opc.SignatureChangeAction
+PowerSharp.Packaging.Opc.PackageSignature
+PowerSharp.Packaging.Opc.PackageSignature.<Clone>$() -> PowerSharp.Packaging.Opc.PackageSignature!
+PowerSharp.Packaging.Opc.PackageSignature.CertificateParts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PartName>!
+PowerSharp.Packaging.Opc.PackageSignature.CertificateParts.init -> void
+PowerSharp.Packaging.Opc.PackageSignature.Deconstruct(out PowerSharp.Packaging.Opc.PartName Part, out System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PartName>! SignedParts, out System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PartName>! CertificateParts, out bool SignedPartsKnown) -> void
+PowerSharp.Packaging.Opc.PackageSignature.Equals(PowerSharp.Packaging.Opc.PackageSignature? other) -> bool
+PowerSharp.Packaging.Opc.PackageSignature.PackageSignature(PowerSharp.Packaging.Opc.PartName Part, System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PartName>! SignedParts, System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PartName>! CertificateParts, bool SignedPartsKnown) -> void
+PowerSharp.Packaging.Opc.PackageSignature.Part.get -> PowerSharp.Packaging.Opc.PartName
+PowerSharp.Packaging.Opc.PackageSignature.Part.init -> void
+PowerSharp.Packaging.Opc.PackageSignature.SignedParts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PartName>!
+PowerSharp.Packaging.Opc.PackageSignature.SignedParts.init -> void
+PowerSharp.Packaging.Opc.PackageSignature.SignedPartsKnown.get -> bool
+PowerSharp.Packaging.Opc.PackageSignature.SignedPartsKnown.init -> void
+PowerSharp.Packaging.Opc.PackageSignatureInfo
+PowerSharp.Packaging.Opc.PackageSignatureInfo.CertificateParts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PartName>!
+PowerSharp.Packaging.Opc.PackageSignatureInfo.FindAffectedSignatures(System.Collections.Generic.IEnumerable<PowerSharp.Packaging.Opc.PartName>! changedParts) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PackageSignature!>!
+PowerSharp.Packaging.Opc.PackageSignatureInfo.HasSignatures.get -> bool
+PowerSharp.Packaging.Opc.PackageSignatureInfo.OriginPart.get -> PowerSharp.Packaging.Opc.PartName?
+PowerSharp.Packaging.Opc.PackageSignatureInfo.ReportSignedContentChange(System.Collections.Generic.IEnumerable<PowerSharp.Packaging.Opc.PartName>! changedParts, PowerSharp.Packaging.Opc.ISignedContentChangeHook? hook = null) -> PowerSharp.Packaging.Opc.SignatureChangeAction?
+PowerSharp.Packaging.Opc.PackageSignatureInfo.Signatures.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PackageSignature!>!
+PowerSharp.Packaging.Opc.PackageSignatureInfo.SignedParts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PartName>!
+PowerSharp.Packaging.Opc.PackageSignatureInfo.StructureParts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PartName>!
+PowerSharp.Packaging.Opc.PackageSignatureSource
+PowerSharp.Packaging.Opc.PackageSignatureSource.PackageSignatureSource(System.Func<PowerSharp.Packaging.Opc.PartName, bool>! partExists, System.Func<PowerSharp.Packaging.Opc.PartName, PowerSharp.Packaging.Opc.RelationshipCollection?>! getRelationships, System.Func<PowerSharp.Packaging.Opc.PartName, System.IO.Stream?>! openPart) -> void
+PowerSharp.Packaging.Opc.PackageThumbnail
+PowerSharp.Packaging.Opc.PackageThumbnail.<Clone>$() -> PowerSharp.Packaging.Opc.PackageThumbnail!
+PowerSharp.Packaging.Opc.PackageThumbnail.ContentType.get -> string?
+PowerSharp.Packaging.Opc.PackageThumbnail.ContentType.init -> void
+PowerSharp.Packaging.Opc.PackageThumbnail.Deconstruct(out PowerSharp.Packaging.Opc.PartName Part, out string! RelationshipId, out string? ContentType) -> void
+PowerSharp.Packaging.Opc.PackageThumbnail.Equals(PowerSharp.Packaging.Opc.PackageThumbnail? other) -> bool
+PowerSharp.Packaging.Opc.PackageThumbnail.IsNew.get -> bool
+PowerSharp.Packaging.Opc.PackageThumbnail.IsNew.init -> void
+PowerSharp.Packaging.Opc.PackageThumbnail.PackageThumbnail(PowerSharp.Packaging.Opc.PartName Part, string! RelationshipId, string? ContentType) -> void
+PowerSharp.Packaging.Opc.PackageThumbnail.Part.get -> PowerSharp.Packaging.Opc.PartName
+PowerSharp.Packaging.Opc.PackageThumbnail.Part.init -> void
+PowerSharp.Packaging.Opc.PackageThumbnail.RelationshipId.get -> string!
+PowerSharp.Packaging.Opc.PackageThumbnail.RelationshipId.init -> void
+PowerSharp.Packaging.Opc.SignatureChangeAction
+PowerSharp.Packaging.Opc.SignatureChangeAction.KeepInvalid = 1 -> PowerSharp.Packaging.Opc.SignatureChangeAction
+PowerSharp.Packaging.Opc.SignatureChangeAction.Remove = 0 -> PowerSharp.Packaging.Opc.SignatureChangeAction
+PowerSharp.Packaging.Opc.SignedContentChange
+PowerSharp.Packaging.Opc.SignedContentChange.<Clone>$() -> PowerSharp.Packaging.Opc.SignedContentChange!
+PowerSharp.Packaging.Opc.SignedContentChange.AffectedSignatures.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PackageSignature!>!
+PowerSharp.Packaging.Opc.SignedContentChange.AffectedSignatures.init -> void
+PowerSharp.Packaging.Opc.SignedContentChange.ChangedParts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PartName>!
+PowerSharp.Packaging.Opc.SignedContentChange.ChangedParts.init -> void
+PowerSharp.Packaging.Opc.SignedContentChange.Deconstruct(out PowerSharp.Packaging.Opc.PackageSignatureInfo! Signatures, out System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PartName>! ChangedParts, out System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PackageSignature!>! AffectedSignatures) -> void
+PowerSharp.Packaging.Opc.SignedContentChange.Equals(PowerSharp.Packaging.Opc.SignedContentChange? other) -> bool
+PowerSharp.Packaging.Opc.SignedContentChange.Signatures.get -> PowerSharp.Packaging.Opc.PackageSignatureInfo!
+PowerSharp.Packaging.Opc.SignedContentChange.Signatures.init -> void
+PowerSharp.Packaging.Opc.SignedContentChange.SignedContentChange(PowerSharp.Packaging.Opc.PackageSignatureInfo! Signatures, System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PartName>! ChangedParts, System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PackageSignature!>! AffectedSignatures) -> void
+const PowerSharp.Packaging.Opc.PackageSignatureInfo.CertificateContentType = "application/vnd.openxmlformats-package.digital-signature-certificate" -> string!
+const PowerSharp.Packaging.Opc.PackageSignatureInfo.CertificateRelationshipType = "http://schemas.openxmlformats.org/package/2006/relationships/digital-signature/certificate" -> string!
+const PowerSharp.Packaging.Opc.PackageSignatureInfo.OriginContentType = "application/vnd.openxmlformats-package.digital-signature-origin" -> string!
+const PowerSharp.Packaging.Opc.PackageSignatureInfo.OriginRelationshipType = "http://schemas.openxmlformats.org/package/2006/relationships/digital-signature/origin" -> string!
+const PowerSharp.Packaging.Opc.PackageSignatureInfo.SignatureContentType = "application/vnd.openxmlformats-package.digital-signature-xmlsignature+xml" -> string!
+const PowerSharp.Packaging.Opc.PackageSignatureInfo.SignatureRelationshipType = "http://schemas.openxmlformats.org/package/2006/relationships/digital-signature/signature" -> string!
+const PowerSharp.Packaging.Opc.PackageThumbnail.DefaultContentType = "image/jpeg" -> string!
+const PowerSharp.Packaging.Opc.PackageThumbnail.RelationshipType = "http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail" -> string!
+override PowerSharp.Packaging.Opc.PackageSignature.Equals(object? obj) -> bool
+override PowerSharp.Packaging.Opc.PackageSignature.GetHashCode() -> int
+override PowerSharp.Packaging.Opc.PackageSignature.ToString() -> string!
+override PowerSharp.Packaging.Opc.PackageThumbnail.Equals(object? obj) -> bool
+override PowerSharp.Packaging.Opc.PackageThumbnail.GetHashCode() -> int
+override PowerSharp.Packaging.Opc.PackageThumbnail.ToString() -> string!
+override PowerSharp.Packaging.Opc.SignedContentChange.Equals(object? obj) -> bool
+override PowerSharp.Packaging.Opc.SignedContentChange.GetHashCode() -> int
+override PowerSharp.Packaging.Opc.SignedContentChange.ToString() -> string!
+static PowerSharp.Packaging.Opc.PackageSignature.operator !=(PowerSharp.Packaging.Opc.PackageSignature? left, PowerSharp.Packaging.Opc.PackageSignature? right) -> bool
+static PowerSharp.Packaging.Opc.PackageSignature.operator ==(PowerSharp.Packaging.Opc.PackageSignature? left, PowerSharp.Packaging.Opc.PackageSignature? right) -> bool
+static PowerSharp.Packaging.Opc.PackageSignatureInfo.None.get -> PowerSharp.Packaging.Opc.PackageSignatureInfo!
+static PowerSharp.Packaging.Opc.PackageSignatureInfo.Read(PowerSharp.Packaging.Opc.RelationshipCollection! packageRelationships, PowerSharp.Packaging.Opc.PackageSignatureSource! source, PowerSharp.Primitives.Operations.OperationScope! scope) -> PowerSharp.Packaging.Opc.PackageSignatureInfo!
+static PowerSharp.Packaging.Opc.PackageThumbnail.DefaultPartName.get -> PowerSharp.Packaging.Opc.PartName
+static PowerSharp.Packaging.Opc.PackageThumbnail.Find(PowerSharp.Packaging.Opc.RelationshipCollection! packageRelationships, PowerSharp.Packaging.Opc.ContentTypeMap! contentTypes, System.Func<PowerSharp.Packaging.Opc.PartName, bool>? partExists = null) -> PowerSharp.Packaging.Opc.PackageThumbnail?
+static PowerSharp.Packaging.Opc.PackageThumbnail.ReadBlob(System.IO.Stream! input, PowerSharp.Primitives.Operations.OperationScope! scope, PowerSharp.Packaging.Opc.PartName? part = null) -> byte[]!
+static PowerSharp.Packaging.Opc.PackageThumbnail.Replace(PowerSharp.Packaging.Opc.RelationshipCollection! packageRelationships, string! contentType = "image/jpeg", System.Func<PowerSharp.Packaging.Opc.PartName, bool>? partExists = null) -> PowerSharp.Packaging.Opc.PackageThumbnail!
+static PowerSharp.Packaging.Opc.PackageThumbnail.operator !=(PowerSharp.Packaging.Opc.PackageThumbnail? left, PowerSharp.Packaging.Opc.PackageThumbnail? right) -> bool
+static PowerSharp.Packaging.Opc.PackageThumbnail.operator ==(PowerSharp.Packaging.Opc.PackageThumbnail? left, PowerSharp.Packaging.Opc.PackageThumbnail? right) -> bool
+static PowerSharp.Packaging.Opc.SignedContentChange.operator !=(PowerSharp.Packaging.Opc.SignedContentChange? left, PowerSharp.Packaging.Opc.SignedContentChange? right) -> bool
+static PowerSharp.Packaging.Opc.SignedContentChange.operator ==(PowerSharp.Packaging.Opc.SignedContentChange? left, PowerSharp.Packaging.Opc.SignedContentChange? right) -> bool
