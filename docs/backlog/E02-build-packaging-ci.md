@@ -896,7 +896,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.11.01 — Building guide
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-PLT-028
@@ -906,7 +906,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.11.02 — CI guide
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done (describe the ci jobs once T02.03.01 lands)
 - Estimate: S
 - Depends on: none
 - Spec: FR-PLT-050, FR-PLT-051, FR-PLT-055
@@ -916,7 +916,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.11.03 — Platform support matrix for users
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-PLT-010, FR-PLT-011
@@ -926,7 +926,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.11.04 — Development container
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: review (container not yet run: Build.cs test inside it unverified)
 - Estimate: S
 - Depends on: none
 - Spec: FR-PLT-028

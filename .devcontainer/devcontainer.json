@@ -1,0 +1,23 @@
+{
+  "name": "PowerSharp",
+  // Microsoft .NET 10 dev container image. The tag 10.0-noble exists on mcr.microsoft.com/devcontainers/dotnet.
+  // global.json pins SDK 11.0.101, which the base image does not ship; post-create.sh installs it into ~/.dotnet.
+  "image": "mcr.microsoft.com/devcontainers/dotnet:10.0-noble",
+  "remoteUser": "vscode",
+  "containerEnv": {
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1"
+  },
+  "remoteEnv": {
+    "DOTNET_ROOT": "/home/vscode/.dotnet",
+    "PATH": "/home/vscode/.dotnet:${containerEnv:PATH}"
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csharp",
+        "rust-lang.rust-analyzer"
+      ]
+    }
+  }
+}

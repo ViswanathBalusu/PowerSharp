@@ -30,6 +30,7 @@ Evidence:
 - [ ] Operations, `DeckView` fields and lint rules exist for any feature (AGENTS.md rule 4)
 - [ ] `powersharp-spec backlog validate` and `backlog status` run clean
 - [ ] No file under `Aspose.Slides/` is opened, copied or committed
+- [ ] If this PR fixes a security defect, it adds the regression test (unit test or fuzz reproducer) that reproduces it ([SECURITY.md](../SECURITY.md), NFR-NFR-184)
 
 ## API review
 

@@ -719,7 +719,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.11.07 — Security policy and regression rule
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: XS
 - Depends on: none
 - Spec: NFR-NFR-183, NFR-NFR-184
