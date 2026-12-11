@@ -501,7 +501,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.06.02 — ZIP-based classification
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T06.06.01, T06.02.04, T06.02.06
 - Spec: FR-PKG-404, FR-PKG-405, FR-PKG-408, FR-PKG-410
