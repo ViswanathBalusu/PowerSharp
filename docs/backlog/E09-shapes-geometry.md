@@ -66,7 +66,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.01.04 — Hyperlink slots on shapes
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T09.01.01, S07.01, T07.07.01
 - Spec: FR-SHP-025

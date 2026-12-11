@@ -932,6 +932,10 @@ PowerSharp.Shapes.Shape.AlternateContent.get -> PowerSharp.Shapes.AlternateConte
 PowerSharp.Shapes.Shape.BlackWhiteMode.get -> PowerSharp.Shapes.BlackWhiteMode?
 PowerSharp.Shapes.Shape.BlackWhiteMode.set -> void
 PowerSharp.Shapes.Shape.BlackWhiteModeToken.get -> string?
+PowerSharp.Shapes.Shape.ClickAction.get -> PowerSharp.Hyperlink?
+PowerSharp.Shapes.Shape.ClickAction.set -> void
+PowerSharp.Shapes.Shape.HoverAction.get -> PowerSharp.Hyperlink?
+PowerSharp.Shapes.Shape.HoverAction.set -> void
 PowerSharp.Shapes.Shape.Id.get -> uint
 PowerSharp.Shapes.Shape.IsHidden.get -> bool
 PowerSharp.Shapes.Shape.IsHidden.set -> void
