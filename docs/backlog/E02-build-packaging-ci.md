@@ -481,7 +481,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.06.01 — Package metadata, README, icon, license and notices
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-PLT-042, FR-PLT-040

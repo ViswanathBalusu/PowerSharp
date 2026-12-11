@@ -18,11 +18,12 @@
   <!--
     PSPACK001: a required package property is empty. PSPACK002: a required package file is missing.
     The properties are the list of FR-PLT-042. The SDK fills an empty Description with a placeholder text,
-    which counts as missing too.
+    which counts as missing too. Repository tools (kind tool, such as PowerSharp.SpecTool) are packed only
+    as local .NET tools and never published, so the check skips them.
   -->
   <Target Name="PowerSharpCheckPackageMetadata"
           BeforeTargets="GenerateNuspec"
-          Condition="'$(IsPackable)' == 'true'">
+          Condition="'$(IsPackable)' == 'true' and '$(PowerSharpProjectKind)' != 'tool'">
     <ItemGroup>
       <_PowerSharpRequiredPackageProperty Include="PackageId" Value="$(PackageId)" />
       <_PowerSharpRequiredPackageProperty Include="Authors" Value="$(Authors)" />
