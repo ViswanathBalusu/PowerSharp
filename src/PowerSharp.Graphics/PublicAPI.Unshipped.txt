@@ -785,6 +785,7 @@ PowerSharp.Graphics.Text.GlyphRun.Orientation.get -> PowerSharp.Graphics.Text.Gl
 PowerSharp.Graphics.Text.GlyphRun.Origin.get -> PowerSharp.Primitives.Geometry.PointF
 PowerSharp.Graphics.Text.GlyphRun.Positions.get -> PowerSharp.Graphics.Text.GlyphPositions!
 PowerSharp.Graphics.Text.GlyphRun.SourceText.get -> string!
+PowerSharp.Graphics.Text.GlyphRunGeometry
 PowerSharp.Graphics.Text.IFontFaceRef
 PowerSharp.Graphics.Text.IFontFaceRef.GetHorizontalAdvance(uint glyphId) -> float
 PowerSharp.Graphics.Text.IFontFaceRef.GetOutline(uint glyphId) -> PowerSharp.Graphics.Paths.Path!
@@ -1149,6 +1150,11 @@ static PowerSharp.Graphics.Text.GlyphRun.Create(PowerSharp.Graphics.Text.IFontFa
 static PowerSharp.Graphics.Text.GlyphRun.Create(PowerSharp.Graphics.Text.IFontFaceRef! face, float emSize, System.ReadOnlySpan<uint> glyphIds, PowerSharp.Graphics.Text.GlyphPositions! positions, PowerSharp.Primitives.Geometry.PointF origin, PowerSharp.Graphics.Text.GlyphOrientation orientation, int bidiLevel, string? language, string! sourceText, System.ReadOnlySpan<PowerSharp.Graphics.Text.GlyphCluster> clusters, System.ReadOnlySpan<PowerSharp.Graphics.Text.VerticalGlyphForm> forms) -> PowerSharp.Graphics.Text.GlyphRun!
 static PowerSharp.Graphics.Text.GlyphRun.operator !=(PowerSharp.Graphics.Text.GlyphRun? left, PowerSharp.Graphics.Text.GlyphRun? right) -> bool
 static PowerSharp.Graphics.Text.GlyphRun.operator ==(PowerSharp.Graphics.Text.GlyphRun? left, PowerSharp.Graphics.Text.GlyphRun? right) -> bool
+static PowerSharp.Graphics.Text.GlyphRunGeometry.CopyGlyphTransforms(PowerSharp.Graphics.Text.GlyphRun! run, PowerSharp.Graphics.Text.SyntheticStyle style, System.Span<System.Numerics.Matrix3x2> destination) -> void
+static PowerSharp.Graphics.Text.GlyphRunGeometry.GetGlyphTransforms(PowerSharp.Graphics.Text.GlyphRun! run) -> System.Numerics.Matrix3x2[]!
+static PowerSharp.Graphics.Text.GlyphRunGeometry.GetGlyphTransforms(PowerSharp.Graphics.Text.GlyphRun! run, PowerSharp.Graphics.Text.SyntheticStyle style) -> System.Numerics.Matrix3x2[]!
+static PowerSharp.Graphics.Text.GlyphRunGeometry.GetOutline(PowerSharp.Graphics.Text.GlyphRun! run) -> PowerSharp.Graphics.Paths.Path!
+static PowerSharp.Graphics.Text.GlyphRunGeometry.GetOutline(PowerSharp.Graphics.Text.GlyphRun! run, PowerSharp.Graphics.Text.SyntheticStyle style) -> PowerSharp.Graphics.Paths.Path!
 static PowerSharp.Graphics.Text.SyntheticStyle.EmboldenOutline(PowerSharp.Graphics.Paths.Path! path, float width) -> PowerSharp.Graphics.Paths.Path!
 static PowerSharp.Graphics.Text.SyntheticStyle.None.get -> PowerSharp.Graphics.Text.SyntheticStyle
 static PowerSharp.Graphics.Text.SyntheticStyle.ObliqueTransform(PowerSharp.Primitives.Geometry.PointF origin, float angle) -> System.Numerics.Matrix3x2

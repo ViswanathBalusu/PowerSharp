@@ -577,7 +577,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.07.06 — Glyph-run geometry helpers
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.07.04, T03.07.05
 - Spec: FR-DLS-060, FR-DLS-084
