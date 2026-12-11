@@ -25,4 +25,14 @@
     <None Include="..\..\corpus\damaged\manifest.json" Link="Fixtures\damaged-manifest.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!--
+    T05.13.01: the bomb corpus of tools/bombs/GenerateBombs.cs (a file-based app) is regenerated in process, so its two source files are compiled in,
+    and the committed manifest is copied next to the test assembly. The ZIP and compound file builders come from the test utilities.
+  -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\bombs\BombDeflate.cs" Link="Bombs\BombDeflate.cs" />
+    <Compile Include="..\..\tools\bombs\BombGenerator.cs" Link="Bombs\BombGenerator.cs" />
+    <None Include="..\..\corpus\bombs\manifest.json" Link="Fixtures\bombs-manifest.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
