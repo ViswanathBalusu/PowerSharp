@@ -75353,7 +75353,7 @@
     "id": "T36.01.01",
     "title": "Shared test utilities project and MSTest conventions",
     "parent": "S36.01",
-    "status": "in-progress",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",

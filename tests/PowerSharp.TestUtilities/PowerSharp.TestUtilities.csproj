@@ -1,0 +1,19 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    Shared test utilities (T36.01.01, FR-TST-020, FR-TST-025): a class library that references only the BCL and
+    MSTest (through MSTest.Sdk, which is pinned in global.json). It is not a test runner, so IsTestApplication is
+    off. Folder rule: kind "test" (tests/Directory.Build.props), so it is never packed and runs with
+    InvariantGlobalization. Add no package here without an entry in spec 02 section 2.2 and eng/dependency-allowlist.json.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Testing</RootNamespace>
+    <IsTestApplication>false</IsTestApplication>
+  </PropertyGroup>
+
+  <!-- FR-TST-010: internals are visible to the project's own test project only. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.TestUtilities.Tests" />
+  </ItemGroup>
+
+</Project>

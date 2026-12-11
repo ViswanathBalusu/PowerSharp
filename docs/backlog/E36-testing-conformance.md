@@ -36,7 +36,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.01.01 — Shared test utilities project and MSTest conventions
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T01.01.01
 - Spec: FR-TST-001, FR-TST-003, FR-TST-004, FR-TST-006, FR-TST-009, FR-TST-010, FR-TST-012, FR-TST-020, FR-TST-025

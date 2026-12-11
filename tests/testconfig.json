@@ -1,0 +1,9 @@
+{
+  "mstest": {
+    "parallelism": {
+      "enabled": true,
+      "workers": 0,
+      "scope": "class"
+    }
+  }
+}

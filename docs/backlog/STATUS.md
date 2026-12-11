@@ -39,16 +39,24 @@
 | [E33](E33-vba.md) | VBA projects | 11 | 34 | 0 | 2 | 0 | 48.8 |
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 67 | 0 | 0 | 0 | 82.3 |
 | [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 100 | 0 | 0 | 0 | 129.3 |
-| [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 115 | 0 | 1 | 0 | 177 |
+| [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 115 | 1 | 0 | 0 | 177 |
 | [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 5 | 0 | 0 | 51.5 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 15 | 92 | 0 | 0 | 0 | 137.3 |
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 113 | 0 | 0 | 0 | 146.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 216 | 0 | 3 | 0 | 324 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 145 | 0 | 0 | 0 | 247 |
-| **Total** | | 915 | 4765 | 25 | 13 | 0 | 6993 |
+| **Total** | | 915 | 4765 | 26 | 12 | 0 | 6993 |
 
 Requirements defined in the spec: 8857.
 
 ## Next ready tasks
 
+- T01.01.03 (M0, P0, S) — Test project skeletons
+- T36.01.02 (M0, P0, S) — Test clock
+- T36.01.03 (M0, P0, S) — Stream doubles
+- T36.01.04 (M0, P0, S) — Testing platform extensions and run configuration
+- T36.02.01 (M0, P0, S) — Manifest schema and validation
+- T36.21.01 (M0, P0, M) — ZIP builder
+- T36.21.03 (M0, P0, M) — CFB builder
+- T12.07.01 (M1, P0, M) — UnicodeGen input pipeline
 - T37.05.05 (M7, P1, XS) — CI wiring

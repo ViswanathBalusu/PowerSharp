@@ -5,6 +5,17 @@
     smoke kind; everything else is a test project. Both run with InvariantGlobalization to prove that no
     code depends on the machine culture; a project that needs the culture sets it back to false.
     The remaining settings come from the repository root.
+
+    Test infrastructure projects that are not test runners (tests/PowerSharp.TestUtilities) are of the test
+    kind too and use MSTest.Sdk with IsTestApplication=false: a library that references MSTest and is not
+    an executable.
+
+    Every test project (kind test, IsTestApplication not false) gets class-level parallelism (FR-TST-009):
+    testconfig.json in this folder is copied next to the test assembly as <AssemblyName>.testconfig.json and
+    MSTest reads mstest:parallelism from it. A test class that needs exclusivity uses [DoNotParallelize]; an
+    assembly-level [assembly: Parallelize(...)] attribute takes precedence for a project that needs another
+    scope. A project that ships its own testconfig.json sets PowerSharpTestConfig=false.
+    Conventions: docs/testing/conventions.md. T36.01.04 extends testconfig.json (timeouts, extensions).
   -->
   <PropertyGroup Condition="'$(PowerSharpProjectKind)' == ''">
     <PowerSharpProjectKind>test</PowerSharpProjectKind>
@@ -12,4 +23,13 @@
   </PropertyGroup>
 
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!-- Shared Microsoft.Testing.Platform configuration (T36.01.01; T36.01.04 adds timeouts and extensions). -->
+  <ItemGroup Condition="'$(PowerSharpProjectKind)' == 'test' and '$(PowerSharpTestConfig)' != 'false' and '$(IsTestApplication)' != 'false'">
+    <None Include="$(MSBuildThisFileDirectory)testconfig.json"
+          Link="testconfig.json"
+          TargetPath="$(AssemblyName).testconfig.json"
+          CopyToOutputDirectory="PreserveNewest"
+          Visible="false" />
+  </ItemGroup>
 </Project>

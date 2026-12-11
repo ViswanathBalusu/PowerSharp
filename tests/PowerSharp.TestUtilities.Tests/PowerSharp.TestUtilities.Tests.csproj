@@ -1,0 +1,12 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!-- Unit tests of tests/PowerSharp.TestUtilities (T36.01.01). MSTest.Sdk is pinned in global.json. -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Testing.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
+</Project>
