@@ -138,7 +138,7 @@ public sealed class OneDimensionalTests
                 Assert.AreEqual(Sentinel, buffer[decoder.RowBytes + i], "The decoder wrote past the row.");
             }
 
-            if (status is CcittRowStatus.EndOfData or CcittRowStatus.Unsupported)
+            if (status == CcittRowStatus.EndOfData)
             {
                 Assert.IsTrue(buffer.Take(decoder.RowBytes).All(static b => b == 0xFF), "The decoder touched the row buffer without a row.");
                 result.Statuses.Add(status);
@@ -683,19 +683,6 @@ public sealed class OneDimensionalTests
                     Assert.AreEqual(expected, (row[x >> 3] >> (7 - (x & 7))) & 1, $"start {start} length {length} pixel {x}");
                 }
             }
-        }
-    }
-
-    [TestMethod]
-    public void TwoDimensionalModes_AreNotDecodedYet()
-    {
-        byte[] row = new byte[4];
-        foreach (int k in new[] { -1, 1, 4 })
-        {
-            CcittDecoder decoder = new([0x80], new CcittDecoderOptions(K: k, Columns: 8));
-
-            Assert.AreEqual(CcittRowStatus.Unsupported, decoder.ReadRow(row));
-            Assert.AreEqual(0L, decoder.BitPosition);
         }
     }
 

@@ -29,8 +29,13 @@ internal enum CcittRowStatus
     /// </summary>
     Truncated = 3,
 
-    /// <summary>The coding mode is not decoded yet (the two-dimensional modes, <c>K</c> not 0); nothing was read.</summary>
-    Unsupported = 4,
+    /// <summary>
+    /// The row uses the extension of ITU-T T.6 section 2.2.4 (the uncompressed mode, or a reserved extension code), which is not decoded
+    /// (PS1404 for the caller to report). The row buffer holds the pixels decoded before the extension code and white after them;
+    /// <see cref="CcittDecoder.DamageBitPosition"/> is the position of the code, and the next call returns <see cref="EndOfData"/> with
+    /// <see cref="CcittEndReason.UnsupportedExtension"/>, since the data cannot be followed past the extension.
+    /// </summary>
+    UnsupportedExtension = 4,
 }
 
 /// <summary>Why a <see cref="CcittDecoder"/> stopped returning rows.</summary>
@@ -42,11 +47,14 @@ internal enum CcittEndReason
     /// <summary><see cref="CcittDecoderOptions.Rows"/> rows were read.</summary>
     RowLimit = 1,
 
-    /// <summary>An end-of-block marker was read: RTC (consecutive EOLs).</summary>
+    /// <summary>An end-of-block marker was read: RTC (consecutive EOLs) or, for Group 4, EOFB (two EOLs).</summary>
     EndOfBlock = 2,
 
     /// <summary>The data is used up (what is left is zero fill bits, or nothing).</summary>
     EndOfData = 3,
+
+    /// <summary>The data uses the uncompressed-mode extension (<see cref="CcittRowStatus.UnsupportedExtension"/>).</summary>
+    UnsupportedExtension = 4,
 }
 
 /// <summary>What was wrong with the last damaged row of a <see cref="CcittDecoder"/>.</summary>
@@ -75,9 +83,9 @@ internal enum CcittDamage
 /// <param name="K">Negative: Group 4 (T.6); 0: Group 3 one-dimensional (T.4 MH); positive: Group 3 mixed one- and two-dimensional (T.4 MR).</param>
 /// <param name="Columns">The width of a row in pixels, at least 1.</param>
 /// <param name="Rows">The number of rows to read; 0 reads until the end of the data or of the block.</param>
-/// <param name="EncodedByteAlign">True when every row starts on a byte boundary (after its EOL, if it has one).</param>
-/// <param name="EndOfLine">True when an EOL must come before every row; false accepts one but does not need one.</param>
-/// <param name="EndOfBlock">True when RTC (or EOFB) ends the data; false reads exactly <paramref name="Rows"/> rows.</param>
+/// <param name="EncodedByteAlign">True when every row starts on a byte boundary (after its EOL and tag bit, if it has them).</param>
+/// <param name="EndOfLine">True when an EOL must come before every row (Group 3; ignored for Group 4); false accepts one but does not need one.</param>
+/// <param name="EndOfBlock">True when RTC ends the Group 3 data; false reads exactly <paramref name="Rows"/> rows. A Group 4 stream always ends at its EOFB.</param>
 /// <param name="ByteAlignedRowsWithoutEol">True for modified Huffman rows (TIFF compression 2): each row starts on a byte boundary and no EOL or RTC exists.</param>
 /// <param name="LeastSignificantBitFirst">True when the bits of each byte are read from the least significant end (TIFF FillOrder 2).</param>
 internal readonly record struct CcittDecoderOptions(
@@ -92,9 +100,10 @@ internal readonly record struct CcittDecoderOptions(
 
 /// <summary>
 /// Decodes the rows of a bare CCITT stream, one row at a time, into a row buffer of one bit per pixel (1 = black, most significant bit
-/// first, bits past the width zero). This step decodes the one-dimensional modes (K = 0, ITU-T T.4 modified Huffman): the run lengths of
+/// first, bits past the width zero). It decodes the one-dimensional modes (K = 0, ITU-T T.4 modified Huffman): the run lengths of
 /// alternating white and black runs of each row (<see cref="CcittCodes.TryReadRun"/>), the EOL before a row with its fill bits, RTC,
-/// <see cref="CcittDecoderOptions.EncodedByteAlign"/> and rows without EOL (FR-IMG-345 to FR-IMG-347).
+/// <see cref="CcittDecoderOptions.EncodedByteAlign"/> and rows without EOL (FR-IMG-345 to FR-IMG-347), and the two-dimensional modes:
+/// Group 3 mixed rows (K &gt; 0, T.4 MR) and Group 4 (K &lt; 0, T.6 MMR) through <see cref="CcittTwoDimensional"/>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -116,10 +125,29 @@ internal readonly record struct CcittDecoderOptions(
 /// caller's decision (FR-IMG-349).
 /// </para>
 /// <para>
-/// Bounds. The decoder allocates nothing and never reads outside the data. Every call consumes at least one bit or ends the data, and
-/// every code consumes at least one bit, so the work is linear in the size of the data whatever it contains. The caller supplies the row
-/// buffer, so it sizes the image against the limits before it allocates, and it checks cancellation between rows. This is a
-/// <c>ref struct</c> over a <see cref="ReadOnlySpan{T}"/>: pass it by <c>ref</c> and do not copy it.
+/// Group 3 two-dimensional (K &gt; 0). Every row starts with the tag bit that follows its EOL (1: a one-dimensional row, 0: a
+/// two-dimensional row coded against the row before); a stream without EOLs has the tag bit alone before each row. RTC is six EOLs with
+/// their tag bits. With <see cref="CcittDecoderOptions.EncodedByteAlign"/> the reader moves to a byte boundary after the EOL and its tag
+/// bit (so fill bits that make the tag bit end on a byte boundary, as TIFF Group3Options bit 2 writes them, are skipped before the EOL).
+/// A damaged row leaves the reference line as it was, which is what the caller's repair from the previous row gives (FR-IMG-349).
+/// </para>
+/// <para>
+/// Group 4 (K &lt; 0). There are no EOLs and no tag bits: every row is coded against the row before it, the first against an imaginary white
+/// line, and an EOL at the start of a row is the first half of EOFB, which ends the data (without checking <see cref="CcittDecoderOptions.EndOfBlock"/>,
+/// since T.6 data can only continue after it with padding). With <see cref="CcittDecoderOptions.EncodedByteAlign"/> every row starts on a byte
+/// boundary: the reader aligns before it looks for the EOL, except that a complete EOFB (24 bits) is found at any position, because a row
+/// may start with a mode of four zeros after seven padding bits, which looks like an EOL; so an EOFB cut short by the end of the data
+/// behind aligned rows can come out as one more damaged row. Nothing tells where the next row starts after a damaged row, so the rest
+/// of the data is dropped. The uncompressed-mode
+/// extension of T.6 section 2.2.4 is not decoded (<see cref="CcittRowStatus.UnsupportedExtension"/>).
+/// </para>
+/// <para>
+/// Bounds. The decoder never reads outside the data. Every call consumes at least one bit or ends the data, and every code consumes at
+/// least one bit, so the work is linear in the size of the data whatever it contains. The one-dimensional modes allocate nothing; the
+/// two-dimensional modes keep two lists of changing elements (the current and the reference line) that grow with the changes decoded and
+/// so never beyond what the data holds. The caller supplies the row buffer, so it sizes the image against the limits before it allocates,
+/// and it checks cancellation between rows. This is a <c>ref struct</c> over a <see cref="ReadOnlySpan{T}"/>: pass it by <c>ref</c> and
+/// do not copy it.
 /// </para>
 /// </remarks>
 internal ref struct CcittDecoder
@@ -127,17 +155,30 @@ internal ref struct CcittDecoder
     // The one bit that ends an EOL comes after eleven zero bits (T.4 section 4.1.3).
     private const int EolZeroBits = CcittCodes.EolZeroBits;
 
+    // EOFB, two EOLs (000000000001 000000000001), as the 24 bits that Peek returns.
+    private const uint EofbBits = 0x001001;
+
     private readonly CcittDecoderOptions _options;
 
     private readonly int _rowBytes;
 
+    // Rows without EOL exist for the one-dimensional mode only (TIFF compression 2).
+    private readonly bool _withoutEol;
+
     private CcittBitReader _reader;
+
+    private CcittChangingElements? _reference;
+
+    private CcittChangingElements? _current;
 
     private int _rowsRead;
 
     private bool _eolSeen;
 
     private bool _finished;
+
+    // Whether the row that starts next is one-dimensional (always for K = 0, the tag bit for K > 0).
+    private bool _rowIs1D;
 
     /// <summary>Starts decoding at the first bit of <paramref name="data"/>.</summary>
     /// <param name="data">The encoded bytes; they must stay unchanged while the decoder is used.</param>
@@ -150,9 +191,16 @@ internal ref struct CcittDecoder
         _options = options;
         _reader = new CcittBitReader(data, options.LeastSignificantBitFirst);
         _rowBytes = (int)(((long)options.Columns + 7) / 8);
+        _withoutEol = options.ByteAlignedRowsWithoutEol && options.K == 0;
+
+        // The reference line before the first row is the imaginary white line: no changing elements.
+        _reference = options.K != 0 ? new CcittChangingElements() : null;
+        _current = options.K != 0 ? new CcittChangingElements() : null;
+
         _rowsRead = 0;
         _eolSeen = false;
         _finished = false;
+        _rowIs1D = true;
         EndReason = CcittEndReason.None;
         Damage = CcittDamage.None;
         DamageBitPosition = 0;
@@ -206,19 +254,13 @@ internal ref struct CcittDecoder
     /// <summary>Reads the next row.</summary>
     /// <param name="row">
     /// The buffer for the row, at least <see cref="RowBytes"/> long; its first <see cref="RowBytes"/> bytes are cleared and then hold the
-    /// row (1 = black, most significant bit first). Not touched when the result is <see cref="CcittRowStatus.EndOfData"/> or
-    /// <see cref="CcittRowStatus.Unsupported"/>.
+    /// row (1 = black, most significant bit first). Not touched when the result is <see cref="CcittRowStatus.EndOfData"/>.
     /// </param>
     /// <returns>How the row ended.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="row"/> is shorter than <see cref="RowBytes"/>.</exception>
     internal CcittRowStatus ReadRow(Span<byte> row)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(row.Length, _rowBytes);
-        if (_options.K != 0)
-        {
-            return CcittRowStatus.Unsupported;
-        }
-
         if (_finished)
         {
             return CcittRowStatus.EndOfData;
@@ -230,7 +272,7 @@ internal ref struct CcittDecoder
         }
 
         long rowStart = _reader.Position;
-        RowStart start = BeginRow();
+        RowStart start = _options.K < 0 ? BeginGroup4Row() : BeginRow();
         if (start == RowStart.End)
         {
             return CcittRowStatus.EndOfData;
@@ -243,7 +285,45 @@ internal ref struct CcittDecoder
             return FailRow(CcittDamage.MissingEol, rowStart);
         }
 
-        return DecodeRuns(row, rowStart);
+        return _rowIs1D ? DecodeRuns(row, rowStart) : DecodeTwoDimensional(row, rowStart);
+    }
+
+    private CcittRowStatus DecodeTwoDimensional(Span<byte> row, long rowStart)
+    {
+        CcittChangingElements reference = _reference!;
+        CcittChangingElements current = _current!;
+        CcittTwoDimensionalResult result = CcittTwoDimensional.DecodeRow(ref _reader, _options.Columns, reference, current, out int decoded);
+        CcittTwoDimensional.Render(row, current, decoded);
+        switch (result)
+        {
+            case CcittTwoDimensionalResult.Complete:
+                _reference = current;
+                _current = reference;
+                _rowsRead++;
+                return CcittRowStatus.Row;
+
+            case CcittTwoDimensionalResult.Truncated:
+                _ = _reader.TrySeek(_reader.BitLength);
+                _rowsRead++;
+                _ = Finish(CcittEndReason.EndOfData);
+                return CcittRowStatus.Truncated;
+
+            case CcittTwoDimensionalResult.UnsupportedExtension:
+                DamageBitPosition = _reader.Position;
+                _ = _reader.TrySeek(_reader.BitLength);
+                _rowsRead++;
+                _ = Finish(CcittEndReason.UnsupportedExtension);
+                return CcittRowStatus.UnsupportedExtension;
+
+            case CcittTwoDimensionalResult.RowTooLong:
+                return FailRow(CcittDamage.RowTooLong, rowStart);
+
+            case CcittTwoDimensionalResult.RowTooShort:
+                return FailRow(CcittDamage.RowTooShort, rowStart);
+
+            default:
+                return FailRow(CcittDamage.InvalidCode, rowStart);
+        }
     }
 
     private CcittRowStatus DecodeRuns(Span<byte> row, long rowStart)
@@ -251,6 +331,10 @@ internal ref struct CcittDecoder
         int columns = _options.Columns;
         int position = 0;
         bool black = false;
+
+        // Group 3 two-dimensional streams use the changing elements of this row as the reference line of the next one.
+        CcittChangingElements? changes = _current;
+        changes?.Clear();
         while (position < columns)
         {
             CcittCodeStatus status = CcittCodes.TryReadRun(ref _reader, black, columns - position, out int run);
@@ -274,6 +358,16 @@ internal ref struct CcittDecoder
 
             position += run;
             black = !black;
+            if (changes is not null && position < columns && !changes.Add(position))
+            {
+                return FailRow(CcittDamage.InvalidCode, rowStart);
+            }
+        }
+
+        if (changes is not null)
+        {
+            _current = _reference;
+            _reference = changes;
         }
 
         _rowsRead++;
@@ -299,7 +393,7 @@ internal ref struct CcittDecoder
         Damage = damage;
         DamageBitPosition = _reader.Position;
         _rowsRead++;
-        if (_options.ByteAlignedRowsWithoutEol || !(_options.EndOfLine || _eolSeen) || !SeekNextEol())
+        if (_withoutEol || _options.K < 0 || !(_options.EndOfLine || _eolSeen) || !SeekNextEol())
         {
             // Without EOLs there is no telling where the next row starts; with them, none was found before the data ended.
             _ = _reader.TrySeek(_reader.BitLength);
@@ -316,7 +410,7 @@ internal ref struct CcittDecoder
 
     private RowStart BeginRow()
     {
-        bool withoutEol = _options.ByteAlignedRowsWithoutEol;
+        bool withoutEol = _withoutEol;
         if (_reader.IsAtEnd)
         {
             _ = Finish(CcittEndReason.EndOfData);
@@ -341,18 +435,107 @@ internal ref struct CcittDecoder
         if (withoutEol || zeros < EolZeroBits)
         {
             _ = _reader.TrySeek(start);
-            return !withoutEol && _options.EndOfLine ? RowStart.MissingEol : RowStart.Data;
+            if (!withoutEol && _options.EndOfLine)
+            {
+                return RowStart.MissingEol;
+            }
+
+            // Without an EOL, a two-dimensional stream has the tag bit alone before the row.
+            return ReadTagBit();
         }
 
-        // An EOL: eleven or more zero bits and the one bit that ends them.
+        // An EOL: eleven or more zero bits and the one bit that ends them, then the tag bit of Group 3 two-dimensional streams.
         _ = _reader.TrySkip(1);
         _eolSeen = true;
+        if (ReadTagBit() == RowStart.End)
+        {
+            return RowStart.End;
+        }
+
         if (_options.EncodedByteAlign)
         {
             _ = _reader.AlignToByte();
         }
 
         return AfterEol();
+    }
+
+    // Reads the bit after the EOL that tells a one-dimensional row (1) from a two-dimensional one (0); K = 0 has none.
+    private RowStart ReadTagBit()
+    {
+        if (_options.K <= 0)
+        {
+            _rowIs1D = true;
+            return RowStart.Data;
+        }
+
+        if (!_reader.TryRead(1, out uint tag))
+        {
+            _ = Finish(CcittEndReason.EndOfData);
+            return RowStart.End;
+        }
+
+        _rowIs1D = tag == 1;
+        return RowStart.Data;
+    }
+
+    // Group 4: no EOLs and no tag bits. An EOL where a row should start is (the first half of) EOFB and ends the data.
+    private RowStart BeginGroup4Row()
+    {
+        if (_reader.IsAtEnd)
+        {
+            _ = Finish(CcittEndReason.EndOfData);
+            return RowStart.End;
+        }
+
+        // EOFB may follow the last row at once, whatever the alignment; a complete one is recognized wherever it stands.
+        if (_reader.BitsRemaining >= 2 * CcittCodes.EolLength && _reader.Peek(2 * CcittCodes.EolLength) == EofbBits)
+        {
+            _ = _reader.TrySkip(2 * CcittCodes.EolLength);
+            return EndOfBlock();
+        }
+
+        if (_options.EncodedByteAlign)
+        {
+            _ = _reader.AlignToByte();
+        }
+
+        long start = _reader.Position;
+        long zeros = _reader.SkipZeroBits();
+        if (_reader.IsAtEnd)
+        {
+            // Nothing but zero bits is left: padding, or fill at the end of the data.
+            _ = Finish(CcittEndReason.EndOfData);
+            return RowStart.End;
+        }
+
+        if (zeros < EolZeroBits)
+        {
+            _ = _reader.TrySeek(start);
+            _rowIs1D = false;
+            return RowStart.Data;
+        }
+
+        // An EOL, with or without the second EOL of EOFB, and fill bits: the block ends.
+        _ = _reader.TrySkip(1);
+        long afterEol = _reader.Position;
+        long more = _reader.SkipZeroBits();
+        if (more >= EolZeroBits && !_reader.IsAtEnd)
+        {
+            _ = _reader.TrySkip(1);
+        }
+        else
+        {
+            _ = _reader.TrySeek(afterEol);
+        }
+
+        return EndOfBlock();
+    }
+
+    private RowStart EndOfBlock()
+    {
+        _ = Finish(CcittEndReason.EndOfBlock);
+        return RowStart.End;
     }
 
     private RowStart AfterEol()
@@ -371,10 +554,16 @@ internal ref struct CcittDecoder
             return RowStart.Data;
         }
 
-        // An EOL straight after an EOL has no row between them: the RTC of T.4 section 4.1.4 (six EOLs). Skip what is left of it.
+        // An EOL straight after an EOL has no row between them: the RTC of T.4 section 4.1.4 (six EOLs, each with its tag bit in the
+        // two-dimensional mode). Skip what is left of it.
         while (true)
         {
             _ = _reader.TrySkip(1);
+            if (_options.K > 0)
+            {
+                _ = _reader.TrySkip(1);
+            }
+
             long next = _reader.Position;
             zeros = _reader.SkipZeroBits();
             if (zeros < EolZeroBits || _reader.IsAtEnd)

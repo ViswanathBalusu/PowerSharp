@@ -1482,7 +1482,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.21.03 — Two-dimensional decoding (MR and MMR)
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T14.21.02
 - Spec: FR-IMG-345, FR-IMG-347
