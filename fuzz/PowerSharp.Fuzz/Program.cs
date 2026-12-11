@@ -46,6 +46,7 @@ internal static class Program
           seeds <target>       Build the seed corpus of a target from files, ZIP parts and folders (FR-TST-216).
           campaign             Run all targets for hours, weighted by recent findings and size, with persistent evolved
                                corpora (the nightly campaign, FR-TST-240; options at the end of this text).
+          report-findings      Plan the issues and draft security advisories for the findings of a campaign (T36.23.02).
           help                 Show this text.
 
         Options of smoke and run:
@@ -161,7 +162,7 @@ internal static class Program
 
         if (args.Count == 0 || args[0] is "help" or "--help" or "-h")
         {
-            (args.Count == 0 ? error : output).Write(Usage + "\n" + CampaignCommand.Usage + "\n");
+            (args.Count == 0 ? error : output).Write(Usage + "\n" + CampaignCommand.Usage + "\n" + ReportFindingsCommand.Usage + "\n");
             return args.Count == 0 ? UsageError : Success;
         }
 
@@ -198,6 +199,9 @@ internal static class Program
 
             case "campaign":
                 return CampaignCommand.Run(args, output, error, registry, workerRegistry, cancellation);
+
+            case ReportFindingsCommand.Name:
+                return ReportFindingsCommand.Run(args, output, error);
 
             default:
                 return Fail(error, $"unknown command '{args[0]}'. Run 'PowerSharp.Fuzz help'.");
