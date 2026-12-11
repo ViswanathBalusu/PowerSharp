@@ -4,6 +4,12 @@ PowerSharp.CreateOptions.CreateOptions() -> void
 PowerSharp.CreateOptions.Equals(PowerSharp.CreateOptions? other) -> bool
 PowerSharp.CreateOptions.TimeProvider.get -> System.TimeProvider!
 PowerSharp.CreateOptions.TimeProvider.init -> void
+PowerSharp.EffectiveValue<T>
+PowerSharp.EffectiveValue<T>.EffectiveValue() -> void
+PowerSharp.EffectiveValue<T>.Equals(PowerSharp.EffectiveValue<T> other) -> bool
+PowerSharp.EffectiveValue<T>.Source.get -> PowerSharp.SourceLevel
+PowerSharp.EffectiveValue<T>.SourceNode.get -> PowerSharp.ModelNode?
+PowerSharp.EffectiveValue<T>.Value.get -> T
 PowerSharp.LoadOptions
 PowerSharp.LoadOptions.Equals(PowerSharp.LoadOptions? other) -> bool
 PowerSharp.LoadOptions.LoadOptions() -> void
@@ -112,6 +118,17 @@ PowerSharp.SaveOptions.TimeProvider.get -> System.TimeProvider!
 PowerSharp.SaveOptions.TimeProvider.init -> void
 PowerSharp.SaveOptions.UpdateModifiedTime.get -> bool
 PowerSharp.SaveOptions.UpdateModifiedTime.init -> void
+PowerSharp.SourceLevel
+PowerSharp.SourceLevel.BuiltInDefault = 9 -> PowerSharp.SourceLevel
+PowerSharp.SourceLevel.Declared = 0 -> PowerSharp.SourceLevel
+PowerSharp.SourceLevel.Layout = 3 -> PowerSharp.SourceLevel
+PowerSharp.SourceLevel.ListStyle = 1 -> PowerSharp.SourceLevel
+PowerSharp.SourceLevel.Master = 4 -> PowerSharp.SourceLevel
+PowerSharp.SourceLevel.MasterTextStyle = 6 -> PowerSharp.SourceLevel
+PowerSharp.SourceLevel.Placeholder = 2 -> PowerSharp.SourceLevel
+PowerSharp.SourceLevel.PresentationDefault = 7 -> PowerSharp.SourceLevel
+PowerSharp.SourceLevel.ShapeStyle = 5 -> PowerSharp.SourceLevel
+PowerSharp.SourceLevel.Theme = 8 -> PowerSharp.SourceLevel
 PowerSharp.Spreadsheet.DateSerial
 PowerSharp.Spreadsheet.DateSystem
 PowerSharp.Spreadsheet.DateSystem.Excel1900 = 0 -> PowerSharp.Spreadsheet.DateSystem
@@ -238,6 +255,9 @@ override PowerSharp.CreateOptions.Equals(object? obj) -> bool
 override PowerSharp.CreateOptions.GetHashCode() -> int
 override PowerSharp.CreateOptions.ToString() -> string!
 override PowerSharp.CreateOptions.Validate() -> void
+override PowerSharp.EffectiveValue<T>.Equals(object? obj) -> bool
+override PowerSharp.EffectiveValue<T>.GetHashCode() -> int
+override PowerSharp.EffectiveValue<T>.ToString() -> string!
 override PowerSharp.LoadOptions.<Clone>$() -> PowerSharp.LoadOptions!
 override PowerSharp.LoadOptions.Equals(object? obj) -> bool
 override PowerSharp.LoadOptions.GetHashCode() -> int
@@ -262,6 +282,8 @@ override sealed PowerSharp.LoadOptions.Equals(PowerSharp.Primitives.OptionsBase?
 override sealed PowerSharp.SaveOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 static PowerSharp.CreateOptions.operator !=(PowerSharp.CreateOptions? left, PowerSharp.CreateOptions? right) -> bool
 static PowerSharp.CreateOptions.operator ==(PowerSharp.CreateOptions? left, PowerSharp.CreateOptions? right) -> bool
+static PowerSharp.EffectiveValue<T>.operator !=(PowerSharp.EffectiveValue<T> left, PowerSharp.EffectiveValue<T> right) -> bool
+static PowerSharp.EffectiveValue<T>.operator ==(PowerSharp.EffectiveValue<T> left, PowerSharp.EffectiveValue<T> right) -> bool
 static PowerSharp.LoadOptions.operator !=(PowerSharp.LoadOptions? left, PowerSharp.LoadOptions? right) -> bool
 static PowerSharp.LoadOptions.operator ==(PowerSharp.LoadOptions? left, PowerSharp.LoadOptions? right) -> bool
 static PowerSharp.PreservedAnchor.AfterChild(int index) -> PowerSharp.PreservedAnchor

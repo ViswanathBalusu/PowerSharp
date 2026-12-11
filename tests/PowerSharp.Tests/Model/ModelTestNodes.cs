@@ -94,3 +94,144 @@ internal sealed class TestNodeCollection : ModelCollection<TestNode>
         DetachAll();
     }
 }
+
+/// <summary>
+/// A model node with declared, inheritable properties, standing in for a shape, a placeholder, a style part or a theme in
+/// effective-value tests (T01.06.01). Each declared property is nullable: <see langword="null"/> means "inherit". The links
+/// to the next levels are references, not ownership, like the binding of a slide placeholder to its layout placeholder.
+/// </summary>
+internal sealed class StyledTestNode : ModelNode
+{
+    private int? _size;
+    private string? _font;
+    private bool _effectDeclared;
+    private string? _effect;
+    private StyledTestNode? _layout;
+    private StyledTestNode? _master;
+    private StyledTestNode? _theme;
+
+    public StyledTestNode(string name)
+    {
+        Name = name;
+    }
+
+    public string Name { get; }
+
+    internal override string DiagnosticName => "StyledTestNode '" + Name + "'";
+
+    /// <summary>A declared value-type property; <see langword="null"/> inherits.</summary>
+    public int? Size
+    {
+        get => _size;
+        set
+        {
+            if (_size == value)
+            {
+                return;
+            }
+
+            _size = value;
+            OnChanged(ChangeKind.Property);
+        }
+    }
+
+    /// <summary>A declared reference-type property; <see langword="null"/> inherits.</summary>
+    public string? Font
+    {
+        get => _font;
+        set
+        {
+            if (string.Equals(_font, value, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _font = value;
+            OnChanged(ChangeKind.Property);
+        }
+    }
+
+    /// <summary>The level-one-up node, for example the matching layout placeholder; a reference, not a child.</summary>
+    public StyledTestNode? Layout
+    {
+        get => _layout;
+        set => SetLink(ref _layout, value);
+    }
+
+    /// <summary>The level-two-up node, for example the matching master placeholder.</summary>
+    public StyledTestNode? Master
+    {
+        get => _master;
+        set => SetLink(ref _master, value);
+    }
+
+    /// <summary>The theme-level node.</summary>
+    public StyledTestNode? Theme
+    {
+        get => _theme;
+        set => SetLink(ref _theme, value);
+    }
+
+    /// <summary>
+    /// Declares the optional effect, possibly as <see langword="null"/> ("explicitly none"), which stops inheritance, like a
+    /// declared empty 3-D scene.
+    /// </summary>
+    public void SetEffect(string? value)
+    {
+        _effectDeclared = true;
+        _effect = value;
+        OnChanged(ChangeKind.Property);
+    }
+
+    /// <summary>Removes the effect declaration, so the effect is inherited again.</summary>
+    public void ClearEffect()
+    {
+        _effectDeclared = false;
+        _effect = null;
+        OnChanged(ChangeKind.Property);
+    }
+
+    /// <summary>Reads the effect declaration: <see langword="true"/> when the node declares one, even a null one.</summary>
+    public bool TryGetEffect(out string? value)
+    {
+        value = _effect;
+        return _effectDeclared;
+    }
+
+    /// <summary>Attaches a child owned for the node's whole life, like a run of a paragraph.</summary>
+    public StyledTestNode AdoptChild(StyledTestNode child)
+    {
+        return Adopt(child);
+    }
+
+    private void SetLink(ref StyledTestNode? link, StyledTestNode? value)
+    {
+        if (ReferenceEquals(link, value))
+        {
+            return;
+        }
+
+        link = value;
+        OnChanged(ChangeKind.Property);
+    }
+}
+
+/// <summary>A collection of <see cref="StyledTestNode"/> owned by a presentation or a node.</summary>
+internal sealed class StyledTestNodeCollection : ModelCollection<StyledTestNode>
+{
+    public StyledTestNodeCollection(Presentation owner)
+        : base(owner)
+    {
+    }
+
+    public StyledTestNode Add(StyledTestNode node)
+    {
+        AttachLast(node);
+        return node;
+    }
+
+    public bool Remove(StyledTestNode node)
+    {
+        return DetachItem(node);
+    }
+}
