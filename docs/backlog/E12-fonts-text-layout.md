@@ -275,7 +275,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.03.01 — Bidi explicit levels and isolates
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.07.04
 - Spec: FR-LYT-102, FR-LYT-103, FR-LYT-105

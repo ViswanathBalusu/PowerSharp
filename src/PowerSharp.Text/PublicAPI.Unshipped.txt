@@ -1,4 +1,10 @@
 #nullable enable
+PowerSharp.Text.Unicode.BidiDirection
+PowerSharp.Text.Unicode.BidiDirection.Auto = 2 -> PowerSharp.Text.Unicode.BidiDirection
+PowerSharp.Text.Unicode.BidiDirection.LeftToRight = 0 -> PowerSharp.Text.Unicode.BidiDirection
+PowerSharp.Text.Unicode.BidiDirection.RightToLeft = 1 -> PowerSharp.Text.Unicode.BidiDirection
+PowerSharp.Text.Unicode.BidiParagraph
+PowerSharp.Text.Unicode.BidiParagraph.Levels.get -> System.ReadOnlySpan<byte>
 PowerSharp.Text.Unicode.EmojiPresentation
 PowerSharp.Text.Unicode.EmojiPresentation.Emoji = 1 -> PowerSharp.Text.Unicode.EmojiPresentation
 PowerSharp.Text.Unicode.EmojiPresentation.Text = 0 -> PowerSharp.Text.Unicode.EmojiPresentation
@@ -60,6 +66,7 @@ PowerSharp.Text.Unicode.WordBoundaryEnumerator.Start.get -> int
 PowerSharp.Text.Unicode.WordBoundaryEnumerator.WordBoundaryEnumerator() -> void
 PowerSharp.Text.Unicode.WordBoundaryEnumerator.WordBoundaryEnumerator(System.ReadOnlySpan<char> text) -> void
 override PowerSharp.Text.Unicode.ScriptRun.GetHashCode() -> int
+static PowerSharp.Text.Unicode.BidiParagraph.Create(System.ReadOnlySpan<char> text, PowerSharp.Text.Unicode.BidiDirection baseDirection) -> PowerSharp.Text.Unicode.BidiParagraph!
 static PowerSharp.Text.Unicode.ScriptItemizer.Itemize(System.ReadOnlySpan<char> text) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Unicode.ScriptRun>!
 static PowerSharp.Text.Unicode.ScriptItemizer.Itemize(System.ReadOnlySpan<char> text, System.Collections.Generic.List<PowerSharp.Text.Unicode.ScriptRun>! runs) -> void
 static PowerSharp.Text.Unicode.ScriptRun.operator !=(PowerSharp.Text.Unicode.ScriptRun left, PowerSharp.Text.Unicode.ScriptRun right) -> bool
