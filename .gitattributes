@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+*.pptx binary
+*.ppt binary
+*.odp binary
+*.png binary
+*.jpg binary
+*.emf binary
+*.wmf binary
+*.pdf binary
+*.ttf binary
+*.otf binary

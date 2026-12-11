@@ -1,0 +1,27 @@
+# Proprietary reference binaries: never commit (ADR-0006, FR-GEN-001)
+/Aspose.Slides/
+Aspose.Slides/
+
+# Build output
+bin/
+obj/
+artifacts/
+TestResults/
+
+# IDE and user files
+*.user
+*.suo
+.vs/
+.idea/
+.vscode/
+
+# Native (Rust) build output
+native/target/
+
+# Local caches
+corpus/.cache/
+docs/standards/cache/
+
+# OS
+.DS_Store
+Thumbs.db

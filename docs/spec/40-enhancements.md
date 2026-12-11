@@ -1,0 +1,423 @@
+# 40. Enhancements beyond parity
+
+Status: Draft 0.1 · Area code: ENH · Epic: [E40](../backlog/E40-enhancements.md) · Depends on: [07](07-document-model.md), [21](21-pptx-io.md), [24](24-scene-construction.md), [27](27-pdf-export.md), [38](38-ai-agent-interface.md), [39](39-ai-services-mcp.md)
+
+## 1. Scope
+
+The inventoried Aspose.Slides surface is PowerSharp's floor ([00](00-overview.md#11-parity-is-the-floor-not-the-goal)). This chapter specifies cross-cutting capabilities beyond that floor, chosen because they matter for AI-driven document work, modern compliance, or developer productivity:
+
+| ID | Enhancement | Package | Pri | MS |
+|---|---|---|---|---|
+| EN-01 | Deck diff (structural and visual) and three-way merge | `PowerSharp`, `PowerSharp.Rendering` | P1 | M3 |
+| EN-02 | Deck-as-code: lossless, git-friendly text representation | `PowerSharp` | P2 | M6 |
+| EN-03 | Template data binding for document generation | `PowerSharp` | P1 | M2 |
+| EN-04 | Markdown to deck, and back | `PowerSharp.Import.Markdown`, `PowerSharp.Export.Web` | P1 | M3 |
+| EN-05 | Document inspector and sanitization (hidden data, personal information, PII redaction) | `PowerSharp` | P1 | M3 |
+| EN-06 | Brand kits and design rules with auto-fix | `PowerSharp`, `PowerSharp.Rendering` | P1 | M3 |
+| EN-07 | Slide-size change with content reflow | `PowerSharp`, `PowerSharp.Rendering` | P2 | M4 |
+| EN-08 | Localization workflow: XLIFF 2.1, pseudo-localization, RTL mirroring | `PowerSharp`, `PowerSharp.Rendering` | P1 | M4 |
+| EN-09 | Content provenance (C2PA) and AI-disclosure marking | `PowerSharp.Provenance`, `PowerSharp.Ai` | P1 | M6 |
+| EN-10 | SARIF 2.1.0 reports for lint, inspection, security and conformance | `PowerSharp` | P1 | M2 |
+| EN-11 | Security scanning (macros, OLE packages, links, fonts) | `PowerSharp` | P1 | M5 |
+| EN-12 | Accessibility remediation and conformance report | `PowerSharp`, `PowerSharp.Rendering` | P1 | M3 |
+| EN-13 | Template source generator (typed layouts and placeholders) | `PowerSharp.Generators` | P2 | M6 |
+| EN-14 | Operation log, replay and audit | `PowerSharp` | P1 | M2 |
+| EN-15 | Rehearsal estimates and speaker aids | `PowerSharp` | P2 | M6 |
+| EN-16 | Agent skills and instruction files for coding agents | docs, `PowerSharp.Ai` | P1 | M3 |
+| EN-17 | Browser (WASM) and serverless deployment profiles | samples, docs | P1 | M7 |
+| EN-18 | Content-addressed render cache for fast agent loops | `PowerSharp.Rendering` | P1 | M3 |
+
+Area-specific enhancements (variable and color fonts, PNG 3rd edition, WebP, glTF 3D-model fallbacks, PDF 2.0/PDF/A-4/PDF/UA-2, PAdES, MCP elicitation, subscriptions, tasks and the MCP Apps deck viewer, the agent host with its AG-UI and A2A adapters and the web app, accessible HTML) are specified in their own chapters.
+
+## 2. Normative references
+
+- C2PA Technical Specification 2.2 or later; IPTC Photo Metadata Standard (Digital Source Type vocabulary); Regulation (EU) 2024/1689 (AI Act) Article 50.
+- SARIF 2.1.0 (OASIS Standard).
+- XLIFF 2.1 (OASIS Standard).
+- CommonMark Spec 0.31.2; GitHub Flavored Markdown Spec.
+- WCAG 2.2; EN 301 549; Directive (EU) 2019/882 (European Accessibility Act).
+- RFC 8259 (JSON), RFC 6902 (JSON Patch, used for diff output), RFC 9052/9053 (COSE, used by C2PA), RFC 8949 (CBOR).
+- ISO/IEC 19566-5 (JUMBF) as referenced by C2PA.
+
+## 3. Concepts and model
+
+```csharp
+// EN-01
+public static DeckDiff Diff(Presentation before, Presentation after, DiffOptions? options = null);
+public static MergeResult Merge(Presentation baseDeck, Presentation ours, Presentation theirs, MergeOptions? options = null);
+
+// EN-03
+public static BindResult Bind(this Presentation template, JsonElement data, BindOptions? options = null);
+
+// EN-05
+public static InspectionReport Inspect(this Presentation p, InspectionOptions? options = null);
+public static SanitizeResult Sanitize(this Presentation p, SanitizeOptions options);
+
+// EN-06
+public sealed record BrandKit(
+    IReadOnlyList<string> AllowedFonts, IReadOnlyList<ColorSpec> Palette, Length MinFontSize,
+    Length GridSpacing, IReadOnlyList<LogoRule> Logos, IReadOnlyList<TitleRule> Titles);
+public static BrandKit DeriveBrandKit(this Presentation template);
+
+// EN-08
+public static void ExportXliff(this Presentation p, Stream xliff, XliffOptions options);
+public static ImportResult ImportXliff(this Presentation p, Stream xliff, XliffImportOptions? options = null);
+
+// EN-10
+public static void WriteSarif(this IEnumerable<Finding> findings, Stream output, SarifOptions? options = null);
+
+// EN-14
+public IReadOnlyList<OperationLogEntry> OperationLog { get; } // on Presentation when logging is enabled
+public static ApplyResult Replay(this Presentation p, IEnumerable<OperationLogEntry> log, ReplayOptions? options = null);
+```
+
+Every enhancement is reachable through operations or read-only tools ([38](38-ai-agent-interface.md)); section 12 lists them.
+
+## 4. Functional requirements
+
+### 4.1 EN-01 Deck diff and merge
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-001 | `Diff` MUST compare two presentations structurally and report added, removed, moved and changed slides, shapes, text, tables, charts, media, notes, comments, sections, theme and properties, each with element refs from both decks. | P1 | M3 | U |
+| FR-ENH-002 | Slides and shapes MUST be matched by ID first, then by creation ID (`p14:creationId`, `a16:creationId`), then by content similarity above a configurable threshold (default 0.8). | P1 | M3 | U |
+| FR-ENH-003 | Text changes MUST be reported at word granularity with run-level formatting changes listed separately. | P1 | M3 | U |
+| FR-ENH-004 | `DeckDiff` MUST serialize to JSON and to RFC 6902 JSON Patch against `DeckView` `Full` documents. | P2 | M3 | U |
+| FR-ENH-005 | A visual diff MUST render changed slides side by side with highlighted regions, reusing the before/after renderer of [38](38-ai-agent-interface.md). | P1 | M3 | V |
+| FR-ENH-006 | `Merge` MUST perform a three-way merge at element granularity, apply non-conflicting changes from both sides, and report conflicts with both values and refs. | P2 | M4 | U |
+| FR-ENH-007 | Merge conflict policy MUST be selectable: `Fail`, `PreferOurs`, `PreferTheirs`, `KeepBoth` (duplicates conflicting shapes or slides with a suffix). | P2 | M4 | U |
+| FR-ENH-008 | Diff and merge MUST be deterministic and MUST NOT modify their inputs. | P1 | M3 | U |
+| FR-ENH-009 | A human-readable change summary (Markdown) MUST be producible from a `DeckDiff` without AI; `PowerSharp.Ai` MAY add a model-written summary. | P1 | M3 | U |
+| FR-ENH-010 | `DiffOptions` MUST select the compared scopes (slides, masters and layouts, theme, properties, notes, comments, media), the similarity threshold, text comparison (case and whitespace sensitivity) and whether formatting-only changes are reported. | P1 | M3 | U |
+| FR-ENH-011 | Merge MUST treat slide moves, reorders and deletions as structural changes (delete versus edit of the same element is a conflict; move versus edit applies both) and MUST remap IDs that collide between the two sides. | P2 | M4 | U |
+
+### 4.2 EN-02 Deck-as-code
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-020 | A deck MUST be exportable to a folder layout: `deck.json` (presentation-level data), `slides/NNNN-<slideId>.json`, `masters/`, `layouts/`, `themes/`, `media/<sha256>.<ext>`, with stable key order and two-space indentation. | P2 | M6 | R |
+| FR-ENH-021 | The text representation MUST be lossless: importing it and saving PPTX MUST produce a package semantically identical to saving the original (preserved payloads stored verbatim as strings). | P2 | M6 | R |
+| FR-ENH-022 | Unchanged slides MUST serialize byte-identically across exports so version-control diffs show only real changes. | P2 | M6 | R |
+| FR-ENH-023 | The format MUST carry a schema version and be validated against a published JSON schema on import. | P2 | M6 | C |
+| FR-ENH-024 | A single-file JSON variant MUST exist for transport (APIs, agents). | P2 | M6 | U |
+| FR-ENH-025 | The CLI MUST offer `powersharp code export <deck> <folder>` and `powersharp code import <folder> <deck>`, with `--single-file` for the transport variant. | P2 | M6 | U |
+
+### 4.3 EN-03 Template data binding
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-040 | `Bind` MUST replace `{{path}}` tokens in text runs with values from a JSON document, keeping the formatting of the run where the token starts. | P1 | M2 | U |
+| FR-ENH-041 | Placeholders and shapes MUST be bindable by name or alt-text key (`bind:path`) without tokens in the text. | P1 | M2 | U |
+| FR-ENH-042 | Block constructs MUST be supported: `{{#each path}}…{{/each}}` within a text body (repeat paragraphs), table rows (repeat a template row), and slides (repeat a slide marked `bind:each=path`). | P1 | M2 | U |
+| FR-ENH-043 | Conditional constructs `{{#if path}}…{{else}}…{{/if}}` MUST work for paragraphs, shapes (via `bind:if`) and slides. | P1 | M2 | U |
+| FR-ENH-044 | Images MUST be bindable from data URIs or caller-resolved references, with fit `contain`/`cover`/`stretch`. | P1 | M2 | U |
+| FR-ENH-045 | Charts MUST be bindable from arrays (categories and series) and update the embedded workbook and caches. | P1 | M4 | U |
+| FR-ENH-046 | Formatting filters MUST be available: `number`, `percent`, `currency`, `date`, `upper`, `lower`, `truncate(n)`, with culture taken from `BindOptions.Culture` (default invariant). | P1 | M2 | U |
+| FR-ENH-047 | The binder MUST NOT evaluate arbitrary code; expressions are limited to paths, filters, `#each`, `#if`, `else`, `@index`, `@first`, `@last`. | P0 | M2 | U |
+| FR-ENH-048 | `ExtractBindingSchema` MUST produce a JSON schema of the data a template expects, so a model can generate valid data. | P1 | M2 | U |
+| FR-ENH-049 | `BindResult` MUST report unresolved paths, overflowed shapes (via the layout service) and created slides with refs. | P1 | M2 | U |
+| FR-ENH-050 | Binding MUST remove consumed tokens and binding markers from the output, and unresolved paths MUST follow `BindOptions.Unresolved` (`Keep`, `Blank`, or `Error` with `PSA4003`). | P1 | M2 | U |
+| FR-ENH-051 | Tokens split across runs (for example after spell-check or editing) MUST be recognized by joining the run text of a paragraph before parsing; the replacement MUST take the formatting of the run where the token starts, and token fragments in the other runs MUST be removed. | P1 | M2 | U |
+| FR-ENH-052 | Table-row repetition MUST clone the marked template row once per item with its height, cell formatting and borders, and MUST leave rows outside the block unchanged. | P1 | M2 | U |
+| FR-ENH-053 | `Bind` MUST work on a copy unless `BindOptions.InPlace` is set, and MUST run on the operations engine so `bindTemplate` and the typed API behave identically (FR-ARC-090). | P1 | M2 | U |
+
+### 4.4 EN-04 Markdown to deck
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-060 | A CommonMark 0.31.2 parser with GFM tables, strikethrough, task lists and autolinks MUST be implemented in `PowerSharp.Import.Markdown`. | P1 | M3 | U |
+| FR-ENH-061 | Slides MUST be split on thematic breaks (`---`) or on level-1/level-2 headings (configurable). | P1 | M3 | U |
+| FR-ENH-062 | YAML-style front matter (a documented key subset: title, template, theme, size, footer, paginate) MUST be parsed with a minimal built-in parser. | P1 | M3 | U |
+| FR-ENH-063 | Content MUST map to the outline model of `DeckBuilder` ([38](38-ai-agent-interface.md) section 9): headings to titles, lists to bullets with levels, tables to tables, images to pictures, blockquotes to quote layouts, fenced code to monospace text with optional team-authored syntax highlighting (P2), `$$…$$` to equations via the LaTeX converter ([19](19-math.md)). | P1 | M3 | U |
+| FR-ENH-064 | HTML comments of the form `<!-- notes: … -->` MUST become speaker notes; `<!-- layout: name -->` MUST select a layout. | P1 | M3 | U |
+| FR-ENH-065 | Exporting a deck built from Markdown with the Markdown exporter ([30](30-web-exports.md)) in `PowerSharpRoundTrip` mode MUST re-import to an equivalent deck. | P2 | M6 | R |
+| FR-ENH-066 | Markdown import MUST return the `BuildReport` of [38](38-ai-agent-interface.md) section 9 extended with the source line range of each outline item. | P1 | M3 | U |
+
+### 4.5 EN-05 Document inspector and sanitization
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-080 | `Inspect` MUST report: comments and authors, speaker notes, hidden slides, hidden shapes, off-slide content, shapes covered by other shapes, tiny or transparent text, document properties with personal information (author, last modified by, company, manager), custom properties and custom XML, embedded files and OLE packages, linked external files and URLs, macros, recordings and timings, embedded fonts, thumbnails, revision and creation IDs, unused masters/layouts/media, and sensitivity labels. | P1 | M3 | U |
+| FR-ENH-081 | Each inspection finding MUST carry a category, refs, a size or count, and the sanitize option that removes it. | P1 | M3 | U |
+| FR-ENH-082 | `Sanitize` MUST remove exactly the categories selected in `SanitizeOptions` and report every removal. | P1 | M3 | U |
+| FR-ENH-083 | Deterministic PII detectors MUST find e-mail addresses, phone numbers (E.164 and common national formats), payment card numbers (Luhn-checked), IBANs (checksum-checked), IP addresses, and configurable regex patterns, in all text including notes, comments, alt text, properties and chart data. | P1 | M3 | U |
+| FR-ENH-084 | Redaction MUST replace matched text with a configurable mask while preserving run formatting, and MUST also redact cached copies (chart caches, SmartArt drawings, thumbnails regenerated or removed). | P1 | M3 | U |
+| FR-ENH-085 | AI-based entity detection MAY be plugged in from `PowerSharp.Ai` through `IPiiDetector`. | P2 | M6 | U |
+
+### 4.6 EN-06 Brand kits
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-100 | `BrandKit` MUST define allowed font families, a color palette (theme slots and extra colors with tolerance in ΔE2000, default 3.0), minimum font size, spacing grid, logo rules (image hash, allowed positions and sizes) and title rules (position and size per layout). | P1 | M3 | U |
+| FR-ENH-101 | `DeriveBrandKit` MUST build a kit from a template's theme, layouts and master logo pictures. | P1 | M3 | U |
+| FR-ENH-102 | Brand lint rules PSL4001–PSL4009 (section 12) MUST report violations with refs and suggested operations. | P1 | M3 | U |
+| FR-ENH-103 | `applyBrandKit` MUST fix fonts, snap colors to the nearest palette color, snap positions to the grid within tolerance, and reposition titles, reporting each change. | P2 | M4 | U |
+| FR-ENH-104 | Brand kits MUST serialize to and from JSON with a published schema. | P1 | M3 | U |
+
+### 4.7 EN-07 Slide-size change with reflow
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-120 | Changing slide size MUST support `Scale` (uniform), `Fit` (letterbox), `Stretch` and `Reflow` modes; the first three cover the inventoried `SlideSizeScaleType` behaviours. | P0 | M2 | U |
+| FR-ENH-121 | `Reflow` MUST re-anchor placeholders to the matching placeholders of the resized layouts, re-flow text with autofit, keep non-placeholder shapes relative to the nearest edge, and report shapes that could not be placed. | P2 | M4 | V |
+| FR-ENH-122 | Reflow MUST be previewable through vision renders before applying. | P2 | M4 | V |
+
+### 4.8 EN-08 Localization workflow
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-140 | `ExportXliff` MUST write XLIFF 2.1 with one unit per paragraph (configurable: per shape), inline codes for runs with distinct formatting, fields and line breaks, and notes, comments, alt text and chart text as optional groups. | P1 | M4 | C |
+| FR-ENH-141 | `ImportXliff` MUST map translated units back by unit ID, restore inline codes to runs, set language tags, and report missing, extra or malformed units. | P1 | M4 | U |
+| FR-ENH-142 | Pseudo-localization MUST expand text by a configurable factor (default 1.4), add accented characters and brackets, and run overflow lint to find layout risks before translation. | P1 | M4 | U |
+| FR-ENH-143 | RTL mirroring MUST flip slide geometry horizontally for RTL target languages (positions, flips, connector routes, table column order, chart axes where meaningful) while keeping images and logos unmirrored unless flagged. | P2 | M4 | V |
+| FR-ENH-144 | PowerSharp MUST NOT implement translation memories; XLIFF MUST be the interchange point with external translation tools. | P1 | M4 | A |
+| FR-ENH-145 | XLIFF unit IDs MUST be stable across exports of an unchanged deck (derived from slide ID, shape ID and paragraph index), so translation tools can match updated files. | P1 | M4 | U |
+
+### 4.9 EN-09 Content provenance and AI disclosure
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-160 | `PowerSharp.Provenance` MUST create and sign C2PA manifests (claims, assertions incl. `c2pa.actions` with `c2pa.created`/`c2pa.edited`, digital source type, ingredients) with caller-supplied X.509 credentials, using COSE signatures. | P1 | M6 | C |
+| FR-ENH-161 | Manifests MUST be embeddable in exported JPEG (APP11 JUMBF), PNG (`caBX` chunk) and PDF (embedded file per C2PA), and attachable as a sidecar `.c2pa` file for any output. | P1 | M6 | C |
+| FR-ENH-162 | For PPTX, PowerSharp MUST store the manifest store in a custom part with a documented content type and relationship until C2PA defines OOXML embedding (decision D-014), and MUST preserve it on round-trip. | P2 | M6 | R |
+| FR-ENH-163 | Images and slides generated or edited by `PowerSharp.Ai` MUST be marked: IPTC Digital Source Type in image XMP (`trainedAlgorithmicMedia` or `compositeWithTrainedAlgorithmicMedia`), an AI-generation record in the deck's provenance part, and optional visible disclosure text per `DisclosureOptions`. | P1 | M6 | U |
+| FR-ENH-164 | Reading and verifying C2PA manifests in imported images MUST be supported, with results exposed in `DeckView` `Full` and in inspection reports. | P2 | M6 | U |
+| FR-ENH-165 | `Inspect` MUST flag AI-generated content without disclosure when a policy requires it (PSL4020). | P1 | M6 | U |
+| FR-ENH-166 | Signing MUST go through a caller-supplied `IProvenanceSigner` (certificate chain plus a signing callback, so keys can stay in a hardware module or key vault) supporting the C2PA algorithms ES256, ES384, ES512, PS256, PS384 and PS512. | P1 | M6 | U |
+| FR-ENH-167 | Manifests MUST include a hard binding to the output bytes (data-hash assertion with exclusion ranges for the embedded manifest) and MAY include an RFC 3161 timestamp from a caller-supplied TSA client. | P1 | M6 | C |
+
+### 4.10 EN-10 SARIF reports
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-180 | Lint findings, inspection findings, security findings and conformance results MUST be writable as SARIF 2.1.0 with rule metadata (ID, name, help text from the code catalog), levels, and locations using element refs as logical locations and part paths as physical locations. | P1 | M2 | C |
+| FR-ENH-181 | SARIF output MUST validate against the SARIF 2.1.0 schema and be deterministic. | P1 | M2 | C |
+| FR-ENH-182 | The CLI MUST offer `--sarif <path>` on `lint`, `inspect`, `scan` and `validate`. | P1 | M3 | U |
+| FR-ENH-183 | The SARIF `tool.driver` MUST carry name `PowerSharp`, the package version, `informationUri`, and every rule that produced a result with `shortDescription`, `fullDescription`, `helpUri` into the code catalog and `defaultConfiguration.level`; results MUST be sorted by rule ID, then by location. | P1 | M2 | U |
+| FR-ENH-184 | SARIF logical locations MUST use canonical element refs as `fullyQualifiedName` with a `kind` (`slide`, `shape`, `text`, `cell`, `chart`, `comment`), and physical locations MUST use the package part name (`/ppt/slides/slide3.xml`) relative to an `originalUriBaseIds` entry for the input file. | P1 | M2 | U |
+| FR-ENH-185 | Findings with suggested operations MUST be written as SARIF `fixes` with a description, carrying the operations as JSON in the fix's property bag. | P2 | M2 | U |
+
+### 4.11 EN-11 Security scanning
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-200 | `ScanSecurity` MUST report: VBA auto-run entry points and risky API patterns (using the static report of [33](33-vba.md)), OLE packages containing executables or scripts (by signature and extension), ActiveX controls, external links and their schemes, `javascript:`/`file:`/`vbscript:` hyperlinks, links whose display text differs from the target domain, embedded fonts with restricted licensing, and oversized or malformed parts. | P1 | M5 | U |
+| FR-ENH-201 | Scanning MUST be static: no code execution, no network access, no OLE activation. | P0 | M5 | U |
+| FR-ENH-202 | Each finding MUST map to a PSL40xx rule with severity and a sanitize option that removes the risk. | P1 | M5 | U |
+| FR-ENH-203 | `ScanSecurity` MUST build on the per-format reports instead of re-analysing: `VbaProject.Analyze` and its `MacroRiskReport` ([33](33-vba.md) FR-VBA-160) for macros, `OleRiskFlags` ([32](32-security.md) FR-SEC-210) for embedded objects, and the shared `ConversionReport` of [22](22-ppt-binary-io.md) §3.3 for content dropped or changed when a legacy file was loaded; each source finding MUST keep its original code next to the PSL40xx rule it maps to. | P1 | M5 | U |
+
+### 4.12 EN-12 Accessibility remediation
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-220 | An accessibility report MUST map lint findings to WCAG 2.2 success criteria and EN 301 549 clauses, with pass/fail/not-applicable per criterion. | P1 | M3 | U |
+| FR-ENH-221 | `fixReadingOrder` MUST compute a visual reading order (top-to-bottom, left-to-right, RTL-aware, title first) and reorder the shape tree or set the reading-order extension, reporting changes. | P1 | M3 | U |
+| FR-ENH-222 | `fixTableHeaders` MUST set header rows on tables whose first row is visually distinct. | P1 | M3 | U |
+| FR-ENH-223 | `fixContrast` MUST propose the nearest theme or palette color meeting WCAG 2.2 AA against the effective background. | P1 | M3 | U |
+| FR-ENH-224 | Alt text generation is delegated to `PowerSharp.Ai` ([39](39-ai-services-mcp.md)); without it, `fixAltText` MUST only mark obviously decorative elements (lines, background shapes) and report the rest. | P1 | M3 | U |
+
+### 4.13 EN-13 Template source generator
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-240 | `PowerSharp.Generators` (an incremental Roslyn source generator, build-time only) MUST read `.potx`/`.pptx` files declared as `AdditionalFiles` and generate typed classes per layout with properties per placeholder (by name and type). | P2 | M6 | U |
+| FR-ENH-241 | Generated code MUST be NativeAOT compatible and MUST NOT use reflection. | P2 | M6 | C |
+| FR-ENH-242 | Mismatches between generated types and the template at run time MUST raise a clear exception naming the layout and placeholder. | P2 | M6 | U |
+
+### 4.14 EN-14 Operation log, replay and audit
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-260 | With `EnableOperationLog`, every applied operation batch MUST be recorded with timestamp (from `TimeProvider`), actor (caller-supplied), versions before and after, and the operations. | P1 | M2 | U |
+| FR-ENH-261 | The log MUST export and import as JSON Lines with a published schema. | P1 | M2 | U |
+| FR-ENH-262 | `Replay` MUST re-apply a log to a deck at the matching version and fail with `PSA4001` on version mismatch unless `AllowRebase` is set. | P1 | M2 | U |
+| FR-ENH-263 | The log MAY be embedded in the deck (custom part) when `EmbedOperationLog` is set, and is otherwise kept outside the file. | P2 | M4 | R |
+
+### 4.15 EN-15 Rehearsal estimates
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-280 | `EstimateRehearsal` MUST estimate per-slide speaking time from notes word count (configurable words per minute, default 130), animation and transition durations, and media lengths. | P2 | M6 | U |
+| FR-ENH-281 | Notes readability metrics (sentence length, words per slide) MUST be reported as info findings. | P2 | M6 | U |
+
+### 4.16 EN-16 Agent skills
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-300 | The repository MUST ship agent instruction files describing how to use PowerSharp correctly: a skill folder for Claude Code-style agents (`SKILL.md` + references), GitHub Copilot custom instructions, and `llms.txt` ([38](38-ai-agent-interface.md)). | P1 | M3 | M |
+| FR-ENH-301 | Instruction files MUST be generated or checked against the public API and operation schemas in CI so they cannot drift. | P1 | M3 | C |
+| FR-ENH-302 | The skill folder MUST contain task recipes (create from outline, edit with operations, fix lint findings, translate, export) whose operation JSON is validated against the published schemas in CI. | P1 | M3 | C |
+
+### 4.17 EN-17 Deployment profiles
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-320 | A browser sample (Blazor WebAssembly) MUST load a PPTX, render a slide with the managed backend and export PDF entirely client-side. | P1 | M7 | C |
+| FR-ENH-321 | A serverless sample (NativeAOT container) MUST convert PPTX to PDF with cold start under 300 ms on linux-x64 (excluding the conversion itself). | P1 | M7 | B |
+| FR-ENH-322 | Trimming profiles MUST be documented with measured sizes for the core, core+rendering, and full feature sets. | P1 | M7 | B |
+
+### 4.18 EN-18 Render cache
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-340 | Rendering MUST offer a content-addressed cache keyed by a hash of the slide's effective content, fonts and render options, so unchanged slides are not re-rendered between agent iterations. | P1 | M3 | B |
+| FR-ENH-341 | Cache storage MUST be pluggable (memory default, caller-supplied distributed store) and bounded. | P1 | M3 | U |
+| FR-ENH-342 | Cache hits MUST be byte-identical to fresh renders. | P1 | M3 | V |
+
+## 5. Serialization mapping
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| SR-ENH-001 | The provenance part (EN-09) MUST use content type `application/vnd.powersharp.c2pa+cbor` (pending decision D-014) at `/powersharp/provenance/manifest.c2pa` with a relationship of type `http://schemas.powersharp.dev/2026/relationships/provenance` from the package root. | P2 | M6 | R |
+| SR-ENH-002 | The embedded operation log (EN-14) MUST use `/powersharp/oplog/log.jsonl` with content type `application/x-ndjson` and a package-root relationship of type `http://schemas.powersharp.dev/2026/relationships/oplog`. | P2 | M4 | R |
+| SR-ENH-003 | Binding markers (EN-03) MUST be stored only in shape names, alt text or text tokens, so templates remain ordinary PPTX files that PowerPoint opens unchanged. | P1 | M2 | R |
+| SR-ENH-004 | PowerSharp-defined parts MUST be ignorable by Office: unknown relationship types and parts are preserved by PowerPoint, and PowerSharp MUST NOT require them to open a deck. | P1 | M4 | R |
+
+## 6. Behaviour and algorithms
+
+- **Similarity for diff matching (FR-ENH-002):** weighted score of text Jaccard similarity on word shingles (0.5), geometry overlap IoU (0.3) and kind/style equality (0.2). Hungarian assignment over the score matrix per slide.
+- **Visual reading order (FR-ENH-221):** cluster shapes into rows by vertical overlap ≥ 50% of the smaller height, order rows top-down, order shapes within a row by x (reversed for RTL), place the title placeholder first, then other placeholders in layout order, then remaining shapes.
+- **Palette snapping (FR-ENH-103):** convert to CIELAB (D65), pick the palette entry with the smallest ΔE2000, snap only when ΔE ≤ the kit tolerance, otherwise report.
+- **Binding scope rules (FR-ENH-042):** inside `#each`, paths resolve against the current item first, then parents; `@index` is zero-based; `../` walks up one scope.
+- **Pseudo-localization (FR-ENH-142):** map ASCII letters to accented look-alikes, pad with `~` characters to reach the expansion factor, wrap in `[` `]`, keep placeholders and fields intact.
+
+## 7. Rendering rules
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| RR-ENH-001 | Visual diffs MUST highlight changed regions with a semi-transparent overlay drawn as a display-list layer and list changed refs in a legend. | P1 | M3 | V |
+| RR-ENH-002 | Reflow and RTL-mirroring previews MUST render through the normal scene pipeline without modifying the deck. | P2 | M4 | V |
+| RR-ENH-003 | Optional visible AI-disclosure text MUST render as a normal text shape placed per `DisclosureOptions` (default bottom-right of the slide, 8 pt, theme text color at 70% opacity). | P1 | M6 | V |
+
+## 8. Errors, limits and security
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-400 | Template binding MUST bound repetition (default 10,000 generated paragraphs, 1,000 generated slides) and nesting depth (default 16) and fail with `PSA4002` beyond them. | P0 | M2 | U |
+| FR-ENH-401 | Markdown import MUST bound input size, nesting depth and generated slides, and MUST NOT fetch remote images except through the resource resolver ([05](05-diagnostics-limits-resources.md)). | P0 | M3 | U |
+| FR-ENH-402 | Sanitize MUST never leave dangling relationships or orphaned parts; the result MUST pass the round-trip validator. | P0 | M3 | R |
+| FR-ENH-403 | C2PA signing keys MUST be supplied by the caller; PowerSharp MUST NOT generate, store or log private keys. | P0 | M6 | A |
+| FR-ENH-404 | XLIFF import MUST reject documents with DTDs or external entities. | P0 | M4 | U |
+| FR-ENH-405 | Diff and merge MUST bound comparison work (default 2,000 slides per deck, 10,000 shapes per slide pair, 1,000,000 similarity cells) and fall back to ID-only matching with a warning beyond it. | P1 | M3 | U |
+| FR-ENH-406 | Deck-as-code import MUST validate against the schema before building any model, bound file count and file sizes, and reject paths that escape the folder. | P0 | M6 | U |
+| FR-ENH-407 | XLIFF export and import MUST bound unit count and inline-code nesting and use the safe XML reader settings of [06](06-packaging.md). | P0 | M4 | U |
+| FR-ENH-408 | C2PA manifest reading MUST bound JUMBF box nesting, CBOR nesting depth and manifest size (default 16 MiB), and MUST report malformed manifests as invalid results, never as exceptions escaping the API. | P0 | M6 | F |
+| FR-ENH-409 | The render cache MUST bound memory (default 256 MiB, LRU eviction) and include the PowerSharp version, font-set identity and render options in its key. | P1 | M3 | U |
+
+## 9. Non-functional requirements
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| NFR-ENH-001 | `Diff` of two 50-slide decks MUST finish in under 150 ms after warm-up, excluding rendering. | P1 | M3 | B |
+| NFR-ENH-002 | `Bind` of a 20-slide template with 500 tokens MUST finish in under 50 ms excluding layout services. | P1 | M2 | B |
+| NFR-ENH-003 | `Inspect` of a 100-slide deck MUST finish in under 200 ms without reading media payloads. | P1 | M3 | B |
+| NFR-ENH-004 | Render-cache lookups MUST add under 1 ms per slide. | P1 | M3 | B |
+| NFR-ENH-005 | `Sanitize` with every category on a 100-slide deck MUST finish in under 500 ms excluding thumbnail regeneration. | P2 | M3 | B |
+| NFR-ENH-006 | Markdown import of a 50-slide document MUST finish in under 100 ms excluding layout services and image decoding. | P2 | M3 | B |
+| NFR-ENH-007 | XLIFF export of a 100-slide deck MUST finish in under 200 ms. | P2 | M4 | B |
+| NFR-ENH-008 | `ScanSecurity` of a 100-slide deck MUST finish in under 300 ms, reading at most the first 64 KiB of each embedded object for signature checks. | P2 | M5 | B |
+
+## 10. Test and acceptance
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| TR-ENH-001 | Diff and merge MUST have a fixture suite of deck pairs/triples covering every change kind and conflict policy. | P1 | M3 | U |
+| TR-ENH-002 | Deck-as-code MUST round-trip the full M1 corpus losslessly. | P2 | M6 | R |
+| TR-ENH-003 | Binding MUST have fixtures for every construct, filter, limit and error. | P1 | M2 | U |
+| TR-ENH-004 | Markdown import MUST pass the CommonMark 0.31.2 spec examples (parser level) and a slide-mapping fixture suite. | P1 | M3 | C |
+| TR-ENH-005 | Inspector and sanitizer MUST have seeded decks containing every hidden-data category and PII pattern. | P1 | M3 | U |
+| TR-ENH-006 | SARIF output MUST validate against the official schema in CI. | P1 | M2 | C |
+| TR-ENH-007 | C2PA output MUST verify with the C2PA reference tooling in CI (external tool). | P1 | M6 | C |
+| TR-ENH-008 | XLIFF output MUST validate against the XLIFF 2.1 schemas. | P1 | M4 | C |
+| TR-ENH-009 | Brand kits MUST have fixtures for every brand rule, derivation from three templates, and verification that applying the suggested operations clears the finding. | P1 | M3 | U |
+| TR-ENH-010 | Security scanning MUST have seeded decks for every PSL4030–PSL4034 case and benign look-alikes that MUST NOT be flagged. | P1 | M5 | U |
+| TR-ENH-011 | Accessibility remediation MUST have fixtures for reading order, table headers, contrast and decorative marking with expected results. | P1 | M3 | U |
+| TR-ENH-012 | The template source generator MUST have generator snapshot tests and a compile-and-run test against a sample template. | P2 | M6 | U |
+| TR-ENH-013 | Operation-log tests MUST cover exact replay, version mismatch, rebase and JSON Lines schema validation. | P1 | M2 | U |
+| TR-ENH-014 | Render-cache tests MUST prove byte-identical hits, invalidation by every input that affects output (content, fonts, options, version) and the memory bound. | P1 | M3 | U |
+| TR-ENH-015 | Every operation and tool of section 12 MUST have tests for valid apply, each error code, dry run and rollback, as TR-AIX-002 requires. | P1 | M2–M6 | U |
+| TR-ENH-016 | Reflow and RTL mirroring MUST have visual fixtures comparing previews with expected renders. | P2 | M4 | V |
+| TR-ENH-017 | Rehearsal estimates MUST have fixtures with known notes length, animation and media durations. | P2 | M6 | U |
+| TR-ENH-018 | Lint rules PSL4001–PSL4044 MUST each have positive and negative fixtures, and their suggested fixes MUST be verified to resolve the finding (TR-AIX-004). | P1 | M3–M6 | U |
+| TR-ENH-019 | Deployment samples MUST run in CI: the Blazor WebAssembly sample in a headless browser and the serverless sample's cold-start measurement. | P1 | M7 | C |
+
+## 11. Feature coverage matrix
+
+| Aspose.Slides type | PowerSharp equivalent | Requirements | Pri | Notes |
+|---|---|---|---|---|
+| — | New capabilities with no inventoried counterpart | FR-ENH-001..342 | P1 | Slide-size scale modes (FR-ENH-120) also satisfy the inventoried `SlideSizeScaleType`, which is mapped in [07](07-document-model.md) |
+
+## 12. AI surface
+
+Operations (envelope and validation per [38](38-ai-agent-interface.md)):
+
+| Operation / tool | Parameters | Errors |
+|---|---|---|
+| `diffDecks` (read-only tool) | `before` handle, `after` handle, `includeVisual` | PSA4010 deck not open |
+| `mergeDecks` | `base`, `ours`, `theirs` handles, `policy` | PSA4011 unresolved conflicts with `Fail` |
+| `bindTemplate` | `data` (JSON), `culture`, limits | PSA4002 limit exceeded, PSA4003 unresolved required path |
+| `importMarkdown` | `markdown`, `template`, `splitOn` | PSA4004 parse failure (with line/column) |
+| `inspectDocument` (read-only tool) | categories | — |
+| `sanitizeDocument` | categories, PII patterns, mask | PSA4005 unknown category |
+| `checkBrandKit` (read-only tool) / `applyBrandKit` | kit JSON or `fromTemplate` | PSA4006 invalid kit |
+| `resizeSlides` | size, mode (`scale`/`fit`/`stretch`/`reflow`) | PSA4007 reflow left shapes unplaced (warning) |
+| `exportXliff` / `importXliff` / `pseudoLocalize` | language, unit granularity, factor | PSA4008 malformed XLIFF |
+| `mirrorForRtl` | target language, keep-unmirrored refs | — |
+| `addProvenance` / `readProvenance` | assertions, credential handle | PSA4009 no credential configured |
+| `scanSecurity` (read-only tool) | categories | — |
+| `fixReadingOrder`, `fixTableHeaders`, `fixContrast`, `fixAltText` | targets or whole deck | — |
+| `exportOperationLog` / `replayOperationLog` | range, allowRebase | PSA4001 version mismatch |
+| `estimateRehearsal` (read-only tool) | words per minute | — |
+| `exportDeckAsCode` (read-only tool) / `importDeckAsCode` | single-file JSON document | PSA4012 deck-as-code document fails schema validation (with JSON Pointer) |
+| `extractBindingSchema` (read-only tool) | template handle | — |
+| `deriveBrandKit` (read-only tool) | template handle | — |
+| `previewReflow` (read-only tool) | size, mode, slides | PSA4007 (warning) as for `resizeSlides` |
+| `checkAccessibility` (read-only tool) | standard (`wcag22`, `en301549`), `format` | — |
+
+Lint rules owned by this chapter:
+
+| Rule | Severity | Checks |
+|---|---|---|
+| PSL4001 | warning | Font family not in the brand kit |
+| PSL4002 | warning | Color outside the palette tolerance |
+| PSL4003 | warning | Required logo missing or outside allowed bounds |
+| PSL4004 | info | Shape position off the spacing grid beyond tolerance |
+| PSL4005 | info | Title position differs from the kit's title rule for its layout |
+| PSL4010 | warning | Pseudo-localized text overflows (translation risk) |
+| PSL4011 | info | Manual line breaks inside localizable sentences |
+| PSL4020 | warning | AI-generated content without disclosure where policy requires it |
+| PSL4030 | error | VBA auto-run entry point present |
+| PSL4031 | error | OLE package contains an executable or script |
+| PSL4032 | warning | External link uses a non-HTTPS scheme |
+| PSL4033 | error | `javascript:`, `vbscript:` or `file:` hyperlink |
+| PSL4034 | warning | Link text domain differs from the target domain |
+| PSL4040 | info | Hidden slide or hidden shape contains content |
+| PSL4041 | info | Content outside the slide area |
+| PSL4042 | warning | Personal information in document properties |
+| PSL4043 | info | Comments present |
+| PSL4044 | warning | PII pattern detected (category and count; values are never echoed) |
+
+FR rows for the AI surface:
+
+| ID | Requirement | Pri | MS | Verify |
+|---|---|---|---|---|
+| FR-ENH-900 | Every operation and tool in this section MUST have a JSON schema, validator and tests per [38](38-ai-agent-interface.md). | P1 | M2–M6 | U |
+| FR-ENH-901 | PII findings and redaction results returned to agents MUST NOT include the matched values, only categories, counts and refs. | P0 | M3 | U |
+| FR-ENH-902 | The MCP server ([39](39-ai-services-mcp.md)) MUST expose `diffDecks`, `inspectDocument`, `sanitizeDocument`, `scanSecurity`, `bindTemplate`, `importMarkdown` and `checkBrandKit` as tools. | P1 | M3–M6 | C |
+| FR-ENH-903 | The AI surface MUST also include the read-only tools `exportDeckAsCode` (single-file variant, FR-ENH-024), `extractBindingSchema`, `deriveBrandKit`, `previewReflow` (vision render of a proposed resize) and `checkAccessibility` (the report of FR-ENH-220), and the operation `importDeckAsCode` (error `PSA4012` when the document fails schema validation). | P1 | M2–M6 | U |
+| FR-ENH-904 | Operations that produce a new deck (`mergeDecks`, `importMarkdown`, `importDeckAsCode`, `bindTemplate` with `asNewDeck`) MUST return a new deck handle and leave their inputs unchanged; operations that change the open deck MUST run in the operations engine's transaction with atomic rollback. | P1 | M2 | U |
+| FR-ENH-905 | Read-only tools MUST be annotated read-only and idempotent; `sanitizeDocument`, `mergeDecks`, `applyBrandKit`, `resizeSlides`, `mirrorForRtl`, `importXliff` and `replayOperationLog` MUST be annotated destructive and support dry run. | P1 | M3 | U |
+| FR-ENH-906 | Report-producing tools (`diffDecks`, `inspectDocument`, `scanSecurity`, `checkBrandKit`, `checkAccessibility`) MUST return compact JSON with refs and MUST offer a SARIF variant through `format: "sarif"`. | P1 | M3 | U |
+| FR-ENH-907 | Every PSA40xx and PSL40xx code MUST have a catalog entry with remediation text (FR-AIX-091). | P1 | M2 | C |
+| FR-ENH-908 | `DeckView` `Full` MUST include a `provenance` summary (manifest present, validation state, AI-generated markers) and, when `DescribeOptions` requests it, an `inspection` summary with counts per hidden-data category. | P2 | M6 | U |
+| FR-ENH-910 | Brand rules PSL4001–PSL4005 MUST run only when a brand kit is supplied in `LintOptions`, report measured values (font family, ΔE2000, offset in points) and suggest `applyBrandKit` scoped to the offending refs. | P1 | M3 | U |
+| FR-ENH-911 | PSL4010 MUST run on a pseudo-localized copy without modifying the deck and report the overflow per shape; PSL4011 MUST flag manual line breaks inside sentences that continue on the next line. | P1 | M4 | U |
+| FR-ENH-912 | Security rules PSL4030–PSL4034 MUST suggest `sanitizeDocument` with the matching category and MUST NOT include script source or payload bytes in messages. | P1 | M5 | U |
+| FR-ENH-913 | Inspector rules PSL4040–PSL4044 MUST be derived from inspection findings and suggest `sanitizeDocument` with the matching category; PSL4044 MUST report category and count only. | P1 | M3 | U |
+| FR-ENH-914 | PSL4020 MUST be off by default and enabled by a disclosure policy in `LintOptions`. | P1 | M6 | U |
+
+## 13. Open questions
+
+1. D-014: PPTX embedding of C2PA manifests (custom part as specified, or wait for a C2PA-defined method). Default: custom part, revisit when C2PA publishes OOXML guidance. Owner decides.
+2. D-015: Deck-as-code file format: JSON as specified, or offer YAML as well (needs an in-house YAML parser). Default: JSON only for 1.0. Owner decides.
+3. D-016: Whether `PowerSharp.Provenance` may depend on `System.Formats.Cbor` (Microsoft, dotnet/runtime). Default: yes, add to the package-scoped allow-list. Owner decides.
