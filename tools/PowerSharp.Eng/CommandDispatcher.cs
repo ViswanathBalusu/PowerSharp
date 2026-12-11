@@ -28,7 +28,7 @@ internal sealed class CommandDispatcher
         return new CommandDispatcher(
         [
             new CheckSourcesCommand(),
-            new NotImplementedCommand("audit-deps", "audit the runtime dependency closure of every library against the allow-list", "T02.02.03"),
+            new AuditDependenciesCommand(),
             new NotImplementedCommand("verify-packages", "check the content of every .nupkg against its package layout", "T02.06.06"),
             new NotImplementedCommand("lint-workflows", "check GitHub workflows for permissions and pinned actions", "T02.03.03"),
             new NotImplementedCommand("compare-packages", "compare two pack runs for byte-identical packages", "T02.06.07"),

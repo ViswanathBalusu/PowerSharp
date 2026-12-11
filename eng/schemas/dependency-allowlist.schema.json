@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/powersharp/powersharp/eng/schemas/dependency-allowlist.schema.json",
+  "title": "PowerSharp dependency allow-list",
+  "description": "Schema of eng/dependency-allowlist.json (spec 02 section 2, FR-PLT-004, FR-PLT-009). tools/PowerSharp.Eng/Dependencies/AllowList.cs enforces these rules in code (the tool carries no JSON-schema library) and additionally rejects duplicate (kind, id) pairs, an unknown 'decision', and an 'allowedIn' list that mixes '*' with names.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "entries"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "description": { "type": "string" },
+    "entries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "scope", "allowedIn", "license", "approval"],
+      "properties": {
+        "id": {
+          "description": "NuGet package ID, or the name of a shared framework (Microsoft.NETCore.App, Microsoft.AspNetCore.App). Unique per kind, compared without regard to case.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$"
+        },
+        "kind": {
+          "enum": ["package", "framework"]
+        },
+        "scope": {
+          "description": "'runtime' entries may be in the runtime closure of a library (spec 02 section 2.1). 'build' entries (spec 02 section 2.2) must never be in a runtime closure (FR-PLT-007); a framework is always 'runtime'.",
+          "enum": ["runtime", "build"]
+        },
+        "allowedIn": {
+          "description": "Names of the PowerSharp projects or packages that may use the entry; a name may contain '*'. [\"*\"] means every library. A project that reaches the dependency through a named project or package passes too (spec 02 section 2.1).",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(\\*|[A-Za-z0-9_*][A-Za-z0-9_.*-]*)$"
+          }
+        },
+        "license": {
+          "description": "The SPDX license expression the package declares in its .nuspec. A change on update fails the audit (FR-PLT-008). Runtime packages must be MIT, Apache-2.0, BSD-2-Clause or BSD-3-Clause (ADR-0009).",
+          "type": "string",
+          "minLength": 1
+        },
+        "approval": {
+          "description": "The ADR or chapter section that approves the entry, relative to docs/spec (FR-PLT-009).",
+          "type": "string",
+          "pattern": "^(adr/[0-9]{4}-[a-z0-9-]+\\.md|[0-9]{2}-[a-z0-9-]+\\.md#[a-z0-9-]+)$"
+        },
+        "decision": {
+          "description": "The owner decision of docs/decisions.md the entry waits for. While it is pending, loading the allow-list prints a warning.",
+          "type": "string",
+          "pattern": "^D-[0-9]{3}$"
+        },
+        "licenseException": {
+          "description": "A reviewed exception for a package that declares only a license URL or a license file (FR-PLT-008).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reviewer", "date"],
+          "properties": {
+            "reviewer": { "type": "string", "minLength": 1 },
+            "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+            "reason": { "type": "string" }
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "if": {
+        "properties": { "kind": { "const": "framework" } },
+        "required": ["kind"]
+      },
+      "then": {
+        "properties": { "scope": { "const": "runtime" } }
+      }
+    }
+  }
+}

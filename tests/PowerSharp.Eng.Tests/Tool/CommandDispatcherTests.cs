@@ -48,7 +48,6 @@ public sealed class CommandDispatcherTests
     }
 
     [TestMethod]
-    [DataRow("audit-deps", "T02.02.03")]
     [DataRow("verify-packages", "T02.06.06")]
     [DataRow("lint-workflows", "T02.03.03")]
     [DataRow("compare-packages", "T02.06.07")]

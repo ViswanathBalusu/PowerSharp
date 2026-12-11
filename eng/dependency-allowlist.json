@@ -1,0 +1,356 @@
+{
+  "$schema": "./schemas/dependency-allowlist.schema.json",
+  "version": 1,
+  "description": "Reviewed allow-list of the packages and shared frameworks PowerSharp may depend on (spec 02 section 2, FR-PLT-004). 'powersharp-eng audit-deps' checks the runtime closure of every library and application against it. Adding an entry needs an ADR or chapter section that approves it ('approval', FR-PLT-009); 'decision' names the owner decision (docs/decisions.md) an entry still waits for.",
+  "entries": [
+    {
+      "id": "Microsoft.NETCore.App",
+      "kind": "framework",
+      "scope": "runtime",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "notes": "The .NET 10 shared framework (inbox)."
+    },
+    {
+      "id": "Microsoft.AspNetCore.App",
+      "kind": "framework",
+      "scope": "runtime",
+      "allowedIn": ["PowerSharp.Mcp", "PowerSharp.Mcp.Tool", "PowerSharp.Agents.AgUi", "PowerSharp.Agents.A2A", "PowerSharp.AgentServer"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "decision": "D-108",
+      "notes": "Streamable HTTP transport of the MCP server; the in-house AG-UI and A2A endpoints (extension to the two adapter packages is D-108); the agent server application."
+    },
+
+    {
+      "id": "System.Security.Cryptography.Xml",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "notes": "XML digital signatures for OPC (spec 32)."
+    },
+    {
+      "id": "System.Security.Cryptography.Pkcs",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "notes": "CMS/PKCS#7 for VBA and PDF signatures."
+    },
+    {
+      "id": "System.Formats.Asn1",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "notes": "Dependency of System.Security.Cryptography.Pkcs; the shared framework carries the same API (spec 02 section 2.1 lists System.Formats.Asn1 as inbox)."
+    },
+    {
+      "id": "System.IO.Hashing",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "notes": "CRC-32 and XxHash."
+    },
+    {
+      "id": "System.Numerics.Tensors",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "notes": "TensorPrimitives SIMD kernels."
+    },
+
+    {
+      "id": "Microsoft.Extensions.AI.Abstractions",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["PowerSharp.Ai", "PowerSharp.Agents"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "notes": "IChatClient, IEmbeddingGenerator, AIFunction. PowerSharp.Mcp reaches it through PowerSharp.Ai."
+    },
+    {
+      "id": "Microsoft.ML.Tokenizers",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["PowerSharp.Ai.Tokenizers"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "notes": "Exact token counts for budgeting."
+    },
+    {
+      "id": "System.Formats.Cbor",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["PowerSharp.Provenance"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "decision": "D-016",
+      "notes": "CBOR and COSE for C2PA manifests."
+    },
+    {
+      "id": "ModelContextProtocol",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["PowerSharp.Mcp", "PowerSharp.Mcp.Tool"],
+      "license": "Apache-2.0",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "decision": "D-012",
+      "notes": "Official MCP C# SDK 2.x. Its dependency closure is listed below; D-012 may replace it by an in-house implementation."
+    },
+    {
+      "id": "ModelContextProtocol.Core",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["PowerSharp.Mcp", "PowerSharp.Mcp.Tool"],
+      "license": "Apache-2.0",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "decision": "D-012",
+      "notes": "Dependency of ModelContextProtocol."
+    },
+    {
+      "id": "Microsoft.Extensions.Caching.Abstractions",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["PowerSharp.Mcp", "PowerSharp.Mcp.Tool"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "notes": "Dependency of ModelContextProtocol (Microsoft package)."
+    },
+    {
+      "id": "Microsoft.Extensions.Configuration.Abstractions",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["PowerSharp.Mcp", "PowerSharp.Mcp.Tool"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "notes": "Dependency of Microsoft.Extensions.Hosting.Abstractions (through ModelContextProtocol)."
+    },
+    {
+      "id": "Microsoft.Extensions.DependencyInjection.Abstractions",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["PowerSharp.Mcp", "PowerSharp.Mcp.Tool"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "notes": "Dependency of ModelContextProtocol (through Microsoft.Extensions.Hosting.Abstractions)."
+    },
+    {
+      "id": "Microsoft.Extensions.Diagnostics.Abstractions",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["PowerSharp.Mcp", "PowerSharp.Mcp.Tool"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "notes": "Dependency of Microsoft.Extensions.Hosting.Abstractions (through ModelContextProtocol)."
+    },
+    {
+      "id": "Microsoft.Extensions.FileProviders.Abstractions",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["PowerSharp.Mcp", "PowerSharp.Mcp.Tool"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "notes": "Dependency of Microsoft.Extensions.Hosting.Abstractions (through ModelContextProtocol)."
+    },
+    {
+      "id": "Microsoft.Extensions.Hosting.Abstractions",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["PowerSharp.Mcp", "PowerSharp.Mcp.Tool"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "notes": "Dependency of ModelContextProtocol (Microsoft package)."
+    },
+    {
+      "id": "Microsoft.Extensions.Logging.Abstractions",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["PowerSharp.Mcp", "PowerSharp.Mcp.Tool"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "notes": "Dependency of ModelContextProtocol.Core (Microsoft package)."
+    },
+    {
+      "id": "Microsoft.Extensions.Options",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["PowerSharp.Mcp", "PowerSharp.Mcp.Tool"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "notes": "Dependency of Microsoft.Extensions.Diagnostics.Abstractions (through ModelContextProtocol)."
+    },
+    {
+      "id": "Microsoft.Extensions.Primitives",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["PowerSharp.Mcp", "PowerSharp.Mcp.Tool"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "notes": "Dependency of several Microsoft.Extensions.* packages (through ModelContextProtocol)."
+    },
+
+    {
+      "id": "Microsoft.CodeAnalysis.CSharp",
+      "kind": "package",
+      "scope": "build",
+      "allowedIn": ["PowerSharp.Generators", "PowerSharp.Migration.Analyzers"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "notes": "Build-time analyzer reference of the source generator and the analyzers (PrivateAssets=all); never a runtime dependency (spec 02 section 2.1, section 2.2)."
+    },
+    {
+      "id": "Microsoft.CodeAnalysis.PublicApiAnalyzers",
+      "kind": "package",
+      "scope": "build",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#22-build-time-and-test-time-dependencies",
+      "notes": "Public API baselines."
+    },
+    {
+      "id": "Microsoft.CodeAnalysis.BannedApiAnalyzers",
+      "kind": "package",
+      "scope": "build",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#22-build-time-and-test-time-dependencies",
+      "notes": "Banned-API enforcement (spec 01 FR-ARC-080)."
+    },
+    {
+      "id": "Microsoft.SourceLink.GitHub",
+      "kind": "package",
+      "scope": "build",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#22-build-time-and-test-time-dependencies",
+      "notes": "SourceLink."
+    },
+    {
+      "id": "Microsoft.Sbom.Targets",
+      "kind": "package",
+      "scope": "build",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#22-build-time-and-test-time-dependencies",
+      "notes": "SBOM generation."
+    },
+    {
+      "id": "Microsoft.DotNet.ApiCompat.Task",
+      "kind": "package",
+      "scope": "build",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#22-build-time-and-test-time-dependencies",
+      "notes": "Breaking-change checks and package validation."
+    },
+    {
+      "id": "Microsoft.NET.ILLink.Tasks",
+      "kind": "package",
+      "scope": "build",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#5-build-configuration",
+      "notes": "Added implicitly by the .NET SDK to projects that set IsTrimmable or IsAotCompatible (trim and AOT analysis, FR-PLT-026); private to the project."
+    },
+    {
+      "id": "MSTest.Sdk",
+      "kind": "package",
+      "scope": "build",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "adr/0004-test-and-benchmark-tooling.md",
+      "notes": "Test projects (pinned in global.json)."
+    },
+    {
+      "id": "Microsoft.Testing.Platform",
+      "kind": "package",
+      "scope": "build",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "adr/0004-test-and-benchmark-tooling.md",
+      "notes": "Test runner; MSTest.Sdk injects it into test projects."
+    },
+    {
+      "id": "Microsoft.Testing.Extensions.CodeCoverage",
+      "kind": "package",
+      "scope": "build",
+      "allowedIn": ["*"],
+      "license": "LicenseRef-Microsoft-Software-License-Terms",
+      "approval": "adr/0004-test-and-benchmark-tooling.md",
+      "notes": "Code coverage in tests. The nuspec declares a license file (Microsoft software license terms), not an SPDX expression; build-time only and never shipped, so FR-PLT-008 does not apply."
+    },
+    {
+      "id": "Microsoft.Testing.Extensions.TrxReport",
+      "kind": "package",
+      "scope": "build",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "adr/0004-test-and-benchmark-tooling.md",
+      "notes": "TRX test reports."
+    },
+    {
+      "id": "Microsoft.Testing.Extensions.CrashDump",
+      "kind": "package",
+      "scope": "build",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "adr/0004-test-and-benchmark-tooling.md",
+      "notes": "Crash dumps in tests."
+    },
+    {
+      "id": "Microsoft.Testing.Extensions.HangDump",
+      "kind": "package",
+      "scope": "build",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "adr/0004-test-and-benchmark-tooling.md",
+      "notes": "Hang dumps in tests."
+    },
+    {
+      "id": "Microsoft.CodeAnalysis.Analyzer.Testing",
+      "kind": "package",
+      "scope": "build",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#22-build-time-and-test-time-dependencies",
+      "notes": "Roslyn analyzer testing (PowerSharp analyzers and PowerSharp.Generators tests)."
+    },
+    {
+      "id": "Microsoft.CodeAnalysis.CSharp.Analyzer.Testing",
+      "kind": "package",
+      "scope": "build",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#22-build-time-and-test-time-dependencies",
+      "notes": "Roslyn analyzer testing."
+    },
+    {
+      "id": "Microsoft.CodeAnalysis.CSharp.CodeFix.Testing",
+      "kind": "package",
+      "scope": "build",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#22-build-time-and-test-time-dependencies",
+      "notes": "Roslyn code-fix testing."
+    },
+    {
+      "id": "Microsoft.CodeAnalysis.CSharp.SourceGenerators.Testing",
+      "kind": "package",
+      "scope": "build",
+      "allowedIn": ["*"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#22-build-time-and-test-time-dependencies",
+      "notes": "Source-generator testing."
+    }
+  ]
+}
