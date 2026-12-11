@@ -1185,7 +1185,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.06.06 — ODTTF helper and decoded formats as sources
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T12.06.01, T12.06.02, T12.06.04
 - Spec: FR-LYT-029, FR-LYT-357, SR-LYT-015

@@ -95,7 +95,7 @@ public enum ColorGlyphFormats
 /// is skipped with PS1201 (chapter 12 section 6.1.1). Type 1, BDF, PCF and Mac resource-fork fonts are skipped with PS1201
 /// (FR-LYT-028); WOFF 1.0 data is inflated to the sfnt font it holds (FR-LYT-350); WOFF that is damaged or exceeds <c>Font.MaxDecompressedSize</c> is skipped with PS1201. WOFF 2.0 data is decoded to the sfnt font or
 /// collection it holds (FR-LYT-352); WOFF 2.0 that is damaged or exceeds <c>Font.MaxDecompressedSize</c> is skipped with PS1201. Embedded OpenType (EOT) is
-/// decoded to the sfnt it holds (FR-LYT-354); EOT that is damaged, of an unknown version or compressed with MicroType Express is skipped with PS1201.
+/// decoded to the sfnt it holds (FR-LYT-354); EOT that is damaged or of an unknown version, or that is compressed with an unsupported version of MicroType Express (FR-LYT-355), is skipped with PS1201.
 /// </para>
 /// <para>
 /// The hinting and device tables (<c>gasp</c>, <c>hdmx</c>, <c>VDMX</c>, <c>cvt </c>, <c>fpgm</c>, <c>prep</c>, <c>DSIG</c>,

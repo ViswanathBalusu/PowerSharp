@@ -475,3 +475,21 @@ static PowerSharp.Text.Shaping.LanguageSystemTag.operator !=(PowerSharp.Text.Sha
 PowerSharp.Text.Embedding.MtxDecoder
 static PowerSharp.Text.Embedding.MtxDecoder.Decode(System.ReadOnlySpan<byte> mtx) -> byte[]!
 static PowerSharp.Text.Embedding.MtxDecoder.Decode(System.ReadOnlySpan<byte> mtx, PowerSharp.Primitives.Diagnostics.IDiagnosticsSink? diagnostics) -> byte[]!
+PowerSharp.Text.Embedding.OdttfObfuscation
+PowerSharp.Text.Fonts.FontDataFormat
+PowerSharp.Text.Fonts.FontDataFormat.Collection = 3 -> PowerSharp.Text.Fonts.FontDataFormat
+PowerSharp.Text.Fonts.FontDataFormat.Eot = 6 -> PowerSharp.Text.Fonts.FontDataFormat
+PowerSharp.Text.Fonts.FontDataFormat.Obfuscated = 7 -> PowerSharp.Text.Fonts.FontDataFormat
+PowerSharp.Text.Fonts.FontDataFormat.OpenTypeCff = 2 -> PowerSharp.Text.Fonts.FontDataFormat
+PowerSharp.Text.Fonts.FontDataFormat.TrueType = 1 -> PowerSharp.Text.Fonts.FontDataFormat
+PowerSharp.Text.Fonts.FontDataFormat.Unknown = 0 -> PowerSharp.Text.Fonts.FontDataFormat
+PowerSharp.Text.Fonts.FontDataFormat.Woff = 4 -> PowerSharp.Text.Fonts.FontDataFormat
+PowerSharp.Text.Fonts.FontDataFormat.Woff2 = 5 -> PowerSharp.Text.Fonts.FontDataFormat
+PowerSharp.Text.Fonts.FontFormatSniffer
+const PowerSharp.Text.Embedding.OdttfObfuscation.ObfuscatedLength = 32 -> int
+const PowerSharp.Text.Fonts.FontFormatSniffer.ObfuscatedContentType = "application/vnd.openxmlformats-officedocument.obfuscatedFont" -> string!
+static PowerSharp.Text.Embedding.OdttfObfuscation.Apply(System.Span<byte> fontData, System.Guid key) -> void
+static PowerSharp.Text.Embedding.OdttfObfuscation.TryGetKey(System.ReadOnlySpan<char> partName, out System.Guid key) -> bool
+static PowerSharp.Text.Fonts.FontFormatSniffer.Detect(System.ReadOnlySpan<byte> data) -> PowerSharp.Text.Fonts.FontDataFormat
+static PowerSharp.Text.Fonts.FontFormatSniffer.Detect(System.ReadOnlySpan<byte> data, string? contentType, string? partName) -> PowerSharp.Text.Fonts.FontDataFormat
+static PowerSharp.Text.Fonts.FontFormatSniffer.IsObfuscatedContentType(string? contentType) -> bool
