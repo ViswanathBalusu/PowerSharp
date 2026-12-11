@@ -85,7 +85,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.01.05 — Header and C harness skeleton
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T26.01.04
 - Spec: FR-NAT-021, TR-NAT-001, TR-NAT-002

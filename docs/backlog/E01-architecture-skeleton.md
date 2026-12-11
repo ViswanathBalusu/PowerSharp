@@ -226,7 +226,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.05.01 — PreservedContent types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T01.04.01
 - Spec: FR-ARC-020
@@ -269,7 +269,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.06.01 — EffectiveValue and resolution chains
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T01.04.03
 - Spec: FR-ARC-030
