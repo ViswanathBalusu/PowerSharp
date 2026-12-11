@@ -1,1 +1,412 @@
 #nullable enable
+PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate
+PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.Format(System.Collections.Immutable.ImmutableArray<System.Collections.Generic.KeyValuePair<string!, string!>> arguments) -> string!
+PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.Format(System.ReadOnlySpan<System.Collections.Generic.KeyValuePair<string!, string!>> arguments) -> string!
+PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.PlaceholderNames.get -> System.Collections.Immutable.ImmutableArray<string!>
+PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.Template.get -> string!
+PowerSharp.Primitives.Diagnostics.CorruptDocumentException
+PowerSharp.Primitives.Diagnostics.CorruptDocumentException.CorruptDocumentException(string! reason, string? partName = null, long? offset = null, System.Exception? innerException = null) -> void
+PowerSharp.Primitives.Diagnostics.CorruptDocumentException.Offset.get -> long?
+PowerSharp.Primitives.Diagnostics.CorruptDocumentException.PartName.get -> string?
+PowerSharp.Primitives.Diagnostics.CorruptDocumentException.Reason.get -> string!
+PowerSharp.Primitives.Diagnostics.Diagnostic
+PowerSharp.Primitives.Diagnostics.Diagnostic.<Clone>$() -> PowerSharp.Primitives.Diagnostics.Diagnostic!
+PowerSharp.Primitives.Diagnostics.Diagnostic.Arguments.get -> System.Collections.Immutable.ImmutableArray<System.Collections.Generic.KeyValuePair<string!, string!>>
+PowerSharp.Primitives.Diagnostics.Diagnostic.Arguments.init -> void
+PowerSharp.Primitives.Diagnostics.Diagnostic.Category.get -> PowerSharp.Primitives.Diagnostics.DiagnosticCategory
+PowerSharp.Primitives.Diagnostics.Diagnostic.Category.init -> void
+PowerSharp.Primitives.Diagnostics.Diagnostic.Code.get -> PowerSharp.Primitives.Diagnostics.DiagnosticCode
+PowerSharp.Primitives.Diagnostics.Diagnostic.Code.init -> void
+PowerSharp.Primitives.Diagnostics.Diagnostic.Diagnostic() -> void
+PowerSharp.Primitives.Diagnostics.Diagnostic.ElementRef.get -> string?
+PowerSharp.Primitives.Diagnostics.Diagnostic.ElementRef.init -> void
+PowerSharp.Primitives.Diagnostics.Diagnostic.Equals(PowerSharp.Primitives.Diagnostics.Diagnostic? other) -> bool
+PowerSharp.Primitives.Diagnostics.Diagnostic.Location.get -> PowerSharp.Primitives.Diagnostics.DiagnosticLocation?
+PowerSharp.Primitives.Diagnostics.Diagnostic.Location.init -> void
+PowerSharp.Primitives.Diagnostics.Diagnostic.Message.get -> string!
+PowerSharp.Primitives.Diagnostics.Diagnostic.Message.init -> void
+PowerSharp.Primitives.Diagnostics.Diagnostic.Occurrences.get -> int
+PowerSharp.Primitives.Diagnostics.Diagnostic.Occurrences.init -> void
+PowerSharp.Primitives.Diagnostics.Diagnostic.Severity.get -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
+PowerSharp.Primitives.Diagnostics.Diagnostic.Severity.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticAction
+PowerSharp.Primitives.Diagnostics.DiagnosticAction.Abort = 1 -> PowerSharp.Primitives.Diagnostics.DiagnosticAction
+PowerSharp.Primitives.Diagnostics.DiagnosticAction.Continue = 0 -> PowerSharp.Primitives.Diagnostics.DiagnosticAction
+PowerSharp.Primitives.Diagnostics.DiagnosticCategory
+PowerSharp.Primitives.Diagnostics.DiagnosticCategory.Compatibility = 4 -> PowerSharp.Primitives.Diagnostics.DiagnosticCategory
+PowerSharp.Primitives.Diagnostics.DiagnosticCategory.DataLoss = 1 -> PowerSharp.Primitives.Diagnostics.DiagnosticCategory
+PowerSharp.Primitives.Diagnostics.DiagnosticCategory.KnownIssue = 7 -> PowerSharp.Primitives.Diagnostics.DiagnosticCategory
+PowerSharp.Primitives.Diagnostics.DiagnosticCategory.Limits = 9 -> PowerSharp.Primitives.Diagnostics.DiagnosticCategory
+PowerSharp.Primitives.Diagnostics.DiagnosticCategory.MajorFormattingLoss = 2 -> PowerSharp.Primitives.Diagnostics.DiagnosticCategory
+PowerSharp.Primitives.Diagnostics.DiagnosticCategory.MinorFormattingLoss = 3 -> PowerSharp.Primitives.Diagnostics.DiagnosticCategory
+PowerSharp.Primitives.Diagnostics.DiagnosticCategory.NotImplemented = 6 -> PowerSharp.Primitives.Diagnostics.DiagnosticCategory
+PowerSharp.Primitives.Diagnostics.DiagnosticCategory.Obsolete = 11 -> PowerSharp.Primitives.Diagnostics.DiagnosticCategory
+PowerSharp.Primitives.Diagnostics.DiagnosticCategory.Performance = 12 -> PowerSharp.Primitives.Diagnostics.DiagnosticCategory
+PowerSharp.Primitives.Diagnostics.DiagnosticCategory.Security = 8 -> PowerSharp.Primitives.Diagnostics.DiagnosticCategory
+PowerSharp.Primitives.Diagnostics.DiagnosticCategory.Signature = 10 -> PowerSharp.Primitives.Diagnostics.DiagnosticCategory
+PowerSharp.Primitives.Diagnostics.DiagnosticCategory.SourceCorruption = 0 -> PowerSharp.Primitives.Diagnostics.DiagnosticCategory
+PowerSharp.Primitives.Diagnostics.DiagnosticCategory.UnexpectedContent = 5 -> PowerSharp.Primitives.Diagnostics.DiagnosticCategory
+PowerSharp.Primitives.Diagnostics.DiagnosticCode
+PowerSharp.Primitives.Diagnostics.DiagnosticCode.Block.get -> int
+PowerSharp.Primitives.Diagnostics.DiagnosticCode.CompareTo(PowerSharp.Primitives.Diagnostics.DiagnosticCode other) -> int
+PowerSharp.Primitives.Diagnostics.DiagnosticCode.DiagnosticCode() -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticCode.Equals(PowerSharp.Primitives.Diagnostics.DiagnosticCode other) -> bool
+PowerSharp.Primitives.Diagnostics.DiagnosticCode.IsDefault.get -> bool
+PowerSharp.Primitives.Diagnostics.DiagnosticCode.Kind.get -> PowerSharp.Primitives.Diagnostics.DiagnosticCodeKind
+PowerSharp.Primitives.Diagnostics.DiagnosticCode.Number.get -> int
+PowerSharp.Primitives.Diagnostics.DiagnosticCode.Value.get -> string!
+PowerSharp.Primitives.Diagnostics.DiagnosticCodeKind
+PowerSharp.Primitives.Diagnostics.DiagnosticCodeKind.Diagnostic = 0 -> PowerSharp.Primitives.Diagnostics.DiagnosticCodeKind
+PowerSharp.Primitives.Diagnostics.DiagnosticCodeKind.LintRule = 2 -> PowerSharp.Primitives.Diagnostics.DiagnosticCodeKind
+PowerSharp.Primitives.Diagnostics.DiagnosticCodeKind.OperationError = 1 -> PowerSharp.Primitives.Diagnostics.DiagnosticCodeKind
+PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor
+PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.<Clone>$() -> PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor!
+PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.Category.get -> PowerSharp.Primitives.Diagnostics.DiagnosticCategory
+PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.Category.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.Code.get -> PowerSharp.Primitives.Diagnostics.DiagnosticCode
+PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.Code.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.Deconstruct(out PowerSharp.Primitives.Diagnostics.DiagnosticCode Code, out string! Name, out PowerSharp.Primitives.Diagnostics.DiagnosticSeverity DefaultSeverity, out PowerSharp.Primitives.Diagnostics.DiagnosticCategory Category, out PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate! MessageTemplate, out string! HelpAnchor) -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.DefaultSeverity.get -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
+PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.DefaultSeverity.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.DiagnosticDescriptor(PowerSharp.Primitives.Diagnostics.DiagnosticCode Code, string! Name, PowerSharp.Primitives.Diagnostics.DiagnosticSeverity DefaultSeverity, PowerSharp.Primitives.Diagnostics.DiagnosticCategory Category, PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate! MessageTemplate, string! HelpAnchor) -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.Equals(PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor? other) -> bool
+PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.HelpAnchor.get -> string!
+PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.HelpAnchor.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.MessageTemplate.get -> PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate!
+PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.MessageTemplate.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.Name.get -> string!
+PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.Name.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.<Clone>$() -> PowerSharp.Primitives.Diagnostics.DiagnosticLocation!
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.ByteOffset.get -> long?
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.ByteOffset.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.Column.get -> int?
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.Column.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.Deconstruct(out string? PartName, out long? ByteOffset, out int? Line, out int? Column, out string? XmlPath, out string? RecordPath, out int? SlideIndex, out int? PageIndex) -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.DiagnosticLocation(string? PartName = null, long? ByteOffset = null, int? Line = null, int? Column = null, string? XmlPath = null, string? RecordPath = null, int? SlideIndex = null, int? PageIndex = null) -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.Equals(PowerSharp.Primitives.Diagnostics.DiagnosticLocation? other) -> bool
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.Line.get -> int?
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.Line.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.PageIndex.get -> int?
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.PageIndex.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.PartName.get -> string?
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.PartName.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.RecordPath.get -> string?
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.RecordPath.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.SlideIndex.get -> int?
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.SlideIndex.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.XmlPath.get -> string?
+PowerSharp.Primitives.Diagnostics.DiagnosticLocation.XmlPath.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
+PowerSharp.Primitives.Diagnostics.DiagnosticSeverity.Error = 3 -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
+PowerSharp.Primitives.Diagnostics.DiagnosticSeverity.Info = 1 -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
+PowerSharp.Primitives.Diagnostics.DiagnosticSeverity.Warning = 2 -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
+PowerSharp.Primitives.Diagnostics.EncryptedDocumentException
+PowerSharp.Primitives.Diagnostics.EncryptedDocumentException.EncryptedDocumentException(string! message) -> void
+PowerSharp.Primitives.Diagnostics.EncryptedDocumentException.EncryptedDocumentException(string! message, System.Exception? innerException) -> void
+PowerSharp.Primitives.Diagnostics.FeatureNotSupportedException
+PowerSharp.Primitives.Diagnostics.FeatureNotSupportedException.FeatureNotSupportedException(string! message) -> void
+PowerSharp.Primitives.Diagnostics.FeatureNotSupportedException.FeatureNotSupportedException(string! message, System.Exception? innerException) -> void
+PowerSharp.Primitives.Diagnostics.IDiagnosticsSink
+PowerSharp.Primitives.Diagnostics.IDiagnosticsSink.IsEnabled(PowerSharp.Primitives.Diagnostics.DiagnosticSeverity severity) -> bool
+PowerSharp.Primitives.Diagnostics.IDiagnosticsSink.Report(PowerSharp.Primitives.Diagnostics.Diagnostic! diagnostic) -> PowerSharp.Primitives.Diagnostics.DiagnosticAction
+PowerSharp.Primitives.Diagnostics.InvalidPasswordException
+PowerSharp.Primitives.Diagnostics.InvalidPasswordException.InvalidPasswordException(string! message) -> void
+PowerSharp.Primitives.Diagnostics.InvalidPasswordException.InvalidPasswordException(string! message, System.Exception? innerException) -> void
+PowerSharp.Primitives.Diagnostics.MessageText
+PowerSharp.Primitives.Diagnostics.PowerSharpException
+PowerSharp.Primitives.Diagnostics.PowerSharpException.PowerSharpException(string! message) -> void
+PowerSharp.Primitives.Diagnostics.PowerSharpException.PowerSharpException(string! message, System.Exception? innerException) -> void
+PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry
+PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.InstrumentNames
+PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.SpanNames
+PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.TagNames
+PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException
+PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException.ConfiguredValue.get -> long
+PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException.LimitName.get -> string!
+PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException.ObservedValue.get -> long
+PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException.ResourceLimitExceededException(string! limitName, long configuredValue, long observedValue, System.Exception? innerException = null) -> void
+PowerSharp.Primitives.Diagnostics.UnsupportedFormatException
+PowerSharp.Primitives.Diagnostics.UnsupportedFormatException.UnsupportedFormatException(string! message) -> void
+PowerSharp.Primitives.Diagnostics.UnsupportedFormatException.UnsupportedFormatException(string! message, System.Exception? innerException) -> void
+PowerSharp.Primitives.Geometry.DeterministicMath
+PowerSharp.Primitives.Geometry.PointF
+PowerSharp.Primitives.Geometry.PointF.Deconstruct(out float X, out float Y) -> void
+PowerSharp.Primitives.Geometry.PointF.Equals(PowerSharp.Primitives.Geometry.PointF other) -> bool
+PowerSharp.Primitives.Geometry.PointF.IsFinite.get -> bool
+PowerSharp.Primitives.Geometry.PointF.Offset(float dx, float dy) -> PowerSharp.Primitives.Geometry.PointF
+PowerSharp.Primitives.Geometry.PointF.PointF() -> void
+PowerSharp.Primitives.Geometry.PointF.PointF(float X, float Y) -> void
+PowerSharp.Primitives.Geometry.PointF.ToVector2() -> System.Numerics.Vector2
+PowerSharp.Primitives.Geometry.PointF.X.get -> float
+PowerSharp.Primitives.Geometry.PointF.X.init -> void
+PowerSharp.Primitives.Geometry.PointF.Y.get -> float
+PowerSharp.Primitives.Geometry.PointF.Y.init -> void
+PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Primitives.Geometry.RectangleF.Bottom.get -> float
+PowerSharp.Primitives.Geometry.RectangleF.Center.get -> PowerSharp.Primitives.Geometry.PointF
+PowerSharp.Primitives.Geometry.RectangleF.Contains(PowerSharp.Primitives.Geometry.PointF point) -> bool
+PowerSharp.Primitives.Geometry.RectangleF.Contains(PowerSharp.Primitives.Geometry.RectangleF other) -> bool
+PowerSharp.Primitives.Geometry.RectangleF.Deconstruct(out float X, out float Y, out float Width, out float Height) -> void
+PowerSharp.Primitives.Geometry.RectangleF.Deflate(float horizontal, float vertical) -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Primitives.Geometry.RectangleF.Deflate(float left, float top, float right, float bottom) -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Primitives.Geometry.RectangleF.Equals(PowerSharp.Primitives.Geometry.RectangleF other) -> bool
+PowerSharp.Primitives.Geometry.RectangleF.Height.get -> float
+PowerSharp.Primitives.Geometry.RectangleF.Height.init -> void
+PowerSharp.Primitives.Geometry.RectangleF.Inflate(float horizontal, float vertical) -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Primitives.Geometry.RectangleF.Inflate(float left, float top, float right, float bottom) -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Primitives.Geometry.RectangleF.IntersectsWith(PowerSharp.Primitives.Geometry.RectangleF other) -> bool
+PowerSharp.Primitives.Geometry.RectangleF.IsEmpty.get -> bool
+PowerSharp.Primitives.Geometry.RectangleF.IsFinite.get -> bool
+PowerSharp.Primitives.Geometry.RectangleF.Left.get -> float
+PowerSharp.Primitives.Geometry.RectangleF.Location.get -> PowerSharp.Primitives.Geometry.PointF
+PowerSharp.Primitives.Geometry.RectangleF.Normalize() -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Primitives.Geometry.RectangleF.Offset(float dx, float dy) -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Primitives.Geometry.RectangleF.RectangleF() -> void
+PowerSharp.Primitives.Geometry.RectangleF.RectangleF(PowerSharp.Primitives.Geometry.PointF location, PowerSharp.Primitives.Geometry.SizeF size) -> void
+PowerSharp.Primitives.Geometry.RectangleF.RectangleF(float X, float Y, float Width, float Height) -> void
+PowerSharp.Primitives.Geometry.RectangleF.Right.get -> float
+PowerSharp.Primitives.Geometry.RectangleF.Size.get -> PowerSharp.Primitives.Geometry.SizeF
+PowerSharp.Primitives.Geometry.RectangleF.Top.get -> float
+PowerSharp.Primitives.Geometry.RectangleF.Width.get -> float
+PowerSharp.Primitives.Geometry.RectangleF.Width.init -> void
+PowerSharp.Primitives.Geometry.RectangleF.X.get -> float
+PowerSharp.Primitives.Geometry.RectangleF.X.init -> void
+PowerSharp.Primitives.Geometry.RectangleF.Y.get -> float
+PowerSharp.Primitives.Geometry.RectangleF.Y.init -> void
+PowerSharp.Primitives.Geometry.SizeF
+PowerSharp.Primitives.Geometry.SizeF.Deconstruct(out float Width, out float Height) -> void
+PowerSharp.Primitives.Geometry.SizeF.Equals(PowerSharp.Primitives.Geometry.SizeF other) -> bool
+PowerSharp.Primitives.Geometry.SizeF.Height.get -> float
+PowerSharp.Primitives.Geometry.SizeF.Height.init -> void
+PowerSharp.Primitives.Geometry.SizeF.IsEmpty.get -> bool
+PowerSharp.Primitives.Geometry.SizeF.IsFinite.get -> bool
+PowerSharp.Primitives.Geometry.SizeF.SizeF() -> void
+PowerSharp.Primitives.Geometry.SizeF.SizeF(float Width, float Height) -> void
+PowerSharp.Primitives.Geometry.SizeF.ToVector2() -> System.Numerics.Vector2
+PowerSharp.Primitives.Geometry.SizeF.Width.get -> float
+PowerSharp.Primitives.Geometry.SizeF.Width.init -> void
+PowerSharp.Primitives.Geometry.Tolerance
+PowerSharp.Primitives.Length
+PowerSharp.Primitives.Length.Abs() -> PowerSharp.Primitives.Length
+PowerSharp.Primitives.Length.Clamp(PowerSharp.Primitives.Length min, PowerSharp.Primitives.Length max) -> PowerSharp.Primitives.Length
+PowerSharp.Primitives.Length.CompareTo(PowerSharp.Primitives.Length other) -> int
+PowerSharp.Primitives.Length.Emu.get -> long
+PowerSharp.Primitives.Length.Equals(PowerSharp.Primitives.Length other) -> bool
+PowerSharp.Primitives.Length.IsCoordinate.get -> bool
+PowerSharp.Primitives.Length.IsCoordinate32.get -> bool
+PowerSharp.Primitives.Length.Length() -> void
+PowerSharp.Primitives.Length.Length(long emu) -> void
+PowerSharp.Primitives.LengthUnit
+PowerSharp.Primitives.LengthUnit.Centimeter = 3 -> PowerSharp.Primitives.LengthUnit
+PowerSharp.Primitives.LengthUnit.Centipoint = 7 -> PowerSharp.Primitives.LengthUnit
+PowerSharp.Primitives.LengthUnit.Emu = 0 -> PowerSharp.Primitives.LengthUnit
+PowerSharp.Primitives.LengthUnit.HundredthMillimeter = 8 -> PowerSharp.Primitives.LengthUnit
+PowerSharp.Primitives.LengthUnit.Inch = 2 -> PowerSharp.Primitives.LengthUnit
+PowerSharp.Primitives.LengthUnit.MasterUnit = 9 -> PowerSharp.Primitives.LengthUnit
+PowerSharp.Primitives.LengthUnit.Millimeter = 4 -> PowerSharp.Primitives.LengthUnit
+PowerSharp.Primitives.LengthUnit.Pica = 5 -> PowerSharp.Primitives.LengthUnit
+PowerSharp.Primitives.LengthUnit.Pixel = 10 -> PowerSharp.Primitives.LengthUnit
+PowerSharp.Primitives.LengthUnit.Point = 1 -> PowerSharp.Primitives.LengthUnit
+PowerSharp.Primitives.LengthUnit.Twip = 6 -> PowerSharp.Primitives.LengthUnit
+PowerSharp.Primitives.OptionsBase
+PowerSharp.Primitives.OptionsBase.OptionsBase() -> void
+PowerSharp.Primitives.OptionsBase.OptionsBase(PowerSharp.Primitives.OptionsBase! original) -> void
+PowerSharp.Primitives.Rational
+PowerSharp.Primitives.Rational.Deconstruct(out long Numerator, out long Denominator) -> void
+PowerSharp.Primitives.Rational.Denominator.get -> long
+PowerSharp.Primitives.Rational.Denominator.init -> void
+PowerSharp.Primitives.Rational.Equals(PowerSharp.Primitives.Rational other) -> bool
+PowerSharp.Primitives.Rational.Numerator.get -> long
+PowerSharp.Primitives.Rational.Numerator.init -> void
+PowerSharp.Primitives.Rational.Rational() -> void
+PowerSharp.Primitives.Rational.Rational(long Numerator, long Denominator) -> void
+PowerSharp.Primitives.Rational.Reduce() -> PowerSharp.Primitives.Rational
+PowerSharp.Primitives.Rational.ToDouble() -> double
+PowerSharp.Primitives.Rational.ValueEquals(PowerSharp.Primitives.Rational other) -> bool
+abstract PowerSharp.Primitives.OptionsBase.<Clone>$() -> PowerSharp.Primitives.OptionsBase!
+abstract PowerSharp.Primitives.OptionsBase.Validate() -> void
+const PowerSharp.Primitives.Diagnostics.MessageText.Ellipsis = "…" -> string!
+const PowerSharp.Primitives.Diagnostics.MessageText.MaxValueLength = 64 -> int
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.InstrumentNames.BlobSpills = "powersharp.blobs.spills" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.InstrumentNames.BytesRead = "powersharp.io.bytes_read" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.InstrumentNames.BytesWritten = "powersharp.io.bytes_written" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.InstrumentNames.CacheHits = "powersharp.cache.hits" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.InstrumentNames.CacheMisses = "powersharp.cache.misses" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.InstrumentNames.NativeFallbacks = "powersharp.render.native_fallbacks" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.InstrumentNames.OperationDuration = "powersharp.operation.duration" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.InstrumentNames.PagesRendered = "powersharp.render.pages" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.SourceName = "PowerSharp" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.SpanNames.Decryption = "powersharp.decrypt" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.SpanNames.ExportPage = "powersharp.export.page" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.SpanNames.FontResolution = "powersharp.font.resolve" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.SpanNames.Load = "powersharp.load" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.SpanNames.RenderPage = "powersharp.render.page" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.SpanNames.Save = "powersharp.save" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.TagNames.Backend = "powersharp.render.backend" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.TagNames.CacheName = "powersharp.cache.name" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.TagNames.FallbackReason = "powersharp.render.fallback_reason" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.TagNames.FontFamily = "powersharp.font.family" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.TagNames.Format = "powersharp.format" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.TagNames.Operation = "powersharp.operation" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.TagNames.PageCount = "powersharp.page_count" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.TagNames.PageIndex = "powersharp.page_index" -> string!
+const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.TagNames.RequestedKind = "powersharp.render.requested_kind" -> string!
+const PowerSharp.Primitives.Geometry.Tolerance.PagePoints = 0.00024414062 -> float
+const PowerSharp.Primitives.Length.EmuPerCentimeter = 360000 -> long
+const PowerSharp.Primitives.Length.EmuPerCentipoint = 127 -> long
+const PowerSharp.Primitives.Length.EmuPerHundredthMillimeter = 360 -> long
+const PowerSharp.Primitives.Length.EmuPerInch = 914400 -> long
+const PowerSharp.Primitives.Length.EmuPerMasterUnit = 1587.5 -> double
+const PowerSharp.Primitives.Length.EmuPerMillimeter = 36000 -> long
+const PowerSharp.Primitives.Length.EmuPerPica = 152400 -> long
+const PowerSharp.Primitives.Length.EmuPerPixelAt96Dpi = 9525 -> long
+const PowerSharp.Primitives.Length.EmuPerPoint = 12700 -> long
+const PowerSharp.Primitives.Length.EmuPerTwip = 635 -> long
+override PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.ToString() -> string!
+override PowerSharp.Primitives.Diagnostics.Diagnostic.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Diagnostics.Diagnostic.GetHashCode() -> int
+override PowerSharp.Primitives.Diagnostics.Diagnostic.ToString() -> string!
+override PowerSharp.Primitives.Diagnostics.DiagnosticCode.GetHashCode() -> int
+override PowerSharp.Primitives.Diagnostics.DiagnosticCode.ToString() -> string!
+override PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.GetHashCode() -> int
+override PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.ToString() -> string!
+override PowerSharp.Primitives.Diagnostics.DiagnosticLocation.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Diagnostics.DiagnosticLocation.GetHashCode() -> int
+override PowerSharp.Primitives.Diagnostics.DiagnosticLocation.ToString() -> string!
+override PowerSharp.Primitives.Geometry.PointF.GetHashCode() -> int
+override PowerSharp.Primitives.Geometry.PointF.ToString() -> string!
+override PowerSharp.Primitives.Geometry.RectangleF.GetHashCode() -> int
+override PowerSharp.Primitives.Geometry.RectangleF.ToString() -> string!
+override PowerSharp.Primitives.Geometry.SizeF.GetHashCode() -> int
+override PowerSharp.Primitives.Geometry.SizeF.ToString() -> string!
+override PowerSharp.Primitives.Length.GetHashCode() -> int
+override PowerSharp.Primitives.OptionsBase.Equals(object? obj) -> bool
+override PowerSharp.Primitives.OptionsBase.GetHashCode() -> int
+override PowerSharp.Primitives.OptionsBase.ToString() -> string!
+override PowerSharp.Primitives.Rational.GetHashCode() -> int
+static PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.Parse(string! template) -> PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate!
+static PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.TryParse(string? template, out PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate? result) -> bool
+static PowerSharp.Primitives.Diagnostics.Diagnostic.operator !=(PowerSharp.Primitives.Diagnostics.Diagnostic? left, PowerSharp.Primitives.Diagnostics.Diagnostic? right) -> bool
+static PowerSharp.Primitives.Diagnostics.Diagnostic.operator ==(PowerSharp.Primitives.Diagnostics.Diagnostic? left, PowerSharp.Primitives.Diagnostics.Diagnostic? right) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticCode.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> PowerSharp.Primitives.Diagnostics.DiagnosticCode
+static PowerSharp.Primitives.Diagnostics.DiagnosticCode.Parse(string! s, System.IFormatProvider? provider) -> PowerSharp.Primitives.Diagnostics.DiagnosticCode
+static PowerSharp.Primitives.Diagnostics.DiagnosticCode.Parse(string! value) -> PowerSharp.Primitives.Diagnostics.DiagnosticCode
+static PowerSharp.Primitives.Diagnostics.DiagnosticCode.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out PowerSharp.Primitives.Diagnostics.DiagnosticCode result) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticCode.TryParse(System.ReadOnlySpan<char> value, out PowerSharp.Primitives.Diagnostics.DiagnosticCode code) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticCode.TryParse(string? s, System.IFormatProvider? provider, out PowerSharp.Primitives.Diagnostics.DiagnosticCode result) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticCode.operator !=(PowerSharp.Primitives.Diagnostics.DiagnosticCode left, PowerSharp.Primitives.Diagnostics.DiagnosticCode right) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticCode.operator <(PowerSharp.Primitives.Diagnostics.DiagnosticCode left, PowerSharp.Primitives.Diagnostics.DiagnosticCode right) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticCode.operator <=(PowerSharp.Primitives.Diagnostics.DiagnosticCode left, PowerSharp.Primitives.Diagnostics.DiagnosticCode right) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticCode.operator ==(PowerSharp.Primitives.Diagnostics.DiagnosticCode left, PowerSharp.Primitives.Diagnostics.DiagnosticCode right) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticCode.operator >(PowerSharp.Primitives.Diagnostics.DiagnosticCode left, PowerSharp.Primitives.Diagnostics.DiagnosticCode right) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticCode.operator >=(PowerSharp.Primitives.Diagnostics.DiagnosticCode left, PowerSharp.Primitives.Diagnostics.DiagnosticCode right) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.operator !=(PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor? left, PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor? right) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.operator ==(PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor? left, PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor? right) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticLocation.operator !=(PowerSharp.Primitives.Diagnostics.DiagnosticLocation? left, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? right) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticLocation.operator ==(PowerSharp.Primitives.Diagnostics.DiagnosticLocation? left, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? right) -> bool
+static PowerSharp.Primitives.Diagnostics.MessageText.Escape(System.ReadOnlySpan<char> value) -> string!
+static PowerSharp.Primitives.Diagnostics.MessageText.Invariant<T>(T value) -> string!
+static PowerSharp.Primitives.Diagnostics.MessageText.Sanitize(System.ReadOnlySpan<char> value) -> string!
+static PowerSharp.Primitives.Diagnostics.MessageText.Sanitize(string? value) -> string!
+static PowerSharp.Primitives.Diagnostics.MessageText.Truncate(string? value) -> string!
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.ActivitySource.get -> System.Diagnostics.ActivitySource!
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.AddBlobSpills(long count = 1) -> void
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.AddBytesRead(long bytes, string? format = null) -> void
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.AddBytesWritten(long bytes, string? format = null) -> void
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.AddCacheHits(string! cacheName, long count = 1) -> void
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.AddCacheMisses(string! cacheName, long count = 1) -> void
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.AddNativeFallbacks(string! requestedKind, string! reason, long count = 1) -> void
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.AddPagesRendered(long pages, string? backend = null) -> void
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.Meter.get -> System.Diagnostics.Metrics.Meter!
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.RecordFailure(System.Diagnostics.Activity? activity, System.Exception! exception) -> void
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.RecordOperationDuration(string! operation, long timer, string? format = null) -> void
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.SetBackend(System.Diagnostics.Activity? activity, string? backend) -> void
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.SetFormat(System.Diagnostics.Activity? activity, string? format) -> void
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.SetPageCount(System.Diagnostics.Activity? activity, int pageCount) -> void
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.StartDecryption(string? format = null) -> System.Diagnostics.Activity?
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.StartExportPage(string? format, int pageIndex) -> System.Diagnostics.Activity?
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.StartFontResolution(string? family = null) -> System.Diagnostics.Activity?
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.StartLoad(string? format = null) -> System.Diagnostics.Activity?
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.StartOperationTimer() -> long
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.StartRenderPage(int pageIndex, string? backend = null) -> System.Diagnostics.Activity?
+static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.StartSave(string? format = null) -> System.Diagnostics.Activity?
+static PowerSharp.Primitives.Geometry.PointF.FromVector2(System.Numerics.Vector2 vector) -> PowerSharp.Primitives.Geometry.PointF
+static PowerSharp.Primitives.Geometry.PointF.implicit operator PowerSharp.Primitives.Geometry.PointF(System.Numerics.Vector2 vector) -> PowerSharp.Primitives.Geometry.PointF
+static PowerSharp.Primitives.Geometry.PointF.implicit operator System.Numerics.Vector2(PowerSharp.Primitives.Geometry.PointF point) -> System.Numerics.Vector2
+static PowerSharp.Primitives.Geometry.PointF.operator !=(PowerSharp.Primitives.Geometry.PointF left, PowerSharp.Primitives.Geometry.PointF right) -> bool
+static PowerSharp.Primitives.Geometry.PointF.operator ==(PowerSharp.Primitives.Geometry.PointF left, PowerSharp.Primitives.Geometry.PointF right) -> bool
+static PowerSharp.Primitives.Geometry.RectangleF.FromEdges(float left, float top, float right, float bottom) -> PowerSharp.Primitives.Geometry.RectangleF
+static PowerSharp.Primitives.Geometry.RectangleF.Intersect(PowerSharp.Primitives.Geometry.RectangleF a, PowerSharp.Primitives.Geometry.RectangleF b) -> PowerSharp.Primitives.Geometry.RectangleF?
+static PowerSharp.Primitives.Geometry.RectangleF.Union(PowerSharp.Primitives.Geometry.RectangleF a, PowerSharp.Primitives.Geometry.RectangleF b) -> PowerSharp.Primitives.Geometry.RectangleF
+static PowerSharp.Primitives.Geometry.RectangleF.operator !=(PowerSharp.Primitives.Geometry.RectangleF left, PowerSharp.Primitives.Geometry.RectangleF right) -> bool
+static PowerSharp.Primitives.Geometry.RectangleF.operator ==(PowerSharp.Primitives.Geometry.RectangleF left, PowerSharp.Primitives.Geometry.RectangleF right) -> bool
+static PowerSharp.Primitives.Geometry.SizeF.FromVector2(System.Numerics.Vector2 vector) -> PowerSharp.Primitives.Geometry.SizeF
+static PowerSharp.Primitives.Geometry.SizeF.explicit operator PowerSharp.Primitives.Geometry.SizeF(System.Numerics.Vector2 vector) -> PowerSharp.Primitives.Geometry.SizeF
+static PowerSharp.Primitives.Geometry.SizeF.explicit operator System.Numerics.Vector2(PowerSharp.Primitives.Geometry.SizeF size) -> System.Numerics.Vector2
+static PowerSharp.Primitives.Geometry.SizeF.operator !=(PowerSharp.Primitives.Geometry.SizeF left, PowerSharp.Primitives.Geometry.SizeF right) -> bool
+static PowerSharp.Primitives.Geometry.SizeF.operator ==(PowerSharp.Primitives.Geometry.SizeF left, PowerSharp.Primitives.Geometry.SizeF right) -> bool
+static PowerSharp.Primitives.Geometry.Tolerance.NearlyEqual(PowerSharp.Primitives.Geometry.PointF a, PowerSharp.Primitives.Geometry.PointF b) -> bool
+static PowerSharp.Primitives.Geometry.Tolerance.NearlyEqual(PowerSharp.Primitives.Geometry.PointF a, PowerSharp.Primitives.Geometry.PointF b, float epsilon) -> bool
+static PowerSharp.Primitives.Geometry.Tolerance.NearlyEqual(PowerSharp.Primitives.Geometry.RectangleF a, PowerSharp.Primitives.Geometry.RectangleF b) -> bool
+static PowerSharp.Primitives.Geometry.Tolerance.NearlyEqual(PowerSharp.Primitives.Geometry.RectangleF a, PowerSharp.Primitives.Geometry.RectangleF b, float epsilon) -> bool
+static PowerSharp.Primitives.Geometry.Tolerance.NearlyEqual(PowerSharp.Primitives.Geometry.SizeF a, PowerSharp.Primitives.Geometry.SizeF b) -> bool
+static PowerSharp.Primitives.Geometry.Tolerance.NearlyEqual(PowerSharp.Primitives.Geometry.SizeF a, PowerSharp.Primitives.Geometry.SizeF b, float epsilon) -> bool
+static PowerSharp.Primitives.Geometry.Tolerance.NearlyEqual(double a, double b, double epsilon) -> bool
+static PowerSharp.Primitives.Geometry.Tolerance.NearlyEqual(float a, float b, float epsilon = 0.00024414062) -> bool
+static PowerSharp.Primitives.Geometry.Tolerance.UlpDistance(double a, double b) -> ulong
+static PowerSharp.Primitives.Geometry.Tolerance.UlpDistance(float a, float b) -> uint
+static PowerSharp.Primitives.Geometry.Tolerance.WithinUlps(double a, double b, int ulps) -> bool
+static PowerSharp.Primitives.Geometry.Tolerance.WithinUlps(float a, float b, int ulps) -> bool
+static PowerSharp.Primitives.Length.Max(PowerSharp.Primitives.Length a, PowerSharp.Primitives.Length b) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.Min(PowerSharp.Primitives.Length a, PowerSharp.Primitives.Length b) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.operator !=(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length right) -> bool
+static PowerSharp.Primitives.Length.operator *(PowerSharp.Primitives.Length left, long right) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.operator +(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length right) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.operator -(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length right) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.operator -(PowerSharp.Primitives.Length value) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.operator <(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length right) -> bool
+static PowerSharp.Primitives.Length.operator <=(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length right) -> bool
+static PowerSharp.Primitives.Length.operator ==(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length right) -> bool
+static PowerSharp.Primitives.Length.operator >(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length right) -> bool
+static PowerSharp.Primitives.Length.operator >=(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length right) -> bool
+static PowerSharp.Primitives.OptionsBase.RequireAtLeast(long value, long minimum, string! propertyName) -> void
+static PowerSharp.Primitives.OptionsBase.RequireNotNull(object? value, string! propertyName) -> void
+static PowerSharp.Primitives.OptionsBase.ThrowInvalid(string! propertyName, string! message) -> void
+static PowerSharp.Primitives.OptionsBase.operator !=(PowerSharp.Primitives.OptionsBase? left, PowerSharp.Primitives.OptionsBase? right) -> bool
+static PowerSharp.Primitives.OptionsBase.operator ==(PowerSharp.Primitives.OptionsBase? left, PowerSharp.Primitives.OptionsBase? right) -> bool
+static PowerSharp.Primitives.Rational.operator !=(PowerSharp.Primitives.Rational left, PowerSharp.Primitives.Rational right) -> bool
+static PowerSharp.Primitives.Rational.operator ==(PowerSharp.Primitives.Rational left, PowerSharp.Primitives.Rational right) -> bool
+static readonly PowerSharp.Primitives.Length.MaxCoordinate -> PowerSharp.Primitives.Length
+static readonly PowerSharp.Primitives.Length.MinCoordinate -> PowerSharp.Primitives.Length
+static readonly PowerSharp.Primitives.Length.Zero -> PowerSharp.Primitives.Length
+virtual PowerSharp.Primitives.OptionsBase.EqualityContract.get -> System.Type!
+virtual PowerSharp.Primitives.OptionsBase.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+virtual PowerSharp.Primitives.OptionsBase.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~override PowerSharp.Primitives.Diagnostics.DiagnosticCode.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Geometry.PointF.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Geometry.RectangleF.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Geometry.SizeF.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Length.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Length.ToString() -> string
+~override PowerSharp.Primitives.Rational.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Rational.ToString() -> string
+static PowerSharp.Primitives.Geometry.DeterministicMath.Atan(double value) -> double
+static PowerSharp.Primitives.Geometry.DeterministicMath.Atan2(double y, double x) -> double
+static PowerSharp.Primitives.Geometry.DeterministicMath.Cos(double radians) -> double
+static PowerSharp.Primitives.Geometry.DeterministicMath.Sin(double radians) -> double
+static PowerSharp.Primitives.Geometry.DeterministicMath.SinCos(double radians) -> (double Sin, double Cos)
+static PowerSharp.Primitives.Geometry.DeterministicMath.Tan(double radians) -> double
+PowerSharp.Primitives.Values.InvariantFormat
+static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(decimal value, System.Span<byte> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(decimal value, System.Span<char> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(int value, System.Span<byte> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(int value, System.Span<char> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(long value, System.Span<byte> destination, out int written) -> bool
+static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(long value, System.Span<char> destination, out int written) -> bool
+PowerSharp.Primitives.Threading.ParallelismPolicy
+const PowerSharp.Primitives.Threading.ParallelismPolicy.ForceSequentialSwitchName = "PowerSharp.Threading.ForceSequential" -> string!
+static PowerSharp.Primitives.Threading.ParallelismPolicy.EffectiveDegree(int? requested) -> int
+static PowerSharp.Primitives.Threading.ParallelismPolicy.ForEach<T>(System.Collections.Generic.IReadOnlyList<T>! items, int? maxDegree, System.Action<T, int>! action, System.Threading.CancellationToken cancellationToken) -> void
+static PowerSharp.Primitives.Threading.ParallelismPolicy.IsParallelismSupported.get -> bool

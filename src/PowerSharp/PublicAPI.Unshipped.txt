@@ -1,4 +1,21 @@
 #nullable enable
+PowerSharp.CreateOptions
+PowerSharp.CreateOptions.CreateOptions() -> void
+PowerSharp.CreateOptions.Equals(PowerSharp.CreateOptions? other) -> bool
+PowerSharp.CreateOptions.TimeProvider.get -> System.TimeProvider!
+PowerSharp.CreateOptions.TimeProvider.init -> void
+PowerSharp.LoadOptions
+PowerSharp.LoadOptions.Equals(PowerSharp.LoadOptions? other) -> bool
+PowerSharp.LoadOptions.LoadOptions() -> void
+PowerSharp.LoadOptions.TimeProvider.get -> System.TimeProvider!
+PowerSharp.LoadOptions.TimeProvider.init -> void
+PowerSharp.SaveOptions
+PowerSharp.SaveOptions.Equals(PowerSharp.SaveOptions? other) -> bool
+PowerSharp.SaveOptions.SaveOptions() -> void
+PowerSharp.SaveOptions.TimeProvider.get -> System.TimeProvider!
+PowerSharp.SaveOptions.TimeProvider.init -> void
+PowerSharp.SaveOptions.UpdateModifiedTime.get -> bool
+PowerSharp.SaveOptions.UpdateModifiedTime.init -> void
 PowerSharp.Vba.VbaClassModule
 PowerSharp.Vba.VbaControlReference
 PowerSharp.Vba.VbaControlReference.Cookie.get -> uint
@@ -72,11 +89,35 @@ PowerSharp.Vba.VbaReferenceCollection.GetEnumerator() -> System.Collections.Gene
 PowerSharp.Vba.VbaReferenceCollection.Remove(PowerSharp.Vba.VbaReference! reference) -> bool
 PowerSharp.Vba.VbaReferenceCollection.this[int index].get -> PowerSharp.Vba.VbaReference!
 PowerSharp.Vba.VbaRegisteredReference
+PowerSharp.Vba.VbaRegisteredReference.Lcid.get -> uint
 PowerSharp.Vba.VbaRegisteredReference.LibId.get -> string!
 PowerSharp.Vba.VbaRegisteredReference.LibId.set -> void
-PowerSharp.Vba.VbaRegisteredReference.Lcid.get -> uint
 PowerSharp.Vba.VbaRegisteredReference.MajorVersion.get -> uint
 PowerSharp.Vba.VbaRegisteredReference.MinorVersion.get -> uint
 PowerSharp.Vba.VbaStandardModule
+override PowerSharp.CreateOptions.<Clone>$() -> PowerSharp.CreateOptions!
+override PowerSharp.CreateOptions.Equals(object? obj) -> bool
+override PowerSharp.CreateOptions.GetHashCode() -> int
+override PowerSharp.CreateOptions.ToString() -> string!
+override PowerSharp.CreateOptions.Validate() -> void
+override PowerSharp.LoadOptions.<Clone>$() -> PowerSharp.LoadOptions!
+override PowerSharp.LoadOptions.Equals(object? obj) -> bool
+override PowerSharp.LoadOptions.GetHashCode() -> int
+override PowerSharp.LoadOptions.ToString() -> string!
+override PowerSharp.LoadOptions.Validate() -> void
+override PowerSharp.SaveOptions.<Clone>$() -> PowerSharp.SaveOptions!
+override PowerSharp.SaveOptions.Equals(object? obj) -> bool
+override PowerSharp.SaveOptions.GetHashCode() -> int
+override PowerSharp.SaveOptions.ToString() -> string!
+override PowerSharp.SaveOptions.Validate() -> void
 override PowerSharp.Vba.VbaDocumentModule.DocumentModuleCookie.get -> int?
+override sealed PowerSharp.CreateOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.LoadOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.SaveOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.CreateOptions.operator !=(PowerSharp.CreateOptions? left, PowerSharp.CreateOptions? right) -> bool
+static PowerSharp.CreateOptions.operator ==(PowerSharp.CreateOptions? left, PowerSharp.CreateOptions? right) -> bool
+static PowerSharp.LoadOptions.operator !=(PowerSharp.LoadOptions? left, PowerSharp.LoadOptions? right) -> bool
+static PowerSharp.LoadOptions.operator ==(PowerSharp.LoadOptions? left, PowerSharp.LoadOptions? right) -> bool
+static PowerSharp.SaveOptions.operator !=(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
+static PowerSharp.SaveOptions.operator ==(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
 virtual PowerSharp.Vba.VbaModule.DocumentModuleCookie.get -> int?

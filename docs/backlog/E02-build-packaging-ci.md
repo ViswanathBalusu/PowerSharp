@@ -406,7 +406,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.03 — Parallelism policy and no-thread fallback
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-PLT-012, FR-PLT-014

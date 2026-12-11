@@ -36,7 +36,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.01.01 — Diagnostic record, severity, codes, sink interface and seed registry
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T01.01.02, T01.01.03
 - Spec: FR-DIA-001..009, FR-DIA-020, FR-DIA-080..082, SR-DIA-001, SR-DIA-003

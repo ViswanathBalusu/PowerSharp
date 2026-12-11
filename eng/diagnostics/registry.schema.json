@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/powersharp/powersharp/eng/diagnostics/registry.schema.json",
+  "title": "PowerSharp diagnostic code registry",
+  "description": "Schema of eng/diagnostics/registry.json (spec 05 section 3.2 and section 5, FR-DIA-080 to FR-DIA-082, SR-DIA-001 to SR-DIA-003). Rules that a schema cannot state (code and name uniqueness, a code lying in a block of its own chapter, sorted order, placeholder names in message templates) are checked by tests/PowerSharp.Primitives.Tests/Diagnostics/RegistryTests.cs and, from T05.01.06, by the registry tool.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "blocks", "codes"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "blocks": {
+      "description": "Block ownership (FR-DIA-081): the key is the two-digit block NN of a code PSNNxx. Blocks 00 to 41 belong to the chapter with that number; blocks 42 to 99 are overflow blocks that the lead assigns to a named chapter ('chapter' null while unassigned). 'assemblies' lists the assemblies that raise the block's codes; the registry tool generates their DiagnosticDescriptors classes from it (FR-DIA-083).",
+      "type": "object",
+      "propertyNames": { "pattern": "^[0-9]{2}$" },
+      "minProperties": 100,
+      "maxProperties": 100,
+      "additionalProperties": { "$ref": "#/$defs/block" }
+    },
+    "codes": {
+      "description": "Every PS, PSA and PSL code, sorted by code in ordinal order (SR-DIA-002).",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chapter", "assemblies"],
+      "properties": {
+        "chapter": { "type": ["integer", "null"], "minimum": 0, "maximum": 41 },
+        "assemblies": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^PowerSharp(\\.[A-Za-z0-9]+)*$" }
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "name", "kind", "chapter", "message", "remediation", "status", "since", "requirements"],
+      "properties": {
+        "code": {
+          "description": "PS (diagnostic), PSA (operation error) or PSL (lint rule) followed by four digits NNxx; xx is 01 to 99 (FR-DIA-002).",
+          "type": "string",
+          "pattern": "^PS[AL]?[0-9]{2}(0[1-9]|[1-9][0-9])$"
+        },
+        "name": {
+          "description": "PascalCase, unique within the kind; the name of the generated descriptor property.",
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9]*$"
+        },
+        "kind": { "enum": ["diagnostic", "operationError", "lintRule"] },
+        "chapter": {
+          "description": "The owning chapter: the number of the block, or the chapter an overflow block was assigned to.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 41
+        },
+        "severity": { "enum": ["info", "warning", "error"] },
+        "category": {
+          "enum": [
+            "SourceCorruption", "DataLoss", "MajorFormattingLoss", "MinorFormattingLoss", "Compatibility",
+            "UnexpectedContent", "NotImplemented", "KnownIssue", "Security", "Limits", "Signature", "Obsolete",
+            "Performance"
+          ]
+        },
+        "message": {
+          "description": "English message template with {camelCaseName} placeholders; literal braces are doubled (SR-DIA-003).",
+          "type": "string",
+          "minLength": 1
+        },
+        "remediation": {
+          "description": "Remediation text in Markdown. May be empty in the seed; FR-DIA-088 requires text for every active PSA and PSL code by M2.",
+          "type": "string"
+        },
+        "status": { "enum": ["active", "retired"] },
+        "since": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "retiredIn": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "requirements": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^(FR|NFR|IR|SR|RR|TR)-[A-Z]+-[0-9]{3}$" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "diagnostic" } }, "required": ["kind"] },
+          "then": { "required": ["severity", "category"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "lintRule" } }, "required": ["kind"] },
+          "then": { "required": ["severity"], "not": { "required": ["category"] } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "operationError" } }, "required": ["kind"] },
+          "then": { "not": { "anyOf": [{ "required": ["severity"] }, { "required": ["category"] }] } }
+        },
+        {
+          "if": { "properties": { "status": { "const": "retired" } }, "required": ["status"] },
+          "then": { "required": ["retiredIn"] },
+          "else": { "not": { "required": ["retiredIn"] } }
+        }
+      ]
+    }
+  }
+}
