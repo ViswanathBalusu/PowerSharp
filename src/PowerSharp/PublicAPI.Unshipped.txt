@@ -3913,3 +3913,96 @@ static PowerSharp.Agent.Refs.RefStepResult.Found(object! node) -> PowerSharp.Age
 static PowerSharp.Agent.Refs.RefStepResult.NotApplicable.get -> PowerSharp.Agent.Refs.RefStepResult
 static PowerSharp.Agent.Refs.RefStepResult.operator !=(PowerSharp.Agent.Refs.RefStepResult left, PowerSharp.Agent.Refs.RefStepResult right) -> bool
 static PowerSharp.Agent.Refs.RefStepResult.operator ==(PowerSharp.Agent.Refs.RefStepResult left, PowerSharp.Agent.Refs.RefStepResult right) -> bool
+PowerSharp.Formats.FontSubstitution
+PowerSharp.Formats.FontSubstitution.<Clone>$() -> PowerSharp.Formats.FontSubstitution!
+PowerSharp.Formats.FontSubstitution.Deconstruct(out string! RequestedFont, out string! UsedFamily, out string? Reason) -> void
+PowerSharp.Formats.FontSubstitution.Equals(PowerSharp.Formats.FontSubstitution? other) -> bool
+PowerSharp.Formats.FontSubstitution.FontSubstitution(string! RequestedFont, string! UsedFamily, string? Reason = null) -> void
+PowerSharp.Formats.FontSubstitution.Reason.get -> string?
+PowerSharp.Formats.FontSubstitution.Reason.init -> void
+PowerSharp.Formats.FontSubstitution.RequestedFont.get -> string!
+PowerSharp.Formats.FontSubstitution.RequestedFont.init -> void
+PowerSharp.Formats.FontSubstitution.UsedFamily.get -> string!
+PowerSharp.Formats.FontSubstitution.UsedFamily.init -> void
+PowerSharp.Formats.ImportDiagnosticAggregator
+PowerSharp.Formats.ImportDiagnosticAggregator.Complete() -> System.Collections.Generic.IReadOnlyDictionary<string!, int>!
+PowerSharp.Formats.ImportDiagnosticAggregator.Counts.get -> System.Collections.Generic.IReadOnlyDictionary<string!, int>!
+PowerSharp.Formats.ImportDiagnosticAggregator.GetCount(PowerSharp.Primitives.Diagnostics.DiagnosticCode code) -> int
+PowerSharp.Formats.ImportDiagnosticAggregator.ImportDiagnosticAggregator(PowerSharp.Primitives.Diagnostics.DiagnosticsReporter! reporter, string! unit, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null) -> void
+PowerSharp.Formats.ImportDiagnosticAggregator.IsCompleted.get -> bool
+PowerSharp.Formats.ImportDiagnosticAggregator.Report(PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor! descriptor, System.ReadOnlySpan<System.Collections.Generic.KeyValuePair<string!, string!>> arguments = default(System.ReadOnlySpan<System.Collections.Generic.KeyValuePair<string!, string!>>), int count = 1) -> void
+PowerSharp.Formats.ImportDiagnosticAggregator.Unit.get -> string!
+PowerSharp.Formats.ImportDiagnostics
+PowerSharp.Formats.ImportReport
+PowerSharp.Formats.ImportReport.<Clone>$() -> PowerSharp.Formats.ImportReport!
+PowerSharp.Formats.ImportReport.Deconstruct(out PowerSharp.Formats.ImportSourceKind Source, out System.Collections.Generic.IReadOnlyList<PowerSharp.Formats.ImportedUnitReport!>! Units, out System.Collections.Generic.IReadOnlyList<PowerSharp.Formats.FontSubstitution!>! FontSubstitutions, out System.Collections.Generic.IReadOnlyDictionary<string!, int>! DiagnosticCounts) -> void
+PowerSharp.Formats.ImportReport.DiagnosticCounts.get -> System.Collections.Generic.IReadOnlyDictionary<string!, int>!
+PowerSharp.Formats.ImportReport.DiagnosticCounts.init -> void
+PowerSharp.Formats.ImportReport.Equals(PowerSharp.Formats.ImportReport? other) -> bool
+PowerSharp.Formats.ImportReport.FontSubstitutions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formats.FontSubstitution!>!
+PowerSharp.Formats.ImportReport.FontSubstitutions.init -> void
+PowerSharp.Formats.ImportReport.ImportReport(PowerSharp.Formats.ImportSourceKind Source, System.Collections.Generic.IReadOnlyList<PowerSharp.Formats.ImportedUnitReport!>! Units, System.Collections.Generic.IReadOnlyList<PowerSharp.Formats.FontSubstitution!>! FontSubstitutions, System.Collections.Generic.IReadOnlyDictionary<string!, int>! DiagnosticCounts) -> void
+PowerSharp.Formats.ImportReport.Source.get -> PowerSharp.Formats.ImportSourceKind
+PowerSharp.Formats.ImportReport.Source.init -> void
+PowerSharp.Formats.ImportReport.ToJson() -> string!
+PowerSharp.Formats.ImportReport.Units.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formats.ImportedUnitReport!>!
+PowerSharp.Formats.ImportReport.Units.init -> void
+PowerSharp.Formats.ImportSource
+PowerSharp.Formats.ImportSource.Id.get -> PowerSharp.Primitives.Blobs.BlobId
+PowerSharp.Formats.ImportSource.Length.get -> long
+PowerSharp.Formats.ImportSource.OpenRead() -> System.IO.Stream!
+PowerSharp.Formats.ImportSource.Sha256.get -> string!
+PowerSharp.Formats.ImportSource.TryGetMemory(out System.ReadOnlyMemory<byte> memory) -> bool
+PowerSharp.Formats.ImportSourceKind
+PowerSharp.Formats.ImportSourceKind.Csv = 3 -> PowerSharp.Formats.ImportSourceKind
+PowerSharp.Formats.ImportSourceKind.Html = 1 -> PowerSharp.Formats.ImportSourceKind
+PowerSharp.Formats.ImportSourceKind.Pdf = 0 -> PowerSharp.Formats.ImportSourceKind
+PowerSharp.Formats.ImportSourceKind.Workbook = 2 -> PowerSharp.Formats.ImportSourceKind
+PowerSharp.Formats.ImportedUnitReport
+PowerSharp.Formats.ImportedUnitReport.<Clone>$() -> PowerSharp.Formats.ImportedUnitReport!
+PowerSharp.Formats.ImportedUnitReport.Created.get -> PowerSharp.Agent.Refs.ElementRef?
+PowerSharp.Formats.ImportedUnitReport.Created.init -> void
+PowerSharp.Formats.ImportedUnitReport.Deconstruct(out string! Unit, out PowerSharp.Agent.Refs.ElementRef? Created, out string? ModeUsed, out string? FallbackReason, out int Shapes, out int TextBoxes, out int Pictures, out int Tables, out int UnmappedGlyphs, out double? FidelityScore) -> void
+PowerSharp.Formats.ImportedUnitReport.Equals(PowerSharp.Formats.ImportedUnitReport? other) -> bool
+PowerSharp.Formats.ImportedUnitReport.FallbackReason.get -> string?
+PowerSharp.Formats.ImportedUnitReport.FallbackReason.init -> void
+PowerSharp.Formats.ImportedUnitReport.FidelityScore.get -> double?
+PowerSharp.Formats.ImportedUnitReport.FidelityScore.init -> void
+PowerSharp.Formats.ImportedUnitReport.ImportedUnitReport(string! Unit, PowerSharp.Agent.Refs.ElementRef? Created, string? ModeUsed, string? FallbackReason, int Shapes, int TextBoxes, int Pictures, int Tables, int UnmappedGlyphs, double? FidelityScore) -> void
+PowerSharp.Formats.ImportedUnitReport.ModeUsed.get -> string?
+PowerSharp.Formats.ImportedUnitReport.ModeUsed.init -> void
+PowerSharp.Formats.ImportedUnitReport.Pictures.get -> int
+PowerSharp.Formats.ImportedUnitReport.Pictures.init -> void
+PowerSharp.Formats.ImportedUnitReport.Shapes.get -> int
+PowerSharp.Formats.ImportedUnitReport.Shapes.init -> void
+PowerSharp.Formats.ImportedUnitReport.Tables.get -> int
+PowerSharp.Formats.ImportedUnitReport.Tables.init -> void
+PowerSharp.Formats.ImportedUnitReport.TextBoxes.get -> int
+PowerSharp.Formats.ImportedUnitReport.TextBoxes.init -> void
+PowerSharp.Formats.ImportedUnitReport.Unit.get -> string!
+PowerSharp.Formats.ImportedUnitReport.Unit.init -> void
+PowerSharp.Formats.ImportedUnitReport.UnmappedGlyphs.get -> int
+PowerSharp.Formats.ImportedUnitReport.UnmappedGlyphs.init -> void
+override PowerSharp.Formats.FontSubstitution.Equals(object? obj) -> bool
+override PowerSharp.Formats.FontSubstitution.GetHashCode() -> int
+override PowerSharp.Formats.FontSubstitution.ToString() -> string!
+override PowerSharp.Formats.ImportReport.Equals(object? obj) -> bool
+override PowerSharp.Formats.ImportReport.GetHashCode() -> int
+override PowerSharp.Formats.ImportReport.ToString() -> string!
+override PowerSharp.Formats.ImportedUnitReport.Equals(object? obj) -> bool
+override PowerSharp.Formats.ImportedUnitReport.GetHashCode() -> int
+override PowerSharp.Formats.ImportedUnitReport.ToString() -> string!
+static PowerSharp.Formats.FontSubstitution.operator !=(PowerSharp.Formats.FontSubstitution? left, PowerSharp.Formats.FontSubstitution? right) -> bool
+static PowerSharp.Formats.FontSubstitution.operator ==(PowerSharp.Formats.FontSubstitution? left, PowerSharp.Formats.FontSubstitution? right) -> bool
+static PowerSharp.Formats.ImportDiagnostics.Codes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Diagnostics.CodeInfo!>!
+static PowerSharp.Formats.ImportDiagnostics.IsImportCode(PowerSharp.Primitives.Diagnostics.DiagnosticCode code) -> bool
+static PowerSharp.Formats.ImportDiagnostics.TryGet(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, out PowerSharp.Diagnostics.CodeInfo? info) -> bool
+static PowerSharp.Formats.ImportReport.FromJson(string! json) -> PowerSharp.Formats.ImportReport!
+static PowerSharp.Formats.ImportReport.operator !=(PowerSharp.Formats.ImportReport? left, PowerSharp.Formats.ImportReport? right) -> bool
+static PowerSharp.Formats.ImportReport.operator ==(PowerSharp.Formats.ImportReport? left, PowerSharp.Formats.ImportReport? right) -> bool
+static PowerSharp.Formats.ImportSource.FromMemory(System.ReadOnlyMemory<byte> data, PowerSharp.Primitives.Blobs.BlobStore! store) -> PowerSharp.Formats.ImportSource!
+static PowerSharp.Formats.ImportSource.FromPath(string! path, PowerSharp.Primitives.Blobs.BlobStore! store, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Formats.ImportSource!
+static PowerSharp.Formats.ImportSource.FromStream(System.IO.Stream! stream, PowerSharp.Primitives.Blobs.BlobStore! store, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Formats.ImportSource!
+static PowerSharp.Formats.ImportSource.FromStreamAsync(System.IO.Stream! stream, PowerSharp.Primitives.Blobs.BlobStore! store, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Formats.ImportSource!>
+static PowerSharp.Formats.ImportedUnitReport.operator !=(PowerSharp.Formats.ImportedUnitReport? left, PowerSharp.Formats.ImportedUnitReport? right) -> bool
+static PowerSharp.Formats.ImportedUnitReport.operator ==(PowerSharp.Formats.ImportedUnitReport? left, PowerSharp.Formats.ImportedUnitReport? right) -> bool

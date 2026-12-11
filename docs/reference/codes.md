@@ -11113,7 +11113,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Cross-reference rebuilt by scanning.`
 
-Remediation: _not written yet_
+Remediation: The cross-reference table or stream was missing or damaged, so the importer rebuilt it by scanning the file for objects. The result is normally complete; re-save the PDF from its source application, or repair it with a PDF tool, to remove the warning.
 
 Requirements: FR-IMP-032, FR-IMP-050
 
@@ -11125,7 +11125,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Stream /Length wrong; corrected.`
 
-Remediation: _not written yet_
+Remediation: The /Length entry of a stream did not match its data, so the importer found the real end of the stream by scanning. No content is lost; re-export the PDF with a conforming writer to correct the entry.
 
 Requirements: FR-IMP-030
 
@@ -11137,7 +11137,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Missing, free or cyclic reference read as null.`
 
-Remediation: _not written yet_
+Remediation: An indirect reference pointed to a missing, free or self-referencing object and was read as null, so the content that depends on it may be absent. Check the page for missing items and re-export the PDF from its source.
 
 Requirements: FR-IMP-028, FR-IMP-029
 
@@ -11149,7 +11149,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Non-conforming syntax or value tolerated.`
 
-Remediation: _not written yet_
+Remediation: The file used syntax or a value that the PDF specification does not allow, and the importer tolerated it by using a default or the nearest valid form. Re-export the PDF with a conforming writer if the page looks wrong.
 
 Requirements: FR-IMP-021, FR-IMP-027, FR-IMP-101, FR-IMP-102, FR-IMP-128, FR-IMP-148
 
@@ -11161,7 +11161,7 @@ Diagnostic, severity warning, category Security, since 1.0.0
 
 Message: `Unknown filter or unavailable external stream.`
 
-Remediation: _not written yet_
+Remediation: A stream uses a filter that PowerSharp does not decode, or its data is kept in an external file, so the stream was skipped. Re-export the PDF with the common filters (Flate, DCT, LZW, CCITT) and with all data embedded.
 
 Requirements: FR-IMP-071, FR-IMP-072
 
@@ -11173,7 +11173,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Corrupt or truncated stream data; partial data used.`
 
-Remediation: _not written yet_
+Remediation: The data of a stream was truncated or corrupt, and the importer used what it could decode. Re-create the PDF from its source or repair it with a PDF tool; the affected image, font or page content may be incomplete.
 
 Requirements: FR-IMP-061, FR-IMP-084
 
@@ -11185,7 +11185,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Unknown operator, bad operands or missing resource.`
 
-Remediation: _not written yet_
+Remediation: A content stream held an unknown operator, operands of the wrong kind or a reference to a missing resource, and the operator was skipped. Re-export the PDF; when the page looks wrong, import it in picture mode.
 
 Requirements: FR-IMP-120, FR-IMP-131
 
@@ -11197,7 +11197,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Font not embedded or unusable; substitute used.`
 
-Remediation: _not written yet_
+Remediation: A font is not embedded or could not be parsed, so a substitute font was used; the substitution is listed in the import report. Embed the fonts when the PDF is created, or install the font and supply it through the font provider.
 
 Requirements: FR-IMP-180, FR-IMP-201
 
@@ -11209,7 +11209,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Glyphs without Unicode mapping (count per page).`
 
-Remediation: _not written yet_
+Remediation: Some glyphs have no Unicode mapping (no ToUnicode map or usable encoding), so their text cannot be edited or searched; the message gives the count for the page. Re-export the PDF with ToUnicode maps, or import the page as a picture.
 
 Requirements: FR-IMP-194, FR-IMP-198
 
@@ -11221,7 +11221,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Shading or pattern approximated.`
 
-Remediation: _not written yet_
+Remediation: A shading or pattern has no exact equivalent in a presentation and was approximated by a gradient or a flat color. Check the result, and import the page in picture mode when the exact appearance matters.
 
 Requirements: FR-IMP-279, FR-IMP-297, FR-IMP-319
 
@@ -11233,7 +11233,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Clip ignored for partially clipped text or text clip.`
 
-Remediation: _not written yet_
+Remediation: A clip that cuts through text, or a text clipping mode, cannot be reproduced for editable text, so the clip was ignored for that text. Import the page in picture mode when the clipping is essential.
 
 Requirements: FR-IMP-223, FR-IMP-299
 
@@ -11245,7 +11245,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Blend mode, soft mask or knockout approximated or dropped.`
 
-Remediation: _not written yet_
+Remediation: A blend mode, soft mask or knockout group has no exact equivalent in a presentation and was approximated or dropped. Flatten the transparency in the PDF source, or import the page in picture mode.
 
 Requirements: FR-IMP-244, FR-IMP-279, FR-IMP-300
 
@@ -11257,7 +11257,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Image could not be decoded; placeholder inserted.`
 
-Remediation: _not written yet_
+Remediation: An image could not be decoded because its format is unsupported or its data is corrupt, so a placeholder was inserted. Re-export the PDF with a standard image codec, or replace the placeholder picture after the import.
 
 Requirements: FR-IMP-068, FR-IMP-069, FR-IMP-169
 
@@ -11269,7 +11269,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Page converted with a fallback mode.`
 
-Remediation: _not written yet_
+Remediation: The requested mode could not be used for this page, so the page was converted with a fallback mode; the import report names it and gives the reason (shape limit, raster area or image-only page). Choose the mode explicitly to avoid the fallback.
 
 Requirements: FR-IMP-278
 
@@ -11281,7 +11281,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Link to a page that was not imported.`
 
-Remediation: _not written yet_
+Remediation: A link points to a page that was not imported because it is outside the page selection, so the link was dropped. Include the target page in the selection, or add the hyperlink after the import.
 
 Requirements: FR-IMP-260
 
@@ -11293,7 +11293,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Hidden optional content skipped.`
 
-Remediation: _not written yet_
+Remediation: Content that belongs to an optional content group that is hidden by default was skipped. Make the layer visible in the PDF before the import when it should appear on the slide.
 
 Requirements: FR-IMP-106
 
@@ -11305,7 +11305,7 @@ Diagnostic, severity warning, category Security, since 1.0.0
 
 Message: `Security handler not supported.`
 
-Remediation: _not written yet_
+Remediation: The file uses a public-key or unknown security handler that PowerSharp cannot decrypt, so the import fails. Save an unprotected copy with the tool that created the file, or remove the protection there, and import that copy.
 
 Requirements: FR-IMP-086
 
@@ -11317,7 +11317,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Permissions deny the requested mode.`
 
-Remediation: _not written yet_
+Remediation: The permissions of the document do not allow the requested mode and the permission policy is Honor. Ask the owner for a copy that allows it, choose a mode that the permissions allow, or change the permission policy where that is lawful.
 
 Requirements: FR-IMP-087
 
@@ -11329,7 +11329,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `A limit truncated or skipped content.`
 
-Remediation: _not written yet_
+Remediation: A limit of the import limits record truncated or skipped content; the message names the limit. Raise the limit when the source is trusted, or split the source into smaller parts.
 
 Requirements: FR-IMP-122, FR-IMP-168, FR-IMP-191, FR-IMP-278
 
@@ -11341,7 +11341,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Sheared image or text, or horizontal scaling, approximated.`
 
-Remediation: _not written yet_
+Remediation: A sheared image or text, or text with horizontal scaling, can only be approximated by rotation and scale. Check the result, and import the page in picture mode when the exact geometry matters.
 
 Requirements: FR-IMP-164, FR-IMP-228
 
@@ -11353,7 +11353,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Action or URI scheme not imported.`
 
-Remediation: _not written yet_
+Remediation: An action, or a link with a URI scheme that is not allowed, was not imported; only actions that map to hyperlinks are kept. Add the hyperlink after the import when it is needed.
 
 Requirements: FR-IMP-262, FR-IMP-266
 
@@ -11365,7 +11365,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Self-intersecting even-odd fill kept as is.`
 
-Remediation: _not written yet_
+Remediation: A self-intersecting path that is filled with the even-odd rule is kept as it is, so it can look different in a viewer that fills it differently. Review the shape, or simplify the path in the source.
 
 <a id="ps3130"></a>
 
@@ -11375,7 +11375,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Element not supported (once per element name).`
 
-Remediation: _not written yet_
+Remediation: An HTML element is not supported, so its content was handled as ordinary flow or ignored; it is reported once per element name. Use the supported elements listed in the import documentation, or edit the result.
 
 Requirements: FR-IMP-348
 
@@ -11387,7 +11387,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `CSS property, at-rule or value form not supported (once per name).`
 
-Remediation: _not written yet_
+Remediation: A CSS property, at-rule or value form is not supported and was ignored; it is reported once per name. Express the style with the supported CSS subset, or format the result after the import.
 
 Requirements: FR-IMP-352, FR-IMP-353, FR-IMP-363, SR-IMP-068, SR-IMP-076
 
@@ -11399,7 +11399,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Invalid CSS value (once per property).`
 
-Remediation: _not written yet_
+Remediation: A CSS property has an invalid value and was ignored; it is reported once per property. Correct the value in the HTML or style sheet.
 
 Requirements: FR-IMP-353
 
@@ -11411,7 +11411,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Unknown or failing encoding; fallback used.`
 
-Remediation: _not written yet_
+Remediation: The declared or detected character encoding is unknown or failed to decode, so the fallback encoding was used and characters may be wrong. Declare a valid charset in the document, or pass UTF-8 text.
 
 Requirements: FR-IMP-340
 
@@ -11423,7 +11423,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `URL scheme not allowed.`
 
-Remediation: _not written yet_
+Remediation: A URL uses a scheme that the import options do not allow, so it was not followed. Allow the scheme in the resource options when the source is trusted, or use a data URL or an allowed scheme.
 
 Requirements: FR-IMP-365
 
@@ -11435,7 +11435,7 @@ Diagnostic, severity warning, category Security, since 1.0.0
 
 Message: `External resource not resolved or rejected.`
 
-Remediation: _not written yet_
+Remediation: An external resource was not resolved, or the resolver or a limit rejected it. Provide the resource through the resource resolver, embed it as a data URL, or raise the resource limits for a trusted source.
 
 Requirements: FR-IMP-401, FR-IMP-402, FR-IMP-403, FR-IMP-404
 
@@ -11447,7 +11447,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Image omitted from a text body.`
 
-Remediation: _not written yet_
+Remediation: An image cannot be placed inside a text body, so it was left out. Import the HTML as slides, which can hold pictures, or add the picture after the import.
 
 Requirements: FR-IMP-368
 
@@ -11459,7 +11459,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `Nesting or attribute limit reached.`
 
-Remediation: _not written yet_
+Remediation: The nesting depth or the number of attributes of an element exceeded the HTML import limit, so the structure was flattened or attributes were dropped. Simplify the HTML, or raise the limit for a trusted source.
 
 Requirements: FR-IMP-350
 
@@ -11471,7 +11471,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Formula without cached value and not recalculated.`
 
-Remediation: _not written yet_
+Remediation: A formula has no cached value and the import does not recalculate, so the cell has no value. Open the workbook in a spreadsheet application and save it to store the values, then import it again.
 
 Requirements: FR-IMP-415
 
@@ -11483,7 +11483,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Format token not supported.`
 
-Remediation: _not written yet_
+Remediation: A token of a number format is not supported, so the nearest supported format was used and the displayed text may differ. Use a standard format in the workbook, or format the cells after the import.
 
 Requirements: FR-IMP-435
 
@@ -11495,7 +11495,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Conditional formatting not applied.`
 
-Remediation: _not written yet_
+Remediation: Conditional formatting is not applied to the imported cells. Apply the formatting directly to the cells in the workbook, or format the table after the import.
 
 <a id="ps3153"></a>
 
@@ -11505,7 +11505,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Pivot source dropped or chart type unsupported.`
 
-Remediation: _not written yet_
+Remediation: A pivot source was dropped, or the chart type is not part of the chart model. Use a supported chart type, or convert the pivot table to a plain range before the import.
 
 Requirements: FR-IMP-459, FR-IMP-460
 
@@ -11517,7 +11517,7 @@ Diagnostic, severity warning, category Security, since 1.0.0
 
 Message: `External data link not followed; caches used.`
 
-Remediation: _not written yet_
+Remediation: The workbook links to external data; the link was not followed and the cached values were used. Refresh the data in a spreadsheet application and save the workbook before the import.
 
 Requirements: FR-IMP-459
 
@@ -11529,7 +11529,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Text rotation not representable.`
 
-Remediation: _not written yet_
+Remediation: The rotation of the text in a cell cannot be represented in the table cell, so it was approximated. Check the result and set the text direction of the table cell after the import.
 
 Requirements: SR-IMP-106
 
@@ -11541,7 +11541,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Border style approximated.`
 
-Remediation: _not written yet_
+Remediation: The style of a cell border has no equivalent table border, so the closest supported style was used. Check the table and adjust its borders after the import.
 
 <a id="ps3157"></a>
 
@@ -11551,7 +11551,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Whole-row or whole-column reference clipped to the used range.`
 
-Remediation: _not written yet_
+Remediation: A reference to whole rows or whole columns was clipped to the used range of the sheet. Give an explicit range to import exactly the cells that you need.
 
 Requirements: FR-IMP-412
 

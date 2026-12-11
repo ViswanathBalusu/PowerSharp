@@ -8607,7 +8607,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Cross-reference rebuilt by scanning.",
-      "remediation": "",
+      "remediation": "The cross-reference table or stream was missing or damaged, so the importer rebuilt it by scanning the file for objects. The result is normally complete; re-save the PDF from its source application, or repair it with a PDF tool, to remove the warning.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8623,7 +8623,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Stream /Length wrong; corrected.",
-      "remediation": "",
+      "remediation": "The /Length entry of a stream did not match its data, so the importer found the real end of the stream by scanning. No content is lost; re-export the PDF with a conforming writer to correct the entry.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8638,7 +8638,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Missing, free or cyclic reference read as null.",
-      "remediation": "",
+      "remediation": "An indirect reference pointed to a missing, free or self-referencing object and was read as null, so the content that depends on it may be absent. Check the page for missing items and re-export the PDF from its source.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8654,7 +8654,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Non-conforming syntax or value tolerated.",
-      "remediation": "",
+      "remediation": "The file used syntax or a value that the PDF specification does not allow, and the importer tolerated it by using a default or the nearest valid form. Re-export the PDF with a conforming writer if the page looks wrong.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8674,7 +8674,7 @@
       "severity": "warning",
       "category": "Security",
       "message": "Unknown filter or unavailable external stream.",
-      "remediation": "",
+      "remediation": "A stream uses a filter that PowerSharp does not decode, or its data is kept in an external file, so the stream was skipped. Re-export the PDF with the common filters (Flate, DCT, LZW, CCITT) and with all data embedded.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8690,7 +8690,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Corrupt or truncated stream data; partial data used.",
-      "remediation": "",
+      "remediation": "The data of a stream was truncated or corrupt, and the importer used what it could decode. Re-create the PDF from its source or repair it with a PDF tool; the affected image, font or page content may be incomplete.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8706,7 +8706,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Unknown operator, bad operands or missing resource.",
-      "remediation": "",
+      "remediation": "A content stream held an unknown operator, operands of the wrong kind or a reference to a missing resource, and the operator was skipped. Re-export the PDF; when the page looks wrong, import it in picture mode.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8722,7 +8722,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Font not embedded or unusable; substitute used.",
-      "remediation": "",
+      "remediation": "A font is not embedded or could not be parsed, so a substitute font was used; the substitution is listed in the import report. Embed the fonts when the PDF is created, or install the font and supply it through the font provider.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8738,7 +8738,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Glyphs without Unicode mapping (count per page).",
-      "remediation": "",
+      "remediation": "Some glyphs have no Unicode mapping (no ToUnicode map or usable encoding), so their text cannot be edited or searched; the message gives the count for the page. Re-export the PDF with ToUnicode maps, or import the page as a picture.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8754,7 +8754,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Shading or pattern approximated.",
-      "remediation": "",
+      "remediation": "A shading or pattern has no exact equivalent in a presentation and was approximated by a gradient or a flat color. Check the result, and import the page in picture mode when the exact appearance matters.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8771,7 +8771,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Clip ignored for partially clipped text or text clip.",
-      "remediation": "",
+      "remediation": "A clip that cuts through text, or a text clipping mode, cannot be reproduced for editable text, so the clip was ignored for that text. Import the page in picture mode when the clipping is essential.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8787,7 +8787,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Blend mode, soft mask or knockout approximated or dropped.",
-      "remediation": "",
+      "remediation": "A blend mode, soft mask or knockout group has no exact equivalent in a presentation and was approximated or dropped. Flatten the transparency in the PDF source, or import the page in picture mode.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8804,7 +8804,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Image could not be decoded; placeholder inserted.",
-      "remediation": "",
+      "remediation": "An image could not be decoded because its format is unsupported or its data is corrupt, so a placeholder was inserted. Re-export the PDF with a standard image codec, or replace the placeholder picture after the import.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8821,7 +8821,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Page converted with a fallback mode.",
-      "remediation": "",
+      "remediation": "The requested mode could not be used for this page, so the page was converted with a fallback mode; the import report names it and gives the reason (shape limit, raster area or image-only page). Choose the mode explicitly to avoid the fallback.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8836,7 +8836,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Link to a page that was not imported.",
-      "remediation": "",
+      "remediation": "A link points to a page that was not imported because it is outside the page selection, so the link was dropped. Include the target page in the selection, or add the hyperlink after the import.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8851,7 +8851,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Hidden optional content skipped.",
-      "remediation": "",
+      "remediation": "Content that belongs to an optional content group that is hidden by default was skipped. Make the layer visible in the PDF before the import when it should appear on the slide.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8866,7 +8866,7 @@
       "severity": "warning",
       "category": "Security",
       "message": "Security handler not supported.",
-      "remediation": "",
+      "remediation": "The file uses a public-key or unknown security handler that PowerSharp cannot decrypt, so the import fails. Save an unprotected copy with the tool that created the file, or remove the protection there, and import that copy.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8881,7 +8881,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Permissions deny the requested mode.",
-      "remediation": "",
+      "remediation": "The permissions of the document do not allow the requested mode and the permission policy is Honor. Ask the owner for a copy that allows it, choose a mode that the permissions allow, or change the permission policy where that is lawful.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8896,7 +8896,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "A limit truncated or skipped content.",
-      "remediation": "",
+      "remediation": "A limit of the import limits record truncated or skipped content; the message names the limit. Raise the limit when the source is trusted, or split the source into smaller parts.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8914,7 +8914,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Sheared image or text, or horizontal scaling, approximated.",
-      "remediation": "",
+      "remediation": "A sheared image or text, or text with horizontal scaling, can only be approximated by rotation and scale. Check the result, and import the page in picture mode when the exact geometry matters.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8930,7 +8930,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Action or URI scheme not imported.",
-      "remediation": "",
+      "remediation": "An action, or a link with a URI scheme that is not allowed, was not imported; only actions that map to hyperlinks are kept. Add the hyperlink after the import when it is needed.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8946,7 +8946,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Self-intersecting even-odd fill kept as is.",
-      "remediation": "",
+      "remediation": "A self-intersecting path that is filled with the even-odd rule is kept as it is, so it can look different in a viewer that fills it differently. Review the shape, or simplify the path in the source.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -8959,7 +8959,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Element not supported (once per element name).",
-      "remediation": "",
+      "remediation": "An HTML element is not supported, so its content was handled as ordinary flow or ignored; it is reported once per element name. Use the supported elements listed in the import documentation, or edit the result.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8974,7 +8974,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "CSS property, at-rule or value form not supported (once per name).",
-      "remediation": "",
+      "remediation": "A CSS property, at-rule or value form is not supported and was ignored; it is reported once per name. Express the style with the supported CSS subset, or format the result after the import.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -8993,7 +8993,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Invalid CSS value (once per property).",
-      "remediation": "",
+      "remediation": "A CSS property has an invalid value and was ignored; it is reported once per property. Correct the value in the HTML or style sheet.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9008,7 +9008,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Unknown or failing encoding; fallback used.",
-      "remediation": "",
+      "remediation": "The declared or detected character encoding is unknown or failed to decode, so the fallback encoding was used and characters may be wrong. Declare a valid charset in the document, or pass UTF-8 text.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9023,7 +9023,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "URL scheme not allowed.",
-      "remediation": "",
+      "remediation": "A URL uses a scheme that the import options do not allow, so it was not followed. Allow the scheme in the resource options when the source is trusted, or use a data URL or an allowed scheme.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9038,7 +9038,7 @@
       "severity": "warning",
       "category": "Security",
       "message": "External resource not resolved or rejected.",
-      "remediation": "",
+      "remediation": "An external resource was not resolved, or the resolver or a limit rejected it. Provide the resource through the resource resolver, embed it as a data URL, or raise the resource limits for a trusted source.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9056,7 +9056,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Image omitted from a text body.",
-      "remediation": "",
+      "remediation": "An image cannot be placed inside a text body, so it was left out. Import the HTML as slides, which can hold pictures, or add the picture after the import.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9071,7 +9071,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "Nesting or attribute limit reached.",
-      "remediation": "",
+      "remediation": "The nesting depth or the number of attributes of an element exceeded the HTML import limit, so the structure was flattened or attributes were dropped. Simplify the HTML, or raise the limit for a trusted source.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9086,7 +9086,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Formula without cached value and not recalculated.",
-      "remediation": "",
+      "remediation": "A formula has no cached value and the import does not recalculate, so the cell has no value. Open the workbook in a spreadsheet application and save it to store the values, then import it again.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9101,7 +9101,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Format token not supported.",
-      "remediation": "",
+      "remediation": "A token of a number format is not supported, so the nearest supported format was used and the displayed text may differ. Use a standard format in the workbook, or format the cells after the import.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9116,7 +9116,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Conditional formatting not applied.",
-      "remediation": "",
+      "remediation": "Conditional formatting is not applied to the imported cells. Apply the formatting directly to the cells in the workbook, or format the table after the import.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -9129,7 +9129,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Pivot source dropped or chart type unsupported.",
-      "remediation": "",
+      "remediation": "A pivot source was dropped, or the chart type is not part of the chart model. Use a supported chart type, or convert the pivot table to a plain range before the import.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9145,7 +9145,7 @@
       "severity": "warning",
       "category": "Security",
       "message": "External data link not followed; caches used.",
-      "remediation": "",
+      "remediation": "The workbook links to external data; the link was not followed and the cached values were used. Refresh the data in a spreadsheet application and save the workbook before the import.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9160,7 +9160,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Text rotation not representable.",
-      "remediation": "",
+      "remediation": "The rotation of the text in a cell cannot be represented in the table cell, so it was approximated. Check the result and set the text direction of the table cell after the import.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9175,7 +9175,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Border style approximated.",
-      "remediation": "",
+      "remediation": "The style of a cell border has no equivalent table border, so the closest supported style was used. Check the table and adjust its borders after the import.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -9188,7 +9188,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Whole-row or whole-column reference clipped to the used range.",
-      "remediation": "",
+      "remediation": "A reference to whole rows or whole columns was clipped to the used range of the sheet. Give an explicit range to import exactly the cells that you need.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
