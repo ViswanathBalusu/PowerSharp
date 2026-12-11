@@ -1,0 +1,124 @@
+# The `_fuzz-gate` workflow: the release fuzzing gate (T36.23.04, spec 36 section 4.11, FR-TST-243, goal G8).
+#
+# A reusable workflow that the `release` workflow calls as a job before it publishes (`uses: ./.github/workflows/_fuzz-gate.yml`, with
+# the version of the tag, and `secrets: inherit` or the secret FUZZ_SECURITY_TOKEN). It refuses to let a stable version of 1.0.0 or
+# later through unless every registered fuzz target has run at least 24 cumulative hours in the nightly campaigns and has no open
+# finding. Previews, release candidates and 0.x versions pass without a check; the input `enforce` applies the gate to them too (a dry run).
+#
+#   - The registered targets are those of the commit that the job checks out: the tool builds the registry and the gate reads it.
+#   - The cumulative hours come from the statistics of the `fuzz-nightly` workflow (T36.23.03): the artifact `fuzz-campaign-report` of
+#     its latest run on the default branch that has one. The history in the file is never trimmed, so the latest file is enough. A run
+#     on another branch (a short trial) is not used, because its history is separate.
+#   - An open finding is an open report: the open issues (`[fuzz]` in the title) and the security advisories that are not closed,
+#     published or withdrawn (T36.23.02). The advisories need the secret FUZZ_SECURITY_TOKEN, the same token that `fuzz-nightly` uses to
+#     open them. Without the token, or when a listing fails or comes back empty, the gate refuses: no evidence is no pass.
+#   - The tool also counts a finding in the last recorded night and a report of a target that is not registered (the remarks of FuzzGate).
+#   - The summary shows counts only: no signature, input or message of a finding (FR-TST-503). Nothing is uploaded.
+#
+# Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`): read-only repository access, every third-party action
+# pinned to a full commit SHA with the release in a comment.
+name: _fuzz-gate
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: The version or tag that is about to be published, such as v1.0.0
+        type: string
+        required: true
+      enforce:
+        description: Apply the gate to a preview, a release candidate or a 0.x version too (a dry run)
+        type: boolean
+        default: false
+    secrets:
+      FUZZ_SECURITY_TOKEN:
+        description: A fine-grained token with the "Repository security advisories" read permission, to list the draft advisories of the findings
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  gate:
+    name: fuzz gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The job token reads the artifacts and the issues of this repository, and nothing else.
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+    env:
+      VERSION: ${{ inputs.version }}
+      ENFORCE: ${{ inputs.enforce }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        # global.json pins the SDK (11, D-112); every project still targets net10.0, so the 10 runtime runs the tool.
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Build the fuzzer
+        run: dotnet build fuzz/PowerSharp.Fuzz/PowerSharp.Fuzz.csproj -c Release
+      # Saves the fetching for the versions that the gate does not apply to (it applies to a stable 1.0.0 or later, or with enforce); the
+      # tool decides by itself in the last step. When the two disagree the evidence is missing and the tool refuses, so a mistake here never lets a release through.
+      - name: Decide whether the evidence is needed
+        id: applies
+        run: |
+          stable='^v?([1-9][0-9]*)\.[0-9]+\.[0-9]+(\+[0-9A-Za-z.-]+)?$'
+          if [ "$ENFORCE" = "true" ] || [[ "$VERSION" =~ $stable ]]; then
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          fi
+      # The statistics of the newest night on the default branch whose report was uploaded; `fuzz-nightly` uploads it after a red night too.
+      - name: Download the campaign statistics
+        if: steps.applies.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch=$(gh api "repos/$GITHUB_REPOSITORY" --jq .default_branch)
+          mkdir -p "$RUNNER_TEMP/gate/statistics"
+          for run in $(gh run list --repo "$GITHUB_REPOSITORY" --workflow fuzz-nightly.yml --branch "$branch" --status completed --limit 10 --json databaseId --jq '.[].databaseId'); do
+            if gh run download "$run" --repo "$GITHUB_REPOSITORY" --name fuzz-campaign-report --dir "$RUNNER_TEMP/gate/download" < /dev/null; then
+              cp "$RUNNER_TEMP/gate/download/campaign-statistics.json" "$RUNNER_TEMP/gate/statistics/"
+              exit 0
+            fi
+          done
+          echo "::error::No fuzz-nightly run on $branch has a fuzz-campaign-report artifact (it expires after 90 days)."
+          exit 1
+      # The open reports of the findings (T36.23.02). A listing that fails fails the step; the tool refuses an empty file.
+      - name: List the open reports
+        if: steps.applies.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ADVISORY_TOKEN: ${{ secrets.FUZZ_SECURITY_TOKEN }}
+        run: |
+          if [ -z "$ADVISORY_TOKEN" ]; then
+            echo "::error::The secret FUZZ_SECURITY_TOKEN is not set: the draft security advisories of the findings cannot be listed, so the gate cannot show that none is open."
+            exit 1
+          fi
+          gh issue list --repo "$GITHUB_REPOSITORY" --state open --search '"[fuzz]" in:title' --limit 1000 --json title > "$RUNNER_TEMP/gate/public.json"
+          GH_TOKEN="$ADVISORY_TOKEN" gh api --paginate "repos/$GITHUB_REPOSITORY/security-advisories?per_page=100" > "$RUNNER_TEMP/gate/security.json"
+      # The gate: exit code 1 refuses the release, 2 means that the evidence could not be read. The result goes to the job summary.
+      - name: Check the gate
+        run: |
+          args=(gate --version "$VERSION" --statistics "$RUNNER_TEMP/gate/statistics"
+                --open-public "$RUNNER_TEMP/gate/public.json" --open-security "$RUNNER_TEMP/gate/security.json")
+          if [ "$ENFORCE" = "true" ]; then args+=(--enforce); fi
+          dotnet fuzz/PowerSharp.Fuzz/bin/Release/net10.0/PowerSharp.Fuzz.dll "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"

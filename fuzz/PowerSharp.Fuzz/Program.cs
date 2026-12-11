@@ -47,6 +47,7 @@ internal static class Program
           campaign             Run all targets for hours, weighted by recent findings and size, with persistent evolved
                                corpora (the nightly campaign, FR-TST-240; options at the end of this text).
           report-findings      Plan the issues and draft security advisories for the findings of a campaign (T36.23.02).
+          gate                 Check the release gate: 24 cumulative campaign hours and no open findings per target (T36.23.04).
           help                 Show this text.
 
         Options of smoke and run:
@@ -162,7 +163,7 @@ internal static class Program
 
         if (args.Count == 0 || args[0] is "help" or "--help" or "-h")
         {
-            (args.Count == 0 ? error : output).Write(Usage + "\n" + CampaignCommand.Usage + "\n" + ReportFindingsCommand.Usage + "\n");
+            (args.Count == 0 ? error : output).Write(Usage + "\n" + CampaignCommand.Usage + "\n" + ReportFindingsCommand.Usage + "\n" + FuzzGateCommand.Usage + "\n");
             return args.Count == 0 ? UsageError : Success;
         }
 
@@ -202,6 +203,9 @@ internal static class Program
 
             case ReportFindingsCommand.Name:
                 return ReportFindingsCommand.Run(args, output, error);
+
+            case FuzzGateCommand.Name:
+                return FuzzGateCommand.Run(args, output, error, registry);
 
             default:
                 return Fail(error, $"unknown command '{args[0]}'. Run 'PowerSharp.Fuzz help'.");

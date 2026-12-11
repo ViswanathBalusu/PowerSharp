@@ -37,4 +37,9 @@
     <Compile Include="..\campaign\*.cs" LinkBase="Campaign" />
   </ItemGroup>
 
+  <!-- T36.23.04: the release gate of the campaigns (tools/release/FuzzGate.cs) uses only the statistics of the campaign and the .NET libraries, so the tests of tools also compile it; the gate command runs it here, where the target registry is. -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\release\FuzzGate.cs" LinkBase="Release" />
+  </ItemGroup>
+
 </Project>

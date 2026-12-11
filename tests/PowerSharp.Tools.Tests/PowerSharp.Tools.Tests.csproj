@@ -3,7 +3,8 @@
   <!--
     Tests of the repository tools: powersharp-spec (T00.03.01), powersharp-corpus (T36.02.01, Corpus/),
     powersharp-flaky (T36.12.01, Flaky/), powersharp-reports (T36.18.01 and T36.20.03, Reports/), the coverage settings (T36.11.01, Coverage/),
-    the coverage gate (T36.11.02, Coverage/) and the requirement coverage report (T36.11.03, RequirementCoverage/) of powersharp-coverage.
+    the coverage gate (T36.11.02, Coverage/) and the requirement coverage report (T36.11.03, RequirementCoverage/) of powersharp-coverage,
+    the campaign statistics (T36.23.03) and the release fuzzing gate (T36.23.04).
     MSTest.Sdk is pinned in global.json.
   -->
 
@@ -54,6 +55,11 @@
     <Compile Include="..\..\tools\CodeGen\LimitSpecScan.cs" Link="CodeGen\LimitSpecScan.cs" />
   </ItemGroup>
 
+  <!-- tools/CodeGen/UnderstoodNamespaces.cs is a file-based app too: its generator is compiled into this project, apart from the entry file (T06.03.06). -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\CodeGen\UnderstoodNamespacesGenerator.cs" Link="CodeGen\UnderstoodNamespacesGenerator.cs" />
+  </ItemGroup>
+
   <!-- tools/GeometryGen is a file-based app too: its parser, byte format and generator are compiled into this project, apart from the entry file (T09.03.01). -->
   <ItemGroup>
     <Compile Include="..\..\tools\GeometryGen\GeometryDefinitions.cs" Link="GeometryGen\GeometryDefinitions.cs" />
@@ -63,6 +69,11 @@
   <!-- fuzz/campaign/Statistics.cs uses only the .NET libraries, so the statistics of the nightly campaign are compiled into this project too (T36.23.03). -->
   <ItemGroup>
     <Compile Include="..\..\fuzz\campaign\Statistics.cs" Link="FuzzCampaign\Statistics.cs" />
+  </ItemGroup>
+
+  <!-- tools/release/FuzzGate.cs, the release gate of the campaigns, uses the statistics and the .NET libraries only (T36.23.04). -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\release\FuzzGate.cs" Link="FuzzCampaign\FuzzGate.cs" />
   </ItemGroup>
 
 </Project>
