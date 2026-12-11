@@ -1,0 +1,122 @@
+// Banned APIs of library code (spec 01 FR-ARC-080, spec 00 section 6 constraints C3, C4, C7, C8, T01.02.02).
+//
+// Microsoft.CodeAnalysis.BannedApiAnalyzers reads this file for every project of kind "library" (src/, see
+// Directory.Build.props). A use of a listed symbol is RS0030, which is an error because warnings are errors.
+// Tests, tools, samples and apps are not checked, so they may use these APIs.
+//
+// Line format:  <documentation comment ID>;<reason shown in the diagnostic>
+//   T:  type (every member of the type is banned)      N:  namespace (every type in it)
+//   M:  method or constructor (#ctor)                  P:  property      F:  field or enum member
+// A method ID must list its parameters exactly, one line per overload: "M:System.Type.GetType" bans only the
+// overload without parameters, and there is none. Generic types use the backtick form (Expression`1), generic
+// arguments in parameter lists use braces (Func{T,R}), nested types use '.'. Reasons must not contain a semicolon.
+// Every ID must resolve. tests/PowerSharp.Eng.Tests compiles one use of every entry and expects RS0030 for it.
+//
+// A justified exception in library code is a local "#pragma warning disable RS0030" with the reason in a
+// comment on the same line. Do not add a project-wide NoWarn.
+//
+// Not listed here because the compiler analyzers already report them as errors (AnalysisLevel
+// latest-recommended, warnings as errors): culture-sensitive overloads without an IFormatProvider or
+// StringComparison, for example int.ToString(), double.Parse(string), string.Format(string, object),
+// string.StartsWith(string), string.ToUpper(), char.ToUpper(char) (CA1304, CA1305, CA1309, CA1310, CA1311).
+
+// ---------------------------------------------------------------------------
+// Runtime code generation and reflection-based discovery (C4, FR-ARC-080, NativeAOT and trimming)
+// ---------------------------------------------------------------------------
+N:System.Reflection.Emit;Runtime code generation is not NativeAOT or trim safe. Generate code at build time with PowerSharp.Generators (FR-ARC-080).
+M:System.Linq.Expressions.LambdaExpression.Compile;Compiling expression trees generates code at run time. Write the code out or use a source generator (FR-ARC-080).
+M:System.Linq.Expressions.LambdaExpression.Compile(System.Boolean);Compiling expression trees generates code at run time. Write the code out or use a source generator (FR-ARC-080).
+M:System.Linq.Expressions.LambdaExpression.Compile(System.Runtime.CompilerServices.DebugInfoGenerator);Compiling expression trees generates code at run time. Write the code out or use a source generator (FR-ARC-080).
+M:System.Linq.Expressions.Expression`1.Compile;Compiling expression trees generates code at run time. Write the code out or use a source generator (FR-ARC-080).
+M:System.Linq.Expressions.Expression`1.Compile(System.Boolean);Compiling expression trees generates code at run time. Write the code out or use a source generator (FR-ARC-080).
+M:System.Linq.Expressions.Expression`1.Compile(System.Runtime.CompilerServices.DebugInfoGenerator);Compiling expression trees generates code at run time. Write the code out or use a source generator (FR-ARC-080).
+T:System.Runtime.CompilerServices.ModuleInitializerAttribute;Module initializers register features implicitly. Register features through explicit options and factories (FR-ARC-080).
+T:System.Activator;Reflection-based instantiation breaks trimming. Call the constructor or a factory delegate (FR-ARC-080).
+M:System.Type.GetType(System.String);Type lookup by name is reflection-based discovery. Refer to the type directly or use a generated registry (FR-ARC-080).
+M:System.Type.GetType(System.String,System.Boolean);Type lookup by name is reflection-based discovery. Refer to the type directly or use a generated registry (FR-ARC-080).
+M:System.Type.GetType(System.String,System.Boolean,System.Boolean);Type lookup by name is reflection-based discovery. Refer to the type directly or use a generated registry (FR-ARC-080).
+M:System.Type.GetType(System.String,System.Func{System.Reflection.AssemblyName,System.Reflection.Assembly},System.Func{System.Reflection.Assembly,System.String,System.Boolean,System.Type});Type lookup by name is reflection-based discovery. Refer to the type directly or use a generated registry (FR-ARC-080).
+M:System.Type.GetType(System.String,System.Func{System.Reflection.AssemblyName,System.Reflection.Assembly},System.Func{System.Reflection.Assembly,System.String,System.Boolean,System.Type},System.Boolean);Type lookup by name is reflection-based discovery. Refer to the type directly or use a generated registry (FR-ARC-080).
+M:System.Type.GetType(System.String,System.Func{System.Reflection.AssemblyName,System.Reflection.Assembly},System.Func{System.Reflection.Assembly,System.String,System.Boolean,System.Type},System.Boolean,System.Boolean);Type lookup by name is reflection-based discovery. Refer to the type directly or use a generated registry (FR-ARC-080).
+M:System.Type.GetTypeFromProgID(System.String);Type lookup by name is reflection-based discovery and COM is not allowed (C3, FR-ARC-080).
+M:System.Type.GetTypeFromProgID(System.String,System.Boolean);Type lookup by name is reflection-based discovery and COM is not allowed (C3, FR-ARC-080).
+M:System.Type.GetTypeFromProgID(System.String,System.String);Type lookup by name is reflection-based discovery and COM is not allowed (C3, FR-ARC-080).
+M:System.Type.GetTypeFromProgID(System.String,System.String,System.Boolean);Type lookup by name is reflection-based discovery and COM is not allowed (C3, FR-ARC-080).
+M:System.Type.GetTypeFromCLSID(System.Guid);Type lookup by identifier is reflection-based discovery and COM is not allowed (C3, FR-ARC-080).
+M:System.Type.GetTypeFromCLSID(System.Guid,System.Boolean);Type lookup by identifier is reflection-based discovery and COM is not allowed (C3, FR-ARC-080).
+M:System.Type.GetTypeFromCLSID(System.Guid,System.String);Type lookup by identifier is reflection-based discovery and COM is not allowed (C3, FR-ARC-080).
+M:System.Type.GetTypeFromCLSID(System.Guid,System.String,System.Boolean);Type lookup by identifier is reflection-based discovery and COM is not allowed (C3, FR-ARC-080).
+M:System.Reflection.Assembly.Load(System.String);Loading assemblies by name is reflection-based discovery (FR-ARC-080).
+M:System.Reflection.Assembly.Load(System.Reflection.AssemblyName);Loading assemblies by name is reflection-based discovery (FR-ARC-080).
+M:System.Reflection.Assembly.Load(System.Byte[]);Loading assemblies from bytes is reflection-based discovery (FR-ARC-080).
+M:System.Reflection.Assembly.Load(System.Byte[],System.Byte[]);Loading assemblies from bytes is reflection-based discovery (FR-ARC-080).
+M:System.Reflection.Assembly.LoadFrom(System.String);Loading assemblies from a path is reflection-based discovery (FR-ARC-080).
+M:System.Reflection.Assembly.LoadFrom(System.String,System.Byte[],System.Configuration.Assemblies.AssemblyHashAlgorithm);Loading assemblies from a path is reflection-based discovery (FR-ARC-080).
+M:System.Reflection.Assembly.UnsafeLoadFrom(System.String);Loading assemblies from a path is reflection-based discovery (FR-ARC-080).
+M:System.Reflection.Assembly.LoadFile(System.String);Loading assemblies from a path is reflection-based discovery (FR-ARC-080).
+M:System.Reflection.Assembly.GetTypes;Enumerating the types of an assembly is reflection-based discovery. Use a generated registry (FR-ARC-080).
+M:System.Reflection.Assembly.GetExportedTypes;Enumerating the types of an assembly is reflection-based discovery. Use a generated registry (FR-ARC-080).
+M:System.AppDomain.GetAssemblies;Enumerating loaded assemblies is reflection-based discovery (FR-ARC-080).
+T:System.Runtime.Loader.AssemblyLoadContext;Plugin and assembly loading is not NativeAOT safe and is reflection-based discovery (FR-ARC-080).
+T:System.Xml.Serialization.XmlSerializer;XmlSerializer generates code at run time. Read and write XML with XmlReader and XmlWriter (C4).
+T:System.Runtime.Serialization.DataContractSerializer;DataContractSerializer is reflection-based serialization (C4).
+T:System.Runtime.Serialization.Json.DataContractJsonSerializer;DataContractJsonSerializer is reflection-based serialization (C4).
+
+// ---------------------------------------------------------------------------
+// Process launching, network, registry, COM, System.Drawing (C3, API12)
+// ---------------------------------------------------------------------------
+M:System.Diagnostics.Process.Start;Library code must not launch processes (C3).
+M:System.Diagnostics.Process.Start(System.String);Library code must not launch processes (C3).
+M:System.Diagnostics.Process.Start(System.String,System.String);Library code must not launch processes (C3).
+M:System.Diagnostics.Process.Start(System.String,System.Collections.Generic.IEnumerable{System.String});Library code must not launch processes (C3).
+M:System.Diagnostics.Process.Start(System.Diagnostics.ProcessStartInfo);Library code must not launch processes (C3).
+T:System.Diagnostics.ProcessStartInfo;Library code must not launch processes (C3).
+T:System.Net.Http.HttpClient;Library code must not do network I/O. The caller supplies bytes or streams (C3).
+T:System.Net.Http.SocketsHttpHandler;Library code must not do network I/O. The caller supplies bytes or streams (C3).
+T:System.Net.WebClient;Library code must not do network I/O. The caller supplies bytes or streams (C3).
+T:System.Net.WebRequest;Library code must not do network I/O. The caller supplies bytes or streams (C3).
+T:System.Net.Sockets.Socket;Library code must not do network I/O (C3).
+T:System.Net.Sockets.TcpClient;Library code must not do network I/O (C3).
+T:System.Net.Sockets.TcpListener;Library code must not do network I/O (C3).
+T:System.Net.Sockets.UdpClient;Library code must not do network I/O (C3).
+T:System.Net.Dns;Library code must not do network I/O (C3).
+T:Microsoft.Win32.Registry;Library code must not read the Windows registry (C3).
+T:Microsoft.Win32.RegistryKey;Library code must not read the Windows registry (C3).
+T:System.Runtime.InteropServices.ComImportAttribute;COM is not allowed in library code (C3).
+T:System.Runtime.InteropServices.Marshalling.GeneratedComInterfaceAttribute;COM is not allowed in library code (C3).
+N:System.Drawing;System.Drawing types must not appear in library code or public API. Use PowerSharp.Primitives types. Interop helpers belong in an optional package (C3, API12).
+
+// ---------------------------------------------------------------------------
+// Wall clock, time zone and randomness (C7, C8, IR-ARC-009): output must be reproducible
+// ---------------------------------------------------------------------------
+P:System.DateTime.Now;Read time through the TimeProvider in the options, never the wall clock (C8, IR-ARC-009).
+P:System.DateTime.UtcNow;Read time through the TimeProvider in the options, never the wall clock (C8, IR-ARC-009).
+P:System.DateTime.Today;Read time through the TimeProvider in the options, never the wall clock (C8, IR-ARC-009).
+P:System.DateTimeOffset.Now;Read time through the TimeProvider in the options, never the wall clock (C8, IR-ARC-009).
+P:System.DateTimeOffset.UtcNow;Read time through the TimeProvider in the options, never the wall clock (C8, IR-ARC-009).
+P:System.TimeZoneInfo.Local;Output must not depend on the host time zone (C7). Use an explicit time zone or UTC.
+M:System.DateTime.ToLocalTime;Output must not depend on the host time zone (C7). Use an explicit time zone or UTC.
+M:System.DateTimeOffset.ToLocalTime;Output must not depend on the host time zone (C7). Use an explicit time zone or UTC.
+M:System.Guid.NewGuid;IDs come from options, the source document or content hashes, never from randomness (C8).
+P:System.Random.Shared;Output must not depend on randomness (C8). Use a seeded Random supplied through options if needed.
+M:System.Random.#ctor;An unseeded Random makes output nondeterministic (C8). Pass an explicit seed.
+
+// ---------------------------------------------------------------------------
+// Host culture and global mutable configuration (C7, FR-ARC-080)
+// ---------------------------------------------------------------------------
+P:System.Globalization.CultureInfo.CurrentCulture;Formatting and parsing are culture-invariant (C7). Pass CultureInfo.InvariantCulture.
+P:System.Globalization.CultureInfo.CurrentUICulture;Output must not depend on the host UI culture (C7).
+P:System.Globalization.CultureInfo.InstalledUICulture;Output must not depend on the host culture (C7).
+P:System.Globalization.CultureInfo.DefaultThreadCurrentCulture;Global mutable configuration is not allowed in library code (C7, FR-ARC-080).
+P:System.Globalization.CultureInfo.DefaultThreadCurrentUICulture;Global mutable configuration is not allowed in library code (C7, FR-ARC-080).
+P:System.Threading.Thread.CurrentCulture;Do not read or change the thread culture (C7, FR-ARC-080). Pass CultureInfo.InvariantCulture.
+P:System.Threading.Thread.CurrentUICulture;Do not read or change the thread culture (C7, FR-ARC-080).
+P:System.StringComparer.CurrentCulture;Comparison is ordinal or invariant, never host-culture dependent (C7). Use StringComparer.Ordinal.
+P:System.StringComparer.CurrentCultureIgnoreCase;Comparison is ordinal or invariant, never host-culture dependent (C7). Use StringComparer.OrdinalIgnoreCase.
+F:System.StringComparison.CurrentCulture;Comparison is ordinal or invariant, never host-culture dependent (C7). Use StringComparison.Ordinal.
+F:System.StringComparison.CurrentCultureIgnoreCase;Comparison is ordinal or invariant, never host-culture dependent (C7). Use StringComparison.OrdinalIgnoreCase.
+M:System.IO.StringWriter.#ctor;A StringWriter without a format provider formats with the current culture (C7). Pass CultureInfo.InvariantCulture.
+M:System.IO.StringWriter.#ctor(System.Text.StringBuilder);A StringWriter without a format provider formats with the current culture (C7). Pass CultureInfo.InvariantCulture.
+M:System.Environment.SetEnvironmentVariable(System.String,System.String);Global mutable configuration is not allowed in library code (FR-ARC-080).
+M:System.Environment.SetEnvironmentVariable(System.String,System.String,System.EnvironmentVariableTarget);Global mutable configuration is not allowed in library code (FR-ARC-080).
+M:System.AppContext.SetSwitch(System.String,System.Boolean);Global mutable configuration is not allowed in library code (FR-ARC-080).

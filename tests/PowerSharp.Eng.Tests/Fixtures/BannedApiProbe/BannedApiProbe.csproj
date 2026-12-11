@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Compiles one use of every entry of eng/BannedSymbols.txt (T01.02.02, FR-ARC-080). Probe.cs tags each use with
+    "// E:<ID>" (ID of the entry) or "// NOT-BANNED:<what>" (a similar API that must stay allowed).
+    ApiGatesTests builds this project as a library and expects an RS0030 diagnostic with the entry's reason on every
+    tagged line. An ID that does not resolve is ignored silently by the analyzer, so this build is the only proof.
+    Warnings stay warnings here: the probe uses many banned APIs on purpose.
+  -->
+  <PropertyGroup>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);SYSLIB0014;SYSLIB0056;RS0016;RS0017;RS0037;CS1591</NoWarn>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Must fail to build as a library with RS0030 (T01.02.02): DateTime.UtcNow is banned in library code (use TimeProvider). -->
+</Project>

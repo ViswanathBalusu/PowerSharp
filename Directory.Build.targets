@@ -45,5 +45,13 @@
     <Error Condition="'$(PowerSharpProjectKind)' != 'library' and '$(PowerSharpProjectKind)' != 'analyzer' and ('$(IsAotCompatible)' == 'true' or '$(IsTrimmable)' == 'true')"
            Code="PSBLD005"
            Text="Project '$(MSBuildProjectName)' (kind '$(PowerSharpProjectKind)') sets IsAotCompatible or IsTrimmable. These are settings of library projects under src/ only (spec 02 section 5, FR-PLT-026)." />
+
+    <!-- Every library under src/ has its public API baseline files (IR-ARC-004, T01.03.01). -->
+    <PropertyGroup>
+      <_PowerSharpIsSrcLibrary Condition="'$(PowerSharpProjectKind)' == 'library' and $([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)').StartsWith('$([MSBuild]::NormalizeDirectory('$(PowerSharpRepoRoot)', 'src'))', System.StringComparison.OrdinalIgnoreCase))">true</_PowerSharpIsSrcLibrary>
+    </PropertyGroup>
+    <Error Condition="'$(_PowerSharpIsSrcLibrary)' == 'true' and (!Exists('$(MSBuildProjectDirectory)/PublicAPI.Shipped.txt') or !Exists('$(MSBuildProjectDirectory)/PublicAPI.Unshipped.txt'))"
+           Code="PSBLD006"
+           Text="Project '$(MSBuildProjectName)' is a library under src/ but PublicAPI.Shipped.txt or PublicAPI.Unshipped.txt is missing next to the project file. Both files start with the line '#nullable enable' (IR-ARC-004, API10)." />
   </Target>
 </Project>

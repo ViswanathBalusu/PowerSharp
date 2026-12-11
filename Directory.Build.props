@@ -82,8 +82,36 @@
   <PropertyGroup Condition="'$(PowerSharpProjectKind)' == 'library'">
     <IsAotCompatible>true</IsAotCompatible>
     <IsTrimmable>true</IsTrimmable>
+    <!-- IsAotCompatible and IsTrimmable imply these; they are stated so the IL2xxx/IL3xxx gate (NFR-ARC-001, T01.02.03) is visible. -->
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+
+  <!--
+    Banned APIs (FR-ARC-080, T01.02.02): eng/BannedSymbols.txt lists the symbols library code must not use
+    (reflection discovery and emit, process launching, network, registry, System.Drawing, the wall clock,
+    host-culture formatting, randomness). Any use is RS0030, an error through TreatWarningsAsErrors.
+    Libraries only: tests, tools and apps may use these APIs. A justified exception in a library is a local
+    #pragma warning disable RS0030 with the reason in a comment.
+  -->
+  <ItemGroup Condition="'$(PowerSharpProjectKind)' == 'library'">
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="$(PowerSharpEngDir)BannedSymbols.txt" Link="eng/BannedSymbols.txt" />
+  </ItemGroup>
+
+  <!--
+    Public API baseline (IR-ARC-004, API10, T01.03.01): every library keeps PublicAPI.Shipped.txt and
+    PublicAPI.Unshipped.txt next to its project file. A public member that is not listed is RS0016, a listed
+    member that no longer exists is RS0017, both errors. The files must exist for projects under src/
+    (Directory.Build.targets, PSBLD006); fixtures outside src/ without public API may omit them.
+  -->
+  <ItemGroup Condition="'$(PowerSharpProjectKind)' == 'library'">
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildProjectDirectory)/PublicAPI.Shipped.txt" Condition="Exists('$(MSBuildProjectDirectory)/PublicAPI.Shipped.txt')" />
+    <AdditionalFiles Include="$(MSBuildProjectDirectory)/PublicAPI.Unshipped.txt" Condition="Exists('$(MSBuildProjectDirectory)/PublicAPI.Unshipped.txt')" />
+  </ItemGroup>
 
   <!-- Roslyn analyzers and generators run inside the compiler host and target netstandard2.0 (ADR-0005). -->
   <PropertyGroup Condition="'$(PowerSharpProjectKind)' == 'analyzer'">

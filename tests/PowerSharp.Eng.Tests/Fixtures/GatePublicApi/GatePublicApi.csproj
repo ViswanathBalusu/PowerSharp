@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Must fail to build as a library (T01.03.01): Undeclared is public and missing from PublicAPI.Unshipped.txt (RS0016),
+    and PublicAPI.Unshipped.txt lists a member that does not exist (RS0017).
+  -->
+</Project>

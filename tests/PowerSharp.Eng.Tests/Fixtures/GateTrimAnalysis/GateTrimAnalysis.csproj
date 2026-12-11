@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Must fail to build as a library with IL2026 and IL3050 (T01.02.03): reflection-based JSON serialization is not trim or AOT safe. -->
+</Project>

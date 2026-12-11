@@ -36,6 +36,9 @@ internal sealed class SyntheticRepository : IDisposable
             }
         }
 
+        // The banned-API list is an AdditionalFile of every library project (T01.02.02).
+        File.Copy(RepoPaths.Combine("eng", "BannedSymbols.txt"), Path.Combine(Root, "eng", "BannedSymbols.txt"));
+
         foreach (string folder in new[] { "src", "tests" })
         {
             Directory.CreateDirectory(Path.Combine(Root, folder));
@@ -57,7 +60,21 @@ internal sealed class SyntheticRepository : IDisposable
         Directory.CreateDirectory(directory);
         string project = Path.Combine(directory, name + ".csproj");
         File.WriteAllText(project, "<Project Sdk=\"Microsoft.NET.Sdk\">" + Environment.NewLine + body + Environment.NewLine + "</Project>" + Environment.NewLine);
+
+        // A library under src/ keeps its public API baseline next to the project file (PSBLD006, T01.03.01).
+        if (folder.Equals("src", StringComparison.Ordinal) || folder.StartsWith("src/", StringComparison.Ordinal))
+        {
+            AddPublicApiFiles(directory);
+        }
+
         return project;
+    }
+
+    /// <summary>Creates empty <c>PublicAPI.Shipped.txt</c> and <c>PublicAPI.Unshipped.txt</c> files in <paramref name="directory"/>.</summary>
+    public static void AddPublicApiFiles(string directory)
+    {
+        File.WriteAllText(Path.Combine(directory, "PublicAPI.Shipped.txt"), "#nullable enable\n");
+        File.WriteAllText(Path.Combine(directory, "PublicAPI.Unshipped.txt"), "#nullable enable\n");
     }
 
     public void Dispose()

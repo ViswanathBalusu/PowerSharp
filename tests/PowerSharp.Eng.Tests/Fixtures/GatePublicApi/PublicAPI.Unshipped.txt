@@ -1,0 +1,2 @@
+#nullable enable
+GatePublicApi.Removed.Run() -> void
