@@ -5755,3 +5755,58 @@ PowerSharp.CustomXmlPartCollection.Clear() -> void
 PowerSharp.CustomXmlPartCollection.FindByItemId(System.Guid itemId) -> PowerSharp.CustomXmlPart?
 PowerSharp.CustomXmlPartCollection.Remove(PowerSharp.CustomXmlPart! part) -> bool
 PowerSharp.Presentation.CustomXmlParts.get -> PowerSharp.CustomXmlPartCollection!
+PowerSharp.Presentation.Security.get -> PowerSharp.Security.SecuritySettings!
+PowerSharp.Security.EncryptionInfo
+PowerSharp.Security.EncryptionInfo.<Clone>$() -> PowerSharp.Security.EncryptionInfo!
+PowerSharp.Security.EncryptionInfo.Cipher.get -> string!
+PowerSharp.Security.EncryptionInfo.Cipher.init -> void
+PowerSharp.Security.EncryptionInfo.Deconstruct(out PowerSharp.Security.EncryptionKind Kind, out string! Cipher, out int KeyBits, out string! Hash, out int? SpinCount, out bool HasIntegrity) -> void
+PowerSharp.Security.EncryptionInfo.EncryptionInfo(PowerSharp.Security.EncryptionKind Kind, string! Cipher, int KeyBits, string! Hash, int? SpinCount, bool HasIntegrity) -> void
+PowerSharp.Security.EncryptionInfo.Equals(PowerSharp.Security.EncryptionInfo? other) -> bool
+PowerSharp.Security.EncryptionInfo.HasIntegrity.get -> bool
+PowerSharp.Security.EncryptionInfo.HasIntegrity.init -> void
+PowerSharp.Security.EncryptionInfo.Hash.get -> string!
+PowerSharp.Security.EncryptionInfo.Hash.init -> void
+PowerSharp.Security.EncryptionInfo.KeyBits.get -> int
+PowerSharp.Security.EncryptionInfo.KeyBits.init -> void
+PowerSharp.Security.EncryptionInfo.Kind.get -> PowerSharp.Security.EncryptionKind
+PowerSharp.Security.EncryptionInfo.Kind.init -> void
+PowerSharp.Security.EncryptionInfo.SpinCount.get -> int?
+PowerSharp.Security.EncryptionInfo.SpinCount.init -> void
+PowerSharp.Security.EncryptionKind
+PowerSharp.Security.EncryptionKind.Agile = 0 -> PowerSharp.Security.EncryptionKind
+PowerSharp.Security.EncryptionKind.Rc4CryptoApi = 2 -> PowerSharp.Security.EncryptionKind
+PowerSharp.Security.EncryptionKind.Standard = 1 -> PowerSharp.Security.EncryptionKind
+PowerSharp.Security.EncryptionSettings
+PowerSharp.Security.EncryptionSettings.EncryptionSettings() -> void
+PowerSharp.Security.EncryptionSettings.Equals(PowerSharp.Security.EncryptionSettings? other) -> bool
+PowerSharp.Security.EncryptionSettings.Hash.get -> System.Security.Cryptography.HashAlgorithmName
+PowerSharp.Security.EncryptionSettings.Hash.init -> void
+PowerSharp.Security.EncryptionSettings.KeyBits.get -> int
+PowerSharp.Security.EncryptionSettings.KeyBits.init -> void
+PowerSharp.Security.EncryptionSettings.Kind.get -> PowerSharp.Security.EncryptionKind
+PowerSharp.Security.EncryptionSettings.Kind.init -> void
+PowerSharp.Security.EncryptionSettings.Rc4KeyBits.get -> int
+PowerSharp.Security.EncryptionSettings.Rc4KeyBits.init -> void
+PowerSharp.Security.EncryptionSettings.SpinCount.get -> int
+PowerSharp.Security.EncryptionSettings.SpinCount.init -> void
+PowerSharp.Security.SecuritySettings
+PowerSharp.Security.SecuritySettings.EncryptDocumentProperties.get -> bool
+PowerSharp.Security.SecuritySettings.EncryptDocumentProperties.set -> void
+PowerSharp.Security.SecuritySettings.Encryption.get -> PowerSharp.Security.EncryptionInfo?
+PowerSharp.Security.SecuritySettings.HasPassword.get -> bool
+PowerSharp.Security.SecuritySettings.RemovePassword() -> void
+PowerSharp.Security.SecuritySettings.SetPassword(PowerSharp.Security.SecretValue! password, PowerSharp.Security.EncryptionSettings? settings = null) -> void
+override PowerSharp.Security.EncryptionInfo.Equals(object? obj) -> bool
+override PowerSharp.Security.EncryptionInfo.GetHashCode() -> int
+override PowerSharp.Security.EncryptionInfo.ToString() -> string!
+override PowerSharp.Security.EncryptionSettings.<Clone>$() -> PowerSharp.Security.EncryptionSettings!
+override PowerSharp.Security.EncryptionSettings.Equals(object? obj) -> bool
+override PowerSharp.Security.EncryptionSettings.GetHashCode() -> int
+override PowerSharp.Security.EncryptionSettings.ToString() -> string!
+override PowerSharp.Security.EncryptionSettings.Validate() -> void
+override sealed PowerSharp.Security.EncryptionSettings.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.Security.EncryptionInfo.operator !=(PowerSharp.Security.EncryptionInfo? left, PowerSharp.Security.EncryptionInfo? right) -> bool
+static PowerSharp.Security.EncryptionInfo.operator ==(PowerSharp.Security.EncryptionInfo? left, PowerSharp.Security.EncryptionInfo? right) -> bool
+static PowerSharp.Security.EncryptionSettings.operator !=(PowerSharp.Security.EncryptionSettings? left, PowerSharp.Security.EncryptionSettings? right) -> bool
+static PowerSharp.Security.EncryptionSettings.operator ==(PowerSharp.Security.EncryptionSettings? left, PowerSharp.Security.EncryptionSettings? right) -> bool

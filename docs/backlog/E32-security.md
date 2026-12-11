@@ -239,7 +239,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.03.05 — SecuritySettings and encryption settings
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T32.03.01
 - Spec: IR-SEC-001, FR-SEC-008
