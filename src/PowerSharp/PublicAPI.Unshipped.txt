@@ -2962,3 +2962,71 @@ static PowerSharp.Shapes.Geometry.PresetTextWarpTokens.TryParse(System.ReadOnlyS
 PowerSharp.Shapes.Shape.Placeholder.get -> PowerSharp.Placeholder?
 PowerSharp.Shapes.Shape.Placeholder.set -> void
 PowerSharp.Shapes.Shape.PromptText.get -> string?
+PowerSharp.Equations.MathBreak
+PowerSharp.Equations.MathBreak.<Clone>$() -> PowerSharp.Equations.MathBreak!
+PowerSharp.Equations.MathBreak.AlignAt.get -> int?
+PowerSharp.Equations.MathBreak.Deconstruct(out int? AlignAt) -> void
+PowerSharp.Equations.MathBreak.Equals(PowerSharp.Equations.MathBreak? other) -> bool
+PowerSharp.Equations.MathBreak.MathBreak(int? AlignAt) -> void
+PowerSharp.Equations.MathDelimiterShape
+PowerSharp.Equations.MathDelimiterShape.Centered = 0 -> PowerSharp.Equations.MathDelimiterShape
+PowerSharp.Equations.MathDelimiterShape.Match = 1 -> PowerSharp.Equations.MathDelimiterShape
+PowerSharp.Equations.MathDelimiterShape.Unknown = 2 -> PowerSharp.Equations.MathDelimiterShape
+PowerSharp.Equations.MathFractionKind
+PowerSharp.Equations.MathFractionKind.Bar = 0 -> PowerSharp.Equations.MathFractionKind
+PowerSharp.Equations.MathFractionKind.Linear = 2 -> PowerSharp.Equations.MathFractionKind
+PowerSharp.Equations.MathFractionKind.NoBar = 3 -> PowerSharp.Equations.MathFractionKind
+PowerSharp.Equations.MathFractionKind.Skewed = 1 -> PowerSharp.Equations.MathFractionKind
+PowerSharp.Equations.MathFractionKind.Unknown = 4 -> PowerSharp.Equations.MathFractionKind
+PowerSharp.Equations.MathHorizontalAlignment
+PowerSharp.Equations.MathHorizontalAlignment.Center = 1 -> PowerSharp.Equations.MathHorizontalAlignment
+PowerSharp.Equations.MathHorizontalAlignment.Left = 0 -> PowerSharp.Equations.MathHorizontalAlignment
+PowerSharp.Equations.MathHorizontalAlignment.Right = 2 -> PowerSharp.Equations.MathHorizontalAlignment
+PowerSharp.Equations.MathHorizontalAlignment.Unknown = 3 -> PowerSharp.Equations.MathHorizontalAlignment
+PowerSharp.Equations.MathJustification
+PowerSharp.Equations.MathJustification.Center = 2 -> PowerSharp.Equations.MathJustification
+PowerSharp.Equations.MathJustification.CenterGroup = 3 -> PowerSharp.Equations.MathJustification
+PowerSharp.Equations.MathJustification.Left = 0 -> PowerSharp.Equations.MathJustification
+PowerSharp.Equations.MathJustification.Right = 1 -> PowerSharp.Equations.MathJustification
+PowerSharp.Equations.MathJustification.Unknown = 4 -> PowerSharp.Equations.MathJustification
+PowerSharp.Equations.MathLimitLocation
+PowerSharp.Equations.MathLimitLocation.SubSuperscript = 1 -> PowerSharp.Equations.MathLimitLocation
+PowerSharp.Equations.MathLimitLocation.UnderOver = 0 -> PowerSharp.Equations.MathLimitLocation
+PowerSharp.Equations.MathLimitLocation.Unknown = 2 -> PowerSharp.Equations.MathLimitLocation
+PowerSharp.Equations.MathScript
+PowerSharp.Equations.MathScript.DoubleStruck = 3 -> PowerSharp.Equations.MathScript
+PowerSharp.Equations.MathScript.Fraktur = 2 -> PowerSharp.Equations.MathScript
+PowerSharp.Equations.MathScript.Monospace = 5 -> PowerSharp.Equations.MathScript
+PowerSharp.Equations.MathScript.Roman = 0 -> PowerSharp.Equations.MathScript
+PowerSharp.Equations.MathScript.SansSerif = 4 -> PowerSharp.Equations.MathScript
+PowerSharp.Equations.MathScript.Script = 1 -> PowerSharp.Equations.MathScript
+PowerSharp.Equations.MathScript.Unknown = 6 -> PowerSharp.Equations.MathScript
+PowerSharp.Equations.MathSpacingRule
+PowerSharp.Equations.MathSpacingRule.Double = 2 -> PowerSharp.Equations.MathSpacingRule
+PowerSharp.Equations.MathSpacingRule.Exactly = 3 -> PowerSharp.Equations.MathSpacingRule
+PowerSharp.Equations.MathSpacingRule.Multiple = 4 -> PowerSharp.Equations.MathSpacingRule
+PowerSharp.Equations.MathSpacingRule.OneAndHalf = 1 -> PowerSharp.Equations.MathSpacingRule
+PowerSharp.Equations.MathSpacingRule.Single = 0 -> PowerSharp.Equations.MathSpacingRule
+PowerSharp.Equations.MathSpacingRule.Unknown = 5 -> PowerSharp.Equations.MathSpacingRule
+PowerSharp.Equations.MathStyle
+PowerSharp.Equations.MathStyle.Bold = 1 -> PowerSharp.Equations.MathStyle
+PowerSharp.Equations.MathStyle.BoldItalic = 3 -> PowerSharp.Equations.MathStyle
+PowerSharp.Equations.MathStyle.Italic = 2 -> PowerSharp.Equations.MathStyle
+PowerSharp.Equations.MathStyle.Plain = 0 -> PowerSharp.Equations.MathStyle
+PowerSharp.Equations.MathStyle.Unknown = 4 -> PowerSharp.Equations.MathStyle
+PowerSharp.Equations.MathVerticalAlignment
+PowerSharp.Equations.MathVerticalAlignment.Bottom = 2 -> PowerSharp.Equations.MathVerticalAlignment
+PowerSharp.Equations.MathVerticalAlignment.Center = 1 -> PowerSharp.Equations.MathVerticalAlignment
+PowerSharp.Equations.MathVerticalAlignment.Top = 0 -> PowerSharp.Equations.MathVerticalAlignment
+PowerSharp.Equations.MathVerticalAlignment.Unknown = 3 -> PowerSharp.Equations.MathVerticalAlignment
+PowerSharp.Equations.MathVerticalPosition
+PowerSharp.Equations.MathVerticalPosition.Bottom = 1 -> PowerSharp.Equations.MathVerticalPosition
+PowerSharp.Equations.MathVerticalPosition.Top = 0 -> PowerSharp.Equations.MathVerticalPosition
+PowerSharp.Equations.MathVerticalPosition.Unknown = 2 -> PowerSharp.Equations.MathVerticalPosition
+const PowerSharp.Equations.MathBreak.MaximumAlignAt = 255 -> int
+const PowerSharp.Equations.MathBreak.MinimumAlignAt = 1 -> int
+override PowerSharp.Equations.MathBreak.Equals(object? obj) -> bool
+override PowerSharp.Equations.MathBreak.GetHashCode() -> int
+override PowerSharp.Equations.MathBreak.ToString() -> string!
+static PowerSharp.Equations.MathBreak.operator !=(PowerSharp.Equations.MathBreak? left, PowerSharp.Equations.MathBreak? right) -> bool
+static PowerSharp.Equations.MathBreak.operator ==(PowerSharp.Equations.MathBreak? left, PowerSharp.Equations.MathBreak? right) -> bool
