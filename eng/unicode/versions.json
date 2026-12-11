@@ -124,6 +124,56 @@
           "name": "emoji-zwj-sequences.txt",
           "url": "https://www.unicode.org/Public/17.0.0/emoji/emoji-zwj-sequences.txt",
           "sha256": "5b25441daed2322b068c5e70cda522946a4f0274df864445a1965a92e5fc5cad"
+        },
+        {
+          "name": "BidiTest.txt",
+          "url": "https://www.unicode.org/Public/17.0.0/ucd/BidiTest.txt",
+          "sha256": "888bdfc8090652272d1f859cdb00ae659e2dc6c26740be61ef1d03998a687620"
+        },
+        {
+          "name": "BidiCharacterTest.txt",
+          "url": "https://www.unicode.org/Public/17.0.0/ucd/BidiCharacterTest.txt",
+          "sha256": "a3e6e905ab5afbe318a96df5401d0372a04cd73ef139ab5e3cf0ae241c255488"
+        },
+        {
+          "name": "NormalizationTest.txt",
+          "url": "https://www.unicode.org/Public/17.0.0/ucd/NormalizationTest.txt",
+          "sha256": "5019ffd530751a741900c849c0e010332f142a3612234639bd200b82138a87db"
+        },
+        {
+          "name": "CaseFolding.txt",
+          "url": "https://www.unicode.org/Public/17.0.0/ucd/CaseFolding.txt",
+          "sha256": "ff8d8fefbf123574205085d6714c36149eb946d717a0c585c27f0f4ef58c4183"
+        },
+        {
+          "name": "LineBreakTest.txt",
+          "url": "https://www.unicode.org/Public/17.0.0/ucd/auxiliary/LineBreakTest.txt",
+          "sha256": "e69884e0dde6a8724873f885d68c52dc14518abf9ae4ca9e2283b8773db3b752"
+        },
+        {
+          "name": "GraphemeBreakTest.txt",
+          "url": "https://www.unicode.org/Public/17.0.0/ucd/auxiliary/GraphemeBreakTest.txt",
+          "sha256": "e2d134d2c52919bace503ebb6a551c1855fe1a1faec18478c78fff254a1793ec"
+        },
+        {
+          "name": "WordBreakTest.txt",
+          "url": "https://www.unicode.org/Public/17.0.0/ucd/auxiliary/WordBreakTest.txt",
+          "sha256": "1de23a75f37904abc7d206239ee8d34f8fdf0fb4ab32a7174dfbabbde25419b2"
+        },
+        {
+          "name": "SentenceBreakTest.txt",
+          "url": "https://www.unicode.org/Public/17.0.0/ucd/auxiliary/SentenceBreakTest.txt",
+          "sha256": "12cb47d028ded0c1cb8a28558f95479cbcd24559c46977015c82f3b50a1cc6e4"
+        },
+        {
+          "name": "SentenceBreakProperty.txt",
+          "url": "https://www.unicode.org/Public/17.0.0/ucd/auxiliary/SentenceBreakProperty.txt",
+          "sha256": "871c0c985ad95125e25b302414065a10839d068970bceb383ecec138f22a0a18"
+        },
+        {
+          "name": "emoji-test.txt",
+          "url": "https://www.unicode.org/Public/17.0.0/emoji/emoji-test.txt",
+          "sha256": "1d8a944f88d7952f7ef7c5167fef3c67995bcae24543949710231b03a201acda"
         }
       ]
     }

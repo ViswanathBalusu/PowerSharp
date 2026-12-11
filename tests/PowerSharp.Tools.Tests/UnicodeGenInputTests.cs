@@ -177,6 +177,53 @@ public sealed class UnicodeGenInputTests
         Assert.IsGreaterThan(1000, data.EmojiZwjSequences.Count);
         Assert.AreEqual(CodePointRange.CodeSpaceSize, data.Properties["Line_Break"].CodePointCount);
         Assert.AreEqual(2025, data.Headers["Scripts.txt"].CopyrightYear);
+        Assert.IsFalse(data.Headers.Keys.Any(name => UcdCatalog.Files.Single(f => f.Name == name).Format == UcdFormat.TestData), "the generator does not parse the conformance test files");
+    }
+
+    [TestMethod]
+    public void Catalog_TestDataFiles_AreTheConformanceInputsAndAreNotParsed()
+    {
+        string[] expected =
+        [
+            "BidiTest.txt", "BidiCharacterTest.txt", "NormalizationTest.txt", "CaseFolding.txt", "LineBreakTest.txt", "GraphemeBreakTest.txt",
+            "WordBreakTest.txt", "SentenceBreakTest.txt", "SentenceBreakProperty.txt", "emoji-test.txt",
+        ];
+
+        string[] actual = [.. UcdCatalog.Files.Where(f => f.Format == UcdFormat.TestData).Select(f => f.Name)];
+
+        CollectionAssert.AreEqual(expected, actual);
+        Assert.IsTrue(UcdCatalog.Files.Where(f => f.Format == UcdFormat.TestData).All(f => f.Property is null));
+        Assert.AreEqual("https://www.unicode.org/Public/17.0.0/emoji/emoji-test.txt", UcdCatalog.UrlFor("17.0.0", UcdCatalog.Files.Single(f => f.Name == "emoji-test.txt")));
+        Assert.AreEqual("https://www.unicode.org/Public/17.0.0/ucd/auxiliary/LineBreakTest.txt", UcdCatalog.UrlFor("17.0.0", UcdCatalog.Files.Single(f => f.Name == "LineBreakTest.txt")));
+    }
+
+    [TestMethod]
+    public void Verify_TestDataFile_IsCheckedLikeEveryOtherFile()
+    {
+        using var folder = TempUcdFolder.Create(("NormalizationTest.txt", "this is not a UCD file at all\n"));
+        Assert.IsEmpty(UcdVerifier.Verify(folder.Path, folder.Version));
+
+        File.AppendAllText(Path.Combine(folder.Path, "NormalizationTest.txt"), "changed\n");
+        File.Delete(Path.Combine(folder.Path, "emoji-test.txt"));
+        List<string> problems = UcdVerifier.Verify(folder.Path, folder.Version);
+
+        Assert.HasCount(2, problems);
+        Assert.IsTrue(problems.Any(p => p.StartsWith("NormalizationTest.txt: SHA-256 mismatch", StringComparison.Ordinal)), string.Join("\n", problems));
+        Assert.IsTrue(problems.Any(p => p.StartsWith("emoji-test.txt: missing", StringComparison.Ordinal)), string.Join("\n", problems));
+    }
+
+    [TestMethod]
+    public void CommittedTestDataFiles_NameUnicode17InTheirHeader()
+    {
+        string directory = Path.Combine(RepositoryRoot(), "eng", "unicode", "17.0.0");
+        foreach (UcdFileSpec spec in UcdCatalog.Files.Where(f => f.Format == UcdFormat.TestData))
+        {
+            string header = string.Join('\n', File.ReadLines(Path.Combine(directory, spec.Name), Encoding.UTF8).Take(12));
+
+            // emoji-test.txt carries "# Version: 17.0" instead of the version in the file name line.
+            bool names17 = header.Contains("-17.0.0.txt", StringComparison.Ordinal) || header.Contains("# Version: 17.0", StringComparison.Ordinal);
+            Assert.IsTrue(names17, $"{spec.Name} does not say Unicode 17.0 in its header");
+        }
     }
 
     private static void AssertSequence<T>(IEnumerable<T> actual, params T[] expected)
@@ -247,6 +294,7 @@ public sealed class UnicodeGenInputTests
                 UcdFormat.BidiBrackets => "0028; 0029; o\n",
                 UcdFormat.SpecialCasing => "00DF; 00DF; 0053 0073; 0053 0053;\n",
                 UcdFormat.EmojiSequences => "1F468 200D 1F466 ; RGI_Emoji_ZWJ_Sequence ; family\n",
+                UcdFormat.TestData => "# " + System.IO.Path.GetFileNameWithoutExtension(spec.Name) + "-17.0.0.txt\n0041 ; not parsed by the generator\n",
                 _ => throw new InvalidOperationException(spec.Format.ToString()),
             };
         }

@@ -37,6 +37,12 @@ internal enum UcdFormat
 
     /// <summary>emoji-zwj-sequences.txt.</summary>
     EmojiSequences,
+
+    /// <summary>
+    /// A conformance test file or another input of the test projects (BidiTest.txt, NormalizationTest.txt, emoji-test.txt, CaseFolding.txt and so on).
+    /// It is fetched and pinned like the others but the generator never parses it.
+    /// </summary>
+    TestData,
 }
 
 /// <summary>A file of the UCD input set.</summary>
@@ -46,7 +52,7 @@ internal enum UcdFormat
 /// <param name="Property">The property a <see cref="UcdFormat.Values"/> file defines; <see langword="null"/> for the other formats.</param>
 internal sealed record UcdFileSpec(string Name, string RelativePath, UcdFormat Format, string? Property);
 
-/// <summary>The files of chapter 12 section 6.3.</summary>
+/// <summary>The files of chapter 12 section 6.3, followed by the pinned conformance test inputs (<see cref="UcdFormat.TestData"/>).</summary>
 internal static class UcdCatalog
 {
     /// <summary>The only host the tool downloads from.</summary>
@@ -79,6 +85,18 @@ internal static class UcdCatalog
         new("BidiBrackets.txt", "ucd/BidiBrackets.txt", UcdFormat.BidiBrackets, null),
         new("SpecialCasing.txt", "ucd/SpecialCasing.txt", UcdFormat.SpecialCasing, null),
         new("emoji-zwj-sequences.txt", "emoji/emoji-zwj-sequences.txt", UcdFormat.EmojiSequences, null),
+
+        // Conformance inputs of the test projects (spec 12 section 1, spec 36 section 3): pinned and verified, never parsed by the generator.
+        new("BidiTest.txt", "ucd/BidiTest.txt", UcdFormat.TestData, null),
+        new("BidiCharacterTest.txt", "ucd/BidiCharacterTest.txt", UcdFormat.TestData, null),
+        new("NormalizationTest.txt", "ucd/NormalizationTest.txt", UcdFormat.TestData, null),
+        new("CaseFolding.txt", "ucd/CaseFolding.txt", UcdFormat.TestData, null),
+        new("LineBreakTest.txt", "ucd/auxiliary/LineBreakTest.txt", UcdFormat.TestData, null),
+        new("GraphemeBreakTest.txt", "ucd/auxiliary/GraphemeBreakTest.txt", UcdFormat.TestData, null),
+        new("WordBreakTest.txt", "ucd/auxiliary/WordBreakTest.txt", UcdFormat.TestData, null),
+        new("SentenceBreakTest.txt", "ucd/auxiliary/SentenceBreakTest.txt", UcdFormat.TestData, null),
+        new("SentenceBreakProperty.txt", "ucd/auxiliary/SentenceBreakProperty.txt", UcdFormat.TestData, null),
+        new("emoji-test.txt", "emoji/emoji-test.txt", UcdFormat.TestData, null),
     ];
 
     /// <summary>Gets the download URL of a file of a Unicode version.</summary>
@@ -460,6 +478,11 @@ internal sealed class UcdDataSet
 
         foreach (UcdFileSpec spec in UcdCatalog.Files)
         {
+            if (spec.Format == UcdFormat.TestData)
+            {
+                continue;
+            }
+
             string text = File.ReadAllText(Path.Combine(directory, spec.Name), Encoding.UTF8);
             try
             {

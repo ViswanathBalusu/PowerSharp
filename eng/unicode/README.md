@@ -11,7 +11,7 @@ eng/unicode/
 
 ## What is committed and why
 
-The data files are committed. They are plain text, about 6.9 MB for Unicode 17.0, and published under the Unicode License v3, which allows redistribution (the license text is in `THIRD-PARTY-NOTICES.md`). Committing them keeps every clone buildable offline, lets the build target regenerate the tables without a network, and lets CI check that regeneration does not change the committed output. `.gitattributes` marks them `-text`, so line-end conversion can never change a hash. Only files that chapter 12 section 6.3 needs are here. The conformance test files (`BidiTest.txt`, `LineBreakTest.txt`, `NormalizationTest.txt`, `emoji-test.txt` and so on) are test inputs, not generator inputs, and are not part of this folder.
+The data files are committed. They are plain text, about 6.9 MB of generator inputs and 22.3 MB of conformance test inputs for Unicode 17.0 (29.2 MB in all), and published under the Unicode License v3, which allows redistribution (the license text is in `THIRD-PARTY-NOTICES.md`). Committing them keeps every clone buildable offline, lets the build target regenerate the tables without a network, and lets CI check that regeneration does not change the committed output. `.gitattributes` marks them `-text`, so line-end conversion can never change a hash. Besides the files that chapter 12 section 6.3 needs, the folder holds the official conformance test files that the test suites read (spec 12 section 1, spec 36 section 3; see "Conformance test inputs" below). They are catalogued as `UcdFormat.TestData`: `fetch` downloads them and `verify` and `parse` check their SHA-256 like every other file, but the generator never parses them.
 
 ## Commands
 
@@ -61,6 +61,22 @@ Options: `--version <v>` (default: `current` of `versions.json`), `--root <dir>`
 
 The list lives in `UcdCatalog` in `tools/UnicodeGen/UcdManifest.cs`.
 
+## Conformance test inputs
+
+These files are inputs of the test projects, not of the generator. They are pinned in `versions.json`, verified by `verify` and `parse`, and ignored by the table generator (format `TestData`). Each header names Unicode 17.0.0 (`emoji-test.txt` says `Version: 17.0`); `CommittedTestDataFiles_NameUnicode17InTheirHeader` checks that.
+
+| File | Source below `https://www.unicode.org/Public/<version>/` | Used by |
+|---|---|---|
+| `BidiTest.txt`, `BidiCharacterTest.txt` | `ucd/` | UAX #9 conformance (FR-LYT-104) |
+| `NormalizationTest.txt` | `ucd/` | UAX #15 conformance, all four forms (FR-LYT-112, FR-LYT-117) |
+| `CaseFolding.txt` | `ucd/` | case folding data for tests (not a generator input; the generator reads `SpecialCasing.txt` and `UnicodeData.txt`) |
+| `LineBreakTest.txt` | `ucd/auxiliary/` | UAX #14 conformance (FR-LYT-106) |
+| `GraphemeBreakTest.txt`, `WordBreakTest.txt`, `SentenceBreakTest.txt` | `ucd/auxiliary/` | UAX #29 conformance (FR-LYT-109) |
+| `SentenceBreakProperty.txt` | `ucd/auxiliary/` | Sentence_Break property data for the `SentenceBreakTest.txt` suite |
+| `emoji-test.txt` | `emoji/` | UTS #51 recognition of every fully-qualified sequence (FR-LYT-111) |
+
+They live flat next to the generator inputs. A conformance file that a new Unicode version renames or moves is handled like any other catalog change (step 1 of "Adopting a new Unicode version"), and step 2 of that list fetches the new conformance files together with the data files.
+
 ## Parsing rules
 
 - The common format is `code point(s) ; value # comment`. Multi-property files use `code point(s) ; Property [; value]`; a line without a value is a binary property and its code points get the value `Yes`.
@@ -78,7 +94,7 @@ Unicode publishes a new version every September. Steps (FR-LYT-115, ADR-0008):
 2. Fetch and pin the new version: `dotnet run tools/UnicodeGen/UnicodeGen.cs -- fetch --version <new> --pin --current`. This writes `eng/unicode/<new>/` and adds the URLs and SHA-256 values to `versions.json`. Review the diff of `versions.json`: only the new version appears, the old version's hashes do not change.
 3. Run `parse`. Fix what it reports: new property values that the parsers or `PropertyValueAliases.txt` handling reject, or an inconsistency between files. Update `THIRD-PARTY-NOTICES.md` when the notice reports a new copyright year.
 4. regenerate the tables (`generate`, or build `PowerSharp.Text` or `PowerSharp.Primitives`, whose MSBuild target runs it) and commit the regenerated output with the data. New property values change the generated `Ucd*` enums; fix the code that uses them.
-5. Fetch the conformance files of the new version (`BidiTest.txt`, `BidiCharacterTest.txt`, `LineBreakTest.txt`, `GraphemeBreakTest.txt`, `WordBreakTest.txt`, `SentenceBreakTest.txt`, `NormalizationTest.txt`, `emoji-test.txt`) as the test tasks describe and rerun the conformance suites; every one must pass 100 % (TR-LYT-003). Adjust algorithms where UAX #9, #14, #15, #29 or UTS #51 changed.
+5. The conformance files of the new version (the table "Conformance test inputs") were fetched and pinned by step 2; check that each header names the new version and rerun the conformance suites; every one must pass 100 % (TR-LYT-003). Adjust algorithms where UAX #9, #14, #15, #29 or UTS #51 changed.
 6. Update the standards index `docs/standards/README.md` (Unicode, UAX and UTS revisions) and the version named in spec 12, spec 36 and ADR-0008 where they say "17.0".
 7. Remove the folder of the old version when no test or decision needs it, and drop it from `versions.json` in the same change.
 8. Run `dotnet test PowerSharp.slnx`, in particular `UnicodeGen*Tests` in `tests/PowerSharp.Tools.Tests`, and check that CI's regeneration check is clean.
