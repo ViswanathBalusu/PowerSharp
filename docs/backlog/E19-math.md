@@ -325,7 +325,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.05.04 — Operator, integral and function catalogues
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T19.05.01
 - Spec: FR-MTH-093, FR-MTH-094

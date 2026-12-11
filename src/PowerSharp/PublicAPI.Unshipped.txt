@@ -5251,3 +5251,77 @@ static PowerSharp.Equations.MathPlainText.GetAccessibleText(PowerSharp.Equations
 static PowerSharp.Equations.MathPlainText.GetAccessibleText(PowerSharp.Equations.MathContent! content, PowerSharp.Equations.MathAccessibleTextForm form) -> string!
 static PowerSharp.Equations.MathPlainText.GetPlainText(PowerSharp.Equations.MathContent! content) -> string!
 static PowerSharp.Equations.MathPlainText.GetPlainText(PowerSharp.Equations.MathContent! content, PowerSharp.Equations.MathTextMode mode) -> string!
+PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Arccos = 13 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Arccosh = 19 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Arccot = 17 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Arccoth = 23 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Arccsc = 15 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Arccsch = 21 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Arcosh = 25 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Arcoth = 29 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Arcsch = 27 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Arcsec = 16 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Arcsech = 22 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Arcsin = 12 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Arcsinh = 18 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Arctan = 14 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Arctanh = 20 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Arg = 36 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Arsech = 28 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Arsinh = 24 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Artanh = 26 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Cos = 1 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Cosh = 7 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Cot = 5 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Coth = 11 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Csc = 3 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Csch = 9 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Deg = 37 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Det = 33 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Dim = 34 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Exp = 32 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Gcd = 38 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Hom = 39 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Inf = 46 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Ker = 35 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Lg = 30 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Lim = 42 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Ln = 31 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Log = 41 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Max = 44 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Min = 43 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Pr = 40 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Sec = 4 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Sech = 10 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Sin = 0 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Sinh = 6 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Sup = 45 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Tan = 2 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionName.Tanh = 8 -> PowerSharp.Equations.MathFunctionName
+PowerSharp.Equations.MathFunctionNameExtensions
+PowerSharp.Equations.MathIntegralKind
+PowerSharp.Equations.MathIntegralKind.Contour = 3 -> PowerSharp.Equations.MathIntegralKind
+PowerSharp.Equations.MathIntegralKind.Double = 1 -> PowerSharp.Equations.MathIntegralKind
+PowerSharp.Equations.MathIntegralKind.Single = 0 -> PowerSharp.Equations.MathIntegralKind
+PowerSharp.Equations.MathIntegralKind.Surface = 4 -> PowerSharp.Equations.MathIntegralKind
+PowerSharp.Equations.MathIntegralKind.Triple = 2 -> PowerSharp.Equations.MathIntegralKind
+PowerSharp.Equations.MathIntegralKind.Volume = 5 -> PowerSharp.Equations.MathIntegralKind
+PowerSharp.Equations.MathIntegralKindExtensions
+PowerSharp.Equations.MathNaryOperator
+PowerSharp.Equations.MathNaryOperator.Coproduct = 2 -> PowerSharp.Equations.MathNaryOperator
+PowerSharp.Equations.MathNaryOperator.Intersection = 3 -> PowerSharp.Equations.MathNaryOperator
+PowerSharp.Equations.MathNaryOperator.LogicalAnd = 5 -> PowerSharp.Equations.MathNaryOperator
+PowerSharp.Equations.MathNaryOperator.LogicalOr = 6 -> PowerSharp.Equations.MathNaryOperator
+PowerSharp.Equations.MathNaryOperator.Product = 1 -> PowerSharp.Equations.MathNaryOperator
+PowerSharp.Equations.MathNaryOperator.Sum = 0 -> PowerSharp.Equations.MathNaryOperator
+PowerSharp.Equations.MathNaryOperator.Union = 4 -> PowerSharp.Equations.MathNaryOperator
+PowerSharp.Equations.MathNaryOperatorExtensions
+static PowerSharp.Equations.MathBuilder.Function(PowerSharp.Equations.MathFunctionName name, PowerSharp.Equations.MathSpec argument) -> PowerSharp.Equations.MathFunction!
+static PowerSharp.Equations.MathBuilder.Integral(PowerSharp.Equations.MathIntegralKind kind, PowerSharp.Equations.MathSpec? lower, PowerSharp.Equations.MathSpec? upper, PowerSharp.Equations.MathSpec body, PowerSharp.Equations.MathLimitLocation? limits = null) -> PowerSharp.Equations.MathNary!
+static PowerSharp.Equations.MathBuilder.Nary(PowerSharp.Equations.MathNaryOperator op, PowerSharp.Equations.MathSpec? lower, PowerSharp.Equations.MathSpec? upper, PowerSharp.Equations.MathSpec body, PowerSharp.Equations.MathLimitLocation? limits = null) -> PowerSharp.Equations.MathNary!
+static PowerSharp.Equations.MathFunctionNameExtensions.IsLimitTaking(this PowerSharp.Equations.MathFunctionName name) -> bool
+static PowerSharp.Equations.MathFunctionNameExtensions.TakesLimitBelow(this PowerSharp.Equations.MathFunctionName name) -> bool
+static PowerSharp.Equations.MathFunctionNameExtensions.ToText(this PowerSharp.Equations.MathFunctionName name) -> string!
+static PowerSharp.Equations.MathIntegralKindExtensions.ToCharacter(this PowerSharp.Equations.MathIntegralKind kind) -> string!
+static PowerSharp.Equations.MathNaryOperatorExtensions.ToCharacter(this PowerSharp.Equations.MathNaryOperator op) -> string!

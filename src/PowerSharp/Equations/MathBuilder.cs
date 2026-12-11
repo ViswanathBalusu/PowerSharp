@@ -233,8 +233,9 @@ public static class MathBuilder
         return scripts;
     }
 
+#pragma warning disable RS0026 // The overloads of Nary and of Integral differ in the type of the first argument and take the limit location as an optional last parameter by spec 19 section 3.4.
     /// <summary>Creates an n-ary structure: an operator with limits and a body, such as a sum or a product.</summary>
-    /// <param name="op">The operator character: one Unicode code point, declared as given; the empty string declares an operator without a glyph.</param>
+    /// <param name="op">The operator character: one Unicode code point, declared as given; the empty string declares an operator without a glyph. The operators of <see cref="MathNaryOperator"/> have their own overload.</param>
     /// <param name="lower">The lower limit, or <see langword="null"/> for none, which declares the lower limit hidden.</param>
     /// <param name="upper">The upper limit, or <see langword="null"/> for none, which declares the upper limit hidden.</param>
     /// <param name="body">The operand.</param>
@@ -270,7 +271,21 @@ public static class MathBuilder
         return nary;
     }
 
-    /// <summary>Creates an integral (U+222B) with limits and a body; the other integral operators are made with <see cref="Nary"/>.</summary>
+    /// <summary>Creates an n-ary structure with an operator of the catalogue, such as a sum or a product.</summary>
+    /// <param name="op">The operator; its character is declared (FR-MTH-093).</param>
+    /// <param name="lower">The lower limit, or <see langword="null"/> for none, which declares the lower limit hidden.</param>
+    /// <param name="upper">The upper limit, or <see langword="null"/> for none, which declares the upper limit hidden.</param>
+    /// <param name="body">The operand.</param>
+    /// <param name="limits">Where the limits stand, or <see langword="null"/> to declare nothing and leave it to the operator (spec 19 section 6.1).</param>
+    /// <returns>The structure.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="op"/> is not a member of <see cref="MathNaryOperator"/>, or <paramref name="limits"/> is not a member of <see cref="MathLimitLocation"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="limits"/> is <c>Unknown</c>.</exception>
+    /// <exception cref="InvalidOperationException">A node has an owner (the message names it), appears twice, or would nest too deep. No node moves.</exception>
+    public static MathNary Nary(MathNaryOperator op, MathSpec? lower, MathSpec? upper, MathSpec body, MathLimitLocation? limits = null)
+    {
+        return Nary(op.ToCharacter(), lower, upper, body, limits);
+    }
+    /// <summary>Creates an integral (U+222B) with limits and a body; the other integral operators are made with <see cref="Integral(MathIntegralKind, MathSpec?, MathSpec?, MathSpec, MathLimitLocation?)"/>.</summary>
     /// <param name="lower">The lower limit, or <see langword="null"/> for none, which declares the lower limit hidden.</param>
     /// <param name="upper">The upper limit, or <see langword="null"/> for none, which declares the upper limit hidden.</param>
     /// <param name="body">The integrand.</param>
@@ -284,6 +299,21 @@ public static class MathBuilder
         return Nary(MathNary.DefaultOperator, lower, upper, body, limits);
     }
 
+    /// <summary>Creates an integral of the given kind with limits and a body.</summary>
+    /// <param name="kind">The kind of integral; its character is declared (FR-MTH-093).</param>
+    /// <param name="lower">The lower limit, or <see langword="null"/> for none, which declares the lower limit hidden.</param>
+    /// <param name="upper">The upper limit, or <see langword="null"/> for none, which declares the upper limit hidden.</param>
+    /// <param name="body">The integrand.</param>
+    /// <param name="limits">Where the limits stand, or <see langword="null"/> to leave it to the operator, which sets them beside the sign.</param>
+    /// <returns>The structure.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a member of <see cref="MathIntegralKind"/>, or <paramref name="limits"/> is not a member of <see cref="MathLimitLocation"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="limits"/> is <c>Unknown</c>.</exception>
+    /// <exception cref="InvalidOperationException">A node has an owner (the message names it), appears twice, or would nest too deep. No node moves.</exception>
+    public static MathNary Integral(MathIntegralKind kind, MathSpec? lower, MathSpec? upper, MathSpec body, MathLimitLocation? limits = null)
+    {
+        return Nary(kind.ToCharacter(), lower, upper, body, limits);
+    }
+#pragma warning restore RS0026
     /// <summary>Creates delimiters around parts that the separator character divides.</summary>
     /// <param name="open">The opening character: one Unicode code point, declared as given; the empty string for none.</param>
     /// <param name="close">The closing character: one Unicode code point, declared as given; the empty string for none.</param>
@@ -321,6 +351,20 @@ public static class MathBuilder
         return function;
     }
 
+    /// <summary>
+    /// Creates a function applied to an argument with a name of the catalogue, such as <c>sin x</c>. The name is one math run with
+    /// the text of the name and no declared style: names in a function name argument render upright (spec 19 section 6.6.3). For a
+    /// limit-taking name, give the name its limit with <see cref="Below"/> and pass the result to <see cref="Function(MathSpec, MathSpec)"/>.
+    /// </summary>
+    /// <param name="name">The function name (FR-MTH-094).</param>
+    /// <param name="argument">The argument of the function.</param>
+    /// <returns>The function.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="name"/> is not a member of <see cref="MathFunctionName"/>.</exception>
+    /// <exception cref="InvalidOperationException">A node has an owner (the message names it), appears twice, or would nest too deep. No node moves.</exception>
+    public static MathFunction Function(MathFunctionName name, MathSpec argument)
+    {
+        return Function(MathSpec.FromText(name.ToText()), argument);
+    }
     /// <summary>Creates a base with an accent character above it.</summary>
     /// <param name="base">The base.</param>
     /// <param name="accent">The accent: one Unicode code point (combining or spacing), declared as given.</param>
