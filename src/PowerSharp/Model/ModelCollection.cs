@@ -134,6 +134,7 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _items.Count);
         AttachItem(item);
         _items.Insert(index, item);
+        PresentationVersion.Notify(_owner, ChangeKind.Insert, item, index);
     }
 
     /// <summary>Removes <paramref name="item"/> and detaches it.</summary>
@@ -163,18 +164,27 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
         T item = _items[index];
         _items.RemoveAt(index);
         item.Detach();
+        PresentationVersion.Notify(_owner, ChangeKind.Remove, item, index);
         return item;
     }
 
-    /// <summary>Removes and detaches every item.</summary>
+    /// <summary>Removes and detaches every item. Clearing an empty collection changes nothing.</summary>
     internal void DetachAll()
     {
+        if (_items.Count == 0)
+        {
+            return;
+        }
+
+        var stamp = PresentationVersion.Find(_owner);
+        ModelNode[]? removed = stamp is { HasObservers: true } ? [.. _items] : null;
         for (int i = 0; i < _items.Count; i++)
         {
             _items[i].Detach();
         }
 
         _items.Clear();
+        stamp?.Record(ChangeKind.Clear, _owner, null, removed: removed);
     }
 
     /// <summary>
@@ -199,6 +209,7 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
         T item = _items[fromIndex];
         _items.RemoveAt(fromIndex);
         _items.Insert(toIndex, item);
+        PresentationVersion.Notify(_owner, ChangeKind.Move, item, toIndex, fromIndex);
         return true;
     }
 

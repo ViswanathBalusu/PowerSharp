@@ -1,0 +1,174 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+
+namespace PowerSharp;
+
+/// <summary>The kind of a model mutation reported to <see cref="PresentationVersion"/> (spec 01 section 6.3, FR-ARC-031).</summary>
+internal enum ChangeKind
+{
+    /// <summary>A value owned by a node changed: a property, an attribute or a preserved payload of the node.</summary>
+    Property,
+
+    /// <summary>A node was added to a collection or to an empty single-child slot.</summary>
+    Insert,
+
+    /// <summary>A node was removed from a collection or from a single-child slot.</summary>
+    Remove,
+
+    /// <summary>A node changed its position inside its collection.</summary>
+    Move,
+
+    /// <summary>The node held in a single-child slot was replaced by another node.</summary>
+    Replace,
+
+    /// <summary>Every node of a collection was removed in one step.</summary>
+    Clear,
+}
+
+/// <summary>
+/// One mutation of a presentation, as delivered to the observers of <see cref="PresentationVersion"/>. Observers use it
+/// for history, diffing and change feeds (spec 38 sections 6.4 and 6.5).
+/// </summary>
+internal sealed class PresentationChange
+{
+    internal PresentationChange(
+        long version,
+        ChangeKind kind,
+        object scope,
+        ModelNode? node,
+        int index,
+        int previousIndex,
+        ModelNode? previous,
+        IReadOnlyList<ModelNode>? removed)
+    {
+        Version = version;
+        Kind = kind;
+        Scope = scope;
+        Node = node;
+        Index = index;
+        PreviousIndex = previousIndex;
+        Previous = previous;
+        Removed = removed;
+    }
+
+    /// <summary>Gets the presentation version after this change.</summary>
+    public long Version { get; }
+
+    /// <summary>Gets the kind of the change.</summary>
+    public ChangeKind Kind { get; }
+
+    /// <summary>
+    /// Gets the node or presentation whose state or children changed: the owner of the collection or slot for structural
+    /// changes, the node itself for <see cref="ChangeKind.Property"/>.
+    /// </summary>
+    public object Scope { get; }
+
+    /// <summary>
+    /// Gets the node that was changed, inserted, removed, moved or put into a slot; <see langword="null"/> for
+    /// <see cref="ChangeKind.Clear"/>. A removed node is detached by the time observers run.
+    /// </summary>
+    public ModelNode? Node { get; }
+
+    /// <summary>Gets the position in the collection after the change (insert, remove, move), or -1 when not applicable.</summary>
+    public int Index { get; }
+
+    /// <summary>Gets the position before a <see cref="ChangeKind.Move"/>, or -1 when not applicable.</summary>
+    public int PreviousIndex { get; }
+
+    /// <summary>Gets the node that a <see cref="ChangeKind.Replace"/> took out of the slot, or <see langword="null"/>.</summary>
+    public ModelNode? Previous { get; }
+
+    /// <summary>Gets the nodes a <see cref="ChangeKind.Clear"/> removed, in their former order, or <see langword="null"/>.</summary>
+    public IReadOnlyList<ModelNode>? Removed { get; }
+}
+
+/// <summary>
+/// The version stamp and change feed of one presentation (FR-ARC-031). Every mutation of the model calls
+/// <see cref="Record"/> exactly once, which increments the version and tells the observers what changed. The version
+/// only grows; effective-value caches compare it to decide when to recompute (spec 01 section 6.3), and agent guards
+/// (<c>ifMatchVersion</c>) compare it to detect a stale read (spec 38 section 6.4).
+/// </summary>
+/// <remarks>
+/// Mutation is single-threaded (spec 01 section 8), so observers run synchronously on the mutating thread, after the
+/// change is applied and the version is incremented. An observer must not throw and must not mutate the model. Reading
+/// <see cref="Current"/> is safe from any thread.
+/// </remarks>
+internal sealed class PresentationVersion
+{
+    private long _current;
+
+    /// <summary>Raised after every mutation with a description of it. Subscribing and unsubscribing is not thread-safe.</summary>
+    internal event Action<PresentationChange>? Changed;
+
+    /// <summary>Gets the current version: the number of mutations so far, never decreasing.</summary>
+    internal long Current => Volatile.Read(ref _current);
+
+    /// <summary>Gets a value indicating whether anything observes changes, so callers can skip building snapshots for them.</summary>
+    internal bool HasObservers => Changed is not null;
+
+    /// <summary>
+    /// Returns the version stamp of the presentation that <paramref name="scope"/> belongs to.
+    /// </summary>
+    /// <param name="scope">A <see cref="ModelNode"/>, a <see cref="Presentation"/> or <see langword="null"/>.</param>
+    /// <returns>The stamp, or <see langword="null"/> when the node is not (yet) part of a presentation, in which case its
+    /// mutations are not versioned.</returns>
+    internal static PresentationVersion? Find(object? scope)
+    {
+        return scope switch
+        {
+            Presentation presentation => presentation.VersionStamp,
+            ModelNode node => node.Presentation?.VersionStamp,
+            _ => null,
+        };
+    }
+
+    /// <summary>
+    /// Records a mutation under the presentation of <paramref name="scope"/>: increments its version once and notifies
+    /// its observers. A mutation of a detached subtree is not part of any presentation and does nothing.
+    /// </summary>
+    /// <param name="scope">The node or presentation whose state or children changed.</param>
+    /// <param name="kind">The kind of the change.</param>
+    /// <param name="node">The node that changed, was inserted, removed or moved; <see langword="null"/> for a clear.</param>
+    /// <param name="index">The position after the change, or -1.</param>
+    /// <param name="previousIndex">The position before a move, or -1.</param>
+    /// <param name="previous">The node a replace took out of a slot.</param>
+    /// <param name="removed">The nodes a clear removed; only needed when <see cref="HasObservers"/> is true.</param>
+    internal static void Notify(
+        object scope,
+        ChangeKind kind,
+        ModelNode? node,
+        int index = -1,
+        int previousIndex = -1,
+        ModelNode? previous = null,
+        IReadOnlyList<ModelNode>? removed = null)
+    {
+        Find(scope)?.Record(kind, scope, node, index, previousIndex, previous, removed);
+    }
+
+    /// <summary>Increments the version once and notifies the observers; see <see cref="Notify"/> for the parameters.</summary>
+    /// <param name="kind">The kind of the change.</param>
+    /// <param name="scope">The node or presentation whose state or children changed.</param>
+    /// <param name="node">The node that changed.</param>
+    /// <param name="index">The position after the change, or -1.</param>
+    /// <param name="previousIndex">The position before a move, or -1.</param>
+    /// <param name="previous">The node a replace took out of a slot.</param>
+    /// <param name="removed">The nodes a clear removed.</param>
+    /// <returns>The new version.</returns>
+    internal long Record(
+        ChangeKind kind,
+        object scope,
+        ModelNode? node,
+        int index = -1,
+        int previousIndex = -1,
+        ModelNode? previous = null,
+        IReadOnlyList<ModelNode>? removed = null)
+    {
+        long version = Interlocked.Increment(ref _current);
+        Action<PresentationChange>? observers = Changed;
+        observers?.Invoke(new PresentationChange(version, kind, scope, node, index, previousIndex, previous, removed));
+        return version;
+    }
+}

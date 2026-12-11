@@ -6,6 +6,7 @@ namespace PowerSharp.Tests.Model;
 internal sealed class TestNode : ModelNode
 {
     private TestNode? _slot;
+    private int _value;
 
     public TestNode(string name)
     {
@@ -24,6 +25,22 @@ internal sealed class TestNode : ModelNode
     public bool SetSlot(TestNode? value)
     {
         return SetChild(ref _slot, value);
+    }
+
+    /// <summary>A property in the shape the area chapters use: the setter reports a mutation only when the value changes.</summary>
+    public int Value
+    {
+        get => _value;
+        set
+        {
+            if (_value == value)
+            {
+                return;
+            }
+
+            _value = value;
+            OnChanged(ChangeKind.Property);
+        }
     }
 
     public TestNode AdoptChild(TestNode child)

@@ -23,6 +23,7 @@ PowerSharp.ModelNode
 PowerSharp.ModelNode.Parent.get -> PowerSharp.ModelNode?
 PowerSharp.ModelNode.Presentation.get -> PowerSharp.Presentation?
 PowerSharp.Presentation
+PowerSharp.Presentation.Version.get -> long
 PowerSharp.SaveOptions
 PowerSharp.SaveOptions.Equals(PowerSharp.SaveOptions? other) -> bool
 PowerSharp.SaveOptions.SaveOptions() -> void

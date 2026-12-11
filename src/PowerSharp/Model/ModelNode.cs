@@ -183,13 +183,48 @@ public abstract class ModelNode
             return false;
         }
 
+        TChild? old = slot;
         value?.AttachTo(this);
-        slot?.Detach();
+        old?.Detach();
         slot = value;
+        if (old is null)
+        {
+            PresentationVersion.Notify(this, ChangeKind.Insert, value);
+        }
+        else if (value is null)
+        {
+            PresentationVersion.Notify(this, ChangeKind.Remove, old);
+        }
+        else
+        {
+            PresentationVersion.Notify(this, ChangeKind.Replace, value, previous: old);
+        }
+
         return true;
     }
 
-    /// <summary>Attaches a detached child that this node holds for its whole life, typically from a constructor.</summary>
+    /// <summary>
+    /// Records a mutation of this node: increments <see cref="PowerSharp.Presentation.Version"/> exactly once and tells the
+    /// observers of the presentation what changed (FR-ARC-031). Every mutating member of a model type calls it once per
+    /// call, after the change is applied and only when the change altered something; reads never call it. A node that is
+    /// not part of a presentation has no version, so its mutations are not recorded.
+    /// </summary>
+    /// <remarks>
+    /// Collection changes and <see cref="SetChild{TChild}"/> record themselves; area types call this from property
+    /// setters and from changes to values they hold directly.
+    /// </remarks>
+    /// <param name="kind">The kind of the change, normally <see cref="ChangeKind.Property"/>.</param>
+    /// <param name="node">The node that changed; <see langword="null"/> means this node.</param>
+    internal void OnChanged(ChangeKind kind, ModelNode? node = null)
+    {
+        PresentationVersion.Notify(this, kind, node ?? this);
+    }
+
+    /// <summary>
+    /// Attaches a detached child that this node holds for its whole life, typically from a constructor. Attaching is not
+    /// a mutation and is not versioned: a child created while the node is built, or created lazily when a getter first
+    /// needs it, adds no state a reader could observe changing.
+    /// </summary>
     /// <typeparam name="TChild">The type of the child.</typeparam>
     /// <param name="child">The child.</param>
     /// <returns><paramref name="child"/>, now owned by this node.</returns>
