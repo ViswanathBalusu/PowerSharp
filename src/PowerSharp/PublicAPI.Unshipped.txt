@@ -3030,3 +3030,5 @@ override PowerSharp.Equations.MathBreak.GetHashCode() -> int
 override PowerSharp.Equations.MathBreak.ToString() -> string!
 static PowerSharp.Equations.MathBreak.operator !=(PowerSharp.Equations.MathBreak? left, PowerSharp.Equations.MathBreak? right) -> bool
 static PowerSharp.Equations.MathBreak.operator ==(PowerSharp.Equations.MathBreak? left, PowerSharp.Equations.MathBreak? right) -> bool
+PowerSharp.LoadOptions.SourceAccess.get -> PowerSharp.Primitives.Blobs.SourceAccess
+PowerSharp.LoadOptions.SourceAccess.init -> void

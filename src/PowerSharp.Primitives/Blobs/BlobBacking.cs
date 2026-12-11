@@ -23,11 +23,18 @@ internal abstract class BlobBacking : IBlobSource, IDisposable
     /// <summary>Gets a value that tells whether <see cref="Dispose"/> was called.</summary>
     public bool IsDisposed => Volatile.Read(ref _disposed) != 0;
 
+    /// <summary>
+    /// Gets or sets the counters of the store that owns the blob, or <see langword="null"/> before the store published it. The store
+    /// sets it once, before the blob can be found.
+    /// </summary>
+    internal BlobStoreMetrics? Metrics { get; set; }
+
     /// <inheritdoc />
     public Stream OpenRead()
     {
         ThrowIfDisposed();
-        return OpenReadCore();
+        Stream stream = OpenReadCore();
+        return Metrics is { } metrics ? new CountedReadStream(stream, metrics, Kind) : stream;
     }
 
     /// <inheritdoc />

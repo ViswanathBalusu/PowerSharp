@@ -30,6 +30,7 @@ internal sealed class MemoryBlobBacking : BlobBacking
         }
 
         memory = data;
+        Metrics?.RecordRead(Kind, data.Length);
         return true;
     }
 

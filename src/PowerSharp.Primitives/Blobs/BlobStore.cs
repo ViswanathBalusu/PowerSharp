@@ -80,6 +80,15 @@ public sealed class BlobStore : IDisposable
     /// <summary>Gets the policy of the store.</summary>
     public BlobStoreOptions Options { get; }
 
+    /// <summary>
+    /// Gets the counters of the payload bytes that this store has handed out, per backing (T01.07.04, NFR-ARC-002). They stay
+    /// readable after the store is disposed.
+    /// </summary>
+    public BlobStoreMetrics Metrics { get; } = new();
+
+    /// <summary>Gets the reporter that the store uses, so that sources that are bound to it report to the same operation.</summary>
+    internal DiagnosticsReporter Diagnostics => _diagnostics;
+
     /// <summary>Gets the number of distinct blobs in the store.</summary>
     public int Count
     {
@@ -331,7 +340,7 @@ public sealed class BlobStore : IDisposable
         ValidateRange(openSource, offset, length);
         ThrowIfDisposed();
         BlobId id;
-        using (Stream content = RangeReadStream.Open(openSource, offset, length))
+        using (Stream content = new CountedReadStream(RangeReadStream.Open(openSource, offset, length), Metrics, BlobBackingKind.PackageRange))
         {
             id = BlobId.Compute(content);
         }
@@ -555,7 +564,7 @@ public sealed class BlobStore : IDisposable
     }
 
     /// <summary>Reserves bytes of the in-memory budget; returns <see langword="false"/> when they do not fit.</summary>
-    private bool TryReserveMemory(long bytes)
+    internal bool TryReserveMemory(long bytes)
     {
         lock (_gate)
         {
@@ -571,7 +580,7 @@ public sealed class BlobStore : IDisposable
         }
     }
 
-    private void ReleaseMemory(long bytes)
+    internal void ReleaseMemory(long bytes)
     {
         lock (_gate)
         {
@@ -581,7 +590,7 @@ public sealed class BlobStore : IDisposable
 
     /// <summary>Fails with PS0511 when a blob that does not fit in memory may not go to a file.</summary>
     /// <param name="blobBytes">The size of the blob that does not fit.</param>
-    private void RequireSpillAllowed(long blobBytes)
+    internal void RequireSpillAllowed(long blobBytes)
     {
         if (Options.AllowTemporaryFiles)
         {
@@ -594,11 +603,17 @@ public sealed class BlobStore : IDisposable
 
     private FileStream CreateTemporaryFile()
     {
-        return _registry.Create(TemporaryFileNamePrefix, null, FileOptions.DeleteOnClose);
+        return CreateTemporaryFile(TemporaryFileNamePrefix);
+    }
+
+    /// <summary>Creates a temporary file that the store deletes when it is disposed, with a name that starts with a given prefix.</summary>
+    internal FileStream CreateTemporaryFile(string namePrefix)
+    {
+        return _registry.Create(namePrefix, null, FileOptions.DeleteOnClose);
     }
 
     /// <summary>Closes and deletes a temporary file whose content is not wanted; never throws for a file that cannot be deleted.</summary>
-    private void DiscardTemporaryFile(FileStream file)
+    internal void DiscardTemporaryFile(FileStream file)
     {
         string path = file.Name;
         try
@@ -625,6 +640,8 @@ public sealed class BlobStore : IDisposable
             }
             else if (_blobs.TryAdd(id, backing))
             {
+                // Readers find the blob only through the lock, so they see the counters.
+                backing.Metrics = Metrics;
                 added = true;
                 if (backing.Kind == BlobBackingKind.TemporaryFile)
                 {

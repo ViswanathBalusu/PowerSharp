@@ -62,10 +62,19 @@ public sealed record LoadOptions : OptionsBase
     /// </summary>
     public BlobStoreOptions Blobs { get; init; } = BlobStoreOptions.Default;
 
+    /// <summary>
+    /// Gets how the loaded presentation holds on to the file or stream it was loaded from (spec 01 section 6.5, spec 05 section 3.6,
+    /// FR-ARC-041, FR-DIA-290): <see cref="Primitives.Blobs.SourceAccess.KeepOpen"/> (the default) reads media on demand from the open
+    /// source until the presentation is disposed, <see cref="Primitives.Blobs.SourceAccess.CopyToTemp"/> copies it to a temporary file
+    /// and releases the original at once, and <see cref="Primitives.Blobs.SourceAccess.LoadIntoMemory"/> reads it into memory within
+    /// <see cref="BlobStoreOptions.MaxInMemoryBytes"/>.
+    /// </summary>
+    public SourceAccess SourceAccess { get; init; } = SourceAccess.KeepOpen;
+
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
     /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/> or <see cref="Blobs"/> is <see langword="null"/>, <see cref="Format"/> is not a
-    /// native document format, or a composed options value is
+    /// native document format, <see cref="SourceAccess"/> is not a member of the enumeration, or a composed options value is
     /// invalid; for <see cref="Diagnostics"/> the <see cref="ArgumentException.ParamName"/> is <c>Diagnostics</c>.
     /// </exception>
     public override void Validate()
@@ -94,6 +103,11 @@ public sealed record LoadOptions : OptionsBase
         catch (ArgumentException exception)
         {
             ThrowInvalid(nameof(Blobs), "Blobs is invalid: " + exception.Message);
+        }
+
+        if (!Enum.IsDefined(SourceAccess))
+        {
+            ThrowInvalid(nameof(SourceAccess), FormattableString.Invariant($"The source access must be KeepOpen, CopyToTemp or LoadIntoMemory, but is {(int)SourceAccess}."));
         }
 
         RequireNotNull(Vba, nameof(Vba));

@@ -2666,3 +2666,25 @@ PowerSharp.Primitives.Progress.ParallelProgress.Worker.Advance(long delta = 1, s
 PowerSharp.Primitives.Progress.ParallelProgress.Worker.Completed.get -> long
 PowerSharp.Primitives.Progress.ParallelProgress.WorkerCount.get -> int
 const PowerSharp.Primitives.Diagnostics.PageOrderedDelivery.DefaultMaxBufferedPerPage = 10000 -> int
+PowerSharp.Primitives.Blobs.BlobStore.Metrics.get -> PowerSharp.Primitives.Blobs.BlobStoreMetrics!
+PowerSharp.Primitives.Blobs.BlobStoreMetrics
+PowerSharp.Primitives.Blobs.BlobStoreMetrics.GetBytesRead(PowerSharp.Primitives.Blobs.BlobBackingKind kind) -> long
+PowerSharp.Primitives.Blobs.BlobStoreMetrics.GetReadOperations(PowerSharp.Primitives.Blobs.BlobBackingKind kind) -> long
+PowerSharp.Primitives.Blobs.BlobStoreMetrics.TotalBytesRead.get -> long
+PowerSharp.Primitives.Blobs.BlobStoreMetrics.TotalReadOperations.get -> long
+PowerSharp.Primitives.Blobs.PackageSource
+PowerSharp.Primitives.Blobs.PackageSource.Access.get -> PowerSharp.Primitives.Blobs.SourceAccess
+PowerSharp.Primitives.Blobs.PackageSource.Dispose() -> void
+PowerSharp.Primitives.Blobs.PackageSource.IsDisposed.get -> bool
+PowerSharp.Primitives.Blobs.PackageSource.Length.get -> long
+PowerSharp.Primitives.Blobs.PackageSource.OpenRead() -> System.IO.Stream!
+PowerSharp.Primitives.Blobs.SourceAccess
+PowerSharp.Primitives.Blobs.SourceAccess.CopyToTemp = 1 -> PowerSharp.Primitives.Blobs.SourceAccess
+PowerSharp.Primitives.Blobs.SourceAccess.KeepOpen = 0 -> PowerSharp.Primitives.Blobs.SourceAccess
+PowerSharp.Primitives.Blobs.SourceAccess.LoadIntoMemory = 2 -> PowerSharp.Primitives.Blobs.SourceAccess
+const PowerSharp.Primitives.Blobs.BlobStoreMetrics.BackingTagName = "powersharp.blobs.backing" -> string!
+const PowerSharp.Primitives.Blobs.BlobStoreMetrics.BytesReadInstrumentName = "powersharp.blobs.bytes_read" -> string!
+static PowerSharp.Primitives.Blobs.PackageSource.Open(System.IO.Stream! stream, PowerSharp.Primitives.Blobs.SourceAccess access, PowerSharp.Primitives.Blobs.BlobStore! store) -> PowerSharp.Primitives.Blobs.PackageSource!
+static PowerSharp.Primitives.Blobs.PackageSource.Open(System.IO.Stream! stream, PowerSharp.Primitives.Blobs.SourceAccess access, PowerSharp.Primitives.Blobs.BlobStore! store, System.Threading.CancellationToken cancellationToken) -> PowerSharp.Primitives.Blobs.PackageSource!
+static PowerSharp.Primitives.Blobs.PackageSource.Open(string! path, PowerSharp.Primitives.Blobs.SourceAccess access, PowerSharp.Primitives.Blobs.BlobStore! store) -> PowerSharp.Primitives.Blobs.PackageSource!
+static PowerSharp.Primitives.Blobs.PackageSource.Open(string! path, PowerSharp.Primitives.Blobs.SourceAccess access, PowerSharp.Primitives.Blobs.BlobStore! store, System.Threading.CancellationToken cancellationToken) -> PowerSharp.Primitives.Blobs.PackageSource!
