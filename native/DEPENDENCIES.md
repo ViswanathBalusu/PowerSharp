@@ -22,25 +22,24 @@ Spec: [26 native core](../docs/spec/26-native-core.md) FR-NAT-210..212, [02 plat
 
 | Crate | Used by | Purpose | License | Approver |
 |---|---|---|---|---|
-| none | | | | |
+| `cc` 1.14.0 (pinned exact: `cc = "=1.14.0"`, `--locked`) | `crates/ps-abi-tests/build.rs`, as a `[build-dependencies]` entry only (T26.01.05) | Finds the platform C and C++ compiler (gcc, clang, MSVC) and compiles `tests/c-harness/harness.c` and `header_check.cpp` with warnings as errors for the ABI conformance tests (TR-NAT-001, TR-NAT-002). Test-only: no shipped library depends on it. Default features only (`jobserver` and `parallel` are off, so there is no `jobserver` or `libc` crate) | MIT OR Apache-2.0 (both on the `deny.toml` allow-list) | owner, decision D-151 (2026-12-11) |
+| `find-msvc-tools` 0.1.18 | `cc` (transitive; locates the MSVC toolchain on Windows hosts) | Build-only, pulled in by `cc` | MIT OR Apache-2.0 | owner, decision D-151 (2026-12-11), as a dependency of `cc` |
+| `shlex` 2.0.1 | `cc` (transitive; splits `CFLAGS`-style environment variables) | Build-only, pulled in by `cc` | MIT OR Apache-2.0 | owner, decision D-151 (2026-12-11), as a dependency of `cc` |
+
+Versions and SHA-256 checksums are the ones of [`Cargo.lock`](Cargo.lock), which takes them from the crates.io index (`cc` 1.14.0
+`e2c83b04...`, `find-msvc-tools` 0.1.18 `4bdf85a5...`, `shlex` 2.0.1 `f8fadd59...`); the three crates come from crates.io only
+(`deny.toml` `[sources]`) and are downloaded only by `cargo` with `--locked`. `cargo tree -p ps-abi-tests -e normal,build` shows
+exactly these three below `ps-abi-tests`, and `cargo tree -p powersharp-render` shows none: the crates reach no shipped library,
+so `THIRD-PARTY-NOTICES.txt` is generated for `crates/powersharp-render` only (the `native` workflow) and stays empty. The `cc`
+crate runs the platform C compiler and reads environment variables and files while the build script runs, which policy item 2
+above forbids for a runtime dependency; that is accepted here because it happens on the build machine, in the test build of a
+`publish = false` crate, and never in a library.
 
 Entries expected from later tasks, each to be approved in its own pull request and not yet approved:
 
 | Crate | Task | Purpose |
 |---|---|---|
-| `cc` | T26.01.05 | Build-only: compiles the C harness of `ps-abi-tests` with the platform C compiler. **Pending approval; not in `Cargo.toml` or `Cargo.lock` yet** (draft entry below) |
 | `libfuzzer-sys` | S26.14 | Fuzz-only: the libFuzzer entry point of `ps-fuzz` (separate workspace in `fuzz/`) |
-
-Draft entry for `cc`, to move into the table above in the pull request that adds it and gets it approved:
-
-| Crate | Used by | Purpose | License | Approver |
-|---|---|---|---|---|
-| `cc` (pinned exact version, `--locked`) | `crates/ps-abi-tests/build.rs`, as a `[build-dependencies]` entry only | Finds the platform C and C++ compiler (gcc, clang, MSVC) and compiles `tests/c-harness/harness.c` and `header_check.cpp` for the ABI conformance tests (TR-NAT-001, TR-NAT-002). Test-only: no shipped library depends on it | MIT OR Apache-2.0 (both on the `deny.toml` allow-list) | pending |
-
-Until it is approved, `build.rs` of `ps-abi-tests` compiles nothing, `tests/c_harness.rs` holds an ignored placeholder, and the
-harness is compiled by hand (the header of `harness.c` gives the MSVC and gcc/clang command lines). The `cc` crate runs the
-platform compiler during the build; it reads no network and has no runtime effect on the library, but recent versions pull in
-small transitive crates (to be verified with `cargo tree` when the version is pinned) that need entries too.
 
 ## Tools that are not part of the crate graph
 

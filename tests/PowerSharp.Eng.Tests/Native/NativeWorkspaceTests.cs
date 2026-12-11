@@ -217,14 +217,16 @@ public sealed class NativeWorkspaceTests
     }
 
     [TestMethod]
-    public void TheLockfileHasOnlyWorkspaceCratesAndDependenciesMdSaysSo()
+    public void TheLockfileHasOnlyWorkspaceCratesAndTheApprovedBuildCratesAndDependenciesMdSaysSo()
     {
-        string lockfile = NativeFiles.Read("Cargo.lock");
         string dependencies = NativeFiles.Read("DEPENDENCIES.md");
 
-        Assert.IsFalse(Regex.IsMatch(lockfile, @"(?m)^source = "), "Cargo.lock lists a crate from a registry or git: add it to DEPENDENCIES.md with purpose, license and approver, and update this test");
-        int packages = Regex.Count(lockfile, @"(?m)^\[\[package\]\]");
-        Assert.AreEqual(NativeFiles.CrateManifests().Count, packages, "Cargo.lock must list exactly the crates of the workspace");
+        // Third-party crates: only the build-only `cc` of ps-abi-tests and its two dependencies (T26.01.05, D-151); NativeSupplyChainTests checks them one by one.
+        List<NativeFiles.LockPackage> packages = NativeFiles.LockPackages();
+        string[] unapproved = [.. packages.Where(static package => package.Source is not null && package.Name is not ("cc" or "find-msvc-tools" or "shlex")).Select(static package => package.Name)];
+        Expect.Sequence(unapproved);
+        string[] workspace = [.. packages.Where(static package => package.Source is null).Select(static package => package.Name)];
+        CollectionAssert.AreEquivalent(NativeFiles.CrateManifests().Keys.ToArray(), workspace, "Cargo.lock must list exactly the crates of the workspace and the approved build crates");
         StringAssert.Contains(dependencies, "No third-party runtime dependencies", StringComparison.Ordinal);
         StringAssert.Contains(dependencies, "approver", StringComparison.OrdinalIgnoreCase);
     }

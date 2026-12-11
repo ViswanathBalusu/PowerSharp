@@ -113,6 +113,46 @@ internal static class NativeFiles
         return manifests;
     }
 
+    /// <summary>A <c>[[package]]</c> entry of <c>Cargo.lock</c>: <see cref="Source"/> is <see langword="null"/> for a crate of the workspace.</summary>
+    public sealed record LockPackage(string Name, string Version, string? Source, List<string> Dependencies);
+
+    /// <summary>The packages of <c>native/Cargo.lock</c> (format version 4: dependencies are bare names unless two versions of a crate exist).</summary>
+    public static List<LockPackage> LockPackages()
+    {
+        List<LockPackage> packages = [];
+        foreach (string block in Regex.Split(Read("Cargo.lock").Replace("\r\n", "\n", StringComparison.Ordinal), @"(?m)^\[\[package\]\]\n").Skip(1))
+        {
+            string name = Regex.Match(block, @"(?m)^name = ""([^""]+)""").Groups[1].Value;
+            string version = Regex.Match(block, @"(?m)^version = ""([^""]+)""").Groups[1].Value;
+            Match source = Regex.Match(block, @"(?m)^source = ""([^""]+)""");
+            List<string> dependencies = [.. StringArray(block, "dependencies").Select(static dependency => dependency.Split(' ')[0])];
+            packages.Add(new LockPackage(name, version, source.Success ? source.Groups[1].Value : null, dependencies));
+        }
+
+        return packages;
+    }
+
+    /// <summary>The names of <paramref name="root"/> and of everything it depends on, directly or not, according to <c>Cargo.lock</c>.</summary>
+    public static HashSet<string> LockClosure(string root)
+    {
+        var byName = LockPackages().ToDictionary(static package => package.Name, StringComparer.Ordinal);
+        HashSet<string> seen = new(StringComparer.Ordinal);
+        Stack<string> pending = new([root]);
+        while (pending.Count > 0)
+        {
+            string name = pending.Pop();
+            if (seen.Add(name))
+            {
+                foreach (string dependency in byName[name].Dependencies)
+                {
+                    pending.Push(dependency);
+                }
+            }
+        }
+
+        return seen;
+    }
+
     /// <summary>The workspace crates that a manifest depends on (<c>name.workspace = true</c> under <c>[dependencies]</c>).</summary>
     public static List<string> WorkspaceDependencies(string manifest)
     {

@@ -81,9 +81,13 @@ The `native` workflow runs, in this folder:
 
 ```bash
 cargo deny --locked check --config deny.toml
-cargo about generate --workspace --locked --fail --config about.toml --output-file THIRD-PARTY-NOTICES.txt about.hbs
+cargo about generate --manifest-path crates/powersharp-render/Cargo.toml --locked --fail --config about.toml --output-file THIRD-PARTY-NOTICES.txt about.hbs
 git diff --exit-code -- THIRD-PARTY-NOTICES.txt
 ```
+
+The notices cover the shipped library, so `cargo about` scans `crates/powersharp-render` and what it depends on, not the whole
+workspace: the build-only crates of the test crate `ps-abi-tests` (`cc` and its two dependencies, see `DEPENDENCIES.md`) never
+reach a shipped binary and need no notice.
 
 `deny.toml` allows only MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, Zlib, ISC and Unicode-3.0, denies RustSec advisories
 and yanked crates, allows only crates.io as a source, bans crates that do file or network I/O or link system libraries, and

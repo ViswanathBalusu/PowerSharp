@@ -1,6 +1,8 @@
 # cargo-about configuration (T02.07.03, FR-PLT-037, spec 26 FR-NAT-214). Render the notices with, in this folder:
-#   cargo about generate --workspace --locked --fail --config about.toml --output-file THIRD-PARTY-NOTICES.txt about.hbs
-# The `native` workflow does that and fails when the committed THIRD-PARTY-NOTICES.txt differs from the result.
+#   cargo about generate --manifest-path crates/powersharp-render/Cargo.toml --locked --fail --config about.toml --output-file THIRD-PARTY-NOTICES.txt about.hbs
+# The `native` workflow does that and fails when the committed THIRD-PARTY-NOTICES.txt differs from the result. The scan
+# starts at the one shipped crate (`powersharp-render`) and not at the whole workspace (`--workspace`): the build-only
+# crates of the test crate `ps-abi-tests` (`cc` and its dependencies, DEPENDENCIES.md) never reach a shipped library.
 
 # The licenses cargo-about accepts: the same list as `allow` in deny.toml (spec 02 section 2.3, ADR-0009).
 accepted = [

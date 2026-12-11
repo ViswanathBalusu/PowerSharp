@@ -16,6 +16,9 @@ public sealed class NativeSupplyChainTests
 {
     private static readonly string[] s_allowedLicenses = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "Zlib", "ISC", "Unicode-3.0"];
 
+    /// <summary>The third-party crates of <c>Cargo.lock</c> (T26.01.05, decision D-151): the build-only <c>cc</c> of <c>ps-abi-tests</c> and its two dependencies.</summary>
+    private static readonly string[] s_approvedBuildCrates = ["cc", "find-msvc-tools", "shlex"];
+
     private static string[] SpecAllowedLicenses()
     {
         // Spec 02 section 2.3 lists them as "MIT, Apache-2.0, BSD-2/3-Clause, Zlib, ISC or Unicode-3.0"; spec 26 FR-NAT-210 spells them out.
@@ -89,11 +92,10 @@ public sealed class NativeSupplyChainTests
     }
 
     [TestMethod]
-    public void TheNoticesFileMatchesTheTemplateForAnEmptyThirdPartyGraph()
+    public void TheNoticesFileMatchesTheTemplateForAnEmptyThirdPartyGraphOfTheShippedLibrary()
     {
         string notices = NativeFiles.Read("THIRD-PARTY-NOTICES.txt");
         string template = NativeFiles.Read("about.hbs");
-        string lockfile = NativeFiles.Read("Cargo.lock");
 
         // The template renders its {{else}} branch when there is no license: head, the text between the last {{else}} and the last {{/if}}, tail.
         int elseIndex = template.LastIndexOf("{{else}}", StringComparison.Ordinal);
@@ -106,8 +108,42 @@ public sealed class NativeSupplyChainTests
 
         Assert.IsTrue(notices.EndsWith('\n'));
         Assert.IsFalse(notices.Contains('\r', StringComparison.Ordinal));
-        Assert.IsFalse(Regex.IsMatch(lockfile, @"(?m)^source = "), "Cargo.lock has third-party crates: regenerate the notices with cargo about");
+        // The notices are generated for the shipped crate only (see about.toml): no third-party crate may be reachable from it, or the file above is stale.
+        string[] shippedThirdParty = [.. NativeFiles.LockPackages().Where(static package => package.Source is not null && NativeFiles.LockClosure("powersharp-render").Contains(package.Name)).Select(static package => package.Name)];
+        Expect.Sequence(shippedThirdParty);
         StringAssert.Contains(template, "{{{text}}}", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public void TheThirdPartyCratesOfTheLockfileAreBuildOnlyCratesOfTheAbiTestsAndAreListedInDependenciesMd()
+    {
+        string dependencies = NativeFiles.Read("DEPENDENCIES.md");
+        List<NativeFiles.LockPackage> thirdParty = [.. NativeFiles.LockPackages().Where(static package => package.Source is not null)];
+
+        // T26.01.05 (decision D-151): `cc` and what it pulls in, and nothing else.
+        CollectionAssert.AreEquivalent(s_approvedBuildCrates, thirdParty.Select(static package => package.Name).ToArray());
+        foreach (NativeFiles.LockPackage package in thirdParty)
+        {
+            Assert.AreEqual("registry+https://github.com/rust-lang/crates.io-index", package.Source, package.Name);
+            StringAssert.Contains(dependencies, $"`{package.Name}` {package.Version}", StringComparison.Ordinal, package.Name + " must be in the table of DEPENDENCIES.md with the locked version");
+        }
+
+        HashSet<string> abiTestsClosure = NativeFiles.LockClosure("ps-abi-tests");
+        HashSet<string> otherClosures = [];
+        foreach (string crate in NativeFiles.CrateManifests().Keys.Where(static name => !string.Equals(name, "ps-abi-tests", StringComparison.Ordinal)))
+        {
+            otherClosures.UnionWith(NativeFiles.LockClosure(crate));
+        }
+
+        foreach (NativeFiles.LockPackage package in thirdParty)
+        {
+            Assert.IsTrue(abiTestsClosure.Contains(package.Name), package.Name + " must be used by ps-abi-tests");
+            Assert.IsFalse(otherClosures.Contains(package.Name), package.Name + " must not be used by any other crate of the workspace");
+        }
+
+        string manifest = NativeFiles.CrateManifests()["ps-abi-tests"];
+        Assert.AreEqual("\"=1.14.0\"", NativeFiles.Value(NativeFiles.Section(manifest, "build-dependencies"), "cc"), "cc is a build-dependency only, pinned to an exact version");
+        Assert.IsNull(NativeFiles.Value(NativeFiles.Section(manifest, "dependencies"), "cc"));
     }
 
     [TestMethod]
@@ -144,7 +180,7 @@ public sealed class NativeSupplyChainTests
             "cargo test --workspace --locked",
             "native-double-build --rid \"${{ matrix.rid }}\"",
             "cargo deny --locked check --config deny.toml",
-            "cargo about generate --workspace --locked --fail --config about.toml --output-file THIRD-PARTY-NOTICES.txt about.hbs",
+            "cargo about generate --manifest-path crates/powersharp-render/Cargo.toml --locked --fail --config about.toml --output-file THIRD-PARTY-NOTICES.txt about.hbs",
             "git diff --exit-code -- native/THIRD-PARTY-NOTICES.txt",
             "--locked",
             "RUSTUP_TOOLCHAIN=",

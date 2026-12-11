@@ -13,3 +13,6 @@ workspace = true
 [dependencies]
 # The facade crate through its rlib target (T26.01.02); T26.01.05 adds the C harness and the layout checks.
 powersharp-render.workspace = true
+
+[build-dependencies]
+cc = "=1.14.0"
