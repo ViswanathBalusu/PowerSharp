@@ -1,1 +1,163 @@
 #nullable enable
+~override PowerSharp.Graphics.Geometry.Size2I.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Resources.GlyphRunId.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Resources.GlyphRunId.ToString() -> string
+~override PowerSharp.Graphics.Resources.ImageId.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Resources.ImageId.ToString() -> string
+~override PowerSharp.Graphics.Resources.LinkId.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Resources.LinkId.ToString() -> string
+~override PowerSharp.Graphics.Resources.PaintId.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Resources.PaintId.ToString() -> string
+~override PowerSharp.Graphics.Resources.PathId.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Resources.PathId.ToString() -> string
+~override PowerSharp.Graphics.Resources.StrokeId.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Resources.StrokeId.ToString() -> string
+~override PowerSharp.Graphics.Resources.SubListId.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Resources.SubListId.ToString() -> string
+~override PowerSharp.Graphics.Resources.TagId.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Resources.TagId.ToString() -> string
+override PowerSharp.Graphics.Geometry.Size2I.GetHashCode() -> int
+override PowerSharp.Graphics.Geometry.Size2I.ToString() -> string!
+override PowerSharp.Graphics.Resources.GlyphRunId.GetHashCode() -> int
+override PowerSharp.Graphics.Resources.ImageId.GetHashCode() -> int
+override PowerSharp.Graphics.Resources.LinkId.GetHashCode() -> int
+override PowerSharp.Graphics.Resources.PaintId.GetHashCode() -> int
+override PowerSharp.Graphics.Resources.PathId.GetHashCode() -> int
+override PowerSharp.Graphics.Resources.StrokeId.GetHashCode() -> int
+override PowerSharp.Graphics.Resources.SubListId.GetHashCode() -> int
+override PowerSharp.Graphics.Resources.TagId.GetHashCode() -> int
+PowerSharp.Graphics.Geometry.MatrixMath
+PowerSharp.Graphics.Geometry.Size2I
+PowerSharp.Graphics.Geometry.Size2I.Deconstruct(out int Width, out int Height) -> void
+PowerSharp.Graphics.Geometry.Size2I.Equals(PowerSharp.Graphics.Geometry.Size2I other) -> bool
+PowerSharp.Graphics.Geometry.Size2I.Height.get -> int
+PowerSharp.Graphics.Geometry.Size2I.Height.init -> void
+PowerSharp.Graphics.Geometry.Size2I.IsEmpty.get -> bool
+PowerSharp.Graphics.Geometry.Size2I.PixelCount.get -> long
+PowerSharp.Graphics.Geometry.Size2I.Size2I() -> void
+PowerSharp.Graphics.Geometry.Size2I.Size2I(int Width, int Height) -> void
+PowerSharp.Graphics.Geometry.Size2I.ToSizeF() -> PowerSharp.Primitives.Geometry.SizeF
+PowerSharp.Graphics.Geometry.Size2I.Width.get -> int
+PowerSharp.Graphics.Geometry.Size2I.Width.init -> void
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.DisplayListResources(PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.PathId, TPath>! paths, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.PaintId, TPaint>! paints, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.StrokeId, TStroke>! strokes, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.ImageId, TImage>! images, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.GlyphRunId, TGlyphRun>! glyphRuns, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.SubListId, TSubList>! subLists, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.LinkId, TLink>! links, PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.TagId, TTag>! tags) -> void
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.GlyphRunCount.get -> int
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.GlyphRuns.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.GlyphRunId, TGlyphRun>!
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.ImageCount.get -> int
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.Images.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.ImageId, TImage>!
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.LinkCount.get -> int
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.Links.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.LinkId, TLink>!
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.PaintCount.get -> int
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.Paints.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.PaintId, TPaint>!
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.PathCount.get -> int
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.Paths.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.PathId, TPath>!
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.StrokeCount.get -> int
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.Strokes.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.StrokeId, TStroke>!
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.SubListCount.get -> int
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.SubLists.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.SubListId, TSubList>!
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TagCount.get -> int
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.Tags.get -> PowerSharp.Graphics.Resources.ResourceTable<PowerSharp.Graphics.Resources.TagId, TTag>!
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.GlyphRunId id].get -> TGlyphRun
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.ImageId id].get -> TImage
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.LinkId id].get -> TLink
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.PaintId id].get -> TPaint
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.PathId id].get -> TPath
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.StrokeId id].get -> TStroke
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.SubListId id].get -> TSubList
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.this[PowerSharp.Graphics.Resources.TagId id].get -> TTag
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.GlyphRunId id, out TGlyphRun value) -> bool
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.ImageId id, out TImage value) -> bool
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.LinkId id, out TLink value) -> bool
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.PaintId id, out TPaint value) -> bool
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.PathId id, out TPath value) -> bool
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.StrokeId id, out TStroke value) -> bool
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.SubListId id, out TSubList value) -> bool
+PowerSharp.Graphics.Resources.DisplayListResources<TPath, TPaint, TStroke, TImage, TGlyphRun, TSubList, TLink, TTag>.TryGet(PowerSharp.Graphics.Resources.TagId id, out TTag value) -> bool
+PowerSharp.Graphics.Resources.GlyphRunId
+PowerSharp.Graphics.Resources.GlyphRunId.Deconstruct(out int Index) -> void
+PowerSharp.Graphics.Resources.GlyphRunId.Equals(PowerSharp.Graphics.Resources.GlyphRunId other) -> bool
+PowerSharp.Graphics.Resources.GlyphRunId.GlyphRunId() -> void
+PowerSharp.Graphics.Resources.GlyphRunId.GlyphRunId(int Index) -> void
+PowerSharp.Graphics.Resources.GlyphRunId.Index.get -> int
+PowerSharp.Graphics.Resources.GlyphRunId.Index.init -> void
+PowerSharp.Graphics.Resources.ImageId
+PowerSharp.Graphics.Resources.ImageId.Deconstruct(out int Index) -> void
+PowerSharp.Graphics.Resources.ImageId.Equals(PowerSharp.Graphics.Resources.ImageId other) -> bool
+PowerSharp.Graphics.Resources.ImageId.ImageId() -> void
+PowerSharp.Graphics.Resources.ImageId.ImageId(int Index) -> void
+PowerSharp.Graphics.Resources.ImageId.Index.get -> int
+PowerSharp.Graphics.Resources.ImageId.Index.init -> void
+PowerSharp.Graphics.Resources.IResourceId
+PowerSharp.Graphics.Resources.IResourceId.Index.get -> int
+PowerSharp.Graphics.Resources.LinkId
+PowerSharp.Graphics.Resources.LinkId.Deconstruct(out int Index) -> void
+PowerSharp.Graphics.Resources.LinkId.Equals(PowerSharp.Graphics.Resources.LinkId other) -> bool
+PowerSharp.Graphics.Resources.LinkId.Index.get -> int
+PowerSharp.Graphics.Resources.LinkId.Index.init -> void
+PowerSharp.Graphics.Resources.LinkId.LinkId() -> void
+PowerSharp.Graphics.Resources.LinkId.LinkId(int Index) -> void
+PowerSharp.Graphics.Resources.PaintId
+PowerSharp.Graphics.Resources.PaintId.Deconstruct(out int Index) -> void
+PowerSharp.Graphics.Resources.PaintId.Equals(PowerSharp.Graphics.Resources.PaintId other) -> bool
+PowerSharp.Graphics.Resources.PaintId.Index.get -> int
+PowerSharp.Graphics.Resources.PaintId.Index.init -> void
+PowerSharp.Graphics.Resources.PaintId.PaintId() -> void
+PowerSharp.Graphics.Resources.PaintId.PaintId(int Index) -> void
+PowerSharp.Graphics.Resources.PathId
+PowerSharp.Graphics.Resources.PathId.Deconstruct(out int Index) -> void
+PowerSharp.Graphics.Resources.PathId.Equals(PowerSharp.Graphics.Resources.PathId other) -> bool
+PowerSharp.Graphics.Resources.PathId.Index.get -> int
+PowerSharp.Graphics.Resources.PathId.Index.init -> void
+PowerSharp.Graphics.Resources.PathId.PathId() -> void
+PowerSharp.Graphics.Resources.PathId.PathId(int Index) -> void
+PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>
+PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>.AsSpan() -> System.ReadOnlySpan<TValue>
+PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>.Contains(TId id) -> bool
+PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>.Count.get -> int
+PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>.this[TId id].get -> TValue
+PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>.TryGet(TId id, out TValue value) -> bool
+PowerSharp.Graphics.Resources.StrokeId
+PowerSharp.Graphics.Resources.StrokeId.Deconstruct(out int Index) -> void
+PowerSharp.Graphics.Resources.StrokeId.Equals(PowerSharp.Graphics.Resources.StrokeId other) -> bool
+PowerSharp.Graphics.Resources.StrokeId.Index.get -> int
+PowerSharp.Graphics.Resources.StrokeId.Index.init -> void
+PowerSharp.Graphics.Resources.StrokeId.StrokeId() -> void
+PowerSharp.Graphics.Resources.StrokeId.StrokeId(int Index) -> void
+PowerSharp.Graphics.Resources.SubListId
+PowerSharp.Graphics.Resources.SubListId.Deconstruct(out int Index) -> void
+PowerSharp.Graphics.Resources.SubListId.Equals(PowerSharp.Graphics.Resources.SubListId other) -> bool
+PowerSharp.Graphics.Resources.SubListId.Index.get -> int
+PowerSharp.Graphics.Resources.SubListId.Index.init -> void
+PowerSharp.Graphics.Resources.SubListId.SubListId() -> void
+PowerSharp.Graphics.Resources.SubListId.SubListId(int Index) -> void
+PowerSharp.Graphics.Resources.TagId
+PowerSharp.Graphics.Resources.TagId.Deconstruct(out int Index) -> void
+PowerSharp.Graphics.Resources.TagId.Equals(PowerSharp.Graphics.Resources.TagId other) -> bool
+PowerSharp.Graphics.Resources.TagId.Index.get -> int
+PowerSharp.Graphics.Resources.TagId.Index.init -> void
+PowerSharp.Graphics.Resources.TagId.TagId() -> void
+PowerSharp.Graphics.Resources.TagId.TagId(int Index) -> void
+static PowerSharp.Graphics.Geometry.MatrixMath.AxisScales(System.Numerics.Matrix3x2 matrix) -> System.Numerics.Vector2
+static PowerSharp.Graphics.Geometry.MatrixMath.GeometricMeanScale(System.Numerics.Matrix3x2 matrix) -> float
+static PowerSharp.Graphics.Geometry.MatrixMath.IsAxisAligned(System.Numerics.Matrix3x2 matrix) -> bool
+static PowerSharp.Graphics.Geometry.Size2I.operator !=(PowerSharp.Graphics.Geometry.Size2I left, PowerSharp.Graphics.Geometry.Size2I right) -> bool
+static PowerSharp.Graphics.Geometry.Size2I.operator ==(PowerSharp.Graphics.Geometry.Size2I left, PowerSharp.Graphics.Geometry.Size2I right) -> bool
+static PowerSharp.Graphics.Resources.GlyphRunId.operator !=(PowerSharp.Graphics.Resources.GlyphRunId left, PowerSharp.Graphics.Resources.GlyphRunId right) -> bool
+static PowerSharp.Graphics.Resources.GlyphRunId.operator ==(PowerSharp.Graphics.Resources.GlyphRunId left, PowerSharp.Graphics.Resources.GlyphRunId right) -> bool
+static PowerSharp.Graphics.Resources.ImageId.operator !=(PowerSharp.Graphics.Resources.ImageId left, PowerSharp.Graphics.Resources.ImageId right) -> bool
+static PowerSharp.Graphics.Resources.ImageId.operator ==(PowerSharp.Graphics.Resources.ImageId left, PowerSharp.Graphics.Resources.ImageId right) -> bool
+static PowerSharp.Graphics.Resources.LinkId.operator !=(PowerSharp.Graphics.Resources.LinkId left, PowerSharp.Graphics.Resources.LinkId right) -> bool
+static PowerSharp.Graphics.Resources.LinkId.operator ==(PowerSharp.Graphics.Resources.LinkId left, PowerSharp.Graphics.Resources.LinkId right) -> bool
+static PowerSharp.Graphics.Resources.PaintId.operator !=(PowerSharp.Graphics.Resources.PaintId left, PowerSharp.Graphics.Resources.PaintId right) -> bool
+static PowerSharp.Graphics.Resources.PaintId.operator ==(PowerSharp.Graphics.Resources.PaintId left, PowerSharp.Graphics.Resources.PaintId right) -> bool
+static PowerSharp.Graphics.Resources.PathId.operator !=(PowerSharp.Graphics.Resources.PathId left, PowerSharp.Graphics.Resources.PathId right) -> bool
+static PowerSharp.Graphics.Resources.PathId.operator ==(PowerSharp.Graphics.Resources.PathId left, PowerSharp.Graphics.Resources.PathId right) -> bool
+static PowerSharp.Graphics.Resources.StrokeId.operator !=(PowerSharp.Graphics.Resources.StrokeId left, PowerSharp.Graphics.Resources.StrokeId right) -> bool
+static PowerSharp.Graphics.Resources.StrokeId.operator ==(PowerSharp.Graphics.Resources.StrokeId left, PowerSharp.Graphics.Resources.StrokeId right) -> bool
+static PowerSharp.Graphics.Resources.SubListId.operator !=(PowerSharp.Graphics.Resources.SubListId left, PowerSharp.Graphics.Resources.SubListId right) -> bool
+static PowerSharp.Graphics.Resources.SubListId.operator ==(PowerSharp.Graphics.Resources.SubListId left, PowerSharp.Graphics.Resources.SubListId right) -> bool
+static PowerSharp.Graphics.Resources.TagId.operator !=(PowerSharp.Graphics.Resources.TagId left, PowerSharp.Graphics.Resources.TagId right) -> bool
+static PowerSharp.Graphics.Resources.TagId.operator ==(PowerSharp.Graphics.Resources.TagId left, PowerSharp.Graphics.Resources.TagId right) -> bool
+PowerSharp.Graphics.Resources.ResourceTable
+static PowerSharp.Graphics.Resources.ResourceTable.Create<TId, TValue>(System.ReadOnlySpan<TValue> values) -> PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>!
+static PowerSharp.Graphics.Resources.ResourceTable.Empty<TId, TValue>() -> PowerSharp.Graphics.Resources.ResourceTable<TId, TValue>!
