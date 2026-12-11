@@ -1,0 +1,10 @@
+# Cargo configuration shared by every native build (FR-PLT-032, FR-PLT-034).
+# Reproducibility flags (--locked, path remapping, SOURCE_DATE_EPOCH, build IDs) are added by
+# T02.07.02; Linux glibc 2.17 and musl linking are added by T02.07.04.
+
+# Windows MSVC: link the C runtime statically so the DLL needs no Visual C++ redistributable.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[term]
+color = "auto"

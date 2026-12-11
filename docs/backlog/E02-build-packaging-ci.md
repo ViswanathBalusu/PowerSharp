@@ -568,7 +568,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.07.01 — Workspace build contract, toolchain pin and placeholder crate
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-PLT-032
