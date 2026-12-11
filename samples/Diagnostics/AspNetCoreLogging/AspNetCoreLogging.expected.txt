@@ -1,0 +1,45 @@
+== Registered sink, nothing filtered ==
+Information PS0411 (id 411) PowerSharp.Diagnostics: [ppt/slides/slide3.xml:12:5] The value 99999999999 of sz is outside the range of Int32 and was clamped to 2147483647.
+            Code=PS0411; Category=MinorFormattingLoss; Occurrences=1; PartName=ppt/slides/slide3.xml; Line=12; Column=5; SlideIndex=2; Location=ppt/slides/slide3.xml:12:5; {OriginalFormat}=[{Location}] {Message}
+Warning     PS0404 (id 404) PowerSharp.Diagnostics: [ppt/slides/slide1.xml] No theme color for the slot accent5 in this context; black used.
+            Code=PS0404; Category=MinorFormattingLoss; Occurrences=1; PartName=ppt/slides/slide1.xml; XmlPath=/p:sld/p:cSld/p:spTree/p:sp; SlideIndex=0; ElementRef=slide:256/shape:4; Location=ppt/slides/slide1.xml; {OriginalFormat}=[{Location}] {Message}
+Information PS0530 (id 530) PowerSharp.Diagnostics: The external resource https://example.com/logo.png was denied: the default resolver denies every external resource.
+            Code=PS0530; Category=Security; Occurrences=1; {OriginalFormat}={Message}
+Error       PS0511 (id 511) PowerSharp.Diagnostics: [ppt/slides/slide7.xml] The limit MaxShapesPerSlide of 5000 was exceeded by 120.
+            Code=PS0511; Category=Limits; Occurrences=1; PartName=ppt/slides/slide7.xml; Location=ppt/slides/slide7.xml; {OriginalFormat}=[{Location}] {Message}
+summary: 4 codes delivered, 0 dropped
+
+== Logging filter: category PowerSharp.Diagnostics at Warning ==
+(skipped PS0411: not enabled, so no message is built)
+Warning     PS0404 (id 404) PowerSharp.Diagnostics: [ppt/slides/slide1.xml] No theme color for the slot accent5 in this context; black used.
+            Code=PS0404; Category=MinorFormattingLoss; Occurrences=1; PartName=ppt/slides/slide1.xml; XmlPath=/p:sld/p:cSld/p:spTree/p:sp; SlideIndex=0; ElementRef=slide:256/shape:4; Location=ppt/slides/slide1.xml; {OriginalFormat}=[{Location}] {Message}
+(skipped PS0530: not enabled, so no message is built)
+Error       PS0511 (id 511) PowerSharp.Diagnostics: [ppt/slides/slide7.xml] The limit MaxShapesPerSlide of 5000 was exceeded by 120.
+            Code=PS0511; Category=Limits; Occurrences=1; PartName=ppt/slides/slide7.xml; Location=ppt/slides/slide7.xml; {OriginalFormat}=[{Location}] {Message}
+summary: 2 codes delivered, 0 dropped
+
+== Filter by code in the options: suppress PS0530, raise PS0404 to Error ==
+Information PS0411 (id 411) PowerSharp.Diagnostics: [ppt/slides/slide3.xml:12:5] The value 99999999999 of sz is outside the range of Int32 and was clamped to 2147483647.
+            Code=PS0411; Category=MinorFormattingLoss; Occurrences=1; PartName=ppt/slides/slide3.xml; Line=12; Column=5; SlideIndex=2; Location=ppt/slides/slide3.xml:12:5; {OriginalFormat}=[{Location}] {Message}
+Error       PS0404 (id 404) PowerSharp.Diagnostics: [ppt/slides/slide1.xml] No theme color for the slot accent5 in this context; black used.
+            Code=PS0404; Category=MinorFormattingLoss; Occurrences=1; PartName=ppt/slides/slide1.xml; XmlPath=/p:sld/p:cSld/p:spTree/p:sp; SlideIndex=0; ElementRef=slide:256/shape:4; Location=ppt/slides/slide1.xml; {OriginalFormat}=[{Location}] {Message}
+(skipped PS0530: not enabled, so no message is built)
+Error       PS0511 (id 511) PowerSharp.Diagnostics: [ppt/slides/slide7.xml] The limit MaxShapesPerSlide of 5000 was exceeded by 120.
+            Code=PS0511; Category=Limits; Occurrences=1; PartName=ppt/slides/slide7.xml; Location=ppt/slides/slide7.xml; {OriginalFormat}=[{Location}] {Message}
+summary: 3 codes delivered, 0 dropped
+
+== Filter by code for the logging sink only: DiagnosticsSinks.Filter excludes PS0411 and PS0530 ==
+Warning     PS0404 (id 404) PowerSharp.Diagnostics: [ppt/slides/slide1.xml] No theme color for the slot accent5 in this context; black used.
+            Code=PS0404; Category=MinorFormattingLoss; Occurrences=1; PartName=ppt/slides/slide1.xml; XmlPath=/p:sld/p:cSld/p:spTree/p:sp; SlideIndex=0; ElementRef=slide:256/shape:4; Location=ppt/slides/slide1.xml; {OriginalFormat}=[{Location}] {Message}
+Error       PS0511 (id 511) PowerSharp.Diagnostics: [ppt/slides/slide7.xml] The limit MaxShapesPerSlide of 5000 was exceeded by 120.
+            Code=PS0511; Category=Limits; Occurrences=1; PartName=ppt/slides/slide7.xml; Location=ppt/slides/slide7.xml; {OriginalFormat}=[{Location}] {Message}
+summary: 4 codes delivered, 0 dropped
+
+== Filter by code in a log provider: mute PS0411 by EventId.Name ==
+Warning     PS0404 (id 404) PowerSharp.Diagnostics: [ppt/slides/slide1.xml] No theme color for the slot accent5 in this context; black used.
+            Code=PS0404; Category=MinorFormattingLoss; Occurrences=1; PartName=ppt/slides/slide1.xml; XmlPath=/p:sld/p:cSld/p:spTree/p:sp; SlideIndex=0; ElementRef=slide:256/shape:4; Location=ppt/slides/slide1.xml; {OriginalFormat}=[{Location}] {Message}
+Information PS0530 (id 530) PowerSharp.Diagnostics: The external resource https://example.com/logo.png was denied: the default resolver denies every external resource.
+            Code=PS0530; Category=Security; Occurrences=1; {OriginalFormat}={Message}
+Error       PS0511 (id 511) PowerSharp.Diagnostics: [ppt/slides/slide7.xml] The limit MaxShapesPerSlide of 5000 was exceeded by 120.
+            Code=PS0511; Category=Limits; Occurrences=1; PartName=ppt/slides/slide7.xml; Location=ppt/slides/slide7.xml; {OriginalFormat}=[{Location}] {Message}
+summary: 4 codes delivered, 0 dropped

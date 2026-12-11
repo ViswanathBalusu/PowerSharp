@@ -74,6 +74,7 @@
     <Project Path="tests/PowerSharp.Tools.Tests/PowerSharp.Tools.Tests.csproj" />
   </Folder>
   <Folder Name="/samples/">
+    <Project Path="samples/Diagnostics/AspNetCoreLogging/AspNetCoreLogging.csproj" />
     <Project Path="samples/Primitives/UnitsAndColors/UnitsAndColors.csproj" />
   </Folder>
   <Folder Name="/tools/">

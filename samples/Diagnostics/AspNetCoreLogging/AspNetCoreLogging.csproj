@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Sample for IR-DIA-004 and FR-DIA-020 (T05.08.03): PowerSharp diagnostics in the log of a generic-host or ASP.NET Core application.
+    Kind sample (Directory.Build.props). The Microsoft.AspNetCore.App shared framework (inbox, no package) supplies the host and the
+    logging implementation (Microsoft.Extensions.Hosting and Microsoft.Extensions.Logging), which the dependency allow-list keeps
+    out of every library (ADR-0011); the sample therefore adds no PackageReference. It never starts a web server.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>AspNetCoreLogging</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
+    <ProjectReference Include="..\..\..\src\PowerSharp.Extensions.Logging\PowerSharp.Extensions.Logging.csproj" />
+  </ItemGroup>
+
+</Project>
