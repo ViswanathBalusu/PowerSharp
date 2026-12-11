@@ -19,9 +19,9 @@ namespace PowerSharp.Animation;
 /// <para>
 /// A node has exactly one owner, the node whose child or sub node list holds it (<see cref="ModelNode.Parent"/>), or none while
 /// it is detached or the root of a tree. The two lists are <see cref="TimeNodeList"/>: the children of <c>p:childTnLst</c> and
-/// the sub nodes of <c>p:subTnLst</c>. The common time node that exposes them as <c>CommonTimeNode.Children</c> and
-/// <c>CommonTimeNode.SubNodes</c> (T20.04.03), the IDs (T20.04.04) and the conditions (T20.04.05) are added by the tasks that
-/// own them.
+/// the sub nodes of <c>p:subTnLst</c>; the node's <see cref="Timing"/> (T20.04.03) exposes them as
+/// <see cref="CommonTimeNode.Children"/> and <see cref="CommonTimeNode.SubNodes"/>. The conditions (T20.04.05) are added by the
+/// task that owns them.
 /// </para>
 /// </remarks>
 [ModelHierarchy]
@@ -36,7 +36,14 @@ public abstract class TimeNode : ModelNode
     internal TimeNode(bool isContainer)
     {
         IsContainer = isContainer;
+        Timing = Adopt(new CommonTimeNode(this));
     }
+
+    /// <summary>
+    /// Gets the common time node (<c>p:cTn</c>; for a behavior, the one inside <c>p:cBhvr</c>) that the node owns for its whole
+    /// life: its ID, preset, timing, build and node type attributes, and its child and sub nodes (FR-ANI-003).
+    /// </summary>
+    public CommonTimeNode Timing { get; }
 
     /// <summary>
     /// Gets a value indicating whether the node is a time container, so that its child list accepts nodes; a leaf (a behavior or a
@@ -77,6 +84,19 @@ public abstract class TimeNode : ModelNode
             var created = new TimeNodeList(this, isSubNodeList: true);
             return Interlocked.CompareExchange(ref _subNodes, created, null) ?? created;
         }
+    }
+
+    /// <summary>Gets the child list if it was allocated, without allocating it.</summary>
+    internal TimeNodeList? ChildrenOrNull => Volatile.Read(ref _children);
+
+    /// <summary>Gets the sub node list if it was allocated, without allocating it.</summary>
+    internal TimeNodeList? SubNodesOrNull => Volatile.Read(ref _subNodes);
+
+    /// <summary>Finds the timing whose tree contains this node, or <see langword="null"/> while the node is in no timing.</summary>
+    /// <returns>The timing.</returns>
+    internal SlideTiming? FindTiming()
+    {
+        return FindAncestor<SlideTiming>();
     }
 
     /// <inheritdoc/>

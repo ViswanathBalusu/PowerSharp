@@ -1,0 +1,57 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using PowerSharp.Primitives.Diagnostics;
+
+namespace PowerSharp.Animation;
+
+/// <summary>
+/// Allocates the time node IDs of one <see cref="SlideTiming"/> (<c>p:cTn@id</c>, <c>ST_TLTimeNodeID</c>, spec 20 section 3.4,
+/// FR-ANI-006, IR-ARC-011). IDs read from a file are reserved with <see cref="TryReserve"/> and keep their value; a new ID is one
+/// greater than the largest ID ever used, and the first one is 1, the ID PowerPoint gives the root. An ID is never allocated again
+/// within the life of the timing, also after the node that carried it was removed. The result depends only on the reserved set, so
+/// it is deterministic.
+/// </summary>
+/// <remarks>The allocator is not thread-safe; mutation of a presentation is single-threaded (spec 01 section 8).</remarks>
+internal sealed class TimeNodeIdAllocator
+{
+    /// <summary>The ID given to the first node of an empty timing.</summary>
+    internal const uint FirstId = 1;
+
+    private readonly IdAllocator _ids = new("TimeNodeIds", 0, uint.MaxValue);
+
+    /// <summary>Gets the number of IDs reserved or allocated so far.</summary>
+    internal int Count => _ids.Count;
+
+    /// <summary>Gets the largest ID ever used, or <see langword="null"/> when none was.</summary>
+    internal uint? Highest => _ids.Highest;
+
+    /// <summary>Returns whether <paramref name="id"/> was reserved or allocated.</summary>
+    /// <param name="id">The ID.</param>
+    /// <returns><see langword="true"/> when the ID is used and will never be allocated again.</returns>
+    internal bool IsUsed(uint id)
+    {
+        return _ids.IsUsed(id);
+    }
+
+    /// <summary>Marks an ID read from a file as used; the ID keeps its value, and so does 0.</summary>
+    /// <param name="id">The ID.</param>
+    /// <returns><see langword="true"/> when the ID is now reserved; <see langword="false"/> when it was already used.</returns>
+    internal bool TryReserve(uint id)
+    {
+        return _ids.TryReserve(id);
+    }
+
+    /// <summary>Allocates a new ID above every ID that was ever used and marks it used.</summary>
+    /// <returns>The ID.</returns>
+    /// <exception cref="ResourceLimitExceededException">Every ID is used.</exception>
+    internal uint Allocate()
+    {
+        if (_ids.Highest is null)
+        {
+            _ = _ids.TryReserve(FirstId);
+            return FirstId;
+        }
+
+        return _ids.Allocate();
+    }
+}

@@ -1,4 +1,66 @@
 #nullable enable
+PowerSharp.Animation.CommonTimeNode
+PowerSharp.Animation.CommonTimeNode.Accelerate.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.Animation.CommonTimeNode.Accelerate.set -> void
+PowerSharp.Animation.CommonTimeNode.AutoReverse.get -> bool?
+PowerSharp.Animation.CommonTimeNode.AutoReverse.set -> void
+PowerSharp.Animation.CommonTimeNode.BuildLevel.get -> int?
+PowerSharp.Animation.CommonTimeNode.BuildLevel.set -> void
+PowerSharp.Animation.CommonTimeNode.Children.get -> PowerSharp.Animation.TimeNodeList!
+PowerSharp.Animation.CommonTimeNode.Decelerate.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.Animation.CommonTimeNode.Decelerate.set -> void
+PowerSharp.Animation.CommonTimeNode.Display.get -> bool?
+PowerSharp.Animation.CommonTimeNode.Display.set -> void
+PowerSharp.Animation.CommonTimeNode.Duration.get -> PowerSharp.Animation.TimeValue?
+PowerSharp.Animation.CommonTimeNode.Duration.set -> void
+PowerSharp.Animation.CommonTimeNode.EventFilter.get -> string?
+PowerSharp.Animation.CommonTimeNode.EventFilter.set -> void
+PowerSharp.Animation.CommonTimeNode.Fill.get -> PowerSharp.Animation.TimeNodeFill?
+PowerSharp.Animation.CommonTimeNode.Fill.set -> void
+PowerSharp.Animation.CommonTimeNode.FillToken.get -> string?
+PowerSharp.Animation.CommonTimeNode.GroupId.get -> uint?
+PowerSharp.Animation.CommonTimeNode.GroupId.set -> void
+PowerSharp.Animation.CommonTimeNode.Id.get -> uint
+PowerSharp.Animation.CommonTimeNode.IsAfterEffect.get -> bool?
+PowerSharp.Animation.CommonTimeNode.IsAfterEffect.set -> void
+PowerSharp.Animation.CommonTimeNode.IsPlaceholderNode.get -> bool?
+PowerSharp.Animation.CommonTimeNode.IsPlaceholderNode.set -> void
+PowerSharp.Animation.CommonTimeNode.MasterRelation.get -> PowerSharp.Animation.MasterRelation?
+PowerSharp.Animation.CommonTimeNode.MasterRelation.set -> void
+PowerSharp.Animation.CommonTimeNode.MasterRelationToken.get -> string?
+PowerSharp.Animation.CommonTimeNode.NodeType.get -> PowerSharp.Animation.TimeNodeType?
+PowerSharp.Animation.CommonTimeNode.NodeType.set -> void
+PowerSharp.Animation.CommonTimeNode.NodeTypeToken.get -> string?
+PowerSharp.Animation.CommonTimeNode.PresetClass.get -> PowerSharp.Animation.EffectClass?
+PowerSharp.Animation.CommonTimeNode.PresetClass.set -> void
+PowerSharp.Animation.CommonTimeNode.PresetClassToken.get -> string?
+PowerSharp.Animation.CommonTimeNode.PresetId.get -> int?
+PowerSharp.Animation.CommonTimeNode.PresetId.set -> void
+PowerSharp.Animation.CommonTimeNode.PresetSubtype.get -> int?
+PowerSharp.Animation.CommonTimeNode.PresetSubtype.set -> void
+PowerSharp.Animation.CommonTimeNode.RepeatCount.get -> PowerSharp.Animation.RepeatCount?
+PowerSharp.Animation.CommonTimeNode.RepeatCount.set -> void
+PowerSharp.Animation.CommonTimeNode.RepeatDuration.get -> PowerSharp.Animation.TimeValue?
+PowerSharp.Animation.CommonTimeNode.RepeatDuration.set -> void
+PowerSharp.Animation.CommonTimeNode.Restart.get -> PowerSharp.Animation.TimeNodeRestart?
+PowerSharp.Animation.CommonTimeNode.Restart.set -> void
+PowerSharp.Animation.CommonTimeNode.RestartToken.get -> string?
+PowerSharp.Animation.CommonTimeNode.Speed.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.Animation.CommonTimeNode.Speed.set -> void
+PowerSharp.Animation.CommonTimeNode.SubNodes.get -> PowerSharp.Animation.TimeNodeList!
+PowerSharp.Animation.CommonTimeNode.SyncBehavior.get -> PowerSharp.Animation.TimeNodeSync?
+PowerSharp.Animation.CommonTimeNode.SyncBehavior.set -> void
+PowerSharp.Animation.CommonTimeNode.SyncBehaviorToken.get -> string?
+PowerSharp.Animation.CommonTimeNode.TimeFilter.get -> string?
+PowerSharp.Animation.CommonTimeNode.TimeFilter.set -> void
+PowerSharp.Animation.EffectClass
+PowerSharp.Animation.EffectClass.Emphasis = 2 -> PowerSharp.Animation.EffectClass
+PowerSharp.Animation.EffectClass.Entrance = 0 -> PowerSharp.Animation.EffectClass
+PowerSharp.Animation.EffectClass.Exit = 1 -> PowerSharp.Animation.EffectClass
+PowerSharp.Animation.EffectClass.MediaCall = 5 -> PowerSharp.Animation.EffectClass
+PowerSharp.Animation.EffectClass.MotionPath = 3 -> PowerSharp.Animation.EffectClass
+PowerSharp.Animation.EffectClass.OleVerb = 4 -> PowerSharp.Animation.EffectClass
+PowerSharp.Animation.EffectClass.Unknown = 6 -> PowerSharp.Animation.EffectClass
 PowerSharp.Animation.ExclusiveTimeNode
 PowerSharp.Animation.ExclusiveTimeNode.ExclusiveTimeNode() -> void
 PowerSharp.Animation.KeyTime
@@ -9,6 +71,11 @@ PowerSharp.Animation.KeyTime.KeyTime() -> void
 PowerSharp.Animation.KeyTime.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
 PowerSharp.Animation.KeyTime.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 PowerSharp.Animation.KeyTime.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+PowerSharp.Animation.MasterRelation
+PowerSharp.Animation.MasterRelation.LastClick = 1 -> PowerSharp.Animation.MasterRelation
+PowerSharp.Animation.MasterRelation.NextClick = 2 -> PowerSharp.Animation.MasterRelation
+PowerSharp.Animation.MasterRelation.SameClick = 0 -> PowerSharp.Animation.MasterRelation
+PowerSharp.Animation.MasterRelation.Unknown = 3 -> PowerSharp.Animation.MasterRelation
 PowerSharp.Animation.NextAction
 PowerSharp.Animation.NextAction.None = 0 -> PowerSharp.Animation.NextAction
 PowerSharp.Animation.NextAction.Seek = 1 -> PowerSharp.Animation.NextAction
@@ -34,12 +101,41 @@ PowerSharp.Animation.SequenceTimeNode.NextAction.set -> void
 PowerSharp.Animation.SequenceTimeNode.PreviousAction.get -> PowerSharp.Animation.PreviousAction?
 PowerSharp.Animation.SequenceTimeNode.PreviousAction.set -> void
 PowerSharp.Animation.SequenceTimeNode.SequenceTimeNode() -> void
+PowerSharp.Animation.SlideTiming
+PowerSharp.Animation.SlideTiming.FindNode(uint id) -> PowerSharp.Animation.TimeNode?
 PowerSharp.Animation.TimeNode
+PowerSharp.Animation.TimeNode.Timing.get -> PowerSharp.Animation.CommonTimeNode!
+PowerSharp.Animation.TimeNodeFill
+PowerSharp.Animation.TimeNodeFill.Freeze = 1 -> PowerSharp.Animation.TimeNodeFill
+PowerSharp.Animation.TimeNodeFill.Hold = 2 -> PowerSharp.Animation.TimeNodeFill
+PowerSharp.Animation.TimeNodeFill.Remove = 0 -> PowerSharp.Animation.TimeNodeFill
+PowerSharp.Animation.TimeNodeFill.Transition = 3 -> PowerSharp.Animation.TimeNodeFill
+PowerSharp.Animation.TimeNodeFill.Unknown = 4 -> PowerSharp.Animation.TimeNodeFill
 PowerSharp.Animation.TimeNodeList
 PowerSharp.Animation.TimeNodeList.Add(PowerSharp.Animation.TimeNode! node) -> void
 PowerSharp.Animation.TimeNodeList.Insert(int index, PowerSharp.Animation.TimeNode! node) -> void
 PowerSharp.Animation.TimeNodeList.Move(int fromIndex, int toIndex) -> void
 PowerSharp.Animation.TimeNodeList.Remove(PowerSharp.Animation.TimeNode! node) -> bool
+PowerSharp.Animation.TimeNodeRestart
+PowerSharp.Animation.TimeNodeRestart.Always = 0 -> PowerSharp.Animation.TimeNodeRestart
+PowerSharp.Animation.TimeNodeRestart.Never = 2 -> PowerSharp.Animation.TimeNodeRestart
+PowerSharp.Animation.TimeNodeRestart.Unknown = 3 -> PowerSharp.Animation.TimeNodeRestart
+PowerSharp.Animation.TimeNodeRestart.WhenNotActive = 1 -> PowerSharp.Animation.TimeNodeRestart
+PowerSharp.Animation.TimeNodeSync
+PowerSharp.Animation.TimeNodeSync.CanSlip = 0 -> PowerSharp.Animation.TimeNodeSync
+PowerSharp.Animation.TimeNodeSync.Locked = 1 -> PowerSharp.Animation.TimeNodeSync
+PowerSharp.Animation.TimeNodeSync.Unknown = 2 -> PowerSharp.Animation.TimeNodeSync
+PowerSharp.Animation.TimeNodeType
+PowerSharp.Animation.TimeNodeType.AfterEffect = 2 -> PowerSharp.Animation.TimeNodeType
+PowerSharp.Animation.TimeNodeType.AfterGroup = 7 -> PowerSharp.Animation.TimeNodeType
+PowerSharp.Animation.TimeNodeType.ClickEffect = 0 -> PowerSharp.Animation.TimeNodeType
+PowerSharp.Animation.TimeNodeType.ClickParagraph = 5 -> PowerSharp.Animation.TimeNodeType
+PowerSharp.Animation.TimeNodeType.InteractiveSequence = 4 -> PowerSharp.Animation.TimeNodeType
+PowerSharp.Animation.TimeNodeType.MainSequence = 3 -> PowerSharp.Animation.TimeNodeType
+PowerSharp.Animation.TimeNodeType.TimingRoot = 8 -> PowerSharp.Animation.TimeNodeType
+PowerSharp.Animation.TimeNodeType.Unknown = 9 -> PowerSharp.Animation.TimeNodeType
+PowerSharp.Animation.TimeNodeType.WithEffect = 1 -> PowerSharp.Animation.TimeNodeType
+PowerSharp.Animation.TimeNodeType.WithGroup = 6 -> PowerSharp.Animation.TimeNodeType
 PowerSharp.Animation.TimeValue
 PowerSharp.Animation.TimeValue.Equals(PowerSharp.Animation.TimeValue other) -> bool
 PowerSharp.Animation.TimeValue.IsIndefinite.get -> bool

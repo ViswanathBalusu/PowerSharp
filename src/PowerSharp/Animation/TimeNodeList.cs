@@ -95,4 +95,21 @@ public sealed class TimeNodeList : ModelCollection<TimeNode>
                 + ": only time containers (parallel, sequence and exclusive nodes) can have child nodes.");
         }
     }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// When the list is part of a <see cref="SlideTiming"/>, the nodes of the added subtree join its ID space: IDs they carry are
+    /// reserved and nodes without one get a new one (FR-ANI-006), and the node index is invalidated (FR-ANI-008).
+    /// </remarks>
+    private protected override void OnAttached(TimeNode item)
+    {
+        _owner.FindTiming()?.OnSubtreeAttached(item);
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>The IDs of the removed subtree stay reserved in the timing; the node index is invalidated (FR-ANI-008).</remarks>
+    private protected override void OnDetached(TimeNode item)
+    {
+        _owner.FindTiming()?.InvalidateIndex();
+    }
 }

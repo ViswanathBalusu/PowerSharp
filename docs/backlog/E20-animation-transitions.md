@@ -259,7 +259,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.04.03 — Common time node properties
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T20.04.02
 - Spec: FR-ANI-020, FR-ANI-023..029, FR-ANI-031, IR-ANI-005
@@ -269,7 +269,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.04.04 — Time node IDs and lookup
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T20.04.02
 - Spec: FR-ANI-006, FR-ANI-008
