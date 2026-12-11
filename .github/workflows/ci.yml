@@ -505,6 +505,9 @@ jobs:
       # T04.03.03: the preset color enumeration and tables are generated from eng/data/st-presetcolorval.tsv; fails on drift.
       - name: Preset colors are up to date
         run: dotnet run tools/CodeGen/PresetColors.cs -- --check
+      # T05.02.01: ResourceLimits and LimitIds are generated from the limit catalog eng/limits/limits.json (SR-DIA-007); fails on drift.
+      - name: Resource limits are up to date
+        run: dotnet run tools/CodeGen/Limits.cs -- --check
 
   # Build.cs audit: locked restore, then powersharp-eng audit-deps (allow-list, framework references, licenses).
   dependency-audit:

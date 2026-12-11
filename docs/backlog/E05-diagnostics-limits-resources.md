@@ -129,7 +129,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.02.01 — Limit catalog source and generated ResourceLimits
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T05.01.01
 - Spec: FR-DIA-130, FR-DIA-133, FR-DIA-134, FR-DIA-136, SR-DIA-007

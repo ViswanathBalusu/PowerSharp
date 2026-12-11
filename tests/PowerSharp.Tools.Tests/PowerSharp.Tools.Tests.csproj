@@ -48,4 +48,9 @@
     <Compile Include="..\..\tools\CodeRegistry\CodeRegistryTool.cs" Link="CodeRegistry\CodeRegistryTool.cs" />
   </ItemGroup>
 
+  <!-- tools/CodeGen/Limits.cs is a file-based app too: its generator is compiled into this project, apart from the entry file (T05.02.01). -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\CodeGen\LimitsGenerator.cs" Link="CodeGen\LimitsGenerator.cs" />
+  </ItemGroup>
+
 </Project>
