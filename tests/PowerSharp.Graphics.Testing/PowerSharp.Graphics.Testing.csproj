@@ -17,6 +17,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp.Graphics\PowerSharp.Graphics.csproj" />
+    <!-- T03.09.04: DisplayListSnapshot reuses Snapshot.Normalize, SnapshotMode and UnifiedDiff of the shared test utilities. -->
+    <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 
 </Project>
