@@ -169,7 +169,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.02.05 — Limit-checked streams
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T05.02.03
 - Spec: FR-DIA-164, FR-DIA-165

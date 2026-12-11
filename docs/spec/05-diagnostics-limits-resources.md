@@ -579,7 +579,7 @@ At the end of the operation the reporter delivers the PS0501 summaries (bypassin
 `DecompressionMonitorStream` wraps the decompressor output and a counting wrapper on its input:
 
 1. After each read, add the bytes returned to `produced`, and read `consumed` from the input counter.
-2. If `produced` exceeds the entry's limit (declared size when known and smaller, else `MaxEntryUncompressedBytes`), fail with PS0511 (`MaxEntryUncompressedBytes`), or PS06xx for declared-size mismatches as chapter 06 specifies.
+2. If `produced` exceeds the entry's limit, fail with PS0511 (`MaxEntryUncompressedBytes`). The limit is `MaxEntryUncompressedBytes`, or the declared size when a caller passes one that is smaller; the package reader passes none, because chapter 06 (FR-PKG-011) reports a declared-size mismatch as PS0607 and reads on to `MaxEntryUncompressedBytes`.
 3. If `produced > 1 MiB` and `produced / max(consumed, 1) > MaxCompressionRatio`, fail with PS0511 (`MaxCompressionRatio`).
 4. Charge `produced` deltas to `MaxTotalUncompressedBytes`.
 

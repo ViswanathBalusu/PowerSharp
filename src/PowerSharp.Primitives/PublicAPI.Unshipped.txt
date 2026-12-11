@@ -835,6 +835,10 @@ PowerSharp.Primitives.Geometry.SizeF.ToVector2() -> System.Numerics.Vector2
 PowerSharp.Primitives.Geometry.SizeF.Width.get -> float
 PowerSharp.Primitives.Geometry.SizeF.Width.init -> void
 PowerSharp.Primitives.Geometry.Tolerance
+PowerSharp.Primitives.IO.CountingStream
+PowerSharp.Primitives.IO.CountingStream.BytesRead.get -> long
+PowerSharp.Primitives.IO.CountingStream.BytesWritten.get -> long
+PowerSharp.Primitives.IO.CountingStream.CountingStream(System.IO.Stream! inner, bool leaveOpen = false) -> void
 PowerSharp.Primitives.Imaging.ExifOrientation
 PowerSharp.Primitives.Imaging.ExifOrientation.FlipHorizontal = 2 -> PowerSharp.Primitives.Imaging.ExifOrientation
 PowerSharp.Primitives.Imaging.ExifOrientation.FlipVertical = 4 -> PowerSharp.Primitives.Imaging.ExifOrientation
@@ -971,6 +975,11 @@ PowerSharp.Primitives.Limits.BudgetedBufferPool.OutstandingBytes.get -> long
 PowerSharp.Primitives.Limits.BudgetedBufferPool.OutstandingCount.get -> int
 PowerSharp.Primitives.Limits.BudgetedBufferPool.Rent<T>(int minimumLength, bool clearOnReturn = false) -> PowerSharp.Primitives.Limits.RentedBuffer<T>!
 PowerSharp.Primitives.Limits.BudgetedBufferPool.ReturnOutstanding() -> int
+PowerSharp.Primitives.Limits.DecompressionMonitorStream
+PowerSharp.Primitives.Limits.DecompressionMonitorStream.BytesConsumed.get -> long
+PowerSharp.Primitives.Limits.DecompressionMonitorStream.BytesProduced.get -> long
+PowerSharp.Primitives.Limits.DecompressionMonitorStream.DecompressionMonitorStream(System.IO.Stream! decompressed, PowerSharp.Primitives.IO.CountingStream! compressedInput, PowerSharp.Primitives.Limits.ResourceBudget! budget, long? declaredSize = null, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null, bool leaveOpen = false) -> void
+PowerSharp.Primitives.Limits.DecompressionMonitorStream.EntryLimit.get -> long
 PowerSharp.Primitives.Limits.DepthScope
 PowerSharp.Primitives.Limits.DepthScope.Depth.get -> int
 PowerSharp.Primitives.Limits.DepthScope.DepthScope() -> void
@@ -989,6 +998,12 @@ PowerSharp.Primitives.Limits.LimitId.LimitId(string! Name) -> void
 PowerSharp.Primitives.Limits.LimitId.Name.get -> string!
 PowerSharp.Primitives.Limits.LimitId.Name.init -> void
 PowerSharp.Primitives.Limits.LimitIds
+PowerSharp.Primitives.Limits.LimitedReadStream
+PowerSharp.Primitives.Limits.LimitedReadStream.BytesRead.get -> long
+PowerSharp.Primitives.Limits.LimitedReadStream.LimitId.get -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Limits.LimitedReadStream.LimitedReadStream(System.IO.Stream! inner, PowerSharp.Primitives.Limits.ResourceBudget! budget, PowerSharp.Primitives.Limits.LimitId limitId, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null, bool leaveOpen = false) -> void
+PowerSharp.Primitives.Limits.LimitedReadStream.LimitedReadStream(System.IO.Stream! inner, long maxBytes, PowerSharp.Primitives.Limits.LimitId limitId, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter! diagnostics, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null, bool leaveOpen = false) -> void
+PowerSharp.Primitives.Limits.LimitedReadStream.MaxBytes.get -> long
 PowerSharp.Primitives.Limits.OutstandingBuffer
 PowerSharp.Primitives.Limits.OutstandingBuffer.AllocationStack.get -> string?
 PowerSharp.Primitives.Limits.OutstandingBuffer.AllocationStack.init -> void
@@ -1620,6 +1635,7 @@ const PowerSharp.Primitives.Length.EmuPerPica = 152400 -> long
 const PowerSharp.Primitives.Length.EmuPerPixelAt96Dpi = 9525 -> long
 const PowerSharp.Primitives.Length.EmuPerPoint = 12700 -> long
 const PowerSharp.Primitives.Length.EmuPerTwip = 635 -> long
+const PowerSharp.Primitives.Limits.DecompressionMonitorStream.RatioGraceBytes = 1048576 -> long
 const PowerSharp.Primitives.Progress.CancellationCheckpoint.DefaultInterval = 1024 -> int
 const PowerSharp.Primitives.Ratio.UnitsPerWhole = 100000 -> int
 const PowerSharp.Primitives.Threading.ParallelismPolicy.ForceSequentialSwitchName = "PowerSharp.Threading.ForceSequential" -> string!
@@ -1682,6 +1698,32 @@ override PowerSharp.Primitives.Geometry.Size2D.GetHashCode() -> int
 override PowerSharp.Primitives.Geometry.Size2D.ToString() -> string!
 override PowerSharp.Primitives.Geometry.SizeF.GetHashCode() -> int
 override PowerSharp.Primitives.Geometry.SizeF.ToString() -> string!
+override PowerSharp.Primitives.IO.CountingStream.CanRead.get -> bool
+override PowerSharp.Primitives.IO.CountingStream.CanSeek.get -> bool
+override PowerSharp.Primitives.IO.CountingStream.CanTimeout.get -> bool
+override PowerSharp.Primitives.IO.CountingStream.CanWrite.get -> bool
+override PowerSharp.Primitives.IO.CountingStream.DisposeAsync() -> System.Threading.Tasks.ValueTask
+override PowerSharp.Primitives.IO.CountingStream.Flush() -> void
+override PowerSharp.Primitives.IO.CountingStream.FlushAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+override PowerSharp.Primitives.IO.CountingStream.Length.get -> long
+override PowerSharp.Primitives.IO.CountingStream.Position.get -> long
+override PowerSharp.Primitives.IO.CountingStream.Position.set -> void
+override PowerSharp.Primitives.IO.CountingStream.Read(System.Span<byte> buffer) -> int
+override PowerSharp.Primitives.IO.CountingStream.Read(byte[]! buffer, int offset, int count) -> int
+override PowerSharp.Primitives.IO.CountingStream.ReadAsync(System.Memory<byte> buffer, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<int>
+override PowerSharp.Primitives.IO.CountingStream.ReadAsync(byte[]! buffer, int offset, int count, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+override PowerSharp.Primitives.IO.CountingStream.ReadByte() -> int
+override PowerSharp.Primitives.IO.CountingStream.ReadTimeout.get -> int
+override PowerSharp.Primitives.IO.CountingStream.ReadTimeout.set -> void
+override PowerSharp.Primitives.IO.CountingStream.Seek(long offset, System.IO.SeekOrigin origin) -> long
+override PowerSharp.Primitives.IO.CountingStream.SetLength(long value) -> void
+override PowerSharp.Primitives.IO.CountingStream.Write(System.ReadOnlySpan<byte> buffer) -> void
+override PowerSharp.Primitives.IO.CountingStream.Write(byte[]! buffer, int offset, int count) -> void
+override PowerSharp.Primitives.IO.CountingStream.WriteAsync(System.ReadOnlyMemory<byte> buffer, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+override PowerSharp.Primitives.IO.CountingStream.WriteAsync(byte[]! buffer, int offset, int count, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+override PowerSharp.Primitives.IO.CountingStream.WriteByte(byte value) -> void
+override PowerSharp.Primitives.IO.CountingStream.WriteTimeout.get -> int
+override PowerSharp.Primitives.IO.CountingStream.WriteTimeout.set -> void
 override PowerSharp.Primitives.Imaging.ImageInfo.Equals(object? obj) -> bool
 override PowerSharp.Primitives.Imaging.ImageInfo.GetHashCode() -> int
 override PowerSharp.Primitives.Imaging.ImageInfo.ToString() -> string!
@@ -1690,8 +1732,48 @@ override PowerSharp.Primitives.Imaging.SniffOptions.GetHashCode() -> int
 override PowerSharp.Primitives.Imaging.SniffOptions.ToString() -> string!
 override PowerSharp.Primitives.Length.GetHashCode() -> int
 override PowerSharp.Primitives.Length.ToString() -> string!
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.CanRead.get -> bool
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.CanSeek.get -> bool
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.CanTimeout.get -> bool
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.CanWrite.get -> bool
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.DisposeAsync() -> System.Threading.Tasks.ValueTask
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.Flush() -> void
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.FlushAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.Length.get -> long
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.Position.get -> long
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.Position.set -> void
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.Read(System.Span<byte> buffer) -> int
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.Read(byte[]! buffer, int offset, int count) -> int
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.ReadAsync(System.Memory<byte> buffer, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<int>
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.ReadAsync(byte[]! buffer, int offset, int count, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.ReadByte() -> int
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.ReadTimeout.get -> int
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.ReadTimeout.set -> void
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.Seek(long offset, System.IO.SeekOrigin origin) -> long
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.SetLength(long value) -> void
+override PowerSharp.Primitives.Limits.DecompressionMonitorStream.Write(byte[]! buffer, int offset, int count) -> void
 override PowerSharp.Primitives.Limits.LimitId.GetHashCode() -> int
 override PowerSharp.Primitives.Limits.LimitId.ToString() -> string!
+override PowerSharp.Primitives.Limits.LimitedReadStream.CanRead.get -> bool
+override PowerSharp.Primitives.Limits.LimitedReadStream.CanSeek.get -> bool
+override PowerSharp.Primitives.Limits.LimitedReadStream.CanTimeout.get -> bool
+override PowerSharp.Primitives.Limits.LimitedReadStream.CanWrite.get -> bool
+override PowerSharp.Primitives.Limits.LimitedReadStream.DisposeAsync() -> System.Threading.Tasks.ValueTask
+override PowerSharp.Primitives.Limits.LimitedReadStream.Flush() -> void
+override PowerSharp.Primitives.Limits.LimitedReadStream.FlushAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+override PowerSharp.Primitives.Limits.LimitedReadStream.Length.get -> long
+override PowerSharp.Primitives.Limits.LimitedReadStream.Position.get -> long
+override PowerSharp.Primitives.Limits.LimitedReadStream.Position.set -> void
+override PowerSharp.Primitives.Limits.LimitedReadStream.Read(System.Span<byte> buffer) -> int
+override PowerSharp.Primitives.Limits.LimitedReadStream.Read(byte[]! buffer, int offset, int count) -> int
+override PowerSharp.Primitives.Limits.LimitedReadStream.ReadAsync(System.Memory<byte> buffer, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<int>
+override PowerSharp.Primitives.Limits.LimitedReadStream.ReadAsync(byte[]! buffer, int offset, int count, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+override PowerSharp.Primitives.Limits.LimitedReadStream.ReadByte() -> int
+override PowerSharp.Primitives.Limits.LimitedReadStream.ReadTimeout.get -> int
+override PowerSharp.Primitives.Limits.LimitedReadStream.ReadTimeout.set -> void
+override PowerSharp.Primitives.Limits.LimitedReadStream.Seek(long offset, System.IO.SeekOrigin origin) -> long
+override PowerSharp.Primitives.Limits.LimitedReadStream.SetLength(long value) -> void
+override PowerSharp.Primitives.Limits.LimitedReadStream.Write(byte[]! buffer, int offset, int count) -> void
 override PowerSharp.Primitives.Limits.OutstandingBuffer.GetHashCode() -> int
 override PowerSharp.Primitives.Limits.ResourceLimits.Equals(object? obj) -> bool
 override PowerSharp.Primitives.Limits.ResourceLimits.GetHashCode() -> int
