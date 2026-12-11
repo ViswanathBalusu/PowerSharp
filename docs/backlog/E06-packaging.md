@@ -376,7 +376,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.04.04 — Stream reading
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T06.04.03, T01.07.02
 - Spec: FR-PKG-337, FR-PKG-338, FR-PKG-340, FR-PKG-342
@@ -406,7 +406,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.04.07 — Red-black directory tree
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T06.04.03
 - Spec: FR-PKG-362
