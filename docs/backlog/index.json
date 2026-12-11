@@ -88,7 +88,7 @@
     "id": "T00.02.01",
     "title": "Create the decision log",
     "parent": "S00.02",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",

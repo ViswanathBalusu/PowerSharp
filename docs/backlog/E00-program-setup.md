@@ -77,7 +77,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 
 #### T00.02.01 — Create the decision log
 
-- Status: todo
+- Status: done (targets approved by the owner, 2026-12-11)
 - Estimate: S
 - Depends on: none
 - Spec: FR-GEN-003
