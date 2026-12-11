@@ -1028,7 +1028,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.18.02 — SARIF writer for harness findings
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T36.01.01
 - Spec: FR-TST-481, SR-TST-005, TR-TST-011
@@ -1112,7 +1112,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.20.01 — Snapshot API and storage
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T36.01.01
 - Spec: FR-TST-300
