@@ -567,7 +567,7 @@ public static class MathBuilder
 
     // Checks every slot, then moves the content of each into its argument. The checks cover everything the insertions check, so no
     // insertion fails halfway and a refused call leaves every input where it was.
-    private static void Fill(params ReadOnlySpan<Slot> slots)
+    internal static void Fill(params ReadOnlySpan<Slot> slots)
     {
         var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
         foreach (Slot slot in slots)
@@ -595,7 +595,7 @@ public static class MathBuilder
         {
             if (slot.Spec.Node is { } node)
             {
-                slot.Target.Add(node);
+                AddTo(slot.Target, node);
             }
             else if (slot.Spec.Zone is { } zone)
             {
@@ -608,7 +608,7 @@ public static class MathBuilder
                 zone.Clear();
                 foreach (MathNode member in members)
                 {
-                    slot.Target.Add(member);
+                    AddTo(slot.Target, member);
                 }
             }
         }
@@ -632,6 +632,18 @@ public static class MathBuilder
             "Cannot use the same " + node.DiagnosticName + " twice in one equation: a node has a single owner. Pass a clone for the second place.");
     }
 
-    // One argument of the structure under construction and the content that goes into it.
-    private readonly record struct Slot(MathArgument Target, MathSpec Spec, string ParameterName);
+    private static void AddTo(ModelNode target, MathNode node)
+    {
+        if (target is MathZone zone)
+        {
+            zone.Add(node);
+        }
+        else
+        {
+            ((MathArgument)target).Add(node);
+        }
+    }
+
+    // One argument of the structure under construction (or a zone, for the fluent joins) and the content that goes into it.
+    internal readonly record struct Slot(ModelNode Target, MathSpec Spec, string ParameterName);
 }

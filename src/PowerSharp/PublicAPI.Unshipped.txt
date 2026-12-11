@@ -5333,3 +5333,58 @@ PowerSharp.Equations.MathMatrix.RemoveRowAt(int index) -> void
 PowerSharp.Equations.MathZone.Delimit(string! separator = "|", string! open = "(", string! close = ")") -> PowerSharp.Equations.MathDelimiter!
 PowerSharp.RichText.Paragraph.InsertMath(int offset, PowerSharp.Equations.MathItem! item) -> void
 PowerSharp.RichText.TextBody.InsertMathParagraph(int index, PowerSharp.Equations.MathItem! item, PowerSharp.RichText.FormatSource formatFrom = PowerSharp.RichText.FormatSource.Neighbor) -> PowerSharp.RichText.Paragraph!
+PowerSharp.Equations.MathFluent
+static PowerSharp.Equations.MathFluent.Accent(this PowerSharp.Equations.MathNode! node, string! accent) -> PowerSharp.Equations.MathAccent!
+static PowerSharp.Equations.MathFluent.Accent(this PowerSharp.Equations.MathZone! zone, string! accent) -> PowerSharp.Equations.MathAccent!
+static PowerSharp.Equations.MathFluent.AsArgumentOf(this PowerSharp.Equations.MathNode! node, PowerSharp.Equations.MathFunctionName name) -> PowerSharp.Equations.MathFunction!
+static PowerSharp.Equations.MathFluent.AsArgumentOf(this PowerSharp.Equations.MathNode! node, PowerSharp.Equations.MathFunctionName name, PowerSharp.Equations.MathSpec limit) -> PowerSharp.Equations.MathFunction!
+static PowerSharp.Equations.MathFluent.AsArgumentOf(this PowerSharp.Equations.MathNode! node, PowerSharp.Equations.MathSpec name) -> PowerSharp.Equations.MathFunction!
+static PowerSharp.Equations.MathFluent.AsArgumentOf(this PowerSharp.Equations.MathZone! zone, PowerSharp.Equations.MathFunctionName name) -> PowerSharp.Equations.MathFunction!
+static PowerSharp.Equations.MathFluent.AsArgumentOf(this PowerSharp.Equations.MathZone! zone, PowerSharp.Equations.MathFunctionName name, PowerSharp.Equations.MathSpec limit) -> PowerSharp.Equations.MathFunction!
+static PowerSharp.Equations.MathFluent.AsArgumentOf(this PowerSharp.Equations.MathZone! zone, PowerSharp.Equations.MathSpec name) -> PowerSharp.Equations.MathFunction!
+static PowerSharp.Equations.MathFluent.Box(this PowerSharp.Equations.MathNode! node) -> PowerSharp.Equations.MathBox!
+static PowerSharp.Equations.MathFluent.Box(this PowerSharp.Equations.MathZone! zone) -> PowerSharp.Equations.MathBox!
+static PowerSharp.Equations.MathFluent.Boxed(this PowerSharp.Equations.MathNode! node) -> PowerSharp.Equations.MathBorderBox!
+static PowerSharp.Equations.MathFluent.Boxed(this PowerSharp.Equations.MathZone! zone) -> PowerSharp.Equations.MathBorderBox!
+static PowerSharp.Equations.MathFluent.GroupAbove(this PowerSharp.Equations.MathNode! node, string! character = "⏞") -> PowerSharp.Equations.MathGroupCharacter!
+static PowerSharp.Equations.MathFluent.GroupAbove(this PowerSharp.Equations.MathZone! zone, string! character = "⏞") -> PowerSharp.Equations.MathGroupCharacter!
+static PowerSharp.Equations.MathFluent.GroupBelow(this PowerSharp.Equations.MathNode! node, string! character = "⏟") -> PowerSharp.Equations.MathGroupCharacter!
+static PowerSharp.Equations.MathFluent.GroupBelow(this PowerSharp.Equations.MathZone! zone, string! character = "⏟") -> PowerSharp.Equations.MathGroupCharacter!
+static PowerSharp.Equations.MathFluent.InDelimiters(this PowerSharp.Equations.MathNode! node, string! open, string! close) -> PowerSharp.Equations.MathDelimiter!
+static PowerSharp.Equations.MathFluent.InDelimiters(this PowerSharp.Equations.MathZone! zone, string! open, string! close) -> PowerSharp.Equations.MathDelimiter!
+static PowerSharp.Equations.MathFluent.InParentheses(this PowerSharp.Equations.MathNode! node) -> PowerSharp.Equations.MathDelimiter!
+static PowerSharp.Equations.MathFluent.InParentheses(this PowerSharp.Equations.MathZone! zone) -> PowerSharp.Equations.MathDelimiter!
+static PowerSharp.Equations.MathFluent.Integral(this PowerSharp.Equations.MathNode! node, PowerSharp.Equations.MathIntegralKind kind, PowerSharp.Equations.MathSpec? lower, PowerSharp.Equations.MathSpec? upper, PowerSharp.Equations.MathLimitLocation? limits = null) -> PowerSharp.Equations.MathNary!
+static PowerSharp.Equations.MathFluent.Integral(this PowerSharp.Equations.MathNode! node, PowerSharp.Equations.MathSpec? lower, PowerSharp.Equations.MathSpec? upper, PowerSharp.Equations.MathLimitLocation? limits = null) -> PowerSharp.Equations.MathNary!
+static PowerSharp.Equations.MathFluent.Integral(this PowerSharp.Equations.MathZone! zone, PowerSharp.Equations.MathIntegralKind kind, PowerSharp.Equations.MathSpec? lower, PowerSharp.Equations.MathSpec? upper, PowerSharp.Equations.MathLimitLocation? limits = null) -> PowerSharp.Equations.MathNary!
+static PowerSharp.Equations.MathFluent.Integral(this PowerSharp.Equations.MathZone! zone, PowerSharp.Equations.MathSpec? lower, PowerSharp.Equations.MathSpec? upper, PowerSharp.Equations.MathLimitLocation? limits = null) -> PowerSharp.Equations.MathNary!
+static PowerSharp.Equations.MathFluent.Nary(this PowerSharp.Equations.MathNode! node, PowerSharp.Equations.MathNaryOperator op, PowerSharp.Equations.MathSpec? lower, PowerSharp.Equations.MathSpec? upper, PowerSharp.Equations.MathLimitLocation? limits = null) -> PowerSharp.Equations.MathNary!
+static PowerSharp.Equations.MathFluent.Nary(this PowerSharp.Equations.MathNode! node, string! op, PowerSharp.Equations.MathSpec? lower, PowerSharp.Equations.MathSpec? upper, PowerSharp.Equations.MathLimitLocation? limits = null) -> PowerSharp.Equations.MathNary!
+static PowerSharp.Equations.MathFluent.Nary(this PowerSharp.Equations.MathZone! zone, PowerSharp.Equations.MathNaryOperator op, PowerSharp.Equations.MathSpec? lower, PowerSharp.Equations.MathSpec? upper, PowerSharp.Equations.MathLimitLocation? limits = null) -> PowerSharp.Equations.MathNary!
+static PowerSharp.Equations.MathFluent.Nary(this PowerSharp.Equations.MathZone! zone, string! op, PowerSharp.Equations.MathSpec? lower, PowerSharp.Equations.MathSpec? upper, PowerSharp.Equations.MathLimitLocation? limits = null) -> PowerSharp.Equations.MathNary!
+static PowerSharp.Equations.MathFluent.Over(this PowerSharp.Equations.MathNode! node, PowerSharp.Equations.MathSpec denominator, PowerSharp.Equations.MathFractionKind kind = PowerSharp.Equations.MathFractionKind.Bar) -> PowerSharp.Equations.MathFraction!
+static PowerSharp.Equations.MathFluent.Over(this PowerSharp.Equations.MathZone! zone, PowerSharp.Equations.MathSpec denominator, PowerSharp.Equations.MathFractionKind kind = PowerSharp.Equations.MathFractionKind.Bar) -> PowerSharp.Equations.MathFraction!
+static PowerSharp.Equations.MathFluent.Overbar(this PowerSharp.Equations.MathNode! node) -> PowerSharp.Equations.MathBar!
+static PowerSharp.Equations.MathFluent.Overbar(this PowerSharp.Equations.MathZone! zone) -> PowerSharp.Equations.MathBar!
+static PowerSharp.Equations.MathFluent.PreSubSup(this PowerSharp.Equations.MathNode! node, PowerSharp.Equations.MathSpec subscript, PowerSharp.Equations.MathSpec superscript) -> PowerSharp.Equations.MathPreSubSuperscript!
+static PowerSharp.Equations.MathFluent.PreSubSup(this PowerSharp.Equations.MathZone! zone, PowerSharp.Equations.MathSpec subscript, PowerSharp.Equations.MathSpec superscript) -> PowerSharp.Equations.MathPreSubSuperscript!
+static PowerSharp.Equations.MathFluent.Root(this PowerSharp.Equations.MathNode! node, PowerSharp.Equations.MathSpec degree) -> PowerSharp.Equations.MathRadical!
+static PowerSharp.Equations.MathFluent.Root(this PowerSharp.Equations.MathZone! zone, PowerSharp.Equations.MathSpec degree) -> PowerSharp.Equations.MathRadical!
+static PowerSharp.Equations.MathFluent.Sqrt(this PowerSharp.Equations.MathNode! node) -> PowerSharp.Equations.MathRadical!
+static PowerSharp.Equations.MathFluent.Sqrt(this PowerSharp.Equations.MathZone! zone) -> PowerSharp.Equations.MathRadical!
+static PowerSharp.Equations.MathFluent.Sub(this PowerSharp.Equations.MathNode! node, PowerSharp.Equations.MathSpec subscript) -> PowerSharp.Equations.MathSubscript!
+static PowerSharp.Equations.MathFluent.Sub(this PowerSharp.Equations.MathZone! zone, PowerSharp.Equations.MathSpec subscript) -> PowerSharp.Equations.MathSubscript!
+static PowerSharp.Equations.MathFluent.SubSup(this PowerSharp.Equations.MathNode! node, PowerSharp.Equations.MathSpec subscript, PowerSharp.Equations.MathSpec superscript) -> PowerSharp.Equations.MathSubSuperscript!
+static PowerSharp.Equations.MathFluent.SubSup(this PowerSharp.Equations.MathZone! zone, PowerSharp.Equations.MathSpec subscript, PowerSharp.Equations.MathSpec superscript) -> PowerSharp.Equations.MathSubSuperscript!
+static PowerSharp.Equations.MathFluent.Sup(this PowerSharp.Equations.MathNode! node, PowerSharp.Equations.MathSpec superscript) -> PowerSharp.Equations.MathSuperscript!
+static PowerSharp.Equations.MathFluent.Sup(this PowerSharp.Equations.MathZone! zone, PowerSharp.Equations.MathSpec superscript) -> PowerSharp.Equations.MathSuperscript!
+static PowerSharp.Equations.MathFluent.Then(this PowerSharp.Equations.MathNode! node, PowerSharp.Equations.MathSpec next) -> PowerSharp.Equations.MathZone!
+static PowerSharp.Equations.MathFluent.Then(this PowerSharp.Equations.MathZone! zone, PowerSharp.Equations.MathSpec next) -> PowerSharp.Equations.MathZone!
+static PowerSharp.Equations.MathFluent.ToEquationArray(this PowerSharp.Equations.MathNode! node, params PowerSharp.Equations.MathSpec[]! additionalRows) -> PowerSharp.Equations.MathEquationArray!
+static PowerSharp.Equations.MathFluent.ToEquationArray(this PowerSharp.Equations.MathZone! zone, params PowerSharp.Equations.MathSpec[]! additionalRows) -> PowerSharp.Equations.MathEquationArray!
+static PowerSharp.Equations.MathFluent.Underbar(this PowerSharp.Equations.MathNode! node) -> PowerSharp.Equations.MathBar!
+static PowerSharp.Equations.MathFluent.Underbar(this PowerSharp.Equations.MathZone! zone) -> PowerSharp.Equations.MathBar!
+static PowerSharp.Equations.MathFluent.WithLimitAbove(this PowerSharp.Equations.MathNode! node, PowerSharp.Equations.MathSpec limit) -> PowerSharp.Equations.MathUpperLimit!
+static PowerSharp.Equations.MathFluent.WithLimitAbove(this PowerSharp.Equations.MathZone! zone, PowerSharp.Equations.MathSpec limit) -> PowerSharp.Equations.MathUpperLimit!
+static PowerSharp.Equations.MathFluent.WithLimitBelow(this PowerSharp.Equations.MathNode! node, PowerSharp.Equations.MathSpec limit) -> PowerSharp.Equations.MathLowerLimit!
+static PowerSharp.Equations.MathFluent.WithLimitBelow(this PowerSharp.Equations.MathZone! zone, PowerSharp.Equations.MathSpec limit) -> PowerSharp.Equations.MathLowerLimit!
