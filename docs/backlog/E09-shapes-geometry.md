@@ -262,7 +262,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.03.05 — Path evaluation and arc conversion
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T09.03.04
 - Spec: FR-SHP-130, FR-SHP-131, FR-SHP-132, FR-SHP-133, FR-SHP-134, FR-SHP-139, FR-SHP-140
@@ -272,7 +272,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.03.06 — Adjust values and adjustment metadata
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T09.03.04
 - Spec: FR-SHP-083, FR-SHP-084, FR-SHP-085, FR-SHP-088

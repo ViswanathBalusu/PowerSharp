@@ -66,7 +66,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.01.04 — Entry reading with monitoring and CRC
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.01.03, T05.02.05
 - Spec: FR-PKG-009..013, FR-PKG-015
@@ -76,7 +76,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.01.05 — Raw entry access
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.01.03
 - Spec: FR-PKG-014
@@ -96,7 +96,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.01.07 — Streaming mode, incompressible content and empty entries
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.01.06
 - Spec: FR-PKG-056, FR-PKG-057, FR-PKG-060, FR-PKG-064
@@ -126,7 +126,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.01.10 — Entry names never reach the file system
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.01.03
 - Spec: FR-PKG-036, NFR-NFR-172
@@ -386,7 +386,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.04.05 — Storage API
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.04.04
 - Spec: FR-PKG-341, FR-PKG-364
@@ -511,7 +511,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.06.03 — CFB-based classification
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.06.01, T06.04.04
 - Spec: FR-PKG-406

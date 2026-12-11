@@ -372,7 +372,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.05.06 — Behavior list creation methods and target inheritance
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T20.05.03, T20.05.04, T20.05.05
 - Spec: FR-ANI-073, FR-ANI-074

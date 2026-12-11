@@ -86,7 +86,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.01.06 — Nesting limit, preserved nodes and effective defaults
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T19.01.04, T19.01.05
 - Spec: FR-MTH-008, FR-MTH-012, FR-MTH-013
