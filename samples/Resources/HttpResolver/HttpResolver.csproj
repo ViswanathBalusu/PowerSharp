@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Sample for FR-DIA-266 (T05.04.07): an IResourceResolver over HttpClient with SSRF protections. Kind sample (Directory.Build.props).
+    PowerSharp library code has no HTTP client (NFR-NFR-175, tests/PowerSharp.Architecture.Tests/NoHttpClientTests.cs); an application
+    that wants linked pictures from the web copies this resolver. It uses the .NET shared framework only and adds no PackageReference.
+    The tests are in samples/Resources/HttpResolver.Tests; they are compiled by tests/PowerSharp.Samples.Tests, because run-samples
+    runs every project below samples/ and expects a transcript from it.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>HttpResolver</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.Samples.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,10 @@
+# Test sources of a sample (compiled by tests/PowerSharp.Samples.Tests): the relaxations of tests/.editorconfig apply here too, because the
+# files live below samples/ and an .editorconfig is found by the path of the file, not by the project that compiles it.
+# Inherits everything else from the root .editorconfig.
+
+[*.cs]
+dotnet_diagnostic.CS1591.severity = none
+dotnet_diagnostic.CS1573.severity = none
+
+# Test methods may use Method_Scenario_Expected naming.
+dotnet_diagnostic.CA1707.severity = none

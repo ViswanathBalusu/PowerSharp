@@ -1,0 +1,25 @@
+== Address classes ==
+93.184.216.34 -> Public
+127.0.0.1 -> Loopback
+169.254.169.254 -> LinkLocal
+10.1.2.3 -> Private
+100.64.0.1 -> SharedAddressSpace
+224.0.0.1 -> Multicast
+::1 -> Loopback
+fe80::1 -> LinkLocal
+fd00::1 -> Private
+::ffff:10.0.0.1 -> Private
+2606:4700::1111 -> Public
+
+== Targets with the strict defaults ==
+http://images.example.com/logo.png -> denied: only https is allowed
+https://127.0.0.1/logo.png -> denied: the host is a loopback address
+https://169.254.169.254/latest/meta-data/ -> denied: the host is a link-local address
+https://[::ffff:10.0.0.1]/logo.png -> denied: the host is a private network address
+https://2130706433/logo.png -> denied: the host is a loopback address
+https://user:secret@images.example.com/logo.png -> denied: a user name or password in the URI is not allowed
+https://images.example.com:8443/logo.png -> denied: the port is not allowed
+ftp://images.example.com/logo.png -> not served by this resolver
+
+== In a resolution chain ==
+resolver: ChainResourceResolver, schemes: data,file,http,https

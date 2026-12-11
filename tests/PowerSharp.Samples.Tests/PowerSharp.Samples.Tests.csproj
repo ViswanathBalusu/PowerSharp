@@ -1,0 +1,23 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    Tests of the samples that have logic worth testing (T05.04.07). MSTest.Sdk is pinned in global.json.
+
+    The test sources of a sample stay next to it, in samples/<Area>/<Sample>.Tests, and this project compiles them (the Compile item
+    below). A test project of its own below samples/ would be run by `powersharp-eng run-samples`, which runs every project there
+    and compares its output with a transcript. The project references the sample, which grants InternalsVisibleTo to this assembly.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Samples.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\samples\Resources\HttpResolver\HttpResolver.csproj" />
+    <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\samples\Resources\HttpResolver.Tests\*.cs" LinkBase="Resources\HttpResolver" />
+  </ItemGroup>
+
+</Project>
