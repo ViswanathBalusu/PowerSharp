@@ -177,6 +177,14 @@ PowerSharp.Graphics.Effects.EffectAlignment.Right = 5 -> PowerSharp.Graphics.Eff
 PowerSharp.Graphics.Effects.EffectAlignment.Top = 1 -> PowerSharp.Graphics.Effects.EffectAlignment
 PowerSharp.Graphics.Effects.EffectAlignment.TopLeft = 0 -> PowerSharp.Graphics.Effects.EffectAlignment
 PowerSharp.Graphics.Effects.EffectAlignment.TopRight = 2 -> PowerSharp.Graphics.Effects.EffectAlignment
+PowerSharp.Graphics.Effects.EffectBounds
+PowerSharp.Graphics.Effects.EffectCompositionPlan
+PowerSharp.Graphics.Effects.EffectCompositionPlan.AsSpan() -> System.ReadOnlySpan<PowerSharp.Graphics.Effects.EffectPass!>
+PowerSharp.Graphics.Effects.EffectCompositionPlan.Count.get -> int
+PowerSharp.Graphics.Effects.EffectCompositionPlan.Equals(PowerSharp.Graphics.Effects.EffectCompositionPlan? other) -> bool
+PowerSharp.Graphics.Effects.EffectCompositionPlan.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Graphics.Effects.EffectPass!>!
+PowerSharp.Graphics.Effects.EffectCompositionPlan.IsContentOnly.get -> bool
+PowerSharp.Graphics.Effects.EffectCompositionPlan.this[int index].get -> PowerSharp.Graphics.Effects.EffectPass!
 PowerSharp.Graphics.Effects.EffectKind
 PowerSharp.Graphics.Effects.EffectKind.Blur = 5 -> PowerSharp.Graphics.Effects.EffectKind
 PowerSharp.Graphics.Effects.EffectKind.FillOverlay = 6 -> PowerSharp.Graphics.Effects.EffectKind
@@ -185,6 +193,17 @@ PowerSharp.Graphics.Effects.EffectKind.InnerShadow = 1 -> PowerSharp.Graphics.Ef
 PowerSharp.Graphics.Effects.EffectKind.OuterShadow = 0 -> PowerSharp.Graphics.Effects.EffectKind
 PowerSharp.Graphics.Effects.EffectKind.Reflection = 4 -> PowerSharp.Graphics.Effects.EffectKind
 PowerSharp.Graphics.Effects.EffectKind.SoftEdge = 3 -> PowerSharp.Graphics.Effects.EffectKind
+PowerSharp.Graphics.Effects.EffectPass
+PowerSharp.Graphics.Effects.EffectPass.<Clone>$() -> PowerSharp.Graphics.Effects.EffectPass!
+PowerSharp.Graphics.Effects.EffectPass.Effect.get -> PowerSharp.Graphics.Effects.Effect?
+PowerSharp.Graphics.Effects.EffectPass.Equals(PowerSharp.Graphics.Effects.EffectPass? other) -> bool
+PowerSharp.Graphics.Effects.EffectPass.IsContent.get -> bool
+PowerSharp.Graphics.Effects.EffectPass.Stage.get -> PowerSharp.Graphics.Effects.EffectPassStage
+PowerSharp.Graphics.Effects.EffectPassStage
+PowerSharp.Graphics.Effects.EffectPassStage.Content = 2 -> PowerSharp.Graphics.Effects.EffectPassStage
+PowerSharp.Graphics.Effects.EffectPassStage.ContentFilter = 0 -> PowerSharp.Graphics.Effects.EffectPassStage
+PowerSharp.Graphics.Effects.EffectPassStage.OutputLayer = 1 -> PowerSharp.Graphics.Effects.EffectPassStage
+PowerSharp.Graphics.Effects.EffectSpace
 PowerSharp.Graphics.Effects.EffectStack
 PowerSharp.Graphics.Effects.EffectStack.Add(PowerSharp.Graphics.Effects.Effect! effect) -> PowerSharp.Graphics.Effects.EffectStack!
 PowerSharp.Graphics.Effects.EffectStack.AsSpan() -> System.ReadOnlySpan<PowerSharp.Graphics.Effects.Effect!>
@@ -651,6 +670,40 @@ PowerSharp.Graphics.Text.FontProgramFormat.Cff = 1 -> PowerSharp.Graphics.Text.F
 PowerSharp.Graphics.Text.FontProgramFormat.Cff2 = 2 -> PowerSharp.Graphics.Text.FontProgramFormat
 PowerSharp.Graphics.Text.FontProgramFormat.TrueType = 0 -> PowerSharp.Graphics.Text.FontProgramFormat
 PowerSharp.Graphics.Text.FontProgramFormat.Woff2 = 3 -> PowerSharp.Graphics.Text.FontProgramFormat
+PowerSharp.Graphics.Text.GlyphCluster
+PowerSharp.Graphics.Text.GlyphCluster.Deconstruct(out int Start, out int Length) -> void
+PowerSharp.Graphics.Text.GlyphCluster.End.get -> int
+PowerSharp.Graphics.Text.GlyphCluster.Equals(PowerSharp.Graphics.Text.GlyphCluster other) -> bool
+PowerSharp.Graphics.Text.GlyphCluster.GlyphCluster() -> void
+PowerSharp.Graphics.Text.GlyphCluster.GlyphCluster(int Start, int Length) -> void
+PowerSharp.Graphics.Text.GlyphCluster.Length.get -> int
+PowerSharp.Graphics.Text.GlyphCluster.Start.get -> int
+PowerSharp.Graphics.Text.GlyphOrientation
+PowerSharp.Graphics.Text.GlyphOrientation.Horizontal = 0 -> PowerSharp.Graphics.Text.GlyphOrientation
+PowerSharp.Graphics.Text.GlyphOrientation.Vertical = 1 -> PowerSharp.Graphics.Text.GlyphOrientation
+PowerSharp.Graphics.Text.GlyphPositions
+PowerSharp.Graphics.Text.GlyphPositions.Advances.get -> System.ReadOnlySpan<float>
+PowerSharp.Graphics.Text.GlyphPositions.Count.get -> int
+PowerSharp.Graphics.Text.GlyphPositions.Equals(PowerSharp.Graphics.Text.GlyphPositions? other) -> bool
+PowerSharp.Graphics.Text.GlyphPositions.GetAdvance(int index) -> float
+PowerSharp.Graphics.Text.GlyphPositions.GetOffset(int index) -> PowerSharp.Primitives.Geometry.PointF
+PowerSharp.Graphics.Text.GlyphPositions.Offsets.get -> System.ReadOnlySpan<PowerSharp.Primitives.Geometry.PointF>
+PowerSharp.Graphics.Text.GlyphRun
+PowerSharp.Graphics.Text.GlyphRun.BidiLevel.get -> int
+PowerSharp.Graphics.Text.GlyphRun.Clusters.get -> System.ReadOnlySpan<PowerSharp.Graphics.Text.GlyphCluster>
+PowerSharp.Graphics.Text.GlyphRun.EmSize.get -> float
+PowerSharp.Graphics.Text.GlyphRun.Equals(PowerSharp.Graphics.Text.GlyphRun? other) -> bool
+PowerSharp.Graphics.Text.GlyphRun.Face.get -> PowerSharp.Graphics.Text.IFontFaceRef!
+PowerSharp.Graphics.Text.GlyphRun.GetCluster(int index) -> PowerSharp.Graphics.Text.GlyphCluster
+PowerSharp.Graphics.Text.GlyphRun.GetGlyphId(int index) -> uint
+PowerSharp.Graphics.Text.GlyphRun.GlyphCount.get -> int
+PowerSharp.Graphics.Text.GlyphRun.GlyphIds.get -> System.ReadOnlySpan<uint>
+PowerSharp.Graphics.Text.GlyphRun.IsRightToLeft.get -> bool
+PowerSharp.Graphics.Text.GlyphRun.Language.get -> string?
+PowerSharp.Graphics.Text.GlyphRun.Orientation.get -> PowerSharp.Graphics.Text.GlyphOrientation
+PowerSharp.Graphics.Text.GlyphRun.Origin.get -> PowerSharp.Primitives.Geometry.PointF
+PowerSharp.Graphics.Text.GlyphRun.Positions.get -> PowerSharp.Graphics.Text.GlyphPositions!
+PowerSharp.Graphics.Text.GlyphRun.SourceText.get -> string!
 PowerSharp.Graphics.Text.IFontFaceRef
 PowerSharp.Graphics.Text.IFontFaceRef.GetHorizontalAdvance(uint glyphId) -> float
 PowerSharp.Graphics.Text.IFontFaceRef.GetOutline(uint glyphId) -> PowerSharp.Graphics.Paths.Path!
@@ -673,6 +726,7 @@ const PowerSharp.Graphics.Text.FontFaceIdentity.ContentHashLength = 32 -> int
 const PowerSharp.Graphics.Text.FontFaceIdentity.MaxWeight = 1000 -> int
 const PowerSharp.Graphics.Text.FontFaceIdentity.MinWeight = 1 -> int
 const PowerSharp.Graphics.Text.FontFaceIdentity.RegularWeight = 400 -> int
+const PowerSharp.Graphics.Text.GlyphRun.MaxBidiLevel = 125 -> int
 override PowerSharp.Graphics.Commands.BeginArtifactView.GetHashCode() -> int
 override PowerSharp.Graphics.Commands.BeginElementView.GetHashCode() -> int
 override PowerSharp.Graphics.Commands.BeginTagView.GetHashCode() -> int
@@ -702,6 +756,12 @@ override PowerSharp.Graphics.Effects.BlurEffect.ToString() -> string!
 override PowerSharp.Graphics.Effects.Effect.Equals(object? obj) -> bool
 override PowerSharp.Graphics.Effects.Effect.GetHashCode() -> int
 override PowerSharp.Graphics.Effects.Effect.ToString() -> string!
+override PowerSharp.Graphics.Effects.EffectCompositionPlan.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.EffectCompositionPlan.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.EffectCompositionPlan.ToString() -> string!
+override PowerSharp.Graphics.Effects.EffectPass.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Effects.EffectPass.GetHashCode() -> int
+override PowerSharp.Graphics.Effects.EffectPass.ToString() -> string!
 override PowerSharp.Graphics.Effects.EffectStack.Equals(object? obj) -> bool
 override PowerSharp.Graphics.Effects.EffectStack.GetHashCode() -> int
 override PowerSharp.Graphics.Effects.EffectStack.ToString() -> string!
@@ -798,6 +858,13 @@ override PowerSharp.Graphics.Text.FontFaceIdentity.ToString() -> string!
 override PowerSharp.Graphics.Text.FontFaceMetrics.GetHashCode() -> int
 override PowerSharp.Graphics.Text.FontFaceMetrics.ToString() -> string!
 override PowerSharp.Graphics.Text.FontProgram.ToString() -> string!
+override PowerSharp.Graphics.Text.GlyphCluster.GetHashCode() -> int
+override PowerSharp.Graphics.Text.GlyphPositions.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Text.GlyphPositions.GetHashCode() -> int
+override PowerSharp.Graphics.Text.GlyphPositions.ToString() -> string!
+override PowerSharp.Graphics.Text.GlyphRun.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Text.GlyphRun.GetHashCode() -> int
+override PowerSharp.Graphics.Text.GlyphRun.ToString() -> string!
 override abstract PowerSharp.Graphics.Paints.Paint.GetHashCode() -> int
 override abstract PowerSharp.Graphics.Paints.Paint.ToString() -> string!
 override sealed PowerSharp.Graphics.Effects.BlurEffect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
@@ -844,6 +911,15 @@ static PowerSharp.Graphics.Effects.BlurEffect.operator !=(PowerSharp.Graphics.Ef
 static PowerSharp.Graphics.Effects.BlurEffect.operator ==(PowerSharp.Graphics.Effects.BlurEffect? left, PowerSharp.Graphics.Effects.BlurEffect? right) -> bool
 static PowerSharp.Graphics.Effects.Effect.operator !=(PowerSharp.Graphics.Effects.Effect? left, PowerSharp.Graphics.Effects.Effect? right) -> bool
 static PowerSharp.Graphics.Effects.Effect.operator ==(PowerSharp.Graphics.Effects.Effect? left, PowerSharp.Graphics.Effects.Effect? right) -> bool
+static PowerSharp.Graphics.Effects.EffectBounds.Compute(PowerSharp.Primitives.Geometry.RectangleF contentBounds, PowerSharp.Graphics.Effects.EffectStack? stack) -> PowerSharp.Primitives.Geometry.RectangleF
+static PowerSharp.Graphics.Effects.EffectBounds.OutputBounds(PowerSharp.Primitives.Geometry.RectangleF contentBounds, PowerSharp.Graphics.Effects.Effect! effect) -> PowerSharp.Primitives.Geometry.RectangleF
+static PowerSharp.Graphics.Effects.EffectCompositionPlan.Create(PowerSharp.Graphics.Effects.EffectStack? stack) -> PowerSharp.Graphics.Effects.EffectCompositionPlan!
+static PowerSharp.Graphics.Effects.EffectCompositionPlan.operator !=(PowerSharp.Graphics.Effects.EffectCompositionPlan? left, PowerSharp.Graphics.Effects.EffectCompositionPlan? right) -> bool
+static PowerSharp.Graphics.Effects.EffectCompositionPlan.operator ==(PowerSharp.Graphics.Effects.EffectCompositionPlan? left, PowerSharp.Graphics.Effects.EffectCompositionPlan? right) -> bool
+static PowerSharp.Graphics.Effects.EffectPass.operator !=(PowerSharp.Graphics.Effects.EffectPass? left, PowerSharp.Graphics.Effects.EffectPass? right) -> bool
+static PowerSharp.Graphics.Effects.EffectPass.operator ==(PowerSharp.Graphics.Effects.EffectPass? left, PowerSharp.Graphics.Effects.EffectPass? right) -> bool
+static PowerSharp.Graphics.Effects.EffectSpace.ToPageDirection(float angle, System.Numerics.Matrix3x2 transform) -> float
+static PowerSharp.Graphics.Effects.EffectSpace.ToPageLength(float length, System.Numerics.Matrix3x2 transform) -> float
 static PowerSharp.Graphics.Effects.EffectStack.Create(System.Collections.Generic.IEnumerable<PowerSharp.Graphics.Effects.Effect!>! effects) -> PowerSharp.Graphics.Effects.EffectStack!
 static PowerSharp.Graphics.Effects.EffectStack.Create(params System.ReadOnlySpan<PowerSharp.Graphics.Effects.Effect!> effects) -> PowerSharp.Graphics.Effects.EffectStack!
 static PowerSharp.Graphics.Effects.EffectStack.Empty.get -> PowerSharp.Graphics.Effects.EffectStack!
@@ -928,6 +1004,16 @@ static PowerSharp.Graphics.Text.FontFaceIdentity.operator ==(PowerSharp.Graphics
 static PowerSharp.Graphics.Text.FontFaceMetrics.operator !=(PowerSharp.Graphics.Text.FontFaceMetrics left, PowerSharp.Graphics.Text.FontFaceMetrics right) -> bool
 static PowerSharp.Graphics.Text.FontFaceMetrics.operator ==(PowerSharp.Graphics.Text.FontFaceMetrics left, PowerSharp.Graphics.Text.FontFaceMetrics right) -> bool
 static PowerSharp.Graphics.Text.FontProgram.Create(PowerSharp.Graphics.Text.FontProgramFormat format, System.ReadOnlyMemory<byte> bytes) -> PowerSharp.Graphics.Text.FontProgram!
+static PowerSharp.Graphics.Text.GlyphCluster.operator !=(PowerSharp.Graphics.Text.GlyphCluster left, PowerSharp.Graphics.Text.GlyphCluster right) -> bool
+static PowerSharp.Graphics.Text.GlyphCluster.operator ==(PowerSharp.Graphics.Text.GlyphCluster left, PowerSharp.Graphics.Text.GlyphCluster right) -> bool
+static PowerSharp.Graphics.Text.GlyphPositions.Create(System.ReadOnlySpan<float> advances, System.ReadOnlySpan<PowerSharp.Primitives.Geometry.PointF> offsets) -> PowerSharp.Graphics.Text.GlyphPositions!
+static PowerSharp.Graphics.Text.GlyphPositions.Empty.get -> PowerSharp.Graphics.Text.GlyphPositions!
+static PowerSharp.Graphics.Text.GlyphPositions.FromAdvances(System.ReadOnlySpan<float> advances) -> PowerSharp.Graphics.Text.GlyphPositions!
+static PowerSharp.Graphics.Text.GlyphPositions.operator !=(PowerSharp.Graphics.Text.GlyphPositions? left, PowerSharp.Graphics.Text.GlyphPositions? right) -> bool
+static PowerSharp.Graphics.Text.GlyphPositions.operator ==(PowerSharp.Graphics.Text.GlyphPositions? left, PowerSharp.Graphics.Text.GlyphPositions? right) -> bool
+static PowerSharp.Graphics.Text.GlyphRun.Create(PowerSharp.Graphics.Text.IFontFaceRef! face, float emSize, System.ReadOnlySpan<uint> glyphIds, PowerSharp.Graphics.Text.GlyphPositions! positions, PowerSharp.Primitives.Geometry.PointF origin, PowerSharp.Graphics.Text.GlyphOrientation orientation, int bidiLevel, string? language, string! sourceText, System.ReadOnlySpan<PowerSharp.Graphics.Text.GlyphCluster> clusters) -> PowerSharp.Graphics.Text.GlyphRun!
+static PowerSharp.Graphics.Text.GlyphRun.operator !=(PowerSharp.Graphics.Text.GlyphRun? left, PowerSharp.Graphics.Text.GlyphRun? right) -> bool
+static PowerSharp.Graphics.Text.GlyphRun.operator ==(PowerSharp.Graphics.Text.GlyphRun? left, PowerSharp.Graphics.Text.GlyphRun? right) -> bool
 virtual PowerSharp.Graphics.Effects.Effect.EqualityContract.get -> System.Type!
 virtual PowerSharp.Graphics.Effects.Effect.Equals(PowerSharp.Graphics.Effects.Effect? other) -> bool
 virtual PowerSharp.Graphics.Effects.Effect.PrintMembers(System.Text.StringBuilder! builder) -> bool
@@ -979,3 +1065,5 @@ virtual PowerSharp.Graphics.Effects.Effect.PrintMembers(System.Text.StringBuilde
 ~override PowerSharp.Graphics.Resources.TagId.Equals(object obj) -> bool
 ~override PowerSharp.Graphics.Resources.TagId.ToString() -> string
 ~override PowerSharp.Graphics.Text.FontFaceMetrics.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Text.GlyphCluster.Equals(object obj) -> bool
+~override PowerSharp.Graphics.Text.GlyphCluster.ToString() -> string
