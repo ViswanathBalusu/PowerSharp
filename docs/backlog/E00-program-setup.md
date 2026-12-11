@@ -45,7 +45,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 
 #### T00.01.02 — Pull-request and issue templates
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: XS
 - Depends on: T00.01.01
 - Spec: FR-GEN-002
@@ -55,7 +55,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 
 #### T00.01.03 — README and AGENTS.md upkeep rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: XS
 - Depends on: T00.01.01
 - Spec: FR-GEN-007
@@ -119,7 +119,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 
 #### T00.03.01 — Build the spec and backlog tool
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T02.01.01
 - Spec: FR-GEN-004
@@ -161,7 +161,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 
 #### T00.04.01 — Build the standards index
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: none
 - Spec: FR-GEN-005

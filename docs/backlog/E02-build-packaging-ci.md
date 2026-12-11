@@ -44,7 +44,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.01.01 — global.json SDK pin and roll-forward policy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: XS
 - Depends on: none
 - Spec: FR-PLT-022
@@ -54,7 +54,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.01.02 — Directory.Build.props and Directory.Build.targets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T02.01.01, T02.01.03
 - Spec: FR-PLT-020, FR-PLT-026
@@ -64,7 +64,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.01.03 — Directory.Packages.props central package management and lock files
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T02.01.05
 - Spec: FR-PLT-025, FR-PLT-001
@@ -74,7 +74,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.01.04 — .editorconfig code-style rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T02.01.01
 - Spec: FR-PLT-023
@@ -84,7 +84,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.01.05 — nuget.config with package source mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: XS
 - Depends on: T02.01.01
 - Spec: FR-PLT-024
@@ -94,7 +94,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.01.06 — Engineering tool project and repository policy tests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T02.01.02, T02.01.04
 - Spec: FR-PLT-020, FR-PLT-022..025
@@ -104,7 +104,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.01.07 — Source-policy check for unsafe code and OS branches
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T02.01.06
 - Spec: FR-PLT-013, FR-PLT-027, TR-PLT-005
@@ -114,7 +114,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.01.08 — Version computation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T02.01.02
 - Spec: FR-PLT-029
