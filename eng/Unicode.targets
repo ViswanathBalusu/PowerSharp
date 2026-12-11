@@ -39,7 +39,12 @@
           Inputs="@(_PowerSharpUnicodeInput)"
           Outputs="@(_PowerSharpUnicodeOutput)">
     <Message Importance="high" Text="$(MSBuildProjectName): Unicode inputs changed, regenerating Unicode/Generated with tools/UnicodeGen" />
-    <Exec Command="&quot;$(_PowerSharpDotnetHost)&quot; run tools/UnicodeGen/UnicodeGen.cs -- generate"
+    <!--
+      no-cache: the cached build of a file-based app is not invalidated when only a file it pulls in with #:include
+      changes, so without it an edit to UcdParsers.cs or UnicodeTableGenerator.cs would run the old generator and
+      overwrite the tables with stale content. The target runs only when an input changed, so the rebuild is cheap.
+    -->
+    <Exec Command="&quot;$(_PowerSharpDotnetHost)&quot; run --no-cache tools/UnicodeGen/UnicodeGen.cs -- generate"
           WorkingDirectory="$(PowerSharpRepoRoot)" />
 
     <ItemGroup>
