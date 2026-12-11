@@ -982,7 +982,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.09.03 — The web workflow
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: review (the pull-request runs and their links wait until the repository has a GitHub remote; every npm step passes locally and lint-workflows is clean)
 - Estimate: S
 - Depends on: T41.09.02
 - Spec: FR-PLT-085, FR-PLT-081
