@@ -1,3 +1,34 @@
 #nullable enable
+PowerSharp.Text.Unicode.ScriptItemizer
+PowerSharp.Text.Unicode.ScriptRun
+PowerSharp.Text.Unicode.ScriptRun.Deconstruct(out int Start, out int Length, out PowerSharp.Primitives.Unicode.UnicodeScript Script) -> void
+PowerSharp.Text.Unicode.ScriptRun.End.get -> int
+PowerSharp.Text.Unicode.ScriptRun.Equals(PowerSharp.Text.Unicode.ScriptRun other) -> bool
+PowerSharp.Text.Unicode.ScriptRun.Length.get -> int
+PowerSharp.Text.Unicode.ScriptRun.Length.init -> void
+PowerSharp.Text.Unicode.ScriptRun.Script.get -> PowerSharp.Primitives.Unicode.UnicodeScript
+PowerSharp.Text.Unicode.ScriptRun.Script.init -> void
+PowerSharp.Text.Unicode.ScriptRun.ScriptRun() -> void
+PowerSharp.Text.Unicode.ScriptRun.ScriptRun(int Start, int Length, PowerSharp.Primitives.Unicode.UnicodeScript Script) -> void
+PowerSharp.Text.Unicode.ScriptRun.Start.get -> int
+PowerSharp.Text.Unicode.ScriptRun.Start.init -> void
 PowerSharp.Text.Unicode.UnicodeData
+PowerSharp.Text.Unicode.VerticalOrientation
+PowerSharp.Text.Unicode.VerticalOrientationClass
+PowerSharp.Text.Unicode.VerticalOrientationClass.Rotated = 0 -> PowerSharp.Text.Unicode.VerticalOrientationClass
+PowerSharp.Text.Unicode.VerticalOrientationClass.TransformedRotated = 1 -> PowerSharp.Text.Unicode.VerticalOrientationClass
+PowerSharp.Text.Unicode.VerticalOrientationClass.TransformedUpright = 2 -> PowerSharp.Text.Unicode.VerticalOrientationClass
+PowerSharp.Text.Unicode.VerticalOrientationClass.Upright = 3 -> PowerSharp.Text.Unicode.VerticalOrientationClass
+override PowerSharp.Text.Unicode.ScriptRun.GetHashCode() -> int
+static PowerSharp.Text.Unicode.ScriptItemizer.Itemize(System.ReadOnlySpan<char> text) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Unicode.ScriptRun>!
+static PowerSharp.Text.Unicode.ScriptItemizer.Itemize(System.ReadOnlySpan<char> text, System.Collections.Generic.List<PowerSharp.Text.Unicode.ScriptRun>! runs) -> void
+static PowerSharp.Text.Unicode.ScriptRun.operator !=(PowerSharp.Text.Unicode.ScriptRun left, PowerSharp.Text.Unicode.ScriptRun right) -> bool
+static PowerSharp.Text.Unicode.ScriptRun.operator ==(PowerSharp.Text.Unicode.ScriptRun left, PowerSharp.Text.Unicode.ScriptRun right) -> bool
 static PowerSharp.Text.Unicode.UnicodeData.UnicodeVersion.get -> System.Version!
+static PowerSharp.Text.Unicode.VerticalOrientation.Get(int codePoint) -> PowerSharp.Text.Unicode.VerticalOrientationClass
+static PowerSharp.Text.Unicode.VerticalOrientation.GetEastAsianWidth(int codePoint) -> PowerSharp.Primitives.Unicode.UnicodeEastAsianWidth
+static PowerSharp.Text.Unicode.VerticalOrientation.IsEastAsianWide(int codePoint, bool ambiguousIsWide) -> bool
+static PowerSharp.Text.Unicode.VerticalOrientation.IsUpright(int codePoint, bool hasVerticalAlternate) -> bool
+static PowerSharp.Text.Unicode.VerticalOrientation.UsesVerticalAlternate(int codePoint) -> bool
+~override PowerSharp.Text.Unicode.ScriptRun.Equals(object obj) -> bool
+~override PowerSharp.Text.Unicode.ScriptRun.ToString() -> string
