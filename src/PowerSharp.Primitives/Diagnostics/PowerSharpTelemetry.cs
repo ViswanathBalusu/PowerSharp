@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
+using System.Reflection;
 
 namespace PowerSharp.Primitives.Diagnostics;
 
@@ -32,6 +33,12 @@ public static class PowerSharpTelemetry
     /// <summary>The name of the <see cref="ActivitySource"/> and of the <see cref="Meter"/>: <c>PowerSharp</c>.</summary>
     public const string SourceName = "PowerSharp";
 
+    // The informational version of this assembly (FR-CMP-006, FR-CMP-007). It labels the ActivitySource and the Meter,
+    // so hosts that subscribe by name can report which PowerSharp they run. It is read from the metadata, not stored
+    // as a constant, so it cannot go stale.
+    private static readonly string? s_version = typeof(PowerSharpTelemetry).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+
     private static readonly Counter<long> s_bytesReadCounter;
     private static readonly Counter<long> s_bytesWrittenCounter;
     private static readonly Counter<long> s_pagesRenderedCounter;
@@ -43,8 +50,8 @@ public static class PowerSharpTelemetry
 
     static PowerSharpTelemetry()
     {
-        ActivitySource = new ActivitySource(SourceName);
-        Meter = new Meter(SourceName);
+        ActivitySource = new ActivitySource(SourceName, s_version);
+        Meter = new Meter(SourceName, s_version);
 
         s_bytesReadCounter = Meter.CreateCounter<long>(InstrumentNames.BytesRead, unit: "By", description: "Bytes read from sources, packages and streams.");
         s_bytesWrittenCounter = Meter.CreateCounter<long>(InstrumentNames.BytesWritten, unit: "By", description: "Bytes written to destinations and streams.");

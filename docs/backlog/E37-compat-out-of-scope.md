@@ -106,7 +106,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 #### T37.02.02 — Telemetry version
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: XS
 - Depends on: T01.08.03, T37.02.01
 - Spec: FR-CMP-007
