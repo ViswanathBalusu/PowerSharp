@@ -7,6 +7,7 @@ using System.Globalization;
 using System.IO;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Odf.Manifest;
 using PowerSharp.Packaging.Xml;
 using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Diagnostics;
@@ -74,9 +75,22 @@ internal sealed class OdfPackage : IDisposable
 
     private static readonly SafeXmlReaderOptions s_xmlOptions = new(XmlDtdPolicy.Ignore) { ReportNonUtfEncoding = false };
 
-    private OdfPackage(ZipPackageReader zip, DocumentFormat format, string mediaType, OdfMediaTypeSource mediaTypeSource, ImmutableArray<OdfPart> coreParts)
+    private readonly OperationScope _scope;
+    private OdfManifestParse? _manifestParse;
+    private OdfManifest? _manifest;
+
+    private OdfPackage(
+        ZipPackageReader zip,
+        OperationScope scope,
+        DocumentFormat format,
+        string mediaType,
+        OdfMediaTypeSource mediaTypeSource,
+        ImmutableArray<OdfPart> coreParts,
+        OdfManifestParse? manifestParse)
     {
         Zip = zip;
+        _scope = scope;
+        _manifestParse = manifestParse;
         Format = format;
         MediaType = mediaType;
         MediaTypeSource = mediaTypeSource;
@@ -115,6 +129,24 @@ internal sealed class OdfPackage : IDisposable
 
     /// <summary>Gets <c>settings.xml</c>, or <see langword="null"/> when the package has none.</summary>
     public OdfPart? Settings => Find("settings.xml");
+
+    /// <summary>
+    /// Reads <c>META-INF/manifest.xml</c> and compares it with the archive (FR-ODP-003, FR-ODP-004, FR-ODP-007), once: later calls return the same
+    /// manifest. A missing or damaged manifest is reconstructed with PS2302, and a listed file that the archive lacks or an archive file that the
+    /// manifest does not list is reported with PS2303, at the first call. The call is not thread-safe, like the package.
+    /// </summary>
+    /// <returns>The manifest to use for the package.</returns>
+    /// <exception cref="ResourceLimitExceededException">The manifest or a document read to infer a media type exceeds a limit (PS0511).</exception>
+    public OdfManifest GetManifest()
+    {
+        if (_manifest is null)
+        {
+            _manifestParse ??= ManifestReader.Parse(Zip, _scope);
+            _manifest = ManifestReader.Reconcile(Zip, _scope, _manifestParse, MediaType);
+        }
+
+        return _manifest;
+    }
 
     /// <summary>
     /// Opens a package from a seekable source and establishes what it is and where its core parts are.
@@ -184,7 +216,7 @@ internal sealed class OdfPackage : IDisposable
 
     private static OdfPackage Create(ZipPackageReader zip, OperationScope scope)
     {
-        (string? mediaType, OdfMediaTypeSource mediaTypeSource) = ReadMediaType(zip, scope);
+        (string? mediaType, OdfMediaTypeSource mediaTypeSource, OdfManifestParse? manifestParse) = ReadMediaType(zip, scope);
         OdfMediaKind kind = OdfFormatDetection.Classify(mediaType);
         DocumentFormat format = OdfFormatDetection.ToFormat(kind) ?? ThrowNotPresentation(scope, kind, mediaType);
 
@@ -202,14 +234,15 @@ internal sealed class OdfPackage : IDisposable
             ThrowMissingContent(scope);
         }
 
-        return new OdfPackage(zip, format, mediaType!, mediaTypeSource, parts.ToImmutable());
+        return new OdfPackage(zip, scope, format, mediaType!, mediaTypeSource, parts.ToImmutable(), manifestParse);
     }
 
     // The media type of the package: the mimetype entry when it is usable, else the root entry of the manifest. PS2301 is reported once when
     // the mimetype entry is missing, unusable, misplaced, compressed or has an extra field.
-    private static (string? MediaType, OdfMediaTypeSource Source) ReadMediaType(ZipPackageReader zip, OperationScope scope)
+    private static (string? MediaType, OdfMediaTypeSource Source, OdfManifestParse? Manifest) ReadMediaType(ZipPackageReader zip, OperationScope scope)
     {
         string? mediaType = null;
+        OdfManifestParse? manifestParse = null;
         bool irregular;
         long? offset = null;
         if (zip.TryGetEntry(OdfFormatDetection.MimetypeEntryName, out ZipPackageEntry? mimetype))
@@ -228,7 +261,8 @@ internal sealed class OdfPackage : IDisposable
         if (mediaType is null)
         {
             mediaTypeSource = OdfMediaTypeSource.Manifest;
-            mediaType = ReadManifestRootMediaType(zip);
+            manifestParse = ManifestReader.Parse(zip, scope);
+            mediaType = manifestParse.RootMediaType;
         }
 
         if (irregular)
@@ -237,7 +271,7 @@ internal sealed class OdfPackage : IDisposable
             scope.Diagnostics.Report(DiagnosticDescriptors.MimetypeEntryMisplacedCompressedOrMissing, location);
         }
 
-        return (mediaType, mediaTypeSource);
+        return (mediaType, mediaTypeSource, manifestParse);
     }
 
     // The mimetype entry has to be the first entry of the archive: the one whose local header comes first, not the first of the directory.
@@ -274,25 +308,6 @@ internal sealed class OdfPackage : IDisposable
         }
 
         return OdfFormatDetection.DecodeMimetype(buffer[..length]);
-    }
-
-    private static string? ReadManifestRootMediaType(ZipPackageReader zip)
-    {
-        if (!zip.TryGetEntry(OdfFormatDetection.ManifestEntryName, out ZipPackageEntry? manifest))
-        {
-            return null;
-        }
-
-        try
-        {
-            using XmlReader reader = zip.CreateXmlReader(manifest, s_xmlOptions, OdfFormatDetection.ManifestEntryName);
-            return OdfFormatDetection.ReadManifestRootMediaType(reader)?.Trim();
-        }
-        catch (XmlException)
-        {
-            // A manifest that is not well-formed has no usable root entry; the manifest reader (T23.01.02) reports the damage.
-            return null;
-        }
     }
 
     private OdfPart? Find(string name)
