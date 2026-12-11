@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Threading;
 
 namespace PowerSharp;
 
@@ -35,10 +36,36 @@ public abstract class ModelNode
     // invariant "exactly one owner" structural: there is no second link that could disagree with the first.
     private object? _owner;
 
+    // Allocated on first use: most nodes carry no preserved content (spec 01 section 6.4).
+    private PreservedContent? _preserved;
+
     /// <summary>Initializes a detached node. Only model types of the document core derive from this class.</summary>
     private protected ModelNode()
     {
     }
+
+    /// <summary>
+    /// Gets the content of this node that the model does not understand and keeps for lossless round trips (AP2, spec 01
+    /// section 6.4). The list is allocated the first time it is read; use <see cref="HasPreserved"/> to ask without
+    /// allocating it. It is safe to read from several threads, also the first time.
+    /// </summary>
+    public PreservedContent Preserved
+    {
+        get
+        {
+            PreservedContent? existing = Volatile.Read(ref _preserved);
+            if (existing is not null)
+            {
+                return existing;
+            }
+
+            var created = new PreservedContent(this);
+            return Interlocked.CompareExchange(ref _preserved, created, null) ?? created;
+        }
+    }
+
+    /// <summary>Gets a value indicating whether this node carries at least one preserved payload. Does not allocate.</summary>
+    public bool HasPreserved => Volatile.Read(ref _preserved) is { Count: > 0 };
 
     /// <summary>
     /// Gets the node that owns this node, or <see langword="null"/> when the node is owned directly by the
@@ -69,6 +96,22 @@ public abstract class ModelNode
 
     /// <summary>Gets a value indicating whether the node has an owner.</summary>
     internal bool IsAttached => _owner is not null;
+
+    /// <summary>Gets the preserved content if it was allocated, without allocating it.</summary>
+    internal PreservedContent? PreservedOrNull => Volatile.Read(ref _preserved);
+
+    /// <summary>
+    /// Gives the position, in the ordered sequence of known children that the anchors of <see cref="Preserved"/> count, of the
+    /// first item of one of this node's collections. A node whose known children are all in one collection keeps the default
+    /// of 0. A node with several collections or single-child slots overrides this to place each collection in its sequence, and
+    /// returns -1 for a collection whose items do not take part in the anchors (the anchors then do not shift for it).
+    /// </summary>
+    /// <param name="collection">One of this node's <see cref="ModelCollection{T}"/>.</param>
+    /// <returns>The position of the collection's first item in the sequence, or -1.</returns>
+    internal virtual int PreservedChildBase(object collection)
+    {
+        return 0;
+    }
 
     /// <summary>
     /// Gets a short name of the node for exception and diagnostic messages. The default is the type name; area types

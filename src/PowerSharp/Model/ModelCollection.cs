@@ -136,6 +136,8 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
         using var mutation = MutationScope.Begin(stamp);
         AttachItem(item);
         _items.Insert(index, item);
+        PreservedContent? preserved = PreservedOfOwner(out int childBase);
+        preserved?.OnChildInserted(childBase + index);
         stamp?.Record(ChangeKind.Insert, _owner, item, index);
     }
 
@@ -168,6 +170,8 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
         T item = _items[index];
         _items.RemoveAt(index);
         item.Detach();
+        PreservedContent? preserved = PreservedOfOwner(out int childBase);
+        preserved?.OnChildrenRemoved(childBase + index, 1);
         stamp?.Record(ChangeKind.Remove, _owner, item, index);
         return item;
     }
@@ -188,7 +192,10 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
             _items[i].Detach();
         }
 
+        int count = _items.Count;
         _items.Clear();
+        PreservedContent? preserved = PreservedOfOwner(out int childBase);
+        preserved?.OnChildrenRemoved(childBase, count);
         stamp?.Record(ChangeKind.Clear, _owner, null, removed: removed);
     }
 
@@ -216,8 +223,24 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
         T item = _items[fromIndex];
         _items.RemoveAt(fromIndex);
         _items.Insert(toIndex, item);
+        PreservedContent? preserved = PreservedOfOwner(out int childBase);
+        preserved?.OnChildMoved(childBase + fromIndex, childBase + toIndex);
         stamp?.Record(ChangeKind.Move, _owner, item, toIndex, fromIndex);
         return true;
+    }
+
+    // The preserved content of the owner when the anchors have to follow this collection, else null. Reads the node's field
+    // only: a node without preserved content costs one null check and is never given one by a structural change.
+    private PreservedContent? PreservedOfOwner(out int childBase)
+    {
+        childBase = 0;
+        if (_owner is not ModelNode node || node.PreservedOrNull is not { } preserved)
+        {
+            return null;
+        }
+
+        childBase = node.PreservedChildBase(this);
+        return childBase < 0 ? null : preserved;
     }
 
     private void AttachItem(T item)

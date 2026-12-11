@@ -20,10 +20,91 @@ PowerSharp.ModelCollection<T>.Enumerator.MoveNext() -> bool
 PowerSharp.ModelCollection<T>.IndexOf(T! item) -> int
 PowerSharp.ModelCollection<T>.this[int index].get -> T!
 PowerSharp.ModelNode
+PowerSharp.ModelNode.HasPreserved.get -> bool
 PowerSharp.ModelNode.Parent.get -> PowerSharp.ModelNode?
 PowerSharp.ModelNode.Presentation.get -> PowerSharp.Presentation?
+PowerSharp.ModelNode.Preserved.get -> PowerSharp.PreservedContent!
 PowerSharp.Presentation
 PowerSharp.Presentation.Version.get -> long
+PowerSharp.PreservedAnchor
+PowerSharp.PreservedAnchor.ChildIndex.get -> int
+PowerSharp.PreservedAnchor.Equals(PowerSharp.PreservedAnchor other) -> bool
+PowerSharp.PreservedAnchor.IsChildRelative.get -> bool
+PowerSharp.PreservedAnchor.Kind.get -> PowerSharp.PreservedAnchorKind
+PowerSharp.PreservedAnchor.PreservedAnchor() -> void
+PowerSharp.PreservedAnchorKind
+PowerSharp.PreservedAnchorKind.AfterChild = 1 -> PowerSharp.PreservedAnchorKind
+PowerSharp.PreservedAnchorKind.Attributes = 2 -> PowerSharp.PreservedAnchorKind
+PowerSharp.PreservedAnchorKind.BeforeChild = 0 -> PowerSharp.PreservedAnchorKind
+PowerSharp.PreservedAnchorKind.ExtensionList = 3 -> PowerSharp.PreservedAnchorKind
+PowerSharp.PreservedAnchorKind.PartLevel = 4 -> PowerSharp.PreservedAnchorKind
+PowerSharp.PreservedContent
+PowerSharp.PreservedContent.Contains(PowerSharp.PreservedPayload! payload) -> bool
+PowerSharp.PreservedContent.Count.get -> int
+PowerSharp.PreservedContent.GetAt(PowerSharp.PreservedAnchor anchor) -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedPayload!>!
+PowerSharp.PreservedContent.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.PreservedPayload!>!
+PowerSharp.PreservedContent.GetInGap(int gap) -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedPayload!>!
+PowerSharp.PreservedContent.GetOfKind(PowerSharp.PreservedAnchorKind kind) -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedPayload!>!
+PowerSharp.PreservedContent.IndexOf(PowerSharp.PreservedPayload! payload) -> int
+PowerSharp.PreservedContent.Owner.get -> PowerSharp.ModelNode!
+PowerSharp.PreservedContent.TotalBytes.get -> long
+PowerSharp.PreservedContent.this[int index].get -> PowerSharp.PreservedPayload!
+PowerSharp.PreservedFormat
+PowerSharp.PreservedFormat.Odf = 1 -> PowerSharp.PreservedFormat
+PowerSharp.PreservedFormat.Ooxml = 0 -> PowerSharp.PreservedFormat
+PowerSharp.PreservedFormat.Ppt = 2 -> PowerSharp.PreservedFormat
+PowerSharp.PreservedKind
+PowerSharp.PreservedKind.AlternateContent = 3 -> PowerSharp.PreservedKind
+PowerSharp.PreservedKind.Attribute = 1 -> PowerSharp.PreservedKind
+PowerSharp.PreservedKind.Element = 0 -> PowerSharp.PreservedKind
+PowerSharp.PreservedKind.Extension = 2 -> PowerSharp.PreservedKind
+PowerSharp.PreservedKind.ProcessContentWrapper = 4 -> PowerSharp.PreservedKind
+PowerSharp.PreservedKind.Record = 5 -> PowerSharp.PreservedKind
+PowerSharp.PreservedMceContext
+PowerSharp.PreservedMceContext.Ignorable.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.PreservedMceContext.MustUnderstand.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.PreservedMceContext.PreserveAttributes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.PreservedMceContext.PreserveElements.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.PreservedMceContext.PreservedMceContext(System.Collections.Generic.IEnumerable<string!>? ignorable = null, System.Collections.Generic.IEnumerable<string!>? processContent = null, System.Collections.Generic.IEnumerable<string!>? mustUnderstand = null, System.Collections.Generic.IEnumerable<string!>? preserveElements = null, System.Collections.Generic.IEnumerable<string!>? preserveAttributes = null, int? selectedChoice = null) -> void
+PowerSharp.PreservedMceContext.ProcessContent.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.PreservedMceContext.SelectedChoice.get -> int?
+PowerSharp.PreservedNamespace
+PowerSharp.PreservedNamespace.Deconstruct(out string! Prefix, out string! NamespaceUri) -> void
+PowerSharp.PreservedNamespace.Equals(PowerSharp.PreservedNamespace other) -> bool
+PowerSharp.PreservedNamespace.NamespaceUri.get -> string!
+PowerSharp.PreservedNamespace.NamespaceUri.init -> void
+PowerSharp.PreservedNamespace.Prefix.get -> string!
+PowerSharp.PreservedNamespace.Prefix.init -> void
+PowerSharp.PreservedNamespace.PreservedNamespace() -> void
+PowerSharp.PreservedNamespace.PreservedNamespace(string! Prefix, string! NamespaceUri) -> void
+PowerSharp.PreservedPayload
+PowerSharp.PreservedPayload.Anchor.get -> PowerSharp.PreservedAnchor
+PowerSharp.PreservedPayload.ByteSize.get -> int
+PowerSharp.PreservedPayload.Data.get -> System.ReadOnlyMemory<byte>
+PowerSharp.PreservedPayload.ExtensionUri.get -> string?
+PowerSharp.PreservedPayload.Format.get -> PowerSharp.PreservedFormat
+PowerSharp.PreservedPayload.GetRelationshipId(PowerSharp.PreservedRelationshipReference reference) -> string!
+PowerSharp.PreservedPayload.IsBinary.get -> bool
+PowerSharp.PreservedPayload.Kind.get -> PowerSharp.PreservedKind
+PowerSharp.PreservedPayload.LocalName.get -> string!
+PowerSharp.PreservedPayload.Mce.get -> PowerSharp.PreservedMceContext?
+PowerSharp.PreservedPayload.NamespaceUri.get -> string?
+PowerSharp.PreservedPayload.Namespaces.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedNamespace>!
+PowerSharp.PreservedPayload.Prefix.get -> string?
+PowerSharp.PreservedPayload.RelationshipReferences.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedRelationshipReference>!
+PowerSharp.PreservedPayload.Text.get -> string?
+PowerSharp.PreservedPayload.WithAnchor(PowerSharp.PreservedAnchor anchor) -> PowerSharp.PreservedPayload!
+PowerSharp.PreservedRelationshipReference
+PowerSharp.PreservedRelationshipReference.AttributeName.get -> string!
+PowerSharp.PreservedRelationshipReference.AttributeName.init -> void
+PowerSharp.PreservedRelationshipReference.Deconstruct(out string! AttributeName, out int ValueStart, out int ValueLength) -> void
+PowerSharp.PreservedRelationshipReference.Equals(PowerSharp.PreservedRelationshipReference other) -> bool
+PowerSharp.PreservedRelationshipReference.PreservedRelationshipReference() -> void
+PowerSharp.PreservedRelationshipReference.PreservedRelationshipReference(string! AttributeName, int ValueStart, int ValueLength) -> void
+PowerSharp.PreservedRelationshipReference.ValueLength.get -> int
+PowerSharp.PreservedRelationshipReference.ValueLength.init -> void
+PowerSharp.PreservedRelationshipReference.ValueStart.get -> int
+PowerSharp.PreservedRelationshipReference.ValueStart.init -> void
 PowerSharp.SaveOptions
 PowerSharp.SaveOptions.Equals(PowerSharp.SaveOptions? other) -> bool
 PowerSharp.SaveOptions.SaveOptions() -> void
@@ -150,6 +231,8 @@ PowerSharp.Vba.VbaRegisteredReference.LibId.set -> void
 PowerSharp.Vba.VbaRegisteredReference.MajorVersion.get -> uint
 PowerSharp.Vba.VbaRegisteredReference.MinorVersion.get -> uint
 PowerSharp.Vba.VbaStandardModule
+const PowerSharp.PreservedMceContext.FallbackChoice = -1 -> int
+const PowerSharp.PreservedMceContext.NoChoice = -2 -> int
 override PowerSharp.CreateOptions.<Clone>$() -> PowerSharp.CreateOptions!
 override PowerSharp.CreateOptions.Equals(object? obj) -> bool
 override PowerSharp.CreateOptions.GetHashCode() -> int
@@ -160,6 +243,11 @@ override PowerSharp.LoadOptions.Equals(object? obj) -> bool
 override PowerSharp.LoadOptions.GetHashCode() -> int
 override PowerSharp.LoadOptions.ToString() -> string!
 override PowerSharp.LoadOptions.Validate() -> void
+override PowerSharp.PreservedAnchor.GetHashCode() -> int
+override PowerSharp.PreservedAnchor.ToString() -> string!
+override PowerSharp.PreservedNamespace.GetHashCode() -> int
+override PowerSharp.PreservedPayload.ToString() -> string!
+override PowerSharp.PreservedRelationshipReference.GetHashCode() -> int
 override PowerSharp.SaveOptions.<Clone>$() -> PowerSharp.SaveOptions!
 override PowerSharp.SaveOptions.Equals(object? obj) -> bool
 override PowerSharp.SaveOptions.GetHashCode() -> int
@@ -176,6 +264,19 @@ static PowerSharp.CreateOptions.operator !=(PowerSharp.CreateOptions? left, Powe
 static PowerSharp.CreateOptions.operator ==(PowerSharp.CreateOptions? left, PowerSharp.CreateOptions? right) -> bool
 static PowerSharp.LoadOptions.operator !=(PowerSharp.LoadOptions? left, PowerSharp.LoadOptions? right) -> bool
 static PowerSharp.LoadOptions.operator ==(PowerSharp.LoadOptions? left, PowerSharp.LoadOptions? right) -> bool
+static PowerSharp.PreservedAnchor.AfterChild(int index) -> PowerSharp.PreservedAnchor
+static PowerSharp.PreservedAnchor.Attributes.get -> PowerSharp.PreservedAnchor
+static PowerSharp.PreservedAnchor.BeforeChild(int index) -> PowerSharp.PreservedAnchor
+static PowerSharp.PreservedAnchor.ExtensionList.get -> PowerSharp.PreservedAnchor
+static PowerSharp.PreservedAnchor.PartLevel.get -> PowerSharp.PreservedAnchor
+static PowerSharp.PreservedAnchor.operator !=(PowerSharp.PreservedAnchor left, PowerSharp.PreservedAnchor right) -> bool
+static PowerSharp.PreservedAnchor.operator ==(PowerSharp.PreservedAnchor left, PowerSharp.PreservedAnchor right) -> bool
+static PowerSharp.PreservedNamespace.operator !=(PowerSharp.PreservedNamespace left, PowerSharp.PreservedNamespace right) -> bool
+static PowerSharp.PreservedNamespace.operator ==(PowerSharp.PreservedNamespace left, PowerSharp.PreservedNamespace right) -> bool
+static PowerSharp.PreservedPayload.CreateRecord(PowerSharp.PreservedAnchor anchor, string! recordName, System.ReadOnlySpan<byte> data) -> PowerSharp.PreservedPayload!
+static PowerSharp.PreservedPayload.CreateXml(PowerSharp.PreservedFormat format, PowerSharp.PreservedKind kind, PowerSharp.PreservedAnchor anchor, string? namespaceUri, string! localName, string! text, string? prefix = null, System.Collections.Generic.IEnumerable<PowerSharp.PreservedNamespace>? namespaces = null, PowerSharp.PreservedMceContext? mce = null, System.Collections.Generic.IEnumerable<PowerSharp.PreservedRelationshipReference>? relationshipReferences = null, string? extensionUri = null) -> PowerSharp.PreservedPayload!
+static PowerSharp.PreservedRelationshipReference.operator !=(PowerSharp.PreservedRelationshipReference left, PowerSharp.PreservedRelationshipReference right) -> bool
+static PowerSharp.PreservedRelationshipReference.operator ==(PowerSharp.PreservedRelationshipReference left, PowerSharp.PreservedRelationshipReference right) -> bool
 static PowerSharp.SaveOptions.operator !=(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
 static PowerSharp.SaveOptions.operator ==(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
 static PowerSharp.Spreadsheet.DateSerial.FromDateOnly(System.DateOnly value, PowerSharp.Spreadsheet.DateSystem system) -> double
@@ -191,5 +292,10 @@ static PowerSharp.Spreadsheet.SerialDateParts.operator !=(PowerSharp.Spreadsheet
 static PowerSharp.Spreadsheet.SerialDateParts.operator ==(PowerSharp.Spreadsheet.SerialDateParts left, PowerSharp.Spreadsheet.SerialDateParts right) -> bool
 virtual PowerSharp.Vba.VbaModule.DocumentModuleCookie.get -> int?
 ~PowerSharp.ModelCollection<T>.GetEnumerator() -> PowerSharp.ModelCollection<T>.Enumerator
+~override PowerSharp.PreservedAnchor.Equals(object obj) -> bool
+~override PowerSharp.PreservedNamespace.Equals(object obj) -> bool
+~override PowerSharp.PreservedNamespace.ToString() -> string
+~override PowerSharp.PreservedRelationshipReference.Equals(object obj) -> bool
+~override PowerSharp.PreservedRelationshipReference.ToString() -> string
 ~override PowerSharp.Spreadsheet.SerialDateParts.Equals(object obj) -> bool
 ~override PowerSharp.Spreadsheet.SerialDateParts.ToString() -> string
