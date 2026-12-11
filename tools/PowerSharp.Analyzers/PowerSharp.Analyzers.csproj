@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    PowerSharp API analyzers PSR001 to PSR005 (T01.03.03, IR-ARC-003, spec 01 section 12 rules API3 to API6 and API12).
+    PowerSharp analyzers PSR001 to PSR005 (T01.03.03, IR-ARC-003, spec 01 section 12 rules API3 to API6 and API12), PSR006
+    (T04.06.04, culture-invariant numbers, FR-CORE-300) and PSR007 (T35.11.03, regex timeouts, NFR-NFR-173).
     Build-time only: every library project under src/ loads this assembly as an analyzer through the project reference
     in Directory.Build.props; it is never packed (IsPackable stays false) and never shipped. The kind (netstandard2.0,
     extended analyzer rules) comes from Directory.Build.props in this folder.

@@ -22,6 +22,8 @@ internal static class AnalyzerHost
         "System.Drawing.Primitives",
         "System.Linq",
         "System.ObjectModel",
+        "System.Runtime.Numerics",
+        "System.Text.RegularExpressions",
         "System.Threading",
         "System.Threading.Tasks",
     ];

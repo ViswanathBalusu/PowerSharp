@@ -481,7 +481,7 @@
 
 #### T04.06.04 — Culture-sensitivity analyzer rule
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T01.03.03
 - Spec: FR-CORE-300, TR-CORE-016

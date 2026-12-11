@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace PowerSharp.Provenance.Jumbf;
 
@@ -158,8 +159,8 @@ public sealed class JumbfBox
     public override string ToString()
     {
         return IsSuperbox
-            ? $"jumb [{Description}] {_children.Length} child boxes"
-            : $"{JumbfBoxTypes.ToText(Type)} {Payload.Length} bytes";
+            ? $"jumb [{Description}] {_children.Length.ToString(CultureInfo.InvariantCulture)} child boxes"
+            : $"{JumbfBoxTypes.ToText(Type)} {Payload.Length.ToString(CultureInfo.InvariantCulture)} bytes";
     }
 
     /// <summary>Creates a superbox from parts that a reader already validated.</summary>

@@ -114,7 +114,8 @@
   </ItemGroup>
 
   <!--
-    PowerSharp API analyzers PSR001 to PSR005 (IR-ARC-003, T01.03.03; spec 01 section 12, API3 to API6 and API12).
+    PowerSharp analyzers PSR001 to PSR007 (IR-ARC-003, T01.03.03; spec 01 section 12, API3 to API6 and API12 for PSR001 to
+    PSR005; PSR006 culture-invariant numbers, FR-CORE-300; PSR007 regex timeouts, NFR-NFR-173).
     The analyzer assembly is built from tools/PowerSharp.Analyzers and loaded into the compiler of every library;
     ReferenceOutputAssembly=false keeps it out of the references, PrivateAssets=all out of the package dependencies.
     The [ModelHierarchy] opt-in of PSR001 is an internal attribute that every library compiles from

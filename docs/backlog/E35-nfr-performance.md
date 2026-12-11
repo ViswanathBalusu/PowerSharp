@@ -679,7 +679,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.11.03 — Regex safety
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T01.03.03
 - Spec: NFR-NFR-173

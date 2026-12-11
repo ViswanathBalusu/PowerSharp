@@ -44,6 +44,17 @@ Status: draft for E01 · Task: [T01.03.02](../backlog/E01-architecture-skeleton.
 | NS8 | A lower-layer namespace is never re-declared by a higher layer. | Search the new namespace names against the owning assembly. | Manual; the layering test for references |
 | NS9 | Non-library projects expose no public library API, except the test kits in namespaces.md §3. | Non-library projects have no public types outside their test kit. They have no `PublicAPI` baseline. | Manual; T01.03.01 limits baselines to libraries |
 
+### Library code rules (PSR006 and PSR007)
+
+Two analyzers run on every library project next to PSR001–PSR005 but check library code, not public API shape. They are errors, so the build fails and the reviewer has nothing to check by hand. A justified exception is a local `#pragma warning disable` with the reason on the same line.
+
+| Rule | What it reports | Requirement | How to fix |
+|---|---|---|---|
+| PSR006 | A number formatted or parsed with the host culture: `ToString`, `TryFormat`, `Parse` and `TryParse` on numeric types, `Convert.ToString` of numbers and `Convert.To<Number>(string)`, `string.Format` and `StringBuilder.AppendFormat` with numeric arguments, and interpolated strings with numeric holes. A call that passes `CultureInfo.InvariantCulture`, `NumberFormatInfo.InvariantInfo` or `DateTimeFormatInfo.InvariantInfo` is accepted, and so are hexadecimal formats of integers and `Convert` overloads with an explicit base. | FR-CORE-300, TR-CORE-016 | Use `InvariantFormat` or `OoxmlValues`, or pass `CultureInfo.InvariantCulture`. Format an interpolated hole with `InvariantFormat` or build the string with `string.Create(CultureInfo.InvariantCulture, $"...")`. |
+| PSR007 | A `Regex` constructor, static `Regex` method or `[GeneratedRegex]` attribute without a finite match timeout (`Regex.InfiniteMatchTimeout` and `Timeout.InfiniteTimeSpan` count as none). | NFR-NFR-173 | Pass `TimeSpan.FromMilliseconds(200)` (the default of NFR-NFR-173) and add `RegexOptions.NonBacktracking` where the pattern has no back-references or look-around. |
+
+How the rules split with the other checks. `eng/BannedSymbols.txt` (RS0030) bans the sources of ambient culture (`CultureInfo.CurrentCulture`, `Thread.CurrentCulture`, `StringComparison.CurrentCulture`, `new StringWriter()`) and the compiler analyzers CA1304 and CA1305 report calls that omit a provider. PSR006 does not repeat those sources. It adds numeric interpolation holes, `Convert.To<Number>(string)`, and the requirement that the provider is provably invariant: CA1305 accepts any non-null provider, such as `new CultureInfo("de-DE")`. A call such as `n.ToString()` is reported by both CA1305 and PSR006.
+
 ## 4. AI-first check (AGENTS.md rule 4)
 
 A feature is not done until its operations, `DeckView` fields and lint rules exist (AP9, FR-ARC-091). When a PR adds public API that makes a deck feature available, the reviewer also checks:
