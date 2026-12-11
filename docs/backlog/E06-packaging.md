@@ -396,7 +396,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.04.06 — Deterministic writer layout
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T06.04.05
 - Spec: FR-PKG-360, FR-PKG-361, FR-PKG-363, FR-PKG-365, FR-PKG-366, SR-PKG-014, SR-PKG-015

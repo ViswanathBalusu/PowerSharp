@@ -612,7 +612,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.08.02 — Fallback planner: capability analysis
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.08.01
 - Spec: FR-DLS-073, FR-DLS-070
@@ -632,7 +632,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.08.04 — IRasterIslandRenderer contract and island resolution
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.08.01, T05.01.01, S05.02
 - Spec: FR-DLS-074, FR-DLS-075
@@ -662,7 +662,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.08.07 — Recording and null backends for tests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.08.01
 - Spec: FR-DLS-078
@@ -696,7 +696,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.09.02 — DisplayListTextWriter
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.09.01, T03.07.06
 - Spec: FR-DLS-090, FR-DLS-091, NFR-DLS-004
@@ -863,7 +863,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.11.03 — Build allocation test
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.11.01
 - Spec: NFR-DLS-001, IR-DLS-004
@@ -1042,7 +1042,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.14.01 — SweepGradientPaint and its reference evaluator
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.04.01, T03.04.03
 - Spec: FR-DLS-038, TR-DLS-005
@@ -1052,7 +1052,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.14.02 — CompositeOperator and the reference compositor
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.05.01
 - Spec: FR-DLS-047, FR-DLS-048
