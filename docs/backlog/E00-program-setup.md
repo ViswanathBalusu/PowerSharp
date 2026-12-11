@@ -55,7 +55,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 
 #### T00.01.03 — README and AGENTS.md upkeep rules
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: XS
 - Depends on: T00.01.01
 - Spec: FR-GEN-007

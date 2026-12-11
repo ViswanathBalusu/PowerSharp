@@ -2,7 +2,7 @@
 
 PowerSharp is an AI-first, MIT-licensed .NET 10 library for creating, reading, editing, converting and rendering presentations (PPTX, PPT, ODP; PDF, XPS, SVG, images, HTML, Markdown). It depends only on .NET and Microsoft-published .NET packages, with an optional Rust rendering core. On top of the library sit an agent host with AG-UI, A2A and MCP doors, an agent server and a Svelte web app in which a person builds decks with an agent ([spec 41](docs/spec/41-agent-host-web-app.md), [ADR-0010](docs/spec/adr/0010-agent-host-and-web-app.md)).
 
-**Current state (2026-12-05):** specification and backlog only. There is no code yet. Your job is to implement the backlog, task by task.
+**Current state (2026-12-11):** M0 foundations in progress; the build baseline and the spec tool exist, the library does not yet. Your job is to implement the backlog, task by task.
 
 | What | Size |
 |---|---|
@@ -39,13 +39,15 @@ Epic `ENN` implements spec chapter `NN`. Every task cites requirement IDs (`FR-T
 
 ## Where to start
 
-Milestone M0 (foundations) comes first. A sensible first sequence:
+Done so far (M0): the repository, `.gitignore` and templates (S00.01), the standards index (T00.04.01), the spec tool `powersharp-spec` (T00.03.01) and the SDK/MSBuild baseline (S02.01). Builds use the .NET 11 SDK and target `net10.0` (D-112).
 
-1. T00.01.01 — git repository, `.gitignore` (ignores `Aspose.Slides/`), `.gitattributes`.
-2. T02.01.01 … T02.01.05 — SDK pin, `Directory.Build.props`/`.targets`, central package management, `.editorconfig`, `nuget.config`.
-3. T00.03.01 — the spec and backlog tool (`powersharp-spec`): validates the spec, lists ready tasks, regenerates `STATUS.md`. Its rules include readiness-deadlock and milestone-inversion checks. After this, use it instead of reading STATUS.md by hand. Until then, `STATUS.md` (generated when the docs were handed over) lists the ready tasks.
-4. T01.01.01 onward — solution and project skeleton, layering test, banned-API rules, public API baselines.
-5. Then follow `powersharp-spec backlog ready`.
+Always take the next task from the tool, not from this file:
+
+```bash
+dotnet run --project tools/PowerSharp.SpecTool -c Release -- backlog ready --top 10
+```
+
+The next M0 steps it leads to are the engineering tool and policy tests (T02.01.06, T02.01.07), then the solution and project skeleton (T01.01.01 onward), the dependency allow-list audit (S02.02), the coverage gate (T00.03.03) and the citation check (T00.04.02).
 
 ## Working loop
 
@@ -56,7 +58,7 @@ Milestone M0 (foundations) comes first. A sensible first sequence:
 5. If the spec is wrong or silent, fix the chapter in the same change (with the reason) or add an open question and a decision entry; never guess silently.
 6. When you add work, keep the backlog rules: depend on the precise story or task you need (not a whole epic), never wait on work scheduled for a later milestone, and put work that lands later than its story into its own story.
 
-## Planned commands (exist once the M0 tasks are done)
+## Commands
 
 ```bash
 dotnet build PowerSharp.slnx -c Release
@@ -67,5 +69,7 @@ dotnet test PowerSharp.slnx
 ```
 
 ```bash
-dotnet tool run powersharp-spec backlog ready --top 10
+dotnet run --project tools/PowerSharp.SpecTool -c Release -- backlog ready --top 10
 ```
+
+`dotnet tool run powersharp-spec` also works after `dotnet pack tools/PowerSharp.SpecTool -c Release -o artifacts/tools -p:Version=0.1.0` and `dotnet tool restore --configfile tools/PowerSharp.SpecTool/tool-restore.nuget.config` (delete `~/.nuget/packages/powersharp.spectool` after changing the tool).
