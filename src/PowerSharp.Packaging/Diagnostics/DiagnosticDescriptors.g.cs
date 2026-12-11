@@ -426,12 +426,12 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("A part declares XML 1.1."),
         "ps0691");
 
-    /// <summary>PS0692 warning: Forbidden XML characters were replaced with U+FFFD.</summary>
+    /// <summary>PS0692 warning: {count} forbidden XML characters were replaced with U+FFFD.</summary>
     public static readonly DiagnosticDescriptor InvalidXmlCharactersReplaced = new(
         DiagnosticCode.Parse("PS0692"),
         "InvalidXmlCharactersReplaced",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
-        CompositeFormatTemplate.Parse("Forbidden XML characters were replaced with U+FFFD."),
+        CompositeFormatTemplate.Parse("{count} forbidden XML characters were replaced with U+FFFD."),
         "ps0692");
 }

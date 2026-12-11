@@ -1441,7 +1441,9 @@ Requirements: FR-PKG-443
 
 Diagnostic, severity warning, category DataLoss, since 1.0.0
 
-Message: `Forbidden XML characters were replaced with U+FFFD.`
+Message: `{count} forbidden XML characters were replaced with U+FFFD.`
+
+Arguments: `count`
 
 Remediation: _not written yet_
 

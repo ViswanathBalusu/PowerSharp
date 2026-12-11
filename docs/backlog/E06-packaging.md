@@ -521,7 +521,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.06.04 — XML-based classification
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T06.06.01, T06.06.06
 - Spec: FR-PKG-407, FR-PKG-408
@@ -561,7 +561,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.06.08 — Invalid-character recovery
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T06.06.06
 - Spec: FR-PKG-444

@@ -1900,7 +1900,7 @@
       "chapter": 6,
       "severity": "warning",
       "category": "DataLoss",
-      "message": "Forbidden XML characters were replaced with U+FFFD.",
+      "message": "{count} forbidden XML characters were replaced with U+FFFD.",
       "remediation": "",
       "status": "active",
       "since": "1.0.0",

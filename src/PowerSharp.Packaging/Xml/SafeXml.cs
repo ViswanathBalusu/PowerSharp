@@ -29,6 +29,12 @@ namespace PowerSharp.Packaging.Xml;
 /// the <see cref="XmlException"/> of the framework reader; format readers turn it into their own error. Nothing is ever fetched: the
 /// reader has no <see cref="XmlResolver"/>, and the library opens no file and no connection.
 /// </para>
+/// <para>
+/// A part with characters that XML 1.0 forbids is read again with them replaced by U+FFFD and reported with PS0692 when
+/// <see cref="SafeXmlReaderOptions.RecoverInvalidCharacters"/> is set and the input can be read again, which a seekable stream can
+/// (FR-PKG-444, <see cref="InvalidCharacterRecovery"/>). Otherwise such a part fails with
+/// <see cref="CorruptDocumentException"/>.
+/// </para>
 /// </remarks>
 [EditorBrowsable(EditorBrowsableState.Advanced)]
 public static partial class SafeXml
@@ -62,6 +68,7 @@ public static partial class SafeXml
     /// <exception cref="ArgumentNullException"><paramref name="input"/>, <paramref name="options"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="input"/> cannot be read.</exception>
     /// <exception cref="ResourceLimitExceededException">The part is longer than <see cref="ResourceLimits.MaxXmlPartBytes"/>, at the first read that sees it.</exception>
+    /// <exception cref="CorruptDocumentException">At a read: the part has a character that XML 1.0 forbids and it is not recovered (PS0692).</exception>
     public static XmlReader CreateReader(Stream input, SafeXmlReaderOptions options, OperationScope scope, string? partName)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -72,12 +79,55 @@ public static partial class SafeXml
             throw new ArgumentException("The stream cannot be read.", nameof(input));
         }
 
+        // A seekable input is read again from where it is now when characters have to be replaced (FR-PKG-444); another input cannot be.
+        InvalidCharacterRecovery? recovery = options.RecoverInvalidCharacters && input.CanSeek
+            ? InvalidCharacterRecovery.ForSeekable(input, options, scope, partName)
+            : null;
+        return Create(input, options, scope, partName, recovery);
+    }
+
+    /// <summary>
+    /// Creates a safe reader over an XML part that it can open again, so that a part with characters that XML 1.0 forbids is recovered
+    /// whatever kind of stream the part has (FR-PKG-444, spec 06 section 6.15).
+    /// </summary>
+    /// <param name="open">Opens the part. It is called once now and once more when characters have to be replaced. The reader disposes every stream it returns.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="scope">The operation, which gives the limits, the diagnostics and the cancellation.</param>
+    /// <param name="partName">The part name that diagnostics and limit failures name, or <see langword="null"/>.</param>
+    /// <returns>A reader positioned before the first node; disposing it disposes the streams of the part.</returns>
+    /// <exception cref="ArgumentNullException">An argument other than <paramref name="partName"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="open"/> returned a stream that cannot be read.</exception>
+    internal static XmlReader CreateReader(Func<Stream> open, SafeXmlReaderOptions options, OperationScope scope, string? partName)
+    {
+        ArgumentNullException.ThrowIfNull(open);
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(scope);
+        Stream first = open();
+        var recovery = InvalidCharacterRecovery.ForOpener(open, first, options, scope, partName);
+        try
+        {
+            if (!first.CanRead)
+            {
+                throw new ArgumentException("The stream cannot be read.", nameof(open));
+            }
+
+            return Create(first, options, scope, partName, recovery);
+        }
+        catch
+        {
+            recovery.Dispose();
+            throw;
+        }
+    }
+
+    private static LimitedXmlReader Create(Stream input, SafeXmlReaderOptions options, OperationScope scope, string? partName, InvalidCharacterRecovery? recovery)
+    {
         DiagnosticLocation? location = partName is null ? null : new DiagnosticLocation(PartName: partName);
         var limited = new LimitedReadStream(input, scope.Budget, LimitIds.MaxXmlPartBytes, location, leaveOpen: true);
         XmlEncodingPolicy.PreparedInput prepared = XmlEncodingPolicy.Prepare(limited, options, scope.Diagnostics, location);
         XmlReaderSettings settings = CreateReaderSettings(options, scope.Limits);
         XmlReader inner = prepared.Text is { } text ? XmlReader.Create(text, settings) : XmlReader.Create(prepared.Stream!, settings);
-        return new LimitedXmlReader(inner, scope, partName);
+        return new LimitedXmlReader(inner, scope, partName, recovery);
     }
 
     /// <summary>The settings of the framework reader (FR-PKG-440, FR-PKG-445).</summary>

@@ -1113,7 +1113,7 @@
       "chapter": 6,
       "severity": "warning",
       "category": "DataLoss",
-      "message": "Forbidden XML characters were replaced with U+FFFD.",
+      "message": "{count} forbidden XML characters were replaced with U+FFFD.",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps0692"

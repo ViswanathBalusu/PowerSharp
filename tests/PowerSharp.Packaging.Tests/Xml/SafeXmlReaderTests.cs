@@ -543,12 +543,14 @@ public sealed class SafeXmlReaderTests
     }
 
     [TestMethod]
-    public void Read_ForbiddenCharacter_FailsWithAnXmlError()
+    public void Read_ForbiddenCharacterWithRecoveryOff_FailsWithCorruptDocument()
     {
+        // With recovery on, which is the default, the part is read again with the character replaced (InvalidCharacterRecoveryTests).
         using OperationScope scope = NewScope(new CollectingDiagnosticsSink());
+        SafeXmlReaderOptions off = SafeXmlReaderOptions.Default with { RecoverInvalidCharacters = false };
 
-        Assert.ThrowsExactly<XmlException>(() => Read(Utf8("<a>&#x1;</a>"), scope));
-        Assert.ThrowsExactly<XmlException>(() => Read(Utf8("<a>\u0001</a>"), scope));
+        Assert.ThrowsExactly<CorruptDocumentException>(() => Read(Utf8("<a>&#x1;</a>"), scope, off));
+        Assert.ThrowsExactly<CorruptDocumentException>(() => Read(Utf8("<a>\u0001</a>"), scope, off));
     }
 
     /// <summary>A read-only stream that cannot seek and returns at most 7 bytes per read.</summary>

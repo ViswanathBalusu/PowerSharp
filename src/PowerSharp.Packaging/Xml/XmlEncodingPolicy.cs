@@ -50,10 +50,10 @@ internal static class XmlEncodingPolicy
     /// <summary>Reads the prefix of the input, reports what the policy finds and returns the input the framework reader gets.</summary>
     /// <param name="input">The part's bytes, already limited to <c>MaxXmlPartBytes</c>.</param>
     /// <param name="options">The reader options.</param>
-    /// <param name="diagnostics">The reporter that receives PS0690 and PS0691.</param>
+    /// <param name="diagnostics">The reporter that receives PS0690 and PS0691, or <see langword="null"/> to report nothing (the second read of a part, for invalid-character recovery, which reported them on the first).</param>
     /// <param name="location">The part, for the diagnostics, or <see langword="null"/>.</param>
     /// <returns>Either a stream for the framework reader to decode or a text reader that the policy decodes.</returns>
-    public static PreparedInput Prepare(Stream input, SafeXmlReaderOptions options, DiagnosticsReporter diagnostics, DiagnosticLocation? location)
+    public static PreparedInput Prepare(Stream input, SafeXmlReaderOptions options, DiagnosticsReporter? diagnostics, DiagnosticLocation? location)
     {
         byte[] prefix = new byte[PrefixLength];
         int length = ReadPrefix(input, prefix);
@@ -61,36 +61,36 @@ internal static class XmlEncodingPolicy
 
         if (info.IsXml11)
         {
-            diagnostics.Report(DiagnosticDescriptors.Xml11Document, location);
+            diagnostics?.Report(DiagnosticDescriptors.Xml11Document, location);
             prefix[info.VersionMinorByteOffset] = (byte)'0';
         }
 
         var replay = new PrefixReplayStream(prefix, length, input);
         if (info.Family != XmlByteFamily.AsciiCompatible || info.DeclaredEncoding is not { } name)
         {
-            return new PreparedInput(replay, null);
+            return new PreparedInput(replay, null, info.Family);
         }
 
         Encoding? encoding = Resolve(name);
         if (encoding is null || encoding.CodePage == Utf8CodePage)
         {
             // An unknown name is left to the framework reader, which fails with its XML error.
-            return new PreparedInput(replay, null);
+            return new PreparedInput(replay, null, info.Family);
         }
 
         if (encoding.CodePage is Utf16LittleEndianCodePage or Utf16BigEndianCodePage)
         {
             // Bytes that read as ASCII cannot be UTF-16 whatever the declaration says (a common slip of writers that serialize to a
             // string first); they are read as the UTF-8 they are.
-            return new PreparedInput(null, CreateText(replay, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)));
+            return new PreparedInput(null, CreateText(replay, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)), info.Family);
         }
 
         if (options.ReportNonUtfEncoding)
         {
-            diagnostics.Report(DiagnosticDescriptors.NonUtfXmlEncoding, location);
+            diagnostics?.Report(DiagnosticDescriptors.NonUtfXmlEncoding, location);
         }
 
-        return new PreparedInput(null, CreateText(replay, encoding));
+        return new PreparedInput(null, CreateText(replay, encoding), info.Family);
     }
 
     /// <summary>Inspects the first bytes of an XML entity: its byte family, byte order mark and XML declaration.</summary>
@@ -197,7 +197,8 @@ internal static class XmlEncodingPolicy
     /// <summary>The input that the framework reader gets: a stream to decode itself, or a text reader that the policy decodes.</summary>
     /// <param name="Stream">The stream, or <see langword="null"/> when <paramref name="Text"/> is used.</param>
     /// <param name="Text">The decoded text, or <see langword="null"/> when <paramref name="Stream"/> is used.</param>
-    internal readonly record struct PreparedInput(Stream? Stream, TextReader? Text);
+    /// <param name="Family">How the bytes encode the first characters; invalid-character recovery decodes a <paramref name="Stream"/> by it.</param>
+    internal readonly record struct PreparedInput(Stream? Stream, TextReader? Text, XmlByteFamily Family = XmlByteFamily.AsciiCompatible);
 
     /// <summary>What the first bytes of an XML entity say.</summary>
     /// <param name="Family">The byte family.</param>

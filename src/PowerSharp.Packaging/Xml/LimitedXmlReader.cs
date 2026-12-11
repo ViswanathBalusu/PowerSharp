@@ -24,30 +24,40 @@ namespace PowerSharp.Packaging.Xml;
 /// <see cref="ResourceLimitExceededException"/>, with the part name, line and column of the offending node.
 /// </para>
 /// <para>
+/// When the wrapped reader fails on a character that XML 1.0 forbids, <see cref="Read"/> and <see cref="Value"/> ask the <see cref="InvalidCharacterRecovery"/>
+/// for a reader over the part with those characters replaced (FR-PKG-444) and goes on with it, so that the consumer sees one reader that
+/// did not fail. Without recovery the failure is a <see cref="CorruptDocumentException"/>. Other XML errors pass as they are.
+/// </para>
+/// <para>
 /// Every other member forwards to the wrapped reader. The movement helpers of <see cref="XmlReader"/> (<c>Skip</c>, <c>ReadSubtree</c>,
 /// <c>ReadElementContentAsString</c> and the others) are not overridden, so they move through <see cref="Read"/> and are checked too.
 /// </para>
 /// </remarks>
 internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo
 {
-    private readonly XmlReader _inner;
+    private readonly InvalidCharacterRecovery? _recovery;
     private readonly DiagnosticsReporter _diagnostics;
     private readonly string? _partName;
     private readonly int _maxDepth;
     private readonly long _maxAttributes;
     private readonly long _maxNameLength;
     private readonly long _maxAttributeValueLength;
+    private XmlReader _inner;
+    private long _nodes;
+    private bool _recovered;
     private CancellationCheckpoint _checkpoint;
 
     /// <summary>Initializes a new instance.</summary>
     /// <param name="inner">The reader to wrap; this reader disposes it.</param>
     /// <param name="scope">The operation, which gives the limits, the diagnostics and the cancellation.</param>
     /// <param name="partName">The part name that failures name, or <see langword="null"/>.</param>
-    public LimitedXmlReader(XmlReader inner, OperationScope scope, string? partName)
+    /// <param name="recovery">The recovery from forbidden characters, which this reader disposes, or <see langword="null"/> for none.</param>
+    public LimitedXmlReader(XmlReader inner, OperationScope scope, string? partName, InvalidCharacterRecovery? recovery = null)
     {
         ArgumentNullException.ThrowIfNull(inner);
         ArgumentNullException.ThrowIfNull(scope);
         _inner = inner;
+        _recovery = recovery;
         _diagnostics = scope.Diagnostics;
         _partName = partName;
         ResourceLimits limits = scope.Limits;
@@ -110,7 +120,24 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo
     public override XmlReaderSettings? Settings => _inner.Settings;
 
     /// <inheritdoc />
-    public override string Value => _inner.Value;
+    public override string Value
+    {
+        get
+        {
+            // A long text node is parsed lazily, so its forbidden characters can surface here and not in Read.
+            while (true)
+            {
+                try
+                {
+                    return _inner.Value;
+                }
+                catch (XmlException exception) when (InvalidCharacterRecovery.IsInvalidCharacterError(exception))
+                {
+                    Recover(exception);
+                }
+            }
+        }
+    }
 
     /// <inheritdoc />
     public override string XmlLang => _inner.XmlLang;
@@ -133,11 +160,13 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo
     /// <inheritdoc />
     public override bool Read()
     {
-        if (!_inner.Read())
+        if (!ReadInner())
         {
+            _recovery?.Complete();
             return false;
         }
 
+        _nodes++;
         _checkpoint.Tick();
         switch (_inner.NodeType)
         {
@@ -158,6 +187,8 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo
     public override void Close()
     {
         _inner.Close();
+        _recovery?.Complete();
+        _recovery?.Dispose();
     }
 
     /// <inheritdoc />
@@ -238,9 +269,43 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo
         if (disposing)
         {
             _inner.Dispose();
+            _recovery?.Complete();
+            _recovery?.Dispose();
         }
 
         base.Dispose(disposing);
+    }
+
+    // Reads the next node of the wrapped reader. A forbidden character makes it swap the wrapped reader for the recovered one once; with
+    // no recovery left it fails with CorruptDocumentException.
+    private bool ReadInner()
+    {
+        while (true)
+        {
+            try
+            {
+                return _inner.Read();
+            }
+            catch (XmlException exception) when (InvalidCharacterRecovery.IsInvalidCharacterError(exception))
+            {
+                Recover(exception);
+            }
+        }
+    }
+
+    // Swaps the wrapped reader for the recovered one, positioned on the node that is current, or fails with CorruptDocumentException.
+    private void Recover(XmlException exception)
+    {
+        XmlReader? replacement = _recovered ? null : _recovery?.Recover(exception, _nodes);
+        if (replacement is null)
+        {
+            InvalidCharacterRecovery.ThrowCorrupt(_diagnostics, _partName, exception, recoveryAttempted: _recovery is not null && _recovered);
+        }
+
+        _recovered = true;
+        XmlReader failed = _inner;
+        _inner = replacement;
+        failed.Dispose();
     }
 
     private void CheckElement()
