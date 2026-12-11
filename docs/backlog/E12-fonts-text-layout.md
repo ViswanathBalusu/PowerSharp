@@ -88,7 +88,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.01.06 — Vertical metrics, kern and BASE
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.01.02
 - Spec: FR-LYT-016, FR-LYT-017, FR-LYT-020
