@@ -254,7 +254,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.03.04 — Upsampling and colour transforms
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T14.03.02
 - Spec: FR-IMG-252, FR-IMG-255..257
