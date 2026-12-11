@@ -408,7 +408,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.09.01 — Reader, writer and exporter interfaces
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T01.08.01
 - Spec: IR-ARC-007

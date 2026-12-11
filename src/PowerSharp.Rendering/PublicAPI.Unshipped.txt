@@ -1,1 +1,5 @@
 #nullable enable
+PowerSharp.Rendering.Export.IPageExporter
+PowerSharp.Rendering.Export.IPageExporter.Export(PowerSharp.Presentation! presentation, System.IO.Stream! output) -> void
+PowerSharp.Rendering.Export.IPageExporter.ExportAsync(PowerSharp.Presentation! presentation, System.IO.Stream! output, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+PowerSharp.Rendering.Export.IPageExporter.Format.get -> string!

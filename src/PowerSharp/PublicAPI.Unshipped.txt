@@ -6,6 +6,22 @@ PowerSharp.CreateOptions.IdSeed.get -> System.Guid?
 PowerSharp.CreateOptions.IdSeed.init -> void
 PowerSharp.CreateOptions.TimeProvider.get -> System.TimeProvider!
 PowerSharp.CreateOptions.TimeProvider.init -> void
+PowerSharp.DocumentFormat
+PowerSharp.DocumentFormat.Fodp = 14 -> PowerSharp.DocumentFormat
+PowerSharp.DocumentFormat.Odp = 12 -> PowerSharp.DocumentFormat
+PowerSharp.DocumentFormat.Otp = 13 -> PowerSharp.DocumentFormat
+PowerSharp.DocumentFormat.Pot = 10 -> PowerSharp.DocumentFormat
+PowerSharp.DocumentFormat.Potm = 6 -> PowerSharp.DocumentFormat
+PowerSharp.DocumentFormat.Potx = 5 -> PowerSharp.DocumentFormat
+PowerSharp.DocumentFormat.Pps = 9 -> PowerSharp.DocumentFormat
+PowerSharp.DocumentFormat.Ppsm = 4 -> PowerSharp.DocumentFormat
+PowerSharp.DocumentFormat.Ppsx = 3 -> PowerSharp.DocumentFormat
+PowerSharp.DocumentFormat.Ppt = 8 -> PowerSharp.DocumentFormat
+PowerSharp.DocumentFormat.Ppt95 = 11 -> PowerSharp.DocumentFormat
+PowerSharp.DocumentFormat.Pptm = 2 -> PowerSharp.DocumentFormat
+PowerSharp.DocumentFormat.Pptx = 1 -> PowerSharp.DocumentFormat
+PowerSharp.DocumentFormat.PptxFlatXml = 7 -> PowerSharp.DocumentFormat
+PowerSharp.DocumentFormat.Unknown = 0 -> PowerSharp.DocumentFormat
 PowerSharp.EffectiveExplanation
 PowerSharp.EffectiveExplanation.EffectiveStepIndex.get -> int
 PowerSharp.EffectiveExplanation.Property.get -> string!
@@ -31,6 +47,14 @@ PowerSharp.EffectiveValue<T>.Equals(PowerSharp.EffectiveValue<T> other) -> bool
 PowerSharp.EffectiveValue<T>.Source.get -> PowerSharp.SourceLevel
 PowerSharp.EffectiveValue<T>.SourceNode.get -> PowerSharp.ModelNode?
 PowerSharp.EffectiveValue<T>.Value.get -> T
+PowerSharp.Formats.IPresentationReader
+PowerSharp.Formats.IPresentationReader.Formats.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.DocumentFormat>!
+PowerSharp.Formats.IPresentationReader.Read(System.IO.Stream! stream, PowerSharp.DocumentFormat format, PowerSharp.LoadOptions! options) -> PowerSharp.Presentation!
+PowerSharp.Formats.IPresentationReader.ReadAsync(System.IO.Stream! stream, PowerSharp.DocumentFormat format, PowerSharp.LoadOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<PowerSharp.Presentation!>
+PowerSharp.Formats.IPresentationWriter
+PowerSharp.Formats.IPresentationWriter.Formats.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.DocumentFormat>!
+PowerSharp.Formats.IPresentationWriter.Write(PowerSharp.Presentation! presentation, System.IO.Stream! stream, PowerSharp.DocumentFormat format, PowerSharp.SaveOptions! options) -> void
+PowerSharp.Formats.IPresentationWriter.WriteAsync(PowerSharp.Presentation! presentation, System.IO.Stream! stream, PowerSharp.DocumentFormat format, PowerSharp.SaveOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 PowerSharp.HandoutMaster
 PowerSharp.LoadOptions
 PowerSharp.LoadOptions.Equals(PowerSharp.LoadOptions? other) -> bool
