@@ -176,19 +176,6 @@ PowerSharp.Primitives.Diagnostics.UnsupportedFormatException
 PowerSharp.Primitives.Diagnostics.UnsupportedFormatException.UnsupportedFormatException(string! message) -> void
 PowerSharp.Primitives.Diagnostics.UnsupportedFormatException.UnsupportedFormatException(string! message, System.Exception? innerException) -> void
 PowerSharp.Primitives.Geometry.DeterministicMath
-PowerSharp.Primitives.Geometry.Insets.Bottom.get -> PowerSharp.Primitives.Length
-PowerSharp.Primitives.Geometry.Insets.Deconstruct(out PowerSharp.Primitives.Length Left, out PowerSharp.Primitives.Length Top, out PowerSharp.Primitives.Length Right, out PowerSharp.Primitives.Length Bottom) -> void
-PowerSharp.Primitives.Geometry.Insets.Horizontal.get -> PowerSharp.Primitives.Length
-PowerSharp.Primitives.Geometry.Insets.Insets(PowerSharp.Primitives.Length Left, PowerSharp.Primitives.Length Top, PowerSharp.Primitives.Length Right, PowerSharp.Primitives.Length Bottom) -> void
-PowerSharp.Primitives.Geometry.Insets.Left.get -> PowerSharp.Primitives.Length
-PowerSharp.Primitives.Geometry.Insets.Right.get -> PowerSharp.Primitives.Length
-PowerSharp.Primitives.Geometry.Insets.Top.get -> PowerSharp.Primitives.Length
-PowerSharp.Primitives.Geometry.Insets.Vertical.get -> PowerSharp.Primitives.Length
-PowerSharp.Primitives.Geometry.Point2D.Deconstruct(out PowerSharp.Primitives.Length X, out PowerSharp.Primitives.Length Y) -> void
-PowerSharp.Primitives.Geometry.Point2D.Offset(PowerSharp.Primitives.Length dx, PowerSharp.Primitives.Length dy) -> PowerSharp.Primitives.Geometry.Point2D
-PowerSharp.Primitives.Geometry.Point2D.Point2D(PowerSharp.Primitives.Length X, PowerSharp.Primitives.Length Y) -> void
-PowerSharp.Primitives.Geometry.Point2D.X.get -> PowerSharp.Primitives.Length
-PowerSharp.Primitives.Geometry.Point2D.Y.get -> PowerSharp.Primitives.Length
 PowerSharp.Primitives.Geometry.PointF
 PowerSharp.Primitives.Geometry.PointF.Deconstruct(out float X, out float Y) -> void
 PowerSharp.Primitives.Geometry.PointF.Equals(PowerSharp.Primitives.Geometry.PointF other) -> bool
@@ -201,17 +188,6 @@ PowerSharp.Primitives.Geometry.PointF.X.get -> float
 PowerSharp.Primitives.Geometry.PointF.X.init -> void
 PowerSharp.Primitives.Geometry.PointF.Y.get -> float
 PowerSharp.Primitives.Geometry.PointF.Y.init -> void
-PowerSharp.Primitives.Geometry.Rect2D.Bottom.get -> PowerSharp.Primitives.Length
-PowerSharp.Primitives.Geometry.Rect2D.Deconstruct(out PowerSharp.Primitives.Length X, out PowerSharp.Primitives.Length Y, out PowerSharp.Primitives.Length Width, out PowerSharp.Primitives.Length Height) -> void
-PowerSharp.Primitives.Geometry.Rect2D.Height.get -> PowerSharp.Primitives.Length
-PowerSharp.Primitives.Geometry.Rect2D.Left.get -> PowerSharp.Primitives.Length
-PowerSharp.Primitives.Geometry.Rect2D.Offset(PowerSharp.Primitives.Length dx, PowerSharp.Primitives.Length dy) -> PowerSharp.Primitives.Geometry.Rect2D
-PowerSharp.Primitives.Geometry.Rect2D.Rect2D(PowerSharp.Primitives.Length X, PowerSharp.Primitives.Length Y, PowerSharp.Primitives.Length Width, PowerSharp.Primitives.Length Height) -> void
-PowerSharp.Primitives.Geometry.Rect2D.Right.get -> PowerSharp.Primitives.Length
-PowerSharp.Primitives.Geometry.Rect2D.Top.get -> PowerSharp.Primitives.Length
-PowerSharp.Primitives.Geometry.Rect2D.Width.get -> PowerSharp.Primitives.Length
-PowerSharp.Primitives.Geometry.Rect2D.X.get -> PowerSharp.Primitives.Length
-PowerSharp.Primitives.Geometry.Rect2D.Y.get -> PowerSharp.Primitives.Length
 PowerSharp.Primitives.Geometry.RectangleF
 PowerSharp.Primitives.Geometry.RectangleF.Bottom.get -> float
 PowerSharp.Primitives.Geometry.RectangleF.Center.get -> PowerSharp.Primitives.Geometry.PointF
@@ -244,10 +220,6 @@ PowerSharp.Primitives.Geometry.RectangleF.X.get -> float
 PowerSharp.Primitives.Geometry.RectangleF.X.init -> void
 PowerSharp.Primitives.Geometry.RectangleF.Y.get -> float
 PowerSharp.Primitives.Geometry.RectangleF.Y.init -> void
-PowerSharp.Primitives.Geometry.Size2D.Deconstruct(out PowerSharp.Primitives.Length Width, out PowerSharp.Primitives.Length Height) -> void
-PowerSharp.Primitives.Geometry.Size2D.Height.get -> PowerSharp.Primitives.Length
-PowerSharp.Primitives.Geometry.Size2D.Size2D(PowerSharp.Primitives.Length Width, PowerSharp.Primitives.Length Height) -> void
-PowerSharp.Primitives.Geometry.Size2D.Width.get -> PowerSharp.Primitives.Length
 PowerSharp.Primitives.Geometry.SizeF
 PowerSharp.Primitives.Geometry.SizeF.Deconstruct(out float Width, out float Height) -> void
 PowerSharp.Primitives.Geometry.SizeF.Equals(PowerSharp.Primitives.Geometry.SizeF other) -> bool
@@ -729,20 +701,17 @@ static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.StartLoad(string? f
 static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.StartOperationTimer() -> long
 static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.StartRenderPage(int pageIndex, string? backend = null) -> System.Diagnostics.Activity?
 static PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.StartSave(string? format = null) -> System.Diagnostics.Activity?
-static PowerSharp.Primitives.Geometry.Affine.Rotation(PowerSharp.Primitives.Angle angle, PowerSharp.Primitives.Geometry.PointF center) -> System.Numerics.Matrix3x2
 static PowerSharp.Primitives.Geometry.DeterministicMath.Atan(double value) -> double
 static PowerSharp.Primitives.Geometry.DeterministicMath.Atan2(double y, double x) -> double
 static PowerSharp.Primitives.Geometry.DeterministicMath.Cos(double radians) -> double
 static PowerSharp.Primitives.Geometry.DeterministicMath.Sin(double radians) -> double
 static PowerSharp.Primitives.Geometry.DeterministicMath.SinCos(double radians) -> (double Sin, double Cos)
 static PowerSharp.Primitives.Geometry.DeterministicMath.Tan(double radians) -> double
-static PowerSharp.Primitives.Geometry.Insets.Uniform(PowerSharp.Primitives.Length all) -> PowerSharp.Primitives.Geometry.Insets
 static PowerSharp.Primitives.Geometry.PointF.FromVector2(System.Numerics.Vector2 vector) -> PowerSharp.Primitives.Geometry.PointF
 static PowerSharp.Primitives.Geometry.PointF.implicit operator PowerSharp.Primitives.Geometry.PointF(System.Numerics.Vector2 vector) -> PowerSharp.Primitives.Geometry.PointF
 static PowerSharp.Primitives.Geometry.PointF.implicit operator System.Numerics.Vector2(PowerSharp.Primitives.Geometry.PointF point) -> System.Numerics.Vector2
 static PowerSharp.Primitives.Geometry.PointF.operator !=(PowerSharp.Primitives.Geometry.PointF left, PowerSharp.Primitives.Geometry.PointF right) -> bool
 static PowerSharp.Primitives.Geometry.PointF.operator ==(PowerSharp.Primitives.Geometry.PointF left, PowerSharp.Primitives.Geometry.PointF right) -> bool
-static PowerSharp.Primitives.Geometry.Rect2D.FromEdges(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length top, PowerSharp.Primitives.Length right, PowerSharp.Primitives.Length bottom) -> PowerSharp.Primitives.Geometry.Rect2D
 static PowerSharp.Primitives.Geometry.RectangleF.FromEdges(float left, float top, float right, float bottom) -> PowerSharp.Primitives.Geometry.RectangleF
 static PowerSharp.Primitives.Geometry.RectangleF.Intersect(PowerSharp.Primitives.Geometry.RectangleF a, PowerSharp.Primitives.Geometry.RectangleF b) -> PowerSharp.Primitives.Geometry.RectangleF?
 static PowerSharp.Primitives.Geometry.RectangleF.Union(PowerSharp.Primitives.Geometry.RectangleF a, PowerSharp.Primitives.Geometry.RectangleF b) -> PowerSharp.Primitives.Geometry.RectangleF
