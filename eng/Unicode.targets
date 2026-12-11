@@ -1,13 +1,16 @@
 <Project>
   <!--
-    Unicode table generation (spec 12 section 6.3, FR-LYT-100, T12.07.02). Directory.Build.targets imports this file for
-    PowerSharp.Text only.
+    Unicode table generation (spec 12 section 6.3, FR-LYT-100, T12.07.02, T12.07.03, T12.07.04). Directory.Build.targets imports this file for
+    PowerSharp.Text (the full set) and PowerSharp.Primitives (the core subset).
 
-    The generated sources under src/PowerSharp.Text/Unicode/Generated/ are committed. This target regenerates them with
-    the generate command of tools/UnicodeGen/UnicodeGen.cs when an input (the pinned UCD files of eng/unicode/, or a source
+    The generated sources under Unicode/Generated/ of each of the two projects are committed. The target of a project
+    regenerates them with the generate command of tools/UnicodeGen/UnicodeGen.cs when an input (the pinned UCD files of eng/unicode/, or a source
     file of tools/UnicodeGen/) is newer than the generated files. Builds without such a change skip the target through
     Inputs/Outputs, so they never start the generator. The generator rewrites only files whose content changes; the
     target then touches all generated files so the next build sees them as up to date.
+    One run of the generator writes the files of both projects (and the test sample of the core subset,
+    tests/PowerSharp.Primitives.Tests/Unicode/CoreUnicodeSample.g.cs). PowerSharp.Text references PowerSharp.Primitives, so
+    the two targets never run at the same time.
 
     Opt out with -p:PowerSharpGenerateUnicodeTables=false. CI (CI=true) is opted out by default: it builds the committed
     files and runs the check mode of that command (generate with the check option), which fails when they differ from a

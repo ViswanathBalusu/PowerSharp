@@ -1523,6 +1523,145 @@ internal enum UcdIndicPositionalCategory : byte
     VisualOrderLeft = 15,
 }
 
+/// <summary>The values of derived from several properties of the UCD (UCD 17.0.0) in the order of PropertyValueAliases.txt; only values that some code point has.</summary>
+internal enum UcdUseCategory : byte
+{
+    /// <summary>Base (B).</summary>
+    Base = 0,
+
+    /// <summary>Cgj (CGJ).</summary>
+    Cgj = 1,
+
+    /// <summary>Cons_Mod_Above (CMAbv).</summary>
+    ConsModAbove = 2,
+
+    /// <summary>Cons_Mod_Below (CMBlw).</summary>
+    ConsModBelow = 3,
+
+    /// <summary>Cons_With_Stacker (CS).</summary>
+    ConsWithStacker = 4,
+
+    /// <summary>Cons_Final_Above (FAbv).</summary>
+    ConsFinalAbove = 5,
+
+    /// <summary>Cons_Final_Below (FBlw).</summary>
+    ConsFinalBelow = 6,
+
+    /// <summary>Cons_Final_Post (FPst).</summary>
+    ConsFinalPost = 7,
+
+    /// <summary>Cons_Final_Mod (FM).</summary>
+    ConsFinalMod = 8,
+
+    /// <summary>Base_Other (GB).</summary>
+    BaseOther = 9,
+
+    /// <summary>Halant (H).</summary>
+    Halant = 10,
+
+    /// <summary>Halant_Num (HN).</summary>
+    HalantNum = 11,
+
+    /// <summary>Base_Ind (IND).</summary>
+    BaseInd = 12,
+
+    /// <summary>Cons_Med (M).</summary>
+    ConsMed = 13,
+
+    /// <summary>Cons_Med_Above (MAbv).</summary>
+    ConsMedAbove = 14,
+
+    /// <summary>Cons_Med_Below (MBlw).</summary>
+    ConsMedBelow = 15,
+
+    /// <summary>Cons_Med_Pre (MPre).</summary>
+    ConsMedPre = 16,
+
+    /// <summary>Cons_Med_Post (MPst).</summary>
+    ConsMedPost = 17,
+
+    /// <summary>Base_Num (N).</summary>
+    BaseNum = 18,
+
+    /// <summary>Other (O).</summary>
+    Other = 19,
+
+    /// <summary>Repha (R).</summary>
+    Repha = 20,
+
+    /// <summary>Reordering_Killer (RK).</summary>
+    ReorderingKiller = 21,
+
+    /// <summary>Reserved (Rsv).</summary>
+    Reserved = 22,
+
+    /// <summary>Sym (S).</summary>
+    Sym = 23,
+
+    /// <summary>Cons_Sub (SUB).</summary>
+    ConsSub = 24,
+
+    /// <summary>Vowel_Above (VAbv).</summary>
+    VowelAbove = 25,
+
+    /// <summary>Vowel_Above_Below (VAbvBlw).</summary>
+    VowelAboveBelow = 26,
+
+    /// <summary>Vowel_Above_Below_Post (VAbvBlwPst).</summary>
+    VowelAboveBelowPost = 27,
+
+    /// <summary>Vowel_Above_Post (VAbvPst).</summary>
+    VowelAbovePost = 28,
+
+    /// <summary>Vowel_Below (VBlw).</summary>
+    VowelBelow = 29,
+
+    /// <summary>Vowel_Below_Post (VBlwPst).</summary>
+    VowelBelowPost = 30,
+
+    /// <summary>Vowel_Pre (VPre).</summary>
+    VowelPre = 31,
+
+    /// <summary>Vowel_Pre_Above (VPreAbv).</summary>
+    VowelPreAbove = 32,
+
+    /// <summary>Vowel_Pre_Above_Post (VPreAbvPst).</summary>
+    VowelPreAbovePost = 33,
+
+    /// <summary>Vowel_Pre_Post (VPrePst).</summary>
+    VowelPrePost = 34,
+
+    /// <summary>Vowel_Post (VPst).</summary>
+    VowelPost = 35,
+
+    /// <summary>Vowel_Mod (VM).</summary>
+    VowelMod = 36,
+
+    /// <summary>Vowel_Mod_Above (VMAbv).</summary>
+    VowelModAbove = 37,
+
+    /// <summary>Vowel_Mod_Below (VMBlw).</summary>
+    VowelModBelow = 38,
+
+    /// <summary>Vowel_Mod_Pre (VMPre).</summary>
+    VowelModPre = 39,
+
+    /// <summary>Vowel_Mod_Post (VMPst).</summary>
+    VowelModPost = 40,
+
+    /// <summary>Variation_Selector (VS).</summary>
+    VariationSelector = 41,
+
+    /// <summary>Word_Joiner (WJ).</summary>
+    WordJoiner = 42,
+
+    /// <summary>Zwj (ZWJ).</summary>
+    Zwj = 43,
+
+    /// <summary>Zwnj (ZWNJ).</summary>
+    Zwnj = 44,
+}
+
 /// <summary>The values of the Unicode property Hangul_Syllable_Type (UCD 17.0.0) in the order of PropertyValueAliases.txt; only values that some code point has.</summary>
 internal enum UcdHangulSyllableType : byte
 {
@@ -1559,4 +1698,113 @@ internal enum UcdVerticalOrientation : byte
 
     /// <summary>Upright (U).</summary>
     Upright = 3,
+}
+
+/// <summary>The values of derived from several properties of the UCD (UCD 17.0.0) in the order of PropertyValueAliases.txt; only values that some code point has.</summary>
+internal enum UcdDecompositionType : byte
+{
+    /// <summary>Canonical (Can).</summary>
+    Canonical = 0,
+
+    /// <summary>Compat (Com).</summary>
+    Compat = 1,
+
+    /// <summary>Circle (Enc).</summary>
+    Circle = 2,
+
+    /// <summary>Final (Fin).</summary>
+    Final = 3,
+
+    /// <summary>Font (Font).</summary>
+    Font = 4,
+
+    /// <summary>Fraction (Fra).</summary>
+    Fraction = 5,
+
+    /// <summary>Initial (Init).</summary>
+    Initial = 6,
+
+    /// <summary>Isolated (Iso).</summary>
+    Isolated = 7,
+
+    /// <summary>Medial (Med).</summary>
+    Medial = 8,
+
+    /// <summary>Narrow (Nar).</summary>
+    Narrow = 9,
+
+    /// <summary>Nobreak (Nb).</summary>
+    Nobreak = 10,
+
+    /// <summary>None (None).</summary>
+    None = 11,
+
+    /// <summary>Small (Sml).</summary>
+    Small = 12,
+
+    /// <summary>Square (Sqr).</summary>
+    Square = 13,
+
+    /// <summary>Sub (Sub).</summary>
+    Sub = 14,
+
+    /// <summary>Super (Sup).</summary>
+    Super = 15,
+
+    /// <summary>Vertical (Vert).</summary>
+    Vertical = 16,
+
+    /// <summary>Wide (Wide).</summary>
+    Wide = 17,
+}
+
+/// <summary>Which case mapping of SpecialCasing.txt: the three mapping fields in the order of the file.</summary>
+internal enum UcdCaseKind : byte
+{
+    /// <summary>The lowercase mapping.</summary>
+    Lowercase = 0,
+
+    /// <summary>The titlecase mapping.</summary>
+    Titlecase = 1,
+
+    /// <summary>The uppercase mapping.</summary>
+    Uppercase = 2,
+}
+
+/// <summary>The language condition of a conditional SpecialCasing.txt entry (the language tag of the file, written with a capital).</summary>
+internal enum UcdCasingLanguage : byte
+{
+    /// <summary>No language condition.</summary>
+    Any = 0,
+
+    /// <summary>The language tag 'az'.</summary>
+    Az = 1,
+
+    /// <summary>The language tag 'lt'.</summary>
+    Lt = 2,
+
+    /// <summary>The language tag 'tr'.</summary>
+    Tr = 3,
+}
+
+/// <summary>The context condition of a conditional SpecialCasing.txt entry (the condition name of the file without underscores).</summary>
+internal enum UcdCasingContext : byte
+{
+    /// <summary>No context condition.</summary>
+    None = 0,
+
+    /// <summary>The condition After_I of the Unicode Standard, section 3.13.</summary>
+    AfterI = 1,
+
+    /// <summary>The condition After_Soft_Dotted of the Unicode Standard, section 3.13.</summary>
+    AfterSoftDotted = 2,
+
+    /// <summary>The condition Final_Sigma of the Unicode Standard, section 3.13.</summary>
+    FinalSigma = 3,
+
+    /// <summary>The condition More_Above of the Unicode Standard, section 3.13.</summary>
+    MoreAbove = 4,
+
+    /// <summary>The condition Not_Before_Dot of the Unicode Standard, section 3.13.</summary>
+    NotBeforeDot = 5,
 }

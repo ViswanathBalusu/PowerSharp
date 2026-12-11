@@ -10,4 +10,16 @@
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 
+  <!--
+    tools/UnicodeGen is a file-based app, so its parsers are compiled into this project as source files (like in
+    tests/PowerSharp.Tools.Tests): UnicodeDataTests compares every property for every code point with the parsed UCD of
+    eng/unicode (T12.07.04).
+  -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\UnicodeGen\UcdParsers.cs" Link="UnicodeGen\UcdParsers.cs" />
+    <Compile Include="..\..\tools\UnicodeGen\UcdManifest.cs" Link="UnicodeGen\UcdManifest.cs" />
+    <Compile Include="..\..\tools\UnicodeGen\TrieBuilder.cs" Link="UnicodeGen\TrieBuilder.cs" />
+    <Compile Include="..\..\tools\UnicodeGen\UnicodeTableGenerator.cs" Link="UnicodeGen\UnicodeTableGenerator.cs" />
+  </ItemGroup>
+
 </Project>

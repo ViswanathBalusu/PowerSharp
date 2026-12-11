@@ -11,10 +11,12 @@
 //   verify  Check the SHA-256 of every file and that every file of the catalog is pinned (no parsing).
 //   parse   Verify, parse every file into property maps, cross-check the maps and print counts per property.
 //           Hash verification happens on every run of parse: a mismatch is an error and nothing is parsed.
-//   generate  (T12.07.02) Parse like parse, pack the properties of chapter 12 section 6.3 into multi-stage tries
-//           (TrieBuilder.cs, UnicodeTableGenerator.cs) and write them as C# sources to
-//           src/PowerSharp.Text/Unicode/Generated/; files whose content is unchanged are not rewritten and stale *.g.cs
-//           files of that folder are removed. Fails when the tables exceed the NFR-LYT-011 budget.
+//   generate  (T12.07.02, T12.07.03, T12.07.04) Parse like parse, pack the properties of chapter 12 section 6.3 into
+//           multi-stage tries (TrieBuilder.cs, UnicodeTableGenerator.cs) and write them as C# sources: the full set to
+//           src/PowerSharp.Text/Unicode/Generated/, the core subset to src/PowerSharp.Primitives/Unicode/Generated/, and the
+//           expected values of the core sample to tests/PowerSharp.Primitives.Tests/Unicode/CoreUnicodeSample.g.cs. Files whose
+//           content is unchanged are not rewritten and stale *.g.cs files of the two folders are removed. Fails when a set
+//           exceeds its NFR-LYT-011 budget.
 //           --check writes nothing and exits 1 when the committed files differ from a regeneration (CI).
 //   help    This text.
 //
@@ -211,12 +213,19 @@ internal static class UnicodeGenTool
             return Failed;
         }
 
-        UnicodeTableSet set;
-        List<GeneratedFile> files;
+        List<UnicodeTableSet> sets;
+        List<GeneratedFile> files = [];
         try
         {
-            set = UnicodeTableGenerator.BuildTextTables(data);
-            files = UnicodeTableGenerator.Emit(set);
+            UnicodeTableSet text = UnicodeTableGenerator.BuildTextTables(data);
+            UnicodeTableSet core = UnicodeTableGenerator.BuildCoreTables(data);
+            sets = [text, core];
+            foreach (UnicodeTableSet set in sets)
+            {
+                files.AddRange(UnicodeTableGenerator.Emit(set));
+            }
+
+            files.Add(UnicodeTableGenerator.EmitCoreSample(data, core));
         }
         catch (InvalidDataException ex)
         {
@@ -224,22 +233,32 @@ internal static class UnicodeGenTool
             return Failed;
         }
 
-        foreach (string line in set.SizeReport())
+        foreach (UnicodeTableSet set in sets)
         {
-            output.WriteLine(line);
+            foreach (string line in set.SizeReport())
+            {
+                output.WriteLine(line);
+            }
+
+            if (set.SizeInBytes > set.BudgetBytes)
+            {
+                error.WriteLine(Invariant($"UnicodeGen: the tables of {set.Namespace} take {set.SizeInBytes} bytes, more than the {set.BudgetBytes} bytes NFR-LYT-011 allows"));
+                return Failed;
+            }
         }
 
-        if (set.SizeInBytes > set.BudgetBytes)
+        HashSet<string> expected = new(files.Select(f => f.RelativePath), StringComparer.OrdinalIgnoreCase);
+        List<string> stale = [];
+        foreach (UnicodeTableSet set in sets)
         {
-            error.WriteLine(Invariant($"UnicodeGen: the tables take {set.SizeInBytes} bytes, more than the {set.BudgetBytes} bytes NFR-LYT-011 allows"));
-            return Failed;
+            string outputDirectory = Path.Combine(root, set.OutputDirectory.Replace('/', Path.DirectorySeparatorChar));
+            if (Directory.Exists(outputDirectory))
+            {
+                stale.AddRange(Directory.GetFiles(outputDirectory, "*.g.cs").Where(p => !expected.Contains(Path.GetRelativePath(root, p).Replace(Path.DirectorySeparatorChar, '/'))));
+            }
         }
 
-        string outputDirectory = Path.Combine(root, set.OutputDirectory.Replace('/', Path.DirectorySeparatorChar));
-        HashSet<string> expected = new(files.Select(f => Path.GetFileName(f.RelativePath)), StringComparer.OrdinalIgnoreCase);
-        List<string> stale = Directory.Exists(outputDirectory)
-            ? [.. Directory.GetFiles(outputDirectory, "*.g.cs").Where(p => !expected.Contains(Path.GetFileName(p))).Order(StringComparer.Ordinal)]
-            : [];
+        stale.Sort(StringComparer.Ordinal);
         UTF8Encoding utf8 = new(encoderShouldEmitUTF8Identifier: false);
         int changed = 0;
         foreach (GeneratedFile file in files)

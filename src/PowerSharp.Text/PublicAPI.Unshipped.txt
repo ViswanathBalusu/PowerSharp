@@ -1,1 +1,3 @@
 #nullable enable
+PowerSharp.Text.Unicode.UnicodeData
+static PowerSharp.Text.Unicode.UnicodeData.UnicodeVersion.get -> System.Version!
