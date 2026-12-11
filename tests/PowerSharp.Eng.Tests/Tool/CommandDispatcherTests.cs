@@ -48,7 +48,6 @@ public sealed class CommandDispatcherTests
     }
 
     [TestMethod]
-    [DataRow("verify-packages", "T02.06.06")]
     [DataRow("sbom-convert", "T02.06.04")]
     [DataRow("measure", "T02.09.01")]
     public void UnimplementedCommand_SaysWhichTaskDeliversItAndExitsWithTwo(string command, string task)

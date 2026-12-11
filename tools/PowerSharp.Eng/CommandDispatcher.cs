@@ -29,7 +29,7 @@ internal sealed class CommandDispatcher
         [
             new CheckSourcesCommand(),
             new AuditDependenciesCommand(),
-            new NotImplementedCommand("verify-packages", "check the content of every .nupkg against its package layout", "T02.06.06"),
+            new VerifyPackagesCommand(),
             new LintWorkflowsCommand(),
             new SummarizeTrxCommand(),
             new NativeBuildCommand(),

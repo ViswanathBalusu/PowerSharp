@@ -56,11 +56,13 @@ public sealed class BuildPlanTests
                   dotnet run --project tools/PowerSharp.Eng -c Release -- audit-deps
             10. pack: pack the packable projects into artifacts/packages
                   dotnet pack PowerSharp.slnx -c Release --no-build -o artifacts/packages
-            11. aot-restore: restore the AOT smoke app for linux-x64
+            11. verify-packages: verify the package contents against eng/package-layouts.json (powersharp-eng verify-packages)
+                  dotnet run --project tools/PowerSharp.Eng -c Release -- verify-packages artifacts/packages
+            12. aot-restore: restore the AOT smoke app for linux-x64
                   dotnet restore tests/PowerSharp.Aot.Smoke -r linux-x64
-            12. aot-publish: publish the AOT smoke app for linux-x64
+            13. aot-publish: publish the AOT smoke app for linux-x64
                   dotnet publish tests/PowerSharp.Aot.Smoke -c Release -r linux-x64 --no-restore -o artifacts/aot/linux-x64
-            13. aot-run: run the AOT smoke app and require SMOKE DONE PASS
+            14. aot-run: run the AOT smoke app and require SMOKE DONE PASS
                   artifacts/aot/linux-x64/PowerSharp.Aot.Smoke
                   expect line: SMOKE DONE PASS
 
@@ -151,9 +153,9 @@ public sealed class BuildPlanTests
     [DataRow("layering", "restore,build,layering")]
     [DataRow("spec", "spec-validate,backlog-validate")]
     [DataRow("audit", "restore,audit-deps")]
-    [DataRow("pack", "restore,build,pack")]
+    [DataRow("pack", "restore,build,pack,verify-packages")]
     [DataRow("aot", "aot-restore,aot-publish,aot-run")]
-    [DataRow("all", "restore,format,check-sources,lint-workflows,spec-validate,backlog-validate,build,test,audit-deps,pack,aot-restore,aot-publish,aot-run")]
+    [DataRow("all", "restore,format,check-sources,lint-workflows,spec-validate,backlog-validate,build,test,audit-deps,pack,verify-packages,aot-restore,aot-publish,aot-run")]
     public void Create_SelectsTheStepsOfTheCommandInOrder(string command, string expectedIds)
     {
         var plan = BuildPlan.Create(command, Options());
@@ -197,6 +199,7 @@ public sealed class BuildPlanTests
         Assert.IsLessThan(Array.IndexOf(ids, "build"), Array.IndexOf(ids, "spec-validate"));
         Assert.IsLessThan(Array.IndexOf(ids, "test"), Array.IndexOf(ids, "build"));
         Assert.IsLessThan(Array.IndexOf(ids, "pack"), Array.IndexOf(ids, "build"));
+        Assert.IsLessThan(Array.IndexOf(ids, "verify-packages"), Array.IndexOf(ids, "pack"));
         Assert.IsLessThan(Array.IndexOf(ids, "aot-publish"), Array.IndexOf(ids, "aot-restore"));
         Assert.IsLessThan(Array.IndexOf(ids, "aot-run"), Array.IndexOf(ids, "aot-publish"));
         Assert.AreEqual("restore", ids[0]);
@@ -302,7 +305,7 @@ public sealed class BuildPlanTests
     {
         var plan = BuildPlan.Create("all", Options(configuration: "Debug"));
 
-        foreach (string id in new[] { "check-sources", "lint-workflows", "spec-validate", "backlog-validate", "build", "test", "audit-deps", "pack", "aot-publish" })
+        foreach (string id in new[] { "check-sources", "lint-workflows", "spec-validate", "backlog-validate", "build", "test", "audit-deps", "pack", "verify-packages", "aot-publish" })
         {
             BuildStep step = plan.Steps.Single(step => step.Id == id);
             int index = step.Arguments.ToList().IndexOf("-c");
@@ -327,7 +330,18 @@ public sealed class BuildPlanTests
     {
         var plan = BuildPlan.Create("pack", Options());
 
-        Assert.AreEqual("dotnet pack PowerSharp.slnx -c Release --no-build -o artifacts/packages", plan.Steps[^1].CommandLine);
+        Assert.AreEqual("dotnet pack PowerSharp.slnx -c Release --no-build -o artifacts/packages", plan.Steps.Single(static step => step.Id == "pack").CommandLine);
+    }
+
+    [TestMethod]
+    public void Pack_ThenVerifiesThePackagesItWrote()
+    {
+        var plan = BuildPlan.Create("pack", Options());
+
+        BuildStep verify = plan.Steps[^1];
+        Assert.AreEqual("verify-packages", verify.Id);
+        Assert.AreEqual("dotnet run --project tools/PowerSharp.Eng -c Release -- verify-packages artifacts/packages", verify.CommandLine);
+        Assert.AreEqual("pack", plan.Steps[^2].Id, "the verifier runs right after the pack, on the folder the pack wrote");
     }
 
     [TestMethod]

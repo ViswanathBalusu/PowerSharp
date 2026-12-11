@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "description": "Expected content of every PowerSharp package by kind (spec 02 section 7, FR-PLT-048, T02.06.06). 'powersharp-eng verify-packages <folder>' checks each .nupkg of a pack run against the layout of its kind. 'common' applies to every kind; a package file is allowed when a 'common' or kind pattern matches it, and every other file is rejected. In a pattern, {id} stands for the package ID, '*' for any characters except '/', and '**' for any characters including '/'. 'symbols' says whether the package needs a .snupkg (required), may have one (optional) or must not have one (none); 'symbolFiles' lists what the .snupkg must contain.",
+  "license": "MIT",
+  "common": {
+    "required": ["README.md", "package-icon.png", "LICENSE", "THIRD-PARTY-NOTICES.md"],
+    "allowed": ["{id}.nuspec", "_rels/.rels", "[Content_Types].xml", "package/services/metadata/core-properties/*.psmdcp", ".signature.p7s"]
+  },
+  "kinds": {
+    "library": {
+      "summary": "One assembly with its XML documentation for net10.0 (ADR-0005), and a symbol package.",
+      "symbols": "required",
+      "symbolFiles": ["lib/net10.0/{id}.pdb"],
+      "required": ["lib/net10.0/{id}.dll", "lib/net10.0/{id}.xml"],
+      "allowed": []
+    },
+    "analyzer": {
+      "summary": "A Roslyn analyzer or generator: assemblies under analyzers/dotnet/cs/ only, no lib/ assets, a development dependency (FR-PLT-046). Its debug information is embedded, so there is no symbol package.",
+      "symbols": "none",
+      "developmentDependency": true,
+      "required": ["analyzers/dotnet/cs/{id}.dll"],
+      "allowed": ["analyzers/dotnet/cs/**"]
+    },
+    "tool": {
+      "summary": "A framework-dependent .NET tool: everything under tools/net10.0/any/ with DotnetToolSettings.xml (FR-PLT-046). A symbol package is optional.",
+      "symbols": "optional",
+      "symbolFiles": [],
+      "packageType": "DotnetTool",
+      "required": ["tools/net10.0/any/DotnetToolSettings.xml"],
+      "allowed": ["tools/net10.0/any/**"]
+    },
+    "native": {
+      "summary": "The binding assembly of the native rendering core with its documentation, native assets at runtimes/<rid>/native/ and the buildTransitive targets (FR-PLT-047). The native assets and the targets arrive with the native build (milestone M3), so they are allowed and not yet required.",
+      "symbols": "required",
+      "symbolFiles": ["lib/net10.0/{id}.pdb"],
+      "required": ["lib/net10.0/{id}.dll", "lib/net10.0/{id}.xml"],
+      "allowed": ["runtimes/*/native/*", "buildTransitive/**", "THIRD-PARTY-NOTICES.txt"]
+    },
+    "meta": {
+      "summary": "A meta-package: no assemblies, only dependencies (FR-PLT-045).",
+      "symbols": "none",
+      "required": [],
+      "allowed": []
+    }
+  },
+  "packages": {
+    "PowerSharp": { "kind": "library" },
+    "PowerSharp.Primitives": { "kind": "library" },
+    "PowerSharp.Graphics": { "kind": "library" },
+    "PowerSharp.Packaging": { "kind": "library" },
+    "PowerSharp.Text": { "kind": "library" },
+    "PowerSharp.Imaging": { "kind": "library" },
+    "PowerSharp.Rendering": { "kind": "library" },
+    "PowerSharp.Rendering.Native": { "kind": "native" },
+    "PowerSharp.Export.Pdf": { "kind": "library" },
+    "PowerSharp.Export.Xps": { "kind": "library" },
+    "PowerSharp.Export.Svg": { "kind": "library" },
+    "PowerSharp.Export.Web": { "kind": "library" },
+    "PowerSharp.Import.Pdf": { "kind": "library" },
+    "PowerSharp.Import.Html": { "kind": "library" },
+    "PowerSharp.Import.Markdown": { "kind": "library" },
+    "PowerSharp.Conversion": { "kind": "library" },
+    "PowerSharp.Ai": { "kind": "library" },
+    "PowerSharp.Ai.Tokenizers": { "kind": "library" },
+    "PowerSharp.Provenance": { "kind": "library" },
+    "PowerSharp.Mcp": { "kind": "library" },
+    "PowerSharp.Agents": { "kind": "library" },
+    "PowerSharp.Agents.AgUi": { "kind": "library" },
+    "PowerSharp.Agents.A2A": { "kind": "library" },
+    "PowerSharp.Compat.AsposeSlides": { "kind": "library" },
+    "PowerSharp.Generators": { "kind": "analyzer" },
+    "PowerSharp.Migration.Analyzers": { "kind": "analyzer" },
+    "PowerSharp.Cli": { "kind": "tool", "command": "powersharp" },
+    "PowerSharp.Mcp.Tool": { "kind": "tool", "command": "powersharp-mcp" },
+    "PowerSharp.All": { "kind": "meta" }
+  },
+  "unpublished": ["PowerSharp.SpecTool"]
+}

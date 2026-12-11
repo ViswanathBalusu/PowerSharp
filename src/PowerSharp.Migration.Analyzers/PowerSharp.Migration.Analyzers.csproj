@@ -1,8 +1,24 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!--
+    Analyzer package (spec 02 section 7, FR-PLT-046, T02.06.06): the same shape as PowerSharp.Generators. The assembly is packed
+    into analyzers/dotnet/cs/ and nowhere else: it has no lib/ assets and no dependencies, because the compiler loads it and no
+    project references it. Without these settings it was packed under lib/netstandard2.0, where the compiler does not look for
+    analyzers; the package verifier (powersharp-eng verify-packages, eng/package-layouts.json) rejects that. The "analyzer"
+    project kind of Directory.Build.props sets netstandard2.0 and the extended analyzer rules (ADR-0005).
+  -->
   <PropertyGroup>
     <Description>Roslyn analyzers and code fixes for code migrating from Aspose.Slides; build-time only.</Description>
     <PackageTags>powersharp;roslyn;analyzer;code-fix;migration</PackageTags>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <!-- NU5128: the package declares no framework dependency group and has no lib/ folder, on purpose. -->
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(TargetPath)" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+  </ItemGroup>
 
 </Project>
