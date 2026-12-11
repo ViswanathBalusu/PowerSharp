@@ -141,6 +141,43 @@ public sealed class SecurityChecksTests
         Assert.IsEmpty(accepted);
     }
 
+    [TestMethod]
+    public void CheckXmlReaderSettings_DtdParseNeedsTheMarker()
+    {
+        string withoutMarker = "var s = new XmlReaderSettings { DtdProcessing = DtdProcessing.Parse, XmlResolver = null, MaxCharactersFromEntities = 1000 };";
+        string withMarker = "// PS-XML-DTD-PARSE: SVG files carry internal entities (spec 14 FR-IMG-500)\n" + withoutMarker;
+
+        IReadOnlyList<string> rejected = SourceScans.CheckXmlReaderSettings("p.cs", withoutMarker);
+        IReadOnlyList<string> accepted = SourceScans.CheckXmlReaderSettings("p.cs", withMarker);
+
+        Assert.HasCount(2, rejected);
+        Assert.IsTrue(rejected.Any(static message => message.Contains("PS-XML-DTD-PARSE:", StringComparison.Ordinal)));
+        Assert.IsEmpty(accepted);
+    }
+
+    [TestMethod]
+    public void CheckXmlReaderSettings_DtdParseWithMarkerStillNeedsTheNullResolver()
+    {
+        string text = "// PS-XML-DTD-PARSE: SVG\nvar s = new XmlReaderSettings { DtdProcessing = DtdProcessing.Parse };";
+
+        IReadOnlyList<string> violations = SourceScans.CheckXmlReaderSettings("p.cs", text);
+
+        Assert.HasCount(1, violations);
+        Assert.Contains("XmlResolver = null", violations[0]);
+    }
+
+    [TestMethod]
+    public void CheckXmlReaderSettings_DtdParseMarkerCoversOnlyItsOwnSettings()
+    {
+        string marked = "// PS-XML-DTD-PARSE: SVG\nvar s = new XmlReaderSettings { DtdProcessing = DtdProcessing.Parse, XmlResolver = null };\n";
+        string unmarked = "var other = new XmlReaderSettings { DtdProcessing = DtdProcessing.Parse, XmlResolver = null };\n";
+
+        IReadOnlyList<string> violations = SourceScans.CheckXmlReaderSettings("p.cs", marked + "int a;\nint b;\nint c;\n" + unmarked);
+
+        Assert.HasCount(2, violations);
+        Assert.IsTrue(violations.All(static message => message.StartsWith("p.cs:6:", StringComparison.Ordinal)));
+    }
+
     // ------------------------------------------------------------------ ZIP in source
 
     [TestMethod]

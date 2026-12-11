@@ -21,6 +21,9 @@ internal static partial class SourceScans
     /// <summary>The comment that accepts <c>DtdProcessing.Ignore</c> for an <c>XmlReaderSettings</c> where the owning chapter allows it (spec 06 FR-PKG-440: ODF and imported HTML).</summary>
     public const string DtdIgnoreMarker = "PS-XML-DTD-IGNORE:";
 
+    /// <summary>The comment that accepts <c>DtdProcessing.Parse</c> for an <c>XmlReaderSettings</c> where the owning chapter requires internal entities (spec 14 FR-IMG-500: SVG; the settings also need <c>XmlResolver = null</c> and an entity limit).</summary>
+    public const string DtdParseMarker = "PS-XML-DTD-PARSE:";
+
     // The statement window after "new XmlReaderSettings": its initializer or the assignments that follow, up to the next settings object.
     private const int XmlSettingsWindowLines = 30;
 
@@ -32,7 +35,11 @@ internal static partial class SourceScans
         return ZipFactoryFile().IsMatch(relativePath);
     }
 
-    /// <summary>Checks that every <c>XmlReaderSettings</c> constructed in the text prohibits DTDs and has no resolver (NFR-NFR-171).</summary>
+    /// <summary>
+    /// Checks that every <c>XmlReaderSettings</c> constructed in the text prohibits DTDs and has no resolver (NFR-NFR-171). Two exceptions
+    /// exist where the owning chapter says so, each marked by a comment in the two lines before the settings: <c>DtdProcessing.Ignore</c>
+    /// (<see cref="DtdIgnoreMarker"/>) and <c>DtdProcessing.Parse</c> (<see cref="DtdParseMarker"/>); the resolver rule has no exception.
+    /// </summary>
     /// <param name="path">The path shown in messages.</param>
     /// <param name="text">The file text.</param>
     /// <returns>The violations.</returns>
@@ -40,13 +47,9 @@ internal static partial class SourceScans
     {
         string code = CodeMasker.Mask(text);
         List<string> violations = [];
-
-        foreach (Match dtdParse in DtdProcessingParse().Matches(code))
-        {
-            violations.Add($"{path}:{CodeMasker.LineOf(text, dtdParse.Index)}: DtdProcessing.Parse enables DTD processing; XML must prohibit DTDs (NFR-NFR-171). Use DtdProcessing.Prohibit.");
-        }
-
         MatchCollection constructions = XmlReaderSettingsConstruction().Matches(code);
+        List<(int Start, int End)> parseAllowed = [];
+
         for (int i = 0; i < constructions.Count; i++)
         {
             Match construction = constructions[i];
@@ -55,9 +58,18 @@ internal static partial class SourceScans
             string window = code[construction.Index..end];
             int line = CodeMasker.LineOf(text, construction.Index);
 
+            string commentedWindow = text[StartOfLinesBefore(text, construction.Index, 2)..Math.Min(text.Length, end)];
             bool ignoresDtd = DtdProcessingIgnore().IsMatch(window);
-            bool markerPresent = text[StartOfLinesBefore(text, construction.Index, 2)..Math.Min(text.Length, end)].Contains(DtdIgnoreMarker, StringComparison.Ordinal);
-            if (!DtdProcessingProhibit().IsMatch(window) && !(ignoresDtd && markerPresent))
+            bool ignoreMarkerPresent = commentedWindow.Contains(DtdIgnoreMarker, StringComparison.Ordinal);
+            bool parsesDtd = DtdProcessingParse().IsMatch(window);
+            bool parseMarkerPresent = commentedWindow.Contains(DtdParseMarker, StringComparison.Ordinal);
+            bool parseAccepted = parsesDtd && parseMarkerPresent;
+            if (parseAccepted)
+            {
+                parseAllowed.Add((construction.Index, end));
+            }
+
+            if (!DtdProcessingProhibit().IsMatch(window) && !(ignoresDtd && ignoreMarkerPresent) && !parseAccepted)
             {
                 string hint = ignoresDtd
                     ? $" DtdProcessing.Ignore is accepted only with a '// {DtdIgnoreMarker} <reason>' comment where the owning chapter allows it."
@@ -71,9 +83,18 @@ internal static partial class SourceScans
             }
         }
 
+        foreach (Match dtdParse in DtdProcessingParse().Matches(code))
+        {
+            if (parseAllowed.Any(range => dtdParse.Index >= range.Start && dtdParse.Index < range.End))
+            {
+                continue;
+            }
+
+            violations.Add($"{path}:{CodeMasker.LineOf(text, dtdParse.Index)}: DtdProcessing.Parse enables DTD processing; XML must prohibit DTDs (NFR-NFR-171). Use DtdProcessing.Prohibit, or mark settings that the owning chapter allows to parse with '// {DtdParseMarker} <reason>'.");
+        }
+
         return violations;
     }
-
     /// <summary>
     /// Checks that <c>ZipArchive</c>, <c>ZipFile</c> and their extension methods are used only in the limited ZIP factory (NFR-NFR-172). A file that
     /// is the factory (<see cref="IsZipFactory"/>) is exempt.

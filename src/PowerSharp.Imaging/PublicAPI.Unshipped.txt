@@ -265,3 +265,18 @@ static PowerSharp.Imaging.Processing.ImageGeometry.Rotate270(PowerSharp.Imaging.
 static PowerSharp.Imaging.Processing.ImageGeometry.Rotate90(PowerSharp.Imaging.RasterImage! source) -> PowerSharp.Imaging.RasterImage!
 ~override PowerSharp.Imaging.PixelRect.Equals(object obj) -> bool
 ~override PowerSharp.Imaging.PixelRect.ToString() -> string
+PowerSharp.Imaging.Svg.SvgDocument
+PowerSharp.Imaging.Svg.SvgLoadOptions
+PowerSharp.Imaging.Svg.SvgLoadOptions.<Clone>$() -> PowerSharp.Imaging.Svg.SvgLoadOptions!
+PowerSharp.Imaging.Svg.SvgLoadOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink?
+PowerSharp.Imaging.Svg.SvgLoadOptions.Diagnostics.init -> void
+PowerSharp.Imaging.Svg.SvgLoadOptions.Equals(PowerSharp.Imaging.Svg.SvgLoadOptions? other) -> bool
+PowerSharp.Imaging.Svg.SvgLoadOptions.Limits.get -> PowerSharp.Imaging.ImageLimits!
+PowerSharp.Imaging.Svg.SvgLoadOptions.Limits.init -> void
+PowerSharp.Imaging.Svg.SvgLoadOptions.SvgLoadOptions() -> void
+override PowerSharp.Imaging.Svg.SvgLoadOptions.Equals(object? obj) -> bool
+override PowerSharp.Imaging.Svg.SvgLoadOptions.GetHashCode() -> int
+override PowerSharp.Imaging.Svg.SvgLoadOptions.ToString() -> string!
+static PowerSharp.Imaging.Svg.SvgDocument.Load(System.ReadOnlySpan<byte> data, PowerSharp.Imaging.Svg.SvgLoadOptions! options, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Imaging.Svg.SvgDocument!
+static PowerSharp.Imaging.Svg.SvgLoadOptions.operator !=(PowerSharp.Imaging.Svg.SvgLoadOptions? left, PowerSharp.Imaging.Svg.SvgLoadOptions? right) -> bool
+static PowerSharp.Imaging.Svg.SvgLoadOptions.operator ==(PowerSharp.Imaging.Svg.SvgLoadOptions? left, PowerSharp.Imaging.Svg.SvgLoadOptions? right) -> bool

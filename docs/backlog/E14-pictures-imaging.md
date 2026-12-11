@@ -485,7 +485,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.06.01 — Secure loading, SVGZ and the element tree
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-500..501, FR-IMG-523, FR-IMG-525
