@@ -1073,7 +1073,7 @@
 
 #### T39.16.02 — Function-call loop simulation
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T39.16.01
 - Spec: TR-AIS-005
@@ -1083,7 +1083,7 @@
 
 #### T39.16.03 — ScriptedEmbeddingGenerator
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T39.16.01
 - Spec: TR-AIS-005
@@ -1093,7 +1093,7 @@
 
 #### T39.16.04 — Recording and replay format
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T39.16.01
 - Spec: TR-AIS-005, TR-AIS-001
