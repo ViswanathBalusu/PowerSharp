@@ -8,7 +8,7 @@ using PowerSharp.Primitives.Imaging;
 namespace PowerSharp.Primitives.Tests;
 
 /// <summary>Builds tiny synthetic image headers in code, so the tests need no binary fixture files.</summary>
-internal static class ImageFixtures
+internal static partial class ImageFixtures
 {
     internal const string SvgText = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"10\" height=\"10\"/></svg>";
 

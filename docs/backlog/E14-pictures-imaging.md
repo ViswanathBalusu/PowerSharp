@@ -588,7 +588,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.07.02 — Raster header readers
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T14.07.01
 - Spec: FR-IMG-171..172
@@ -598,7 +598,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.07.03 — Vector header readers
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T14.07.01
 - Spec: FR-IMG-171, FR-IMG-173..174

@@ -3,14 +3,19 @@
 using System;
 using System.Buffers;
 using System.Buffers.Binary;
+using System.Diagnostics.CodeAnalysis;
+using System.IO;
+using PowerSharp.Primitives.Imaging.Sniffers;
 
 namespace PowerSharp.Primitives.Imaging;
 
 /// <summary>
-/// Identifies encoded images from their leading bytes, without decoding (spec 14 section 6.6, FR-IMG-170).
+/// Identifies encoded images from their leading bytes and reads their size, resolution and other header facts, without
+/// decoding (spec 14 section 6.6, FR-IMG-170 to FR-IMG-176).
 /// </summary>
 /// <remarks>
-/// The methods never throw for malformed, truncated or hostile input and do not allocate for span input.
+/// The methods never throw for malformed, truncated or hostile input (they return <see langword="false"/> or
+/// <see cref="ImageFormat.Unknown"/>) and, for span input, allocate only the returned <see cref="ImageInfo"/>.
 /// </remarks>
 public static class ImageSniffer
 {
@@ -72,6 +77,85 @@ public static class ImageSniffer
         return SvgRootScanner.TryFindRoot(head, out _, out _) ? ImageFormat.Svg : ImageFormat.Unknown;
     }
 
+    /// <summary>
+    /// Identifies an image held in memory and reads what its header states: pixel size, resolution, bit depth, colour
+    /// type, alpha, frames, interlacing, orientation, ICC profile, HDR and vector size (FR-IMG-171).
+    /// </summary>
+    /// <param name="data">The encoded image, or its first bytes; only the leading bytes that the format needs are read.</param>
+    /// <param name="info">The header facts when the call returns <see langword="true"/>.</param>
+    /// <returns>
+    /// <see langword="true"/> when the format is recognized and its header is readable enough to name a size (a standard
+    /// WMF without a window extent and a JPEG XR without a size tag excepted: see <see cref="ImageInfo"/>);
+    /// <see langword="false"/> for unknown formats and for truncated or malformed headers.
+    /// </returns>
+    public static bool TryIdentify(ReadOnlySpan<byte> data, [NotNullWhen(true)] out ImageInfo? info)
+    {
+        return TryIdentifyWithOptions(data, out info, null);
+    }
+
+    // The span path with explicit limits; public callers pass limits through the stream overload.
+    internal static bool TryIdentifyWithOptions(ReadOnlySpan<byte> data, [NotNullWhen(true)] out ImageInfo? info, SniffOptions? options)
+    {
+        SniffOptions limits = options ?? SniffOptions.Default;
+        SniffReader reader = new(data, limits.MaxScanBytes);
+        return Identify(ref reader, DetectFormat(data), limits, out info);
+    }
+
+    /// <summary>
+    /// Identifies an image in a stream with bounded reads (FR-IMG-172): the first 64 bytes (64 KiB for SVG and unknown
+    /// leads), then only the bytes the format's header needs, at most 64 KiB in total. JPEG segment bodies are skipped by
+    /// seeking when the stream can seek, else read and dropped, up to <see cref="SniffOptions.MaxScanBytes"/>.
+    /// </summary>
+    /// <param name="data">The stream, positioned at the first byte of the image.</param>
+    /// <param name="info">The header facts when the call returns <see langword="true"/>.</param>
+    /// <param name="options">The limits; <see langword="null"/> for <see cref="SniffOptions.Default"/>.</param>
+    /// <returns><see langword="true"/> when the format is recognized and its header is readable.</returns>
+    /// <remarks>
+    /// A stream that can seek is left at the position it had on entry. A stream that cannot seek has consumed the bytes
+    /// that were read; it also cannot reach header fields behind more than 64 KiB of skipped data (a TIFF directory at the
+    /// end of the file), for which the call returns <see langword="false"/> or a partial result.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="data"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="data"/> cannot be read.</exception>
+    public static bool TryIdentify(Stream data, [NotNullWhen(true)] out ImageInfo? info, SniffOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        if (!data.CanRead)
+        {
+            throw new ArgumentException("The stream cannot be read.", nameof(data));
+        }
+
+        SniffOptions limits = options ?? SniffOptions.Default;
+        bool seekable = data.CanSeek;
+        long origin = seekable ? data.Position : 0;
+        byte[] buffer = ArrayPool<byte>.Shared.Rent(SniffReader.WindowCapacity);
+        try
+        {
+            SniffReader reader = new(data, buffer, origin, seekable, limits.MaxScanBytes, SniffReader.DefaultBudget);
+            ImageFormat format = DetectFormat(reader.ReadAvailable(0, SignatureBytes));
+            if (format == ImageFormat.Unknown)
+            {
+                // SVG, SVGZ and the PICT variants need more than the first 64 bytes.
+                format = DetectFormat(reader.ReadAvailable(0, SvgRootScanner.MaxBytes));
+            }
+
+            if (format == ImageFormat.Jpeg)
+            {
+                reader.SetBudget(limits.MaxScanBytes);
+            }
+
+            return Identify(ref reader, format, limits, out info);
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
+            if (seekable && data.CanSeek)
+            {
+                data.Position = origin;
+            }
+        }
+    }
+
     /// <summary>Gets the media type of an image format (FR-IMG-175).</summary>
     /// <param name="format">The format.</param>
     /// <returns>For example <c>image/png</c>; <c>application/octet-stream</c> for <see cref="ImageFormat.Unknown"/> and values outside the enum.</returns>
@@ -86,6 +170,74 @@ public static class ImageSniffer
     public static string GetFileExtension(ImageFormat format)
     {
         return ImageContentTypes.GetFileExtension(format);
+    }
+
+    // Hands the reader to the header reader of the format. Each reader returns false for a malformed header and never throws.
+    private static bool Identify(ref SniffReader reader, ImageFormat format, SniffOptions options, [NotNullWhen(true)] out ImageInfo? info)
+    {
+        info = null;
+        SniffedImage image = new(format);
+        bool read;
+        switch (format)
+        {
+            case ImageFormat.Png:
+                read = PngSniffer.TryRead(ref reader, options, ref image);
+                break;
+            case ImageFormat.Jpeg:
+                read = JpegSniffer.TryRead(ref reader, options, ref image);
+                break;
+            case ImageFormat.Gif:
+                read = GifSniffer.TryRead(ref reader, options, ref image);
+                break;
+            case ImageFormat.Bmp:
+                read = BmpSniffer.TryRead(ref reader, ref image);
+                break;
+            case ImageFormat.Tiff:
+                // The first directory of a TIFF often follows the image data, so offsets are not bounded.
+                reader.PositionLimit = long.MaxValue;
+                read = TiffSniffer.TryRead(ref reader, options, ref image);
+                break;
+            case ImageFormat.Icon:
+            case ImageFormat.Cursor:
+                read = IconSniffer.TryRead(ref reader, options, format == ImageFormat.Cursor, ref image);
+                break;
+            case ImageFormat.Emf:
+                read = EmfSniffer.TryRead(ref reader, ref image);
+                break;
+            case ImageFormat.Wmf:
+                read = WmfSniffer.TryRead(ref reader, ref image);
+                break;
+            case ImageFormat.Svg:
+                read = SvgSniffer.TryRead(ref reader, ref image);
+                break;
+            case ImageFormat.WebP:
+                read = WebPSniffer.TryRead(ref reader, options, ref image);
+                break;
+            case ImageFormat.Avif:
+            case ImageFormat.Heic:
+                read = IsoBmffSniffer.TryRead(ref reader, ref image);
+                break;
+            case ImageFormat.JpegXl:
+                read = JpegXlSniffer.TryRead(ref reader, ref image);
+                break;
+            case ImageFormat.JpegXr:
+                read = JpegXrSniffer.TryRead(ref reader, options, ref image);
+                break;
+            case ImageFormat.Pict:
+                read = PictSniffer.TryRead(ref reader, ref image);
+                break;
+            default:
+                read = false;
+                break;
+        }
+
+        if (!read)
+        {
+            return false;
+        }
+
+        info = image.ToImageInfo(options);
+        return true;
     }
 
     private static ImageFormat DetectBinary(ReadOnlySpan<byte> head)

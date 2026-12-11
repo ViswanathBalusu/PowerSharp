@@ -761,6 +761,28 @@ PowerSharp.Primitives.Geometry.SizeF.ToVector2() -> System.Numerics.Vector2
 PowerSharp.Primitives.Geometry.SizeF.Width.get -> float
 PowerSharp.Primitives.Geometry.SizeF.Width.init -> void
 PowerSharp.Primitives.Geometry.Tolerance
+PowerSharp.Primitives.Imaging.ExifOrientation
+PowerSharp.Primitives.Imaging.ExifOrientation.FlipHorizontal = 2 -> PowerSharp.Primitives.Imaging.ExifOrientation
+PowerSharp.Primitives.Imaging.ExifOrientation.FlipVertical = 4 -> PowerSharp.Primitives.Imaging.ExifOrientation
+PowerSharp.Primitives.Imaging.ExifOrientation.Normal = 1 -> PowerSharp.Primitives.Imaging.ExifOrientation
+PowerSharp.Primitives.Imaging.ExifOrientation.Rotate180 = 3 -> PowerSharp.Primitives.Imaging.ExifOrientation
+PowerSharp.Primitives.Imaging.ExifOrientation.Rotate270 = 8 -> PowerSharp.Primitives.Imaging.ExifOrientation
+PowerSharp.Primitives.Imaging.ExifOrientation.Rotate90 = 6 -> PowerSharp.Primitives.Imaging.ExifOrientation
+PowerSharp.Primitives.Imaging.ExifOrientation.Transpose = 5 -> PowerSharp.Primitives.Imaging.ExifOrientation
+PowerSharp.Primitives.Imaging.ExifOrientation.Transverse = 7 -> PowerSharp.Primitives.Imaging.ExifOrientation
+PowerSharp.Primitives.Imaging.ExifOrientation.Unspecified = 0 -> PowerSharp.Primitives.Imaging.ExifOrientation
+PowerSharp.Primitives.Imaging.ImageColorType
+PowerSharp.Primitives.Imaging.ImageColorType.Bilevel = 10 -> PowerSharp.Primitives.Imaging.ImageColorType
+PowerSharp.Primitives.Imaging.ImageColorType.Cmyk = 6 -> PowerSharp.Primitives.Imaging.ImageColorType
+PowerSharp.Primitives.Imaging.ImageColorType.Gray = 1 -> PowerSharp.Primitives.Imaging.ImageColorType
+PowerSharp.Primitives.Imaging.ImageColorType.GrayAlpha = 2 -> PowerSharp.Primitives.Imaging.ImageColorType
+PowerSharp.Primitives.Imaging.ImageColorType.Lab = 9 -> PowerSharp.Primitives.Imaging.ImageColorType
+PowerSharp.Primitives.Imaging.ImageColorType.Palette = 5 -> PowerSharp.Primitives.Imaging.ImageColorType
+PowerSharp.Primitives.Imaging.ImageColorType.Rgb = 3 -> PowerSharp.Primitives.Imaging.ImageColorType
+PowerSharp.Primitives.Imaging.ImageColorType.Rgba = 4 -> PowerSharp.Primitives.Imaging.ImageColorType
+PowerSharp.Primitives.Imaging.ImageColorType.Unknown = 0 -> PowerSharp.Primitives.Imaging.ImageColorType
+PowerSharp.Primitives.Imaging.ImageColorType.YCbCr = 8 -> PowerSharp.Primitives.Imaging.ImageColorType
+PowerSharp.Primitives.Imaging.ImageColorType.Ycck = 7 -> PowerSharp.Primitives.Imaging.ImageColorType
 PowerSharp.Primitives.Imaging.ImageFormat
 PowerSharp.Primitives.Imaging.ImageFormat.Avif = 13 -> PowerSharp.Primitives.Imaging.ImageFormat
 PowerSharp.Primitives.Imaging.ImageFormat.Bmp = 4 -> PowerSharp.Primitives.Imaging.ImageFormat
@@ -780,7 +802,56 @@ PowerSharp.Primitives.Imaging.ImageFormat.Tiff = 6 -> PowerSharp.Primitives.Imag
 PowerSharp.Primitives.Imaging.ImageFormat.Unknown = 0 -> PowerSharp.Primitives.Imaging.ImageFormat
 PowerSharp.Primitives.Imaging.ImageFormat.WebP = 12 -> PowerSharp.Primitives.Imaging.ImageFormat
 PowerSharp.Primitives.Imaging.ImageFormat.Wmf = 10 -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageInfo
+PowerSharp.Primitives.Imaging.ImageInfo.<Clone>$() -> PowerSharp.Primitives.Imaging.ImageInfo!
+PowerSharp.Primitives.Imaging.ImageInfo.BitsPerSample.get -> int
+PowerSharp.Primitives.Imaging.ImageInfo.BitsPerSample.init -> void
+PowerSharp.Primitives.Imaging.ImageInfo.ColorType.get -> PowerSharp.Primitives.Imaging.ImageColorType
+PowerSharp.Primitives.Imaging.ImageInfo.ColorType.init -> void
+PowerSharp.Primitives.Imaging.ImageInfo.Deconstruct(out PowerSharp.Primitives.Imaging.ImageFormat Format, out int PixelWidth, out int PixelHeight, out double DpiX, out double DpiY, out int BitsPerSample, out int SamplesPerPixel, out PowerSharp.Primitives.Imaging.ImageColorType ColorType, out bool? HasAlpha, out int FrameCount, out bool IsAnimated, out bool IsInterlacedOrProgressive, out PowerSharp.Primitives.Imaging.ExifOrientation Orientation, out bool HasIccProfile, out bool IsHdr, out PowerSharp.Primitives.Geometry.SizeF? VectorSizePoints) -> void
+PowerSharp.Primitives.Imaging.ImageInfo.DpiX.get -> double
+PowerSharp.Primitives.Imaging.ImageInfo.DpiX.init -> void
+PowerSharp.Primitives.Imaging.ImageInfo.DpiY.get -> double
+PowerSharp.Primitives.Imaging.ImageInfo.DpiY.init -> void
+PowerSharp.Primitives.Imaging.ImageInfo.Equals(PowerSharp.Primitives.Imaging.ImageInfo? other) -> bool
+PowerSharp.Primitives.Imaging.ImageInfo.Format.get -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Primitives.Imaging.ImageInfo.Format.init -> void
+PowerSharp.Primitives.Imaging.ImageInfo.FrameCount.get -> int
+PowerSharp.Primitives.Imaging.ImageInfo.FrameCount.init -> void
+PowerSharp.Primitives.Imaging.ImageInfo.HasAlpha.get -> bool?
+PowerSharp.Primitives.Imaging.ImageInfo.HasAlpha.init -> void
+PowerSharp.Primitives.Imaging.ImageInfo.HasIccProfile.get -> bool
+PowerSharp.Primitives.Imaging.ImageInfo.HasIccProfile.init -> void
+PowerSharp.Primitives.Imaging.ImageInfo.ImageInfo(PowerSharp.Primitives.Imaging.ImageFormat Format, int PixelWidth, int PixelHeight, double DpiX, double DpiY, int BitsPerSample, int SamplesPerPixel, PowerSharp.Primitives.Imaging.ImageColorType ColorType, bool? HasAlpha, int FrameCount, bool IsAnimated, bool IsInterlacedOrProgressive, PowerSharp.Primitives.Imaging.ExifOrientation Orientation, bool HasIccProfile, bool IsHdr, PowerSharp.Primitives.Geometry.SizeF? VectorSizePoints) -> void
+PowerSharp.Primitives.Imaging.ImageInfo.IsAnimated.get -> bool
+PowerSharp.Primitives.Imaging.ImageInfo.IsAnimated.init -> void
+PowerSharp.Primitives.Imaging.ImageInfo.IsHdr.get -> bool
+PowerSharp.Primitives.Imaging.ImageInfo.IsHdr.init -> void
+PowerSharp.Primitives.Imaging.ImageInfo.IsInterlacedOrProgressive.get -> bool
+PowerSharp.Primitives.Imaging.ImageInfo.IsInterlacedOrProgressive.init -> void
+PowerSharp.Primitives.Imaging.ImageInfo.Orientation.get -> PowerSharp.Primitives.Imaging.ExifOrientation
+PowerSharp.Primitives.Imaging.ImageInfo.Orientation.init -> void
+PowerSharp.Primitives.Imaging.ImageInfo.PixelHeight.get -> int
+PowerSharp.Primitives.Imaging.ImageInfo.PixelHeight.init -> void
+PowerSharp.Primitives.Imaging.ImageInfo.PixelWidth.get -> int
+PowerSharp.Primitives.Imaging.ImageInfo.PixelWidth.init -> void
+PowerSharp.Primitives.Imaging.ImageInfo.SamplesPerPixel.get -> int
+PowerSharp.Primitives.Imaging.ImageInfo.SamplesPerPixel.init -> void
+PowerSharp.Primitives.Imaging.ImageInfo.VectorSizePoints.get -> PowerSharp.Primitives.Geometry.SizeF?
+PowerSharp.Primitives.Imaging.ImageInfo.VectorSizePoints.init -> void
 PowerSharp.Primitives.Imaging.ImageSniffer
+PowerSharp.Primitives.Imaging.SniffOptions
+PowerSharp.Primitives.Imaging.SniffOptions.<Clone>$() -> PowerSharp.Primitives.Imaging.SniffOptions!
+PowerSharp.Primitives.Imaging.SniffOptions.Equals(PowerSharp.Primitives.Imaging.SniffOptions? other) -> bool
+PowerSharp.Primitives.Imaging.SniffOptions.MaxFrames.get -> int
+PowerSharp.Primitives.Imaging.SniffOptions.MaxFrames.init -> void
+PowerSharp.Primitives.Imaging.SniffOptions.MaxIfdEntries.get -> int
+PowerSharp.Primitives.Imaging.SniffOptions.MaxIfdEntries.init -> void
+PowerSharp.Primitives.Imaging.SniffOptions.MaxScanBytes.get -> long
+PowerSharp.Primitives.Imaging.SniffOptions.MaxScanBytes.init -> void
+PowerSharp.Primitives.Imaging.SniffOptions.MaxTiffPages.get -> int
+PowerSharp.Primitives.Imaging.SniffOptions.MaxTiffPages.init -> void
+PowerSharp.Primitives.Imaging.SniffOptions.SniffOptions() -> void
 PowerSharp.Primitives.Length
 PowerSharp.Primitives.Length.Abs() -> PowerSharp.Primitives.Length
 PowerSharp.Primitives.Length.Clamp(PowerSharp.Primitives.Length min, PowerSharp.Primitives.Length max) -> PowerSharp.Primitives.Length
@@ -1267,6 +1338,12 @@ override PowerSharp.Primitives.Geometry.Size2D.GetHashCode() -> int
 override PowerSharp.Primitives.Geometry.Size2D.ToString() -> string!
 override PowerSharp.Primitives.Geometry.SizeF.GetHashCode() -> int
 override PowerSharp.Primitives.Geometry.SizeF.ToString() -> string!
+override PowerSharp.Primitives.Imaging.ImageInfo.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Imaging.ImageInfo.GetHashCode() -> int
+override PowerSharp.Primitives.Imaging.ImageInfo.ToString() -> string!
+override PowerSharp.Primitives.Imaging.SniffOptions.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Imaging.SniffOptions.GetHashCode() -> int
+override PowerSharp.Primitives.Imaging.SniffOptions.ToString() -> string!
 override PowerSharp.Primitives.Length.GetHashCode() -> int
 override PowerSharp.Primitives.Length.ToString() -> string!
 override PowerSharp.Primitives.OptionsBase.Equals(object? obj) -> bool
@@ -1501,9 +1578,16 @@ static PowerSharp.Primitives.Geometry.Tolerance.UlpDistance(double a, double b) 
 static PowerSharp.Primitives.Geometry.Tolerance.UlpDistance(float a, float b) -> uint
 static PowerSharp.Primitives.Geometry.Tolerance.WithinUlps(double a, double b, int ulps) -> bool
 static PowerSharp.Primitives.Geometry.Tolerance.WithinUlps(float a, float b, int ulps) -> bool
+static PowerSharp.Primitives.Imaging.ImageInfo.operator !=(PowerSharp.Primitives.Imaging.ImageInfo? left, PowerSharp.Primitives.Imaging.ImageInfo? right) -> bool
+static PowerSharp.Primitives.Imaging.ImageInfo.operator ==(PowerSharp.Primitives.Imaging.ImageInfo? left, PowerSharp.Primitives.Imaging.ImageInfo? right) -> bool
 static PowerSharp.Primitives.Imaging.ImageSniffer.DetectFormat(System.ReadOnlySpan<byte> head) -> PowerSharp.Primitives.Imaging.ImageFormat
 static PowerSharp.Primitives.Imaging.ImageSniffer.GetContentType(PowerSharp.Primitives.Imaging.ImageFormat format) -> string!
 static PowerSharp.Primitives.Imaging.ImageSniffer.GetFileExtension(PowerSharp.Primitives.Imaging.ImageFormat format) -> string!
+static PowerSharp.Primitives.Imaging.ImageSniffer.TryIdentify(System.IO.Stream! data, out PowerSharp.Primitives.Imaging.ImageInfo? info, PowerSharp.Primitives.Imaging.SniffOptions? options = null) -> bool
+static PowerSharp.Primitives.Imaging.ImageSniffer.TryIdentify(System.ReadOnlySpan<byte> data, out PowerSharp.Primitives.Imaging.ImageInfo? info) -> bool
+static PowerSharp.Primitives.Imaging.SniffOptions.Default.get -> PowerSharp.Primitives.Imaging.SniffOptions!
+static PowerSharp.Primitives.Imaging.SniffOptions.operator !=(PowerSharp.Primitives.Imaging.SniffOptions? left, PowerSharp.Primitives.Imaging.SniffOptions? right) -> bool
+static PowerSharp.Primitives.Imaging.SniffOptions.operator ==(PowerSharp.Primitives.Imaging.SniffOptions? left, PowerSharp.Primitives.Imaging.SniffOptions? right) -> bool
 static PowerSharp.Primitives.Length.From(double value, PowerSharp.Primitives.LengthUnit unit, double dpi = 96) -> PowerSharp.Primitives.Length
 static PowerSharp.Primitives.Length.FromCentimeters(double centimeters) -> PowerSharp.Primitives.Length
 static PowerSharp.Primitives.Length.FromCentipoints(long centipoints) -> PowerSharp.Primitives.Length
