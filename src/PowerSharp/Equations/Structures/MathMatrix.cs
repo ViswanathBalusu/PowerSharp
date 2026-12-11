@@ -27,7 +27,7 @@ namespace PowerSharp.Equations;
 public sealed class MathMatrix : MathNode
 {
     /// <summary>The most cells a matrix has, the default of <c>Math.MaxMatrixCells</c> (spec 19 section 8.2).</summary>
-    internal const int MaximumCells = 10_000;
+    internal const int MaximumCells = MathLimits.MaxMatrixCells;
 
     /// <summary>The base justification of an <c>m:m</c> without <c>m:baseJc</c> (SR-MTH-030).</summary>
     internal const MathVerticalAlignment DefaultBaseJustification = MathVerticalAlignment.Center;
@@ -321,6 +321,12 @@ public sealed class MathMatrix : MathNode
             _columnAlignments[column] = slot;
             OnChanged(ChangeKind.Property);
         }
+    }
+
+    /// <inheritdoc/>
+    internal override void CollectArguments(List<MathArgument> arguments)
+    {
+        arguments.AddRange(_cells);
     }
 
     /// <summary>Creates a detached deep copy: the declared values, every cell, the column alignments, the control properties and the preserved content (FR-MTH-009).</summary>

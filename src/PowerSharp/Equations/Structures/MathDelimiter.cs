@@ -166,6 +166,12 @@ public sealed class MathDelimiter : MathNode
         _ = _arguments.DetachAt(index);
     }
 
+    /// <inheritdoc/>
+    internal override void CollectArguments(List<MathArgument> arguments)
+    {
+        arguments.AddRange(_arguments);
+    }
+
     /// <summary>Creates a detached deep copy: the declared values, every argument, the control properties and the preserved content (FR-MTH-009).</summary>
     /// <returns>The copy, which has no owner.</returns>
     public override MathDelimiter Clone()

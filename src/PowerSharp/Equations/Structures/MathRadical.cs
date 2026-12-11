@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Generic;
+
 namespace PowerSharp.Equations;
 
 /// <summary>
@@ -39,6 +41,13 @@ public sealed class MathRadical : MathNode
 
     /// <summary>Gets the radicand (<c>m:e</c>).</summary>
     public MathArgument Base { get; }
+
+    /// <inheritdoc/>
+    internal override void CollectArguments(List<MathArgument> arguments)
+    {
+        arguments.Add(Degree);
+        arguments.Add(Base);
+    }
 
     /// <summary>Creates a detached deep copy: the declared values, both arguments, the control properties and the preserved content (FR-MTH-009).</summary>
     /// <returns>The copy, which has no owner.</returns>

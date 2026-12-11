@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 
 namespace PowerSharp.Equations;
 
@@ -47,6 +48,12 @@ public sealed class MathBar : MathNode
 
     /// <summary>Gets the attribute value of <see cref="Position"/> for writers: the raw token of an unknown value, or <see langword="null"/> when none is declared.</summary>
     internal string? PositionToken => MathProperties.ToToken(MathTokens.VerticalPositions, _position);
+
+    /// <inheritdoc/>
+    internal override void CollectArguments(List<MathArgument> arguments)
+    {
+        arguments.Add(Base);
+    }
 
     /// <summary>Creates a detached deep copy: the declared values, the base, the control properties and the preserved content (FR-MTH-009).</summary>
     /// <returns>The copy, which has no owner.</returns>

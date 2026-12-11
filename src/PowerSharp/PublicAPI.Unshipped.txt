@@ -4977,3 +4977,8 @@ PowerSharp.Animation.BehaviorList.GetEnumerator() -> System.Collections.Generic.
 PowerSharp.Animation.BehaviorList.this[int index].get -> PowerSharp.Animation.BehaviorNode!
 PowerSharp.Animation.BehaviorNode.GetEffectiveTarget() -> PowerSharp.Animation.AnimationTarget?
 PowerSharp.Animation.CommonTimeNode.Behaviors.get -> PowerSharp.Animation.BehaviorList!
+PowerSharp.Equations.MathArgument.EffectiveArgumentSize.get -> int
+PowerSharp.Equations.MathParagraph.EffectiveJustification.get -> PowerSharp.Equations.MathJustification
+PowerSharp.Equations.PreservedMathNode
+PowerSharp.Equations.PreservedMathNode.Payload.get -> PowerSharp.PreservedPayload!
+override PowerSharp.Equations.PreservedMathNode.Clone() -> PowerSharp.Equations.PreservedMathNode!

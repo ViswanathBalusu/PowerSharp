@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Generic;
+
 namespace PowerSharp.Equations;
 
 /// <summary>
@@ -26,6 +28,13 @@ public sealed class MathFunction : MathNode
 
     /// <summary>Gets the argument the function is applied to (<c>m:e</c>).</summary>
     public MathArgument Base { get; }
+
+    /// <inheritdoc/>
+    internal override void CollectArguments(List<MathArgument> arguments)
+    {
+        arguments.Add(Name);
+        arguments.Add(Base);
+    }
 
     /// <summary>Creates a detached deep copy: both arguments, the control properties and the preserved content (FR-MTH-009).</summary>
     /// <returns>The copy, which has no owner.</returns>

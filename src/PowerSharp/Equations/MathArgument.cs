@@ -63,6 +63,9 @@ public sealed class MathArgument : ModelNode
         }
     }
 
+    /// <summary>Gets <see cref="ArgumentSize"/> when declared, otherwise the default 0: the argument has the size of its context.</summary>
+    public int EffectiveArgumentSize => _argumentSize ?? MathDefaults.ArgumentSize;
+
     /// <summary>
     /// Gets the control properties of the argument (the trailing <c>m:ctrlPr</c>, SR-MTH-037): the DrawingML character formatting of
     /// the argument's end mark (FR-MTH-006). They are created, declaring nothing, the first time they are read.

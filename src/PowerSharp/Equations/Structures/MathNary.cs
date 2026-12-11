@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 
 namespace PowerSharp.Equations;
 
@@ -135,6 +136,14 @@ public sealed class MathNary : MathNode
         char c = operatorCharacter[0];
         bool integral = (c >= '\u222B' && c <= '\u2233') || (c >= '\u2A0B' && c <= '\u2A1C');
         return integral ? MathLimitLocation.SubSuperscript : MathLimitLocation.UnderOver;
+    }
+
+    /// <inheritdoc/>
+    internal override void CollectArguments(List<MathArgument> arguments)
+    {
+        arguments.Add(Subscript);
+        arguments.Add(Superscript);
+        arguments.Add(Base);
     }
 
     /// <summary>Creates a detached deep copy: the declared values, the three arguments, the control properties and the preserved content (FR-MTH-009).</summary>

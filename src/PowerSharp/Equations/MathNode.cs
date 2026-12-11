@@ -73,6 +73,13 @@ public abstract class MathNode : ModelNode
     /// <returns>The copy.</returns>
     public abstract MathNode Clone();
 
+    /// <summary>
+    /// Adds the arguments that the node owns, in document order, to <paramref name="arguments"/>: none for a run and a preserved node.
+    /// The walks of the model that must not recurse (the nesting check of FR-MTH-008) use it to visit a subtree with an explicit stack.
+    /// </summary>
+    /// <param name="arguments">The list that receives the arguments; it is not cleared.</param>
+    internal abstract void CollectArguments(List<MathArgument> arguments);
+
     /// <summary>Marks the text body that holds the node layout-dirty before a change is recorded (FR-MTH-010).</summary>
     internal override void BeforeChangeRecorded()
     {
@@ -120,7 +127,10 @@ internal sealed class MathNodeList : ModelCollection<MathNode>
     /// <summary>Appends a detached node.</summary>
     /// <param name="node">The node.</param>
     /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
-    /// <exception cref="InvalidOperationException">The node has an owner (the message names it) or contains the owner of the list.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The node has an owner (the message names it), contains the owner of the list, or would nest the equation deeper than
+    /// <c>Math.MaxNestingDepth</c> (FR-MTH-008).
+    /// </exception>
     internal void Add(MathNode node)
     {
         Insert(Count, node);
@@ -131,13 +141,17 @@ internal sealed class MathNodeList : ModelCollection<MathNode>
     /// <param name="node">The node.</param>
     /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or greater than the number of nodes.</exception>
-    /// <exception cref="InvalidOperationException">The node has an owner (the message names it) or contains the owner of the list.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The node has an owner (the message names it), contains the owner of the list, or would nest the equation deeper than
+    /// <c>Math.MaxNestingDepth</c> (FR-MTH-008).
+    /// </exception>
     internal void Insert(int index, MathNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
         node.ThrowIfCannotAttachTo(_owner);
+        MathNesting.ThrowIfTooDeep(_owner, node);
         TextBody.MarkLayoutDirty(_owner);
         AttachAt(index, node);
     }
@@ -179,13 +193,17 @@ internal sealed class MathNodeList : ModelCollection<MathNode>
         }
 
         // A zone never lies inside the nodes of another zone, so the detached nodes cannot contain this list's owner.
+        MathNesting.ThrowIfTooDeep(_owner, source);
         var nodes = new List<MathNode>(source);
         source.DetachAll();
         TextBody.MarkLayoutDirty(_owner);
         AttachRangeAt(Count, nodes);
     }
 
-    /// <summary>Appends a deep copy of every node of <paramref name="source"/> to this list of a detached owner, recording nothing.</summary>
+    /// <summary>
+    /// Appends a deep copy of every node of <paramref name="source"/> to this list of a detached owner, recording nothing. The copy has
+    /// the shape of the source, which is within the nesting limit, so it is not checked again.
+    /// </summary>
     /// <param name="source">The list to copy.</param>
     internal void AppendClonesOf(MathNodeList source)
     {

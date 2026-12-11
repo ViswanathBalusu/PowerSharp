@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.RichText;
 
@@ -27,7 +28,7 @@ namespace PowerSharp.Equations;
 public sealed class MathRun : MathNode
 {
     /// <summary>The typeface that runs created by the application declare (FR-MTH-054).</summary>
-    internal const string DefaultMathFont = "Cambria Math";
+    internal const string DefaultMathFont = MathDefaults.MathFont;
 
     private string _text;
     private RunProperties? _drawingProperties;
@@ -91,6 +92,12 @@ public sealed class MathRun : MathNode
 
     /// <inheritdoc/>
     internal override bool HasControlProperties => false;
+
+    /// <inheritdoc/>
+    internal override void CollectArguments(List<MathArgument> arguments)
+    {
+        // A run is a leaf: it owns no argument.
+    }
 
     /// <summary>
     /// Returns the DrawingML character formatting of the run, adding properties that declare nothing when the run has none (FR-MTH-052).

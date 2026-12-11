@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 
 namespace PowerSharp.Equations;
 
@@ -93,6 +94,12 @@ public sealed class MathGroupCharacter : MathNode
 
     /// <summary>Gets the attribute value of <see cref="VerticalJustification"/> for writers: the raw token of an unknown value, or <see langword="null"/> when none is declared.</summary>
     internal string? VerticalJustificationToken => MathProperties.ToToken(MathTokens.VerticalPositions, _verticalJustification);
+
+    /// <inheritdoc/>
+    internal override void CollectArguments(List<MathArgument> arguments)
+    {
+        arguments.Add(Base);
+    }
 
     /// <summary>Creates a detached deep copy: the declared values, the base, the control properties and the preserved content (FR-MTH-009).</summary>
     /// <returns>The copy, which has no owner.</returns>

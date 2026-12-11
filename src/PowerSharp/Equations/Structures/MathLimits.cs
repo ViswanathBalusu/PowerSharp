@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Generic;
+
 namespace PowerSharp.Equations;
 
 /// <summary>
@@ -25,6 +27,13 @@ public sealed class MathLowerLimit : MathNode
 
     /// <summary>Gets the limit below the base (<c>m:lim</c>).</summary>
     public MathArgument Limit { get; }
+
+    /// <inheritdoc/>
+    internal override void CollectArguments(List<MathArgument> arguments)
+    {
+        arguments.Add(Base);
+        arguments.Add(Limit);
+    }
 
     /// <summary>Creates a detached deep copy: both arguments, the control properties and the preserved content (FR-MTH-009).</summary>
     /// <returns>The copy, which has no owner.</returns>
@@ -61,6 +70,13 @@ public sealed class MathUpperLimit : MathNode
 
     /// <summary>Gets the limit above the base (<c>m:lim</c>).</summary>
     public MathArgument Limit { get; }
+
+    /// <inheritdoc/>
+    internal override void CollectArguments(List<MathArgument> arguments)
+    {
+        arguments.Add(Base);
+        arguments.Add(Limit);
+    }
 
     /// <summary>Creates a detached deep copy: both arguments, the control properties and the preserved content (FR-MTH-009).</summary>
     /// <returns>The copy, which has no owner.</returns>
