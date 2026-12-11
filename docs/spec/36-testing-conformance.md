@@ -193,7 +193,7 @@ public static class AgentTaskSuite { public static AgentSuiteReport Run(IEnumera
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-TST-040 | Corpus files MUST be stored outside git in a content-addressed store keyed by SHA-256; the repository MUST hold only manifests, subset lists, known issues and tooling under `corpus/`. | P0 | M0 | C |
+| FR-TST-040 | Corpus files MUST be stored outside git in a content-addressed store keyed by SHA-256; the repository MUST hold only manifests, subset lists, known issues, tooling and small hand-written text expectation tables (such as the number-format pairs of chapter 16 in `corpus/charts/numfmt/`) under `corpus/`. | P0 | M0 | C |
 | FR-TST-041 | `tools/corpus` MUST provide the commands `add`, `fetch`, `verify`, `scan`, `tag`, `query`, `retire` and `report`; `fetch` MUST download by hash into `corpus/.cache/` and verify every hash. | P0 | M0 | U |
 | FR-TST-042 | Each corpus file MUST have a manifest entry with the fields of SR-TST-002. | P0 | M0 | C |
 | FR-TST-043 | Harnesses MUST select corpus files only through tag queries (for example `format:pptx and feature:table and not malformed`) or named subsets. | P0 | M0 | U |

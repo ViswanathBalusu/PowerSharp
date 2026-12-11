@@ -489,7 +489,7 @@ public sealed class HostileCorpusJobTests
     [TestMethod]
     public void Repository_HoldsNoCorpusFilesOrFuzzFindings()
     {
-        string[] allowedExtensions = [".json", ".txt", ".md"];
+        string[] allowedExtensions = [".json", ".txt", ".md", ".tsv"];
         string corpus = RepoPaths.Combine("corpus");
         string[] unexpected =
         [
@@ -500,7 +500,7 @@ public sealed class HostileCorpusJobTests
                 .Order(StringComparer.Ordinal),
         ];
 
-        CollectionAssert.AreEqual(Array.Empty<string>(), unexpected, "corpus/ holds only manifests, subset lists and known issues (FR-TST-040, FR-TST-500)");
+        CollectionAssert.AreEqual(Array.Empty<string>(), unexpected, "corpus/ holds only manifests, subset lists, known issues and text expectation tables (FR-TST-040, FR-TST-500)");
         Assert.IsFalse(Directory.Exists(RepoPaths.Combine("fuzz", "findings")), "fuzz findings are never committed (FR-TST-500)");
     }
 }
