@@ -1,0 +1,13 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!-- Unit tests of src/PowerSharp.Agents (T01.01.03). The assembly grants InternalsVisibleTo to this project through Directory.Build.targets. MSTest.Sdk is pinned in global.json. -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Agents.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Agents\PowerSharp.Agents.csproj" />
+    <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
+</Project>

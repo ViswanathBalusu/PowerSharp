@@ -1,0 +1,13 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!-- Unit tests of src/PowerSharp.Import.Pdf (T01.01.03). The assembly grants InternalsVisibleTo to this project through Directory.Build.targets. MSTest.Sdk is pinned in global.json. -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Import.Pdf.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Import.Pdf\PowerSharp.Import.Pdf.csproj" />
+    <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -89,13 +89,7 @@ Consequences for test code:
 
 ## Access to internals
 
-Tests reach library internals only through `InternalsVisibleTo` granted to the library's own test project (FR-TST-010). The grant lives in the library's project file, never in a source file and never to another assembly:
-
-```xml
-<ItemGroup>
-  <InternalsVisibleTo Include="PowerSharp.Text.Tests" />
-</ItemGroup>
-```
+Tests reach library internals only through `InternalsVisibleTo` granted to the library's own test project (FR-TST-010). The root `Directory.Build.targets` grants it by convention to `<Assembly>.Tests` for every library and analyzer project, so a project file needs no entry; never grant it in a source file or to another assembly.
 
 Prefer the public API; use the grant for helpers that exist only to be testable (an `internal` overload that takes the environment or a writer, as `TestRandom.Create(string?, string?, TextWriter)` does) and for exhaustive tests of internal algorithms. Do not make a member `public` for a test. Integration, conformance and visual projects have no grant: they test the public surface. The test utilities grant `PowerSharp.TestUtilities.Tests` only.
 

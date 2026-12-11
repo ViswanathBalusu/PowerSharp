@@ -30,12 +30,43 @@
     <Project Path="src/PowerSharp/PowerSharp.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/PowerSharp.Agents.A2A.Tests/PowerSharp.Agents.A2A.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Agents.AgUi.Tests/PowerSharp.Agents.AgUi.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Agents.Tests/PowerSharp.Agents.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Ai.Tests/PowerSharp.Ai.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Ai.Tokenizers.Tests/PowerSharp.Ai.Tokenizers.Tests.csproj" />
     <Project Path="tests/PowerSharp.Aot.Smoke/PowerSharp.Aot.Smoke.csproj" />
+    <Project Path="tests/PowerSharp.Cli.Tests/PowerSharp.Cli.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Conversion.Tests/PowerSharp.Conversion.Tests.csproj" />
     <Project Path="tests/PowerSharp.Eng.Tests/PowerSharp.Eng.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Export.Pdf.Tests/PowerSharp.Export.Pdf.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Export.Svg.Tests/PowerSharp.Export.Svg.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Export.Web.Tests/PowerSharp.Export.Web.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Export.Xps.Tests/PowerSharp.Export.Xps.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Generators.Tests/PowerSharp.Generators.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Graphics.Tests/PowerSharp.Graphics.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Imaging.Tests/PowerSharp.Imaging.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Import.Html.Tests/PowerSharp.Import.Html.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Import.Markdown.Tests/PowerSharp.Import.Markdown.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Import.Pdf.Tests/PowerSharp.Import.Pdf.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Integration.Tests/PowerSharp.Integration.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Mcp.Tests/PowerSharp.Mcp.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Mcp.Tool.Tests/PowerSharp.Mcp.Tool.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Migration.Analyzers.Tests/PowerSharp.Migration.Analyzers.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Packaging.Tests/PowerSharp.Packaging.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Primitives.Tests/PowerSharp.Primitives.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Provenance.Tests/PowerSharp.Provenance.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Rendering.Native.Tests/PowerSharp.Rendering.Native.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Rendering.Tests/PowerSharp.Rendering.Tests.csproj" />
     <Project Path="tests/PowerSharp.Smoke.Scenarios/PowerSharp.Smoke.Scenarios.csproj" />
+    <Project Path="tests/PowerSharp.Tests/PowerSharp.Tests.csproj" />
+    <Project Path="tests/PowerSharp.TestUtilities.Tests/PowerSharp.TestUtilities.Tests.csproj" />
+    <Project Path="tests/PowerSharp.TestUtilities/PowerSharp.TestUtilities.csproj" />
+    <Project Path="tests/PowerSharp.Text.Tests/PowerSharp.Text.Tests.csproj" />
     <Project Path="tests/PowerSharp.Tools.Tests/PowerSharp.Tools.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
+    <Project Path="tools/corpus/Corpus.csproj" />
     <Project Path="tools/PowerSharp.Eng/PowerSharp.Eng.csproj" />
     <Project Path="tools/PowerSharp.SpecTool/PowerSharp.SpecTool.csproj" />
   </Folder>

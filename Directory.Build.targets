@@ -7,6 +7,17 @@
   <Import Project="$(PowerSharpEngDir)LockedRestore.targets" />
   <Import Project="$(PowerSharpEngDir)Packaging.targets" />
 
+  <!--
+    Internals of a shipped assembly are visible to its own test project and to no one else (FR-TST-010, T01.01.03):
+    src/<Assembly> grants InternalsVisibleTo to tests/<Assembly>.Tests. The Remove before the Include keeps the item
+    unique when a project file already declares the same grant (a duplicate would be a duplicate-attribute error).
+    The meta-package has no code and no test project.
+  -->
+  <ItemGroup Condition="('$(PowerSharpProjectKind)' == 'library' or '$(PowerSharpProjectKind)' == 'analyzer') and '$(MSBuildProjectName)' != 'PowerSharp.All'">
+    <InternalsVisibleTo Remove="$(MSBuildProjectName).Tests" />
+    <InternalsVisibleTo Include="$(MSBuildProjectName).Tests" />
+  </ItemGroup>
+
   <Target Name="PowerSharpCheckProjectPolicy">
     <PropertyGroup>
       <_PowerSharpProjectToken>;$(MSBuildProjectName);</_PowerSharpProjectToken>

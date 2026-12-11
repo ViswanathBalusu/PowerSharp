@@ -1,0 +1,17 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    Cross-assembly tests against the public surface (T01.01.03, FR-TST-002). The meta-package brings every library
+    assembly of the application. No assembly grants InternalsVisibleTo to this project (FR-TST-010).
+    MSTest.Sdk is pinned in global.json.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Integration.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.All\PowerSharp.All.csproj" />
+    <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
+</Project>
