@@ -50,7 +50,7 @@ public sealed partial class RegistryTests
     [DataRow("\"status\": \"active\"", "\"status\": \"gone\"", "not one of the allowed values")]
     [DataRow("\"status\": \"active\"", "\"status\": \"retired\"", "retiredIn")]
     [DataRow("\"since\": \"1.0.0\"", "\"since\": \"v1\"", "does not match")]
-    [DataRow("\"remediation\": \"The file contains", "\"remedy\": \"The file contains", "remediation")]
+    [DataRow("\"remediation\": \"", "\"remedy\": \"", "remediation")]
     [DataRow("\"schemaVersion\": 1", "\"schemaVersion\": 2", "must be 1")]
     [DataRow("\"FR-CORE-235\"", "\"FR-235\"", "does not match")]
     public void Schema_MutatedRegistry_IsRejected(string find, string replace, string expectedError)

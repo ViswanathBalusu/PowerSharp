@@ -480,7 +480,9 @@ PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.Format(System.ReadOnly
 PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.PlaceholderNames.get -> System.Collections.Immutable.ImmutableArray<string!>
 PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.Template.get -> string!
 PowerSharp.Primitives.Diagnostics.CorruptDocumentException
-PowerSharp.Primitives.Diagnostics.CorruptDocumentException.CorruptDocumentException(string! reason, string? partName = null, long? offset = null, System.Exception? innerException = null) -> void
+PowerSharp.Primitives.Diagnostics.CorruptDocumentException.CorruptDocumentException(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, string! reason, PowerSharp.Primitives.Diagnostics.DiagnosticLocation! location) -> void
+PowerSharp.Primitives.Diagnostics.CorruptDocumentException.CorruptDocumentException(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, string! reason, PowerSharp.Primitives.Diagnostics.DiagnosticLocation! location, System.Exception? innerException) -> void
+PowerSharp.Primitives.Diagnostics.CorruptDocumentException.CorruptDocumentException(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, string! reason, string? partName = null, long? offset = null, System.Exception? innerException = null) -> void
 PowerSharp.Primitives.Diagnostics.CorruptDocumentException.Offset.get -> long?
 PowerSharp.Primitives.Diagnostics.CorruptDocumentException.PartName.get -> string?
 PowerSharp.Primitives.Diagnostics.CorruptDocumentException.Reason.get -> string!
@@ -645,21 +647,19 @@ PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.ThrowIfAborted() -> void
 PowerSharp.Primitives.Diagnostics.DiagnosticsSinks
 PowerSharp.Primitives.Diagnostics.DiagnosticsTelemetry
 PowerSharp.Primitives.Diagnostics.EncryptedDocumentException
-PowerSharp.Primitives.Diagnostics.EncryptedDocumentException.EncryptedDocumentException(string! message) -> void
-PowerSharp.Primitives.Diagnostics.EncryptedDocumentException.EncryptedDocumentException(string! message, System.Exception? innerException) -> void
+PowerSharp.Primitives.Diagnostics.EncryptedDocumentException.EncryptedDocumentException(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, string! message, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null, System.Exception? innerException = null) -> void
 PowerSharp.Primitives.Diagnostics.FeatureNotSupportedException
-PowerSharp.Primitives.Diagnostics.FeatureNotSupportedException.FeatureNotSupportedException(string! message) -> void
-PowerSharp.Primitives.Diagnostics.FeatureNotSupportedException.FeatureNotSupportedException(string! message, System.Exception? innerException) -> void
+PowerSharp.Primitives.Diagnostics.FeatureNotSupportedException.FeatureNotSupportedException(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, string! message, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null, System.Exception? innerException = null) -> void
 PowerSharp.Primitives.Diagnostics.IDiagnosticsSink
 PowerSharp.Primitives.Diagnostics.IDiagnosticsSink.IsEnabled(PowerSharp.Primitives.Diagnostics.DiagnosticSeverity severity) -> bool
 PowerSharp.Primitives.Diagnostics.IDiagnosticsSink.Report(PowerSharp.Primitives.Diagnostics.Diagnostic! diagnostic) -> PowerSharp.Primitives.Diagnostics.DiagnosticAction
 PowerSharp.Primitives.Diagnostics.InvalidPasswordException
-PowerSharp.Primitives.Diagnostics.InvalidPasswordException.InvalidPasswordException(string! message) -> void
-PowerSharp.Primitives.Diagnostics.InvalidPasswordException.InvalidPasswordException(string! message, System.Exception? innerException) -> void
+PowerSharp.Primitives.Diagnostics.InvalidPasswordException.InvalidPasswordException(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, string! message, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null, System.Exception? innerException = null) -> void
 PowerSharp.Primitives.Diagnostics.MessageText
 PowerSharp.Primitives.Diagnostics.PowerSharpException
-PowerSharp.Primitives.Diagnostics.PowerSharpException.PowerSharpException(string! message) -> void
-PowerSharp.Primitives.Diagnostics.PowerSharpException.PowerSharpException(string! message, System.Exception? innerException) -> void
+PowerSharp.Primitives.Diagnostics.PowerSharpException.Code.get -> PowerSharp.Primitives.Diagnostics.DiagnosticCode
+PowerSharp.Primitives.Diagnostics.PowerSharpException.Location.get -> PowerSharp.Primitives.Diagnostics.DiagnosticLocation?
+PowerSharp.Primitives.Diagnostics.PowerSharpException.PowerSharpException(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, string! message, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null, System.Exception? innerException = null) -> void
 PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry
 PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.InstrumentNames
 PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.SpanNames
@@ -670,8 +670,7 @@ PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException.LimitName.get -
 PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException.ObservedValue.get -> long
 PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException.ResourceLimitExceededException(string! limitName, long configuredValue, long observedValue, System.Exception? innerException = null) -> void
 PowerSharp.Primitives.Diagnostics.UnsupportedFormatException
-PowerSharp.Primitives.Diagnostics.UnsupportedFormatException.UnsupportedFormatException(string! message) -> void
-PowerSharp.Primitives.Diagnostics.UnsupportedFormatException.UnsupportedFormatException(string! message, System.Exception? innerException) -> void
+PowerSharp.Primitives.Diagnostics.UnsupportedFormatException.UnsupportedFormatException(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, string! message, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null, System.Exception? innerException = null) -> void
 PowerSharp.Primitives.Geometry.Affine
 PowerSharp.Primitives.Geometry.AffineDecomposition
 PowerSharp.Primitives.Geometry.AffineDecomposition.AffineDecomposition() -> void
@@ -966,6 +965,50 @@ PowerSharp.Primitives.LengthUnit.Twip = 6 -> PowerSharp.Primitives.LengthUnit
 PowerSharp.Primitives.OptionsBase
 PowerSharp.Primitives.OptionsBase.OptionsBase() -> void
 PowerSharp.Primitives.OptionsBase.OptionsBase(PowerSharp.Primitives.OptionsBase! original) -> void
+PowerSharp.Primitives.Progress.CancellationCheckpoint
+PowerSharp.Primitives.Progress.CancellationCheckpoint.CancellationCheckpoint() -> void
+PowerSharp.Primitives.Progress.CancellationCheckpoint.CancellationCheckpoint(System.Threading.CancellationToken token, int interval = 1024) -> void
+PowerSharp.Primitives.Progress.CancellationCheckpoint.Check() -> void
+PowerSharp.Primitives.Progress.CancellationCheckpoint.Tick() -> void
+PowerSharp.Primitives.Progress.ProgressInfo
+PowerSharp.Primitives.Progress.ProgressInfo.Completed.get -> long
+PowerSharp.Primitives.Progress.ProgressInfo.Completed.init -> void
+PowerSharp.Primitives.Progress.ProgressInfo.CurrentItem.get -> string?
+PowerSharp.Primitives.Progress.ProgressInfo.CurrentItem.init -> void
+PowerSharp.Primitives.Progress.ProgressInfo.Deconstruct(out PowerSharp.Primitives.Progress.ProgressPhase Phase, out double Fraction, out long Completed, out long? Total, out PowerSharp.Primitives.Progress.ProgressUnit Unit, out string? CurrentItem, out int? SlideIndex) -> void
+PowerSharp.Primitives.Progress.ProgressInfo.Equals(PowerSharp.Primitives.Progress.ProgressInfo other) -> bool
+PowerSharp.Primitives.Progress.ProgressInfo.Fraction.get -> double
+PowerSharp.Primitives.Progress.ProgressInfo.Fraction.init -> void
+PowerSharp.Primitives.Progress.ProgressInfo.Phase.get -> PowerSharp.Primitives.Progress.ProgressPhase
+PowerSharp.Primitives.Progress.ProgressInfo.Phase.init -> void
+PowerSharp.Primitives.Progress.ProgressInfo.ProgressInfo() -> void
+PowerSharp.Primitives.Progress.ProgressInfo.ProgressInfo(PowerSharp.Primitives.Progress.ProgressPhase Phase, double Fraction, long Completed, long? Total, PowerSharp.Primitives.Progress.ProgressUnit Unit, string? CurrentItem = null, int? SlideIndex = null) -> void
+PowerSharp.Primitives.Progress.ProgressInfo.SlideIndex.get -> int?
+PowerSharp.Primitives.Progress.ProgressInfo.SlideIndex.init -> void
+PowerSharp.Primitives.Progress.ProgressInfo.Total.get -> long?
+PowerSharp.Primitives.Progress.ProgressInfo.Total.init -> void
+PowerSharp.Primitives.Progress.ProgressInfo.Unit.get -> PowerSharp.Primitives.Progress.ProgressUnit
+PowerSharp.Primitives.Progress.ProgressInfo.Unit.init -> void
+PowerSharp.Primitives.Progress.ProgressPhase
+PowerSharp.Primitives.Progress.ProgressPhase.Applying = 10 -> PowerSharp.Primitives.Progress.ProgressPhase
+PowerSharp.Primitives.Progress.ProgressPhase.Compressing = 5 -> PowerSharp.Primitives.Progress.ProgressPhase
+PowerSharp.Primitives.Progress.ProgressPhase.Decrypting = 1 -> PowerSharp.Primitives.Progress.ProgressPhase
+PowerSharp.Primitives.Progress.ProgressPhase.Encrypting = 8 -> PowerSharp.Primitives.Progress.ProgressPhase
+PowerSharp.Primitives.Progress.ProgressPhase.Exporting = 7 -> PowerSharp.Primitives.Progress.ProgressPhase
+PowerSharp.Primitives.Progress.ProgressPhase.Importing = 11 -> PowerSharp.Primitives.Progress.ProgressPhase
+PowerSharp.Primitives.Progress.ProgressPhase.Opening = 0 -> PowerSharp.Primitives.Progress.ProgressPhase
+PowerSharp.Primitives.Progress.ProgressPhase.Reading = 2 -> PowerSharp.Primitives.Progress.ProgressPhase
+PowerSharp.Primitives.Progress.ProgressPhase.Rendering = 6 -> PowerSharp.Primitives.Progress.ProgressPhase
+PowerSharp.Primitives.Progress.ProgressPhase.Resolving = 3 -> PowerSharp.Primitives.Progress.ProgressPhase
+PowerSharp.Primitives.Progress.ProgressPhase.Signing = 9 -> PowerSharp.Primitives.Progress.ProgressPhase
+PowerSharp.Primitives.Progress.ProgressPhase.Writing = 4 -> PowerSharp.Primitives.Progress.ProgressPhase
+PowerSharp.Primitives.Progress.ProgressUnit
+PowerSharp.Primitives.Progress.ProgressUnit.Bytes = 0 -> PowerSharp.Primitives.Progress.ProgressUnit
+PowerSharp.Primitives.Progress.ProgressUnit.Items = 5 -> PowerSharp.Primitives.Progress.ProgressUnit
+PowerSharp.Primitives.Progress.ProgressUnit.Operations = 4 -> PowerSharp.Primitives.Progress.ProgressUnit
+PowerSharp.Primitives.Progress.ProgressUnit.Pages = 3 -> PowerSharp.Primitives.Progress.ProgressUnit
+PowerSharp.Primitives.Progress.ProgressUnit.Parts = 1 -> PowerSharp.Primitives.Progress.ProgressUnit
+PowerSharp.Primitives.Progress.ProgressUnit.Slides = 2 -> PowerSharp.Primitives.Progress.ProgressUnit
 PowerSharp.Primitives.Ratio
 PowerSharp.Primitives.Ratio.Clamp(PowerSharp.Primitives.Ratio min, PowerSharp.Primitives.Ratio max) -> PowerSharp.Primitives.Ratio
 PowerSharp.Primitives.Ratio.CompareTo(PowerSharp.Primitives.Ratio other) -> int
@@ -1361,6 +1404,7 @@ const PowerSharp.Primitives.Length.EmuPerPica = 152400 -> long
 const PowerSharp.Primitives.Length.EmuPerPixelAt96Dpi = 9525 -> long
 const PowerSharp.Primitives.Length.EmuPerPoint = 12700 -> long
 const PowerSharp.Primitives.Length.EmuPerTwip = 635 -> long
+const PowerSharp.Primitives.Progress.CancellationCheckpoint.DefaultInterval = 1024 -> int
 const PowerSharp.Primitives.Ratio.UnitsPerWhole = 100000 -> int
 const PowerSharp.Primitives.Threading.ParallelismPolicy.ForceSequentialSwitchName = "PowerSharp.Threading.ForceSequential" -> string!
 const PowerSharp.Primitives.Values.W3cDateTime.MaxFractionDigits = 255 -> int
@@ -1433,6 +1477,7 @@ override PowerSharp.Primitives.Length.ToString() -> string!
 override PowerSharp.Primitives.OptionsBase.Equals(object? obj) -> bool
 override PowerSharp.Primitives.OptionsBase.GetHashCode() -> int
 override PowerSharp.Primitives.OptionsBase.ToString() -> string!
+override PowerSharp.Primitives.Progress.ProgressInfo.GetHashCode() -> int
 override PowerSharp.Primitives.Ratio.GetHashCode() -> int
 override PowerSharp.Primitives.Ratio.ToString() -> string!
 override PowerSharp.Primitives.Rational.GetHashCode() -> int
@@ -1736,6 +1781,9 @@ static PowerSharp.Primitives.OptionsBase.RequireNotNull(object? value, string! p
 static PowerSharp.Primitives.OptionsBase.ThrowInvalid(string! propertyName, string! message) -> void
 static PowerSharp.Primitives.OptionsBase.operator !=(PowerSharp.Primitives.OptionsBase? left, PowerSharp.Primitives.OptionsBase? right) -> bool
 static PowerSharp.Primitives.OptionsBase.operator ==(PowerSharp.Primitives.OptionsBase? left, PowerSharp.Primitives.OptionsBase? right) -> bool
+static PowerSharp.Primitives.Progress.CancellationCheckpoint.ForBudget(PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics, System.TimeSpan? maxDuration, System.TimeProvider? timeProvider, int interval, System.Threading.CancellationToken callerToken, System.Threading.CancellationToken budgetToken) -> PowerSharp.Primitives.Progress.CancellationCheckpoint
+static PowerSharp.Primitives.Progress.ProgressInfo.operator !=(PowerSharp.Primitives.Progress.ProgressInfo left, PowerSharp.Primitives.Progress.ProgressInfo right) -> bool
+static PowerSharp.Primitives.Progress.ProgressInfo.operator ==(PowerSharp.Primitives.Progress.ProgressInfo left, PowerSharp.Primitives.Progress.ProgressInfo right) -> bool
 static PowerSharp.Primitives.Ratio.FromFraction(double fraction) -> PowerSharp.Primitives.Ratio
 static PowerSharp.Primitives.Ratio.FromPercent(double percent) -> PowerSharp.Primitives.Ratio
 static PowerSharp.Primitives.Ratio.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> PowerSharp.Primitives.Ratio
@@ -1882,6 +1930,8 @@ virtual PowerSharp.Primitives.OptionsBase.PrintMembers(System.Text.StringBuilder
 ~override PowerSharp.Primitives.Geometry.Size2D.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Geometry.SizeF.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Length.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Progress.ProgressInfo.Equals(object obj) -> bool
+~override PowerSharp.Primitives.Progress.ProgressInfo.ToString() -> string
 ~override PowerSharp.Primitives.Ratio.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Rational.Equals(object obj) -> bool
 ~override PowerSharp.Primitives.Rational.ToString() -> string
