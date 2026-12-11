@@ -790,7 +790,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.10.04 — Managed decoder with validation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T03.10.03
 - Spec: FR-DLS-083, FR-DLS-085, FR-DLS-086

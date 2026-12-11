@@ -46,7 +46,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.01.02 — Provenance tags
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T31.01.01, S07.05
 - Spec: FR-IMP-007, FR-IMP-504

@@ -273,7 +273,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.03.03 — AlternateContent selection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.03.02
 - Spec: FR-PKG-235, FR-PKG-237, FR-PKG-238
@@ -283,7 +283,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.03.04 — MustUnderstand and unknown namespaces
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.03.02
 - Spec: FR-PKG-234, FR-PKG-239
@@ -728,7 +728,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.09.03 — Save pipeline and part order
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.09.02, T06.01.06, T05.03.05
 - Spec: FR-PKG-185, FR-PKG-161, FR-PKG-191

@@ -535,7 +535,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.06.06 — Gradients and patterns
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T14.06.05
 - Spec: FR-IMG-511..512, RR-IMG-011
@@ -545,7 +545,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.06.07 — Clipping and masking
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T14.06.05
 - Spec: FR-IMG-513..514
