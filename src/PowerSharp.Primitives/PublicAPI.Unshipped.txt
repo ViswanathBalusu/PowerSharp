@@ -2640,3 +2640,29 @@ static PowerSharp.Primitives.Resources.ResourceResolutionOptions.operator ==(Pow
 virtual PowerSharp.Primitives.Resources.ResourceResolution.EqualityContract.get -> System.Type!
 virtual PowerSharp.Primitives.Resources.ResourceResolution.Equals(PowerSharp.Primitives.Resources.ResourceResolution? other) -> bool
 virtual PowerSharp.Primitives.Resources.ResourceResolution.PrintMembers(System.Text.StringBuilder! builder) -> bool
+PowerSharp.Primitives.Diagnostics.PageOrderedDelivery
+PowerSharp.Primitives.Diagnostics.PageOrderedDelivery.BeginPage(int pageIndex) -> PowerSharp.Primitives.Diagnostics.PageOrderedDelivery.Page!
+PowerSharp.Primitives.Diagnostics.PageOrderedDelivery.Complete() -> void
+PowerSharp.Primitives.Diagnostics.PageOrderedDelivery.DeliveredPages.get -> int
+PowerSharp.Primitives.Diagnostics.PageOrderedDelivery.Page
+PowerSharp.Primitives.Diagnostics.PageOrderedDelivery.Page.Complete() -> void
+PowerSharp.Primitives.Diagnostics.PageOrderedDelivery.Page.Dispose() -> void
+PowerSharp.Primitives.Diagnostics.PageOrderedDelivery.Page.Index.get -> int
+PowerSharp.Primitives.Diagnostics.PageOrderedDelivery.Page.IsEnabled(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, PowerSharp.Primitives.Diagnostics.DiagnosticSeverity severity) -> bool
+PowerSharp.Primitives.Diagnostics.PageOrderedDelivery.Page.IsEnabled(PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor! descriptor) -> bool
+PowerSharp.Primitives.Diagnostics.PageOrderedDelivery.Page.Report(PowerSharp.Primitives.Diagnostics.Diagnostic! diagnostic) -> void
+PowerSharp.Primitives.Diagnostics.PageOrderedDelivery.Page.Report(PowerSharp.Primitives.Diagnostics.Diagnostic! diagnostic, string? deduplicationKey) -> void
+PowerSharp.Primitives.Diagnostics.PageOrderedDelivery.Page.Report(PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor! descriptor, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null, System.ReadOnlySpan<System.Collections.Generic.KeyValuePair<string!, string!>> arguments = default(System.ReadOnlySpan<System.Collections.Generic.KeyValuePair<string!, string!>>), string? deduplicationKey = null, string? elementRef = null) -> void
+PowerSharp.Primitives.Diagnostics.PageOrderedDelivery.PageCount.get -> int
+PowerSharp.Primitives.Diagnostics.PageOrderedDelivery.PageOrderedDelivery(PowerSharp.Primitives.Diagnostics.DiagnosticsReporter! reporter, int pageCount, int maxBufferedPerPage = 10000) -> void
+PowerSharp.Primitives.Diagnostics.PageOrderedDelivery.Skip(int pageIndex) -> void
+PowerSharp.Primitives.Progress.ParallelProgress
+PowerSharp.Primitives.Progress.ParallelProgress.Complete() -> void
+PowerSharp.Primitives.Progress.ParallelProgress.Completed.get -> long
+PowerSharp.Primitives.Progress.ParallelProgress.CreateWorker() -> PowerSharp.Primitives.Progress.ParallelProgress.Worker!
+PowerSharp.Primitives.Progress.ParallelProgress.ParallelProgress(PowerSharp.Primitives.Progress.ProgressScope! scope) -> void
+PowerSharp.Primitives.Progress.ParallelProgress.Worker
+PowerSharp.Primitives.Progress.ParallelProgress.Worker.Advance(long delta = 1, string? currentItem = null, int? slideIndex = null) -> void
+PowerSharp.Primitives.Progress.ParallelProgress.Worker.Completed.get -> long
+PowerSharp.Primitives.Progress.ParallelProgress.WorkerCount.get -> int
+const PowerSharp.Primitives.Diagnostics.PageOrderedDelivery.DefaultMaxBufferedPerPage = 10000 -> int
