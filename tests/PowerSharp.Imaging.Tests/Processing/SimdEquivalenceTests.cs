@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.X86;
 using PowerSharp.Imaging.Codecs.Jpeg;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Imaging.Processing.Simd;
@@ -320,7 +321,7 @@ public sealed class SimdEquivalenceTests
         Random random = TestRandom.Create();
         foreach (ResampleFilter filter in Enum.GetValues<ResampleFilter>())
         {
-            foreach ((int from, int to) in new[] { (64, 63), (200, 33), (96, 96), (40, 150), (301, 7), (1000, 11) })
+            foreach ((int from, int to) in new[] { (64, 63), (200, 33), (96, 96), (40, 150), (301, 7), (1000, 11), (3840, 1920), (17, 9), (5, 3), (3, 2), (9, 40), (13, 4) })
             {
                 var table = ContributionTable.Create(filter, from, to);
                 foreach (bool extreme in new[] { false, true })
@@ -342,10 +343,11 @@ public sealed class SimdEquivalenceTests
                         ("256", d => ResampleSimd.Horizontal256(row, d, table)),
                         ("512", d => ResampleSimd.Horizontal512(row, d, table)),
                         ("Avx2", d => ResampleSimd.HorizontalAvx2(row, d, table)),
+                        ("Ssse3", d => ResampleSimd.HorizontalSsse3(row, d, table)),
                     };
                     foreach ((string name, Action<ushort[]> run) in implementations)
                     {
-                        if (name == "Avx2" && !(System.Runtime.Intrinsics.X86.Avx2.IsSupported && table.WeightsFitInt16))
+                        if ((name == "Avx2" && !(Avx2.IsSupported && table.HasGroups)) || (name == "Ssse3" && !(Ssse3.IsSupported && table.HasGroups)))
                         {
                             continue;
                         }
@@ -353,6 +355,270 @@ public sealed class SimdEquivalenceTests
                         ushort[] actual = new ushort[4 * to];
                         run(actual);
                         CollectionAssert.AreEqual(scalar, actual, $"{filter} {from} to {to}, kernel {name}, extreme {extreme}");
+                    }
+                }
+            }
+        }
+    }
+
+    [TestMethod]
+    public void VerticalKernels_EveryImplementation_EqualsScalar_OnScatteredRows()
+    {
+        // Rows anywhere in the buffer, in any order and repeated (the ring of the resampling), 1 to 13 taps (odd and even counts), the
+        // extreme intermediates 0 and 32,640, weights inside and outside 16 bits. Each kernel converts whole blocks and returns how many
+        // samples it did; those must equal the scalar bytes, and fewer than 16 samples may remain.
+        Random random = TestRandom.Create();
+        int[] lengths = [0, 4, 12, 16, 20, 28, 32, 36, 44, 48, 60, 64, 68, 100, 7680];
+        for (int round = 0; round < 300; round++)
+        {
+            int length = lengths[round % lengths.Length];
+            int stride = length + (4 * random.Next(0, 5));
+            int rowCount = random.Next(1, 16);
+            ushort[] buffer = new ushort[(rowCount * stride) + 8];
+            bool extreme = round % 3 == 0;
+            for (int i = 0; i < buffer.Length; i++)
+            {
+                buffer[i] = extreme ? (random.Next(2) == 0 ? (ushort)0 : (ushort)32640) : (ushort)random.Next(0, 32641);
+            }
+
+            int taps = 1 + (round % 13);
+            int[] rows = new int[taps];
+            int[] weights = new int[taps];
+            bool wide = round % 7 == 0;
+            for (int k = 0; k < taps; k++)
+            {
+                rows[k] = random.Next(0, rowCount) * stride;
+                weights[k] = wide ? random.Next(-70000, 70000) : random.Next(-32768, 32768);
+            }
+
+            byte[] scalar = new byte[length];
+            Resampler.VerticalRow(buffer, rows, weights, scalar, length, SimdLevel.Scalar);
+            var implementations = new List<(string Name, Func<byte[], int> Run)>
+            {
+                ("portable 128", d => ResampleSimd.VerticalPortable(buffer, rows, weights, d, length, SimdLevel.Vector128)),
+                ("portable 256", d => ResampleSimd.VerticalPortable(buffer, rows, weights, d, length, SimdLevel.Vector256)),
+                ("portable 512", d => ResampleSimd.VerticalPortable(buffer, rows, weights, d, length, SimdLevel.Vector512)),
+            };
+            if (ResampleSimd.FitInt16(weights))
+            {
+                if (Avx2.IsSupported)
+                {
+                    implementations.Add(("Avx2", d => ResampleSimd.VerticalAvx2(buffer, rows, weights, d, length)));
+                }
+
+                if (Sse2.IsSupported)
+                {
+                    implementations.Add(("Sse2", d => ResampleSimd.VerticalSse2(buffer, rows, weights, d, length)));
+                }
+            }
+
+            foreach ((string name, Func<byte[], int> run) in implementations)
+            {
+                byte[] actual = new byte[length];
+                int done = run(actual);
+                string where = $"round {round}, {name}, {taps} taps, length {length}";
+                Assert.AreEqual(0, done % 16, where);
+                Assert.IsTrue(done <= length && length - done < 16, where);
+                CollectionAssert.AreEqual(scalar[..done], actual[..done], where);
+            }
+
+            foreach (SimdLevel level in SimdLevels.All)
+            {
+                byte[] actual = new byte[length];
+                Resampler.VerticalRow(buffer, rows, weights, actual, length, level);
+                CollectionAssert.AreEqual(scalar, actual, $"round {round}, {level}");
+            }
+        }
+    }
+
+    [TestMethod]
+    public void VerticalRow_RowsOutsideTheBuffer_Throw()
+    {
+        ushort[] buffer = new ushort[40];
+        byte[] result = new byte[16];
+        Assert.ThrowsExactly<ArgumentException>(() => Resampler.VerticalRow(buffer, [0, 25], [8192, 8192], result, 16, SimdLevel.Vector256));
+        Assert.ThrowsExactly<ArgumentException>(() => Resampler.VerticalRow(buffer, [-4], [16384], result, 16, SimdLevel.Vector256));
+        Assert.ThrowsExactly<ArgumentException>(() => Resampler.VerticalRow(buffer, [0], [8192, 8192], result, 16, SimdLevel.Scalar));
+    }
+
+    // ------------------------------------------------------------------ the weights and their layouts
+
+    [TestMethod]
+    public void Table_EveryLevel_EqualsScalar()
+    {
+        // The float steps run with TensorPrimitives at the vector levels and with a loop at the scalar one; the tables must be equal.
+        foreach (ResampleFilter filter in s_filters)
+        {
+            foreach ((int from, int to) in TableSizes())
+            {
+                var scalar = ContributionTable.Create(filter, from, to, SimdLevel.Scalar);
+                foreach (SimdLevel level in SimdLevels.All)
+                {
+                    var other = ContributionTable.Create(filter, from, to, level);
+                    string where = $"{filter} {from} -> {to}, {level}";
+                    CollectionAssert.AreEqual(scalar.Starts.ToArray(), other.Starts.ToArray(), where);
+                    CollectionAssert.AreEqual(scalar.Offsets.ToArray(), other.Offsets.ToArray(), where);
+                    CollectionAssert.AreEqual(scalar.Weights.ToArray(), other.Weights.ToArray(), where);
+                }
+            }
+        }
+    }
+
+    [TestMethod]
+    public void Quantize_TensorPrimitives_EqualsTheScalarLoop_AndRoundsHalvesAwayFromZero()
+    {
+        // Exact halves of the fixed-point unit in both signs, values next to them, extremes that saturate, and random values.
+        Random random = TestRandom.Create();
+        var values = new List<double>();
+        for (int n = -40000; n <= 40000; n += 7)
+        {
+            double half = (n + 0.5) / 16384.0;
+            values.Add(half);
+            values.Add(Math.BitDecrement(half));
+            values.Add(Math.BitIncrement(half));
+            values.Add(-half);
+        }
+
+        values.AddRange([0.0, -0.0, 0.49999999999999994 / 16384.0, 1e300, -1e300, double.PositiveInfinity, double.NegativeInfinity, double.NaN, double.Epsilon]);
+        for (int i = 0; i < 20000; i++)
+        {
+            values.Add((random.NextDouble() - 0.4) * 3.0);
+        }
+
+        foreach (double sum in new[] { 1.0, 0.75, 1.3333333333333333, 2.9999999999999996, 1e-300 })
+        {
+            int[] scalar = new int[values.Count];
+            ContributionTable.Quantize(values.ToArray(), sum, scalar, SimdLevel.Scalar);
+            foreach (SimdLevel level in SimdLevels.All)
+            {
+                int[] actual = new int[values.Count];
+                ContributionTable.Quantize(values.ToArray(), sum, actual, level);
+                CollectionAssert.AreEqual(scalar, actual, $"sum {sum}, {level}");
+            }
+        }
+
+        // Independently of both: 2.5 and -2.5 units round away from zero, just below a half rounds down.
+        int[] rounded = new int[3];
+        ContributionTable.Quantize(new[] { 2.5 / 16384.0, -2.5 / 16384.0, Math.BitDecrement(2.5) / 16384.0 }, 1.0, rounded, SimdLevel.Vector256);
+        CollectionAssert.AreEqual(new[] { 3, -3, 2 }, rounded);
+    }
+
+    [TestMethod]
+    public void Divide_TensorPrimitives_EqualsTheScalarLoop()
+    {
+        Random random = TestRandom.Create();
+        double[] values = new double[1001];
+        for (int i = 0; i < values.Length; i++)
+        {
+            values[i] = random.NextInt64(-(1L << 50), 1L << 50);
+        }
+
+        foreach (double divisor in new[] { 2.0, 7680.0, 6.0 * 1920, 3.0, 1e-3 })
+        {
+            double[] scalar = [.. values];
+            ContributionTable.Divide(scalar, divisor, SimdLevel.Scalar);
+            foreach (SimdLevel level in SimdLevels.All)
+            {
+                double[] actual = [.. values];
+                ContributionTable.Divide(actual, divisor, level);
+                for (int i = 0; i < values.Length; i++)
+                {
+                    Assert.AreEqual(BitConverter.DoubleToInt64Bits(scalar[i]), BitConverter.DoubleToInt64Bits(actual[i]), $"{values[i]} / {divisor}, {level}");
+                }
+            }
+        }
+    }
+
+    [TestMethod]
+    public void GroupedWeights_HoldEveryWeightOfTheRange_AndZeroElsewhere_InsideTheSource()
+    {
+        // Read back from the layout: tap t of group g of output i sits at 16 g + 8 (t / 2) + t % 2 (lower half for taps 0 and 1, upper
+        // for 2 and 3), four times two values apart, and is the weight of source sample GroupStarts[i] + 4 g + t.
+        foreach (ResampleFilter filter in s_filters)
+        {
+            foreach ((int from, int to) in TableSizes())
+            {
+                var table = ContributionTable.Create(filter, from, to);
+                int groups = (table.MaxCount + 3) / 4;
+                Assert.AreEqual(4 * groups <= from, table.HasGroups, $"{filter} {from} -> {to}");
+                if (!table.HasGroups)
+                {
+                    continue;
+                }
+
+                Assert.AreEqual(groups, table.GroupCount);
+                ReadOnlySpan<short> layout = table.GetGroupWeights();
+                Assert.AreEqual(to * groups * 16, layout.Length);
+                (int interiorStart, int interiorEnd) = table.GroupInterior;
+                for (int i = 0; i < to; i++)
+                {
+                    string where = $"{filter} {from} -> {to}, output {i}";
+                    int first = table.GroupStarts[i];
+                    Assert.IsTrue(first >= 0 && first + (4 * groups) <= from, where);
+                    ReadOnlySpan<int> weights = table.GetWeights(i);
+                    int start = table.GetStart(i);
+                    for (int t = 0; t < 4 * groups; t++)
+                    {
+                        int at = (i * groups * 16) + (t / 4 * 16) + (t % 4 / 2 * 8) + (t % 2);
+                        int source = first + t;
+                        int expected = source >= start && source < start + weights.Length ? weights[source - start] : 0;
+                        for (int copy = 0; copy < 4; copy++)
+                        {
+                            Assert.AreEqual(expected, layout[at + (2 * copy)], $"{where}, tap {t}, copy {copy}");
+                        }
+                    }
+
+                    bool inside = first >= 2 && first + (4 * groups) + 2 <= from;
+                    if (i >= interiorStart && i < interiorEnd)
+                    {
+                        Assert.IsTrue(inside, $"{where}: in the interior {interiorStart}..{interiorEnd}");
+                    }
+                }
+            }
+        }
+    }
+
+    [TestMethod]
+    public void Window_HoldsEveryRowOfEveryOutput_WhenRowsAreProducedInOrder()
+    {
+        // The ring of the resampling: rows are produced in order up to the furthest end needed so far, and only the last Window rows
+        // are kept; every output row must find its rows among them.
+        foreach (ResampleFilter filter in s_filters)
+        {
+            foreach ((int from, int to) in TableSizes())
+            {
+                var table = ContributionTable.Create(filter, from, to);
+                Assert.IsTrue(table.Window >= 1 && table.Window <= table.EndSource - table.FirstSource, $"{filter} {from} -> {to}");
+                int produced = table.FirstSource;
+                for (int i = 0; i < to; i++)
+                {
+                    int start = table.GetStart(i);
+                    produced = Math.Max(produced, start + table.GetWeights(i).Length);
+                    Assert.IsGreaterThanOrEqualTo(produced - table.Window, start, $"{filter} {from} -> {to}, output {i}");
+                }
+            }
+        }
+    }
+
+    [TestMethod]
+    public void Resample_ThroughTheRing_EqualsBothPassesOverEveryRow_OnEveryLevel()
+    {
+        // A reference that keeps every intermediate row: the scalar horizontal pass of every source row, then the scalar vertical pass
+        // of each output row over that buffer. The resampling keeps only a ring of rows and reads premultiplied rows in place.
+        Random random = TestRandom.Create();
+        (int Width, int Height, int ToWidth, int ToHeight)[] sizes = [(50, 41, 23, 17), (31, 9, 70, 40), (64, 64, 63, 65), (5, 300, 7, 11), (7, 3, 2, 200)];
+        foreach (PixelFormat format in new[] { PixelFormat.Rgba32Premultiplied, PixelFormat.Rgba32 })
+        {
+            foreach ((int width, int height, int toWidth, int toHeight) in sizes)
+            {
+                using RasterImage source = RandomImage(random, width, height, format);
+                foreach (ResampleFilter filter in s_filters.Where(f => f != ResampleFilter.Nearest))
+                {
+                    byte[] expected = TwoPassReference(source, toWidth, toHeight, filter);
+                    foreach (SimdLevel level in SimdLevels.All)
+                    {
+                        using RasterImage actual = Resampler.Resample(source, toWidth, toHeight, filter, default, level);
+                        CollectionAssert.AreEqual(expected, Bytes(actual), $"{format} {width}x{height} to {toWidth}x{toHeight}, {filter}, {level}");
                     }
                 }
             }
@@ -432,6 +698,61 @@ public sealed class SimdEquivalenceTests
         }
 
         return image;
+    }
+
+    private static IEnumerable<(int From, int To)> TableSizes()
+    {
+        int[] lengths = [1, 2, 3, 4, 5, 7, 8, 9, 12, 13, 16, 17, 31, 64, 100];
+        foreach (int from in lengths)
+        {
+            foreach (int to in lengths)
+            {
+                yield return (from, to);
+            }
+        }
+
+        yield return (3840, 1920);
+        yield return (2160, 1080);
+        yield return (1920, 3840);
+        yield return (1000, 1);
+        yield return (1, 1000);
+        yield return (4000, 37);
+    }
+
+    /// <summary>Both passes over every row with the scalar kernels, then the conversion to the format of the source.</summary>
+    private static byte[] TwoPassReference(RasterImage source, int width, int height, ResampleFilter filter)
+    {
+        var columns = ContributionTable.Create(filter, source.Width, width, SimdLevel.Scalar);
+        var rows = ContributionTable.Create(filter, source.Height, height, SimdLevel.Scalar);
+        int stride = 4 * width;
+        ushort[] intermediate = new ushort[source.Height * stride];
+        byte[] premultiplied = new byte[4 * source.Width];
+        for (int y = 0; y < source.Height; y++)
+        {
+            if (source.PixelFormat == PixelFormat.Rgba32)
+            {
+                Premultiply.ApplyRow(source.GetRowSpan(y), premultiplied, false, SimdLevel.Scalar);
+            }
+            else
+            {
+                source.GetRowSpan(y).CopyTo(premultiplied);
+            }
+
+            Resampler.HorizontalPass(premultiplied, intermediate.AsSpan(y * stride, stride), columns, SimdLevel.Scalar);
+        }
+
+        byte[] result = new byte[height * stride];
+        for (int y = 0; y < height; y++)
+        {
+            Span<byte> row = result.AsSpan(y * stride, stride);
+            Resampler.VerticalRow(intermediate, stride, rows.GetStart(y), rows.GetWeights(y), row, stride, SimdLevel.Scalar);
+            if (source.PixelFormat == PixelFormat.Rgba32)
+            {
+                Premultiply.RemoveRow(row, row, false, SimdLevel.Scalar);
+            }
+        }
+
+        return result;
     }
 
     private static byte[] Bytes(RasterImage image)

@@ -11,4 +11,9 @@
     <ProjectReference Include="..\PowerSharp.Text\PowerSharp.Text.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- TensorPrimitives for the bulk float work of the resampling weights (spec 14 FR-IMG-582; allowed by spec 02 section 2.1). -->
+    <PackageReference Include="System.Numerics.Tensors" />
+  </ItemGroup>
+
 </Project>

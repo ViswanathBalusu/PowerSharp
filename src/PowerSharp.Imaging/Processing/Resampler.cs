@@ -87,8 +87,8 @@ public static class Resampler
             return Finish(source, ResampleNearest(source, width, height));
         }
 
-        var columns = ContributionTable.Create(filter, source.Width, width);
-        var rows = ContributionTable.Create(filter, source.Height, height);
+        var columns = ContributionTable.Create(filter, source.Width, width, level);
+        var rows = ContributionTable.Create(filter, source.Height, height, level);
         if (columns.IsIdentity && rows.IsIdentity)
         {
             return Finish(source, ResampleNearest(source, width, height));
@@ -100,33 +100,52 @@ public static class Resampler
         }
 
         PixelFormat format = PixelConverter.IsIndexed(sourceFormat) ? PixelFormat.Rgba32 : sourceFormat;
-        int firstRow = rows.FirstSource;
 
-        // The scratch rows are images too, so that their bytes count against the memory budget like the result; once the intermediate
-        // rows (8 bytes per pixel) exist, the 4 × width bytes of an output row fit in an array.
-        var intermediate = RasterImage.Create(width, rows.EndSource - firstRow, PixelFormat.Rgba64);
+        // The intermediate rows live in a ring of rows.Window rows, filled in source order as the output rows need them: every row of
+        // an output row is among the last Window rows produced (ContributionTable.Window), so no row is computed twice and the ring
+        // stays small enough for the cache. The scratch rows are images too, so that their bytes count against the memory budget like
+        // the result; once they exist, the 4 × width bytes of an output row and the row offsets fit in arrays.
+        int capacity = rows.Window;
+        var intermediate = RasterImage.Create(width, capacity, PixelFormat.Rgba64);
         RasterImage? sourceRow = null;
         RasterImage? result = null;
         byte[] outputRow = ArrayPool<byte>.Shared.Rent(4 * width);
+        int[] offsets = ArrayPool<int>.Shared.Rent(rows.MaxCount);
         try
         {
             sourceRow = RasterImage.Create(source.Width, 1, PixelFormat.Rgba32Premultiplied);
             Span<byte> premultiplied = sourceRow.GetRowSpan(0);
-            for (int y = firstRow; y < rows.EndSource; y++)
-            {
-                PixelConverter.Convert(source.GetRowSpan(y), sourceFormat, premultiplied, PixelFormat.Rgba32Premultiplied, source.Width, palette, null, null, level);
-                HorizontalPass(premultiplied, Words(intermediate.GetRowSpan(y - firstRow)), columns, level);
-            }
-
             result = RasterImage.Create(width, height, format);
             Span<byte> output = outputRow.AsSpan(0, 4 * width);
             bool direct = format == PixelFormat.Rgba32Premultiplied;
             ReadOnlySpan<ushort> words = MemoryMarshal.Cast<byte, ushort>(intermediate.GetBufferSpan());
             int stride = intermediate.Stride / sizeof(ushort);
+            int produced = rows.FirstSource;
             for (int y = 0; y < height; y++)
             {
+                int start = rows.GetStart(y);
+                ReadOnlySpan<int> weights = rows.GetWeights(y);
+                for (; produced < start + weights.Length; produced++)
+                {
+                    // A premultiplied RGBA source row is read in place; any other is converted first.
+                    ReadOnlySpan<byte> pixels = source.GetRowSpan(produced);
+                    if (sourceFormat != PixelFormat.Rgba32Premultiplied)
+                    {
+                        PixelConverter.Convert(pixels, sourceFormat, premultiplied, PixelFormat.Rgba32Premultiplied, source.Width, palette, null, null, level);
+                        pixels = premultiplied;
+                    }
+
+                    HorizontalPass(pixels, Words(intermediate.GetRowSpan((produced - rows.FirstSource) % capacity)), columns, level);
+                }
+
+                Span<int> rowOffsets = offsets.AsSpan(0, weights.Length);
+                for (int k = 0; k < rowOffsets.Length; k++)
+                {
+                    rowOffsets[k] = ((start + k - rows.FirstSource) % capacity) * stride;
+                }
+
                 Span<byte> target = direct ? result.GetRowSpan(y) : output;
-                VerticalRow(words, stride, rows.GetStart(y) - firstRow, rows.GetWeights(y), target, 4 * width, level);
+                VerticalRow(words, rowOffsets, weights, target, 4 * width, level);
                 if (!direct)
                 {
                     PixelConverter.Convert(output, PixelFormat.Rgba32Premultiplied, result.GetRowSpan(y), format, width, default, null, null, level);
@@ -143,6 +162,7 @@ public static class Resampler
             sourceRow?.Dispose();
             intermediate.Dispose();
             ArrayPool<byte>.Shared.Return(outputRow);
+            ArrayPool<int>.Shared.Return(offsets);
         }
     }
 
@@ -163,22 +183,27 @@ public static class Resampler
             return;
         }
 
+        // One sample at a time; the table keeps every range inside its source length, which the row holds, so the reads go through
+        // references without a bounds check per sample.
+        ReadOnlySpan<int> starts = table.Starts;
+        ReadOnlySpan<int> offsets = table.Offsets;
+        ref int weight = ref MemoryMarshal.GetReference(table.Weights);
+        ref byte first = ref MemoryMarshal.GetReference(source);
         for (int x = 0; x < table.Length; x++)
         {
-            int start = 4 * table.GetStart(x);
-            ReadOnlySpan<int> weights = table.GetWeights(x);
+            ref byte pixel = ref Unsafe.Add(ref first, 4 * starts[x]);
             int red = 0;
             int green = 0;
             int blue = 0;
             int alpha = 0;
-            for (int k = 0; k < weights.Length; k++)
+            for (int k = offsets[x]; k < offsets[x + 1]; k++)
             {
-                int weight = weights[k];
-                int index = start + (4 * k);
-                red += weight * source[index];
-                green += weight * source[index + 1];
-                blue += weight * source[index + 2];
-                alpha += weight * source[index + 3];
+                int w = Unsafe.Add(ref weight, k);
+                red += w * pixel;
+                green += w * Unsafe.Add(ref pixel, 1);
+                blue += w * Unsafe.Add(ref pixel, 2);
+                alpha += w * Unsafe.Add(ref pixel, 3);
+                pixel = ref Unsafe.Add(ref pixel, 4);
             }
 
             destination[4 * x] = ToIntermediate(red);
@@ -208,7 +233,43 @@ public static class Resampler
             throw new ArgumentException("The rows or the destination do not hold the pixels of the vertical pass.", nameof(buffer));
         }
 
-        int i = level == SimdLevel.Scalar ? 0 : ResampleSimd.VerticalRow(buffer, stride, firstRow, weights, destination, length, level);
+        // Every row start is below the length of the buffer, which was checked above, so it fits an int.
+        int[] offsets = new int[weights.Length];
+        for (int k = 0; k < offsets.Length; k++)
+        {
+            offsets[k] = (int)Math.Min(((long)(firstRow + k)) * stride, buffer.Length);
+        }
+
+        VerticalRow(buffer, offsets, weights, destination, length, level);
+    }
+
+    /// <summary>
+    /// The vertical pass of one output row over rows anywhere in a buffer: the weighted sum of the intermediate rows that start at the
+    /// samples <paramref name="rows"/>, rounded to 8 bits as <see cref="VerticalRow(ReadOnlySpan{ushort}, int, int, ReadOnlySpan{int}, Span{byte}, int, SimdLevel)"/>
+    /// does. The resampling keeps its intermediate rows in a ring, so consecutive taps need not be consecutive rows.
+    /// </summary>
+    /// <param name="buffer">The intermediate rows; every sample at most 32,640, as the horizontal pass gives.</param>
+    /// <param name="rows">The start in samples of the row of each tap.</param>
+    /// <param name="weights">The weights of the rows, at least one, as many as <paramref name="rows"/>.</param>
+    /// <param name="destination">Receives the bytes; at least <paramref name="length"/> long.</param>
+    /// <param name="length">The number of samples of a row, four per pixel.</param>
+    /// <param name="level">The widest vector width the kernel may use.</param>
+    internal static void VerticalRow(ReadOnlySpan<ushort> buffer, ReadOnlySpan<int> rows, ReadOnlySpan<int> weights, Span<byte> destination, int length, SimdLevel level)
+    {
+        bool fits = (length & 3) == 0 && length >= 0 && destination.Length >= length && weights.Length > 0 && rows.Length == weights.Length;
+        for (int k = 0; fits && k < rows.Length; k++)
+        {
+            fits = rows[k] >= 0 && (long)rows[k] + length <= buffer.Length;
+        }
+
+        if (!fits)
+        {
+            throw new ArgumentException("The rows or the destination do not hold the pixels of the vertical pass.", nameof(buffer));
+        }
+
+        // The checks above keep every read inside the buffer, so the scalar loop reads through references.
+        int i = level == SimdLevel.Scalar ? 0 : ResampleSimd.VerticalRow(buffer, rows, weights, destination, length, level);
+        ref ushort first = ref MemoryMarshal.GetReference(buffer);
         for (; i < length; i += 4)
         {
             int red = 0;
@@ -218,11 +279,11 @@ public static class Resampler
             for (int k = 0; k < weights.Length; k++)
             {
                 int weight = weights[k];
-                int index = (int)(((long)(firstRow + k) * stride) + i);
-                red += weight * buffer[index];
-                green += weight * buffer[index + 1];
-                blue += weight * buffer[index + 2];
-                alpha += weight * buffer[index + 3];
+                ref ushort pixel = ref Unsafe.Add(ref first, rows[k] + i);
+                red += weight * pixel;
+                green += weight * Unsafe.Add(ref pixel, 1);
+                blue += weight * Unsafe.Add(ref pixel, 2);
+                alpha += weight * Unsafe.Add(ref pixel, 3);
             }
 
             int a = ToByte(alpha);

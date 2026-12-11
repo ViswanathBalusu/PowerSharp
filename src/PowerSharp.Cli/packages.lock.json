@@ -86,7 +86,8 @@
         "dependencies": {
           "PowerSharp.Graphics": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )",
-          "PowerSharp.Text": "[0.1.0-dev, )"
+          "PowerSharp.Text": "[0.1.0-dev, )",
+          "System.Numerics.Tensors": "[11.0.1, )"
         }
       },
       "powersharp.import.html": {
@@ -153,6 +154,12 @@
         "requested": "[11.0.1, )",
         "resolved": "11.0.1",
         "contentHash": "ES2UAKbqf2VlwjGDGDj3kosrDEJ9BtEQ45MBmNKZ72wXgGsyyuv+FDORkunOYfWgf14PVbSFzLwaOeBgyXZwTg=="
+      },
+      "System.Numerics.Tensors": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "uPSmX+cg54OfWRVcMgadiGC7UaZ4GE06YraiR0AFKbwafCq95qCJq+apW7BU2cgN3CDp4jJhKNCStTukRSeX9Q=="
       }
     }
   }
