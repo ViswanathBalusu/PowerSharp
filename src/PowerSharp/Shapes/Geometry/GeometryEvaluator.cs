@@ -1,0 +1,352 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Buffers;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using PowerSharp.Diagnostics;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
+
+namespace PowerSharp.Shapes.Geometry;
+
+/// <summary>
+/// Evaluates geometry definitions (spec 09 sections 3.6 and 6.4). This part evaluates the guides, steps 1 to 3 of section 6.4: the
+/// built-in guides from the size, then the adjust values, then the guides, in definition order (FR-SHP-118 to FR-SHP-121).
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>Order.</b> The built-ins are seeded from the width and height (<see cref="BuiltInGuides"/>). Each adjust value then takes the
+/// declared value of the same name when the caller gives one (a <c>a:prstGeom/a:avLst</c> entry, FR-SHP-083; the last one wins when a
+/// name is declared twice), else its own formula; declared values whose name the definition does not have are ignored. Then each
+/// guide is computed from the slots before it. Values are IEEE doubles with no intermediate rounding (FR-SHP-118, through
+/// <see cref="FormulaOperators"/>), so the result is the same on every platform.
+/// </para>
+/// <para>
+/// <b>Invalid geometry.</b> A formula with an invalid reference evaluates to 0 and is reported as <c>PS0907</c>
+/// (<c>InvalidGeometry</c>) with the arguments <c>guide</c>, <c>reference</c> and <c>reason</c>, once per
+/// operation for each guide and reference; the other values are computed as usual (FR-SHP-120). A declared adjust value whose
+/// formula refers to anything but a built-in guide is invalid in the same way (spec 09 SR-SHP-051). A definition with more
+/// formulas than the guide limit (<see cref="GeometryEvaluationContext.MaxGuides"/>, spec 09 section 8) is not evaluated: every
+/// formula is 0, <see cref="GuideValues.LimitExceeded"/> is set so that the caller produces empty geometry, and <c>PS0907</c> is
+/// reported (FR-SHP-303).
+/// </para>
+/// <para>
+/// <b>Values that are not finite.</b> A guide that overflows to an infinity, or a NaN that follows from one, is kept and flows into
+/// the guides after it (see <see cref="FormulaOperators"/>); the path evaluation drops a path that ends up with such a value and
+/// reports <c>PS0910</c> (FR-SHP-139).
+/// </para>
+/// <para>
+/// <b>Memory.</b> <see cref="EvaluateGuides(GuideProgram, double, double, IReadOnlyList{GeometryGuide}?, in GeometryEvaluationContext)"/>
+/// rents its slot buffer from <see cref="ArrayPool{T}.Shared"/> and returns it when the <see cref="GuideValues"/> are disposed; with
+/// the compiled program cached per definition (<see cref="GuideProgram"/>) an evaluation without diagnostics allocates nothing
+/// (NFR-SHP-003). Evaluation is pure and safe to run concurrently (NFR-SHP-008).
+/// </para>
+/// </remarks>
+internal static class GeometryEvaluator
+{
+    /// <summary>
+    /// Evaluates the guides of a program into a pooled buffer; dispose the result to return the buffer.
+    /// </summary>
+    /// <param name="program">The compiled definition.</param>
+    /// <param name="width">The width of the shape in EMU.</param>
+    /// <param name="height">The height of the shape in EMU.</param>
+    /// <param name="adjustValues">The declared adjust values that override the defaults by name, or <see langword="null"/> for none.</param>
+    /// <param name="context">Where diagnostics go and the limits.</param>
+    /// <returns>The values of every slot of the program.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="program"/> is <see langword="null"/>.</exception>
+    internal static GuideValues EvaluateGuides(
+        GuideProgram program,
+        double width,
+        double height,
+        IReadOnlyList<GeometryGuide>? adjustValues,
+        in GeometryEvaluationContext context)
+    {
+        ArgumentNullException.ThrowIfNull(program);
+        double[] buffer = ArrayPool<double>.Shared.Rent(program.SlotCount);
+        try
+        {
+            bool complete = EvaluateGuides(program, buffer.AsSpan(0, program.SlotCount), width, height, adjustValues, context);
+            return new GuideValues(program, buffer, limitExceeded: !complete);
+        }
+        catch
+        {
+            ArrayPool<double>.Shared.Return(buffer);
+            throw;
+        }
+    }
+
+    /// <summary>Evaluates the guides of a program into caller-provided slots.</summary>
+    /// <param name="program">The compiled definition.</param>
+    /// <param name="slots">The slots to fill; at least <see cref="GuideProgram.SlotCount"/> long.</param>
+    /// <param name="width">The width of the shape in EMU.</param>
+    /// <param name="height">The height of the shape in EMU.</param>
+    /// <param name="adjustValues">The declared adjust values that override the defaults by name, or <see langword="null"/> for none.</param>
+    /// <param name="context">Where diagnostics go and the limits.</param>
+    /// <returns><see langword="false"/> when the definition exceeds the guide limit and every formula was set to 0.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="program"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="slots"/> is shorter than the program needs.</exception>
+    internal static bool EvaluateGuides(
+        GuideProgram program,
+        Span<double> slots,
+        double width,
+        double height,
+        IReadOnlyList<GeometryGuide>? adjustValues,
+        in GeometryEvaluationContext context)
+    {
+        ArgumentNullException.ThrowIfNull(program);
+        if (slots.Length < program.SlotCount)
+        {
+            throw new ArgumentException("The span is shorter than the slots of the program.", nameof(slots));
+        }
+
+        BuiltInGuides.Seed(slots, width, height);
+        int count = program.FormulaCount;
+        if (count > context.MaxGuides)
+        {
+            slots.Slice(BuiltInGuides.Count, count).Clear();
+            ReportLimit(count, context);
+            return false;
+        }
+
+        ReportIssues(program, context);
+        int adjustCount = program.AdjustCount;
+        bool hasDeclared = adjustValues is { Count: > 0 };
+        for (int i = 0; i < count; i++)
+        {
+            int declared = hasDeclared && i < adjustCount ? FindDeclared(adjustValues!, program.GetName(i)) : -1;
+            slots[BuiltInGuides.Count + i] = declared < 0
+                ? program.Execute(i, slots)
+                : EvaluateDeclared(adjustValues![declared], slots, context);
+        }
+
+        return true;
+    }
+
+    // The last declared adjust value with the name, or -1.
+    private static int FindDeclared(IReadOnlyList<GeometryGuide> adjustValues, string name)
+    {
+        for (int i = adjustValues.Count - 1; i >= 0; i--)
+        {
+            if (string.Equals(adjustValues[i].Name, name, StringComparison.Ordinal))
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    // A declared adjust value sees the built-in guides only (SR-SHP-051); the built-ins are already in their slots.
+    private static double EvaluateDeclared(GeometryGuide declared, ReadOnlySpan<double> slots, in GeometryEvaluationContext context)
+    {
+        GuideFormula formula = declared.Formula;
+        if (!TryReadBuiltIn(formula.A, slots, out double x, out string? bad)
+            || !TryReadBuiltIn(formula.B.GetValueOrDefault(), slots, out double y, out bad)
+            || !TryReadBuiltIn(formula.C.GetValueOrDefault(), slots, out double z, out bad))
+        {
+            Report(context, declared.Name, bad ?? string.Empty, ReasonOf(GuideIssueKind.NotBuiltIn), "notBuiltIn");
+            return 0.0;
+        }
+
+        return FormulaOperators.Evaluate(formula.Operator, x, y, z);
+    }
+
+    // An operand the operator does not take is the default value, the literal 0.
+    private static bool TryReadBuiltIn(GeometryValue value, ReadOnlySpan<double> slots, out double result, [NotNullWhen(false)] out string? name)
+    {
+        name = value.GuideName;
+        if (name is null)
+        {
+            result = value.Literal;
+            return true;
+        }
+
+        if (BuiltInGuides.TryFind(name, out int slot))
+        {
+            result = slots[slot];
+            name = null;
+            return true;
+        }
+
+        result = 0.0;
+        return false;
+    }
+
+    private static void ReportIssues(GuideProgram program, in GeometryEvaluationContext context)
+    {
+        ReadOnlySpan<GuideIssue> issues = program.Issues;
+        if (issues.IsEmpty || context.Reporter is not { } reporter || !reporter.IsEnabled(DiagnosticDescriptors.InvalidGeometry))
+        {
+            return;
+        }
+
+        foreach (GuideIssue issue in issues)
+        {
+            Report(context, program.GetName(issue.Formula), issue.Reference, ReasonOf(issue.Kind), KeyOf(issue.Kind));
+        }
+    }
+
+    private static void ReportLimit(int count, in GeometryEvaluationContext context)
+    {
+        if (context.Reporter is not { } reporter || !reporter.IsEnabled(DiagnosticDescriptors.InvalidGeometry))
+        {
+            return;
+        }
+
+        string reason = string.Create(
+            CultureInfo.InvariantCulture,
+            $"the geometry has {count} adjust values and guides, more than the limit of {context.MaxGuides}; it is evaluated as empty geometry");
+        reporter.Report(
+            DiagnosticDescriptors.InvalidGeometry,
+            context.Location,
+            [new KeyValuePair<string, string>("reason", reason), new KeyValuePair<string, string>("limit", "MaxGeometryGuides")],
+            deduplicationKey: string.Concat("PS0907:limit:", context.ElementRef),
+            elementRef: context.ElementRef);
+    }
+
+    private static void Report(in GeometryEvaluationContext context, string guide, string reference, string reason, string key)
+    {
+        if (context.Reporter is not { } reporter || !reporter.IsEnabled(DiagnosticDescriptors.InvalidGeometry))
+        {
+            return;
+        }
+
+        string guideText = MessageText.Sanitize(guide);
+        string referenceText = MessageText.Sanitize(reference);
+        reporter.Report(
+            DiagnosticDescriptors.InvalidGeometry,
+            context.Location,
+            [
+                new KeyValuePair<string, string>("guide", guideText),
+                new KeyValuePair<string, string>("reference", referenceText),
+                new KeyValuePair<string, string>("reason", reason),
+            ],
+            deduplicationKey: string.Concat("PS0907:", key, ":", context.ElementRef, ":", guideText, ":", referenceText),
+            elementRef: context.ElementRef);
+    }
+
+    private static string ReasonOf(GuideIssueKind kind)
+    {
+        return kind switch
+        {
+            GuideIssueKind.SelfReference => "the guide refers to itself; it evaluates to 0",
+            GuideIssueKind.ForwardReference => "the guide refers to a guide defined after it; it evaluates to 0",
+            GuideIssueKind.NotBuiltIn => "an adjust value may refer to built-in guides only; it evaluates to 0",
+            _ => "the guide refers to a name that is neither built in nor defined; it evaluates to 0",
+        };
+    }
+
+    private static string KeyOf(GuideIssueKind kind)
+    {
+        return kind switch
+        {
+            GuideIssueKind.SelfReference => "self",
+            GuideIssueKind.ForwardReference => "forward",
+            GuideIssueKind.NotBuiltIn => "notBuiltIn",
+            _ => "unknown",
+        };
+    }
+}
+
+/// <summary>
+/// Where the diagnostics of a geometry evaluation go and the limits it observes. The default value reports nothing and uses the
+/// default limits.
+/// </summary>
+internal readonly struct GeometryEvaluationContext
+{
+    private static readonly long s_defaultMaxGuides = new ResourceLimits().MaxGeometryGuides;
+
+    private readonly long _maxGuides;
+
+    /// <summary>Initializes a context.</summary>
+    /// <param name="reporter">The reporter of the operation, or <see langword="null"/> to report nothing.</param>
+    /// <param name="location">The part and position of the geometry, or <see langword="null"/>.</param>
+    /// <param name="elementRef">The element reference of the shape (spec 38 section 4), or <see langword="null"/>.</param>
+    /// <param name="limits">The limits, or <see langword="null"/> for the defaults.</param>
+    internal GeometryEvaluationContext(DiagnosticsReporter? reporter, DiagnosticLocation? location = null, string? elementRef = null, ResourceLimits? limits = null)
+    {
+        Reporter = reporter;
+        Location = location;
+        ElementRef = elementRef;
+        _maxGuides = limits?.MaxGeometryGuides ?? 0;
+    }
+
+    /// <summary>Gets the reporter, or <see langword="null"/>.</summary>
+    internal DiagnosticsReporter? Reporter { get; }
+
+    /// <summary>Gets the location the diagnostics name, or <see langword="null"/>.</summary>
+    internal DiagnosticLocation? Location { get; }
+
+    /// <summary>Gets the element reference the diagnostics carry, or <see langword="null"/>.</summary>
+    internal string? ElementRef { get; }
+
+    /// <summary>Gets the most adjust values and guides one geometry may define (<see cref="ResourceLimits.MaxGeometryGuides"/>).</summary>
+    internal long MaxGuides => _maxGuides > 0 ? _maxGuides : s_defaultMaxGuides;
+}
+
+/// <summary>
+/// The values of every slot of an evaluated guide program, in a buffer rented from <see cref="ArrayPool{T}.Shared"/>. Dispose it
+/// once to return the buffer, and do not copy it.
+/// </summary>
+internal ref struct GuideValues
+{
+    private double[]? _buffer;
+
+    internal GuideValues(GuideProgram program, double[] buffer, bool limitExceeded)
+    {
+        Program = program;
+        _buffer = buffer;
+        LimitExceeded = limitExceeded;
+    }
+
+    /// <summary>Gets the program the values belong to.</summary>
+    internal readonly GuideProgram Program { get; }
+
+    /// <summary>Gets a value indicating whether the definition exceeded the guide limit, so that it evaluates as empty geometry.</summary>
+    internal readonly bool LimitExceeded { get; }
+
+    /// <summary>Gets the values, one per slot (see <see cref="GuideProgram"/>).</summary>
+    /// <exception cref="ObjectDisposedException">The values were disposed.</exception>
+    internal readonly ReadOnlySpan<double> Slots
+    {
+        get
+        {
+            ObjectDisposedException.ThrowIf(_buffer is null, typeof(GuideValues));
+            return _buffer.AsSpan(0, Program.SlotCount);
+        }
+    }
+
+    /// <summary>Gets the value of a slot.</summary>
+    /// <param name="slot">The slot.</param>
+    /// <returns>The value.</returns>
+    internal readonly double this[int slot] => Slots[slot];
+
+    /// <summary>Gets the value a name has in the final scope: the last definition of the name, else the built-in guide.</summary>
+    /// <param name="name">The name.</param>
+    /// <param name="value">The value, or 0 when the name is not defined.</param>
+    /// <returns><see langword="true"/> when the name is defined or built in.</returns>
+    internal readonly bool TryGetGuide(ReadOnlySpan<char> name, out double value)
+    {
+        if (Program.TryGetSlot(name, out int slot))
+        {
+            value = Slots[slot];
+            return true;
+        }
+
+        value = 0.0;
+        return false;
+    }
+
+    /// <summary>Returns the buffer to the pool; later calls do nothing.</summary>
+    internal void Dispose()
+    {
+        double[]? buffer = _buffer;
+        _buffer = null;
+        if (buffer is not null)
+        {
+            ArrayPool<double>.Shared.Return(buffer);
+        }
+    }
+}

@@ -4429,3 +4429,17 @@ static PowerSharp.Animation.MotionPointTypes.TryParse(string? text, int pointCou
 ~override PowerSharp.Animation.Formulas.SeededRandom.ToString() -> string
 ~override PowerSharp.Animation.MotionPathBounds.Equals(object obj) -> bool
 ~override PowerSharp.Animation.MotionPathBounds.ToString() -> string
+PowerSharp.Shapes.Geometry.GeometryGuide
+PowerSharp.Shapes.Geometry.GeometryGuide.Deconstruct(out string! name, out PowerSharp.Shapes.Geometry.GuideFormula! formula) -> void
+PowerSharp.Shapes.Geometry.GeometryGuide.Equals(PowerSharp.Shapes.Geometry.GeometryGuide other) -> bool
+PowerSharp.Shapes.Geometry.GeometryGuide.Formula.get -> PowerSharp.Shapes.Geometry.GuideFormula!
+PowerSharp.Shapes.Geometry.GeometryGuide.Formula.init -> void
+PowerSharp.Shapes.Geometry.GeometryGuide.GeometryGuide() -> void
+PowerSharp.Shapes.Geometry.GeometryGuide.GeometryGuide(string! name, PowerSharp.Shapes.Geometry.GuideFormula! formula) -> void
+PowerSharp.Shapes.Geometry.GeometryGuide.Name.get -> string!
+PowerSharp.Shapes.Geometry.GeometryGuide.Name.init -> void
+override PowerSharp.Shapes.Geometry.GeometryGuide.GetHashCode() -> int
+static PowerSharp.Shapes.Geometry.GeometryGuide.operator !=(PowerSharp.Shapes.Geometry.GeometryGuide left, PowerSharp.Shapes.Geometry.GeometryGuide right) -> bool
+static PowerSharp.Shapes.Geometry.GeometryGuide.operator ==(PowerSharp.Shapes.Geometry.GeometryGuide left, PowerSharp.Shapes.Geometry.GeometryGuide right) -> bool
+~override PowerSharp.Shapes.Geometry.GeometryGuide.Equals(object obj) -> bool
+~override PowerSharp.Shapes.Geometry.GeometryGuide.ToString() -> string
