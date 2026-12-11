@@ -1510,7 +1510,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.28.02 — Bundled test font set
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T36.02.02
 - Spec: FR-TST-023
