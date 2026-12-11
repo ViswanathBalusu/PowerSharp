@@ -5930,3 +5930,47 @@ static PowerSharp.Security.PasswordRequest.operator !=(PowerSharp.Security.Passw
 static PowerSharp.Security.PasswordRequest.operator ==(PowerSharp.Security.PasswordRequest left, PowerSharp.Security.PasswordRequest right) -> bool
 ~override PowerSharp.Security.PasswordRequest.Equals(object obj) -> bool
 ~override PowerSharp.Security.PasswordRequest.ToString() -> string
+PowerSharp.Vba.Risk.MacroCategory
+PowerSharp.Vba.Risk.MacroCategory.AutoExec = 0 -> PowerSharp.Vba.Risk.MacroCategory
+PowerSharp.Vba.Risk.MacroCategory.Declare = 5 -> PowerSharp.Vba.Risk.MacroCategory
+PowerSharp.Vba.Risk.MacroCategory.DynamicCodeAndEvasion = 3 -> PowerSharp.Vba.Risk.MacroCategory
+PowerSharp.Vba.Risk.MacroCategory.FileSystemAndRegistry = 4 -> PowerSharp.Vba.Risk.MacroCategory
+PowerSharp.Vba.Risk.MacroCategory.NetworkAndDownload = 2 -> PowerSharp.Vba.Risk.MacroCategory
+PowerSharp.Vba.Risk.MacroCategory.ShellAndProcess = 1 -> PowerSharp.Vba.Risk.MacroCategory
+PowerSharp.Vba.Risk.MacroFinding
+PowerSharp.Vba.Risk.MacroFinding.Category.get -> PowerSharp.Vba.Risk.MacroCategory
+PowerSharp.Vba.Risk.MacroFinding.Detail.get -> string?
+PowerSharp.Vba.Risk.MacroFinding.Explanation.get -> string!
+PowerSharp.Vba.Risk.MacroFinding.Line.get -> int
+PowerSharp.Vba.Risk.MacroFinding.MatchedText.get -> string!
+PowerSharp.Vba.Risk.MacroFinding.ModuleName.get -> string!
+PowerSharp.Vba.Risk.MacroFinding.RuleId.get -> string!
+PowerSharp.Vba.Risk.MacroFinding.Severity.get -> PowerSharp.Vba.Risk.MacroSeverity
+PowerSharp.Vba.Risk.MacroRule
+PowerSharp.Vba.Risk.MacroRule.Category.get -> PowerSharp.Vba.Risk.MacroCategory
+PowerSharp.Vba.Risk.MacroRule.Explanation.get -> string!
+PowerSharp.Vba.Risk.MacroRule.Id.get -> string!
+PowerSharp.Vba.Risk.MacroRule.ModuleKinds.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Vba.VbaModuleKind>!
+PowerSharp.Vba.Risk.MacroRule.Severity.get -> PowerSharp.Vba.Risk.MacroSeverity
+PowerSharp.Vba.Risk.MacroRule.Title.get -> string!
+PowerSharp.Vba.Risk.MacroRuleTable
+PowerSharp.Vba.Risk.MacroRuleTable.Find(string! id) -> PowerSharp.Vba.Risk.MacroRule?
+PowerSharp.Vba.Risk.MacroRuleTable.Rules.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Vba.Risk.MacroRule!>!
+PowerSharp.Vba.Risk.MacroRuleTable.Version.get -> int
+PowerSharp.Vba.Risk.MacroScanResult
+PowerSharp.Vba.Risk.MacroScanResult.Findings.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Vba.Risk.MacroFinding!>!
+PowerSharp.Vba.Risk.MacroScanResult.IsTruncated.get -> bool
+PowerSharp.Vba.Risk.MacroScanResult.ModulesScanned.get -> int
+PowerSharp.Vba.Risk.MacroScanResult.RuleTableVersion.get -> int
+PowerSharp.Vba.Risk.MacroScanner
+PowerSharp.Vba.Risk.MacroSeverity
+PowerSharp.Vba.Risk.MacroSeverity.High = 3 -> PowerSharp.Vba.Risk.MacroSeverity
+PowerSharp.Vba.Risk.MacroSeverity.Info = 0 -> PowerSharp.Vba.Risk.MacroSeverity
+PowerSharp.Vba.Risk.MacroSeverity.Low = 1 -> PowerSharp.Vba.Risk.MacroSeverity
+PowerSharp.Vba.Risk.MacroSeverity.Medium = 2 -> PowerSharp.Vba.Risk.MacroSeverity
+const PowerSharp.Vba.Risk.MacroScanner.MaxFindings = 10000 -> int
+const PowerSharp.Vba.Risk.MacroScanner.MaxMatchedTextLength = 256 -> int
+override PowerSharp.Vba.Risk.MacroFinding.ToString() -> string!
+override PowerSharp.Vba.Risk.MacroRule.ToString() -> string!
+static PowerSharp.Vba.Risk.MacroRuleTable.Default.get -> PowerSharp.Vba.Risk.MacroRuleTable!
+static PowerSharp.Vba.Risk.MacroScanner.Scan(PowerSharp.Vba.VbaProject! project, PowerSharp.Vba.Risk.MacroRuleTable? ruleTable = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Vba.Risk.MacroScanResult!

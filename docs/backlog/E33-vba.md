@@ -330,7 +330,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.08.01 — Rule table and scanner
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T33.01.04
 - Spec: FR-VBA-160, FR-VBA-167, FR-VBA-169, FR-VBA-170, FR-VBA-203
