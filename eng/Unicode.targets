@@ -1,0 +1,53 @@
+<Project>
+  <!--
+    Unicode table generation (spec 12 section 6.3, FR-LYT-100, T12.07.02). Directory.Build.targets imports this file for
+    PowerSharp.Text only.
+
+    The generated sources under src/PowerSharp.Text/Unicode/Generated/ are committed. This target regenerates them with
+    the generate command of tools/UnicodeGen/UnicodeGen.cs when an input (the pinned UCD files of eng/unicode/, or a source
+    file of tools/UnicodeGen/) is newer than the generated files. Builds without such a change skip the target through
+    Inputs/Outputs, so they never start the generator. The generator rewrites only files whose content changes; the
+    target then touches all generated files so the next build sees them as up to date.
+
+    Opt out with -p:PowerSharpGenerateUnicodeTables=false. CI (CI=true) is opted out by default: it builds the committed
+    files and runs the check mode of that command (generate with the check option), which fails when they differ from a
+    regeneration.
+  -->
+  <PropertyGroup>
+    <PowerSharpGenerateUnicodeTables Condition="'$(PowerSharpGenerateUnicodeTables)' == '' and '$(CI)' == 'true'">false</PowerSharpGenerateUnicodeTables>
+    <PowerSharpGenerateUnicodeTables Condition="'$(PowerSharpGenerateUnicodeTables)' == ''">true</PowerSharpGenerateUnicodeTables>
+    <_PowerSharpUnicodeGeneratedDir>$(MSBuildProjectDirectory)$([System.IO.Path]::DirectorySeparatorChar)Unicode$([System.IO.Path]::DirectorySeparatorChar)Generated$([System.IO.Path]::DirectorySeparatorChar)</_PowerSharpUnicodeGeneratedDir>
+    <_PowerSharpDotnetHost Condition="'$(DOTNET_HOST_PATH)' != ''">$(DOTNET_HOST_PATH)</_PowerSharpDotnetHost>
+    <_PowerSharpDotnetHost Condition="'$(_PowerSharpDotnetHost)' == ''">dotnet</_PowerSharpDotnetHost>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(PowerSharpGenerateUnicodeTables)' == 'true'">
+    <_PowerSharpUnicodeInput Include="$(PowerSharpRepoRoot)eng/unicode/versions.json" />
+    <_PowerSharpUnicodeInput Include="$(PowerSharpRepoRoot)eng/unicode/*/*.txt" />
+    <_PowerSharpUnicodeInput Include="$(PowerSharpRepoRoot)tools/UnicodeGen/*.cs" />
+    <!-- The main file is named explicitly so a deleted output folder still counts as out of date. -->
+    <_PowerSharpUnicodeOutput Include="$(_PowerSharpUnicodeGeneratedDir)UnicodeTables.g.cs" />
+    <_PowerSharpUnicodeOutput Include="$(_PowerSharpUnicodeGeneratedDir)*.g.cs" />
+  </ItemGroup>
+
+  <Target Name="PowerSharpGenerateUnicodeTables"
+          BeforeTargets="BeforeBuild"
+          Condition="'$(PowerSharpGenerateUnicodeTables)' == 'true' and '$(DesignTimeBuild)' != 'true'"
+          Inputs="@(_PowerSharpUnicodeInput)"
+          Outputs="@(_PowerSharpUnicodeOutput)">
+    <Message Importance="high" Text="$(MSBuildProjectName): Unicode inputs changed, regenerating Unicode/Generated with tools/UnicodeGen" />
+    <Exec Command="&quot;$(_PowerSharpDotnetHost)&quot; run tools/UnicodeGen/UnicodeGen.cs -- generate"
+          WorkingDirectory="$(PowerSharpRepoRoot)" />
+
+    <ItemGroup>
+      <_PowerSharpUnicodeGenerated Include="$(_PowerSharpUnicodeGeneratedDir)*.g.cs" />
+    </ItemGroup>
+    <Touch Files="@(_PowerSharpUnicodeGenerated)" />
+
+    <!-- Compile items were globbed before the generator ran; pick up added and removed files. -->
+    <ItemGroup>
+      <Compile Remove="Unicode/Generated/*.g.cs" />
+      <Compile Include="Unicode/Generated/*.g.cs" />
+    </ItemGroup>
+  </Target>
+</Project>

@@ -11,6 +11,11 @@
 //   verify  Check the SHA-256 of every file and that every file of the catalog is pinned (no parsing).
 //   parse   Verify, parse every file into property maps, cross-check the maps and print counts per property.
 //           Hash verification happens on every run of parse: a mismatch is an error and nothing is parsed.
+//   generate  (T12.07.02) Parse like parse, pack the properties of chapter 12 section 6.3 into multi-stage tries
+//           (TrieBuilder.cs, UnicodeTableGenerator.cs) and write them as C# sources to
+//           src/PowerSharp.Text/Unicode/Generated/; files whose content is unchanged are not rewritten and stale *.g.cs
+//           files of that folder are removed. Fails when the tables exceed the NFR-LYT-011 budget.
+//           --check writes nothing and exits 1 when the committed files differ from a regeneration (CI).
 //   help    This text.
 //
 // Options:
@@ -18,11 +23,12 @@
 //   --pin           (fetch) allow downloading a version or files that versions.json does not list yet and record them
 //   --refresh       (fetch) download again even when a file with the pinned hash is present
 //   --current       (fetch --pin) make the version the default of versions.json
+//   --check         (generate) compare instead of writing
 //   --root <dir>    repository root (default: the nearest ancestor of the current directory or of this file that holds PowerSharp.slnx)
 //
 // Exit codes: 0 success, 1 hash mismatch, failed download, malformed UCD data or inconsistent maps, 2 usage or input error.
 // This is a repository tool, not library code: only the fetch command uses the network, and only to www.unicode.org.
-// The later tasks of S12.07 add the table emitter (generate) to this tool.
+
 //
 // File-based apps publish with NativeAOT by default, which would restore the ILCompiler packages. This repository
 // allows no packages beyond the .NET shared framework for tools (spec 02 section 2), so it is off.
@@ -30,6 +36,8 @@
 #:property InvariantGlobalization=true
 #:include UcdParsers.cs
 #:include UcdManifest.cs
+#:include TrieBuilder.cs
+#:include UnicodeTableGenerator.cs
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -39,7 +47,7 @@ using PowerSharp.UnicodeGen;
 return await UnicodeGenTool.RunAsync(args, Console.Out, Console.Error, UnicodeGenTool.ScriptPath()).ConfigureAwait(false);
 
 /// <summary>Command line of UnicodeGen.</summary>
-internal sealed record UnicodeGenOptions(string Command, string? Version, bool Pin, bool Refresh, bool MakeCurrent, string? Root);
+internal sealed record UnicodeGenOptions(string Command, string? Version, bool Pin, bool Refresh, bool MakeCurrent, string? Root, bool Check = false);
 
 /// <summary>The command line tool.</summary>
 internal static class UnicodeGenTool
@@ -74,7 +82,7 @@ internal static class UnicodeGenTool
 
         if (options.Command == "help")
         {
-            output.WriteLine("Usage: dotnet run tools/UnicodeGen/UnicodeGen.cs -- <fetch|verify|parse|help> [--version <v>] [--pin] [--refresh] [--current] [--root <dir>]");
+            output.WriteLine("Usage: dotnet run tools/UnicodeGen/UnicodeGen.cs -- <fetch|verify|parse|generate|help> [--version <v>] [--pin] [--refresh] [--current] [--check] [--root <dir>]");
             output.WriteLine("See the header of tools/UnicodeGen/UnicodeGen.cs and eng/unicode/README.md.");
             return Success;
         }
@@ -124,7 +132,12 @@ internal static class UnicodeGenTool
             return UsageError;
         }
 
-        return options.Command == "verify" ? Verify(entry, directory, output, error) : Parse(entry, directory, root, output, error);
+        return options.Command switch
+        {
+            "verify" => Verify(entry, directory, output, error),
+            "generate" => Generate(entry, directory, root, options.Check, output, error),
+            _ => Parse(entry, directory, root, output, error),
+        };
     }
 
     private static int Verify(UcdVersionEntry entry, string directory, TextWriter output, TextWriter error)
@@ -147,19 +160,9 @@ internal static class UnicodeGenTool
 
     private static int Parse(UcdVersionEntry entry, string directory, string root, TextWriter output, TextWriter error)
     {
-        UcdDataSet data;
-        try
+        UcdDataSet? data = Load(entry, directory, error);
+        if (data is null)
         {
-            data = UcdDataSet.Load(directory, entry);
-        }
-        catch (UcdVerificationException ex)
-        {
-            error.WriteLine("UnicodeGen: " + ex.Message);
-            return Failed;
-        }
-        catch (Exception ex) when (ex is InvalidDataException or UcdFormatException)
-        {
-            error.WriteLine("UnicodeGen: " + ex.Message);
             return Failed;
         }
 
@@ -168,6 +171,131 @@ internal static class UnicodeGenTool
             output.WriteLine(line);
         }
 
+        if (!IsConsistent(data, root, error))
+        {
+            return Failed;
+        }
+
+        output.WriteLine("UnicodeGen: all files parsed, hashes verified, maps cross-checked.");
+        return Success;
+    }
+
+    private static UcdDataSet? Load(UcdVersionEntry entry, string directory, TextWriter error)
+    {
+        try
+        {
+            return UcdDataSet.Load(directory, entry);
+        }
+        catch (UcdVerificationException ex)
+        {
+            error.WriteLine("UnicodeGen: " + ex.Message);
+            return null;
+        }
+        catch (Exception ex) when (ex is InvalidDataException or UcdFormatException)
+        {
+            error.WriteLine("UnicodeGen: " + ex.Message);
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Builds the tables and writes them, or with <paramref name="check"/> compares them with the files on disk. Files
+    /// whose content does not change are not rewritten; *.g.cs files of the output folder that the generator no longer
+    /// produces are removed (or, with check, reported).
+    /// </summary>
+    private static int Generate(UcdVersionEntry entry, string directory, string root, bool check, TextWriter output, TextWriter error)
+    {
+        UcdDataSet? data = Load(entry, directory, error);
+        if (data is null || !IsConsistent(data, root, error))
+        {
+            return Failed;
+        }
+
+        UnicodeTableSet set;
+        List<GeneratedFile> files;
+        try
+        {
+            set = UnicodeTableGenerator.BuildTextTables(data);
+            files = UnicodeTableGenerator.Emit(set);
+        }
+        catch (InvalidDataException ex)
+        {
+            error.WriteLine("UnicodeGen: " + ex.Message);
+            return Failed;
+        }
+
+        foreach (string line in set.SizeReport())
+        {
+            output.WriteLine(line);
+        }
+
+        if (set.SizeInBytes > set.BudgetBytes)
+        {
+            error.WriteLine(Invariant($"UnicodeGen: the tables take {set.SizeInBytes} bytes, more than the {set.BudgetBytes} bytes NFR-LYT-011 allows"));
+            return Failed;
+        }
+
+        string outputDirectory = Path.Combine(root, set.OutputDirectory.Replace('/', Path.DirectorySeparatorChar));
+        HashSet<string> expected = new(files.Select(f => Path.GetFileName(f.RelativePath)), StringComparer.OrdinalIgnoreCase);
+        List<string> stale = Directory.Exists(outputDirectory)
+            ? [.. Directory.GetFiles(outputDirectory, "*.g.cs").Where(p => !expected.Contains(Path.GetFileName(p))).Order(StringComparer.Ordinal)]
+            : [];
+        UTF8Encoding utf8 = new(encoderShouldEmitUTF8Identifier: false);
+        int changed = 0;
+        foreach (GeneratedFile file in files)
+        {
+            string path = Path.Combine(root, file.RelativePath.Replace('/', Path.DirectorySeparatorChar));
+            string? current = File.Exists(path) ? File.ReadAllText(path, Encoding.UTF8).ReplaceLineEndings("\n") : null;
+            if (current == file.Content)
+            {
+                continue;
+            }
+
+            changed++;
+            if (check)
+            {
+                error.WriteLine($"UnicodeGen: {file.RelativePath} {(current is null ? "is missing" : "differs from a regeneration")}");
+            }
+            else
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllText(path, file.Content, utf8);
+                output.WriteLine($"wrote    {file.RelativePath}");
+            }
+        }
+
+        foreach (string path in stale)
+        {
+            string relative = Path.GetRelativePath(root, path).Replace(Path.DirectorySeparatorChar, '/');
+            if (check)
+            {
+                error.WriteLine($"UnicodeGen: {relative} is not produced by the generator any more");
+            }
+            else
+            {
+                File.Delete(path);
+                output.WriteLine($"removed  {relative}");
+            }
+        }
+
+        if (check)
+        {
+            if (changed + stale.Count > 0)
+            {
+                error.WriteLine("UnicodeGen: the committed Unicode tables are not what the generator produces; run 'dotnet run tools/UnicodeGen/UnicodeGen.cs -- generate' and commit the result.");
+                return Failed;
+            }
+
+            output.WriteLine(Invariant($"UnicodeGen: the {files.Count} generated files are up to date."));
+            return Success;
+        }
+
+        output.WriteLine(Invariant($"UnicodeGen: {files.Count} files generated, {changed} written, {stale.Count} removed."));
+        return Success;
+    }
+
+    private static bool IsConsistent(UcdDataSet data, string root, TextWriter error)
+    {
         List<string> problems = data.CrossCheck();
         string? noticeProblem = CheckNoticeYear(data, root);
         if (noticeProblem is not null)
@@ -183,11 +311,10 @@ internal static class UnicodeGenTool
                 error.WriteLine("  " + problem);
             }
 
-            return Failed;
+            return false;
         }
 
-        output.WriteLine("UnicodeGen: all files parsed, hashes verified, maps cross-checked.");
-        return Success;
+        return true;
     }
 
     /// <summary>THIRD-PARTY-NOTICES.md names the copyright years of the Unicode data; they follow the files in use.</summary>
@@ -345,6 +472,7 @@ internal static class UnicodeGenTool
         bool pin = false;
         bool refresh = false;
         bool makeCurrent = false;
+        bool check = false;
         for (int i = 0; i < args.Length; i++)
         {
             switch (args[i])
@@ -357,6 +485,9 @@ internal static class UnicodeGenTool
                     break;
                 case "--current":
                     makeCurrent = true;
+                    break;
+                case "--check":
+                    check = true;
                     break;
                 case "--version" or "--root":
                     if (i + 1 >= args.Length)
@@ -390,13 +521,19 @@ internal static class UnicodeGenTool
             }
         }
 
-        if (command is not ("fetch" or "verify" or "parse" or "help"))
+        if (command is not ("fetch" or "verify" or "parse" or "generate" or "help"))
         {
-            error.WriteLine("UnicodeGen: name a command: fetch, verify, parse or help");
+            error.WriteLine("UnicodeGen: name a command: fetch, verify, parse, generate or help");
             return null;
         }
 
-        return new UnicodeGenOptions(command, version, pin, refresh, makeCurrent, root);
+        if (check && command != "generate")
+        {
+            error.WriteLine("UnicodeGen: --check belongs to the generate command");
+            return null;
+        }
+
+        return new UnicodeGenOptions(command, version, pin, refresh, makeCurrent, root, check);
     }
 
     private static string? FindRoot(string startDirectory, string scriptPath)

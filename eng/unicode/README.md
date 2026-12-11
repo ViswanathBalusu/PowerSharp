@@ -1,6 +1,6 @@
 # Unicode Character Database input
 
-This folder holds the pinned Unicode Character Database (UCD) files that `tools/UnicodeGen` reads to generate the Unicode tables of `PowerSharp.Text` and `PowerSharp.Primitives` (spec 12 section 6.3, FR-LYT-100). It is the input pipeline of story S12.07; the table emitter and the MSBuild target come with T12.07.02.
+This folder holds the pinned Unicode Character Database (UCD) files that `tools/UnicodeGen` reads to generate the Unicode tables of `PowerSharp.Text` and `PowerSharp.Primitives` (spec 12 section 6.3, FR-LYT-100). The input pipeline (T12.07.01), the table emitter and the MSBuild target `eng/Unicode.targets` (T12.07.02) belong to story S12.07.
 
 ```text
 eng/unicode/
@@ -18,6 +18,8 @@ The data files are committed. They are plain text, about 6.9 MB for Unicode 17.0
 ```bash
 dotnet run tools/UnicodeGen/UnicodeGen.cs -- verify
 dotnet run tools/UnicodeGen/UnicodeGen.cs -- parse
+dotnet run tools/UnicodeGen/UnicodeGen.cs -- generate
+dotnet run tools/UnicodeGen/UnicodeGen.cs -- generate --check
 dotnet run tools/UnicodeGen/UnicodeGen.cs -- fetch
 dotnet run tools/UnicodeGen/UnicodeGen.cs -- fetch --version 18.0.0 --pin --current
 ```
@@ -26,6 +28,8 @@ dotnet run tools/UnicodeGen/UnicodeGen.cs -- fetch --version 18.0.0 --pin --curr
 |---|---|
 | `verify` | Checks the SHA-256 of every file of the version against `versions.json` and that every file the tool needs is pinned. No parsing. |
 | `parse` | Verifies, then parses every file into property maps (code point ranges to values), cross-checks them and prints the number of ranges and covered code points per property. Exit code 1 on a hash mismatch, a malformed line or an inconsistency. The hashes are verified on every run: a mismatch stops the run before anything is parsed. |
+| `generate` | Parses like `parse`, packs the properties of chapter 12 section 6.3 into multi-stage tries (`TrieBuilder.cs`, `UnicodeTableGenerator.cs`) and writes them as C# sources to `src/PowerSharp.Text/Unicode/Generated/`. Unchanged files are not rewritten; stale `*.g.cs` files there are removed. Prints the table sizes and fails when they exceed NFR-LYT-011. The build of `PowerSharp.Text` runs it through `eng/Unicode.targets` when an input is newer than the generated files (opt out with `-p:PowerSharpGenerateUnicodeTables=false`; off when `CI=true`). |
+| `generate --check` | Writes nothing; exit code 1 when the committed generated files differ from a regeneration. CI runs it. |
 | `fetch` | Downloads the files that are missing or have the wrong hash and verifies each download against the pinned SHA-256. A download that does not match is rejected and the file on disk is left alone. Files that are present and match are not downloaded again (`--refresh` forces it). |
 | `fetch --pin` | For a version or files that `versions.json` does not list yet: downloads them and records URL and SHA-256. Hashes that are already pinned are never rewritten. `--current` also makes the version the default. |
 
@@ -73,7 +77,7 @@ Unicode publishes a new version every September. Steps (FR-LYT-115, ADR-0008):
 1. Read the release notes and the UAX #44 changes. Look for renamed or new data files, new properties or property values and changes to the `@missing` format. If the file set changed, adjust `UcdCatalog` in `tools/UnicodeGen/UcdManifest.cs` and the table above.
 2. Fetch and pin the new version: `dotnet run tools/UnicodeGen/UnicodeGen.cs -- fetch --version <new> --pin --current`. This writes `eng/unicode/<new>/` and adds the URLs and SHA-256 values to `versions.json`. Review the diff of `versions.json`: only the new version appears, the old version's hashes do not change.
 3. Run `parse`. Fix what it reports: new property values that the parsers or `PropertyValueAliases.txt` handling reject, or an inconsistency between files. Update `THIRD-PARTY-NOTICES.md` when the notice reports a new copyright year.
-4. Regenerate the tables (the MSBuild target of T12.07.02, or the `generate` command of the tool once it exists) and commit the regenerated output with the data.
+4. Regenerate the tables (`generate`, or build `PowerSharp.Text`, whose MSBuild target runs it) and commit the regenerated output with the data. New property values change the generated `Ucd*` enums; fix the code that uses them.
 5. Fetch the conformance files of the new version (`BidiTest.txt`, `BidiCharacterTest.txt`, `LineBreakTest.txt`, `GraphemeBreakTest.txt`, `WordBreakTest.txt`, `SentenceBreakTest.txt`, `NormalizationTest.txt`, `emoji-test.txt`) as the test tasks describe and rerun the conformance suites; every one must pass 100 % (TR-LYT-003). Adjust algorithms where UAX #9, #14, #15, #29 or UTS #51 changed.
 6. Update the standards index `docs/standards/README.md` (Unicode, UAX and UTS revisions) and the version named in spec 12, spec 36 and ADR-0008 where they say "17.0".
 7. Remove the folder of the old version when no test or decision needs it, and drop it from `versions.json` in the same change.

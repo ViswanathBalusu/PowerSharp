@@ -233,7 +233,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.07.02 — Table emitter and build integration
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.07.01
 - Spec: FR-LYT-100, NFR-LYT-011

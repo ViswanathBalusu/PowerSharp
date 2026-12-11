@@ -21,6 +21,8 @@
   <ItemGroup>
     <Compile Include="..\..\tools\UnicodeGen\UcdParsers.cs" Link="UnicodeGen\UcdParsers.cs" />
     <Compile Include="..\..\tools\UnicodeGen\UcdManifest.cs" Link="UnicodeGen\UcdManifest.cs" />
+    <Compile Include="..\..\tools\UnicodeGen\TrieBuilder.cs" Link="UnicodeGen\TrieBuilder.cs" />
+    <Compile Include="..\..\tools\UnicodeGen\UnicodeTableGenerator.cs" Link="UnicodeGen\UnicodeTableGenerator.cs" />
   </ItemGroup>
 
 </Project>

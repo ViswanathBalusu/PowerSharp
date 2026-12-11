@@ -6,6 +6,7 @@
   -->
   <Import Project="$(PowerSharpEngDir)LockedRestore.targets" />
   <Import Project="$(PowerSharpEngDir)Packaging.targets" />
+  <Import Project="$(PowerSharpEngDir)Unicode.targets" Condition="'$(MSBuildProjectName)' == 'PowerSharp.Text' and '$(PowerSharpProjectKind)' == 'library'" />
 
   <!--
     Internals of a shipped assembly are visible to its own test project and to no one else (FR-TST-010, T01.01.03):

@@ -664,7 +664,7 @@ This is the only OS-dependent branch in `PowerSharp.Text` (02 §3).
 
 ### 6.3 Unicode data generation
 
-`tools/UnicodeGen` (a C# file-based app) reads UCD files from `eng/unicode/<version>/`, pinned by SHA-256 in `eng/unicode/versions.json`, and an MSBuild target regenerates `src/PowerSharp.Text/Unicode/Generated/` and `src/PowerSharp.Primitives/Unicode/Generated/` when inputs change. CI fails if regeneration changes committed output. Tables are two-stage tries (block index by `codePoint >> 7`, then packed values) with defaults for unassigned planes.
+`tools/UnicodeGen` (a C# file-based app) reads UCD files from `eng/unicode/<version>/`, pinned by SHA-256 in `eng/unicode/versions.json`, and an MSBuild target regenerates `src/PowerSharp.Text/Unicode/Generated/` and `src/PowerSharp.Primitives/Unicode/Generated/` when inputs change. CI fails if regeneration changes committed output. Tables are multi-stage tries of packed values (properties read together share one value per code point); the generator tries two- and three-stage layouts and keeps the smallest, within the NFR-LYT-011 budget. Data is emitted as C# span literals, not resources (T12.07.02 measured three-stage at 166 KB against 424 KB for a two-stage `codePoint >> 7` layout).
 
 | Set | Properties |
 |---|---|
