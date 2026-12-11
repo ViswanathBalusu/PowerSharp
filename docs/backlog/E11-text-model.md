@@ -39,7 +39,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.01.01 — Text enumerations and value types
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-TXT-006, FR-TXT-007, FR-TXT-008, IR-TXT-002

@@ -582,6 +582,305 @@ PowerSharp.RestoredRegion.RestoredRegion() -> void
 PowerSharp.RestoredRegion.RestoredRegion(PowerSharp.Primitives.Ratio Size, bool? AutoAdjust = null) -> void
 PowerSharp.RestoredRegion.Size.get -> PowerSharp.Primitives.Ratio
 PowerSharp.RestoredRegion.Size.init -> void
+PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.AlphaLcParenBoth = 0 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.AlphaLcParenR = 2 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.AlphaLcPeriod = 4 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.AlphaUcParenBoth = 1 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.AlphaUcParenR = 3 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.AlphaUcPeriod = 5 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.Arabic1Minus = 28 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.Arabic2Minus = 29 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.ArabicDbPeriod = 19 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.ArabicDbPlain = 20 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.ArabicParenBoth = 6 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.ArabicParenR = 7 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.ArabicPeriod = 8 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.ArabicPlain = 9 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.CircleNumDbPlain = 16 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.CircleNumWdBlackPlain = 17 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.CircleNumWdWhitePlain = 18 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.Ea1ChsPeriod = 21 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.Ea1ChsPlain = 22 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.Ea1ChtPeriod = 23 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.Ea1ChtPlain = 24 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.Ea1JpnChsDbPeriod = 25 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.Ea1JpnKorPeriod = 27 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.Ea1JpnKorPlain = 26 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.Hebrew2Minus = 30 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.HindiAlpha1Period = 40 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.HindiAlphaPeriod = 37 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.HindiNumParenR = 39 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.HindiNumPeriod = 38 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.RomanLcParenBoth = 10 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.RomanLcParenR = 12 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.RomanLcPeriod = 14 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.RomanUcParenBoth = 11 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.RomanUcParenR = 13 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.RomanUcPeriod = 15 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.ThaiAlphaParenBoth = 33 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.ThaiAlphaParenR = 32 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.ThaiAlphaPeriod = 31 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.ThaiNumParenBoth = 36 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.ThaiNumParenR = 35 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.ThaiNumPeriod = 34 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.AutoNumberScheme.Unknown = 41 -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.Autofit
+PowerSharp.RichText.Autofit.Autofit(PowerSharp.RichText.Autofit! original) -> void
+PowerSharp.RichText.Autofit.None
+PowerSharp.RichText.Autofit.None.Equals(PowerSharp.RichText.Autofit.None? other) -> bool
+PowerSharp.RichText.Autofit.None.None() -> void
+PowerSharp.RichText.Autofit.Normal
+PowerSharp.RichText.Autofit.Normal.Equals(PowerSharp.RichText.Autofit.Normal? other) -> bool
+PowerSharp.RichText.Autofit.Normal.FontScale.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.RichText.Autofit.Normal.FontScale.init -> void
+PowerSharp.RichText.Autofit.Normal.LineSpacingReduction.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.RichText.Autofit.Normal.LineSpacingReduction.init -> void
+PowerSharp.RichText.Autofit.Normal.Normal(PowerSharp.Primitives.Ratio? fontScale = null, PowerSharp.Primitives.Ratio? lineSpacingReduction = null) -> void
+PowerSharp.RichText.Autofit.Shape
+PowerSharp.RichText.Autofit.Shape.Equals(PowerSharp.RichText.Autofit.Shape? other) -> bool
+PowerSharp.RichText.Autofit.Shape.Shape() -> void
+PowerSharp.RichText.Bullet
+PowerSharp.RichText.Bullet.AutoNumber
+PowerSharp.RichText.Bullet.AutoNumber.AutoNumber(PowerSharp.RichText.AutoNumberScheme scheme, int startAt = 1, string? rawToken = null) -> void
+PowerSharp.RichText.Bullet.AutoNumber.Equals(PowerSharp.RichText.Bullet.AutoNumber? other) -> bool
+PowerSharp.RichText.Bullet.AutoNumber.RawToken.get -> string?
+PowerSharp.RichText.Bullet.AutoNumber.Scheme.get -> PowerSharp.RichText.AutoNumberScheme
+PowerSharp.RichText.Bullet.AutoNumber.StartAt.get -> int
+PowerSharp.RichText.Bullet.AutoNumber.StartAt.init -> void
+PowerSharp.RichText.Bullet.Bullet(PowerSharp.RichText.Bullet! original) -> void
+PowerSharp.RichText.Bullet.Character
+PowerSharp.RichText.Bullet.Character.Char.get -> string!
+PowerSharp.RichText.Bullet.Character.Char.init -> void
+PowerSharp.RichText.Bullet.Character.Character(string! value) -> void
+PowerSharp.RichText.Bullet.Character.Deconstruct(out string! value) -> void
+PowerSharp.RichText.Bullet.Character.Equals(PowerSharp.RichText.Bullet.Character? other) -> bool
+PowerSharp.RichText.Bullet.None
+PowerSharp.RichText.Bullet.None.Equals(PowerSharp.RichText.Bullet.None? other) -> bool
+PowerSharp.RichText.Bullet.None.None() -> void
+PowerSharp.RichText.BulletColor
+PowerSharp.RichText.BulletColor.BulletColor(PowerSharp.RichText.BulletColor! original) -> void
+PowerSharp.RichText.BulletColor.Explicit
+PowerSharp.RichText.BulletColor.Explicit.Color.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.RichText.BulletColor.Explicit.Color.init -> void
+PowerSharp.RichText.BulletColor.Explicit.Deconstruct(out PowerSharp.Primitives.Colors.ColorSpec! color) -> void
+PowerSharp.RichText.BulletColor.Explicit.Equals(PowerSharp.RichText.BulletColor.Explicit? other) -> bool
+PowerSharp.RichText.BulletColor.Explicit.Explicit(PowerSharp.Primitives.Colors.ColorSpec! color) -> void
+PowerSharp.RichText.BulletColor.FollowText
+PowerSharp.RichText.BulletColor.FollowText.Equals(PowerSharp.RichText.BulletColor.FollowText? other) -> bool
+PowerSharp.RichText.BulletColor.FollowText.FollowText() -> void
+PowerSharp.RichText.BulletSize
+PowerSharp.RichText.BulletSize.BulletSize(PowerSharp.RichText.BulletSize! original) -> void
+PowerSharp.RichText.BulletSize.FollowText
+PowerSharp.RichText.BulletSize.FollowText.Equals(PowerSharp.RichText.BulletSize.FollowText? other) -> bool
+PowerSharp.RichText.BulletSize.FollowText.FollowText() -> void
+PowerSharp.RichText.BulletSize.Percent
+PowerSharp.RichText.BulletSize.Percent.Deconstruct(out PowerSharp.Primitives.Ratio value) -> void
+PowerSharp.RichText.BulletSize.Percent.Equals(PowerSharp.RichText.BulletSize.Percent? other) -> bool
+PowerSharp.RichText.BulletSize.Percent.Percent(PowerSharp.Primitives.Ratio value) -> void
+PowerSharp.RichText.BulletSize.Percent.Value.get -> PowerSharp.Primitives.Ratio
+PowerSharp.RichText.BulletSize.Percent.Value.init -> void
+PowerSharp.RichText.BulletSize.Points
+PowerSharp.RichText.BulletSize.Points.Deconstruct(out PowerSharp.Primitives.Length value) -> void
+PowerSharp.RichText.BulletSize.Points.Equals(PowerSharp.RichText.BulletSize.Points? other) -> bool
+PowerSharp.RichText.BulletSize.Points.Points(PowerSharp.Primitives.Length value) -> void
+PowerSharp.RichText.BulletSize.Points.Value.get -> PowerSharp.Primitives.Length
+PowerSharp.RichText.BulletSize.Points.Value.init -> void
+PowerSharp.RichText.BulletTypeface
+PowerSharp.RichText.BulletTypeface.BulletTypeface(PowerSharp.RichText.BulletTypeface! original) -> void
+PowerSharp.RichText.BulletTypeface.Explicit
+PowerSharp.RichText.BulletTypeface.Explicit.Deconstruct(out PowerSharp.RichText.TextFont! font) -> void
+PowerSharp.RichText.BulletTypeface.Explicit.Equals(PowerSharp.RichText.BulletTypeface.Explicit? other) -> bool
+PowerSharp.RichText.BulletTypeface.Explicit.Explicit(PowerSharp.RichText.TextFont! font) -> void
+PowerSharp.RichText.BulletTypeface.Explicit.Font.get -> PowerSharp.RichText.TextFont!
+PowerSharp.RichText.BulletTypeface.Explicit.Font.init -> void
+PowerSharp.RichText.BulletTypeface.FollowText
+PowerSharp.RichText.BulletTypeface.FollowText.Equals(PowerSharp.RichText.BulletTypeface.FollowText? other) -> bool
+PowerSharp.RichText.BulletTypeface.FollowText.FollowText() -> void
+PowerSharp.RichText.FieldKind
+PowerSharp.RichText.FieldKind.DateTime = 2 -> PowerSharp.RichText.FieldKind
+PowerSharp.RichText.FieldKind.Footer = 4 -> PowerSharp.RichText.FieldKind
+PowerSharp.RichText.FieldKind.Header = 3 -> PowerSharp.RichText.FieldKind
+PowerSharp.RichText.FieldKind.SlideNumber = 1 -> PowerSharp.RichText.FieldKind
+PowerSharp.RichText.FieldKind.Unknown = 0 -> PowerSharp.RichText.FieldKind
+PowerSharp.RichText.FieldType
+PowerSharp.RichText.FieldType.DateTimeFormatNumber.get -> int?
+PowerSharp.RichText.FieldType.Equals(PowerSharp.RichText.FieldType other) -> bool
+PowerSharp.RichText.FieldType.FieldType() -> void
+PowerSharp.RichText.FieldType.FieldType(string! token) -> void
+PowerSharp.RichText.FieldType.Kind.get -> PowerSharp.RichText.FieldKind
+PowerSharp.RichText.FieldType.Token.get -> string!
+PowerSharp.RichText.FontAlignment
+PowerSharp.RichText.FontAlignment.Auto = 0 -> PowerSharp.RichText.FontAlignment
+PowerSharp.RichText.FontAlignment.Baseline = 3 -> PowerSharp.RichText.FontAlignment
+PowerSharp.RichText.FontAlignment.Bottom = 4 -> PowerSharp.RichText.FontAlignment
+PowerSharp.RichText.FontAlignment.Center = 2 -> PowerSharp.RichText.FontAlignment
+PowerSharp.RichText.FontAlignment.Top = 1 -> PowerSharp.RichText.FontAlignment
+PowerSharp.RichText.FontAlignment.Unknown = 5 -> PowerSharp.RichText.FontAlignment
+PowerSharp.RichText.TabAlignment
+PowerSharp.RichText.TabAlignment.Center = 1 -> PowerSharp.RichText.TabAlignment
+PowerSharp.RichText.TabAlignment.Decimal = 3 -> PowerSharp.RichText.TabAlignment
+PowerSharp.RichText.TabAlignment.Left = 0 -> PowerSharp.RichText.TabAlignment
+PowerSharp.RichText.TabAlignment.Right = 2 -> PowerSharp.RichText.TabAlignment
+PowerSharp.RichText.TabAlignment.Unknown = 4 -> PowerSharp.RichText.TabAlignment
+PowerSharp.RichText.TabStop
+PowerSharp.RichText.TabStop.Alignment.get -> PowerSharp.RichText.TabAlignment
+PowerSharp.RichText.TabStop.Equals(PowerSharp.RichText.TabStop other) -> bool
+PowerSharp.RichText.TabStop.Position.get -> PowerSharp.Primitives.Length
+PowerSharp.RichText.TabStop.RawToken.get -> string?
+PowerSharp.RichText.TabStop.TabStop() -> void
+PowerSharp.RichText.TabStop.TabStop(PowerSharp.Primitives.Length position, PowerSharp.RichText.TabAlignment alignment, string? rawToken = null) -> void
+PowerSharp.RichText.TextAlignment
+PowerSharp.RichText.TextAlignment.Center = 1 -> PowerSharp.RichText.TextAlignment
+PowerSharp.RichText.TextAlignment.Distributed = 5 -> PowerSharp.RichText.TextAlignment
+PowerSharp.RichText.TextAlignment.Justify = 3 -> PowerSharp.RichText.TextAlignment
+PowerSharp.RichText.TextAlignment.JustifyLow = 4 -> PowerSharp.RichText.TextAlignment
+PowerSharp.RichText.TextAlignment.Left = 0 -> PowerSharp.RichText.TextAlignment
+PowerSharp.RichText.TextAlignment.Right = 2 -> PowerSharp.RichText.TextAlignment
+PowerSharp.RichText.TextAlignment.ThaiDistributed = 6 -> PowerSharp.RichText.TextAlignment
+PowerSharp.RichText.TextAlignment.Unknown = 7 -> PowerSharp.RichText.TextAlignment
+PowerSharp.RichText.TextAnchor
+PowerSharp.RichText.TextAnchor.Bottom = 2 -> PowerSharp.RichText.TextAnchor
+PowerSharp.RichText.TextAnchor.Center = 1 -> PowerSharp.RichText.TextAnchor
+PowerSharp.RichText.TextAnchor.Distributed = 4 -> PowerSharp.RichText.TextAnchor
+PowerSharp.RichText.TextAnchor.Justified = 3 -> PowerSharp.RichText.TextAnchor
+PowerSharp.RichText.TextAnchor.Top = 0 -> PowerSharp.RichText.TextAnchor
+PowerSharp.RichText.TextAnchor.Unknown = 5 -> PowerSharp.RichText.TextAnchor
+PowerSharp.RichText.TextCaps
+PowerSharp.RichText.TextCaps.All = 2 -> PowerSharp.RichText.TextCaps
+PowerSharp.RichText.TextCaps.None = 0 -> PowerSharp.RichText.TextCaps
+PowerSharp.RichText.TextCaps.Small = 1 -> PowerSharp.RichText.TextCaps
+PowerSharp.RichText.TextCaps.Unknown = 3 -> PowerSharp.RichText.TextCaps
+PowerSharp.RichText.TextFont
+PowerSharp.RichText.TextFont.<Clone>$() -> PowerSharp.RichText.TextFont!
+PowerSharp.RichText.TextFont.Charset.get -> byte?
+PowerSharp.RichText.TextFont.Charset.init -> void
+PowerSharp.RichText.TextFont.Deconstruct(out string! typeface, out string? panose, out byte? pitchFamily, out byte? charset) -> void
+PowerSharp.RichText.TextFont.Equals(PowerSharp.RichText.TextFont? other) -> bool
+PowerSharp.RichText.TextFont.Panose.get -> string?
+PowerSharp.RichText.TextFont.Panose.init -> void
+PowerSharp.RichText.TextFont.PitchFamily.get -> byte?
+PowerSharp.RichText.TextFont.PitchFamily.init -> void
+PowerSharp.RichText.TextFont.TextFont(string! typeface, string? panose = null, byte? pitchFamily = null, byte? charset = null) -> void
+PowerSharp.RichText.TextFont.ThemeReference.get -> PowerSharp.RichText.ThemeFontRef?
+PowerSharp.RichText.TextFont.Typeface.get -> string!
+PowerSharp.RichText.TextFont.Typeface.init -> void
+PowerSharp.RichText.TextHorizontalOverflow
+PowerSharp.RichText.TextHorizontalOverflow.Clip = 1 -> PowerSharp.RichText.TextHorizontalOverflow
+PowerSharp.RichText.TextHorizontalOverflow.Overflow = 0 -> PowerSharp.RichText.TextHorizontalOverflow
+PowerSharp.RichText.TextHorizontalOverflow.Unknown = 2 -> PowerSharp.RichText.TextHorizontalOverflow
+PowerSharp.RichText.TextSpacing
+PowerSharp.RichText.TextSpacing.Equals(PowerSharp.RichText.TextSpacing other) -> bool
+PowerSharp.RichText.TextSpacing.Percent.get -> PowerSharp.Primitives.Ratio
+PowerSharp.RichText.TextSpacing.Points.get -> PowerSharp.Primitives.Length
+PowerSharp.RichText.TextSpacing.TextSpacing() -> void
+PowerSharp.RichText.TextSpacing.Unit.get -> PowerSharp.RichText.TextSpacingUnit
+PowerSharp.RichText.TextSpacingUnit
+PowerSharp.RichText.TextSpacingUnit.Percent = 0 -> PowerSharp.RichText.TextSpacingUnit
+PowerSharp.RichText.TextSpacingUnit.Points = 1 -> PowerSharp.RichText.TextSpacingUnit
+PowerSharp.RichText.TextStrike
+PowerSharp.RichText.TextStrike.Double = 2 -> PowerSharp.RichText.TextStrike
+PowerSharp.RichText.TextStrike.None = 0 -> PowerSharp.RichText.TextStrike
+PowerSharp.RichText.TextStrike.Single = 1 -> PowerSharp.RichText.TextStrike
+PowerSharp.RichText.TextStrike.Unknown = 3 -> PowerSharp.RichText.TextStrike
+PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextUnderline.Dash = 7 -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextUnderline.DashHeavy = 8 -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextUnderline.DashLong = 9 -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextUnderline.DashLongHeavy = 10 -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextUnderline.DotDash = 11 -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextUnderline.DotDashHeavy = 12 -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextUnderline.DotDotDash = 13 -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextUnderline.DotDotDashHeavy = 14 -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextUnderline.Dotted = 5 -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextUnderline.DottedHeavy = 6 -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextUnderline.Double = 3 -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextUnderline.Heavy = 4 -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextUnderline.None = 0 -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextUnderline.Single = 2 -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextUnderline.Unknown = 18 -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextUnderline.Wavy = 15 -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextUnderline.WavyDouble = 17 -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextUnderline.WavyHeavy = 16 -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextUnderline.Words = 1 -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.TextVerticalOverflow
+PowerSharp.RichText.TextVerticalOverflow.Clip = 2 -> PowerSharp.RichText.TextVerticalOverflow
+PowerSharp.RichText.TextVerticalOverflow.Ellipsis = 1 -> PowerSharp.RichText.TextVerticalOverflow
+PowerSharp.RichText.TextVerticalOverflow.Overflow = 0 -> PowerSharp.RichText.TextVerticalOverflow
+PowerSharp.RichText.TextVerticalOverflow.Unknown = 3 -> PowerSharp.RichText.TextVerticalOverflow
+PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.ArchDown = 10 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.ArchDownPour = 14 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.ArchUp = 9 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.ArchUpPour = 13 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.Button = 12 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.ButtonPour = 16 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.CanDown = 20 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.CanUp = 19 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.CascadeDown = 40 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.CascadeUp = 39 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.Chevron = 5 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.ChevronInverted = 6 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.Circle = 11 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.CirclePour = 15 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.CurveDown = 18 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.CurveUp = 17 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.Deflate = 26 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.DeflateBottom = 28 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.DeflateInflate = 31 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.DeflateInflateDeflate = 32 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.DeflateTop = 30 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.DoubleWave1 = 23 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.FadeDown = 36 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.FadeLeft = 34 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.FadeRight = 33 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.FadeUp = 35 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.Inflate = 25 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.InflateBottom = 27 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.InflateTop = 29 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.NoShape = 0 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.Plain = 1 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.RingInside = 7 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.RingOutside = 8 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.SlantDown = 38 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.SlantUp = 37 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.Stop = 2 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.Triangle = 3 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.TriangleInverted = 4 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.Unknown = 41 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.Wave1 = 21 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.Wave2 = 22 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarpPreset.Wave4 = 24 -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWrapping
+PowerSharp.RichText.TextWrapping.None = 0 -> PowerSharp.RichText.TextWrapping
+PowerSharp.RichText.TextWrapping.Square = 1 -> PowerSharp.RichText.TextWrapping
+PowerSharp.RichText.TextWrapping.Unknown = 2 -> PowerSharp.RichText.TextWrapping
+PowerSharp.RichText.ThemeFontRef
+PowerSharp.RichText.ThemeFontRef.MajorComplexScript = 4 -> PowerSharp.RichText.ThemeFontRef
+PowerSharp.RichText.ThemeFontRef.MajorEastAsian = 2 -> PowerSharp.RichText.ThemeFontRef
+PowerSharp.RichText.ThemeFontRef.MajorLatin = 0 -> PowerSharp.RichText.ThemeFontRef
+PowerSharp.RichText.ThemeFontRef.MinorComplexScript = 5 -> PowerSharp.RichText.ThemeFontRef
+PowerSharp.RichText.ThemeFontRef.MinorEastAsian = 3 -> PowerSharp.RichText.ThemeFontRef
+PowerSharp.RichText.ThemeFontRef.MinorLatin = 1 -> PowerSharp.RichText.ThemeFontRef
+PowerSharp.RichText.UnderlineFill
+PowerSharp.RichText.UnderlineFill.FollowText
+PowerSharp.RichText.UnderlineFill.FollowText.Equals(PowerSharp.RichText.UnderlineFill.FollowText? other) -> bool
+PowerSharp.RichText.UnderlineFill.FollowText.FollowText() -> void
+PowerSharp.RichText.UnderlineFill.UnderlineFill(PowerSharp.RichText.UnderlineFill! original) -> void
+PowerSharp.RichText.UnderlineLine
+PowerSharp.RichText.UnderlineLine.FollowText
+PowerSharp.RichText.UnderlineLine.FollowText.Equals(PowerSharp.RichText.UnderlineLine.FollowText? other) -> bool
+PowerSharp.RichText.UnderlineLine.FollowText.FollowText() -> void
+PowerSharp.RichText.UnderlineLine.UnderlineLine(PowerSharp.RichText.UnderlineLine! original) -> void
+PowerSharp.RichText.VerticalTextKind
+PowerSharp.RichText.VerticalTextKind.EastAsianVertical = 4 -> PowerSharp.RichText.VerticalTextKind
+PowerSharp.RichText.VerticalTextKind.Horizontal = 0 -> PowerSharp.RichText.VerticalTextKind
+PowerSharp.RichText.VerticalTextKind.MongolianVertical = 5 -> PowerSharp.RichText.VerticalTextKind
+PowerSharp.RichText.VerticalTextKind.Unknown = 7 -> PowerSharp.RichText.VerticalTextKind
+PowerSharp.RichText.VerticalTextKind.Vertical = 1 -> PowerSharp.RichText.VerticalTextKind
+PowerSharp.RichText.VerticalTextKind.Vertical270 = 2 -> PowerSharp.RichText.VerticalTextKind
+PowerSharp.RichText.VerticalTextKind.WordArtVertical = 3 -> PowerSharp.RichText.VerticalTextKind
+PowerSharp.RichText.VerticalTextKind.WordArtVerticalRtl = 6 -> PowerSharp.RichText.VerticalTextKind
 PowerSharp.SaveOptions
 PowerSharp.SaveOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
 PowerSharp.SaveOptions.Diagnostics.init -> void
@@ -1035,6 +1334,13 @@ PowerSharp.ViewType.Slide = 1 -> PowerSharp.ViewType
 PowerSharp.ViewType.SlideMaster = 2 -> PowerSharp.ViewType
 PowerSharp.ViewType.SlideSorter = 7 -> PowerSharp.ViewType
 PowerSharp.ViewType.SlideThumbnail = 8 -> PowerSharp.ViewType
+abstract PowerSharp.RichText.Autofit.<Clone>$() -> PowerSharp.RichText.Autofit!
+abstract PowerSharp.RichText.Bullet.<Clone>$() -> PowerSharp.RichText.Bullet!
+abstract PowerSharp.RichText.BulletColor.<Clone>$() -> PowerSharp.RichText.BulletColor!
+abstract PowerSharp.RichText.BulletSize.<Clone>$() -> PowerSharp.RichText.BulletSize!
+abstract PowerSharp.RichText.BulletTypeface.<Clone>$() -> PowerSharp.RichText.BulletTypeface!
+abstract PowerSharp.RichText.UnderlineFill.<Clone>$() -> PowerSharp.RichText.UnderlineFill!
+abstract PowerSharp.RichText.UnderlineLine.<Clone>$() -> PowerSharp.RichText.UnderlineLine!
 abstract PowerSharp.Shapes.Shape.Kind.get -> PowerSharp.Shapes.ShapeKind
 abstract PowerSharp.SlideBase.Kind.get -> PowerSharp.PageKind
 const PowerSharp.Animation.KeyTime.MaxUnits = 100000 -> int
@@ -1102,6 +1408,93 @@ override PowerSharp.PreservedNamespace.GetHashCode() -> int
 override PowerSharp.PreservedPayload.ToString() -> string!
 override PowerSharp.PreservedRelationshipReference.GetHashCode() -> int
 override PowerSharp.RestoredRegion.GetHashCode() -> int
+override PowerSharp.RichText.Autofit.Equals(object? obj) -> bool
+override PowerSharp.RichText.Autofit.GetHashCode() -> int
+override PowerSharp.RichText.Autofit.None.<Clone>$() -> PowerSharp.RichText.Autofit.None!
+override PowerSharp.RichText.Autofit.None.Equals(object? obj) -> bool
+override PowerSharp.RichText.Autofit.None.GetHashCode() -> int
+override PowerSharp.RichText.Autofit.None.ToString() -> string!
+override PowerSharp.RichText.Autofit.Normal.<Clone>$() -> PowerSharp.RichText.Autofit.Normal!
+override PowerSharp.RichText.Autofit.Normal.Equals(object? obj) -> bool
+override PowerSharp.RichText.Autofit.Normal.GetHashCode() -> int
+override PowerSharp.RichText.Autofit.Normal.ToString() -> string!
+override PowerSharp.RichText.Autofit.Shape.<Clone>$() -> PowerSharp.RichText.Autofit.Shape!
+override PowerSharp.RichText.Autofit.Shape.Equals(object? obj) -> bool
+override PowerSharp.RichText.Autofit.Shape.GetHashCode() -> int
+override PowerSharp.RichText.Autofit.Shape.ToString() -> string!
+override PowerSharp.RichText.Autofit.ToString() -> string!
+override PowerSharp.RichText.Bullet.AutoNumber.<Clone>$() -> PowerSharp.RichText.Bullet.AutoNumber!
+override PowerSharp.RichText.Bullet.AutoNumber.Equals(object? obj) -> bool
+override PowerSharp.RichText.Bullet.AutoNumber.GetHashCode() -> int
+override PowerSharp.RichText.Bullet.AutoNumber.ToString() -> string!
+override PowerSharp.RichText.Bullet.Character.<Clone>$() -> PowerSharp.RichText.Bullet.Character!
+override PowerSharp.RichText.Bullet.Character.Equals(object? obj) -> bool
+override PowerSharp.RichText.Bullet.Character.GetHashCode() -> int
+override PowerSharp.RichText.Bullet.Character.ToString() -> string!
+override PowerSharp.RichText.Bullet.Equals(object? obj) -> bool
+override PowerSharp.RichText.Bullet.GetHashCode() -> int
+override PowerSharp.RichText.Bullet.None.<Clone>$() -> PowerSharp.RichText.Bullet.None!
+override PowerSharp.RichText.Bullet.None.Equals(object? obj) -> bool
+override PowerSharp.RichText.Bullet.None.GetHashCode() -> int
+override PowerSharp.RichText.Bullet.None.ToString() -> string!
+override PowerSharp.RichText.Bullet.ToString() -> string!
+override PowerSharp.RichText.BulletColor.Equals(object? obj) -> bool
+override PowerSharp.RichText.BulletColor.Explicit.<Clone>$() -> PowerSharp.RichText.BulletColor.Explicit!
+override PowerSharp.RichText.BulletColor.Explicit.Equals(object? obj) -> bool
+override PowerSharp.RichText.BulletColor.Explicit.GetHashCode() -> int
+override PowerSharp.RichText.BulletColor.Explicit.ToString() -> string!
+override PowerSharp.RichText.BulletColor.FollowText.<Clone>$() -> PowerSharp.RichText.BulletColor.FollowText!
+override PowerSharp.RichText.BulletColor.FollowText.Equals(object? obj) -> bool
+override PowerSharp.RichText.BulletColor.FollowText.GetHashCode() -> int
+override PowerSharp.RichText.BulletColor.FollowText.ToString() -> string!
+override PowerSharp.RichText.BulletColor.GetHashCode() -> int
+override PowerSharp.RichText.BulletColor.ToString() -> string!
+override PowerSharp.RichText.BulletSize.Equals(object? obj) -> bool
+override PowerSharp.RichText.BulletSize.FollowText.<Clone>$() -> PowerSharp.RichText.BulletSize.FollowText!
+override PowerSharp.RichText.BulletSize.FollowText.Equals(object? obj) -> bool
+override PowerSharp.RichText.BulletSize.FollowText.GetHashCode() -> int
+override PowerSharp.RichText.BulletSize.FollowText.ToString() -> string!
+override PowerSharp.RichText.BulletSize.GetHashCode() -> int
+override PowerSharp.RichText.BulletSize.Percent.<Clone>$() -> PowerSharp.RichText.BulletSize.Percent!
+override PowerSharp.RichText.BulletSize.Percent.Equals(object? obj) -> bool
+override PowerSharp.RichText.BulletSize.Percent.GetHashCode() -> int
+override PowerSharp.RichText.BulletSize.Percent.ToString() -> string!
+override PowerSharp.RichText.BulletSize.Points.<Clone>$() -> PowerSharp.RichText.BulletSize.Points!
+override PowerSharp.RichText.BulletSize.Points.Equals(object? obj) -> bool
+override PowerSharp.RichText.BulletSize.Points.GetHashCode() -> int
+override PowerSharp.RichText.BulletSize.Points.ToString() -> string!
+override PowerSharp.RichText.BulletSize.ToString() -> string!
+override PowerSharp.RichText.BulletTypeface.Equals(object? obj) -> bool
+override PowerSharp.RichText.BulletTypeface.Explicit.<Clone>$() -> PowerSharp.RichText.BulletTypeface.Explicit!
+override PowerSharp.RichText.BulletTypeface.Explicit.Equals(object? obj) -> bool
+override PowerSharp.RichText.BulletTypeface.Explicit.GetHashCode() -> int
+override PowerSharp.RichText.BulletTypeface.Explicit.ToString() -> string!
+override PowerSharp.RichText.BulletTypeface.FollowText.<Clone>$() -> PowerSharp.RichText.BulletTypeface.FollowText!
+override PowerSharp.RichText.BulletTypeface.FollowText.Equals(object? obj) -> bool
+override PowerSharp.RichText.BulletTypeface.FollowText.GetHashCode() -> int
+override PowerSharp.RichText.BulletTypeface.FollowText.ToString() -> string!
+override PowerSharp.RichText.BulletTypeface.GetHashCode() -> int
+override PowerSharp.RichText.BulletTypeface.ToString() -> string!
+override PowerSharp.RichText.FieldType.GetHashCode() -> int
+override PowerSharp.RichText.TabStop.GetHashCode() -> int
+override PowerSharp.RichText.TextFont.Equals(object? obj) -> bool
+override PowerSharp.RichText.TextFont.GetHashCode() -> int
+override PowerSharp.RichText.TextFont.ToString() -> string!
+override PowerSharp.RichText.TextSpacing.GetHashCode() -> int
+override PowerSharp.RichText.UnderlineFill.Equals(object? obj) -> bool
+override PowerSharp.RichText.UnderlineFill.FollowText.<Clone>$() -> PowerSharp.RichText.UnderlineFill.FollowText!
+override PowerSharp.RichText.UnderlineFill.FollowText.Equals(object? obj) -> bool
+override PowerSharp.RichText.UnderlineFill.FollowText.GetHashCode() -> int
+override PowerSharp.RichText.UnderlineFill.FollowText.ToString() -> string!
+override PowerSharp.RichText.UnderlineFill.GetHashCode() -> int
+override PowerSharp.RichText.UnderlineFill.ToString() -> string!
+override PowerSharp.RichText.UnderlineLine.Equals(object? obj) -> bool
+override PowerSharp.RichText.UnderlineLine.FollowText.<Clone>$() -> PowerSharp.RichText.UnderlineLine.FollowText!
+override PowerSharp.RichText.UnderlineLine.FollowText.Equals(object? obj) -> bool
+override PowerSharp.RichText.UnderlineLine.FollowText.GetHashCode() -> int
+override PowerSharp.RichText.UnderlineLine.FollowText.ToString() -> string!
+override PowerSharp.RichText.UnderlineLine.GetHashCode() -> int
+override PowerSharp.RichText.UnderlineLine.ToString() -> string!
 override PowerSharp.SaveOptions.<Clone>$() -> PowerSharp.SaveOptions!
 override PowerSharp.SaveOptions.Equals(object? obj) -> bool
 override PowerSharp.SaveOptions.GetHashCode() -> int
@@ -1134,6 +1527,21 @@ override PowerSharp.Vba.VbaWriteOptions.ToString() -> string!
 override sealed PowerSharp.CreateOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 override sealed PowerSharp.InspectOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 override sealed PowerSharp.LoadOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.RichText.Autofit.None.Equals(PowerSharp.RichText.Autofit? other) -> bool
+override sealed PowerSharp.RichText.Autofit.Normal.Equals(PowerSharp.RichText.Autofit? other) -> bool
+override sealed PowerSharp.RichText.Autofit.Shape.Equals(PowerSharp.RichText.Autofit? other) -> bool
+override sealed PowerSharp.RichText.Bullet.AutoNumber.Equals(PowerSharp.RichText.Bullet? other) -> bool
+override sealed PowerSharp.RichText.Bullet.Character.Equals(PowerSharp.RichText.Bullet? other) -> bool
+override sealed PowerSharp.RichText.Bullet.None.Equals(PowerSharp.RichText.Bullet? other) -> bool
+override sealed PowerSharp.RichText.BulletColor.Explicit.Equals(PowerSharp.RichText.BulletColor? other) -> bool
+override sealed PowerSharp.RichText.BulletColor.FollowText.Equals(PowerSharp.RichText.BulletColor? other) -> bool
+override sealed PowerSharp.RichText.BulletSize.FollowText.Equals(PowerSharp.RichText.BulletSize? other) -> bool
+override sealed PowerSharp.RichText.BulletSize.Percent.Equals(PowerSharp.RichText.BulletSize? other) -> bool
+override sealed PowerSharp.RichText.BulletSize.Points.Equals(PowerSharp.RichText.BulletSize? other) -> bool
+override sealed PowerSharp.RichText.BulletTypeface.Explicit.Equals(PowerSharp.RichText.BulletTypeface? other) -> bool
+override sealed PowerSharp.RichText.BulletTypeface.FollowText.Equals(PowerSharp.RichText.BulletTypeface? other) -> bool
+override sealed PowerSharp.RichText.UnderlineFill.FollowText.Equals(PowerSharp.RichText.UnderlineFill? other) -> bool
+override sealed PowerSharp.RichText.UnderlineLine.FollowText.Equals(PowerSharp.RichText.UnderlineLine? other) -> bool
 override sealed PowerSharp.SaveOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 static PowerSharp.Animation.KeyTime.End.get -> PowerSharp.Animation.KeyTime
 static PowerSharp.Animation.KeyTime.FromFraction(double fraction) -> PowerSharp.Animation.KeyTime
@@ -1236,6 +1644,67 @@ static PowerSharp.PreservedRelationshipReference.operator !=(PowerSharp.Preserve
 static PowerSharp.PreservedRelationshipReference.operator ==(PowerSharp.PreservedRelationshipReference left, PowerSharp.PreservedRelationshipReference right) -> bool
 static PowerSharp.RestoredRegion.operator !=(PowerSharp.RestoredRegion left, PowerSharp.RestoredRegion right) -> bool
 static PowerSharp.RestoredRegion.operator ==(PowerSharp.RestoredRegion left, PowerSharp.RestoredRegion right) -> bool
+static PowerSharp.RichText.Autofit.None.operator !=(PowerSharp.RichText.Autofit.None? left, PowerSharp.RichText.Autofit.None? right) -> bool
+static PowerSharp.RichText.Autofit.None.operator ==(PowerSharp.RichText.Autofit.None? left, PowerSharp.RichText.Autofit.None? right) -> bool
+static PowerSharp.RichText.Autofit.Normal.operator !=(PowerSharp.RichText.Autofit.Normal? left, PowerSharp.RichText.Autofit.Normal? right) -> bool
+static PowerSharp.RichText.Autofit.Normal.operator ==(PowerSharp.RichText.Autofit.Normal? left, PowerSharp.RichText.Autofit.Normal? right) -> bool
+static PowerSharp.RichText.Autofit.Shape.operator !=(PowerSharp.RichText.Autofit.Shape? left, PowerSharp.RichText.Autofit.Shape? right) -> bool
+static PowerSharp.RichText.Autofit.Shape.operator ==(PowerSharp.RichText.Autofit.Shape? left, PowerSharp.RichText.Autofit.Shape? right) -> bool
+static PowerSharp.RichText.Autofit.operator !=(PowerSharp.RichText.Autofit? left, PowerSharp.RichText.Autofit? right) -> bool
+static PowerSharp.RichText.Autofit.operator ==(PowerSharp.RichText.Autofit? left, PowerSharp.RichText.Autofit? right) -> bool
+static PowerSharp.RichText.Bullet.AutoNumber.operator !=(PowerSharp.RichText.Bullet.AutoNumber? left, PowerSharp.RichText.Bullet.AutoNumber? right) -> bool
+static PowerSharp.RichText.Bullet.AutoNumber.operator ==(PowerSharp.RichText.Bullet.AutoNumber? left, PowerSharp.RichText.Bullet.AutoNumber? right) -> bool
+static PowerSharp.RichText.Bullet.Character.operator !=(PowerSharp.RichText.Bullet.Character? left, PowerSharp.RichText.Bullet.Character? right) -> bool
+static PowerSharp.RichText.Bullet.Character.operator ==(PowerSharp.RichText.Bullet.Character? left, PowerSharp.RichText.Bullet.Character? right) -> bool
+static PowerSharp.RichText.Bullet.None.operator !=(PowerSharp.RichText.Bullet.None? left, PowerSharp.RichText.Bullet.None? right) -> bool
+static PowerSharp.RichText.Bullet.None.operator ==(PowerSharp.RichText.Bullet.None? left, PowerSharp.RichText.Bullet.None? right) -> bool
+static PowerSharp.RichText.Bullet.operator !=(PowerSharp.RichText.Bullet? left, PowerSharp.RichText.Bullet? right) -> bool
+static PowerSharp.RichText.Bullet.operator ==(PowerSharp.RichText.Bullet? left, PowerSharp.RichText.Bullet? right) -> bool
+static PowerSharp.RichText.BulletColor.Explicit.operator !=(PowerSharp.RichText.BulletColor.Explicit? left, PowerSharp.RichText.BulletColor.Explicit? right) -> bool
+static PowerSharp.RichText.BulletColor.Explicit.operator ==(PowerSharp.RichText.BulletColor.Explicit? left, PowerSharp.RichText.BulletColor.Explicit? right) -> bool
+static PowerSharp.RichText.BulletColor.FollowText.operator !=(PowerSharp.RichText.BulletColor.FollowText? left, PowerSharp.RichText.BulletColor.FollowText? right) -> bool
+static PowerSharp.RichText.BulletColor.FollowText.operator ==(PowerSharp.RichText.BulletColor.FollowText? left, PowerSharp.RichText.BulletColor.FollowText? right) -> bool
+static PowerSharp.RichText.BulletColor.operator !=(PowerSharp.RichText.BulletColor? left, PowerSharp.RichText.BulletColor? right) -> bool
+static PowerSharp.RichText.BulletColor.operator ==(PowerSharp.RichText.BulletColor? left, PowerSharp.RichText.BulletColor? right) -> bool
+static PowerSharp.RichText.BulletSize.FollowText.operator !=(PowerSharp.RichText.BulletSize.FollowText? left, PowerSharp.RichText.BulletSize.FollowText? right) -> bool
+static PowerSharp.RichText.BulletSize.FollowText.operator ==(PowerSharp.RichText.BulletSize.FollowText? left, PowerSharp.RichText.BulletSize.FollowText? right) -> bool
+static PowerSharp.RichText.BulletSize.Percent.operator !=(PowerSharp.RichText.BulletSize.Percent? left, PowerSharp.RichText.BulletSize.Percent? right) -> bool
+static PowerSharp.RichText.BulletSize.Percent.operator ==(PowerSharp.RichText.BulletSize.Percent? left, PowerSharp.RichText.BulletSize.Percent? right) -> bool
+static PowerSharp.RichText.BulletSize.Points.operator !=(PowerSharp.RichText.BulletSize.Points? left, PowerSharp.RichText.BulletSize.Points? right) -> bool
+static PowerSharp.RichText.BulletSize.Points.operator ==(PowerSharp.RichText.BulletSize.Points? left, PowerSharp.RichText.BulletSize.Points? right) -> bool
+static PowerSharp.RichText.BulletSize.operator !=(PowerSharp.RichText.BulletSize? left, PowerSharp.RichText.BulletSize? right) -> bool
+static PowerSharp.RichText.BulletSize.operator ==(PowerSharp.RichText.BulletSize? left, PowerSharp.RichText.BulletSize? right) -> bool
+static PowerSharp.RichText.BulletTypeface.Explicit.operator !=(PowerSharp.RichText.BulletTypeface.Explicit? left, PowerSharp.RichText.BulletTypeface.Explicit? right) -> bool
+static PowerSharp.RichText.BulletTypeface.Explicit.operator ==(PowerSharp.RichText.BulletTypeface.Explicit? left, PowerSharp.RichText.BulletTypeface.Explicit? right) -> bool
+static PowerSharp.RichText.BulletTypeface.FollowText.operator !=(PowerSharp.RichText.BulletTypeface.FollowText? left, PowerSharp.RichText.BulletTypeface.FollowText? right) -> bool
+static PowerSharp.RichText.BulletTypeface.FollowText.operator ==(PowerSharp.RichText.BulletTypeface.FollowText? left, PowerSharp.RichText.BulletTypeface.FollowText? right) -> bool
+static PowerSharp.RichText.BulletTypeface.operator !=(PowerSharp.RichText.BulletTypeface? left, PowerSharp.RichText.BulletTypeface? right) -> bool
+static PowerSharp.RichText.BulletTypeface.operator ==(PowerSharp.RichText.BulletTypeface? left, PowerSharp.RichText.BulletTypeface? right) -> bool
+static PowerSharp.RichText.FieldType.DateTime.get -> PowerSharp.RichText.FieldType
+static PowerSharp.RichText.FieldType.DateTimeFigureOut.get -> PowerSharp.RichText.FieldType
+static PowerSharp.RichText.FieldType.DateTimeFormat(int n) -> PowerSharp.RichText.FieldType
+static PowerSharp.RichText.FieldType.Footer.get -> PowerSharp.RichText.FieldType
+static PowerSharp.RichText.FieldType.Header.get -> PowerSharp.RichText.FieldType
+static PowerSharp.RichText.FieldType.SlideNumber.get -> PowerSharp.RichText.FieldType
+static PowerSharp.RichText.FieldType.operator !=(PowerSharp.RichText.FieldType left, PowerSharp.RichText.FieldType right) -> bool
+static PowerSharp.RichText.FieldType.operator ==(PowerSharp.RichText.FieldType left, PowerSharp.RichText.FieldType right) -> bool
+static PowerSharp.RichText.TabStop.operator !=(PowerSharp.RichText.TabStop left, PowerSharp.RichText.TabStop right) -> bool
+static PowerSharp.RichText.TabStop.operator ==(PowerSharp.RichText.TabStop left, PowerSharp.RichText.TabStop right) -> bool
+static PowerSharp.RichText.TextFont.FromTheme(PowerSharp.RichText.ThemeFontRef reference) -> PowerSharp.RichText.TextFont!
+static PowerSharp.RichText.TextFont.operator !=(PowerSharp.RichText.TextFont? left, PowerSharp.RichText.TextFont? right) -> bool
+static PowerSharp.RichText.TextFont.operator ==(PowerSharp.RichText.TextFont? left, PowerSharp.RichText.TextFont? right) -> bool
+static PowerSharp.RichText.TextSpacing.FromPercent(PowerSharp.Primitives.Ratio percent) -> PowerSharp.RichText.TextSpacing
+static PowerSharp.RichText.TextSpacing.FromPoints(PowerSharp.Primitives.Length points) -> PowerSharp.RichText.TextSpacing
+static PowerSharp.RichText.TextSpacing.operator !=(PowerSharp.RichText.TextSpacing left, PowerSharp.RichText.TextSpacing right) -> bool
+static PowerSharp.RichText.TextSpacing.operator ==(PowerSharp.RichText.TextSpacing left, PowerSharp.RichText.TextSpacing right) -> bool
+static PowerSharp.RichText.UnderlineFill.FollowText.operator !=(PowerSharp.RichText.UnderlineFill.FollowText? left, PowerSharp.RichText.UnderlineFill.FollowText? right) -> bool
+static PowerSharp.RichText.UnderlineFill.FollowText.operator ==(PowerSharp.RichText.UnderlineFill.FollowText? left, PowerSharp.RichText.UnderlineFill.FollowText? right) -> bool
+static PowerSharp.RichText.UnderlineFill.operator !=(PowerSharp.RichText.UnderlineFill? left, PowerSharp.RichText.UnderlineFill? right) -> bool
+static PowerSharp.RichText.UnderlineFill.operator ==(PowerSharp.RichText.UnderlineFill? left, PowerSharp.RichText.UnderlineFill? right) -> bool
+static PowerSharp.RichText.UnderlineLine.FollowText.operator !=(PowerSharp.RichText.UnderlineLine.FollowText? left, PowerSharp.RichText.UnderlineLine.FollowText? right) -> bool
+static PowerSharp.RichText.UnderlineLine.FollowText.operator ==(PowerSharp.RichText.UnderlineLine.FollowText? left, PowerSharp.RichText.UnderlineLine.FollowText? right) -> bool
+static PowerSharp.RichText.UnderlineLine.operator !=(PowerSharp.RichText.UnderlineLine? left, PowerSharp.RichText.UnderlineLine? right) -> bool
+static PowerSharp.RichText.UnderlineLine.operator ==(PowerSharp.RichText.UnderlineLine? left, PowerSharp.RichText.UnderlineLine? right) -> bool
 static PowerSharp.SaveOptions.operator !=(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
 static PowerSharp.SaveOptions.operator ==(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
 static PowerSharp.SlideShowRange.All.get -> PowerSharp.SlideShowRange
@@ -1281,6 +1750,27 @@ static PowerSharp.Vba.VbaReadOptions.operator ==(PowerSharp.Vba.VbaReadOptions? 
 static PowerSharp.Vba.VbaWriteOptions.Default.get -> PowerSharp.Vba.VbaWriteOptions!
 static PowerSharp.Vba.VbaWriteOptions.operator !=(PowerSharp.Vba.VbaWriteOptions? left, PowerSharp.Vba.VbaWriteOptions? right) -> bool
 static PowerSharp.Vba.VbaWriteOptions.operator ==(PowerSharp.Vba.VbaWriteOptions? left, PowerSharp.Vba.VbaWriteOptions? right) -> bool
+virtual PowerSharp.RichText.Autofit.EqualityContract.get -> System.Type!
+virtual PowerSharp.RichText.Autofit.Equals(PowerSharp.RichText.Autofit? other) -> bool
+virtual PowerSharp.RichText.Autofit.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual PowerSharp.RichText.Bullet.EqualityContract.get -> System.Type!
+virtual PowerSharp.RichText.Bullet.Equals(PowerSharp.RichText.Bullet? other) -> bool
+virtual PowerSharp.RichText.Bullet.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual PowerSharp.RichText.BulletColor.EqualityContract.get -> System.Type!
+virtual PowerSharp.RichText.BulletColor.Equals(PowerSharp.RichText.BulletColor? other) -> bool
+virtual PowerSharp.RichText.BulletColor.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual PowerSharp.RichText.BulletSize.EqualityContract.get -> System.Type!
+virtual PowerSharp.RichText.BulletSize.Equals(PowerSharp.RichText.BulletSize? other) -> bool
+virtual PowerSharp.RichText.BulletSize.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual PowerSharp.RichText.BulletTypeface.EqualityContract.get -> System.Type!
+virtual PowerSharp.RichText.BulletTypeface.Equals(PowerSharp.RichText.BulletTypeface? other) -> bool
+virtual PowerSharp.RichText.BulletTypeface.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual PowerSharp.RichText.UnderlineFill.EqualityContract.get -> System.Type!
+virtual PowerSharp.RichText.UnderlineFill.Equals(PowerSharp.RichText.UnderlineFill? other) -> bool
+virtual PowerSharp.RichText.UnderlineFill.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual PowerSharp.RichText.UnderlineLine.EqualityContract.get -> System.Type!
+virtual PowerSharp.RichText.UnderlineLine.Equals(PowerSharp.RichText.UnderlineLine? other) -> bool
+virtual PowerSharp.RichText.UnderlineLine.PrintMembers(System.Text.StringBuilder! builder) -> bool
 virtual PowerSharp.Vba.VbaModule.DocumentModuleCookie.get -> int?
 ~PowerSharp.ModelCollection<T>.GetEnumerator() -> PowerSharp.ModelCollection<T>.Enumerator
 ~override PowerSharp.Animation.KeyTime.Equals(object obj) -> bool
@@ -1296,6 +1786,12 @@ virtual PowerSharp.Vba.VbaModule.DocumentModuleCookie.get -> int?
 ~override PowerSharp.PreservedRelationshipReference.ToString() -> string
 ~override PowerSharp.RestoredRegion.Equals(object obj) -> bool
 ~override PowerSharp.RestoredRegion.ToString() -> string
+~override PowerSharp.RichText.FieldType.Equals(object obj) -> bool
+~override PowerSharp.RichText.FieldType.ToString() -> string
+~override PowerSharp.RichText.TabStop.Equals(object obj) -> bool
+~override PowerSharp.RichText.TabStop.ToString() -> string
+~override PowerSharp.RichText.TextSpacing.Equals(object obj) -> bool
+~override PowerSharp.RichText.TextSpacing.ToString() -> string
 ~override PowerSharp.SlideShowRange.Equals(object obj) -> bool
 ~override PowerSharp.SlideShowRange.ToString() -> string
 ~override PowerSharp.SlideSize.Equals(object obj) -> bool
