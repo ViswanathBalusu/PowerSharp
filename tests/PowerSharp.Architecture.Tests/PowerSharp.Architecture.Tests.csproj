@@ -13,10 +13,17 @@
     <RootNamespace>PowerSharp.Architecture.Tests</RootNamespace>
   </PropertyGroup>
 
+  <!--
+    The security tests (T35.11.08, T39.16.04) also read the metadata of the test-kit assembly, the one place where a fake
+    IChatClient lives, to prove that no chat client in the tests is written over HttpClient (NoLiveModelTests). It is built
+    first like the projects under src/ and listed in test-assemblies.txt; it adds nothing to this project's compilation.
+  -->
   <ItemGroup>
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
     <PowerSharpSourceProject Include="..\..\src\*\*.csproj" />
     <ProjectReference Include="@(PowerSharpSourceProject)" ReferenceOutputAssembly="false" />
+    <PowerSharpScannedTestProject Include="..\PowerSharp.Ai.TestKit\PowerSharp.Ai.TestKit.csproj" />
+    <ProjectReference Include="@(PowerSharpScannedTestProject)" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <Target Name="PowerSharpWriteCompiledAssemblyList" AfterTargets="CopyFilesToOutputDirectory" DependsOnTargets="ResolveProjectReferences">
@@ -24,6 +31,10 @@
       <Output TaskParameter="TargetOutputs" ItemName="_PowerSharpCompiledAssembly" />
     </MSBuild>
     <WriteLinesToFile File="$(OutDir)layering-assemblies.txt" Lines="@(_PowerSharpCompiledAssembly->'%(FullPath)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <MSBuild Projects="@(PowerSharpScannedTestProject)" Targets="GetTargetPath" BuildInParallel="false">
+      <Output TaskParameter="TargetOutputs" ItemName="_PowerSharpScannedTestAssembly" />
+    </MSBuild>
+    <WriteLinesToFile File="$(OutDir)test-assemblies.txt" Lines="@(_PowerSharpScannedTestAssembly->'%(FullPath)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
   </Target>
 
 </Project>

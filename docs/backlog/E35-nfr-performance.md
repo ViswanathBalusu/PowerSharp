@@ -729,7 +729,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.11.08 — Security architecture tests
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T01.02.01
 - Spec: NFR-NFR-170, NFR-NFR-171, NFR-NFR-172, NFR-NFR-174, NFR-NFR-175
