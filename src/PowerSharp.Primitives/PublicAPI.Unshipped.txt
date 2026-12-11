@@ -934,10 +934,15 @@ static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(int value, System.
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(long value, System.Span<byte> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.InvariantFormat.TryFormat(long value, System.Span<char> destination, out int written) -> bool
 static PowerSharp.Primitives.Values.OoxmlValues.ParseAngle(System.ReadOnlySpan<char> s, PowerSharp.Primitives.Values.AngleType type) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Angle>
+static PowerSharp.Primitives.Values.OoxmlValues.ParseBoolean(System.ReadOnlySpan<char> s) -> PowerSharp.Primitives.Values.ValueParseResult<bool>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseCoordinate(System.ReadOnlySpan<char> s, PowerSharp.Primitives.Values.CoordinateType type, PowerSharp.Primitives.Values.ParseStrictness strictness) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Length>
+static PowerSharp.Primitives.Values.OoxmlValues.ParseDecimal(System.ReadOnlySpan<char> s) -> PowerSharp.Primitives.Values.ValueParseResult<decimal>
+static PowerSharp.Primitives.Values.OoxmlValues.ParseDouble(System.ReadOnlySpan<char> s) -> PowerSharp.Primitives.Values.ValueParseResult<double>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseInteger(System.ReadOnlySpan<char> s, long min, long max, PowerSharp.Primitives.Values.ParseStrictness strictness) -> PowerSharp.Primitives.Values.ValueParseResult<long>
+static PowerSharp.Primitives.Values.OoxmlValues.ParseOnOff(System.ReadOnlySpan<char> s, PowerSharp.Primitives.Values.OoxmlValueSyntax syntax) -> PowerSharp.Primitives.Values.ValueParseResult<bool>
 static PowerSharp.Primitives.Values.OoxmlValues.ParsePercentage(System.ReadOnlySpan<char> s, PowerSharp.Primitives.Values.PercentageType type, PowerSharp.Primitives.Values.OoxmlValueSyntax syntax) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Ratio>
 static PowerSharp.Primitives.Values.OoxmlValues.ParseUniversalMeasure(System.ReadOnlySpan<char> s, bool positiveOnly) -> PowerSharp.Primitives.Values.ValueParseResult<PowerSharp.Primitives.Length>
+static PowerSharp.Primitives.Values.OoxmlValues.ParseVmlTrueFalse(System.ReadOnlySpan<char> s, bool allowBlank) -> PowerSharp.Primitives.Values.ValueParseResult<bool?>
 static PowerSharp.Primitives.Values.ValueParseResult<T>.operator !=(PowerSharp.Primitives.Values.ValueParseResult<T> left, PowerSharp.Primitives.Values.ValueParseResult<T> right) -> bool
 static PowerSharp.Primitives.Values.ValueParseResult<T>.operator ==(PowerSharp.Primitives.Values.ValueParseResult<T> left, PowerSharp.Primitives.Values.ValueParseResult<T> right) -> bool
 static PowerSharp.Primitives.Values.ValueParseStatusExtensions.GetSeverity(this PowerSharp.Primitives.Values.ValueParseStatus status) -> int

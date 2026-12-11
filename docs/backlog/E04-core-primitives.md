@@ -378,7 +378,7 @@
 
 #### T04.05.03 — Booleans
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T04.05.01
 - Spec: FR-CORE-232..234
@@ -388,7 +388,7 @@
 
 #### T04.05.04 — Doubles and decimals
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T04.05.01
 - Spec: FR-CORE-237, FR-CORE-238
