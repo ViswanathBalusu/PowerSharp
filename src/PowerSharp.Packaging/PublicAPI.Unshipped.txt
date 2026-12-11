@@ -519,3 +519,51 @@ static PowerSharp.Packaging.Opc.CorePropertiesCodec.Read(System.IO.Stream! input
 static PowerSharp.Packaging.Opc.CorePropertiesCodec.Write(PowerSharp.Packaging.Opc.CorePropertiesData! data, System.IO.Stream! output) -> void
 static PowerSharp.Packaging.Opc.CorePropertiesData.operator !=(PowerSharp.Packaging.Opc.CorePropertiesData? left, PowerSharp.Packaging.Opc.CorePropertiesData? right) -> bool
 static PowerSharp.Packaging.Opc.CorePropertiesData.operator ==(PowerSharp.Packaging.Opc.CorePropertiesData? left, PowerSharp.Packaging.Opc.CorePropertiesData? right) -> bool
+PowerSharp.Packaging.Mce.McePartContext
+PowerSharp.Packaging.Mce.McePartContext.Ignorable.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>!
+PowerSharp.Packaging.Mce.McePartContext.IsEmpty.get -> bool
+PowerSharp.Packaging.Mce.McePartContext.MustUnderstand.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>!
+PowerSharp.Packaging.Mce.McePartContext.PreserveAttributes.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>!
+PowerSharp.Packaging.Mce.McePartContext.PreserveElements.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>!
+PowerSharp.Packaging.Mce.McePartContext.ProcessContent.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>!
+PowerSharp.Packaging.Mce.MceXmlReader
+PowerSharp.Packaging.Mce.MceXmlReader.HasLineInfo() -> bool
+PowerSharp.Packaging.Mce.MceXmlReader.LineNumber.get -> int
+PowerSharp.Packaging.Mce.MceXmlReader.LinePosition.get -> int
+PowerSharp.Packaging.Mce.MceXmlReader.PartContext.get -> PowerSharp.Packaging.Mce.McePartContext!
+override PowerSharp.Packaging.Mce.MceXmlReader.AttributeCount.get -> int
+override PowerSharp.Packaging.Mce.MceXmlReader.BaseURI.get -> string!
+override PowerSharp.Packaging.Mce.MceXmlReader.CanReadValueChunk.get -> bool
+override PowerSharp.Packaging.Mce.MceXmlReader.CanResolveEntity.get -> bool
+override PowerSharp.Packaging.Mce.MceXmlReader.Close() -> void
+override PowerSharp.Packaging.Mce.MceXmlReader.Depth.get -> int
+override PowerSharp.Packaging.Mce.MceXmlReader.EOF.get -> bool
+override PowerSharp.Packaging.Mce.MceXmlReader.GetAttribute(int i) -> string!
+override PowerSharp.Packaging.Mce.MceXmlReader.GetAttribute(string! name) -> string?
+override PowerSharp.Packaging.Mce.MceXmlReader.GetAttribute(string! name, string? namespaceURI) -> string?
+override PowerSharp.Packaging.Mce.MceXmlReader.HasValue.get -> bool
+override PowerSharp.Packaging.Mce.MceXmlReader.IsDefault.get -> bool
+override PowerSharp.Packaging.Mce.MceXmlReader.IsEmptyElement.get -> bool
+override PowerSharp.Packaging.Mce.MceXmlReader.LocalName.get -> string!
+override PowerSharp.Packaging.Mce.MceXmlReader.LookupNamespace(string! prefix) -> string?
+override PowerSharp.Packaging.Mce.MceXmlReader.MoveToAttribute(int i) -> void
+override PowerSharp.Packaging.Mce.MceXmlReader.MoveToAttribute(string! name) -> bool
+override PowerSharp.Packaging.Mce.MceXmlReader.MoveToAttribute(string! name, string? ns) -> bool
+override PowerSharp.Packaging.Mce.MceXmlReader.MoveToElement() -> bool
+override PowerSharp.Packaging.Mce.MceXmlReader.MoveToFirstAttribute() -> bool
+override PowerSharp.Packaging.Mce.MceXmlReader.MoveToNextAttribute() -> bool
+override PowerSharp.Packaging.Mce.MceXmlReader.Name.get -> string!
+override PowerSharp.Packaging.Mce.MceXmlReader.NameTable.get -> System.Xml.XmlNameTable!
+override PowerSharp.Packaging.Mce.MceXmlReader.NamespaceURI.get -> string!
+override PowerSharp.Packaging.Mce.MceXmlReader.NodeType.get -> System.Xml.XmlNodeType
+override PowerSharp.Packaging.Mce.MceXmlReader.Prefix.get -> string!
+override PowerSharp.Packaging.Mce.MceXmlReader.QuoteChar.get -> char
+override PowerSharp.Packaging.Mce.MceXmlReader.Read() -> bool
+override PowerSharp.Packaging.Mce.MceXmlReader.ReadAttributeValue() -> bool
+override PowerSharp.Packaging.Mce.MceXmlReader.ReadState.get -> System.Xml.ReadState
+override PowerSharp.Packaging.Mce.MceXmlReader.ReadValueChunk(char[]! buffer, int index, int count) -> int
+override PowerSharp.Packaging.Mce.MceXmlReader.ResolveEntity() -> void
+override PowerSharp.Packaging.Mce.MceXmlReader.Settings.get -> System.Xml.XmlReaderSettings?
+override PowerSharp.Packaging.Mce.MceXmlReader.Value.get -> string!
+override PowerSharp.Packaging.Mce.MceXmlReader.XmlLang.get -> string!
+override PowerSharp.Packaging.Mce.MceXmlReader.XmlSpace.get -> System.Xml.XmlSpace

@@ -253,7 +253,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.03.01 — MCE attributes and context stack
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T06.06.06
 - Spec: FR-PKG-230, FR-PKG-231, FR-PKG-240, FR-PKG-242, FR-PKG-244
