@@ -82,7 +82,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.01.05 — DisplayList, PageInfo and the shared test-utilities project
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.01.04, T03.01.01, T03.01.02
 - Spec: IR-DLS-001, IR-DLS-005, IR-DLS-006

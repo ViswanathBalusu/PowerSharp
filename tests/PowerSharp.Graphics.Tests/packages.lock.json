@@ -145,6 +145,13 @@
           "PowerSharp.Primitives": "[0.1.0-dev, )"
         }
       },
+      "powersharp.graphics.testing": {
+        "type": "Project",
+        "dependencies": {
+          "MSTest.TestFramework": "[4.5.3, )",
+          "PowerSharp.Graphics": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.primitives": {
         "type": "Project"
       },

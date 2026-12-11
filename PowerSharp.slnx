@@ -48,6 +48,7 @@
     <Project Path="tests/PowerSharp.Export.Web.Tests/PowerSharp.Export.Web.Tests.csproj" />
     <Project Path="tests/PowerSharp.Export.Xps.Tests/PowerSharp.Export.Xps.Tests.csproj" />
     <Project Path="tests/PowerSharp.Generators.Tests/PowerSharp.Generators.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Graphics.Testing/PowerSharp.Graphics.Testing.csproj" />
     <Project Path="tests/PowerSharp.Graphics.Tests/PowerSharp.Graphics.Tests.csproj" />
     <Project Path="tests/PowerSharp.Imaging.Tests/PowerSharp.Imaging.Tests.csproj" />
     <Project Path="tests/PowerSharp.Import.Html.Tests/PowerSharp.Import.Html.Tests.csproj" />

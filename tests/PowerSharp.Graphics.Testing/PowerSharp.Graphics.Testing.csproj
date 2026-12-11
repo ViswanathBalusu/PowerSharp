@@ -1,0 +1,22 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    Display-list test helpers (T03.01.05): a class library shared by the tests of E03 (display list), E24 (scene
+    construction), E25 (raster backend) and E27 (PDF export), never a test runner (IsTestApplication=false) and never
+    packed (folder rule: kind "test", tests/Directory.Build.props). It references MSTest because the helpers report
+    mismatches as MSTest assertion failures, and PowerSharp.Graphics, whose public API is all it uses: the assembly grants
+    its internals to PowerSharp.Graphics.Tests only (FR-TST-010). Later E03 tasks add the recording and null backends,
+    the fake image materializer, the box-glyph font face, display-list snapshots and the conformance scenes here.
+    Namespace: PowerSharp.Graphics.Testing (docs/api/namespaces.md, NS3 carve-out). Add no package here without an
+    entry in spec 02 section 2.2 and eng/dependency-allowlist.json.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Graphics.Testing</RootNamespace>
+    <IsTestApplication>false</IsTestApplication>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Graphics\PowerSharp.Graphics.csproj" />
+  </ItemGroup>
+
+</Project>
