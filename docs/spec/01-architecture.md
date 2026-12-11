@@ -191,7 +191,7 @@ Rules:
 
 ### 6.6 Editing operations
 
-Domain operations live on the owning node: `slides.InsertClone(index, slide)`, `shapes.AddAutoShape(ShapeKind.RoundRectangle, bounds)`, `table.MergeCells(range)`, `chartData.SetValue(...)`. Each chapter specifies its operations, their inheritance effects, and what is invalidated.
+Domain operations live on the owning node: `slides.InsertClone(index, slide)`, `shapes.AddAutoShape(PresetShape.RoundRectangle, bounds)`, `table.MergeCells(range)`, `chartData.SetValue(...)`. Each chapter specifies its operations, their inheritance effects, and what is invalidated.
 
 ## 7. Options and services
 

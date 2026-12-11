@@ -36,7 +36,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.01.01 — Shape base class and ShapeKind
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T01.04.01
 - Spec: IR-SHP-001, FR-SHP-010

@@ -347,6 +347,39 @@ PowerSharp.SaveOptions.UpdateModifiedTime.get -> bool
 PowerSharp.SaveOptions.UpdateModifiedTime.init -> void
 PowerSharp.SaveOptions.Vba.get -> PowerSharp.Vba.VbaWriteOptions!
 PowerSharp.SaveOptions.Vba.init -> void
+PowerSharp.Shapes.GroupShape
+PowerSharp.Shapes.GroupShape.Shapes.get -> PowerSharp.Shapes.ShapeCollection!
+PowerSharp.Shapes.Shape
+PowerSharp.Shapes.Shape.Id.get -> uint
+PowerSharp.Shapes.Shape.ParentGroup.get -> PowerSharp.Shapes.GroupShape?
+PowerSharp.Shapes.Shape.Tree.get -> PowerSharp.Shapes.ShapeTree?
+PowerSharp.Shapes.Shape.ZIndex.get -> int
+PowerSharp.Shapes.ShapeCollection
+PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.Audio = 5 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.AutoShape = 0 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.CameraFeed = 16 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.Chart = 8 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.Connector = 3 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.Group = 2 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.Ink = 17 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.InkActions = 18 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.LegacyDiagram = 11 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.Model3D = 15 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.OleObject = 10 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.Picture = 4 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.SectionZoom = 13 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.SlideZoom = 12 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.SmartArt = 9 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.SummaryZoom = 14 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.Table = 7 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.TextBox = 1 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.UnknownContentPart = 20 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.UnknownGraphicFrame = 19 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.UnknownShape = 21 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeKind.Video = 6 -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Shapes.ShapeTree
+PowerSharp.Shapes.ShapeTree.Shapes.get -> PowerSharp.Shapes.ShapeCollection!
 PowerSharp.Slide
 PowerSharp.Slide.Hidden.get -> bool
 PowerSharp.Slide.Hidden.set -> void
@@ -671,6 +704,7 @@ PowerSharp.Vba.VbaWriteOptions.PreserveSignaturesWhenUnchanged.get -> bool
 PowerSharp.Vba.VbaWriteOptions.PreserveSignaturesWhenUnchanged.init -> void
 PowerSharp.Vba.VbaWriteOptions.Validate() -> void
 PowerSharp.Vba.VbaWriteOptions.VbaWriteOptions() -> void
+abstract PowerSharp.Shapes.Shape.Kind.get -> PowerSharp.Shapes.ShapeKind
 abstract PowerSharp.SlideBase.Kind.get -> PowerSharp.PageKind
 const PowerSharp.Diagnostics.Sarif.DiagnosticSarifMapper.ToolName = "PowerSharp" -> string!
 const PowerSharp.PreservedMceContext.FallbackChoice = -1 -> int
@@ -724,6 +758,7 @@ override PowerSharp.SaveOptions.Equals(object? obj) -> bool
 override PowerSharp.SaveOptions.GetHashCode() -> int
 override PowerSharp.SaveOptions.ToString() -> string!
 override PowerSharp.SaveOptions.Validate() -> void
+override PowerSharp.Shapes.GroupShape.Kind.get -> PowerSharp.Shapes.ShapeKind
 override PowerSharp.Slide.Kind.get -> PowerSharp.PageKind
 override PowerSharp.SlideLayout.Kind.get -> PowerSharp.PageKind
 override PowerSharp.SlideMaster.Kind.get -> PowerSharp.PageKind
