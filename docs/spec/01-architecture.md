@@ -289,6 +289,6 @@ Recoverable problems are warnings, not exceptions. Readers repair what PowerPoin
 
 ## 14. Open questions
 
-1. Final namespace table for the document core (E01 API review).
-2. Whether `Microsoft.Extensions.Logging` bridging ships in 1.0 (E05).
-3. Whether `PowerSharp.Text` and `PowerSharp.Imaging` are published as standalone packages for non-presentation users or kept internal-facing (E02).
+1. Final namespace table for the document core (E01 API review). Tracked as D-006.
+2. Whether `Microsoft.Extensions.Logging` bridging ships in 1.0 (E05). Tracked as D-007.
+3. Whether `PowerSharp.Text` and `PowerSharp.Imaging` are published as standalone packages for non-presentation users or kept internal-facing (E02). Tracked as D-008.

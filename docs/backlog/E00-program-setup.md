@@ -87,7 +87,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 
 #### T00.02.02 — Link open questions across all chapters
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T00.02.01, T00.03.01
 - Spec: FR-GEN-003

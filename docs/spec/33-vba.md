@@ -415,7 +415,7 @@ All write operations are annotated destructive, require the `IApprovalHandler` o
 ## 13. Open questions
 
 1. Whether VBA signing enters 1.0 or stays P3 (FR-VBA-126). Proposed default: P3. Owner decides. Tracked as D-084.
-2. The `_VBA_PROJECT` version stub value that makes PowerPoint and Office recompile without complaint (SR-VBA-006). E33 records it from fixtures; counsel confirms the clean-room provenance (observed from team-created files, not Aspose).
+2. The `_VBA_PROJECT` version stub value that makes PowerPoint and Office recompile without complaint (SR-VBA-006). E33 records it from fixtures; counsel confirms the clean-room provenance (observed from team-created files, not Aspose). Tracked as D-125.
 3. Whether to surface a convenience `Presentation.RemoveVbaProject()` in addition to `VbaProject = null` (FR-VBA-103). API review decides.
 4. The macro-risk rule table's exact entries and thresholds (FR-VBA-161 to FR-VBA-166). Proposed default: the lists above; E33 refines with the false-positive budget, and the table is versioned so updates are tracked (ADR-0008 review cadence).
 5. Whether the risk report should feed a deck-level security score. Proposed default: no; chapter 40 aggregates. Owner decides. Tracked as D-085.

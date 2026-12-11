@@ -245,8 +245,8 @@ This chapter adds no `DeckView` field, ref step or operation. It defines how the
 ## 13. Open questions
 
 1. Whether tier 2 (the facade) is wanted at all, given the legal review. Default: tier 0 and tier 1 only. Owner decides with counsel. Tracked as D-098.
-2. Whether the no-op licensing shims of FR-CMP-067 are acceptable. Default: omitted unless counsel approves. Counsel decides.
+2. Whether the no-op licensing shims of FR-CMP-067 are acceptable. Default: omitted unless counsel approves. Counsel decides. Tracked as D-126.
 3. Source of usage counts for the facade scope (public code search, owner-provided customer data, or none). Default: none; owner picks the scope by judgment. Owner decides. Tracked as D-099.
-4. Wording of the non-affiliation notice and descriptive trademark use. Default: a short notice drafted by the team. Counsel decides.
+4. Wording of the non-affiliation notice and descriptive trademark use. Default: a short notice drafted by the team. Counsel decides. Tracked as D-127.
 5. Whether PowerPoint 95 read stays P3 or is dropped. Default: P3 as in [00](00-overview.md) §5. Owner decides. Tracked as D-100.
 6. Interface for caller-supplied map geometry. Default: defined by E16. Epic decides.

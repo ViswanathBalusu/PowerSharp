@@ -1385,4 +1385,4 @@ This chapter also defines the measurements of PSL3826 (distortion, section 6.1) 
 9. Bounds syntax shared by `addPicture` and chapter 38 `addShape` (EMU integers, unit strings, percentages). E38 API review decides. Resolved (lead, 2026-11-07): `Bounds` is defined once in [38](38-ai-agent-interface.md) §6.6 (FR-AIX-212), with lengths per [04](04-core-primitives.md) FR-CORE-322.
 10. A read-only image-data tool for agents (`get_image`) in chapter 39. E39 decides.
 11. Cosmetic-pen dash lengths scale with the image (reference-device pixels) rather than output pixels. Proposed as in section 6.7.3; E14 verifies against GDI.
-12. The 53 EMF+ hatch tiles and the missing-image icon are team-authored assets; the owner confirms authorship records (ADR-0006 §4).
+12. The 53 EMF+ hatch tiles and the missing-image icon are team-authored assets; the owner confirms authorship records (ADR-0006 §4). Tracked as D-116.

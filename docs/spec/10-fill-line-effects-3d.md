@@ -1082,5 +1082,5 @@ Thresholds are configurable through `LintOptions`. Text contrast (PSL3823) and o
 10. Inheritance of `p:style` through the placeholder chain (FR-FMT-210). Proposed: nearest declared style. Decides: E10 with E07.
 11. Rendering of a `blipFill` without a fill mode (SR-FMT-037). Proposed: stretch. Decides: E10 by test.
 12. Default tolerance of `clrChange` (FR-FMT-160). Proposed: 0 with an option; "set transparent color" helper defaults to 2 per channel. Decides: E10.
-13. [03](03-display-list.md) §4.3 mentions 56 pattern presets; ECMA-376 defines 54 (`ST_PresetPatternVal`). Proposed: correct chapter 03 to 54. Decides: lead.
+13. [03](03-display-list.md) §4.3 mentions 56 pattern presets; ECMA-376 defines 54 (`ST_PresetPatternVal`). Proposed: correct chapter 03 to 54. Decides: lead. Tracked as D-115.
 

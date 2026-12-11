@@ -312,9 +312,9 @@ Added with the E02 backlog so each task cites a precise rule. They refine the ro
 ## 10. Open questions
 
 1. ~~PowerSharp license~~ Decided: MIT ([ADR-0009](adr/0009-mit-license.md)). Every package sets `PackageLicenseExpression` to `MIT`.
-2. CI host (GitHub Actions assumed). Owner confirms.
+2. CI host (GitHub Actions assumed). Owner confirms. Tracked as D-002.
 3. BenchmarkDotNet and SharpFuzz as dev-only exceptions (ADR-0004). Owner decides. Tracked as D-003 and D-004.
-4. Code signing certificate for packages and native binaries. Owner provides.
+4. Code signing certificate for packages and native binaries. Owner provides. Tracked as D-005.
 5. Package ID of the `powersharp-mcp` tool, which cannot share a package with the `PowerSharp.Mcp` library (FR-PLT-046). Default: `PowerSharp.Mcp.Tool` built from `src/PowerSharp.Mcp.Tool/`. API review (E01) decides.
 6. API reference generator for the documentation site (FR-PLT-074). Default: docfx (dotnet/docfx, .NET Foundation, MIT) as an external build-time tool; fallback is an in-house generator over the XML documentation files. Owner decides. Tracked as D-020.
 7. The npm dependency policy and allow-list for `apps/web` (section 2.4), including the compiled Svelte code inside the deck viewer file that `PowerSharp.Mcp` embeds. Default: as section 2.4 says. Owner decides. Tracked as D-109.

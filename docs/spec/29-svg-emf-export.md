@@ -610,7 +610,7 @@ SVG and EMF add no `DeckView` fields and no `ElementRef` steps; exported shape g
 
 ## 13. Open questions
 
-1. Element markers (`ElementRef` of the shape, paragraph and run behind a command range) are needed for shape groups, callbacks, `data-ref` and accessibility; they must be added to [03](03-display-list.md) and emitted by [24](24-scene-construction.md). Lead decides.
+1. Element markers (`ElementRef` of the shape, paragraph and run behind a command range) are needed for shape groups, callbacks, `data-ref` and accessibility; they must be added to [03](03-display-list.md) and emitted by [24](24-scene-construction.md). Lead decides. Tracked as D-122.
 2. Default SVG profile: Svg11 (compatibility) or Svg2 (newest standard). Proposed: Svg11 now, revisit at M6 with browser and tool support data. Owner decides. Tracked as D-072.
 3. Playwright (`Microsoft.Playwright`, Microsoft-published) with Chromium, Firefox and WebKit as test-only tooling for browser rendering and accessibility checks. Owner decides. Tracked as D-073.
 4. Glow and soft-edge filter parameters must be tuned against the raster backend's algorithms ([25](25-raster-backend.md)); E29 and E25 decide together.

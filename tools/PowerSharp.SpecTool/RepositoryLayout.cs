@@ -28,6 +28,9 @@ internal sealed class RepositoryLayout
     /// <summary>Gets the standards index (<c>docs/standards/README.md</c>) whose keys spec citations must match.</summary>
     public string StandardsIndexPath => Path.Combine(Root, "docs", "standards", "README.md");
 
+    /// <summary>Gets the owner decisions file (<c>docs/decisions.md</c>) that open questions link to.</summary>
+    public string DecisionsPath => Path.Combine(Root, "docs", "decisions.md");
+
     /// <summary>Gets the generated status report path.</summary>
     public string StatusPath => Path.Combine(BacklogDirectory, "STATUS.md");
 

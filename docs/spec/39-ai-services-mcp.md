@@ -260,6 +260,6 @@ Hosts that support the MCP Apps extension can show an interactive view next to a
 ## 10. Open questions
 
 1. D-012: use the official MCP C# SDK or the in-house implementation. The SDK's 2.x line implements revision 2026-07-28 (stateless HTTP by default, multi round-trip requests, down-level interoperability) and is the default; T39.02.01 confirms NativeAOT and the dependency closure. Owner decides. Tracked as D-012.
-2. Whether `PresentationAssistant` should support multi-agent planning (planner/designer roles) in 1.0, or keep one model loop.
+2. Whether `PresentationAssistant` should support multi-agent planning (planner/designer roles) in 1.0, or keep one model loop. Default: one model loop. Decides: owner. Tracked as D-129.
 3. Deprecated MCP client features. Revision 2026-07-28 deprecates sampling, roots and logging. This chapter therefore runs model-powered features only on a host-configured chat client (FR-AIS-113) and defines the sandbox only by configuration (FR-AIS-115). A compatibility adapter that uses sampling or roots with 2025-11-25 clients is possible but is not planned. Owner decides. Tracked as D-105.
 4. Skills over MCP (`io.modelcontextprotocol/skills`, an extension in beta): publish the agent documentation of [38](38-ai-agent-interface.md) §11 and task recipes as Agent Skills that a client can list and load. Default: not in 1.0; revisit when the extension is stable. Owner decides. Tracked as D-106.

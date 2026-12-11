@@ -840,5 +840,5 @@ Requirements: FR-DIA-310 to FR-DIA-314.
 3. Whether `AllowedSchemes` should include http and https by default (they are still denied unless a caller resolver handles them). Default: included. Decides: security review in E05.
 4. Whether `KeepOpen` (file locked for writing by others while the presentation is open) or `CopyToTemp` should be the default for path sources. Default: `KeepOpen`, as spec 01 states. Decides: API review.
 5. Localization of diagnostic messages. Default: English only in 1.0, with stable codes for callers to localize. Decides: owner. Tracked as D-022.
-6. Process for assigning overflow blocks 42 to 99. Default: a pull request to the registry approved by the lead. Decides: lead.
+6. Process for assigning overflow blocks 42 to 99. Default: a pull request to the registry approved by the lead. Decides: lead. Tracked as D-113.
 

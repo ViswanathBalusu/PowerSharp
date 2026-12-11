@@ -1280,11 +1280,11 @@ Preflight runs `DeckLinter` with profile `export:<format>[:<compliance>]` (for e
 
 1. Default version: PDF 1.7 now (section 6.1); switch the default to PDF 2.0 at M7 if the consumer compatibility suite passes on every listed consumer. Owner decides. Tracked as D-066.
 2. CI tools beyond veraPDF (qpdf, pdfium, Poppler, MuPDF, an independent PAdES validator): chapter 02 §2.2 lists only veraPDF. Proposed: approve all as CI-only tools. Owner decides. Tracked as D-067.
-3. Default for restricted-license fonts: `Outline` (common practice) or `Raster`. Drawing outlines of fonts whose license forbids embedding may still conflict with some licenses. Proposed: `Outline`, with the licence question put to counsel together with D-011. Owner and counsel decide.
+3. Default for restricted-license fonts: `Outline` (common practice) or `Raster`. Drawing outlines of fonts whose license forbids embedding may still conflict with some licenses. Proposed: `Outline`, with the licence question put to counsel together with D-011. Owner and counsel decide. Tracked as D-120.
 4. Deterministic deflate across CPUs (FR-PDF-391): if the runtime's zlib output differs by CPU feature set, a managed deterministic deflater is needed, shared with [06](06-packaging.md). E06 and E27 decide after the golden test.
 5. Synthetic-bold stroke joins (RR-PDF-006): round joins proposed; E25 confirms the raster backend uses the same.
 6. WTPDF declaration URIs and the PDF/A-4f-without-files rule (FR-PDF-297): confirm against the published WTPDF 1.0 text and veraPDF profiles. E27 decides.
-7. MathML for formulas (FR-PDF-344) needs `StructureTag` to carry a MathML payload produced from OMML; this requires an addition to [03](03-display-list.md) and [24](24-scene-construction.md). Lead decides.
+7. MathML for formulas (FR-PDF-344) needs `StructureTag` to carry a MathML payload produced from OMML; this requires an addition to [03](03-display-list.md) and [24](24-scene-construction.md). Lead decides. Tracked as D-121.
 8. Tagging on by default (FR-PDF-330) adds roughly 5–15% to file size and export time. Proposed: keep it on (accessible by default). Owner decides. Tracked as D-068.
 9. PDF/UA-1 combined with PDF/A-1a is rejected; support it only if users ask. API review decides.
 10. Linearized output (P3) and comment annotations default (off). API review decides.

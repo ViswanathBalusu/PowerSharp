@@ -1070,9 +1070,9 @@ Requirements: FR-PKG-500 to FR-PKG-502.
 2. Conventional content types per extension (§6.5) and whether PowerPoint writes `Default` or `Override` entries for media. Default: the table as written. Decides: E06 by inspecting files saved by current PowerPoint.
 3. Whether storing already-compressed media (FR-PKG-056) causes problems for any consumer. Default: store. Decides: E06 interoperability tests.
 4. Default for non-ignorable unknown namespaces: preserve with a warning (lenient) or fail (ECMA-376-3 consumer conformance). Default: preserve. Decides: owner. Tracked as D-024.
-5. Exact URIs of the Office extension namespaces in §6.8. Default: as listed. Decides: each owning chapter against [MS-PPTX] and [MS-ODRAWXML].
+5. Exact URIs of the Office extension namespaces in §6.8. Default: as listed. Decides: the epic of each owning chapter, against [MS-PPTX] and [MS-ODRAWXML].
 6. Meaning and writing of `pkg:padding` and `pkg:compression` in flat OPC. Default: preserve only. Decides: E06 by observing PowerPoint output.
 7. Legacy relationship-type variants for core properties (§6.6). Default: accept the listed variant. Decides: E06 corpus survey.
 8. The version 3 size threshold for the automatic switch to version 4. Default: the limit stated in [MS-CFB] §2.9. Decides: E06.
-9. Spec 01 §4.1 says detection sniffs at most 64 KiB; FR-PKG-401 also allows reading the archive directory for seekable inputs. Default: as FR-PKG-401. Decides: lead (01 wording).
+9. Spec 01 §4.1 says detection sniffs at most 64 KiB; FR-PKG-401 also allows reading the archive directory for seekable inputs. Default: as FR-PKG-401. Decides: lead (01 wording). Tracked as D-114.
 

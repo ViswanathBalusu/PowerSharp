@@ -562,7 +562,7 @@ Security operations handle secrets and trust, so they follow three rules: secret
 2. The exact PowerPoint binary write-protection structure and algorithm (FR-SEC-095). Proposed default: preserve only until confirmed from [MS-OFFCRYPTO] and fixtures. E32 decides.
 3. Whether PowerPoint honours `DocSecurity` bit 2 for "read-only recommended" or uses another marker (FR-SEC-096). E32 verifies with PowerPoint; API review keeps the model flag either way.
 4. Whether binary PPT files carry a label stream in addition to `MSIP_Label_*` properties in the current [MS-OFFCRYPTO] revision (FR-SEC-186). E32 decides from the specification and fixtures.
-5. Default `EncryptDocumentProperties` for PPT. Proposed default: true (matches PowerPoint). Owner confirms.
+5. Default `EncryptDocumentProperties` for PPT. Proposed default: true (matches PowerPoint). Owner confirms. Tracked as D-124.
 6. Deterministic ECDSA (RFC 6979) for reproducible signatures, if the platform offers it. Proposed default: not required; tests verify instead of comparing bytes. API review decides.
 7. Certificate-based agile encryption and PPT signing (P3). Owner decides whether they enter 1.0. Tracked as D-083.
 

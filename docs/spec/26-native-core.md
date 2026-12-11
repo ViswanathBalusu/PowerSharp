@@ -418,11 +418,11 @@ The native core adds no operations, `DeckView` fields, refs or lint rules: it ch
 
 ## 13. Open questions
 
-1. `panic = "abort"` (02 §6) terminates the host process if a panic slips through. Proposed: keep abort, enforce the no-panic lints and fuzzing, and revisit with `catch_unwind` at the ABI boundary if fuzzing finds panics. Lead decides.
+1. `panic = "abort"` (02 §6) terminates the host process if a panic slips through. Proposed: keep abort, enforce the no-panic lints and fuzzing, and revisit with `catch_unwind` at the ABI boundary if fuzzing finds panics. Lead decides. Tracked as D-118.
 2. tvOS targets need a Rust target tier that ships the standard library, or `-Zbuild-std` on a pinned nightly. E26 decides when the tvOS build is set up.
 3. Whether native image decoding (FR-NAT-071) is worth its complexity. Proposed: no for 1.0. Owner decides with benchmark data. Tracked as D-063.
 4. WebAssembly threads and SIMD for the browser build. Proposed: single-threaded `simd128` build at P3. Owner decides. Tracked as D-064.
-5. Code-signing certificates for Windows and Apple binaries (02 open question 4). Owner provides.
+5. Code-signing certificates for Windows and Apple binaries (02 open question 4). Owner provides. Tracked as D-005.
 6. Whether AVX-512 paths pay off given frequency throttling on some CPUs. E26 decides from gate data.
 7. One package with all RIDs or per-RID packages for size. Proposed: one package until it exceeds 50 MB. Owner decides. Tracked as D-065.
-8. Gate thresholds for Tier 2 and Tier 3 RIDs without dedicated benchmark runners. Proposed: stay opt-in. Lead decides.
+8. Gate thresholds for Tier 2 and Tier 3 RIDs without dedicated benchmark runners. Proposed: stay opt-in. Lead decides. Tracked as D-119.

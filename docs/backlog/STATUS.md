@@ -3,9 +3,9 @@
 
 | Epic | Title | Stories | Tasks | Done | In progress | Blocked | Est. (task-days) |
 |---|---|---|---|---|---|---|---|
-| [E00](E00-program-setup.md) | Program setup and governance | 5 | 12 | 8 | 1 | 0 | 13 |
-| [E01](E01-architecture-skeleton.md) | Architecture skeleton and API conventions | 9 | 30 | 0 | 3 | 0 | 39.5 |
-| [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 11 | 74 | 8 | 5 | 0 | 97 |
+| [E00](E00-program-setup.md) | Program setup and governance | 5 | 12 | 9 | 0 | 0 | 13 |
+| [E01](E01-architecture-skeleton.md) | Architecture skeleton and API conventions | 9 | 30 | 2 | 1 | 0 | 39.5 |
+| [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 11 | 74 | 8 | 7 | 0 | 97 |
 | [E03](E03-display-list.md) | Display list and rendering contract | 15 | 92 | 0 | 0 | 0 | 134.3 |
 | [E04](E04-core-primitives.md) | Core primitives | 15 | 75 | 0 | 0 | 0 | 109.3 |
 | [E05](E05-diagnostics-limits-resources.md) | Diagnostics, limits, cancellation, resource loading | 15 | 69 | 0 | 0 | 0 | 98.5 |
@@ -36,19 +36,19 @@
 | [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 97 | 0 | 0 | 0 | 140 |
 | [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 201 | 0 | 0 | 0 | 329.3 |
 | [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 17 | 82 | 0 | 0 | 0 | 100 |
-| [E33](E33-vba.md) | VBA projects | 11 | 34 | 0 | 0 | 0 | 48.8 |
+| [E33](E33-vba.md) | VBA projects | 11 | 34 | 0 | 2 | 0 | 48.8 |
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 67 | 0 | 0 | 0 | 82.3 |
 | [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 100 | 0 | 0 | 0 | 129.3 |
-| [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 115 | 0 | 0 | 0 | 177 |
-| [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 0 | 5 | 0 | 51.5 |
+| [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 115 | 0 | 1 | 0 | 177 |
+| [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 5 | 0 | 0 | 51.5 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 15 | 92 | 0 | 0 | 0 | 137.3 |
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 113 | 0 | 0 | 0 | 146.5 |
-| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 216 | 0 | 0 | 0 | 324 |
+| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 216 | 0 | 3 | 0 | 324 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 145 | 0 | 0 | 0 | 247 |
-| **Total** | | 915 | 4765 | 16 | 14 | 0 | 6993 |
+| **Total** | | 915 | 4765 | 24 | 14 | 0 | 6993 |
 
 Requirements defined in the spec: 8857.
 
 ## Next ready tasks
 
-- none
+- T37.05.05 (M7, P1, XS) — CI wiring

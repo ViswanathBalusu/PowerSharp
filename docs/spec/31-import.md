@@ -1212,6 +1212,6 @@ PSL3810 ([38](38-ai-agent-interface.md)) covers missing alt text on imported pic
 8. Default `PdfPermissionPolicy`. Default: `Honor`. Owner decides. Tracked as D-080.
 9. Legacy XLS (BIFF8) workbooks for Excel import. Default: not supported (P3). Owner decides. Tracked as D-081.
 10. Sharing encoding tables and filter code with the PDF writer of [27](27-pdf-export.md) through source-linked internal files under `src/Shared/Pdf/`. Default: share tables only. Decided by E27 and E31.
-11. External reference renderer for the PDF visual corpus. Default: chosen in E36 among tools available to CI. Owner approves.
+11. External reference renderer for the PDF visual corpus. Default: chosen in E36 among tools available to CI. Owner approves. Tracked as D-123.
 12. CMYK conversion without an output intent: the formula of section 6.3, or a bundled CMYK profile with a redistributable license. Default: the formula. Owner decides. Tracked as D-082.
 

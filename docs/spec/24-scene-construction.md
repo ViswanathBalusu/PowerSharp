@@ -891,6 +891,6 @@ Area-specific error codes: PSA2401 measurement unavailable (a measuring request 
 12. Visual reading order for multi-column and right-to-left layouts (FR-SCN-408). E24 proposes the algorithm with fixtures.
 13. The display list's `StructureTag` (03 §4.8) has no attribute for associated content, which FR-SCN-411 needs to carry MathML on `Formula` elements. Proposed: an associated-content attribute (media type and UTF-8 bytes) on `StructureTag`. Lead decides in E03.
 14. Run-, word- and letter-level markers group each line's commands per unit (FR-SCN-503), which can change stacking where neighbouring units overlap (overhanging italic glyphs, negative kerning). Proposed: accept the difference; E24 measures it on the text fixtures and reports it.
-15. 01 §3.2 lists no thumbnail service, while FR-SCN-385 needs one on `SaveOptions.Layout` (`IThumbnailService`). Proposed: add it to 01 §3.2. Lead decides.
+15. 01 §3.2 lists no thumbnail service, while FR-SCN-385 needs one on `SaveOptions.Layout` (`IThumbnailService`). Proposed: add it to 01 §3.2. Lead decides. Tracked as D-117.
 16. A reading order that differs from content order (FR-SCN-408 `TitleFirst` and `Visual`) needs a structure-order index on `BeginTag` (03 §4.8), because tags otherwise follow drawing order. Lead decides in E03.
 17. Sharing one immutable sub-list across pages (FR-SCN-260) needs the chapter 03 builder to accept an existing display list as a sub-list resource. Lead decides in E03.

@@ -859,9 +859,9 @@ This chapter is the AI surface turned into a product, and it adds nothing to a d
 3. The npm dependency policy and allow-list for `apps/web`, including the official AG-UI client at run time and the official A2UI renderer as an optional run-time dependency ([02](02-platform-build-packaging.md) §2.4). Default: as specified there. Owner decides. Tracked as D-109.
 4. Model access in the agent server. Default: no vendor SDK; a generic client for the OpenAI-compatible chat-completions format inside the application, plus a factory for any `IChatClient` (FR-AGT-359). Alternatives: the factory only; Microsoft's `Microsoft.Extensions.AI.OpenAI` (which brings the non-Microsoft `OpenAI` package) by an exception; or `Microsoft.Extensions.AI.AzureAIInference`. Owner decides. Tracked as D-110.
 5. Deployment model for 1.0. Default: one server instance per data root, file-system stores, bearer tokens or loopback mode, a release archive and a container recipe; no multi-tenant service and no scale-out. Owner decides. Tracked as D-111.
-6. A2UI over AG-UI. Neither protocol defines the carriage, so section 6.6 defines one (`powersharp:a2ui` activities). Default: keep it until AG-UI or A2UI publishes a binding, then adopt that binding. Decides: lead.
-7. The server-side thread (section 6.2) deviates from AG-UI's rule that the request's messages are the complete history. Default: keep the deviation; no option to trust client history. Decides: lead.
-8. The vendor media types of section 5.4 for interactions over A2A. Default: unregistered `application/vnd.powersharp.*+json` types, documented with their schemas. Decides: lead.
-9. WebMCP (tools that a web page offers to a browser's agent). Default: not in 1.0; the browser interface is still a draft. Decides: lead.
-10. Storing workspace decks as PPTX or in the deck-as-code form of [40](40-enhancements.md) EN-02. Default: PPTX. Decides: lead.
-11. Summaries of long threads written by a model. Default: none; host code drops old turns (section 6.5). Decides: lead.
+6. A2UI over AG-UI. Neither protocol defines the carriage, so section 6.6 defines one (`powersharp:a2ui` activities). Default: keep it until AG-UI or A2UI publishes a binding, then adopt that binding. Decides: lead. Tracked as D-130.
+7. The server-side thread (section 6.2) deviates from AG-UI's rule that the request's messages are the complete history. Default: keep the deviation; no option to trust client history. Decides: lead. Tracked as D-131.
+8. The vendor media types of section 5.4 for interactions over A2A. Default: unregistered `application/vnd.powersharp.*+json` types, documented with their schemas. Decides: lead. Tracked as D-132.
+9. WebMCP (tools that a web page offers to a browser's agent). Default: not in 1.0; the browser interface is still a draft. Decides: lead. Tracked as D-133.
+10. Storing workspace decks as PPTX or in the deck-as-code form of [40](40-enhancements.md) EN-02. Default: PPTX. Decides: lead. Tracked as D-134.
+11. Summaries of long threads written by a model. Default: none; host code drops old turns (section 6.5). Decides: lead. Tracked as D-135.

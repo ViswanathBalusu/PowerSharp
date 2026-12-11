@@ -364,4 +364,4 @@ public sealed record VisionRenderOptions(
 ## 14. Open questions
 
 1. Default vision budget profile (1568 px / 1.15 MP fits common multimodal models). Owner may add named profiles (D-013).
-2. Whether `History` should persist across save/load (not planned for 1.0).
+2. Whether `History` should persist across save/load. Default: not persisted in 1.0. Decides: owner. Tracked as D-128.

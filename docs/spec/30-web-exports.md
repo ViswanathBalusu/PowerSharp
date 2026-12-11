@@ -1070,7 +1070,7 @@ Markdown also accepts `output: { kind: "inline" }` (FR-WEB-346).
 
 ## 13. Open questions
 
-1. HTML5 animation targets need element markers at paragraph, word and letter granularity in the display list ([03](03-display-list.md), [24](24-scene-construction.md)), like the shape markers of [29](29-svg-emf-export.md) open question 1. Lead decides.
+1. HTML5 animation targets need element markers at paragraph, word and letter granularity in the display list ([03](03-display-list.md), [24](24-scene-construction.md)), like the shape markers of [29](29-svg-emf-export.md) open question 1. Lead decides. Tracked as D-122.
 2. CI tools: Nu Html Checker, cmark-gfm, Playwright browsers with axe-core, and WPF `XamlReader` on Windows. Owner decides. Tracked as D-075.
 3. Default HTML layout: `Document` (works without script, best for search and accessibility) or `SlideShow`. Proposed: `Document`. API review decides.
 4. EOT font embedding (P3) only matters for retired browsers; proposed: drop unless a user asks. Owner decides. Tracked as D-076.
