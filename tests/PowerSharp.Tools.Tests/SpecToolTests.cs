@@ -104,6 +104,159 @@ public sealed class SpecToolTests
     }
 
     [TestMethod]
+    public void SpecCoverage_ThreeTypeInventoryCoveringTwo_FailsListsTheThirdAndReportsPercent()
+    {
+        using var repo = FixtureRepository.Create("CoverageGate");
+
+        CliResult result = repo.Run("spec", "coverage", "--missing");
+
+        Assert.AreEqual(Cli.ValidationFailed, result.ExitCode, "coverage below 100% fails the gate (T00.03.03)");
+        Assert.Contains("missing: Charts.IChartSeries", result.Output);
+        Assert.DoesNotContain("missing: Presentation", result.Output);
+        Assert.DoesNotContain("missing: IPresentation", result.Output);
+        Assert.AreEqual(
+            "spec coverage: 3 inventoried types, 2 covered (66.6%), 1 missing; 3 coverage rows (2 PowerSharp-only), 0 names not in the inventory.",
+            result.Lines[^1],
+            "the percentage is rounded down so that 99.99% never reads as 100.0%");
+    }
+
+    [TestMethod]
+    public void SpecCoverage_EveryTypeCoveredButOneUnknownName_StillFails()
+    {
+        using var repo = FixtureRepository.Create("CoverageGate");
+        string path = Path.Combine(repo.Root, "docs", "spec", "02-platform.md");
+        File.WriteAllText(path, File.ReadAllText(path).Replace("| n/a | `BuildInfo`", "| Charts.IChartSeries, Charts.Bogus | `BuildInfo`", StringComparison.Ordinal));
+
+        CliResult result = repo.Run("spec", "coverage");
+
+        Assert.AreEqual(Cli.ValidationFailed, result.ExitCode);
+        Assert.Contains("docs/spec/02-platform.md(16): error COV001: coverage row names 'Charts.Bogus'", result.Output);
+        Assert.Contains("3 inventoried types, 3 covered (100.0%), 0 missing", result.Output);
+        Assert.Contains("1 names not in the inventory", result.Output);
+    }
+
+    [TestMethod]
+    public void SpecValidate_UnmatchedCitations_ReportsCit001WithFileAndLine()
+    {
+        using var repo = FixtureRepository.Create("Citations");
+
+        CliResult result = repo.Run("spec", "validate");
+
+        Assert.AreEqual(Cli.ValidationFailed, result.ExitCode);
+        string file = "docs/spec/adr/0001-fixture-citations.md";
+        string tail = " matches no key in docs/standards/README.md; add the standard to the index or correct the citation";
+        Assert.Contains($"{file}(8): error CIT001: citation 'ECMA-376-9:2016'" + tail, result.Output);
+        Assert.Contains($"{file}(9): error CIT001: citation 'ISO 32000-3'" + tail, result.Output, "a part number continues the citation, so key 'ISO 32000' does not accept it");
+        Assert.Contains($"{file}(10): error CIT001: citation 'ISO 99999-1'" + tail, result.Output);
+        Assert.Contains($"{file}(11): error CIT001: citation '[MS-NOSUCH]'" + tail, result.Output);
+        Assert.Contains($"{file}(12): error CIT001: citation 'ISO/IEC 29500-5'" + tail, result.Output);
+        Assert.DoesNotContain($"{file}(3)", result.Output, "section suffixes do not matter");
+        Assert.DoesNotContain($"{file}(4)", result.Output, "edition suffixes after a key are accepted");
+        Assert.DoesNotContain($"{file}(15)", result.Output, "fenced code is skipped");
+        Assert.DoesNotContain($"{file}(18)", result.Output, "AISO 12345 and XECMA-376 are not citations");
+        Assert.AreEqual("spec validate: 3 chapters, 13 requirement rows, 5 errors.", result.Lines[^1]);
+    }
+
+    [TestMethod]
+    public void SpecValidate_ValidFixture_HasNoCitationErrors()
+    {
+        using var repo = FixtureRepository.Create();
+        string path = Path.Combine(repo.Root, "docs", "spec", "02-platform.md");
+        File.AppendAllText(path, "\nThe package follows ECMA-376-1:2016 §20.1.2.3.14 and [MS-PPTX].\n");
+
+        CliResult result = repo.Run("spec", "validate");
+
+        Assert.AreEqual(Cli.Success, result.ExitCode, result.Output);
+        Assert.DoesNotContain("CIT", result.Output);
+    }
+
+    [TestMethod]
+    public void SpecValidate_MissingStandardsIndex_ReportsCit002()
+    {
+        using var repo = FixtureRepository.Create();
+        File.Delete(Path.Combine(repo.Root, "docs", "standards", "README.md"));
+
+        CliResult result = repo.Run("spec", "validate");
+
+        Assert.AreEqual(Cli.ValidationFailed, result.ExitCode);
+        Assert.Contains("docs/standards/README.md: error CIT002: the standards index is missing", result.Output);
+    }
+
+    [TestMethod]
+    public void SpecValidate_StandardsIndexWithoutKeys_ReportsCit002()
+    {
+        using var repo = FixtureRepository.Create();
+        File.WriteAllText(Path.Combine(repo.Root, "docs", "standards", "README.md"), "# Index\n\n| Title | Fetch |\n|---|---|\n| `ECMA-376` | yes |\n");
+
+        CliResult result = repo.Run("spec", "validate");
+
+        Assert.AreEqual(Cli.ValidationFailed, result.ExitCode);
+        Assert.Contains("docs/standards/README.md: error CIT002: the standards index has no table with a 'Key(s)' column", result.Output);
+    }
+
+    [TestMethod]
+    public void Citations_Extract_FindsEveryFormWithItsSectionSuffix()
+    {
+        string[] lines =
+        [
+            "See ECMA-376-1:2016 §20.1.2.3.14 and `ECMA-376-2` for packaging.",
+            "No citation here, only ISO and ECMA words.",
+            "ISO/IEC 29500-4:2016, ISO 32000-2 §8.7.4.5, ISO/CIE 11664-4:2019 and ISO 80000-2:2019.",
+            "| [MS-PPTX] §2.3 | [[MS-ODRAWXML]](https://example.test) | [MS-OE376]. |",
+            "```",
+            "ECMA-999 inside a fence",
+            "```",
+            "AISO 12345 and XECMA-376 follow a letter, but the-ISO 32000 follows a hyphen.",
+        ];
+
+        IReadOnlyList<Citation> found = Citations.Extract(lines);
+
+        string[] expected =
+        [
+            "1:ECMA-376-1:2016", "1:ECMA-376-2",
+            "3:ISO/IEC 29500-4:2016", "3:ISO 32000-2", "3:ISO/CIE 11664-4:2019", "3:ISO 80000-2:2019",
+            "4:[MS-PPTX]", "4:[MS-ODRAWXML]", "4:[MS-OE376]",
+            "8:ISO 32000",
+        ];
+        CollectionAssert.AreEqual(expected, found.Select(c => $"{c.Line}:{c.Text}").ToArray());
+        Assert.StartsWith("ECMA-376-1:2016 §20.1.2.3.14 and", found[0].Tail, "the tail keeps the section suffix");
+        Assert.StartsWith("ISO 32000-2 §8.7.4.5", found[3].Tail, "a non-breaking space counts as a space");
+    }
+
+    [TestMethod]
+    public void StandardsIndex_Matches_UsesKeyPrefixWithBoundaries()
+    {
+        var index = new StandardsIndex(["ECMA-376", "ECMA-376-1:2016", "ECMA-376-1", "ISO 32000", "ISO/IEC 29500", "[MS-PPTX]"]);
+
+        Assert.IsTrue(index.Matches("ECMA-376-1:2016 §20.1.2.3.14"), "a section suffix after the key is fine");
+        Assert.IsTrue(index.Matches("ECMA-376 5th edition"));
+        Assert.IsTrue(index.Matches("ECMA-376-1:2021"), "an edition suffix after a key is fine");
+        Assert.IsTrue(index.Matches("ISO/IEC 29500:2016 with amendments"));
+        Assert.IsTrue(index.Matches("ISO 32000."), "the end of a sentence is a boundary");
+        Assert.IsTrue(index.Matches("[MS-PPTX]"), "a key may end the line");
+        Assert.IsFalse(index.Matches("ECMA-376-9:2016"), "a different part number is a different standard");
+        Assert.IsFalse(index.Matches("ISO 32000-3"));
+        Assert.IsFalse(index.Matches("ISO 320001"), "the key must end at a boundary");
+        Assert.IsFalse(index.Matches("ISO 3200"), "a shorter number is not the key");
+        Assert.IsFalse(index.Matches("[MS-PPT]"));
+    }
+
+    [TestMethod]
+    public void StandardsIndex_Read_TakesBacktickedKeysOfKeyTablesOnly()
+    {
+        using var repo = FixtureRepository.Create();
+
+        var index = StandardsIndex.Read(Path.Combine(repo.Root, "docs", "standards", "README.md"));
+
+        string[] expected =
+        [
+            "ECMA-376", "ECMA-376-1", "ECMA-376-1:2006", "ECMA-376-1:2016", "ISO 32000", "ISO 32000-2", "ISO 32000-2:2020",
+            "ISO/CIE 11664-4:2019", "ISO/IEC 29500", "ISO/IEC 29500-1:2016", "[MS-PPTX]",
+        ];
+        CollectionAssert.AreEqual(expected, index.Keys.ToArray(), "the literature table has no 'Key(s)' header, so ECMA-999 is not a key");
+    }
+
+    [TestMethod]
     public void BacklogValidate_ValidFixture_IsClean()
     {
         using var repo = FixtureRepository.Create();

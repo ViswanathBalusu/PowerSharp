@@ -139,7 +139,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 
 #### T00.03.03 — Coverage gate
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done (CI wiring lands with T00.03.02)
 - Estimate: S
 - Depends on: T00.03.01
 - Spec: FR-GEN-004
@@ -171,7 +171,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 
 #### T00.04.02 — Citation check and fetch script
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T00.04.01, T00.03.01
 - Spec: FR-GEN-005

@@ -25,6 +25,9 @@ internal sealed class RepositoryLayout
     /// <summary>Gets the Aspose.Slides inventory (<c>api-surface.json</c>) used for coverage checks only.</summary>
     public string InventoryPath => Path.Combine(Root, "docs", "research", "aspose-slides-inspection", "api-surface.json");
 
+    /// <summary>Gets the standards index (<c>docs/standards/README.md</c>) whose keys spec citations must match.</summary>
+    public string StandardsIndexPath => Path.Combine(Root, "docs", "standards", "README.md");
+
     /// <summary>Gets the generated status report path.</summary>
     public string StatusPath => Path.Combine(BacklogDirectory, "STATUS.md");
 
