@@ -23,7 +23,8 @@ namespace PowerSharp.Graphics.Backends;
 /// <item><term><see cref="BackendCapabilities.SoftMasks"/></term><description>a <c>PushLayer</c> with a soft mask</description></item>
 /// <item><term><see cref="BackendCapabilities.Effects"/></term><description>a <c>PushLayer</c> with a non-empty effect stack</description></item>
 /// <item><term><see cref="BackendCapabilities.Isolation"/></term><description>an isolated <c>PushLayer</c> whose content blends with a non-<c>Normal</c> blend mode, which is the only case in which isolation changes a pixel</description></item>
-/// <item><term><see cref="BackendCapabilities.RectGradients"/>, <see cref="BackendCapabilities.ShapeGradients"/></term><description>a fill, stroke or glyph run painted with a rect or shape gradient</description></item>
+/// <item><term><see cref="BackendCapabilities.CompositeOperators"/></term><description>a <c>PushLayer</c> with a composite operator other than <c>SourceOver</c>: the entry covers the nearest isolated ancestor group of the layer, with rule <see cref="FallbackRule.LayerIsland"/>, or the layer itself with rule <see cref="FallbackRule.BackdropIsland"/> when no group around it is isolated (FR-DLS-079)</description></item>
+/// <item><term><see cref="BackendCapabilities.RectGradients"/>, <see cref="BackendCapabilities.ShapeGradients"/>, <see cref="BackendCapabilities.SweepGradients"/></term><description>a fill, stroke or glyph run painted with a rect, shape or sweep gradient</description></item>
 /// <item><term><see cref="BackendCapabilities.PatternPaint"/></term><description>a fill, stroke or glyph run painted with a pattern paint</description></item>
 /// <item><term><see cref="BackendCapabilities.ImageTiling"/></term><description>a fill, stroke or glyph run painted with an image paint whose tile mode is not <c>None</c></description></item>
 /// <item><term><see cref="BackendCapabilities.TextAsGlyphs"/></term><description>a <c>DrawGlyphRun</c> or a <c>PushClipGlyphs</c></description></item>
@@ -33,9 +34,14 @@ namespace PowerSharp.Graphics.Backends;
 /// <para>
 /// Sub-lists that the page draws (by <c>DrawList</c>, a pattern paint or a soft mask) are analyzed once each, wherever they are used,
 /// and their entries carry the sub-list. A construct that a layer reaches only through an effect, such as the paint of a fill-overlay
-/// effect, is part of the effect and is not analyzed on its own. <see cref="BackendCapabilities.SweepGradients"/> and
-/// <see cref="BackendCapabilities.CompositeOperators"/> are planned by the stories that define the paint and the layer field
-/// (FR-DLS-038, FR-DLS-047, FR-DLS-079); until then the planner does not look for them.
+/// effect, is part of the effect and is not analyzed on its own.
+/// </para>
+/// <para>
+/// A composite operator reads what lies under its layer. The island of a layer whose operator is not <c>SourceOver</c> is therefore
+/// the group that holds that content: the nearest isolated ancestor group (a group the operator cannot see out of), found among the
+/// open scopes of the command stream and, for a sub-list that is drawn inside a group, through the <c>DrawList</c>; when no ancestor
+/// is isolated, it is the layer and the backdrop region under it (<see cref="FallbackRule.BackdropIsland"/>, as for a blend mode).
+/// The layer itself is never its own isolated ancestor, so an isolated layer with an operator is covered by the group around it.
 /// </para>
 /// </remarks>
 public static class FallbackPlanner
@@ -52,7 +58,9 @@ public static class FallbackPlanner
         | BackendCapabilities.TextAsGlyphs
         | BackendCapabilities.Links
         | BackendCapabilities.StructureTags
-        | BackendCapabilities.Isolation;
+        | BackendCapabilities.Isolation
+        | BackendCapabilities.SweepGradients
+        | BackendCapabilities.CompositeOperators;
 
     /// <summary>Finds what a backend with the given capabilities cannot draw in a display list.</summary>
     /// <param name="list">The page to analyze.</param>
@@ -76,7 +84,11 @@ public static class FallbackPlanner
 
     /// <summary>Gets the fallback rule of spec 03 section 5.2 for one missing capability.</summary>
     /// <param name="capability">Exactly one capability flag.</param>
-    /// <returns>The rule that replaces constructs needing <paramref name="capability"/>.</returns>
+    /// <returns>
+    /// The rule that replaces constructs needing <paramref name="capability"/>. For <see cref="BackendCapabilities.CompositeOperators"/>
+    /// it is <see cref="FallbackRule.LayerIsland"/>, the island of an isolated group; an entry of a layer that has no isolated ancestor
+    /// has <see cref="FallbackRule.BackdropIsland"/> instead.
+    /// </returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="capability"/> is not exactly one defined flag.</exception>
     public static FallbackRule RuleFor(BackendCapabilities capability)
     {

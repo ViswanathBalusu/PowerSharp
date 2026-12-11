@@ -27,9 +27,11 @@ namespace PowerSharp.Graphics.Backends;
 /// <para><b>Rules.</b> Each entry of the plan is applied with its <see cref="FallbackRule"/>:</para>
 /// <list type="bullet">
 /// <item><description>
-/// <see cref="FallbackRule.LayerIsland"/> (effects, soft masks, isolation) and <see cref="FallbackRule.BackdropIsland"/> (blend modes):
+/// <see cref="FallbackRule.LayerIsland"/> (effects, soft masks, isolation, and composite operators inside an isolated group, whose
+/// island is that group) and <see cref="FallbackRule.BackdropIsland"/> (blend modes, and composite operators of a layer that no
+/// isolated group holds, FR-DLS-079):
 /// the layer, from its <c>PushLayer</c> to its <c>PopLayer</c>, becomes one <c>DrawImage</c> of an <see cref="IslandImageResource"/> that
-/// references the layer in the planned page with the bounds of <see cref="IslandBounds"/>; a blend-mode island also renders the backdrop
+/// references the layer in the planned page with the bounds of <see cref="IslandBounds"/>; a backdrop island also renders the backdrop
 /// under the layer (FR-DLS-076). The backend resolves the image through its <see cref="IRasterIslandRenderer"/>.
 /// </description></item>
 /// <item><description>
@@ -195,6 +197,7 @@ public static class FallbackRewriter
         private readonly PlannerOptions _options;
         private readonly long _pixelLimit;
         private readonly Dictionary<long, BackendCapabilities> _entries = [];
+        private HashSet<long>? _backdropEntries;
         private readonly DisplayListBuilder _target;
         private readonly int[] _paths;
         private readonly int[] _strokes;
@@ -219,6 +222,10 @@ public static class FallbackRewriter
             {
                 long key = Key(entry.SubList, entry.CommandIndex);
                 _entries[key] = (_entries.TryGetValue(key, out BackendCapabilities known) ? known : BackendCapabilities.None) | entry.Capability;
+                if (entry.Rule == FallbackRule.BackdropIsland && FallbackPlanner.RuleFor(entry.Capability) != FallbackRule.BackdropIsland)
+                {
+                    (_backdropEntries ??= []).Add(key);
+                }
             }
 
             _target = new DisplayListBuilder(_page.PageSize, _page.Info, _page.Background, options.Diagnostics, options.Limits);
@@ -250,6 +257,19 @@ public static class FallbackRewriter
         private BackendCapabilities CapabilitiesAt(SubListId? scope, int index)
         {
             return _entries.TryGetValue(Key(scope, index), out BackendCapabilities capabilities) ? capabilities : BackendCapabilities.None;
+        }
+
+        // The rules of the entries at a command: those of the capabilities, and the backdrop rule of an entry that the planner gave it
+        // although the capability's own rule is a plain island (a composite operator of a layer that no isolated group holds).
+        private Rules RulesAt(SubListId? scope, int index, BackendCapabilities capabilities)
+        {
+            Rules rules = RulesOf(capabilities);
+            if (_backdropEntries is { } backdrop && backdrop.Contains(Key(scope, index)))
+            {
+                rules |= Rules.Backdrop;
+            }
+
+            return rules;
         }
 
         private static Rules RulesOf(BackendCapabilities capabilities)
@@ -309,7 +329,7 @@ public static class FallbackRewriter
             {
                 Command command = commands[i];
                 BackendCapabilities capabilities = CapabilitiesAt(scope, i);
-                Rules rules = RulesOf(capabilities);
+                Rules rules = RulesAt(scope, i, capabilities);
                 switch (command.Opcode)
                 {
                     case Opcode.PushTransform:
@@ -434,9 +454,9 @@ public static class FallbackRewriter
         }
 
         // Reports a fallback that was applied to the command at an index of the page or of a sub-list (FR-DLS-077).
-        private void Applied(SubListId? scope, int index, BackendCapabilities capabilities, Size2I pixelSize = default)
+        private void Applied(SubListId? scope, int index, BackendCapabilities capabilities, Size2I pixelSize = default, bool backdrop = false)
         {
-            FallbackReporting.Report(_options, _page.Info.Index, scope, index, capabilities, pixelSize);
+            FallbackReporting.Report(_options, _page.Info.Index, scope, index, capabilities, pixelSize, backdrop);
         }
 
         // The capabilities among the given ones whose rule is one of the given rules.
@@ -543,7 +563,7 @@ public static class FallbackRewriter
         {
             var bounds = IslandBounds.ForCommand(_page, index, backdrop, _options.IslandDpi, _pixelLimit, _options.Diagnostics);
             int end = bounds.EndIndex;
-            Applied(null, index, capabilities, bounds.PixelSize);
+            Applied(null, index, capabilities, bounds.PixelSize, backdrop);
             for (int inner = index + 1; inner < end; inner++)
             {
                 // Links, tags and artifacts inside the island are left out even though the island covers everything else.
@@ -585,7 +605,7 @@ public static class FallbackRewriter
                     case Opcode.BeginTag:
                     case Opcode.BeginArtifact:
                     case Opcode.Link:
-                        if (Keep(RulesOf(CapabilitiesAt(null, i))))
+                        if (Keep(RulesAt(null, i, CapabilitiesAt(null, i))))
                         {
                             return true;
                         }
@@ -610,7 +630,7 @@ public static class FallbackRewriter
             for (int i = first; i <= last; i++)
             {
                 Command command = commands[i];
-                Rules rules = RulesOf(CapabilitiesAt(null, i));
+                Rules rules = RulesAt(null, i, CapabilitiesAt(null, i));
                 switch (command.Opcode)
                 {
                     case Opcode.PushTransform:
@@ -1280,7 +1300,7 @@ public static class FallbackRewriter
                     case Opcode.PushLayer:
                         {
                             saved.Add(transform);
-                            Rules rules = RulesOf(capabilities);
+                            Rules rules = RulesAt(id, i, capabilities);
                             if ((rules & (Rules.Layer | Rules.Backdrop)) != 0)
                             {
                                 need.Add((rules & Rules.Backdrop) != 0, LayerCapabilities(capabilities));

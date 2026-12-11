@@ -23,7 +23,11 @@ namespace PowerSharp.Graphics.Backends;
 /// <param name="CommandIndex">The index of the command, or of the opening command of a scope, in the command stream.</param>
 /// <param name="EndIndex">The index of the closing command of a scope; the same as <paramref name="CommandIndex"/> for a single command.</param>
 /// <param name="Capability">The one missing capability the construct needs.</param>
-/// <param name="Rule">The fallback of spec 03 section 5.2 for <paramref name="Capability"/>.</param>
+/// <param name="Rule">
+/// The fallback of spec 03 section 5.2 for <paramref name="Capability"/>, which is <see cref="FallbackPlanner.RuleFor"/> except for
+/// <see cref="BackendCapabilities.CompositeOperators"/> of a layer that no isolated group holds: that entry has
+/// <see cref="FallbackRule.BackdropIsland"/>.
+/// </param>
 public readonly record struct FallbackEntry(SubListId? SubList, int CommandIndex, int EndIndex, BackendCapabilities Capability, FallbackRule Rule)
 {
     /// <summary>Gets a value that tells whether the construct is a scope of several commands rather than a single command.</summary>

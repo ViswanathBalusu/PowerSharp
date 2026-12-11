@@ -11,19 +11,21 @@ public enum FallbackRule
 {
     /// <summary>
     /// A raster island for the layer subtree, from its <c>PushLayer</c> to its <c>PopLayer</c>: <see cref="BackendCapabilities.Effects"/>,
-    /// <see cref="BackendCapabilities.SoftMasks"/> and <see cref="BackendCapabilities.Isolation"/>.
+    /// <see cref="BackendCapabilities.SoftMasks"/> and <see cref="BackendCapabilities.Isolation"/>, and
+    /// <see cref="BackendCapabilities.CompositeOperators"/> when an isolated group holds the layer: the island is that group.
     /// </summary>
     LayerIsland = 1,
 
     /// <summary>
     /// A raster island for the layer subtree and for the backdrop region under it, rendered together
-    /// (<see cref="BackendCapabilities.BlendModes"/>, FR-DLS-076).
+    /// (<see cref="BackendCapabilities.BlendModes"/>, FR-DLS-076, and <see cref="BackendCapabilities.CompositeOperators"/> for a layer
+    /// that no isolated group holds, FR-DLS-079).
     /// </summary>
     BackdropIsland = 2,
 
     /// <summary>
-    /// A raster island for the fill only, clipped to the path, with any outline kept vector: <see cref="BackendCapabilities.RectGradients"/>
-    /// and <see cref="BackendCapabilities.ShapeGradients"/>. A stroke or a glyph run that is painted with such a paint is reported with this
+    /// A raster island for the fill only, clipped to the path, with any outline kept vector: <see cref="BackendCapabilities.RectGradients"/>,
+    /// <see cref="BackendCapabilities.ShapeGradients"/> and <see cref="BackendCapabilities.SweepGradients"/>. A stroke or a glyph run that is painted with such a paint is reported with this
     /// rule as well; the island then covers the stroked or glyph outline.
     /// </summary>
     FillIsland = 3,

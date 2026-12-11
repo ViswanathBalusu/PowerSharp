@@ -3,6 +3,7 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
@@ -25,6 +26,7 @@ internal ref struct FallbackScan
     private List<FallbackEntry>? _entries;
     private byte[]? _reached;
     private byte[]? _blendMemo;
+    private byte[]? _compositeMemo;
     private Frame[]? _frames;
     private int _depth;
     private SubListId? _scope;
@@ -36,6 +38,7 @@ internal ref struct FallbackScan
         _entries = null;
         _reached = null;
         _blendMemo = null;
+        _compositeMemo = null;
         _frames = null;
         _depth = 0;
         _scope = null;
@@ -144,10 +147,23 @@ internal ref struct FallbackScan
             MarkReached(mask.SubList);
         }
 
+        if (layer.Composite != CompositeOperator.SourceOver && (_missing & BackendCapabilities.CompositeOperators) != 0 && nearestIsolated >= 0)
+        {
+            // The operator reads the backdrop of the layer, which is the content of the nearest isolated ancestor group; that group
+            // is the island (FR-DLS-079), listed when it closes.
+            _frames![nearestIsolated].HasComposite = true;
+        }
+
         int first = Count;
         if (layer.Blend != BlendMode.Normal)
         {
             Add(scope, index, index, BackendCapabilities.BlendModes);
+        }
+
+        if (layer.Composite != CompositeOperator.SourceOver && nearestIsolated < 0)
+        {
+            // No isolated ancestor: the operator reads the page, so the island is the layer and its backdrop region.
+            Add(scope, index, index, BackendCapabilities.CompositeOperators, FallbackRule.BackdropIsland);
         }
 
         if (layer.Mask is not null)
@@ -186,17 +202,31 @@ internal ref struct FallbackScan
             // at the end of the group. The entry is listed in plan order when the plan is finished.
             Add(_scope, frame.OpenIndex, index, BackendCapabilities.Isolation);
         }
+
+        if (frame.Isolated && frame.HasComposite)
+        {
+            // A composite operator inside the group reads the content of the group: the group is the island, with no backdrop.
+            Add(_scope, frame.OpenIndex, index, BackendCapabilities.CompositeOperators);
+        }
     }
 
     private void DrawList(SubListId subList)
     {
         MarkReached(subList);
-        if ((_missing & BackendCapabilities.Isolation) != 0)
+        if ((_missing & (BackendCapabilities.Isolation | BackendCapabilities.CompositeOperators)) != 0)
         {
             int nearest = NearestIsolatedAncestor();
-            if (nearest >= 0 && SubListUsesBlend(subList.Index))
+            if (nearest >= 0)
             {
-                _frames![nearest].HasBlend = true;
+                if ((_missing & BackendCapabilities.Isolation) != 0 && SubListUsesBlend(subList.Index))
+                {
+                    _frames![nearest].HasBlend = true;
+                }
+
+                if ((_missing & BackendCapabilities.CompositeOperators) != 0 && SubListExposesComposite(subList.Index))
+                {
+                    _frames![nearest].HasComposite = true;
+                }
             }
         }
     }
@@ -250,6 +280,69 @@ internal ref struct FallbackScan
         return uses;
     }
 
+    // Whether a sub-list, drawn into a group, has a layer with a composite operator that is not inside an isolated group of the
+    // sub-list itself, so that the operator reads the content of the group that draws the sub-list. A sub-list it draws counts
+    // when it is drawn outside such a group. Sub-lists are acyclic, so the recursion ends.
+    private bool SubListExposesComposite(int id)
+    {
+        int count = _list.Resources.SubListCount;
+        if ((uint)id >= (uint)count)
+        {
+            return false;
+        }
+
+        _compositeMemo ??= new byte[count];
+        if (_compositeMemo[id] != 0)
+        {
+            return _compositeMemo[id] == 2;
+        }
+
+        _compositeMemo[id] = 1;
+        SubList subList = _list.Resources.SubLists[new SubListId(id)];
+        ReadOnlySpan<Command> commands = subList.Commands;
+        var scopes = new List<bool>();
+        int isolated = 0;
+        bool exposes = false;
+        for (int i = 0; i < commands.Length && !exposes; i++)
+        {
+            Command command = commands[i];
+            Opcode opcode = command.Opcode;
+            if (opcode == Opcode.PushLayer)
+            {
+                LayerParams layer = command.AsPushLayer(subList.Payloads).Parameters;
+                exposes = isolated == 0 && layer.Composite != CompositeOperator.SourceOver;
+                scopes.Add(layer.Isolated);
+                if (layer.Isolated)
+                {
+                    isolated++;
+                }
+            }
+            else if (ScopeStack.IsOpening(opcode))
+            {
+                scopes.Add(false);
+            }
+            else if (ScopeStack.IsClosing(opcode))
+            {
+                if (scopes.Count > 0)
+                {
+                    if (scopes[^1])
+                    {
+                        isolated--;
+                    }
+
+                    scopes.RemoveAt(scopes.Count - 1);
+                }
+            }
+            else if (opcode == Opcode.DrawList && isolated == 0)
+            {
+                exposes = SubListExposesComposite(command.AsDrawList(subList.Payloads).SubList.Index);
+            }
+        }
+
+        _compositeMemo[id] = exposes ? (byte)2 : (byte)1;
+        return exposes;
+    }
+
     // ------------------------------------------------------------------ paints and text
 
     private void DrawGlyphRun(in DrawGlyphRunView draw, SubListId? scope, int index)
@@ -281,6 +374,9 @@ internal ref struct FallbackScan
                 break;
             case PaintKind.ShapeGradient:
                 Add(scope, index, index, BackendCapabilities.ShapeGradients);
+                break;
+            case PaintKind.SweepGradient:
+                Add(scope, index, index, BackendCapabilities.SweepGradients);
                 break;
             case PaintKind.Pattern:
                 if (paint is PatternPaint { TileSubList: { } tile })
@@ -358,7 +454,7 @@ internal ref struct FallbackScan
     private readonly int Count => _entries?.Count ?? 0;
 
     // Records an entry when the backend lacks the capability; returns its slot or -1.
-    private int Add(SubListId? scope, int index, int endIndex, BackendCapabilities capability)
+    private int Add(SubListId? scope, int index, int endIndex, BackendCapabilities capability, FallbackRule? rule = null)
     {
         if ((_missing & capability) == 0)
         {
@@ -366,7 +462,7 @@ internal ref struct FallbackScan
         }
 
         _entries ??= [];
-        _entries.Add(new FallbackEntry(scope, index, endIndex, capability, FallbackPlanner.RuleFor(capability)));
+        _entries.Add(new FallbackEntry(scope, index, endIndex, capability, rule ?? FallbackPlanner.RuleFor(capability)));
         return _entries.Count - 1;
     }
 
@@ -402,6 +498,7 @@ internal ref struct FallbackScan
     {
         public bool Isolated;
         public bool HasBlend;
+        public bool HasComposite;
         public int NearestIsolated;
         public int FirstEntry;
         public int EntryCount;

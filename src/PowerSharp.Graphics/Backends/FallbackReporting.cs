@@ -67,19 +67,26 @@ public static class FallbackReporting
     /// <param name="capabilities">The missing capabilities that the construct stood in for; one fallback is reported for each defined flag.</param>
     /// <param name="pixelSize">The size of the raster island, or the zero size when there is none.</param>
     /// <exception cref="DiagnosticAbortedException">The <c>PS0302</c> diagnostic aborted the operation.</exception>
-    internal static void Report(PlannerOptions options, int pageIndex, SubListId? subList, int commandIndex, BackendCapabilities capabilities, Size2I pixelSize)
+    /// <param name="backdrop">
+    /// Whether the island rendered the backdrop under it. <see cref="BackendCapabilities.CompositeOperators"/> is then reported with rule
+    /// <see cref="FallbackRule.BackdropIsland"/> instead of <see cref="FallbackRule.LayerIsland"/> (FR-DLS-079).
+    /// </param>
+    internal static void Report(PlannerOptions options, int pageIndex, SubListId? subList, int commandIndex, BackendCapabilities capabilities, Size2I pixelSize, bool backdrop = false)
     {
         for (int bit = 0; bit < 31; bit++)
         {
             var flag = (BackendCapabilities)(1 << bit);
             if ((capabilities & flag) != 0 && NameOf(flag) is { } name)
             {
-                ReportOne(options, pageIndex, subList, commandIndex, flag, name, pixelSize);
+                FallbackRule rule = flag == BackendCapabilities.CompositeOperators && backdrop
+                    ? FallbackRule.BackdropIsland
+                    : FallbackPlanner.RuleFor(flag);
+                ReportOne(options, pageIndex, subList, commandIndex, name, rule, pixelSize);
             }
         }
     }
 
-    private static void ReportOne(PlannerOptions options, int pageIndex, SubListId? subList, int commandIndex, BackendCapabilities flag, string name, Size2I pixelSize)
+    private static void ReportOne(PlannerOptions options, int pageIndex, SubListId? subList, int commandIndex, string name, FallbackRule rule, Size2I pixelSize)
     {
         string backend = options.BackendName ?? UnknownBackend;
         if (s_fallbacks.Enabled)
@@ -105,7 +112,7 @@ public static class FallbackReporting
             ReadOnlySpan<KeyValuePair<string, string>> arguments =
             [
                 new KeyValuePair<string, string>("capability", name),
-                new KeyValuePair<string, string>("rule", FallbackPlanner.RuleFor(flag).ToString()),
+                new KeyValuePair<string, string>("rule", rule.ToString()),
                 new KeyValuePair<string, string>("page", page),
                 new KeyValuePair<string, string>("command", command),
                 new KeyValuePair<string, string>("subList", scope),

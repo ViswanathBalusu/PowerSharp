@@ -1062,7 +1062,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.14.03 — Capability flags and fallbacks
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.08.03, T03.14.01, T03.14.02
 - Spec: FR-DLS-079

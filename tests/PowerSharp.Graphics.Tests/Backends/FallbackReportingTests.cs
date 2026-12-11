@@ -450,6 +450,79 @@ public sealed class FallbackReportingTests
         Assert.AreEqual(1L, capture.Count("BlendModes"));
     }
 
+    // ------------------------------------------------------------------ sweep gradients and composite operators (FR-DLS-079)
+
+    private static SweepGradientPaint Sweep()
+    {
+        var stops = GradientStops.Create([new GradientStop(0f, new ColorF(1f, 0f, 0f, 1f)), new GradientStop(1f, new ColorF(0f, 0f, 1f, 1f))]);
+        return new SweepGradientPaint(new PointF(0.5f, 0.5f), 0f, MathF.PI, stops);
+    }
+
+    [TestMethod]
+    public void ASweepGradientFillReportsSweepGradientsWithItsIslandSize()
+    {
+        DisplayListBuilder builder = NewBuilder();
+        FillRect(builder, 0f, 0f, 10f, 10f);
+        FillRect(builder, 0f, 0f, 72f, 36f, Sweep());
+        (PlannerOptions options, CollectingDiagnosticsSink sink) = NewOptions("xps");
+        using var counted = new FallbackCapture("xps");
+
+        DisplayList rewritten = Rewrite(builder.Build(), Lacking(BackendCapabilities.SweepGradients), options);
+
+        AssertReported(sink, "SweepGradients@1");
+        Diagnostic diagnostic = sink.Diagnostics[0];
+        Assert.AreEqual("FillIsland", Argument(diagnostic, "rule"));
+        Assert.AreEqual("300", Argument(diagnostic, "pixelWidth"));
+        Assert.AreEqual("150", Argument(diagnostic, "pixelHeight"));
+        Assert.AreEqual(new Size2I(300, 150), IslandAt(rewritten, 1).PixelSize);
+        Assert.AreEqual(1L, counted.Total);
+        Assert.AreEqual(1L, counted.Count("SweepGradients"));
+    }
+
+    [TestMethod]
+    public void AnOperatorInAnIsolatedGroupReportsCompositeOperatorsOnceForTheGroupIsland()
+    {
+        DisplayListBuilder builder = NewBuilder();
+        builder.PushLayer(new LayerParams(1f, BlendMode.Normal, isolated: true));
+        FillRect(builder, 0f, 0f, 72f, 36f);
+        builder.PushLayer(new LayerParams(1f, composite: CompositeOperator.SourceIn));
+        FillRect(builder, 0f, 0f, 36f, 36f, s_blue);
+        builder.PopLayer();
+        builder.PushLayer(new LayerParams(1f, composite: CompositeOperator.Xor));
+        FillRect(builder, 36f, 0f, 36f, 36f, s_blue);
+        builder.PopLayer();
+        builder.PopLayer();
+        (PlannerOptions options, CollectingDiagnosticsSink sink) = NewOptions("pdf");
+        using var counted = new FallbackCapture("pdf");
+
+        DisplayList rewritten = Rewrite(builder.Build(), Lacking(BackendCapabilities.CompositeOperators), options);
+
+        // The group is the island; the operators inside it are covered by it and are not reported on their own.
+        AssertReported(sink, "CompositeOperators@0");
+        Assert.AreEqual("LayerIsland", Argument(sink.Diagnostics[0], "rule"));
+        Assert.AreEqual("300", Argument(sink.Diagnostics[0], "pixelWidth"));
+        Assert.AreEqual("150", Argument(sink.Diagnostics[0], "pixelHeight"));
+        Assert.AreEqual(IslandBackground.Transparent, IslandAt(rewritten, 0).Request.Background);
+        Assert.AreEqual(1L, counted.Count("CompositeOperators"));
+    }
+
+    [TestMethod]
+    public void AnOperatorWithoutAnIsolatedGroupReportsTheBackdropIsland()
+    {
+        DisplayListBuilder builder = NewBuilder();
+        FillRect(builder, 0f, 0f, 200f, 100f, s_blue);
+        builder.PushLayer(new LayerParams(1f, composite: CompositeOperator.DestinationOut));
+        FillRect(builder, 0f, 0f, 72f, 36f);
+        builder.PopLayer();
+        (PlannerOptions options, CollectingDiagnosticsSink sink) = NewOptions("pdf");
+
+        DisplayList rewritten = Rewrite(builder.Build(), Lacking(BackendCapabilities.CompositeOperators), options);
+
+        AssertReported(sink, "CompositeOperators@1");
+        Assert.AreEqual("BackdropIsland", Argument(sink.Diagnostics[0], "rule"));
+        Assert.AreEqual(IslandBackground.Backdrop, IslandAt(rewritten, 1).Request.Background);
+    }
+
     // Counts the measurements of the fallback counter whose backend tag has a given value.
     private sealed class FallbackCapture : IDisposable
     {
