@@ -667,7 +667,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.10.04 — GFM extensions
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T40.10.03
 - Spec: FR-ENH-060

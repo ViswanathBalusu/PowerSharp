@@ -74,6 +74,18 @@ public sealed class InlinePathologicalTests
             yield return ["www domains with underscores", (Func<int, string>)(n => "www." + Repeat("_a_www.", n))];
             yield return ["many at signs", (Func<int, string>)(n => Repeat("a@b", n))];
             yield return ["long e-mail local parts", (Func<int, string>)(n => Repeat("aaaaaaaa@", n))];
+
+            // GFM tables and task lists (T40.10.04): block-level cases through the same harness.
+            yield return ["table with many rows", (Func<int, string>)(n => "| a | b |\n| - | - |\n" + Repeat("| c `d` | *e* |\n", n / 10))];
+            yield return ["table body rows with many cells", (Func<int, string>)(n => "| a |\n| - |\n" + Repeat("|a", n) + "\n")];
+            yield return ["table header row with many cells", (Func<int, string>)(n => Repeat("|a", n) + "\n|-|\n")];
+            yield return ["table delimiter rows without a table", (Func<int, string>)(n => Repeat("| a | b |\n", n / 4))];
+            yield return ["table header and delimiter cell count mismatch", (Func<int, string>)(n => Repeat("| a | b |\n| - |\n", n / 8))];
+            yield return ["table cells with escaped pipes", (Func<int, string>)(n => "| a |\n| - |\n" + Repeat("| \\| \\\\| \\", n / 10) + "\n")];
+            yield return ["many one-row tables", (Func<int, string>)(n => Repeat("| a |\n| - |\n\n", n / 10))];
+            yield return ["tables in nested block quotes", (Func<int, string>)(n => Repeat("> | a |\n> | - |\n> | b |\n>\n", n / 20))];
+            yield return ["task list item with a long paragraph", (Func<int, string>)(n => "- [x] " + Repeat("a ", n / 2))];
+            yield return ["task list items with long lines", (Func<int, string>)(n => Repeat("- [ ] " + new string('a', 90) + "\n", n / 100))];
         }
     }
 

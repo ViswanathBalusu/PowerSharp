@@ -472,7 +472,13 @@ internal sealed class TableNode : BlockNode
     }
 }
 
-/// <summary>A row of a GFM table; its children are <see cref="TableCellNode"/> instances.</summary>
+/// <summary>
+/// A row of a GFM table; its children are <see cref="TableCellNode"/> instances. The parser does not pad a body row
+/// that has fewer cells than the table has columns, and it drops the cells beyond the last column (GFM spec 4.10); a
+/// consumer treats the missing cells, from <see cref="MarkdownNode.Children"/> count up to the length of
+/// <see cref="TableNode.ColumnAlignments"/>, as empty cells. A source of short rows would otherwise grow the tree by
+/// the column count for every few characters.
+/// </summary>
 internal sealed class TableRowNode : BlockNode
 {
     /// <summary>Creates an empty row.</summary>

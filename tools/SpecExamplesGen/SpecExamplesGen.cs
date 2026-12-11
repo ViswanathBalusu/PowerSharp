@@ -1,8 +1,9 @@
 #!/usr/bin/env dotnet
-// SpecExamplesGen: extracts the examples of the CommonMark specification into the test data of the Markdown parser
-// (T40.10.03, used by the conformance tests of T40.10.05; FR-ENH-060, TR-ENH-004).
+// SpecExamplesGen: extracts the examples of the CommonMark and GitHub Flavored Markdown specifications into the test
+// data of the Markdown parser (T40.10.03 and T40.10.04, used by the conformance tests of T40.10.05; FR-ENH-060,
+// TR-ENH-004).
 //
-//   dotnet run tools/SpecExamplesGen/SpecExamplesGen.cs -- [--check] [--input <file>] [--root <dir>]
+//   dotnet run tools/SpecExamplesGen/SpecExamplesGen.cs -- [--check] [--input <file>] [--gfm-input <file>] [--root <dir>]
 //
 // Reads the local copy of the CommonMark Spec 0.31.2 (docs/standards/cache/commonmark-spec-0-31-2.html, fetched by
 // tools/fetch-standards and ignored by git) and writes
@@ -11,9 +12,16 @@
 // shows a tab as "→" and marks spaces with <span class="space">; both are turned back into the characters of the
 // spec's own test data, and the HTML escapes of the page are decoded.
 //
-//   --check        write nothing; exit 1 when the committed file differs from a regeneration
-//   --input <file> the spec file (default: docs/standards/cache/commonmark-spec-0-31-2.html)
-//   --root <dir>   repository root (default: the nearest ancestor of the current directory that holds PowerSharp.slnx)
+// It also reads the local copy of the GitHub Flavored Markdown Spec 0.29-gfm
+// (docs/standards/cache/github-flavored-markdown-spec.html) and writes
+// tests/PowerSharp.Import.Markdown.Tests/Conformance/SpecExamples/gfm-extensions.json: the examples of the sections
+// that the spec marks "(extension)" (tables, task list items, strikethrough, autolinks, disallowed raw HTML), with
+// the numbers they have in the GFM spec.
+//
+//   --check            write nothing; exit 1 when a committed file differs from a regeneration
+//   --input <file>     the CommonMark spec file (default: docs/standards/cache/commonmark-spec-0-31-2.html)
+//   --gfm-input <file> the GFM spec file (default: docs/standards/cache/github-flavored-markdown-spec.html)
+//   --root <dir>       repository root (default: the nearest ancestor of the current directory that holds PowerSharp.slnx)
 //
 // Exit codes: 0 success, 1 check mismatch, 2 usage or input error. Local files only; no network access.
 // The examples are part of the CommonMark Spec (CC BY-SA 4.0); see the LICENSE.md next to the output.
@@ -39,11 +47,16 @@ internal static partial class SpecExamplesGenerator
     private const string OutputPath = "tests/PowerSharp.Import.Markdown.Tests/Conformance/SpecExamples/commonmark-0.31.2.json";
     private const string DefaultInput = "docs/standards/cache/commonmark-spec-0-31-2.html";
     private const int ExpectedCount = 652;
+    private const string GfmOutputPath = "tests/PowerSharp.Import.Markdown.Tests/Conformance/SpecExamples/gfm-extensions.json";
+    private const string GfmDefaultInput = "docs/standards/cache/github-flavored-markdown-spec.html";
+    private const int GfmExpectedCount = 677;
+    private const int GfmExpectedExtensionCount = 28;
 
     public static int Run(string[] args, TextWriter output, TextWriter error)
     {
         bool check = false;
         string? input = null;
+        string? gfmInput = null;
         string? root = null;
         for (int i = 0; i < args.Length; i++)
         {
@@ -54,6 +67,9 @@ internal static partial class SpecExamplesGenerator
                     break;
                 case "--input" when i + 1 < args.Length:
                     input = args[++i];
+                    break;
+                case "--gfm-input" when i + 1 < args.Length:
+                    gfmInput = args[++i];
                     break;
                 case "--root" when i + 1 < args.Length:
                     root = args[++i];
@@ -72,45 +88,75 @@ internal static partial class SpecExamplesGenerator
         }
 
         input ??= Path.Combine(root, DefaultInput);
-        if (!File.Exists(input))
+        gfmInput ??= Path.Combine(root, GfmDefaultInput);
+        int status = 0;
+        foreach ((string source, string outputPath, string label, bool gfm) in new[]
         {
-            error.WriteLine($"The CommonMark spec is not cached at {input}. Run tools/fetch-standards first (it needs the owner's approval to use the network).");
-            return 2;
-        }
-
-        List<SpecExample> examples;
-        try
+            (input, OutputPath, "CommonMark", false),
+            (gfmInput, GfmOutputPath, "GitHub Flavored Markdown", true),
+        })
         {
-            examples = Extract(File.ReadAllText(input, Encoding.UTF8));
-        }
-        catch (InvalidDataException ex)
-        {
-            error.WriteLine(ex.Message);
-            return 2;
-        }
-
-        string json = Serialize(examples);
-        string target = Path.Combine(root, OutputPath);
-        if (check)
-        {
-            string current = File.Exists(target) ? File.ReadAllText(target, Encoding.UTF8) : string.Empty;
-            if (!string.Equals(current.ReplaceLineEndings("\n"), json, StringComparison.Ordinal))
+            if (!File.Exists(source))
             {
-                error.WriteLine($"{OutputPath} differs from a regeneration; run the tool without --check.");
-                return 1;
+                error.WriteLine($"The {label} spec is not cached at {source}. Run tools/fetch-standards first (it needs the owner's approval to use the network).");
+                return 2;
             }
 
-            output.WriteLine($"{OutputPath} is up to date ({examples.Count} examples).");
-            return 0;
+            List<SpecExample> examples;
+            try
+            {
+                string html = File.ReadAllText(source, Encoding.UTF8);
+                examples = gfm ? ExtractGfmExtensions(html) : Extract(html);
+            }
+            catch (InvalidDataException ex)
+            {
+                error.WriteLine(ex.Message);
+                return 2;
+            }
+
+            string json = Serialize(examples);
+            string target = Path.Combine(root, outputPath);
+            if (check)
+            {
+                string current = File.Exists(target) ? File.ReadAllText(target, Encoding.UTF8) : string.Empty;
+                if (!string.Equals(current.ReplaceLineEndings("\n"), json, StringComparison.Ordinal))
+                {
+                    error.WriteLine($"{outputPath} differs from a regeneration; run the tool without --check.");
+                    status = 1;
+                    continue;
+                }
+
+                output.WriteLine($"{outputPath} is up to date ({examples.Count} examples).");
+                continue;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.WriteAllText(target, json, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            output.WriteLine($"Wrote {outputPath}: {examples.Count} examples.");
         }
 
-        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-        File.WriteAllText(target, json, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-        output.WriteLine($"Wrote {OutputPath}: {examples.Count} examples.");
-        return 0;
+        return status;
+    }
+
+    /// <summary>Extracts the examples of the sections of the GFM spec that are marked "(extension)".</summary>
+    public static List<SpecExample> ExtractGfmExtensions(string html)
+    {
+        List<SpecExample> all = ExtractAll(html, GfmExpectedCount, "GFM 0.29-gfm");
+        var extensions = all.Where(e => e.Section.EndsWith("(extension)", StringComparison.Ordinal)).ToList();
+        if (extensions.Count != GfmExpectedExtensionCount)
+        {
+            throw new InvalidDataException($"Read {extensions.Count} extension examples; GFM 0.29-gfm has {GfmExpectedExtensionCount}.");
+        }
+
+        return extensions;
     }
 
     public static List<SpecExample> Extract(string html)
+    {
+        return ExtractAll(html, ExpectedCount, "CommonMark 0.31.2");
+    }
+
+    private static List<SpecExample> ExtractAll(string html, int expectedCount, string name)
     {
         List<(int Position, string Title)> sections = [];
         foreach (Match heading in HeadingPattern().Matches(html))
@@ -132,9 +178,9 @@ internal static partial class SpecExamplesGenerator
             examples.Add(new SpecExample(number, DecodeHtml(section), Decode(example.Groups["markdown"].Value, number), Decode(example.Groups["html"].Value, number)));
         }
 
-        if (examples.Count != ExpectedCount)
+        if (examples.Count != expectedCount)
         {
-            throw new InvalidDataException($"Read {examples.Count} examples; CommonMark 0.31.2 has {ExpectedCount}.");
+            throw new InvalidDataException($"Read {examples.Count} examples; {name} has {expectedCount}.");
         }
 
         return examples;
@@ -195,7 +241,7 @@ internal static partial class SpecExamplesGenerator
         return null;
     }
 
-    [GeneratedRegex("""<h[12] id="[^"]*" class="definition">\s*<span class="number">[^<]*</span>(?<title>[^<]*)</h[12]>""", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("""<h[12] id="[^"]*"(?: href="[^"]*")? class="definition">\s*(?:<a [^>]*></a>)?<span class="number">[^<]*</span>(?<title>[^<]*)</h[12]>""", RegexOptions.CultureInvariant)]
     private static partial Regex HeadingPattern();
 
     [GeneratedRegex("""<div class="example" id="example-(?<number>\d+)">.*?<code class="language-markdown">(?<markdown>.*?)</code></pre>.*?<code class="language-html">(?<html>.*?)</code></pre>""", RegexOptions.CultureInvariant | RegexOptions.Singleline)]

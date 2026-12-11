@@ -18,9 +18,15 @@ internal static class TestHtmlRenderer
     // the reference implementations use).
     private const string UrlSafe = ";/?:@&=+$,-_.!~*'()#";
 
-    public static string Render(MarkdownNode root)
+    // The tags of the GFM extension "Disallowed Raw HTML" (spec 0.29-gfm, section 6.11).
+    private static readonly string[] s_disallowedTags = ["title", "textarea", "style", "xmp", "iframe", "noembed", "noframes", "script", "plaintext"];
+
+    /// <summary>Renders the tree as HTML.</summary>
+    /// <param name="root">The node to render.</param>
+    /// <param name="filterDisallowedTags">Whether the GFM tag filter turns the <c>&lt;</c> of the disallowed raw HTML tags into <c>&amp;lt;</c>.</param>
+    public static string Render(MarkdownNode root, bool filterDisallowedTags = false)
     {
-        Writer writer = new();
+        Writer writer = new() { FilterDisallowedTags = filterDisallowedTags };
         Stack<(MarkdownNode Node, bool Entering)> pending = new();
         pending.Push((root, true));
         while (pending.Count > 0)
@@ -185,6 +191,14 @@ internal static class TestHtmlRenderer
                 }
                 else
                 {
+                    // The parser leaves out the missing cells of a short row; the HTML has them empty.
+                    IReadOnlyList<TableAlignment> columns = ((TableNode)row.Parent!).ColumnAlignments;
+                    for (int column = row.Children.Count; column < columns.Count; column++)
+                    {
+                        w.Tag(string.Concat(row.IsHeader ? "<th" : "<td", AlignAttribute(columns[column]), row.IsHeader ? "></th>" : "></td>"));
+                        w.Cr();
+                    }
+
                     w.Tag("</tr>");
                     w.Cr();
                     if (row.IsHeader)
@@ -199,14 +213,7 @@ internal static class TestHtmlRenderer
                 string cellTag = cell.Parent is TableRowNode { IsHeader: true } ? "th" : "td";
                 if (entering)
                 {
-                    string align = cell.Alignment switch
-                    {
-                        TableAlignment.Left => " align=\"left\"",
-                        TableAlignment.Center => " align=\"center\"",
-                        TableAlignment.Right => " align=\"right\"",
-                        _ => string.Empty,
-                    };
-                    w.Tag($"<{cellTag}{align}>");
+                    w.Tag($"<{cellTag}{AlignAttribute(cell.Alignment)}>");
                 }
                 else
                 {
@@ -286,6 +293,63 @@ internal static class TestHtmlRenderer
             default:
                 throw new InvalidOperationException($"The test renderer does not know {node.GetType().Name}.");
         }
+    }
+
+    /// <summary>Replaces the <c>&lt;</c> that opens a disallowed tag (title, textarea, style, xmp, iframe, noembed, noframes, script, plaintext; opening or closing, any case) with <c>&amp;lt;</c>.</summary>
+    private static string FilterTags(string html)
+    {
+        if (!html.Contains('<', StringComparison.Ordinal))
+        {
+            return html;
+        }
+
+        StringBuilder builder = new(html.Length);
+        for (int i = 0; i < html.Length; i++)
+        {
+            if (html[i] == '<' && StartsDisallowedTag(html, i + 1))
+            {
+                builder.Append("&lt;");
+            }
+            else
+            {
+                builder.Append(html[i]);
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    private static bool StartsDisallowedTag(string html, int index)
+    {
+        if (index < html.Length && html[index] == '/')
+        {
+            index++;
+        }
+
+        foreach (string tag in s_disallowedTags)
+        {
+            if (string.Compare(html, index, tag, 0, tag.Length, StringComparison.OrdinalIgnoreCase) == 0 && index + tag.Length <= html.Length)
+            {
+                int end = index + tag.Length;
+                if (end == html.Length || html[end] is ' ' or '\t' or '\n' or '\r' or '\f' or '>' or '/')
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static string AlignAttribute(TableAlignment alignment)
+    {
+        return alignment switch
+        {
+            TableAlignment.Left => " align=\"left\"",
+            TableAlignment.Center => " align=\"center\"",
+            TableAlignment.Right => " align=\"right\"",
+            _ => string.Empty,
+        };
     }
 
     private static string TitleAttribute(string? title)
@@ -371,9 +435,11 @@ internal static class TestHtmlRenderer
             _builder.Append(Escape(text));
         }
 
+        public bool FilterDisallowedTags { get; init; }
+
         public void Raw(string text)
         {
-            _builder.Append(text);
+            _builder.Append(FilterDisallowedTags ? FilterTags(text) : text);
         }
 
         public void Cr()
