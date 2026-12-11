@@ -243,7 +243,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.04.01 — Comment authors
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T07.01.06
 - Spec: FR-DOM-160..162
@@ -469,7 +469,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.07.01 — Hyperlink record and factories
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T07.01.01
 - Spec: FR-DOM-220..222, FR-DOM-226
