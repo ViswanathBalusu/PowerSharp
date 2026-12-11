@@ -327,3 +327,53 @@ static PowerSharp.Packaging.Opc.ContentType.TryParse(System.ReadOnlySpan<char> v
 static PowerSharp.Packaging.Opc.ContentType.operator !=(PowerSharp.Packaging.Opc.ContentType left, PowerSharp.Packaging.Opc.ContentType right) -> bool
 static PowerSharp.Packaging.Opc.ContentType.operator ==(PowerSharp.Packaging.Opc.ContentType left, PowerSharp.Packaging.Opc.ContentType right) -> bool
 ~override PowerSharp.Packaging.Opc.ContentType.Equals(object obj) -> bool
+PowerSharp.Packaging.Opc.Relationship
+PowerSharp.Packaging.Opc.Relationship.<Clone>$() -> PowerSharp.Packaging.Opc.Relationship!
+PowerSharp.Packaging.Opc.Relationship.Deconstruct(out string! Id, out string! Type, out string! Target, out PowerSharp.Packaging.Opc.TargetMode TargetMode) -> void
+PowerSharp.Packaging.Opc.Relationship.Equals(PowerSharp.Packaging.Opc.Relationship? other) -> bool
+PowerSharp.Packaging.Opc.Relationship.Fragment.get -> string?
+PowerSharp.Packaging.Opc.Relationship.Fragment.init -> void
+PowerSharp.Packaging.Opc.Relationship.Id.get -> string!
+PowerSharp.Packaging.Opc.Relationship.Id.init -> void
+PowerSharp.Packaging.Opc.Relationship.Relationship(string! Id, string! Type, string! Target, PowerSharp.Packaging.Opc.TargetMode TargetMode) -> void
+PowerSharp.Packaging.Opc.Relationship.ResolvedTarget.get -> PowerSharp.Packaging.Opc.PartName?
+PowerSharp.Packaging.Opc.Relationship.ResolvedTarget.init -> void
+PowerSharp.Packaging.Opc.Relationship.Target.get -> string!
+PowerSharp.Packaging.Opc.Relationship.Target.init -> void
+PowerSharp.Packaging.Opc.Relationship.TargetMode.get -> PowerSharp.Packaging.Opc.TargetMode
+PowerSharp.Packaging.Opc.Relationship.TargetMode.init -> void
+PowerSharp.Packaging.Opc.Relationship.Type.get -> string!
+PowerSharp.Packaging.Opc.Relationship.Type.init -> void
+PowerSharp.Packaging.Opc.RelationshipCollection
+PowerSharp.Packaging.Opc.RelationshipCollection.Add(string! type, string! target, PowerSharp.Packaging.Opc.TargetMode mode = PowerSharp.Packaging.Opc.TargetMode.Internal, string? id = null) -> PowerSharp.Packaging.Opc.Relationship!
+PowerSharp.Packaging.Opc.RelationshipCollection.AddInternal(string! type, PowerSharp.Packaging.Opc.PartName target, string? id = null) -> PowerSharp.Packaging.Opc.Relationship!
+PowerSharp.Packaging.Opc.RelationshipCollection.Count.get -> int
+PowerSharp.Packaging.Opc.RelationshipCollection.GetById(string! id) -> PowerSharp.Packaging.Opc.Relationship?
+PowerSharp.Packaging.Opc.RelationshipCollection.GetByType(string! type) -> System.Collections.Generic.IEnumerable<PowerSharp.Packaging.Opc.Relationship!>!
+PowerSharp.Packaging.Opc.RelationshipCollection.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Packaging.Opc.Relationship!>!
+PowerSharp.Packaging.Opc.RelationshipCollection.NextId() -> string!
+PowerSharp.Packaging.Opc.RelationshipCollection.RelationshipCollection(PowerSharp.Packaging.Opc.PartName? source = null) -> void
+PowerSharp.Packaging.Opc.RelationshipCollection.Remove(string! id) -> bool
+PowerSharp.Packaging.Opc.RelationshipCollection.Source.get -> PowerSharp.Packaging.Opc.PartName?
+PowerSharp.Packaging.Opc.RelationshipCollection.this[int index].get -> PowerSharp.Packaging.Opc.Relationship!
+PowerSharp.Packaging.Opc.RelationshipsReadOptions
+PowerSharp.Packaging.Opc.RelationshipsReadOptions.KnownTypes.get -> System.Collections.Generic.IReadOnlyCollection<string!>?
+PowerSharp.Packaging.Opc.RelationshipsReadOptions.KnownTypes.init -> void
+PowerSharp.Packaging.Opc.RelationshipsReadOptions.Lenient.get -> bool
+PowerSharp.Packaging.Opc.RelationshipsReadOptions.Lenient.init -> void
+PowerSharp.Packaging.Opc.RelationshipsReadOptions.PartExists.get -> System.Func<PowerSharp.Packaging.Opc.PartName, bool>?
+PowerSharp.Packaging.Opc.RelationshipsReadOptions.PartExists.init -> void
+PowerSharp.Packaging.Opc.RelationshipsReadOptions.RelationshipsReadOptions() -> void
+PowerSharp.Packaging.Opc.RelationshipsReader
+PowerSharp.Packaging.Opc.RelationshipsWriter
+PowerSharp.Packaging.Opc.TargetMode
+PowerSharp.Packaging.Opc.TargetMode.External = 1 -> PowerSharp.Packaging.Opc.TargetMode
+PowerSharp.Packaging.Opc.TargetMode.Internal = 0 -> PowerSharp.Packaging.Opc.TargetMode
+const PowerSharp.Packaging.Opc.RelationshipsReader.Namespace = "http://schemas.openxmlformats.org/package/2006/relationships" -> string!
+override PowerSharp.Packaging.Opc.Relationship.Equals(object? obj) -> bool
+override PowerSharp.Packaging.Opc.Relationship.GetHashCode() -> int
+override PowerSharp.Packaging.Opc.Relationship.ToString() -> string!
+static PowerSharp.Packaging.Opc.Relationship.operator !=(PowerSharp.Packaging.Opc.Relationship? left, PowerSharp.Packaging.Opc.Relationship? right) -> bool
+static PowerSharp.Packaging.Opc.Relationship.operator ==(PowerSharp.Packaging.Opc.Relationship? left, PowerSharp.Packaging.Opc.Relationship? right) -> bool
+static PowerSharp.Packaging.Opc.RelationshipsReader.Read(System.IO.Stream! input, PowerSharp.Packaging.Opc.PartName relationshipsPart, PowerSharp.Primitives.Operations.OperationScope! scope, PowerSharp.Packaging.Opc.RelationshipsReadOptions? options = null) -> PowerSharp.Packaging.Opc.RelationshipCollection!
+static PowerSharp.Packaging.Opc.RelationshipsWriter.Write(PowerSharp.Packaging.Opc.RelationshipCollection! relationships, System.IO.Stream! output) -> bool

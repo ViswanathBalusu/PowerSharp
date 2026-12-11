@@ -199,7 +199,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.02.06 — Relationships parts reader and writer
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T06.02.03, T06.06.06, T06.06.07
 - Spec: FR-PKG-150..161, FR-PKG-163, SR-PKG-004, SR-PKG-005

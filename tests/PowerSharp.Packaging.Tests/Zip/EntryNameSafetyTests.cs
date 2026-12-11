@@ -41,10 +41,15 @@ public sealed partial class EntryNameSafetyTests
     private static readonly HashSet<string> s_reviewedExtractors = new(StringComparer.Ordinal);
 
     // Public members with a string parameter whose name looks like a path but is only a hint that is read as text, never opened: the format
-    // detector takes the name of the input for its extension rule (FR-PKG-409). The compiled-assembly test proves that no file API is called.
+    // detector takes the name of the input for its extension rule (FR-PKG-409), and a relationship carries its Target as text that is resolved
+    // against a part name and never opened (FR-PKG-153, FR-PKG-155). The compiled-assembly test proves that no file API is called.
     private static readonly HashSet<string> s_reviewedNameHints = new(StringComparer.Ordinal)
     {
         "PowerSharp.Packaging.Detection.FormatDetector.Detect: string parameter fileName looks like a path",
+        "PowerSharp.Packaging.Opc.Relationship.get_Target: string property Target looks like a path",
+        "PowerSharp.Packaging.Opc.Relationship.Deconstruct: string parameter Target looks like a path",
+        "PowerSharp.Packaging.Opc.Relationship..ctor: string parameter Target looks like a path",
+        "PowerSharp.Packaging.Opc.RelationshipCollection.Add: string parameter target looks like a path",
     };
 
     // Types whose members create, open, enumerate or resolve paths and files, or run processes: the compiled assembly must not refer to them.
