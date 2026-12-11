@@ -232,3 +232,4 @@ PowerSharp.Packaging.Cfb.CompoundFile.Root.get -> PowerSharp.Packaging.Cfb.CfbSt
 PowerSharp.Packaging.Cfb.CompoundFile.Version.get -> PowerSharp.Packaging.Cfb.CfbVersion
 static PowerSharp.Packaging.Cfb.CompoundFile.Create(PowerSharp.Packaging.Cfb.CfbVersion version = PowerSharp.Packaging.Cfb.CfbVersion.V3) -> PowerSharp.Packaging.Cfb.CompoundFile!
 static PowerSharp.Packaging.Cfb.CompoundFile.Open(System.IO.Stream! seekableSource, PowerSharp.Primitives.Operations.OperationScope! scope) -> PowerSharp.Packaging.Cfb.CompoundFile!
+PowerSharp.Packaging.Zip.DeterministicZipWriter.CopyRawEntry(PowerSharp.Packaging.Zip.RawZipEntry! entry, string? itemName = null) -> void

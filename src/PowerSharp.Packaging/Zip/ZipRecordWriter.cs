@@ -11,7 +11,7 @@ namespace PowerSharp.Packaging.Zip;
 /// </summary>
 /// <param name="NameBytes">The item name, encoded as UTF-8.</param>
 /// <param name="Flags">The general-purpose bit flag: 0, or bit 11 for a name with non-ASCII characters (FR-PKG-054).</param>
-/// <param name="Method">The compression method: 0 stored or 8 Deflate.</param>
+/// <param name="Method">The compression method: 0 stored, 8 Deflate, or 9 Deflate64 for a raw copy.</param>
 /// <param name="Crc32">The CRC-32 of the uncompressed data; 0 for an empty entry.</param>
 /// <param name="CompressedSize">The size of the data as written.</param>
 /// <param name="UncompressedSize">The size of the uncompressed data.</param>
@@ -57,6 +57,9 @@ internal static class ZipRecordWriter
     /// <summary>"Version needed" 1.0: a stored entry.</summary>
     public const ushort Version10 = 10;
 
+    /// <summary>"Version needed" 2.1: Deflate64, which only a raw copy of such an entry writes (APPNOTE 4.4.3.2).</summary>
+    public const ushort Version21 = 21;
+
     /// <summary>"Version made by" and "version needed" 4.5: Zip64 (APPNOTE 4.4.3.2).</summary>
     public const ushort Version45 = 45;
 
@@ -78,6 +81,9 @@ internal static class ZipRecordWriter
     /// <summary>The method of a deflated entry (APPNOTE 4.4.5).</summary>
     public const ushort MethodDeflate = 8;
 
+    /// <summary>The method of a Deflate64 entry (APPNOTE 4.4.5); only a raw copy writes it.</summary>
+    public const ushort MethodDeflate64 = 9;
+
     /// <summary>The length of the Zip64 field of a local header: its 4-byte header and both 8-byte sizes.</summary>
     public const int LocalZip64FieldLength = 4 + 16;
 
@@ -87,7 +93,7 @@ internal static class ZipRecordWriter
     /// <summary>The length of the Zip64 end records: the fixed Zip64 end of central directory record and the locator.</summary>
     public const int Zip64EndRecordsLength = ZipSignatures.Zip64EndOfCentralDirectoryFixedLength + ZipSignatures.Zip64LocatorLength;
 
-    /// <summary>Gets the "version needed to extract" of an entry (FR-PKG-053): 4.5 with Zip64 fields, 2.0 for Deflate, 1.0 stored.</summary>
+    /// <summary>Gets the "version needed to extract" of an entry (FR-PKG-053): 4.5 with Zip64 fields, 2.1 for Deflate64, 2.0 for Deflate, 1.0 stored.</summary>
     /// <param name="entry">The entry.</param>
     /// <returns>The version.</returns>
     public static ushort VersionNeeded(in ZipWrittenEntry entry)
@@ -97,7 +103,12 @@ internal static class ZipRecordWriter
             return Version45;
         }
 
-        return entry.Method == MethodDeflate ? Version20 : Version10;
+        return entry.Method switch
+        {
+            MethodDeflate => Version20,
+            MethodDeflate64 => Version21,
+            _ => Version10,
+        };
     }
 
     /// <summary>Gets the "version made by" of an entry (FR-PKG-053): host 0 (MS-DOS) in the high byte, 4.5 with Zip64 fields and 2.0 otherwise.</summary>

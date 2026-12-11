@@ -17,7 +17,7 @@ namespace PowerSharp.Packaging.Zip;
 
 /// <summary>
 /// Opens the entries of a pre-scanned ZIP archive: the decompressed bytes, monitored and CRC-checked, and the raw compressed bytes
-/// (FR-PKG-009 to FR-PKG-015, FR-PKG-522, FR-PKG-527; spec 06 section 6.1 step 7).
+/// (FR-PKG-009 to FR-PKG-015, FR-PKG-061, FR-PKG-522, FR-PKG-527; spec 06 section 6.1 step 7).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -62,6 +62,8 @@ namespace PowerSharp.Packaging.Zip;
 /// </remarks>
 internal sealed class ZipReader : IDisposable
 {
+    private const int VerifyBufferLength = 64 * 1024;
+
     private readonly Stream? _source;
     private readonly Lock? _gate;
     private readonly Func<Stream>? _openView;
@@ -183,6 +185,11 @@ internal sealed class ZipReader : IDisposable
     /// <exception cref="OperationCanceledException">On a read: the operation was cancelled.</exception>
     public Stream OpenEntry(ZipEntryInfo entry)
     {
+        return OpenEntry(entry, _verification);
+    }
+
+    private Crc32VerifyingStream OpenEntry(ZipEntryInfo entry, CrcVerification verification)
+    {
         ZipEntryState state = Require(entry);
         var location = new DiagnosticLocation(PartName: MessageText.Sanitize(entry.Name), ByteOffset: state.DataOffset);
         ZipRangeStream range = OpenRange(state.DataOffset, entry.CompressedSize);
@@ -205,7 +212,7 @@ internal sealed class ZipReader : IDisposable
             monitor,
             entry.Crc32,
             entry.UncompressedSize,
-            _verification,
+            verification,
             _scope.Diagnostics,
             location,
             _scope.CreateCheckpoint(1),
@@ -236,8 +243,23 @@ internal sealed class ZipReader : IDisposable
             entry.UncompressedSize,
             verified,
             range,
+            verifyCrc: () => VerifyCrc(entry),
             onDisposed: finished => _scope.Unregister(finished));
         return _scope.Register(raw);
+    }
+
+    /// <summary>
+    /// Reads an entry to its end with a strict CRC-32 check, which is the verification that a raw copy needs once (FR-PKG-061). The read goes
+    /// through the whole stack of <see cref="OpenEntry(ZipEntryInfo)"/>, so the limits apply to it, and a success marks the entry as verified
+    /// for later raw entries.
+    /// </summary>
+    private void VerifyCrc(ZipEntryInfo entry)
+    {
+        using Crc32VerifyingStream stream = OpenEntry(entry, CrcVerification.Strict);
+        using RentedBuffer<byte> buffer = _scope.Buffers.Rent<byte>(VerifyBufferLength);
+        while (stream.Read(buffer.Span) > 0)
+        {
+        }
     }
 
     /// <summary>Ends the reader: later opens fail. Entry streams that are open stay valid; the source stays open.</summary>

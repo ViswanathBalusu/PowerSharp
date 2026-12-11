@@ -76,7 +76,7 @@ internal sealed record ZipEndRecords(
         }
 
         long length = source.Length;
-        scope.Budget.Check(LimitIds.MaxInputBytes, length);
+        ZipLimitChecks.CheckInputLength(scope, length);
 
         long endOffset = FindEndRecord(source, length, scope);
         Span<byte> record = stackalloc byte[ZipSignatures.EndOfCentralDirectoryLength];

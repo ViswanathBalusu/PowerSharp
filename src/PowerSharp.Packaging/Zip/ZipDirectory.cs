@@ -95,12 +95,7 @@ internal sealed class ZipDirectory
         ArgumentNullException.ThrowIfNull(endRecords);
 
         // FR-PKG-031: the entry limit is checked before any per-entry structure exists.
-        long count = endRecords.EntryCount;
-        var countLocation = new DiagnosticLocation(ByteOffset: endRecords.CentralDirectoryOffset);
-        if (scope.Budget.Check(LimitIds.MaxPackageEntries, count, countLocation) == LimitDecision.Clamp)
-        {
-            count = scope.Limits.MaxPackageEntries;
-        }
+        long count = ZipLimitChecks.CheckEntryCount(scope, endRecords.EntryCount, endRecords.CentralDirectoryOffset);
 
         long directoryEnd = endRecords.CentralDirectoryOffset + endRecords.CentralDirectorySize;
         var entries = new ZipEntryInfo[count];
