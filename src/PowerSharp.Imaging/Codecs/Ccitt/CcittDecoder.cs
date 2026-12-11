@@ -1,0 +1,425 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+
+namespace PowerSharp.Imaging.Codecs.Ccitt;
+
+/// <summary>How reading one row with <see cref="CcittDecoder.ReadRow"/> ended.</summary>
+internal enum CcittRowStatus
+{
+    /// <summary>The row was decoded and is complete.</summary>
+    Row = 0,
+
+    /// <summary>
+    /// There are no more rows: the row limit is reached, an end-of-block marker (RTC) was read, or the data is used up. The row buffer is
+    /// untouched. <see cref="CcittDecoder.EndReason"/> says which.
+    /// </summary>
+    EndOfData = 1,
+
+    /// <summary>
+    /// The row is damaged (<see cref="CcittDecoder.Damage"/> says how). The row buffer holds the pixels decoded before the damage and white
+    /// after them; the caller replaces it, for example with the previous row (FR-IMG-349). The decoder moved to the next EOL when the stream
+    /// has EOLs, or to the end of the data when it has none (the next call then returns <see cref="EndOfData"/>).
+    /// </summary>
+    Damaged = 2,
+
+    /// <summary>
+    /// The data ends inside the row. The row buffer holds the pixels decoded so far and white after them; the next call returns
+    /// <see cref="EndOfData"/>.
+    /// </summary>
+    Truncated = 3,
+
+    /// <summary>The coding mode is not decoded yet (the two-dimensional modes, <c>K</c> not 0); nothing was read.</summary>
+    Unsupported = 4,
+}
+
+/// <summary>Why a <see cref="CcittDecoder"/> stopped returning rows.</summary>
+internal enum CcittEndReason
+{
+    /// <summary>It has not stopped.</summary>
+    None = 0,
+
+    /// <summary><see cref="CcittDecoderOptions.Rows"/> rows were read.</summary>
+    RowLimit = 1,
+
+    /// <summary>An end-of-block marker was read: RTC (consecutive EOLs).</summary>
+    EndOfBlock = 2,
+
+    /// <summary>The data is used up (what is left is zero fill bits, or nothing).</summary>
+    EndOfData = 3,
+}
+
+/// <summary>What was wrong with the last damaged row of a <see cref="CcittDecoder"/>.</summary>
+internal enum CcittDamage
+{
+    /// <summary>Nothing.</summary>
+    None = 0,
+
+    /// <summary>The bits are no code of the table of the current colour.</summary>
+    InvalidCode = 1,
+
+    /// <summary>A run reaches past the width of the row.</summary>
+    RowTooLong = 2,
+
+    /// <summary>An EOL (or fill bits) comes before the row is as wide as <see cref="CcittDecoderOptions.Columns"/>.</summary>
+    RowTooShort = 3,
+
+    /// <summary>An EOL is required before the row (<see cref="CcittDecoderOptions.EndOfLine"/>) and there is none.</summary>
+    MissingEol = 4,
+}
+
+/// <summary>
+/// The parameters of a CCITT stream for <see cref="CcittDecoder"/>, with the meaning of the ISO 32000-2 section 7.4.6
+/// <c>CCITTFaxDecode</c> filter parameters of the same names (FR-IMG-345 to FR-IMG-347) and the defaults that the filter has.
+/// </summary>
+/// <param name="K">Negative: Group 4 (T.6); 0: Group 3 one-dimensional (T.4 MH); positive: Group 3 mixed one- and two-dimensional (T.4 MR).</param>
+/// <param name="Columns">The width of a row in pixels, at least 1.</param>
+/// <param name="Rows">The number of rows to read; 0 reads until the end of the data or of the block.</param>
+/// <param name="EncodedByteAlign">True when every row starts on a byte boundary (after its EOL, if it has one).</param>
+/// <param name="EndOfLine">True when an EOL must come before every row; false accepts one but does not need one.</param>
+/// <param name="EndOfBlock">True when RTC (or EOFB) ends the data; false reads exactly <paramref name="Rows"/> rows.</param>
+/// <param name="ByteAlignedRowsWithoutEol">True for modified Huffman rows (TIFF compression 2): each row starts on a byte boundary and no EOL or RTC exists.</param>
+/// <param name="LeastSignificantBitFirst">True when the bits of each byte are read from the least significant end (TIFF FillOrder 2).</param>
+internal readonly record struct CcittDecoderOptions(
+    int K = 0,
+    int Columns = 1728,
+    int Rows = 0,
+    bool EncodedByteAlign = false,
+    bool EndOfLine = false,
+    bool EndOfBlock = true,
+    bool ByteAlignedRowsWithoutEol = false,
+    bool LeastSignificantBitFirst = false);
+
+/// <summary>
+/// Decodes the rows of a bare CCITT stream, one row at a time, into a row buffer of one bit per pixel (1 = black, most significant bit
+/// first, bits past the width zero). This step decodes the one-dimensional modes (K = 0, ITU-T T.4 modified Huffman): the run lengths of
+/// alternating white and black runs of each row (<see cref="CcittCodes.TryReadRun"/>), the EOL before a row with its fill bits, RTC,
+/// <see cref="CcittDecoderOptions.EncodedByteAlign"/> and rows without EOL (FR-IMG-345 to FR-IMG-347).
+/// </summary>
+/// <remarks>
+/// <para>
+/// Row start. With <see cref="CcittDecoderOptions.EndOfLine"/> an EOL, with any number of fill zero bits before it, must stand before every
+/// row (<see cref="CcittDamage.MissingEol"/> otherwise); without it an EOL is accepted but not needed. When the rows are byte aligned and the
+/// EOL is optional, the reader moves to the next byte boundary first and an EOL is looked for there; a stream that pads <i>before</i> its
+/// EOLs to make them end on a byte boundary (TIFF Group3Options bit 2) needs <see cref="CcittDecoderOptions.EndOfLine"/> set, because a
+/// byte-aligned row that starts with a run of 1792 or more white pixels cannot be told from fill bits and an EOL. After an EOL the reader
+/// moves to a byte boundary when rows are aligned. An EOL straight after an EOL ends the block (RTC, when
+/// <see cref="CcittDecoderOptions.EndOfBlock"/>); so does an EOL with nothing after it, and a rest of zero bits is the end of the data.
+/// </para>
+/// <para>
+/// Rows. A row is a white run first (it may be 0 pixels), then black, then white and so on, until the runs add up to the width. Runs
+/// beyond the width (<see cref="CcittDamage.RowTooLong"/>), an EOL before the width is reached (<see cref="CcittDamage.RowTooShort"/>) and
+/// codes that are none (<see cref="CcittDamage.InvalidCode"/>) damage the row. The decoder then looks for the next EOL, so that the next
+/// row can be read, when the stream has EOLs (<see cref="CcittDecoderOptions.EndOfLine"/> or one was seen); without any EOL there is no
+/// way to find the next row and the rest of the data is dropped. Data that ends inside a row gives <see cref="CcittRowStatus.Truncated"/>.
+/// What to do with damaged rows (repair from the previous row, count them against <c>DamagedRowsBeforeError</c>, report PS1402) is the
+/// caller's decision (FR-IMG-349).
+/// </para>
+/// <para>
+/// Bounds. The decoder allocates nothing and never reads outside the data. Every call consumes at least one bit or ends the data, and
+/// every code consumes at least one bit, so the work is linear in the size of the data whatever it contains. The caller supplies the row
+/// buffer, so it sizes the image against the limits before it allocates, and it checks cancellation between rows. This is a
+/// <c>ref struct</c> over a <see cref="ReadOnlySpan{T}"/>: pass it by <c>ref</c> and do not copy it.
+/// </para>
+/// </remarks>
+internal ref struct CcittDecoder
+{
+    // The one bit that ends an EOL comes after eleven zero bits (T.4 section 4.1.3).
+    private const int EolZeroBits = CcittCodes.EolZeroBits;
+
+    private readonly CcittDecoderOptions _options;
+
+    private readonly int _rowBytes;
+
+    private CcittBitReader _reader;
+
+    private int _rowsRead;
+
+    private bool _eolSeen;
+
+    private bool _finished;
+
+    /// <summary>Starts decoding at the first bit of <paramref name="data"/>.</summary>
+    /// <param name="data">The encoded bytes; they must stay unchanged while the decoder is used.</param>
+    /// <param name="options">The parameters of the stream.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><see cref="CcittDecoderOptions.Columns"/> is below 1 or <see cref="CcittDecoderOptions.Rows"/> is negative.</exception>
+    internal CcittDecoder(ReadOnlySpan<byte> data, CcittDecoderOptions options)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(options.Columns, 1);
+        ArgumentOutOfRangeException.ThrowIfNegative(options.Rows);
+        _options = options;
+        _reader = new CcittBitReader(data, options.LeastSignificantBitFirst);
+        _rowBytes = (int)(((long)options.Columns + 7) / 8);
+        _rowsRead = 0;
+        _eolSeen = false;
+        _finished = false;
+        EndReason = CcittEndReason.None;
+        Damage = CcittDamage.None;
+        DamageBitPosition = 0;
+    }
+
+    /// <summary>Gets the number of bytes of a row buffer: <c>(Columns + 7) / 8</c>.</summary>
+    internal readonly int RowBytes => _rowBytes;
+
+    /// <summary>Gets the number of rows that were returned, damaged and truncated rows included.</summary>
+    internal readonly int RowsRead => _rowsRead;
+
+    /// <summary>Gets the index of the next bit to read in the data.</summary>
+    internal readonly long BitPosition => _reader.Position;
+
+    /// <summary>Gets why the decoder returns no more rows, or <see cref="CcittEndReason.None"/> while it does.</summary>
+    internal CcittEndReason EndReason { get; private set; }
+
+    /// <summary>Gets what was wrong with the last row that returned <see cref="CcittRowStatus.Damaged"/>.</summary>
+    internal CcittDamage Damage { get; private set; }
+
+    /// <summary>Gets the index of the bit where the last damage was detected, for diagnostics (divide by 8 for the byte offset).</summary>
+    internal long DamageBitPosition { get; private set; }
+
+    /// <summary>Sets the bits of a black run in a row buffer.</summary>
+    /// <param name="row">The row buffer; the bits of the run must lie inside it.</param>
+    /// <param name="start">The index of the first black pixel.</param>
+    /// <param name="length">The number of black pixels; 0 sets nothing.</param>
+    internal static void SetBlackRun(Span<byte> row, int start, int length)
+    {
+        if (length <= 0)
+        {
+            return;
+        }
+
+        int last = start + length - 1;
+        int firstByte = start >> 3;
+        int lastByte = last >> 3;
+        int firstMask = 0xFF >> (start & 7);
+        int lastMask = (0xFF << (7 - (last & 7))) & 0xFF;
+        if (firstByte == lastByte)
+        {
+            row[firstByte] |= (byte)(firstMask & lastMask);
+            return;
+        }
+
+        row[firstByte] |= (byte)firstMask;
+        row.Slice(firstByte + 1, lastByte - firstByte - 1).Fill(0xFF);
+        row[lastByte] |= (byte)lastMask;
+    }
+
+    /// <summary>Reads the next row.</summary>
+    /// <param name="row">
+    /// The buffer for the row, at least <see cref="RowBytes"/> long; its first <see cref="RowBytes"/> bytes are cleared and then hold the
+    /// row (1 = black, most significant bit first). Not touched when the result is <see cref="CcittRowStatus.EndOfData"/> or
+    /// <see cref="CcittRowStatus.Unsupported"/>.
+    /// </param>
+    /// <returns>How the row ended.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="row"/> is shorter than <see cref="RowBytes"/>.</exception>
+    internal CcittRowStatus ReadRow(Span<byte> row)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(row.Length, _rowBytes);
+        if (_options.K != 0)
+        {
+            return CcittRowStatus.Unsupported;
+        }
+
+        if (_finished)
+        {
+            return CcittRowStatus.EndOfData;
+        }
+
+        if (_options.Rows > 0 && _rowsRead >= _options.Rows)
+        {
+            return Finish(CcittEndReason.RowLimit);
+        }
+
+        long rowStart = _reader.Position;
+        RowStart start = BeginRow();
+        if (start == RowStart.End)
+        {
+            return CcittRowStatus.EndOfData;
+        }
+
+        row = row[.._rowBytes];
+        row.Clear();
+        if (start == RowStart.MissingEol)
+        {
+            return FailRow(CcittDamage.MissingEol, rowStart);
+        }
+
+        return DecodeRuns(row, rowStart);
+    }
+
+    private CcittRowStatus DecodeRuns(Span<byte> row, long rowStart)
+    {
+        int columns = _options.Columns;
+        int position = 0;
+        bool black = false;
+        while (position < columns)
+        {
+            CcittCodeStatus status = CcittCodes.TryReadRun(ref _reader, black, columns - position, out int run);
+            if (status == CcittCodeStatus.EndOfData)
+            {
+                _ = _reader.TrySeek(_reader.BitLength);
+                _rowsRead++;
+                _ = Finish(CcittEndReason.EndOfData);
+                return CcittRowStatus.Truncated;
+            }
+
+            if (status != CcittCodeStatus.Ok)
+            {
+                return FailRow(Classify(black), rowStart);
+            }
+
+            if (black)
+            {
+                SetBlackRun(row, position, run);
+            }
+
+            position += run;
+            black = !black;
+        }
+
+        _rowsRead++;
+        return CcittRowStatus.Row;
+    }
+
+    private CcittDamage Classify(bool black)
+    {
+        // The reader stands on the bits that are no code of the run table within the width of the row.
+        if (_reader.Peek(EolZeroBits) == 0)
+        {
+            return CcittDamage.RowTooShort;
+        }
+
+        long at = _reader.Position;
+        CcittCodeStatus unbounded = CcittCodes.TryReadRun(ref _reader, black, int.MaxValue, out _);
+        _ = _reader.TrySeek(at);
+        return unbounded == CcittCodeStatus.Ok ? CcittDamage.RowTooLong : CcittDamage.InvalidCode;
+    }
+
+    private CcittRowStatus FailRow(CcittDamage damage, long rowStart)
+    {
+        Damage = damage;
+        DamageBitPosition = _reader.Position;
+        _rowsRead++;
+        if (_options.ByteAlignedRowsWithoutEol || !(_options.EndOfLine || _eolSeen) || !SeekNextEol())
+        {
+            // Without EOLs there is no telling where the next row starts; with them, none was found before the data ended.
+            _ = _reader.TrySeek(_reader.BitLength);
+        }
+        else if (_reader.Position <= rowStart)
+        {
+            // Unreachable by the way the row start works; a decoder that always moves forward is easier to reason about than one that
+            // is proven to.
+            _ = _reader.TrySkip(1);
+        }
+
+        return CcittRowStatus.Damaged;
+    }
+
+    private RowStart BeginRow()
+    {
+        bool withoutEol = _options.ByteAlignedRowsWithoutEol;
+        if (_reader.IsAtEnd)
+        {
+            _ = Finish(CcittEndReason.EndOfData);
+            return RowStart.End;
+        }
+
+        // The rows begin on a byte boundary, so the bits up to it are padding. (Rows with required EOLs pad before the EOL instead.)
+        if (withoutEol || (_options.EncodedByteAlign && !_options.EndOfLine))
+        {
+            _ = _reader.AlignToByte();
+        }
+
+        long start = _reader.Position;
+        long zeros = _reader.SkipZeroBits();
+        if (_reader.IsAtEnd)
+        {
+            // Nothing but zero bits is left: padding, or fill at the end of the data.
+            _ = Finish(CcittEndReason.EndOfData);
+            return RowStart.End;
+        }
+
+        if (withoutEol || zeros < EolZeroBits)
+        {
+            _ = _reader.TrySeek(start);
+            return !withoutEol && _options.EndOfLine ? RowStart.MissingEol : RowStart.Data;
+        }
+
+        // An EOL: eleven or more zero bits and the one bit that ends them.
+        _ = _reader.TrySkip(1);
+        _eolSeen = true;
+        if (_options.EncodedByteAlign)
+        {
+            _ = _reader.AlignToByte();
+        }
+
+        return AfterEol();
+    }
+
+    private RowStart AfterEol()
+    {
+        long afterEol = _reader.Position;
+        long zeros = _reader.SkipZeroBits();
+        if (_reader.IsAtEnd)
+        {
+            _ = Finish(CcittEndReason.EndOfData);
+            return RowStart.End;
+        }
+
+        if (zeros < EolZeroBits || !_options.EndOfBlock)
+        {
+            _ = _reader.TrySeek(afterEol);
+            return RowStart.Data;
+        }
+
+        // An EOL straight after an EOL has no row between them: the RTC of T.4 section 4.1.4 (six EOLs). Skip what is left of it.
+        while (true)
+        {
+            _ = _reader.TrySkip(1);
+            long next = _reader.Position;
+            zeros = _reader.SkipZeroBits();
+            if (zeros < EolZeroBits || _reader.IsAtEnd)
+            {
+                _ = _reader.TrySeek(next);
+                break;
+            }
+        }
+
+        _ = Finish(CcittEndReason.EndOfBlock);
+        return RowStart.End;
+    }
+
+    private bool SeekNextEol()
+    {
+        while (true)
+        {
+            long runStart = _reader.Position;
+            long zeros = _reader.SkipZeroBits();
+            if (_reader.IsAtEnd)
+            {
+                return false;
+            }
+
+            if (zeros >= EolZeroBits)
+            {
+                _ = _reader.TrySeek(runStart);
+                return true;
+            }
+
+            _ = _reader.TrySkip(1);
+        }
+    }
+
+    private CcittRowStatus Finish(CcittEndReason reason)
+    {
+        _finished = true;
+        EndReason = reason;
+        return CcittRowStatus.EndOfData;
+    }
+
+    private enum RowStart
+    {
+        Data = 0,
+        End = 1,
+        MissingEol = 2,
+    }
+}

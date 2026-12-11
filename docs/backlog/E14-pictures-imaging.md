@@ -1472,7 +1472,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.21.02 — One-dimensional decoding, EOL, RTC and byte alignment
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T14.21.01
 - Spec: FR-IMG-345..347
