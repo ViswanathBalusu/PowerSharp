@@ -1092,7 +1092,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.14.06 — Sweep-gradient and composite-operator conformance scenes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.12.01, T03.14.01, T03.14.02
 - Spec: TR-DLS-008, RR-DLS-003

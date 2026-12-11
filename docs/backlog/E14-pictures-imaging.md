@@ -515,7 +515,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.06.04 — Shapes, path grammar and arcs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T14.06.03
 - Spec: FR-IMG-507..508
@@ -555,7 +555,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.06.08 — use, symbol, switch and image
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T14.06.03
 - Spec: FR-IMG-502, FR-IMG-518..520, FR-IMG-522, RR-IMG-012..013, RR-IMG-042

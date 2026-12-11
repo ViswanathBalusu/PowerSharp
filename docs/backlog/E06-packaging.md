@@ -253,7 +253,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.03.01 — MCE attributes and context stack
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.06.06
 - Spec: FR-PKG-230, FR-PKG-231, FR-PKG-240, FR-PKG-242, FR-PKG-244
@@ -708,7 +708,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.09.01 — Package open with lazy parts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.02.05, T06.02.06, T01.07.02
 - Spec: FR-PKG-180, FR-PKG-183, FR-PKG-188
@@ -758,7 +758,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.09.06 — PackageWriteOptions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.01.07
 - Spec: FR-PKG-480, FR-PKG-481
