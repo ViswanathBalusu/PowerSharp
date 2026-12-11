@@ -491,7 +491,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.06.01 — Detector core and replay stream
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T05.03.04
 - Spec: FR-PKG-400..403, FR-PKG-409
@@ -531,7 +531,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.06.05 — Media sniffer
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T01.01.03
 - Spec: FR-PKG-420, FR-PKG-421

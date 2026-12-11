@@ -1,1 +1,93 @@
 #nullable enable
+PowerSharp.Packaging.Detection.ContainerKind
+PowerSharp.Packaging.Detection.ContainerKind.Cfb = 2 -> PowerSharp.Packaging.Detection.ContainerKind
+PowerSharp.Packaging.Detection.ContainerKind.Image = 6 -> PowerSharp.Packaging.Detection.ContainerKind
+PowerSharp.Packaging.Detection.ContainerKind.None = 0 -> PowerSharp.Packaging.Detection.ContainerKind
+PowerSharp.Packaging.Detection.ContainerKind.Pdf = 4 -> PowerSharp.Packaging.Detection.ContainerKind
+PowerSharp.Packaging.Detection.ContainerKind.Text = 5 -> PowerSharp.Packaging.Detection.ContainerKind
+PowerSharp.Packaging.Detection.ContainerKind.Xml = 3 -> PowerSharp.Packaging.Detection.ContainerKind
+PowerSharp.Packaging.Detection.ContainerKind.Zip = 1 -> PowerSharp.Packaging.Detection.ContainerKind
+PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Doc = 20 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Docx = 17 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.EncryptedOoxml = 15 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.EncryptedPpt = 16 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.FlatOpcPresentation = 7 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Fodp = 14 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Html = 25 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Image = 28 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Keynote = 27 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Odp = 12 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.OtherCfb = 22 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.OtherOdf = 23 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.OtherOoxml = 19 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.OtherZip = 29 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Otp = 13 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Pdf = 24 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Pot = 10 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Potm = 6 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Potx = 5 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Pps = 9 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Ppsm = 4 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Ppsx = 3 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Ppt = 8 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Ppt95 = 11 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Pptm = 2 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Pptx = 1 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Rtf = 26 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Unknown = 0 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Xls = 21 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectedFormat.Xlsx = 18 -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectionConfidence
+PowerSharp.Packaging.Detection.DetectionConfidence.Certain = 3 -> PowerSharp.Packaging.Detection.DetectionConfidence
+PowerSharp.Packaging.Detection.DetectionConfidence.High = 2 -> PowerSharp.Packaging.Detection.DetectionConfidence
+PowerSharp.Packaging.Detection.DetectionConfidence.Low = 1 -> PowerSharp.Packaging.Detection.DetectionConfidence
+PowerSharp.Packaging.Detection.DetectionConfidence.None = 0 -> PowerSharp.Packaging.Detection.DetectionConfidence
+PowerSharp.Packaging.Detection.DetectionResult
+PowerSharp.Packaging.Detection.DetectionResult.<Clone>$() -> PowerSharp.Packaging.Detection.DetectionResult!
+PowerSharp.Packaging.Detection.DetectionResult.Confidence.get -> PowerSharp.Packaging.Detection.DetectionConfidence
+PowerSharp.Packaging.Detection.DetectionResult.Confidence.init -> void
+PowerSharp.Packaging.Detection.DetectionResult.Container.get -> PowerSharp.Packaging.Detection.ContainerKind
+PowerSharp.Packaging.Detection.DetectionResult.Container.init -> void
+PowerSharp.Packaging.Detection.DetectionResult.Deconstruct(out PowerSharp.Packaging.Detection.DetectedFormat Format, out PowerSharp.Packaging.Detection.ContainerKind Container, out bool IsEncrypted, out PowerSharp.Packaging.Detection.DetectionConfidence Confidence, out string? MainPartContentType, out string? MediaType, out System.Collections.Generic.IReadOnlyList<string!>! Evidence) -> void
+PowerSharp.Packaging.Detection.DetectionResult.DetectionResult(PowerSharp.Packaging.Detection.DetectedFormat Format, PowerSharp.Packaging.Detection.ContainerKind Container, bool IsEncrypted, PowerSharp.Packaging.Detection.DetectionConfidence Confidence, string? MainPartContentType, string? MediaType, System.Collections.Generic.IReadOnlyList<string!>! Evidence) -> void
+PowerSharp.Packaging.Detection.DetectionResult.Equals(PowerSharp.Packaging.Detection.DetectionResult? other) -> bool
+PowerSharp.Packaging.Detection.DetectionResult.Evidence.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Packaging.Detection.DetectionResult.Evidence.init -> void
+PowerSharp.Packaging.Detection.DetectionResult.Format.get -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Detection.DetectionResult.Format.init -> void
+PowerSharp.Packaging.Detection.DetectionResult.IsEncrypted.get -> bool
+PowerSharp.Packaging.Detection.DetectionResult.IsEncrypted.init -> void
+PowerSharp.Packaging.Detection.DetectionResult.MainPartContentType.get -> string?
+PowerSharp.Packaging.Detection.DetectionResult.MainPartContentType.init -> void
+PowerSharp.Packaging.Detection.DetectionResult.MediaType.get -> string?
+PowerSharp.Packaging.Detection.DetectionResult.MediaType.init -> void
+PowerSharp.Packaging.Detection.DetectionResult.Replay.get -> System.IO.Stream?
+PowerSharp.Packaging.Detection.DetectionResult.Replay.init -> void
+PowerSharp.Packaging.Detection.FormatDetector
+PowerSharp.Packaging.Detection.MediaSniffer
+PowerSharp.Packaging.Detection.SniffResult
+PowerSharp.Packaging.Detection.SniffResult.Confidence.get -> PowerSharp.Packaging.Detection.DetectionConfidence
+PowerSharp.Packaging.Detection.SniffResult.Confidence.init -> void
+PowerSharp.Packaging.Detection.SniffResult.Deconstruct(out string! MediaType, out PowerSharp.Packaging.Detection.DetectionConfidence Confidence) -> void
+PowerSharp.Packaging.Detection.SniffResult.Equals(PowerSharp.Packaging.Detection.SniffResult other) -> bool
+PowerSharp.Packaging.Detection.SniffResult.IsMatch.get -> bool
+PowerSharp.Packaging.Detection.SniffResult.MediaType.get -> string!
+PowerSharp.Packaging.Detection.SniffResult.MediaType.init -> void
+PowerSharp.Packaging.Detection.SniffResult.SniffResult() -> void
+PowerSharp.Packaging.Detection.SniffResult.SniffResult(string! MediaType, PowerSharp.Packaging.Detection.DetectionConfidence Confidence) -> void
+const PowerSharp.Packaging.Detection.FormatDetector.MaxPrefixBytes = 65536 -> int
+const PowerSharp.Packaging.Detection.MediaSniffer.MaxBytes = 4096 -> int
+override PowerSharp.Packaging.Detection.DetectionResult.Equals(object? obj) -> bool
+override PowerSharp.Packaging.Detection.DetectionResult.GetHashCode() -> int
+override PowerSharp.Packaging.Detection.DetectionResult.ToString() -> string!
+override PowerSharp.Packaging.Detection.SniffResult.GetHashCode() -> int
+static PowerSharp.Packaging.Detection.DetectionResult.operator !=(PowerSharp.Packaging.Detection.DetectionResult? left, PowerSharp.Packaging.Detection.DetectionResult? right) -> bool
+static PowerSharp.Packaging.Detection.DetectionResult.operator ==(PowerSharp.Packaging.Detection.DetectionResult? left, PowerSharp.Packaging.Detection.DetectionResult? right) -> bool
+static PowerSharp.Packaging.Detection.FormatDetector.Detect(System.IO.Stream! input, string? fileName = null, PowerSharp.Primitives.Operations.OperationScope? scope = null) -> PowerSharp.Packaging.Detection.DetectionResult!
+static PowerSharp.Packaging.Detection.FormatDetector.Detect(System.ReadOnlySpan<byte> prefix, string? fileName = null) -> PowerSharp.Packaging.Detection.DetectionResult!
+static PowerSharp.Packaging.Detection.MediaSniffer.Sniff(System.ReadOnlySpan<byte> header) -> PowerSharp.Packaging.Detection.SniffResult
+static PowerSharp.Packaging.Detection.SniffResult.operator !=(PowerSharp.Packaging.Detection.SniffResult left, PowerSharp.Packaging.Detection.SniffResult right) -> bool
+static PowerSharp.Packaging.Detection.SniffResult.operator ==(PowerSharp.Packaging.Detection.SniffResult left, PowerSharp.Packaging.Detection.SniffResult right) -> bool
+~override PowerSharp.Packaging.Detection.SniffResult.Equals(object obj) -> bool
+~override PowerSharp.Packaging.Detection.SniffResult.ToString() -> string
