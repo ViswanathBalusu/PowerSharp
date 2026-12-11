@@ -14,6 +14,14 @@ PowerSharp.Primitives.Angle.ToString(string? format, System.IFormatProvider? for
 PowerSharp.Primitives.Angle.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 PowerSharp.Primitives.Angle.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 PowerSharp.Primitives.Angle.Units.get -> int
+PowerSharp.Primitives.Diagnostics.CollectingDiagnosticsSink
+PowerSharp.Primitives.Diagnostics.CollectingDiagnosticsSink.Capacity.get -> int
+PowerSharp.Primitives.Diagnostics.CollectingDiagnosticsSink.CollectingDiagnosticsSink(int maxCount = 10000) -> void
+PowerSharp.Primitives.Diagnostics.CollectingDiagnosticsSink.Count.get -> int
+PowerSharp.Primitives.Diagnostics.CollectingDiagnosticsSink.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.Diagnostic!>!
+PowerSharp.Primitives.Diagnostics.CollectingDiagnosticsSink.DroppedCount.get -> int
+PowerSharp.Primitives.Diagnostics.CollectingDiagnosticsSink.Report(PowerSharp.Primitives.Diagnostics.Diagnostic! diagnostic) -> PowerSharp.Primitives.Diagnostics.DiagnosticAction
+PowerSharp.Primitives.Diagnostics.CollectingDiagnosticsSink.Summarize() -> PowerSharp.Primitives.Diagnostics.DiagnosticSummary!
 PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate
 PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.Format(System.Collections.Immutable.ImmutableArray<System.Collections.Generic.KeyValuePair<string!, string!>> arguments) -> string!
 PowerSharp.Primitives.Diagnostics.CompositeFormatTemplate.Format(System.ReadOnlySpan<System.Collections.Generic.KeyValuePair<string!, string!>> arguments) -> string!
@@ -116,6 +124,29 @@ PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
 PowerSharp.Primitives.Diagnostics.DiagnosticSeverity.Error = 3 -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
 PowerSharp.Primitives.Diagnostics.DiagnosticSeverity.Info = 1 -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
 PowerSharp.Primitives.Diagnostics.DiagnosticSeverity.Warning = 2 -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
+PowerSharp.Primitives.Diagnostics.DiagnosticSummary
+PowerSharp.Primitives.Diagnostics.DiagnosticSummary.<Clone>$() -> PowerSharp.Primitives.Diagnostics.DiagnosticSummary!
+PowerSharp.Primitives.Diagnostics.DiagnosticSummary.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry!>! Entries, out int Dropped) -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticSummary.DiagnosticSummary(System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry!>! Entries, int Dropped) -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticSummary.Dropped.get -> int
+PowerSharp.Primitives.Diagnostics.DiagnosticSummary.Dropped.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticSummary.Entries.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry!>!
+PowerSharp.Primitives.Diagnostics.DiagnosticSummary.Entries.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticSummary.Equals(PowerSharp.Primitives.Diagnostics.DiagnosticSummary? other) -> bool
+PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry
+PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.<Clone>$() -> PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry!
+PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.Code.get -> PowerSharp.Primitives.Diagnostics.DiagnosticCode
+PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.Code.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.Count.get -> int
+PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.Count.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.Deconstruct(out PowerSharp.Primitives.Diagnostics.DiagnosticCode Code, out PowerSharp.Primitives.Diagnostics.DiagnosticSeverity Severity, out int Count, out PowerSharp.Primitives.Diagnostics.Diagnostic! First) -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.DiagnosticSummaryEntry(PowerSharp.Primitives.Diagnostics.DiagnosticCode Code, PowerSharp.Primitives.Diagnostics.DiagnosticSeverity Severity, int Count, PowerSharp.Primitives.Diagnostics.Diagnostic! First) -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.Equals(PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry? other) -> bool
+PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.First.get -> PowerSharp.Primitives.Diagnostics.Diagnostic!
+PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.First.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.Severity.get -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
+PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.Severity.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticsSinks
 PowerSharp.Primitives.Diagnostics.EncryptedDocumentException
 PowerSharp.Primitives.Diagnostics.EncryptedDocumentException.EncryptedDocumentException(string! message) -> void
 PowerSharp.Primitives.Diagnostics.EncryptedDocumentException.EncryptedDocumentException(string! message, System.Exception? innerException) -> void
@@ -555,6 +586,7 @@ abstract PowerSharp.Primitives.OptionsBase.<Clone>$() -> PowerSharp.Primitives.O
 abstract PowerSharp.Primitives.OptionsBase.Validate() -> void
 const PowerSharp.Primitives.Angle.FullCircleUnits = 21600000 -> int
 const PowerSharp.Primitives.Angle.UnitsPerDegree = 60000 -> int
+const PowerSharp.Primitives.Diagnostics.CollectingDiagnosticsSink.DefaultCapacity = 10000 -> int
 const PowerSharp.Primitives.Diagnostics.MessageText.Ellipsis = "…" -> string!
 const PowerSharp.Primitives.Diagnostics.MessageText.MaxValueLength = 64 -> int
 const PowerSharp.Primitives.Diagnostics.PowerSharpTelemetry.InstrumentNames.BlobSpills = "powersharp.blobs.spills" -> string!
@@ -608,6 +640,12 @@ override PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.ToString() -> st
 override PowerSharp.Primitives.Diagnostics.DiagnosticLocation.Equals(object? obj) -> bool
 override PowerSharp.Primitives.Diagnostics.DiagnosticLocation.GetHashCode() -> int
 override PowerSharp.Primitives.Diagnostics.DiagnosticLocation.ToString() -> string!
+override PowerSharp.Primitives.Diagnostics.DiagnosticSummary.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Diagnostics.DiagnosticSummary.GetHashCode() -> int
+override PowerSharp.Primitives.Diagnostics.DiagnosticSummary.ToString() -> string!
+override PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.GetHashCode() -> int
+override PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.ToString() -> string!
 override PowerSharp.Primitives.Geometry.PointF.GetHashCode() -> int
 override PowerSharp.Primitives.Geometry.PointF.ToString() -> string!
 override PowerSharp.Primitives.Geometry.RectangleF.GetHashCode() -> int
@@ -654,6 +692,17 @@ static PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.operator !=(PowerS
 static PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor.operator ==(PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor? left, PowerSharp.Primitives.Diagnostics.DiagnosticDescriptor? right) -> bool
 static PowerSharp.Primitives.Diagnostics.DiagnosticLocation.operator !=(PowerSharp.Primitives.Diagnostics.DiagnosticLocation? left, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? right) -> bool
 static PowerSharp.Primitives.Diagnostics.DiagnosticLocation.operator ==(PowerSharp.Primitives.Diagnostics.DiagnosticLocation? left, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? right) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticSummary.Empty.get -> PowerSharp.Primitives.Diagnostics.DiagnosticSummary!
+static PowerSharp.Primitives.Diagnostics.DiagnosticSummary.operator !=(PowerSharp.Primitives.Diagnostics.DiagnosticSummary? left, PowerSharp.Primitives.Diagnostics.DiagnosticSummary? right) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticSummary.operator ==(PowerSharp.Primitives.Diagnostics.DiagnosticSummary? left, PowerSharp.Primitives.Diagnostics.DiagnosticSummary? right) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.operator !=(PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry? left, PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry? right) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.operator ==(PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry? left, PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry? right) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticsSinks.Callback(System.Func<PowerSharp.Primitives.Diagnostics.Diagnostic!, PowerSharp.Primitives.Diagnostics.DiagnosticAction>! callback) -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink!
+static PowerSharp.Primitives.Diagnostics.DiagnosticsSinks.Composite(params PowerSharp.Primitives.Diagnostics.IDiagnosticsSink![]! sinks) -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink!
+static PowerSharp.Primitives.Diagnostics.DiagnosticsSinks.Escalating(PowerSharp.Primitives.Diagnostics.IDiagnosticsSink! inner, PowerSharp.Primitives.Diagnostics.DiagnosticSeverity abortAt) -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink!
+static PowerSharp.Primitives.Diagnostics.DiagnosticsSinks.Filter(PowerSharp.Primitives.Diagnostics.IDiagnosticsSink! inner, PowerSharp.Primitives.Diagnostics.DiagnosticSeverity minimum, System.Collections.Generic.IEnumerable<PowerSharp.Primitives.Diagnostics.DiagnosticCode>? exclude = null) -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink!
+static PowerSharp.Primitives.Diagnostics.DiagnosticsSinks.Null.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink!
+static PowerSharp.Primitives.Diagnostics.DiagnosticsSinks.TextWriter(System.IO.TextWriter! writer) -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink!
 static PowerSharp.Primitives.Diagnostics.MessageText.Escape(System.ReadOnlySpan<char> value) -> string!
 static PowerSharp.Primitives.Diagnostics.MessageText.Invariant<T>(T value) -> string!
 static PowerSharp.Primitives.Diagnostics.MessageText.Sanitize(System.ReadOnlySpan<char> value) -> string!

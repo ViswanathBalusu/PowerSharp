@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "powerSharpVersion": "1.2.3",
+  "codes": [
+    {
+      "code": "PS0101",
+      "name": "ConcurrentMutation",
+      "kind": "diagnostic",
+      "chapter": 1,
+      "severity": "error",
+      "category": "KnownIssue",
+      "message": "A presentation was mutated from two threads at the same time.",
+      "remediation": "Serialize all mutations on one thread.",
+      "status": "active",
+      "helpUrl": "https://example.test/PowerSharp/blob/main/docs/reference/codes.md#ps0101"
+    },
+    {
+      "code": "PS0501",
+      "name": "PerCodeCapReached",
+      "kind": "diagnostic",
+      "chapter": 5,
+      "severity": "warning",
+      "category": "Limits",
+      "message": "{count} more diagnostics with the code {code} were left out (cap {cap}).",
+      "remediation": "",
+      "status": "active",
+      "helpUrl": "https://example.test/PowerSharp/blob/main/docs/reference/codes.md#ps0501"
+    },
+    {
+      "code": "PS0503",
+      "name": "SinkFailed",
+      "kind": "diagnostic",
+      "chapter": 5,
+      "severity": "error",
+      "category": "KnownIssue",
+      "message": "The sink threw; it was disabled for the rest of the operation \"\\ {{braces}} × 1×1.",
+      "remediation": "Report the failure of the sink: `a ``b`` c`.",
+      "status": "retired",
+      "helpUrl": "https://example.test/PowerSharp/blob/main/docs/reference/codes.md#ps0503"
+    },
+    {
+      "code": "PS3701",
+      "name": "OutOfScope",
+      "kind": "diagnostic",
+      "chapter": 37,
+      "severity": "info",
+      "category": "NotImplemented",
+      "message": "`Feature` is out of scope.",
+      "remediation": "",
+      "status": "active",
+      "helpUrl": "https://example.test/PowerSharp/blob/main/docs/reference/codes.md#ps3701"
+    },
+    {
+      "code": "PS3801",
+      "name": "ChapterMismatch",
+      "kind": "diagnostic",
+      "chapter": 38,
+      "severity": "info",
+      "category": "Compatibility",
+      "message": "A value <b> & … was seen.",
+      "remediation": "",
+      "status": "active",
+      "helpUrl": "https://example.test/PowerSharp/blob/main/docs/reference/codes.md#ps3801"
+    },
+    {
+      "code": "PSA3801",
+      "name": "ElementNotFound",
+      "kind": "operationError",
+      "chapter": 38,
+      "severity": null,
+      "category": null,
+      "message": "No element has the reference {ref}.",
+      "remediation": "Use a reference from the last `DeckView`:\n\n- slides use `slide:N`",
+      "status": "active",
+      "helpUrl": "https://example.test/PowerSharp/blob/main/docs/reference/codes.md#psa3801"
+    },
+    {
+      "code": "PSL3801",
+      "name": "UnreadableTitle",
+      "kind": "lintRule",
+      "chapter": 38,
+      "severity": "warning",
+      "category": null,
+      "message": "The title of slide {slide} cannot be read.",
+      "remediation": "Give the slide a title.",
+      "status": "active",
+      "helpUrl": "https://example.test/PowerSharp/blob/main/docs/reference/codes.md#psl3801"
+    }
+  ]
+}

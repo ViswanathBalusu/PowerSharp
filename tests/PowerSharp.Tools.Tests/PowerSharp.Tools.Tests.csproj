@@ -36,5 +36,14 @@
     <Compile Include="..\..\tools\UnicodeGen\UnicodeTableGenerator.cs" Link="UnicodeGen\UnicodeTableGenerator.cs" />
   </ItemGroup>
 
+  <!--
+    tools/CodeRegistry is a file-based app too. Everything but the three-line entry file (CodeRegistry.cs, top-level statements) is
+    compiled into this project, so the tests run the whole command line in process against fixture repositories (T05.01.05).
+  -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\CodeRegistry\RegistryModel.cs" Link="CodeRegistry\RegistryModel.cs" />
+    <Compile Include="..\..\tools\CodeRegistry\RegistryGenerator.cs" Link="CodeRegistry\RegistryGenerator.cs" />
+    <Compile Include="..\..\tools\CodeRegistry\CodeRegistryTool.cs" Link="CodeRegistry\CodeRegistryTool.cs" />
+  </ItemGroup>
 
 </Project>

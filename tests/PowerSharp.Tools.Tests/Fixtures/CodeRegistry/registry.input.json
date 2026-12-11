@@ -1,0 +1,32 @@
+{
+    "schemaVersion": 1,
+    "$schema": "./registry.schema.json",
+    "codes": [
+        {"code": "PSL3801", "name": "UnreadableTitle", "kind": "lintRule", "chapter": 38, "severity": "warning",
+         "message": "The title of slide {slide} cannot be read.", "remediation": "Give the slide a title.", "status": "active", "since": "1.0.0",
+         "requirements": ["FR-AIX-310", "FR-AIX-309"]},
+        {"requirements": ["FR-DIA-040"], "since": "1.0.0", "status": "active", "remediation": "", "category": "Limits", "severity": "warning",
+         "chapter": 5, "kind": "diagnostic", "name": "PerCodeCapReached",
+         "message": "{count} more diagnostics with the code {code} were left out (cap {cap}).", "code": "PS0501"},
+        {"code": "PSA3801", "name": "ElementNotFound", "kind": "operationError", "chapter": 38,
+         "message": "No element has the reference {ref}.", "remediation": "Use a reference from the last `DeckView`:\n\n- slides use `slide:N`", "status": "active", "since": "1.0.0",
+         "requirements": []},
+        {"code": "PS0503", "name": "SinkFailed", "kind": "diagnostic", "chapter": 5, "severity": "error", "category": "KnownIssue",
+         "message": "The sink threw; it was disabled for the rest of the operation \"\\ {{braces}} × 1×1.", "remediation": "Report the failure of the sink: `a ``b`` c`.",
+         "status": "retired", "since": "1.0.0", "retiredIn": "1.1.0", "requirements": ["FR-DIA-046"]},
+        {"code": "PS3801", "name": "ChapterMismatch", "kind": "diagnostic", "chapter": 38, "severity": "info", "category": "Compatibility",
+         "message": "A value <b> & … was seen.", "remediation": "", "status": "active", "since": "1.0.0", "requirements": ["FR-AIX-001"]},
+        {"code": "PS3701", "name": "OutOfScope", "kind": "diagnostic", "chapter": 37, "severity": "info", "category": "NotImplemented",
+         "message": "`Feature` is out of scope.", "remediation": "", "status": "active", "since": "1.0.0", "requirements": []},
+        {"code": "PS0101", "name": "ConcurrentMutation", "kind": "diagnostic", "chapter": 1, "severity": "error", "category": "KnownIssue",
+         "message": "A presentation was mutated from two threads at the same time.", "remediation": "Serialize all mutations on one thread.", "status": "active", "since": "1.0.0",
+         "requirements": ["FR-ARC-071"]}
+    ],
+    "blocks": {
+        "99": {"assemblies": [], "chapter": null},
+        "38": {"chapter": 38, "assemblies": ["PowerSharp.Generators", "PowerSharp"]},
+        "37": {"chapter": 37, "assemblies": ["PowerSharp.Compat.AsposeSlides"]},
+        "05": {"chapter": 5, "assemblies": ["PowerSharp.Primitives"]},
+        "01": {"chapter": 1, "assemblies": ["PowerSharp.Primitives", "PowerSharp", "PowerSharp.Primitives"]}
+    }
+}
