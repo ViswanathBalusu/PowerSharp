@@ -4443,3 +4443,106 @@ static PowerSharp.Shapes.Geometry.GeometryGuide.operator !=(PowerSharp.Shapes.Ge
 static PowerSharp.Shapes.Geometry.GeometryGuide.operator ==(PowerSharp.Shapes.Geometry.GeometryGuide left, PowerSharp.Shapes.Geometry.GeometryGuide right) -> bool
 ~override PowerSharp.Shapes.Geometry.GeometryGuide.Equals(object obj) -> bool
 ~override PowerSharp.Shapes.Geometry.GeometryGuide.ToString() -> string
+PowerSharp.Animation.AnimateColorBehavior
+PowerSharp.Animation.AnimateColorBehavior.AnimateColorBehavior() -> void
+PowerSharp.Animation.AnimateColorBehavior.ByOffset.get -> PowerSharp.Animation.ColorOffset?
+PowerSharp.Animation.AnimateColorBehavior.ByOffset.set -> void
+PowerSharp.Animation.AnimateColorBehavior.ColorSpace.get -> PowerSharp.Animation.ColorAnimationSpace?
+PowerSharp.Animation.AnimateColorBehavior.ColorSpace.set -> void
+PowerSharp.Animation.AnimateColorBehavior.ColorSpaceToken.get -> string?
+PowerSharp.Animation.AnimateColorBehavior.Direction.get -> PowerSharp.Animation.ColorAnimationDirection?
+PowerSharp.Animation.AnimateColorBehavior.Direction.set -> void
+PowerSharp.Animation.AnimateColorBehavior.DirectionToken.get -> string?
+PowerSharp.Animation.AnimateColorBehavior.FromColor.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Animation.AnimateColorBehavior.FromColor.set -> void
+PowerSharp.Animation.AnimateColorBehavior.ToColor.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Animation.AnimateColorBehavior.ToColor.set -> void
+PowerSharp.Animation.AnimateRotationBehavior
+PowerSharp.Animation.AnimateRotationBehavior.AnimateRotationBehavior() -> void
+PowerSharp.Animation.AnimateRotationBehavior.By.get -> PowerSharp.Primitives.Angle?
+PowerSharp.Animation.AnimateRotationBehavior.By.set -> void
+PowerSharp.Animation.AnimateRotationBehavior.From.get -> PowerSharp.Primitives.Angle?
+PowerSharp.Animation.AnimateRotationBehavior.From.set -> void
+PowerSharp.Animation.AnimateRotationBehavior.To.get -> PowerSharp.Primitives.Angle?
+PowerSharp.Animation.AnimateRotationBehavior.To.set -> void
+PowerSharp.Animation.AnimateScaleBehavior
+PowerSharp.Animation.AnimateScaleBehavior.AnimateScaleBehavior() -> void
+PowerSharp.Animation.AnimateScaleBehavior.By.get -> PowerSharp.Animation.ScalePoint?
+PowerSharp.Animation.AnimateScaleBehavior.By.set -> void
+PowerSharp.Animation.AnimateScaleBehavior.From.get -> PowerSharp.Animation.ScalePoint?
+PowerSharp.Animation.AnimateScaleBehavior.From.set -> void
+PowerSharp.Animation.AnimateScaleBehavior.To.get -> PowerSharp.Animation.ScalePoint?
+PowerSharp.Animation.AnimateScaleBehavior.To.set -> void
+PowerSharp.Animation.AnimateScaleBehavior.ZoomContents.get -> bool?
+PowerSharp.Animation.AnimateScaleBehavior.ZoomContents.set -> void
+PowerSharp.Animation.ColorAnimationDirection
+PowerSharp.Animation.ColorAnimationDirection.Clockwise = 0 -> PowerSharp.Animation.ColorAnimationDirection
+PowerSharp.Animation.ColorAnimationDirection.CounterClockwise = 1 -> PowerSharp.Animation.ColorAnimationDirection
+PowerSharp.Animation.ColorAnimationDirection.Unknown = 2 -> PowerSharp.Animation.ColorAnimationDirection
+PowerSharp.Animation.ColorAnimationSpace
+PowerSharp.Animation.ColorAnimationSpace.Hsl = 1 -> PowerSharp.Animation.ColorAnimationSpace
+PowerSharp.Animation.ColorAnimationSpace.Rgb = 0 -> PowerSharp.Animation.ColorAnimationSpace
+PowerSharp.Animation.ColorAnimationSpace.Unknown = 2 -> PowerSharp.Animation.ColorAnimationSpace
+PowerSharp.Animation.ColorOffset
+PowerSharp.Animation.ColorOffset.ColorOffset(PowerSharp.Animation.ColorOffset! original) -> void
+PowerSharp.Animation.HslOffset
+PowerSharp.Animation.HslOffset.Deconstruct(out PowerSharp.Primitives.Angle Hue, out PowerSharp.Primitives.Ratio Saturation, out PowerSharp.Primitives.Ratio Luminance) -> void
+PowerSharp.Animation.HslOffset.Equals(PowerSharp.Animation.HslOffset? other) -> bool
+PowerSharp.Animation.HslOffset.HslOffset(PowerSharp.Primitives.Angle Hue, PowerSharp.Primitives.Ratio Saturation, PowerSharp.Primitives.Ratio Luminance) -> void
+PowerSharp.Animation.HslOffset.Hue.get -> PowerSharp.Primitives.Angle
+PowerSharp.Animation.HslOffset.Hue.init -> void
+PowerSharp.Animation.HslOffset.Luminance.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Animation.HslOffset.Luminance.init -> void
+PowerSharp.Animation.HslOffset.Saturation.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Animation.HslOffset.Saturation.init -> void
+PowerSharp.Animation.RgbOffset
+PowerSharp.Animation.RgbOffset.Blue.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Animation.RgbOffset.Blue.init -> void
+PowerSharp.Animation.RgbOffset.Deconstruct(out PowerSharp.Primitives.Ratio Red, out PowerSharp.Primitives.Ratio Green, out PowerSharp.Primitives.Ratio Blue) -> void
+PowerSharp.Animation.RgbOffset.Equals(PowerSharp.Animation.RgbOffset? other) -> bool
+PowerSharp.Animation.RgbOffset.Green.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Animation.RgbOffset.Green.init -> void
+PowerSharp.Animation.RgbOffset.Red.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Animation.RgbOffset.Red.init -> void
+PowerSharp.Animation.RgbOffset.RgbOffset(PowerSharp.Primitives.Ratio Red, PowerSharp.Primitives.Ratio Green, PowerSharp.Primitives.Ratio Blue) -> void
+PowerSharp.Animation.ScalePoint
+PowerSharp.Animation.ScalePoint.Deconstruct(out PowerSharp.Primitives.Ratio X, out PowerSharp.Primitives.Ratio Y) -> void
+PowerSharp.Animation.ScalePoint.Equals(PowerSharp.Animation.ScalePoint other) -> bool
+PowerSharp.Animation.ScalePoint.ScalePoint() -> void
+PowerSharp.Animation.ScalePoint.ScalePoint(PowerSharp.Primitives.Ratio X, PowerSharp.Primitives.Ratio Y) -> void
+PowerSharp.Animation.ScalePoint.X.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Animation.ScalePoint.X.init -> void
+PowerSharp.Animation.ScalePoint.Y.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Animation.ScalePoint.Y.init -> void
+PowerSharp.Animation.SetBehavior
+PowerSharp.Animation.SetBehavior.SetBehavior() -> void
+PowerSharp.Animation.SetBehavior.ToValue.get -> PowerSharp.Animation.AnimVariant?
+PowerSharp.Animation.SetBehavior.ToValue.set -> void
+abstract PowerSharp.Animation.ColorOffset.<Clone>$() -> PowerSharp.Animation.ColorOffset!
+override PowerSharp.Animation.ColorOffset.Equals(object? obj) -> bool
+override PowerSharp.Animation.ColorOffset.GetHashCode() -> int
+override PowerSharp.Animation.ColorOffset.ToString() -> string!
+override PowerSharp.Animation.HslOffset.<Clone>$() -> PowerSharp.Animation.HslOffset!
+override PowerSharp.Animation.HslOffset.Equals(object? obj) -> bool
+override PowerSharp.Animation.HslOffset.GetHashCode() -> int
+override PowerSharp.Animation.HslOffset.ToString() -> string!
+override PowerSharp.Animation.RgbOffset.<Clone>$() -> PowerSharp.Animation.RgbOffset!
+override PowerSharp.Animation.RgbOffset.Equals(object? obj) -> bool
+override PowerSharp.Animation.RgbOffset.GetHashCode() -> int
+override PowerSharp.Animation.RgbOffset.ToString() -> string!
+override PowerSharp.Animation.ScalePoint.GetHashCode() -> int
+override sealed PowerSharp.Animation.HslOffset.Equals(PowerSharp.Animation.ColorOffset? other) -> bool
+override sealed PowerSharp.Animation.RgbOffset.Equals(PowerSharp.Animation.ColorOffset? other) -> bool
+static PowerSharp.Animation.ColorOffset.operator !=(PowerSharp.Animation.ColorOffset? left, PowerSharp.Animation.ColorOffset? right) -> bool
+static PowerSharp.Animation.ColorOffset.operator ==(PowerSharp.Animation.ColorOffset? left, PowerSharp.Animation.ColorOffset? right) -> bool
+static PowerSharp.Animation.HslOffset.operator !=(PowerSharp.Animation.HslOffset? left, PowerSharp.Animation.HslOffset? right) -> bool
+static PowerSharp.Animation.HslOffset.operator ==(PowerSharp.Animation.HslOffset? left, PowerSharp.Animation.HslOffset? right) -> bool
+static PowerSharp.Animation.RgbOffset.operator !=(PowerSharp.Animation.RgbOffset? left, PowerSharp.Animation.RgbOffset? right) -> bool
+static PowerSharp.Animation.RgbOffset.operator ==(PowerSharp.Animation.RgbOffset? left, PowerSharp.Animation.RgbOffset? right) -> bool
+static PowerSharp.Animation.ScalePoint.operator !=(PowerSharp.Animation.ScalePoint left, PowerSharp.Animation.ScalePoint right) -> bool
+static PowerSharp.Animation.ScalePoint.operator ==(PowerSharp.Animation.ScalePoint left, PowerSharp.Animation.ScalePoint right) -> bool
+virtual PowerSharp.Animation.ColorOffset.EqualityContract.get -> System.Type!
+virtual PowerSharp.Animation.ColorOffset.Equals(PowerSharp.Animation.ColorOffset? other) -> bool
+virtual PowerSharp.Animation.ColorOffset.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~override PowerSharp.Animation.ScalePoint.Equals(object obj) -> bool
+~override PowerSharp.Animation.ScalePoint.ToString() -> string

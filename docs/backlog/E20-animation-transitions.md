@@ -342,7 +342,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.05.03 — Color, rotation, scale and set behaviors
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T20.05.02
 - Spec: FR-ANI-065, FR-ANI-069, FR-ANI-070, FR-ANI-071
