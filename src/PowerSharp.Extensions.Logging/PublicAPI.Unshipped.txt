@@ -1,1 +1,5 @@
 #nullable enable
+PowerSharp.Extensions.Logging.LoggerDiagnosticsSink
+PowerSharp.Extensions.Logging.LoggerDiagnosticsSink.IsEnabled(PowerSharp.Primitives.Diagnostics.DiagnosticSeverity severity) -> bool
+PowerSharp.Extensions.Logging.LoggerDiagnosticsSink.LoggerDiagnosticsSink(Microsoft.Extensions.Logging.ILogger! logger) -> void
+PowerSharp.Extensions.Logging.LoggerDiagnosticsSink.Report(PowerSharp.Primitives.Diagnostics.Diagnostic! diagnostic) -> PowerSharp.Primitives.Diagnostics.DiagnosticAction
