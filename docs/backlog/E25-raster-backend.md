@@ -676,7 +676,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.08.06 — Layer surface sizing and limits
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T25.08.03, T25.08.05
 - Spec: FR-RAS-023

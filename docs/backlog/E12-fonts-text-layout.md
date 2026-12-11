@@ -398,7 +398,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.04.04 — GPOS lookups
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T12.04.03
 - Spec: FR-LYT-143
@@ -418,7 +418,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.04.06 — Ligature control, small caps, kerning threshold and vertical alternates
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T12.04.03
 - Spec: FR-LYT-145, FR-LYT-148, FR-LYT-152
@@ -1195,7 +1195,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.06.07 — TrueType subsetter
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T12.01.08, T12.04.03
 - Spec: FR-LYT-358, FR-LYT-359, FR-LYT-361, FR-LYT-363

@@ -108,7 +108,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.01.08 — Page emitter dispatch and minimal end-to-end export
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T27.01.04, T27.01.05, T27.01.06, T27.01.07
 - Spec: FR-PDF-059..065, SR-PDF-026..031, TR-PDF-001

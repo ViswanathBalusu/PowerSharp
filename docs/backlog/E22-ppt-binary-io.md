@@ -119,7 +119,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.02.03 — Persist object kinds and lazy access
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T22.02.02
 - Spec: FR-PPT-025, FR-PPT-030
@@ -129,7 +129,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.02.04 — Recovery scan
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T22.02.02
 - Spec: FR-PPT-026
@@ -1073,7 +1073,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.18.03 — Compound-file assembly
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T22.18.02
 - Spec: FR-PPT-005, FR-PPT-310, FR-PPT-338, FR-PPT-339
