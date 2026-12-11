@@ -768,7 +768,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.09.07 — Interleaved parts and growth hint
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T06.09.01
 - Spec: FR-PKG-189, FR-PKG-190

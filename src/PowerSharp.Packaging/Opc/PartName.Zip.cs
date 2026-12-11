@@ -95,6 +95,12 @@ internal enum ZipItemKind
     /// the later item in package order is ignored and PS0621 is reported.
     /// </summary>
     PrefixConflict,
+
+    /// <summary>
+    /// The name is <c>&lt;part&gt;/[n].piece</c> or <c>&lt;part&gt;/[n].last.piece</c>: a piece of an interleaved part (FR-PKG-189). It is no part by itself and is
+    /// ignored without PS0613; the piece 0 of an interleaved part that is complete is the item that has the verdict <see cref="Part"/> instead.
+    /// </summary>
+    PieceItem,
 }
 
 /// <summary>
@@ -108,6 +114,11 @@ internal readonly record struct ZipItemMapping(ZipItemKind Kind, PartName Name, 
     /// <summary>Gets a value indicating whether the item is a part that is used.</summary>
     public bool IsPart => Kind == ZipItemKind.Part;
 }
+
+/// <summary>The result of <see cref="ZipPartMapper.MapAll"/>: the verdicts and the interleaved parts that were reassembled.</summary>
+/// <param name="Items">One verdict per entry, in directory order.</param>
+/// <param name="Interleaved">The interleaved parts that are complete (FR-PKG-189) by the index of the entry of their piece 0, whose item has the verdict <see cref="ZipItemKind.Part"/>.</param>
+internal readonly record struct ZipPartMapping(ImmutableArray<ZipItemMapping> Items, IReadOnlyDictionary<int, InterleavedPart> Interleaved);
 
 /// <summary>
 /// Maps the items of a ZIP archive to part names and applies the rules for the items that are not parts or that clash (step 5 of the read
@@ -145,17 +156,45 @@ internal static class ZipPartMapper
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
     public static ImmutableArray<ZipItemMapping> Map(ImmutableArray<ZipEntryInfo> entries, OperationScope scope)
     {
+        return MapAll(entries, validity: null, scope).Items;
+    }
+
+    /// <summary>
+    /// Maps every item like <see cref="Map"/> and also reassembles interleaved parts (FR-PKG-189): the pieces <c>&lt;part&gt;/[n].piece</c> and
+    /// <c>&lt;part&gt;/[n].last.piece</c> are no invalid names; a part whose pieces 0 to n are all present, readable and ended by exactly one last
+    /// piece is a part that takes the place of its piece 0, and any other group of pieces is ignored with PS0637. The pieces are resolved after all
+    /// plain items, so a plain item wins a clash of names (PS0612, PS0621).
+    /// </summary>
+    /// <param name="entries">The entries of the central directory, in directory order.</param>
+    /// <param name="validity">The verdicts for the entries, so that a piece that cannot be read makes its part incomplete, or <see langword="null"/> when every entry can be read.</param>
+    /// <param name="scope">The operation scope: diagnostics and cancellation.</param>
+    /// <returns>The verdicts and the interleaved parts.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="scope"/> is <see langword="null"/>.</exception>
+    /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
+    public static ZipPartMapping MapAll(ImmutableArray<ZipEntryInfo> entries, ZipEntryValidity? validity, OperationScope scope)
+    {
         ArgumentNullException.ThrowIfNull(scope);
 
         var mappings = new ZipItemMapping[entries.Length];
         var tree = new PartTree();
+        var pieces = new List<PieceItem>();
         bool sawContentTypes = false;
         CancellationCheckpoint checkpoint = scope.Budget.CreateCheckpoint();
         for (int i = 0; i < mappings.Length; i++)
         {
             checkpoint.Tick();
             ZipEntryInfo entry = entries[i];
-            ZipItemMapping mapping = Classify(entry.Name, tree, ref sawContentTypes);
+            ZipItemMapping mapping;
+            if (!entry.IsDirectory && InterleavedParts.TryParse(entry.Name, i, out PieceItem piece))
+            {
+                pieces.Add(piece);
+                mapping = new ZipItemMapping(ZipItemKind.PieceItem, piece.Part, PartNameError.None);
+            }
+            else
+            {
+                mapping = Classify(entry.Name, tree, ref sawContentTypes);
+            }
+
             mappings[i] = mapping;
             DiagnosticDescriptor? descriptor = mapping.Kind switch
             {
@@ -172,7 +211,8 @@ internal static class ZipPartMapper
             }
         }
 
-        return ImmutableCollectionsMarshal.AsImmutableArray(mappings);
+        Dictionary<int, InterleavedPart> interleaved = InterleavedParts.Resolve(pieces, entries, validity, mappings, tree, scope);
+        return new ZipPartMapping(ImmutableCollectionsMarshal.AsImmutableArray(mappings), interleaved);
     }
 
     /// <summary>
@@ -235,7 +275,7 @@ internal static class ZipPartMapper
     /// The tree of the segments of the used part names. A node is a folder level; it is marked when a used part ends there, and has children when
     /// a used part lies below it.
     /// </summary>
-    private sealed class PartTree
+    internal sealed class PartTree
     {
         private readonly Dictionary<NodeKey, int> _children = new(NodeKeyComparer.Instance);
         private readonly List<bool> _isPart = [false];
