@@ -735,6 +735,11 @@ override PowerSharp.Primitives.Rational.GetHashCode() -> int
 override PowerSharp.Primitives.Values.ValueParseResult<T>.GetHashCode() -> int
 static PowerSharp.Primitives.Angle.FromDegrees(double degrees) -> PowerSharp.Primitives.Angle
 static PowerSharp.Primitives.Angle.FromRadians(double radians) -> PowerSharp.Primitives.Angle
+static PowerSharp.Primitives.Angle.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> PowerSharp.Primitives.Angle
+static PowerSharp.Primitives.Angle.Parse(string! s) -> PowerSharp.Primitives.Angle
+static PowerSharp.Primitives.Angle.Parse(string! s, System.IFormatProvider? provider) -> PowerSharp.Primitives.Angle
+static PowerSharp.Primitives.Angle.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out PowerSharp.Primitives.Angle result) -> bool
+static PowerSharp.Primitives.Angle.TryParse(string? s, System.IFormatProvider? provider, out PowerSharp.Primitives.Angle result) -> bool
 static PowerSharp.Primitives.Angle.operator !=(PowerSharp.Primitives.Angle left, PowerSharp.Primitives.Angle right) -> bool
 static PowerSharp.Primitives.Angle.operator +(PowerSharp.Primitives.Angle left, PowerSharp.Primitives.Angle right) -> PowerSharp.Primitives.Angle
 static PowerSharp.Primitives.Angle.operator -(PowerSharp.Primitives.Angle left, PowerSharp.Primitives.Angle right) -> PowerSharp.Primitives.Angle
@@ -869,6 +874,11 @@ static PowerSharp.Primitives.Length.FromPoints(double points) -> PowerSharp.Prim
 static PowerSharp.Primitives.Length.FromTwips(long twips) -> PowerSharp.Primitives.Length
 static PowerSharp.Primitives.Length.Max(PowerSharp.Primitives.Length a, PowerSharp.Primitives.Length b) -> PowerSharp.Primitives.Length
 static PowerSharp.Primitives.Length.Min(PowerSharp.Primitives.Length a, PowerSharp.Primitives.Length b) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.Parse(string! s) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.Parse(string! s, System.IFormatProvider? provider) -> PowerSharp.Primitives.Length
+static PowerSharp.Primitives.Length.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out PowerSharp.Primitives.Length result) -> bool
+static PowerSharp.Primitives.Length.TryParse(string? s, System.IFormatProvider? provider, out PowerSharp.Primitives.Length result) -> bool
 static PowerSharp.Primitives.Length.operator !=(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length right) -> bool
 static PowerSharp.Primitives.Length.operator *(PowerSharp.Primitives.Length left, double right) -> PowerSharp.Primitives.Length
 static PowerSharp.Primitives.Length.operator *(PowerSharp.Primitives.Length left, long right) -> PowerSharp.Primitives.Length
@@ -888,6 +898,11 @@ static PowerSharp.Primitives.OptionsBase.operator !=(PowerSharp.Primitives.Optio
 static PowerSharp.Primitives.OptionsBase.operator ==(PowerSharp.Primitives.OptionsBase? left, PowerSharp.Primitives.OptionsBase? right) -> bool
 static PowerSharp.Primitives.Ratio.FromFraction(double fraction) -> PowerSharp.Primitives.Ratio
 static PowerSharp.Primitives.Ratio.FromPercent(double percent) -> PowerSharp.Primitives.Ratio
+static PowerSharp.Primitives.Ratio.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> PowerSharp.Primitives.Ratio
+static PowerSharp.Primitives.Ratio.Parse(string! s) -> PowerSharp.Primitives.Ratio
+static PowerSharp.Primitives.Ratio.Parse(string! s, System.IFormatProvider? provider) -> PowerSharp.Primitives.Ratio
+static PowerSharp.Primitives.Ratio.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out PowerSharp.Primitives.Ratio result) -> bool
+static PowerSharp.Primitives.Ratio.TryParse(string? s, System.IFormatProvider? provider, out PowerSharp.Primitives.Ratio result) -> bool
 static PowerSharp.Primitives.Ratio.operator !=(PowerSharp.Primitives.Ratio left, PowerSharp.Primitives.Ratio right) -> bool
 static PowerSharp.Primitives.Ratio.operator +(PowerSharp.Primitives.Ratio left, PowerSharp.Primitives.Ratio right) -> PowerSharp.Primitives.Ratio
 static PowerSharp.Primitives.Ratio.operator -(PowerSharp.Primitives.Ratio left, PowerSharp.Primitives.Ratio right) -> PowerSharp.Primitives.Ratio
