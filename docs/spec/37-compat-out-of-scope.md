@@ -58,16 +58,18 @@ Rules: adapters hold PowerSharp objects and keep no document state of their own;
 ```json
 {
   "schemaVersion": "1.0",
+  "notice": "Product names such as Aspose and Aspose.Slides appear here only to identify features for migration. PowerSharp is not affiliated with, endorsed by or sponsored by Aspose.",
   "entries": [
-    { "type": "Import.PdfImportOptions", "kind": "type",
-      "powerSharp": "PowerSharp.Import.Pdf.PdfImportOptions", "status": "mapped",
-      "requirements": ["FR-IMP-270..282"], "chapter": "31", "priority": "P1",
-      "notes": "DetectTables maps to PdfImportOptions.DetectTables", "facade": false }
+    { "namespace": "Aspose.Slides.Charts", "type": "Charts.IChartSeries",
+      "kind": "type", "typeKind": "interface",
+      "powerSharp": "`ChartSeries`", "status": "mapped",
+      "requirements": ["FR-CHM-040..049"], "chapter": "16", "priority": "P0",
+      "notes": "Group-level values exposed read-only through `Group`", "facade": false }
   ]
 }
 ```
 
-`status` is one of `mapped`, `partial`, `outOfScope`, `notApplicable`. A separate hand-curated `member-map.json` maps the most-used members to PowerSharp members or recipe links.
+Fields of an entry (all required; the JSON schema is `schemas/compat/api-map.schema.json`): `namespace` is the full CLR namespace of the inventoried type; `type` is its name relative to `Aspose.Slides` as the research catalog and the coverage matrices spell it (nested types with `+`, generic types with the catalog's arity notation); `kind` is the constant `"type"` because `api-map.json` holds types only and members are in `member-map.json`; `typeKind` is the catalog's kind (`class`, `static class`, `interface`, `enum`, `delegate`, `struct` or `type`); `powerSharp`, `requirements`, `priority` and `notes` are the cells of the coverage row (Markdown kept verbatim; `requirements` split into IDs and ranges in row order); `chapter` is the two-digit chapter whose section 11 holds the row; `facade` is true when the type is in the facade scope. The file also carries a top-level `notice` (FR-CMP-027). `status` is one of `mapped`, `partial`, `outOfScope`, `notApplicable`. A separate hand-curated `member-map.json` maps the most-used members to PowerSharp members, operations or recipe links; its field list is open question 7.
 
 ### 3.4 Out-of-scope register
 
@@ -106,9 +108,9 @@ Rules: adapters hold PowerSharp objects and keep no document state of their own;
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-CMP-020 | A generator MUST build `docs/migration/aspose-slides/api-map.json` from the research catalog (`api-surface.json`) and the feature coverage matrices of all spec chapters, with one entry per inventoried type giving the PowerSharp equivalent, requirement IDs, priority, chapter, status and notes. | P1 | M7 | U |
-| FR-CMP-021 | `status` MUST be `outOfScope` when the coverage row's equivalent says "Out of scope", `notApplicable` when the row says the type has no counterpart by design, `partial` when its notes say so, and `mapped` otherwise. | P1 | M7 | U |
+| FR-CMP-021 | `status` MUST be `outOfScope` when the coverage row's equivalent says "Out of scope", `notApplicable` when the row says the type has no counterpart by design, `partial` when its notes say so, and `mapped` otherwise (the exact phrases the generator recognizes are open question 9). | P1 | M7 | U |
 | FR-CMP-022 | The generator MUST fail when a catalog type has no coverage row or a coverage row names a type absent from the catalog. | P1 | M7 | C |
-| FR-CMP-023 | Per-namespace Markdown pages MUST be generated from the JSON under `docs/migration/aspose-slides/`. | P1 | M7 | C |
+| FR-CMP-023 | Per-namespace Markdown pages MUST be generated from the JSON under `docs/migration/aspose-slides/`: one page per inventoried namespace, named `Core.md` for the root namespace `Aspose.Slides` and `<Namespace>.md` for every other namespace with the `Aspose.Slides.` prefix removed (for example `Charts.md` and `DOM.Ole.md`), plus a generated `README.md` index in the same folder that lists each namespace with its page, type count and counts per `status`, and states the notice of FR-CMP-027. | P1 | M7 | C |
 | FR-CMP-024 | A hand-curated `member-map.json` MUST map at least the 300 members selected by FR-CMP-050 to a PowerSharp member, an operation or a recipe link. | P2 | M7 | M |
 | FR-CMP-025 | The concept guide MUST explain sealed classes without interface-per-class, `Length`, `Angle` and `Ratio`, declared versus effective values, options records, exporters and importers as extension methods, collections with mutation methods, the absence of license setup, `System.Drawing` replacements, exceptions and diagnostics, threading and async I/O. | P1 | M7 | M |
 | FR-CMP-026 | Task recipes (load, save and convert; thumbnails; iterating shapes; replacing text; adding tables, charts and pictures; PDF export with options; encryption; merging decks; PDF, HTML and Excel import; agent operations) MUST be written by the team against PowerSharp's API, and any Aspose.Slides code shown MUST be written by the team, never copied. | P1 | M7 | M |
@@ -250,3 +252,6 @@ This chapter adds no `DeckView` field, ref step or operation. It defines how the
 4. Wording of the non-affiliation notice and descriptive trademark use. Default: a short notice drafted by the team. Counsel decides. Tracked as D-127.
 5. Whether PowerPoint 95 read stays P3 or is dropped. Default: P3 as in [00](00-overview.md) §5. Owner decides. Tracked as D-100.
 6. Interface for caller-supplied map geometry. Default: defined by E16. Epic decides.
+7. Field list of `member-map.json` (FR-CMP-024, FR-CMP-029). Proposed: the schema `schemas/compat/member-map.schema.json`, whose entries have `namespace`, `type` (which must name an `api-map.json` entry), `member` (the catalog name, `.ctor` for constructors), `memberKind` (`constructor`, `method`, `property`, `event`, `field`), optional `signature` (overload selector in catalog notation), `target` (a PowerSharp member, operation name or recipe anchor), `targetKind` (`member`, `operation`, `recipe`), optional `link` and `notes`, plus the top-level `schemaVersion` and `notice`. Decides: E37.
+8. Format of `docs/migration/facade-scope.md` (FR-CMP-050), which the owner writes and the generator reads. The generator currently has no specified format and treats every backticked token that names a catalog type (relative to `Aspose.Slides`) as in tier 2 scope, ignoring other tokens and treating a missing file as an empty scope. Decide whether to keep that rule or fix a structure (for example a table of type, tier and reason, one row per type) that the generator validates and that records the 300-member curated list of FR-CMP-050. Decides: E37.
+9. Wording conventions for `status` (FR-CMP-021). The generator reads the coverage row text: `outOfScope` when the equivalent starts with "Out of scope"; `notApplicable` when it starts with "Not applicable", "No counterpart", "No equivalent" or "n/a"; `partial` when the notes contain the word "partial"; otherwise `mapped`. Decide the exact phrases (including how a row says "no counterpart by design" and which word marks a partial equivalent) and add them to the chapter template of docs/spec/README.md, so that authors of section 11 tables and the generator agree. Decides: E37.

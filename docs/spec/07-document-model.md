@@ -452,7 +452,7 @@ public sealed record LoadOptions
 {
     public DocumentFormat? Format { get; init; }             // null = detect
     public string? Password { get; init; }
-    public FontOptions Fonts { get; init; }                  // chapter 12: default regular, Asian and symbol fonts, sources
+    public FontOptions Fonts { get; init; }                  // PowerSharp.Primitives.Fonts (chapter 12 §3.3): default regular, Asian and symbol fonts, sources; plain data, no Text assembly reference
     public DiagnosticsOptions Diagnostics { get; init; }     // chapter 05
     public BlobStoreOptions Blobs { get; init; }             // 01 §6.5
     public SourceAccess SourceAccess { get; init; }
@@ -723,7 +723,7 @@ public sealed class PresentationInfo
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-DOM-300 | `LoadOptions` MUST be an immutable record with the members in section 3.4 and a `Validate()` that throws `ArgumentException` naming the invalid member. | P0 | M1 | U |
+| FR-DOM-300 | `LoadOptions` MUST be an immutable record with the members in section 3.4 and a `Validate()` that throws `ArgumentException` naming the invalid member. Every member type MUST be declared in `PowerSharp`, `PowerSharp.Primitives` or `PowerSharp.Packaging` (`LoadOptions.Fonts` is the `FontOptions` of `PowerSharp.Primitives.Fonts`, chapter 12 IR-LYT-005), never in a higher-layer assembly. | P0 | M1 | U |
 | FR-DOM-301 | When `Format` is set and the detected format differs, loading MUST use the detected format and warn `PS0719`. | P1 | M1 | U |
 | FR-DOM-302 | `DropEmbeddedBinaries` MUST discard OLE embedded data, ActiveX persistence data and the VBA project during load, keep OLE preview images, and report the counts with `PS0716`. | P1 | M1 | U |
 | FR-DOM-303 | `DefaultTextLanguage` MUST be the effective language of text that declares none (chapter 11). | P1 | M1 | U |

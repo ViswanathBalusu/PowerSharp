@@ -728,20 +728,21 @@ public sealed record PdfExportStatistics(
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-PDF-480 | `ExportOperations.ExecuteAsync` in `PowerSharp.Conversion` MUST accept the `exportPresentation` request of section 12.2, validate it with the operations engine's schema and semantic validation ([38](38-ai-agent-interface.md) §6.2), and MUST NOT mutate the deck or record history. | P0 | M3 | U |
+| FR-PDF-480 | `ExportOperations.ExecuteAsync` in `PowerSharp.Conversion`, the implementation of `IPresentationExporter` (section 12.7), MUST accept the `exportPresentation` request of section 12.2, validate it with the operations engine's schema and semantic validation ([38](38-ai-agent-interface.md) §6.2), and MUST NOT mutate the deck or record history. | P0 | M3 | U |
 | FR-PDF-481 | The request envelope MUST support `format` (`pdf`, `xps`, `svg`, `emf`, `png`, `jpeg`, `tiff`, `gif`, `html`, `html5`, `markdown`, `xaml`, `frames`), `slides`, `includeHidden`, `layout`, `output`, `ifMatchVersion` and `dryRun`; a format whose package is not referenced MUST fail with `PSA2701` listing the available formats. | P0 | M3 | U |
 | FR-PDF-482 | The `pdf` parameter object MUST cover every `PdfExportOptions` capability that is not a callback (section 12.2), so an agent can do everything the typed API can (AI1). | P0 | M3 | U |
-| FR-PDF-483 | Passwords and signing keys MUST be passed only as references resolved by the host's `IExportSecretResolver`; inline secret values MUST be rejected with `PSA2705` unless the host sets `AllowInlineSecrets`, and secrets MUST NOT appear in results, errors, diagnostics or history. | P0 | M3 | U |
-| FR-PDF-484 | Output targets MUST be resolved by the host's `IExportOutputResolver` (the MCP sandbox of [39](39-ai-services-mcp.md)); the operation MUST NOT open paths itself, and a refused target MUST fail with `PSA2704`. | P0 | M3 | U |
+| FR-PDF-483 | Passwords and signing keys MUST be passed only as references resolved by the host's `IExportSecretResolver` (`PowerSharp.Ai.Export`, section 12.7); inline secret values MUST be rejected with `PSA2705` unless the host sets `AllowInlineSecrets`, and secrets MUST NOT appear in results, errors, diagnostics or history. | P0 | M3 | U |
+| FR-PDF-484 | Output targets MUST be resolved by the host's `IExportOutputResolver` (`PowerSharp.Ai.Export`, section 12.7; in the MCP server the sandbox of [39](39-ai-services-mcp.md)); the operation MUST NOT open paths itself, and a refused target MUST fail with `PSA2704`. | P0 | M3 | U |
 | FR-PDF-485 | `dryRun` MUST resolve the profile, run export preflight lint and count pages without rendering or writing, and MUST return the normal result shape with `written: false`. | P0 | M3 | U |
 | FR-PDF-486 | `ExportResult` JSON MUST contain format, page count, bytes written, output descriptor (target, media type, SHA-256), effective compliance token, adjustments, diagnostics (code, severity, message, ref), statistics and preflight findings. | P0 | M3 | U |
 | FR-PDF-487 | `describeExportFormats` MUST list the available formats with media types, option schema IDs, compliance tokens, layout kinds and defaults. | P1 | M3 | U |
 | FR-PDF-488 | Export preflight rules PSL2701–PSL2709 (section 12.5) MUST run in `DeckLinter` under the profile `export:<format>[:<compliance>]` and MUST return the suggested operations section 12.5 lists. | P1 | M3 | U |
 | FR-PDF-489 | Every `PSA27xx` and `PSL27xx` code MUST have a catalog entry with remediation text (FR-AIX-091). | P0 | M3 | C |
 | FR-PDF-490 | `DeckView` at `Full` detail MUST include the `export` summary of section 12.1. | P1 | M3 | U |
-| FR-PDF-491 | The CLI `convert` command and the MCP tool `export_presentation` MUST call `ExportOperations.ExecuteAsync`, so all three paths behave identically (FR-ARC-090). | P0 | M3 | U |
+| FR-PDF-491 | The CLI `convert` command, the MCP tool `export_presentation` and the `PowerSharp.Ai` tool of the same name MUST all execute `ExportOperations.ExecuteAsync` (the two tools through `IPresentationExporter`, FR-PDF-494), so all paths behave identically (FR-ARC-090). | P0 | M3 | U |
 | FR-PDF-492 | `ifMatchVersion` MUST reject an export of a deck that changed since the agent read it with `PSA3801`. | P1 | M3 | U |
 | FR-PDF-493 | Validation errors MUST carry JSON Pointers into the request (for example `/pdf/images/jpegQuality`), expected and found values and a hint (FR-AIX-034). | P0 | M3 | U |
+| FR-PDF-494 | `IPresentationExporter`, `ExportHostServices`, `IExportOutputResolver` and `IExportSecretResolver` MUST be declared in the `PowerSharp.Ai` assembly, namespace `PowerSharp.Ai.Export`; `ExportOperations` in `PowerSharp.Conversion` MUST implement `IPresentationExporter`; and `PowerSharp.Ai` MUST NOT reference `PowerSharp.Conversion`. The `export_presentation` tool MUST be offered only when a host has set `ToolsetOptions.Exporter`, which `PowerSharp.Mcp` and `PowerSharp.Agents` do with `ExportOperations.Default` ([39](39-ai-services-mcp.md) §4.1). | P0 | M3 | A, U |
 
 ## 5. Serialization mapping
 
@@ -1162,7 +1163,7 @@ Failures with severity error throw `PdfExportException` (derived from `PowerShar
 
 ## 12. AI surface
 
-Exports do not change the deck, so they are not `Apply` operations. They are requests executed by `ExportOperations.ExecuteAsync` (`PowerSharp.Conversion`), validated by the operations engine's schema and semantic pipeline and answered with the same error envelope (`OpError`, [38](38-ai-agent-interface.md) §6.3). The MCP tool `export_presentation`, the `PowerSharp.Ai` tool of the same name and the CLI `convert` command all call it (FR-PDF-491). This chapter owns the envelope shared by every format; chapters 28–30 add their format objects.
+Exports do not change the deck, so they are not `Apply` operations. They are requests executed by `ExportOperations.ExecuteAsync` (`PowerSharp.Conversion`), validated by the operations engine's schema and semantic pipeline and answered with the same error envelope (`OpError`, [38](38-ai-agent-interface.md) §6.3). `ExportOperations` implements the interface `IPresentationExporter`, which `PowerSharp.Ai` declares (section 12.7) so that the Ai assembly never references `PowerSharp.Conversion`. The MCP tool `export_presentation`, the `PowerSharp.Ai` tool of the same name and the CLI `convert` command all reach `ExportOperations.ExecuteAsync` (FR-PDF-491): the CLI directly, the tool through the exporter that `PowerSharp.Mcp` or `PowerSharp.Agents` wires into the Ai tool set. This chapter owns the envelope shared by every format; chapters 28–30 add their format objects.
 
 ### 12.1 DeckView contributions
 
@@ -1275,6 +1276,47 @@ Preflight runs `DeckLinter` with profile `export:<format>[:<compliance>]` (for e
   "preflight": []
 }
 ```
+
+### 12.7 Interface and wiring (`PowerSharp.Ai.Export`)
+
+`PowerSharp.Ai` (L5) offers the `export_presentation` tool but cannot reference `PowerSharp.Conversion` (L6), where the all-format dispatch lives (01 §3). The contract therefore sits in `PowerSharp.Ai`, in the namespace `PowerSharp.Ai.Export`, and `PowerSharp.Conversion` implements it:
+
+```csharp
+namespace PowerSharp.Ai.Export;                // assembly PowerSharp.Ai
+
+public interface IPresentationExporter
+{
+    // exportPresentation (12.2) in; ExportResult (12.6) or an OpError envelope (38 §6.3) out. Never mutates the deck or records history.
+    ValueTask<JsonElement> ExecuteAsync(Presentation presentation, JsonElement request, ExportHostServices host, CancellationToken ct = default);
+    JsonElement DescribeFormats();             // describeExportFormats (12.3)
+}
+
+public sealed record ExportHostServices(IExportOutputResolver Outputs, IExportSecretResolver Secrets)
+{
+    public bool AllowInlineSecrets { get; init; }                     // FR-PDF-483; default false
+}
+public interface IExportOutputResolver        // refuses with null (PSA2704); the MCP sandbox of 39 §7.3 or the artifact store of 41 implements it
+{
+    ValueTask<ExportOutputTarget?> ResolveAsync(string target, bool overwrite, CancellationToken ct);
+}
+public interface IExportSecretResolver        // references only (FR-PDF-483); same SecretValue contract as ISecretProvider (32)
+{
+    SecretValue? Resolve(string reference);
+}
+```
+
+```csharp
+namespace PowerSharp.Conversion;               // assembly PowerSharp.Conversion
+
+public sealed class ExportOperations : IPresentationExporter
+{
+    public static ExportOperations Default { get; }
+    public ValueTask<JsonElement> ExecuteAsync(Presentation presentation, JsonElement request, ExportHostServices host, CancellationToken ct = default);
+    public JsonElement DescribeFormats();
+}
+```
+
+Wiring: a host that wants the tool sets `ToolsetOptions.Exporter` (39 §4.1). `PowerSharp.Mcp` sets it to `ExportOperations.Default` with its sandbox as `IExportOutputResolver`; `PowerSharp.Agents` sets it to the same instance with a resolver that writes only into the workspace's artifact store (FR-AGT-166). The CLI calls `ExportOperations` directly. A host that does not set it does not offer the tool, and `PowerSharp.Ai` still builds and runs without any exporter package.
 
 ## 13. Open questions
 

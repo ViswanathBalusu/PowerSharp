@@ -56,7 +56,7 @@ The newest published edition is normative ([ADR-0008](adr/0008-latest-standards-
 
 ### 3.1 Placement and invariants
 
-All types live in `PowerSharp.Primitives` (layer L0, BCL only; [01](01-architecture.md#3-module-map)). Proposed namespaces, final in the E01 namespace table (decision D-006): `PowerSharp.Primitives` (units), `PowerSharp.Primitives.Geometry`, `PowerSharp.Primitives.Colors`, and `PowerSharp.Primitives.Values` (value codecs and invariant formatting, marked `[EditorBrowsable(Advanced)]`).
+All types live in `PowerSharp.Primitives` (layer L0, BCL only; [01](01-architecture.md#3-module-map)). Namespaces, fixed by the namespace table ([docs/api/namespaces.md](../api/namespaces.md), decision D-006): `PowerSharp.Primitives` (units), `PowerSharp.Primitives.Geometry` (including `RelativeRect` and `DeterministicMath`, each declared only here), `PowerSharp.Primitives.Colors`, and `PowerSharp.Primitives.Values` (value codecs and invariant formatting, marked `[EditorBrowsable(Advanced)]`). The same assembly also holds types declared by other chapters because the document core needs them: `PowerSharp.Primitives.Diagnostics`, `.Limits`, `.Progress`, `.Resources` and `.Blobs` ([05](05-diagnostics-limits-resources.md)), `.Unicode` (the core subset of [12](12-fonts-text-layout.md)), `.Fonts` (font-source contracts: `FontOptions`, `FontSources` and the substitution and fallback rules, [12](12-fonts-text-layout.md) §3.3) and `.Imaging` (image header sniffing, [14](14-pictures-imaging.md) §3.4).
 
 Invariants for every type in this chapter:
 
@@ -1142,7 +1142,7 @@ No lint rules are owned here. Chapter 38's PSL3823 (contrast) uses `ColorMetrics
 
 ## 13. Open questions
 
-1. Namespaces for the primitives (`PowerSharp.Primitives.*` as proposed, or the most-used units in `PowerSharp`). Default: §3.1. Decides: E01 API review (D-006).
+1. Namespaces for the primitives (`PowerSharp.Primitives.*` as proposed, or the most-used units in `PowerSharp`). Resolved by D-006: `PowerSharp.Primitives.*` as in §3.1 and [docs/api/namespaces.md](../api/namespaces.md). Decides: E01 API review (D-006).
 2. Which color space PowerPoint uses for `tint`, `shade`, `inv`, `gray` and the red, green and blue transform families. Default: linear light (§6.8). Decides: E04 calibration story with PowerPoint reference renders (D-010).
 3. Tie rule for quantizing exact halves (Office palettes appear to show 7F for 127.5). Default: ties away from zero until the calibration shows otherwise. Decides: E04 calibration story.
 4. Which preset token writers use for colors created through the API when both a 1st-edition and a full-name token exist. Default: the member the caller chose; documentation recommends full names. Decides: API review.

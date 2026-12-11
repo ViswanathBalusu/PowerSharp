@@ -293,6 +293,8 @@ public static class WebOutputSinks { public static IWebOutputSink To(IExportOutp
 ### 3.7 Markdown API sketch
 
 ```csharp
+namespace PowerSharp.Export.Web;                    // not .Templating: only the pipeline types of section 3.6 are in the Templating namespace
+
 public static class MarkdownExport
 {
     public static MarkdownExportResult SaveAsMarkdown(this Presentation presentation, IExportOutput output, MarkdownExportOptions? options = null, CancellationToken ct = default);
@@ -347,6 +349,8 @@ public enum ImageSizeSyntax { None, Html, BraceAttributes, KramdownAttributes }
 ### 3.8 XAML, GIF and frame sketches
 
 ```csharp
+namespace PowerSharp.Export.Web;                    // XAML and GIF export; the frame generator below is in PowerSharp.Rendering.Animation
+
 public static class XamlExport                                                   // P2
 {
     public static WebExportResult SaveAsXaml(this Presentation presentation, IExportOutput output, XamlExportOptions? options = null, CancellationToken ct = default);

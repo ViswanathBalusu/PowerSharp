@@ -1523,7 +1523,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 - Estimate: S
 - Depends on: T27.22.03
 - Spec: FR-PDF-483, FR-PDF-484
-- Files: src/PowerSharp.Conversion/Export/IExportSecretResolver.cs, src/PowerSharp.Conversion/Export/IExportOutputResolver.cs
+- Files: src/PowerSharp.Ai/Export/IExportSecretResolver.cs, src/PowerSharp.Ai/Export/IExportOutputResolver.cs
 - Done when: Passwords and certificates are referenced through the secret resolver; inline secrets are refused with `PSA2705` unless allowed; outputs go through the output resolver with `PSA2704` on refusal; secrets are redacted from results, errors and history.
 - Tests: tests/PowerSharp.Conversion.Tests/Export/ExportSecretsTests.cs (redaction scan of every result field and diagnostic).
 

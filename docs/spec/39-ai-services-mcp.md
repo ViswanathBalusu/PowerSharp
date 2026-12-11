@@ -61,7 +61,7 @@ The core and rendering packages never reference these. The MCP Apps linkage of s
 | `apply_operations` | `Apply` (batch, atomic, guards, dry run) | no |
 | `build_from_outline` | `DeckBuilder` | no |
 | `undo` | `History.Undo` | no |
-| `export_presentation` | `ExportOperations.ExecuteAsync` ([27](27-pdf-export.md) FR-PDF-480..491) for PDF, XPS, PNG, SVG, EMF, Markdown and HTML | no (writes output) |
+| `export_presentation` | `IPresentationExporter.ExecuteAsync` ([27](27-pdf-export.md) §12.7, FR-PDF-480..494), implemented by `ExportOperations` of `PowerSharp.Conversion`, for PDF, XPS, PNG, SVG, EMF, Markdown and HTML; offered only when the host sets `ToolsetOptions.Exporter` (section 4.1) | no (writes output) |
 | `explain_text_layout`, `measure_text`, `explain_formatting` | `ExplainTextLayout`, `MeasureText` ([12](12-fonts-text-layout.md)) and the effective-value `Explain` of [11](11-text-model.md) | yes |
 | `get_schema` | returns a named JSON schema | yes |
 
@@ -72,9 +72,17 @@ Rules:
 - Tools operate on a `PresentationSession` (one or more open decks with handles). Destructive tools can require an `IApprovalHandler` callback before applying.
 - Tool results are compact JSON; images are returned as `DataContent` with the mark map as JSON text.
 - Area chapters contribute further tools in their §12 (for example the report tools of [40](40-enhancements.md) and `describe_import_source` of [31](31-import.md)). `PowerSharpTools.Create` collects every registered tool through one registry, filtered by `ToolsetOptions`; tool names are unique.
-- `export_presentation` takes passwords and signing keys only as references resolved by the host's `IExportSecretResolver`, and output locations only through the host's `IExportOutputResolver` (in the MCP server, the sandbox of section 7.3), never as values written by the model (FR-PDF-483, FR-PDF-484).
+- `export_presentation` takes passwords and signing keys only as references resolved by the host's `IExportSecretResolver`, and output locations only through the host's `IExportOutputResolver` (both declared in `PowerSharp.Ai.Export`; in the MCP server, the sandbox of section 7.3), never as values written by the model (FR-PDF-483, FR-PDF-484).
 - A `PresentationSession` publishes a commit notification after every committed change (FR-AIS-107), so that a host can keep other views of the same deck current. The MCP subscriptions of FR-AIS-221 and the change feed of [41](41-agent-host-web-app.md) are built on it.
 - `PowerSharp.Ai` implements [15](15-media-ole-ink-zoom.md)'s `ICaptionGenerator` on a host-supplied speech-to-text client from `Microsoft.Extensions.AI`; without one, caption generation reports that no client is configured.
+
+### 4.1 Export tool wiring
+
+`PowerSharp.Ai` (L5) must not reference `PowerSharp.Conversion` (L6), which holds the export dispatch over every exporter (01 §3). `PowerSharp.Ai` therefore declares the contract and `PowerSharp.Conversion` implements it:
+
+- `IPresentationExporter`, `ExportHostServices`, `IExportOutputResolver` and `IExportSecretResolver` are declared in `PowerSharp.Ai`, namespace `PowerSharp.Ai.Export` ([27](27-pdf-export.md) §12.7).
+- `ToolsetOptions` carries `IPresentationExporter? Exporter` and `ExportHostServices? ExportHost`. `PowerSharpTools.Create` registers `export_presentation` only when `Exporter` is set; otherwise the tool is absent and nothing else changes.
+- `PowerSharp.Mcp` and `PowerSharp.Agents` reference both Ai and Conversion. Each sets `ToolsetOptions.Exporter` to `ExportOperations.Default` and supplies its own `IExportOutputResolver` (the sandbox of section 7.3 for MCP; the workspace artifact store for the agent host, [41](41-agent-host-web-app.md) FR-AGT-166) and `IExportSecretResolver`. A library user who builds the tool set directly does the same wiring with one line.
 
 ## 5. Model-powered features
 
@@ -244,7 +252,8 @@ Hosts that support the MCP Apps extension can show an interactive view next to a
 | FR-AIS-206 | SAF7: telemetry MUST follow the OpenTelemetry generative-AI conventions and MUST NOT record prompts or responses unless `LogContent` is set. | P0 | M6 | U |
 | FR-AIS-207 | Every change made by a model-powered feature MUST be reported as AI-generated (feature, model ID, time from `TimeProvider`) and passed to the AI-disclosure hook of chapter 40 when one is configured, so that hosts can meet EU AI Act Article 50 marking duties. | P0 | M6 | U |
 | FR-AIS-210 | `PowerSharpTools.Create` MUST include the read-only tools that area chapters define (section 4 rules) through one tool registry, with unique names and `ToolsetOptions` filtering; a duplicate name MUST fail at registration. | P1 | M3–M6 | U |
-| FR-AIS-211 | `export_presentation` MUST call `ExportOperations.ExecuteAsync` and MUST resolve secrets and outputs only through the host's `IExportSecretResolver` and `IExportOutputResolver`. | P0 | M3 | U |
+| FR-AIS-211 | `export_presentation` MUST call `IPresentationExporter.ExecuteAsync` (implemented by `ExportOperations.ExecuteAsync` of `PowerSharp.Conversion`) and MUST resolve secrets and outputs only through the host's `IExportSecretResolver` and `IExportOutputResolver`. | P0 | M3 | U |
+| FR-AIS-213 | `PowerSharp.Ai` MUST NOT reference `PowerSharp.Conversion`; the export tool MUST be registered only when `ToolsetOptions.Exporter` is set, and `PowerSharp.Mcp` and `PowerSharp.Agents` MUST set it to `ExportOperations.Default` (section 4.1, [27](27-pdf-export.md) FR-PDF-494). | P0 | M3 | A, U |
 | FR-AIS-212 | `PowerSharp.Ai` MUST implement `ICaptionGenerator` ([15](15-media-ole-ink-zoom.md)) on a host-supplied `Microsoft.Extensions.AI` speech-to-text client, producing caption cues with timings and the language tag, and MUST fail with a clear error when no client is configured. | P2 | M6 | U |
 | TR-AIS-005 | The scripted fake chat client MUST replay recorded responses by turn, assert on requests (messages, tools, response format), simulate function-call loops and failures, and come with a matching fake embedding generator. | P0 | M3 | U |
 | TR-AIS-006 | The MCP conformance suite MUST run on both transports and cover structured content, resource links, multi round-trip elicitation (accept, decline, cancel, and forged, replayed and expired `requestState`), subscriptions, progress, cancellation by notification and by closing the stream, the caching fields, the required HTTP headers, the absence of session IDs and the legacy `initialize` handshake; the Tasks and MCP Apps cases MUST be added with those features. | P0 | M3 | C |

@@ -26,10 +26,10 @@ Assemblies, lowest layer first. A module may reference only modules in lower lay
 
 | Layer | Assembly / package | Responsibility | References |
 |---|---|---|---|
-| L0 | `PowerSharp.Primitives` | Units, geometry math, color model and transforms, diagnostics and warning codes, limits, cancellation helpers, blob store, pooled buffers, invariant formatting, image header sniffing | BCL only |
+| L0 | `PowerSharp.Primitives` | Units, geometry math, color model and transforms, diagnostics and warning codes, limits, cancellation helpers, blob store, pooled buffers, invariant formatting, image header sniffing, font-source option records (`FontOptions` and its rules, so that `LoadOptions.Fonts` needs no Text reference) | BCL only |
 | L1 | `PowerSharp.Graphics` | Display list ([03](03-display-list.md)), path model, stroker, paints, glyph-run model, effect descriptors, display-list binary and debug serializers | Primitives |
 | L1 | `PowerSharp.Packaging` | ZIP/OPC packages, flat OPC, CFB (compound files), markup compatibility (MCE) processing, safe XML reader/writer factories | Primitives |
-| L2 | `PowerSharp.Text` | Font parsing and embedding formats, font sources, substitution and fallback, Unicode algorithms, OpenType shaping, paragraph layout | Primitives, Graphics |
+| L2 | `PowerSharp.Text` | Font parsing and embedding formats, font discovery and indexing, font providers (built from the `FontOptions` of Primitives), substitution and fallback resolution, Unicode algorithms, OpenType shaping, paragraph layout | Primitives, Graphics |
 | L2 | `PowerSharp.Imaging` | Raster codecs, EMF/WMF/EMF+ interpreters, SVG interpreter, image processing, basic ICC color management | Primitives, Graphics, Text |
 | L3 | `PowerSharp` | Document model, PPTX/PPT/ODP/flat-XML readers and writers, encryption, protection, signatures, VBA, chart workbook (SpreadsheetML subset and formula engine), editing operations, text search and extraction; agent interface core: element refs, `DeckView`/`TemplateView`, operations engine, history, structural lint, outline-to-deck builder, chunking, JSON schemas ([38](38-ai-agent-interface.md)) | Primitives, Packaging |
 | L4 | `PowerSharp.Rendering` | Scene construction (geometry, tables, charts, SmartArt, math, page layouts), managed rasterizer, raster outputs, animation timeline evaluation, thumbnails; layout lint, vision renders with marks, contact sheets, render diffs; the export types shared by every exporter (page selection, export options base, progress) | PowerSharp, Graphics, Text, Imaging |
@@ -42,15 +42,15 @@ Assemblies, lowest layer first. A module may reference only modules in lower lay
 | L5 | `PowerSharp.Import.Html` | HTML subset parser and HTML-to-text-frame conversion | PowerSharp |
 | L5 | `PowerSharp.Import.Markdown` | CommonMark/GFM parser and Markdown-to-deck conversion ([40](40-enhancements.md)) | PowerSharp |
 | L5 | `PowerSharp.Provenance` | C2PA manifest creation, signing, embedding and verification ([40](40-enhancements.md)) | PowerSharp, `System.Formats.Cbor` (pending D-016) |
-| L5 | `PowerSharp.Ai` | `AIFunction` tool set, model-powered features (generation, alt text, notes, translation, summary, review, Q&A, embeddings, caption generation), prompt safety ([39](39-ai-services-mcp.md)) | PowerSharp, Rendering, `Microsoft.Extensions.AI.Abstractions` |
+| L5 | `PowerSharp.Ai` | `AIFunction` tool set, model-powered features (generation, alt text, notes, translation, summary, review, Q&A, embeddings, caption generation), prompt safety, and the export contract (`IPresentationExporter` with its output and secret resolvers, which `PowerSharp.Conversion` implements; Ai never references Conversion) ([39](39-ai-services-mcp.md) §4.1, [27](27-pdf-export.md) §12.7) | PowerSharp, Rendering, `Microsoft.Extensions.AI.Abstractions` |
 | L5 | `PowerSharp.Ai.Tokenizers` | Exact model tokenizers for token budgets ([39](39-ai-services-mcp.md) S39.20) | Ai, `Microsoft.ML.Tokenizers` |
 | build | `PowerSharp.Generators` | Roslyn incremental source generator for typed templates; build-time only, `netstandard2.0` (ADR-0005) ([40](40-enhancements.md)) | Microsoft.CodeAnalysis (build-time) |
 | build | `PowerSharp.Migration.Analyzers` | Roslyn analyzers and code fixes (`PSMIG`) for code migrating from Aspose.Slides; build-time only, `netstandard2.0` ([37](37-compat-out-of-scope.md)) | Microsoft.CodeAnalysis (build-time) |
 | L6 | `PowerSharp.Conversion` | One-call conversion, merge, compress, iteration helpers, format-enum dispatch | All of the above |
-| L6 | `PowerSharp.Mcp` | MCP server library ([39](39-ai-services-mcp.md)) | Ai, Conversion |
+| L6 | `PowerSharp.Mcp` | MCP server library; wires `ExportOperations` of Conversion into the Ai tool set as `ToolsetOptions.Exporter` ([39](39-ai-services-mcp.md)) | Ai, Conversion |
 | L6 | `PowerSharp.Mcp.Tool` | `powersharp-mcp` dotnet tool and single-file NativeAOT binaries ([39](39-ai-services-mcp.md) S39.08) | Mcp |
 | L6 | `PowerSharp.Cli` | `powersharp` dotnet tool (convert, inspect, render, validate, describe, apply, lint) | Conversion |
-| L6 | `PowerSharp.Agents` | Agent host: workspaces, threads, runs, interactions (approvals, outline review, questions), shared state, change feed, canvas services, artifacts, stores, the deck agent loop and the A2UI surface generators ([41](41-agent-host-web-app.md)) | Ai, Conversion, `Microsoft.Extensions.AI.Abstractions` |
+| L6 | `PowerSharp.Agents` | Agent host: workspaces, threads, runs, interactions (approvals, outline review, questions), shared state, change feed, canvas services, artifacts, stores, the deck agent loop and the A2UI surface generators; wires `ExportOperations` into the Ai tool set like Mcp ([41](41-agent-host-web-app.md)) | Ai, Conversion, `Microsoft.Extensions.AI.Abstractions` |
 | L6 | `PowerSharp.Agents.AgUi` | AG-UI 1.0 server adapter ([41](41-agent-host-web-app.md)) | Agents, ASP.NET Core shared framework |
 | L6 | `PowerSharp.Agents.A2A` | A2A 1.0 server adapter ([41](41-agent-host-web-app.md)) | Agents, ASP.NET Core shared framework |
 | app | `PowerSharp.AgentServer` (`apps/agent-server`) | ASP.NET Core application that hosts the adapters, the MCP endpoint, a REST API and the web app's files; never packed ([41](41-agent-host-web-app.md)) | Agents, Agents.AgUi, Agents.A2A, Mcp, Conversion |
@@ -60,7 +60,7 @@ Assemblies, lowest layer first. A module may reference only modules in lower lay
 | opt | `PowerSharp.Extensions.Logging` | `IDiagnosticsSink` bridge to `Microsoft.Extensions.Logging` (pending D-007) | Primitives, `Microsoft.Extensions.Logging.Abstractions` |
 | test | `PowerSharp.TestUtilities`, `PowerSharp.Graphics.Testing`, `PowerSharp.Agent.TestKit`, `PowerSharp.Ai.TestKit` | Shared test helpers ([36](36-testing-conformance.md) S36.01), display-list test helpers (E03), operation, lint and equivalence kits for area AI surfaces (E38), scripted chat client (E39); under `tests/`, never packed | The assemblies they test |
 
-Namespace ↔ assembly: each assembly owns its namespace prefix (`PowerSharp.Graphics.*` lives only in `PowerSharp.Graphics`). The document core uses `PowerSharp`, `PowerSharp.Slides`, `PowerSharp.Shapes`, `PowerSharp.Text`… only where those names do not collide with assembly-owned prefixes. E01 fixes the final namespace table during API review.
+Namespace ↔ assembly: each assembly owns its namespace prefix (`PowerSharp.Graphics.*` lives only in `PowerSharp.Graphics`). The document core owns the root `PowerSharp` (model root, presentation, slides, layouts, masters) and a closed list of sub-namespaces such as `PowerSharp.Shapes`, `PowerSharp.Themes`, `PowerSharp.RichText` (the core text model; `PowerSharp.Text` belongs to the Text assembly) and `PowerSharp.Formats`, none of which collides with an assembly-owned prefix. There is no `PowerSharp.Slides` namespace. The namespace table, [docs/api/namespaces.md](../api/namespaces.md) (decision D-006), is authoritative; a chapter's code sketch that differs from it is wrong.
 
 ### 3.1 Why these boundaries
 
@@ -71,7 +71,7 @@ Namespace ↔ assembly: each assembly owns its namespace prefix (`PowerSharp.Gra
 
 ### 3.2 Layout services needed at save time
 
-Some saves need layout or rendering: autofit scale (`normAutofit@fontScale`), SmartArt drawing regeneration, chart image fallbacks for ODP, equation fallback pictures, slide thumbnails (`docProps/thumbnail`), font embedding with subsetting, and image processing on insert. The document core defines interfaces for these (`ITextFitService`, `ISmartArtLayoutService`, `IChartSnapshotService`, `IMathSnapshotService`, `IThumbnailService`, `IFontEmbeddingService`, `IImageProcessingService`) on `SaveOptions.Layout` (the `LayoutServices` record). `PowerSharp.Rendering` provides implementations (`RenderingLayoutServices.Default`). Without them, the core keeps the declared values and marks dependent caches stale, which PowerPoint recomputes on open (each chapter states what is written when a service is absent).
+Some saves need layout or rendering: autofit scale (`normAutofit@fontScale`), SmartArt drawing regeneration, chart image fallbacks for ODP, equation fallback pictures, slide thumbnails (`docProps/thumbnail`), font embedding with subsetting, and image processing on insert. The document core defines interfaces for these (`ITextFitService`, `ISmartArtLayoutService`, `IChartSnapshotService`, `IMathSnapshotService`, `IThumbnailService`, `IFontEmbeddingService`, `IImageProcessingService`) on `SaveOptions.Layout` (the `LayoutServices` record). Namespaces: the `LayoutServices` record and `ITextFitService`, `IFontEmbeddingService`, `IMathSnapshotService` and `IChartSnapshotService` are in `PowerSharp.Formats` (declared by the chapters that own the behaviour: 12, 19 and 17); `IThumbnailService` is in `PowerSharp.Formats.Pptx` ([21](21-pptx-io.md)), `ISmartArtLayoutService` in `PowerSharp.SmartArt` ([18](18-smartart.md)) and `IImageProcessingService` in `PowerSharp.Pictures` ([14](14-pictures-imaging.md)); all are in the core assembly. `PowerSharp.Rendering` provides implementations (`RenderingLayoutServices.Default`). Without them, the core keeps the declared values and marks dependent caches stale, which PowerPoint recomputes on open (each chapter states what is written when a service is absent).
 
 ## 4. Data flow
 
@@ -141,7 +141,7 @@ public static class Presentation          // conceptual: entry points on the mod
 // Importers likewise: PdfImporter.ImportPages(presentation, pdfStream, options).
 ```
 
-Internally every reader, writer and exporter implements a narrow interface (`IPresentationReader`, `IPresentationWriter`, `IPageExporter`) so tests and the conversion layer can drive them uniformly. These interfaces are public but marked advanced (`[EditorBrowsable(Advanced)]`).
+Internally every reader, writer and exporter implements a narrow interface (`IPresentationReader`, `IPresentationWriter`, `IPageExporter`) so tests and the conversion layer can drive them uniformly (`IPresentationReader` and `IPresentationWriter` are in `PowerSharp.Formats`, `IPageExporter` in `PowerSharp.Rendering.Export`). These interfaces are public but marked advanced (`[EditorBrowsable(Advanced)]`).
 
 ## 6. Document model design
 
@@ -196,7 +196,8 @@ Domain operations live on the owning node: `slides.InsertClone(index, slide)`, `
 ## 7. Options and services
 
 - Options are immutable `sealed record` types with `init` properties and validation in their constructors or `Validate()`. Derived options (`PdfExportOptions`) do not inherit from unrelated bases; shared settings are composed (`FontOptions Fonts`, `DiagnosticsOptions Diagnostics`).
-- Shared services passed through options: `IFontProvider` ([12](12-fonts-text-layout.md)), `IResourceResolver` for external links and resources ([05](05-diagnostics-limits-resources.md)), `IDiagnosticsSink`, `TimeProvider` (fields such as date/time, document timestamps), `IProgress<ProgressInfo>`, `CancellationToken`.
+- Font settings travel through options as the plain-data `FontOptions` of `PowerSharp.Primitives.Fonts` ([12](12-fonts-text-layout.md) §3.3); the `IFontProvider` built from them lives in `PowerSharp.Text` and is passed explicitly only to APIs of layers that reference it.
+- Shared services passed through options: `IFontProvider` where the options belong to a layer that references `PowerSharp.Text`, `IResourceResolver` for external links and resources ([05](05-diagnostics-limits-resources.md)), `IDiagnosticsSink`, `TimeProvider` (fields such as date/time, document timestamps), `IProgress<ProgressInfo>`, `CancellationToken`.
 - Library code reads the clock only through the `TimeProvider` in options (default `TimeProvider.System`). This replaces Aspose's `CurrentDateTime`. Saving never invents timestamps: core properties keep their loaded values unless `SaveOptions.UpdateModifiedTime` is set. Determinism (C8) holds for identical inputs including the `TimeProvider`; tests use a fixed one.
 - There is no global mutable configuration. `PowerSharpDefaults` exposes read-only defaults (for example the default font provider).
 
@@ -289,6 +290,7 @@ Recoverable problems are warnings, not exceptions. Readers repair what PowerPoin
 
 ## 14. Open questions
 
-1. Final namespace table for the document core (E01 API review). Tracked as D-006.
+1. Final namespace table for the document core (E01 API review). Resolved by D-006 (approved 2026-12-11): [docs/api/namespaces.md](../api/namespaces.md). Tracked as D-006.
 2. Whether `Microsoft.Extensions.Logging` bridging ships in 1.0 (E05). Tracked as D-007.
 3. Whether `PowerSharp.Text` and `PowerSharp.Imaging` are published as standalone packages for non-presentation users or kept internal-facing (E02). Tracked as D-008.
+4. Exact declaration of the `LayoutServices` record (section 3.2): the member and property names (`SaveOptions.Layout.Images` in chapter 14 and `SaveOptions.Layout.RecomputeAutofit` in chapter 12 are the only names the chapters use so far), and which of chapters 12, 14, 17, 18, 19 and 21 declares each service interface. Proposed: the record and the common options in chapter 07 next to `SaveOptions`, each interface in the chapter that owns its behaviour. Decides: E01.

@@ -125,7 +125,7 @@ public sealed record Blip(
     ImageReference? SvgImage,               // asvg:svgBlip
     ImageLayerInfo? ImageLayer,             // a14:imgProps (preserved, read-only)
     bool? UseLocalDpi);                     // a14:useLocalDpi
-public readonly record struct RelativeRect(Ratio Left, Ratio Top, Ratio Right, Ratio Bottom);
+// RelativeRect (CT_RelativeRect) is declared once, in PowerSharp.Primitives.Geometry (chapter 04, docs/api/namespaces.md C4); it is used here, not redeclared.
 public enum TileFlip { None, X, Y, XY }
 public enum RectAlignment { TopLeft, Top, TopRight, Left, Center, Right, BottomLeft, Bottom, BottomRight }
 public enum BlipCompression { None, Email, Screen, Print, HighQualityPrint }

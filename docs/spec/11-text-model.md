@@ -149,7 +149,7 @@ public sealed class TextField : InlineItem                                      
     public ParagraphProperties? ParagraphProperties { get; }  // a:fld/a:pPr (rare; preserved and exposed)
     public string Evaluate(FieldContext context);             // section 6.4
 }
-public sealed class MathItem : InlineItem { /* a14:m; content model in chapter 19 */ }
+// MathItem : InlineItem (a14:m) is declared once, in PowerSharp.Equations (chapter 19, docs/api/namespaces.md C5); InlineItem stays here in PowerSharp.RichText.
 public sealed class PreservedInline : InlineItem { /* unknown inline XML kept verbatim; AgentLength 1 (U+FFFC) */ }
 
 // ---- Properties ------------------------------------------------------------------------

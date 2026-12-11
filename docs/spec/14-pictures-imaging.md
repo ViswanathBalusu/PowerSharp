@@ -229,7 +229,7 @@ public interface IImageProcessingService
 ### 3.4 Primitives (`PowerSharp.Primitives`)
 
 ```csharp
-namespace PowerSharp.Imaging;   // types live in PowerSharp.Primitives so the core can use them
+namespace PowerSharp.Primitives.Imaging;   // types live in PowerSharp.Primitives so the core can use them; PowerSharp.Imaging has one owner, the Imaging assembly
 
 public enum ImageFormat { Unknown, Png, Jpeg, Gif, Bmp, Dib, Tiff, Icon, Cursor, Emf, Wmf, Svg, WebP, Avif, JpegXl, Heic, JpegXr, Pict }
 
@@ -837,7 +837,7 @@ public sealed record ImageLimits(                                  // views of t
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | IR-IMG-001 | The document-core types of section 3.3 MUST be sealed classes, records or record structs in the core assembly with no dependency on `PowerSharp.Imaging`, except `PictureFrame`, which is the `[ModelHierarchy]` base of the chapter 15 frames (FR-IMG-001). | P0 | M1 | A |
-| IR-IMG-002 | `ImageSniffer`, `ImageFormat`, `ImageInfo` and `ExifOrientation` MUST live in `PowerSharp.Primitives`. | P0 | M1 | A |
+| IR-IMG-002 | `ImageSniffer`, `ImageFormat`, `ImageInfo` and `ExifOrientation` MUST live in the `PowerSharp.Primitives` assembly, in the namespace `PowerSharp.Primitives.Imaging`. | P0 | M1 | A |
 | IR-IMG-003 | Codec, interpreter, processing and colour types of section 3.5 MUST live in `PowerSharp.Imaging` and depend only on Primitives, Graphics and Text. | P0 | M2 | A |
 | IR-IMG-004 | Binary inputs MUST accept `ReadOnlySpan<byte>` or `ReadOnlyMemory<byte>`, `Stream` and file paths (API7); no public API MAY use `System.Drawing` types. | P0 | M1 | A |
 | IR-IMG-005 | Option records MUST validate on construction: quality 1–100, PPI 36–1200, scales 0.25–8, limits positive. | P0 | M1 | U |

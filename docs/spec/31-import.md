@@ -80,6 +80,23 @@ Invariants:
 
 The PDF importer does not reference `PowerSharp.Rendering`. Picture strategies and raster fallbacks use the `IRasterIslandRenderer` passed in options; `PowerSharp.Conversion` supplies the managed renderer from [25](25-raster-backend.md) by default.
 
+### 3.3.1 Import reports (`PowerSharp.Formats`)
+
+`ImportReport` and `ImportedUnitReport` are returned by PDF import, HTML import and the workbook importer. The workbook importer is in the core, which cannot reference `PowerSharp.Import.Pdf`, so both records are declared in the core assembly, namespace `PowerSharp.Formats` (docs/api/namespaces.md C14, S13), and the importer assemblies reference them:
+
+```csharp
+namespace PowerSharp.Formats;                 // core assembly
+
+public sealed record ImportReport(
+    ImportSourceKind Source, IReadOnlyList<ImportedUnitReport> Units,     // one unit per page, range or chart
+    IReadOnlyList<FontSubstitution> FontSubstitutions,
+    IReadOnlyDictionary<string, int> DiagnosticCounts);                     // code -> count
+
+public sealed record ImportedUnitReport(
+    string Unit, ElementRef? Created, string? ModeUsed, string? FallbackReason,   // ModeUsed: the lower-case PdfImportMode token ("editable", "picture", "pictureWithText"); a core type cannot name PdfImportMode
+    int Shapes, int TextBoxes, int Pictures, int Tables, int UnmappedGlyphs, double? FidelityScore);
+```
+
 ### 3.4 PDF import API
 
 ```csharp
@@ -138,16 +155,7 @@ public sealed record PagePictureOptions(
     int Dpi = 150, PagePictureFormat Format = PagePictureFormat.Png, int JpegQuality = 85,
     long MaxPixels = 16_000_000);
 
-public sealed record PdfImportResult(IReadOnlyList<Slide> Slides, ImportReport Report);
-
-public sealed record ImportReport(
-    ImportSourceKind Source, IReadOnlyList<ImportedUnitReport> Units,     // one unit per page, range or chart
-    IReadOnlyList<FontSubstitution> FontSubstitutions,
-    IReadOnlyDictionary<string, int> DiagnosticCounts);                     // code -> count
-
-public sealed record ImportedUnitReport(
-    string Unit, ElementRef? Created, PdfImportMode? ModeUsed, string? FallbackReason,
-    int Shapes, int TextBoxes, int Pictures, int Tables, int UnmappedGlyphs, double? FidelityScore);
+public sealed record PdfImportResult(IReadOnlyList<Slide> Slides, ImportReport Report);   // ImportReport: PowerSharp.Formats, section 3.3.1
 
 public interface ITextRecognizer   // implemented by callers or by PowerSharp.Ai ([39])
 {
@@ -224,7 +232,8 @@ public sealed record HtmlSlidesImportResult(IReadOnlyList<Slide> Slides, ImportR
 ### 3.7 Workbook view and Excel import API
 
 ```csharp
-namespace PowerSharp.Spreadsheets;   // final namespace: open question 6
+namespace PowerSharp.Spreadsheet.Import;   // core assembly; the namespace is fixed by docs/api/namespaces.md (C6): PowerSharp.Spreadsheets is dropped, the chart workbook of chapter 16 is PowerSharp.Spreadsheet
+                                           // Worksheet and CellValue below share their names with chapter 16 types: open question 13 of section 13
 
 public sealed class Workbook : IDisposable
 {
@@ -1207,11 +1216,14 @@ PSL3810 ([38](38-ai-agent-interface.md)) covers missing alt text on imported pic
 3. Location of the JPEG 2000 and JBIG2 decoders: internal to `PowerSharp.Import.Pdf` or public codecs in `PowerSharp.Imaging`. Default: internal. Decided by E14 and E31.
 4. PowerPoint's fill rule for custom geometry with several subpaths. Default: always normalize (section 6.6.2), which is correct under either rule; E31 measures PowerPoint and LibreOffice renders to see whether normalization can be skipped.
 5. Default mode for scanned documents in `CreatePresentation`. Default: `Editable`, with `Auto` recommended in docs. Epic decides.
-6. Final namespace of the workbook types (`PowerSharp.Spreadsheets` proposed). Decided in E01 API review.
+6. Final namespace of the workbook types. Resolved by D-006 (docs/api/namespaces.md C6): `PowerSharp.Spreadsheet.Import`; `PowerSharp.Spreadsheets` is dropped.
 7. HTML tables in text-body import: tab-separated paragraphs (default) or a table shape created next to the text body. Epic decides.
 8. Default `PdfPermissionPolicy`. Default: `Honor`. Owner decides. Tracked as D-080.
 9. Legacy XLS (BIFF8) workbooks for Excel import. Default: not supported (P3). Owner decides. Tracked as D-081.
 10. Sharing encoding tables and filter code with the PDF writer of [27](27-pdf-export.md) through source-linked internal files under `src/Shared/Pdf/`. Default: share tables only. Decided by E27 and E31.
 11. External reference renderer for the PDF visual corpus. Default: chosen in E36 among tools available to CI. Owner approves. Tracked as D-123.
 12. CMYK conversion without an output intent: the formula of section 6.3, or a bundled CMYK profile with a redistributable license. Default: the formula. Owner decides. Tracked as D-082.
+13. `Worksheet` and `CellValue` of section 3.7 (`PowerSharp.Spreadsheet.Import`) have the same names as the chart-workbook types of [16](16-charts-model-data.md) (`PowerSharp.Spreadsheet`), which a consumer importing both namespaces would see as ambiguous. Options: rename the import view types (for example `WorkbookSheet` and `WorkbookValue`), or reuse the chapter 16 types and add the missing members there. Section 3.7 keeps the current names until this is decided. Decides: E31.
+14. `WorkbookChartInfo.AnchorBounds`, `WorkbookTableImportOptions.Bounds` and `WorkbookChartImportOptions.Bounds` use an undefined type `Rect`. Likely `Rect2D` of `PowerSharp.Primitives.Geometry` ([04](04-core-primitives.md)); confirm, or define a worksheet-anchor type in cells. Decides: E31.
+15. `ImportReport` uses `ImportSourceKind` and `FontSubstitution`, which no chapter declares, and `PdfImportOptions.Pages` uses a one-based `PageSelection` that differs from the `PageSelection` of [24](24-scene-construction.md) (zero-based, `PowerSharp.Rendering`), a package `PowerSharp.Import.Pdf` does not reference. Declare `ImportSourceKind` and `FontSubstitution` next to `ImportReport` in `PowerSharp.Formats`, and rename the PDF type (for example `PdfPageSelection`) in `PowerSharp.Import.Pdf`. Decides: E31.
 

@@ -73,7 +73,43 @@ The newest published edition is normative ([ADR-0008](adr/0008-latest-standards-
 5. Text output is resolution-independent: no hinting and no pixel snapping, so raster, PDF, XPS and SVG outputs place glyphs identically.
 6. Rendering and measurement use the same engine (FR-AIX-051).
 
-### 3.3 Fonts (`PowerSharp.Text.Fonts`)
+### 3.3 Fonts (`PowerSharp.Primitives.Fonts` and `PowerSharp.Text.Fonts`)
+
+The font-source contracts that the document core's options carry (`LoadOptions.Fonts`, `SaveOptions`, `CreateOptions`; chapter 07) are plain data and live in the L0 assembly `PowerSharp.Primitives`, namespace `PowerSharp.Primitives.Fonts`, so the core references only Primitives and Packaging (01 §3). They are `FontOptions`, `FontSources`, `FontSubstitutionRule`, `FontFallbackRule` and `FontSubstitutionCondition`. Everything that parses, indexes or resolves fonts (`FontFace`, `IFontProvider`, `FontProvider`) stays in `PowerSharp.Text.Fonts`; `FontProvider.Create` consumes a `FontOptions`.
+
+```csharp
+namespace PowerSharp.Primitives.Fonts;        // assembly PowerSharp.Primitives (L0); no parsing, no file access
+
+public sealed record FontSources
+{
+    public IReadOnlyList<string> Folders { get; init; } = [];             // scanned recursively
+    public IReadOnlyList<string> Files { get; init; } = [];
+    public IReadOnlyList<ReadOnlyMemory<byte>> MemoryFonts { get; init; } = [];
+    public bool IncludeSystemFonts { get; init; } = true;
+    public bool IncludeDocumentFonts { get; init; } = true;               // p:embeddedFontLst of the presentation
+    public bool PreferInstalledOverDocument { get; init; }
+    public string? IndexCacheDirectory { get; init; }                     // Enhancement: persistent index (FR-LYT-045)
+}
+
+public sealed record FontOptions
+{
+    public static FontOptions Default { get; }
+    public FontSources Sources { get; init; } = new();
+    public IReadOnlyList<FontSubstitutionRule> SubstitutionRules { get; init; } = [];
+    public IReadOnlyList<FontFallbackRule> FallbackRules { get; init; } = [];
+    public bool UseBuiltInSubstitutions { get; init; } = true;            // section 6.6
+    public bool UseBuiltInFallbacks { get; init; } = true;                // section 6.7
+    public string DefaultRegularFont { get; init; } = "Calibri";          // Latin and complex-script slots
+    public string DefaultEastAsianFont { get; init; } = "Yu Gothic";
+    public string DefaultSymbolFont { get; init; } = "Segoe UI Symbol";
+    public string DefaultHanScript { get; init; } = "Hans";               // section 6.4.3
+    public IReadOnlyList<string> MathFallbackFonts { get; init; } = [];   // [19]; empty = built-in list
+}
+public enum FontSubstitutionCondition { WhenMissing, Always }
+public sealed record FontSubstitutionRule(string SourceFamily, string TargetFamily,
+    FontSubstitutionCondition Condition = FontSubstitutionCondition.WhenMissing);
+public sealed record FontFallbackRule(int FirstCodePoint, int LastCodePoint, IReadOnlyList<string> Families);
+```
 
 ```csharp
 namespace PowerSharp.Text.Fonts;
@@ -121,7 +157,6 @@ public sealed class FontFace : IFontFaceRef                    // IFontFaceRef o
 public enum FontEmbeddingScope { UsedCharacters, AllCharacters }             // p:presentation@saveSubsetFonts
 public sealed record FontLoadOptions(FontTolerance Tolerance = FontTolerance.Tolerant,   // Strict, Tolerant, Embedded
     FontMetricOverrides? Metrics = null, int? FaceIndex = null);                            // Metrics: advances by glyph ID, ascent, descent, family name
-public enum FontSubstitutionCondition { WhenMissing, Always }
 
 public interface IFontProvider                                // thread-safe; the only interface callers implement
 {
@@ -131,37 +166,9 @@ public interface IFontProvider                                // thread-safe; th
     IReadOnlyList<FontFamilyInfo> GetFamilies();
 }
 
-public sealed record FontSources
-{
-    public IReadOnlyList<string> Folders { get; init; } = [];             // scanned recursively
-    public IReadOnlyList<string> Files { get; init; } = [];
-    public IReadOnlyList<ReadOnlyMemory<byte>> MemoryFonts { get; init; } = [];
-    public bool IncludeSystemFonts { get; init; } = true;
-    public bool IncludeDocumentFonts { get; init; } = true;               // p:embeddedFontLst of the presentation
-    public bool PreferInstalledOverDocument { get; init; }
-    public string? IndexCacheDirectory { get; init; }                     // Enhancement: persistent index (FR-LYT-045)
-}
-
-public sealed record FontOptions
-{
-    public FontSources Sources { get; init; } = new();
-    public IReadOnlyList<FontSubstitutionRule> SubstitutionRules { get; init; } = [];
-    public IReadOnlyList<FontFallbackRule> FallbackRules { get; init; } = [];
-    public bool UseBuiltInSubstitutions { get; init; } = true;            // section 6.6
-    public bool UseBuiltInFallbacks { get; init; } = true;                // section 6.7
-    public string DefaultRegularFont { get; init; } = "Calibri";          // Latin and complex-script slots
-    public string DefaultEastAsianFont { get; init; } = "Yu Gothic";
-    public string DefaultSymbolFont { get; init; } = "Segoe UI Symbol";
-    public string DefaultHanScript { get; init; } = "Hans";               // section 6.4.3
-    public IReadOnlyList<string> MathFallbackFonts { get; init; } = [];   // [19]; empty = built-in list
-}
-public sealed record FontSubstitutionRule(string SourceFamily, string TargetFamily,
-    FontSubstitutionCondition Condition = FontSubstitutionCondition.WhenMissing);
-public sealed record FontFallbackRule(int FirstCodePoint, int LastCodePoint, IReadOnlyList<string> Families);
-
 public sealed class FontProvider : IFontProvider, IDisposable
 {
-    public static FontProvider Create(FontOptions? options = null);
+    public static FontProvider Create(FontOptions? options = null);   // FontOptions: PowerSharp.Primitives.Fonts (see below)
     public static IReadOnlyList<string> GetDefaultSystemFolders();         // per OS, section 6.2
     public FontProvider WithDocumentFonts(IReadOnlyList<FontFace> faces);  // overlay; the base is not changed
     public void ClearCaches();
@@ -577,7 +584,7 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | FR-LYT-398 | `GetFontBytes(typeface, style)` MUST return the standalone font that layout would use (embedded or installed), or empty when none resolves. | P1 | M3 | U |
 | FR-LYT-399 | `FontEmbeddingPermissions` MUST be obtainable from font data without loading a presentation. | P0 | M3 | U |
 | FR-LYT-400 | `CompressEmbeddedFonts` MUST re-subset every embedded font to the characters the deck uses, keeping fonts whose original data is unavailable. | P1 | M3 | U |
-| FR-LYT-401 | `FontOptions` and `FontSources` MUST be immutable sealed records validated on construction, and providers MUST be passed through `LoadOptions.Fonts`, render options and export options, never through global mutable state. | P0 | M2 | U |
+| FR-LYT-401 | `FontOptions` and `FontSources` MUST be immutable sealed records validated on construction, and font settings MUST be passed as a `FontOptions` through `LoadOptions.Fonts`, render options and export options (the `IFontProvider` is created from them by `FontProvider.Create` or supplied explicitly where an API takes one), never through global mutable state. | P0 | M2 | U |
 
 ### 4.16 Caches
 
@@ -597,6 +604,7 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | IR-LYT-002 | Public font, shaping and layout types MUST follow API1–API12; `IFontProvider` is the only interface intended for caller implementation. | P0 | M2 | A |
 | IR-LYT-003 | Layout-dependent text APIs on document-core types MUST be extension members in `PowerSharp.Rendering` (IR-TXT-003). | P0 | M2 | A |
 | IR-LYT-004 | Low-level shaping and table APIs MUST carry `[EditorBrowsable(EditorBrowsableState.Advanced)]`. | P1 | M2 | A |
+| IR-LYT-005 | `FontOptions`, `FontSources`, `FontSubstitutionRule`, `FontFallbackRule` and `FontSubstitutionCondition` MUST be declared in the `PowerSharp.Primitives` assembly, namespace `PowerSharp.Primitives.Fonts`, and MUST NOT depend on any type of `PowerSharp.Text`, so that `LoadOptions`, `SaveOptions` and `CreateOptions` in the document core can carry them without referencing `PowerSharp.Text`. | P0 | M1 | A |
 
 ## 5. Serialization mapping
 
@@ -1299,4 +1307,5 @@ Operation error codes:
 10. Default of `FontOptions.DefaultHanScript` (`Hans`) versus a caller-supplied UI language. Decides: API review.
 11. Whether `LayoutCompatibility.Typographic` and `LineBreakingMode.Optimal` ship in 1.0 or stay `[Experimental]`. Decides: API review.
 12. TrueType hinting, AAT `morx`/`kerx`, Graphite and Type 1 support stay out of 1.0 (P3). Decides: owner. Tracked as D-033.
+13. `FontSubstitutionInfo` (section 3.3, `PowerSharp.Text.Fonts`) carries `IReadOnlyList<ElementRef> Where`, and `ElementRef` lives in the document core (`PowerSharp.AgentInterface`), which `PowerSharp.Text` must not reference (IR-LYT-001). Proposed: move `FontSubstitutionInfo` to `PowerSharp.Rendering.Text`, the namespace of `GetSubstitutions` that returns it, and update docs/api/namespaces.md. Decides: E12.
 

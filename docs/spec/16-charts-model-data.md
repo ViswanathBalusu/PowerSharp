@@ -1041,6 +1041,7 @@ public static class BuiltInNumberFormats { public static string? GetCode(int id,
 `ChartType` lists the 81 presets of section 6.4, `Combination` (series of mixed types; with the presets these are the 82 inventoried values) and `Unknown` (a group configuration that matches no preset). PowerSharp names use `PercentStacked`, not the inventoried `PercentsStacked` spelling. `ChartTypes.GetTraits` returns a `ChartTypeTraits` record for each value and allocates nothing.
 
 ```csharp
+namespace PowerSharp.Charts;
 public static class ChartTypes
 {
     public static ChartTypeTraits GetTraits(ChartType type);
@@ -1058,6 +1059,7 @@ public enum ChartFamily { Column, Bar, Line, Pie, Doughnut, Area, Scatter, Stock
 ### 3.19 Exceptions and options
 
 ```csharp
+namespace PowerSharp.Charts;
 public class ChartException : PowerSharpException { }
 public sealed class ChartCombinationException : ChartException
 {
@@ -1086,6 +1088,7 @@ public sealed record ChartWorkbookOptions                // LoadOptions.Charts a
     public int MaxEvaluationDepth { get; init; } = 256;
 }
 
+namespace PowerSharp.Charts;                           // back in the chart namespace: ChartSaveOptions uses chart types, so it is not in PowerSharp.Spreadsheet (IR-CHM-003)
 public sealed record ChartSaveOptions                   // SaveOptions.Charts
 {
     public ExtendedChartFallback ExtendedFallback { get; init; } = ExtendedChartFallback.SnapshotWhenChanged;   // Keep, SnapshotWhenChanged, Snapshot, Placeholder
@@ -1109,6 +1112,8 @@ These go beyond the inventoried surface.
 - **Chart specification.** `ChartSpec` is a record mirroring the `addChart` operation schema (§12.3). `Chart.ToSpec()` exports a chart's data and main options, and `ChartSpec.Apply(chart)` or `slide.Shapes.AddChart(spec)` creates or updates one. A chart can therefore round-trip through JSON for agents.
 
 ```csharp
+namespace PowerSharp.Charts;                           // ChartSummary and ChartRecommender use chart types; they are not in PowerSharp.Spreadsheet (IR-CHM-003)
+
 public sealed record ChartSummary(
     string TypePhrase, string? Title, IReadOnlyList<AxisSummary> Axes, IReadOnlyList<SeriesSummary> Series,
     ChartSummaryTable Table, string AltText, bool Truncated);
@@ -4468,3 +4473,4 @@ Every threshold is configurable through `LintOptions` ([38] §7). Findings carry
 13. **General format thresholds.** The exact significant digits and exponent switch of the chart "General" rule. Calibrated by E16 and E17.
 14. **Grammar extension.** The ref steps of §12.2 (`axis:secondaryCategory`, `legendEntry:`, `trendline:`, `errorBars:`, `plotArea`, `dataTable`, `floor`, `backWall`, `sideWall`, `upBars`, `downBars`, `workbook`, `sheet:`, worksheet `cell:`) need to be added to the [38] grammar. Resolved (lead, 2026-11-07): all of them are in [38](38-ai-agent-interface.md) §4.1 (FR-AIX-210).
 15. **Summary languages.** Which alt-text template languages beyond English ship in 1.0? Owner decides. Tracked as D-102.
+16. **`NumberFormatter.Format(ChartValue …)` and the layering of `PowerSharp.Spreadsheet`.** `ChartValue` is a chart type (`PowerSharp.Charts`), but IR-CHM-003 says the workbook and formula engine in `PowerSharp.Spreadsheet` must not depend on `PowerSharp.Charts`. Proposed: move the `ChartValue` overload to an extension member in `PowerSharp.Charts` that calls the `double` overload. Decides: E16.

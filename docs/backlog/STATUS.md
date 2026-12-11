@@ -4,8 +4,8 @@
 | Epic | Title | Stories | Tasks | Done | In progress | Blocked | Est. (task-days) |
 |---|---|---|---|---|---|---|---|
 | [E00](E00-program-setup.md) | Program setup and governance | 5 | 12 | 9 | 0 | 0 | 13 |
-| [E01](E01-architecture-skeleton.md) | Architecture skeleton and API conventions | 9 | 30 | 3 | 0 | 0 | 39.5 |
-| [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 11 | 74 | 8 | 7 | 0 | 97 |
+| [E01](E01-architecture-skeleton.md) | Architecture skeleton and API conventions | 9 | 30 | 3 | 1 | 0 | 39.5 |
+| [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 11 | 74 | 14 | 1 | 0 | 97 |
 | [E03](E03-display-list.md) | Display list and rendering contract | 15 | 92 | 0 | 0 | 0 | 134.3 |
 | [E04](E04-core-primitives.md) | Core primitives | 15 | 75 | 0 | 0 | 0 | 109.3 |
 | [E05](E05-diagnostics-limits-resources.md) | Diagnostics, limits, cancellation, resource loading | 15 | 69 | 0 | 0 | 0 | 98.5 |
@@ -15,7 +15,7 @@
 | [E09](E09-shapes-geometry.md) | Shapes and geometry | 27 | 152 | 0 | 0 | 0 | 177.8 |
 | [E10](E10-fill-line-effects-3d.md) | Fill, line, effects and 3D | 25 | 136 | 0 | 0 | 0 | 160 |
 | [E11](E11-text-model.md) | Text model | 28 | 132 | 0 | 0 | 0 | 182.5 |
-| [E12](E12-fonts-text-layout.md) | Fonts and text layout engine | 28 | 156 | 0 | 0 | 0 | 297 |
+| [E12](E12-fonts-text-layout.md) | Fonts and text layout engine | 28 | 156 | 0 | 1 | 0 | 297 |
 | [E13](E13-tables.md) | Tables | 18 | 91 | 0 | 0 | 0 | 102.5 |
 | [E14](E14-pictures-imaging.md) | Pictures and imaging | 30 | 162 | 0 | 0 | 0 | 277.5 |
 | [E15](E15-media-ole-ink-zoom.md) | Media, OLE, ActiveX, ink and zoom | 24 | 119 | 0 | 0 | 0 | 142.5 |
@@ -36,27 +36,19 @@
 | [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 97 | 0 | 0 | 0 | 140 |
 | [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 201 | 0 | 0 | 0 | 329.3 |
 | [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 17 | 82 | 0 | 0 | 0 | 100 |
-| [E33](E33-vba.md) | VBA projects | 11 | 34 | 0 | 2 | 0 | 48.8 |
+| [E33](E33-vba.md) | VBA projects | 11 | 34 | 2 | 1 | 0 | 48.8 |
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 67 | 0 | 0 | 0 | 82.3 |
 | [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 100 | 0 | 0 | 0 | 129.3 |
-| [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 115 | 1 | 0 | 0 | 177 |
+| [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 115 | 1 | 6 | 0 | 177 |
 | [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 5 | 0 | 0 | 51.5 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 15 | 92 | 0 | 0 | 0 | 137.3 |
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 113 | 0 | 0 | 0 | 146.5 |
-| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 216 | 0 | 3 | 0 | 324 |
+| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 216 | 1 | 3 | 0 | 324 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 145 | 0 | 0 | 0 | 247 |
-| **Total** | | 915 | 4765 | 26 | 12 | 0 | 6993 |
+| **Total** | | 915 | 4765 | 35 | 13 | 0 | 6993 |
 
-Requirements defined in the spec: 8857.
+Requirements defined in the spec: 8860.
 
 ## Next ready tasks
 
-- T01.01.03 (M0, P0, S) — Test project skeletons
-- T36.01.02 (M0, P0, S) — Test clock
-- T36.01.03 (M0, P0, S) — Stream doubles
-- T36.01.04 (M0, P0, S) — Testing platform extensions and run configuration
-- T36.02.01 (M0, P0, S) — Manifest schema and validation
-- T36.21.01 (M0, P0, M) — ZIP builder
-- T36.21.03 (M0, P0, M) — CFB builder
-- T12.07.01 (M1, P0, M) — UnicodeGen input pipeline
 - T37.05.05 (M7, P1, XS) — CI wiring
