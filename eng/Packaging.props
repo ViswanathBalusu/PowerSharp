@@ -6,13 +6,18 @@
     checks that every required property is set before the nuspec is generated.
 
     Each project sets its own Description and PackageTags; README.md sits next to its project file.
+
+    The second half of the file holds the SourceLink, symbol package and deterministic-contents settings
+    (FR-PLT-043, T02.06.02) and the package validation settings (FR-PLT-041, T02.06.05).
   -->
+
+  <Import Project="$(MSBuildThisFileDirectory)ReleaseBaseline.props" />
 
   <PropertyGroup>
     <!--
       TODO(owner): PLACEHOLDER. The repository has no remote yet. Replace this default with the real repository
       URL, or pass -p:PowerSharpRepositoryUrl=... (or set an environment variable of that name) in the release
-      workflow. It feeds RepositoryUrl, PackageProjectUrl and, later, SourceLink (T02.06.02).
+      workflow. It feeds RepositoryUrl and PackageProjectUrl; SourceLink reads the URL of the git remote.
     -->
     <PowerSharpRepositoryUrl Condition="'$(PowerSharpRepositoryUrl)' == ''">https://github.com/REPLACE-WITH-OWNER/PowerSharp</PowerSharpRepositoryUrl>
   </PropertyGroup>
@@ -27,5 +32,56 @@
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <PackageIcon>package-icon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <!--
+    SourceLink, symbols and reproducible contents (FR-PLT-043, T02.06.02).
+
+    SourceLink is the one built into the .NET SDK (spec 02 section 2.2 allows "the host's SourceLink"): the SDK imports
+    Microsoft.Build.Tasks.Git and the SourceLink providers for GitHub, GitLab, Azure Repos and Bitbucket in every
+    project, so no PackageReference to Microsoft.SourceLink.GitHub is added. A reference would put one more package
+    into every lock file and, through SuppressImplicitGitSourceLink, would switch the other providers off. The
+    PackageVersion entry in Directory.Packages.props stays, as the pinned fallback should the SDK drop the built-in.
+
+    PublishRepositoryUrl writes the repository URL, EmbedUntrackedSources embeds the files that git does not track
+    (generated sources) and DebugType=portable with a snupkg gives debuggers the symbols. The commit hash that
+    SourceLink puts into InformationalVersion and into the PDB comes from git, so a pack of the same commit is
+    identical. ContinuousIntegrationBuild (Directory.Build.props, CI only) maps the build folder to a fixed prefix,
+    which makes the assemblies identical across machines; Deterministic is already on for every project.
+    NuGet writes the same entry contents on every run; only the zip time stamps and the generated relationship ID of
+    the OPC core properties vary, which is why powersharp-eng compare-packages (T02.06.02) compares entry names and
+    per-entry SHA-256 and not the bytes of the zip.
+  -->
+  <PropertyGroup>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <!--
+    An analyzer package has no lib/ assets (IncludeBuildOutput=false, FR-PLT-046), and NuGet builds the snupkg from the
+    build output only, so a snupkg of it would be empty and the pack fails with NU5017. The debug information is embedded
+    into the analyzer assembly instead, which keeps the compiler host debuggable. The package verifier (T02.06.06)
+    requires a snupkg for libraries only. Meta-packages (PowerSharp.All) switch IncludeSymbols off in their project file.
+  -->
+  <PropertyGroup Condition="'$(PowerSharpProjectKind)' == 'analyzer'">
+    <IncludeSymbols>false</IncludeSymbols>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <!--
+    Package validation (FR-PLT-041, T02.06.05). Library packages are validated; PackageValidationBaselineVersion is the
+    previous public release of eng/ReleaseBaseline.props. It is empty until 1.0, and package validation then runs
+    without a baseline (the checks of the package itself). A suppression file needs an API-review approval, which
+    eng/Packaging.targets checks (PSPACK003); see docs/api/compatibility.md.
+  -->
+  <PropertyGroup Condition="'$(PowerSharpProjectKind)' == 'library'">
+    <EnablePackageValidation>true</EnablePackageValidation>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(PowerSharpReleaseBaselineVersion)' != ''">
+    <PackageValidationBaselineVersion>$(PowerSharpReleaseBaselineVersion)</PackageValidationBaselineVersion>
   </PropertyGroup>
 </Project>

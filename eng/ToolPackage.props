@@ -1,0 +1,23 @@
+<Project>
+  <!--
+    Shared settings of the .NET tool packages (spec 02 section 7, FR-PLT-046, T02.06.03). A tool project imports this file
+    from its project file and sets its own ToolCommandName:
+
+      <Import Project="$(PowerSharpEngDir)ToolPackage.props" />
+      <PropertyGroup><ToolCommandName>powersharp</ToolCommandName></PropertyGroup>
+
+    PowerSharp.Cli imports it with ToolCommandName=powersharp and PowerSharp.Mcp.Tool (the package of the powersharp-mcp
+    command, spec 02 open question 5) with ToolCommandName=powersharp-mcp. eng/Packaging.targets fails the pack with
+    PSPACK004 when a tool package has no command name.
+
+    The package is a framework-dependent tool for every platform (tools/net10.0/any/): the tool runs on the newest runtime
+    that is installed, even when it is a later major version than net10.0, which is what RollForward=Major allows. The tool
+    README is the README.md next to the project file, which eng/Packaging.targets packs at the package root and nuget.org
+    shows on the package page (PackageReadmeFile comes from eng/Packaging.props).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PackAsTool>true</PackAsTool>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+</Project>

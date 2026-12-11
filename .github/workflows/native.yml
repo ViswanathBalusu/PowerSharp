@@ -1,0 +1,214 @@
+# The `native` workflow (T02.07.02, T02.07.03, spec 02 section 8, FR-PLT-030..033, FR-PLT-036, FR-PLT-037).
+#
+# Scope of this version: the Cargo workspace under /native builds, is formatted, passes clippy and its tests on one
+# runner per host RID, builds twice from different checkout paths with bit-identical output, and passes the licence,
+# advisory and notices checks. The cross-compile matrix (T02.07.04), mobile and WebAssembly builds (T02.07.05), the
+# package assets (T02.07.06), sanitizers, ABI conformance and symbol files (T02.07.07) and the parity job (T02.07.08)
+# extend this file.
+#
+# Rules for this file (the same as for ci.yml; `powersharp-eng lint-workflows .github/workflows` enforces them):
+#   - Read-only repository access at the top of the file.
+#   - Every third-party action is pinned to a full commit SHA with the release in a comment. The pins are the ones of
+#     ci.yml; change them together.
+#   - No secrets, and no privileged pull request trigger.
+#
+# Toolchain: native/rust-toolchain.toml pins the exact version and lists every target of the RID table. Rustup would
+# install all of them on the first cargo call (several GB), so each job installs only the pinned version for the host
+# and selects it with RUSTUP_TOOLCHAIN, which overrides the file. The version is read from the file, so there is one
+# place to change it.
+#
+# The reproducibility job runs `powersharp-eng native-double-build`: it copies native/ to two folders at different
+# paths, runs the same `cargo build --release --locked` with path remapping and SOURCE_DATE_EPOCH in each, and compares
+# the native asset byte for byte (FR-PLT-033). The settings are in native/.cargo/config.toml and
+# tools/PowerSharp.Eng/Native/NativeBuild.cs.
+name: native
+
+on:
+  pull_request:
+    paths:
+      - "native/**"
+      - ".github/workflows/native.yml"
+      - "tools/PowerSharp.Eng/Native/**"
+      - "tools/PowerSharp.Eng/Commands/Native*.cs"
+  push:
+    branches: [main]
+    paths:
+      - "native/**"
+      - ".github/workflows/native.yml"
+      - "tools/PowerSharp.Eng/Native/**"
+      - "tools/PowerSharp.Eng/Commands/Native*.cs"
+  # Nightly, so that a new RustSec advisory or a runner image change shows up without a change under /native.
+  schedule:
+    - cron: "45 2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: always
+  CARGO_NET_RETRY: "5"
+  RUST_BACKTRACE: "1"
+  CI: "true"
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+  # Versions of the supply-chain tools, installed with `cargo install --locked`. Change a version in a reviewed pull
+  # request; the cache key below contains both, so a change installs the new one.
+  CARGO_DENY_VERSION: "0.18.5"
+  CARGO_ABOUT_VERSION: "0.8.2"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Format, clippy with the lint set of native/Cargo.toml and native/clippy.toml, and the tests of every crate. One
+  # runner per host RID of the reproducibility check, so the code is checked on all three operating systems and both
+  # architectures that the first native assets ship for.
+  checks:
+    name: checks (${{ matrix.rid }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            os: ubuntu-latest
+          # The arm64 runner label is available to public repositories; a private repository needs a larger runner.
+          - rid: linux-arm64
+            os: ubuntu-24.04-arm
+          - rid: win-x64
+            os: windows-latest
+          - rid: osx-arm64
+            os: macos-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal --component rustfmt --component clippy --no-self-update
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+      - name: Show the toolchain
+        run: |
+          rustc -vV
+          cargo --version
+      - name: Format
+        working-directory: native
+        run: cargo fmt --all --check
+      - name: Clippy
+        working-directory: native
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Test
+        working-directory: native
+        run: cargo test --workspace --locked
+      - name: Build the release library
+        working-directory: native
+        run: cargo build --release --locked --package powersharp-render
+
+  # FR-PLT-033: each host RID is built twice from different checkout paths and the SHA-256 of the native assets is
+  # compared. The tool prints the hashes, writes them next to the asset and exits 1 when the builds differ.
+  reproducibility:
+    name: reproducibility (${{ matrix.rid }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            os: ubuntu-latest
+          - rid: linux-arm64
+            os: ubuntu-24.04-arm
+          - rid: win-x64
+            os: windows-latest
+          - rid: osx-arm64
+            os: macos-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        # global.json pins the SDK (11, D-112); the tool targets net10.0, so the 10 runtime is needed to run it.
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal --no-self-update
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+      - name: Build twice and compare
+        run: dotnet run --project tools/PowerSharp.Eng/PowerSharp.Eng.csproj --configuration Release -- native-double-build --rid "${{ matrix.rid }}" --out artifacts/native
+      - name: Upload the native asset and its hash
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-${{ matrix.rid }}
+          path: artifacts/native
+          if-no-files-found: warn
+          retention-days: 14
+
+  # FR-PLT-031, FR-PLT-036, FR-PLT-037: cargo-deny (licences, RustSec advisories, sources, bans) and cargo-about (the
+  # notices file must equal what the locked graph generates).
+  supply-chain:
+    name: supply chain
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal --no-self-update
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+      - name: Restore the installed cargo tools
+        id: tools-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/bin/cargo-deny
+            ~/.cargo/bin/cargo-about
+          key: cargo-tools-${{ runner.os }}-${{ runner.arch }}-deny-${{ env.CARGO_DENY_VERSION }}-about-${{ env.CARGO_ABOUT_VERSION }}
+      - name: Install cargo-deny and cargo-about
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        run: |
+          cargo install cargo-deny --version "$CARGO_DENY_VERSION" --locked
+          cargo install cargo-about --version "$CARGO_ABOUT_VERSION" --locked
+      - name: cargo deny check
+        working-directory: native
+        run: cargo deny --locked check --config deny.toml
+      - name: cargo about generate
+        working-directory: native
+        run: cargo about generate --workspace --locked --fail --config about.toml --output-file THIRD-PARTY-NOTICES.txt about.hbs
+      - name: Fail when the committed notices are stale
+        run: |
+          if ! git diff --exit-code -- native/THIRD-PARTY-NOTICES.txt; then
+            echo "::error file=native/THIRD-PARTY-NOTICES.txt::The notices file is stale. Run 'cargo about generate --workspace --locked --fail --config about.toml --output-file THIRD-PARTY-NOTICES.txt about.hbs' in native/ and commit the result."
+            exit 1
+          fi

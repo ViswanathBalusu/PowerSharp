@@ -9,43 +9,98 @@ code. Specs: [02 platform, build, packaging](../docs/spec/02-platform-build-pack
 
 | Path | What |
 |---|---|
-| `Cargo.toml` | Workspace root: `members = ["crates/*"]`, resolver 3, edition 2024, shared lints and the release profile |
+| `Cargo.toml` | Workspace root: members `crates/*` and `xtask`, `fuzz` excluded, resolver 3, edition 2024, shared lints, the release profile |
 | `rust-toolchain.toml` | Exact stable toolchain, components and targets |
-| `.cargo/config.toml` | Cargo settings shared by every build |
+| `.cargo/config.toml` | Cargo settings shared by every build: static C runtime and `/Brepro` on Windows MSVC, `--build-id=sha1` on Linux and Android |
+| `clippy.toml`, `xtask/clippy.toml` | Disallowed methods and types of the core crates (file system, network, processes, environment, clock, platform libm); the xtask file lifts them for the build tool |
 | `Cargo.lock` | Committed; every build and test uses `--locked` |
-| `crates/powersharp-render` | `cdylib` + `staticlib`, the C ABI facade |
+| `deny.toml`, `about.toml`, `about.hbs`, `THIRD-PARTY-NOTICES.txt` | cargo-deny policy; cargo-about configuration, template and the generated notices |
+| `DEPENDENCIES.md` | The zero-runtime-dependency policy and the list of build-, test- and fuzz-only crates |
+| `crates/powersharp-render` | `cdylib` + `staticlib`, the C ABI facade; the only crate that builds a library for the host |
+| `crates/ps-simd`, `crates/ps-geom` | Bottom of the crate graph: no workspace dependencies |
+| `crates/ps-dl`, `crates/ps-raster`, `crates/ps-image` | Display-list decoder, coverage and compositing, image sampling; depend on the bottom two |
+| `crates/ps-paint`, `crates/ps-compose` | Paints; layers, blend modes and effects |
+| `crates/ps-abi-tests` | Test-only: C ABI conformance (T26.01.05) |
+| `xtask` | Build tool (placeholder until T26.01.06) |
+| `fuzz` | `ps-fuzz`, a separate cargo-fuzz workspace (skeleton until S26.14) |
 | `target/` | Build output, git-ignored |
 
-## Build contract (FR-PLT-032)
+Crate graph (an arrow is "depends on"; acyclic, and `tests/PowerSharp.Eng.Tests/Native` checks the layers):
+`ps-dl` -> `ps-geom`; `ps-raster` -> `ps-geom`, `ps-simd`; `ps-image` -> `ps-simd`; `ps-paint` -> `ps-geom`, `ps-image`,
+`ps-raster`; `ps-compose` -> `ps-geom`, `ps-image`, `ps-paint`, `ps-raster`, `ps-simd`; `powersharp-render` -> `ps-dl`,
+`ps-compose`.
+
+## Build contract (FR-PLT-032, FR-NAT-001, FR-NAT-002, FR-NAT-004, FR-NAT-005)
 
 - The toolchain is pinned to one exact stable version (currently 1.100.1) with `rustfmt` and `clippy`
   and the targets of the RID table in spec 26 section 6.5. Update the pin only in a reviewed pull
   request.
 - Crates use `edition = "2024"` and inherit `[workspace.package]` and `[workspace.lints]`
-  (`lints.workspace = true`). The workspace denies `unsafe_op_in_unsafe_fn` and all warnings.
-- The release profile sets `panic = "abort"`, `lto = "fat"`, `codegen-units = 1` and
-  `strip = "symbols"`. Because a panic aborts the host process, no panic may be reachable from an
-  ABI function (FR-NAT-032).
+  (`[lints] workspace = true`). The workspace denies all warnings, `clippy::unwrap_used`, `expect_used`, `panic`,
+  `unreachable`, `indexing_slicing`, `undocumented_unsafe_blocks`, `disallowed_methods` and `disallowed_types`, and forbids
+  `unsafe_op_in_unsafe_fn`. Unit tests and `#[test]` functions may use `unwrap`, `expect`, `panic!` and indexing
+  (`clippy.toml`); an integration test under `tests/` may opt out of the disallowed-method and disallowed-type bans with a
+  file-level `#![allow(clippy::disallowed_methods, clippy::disallowed_types)]`, nothing else may.
+- The release profile sets `panic = "abort"`, `lto = "fat"`, `codegen-units = 1`, `opt-level = 3`, `strip = "symbols"`,
+  `debug = "full"` and `split-debuginfo = "packed"`. Because a panic aborts the host process, no panic may be reachable from
+  an ABI function (FR-NAT-032).
+- The core has no third-party runtime dependencies (FR-NAT-212); see `DEPENDENCIES.md` before adding one.
 - On Windows MSVC the C runtime is linked statically (`.cargo/config.toml`).
 - tvOS targets (`aarch64-apple-tvos`, `aarch64-apple-tvos-sim`) are Rust tier 3 and have no prebuilt
   standard library, so they cannot be listed in `rust-toolchain.toml` (spec 26 open question 2).
   Add them with a nightly `-Zbuild-std` job if the decision enables them.
-- Reproducibility flags (path remapping, `SOURCE_DATE_EPOCH`, build IDs), Linux glibc 2.17 and musl
-  linking, Android/Apple/WebAssembly builds and licence checks are added by the later S02.07 tasks.
-  Until then `.cargo/config.toml` holds only what T02.07.01 needs.
+- Linux glibc 2.17 and musl linking, Android/Apple/WebAssembly builds, sanitizers and the parity job are added by the later
+  S02.07 tasks.
+
+## Reproducible builds (FR-PLT-030, FR-PLT-033)
+
+Two builds of one RID from different checkout paths must produce byte-identical native assets. What makes that so:
+
+- `.cargo/config.toml` holds the machine-independent flags: `/Brepro` (no timestamp in the PE header and debug directory) on
+  Windows MSVC and `--build-id=sha1` on Linux and Android.
+- `powersharp-eng native-build --rid <rid> --out <dir>` adds, for one build, `--locked`, `--remap-path-prefix` for the
+  workspace (to `/powersharp/native`), `CARGO_HOME` and `RUSTUP_HOME`, `SOURCE_DATE_EPOCH` from the commit time and
+  `CARGO_INCREMENTAL=0`, and removes `RUSTFLAGS` so that nothing replaces the flags above. The remapping goes in through
+  `cargo --config`, which joins it with the flags of `.cargo/config.toml`. `--dry-run` prints the command.
+- `powersharp-eng native-double-build --rid <rid>` copies this folder (without `target`) to two folders of different path
+  lengths, builds in each and compares the SHA-256 of the asset. When they differ it prints the first differing offset and the
+  checkout paths found inside the file. A source line such as `env!("CARGO_MANIFEST_DIR")` embeds the absolute path and is the
+  usual cause: `--remap-path-prefix` does not touch it.
+- Symbol files (PDB, `.dwp`, `.dSYM`) are not part of the check; only the shipped asset is compared.
+
+```bash
+dotnet run --project tools/PowerSharp.Eng -c Release -- native-double-build --rid linux-x64
+```
+
+Select the toolchain with `RUSTUP_TOOLCHAIN` as described below when a developer machine does not have every target of
+`rust-toolchain.toml` installed.
+
+## Supply chain (FR-PLT-031, FR-PLT-036, FR-PLT-037)
+
+The `native` workflow runs, in this folder:
+
+```bash
+cargo deny --locked check --config deny.toml
+cargo about generate --workspace --locked --fail --config about.toml --output-file THIRD-PARTY-NOTICES.txt about.hbs
+git diff --exit-code -- THIRD-PARTY-NOTICES.txt
+```
+
+`deny.toml` allows only MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, Zlib, ISC and Unicode-3.0, denies RustSec advisories
+and yanked crates, allows only crates.io as a source, bans crates that do file or network I/O or link system libraries, and
+warns on duplicate versions. Regenerate `THIRD-PARTY-NOTICES.txt` with the second command whenever `Cargo.lock` changes.
 
 ## Build and test
 
 ```bash
 cd native
 cargo build --release --locked
-cargo test --locked
-cargo clippy --locked --all-targets -- -D warnings
-cargo fmt --check
+cargo test --workspace --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo fmt --all --check
 ```
 
 With `rust-toolchain.toml` present, rustup 1.29 installs every listed target the first time you run
-`cargo` in this folder (several GB). To work on the host target only, select the toolchain
+`cargo` or `rustup` in this folder (several GB). To work on the host target only, select the toolchain
 explicitly, which overrides the file:
 
 ```bash
@@ -73,12 +128,11 @@ check the exported symbols of every built library in CI.
 
 ## Ownership and hand-off
 
-- This story (S02.07) owns the workspace-level files: `Cargo.toml`, `rust-toolchain.toml`,
-  `.cargo/config.toml`, `Cargo.lock` policy, `deny.toml`, `about.toml` and the notices file.
+- This story (S02.07) owns the build-contract files: the toolchain pin, `.cargo/config.toml`, the `Cargo.lock` policy,
+  `deny.toml`, `about.toml`, `about.hbs` and the notices file. T26.01.01 owns the crate layout, the lint set and `clippy.toml`.
 - S26.01 replaces the contents of the placeholder crate `powersharp-render` with the C ABI skeleton
   (`ps_get_api`, the function table, status codes and `native/include/powersharp_render.h`) and owns
   crate code from then on. It keeps `psr_abi_version` exported and does not change the build
-  contract. New crates (`ps-dl`, `ps-geom`, ...) are added under `crates/` and picked up by
-  `members = ["crates/*"]`.
+  contract. New crates are added under `crates/` and picked up by `members = ["crates/*"]`.
 - A crate that needs a different lint level, profile or toolchain asks for a change to the
   workspace files through this story instead of overriding them locally.

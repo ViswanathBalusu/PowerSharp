@@ -1,0 +1,15 @@
+[package]
+name = "ps-raster"
+description = "PowerSharp native core: coverage accumulation, fill rules, clip masks and span compositing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ps-geom.workspace = true
+ps-simd.workspace = true

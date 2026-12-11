@@ -1,0 +1,14 @@
+[package]
+name = "ps-dl"
+description = "PowerSharp native core: display-list binary decoder and validator"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ps-geom.workspace = true

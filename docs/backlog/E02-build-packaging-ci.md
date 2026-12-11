@@ -491,7 +491,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.06.02 — SourceLink, symbol packages and deterministic contents
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T02.06.01
 - Spec: FR-PLT-043
@@ -501,7 +501,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.06.03 — Tool, analyzer and meta-package shapes
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T02.06.01
 - Spec: FR-PLT-045, FR-PLT-046
@@ -522,7 +522,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.06.05 — Package validation and API compatibility baseline
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T02.06.01
 - Spec: FR-PLT-041
@@ -578,7 +578,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.07.02 — Reproducible builds and the double-build check
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: review (double build on linux-x64, linux-arm64 and osx-arm64 in the first native.yml run)
 - Estimate: S
 - Depends on: T02.07.01
 - Spec: FR-PLT-030, FR-PLT-033, NFR-NFR-203
@@ -588,7 +588,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.07.03 — cargo-deny policy and native third-party notices
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: review (cargo-deny and cargo-about run in the first native.yml run)
 - Estimate: S
 - Depends on: T02.07.01
 - Spec: FR-PLT-031, FR-PLT-036, FR-PLT-037

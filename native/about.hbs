@@ -1,0 +1,17 @@
+PowerSharp native core: third-party notices
+===========================================
+
+{{#if licenses}}The PowerSharp native library contains code from the third-party crates below. Each section names a license and the crates that are distributed under it, taken from the locked dependency graph in native/Cargo.lock.
+{{#each licenses}}
+--------------------------------------------------------------------------------
+{{name}} ({{id}})
+
+Used by:
+{{#each used_by}}
+- {{crate.name}} {{crate.version}}{{#if crate.repository}} ({{crate.repository}}){{/if}}
+{{/each}}
+
+{{{text}}}
+{{/each}}{{else}}The PowerSharp native library contains no third-party code. The workspace has no dependencies beyond the Rust standard library (see native/DEPENDENCIES.md), so there is nothing to attribute.{{/if}}
+
+End of notices.

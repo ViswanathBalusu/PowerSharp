@@ -70,6 +70,25 @@ internal sealed class SyntheticRepository : IDisposable
         return project;
     }
 
+    /// <summary>
+    /// Creates <c>folder/name/name.csproj</c> (no unique sub-folder) and returns the project path, for layouts in which
+    /// projects reference their siblings by relative path, such as the meta-package. Two calls with the same arguments
+    /// overwrite each other.
+    /// </summary>
+    public string AddProjectIn(string folder, string name, string body = "")
+    {
+        string directory = Path.Combine(Root, folder, name);
+        Directory.CreateDirectory(directory);
+        string project = Path.Combine(directory, name + ".csproj");
+        File.WriteAllText(project, "<Project Sdk=\"Microsoft.NET.Sdk\">" + Environment.NewLine + body + Environment.NewLine + "</Project>" + Environment.NewLine);
+        if (folder.Equals("src", StringComparison.Ordinal) || folder.StartsWith("src/", StringComparison.Ordinal))
+        {
+            AddPublicApiFiles(directory);
+        }
+
+        return project;
+    }
+
     /// <summary>Creates empty <c>PublicAPI.Shipped.txt</c> and <c>PublicAPI.Unshipped.txt</c> files in <paramref name="directory"/>.</summary>
     public static void AddPublicApiFiles(string directory)
     {

@@ -1,0 +1,16 @@
+[package]
+name = "ps-paint"
+description = "PowerSharp native core: solid, gradient, pattern and image paints"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ps-geom.workspace = true
+ps-image.workspace = true
+ps-raster.workspace = true

@@ -1,10 +1,25 @@
-# Cargo configuration shared by every native build (FR-PLT-032, FR-PLT-034).
-# Reproducibility flags (--locked, path remapping, SOURCE_DATE_EPOCH, build IDs) are added by
-# T02.07.02; Linux glibc 2.17 and musl linking are added by T02.07.04.
+# Cargo configuration shared by every native build (FR-PLT-032, FR-PLT-034, FR-PLT-030, FR-PLT-033).
+#
+# Reproducibility (T02.07.02). Everything that is the same on every machine lives here; everything that depends
+# on the machine or the commit is added by `powersharp-eng native-build` (tools/PowerSharp.Eng/Native/NativeBuild.cs)
+# and by the `native` workflow, because Cargo config files cannot hold per-checkout paths:
+#   - `--locked` on every cargo command (the tool and the workflow pass it; no config key exists for it),
+#   - `--remap-path-prefix` for the workspace, `CARGO_HOME` and `RUSTUP_HOME`, passed with `--config` so that it is
+#     joined with the `rustflags` below instead of replacing them (the `RUSTFLAGS` variable would replace them),
+#   - `SOURCE_DATE_EPOCH` from the commit time (the tool reads `git log -1 --format=%ct`),
+#   - `CARGO_INCREMENTAL=0`.
+# The build-ID and timestamp flags below are static, so they are here.
+# Linux glibc 2.17 and musl linking are added by T02.07.04.
 
-# Windows MSVC: link the C runtime statically so the DLL needs no Visual C++ redistributable.
+# Windows MSVC: link the C runtime statically so the DLL needs no Visual C++ redistributable, and `/Brepro` so the
+# linker derives the PE timestamp and the debug-directory entries from the content instead of the clock.
 [target.'cfg(all(windows, target_env = "msvc"))']
-rustflags = ["-C", "target-feature=+crt-static"]
+rustflags = ["-C", "target-feature=+crt-static", "-C", "link-arg=/Brepro"]
+
+# Linux and Android: a content-derived build ID (SHA-1 of the output), which also ties a stripped library to its
+# separate symbol file (FR-PLT-035). Apple linkers derive LC_UUID from the content of the output.
+[target.'cfg(any(target_os = "linux", target_os = "android"))']
+rustflags = ["-C", "link-arg=-Wl,--build-id=sha1"]
 
 [term]
 color = "auto"

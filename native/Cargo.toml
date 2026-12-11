@@ -1,7 +1,11 @@
-# PowerSharp native workspace (spec 02 FR-PLT-032, spec 26). MIT licensed.
-# This file is the workspace build contract owned by story S02.07; crate code is owned by E26.
+# PowerSharp native workspace (spec 02 FR-PLT-032, spec 26 section 4.1). MIT licensed.
+# The build contract (toolchain pin, release profile, lint policy) is owned by stories S02.07 and T26.01.01;
+# crate code is owned by E26.
 [workspace]
-members = ["crates/*"]
+# `crates/*` are the library crates of spec 26 section 3.1; `xtask` is the build tool (T26.01.06).
+members = ["crates/*", "xtask"]
+# `ps-fuzz` is a separate cargo-fuzz workspace: it needs nightly and libFuzzer, so it never joins the stable build.
+exclude = ["fuzz"]
 resolver = "3"
 
 [workspace.package]
@@ -11,12 +15,48 @@ rust-version = "1.100"
 license = "MIT"
 publish = false
 
+# Crate graph (acyclic; an arrow is "depends on"):
+#   ps-simd, ps-geom                          bottom, no workspace dependencies
+#   ps-dl -> ps-geom;  ps-raster -> ps-geom, ps-simd;  ps-image -> ps-simd
+#   ps-paint -> ps-geom, ps-image, ps-raster
+#   ps-compose -> ps-geom, ps-image, ps-paint, ps-raster, ps-simd
+#   powersharp-render -> ps-dl, ps-compose   (the only cdylib + staticlib)
+# The xtask build tool and the test-only ps-abi-tests crate are leaves nothing depends on.
+[workspace.dependencies]
+ps-simd = { path = "crates/ps-simd" }
+ps-geom = { path = "crates/ps-geom" }
+ps-dl = { path = "crates/ps-dl" }
+ps-raster = { path = "crates/ps-raster" }
+ps-image = { path = "crates/ps-image" }
+ps-paint = { path = "crates/ps-paint" }
+ps-compose = { path = "crates/ps-compose" }
+
 [workspace.lints.rust]
-unsafe_op_in_unsafe_fn = "deny"
+# `forbid` cannot be lifted by a local `#[allow]` (FR-NAT-004).
+unsafe_op_in_unsafe_fn = "forbid"
 warnings = "deny"
+
+[workspace.lints.clippy]
+# FR-NAT-004: no panicking shortcuts and no unexplained `unsafe` in the core crates. The panic policy is
+# `panic = "abort"`, so a panic reachable from the C ABI would abort the host process (FR-NAT-032).
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+unreachable = "deny"
+indexing_slicing = "deny"
+undocumented_unsafe_blocks = "deny"
+# FR-NAT-005, FR-NAT-243 and the deterministic-math rule: the lists live in native/clippy.toml. They are
+# warnings by default, so deny them to keep them active when a developer runs clippy without `-D warnings`.
+disallowed_methods = "deny"
+disallowed_types = "deny"
 
 [profile.release]
 panic = "abort"
 lto = "fat"
 codegen-units = 1
+opt-level = 3
 strip = "symbols"
+# Full debug information goes to a separate file next to the library (PDB, .dwp, .dSYM); it is published as a CI
+# artifact and never shipped in the package (FR-NAT-002, FR-NAT-215).
+debug = "full"
+split-debuginfo = "packed"

@@ -1,0 +1,14 @@
+# Clippy configuration of the xtask build tool (T26.01.01, FR-NAT-006).
+#
+# Clippy does not merge clippy.toml files: this one replaces native/clippy.toml for the xtask crate, which lifts the
+# file, process, environment, clock and libm bans of the core crates. xtask launches cargo and the platform tools,
+# reads the environment and writes artifacts, so those bans would only get in the way. The strict lints of
+# `[workspace.lints]` (unwrap, expect, panic, indexing, `unsafe`) still apply.
+
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+
+disallowed-methods = []
+disallowed-types = []

@@ -32,7 +32,9 @@ internal sealed class CommandDispatcher
             new NotImplementedCommand("verify-packages", "check the content of every .nupkg against its package layout", "T02.06.06"),
             new LintWorkflowsCommand(),
             new SummarizeTrxCommand(),
-            new NotImplementedCommand("compare-packages", "compare two pack runs for byte-identical packages", "T02.06.07"),
+            new NativeBuildCommand(),
+            new NativeDoubleBuildCommand(),
+            new ComparePackagesCommand(),
             new NotImplementedCommand("sbom-convert", "convert an SPDX SBOM to CycloneDX", "T02.06.04"),
             new NotImplementedCommand("measure", "write build-time and size measurements", "T02.09.01"),
         ]);

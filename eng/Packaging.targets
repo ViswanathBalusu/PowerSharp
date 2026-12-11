@@ -58,4 +58,30 @@
            Code="PSPACK002"
            Text="$(MSBuildProjectName): missing THIRD-PARTY-NOTICES.md at the repository root (FR-PLT-042)." />
   </Target>
+
+  <!--
+    PSPACK003: a CompatibilitySuppressions.xml (package validation and ApiCompat, FR-PLT-041, T02.06.05) silences the
+    breaking-change errors CP0001..CP0021 and so needs the API review's approval. The approval is a table row in
+    docs/api/compatibility.md that starts with the project name: "| PowerSharp.Text | ...". The suppression file is the one
+    next to the project file unless ApiCompatSuppressionFile names another. It runs before compilation, so a project with an
+    unapproved suppression does not build at all.
+  -->
+  <Target Name="PowerSharpCheckCompatibilitySuppressions"
+          BeforeTargets="CoreCompile;GenerateNuspec"
+          Condition="'$(IsPackable)' == 'true'">
+    <PropertyGroup>
+      <_PowerSharpSuppressionFile>$(ApiCompatSuppressionFile)</_PowerSharpSuppressionFile>
+      <_PowerSharpSuppressionFile Condition="'$(_PowerSharpSuppressionFile)' == ''">$(MSBuildProjectDirectory)/CompatibilitySuppressions.xml</_PowerSharpSuppressionFile>
+      <_PowerSharpCompatibilityDoc>$(PowerSharpRepoRoot)docs/api/compatibility.md</_PowerSharpCompatibilityDoc>
+    </PropertyGroup>
+    <ReadLinesFromFile File="$(_PowerSharpCompatibilityDoc)" Condition="Exists('$(_PowerSharpSuppressionFile)') and Exists('$(_PowerSharpCompatibilityDoc)')">
+      <Output TaskParameter="Lines" ItemName="_PowerSharpCompatibilityLine" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <_PowerSharpApprovedSuppression Include="@(_PowerSharpCompatibilityLine)" Condition="$([System.String]::Copy('%(Identity)').StartsWith('| $(MSBuildProjectName) |', System.StringComparison.Ordinal))" />
+    </ItemGroup>
+    <Error Condition="Exists('$(_PowerSharpSuppressionFile)') and '@(_PowerSharpApprovedSuppression)' == ''"
+           Code="PSPACK003"
+           Text="$(MSBuildProjectName): $(_PowerSharpSuppressionFile) suppresses package validation errors but docs/api/compatibility.md has no approval row that starts with '| $(MSBuildProjectName) |' (FR-PLT-041)." />
+  </Target>
 </Project>

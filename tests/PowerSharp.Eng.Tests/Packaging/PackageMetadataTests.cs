@@ -19,14 +19,16 @@ public sealed class PackageMetadataTests
 {
     // A packable project of kind analyzer (netstandard2.0, no analyzer references of its own), so that a real pack needs
     // nothing but the SDK and the package cache.
-    private const string PackageName = "PowerSharp.Generators";
-    private const string DescriptionText = "A fixture package for the packaging tests.";
-    private const string TagsText = "powersharp;fixture";
+    private const string PackageName = PackableRepository.DefaultPackageName;
+    private const string DescriptionText = PackableRepository.DescriptionText;
+    private const string TagsText = PackableRepository.TagsText;
     private const string CheckTarget = "-t:PowerSharpCheckPackageMetadata";
 
     private static readonly string[] s_rootFiles = ["README.md", "package-icon.png", "LICENSE", "THIRD-PARTY-NOTICES.md"];
 
     [TestMethod]
+    [TestCategory("Slow")]
+    [Timeout(PackableRepository.SlowTimeout)]
     public void Pack_WithoutDescription_FailsWithPspack001AndWritesNoPackage()
     {
         using var repository = new PackableRepository();
@@ -40,6 +42,8 @@ public sealed class PackageMetadataTests
     }
 
     [TestMethod]
+    [TestCategory("Slow")]
+    [Timeout(PackableRepository.SlowTimeout)]
     public void Pack_WithCompleteMetadata_ProducesThePackageOfFrPlt042()
     {
         using var repository = new PackableRepository();
@@ -242,6 +246,8 @@ public sealed class PackageMetadataTests
     }
 
     [TestMethod]
+    [TestCategory("Slow")]
+    [Timeout(PackableRepository.SlowTimeout)]
     public void Pack_WithoutLicenseFile_FailsWithPspack002()
     {
         using var repository = new PackableRepository(license: false);
@@ -255,6 +261,8 @@ public sealed class PackageMetadataTests
     }
 
     [TestMethod]
+    [TestCategory("Slow")]
+    [Timeout(PackableRepository.SlowTimeout)]
     public void RealPackages_HaveDescriptionTagsReadmeAndPassTheMetadataCheck()
     {
         string srcRoot = RepoPaths.Combine("src") + Path.DirectorySeparatorChar;
@@ -299,12 +307,12 @@ public sealed class PackageMetadataTests
 
     private static ProcessResult Pack(string project, string outputFolder)
     {
-        return ProcessRunner.Dotnet(["pack", project, "-c", "Release", "-nologo", "-v:minimal", "-nodeReuse:false", "-o", outputFolder], Path.GetDirectoryName(project)!);
+        return PackableRepository.Pack(project, outputFolder);
     }
 
     private static string[] PackagesIn(string folder)
     {
-        return Directory.Exists(folder) ? [.. Directory.EnumerateFiles(folder, "*.nupkg")] : [];
+        return PackableRepository.PackagesIn(folder);
     }
 
     private static byte[] ReadEntry(ZipArchive archive, string name)
@@ -337,55 +345,5 @@ public sealed class PackageMetadataTests
     private static int ReadBigEndian(byte[] bytes, int offset)
     {
         return (bytes[offset] << 24) | (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) | bytes[offset + 3];
-    }
-
-    /// <summary>A synthetic repository with the files a package needs next to its build infrastructure.</summary>
-    private sealed class PackableRepository : IDisposable
-    {
-        private readonly SyntheticRepository _repository = new();
-
-        public PackableRepository(bool icon = true, bool license = true, bool notices = true)
-        {
-            if (icon)
-            {
-                File.Copy(RepoPaths.Combine("eng", "package-icon.png"), Path.Combine(_repository.Root, "eng", "package-icon.png"));
-            }
-
-            if (license)
-            {
-                File.Copy(RepoPaths.Combine("LICENSE"), Path.Combine(_repository.Root, "LICENSE"));
-            }
-
-            if (notices)
-            {
-                File.Copy(RepoPaths.Combine("THIRD-PARTY-NOTICES.md"), Path.Combine(_repository.Root, "THIRD-PARTY-NOTICES.md"));
-            }
-        }
-
-        public SyntheticRepository Repository => _repository;
-
-        public string PackageFolder => Path.Combine(_repository.Root, "pkg");
-
-        /// <summary>Creates the packable project; a null <paramref name="description"/> or <paramref name="tags"/> leaves the property out.</summary>
-        public string AddPackage(string? description = DescriptionText, string? tags = TagsText, bool readme = true, string extraProperties = "")
-        {
-            string properties = (description is null ? string.Empty : $"<Description>{description}</Description>")
-                + (tags is null ? string.Empty : $"<PackageTags>{tags}</PackageTags>")
-                + extraProperties;
-            string project = _repository.AddProject("src", PackageName, $"<PropertyGroup>{properties}</PropertyGroup>");
-            if (readme)
-            {
-                File.WriteAllText(
-                    Path.Combine(Path.GetDirectoryName(project)!, "README.md"),
-                    $"# {PackageName}{Environment.NewLine}{Environment.NewLine}A fixture package.{Environment.NewLine}");
-            }
-
-            return project;
-        }
-
-        public void Dispose()
-        {
-            _repository.Dispose();
-        }
     }
 }

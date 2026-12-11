@@ -1,8 +1,26 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!--
+    Analyzer package (spec 02 section 7, FR-PLT-046, T02.06.03). The assembly is packed into analyzers/dotnet/cs/ and nowhere
+    else: it has no lib/ assets and no dependencies, because the compiler loads it and no project references it. It is a
+    development dependency, so a project that uses it does not pass it on to the packages that project builds. The project
+    targets netstandard2.0 and enforces the extended analyzer rules (RS1035 and others) through the "analyzer" project kind of
+    Directory.Build.props (ADR-0005 records the netstandard2.0 exception), which the settings below repeat on purpose.
+  -->
   <PropertyGroup>
     <Description>Roslyn incremental source generator for typed templates; build-time only.</Description>
     <PackageTags>powersharp;source-generator;roslyn;templates;analyzer</PackageTags>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <!-- NU5128: the package declares no framework dependency group and has no lib/ folder, on purpose. -->
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(TargetPath)" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+  </ItemGroup>
 
 </Project>

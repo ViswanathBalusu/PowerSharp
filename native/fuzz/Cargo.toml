@@ -1,0 +1,15 @@
+# ps-fuzz: cargo-fuzz targets (spec 26 section 3.1, story S26.14). A separate workspace on purpose: it is listed in
+# `exclude` of native/Cargo.toml because libFuzzer needs a nightly toolchain and a build-only crate that the
+# stable workspace does not use. The targets, `libfuzzer-sys` and its DEPENDENCIES.md entry arrive with S26.14.
+[package]
+name = "ps-fuzz"
+description = "PowerSharp native core: cargo-fuzz targets (skeleton, filled by S26.14)"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]

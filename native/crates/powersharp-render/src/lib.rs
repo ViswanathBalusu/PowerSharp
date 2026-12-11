@@ -3,6 +3,10 @@
 //! The only export is [`psr_abi_version`]. Story S26.01 replaces this file with the C ABI
 //! skeleton described in `docs/spec/26-native-core.md` section 3.2 and owns it from then on.
 
+// Edges of the crate graph declared by T26.01.01; S26.01 and S26.02 replace these lines with real uses.
+use ps_compose as _;
+use ps_dl as _;
+
 /// ABI major version; mirrors `PS_ABI_MAJOR` in `native/include/powersharp_render.h`.
 pub const ABI_MAJOR: u16 = 1;
 

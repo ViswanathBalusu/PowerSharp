@@ -1,9 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!--
+    Meta-package (spec 02 section 7, FR-PLT-045, T02.06.03): no assemblies, and a dependency on exactly the library
+    packages of FR-PLT-045, at the version of the release. These are every packable library of the repository except
+    PowerSharp.Mcp, PowerSharp.Agents.AgUi and PowerSharp.Agents.A2A (they need the ASP.NET Core shared framework),
+    PowerSharp.Cli and PowerSharp.Mcp.Tool (tools), PowerSharp.Generators and PowerSharp.Migration.Analyzers (analyzers)
+    and PowerSharp.Compat.AsposeSlides (optional). MetaPackageTests restores the package and compares the set of the
+    list below with the packages of FR-PLT-045. A new library package is added to this list in the change that adds it.
+  -->
   <PropertyGroup>
     <Description>Meta-package that references the PowerSharp library packages.</Description>
     <PackageTags>powersharp;meta-package;presentation;pptx;pdf</PackageTags>
     <IncludeBuildOutput>false</IncludeBuildOutput>
+    <!-- No build output means no symbols to pack (NU5017 for an empty snupkg), and nothing for package validation to compare. -->
+    <IncludeSymbols>false</IncludeSymbols>
+    <EnablePackageValidation>false</EnablePackageValidation>
+    <!-- NU5128: the dependency group of net10.0 has no lib/net10.0 folder, on purpose. -->
     <NoWarn>$(NoWarn);NU5128</NoWarn>
   </PropertyGroup>
 

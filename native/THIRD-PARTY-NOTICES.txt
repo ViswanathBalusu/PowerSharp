@@ -1,0 +1,6 @@
+PowerSharp native core: third-party notices
+===========================================
+
+The PowerSharp native library contains no third-party code. The workspace has no dependencies beyond the Rust standard library (see native/DEPENDENCIES.md), so there is nothing to attribute.
+
+End of notices.

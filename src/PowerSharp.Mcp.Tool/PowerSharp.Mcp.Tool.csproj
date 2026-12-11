@@ -1,10 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- The powersharp-mcp .NET tool, packed apart from the PowerSharp.Mcp library (FR-PLT-046). Shared tool settings: eng/ToolPackage.props. -->
+  <Import Project="$(PowerSharpEngDir)ToolPackage.props" />
+
   <PropertyGroup>
     <Description>The powersharp-mcp .NET tool, an MCP server for PowerSharp.</Description>
     <PackageTags>powersharp;mcp;model-context-protocol;dotnet-tool;ai;agents</PackageTags>
-    <OutputType>Exe</OutputType>
-    <PackAsTool>true</PackAsTool>
     <ToolCommandName>powersharp-mcp</ToolCommandName>
   </PropertyGroup>
 

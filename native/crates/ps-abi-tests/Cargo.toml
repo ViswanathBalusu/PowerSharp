@@ -1,0 +1,11 @@
+[package]
+name = "ps-abi-tests"
+description = "PowerSharp native core: C ABI conformance tests (Rust tests plus a C harness; filled by T26.01.05)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

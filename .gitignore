@@ -17,6 +17,7 @@ TestResults/
 
 # Native (Rust) build output
 native/target/
+native/fuzz/target/
 
 # Local caches
 corpus/.cache/

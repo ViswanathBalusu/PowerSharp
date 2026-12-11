@@ -1,0 +1,18 @@
+[package]
+name = "ps-compose"
+description = "PowerSharp native core: layers, blend modes, soft masks, effects and raster islands"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ps-geom.workspace = true
+ps-image.workspace = true
+ps-paint.workspace = true
+ps-raster.workspace = true
+ps-simd.workspace = true

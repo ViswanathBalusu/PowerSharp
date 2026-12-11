@@ -1,0 +1,11 @@
+[package]
+name = "ps-simd"
+description = "PowerSharp native core: runtime CPU feature detection and kernel dispatch"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

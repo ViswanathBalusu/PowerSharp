@@ -1,0 +1,15 @@
+<Project>
+  <!--
+    The previous public release that package validation compares against (spec 02 section 7, FR-PLT-041, T02.06.05).
+    Imported by eng/Packaging.props. Package validation checks every library package against the package of this
+    version with the same ID: a removed or changed public API is a CPxxxx error (CP0002 for a removed member).
+
+    Empty until the first stable release (1.0): there is no previous release to compare against, so only the checks
+    of the package itself run. The release workflow (S02.08) sets the value to the version it has just published, in
+    the commit that opens the next release line. Do not edit it by hand, and do not point it at a prerelease.
+    docs/api/compatibility.md describes the baseline and the approval needed for a CompatibilitySuppressions.xml.
+  -->
+  <PropertyGroup>
+    <PowerSharpReleaseBaselineVersion></PowerSharpReleaseBaselineVersion>
+  </PropertyGroup>
+</Project>

@@ -1,10 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- The powersharp .NET tool (spec 02 section 7, FR-PLT-046). The shared tool settings are in eng/ToolPackage.props. -->
+  <Import Project="$(PowerSharpEngDir)ToolPackage.props" />
+
   <PropertyGroup>
     <Description>The powersharp .NET tool: convert, inspect, render, validate, describe, apply and lint presentations.</Description>
     <PackageTags>powersharp;cli;dotnet-tool;convert;presentation;pptx;pdf</PackageTags>
-    <OutputType>Exe</OutputType>
-    <PackAsTool>true</PackAsTool>
     <ToolCommandName>powersharp</ToolCommandName>
   </PropertyGroup>
 

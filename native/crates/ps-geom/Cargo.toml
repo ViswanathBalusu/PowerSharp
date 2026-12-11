@@ -1,0 +1,11 @@
+[package]
+name = "ps-geom"
+description = "PowerSharp native core: transforms, flattening, stroker and dasher"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

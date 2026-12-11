@@ -22,7 +22,7 @@ public sealed class CommandDispatcherTests
         (int exitCode, string output, _) = Run("help");
 
         Assert.AreEqual(0, exitCode);
-        foreach (string command in new[] { "check-sources", "audit-deps", "verify-packages", "lint-workflows", "summarize-trx", "compare-packages", "sbom-convert", "measure" })
+        foreach (string command in new[] { "check-sources", "audit-deps", "verify-packages", "lint-workflows", "summarize-trx", "native-build", "native-double-build", "compare-packages", "sbom-convert", "measure" })
         {
             StringAssert.Contains(output, command, StringComparison.Ordinal);
         }
@@ -49,7 +49,6 @@ public sealed class CommandDispatcherTests
 
     [TestMethod]
     [DataRow("verify-packages", "T02.06.06")]
-    [DataRow("compare-packages", "T02.06.07")]
     [DataRow("sbom-convert", "T02.06.04")]
     [DataRow("measure", "T02.09.01")]
     public void UnimplementedCommand_SaysWhichTaskDeliversItAndExitsWithTwo(string command, string task)
@@ -66,7 +65,7 @@ public sealed class CommandDispatcherTests
     {
         List<string> names = [.. CommandDispatcher.CreateDefault().Commands.Select(static command => command.Name)];
 
-        Assert.HasCount(8, names);
+        Assert.HasCount(10, names);
         CollectionAssert.AreEqual(names.Order(StringComparer.Ordinal).ToList(), names);
     }
 }

@@ -1,0 +1,23 @@
+# cargo-about configuration (T02.07.03, FR-PLT-037, spec 26 FR-NAT-214). Render the notices with, in this folder:
+#   cargo about generate --workspace --locked --fail --config about.toml --output-file THIRD-PARTY-NOTICES.txt about.hbs
+# The `native` workflow does that and fails when the committed THIRD-PARTY-NOTICES.txt differs from the result.
+
+# The licenses cargo-about accepts: the same list as `allow` in deny.toml (spec 02 section 2.3, ADR-0009).
+accepted = [
+  "MIT",
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "Zlib",
+  "ISC",
+  "Unicode-3.0",
+]
+
+# Test and build-only crates never reach a shipped library, so they need no notice. Build dependencies are kept,
+# because a build script's output can end up in the binary.
+ignore-dev-dependencies = true
+ignore-build-dependencies = false
+ignore-transitive-dependencies = false
+
+# The crates of this workspace are PowerSharp's own code (publish = false): they get no third-party notice.
+private = { ignore = true }

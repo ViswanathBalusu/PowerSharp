@@ -1,0 +1,74 @@
+# cargo-deny policy of the native workspace (T02.07.03, spec 02 section 2.3, FR-PLT-031, FR-PLT-036, spec 26 FR-NAT-210, FR-NAT-211).
+# Format of cargo-deny 0.18 (pinned in .github/workflows/native.yml). The `native` workflow runs
+#   cargo deny --locked check --config deny.toml
+# in this folder and fails on any error. The workspace has no third-party dependencies (DEPENDENCIES.md), so today the
+# checks pass on an empty graph; the policy matters from the first crate that is added.
+
+[advisories]
+# RustSec advisories are errors. The advisory database is fetched in CI; add an `ignore` entry only in a reviewed
+# pull request, with the advisory ID, the reason and the date to look at it again.
+ignore = []
+yanked = "deny"
+unmaintained = "all"
+
+[licenses]
+# Exactly the licenses of spec 02 section 2.3 and ADR-0009 (PowerSharp is MIT licensed, so every dependency must be
+# compatible with it). about.toml `accepted` is the same list; tests/PowerSharp.Eng.Tests/Native/NativePolicyTests.cs
+# checks that the two agree. A crate under any other license is an error; there are no exceptions.
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "Zlib",
+  "ISC",
+  "Unicode-3.0",
+]
+confidence-threshold = 0.93
+exceptions = []
+
+[bans]
+# Two versions of one crate are allowed but reported, because they add size to a library that has a size budget.
+multiple-versions = "warn"
+# A dependency without a version requirement is an error. Path dependencies between the private (publish = false)
+# crates of this workspace are the one exception, which is what `allow-wildcard-paths` means.
+wildcards = "deny"
+allow-wildcard-paths = true
+highlight = "all"
+# Crates that do file or network I/O, start threads of their own, link a system library beyond the C runtime or add an
+# unbounded dependency tree (spec 02 section 2.3, spec 26 FR-NAT-211). The list is a floor, not a complete inventory:
+# review each new dependency against section 2.3, not only against this list.
+deny = [
+  { crate = "reqwest", reason = "network I/O" },
+  { crate = "hyper", reason = "network I/O" },
+  { crate = "ureq", reason = "network I/O" },
+  { crate = "curl", reason = "network I/O and a system library" },
+  { crate = "curl-sys", reason = "network I/O and a system library" },
+  { crate = "socket2", reason = "network I/O" },
+  { crate = "mio", reason = "network and file I/O" },
+  { crate = "tokio", reason = "starts threads outside the context pool and does I/O" },
+  { crate = "async-std", reason = "starts threads outside the context pool and does I/O" },
+  { crate = "smol", reason = "starts threads outside the context pool and does I/O" },
+  { crate = "rayon", reason = "starts threads outside the context pool (spec 26 FR-NAT-069)" },
+  { crate = "crossbeam-channel", reason = "use std::sync::mpsc inside the context pool" },
+  { crate = "openssl", reason = "links a system library" },
+  { crate = "openssl-sys", reason = "links a system library" },
+  { crate = "native-tls", reason = "links a system library" },
+  { crate = "libz-sys", reason = "links a system library" },
+  { crate = "freetype-sys", reason = "links a system library; text shaping and font parsing are managed (ADR-0003)" },
+  { crate = "fontconfig-sys", reason = "links a system library; text shaping and font parsing are managed (ADR-0003)" },
+  { crate = "memmap2", reason = "file I/O" },
+  { crate = "walkdir", reason = "file I/O" },
+  { crate = "tempfile", reason = "file I/O" },
+  { crate = "glob", reason = "file I/O" },
+  { crate = "dirs", reason = "reads the environment and the file system" },
+  { crate = "home", reason = "reads the environment" },
+]
+
+[sources]
+# crates.io only: no git dependencies, no other registries. Path dependencies are allowed only to crates of this
+# workspace; `allow-wildcard-paths` above and the Cargo.toml scan of NativePolicyTests keep it that way.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
