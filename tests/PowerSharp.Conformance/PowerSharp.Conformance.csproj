@@ -1,0 +1,18 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    Corpus-driven tests (FR-TST-002, spec 36 section 3): round-trip, schema, determinism and external-tool checks over the corpus, and
+    the replay of the fuzz regression inputs of fuzz/regressions (T36.06.08, FR-TST-215). Starts with the fuzz regression tests; the
+    epics add their conformance tests here. No assembly grants InternalsVisibleTo to this project (FR-TST-010). MSTest.Sdk is pinned in
+    global.json.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Conformance</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\fuzz\PowerSharp.Fuzz\PowerSharp.Fuzz.csproj" />
+    <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
+</Project>

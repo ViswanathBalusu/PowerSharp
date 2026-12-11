@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Fuzz.Seeds;
 using PowerSharp.Fuzz.Targets;
 
 namespace PowerSharp.Fuzz;
@@ -42,6 +43,26 @@ public sealed class TargetRegistry
 
             // PowerSharp.Packaging
             .Register(new SafeXmlTarget());
+    }
+
+    /// <summary>
+    /// Creates a registry of the same targets in which each target that has a seed folder below <paramref name="seedRoot"/>
+    /// (<c>&lt;seedRoot&gt;/&lt;target name&gt;/*.bin</c>, <see cref="SeedCorpus"/>) runs those seeds after its built-in ones (FR-TST-216).
+    /// </summary>
+    /// <param name="seedRoot">The seed root, <c>fuzz/seeds</c> of the repository.</param>
+    /// <returns>The new registry; this one is not changed.</returns>
+    /// <exception cref="InvalidDataException">A seed file is larger than <see cref="SeedCorpus.MaxFileBytes"/>.</exception>
+    public TargetRegistry WithSeeds(string seedRoot)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(seedRoot);
+        var seeded = new TargetRegistry();
+        foreach (IFuzzTarget target in _targets.Values)
+        {
+            IReadOnlyList<ReadOnlyMemory<byte>> files = SeedCorpus.Load(SeedCorpus.GetDirectory(seedRoot, target.Name));
+            _ = seeded.Register(files.Count == 0 ? target : new SeededTarget(target, files));
+        }
+
+        return seeded;
     }
 
     /// <summary>Registers a target.</summary>

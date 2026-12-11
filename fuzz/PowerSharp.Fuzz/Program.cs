@@ -2,6 +2,8 @@
 
 using System.Globalization;
 using System.Text;
+using PowerSharp.Fuzz.Regressions;
+using PowerSharp.Fuzz.Seeds;
 using PowerSharp.Fuzz.Workers;
 
 namespace PowerSharp.Fuzz;
@@ -37,6 +39,9 @@ internal static class Program
                                whichever comes first (the PR smoke run of FR-TST-218).
           run <target>...      Run the named targets for 10 minutes each with no input limit (a nightly campaign).
           minimize <dir>       Minimize the findings stored in <dir> that have no minimized.bin yet (FR-TST-214).
+          regress              Run the regression inputs of fuzz/regressions/<target>/ against their targets (FR-TST-215).
+          promote <dir>        Add the findings stored in <dir> as regression inputs once the bug is fixed (FR-TST-215).
+          seeds <target>       Build the seed corpus of a target from files, ZIP parts and folders (FR-TST-216).
           help                 Show this text.
 
         Options of smoke and run:
@@ -51,6 +56,7 @@ internal static class Program
                                keeps the smaller input and the first and last time seen.
           --minimize           Minimize each finding before it is stored (the options of minimize below, except --target
                                and --force, apply).
+          --seeds <dir>        Also run the seed files of <dir>/<target>/*.bin (the seed corpora of fuzz/seeds) first.
           --in-process         Run the inputs in this process instead of worker processes (for debugging a target).
 
         Options of minimize:
@@ -63,6 +69,29 @@ internal static class Program
           --in-process         Run the candidates in this process. Crashes, stack overflows, hangs and memory overruns
                                are minimized in worker processes only.
 
+        Options of regress:
+          --dir <dir>          The regression folder. Default: fuzz/regressions above the tool or the current directory.
+          --target <name>      Only the inputs of this target (repeatable).
+        Options of promote:
+          --dir <dir>          The regression folder (as for regress).
+          --target <name>      Only the findings of this target (repeatable).
+          --signature <hash>   Only the finding with this signature hash (repeatable).
+          --force              Add an input that still fails (a finding that stays open on purpose).
+        promote writes the minimized input of a finding (or its input) as <target>/<signature>-<content>.bin with the
+        finding's meta.json as <target>/<signature>-<content>.json, after checking that the target accepts it now.
+
+        Options of seeds:
+          --out <dir>          The seed folder of the target. Default: fuzz/seeds/<target> above the tool or the current directory.
+          --from <path>        A file or a folder (all files below it) to take seeds from (repeatable).
+          --zip <file>         A ZIP package whose entries become seeds (repeatable).
+          --part <suffix>      Only the ZIP entries whose name ends with <suffix> (repeatable), such as .xml.
+          --max-seed-bytes <n> Longest seed. Default: 4096.
+          --max-seeds <n>      Most seeds. Default: 256.
+          --budget <n>         Most runs of the target to minimize one seed. Default: 500.
+          --no-minimize        Do not shrink the seeds.
+          --no-distill         Keep every seed that passes, not one per behaviour.
+        seeds runs every candidate under the oracle, sets the failing ones aside, keeps the smallest input per behaviour, shrinks
+        each while its behaviour stays the same and writes <hash>.bin files; the other .bin files of the folder are removed.
         Every input runs inside an operation scope with ResourceLimits.Untrusted, in a worker process that the tool
         starts with the internal 'worker' command (FR-TST-217). A watchdog kills a worker that hangs past the time
         budget plus a grace of 1 s or grows past the memory budget; a worker that crashes, overflows its stack or is
@@ -141,6 +170,15 @@ internal static class Program
             case "minimize":
                 return MinimizeStored(args, output, error, registry, workerRegistry);
 
+            case "regress":
+                return RegressionCommands.Regress(args, output, error, registry);
+
+            case "promote":
+                return RegressionCommands.Promote(args, output, error, registry);
+
+            case "seeds":
+                return SeedCommands.Build(args, output, error, registry);
+
             default:
                 return Fail(error, $"unknown command '{args[0]}'. Run 'PowerSharp.Fuzz help'.");
         }
@@ -159,6 +197,7 @@ internal static class Program
         bool minimize = false;
         int budget = MinimizerOptions.DefaultMaxExecutions;
         double? minimizeSeconds = null;
+        string? seedsRoot = null;
 
         for (int i = 1; i < args.Count; i++)
         {
@@ -222,6 +261,9 @@ internal static class Program
                 case "--findings":
                     findingsRoot = value;
                     break;
+                case "--seeds":
+                    seedsRoot = value;
+                    break;
                 default:
                     return Fail(error, $"unknown option '{arg}'.");
             }
@@ -235,6 +277,23 @@ internal static class Program
         if (!isSmoke && names.Count == 0)
         {
             return Fail(error, "run needs at least one target name. Run 'PowerSharp.Fuzz list'.");
+        }
+
+        if (seedsRoot is not null)
+        {
+            if (!Directory.Exists(seedsRoot))
+            {
+                return Fail(error, $"the seed folder '{seedsRoot}' does not exist.");
+            }
+
+            try
+            {
+                registry = registry.WithSeeds(seedsRoot);
+            }
+            catch (InvalidDataException exception)
+            {
+                return Fail(error, exception.Message);
+            }
         }
 
         List<IFuzzTarget> targets = [];
