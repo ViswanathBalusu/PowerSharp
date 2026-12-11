@@ -3,6 +3,7 @@
 using System;
 using System.Buffers;
 using System.Globalization;
+using System.Threading;
 using PowerSharp.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
 
@@ -19,6 +20,12 @@ namespace PowerSharp.Formats.Ppt.Records;
 /// </param>
 internal readonly record struct RecordEntry(RecordHeader Header, long Offset, long BodyLength)
 {
+    /// <summary>
+    /// Gets the depth of the record: 1 for a record of <see cref="RecordReader.Root"/> or of <see cref="RecordReader.Walk"/>, and one more
+    /// than the depth of the container for a record of <see cref="RecordReader.Children"/> (FR-PPT-015).
+    /// </summary>
+    internal int Depth { get; init; }
+
     /// <summary>Gets the offset of the first body byte.</summary>
     internal long BodyOffset => Offset + RecordHeader.Size;
 
@@ -43,9 +50,15 @@ internal readonly record struct RecordEntry(RecordHeader Header, long Offset, lo
 /// </para>
 /// <para>
 /// Every offset and length is checked against the source before a slice is taken, so a damaged length never reads beyond the buffer, and
-/// nothing is allocated for a record: the body is a slice of the source. A walk is a struct; the nesting limits of FR-PPT-015 belong to the
-/// callers that recurse and to the limits record of T22.01.03. The reader holds no state besides the source, so one instance serves any
-/// number of walks; the diagnostics reporter is thread-safe, the walks are not.
+/// nothing is allocated for a record: the body is a slice of the source. A walk is a struct.
+/// </para>
+/// <para>
+/// The limits of <see cref="PptLimits"/> bound every walk (FR-PPT-015). Each record knows its <see cref="RecordEntry.Depth"/>, and a walk that
+/// reaches a record deeper than <see cref="PptLimits.MaxRecordDepth"/> stops the load with <see cref="ResourceLimitExceededException"/>, so
+/// a caller that recurses into <see cref="Children"/> never recurses deeper than the limit. The reader also counts the records it has read
+/// over all walks, and the one after <see cref="PptLimits.MaxRecordCount"/> stops the load the same way. The count is per reader, which is
+/// per stream: a load that reads two streams may read twice the limit. The reader's only state besides the source is that counter, which
+/// is updated atomically; the diagnostics reporter is thread-safe, the walks are not.
 /// </para>
 /// </remarks>
 internal sealed class RecordReader
@@ -56,19 +69,29 @@ internal sealed class RecordReader
     private readonly ReadOnlySequence<byte> _source;
     private readonly DiagnosticsReporter _reporter;
     private readonly string _partName;
+    private readonly PptLimits _limits;
+    private long _recordCount;
 
     /// <summary>Initializes a reader over a stream.</summary>
     /// <param name="source">The bytes of the stream; the reader slices it and never copies it.</param>
-    /// <param name="reporter">The reporter of the load operation, for PS2204 and PS2206.</param>
+    /// <param name="reporter">The reporter of the load operation, for PS2204, PS2206 and PS0511.</param>
     /// <param name="partName">The stream path that locates the diagnostics; <see cref="DefaultPartName"/> when <see langword="null"/>.</param>
+    /// <param name="limits">The limits of the load; <see cref="PptLimits.Default"/> when <see langword="null"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="reporter"/> is <see langword="null"/>.</exception>
-    internal RecordReader(ReadOnlySequence<byte> source, DiagnosticsReporter reporter, string? partName = null)
+    /// <exception cref="ArgumentException"><paramref name="limits"/> is invalid (see <see cref="PptLimits.Validate"/>).</exception>
+    internal RecordReader(ReadOnlySequence<byte> source, DiagnosticsReporter reporter, string? partName = null, PptLimits? limits = null)
     {
         ArgumentNullException.ThrowIfNull(reporter);
+        limits ??= PptLimits.Default;
+        limits.Validate();
         _source = source;
         _reporter = reporter;
         _partName = partName ?? DefaultPartName;
+        _limits = limits;
     }
+
+    /// <summary>Gets the number of records that the walks of this reader have read so far (FR-PPT-015).</summary>
+    internal long RecordCount => Interlocked.Read(ref _recordCount);
 
     /// <summary>Gets the length of the source in bytes.</summary>
     internal long Length => _source.Length;
@@ -77,7 +100,7 @@ internal sealed class RecordReader
     /// <returns>The walk.</returns>
     internal RecordWalk Root()
     {
-        return new RecordWalk(this, 0, _source.Length);
+        return new RecordWalk(this, 0, _source.Length, 1);
     }
 
     /// <summary>Walks the records of a range of the source, for example the body of a stored persist object.</summary>
@@ -90,7 +113,7 @@ internal sealed class RecordReader
         ArgumentOutOfRangeException.ThrowIfNegative(start);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(start, end);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(end, _source.Length);
-        return new RecordWalk(this, start, end);
+        return new RecordWalk(this, start, end, 1);
     }
 
     /// <summary>
@@ -101,12 +124,13 @@ internal sealed class RecordReader
     /// <returns>The walk.</returns>
     internal RecordWalk Children(in RecordEntry container)
     {
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(container.EndOffset, _source.Length);
         if (!container.Header.IsContainer)
         {
-            return new RecordWalk(this, container.EndOffset, container.EndOffset);
+            return new RecordWalk(this, container.EndOffset, container.EndOffset, container.Depth + 1);
         }
 
-        return Walk(container.BodyOffset, container.EndOffset);
+        return new RecordWalk(this, container.BodyOffset, container.EndOffset, container.Depth + 1);
     }
 
     /// <summary>Gets the body of a record: the slice of the source that lies inside its parent.</summary>
@@ -167,9 +191,11 @@ internal sealed class RecordReader
     /// <summary>Reads the next record header at <paramref name="position"/>, clamping it to <paramref name="end"/>.</summary>
     /// <param name="position">The offset of the header; below <paramref name="end"/>.</param>
     /// <param name="end">The end of the parent.</param>
+    /// <param name="depth">The depth of the record.</param>
     /// <param name="record">The record, or <see langword="default"/> when fewer than 8 bytes are left.</param>
     /// <returns><see langword="true"/> when a record was read.</returns>
-    private bool TryReadRecord(long position, long end, out RecordEntry record)
+    /// <exception cref="ResourceLimitExceededException">The record is deeper than <see cref="PptLimits.MaxRecordDepth"/>, or it is the one after <see cref="PptLimits.MaxRecordCount"/>.</exception>
+    private bool TryReadRecord(long position, long end, int depth, out RecordEntry record)
     {
         long left = end - position;
         if (left < RecordHeader.Size)
@@ -177,6 +203,19 @@ internal sealed class RecordReader
             ReportShortRecord(position);
             record = default;
             return false;
+        }
+
+        // The limits come before anything is read from the record, so a hostile file stops at the first record that is too deep or too many.
+        // The location is made only when a limit is exceeded, so reading a record allocates nothing.
+        if (depth > _limits.MaxRecordDepth)
+        {
+            PptLimits.Require(_reporter, PptLimits.RecordDepthId, _limits.MaxRecordDepth, depth, Location(position));
+        }
+
+        long count = Interlocked.Increment(ref _recordCount);
+        if (count > _limits.MaxRecordCount)
+        {
+            PptLimits.Require(_reporter, PptLimits.RecordCountId, _limits.MaxRecordCount, count, Location(position));
         }
 
         Span<byte> buffer = stackalloc byte[RecordHeader.Size];
@@ -199,7 +238,7 @@ internal sealed class RecordReader
             }
         }
 
-        record = new RecordEntry(header, position, bodyLength);
+        record = new RecordEntry(header, position, bodyLength) { Depth = depth };
         return true;
     }
 
@@ -240,14 +279,16 @@ internal sealed class RecordReader
     {
         private readonly RecordReader _owner;
         private readonly long _end;
+        private readonly int _depth;
         private long _position;
         private RecordEntry _current;
 
-        internal RecordWalk(RecordReader owner, long start, long end)
+        internal RecordWalk(RecordReader owner, long start, long end, int depth)
         {
             _owner = owner;
             _position = start;
             _end = end;
+            _depth = depth;
             _current = default;
         }
 
@@ -263,6 +304,7 @@ internal sealed class RecordReader
 
         /// <summary>Moves to the next record of the level.</summary>
         /// <returns><see langword="false"/> at the end of the range, or after trailing bytes too short for a header.</returns>
+        /// <exception cref="ResourceLimitExceededException">The record is deeper than <see cref="PptLimits.MaxRecordDepth"/>, or it is the one after <see cref="PptLimits.MaxRecordCount"/> (FR-PPT-015).</exception>
         public bool MoveNext()
         {
             if (_position >= _end)
@@ -270,7 +312,7 @@ internal sealed class RecordReader
                 return false;
             }
 
-            if (!_owner.TryReadRecord(_position, _end, out _current))
+            if (!_owner.TryReadRecord(_position, _end, _depth, out _current))
             {
                 _position = _end;
                 return false;
