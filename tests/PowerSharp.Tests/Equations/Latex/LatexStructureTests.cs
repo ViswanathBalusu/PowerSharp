@@ -578,18 +578,6 @@ public sealed class LatexStructureTests
         Assert.HasCount(30_000, zone.Nodes);
     }
 
-    [TestMethod]
-    [DataRow(@"\text{a}")]
-    [DataRow(@"\begin{matrix}a\end{matrix}")]
-    [DataRow(@"\mathbf{x}")]
-    public void ConstructsOfTheOtherMappers_FailWithPSA1902_UntilTheyAreAttached(string latex)
-    {
-        MathParseException error = Fails(latex);
-
-        Assert.AreEqual(LatexErrorCodes.Unsupported, error.Code);
-        Assert.AreEqual(0, error.Position);
-    }
-
     private static string Repeat(string text, int count)
     {
         var builder = new StringBuilder(text.Length * count);

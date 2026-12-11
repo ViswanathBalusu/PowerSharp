@@ -68,6 +68,7 @@ internal sealed class LatexStructureMapper
     private readonly string _input;
     private readonly DiagnosticsReporter? _reporter;
     private readonly LatexDecorationMapper _decorations;
+    private readonly LatexEnvironmentMapper _environments;
     private readonly List<LatexMappingWarning> _warnings = [];
     private readonly Dictionary<IReadOnlyList<LatexSyntax>, int[]> _partners = new(ReferenceEqualityComparer.Instance);
     private int _depth;
@@ -82,7 +83,12 @@ internal sealed class LatexStructureMapper
         _input = input;
         _reporter = reporter;
         _decorations = new LatexDecorationMapper(this);
+        _environments = new LatexEnvironmentMapper(this, input);
+        Runs = new LatexRunMapper(this);
     }
+
+    /// <summary>Gets the mapper of the font, text, spacing and colour commands (T19.06.05).</summary>
+    internal LatexRunMapper Runs { get; }
 
     /// <summary>Gets the constructs that were converted with a loss, in input order.</summary>
     internal IReadOnlyList<LatexMappingWarning> Warnings => _warnings;
@@ -120,7 +126,7 @@ internal sealed class LatexStructureMapper
     // ------------------------------------------------------------------ sequences and terms
 
     // Maps items[start..end) to nodes. Every call that recurses into a group or a body passes here, which bounds the recursion.
-    private List<MathNode> MapRange(IReadOnlyList<LatexSyntax> items, int start, int end)
+    internal List<MathNode> MapRange(IReadOnlyList<LatexSyntax> items, int start, int end)
     {
         if (start >= end)
         {
@@ -161,6 +167,12 @@ internal sealed class LatexStructureMapper
                 if (command.Kind == LatexCommandKind.Command && IsFunction(command))
                 {
                     return MapFunction(items, index, end, command, null, sink);
+                }
+
+                if (command is { Kind: LatexCommandKind.Command, Name: "color" })
+                {
+                    // A colour switch colours the rest of its group, which only the sequence can see.
+                    return Runs.MapColorSwitch(items, index, end, command, sink);
                 }
             }
 
@@ -306,7 +318,11 @@ internal sealed class LatexStructureMapper
                 MapCommand(command, sink);
                 break;
             default:
-                Unsupported(atom);
+                if (!_environments.TryMapAtom(atom, sink))
+                {
+                    Unsupported(atom);
+                }
+
                 break;
         }
     }
@@ -367,7 +383,7 @@ internal sealed class LatexStructureMapper
                 sink.Add(Build(command, () => MathBuilder.PreSubSup(Spec(baseNodes), Spec(subscript), Spec(superscript))));
                 break;
             default:
-                if (!_decorations.TryMapCommand(command, sink))
+                if (!_decorations.TryMapCommand(command, sink) && !Runs.TryMapCommand(command, sink) && !_environments.TryMapCommand(command))
                 {
                     Unsupported(command);
                 }
@@ -878,7 +894,8 @@ internal sealed class LatexStructureMapper
                 && properties.Script is null
                 && properties.Style is null
                 && properties.Break is null
-                && properties.AlignmentPoint is null;
+                && properties.AlignmentPoint is null
+                && !LatexRunMapper.HasFill(run);
         }
 
         private void Flush()

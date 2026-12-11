@@ -397,9 +397,9 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.06.05 — Fonts, text, spacing, colour and Unicode input
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: todo
 - Estimate: S
-- Depends on: T19.06.02
+- Depends on: T19.06.02, T11.28.01
 - Spec: FR-MTH-115, FR-MTH-116, FR-MTH-117, FR-MTH-120, FR-MTH-121
 - Files: src/PowerSharp/Equations/Latex/LatexRunMapper.cs
 - Done when: Font commands set style and script, text commands make normal-text runs, spacing commands map to Unicode spaces (`\!` dropped with a warning), colours set solid fills, and Unicode characters pass through.

@@ -404,31 +404,9 @@ internal sealed class LatexDecorationMapper
         return _owner.MapGroup(LatexStructureMapper.ArgumentGroup(command, argument));
     }
 
-    // The text argument of \fbox as normal-text runs, with the math inside $…$ mapped as math. A text command inside belongs to the text mapper.
+    // The text argument of \fbox as normal-text runs, with the math inside $…$ mapped as math and the text commands inside as the text mapper maps them.
     private List<MathNode> MapText(LatexText text)
     {
-        var sink = new LatexStructureMapper.NodeSink();
-        foreach (LatexSyntax part in text.Parts)
-        {
-            switch (part)
-            {
-                case LatexTextSpan span:
-                    if (span.Text.Length > 0)
-                    {
-                        _owner.CheckRunText(span, span.Text);
-                        sink.Add(MathBuilder.Normal(span.Text));
-                    }
-
-                    break;
-                case LatexGroup group:
-                    sink.AddRange(_owner.MapGroup(group));
-                    break;
-                default:
-                    _owner.Fail(LatexErrorCodes.Unsupported, part, null, "a text command inside \\fbox is not supported by the decoration mapper");
-                    break;
-            }
-        }
-
-        return sink.Finish();
+        return _owner.Runs.MapText(text);
     }
 }

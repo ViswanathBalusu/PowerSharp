@@ -388,7 +388,7 @@ public sealed class LatexDecorationTests
         Check(@"\fbox{some text}", Tag("m:borderBox", Tag("m:e", Normal("some text"))));
         Check(@"\fbox{a $x^2$ b}", Tag("m:borderBox", Tag("m:e", Normal("a ") + Sup(R("x"), R("2")) + Normal(" b"))));
         Check(@"\fbox{}", Tag("m:borderBox", Tag("m:e")));
-        Assert.AreEqual(LatexErrorCodes.Unsupported, Fails(@"\fbox{a \textbf{b}}").Code);
+        Check(@"\fbox{a \textbf{b}}", Tag("m:borderBox", Tag("m:e", Normal("a ") + "<m:r><m:rPr><m:nor m:val=\"1\"/><m:sty m:val=\"b\"/></m:rPr><m:t>b</m:t></m:r>")));
     }
 
     [TestMethod]
