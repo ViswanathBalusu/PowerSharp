@@ -3,6 +3,7 @@
 using System;
 using System.Buffers;
 using PowerSharp.Text.Fonts;
+using PowerSharp.Text.Fonts.OpenType.Layout;
 
 namespace PowerSharp.Text.Shaping;
 
@@ -16,7 +17,7 @@ internal enum GlyphProperties : ushort
     /// <summary>A mark: <c>GDEF</c> glyph class 3, or, when the face has no glyph classes, a character of General_Category Mn or Me that is not default-ignorable.</summary>
     Mark = 1 << 0,
 
-    /// <summary>A glyph that replaced several glyphs (set by the substitution stage).</summary>
+    /// <summary>A glyph that replaced several glyphs: a GSUB ligature substitution formed it (set by the substitution stage).</summary>
     Ligature = 1 << 1,
 
     /// <summary>The character is Default_Ignorable_Code_Point: the finishing stage hides it (chapter 12 section 6.10.1, step 7).</summary>
@@ -33,6 +34,15 @@ internal enum GlyphProperties : ushort
 
     /// <summary>The character was replaced by its Bidi_Mirroring_Glyph (chapter 12 section 6.8).</summary>
     Mirrored = 1 << 6,
+
+    /// <summary>A GSUB lookup substituted the glyph.</summary>
+    Substituted = 1 << 7,
+
+    /// <summary>
+    /// The glyph is one of several that a GSUB multiple substitution put in place of one glyph; <see cref="GlyphInfo.LigatureComponent"/>
+    /// holds its index in that sequence, so that mark positioning can attach to the first of them only.
+    /// </summary>
+    Multiplied = 1 << 8,
 }
 
 /// <summary>One glyph of a <see cref="ShapingBuffer"/>.</summary>
@@ -55,6 +65,39 @@ internal struct GlyphInfo
 
     /// <summary>The feature mask (<see cref="FeaturePlan"/>): a lookup applies to the glyph when its mask shares a bit with this one.</summary>
     public uint Mask;
+
+    /// <summary>
+    /// The glyph class that lookup flags test (<see cref="LookupFlagFilter"/>): the <c>GDEF</c> class of the glyph when the face has glyph
+    /// classes; otherwise mark for a mark (<see cref="GlyphProperties.Mark"/>), ligature for a glyph a ligature substitution formed and
+    /// base for any other glyph. Set when substitution starts (<see cref="GsubApplier.SetGlyphClasses"/>) and on every substitution.
+    /// </summary>
+    public GlyphClass Class;
+
+    /// <summary>
+    /// The ligature the glyph belongs to, 0 for none: a ligature glyph has the ID it was given when it was formed, and a mark that lay
+    /// between its components, or followed them, has the same ID with <see cref="LigatureComponent"/> telling which component it follows.
+    /// </summary>
+    public int LigatureId;
+
+    /// <summary>
+    /// For a mark with a <see cref="LigatureId"/>, the component of the ligature it attaches to, from 1; for a glyph of a multiple
+    /// substitution (<see cref="GlyphProperties.Multiplied"/>), its index in the sequence, from 0; otherwise 0 (a ligature glyph itself).
+    /// </summary>
+    public int LigatureComponent;
+
+    /// <summary>For a ligature glyph, the number of components it was formed from (counting the components of ligatures it absorbed); 0 otherwise.</summary>
+    public int ComponentCount;
+
+    /// <summary>Gets the number of components the glyph stands for: <see cref="ComponentCount"/> for a ligature glyph, 1 for any other glyph.</summary>
+    public readonly int Components => Class == GlyphClass.Ligature && ComponentCount > 0 ? ComponentCount : 1;
+
+    /// <summary>Sets the glyph class and keeps <see cref="GlyphProperties.Mark"/> in step with it.</summary>
+    /// <param name="value">The class.</param>
+    public void SetClass(GlyphClass value)
+    {
+        Class = value;
+        Properties = value == GlyphClass.Mark ? Properties | GlyphProperties.Mark : Properties & ~GlyphProperties.Mark;
+    }
 }
 
 /// <summary>
@@ -70,20 +113,36 @@ internal struct GlyphInfo
 /// so every glyph of the result maps to one UTF-16 range made of whole grapheme clusters.
 /// </para>
 /// <para>
-/// The buffer may hold at most <see cref="MaxLength"/> glyphs, <c>Shaping.MaxBufferFactor</c> (32) per UTF-16 code unit of the item
-/// (chapter 12 section 8.2); a stage that would grow it further stops and reports PS1220 (T12.04.07).
+/// A substitution pass reads the glyphs from a cursor (<see cref="Index"/>) and writes its result to an output sequence
+/// (<see cref="ClearOutput"/>, <see cref="NextGlyph"/>, <see cref="ReplaceGlyph"/>, <see cref="SwapBuffers"/>): the glyphs before the
+/// cursor are the output written so far, which backtrack sequences match (<see cref="GetBacktrack"/>), the glyphs from the cursor on are
+/// the input not yet read, which input and lookahead sequences match. Every pass is linear in the number of glyphs; only a nested
+/// lookup that rewinds before the cursor (<see cref="MoveTo"/>) moves glyphs back.
+/// </para>
+/// <para>
+/// The buffer may hold at most <see cref="MaxLength"/> glyphs, <c>Shaping.MaxBufferFactor</c> (32) per UTF-16 code unit of the item, and
+/// shaping may run at most <see cref="MaxOperations"/> operations, <c>Shaping.MaxOperationsFactor</c> (1,024) per code unit and at least
+/// 16,384 (chapter 12 section 8.2). A stage that would exceed either limit leaves the glyphs as they are, sets
+/// <see cref="BufferLimitExceeded"/> or <see cref="OperationLimitExceeded"/> and stops; reporting PS1220 and the unshaped fallback are
+/// T12.04.07.
 /// </para>
 /// </remarks>
 internal sealed class ShapingBuffer
 {
     /// <summary>The most glyphs per UTF-16 code unit of the item: <c>Shaping.MaxBufferFactor</c> (chapter 12 section 8.2).</summary>
-    public const int MaxBufferFactor = 32;
+    public const int MaxBufferFactor = TextLimits.ShapingMaxBufferFactor;
 
     private const int MinimumCapacity = 8;
 
     private GlyphInfo[] _info;
     private GlyphPosition[] _positions;
     private int _count;
+    private GlyphInfo[] _output = [];
+    private int _outputLength;
+    private int _index;
+    private bool _haveOutput;
+    private long _operations;
+    private int _lastLigatureId;
 
     /// <summary>Initializes an empty buffer for an item.</summary>
     /// <param name="textStart">The UTF-16 index of the item in the context text.</param>
@@ -99,6 +158,7 @@ internal sealed class ShapingBuffer
         Direction = direction;
         IsVertical = vertical;
         MaxLength = (int)Math.Min(Array.MaxLength, Math.Max((long)textLength * MaxBufferFactor, MinimumCapacity));
+        MaxOperations = TextLimits.MaxShapingOperations(textLength);
         int capacity = Math.Max(textLength, MinimumCapacity);
         _info = new GlyphInfo[capacity];
         _positions = new GlyphPosition[capacity];
@@ -128,6 +188,252 @@ internal sealed class ShapingBuffer
     /// <summary>Gets the glyph positions, parallel to <see cref="Info"/>.</summary>
     public Span<GlyphPosition> Positions => _positions.AsSpan(0, _count);
 
+    /// <summary>Gets the most operations shaping may run for the item: <c>Shaping.MaxOperationsFactor</c> per UTF-16 code unit, at least 16,384.</summary>
+    public long MaxOperations { get; }
+
+    /// <summary>Gets the operations counted so far (<see cref="TryCountOperation"/>).</summary>
+    public long Operations => _operations;
+
+    /// <summary>Gets a value indicating whether a stage needed more glyphs than <see cref="MaxLength"/> and stopped.</summary>
+    public bool BufferLimitExceeded { get; private set; }
+
+    /// <summary>Gets a value indicating whether a stage needed more operations than <see cref="MaxOperations"/> and stopped.</summary>
+    public bool OperationLimitExceeded { get; private set; }
+
+    /// <summary>Gets a value indicating whether either limit was exceeded: no stage changes the glyphs any more.</summary>
+    public bool LimitExceeded => BufferLimitExceeded || OperationLimitExceeded;
+
+    /// <summary>Gets a value indicating whether a substitution pass is writing an output sequence (<see cref="ClearOutput"/>).</summary>
+    public bool HasOutput => _haveOutput;
+
+    /// <summary>Gets or sets the cursor: the index in <see cref="Info"/> of the next glyph a pass reads, from 0 to <see cref="Count"/>.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value is negative or above <see cref="Count"/>.</exception>
+    public int Index
+    {
+        get => _index;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(value);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(value, _count);
+            _index = value;
+        }
+    }
+
+    /// <summary>Gets the glyph at the cursor; <see cref="Index"/> must be less than <see cref="Count"/>.</summary>
+    public ref GlyphInfo Current => ref _info[_index];
+
+    /// <summary>
+    /// Gets the number of glyphs before the cursor that a backtrack sequence may match: the output written so far during a substitution
+    /// pass, the glyphs before <see cref="Index"/> otherwise.
+    /// </summary>
+    public int BacktrackLength => _haveOutput ? _outputLength : _index;
+
+    /// <summary>Gets the number of glyphs from the cursor on: the input a pass has not read yet.</summary>
+    public int LookaheadLength => _count - _index;
+
+    /// <summary>Gets the output written so far by a substitution pass, or the glyphs before the cursor when there is no pass.</summary>
+    public Span<GlyphInfo> Output => _haveOutput ? _output.AsSpan(0, _outputLength) : _info.AsSpan(0, _index);
+
+    /// <summary>Gets a glyph before the cursor (see <see cref="BacktrackLength"/>).</summary>
+    /// <param name="position">The position, less than <see cref="BacktrackLength"/>.</param>
+    /// <returns>The glyph.</returns>
+    public ref GlyphInfo GetBacktrack(int position)
+    {
+        return ref (_haveOutput ? _output : _info)[position];
+    }
+
+    /// <summary>Counts one shaping operation (FR-LYT-153).</summary>
+    /// <returns><see langword="false"/>, with <see cref="OperationLimitExceeded"/> set, when the count passes <see cref="MaxOperations"/>.</returns>
+    public bool TryCountOperation()
+    {
+        if (OperationLimitExceeded)
+        {
+            return false;
+        }
+
+        if (++_operations <= MaxOperations)
+        {
+            return true;
+        }
+
+        OperationLimitExceeded = true;
+        return false;
+    }
+
+    /// <summary>Gives a new ligature its ID (<see cref="GlyphInfo.LigatureId"/>), unique in the buffer.</summary>
+    /// <returns>The ID, from 1.</returns>
+    public int AllocateLigatureId()
+    {
+        _lastLigatureId = _lastLigatureId == int.MaxValue ? 1 : _lastLigatureId + 1;
+        return _lastLigatureId;
+    }
+
+    /// <summary>Starts a substitution pass: the cursor goes to the first glyph and the output is empty.</summary>
+    public void ClearOutput()
+    {
+        _haveOutput = true;
+        _outputLength = 0;
+        _index = 0;
+        if (_output.Length < _info.Length)
+        {
+            _output = new GlyphInfo[_info.Length];
+        }
+    }
+
+    /// <summary>
+    /// Ends a substitution pass: the glyphs not read yet follow the output, and the output becomes the glyphs of the buffer. The positions
+    /// are reset to zero; positioning follows substitution.
+    /// </summary>
+    public void SwapBuffers()
+    {
+        if (!_haveOutput)
+        {
+            return;
+        }
+
+        int rest = _count - _index;
+        EnsureOutputCapacity(_outputLength + rest);
+        Array.Copy(_info, _index, _output, _outputLength, rest);
+        _outputLength += rest;
+        (_info, _output) = (_output, _info);
+        _count = _outputLength;
+        _haveOutput = false;
+        _outputLength = 0;
+        _index = 0;
+        if (_positions.Length != _info.Length)
+        {
+            _positions = new GlyphPosition[_info.Length];
+        }
+        else
+        {
+            Array.Clear(_positions, 0, _count);
+        }
+    }
+
+    /// <summary>Copies the glyph at the cursor to the output unchanged and moves the cursor on.</summary>
+    public void NextGlyph()
+    {
+        EnsureOutputCapacity(_outputLength + 1);
+        _output[_outputLength++] = _info[_index++];
+    }
+
+    /// <summary>Writes the glyph at the cursor to the output with another glyph ID and moves the cursor on.</summary>
+    /// <param name="glyph">The new glyph ID.</param>
+    /// <returns>The glyph written, for its class and properties to be set.</returns>
+    public ref GlyphInfo ReplaceGlyph(ushort glyph)
+    {
+        ref GlyphInfo written = ref OutputGlyph(glyph);
+        _index++;
+        return ref written;
+    }
+
+    /// <summary>
+    /// Writes a copy of the glyph at the cursor to the output with another glyph ID, without moving the cursor (a multiple substitution
+    /// writes several, then <see cref="SkipGlyph"/>). The caller checks the growth first (<see cref="CanGrow"/>).
+    /// </summary>
+    /// <param name="glyph">The new glyph ID.</param>
+    /// <returns>The glyph written.</returns>
+    public ref GlyphInfo OutputGlyph(ushort glyph)
+    {
+        EnsureOutputCapacity(_outputLength + 1);
+        ref GlyphInfo written = ref _output[_outputLength++];
+        written = _info[_index];
+        written.GlyphId = glyph;
+        return ref written;
+    }
+
+    /// <summary>Moves the cursor past the glyph at it without writing it (it was consumed by a substitution).</summary>
+    public void SkipGlyph()
+    {
+        _index++;
+    }
+
+    /// <summary>
+    /// Drops the glyph at the cursor (a multiple substitution with an empty sequence) and moves the cursor on. When no neighbour shares
+    /// its cluster, the cluster joins the previous glyph of the output, or else the next glyph, so the characters keep a glyph.
+    /// </summary>
+    public void DeleteGlyph()
+    {
+        int cluster = _info[_index].Cluster;
+        bool shared = (_index + 1 < _count && _info[_index + 1].Cluster == cluster) || (_outputLength > 0 && _output[_outputLength - 1].Cluster == cluster);
+        if (!shared && _haveOutput && _outputLength > 0)
+        {
+            int previous = _output[_outputLength - 1].Cluster;
+            for (int i = _outputLength; cluster < previous && i > 0 && _output[i - 1].Cluster == previous; i--)
+            {
+                _output[i - 1].Cluster = cluster;
+            }
+        }
+        else if (!shared && _index + 1 < _count)
+        {
+            MergeClusters(_index, _index + 2);
+        }
+
+        _index++;
+    }
+
+    /// <summary>
+    /// Tells whether the buffer may grow by a number of glyphs: the glyphs written, those not read yet and the new ones must not pass
+    /// <see cref="MaxLength"/>. Sets <see cref="BufferLimitExceeded"/> when they would.
+    /// </summary>
+    /// <param name="glyphs">The number of glyphs to add.</param>
+    /// <returns><see langword="true"/> when the buffer may grow.</returns>
+    public bool CanGrow(int glyphs)
+    {
+        long length = (_haveOutput ? _outputLength + (long)(_count - _index) : _count) + glyphs;
+        if (length <= MaxLength)
+        {
+            return true;
+        }
+
+        BufferLimitExceeded = true;
+        return false;
+    }
+
+    /// <summary>
+    /// Moves the cursor so that <paramref name="position"/> glyphs precede it, counting the output written so far: forward by copying
+    /// glyphs to the output, backward by moving output glyphs back to the input (a nested lookup applies at an earlier position of a
+    /// matched context). Without an output sequence, sets <see cref="Index"/>.
+    /// </summary>
+    /// <param name="position">The new number of glyphs before the cursor, at most <see cref="BacktrackLength"/> plus <see cref="LookaheadLength"/>.</param>
+    /// <returns><see langword="false"/> when the position is out of range; nothing moves.</returns>
+    public bool MoveTo(int position)
+    {
+        if (position < 0 || position > BacktrackLength + LookaheadLength)
+        {
+            return false;
+        }
+
+        if (!_haveOutput)
+        {
+            _index = position;
+            return true;
+        }
+
+        if (position > _outputLength)
+        {
+            int count = position - _outputLength;
+            EnsureOutputCapacity(position);
+            Array.Copy(_info, _index, _output, _outputLength, count);
+            _index += count;
+            _outputLength += count;
+        }
+        else if (position < _outputLength)
+        {
+            int count = _outputLength - position;
+            if (_index < count)
+            {
+                ShiftInputForward(count - _index);
+            }
+
+            _index -= count;
+            _outputLength -= count;
+            Array.Copy(_output, _outputLength, _info, _index, count);
+        }
+
+        return true;
+    }
+
     /// <summary>Appends a character, with glyph 0 and a zero position.</summary>
     /// <param name="codePoint">The character.</param>
     /// <param name="cluster">The UTF-16 index of its cluster in the context text.</param>
@@ -155,7 +461,8 @@ internal sealed class ShapingBuffer
     /// <summary>
     /// Gives the glyphs <paramref name="start"/> to <paramref name="end"/> (exclusive) one cluster, the smallest of their clusters, and
     /// extends the merge to the neighbouring glyphs that shared a cluster with the first or the last of them, so that no cluster is split.
-    /// A stage calls this when it joins or reorders glyphs of several clusters (a ligature, a reordered syllable).
+    /// A stage calls this when it joins or reorders glyphs of several clusters (a ligature, a reordered syllable). During a substitution
+    /// pass the indexes are those of the input from the cursor on, and the merge extends into the output written before the cursor.
     /// </summary>
     /// <param name="start">The first glyph.</param>
     /// <param name="end">The glyph after the last.</param>
@@ -175,7 +482,8 @@ internal sealed class ShapingBuffer
             smallest = Math.Min(smallest, info[i].Cluster);
         }
 
-        while (start > 0 && info[start - 1].Cluster == info[start].Cluster)
+        int lowest = _haveOutput ? Math.Min(_index, start) : 0;
+        while (start > lowest && info[start - 1].Cluster == info[start].Cluster)
         {
             start--;
         }
@@ -183,6 +491,15 @@ internal sealed class ShapingBuffer
         while (end < info.Length && info[end].Cluster == info[end - 1].Cluster)
         {
             end++;
+        }
+
+        if (_haveOutput && start == _index && info[start].Cluster != smallest)
+        {
+            int joined = info[start].Cluster;
+            for (int i = _outputLength; i > 0 && _output[i - 1].Cluster == joined; i--)
+            {
+                _output[i - 1].Cluster = smallest;
+            }
         }
 
         for (int i = start; i < end; i++)
@@ -287,5 +604,26 @@ internal sealed class ShapingBuffer
         }
 
         return flags;
+    }
+
+    private void EnsureOutputCapacity(int length)
+    {
+        if (_output.Length < length)
+        {
+            Array.Resize(ref _output, (int)Math.Min(Array.MaxLength, Math.Max(length, _output.Length * 2L)));
+        }
+    }
+
+    /// <summary>Moves the input from the cursor on forward by <paramref name="count"/> glyphs, making room before the cursor.</summary>
+    private void ShiftInputForward(int count)
+    {
+        if (_info.Length < _count + count)
+        {
+            Array.Resize(ref _info, (int)Math.Min(Array.MaxLength, Math.Max(_count + (long)count, _info.Length * 2L)));
+        }
+
+        Array.Copy(_info, _index, _info, _index + count, _count - _index);
+        _count += count;
+        _index += count;
     }
 }

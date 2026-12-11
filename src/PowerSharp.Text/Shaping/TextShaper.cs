@@ -21,7 +21,7 @@ namespace PowerSharp.Text.Shaping;
 /// <item><description>Normalize: each grapheme cluster is decomposed canonically and recomposed as far as the face maps the composites.</description></item>
 /// <item><description>Map characters to glyphs with the <c>cmap</c>, variation sequences through its format 14 subtable.</description></item>
 /// <item><description>Mirror: in a right-to-left item, mirrored characters take the glyph of their Bidi_Mirroring_Glyph unless the feature plan has the face's <c>rtlm</c>, which then gets them.</description></item>
-/// <item><description>Script-shaper preprocessing, GSUB features and GPOS features: the <see cref="FeaturePlan"/> of the item chooses the language system of the font for the request's script and language and collects the lookups of each stage; the stages that apply them follow (T12.04.03 onward).</description></item>
+/// <item><description>Script-shaper preprocessing, GSUB features and GPOS features: the <see cref="FeaturePlan"/> of the item chooses the language system of the font for the request's script and language and collects the lookups of each stage; the GSUB stages apply them (<see cref="GsubApplier"/>), GPOS follows (T12.04.04).</description></item>
 /// <item><description>Position: every glyph starts with its <c>hmtx</c> advance, or for vertical text its <c>vmtx</c> advance height downwards.</description></item>
 /// <item><description>Finish: the clusters are made monotonic, and the glyphs are put in visual order.</description></item>
 /// </list>
@@ -87,6 +87,10 @@ public sealed class TextShaper
             }
 
             MappingStage.Mirror(buffer, face, plan.GetMask(FeatureTags.Rtlm));
+
+            // Stage 5 (FR-LYT-142). A buffer that exceeds a shaping limit keeps the glyphs substitution had reached; reporting PS1220 and
+            // the unshaped fallback are T12.04.07.
+            GsubApplier.Substitute(buffer, face, plan);
 
             // Stage 6, before any positioning feature: the default advances.
             SetDefaultAdvances(buffer, face);
