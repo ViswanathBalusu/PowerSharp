@@ -5884,3 +5884,49 @@ static readonly PowerSharp.Formats.ProvenanceTags.KindName -> string!
 static readonly PowerSharp.Formats.ProvenanceTags.PageName -> string!
 static readonly PowerSharp.Formats.ProvenanceTags.RangeName -> string!
 static readonly PowerSharp.Formats.ProvenanceTags.SourceName -> string!
+PowerSharp.LoadOptions.DefaultTextLanguage.get -> string?
+PowerSharp.LoadOptions.DefaultTextLanguage.init -> void
+PowerSharp.LoadOptions.DeferSlideParsing.get -> bool
+PowerSharp.LoadOptions.DeferSlideParsing.init -> void
+PowerSharp.LoadOptions.DropEmbeddedBinaries.get -> bool
+PowerSharp.LoadOptions.DropEmbeddedBinaries.init -> void
+PowerSharp.LoadOptions.EnableHistory.get -> bool
+PowerSharp.LoadOptions.EnableHistory.init -> void
+PowerSharp.LoadOptions.Limits.get -> PowerSharp.Primitives.Limits.ResourceLimits!
+PowerSharp.LoadOptions.Limits.init -> void
+PowerSharp.LoadOptions.MaxDegreeOfParallelism.get -> int
+PowerSharp.LoadOptions.MaxDegreeOfParallelism.init -> void
+PowerSharp.LoadOptions.MaxPasswordAttempts.get -> int
+PowerSharp.LoadOptions.MaxPasswordAttempts.init -> void
+PowerSharp.LoadOptions.Password.get -> PowerSharp.Security.SecretValue?
+PowerSharp.LoadOptions.Password.init -> void
+PowerSharp.LoadOptions.PasswordProvider.get -> System.Func<PowerSharp.Security.PasswordRequest, PowerSharp.Security.SecretValue?>?
+PowerSharp.LoadOptions.PasswordProvider.init -> void
+PowerSharp.LoadOptions.Repair.get -> PowerSharp.RepairPolicy
+PowerSharp.LoadOptions.Repair.init -> void
+PowerSharp.LoadOptions.Resources.get -> PowerSharp.Primitives.Resources.IResourceResolver?
+PowerSharp.LoadOptions.Resources.init -> void
+PowerSharp.LoadOptions.Scope.get -> PowerSharp.LoadScope
+PowerSharp.LoadOptions.Scope.init -> void
+PowerSharp.LoadScope
+PowerSharp.LoadScope.Full = 0 -> PowerSharp.LoadScope
+PowerSharp.LoadScope.PropertiesOnly = 1 -> PowerSharp.LoadScope
+PowerSharp.RepairPolicy
+PowerSharp.RepairPolicy.Repair = 0 -> PowerSharp.RepairPolicy
+PowerSharp.RepairPolicy.Strict = 1 -> PowerSharp.RepairPolicy
+PowerSharp.Security.PasswordRequest
+PowerSharp.Security.PasswordRequest.Attempt.get -> int
+PowerSharp.Security.PasswordRequest.Attempt.init -> void
+PowerSharp.Security.PasswordRequest.Deconstruct(out PowerSharp.DocumentFormat Format, out int Attempt, out int MaxAttempts) -> void
+PowerSharp.Security.PasswordRequest.Equals(PowerSharp.Security.PasswordRequest other) -> bool
+PowerSharp.Security.PasswordRequest.Format.get -> PowerSharp.DocumentFormat
+PowerSharp.Security.PasswordRequest.Format.init -> void
+PowerSharp.Security.PasswordRequest.MaxAttempts.get -> int
+PowerSharp.Security.PasswordRequest.MaxAttempts.init -> void
+PowerSharp.Security.PasswordRequest.PasswordRequest() -> void
+PowerSharp.Security.PasswordRequest.PasswordRequest(PowerSharp.DocumentFormat Format, int Attempt, int MaxAttempts) -> void
+override PowerSharp.Security.PasswordRequest.GetHashCode() -> int
+static PowerSharp.Security.PasswordRequest.operator !=(PowerSharp.Security.PasswordRequest left, PowerSharp.Security.PasswordRequest right) -> bool
+static PowerSharp.Security.PasswordRequest.operator ==(PowerSharp.Security.PasswordRequest left, PowerSharp.Security.PasswordRequest right) -> bool
+~override PowerSharp.Security.PasswordRequest.Equals(object obj) -> bool
+~override PowerSharp.Security.PasswordRequest.ToString() -> string

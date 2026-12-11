@@ -5,6 +5,10 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Fonts;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Resources;
+using PowerSharp.Primitives.Values;
+using PowerSharp.Security;
 using PowerSharp.Spreadsheet;
 using PowerSharp.Vba;
 
@@ -22,6 +26,9 @@ namespace PowerSharp;
 /// </remarks>
 public sealed record LoadOptions : OptionsBase
 {
+    private const int DefaultMaxPasswordAttempts = 3;
+    private const int MaxPasswordAttemptsLimit = 10;
+
     /// <summary>
     /// Gets the clock of the load. Library code reads time only through it (spec 01 section 7); tests pass a fixed
     /// provider. The default is <see cref="System.TimeProvider.System"/>.
@@ -87,10 +94,100 @@ public sealed record LoadOptions : OptionsBase
     /// </summary>
     public ChartWorkbookOptions Charts { get; init; } = ChartWorkbookOptions.Default;
 
+    /// <summary>
+    /// Gets the password of an encrypted document, or <see langword="null"/> (the default) when there is none (spec 07 section 3.4,
+    /// spec 32 IR-SEC-003, FR-SEC-003). It is a <see cref="SecretValue"/>, which never reveals its content, so the options can be
+    /// logged and compared safely (equality of two options compares the secret by reference). The caller owns the secret and disposes
+    /// it after the load. The password is tried first, as attempt 1 of <see cref="MaxPasswordAttempts"/>; a document that is not
+    /// encrypted ignores it.
+    /// </summary>
+    public SecretValue? Password { get; init; }
+
+    /// <summary>
+    /// Gets the callback that supplies the password of an encrypted document when <see cref="Password"/> is missing or was rejected, or
+    /// <see langword="null"/> (the default) (spec 32 section 4.1, FR-SEC-003, IR-SEC-003). The load calls it at most
+    /// <see cref="MaxPasswordAttempts"/> times in all, with the format of the document and the number of the attempt, only for a document
+    /// that is encrypted, and on the thread of the load.
+    /// </summary>
+    /// <remarks>
+    /// The callback returns a new <see cref="SecretValue"/> for each call, which the load disposes after the attempt (or keeps, when the
+    /// password is the right one, until the presentation no longer needs it), or <see langword="null"/> to cancel: the load then fails
+    /// with <see cref="EncryptedDocumentException"/> when no password was tried before, and with <see cref="InvalidPasswordException"/> when a
+    /// password was rejected. An exception that the callback throws ends the load and propagates unchanged.
+    /// </remarks>
+    public Func<PasswordRequest, SecretValue?>? PasswordProvider { get; init; }
+
+    /// <summary>
+    /// Gets how many passwords the load verifies before it fails with <see cref="InvalidPasswordException"/>, from 1 to 10; <see cref="Password"/>
+    /// counts as the first (spec 32 section 4.1, FR-SEC-003). The default is 3. Each attempt costs one key derivation of the container
+    /// (up to the spin count of the document), and none of them reads package bytes.
+    /// </summary>
+    public int MaxPasswordAttempts { get; init; } = DefaultMaxPasswordAttempts;
+
+    /// <summary>
+    /// Gets the resolver that decides whether, and how, the load may fetch external resources such as linked images and linked
+    /// media (spec 05 section 3.5, spec 01 section 7). When <see langword="null"/> (the default) the load uses
+    /// <see cref="ResourceResolvers.DenyAll"/> and never touches a file or the network on its own.
+    /// </summary>
+    public IResourceResolver? Resources { get; init; }
+
+    /// <summary>
+    /// Gets the language tag (BCP 47, RFC 5646) that text declaring no language of its own is given: it is the effective language of
+    /// such text (spec 07 FR-DOM-303, spec 11). The default is <see langword="null"/>, which leaves the language undeclared.
+    /// </summary>
+    public string? DefaultTextLanguage { get; init; }
+
+    /// <summary>
+    /// Gets a value that tells whether the load discards OLE embedded data, ActiveX persistence data and the VBA project, keeps the OLE
+    /// preview images, and reports the counts once as <c>PS0716</c> (spec 07 FR-DOM-302). The default is <see langword="false"/>:
+    /// the payloads are kept as blobs and never executed.
+    /// </summary>
+    public bool DropEmbeddedBinaries { get; init; }
+
+    /// <summary>
+    /// Gets what the load does with a document that is repairable but breaks the rules of its format (spec 07 FR-DOM-304). The
+    /// default is <see cref="RepairPolicy.Repair"/>: repair and warn. <see cref="RepairPolicy.Strict"/> fails with
+    /// <c>CorruptDocumentException</c> instead.
+    /// </summary>
+    public RepairPolicy Repair { get; init; } = RepairPolicy.Repair;
+
+    /// <summary>
+    /// Gets a value that tells whether the loaded presentation records the batches applied to it as reversible change sets for
+    /// <c>Undo</c>, <c>Redo</c> and checkpoints (spec 38 section on history). The default is <see langword="false"/>.
+    /// </summary>
+    public bool EnableHistory { get; init; }
+
+    /// <summary>
+    /// Gets how much of the document the load builds (spec 07 section 3.4, spec 21): <see cref="LoadScope.Full"/> (the default) or
+    /// <see cref="LoadScope.PropertiesOnly"/>.
+    /// </summary>
+    public LoadScope Scope { get; init; } = LoadScope.Full;
+
+    /// <summary>
+    /// Gets a value that tells whether a slide part is parsed only when its slide is first used, its raw part staying in the blob store
+    /// until then (spec 21 FR-PPTX-035). The default is <see langword="false"/>.
+    /// </summary>
+    public bool DeferSlideParsing { get; init; }
+
+    /// <summary>
+    /// Gets the largest number of slide parts a load may parse at the same time (spec 21 FR-PPTX-034). The default is 1, which parses
+    /// sequentially. A larger value gives the same model and the same diagnostics order as sequential parsing; where parallelism is not
+    /// supported (browser-wasm) the load stays sequential. The value must be at least 1.
+    /// </summary>
+    public int MaxDegreeOfParallelism { get; init; } = 1;
+
+    /// <summary>
+    /// Gets the limits that bound the load: sizes, counts, depths, ratios and the time of the work it may do on one document (spec 05
+    /// section 3.2, FR-DIA-131). The default is <see cref="ResourceLimits.Server"/>.
+    /// </summary>
+    public ResourceLimits Limits { get; init; } = ResourceLimits.Server;
+
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
-    /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/>, <see cref="Blobs"/>, <see cref="Fonts"/>, <see cref="Vba"/> or <see cref="Charts"/> is <see langword="null"/>, <see cref="Format"/> is not a
-    /// native document format, <see cref="SourceAccess"/> is not a member of the enumeration, or a composed options value is
+    /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/>, <see cref="Blobs"/>, <see cref="Fonts"/>, <see cref="Vba"/>, <see cref="Charts"/> or <see cref="Limits"/> is <see langword="null"/>,
+    /// <see cref="Format"/> is not a native document format, <see cref="SourceAccess"/>, <see cref="Repair"/> or <see cref="Scope"/> is not a member of its enumeration,
+    /// <see cref="DefaultTextLanguage"/> is not a well-formed language tag, <see cref="MaxDegreeOfParallelism"/> is below 1,
+    /// <see cref="MaxPasswordAttempts"/> is not from 1 to 10, or a composed options value is
     /// invalid; for <see cref="Diagnostics"/> the <see cref="ArgumentException.ParamName"/> is <c>Diagnostics</c>.
     /// </exception>
     public override void Validate()
@@ -138,5 +235,39 @@ public sealed record LoadOptions : OptionsBase
 
         RequireNotNull(Vba, nameof(Vba));
         RequireNotNull(Charts, nameof(Charts));
+
+        if (DefaultTextLanguage is { } language && !LanguageTag.IsWellFormed(language))
+        {
+            ThrowInvalid(nameof(DefaultTextLanguage), "The default text language must be a well-formed BCP 47 language tag such as \"en-US\", or null to leave it undeclared.");
+        }
+
+        if (!Enum.IsDefined(Repair))
+        {
+            ThrowInvalid(nameof(Repair), FormattableString.Invariant($"The repair policy must be Repair or Strict, but is {(int)Repair}."));
+        }
+
+        if (!Enum.IsDefined(Scope))
+        {
+            ThrowInvalid(nameof(Scope), FormattableString.Invariant($"The load scope must be Full or PropertiesOnly, but is {(int)Scope}."));
+        }
+
+        RequireAtLeast(MaxDegreeOfParallelism, 1, nameof(MaxDegreeOfParallelism));
+
+        if (MaxPasswordAttempts is < 1 or > MaxPasswordAttemptsLimit)
+        {
+            ThrowInvalid(
+                nameof(MaxPasswordAttempts),
+                FormattableString.Invariant($"The number of password attempts must be from 1 to {MaxPasswordAttemptsLimit}, but is {MaxPasswordAttempts}."));
+        }
+
+        RequireNotNull(Limits, nameof(Limits));
+        try
+        {
+            Limits.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Limits), "Limits is invalid: " + exception.Message);
+        }
     }
 }
