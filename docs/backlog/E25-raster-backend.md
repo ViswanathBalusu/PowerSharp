@@ -656,7 +656,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.08.04 — Pooled premultiplied surfaces and 16-bit intermediates
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T25.08.01
 - Spec: FR-RAS-020, FR-RAS-021, FR-RAS-024
