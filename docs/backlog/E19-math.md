@@ -387,7 +387,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.06.04 — Environments
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T19.06.02
 - Spec: FR-MTH-113
@@ -397,7 +397,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.06.05 — Fonts, text, spacing, colour and Unicode input
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T19.06.02
 - Spec: FR-MTH-115, FR-MTH-116, FR-MTH-117, FR-MTH-120, FR-MTH-121

@@ -209,7 +209,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.02.07 — Core properties codec
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.02.06, T04.05.07
 - Spec: FR-PKG-200..205, SR-PKG-006, SR-PKG-007
@@ -219,7 +219,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.02.08 — Thumbnail and digital-signature structure
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.02.06
 - Spec: FR-PKG-206..209, SR-PKG-008, SR-PKG-009
@@ -501,7 +501,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.06.02 — ZIP-based classification
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.06.01, T06.02.04, T06.02.06
 - Spec: FR-PKG-404, FR-PKG-405, FR-PKG-408, FR-PKG-410

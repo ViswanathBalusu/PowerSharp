@@ -626,7 +626,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.08.01 — Backend class, options and capabilities
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: S01.08
 - Spec: FR-RAS-001

@@ -38,7 +38,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.01.01 — Project skeleton and value serializer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T01.01.01
 - Spec: FR-PDF-030..034, IR-PDF-007

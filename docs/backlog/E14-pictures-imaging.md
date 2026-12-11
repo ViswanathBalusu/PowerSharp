@@ -264,7 +264,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.03.05 — DCT scaling
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T14.03.04
 - Spec: FR-IMG-259
@@ -274,7 +274,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.03.06 — Baseline JPEG encoder
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T14.03.04
 - Spec: FR-IMG-270..274, NFR-IMG-010
@@ -505,7 +505,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.06.03 — Units, viewports and transforms
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T14.06.02
 - Spec: FR-IMG-502, FR-IMG-504..506

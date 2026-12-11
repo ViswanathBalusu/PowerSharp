@@ -55,7 +55,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.01.03 — Resources, thumbnails and preserved files
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T23.01.02, T01.07.02
 - Spec: FR-ODP-006, FR-ODP-008, FR-ODP-009

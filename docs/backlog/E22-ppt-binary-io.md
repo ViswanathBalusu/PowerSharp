@@ -56,7 +56,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.01.03 — Limits and blob ranges for payload records
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T22.01.01, T01.07.02
 - Spec: FR-PPT-015, FR-PPT-016, FR-PPT-430, FR-PPT-431
