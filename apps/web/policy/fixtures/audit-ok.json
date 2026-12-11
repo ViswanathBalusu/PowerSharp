@@ -1,0 +1,9 @@
+{
+  "auditReportVersion": 2,
+  "vulnerabilities": {
+    "acorn": {
+      "name": "acorn",
+      "severity": "moderate"
+    }
+  }
+}

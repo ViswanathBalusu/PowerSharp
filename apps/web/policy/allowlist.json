@@ -1,0 +1,66 @@
+{
+  "description": "npm allow-list of apps/web (spec 02 section 2.4, FR-PLT-082, FR-PLT-083, FR-AGT-401, FR-AGT-508). Read by scripts/check-policy.mjs and scripts/check-imports.mjs. Adding a production root needs an approved ADR; its closure is listed here so that a change to it shows in review.",
+  "registry": "https://registry.npmjs.org/",
+  "licenses": {
+    "base": ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "0BSD"],
+    "developmentOnly": ["MPL-2.0", "BlueOak-1.0.0"],
+    "developmentOnlyReason": "D-152 (pending, default implemented): lightningcss and its platform packages (MPL-2.0, through vite) and minimatch with its helper (BlueOak-1.0.0, through eslint) are development tools that never ship; the base list alone applies to the production closure."
+  },
+  "production": {
+    "description": "Packages shipped to a browser. 'closure' lists the transitive packages of the root that the lock file resolves today; a package outside roots and closures fails the check.",
+    "roots": {
+      "svelte": {
+        "usedFor": "UI framework (D-104)",
+        "closure": [
+          "@jridgewell/gen-mapping",
+          "@jridgewell/remapping",
+          "@jridgewell/resolve-uri",
+          "@jridgewell/sourcemap-codec",
+          "@jridgewell/trace-mapping",
+          "@sveltejs/acorn-typescript",
+          "@types/estree",
+          "@typescript-eslint/types",
+          "acorn",
+          "aria-query",
+          "axobject-query",
+          "clsx",
+          "devalue",
+          "esm-env",
+          "esrap",
+          "is-reference",
+          "locate-character",
+          "magic-string",
+          "zimmerframe"
+        ]
+      }
+    },
+    "notYetAdded": "@ag-ui/client (FR-AGT-402) and @a2ui/lit with @a2ui/web_core (FR-AGT-435) are allowed by spec 02 section 2.4 once their closure passes the checks; add each as a root, with its closure, in the change that installs it."
+  },
+  "development": {
+    "description": "Tools named in spec 02 section 2.4. Their transitive closure is unrestricted by name but passes the license, install-script and advisory checks, and none of it may be imported by shipped code.",
+    "roots": [
+      "typescript",
+      "vite",
+      "@sveltejs/vite-plugin-svelte",
+      "svelte-check",
+      "eslint",
+      "@eslint/js",
+      "eslint-plugin-svelte",
+      "typescript-eslint",
+      "vitest",
+      "@playwright/test",
+      "@axe-core/playwright",
+      "vite-plugin-singlefile",
+      "@a2a-js/sdk",
+      "@cyclonedx/cyclonedx-npm"
+    ],
+    "installScripts": {
+      "fsevents": "Optional macOS file-watching dependency of vite, chokidar and vitest. It ships a prebuilt binary, is skipped on other platforms and never runs a script because every install uses --ignore-scripts."
+    }
+  },
+  "audit": {
+    "failOn": "high",
+    "description": "npm audit severities from this one upward (high and critical) fail the check in both closures."
+  },
+  "shippedEntryPoints": ["index.html"]
+}

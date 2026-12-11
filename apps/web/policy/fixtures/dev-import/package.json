@@ -1,0 +1,11 @@
+{
+  "name": "fixture",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "svelte": "5.60.2"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}

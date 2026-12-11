@@ -1,0 +1,13 @@
+{
+  "auditReportVersion": 2,
+  "vulnerabilities": {
+    "zimmerframe": {
+      "name": "zimmerframe",
+      "severity": "high"
+    },
+    "lightningcss": {
+      "name": "lightningcss",
+      "severity": "critical"
+    }
+  }
+}

@@ -12,7 +12,7 @@ Node.js and npm are used only in this folder. No .NET project runs them during r
 | Packages | Exact versions in `package.json`, resolved from registry.npmjs.org only, locked in the committed `package-lock.json`. |
 | Install scripts | Off (`ignore-scripts=true` in `.npmrc`). A package that needs one is not allowed. |
 | Allow-list | Spec 02 section 2.4: `svelte` ships; `typescript`, `vite`, `@sveltejs/vite-plugin-svelte`, `svelte-check`, `eslint` with its Svelte and TypeScript plugins, and `vitest` are development only. |
-| Licenses | MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC or 0BSD (the policy check is T41.09.02). |
+| Licenses | MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC or 0BSD for the whole closure, plus MPL-2.0 and BlueOak-1.0.0 in the development closure only (D-152). |
 
 Add a package only with `npm install --save-exact --ignore-scripts <name>@<version>`, and only when spec 02 section 2.4 names it or an approved ADR adds it.
 
@@ -25,7 +25,11 @@ npm run lint              # eslint (TypeScript and Svelte)
 npm test                  # vitest
 npm run build             # static files in dist/
 npm run dev               # Vite development server
+npm run check             # npm policy: allow-list, licenses, install scripts, advisories, import graph
+npm run test:policy       # tests of the policy checks (node --test, fixtures in policy/fixtures)
 ```
+
+`policy/allowlist.json` is the machine-readable form of spec 02 section 2.4. `npm run check:policy` computes the production and development closures from `package-lock.json` and fails on a package outside the allow-list, a license outside the list (MPL-2.0 and BlueOak-1.0.0 are allowed in the development closure only, D-152), an install script, a version that is not exact, a package that is not from registry.npmjs.org, or a high or critical `npm audit` advisory (it needs network access; `--no-audit` skips it). `npm run check:imports` walks the imports from the shipped entry points and fails when shipped code imports a development package.
 
 ## Layout
 
@@ -37,7 +41,7 @@ npm run dev               # Vite development server
 | `src/app.css` | Design tokens as CSS custom properties (FR-AGT-422). |
 | `dist/` | Build output, not committed. |
 
-The policy checks, workflow, reproducible build, SBOM and third-party notices are later tasks of story S41.09 (T41.09.02 to T41.09.04).
+The `web` workflow, reproducible build, SBOM and third-party notices are later tasks of story S41.09 (T41.09.03 and T41.09.04).
 
 ## License
 

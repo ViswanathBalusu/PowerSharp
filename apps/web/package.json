@@ -14,7 +14,11 @@
     "preview": "vite preview",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:policy": "node --test scripts/*.test.mjs",
+    "check:policy": "node scripts/check-policy.mjs",
+    "check:imports": "node scripts/check-imports.mjs",
+    "check": "npm run check:policy && npm run check:imports"
   },
   "dependencies": {
     "svelte": "5.60.2"
