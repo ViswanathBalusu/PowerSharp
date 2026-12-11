@@ -3058,3 +3058,139 @@ static PowerSharp.HyperlinkUse.operator !=(PowerSharp.HyperlinkUse left, PowerSh
 static PowerSharp.HyperlinkUse.operator ==(PowerSharp.HyperlinkUse left, PowerSharp.HyperlinkUse right) -> bool
 ~override PowerSharp.HyperlinkUse.Equals(object obj) -> bool
 ~override PowerSharp.HyperlinkUse.ToString() -> string
+PowerSharp.Agent.Refs.ElementRef
+PowerSharp.Agent.Refs.ElementRef.Append(PowerSharp.Agent.Refs.RefStep step) -> PowerSharp.Agent.Refs.ElementRef!
+PowerSharp.Agent.Refs.ElementRef.ElementRef(PowerSharp.Agent.Refs.RefScope scope, params System.ReadOnlySpan<PowerSharp.Agent.Refs.RefStep> steps) -> void
+PowerSharp.Agent.Refs.ElementRef.Equals(PowerSharp.Agent.Refs.ElementRef? other) -> bool
+PowerSharp.Agent.Refs.ElementRef.Parent.get -> PowerSharp.Agent.Refs.ElementRef?
+PowerSharp.Agent.Refs.ElementRef.Range.get -> PowerSharp.Agent.Refs.RefRange?
+PowerSharp.Agent.Refs.ElementRef.Scope.get -> PowerSharp.Agent.Refs.RefScope
+PowerSharp.Agent.Refs.ElementRef.Steps.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Refs.RefStep>!
+PowerSharp.Agent.Refs.ElementRef.WithRange(PowerSharp.Agent.Refs.RefRange? range) -> PowerSharp.Agent.Refs.ElementRef!
+PowerSharp.Agent.Refs.ElementRefJsonConverter
+PowerSharp.Agent.Refs.ElementRefJsonConverter.ElementRefJsonConverter() -> void
+PowerSharp.Agent.Refs.RefRange
+PowerSharp.Agent.Refs.RefRange.End.get -> int
+PowerSharp.Agent.Refs.RefRange.Equals(PowerSharp.Agent.Refs.RefRange other) -> bool
+PowerSharp.Agent.Refs.RefRange.Length.get -> int
+PowerSharp.Agent.Refs.RefRange.RefRange() -> void
+PowerSharp.Agent.Refs.RefRange.RefRange(int start, int end) -> void
+PowerSharp.Agent.Refs.RefRange.Start.get -> int
+PowerSharp.Agent.Refs.RefScope
+PowerSharp.Agent.Refs.RefScope.Equals(PowerSharp.Agent.Refs.RefScope other) -> bool
+PowerSharp.Agent.Refs.RefScope.Id.get -> uint
+PowerSharp.Agent.Refs.RefScope.Kind.get -> PowerSharp.Agent.Refs.RefScopeKind
+PowerSharp.Agent.Refs.RefScope.Name.get -> string?
+PowerSharp.Agent.Refs.RefScope.RefScope() -> void
+PowerSharp.Agent.Refs.RefScopeKind
+PowerSharp.Agent.Refs.RefScopeKind.Deck = 0 -> PowerSharp.Agent.Refs.RefScopeKind
+PowerSharp.Agent.Refs.RefScopeKind.HandoutMaster = 6 -> PowerSharp.Agent.Refs.RefScopeKind
+PowerSharp.Agent.Refs.RefScopeKind.Image = 8 -> PowerSharp.Agent.Refs.RefScopeKind
+PowerSharp.Agent.Refs.RefScopeKind.Layout = 2 -> PowerSharp.Agent.Refs.RefScopeKind
+PowerSharp.Agent.Refs.RefScopeKind.Master = 3 -> PowerSharp.Agent.Refs.RefScopeKind
+PowerSharp.Agent.Refs.RefScopeKind.Notes = 4 -> PowerSharp.Agent.Refs.RefScopeKind
+PowerSharp.Agent.Refs.RefScopeKind.NotesMaster = 5 -> PowerSharp.Agent.Refs.RefScopeKind
+PowerSharp.Agent.Refs.RefScopeKind.Section = 7 -> PowerSharp.Agent.Refs.RefScopeKind
+PowerSharp.Agent.Refs.RefScopeKind.Slide = 1 -> PowerSharp.Agent.Refs.RefScopeKind
+PowerSharp.Agent.Refs.RefScopeKind.Theme = 9 -> PowerSharp.Agent.Refs.RefScopeKind
+PowerSharp.Agent.Refs.RefStep
+PowerSharp.Agent.Refs.RefStep.Column.get -> int
+PowerSharp.Agent.Refs.RefStep.Equals(PowerSharp.Agent.Refs.RefStep other) -> bool
+PowerSharp.Agent.Refs.RefStep.Id.get -> uint
+PowerSharp.Agent.Refs.RefStep.Index.get -> int
+PowerSharp.Agent.Refs.RefStep.Key.get -> string?
+PowerSharp.Agent.Refs.RefStep.Kind.get -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStep.Name.get -> string!
+PowerSharp.Agent.Refs.RefStep.RefStep() -> void
+PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Axis = 9 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.BackWall = 19 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Bookmark = 33 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Caption = 32 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Cell = 5 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Chart = 6 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Comment = 36 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Control = 31 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.DataLabels = 13 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.DataTable = 17 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.DownBars = 22 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Effect = 30 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.ErrorBars = 15 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Floor = 18 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.InteractiveSequence = 29 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Legend = 11 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.LegendEntry = 12 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.MainSequence = 28 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Math = 4 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Node = 25 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Paragraph = 2 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.PlotArea = 16 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Point = 8 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Run = 3 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Series = 7 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Shape = 0 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Sheet = 24 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.SideWall = 20 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Text = 1 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Timing = 27 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Title = 10 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Trace = 34 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Transition = 26 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Trendline = 14 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.UpBars = 21 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.Workbook = 23 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefStepKind.ZoomItem = 35 -> PowerSharp.Agent.Refs.RefStepKind
+PowerSharp.Agent.Refs.RefSyntaxError
+PowerSharp.Agent.Refs.RefSyntaxError.Message.get -> string!
+PowerSharp.Agent.Refs.RefSyntaxError.Position.get -> int
+override PowerSharp.Agent.Refs.ElementRef.Equals(object? obj) -> bool
+override PowerSharp.Agent.Refs.ElementRef.GetHashCode() -> int
+override PowerSharp.Agent.Refs.ElementRef.ToString() -> string!
+override PowerSharp.Agent.Refs.ElementRefJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> PowerSharp.Agent.Refs.ElementRef?
+override PowerSharp.Agent.Refs.ElementRefJsonConverter.ReadAsPropertyName(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> PowerSharp.Agent.Refs.ElementRef!
+override PowerSharp.Agent.Refs.ElementRefJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, PowerSharp.Agent.Refs.ElementRef! value, System.Text.Json.JsonSerializerOptions! options) -> void
+override PowerSharp.Agent.Refs.ElementRefJsonConverter.WriteAsPropertyName(System.Text.Json.Utf8JsonWriter! writer, PowerSharp.Agent.Refs.ElementRef! value, System.Text.Json.JsonSerializerOptions! options) -> void
+override PowerSharp.Agent.Refs.RefRange.Equals(object? obj) -> bool
+override PowerSharp.Agent.Refs.RefRange.GetHashCode() -> int
+override PowerSharp.Agent.Refs.RefRange.ToString() -> string!
+override PowerSharp.Agent.Refs.RefScope.Equals(object? obj) -> bool
+override PowerSharp.Agent.Refs.RefScope.GetHashCode() -> int
+override PowerSharp.Agent.Refs.RefScope.ToString() -> string!
+override PowerSharp.Agent.Refs.RefStep.Equals(object? obj) -> bool
+override PowerSharp.Agent.Refs.RefStep.GetHashCode() -> int
+override PowerSharp.Agent.Refs.RefStep.ToString() -> string!
+override PowerSharp.Agent.Refs.RefSyntaxError.ToString() -> string!
+static PowerSharp.Agent.Refs.ElementRef.Deck.get -> PowerSharp.Agent.Refs.ElementRef!
+static PowerSharp.Agent.Refs.ElementRef.Parse(System.ReadOnlySpan<char> text) -> PowerSharp.Agent.Refs.ElementRef!
+static PowerSharp.Agent.Refs.ElementRef.Parse(string! text) -> PowerSharp.Agent.Refs.ElementRef!
+static PowerSharp.Agent.Refs.ElementRef.TryParse(System.ReadOnlySpan<char> text, out PowerSharp.Agent.Refs.ElementRef? result) -> bool
+static PowerSharp.Agent.Refs.ElementRef.TryParse(System.ReadOnlySpan<char> text, out PowerSharp.Agent.Refs.ElementRef? result, out PowerSharp.Agent.Refs.RefSyntaxError? error) -> bool
+static PowerSharp.Agent.Refs.ElementRef.TryParse(string? text, out PowerSharp.Agent.Refs.ElementRef? result) -> bool
+static PowerSharp.Agent.Refs.ElementRef.TryParse(string? text, out PowerSharp.Agent.Refs.ElementRef? result, out PowerSharp.Agent.Refs.RefSyntaxError? error) -> bool
+static PowerSharp.Agent.Refs.ElementRef.operator !=(PowerSharp.Agent.Refs.ElementRef? left, PowerSharp.Agent.Refs.ElementRef? right) -> bool
+static PowerSharp.Agent.Refs.ElementRef.operator ==(PowerSharp.Agent.Refs.ElementRef? left, PowerSharp.Agent.Refs.ElementRef? right) -> bool
+static PowerSharp.Agent.Refs.RefRange.operator !=(PowerSharp.Agent.Refs.RefRange left, PowerSharp.Agent.Refs.RefRange right) -> bool
+static PowerSharp.Agent.Refs.RefRange.operator ==(PowerSharp.Agent.Refs.RefRange left, PowerSharp.Agent.Refs.RefRange right) -> bool
+static PowerSharp.Agent.Refs.RefScope.Deck.get -> PowerSharp.Agent.Refs.RefScope
+static PowerSharp.Agent.Refs.RefScope.HandoutMaster.get -> PowerSharp.Agent.Refs.RefScope
+static PowerSharp.Agent.Refs.RefScope.Image(string! hash) -> PowerSharp.Agent.Refs.RefScope
+static PowerSharp.Agent.Refs.RefScope.Layout(uint id) -> PowerSharp.Agent.Refs.RefScope
+static PowerSharp.Agent.Refs.RefScope.Master(uint id) -> PowerSharp.Agent.Refs.RefScope
+static PowerSharp.Agent.Refs.RefScope.Notes(uint id) -> PowerSharp.Agent.Refs.RefScope
+static PowerSharp.Agent.Refs.RefScope.NotesMaster.get -> PowerSharp.Agent.Refs.RefScope
+static PowerSharp.Agent.Refs.RefScope.Section(uint id) -> PowerSharp.Agent.Refs.RefScope
+static PowerSharp.Agent.Refs.RefScope.Slide(uint id) -> PowerSharp.Agent.Refs.RefScope
+static PowerSharp.Agent.Refs.RefScope.Theme(string! name) -> PowerSharp.Agent.Refs.RefScope
+static PowerSharp.Agent.Refs.RefScope.operator !=(PowerSharp.Agent.Refs.RefScope left, PowerSharp.Agent.Refs.RefScope right) -> bool
+static PowerSharp.Agent.Refs.RefScope.operator ==(PowerSharp.Agent.Refs.RefScope left, PowerSharp.Agent.Refs.RefScope right) -> bool
+static PowerSharp.Agent.Refs.RefStep.Cell(int row, int column) -> PowerSharp.Agent.Refs.RefStep
+static PowerSharp.Agent.Refs.RefStep.Create(PowerSharp.Agent.Refs.RefStepKind kind) -> PowerSharp.Agent.Refs.RefStep
+static PowerSharp.Agent.Refs.RefStep.Paragraph(int index) -> PowerSharp.Agent.Refs.RefStep
+static PowerSharp.Agent.Refs.RefStep.Run(int index) -> PowerSharp.Agent.Refs.RefStep
+static PowerSharp.Agent.Refs.RefStep.Shape(uint id) -> PowerSharp.Agent.Refs.RefStep
+static PowerSharp.Agent.Refs.RefStep.Text.get -> PowerSharp.Agent.Refs.RefStep
+static PowerSharp.Agent.Refs.RefStep.WithId(PowerSharp.Agent.Refs.RefStepKind kind, uint id) -> PowerSharp.Agent.Refs.RefStep
+static PowerSharp.Agent.Refs.RefStep.WithIndex(PowerSharp.Agent.Refs.RefStepKind kind, int index) -> PowerSharp.Agent.Refs.RefStep
+static PowerSharp.Agent.Refs.RefStep.WithKey(PowerSharp.Agent.Refs.RefStepKind kind, string! key) -> PowerSharp.Agent.Refs.RefStep
+static PowerSharp.Agent.Refs.RefStep.operator !=(PowerSharp.Agent.Refs.RefStep left, PowerSharp.Agent.Refs.RefStep right) -> bool
+static PowerSharp.Agent.Refs.RefStep.operator ==(PowerSharp.Agent.Refs.RefStep left, PowerSharp.Agent.Refs.RefStep right) -> bool
