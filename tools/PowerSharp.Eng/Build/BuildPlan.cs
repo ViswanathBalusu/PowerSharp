@@ -1,0 +1,475 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Text;
+
+namespace PowerSharp.Eng.Build;
+
+// This file is the step plan of the local build entry point (T02.03.06, FR-PLT-028): tools/Build/Build.cs
+// builds a BuildPlan from the command line and runs it; the CI workflow calls Build.cs, so a CI job and a
+// local run cannot drift apart. The types are public because Build.cs, a file-based app, references this
+// project through #:project and cannot see internals. Nothing here starts a process or touches the file
+// system: the plan is data, which the unit tests snapshot, and Build.cs executes it.
+
+/// <summary>The operating system of the machine that runs the build.</summary>
+public enum BuildHostOs
+{
+    /// <summary>Windows.</summary>
+    Windows,
+
+    /// <summary>Linux (glibc or musl).</summary>
+    Linux,
+
+    /// <summary>macOS.</summary>
+    MacOs,
+}
+
+/// <summary>Settings that decide the commands of a plan.</summary>
+/// <param name="Rid">The runtime identifier of the AOT smoke app, for example <c>linux-x64</c>.</param>
+/// <param name="Configuration">The build configuration, <c>Release</c> by default.</param>
+/// <param name="Ci">True on CI (<c>CI=true</c>): locked restore, and every step gets <c>CI=true</c> in its environment.</param>
+/// <param name="Coverage">True to collect Cobertura code coverage in the test step; CI always does.</param>
+/// <param name="HostOs">The operating system the plan runs on.</param>
+public sealed record BuildOptions(string Rid, string Configuration, bool Ci, bool Coverage, BuildHostOs HostOs)
+{
+    /// <summary>Whether the test step collects coverage.</summary>
+    public bool CollectCoverage => Coverage || Ci;
+}
+
+/// <summary>One command of a plan.</summary>
+/// <param name="Id">Stable identifier such as <c>restore</c> or <c>aot-publish</c>.</param>
+/// <param name="Title">One line for the progress output.</param>
+/// <param name="Executable"><c>dotnet</c>, or a path relative to the repository root that contains <c>/</c>.</param>
+/// <param name="Arguments">The arguments, one list item per process argument (no quoting).</param>
+/// <param name="Environment">Environment variables to set for the process.</param>
+/// <param name="PathAdditions">Directories to append to <c>PATH</c> when they exist and are not on it yet.</param>
+/// <param name="RequiredOutputLine">A line that the standard output must contain verbatim, or <see langword="null"/>.</param>
+public sealed record BuildStep(
+    string Id,
+    string Title,
+    string Executable,
+    IReadOnlyList<string> Arguments,
+    IReadOnlyDictionary<string, string> Environment,
+    IReadOnlyList<string> PathAdditions,
+    string? RequiredOutputLine)
+{
+    /// <summary>The command as one line, with arguments that need it in double quotes.</summary>
+    public string CommandLine
+    {
+        get
+        {
+            StringBuilder builder = new(Executable);
+            foreach (string argument in Arguments)
+            {
+                builder.Append(' ').Append(Quote(argument));
+            }
+
+            return builder.ToString();
+        }
+    }
+
+    private static string Quote(string argument)
+    {
+        bool needsQuotes = argument.Length == 0 || argument.AsSpan().IndexOfAny(' ', '\t', '"') >= 0;
+        return needsQuotes ? "\"" + argument.Replace("\"", "\\\"", StringComparison.Ordinal) + "\"" : argument;
+    }
+}
+
+/// <summary>A command word of <c>Build.cs</c>: the steps it runs, in order.</summary>
+/// <param name="Name">The word typed on the command line.</param>
+/// <param name="Summary">One line for the help text.</param>
+/// <param name="StepIds">The identifiers of the steps, in the order they run.</param>
+public sealed record BuildCommandInfo(string Name, string Summary, IReadOnlyList<string> StepIds);
+
+/// <summary>An ordered list of steps for one command word, ready to be rendered or executed.</summary>
+public sealed class BuildPlan
+{
+    /// <summary>The solution that restore, format, build, test and pack work on.</summary>
+    public const string Solution = "PowerSharp.slnx";
+
+    /// <summary>The NativeAOT smoke app project (T02.04.01).</summary>
+    public const string SmokeProject = "tests/PowerSharp.Aot.Smoke";
+
+    /// <summary>The last line the smoke app prints when every step passed (TR-PLT-006).</summary>
+    public const string SmokeDoneLine = "SMOKE DONE PASS";
+
+    /// <summary>Directory whose <c>vswhere.exe</c> the NativeAOT linker of a Windows host needs on <c>PATH</c>.</summary>
+    public const string VswhereDirectory = @"C:\Program Files (x86)\Microsoft Visual Studio\Installer";
+
+    private static readonly string[] s_allSteps =
+    [
+        "restore",
+        "format",
+        "check-sources",
+        "spec-validate",
+        "backlog-validate",
+        "build",
+        "test",
+        "audit-deps",
+        "pack",
+        "aot-restore",
+        "aot-publish",
+        "aot-run",
+    ];
+
+    private static readonly BuildCommandInfo[] s_commands =
+    [
+        new("restore", "restore the solution (locked mode when CI=true)", ["restore"]),
+        new("format", "verify formatting and the source policy (dotnet format, check-sources)", ["restore", "format", "check-sources"]),
+        new("build", "restore and build the solution", ["restore", "build"]),
+        new("test", "restore, build and run every test project", ["restore", "build", "test"]),
+        new("layering", "restore, build and run the architecture tests (layering, banned APIs)", ["restore", "build", "layering"]),
+        new("spec", "validate docs/spec and docs/backlog", ["spec-validate", "backlog-validate"]),
+        new("audit", "restore and audit the runtime dependency closure against the allow-list", ["restore", "audit-deps"]),
+        new("pack", "restore, build and pack the packable projects into artifacts/packages", ["restore", "build", "pack"]),
+        new("aot", "publish the NativeAOT smoke app for --rid and run it (alias: smoke)", ["aot-restore", "aot-publish", "aot-run"]),
+        new("all", "format, spec, build, test, audit, pack and the AOT smoke app: everything CI runs", s_allSteps),
+    ];
+
+    private BuildPlan(string command, BuildOptions options, IReadOnlyList<BuildStep> steps)
+    {
+        Command = command;
+        Options = options;
+        Steps = steps;
+    }
+
+    /// <summary>The command words in help order.</summary>
+    public static IReadOnlyList<BuildCommandInfo> Commands => s_commands;
+
+    /// <summary>The canonical command word of the plan (<c>aot</c> for <c>smoke</c>).</summary>
+    public string Command { get; }
+
+    /// <summary>The options the plan was built with.</summary>
+    public BuildOptions Options { get; }
+
+    /// <summary>The steps in execution order.</summary>
+    public IReadOnlyList<BuildStep> Steps { get; }
+
+    /// <summary>Whether <paramref name="command"/> is a command word or an alias.</summary>
+    public static bool IsCommand(string command)
+    {
+        return FindCommand(command) is not null;
+    }
+
+    /// <summary>Builds the plan of a command word.</summary>
+    /// <exception cref="ArgumentException">The command word is unknown.</exception>
+    public static BuildPlan Create(string command, BuildOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        BuildCommandInfo info = FindCommand(command) ?? throw new ArgumentException($"unknown build command '{command}'", nameof(command));
+        Dictionary<string, BuildStep> catalogue = [];
+        foreach (BuildStep step in CreateSteps(options))
+        {
+            catalogue.Add(step.Id, step);
+        }
+
+        List<BuildStep> steps = [];
+        foreach (string id in info.StepIds)
+        {
+            steps.Add(catalogue[id]);
+        }
+
+        return new BuildPlan(info.Name, options, steps);
+    }
+
+    /// <summary>The plan as text: a header, then each step with its command, environment and expectations. This is the <c>--dry-run</c> output.</summary>
+    public string Render()
+    {
+        StringBuilder builder = new();
+        builder.Append("plan '").Append(Command).Append("': configuration ").Append(Options.Configuration)
+            .Append(", rid ").Append(Options.Rid).Append(", ci ").Append(Options.Ci ? "yes" : "no").Append('\n');
+        for (int i = 0; i < Steps.Count; i++)
+        {
+            BuildStep step = Steps[i];
+            builder.Append(CultureInfo.InvariantCulture, $"{i + 1,2}. {step.Id}: {step.Title}\n");
+            builder.Append("      ").Append(step.CommandLine).Append('\n');
+            foreach (KeyValuePair<string, string> variable in step.Environment)
+            {
+                builder.Append("      env ").Append(variable.Key).Append('=').Append(variable.Value).Append('\n');
+            }
+
+            foreach (string directory in step.PathAdditions)
+            {
+                builder.Append("      path+ ").Append(directory).Append('\n');
+            }
+
+            if (step.RequiredOutputLine is not null)
+            {
+                builder.Append("      expect line: ").Append(step.RequiredOutputLine).Append('\n');
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    private static BuildCommandInfo? FindCommand(string command)
+    {
+        string name = string.Equals(command, "smoke", StringComparison.Ordinal) ? "aot" : command;
+        foreach (BuildCommandInfo info in s_commands)
+        {
+            if (string.Equals(info.Name, name, StringComparison.Ordinal))
+            {
+                return info;
+            }
+        }
+
+        return null;
+    }
+
+    private static List<BuildStep> CreateSteps(BuildOptions options)
+    {
+        string configuration = options.Configuration;
+        string rid = options.Rid;
+        bool windowsTarget = rid.StartsWith("win", StringComparison.Ordinal);
+        string smokeOutput = "artifacts/aot/" + rid;
+        string smokeExecutable = smokeOutput + "/PowerSharp.Aot.Smoke" + (windowsTarget ? ".exe" : string.Empty);
+        IReadOnlyList<string> linkerPath = options.HostOs == BuildHostOs.Windows ? [VswhereDirectory] : [];
+
+        List<string> restore = ["restore", Solution];
+        List<string> aotRestore = ["restore", SmokeProject, "-r", rid];
+        if (options.Ci)
+        {
+            restore.Add("--locked-mode");
+            aotRestore.Add("--locked-mode");
+        }
+
+        List<string> test = ["test", "--solution", Solution, "-c", configuration, "--no-build"];
+        if (options.CollectCoverage)
+        {
+            test.Add("-p:PowerSharpCoverage=true");
+        }
+
+        return
+        [
+            Step(options, "restore", "restore the solution" + (options.Ci ? " (locked)" : string.Empty), "dotnet", restore),
+            Step(options, "format", "verify formatting (dotnet format)", "dotnet", ["format", Solution, "--verify-no-changes", "--no-restore", "--verbosity", "minimal"]),
+            Step(options, "check-sources", "check unsafe code and OS branches (powersharp-eng check-sources)", "dotnet", EngineRun(configuration, "check-sources")),
+            Step(options, "spec-validate", "validate the specification (powersharp-spec spec validate)", "dotnet", SpecRun(configuration, "spec", "validate")),
+            Step(options, "backlog-validate", "validate the backlog (powersharp-spec backlog validate)", "dotnet", SpecRun(configuration, "backlog", "validate")),
+            Step(options, "build", "build the solution with warnings as errors", "dotnet", ["build", Solution, "-c", configuration, "--no-restore", "-bl:artifacts/logs/build.binlog"]),
+            Step(options, "test", "run every test project (TRX report, crash and hang dumps" + (options.CollectCoverage ? ", coverage" : string.Empty) + ")", "dotnet", test),
+            Step(options, "layering", "run the architecture tests", "dotnet", ["test", "--project", "tests/PowerSharp.Architecture.Tests", "-c", configuration, "--no-build"]),
+            Step(options, "audit-deps", "audit the runtime dependency closure (powersharp-eng audit-deps)", "dotnet", EngineRun(configuration, "audit-deps")),
+            Step(options, "pack", "pack the packable projects into artifacts/packages", "dotnet", ["pack", Solution, "-c", configuration, "--no-build", "-o", "artifacts/packages"]),
+            Step(options, "aot-restore", "restore the AOT smoke app for " + rid + (options.Ci ? " (locked)" : string.Empty), "dotnet", aotRestore),
+            Step(options, "aot-publish", "publish the AOT smoke app for " + rid, "dotnet", ["publish", SmokeProject, "-c", configuration, "-r", rid, "--no-restore", "-o", smokeOutput], linkerPath),
+            Step(options, "aot-run", "run the AOT smoke app and require " + SmokeDoneLine, smokeExecutable, [], requiredOutputLine: SmokeDoneLine),
+        ];
+    }
+
+    private static List<string> EngineRun(string configuration, params string[] arguments)
+    {
+        return ["run", "--project", "tools/PowerSharp.Eng", "-c", configuration, "--", .. arguments];
+    }
+
+    private static List<string> SpecRun(string configuration, params string[] arguments)
+    {
+        return ["run", "--project", "tools/PowerSharp.SpecTool", "-c", configuration, "--", .. arguments];
+    }
+
+    private static BuildStep Step(
+        BuildOptions options,
+        string id,
+        string title,
+        string executable,
+        List<string> arguments,
+        IReadOnlyList<string>? pathAdditions = null,
+        string? requiredOutputLine = null)
+    {
+        SortedDictionary<string, string> environment = new(StringComparer.Ordinal);
+        if (options.Ci)
+        {
+            environment["CI"] = "true";
+        }
+
+        return new BuildStep(id, title, executable, arguments, environment, pathAdditions ?? [], requiredOutputLine);
+    }
+}
+
+/// <summary>The result of parsing the command line of <c>Build.cs</c>.</summary>
+public sealed class BuildCommandLine
+{
+    private BuildCommandLine(string? command, BuildOptions? options, bool dryRun, bool help, string? error)
+    {
+        Command = command;
+        Options = options;
+        DryRun = dryRun;
+        Help = help;
+        Error = error;
+    }
+
+    /// <summary>The command word as typed (<c>smoke</c> stays <c>smoke</c>), or <see langword="null"/> for help and errors.</summary>
+    public string? Command { get; }
+
+    /// <summary>The options, or <see langword="null"/> for help and errors.</summary>
+    public BuildOptions? Options { get; }
+
+    /// <summary>True when the plan is printed and not run.</summary>
+    public bool DryRun { get; }
+
+    /// <summary>True when the help text was asked for.</summary>
+    public bool Help { get; }
+
+    /// <summary>The usage error, or <see langword="null"/>.</summary>
+    public string? Error { get; }
+
+    /// <summary>The help text.</summary>
+    public static string Usage()
+    {
+        StringBuilder builder = new();
+        builder.Append("usage: dotnet run tools/Build/Build.cs -- <command> [--rid <rid>] [--configuration <c>] [--coverage] [--ci] [--dry-run]\n\n");
+        builder.Append("commands:\n");
+        foreach (BuildCommandInfo info in BuildPlan.Commands)
+        {
+            builder.Append("  ").Append(info.Name.PadRight(10)).Append(info.Summary).Append('\n');
+        }
+
+        builder.Append("  smoke     alias of aot\n\n");
+        builder.Append("options:\n");
+        builder.Append("  --rid <rid>            runtime identifier of the AOT smoke app (default: the host's)\n");
+        builder.Append("  --configuration <c>    build configuration (default: Release); -c is the short form\n");
+        builder.Append("  --coverage             collect Cobertura code coverage in the test step (always on with --ci)\n");
+        builder.Append("  --ci                   run as CI does: locked restore and CI=true (default: on when CI=true is set)\n");
+        builder.Append("  --dry-run              print the plan and run nothing\n\n");
+        builder.Append("exit codes: 0 success, 2 usage error, otherwise the exit code of the first failing step (1 when it has none)\n");
+        return builder.ToString();
+    }
+
+    /// <summary>Parses the arguments that follow <c>--</c> on the command line.</summary>
+    /// <param name="args">The arguments.</param>
+    /// <param name="hostRid">The runtime identifier of this machine, the default of <c>--rid</c>.</param>
+    /// <param name="hostOs">The operating system of this machine.</param>
+    /// <param name="ciFromEnvironment">Whether <c>CI=true</c> is set in the environment.</param>
+    public static BuildCommandLine Parse(IReadOnlyList<string> args, string hostRid, BuildHostOs hostOs, bool ciFromEnvironment)
+    {
+        ArgumentNullException.ThrowIfNull(args);
+        string? command = null;
+        string rid = hostRid;
+        string configuration = "Release";
+        bool ci = ciFromEnvironment;
+        bool coverage = false;
+        bool dryRun = false;
+
+        for (int i = 0; i < args.Count; i++)
+        {
+            string arg = args[i];
+            switch (arg)
+            {
+                case "help" or "--help" or "-h" or "-?":
+                    return new BuildCommandLine(null, null, false, true, null);
+                case "--dry-run":
+                    dryRun = true;
+                    break;
+                case "--ci":
+                    ci = true;
+                    break;
+                case "--coverage":
+                    coverage = true;
+                    break;
+                case "--rid" or "--configuration" or "-c":
+                    if (i + 1 >= args.Count)
+                    {
+                        return Fail($"{arg} needs a value");
+                    }
+
+                    i++;
+                    if (arg == "--rid")
+                    {
+                        rid = args[i];
+                    }
+                    else
+                    {
+                        configuration = args[i];
+                    }
+
+                    break;
+                default:
+                    if (arg.StartsWith('-'))
+                    {
+                        return Fail($"unknown option '{arg}'");
+                    }
+
+                    if (command is not null)
+                    {
+                        return Fail($"unexpected argument '{arg}' (the command is already '{command}')");
+                    }
+
+                    command = arg;
+                    break;
+            }
+        }
+
+        if (command is null)
+        {
+            return Fail("no command given");
+        }
+
+        if (!BuildPlan.IsCommand(command))
+        {
+            return Fail($"unknown command '{command}'");
+        }
+
+        if (!IsIdentifier(rid, '-', '.'))
+        {
+            return Fail($"'{rid}' is not a runtime identifier");
+        }
+
+        if (!IsIdentifier(configuration, '_'))
+        {
+            return Fail($"'{configuration}' is not a configuration name");
+        }
+
+        return new BuildCommandLine(command, new BuildOptions(rid, configuration, ci, coverage, hostOs), dryRun, false, null);
+    }
+
+    private static BuildCommandLine Fail(string message)
+    {
+        return new BuildCommandLine(null, null, false, false, message);
+    }
+
+    private static bool IsIdentifier(string value, params char[] separators)
+    {
+        if (value.Length == 0)
+        {
+            return false;
+        }
+
+        foreach (char c in value)
+        {
+            bool ok = char.IsAsciiLetterOrDigit(c) || Array.IndexOf(separators, c) >= 0;
+            if (!ok)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+}
+
+/// <summary>Facts about the machine that runs the build.</summary>
+public static class BuildHost
+{
+    /// <summary>The operating system of this machine.</summary>
+    public static BuildHostOs Os => OperatingSystem.IsWindows() ? BuildHostOs.Windows : OperatingSystem.IsMacOS() ? BuildHostOs.MacOs : BuildHostOs.Linux;
+
+    /// <summary>The runtime identifier of this machine, portable form such as <c>win-x64</c>, <c>linux-arm64</c>, <c>linux-musl-x64</c> or <c>osx-arm64</c>.</summary>
+    public static string DetectRid()
+    {
+        return RidFor(Os, RuntimeInformation.ProcessArchitecture, OperatingSystem.IsLinux() && File.Exists("/etc/alpine-release"));
+    }
+
+    /// <summary>Builds the portable runtime identifier from its parts.</summary>
+    public static string RidFor(BuildHostOs os, Architecture architecture, bool musl)
+    {
+        string system = os switch
+        {
+            BuildHostOs.Windows => "win",
+            BuildHostOs.MacOs => "osx",
+            _ => musl ? "linux-musl" : "linux",
+        };
+        string arch = architecture.ToString().ToLowerInvariant();
+        return system + "-" + arch;
+    }
+}
