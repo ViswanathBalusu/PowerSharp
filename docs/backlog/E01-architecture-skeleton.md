@@ -332,7 +332,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.07.03 — Source access modes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.07.02
 - Spec: FR-ARC-041
@@ -342,7 +342,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.07.04 — Payload read instrumentation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.07.02
 - Spec: NFR-ARC-002

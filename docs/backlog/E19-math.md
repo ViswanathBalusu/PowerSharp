@@ -36,7 +36,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.01.01 — Math enumerations and value types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: none
 - Spec: FR-MTH-003, IR-MTH-001

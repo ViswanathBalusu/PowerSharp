@@ -232,7 +232,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.03.02 — Guide formula parser and canonical writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T09.03.01
 - Spec: FR-SHP-100, FR-SHP-101, FR-SHP-122, TR-SHP-003

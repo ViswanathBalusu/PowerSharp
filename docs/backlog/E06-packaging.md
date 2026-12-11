@@ -36,7 +36,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.01.01 — End records and Zip64 locator
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T05.03.04, T36.21.01
 - Spec: FR-PKG-001, FR-PKG-002, FR-PKG-008, FR-PKG-030, FR-PKG-039
@@ -346,7 +346,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.04.01 — Header and sector access
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.03.04, T36.21.01
 - Spec: FR-PKG-330, FR-PKG-339
@@ -491,7 +491,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.06.01 — Detector core and replay stream
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T05.03.04
 - Spec: FR-PKG-400..403, FR-PKG-409
@@ -531,7 +531,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.06.05 — Media sniffer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T01.01.03
 - Spec: FR-PKG-420, FR-PKG-421
@@ -541,7 +541,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.06.06 — Safe XML reader factory and limits
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T05.02.03, T05.03.04
 - Spec: FR-PKG-440..443, FR-PKG-445, FR-PKG-523
@@ -551,7 +551,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.06.07 — Safe XML writer factory
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.01.03
 - Spec: FR-PKG-446..448

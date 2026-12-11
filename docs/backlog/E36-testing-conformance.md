@@ -401,7 +401,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.06.01 — Oracle and finding model
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T36.01.01, T05.03.04
 - Spec: FR-TST-213, SR-TST-006

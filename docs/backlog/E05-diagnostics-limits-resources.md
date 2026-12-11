@@ -305,7 +305,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.04.01 — Resolver contracts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.01.01
 - Spec: FR-DIA-230, FR-DIA-232
@@ -651,7 +651,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.10.01 — Page-ordered delivery
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T05.01.03
 - Spec: FR-DIA-047, FR-DIA-050, TR-DIA-002
@@ -661,7 +661,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.10.02 — Aggregated parallel progress
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.03.02
 - Spec: FR-DIA-217

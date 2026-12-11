@@ -35,7 +35,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.01.01 — Grammar, parser and formatter
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T01.04.01
 - Spec: FR-AIX-001, FR-AIX-104, FR-AIX-210

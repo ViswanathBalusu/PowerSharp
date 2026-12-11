@@ -119,7 +119,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.02.02 — Shape placeholder member and prompt text
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T07.02.01
 - Spec: FR-DOM-100, FR-DOM-108
@@ -499,7 +499,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.07.04 — Hyperlink query and target invalidation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T07.07.01, S09.01, S11.01
 - Spec: FR-DOM-224, FR-DOM-225

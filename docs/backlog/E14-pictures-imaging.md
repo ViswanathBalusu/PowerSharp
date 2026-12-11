@@ -161,7 +161,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.02.04 — PNG chunk reader, IHDR, PLTE, tRNS and CRC
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T14.02.03
 - Spec: FR-IMG-210..212, FR-IMG-216..217, FR-IMG-224
