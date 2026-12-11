@@ -391,7 +391,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.06.03 — Formatting filters
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T40.06.02
 - Spec: FR-ENH-046
@@ -401,7 +401,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.06.04 — Truthiness and conditionals
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T40.06.02
 - Spec: FR-ENH-043

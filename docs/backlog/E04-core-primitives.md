@@ -106,7 +106,7 @@
 
 #### T04.01.08 — Unit parsing for API callers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T04.01.07, T04.05.02
 - Spec: FR-CORE-010, FR-CORE-045, FR-CORE-063
