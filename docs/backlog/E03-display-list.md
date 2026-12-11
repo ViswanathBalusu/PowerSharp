@@ -1072,7 +1072,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.14.04 — Debug text format for the new paint and operator
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.09.03, T03.14.01, T03.14.02
 - Spec: FR-DLS-087
