@@ -305,7 +305,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.05.02 — MathSpec conversions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T19.05.01
 - Spec: FR-MTH-091
@@ -325,7 +325,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.05.04 — Operator, integral and function catalogues
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T19.05.01
 - Spec: FR-MTH-093, FR-MTH-094
@@ -335,7 +335,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.05.05 — Editing structures and items
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T19.05.01
 - Spec: FR-MTH-070..076
@@ -534,7 +534,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.09.02 — Token classification
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T19.09.01
 - Spec: FR-MTH-140
@@ -638,7 +638,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.11.02 — Plain text and accessible text
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T19.11.01
 - Spec: FR-MTH-162, FR-MTH-163
@@ -648,7 +648,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.11.03 — UTN #28 examples
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T19.11.01
 - Spec: TR-MTH-006

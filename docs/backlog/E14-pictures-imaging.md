@@ -234,7 +234,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.03.02 — Baseline and extended sequential decoding
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T14.03.01
 - Spec: FR-IMG-251, FR-IMG-254, FR-IMG-258, FR-IMG-263
@@ -876,7 +876,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.12.02 — Crop, orientation, rotation and flips
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T14.12.01
 - Spec: FR-IMG-583
@@ -886,7 +886,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.12.03 — Separable resampling with fixed-point weights
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T14.12.01
 - Spec: FR-IMG-581
@@ -916,7 +916,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.12.06 — Colour-vision-deficiency simulation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Priority: P1
 - Depends on: T14.12.01
