@@ -325,7 +325,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.04.02 — Paint transforms and the non-invertible case
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.04.01, T03.02.02, T05.01.01
 - Spec: FR-DLS-037
@@ -547,7 +547,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.07.03 — Cluster map
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T03.07.02
 - Spec: FR-DLS-062, FR-DLS-060
@@ -567,7 +567,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.07.05 — Vertical glyph runs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.07.02
 - Spec: FR-DLS-064

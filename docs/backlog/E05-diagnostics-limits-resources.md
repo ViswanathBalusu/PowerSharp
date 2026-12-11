@@ -555,7 +555,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.08.01 — Package skeleton and dependency approval
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T05.01.02
 - Spec: IR-DIA-004

@@ -972,7 +972,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.09.02 — npm policy checks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T41.09.01
 - Spec: FR-PLT-082, FR-PLT-083, FR-AGT-401, FR-AGT-508

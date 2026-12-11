@@ -307,7 +307,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.04.02 — M0 core steps: create and units
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T02.04.01, T01.09.02, S04.01
 - Spec: FR-PLT-060

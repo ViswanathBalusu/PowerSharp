@@ -205,7 +205,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.03.01 — Surface and image descriptors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T26.01.04
 - Spec: FR-NAT-025, FR-NAT-026
@@ -245,7 +245,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.03.05 — Limits, memory budget and fallible allocation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T26.01.04
 - Spec: FR-NAT-072, FR-NAT-242, FR-NAT-032, FR-NAT-241
