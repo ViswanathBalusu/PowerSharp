@@ -10,15 +10,15 @@ using PowerSharp.Primitives.Geometry;
 // The resource and layer types of chapter 03 are defined by later stories. Until each exists, the display list closes the
 // generic tables over object; the task that adds a type replaces its alias here (and the matching PublicAPI.Unshipped.txt lines):
 //   PendingImage    -> ImageResource (T03.06.01)     PendingGlyphRun -> GlyphRun       (T03.07.02)
-//   PendingSubList  -> the sub-list type (T03.02.04) PendingTag      -> StructureTag   (S03.15)
-//   PendingLink     -> LinkTarget (spec 03 section 4.8)
+//   PendingTag      -> StructureTag   (S03.15)       PendingLink     -> LinkTarget (spec 03 section 4.8)
+// The sub-list alias is SubList (T03.02.04). The builder repeats these aliases in Building/BuilderResources.cs: replace them there too.
 using PendingGlyphRun = object;
 using PendingImage = object;
 using PendingLink = object;
 using PendingPaint = PowerSharp.Graphics.Paints.Paint;
 using PendingPath = PowerSharp.Graphics.Paths.Path;
 using PendingStroke = PowerSharp.Graphics.Paths.StrokeStyle;
-using PendingSubList = object;
+using PendingSubList = PowerSharp.Graphics.SubList;
 using PendingTag = object;
 
 namespace PowerSharp.Graphics;

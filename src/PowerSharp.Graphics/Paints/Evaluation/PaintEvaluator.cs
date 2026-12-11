@@ -2,6 +2,7 @@
 
 using System;
 using System.Numerics;
+using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 
@@ -13,9 +14,12 @@ namespace PowerSharp.Graphics.Paints.Evaluation;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This type handles <see cref="SolidPaint"/>, <see cref="LinearGradientPaint"/> and <see cref="RadialGradientPaint"/>. The
-/// other paint kinds are added by T03.04.04 (rect and shape gradients) and T03.04.05 (pattern and image paints); until then
-/// they raise <see cref="NotSupportedException"/>.
+/// This type handles <see cref="SolidPaint"/>, <see cref="LinearGradientPaint"/>, <see cref="RadialGradientPaint"/>,
+/// <see cref="RectGradientPaint"/> (<see cref="RectGradient"/>) and <see cref="ShapeGradientPaint"/> (<see cref="ShapeGradient"/>).
+/// A shape gradient needs the path its <see cref="ShapeGradientPaint.Boundary"/> refers to, which the paint does not
+/// hold, so it is evaluated by <see cref="Evaluate(Paint, PointF, Path)"/>; the overload without the path raises
+/// <see cref="NotSupportedException"/> for it. The other paint kinds are added by T03.04.05 (pattern and image paints); until
+/// then they raise <see cref="NotSupportedException"/>.
 /// </para>
 /// <para>
 /// The point is in the space of the command that uses the paint, which is the space the paint transform maps into: page space
@@ -45,6 +49,28 @@ internal static class PaintEvaluator
     internal static ColorF Evaluate(Paint paint, PointF pagePoint)
     {
         ArgumentNullException.ThrowIfNull(paint);
+        if (paint is ShapeGradientPaint)
+        {
+            throw new NotSupportedException("A shape gradient needs the path of its boundary; use the overload that takes it.");
+        }
+
+        return Evaluate(paint, pagePoint, null);
+    }
+
+    /// <summary>Gets the color of a paint at a point, with straight alpha, for a paint that may need the path of its shape.</summary>
+    /// <param name="paint">The paint.</param>
+    /// <param name="pagePoint">The point in the space of the command that uses the paint (see the remarks of the type).</param>
+    /// <param name="shapeBoundary">
+    /// The path that <see cref="ShapeGradientPaint.Boundary"/> of <paramref name="paint"/> refers to, in paint space. It is
+    /// required for a shape gradient and ignored for every other kind. It is flattened and indexed on every call, so a caller that
+    /// evaluates many points should prepare a <see cref="ShapeGradient"/> instead.
+    /// </param>
+    /// <returns>The straight-alpha color; transparent black where the paint draws nothing.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="paint"/> is <see langword="null"/>, or <paramref name="paint"/> is a shape gradient and <paramref name="shapeBoundary"/> is <see langword="null"/>.</exception>
+    /// <exception cref="NotSupportedException">The paint is of a kind that this evaluator does not handle yet.</exception>
+    internal static ColorF Evaluate(Paint paint, PointF pagePoint, Path? shapeBoundary)
+    {
+        ArgumentNullException.ThrowIfNull(paint);
         switch (paint)
         {
             case SolidPaint solid:
@@ -63,6 +89,21 @@ internal static class PaintEvaluator
                 }
 
                 return RadialShading.Evaluate(radial, new GradientRamp(radial.Stops, radial.Space, radial.AlphaInterpolation), rx, ry);
+            case RectGradientPaint rect:
+                if (!TryToPaintSpace(rect.Transform, pagePoint, out double ax, out double ay))
+                {
+                    return default;
+                }
+
+                return RectGradient.Evaluate(rect, new GradientRamp(rect.Stops, rect.Space, rect.AlphaInterpolation), ax, ay);
+            case ShapeGradientPaint shape:
+                ArgumentNullException.ThrowIfNull(shapeBoundary);
+                if (!TryToPaintSpace(shape.Transform, pagePoint, out double sx, out double sy))
+                {
+                    return default;
+                }
+
+                return new ShapeGradient(shapeBoundary, shape.Focus).Evaluate(new GradientRamp(shape.Stops, shape.Space, shape.AlphaInterpolation), sx, sy);
             default:
                 throw new NotSupportedException($"The reference evaluator does not handle {paint.Kind} paints yet.");
         }

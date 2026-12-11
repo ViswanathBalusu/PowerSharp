@@ -117,7 +117,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.02.02 — Input validation and resource existence
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.02.01, T03.03.01, T03.04.01
 - Spec: FR-DLS-010, FR-DLS-013
@@ -137,7 +137,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.02.04 — Sub-lists and DrawList nesting
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T03.02.01
 - Spec: FR-DLS-015
@@ -261,7 +261,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.03.06 — Dasher
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T03.03.03
 - Spec: FR-DLS-027, TR-DLS-003
@@ -271,7 +271,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.03.07 — Hairline policy and hit testing
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.03.03
 - Spec: FR-DLS-028, FR-DLS-029
@@ -345,7 +345,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.04.04 — Reference evaluator for rect and shape gradients
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T03.04.03, T03.03.03
 - Spec: FR-DLS-035

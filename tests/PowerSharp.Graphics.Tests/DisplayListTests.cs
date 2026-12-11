@@ -19,7 +19,7 @@ using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
 using ClosedPayloads = PowerSharp.Graphics.Commands.CommandPayloads;
-using ClosedResources = PowerSharp.Graphics.Resources.DisplayListResources<PowerSharp.Graphics.Paths.Path, PowerSharp.Graphics.Paints.Paint, PowerSharp.Graphics.Paths.StrokeStyle, object, object, object, object, object>;
+using ClosedResources = PowerSharp.Graphics.Resources.DisplayListResources<PowerSharp.Graphics.Paths.Path, PowerSharp.Graphics.Paints.Paint, PowerSharp.Graphics.Paths.StrokeStyle, object, object, PowerSharp.Graphics.SubList, object, object>;
 using Path = PowerSharp.Graphics.Paths.Path;
 
 namespace PowerSharp.Graphics.Tests;
@@ -49,7 +49,7 @@ public sealed class DisplayListTests
             ResourceTable.Create<StrokeId, StrokeStyle>([StrokeStyle.Hairline]),
             ResourceTable.Create<ImageId, object>(["photo"]),
             ResourceTable.Create<GlyphRunId, object>(["Hello"]),
-            ResourceTable.Create<SubListId, object>(["master"]),
+            ResourceTable.Create<SubListId, SubList>([new SubList([], CommandPayloads.EmptyInstance, 1)]),
             ResourceTable.Create<LinkId, object>(["https://example.org/"]),
             ResourceTable.Create<TagId, object>(["P"]));
     }

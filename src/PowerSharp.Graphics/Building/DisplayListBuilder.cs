@@ -5,23 +5,17 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Effects;
+using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Layers;
+using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 
-// The resource types of chapter 03 are defined by later stories. The builder closes the resource tables over the same types as
-// DisplayList; when a task replaces an alias in DisplayList.cs it replaces the matching alias here (see the list there).
-using PendingGlyphRun = object;
-using PendingImage = object;
-using PendingLink = object;
-using PendingPaint = PowerSharp.Graphics.Paints.Paint;
-using PendingPath = PowerSharp.Graphics.Paths.Path;
-using PendingStroke = PowerSharp.Graphics.Paths.StrokeStyle;
-using PendingSubList = object;
-using PendingTag = object;
-
+// The resource tables are closed over the types of DisplayList in BuilderResources.cs; the aliases that stand in for the types
+// that later stories define live there.
 namespace PowerSharp.Graphics.Building;
 
 /// <summary>
@@ -53,18 +47,33 @@ namespace PowerSharp.Graphics.Building;
 /// so the new matrix applies to a point first, and <see cref="PopTransform"/> restores the previous value.
 /// </para>
 /// <para>
-/// <see cref="Build"/> hands the recorded commands to a new <see cref="DisplayList"/> and resets the builder to an empty page of
-/// the same size, background and description, so one builder can produce several pages and a finished list never changes.
-/// Validation of arguments, resource IDs, interning, sub-lists, bounds and limits are added by the following stories of E03; until
-/// then the resource tables of a built list are empty. A builder is not thread-safe.
+/// <see cref="Build"/> hands the recorded commands and the resources to a new <see cref="DisplayList"/> and resets the builder to
+/// an empty page of the same size, background and description, so one builder can produce several pages and a finished list never
+/// changes. Interning, bounds and limits are added by the following stories of E03. A builder is not thread-safe.
+/// </para>
+/// <para>
+/// Resources are added first and drawn by ID: <see cref="AddPath"/>, <see cref="AddPaint"/> and <see cref="AddStroke"/> return the
+/// ID that <see cref="FillPath"/>, <see cref="StrokePath"/>, <see cref="PushClip"/>, <see cref="DrawList"/> and the other
+/// commands take. Every entry point checks its arguments before it records anything (FR-DLS-010, FR-DLS-013): a number must be
+/// finite, an opacity must be in [0, 1], and an ID must have been issued by this builder, otherwise the call throws
+/// <see cref="ArgumentOutOfRangeException"/> naming the parameter and the field, and the builder is unchanged. Values that are
+/// validated when they are created (stroke styles, paints, layer parameters) cannot be invalid when they arrive.
+/// </para>
+/// <para>
+/// Reusable content is recorded in a sub-list: <see cref="BeginSubList"/> returns a builder for it that shares this builder's
+/// resource tables, and <see cref="EndSubList"/> on that builder finishes it and returns the <see cref="SubListId"/> that
+/// <see cref="DrawList"/>, <see cref="PatternPaint.FromSubList(SubListId, RectangleF, Matrix3x2?)"/> and <see cref="SoftMask"/>
+/// take (FR-DLS-015).
 /// </para>
 /// </remarks>
-public sealed class DisplayListBuilder
+public sealed partial class DisplayListBuilder
 {
     private readonly List<Command> _commands = [];
     private readonly CommandPayloadWriter _payloads = new();
     private readonly ScopeStack _scopes = new();
+    private BuilderResources _resources = new();
     private Matrix3x2 _currentTransform = Matrix3x2.Identity;
+    private int _depthBelow;
 
     /// <summary>Creates a builder for a page.</summary>
     /// <param name="pageSize">The size of the page in points.</param>
@@ -110,12 +119,19 @@ public sealed class DisplayListBuilder
 
     /// <summary>Pre-multiplies the current transform by a matrix and opens a transform scope.</summary>
     /// <param name="transform">The matrix in the row-vector convention; it applies to a point before the current transform does.</param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// An entry of <paramref name="transform"/> is NaN or infinite, or the product with the current transform is not finite.
+    /// </exception>
     public void PushTransform(Matrix3x2 transform)
     {
-        Command command = _payloads.PushTransform(transform);
+        EnsureRecording();
+        BuilderValidation.RequireFinite(transform, nameof(transform));
         Matrix3x2 saved = _currentTransform;
+        var composed = Matrix3x2.Multiply(transform, saved);
+        BuilderValidation.RequireComposed(composed, nameof(transform));
+        Command command = _payloads.PushTransform(transform);
         Open(command, saved);
-        _currentTransform = Matrix3x2.Multiply(transform, saved);
+        _currentTransform = composed;
     }
 
     /// <summary>Closes the innermost scope, which must be a <see cref="PushTransform"/> scope, and restores the previous transform.</summary>
@@ -129,17 +145,21 @@ public sealed class DisplayListBuilder
     /// <param name="path">The path whose interior clips.</param>
     /// <param name="fillRule">The rule that decides what is inside the path.</param>
     /// <param name="antialias"><see langword="true"/> to antialias the clip edge.</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="path"/> has a negative index or <paramref name="fillRule"/> is not defined.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="path"/> was not issued by this builder, or <paramref name="fillRule"/> is not defined.</exception>
     public void PushClip(PathId path, FillRule fillRule = FillRule.NonZero, bool antialias = true)
     {
+        EnsureRecording();
+        BuilderValidation.RequirePath(_resources, path, nameof(path));
         Open(Command.PushClip(path, fillRule, antialias), default);
     }
 
     /// <summary>Intersects the clip with the outlines of a glyph run and opens a clip scope.</summary>
     /// <param name="glyphRun">The glyph run whose outlines clip.</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="glyphRun"/> has a negative index.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="glyphRun"/> was not issued by this builder.</exception>
     public void PushClipGlyphs(GlyphRunId glyphRun)
     {
+        EnsureRecording();
+        BuilderValidation.RequireGlyphRun(_resources, glyphRun, nameof(glyphRun));
         Open(Command.PushClipGlyphs(glyphRun), default);
     }
 
@@ -152,9 +172,41 @@ public sealed class DisplayListBuilder
 
     /// <summary>Starts an offscreen group that is composited when the layer scope closes.</summary>
     /// <param name="parameters">The opacity, blend mode, isolation, clip, mask, effects and bounds hint of the group.</param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// The clip path, the paint of a fill-overlay effect or the sub-list of the soft mask was not issued by this builder, or the opacity
+    /// is outside [0, 1].
+    /// </exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The soft mask refers to a sub-list nested deeper than the limit.</exception>
     public void PushLayer(LayerParams parameters)
     {
+        EnsureRecording();
+        BuilderValidation.RequireOpacity(parameters.Opacity, "parameters.Opacity");
+        int depth = 0;
+        if (parameters.ClipPathId is { } clip)
+        {
+            BuilderValidation.RequirePath(_resources, clip, nameof(parameters), "parameters.ClipPathId");
+        }
+
+        if (parameters.Mask is { } mask)
+        {
+            depth = BuilderValidation.RequireSubList(_resources, mask.SubList, nameof(parameters), "parameters.Mask.SubList");
+        }
+
+        if (parameters.Effects is { } effects)
+        {
+            for (int i = 0; i < effects.Count; i++)
+            {
+                if (effects[i] is FillOverlayEffect overlay)
+                {
+                    string field = string.Create(CultureInfo.InvariantCulture, $"parameters.Effects[{i}].Paint");
+                    BuilderValidation.RequirePaint(_resources, overlay.Paint, nameof(parameters), field);
+                    depth = Math.Max(depth, _resources.DepthOf(overlay.Paint));
+                }
+            }
+        }
+
         Open(_payloads.PushLayer(parameters), default);
+        NoteDepth(depth);
     }
 
     /// <summary>Closes the innermost scope, which must be a <see cref="PushLayer"/> scope, and composites the group.</summary>
@@ -166,9 +218,11 @@ public sealed class DisplayListBuilder
 
     /// <summary>Opens a logical structure element for PDF/UA and HTML.</summary>
     /// <param name="tag">The structure tag.</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="tag"/> has a negative index.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="tag"/> was not issued by this builder.</exception>
     public void BeginTag(TagId tag)
     {
+        EnsureRecording();
+        BuilderValidation.RequireTag(_resources, tag, nameof(tag));
         Open(Command.BeginTag(tag), default);
     }
 
@@ -184,6 +238,7 @@ public sealed class DisplayListBuilder
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not defined.</exception>
     public void BeginArtifact(ArtifactKind kind)
     {
+        EnsureRecording();
         Open(Command.BeginArtifact(kind), default);
     }
 
@@ -200,6 +255,7 @@ public sealed class DisplayListBuilder
     /// <exception cref="ArgumentException"><paramref name="elementRef"/> is empty.</exception>
     public void BeginElement(string elementRef)
     {
+        EnsureRecording();
         Open(_payloads.BeginElement(elementRef), default);
     }
 
@@ -281,8 +337,16 @@ public sealed class DisplayListBuilder
     /// A scope is still open; the message lists the open scopes innermost first. The builder is unchanged, so the scopes can be closed
     /// and <see cref="Build"/> called again.
     /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// The builder records a sub-list (<see cref="IsSubList"/>); finish it with <see cref="EndSubList"/>.
+    /// </exception>
     public DisplayList Build()
     {
+        if (_isSubList)
+        {
+            throw new InvalidOperationException("A sub-list builder cannot build a display list; finish the sub-list with EndSubList.");
+        }
+
         if (_scopes.Count != 0)
         {
             throw new InvalidOperationException("The display list cannot be built: " + _scopes.DescribeOpenScopes());
@@ -294,12 +358,214 @@ public sealed class DisplayListBuilder
             Info,
             _commands.ToArray(),
             [],
-            CreateEmptyResources(),
+            _resources.Freeze(),
             _payloads.Build());
         _commands.Clear();
         _payloads.Clear();
+        _resources.Close();
+        _resources = new BuilderResources();
         _currentTransform = Matrix3x2.Identity;
+        _depthBelow = 0;
         return list;
+    }
+
+    /// <summary>Adds a path to the resources of the page and returns its ID.</summary>
+    /// <param name="path">The path; it is immutable and validated when it is created.</param>
+    /// <returns>The ID of the path; adding the same instance again returns the same ID.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
+    public PathId AddPath(Path path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        return _resources.AddPath(path);
+    }
+
+    /// <summary>Adds a paint to the resources of the page and returns its ID.</summary>
+    /// <param name="paint">The paint. The IDs it holds (a pattern tile, the boundary path of a shape gradient, the image of an image paint) must have been issued by this builder.</param>
+    /// <returns>The ID of the paint; adding the same instance again returns the same ID.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="paint"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">An ID in <paramref name="paint"/> was not issued by this builder; the message names the field, for example <c>paint.TileSubList</c>.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The paint refers to a sub-list nested deeper than the limit.</exception>
+    public PaintId AddPaint(Paint paint)
+    {
+        ArgumentNullException.ThrowIfNull(paint);
+        int depth = 0;
+        switch (paint)
+        {
+            case PatternPaint { TileSubList: { } tile }:
+                depth = BuilderValidation.RequireSubList(_resources, tile, nameof(paint), "paint.TileSubList");
+                break;
+            case PatternPaint { TileImage: { } tileImage }:
+                BuilderValidation.RequireImage(_resources, tileImage, nameof(paint), "paint.TileImage");
+                break;
+            case ShapeGradientPaint shape:
+                BuilderValidation.RequirePath(_resources, shape.Boundary, nameof(paint), "paint.Boundary");
+                break;
+            case ImagePaint image:
+                BuilderValidation.RequireImage(_resources, image.Image, nameof(paint), "paint.Image");
+                break;
+            default:
+                break;
+        }
+
+        return _resources.AddPaint(paint, depth);
+    }
+
+    /// <summary>Adds a stroke style to the resources of the page and returns its ID.</summary>
+    /// <param name="stroke">The stroke style; it is immutable and validated when it is created.</param>
+    /// <returns>The ID of the stroke style; adding the same instance again returns the same ID.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="stroke"/> is <see langword="null"/>.</exception>
+    public StrokeId AddStroke(StrokeStyle stroke)
+    {
+        ArgumentNullException.ThrowIfNull(stroke);
+        return _resources.AddStroke(stroke);
+    }
+
+    /// <summary>Fills a path with a paint.</summary>
+    /// <param name="path">The path to fill.</param>
+    /// <param name="paint">The paint.</param>
+    /// <param name="fillRule">The rule that decides what is inside the path.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="path"/> or <paramref name="paint"/> was not issued by this builder, or <paramref name="fillRule"/> is not defined.</exception>
+    public void FillPath(PathId path, PaintId paint, FillRule fillRule = FillRule.NonZero)
+    {
+        EnsureRecording();
+        BuilderValidation.RequirePath(_resources, path, nameof(path));
+        BuilderValidation.RequirePaint(_resources, paint, nameof(paint));
+        var command = Command.FillPath(path, paint, fillRule);
+        _commands.Add(command);
+        NoteDepth(_resources.DepthOf(paint));
+    }
+
+    /// <summary>Strokes a path, centering the stroke on the outline.</summary>
+    /// <param name="path">The path to stroke.</param>
+    /// <param name="stroke">The stroke style: width, caps, joins and dashes.</param>
+    /// <param name="paint">The paint of the stroke.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="path"/>, <paramref name="stroke"/> or <paramref name="paint"/> was not issued by this builder.</exception>
+    public void StrokePath(PathId path, StrokeId stroke, PaintId paint)
+    {
+        EnsureRecording();
+        BuilderValidation.RequirePath(_resources, path, nameof(path));
+        BuilderValidation.RequireStroke(_resources, stroke, nameof(stroke));
+        BuilderValidation.RequirePaint(_resources, paint, nameof(paint));
+        _commands.Add(Command.StrokePath(path, stroke, paint));
+        NoteDepth(_resources.DepthOf(paint));
+    }
+
+    /// <summary>Draws an image resource.</summary>
+    /// <param name="image">The image.</param>
+    /// <param name="transform">The matrix that maps the unit square to the destination parallelogram in the current space.</param>
+    /// <param name="sourceRect">The normalized source rectangle of the image; it may extend beyond [0, 1].</param>
+    /// <param name="interpolation">The resampling filter.</param>
+    /// <param name="opacity">The opacity in [0, 1].</param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="image"/> was not issued by this builder; an entry of <paramref name="transform"/> or a field of
+    /// <paramref name="sourceRect"/> is NaN or infinite, or its size is negative; <paramref name="opacity"/> is NaN or outside [0, 1];
+    /// <paramref name="interpolation"/> is not defined.
+    /// </exception>
+    public void DrawImage(
+        ImageId image,
+        Matrix3x2 transform,
+        RectangleF sourceRect,
+        ImageInterpolation interpolation = ImageInterpolation.Bilinear,
+        float opacity = 1f)
+    {
+        EnsureRecording();
+        BuilderValidation.RequireImage(_resources, image, nameof(image));
+        BuilderValidation.RequireFinite(transform, nameof(transform));
+        BuilderValidation.RequireRectangle(sourceRect, nameof(sourceRect));
+        BuilderValidation.RequireOpacity(opacity, nameof(opacity));
+        _commands.Add(_payloads.DrawImage(image, transform, sourceRect, interpolation, opacity));
+    }
+
+    /// <summary>Draws a glyph run.</summary>
+    /// <param name="glyphRun">The glyph run.</param>
+    /// <param name="fillPaint">The paint of the glyph fill, or <see langword="null"/> for none.</param>
+    /// <param name="stroke">The stroke style of the glyph outline, or <see langword="null"/> for no stroke; with <paramref name="strokePaint"/>.</param>
+    /// <param name="strokePaint">The paint of the glyph stroke, or <see langword="null"/> for no stroke; with <paramref name="stroke"/>.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An ID was not issued by this builder.</exception>
+    /// <exception cref="ArgumentException">Exactly one of <paramref name="stroke"/> and <paramref name="strokePaint"/> is given.</exception>
+    public void DrawGlyphRun(GlyphRunId glyphRun, PaintId? fillPaint = null, StrokeId? stroke = null, PaintId? strokePaint = null)
+    {
+        EnsureRecording();
+        BuilderValidation.RequireGlyphRun(_resources, glyphRun, nameof(glyphRun));
+        int depth = 0;
+        if (fillPaint is { } fill)
+        {
+            BuilderValidation.RequirePaint(_resources, fill, nameof(fillPaint));
+            depth = _resources.DepthOf(fill);
+        }
+
+        if (stroke is { } strokeId)
+        {
+            BuilderValidation.RequireStroke(_resources, strokeId, nameof(stroke));
+        }
+
+        if (strokePaint is { } outline)
+        {
+            BuilderValidation.RequirePaint(_resources, outline, nameof(strokePaint));
+            depth = Math.Max(depth, _resources.DepthOf(outline));
+        }
+
+        _commands.Add(_payloads.DrawGlyphRun(glyphRun, fillPaint, stroke, strokePaint));
+        NoteDepth(depth);
+    }
+
+    /// <summary>Draws a finished sub-list.</summary>
+    /// <param name="subList">The sub-list, from <see cref="EndSubList"/> of a builder that was begun with <see cref="BeginSubList"/> on this page.</param>
+    /// <param name="transform">The matrix that maps the space of the sub-list to the current space, or <see langword="null"/> for the identity.</param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="subList"/> was not issued by this builder, which includes a sub-list that is still being recorded; an entry of
+    /// <paramref name="transform"/> is NaN or infinite.
+    /// </exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">
+    /// The sub-list is nested deeper than the limit of 32 levels, so drawing it would nest <c>DrawList</c> commands too deeply.
+    /// </exception>
+    public void DrawList(SubListId subList, Matrix3x2? transform = null)
+    {
+        EnsureRecording();
+        int depth = BuilderValidation.RequireSubList(_resources, subList, nameof(subList));
+        Matrix3x2 matrix = transform ?? Matrix3x2.Identity;
+        BuilderValidation.RequireFinite(matrix, nameof(transform));
+        _commands.Add(_payloads.DrawList(subList, matrix));
+        NoteDepth(depth);
+    }
+
+    /// <summary>Records a clickable region that draws nothing.</summary>
+    /// <param name="region">The path of the region, in the current space.</param>
+    /// <param name="target">The link target.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="region"/> or <paramref name="target"/> was not issued by this builder.</exception>
+    public void Link(PathId region, LinkId target)
+    {
+        EnsureRecording();
+        BuilderValidation.RequirePath(_resources, region, nameof(region));
+        BuilderValidation.RequireLink(_resources, target, nameof(target));
+        _commands.Add(Command.Link(region, target));
+    }
+
+    // The resource types below are defined by later stories (T03.06.01 images, T03.07.02 glyph runs, S03.15 tags and links). Until
+    // then the builder keeps whatever the caller hands over and only issues IDs for it, so that the existence checks work; the story
+    // that defines the type replaces object by it and makes the method public.
+    internal ImageId AddImage(object image)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        return _resources.AddImage(image);
+    }
+
+    internal GlyphRunId AddGlyphRun(object glyphRun)
+    {
+        ArgumentNullException.ThrowIfNull(glyphRun);
+        return _resources.AddGlyphRun(glyphRun);
+    }
+
+    internal LinkId AddLink(object link)
+    {
+        ArgumentNullException.ThrowIfNull(link);
+        return _resources.AddLink(link);
+    }
+
+    internal TagId AddTag(object tag)
+    {
+        ArgumentNullException.ThrowIfNull(tag);
+        return _resources.AddTag(tag);
     }
 
     // Called by BuilderScope.Dispose. depth is the number of open scopes right after the scope opened.
@@ -337,17 +603,14 @@ public sealed class DisplayListBuilder
         return entry.Opening != opening || entry.CommandIndex != commandIndex;
     }
 
-    private static DisplayListResources<PendingPath, PendingPaint, PendingStroke, PendingImage, PendingGlyphRun, PendingSubList, PendingLink, PendingTag> CreateEmptyResources()
+    // A drawing command that uses sub-lists (directly, or through a pattern paint or soft mask) raises the depth of the sub-list that
+    // this builder records; depth is the nesting depth of the deepest sub-list the command refers to, 0 for none.
+    private void NoteDepth(int depth)
     {
-        return new DisplayListResources<PendingPath, PendingPaint, PendingStroke, PendingImage, PendingGlyphRun, PendingSubList, PendingLink, PendingTag>(
-            ResourceTable.Empty<PathId, PendingPath>(),
-            ResourceTable.Empty<PaintId, PendingPaint>(),
-            ResourceTable.Empty<StrokeId, PendingStroke>(),
-            ResourceTable.Empty<ImageId, PendingImage>(),
-            ResourceTable.Empty<GlyphRunId, PendingGlyphRun>(),
-            ResourceTable.Empty<SubListId, PendingSubList>(),
-            ResourceTable.Empty<LinkId, PendingLink>(),
-            ResourceTable.Empty<TagId, PendingTag>());
+        if (depth > _depthBelow)
+        {
+            _depthBelow = depth;
+        }
     }
 
     private BuilderScope NewScope(Opcode opening)
@@ -363,6 +626,7 @@ public sealed class DisplayListBuilder
 
     private void Close(Opcode closing, Command command)
     {
+        EnsureRecording();
         if (!_scopes.TryPop(closing, _commands.Count, out ScopeStack.Entry closed, out string? error))
         {
             throw new InvalidOperationException(error);

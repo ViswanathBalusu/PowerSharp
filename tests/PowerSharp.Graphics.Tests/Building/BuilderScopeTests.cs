@@ -24,7 +24,7 @@ public sealed class BuilderScopeTests
 
     private static DisplayListBuilder NewBuilder()
     {
-        return new DisplayListBuilder(s_page);
+        return BuilderFixtures.NewBuilder();
     }
 
     // Opens one scope of the given opening opcode with the push/begin method.
