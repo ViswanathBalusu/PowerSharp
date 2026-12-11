@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "woff",
+  "kind": "UnexpectedException",
+  "signature": "ac80acce86961832",
+  "exception": "System.IO.Compression.ZLibException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 20261211,
+  "firstSeen": "2026-12-11T23:04:02.4396047Z",
+  "lastSeen": "2026-12-11T23:04:02.4396047Z",
+  "message": "Unexpected System.IO.Compression.ZLibException: The underlying compression routine returned an unexpected error code."
+}

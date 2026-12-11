@@ -23,6 +23,7 @@
     <ProjectReference Include="..\..\src\PowerSharp.Packaging\PowerSharp.Packaging.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Import.Markdown\PowerSharp.Import.Markdown.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Text\PowerSharp.Text.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -170,6 +170,13 @@ internal static class CompactTables
             tables.Add(new KeyValuePair<uint, ReadOnlyMemory<byte>>(SfntTag.Loca, glyphs.Loca));
         }
 
+        // The signature is dropped and a compact loca table is added, so a directory of one signature has no table left and a
+        // directory of 512 tables with a glyf table and no loca table has one too many (found by the fuzz target mtx-blocks, T12.21.04).
+        if (tables.Count is 0 or > SfntDirectory.MaxTables)
+        {
+            context.Fail(null, "The rebuilt MicroType Express font has no tables or more than Font.MaxTables (512).");
+        }
+
         long length = SfntDirectory.OffsetTableLength + ((long)tables.Count * SfntDirectory.TableRecordLength);
         foreach (KeyValuePair<uint, ReadOnlyMemory<byte>> table in tables)
         {

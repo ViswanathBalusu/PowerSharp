@@ -340,8 +340,10 @@ public static class WoffCodec
             // The stream must end here: one byte more means that it inflates to more than origLength (and reading to the end checks the Adler-32).
             return zlib.ReadByte() < 0;
         }
-        catch (InvalidDataException)
+        catch (Exception exception) when (exception is InvalidDataException or IOException)
         {
+            // A damaged stream is an InvalidDataException; a stream that asks for a preset dictionary (the FDICT bit of the zlib header,
+            // which WOFF never uses) is the ZLibException of the runtime, an IOException (found by the fuzz target woff, T12.21.04).
             return false;
         }
     }

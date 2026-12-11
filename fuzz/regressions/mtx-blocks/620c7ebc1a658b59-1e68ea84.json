@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "mtx-blocks",
+  "kind": "UnexpectedException",
+  "signature": "620c7ebc1a658b59",
+  "exception": "System.ArgumentException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 20261211,
+  "firstSeen": "2026-12-11T23:04:28.7987526Z",
+  "lastSeen": "2026-12-11T23:04:28.7987526Z",
+  "message": "Unexpected System.ArgumentException: A font program has 1 to 512 tables. (Parameter \u0027tables\u0027)"
+}

@@ -42,7 +42,15 @@ public sealed class TargetRegistry
             .Register(new GuideFormulaTarget())
 
             // PowerSharp.Packaging
-            .Register(new SafeXmlTarget());
+            .Register(new SafeXmlTarget())
+
+            // PowerSharp.Text
+            .Register(new WoffTarget())
+            .Register(new Woff2Target())
+            .Register(new Woff2TablesTarget())
+            .Register(new EotTarget())
+            .Register(new MtxTarget())
+            .Register(new MtxBlocksTarget());
     }
 
     /// <summary>
