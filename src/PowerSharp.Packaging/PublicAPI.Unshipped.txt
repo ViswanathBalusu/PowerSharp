@@ -646,3 +646,13 @@ PowerSharp.Packaging.Mce.UnderstoodNamespaces.With(params string![]! namespaceUr
 PowerSharp.Packaging.Mce.UnderstoodNamespaces.Without(params string![]! namespaceUris) -> PowerSharp.Packaging.Mce.UnderstoodNamespaces!
 static PowerSharp.Packaging.Mce.UnderstoodNamespaces.Default.get -> PowerSharp.Packaging.Mce.UnderstoodNamespaces!
 PowerSharp.Packaging.Opc.OpcPackage.FindOrphanParts() -> System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.OpcPart!>!
+PowerSharp.Packaging.Opc.NestedPackageOpener
+PowerSharp.Packaging.Opc.NestedPackageOpener.Depth.get -> int
+PowerSharp.Packaging.Opc.NestedPackageOpener.MaxDepth.get -> int
+PowerSharp.Packaging.Opc.NestedPackageOpener.Open(PowerSharp.Packaging.Cfb.CfbStreamEntry! stream, PowerSharp.Packaging.Opc.PackageReadOptions! options) -> PowerSharp.Packaging.Opc.OpcPackage!
+PowerSharp.Packaging.Opc.NestedPackageOpener.Open(PowerSharp.Packaging.Opc.OpcPart! part, PowerSharp.Primitives.Blobs.BlobStore! store, PowerSharp.Packaging.Opc.PackageReadOptions! options) -> PowerSharp.Packaging.Opc.OpcPackage!
+PowerSharp.Packaging.Opc.NestedPackageOpener.Open(PowerSharp.Primitives.Blobs.PackageSource! source, PowerSharp.Packaging.Opc.PackageReadOptions! options) -> PowerSharp.Packaging.Opc.OpcPackage!
+PowerSharp.Packaging.Opc.NestedPackageOpener.Open(System.IO.Stream! seekableSource, PowerSharp.Packaging.Opc.PackageReadOptions! options) -> PowerSharp.Packaging.Opc.OpcPackage!
+PowerSharp.Packaging.Opc.OpcPackage.NestedPackages.get -> PowerSharp.Packaging.Opc.NestedPackageOpener!
+PowerSharp.Packaging.Opc.OpcPackage.NestingDepth.get -> int
+static PowerSharp.Packaging.Opc.NestedPackageOpener.Create(PowerSharp.Primitives.Operations.OperationScope! scope, int depth = 0) -> PowerSharp.Packaging.Opc.NestedPackageOpener!
