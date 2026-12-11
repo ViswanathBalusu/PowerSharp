@@ -230,11 +230,6 @@ public sealed class ResourceResolutionService
         return outcome;
     }
 
-    private static string TypeName(Exception exception)
-    {
-        return exception.GetType().FullName ?? exception.GetType().Name;
-    }
-
     private static bool IsCacheable(ResourceOutcome outcome)
     {
         return outcome.Status is ResourceOutcomeStatus.Resolved or ResourceOutcomeStatus.Denied
@@ -535,7 +530,7 @@ public sealed class ResourceResolutionService
                         switch (check.Outcome)
                         {
                             case ResourceTargetOutcome.Malformed:
-                                return new ResourceOutcome(ResourceOutcomeStatus.InvalidTarget) { Detail = next };
+                                return new ResourceOutcome(ResourceOutcomeStatus.InvalidTarget) { Detail = ResourceDiagnostics.Redact(next) };
                             case ResourceTargetOutcome.SchemeNotAllowed:
                                 return new ResourceOutcome(ResourceOutcomeStatus.SchemeNotAllowed) { Detail = check.Scheme };
                         }
@@ -613,7 +608,7 @@ public sealed class ResourceResolutionService
         }
         catch (Exception exception)
         {
-            return (null, TypeName(exception));
+            return (null, ResourceDiagnostics.ExceptionType(exception));
         }
     }
 
@@ -642,7 +637,7 @@ public sealed class ResourceResolutionService
         }
         catch (Exception exception)
         {
-            return new ResourceOutcome(ResourceOutcomeStatus.ResolverFailed) { ResolvedUri = resolvedUri, Detail = TypeName(exception) };
+            return new ResourceOutcome(ResourceOutcomeStatus.ResolverFailed) { ResolvedUri = resolvedUri, Detail = ResourceDiagnostics.ExceptionType(exception) };
         }
 
         if (stream is null)
@@ -679,7 +674,7 @@ public sealed class ResourceResolutionService
                 }
                 catch (Exception exception)
                 {
-                    return new ResourceOutcome(ResourceOutcomeStatus.ResolverFailed) { ResolvedUri = resolvedUri, Detail = TypeName(exception) };
+                    return new ResourceOutcome(ResourceOutcomeStatus.ResolverFailed) { ResolvedUri = resolvedUri, Detail = ResourceDiagnostics.ExceptionType(exception) };
                 }
             }
         }
@@ -759,11 +754,12 @@ public sealed class ResourceResolutionService
             return;
         }
 
-        var target = new KeyValuePair<string, string>("target", MessageText.Sanitize(reference.Target));
+        // FR-DIA-267: the target as written (redacted and truncated), sizes, limits and reasons; never content or an exception message.
+        var target = new KeyValuePair<string, string>("target", ResourceDiagnostics.Target(reference.Target));
         KeyValuePair<string, string> second = outcome.Status switch
         {
-            ResourceOutcomeStatus.Resolved => new("substitute", MessageText.Sanitize(outcome.Substitute)),
-            ResourceOutcomeStatus.Denied or ResourceOutcomeStatus.NotFound => new("reason", MessageText.Sanitize(outcome.Detail ?? "not found")),
+            ResourceOutcomeStatus.Resolved => new("substitute", ResourceDiagnostics.Target(outcome.Substitute)),
+            ResourceOutcomeStatus.Denied or ResourceOutcomeStatus.NotFound => new("reason", ResourceDiagnostics.Reason(outcome.Detail, "not found")),
             ResourceOutcomeStatus.UnacceptableMediaType => new("reason", MediaTypeReason),
             ResourceOutcomeStatus.TooLarge => new("maxBytes", MessageText.Invariant(_maxBytes)),
             ResourceOutcomeStatus.TimedOut => new("timeout", MessageText.Invariant(_options.PerResourceTimeout)),

@@ -375,7 +375,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.04.08 — Resource diagnostics carry no contents
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T05.04.04, T05.04.05
 - Spec: FR-DIA-267, FR-DIA-007
