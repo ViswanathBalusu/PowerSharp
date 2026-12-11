@@ -5846,3 +5846,12 @@ static PowerSharp.Tag.operator !=(PowerSharp.Tag left, PowerSharp.Tag right) -> 
 static PowerSharp.Tag.operator ==(PowerSharp.Tag left, PowerSharp.Tag right) -> bool
 ~override PowerSharp.Tag.Equals(object obj) -> bool
 ~override PowerSharp.Tag.ToString() -> string
+PowerSharp.Vba.MacroEnumerator
+PowerSharp.Vba.VbaMacro
+PowerSharp.Vba.VbaMacro.IsAutoRun.get -> bool
+PowerSharp.Vba.VbaMacro.IsFunction.get -> bool
+PowerSharp.Vba.VbaMacro.Line.get -> int
+PowerSharp.Vba.VbaMacro.ModuleName.get -> string!
+PowerSharp.Vba.VbaMacro.Name.get -> string!
+PowerSharp.Vba.VbaMacro.ParameterCount.get -> int
+static PowerSharp.Vba.MacroEnumerator.Enumerate(PowerSharp.Vba.VbaProject! project) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Vba.VbaMacro!>!
