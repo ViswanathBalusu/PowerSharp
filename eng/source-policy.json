@@ -16,6 +16,11 @@
       "path": "src/PowerSharp.Primitives/Threading/ParallelismPolicy.cs",
       "reason": "Parallelism policy: single place that decides whether threads are available on the current platform (T02.05.03).",
       "requirements": ["FR-PLT-013"]
+    },
+    {
+      "path": "src/PowerSharp.Primitives/Operations/TemporaryFileRegistry.cs",
+      "reason": "Temporary files: owner-only permissions are set through UnixCreateMode, which Windows does not support, and path comparison follows the file system's case rules (spec 05, T05.03.04).",
+      "requirements": ["FR-PLT-013"]
     }
   ]
 }
