@@ -223,7 +223,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.07.01 — UnicodeGen input pipeline
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: none
 - Spec: FR-LYT-100
