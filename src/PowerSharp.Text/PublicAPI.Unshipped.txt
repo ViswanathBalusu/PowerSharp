@@ -129,3 +129,8 @@ PowerSharp.Text.Unicode.UnicodeNormalizationForm.Nfkd = 3 -> PowerSharp.Text.Uni
 static PowerSharp.Text.Unicode.Normalizer.IsNormalized(System.ReadOnlySpan<char> text, PowerSharp.Text.Unicode.UnicodeNormalizationForm form) -> bool
 static PowerSharp.Text.Unicode.Normalizer.Normalize(string! text, PowerSharp.Text.Unicode.UnicodeNormalizationForm form) -> string!
 static PowerSharp.Text.Unicode.Normalizer.TryNormalize(System.ReadOnlySpan<char> text, PowerSharp.Text.Unicode.UnicodeNormalizationForm form, System.Span<char> destination, out int charsWritten) -> bool
+PowerSharp.Text.Fonts.GlyphOutline
+PowerSharp.Text.Fonts.GlyphOutline.Bounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Text.Fonts.GlyphOutline.IsEmpty.get -> bool
+PowerSharp.Text.Fonts.GlyphOutline.Path.get -> PowerSharp.Graphics.Paths.Path!
+static PowerSharp.Text.Fonts.GlyphOutline.Empty.get -> PowerSharp.Text.Fonts.GlyphOutline!
