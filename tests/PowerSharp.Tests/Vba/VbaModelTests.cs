@@ -600,7 +600,9 @@ public sealed class VbaModelTests
 
     private static IEnumerable<Type> PublicVbaTypes()
     {
-        return typeof(VbaProject).Assembly.GetExportedTypes().Where(t => t.Namespace == "PowerSharp.Vba");
+        // The options records and the removal policy (T33.02.02) are not model types; VbaOptionsTests covers them.
+        return typeof(VbaProject).Assembly.GetExportedTypes()
+            .Where(t => t.Namespace == "PowerSharp.Vba" && t != typeof(VbaReadOptions) && t != typeof(VbaWriteOptions) && t != typeof(VbaRemovalPolicy));
     }
 
     private static string FindBaseline()

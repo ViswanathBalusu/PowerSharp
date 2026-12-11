@@ -57,12 +57,16 @@ PowerSharp.Formats.IPresentationWriter.Write(PowerSharp.Presentation! presentati
 PowerSharp.Formats.IPresentationWriter.WriteAsync(PowerSharp.Presentation! presentation, System.IO.Stream! stream, PowerSharp.DocumentFormat format, PowerSharp.SaveOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 PowerSharp.HandoutMaster
 PowerSharp.LoadOptions
+PowerSharp.LoadOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
+PowerSharp.LoadOptions.Diagnostics.init -> void
 PowerSharp.LoadOptions.Equals(PowerSharp.LoadOptions? other) -> bool
 PowerSharp.LoadOptions.IdSeed.get -> System.Guid?
 PowerSharp.LoadOptions.IdSeed.init -> void
 PowerSharp.LoadOptions.LoadOptions() -> void
 PowerSharp.LoadOptions.TimeProvider.get -> System.TimeProvider!
 PowerSharp.LoadOptions.TimeProvider.init -> void
+PowerSharp.LoadOptions.Vba.get -> PowerSharp.Vba.VbaReadOptions!
+PowerSharp.LoadOptions.Vba.init -> void
 PowerSharp.ModelCollection<T>
 PowerSharp.ModelCollection<T>.Contains(T! item) -> bool
 PowerSharp.ModelCollection<T>.Count.get -> int
@@ -92,6 +96,10 @@ PowerSharp.PageKind.NotesMaster = 4 -> PowerSharp.PageKind
 PowerSharp.PageKind.NotesSlide = 3 -> PowerSharp.PageKind
 PowerSharp.PageKind.Slide = 0 -> PowerSharp.PageKind
 PowerSharp.Presentation
+PowerSharp.Presentation.EnsureVbaProject() -> PowerSharp.Vba.VbaProject!
+PowerSharp.Presentation.RemoveVbaProject() -> bool
+PowerSharp.Presentation.VbaProject.get -> PowerSharp.Vba.VbaProject?
+PowerSharp.Presentation.VbaProject.set -> void
 PowerSharp.Presentation.Version.get -> long
 PowerSharp.PresentationSettings
 PowerSharp.PresentationSettings.AutoCompressPictures.get -> bool?
@@ -204,12 +212,16 @@ PowerSharp.PreservedRelationshipReference.ValueLength.init -> void
 PowerSharp.PreservedRelationshipReference.ValueStart.get -> int
 PowerSharp.PreservedRelationshipReference.ValueStart.init -> void
 PowerSharp.SaveOptions
+PowerSharp.SaveOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
+PowerSharp.SaveOptions.Diagnostics.init -> void
 PowerSharp.SaveOptions.Equals(PowerSharp.SaveOptions? other) -> bool
 PowerSharp.SaveOptions.SaveOptions() -> void
 PowerSharp.SaveOptions.TimeProvider.get -> System.TimeProvider!
 PowerSharp.SaveOptions.TimeProvider.init -> void
 PowerSharp.SaveOptions.UpdateModifiedTime.get -> bool
 PowerSharp.SaveOptions.UpdateModifiedTime.init -> void
+PowerSharp.SaveOptions.Vba.get -> PowerSharp.Vba.VbaWriteOptions!
+PowerSharp.SaveOptions.Vba.init -> void
 PowerSharp.Slide
 PowerSharp.Slide.Hidden.get -> bool
 PowerSharp.Slide.Hidden.set -> void
@@ -434,6 +446,13 @@ PowerSharp.Vba.VbaProjectVersion
 PowerSharp.Vba.VbaProjectVersion.Major.get -> uint
 PowerSharp.Vba.VbaProjectVersion.Minor.get -> ushort
 PowerSharp.Vba.VbaProjectVersion.VbaProjectVersion(uint major, ushort minor) -> void
+PowerSharp.Vba.VbaReadOptions
+PowerSharp.Vba.VbaReadOptions.<Clone>$() -> PowerSharp.Vba.VbaReadOptions!
+PowerSharp.Vba.VbaReadOptions.AnalyzeOnLoad.get -> bool
+PowerSharp.Vba.VbaReadOptions.AnalyzeOnLoad.init -> void
+PowerSharp.Vba.VbaReadOptions.Deconstruct(out bool AnalyzeOnLoad) -> void
+PowerSharp.Vba.VbaReadOptions.Equals(PowerSharp.Vba.VbaReadOptions? other) -> bool
+PowerSharp.Vba.VbaReadOptions.VbaReadOptions(bool AnalyzeOnLoad = false) -> void
 PowerSharp.Vba.VbaReference
 PowerSharp.Vba.VbaReference.Name.get -> string!
 PowerSharp.Vba.VbaReference.Name.set -> void
@@ -450,7 +469,19 @@ PowerSharp.Vba.VbaRegisteredReference.LibId.get -> string!
 PowerSharp.Vba.VbaRegisteredReference.LibId.set -> void
 PowerSharp.Vba.VbaRegisteredReference.MajorVersion.get -> uint
 PowerSharp.Vba.VbaRegisteredReference.MinorVersion.get -> uint
+PowerSharp.Vba.VbaRemovalPolicy
+PowerSharp.Vba.VbaRemovalPolicy.Fail = 1 -> PowerSharp.Vba.VbaRemovalPolicy
+PowerSharp.Vba.VbaRemovalPolicy.RemoveWithWarning = 0 -> PowerSharp.Vba.VbaRemovalPolicy
 PowerSharp.Vba.VbaStandardModule
+PowerSharp.Vba.VbaWriteOptions
+PowerSharp.Vba.VbaWriteOptions.<Clone>$() -> PowerSharp.Vba.VbaWriteOptions!
+PowerSharp.Vba.VbaWriteOptions.Equals(PowerSharp.Vba.VbaWriteOptions? other) -> bool
+PowerSharp.Vba.VbaWriteOptions.OnMacroFreeFormat.get -> PowerSharp.Vba.VbaRemovalPolicy
+PowerSharp.Vba.VbaWriteOptions.OnMacroFreeFormat.init -> void
+PowerSharp.Vba.VbaWriteOptions.PreserveSignaturesWhenUnchanged.get -> bool
+PowerSharp.Vba.VbaWriteOptions.PreserveSignaturesWhenUnchanged.init -> void
+PowerSharp.Vba.VbaWriteOptions.Validate() -> void
+PowerSharp.Vba.VbaWriteOptions.VbaWriteOptions() -> void
 abstract PowerSharp.SlideBase.Kind.get -> PowerSharp.PageKind
 const PowerSharp.PreservedMceContext.FallbackChoice = -1 -> int
 const PowerSharp.PreservedMceContext.NoChoice = -2 -> int
@@ -498,6 +529,12 @@ override PowerSharp.Spreadsheet.NumberFormatCulture.ToString() -> string!
 override PowerSharp.Spreadsheet.NumberFormatSection.ToString() -> string!
 override PowerSharp.Spreadsheet.SerialDateParts.GetHashCode() -> int
 override PowerSharp.Vba.VbaDocumentModule.DocumentModuleCookie.get -> int?
+override PowerSharp.Vba.VbaReadOptions.Equals(object? obj) -> bool
+override PowerSharp.Vba.VbaReadOptions.GetHashCode() -> int
+override PowerSharp.Vba.VbaReadOptions.ToString() -> string!
+override PowerSharp.Vba.VbaWriteOptions.Equals(object? obj) -> bool
+override PowerSharp.Vba.VbaWriteOptions.GetHashCode() -> int
+override PowerSharp.Vba.VbaWriteOptions.ToString() -> string!
 override sealed PowerSharp.CreateOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 override sealed PowerSharp.LoadOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 override sealed PowerSharp.SaveOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
@@ -550,6 +587,12 @@ static PowerSharp.Spreadsheet.NumberFormatter.TryFormat(double value, PowerSharp
 static PowerSharp.Spreadsheet.NumberFormatter.TryFormat(double value, PowerSharp.Spreadsheet.NumberFormatCode! code, PowerSharp.Spreadsheet.NumberFormatContext! context, System.Span<char> destination, out int charsWritten, out PowerSharp.Spreadsheet.NumberFormatColor? color, out bool overflow) -> bool
 static PowerSharp.Spreadsheet.SerialDateParts.operator !=(PowerSharp.Spreadsheet.SerialDateParts left, PowerSharp.Spreadsheet.SerialDateParts right) -> bool
 static PowerSharp.Spreadsheet.SerialDateParts.operator ==(PowerSharp.Spreadsheet.SerialDateParts left, PowerSharp.Spreadsheet.SerialDateParts right) -> bool
+static PowerSharp.Vba.VbaReadOptions.Default.get -> PowerSharp.Vba.VbaReadOptions!
+static PowerSharp.Vba.VbaReadOptions.operator !=(PowerSharp.Vba.VbaReadOptions? left, PowerSharp.Vba.VbaReadOptions? right) -> bool
+static PowerSharp.Vba.VbaReadOptions.operator ==(PowerSharp.Vba.VbaReadOptions? left, PowerSharp.Vba.VbaReadOptions? right) -> bool
+static PowerSharp.Vba.VbaWriteOptions.Default.get -> PowerSharp.Vba.VbaWriteOptions!
+static PowerSharp.Vba.VbaWriteOptions.operator !=(PowerSharp.Vba.VbaWriteOptions? left, PowerSharp.Vba.VbaWriteOptions? right) -> bool
+static PowerSharp.Vba.VbaWriteOptions.operator ==(PowerSharp.Vba.VbaWriteOptions? left, PowerSharp.Vba.VbaWriteOptions? right) -> bool
 virtual PowerSharp.Vba.VbaModule.DocumentModuleCookie.get -> int?
 ~PowerSharp.ModelCollection<T>.GetEnumerator() -> PowerSharp.ModelCollection<T>.Enumerator
 ~override PowerSharp.EffectiveExplanationStep.Equals(object obj) -> bool

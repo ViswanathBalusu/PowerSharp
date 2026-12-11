@@ -2,6 +2,8 @@
 
 using System;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Vba;
 
 namespace PowerSharp;
 
@@ -29,12 +31,45 @@ public sealed record SaveOptions : OptionsBase
     /// </summary>
     public bool UpdateModifiedTime { get; init; }
 
+    /// <summary>
+    /// Gets the options of writing the VBA project of the presentation (spec 33 IR-VBA-003). The default is
+    /// <see cref="VbaWriteOptions.Default"/>.
+    /// </summary>
+    public VbaWriteOptions Vba { get; init; } = VbaWriteOptions.Default;
+
+    /// <summary>
+    /// Gets the diagnostics settings of the save: the sink, severity filtering, caps, suppression, overrides, abort
+    /// threshold and telemetry (spec 05 section 3.1). The default is <see cref="DiagnosticsOptions.Default"/>, which
+    /// discards diagnostics.
+    /// </summary>
+    public DiagnosticsOptions Diagnostics { get; init; } = DiagnosticsOptions.Default;
+
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
-    /// <see cref="TimeProvider"/> is <see langword="null"/>, or a composed options value is invalid.
+    /// <see cref="TimeProvider"/> or <see cref="Diagnostics"/> is <see langword="null"/>, or a composed options value is
+    /// invalid; for <see cref="Diagnostics"/> the <see cref="ArgumentException.ParamName"/> is <c>Diagnostics</c>.
     /// </exception>
     public override void Validate()
     {
         RequireNotNull(TimeProvider, nameof(TimeProvider));
+        RequireNotNull(Diagnostics, nameof(Diagnostics));
+        try
+        {
+            Diagnostics.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Diagnostics), "Diagnostics is invalid: " + exception.Message);
+        }
+
+        RequireNotNull(Vba, nameof(Vba));
+        try
+        {
+            Vba.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Vba), "Vba is invalid: " + exception.Message);
+        }
     }
 }

@@ -601,6 +601,30 @@ PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.First.get -> PowerSharp
 PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.First.init -> void
 PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.Severity.get -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
 PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.Severity.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.<Clone>$() -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.AbortAt.get -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity?
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.AbortAt.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.CreateReporter() -> PowerSharp.Primitives.Diagnostics.DiagnosticsReporter!
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.DiagnosticsOptions() -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.EmitTelemetry.get -> bool
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.EmitTelemetry.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.Equals(PowerSharp.Primitives.Diagnostics.DiagnosticsOptions? other) -> bool
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.IncludeMessagesInTelemetry.get -> bool
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.IncludeMessagesInTelemetry.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.MaxPerCode.get -> int
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.MaxPerCode.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.MaxTotal.get -> int
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.MaxTotal.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.MinimumSeverity.get -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.MinimumSeverity.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.SeverityOverrides.get -> System.Collections.Generic.IReadOnlyDictionary<PowerSharp.Primitives.Diagnostics.DiagnosticCode, PowerSharp.Primitives.Diagnostics.DiagnosticSeverity>!
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.SeverityOverrides.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.Sink.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink!
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.Sink.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.Suppressed.get -> System.Collections.Generic.IReadOnlySet<PowerSharp.Primitives.Diagnostics.DiagnosticCode>!
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.Suppressed.init -> void
+PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.Validate() -> void
 PowerSharp.Primitives.Diagnostics.DiagnosticsReporter
 PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.AbortDiagnostic.get -> PowerSharp.Primitives.Diagnostics.Diagnostic?
 PowerSharp.Primitives.Diagnostics.DiagnosticsReporter.Complete() -> PowerSharp.Primitives.Diagnostics.DiagnosticSummary!
@@ -1377,6 +1401,9 @@ override PowerSharp.Primitives.Diagnostics.DiagnosticSummary.ToString() -> strin
 override PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.Equals(object? obj) -> bool
 override PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.GetHashCode() -> int
 override PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.ToString() -> string!
+override PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.Equals(object? obj) -> bool
+override PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.GetHashCode() -> int
+override PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.ToString() -> string!
 override PowerSharp.Primitives.Geometry.AffineDecomposition.GetHashCode() -> int
 override PowerSharp.Primitives.Geometry.AffineDecomposition.ToString() -> string!
 override PowerSharp.Primitives.Geometry.Insets.GetHashCode() -> int
@@ -1561,6 +1588,10 @@ static PowerSharp.Primitives.Diagnostics.DiagnosticSummary.operator !=(PowerShar
 static PowerSharp.Primitives.Diagnostics.DiagnosticSummary.operator ==(PowerSharp.Primitives.Diagnostics.DiagnosticSummary? left, PowerSharp.Primitives.Diagnostics.DiagnosticSummary? right) -> bool
 static PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.operator !=(PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry? left, PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry? right) -> bool
 static PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry.operator ==(PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry? left, PowerSharp.Primitives.Diagnostics.DiagnosticSummaryEntry? right) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.Default.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
+static PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.Strict.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
+static PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.operator !=(PowerSharp.Primitives.Diagnostics.DiagnosticsOptions? left, PowerSharp.Primitives.Diagnostics.DiagnosticsOptions? right) -> bool
+static PowerSharp.Primitives.Diagnostics.DiagnosticsOptions.operator ==(PowerSharp.Primitives.Diagnostics.DiagnosticsOptions? left, PowerSharp.Primitives.Diagnostics.DiagnosticsOptions? right) -> bool
 static PowerSharp.Primitives.Diagnostics.DiagnosticsSinks.Callback(System.Func<PowerSharp.Primitives.Diagnostics.Diagnostic!, PowerSharp.Primitives.Diagnostics.DiagnosticAction>! callback) -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink!
 static PowerSharp.Primitives.Diagnostics.DiagnosticsSinks.Composite(params PowerSharp.Primitives.Diagnostics.IDiagnosticsSink![]! sinks) -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink!
 static PowerSharp.Primitives.Diagnostics.DiagnosticsSinks.Escalating(PowerSharp.Primitives.Diagnostics.IDiagnosticsSink! inner, PowerSharp.Primitives.Diagnostics.DiagnosticSeverity abortAt) -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink!
