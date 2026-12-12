@@ -44,6 +44,12 @@ internal sealed record PdfContentWriterSettings
 
     /// <summary>Gets the largest distance in default user space between a stroke outline and the exact stroke boundary (FR-PDF-056).</summary>
     public float OutlineTolerance { get; init; } = DefaultOutlineTolerance;
+
+    /// <summary>
+    /// Gets the source of the ExtGStates that apply the alpha of colors (<c>/ca</c>, <c>/CA</c>), or <see langword="null"/> when the writer
+    /// cannot apply an alpha below 1 and ignores it (FR-PDF-080); the page emitter then refuses such colors instead.
+    /// </summary>
+    public OpacityStateBinding? OpacityStates { get; init; }
 }
 
 /// <summary>
@@ -65,7 +71,7 @@ internal sealed record PdfContentWriterSettings
 /// <para>
 /// <b>Graphics state.</b> Every state operator goes through a <see cref="GraphicsStateTracker"/>, which leaves out <c>w</c>, <c>J</c>,
 /// <c>j</c>, <c>M</c>, <c>d</c>, <c>rg</c>, <c>RG</c> and <c>gs</c> when they set the value in effect and restores its knowledge on
-/// <c>Q</c> (FR-PDF-057). Colors are DeviceRGB; components are clipped to [0, 1] and alpha is ignored, since opacity is an ExtGState.
+/// <c>Q</c> (FR-PDF-057). Colors are DeviceRGB (<see cref="ColorWriter"/>); components are clipped to [0, 1], and an alpha below 1 is applied with an ExtGState when the settings give a source of them (FR-PDF-080) and ignored otherwise.
 /// </para>
 /// <para>
 /// <b>Strokes.</b> Widths, caps, joins, miter limits and dashes map as SR-PDF-050 states, a hairline as <c>0 w</c>. PDF caps every
@@ -90,6 +96,7 @@ internal sealed class PdfContentWriter
     private readonly IBufferWriter<byte> _output;
     private readonly PdfContentWriterSettings _settings;
     private readonly GraphicsStateTracker _tracker;
+    private readonly ColorWriter _colors;
     private readonly List<Scope> _scopes = [];
     private int _pendingStart;
     private bool _needSpace;
@@ -123,6 +130,7 @@ internal sealed class PdfContentWriter
         _output = output;
         _settings = settings;
         _tracker = new GraphicsStateTracker(settings.InheritsGraphicsState);
+        _colors = new ColorWriter(this, _tracker, settings.OpacityStates);
     }
 
     private enum ScopeKind : byte
@@ -152,6 +160,9 @@ internal sealed class PdfContentWriter
 
     /// <summary>Gets the number of open scopes, written or not.</summary>
     public int ScopeDepth => _scopes.Count;
+
+    /// <summary>Gets a value that tells whether a color with an alpha below 1 is written with an ExtGState; otherwise the alpha is ignored.</summary>
+    public bool AppliesColorAlpha => _colors.AppliesAlpha;
 
     /// <summary>Gets the number of real operands clamped to the real limit (or NaN written as 0), for <c>PS2706</c>.</summary>
     public int ClampedValueCount { get; private set; }
@@ -304,7 +315,7 @@ internal sealed class PdfContentWriter
     /// <summary>Fills a path with a DeviceRGB color: <c>r g b rg</c> when the color changes, the path and <c>f</c> or <c>f*</c> (FR-PDF-054, SR-PDF-024). An empty path draws nothing.</summary>
     /// <param name="path">The path.</param>
     /// <param name="fillRule">The fill rule.</param>
-    /// <param name="color">The color; alpha is ignored.</param>
+    /// <param name="color">The color; an alpha below 1 is applied with an ExtGState when <see cref="AppliesColorAlpha"/> is set and ignored otherwise.</param>
     /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
     public void FillPath(Path path, FillRule fillRule, ColorF color)
     {
@@ -327,7 +338,7 @@ internal sealed class PdfContentWriter
     /// </summary>
     /// <param name="path">The path.</param>
     /// <param name="style">The stroke style.</param>
-    /// <param name="color">The color; alpha is ignored.</param>
+    /// <param name="color">The color; an alpha below 1 is applied with an ExtGState when <see cref="AppliesColorAlpha"/> is set and ignored otherwise.</param>
     /// <exception cref="ArgumentNullException"><paramref name="path"/> or <paramref name="style"/> is <see langword="null"/>.</exception>
     public void StrokePath(Path path, StrokeStyle style, ColorF color)
     {
@@ -424,38 +435,20 @@ internal sealed class PdfContentWriter
         }
     }
 
-    /// <summary>Sets the DeviceRGB fill color with <c>r g b rg</c> unless it is in effect.</summary>
-    /// <param name="color">The color; components are clipped to [0, 1] and alpha is ignored.</param>
+    /// <summary>Sets the DeviceRGB fill color with <c>r g b rg</c> unless it is in effect, and the fill opacity <c>/ca</c> with an ExtGState when the alpha differs from the one in effect.</summary>
+    /// <param name="color">The color; components are clipped to [0, 1], and the alpha too.</param>
     public void SetFillColor(ColorF color)
     {
         Materialize();
-        long red = QuantizeComponent(color.R);
-        long green = QuantizeComponent(color.G);
-        long blue = QuantizeComponent(color.B);
-        if (_tracker.SetFillColor(red, green, blue))
-        {
-            EmitUnits(red);
-            EmitUnits(green);
-            EmitUnits(blue);
-            EmitOperator("rg"u8);
-        }
+        _colors.SetFillColor(color);
     }
 
-    /// <summary>Sets the DeviceRGB stroke color with <c>r g b RG</c> unless it is in effect.</summary>
-    /// <param name="color">The color; components are clipped to [0, 1] and alpha is ignored.</param>
+    /// <summary>Sets the DeviceRGB stroke color with <c>r g b RG</c> unless it is in effect, and the stroke opacity <c>/CA</c> with an ExtGState when the alpha differs from the one in effect.</summary>
+    /// <param name="color">The color; components are clipped to [0, 1], and the alpha too.</param>
     public void SetStrokeColor(ColorF color)
     {
         Materialize();
-        long red = QuantizeComponent(color.R);
-        long green = QuantizeComponent(color.G);
-        long blue = QuantizeComponent(color.B);
-        if (_tracker.SetStrokeColor(red, green, blue))
-        {
-            EmitUnits(red);
-            EmitUnits(green);
-            EmitUnits(blue);
-            EmitOperator("RG"u8);
-        }
+        _colors.SetStrokeColor(color);
     }
 
     /// <summary>
@@ -923,19 +916,14 @@ internal sealed class PdfContentWriter
     }
 
     // The value as written, in units of 1/10,000: the formatting of PdfValueWriter read back, so equal units mean equal text.
-    private long Quantize(double value)
+    internal long Quantize(double value)
     {
         Span<byte> text = stackalloc byte[PdfValueWriter.MaxRealLength];
         _ = PdfValueWriter.TryFormatReal(Clamp(value), PdfRealPrecision.Standard, text, out int length);
         return ParseUnits(text[..length]);
     }
 
-    private long QuantizeComponent(float component)
-    {
-        return Quantize(Math.Clamp((double)component, 0.0, 1.0));
-    }
-
-    private void EmitUnits(long units)
+    internal void EmitUnits(long units)
     {
         Span<byte> text = stackalloc byte[24];
         int position = 0;
@@ -968,7 +956,7 @@ internal sealed class PdfContentWriter
         EmitToken(text[..length]);
     }
 
-    private void EmitName(ReadOnlySpan<byte> name)
+    internal void EmitName(ReadOnlySpan<byte> name)
     {
         int length = PdfName.EncodedLength(name);
         if (_needSpace)

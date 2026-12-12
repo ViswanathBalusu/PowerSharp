@@ -54,7 +54,7 @@ internal readonly record struct PdfMatrix(double A, double B, double C, double D
 
 /// <summary>
 /// Follows the parameters of the PDF graphics state that a content stream sets (ISO 32000-2 section 8.4): line width, cap, join, miter
-/// limit, dash pattern, the fill and stroke colors, the last ExtGState and the current transformation matrix. It tells the
+/// limit, dash pattern, the fill and stroke colors, the constant opacities, the last ExtGState and the current transformation matrix. It tells the
 /// <see cref="PdfContentWriter"/> whether an operator would change anything, so that operators setting a value already in effect are
 /// left out, and it saves and restores its knowledge with <c>q</c> and <c>Q</c> (spec 27 FR-PDF-057, SR-PDF-025).
 /// </summary>
@@ -80,6 +80,9 @@ internal sealed class GraphicsStateTracker
     /// <summary>The miter limit that ISO 32000-2 Table 52 gives a new page, in units of 1/10,000.</summary>
     public const long DefaultMiterLimitUnits = 100_000;
 
+    /// <summary>The constant opacity that ISO 32000-2 Table 51 gives a new page (<c>/CA</c> and <c>/ca</c> are 1), in units of 1/10,000.</summary>
+    public const long OpaqueAlphaUnits = 10_000;
+
     private readonly List<State> _saved = [];
     private State _current;
 
@@ -92,9 +95,11 @@ internal sealed class GraphicsStateTracker
     {
         _current = new State
         {
-            Known = inheritsState ? Parameter.None : Parameter.LineWidth | Parameter.LineCap | Parameter.LineJoin | Parameter.MiterLimit | Parameter.Dash,
+            Known = inheritsState ? Parameter.None : Parameter.LineWidth | Parameter.LineCap | Parameter.LineJoin | Parameter.MiterLimit | Parameter.Dash | Parameter.FillAlpha | Parameter.StrokeAlpha,
             LineWidth = DefaultLineWidthUnits,
             MiterLimit = DefaultMiterLimitUnits,
+            FillAlpha = OpaqueAlphaUnits,
+            StrokeAlpha = OpaqueAlphaUnits,
             Dash = [],
             Ctm = PdfMatrix.Identity,
         };
@@ -112,6 +117,8 @@ internal sealed class GraphicsStateTracker
         FillColor = 32,
         StrokeColor = 64,
         ExtGState = 128,
+        FillAlpha = 256,
+        StrokeAlpha = 512,
     }
 
     /// <summary>Gets the number of states saved with <see cref="Save"/> and not yet restored: the <c>q</c> nesting depth.</summary>
@@ -263,6 +270,7 @@ internal sealed class GraphicsStateTracker
     /// <summary>Records the ExtGState applied with <c>gs</c> and tells whether it must be written.</summary>
     /// <param name="name">The resource name of the ExtGState.</param>
     /// <returns><see langword="true"/> unless the same ExtGState was the last one applied in the current state.</returns>
+    /// <remarks>An ExtGState of an unknown kind may set <c>/CA</c> and <c>/ca</c>, so the constant opacities are unknown afterwards (see <see cref="SetOpacityState"/>).</remarks>
     public bool SetExtGState(string name)
     {
         if (Has(Parameter.ExtGState) && string.Equals(_current.ExtGState, name, StringComparison.Ordinal))
@@ -271,8 +279,48 @@ internal sealed class GraphicsStateTracker
         }
 
         _current.ExtGState = name;
-        _current.Known |= Parameter.ExtGState;
+        _current.Known = (_current.Known | Parameter.ExtGState) & ~(Parameter.FillAlpha | Parameter.StrokeAlpha);
         return true;
+    }
+
+    /// <summary>Tells whether the non-stroking (fill) constant opacity <c>/ca</c> must be set to a value.</summary>
+    /// <param name="units">The opacity in units of 1/10,000.</param>
+    /// <returns><see langword="true"/> when the value differs from the one in effect or that one is unknown.</returns>
+    public bool NeedsFillAlpha(long units)
+    {
+        return !Has(Parameter.FillAlpha) || _current.FillAlpha != units;
+    }
+
+    /// <summary>Tells whether the stroking constant opacity <c>/CA</c> must be set to a value.</summary>
+    /// <param name="units">The opacity in units of 1/10,000.</param>
+    /// <returns><see langword="true"/> when the value differs from the one in effect or that one is unknown.</returns>
+    public bool NeedsStrokeAlpha(long units)
+    {
+        return !Has(Parameter.StrokeAlpha) || _current.StrokeAlpha != units;
+    }
+
+    /// <summary>
+    /// Records an ExtGState that sets the constant opacities and was applied with <c>gs</c>: the opacities it sets become known, the
+    /// ones it leaves out keep their state, and the ExtGState becomes the last one applied.
+    /// </summary>
+    /// <param name="name">The resource name of the ExtGState.</param>
+    /// <param name="strokeUnits">The <c>/CA</c> it sets in units of 1/10,000, or <see langword="null"/> when it has no <c>/CA</c>.</param>
+    /// <param name="fillUnits">The <c>/ca</c> it sets in units of 1/10,000, or <see langword="null"/> when it has no <c>/ca</c>.</param>
+    public void SetOpacityState(string name, long? strokeUnits, long? fillUnits)
+    {
+        _current.ExtGState = name;
+        _current.Known |= Parameter.ExtGState;
+        if (strokeUnits is { } stroke)
+        {
+            _current.StrokeAlpha = stroke;
+            _current.Known |= Parameter.StrokeAlpha;
+        }
+
+        if (fillUnits is { } fill)
+        {
+            _current.FillAlpha = fill;
+            _current.Known |= Parameter.FillAlpha;
+        }
     }
 
     private bool Has(Parameter parameter)
@@ -293,6 +341,8 @@ internal sealed class GraphicsStateTracker
         public long DashPhase;
         public Rgb FillColor;
         public Rgb StrokeColor;
+        public long FillAlpha;
+        public long StrokeAlpha;
         public string? ExtGState;
         public PdfMatrix Ctm;
     }
