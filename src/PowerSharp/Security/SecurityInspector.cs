@@ -16,6 +16,7 @@ using PowerSharp.Packaging.Opc;
 using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Security.Irm;
 
 namespace PowerSharp.Security;
 
@@ -27,7 +28,7 @@ namespace PowerSharp.Security;
 /// <para>
 /// <see cref="Inspect"/> reads the container and its descriptor and nothing of the encrypted package: encryption kind, cipher, key size, hash, spin
 /// count and integrity presence for OOXML (agile and standard), PPT (RC4 CryptoAPI) and ODF packages; whether the properties can be read without the
-/// password (FR-SEC-007); rights management (FR-SEC-200, by the <c>DRMContent</c> stream and the DRM transform of the data spaces); and, where the format
+/// password (FR-SEC-007); rights management (FR-SEC-200, by <see cref="IrmDetector"/>: the <c>DRMContent</c> stream and the DRM transform of the data spaces); and, where the format
 /// stores them unencrypted, write protection, signatures and the sensitivity label part. It never throws for a scheme it cannot handle: the scheme is
 /// described and the rejection is part of the result (FR-SEC-201), so that <c>Inspect</c> reports what a load would refuse.
 /// </para>
@@ -51,13 +52,7 @@ internal static class SecurityInspector
     /// <summary>The name of the stream of an encrypted PPT that holds the property sets ([MS-OFFCRYPTO] 2.3.5.4, FR-SEC-076).</summary>
     internal const string EncryptedSummaryName = "EncryptedSummary";
 
-    /// <summary>The name of the stream that marks a rights-managed compound file (FR-SEC-200): the character U+0009 and <c>DRMContent</c>.</summary>
-    internal const string DrmContentName = "\u0009DRMContent";
-
     private const string EncryptionInfoName = "EncryptionInfo";
-    private const string DataSpacesName = "\u0006DataSpaces";
-    private const string TransformInfoName = "TransformInfo";
-    private const string DrmTransformName = "DRMEncryptedTransform";
     private const string OfficeDocumentRelationshipType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument";
     private const string ClassificationLabelsRelationshipType = "http://schemas.microsoft.com/office/2020/02/relationships/classificationlabels";
     private const string ModifyVerifierName = "modifyVerifier";
@@ -192,7 +187,7 @@ internal static class SecurityInspector
         IEncryptionServices services,
         bool describe)
     {
-        if (IsRightsManaged(file.Root))
+        if (IrmDetector.Detect(file.Root, scope) != IrmEvidence.None)
         {
             return new SecurityInspection(
                 EncryptedContainerInfo.NotEncrypted,
@@ -420,18 +415,6 @@ internal static class SecurityInspector
         using Stream stream = entry.OpenRead();
         int read = stream.ReadAtLeast(bytes, bytes.Length, throwOnEndOfStream: false);
         return bytes[..read];
-    }
-
-    // FR-SEC-200: the DRMContent stream, or the DRM transform of the data spaces (the transform info storage of the data-space map).
-    private static bool IsRightsManaged(CfbStorage root)
-    {
-        if (root.GetStream(DrmContentName) is not null)
-        {
-            return true;
-        }
-
-        CfbStorage? transforms = root.GetStorage(DataSpacesName)?.GetStorage(TransformInfoName);
-        return transforms is not null && transforms.GetStorage(DrmTransformName) is not null;
     }
 
     private static bool HasBinarySignatures(CfbStorage root)
