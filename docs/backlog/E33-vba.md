@@ -350,7 +350,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.08.03 — Report and summary
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T33.08.02
 - Spec: FR-VBA-168

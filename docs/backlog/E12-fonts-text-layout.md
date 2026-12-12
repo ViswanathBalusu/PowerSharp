@@ -181,7 +181,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.02.06 — Font slots and theme script fonts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.02.05
 - Spec: FR-LYT-060, FR-LYT-061, FR-LYT-062
@@ -191,7 +191,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.02.07 — Substitution, defaults and reports
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.02.05
 - Spec: FR-LYT-065, FR-LYT-066, FR-LYT-073, FR-LYT-074
@@ -408,7 +408,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.04.05 — Legacy kerning, fallback marks and default ignorables
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.04.04
 - Spec: FR-LYT-146, FR-LYT-147
@@ -428,7 +428,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.04.07 — Safe-to-break flags and operation limits
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.04.04
 - Spec: FR-LYT-150, FR-LYT-153
