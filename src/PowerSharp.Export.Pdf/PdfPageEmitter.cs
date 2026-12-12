@@ -4,14 +4,17 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
+using System.Text;
 using System.Threading;
 using PowerSharp.Export.Pdf.Content;
+using PowerSharp.Export.Pdf.Reuse;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Colors;
 using Path = PowerSharp.Graphics.Paths.Path;
 
@@ -27,13 +30,14 @@ namespace PowerSharp.Export.Pdf;
 /// <b>Dispatch.</b> Every opcode of the display list has a branch. What the writer core can draw today is written: transforms and clips
 /// (FR-PDF-051, FR-PDF-052), fills and strokes with opaque solid paints (FR-PDF-054, FR-PDF-055) including the merged <c>B</c> of a fill
 /// followed by a stroke of the same path (FR-PDF-058), the page background (FR-PDF-014, without its artifact while artifacts are
-/// ignored), sub-lists inlined under their matrix (FR-PDF-061, SR-PDF-028; Form XObjects come with T27.07.01) and layers that change
+/// ignored), sub-lists under their matrix, as <c>Do</c> of a Form XObject when the document draws the sub-list more than once and else
+/// inlined (FR-PDF-061, FR-PDF-131, SR-PDF-028; <see cref="FormXObjectRegistry"/>) and layers that change
 /// nothing but the clip. A paint that is fully transparent draws nothing. Structure tags, artifacts, links and element annotations draw
 /// nothing and are ignored until their stories land (tagging S27.16, links S27.12); their scopes are still checked for balance.
 /// </para>
 /// <para>
 /// A construct whose writer belongs to a later story throws <see cref="NotSupportedException"/> naming that story, so the output is never
-/// silently different from the display list: solid paints with an alpha between 0 and 1 (ExtGState, T27.04.01 and T27.05.01), other
+/// silently different from the display list: solid paints with an alpha between 0 and 1 unless the content writer is given the ExtGStates of T27.04.01 (the registry of T27.05.01 provides them), other
 /// paints (shadings S27.06, patterns and image paints S27.07), layers with opacity, a blend mode, a soft mask, effects or a composite
 /// operator (S27.05), images (S27.08), glyph runs and glyph clips (S27.10; <see cref="Graphics.Backends.BackendRunner"/> turns them into outlines because
 /// <see cref="PdfDocumentWriter"/> does not declare <see cref="Graphics.Backends.BackendCapabilities.TextAsGlyphs"/>), and nesting
@@ -54,6 +58,7 @@ internal sealed class PdfPageEmitter
 
     private readonly PdfContentWriter _content;
     private readonly List<OpenScope> _scopes = [];
+    private readonly FormXObjectRegistry? _forms;
     private DisplayList? _page;
     private int _markedContentDepth;
     private bool _inTextObject;
@@ -61,13 +66,15 @@ internal sealed class PdfPageEmitter
     /// <summary>Creates an emitter.</summary>
     /// <param name="content">The writer of the page content stream; nothing may have been written to it.</param>
     /// <param name="resources">The resources of the page, which the emitter fills with what the content stream names.</param>
-    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    public PdfPageEmitter(PdfContentWriter content, PdfResourceScope resources)
+    /// <param name="forms">The registry that decides which sub-lists are Form XObjects (T27.07.01), or <see langword="null"/> to inline every sub-list.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="content"/> or <paramref name="resources"/> is <see langword="null"/>.</exception>
+    public PdfPageEmitter(PdfContentWriter content, PdfResourceScope resources, FormXObjectRegistry? forms = null)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(resources);
         _content = content;
         Resources = resources;
+        _forms = forms;
     }
 
     private enum ScopeKind : byte
@@ -204,8 +211,9 @@ internal sealed class PdfPageEmitter
         };
     }
 
-    // Opaque colors draw, fully transparent ones draw nothing; anything between needs an ExtGState.
-    private static bool Visible(ColorF color, string what)
+    // Opaque colors draw, fully transparent ones draw nothing; anything between needs an ExtGState, which the content writer
+    // applies when its settings give it the opacity states (T27.04.01) and which is refused otherwise.
+    private bool Visible(ColorF color, string what)
     {
         if (color.A >= 1f)
         {
@@ -215,6 +223,11 @@ internal sealed class PdfPageEmitter
         if (color.A <= 0f)
         {
             return false;
+        }
+
+        if (_content.AppliesColorAlpha)
+        {
+            return true;
         }
 
         throw NotYet("The alpha of " + what, "the ExtGState of T27.04.01 and T27.05.01");
@@ -404,7 +417,8 @@ internal sealed class PdfPageEmitter
         Open(ScopeKind.ClippedLayer);
     }
 
-    // FR-PDF-061, SR-PDF-028: q, the matrix as cm, the inlined commands, Q; the content writer folds and elides as it can.
+    // FR-PDF-061, SR-PDF-028: q, the matrix as cm, then either Do of the Form XObject of a shared sub-list (T27.07.01, FR-PDF-131) or the
+    // inlined commands, Q; the content writer folds and elides as it can.
     private void DrawList(DrawListView view, int depth, CancellationToken ct)
     {
         if (depth >= MaxSubListDepth)
@@ -414,14 +428,60 @@ internal sealed class PdfPageEmitter
                 nameof(view));
         }
 
-        SubList subList = _page!.Resources.SubLists[view.SubList];
+        DisplayList page = _page!;
+        string? form = null;
+        bool shared = _forms is not null && _forms.TryUse(page, view.SubList, depth + 1, Resources, ct, out form);
+        SubList subList = page.Resources.SubLists[view.SubList];
         if (!_content.TryPushTransform(view.Transform))
         {
             throw DepthLimit();
         }
 
-        EmitCommands(subList.Commands, subList.Payloads, depth + 1, ct);
+        if (shared)
+        {
+            // Resource names are a few ASCII letters and digits (FR-PDF-031).
+            Span<byte> name = stackalloc byte[32];
+            _content.WriteNameOperand(name[..Encoding.ASCII.GetBytes(form!, name)]);
+            _content.WriteOperator("Do"u8);
+        }
+        else
+        {
+            EmitCommands(subList.Commands, subList.Payloads, depth + 1, ct);
+        }
+
         _content.PopTransform();
+    }
+
+    /// <summary>
+    /// Writes the commands of one sub-list as a complete content stream, for the content of a Form XObject (FR-PDF-131, FR-PDF-135): no page
+    /// flip, no background, and the resources go to the scope of this emitter.
+    /// </summary>
+    /// <param name="page">The page that holds the sub-list in its resources.</param>
+    /// <param name="id">The ID of the sub-list.</param>
+    /// <param name="depth">The number of sub-lists that the content is nested in.</param>
+    /// <param name="ct">Checked before every command.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="page"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The scopes of the commands are not balanced, or sub-lists nest deeper than <see cref="MaxSubListDepth"/>.</exception>
+    /// <exception cref="NotSupportedException">The sub-list uses a construct whose writer belongs to a later story.</exception>
+    /// <exception cref="InvalidOperationException">The emitter has written a page or a sub-list already, or marked content is still open at the end.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled.</exception>
+    public void EmitSubList(DisplayList page, SubListId id, int depth, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        if (_page is not null)
+        {
+            throw new InvalidOperationException("A page emitter writes one content stream.");
+        }
+
+        _page = page;
+        SubList subList = page.Resources.SubLists[id];
+        EmitCommands(subList.Commands, subList.Payloads, depth, ct);
+        if (_markedContentDepth != 0 || _inTextObject)
+        {
+            throw new InvalidOperationException("A marked-content sequence or a text object is still open at the end of the sub-list.");
+        }
+
+        _content.Finish();
     }
 
     private NotSupportedException DepthLimit()

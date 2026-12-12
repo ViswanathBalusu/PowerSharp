@@ -8,6 +8,8 @@ using System.IO.Compression;
 using System.Threading;
 using PowerSharp.Export.Pdf.Content;
 using PowerSharp.Export.Pdf.Diagnostics;
+using PowerSharp.Export.Pdf.Metadata;
+using PowerSharp.Export.Pdf.Reuse;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
@@ -44,6 +46,9 @@ internal sealed record PdfDocumentWriterSettings
 
     /// <summary>Gets the reporter of the writer's diagnostics, or <see langword="null"/> to report nothing.</summary>
     public DiagnosticsReporter? Diagnostics { get; init; }
+
+    /// <summary>Gets the resolved values of the information dictionary (T27.14.01), or <see langword="null"/> or an empty value to write none.</summary>
+    public PdfInformation? Information { get; init; }
 }
 
 /// <summary>
@@ -93,6 +98,8 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     private PdfStreamWriter? _streams;
     private ObjectStreamPacker? _packer;
     private PageTreeBuilder? _pages;
+    private FormXObjectRegistry? _forms;
+    private bool _prePassDone;
     private PooledBufferWriter? _content;
     private byte[]? _fileId;
 
@@ -164,6 +171,9 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     /// <summary>Gets the number of bytes written so far, buffered ones included.</summary>
     public long BytesWritten => _output?.Position ?? 0;
 
+    /// <summary>Gets the number of sub-lists written as Form XObjects so far (T27.07.01).</summary>
+    public int FormXObjectCount => _forms?.FormCount ?? 0;
+
     /// <summary>Gets the 16 bytes of the file identifier once <see cref="EndDocument"/> has succeeded, or <see langword="null"/> before.</summary>
     public ReadOnlyMemory<byte>? FileId => _fileId;
 
@@ -187,8 +197,33 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         _streams = new PdfStreamWriter(_objects, _settings.CompressionLevel);
         _packer = new ObjectStreamPacker(_objects, _streams, _settings.MaxObjectsPerObjectStream, UsesObjectStreams);
         _pages = new PageTreeBuilder(_objects, _packer);
+        _forms = new FormXObjectRegistry(_objects, _streams, _contentSettings, _settings.CompressContentStreams ? PdfStreamFilter.Flate : PdfStreamFilter.None);
         PdfFileStructure.WriteHeader(_output, _settings.MajorVersion, _settings.MinorVersion);
         _state = State.Open;
+    }
+
+    /// <summary>
+    /// The pre-pass of the Form XObject reuse (T27.07.01, FR-PDF-131): counts the sub-lists that a page draws, so that a sub-list that the
+    /// document draws more than once on different pages is written once. Call it for every page, in the form in which <see cref="RenderPage"/>
+    /// receives it (after planning), after <see cref="BeginDocument"/> and before the first <see cref="RenderPage"/>; the writer then does
+    /// not count the pages it renders. Without a pre-pass each page is counted as it arrives, so a sub-list is shared from its second use on.
+    /// </summary>
+    /// <param name="page">The page, rewritten for <see cref="Capabilities"/>.</param>
+    /// <param name="ct">Checked while the page is scanned.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="page"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">No document is open, or a page was rendered already.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled.</exception>
+    public void CountSubListUses(DisplayList page, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        RequireOpen();
+        if (_pages!.PageCount != 0)
+        {
+            throw new InvalidOperationException("The sub-list pre-pass must count every page before the first page is rendered.");
+        }
+
+        _prePassDone = true;
+        _forms!.CountPage(page, ct);
     }
 
     /// <summary>Writes the content stream and the page object of the next page.</summary>
@@ -215,14 +250,19 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         PooledBufferWriter buffer = _content ??= new PooledBufferWriter(InitialContentCapacity);
         buffer.Reset();
         PdfContentWriter content = new(buffer, _contentSettings);
-        PdfPageEmitter emitter = new(content, new PdfResourceScope());
+        if (!_prePassDone)
+        {
+            _forms!.CountPage(page, ct);
+        }
+
+        PdfPageEmitter emitter = new(content, new PdfResourceScope(), _forms);
         emitter.EmitPage(page, ct);
 
         PdfStreamFilter filter = _settings.CompressContentStreams ? PdfStreamFilter.Flate : PdfStreamFilter.None;
         _ = _streams!.Write(contentsNumber, buffer.WrittenSpan, filter);
         _ = _pages.AddPage(new PdfPageEntry(page.PageSize.Width, page.PageSize.Height, contentsNumber, emitter.Resources));
 
-        ReportClampedValues(pageIndex, content.ClampedValueCount);
+        ReportClampedValues(pageIndex, content.ClampedValueCount + _forms!.TakeClampedValueCount());
         _state = State.Open;
     }
 
@@ -244,6 +284,20 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         // FR-PDF-040: the page tree right after the last page, the catalog last; the stories in between add their phases.
         DeferredObjectQueue deferred = new();
         deferred.Add(PdfDeferredPhase.PageTree, _pages.Finish);
+        int infoNumber = 0;
+        if (_settings.Information is { IsEmpty: false } information)
+        {
+            // T27.14.01: the information dictionary is numbered when it is written, after the objects that precede it (FR-PDF-040).
+            PdfDateForm dateForm = _settings.MajorVersion >= 2 ? PdfDateForm.Pdf2 : PdfDateForm.Pdf1;
+            deferred.Add(
+                PdfDeferredPhase.Information,
+                () =>
+                {
+                    infoNumber = objects.AllocateObjectNumber();
+                    InfoDictionaryWriter.Write(objects, infoNumber, information, dateForm, packer);
+                });
+        }
+
         deferred.Add(PdfDeferredPhase.Catalog, () => CatalogWriter.Write(objects, new PdfCatalogEntries(), packer));
         deferred.WriteAll();
 
@@ -253,12 +307,12 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         {
             packer.Flush();
             _identifier!.GetIdentifier(output, fileId);
-            _ = CrossReferenceStream.Write(objects, _streams!, packer, fileId);
+            _ = CrossReferenceStream.Write(objects, _streams!, packer, fileId, infoNumber);
         }
         else
         {
             _identifier!.GetIdentifier(output, fileId);
-            _ = PdfFileStructure.WriteTrailer(objects, fileId);
+            _ = PdfFileStructure.WriteTrailer(objects, fileId, infoNumber);
         }
 
         output.Flush();
