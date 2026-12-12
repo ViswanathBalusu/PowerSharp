@@ -52,7 +52,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.01.02 — Fixed-point conversion, coordinate guards and edge clipping
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T25.01.01, T05.01.01
 - Spec: FR-RAS-041, FR-RAS-044, FR-RAS-045
