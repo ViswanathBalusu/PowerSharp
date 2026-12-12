@@ -139,7 +139,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.02.05 — Encryption detection and decryptor hand-off
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T22.02.03
 - Spec: FR-PPT-027, FR-PPT-028
@@ -1093,7 +1093,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.18.05 — Options and format registration
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T22.18.03
 - Spec: IR-PPT-001, IR-PPT-005
