@@ -810,7 +810,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.10.06 — Decoder fuzz target
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.10.05, S36.06
 - Spec: TR-DLS-004, FR-DLS-083

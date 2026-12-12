@@ -45,7 +45,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.01.02 — Agile key derivation and verifier
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T32.01.01
 - Spec: FR-SEC-023, FR-SEC-024, FR-SEC-025
@@ -55,7 +55,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.01.03 — Standard key derivation and verifier
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T32.01.01
 - Spec: FR-SEC-041, FR-SEC-042, FR-SEC-044
@@ -127,7 +127,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.02.01 — CryptSession10Container parsing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T22.02.05
 - Spec: FR-SEC-070, SR-SEC-006
@@ -715,7 +715,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.11.02 — Inspect reporting for IRM
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: XS
 - Depends on: T32.11.01, T32.03.04
 - Spec: FR-SEC-201
@@ -725,7 +725,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.11.03 — Unsupported-scheme catalogue
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: XS
 - Depends on: T32.01.01
 - Spec: FR-SEC-002, FR-SEC-011

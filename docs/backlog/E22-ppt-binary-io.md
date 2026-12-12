@@ -162,7 +162,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.03.01 — DocumentAtom and document-level children
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T22.02.03
 - Spec: FR-PPT-040, FR-PPT-050, FR-PPT-051, SR-PPT-001
@@ -202,7 +202,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.03.05 — Property sets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T22.01.04
 - Spec: FR-PPT-257, FR-PPT-258, FR-PPT-259, FR-PPT-260, FR-PPT-261, SR-PPT-010
@@ -1445,7 +1445,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.24.01 — PowerPoint 95 and older detection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T22.02.02
 - Spec: FR-PPT-380, FR-PPT-381
@@ -1455,7 +1455,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.24.02 — Exceptions and record paths
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T22.02.03
 - Spec: FR-PPT-383, FR-PPT-385, FR-PPT-437
@@ -1465,7 +1465,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.24.03 — Decompression guards and cancellation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T22.01.03, S05.03
 - Spec: FR-PPT-432, FR-PPT-433, FR-PPT-434

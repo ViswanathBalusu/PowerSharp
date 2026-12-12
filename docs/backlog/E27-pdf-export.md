@@ -276,7 +276,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.04.02 — ICCBased and Indexed color spaces
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T27.04.01
 - Spec: FR-PDF-082, FR-PDF-083, FR-PDF-085, FR-PDF-086
@@ -473,7 +473,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.07.02 — Tiling patterns for pattern paints
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T27.07.01
 - Spec: FR-PDF-130, FR-PDF-132, SR-PDF-045
@@ -931,7 +931,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.14.02 — XMP packet writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T27.14.01
 - Spec: FR-PDF-272..274, FR-PDF-280, FR-PDF-281, SR-PDF-005, SR-PDF-008
@@ -1221,7 +1221,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.18.02 — AES-128 crypt filters (revision 4)
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T27.18.01
 - Spec: FR-PDF-360, FR-PDF-363, FR-PDF-370
@@ -1241,7 +1241,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.18.04 — Permissions and policy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T27.18.01
 - Spec: FR-PDF-366..369, FR-PDF-378, SR-PDF-110

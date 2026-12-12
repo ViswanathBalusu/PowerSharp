@@ -1017,7 +1017,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.15.05 — UpdateProperties contract
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T07.15.04
 - Spec: FR-DOM-307

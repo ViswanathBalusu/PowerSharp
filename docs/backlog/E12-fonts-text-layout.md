@@ -201,7 +201,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.02.08 — Per-cluster fallback, emoji and symbol fonts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.02.07, T12.03.07
 - Spec: FR-LYT-067..072
@@ -1205,7 +1205,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.06.08 — CFF subsetter and fsType policy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.06.07, T12.01.05
 - Spec: FR-LYT-360, FR-LYT-362
