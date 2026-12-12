@@ -1211,7 +1211,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.18.01 — RC4 and revision 2–3 algorithms
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T27.01.02
 - Spec: FR-PDF-360, FR-PDF-363, FR-PDF-365, FR-PDF-372
