@@ -1007,7 +1007,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.15.04 — PresentationInfo and Inspect contract
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T07.15.01, T01.09.02
 - Spec: FR-DOM-305, FR-DOM-306, FR-DOM-308, FR-DOM-309

@@ -98,6 +98,20 @@ internal sealed class SourceGuard
         }
     }
 
+    /// <summary>
+    /// Checks that the source still has the length (and last-write time) that was recorded, and reports a change to the reporter of the operation
+    /// that reads it now, which can be a later operation than the one that made the guard (an inspection and the reads of its result).
+    /// </summary>
+    /// <param name="diagnostics">The reporter that receives PS0553; <see langword="null"/> means the reporter the guard was made with.</param>
+    /// <exception cref="CorruptDocumentException">The source changed, disappeared or can no longer be examined; PS0553 was reported first.</exception>
+    internal void VerifyFor(DiagnosticsReporter? diagnostics)
+    {
+        if (HasChanged())
+        {
+            (diagnostics ?? _diagnostics ?? DiagnosticsOptions.Default.CreateReporter()).ThrowSourceModified(_label);
+        }
+    }
+
     /// <summary>Wraps the factory that opens a source so that every call checks the source first.</summary>
     /// <param name="open">The factory that opens a new stream over the source.</param>
     /// <returns>A factory that calls <see cref="Verify"/> and then <paramref name="open"/>.</returns>

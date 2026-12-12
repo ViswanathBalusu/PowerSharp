@@ -799,7 +799,28 @@ public sealed class SecretHygieneTests
             return create((marker.Text ?? Convert.ToHexString(marker.Bytes)).AsSpan());
         }
 
+        // A provider callback (such as PasswordProvider) answers every request with a fresh secret, because the caller may dispose it.
+        if (effective.IsGenericType && effective.GetGenericTypeDefinition() == typeof(Func<,>))
+        {
+            Type[] arguments = effective.GetGenericArguments();
+            object? probe = CreateSecretValue(arguments[1], marker);
+            if (probe is null)
+            {
+                return null;
+            }
+
+            (probe as IDisposable)?.Dispose();
+
+            MethodInfo make = typeof(SecretHygieneTests).GetMethod(nameof(MakeProvider), BindingFlags.NonPublic | BindingFlags.Static)!;
+            return make.MakeGenericMethod(arguments).Invoke(null, [marker]);
+        }
+
         return null;
+    }
+
+    private static Func<TArgument, TResult> MakeProvider<TArgument, TResult>(SecretMarker marker)
+    {
+        return _ => (TResult)CreateSecretValue(typeof(TResult), marker)!;
     }
 
     // ------------------------------------------------------------------ support types

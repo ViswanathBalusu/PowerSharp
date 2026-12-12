@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -151,41 +150,46 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     }
 
     /// <summary>
-    /// Reports what can be learned about the document in the file at <paramref name="path"/> without loading it
-    /// (spec 07 FR-DOM-305). It reports the format, taken from the file extension; the other members of
-    /// <see cref="PresentationInfo"/> follow with the per-format inspectors.
+    /// Reports what can be learned about the document in the file at <paramref name="path"/> without loading it (spec 07 FR-DOM-305 to
+    /// FR-DOM-309): the format detected from the content, the encryption and protection flags, macro and signature presence, the slide count
+    /// and size, and on request the content counts. Slide parts and document properties are not read; see <see cref="PresentationInfo"/>.
     /// </summary>
-    /// <param name="path">The path of the file. The file is opened for reading and closed before the method returns.</param>
+    /// <param name="path">
+    /// The path of the file. The file is opened for reading and closed before the method returns; the operations of the result open it again.
+    /// </param>
     /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
     /// <returns>The information about the document.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="path"/> is empty, or <paramref name="options"/> is invalid.</exception>
-    /// <exception cref="UnsupportedFormatException">The extension of <paramref name="path"/> names no native format.</exception>
-    /// <exception cref="IOException">The file cannot be opened.</exception>
+    /// <exception cref="UnsupportedFormatException">The content is not a presentation format that PowerSharp reads.</exception>
+    /// <exception cref="FeatureNotSupportedException">The inspector of the format is not implemented yet.</exception>
+    /// <exception cref="CorruptDocumentException">The container of the document is damaged.</exception>
+    /// <exception cref="IOException">The file cannot be opened or read.</exception>
     public static PresentationInfo Inspect(string path, InspectOptions? options = null)
     {
-        ArgumentException.ThrowIfNullOrEmpty(path);
-        (options ?? new InspectOptions()).Validate();
-        DocumentFormat format = FormatFromPath(path, "inspect");
-        using FileStream stream = OpenRead(path);
-        return InspectFile(stream, format);
+        return Inspect(path, options, InspectorTable.BuiltIn);
     }
 
     /// <summary>
-    /// Reports what can be learned about the document in <paramref name="stream"/> without loading it (spec 07
-    /// FR-DOM-305). This needs content detection (spec 06 FR-PKG-401), which is not implemented yet.
+    /// Reports what can be learned about the document in <paramref name="stream"/> without loading it (spec 07 FR-DOM-305 to FR-DOM-309); see
+    /// <see cref="Inspect(string, InspectOptions?)"/>.
     /// </summary>
-    /// <param name="stream">The readable stream, positioned at the start of the document. It is not closed.</param>
+    /// <param name="stream">
+    /// The readable stream, positioned at the start of the document. It is not closed. A seekable stream at position 0 is read again by the
+    /// operations of the result, so keep it open and unchanged while you use them; any other stream is copied into memory, within
+    /// <c>MaxInputBytes</c>, and released when the method returns.
+    /// </param>
     /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
     /// <returns>The information about the document.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="stream"/> cannot be read, or <paramref name="options"/> is invalid.</exception>
-    /// <exception cref="FeatureNotSupportedException">Content detection is not implemented yet.</exception>
+    /// <exception cref="UnsupportedFormatException">The content is not a presentation format that PowerSharp reads.</exception>
+    /// <exception cref="FeatureNotSupportedException">The inspector of the format is not implemented yet.</exception>
+    /// <exception cref="CorruptDocumentException">The container of the document is damaged.</exception>
+    /// <exception cref="ResourceLimitExceededException">A stream that had to be copied is larger than <c>MaxInputBytes</c>.</exception>
     public static PresentationInfo Inspect(Stream stream, InspectOptions? options = null)
     {
-        RequireReadable(stream);
-        (options ?? new InspectOptions()).Validate();
-        throw DetectionNotImplemented("inspect");
+        return Inspect(stream, options, InspectorTable.BuiltIn);
     }
 
     /// <summary>
@@ -421,12 +425,32 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         throw new IOException(FormattableString.Invariant($"No free temporary file name was found next to '{target}' after {MaxTemporaryFileAttempts} attempts."));
     }
 
-    private static PresentationInfo InspectFile(FileStream stream, DocumentFormat format)
+    /// <summary>Inspects the file at <paramref name="path"/> with the inspectors of <paramref name="inspectors"/> (T07.15.04).</summary>
+    /// <param name="path">The path of the file.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <param name="inspectors">The inspectors to route to.</param>
+    /// <returns>The information about the document.</returns>
+    internal static PresentationInfo Inspect(string path, InspectOptions? options, InspectorTable inspectors)
     {
-        // The per-format inspectors of T07.15.04 read the encryption, protection, macro, signature and slide facts from
-        // the stream here (FR-DOM-305); the format is all that is known today, and opening the file proves it is there.
-        Debug.Assert(stream.CanRead, "The file is opened for reading.");
-        return new PresentationInfo(format);
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentNullException.ThrowIfNull(inspectors);
+        InspectOptions effective = options ?? new InspectOptions();
+        effective.Validate();
+        return PresentationInspection.Inspect(InspectionSource.ForFile(path), effective, inspectors);
+    }
+
+    /// <summary>Inspects <paramref name="stream"/> with the inspectors of <paramref name="inspectors"/> (T07.15.04).</summary>
+    /// <param name="stream">The readable stream.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <param name="inspectors">The inspectors to route to.</param>
+    /// <returns>The information about the document.</returns>
+    internal static PresentationInfo Inspect(Stream stream, InspectOptions? options, InspectorTable inspectors)
+    {
+        RequireReadable(stream);
+        ArgumentNullException.ThrowIfNull(inspectors);
+        InspectOptions effective = options ?? new InspectOptions();
+        effective.Validate();
+        return PresentationInspection.Inspect(InspectionSource.ForStream(stream), effective, inspectors);
     }
 
     private static LoadOptions Resolve(LoadOptions? options)

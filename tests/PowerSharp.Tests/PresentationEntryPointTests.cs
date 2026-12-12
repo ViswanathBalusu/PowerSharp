@@ -580,14 +580,14 @@ public sealed class PresentationEntryPointTests
     // ---- Inspect ----
 
     [TestMethod]
-    public void Inspect_Path_ReportsTheFormatOfTheExtension()
+    public void Inspect_Path_DetectsTheFormatFromTheContentAndClosesTheFile()
     {
         using var directory = new TestTempDirectory();
-        string path = directory.WriteAllText("template.potm", "x");
+        string path = directory.WriteAllBytes("template.potm", PowerSharp.Testing.Builders.MinimalPptx.Transitional());
 
-        PresentationInfo info = Presentation.Inspect(path);
+        FeatureNotSupportedException exception = Assert.ThrowsExactly<FeatureNotSupportedException>(() => Presentation.Inspect(path));
 
-        Assert.AreEqual(DocumentFormat.Potm, info.Format);
+        Assert.Contains("E21", exception.Message, "The content is a PPTX package, whose inspector arrives with epic E21.");
         File.Delete(path);
         Assert.IsFalse(File.Exists(path), "Inspect closes the file it opened.");
     }
@@ -610,11 +610,11 @@ public sealed class PresentationEntryPointTests
     }
 
     [TestMethod]
-    public void Inspect_Stream_ThrowsFeatureNotSupportedUntilDetectionExists()
+    public void Inspect_StreamThatIsNoPresentation_ThrowsUnsupportedFormat()
     {
         using MemoryStream stream = Utf8("x");
 
-        Assert.ThrowsExactly<FeatureNotSupportedException>(() => Presentation.Inspect(stream));
+        Assert.ThrowsExactly<UnsupportedFormatException>(() => Presentation.Inspect(stream));
         Assert.ThrowsExactly<ArgumentNullException>(() => Presentation.Inspect((Stream)null!));
     }
 

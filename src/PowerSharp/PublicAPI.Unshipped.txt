@@ -6035,3 +6035,61 @@ static PowerSharp.Formats.Ppt.PptLoadOptions.operator ==(PowerSharp.Formats.Ppt.
 static PowerSharp.Formats.Ppt.PptSaveOptions.operator !=(PowerSharp.Formats.Ppt.PptSaveOptions? left, PowerSharp.Formats.Ppt.PptSaveOptions? right) -> bool
 static PowerSharp.Formats.Ppt.PptSaveOptions.operator ==(PowerSharp.Formats.Ppt.PptSaveOptions? left, PowerSharp.Formats.Ppt.PptSaveOptions? right) -> bool
 static readonly PowerSharp.Formats.Ppt.PptClassIds.Presentation -> System.Guid
+PowerSharp.Formats.Pptx.OoxmlConformance
+PowerSharp.Formats.Pptx.OoxmlConformance.AsLoaded = 0 -> PowerSharp.Formats.Pptx.OoxmlConformance
+PowerSharp.Formats.Pptx.OoxmlConformance.Ecma376First = 3 -> PowerSharp.Formats.Pptx.OoxmlConformance
+PowerSharp.Formats.Pptx.OoxmlConformance.Strict = 2 -> PowerSharp.Formats.Pptx.OoxmlConformance
+PowerSharp.Formats.Pptx.OoxmlConformance.Transitional = 1 -> PowerSharp.Formats.Pptx.OoxmlConformance
+PowerSharp.InspectOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
+PowerSharp.InspectOptions.Diagnostics.init -> void
+PowerSharp.InspectOptions.IncludeContentSummary.get -> bool
+PowerSharp.InspectOptions.IncludeContentSummary.init -> void
+PowerSharp.InspectOptions.Limits.get -> PowerSharp.Primitives.Limits.ResourceLimits!
+PowerSharp.InspectOptions.Limits.init -> void
+PowerSharp.InspectOptions.MaxPasswordAttempts.get -> int
+PowerSharp.InspectOptions.MaxPasswordAttempts.init -> void
+PowerSharp.InspectOptions.Password.get -> PowerSharp.Security.SecretValue?
+PowerSharp.InspectOptions.Password.init -> void
+PowerSharp.InspectOptions.PasswordProvider.get -> System.Func<PowerSharp.Security.PasswordRequest, PowerSharp.Security.SecretValue?>?
+PowerSharp.InspectOptions.PasswordProvider.init -> void
+PowerSharp.InspectOptions.TimeProvider.get -> System.TimeProvider!
+PowerSharp.InspectOptions.TimeProvider.init -> void
+PowerSharp.PresentationContentSummary
+PowerSharp.PresentationContentSummary.<Clone>$() -> PowerSharp.PresentationContentSummary!
+PowerSharp.PresentationContentSummary.CommentCount.get -> int
+PowerSharp.PresentationContentSummary.CommentCount.init -> void
+PowerSharp.PresentationContentSummary.CustomXmlPartCount.get -> int
+PowerSharp.PresentationContentSummary.CustomXmlPartCount.init -> void
+PowerSharp.PresentationContentSummary.EmbeddedObjectCount.get -> int
+PowerSharp.PresentationContentSummary.EmbeddedObjectCount.init -> void
+PowerSharp.PresentationContentSummary.Equals(PowerSharp.PresentationContentSummary? other) -> bool
+PowerSharp.PresentationContentSummary.ExternalRelationshipCount.get -> int
+PowerSharp.PresentationContentSummary.ExternalRelationshipCount.init -> void
+PowerSharp.PresentationContentSummary.HiddenSlideCount.get -> int
+PowerSharp.PresentationContentSummary.HiddenSlideCount.init -> void
+PowerSharp.PresentationContentSummary.NotesPageCount.get -> int
+PowerSharp.PresentationContentSummary.NotesPageCount.init -> void
+PowerSharp.PresentationContentSummary.PresentationContentSummary() -> void
+PowerSharp.PresentationContentSummary.SlideCount.get -> int
+PowerSharp.PresentationContentSummary.SlideCount.init -> void
+PowerSharp.PresentationInfo.CheckPassword(PowerSharp.Security.SecretValue! password) -> bool
+PowerSharp.PresentationInfo.CheckPassword(string! password) -> bool
+PowerSharp.PresentationInfo.CheckWriteProtection(PowerSharp.Security.SecretValue! password) -> bool
+PowerSharp.PresentationInfo.CheckWriteProtection(string! password) -> bool
+PowerSharp.PresentationInfo.Conformance.get -> PowerSharp.Formats.Pptx.OoxmlConformance?
+PowerSharp.PresentationInfo.Content.get -> PowerSharp.PresentationContentSummary?
+PowerSharp.PresentationInfo.Encryption.get -> PowerSharp.Security.EncryptionInfo?
+PowerSharp.PresentationInfo.HasDigitalSignatures.get -> bool
+PowerSharp.PresentationInfo.HasMacros.get -> bool
+PowerSharp.PresentationInfo.IsEncrypted.get -> bool
+PowerSharp.PresentationInfo.IsIrmProtected.get -> bool
+PowerSharp.PresentationInfo.IsPasswordProtected.get -> bool
+PowerSharp.PresentationInfo.IsWriteProtected.get -> bool?
+PowerSharp.PresentationInfo.ReadProperties() -> PowerSharp.DocumentProperties!
+PowerSharp.PresentationInfo.SlideCount.get -> int?
+PowerSharp.PresentationInfo.SlideSize.get -> PowerSharp.SlideSize?
+override PowerSharp.PresentationContentSummary.Equals(object? obj) -> bool
+override PowerSharp.PresentationContentSummary.GetHashCode() -> int
+override PowerSharp.PresentationContentSummary.ToString() -> string!
+static PowerSharp.PresentationContentSummary.operator !=(PowerSharp.PresentationContentSummary? left, PowerSharp.PresentationContentSummary? right) -> bool
+static PowerSharp.PresentationContentSummary.operator ==(PowerSharp.PresentationContentSummary? left, PowerSharp.PresentationContentSummary? right) -> bool
