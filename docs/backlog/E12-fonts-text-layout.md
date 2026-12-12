@@ -171,7 +171,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.02.05 — Family and style matching
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.02.04
 - Spec: FR-LYT-063, FR-LYT-064

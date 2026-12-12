@@ -33,10 +33,10 @@ namespace PowerSharp.Text.Fonts;
 /// drops them; <see cref="Dispose"/> ends the provider. Both are cheap and safe to call from any thread.
 /// </para>
 /// <para>
-/// This type finds the faces of a family and the faces that cover a cluster. Style selection by the rules of section 6.5, the
-/// substitution of missing families and the fallback chains of sections 6.6 and 6.7 are layered on it by the matcher, the resolver and
-/// the fallback of the following tasks; the lookup here picks, among the faces of the family, the one whose bold and italic flags
-/// differ least from the request.
+/// This type finds the faces that a typeface names, by the family and style matching of section 6.5 (<c>FontMatcher</c>), and the
+/// faces that cover a cluster. The substitution of missing families and the fallback chains of sections 6.6 and 6.7 are layered on it
+/// by the resolver and the fallback of the following tasks. A leading <c>@</c> of the typeface selects the same family (FR-LYT-063);
+/// the request keeps the typeface as written, so a caller reads the vertical semantics from it.
 /// </para>
 /// </remarks>
 public sealed class FontProvider : IFontProvider, IDisposable
@@ -48,6 +48,7 @@ public sealed class FontProvider : IFontProvider, IDisposable
     private readonly FontIndex _index;
     private readonly bool _isShared;
     private readonly Lazy<Dictionary<string, FontIndexEntry[]>> _families;
+    private readonly Lazy<FontMatcher> _matcher;
     private readonly Lazy<FontIndexEntry[]> _byFamilyName;
     private readonly Lazy<IReadOnlyList<FontFamilyInfo>> _familyInfos;
     private volatile bool _disposed;
@@ -60,6 +61,7 @@ public sealed class FontProvider : IFontProvider, IDisposable
         _isShared = isShared;
         Version = Interlocked.Increment(ref s_lastVersion);
         _families = new Lazy<Dictionary<string, FontIndexEntry[]>>(GroupByFamily, LazyThreadSafetyMode.ExecutionAndPublication);
+        _matcher = new Lazy<FontMatcher>(() => new FontMatcher(_index.Entries), LazyThreadSafetyMode.ExecutionAndPublication);
         _byFamilyName = new Lazy<FontIndexEntry[]>(SortByFamilyName, LazyThreadSafetyMode.ExecutionAndPublication);
         _familyInfos = new Lazy<IReadOnlyList<FontFamilyInfo>>(DescribeFamilies, LazyThreadSafetyMode.ExecutionAndPublication);
     }
@@ -182,23 +184,13 @@ public sealed class FontProvider : IFontProvider, IDisposable
             throw new ArgumentException("The request names no family.", nameof(request));
         }
 
-        if (_families.Value.TryGetValue(request.Family, out FontIndexEntry[]? candidates))
+        // The matcher lists the faces that the typeface names, the preferred one first (section 6.5); a face that cannot be opened any
+        // more (its file vanished) leaves the next one.
+        foreach (FontMatch match in _matcher.Value.Match(request.Family, request.Bold, request.Italic))
         {
-            // The faces whose flags differ least first; faces with the same difference stay in the order of the index.
-            for (int difference = 0; difference <= 2; difference++)
+            if (OpenFace(match.Entry) is { } face)
             {
-                foreach (FontIndexEntry entry in candidates)
-                {
-                    if (Difference(entry, request.Bold, request.Italic) != difference)
-                    {
-                        continue;
-                    }
-
-                    if (OpenFace(entry) is { } face)
-                    {
-                        return new FontResolution(face, request, SyntheticBold: request.Bold && !face.IsBold, SyntheticItalic: request.Italic && !face.IsItalic);
-                    }
-                }
+                return new FontResolution(face, request, match.SyntheticBold, match.SyntheticItalic);
             }
         }
 
