@@ -1073,7 +1073,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.18.03 — Compound-file assembly
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T22.18.02
 - Spec: FR-PPT-005, FR-PPT-310, FR-PPT-338, FR-PPT-339
