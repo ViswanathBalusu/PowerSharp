@@ -738,7 +738,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.09.04 — Verbatim copy on save
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T06.09.03, T06.01.08
 - Spec: FR-PKG-186, FR-PKG-067

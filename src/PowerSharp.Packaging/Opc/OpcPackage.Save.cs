@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 
@@ -38,6 +39,12 @@ public sealed partial class OpcPackage
     /// (FR-PKG-160). The archive is the same for the same package and options on every run.
     /// </para>
     /// <para>
+    /// With <see cref="PackageWriteOptions.CopyUnchangedPartsVerbatim"/> (the default) and without <see cref="PackageWriteOptions.ForceRecompress"/>,
+    /// a part that is still backed by its source entry and whose <see cref="OpcPart.IsModified"/> is <see langword="false"/> is copied with its
+    /// compressed bytes, method, CRC-32 and sizes as the source has them (FR-PKG-186); the CRC-32 of such an entry is verified once first, and a
+    /// mismatch fails the save with PS0606. Every other part, and every relationships part, is compressed again.
+    /// </para>
+    /// <para>
     /// Before the first byte is written the arguments are checked and the relationships part of every part is read, so that those failures
     /// leave <paramref name="output"/> untouched. Part content that is still in the source package is read during the save, in the operation that
     /// the package was opened in, which must not have ended. A failure later leaves an incomplete archive in <paramref name="output"/>. A write
@@ -67,7 +74,7 @@ public sealed partial class OpcPackage
     /// the package was opened in has ended.
     /// </exception>
     /// <exception cref="ResourceLimitExceededException">A relationships part that was not read yet, or the content of a part, exceeds a limit (PS0511).</exception>
-    /// <exception cref="CorruptDocumentException">The content of a part cannot be decompressed (PS0610).</exception>
+    /// <exception cref="CorruptDocumentException">The content of a part cannot be decompressed (PS0610), or the CRC-32 of an entry that is copied verbatim differs from its data (PS0606).</exception>
     /// <exception cref="PowerSharpException">The archive needs Zip64 and <see cref="PackageWriteOptions.Zip64"/> is <see cref="Zip.Zip64Mode.Never"/> (PS0620).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
     public void Save(Stream output, PackageWriteOptions options, IReadOnlyList<PartName>? partOrder, OperationScope scope)
@@ -97,5 +104,17 @@ public sealed partial class OpcPackage
     {
         ThrowIfDisposed();
         ObjectDisposedException.ThrowIf(_scope.IsClosed, _scope);
+    }
+
+    /// <summary>
+    /// Opens the compressed bytes of an entry of the source package for a verbatim copy into the archive of a save (T06.09.04; FR-PKG-186).
+    /// Nothing is decompressed, and the content of the part is not checked against its content type.
+    /// </summary>
+    /// <param name="entry">The source entry that backs an unchanged part.</param>
+    /// <returns>The raw entry; the caller disposes it.</returns>
+    internal RawZipEntry OpenRawEntry(ZipEntryInfo entry)
+    {
+        ThrowIfDisposed();
+        return _reader.OpenRawEntry(entry);
     }
 }

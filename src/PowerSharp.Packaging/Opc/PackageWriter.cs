@@ -29,8 +29,9 @@ namespace PowerSharp.Packaging.Opc;
 /// Each part is followed at once by its relationships part, which is written only when the part has relationships (FR-PKG-161), from
 /// <see cref="OpcPart.Relationships"/> by <see cref="RelationshipsWriter"/>, so that a relationships part that was read and became empty, or was
 /// empty in the source, is dropped. Nothing else is written: no folder items, no growth hint (FR-PKG-190) and no interleaved pieces
-/// (FR-PKG-189). Part content is copied from <see cref="OpcPart"/> through the deterministic ZIP writer, with the content type of the part as
-/// the hint for incompressible content (FR-PKG-056).
+/// (FR-PKG-189). A part that is unchanged is copied from its source entry with its compressed bytes as they are (T06.09.04, FR-PKG-186; see
+/// <c>PackageWriter.Verbatim.cs</c>); any other part is read from <see cref="OpcPart"/> and compressed by the deterministic ZIP writer, with the
+/// content type of the part as the hint for incompressible content (FR-PKG-056).
 /// </para>
 /// <para>
 /// <see cref="Prepare"/> does every check and reads every relationships part before anything is written, so that a bad order, a disposed
@@ -48,13 +49,15 @@ internal sealed partial class PackageWriter
     private readonly ZipWriteOptions _zipOptions;
     private readonly OperationScope _scope;
     private readonly List<OpcPart> _order;
+    private readonly bool _copyVerbatim;
 
-    private PackageWriter(OpcPackage package, ZipWriteOptions zipOptions, OperationScope scope, List<OpcPart> order)
+    private PackageWriter(OpcPackage package, ZipWriteOptions zipOptions, OperationScope scope, List<OpcPart> order, bool copyVerbatim)
     {
         _package = package;
         _zipOptions = zipOptions;
         _scope = scope;
         _order = order;
+        _copyVerbatim = copyVerbatim;
     }
 
     /// <summary>
@@ -87,7 +90,7 @@ internal sealed partial class PackageWriter
             _ = part.Relationships;
         }
 
-        return new PackageWriter(package, zipOptions, scope, order);
+        return new PackageWriter(package, zipOptions, scope, order, options.ShouldCopyUnchangedPartsVerbatim);
     }
 
     /// <summary>Writes the package to a stream: the entries in the planned order, then the central directory (spec 06 section 6.3).</summary>
@@ -178,10 +181,15 @@ internal sealed partial class PackageWriter
         _ = RelationshipsWriter.Write(relationships, entry);
     }
 
-    // The content of a part, decompressed from its source entry or read from the blob store, and compressed again (T06.09.04 adds the verbatim
-    // copy of unchanged parts).
-    private static void WritePart(DeterministicZipWriter zip, OpcPart part, RentedBuffer<byte> buffer)
+    // An unchanged part is copied with its compressed bytes (FR-PKG-186); any other part has its content decompressed from its source entry or
+    // read from the blob store, and compressed again.
+    private void WritePart(DeterministicZipWriter zip, OpcPart part, RentedBuffer<byte> buffer)
     {
+        if (TryCopyVerbatim(zip, part))
+        {
+            return;
+        }
+
         using Stream input = part.Content.OpenRead();
         using Stream entry = zip.CreateEntry(part.Name.ToZipItemName(), EntryCompression.Default, part.ContentType);
         Span<byte> span = buffer.Span;
