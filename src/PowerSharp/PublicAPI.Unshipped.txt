@@ -5978,3 +5978,60 @@ PowerSharp.Vba.MacroHyperlinkResolver
 static PowerSharp.Vba.MacroHyperlinkResolver.RemoveModule(PowerSharp.Presentation! presentation, string! moduleName) -> System.Collections.Generic.IReadOnlyList<PowerSharp.HyperlinkUse>!
 static PowerSharp.Vba.MacroHyperlinkResolver.Resolve(PowerSharp.Vba.VbaProject? project, string! macroName) -> PowerSharp.Vba.VbaMacro?
 static PowerSharp.Vba.MacroHyperlinkResolver.Validate(PowerSharp.Presentation! presentation) -> System.Collections.Generic.IReadOnlyList<PowerSharp.HyperlinkUse>!
+PowerSharp.Formats.Ppt.LegacyAnimationMode
+PowerSharp.Formats.Ppt.LegacyAnimationMode.Ignore = 2 -> PowerSharp.Formats.Ppt.LegacyAnimationMode
+PowerSharp.Formats.Ppt.LegacyAnimationMode.LegacyOnly = 1 -> PowerSharp.Formats.Ppt.LegacyAnimationMode
+PowerSharp.Formats.Ppt.LegacyAnimationMode.PreferExtendedTiming = 0 -> PowerSharp.Formats.Ppt.LegacyAnimationMode
+PowerSharp.Formats.Ppt.PowerPoint95Handling
+PowerSharp.Formats.Ppt.PowerPoint95Handling.ReadBestEffort = 1 -> PowerSharp.Formats.Ppt.PowerPoint95Handling
+PowerSharp.Formats.Ppt.PowerPoint95Handling.Reject = 0 -> PowerSharp.Formats.Ppt.PowerPoint95Handling
+PowerSharp.Formats.Ppt.PptClassIds
+PowerSharp.Formats.Ppt.PptLoadOptions
+PowerSharp.Formats.Ppt.PptLoadOptions.Equals(PowerSharp.Formats.Ppt.PptLoadOptions? other) -> bool
+PowerSharp.Formats.Ppt.PptLoadOptions.LegacyAnimation.get -> PowerSharp.Formats.Ppt.LegacyAnimationMode
+PowerSharp.Formats.Ppt.PptLoadOptions.LegacyAnimation.init -> void
+PowerSharp.Formats.Ppt.PptLoadOptions.PowerPoint95.get -> PowerSharp.Formats.Ppt.PowerPoint95Handling
+PowerSharp.Formats.Ppt.PptLoadOptions.PowerPoint95.init -> void
+PowerSharp.Formats.Ppt.PptLoadOptions.PptLoadOptions() -> void
+PowerSharp.Formats.Ppt.PptLoadOptions.RecoverMissingCurrentUser.get -> bool
+PowerSharp.Formats.Ppt.PptLoadOptions.RecoverMissingCurrentUser.init -> void
+PowerSharp.Formats.Ppt.PptLoadOptions.ReportConversion.get -> bool
+PowerSharp.Formats.Ppt.PptLoadOptions.ReportConversion.init -> void
+PowerSharp.Formats.Ppt.PptLoadOptions.UseRoundTripRecords.get -> bool
+PowerSharp.Formats.Ppt.PptLoadOptions.UseRoundTripRecords.init -> void
+PowerSharp.Formats.Ppt.PptSaveOptions
+PowerSharp.Formats.Ppt.PptSaveOptions.CompressEmbeddedStorages.get -> bool
+PowerSharp.Formats.Ppt.PptSaveOptions.CompressEmbeddedStorages.init -> void
+PowerSharp.Formats.Ppt.PptSaveOptions.CompressMetafiles.get -> bool
+PowerSharp.Formats.Ppt.PptSaveOptions.CompressMetafiles.init -> void
+PowerSharp.Formats.Ppt.PptSaveOptions.EmbedFonts.get -> bool
+PowerSharp.Formats.Ppt.PptSaveOptions.EmbedFonts.init -> void
+PowerSharp.Formats.Ppt.PptSaveOptions.Equals(PowerSharp.Formats.Ppt.PptSaveOptions? other) -> bool
+PowerSharp.Formats.Ppt.PptSaveOptions.PptSaveOptions() -> void
+PowerSharp.Formats.Ppt.PptSaveOptions.PreserveDowngradedOoxml.get -> bool
+PowerSharp.Formats.Ppt.PptSaveOptions.PreserveDowngradedOoxml.init -> void
+PowerSharp.Formats.Ppt.PptSaveOptions.RootStorageClassId.get -> System.Guid
+PowerSharp.Formats.Ppt.PptSaveOptions.RootStorageClassId.init -> void
+PowerSharp.Formats.Ppt.PptSaveOptions.WriteLegacyAnimation.get -> bool
+PowerSharp.Formats.Ppt.PptSaveOptions.WriteLegacyAnimation.init -> void
+PowerSharp.Formats.Ppt.PptSaveOptions.WriteRoundTripRecords.get -> bool
+PowerSharp.Formats.Ppt.PptSaveOptions.WriteRoundTripRecords.init -> void
+PowerSharp.Formats.Ppt.PptSaveOptions.WriteThumbnail.get -> bool
+PowerSharp.Formats.Ppt.PptSaveOptions.WriteThumbnail.init -> void
+override PowerSharp.Formats.Ppt.PptLoadOptions.<Clone>$() -> PowerSharp.Formats.Ppt.PptLoadOptions!
+override PowerSharp.Formats.Ppt.PptLoadOptions.Equals(object? obj) -> bool
+override PowerSharp.Formats.Ppt.PptLoadOptions.GetHashCode() -> int
+override PowerSharp.Formats.Ppt.PptLoadOptions.ToString() -> string!
+override PowerSharp.Formats.Ppt.PptLoadOptions.Validate() -> void
+override PowerSharp.Formats.Ppt.PptSaveOptions.<Clone>$() -> PowerSharp.Formats.Ppt.PptSaveOptions!
+override PowerSharp.Formats.Ppt.PptSaveOptions.Equals(object? obj) -> bool
+override PowerSharp.Formats.Ppt.PptSaveOptions.GetHashCode() -> int
+override PowerSharp.Formats.Ppt.PptSaveOptions.ToString() -> string!
+override PowerSharp.Formats.Ppt.PptSaveOptions.Validate() -> void
+override sealed PowerSharp.Formats.Ppt.PptLoadOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.Formats.Ppt.PptSaveOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.Formats.Ppt.PptLoadOptions.operator !=(PowerSharp.Formats.Ppt.PptLoadOptions? left, PowerSharp.Formats.Ppt.PptLoadOptions? right) -> bool
+static PowerSharp.Formats.Ppt.PptLoadOptions.operator ==(PowerSharp.Formats.Ppt.PptLoadOptions? left, PowerSharp.Formats.Ppt.PptLoadOptions? right) -> bool
+static PowerSharp.Formats.Ppt.PptSaveOptions.operator !=(PowerSharp.Formats.Ppt.PptSaveOptions? left, PowerSharp.Formats.Ppt.PptSaveOptions? right) -> bool
+static PowerSharp.Formats.Ppt.PptSaveOptions.operator ==(PowerSharp.Formats.Ppt.PptSaveOptions? left, PowerSharp.Formats.Ppt.PptSaveOptions? right) -> bool
+static readonly PowerSharp.Formats.Ppt.PptClassIds.Presentation -> System.Guid

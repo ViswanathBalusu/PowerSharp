@@ -65,7 +65,7 @@ internal sealed record PptPackageParts(
 internal static class PptPackageWriter
 {
     /// <summary>The class identifier of the root storage of a PowerPoint 97-2003 presentation, <c>{64818D10-4F9B-11CF-86EA-00AA00B929E8}</c> (FR-PPT-005).</summary>
-    internal static readonly Guid DefaultRootClassId = new("64818D10-4F9B-11CF-86EA-00AA00B929E8");
+    internal static readonly Guid DefaultRootClassId = PptClassIds.Presentation;
 
     /// <summary>Writes the compound file of a presentation.</summary>
     /// <param name="parts">The streams and preserved parts.</param>

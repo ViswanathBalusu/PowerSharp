@@ -19,6 +19,7 @@ PowerSharp.Binding.Expressions.BindingFilters+Scalar | Pure filter evaluator wit
 PowerSharp.Formats.FormatTable::GetReader | The format table is shared and has no operation reporter; the entry points that call it have not created one at that point.
 PowerSharp.Formats.FormatTable::GetWriter | The format table is shared and has no operation reporter; the entry points that call it have not created one at that point.
 PowerSharp.Formats.FormatTable+PendingFormat::NotYet | A placeholder reader and writer for a format whose implementation is registered later; it has no reporter and is replaced when the format lands.
+PowerSharp.Formats.Ppt.PptFormat::NotYet | Until the stages of chapter 22 land the binary reader and writer only report that they are not implemented; like the placeholder above it is reached through the format table before any operation reporter exists, and the throw is replaced when the pipelines are built.
 PowerSharp.Presentation::FormatFromPath | The extension check runs before the entry point creates the operation reporter from the options.
 PowerSharp.Presentation::DetectionNotImplemented | Format detection from content is not implemented yet (FR-PKG-401); the stub runs before the operation reporter exists.
 

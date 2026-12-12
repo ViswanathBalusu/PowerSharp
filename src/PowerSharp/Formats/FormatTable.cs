@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using PowerSharp.Formats.Ppt;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Formats;
@@ -36,13 +37,11 @@ internal sealed class FormatTable
         ],
         "E21 (spec 21)");
 
-    private static readonly PendingFormat s_ppt = new([DocumentFormat.Ppt, DocumentFormat.Pps, DocumentFormat.Pot], "E22 (spec 22)");
-
     private static readonly PendingFormat s_odf = new([DocumentFormat.Odp, DocumentFormat.Otp, DocumentFormat.Fodp], "E23 (spec 23)");
 
-    private static readonly IPresentationReader[] s_builtInReaders = [s_pptx, s_ppt, s_odf];
+    private static readonly IPresentationReader[] s_builtInReaders = [s_pptx, PptFormat.Instance, s_odf];
 
-    private static readonly IPresentationWriter[] s_builtInWriters = [s_pptx, s_ppt, s_odf];
+    private static readonly IPresentationWriter[] s_builtInWriters = [s_pptx, PptFormat.Instance, s_odf];
 
     // The file extensions of the native formats (spec 00 section 5, spec 21 FR-PPTX-003, spec 22, spec 23).
     private static readonly (string Extension, DocumentFormat Format)[] s_extensions =
