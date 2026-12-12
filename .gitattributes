@@ -19,3 +19,6 @@ eng/cldr/*/** -text
 
 # Pinned ECMA-376 attachments (preset shape and text warp definitions): byte-exact (UTF-8 with BOM, CRLF), so the SHA-256 values of eng/ecma376/versions.json hold on every checkout
 eng/ecma376/*/** -text
+
+# Golden PSDL files (tests/fixtures/psdl): byte-exact, written only by tools/RegeneratePsdlGoldens
+*.psdl binary

@@ -800,7 +800,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.10.05 — Golden files and regeneration tool
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.10.04, S03.12
 - Spec: TR-DLS-001, TR-DLS-006
