@@ -1,11 +1,15 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
+using System.Buffers.Binary;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Security;
 
 namespace PowerSharp.Formats.Ppt.Persist;
 
@@ -63,7 +67,7 @@ internal enum PersistLookupStatus
 
     /// <summary>
     /// The file is encrypted and the record header of the object is encrypted with it, so its kind is unknown until a decryptor hands the
-    /// object over (FR-PPT-027). Nothing was reported.
+    /// object over (FR-PPT-027): the store has no <see cref="IPptPersistDecryptor"/>. Nothing was reported.
     /// </summary>
     Encrypted,
 }
@@ -72,8 +76,16 @@ internal enum PersistLookupStatus
 /// <param name="PersistId">The persist identifier.</param>
 /// <param name="Kind">The kind of the object; exactly one flag of <see cref="PersistObjectRecordKind"/>.</param>
 /// <param name="Offset">The offset of the object's record header in the <c>PowerPoint Document</c> stream.</param>
-/// <param name="Record">The top-level record of the object, as the reader walked it; use <see cref="RecordReader.Children"/> to parse it.</param>
-internal readonly record struct PersistObject(uint PersistId, PersistObjectRecordKind Kind, long Offset, RecordEntry Record);
+/// <param name="Record">
+/// The top-level record of the object, as <paramref name="Reader"/> walked it; use <see cref="RecordReader.Children"/> of
+/// <paramref name="Reader"/> to parse it.
+/// </param>
+/// <param name="Reader">
+/// The reader that <paramref name="Record"/> belongs to. For an object that was not encrypted it is the reader of the stream and
+/// <c>Record.Offset</c> equals <paramref name="Offset"/>; for an object that a decryptor decrypted it is a reader over the plaintext of
+/// that one object, whose offsets start at 0 (so <c>Record.Offset</c> is 0 and the offsets of its children are relative to the object).
+/// </param>
+internal readonly record struct PersistObject(uint PersistId, PersistObjectRecordKind Kind, long Offset, RecordEntry Record, RecordReader Reader);
 
 /// <summary>
 /// Gives access to the persist objects of a PPT file one at a time (FR-PPT-025, FR-PPT-030): the kind of an object comes from the record
@@ -90,8 +102,20 @@ internal readonly record struct PersistObject(uint PersistId, PersistObjectRecor
 /// </para>
 /// <para>
 /// In an encrypted file the record headers of the persist objects are encrypted: only the encryption session named by
-/// <c>encryptSessionPersistIdRef</c> can be classified. Every other identifier answers <see cref="PersistLookupStatus.Encrypted"/>; the
-/// decryptor hand-off of FR-PPT-027 is the place where such an object becomes readable.
+/// <c>encryptSessionPersistIdRef</c> can be classified without a decryptor. Without an <see cref="IPptPersistDecryptor"/> every other
+/// identifier answers <see cref="PersistLookupStatus.Encrypted"/>.
+/// </para>
+/// <para>
+/// With a decryptor the store is the hand-off of FR-PPT-027. The file is encrypted when the <c>headerToken</c> of the <c>Current User</c>
+/// stream says so or the newest user edit has <c>encryptSessionPersistIdRef</c> (<see cref="IsEncrypted"/>, known from the directory before
+/// any persist object is read). <see cref="OpenEncryptionSession"/> is the explicit step of the load pipeline (spec 22 section 6.1, step 4);
+/// every other access to an encrypted file does it first when it has not been done. It reads the session object, which is not encrypted,
+/// rejects a scheme other than RC4 CryptoAPI (PS3207, <see cref="EncryptedContainerDetector.ClassifyCryptSession"/>) and a session that is
+/// missing or too short to hold its version (PS3208), and calls <see cref="IPptPersistDecryptor.OpenSession"/>, which finds and verifies
+/// the password. Only after that does any other persist object go to <see cref="IPptPersistDecryptor.DecryptPersistObject"/>, one object
+/// at a time on its first access: the plaintext is kept with the object, classified by its decrypted header and walked on demand like a
+/// plain one (<see cref="PersistObject.Reader"/>). Without a decryptor, <see cref="OpenEncryptionSession"/> throws
+/// <see cref="EncryptedDocumentException"/>, which is what a load without a password gets.
 /// </para>
 /// <para>
 /// The store also holds the values of the newest <c>UserEditAtom</c> that the model and the writer need: <see cref="PersistIdSeed"/>,
@@ -105,25 +129,58 @@ internal sealed class PersistObjectStore
     private readonly RecordReader _reader;
     private readonly PersistDirectory _directory;
     private readonly DiagnosticsReporter _reporter;
+    private readonly IPptPersistDecryptor? _decryptor;
+    private readonly PptLimits _limits;
     private readonly Dictionary<uint, Entry> _entries = [];
+    private bool _sessionOpen;
 
     /// <summary>Initializes a store over the stream and the directory built from it.</summary>
     /// <param name="reader">The record reader over the <c>PowerPoint Document</c> stream the directory was built from.</param>
     /// <param name="directory">The persist directory.</param>
-    /// <param name="reporter">The reporter of the load operation, for PS2203.</param>
-    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    internal PersistObjectStore(RecordReader reader, PersistDirectory directory, DiagnosticsReporter reporter)
+    /// <param name="reporter">The reporter of the load operation, for PS2203, PS3207 and PS3208.</param>
+    /// <param name="decryptor">
+    /// The decryptor of an encrypted file (FR-PPT-027), or <see langword="null"/> when none is available; the caller keeps its ownership.
+    /// It is not used when the file is not encrypted.
+    /// </param>
+    /// <param name="limits">The limits of the load for the readers over decrypted objects; <see cref="PptLimits.Default"/> when <see langword="null"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="reader"/>, <paramref name="directory"/> or <paramref name="reporter"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="limits"/> is invalid (see <see cref="PptLimits.Validate"/>).</exception>
+    internal PersistObjectStore(
+        RecordReader reader,
+        PersistDirectory directory,
+        DiagnosticsReporter reporter,
+        IPptPersistDecryptor? decryptor = null,
+        PptLimits? limits = null)
     {
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(directory);
         ArgumentNullException.ThrowIfNull(reporter);
+        limits ??= PptLimits.Default;
+        limits.Validate();
         _reader = reader;
         _directory = directory;
         _reporter = reporter;
+        _decryptor = decryptor;
+        _limits = limits;
     }
 
     /// <summary>Gets the directory the store reads.</summary>
     internal PersistDirectory Directory => _directory;
+
+    /// <summary>
+    /// Gets a value indicating whether the presentation is encrypted: the <c>headerToken</c> of the <c>Current User</c> stream says so, or
+    /// the newest edit carries <c>encryptSessionPersistIdRef</c> (FR-PPT-027). Known before any persist object is read.
+    /// </summary>
+    internal bool IsEncrypted => _directory.IsEncrypted;
+
+    /// <summary>Gets the number of user edits the file holds, for <c>LoadReport</c> and <c>DeckView</c> (<c>ppt.userEdits</c>, FR-PPT-028).</summary>
+    internal int UserEditCount => _directory.UserEditCount;
+
+    /// <summary>Gets a value indicating whether the decryptor opened the encryption session (the password was found and verified).</summary>
+    internal bool IsSessionOpen => _sessionOpen;
+
+    /// <summary>Gets the number of persist objects that were handed to <see cref="IPptPersistDecryptor.DecryptPersistObject"/>.</summary>
+    internal int DecryptedCount { get; private set; }
 
     /// <summary>Gets <c>persistIdSeed</c> of the newest user edit: the identifier for the next new persist object (FR-PPT-025).</summary>
     internal uint PersistIdSeed => _directory.CurrentEdit.PersistIdSeed;
@@ -192,7 +249,8 @@ internal sealed class PersistObjectStore
 
         if (entry.Record is not RecordEntry record)
         {
-            RecordReader.RecordWalk walk = _reader.Walk(entry.Offset, _reader.Length);
+            // A decrypted object has its own reader, whose source is the plaintext of that object alone.
+            RecordReader.RecordWalk walk = entry.Reader.Walk(entry.Reader == _reader ? entry.Offset : 0, entry.Reader.Length);
             if (!walk.MoveNext())
             {
                 // The header was peeked a moment ago, so this cannot happen for a reader over the same stream; stay safe anyway.
@@ -204,8 +262,89 @@ internal sealed class PersistObjectStore
             ParsedCount++;
         }
 
-        persistObject = new PersistObject(persistId, entry.Kind, entry.Offset, record);
+        persistObject = new PersistObject(persistId, entry.Kind, entry.Offset, record, entry.Reader);
         return PersistLookupStatus.Found;
+    }
+
+    /// <summary>
+    /// Opens the encryption session of an encrypted file: the explicit step of the load pipeline that comes after the persist directory is
+    /// built and before any persist object other than the session is parsed (spec 22 section 6.1, step 4; FR-PPT-027). It does nothing when
+    /// the file is not encrypted or the session is open already.
+    /// </summary>
+    /// <exception cref="EncryptedDocumentException">The file is encrypted and the store has no decryptor, or the decryptor found no password.</exception>
+    /// <exception cref="InvalidPasswordException">The decryptor rejected the password.</exception>
+    /// <exception cref="UnsupportedFormatException">The session names an encryption scheme other than RC4 CryptoAPI (PS3207).</exception>
+    /// <exception cref="CorruptDocumentException">The newest edit names no usable session, or the session is too short (PS3208).</exception>
+    internal void OpenEncryptionSession()
+    {
+        if (!_directory.IsEncrypted || _sessionOpen)
+        {
+            return;
+        }
+
+        if (_decryptor is null)
+        {
+            ThrowNoDecryptor();
+        }
+
+        OpenSession(_decryptor);
+    }
+
+    private void OpenSession(IPptPersistDecryptor decryptor)
+    {
+        uint sessionId = _directory.CurrentEdit.EncryptSessionPersistIdRef ?? 0;
+        if (sessionId == 0)
+        {
+            ThrowSessionDamaged("The presentation is encrypted but its newest user edit names no encryption session.", null);
+        }
+
+        // The session is not encrypted, so it is read like any persist object. A reference that is not a session is reported as PS2203 too.
+        if (TryGet(sessionId, PersistObjectRecordKind.CryptSession, out PersistObject session) != PersistLookupStatus.Found)
+        {
+            ThrowSessionDamaged("The encryption session of the presentation is missing or is not a CryptSession10Container.", null);
+        }
+
+        ReadOnlySequence<byte> body = session.Reader.Body(session.Record);
+        if (body.Length < EncryptedContainerDetector.EncryptionInfoHeadLength)
+        {
+            ThrowSessionDamaged("The encryption session of the presentation is too short to hold its version and flags.", session.Offset);
+        }
+
+        Span<byte> head = stackalloc byte[EncryptedContainerDetector.EncryptionInfoHeadLength];
+        body.Slice(0, head.Length).CopyTo(head);
+        ushort major = BinaryPrimitives.ReadUInt16LittleEndian(head);
+        ushort minor = BinaryPrimitives.ReadUInt16LittleEndian(head[sizeof(ushort)..]);
+        uint flags = BinaryPrimitives.ReadUInt32LittleEndian(head[(2 * sizeof(ushort))..]);
+        EncryptedContainerInfo scheme = EncryptedContainerDetector.ClassifyCryptSession(major, minor, flags);
+        EncryptedContainerDetector.ThrowIfRejected(scheme, _reporter);
+
+        decryptor.OpenSession(new PptEncryptionSession(sessionId, session.Offset, body, scheme));
+        _sessionOpen = true;
+    }
+
+    [DoesNotReturn]
+    private void ThrowNoDecryptor()
+    {
+        // The registry has no code of its own for a missing password; the code of the password resolution is the one the loaders use.
+        const string Message = "The presentation is encrypted and no password was given.";
+        var location = new DiagnosticLocation(PartName: PptStreamSet.PowerPointDocumentName);
+        var diagnostic = new Diagnostic
+        {
+            Code = PasswordResolution.FailureCode,
+            Severity = DiagnosticSeverity.Error,
+            Category = DiagnosticCategory.Security,
+            Message = Message,
+            Location = location,
+        };
+        _reporter.ReportAndThrow(diagnostic, new EncryptedDocumentException(PasswordResolution.FailureCode, Message, location));
+    }
+
+    [DoesNotReturn]
+    private void ThrowSessionDamaged(string message, long? offset)
+    {
+        DiagnosticDescriptor descriptor = DiagnosticDescriptors.InvalidEncryptionParametersOrStructure;
+        var location = new DiagnosticLocation(PartName: PptStreamSet.PowerPointDocumentName, ByteOffset: offset);
+        _reporter.ReportAndThrow(descriptor, new CorruptDocumentException(descriptor.Code, message, location, null), location);
     }
 
     /// <summary>Gets the kind that a record type has as a persist object.</summary>
@@ -241,7 +380,12 @@ internal sealed class PersistObjectStore
 
         if (_directory.IsEncrypted && persistId != _directory.CurrentEdit.EncryptSessionPersistIdRef)
         {
-            return PersistLookupStatus.Encrypted;
+            if (_decryptor is null)
+            {
+                return PersistLookupStatus.Encrypted;
+            }
+
+            return ClassifyEncrypted(_decryptor, persistId, offset, out entry);
         }
 
         if (!_reader.TryPeekHeader(offset, out RecordHeader header))
@@ -250,7 +394,28 @@ internal sealed class PersistObjectStore
             return PersistLookupStatus.NotInDirectory;
         }
 
-        entry = new Entry(KindOf(header.Type), offset);
+        entry = new Entry(KindOf(header.Type), offset, _reader);
+        _entries.Add(persistId, entry);
+        return PersistLookupStatus.Found;
+    }
+
+    // Hands one encrypted persist object to the decryptor, after the session is open, and classifies the plaintext (FR-PPT-027, FR-PPT-030).
+    private PersistLookupStatus ClassifyEncrypted(IPptPersistDecryptor decryptor, uint persistId, long offset, out Entry? entry)
+    {
+        OpenEncryptionSession();
+
+        ReadOnlySequence<byte> encrypted = _reader.Tail(offset);
+        ReadOnlyMemory<byte> plain = decryptor.DecryptPersistObject(persistId, encrypted);
+        DecryptedCount++;
+        if (plain.Length > encrypted.Length)
+        {
+            // A decryptor never returns more than it was given; cut what is not in the stream so that no reader sees invented bytes.
+            plain = plain[..(int)encrypted.Length];
+        }
+
+        var reader = new RecordReader(new ReadOnlySequence<byte>(plain), _reporter, PptStreamSet.PowerPointDocumentName, _limits);
+        PersistObjectRecordKind kind = reader.TryPeekHeader(0, out RecordHeader header) ? KindOf(header.Type) : PersistObjectRecordKind.None;
+        entry = new Entry(kind, offset, reader);
         _entries.Add(persistId, entry);
         return PersistLookupStatus.Found;
     }
@@ -271,15 +436,19 @@ internal sealed class PersistObjectStore
 
     private sealed class Entry
     {
-        internal Entry(PersistObjectRecordKind kind, long offset)
+        internal Entry(PersistObjectRecordKind kind, long offset, RecordReader reader)
         {
             Kind = kind;
             Offset = offset;
+            Reader = reader;
         }
 
         internal PersistObjectRecordKind Kind { get; }
 
         internal long Offset { get; }
+
+        /// <summary>The reader the record is read from: the reader of the stream, or one over the plaintext of a decrypted object.</summary>
+        internal RecordReader Reader { get; }
 
         internal RecordEntry? Record { get; set; }
     }

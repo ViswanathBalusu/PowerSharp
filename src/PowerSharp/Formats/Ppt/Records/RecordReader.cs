@@ -154,6 +154,20 @@ internal sealed class RecordReader
         return RecordHeader.TryRead(buffer, out header);
     }
 
+    /// <summary>
+    /// Gets the source from an offset to its end, without copying: the bytes a decryptor needs to decrypt a persist object whose length only
+    /// its (encrypted) header states (FR-PPT-027).
+    /// </summary>
+    /// <param name="offset">The offset of the first byte, from the start of the source.</param>
+    /// <returns>The slice.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="offset"/> is negative or beyond the end of the source.</exception>
+    internal ReadOnlySequence<byte> Tail(long offset)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(offset);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(offset, _source.Length);
+        return _source.Slice(offset);
+    }
+
     /// <summary>Gets the body of a record: the slice of the source that lies inside its parent.</summary>
     /// <param name="record">A record returned by a walk of this reader.</param>
     /// <returns>The body, without copying.</returns>
