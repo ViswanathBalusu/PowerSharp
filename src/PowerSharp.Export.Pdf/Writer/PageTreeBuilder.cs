@@ -54,6 +54,10 @@ internal readonly record struct PdfPageEntry(
 /// page and before the deferred objects of FR-PDF-040. Object numbers are allocated at first reference: a page's when its destination or
 /// the page itself is first asked for through <see cref="GetPageObjectNumber"/>, a node's when the page or node that refers to it is written.
 /// </para>
+/// <para>
+/// Page objects and nodes are not streams, so in a file with object streams they go through the <see cref="ObjectStreamPacker"/> given to
+/// the constructor (FR-PDF-027); without one they are top-level objects of the <see cref="PdfObjectWriter"/>.
+/// </para>
 /// <para>An instance is not thread-safe.</para>
 /// </remarks>
 internal sealed class PageTreeBuilder
@@ -65,6 +69,7 @@ internal sealed class PageTreeBuilder
     public const int MaxPageCount = 1_000_000;
 
     private readonly PdfObjectWriter _objects;
+    private readonly ObjectStreamPacker? _packer;
     private readonly List<int> _pageNumbers = [];
     private readonly List<PdfPageEntry> _held = [];
     private readonly List<int> _leaves = [];
@@ -74,11 +79,13 @@ internal sealed class PageTreeBuilder
 
     /// <summary>Creates a builder.</summary>
     /// <param name="objects">The object layer; object 2 is the root of the tree and is written by <see cref="Finish"/>.</param>
+    /// <param name="packer">The packer over the same object layer through which page objects and nodes are written, or <see langword="null"/> to write them as top-level objects.</param>
     /// <exception cref="ArgumentNullException"><paramref name="objects"/> is <see langword="null"/>.</exception>
-    public PageTreeBuilder(PdfObjectWriter objects)
+    public PageTreeBuilder(PdfObjectWriter objects, ObjectStreamPacker? packer = null)
     {
         ArgumentNullException.ThrowIfNull(objects);
         _objects = objects;
+        _packer = packer;
     }
 
     /// <summary>Gets the number of pages added so far.</summary>
@@ -260,9 +267,26 @@ internal sealed class PageTreeBuilder
         return (int)Math.Min(span, _added - first);
     }
 
+    private PdfValueWriter BeginObject(int number)
+    {
+        return _packer is null ? _objects.BeginObject(number) : _packer.BeginObject(number);
+    }
+
+    private void EndObject()
+    {
+        if (_packer is null)
+        {
+            _objects.EndObject();
+        }
+        else
+        {
+            _packer.EndObject();
+        }
+    }
+
     private void WriteNode(int number, int parent, int count, ReadOnlySpan<int> kids)
     {
-        PdfValueWriter values = _objects.BeginObject(number);
+        PdfValueWriter values = BeginObject(number);
         values.BeginDictionary();
         values.WriteName("Type"u8);
         values.WriteName("Pages"u8);
@@ -283,12 +307,12 @@ internal sealed class PageTreeBuilder
         values.WriteName("Count"u8);
         values.WriteInteger(count);
         values.EndDictionary();
-        _objects.EndObject();
+        EndObject();
     }
 
     private void WritePage(int number, int parent, in PdfPageEntry page)
     {
-        PdfValueWriter values = _objects.BeginObject(number);
+        PdfValueWriter values = BeginObject(number);
         values.BeginDictionary();
         values.WriteName("Type"u8);
         values.WriteName("Page"u8);
@@ -366,7 +390,7 @@ internal sealed class PageTreeBuilder
         }
 
         values.EndDictionary();
-        _objects.EndObject();
+        EndObject();
     }
 
     private static void Validate(in PdfPageEntry page)

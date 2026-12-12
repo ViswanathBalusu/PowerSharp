@@ -1,0 +1,463 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Numerics;
+using System.Threading;
+using PowerSharp.Export.Pdf.Content;
+using PowerSharp.Export.Pdf.Writer;
+using PowerSharp.Graphics;
+using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Layers;
+using PowerSharp.Graphics.Paints;
+using PowerSharp.Graphics.Paths;
+using PowerSharp.Primitives.Colors;
+using Path = PowerSharp.Graphics.Paths.Path;
+
+namespace PowerSharp.Export.Pdf;
+
+/// <summary>
+/// Translates one display list into the operators of one page content stream (spec 27 section 3.1 "page emitter", FR-PDF-050,
+/// FR-PDF-059 to FR-PDF-065, SR-PDF-020 to SR-PDF-031): it walks the commands in order, mirrors the scoped commands with the scopes of a
+/// <see cref="PdfContentWriter"/>, and names the resources it uses in a <see cref="PdfResourceScope"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>Dispatch.</b> Every opcode of the display list has a branch. What the writer core can draw today is written: transforms and clips
+/// (FR-PDF-051, FR-PDF-052), fills and strokes with opaque solid paints (FR-PDF-054, FR-PDF-055) including the merged <c>B</c> of a fill
+/// followed by a stroke of the same path (FR-PDF-058), the page background (FR-PDF-014, without its artifact while artifacts are
+/// ignored), sub-lists inlined under their matrix (FR-PDF-061, SR-PDF-028; Form XObjects come with T27.07.01) and layers that change
+/// nothing but the clip. A paint that is fully transparent draws nothing. Structure tags, artifacts, links and element annotations draw
+/// nothing and are ignored until their stories land (tagging S27.16, links S27.12); their scopes are still checked for balance.
+/// </para>
+/// <para>
+/// A construct whose writer belongs to a later story throws <see cref="NotSupportedException"/> naming that story, so the output is never
+/// silently different from the display list: solid paints with an alpha between 0 and 1 (ExtGState, T27.04.01 and T27.05.01), other
+/// paints (shadings S27.06, patterns and image paints S27.07), layers with opacity, a blend mode, a soft mask, effects or a composite
+/// operator (S27.05), images (S27.08), glyph runs and glyph clips (S27.10; <see cref="Graphics.Backends.BackendRunner"/> turns them into outlines because
+/// <see cref="PdfDocumentWriter"/> does not declare <see cref="Graphics.Backends.BackendCapabilities.TextAsGlyphs"/>), and nesting
+/// deeper than the profile allows (raster islands with <c>PS2707</c>, T27.05.05).
+/// </para>
+/// <para>
+/// <b>Marked content (FR-PDF-065).</b> <see cref="BeginMarkedContent"/> and <see cref="EndMarkedContent"/> write <c>BMC</c> and
+/// <c>EMC</c>; <see cref="BeginTextObject"/> and <see cref="EndTextObject"/> write <c>BT</c> and <c>ET</c>. Marked content may not start
+/// or end inside a text object, and every sequence must be closed before the page ends, so the sequences of a content stream are
+/// balanced and enclose whole text objects. The tagging and text stories write through these methods.
+/// </para>
+/// <para>An instance writes one page and is not thread-safe.</para>
+/// </remarks>
+internal sealed class PdfPageEmitter
+{
+    /// <summary>The deepest chain of sub-lists that is inlined; the display-list builder allows 32 by default.</summary>
+    public const int MaxSubListDepth = 64;
+
+    private readonly PdfContentWriter _content;
+    private readonly List<OpenScope> _scopes = [];
+    private DisplayList? _page;
+    private int _markedContentDepth;
+    private bool _inTextObject;
+
+    /// <summary>Creates an emitter.</summary>
+    /// <param name="content">The writer of the page content stream; nothing may have been written to it.</param>
+    /// <param name="resources">The resources of the page, which the emitter fills with what the content stream names.</param>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public PdfPageEmitter(PdfContentWriter content, PdfResourceScope resources)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentNullException.ThrowIfNull(resources);
+        _content = content;
+        Resources = resources;
+    }
+
+    private enum ScopeKind : byte
+    {
+        Transform,
+        Clip,
+        Layer,
+        ClippedLayer,
+        Tag,
+        Artifact,
+        Element,
+    }
+
+    /// <summary>Gets the resources that the content stream names.</summary>
+    public PdfResourceScope Resources { get; }
+
+    /// <summary>Gets the number of open marked-content sequences.</summary>
+    public int MarkedContentDepth => _markedContentDepth;
+
+    /// <summary>Gets a value that tells whether a text object (<c>BT</c>) is open.</summary>
+    public bool InTextObject => _inTextObject;
+
+    /// <summary>
+    /// Writes the page: the flip <c>1 0 0 -1 0 H cm</c> (FR-PDF-050), the background, every command in order, and the end of the stream.
+    /// </summary>
+    /// <param name="page">The page.</param>
+    /// <param name="ct">Checked before every command.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="page"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The page size is not positive, the scopes of the commands are not balanced, or sub-lists nest deeper than <see cref="MaxSubListDepth"/>.</exception>
+    /// <exception cref="NotSupportedException">The page uses a construct whose writer belongs to a later story (see the remarks of the class).</exception>
+    /// <exception cref="InvalidOperationException">The emitter has written a page already, or marked content is still open at the end.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled.</exception>
+    public void EmitPage(DisplayList page, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        if (_page is not null)
+        {
+            throw new InvalidOperationException("A page emitter writes one page.");
+        }
+
+        if (!(page.PageSize.Width > 0f && page.PageSize.Height > 0f))
+        {
+            throw new ArgumentException("A PDF page needs a positive width and height.", nameof(page));
+        }
+
+        _page = page;
+        _content.BeginPage(page.PageSize.Height);
+        if (page.Background is { } background && Visible(background, "a page background"))
+        {
+            // FR-PDF-014: a full-page rectangle first; the Background artifact around it comes with tagging (S27.16).
+            var rectangle = new PathBuilder()
+                .MoveTo(Vector2.Zero)
+                .LineTo(new Vector2(page.PageSize.Width, 0f))
+                .LineTo(new Vector2(page.PageSize.Width, page.PageSize.Height))
+                .LineTo(new Vector2(0f, page.PageSize.Height))
+                .Close()
+                .ToPath();
+            _content.FillPath(rectangle, FillRule.NonZero, background);
+        }
+
+        EmitCommands(page.Commands, page.Payloads, 0, ct);
+        if (_markedContentDepth != 0 || _inTextObject)
+        {
+            throw new InvalidOperationException("A marked-content sequence or a text object is still open at the end of the page.");
+        }
+
+        _content.Finish();
+    }
+
+    /// <summary>Opens a text object with <c>BT</c>; scopes that are not written yet are written first.</summary>
+    /// <exception cref="InvalidOperationException">A text object is open already.</exception>
+    public void BeginTextObject()
+    {
+        if (_inTextObject)
+        {
+            throw new InvalidOperationException("Text objects do not nest.");
+        }
+
+        _content.WriteOperator("BT"u8);
+        _inTextObject = true;
+    }
+
+    /// <summary>Closes the text object with <c>ET</c>.</summary>
+    /// <exception cref="InvalidOperationException">No text object is open.</exception>
+    public void EndTextObject()
+    {
+        if (!_inTextObject)
+        {
+            throw new InvalidOperationException("No text object is open.");
+        }
+
+        _content.WriteOperator("ET"u8);
+        _inTextObject = false;
+    }
+
+    /// <summary>Opens a marked-content sequence with <c>/tag BMC</c> (ISO 32000-2 section 14.6), outside any text object (FR-PDF-065).</summary>
+    /// <param name="tag">The tag, a name without the solidus, such as <c>Artifact</c>.</param>
+    /// <exception cref="ArgumentException">The tag is not a valid name.</exception>
+    /// <exception cref="InvalidOperationException">A text object is open.</exception>
+    public void BeginMarkedContent(ReadOnlySpan<byte> tag)
+    {
+        RequireOutsideText();
+        _content.WriteNameOperand(tag);
+        _content.WriteOperator("BMC"u8);
+        _markedContentDepth++;
+    }
+
+    /// <summary>Closes the innermost marked-content sequence with <c>EMC</c>, outside any text object (FR-PDF-065).</summary>
+    /// <exception cref="InvalidOperationException">No sequence is open, or a text object is open.</exception>
+    public void EndMarkedContent()
+    {
+        RequireOutsideText();
+        if (_markedContentDepth == 0)
+        {
+            throw new InvalidOperationException("No marked-content sequence is open.");
+        }
+
+        _content.WriteOperator("EMC"u8);
+        _markedContentDepth--;
+    }
+
+    private static NotSupportedException NotYet(string construct, string owner)
+    {
+        return new NotSupportedException(construct + " cannot be written to PDF yet; it needs " + owner + ".");
+    }
+
+    private static string PaintOwner(PaintKind kind)
+    {
+        return kind switch
+        {
+            PaintKind.LinearGradient or PaintKind.RadialGradient or PaintKind.RectGradient or PaintKind.ShapeGradient or PaintKind.SweepGradient
+                => "the shadings of S27.06",
+            _ => "the patterns and image paints of S27.07",
+        };
+    }
+
+    // Opaque colors draw, fully transparent ones draw nothing; anything between needs an ExtGState.
+    private static bool Visible(ColorF color, string what)
+    {
+        if (color.A >= 1f)
+        {
+            return true;
+        }
+
+        if (color.A <= 0f)
+        {
+            return false;
+        }
+
+        throw NotYet("The alpha of " + what, "the ExtGState of T27.04.01 and T27.05.01");
+    }
+
+    // The color of a solid paint, or an exception that names the story of any other paint.
+    private static ColorF SolidColor(Paint paint)
+    {
+        return paint is SolidPaint solid ? solid.Color : throw NotYet("A paint of kind " + paint.Kind.ToString(), PaintOwner(paint.Kind));
+    }
+
+    private void RequireOutsideText()
+    {
+        if (_inTextObject)
+        {
+            throw new InvalidOperationException("Marked content must enclose whole text objects; it cannot start or end inside BT and ET.");
+        }
+    }
+
+    private void EmitCommands(ReadOnlySpan<Command> commands, CommandPayloads payloads, int depth, CancellationToken ct)
+    {
+        DisplayList page = _page!;
+        int scopesAtStart = _scopes.Count;
+        for (int index = 0; index < commands.Length; index++)
+        {
+            ct.ThrowIfCancellationRequested();
+            Command command = commands[index];
+            switch (command.Opcode)
+            {
+                case Opcode.PushTransform:
+                    if (!_content.TryPushTransform(command.AsPushTransform(payloads).Transform))
+                    {
+                        throw DepthLimit();
+                    }
+
+                    Open(ScopeKind.Transform);
+                    break;
+                case Opcode.PopTransform:
+                    Close(ScopeKind.Transform, command, index, scopesAtStart);
+                    _content.PopTransform();
+                    break;
+                case Opcode.PushClip:
+                    {
+                        PushClipView clip = command.AsPushClip();
+                        if (!_content.TryPushClip(page.Resources[clip.Path], clip.FillRule))
+                        {
+                            throw DepthLimit();
+                        }
+
+                        Open(ScopeKind.Clip);
+                        break;
+                    }
+
+                case Opcode.PushClipGlyphs:
+                    throw NotYet("A glyph clip", "the text output of S27.10 (BackendRunner draws it as an outline clip meanwhile)");
+                case Opcode.PopClip:
+                    Close(ScopeKind.Clip, command, index, scopesAtStart);
+                    _content.PopClip();
+                    break;
+                case Opcode.PushLayer:
+                    PushLayer(command.AsPushLayer(payloads).Parameters);
+                    break;
+                case Opcode.PopLayer:
+                    if (Close(ScopeKind.Layer, command, index, scopesAtStart) == ScopeKind.ClippedLayer)
+                    {
+                        _content.PopClip();
+                    }
+
+                    break;
+                case Opcode.FillPath:
+                    if (TryFillAndStroke(command, commands, index))
+                    {
+                        index++;
+                    }
+                    else
+                    {
+                        FillPathView fill = command.AsFillPath();
+                        ColorF color = SolidColor(page.Resources[fill.Paint]);
+                        if (Visible(color, "a fill"))
+                        {
+                            _content.FillPath(page.Resources[fill.Path], fill.FillRule, color);
+                        }
+                    }
+
+                    break;
+                case Opcode.StrokePath:
+                    {
+                        StrokePathView stroke = command.AsStrokePath();
+                        ColorF color = SolidColor(page.Resources[stroke.Paint]);
+                        if (Visible(color, "a stroke"))
+                        {
+                            _content.StrokePath(page.Resources[stroke.Path], page.Resources[stroke.Stroke], color);
+                        }
+
+                        break;
+                    }
+
+                case Opcode.DrawImage:
+                    throw NotYet("An image", "the image XObjects of S27.08");
+                case Opcode.DrawGlyphRun:
+                    throw NotYet("A glyph run", "the fonts and text output of S27.09 and S27.10 (BackendRunner draws it as outlines meanwhile)");
+                case Opcode.DrawList:
+                    DrawList(command.AsDrawList(payloads), depth, ct);
+                    break;
+                case Opcode.BeginTag:
+                    // FR-PDF-062: ignored while tagging is off, which it is until S27.16.
+                    Open(ScopeKind.Tag);
+                    break;
+                case Opcode.EndTag:
+                    _ = Close(ScopeKind.Tag, command, index, scopesAtStart);
+                    break;
+                case Opcode.BeginArtifact:
+                    // FR-PDF-063: artifacts become marked content with tagging (S27.16).
+                    Open(ScopeKind.Artifact);
+                    break;
+                case Opcode.EndArtifact:
+                    _ = Close(ScopeKind.Artifact, command, index, scopesAtStart);
+                    break;
+                case Opcode.Link:
+                    // FR-PDF-064, SR-PDF-031: a link draws nothing; its annotation comes with S27.12.
+                    break;
+                case Opcode.BeginElement:
+                    // Element annotations (FR-DLS-019) carry refs for vision marks and draw nothing.
+                    Open(ScopeKind.Element);
+                    break;
+                case Opcode.EndElement:
+                    _ = Close(ScopeKind.Element, command, index, scopesAtStart);
+                    break;
+                default:
+                    throw new ArgumentException(
+                        string.Create(CultureInfo.InvariantCulture, $"Command {index} has the undefined opcode {(byte)command.Opcode}."),
+                        nameof(commands));
+            }
+        }
+
+        if (_scopes.Count != scopesAtStart)
+        {
+            throw new ArgumentException(
+                string.Create(CultureInfo.InvariantCulture, $"The display list is not balanced: a {_scopes[^1].Kind} scope is still open at the end of its command stream."),
+                nameof(commands));
+        }
+    }
+
+    // FR-PDF-058: a FillPath directly followed by a StrokePath of the same path, both opaque and solid, is one B or B* operation.
+    private bool TryFillAndStroke(Command command, ReadOnlySpan<Command> commands, int index)
+    {
+        if (index + 1 >= commands.Length || commands[index + 1].Opcode != Opcode.StrokePath)
+        {
+            return false;
+        }
+
+        DisplayList page = _page!;
+        FillPathView fill = command.AsFillPath();
+        StrokePathView stroke = commands[index + 1].AsStrokePath();
+        if (fill.Path != stroke.Path
+            || page.Resources[fill.Paint] is not SolidPaint { Color.A: >= 1f } fillPaint
+            || page.Resources[stroke.Paint] is not SolidPaint { Color.A: >= 1f } strokePaint)
+        {
+            return false;
+        }
+
+        _content.FillAndStrokePath(page.Resources[fill.Path], fill.FillRule, fillPaint.Color, page.Resources[stroke.Stroke], strokePaint.Color);
+        return true;
+    }
+
+    private void PushLayer(LayerParams layer)
+    {
+        // Isolation changes nothing without a blend mode, which the planner rewrites before the page gets here.
+        if (layer.Opacity < 1f || layer.Blend != BlendMode.Normal || layer.Composite != CompositeOperator.SourceOver || layer.Mask is not null
+            || layer.Effects is { IsEmpty: false })
+        {
+            throw NotYet("A layer with opacity, a blend mode, a soft mask, effects or a composite operator", "the transparency groups of S27.05");
+        }
+
+        if (layer.ClipPathId is not { } clipPath)
+        {
+            Open(ScopeKind.Layer);
+            return;
+        }
+
+        // The clip around the group (spec 03 section 4.5); the display list gives it no fill rule, so it is the nonzero rule.
+        if (!_content.TryPushClip(_page!.Resources[clipPath], FillRule.NonZero))
+        {
+            throw DepthLimit();
+        }
+
+        Open(ScopeKind.ClippedLayer);
+    }
+
+    // FR-PDF-061, SR-PDF-028: q, the matrix as cm, the inlined commands, Q; the content writer folds and elides as it can.
+    private void DrawList(DrawListView view, int depth, CancellationToken ct)
+    {
+        if (depth >= MaxSubListDepth)
+        {
+            throw new ArgumentException(
+                string.Create(CultureInfo.InvariantCulture, $"Sub-lists nest deeper than {MaxSubListDepth}."),
+                nameof(view));
+        }
+
+        SubList subList = _page!.Resources.SubLists[view.SubList];
+        if (!_content.TryPushTransform(view.Transform))
+        {
+            throw DepthLimit();
+        }
+
+        EmitCommands(subList.Commands, subList.Payloads, depth + 1, ct);
+        _content.PopTransform();
+    }
+
+    private NotSupportedException DepthLimit()
+    {
+        return NotYet(
+            string.Create(CultureInfo.InvariantCulture, $"Content nested deeper than the q limit of the profile (depth {_content.SaveDepth})"),
+            "the raster islands of T27.05.05 (FR-PDF-066, PS2707)");
+    }
+
+    private void Open(ScopeKind kind)
+    {
+        _scopes.Add(new OpenScope(kind));
+    }
+
+    // Pops the innermost scope, which must be of the expected kind (a layer matches both layer kinds), and returns its kind.
+    private ScopeKind Close(ScopeKind expected, Command command, int index, int floor)
+    {
+        if (_scopes.Count <= floor)
+        {
+            throw new ArgumentException(
+                string.Create(CultureInfo.InvariantCulture, $"The display list is not balanced: {command.Opcode} at command {index} has no scope to close."),
+                nameof(command));
+        }
+
+        ScopeKind kind = _scopes[^1].Kind;
+        bool matches = kind == expected || (expected == ScopeKind.Layer && kind == ScopeKind.ClippedLayer);
+        if (!matches)
+        {
+            throw new ArgumentException(
+                string.Create(CultureInfo.InvariantCulture, $"The display list is not balanced: {command.Opcode} at command {index} closes a {kind} scope."),
+                nameof(command));
+        }
+
+        _scopes.RemoveAt(_scopes.Count - 1);
+        return kind;
+    }
+
+    private readonly record struct OpenScope(ScopeKind Kind);
+}

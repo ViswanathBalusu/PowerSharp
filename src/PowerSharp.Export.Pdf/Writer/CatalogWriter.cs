@@ -82,22 +82,26 @@ internal sealed record PdfCatalogEntries
 /// </summary>
 /// <remarks>
 /// The catalog is written last of the deferred objects (FR-PDF-040), once everything it refers to has an object number. <c>/Names</c> is a
-/// direct dictionary with the trees that exist. No <c>/Version</c> key is written: the header carries the version (FR-PDF-020).
+/// direct dictionary with the trees that exist. No <c>/Version</c> key is written: the header carries the version (FR-PDF-020). The catalog
+/// is not a stream, so in a file with object streams it goes through the <see cref="ObjectStreamPacker"/> (FR-PDF-027).
 /// </remarks>
 internal static class CatalogWriter
 {
     /// <summary>Writes object 1.</summary>
     /// <param name="objects">The object layer; object 1 must not be written yet and no object may be open.</param>
     /// <param name="catalog">What the catalog refers to.</param>
-    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <param name="packer">The packer over the same object layer through which the catalog is written, or <see langword="null"/> to write it as a top-level object.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="objects"/> or <paramref name="catalog"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><see cref="PdfCatalogEntries.PageMode"/> is not a defined value, or an object number or the extension level is negative.</exception>
-    public static void Write(PdfObjectWriter objects, PdfCatalogEntries catalog)
+    public static void Write(PdfObjectWriter objects, PdfCatalogEntries catalog, ObjectStreamPacker? packer = null)
     {
         ArgumentNullException.ThrowIfNull(objects);
         ArgumentNullException.ThrowIfNull(catalog);
         Validate(catalog);
 
-        PdfValueWriter values = objects.BeginObject(PdfObjectWriter.CatalogObjectNumber);
+        PdfValueWriter values = packer is null
+            ? objects.BeginObject(PdfObjectWriter.CatalogObjectNumber)
+            : packer.BeginObject(PdfObjectWriter.CatalogObjectNumber);
         values.BeginDictionary();
         values.WriteName("Type"u8);
         values.WriteName("Catalog"u8);
@@ -178,7 +182,14 @@ internal static class CatalogWriter
         WriteReferenceEntry(values, "DSS"u8, catalog.DocumentSecurityStore);
 
         values.EndDictionary();
-        objects.EndObject();
+        if (packer is null)
+        {
+            objects.EndObject();
+        }
+        else
+        {
+            packer.EndObject();
+        }
     }
 
     private static void WriteReferenceEntry(PdfValueWriter values, ReadOnlySpan<byte> key, int objectNumber)
