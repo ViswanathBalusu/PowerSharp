@@ -921,7 +921,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.14.01 — Information dictionary
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T27.01.06
 - Spec: FR-PDF-270, FR-PDF-275, FR-PDF-276, SR-PDF-004
