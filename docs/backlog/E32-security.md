@@ -35,7 +35,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.01.01 — EncryptionInfo parsing
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T32.03.02
 - Spec: FR-SEC-002, FR-SEC-020, FR-SEC-022, FR-SEC-040, SR-SEC-003, SR-SEC-004

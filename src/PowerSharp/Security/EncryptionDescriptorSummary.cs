@@ -1,53 +1,40 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Buffers.Binary;
 using System.Collections.Immutable;
-using System.Globalization;
-using System.IO;
-using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Manifest;
-using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Security.Encryption;
 
 namespace PowerSharp.Security;
 
 /// <summary>
-/// Reads the few values of an encryption descriptor that <c>Inspect</c> reports without a password (spec 32 section 4.1, FR-SEC-006): the cipher,
-/// the key size, the hash, the spin count and whether the package has an integrity value.
+/// Describes the encryption of a container for <c>Inspect</c> without a password (spec 32 section 4.1, FR-SEC-006): the cipher, the key size, the
+/// hash, the spin count and whether the package has an integrity value.
 /// </summary>
 /// <remarks>
 /// <para>
-/// This is the summary reader of the inspection, not the descriptor parser of the decryptors: it reads no salt, no encrypted key and no verifier,
-/// so it cannot derive a key, and it accepts what the full parsers of the stories S32.01, S32.02 and S23 may later refuse (an algorithm it does not
-/// know is reported as <see cref="EncryptionDescription.UnknownName"/>). When a decryptor answers <see cref="IEncryptionServices.Describe"/> its
-/// description replaces this one.
+/// The OOXML descriptions are views of the typed descriptors of <see cref="EncryptionInfoReader"/>, the single reader of the agile and standard
+/// <c>EncryptionInfo</c>: what a load rejects as damaged, an inspection rejects with the same PS3208, and the values it reports are the ones a
+/// decryptor would use. The summary reads no salt, no encrypted key and no verifier of its own and cannot derive a key; it accepts what a
+/// decryptor refuses for an algorithm it does not support (an algorithm the reader does not recognize is reported as
+/// <see cref="EncryptionDescription.UnknownName"/>). When a decryptor answers <see cref="IEncryptionServices.Describe"/> its description replaces this one.
 /// </para>
 /// <para>
-/// A value of the document that reaches a description is a short token of letters, digits, hyphens and underscores, or
-/// <see cref="EncryptionDescription.UnknownName"/>, so that a description never carries document text. A descriptor that is damaged or too short
-/// is reported as a rejection with PS3208; nothing is thrown.
+/// A value that reaches a description is the name of a recognized algorithm or <see cref="EncryptionDescription.UnknownName"/>, so that a
+/// description never carries document text. A descriptor that is damaged or too short is reported as a rejection with PS3208; nothing is thrown.
 /// </para>
 /// </remarks>
 internal static class EncryptionDescriptorSummary
 {
     /// <summary>The size of the largest agile descriptor that is read; real descriptors are a few kilobytes.</summary>
-    internal const int MaxAgileDescriptorBytes = 1024 * 1024;
+    internal const int MaxAgileDescriptorBytes = EncryptionInfoReader.MaxEncryptionInfoBytes;
 
-    /// <summary>The size of the largest standard <c>EncryptionHeader</c> that is read: the fixed fields and a CSP name.</summary>
-    internal const int MaxStandardHeaderBytes = 4096;
+    /// <summary>The size of the largest standard <c>EncryptionInfo</c> that is read: the version, the header with a CSP name and the verifier.</summary>
+    internal const int MaxStandardHeaderBytes = EncryptionInfoReader.MaxStandardInfoBytes;
 
-    private const string EncryptionInfoName = "EncryptionInfo";
-    private const string EncryptionNamespace = "http://schemas.microsoft.com/office/2006/encryption";
-    private const string PasswordKeyEncryptorNamespace = "http://schemas.microsoft.com/office/2006/keyEncryptor/password";
-    private const int MaxTokenLength = 32;
     private const int MaxKeyBits = 4096;
-
-    private const uint AlgIdAes128 = 0x660E;
-    private const uint AlgIdAes192 = 0x660F;
-    private const uint AlgIdAes256 = 0x6610;
-    private const uint AlgIdSha1 = 0x8004;
 
     /// <summary>
     /// Describes agile encryption from the whole <c>EncryptionInfo</c> stream ([MS-OFFCRYPTO] 2.3.4.10): the XML descriptor that follows the
@@ -55,180 +42,61 @@ internal static class EncryptionDescriptorSummary
     /// </summary>
     /// <param name="info">The bytes of the stream, at least the 8-byte header.</param>
     /// <param name="scope">The operation scope: limits and diagnostics of the XML reader.</param>
-    /// <returns>The description, or the rejection (PS3208) when the XML is damaged or lacks the key data.</returns>
+    /// <returns>The description, or the rejection (PS3208) when the XML is damaged or its parameters contradict each other.</returns>
     internal static DescriptionResult DescribeAgile(ReadOnlyMemory<byte> info, OperationScope scope)
     {
         ArgumentNullException.ThrowIfNull(scope);
-        if (info.Length <= EncryptedContainerDetector.EncryptionInfoHeadLength)
+        EncryptionInfoReadResult read = EncryptionInfoReader.TryRead(info, scope);
+        if (read.Rejection is { } rejection)
         {
-            return Damaged("The agile EncryptionInfo has no descriptor after its version header.");
+            return new DescriptionResult(null, rejection);
         }
 
-        ReadOnlyMemory<byte> xml = info[EncryptedContainerDetector.EncryptionInfoHeadLength..];
-        string? keyCipher = null;
-        string? keyChaining = null;
-        string? keyHash = null;
-        int keyBits = 0;
-        bool hasKeyData = false;
-        bool hasIntegrity = false;
-        int? spinCount = null;
-        bool insidePasswordEncryptor = false;
-        int passwordEncryptorDepth = -1;
-
-        try
+        if (read.Agile is not { } agile)
         {
-            using var stream = new MemoryStream(xml.ToArray(), writable: false);
-            using XmlReader reader = SafeXml.CreateReader(stream, SafeXmlReaderOptions.Default, scope, EncryptionInfoName);
-            if (reader.MoveToContent() != XmlNodeType.Element)
-            {
-                return Damaged("The agile EncryptionInfo has no root element.");
-            }
-
-            if (reader.LocalName != "encryption" || reader.NamespaceURI != EncryptionNamespace)
-            {
-                return Damaged("The root element of the agile EncryptionInfo is not encryption.");
-            }
-
-            while (reader.Read())
-            {
-                if (reader.NodeType == XmlNodeType.EndElement)
-                {
-                    if (insidePasswordEncryptor && reader.Depth == passwordEncryptorDepth)
-                    {
-                        insidePasswordEncryptor = false;
-                    }
-
-                    continue;
-                }
-
-                if (reader.NodeType != XmlNodeType.Element)
-                {
-                    continue;
-                }
-
-                if (reader.Depth == 1 && reader.NamespaceURI == EncryptionNamespace)
-                {
-                    if (reader.LocalName == "keyData" && !hasKeyData)
-                    {
-                        hasKeyData = true;
-                        keyCipher = reader.GetAttribute("cipherAlgorithm");
-                        keyChaining = reader.GetAttribute("cipherChaining");
-                        keyHash = reader.GetAttribute("hashAlgorithm");
-                        if (!TryParseKeyBits(reader.GetAttribute("keyBits"), out keyBits))
-                        {
-                            return Damaged("The key size of the agile EncryptionInfo is missing or out of range.");
-                        }
-                    }
-                    else if (reader.LocalName == "dataIntegrity")
-                    {
-                        hasIntegrity = true;
-                    }
-
-                    continue;
-                }
-
-                if (reader.Depth == 2 && reader.NamespaceURI == EncryptionNamespace && reader.LocalName == "keyEncryptor")
-                {
-                    insidePasswordEncryptor = reader.GetAttribute("uri") == PasswordKeyEncryptorNamespace && !reader.IsEmptyElement;
-                    passwordEncryptorDepth = reader.Depth;
-                    continue;
-                }
-
-                if (insidePasswordEncryptor
-                    && spinCount is null
-                    && reader.Depth == 3
-                    && reader.LocalName == "encryptedKey"
-                    && reader.NamespaceURI == PasswordKeyEncryptorNamespace
-                    && int.TryParse(reader.GetAttribute("spinCount"), NumberStyles.None, CultureInfo.InvariantCulture, out int spin))
-                {
-                    spinCount = spin;
-                }
-            }
-        }
-        catch (XmlException)
-        {
-            return Damaged("The agile EncryptionInfo is not well-formed XML.");
+            return Damaged("The EncryptionInfo is not agile encryption.");
         }
 
-        if (!hasKeyData)
-        {
-            return Damaged("The agile EncryptionInfo has no keyData element.");
-        }
-
+        AgileCipherParameters keyData = agile.KeyData;
         return new DescriptionResult(
             new EncryptionDescription(
                 EncryptionKind.Agile,
-                CipherName(Token(keyCipher), keyChaining),
-                keyBits,
-                Token(keyHash),
-                spinCount,
-                hasIntegrity),
+                CipherName(keyData.Cipher, keyData.Chaining),
+                keyData.KeyBits,
+                HashName(keyData.Hash),
+                agile.PasswordKeyEncryptor is { } password ? (int)Math.Min(password.SpinCount, int.MaxValue) : null,
+                agile.DataIntegrity is not null),
             null);
     }
 
     /// <summary>
-    /// Describes standard encryption from the start of the <c>EncryptionInfo</c> stream ([MS-OFFCRYPTO] 2.3.4.5): version, flags, the size of the
-    /// header and its fixed fields.
+    /// Describes standard encryption from the <c>EncryptionInfo</c> stream ([MS-OFFCRYPTO] 2.3.4.5): version, flags, the header and the verifier.
     /// </summary>
-    /// <param name="head">The first bytes of the stream: 12 for the version, the flags and the header size, and 32 for the fixed fields of the header.</param>
-    /// <returns>The description, or the rejection (PS3208) when the header is too short or its values contradict each other.</returns>
-    internal static DescriptionResult DescribeStandard(ReadOnlySpan<byte> head)
+    /// <param name="info">The bytes of the stream: up to <see cref="MaxStandardHeaderBytes"/>, which hold the header and the verifier of every valid stream.</param>
+    /// <returns>The description, or the rejection (PS3208) when the header or the verifier is too short or their values contradict each other.</returns>
+    internal static DescriptionResult DescribeStandard(ReadOnlySpan<byte> info)
     {
-        const int SizeField = 8;
-        const int FixedFields = 32;
-        int headerStart = SizeField + sizeof(uint);
-        if (head.Length < headerStart)
+        EncryptionInfoReadResult read = EncryptionInfoReader.TryReadStandard(info);
+        if (read.Rejection is { } rejection)
         {
-            return Damaged("The standard EncryptionInfo is too short to hold the header size.");
+            return new DescriptionResult(null, rejection);
         }
 
-        uint headerSize = BinaryPrimitives.ReadUInt32LittleEndian(head[SizeField..]);
-        if (headerSize < FixedFields || headerSize > MaxStandardHeaderBytes)
+        if (read.Standard is not { } standard)
         {
-            return Damaged("The header of the standard EncryptionInfo has an invalid size.");
+            return Damaged("The EncryptionInfo is not standard encryption.");
         }
 
-        if (head.Length < headerStart + FixedFields)
-        {
-            return Damaged("The standard EncryptionInfo is too short to hold its header.");
-        }
-
-        ReadOnlySpan<byte> header = head[headerStart..];
-        uint algorithm = BinaryPrimitives.ReadUInt32LittleEndian(header[8..]);
-        uint hash = BinaryPrimitives.ReadUInt32LittleEndian(header[12..]);
-        uint keySize = BinaryPrimitives.ReadUInt32LittleEndian(header[16..]);
-
-        // AlgID 0 means the algorithm that the flags name, which is AES here (the detector accepted fAES); the key size then says which.
-        int? expected = algorithm switch
-        {
-            AlgIdAes128 => 128,
-            AlgIdAes192 => 192,
-            AlgIdAes256 => 256,
-            _ => null,
-        };
-        if (expected is { } bits && keySize != bits)
-        {
-            return Damaged("The key size of the standard EncryptionInfo does not match its algorithm.");
-        }
-
-        if (keySize == 0 || keySize > MaxKeyBits)
-        {
-            return Damaged("The key size of the standard EncryptionInfo is missing or out of range.");
-        }
-
-        bool aesKnown = expected is not null || (algorithm == 0 && keySize is 128 or 192 or 256);
-        string hashName = hash is 0 or AlgIdSha1 ? "SHA1" : EncryptionDescription.UnknownName;
         return new DescriptionResult(
             new EncryptionDescription(
                 EncryptionKind.Standard,
-                aesKnown ? "AES-ECB" : EncryptionDescription.UnknownName,
-                (int)keySize,
-                hashName,
+                standard.Cipher == EncryptionCipherAlgorithm.Aes ? "AES-ECB" : EncryptionDescription.UnknownName,
+                standard.KeySize,
+                HashName(standard.Hash),
                 EncryptionSettings.LegacySpinCount,
                 HasIntegrity: false),
             null);
     }
-
     /// <summary>
     /// Describes the RC4 CryptoAPI encryption of a PPT: SHA-1, 50,000 iterations and no integrity value are fixed by [MS-OFFCRYPTO] 2.3.5; the key
     /// size is the one the session header gave.
@@ -313,46 +181,47 @@ internal static class EncryptionDescriptorSummary
     {
         return new DescriptionResult(
             null,
-            new EncryptionRejection(DiagnosticDescriptors.InvalidEncryptionParametersOrStructure, message, EncryptionInfoName, IsStructural: true));
+            new EncryptionRejection(DiagnosticDescriptors.InvalidEncryptionParametersOrStructure, message, "EncryptionInfo", IsStructural: true));
     }
 
-    private static bool TryParseKeyBits(string? value, out int keyBits)
+    // Names an algorithm by its spelling in the descriptor and its chaining mode (ChainingModeCBC and ChainingModeCFB of [MS-OFFCRYPTO] 2.3.4.11).
+    private static string CipherName(EncryptionCipherAlgorithm cipher, EncryptionCipherChaining chaining)
     {
-        return int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out keyBits) && keyBits is > 0 and <= MaxKeyBits;
-    }
-
-    // Names an algorithm by its token and its chaining mode (ChainingModeCBC and ChainingModeCFB of [MS-OFFCRYPTO] 2.3.4.11).
-    private static string CipherName(string algorithm, string? chaining)
-    {
-        string mode = chaining switch
+        string name = cipher switch
         {
-            "ChainingModeCBC" => "CBC",
-            "ChainingModeCFB" => "CFB",
-            _ => string.Empty,
+            EncryptionCipherAlgorithm.Aes => "AES",
+            EncryptionCipherAlgorithm.Rc2 => "RC2",
+            EncryptionCipherAlgorithm.Des => "DES",
+            EncryptionCipherAlgorithm.TripleDes => "3DES",
+            EncryptionCipherAlgorithm.TripleDes112 => "3DES_112",
+            _ => EncryptionDescription.UnknownName,
         };
-        return mode.Length == 0 ? algorithm : algorithm + "-" + mode;
+        return chaining switch
+        {
+            EncryptionCipherChaining.Cbc => name + "-CBC",
+            EncryptionCipherChaining.Cfb => name + "-CFB",
+            _ => name,
+        };
     }
 
-    // A value of the document reaches a description only when it is a short token of letters, digits, hyphens and underscores.
-    private static string Token(string? value)
+    private static string HashName(EncryptionHashAlgorithm hash)
     {
-        if (string.IsNullOrEmpty(value) || value.Length > MaxTokenLength)
+        return hash switch
         {
-            return EncryptionDescription.UnknownName;
-        }
-
-        foreach (char c in value)
-        {
-            if (!(c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '-' or '_'))
-            {
-                return EncryptionDescription.UnknownName;
-            }
-        }
-
-        return value;
+            EncryptionHashAlgorithm.Sha1 => "SHA1",
+            EncryptionHashAlgorithm.Sha256 => "SHA256",
+            EncryptionHashAlgorithm.Sha384 => "SHA384",
+            EncryptionHashAlgorithm.Sha512 => "SHA512",
+            EncryptionHashAlgorithm.Md5 => "MD5",
+            EncryptionHashAlgorithm.Md4 => "MD4",
+            EncryptionHashAlgorithm.Md2 => "MD2",
+            EncryptionHashAlgorithm.Ripemd128 => "RIPEMD-128",
+            EncryptionHashAlgorithm.Ripemd160 => "RIPEMD-160",
+            EncryptionHashAlgorithm.Whirlpool => "WHIRLPOOL",
+            _ => EncryptionDescription.UnknownName,
+        };
     }
 }
-
 /// <summary>The outcome of reading a descriptor: the description, or the rejection that says why the descriptor cannot be described.</summary>
 /// <param name="Description">The description, or <see langword="null"/> when the descriptor is damaged.</param>
 /// <param name="Rejection">The rejection (PS3208), or <see langword="null"/> when the descriptor was described.</param>

@@ -215,7 +215,7 @@ public sealed class InspectContractTests
     }
 
     // An agile package whose descriptor ([MS-OFFCRYPTO] 2.3.4.10) the security inspector can read: AES-256 in CBC mode, SHA-512, 100,000 spins and a
-    // data integrity element.
+    // data integrity element. The encrypted values are whole AES blocks of the sizes the descriptor states, as the EncryptionInfo reader checks.
     private static byte[] AgileOoxml()
     {
         const string Ns = "http://schemas.microsoft.com/office/2006/encryption";
@@ -223,9 +223,9 @@ public sealed class InspectContractTests
         string xml = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n"
             + "<encryption xmlns=\"" + Ns + "\" xmlns:p=\"" + PasswordNs + "\">"
             + "<keyData saltSize=\"16\" blockSize=\"16\" keyBits=\"256\" hashSize=\"64\" cipherAlgorithm=\"AES\" cipherChaining=\"ChainingModeCBC\" hashAlgorithm=\"SHA512\" saltValue=\"AAECAwQFBgcICQoLDA0ODw==\"/>"
-            + "<dataIntegrity encryptedHmacKey=\"AAAA\" encryptedHmacValue=\"AAAA\"/>"
+            + "<dataIntegrity encryptedHmacKey=\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==\" encryptedHmacValue=\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==\"/>"
             + "<keyEncryptors><keyEncryptor uri=\"" + PasswordNs + "\">"
-            + "<p:encryptedKey spinCount=\"100000\" saltSize=\"16\" blockSize=\"16\" keyBits=\"256\" hashSize=\"64\" cipherAlgorithm=\"AES\" cipherChaining=\"ChainingModeCBC\" hashAlgorithm=\"SHA512\" saltValue=\"AAECAwQFBgcICQoLDA0ODw==\" encryptedVerifierHashInput=\"AAAA\" encryptedVerifierHashValue=\"AAAA\" encryptedKeyValue=\"AAAA\"/>"
+            + "<p:encryptedKey spinCount=\"100000\" saltSize=\"16\" blockSize=\"16\" keyBits=\"256\" hashSize=\"64\" cipherAlgorithm=\"AES\" cipherChaining=\"ChainingModeCBC\" hashAlgorithm=\"SHA512\" saltValue=\"AAECAwQFBgcICQoLDA0ODw==\" encryptedVerifierHashInput=\"AAAAAAAAAAAAAAAAAAAAAA==\" encryptedVerifierHashValue=\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==\" encryptedKeyValue=\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\"/>"
             + "</keyEncryptor></keyEncryptors></encryption>";
         byte[] body = Encoding.UTF8.GetBytes(xml);
         byte[] descriptor = new byte[8 + body.Length];

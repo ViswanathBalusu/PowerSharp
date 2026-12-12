@@ -244,23 +244,37 @@ public sealed class SecurityInspectorTests
         string hash = "SHA512",
         string chaining = "ChainingModeCBC",
         bool integrity = true,
-        string passwordKey = "<p:encryptedKey spinCount=\"100000\" saltSize=\"16\" blockSize=\"16\" keyBits=\"256\" hashSize=\"64\" cipherAlgorithm=\"AES\" cipherChaining=\"ChainingModeCBC\" hashAlgorithm=\"SHA512\" saltValue=\"AAECAwQFBgcICQoLDA0ODw==\" encryptedVerifierHashInput=\"AAAA\" encryptedVerifierHashValue=\"AAAA\" encryptedKeyValue=\"AAAA\"/>",
+        string? passwordKey = null,
         string cipher = "AES")
     {
+        int hashSize = hash switch { "SHA1" => 20, "SHA256" => 32, "SHA384" => 48, _ => 64 };
         return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n"
             + $"<encryption xmlns=\"{Ns}\" xmlns:p=\"{PasswordNs}\" xmlns:c=\"{CertificateNs}\">"
-            + $"<keyData saltSize=\"16\" blockSize=\"16\" keyBits=\"{keyBits}\" hashSize=\"64\" cipherAlgorithm=\"{cipher}\" cipherChaining=\"{chaining}\" hashAlgorithm=\"{hash}\" saltValue=\"AAECAwQFBgcICQoLDA0ODw==\"/>"
-            + (integrity ? "<dataIntegrity encryptedHmacKey=\"AAAA\" encryptedHmacValue=\"AAAA\"/>" : string.Empty)
-            + $"<keyEncryptors><keyEncryptor uri=\"{PasswordNs}\">{passwordKey}</keyEncryptor></keyEncryptors>"
+            + $"<keyData saltSize=\"16\" blockSize=\"16\" keyBits=\"{keyBits}\" hashSize=\"{hashSize}\" cipherAlgorithm=\"{cipher}\" cipherChaining=\"{chaining}\" hashAlgorithm=\"{hash}\" saltValue=\"AAECAwQFBgcICQoLDA0ODw==\"/>"
+            + (integrity ? $"<dataIntegrity encryptedHmacKey=\"{Zeros64}\" encryptedHmacValue=\"{Zeros64}\"/>" : string.Empty)
+            + $"<keyEncryptors><keyEncryptor uri=\"{PasswordNs}\">{passwordKey ?? PasswordKey()}</keyEncryptor></keyEncryptors>"
             + "</encryption>";
     }
 
-    // The standard EncryptionInfo: version, flags, the size of the header, the eight fixed fields of the header and a CSP name.
+    // Base64 of 16, 32 and 64 zero bytes: the sizes of the encrypted values of an AES-256 and SHA-512 password key encryptor.
+    private const string Zeros16 = "AAAAAAAAAAAAAAAAAAAAAA==";
+    private const string Zeros32 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    private const string Zeros64 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";
+
+    private static string PasswordKey(int spinCount = 100_000)
+    {
+        return $"<p:encryptedKey spinCount=\"{spinCount}\" saltSize=\"16\" blockSize=\"16\" keyBits=\"256\" hashSize=\"64\" cipherAlgorithm=\"AES\" cipherChaining=\"ChainingModeCBC\" hashAlgorithm=\"SHA512\" saltValue=\"AAECAwQFBgcICQoLDA0ODw==\" encryptedVerifierHashInput=\"{Zeros16}\" encryptedVerifierHashValue=\"{Zeros64}\" encryptedKeyValue=\"{Zeros32}\"/>";
+    }
+
+    // The standard EncryptionInfo: version, flags, the size of the header, the eight fixed fields of the header, a CSP name and the verifier
+    // (salt size 16, salt, encrypted verifier, hash size 20, 32 bytes of encrypted hash).
     private static byte[] StandardDescriptor(uint algId, uint hashId, uint keySize, uint headerSizeOverride = 0, int truncateTo = 0)
     {
         byte[] csp = Encoding.Unicode.GetBytes("Microsoft Enhanced RSA and AES Cryptographic Provider\0");
         int headerSize = 32 + csp.Length;
-        byte[] bytes = new byte[12 + headerSize];
+        byte[] bytes = new byte[12 + headerSize + 72];
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(12 + headerSize), 16);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(12 + headerSize + 4 + 32), 20);
         BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(0), 4);
         BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(2), 2);
         BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(4), 0x24);
@@ -382,7 +396,7 @@ public sealed class SecurityInspectorTests
     public void Inspect_AgilePackage_ReportsTheValuesOfTheKeyDataAndOfThePasswordEncryptor()
     {
         using var run = new Run();
-        string passwordKey = "<p:encryptedKey spinCount=\"50000\" saltSize=\"16\" blockSize=\"16\" keyBits=\"256\" hashSize=\"64\" cipherAlgorithm=\"AES\" cipherChaining=\"ChainingModeCBC\" hashAlgorithm=\"SHA512\" saltValue=\"AAAA\"/>";
+        string passwordKey = PasswordKey(spinCount: 50_000);
 
         // The package key is AES-128 with CFB and SHA-256; the password key encryptor is stronger and must not leak into the key size or the hash.
         SecurityInspection inspection = run.Inspect(Container(AgileDescriptor(AgileXml(keyBits: 128, hash: "SHA256", chaining: "ChainingModeCFB", integrity: false, passwordKey: passwordKey))));
