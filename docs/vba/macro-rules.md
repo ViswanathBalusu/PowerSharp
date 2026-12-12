@@ -159,3 +159,24 @@ The thresholds (8 calls, 64 characters) are part of the table version. A stateme
 - Names that a macro builds at run time (`CreateObject(prefix & ".Shell")`, a ProgID held in a variable, a second argument of `GetObject`) are not seen by the ProgID rules.
 - A name may also be an ordinary identifier of the macro; a variable called `Kill` or a procedure called `Eval` is a finding.
 - Calls of `ShellExecute`, `WinExec` and `CreateProcess` are found through their `Declare` (VBAR030) but not by name.
+
+## Report and summary
+
+`MacroRiskReport.Analyze(project)` scans a project with `MacroScanner` and returns the findings together with a summary (FR-VBA-160, FR-VBA-168); `MacroRiskReport.Create(scanResult)` builds the same report from a scan that already ran. The report is immutable and repeats the scan facts: `RuleTableVersion`, `ModulesScanned` and `IsTruncated`. Every report carries a `Notice` that says the report is a heuristic and not a malware verdict.
+
+`MacroRiskReport.Summary` is structured data for the security scanner of chapter 40 and for agents:
+
+| Member | Meaning |
+|---|---|
+| `FindingCount` | The number of findings in the report |
+| `CategoryCounts` | One entry per category, in the order of `MacroCategory`, with a count of zero for a category without findings; `GetCount(category)` reads one |
+| `HighestSeverity` | The highest severity of any finding, or `null` without findings |
+| `AutoExecWithCapability` | `true` when the report holds a finding of category `AutoExec` and a *capability finding* |
+
+A capability finding is a finding of another category with severity `Medium` or `High`. Findings of severity `Info` or `Low` (`.Run`, `Environ`, `Kill`, `Open ... For Output`, which ordinary macros use) never make a capability, so an event handler next to them does not set the flag. The flag asks whether the project as a whole pairs an entry point with a capability: the two findings may be in different modules or procedures, because the scan does not follow calls. A truncated scan summarises the findings found before it stopped.
+
+`MacroRiskReport.ToJson()` writes the report with a source-generated contract (`MacroRiskReportJsonContext`): camelCase keys in the order `notice`, `ruleTableVersion`, `modulesScanned`, `isTruncated`, `summary`, `findings`; every key is present (`detail` and `highestSeverity` are `null` when there is no value); categories and severities are camelCase names (`autoExec`, `shellAndProcess`, `networkAndDownload`, `dynamicCodeAndEvasion`, `fileSystemAndRegistry`, `declare`; `info`, `low`, `medium`, `high`); the text has no insignificant white space and is the same for the same project and rule table version. `matchedText` and `detail` are macro text and untrusted data. The report carries the findings that SARIF output needs (rule, location, message); chapter 40 owns the SARIF writer.
+
+## False-positive budget
+
+`MacroRiskReportTests` runs the default table over a corpus of ordinary presentation macros (formatting, export, text replacement, logging, event handlers, `Sleep` declarations, user form code). Each corpus entry declares the findings it is expected to give, and the budget is zero findings beyond the declared ones and zero declared findings that are missing (TR-VBA-006). A change of the table that adds a finding to an ordinary macro fails the test and has to be justified by declaring it, or by narrowing the rule.

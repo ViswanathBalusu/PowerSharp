@@ -6093,3 +6093,23 @@ override PowerSharp.PresentationContentSummary.GetHashCode() -> int
 override PowerSharp.PresentationContentSummary.ToString() -> string!
 static PowerSharp.PresentationContentSummary.operator !=(PowerSharp.PresentationContentSummary? left, PowerSharp.PresentationContentSummary? right) -> bool
 static PowerSharp.PresentationContentSummary.operator ==(PowerSharp.PresentationContentSummary? left, PowerSharp.PresentationContentSummary? right) -> bool
+PowerSharp.Vba.Risk.MacroCategoryCount
+PowerSharp.Vba.Risk.MacroCategoryCount.Category.get -> PowerSharp.Vba.Risk.MacroCategory
+PowerSharp.Vba.Risk.MacroCategoryCount.Count.get -> int
+PowerSharp.Vba.Risk.MacroRiskReport
+PowerSharp.Vba.Risk.MacroRiskReport.Findings.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Vba.Risk.MacroFinding!>!
+PowerSharp.Vba.Risk.MacroRiskReport.IsTruncated.get -> bool
+PowerSharp.Vba.Risk.MacroRiskReport.ModulesScanned.get -> int
+PowerSharp.Vba.Risk.MacroRiskReport.Notice.get -> string!
+PowerSharp.Vba.Risk.MacroRiskReport.RuleTableVersion.get -> int
+PowerSharp.Vba.Risk.MacroRiskReport.Summary.get -> PowerSharp.Vba.Risk.MacroRiskSummary!
+PowerSharp.Vba.Risk.MacroRiskReport.ToJson() -> string!
+PowerSharp.Vba.Risk.MacroRiskSummary
+PowerSharp.Vba.Risk.MacroRiskSummary.AutoExecWithCapability.get -> bool
+PowerSharp.Vba.Risk.MacroRiskSummary.CategoryCounts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Vba.Risk.MacroCategoryCount!>!
+PowerSharp.Vba.Risk.MacroRiskSummary.FindingCount.get -> int
+PowerSharp.Vba.Risk.MacroRiskSummary.GetCount(PowerSharp.Vba.Risk.MacroCategory category) -> int
+PowerSharp.Vba.Risk.MacroRiskSummary.HighestSeverity.get -> PowerSharp.Vba.Risk.MacroSeverity?
+const PowerSharp.Vba.Risk.MacroRiskReport.HeuristicNotice = "This report is a heuristic static scan of macro source text. It is not a malware verdict and it is not exhaustive: a finding does not prove that a macro is malicious, and the absence of findings does not prove that it is safe." -> string!
+static PowerSharp.Vba.Risk.MacroRiskReport.Analyze(PowerSharp.Vba.VbaProject! project, PowerSharp.Vba.Risk.MacroRuleTable? ruleTable = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Vba.Risk.MacroRiskReport!
+static PowerSharp.Vba.Risk.MacroRiskReport.Create(PowerSharp.Vba.Risk.MacroScanResult! scan) -> PowerSharp.Vba.Risk.MacroRiskReport!
