@@ -229,7 +229,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.03.04 — Inspect and password checks
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T32.03.03
 - Spec: FR-SEC-006, FR-SEC-007
