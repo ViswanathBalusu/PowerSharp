@@ -290,6 +290,9 @@ internal sealed class InterleavedContent : PartContent
         _part = part;
     }
 
+    /// <summary>Gets the interleaved part, whose pieces tell the stored size and the methods without opening the content (FR-PKG-460).</summary>
+    public InterleavedPart Part => _part;
+
     /// <inheritdoc/>
     public override long? Length => _part.Length;
 

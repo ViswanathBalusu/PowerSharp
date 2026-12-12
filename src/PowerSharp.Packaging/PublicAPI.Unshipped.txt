@@ -800,3 +800,104 @@ static PowerSharp.Packaging.Mce.AlternateContentRecord.operator ==(PowerSharp.Pa
 PowerSharp.Packaging.FlatOpc.FlatOpcReader
 static PowerSharp.Packaging.FlatOpc.FlatOpcReader.Read(PowerSharp.Primitives.Blobs.PackageSource! source, PowerSharp.Packaging.Opc.PackageReadOptions! options, PowerSharp.Primitives.Operations.OperationScope! scope) -> PowerSharp.Packaging.Opc.OpcPackage!
 static PowerSharp.Packaging.FlatOpc.FlatOpcReader.Read(System.IO.Stream! source, PowerSharp.Packaging.Opc.PackageReadOptions! options, PowerSharp.Primitives.Operations.OperationScope! scope) -> PowerSharp.Packaging.Opc.OpcPackage!
+PowerSharp.Packaging.Opc.PackageCompressionMethod
+PowerSharp.Packaging.Opc.PackageCompressionMethod.Deflate = 1 -> PowerSharp.Packaging.Opc.PackageCompressionMethod
+PowerSharp.Packaging.Opc.PackageCompressionMethod.Deflate64 = 2 -> PowerSharp.Packaging.Opc.PackageCompressionMethod
+PowerSharp.Packaging.Opc.PackageCompressionMethod.None = 0 -> PowerSharp.Packaging.Opc.PackageCompressionMethod
+PowerSharp.Packaging.Opc.PackageCompressionMethod.Other = 3 -> PowerSharp.Packaging.Opc.PackageCompressionMethod
+PowerSharp.Packaging.Opc.PackageExternalRelationship
+PowerSharp.Packaging.Opc.PackageExternalRelationship.<Clone>$() -> PowerSharp.Packaging.Opc.PackageExternalRelationship!
+PowerSharp.Packaging.Opc.PackageExternalRelationship.Deconstruct(out string? SourcePart, out string! Id, out string! Type, out string! TargetUri) -> void
+PowerSharp.Packaging.Opc.PackageExternalRelationship.Equals(PowerSharp.Packaging.Opc.PackageExternalRelationship? other) -> bool
+PowerSharp.Packaging.Opc.PackageExternalRelationship.Id.get -> string!
+PowerSharp.Packaging.Opc.PackageExternalRelationship.Id.init -> void
+PowerSharp.Packaging.Opc.PackageExternalRelationship.PackageExternalRelationship(string? SourcePart, string! Id, string! Type, string! TargetUri) -> void
+PowerSharp.Packaging.Opc.PackageExternalRelationship.SourcePart.get -> string?
+PowerSharp.Packaging.Opc.PackageExternalRelationship.SourcePart.init -> void
+PowerSharp.Packaging.Opc.PackageExternalRelationship.TargetUri.get -> string!
+PowerSharp.Packaging.Opc.PackageExternalRelationship.TargetUri.init -> void
+PowerSharp.Packaging.Opc.PackageExternalRelationship.Type.get -> string!
+PowerSharp.Packaging.Opc.PackageExternalRelationship.Type.init -> void
+PowerSharp.Packaging.Opc.PackageInfo
+PowerSharp.Packaging.Opc.PackageInfo.<Clone>$() -> PowerSharp.Packaging.Opc.PackageInfo!
+PowerSharp.Packaging.Opc.PackageInfo.Confidence.get -> PowerSharp.Packaging.Detection.DetectionConfidence
+PowerSharp.Packaging.Opc.PackageInfo.Confidence.init -> void
+PowerSharp.Packaging.Opc.PackageInfo.Conformance.get -> PowerSharp.Packaging.Opc.ConformanceClass?
+PowerSharp.Packaging.Opc.PackageInfo.Conformance.init -> void
+PowerSharp.Packaging.Opc.PackageInfo.Container.get -> PowerSharp.Packaging.Detection.ContainerKind
+PowerSharp.Packaging.Opc.PackageInfo.Container.init -> void
+PowerSharp.Packaging.Opc.PackageInfo.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.Diagnostic!>!
+PowerSharp.Packaging.Opc.PackageInfo.Diagnostics.init -> void
+PowerSharp.Packaging.Opc.PackageInfo.Equals(PowerSharp.Packaging.Opc.PackageInfo? other) -> bool
+PowerSharp.Packaging.Opc.PackageInfo.ExternalRelationships.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PackageExternalRelationship!>!
+PowerSharp.Packaging.Opc.PackageInfo.ExternalRelationships.init -> void
+PowerSharp.Packaging.Opc.PackageInfo.Format.get -> PowerSharp.Packaging.Detection.DetectedFormat
+PowerSharp.Packaging.Opc.PackageInfo.Format.init -> void
+PowerSharp.Packaging.Opc.PackageInfo.HasSignatures.get -> bool
+PowerSharp.Packaging.Opc.PackageInfo.HasSignatures.init -> void
+PowerSharp.Packaging.Opc.PackageInfo.IsEncrypted.get -> bool
+PowerSharp.Packaging.Opc.PackageInfo.IsEncrypted.init -> void
+PowerSharp.Packaging.Opc.PackageInfo.MainPartContentType.get -> string?
+PowerSharp.Packaging.Opc.PackageInfo.MainPartContentType.init -> void
+PowerSharp.Packaging.Opc.PackageInfo.OpcFormat.get -> PowerSharp.Packaging.Opc.PackageFormat?
+PowerSharp.Packaging.Opc.PackageInfo.OpcFormat.init -> void
+PowerSharp.Packaging.Opc.PackageInfo.PackageInfo() -> void
+PowerSharp.Packaging.Opc.PackageInfo.Parts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PackagePartInfo!>!
+PowerSharp.Packaging.Opc.PackageInfo.Parts.init -> void
+PowerSharp.Packaging.Opc.PackageInfo.UncompressedBytes.get -> long
+PowerSharp.Packaging.Opc.PackageInfo.UsesZip64.get -> bool
+PowerSharp.Packaging.Opc.PackageInfo.UsesZip64.init -> void
+PowerSharp.Packaging.Opc.PackageInfo.WasRecovered.get -> bool
+PowerSharp.Packaging.Opc.PackageInfo.WasRecovered.init -> void
+PowerSharp.Packaging.Opc.PackageInspectOptions
+PowerSharp.Packaging.Opc.PackageInspectOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
+PowerSharp.Packaging.Opc.PackageInspectOptions.Diagnostics.init -> void
+PowerSharp.Packaging.Opc.PackageInspectOptions.Equals(PowerSharp.Packaging.Opc.PackageInspectOptions? other) -> bool
+PowerSharp.Packaging.Opc.PackageInspectOptions.Limits.get -> PowerSharp.Primitives.Limits.ResourceLimits!
+PowerSharp.Packaging.Opc.PackageInspectOptions.Limits.init -> void
+PowerSharp.Packaging.Opc.PackageInspectOptions.PackageInspectOptions() -> void
+PowerSharp.Packaging.Opc.PackageInspectOptions.Recovery.get -> PowerSharp.Packaging.Zip.ZipRecoveryMode
+PowerSharp.Packaging.Opc.PackageInspectOptions.Recovery.init -> void
+PowerSharp.Packaging.Opc.PackageInspectOptions.SourceName.get -> string?
+PowerSharp.Packaging.Opc.PackageInspectOptions.SourceName.init -> void
+PowerSharp.Packaging.Opc.PackageInspector
+PowerSharp.Packaging.Opc.PackagePartInfo
+PowerSharp.Packaging.Opc.PackagePartInfo.<Clone>$() -> PowerSharp.Packaging.Opc.PackagePartInfo!
+PowerSharp.Packaging.Opc.PackagePartInfo.CompressedSize.get -> long
+PowerSharp.Packaging.Opc.PackagePartInfo.CompressedSize.init -> void
+PowerSharp.Packaging.Opc.PackagePartInfo.ContentType.get -> string?
+PowerSharp.Packaging.Opc.PackagePartInfo.ContentType.init -> void
+PowerSharp.Packaging.Opc.PackagePartInfo.Deconstruct(out string! Name, out string? ContentType, out long CompressedSize, out long UncompressedSize, out PowerSharp.Packaging.Opc.PackageCompressionMethod Method) -> void
+PowerSharp.Packaging.Opc.PackagePartInfo.Equals(PowerSharp.Packaging.Opc.PackagePartInfo? other) -> bool
+PowerSharp.Packaging.Opc.PackagePartInfo.Method.get -> PowerSharp.Packaging.Opc.PackageCompressionMethod
+PowerSharp.Packaging.Opc.PackagePartInfo.Method.init -> void
+PowerSharp.Packaging.Opc.PackagePartInfo.Name.get -> string!
+PowerSharp.Packaging.Opc.PackagePartInfo.Name.init -> void
+PowerSharp.Packaging.Opc.PackagePartInfo.PackagePartInfo(string! Name, string? ContentType, long CompressedSize, long UncompressedSize, PowerSharp.Packaging.Opc.PackageCompressionMethod Method) -> void
+PowerSharp.Packaging.Opc.PackagePartInfo.UncompressedSize.get -> long
+PowerSharp.Packaging.Opc.PackagePartInfo.UncompressedSize.init -> void
+override PowerSharp.Packaging.Opc.PackageExternalRelationship.Equals(object? obj) -> bool
+override PowerSharp.Packaging.Opc.PackageExternalRelationship.GetHashCode() -> int
+override PowerSharp.Packaging.Opc.PackageExternalRelationship.ToString() -> string!
+override PowerSharp.Packaging.Opc.PackageInfo.Equals(object? obj) -> bool
+override PowerSharp.Packaging.Opc.PackageInfo.GetHashCode() -> int
+override PowerSharp.Packaging.Opc.PackageInfo.ToString() -> string!
+override PowerSharp.Packaging.Opc.PackageInspectOptions.<Clone>$() -> PowerSharp.Packaging.Opc.PackageInspectOptions!
+override PowerSharp.Packaging.Opc.PackageInspectOptions.Equals(object? obj) -> bool
+override PowerSharp.Packaging.Opc.PackageInspectOptions.GetHashCode() -> int
+override PowerSharp.Packaging.Opc.PackageInspectOptions.ToString() -> string!
+override PowerSharp.Packaging.Opc.PackageInspectOptions.Validate() -> void
+override PowerSharp.Packaging.Opc.PackagePartInfo.Equals(object? obj) -> bool
+override PowerSharp.Packaging.Opc.PackagePartInfo.GetHashCode() -> int
+override PowerSharp.Packaging.Opc.PackagePartInfo.ToString() -> string!
+override sealed PowerSharp.Packaging.Opc.PackageInspectOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.Packaging.Opc.PackageExternalRelationship.operator !=(PowerSharp.Packaging.Opc.PackageExternalRelationship? left, PowerSharp.Packaging.Opc.PackageExternalRelationship? right) -> bool
+static PowerSharp.Packaging.Opc.PackageExternalRelationship.operator ==(PowerSharp.Packaging.Opc.PackageExternalRelationship? left, PowerSharp.Packaging.Opc.PackageExternalRelationship? right) -> bool
+static PowerSharp.Packaging.Opc.PackageInfo.operator !=(PowerSharp.Packaging.Opc.PackageInfo? left, PowerSharp.Packaging.Opc.PackageInfo? right) -> bool
+static PowerSharp.Packaging.Opc.PackageInfo.operator ==(PowerSharp.Packaging.Opc.PackageInfo? left, PowerSharp.Packaging.Opc.PackageInfo? right) -> bool
+static PowerSharp.Packaging.Opc.PackageInspectOptions.Default.get -> PowerSharp.Packaging.Opc.PackageInspectOptions!
+static PowerSharp.Packaging.Opc.PackageInspectOptions.operator !=(PowerSharp.Packaging.Opc.PackageInspectOptions? left, PowerSharp.Packaging.Opc.PackageInspectOptions? right) -> bool
+static PowerSharp.Packaging.Opc.PackageInspectOptions.operator ==(PowerSharp.Packaging.Opc.PackageInspectOptions? left, PowerSharp.Packaging.Opc.PackageInspectOptions? right) -> bool
+static PowerSharp.Packaging.Opc.PackageInspector.Inspect(System.IO.Stream! seekableSource, PowerSharp.Packaging.Opc.PackageInspectOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Packaging.Opc.PackageInfo!
+static PowerSharp.Packaging.Opc.PackagePartInfo.operator !=(PowerSharp.Packaging.Opc.PackagePartInfo? left, PowerSharp.Packaging.Opc.PackagePartInfo? right) -> bool
+static PowerSharp.Packaging.Opc.PackagePartInfo.operator ==(PowerSharp.Packaging.Opc.PackagePartInfo? left, PowerSharp.Packaging.Opc.PackagePartInfo? right) -> bool
