@@ -438,7 +438,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.05.01 — Flat OPC reader
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T06.02.06, T04.05.07
 - Spec: FR-PKG-380..383, FR-PKG-386, FR-PKG-387

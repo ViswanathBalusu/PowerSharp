@@ -797,3 +797,6 @@ override PowerSharp.Packaging.Mce.AlternateContentRecord.GetHashCode() -> int
 override PowerSharp.Packaging.Mce.AlternateContentRecord.ToString() -> string!
 static PowerSharp.Packaging.Mce.AlternateContentRecord.operator !=(PowerSharp.Packaging.Mce.AlternateContentRecord? left, PowerSharp.Packaging.Mce.AlternateContentRecord? right) -> bool
 static PowerSharp.Packaging.Mce.AlternateContentRecord.operator ==(PowerSharp.Packaging.Mce.AlternateContentRecord? left, PowerSharp.Packaging.Mce.AlternateContentRecord? right) -> bool
+PowerSharp.Packaging.FlatOpc.FlatOpcReader
+static PowerSharp.Packaging.FlatOpc.FlatOpcReader.Read(PowerSharp.Primitives.Blobs.PackageSource! source, PowerSharp.Packaging.Opc.PackageReadOptions! options, PowerSharp.Primitives.Operations.OperationScope! scope) -> PowerSharp.Packaging.Opc.OpcPackage!
+static PowerSharp.Packaging.FlatOpc.FlatOpcReader.Read(System.IO.Stream! source, PowerSharp.Packaging.Opc.PackageReadOptions! options, PowerSharp.Primitives.Operations.OperationScope! scope) -> PowerSharp.Packaging.Opc.OpcPackage!

@@ -89,7 +89,7 @@ public sealed partial class OpcPackage : IDisposable
     }
 
     /// <summary>Gets the container that the package was read from.</summary>
-    public PackageFormat Format { get; } = PackageFormat.Zip;
+    public PackageFormat Format { get; private set; } = PackageFormat.Zip;
 
     /// <summary>
     /// Gets the parts in package order, which is the order of the central directory, with added parts last and renamed parts in their place;
@@ -265,10 +265,16 @@ public sealed partial class OpcPackage : IDisposable
     internal RelationshipCollection ReadRelationships(PartName relationshipsPart, ZipEntryInfo entry)
     {
         ThrowIfDisposed();
+        using Stream stream = _reader.OpenEntry(entry);
+        return ReadRelationships(relationshipsPart, stream);
+    }
+
+    /// <summary>The read of a relationships part from its bytes, shared by the ZIP form and the flat OPC form of a package.</summary>
+    internal RelationshipCollection ReadRelationships(PartName relationshipsPart, Stream stream)
+    {
         var options = new RelationshipsReadOptions { PartExists = PartExists, KnownTypes = _options.KnownRelationshipTypes, NormalizeStrictTypes = _options.NormalizeStrictRelationshipTypes };
         try
         {
-            using Stream stream = _reader.OpenEntry(entry);
             return RelationshipsReader.Read(stream, relationshipsPart, _scope, options);
         }
         catch (XmlException exception)

@@ -3,6 +3,7 @@
 using System;
 using System.IO;
 using System.Threading;
+using PowerSharp.Packaging.FlatOpc;
 using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
@@ -243,6 +244,29 @@ public sealed partial class OpcPart
     internal void MarkDeleted()
     {
         _deleted = true;
+    }
+
+    /// <summary>
+    /// Gets the <c>pkg:compression</c> and <c>pkg:padding</c> attributes that the part had in the flat OPC document it was read from
+    /// (FR-PKG-385), or <see langword="null"/> when it has none or was not read from one.
+    /// </summary>
+    internal FlatPartAttributes? FlatAttributes { get; private set; }
+
+    /// <summary>
+    /// Completes a part that a flat OPC reader built (T06.05.01): sets the content type it settled on, the relationships that its relationships
+    /// part held and the flat attributes, and clears the modified mark that writing its content left, because a part that was only read is not
+    /// modified (FR-PKG-187).
+    /// </summary>
+    internal void CompleteFlatRead(string contentType, RelationshipCollection? relationships, FlatPartAttributes? attributes)
+    {
+        _contentType = contentType;
+        if (relationships is not null)
+        {
+            Volatile.Write(ref _relationships, relationships);
+        }
+
+        FlatAttributes = attributes;
+        _modified = false;
     }
 
     private void ThrowIfDeleted()
