@@ -871,7 +871,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.11.01 — No threads within a page and sequential page scheduling
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-RAS-350, FR-PLT-012, FR-PLT-014
