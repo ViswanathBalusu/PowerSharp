@@ -1195,7 +1195,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.06.07 — TrueType subsetter
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: L
 - Depends on: T12.01.08, T12.04.03
 - Spec: FR-LYT-358, FR-LYT-359, FR-LYT-361, FR-LYT-363

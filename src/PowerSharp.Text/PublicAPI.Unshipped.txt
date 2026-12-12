@@ -606,3 +606,43 @@ static PowerSharp.Text.Shaping.FeatureSettings.operator !=(PowerSharp.Text.Shapi
 static PowerSharp.Text.Shaping.FeatureSettings.operator ==(PowerSharp.Text.Shaping.FeatureSettings left, PowerSharp.Text.Shaping.FeatureSettings right) -> bool
 ~override PowerSharp.Text.Shaping.FeatureSettings.Equals(object obj) -> bool
 ~override PowerSharp.Text.Shaping.FeatureSettings.ToString() -> string
+PowerSharp.Text.Embedding.FontSubset
+PowerSharp.Text.Embedding.FontSubset.CharacterMap.get -> System.Collections.Generic.IReadOnlyDictionary<int, ushort>!
+PowerSharp.Text.Embedding.FontSubset.Face.get -> PowerSharp.Text.Fonts.FontFace!
+PowerSharp.Text.Embedding.FontSubset.FontProgram.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Text.Embedding.FontSubset.GlyphCount.get -> int
+PowerSharp.Text.Embedding.FontSubset.KeptGlyphs.get -> System.Collections.Generic.IReadOnlyList<ushort>!
+PowerSharp.Text.Embedding.FontSubset.RetainsGlyphIds.get -> bool
+PowerSharp.Text.Embedding.FontSubset.TryGetOriginalGlyphId(ushort subsetGlyphId, out ushort originalGlyphId) -> bool
+PowerSharp.Text.Embedding.FontSubset.TryGetSubsetGlyphId(ushort originalGlyphId, out ushort subsetGlyphId) -> bool
+PowerSharp.Text.Embedding.FontSubsetter
+PowerSharp.Text.Embedding.SubsetNameTable
+PowerSharp.Text.Embedding.SubsetNameTable.Keep = 0 -> PowerSharp.Text.Embedding.SubsetNameTable
+PowerSharp.Text.Embedding.SubsetNameTable.Minimal = 1 -> PowerSharp.Text.Embedding.SubsetNameTable
+PowerSharp.Text.Embedding.SubsetRequest
+PowerSharp.Text.Embedding.SubsetRequest.<Clone>$() -> PowerSharp.Text.Embedding.SubsetRequest!
+PowerSharp.Text.Embedding.SubsetRequest.CodePoints.get -> System.Collections.Generic.IReadOnlySet<int>!
+PowerSharp.Text.Embedding.SubsetRequest.CodePoints.init -> void
+PowerSharp.Text.Embedding.SubsetRequest.Deconstruct(out System.Collections.Generic.IReadOnlySet<int>! CodePoints, out System.Collections.Generic.IReadOnlySet<ushort>? ExtraGlyphs, out bool LayoutClosure, out bool RetainGlyphIds, out bool KeepHinting, out bool KeepLayoutTables, out PowerSharp.Text.Embedding.SubsetNameTable Names) -> void
+PowerSharp.Text.Embedding.SubsetRequest.Equals(PowerSharp.Text.Embedding.SubsetRequest? other) -> bool
+PowerSharp.Text.Embedding.SubsetRequest.ExtraGlyphs.get -> System.Collections.Generic.IReadOnlySet<ushort>?
+PowerSharp.Text.Embedding.SubsetRequest.ExtraGlyphs.init -> void
+PowerSharp.Text.Embedding.SubsetRequest.KeepGlyphNames.get -> bool
+PowerSharp.Text.Embedding.SubsetRequest.KeepGlyphNames.init -> void
+PowerSharp.Text.Embedding.SubsetRequest.KeepHinting.get -> bool
+PowerSharp.Text.Embedding.SubsetRequest.KeepHinting.init -> void
+PowerSharp.Text.Embedding.SubsetRequest.KeepLayoutTables.get -> bool
+PowerSharp.Text.Embedding.SubsetRequest.KeepLayoutTables.init -> void
+PowerSharp.Text.Embedding.SubsetRequest.LayoutClosure.get -> bool
+PowerSharp.Text.Embedding.SubsetRequest.LayoutClosure.init -> void
+PowerSharp.Text.Embedding.SubsetRequest.Names.get -> PowerSharp.Text.Embedding.SubsetNameTable
+PowerSharp.Text.Embedding.SubsetRequest.Names.init -> void
+PowerSharp.Text.Embedding.SubsetRequest.RetainGlyphIds.get -> bool
+PowerSharp.Text.Embedding.SubsetRequest.RetainGlyphIds.init -> void
+PowerSharp.Text.Embedding.SubsetRequest.SubsetRequest(System.Collections.Generic.IReadOnlySet<int>! CodePoints, System.Collections.Generic.IReadOnlySet<ushort>? ExtraGlyphs = null, bool LayoutClosure = true, bool RetainGlyphIds = false, bool KeepHinting = false, bool KeepLayoutTables = true, PowerSharp.Text.Embedding.SubsetNameTable Names = PowerSharp.Text.Embedding.SubsetNameTable.Keep) -> void
+override PowerSharp.Text.Embedding.SubsetRequest.Equals(object? obj) -> bool
+override PowerSharp.Text.Embedding.SubsetRequest.GetHashCode() -> int
+override PowerSharp.Text.Embedding.SubsetRequest.ToString() -> string!
+static PowerSharp.Text.Embedding.FontSubsetter.Subset(PowerSharp.Text.Fonts.FontFace! face, PowerSharp.Text.Embedding.SubsetRequest! request) -> PowerSharp.Text.Embedding.FontSubset!
+static PowerSharp.Text.Embedding.SubsetRequest.operator !=(PowerSharp.Text.Embedding.SubsetRequest? left, PowerSharp.Text.Embedding.SubsetRequest? right) -> bool
+static PowerSharp.Text.Embedding.SubsetRequest.operator ==(PowerSharp.Text.Embedding.SubsetRequest? left, PowerSharp.Text.Embedding.SubsetRequest? right) -> bool
