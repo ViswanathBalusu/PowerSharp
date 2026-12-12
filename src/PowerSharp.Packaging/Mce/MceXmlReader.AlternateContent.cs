@@ -13,8 +13,8 @@ using PowerSharp.Primitives.Limits;
 namespace PowerSharp.Packaging.Mce;
 
 /// <summary>
-/// <c>mc:AlternateContent</c> in the processed view (ECMA-376-3:2015 section 10.2, spec 06 section 6.7 step 3, FR-PKG-235, FR-PKG-237,
-/// FR-PKG-238).
+/// <c>mc:AlternateContent</c> in the processed view (ECMA-376-3:2015 section 10.2, spec 06 section 6.7 step 3, FR-PKG-235, FR-PKG-236,
+/// FR-PKG-237, FR-PKG-238).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -23,6 +23,11 @@ namespace PowerSharp.Packaging.Mce;
 /// otherwise the <c>mc:Fallback</c>; otherwise nothing. The processed view leaves out the <c>mc:AlternateContent</c> element and the
 /// selected branch element and shows the branch's children as children of the parent of <c>mc:AlternateContent</c>, at its depth, like the
 /// children of an <c>mc:ProcessContent</c> wrapper. The other branches are not processed: what they hold is neither checked nor reported.
+/// </para>
+/// <para>
+/// <b>Preservation.</b> Once the branch is selected, and after the diagnostics of the block, the sink receives the whole block as an
+/// <see cref="AlternateContentRecord"/> with the child index of the block (<see cref="IMcePreservationSink.OnAlternateContent"/>), also
+/// when nothing is selected (FR-PKG-236). A block inside the selected branch reaches the sink when the branch reader comes to it.
 /// </para>
 /// <para>
 /// <b>Malformed blocks.</b> PS0652 reports, in this order, an <c>mc:AlternateContent</c> without child elements, one without
@@ -115,8 +120,9 @@ public sealed partial class MceXmlReader
 
         int block = ++_alternateContentBlocks;
         var capture = new AlternateContentCapture(HasLineInfo());
-        string xml = Capture(capture, level);
+        string xml = Capture(capture, level, out List<KeyValuePair<string, string>> declarations);
         int selected = SelectBranch(capture, block);
+        DeliverAlternateContent(xml, capture.Children, selected, declarations);
         if (selected < 0)
         {
             // The block's context closes on the next read, as for an element that is left out.
@@ -131,7 +137,7 @@ public sealed partial class MceXmlReader
 
     // Copies the block to XML with the default namespace in scope, records the position of each of its elements and the head of each of
     // its child elements, and counts the depths against the limits.
-    private string Capture(AlternateContentCapture capture, int level)
+    private string Capture(AlternateContentCapture capture, int level, out List<KeyValuePair<string, string>> declarations)
     {
         var builder = new StringBuilder();
         using (var text = new StringWriter(builder, CultureInfo.InvariantCulture))
@@ -140,7 +146,7 @@ public sealed partial class MceXmlReader
             int baseDepth = _contexts.Depth;
             int innerDepth = _inner.Depth;
             capture.AddElement(this);
-            List<KeyValuePair<string, string>> declarations = NamespacesToDeclare();
+            declarations = NamespacesToDeclare();
             CopyElementStart(writer);
             foreach (KeyValuePair<string, string> declaration in declarations)
             {

@@ -150,7 +150,7 @@ public sealed partial class MceXmlReader
     {
         if (_sink is not null)
         {
-            _sink.OnProcessContentWrapper(CopyStartTag(), childIndex);
+            DeliverWrapper(_sink, CopyStartTag(), childIndex);
         }
 
         if (!_inner.IsEmptyElement)
@@ -176,7 +176,7 @@ public sealed partial class MceXmlReader
                 Consume(writer);
             }
 
-            _sink.OnIgnoredElement(builder.ToString(), childIndex);
+            DeliverIgnoredElement(_sink, builder.ToString(), childIndex);
         }
 
         _popPending = true;

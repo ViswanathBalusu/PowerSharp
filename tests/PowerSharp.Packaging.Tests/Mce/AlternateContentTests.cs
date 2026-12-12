@@ -423,6 +423,7 @@ public sealed class AlternateContentTests
         AssertItems(View(reader), "0 r", "1 a", "1 b", "1 c v3:m=3", "0 /r");
         AssertItems(
             sink.Calls,
+            "alternate 1 0",
             "element 1 <v3:x xmlns:v3=\"" + V3 + "\" />",
             "attribute " + V2 + " k v2 1",
             "attribute " + V3 + " m v3 2",
@@ -485,7 +486,7 @@ public sealed class AlternateContentTests
         using MceXmlReader reader = Create(xml, scope, sink, V1);
 
         AssertItems(View(reader), "0 r", "1 a", "1 b", "1 c", "0 /r");
-        AssertItems(sink.Calls, "element 3 <v2:x xmlns:v2=\"" + V2 + "\" />");
+        AssertItems(sink.Calls, "alternate 1 0", "element 3 <v2:x xmlns:v2=\"" + V2 + "\" />");
     }
 
     // ---- The reader of a branch ----
@@ -678,6 +679,11 @@ public sealed class AlternateContentTests
         public void OnIgnoredAttribute(string namespaceUri, string localName, string prefix, string value)
         {
             Calls.Add("attribute " + namespaceUri + " " + localName + " " + prefix + " " + value);
+        }
+
+        public void OnAlternateContent(AlternateContentRecord record, int childIndex)
+        {
+            Calls.Add("alternate " + childIndex + " " + record.SelectedChoice);
         }
 
         public void OnProcessContentWrapper(string rawStartTag, int childIndex)

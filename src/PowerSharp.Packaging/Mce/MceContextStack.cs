@@ -182,6 +182,33 @@ internal sealed class MceContextStack
         return Set(kind).Entries;
     }
 
+    /// <summary>
+    /// Gets the tokens of an attribute kind in scope at the parent of the innermost open element, that is without the element's own;
+    /// outermost element first. Outside the root element there are none.
+    /// </summary>
+    /// <param name="kind">The attribute kind.</param>
+    /// <returns>The tokens; a name declared on two open elements appears twice.</returns>
+    public ReadOnlySpan<MceName> InScopeOfParent(MceAttributeKind kind)
+    {
+        ReadOnlySpan<MceName> entries = Set(kind).Entries;
+        if (_count == 0)
+        {
+            return entries;
+        }
+
+        Frame frame = _frames[_count - 1];
+        int mark = kind switch
+        {
+            MceAttributeKind.Ignorable => frame.IgnorableMark,
+            MceAttributeKind.ProcessContent => frame.ProcessContentMark,
+            MceAttributeKind.MustUnderstand => frame.MustUnderstandMark,
+            MceAttributeKind.PreserveElements => frame.PreserveElementsMark,
+            MceAttributeKind.PreserveAttributes => frame.PreserveAttributesMark,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+        };
+        return entries[..mark];
+    }
+
     private ScopedNames Set(MceAttributeKind kind)
     {
         return kind switch

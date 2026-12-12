@@ -772,3 +772,28 @@ override PowerSharp.Packaging.Mce.MceOptions.ToString() -> string!
 static PowerSharp.Packaging.Mce.MceOptions.operator !=(PowerSharp.Packaging.Mce.MceOptions? left, PowerSharp.Packaging.Mce.MceOptions? right) -> bool
 static PowerSharp.Packaging.Mce.MceOptions.operator ==(PowerSharp.Packaging.Mce.MceOptions? left, PowerSharp.Packaging.Mce.MceOptions? right) -> bool
 PowerSharp.Packaging.Opc.OpcPackage.Save(System.IO.Stream! output, PowerSharp.Packaging.Opc.PackageWriteOptions! options, System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PartName>? partOrder, PowerSharp.Primitives.Operations.OperationScope! scope) -> void
+PowerSharp.Packaging.Mce.AlternateContentRecord
+PowerSharp.Packaging.Mce.AlternateContentRecord.<Clone>$() -> PowerSharp.Packaging.Mce.AlternateContentRecord!
+PowerSharp.Packaging.Mce.AlternateContentRecord.AlternateContentRecord(string! RawXml, int SelectedChoice, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>! NamespaceContext) -> void
+PowerSharp.Packaging.Mce.AlternateContentRecord.Deconstruct(out string! RawXml, out int SelectedChoice, out System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>! NamespaceContext) -> void
+PowerSharp.Packaging.Mce.AlternateContentRecord.Equals(PowerSharp.Packaging.Mce.AlternateContentRecord? other) -> bool
+PowerSharp.Packaging.Mce.AlternateContentRecord.NamespaceContext.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>!
+PowerSharp.Packaging.Mce.AlternateContentRecord.NamespaceContext.init -> void
+PowerSharp.Packaging.Mce.AlternateContentRecord.RawXml.get -> string!
+PowerSharp.Packaging.Mce.AlternateContentRecord.RawXml.init -> void
+PowerSharp.Packaging.Mce.AlternateContentRecord.SelectedChoice.get -> int
+PowerSharp.Packaging.Mce.AlternateContentRecord.SelectedChoice.init -> void
+PowerSharp.Packaging.Mce.IMcePreservationSink.OnAlternateContent(PowerSharp.Packaging.Mce.AlternateContentRecord! record, int childIndex) -> void
+PowerSharp.Packaging.Mce.MceScope
+PowerSharp.Packaging.Mce.MceScope.Ignorable.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>!
+PowerSharp.Packaging.Mce.MceScope.IsEmpty.get -> bool
+PowerSharp.Packaging.Mce.MceScope.MustUnderstand.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>!
+PowerSharp.Packaging.Mce.MceScope.PreserveAttributes.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>!
+PowerSharp.Packaging.Mce.MceScope.PreserveElements.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>!
+PowerSharp.Packaging.Mce.MceScope.ProcessContent.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>!
+PowerSharp.Packaging.Mce.MceXmlReader.GetPreservationScope() -> PowerSharp.Packaging.Mce.MceScope!
+override PowerSharp.Packaging.Mce.AlternateContentRecord.Equals(object? obj) -> bool
+override PowerSharp.Packaging.Mce.AlternateContentRecord.GetHashCode() -> int
+override PowerSharp.Packaging.Mce.AlternateContentRecord.ToString() -> string!
+static PowerSharp.Packaging.Mce.AlternateContentRecord.operator !=(PowerSharp.Packaging.Mce.AlternateContentRecord? left, PowerSharp.Packaging.Mce.AlternateContentRecord? right) -> bool
+static PowerSharp.Packaging.Mce.AlternateContentRecord.operator ==(PowerSharp.Packaging.Mce.AlternateContentRecord? left, PowerSharp.Packaging.Mce.AlternateContentRecord? right) -> bool

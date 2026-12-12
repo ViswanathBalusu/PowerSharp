@@ -252,7 +252,9 @@ public sealed class IgnorableTests
         Assert.AreEqual(4, reader.AttributeCount);
         AssertItems(Attributes(reader), "xmlns=" + V1, "xmlns:mc=" + Mc, "xmlns:v2=" + V2, "xml:lang=en-US");
         AssertItems(View(reader), "1 f", "0 /r");
-        Assert.IsEmpty(sink.Calls);
+
+        // Nothing is ignored; the block itself is delivered for preservation, with its mc:Fallback selected.
+        AssertItems(sink.Calls, "alternate 0 -1");
     }
 
     [TestMethod]
@@ -627,6 +629,11 @@ public sealed class IgnorableTests
         public void OnIgnoredAttribute(string namespaceUri, string localName, string prefix, string value)
         {
             Calls.Add("attribute " + namespaceUri + " " + localName + " " + prefix + " " + value);
+        }
+
+        public void OnAlternateContent(AlternateContentRecord record, int childIndex)
+        {
+            Calls.Add("alternate " + childIndex + " " + record.SelectedChoice);
         }
 
         public void OnProcessContentWrapper(string rawStartTag, int childIndex)

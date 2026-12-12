@@ -551,6 +551,11 @@ public sealed class MustUnderstandTests
             Calls.Add("attribute " + namespaceUri + " " + localName + " " + prefix + " " + value);
         }
 
+        public void OnAlternateContent(AlternateContentRecord record, int childIndex)
+        {
+            Calls.Add("alternate " + childIndex + " " + record.SelectedChoice);
+        }
+
         public void OnProcessContentWrapper(string rawStartTag, int childIndex)
         {
             Calls.Add("wrapper " + childIndex + " " + rawStartTag);
