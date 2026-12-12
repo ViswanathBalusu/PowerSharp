@@ -42,7 +42,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.01.01 — Device transform and Wang flattening
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T25.08.03
 - Spec: FR-RAS-040, RR-RAS-001
