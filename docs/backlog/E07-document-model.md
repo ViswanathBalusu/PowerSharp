@@ -997,7 +997,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.15.03 — Drop embedded binaries and default language
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T07.15.01
 - Spec: FR-DOM-302, FR-DOM-303
