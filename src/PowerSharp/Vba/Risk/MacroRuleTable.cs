@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Vba.Risk.Rules;
 
 namespace PowerSharp.Vba.Risk;
 
@@ -76,11 +77,17 @@ public sealed class MacroRuleTable
         return null;
     }
 
-    // The capability rules of FR-VBA-161 to FR-VBA-166 are the subject of T33.08.02, which appends them here, with their patterns, their
-    // positive and negative fixtures and their entries in docs/vba/macro-rules.md. T33.08.01 delivers the table type, the identifier and
-    // versioning rules and the scanner that applies them.
+    // The capability rules of FR-VBA-161 to FR-VBA-166 (T33.08.02), one file per category under Rules/, documented in
+    // docs/vba/macro-rules.md. Adding, removing or changing a rule changes DefaultVersion.
     private static List<MacroRule> CreateDefaultRules()
     {
-        return [];
+        var rules = new List<MacroRule>();
+        AutoExecRules.AddTo(rules);
+        ShellAndProcessRules.AddTo(rules);
+        NetworkAndDownloadRules.AddTo(rules);
+        DynamicCodeAndEvasionRules.AddTo(rules);
+        FileSystemAndRegistryRules.AddTo(rules);
+        DeclareRules.AddTo(rules);
+        return rules;
     }
 }

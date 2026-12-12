@@ -80,8 +80,82 @@ For a `Declare` finding, `Detail` holds `library!function`: the library without 
 
 ## The rules
 
-The capability rules of FR-VBA-161 to FR-VBA-166 (auto-exec, shell and process, network and download, dynamic code and evasion, file system and registry, `Declare`) are added with their patterns, positive and negative fixtures and entries in this table by T33.08.02. Version 1 of the table is the version that ships those rules; until then the default table is empty and a scan returns no findings.
+The default table (`MacroRuleTable.Default`) is **version 1** and holds the 30 capability rules of FR-VBA-161 to FR-VBA-166. Each category has its own source file in `src/PowerSharp/Vba/Risk/Rules/`. Every rule has positive and negative fixtures in `tests/PowerSharp.Tests/Vba/Risk/CapabilityRuleTests.cs` (TR-VBA-006).
 
-| ID | Category | Severity | Title | Applies to |
+"Applies to" lists the module kinds the rule looks at; a blank means every module. In the "Looks for" column a call such as `CreateObject("X")` means the *ProgId* pattern (the literal is the first argument of `CreateObject` or `GetObject`), `.Name` means a member access, and a trailing `*` in a ProgID or procedure name is a wildcard. Procedure rules read `Sub` and `Function` definitions only; a call of the same name is not a definition.
+
+### Auto-execution (FR-VBA-161)
+
+| ID | Severity | Title | Applies to | Looks for |
 |---|---|---|---|---|
-| (none yet) | | | | |
+| VBAR001 | Medium | Auto-run procedure | Standard | A procedure named `Auto_Open`, `Auto_Close`, `Auto_Exec` or `AutoExec` |
+| VBAR002 | Low | Slide show event procedure | Standard | A procedure named `OnSlideShowPageChange` or `OnSlideShowTerminate` |
+| VBAR003 | Low | Document or application event handler | Document, Class | A procedure named `Document_Open`, `*_Activate` or `App_*` |
+
+The names of VBAR001 and VBAR002 are the auto-run names of `MacroEnumerator` (`VbaMacro.IsAutoRun`); a test keeps both lists equal.
+
+### Process and shell (FR-VBA-162)
+
+| ID | Severity | Title | Applies to | Looks for |
+|---|---|---|---|---|
+| VBAR004 | High | Shell function | | `Shell`, `VBA.Interaction.Shell` |
+| VBAR005 | High | WScript.Shell object | | `CreateObject("WScript.Shell")` |
+| VBAR006 | High | Shell.Application object | | `CreateObject("Shell.Application")` |
+| VBAR007 | Medium | Exec method | | `.Exec` |
+| VBAR008 | Low | Run method | | `.Run` |
+| VBAR009 | Low | FileSystemObject | | `CreateObject("Scripting.FileSystemObject")` |
+| VBAR010 | Medium | Outlook automation | | `CreateObject("Outlook.Application")` |
+| VBAR011 | Low | Office automation | | `CreateObject("Word.Application")`, `Excel.Application`, `Access.Application` |
+
+The ProgID patterns also match versioned ProgIDs (`WScript.Shell.1`, `Access.Application.16`). `.Run` is deliberately Low: it also matches `Application.Run "Module1.Go"` and `SlideShowSettings.Run`, which ordinary macros use. A `Run` that is not written as a member access (`Run x`) is not matched.
+
+### Network and download (FR-VBA-163)
+
+| ID | Severity | Title | Applies to | Looks for |
+|---|---|---|---|---|
+| VBAR012 | High | HTTP client object | | `CreateObject("MSXML2.XMLHTTP*")`, `MSXML2.ServerXMLHTTP*`, `Microsoft.XMLHTTP`, `WinHttp.WinHttpRequest*` |
+| VBAR013 | Medium | Internet Explorer automation | | `CreateObject("InternetExplorer.Application*")`, `InternetExplorerMedium.Application*` |
+| VBAR014 | High | URLDownloadToFile | | `URLDownloadToFile`, `URLDownloadToFileA`, `URLDownloadToFileW` (a call, or the name in a `Declare`) |
+| VBAR015 | Medium | ADODB.Stream object | | `CreateObject("ADODB.Stream")` |
+| VBAR016 | Medium | Socket access | | `CreateObject("MSWinsock.Winsock*")`, `Winsock.Winsock*`; `WSAStartup` |
+| VBAR017 | High | Network API declaration | | A `Declare` whose library is `urlmon`, `wininet`, `winhttp`, `wsock32` or `ws2_32` |
+
+A `Declare` of `URLDownloadToFileA` from `urlmon` is reported by VBAR014, VBAR017 and VBAR030: the rules overlap on purpose, so that each category sees its own evidence. `MSXML2.DOMDocument` (XML parsing) is not an HTTP client and is not matched.
+
+### Dynamic code and evasion (FR-VBA-164)
+
+| ID | Severity | Title | Applies to | Looks for |
+|---|---|---|---|---|
+| VBAR018 | Medium | Application.Run with a computed name | | `Application.Run` whose first argument is not a plain string literal |
+| VBAR019 | Medium | Eval and Excel 4 macros | | `Eval`, `ExecuteExcel4Macro` |
+| VBAR020 | Low | Environ function | | `Environ`, `Environ$` |
+| VBAR021 | Medium | Chr-heavy string building | | 8 or more calls of `Chr`, `Chr$`, `ChrW` or `ChrB` in one statement |
+| VBAR022 | Medium | Base64-looking literal | | A terminated string literal of 64 or more base64 characters (see "Pattern kinds") |
+| VBAR023 | Medium | VBA project access | | `VBProject`, `VBComponents`, `ActiveVBProject`, `.VBE` |
+| VBAR024 | High | Code written into the project | | `.AddFromString`, `.AddFromFile`, `.InsertLines`, `.ReplaceLine` |
+
+The thresholds (8 calls, 64 characters) are part of the table version. A statement is counted after line continuations are joined; a payload split into several shorter literals or spread over several statements stays under both thresholds, which is one of the ways this heuristic is evaded.
+
+### File system and registry (FR-VBA-165)
+
+| ID | Severity | Title | Applies to | Looks for |
+|---|---|---|---|---|
+| VBAR025 | Low | Open for Output or Append | | `Open ... For Output`, `Open ... For Append` |
+| VBAR026 | Low | CreateTextFile | | `.CreateTextFile` |
+| VBAR027 | Medium | SaveToFile | | `.SaveToFile` |
+| VBAR028 | Low | Kill statement | | `Kill` |
+| VBAR029 | Medium | Registry access | | `.RegWrite`, `.RegRead`, `.RegDelete` |
+
+`Open ... For Binary` and the registry statements of VBA itself (`SaveSetting`, `DeleteSetting`) are not matched.
+
+### Declare statements (FR-VBA-166)
+
+| ID | Severity | Title | Applies to | Looks for |
+|---|---|---|---|---|
+| VBAR030 | Medium | Declare statement | | Every `Declare` of a `Sub` or `Function`, with or without `PtrSafe`, `Public`, `Private`, `Global` or `Friend`; `Detail` is `library!function` |
+
+### Known limits
+
+- Names that a macro builds at run time (`CreateObject(prefix & ".Shell")`, a ProgID held in a variable, a second argument of `GetObject`) are not seen by the ProgID rules.
+- A name may also be an ordinary identifier of the macro; a variable called `Kill` or a procedure called `Eval` is a finding.
+- Calls of `ShellExecute`, `WinExec` and `CreateProcess` are found through their `Declare` (VBAR030) but not by name.
