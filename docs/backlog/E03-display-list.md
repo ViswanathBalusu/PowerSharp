@@ -800,7 +800,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.10.05 — Golden files and regeneration tool
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.10.04, S03.12
 - Spec: TR-DLS-001, TR-DLS-006
@@ -1082,7 +1082,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.14.05 — Binary encoding for the new paint and operator
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.10.03, T03.10.04, T03.14.01, T03.14.02
 - Spec: FR-DLS-087, FR-DLS-086
@@ -1125,7 +1125,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.15.02 — Debug text and binary encoding of associated content
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T03.15.01, T03.09.03, T03.10.04
 - Spec: FR-DLS-101, FR-DLS-087
