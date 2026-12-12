@@ -1798,7 +1798,6 @@ PowerSharp.Graphics.Debug.DisplayListTextException.Line.get -> int
 PowerSharp.Graphics.Debug.DisplayListTextReader
 PowerSharp.Graphics.Debug.IFontFaceResolver
 PowerSharp.Graphics.Debug.IFontFaceResolver.Resolve(PowerSharp.Graphics.Text.FontFaceIdentity! identity) -> PowerSharp.Graphics.Text.IFontFaceRef?
-static PowerSharp.Graphics.Debug.DisplayListTextReader.Read(string! text, PowerSharp.Graphics.Debug.IFontFaceResolver? faceResolver = null, System.Func<string!, PowerSharp.Primitives.Blobs.BlobId?>? blobLookup = null, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics = null, PowerSharp.Primitives.Limits.ResourceLimits? limits = null) -> PowerSharp.Graphics.DisplayList!
 PowerSharp.Graphics.Backends.FallbackRewriter
 PowerSharp.Graphics.Backends.IslandImageResource
 PowerSharp.Graphics.Backends.IslandImageResource.Bounds.get -> PowerSharp.Primitives.Geometry.RectangleF
@@ -1908,3 +1907,4 @@ PowerSharp.Graphics.Binary.PsdlReader
 static PowerSharp.Graphics.Binary.PsdlReadOptions.Default.get -> PowerSharp.Graphics.Binary.PsdlReadOptions!
 static PowerSharp.Graphics.Binary.PsdlReader.Read(System.ReadOnlySpan<byte> bytes) -> PowerSharp.Graphics.DisplayList!
 static PowerSharp.Graphics.Binary.PsdlReader.Read(System.ReadOnlySpan<byte> bytes, PowerSharp.Graphics.Binary.PsdlReadOptions! options) -> PowerSharp.Graphics.DisplayList!
+static PowerSharp.Graphics.Debug.DisplayListTextReader.Read(string! text, PowerSharp.Graphics.Debug.IFontFaceResolver? faceResolver = null, System.Func<string!, PowerSharp.Primitives.Blobs.BlobId?>? blobLookup = null, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics = null, PowerSharp.Primitives.Limits.ResourceLimits? limits = null, System.Func<PowerSharp.Primitives.Blobs.BlobId, System.ReadOnlyMemory<byte>?>? contentLookup = null) -> PowerSharp.Graphics.DisplayList!

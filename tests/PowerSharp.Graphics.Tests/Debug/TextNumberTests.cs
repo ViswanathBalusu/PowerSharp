@@ -10,6 +10,7 @@ using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Graphics.Tags;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Testing;
 
@@ -251,6 +252,7 @@ public sealed class TextNumberTests
         AssertNames<BlendMode>(PsdlNames.Of);
         AssertNames<CompositeOperator>(PsdlNames.Of);
         AssertNames<ArtifactKind>(PsdlNames.Of);
+        AssertNames<StructureRole>(PsdlNames.Of);
         AssertNames<GlyphOrientation>(PsdlNames.Of);
         AssertNames<FontFaceStyle>(PsdlNames.Of);
         AssertNames<FontFaceStretch>(PsdlNames.Of);

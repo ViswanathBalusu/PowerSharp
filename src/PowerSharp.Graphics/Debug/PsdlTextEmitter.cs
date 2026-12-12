@@ -12,6 +12,7 @@ using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
+using PowerSharp.Graphics.Tags;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Colors;
@@ -38,6 +39,7 @@ internal sealed class PsdlTextEmitter
     private readonly int[] _imageNames;
     private readonly int[] _runNames;
     private readonly int[] _subListNames;
+    private readonly int[] _tagNames;
     private readonly Dictionary<FontFaceIdentity, int> _faceNames = [];
     private int _pathCount;
     private int _paintCount;
@@ -45,6 +47,7 @@ internal sealed class PsdlTextEmitter
     private int _imageCount;
     private int _runCount;
     private int _subListCount;
+    private int _tagCount;
     private int _indent;
     private int _nesting;
 
@@ -58,6 +61,7 @@ internal sealed class PsdlTextEmitter
         _imageNames = new int[list.Resources.ImageCount];
         _runNames = new int[list.Resources.GlyphRunCount];
         _subListNames = new int[list.Resources.SubListCount];
+        _tagNames = new int[list.Resources.TagCount];
     }
 
     internal void Write()
@@ -267,7 +271,14 @@ internal sealed class PsdlTextEmitter
                 }
 
             case Opcode.BeginTag:
-                throw new NotSupportedException("The text form of structure tags is written when StructureTag exists (story S03.15); this display list has a BeginTag command.");
+                {
+                    int tag = EnsureTag(command.AsBeginTag().Tag);
+                    StartLine();
+                    _out.Append("BeginTag tag");
+                    AppendInteger(tag);
+                    _out.EndLine();
+                    return true;
+                }
 
             case Opcode.BeginArtifact:
                 StartLine();
@@ -1158,6 +1169,84 @@ internal sealed class PsdlTextEmitter
         AppendIntegerToken(identity.FaceIndex);
         _out.Append(" hash sha256:");
         AppendHex(identity.ContentHash);
+        _out.EndLine();
+        return name;
+    }
+
+    // A structure tag (section 5.7): the role, the attributes that are present and one clause per associated content item. The bytes of an
+    // item stay out of the text; its media type, its length and its SHA-256 identify them.
+    private int EnsureTag(TagId id)
+    {
+        int name = _tagNames[id.Index];
+        if (name != 0)
+        {
+            return name;
+        }
+
+        if (_list.Resources[id] is not StructureTag tag)
+        {
+            throw new InvalidOperationException("The structure-tag table holds an entry that is not a StructureTag, so it has no text form.");
+        }
+
+        name = ++_tagCount;
+        _tagNames[id.Index] = name;
+        StartLine();
+        _out.Append("tag");
+        AppendInteger(name);
+        _out.Append(" = Tag ");
+        _out.Append(PsdlNames.Of(tag.Role));
+        if (tag.AlternateText is { } alternateText)
+        {
+            _out.Append(" alt ");
+            AppendString(alternateText);
+        }
+
+        if (tag.ActualText is { } actualText)
+        {
+            _out.Append(" actual ");
+            AppendString(actualText);
+        }
+
+        if (tag.Language is { } language)
+        {
+            _out.Append(" lang ");
+            AppendString(language);
+        }
+
+        if (tag.Title is { } title)
+        {
+            _out.Append(" title ");
+            AppendString(title);
+        }
+
+        if (tag.BoundingBox is { } box)
+        {
+            _out.Append(" bbox");
+            AppendRect(box);
+        }
+
+        if (tag.ReadingOrder is { } order)
+        {
+            _out.Append(" order");
+            AppendIntegerToken(order);
+        }
+
+        foreach (AssociatedContent item in tag.AssociatedContent)
+        {
+            _out.Append(" content ");
+            AppendString(item.MediaType);
+            if (item.Name is { } itemName)
+            {
+                _out.Append(" name ");
+                AppendString(itemName);
+            }
+
+            _out.Append(" length");
+            AppendIntegerToken(item.Length);
+            _out.Append(' ');
+            AppendBlob(BlobId.Compute(item.Bytes.Span));
+        }
+
         _out.EndLine();
         return name;
     }

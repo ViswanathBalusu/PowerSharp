@@ -8,6 +8,7 @@ using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Graphics.Tags;
 using PowerSharp.Graphics.Text;
 
 namespace PowerSharp.Graphics.Debug;
@@ -44,6 +45,12 @@ internal static class PsdlNames
     ];
 
     private static readonly string[] s_artifactKinds = ["Background", "Pagination", "Layout"];
+    private static readonly string[] s_structureRoles =
+    [
+        "Document", "Part", "Sect", "H1", "H2", "H3", "H4", "H5", "H6", "P", "Span", "L", "LI", "Lbl", "LBody", "Table", "TR", "TH", "TD",
+        "Figure", "Caption", "Formula", "Note", "Link", "Annot",
+    ];
+
     private static readonly string[] s_glyphOrientations = ["Horizontal", "Vertical"];
     private static readonly string[] s_fontFaceStyles = ["Normal", "Italic", "Oblique"];
 
@@ -131,6 +138,11 @@ internal static class PsdlNames
     internal static string Of(ArtifactKind value)
     {
         return Pick(s_artifactKinds, (int)value, 0, nameof(ArtifactKind));
+    }
+
+    internal static string Of(StructureRole value)
+    {
+        return Pick(s_structureRoles, (int)value, 0, nameof(StructureRole));
     }
 
     internal static string Of(GlyphOrientation value)

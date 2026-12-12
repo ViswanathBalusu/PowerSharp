@@ -1125,7 +1125,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.15.02 — Debug text and binary encoding of associated content
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T03.15.01, T03.09.03, T03.10.04
 - Spec: FR-DLS-101, FR-DLS-087

@@ -20,6 +20,7 @@ using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
+using PowerSharp.Graphics.Tags;
 using PowerSharp.Graphics.Testing;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives;
@@ -47,7 +48,7 @@ public sealed class TextWriterTests
     [TestMethod]
     public void Example_OfTheGrammarDocument_IsWrittenByteForByte()
     {
-        string expected = WithoutTagAndLink(ReadDocumentExample());
+        string expected = WithoutLink(ReadDocumentExample());
 
         string actual = DisplayListTextWriter.ToText(BuildExample(reverseResources: false));
 
@@ -70,7 +71,7 @@ public sealed class TextWriterTests
     {
         string example = ReadDocumentExample();
 
-        StringAssert.Contains(example, "tag1 = Tag H1");
+        StringAssert.Contains(example, "tag1 = Tag H1 alt \"Quarterly review\" lang \"en-US\" order 0");
         StringAssert.Contains(example, "BeginTag tag1");
         StringAssert.Contains(example, "Link path6 link1");
         StringAssert.Contains(example, "face1 = Face \"PowerSharp Box Glyph\"");
@@ -418,7 +419,7 @@ public sealed class TextWriterTests
     // ------------------------------------------------------------------ constructs that have no text form yet
 
     [TestMethod]
-    public void ALinkOrTagCommand_ThrowsNotSupportedUntilTheirTypesExist()
+    public void ALinkCommand_ThrowsNotSupportedUntilItsTypeExists_AndATagEntryThatIsNotAStructureTagCannotBeWritten()
     {
         var builder = new DisplayListBuilder(new SizeF(10f, 10f));
         PathId region = builder.AddPath(Rect(0f, 0f, 1f, 1f));
@@ -432,7 +433,7 @@ public sealed class TextWriterTests
         DisplayList withTag = tagged.Build();
 
         Assert.ThrowsExactly<NotSupportedException>(() => DisplayListTextWriter.ToText(withLink));
-        Assert.ThrowsExactly<NotSupportedException>(() => DisplayListTextWriter.ToText(withTag));
+        Assert.ThrowsExactly<InvalidOperationException>(() => DisplayListTextWriter.ToText(withTag));
     }
 
     // ------------------------------------------------------------------ budget
@@ -480,12 +481,10 @@ public sealed class TextWriterTests
         return string.Concat(document.AsSpan(open + 4, close - (open + 4)), "\n");
     }
 
-    // The example uses a structure tag and a link, whose types do not exist yet. Without them the same commands are written: the tag lines
-    // and the link lines go, and what was inside the tag moves out one level.
-    private static string WithoutTagAndLink(string example)
+    // The example uses a link target, whose type does not exist yet. Without it the same commands are written: the link lines go.
+    private static string WithoutLink(string example)
     {
         var text = new StringBuilder();
-        bool inTag = false;
         foreach (string line in example.Split('\n'))
         {
             if (line.Length == 0)
@@ -493,24 +492,12 @@ public sealed class TextWriterTests
                 continue;
             }
 
-            if (line.StartsWith("tag1 = ", StringComparison.Ordinal) || line.StartsWith("link1 = ", StringComparison.Ordinal) || line.StartsWith("Link ", StringComparison.Ordinal))
+            if (line.StartsWith("link1 = ", StringComparison.Ordinal) || line.StartsWith("Link ", StringComparison.Ordinal))
             {
                 continue;
             }
 
-            if (line == "BeginTag tag1")
-            {
-                inTag = true;
-                continue;
-            }
-
-            if (line == "EndTag")
-            {
-                inTag = false;
-                continue;
-            }
-
-            text.Append(inTag ? line[2..] : line).Append('\n');
+            text.Append(line).Append('\n');
         }
 
         // path6 is only used by the link.
@@ -622,7 +609,9 @@ public sealed class TextWriterTests
             builder.FillPath(tilePath, tilePaint);
         }
 
-        // The tag of the document example is left out: StructureTag does not exist yet. The glyph run is drawn at the top level.
+        // The link of the document example is left out: LinkTarget does not exist yet.
+        TagId heading = builder.AddTag(new StructureTag(StructureRole.H1, alternateText: "Quarterly review", language: "en-US", readingOrder: 0));
+        builder.BeginTag(heading);
         GlyphRunId run = builder.AddGlyphRun(GlyphRun.Create(
             BoxGlyphFontFace.Default,
             24f,
@@ -635,6 +624,7 @@ public sealed class TextWriterTests
             "Hi",
             [new GlyphCluster(0, 1), new GlyphCluster(1, 1)]));
         builder.DrawGlyphRun(run, builder.AddPaint(ink));
+        builder.EndTag();
         return builder.Build();
     }
 

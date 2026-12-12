@@ -130,9 +130,19 @@ internal sealed partial class PsdlTextInterpreter
                 }
 
             case "BeginTag":
-                throw Fail(keyword, "structure tags have no text form yet: StructureTag does not exist (story S03.15)");
+                {
+                    TagId tag = ReadTagName();
+                    ExpectEndOfLine();
+                    Builder.BeginTag(tag);
+                    Open(keyword);
+                    break;
+                }
+
             case "EndTag":
-                throw Fail(keyword, "structure tags have no text form yet: StructureTag does not exist (story S03.15)");
+                ExpectEndOfLine();
+                Builder.EndTag();
+                Close();
+                break;
             case "Link":
                 throw Fail(keyword, "link targets have no text form yet: LinkTarget does not exist (spec 03 section 4.8)");
             case "BeginArtifact":

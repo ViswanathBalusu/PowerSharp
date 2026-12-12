@@ -29,6 +29,7 @@ internal sealed partial class PsdlTextInterpreter
     private readonly PsdlLexer _lex;
     private readonly IFontFaceResolver? _faces;
     private readonly Func<string, BlobId?>? _blobs;
+    private readonly Func<BlobId, ReadOnlyMemory<byte>?>? _contents;
     private readonly DiagnosticsReporter? _diagnostics;
     private readonly ResourceLimits? _limits;
     private readonly int _maxBlockDepth;
@@ -40,6 +41,7 @@ internal sealed partial class PsdlTextInterpreter
     private readonly Dictionary<string, IFontFaceRef> _fontFaces = new(StringComparer.Ordinal);
     private readonly Dictionary<string, GlyphRunId> _runs = new(StringComparer.Ordinal);
     private readonly Dictionary<string, SubListId> _subLists = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, TagId> _tags = new(StringComparer.Ordinal);
     private readonly List<Frame> _frames = [];
     private readonly PathBuilder _pathBuilder = new();
 
@@ -54,12 +56,14 @@ internal sealed partial class PsdlTextInterpreter
         IFontFaceResolver? faces,
         Func<string, BlobId?>? blobs,
         DiagnosticsReporter? diagnostics,
-        ResourceLimits? limits)
+        ResourceLimits? limits,
+        Func<BlobId, ReadOnlyMemory<byte>?>? contents = null)
     {
         _text = text;
         _lex = new PsdlLexer(text);
         _faces = faces;
         _blobs = blobs;
+        _contents = contents;
         _diagnostics = diagnostics;
         _limits = limits;
         _maxBlockDepth = (limits ?? ResourceLimits.Server).MaxSubListDepth;
@@ -427,6 +431,7 @@ internal sealed partial class PsdlTextInterpreter
             NameKind.Face => _fontFaces.ContainsKey(name),
             NameKind.Run => _runs.ContainsKey(name),
             NameKind.Sub => _subLists.ContainsKey(name),
+            NameKind.Tag => _tags.ContainsKey(name),
             _ => false,
         };
     }
@@ -475,10 +480,8 @@ internal sealed partial class PsdlTextInterpreter
                 }
 
             default:
-                {
-                    PsdlToken keyword = Next();
-                    throw Fail(keyword, "structure tags have no text form yet: StructureTag does not exist (story S03.15)");
-                }
+                _tags.Add(name, ReadTagDefinition());
+                break;
         }
     }
 

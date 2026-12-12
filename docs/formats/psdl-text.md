@@ -5,7 +5,7 @@ The debug and golden text form of a display list, version 1. It is what `Display
 
 The words MUST, SHOULD and MAY are used as in RFC 2119. "Writer" means the canonical form: the one and only text that a display list has. "Reader" means what the parser accepts, which is more than the writer produces so that scenes can be written by hand (FR-DLS-092).
 
-Status of the types the format names: every construct below exists in `PowerSharp.Graphics` except the `bold` and `oblique` clauses of a glyph run (FR-DLS-063: `GlyphRun` does not carry its synthetic style yet), and the `Tag` and `Link` resources (`StructureTag` and `LinkTarget` of spec 03 section 4.8, still placeholders in `DisplayList.Resources`; associated content is story S03.15). The grammar of those is final here; the writer and the reader implement each as its type lands.
+Status of the types the format names: every construct below exists in `PowerSharp.Graphics` except the `bold` and `oblique` clauses of a glyph run (FR-DLS-063: `GlyphRun` does not carry its synthetic style yet), and the `Link` resource (`LinkTarget` of spec 03 section 4.8, still a placeholder in `DisplayList.Resources`). `StructureTag` with its associated content, its reading-order index and the roles `Link` and `Annot` is implemented (stories S03.15). The grammar of the link is final here; the writer and the reader implement it as its type lands.
 
 ## 1. Principles
 
@@ -255,7 +255,7 @@ named-action = "NextPage" | "PreviousPage" | "FirstPage" | "LastPage" | "EndShow
 tag-def = tag-name , "=" , "Tag" , structure-role ,
           { "alt" , string | "actual" , string | "lang" , string | "title" , string
           | "bbox" , rect | "order" , integer
-          | "content" , string , [ "name" , string ] , ( "text" , string | bytes ) } , NL ;
+          | "content" , string , [ "name" , string ] , ( "length" , integer , digest | "text" , string | bytes ) } , NL ;
 structure-role = "Document" | "Part" | "Sect" | "H1" | "H2" | "H3" | "H4" | "H5" | "H6" | "P" | "Span"
                | "L" | "LI" | "Lbl" | "LBody" | "Table" | "TR" | "TH" | "TD" | "Figure" | "Caption"
                | "Formula" | "Note" | "Link" | "Annot" ;
@@ -267,7 +267,9 @@ structure-role = "Document" | "Part" | "Sect" | "H1" | "H2" | "H3" | "H4" | "H5"
 
 **Link** (`LinkTarget`, spec 03 section 4.8): `link1 = Uri "https://example.com/"`, `Page 3` (zero-based index), `NamedAction EndShow`, `Email "a@example.com" subject "Hello"`.
 
-**Tag** (`StructureTag`, FR-DLS-101, FR-DLS-104): the role and the attributes that are present, in the order `alt`, `actual`, `lang`, `title`, `bbox`, `order` (the reading-order index), then each associated content item as `content "<media type>" [name "<name>"] text "<string>"` or `... hex:<bytes>`. The writer uses `text` when the bytes are well-formed UTF-8 and `hex:` otherwise, so an item has one text. Absence is not the empty string: `alt ""` is an empty alternate text, no `alt` clause is none.
+**Tag** (`StructureTag`, FR-DLS-101, FR-DLS-104): the role and the attributes that are present, in the order `alt`, `actual`, `lang`, `title`, `bbox`, `order` (the reading-order index), then each associated content item as `content "<media type>" [name "<name>"] length <n> sha256:<64 hex>`: the media type, the byte length and the SHA-256 of the bytes. The bytes themselves stay out of the text, so snapshots stay small and a payload is never compared character by character; two items with the same media type, name and bytes give the same text. Absence is not the empty string: `alt ""` is an empty alternate text, no `alt` clause is none. The text of a list without tags is unchanged.
+
+The reader accepts two more forms of an item, for hand-written scenes: `text "<string>"` (the bytes are the UTF-8 encoding of the string) and `hex:<bytes>` (`hex:` alone is an empty item); the next write turns them into the canonical `length` form. A canonical item has no bytes in the text, so the reader asks the caller's content lookup (`DisplayListTextReader.Read(..., contentLookup)`) for the bytes of the digest; it is an error at the digest when there is no lookup, when the lookup does not know the digest, and (at the length, or at the digest) when the bytes it returns do not have the stated length or SHA-256. The limits of chapter 05 for associated content (1 MiB per item and 4 MiB per tag) apply to every form, and an item above them is rejected with the builder's diagnostic, never truncated.
 
 ### 5.8 Layers, effects and soft masks
 
@@ -375,7 +377,7 @@ The reader (FR-DLS-092, T03.09.03) accepts a superset of the canonical text and 
 | `imgN = ...`, `effect` | `ImageResource`, `ImageEffectChain` and the `ImageEffect` records |
 | `faceN`, `runN` | `FontFaceIdentity` (resolved to an `IFontFaceRef`), `GlyphRun` with `GlyphCluster`, `GlyphPositions`, `VerticalGlyphForm` |
 | `subN = { }` | `SubList` |
-| `linkN`, `tagN` | `LinkTarget`, `StructureTag` with its associated content |
+| `linkN`, `tagN` | `LinkTarget`, `StructureTag` with its associated content (media type, name and bytes; the text holds the length and the SHA-256) |
 | `PushLayer ...` | `LayerParams`, `SoftMask`, `EffectStack` of `OuterShadowEffect`, `InnerShadowEffect`, `GlowEffect`, `SoftEdgeEffect`, `ReflectionEffect`, `BlurEffect`, `FillOverlayEffect` |
 | other commands | the `Opcode` of the same name and its view (`FillPathView` and so on) |
 

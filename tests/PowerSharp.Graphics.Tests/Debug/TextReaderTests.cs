@@ -31,7 +31,7 @@ public sealed class TextReaderTests
     [TestMethod]
     public void Example_OfTheGrammarDocument_IsReadAndWrittenBackUnchanged()
     {
-        string text = WithoutTagAndLink(ReadDocumentExample());
+        string text = WithoutLink(ReadDocumentExample());
 
         DisplayList list = DisplayListTextReader.Read(text, new BoxResolver());
 
@@ -492,12 +492,8 @@ public sealed class TextReaderTests
     }
 
     [TestMethod]
-    public void TagsAndLinks_AreReportedAsNotSupportedYet()
+    public void LinksAreReportedAsNotSupportedYet()
     {
-        DisplayListTextException tag = Fails(Header + "tag1 = Tag H1\n", 5, 8);
-        StringAssert.Contains(tag.Detail, "StructureTag");
-        DisplayListTextException begin = Fails(Header + "BeginTag tag1\n", 5, 1);
-        StringAssert.Contains(begin.Detail, "StructureTag");
         DisplayListTextException link = Fails(Header + "link1 = Url \"x\"\n", 5, 9);
         StringAssert.Contains(link.Detail, "LinkTarget");
     }
@@ -575,7 +571,7 @@ public sealed class TextReaderTests
     [TestMethod]
     public void EveryPrefixOfTheExample_ReadsOrIsAnErrorWithAPosition()
     {
-        string text = WithoutTagAndLink(ReadDocumentExample());
+        string text = WithoutLink(ReadDocumentExample());
         var resolver = new BoxResolver();
 
         for (int length = 0; length < text.Length; length++)
@@ -681,12 +677,10 @@ public sealed class TextReaderTests
         return string.Concat(document.AsSpan(open + 4, close - (open + 4)), "\n");
     }
 
-    // The example uses a structure tag and a link, whose types do not exist yet. Without them the same commands are written: the tag lines
-    // and the link lines go, and what was inside the tag moves out one level.
-    private static string WithoutTagAndLink(string example)
+    // The example uses a link target, whose type does not exist yet. Without it the same commands are written: the link lines go.
+    private static string WithoutLink(string example)
     {
         var text = new StringBuilder();
-        bool inTag = false;
         foreach (string line in example.Split('\n'))
         {
             if (line.Length == 0)
@@ -694,24 +688,12 @@ public sealed class TextReaderTests
                 continue;
             }
 
-            if (line.StartsWith("tag1 = ", StringComparison.Ordinal) || line.StartsWith("link1 = ", StringComparison.Ordinal) || line.StartsWith("Link ", StringComparison.Ordinal))
+            if (line.StartsWith("link1 = ", StringComparison.Ordinal) || line.StartsWith("Link ", StringComparison.Ordinal))
             {
                 continue;
             }
 
-            if (line == "BeginTag tag1")
-            {
-                inTag = true;
-                continue;
-            }
-
-            if (line == "EndTag")
-            {
-                inTag = false;
-                continue;
-            }
-
-            text.Append(inTag ? line[2..] : line).Append('\n');
+            text.Append(line).Append('\n');
         }
 
         // path6 is only used by the link.
