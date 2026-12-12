@@ -191,7 +191,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.02.07 — Substitution, defaults and reports
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.02.05
 - Spec: FR-LYT-065, FR-LYT-066, FR-LYT-073, FR-LYT-074
