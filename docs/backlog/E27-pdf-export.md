@@ -296,7 +296,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.04.04 — Generated sRGB ICC profile
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-PDF-301
