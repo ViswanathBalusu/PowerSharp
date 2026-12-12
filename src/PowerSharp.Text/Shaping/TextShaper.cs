@@ -21,8 +21,8 @@ namespace PowerSharp.Text.Shaping;
 /// <item><description>Normalize: each grapheme cluster is decomposed canonically and recomposed as far as the face maps the composites.</description></item>
 /// <item><description>Map characters to glyphs with the <c>cmap</c>, variation sequences through its format 14 subtable.</description></item>
 /// <item><description>Mirror: in a right-to-left item, mirrored characters take the glyph of their Bidi_Mirroring_Glyph unless the feature plan has the face's <c>rtlm</c>, which then gets them.</description></item>
-/// <item><description>Script-shaper preprocessing, GSUB features and GPOS features: the <see cref="FeaturePlan"/> of the item chooses the language system of the font for the request's script and language and collects the lookups of each stage; the GSUB stages apply them (<see cref="GsubApplier"/>), GPOS follows (T12.04.04).</description></item>
-/// <item><description>Position: every glyph starts with its <c>hmtx</c> advance, or for vertical text its <c>vmtx</c> advance height downwards.</description></item>
+/// <item><description>Script-shaper preprocessing, GSUB features and GPOS features: the <see cref="FeaturePlan"/> of the item chooses the language system of the font for the request's script and language and collects the lookups of each stage; the GSUB stages apply them (<see cref="GsubApplier"/>), then the GPOS stages (<see cref="GposApplier"/>).</description></item>
+/// <item><description>Position: every glyph starts with its <c>hmtx</c> advance, or for vertical text its <c>vmtx</c> advance height downwards; GPOS adjusts them, the advances of marks become zero and attached glyphs take the offsets of the glyphs they attach to.</description></item>
 /// <item><description>Finish: the clusters are made monotonic, and the glyphs are put in visual order.</description></item>
 /// </list>
 /// <para>
@@ -77,7 +77,8 @@ public sealed class TextShaper
 
             // The features of the item (FR-LYT-144, FR-LYT-145); every glyph starts with the global mask.
             ScriptTag script = request.Script.IsUnspecified ? DetectScript(item) : request.Script;
-            var plan = FeaturePlan.CreateDefault(face, script, request.Language, request.Direction, request.Vertical);
+            // The settings of the run (ligatures, small caps, kerning threshold: T12.04.06) are applied to the default plan.
+            FeaturePlan plan = request.Features.CreatePlan(face, script, request.Language, request.Direction, request.Vertical, request.EmSize);
 
             // Stages 2 and 3.
             MappingStage.Map(buffer, face);
@@ -94,6 +95,9 @@ public sealed class TextShaper
 
             // Stage 6, before any positioning feature: the default advances.
             SetDefaultAdvances(buffer, face);
+
+            // Stage 6, GPOS features (FR-LYT-143); attachments are resolved once every advance is final.
+            GposApplier.Position(buffer, face, plan).Finish();
 
             // Stage 7.
             buffer.MakeClustersMonotonic();

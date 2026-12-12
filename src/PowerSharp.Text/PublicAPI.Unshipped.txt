@@ -437,8 +437,6 @@ PowerSharp.Text.Fonts.FontTolerance
 PowerSharp.Text.Fonts.FontTolerance.Embedded = 1 -> PowerSharp.Text.Fonts.FontTolerance
 PowerSharp.Text.Fonts.FontTolerance.Tolerant = 0 -> PowerSharp.Text.Fonts.FontTolerance
 static PowerSharp.Text.Fonts.FontFace.LoadCff(System.ReadOnlyMemory<byte> cff, PowerSharp.Text.Fonts.FontLoadOptions? options = null) -> PowerSharp.Text.Fonts.FontFace!
-PowerSharp.Text.Shaping.ShapingRequest.Deconstruct(out PowerSharp.Text.Fonts.FontFace! Face, out float EmSize, out PowerSharp.Text.Shaping.TextDirection Direction, out PowerSharp.Text.Shaping.ScriptTag Script, out PowerSharp.Text.Shaping.LanguageSystemTag Language, out bool Vertical) -> void
-PowerSharp.Text.Shaping.ShapingRequest.ShapingRequest(PowerSharp.Text.Fonts.FontFace! Face, float EmSize, PowerSharp.Text.Shaping.TextDirection Direction, PowerSharp.Text.Shaping.ScriptTag Script, PowerSharp.Text.Shaping.LanguageSystemTag Language, bool Vertical) -> void
 PowerSharp.Text.Shaping.ShapingRequest.Script.get -> PowerSharp.Text.Shaping.ScriptTag
 PowerSharp.Text.Shaping.ShapingRequest.Script.init -> void
 PowerSharp.Text.Shaping.ShapingRequest.Language.get -> PowerSharp.Text.Shaping.LanguageSystemTag
@@ -585,3 +583,26 @@ static PowerSharp.Text.PowerSharpTextDefaults.FontProvider.get -> PowerSharp.Tex
 ~override PowerSharp.Text.Fonts.FallbackRequest.ToString() -> string
 ~override PowerSharp.Text.Fonts.FontRequest.Equals(object obj) -> bool
 ~override PowerSharp.Text.Fonts.FontRequest.ToString() -> string
+PowerSharp.Text.Shaping.ShapingRequest.Deconstruct(out PowerSharp.Text.Fonts.FontFace! Face, out float EmSize, out PowerSharp.Text.Shaping.TextDirection Direction, out PowerSharp.Text.Shaping.ScriptTag Script, out PowerSharp.Text.Shaping.LanguageSystemTag Language, out bool Vertical, out PowerSharp.Text.Shaping.FeatureSettings Features) -> void
+PowerSharp.Text.Shaping.ShapingRequest.ShapingRequest(PowerSharp.Text.Fonts.FontFace! Face, float EmSize, PowerSharp.Text.Shaping.TextDirection Direction, PowerSharp.Text.Shaping.ScriptTag Script, PowerSharp.Text.Shaping.LanguageSystemTag Language, bool Vertical, PowerSharp.Text.Shaping.FeatureSettings Features = default(PowerSharp.Text.Shaping.FeatureSettings)) -> void
+PowerSharp.Text.Shaping.FeatureSettings
+PowerSharp.Text.Shaping.FeatureSettings.AreLigaturesEnabled.get -> bool
+PowerSharp.Text.Shaping.FeatureSettings.CharacterSpacing.get -> PowerSharp.Primitives.Length
+PowerSharp.Text.Shaping.FeatureSettings.CharacterSpacing.init -> void
+PowerSharp.Text.Shaping.FeatureSettings.DisableLigatures.get -> bool
+PowerSharp.Text.Shaping.FeatureSettings.DisableLigatures.init -> void
+PowerSharp.Text.Shaping.FeatureSettings.Equals(PowerSharp.Text.Shaping.FeatureSettings other) -> bool
+PowerSharp.Text.Shaping.FeatureSettings.FeatureSettings() -> void
+PowerSharp.Text.Shaping.FeatureSettings.IsKerningEnabled(float emSize) -> bool
+PowerSharp.Text.Shaping.FeatureSettings.KerningMinSize.get -> PowerSharp.Primitives.Length?
+PowerSharp.Text.Shaping.FeatureSettings.KerningMinSize.init -> void
+PowerSharp.Text.Shaping.FeatureSettings.SmallCaps.get -> bool
+PowerSharp.Text.Shaping.FeatureSettings.SmallCaps.init -> void
+PowerSharp.Text.Shaping.ShapingRequest.Features.get -> PowerSharp.Text.Shaping.FeatureSettings
+PowerSharp.Text.Shaping.ShapingRequest.Features.init -> void
+override PowerSharp.Text.Shaping.FeatureSettings.GetHashCode() -> int
+static PowerSharp.Text.Shaping.FeatureSettings.SupportsSmallCaps(PowerSharp.Text.Fonts.FontFace! face, PowerSharp.Text.Shaping.ScriptTag script, PowerSharp.Text.Shaping.LanguageSystemTag language) -> bool
+static PowerSharp.Text.Shaping.FeatureSettings.operator !=(PowerSharp.Text.Shaping.FeatureSettings left, PowerSharp.Text.Shaping.FeatureSettings right) -> bool
+static PowerSharp.Text.Shaping.FeatureSettings.operator ==(PowerSharp.Text.Shaping.FeatureSettings left, PowerSharp.Text.Shaping.FeatureSettings right) -> bool
+~override PowerSharp.Text.Shaping.FeatureSettings.Equals(object obj) -> bool
+~override PowerSharp.Text.Shaping.FeatureSettings.ToString() -> string

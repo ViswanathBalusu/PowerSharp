@@ -29,9 +29,11 @@ public enum TextDirection
 /// The language of the item, which chooses the language system of the font (FR-LYT-144); <see cref="LanguageSystemTag.Default"/> uses
 /// the default language system of the script.
 /// </param>
-/// <param name="Vertical"><see langword="true"/> for vertical text: advances come from the vertical metrics (<c>vmtx</c> or its fallback).</param>
+/// <param name="Vertical"><see langword="true"/> for vertical text: advances come from the vertical metrics (<c>vmtx</c> or its fallback), and the plan has <c>vert</c> and <c>vrt2</c>.</param>
+/// <param name="Features">The ligature, small caps and kerning settings of the run (T12.04.06); the default value is the plain run.</param>
 /// <remarks>
-/// The feature settings and variation coordinates of chapter 12 section 3.4 join the request with the stages that use them (T12.04.06
-/// and the variable-font support of section 4.13).
+/// The variation coordinates of chapter 12 section 3.4 join the request with the variable-font support of section 4.13. Chapter 12
+/// section 3.4 lists <see cref="Features"/> before the writing mode; it comes last here so that requests written without it keep their
+/// meaning.
 /// </remarks>
-public readonly record struct ShapingRequest(FontFace Face, float EmSize, TextDirection Direction, ScriptTag Script, LanguageSystemTag Language, bool Vertical);
+public readonly record struct ShapingRequest(FontFace Face, float EmSize, TextDirection Direction, ScriptTag Script, LanguageSystemTag Language, bool Vertical, FeatureSettings Features = default);

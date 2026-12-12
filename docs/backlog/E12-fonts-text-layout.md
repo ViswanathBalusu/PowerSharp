@@ -418,7 +418,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.04.06 — Ligature control, small caps, kerning threshold and vertical alternates
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T12.04.03
 - Spec: FR-LYT-145, FR-LYT-148, FR-LYT-152
