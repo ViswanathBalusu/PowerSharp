@@ -181,7 +181,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.02.06 — Font slots and theme script fonts
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.02.05
 - Spec: FR-LYT-060, FR-LYT-061, FR-LYT-062
