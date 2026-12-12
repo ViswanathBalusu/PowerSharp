@@ -602,9 +602,10 @@ public sealed class VbaModelTests
     {
         // The options records and the removal policy (T33.02.02) are not model types; VbaOptionsTests covers them.
         // The macro enumeration (T33.06.01) is a scan result, not a model type; MacroEnumeratorTests covers it.
+        // The macro hyperlink resolver (T33.06.02) is a static service, not a model type; MacroHyperlinkResolverTests covers it.
         return typeof(VbaProject).Assembly.GetExportedTypes()
             .Where(t => t.Namespace == "PowerSharp.Vba" && t != typeof(VbaReadOptions) && t != typeof(VbaWriteOptions) && t != typeof(VbaRemovalPolicy)
-                && t != typeof(VbaMacro) && t != typeof(MacroEnumerator));
+                && t != typeof(VbaMacro) && t != typeof(MacroEnumerator) && t != typeof(MacroHyperlinkResolver));
     }
 
     private static string FindBaseline()

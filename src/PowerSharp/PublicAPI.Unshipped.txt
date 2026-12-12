@@ -5974,3 +5974,7 @@ override PowerSharp.Vba.Risk.MacroFinding.ToString() -> string!
 override PowerSharp.Vba.Risk.MacroRule.ToString() -> string!
 static PowerSharp.Vba.Risk.MacroRuleTable.Default.get -> PowerSharp.Vba.Risk.MacroRuleTable!
 static PowerSharp.Vba.Risk.MacroScanner.Scan(PowerSharp.Vba.VbaProject! project, PowerSharp.Vba.Risk.MacroRuleTable? ruleTable = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Vba.Risk.MacroScanResult!
+PowerSharp.Vba.MacroHyperlinkResolver
+static PowerSharp.Vba.MacroHyperlinkResolver.RemoveModule(PowerSharp.Presentation! presentation, string! moduleName) -> System.Collections.Generic.IReadOnlyList<PowerSharp.HyperlinkUse>!
+static PowerSharp.Vba.MacroHyperlinkResolver.Resolve(PowerSharp.Vba.VbaProject? project, string! macroName) -> PowerSharp.Vba.VbaMacro?
+static PowerSharp.Vba.MacroHyperlinkResolver.Validate(PowerSharp.Presentation! presentation) -> System.Collections.Generic.IReadOnlyList<PowerSharp.HyperlinkUse>!
