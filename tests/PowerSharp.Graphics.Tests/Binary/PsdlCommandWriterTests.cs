@@ -656,35 +656,8 @@ public sealed class PsdlCommandWriterTests
         }
     }
 
-    // ------------------------------------------------------------------ what version 1.0 does not encode
-
-    [TestMethod]
-    public void SweepGradient_IsNotSupportedByVersion10_AndNothingIsWritten()
-    {
-        var builder = new DisplayListBuilder(new SizeF(10f, 10f));
-        builder.AddPaint(new SweepGradientPaint(new PointF(5f, 5f), 0f, 1f, GradientStops.Solid(s_red)));
-        DisplayList list = builder.Build();
-        var output = new ArrayBufferWriter<byte>();
-
-        NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => PsdlWriter.Write(list, output));
-
-        Assert.Contains("minor version 1", exception.Message);
-        Assert.AreEqual(0, output.WrittenCount);
-    }
-
-    [TestMethod]
-    public void CompositeOperator_IsNotSupportedByVersion10()
-    {
-        var builder = new DisplayListBuilder(new SizeF(10f, 10f));
-        builder.PushLayer(new LayerParams(0.5f, composite: CompositeOperator.Xor));
-        builder.FillPath(builder.AddPath(Triangle()), builder.AddPaint(new SolidPaint(s_red)));
-        builder.PopLayer();
-        DisplayList list = builder.Build();
-
-        NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => PsdlWriter.Write(list, new ArrayBufferWriter<byte>()));
-
-        Assert.Contains("Xor", exception.Message);
-    }
+    // ------------------------------------------------------------------ what the encoder does not write yet (sweep gradients and composite
+    // operators, minor version 1, are tested in PsdlRoundTripTests)
 
     [TestMethod]
     public void LinkTargets_AreNotSupportedUntilTheirTypeExists()

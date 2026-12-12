@@ -154,7 +154,7 @@ internal readonly ref struct PsdlValidation
         return value == 1;
     }
 
-    /// <summary>Reads an <c>enum</c> byte whose defined values in version 1.0 are 0 to <paramref name="max"/>, or <paramref name="min"/> to <paramref name="max"/>.</summary>
+    /// <summary>Reads an <c>enum</c> byte whose defined values in the newest minor version that the decoder knows are 0 to <paramref name="max"/>, or <paramref name="min"/> to <paramref name="max"/>.</summary>
     internal byte Enum(long offset, int max, string type, int min = 0)
     {
         byte value = U8(offset);

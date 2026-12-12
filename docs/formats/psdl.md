@@ -1,13 +1,13 @@
 # PSDL binary format
 
-The binary form of a display list, version 1.0. It is what the managed encoder (`PsdlWriter`) writes, what the managed decoder (`PsdlReader`) reads, what the golden files under `tests/fixtures/psdl/` contain and what the Rust core decodes in `display_list_load`
+The binary form of a display list, version 1.1 (major version 1, minor version 1; a list that uses nothing of minor version 1 is written as version 1.0). It is what the managed encoder (`PsdlWriter`) writes, what the managed decoder (`PsdlReader`) reads, what the golden files under `tests/fixtures/psdl/` contain and what the Rust core decodes in `display_list_load`
 ([spec 03](../spec/03-display-list.md) section 8; FR-DLS-080 to FR-DLS-087, TR-DLS-001, TR-DLS-004, TR-DLS-006; tasks T03.10.01 to T03.10.07 and T26.02.01 to T26.02.07). The text form of the same lists is [psdl-text.md](psdl-text.md).
 
 The words MUST, SHOULD and MAY are used as in RFC 2119. "Encoder" means the one canonical byte sequence that a display list has. "Decoder" means anything that reads the format, managed or native; a decoder accepts exactly the files that this document allows, and rejects every other byte sequence without reading outside its buffer (FR-DLS-083).
 
 Review status: written for the sign-off of the owner of E26, which is acceptance criterion 1 of story S03.10. The sign-off is recorded in the pull request, not in this file.
 
-Status of the types the format names: every construct below exists in `PowerSharp.Graphics` except the `LinkTarget` resource, the structure roles `Link` and `Annot` and the reading-order index of a structure tag (FR-DLS-104, task T03.15.04), and the synthetic style of a glyph run (FR-DLS-063: `GlyphRun` does not carry it yet). Their records are final here; the encoder writes them as the types land. `SweepGradientPaint` and `LayerParams.Composite` exist in code but belong to minor version 1 of this format (section 11), so version 1.0 does not encode them.
+Status of the types the format names: every construct below exists in `PowerSharp.Graphics` except the `LinkTarget` resource and the synthetic style of a glyph run (FR-DLS-063: `GlyphRun` does not carry it yet). Their records are final here; the encoder writes them as the types land. `SweepGradientPaint` and `LayerParams.Composite` are encoded by minor version 1 of this format (sections 5.6, 5.9 and 11, task T03.14.05).
 
 ## 1. Principles
 
@@ -35,7 +35,7 @@ offset 16 + 24n          section 0, then padding to a multiple of 8 bytes
 |---|---|---|---|
 | 0 | 4 bytes | magic | the ASCII bytes `P S D L` (`50 53 44 4C`) |
 | 4 | `u16` | major | 1 |
-| 6 | `u16` | minor | 0 for this document |
+| 6 | `u16` | minor | 0 or 1: the lowest minor version that holds the list (section 11); 1 when it has a sweep gradient or a layer whose composite operator is not SourceOver |
 | 8 | `u32` | flags | reserved, 0 |
 | 12 | `u32` | section count n | the number of entries in the section table |
 
@@ -117,7 +117,8 @@ The numeric values are those of the C# enumerations of `PowerSharp.Graphics`; th
 | `FillRule` | NonZero 0, EvenOdd 1 |
 | `StrokeCap` | Flat 0, Square 1, Round 2 |
 | `StrokeJoin` | Miter 0, Round 1, Bevel 2 |
-| `PaintKind` | Solid 0, LinearGradient 1, RadialGradient 2, RectGradient 3, ShapeGradient 4, Pattern 5, Image 6; SweepGradient 7 is defined by minor version 1 |
+| `PaintKind` | Solid 0, LinearGradient 1, RadialGradient 2, RectGradient 3, ShapeGradient 4, Pattern 5, Image 6; SweepGradient 7 (minor version 1; malformed in a file of minor version 0) |
+| `CompositeOperator` | SourceOver 0, Clear 1, Copy 2, Destination 3, DestinationOver 4, SourceIn 5, DestinationIn 6, SourceOut 7, DestinationOut 8, SourceAtop 9, DestinationAtop 10, Xor 11, PlusLighter 12 (minor version 1; a value other than SourceOver is malformed in a file of minor version 0) |
 | `ExtendMode` | Pad 0, Repeat 1, Reflect 2 |
 | `GradientSpace` | Srgb 0, LinearSrgb 1 |
 | `AlphaInterpolation` | Premultiplied 0, Straight 1 |
@@ -172,7 +173,7 @@ Kinds are assigned in ascending order of the table, so a new kind is always appe
 | 15 | `GLYPH_OUTLINES` | yes | a glyph outline path | 24 | 5.8 |
 | 16 | `GLYPH_RUNS` | yes | a glyph run: range of glyphs | 24 | 5.8 |
 | 17 | `GLYPHS` | yes | one glyph: outline and matrix | 32 | 5.8 |
-| 18 | `LAYERS` | yes | the parameters of a layer | 40 | 5.9 |
+| 18 | `LAYERS` | yes | the parameters of a layer | 40 in minor version 0, 44 in minor version 1 | 5.9 |
 | 19 | `EFFECTS` | yes | one layer effect | 56 | 5.9 |
 | 20 | `MASKS` | yes | a soft mask | 288 | 5.9 |
 | 21 | `LINKS` | yes | a link target | 16 | 5.10 |
@@ -307,8 +308,9 @@ The meaning of `ref` and of g0 to g7 by kind:
 | ShapeGradient | path index of the boundary | g0 to g3: focus rect (size at least 0) | stops, space, alpha, transform; extend 0 |
 | Pattern | by tile_source: sub-list index or image index | g0 to g3: tile rect (width and height greater than 0) | transform; no stops |
 | Image | image index | g0: scale x; g1: scale y (both greater than 0) | tile_mode, alignment, transform; no stops |
+| SweepGradient (minor version 1) | unused | g0, g1: center; g2: start angle; g3: end angle (radians from the positive x axis toward the positive y axis of the paint space, any finite values, stored as `SweepGradientPaint` holds them, FR-DLS-038) | stops, extend, space, alpha, transform; tile_mode, alignment and tile_source 0 |
 
-The paint records of a file of minor version 0 do not use kind 7.
+Kind 7 is defined by minor version 1: a file of minor version 0 that has it is malformed. The record of a sweep gradient is laid out like that of a linear gradient, with the angles in g2 and g3 in place of the end point.
 
 Gradient stops are stored as the display-list builder normalizes them (FR-DLS-031): offsets in [0, 1] and non-decreasing within a paint; a single stop is a gradient with one stop. The stop ranges tile `GRADIENT_STOPS`. Checks: every color component is finite; `stops_count` is at least 1 for a gradient kind and 0 for the other kinds; the enumerations are defined; unused fields are 0.
 
@@ -420,7 +422,7 @@ Checks: the em size is finite and greater than 0; `bold_width` is finite and at 
 
 ### 5.9 Layers: LAYERS (kind 18), EFFECTS (kind 19), MASKS (kind 20)
 
-A `PushLayer` command names one `LAYERS` record by index. The encoder writes one record per `PushLayer` command, in stream order (the page stream, then the sub-list streams in `SubListId` order); records are not shared. A record, stride 40:
+A `PushLayer` command names one `LAYERS` record by index. The encoder writes one record per `PushLayer` command, in stream order (the page stream, then the sub-list streams in `SubListId` order); records are not shared. A record has stride 40 in a file of minor version 0 and stride 44 in a file of minor version 1 (the encoder writes the stride of the file's minor version, so all records of a file have the same length):
 
 | Offset | Type | Field | Meaning |
 |---|---|---|---|
@@ -428,12 +430,16 @@ A `PushLayer` command names one `LAYERS` record by index. The encoder writes one
 | 4 | `enum` | blend | `BlendMode` |
 | 5 | `bool` | isolated | |
 | 6 | `bool` | has_bounds | |
-| 7 | `u8` | reserved | the compositing operator of `LayerParams.Composite` is added by minor version 1 (section 11) |
+| 7 | `u8` | reserved | |
 | 8 | `u32` | clip_path | path index of the clip around the group, or NONE |
 | 12 | `u32` | mask | `MASKS` index, or NONE |
 | 16 | `u32` | effects_first | range into `EFFECTS`: the ordered effect stack |
 | 20 | `u32` | effects_count | 0 for no effects (an empty stack is stored as none) |
 | 24 | `rect` | bounds | the bounds hint in page space; width and height at least 0; all 0 when has_bounds is 0 |
+| 40 | `enum` | composite | minor version 1: `CompositeOperator` of `LayerParams.Composite` (FR-DLS-047); the layer result is blended with `blend` and then composited with this operator |
+| 41 | 3 bytes | reserved | minor version 1 |
+
+A record of stride 40 has no `composite` field and means SourceOver, in a file of any minor version, so every file of version 1.0 reads as before. A decoder that knows minor version 1 accepts a stride of 40 or of at least 44; in a file of minor version 0 a `composite` other than SourceOver is malformed (the value does not exist in that version), and a minor version 0 decoder that meets stride 44 checks bytes 40 to 43 as appended fields (section 11), so it rejects a non-zero operator as unsupported.
 
 The effect ranges of the layers tile `EFFECTS`. An `EFFECTS` record, stride 56, is one effect of a stack:
 
@@ -470,7 +476,7 @@ A `MASKS` record is a soft mask (FR-DLS-042), stride 288:
 | 24 | 8 bytes | reserved | |
 | 32 | 256 bytes | table | the transfer table: entry i is the 8-bit value that replaces mask value i; all 0 when has_table is 0 |
 
-Checks of a layer: the clip path, mask and effect ranges are valid; has_bounds agrees with the rect; unused fields are 0. The number of layers and masks is bounded by the section length.
+Checks of a layer: the clip path, mask and effect ranges are valid; has_bounds agrees with the rect; `composite` is defined and allowed by the file's minor version; unused and reserved fields are 0. The number of layers and masks is bounded by the section length.
 
 ### 5.10 Links and structure: LINKS (kind 21), TAGS (kind 22), ELEMENTS (kind 23), ASSOCIATED_CONTENT (kind 28), CONTENT_BYTES (kind 29)
 
@@ -666,9 +672,9 @@ The other arrays (dashes, stops, glyphs, effects, strings, bytes) have no limit 
 
 These rules turn a display list into its one byte sequence (FR-DLS-083, T03.10.02, T03.10.03).
 
-1. The header is `PSDL`, 1, 0, flags 0 and the number of sections written.
+1. The header is `PSDL`, 1, the minor version, flags 0 and the number of sections written. The minor version is the lowest that holds the list: 1 when a paint is a sweep gradient or a layer has a composite operator other than SourceOver, 0 otherwise (section 11).
 2. The sections are written in ascending kind order, each at the next multiple of 8 after the previous one, with zero padding, and the file is padded to a multiple of 8. A section with no records is not written; `PAGE` is always written. The required bit is set for kinds 1 to 23 and clear for kinds 24 to 29.
-3. Every array has its exact stride from section 4.
+3. Every array has its exact stride from section 4 for the file's minor version (`LAYERS`: 40 in minor version 0, 44 in minor version 1, with `composite` 0 for a SourceOver layer).
 4. Resource tables are written in resource-ID order, so a list is encoded as it is numbered. Slices of other arrays are written in the order of their owners (section 3.2): dashes by stroke, stops by paint, glyphs by run, layer effects by layer, associated content by tag. Path verbs and points are written for the paths first and then for the embedded outlines, in outline order. Image effects are laid out depth first (section 5.7).
 5. `LAYERS` and `ELEMENTS` have one record per `PushLayer` and `BeginElement` command, in stream order (the page stream first, then the sub-list streams in `SubListId` order). `MASKS` has one record per layer that has a mask, in layer order.
 6. The strings are the distinct strings (compared by their UTF-8 bytes) that the other sections refer to, sorted by their UTF-8 bytes in ascending unsigned byte order (lexicographically: the first differing byte decides, and a string that is a prefix of another sorts before it), so the table does not depend on the order of the walk. The strings are stored back to back in that order, so each offset is the sum of the lengths before it. The empty string, when used, sorts first and has offset 0.
@@ -681,7 +687,7 @@ Two lists that are equal (same commands, same tables in the same order, same ima
 
 ## 11. Versioning
 
-This document describes major version 1, minor version 0. The decoder of this document knows minor 0 (`KNOWN_MINOR` = 0).
+This document describes major version 1, minor version 1. The decoder of this document knows minors 0 and 1 (`KNOWN_MINOR` = 1). Besides the rules below, a value that a minor version later than the file's defines (paint kind 7, or a `composite` other than SourceOver, in a file of minor version 0) is malformed, because it does not exist in the file's version (section 9.2).
 
 * **Major version.** It changes when a layout changes incompatibly: the header, the section table, the array header, the meaning or size of an existing field or opcode payload, the tiling rules. A decoder rejects any other major version as an unsupported version.
 * **Minor version.** It increases for additions that an older decoder can recognize: fields appended to a record (the stride grows and the new bytes are at the end), new optional sections, new required sections, new enumeration members and new opcodes. Defaults are 0, so an encoder that has nothing to say in a new field writes 0 and an older file means the same as a newer file with zeros. The encoder writes the lowest minor version that holds what it writes, so a list that uses nothing new stays readable by older decoders.
@@ -689,11 +695,12 @@ This document describes major version 1, minor version 0. The decoder of this do
 * **The native binding** uses the managed backend for a list whose minor version is above `display_list_max_minor` of the library (FR-NAT-075), without calling the decoder's unsupported path.
 * **A new minor version** edits this document: it states the minor version it introduces, lists each addition with its byte layout, and adds a golden file (TR-DLS-006). Nothing is removed within a major version.
 
-Known changes for minor version 1 (task T03.14.05, FR-DLS-087), so that version 1.0 leaves room for them without a layout change:
+Minor version 1 (task T03.14.05, FR-DLS-087) adds, without a layout change:
 
-* `PAINTS` gains the kind SweepGradient (7), which uses `ref` 0 and the geometry fields for the center, the start and the end angle; version 1.0 files do not contain kind 7, and a version 1.0 decoder rejects kind 7 as malformed (file minor 0) or unsupported (file minor 1 or more).
-* `LAYERS` gains `composite` (`CompositeOperator`, values SourceOver 0 to PlusLighter 12) as a byte at record offset 40 and the stride becomes 44; a layer record of stride 40 means SourceOver.
-* Associated content of structure tags (`ASSOCIATED_CONTENT`, `CONTENT_BYTES`) and the reading-order index and roles `Link` and `Annot` of tags are already part of version 1.0 (kinds 22, 28 and 29); T03.15.02 writes them with the encoder.
+* `PAINTS` gains the kind SweepGradient (7), which uses `ref` 0, g0 and g1 for the center, g2 for the start angle and g3 for the end angle, and the stops, extend, space, alpha and transform fields of a gradient (section 5.6). Version 1.0 files do not contain kind 7; a version 1.0 decoder rejects kind 7 as malformed (file minor 0) or unsupported (file minor 1 or more).
+* `LAYERS` gains `composite` (`CompositeOperator`, values SourceOver 0 to PlusLighter 12, section 3.3) as a byte at record offset 40, followed by three reserved bytes, and the stride becomes 44 (section 5.9); a layer record of stride 40 means SourceOver.
+* The golden files of the conformance scenes with a sweep gradient or a composite operator (`tests/fixtures/psdl/paint-sweep-*.psdl`, `composite-operator-*.psdl` except `composite-operator-source-over.psdl`, `composite-clip-glyphs-gradient.psdl` and `glyph-gradient-fill.psdl`) are files of minor version 1; every other golden file is unchanged and of minor version 0.
+* Associated content of structure tags (`ASSOCIATED_CONTENT`, `CONTENT_BYTES`) and the reading-order index and roles `Link` and `Annot` of tags are part of version 1.0 (kinds 22, 28 and 29); the encoder writes them and the managed decoder reads them back (T03.15.02, FR-DLS-101, FR-DLS-104), and the debug text lists each item by media type, length and SHA-256 (`psdl-text.md` section 5.7). The sections are optional and only written when a tag has an item (`CONTENT_BYTES` only when an item has bytes).
 
 ## 12. Example
 
@@ -792,7 +799,7 @@ How to read it:
 | FR-DLS-084 glyph runs as outline references plus per-glyph matrices; images as handles through a callback table | sections 5.7, 5.8 and 8 |
 | FR-DLS-085 the managed decoder round-trips to identical debug text | sections 1 (principle 4), 5.12 and 13: every field of the text form is stored |
 | FR-DLS-086 required and optional section flag; skip unknown optional, reject unknown required | sections 2.2, 2.3 and 11 |
-| FR-DLS-087 sweep gradients and composite operators | section 11: assigned to minor version 1 |
+| FR-DLS-087 sweep gradients and composite operators | sections 3.3, 5.6, 5.9 and 11: minor version 1 |
 | TR-DLS-001, TR-DLS-006 golden files shared with the native decoder, regenerated only by the tool | sections 10 and 12; `tests/fixtures/psdl/` (T03.10.05) |
 | TR-DLS-004 decoder fuzzed | section 9: every rejection is a defined class |
 | NFR-DLS-002 encode and decode under 0.5 ms | flat arrays, fixed strides and tiling rules: encode and decode are single passes with no hashing |

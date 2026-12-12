@@ -44,7 +44,9 @@ namespace PowerSharp.Graphics.Binary;
 /// <para>
 /// <b>Versions.</b> The decoder reads major version 1 and every minor version of it: it skips an optional section of a kind it does not
 /// know, rejects a required one as unsupported, reads records with a longer stride up to the fields it knows and requires the rest to be 0,
-/// and rejects an enumeration value or opcode it does not know as malformed in a file of minor version 0 and as unsupported in a newer one.
+/// and rejects an enumeration value or opcode it does not know as malformed in a file whose minor version is not above its own (1) and as
+/// unsupported in a newer one. It knows minor version 1, which adds sweep gradients (paint kind 7) and the composite operator of a layer (a
+/// <c>LAYERS</c> record of 44 bytes; a 40-byte record means source-over); a file of minor version 0 that uses either is malformed.
 /// Another major version is an unsupported version.
 /// </para>
 /// <para>
@@ -245,7 +247,14 @@ public static class PsdlReader
             return s_sectionNames[(int)kind];
         }
 
-        // The record size that docs/formats/psdl.md section 4 gives each kind.
+        // The smallest stride of a record array: the record size of minor version 0. LAYERS grew from 40 to 44 bytes in minor version 1, and a
+        // 40-byte record, which every file of minor version 0 has, means the composite operator SourceOver (docs/formats/psdl.md section 11).
+        private static int MinimumSize(PsdlSectionKind kind)
+        {
+            return kind == PsdlSectionKind.Layers ? 40 : KnownSize(kind);
+        }
+
+        // The record size that docs/formats/psdl.md section 4 gives each kind in the newest minor version that this decoder knows.
         private static int KnownSize(PsdlSectionKind kind)
         {
             return kind switch
@@ -267,7 +276,7 @@ public static class PsdlReader
                 PsdlSectionKind.GlyphOutlines => 24,
                 PsdlSectionKind.GlyphRuns => 24,
                 PsdlSectionKind.Glyphs => 32,
-                PsdlSectionKind.Layers => 40,
+                PsdlSectionKind.Layers => 44,
                 PsdlSectionKind.Effects => 56,
                 PsdlSectionKind.Masks => 288,
                 PsdlSectionKind.Links => 16,
@@ -472,9 +481,10 @@ public static class PsdlReader
                     throw Fail(PsdlErrorClass.Malformed, offset + 4, $"section {Name(kind)} has stride {stride}; its stride is {known}");
                 }
 
-                if (!HasFixedStride(kind) && (stride < known || stride % 4 != 0))
+                int minimum = MinimumSize(kind);
+                if (!HasFixedStride(kind) && (stride < minimum || stride % 4 != 0))
                 {
-                    throw Fail(PsdlErrorClass.Malformed, offset + 4, $"section {Name(kind)} has stride {stride}; its stride is at least {known} and a multiple of 4");
+                    throw Fail(PsdlErrorClass.Malformed, offset + 4, $"section {Name(kind)} has stride {stride}; its stride is at least {minimum} and a multiple of 4");
                 }
 
                 ulong expectedLength = PsdlSectionWriter.ArrayHeaderLength + ((ulong)count * stride);
@@ -495,7 +505,7 @@ public static class PsdlReader
                 var kind = (PsdlSectionKind)k;
                 PsdlSection section = _sections[k];
                 int known = KnownSize(kind);
-                if (!section.Present || section.Stride == known)
+                if (!section.Present || section.Stride <= known)
                 {
                     continue;
                 }
@@ -939,9 +949,14 @@ public static class PsdlReader
         private Paint ReadPaint(int index, long r, PsdlSection stopSection, ref long stopCursor)
         {
             byte kind = _v.U8(r);
-            if (kind > (byte)PaintKind.Image)
+            if (kind > (byte)PaintKind.SweepGradient)
             {
-                throw Fail(_v.UnknownValueClass, r, $"{kind} is not a PaintKind value of format version 1.{PsdlWriter.MinorVersion} (SweepGradient, 7, is defined by minor version 1)");
+                throw Fail(_v.UnknownValueClass, r, $"{kind} is not a PaintKind value of format version 1.{PsdlWriter.MinorVersion}");
+            }
+
+            if (kind == (byte)PaintKind.SweepGradient && _v.FileMinor < PsdlWriter.SweepAndCompositeMinorVersion)
+            {
+                throw Fail(PsdlErrorClass.Malformed, r, $"paint {index} is a sweep gradient (kind 7), which minor version {PsdlWriter.SweepAndCompositeMinorVersion} defines; the file is of minor version {_v.FileMinor}");
             }
 
             _v.Zero(r + 7, 1, "a reserved field of PAINTS");
@@ -949,7 +964,7 @@ public static class PsdlReader
             long g = r + 48;
             var paintKind = (PaintKind)kind;
             GradientStops? stops = null;
-            if (paintKind is PaintKind.LinearGradient or PaintKind.RadialGradient or PaintKind.RectGradient or PaintKind.ShapeGradient)
+            if (paintKind is PaintKind.LinearGradient or PaintKind.RadialGradient or PaintKind.RectGradient or PaintKind.ShapeGradient or PaintKind.SweepGradient)
             {
                 stops = ReadStops(r, stopSection, ref stopCursor);
             }
@@ -1030,6 +1045,18 @@ public static class PsdlReader
                         int image = _v.Index(r + 16, Section(PsdlSectionKind.Images).Count, "IMAGES");
                         _edges.Add(new Edge(PaintNode(index), ImageNode(image), false));
                         return PatternPaint.FromImage(new ImageId(image), tileRect, transform);
+                    }
+
+                case PaintKind.SweepGradient:
+                    {
+                        // Minor version 1: g0, g1 the center; g2 the start angle; g3 the end angle (radians, any finite values).
+                        (ExtendMode extend, GradientSpace space, AlphaInterpolation alpha) = ReadGradientModes(r, true);
+                        _v.Zero(r + 16, 4, "the ref of a sweep gradient");
+                        _v.Zero(g + 16, 16, "a geometry field that a sweep gradient does not use");
+                        PointF center = _v.Point(g, "the center of a sweep gradient");
+                        float startAngle = _v.F32(g + 8, "the start angle of a sweep gradient");
+                        float endAngle = _v.F32(g + 12, "the end angle of a sweep gradient");
+                        return new SweepGradientPaint(center, startAngle, endAngle, stops!, extend, space, alpha, transform);
                     }
 
                 default:
@@ -1719,6 +1746,8 @@ public static class PsdlReader
                     _v.Zero(r + 24, 16, "the bounds of a layer without them");
                 }
 
+                CompositeOperator composite = ReadComposite(i, r, layers.Stride);
+
                 try
                 {
                     EffectStack? stack = effectCount == 0 ? null : EffectStack.Create(_effects.AsSpan((int)effectFirst, (int)effectCount));
@@ -1729,7 +1758,8 @@ public static class PsdlReader
                         clip is { } c ? new PathId(c) : null,
                         mask is { } m ? _masks[m] : null,
                         stack,
-                        bounds);
+                        bounds,
+                        composite);
                 }
                 catch (ArgumentException e)
                 {
@@ -1742,6 +1772,26 @@ public static class PsdlReader
             }
 
             EndTiling(cursor, effects, "EFFECTS");
+        }
+
+        // The composite operator of a layer (minor version 1): the byte at record offset 40 followed by three reserved bytes. A record of the
+        // 40 bytes of minor version 0 has none and means SourceOver; an operator other than SourceOver in a file of minor version 0 is a value
+        // that the file's version does not define.
+        private readonly CompositeOperator ReadComposite(int index, long r, int stride)
+        {
+            if (stride < KnownSize(PsdlSectionKind.Layers))
+            {
+                return CompositeOperator.SourceOver;
+            }
+
+            var composite = (CompositeOperator)_v.Enum(r + 40, (int)CompositeOperator.PlusLighter, "CompositeOperator");
+            _v.Zero(r + 41, 3, "a reserved field of LAYERS");
+            if (composite != CompositeOperator.SourceOver && _v.FileMinor < PsdlWriter.SweepAndCompositeMinorVersion)
+            {
+                throw Fail(PsdlErrorClass.Malformed, r + 40, $"layer {index} has the composite operator {(int)composite}, which minor version {PsdlWriter.SweepAndCompositeMinorVersion} defines; the file is of minor version {_v.FileMinor}");
+            }
+
+            return composite;
         }
 
         // ---------------------------------------------------------------- links, tags, element annotations and bounds (sections 5.10 and 5.11)

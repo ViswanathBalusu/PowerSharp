@@ -126,24 +126,15 @@ public sealed class PsdlReaderTests
 
     [TestMethod]
     [Requirement("FR-DLS-085")]
+    [Requirement("FR-DLS-087")]
     public void EveryConformanceScene_ReadsBackToTheSameDebugTextAndBytes()
     {
-        var notEncodable = new List<string>();
         int roundTrips = 0;
+        int minorVersion1 = 0;
         foreach (ConformanceSceneInfo info in ConformanceScenes.All)
         {
             DisplayList original = ConformanceScenes.Load(info.Name).List;
-            byte[] bytes;
-            try
-            {
-                bytes = Encode(original);
-            }
-            catch (NotSupportedException e) when (e.Message.Contains("minor version 1", StringComparison.Ordinal))
-            {
-                // Sweep gradients and composite operators other than source-over belong to minor version 1 (T03.14.05).
-                notEncodable.Add(info.Name);
-                continue;
-            }
+            byte[] bytes = Encode(original);
 
             DisplayList read = PsdlReader.Read(bytes, new PsdlReadOptions { FontFaceResolver = new BoxFaces() });
 
@@ -151,10 +142,19 @@ public sealed class PsdlReaderTests
             CollectionAssert.AreEqual(bytes, Encode(read), info.Name);
             Assert.IsNull(DisplayListComparer.FindFirstDifference(original, read), info.Name);
             roundTrips++;
+
+            // A scene is a file of minor version 1 exactly when its text has a sweep gradient or a layer with a composite operator
+            // (docs/formats/psdl.md section 11: the encoder writes the lowest minor version that holds the list).
+            string text = DisplayListTextWriter.ToText(original);
+            bool usesMinor1 = text.Contains("SweepGradient ", StringComparison.Ordinal)
+                || text.Split('\n').Any(static line => line.TrimStart().StartsWith("PushLayer ", StringComparison.Ordinal) && line.Contains(" composite ", StringComparison.Ordinal));
+            Assert.AreEqual(usesMinor1 ? 1 : 0, (int)BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(6)), info.Name);
+            minorVersion1 += usesMinor1 ? 1 : 0;
         }
 
-        Assert.IsLessThan(25, notEncodable.Count, string.Join(", ", notEncodable));
-        Assert.IsGreaterThanOrEqualTo(60, roundTrips);
+        // Every scene is encodable, the 20 sweep-gradient and composite-operator scenes (T03.14.06) as files of minor version 1.
+        Assert.AreEqual(ConformanceScenes.All.Count, roundTrips);
+        Assert.IsGreaterThanOrEqualTo(20, minorVersion1);
     }
 
     [TestMethod]
@@ -289,22 +289,26 @@ public sealed class PsdlReaderTests
     [TestMethod]
     public void ANewerMinorVersion_IsRead_AndMakesUnknownValuesUnsupported()
     {
+        // The decoder knows minor versions 0 and 1 (T03.14.05); minor 2 is the first that it does not know.
         byte[] newer = Example();
         newer[6] = 3;
         byte[] newerOpcode = Example();
-        newerOpcode[6] = 1;
+        newerOpcode[6] = 2;
         newerOpcode[FillPathOpcode] = 20;
         byte[] currentOpcode = Example();
+        currentOpcode[6] = 1;
         currentOpcode[FillPathOpcode] = 20;
         byte[] newerPaint = Example();
-        newerPaint[6] = 1;
-        newerPaint[PaintRecord] = 7;
+        newerPaint[6] = 2;
+        newerPaint[PaintRecord] = 8;
         byte[] currentPaint = Example();
-        currentPaint[PaintRecord] = 7;
+        currentPaint[6] = 1;
+        currentPaint[PaintRecord] = 8;
         byte[] newerFlags = Example();
-        newerFlags[6] = 1;
+        newerFlags[6] = 2;
         newerFlags[8] = 1;
         byte[] currentFlags = Example();
+        currentFlags[6] = 1;
         currentFlags[8] = 1;
 
         Assert.AreEqual(1, PsdlReader.Read(newer).CommandCount);

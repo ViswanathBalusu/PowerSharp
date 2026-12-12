@@ -22,7 +22,7 @@ using PowerSharp.Primitives.Geometry;
 namespace PowerSharp.Graphics.Binary;
 
 /// <summary>
-/// Writes the binary form of a display list, PSDL version 1.0 (docs/formats/psdl.md, spec 03 section 8, FR-DLS-080, FR-DLS-082,
+/// Writes the binary form of a display list, PSDL version 1.0 or 1.1 (docs/formats/psdl.md, spec 03 section 8, FR-DLS-080, FR-DLS-082,
 /// FR-DLS-083, FR-DLS-084): the form in which display lists are handed to the native rendering core and kept in caches.
 /// </summary>
 /// <remarks>
@@ -49,8 +49,12 @@ namespace PowerSharp.Graphics.Binary;
 /// pixels.
 /// </para>
 /// <para>
-/// <b>Not in version 1.0.</b> Sweep gradients and composite operators other than source-over belong to minor version 1 of the format, and
-/// link targets have no resource type yet; a list that holds one of them cannot be written and the call throws
+/// <b>Minor versions.</b> The writer puts the lowest minor version that holds what it writes in the header (docs/formats/psdl.md section
+/// 11): 0 for a list that uses nothing newer, so its bytes are those of version 1.0, and 1 for a list with a sweep gradient (paint kind 7)
+/// or a layer whose composite operator is not source-over (the <c>composite</c> byte of a 44-byte <c>LAYERS</c> record, FR-DLS-087).
+/// </para>
+/// <para>
+/// <b>Not written yet.</b> Link targets have no resource type yet; a list that holds them cannot be written and the call throws
 /// <see cref="NotSupportedException"/> before it writes anything.
 /// </para>
 /// <para>
@@ -59,20 +63,23 @@ namespace PowerSharp.Graphics.Binary;
 /// </remarks>
 public static class PsdlWriter
 {
-    // The format version that the writer puts in the header (docs/formats/psdl.md section 11). The major part changes only with an incompatible
-    // layout. They are internal: a public const would compile into callers and go stale (FR-CMP-006), and readers find the version in the file.
+    // The format version (docs/formats/psdl.md section 11). The major part changes only with an incompatible layout. MinorVersion is the newest
+    // minor version that the writer and the reader know; the writer puts the lowest one that holds the list into the header, so a list without
+    // the additions of minor version 1 is written as version 1.0. They are internal: a public const would compile into callers and go stale
+    // (FR-CMP-006), and readers find the version in the file.
     internal const ushort MajorVersion = 1;
 
-    internal const ushort MinorVersion = 0;
+    internal const ushort MinorVersion = 1;
+
+    // The minor version that adds sweep gradients (PAINTS kind 7) and the composite operator of a layer (LAYERS byte 40, stride 44); task
+    // T03.14.05, FR-DLS-087.
+    internal const ushort SweepAndCompositeMinorVersion = 1;
 
     /// <summary>Writes the binary form of a display list to a buffer writer, with the default options.</summary>
     /// <param name="list">The display list.</param>
     /// <param name="output">The destination; the bytes of the file are appended to what it already holds.</param>
     /// <exception cref="ArgumentNullException"><paramref name="list"/> or <paramref name="output"/> is <see langword="null"/>.</exception>
-    /// <exception cref="NotSupportedException">
-    /// The list has a sweep gradient, a layer with a composite operator other than source-over, or link targets, which version 1.0 of the
-    /// format does not encode (see the remarks); nothing is written.
-    /// </exception>
+    /// <exception cref="NotSupportedException">The list has link targets, which the encoder does not write yet (see the remarks); nothing is written.</exception>
     /// <exception cref="InvalidOperationException">
     /// An array of the list is too large for the 32-bit counts of the format, or a resource-table entry is not of the type that its table
     /// holds (an image entry that is not an <see cref="ImageResource"/>, a glyph-run entry that is not a <see cref="GlyphRun"/>, a tag entry
@@ -89,10 +96,7 @@ public static class PsdlWriter
     /// <param name="options">The image handles to store and whether the glyph-run information is written.</param>
     /// <exception cref="ArgumentNullException"><paramref name="list"/>, <paramref name="output"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The image handle table of <paramref name="options"/> was created for another display list.</exception>
-    /// <exception cref="NotSupportedException">
-    /// The list has a sweep gradient, a layer with a composite operator other than source-over, or link targets, which version 1.0 of the
-    /// format does not encode (see the remarks); nothing is written.
-    /// </exception>
+    /// <exception cref="NotSupportedException">The list has link targets, which the encoder does not write yet (see the remarks); nothing is written.</exception>
     /// <exception cref="InvalidOperationException">
     /// An array of the list is too large for the 32-bit counts of the format, or a resource-table entry is not of the type that its table
     /// holds; nothing is written.
@@ -269,7 +273,8 @@ public static class PsdlWriter
         private const uint OutlineStride = 24;
         private const uint RunStride = 24;
         private const uint GlyphStride = 32;
-        private const uint LayerStride = 40;
+        private const uint LayerStrideMinor0 = 40;
+        private const uint LayerStrideMinor1 = 44;
         private const uint EffectStride = 56;
         private const uint MaskStride = 288;
         private const uint TagStride = 48;
@@ -328,6 +333,9 @@ public static class PsdlWriter
         private readonly uint _runTextLength;
         private readonly uint _contentCount;
         private readonly uint _contentByteCount;
+
+        // The minor version of the file: the lowest that holds the list (docs/formats/psdl.md section 11).
+        private readonly ushort _minor;
 
         internal FileLayout(DisplayList list, PsdlWriteOptions options)
         {
@@ -450,6 +458,7 @@ public static class PsdlWriter
 
             _contentCount = ToCount(contentItems, "associated content items");
             _contentByteCount = ToCount(contentBytes, "bytes of associated content");
+            _minor = UsesMinorVersion1(_paints, _layers) ? SweepAndCompositeMinorVersion : (ushort)0;
 
             // Ascending kind order; a section without records is left out, except PAGE (docs/formats/psdl.md section 10 rule 2).
             _sections.Add(new Section(PsdlSectionKind.Page, 1, PageStride));
@@ -469,7 +478,7 @@ public static class PsdlWriter
             AddIfNotEmpty(PsdlSectionKind.GlyphOutlines, (uint)_outlineIndexes.Count, OutlineStride);
             AddIfNotEmpty(PsdlSectionKind.GlyphRuns, (uint)_runs.Length, RunStride);
             AddIfNotEmpty(PsdlSectionKind.Glyphs, _glyphCount, GlyphStride);
-            AddIfNotEmpty(PsdlSectionKind.Layers, ToCount(_layers.Count, "layers"), LayerStride);
+            AddIfNotEmpty(PsdlSectionKind.Layers, ToCount(_layers.Count, "layers"), _minor == 0 ? LayerStrideMinor0 : LayerStrideMinor1);
             AddIfNotEmpty(PsdlSectionKind.Effects, _effectCount, EffectStride);
             AddIfNotEmpty(PsdlSectionKind.Masks, _maskCount, MaskStride);
             AddIfNotEmpty(PsdlSectionKind.Tags, (uint)_tags.Length, TagStride);
@@ -493,7 +502,7 @@ public static class PsdlWriter
             // Header (docs/formats/psdl.md section 2.1).
             writer.WriteBytes("PSDL"u8);
             writer.WriteU16(MajorVersion);
-            writer.WriteU16(MinorVersion);
+            writer.WriteU16(_minor);
             writer.WriteU32(0);
             writer.WriteU32((uint)_sections.Count);
 
@@ -533,11 +542,8 @@ public static class PsdlWriter
             {
                 switch (paint)
                 {
-                    case SolidPaint or LinearGradientPaint or RadialGradientPaint or RectGradientPaint or ShapeGradientPaint or PatternPaint or ImagePaint:
+                    case SolidPaint or LinearGradientPaint or RadialGradientPaint or RectGradientPaint or ShapeGradientPaint or PatternPaint or ImagePaint or SweepGradientPaint:
                         break;
-                    case SweepGradientPaint:
-                        throw new NotSupportedException(
-                            "Sweep gradients are encoded by minor version 1 of the binary format (docs/formats/psdl.md section 11, task T03.14.05); version 1.0 has no paint record for them, and this display list has one.");
                     default:
                         throw new NotSupportedException(
                             string.Create(CultureInfo.InvariantCulture, $"The binary format has no paint record for the paint type {paint.GetType().Name}."));
@@ -579,8 +585,32 @@ public static class PsdlWriter
                 RadialGradientPaint radial => radial.Stops,
                 RectGradientPaint rect => rect.Stops,
                 ShapeGradientPaint shape => shape.Stops,
+                SweepGradientPaint sweep => sweep.Stops,
                 _ => null,
             };
+        }
+
+        // Whether the list needs minor version 1 (docs/formats/psdl.md section 11): a sweep gradient, or a layer whose composite operator is not
+        // the default. Anything else is written as version 1.0, byte for byte as before minor version 1 existed.
+        private static bool UsesMinorVersion1(Paint[] paints, List<LayerParams> layers)
+        {
+            foreach (Paint paint in paints)
+            {
+                if (paint is SweepGradientPaint)
+                {
+                    return true;
+                }
+            }
+
+            foreach (LayerParams layer in layers)
+            {
+                if (layer.Composite != CompositeOperator.SourceOver)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         // The numeric value of the ImageEffectKind enumeration of docs/formats/psdl.md section 3.3; the library has no such enumeration,
@@ -634,15 +664,7 @@ public static class PsdlWriter
             {
                 if (command.Opcode == Opcode.PushLayer)
                 {
-                    LayerParams layer = command.AsPushLayer(payloads).Parameters;
-                    if (layer.Composite != CompositeOperator.SourceOver)
-                    {
-                        throw new NotSupportedException(
-                            "Composite operators other than SourceOver are encoded by minor version 1 of the binary format (docs/formats/psdl.md section 11, task T03.14.05); this display list has a layer with "
-                            + layer.Composite.ToString() + ".");
-                    }
-
-                    _layers.Add(layer);
+                    _layers.Add(command.AsPushLayer(payloads).Parameters);
                 }
                 else if (command.Opcode == Opcode.BeginElement)
                 {
@@ -1080,6 +1102,17 @@ public static class PsdlWriter
                     alignment = (byte)image.Alignment;
                     transform = image.Transform;
                     break;
+                case SweepGradientPaint sweep:
+                    // Minor version 1: g0, g1 the center; g2 the start angle; g3 the end angle, in radians as the paint holds them.
+                    geometry[0] = sweep.Center.X;
+                    geometry[1] = sweep.Center.Y;
+                    geometry[2] = sweep.StartAngle;
+                    geometry[3] = sweep.EndAngle;
+                    extend = (byte)sweep.Extend;
+                    space = (byte)sweep.Space;
+                    alpha = (byte)sweep.AlphaInterpolation;
+                    transform = sweep.Transform;
+                    break;
                 default:
                     throw new InvalidOperationException(
                         string.Create(CultureInfo.InvariantCulture, $"The binary format has no paint record for {paint.GetType().Name}."));
@@ -1296,8 +1329,9 @@ public static class PsdlWriter
             }
         }
 
-        // LAYERS: one record of 40 bytes per PushLayer command in stream order; the effect ranges tile EFFECTS and the masks are numbered
-        // in layer order (section 5.9).
+        // LAYERS: one record per PushLayer command in stream order, of 40 bytes in a file of minor version 0 and of 44 bytes, the last four
+        // being the composite operator and three reserved bytes, in a file of minor version 1; the effect ranges tile EFFECTS and the masks
+        // are numbered in layer order (section 5.9).
         private void WriteLayers(ref PsdlSectionWriter writer)
         {
             uint effectFirst = 0;
@@ -1321,6 +1355,12 @@ public static class PsdlWriter
                 else
                 {
                     writer.WriteZeros(16);
+                }
+
+                if (_minor != 0)
+                {
+                    writer.WriteU8((byte)layer.Composite);
+                    writer.WriteZeros(3);
                 }
 
                 effectFirst += effectCount;
