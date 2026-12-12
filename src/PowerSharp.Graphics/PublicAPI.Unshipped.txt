@@ -1898,3 +1898,13 @@ static PowerSharp.Graphics.Binary.ImageHandleTable.Create(PowerSharp.Graphics.Di
 static PowerSharp.Graphics.Binary.ImageHandleTable.Create(PowerSharp.Graphics.DisplayList! list, System.ReadOnlySpan<uint> handles) -> PowerSharp.Graphics.Binary.ImageHandleTable!
 static PowerSharp.Graphics.Binary.PsdlWriteOptions.Default.get -> PowerSharp.Graphics.Binary.PsdlWriteOptions!
 static PowerSharp.Graphics.Binary.PsdlWriter.Write(PowerSharp.Graphics.DisplayList! list, System.Buffers.IBufferWriter<byte>! output, PowerSharp.Graphics.Binary.PsdlWriteOptions! options) -> void
+PowerSharp.Graphics.Binary.PsdlReadOptions
+PowerSharp.Graphics.Binary.PsdlReadOptions.FontFaceResolver.get -> PowerSharp.Graphics.Debug.IFontFaceResolver?
+PowerSharp.Graphics.Binary.PsdlReadOptions.FontFaceResolver.init -> void
+PowerSharp.Graphics.Binary.PsdlReadOptions.Limits.get -> PowerSharp.Primitives.Limits.ResourceLimits?
+PowerSharp.Graphics.Binary.PsdlReadOptions.Limits.init -> void
+PowerSharp.Graphics.Binary.PsdlReadOptions.PsdlReadOptions() -> void
+PowerSharp.Graphics.Binary.PsdlReader
+static PowerSharp.Graphics.Binary.PsdlReadOptions.Default.get -> PowerSharp.Graphics.Binary.PsdlReadOptions!
+static PowerSharp.Graphics.Binary.PsdlReader.Read(System.ReadOnlySpan<byte> bytes) -> PowerSharp.Graphics.DisplayList!
+static PowerSharp.Graphics.Binary.PsdlReader.Read(System.ReadOnlySpan<byte> bytes, PowerSharp.Graphics.Binary.PsdlReadOptions! options) -> PowerSharp.Graphics.DisplayList!
