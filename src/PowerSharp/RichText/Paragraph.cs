@@ -96,6 +96,7 @@ public sealed partial class Paragraph : ModelNode
     /// <paramref name="text"/> holds a line or paragraph separator, a character that XML 1.0 does not allow or an unpaired
     /// surrogate (FR-TXT-003, FR-TXT-004); the message names the code point and its index, and nothing changes.
     /// </exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException"> The paragraph has <c>Text.MaxItemsPerParagraph</c> items, or <paramref name="text"/> is longer than <c>Text.MaxRunLength</c>; PS1111 is reported and nothing changes.</exception>
     public Run AppendRun(string text, RunProperties? properties = null)
     {
         var run = new Run(text, properties);
@@ -106,6 +107,7 @@ public sealed partial class Paragraph : ModelNode
     /// <summary>Appends a line break (<c>a:br</c>).</summary>
     /// <param name="properties">The run properties to copy, or <see langword="null"/> to declare none; the break owns a copy.</param>
     /// <returns>The new line break.</returns>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException"> The paragraph has <c>Text.MaxItemsPerParagraph</c> items; PS1111 is reported and nothing changes.</exception>
     public LineBreak AppendLineBreak(RunProperties? properties = null)
     {
         var lineBreak = new LineBreak(properties);
@@ -120,6 +122,7 @@ public sealed partial class Paragraph : ModelNode
     /// <param name="type">The field type, for example <see cref="FieldType.SlideNumber"/>.</param>
     /// <param name="properties">The run properties to copy, or <see langword="null"/> to declare none; the field owns a copy.</param>
     /// <returns>The new field.</returns>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException"> The paragraph has <c>Text.MaxItemsPerParagraph</c> items; PS1111 is reported and nothing changes.</exception>
     public TextField AppendField(FieldType type, RunProperties? properties = null)
     {
         var field = new TextField(type, properties);
@@ -136,6 +139,7 @@ public sealed partial class Paragraph : ModelNode
     /// <exception cref="ArgumentNullException"><paramref name="item"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or greater than the number of items.</exception>
     /// <exception cref="InvalidOperationException"><paramref name="item"/> already has an owner; the message names it.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException"> The paragraph has <c>Text.MaxItemsPerParagraph</c> items; PS1111 is reported and nothing changes.</exception>
     public void InsertItem(int index, InlineItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -236,6 +240,7 @@ public sealed partial class Paragraph : ModelNode
     // then gives a field that comes into a presentation its GUID.
     private void Attach(int index, InlineItem item)
     {
+        TextLimits.RequireItemRoom(this);
         TextBody.MarkLayoutDirty(this);
         _items.AttachAt(index, item);
         if (item is TextField field)

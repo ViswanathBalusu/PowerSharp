@@ -100,6 +100,10 @@ public sealed partial class TextBody : ModelNode
     /// <paramref name="text"/> holds U+000A, U+000D or U+2029, a character that XML 1.0 does not allow or an unpaired surrogate;
     /// the message names the code point and its index, and nothing changes.
     /// </exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">
+    /// The body has <c>Text.MaxParagraphsPerBody</c> paragraphs, or a run of <paramref name="text"/> is longer than <c>Text.MaxRunLength</c>, or it has more than <c>Text.MaxItemsPerParagraph</c> items;
+    /// PS1111 is reported and nothing changes.
+    /// </exception>
     /// <remarks>
     /// Spec 11 section 3.3 writes <c>AddParagraph(string? text = null)</c>; the optional parameter is split into this overload
     /// and <see cref="AddParagraph()"/> because an overload with an optional parameter must have the most parameters of its
@@ -115,6 +119,7 @@ public sealed partial class TextBody : ModelNode
     /// <returns><paramref name="paragraph"/>, now owned by this body.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="paragraph"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException"><paramref name="paragraph"/> already has an owner; the message names it.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException"> The body has <c>Text.MaxParagraphsPerBody</c> paragraphs; PS1111 is reported and nothing changes.</exception>
     public Paragraph AddParagraph(Paragraph paragraph)
     {
         return InsertParagraph(_paragraphs.Count, paragraph);
@@ -143,6 +148,10 @@ public sealed partial class TextBody : ModelNode
     /// <paramref name="text"/> holds U+000A, U+000D or U+2029 (one call inserts one paragraph), a character that XML 1.0 does not
     /// allow or an unpaired surrogate; the message names the code point and its index, and nothing changes.
     /// </exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">
+    /// The body has <c>Text.MaxParagraphsPerBody</c> paragraphs, or a run of <paramref name="text"/> is longer than <c>Text.MaxRunLength</c>, or it has more than <c>Text.MaxItemsPerParagraph</c> items;
+    /// PS1111 is reported and nothing changes.
+    /// </exception>
     public Paragraph InsertParagraph(int index, string? text = null, FormatSource formatFrom = FormatSource.Neighbor)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
@@ -151,6 +160,13 @@ public sealed partial class TextBody : ModelNode
         if (text is not null)
         {
             TextValidation.ThrowIfInvalidParagraphText(text, nameof(text));
+        }
+
+        // The limits come before the paragraph is built, so that a refused call changes nothing (FR-TXT-340).
+        TextLimits.RequireParagraphRoom(this);
+        if (text is not null)
+        {
+            TextLimits.RequireParagraphText(this, text);
         }
 
         Paragraph paragraph = formatFrom == FormatSource.Neighbor
@@ -174,12 +190,14 @@ public sealed partial class TextBody : ModelNode
     /// <exception cref="ArgumentNullException"><paramref name="paragraph"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or greater than the number of paragraphs.</exception>
     /// <exception cref="InvalidOperationException"><paramref name="paragraph"/> already has an owner; the message names it.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException"> The body has <c>Text.MaxParagraphsPerBody</c> paragraphs; PS1111 is reported and nothing changes.</exception>
     public Paragraph InsertParagraph(int index, Paragraph paragraph)
     {
         ArgumentNullException.ThrowIfNull(paragraph);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _paragraphs.Count);
         paragraph.ThrowIfCannotAttachTo(this);
+        TextLimits.RequireParagraphRoom(this);
         _isLayoutDirty = true;
         _paragraphs.AttachAt(index, paragraph);
         return paragraph;

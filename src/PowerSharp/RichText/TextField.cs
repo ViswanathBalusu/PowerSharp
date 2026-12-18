@@ -87,12 +87,14 @@ public sealed class TextField : InlineItem
     /// The value holds a line or paragraph separator, a character that XML 1.0 does not allow or an unpaired surrogate; the
     /// message names the code point and its index, and nothing changes.
     /// </exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException"> The value is longer than <c>Text.MaxRunLength</c> (1,048,576 UTF-16 units); PS1111 is reported and nothing changes.</exception>
     public string CachedText
     {
         get => _cachedText;
         set
         {
             TextValidation.ThrowIfInvalidRunText(value, nameof(value));
+            TextLimits.RequireRunLength(this, value.Length);
             ModelProperty.Set(this, ref _cachedText, value);
         }
     }

@@ -1510,7 +1510,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.25.01 — Text limits
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T11.02.07
 - Spec: FR-TXT-340, FR-TXT-342

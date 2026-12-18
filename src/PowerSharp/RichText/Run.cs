@@ -36,9 +36,11 @@ public sealed class Run : InlineItem
     /// <paramref name="text"/> holds a line or paragraph separator, a character that XML 1.0 does not allow or an unpaired
     /// surrogate; the message names the code point and its index.
     /// </exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException"> <paramref name="text"/> is longer than <c>Text.MaxRunLength</c> (1,048,576 UTF-16 units).</exception>
     public Run(string text, RunProperties? properties = null)
     {
         TextValidation.ThrowIfInvalidRunText(text, nameof(text));
+        TextLimits.RequireRunLength(null, text.Length);
         _text = text;
         Properties = Adopt(CopyOrCreate(properties));
     }
@@ -52,12 +54,14 @@ public sealed class Run : InlineItem
     /// The value holds a line or paragraph separator, a character that XML 1.0 does not allow or an unpaired surrogate; the
     /// message names the code point and its index, and nothing changes.
     /// </exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException"> The value is longer than <c>Text.MaxRunLength</c> (1,048,576 UTF-16 units); PS1111 is reported and nothing changes.</exception>
     public string Text
     {
         get => _text;
         set
         {
             TextValidation.ThrowIfInvalidRunText(value, nameof(value));
+            TextLimits.RequireRunLength(this, value.Length);
             ModelProperty.Set(this, ref _text, value);
         }
     }
