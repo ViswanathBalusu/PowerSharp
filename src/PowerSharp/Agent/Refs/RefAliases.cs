@@ -512,7 +512,8 @@ public static class RefAliases
         return builder.ToString();
     }
 
-    // Up to three names of the shapes of the page, at any depth, that are closest to the name asked for, closest first.
+    // Up to three names of the shapes of the page, at any depth, that are closest to the name asked for, closest first; names that are
+    // equally close keep paint order (NameSuggestions).
     private static string[] ClosestShapeNames(SlideBase page, ReadOnlySpan<char> name)
     {
         var closest = new NameSuggestions();
@@ -561,109 +562,6 @@ public static class RefAliases
         public bool NameEscaped;
 
         public readonly bool HasAlias => ScopeAlias || Step != StepAlias.None;
-    }
-
-    /// <summary>
-    /// Keeps the three names closest to a requested name: an edit distance on UTF-16 code units in which an insertion, a deletion or a
-    /// substitution costs 2 and a substitution that only changes the case costs 1, so that <c>title 1</c> is nearer to <c>Title 1</c>
-    /// than to <c>Title 2</c>. Ties go to the name offered first, which is paint order, and the same name is kept once. Empty names are
-    /// never suggested. Only the first 64 code units of a name take part, which bounds the work of one comparison.
-    /// </summary>
-    private sealed class NameSuggestions
-    {
-        private const int MaxResults = 3;
-        private const int MaxCompared = 64;
-
-        private readonly string?[] _names = new string?[MaxResults];
-        private readonly int[] _distances = new int[MaxResults];
-        private int _count;
-
-        public void Offer(string candidate, ReadOnlySpan<char> requested)
-        {
-            if (candidate.Length == 0)
-            {
-                return;
-            }
-
-            for (int i = 0; i < _count; i++)
-            {
-                if (string.Equals(_names[i], candidate, StringComparison.Ordinal))
-                {
-                    return;
-                }
-            }
-
-            Span<int> scratch = stackalloc int[2 * (MaxCompared + 1)];
-            int distance = Distance(requested[..Math.Min(requested.Length, MaxCompared)], candidate.AsSpan(0, Math.Min(candidate.Length, MaxCompared)), scratch);
-            if (_count == MaxResults && distance >= _distances[MaxResults - 1])
-            {
-                return;
-            }
-
-            int position = _count < MaxResults ? _count : MaxResults - 1;
-            while (position > 0 && _distances[position - 1] > distance)
-            {
-                _names[position] = _names[position - 1];
-                _distances[position] = _distances[position - 1];
-                position--;
-            }
-
-            _names[position] = candidate;
-            _distances[position] = distance;
-            if (_count < MaxResults)
-            {
-                _count++;
-            }
-        }
-
-        public string[] ToArray()
-        {
-            string[] result = new string[_count];
-            for (int i = 0; i < _count; i++)
-            {
-                result[i] = _names[i]!;
-            }
-
-            return result;
-        }
-
-        private static int Distance(ReadOnlySpan<char> a, ReadOnlySpan<char> b, Span<int> scratch)
-        {
-            Span<int> previous = scratch[..(b.Length + 1)];
-            Span<int> current = scratch.Slice(b.Length + 1, b.Length + 1);
-            for (int j = 0; j <= b.Length; j++)
-            {
-                previous[j] = 2 * j;
-            }
-
-            for (int i = 1; i <= a.Length; i++)
-            {
-                current[0] = 2 * i;
-                for (int j = 1; j <= b.Length; j++)
-                {
-                    int substitute = previous[j - 1] + Substitution(a[i - 1], b[j - 1]);
-                    int delete = previous[j] + 2;
-                    int insert = current[j - 1] + 2;
-                    current[j] = Math.Min(substitute, Math.Min(delete, insert));
-                }
-
-                Span<int> swap = previous;
-                previous = current;
-                current = swap;
-            }
-
-            return previous[b.Length];
-        }
-
-        private static int Substitution(char x, char y)
-        {
-            if (x == y)
-            {
-                return 0;
-            }
-
-            return char.ToUpperInvariant(x) == char.ToUpperInvariant(y) ? 1 : 2;
-        }
     }
 }
 

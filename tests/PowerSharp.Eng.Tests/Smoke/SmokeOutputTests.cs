@@ -103,6 +103,7 @@ public sealed class SmokeOutputTests
         Assert.StartsWith("SMOKE assemblies PASS ", host.Lines[0]);
         Assert.StartsWith("SMOKE create PASS ", host.Lines[1]);
         Assert.StartsWith("SMOKE units PASS ", host.Lines[2]);
+        Assert.StartsWith("SMOKE operations PASS ", host.Lines[3]);
     }
 
     private sealed class RecordingHost : ISmokeHost

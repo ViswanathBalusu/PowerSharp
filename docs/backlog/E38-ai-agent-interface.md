@@ -209,7 +209,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.03.02 — Registry and AOT-safe polymorphic JSON
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T38.03.01
 - Spec: FR-AIX-130, FR-AIX-131, FR-AIX-132, FR-AIX-211
@@ -276,6 +276,16 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 - Files: tests/PowerSharp.Agent.TestKit/PowerSharp.Agent.TestKit.csproj, tests/PowerSharp.Agent.TestKit/OperationTestKit.cs
 - Done when: Area test projects can assert valid apply, each validation error (code, pointer, expected, found), dry-run equality and rollback with a fluent helper, and a fake module demonstrates every case.
 - Tests: tests/PowerSharp.Agent.TestKit.Tests/OperationTestKitTests.cs.
+
+#### T38.03.09 — Agent interface namespaces
+
+- Status: todo
+- Estimate: S
+- Depends on: T38.03.02
+- Spec: FR-AIX-030
+- Files: src/PowerSharp/Agent/**, src/PowerSharp/PublicAPI.Unshipped.txt, tests/PowerSharp.Architecture.Tests/NamespaceTests.cs
+- Done when: Every type under `src/PowerSharp/Agent` lives in the namespace `docs/api/namespaces.md` assigns it (`PowerSharp.AgentInterface` for refs and shared agent types, `.Views`, `.Operations`, `.History` and so on), not `PowerSharp.Agent.*`, which rule NS5 reserves for the Agents assemblies; public API lines, tests and the smoke app follow; and an architecture test fails when a core type uses a reserved first segment (found by T38.03.01: refs, views, operations and transactions were written under `PowerSharp.Agent.*`).
+- Tests: tests/PowerSharp.Architecture.Tests/NamespaceTests.cs checks NS5 over the core assembly.
 
 ### S38.04 — Lint engine and core generic rules
 

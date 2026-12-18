@@ -6529,3 +6529,25 @@ static PowerSharp.Agent.Refs.TextRefResolver.TryResolve(PowerSharp.Presentation!
 static PowerSharp.Agent.Refs.TextRefResolver.TryResolveBody(PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out PowerSharp.RichText.TextBody? body, out PowerSharp.Agent.Refs.RefError? error) -> bool
 static PowerSharp.Agent.Refs.TextRefResolver.TryResolveItem(PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out PowerSharp.RichText.InlineItem? item, out PowerSharp.Agent.Refs.RefError? error) -> bool
 static PowerSharp.Agent.Refs.TextRefResolver.TryResolveParagraph(PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out PowerSharp.RichText.Paragraph? paragraph, out PowerSharp.Agent.Refs.RefError? error) -> bool
+PowerSharp.Agent.Operations.OperationRegistry
+PowerSharp.Agent.Operations.OperationRegistry.Count.get -> int
+PowerSharp.Agent.Operations.OperationRegistry.GetClosestNames(string! name) -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Agent.Operations.OperationRegistry.GetDescriptor(PowerSharp.Agent.Operations.DeckOperation! operation) -> PowerSharp.Agent.Operations.OperationDescriptor!
+PowerSharp.Agent.Operations.OperationRegistry.GetUnknownOperationError(string! name) -> PowerSharp.Agent.Operations.UnknownOperationError!
+PowerSharp.Agent.Operations.OperationRegistry.Modules.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Operations.IOperationModule!>!
+PowerSharp.Agent.Operations.OperationRegistry.OperationListTypeInfo.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Operations.DeckOperation!>!>!
+PowerSharp.Agent.Operations.OperationRegistry.OperationTypeInfo.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<PowerSharp.Agent.Operations.DeckOperation!>!
+PowerSharp.Agent.Operations.OperationRegistry.Operations.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Operations.OperationDescriptor!>!
+PowerSharp.Agent.Operations.OperationRegistry.SerializerOptions.get -> System.Text.Json.JsonSerializerOptions!
+PowerSharp.Agent.Operations.OperationRegistry.TryGetDescriptor(string! name, out PowerSharp.Agent.Operations.OperationDescriptor? descriptor) -> bool
+PowerSharp.Agent.Operations.OperationRegistryBuilder
+PowerSharp.Agent.Operations.OperationRegistryBuilder.Add(PowerSharp.Agent.Operations.IOperationModule! module) -> PowerSharp.Agent.Operations.OperationRegistryBuilder!
+PowerSharp.Agent.Operations.OperationRegistryBuilder.Build() -> PowerSharp.Agent.Operations.OperationRegistry!
+PowerSharp.Agent.Operations.OperationRegistryBuilder.OperationRegistryBuilder() -> void
+PowerSharp.Agent.Operations.UnknownOperationError
+PowerSharp.Agent.Operations.UnknownOperationError.Code.get -> string!
+PowerSharp.Agent.Operations.UnknownOperationError.Expected.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Agent.Operations.UnknownOperationError.Message.get -> string!
+PowerSharp.Agent.Operations.UnknownOperationError.Name.get -> string!
+const PowerSharp.Agent.Operations.UnknownOperationError.ErrorCode = "PSA3807" -> string!
+override PowerSharp.Agent.Operations.UnknownOperationError.ToString() -> string!
