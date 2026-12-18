@@ -76,15 +76,16 @@ internal sealed class GsubApplier : ILookupRecursion
         ArgumentNullException.ThrowIfNull(plan);
         GdefTable? gdef = face.Gdef;
         SetGlyphClasses(buffer, gdef);
-        if (face.Gsub is not { } gsub)
-        {
-            return;
-        }
-
-        var applier = new GsubApplier(buffer, gsub, gdef);
+        GsubApplier? applier = face.Gsub is { } gsub ? new GsubApplier(buffer, gsub, gdef) : null;
         foreach (FeatureStage stage in plan.SubstitutionStages)
         {
-            applier.ApplyStage(stage);
+            applier?.ApplyStage(stage);
+
+            // The work of a script shaper at a pause (the Indic final reordering) runs on a face without GSUB too.
+            if (plan.GetGsubPause(stage.Index) is { } pause && !buffer.LimitExceeded)
+            {
+                pause(buffer, face, plan);
+            }
         }
     }
 

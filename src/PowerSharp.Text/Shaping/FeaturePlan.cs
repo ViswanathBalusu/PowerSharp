@@ -19,6 +19,15 @@ internal enum FeatureFlags
     Global = 1,
 }
 
+/// <summary>
+/// Work a script shaper does on the buffer at a pause between two GSUB stages (<see cref="FeaturePlanBuilder.AddGsubPause(GsubPauseHandler)"/>),
+/// such as the final reordering of the Indic shaper after its basic shaping features (chapter 12 FR-LYT-173).
+/// </summary>
+/// <param name="buffer">The buffer, with the stages before the pause applied.</param>
+/// <param name="face">The face.</param>
+/// <param name="plan">The plan being applied.</param>
+internal delegate void GsubPauseHandler(ShapingBuffer buffer, FontFace face, FeaturePlan plan);
+
 /// <summary>One lookup of a stage of a <see cref="FeaturePlan"/>.</summary>
 /// <param name="LookupIndex">The index of the lookup in the lookup list of the table.</param>
 /// <param name="Mask">The glyph mask: the lookup applies to a glyph when the glyph's mask has one of these bits.</param>
@@ -44,7 +53,7 @@ internal readonly record struct LanguageSystemSelection(uint ScriptTag, uint Lan
 /// (chapter 12 sections 6.10.1 and 6.10.3, FR-LYT-144, FR-LYT-145).
 /// </summary>
 /// <remarks>
-/// A feature added between two pauses of a table belongs to the same stage of that table; <see cref="AddGsubPause"/> and
+/// A feature added between two pauses of a table belongs to the same stage of that table; <see cref="AddGsubPause()"/> and
 /// <see cref="AddGposPause"/> start the next stage. A feature added twice keeps its first stages and is global when either addition
 /// is. A disabled feature is left out, unless it is the required feature of the language system.
 /// </remarks>
@@ -52,6 +61,7 @@ internal sealed class FeaturePlanBuilder
 {
     private readonly List<RequestedFeature> _features = [];
     private readonly HashSet<uint> _disabled = [];
+    private readonly Dictionary<int, GsubPauseHandler> _gsubPauses = [];
     private int _gsubStage;
     private int _gposStage;
 
@@ -85,6 +95,15 @@ internal sealed class FeaturePlanBuilder
         _gsubStage++;
     }
 
+    /// <summary>Ends the current GSUB stage with work on the buffer, which runs after the lookups of the stage and before those of the next.</summary>
+    /// <param name="handler">The work.</param>
+    public void AddGsubPause(GsubPauseHandler handler)
+    {
+        ArgumentNullException.ThrowIfNull(handler);
+        _gsubPauses[_gsubStage] = handler;
+        _gsubStage++;
+    }
+
     /// <summary>Ends the current GPOS stage.</summary>
     public void AddGposPause()
     {
@@ -105,7 +124,7 @@ internal sealed class FeaturePlanBuilder
         int nextBit = 1;
         FeatureStage[] gsub = Resolve(face.Gsub, scriptTags, language.TagValues, _gsubStage + 1, true, masks, ref nextBit, out LanguageSystemSelection gsubSelection);
         FeatureStage[] gpos = Resolve(face.Gpos, scriptTags, language.TagValues, _gposStage + 1, false, masks, ref nextBit, out LanguageSystemSelection gposSelection);
-        return new FeaturePlan(gsubSelection, gposSelection, gsub, gpos, masks);
+        return new FeaturePlan(gsubSelection, gposSelection, gsub, gpos, masks, _gsubPauses.Count == 0 ? null : new Dictionary<int, GsubPauseHandler>(_gsubPauses));
     }
 
     private FeatureStage[] Resolve(
@@ -335,6 +354,7 @@ internal sealed class FeaturePlan
     public const uint DefaultScriptTag = 0x44464C54;
 
     private readonly Dictionary<uint, uint> _masks;
+    private readonly Dictionary<int, GsubPauseHandler>? _gsubPauses;
 
     /// <summary>Initializes a plan.</summary>
     /// <param name="gsub">The language system chosen in GSUB.</param>
@@ -342,13 +362,21 @@ internal sealed class FeaturePlan
     /// <param name="substitutionStages">The GSUB stages.</param>
     /// <param name="positioningStages">The GPOS stages.</param>
     /// <param name="masks">The masks of the non-global features found.</param>
-    internal FeaturePlan(LanguageSystemSelection gsub, LanguageSystemSelection gpos, IReadOnlyList<FeatureStage> substitutionStages, IReadOnlyList<FeatureStage> positioningStages, Dictionary<uint, uint> masks)
+    /// <param name="gsubPauses">The work at the end of GSUB stages, by stage index; <see langword="null"/> for none.</param>
+    internal FeaturePlan(
+        LanguageSystemSelection gsub,
+        LanguageSystemSelection gpos,
+        IReadOnlyList<FeatureStage> substitutionStages,
+        IReadOnlyList<FeatureStage> positioningStages,
+        Dictionary<uint, uint> masks,
+        Dictionary<int, GsubPauseHandler>? gsubPauses = null)
     {
         Gsub = gsub;
         Gpos = gpos;
         SubstitutionStages = substitutionStages;
         PositioningStages = positioningStages;
         _masks = masks;
+        _gsubPauses = gsubPauses;
     }
 
     /// <summary>Gets the language system chosen in GSUB.</summary>
@@ -369,6 +397,14 @@ internal sealed class FeaturePlan
     public uint GetMask(uint featureTag)
     {
         return _masks.TryGetValue(featureTag, out uint mask) ? mask : 0;
+    }
+
+    /// <summary>Gets the work a shaper does after a GSUB stage (<see cref="FeaturePlanBuilder.AddGsubPause(GsubPauseHandler)"/>).</summary>
+    /// <param name="stageIndex">The index of the stage.</param>
+    /// <returns>The work, or <see langword="null"/> for none.</returns>
+    public GsubPauseHandler? GetGsubPause(int stageIndex)
+    {
+        return _gsubPauses is not null && _gsubPauses.TryGetValue(stageIndex, out GsubPauseHandler? handler) ? handler : null;
     }
 
     /// <summary>

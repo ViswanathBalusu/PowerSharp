@@ -97,6 +97,9 @@ internal struct GlyphInfo
     /// <summary>For a ligature glyph, the number of components it was formed from (counting the components of ligatures it absorbed); 0 otherwise.</summary>
     public int ComponentCount;
 
+    /// <summary>The Indic shaper's data (chapter 12 FR-LYT-173): character class, reordering position and syllable; default for other scripts.</summary>
+    public IndicGlyphData Indic;
+
     /// <summary>Gets the number of components the glyph stands for: <see cref="ComponentCount"/> for a ligature glyph, 1 for any other glyph.</summary>
     public readonly int Components => Class == GlyphClass.Ligature && ComponentCount > 0 ? ComponentCount : 1;
 

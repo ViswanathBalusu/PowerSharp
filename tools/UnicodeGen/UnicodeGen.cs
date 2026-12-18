@@ -15,7 +15,8 @@
 //           multi-stage tries (TrieBuilder.cs, UnicodeTableGenerator.cs) and write them as C# sources: the full set to
 //           src/PowerSharp.Text/Unicode/Generated/, the core subset to src/PowerSharp.Primitives/Unicode/Generated/, and the
 //           expected values of the core sample to tests/PowerSharp.Primitives.Tests/Unicode/CoreUnicodeSample.g.cs, and (T12.04.02) the
-//           OpenType language system tags of eng/opentype/ to src/PowerSharp.Text/Shaping/LanguageSystemTags.g.cs. Files whose
+//           OpenType language system tags of eng/opentype/ to src/PowerSharp.Text/Shaping/LanguageSystemTags.g.cs, and (T12.08.03)
+//           the Indic shaper's character classes to src/PowerSharp.Text/Shaping/Shapers/Indic/IndicCategories.g.cs. Files whose
 //           content is unchanged are not rewritten and stale *.g.cs files of the two folders are removed. Fails when a set
 //           exceeds its NFR-LYT-011 budget.
 //           --check writes nothing and exits 1 when the committed files differ from a regeneration (CI).
@@ -42,6 +43,7 @@
 #:include TrieBuilder.cs
 #:include UnicodeTableGenerator.cs
 #:include OpenTypeTagsGen.cs
+#:include IndicCategoriesGen.cs
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -229,6 +231,7 @@ internal static class UnicodeGenTool
 
             files.Add(UnicodeTableGenerator.EmitCoreSample(data, core));
             files.Add(EmitLanguageSystemTags(root));
+            files.Add(EmitIndicCategories(data, root));
         }
         catch (InvalidDataException ex)
         {
@@ -331,6 +334,17 @@ internal static class UnicodeGenTool
         List<LanguageSystemRow> registry = OpenTypeTagsGenerator.ParseRegistry(Read(OpenTypeTagsGenerator.RegistryPath));
         Iso639Relations iso = OpenTypeTagsGenerator.ParseIso639(Read(OpenTypeTagsGenerator.Iso639Path));
         return OpenTypeTagsGenerator.Emit(OpenTypeTagsGenerator.BuildMap(registry, iso), registry);
+    }
+
+    /// <summary>
+    /// Builds the character classes of the Indic shaper (T12.08.03, FR-LYT-173) from the parsed UCD and the reordering class tables of
+    /// eng/opentype/indic-reordering.tsv; they are written and checked together with the Unicode tables.
+    /// </summary>
+    private static GeneratedFile EmitIndicCategories(UcdDataSet data, string root)
+    {
+        string path = Path.Combine(root, IndicCategoriesGenerator.ReorderingPath.Replace('/', Path.DirectorySeparatorChar));
+        string text = File.Exists(path) ? File.ReadAllText(path, Encoding.UTF8) : throw new InvalidDataException(IndicCategoriesGenerator.ReorderingPath + " does not exist");
+        return IndicCategoriesGenerator.Emit(IndicCategoriesGenerator.Build(data, IndicCategoriesGenerator.ParseReordering(text)), data.Version);
     }
 
     private static bool IsConsistent(UcdDataSet data, string root, TextWriter error)

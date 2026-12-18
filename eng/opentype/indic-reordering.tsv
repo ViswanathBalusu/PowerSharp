@@ -1,0 +1,60 @@
+# The character reordering classes of the Indic shaping engine (chapter 12 FR-LYT-173, T12.08.03), one table per script, as the
+# tables "Character reordering Classes for <script>" of the Microsoft Typography script development specifications give them:
+# https://learn.microsoft.com/en-us/typography/script-development/devanagari, .../bengali, .../gurmukhi, .../gujarati, .../oriya,
+# .../tamil, .../telugu, .../kannada and .../malayalam, retrieved 2026-12-17.
+# The row of the letter Ra gives the position of the reph of the script, the other rows the positions of matras and syllable
+# modifiers. Class names are written as the specifications' class names without spaces; three spellings of the pages are
+# normalized: "After Postscript" (Kannada) as AfterPostscript, "BeforeSubscript/" (Telugu) as BeforeSubscript and "BeforeSub"
+# (Oriya) as BeforeSubscript. The Gujarati page lists "0AC5, 0AC, 0AC8"; the truncated "0AC" is read as U+0AC7, the only
+# vowel sign between them with the same Indic_Positional_Category (Top) as its neighbours.
+# tools/UnicodeGen/IndicCategoriesGen.cs reads it. Code points are hexadecimal, single or ranges "first..last", comma-separated.
+# script	code points	class
+Deva	0930	BeforePostscript
+Deva	093F	BeforeHalf
+Deva	0945..0948	AfterSubscript
+Deva	0941..0944, 0962, 0963	AfterSubscript
+Deva	093E, 0940, 0949..094C	AfterSubscript
+Beng	09B0, 09F0	AfterSubscript
+Beng	09BF, 09C7, 09C8	BeforeHalf
+Beng	09C1..09C4, 09E2, 09E3	AfterSubscript
+Beng	09BE, 09C0, 09D7	AfterPostscript
+Beng	0981	AfterPostscript
+Guru	0A30	BeforeSubscript
+Guru	0A3F	BeforeHalf
+Guru	0A47, 0A48, 0A4B, 0A4C	AfterSubscript
+Guru	0A41, 0A42	AfterPostscript
+Guru	0A3E, 0A40	AfterPostscript
+Guru	0A01, 0A02, 0A70, 0A71	AfterPostscript
+Gujr	0AB0	BeforePostscript
+Gujr	0ABF	BeforeHalf
+Gujr	0AC5, 0AC7, 0AC8	AfterSubscript
+Gujr	0AC1..0AC4, 0AE2, 0AE3	AfterPostscript
+Gujr	0ABE, 0AC0, 0AC9, 0ACB, 0ACC	AfterPostscript
+Orya	0B30	AfterMain
+Orya	0B47	BeforeHalf
+Orya	0B3F, 0B56	AfterMain
+Orya	0B41..0B43	AfterSubscript
+Orya	0B3E, 0B40	AfterPostscript
+Orya	0B57	AfterPostscript
+Orya	0B01	BeforeSubscript
+Taml	0BB0	AfterPostscript
+Taml	0BC6..0BC8	BeforeMain
+Taml	0BC0	AfterSubscript
+Taml	0BBF	AfterPostscript
+Taml	0BC1, 0BC2	AfterPostscript
+Taml	0BBE, 0BD7	AfterPostscript
+Telu	0C30	AfterPostscript
+Telu	0C3E	BeforeSubscript
+Telu	0C3F, 0C40, 0C46, 0C47, 0C4A..0C4C, 0C55	BeforeSubscript
+Telu	0C56	BeforeSubscript
+Telu	0C41, 0C42	BeforeSubscript
+Telu	0C43, 0C44	AfterSubscript
+Knda	0CB0	AfterPostscript
+Knda	0CBF, 0CC6, 0CCC	BeforeSubscript
+Knda	0CBE	BeforeSubscript
+Knda	0CE2, 0CE3	BeforeSubscript
+Knda	0CC1, 0CC2	BeforeSubscript
+Knda	0CC3, 0CC4, 0CD5, 0CD6	AfterSubscript
+Mlym	0D30	AfterMain
+Mlym	0D46..0D48	BeforeMain
+Mlym	0D3E..0D43, 0D57	AfterPostscript
