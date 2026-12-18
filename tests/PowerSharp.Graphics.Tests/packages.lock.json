@@ -150,7 +150,8 @@
         "type": "Project",
         "dependencies": {
           "MSTest.TestFramework": "[4.5.3, )",
-          "PowerSharp.Graphics": "[0.1.0-dev, )"
+          "PowerSharp.Graphics": "[0.1.0-dev, )",
+          "PowerSharp.TestUtilities": "[0.1.0-dev, )"
         }
       },
       "powersharp.primitives": {
@@ -160,6 +161,14 @@
         "type": "Project",
         "dependencies": {
           "MSTest.TestFramework": "[4.5.3, )",
+          "PowerSharp.Primitives": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.text": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Graphics": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )"
         }
       },

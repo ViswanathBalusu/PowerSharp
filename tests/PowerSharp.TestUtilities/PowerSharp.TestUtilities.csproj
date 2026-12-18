@@ -25,6 +25,14 @@
   </ItemGroup>
 
   <!--
+    T36.28.03 (FR-TST-023): TestFonts.Provider is an IFontProvider of chapter 12, so the utilities also reference the font system
+    (PowerSharp.Text, which brings PowerSharp.Graphics). No product project references the test tree.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Text\PowerSharp.Text.csproj" />
+  </ItemGroup>
+
+  <!--
     T36.21.04 (FR-TST-323): the literal XML parts of the minimal presentation (Builders/Templates/Transitional and
     Builders/Templates/Strict) are embedded, so MinimalPptx reads them without any file access. The default resource
     name is PowerSharp.Testing.Builders.Templates.<Variant>.<file>.

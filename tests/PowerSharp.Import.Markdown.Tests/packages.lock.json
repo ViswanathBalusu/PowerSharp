@@ -150,9 +150,18 @@
         "type": "Project",
         "dependencies": {
           "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Graphics": "[0.1.0-dev, )",
           "PowerSharp.Import.Markdown": "[0.1.0-dev, )",
           "PowerSharp.Packaging": "[0.1.0-dev, )",
-          "PowerSharp.Primitives": "[0.1.0-dev, )"
+          "PowerSharp.Primitives": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.graphics": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Primitives": "[0.1.0-dev, )",
+          "System.IO.Hashing": "[11.0.1, )"
         }
       },
       "powersharp.import.markdown": {
@@ -174,6 +183,14 @@
         "type": "Project",
         "dependencies": {
           "MSTest.TestFramework": "[4.5.3, )",
+          "PowerSharp.Primitives": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.text": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Graphics": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )"
         }
       },
@@ -185,6 +202,12 @@
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16"
         }
+      },
+      "System.IO.Hashing": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "ES2UAKbqf2VlwjGDGDj3kosrDEJ9BtEQ45MBmNKZ72wXgGsyyuv+FDORkunOYfWgf14PVbSFzLwaOeBgyXZwTg=="
       }
     }
   }
