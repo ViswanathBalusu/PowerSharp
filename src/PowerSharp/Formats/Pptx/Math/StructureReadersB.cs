@@ -200,6 +200,7 @@ internal static class StructureReadersB
         var matrix = new MathMatrix(1, DefaultColumnCount);
         List<(int Count, string? Alignment)>? columns = null;
         var cellsPerRow = new List<int>();
+        var kept = new List<GridKept>();
         StructureReadSupport.ReadChildren(state, matrix, "mPr", current => ReadMatrixProperty(current, matrix, ref columns), current =>
         {
             if (!string.Equals(current.Reader.LocalName, "mr", StringComparison.Ordinal))
@@ -217,9 +218,9 @@ internal static class StructureReadersB
                 matrix.InsertRow(matrix.RowCount);
             }
 
-            cellsPerRow.Add(ReadMatrixRow(current, matrix, cellsPerRow.Count));
+            cellsPerRow.Add(ReadMatrixRow(current, matrix, cellsPerRow.Count, kept));
             return true;
-        });
+        }, kept);
 
         if (state.Exceeded)
         {
@@ -241,6 +242,8 @@ internal static class StructureReadersB
             ApplyColumns(state, matrix, columns);
         }
 
+        // The grid is final: the content that the matrix does not model is anchored to its cells.
+        MathPreservation.PlaceGridContent(matrix, kept);
         return matrix;
     }
 
@@ -284,7 +287,7 @@ internal static class StructureReadersB
 
                 return true;
             case "mcs":
-                columns = ReadColumns(state);
+                columns = ReadColumns(state, matrix);
                 return true;
             default:
                 return false;
@@ -292,13 +295,14 @@ internal static class StructureReadersB
     }
 
     // m:mcs (CT_MCS): m:mc+ of m:mcPr (m:count, m:mcJc). Each entry is a count of columns, 1 when absent, and the alignment token, null when absent.
-    private static List<(int Count, string? Alignment)> ReadColumns(MathReadState state)
+    private static List<(int Count, string? Alignment)> ReadColumns(MathReadState state, MathMatrix matrix)
     {
         var columns = new List<(int Count, string? Alignment)>();
         MathReader.ReadChildren(state, current =>
         {
             if (!MathReader.IsMathElement(current.Reader, "mc"))
             {
+                _ = MathPreservation.KeepChild(current, matrix, PreservedAnchor.PartLevel);
                 return;
             }
 
@@ -307,11 +311,18 @@ internal static class StructureReadersB
             bool hasProperties = false;
             MathReader.ReadChildren(current, child =>
             {
-                if (!MathReader.IsMathElement(child.Reader, "mcPr") || !child.Claim(ref hasProperties))
+                if (!MathReader.IsMathElement(child.Reader, "mcPr"))
+                {
+                    _ = MathPreservation.KeepChild(child, matrix, PreservedAnchor.PartLevel);
+                    return;
+                }
+
+                if (!child.Claim(ref hasProperties))
                 {
                     return;
                 }
 
+                MathPreservation.ReportUnknownAttributes(child, allowValue: false);
                 MathValueReader.ReadPropertyChildren(child, property =>
                 {
                     switch (property.Reader.LocalName)
@@ -329,7 +340,7 @@ internal static class StructureReadersB
                         default:
                             return false;
                     }
-                });
+                }, matrix);
             });
 
             columns.Add((count, alignment));
@@ -339,14 +350,19 @@ internal static class StructureReadersB
     }
 
     // Reads the cells of the m:mr that the reader is on into a row of the grid, adding columns as needed. Returns the number of m:e of the row.
-    private static int ReadMatrixRow(MathReadState state, MathMatrix matrix, int row)
+    private static int ReadMatrixRow(MathReadState state, MathMatrix matrix, int row, List<GridKept> kept)
     {
         int cells = 0;
         MathReader.ReadChildren(state, current =>
         {
-            // CT_MR holds only m:e; anything else is left to the preservation of T19.02.05.
+            // CT_MR holds only m:e; anything else is kept with the number of cells in front of it (SR-MTH-011).
             if (!MathReader.IsMathElement(current.Reader, "e"))
             {
+                if (MathPreservation.ReadUnknownChild(current) is { } payload)
+                {
+                    kept.Add(new GridKept(payload, row, cells));
+                }
+
                 return;
             }
 

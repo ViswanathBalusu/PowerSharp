@@ -65,8 +65,12 @@ internal enum MathReadOutcome
 /// <b>Arguments.</b> <see cref="ReadArgument"/> reads <c>m:e</c>, <c>m:num</c>, <c>m:den</c>, <c>m:fName</c>, <c>m:lim</c>, <c>m:sub</c>, <c>m:sup</c> and <c>m:deg</c>
 /// (<c>CT_OMathArg</c>, SR-MTH-037): <c>m:argPr/m:argSz@m:val</c> into <see cref="MathArgument.ArgumentSize"/>, clamped into -2 to 2 with PS1907; the nodes in document
 /// order; and <c>m:ctrlPr</c> into <see cref="MathArgument.ControlProperties"/> (<see cref="ReadControlProperties"/>). A second <c>m:argPr</c>, <c>m:argSz</c> or
-/// <c>m:ctrlPr</c> is dropped with PS1907. Unknown elements and attributes of the property elements are left to T19.02.05; they are in the element that the item keeps
-/// for the writer.
+/// <c>m:ctrlPr</c> is dropped with PS1907. A <c>m:argSz</c> outside -2 to 2 is clamped and keeps its token for an unedited write (SR-MTH-056).
+/// </para>
+/// <para>
+/// <b>Unknown content (SR-MTH-011, FR-MTH-012).</b> <see cref="MathPreservation"/> keeps the elements and attributes that the readers do not read on the node of their
+/// element, with PS1901, at the anchor that describes where they were; the attributes and elements of namespaces that markup compatibility ignores are not in the view that the
+/// readers see, and are only in the element that the item keeps for the writer.
 /// </para>
 /// <para>
 /// <b>Control properties.</b> <see cref="ReadControlProperties"/> reads the <c>a:rPr</c> of <c>m:ctrlPr</c> through the run property reader of chapter 11; a second one
@@ -241,6 +245,7 @@ internal static class MathReader
         ArgumentNullException.ThrowIfNull(target);
         bool hasProperties = false;
         bool hasControlProperties = false;
+        _ = MathPreservation.KeepAttributes(state, target);
         ReadChildren(state, current =>
         {
             PptxPartReader reader = current.Reader;
@@ -278,6 +283,7 @@ internal static class MathReader
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(target);
         bool hasRunProperties = false;
+        MathPreservation.ReportUnknownAttributes(state, allowValue: false);
         ReadChildren(state, current =>
         {
             PptxPartReader reader = current.Reader;
@@ -291,6 +297,11 @@ internal static class MathReader
             else if (MathRunReader.IsWordprocessingMl(reader.NamespaceURI) && reader.LocalName is "rPr" or "ins" or "del")
             {
                 target.Preserved.Add(current.ReadPayload().WithAnchor(PreservedAnchor.PartLevel));
+            }
+            else
+            {
+                // Any other child (SR-MTH-011): kept at the same place, after the content that it follows.
+                _ = MathPreservation.KeepChild(current, target, PreservedAnchor.PartLevel);
             }
         });
     }
@@ -432,6 +443,7 @@ internal static class MathReader
         var zones = new List<MathZone>();
         List<(int Position, PreservedPayload Payload)>? kept = null;
         bool hasProperties = false;
+        _ = MathPreservation.KeepAttributes(state, paragraph);
         ReadChildren(state, current =>
         {
             PptxPartReader reader = current.Reader;
@@ -446,10 +458,9 @@ internal static class MathReader
             {
                 zones.Add(ReadZone(current));
             }
-            else if (current.TryCountNode())
+            else if (MathPreservation.ReadUnknownChild(current) is { } payload)
             {
-                current.ReportUnknown();
-                (kept ??= []).Add((zones.Count, current.ReadPayload()));
+                (kept ??= []).Add((zones.Count, payload));
             }
         });
 
@@ -484,13 +495,22 @@ internal static class MathReader
     private static void ReadParagraphProperties(MathReadState state, MathParagraph paragraph)
     {
         bool hasJustification = false;
+        MathPreservation.ReportUnknownAttributes(state, allowValue: false);
         ReadChildren(state, current =>
         {
             PptxPartReader reader = current.Reader;
-            if (!IsMathElement(reader, JustificationName) || !current.Claim(ref hasJustification))
+            if (!IsMathElement(reader, JustificationName))
+            {
+                _ = MathPreservation.KeepChild(current, paragraph, PreservedAnchor.PartLevel);
+                return;
+            }
+
+            if (!current.Claim(ref hasJustification))
             {
                 return;
             }
+
+            MathPreservation.ReportUnknownAttributes(current, allowValue: true);
 
             string? token = reader.GetAttribute(ValueName, MathNamespace);
             if (token is null || token.Length == 0 || TextValueChecks.FindInvalidXmlCharacter(token) >= 0)
@@ -512,6 +532,7 @@ internal static class MathReader
     private static MathZone ReadZone(MathReadState state)
     {
         var zone = new MathZone();
+        _ = MathPreservation.KeepAttributes(state, zone);
         ReadChildren(state, current =>
         {
             if (ReadNode(current) is { } node)
@@ -527,14 +548,22 @@ internal static class MathReader
     private static void ReadArgumentProperties(MathReadState state, MathArgument target)
     {
         bool hasSize = false;
+        MathPreservation.ReportUnknownAttributes(state, allowValue: false);
         ReadChildren(state, current =>
         {
             PptxPartReader reader = current.Reader;
-            if (!IsMathElement(reader, ArgumentSizeName) || !current.Claim(ref hasSize))
+            if (!IsMathElement(reader, ArgumentSizeName))
+            {
+                _ = MathPreservation.KeepChild(current, target, PreservedAnchor.PartLevel);
+                return;
+            }
+
+            if (!current.Claim(ref hasSize))
             {
                 return;
             }
 
+            MathPreservation.ReportUnknownAttributes(current, allowValue: true);
             string? text = reader.GetAttribute(ValueName, MathNamespace);
             if (text is null)
             {
@@ -547,10 +576,11 @@ internal static class MathReader
             switch (result.Status)
             {
                 case ValueParseStatus.Ok:
-                    target.ArgumentSize = (int)result.Value;
+                    target.SetArgumentSizeFromFile((int)result.Value, originalToken: null);
                     break;
                 case ValueParseStatus.Clamped:
-                    target.ArgumentSize = (int)result.Value;
+                    // The token as the file held it stays for an unedited write (SR-MTH-056).
+                    target.SetArgumentSizeFromFile((int)result.Value, text);
                     current.ReportRepaired(ValueName, isAttribute: true);
                     break;
                 default:
@@ -779,11 +809,19 @@ internal sealed class MathReadState
     /// <returns>The payload, which the caller places.</returns>
     public PreservedPayload ReadPayload()
     {
-        PptxPartReader reader = Reader;
-        string namespaceUri = reader.NamespaceURI;
-        string localName = reader.LocalName;
-        string prefix = reader.Prefix;
-        string raw = reader.ReadRawElement(out _);
-        return PreservedPayload.CreateXml(PreservedFormat.Ooxml, PreservedKind.Element, PreservedAnchor.BeforeChild(0), namespaceUri, localName, raw, prefix);
+        return MathPreservation.ReadElement(this);
     }
+
+    /// <summary>Reports PS1901 for the attribute that the reader is on, which no reader reads: once for a part and an attribute name.</summary>
+    public void ReportUnknownAttribute()
+    {
+        Context.Scope.Diagnostics.Report(
+            DiagnosticDescriptors.UnknownOMMLElementOrAttributePreserved,
+            Reader.CurrentLocation(Reader.LocalName),
+            default,
+            string.Concat("@{", Reader.NamespaceURI, "}", Reader.LocalName));
+    }
+
+    /// <summary>Gets or sets what <see cref="MathPreservation"/> keeps for the read: its adapter, created the first time something is preserved.</summary>
+    internal MathPreservation.PreservationSink? Preservation { get; set; }
 }

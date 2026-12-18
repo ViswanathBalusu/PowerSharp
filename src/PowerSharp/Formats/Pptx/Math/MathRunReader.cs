@@ -37,7 +37,10 @@ namespace PowerSharp.Formats.Pptx.Omml;
 /// <c>m:rPr</c> (0), the DrawingML properties (1) and the text (2), in the order that writers write them (SR-MTH-050).
 /// </para>
 /// <para>
-/// Other children are left to the preservation of T19.02.05; they stay in the element that the item keeps for the writer.
+/// <b>Unknown content (SR-MTH-011).</b> Any other child, in the math namespace or another, is kept verbatim on the run with PS1901 at <see cref="PreservedAnchor.BeforeChild"/> of
+/// the position behind the last known child in front of it (0 before <c>m:rPr</c>, 1 after it, 2 after the DrawingML properties) and at <see cref="PreservedAnchor.AfterChild"/>(2)
+/// behind the text; the attributes of the run are kept at <see cref="PreservedAnchor.Attributes"/>, and those of <c>m:rPr</c> on its properties. Unknown children of <c>m:rPr</c>
+/// sit on <see cref="MathRun.Properties"/> at <c>BeforeChild</c> of the number of properties in front of them (<see cref="MathPreservation"/>).
 /// </para>
 /// </remarks>
 internal static class MathRunReader
@@ -68,6 +71,10 @@ internal static class MathRunReader
         bool hasMathProperties = false;
         bool hasDrawingProperties = false;
         bool hasWordProperties = false;
+
+        // The position among the known children (m:rPr, the DrawingML properties, the text) behind the last one that was read: where an unknown element is kept.
+        int gap = 0;
+        _ = MathPreservation.KeepAttributes(state, run);
         MathReader.ReadChildren(state, current =>
         {
             PptxPartReader reader = current.Reader;
@@ -77,11 +84,14 @@ internal static class MathRunReader
                 {
                     ReadProperties(current, run.Properties);
                 }
+
+                gap = Math.Max(gap, DrawingPropertiesChild);
             }
             else if (MathReader.IsMathElement(reader, "t"))
             {
                 AppendText(current, ref text);
                 hasText = true;
+                gap = TextChild;
             }
             else if (TextReadSupport.IsDrawingMl(reader, "rPr"))
             {
@@ -89,6 +99,8 @@ internal static class MathRunReader
                 {
                     _ = RunPropertiesReader.Read(current.Context, reader, run.GetOrCreateDrawingProperties(), current.Host);
                 }
+
+                gap = Math.Max(gap, TextChild);
             }
             else if (IsWordprocessingMl(reader.NamespaceURI))
             {
@@ -100,6 +112,7 @@ internal static class MathRunReader
                             run.Preserved.Add(current.ReadPayload().WithAnchor(PreservedAnchor.BeforeChild(DrawingPropertiesChild)));
                         }
 
+                        gap = Math.Max(gap, TextChild);
                         break;
                     case "t":
                         AppendText(current, ref text);
@@ -110,6 +123,11 @@ internal static class MathRunReader
                         run.Preserved.Add(current.ReadPayload().WithAnchor(anchor));
                         break;
                 }
+            }
+            else
+            {
+                // Any other child (SR-MTH-011), in the namespace of math or another: behind the last known child in front of it.
+                _ = MathPreservation.KeepChild(current, run, hasText ? PreservedAnchor.AfterChild(TextChild) : PreservedAnchor.BeforeChild(gap));
             }
         });
 
@@ -129,6 +147,7 @@ internal static class MathRunReader
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(target);
+        _ = MathPreservation.KeepAttributes(state, target);
         MathValueReader.ReadPropertyChildren(state, current =>
         {
             switch (current.Reader.LocalName)
@@ -154,7 +173,7 @@ internal static class MathRunReader
                 default:
                     return false;
             }
-        });
+        }, target, positional: true);
     }
 
     /// <summary>Tells whether a namespace is WordprocessingML, Transitional or Strict.</summary>
@@ -266,17 +285,21 @@ internal static class MathValueReader
 
     /// <summary>
     /// Calls <paramref name="handler"/> on each child of the property element that the reader is on that is in the math namespace, once for each local name: a second
-    /// child of one name is dropped with PS1907. The handler returns <see langword="false"/> for a name it does not know, which is left to the preservation of
-    /// T19.02.05; so is a child of another namespace.
+    /// child of one name is dropped with PS1907. The handler returns <see langword="false"/> for a name it does not know; that child, and a child of another namespace, is kept
+    /// verbatim on <paramref name="owner"/> with PS1901 (SR-MTH-011): at <c>BeforeChild</c> of the number of children handled in front of it when <paramref name="positional"/>
+    /// (the owner is the element that the properties stand for), otherwise at <see cref="PreservedAnchor.PartLevel"/> (see <see cref="MathPreservation"/>).
     /// </summary>
     /// <param name="state">The state of the read, whose reader is on the property element.</param>
     /// <param name="handler">Reads the child that the reader is on.</param>
+    /// <param name="owner">The node that keeps the unknown children.</param>
+    /// <param name="positional"><see langword="true"/> when the anchor of an unknown child is the number of properties in front of it.</param>
     /// <remarks>On return the reader is on the end tag of the element, or on its start tag when it is empty.</remarks>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    internal static void ReadPropertyChildren(MathReadState state, Func<MathReadState, bool> handler)
+    internal static void ReadPropertyChildren(MathReadState state, Func<MathReadState, bool> handler, ModelNode owner, bool positional = false)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(handler);
+        ArgumentNullException.ThrowIfNull(owner);
         string[]? seen = null;
         int count = 0;
         MathReader.ReadChildren(state, current =>
@@ -284,6 +307,7 @@ internal static class MathValueReader
             PptxPartReader reader = current.Reader;
             if (!MathReader.IsMathNamespace(reader.NamespaceURI))
             {
+                _ = MathPreservation.KeepChild(current, owner, KeptAnchor(positional, count));
                 return;
             }
 
@@ -294,8 +318,10 @@ internal static class MathValueReader
                 return;
             }
 
+            MathPreservation.ReportUnknownAttributes(current, allowValue: true);
             if (!handler(current))
             {
+                _ = MathPreservation.KeepChild(current, owner, KeptAnchor(positional, count));
                 return;
             }
 
@@ -307,6 +333,12 @@ internal static class MathValueReader
 
             seen[count++] = name;
         });
+    }
+
+    // Where an unknown child of a property element is kept (SR-MTH-011): in front of the property that follows it when the owner is the property element itself, otherwise at part level.
+    private static PreservedAnchor KeptAnchor(bool positional, int propertiesBefore)
+    {
+        return positional ? PreservedAnchor.BeforeChild(propertiesBefore) : PreservedAnchor.PartLevel;
     }
 
     /// <summary>
@@ -449,11 +481,20 @@ internal static class MathValueReader
             return new MathBreak(null);
         }
 
-        return TryReadInteger(state, "alnAt", MathBreak.MinimumAlignAt, MathBreak.MaximumAlignAt, out int alignAt) ? new MathBreak(alignAt) : new MathBreak(null);
+        // A value outside the range is clamped; the token as the file held it stays with the break for an unedited write (SR-MTH-056).
+        return TryReadInteger(state, "alnAt", MathBreak.MinimumAlignAt, MathBreak.MaximumAlignAt, out int alignAt, out string? original)
+            ? new MathBreak(alignAt) { OriginalAlignAtToken = original }
+            : new MathBreak(null);
     }
 
     private static bool TryReadInteger(MathReadState state, string attribute, int minimum, int maximum, out int value)
     {
+        return TryReadInteger(state, attribute, minimum, maximum, out value, out _);
+    }
+
+    private static bool TryReadInteger(MathReadState state, string attribute, int minimum, int maximum, out int value, out string? clampedToken)
+    {
+        clampedToken = null;
         ArgumentNullException.ThrowIfNull(state);
         string? text = state.Reader.GetAttribute(attribute, MathReader.MathNamespace);
         if (text is null)
@@ -471,6 +512,7 @@ internal static class MathValueReader
                 return true;
             case ValueParseStatus.Clamped:
                 value = (int)result.Value;
+                clampedToken = text;
                 state.ReportRepaired(attribute, isAttribute: true);
                 return true;
             default:

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using PowerSharp.Equations;
 
 namespace PowerSharp.Formats.Pptx.Omml;
@@ -401,8 +402,12 @@ internal static class StructureReadSupport
     /// <param name="propertiesName">The local name of the property element.</param>
     /// <param name="properties">Reads a child of the property element other than <c>m:ctrlPr</c>, or <see langword="null"/>.</param>
     /// <param name="argument">Reads the child of the math namespace that the reader is on when it is an argument of the structure, and then returns <see langword="true"/>.</param>
+    /// <param name="grid">
+    /// Receives the other children instead of the structure, with the number of arguments in front of them, for a matrix, whose anchors count its cells, which are only known once
+    /// the grid is final (<see cref="MathPreservation.PlaceGridContent"/>); <see langword="null"/> for the other structures.
+    /// </param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    internal static void ReadChildren(MathReadState state, MathNode node, string propertiesName, Func<MathReadState, bool>? properties, Func<MathReadState, bool> argument)
+    internal static void ReadChildren(MathReadState state, MathNode node, string propertiesName, Func<MathReadState, bool>? properties, Func<MathReadState, bool> argument, List<GridKept>? grid = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(node);
@@ -410,6 +415,7 @@ internal static class StructureReadSupport
         ArgumentNullException.ThrowIfNull(argument);
         bool hasProperties = false;
         int arguments = 0;
+        _ = MathPreservation.KeepAttributes(state, node);
         MathReader.ReadChildren(state, current =>
         {
             PptxPartReader reader = current.Reader;
@@ -424,10 +430,16 @@ internal static class StructureReadSupport
             {
                 arguments++;
             }
-            else if (current.TryCountNode())
+            else if (MathPreservation.ReadUnknownChild(current) is { } payload)
             {
-                current.ReportUnknown();
-                node.Preserved.Add(current.ReadPayload().WithAnchor(PreservedAnchor.BeforeChild(arguments)));
+                if (grid is null)
+                {
+                    node.Preserved.Add(payload.WithAnchor(PreservedAnchor.BeforeChild(arguments)));
+                }
+                else
+                {
+                    grid.Add(new GridKept(payload, arguments, -1));
+                }
             }
         });
     }
@@ -438,6 +450,7 @@ internal static class StructureReadSupport
     /// <param name="properties">Reads a child other than <c>m:ctrlPr</c>, or <see langword="null"/>.</param>
     private static void ReadProperties(MathReadState state, MathNode node, Func<MathReadState, bool>? properties)
     {
+        MathPreservation.ReportUnknownAttributes(state, allowValue: false);
         MathValueReader.ReadPropertyChildren(state, current =>
         {
             if (string.Equals(current.Reader.LocalName, MathValueReader.ControlPropertiesName, StringComparison.Ordinal))
@@ -447,7 +460,7 @@ internal static class StructureReadSupport
             }
 
             return properties is not null && properties(current);
-        });
+        }, node);
     }
 
     // Reports PS1907 for an argument that the structure element lacks: it keeps the empty argument it was created with (SR-MTH-038).

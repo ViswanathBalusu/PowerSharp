@@ -30,6 +30,7 @@ public sealed class MathArgument : ModelNode
 
     private readonly MathNodeList _nodes;
     private int? _argumentSize;
+    private string? _argumentSizeToken;
     private RunProperties? _controlProperties;
 
     /// <summary>Initializes a detached, empty argument that declares no size. Structures create their arguments with it.</summary>
@@ -59,6 +60,18 @@ public sealed class MathArgument : ModelNode
                     "The size of a math argument (m:argSz) is " + MinimumArgumentSize + " to " + MaximumArgumentSize + ".");
             }
 
+            if (EqualityComparer<int?>.Default.Equals(_argumentSize, value))
+            {
+                return;
+            }
+
+            // An edit: the token that a file held for a value outside the range no longer stands for the size (SR-MTH-056).
+            if (_argumentSizeToken is not null)
+            {
+                ModelProperty.WillSet(this, ref _argumentSizeToken);
+                _argumentSizeToken = null;
+            }
+
             _ = ModelProperty.Set(this, ref _argumentSize, value);
         }
     }
@@ -85,6 +98,12 @@ public sealed class MathArgument : ModelNode
             return Interlocked.CompareExchange(ref _controlProperties, created, null) ?? created;
         }
     }
+
+    /// <summary>
+    /// Gets the <c>m:val</c> of <c>m:argSz</c> as the file held it when that value was outside -2 to 2 and was clamped into <see cref="ArgumentSize"/> (SR-MTH-056), or
+    /// <see langword="null"/>. For writers, which write it back while the size is unedited; setting <see cref="ArgumentSize"/> to another value drops it.
+    /// </summary>
+    internal string? ArgumentSizeToken => _argumentSizeToken;
 
     /// <summary>Gets the control properties if they were created, without creating them; for writers, which write <c>m:ctrlPr</c> only for an argument that has them.</summary>
     internal RunProperties? ControlPropertiesOrNull => Volatile.Read(ref _controlProperties);
@@ -158,6 +177,7 @@ public sealed class MathArgument : ModelNode
         }
 
         _argumentSize = source._argumentSize;
+        _argumentSizeToken = source._argumentSizeToken;
         if (Volatile.Read(ref source._controlProperties) is { } sourceProperties)
         {
             _controlProperties = Adopt(sourceProperties.Clone());
@@ -165,6 +185,23 @@ public sealed class MathArgument : ModelNode
 
         _nodes.AppendClonesOf(source._nodes);
         MathCloning.CopyPreserved(source, this);
+    }
+
+    /// <summary>
+    /// Sets <see cref="ArgumentSize"/> to the value that a file declares, keeping the token of a value that was outside the range and clamped (SR-MTH-056). For readers, on an
+    /// argument that is outside any presentation.
+    /// </summary>
+    /// <param name="size">The size, from -2 to 2.</param>
+    /// <param name="originalToken">The <c>m:val</c> as the file held it when <paramref name="size"/> is its clamped value, otherwise <see langword="null"/>.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="size"/> is outside -2 to 2.</exception>
+    internal void SetArgumentSizeFromFile(int size, string? originalToken)
+    {
+        ArgumentSize = size;
+        if (!string.Equals(_argumentSizeToken, originalToken, StringComparison.Ordinal))
+        {
+            ModelProperty.WillSet(this, ref _argumentSizeToken);
+            _argumentSizeToken = originalToken;
+        }
     }
 
     /// <summary>Marks the text body that holds the argument layout-dirty before a change is recorded (FR-MTH-010).</summary>
