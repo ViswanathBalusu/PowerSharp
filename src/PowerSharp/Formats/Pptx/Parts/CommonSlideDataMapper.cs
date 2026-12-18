@@ -47,6 +47,20 @@ internal sealed class PageSchema
         [PptxNames.CSld, PptxNames.ClrMapOvr, PptxNames.ExtLst],
         ["showMasterSp", "showMasterPhAnim"]);
 
+    /// <summary>Gets the schema of <c>p:sldLayout</c>: children of SR-PPTX-031, attributes of SR-DOM-021 in the order of <c>CT_SlideLayout</c>.</summary>
+    public static PageSchema Layout { get; } = new(
+        PptxNames.SldLayout,
+        PartKind.SlideLayout,
+        [PptxNames.CSld, PptxNames.ClrMapOvr, PptxNames.Transition, PptxNames.Timing, PptxNames.Hf, PptxNames.ExtLst],
+        ["showMasterSp", "showMasterPhAnim", "matchingName", "type", "preserve", "userDrawn"]);
+
+    /// <summary>Gets the schema of <c>p:sldMaster</c>: children of SR-PPTX-032, attributes of SR-DOM-022.</summary>
+    public static PageSchema Master { get; } = new(
+        PptxNames.SldMaster,
+        PartKind.SlideMaster,
+        [PptxNames.CSld, PptxNames.ClrMap, SlideMasterPartMapper.LayoutIdList, PptxNames.Transition, PptxNames.Timing, PptxNames.Hf, PptxNames.TxStyles, PptxNames.ExtLst],
+        ["preserve"]);
+
     /// <summary>Gets the local name of the root element, in the PresentationML namespace.</summary>
     public string RootLocalName { get; }
 
@@ -183,6 +197,21 @@ internal sealed class PagePartLayout
         return false;
     }
 }
+
+/// <summary>
+/// Reads a child of the root of a page part that the mapper of the page kind maps itself, such as the <c>p:sldLayoutIdLst</c> of a master, rather than handing it off
+/// or preserving it.
+/// </summary>
+/// <param name="reader">The reader, on the start tag of the child; the caller skips whatever the delegate leaves unread.</param>
+/// <param name="localName">The local name of the child, in the PresentationML namespace; it is one of <see cref="PageSchema.RootChildren"/>.</param>
+/// <returns><see langword="true"/> when the delegate read the child; <see langword="false"/> to preserve it.</returns>
+internal delegate bool PageRootChildReader(PptxPartReader reader, string localName);
+
+/// <summary>Writes a child of the root of a page part that the mapper of the page kind maps itself (see <see cref="PageRootChildReader"/>).</summary>
+/// <param name="writer">The writer, in the content of the root, after the payloads of the gap in front of the child.</param>
+/// <param name="localName">The local name of the child, one of <see cref="PageSchema.RootChildren"/> other than <c>p:cSld</c> and <c>p:extLst</c>.</param>
+/// <returns><see langword="true"/> when the delegate maps the child (it may have written nothing); <see langword="false"/> to hand it off.</returns>
+internal delegate bool PageRootChildWriter(PptxXmlWriter writer, string localName);
 
 /// <summary>What the read of a page part uses besides the part itself; every member is optional.</summary>
 internal sealed record PageReadOptions
@@ -417,7 +446,9 @@ internal sealed class PreservedShapeTreeWriter : PageShapeTreeWriter
 /// <summary>
 /// Reads and writes the part of a page whose root holds <c>p:cSld</c> (spec 21 section 5.3, FR-PPTX-132, FR-PPTX-135, SR-PPTX-030, SR-PPTX-033, SR-PPTX-034; spec 07
 /// SR-DOM-024, SR-DOM-025): the root, with the attributes that the mapper of the page kind reads and writes, <c>p:cSld</c> with its name and creation ID, and the
-/// hand-offs of the children of both to their owner chapters. <see cref="SlidePartMapper"/> and <see cref="NotesSlidePartMapper"/> are built on it.
+/// hand-offs of the children of both to their owner chapters. <see cref="SlidePartMapper"/>, <see cref="NotesSlidePartMapper"/>, <see cref="SlideLayoutPartMapper"/>
+/// and <see cref="SlideMasterPartMapper"/> are built on it; a mapper maps children of the root that are its own (the <c>p:sldLayoutIdLst</c> of a master) through
+/// <see cref="PageRootChildReader"/> and <see cref="PageRootChildWriter"/>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -521,8 +552,12 @@ internal static class CommonSlideDataMapper
     /// <param name="schema">The schema of the root.</param>
     /// <param name="readRootAttributes">Reads the attributes of <see cref="PageSchema.RootAttributeNames"/> into the page; the reader is on the root.</param>
     /// <param name="options">The options, or <see langword="null"/> for <see cref="PageReadOptions.Default"/>.</param>
+    /// <param name="readRootChild">
+    /// Reads the children of the root that the mapper of the page kind maps itself and that the hand-off table has no handler for, or <see langword="null"/> for
+    /// none: a child it reads counts as the last child of the schema read so far, one it declines is preserved.
+    /// </param>
     /// <returns>What the save of the part needs besides the model.</returns>
-    /// <exception cref="ArgumentNullException">An argument other than <paramref name="options"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException">An argument other than <paramref name="options"/> and <paramref name="readRootChild"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The root element of the part is not the root of <paramref name="schema"/>; the loader checks it first (PS2108).</exception>
     /// <exception cref="CorruptDocumentException">A repair under <see cref="RepairPolicy.Strict"/>.</exception>
     /// <exception cref="ResourceLimitExceededException">A limit of the operation was exceeded.</exception>
@@ -533,14 +568,15 @@ internal static class CommonSlideDataMapper
         SlideBase page,
         PageSchema schema,
         Action<PptxValueReader> readRootAttributes,
-        PageReadOptions? options)
+        PageReadOptions? options,
+        PageRootChildReader? readRootChild = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(schema);
         ArgumentNullException.ThrowIfNull(readRootAttributes);
-        var reading = new PageReading(context, reader, page, schema, options ?? PageReadOptions.Default);
+        var reading = new PageReading(context, reader, page, schema, options ?? PageReadOptions.Default, readRootChild);
         return reading.Run(readRootAttributes)
             ?? throw new ArgumentException("The reader must be on the p:" + schema.RootLocalName + " root of the part.", nameof(reader));
     }
@@ -553,7 +589,8 @@ internal static class CommonSlideDataMapper
     /// <param name="scope">The operation of the save.</param>
     /// <param name="partName">The name of the part, which diagnostics name.</param>
     /// <param name="options">The options, or <see langword="null"/> for <see cref="PageWriteOptions.Default"/>.</param>
-    /// <exception cref="ArgumentNullException">An argument other than <paramref name="options"/> is <see langword="null"/>.</exception>
+    /// <param name="writeRootChild">Writes the children of the root that the mapper of the page kind maps itself, or <see langword="null"/> for none; a child it declines is handed off.</param>
+    /// <exception cref="ArgumentNullException">An argument other than <paramref name="options"/> and <paramref name="writeRootChild"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The shape tree holds content that its writer cannot write yet (see <see cref="PreservedShapeTreeWriter"/>).</exception>
     internal static void Write(
         SlideBase page,
@@ -562,7 +599,8 @@ internal static class CommonSlideDataMapper
         Stream output,
         OperationScope scope,
         string partName,
-        PageWriteOptions? options)
+        PageWriteOptions? options,
+        PageRootChildWriter? writeRootChild = null)
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(schema);
@@ -621,7 +659,7 @@ internal static class CommonSlideDataMapper
                     layout.RootExtensions,
                     emitter.WritePreserved);
             }
-            else
+            else if (writeRootChild is null || !writeRootChild(writer, child))
             {
                 WriteHandedOff(writer, handlers, schema.Kind, null, child, page);
             }
@@ -842,9 +880,15 @@ internal static class CommonSlideDataMapper
         }
     }
 
-    // p:cSld@name is an xsd:string: written as it is, unless the model holds a character that XML cannot carry, which is then escaped as ST_Xstring does.
-    private static string ToAttributeText(string text)
+    /// <summary>
+    /// Gives the text of an <c>xsd:string</c> attribute such as <c>p:cSld@name</c> or <c>p:sldLayout@matchingName</c>: the text as it is, unless the model holds a
+    /// character that XML cannot carry, which is then escaped as <c>ST_Xstring</c> does.
+    /// </summary>
+    /// <param name="text">The text of the model.</param>
+    /// <returns>The attribute text.</returns>
+    internal static string ToAttributeText(string text)
     {
+        ArgumentNullException.ThrowIfNull(text);
         for (int i = 0; i < text.Length; i++)
         {
             char c = text[i];
@@ -877,6 +921,7 @@ internal static class CommonSlideDataMapper
         private readonly PageReadOptions _options;
         private readonly PptxElementHandlerTable _handlers;
         private readonly ExtensionListHandler _extensions;
+        private readonly PageRootChildReader? _readRootChild;
         private readonly List<PreservedPayload> _commonSlideDataAttributes = [];
 
         private PreservedXmlRecorder? _recorder;
@@ -891,13 +936,14 @@ internal static class CommonSlideDataMapper
         private bool _shapeTreeSeen;
         private bool _customerDataSeen;
 
-        public PageReading(PptxReadContext context, PptxPartReader reader, SlideBase page, PageSchema schema, PageReadOptions options)
+        public PageReading(PptxReadContext context, PptxPartReader reader, SlideBase page, PageSchema schema, PageReadOptions options, PageRootChildReader? readRootChild)
         {
             _context = context;
             _reader = reader;
             _page = page;
             _schema = schema;
             _options = options;
+            _readRootChild = readRootChild;
             _handlers = TrackHandledChildren(options.Handlers ?? PptxElementHandlers.Default);
             _extensions = options.Extensions ?? ExtensionListHandler.Default;
         }
@@ -1012,6 +1058,13 @@ internal static class CommonSlideDataMapper
             if (string.Equals(child.LocalName, PptxNames.ExtLst, StringComparison.Ordinal) && _rootExtensions is null)
             {
                 _rootExtensions = _extensions.Read(_context, reader, _recorder!, P, _schema.RootLocalName, _page);
+                _lastSlot = slot;
+                return;
+            }
+
+            // A child that the mapper of the page kind maps itself, such as p:sldLayoutIdLst (FR-PPTX-134).
+            if (slot >= 0 && child.Owner == 0 && _readRootChild is not null && _readRootChild(reader, child.LocalName))
+            {
                 _lastSlot = slot;
                 return;
             }
