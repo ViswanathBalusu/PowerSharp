@@ -901,3 +901,21 @@ static PowerSharp.Packaging.Opc.PackageInspectOptions.operator ==(PowerSharp.Pac
 static PowerSharp.Packaging.Opc.PackageInspector.Inspect(System.IO.Stream! seekableSource, PowerSharp.Packaging.Opc.PackageInspectOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Packaging.Opc.PackageInfo!
 static PowerSharp.Packaging.Opc.PackagePartInfo.operator !=(PowerSharp.Packaging.Opc.PackagePartInfo? left, PowerSharp.Packaging.Opc.PackagePartInfo? right) -> bool
 static PowerSharp.Packaging.Opc.PackagePartInfo.operator ==(PowerSharp.Packaging.Opc.PackagePartInfo? left, PowerSharp.Packaging.Opc.PackagePartInfo? right) -> bool
+PowerSharp.Packaging.Mce.AlternateContentWritePolicy
+PowerSharp.Packaging.Mce.AlternateContentWritePolicy.Drop = 2 -> PowerSharp.Packaging.Mce.AlternateContentWritePolicy
+PowerSharp.Packaging.Mce.AlternateContentWritePolicy.Keep = 1 -> PowerSharp.Packaging.Mce.AlternateContentWritePolicy
+PowerSharp.Packaging.Mce.AlternateContentWritePolicy.Regenerate = 0 -> PowerSharp.Packaging.Mce.AlternateContentWritePolicy
+PowerSharp.Packaging.Mce.MceWriter
+PowerSharp.Packaging.Mce.MceWriter.IsRootWritten.get -> bool
+PowerSharp.Packaging.Mce.MceWriter.MceWriter(PowerSharp.Primitives.Operations.OperationScope! scope, PowerSharp.Packaging.Mce.McePartContext? readContext = null, string? partName = null) -> void
+PowerSharp.Packaging.Mce.MceWriter.RequireMceNamespace() -> void
+PowerSharp.Packaging.Mce.MceWriter.UseIgnorable(string! prefix, string! namespaceUri) -> void
+PowerSharp.Packaging.Mce.MceWriter.UseMustUnderstand(string! prefix, string! namespaceUri) -> void
+PowerSharp.Packaging.Mce.MceWriter.UsePreserveAttributes(string! qualifiedName, string! namespaceUri) -> void
+PowerSharp.Packaging.Mce.MceWriter.UsePreserveElements(string! qualifiedName, string! namespaceUri) -> void
+PowerSharp.Packaging.Mce.MceWriter.UseProcessContent(string! qualifiedName, string! namespaceUri) -> void
+PowerSharp.Packaging.Mce.MceWriter.WriteEditedAlternateContent(System.Xml.XmlWriter! writer, PowerSharp.Packaging.Mce.AlternateContentRecord! record, PowerSharp.Packaging.Mce.AlternateContentWritePolicy policy, System.Action<System.Xml.XmlWriter!>! writeContent, System.Action<System.Xml.XmlWriter!>? writeFallback = null) -> void
+PowerSharp.Packaging.Mce.MceWriter.WriteIgnorable(System.Xml.XmlWriter! writer, string! namespaceUri, System.Action<System.Xml.XmlWriter!>! writeContent) -> void
+PowerSharp.Packaging.Mce.MceWriter.WriteRootDeclarations(System.Xml.XmlWriter! writer, PowerSharp.Packaging.Xml.NamespaceDeclarations! declarations) -> void
+static PowerSharp.Packaging.Mce.MceWriter.WriteAlternateContent(System.Xml.XmlWriter! writer, PowerSharp.Packaging.Mce.AlternateContentRecord! record) -> void
+static PowerSharp.Packaging.Mce.MceWriter.WriteNewAlternateContent(System.Xml.XmlWriter! writer, string! requiresPrefix, string! namespaceUri, System.Action<System.Xml.XmlWriter!>! writeChoiceContent, System.Action<System.Xml.XmlWriter!>? writeFallbackContent = null) -> void
