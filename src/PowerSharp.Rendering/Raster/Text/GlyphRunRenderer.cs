@@ -61,6 +61,16 @@ namespace PowerSharp.Rendering.Raster.Text;
 /// one rasterized again. With <c>Antialias</c> off, coverage is sampled at pixel centres (FR-RAS-043).
 /// </para>
 /// <para>
+/// <b>Mask cache (T25.10.05).</b> When the context has a <see cref="GlyphMaskCache"/>, each glyph is placed first and looked up by its
+/// <see cref="GlyphCacheKey"/> (the <see cref="GlyphMaskKey"/> of the glyph and whether coverage is aliased).
+/// A hit gives the 8-bit mask of the whole glyph, which is turned back into the canonical spans of its rows and composited at the whole pixel,
+/// so the compositor receives the same spans as after a sweep and the bytes are identical; the outline is not fetched, flattened or
+/// swept. A miss rasterizes the glyph as without a cache, and a glyph that the clip box of the draw did not cut is stored while its rows
+/// are composited. A glyph that the clip box cuts (a hit whose mask would leave the box, or a miss with a cut box) is rasterized and cut
+/// as without a cache and is not stored, because clipping edges to the box is not guaranteed to leave the unclipped coverage of the pixels
+/// inside it unchanged.
+/// </para>
+/// <para>
 /// <b>Glyph clips.</b> <see cref="TryBuildDeviceOutline"/> gives the clip of a run as one device-space path made of the same gridded
 /// vertices moved by the same whole pixels, so the clip of a run and the fill of that run cover exactly the same pixels (inside the
 /// surface; where a glyph is cut by the edge of the surface or the clip, each is cut on its own).
@@ -380,13 +390,28 @@ internal sealed class GlyphRunRenderer : IDisposable
 
         Matrix3x2 current = context.State.Transform;
         bool aliased = AliasedScanConverter.IsAliased(context, clipAntialias: true);
+        GlyphMaskCache? cache = context.GlyphMasks is { IsEnabled: true } enabled ? enabled : null;
+        int faceHash = cache is null ? 0 : run.Face.Identity.GetHashCode();
         bool resolved = false;
         ClipView clip = default;
         int sinceCheck = 0;
         for (int i = 0; i < count; i++)
         {
             Matrix3x2 glyph = _transforms!.Array[i];
-            if (!TryRasterizeGlyph(context, run.Face, run.GetGlyphId(i), style, in glyph, in current, region, aliased, out GlyphPlacement placement))
+            if (!TryRasterizeGlyph(
+                context,
+                run.Face,
+                run.GetGlyphId(i),
+                style,
+                in glyph,
+                in current,
+                region,
+                aliased,
+                cache,
+                faceHash,
+                out GlyphPlacement placement,
+                out GlyphMask? cached,
+                out GlyphCacheKey? pending))
             {
                 continue;
             }
@@ -403,7 +428,14 @@ internal sealed class GlyphRunRenderer : IDisposable
                 resolved = true;
             }
 
-            CompositeGlyph(context, placement, aliased, clip.Mask, in source, ref sinceCheck);
+            if (cached is not null)
+            {
+                CompositeMask(context, placement, cached, clip.Mask, in source, ref sinceCheck);
+            }
+            else
+            {
+                CompositeGlyph(context, placement, aliased, clip.Mask, in source, ref sinceCheck, cache, pending);
+            }
         }
     }
 
@@ -662,6 +694,12 @@ internal sealed class GlyphRunRenderer : IDisposable
 
     // Rasterizes one glyph into the cells, in its local frame, cut to the part of the draw region that it can reach. False when the glyph
     // has nothing to draw there (or cannot be drawn: PS2503).
+    //
+    // With a glyph mask cache (T25.10.05) the glyph is placed first and looked up by its key. A hit whose mask lies inside the draw region is
+    // returned in 'cached' and nothing is rasterized; a hit that the region would cut is rasterized again, cut as an uncached render cuts
+    // it, because the clipped coverage of an edge is not guaranteed to equal the cut of the unclipped coverage. A miss is rasterized, and
+    // when the draw region does not cut the glyph and the mask is small enough to keep, 'pending' holds the key that CompositeGlyph stores
+    // the mask under. A glyph that collapses on the 24.8 grid is stored as an empty mask.
     private bool TryRasterizeGlyph(
         RenderContext context,
         IFontFaceRef face,
@@ -671,13 +709,53 @@ internal sealed class GlyphRunRenderer : IDisposable
         in Matrix3x2 current,
         RectClip region,
         bool aliased,
-        out GlyphPlacement placement)
+        GlyphMaskCache? cache,
+        int faceHash,
+        out GlyphPlacement placement,
+        out GlyphMask? cached,
+        out GlyphCacheKey? pending)
     {
-        Path outline = OutlineOf(face, glyphId, style.BoldWidth);
-        if (outline.IsEmpty || !GlyphPlacement.TryCreate(in glyph, in current, out placement))
+        cached = null;
+        pending = null;
+        GlyphCacheKey key = default;
+        Path outline;
+        if (cache is null)
         {
-            placement = default;
-            return false;
+            outline = OutlineOf(face, glyphId, style.BoldWidth);
+            if (outline.IsEmpty || !GlyphPlacement.TryCreate(in glyph, in current, out placement))
+            {
+                placement = default;
+                return false;
+            }
+        }
+        else
+        {
+            if (!GlyphPlacement.TryCreate(in glyph, in current, out placement))
+            {
+                placement = default;
+                return false;
+            }
+
+            key = GlyphCacheKey.Create(SyntheticGlyphs.MaskKey(face, glyphId, style, in placement), faceHash, aliased);
+            if (cache.TryGet(in key, out GlyphMask? found))
+            {
+                if (found!.IsEmpty)
+                {
+                    return false;
+                }
+
+                if (IsInside(found, in placement, region))
+                {
+                    cached = found;
+                    return true;
+                }
+            }
+
+            outline = OutlineOf(face, glyphId, style.BoldWidth);
+            if (outline.IsEmpty)
+            {
+                return false;
+            }
         }
 
         FlattenLocal(outline, placement);
@@ -689,16 +767,21 @@ internal sealed class GlyphRunRenderer : IDisposable
 
         if (!_edges.HasBounds)
         {
+            _ = cache?.Add(new GlyphMask(in key, 0, 0, 0, 0, []));
             return false;
         }
 
         // The local box: the bounds of the gridded edges rounded outward, cut to the draw region moved into the local frame. Double
         // arithmetic, cut before the conversion: the whole pixel is at most 2^30 away, so every limit fits in an int.
         RectangleF bounds = _edges.Bounds;
-        double left = Math.Max(Math.Floor((double)bounds.X), (double)region.Left - placement.WholeX);
-        double top = Math.Max(Math.Floor((double)bounds.Y), (double)region.Top - placement.WholeY);
-        double right = Math.Min(Math.Ceiling((double)bounds.X + bounds.Width), (double)region.Right - placement.WholeX);
-        double bottom = Math.Min(Math.Ceiling((double)bounds.Y + bounds.Height), (double)region.Bottom - placement.WholeY);
+        double fullLeft = Math.Floor((double)bounds.X);
+        double fullTop = Math.Floor((double)bounds.Y);
+        double fullRight = Math.Ceiling((double)bounds.X + bounds.Width);
+        double fullBottom = Math.Ceiling((double)bounds.Y + bounds.Height);
+        double left = Math.Max(fullLeft, (double)region.Left - placement.WholeX);
+        double top = Math.Max(fullTop, (double)region.Top - placement.WholeY);
+        double right = Math.Min(fullRight, (double)region.Right - placement.WholeX);
+        double bottom = Math.Min(fullBottom, (double)region.Bottom - placement.WholeY);
         if (!(right > left) || !(bottom > top))
         {
             return false;
@@ -719,15 +802,47 @@ internal sealed class GlyphRunRenderer : IDisposable
             CellAccumulator.Accumulate(_fixedEdges.Edges, in box, _cells);
         }
 
+        // Only a mask of the whole glyph is stored: the box was not cut by the draw region, and the cells have rows and columns.
+        if (cache is not null
+            && left == fullLeft && top == fullTop && right == fullRight && bottom == fullBottom
+            && _cells.Bottom > _cells.Top && _cells.Right > _cells.Left
+            && cache.Accepts((long)(_cells.Right - _cells.Left) * (_cells.Bottom - _cells.Top)))
+        {
+            pending = key;
+        }
+
         return true;
     }
 
+    // Tells whether a cached mask, moved to the whole pixel of a placement, lies inside the draw region. Long arithmetic: the whole pixel is at
+    // most 2^30 away and the mask is far smaller than that.
+    private static bool IsInside(GlyphMask mask, in GlyphPlacement placement, RectClip region)
+    {
+        long left = (long)mask.Left + placement.WholeX;
+        long top = (long)mask.Top + placement.WholeY;
+        return left >= region.Left && top >= region.Top && left + mask.Width <= region.Right && top + mask.Height <= region.Bottom;
+    }
+
     // Sweeps the cells of one glyph row by row under the non-zero rule, moves each row by the whole pixel of the glyph, multiplies it by the
-    // clip mask and composites it. Cancellation is checked before the first row and then every CancellationCheckRows rows of the run.
-    private void CompositeGlyph(RenderContext context, GlyphPlacement placement, bool aliased, ClipMask? mask, in SpanSource source, ref int sinceCheck)
+    // clip mask and composites it. Cancellation is checked before the first row and then every CancellationCheckRows rows of the run. With a
+    // pending key, the rows are also written into a coverage array that is stored in the cache once every row is composited, so a render that
+    // stops on an exception stores nothing.
+    private void CompositeGlyph(
+        RenderContext context,
+        GlyphPlacement placement,
+        bool aliased,
+        ClipMask? mask,
+        in SpanSource source,
+        ref int sinceCheck,
+        GlyphMaskCache? cache,
+        GlyphCacheKey? pending)
     {
         Surface target = context.State.Target;
-        for (int y = _cells.Top; y < _cells.Bottom; y++)
+        int left = _cells.Left;
+        int top = _cells.Top;
+        int width = _cells.Right - left;
+        byte[]? capture = pending is null ? null : new byte[(long)width * (_cells.Bottom - top)];
+        for (int y = top; y < _cells.Bottom; y++)
         {
             if (sinceCheck == 0)
             {
@@ -755,8 +870,74 @@ internal sealed class GlyphRunRenderer : IDisposable
             foreach (CoverageSpan span in _spans.Spans)
             {
                 _placed.Add(span.X + placement.WholeX, span.Length, span.Coverage);
+                if (capture is not null)
+                {
+                    // A span outside the columns of the cells cannot be stored; the rows are still composited, and nothing is kept.
+                    if (span.X < left || span.X + span.Length > left + width)
+                    {
+                        capture = null;
+                    }
+                    else
+                    {
+                        capture.AsSpan(((y - top) * width) + (span.X - left), span.Length).Fill(span.Coverage);
+                    }
+                }
             }
 
+            if (mask is null)
+            {
+                Compositor.CompositeRow(target, deviceY, _placed.Spans, in source);
+            }
+            else
+            {
+                mask.Apply(deviceY, _placed.Spans, _clipped);
+                Compositor.CompositeRow(target, deviceY, _clipped.Spans, in source);
+            }
+        }
+
+        if (capture is not null)
+        {
+            _ = cache!.Add(new GlyphMask(pending!.Value, left, top, width, _cells.Bottom - top, capture));
+        }
+    }
+
+    // Composites a cached mask as CompositeGlyph composites swept rows: row by row, with the spans that the sweeper would have made from the
+    // same coverage (runs of equal non-zero coverage, SpanList keeps them canonical), so the compositor sees identical input and writes
+    // identical bytes. The mask lies inside the draw region, so these sums are inside the surface.
+    private void CompositeMask(RenderContext context, GlyphPlacement placement, GlyphMask glyph, ClipMask? mask, in SpanSource source, ref int sinceCheck)
+    {
+        Surface target = context.State.Target;
+        int deviceLeft = glyph.Left + placement.WholeX;
+        for (int row = 0; row < glyph.Height; row++)
+        {
+            if (sinceCheck == 0)
+            {
+                context.ThrowIfCancellationRequested();
+            }
+
+            sinceCheck = (sinceCheck + 1) % SpanCompositor.CancellationCheckRows;
+            ReadOnlySpan<byte> coverage = glyph.Row(row);
+            _placed.Clear();
+            int x = 0;
+            while (x < coverage.Length)
+            {
+                byte value = coverage[x];
+                int end = x + 1;
+                while (end < coverage.Length && coverage[end] == value)
+                {
+                    end++;
+                }
+
+                _placed.Add(deviceLeft + x, end - x, value);
+                x = end;
+            }
+
+            if (_placed.Count == 0)
+            {
+                continue;
+            }
+
+            int deviceY = glyph.Top + row + placement.WholeY;
             if (mask is null)
             {
                 Compositor.CompositeRow(target, deviceY, _placed.Spans, in source);

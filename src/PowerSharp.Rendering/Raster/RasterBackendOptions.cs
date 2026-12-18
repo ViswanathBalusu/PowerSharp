@@ -50,8 +50,10 @@ public sealed record RasterBackendOptions
     public IDiagnosticsSink? Diagnostics { get; init; }
 
     /// <summary>
-    /// Gets the most bytes of glyph coverage masks that the backend keeps for re-use between renders (FR-RAS-093). The default is
-    /// <see cref="DefaultGlyphCacheBytes"/>; 0 disables the cache. It must not be negative.
+    /// Gets the most bytes of glyph coverage masks that the backend keeps for re-use between renders (FR-RAS-093). The cache is created
+    /// with the <see cref="ManagedRasterBackend"/>, shared by all the renders of that instance (on any thread) and holds the 8-bit
+    /// coverage of each mask plus a fixed charge for each entry; it evicts the least recently used masks to stay within this size and
+    /// never changes the pixels. The default is <see cref="DefaultGlyphCacheBytes"/>; 0 disables the cache. It must not be negative.
     /// </summary>
     public long GlyphCacheBytes { get; init; } = DefaultGlyphCacheBytes;
 

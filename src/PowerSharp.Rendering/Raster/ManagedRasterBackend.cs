@@ -5,6 +5,7 @@ using System.Threading;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
 using PowerSharp.Rendering.Raster.Compositing;
+using PowerSharp.Rendering.Raster.Text;
 
 namespace PowerSharp.Rendering.Raster;
 
@@ -52,6 +53,7 @@ public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRen
         resolved.Validate();
         Options = resolved;
         Simd = RasterSimd.Select(resolved.ForcedSimdWidth);
+        GlyphMasks = new GlyphMaskCache(resolved.GlyphCacheBytes);
     }
 
     /// <summary>
@@ -65,6 +67,13 @@ public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRen
 
     /// <summary>Gets the compositing kernels of this instance, chosen once from <see cref="RasterBackendOptions.ForcedSimdWidth"/> (FR-RAS-046).</summary>
     internal RasterSimd Simd { get; }
+
+    /// <summary>
+    /// Gets the glyph coverage mask cache of this instance, sized by <see cref="RasterBackendOptions.GlyphCacheBytes"/> and shared by every
+    /// render of the instance, on any thread (FR-RAS-093, T25.10.05). The pipeline that creates the <c>RenderContext</c> of a render sets
+    /// <c>RenderContext.GlyphMasks</c> to it.
+    /// </summary>
+    internal GlyphMaskCache GlyphMasks { get; }
 
     /// <summary>Starts a document. A document that was left open by a failed render is abandoned.</summary>
     /// <param name="info">The document properties; the rasterizer renders pages independently and uses none of them.</param>

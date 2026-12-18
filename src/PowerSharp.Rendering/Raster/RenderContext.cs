@@ -158,6 +158,15 @@ internal sealed class RenderContext
     internal GlyphRunRenderer Glyphs => _glyphs ??= new GlyphRunRenderer(Budget, Simd);
 
     /// <summary>
+    /// Gets the glyph coverage mask cache that the render shares with the other renders of its backend instance (FR-RAS-093, T25.10.05), or
+    /// <see langword="null"/> (the default) to rasterize every glyph. The backend creates the cache once from
+    /// <see cref="RasterBackendOptions.GlyphCacheBytes"/> and the pipeline that creates the contexts of its renders sets this property on
+    /// each of them. Unlike the stroke outlines, the masks outlive the page: the context neither owns the cache nor clears it when a page
+    /// ends. A cache with capacity 0 behaves like none.
+    /// </summary>
+    internal GlyphMaskCache? GlyphMasks { get; init; }
+
+    /// <summary>
     /// Gets the tiles of the pattern paints of the page, created with the first pattern and disposed when the page ends, so that a pattern
     /// that fills several shapes renders its tile once and the tile surfaces return to the pool at the end (T25.03.07).
     /// </summary>
