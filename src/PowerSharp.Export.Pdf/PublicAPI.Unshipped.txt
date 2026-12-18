@@ -1,1 +1,3 @@
 #nullable enable
+PowerSharp.Export.Pdf.PdfRandomFill
+virtual PowerSharp.Export.Pdf.PdfRandomFill.Invoke(System.Span<byte> destination) -> void

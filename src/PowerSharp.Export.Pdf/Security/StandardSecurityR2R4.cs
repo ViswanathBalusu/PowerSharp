@@ -5,6 +5,7 @@ using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using PowerSharp.Export.Pdf.Diagnostics;
+using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Export.Pdf.Security;
@@ -39,11 +40,17 @@ internal static class StandardSecurityR2R4
     /// <summary>The longest password, in bytes, after PDFDocEncoding; longer passwords are truncated (FR-PDF-365).</summary>
     public const int MaxPasswordLength = 32;
 
+    /// <summary>The key length in bytes that the <c>AESV2</c> crypt filter states in its <c>/Length</c> entry (FR-PDF-360).</summary>
+    public const int Aes128CryptFilterLength = 16;
+
     /// <summary>The number of MD5 rounds that Algorithm 2 and Algorithm 3 add for revision 3 and later.</summary>
     private const int Md5Rounds = 50;
 
     /// <summary>The number of extra RC4 passes that Algorithm 3 and Algorithm 5 add for revision 3 and later.</summary>
     private const int Rc4Rounds = 19;
+
+    /// <summary>Gets the name of the crypt filter that revision 4 defines and that <c>/StmF</c> and <c>/StrF</c> select: <c>StdCF</c> (FR-PDF-360).</summary>
+    public static ReadOnlySpan<byte> StandardCryptFilterName => "StdCF"u8;
 
     /// <summary>Gets the 32-byte padding string of Algorithm 2 (ISO 32000-2 section 7.6.4.3.2, step a).</summary>
     public static ReadOnlySpan<byte> PasswordPadding =>
@@ -353,6 +360,91 @@ internal static class StandardSecurityR2R4
         byte[] key = ComputeFileKey(md5, revision, keyLength, userPassword, owner, permissions, firstFileId, encryptMetadata);
         byte[] user = ComputeUserEntry(md5, revision, key, firstFileId);
         return new Entries(key, owner, user);
+    }
+
+    /// <summary>
+    /// Writes the encryption dictionary of the standard security handler for revisions 2 to 4 (spec 27 FR-PDF-360, SR-PDF-009):
+    /// <c>/Filter /Standard</c>, <c>/V</c>, <c>/R</c>, <c>/Length</c> (bits), for revision 4 the crypt filter
+    /// <c>/CF &lt;&lt; /StdCF &lt;&lt; /CFM /AESV2 /Length 16 &gt;&gt; &gt;&gt;</c> with <c>/StmF /StdCF</c> and <c>/StrF /StdCF</c>, then <c>/O</c>, <c>/U</c>,
+    /// <c>/P</c> and, for revision 4 with <paramref name="encryptMetadata"/> <see langword="false"/> only, <c>/EncryptMetadata false</c>.
+    /// </summary>
+    /// <remarks>
+    /// The value is one dictionary and nothing else: the caller opens the indirect object around it and keeps its strings out of the
+    /// encryption (FR-PDF-371). Revision 4 here is the AES filter; the RC4 crypt filter (<c>/V2</c>) is not written, because the
+    /// writer offers RC4 only through revisions 2 and 3 (FR-PDF-360). Revisions 2 and 3 never write <c>/EncryptMetadata</c>, because they
+    /// always encrypt the metadata (FR-PDF-372).
+    /// </remarks>
+    /// <param name="values">The writer; it must be positioned where a value is due.</param>
+    /// <param name="revision">The revision, 2 to 4.</param>
+    /// <param name="keyLength">The key length in bytes (see <see cref="KeyLengthOf"/>); the dictionary shows it in bits.</param>
+    /// <param name="ownerEntry">The 32-byte <c>/O</c> entry.</param>
+    /// <param name="userEntry">The 32-byte <c>/U</c> entry.</param>
+    /// <param name="permissions">The signed 32-bit <c>/P</c> value.</param>
+    /// <param name="encryptMetadata">Whether the XMP metadata stream is encrypted; <see langword="false"/> is written for revision 4 only.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="revision"/> or <paramref name="keyLength"/> is not valid for the revision.</exception>
+    /// <exception cref="ArgumentException"><paramref name="ownerEntry"/> or <paramref name="userEntry"/> is not 32 bytes long.</exception>
+    public static void WriteEncryptionDictionary(
+        PdfValueWriter values,
+        int revision,
+        int keyLength,
+        ReadOnlySpan<byte> ownerEntry,
+        ReadOnlySpan<byte> userEntry,
+        int permissions,
+        bool encryptMetadata = true)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        RequireKeyLength(revision, keyLength);
+        if (ownerEntry.Length != EntryLength)
+        {
+            throw new ArgumentException("The /O entry has 32 bytes.", nameof(ownerEntry));
+        }
+
+        if (userEntry.Length != EntryLength)
+        {
+            throw new ArgumentException("The /U entry has 32 bytes.", nameof(userEntry));
+        }
+
+        values.BeginDictionary();
+        values.WriteName("Filter"u8);
+        values.WriteName("Standard"u8);
+        values.WriteName("V"u8);
+        values.WriteInteger(revision == 2 ? 1 : revision == 3 ? 2 : 4);
+        values.WriteName("R"u8);
+        values.WriteInteger(revision);
+        values.WriteName("Length"u8);
+        values.WriteInteger(keyLength * 8);
+        if (revision == 4)
+        {
+            values.WriteName("CF"u8);
+            values.BeginDictionary();
+            values.WriteName(StandardCryptFilterName);
+            values.BeginDictionary();
+            values.WriteName("CFM"u8);
+            values.WriteName("AESV2"u8);
+            values.WriteName("Length"u8);
+            values.WriteInteger(Aes128CryptFilterLength);
+            values.EndDictionary();
+            values.EndDictionary();
+            values.WriteName("StmF"u8);
+            values.WriteName(StandardCryptFilterName);
+            values.WriteName("StrF"u8);
+            values.WriteName(StandardCryptFilterName);
+        }
+
+        values.WriteName("O"u8);
+        values.WriteHexString(ownerEntry);
+        values.WriteName("U"u8);
+        values.WriteHexString(userEntry);
+        values.WriteName("P"u8);
+        values.WriteInteger(permissions);
+        if (revision == 4 && !encryptMetadata)
+        {
+            values.WriteName("EncryptMetadata"u8);
+            values.WriteBoolean(false);
+        }
+
+        values.EndDictionary();
     }
 
     private static void XorWith(ReadOnlySpan<byte> key, byte value, Span<byte> destination)

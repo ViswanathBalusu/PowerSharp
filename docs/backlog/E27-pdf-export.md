@@ -1221,7 +1221,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.18.02 — AES-128 crypt filters (revision 4)
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T27.18.01
 - Spec: FR-PDF-360, FR-PDF-363, FR-PDF-370
