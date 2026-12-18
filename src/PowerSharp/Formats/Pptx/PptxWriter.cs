@@ -3,12 +3,14 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.IO.Compression;
 using System.Threading;
 using PowerSharp.Formats;
 using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Fonts;
 using PowerSharp.Primitives.IO;
 using PowerSharp.Primitives.Limits;
@@ -103,6 +105,12 @@ internal readonly record struct PptxWriteResult(int Entries, int CopiedEntries, 
 /// properties with <c>UpdateModifiedTime</c>, <c>IncrementRevision</c> and <c>Statistics</c> applied, the comment storage of the presentation, the
 /// selected <c>Slides</c>, the <c>Layout</c> services and the <c>Fonts</c> (whose default regular font is the one the layout services use), and the
 /// options of the ZIP container that <c>Pptx</c> maps (<see cref="CreateZipOptions"/>).
+/// </para>
+/// <para>
+/// <b>Variants (FR-PPTX-002, FR-PPTX-003, FR-PPTX-160).</b> <see cref="ResolveTargetFormat"/> chooses the format of a save to a path from its extension
+/// and <see cref="ResolveVariant"/> the variant behind a format; <see cref="ApplyVariant"/> then sets the content type of the presentation part, the only
+/// thing in a package that depends on the variant. The save of a variant is the same save with that one content type, so the plan rewrites the content
+/// types and copies every other entry verbatim from a source. Which variant a flat OPC save writes is chosen there too (spec 21 open question 28).
 /// </para>
 /// <para>
 /// The raw entries of the source belong to the operation scope of the reader that opened it, which must still be open (spec 21 open question 8); the
@@ -268,6 +276,104 @@ internal static class PptxWriter
             _ => throw new ArgumentOutOfRangeException(nameof(level), level, "The compression level is not a member of CompressionLevel."),
         };
     }
+
+    /// <summary>
+    /// Chooses the format of a save to a path from its extension, compared without regard to case (FR-PPTX-003): <c>.pptx</c>, <c>.pptm</c>,
+    /// <c>.ppsx</c>, <c>.ppsm</c>, <c>.potx</c>, <c>.potm</c> and <c>.xml</c> (<see cref="DocumentFormat.PptxFlatXml"/>). The file is not opened.
+    /// </summary>
+    /// <param name="path">The path of the target.</param>
+    /// <param name="diagnostics">The reporter of the save, which receives the failure before it is thrown (FR-DIA-112).</param>
+    /// <returns>One of the six variants or <see cref="DocumentFormat.PptxFlatXml"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="diagnostics"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="path"/> is <see langword="null"/>, empty or white space.</exception>
+    /// <exception cref="UnsupportedFormatException">
+    /// The extension is missing, unknown, or names a format outside the PPTX family (<c>.ppt</c> or <c>.odp</c>, for example, which another writer saves);
+    /// the code is <see cref="FormatErrorCodes.Write"/>.
+    /// </exception>
+    internal static DocumentFormat ResolveTargetFormat(string path, DiagnosticsReporter diagnostics)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        ArgumentNullException.ThrowIfNull(diagnostics);
+        DocumentFormat format = FormatTable.FromExtension(path);
+        if (!PptxVariants.IsPptxFamily(format))
+        {
+            string extension = Path.GetExtension(path);
+            string message = extension.Length == 0
+                ? "Cannot save '" + MessageText.Sanitize(Path.GetFileName(path)) + "' as a PPTX-family file: it has no extension. Use .pptx, .pptm, .ppsx, .ppsm, .potx, .potm or .xml."
+                : "Cannot save '" + MessageText.Sanitize(Path.GetFileName(path)) + "' as a PPTX-family file: the extension " + MessageText.Sanitize(extension)
+                    + " is not .pptx, .pptm, .ppsx, .ppsm, .potx, .potm or .xml.";
+            ThrowUnsupportedTarget(diagnostics, message);
+        }
+
+        return format;
+    }
+
+    /// <summary>
+    /// Finds the variant whose main content type a save writes (section 5.1; FR-PPTX-002, FR-PPTX-160). A variant names itself. Flat OPC XML holds
+    /// any variant (section 5.1), so a flat save keeps the variant of the source when it is one of the six, and writes the presentation variant
+    /// otherwise (spec 21 open question 28).
+    /// </summary>
+    /// <param name="target">The format of the save: one of the six variants or <see cref="DocumentFormat.PptxFlatXml"/>.</param>
+    /// <param name="source">The format the presentation was loaded from, or <see cref="DocumentFormat.Unknown"/> for a new one; a source that is flat OPC XML names no variant.</param>
+    /// <returns>The variant of the table.</returns>
+    /// <exception cref="ArgumentException"><paramref name="target"/> is not a PPTX-family format.</exception>
+    internal static PptxVariant ResolveVariant(DocumentFormat target, DocumentFormat source)
+    {
+        if (PptxVariants.TryGetByFormat(target, out PptxVariant? variant))
+        {
+            return variant;
+        }
+
+        if (target != DocumentFormat.PptxFlatXml)
+        {
+            throw new ArgumentException(
+                FormattableString.Invariant($"The format {target} is not a PPTX-family format; the formats are Pptx, Pptm, Ppsx, Ppsm, Potx, Potm and PptxFlatXml."),
+                nameof(target));
+        }
+
+        return PptxVariants.TryGetByFormat(source, out PptxVariant? kept) ? kept : PptxVariants.All[0];
+    }
+
+    /// <summary>
+    /// Sets the main content type of the target variant on the planned parts and nothing else (FR-PPTX-160): the presentation part gets
+    /// <see cref="PptxVariant.MainContentType"/>, and every other part, relationship and name is as given. The plan then writes the content types
+    /// again, and only them, when the type differs from the source's (section 6.6).
+    /// </summary>
+    /// <param name="candidates">The parts the save would write.</param>
+    /// <param name="variant">The variant of the save, from <see cref="ResolveVariant"/>.</param>
+    /// <returns>The candidates in the same order; a part that already has the content type is the same instance.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="candidates"/> or <paramref name="variant"/> is <see langword="null"/>, or <paramref name="candidates"/> holds <see langword="null"/>.</exception>
+    internal static List<PartPlanEntry> ApplyVariant(IReadOnlyList<PartPlanEntry> candidates, PptxVariant variant)
+    {
+        ArgumentNullException.ThrowIfNull(candidates);
+        ArgumentNullException.ThrowIfNull(variant);
+        var result = new List<PartPlanEntry>(candidates.Count);
+        foreach (PartPlanEntry candidate in candidates)
+        {
+            ArgumentNullException.ThrowIfNull(candidate, nameof(candidates));
+            bool isMain = candidate.Kind == PartKind.Presentation
+                && !string.Equals(candidate.Part.ContentType, variant.MainContentType, StringComparison.Ordinal);
+            result.Add(isMain ? candidate with { Part = candidate.Part with { ContentType = variant.MainContentType } } : candidate);
+        }
+
+        return result;
+    }
+
+    [DoesNotReturn]
+    private static void ThrowUnsupportedTarget(DiagnosticsReporter diagnostics, string message)
+    {
+        var exception = new UnsupportedFormatException(FormatErrorCodes.Write, message);
+        diagnostics.ReportAndThrow(
+            new Diagnostic
+            {
+                Code = FormatErrorCodes.Write,
+                Severity = DiagnosticSeverity.Error,
+                Category = DiagnosticCategory.Compatibility,
+                Message = message,
+            },
+            exception);
+    }
+
     // Everything that can be known before the first byte: a failure here leaves the output, or the target directory, untouched.
     private static void Validate(PartPlan plan, IPptxPartContent? content, IRawEntrySource? source, ZipWriteOptions options, OperationScope scope)
     {
