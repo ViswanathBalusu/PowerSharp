@@ -64,7 +64,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 #### T37.01.04 — Operation and tool errors
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T37.01.02, T38.03.07
 - Spec: FR-CMP-090, FR-CMP-091

@@ -51,6 +51,36 @@ Members are listed under their type. The namespace of the heading and the name o
 
 ### PowerSharp.AgentInterface
 
+#### ChangeSet
+
+```text
+ChangeCount { get; } -> int
+Id { get; } -> long
+IsReversible { get; } -> bool
+Label { get; } -> string?
+SizeBytes { get; } -> long
+Source { get; } -> ChangeSetSource
+VersionAfter { get; } -> long
+VersionBefore { get; } -> long
+```
+
+#### ChangeSetScope
+
+```text
+Dispose() -> void
+End() -> ChangeSet?
+IsOpen { get; } -> bool
+Label { get; } -> string?
+```
+
+#### ChangeSetSource
+
+```text
+Batch = 0 -> ChangeSetSource
+Call = 1 -> ChangeSetSource
+Scope = 2 -> ChangeSetSource
+```
+
 #### ElementRef
 
 ```text
@@ -381,8 +411,13 @@ static Default { get; } -> HistoryOptions
 #### PresentationHistory
 
 ```text
+BeginChangeSet(string? label = null) -> PowerSharp.AgentInterface.ChangeSetScope
+ChangeSets { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ChangeSet>
+EvictedCount { get; } -> long
+IsScopeOpen { get; } -> bool
 MaxBytes { get; } -> long
 Options { get; } -> HistoryOptions
+UsedBytes { get; } -> long
 ```
 
 ### PowerSharp.AgentInterface.Operations
@@ -670,6 +705,17 @@ Skipped = 3 -> OperationStatus
 
 ```text
 virtual Invoke(TOperation operation, ValidationContext context) -> void
+```
+
+#### OutOfScopeErrors
+
+```text
+const MapChartGeodataCode = "PSA3702" -> string
+const OutOfScopeCode = "PSA3701" -> string
+static AlternativeIds(string? requestKey) -> System.Collections.Generic.IReadOnlyList<string>
+static IsOutOfScope(string? requestKey) -> bool
+static TryCreate(string? requestKey, string jsonPointer, out OpError? error, int? operationIndex = null, string? operationId = null, string? target = null) -> bool
+static TryReport(ValidationContext context, string? requestKey, string relativePointer, string? target = null) -> bool
 ```
 
 #### PsaCodes

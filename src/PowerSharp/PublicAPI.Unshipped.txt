@@ -7170,3 +7170,10 @@ static PowerSharp.Inspection.InspectionOptions.operator ==(PowerSharp.Inspection
 static PowerSharp.Inspection.InspectionReport.operator !=(PowerSharp.Inspection.InspectionReport? left, PowerSharp.Inspection.InspectionReport? right) -> bool
 static PowerSharp.Inspection.InspectionReport.operator ==(PowerSharp.Inspection.InspectionReport? left, PowerSharp.Inspection.InspectionReport? right) -> bool
 static readonly PowerSharp.Inspection.InspectionOptions.DefaultMinimumTextOpacity -> PowerSharp.Primitives.Ratio
+PowerSharp.AgentInterface.Operations.OutOfScopeErrors
+const PowerSharp.AgentInterface.Operations.OutOfScopeErrors.MapChartGeodataCode = "PSA3702" -> string!
+const PowerSharp.AgentInterface.Operations.OutOfScopeErrors.OutOfScopeCode = "PSA3701" -> string!
+static PowerSharp.AgentInterface.Operations.OutOfScopeErrors.AlternativeIds(string? requestKey) -> System.Collections.Generic.IReadOnlyList<string!>!
+static PowerSharp.AgentInterface.Operations.OutOfScopeErrors.IsOutOfScope(string? requestKey) -> bool
+static PowerSharp.AgentInterface.Operations.OutOfScopeErrors.TryCreate(string? requestKey, string! jsonPointer, out PowerSharp.AgentInterface.Operations.OpError? error, int? operationIndex = null, string? operationId = null, string? target = null) -> bool
+static PowerSharp.AgentInterface.Operations.OutOfScopeErrors.TryReport(PowerSharp.AgentInterface.Operations.ValidationContext! context, string? requestKey, string! relativePointer, string? target = null) -> bool
