@@ -162,6 +162,18 @@ public sealed class TextRange
             return false;
         }
 
+        return TryResolveNode(reference, node, out range, out error);
+    }
+
+    /// <summary>Checks the range of a ref against the node the ref resolved to, which must be a text body or a paragraph.</summary>
+    /// <param name="reference">The ref, with or without a range.</param>
+    /// <param name="node">The node that <paramref name="reference"/> resolved to.</param>
+    /// <param name="range">The checked range, or <see langword="null"/> on failure.</param>
+    /// <param name="error">The error, or <see langword="null"/> on success.</param>
+    /// <returns><see langword="true"/> when <paramref name="range"/> is the checked range.</returns>
+    internal static bool TryResolveNode(ElementRef reference, object node, [NotNullWhen(true)] out TextRange? range, [NotNullWhen(false)] out RefError? error)
+    {
+        range = null;
         var body = node as TextBody;
         var paragraph = node as Paragraph;
         if (body is null && paragraph is null)
@@ -174,7 +186,7 @@ public sealed class TextRange
             return false;
         }
 
-        RefRange wanted = reference.Range ?? new RefRange(0, body is not null ? BodyLength(body) : ParagraphLength(paragraph!));
+        RefRange wanted = reference.Range ?? new RefRange(0, body is not null ? AgentText.GetLength(body) : AgentText.GetLength(paragraph!));
         if (TryBuild(body, paragraph, wanted, out range, out Fault fault))
         {
             error = null;
@@ -196,7 +208,7 @@ public sealed class TextRange
     public static TextRange Create(TextBody body)
     {
         ArgumentNullException.ThrowIfNull(body);
-        return Create(body, null, new RefRange(0, BodyLength(body)));
+        return Create(body, null, new RefRange(0, AgentText.GetLength(body)));
     }
 
     /// <summary>Checks a range of the agent text of a text body and maps it onto the paragraphs and items it covers.</summary>
@@ -219,7 +231,7 @@ public sealed class TextRange
     public static TextRange Create(Paragraph paragraph)
     {
         ArgumentNullException.ThrowIfNull(paragraph);
-        return Create(null, paragraph, new RefRange(0, ParagraphLength(paragraph)));
+        return Create(null, paragraph, new RefRange(0, AgentText.GetLength(paragraph)));
     }
 
     /// <summary>Checks a range of the agent text of a paragraph and maps it onto the items it covers.</summary>
@@ -306,7 +318,7 @@ public sealed class TextRange
     {
         result = null;
         fault = default;
-        int total = body is not null ? BodyLength(body) : ParagraphLength(single!);
+        int total = body is not null ? AgentText.GetLength(body) : AgentText.GetLength(single!);
         if (range.Start > total)
         {
             fault = Fault.Beyond("start", range.Start, total);
@@ -353,7 +365,7 @@ public sealed class TextRange
         for (int k = start.Index; k <= end.Index; k++)
         {
             Paragraph paragraph = body is null ? start.Paragraph : body.Paragraphs[k];
-            int length = ParagraphLength(paragraph);
+            int length = AgentText.GetLength(paragraph);
             int from = k == start.Index ? start.Offset : 0;
             int to = k == end.Index ? end.Offset : length;
             IReadOnlyList<InlineItem> items = paragraph.Items;
@@ -385,65 +397,35 @@ public sealed class TextRange
     private static bool CheckBoundary(Position position, string which, int offset, int total, out Fault fault)
     {
         fault = default;
-        if (position.Paragraph is null)
+        if (position.Paragraph is not { } paragraph || AgentText.IsBoundary(paragraph, position.Offset))
         {
             return true;
         }
 
-        int itemStart = 0;
-        foreach (InlineItem item in position.Paragraph.Items)
+        // The offset is in the text and not on an edge, so an item holds it strictly inside.
+        _ = AgentText.TryGetItemOffset(paragraph, position.Offset, out int itemIndex, out _);
+        InlineItem item = paragraph.Items[itemIndex];
+        if (item is Run)
         {
-            int length = item.AgentLength;
-            if (position.Offset <= itemStart)
-            {
-                break;
-            }
-
-            if (position.Offset < itemStart + length)
-            {
-                if (item is Run run)
-                {
-                    int inside = position.Offset - itemStart;
-                    string text = run.Text;
-                    if (inside < text.Length && char.IsHighSurrogate(text[inside - 1]) && char.IsLowSurrogate(text[inside]))
-                    {
-                        fault = Fault.Split(which, offset, total, "a surrogate pair", offset - 1, offset + 1);
-                        return false;
-                    }
-                }
-                else
-                {
-                    int lower = position.Base + itemStart;
-                    fault = Fault.Split(which, offset, total, item is TextField ? "a field" : item is MathItem ? "a math item" : "an inline item", lower, lower + length);
-                    return false;
-                }
-            }
-
-            itemStart += length;
+            fault = Fault.Split(which, offset, total, "a surrogate pair", offset - 1, offset + 1);
+        }
+        else
+        {
+            int lower = position.Base + AgentText.GetItemStart(paragraph, itemIndex);
+            fault = Fault.Split(which, offset, total, item is TextField ? "a field" : item is MathItem ? "a math item" : "an inline item", lower, lower + item.AgentLength);
         }
 
-        return true;
+        return false;
     }
 
     private static Position Locate(TextBody body, int offset)
     {
-        IReadOnlyList<Paragraph> paragraphs = body.Paragraphs;
-        int baseOffset = 0;
-        for (int k = 0; k < paragraphs.Count; k++)
-        {
-            int length = ParagraphLength(paragraphs[k]);
-            if (offset <= baseOffset + length)
-            {
-                return new Position(k, paragraphs[k], offset - baseOffset, baseOffset);
-            }
-
-            baseOffset += length + 1;
-        }
-
-        return new Position(0, null, 0, 0);
+        return AgentText.TryGetParagraphOffset(body, offset, out int index, out int inParagraph)
+            ? new Position(index, body.Paragraphs[index], inParagraph, offset - inParagraph)
+            : new Position(0, null, 0, 0);
     }
 
-    private static int IndexInBody(Paragraph paragraph)
+    internal static int IndexInBody(Paragraph paragraph)
     {
         if (paragraph.Body is { } body)
         {
@@ -459,31 +441,6 @@ public sealed class TextRange
 
         return 0;
     }
-
-    private static int ParagraphLength(Paragraph paragraph)
-    {
-        int length = 0;
-        IReadOnlyList<InlineItem> items = paragraph.Items;
-        for (int i = 0; i < items.Count; i++)
-        {
-            length += items[i].AgentLength;
-        }
-
-        return length;
-    }
-
-    private static int BodyLength(TextBody body)
-    {
-        IReadOnlyList<Paragraph> paragraphs = body.Paragraphs;
-        int length = 0;
-        for (int k = 0; k < paragraphs.Count; k++)
-        {
-            length += ParagraphLength(paragraphs[k]);
-        }
-
-        return paragraphs.Count > 1 ? length + paragraphs.Count - 1 : length;
-    }
-
     private static string Describe(object node)
     {
         return node is Presentation ? "the deck" : "a node of type " + node.GetType().Name;

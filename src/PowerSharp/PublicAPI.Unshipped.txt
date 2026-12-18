@@ -6510,3 +6510,22 @@ static PowerSharp.Agent.Views.DeckViewValue.FromRef(PowerSharp.Agent.Refs.Elemen
 static PowerSharp.Agent.Views.DeckViewValue.FromText(string? value) -> PowerSharp.Agent.Views.DeckViewValue!
 static PowerSharp.Agent.Views.DeckViewValue.FromToken(string? value) -> PowerSharp.Agent.Views.DeckViewValue!
 static PowerSharp.Agent.Views.DeckViewValue.Null.get -> PowerSharp.Agent.Views.DeckViewValue!
+PowerSharp.Agent.Refs.TextRefKind
+PowerSharp.Agent.Refs.TextRefKind.Body = 0 -> PowerSharp.Agent.Refs.TextRefKind
+PowerSharp.Agent.Refs.TextRefKind.Item = 2 -> PowerSharp.Agent.Refs.TextRefKind
+PowerSharp.Agent.Refs.TextRefKind.Paragraph = 1 -> PowerSharp.Agent.Refs.TextRefKind
+PowerSharp.Agent.Refs.TextRefResolver
+PowerSharp.Agent.Refs.TextRefTarget
+PowerSharp.Agent.Refs.TextRefTarget.Body.get -> PowerSharp.RichText.TextBody?
+PowerSharp.Agent.Refs.TextRefTarget.Item.get -> PowerSharp.RichText.InlineItem?
+PowerSharp.Agent.Refs.TextRefTarget.ItemIndex.get -> int
+PowerSharp.Agent.Refs.TextRefTarget.Kind.get -> PowerSharp.Agent.Refs.TextRefKind
+PowerSharp.Agent.Refs.TextRefTarget.Paragraph.get -> PowerSharp.RichText.Paragraph?
+PowerSharp.Agent.Refs.TextRefTarget.ParagraphIndex.get -> int
+PowerSharp.Agent.Refs.TextRefTarget.Range.get -> PowerSharp.Agent.Refs.TextRange!
+override PowerSharp.Agent.Refs.TextRefTarget.ToString() -> string!
+static PowerSharp.Agent.Refs.TextRefResolver.TryResolve(PowerSharp.Agent.Refs.RefResolver! resolver, PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out PowerSharp.Agent.Refs.TextRefTarget? target, out PowerSharp.Agent.Refs.RefError? error) -> bool
+static PowerSharp.Agent.Refs.TextRefResolver.TryResolve(PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out PowerSharp.Agent.Refs.TextRefTarget? target, out PowerSharp.Agent.Refs.RefError? error) -> bool
+static PowerSharp.Agent.Refs.TextRefResolver.TryResolveBody(PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out PowerSharp.RichText.TextBody? body, out PowerSharp.Agent.Refs.RefError? error) -> bool
+static PowerSharp.Agent.Refs.TextRefResolver.TryResolveItem(PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out PowerSharp.RichText.InlineItem? item, out PowerSharp.Agent.Refs.RefError? error) -> bool
+static PowerSharp.Agent.Refs.TextRefResolver.TryResolveParagraph(PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out PowerSharp.RichText.Paragraph? paragraph, out PowerSharp.Agent.Refs.RefError? error) -> bool
