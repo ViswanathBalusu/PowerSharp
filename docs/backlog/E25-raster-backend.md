@@ -243,7 +243,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.03.05 — Rectangle gradient shader
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T25.03.02
 - Spec: FR-RAS-133
