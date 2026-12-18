@@ -6551,3 +6551,23 @@ PowerSharp.Agent.Operations.UnknownOperationError.Message.get -> string!
 PowerSharp.Agent.Operations.UnknownOperationError.Name.get -> string!
 const PowerSharp.Agent.Operations.UnknownOperationError.ErrorCode = "PSA3807" -> string!
 override PowerSharp.Agent.Operations.UnknownOperationError.ToString() -> string!
+PowerSharp.Formats.ImportTransaction
+PowerSharp.Formats.ImportTransaction.AddedBlobs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Blobs.BlobId>!
+PowerSharp.Formats.ImportTransaction.Commit() -> void
+PowerSharp.Formats.ImportTransaction.Dispose() -> void
+PowerSharp.Formats.ImportTransaction.IrreversibleChangeCount.get -> int
+PowerSharp.Formats.ImportTransaction.IsNested.get -> bool
+PowerSharp.Formats.ImportTransaction.IsOpen.get -> bool
+PowerSharp.Formats.ImportTransaction.Presentation.get -> PowerSharp.Presentation!
+PowerSharp.Formats.ImportTransaction.Rollback() -> void
+PowerSharp.Formats.ImportTransaction.State.get -> PowerSharp.Formats.ImportTransactionState
+PowerSharp.Formats.ImportTransaction.VersionBefore.get -> long
+PowerSharp.Formats.ImportTransactionState
+PowerSharp.Formats.ImportTransactionState.Committed = 1 -> PowerSharp.Formats.ImportTransactionState
+PowerSharp.Formats.ImportTransactionState.Faulted = 3 -> PowerSharp.Formats.ImportTransactionState
+PowerSharp.Formats.ImportTransactionState.Open = 0 -> PowerSharp.Formats.ImportTransactionState
+PowerSharp.Formats.ImportTransactionState.RolledBack = 2 -> PowerSharp.Formats.ImportTransactionState
+const PowerSharp.Formats.ImportTransaction.IrreversibleChangesDataKey = "PowerSharp.Import.IrreversibleChanges" -> string!
+static PowerSharp.Formats.ImportTransaction.Begin(PowerSharp.Presentation! presentation) -> PowerSharp.Formats.ImportTransaction!
+static PowerSharp.Formats.ImportTransaction.Run(PowerSharp.Presentation! presentation, System.Action<PowerSharp.Formats.ImportTransaction!>! import) -> void
+static PowerSharp.Formats.ImportTransaction.Run<TResult>(PowerSharp.Presentation! presentation, System.Func<PowerSharp.Formats.ImportTransaction!, TResult>! import) -> TResult

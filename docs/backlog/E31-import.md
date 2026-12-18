@@ -76,7 +76,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.01.05 — Atomic import scope
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T31.01.01, T38.03.06
 - Spec: FR-IMP-002, FR-IMP-501, TR-IMP-017
