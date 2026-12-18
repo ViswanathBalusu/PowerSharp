@@ -137,7 +137,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.02.01 — StrokePath through the shared stroker
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T25.01.06
 - Spec: FR-RAS-110, RR-RAS-005
@@ -203,7 +203,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.03.01 — Shader framework, paint space and solid paint
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T25.01.06
 - Spec: FR-RAS-130, FR-RAS-131, RR-RAS-001
@@ -381,7 +381,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.05.01 — Layer lifecycle, bounds and opacity
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T25.08.06
 - Spec: FR-RAS-200, FR-RAS-206, FR-RAS-207, RR-RAS-004
@@ -806,7 +806,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.10.01 — Glyph outlines, run transforms and quantized placement
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T25.01.08
 - Spec: FR-RAS-090, FR-RAS-094

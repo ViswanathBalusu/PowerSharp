@@ -76,7 +76,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.01.05 — Value decoding integration
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.01.04, S04.05
 - Spec: FR-PPTX-027
@@ -96,7 +96,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.01.07 — Element hand-off table
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.01.04
 - Spec: FR-PPTX-030
@@ -106,7 +106,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.01.08 — Repair catalog and load report
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T21.01.04, T05.01.01, T07.15.02
 - Spec: FR-PPTX-240, FR-PPTX-242

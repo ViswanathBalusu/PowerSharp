@@ -1494,7 +1494,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.19.07 — Workbook writer: new workbooks and deterministic packages
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T16.19.05
 - Spec: FR-CHM-279, FR-CHM-282, SR-CHM-121, SR-CHM-122, SR-CHM-126

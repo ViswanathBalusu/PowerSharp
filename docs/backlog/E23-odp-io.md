@@ -107,7 +107,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.02.02 — Foreign content preservation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T23.02.01, T01.05.01
 - Spec: FR-ODP-033, FR-ODP-034
@@ -117,7 +117,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.02.03 — ID table and references
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T23.02.01
 - Spec: FR-ODP-035, FR-ODP-036
@@ -127,7 +127,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.02.04 — Value parsers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T23.02.01
 - Spec: SR-ODP-001, SR-ODP-002, SR-ODP-003, SR-ODP-004, SR-ODP-005, SR-ODP-006, SR-ODP-007, SR-ODP-008
@@ -891,7 +891,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.14.02 — Blowfish CFB decryption
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T23.14.01
 - Spec: FR-ODP-341, FR-ODP-345
@@ -901,7 +901,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.14.03 — AES-256-CBC decryption and checksums
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T23.14.01
 - Spec: FR-ODP-341, FR-ODP-342, FR-ODP-343, FR-ODP-344
