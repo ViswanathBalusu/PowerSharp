@@ -150,7 +150,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.03.02 — Transforms and clips
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T29.03.01
 - Spec: FR-SVG-022, FR-SVG-023, SR-SVG-001, SR-SVG-002
