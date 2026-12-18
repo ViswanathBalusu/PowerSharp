@@ -91,7 +91,7 @@ public sealed class SpreadsheetModelTests
 
         Assert.AreEqual(1, sheet.Store.Count);
         Assert.AreEqual("SUM(A1:A2)", sheet[2, 1].Formula);
-        Assert.AreEqual(CellValueKind.Empty, sheet[2, 1].Value.Kind);
+        Assert.IsTrue(sheet.Store.TryGet(2, 1, out CellRecord stored) && stored.Value.IsEmpty, "No cached value is stored; a read would evaluate the formula.");
     }
 
     [TestMethod]

@@ -7926,3 +7926,62 @@ PowerSharp.Formatting.ShapeFormat.Hidden.get -> PowerSharp.Formatting.HiddenForm
 PowerSharp.Shapes.AutoShape.Format.get -> PowerSharp.Formatting.ShapeFormat!
 PowerSharp.Shapes.Connector.Format.get -> PowerSharp.Formatting.ShapeFormat!
 PowerSharp.Shapes.GroupShape.Format.get -> PowerSharp.Formatting.GroupFormat!
+PowerSharp.Spreadsheet.Cell.Calculate() -> PowerSharp.Spreadsheet.CellValue
+PowerSharp.Spreadsheet.ChartWorkbook.Recalculate(PowerSharp.Spreadsheet.RecalculationOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Spreadsheet.RecalculationResult!
+PowerSharp.Spreadsheet.FormulaCycle
+PowerSharp.Spreadsheet.FormulaCycle.<Clone>$() -> PowerSharp.Spreadsheet.FormulaCycle!
+PowerSharp.Spreadsheet.FormulaCycle.Cells.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Spreadsheet.FormulaCycle.Cells.init -> void
+PowerSharp.Spreadsheet.FormulaCycle.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Cells) -> void
+PowerSharp.Spreadsheet.FormulaCycle.Equals(PowerSharp.Spreadsheet.FormulaCycle? other) -> bool
+PowerSharp.Spreadsheet.FormulaCycle.FormulaCycle(System.Collections.Generic.IReadOnlyList<string!>! Cells) -> void
+PowerSharp.Spreadsheet.RecalculationOptions
+PowerSharp.Spreadsheet.RecalculationOptions.<Clone>$() -> PowerSharp.Spreadsheet.RecalculationOptions!
+PowerSharp.Spreadsheet.RecalculationOptions.Equals(PowerSharp.Spreadsheet.RecalculationOptions? other) -> bool
+PowerSharp.Spreadsheet.RecalculationOptions.Full.get -> bool
+PowerSharp.Spreadsheet.RecalculationOptions.Full.init -> void
+PowerSharp.Spreadsheet.RecalculationOptions.IncludeVolatile.get -> bool?
+PowerSharp.Spreadsheet.RecalculationOptions.IncludeVolatile.init -> void
+PowerSharp.Spreadsheet.RecalculationOptions.Progress.get -> System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>?
+PowerSharp.Spreadsheet.RecalculationOptions.Progress.init -> void
+PowerSharp.Spreadsheet.RecalculationOptions.RandomSeed.get -> ulong
+PowerSharp.Spreadsheet.RecalculationOptions.RandomSeed.init -> void
+PowerSharp.Spreadsheet.RecalculationOptions.RecalculationOptions() -> void
+PowerSharp.Spreadsheet.RecalculationOptions.ThrowOnCircularReference.get -> bool?
+PowerSharp.Spreadsheet.RecalculationOptions.ThrowOnCircularReference.init -> void
+PowerSharp.Spreadsheet.RecalculationOptions.Time.get -> System.TimeProvider?
+PowerSharp.Spreadsheet.RecalculationOptions.Time.init -> void
+PowerSharp.Spreadsheet.RecalculationResult
+PowerSharp.Spreadsheet.RecalculationResult.<Clone>$() -> PowerSharp.Spreadsheet.RecalculationResult!
+PowerSharp.Spreadsheet.RecalculationResult.ChangedCellReferences.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Spreadsheet.RecalculationResult.ChangedCellReferences.init -> void
+PowerSharp.Spreadsheet.RecalculationResult.ChangedCellReferencesTruncated.get -> bool
+PowerSharp.Spreadsheet.RecalculationResult.ChangedCellReferencesTruncated.init -> void
+PowerSharp.Spreadsheet.RecalculationResult.ChangedCells.get -> int
+PowerSharp.Spreadsheet.RecalculationResult.ChangedCells.init -> void
+PowerSharp.Spreadsheet.RecalculationResult.Cycles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.FormulaCycle!>!
+PowerSharp.Spreadsheet.RecalculationResult.Cycles.init -> void
+PowerSharp.Spreadsheet.RecalculationResult.Deconstruct(out int EvaluatedCells, out int ChangedCells, out int ErrorCells, out System.Collections.Generic.IReadOnlyList<string!>! ChangedCellReferences, out bool ChangedCellReferencesTruncated, out System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.FormulaCycle!>! Cycles, out System.Collections.Generic.IReadOnlyList<string!>! UnsupportedFunctions) -> void
+PowerSharp.Spreadsheet.RecalculationResult.Equals(PowerSharp.Spreadsheet.RecalculationResult? other) -> bool
+PowerSharp.Spreadsheet.RecalculationResult.ErrorCells.get -> int
+PowerSharp.Spreadsheet.RecalculationResult.ErrorCells.init -> void
+PowerSharp.Spreadsheet.RecalculationResult.EvaluatedCells.get -> int
+PowerSharp.Spreadsheet.RecalculationResult.EvaluatedCells.init -> void
+PowerSharp.Spreadsheet.RecalculationResult.RecalculationResult(int EvaluatedCells, int ChangedCells, int ErrorCells, System.Collections.Generic.IReadOnlyList<string!>! ChangedCellReferences, bool ChangedCellReferencesTruncated, System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.FormulaCycle!>! Cycles, System.Collections.Generic.IReadOnlyList<string!>! UnsupportedFunctions) -> void
+PowerSharp.Spreadsheet.RecalculationResult.UnsupportedFunctions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Spreadsheet.RecalculationResult.UnsupportedFunctions.init -> void
+override PowerSharp.Spreadsheet.FormulaCycle.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.FormulaCycle.GetHashCode() -> int
+override PowerSharp.Spreadsheet.FormulaCycle.ToString() -> string!
+override PowerSharp.Spreadsheet.RecalculationOptions.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.RecalculationOptions.GetHashCode() -> int
+override PowerSharp.Spreadsheet.RecalculationOptions.ToString() -> string!
+override PowerSharp.Spreadsheet.RecalculationResult.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.RecalculationResult.GetHashCode() -> int
+override PowerSharp.Spreadsheet.RecalculationResult.ToString() -> string!
+static PowerSharp.Spreadsheet.FormulaCycle.operator !=(PowerSharp.Spreadsheet.FormulaCycle? left, PowerSharp.Spreadsheet.FormulaCycle? right) -> bool
+static PowerSharp.Spreadsheet.FormulaCycle.operator ==(PowerSharp.Spreadsheet.FormulaCycle? left, PowerSharp.Spreadsheet.FormulaCycle? right) -> bool
+static PowerSharp.Spreadsheet.RecalculationOptions.operator !=(PowerSharp.Spreadsheet.RecalculationOptions? left, PowerSharp.Spreadsheet.RecalculationOptions? right) -> bool
+static PowerSharp.Spreadsheet.RecalculationOptions.operator ==(PowerSharp.Spreadsheet.RecalculationOptions? left, PowerSharp.Spreadsheet.RecalculationOptions? right) -> bool
+static PowerSharp.Spreadsheet.RecalculationResult.operator !=(PowerSharp.Spreadsheet.RecalculationResult? left, PowerSharp.Spreadsheet.RecalculationResult? right) -> bool
+static PowerSharp.Spreadsheet.RecalculationResult.operator ==(PowerSharp.Spreadsheet.RecalculationResult? left, PowerSharp.Spreadsheet.RecalculationResult? right) -> bool

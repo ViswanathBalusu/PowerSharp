@@ -2,6 +2,7 @@
 
 using System;
 using System.Runtime.CompilerServices;
+using PowerSharp.Spreadsheet.Calculation;
 using PowerSharp.Spreadsheet.Formulas;
 
 namespace PowerSharp.Spreadsheet;
@@ -72,6 +73,28 @@ public sealed partial class Cell : IEquatable<Cell>
 
     /// <summary>Gets a value that tells whether the row or the column of the cell is hidden (FR-CHM-274).</summary>
     public bool IsHidden => Worksheet.IsRowHidden(Row) || Worksheet.IsColumnHidden(Column);
+
+    /// <summary>
+    /// Evaluates the cell and those of its precedents that are dirty or have no cached value, in every calculation mode, commits their values, marks
+    /// the dependants of what changed dirty, and returns the value of the cell (spec 16 section 6.12.1). A cell without a formula returns its value.
+    /// Volatile cells with a cached value keep it unless <see cref="ChartWorkbookOptions.RecalculateVolatileFunctions"/> is set. A call made while a
+    /// recalculation of the workbook runs evaluates nothing and returns the stored value.
+    /// </summary>
+    /// <returns>The value of the cell.</returns>
+    /// <exception cref="FormulaCircularReferenceException">
+    /// The cell or one of the precedents evaluated is in a circular reference while <see cref="ChartWorkbookOptions.ThrowOnCircularReference"/> is
+    /// <see langword="true"/>; no value changed.
+    /// </exception>
+    public CellValue Calculate()
+    {
+        WorkbookCalculation calculation = Worksheet.Workbook.Calculation;
+        if (calculation.IsCalculating)
+        {
+            return Worksheet.Store.TryGet(Row, Column, out CellRecord record) ? record.Value : default;
+        }
+
+        return calculation.Run(() => Worksheet.Workbook.Recalculator.Calculate(Worksheet, Row, Column));
+    }
 
     /// <summary>Gets a value that tells whether another cell is the same cell of the same worksheet.</summary>
     /// <param name="other">The other handle, or <see langword="null"/>.</param>

@@ -236,18 +236,37 @@ internal sealed class WorkbookCalculation
         return value;
     }
 
-    private void Run(Action action)
+    /// <summary>
+    /// Runs a calculation as a calculator runs: with the <see cref="DirtyTracker"/> suspended, so that the values it commits mark nothing dirty, and
+    /// with <see cref="IsCalculating"/> set, so that the reads and edits it causes evaluate nothing. <c>ChartWorkbook.Recalculate</c> and
+    /// <c>Cell.Calculate</c> run the recalculator through this.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="calculation">The calculation.</param>
+    /// <returns>The result of the calculation.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="calculation"/> is <see langword="null"/>.</exception>
+    internal TResult Run<TResult>(Func<TResult> calculation)
     {
+        ArgumentNullException.ThrowIfNull(calculation);
         _running++;
         Dirty.Suspend();
         try
         {
-            action();
+            return calculation();
         }
         finally
         {
             Dirty.Resume();
             _running--;
         }
+    }
+
+    private void Run(Action action)
+    {
+        _ = Run(() =>
+        {
+            action();
+            return true;
+        });
     }
 }

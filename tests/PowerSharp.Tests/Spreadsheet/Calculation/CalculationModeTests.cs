@@ -107,6 +107,7 @@ public sealed class CalculationModeTests
         }
 
         ChartWorkbook noCalculator = NewBook(CalculationMode.OnEdit);
+        noCalculator.Calculation.Calculator = null;
         Assert.IsFalse(noCalculator.Calculation.RecalculateFor(CalculationTrigger.ChartRefresh), "Nothing runs before a calculator is registered.");
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => noCalculator.Calculation.RecalculateFor(CalculationTrigger.FirstRead));
     }
@@ -157,6 +158,7 @@ public sealed class CalculationModeTests
         foreach (CalculationMode mode in s_modes)
         {
             ChartWorkbook book = NewBook(mode);
+            book.Calculation.Calculator = null;
             Formula(book, "B1", "A1+1");
             var calculator = new RecordingCalculator { Result = CellValue.FromNumber(42) };
             book.Calculation.Calculator = calculator;
@@ -205,6 +207,7 @@ public sealed class CalculationModeTests
     public void FirstRead_WithoutACalculator_ReadsAsEmpty()
     {
         ChartWorkbook book = NewBook(CalculationMode.OnEdit);
+        book.Calculation.Calculator = null;
         Formula(book, "B1", "A1+1");
         Assert.IsTrue(book.GetCell("B1").Value.IsEmpty);
     }

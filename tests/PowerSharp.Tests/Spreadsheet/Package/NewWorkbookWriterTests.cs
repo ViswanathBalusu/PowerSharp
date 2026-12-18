@@ -727,7 +727,7 @@ public sealed class NewWorkbookWriterTests
         Assert.AreEqual(string.Empty, back.Worksheets[0][2, 0].Value.Text);
         Assert.AreEqual(CellValueKind.Text, back.Worksheets[0][2, 0].Value.Kind);
         Assert.AreEqual("x\u0001", back.Worksheets[0][7, 0].Value.Text);
-        Assert.AreEqual(CellValueKind.Empty, back.Worksheets[0][5, 0].Value.Kind);
+        Assert.IsTrue(back.Worksheets[0].Store.TryGet(5, 0, out CellRecord uncached) && uncached.Value.IsEmpty, "No cached value is read back.");
     }
 
     [TestMethod]

@@ -778,7 +778,7 @@ public sealed class WorksheetReadTests
         AssertValue(Text("ab"), worksheet, 2, 0);
 
         Assert.AreEqual("B1", worksheet[3, 0].Formula);
-        Assert.AreEqual(CellValueKind.Empty, worksheet[3, 0].Value.Kind, "A formula without a cached value has no value.");
+        Assert.AreEqual(CellValueKind.Empty, RecordAt(worksheet, 3, 0).Value.Kind, "A formula without a cached value has no value stored.");
 
         CellFormulaDetails others = RecordAt(worksheet, 4, 0).FormulaDetails!;
         Assert.IsFalse(others.CalculateAlways);
