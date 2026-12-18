@@ -1,0 +1,213 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using PowerSharp.Formats.Pptx.Drawing;
+using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Values;
+using PowerSharp.RichText;
+using PowerSharp.Shapes.Geometry;
+
+namespace PowerSharp.Formats.Pptx.Text;
+
+/// <summary>
+/// Writes a <see cref="TextBodyProperties"/> as <c>a:bodyPr</c> (<c>CT_TextBodyProperties</c>; spec 11 section 5.1, SR-TXT-001, SR-TXT-018 to SR-TXT-020, SR-TXT-022, SR-TXT-025,
+/// SR-TXT-026, SR-TXT-028, SR-TXT-162 to SR-TXT-164, SR-TXT-167), the inverse of <see cref="BodyPropertiesReader"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>Element.</b> <see cref="Write"/> always writes the element, as <c>&lt;a:bodyPr /&gt;</c> when the properties declare nothing and have nothing preserved (SR-TXT-001); the
+/// caller starts the text body that holds it and writes it first.
+/// </para>
+/// <para>
+/// <b>Attributes.</b> Only the declared attributes are written, in the order of the schema, whether or not they hold their default (SR-TXT-019): booleans as <c>1</c> and <c>0</c>
+/// (SR-TXT-018), lengths as integer EMU, the rotation as integer 1/60,000 degree, percentages as integers in Transitional and the first edition of ECMA-376 and as percent strings in Strict
+/// (SR-TXT-160). A token that the model holds as an unknown member is written back as its raw token (SR-TXT-167). The values are those of the model, which the reader clamped into
+/// the range of their type; a value that is outside its range in the file is therefore written clamped, and the lexical value of the file is not kept (SR-TXT-162, see the open question 12 of
+/// spec 11). Unknown attributes that the reader kept are written after the known ones, at the attributes anchor (SR-TXT-163).
+/// </para>
+/// <para>
+/// <b>Children.</b> In the order of SR-TXT-020: the warp (<c>a:prstTxWarp</c>, with an <c>a:avLst</c> that holds the guides in the order they were given, empty when there are none, as
+/// PowerPoint writes it), the autofit choice (<c>a:normAutofit</c> with <c>fontScale</c> and <c>lnSpcReduction</c> only when declared), then the preserved content that sits there
+/// (<c>a:scene3d</c>, <c>a:sp3d</c>, <c>a:flatTx</c>, unknown children; SR-TXT-164) and the extension list last (SR-TXT-028). The warp guides come from the caller because
+/// <see cref="TextBodyProperties"/> has no slot for them yet (see <see cref="BodyPropertiesReadResult"/>); without a declared warp they are not written.
+/// </para>
+/// <para>
+/// <b>Preserved content.</b> It needs an emitter that has planned the payloads of <c>source</c> and written the root of the part; without one it is dropped, as the reader drops it
+/// without a recorder.
+/// </para>
+/// </remarks>
+internal static class BodyPropertiesWriter
+{
+    private const string BodyPr = "bodyPr";
+    private const string PrstTxWarp = "prstTxWarp";
+    private const string AvLst = "avLst";
+
+    private static readonly PptxAttributeOrder s_order = new(
+        "rot", "spcFirstLastPara", "vertOverflow", "horzOverflow", "vert", "wrap", "lIns", "tIns", "rIns", "bIns", "numCol", "spcCol", "rtlCol",
+        "fromWordArt", "anchor", "anchorCtr", "forceAA", "upright", "compatLnSpc");
+
+    private static readonly PptxAttributeOrder s_warpOrder = new("prst");
+    private static readonly PptxAttributeOrder s_guideOrder = new("name", "fmla");
+    private static readonly PptxAttributeOrder s_autofitOrder = new("fontScale", "lnSpcReduction");
+
+    /// <summary>Writes the properties as the <c>a:bodyPr</c> element, as a child of the element that the writer has open.</summary>
+    /// <param name="writer">The part writer, with the text body element open.</param>
+    /// <param name="source">The properties to write.</param>
+    /// <param name="emitter">The emitter of the part, which has planned the payloads of <paramref name="source"/> and written the root, or <see langword="null"/> to drop preserved content.</param>
+    /// <param name="warpGuides">The adjustment guides of the warp, in file order, as <see cref="BodyPropertiesReadResult.WarpGuides"/> gave them, or <see langword="null"/> for none.</param>
+    /// <param name="extensionLayout">The order of the extensions as read, or <see langword="null"/>.</param>
+    /// <param name="prefix">The prefix of the DrawingML namespace, which the root of the part declares.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="writer"/>, <paramref name="source"/> or <paramref name="prefix"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The emitter has not written its root, or a payload was not planned.</exception>
+    public static void Write(
+        PptxXmlWriter writer,
+        TextBodyProperties source,
+        PreservedXmlEmitter? emitter = null,
+        IReadOnlyList<GeometryGuide>? warpGuides = null,
+        ExtensionListLayout? extensionLayout = null,
+        string prefix = DrawingColorWriter.DefaultPrefix)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(prefix);
+
+        writer.StartElement(prefix, BodyPr, s_order);
+        WriteAttributes(writer, source);
+        _ = emitter?.WriteAttributes(writer.Writer, source);
+
+        var gaps = new TextWriteSupport.ChildGaps(writer, emitter, source);
+        if (WriteWarp(writer, prefix, source, warpGuides, gaps))
+        {
+            gaps.ChildWritten();
+        }
+
+        if (WriteAutofit(writer, prefix, source, gaps))
+        {
+            gaps.ChildWritten();
+        }
+
+        gaps.Finish();
+        TextWriteSupport.WriteExtensions(writer, prefix, BodyPr, source, emitter, extensionLayout);
+        writer.EndElement();
+    }
+
+    private static void WriteAttributes(PptxXmlWriter writer, TextBodyProperties source)
+    {
+        if (source.Rotation is { } rotation)
+        {
+            writer.WriteAngle("rot", rotation, AngleType.Angle);
+        }
+
+        WriteBoolean(writer, "spcFirstLastPara", source.SpaceFirstLastParagraph);
+        TextWriteSupport.WriteToken(writer, "vertOverflow", TextTokens.VerticalOverflow, source.VerticalOverflow, source.VerticalOverflowRawToken);
+        TextWriteSupport.WriteToken(writer, "horzOverflow", TextTokens.HorizontalOverflow, source.HorizontalOverflow, source.HorizontalOverflowRawToken);
+        TextWriteSupport.WriteToken(writer, "vert", TextTokens.VerticalText, source.VerticalType, source.VerticalTypeRawToken);
+        TextWriteSupport.WriteToken(writer, "wrap", TextTokens.Wrapping, source.Wrap, source.WrapRawToken);
+        WriteInset(writer, "lIns", source.InsetLeft);
+        WriteInset(writer, "tIns", source.InsetTop);
+        WriteInset(writer, "rIns", source.InsetRight);
+        WriteInset(writer, "bIns", source.InsetBottom);
+        if (source.ColumnCount is { } columns)
+        {
+            writer.WriteInt32("numCol", columns);
+        }
+
+        if (source.ColumnSpacing is { } spacing)
+        {
+            writer.WriteCoordinate("spcCol", spacing, CoordinateType.PositiveCoordinate32);
+        }
+
+        WriteBoolean(writer, "rtlCol", source.RightToLeftColumns);
+        WriteBoolean(writer, "fromWordArt", source.FromWordArt);
+        TextWriteSupport.WriteToken(writer, "anchor", TextTokens.Anchor, source.Anchor, source.AnchorRawToken);
+        WriteBoolean(writer, "anchorCtr", source.AnchorCenter);
+        WriteBoolean(writer, "forceAA", source.ForceAntialias);
+        WriteBoolean(writer, "upright", source.Upright);
+        WriteBoolean(writer, "compatLnSpc", source.CompatibleLineSpacing);
+    }
+
+    private static void WriteBoolean(PptxXmlWriter writer, string attribute, bool? value)
+    {
+        if (value is { } declared)
+        {
+            writer.WriteBoolean(attribute, declared);
+        }
+    }
+
+    // A negative inset is written as the file declares it (FR-TXT-021).
+    private static void WriteInset(PptxXmlWriter writer, string attribute, Length? value)
+    {
+        if (value is { } inset)
+        {
+            writer.WriteCoordinate(attribute, inset, CoordinateType.Coordinate32);
+        }
+    }
+
+    // Writes the warp when the properties declare a preset; returns whether it was written.
+    private static bool WriteWarp(PptxXmlWriter writer, string prefix, TextBodyProperties source, IReadOnlyList<GeometryGuide>? guides, TextWriteSupport.ChildGaps gaps)
+    {
+        if (source.WarpPreset is not { } preset || TextWriteSupport.TokenOf(TextTokens.WarpPreset, preset, source.WarpPresetRawToken) is not { } token)
+        {
+            return false;
+        }
+
+        gaps.BeforeChild();
+        writer.StartElement(prefix, PrstTxWarp, s_warpOrder);
+        writer.WriteAttribute("prst", token);
+        writer.StartElement(prefix, AvLst);
+        if (guides is not null)
+        {
+            foreach (GeometryGuide guide in guides)
+            {
+                writer.StartElement(prefix, "gd", s_guideOrder);
+                writer.WriteAttribute("name", guide.Name);
+                writer.WriteAttribute("fmla", guide.Formula.Text);
+                writer.EndElement();
+            }
+        }
+
+        writer.EndElement();
+        writer.EndElement();
+        return true;
+    }
+
+    // Writes the autofit choice when the properties declare one; returns whether it was written. fontScale and lnSpcReduction are written only when declared (SR-TXT-022).
+    private static bool WriteAutofit(PptxXmlWriter writer, string prefix, TextBodyProperties source, TextWriteSupport.ChildGaps gaps)
+    {
+        if (source.Autofit is not { } autofit)
+        {
+            return false;
+        }
+
+        gaps.BeforeChild();
+        switch (autofit)
+        {
+            case Autofit.None:
+                writer.StartElement(prefix, "noAutofit");
+                break;
+            case Autofit.Shape:
+                writer.StartElement(prefix, "spAutoFit");
+                break;
+            case Autofit.Normal normal:
+                writer.StartElement(prefix, "normAutofit", s_autofitOrder);
+                if (normal.FontScale is { } fontScale)
+                {
+                    writer.WritePercentage("fontScale", fontScale, PercentageType.PositivePercentage);
+                }
+
+                if (normal.LineSpacingReduction is { } reduction)
+                {
+                    writer.WritePercentage("lnSpcReduction", reduction, PercentageType.PositivePercentage);
+                }
+
+                break;
+            default:
+                return false;
+        }
+
+        writer.EndElement();
+        return true;
+    }
+}
