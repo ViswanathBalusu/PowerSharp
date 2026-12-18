@@ -1740,7 +1740,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.22.02 — Calculation modes and dirty marking
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T16.22.01
 - Spec: FR-CHM-320

@@ -1049,7 +1049,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.16.02 — Legacy comments part with threading
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T07.16.01, T07.04.05
 - Spec: SR-DOM-042..044, FR-DOM-175
@@ -1069,7 +1069,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.16.04 — Modern comments part with replies and status
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T07.16.03, T07.04.03
 - Spec: SR-DOM-051..053, SR-DOM-057

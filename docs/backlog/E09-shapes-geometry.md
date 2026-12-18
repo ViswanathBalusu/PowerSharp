@@ -139,7 +139,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.02.02 — Transform composition and group child mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T09.02.01
 - Spec: FR-SHP-053, FR-SHP-054, FR-SHP-055
@@ -159,7 +159,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.02.04 — Non-visual property and lock reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T09.02.03, T09.01.05, T09.01.06
 - Spec: SR-SHP-020, SR-SHP-021, SR-SHP-022, SR-SHP-023, SR-SHP-024, SR-SHP-025, SR-SHP-026, SR-SHP-027, SR-SHP-030..035, FR-SHP-028, FR-SHP-040
@@ -169,7 +169,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.02.05 — Transform reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T09.02.01, T09.02.03
 - Spec: SR-SHP-040, SR-SHP-041, SR-SHP-042, SR-SHP-043, SR-SHP-044, SR-SHP-046
@@ -179,7 +179,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.02.06 — AlternateContent shape reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T09.02.03, S06.03
 - Spec: SR-SHP-070, SR-SHP-075, FR-SHP-009

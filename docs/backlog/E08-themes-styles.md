@@ -65,7 +65,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.01.04 — Theme ownership and overrides
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T08.01.03
 - Spec: FR-THM-003, FR-THM-100..103

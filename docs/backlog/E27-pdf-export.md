@@ -391,7 +391,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.06.02 — Axial and radial shadings painted with sh
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T27.06.01
 - Spec: FR-PDF-110, FR-PDF-111, SR-PDF-041, SR-PDF-042
@@ -441,7 +441,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.06.07 — Linear-light interpolation approximation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T27.06.01
 - Spec: FR-PDF-116

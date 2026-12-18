@@ -78,7 +78,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.01.05 — Fill reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T10.01.02, T10.01.03, T10.01.04, S21.01
 - Spec: SR-FMT-001, SR-FMT-002, SR-FMT-003, SR-FMT-010, SR-FMT-011, SR-FMT-012, SR-FMT-013, SR-FMT-014, SR-FMT-020, SR-FMT-021, SR-FMT-030, SR-FMT-031, SR-FMT-033, SR-FMT-034, SR-FMT-035, SR-FMT-036, SR-FMT-037

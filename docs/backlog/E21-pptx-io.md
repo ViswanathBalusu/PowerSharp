@@ -394,7 +394,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.04.08 — Table-styles hand-off and default settings parts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.04.02
 - Spec: FR-PPTX-076, FR-PPTX-138, FR-PPTX-139
@@ -674,7 +674,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.09.06 — Saving slide subsets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T21.09.02, T21.04.02
 - Spec: FR-PPTX-009
