@@ -4,11 +4,16 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Text;
+using System.Threading;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats;
+using PowerSharp.Packaging.Detection;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Progress;
 
 namespace PowerSharp.Formats.Pptx;
@@ -77,6 +82,23 @@ internal sealed record PptxTextScanOptions(bool IncludeNotes = true, bool Includ
     public static PptxTextScanOptions Default { get; } = new();
 }
 
+/// <summary>What the scanner reports about one slide of <c>p:sldIdLst</c>, whether or not the slide holds text (spec 21 section 6.12, FR-PPTX-262).</summary>
+/// <param name="Index">The zero-based position of the slide in <c>p:sldIdLst</c>; the <see cref="ScannedText.SlideIndex"/> of its items.</param>
+/// <param name="Number">The number of the slide: <see cref="PptxTextScan.FirstSlideNumber"/> plus <paramref name="Index"/>, held at <see cref="int.MaxValue"/> when the sum would overflow.</param>
+/// <param name="SlideId">The <c>id</c> of the slide's <c>p:sldId</c>, or <see langword="null"/> when it has none or it is not a number.</param>
+/// <param name="Hidden">Whether the slide is hidden: its <c>p:sld</c> has <c>show</c> set to false. A slide part that cannot be read is not hidden.</param>
+internal readonly record struct ScannedSlide(int Index, int Number, uint? SlideId, bool Hidden);
+
+/// <summary>
+/// The text of a package that <see cref="PptxTextScanner.ScanStream"/> read: the items of <see cref="PptxTextScanner.Scan"/> and the facts of the
+/// presentation that the text needs (spec 21 section 6.12, FR-PPTX-262; spec 34 FR-LOW-127).
+/// </summary>
+/// <param name="FirstSlideNumber"><c>firstSlideNum</c> of <c>p:presentation</c>, as read (1 when it is missing or not a number).</param>
+/// <param name="Title">The <c>dc:title</c> of the core properties, or <see langword="null"/> when the package has none or it is empty or unreadable.</param>
+/// <param name="Slides">One entry per slide of <c>p:sldIdLst</c>, in list order, whether or not the slide has items.</param>
+/// <param name="Items">The items, slide by slide, in the order of <see cref="PptxTextScanner.Scan"/>.</param>
+internal sealed record PptxTextScan(int FirstSlideNumber, string? Title, IReadOnlyList<ScannedSlide> Slides, IReadOnlyList<ScannedText> Items);
+
 /// <summary>
 /// Enumerates the text of the slides of a PPTX-family package, and of their notes, directly from the parts with the streaming reader and without
 /// building the model, for the fast extraction of chapter 34 (spec 21 section 6.12, FR-PPTX-262, FR-LOW-127).
@@ -127,11 +149,15 @@ internal sealed class PptxTextScanner
     // The namespace of the modern comments, [MS-PPTX] 2.1.5 (the "p188" of the known namespaces).
     private const string PowerPoint2018Main = "http://schemas.microsoft.com/office/powerpoint/2018/8/main";
 
+    // The first slide number of a presentation that declares none (p:presentation@firstSlideNum, ECMA-376 default).
+    private const int DefaultFirstSlideNumber = 1;
+
     private static readonly SearchValues<char> s_lineBreakCharacters = SearchValues.Create("\r\n\u2028\u2029");
 
     private readonly OpcPackage _package;
     private readonly PptxReadContext _context;
     private readonly ScanNames _names;
+    private int _firstSlideNumber = DefaultFirstSlideNumber;
 
     /// <summary>Initializes a scanner over a package.</summary>
     /// <param name="package">The package.</param>
@@ -153,10 +179,112 @@ internal sealed class PptxTextScanner
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">A part exceeds a limit (raised while the sequence is enumerated).</exception>
     public IEnumerable<ScannedText> Scan(PptxTextScanOptions? options = null)
     {
-        return ScanCore(options ?? PptxTextScanOptions.Default);
+        return ScanCore(options ?? PptxTextScanOptions.Default, null);
     }
 
-    private IEnumerable<ScannedText> ScanCore(PptxTextScanOptions options)
+    /// <summary>
+    /// Scans the whole package and returns the items with the facts of the presentation that its text needs: the first slide number, one entry per
+    /// slide with its number, id and hidden flag, and the title of the core properties (FR-PPTX-262, FR-LOW-127).
+    /// </summary>
+    /// <param name="options">What to enumerate, or <see langword="null"/> for <see cref="PptxTextScanOptions.Default"/>.</param>
+    /// <returns>The items and the facts.</returns>
+    /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">A part exceeds a limit.</exception>
+    public PptxTextScan ScanAll(PptxTextScanOptions? options = null)
+    {
+        var items = new List<ScannedText>();
+        var slides = new List<ScannedSlide>();
+        foreach (ScannedText item in ScanCore(options ?? PptxTextScanOptions.Default, slides))
+        {
+            items.Add(item);
+        }
+
+        return new PptxTextScan(_firstSlideNumber, ReadTitle(), slides, items);
+    }
+
+    /// <summary>
+    /// Opens a PPTX-family package from a stream and scans it in an operation of its own: the limits, diagnostics, clock and cancellation of the
+    /// load options bound it, and the operation ends before the method returns (FR-PPTX-262, spec 34 FR-LOW-127).
+    /// </summary>
+    /// <param name="stream">
+    /// The document, readable. A seekable stream that is at its start is read in place and is left at its start; any other stream (not seekable, or
+    /// not at its start) is copied from its position to memory first, within <c>MaxInputBytes</c>. It is never disposed.
+    /// </param>
+    /// <param name="options">The load options (limits, diagnostics, clock, format), or <see langword="null"/> for the defaults. The password is not used: an encrypted package is not read here.</param>
+    /// <param name="scanOptions">What to enumerate, or <see langword="null"/> for <see cref="PptxTextScanOptions.Default"/>.</param>
+    /// <param name="cancellationToken">A token that cancels the scan.</param>
+    /// <returns>
+    /// The scan, or <see langword="null"/> when the content is not a PPTX-family package that the scanner reads without a password: not an OOXML
+    /// presentation, a flat OPC document, an encrypted package, or a <see cref="LoadOptions.Format"/> of another family. The stream has not been read
+    /// past what detection needs then, and nothing is reported about it.
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="stream"/> cannot be read, or <paramref name="options"/> is invalid.</exception>
+    /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The input, a part or the package exceeds a limit (PS0511).</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.CorruptDocumentException">The package is damaged beyond what the repair of the package layer recovers.</exception>
+    public static PptxTextScan? ScanStream(Stream stream, LoadOptions? options = null, PptxTextScanOptions? scanOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        if (!stream.CanRead)
+        {
+            throw new ArgumentException("The stream must be readable.", nameof(stream));
+        }
+
+        LoadOptions load = options ?? new LoadOptions();
+        load.Validate();
+        if (load.Format is { } format && !IsPptxFamily(format))
+        {
+            return null;
+        }
+
+        using var scope = new OperationScope(load.Limits, load.Diagnostics.CreateReporter(), timeProvider: load.TimeProvider, cancellation: cancellationToken);
+        var source = InspectionSource.ForStream(stream);
+        return scope.Run(running => source.Use(running, readable => ScanPackage(readable, scanOptions, running)));
+    }
+
+    // The native formats that are OOXML packages of the PPTX family; a flat OPC document and an encrypted package are not read here.
+    private static bool IsPptxFamily(DocumentFormat format)
+    {
+        return format is DocumentFormat.Pptx or DocumentFormat.Pptm or DocumentFormat.Ppsx or DocumentFormat.Ppsm or DocumentFormat.Potx or DocumentFormat.Potm;
+    }
+
+    private static PptxTextScan? ScanPackage(Stream stream, PptxTextScanOptions? scanOptions, OperationScope scope)
+    {
+        DetectionResult detection = FormatDetector.Detect(stream, fileName: null, scope);
+        if (detection.Format is not (DetectedFormat.Pptx or DetectedFormat.Pptm or DetectedFormat.Ppsx or DetectedFormat.Ppsm or DetectedFormat.Potx or DetectedFormat.Potm))
+        {
+            return null;
+        }
+
+        stream.Position = 0;
+        using var package = OpcPackage.Open(stream, PackageReadOptions.Default, scope);
+        var scanner = new PptxTextScanner(package, new PptxReadContext(scope, conformance: package.Conformance));
+        return scanner.ScanAll(scanOptions);
+    }
+
+    // The dc:title of the core properties part, or null: no part, no title, or a part that cannot be read (PS2103, as for any other part).
+    private string? ReadTitle()
+    {
+        if (CorePropertiesCodec.FindPart(_package.Relationships) is not { } name || _package.GetPart(name) is not { } part)
+        {
+            return null;
+        }
+
+        try
+        {
+            using Stream content = part.OpenRead();
+            string? title = CorePropertiesCodec.Read(content, _context.Scope, name).Title;
+            return string.IsNullOrEmpty(title) ? null : title;
+        }
+        catch (Exception exception) when (exception is XmlException or CorruptDocumentException)
+        {
+            ReportUnreadable(name.Value, _context.Scope.Diagnostics);
+            return null;
+        }
+    }
+
+    private IEnumerable<ScannedText> ScanCore(PptxTextScanOptions options, List<ScannedSlide>? slideFacts)
     {
         DiagnosticsReporter diagnostics = _context.Scope.Diagnostics;
         CancellationCheckpoint checkpoint = _context.Scope.CreateCheckpoint(1);
@@ -176,6 +304,7 @@ internal sealed class PptxTextScanner
             ListEntry slide = slides[index];
             state.Begin(PartKind.Slide, slide.Part.Name.Value, index, slide.Id, bodyOnly: false);
             ScanPart(slide.Part, _names.PresentationMl, _names.Sld, state);
+            slideFacts?.Add(new ScannedSlide(index, NumberOf(index), slide.Id, state.Hidden));
             foreach (ScannedText item in state.Items)
             {
                 yield return item;
@@ -250,6 +379,12 @@ internal sealed class PptxTextScanner
                 }
             }
         }
+    }
+
+    // The number of the slide at a position of the slide list: the first slide number plus the position (held at the largest int on overflow).
+    private int NumberOf(int index)
+    {
+        return (int)Math.Min((long)_firstSlideNumber + index, int.MaxValue);
     }
 
     // ---- the package ----------------------------------------------------------------------------------------------------------------------
@@ -340,6 +475,12 @@ internal sealed class PptxTextScanner
                     {
                         ReportUnexpectedRoot(reader, diagnostics);
                         return (slides, masters);
+                    }
+
+                    if (reader.GetAttribute(_names.FirstSlideNumAttribute) is not null
+                        && new PptxValueReader(_context, reader).TryReadInteger(_names.FirstSlideNumAttribute, int.MinValue, int.MaxValue, out long first))
+                    {
+                        _firstSlideNumber = (int)first;
                     }
 
                     continue;
@@ -437,6 +578,7 @@ internal sealed class PptxTextScanner
             // A part that cannot be read has no text, as it has no model content when the model reader keeps it as raw bytes (PS2103).
             state.Items.Clear();
             state.Layouts.Clear();
+            state.Hidden = false;
             ReportUnreadable(part.Name.Value, _context.Scope.Diagnostics);
         }
     }
@@ -470,6 +612,12 @@ internal sealed class PptxTextScanner
                             ReportUnexpectedRoot(reader, _context.Scope.Diagnostics);
                             state.Items.Clear();
                             return;
+                        }
+
+                        if (state.PartKind == PartKind.Slide && reader.GetAttribute(names.ShowAttribute) is not null
+                            && new PptxValueReader(_context, reader).TryReadBoolean(names.ShowAttribute, out bool show))
+                        {
+                            state.Hidden = !show;
                         }
                     }
 
@@ -917,6 +1065,9 @@ internal sealed class PptxTextScanner
 
         public PartKind PartKind => _partKind;
 
+        // Whether the slide part scanned last is hidden (p:sld@show is false); false for every other part and for a part that could not be read.
+        public bool Hidden { get; set; }
+
         public Role CurrentRole => _roles.Count == 0 ? Role.Other : _roles[^1];
 
         public bool InShape => _frameCount > 0;
@@ -932,6 +1083,7 @@ internal sealed class PptxTextScanner
             _layoutIndex = layoutIndex;
             _textEnabled = textEnabled;
             SeenLayouts = null;
+            Hidden = false;
         }
 
         // The master being scanned lists layouts that are wanted: the set holds those that earlier masters listed.
@@ -1144,7 +1296,13 @@ internal sealed class PptxTextScanner
             Reply = table.Atomize("reply");
             Text = table.Atomize("text");
             AuthorIdAttribute = table.Atomize("authorId");
+            FirstSlideNumAttribute = table.Atomize("firstSlideNum");
+            ShowAttribute = table.Atomize("show");
         }
+
+        public string FirstSlideNumAttribute { get; }
+
+        public string ShowAttribute { get; }
 
         public string P188 { get; }
 

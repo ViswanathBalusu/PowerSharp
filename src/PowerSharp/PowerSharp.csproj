@@ -26,6 +26,8 @@
     <InternalsVisibleTo Include="PptDump" />
     <!-- tools/PowerSharp.SchemaGen exports the schema of the internal source-generated DeckView contract (T38.10.01, FR-AIX-090). -->
     <InternalsVisibleTo Include="PowerSharp.SchemaGen" />
+    <!-- The fast path of PresentationText.Extract in PowerSharp.Conversion runs the PPTX text scanner of this assembly without building the model (T21.13.05, FR-PPTX-262, FR-LOW-127). -->
+    <InternalsVisibleTo Include="PowerSharp.Conversion" />
   </ItemGroup>
 
   <!--

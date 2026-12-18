@@ -892,10 +892,10 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.13.05 — Scanner entry for text extraction
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T21.13.02
-- Spec: FR-PPTX-061, FR-LOW-127
+- Spec: FR-PPTX-262, FR-LOW-127
 - Files: src/PowerSharp/Formats/Pptx/PptxTextScanner.cs, src/PowerSharp/PowerSharp.csproj
 - Done when: An entry that takes a `Stream` and `LoadOptions` opens the package, runs the scanner under its own operation scope and returns the scanned items with slide number (`firstSlideNum`), slide id, hidden flag and the document title, reachable from PowerSharp.Conversion through `InternalsVisibleTo` (found by T34.07.06: the scanner is internal and built from internal `PptxReadContext`, so `FastTextExtractor.Connected` stays null until this lands).
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/PptxTextScannerEntryTests.cs covers a stream input, the limits and the returned slide facts.
