@@ -407,7 +407,7 @@ internal sealed class FunctionBindings
     // Each family task adds its registration here, for example: CoreFunctions.Register(bindings);
     private static void RegisterFamilies(FunctionBindings bindings)
     {
-        _ = bindings;
+        CoreFunctions.Register(bindings);
     }
 }
 
