@@ -39,6 +39,15 @@ internal sealed class AesCbc : IDisposable
     /// <exception cref="PowerSharpException">The platform has no AES, code <c>PS2735</c>.</exception>
     public AesCbc(DiagnosticsReporter? reporter = null)
     {
+        _aes = CreatePlatformAes(reporter);
+    }
+
+    /// <summary>Creates the platform's AES implementation, for the revision 6 key algorithms that need raw CBC and ECB without this class's framing.</summary>
+    /// <param name="reporter">The reporter that receives <c>PS2735</c> before the exception is thrown, or <see langword="null"/> when the caller has none.</param>
+    /// <returns>A new AES instance that the caller disposes.</returns>
+    /// <exception cref="PowerSharpException">The platform has no AES, code <c>PS2735</c>.</exception>
+    internal static Aes CreatePlatformAes(DiagnosticsReporter? reporter = null)
+    {
         Aes? aes = null;
         try
         {
@@ -57,7 +66,7 @@ internal sealed class AesCbc : IDisposable
                 new PowerSharpException(descriptor.Code, descriptor.MessageTemplate.Format(ReadOnlySpan<KeyValuePair<string, string>>.Empty)));
         }
 
-        _aes = aes;
+        return aes;
     }
 
     /// <summary>Gets the length of the encrypted form of some data: the initialization vector, the data and 1 to 16 bytes of padding.</summary>

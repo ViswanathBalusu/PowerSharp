@@ -1231,7 +1231,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.18.03 — AES-256 revision 6
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T27.18.02
 - Spec: FR-PDF-360, FR-PDF-364, FR-PDF-365, FR-PDF-370
