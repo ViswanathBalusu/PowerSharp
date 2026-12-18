@@ -7833,3 +7833,21 @@ PowerSharp.Themes.ThemeOverride.Formats.set -> void
 PowerSharp.Themes.ThemeOverride.InitializeFromInherited(PowerSharp.Themes.ThemeComponents components) -> void
 PowerSharp.Themes.ThemeOverride.IsEmpty.get -> bool
 PowerSharp.Themes.ThemeOverride.ThemeOverride() -> void
+PowerSharp.Shapes.ShapeTransform
+PowerSharp.Shapes.ShapeTransform.Equals(PowerSharp.Shapes.ShapeTransform other) -> bool
+PowerSharp.Shapes.ShapeTransform.IsMirrored.get -> bool
+PowerSharp.Shapes.ShapeTransform.IsRigid.get -> bool
+PowerSharp.Shapes.ShapeTransform.LocalSize.get -> PowerSharp.Primitives.Geometry.Size2D
+PowerSharp.Shapes.ShapeTransform.M11.get -> double
+PowerSharp.Shapes.ShapeTransform.M12.get -> double
+PowerSharp.Shapes.ShapeTransform.M21.get -> double
+PowerSharp.Shapes.ShapeTransform.M22.get -> double
+PowerSharp.Shapes.ShapeTransform.M31.get -> double
+PowerSharp.Shapes.ShapeTransform.M32.get -> double
+PowerSharp.Shapes.ShapeTransform.ShapeTransform() -> void
+PowerSharp.Shapes.ShapeTransform.TransformPoint(double x, double y) -> (double X, double Y)
+override PowerSharp.Shapes.ShapeTransform.GetHashCode() -> int
+override PowerSharp.Shapes.ShapeTransform.ToString() -> string!
+static PowerSharp.Shapes.ShapeTransform.operator !=(PowerSharp.Shapes.ShapeTransform left, PowerSharp.Shapes.ShapeTransform right) -> bool
+static PowerSharp.Shapes.ShapeTransform.operator ==(PowerSharp.Shapes.ShapeTransform left, PowerSharp.Shapes.ShapeTransform right) -> bool
+~override PowerSharp.Shapes.ShapeTransform.Equals(object obj) -> bool

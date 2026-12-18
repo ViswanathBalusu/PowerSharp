@@ -139,7 +139,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.02.02 — Transform composition and group child mapping
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T09.02.01
 - Spec: FR-SHP-053, FR-SHP-054, FR-SHP-055
@@ -444,7 +444,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Depends on: T09.02.01, T01.06.01
 - Spec: IR-SHP-009, FR-SHP-051
 - Files: src/PowerSharp/Shapes/Effective/EffectiveFrameResolver.cs
-- Done when: `GetEffectiveFrame` resolves offset, extent, rotation and each flip independently from the shape, layout placeholder and master placeholder (S07.02 matching), then defaults, returning `EffectiveValue<ShapeFrame>` with the source level; results are cached by the version-stamped cache.
+- Done when: `GetEffectiveFrame` resolves offset, extent, rotation and each flip independently from the shape, layout placeholder and master placeholder (S07.02 matching), then defaults, returning `EffectiveValue<ShapeFrame>` with the source level; results are cached by the version-stamped cache. `Shape.GetLocalToSlideTransform()` wraps `TransformComposer` (T09.02.02) with a frame source over `GetEffectiveFrame`.
 - Tests: tests/PowerSharp.Tests/Shapes/Effective/EffectiveFrameTests.cs covers each level as the source, partial transforms at two levels and cache invalidation after a mutation.
 
 #### T09.06.02 — Effective geometry inheritance
