@@ -515,7 +515,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.06.05 — Island determinism across RIDs
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T25.06.03, T25.06.04, S03.12
 - Spec: FR-RAS-264
