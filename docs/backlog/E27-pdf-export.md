@@ -318,7 +318,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.05.01 — ExtGState registry
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T27.04.01
 - Spec: FR-PDF-090, FR-PDF-303
