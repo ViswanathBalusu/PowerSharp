@@ -1067,7 +1067,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.17.03 — Images, media, OLE and fonts writer
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T23.16.01
 - Spec: FR-ODP-384, FR-ODP-385, FR-ODP-390, FR-ODP-391
