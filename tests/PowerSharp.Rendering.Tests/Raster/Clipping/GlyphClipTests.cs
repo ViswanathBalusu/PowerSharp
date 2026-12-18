@@ -354,15 +354,18 @@ public sealed class GlyphClipTests
     }
 
     [TestMethod]
-    public void TheOutlinesAreThoseOfGlyphRunGeometry()
+    public void TheOutlinesArePlacedInDeviceSpaceAtTheQuantizedOrigins()
     {
-        GlyphRun run = Run(10f, 60f, 24f, 0xA5A5u, 0x1234u);
+        // T25.10.01: the clip uses the quantized placement of the glyph fills. Origins 10.3 and 34.2 across and 60.6 down land on the
+        // quarter-pixel grid at 10.25, 34.25 and 60.5, so the boxes span x 12.25..56.25 and y 32.5..60.5, in device pixels.
+        GlyphRun run = Run(10.3f, 60.6f, 23.9f, 0xA5A5u, 0x1234u);
         using var harness = new Harness();
         harness.Context.BeginPage(GlyphClipPage(run));
         try
         {
             Assert.IsTrue(GlyphClipBuilder.TryBuildOutline(harness.Context, new GlyphRunId(0), out Path outline));
-            Assert.AreEqual(GlyphRunGeometry.GetOutline(run), outline);
+            Assert.AreEqual(2, outline.SubpathCount);
+            Assert.AreEqual(new RectangleF(12.25f, 32.5f, 44f, 28f), outline.Bounds);
             Assert.AreEqual(SyntheticStyle.None, GlyphClipBuilder.StyleOf(run));
         }
         finally

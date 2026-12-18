@@ -19,6 +19,11 @@ namespace PowerSharp.Rendering.Raster.Clipping;
 /// <param name="Mask">The coverage inside <paramref name="Box"/>, or <see langword="null"/> when every pixel of the box has coverage 255.</param>
 internal readonly record struct ClipView(RectClip Box, ClipMask? Mask);
 
+/// <summary>The clip state that a layer hides while it is open and that <see cref="ClipStack.ExitLayer"/> restores (T25.05.01).</summary>
+/// <param name="Floor">The index of the first open clip that was visible.</param>
+/// <param name="BaseBox">The pixels of the surface that drawing went to.</param>
+internal readonly record struct ClipFrame(int Floor, RectClip BaseBox);
+
 /// <summary>
 /// The clips of a render: <c>PushClip</c> intersects the current clip with a path under its fill rule and antialias flag, <c>PopClip</c>
 /// restores the previous clip exactly (spec 25 section 4.4, FR-RAS-070 to FR-RAS-074, RR-RAS-011, T25.01.07). <c>PushClipGlyphs</c> opens
@@ -59,9 +64,11 @@ internal sealed class ClipStack : IDisposable
     private const int InitialCapacity = 16;
 
     private readonly ResourceBudget _budget;
-    private readonly RectClip _baseBox;
+    private readonly RectClip _pageBox;
+    private RectClip _baseBox;
     private Node[]? _nodes;
     private int _count;
+    private int _floor;
     private Scratch? _scratch;
 
     /// <summary>Initializes a stack with no clip: every pixel of a box is open.</summary>
@@ -72,14 +79,15 @@ internal sealed class ClipStack : IDisposable
     {
         ArgumentNullException.ThrowIfNull(budget);
         _budget = budget;
+        _pageBox = baseBox;
         _baseBox = baseBox;
     }
 
-    /// <summary>Gets the number of open clips.</summary>
-    internal int Depth => _count;
+    /// <summary>Gets the number of open clips of the surface that drawing goes to (the clips outside an open layer are hidden, see <see cref="EnterLayer"/>).</summary>
+    internal int Depth => _count - _floor;
 
     /// <summary>Gets the pixels that the current clip leaves open: the surface when no clip is open.</summary>
-    internal RectClip Box => _count == 0 ? _baseBox : _nodes![_count - 1].Box;
+    internal RectClip Box => _count == _floor ? _baseBox : _nodes![_count - 1].Box;
 
     /// <summary>Gets a value that tells whether the current clip leaves no pixel, so that drawing can be skipped.</summary>
     internal bool IsEmpty => Box.IsEmpty;
@@ -90,7 +98,7 @@ internal sealed class ClipStack : IDisposable
     /// <summary>Gets the number of masks that were built since the stack was created (a test hook; it has no effect on the output).</summary>
     internal long MasksBuilt { get; private set; }
 
-    private int Owner => _count == 0 ? -1 : _nodes![_count - 1].Owner;
+    private int Owner => _count == _floor ? -1 : _nodes![_count - 1].Owner;
 
     /// <summary>
     /// Intersects the current clip with the path of a <c>PushClip</c> under its fill rule and antialias flag. Rents nothing: a mask is
@@ -113,7 +121,7 @@ internal sealed class ClipStack : IDisposable
             page.Resources.Paths.TryGet(view.Path, out path);
         }
 
-        Open(context, path, view.FillRule, view.Antialias);
+        Open(context, path, context.State.Transform, view.FillRule, view.Antialias);
     }
 
     /// <summary>
@@ -137,7 +145,8 @@ internal sealed class ClipStack : IDisposable
         Path? outline = null;
         if (!Box.IsEmpty && !context.State.IsClipEmpty && GlyphClipBuilder.TryBuildOutline(context, view.GlyphRun, out Path built) && !built.IsEmpty)
         {
-            context.State.NarrowClip(HandlerGuards.ClipDeviceBounds(context, built, Opcode.PushClipGlyphs));
+            // The outline is in device space: its glyphs were placed with their quantized transforms (T25.10.01).
+            context.State.NarrowClip(built.Bounds);
             outline = built;
         }
         else
@@ -145,16 +154,72 @@ internal sealed class ClipStack : IDisposable
             context.State.NarrowClip(default);
         }
 
-        Open(context, outline, FillRule.NonZero, antialias: true);
+        Open(context, outline, Matrix3x2.Identity, FillRule.NonZero, antialias: true);
+    }
+
+    /// <summary>
+    /// Opens a clip around a layer (<c>LayerParams.ClipPathId</c>, FR-RAS-200): the same clip that <see cref="Push"/> makes of a path under
+    /// the non-zero rule with antialiasing, but of a path that no command carries. It is built lazily like any other and applies when the
+    /// layer is composited, not to its content. A <see langword="null"/> path (a clip that cannot be found) is an empty clip.
+    /// </summary>
+    /// <remarks>The caller has narrowed <see cref="RasterState.ClipBounds"/> to the device bounds of the path, as the executor does for a <c>PushClip</c>.</remarks>
+    /// <param name="context">The context of the render, with the state of the layer scope.</param>
+    /// <param name="path">The clip path in the space of the <c>PushLayer</c> command, or <see langword="null"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
+    internal void PushLayerClip(RenderContext context, Path? path)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        Open(context, path, context.State.Transform, FillRule.NonZero, antialias: true);
+    }
+
+    /// <summary>
+    /// Starts the clips of a layer surface: until <see cref="ExitLayer"/>, no clip that is open now applies, and the box of a draw with no
+    /// clip of its own is <paramref name="box"/>, the pixels of the layer surface in its own device space. The clips around the layer
+    /// are in the space of its parent; they cut the layer when it is composited onto the parent.
+    /// </summary>
+    /// <param name="box">The pixels of the layer surface, <c>[0, width) × [0, height)</c>, or <see cref="RectClip.Empty"/> for a layer whose content is skipped.</param>
+    /// <returns>What <see cref="ExitLayer"/> needs to restore.</returns>
+    internal ClipFrame EnterLayer(RectClip box)
+    {
+        var saved = new ClipFrame(_floor, _baseBox);
+        _floor = _count;
+        _baseBox = box;
+        return saved;
+    }
+
+    /// <summary>
+    /// Ends the clips of a layer surface: closes the clips that are still open inside it (none, when the scopes are balanced), returning
+    /// their masks, and makes the clips that <see cref="EnterLayer"/> hid current again.
+    /// </summary>
+    /// <param name="saved">The value that <see cref="EnterLayer"/> returned.</param>
+    internal void ExitLayer(ClipFrame saved)
+    {
+        while (_count > _floor)
+        {
+            Pop();
+        }
+
+        _floor = saved.Floor;
+        _baseBox = saved.BaseBox;
+    }
+
+    /// <summary>Closes clips until no more than <paramref name="depth"/> of them are open on the current surface.</summary>
+    /// <param name="depth">The number of clips to keep.</param>
+    internal void PopTo(int depth)
+    {
+        while (Depth > depth)
+        {
+            Pop();
+        }
     }
 
     /// <summary>
     /// Closes the innermost clip, returning its mask to the pool, and restores the clip that was current before it exactly. Does nothing
-    /// when no clip is open.
+    /// when no clip is open on the current surface.
     /// </summary>
     internal void Pop()
     {
-        if (_count == 0)
+        if (_count <= _floor)
         {
             return;
         }
@@ -214,6 +279,8 @@ internal sealed class ClipStack : IDisposable
         }
 
         _count = 0;
+        _floor = 0;
+        _baseBox = _pageBox;
         _scratch?.Dispose();
         _scratch = null;
     }
@@ -224,16 +291,15 @@ internal sealed class ClipStack : IDisposable
         Reset();
     }
 
-    // Opens the clip of a path in the current space (null for a clip with no shape: empty). RasterState.ClipBounds holds the device bounds of
-    // the path cut to the clips around it.
-    private void Open(RenderContext context, Path? path, FillRule rule, bool antialias)
+    // Opens the clip of a path in the space that transform maps to device space (null for a clip with no shape: empty).
+    // RasterState.ClipBounds holds the device bounds of the path cut to the clips around it.
+    private void Open(RenderContext context, Path? path, Matrix3x2 transform, FillRule rule, bool antialias)
     {
         RectClip parentBox = Box;
         int parentOwner = Owner;
         var node = new Node { Box = default, Owner = -1, ParentOwner = parentOwner };
         if (!parentBox.IsEmpty && !context.State.IsClipEmpty && path is not null)
         {
-            Matrix3x2 transform = context.State.Transform;
             if (RectClip.TryFromPath(path, in transform, out RectClip rectangle))
             {
                 node.Box = parentBox.Intersect(rectangle);
@@ -278,7 +344,7 @@ internal sealed class ClipStack : IDisposable
     // leaves no coverage, or that has coordinates which are not finite) turns itself and every clip nested in it into an empty clip.
     private void BuildMasks(RenderContext context, int owner)
     {
-        for (int i = 0; i <= owner; i++)
+        for (int i = _floor; i <= owner; i++)
         {
             ref Node node = ref _nodes![i];
             if (node.Path is null || node.Mask is not null || node.Box.IsEmpty)
