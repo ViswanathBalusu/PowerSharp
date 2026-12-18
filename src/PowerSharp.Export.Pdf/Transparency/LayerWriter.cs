@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Threading;
 using PowerSharp.Export.Pdf.Content;
 using PowerSharp.Export.Pdf.Reuse;
+using PowerSharp.Export.Pdf.Shading;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
@@ -141,6 +142,12 @@ internal sealed class LayerWriter
     /// every emitter that is given this layer writer uses it, or <see langword="null"/> to refuse islands.
     /// </summary>
     public RasterIslandWriter? Islands { get; set; }
+
+    /// <summary>
+    /// Gets or sets the router of the gradient paints (S27.06) of the document, which the content of pages, groups, shared sub-lists, patterns
+    /// and soft masks uses: every emitter that is given this layer writer uses it, or <see langword="null"/> to refuse gradients.
+    /// </summary>
+    public NonSolidPaintRouter? Paints { get; set; }
 
     /// <summary>Returns the number of real operands that the content writers of the groups clamped since the last call, for <c>PS2706</c>.</summary>
     /// <returns>The count; it starts again at zero.</returns>

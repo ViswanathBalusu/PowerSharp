@@ -12,6 +12,7 @@ using PowerSharp.Export.Pdf.Fonts;
 using PowerSharp.Export.Pdf.Metadata;
 using PowerSharp.Export.Pdf.Reuse;
 using PowerSharp.Export.Pdf.Security;
+using PowerSharp.Export.Pdf.Shading;
 using PowerSharp.Export.Pdf.Transparency;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
@@ -130,7 +131,9 @@ internal sealed record PdfDocumentWriterSettings
 /// <b>Pages.</b> <see cref="PdfPageEmitter"/> translates each page; what it cannot write yet is listed there and throws
 /// <see cref="NotSupportedException"/>. <see cref="Capabilities"/> is <see cref="PdfBackendCapabilities.For"/> the PDF/A part of the profile
 /// (T27.05.05, FR-PDF-101): links and structure tags, which the emitter ignores until their stories land, pattern paints as tiling patterns
-/// (T27.07.02), and outside PDF/A-1 blend modes, soft masks and isolated groups as transparency groups (S27.05); every other construct is
+/// (T27.07.02), and outside PDF/A-1 blend modes, soft masks and isolated groups as transparency groups (S27.05) and rectangle gradients as
+/// clipped axial shadings (T27.06.05); linear and radial gradients, which have no capability flag, are shadings too, all through one
+/// <see cref="NonSolidPaintRouter"/> of the document whose shadings and functions are interned across the pages (FR-PDF-120); every other construct is
 /// rewritten by the shared planner (glyph runs become outlines; effects, composite operators and shape gradients become raster islands, which
 /// <see cref="RasterIslandWriter"/> draws as images with a soft mask). A value clamped to the implementation limits of the profile is reported
 /// as <c>PS2706</c> once per page.
@@ -162,6 +165,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     private LayerWriter? _layers;
     private SoftMaskWriter? _softMasks;
     private RasterIslandWriter? _islands;
+    private NonSolidPaintRouter? _paints;
     private PageTransparencyTracker? _transparency;
     private PdfFontRegistry? _fonts;
     private bool _prePassDone;
@@ -341,7 +345,8 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         _transparency = new PageTransparencyTracker();
         _forms.Transparency = _transparency;
         _patterns.Transparency = _transparency;
-        _layers = new LayerWriter(_objects, _streams, _contentSettings, contentFilter, new ExtGStateRegistry(_objects, PdfAPart, _transparency), _forms, _patterns);
+        var states = new ExtGStateRegistry(_objects, PdfAPart, _transparency);
+        _layers = new LayerWriter(_objects, _streams, _contentSettings, contentFilter, states, _forms, _patterns);
 
         // T27.05.05: the raster islands of what PDF cannot express; every emitter that is given the layer writer draws them. PDF/A-1 islands must be opaque.
         _islands = new RasterIslandWriter(
@@ -358,6 +363,13 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
             },
             _transparency);
         _layers.Islands = _islands;
+
+        // S27.06: one function builder and one shading writer for the whole document, so that shadings and functions are interned across every
+        // content stream (FR-PDF-120); every emitter that is given the layer writer routes its gradients through them.
+        // T27.06.03: gradients with transparent stops paint under a luminosity soft mask drawn by the same writer for the whole document.
+        var alphaMasks = new AlphaGradientWriter(_objects, _streams, states, contentFilter, _contentSettings);
+        _paints = new NonSolidPaintRouter(new GradientFillWriter(_objects, new StopFunctionBuilder(_objects), _contentSettings.MaxRealMagnitude, alphaMasks));
+        _layers.Paints = _paints;
         _forms.Layers = _layers;
         _patterns.Layers = _layers;
 
@@ -435,7 +447,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         bool pageGroup = _transparency!.Uses(emitter.Resources);
         _ = _pages.AddPage(new PdfPageEntry(page.PageSize.Width, page.PageSize.Height, contentsNumber, emitter.Resources, TransparencyGroup: pageGroup));
 
-        ReportClampedValues(pageIndex, content.ClampedValueCount + _forms!.TakeClampedValueCount() + _patterns!.TakeClampedValueCount() + _layers!.TakeClampedValueCount() + _softMasks!.TakeClampedValueCount());
+        ReportClampedValues(pageIndex, content.ClampedValueCount + _forms!.TakeClampedValueCount() + _patterns!.TakeClampedValueCount() + _layers!.TakeClampedValueCount() + _softMasks!.TakeClampedValueCount() + _paints!.TakeClampedValueCount());
         _state = State.Open;
     }
 

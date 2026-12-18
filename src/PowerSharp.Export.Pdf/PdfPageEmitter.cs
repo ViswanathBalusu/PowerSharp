@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading;
 using PowerSharp.Export.Pdf.Content;
 using PowerSharp.Export.Pdf.Reuse;
+using PowerSharp.Export.Pdf.Shading;
 using PowerSharp.Export.Pdf.Transparency;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
@@ -34,14 +35,15 @@ namespace PowerSharp.Export.Pdf;
 /// (FR-PDF-051, FR-PDF-052), fills and strokes with opaque solid paints (FR-PDF-054, FR-PDF-055) including the merged <c>B</c> of a fill
 /// followed by a stroke of the same path (FR-PDF-058), the page background (FR-PDF-014, without its artifact while artifacts are
 /// ignored), sub-lists under their matrix, as <c>Do</c> of a Form XObject when the document draws the sub-list more than once and else
-/// inlined (FR-PDF-061, FR-PDF-131, SR-PDF-028; <see cref="FormXObjectRegistry"/>), fills and strokes with a pattern paint as colored tiling patterns whose matrix is the paint transform times the CTM at the point of use (FR-PDF-130, SR-PDF-045; <see cref="TilingPatternWriter"/>, tiles that are sub-lists), and layers that change
+/// inlined (FR-PDF-061, FR-PDF-131, SR-PDF-028; <see cref="FormXObjectRegistry"/>), fills and strokes with a pattern paint as colored tiling patterns whose matrix is the paint transform times the CTM at the point of use (FR-PDF-130, SR-PDF-045; <see cref="TilingPatternWriter"/>, tiles that are sub-lists), fills and strokes with a linear, radial or rectangle gradient as shadings
+/// through the <see cref="NonSolidPaintRouter"/> of the document (S27.06: strokes as their filled outline, FR-PDF-119), and layers that change
 /// nothing but the clip. A paint that is fully transparent draws nothing. Structure tags, artifacts, links and element annotations draw
 /// nothing and are ignored until their stories land (tagging S27.16, links S27.12); their scopes are still checked for balance.
 /// </para>
 /// <para>
 /// A construct whose writer belongs to a later story throws <see cref="NotSupportedException"/> naming that story, so the output is never
 /// silently different from the display list: solid paints with an alpha between 0 and 1 unless the content writer is given the ExtGStates of T27.04.01 (the registry of T27.05.01 provides them), other
-/// paints (shadings S27.06, image paints and image tiles S27.07), layers with opacity, a blend mode, a soft mask, effects or a composite
+/// paints (gradients without a router, and the gradients that <see cref="GradientFillWriter"/> leaves to later stories, S27.06; image paints and image tiles S27.07), layers with opacity, a blend mode, a soft mask, effects or a composite
 /// operator without the writers of S27.05, images other than raster islands (S27.08), glyph runs and glyph clips (S27.10; <see cref="Graphics.Backends.BackendRunner"/> turns them into outlines because
 /// <see cref="PdfDocumentWriter"/> does not declare <see cref="Graphics.Backends.BackendCapabilities.TextAsGlyphs"/>), and nesting
 /// deeper than the profile allows (raster islands with <c>PS2707</c>, FR-PDF-066, T27.15.04).
@@ -70,6 +72,7 @@ internal sealed class PdfPageEmitter
     private readonly TilingPatternWriter? _patterns;
     private readonly LayerWriter? _layers;
     private readonly RasterIslandWriter? _islands;
+    private readonly NonSolidPaintRouter? _paints;
     private DisplayList? _page;
     private PdfMatrix? _baseToPage;
     private float _scaledOpacity = 1f;
@@ -83,6 +86,7 @@ internal sealed class PdfPageEmitter
     /// <param name="patterns">The writer of the tiling patterns (T27.07.02), or <see langword="null"/> to refuse pattern paints.</param>
     /// <param name="layers">The writer of the layer groups (T27.05.02), or <see langword="null"/> to refuse layers that need one (an opacity below 1, a blend mode, a soft mask).</param>
     /// <param name="islands">The writer of the raster islands (T27.05.05), or <see langword="null"/> for <see cref="LayerWriter.Islands"/> of <paramref name="layers"/>; without either, islands are refused.</param>
+    /// <param name="paints">The router of the gradient paints (S27.06), or <see langword="null"/> for <see cref="LayerWriter.Paints"/> of <paramref name="layers"/>; without either, gradients are refused.</param>
     /// <exception cref="ArgumentNullException"><paramref name="content"/> or <paramref name="resources"/> is <see langword="null"/>.</exception>
     public PdfPageEmitter(
         PdfContentWriter content,
@@ -90,7 +94,8 @@ internal sealed class PdfPageEmitter
         FormXObjectRegistry? forms = null,
         TilingPatternWriter? patterns = null,
         LayerWriter? layers = null,
-        RasterIslandWriter? islands = null)
+        RasterIslandWriter? islands = null,
+        NonSolidPaintRouter? paints = null)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(resources);
@@ -100,6 +105,7 @@ internal sealed class PdfPageEmitter
         _patterns = patterns;
         _layers = layers;
         _islands = islands ?? layers?.Islands;
+        _paints = paints ?? layers?.Paints;
     }
 
     private enum ScopeKind : byte
@@ -350,6 +356,17 @@ internal sealed class PdfPageEmitter
                             break;
                         }
 
+                        if (_paints is not null && NonSolidPaintRouter.Handles(fillPaint))
+                        {
+                            // S27.06: gradients become shadings, with the opacity of a layer written in place folded into the stops.
+                            if (!_paints.TryFill(_content, Resources, page.Resources[fill.Path], fill.FillRule, fillPaint, _scaledOpacity))
+                            {
+                                throw DepthLimit();
+                            }
+
+                            break;
+                        }
+
                         ColorF color = Scaled(SolidColor(fillPaint));
                         if (Visible(color, "a fill"))
                         {
@@ -365,6 +382,17 @@ internal sealed class PdfPageEmitter
                         if (strokePaint is PatternPaint strokePattern && _patterns is not null)
                         {
                             StrokeWithPattern(page.Resources[stroke.Path], page.Resources[stroke.Stroke], strokePattern, depth, ct);
+                            break;
+                        }
+
+                        if (_paints is not null && NonSolidPaintRouter.Handles(strokePaint))
+                        {
+                            // FR-PDF-119: a gradient stroke is its outline filled with the shading.
+                            if (!_paints.TryStroke(_content, Resources, page.Resources[stroke.Path], page.Resources[stroke.Stroke], strokePaint, _scaledOpacity))
+                            {
+                                throw DepthLimit();
+                            }
+
                             break;
                         }
 
