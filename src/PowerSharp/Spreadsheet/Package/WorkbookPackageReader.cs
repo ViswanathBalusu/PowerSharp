@@ -265,6 +265,9 @@ internal static class WorkbookPackageReader
         var workbook = new ChartWorkbook(options)
         {
             DateSystem = data.Date1904 ? DateSystem.Excel1904 : DateSystem.Excel1900,
+
+            // TODAY and NOW read the clock of the load operation unless a recalculation names one (spec 16 section 6.12.6).
+            TimeProvider = scope.TimeProvider,
         };
 
         for (int i = 0; i < data.Sheets.Count; i++)

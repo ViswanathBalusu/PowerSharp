@@ -27,6 +27,7 @@ public sealed partial class ChartWorkbook
     private readonly ReadOnlyCollection<Worksheet> _worksheetsView;
     private readonly ReadOnlyCollection<DefinedName> _definedNamesView;
     private DateSystem _dateSystem;
+    private TimeProvider _timeProvider = TimeProvider.System;
 
     internal ChartWorkbook(ChartWorkbookOptions options)
     {
@@ -68,6 +69,22 @@ public sealed partial class ChartWorkbook
     }
 
     internal ChartWorkbookOptions Options { get; }
+
+    /// <summary>
+    /// Gets or sets the clock of the load or create operation that made the workbook (spec 01 section 7), which <c>TODAY</c> and <c>NOW</c> read when
+    /// <see cref="RecalculationOptions.Time"/> is <see langword="null"/> (spec 16 section 6.12.6). The workbook reader sets the clock of its operation
+    /// scope; <see cref="System.TimeProvider.System"/> for a workbook made without one. Setting it reads no clock.
+    /// </summary>
+    /// <exception cref="ArgumentNullException">The value set is <see langword="null"/>.</exception>
+    internal TimeProvider TimeProvider
+    {
+        get => _timeProvider;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            _timeProvider = value;
+        }
+    }
 
     /// <summary>Gets the formula engine state of the workbook: the dependency graph, the dirty marks and the calculation mode points (spec 16 section 6.12).</summary>
     internal WorkbookCalculation Calculation { get; }

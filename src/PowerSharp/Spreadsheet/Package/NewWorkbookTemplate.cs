@@ -95,15 +95,20 @@ internal static class NewWorkbookTemplate
     /// <summary>Makes the workbook of the template without data: one worksheet named <c>Sheet1</c>.</summary>
     /// <param name="options">The options of the workbook.</param>
     /// <param name="dateSystem">The date system of the workbook; <c>date1904</c> is written only for <see cref="DateSystem.Excel1904"/> (SR-CHM-122).</param>
+    /// <param name="timeProvider">
+    /// The clock of the create options (<c>CreateOptions.TimeProvider</c>), which <c>TODAY</c> and <c>NOW</c> read when a recalculation names none
+    /// (spec 16 section 6.12.6), or <see langword="null"/> for <see cref="TimeProvider.System"/>. It is not read here.
+    /// </param>
     /// <returns>The workbook, which has no source package.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="dateSystem"/> is not a member of <see cref="DateSystem"/>.</exception>
-    internal static ChartWorkbook Create(ChartWorkbookOptions options, DateSystem dateSystem = DateSystem.Excel1900)
+    internal static ChartWorkbook Create(ChartWorkbookOptions options, DateSystem dateSystem = DateSystem.Excel1900, TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         var workbook = new ChartWorkbook(options)
         {
             DateSystem = dateSystem,
+            TimeProvider = timeProvider ?? TimeProvider.System,
         };
         _ = workbook.AddWorksheet(SheetName);
         return workbook;

@@ -241,7 +241,8 @@ internal sealed class FunctionContext
 
     /// <summary>
     /// Gets the time source that <c>TODAY</c> and <c>NOW</c> read (spec 16 section 6.12.6, through <see cref="TimeProvider.GetLocalNow"/>); the
-    /// system clock unless the recalculation sets one (<c>RecalculationOptions.Time</c>, T16.22.05). Nothing else in a function reads the clock.
+    /// system clock unless the context was made by the recalculation, which sets <c>RecalculationOptions.Time</c> or else the workbook's clock of the
+    /// load or create options (<see cref="Calculation.VolatileContext"/>). Nothing else in a function reads the clock.
     /// </summary>
     /// <exception cref="ArgumentNullException">The value set is <see langword="null"/>.</exception>
     internal TimeProvider Time
@@ -256,7 +257,8 @@ internal sealed class FunctionContext
 
     /// <summary>
     /// Gets the source of the numbers of <c>RAND</c> and <c>RANDBETWEEN</c> for the cell (spec 16 section 6.12.6): the recalculation sets a counter-based
-    /// source keyed by seed, worksheet, row and column (T16.22.05). <see langword="null"/> when none was set, which makes both functions unsupported.
+    /// source keyed by seed, worksheet, row and column (<see cref="Calculation.CounterRandom"/>). <see langword="null"/> when none was set, which makes
+    /// both functions unsupported.
     /// </summary>
     internal IFormulaRandomSource? RandomSource { get; init; }
 
