@@ -269,7 +269,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.03.08 — Operation test kit
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T38.03.07
 - Spec: FR-AIX-142, TR-AIX-002

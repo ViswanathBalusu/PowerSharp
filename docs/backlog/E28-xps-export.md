@@ -211,7 +211,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.04.02 — Rectangle and shape gradients
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T28.04.01, T27.02.05
 - Spec: FR-XPS-043, FR-XPS-044
@@ -221,7 +221,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.04.03 — Pattern brushes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T28.04.01
 - Spec: FR-XPS-045
@@ -241,7 +241,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.04.05 — Page resources and shared content reuse
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T28.04.01, T28.03.03
 - Spec: FR-XPS-029, FR-XPS-047

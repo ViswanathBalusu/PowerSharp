@@ -328,7 +328,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.05.02 — Transparency groups for layers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T27.05.01
 - Spec: FR-PDF-091, FR-PDF-092, FR-PDF-095, FR-PDF-099

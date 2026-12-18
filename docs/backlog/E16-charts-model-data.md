@@ -1641,7 +1641,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.21.02 — P0 functions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T16.21.01
 - Spec: FR-CHM-304

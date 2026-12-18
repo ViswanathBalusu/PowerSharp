@@ -234,7 +234,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.05.01 — Removal policy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T33.04.04
 - Spec: FR-VBA-100, FR-VBA-102

@@ -292,7 +292,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.03.07 — TR-ARC-002 injection test on the framework
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T21.03.04, T21.03.05
 - Spec: TR-ARC-002

@@ -567,7 +567,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.12.04 — Limits and fuzzing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T30.12.03
 - Spec: FR-WEB-206, TR-WEB-007
