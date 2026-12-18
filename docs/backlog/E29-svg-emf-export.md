@@ -140,7 +140,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.03.01 — Path data and rectangles
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T29.01.04
 - Spec: FR-SVG-020, FR-SVG-021, SR-SVG-004
