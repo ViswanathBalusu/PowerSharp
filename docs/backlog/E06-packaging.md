@@ -458,7 +458,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.05.03 — Detection and entry-point integration
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T06.05.01, T06.06.04
 - Spec: FR-PKG-381, FR-PKG-407

@@ -146,6 +146,10 @@ public sealed partial class OpcPackage : IDisposable
     /// Opens a package from a package source (spec 06 section 3.3, FR-PKG-188): reads the directory, the content types and the package
     /// relationships, and leaves everything else in the source.
     /// </summary>
+    /// <remarks>
+    /// An input that the format detector recognizes as a flat OPC document (FR-PKG-407) is read by <see cref="FlatOpc.FlatOpcReader"/> instead, and the
+    /// package then has the format <see cref="PackageFormat.FlatOpc"/> (FR-PKG-381); its content is copied, so the source may be disposed at once.
+    /// </remarks>
     /// <param name="source">The source of the package. Part content is read from it on demand, so it must stay open while the package is used; the package does not dispose it.</param>
     /// <param name="options">The options of the read.</param>
     /// <param name="scope">The operation that the package reads in: limits, diagnostics, cancellation and registration of the entry streams.</param>
@@ -171,6 +175,11 @@ public sealed partial class OpcPackage : IDisposable
         ZipEntryValidity validity;
         using (Stream scan = source.OpenRead())
         {
+            if (TryReadFlat(scan, options, scope) is { } flat)
+            {
+                return flat;
+            }
+
             directory = ZipDirectory.Scan(scan, new ZipReadOptions { Recovery = options.Recovery }, scope);
             validity = ZipEntryValidity.Evaluate(scan, scope, directory);
         }
@@ -183,6 +192,10 @@ public sealed partial class OpcPackage : IDisposable
     /// Opens a package from a seekable stream that holds the whole archive (spec 06 section 3.3, FR-PKG-188): reads the directory, the content
     /// types and the package relationships, and leaves everything else in the stream.
     /// </summary>
+    /// <remarks>
+    /// An input that the format detector recognizes as a flat OPC document (FR-PKG-407) is read by <see cref="FlatOpc.FlatOpcReader"/> instead, and the
+    /// package then has the format <see cref="PackageFormat.FlatOpc"/> (FR-PKG-381); its content is copied, so the stream is not used afterwards.
+    /// </remarks>
     /// <param name="seekableSource">The archive, readable and seekable, from offset 0 to its end. Part content is read from it on demand, so nothing else may use it while the package is used; the package does not dispose it.</param>
     /// <param name="options">The options of the read.</param>
     /// <param name="scope">The operation that the package reads in: limits, diagnostics, cancellation and registration of the entry streams.</param>
@@ -208,6 +221,11 @@ public sealed partial class OpcPackage : IDisposable
 
         options.Validate();
         ObjectDisposedException.ThrowIf(scope.IsClosed, scope);
+        if (TryReadFlat(seekableSource, options, scope) is { } flat)
+        {
+            return flat;
+        }
+
         var directory = ZipDirectory.Scan(seekableSource, new ZipReadOptions { Recovery = options.Recovery }, scope);
         return Load(new ZipReader(seekableSource, directory, scope), options, scope);
     }
