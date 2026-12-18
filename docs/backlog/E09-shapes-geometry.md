@@ -159,7 +159,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.02.04 — Non-visual property and lock reader
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T09.02.03, T09.01.05, T09.01.06
 - Spec: SR-SHP-020, SR-SHP-021, SR-SHP-022, SR-SHP-023, SR-SHP-024, SR-SHP-025, SR-SHP-026, SR-SHP-027, SR-SHP-030..035, FR-SHP-028, FR-SHP-040
