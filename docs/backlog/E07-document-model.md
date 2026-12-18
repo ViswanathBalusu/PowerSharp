@@ -201,7 +201,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.03.02 — Section operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T07.03.01
 - Spec: FR-DOM-142..147, FR-DOM-149
@@ -211,7 +211,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.03.03 — Section maintenance on slide changes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T07.03.01
 - Spec: FR-DOM-141, FR-DOM-148

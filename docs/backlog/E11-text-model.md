@@ -143,7 +143,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.02.02 — Write body properties
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T11.02.01
 - Spec: SR-TXT-001, SR-TXT-018..020, SR-TXT-022, SR-TXT-028
@@ -163,7 +163,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.02.04 — Write paragraph properties
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T11.02.03
 - Spec: SR-TXT-050, SR-TXT-051, SR-TXT-052, SR-TXT-054, SR-TXT-061
@@ -173,7 +173,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.02.05 — Read run properties
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T11.01.06, T07.07.05
 - Spec: SR-TXT-080..093, SR-TXT-096, SR-TXT-098..103

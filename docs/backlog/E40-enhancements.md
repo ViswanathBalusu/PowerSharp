@@ -818,7 +818,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.12.02 — Content detectors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T40.12.01
 - Spec: FR-ENH-080
@@ -838,7 +838,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.12.04 — Metadata detectors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T40.12.01
 - Spec: FR-ENH-080
@@ -848,7 +848,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.12.05 — Package detectors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T40.12.01, S06.02
 - Spec: FR-ENH-080
@@ -858,7 +858,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.12.06 — Unused masters, layouts and media
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T40.12.01
 - Spec: FR-ENH-080

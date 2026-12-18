@@ -45,7 +45,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.01.02 — Font scheme and script fonts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T08.01.01
 - Spec: FR-THM-040..042
@@ -55,7 +55,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.01.03 — Format scheme container and other theme components
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T08.01.01
 - Spec: FR-THM-064, FR-THM-080, FR-THM-082, FR-THM-083, FR-THM-005

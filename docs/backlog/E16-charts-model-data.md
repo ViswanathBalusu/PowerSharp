@@ -1730,7 +1730,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.22.01 — Dependency graph
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHM-320

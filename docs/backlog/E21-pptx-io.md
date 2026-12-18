@@ -334,7 +334,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.04.02 — Presentation part writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T21.04.01, T21.02.03
 - Spec: SR-PPTX-020, SR-PPTX-021, SR-PPTX-005, FR-PPTX-075
@@ -344,7 +344,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.04.03 — Slide and notes-slide parts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T21.04.01
 - Spec: FR-PPTX-132, FR-PPTX-135, SR-PPTX-030, SR-PPTX-033..035, SR-DOM-020, SR-DOM-023..025
@@ -374,7 +374,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.04.06 — Presentation-properties part
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.04.01, T07.08.03
 - Spec: FR-PPTX-137, SR-DOM-100..104
@@ -384,7 +384,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.04.07 — View-properties part
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.04.01, T07.08.02
 - Spec: FR-PPTX-137, SR-DOM-090..095
