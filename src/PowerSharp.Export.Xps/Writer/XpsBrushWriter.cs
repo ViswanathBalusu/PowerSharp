@@ -216,7 +216,8 @@ internal static class XpsBrushWriter
     }
 
     // The outcome that the stops alone decide, or null when the gradient has to be looked at: one stop is a solid color, and stops that are all transparent paint nothing.
-    private static XpsBrushPlan? PlanStops(GradientStops stops)
+    // The rectangle gradient writer asks the same question of its stops.
+    internal static XpsBrushPlan? PlanStops(GradientStops stops)
     {
         if (stops.IsSolid)
         {
@@ -337,9 +338,37 @@ internal static class XpsBrushWriter
 internal readonly record struct XpsGradientStop(string Color, string Offset);
 
 /// <summary>
+/// A brush that a <c>Path</c> takes as its <c>Fill</c> or <c>Stroke</c>: a gradient or tile brush with all its markup (<see cref="XpsGradientBrush"/>, <see cref="XpsTileBrush"/>), or a reference to a resource
+/// (<see cref="XpsBrushReference"/>, FR-XPS-047).
+/// </summary>
+internal interface IXpsBrush
+{
+    /// <summary>Gets the value of the <c>Fill</c> or <c>Stroke</c> attribute when the brush is a reference to a resource (<c>{StaticResource B1}</c>), or <see langword="null"/> when the brush is an element.</summary>
+    string? ReferenceValue { get; }
+
+    /// <summary>Writes the brush element.</summary>
+    /// <param name="xml">The writer.</param>
+    /// <param name="ns">The namespace of the markup.</param>
+    void Write(XmlWriter xml, string ns);
+
+    /// <summary>Writes the brush as a property element of a <c>Path</c>, <c>Path.Fill</c> or <c>Path.Stroke</c> (SR-XPS-013).</summary>
+    /// <param name="xml">The writer; the start tag of the path is complete or open.</param>
+    /// <param name="ns">The namespace of the markup.</param>
+    /// <param name="property">The property element name.</param>
+    void WriteProperty(XmlWriter xml, string ns, string property);
+
+    /// <summary>Writes the brush element as an entry of a resource dictionary, with the <c>x:Key</c> attribute first (FR-XPS-047).</summary>
+    /// <param name="xml">The writer, inside a <c>ResourceDictionary</c>.</param>
+    /// <param name="ns">The namespace of the markup.</param>
+    /// <param name="keyNamespace">The namespace of <c>x:Key</c> (<see cref="XpsResourceDictionaryWriter.KeyNamespace"/>), which the dictionary declares with the prefix <c>x</c>.</param>
+    /// <param name="key">The key.</param>
+    void WriteResource(XmlWriter xml, string ns, string keyNamespace, string key);
+}
+
+/// <summary>
 /// A <c>LinearGradientBrush</c> or <c>RadialGradientBrush</c> with every attribute and stop formatted (<see cref="XpsBrushWriter.Prepare"/>), so that writing it cannot fail halfway.
 /// </summary>
-internal sealed class XpsGradientBrush
+internal sealed class XpsGradientBrush : IXpsBrush
 {
     private readonly string _element;
     private readonly KeyValuePair<string, string>[] _attributes;
@@ -361,6 +390,9 @@ internal sealed class XpsGradientBrush
     /// <summary>Gets the stops in the order they are written: sorted, from offset 0 to offset 1.</summary>
     public IReadOnlyList<XpsGradientStop> Stops => _stops;
 
+    /// <inheritdoc/>
+    public string? ReferenceValue => null;
+
     /// <summary>Writes the brush element with its <c>GradientStops</c> property element.</summary>
     /// <param name="xml">The writer.</param>
     /// <param name="ns">The namespace of the markup.</param>
@@ -369,7 +401,27 @@ internal sealed class XpsGradientBrush
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(ns);
+        WriteCore(xml, ns, null, null);
+    }
+
+    /// <inheritdoc/>
+    public void WriteResource(XmlWriter xml, string ns, string keyNamespace, string key)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(ns);
+        ArgumentNullException.ThrowIfNull(keyNamespace);
+        ArgumentNullException.ThrowIfNull(key);
+        WriteCore(xml, ns, keyNamespace, key);
+    }
+
+    private void WriteCore(XmlWriter xml, string ns, string? keyNamespace, string? key)
+    {
         xml.WriteStartElement(_element, ns);
+        if (key is not null)
+        {
+            xml.WriteAttributeString("x", "Key", keyNamespace, key);
+        }
+
         foreach (KeyValuePair<string, string> attribute in _attributes)
         {
             xml.WriteAttributeString(attribute.Key, attribute.Value);

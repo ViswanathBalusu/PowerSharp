@@ -757,7 +757,8 @@ public sealed class XpsPageEmitterTests
             (new SweepGradientPaint(new PointF(0f, 0f), 0f, 1f, stops), "T28.05.03"),
             (new RadialGradientPaint(new PointF(0f, 0f), 2f, new PointF(0f, 0f), 5f, stops), "T28.05.03"),
             (new RadialGradientPaint(new PointF(9f, 0f), 0f, new PointF(0f, 0f), 5f, stops), "T28.05.03"),
-            (new RectGradientPaint(new RectangleF(1f, 1f, 2f, 2f), new RectangleF(0f, 0f, 4f, 4f), stops), "T28.04.02"),
+            // A shape gradient is a fill-only island (FR-XPS-044); rectangle gradients (T28.04.02) and patterns (T28.04.03) are written.
+            (new ShapeGradientPaint(new PathId(0), new RectangleF(1f, 1f, 2f, 2f), stops), "T28.05.03"),
         ];
         foreach ((Paint paint, string story) in cases)
         {

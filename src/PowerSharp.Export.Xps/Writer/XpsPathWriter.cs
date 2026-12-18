@@ -65,11 +65,11 @@ internal static class XpsPathWriter
     /// <param name="page">The page writer; the canvases that the content lies in are open.</param>
     /// <param name="path">The path, in the points of the canvas.</param>
     /// <param name="fillRule">The fill rule.</param>
-    /// <param name="brush">The brush from <see cref="XpsBrushWriter.Prepare"/>.</param>
+    /// <param name="brush">The brush from <see cref="XpsBrushWriter.Prepare"/>, a tile brush (<see cref="XpsPatternWriter"/>) or a reference to a resource (<see cref="XpsBrushReference"/>).</param>
     /// <returns><see langword="true"/> when an element was written.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">A coordinate is larger than 1e9 in magnitude.</exception>
-    public static bool WriteFill(FixedPageWriter page, Path path, FillRule fillRule, XpsGradientBrush brush)
+    public static bool WriteFill(FixedPageWriter page, Path path, FillRule fillRule, IXpsBrush brush)
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(path);
@@ -82,7 +82,16 @@ internal static class XpsPathWriter
         string data = XpsGeometryWriter.Write(path, fillRule);
         page.Xml.WriteStartElement(PathElement, page.Namespace);
         page.Xml.WriteAttributeString("Data", data);
-        brush.WriteProperty(page.Xml, page.Namespace, "Path.Fill");
+        if (brush.ReferenceValue is { } reference)
+        {
+            // FR-XPS-047: a brush that the page keeps in FixedPage.Resources.
+            page.Xml.WriteAttributeString("Fill", reference);
+        }
+        else
+        {
+            brush.WriteProperty(page.Xml, page.Namespace, "Path.Fill");
+        }
+
         page.Xml.WriteEndElement();
         return true;
     }
@@ -124,11 +133,11 @@ internal static class XpsPathWriter
     /// <param name="page">The page writer; the canvases that the content lies in are open.</param>
     /// <param name="path">The path, in the points of the canvas.</param>
     /// <param name="style">The stroke style.</param>
-    /// <param name="brush">The brush from <see cref="XpsBrushWriter.Prepare"/>.</param>
+    /// <param name="brush">The brush from <see cref="XpsBrushWriter.Prepare"/>, a tile brush (<see cref="XpsPatternWriter"/>) or a reference to a resource (<see cref="XpsBrushReference"/>).</param>
     /// <returns><see langword="true"/> when an element was written.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">A coordinate, a width or a dash length is larger than 1e9 in magnitude.</exception>
-    public static bool WriteStroke(FixedPageWriter page, Path path, StrokeStyle style, XpsGradientBrush brush)
+    public static bool WriteStroke(FixedPageWriter page, Path path, StrokeStyle style, IXpsBrush brush)
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(path);
@@ -143,8 +152,17 @@ internal static class XpsPathWriter
         XpsStrokeWriter.StrokeAttributes attributes = XpsStrokeWriter.Resolve(style);
         page.Xml.WriteStartElement(PathElement, page.Namespace);
         page.Xml.WriteAttributeString("Data", data);
-        XpsStrokeWriter.WriteAttributes(page.Xml, attributes);
-        brush.WriteProperty(page.Xml, page.Namespace, "Path.Stroke");
+        if (brush.ReferenceValue is { } reference)
+        {
+            page.Xml.WriteAttributeString("Stroke", reference);
+            XpsStrokeWriter.WriteAttributes(page.Xml, attributes);
+        }
+        else
+        {
+            XpsStrokeWriter.WriteAttributes(page.Xml, attributes);
+            brush.WriteProperty(page.Xml, page.Namespace, "Path.Stroke");
+        }
+
         page.Xml.WriteEndElement();
         return true;
     }

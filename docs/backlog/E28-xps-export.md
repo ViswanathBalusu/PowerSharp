@@ -211,7 +211,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.04.02 — Rectangle and shape gradients
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T28.04.01, T27.02.05
 - Spec: FR-XPS-043, FR-XPS-044

@@ -5,14 +5,17 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
 using System.Threading;
+using System.Xml;
 using PowerSharp.Export.Xps.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 using Path = PowerSharp.Graphics.Paths.Path;
 
 namespace PowerSharp.Export.Xps;
@@ -54,8 +57,8 @@ internal delegate bool XpsContentHandler(XpsPageEmitter emitter, Command command
 /// </para>
 /// <para>
 /// <b>Sub-lists (FR-XPS-029, SR-XPS-014).</b> <c>DrawList</c> is inlined: its matrix is a transform scope around the commands of the sub-list, which use the resources of the
-/// page. The <c>VisualBrush</c> that shares a sub-list used more than once comes with T28.04.05 and the <c>ReuseSharedContent</c> option. Inlining expands a sub-list once
-/// per use, so the emitter refuses a page that expands to more than <see cref="MaxCommands"/> commands, and one whose sub-lists nest deeper than
+/// page. With <c>ReuseSharedContent</c> (<see cref="XpsSharedContent"/>, T28.04.05) a sub-list that the document draws more than once is instead a rectangle filled with the <c>VisualBrush</c> of
+/// the shared remote dictionary. Inlining expands a sub-list once per use, so the emitter refuses a page that expands to more than <see cref="MaxCommands"/> commands, and one whose sub-lists nest deeper than
 /// <see cref="MaxSubListDepth"/>.
 /// </para>
 /// <para>
@@ -69,14 +72,16 @@ internal delegate bool XpsContentHandler(XpsPageEmitter emitter, Command command
 /// </para>
 /// <para>
 /// <b>What is not written yet.</b> A command whose writer belongs to a later story throws <see cref="NotSupportedException"/> naming that story, so that the output is never
-/// silently different from the display list (as the SVG and PDF emitters do), unless a <see cref="XpsContentHandler"/> writes it: fills and strokes with a rectangle, shape, pattern or image paint
-/// (S28.04), with a sweep gradient or a radial gradient that XPS cannot express (a focal radius, or a focal point that is not inside the end circle: raster islands, T28.05.03), layers (T28.05.01),
-/// glyph runs (T28.06.01) and images (T28.08.02). Content that a clip with an empty path hides is skipped before that check.
+/// silently different from the display list (as the SVG and PDF emitters do), unless a <see cref="XpsContentHandler"/> writes it: fills and strokes with a shape gradient, a sweep gradient or a
+/// radial gradient that XPS cannot express (a focal radius, or a focal point that is not inside the end circle: raster islands, T28.05.03), with an image paint (T28.04.04), a pattern of an image
+/// when no image registry is given (T28.08.01), layers (T28.05.01), glyph runs (T28.06.01) and images (T28.08.02). Content that a clip with an empty path hides is skipped before that check.
 /// </para>
 /// <para>
 /// <b>Brushes (FR-XPS-040 to FR-XPS-042, SR-XPS-013).</b> A solid paint is an attribute, and a linear or radial gradient the property element <c>Path.Fill</c> or <c>Path.Stroke</c>
 /// with a gradient brush (<see cref="XpsBrushWriter"/>). A gradient that draws nothing (all stops transparent, a transform that cannot be inverted) writes nothing, and one that is a single color
-/// (one stop, or an axis that is a point) is a solid fill.
+/// (one stop, or an axis that is a point) is a solid fill. A rectangle gradient is clipped canvases with linear brushes and a focus fill (<see cref="XpsRectGradientWriter"/>, FR-XPS-043), and a
+/// pattern a tiled <c>VisualBrush</c> or <c>ImageBrush</c> (<see cref="XpsPatternWriter"/>, FR-XPS-045). A gradient or pattern that the page uses more than once is an entry of
+/// <c>FixedPage.Resources</c> (<see cref="XpsPageBrushResources"/>, FR-XPS-047) and a <c>{StaticResource}</c> reference.
 /// </para>
 /// <para>
 /// The emitter writes into the root canvas of a page that <see cref="FixedPageWriter.Begin"/> started; ending the page with <see cref="FixedPageWriter.Complete"/> is left to
@@ -99,6 +104,9 @@ internal sealed class XpsPageEmitter
     private readonly FixedPageWriter _page;
     private readonly XpsContentHandler? _content;
     private readonly int _maxCommands;
+    private readonly XpsPageBrushResources? _resources;
+    private readonly XpsImageSourceResolver? _images;
+    private readonly XpsSharedContent? _shared;
 
     private readonly List<ScopeKind> _scopes = [];
 
@@ -113,14 +121,28 @@ internal sealed class XpsPageEmitter
     private int _hiddenClips;
     private long _commandCount;
 
+    // The depth of the command stream that is being written: 0 for the page, one more for each sub-list inlined into it.
+    private int _depth;
+
     /// <summary>Creates an emitter.</summary>
     /// <param name="page">The writer of the FixedPage part, just begun: only its root canvas is open.</param>
     /// <param name="content">The writer of the commands that draw something, or <see langword="null"/> to refuse them until their stories land.</param>
     /// <param name="maxCommands">The most commands that the page may expand to; <see cref="MaxCommands"/> unless a test needs a lower bound.</param>
+    /// <param name="resources">
+    /// The brushes that the page keeps in <c>FixedPage.Resources</c> (<see cref="XpsPageBrushResources.Scan"/>, FR-XPS-047); the page writer wrote them already (<see cref="XpsPageBrushResources.Write"/>). <see langword="null"/> writes every brush where it is used.
+    /// </param>
+    /// <param name="images">The resolver of the image parts of image tiles of patterns (the seam of T28.08.01), or <see langword="null"/> to refuse them.</param>
+    /// <param name="shared">The shared content of the document with <c>ReuseSharedContent</c> (<see cref="XpsSharedContent"/>, FR-XPS-029), or <see langword="null"/> to inline every sub-list.</param>
     /// <exception cref="ArgumentNullException"><paramref name="page"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">Content was written to <paramref name="page"/> already (more than the root canvas is open).</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxCommands"/> is below 1.</exception>
-    public XpsPageEmitter(FixedPageWriter page, XpsContentHandler? content = null, int maxCommands = MaxCommands)
+    public XpsPageEmitter(
+        FixedPageWriter page,
+        XpsContentHandler? content = null,
+        int maxCommands = MaxCommands,
+        XpsPageBrushResources? resources = null,
+        XpsImageSourceResolver? images = null,
+        XpsSharedContent? shared = null)
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentOutOfRangeException.ThrowIfLessThan(maxCommands, 1);
@@ -132,6 +154,9 @@ internal sealed class XpsPageEmitter
         _page = page;
         _content = content;
         _maxCommands = maxCommands;
+        _resources = resources;
+        _images = images;
+        _shared = shared;
     }
 
     private enum ScopeKind : byte
@@ -312,6 +337,8 @@ internal sealed class XpsPageEmitter
     {
         DisplayList display = _display!;
         int scopesAtStart = _scopes.Count;
+        int outerDepth = _depth;
+        _depth = depth;
         for (int index = 0; index < commands.Length; index++)
         {
             ct.ThrowIfCancellationRequested();
@@ -396,6 +423,7 @@ internal sealed class XpsPageEmitter
             }
         }
 
+        _depth = outerDepth;
         if (_scopes.Count != scopesAtStart)
         {
             throw new ArgumentException(
@@ -457,18 +485,40 @@ internal sealed class XpsPageEmitter
         DisplayList display = _display!;
         Path path = display.Resources[fill.Path];
         Paint paint = display.Resources[fill.Paint];
-        XpsBrushPlan plan = PlanPaint(paint, "A fill");
-        if (path.IsEmpty || plan.Outcome == XpsBrushOutcome.Nothing)
+        PaintRoute route = RoutePaint(paint, "A fill");
+        if (path.IsEmpty || route.Kind == Route.Nothing)
         {
             return;
         }
 
-        // The brush is formatted before the canvases are written, so that a value that cannot be written leaves no canvas behind.
-        XpsGradientBrush? brush = plan.Outcome == XpsBrushOutcome.Gradient ? XpsBrushWriter.Prepare(paint) : null;
-        PrepareContent();
-        _ = brush is null
-            ? XpsPathWriter.WriteFill(_page, path, fill.FillRule, plan.Color)
-            : XpsPathWriter.WriteFill(_page, path, fill.FillRule, brush);
+        switch (route.Kind)
+        {
+            case Route.Solid:
+                PrepareContent();
+                _ = XpsPathWriter.WriteFill(_page, path, fill.FillRule, route.Color);
+                break;
+            case Route.Wedges:
+                {
+                    // FR-XPS-043: clipped canvases; everything is formatted before the canvases that the scopes need are written.
+                    XpsRectGradientMarkup? markup = XpsRectGradientWriter.Prepare((RectGradientPaint)paint, path, fill.FillRule);
+                    if (markup is not null)
+                    {
+                        PrepareContent();
+                        markup.Write(_page);
+                    }
+
+                    break;
+                }
+
+            default:
+                {
+                    // The brush is formatted before the canvases are written, so that a value that cannot be written leaves no canvas behind.
+                    IXpsBrush brush = BrushOf(paint);
+                    PrepareContent();
+                    _ = XpsPathWriter.WriteFill(_page, path, fill.FillRule, brush);
+                    break;
+                }
+        }
     }
 
     // FR-XPS-024 to FR-XPS-028, SR-XPS-013, SR-XPS-020: <Path Data="..." Stroke="..." StrokeThickness="..." .../>.
@@ -478,46 +528,202 @@ internal sealed class XpsPageEmitter
         Path path = display.Resources[stroke.Path];
         StrokeStyle style = display.Resources[stroke.Stroke];
         Paint paint = display.Resources[stroke.Paint];
-        XpsBrushPlan plan = PlanPaint(paint, "A stroke");
-        if (path.IsEmpty || plan.Outcome == XpsBrushOutcome.Nothing)
+        PaintRoute route = RoutePaint(paint, "A stroke");
+        if (path.IsEmpty || route.Kind == Route.Nothing)
         {
             return;
         }
 
-        XpsGradientBrush? brush = plan.Outcome == XpsBrushOutcome.Gradient ? XpsBrushWriter.Prepare(paint) : null;
-        PrepareContent();
-        _ = brush is null
-            ? XpsPathWriter.WriteStroke(_page, path, style, plan.Color)
-            : XpsPathWriter.WriteStroke(_page, path, style, brush);
+        switch (route.Kind)
+        {
+            case Route.Solid:
+                PrepareContent();
+                _ = XpsPathWriter.WriteStroke(_page, path, style, route.Color);
+                break;
+            case Route.Wedges:
+                {
+                    // A rectangle gradient fills an area; the area of a stroke is its outline (FR-XPS-043).
+                    if (!XpsRectGradientWriter.TryCreateStrokeArea(path, style, CurrentTransform, out Path outline))
+                    {
+                        throw NotYet("A stroke with a RectGradient paint that is a hairline or whose outline is too large", "the raster island writer of T28.05.03");
+                    }
+
+                    XpsRectGradientMarkup? markup = XpsRectGradientWriter.Prepare((RectGradientPaint)paint, outline, FillRule.NonZero);
+                    if (markup is not null)
+                    {
+                        PrepareContent();
+                        markup.Write(_page);
+                    }
+
+                    break;
+                }
+
+            default:
+                {
+                    IXpsBrush brush = BrushOf(paint);
+                    PrepareContent();
+                    _ = XpsPathWriter.WriteStroke(_page, path, style, brush);
+                    break;
+                }
+        }
     }
 
-    // FR-XPS-040 to FR-XPS-042: what a solid, linear-gradient or radial-gradient paint becomes; the brushes of the other kinds belong to the stories of S28.04, and the radial gradients XPS cannot
-    // express are raster islands (T28.05.03).
-    private static XpsBrushPlan PlanPaint(Paint paint, string use)
+    private enum Route : byte
     {
-        if (paint.Kind is PaintKind.Solid or PaintKind.LinearGradient or PaintKind.RadialGradient)
-        {
-            XpsBrushPlan plan = XpsBrushWriter.Plan(paint);
-            if (plan.Outcome == XpsBrushOutcome.Island)
-            {
-                throw NotYet(use + " with a radial gradient whose focal radius is not zero or whose focal point is not inside its end circle", "the raster island writer of T28.05.03");
-            }
+        Nothing,
+        Solid,
+        Brush,
+        Wedges,
+    }
 
-            return plan;
+    private readonly record struct PaintRoute(Route Kind, ColorF Color = default);
+
+    // FR-XPS-040 to FR-XPS-045: what a paint becomes. Solid colors are attributes, gradients and patterns brush elements, rectangle gradients clipped canvases; the sweep and shape gradients and the radial gradients
+    // XPS cannot express are raster islands (T28.05.03), and picture fills belong to T28.04.04.
+    private static PaintRoute RoutePaint(Paint paint, string use)
+    {
+        switch (paint.Kind)
+        {
+            case PaintKind.Solid:
+            case PaintKind.LinearGradient:
+            case PaintKind.RadialGradient:
+                {
+                    XpsBrushPlan plan = XpsBrushWriter.Plan(paint);
+                    return plan.Outcome switch
+                    {
+                        XpsBrushOutcome.Solid => new PaintRoute(Route.Solid, plan.Color),
+                        XpsBrushOutcome.Gradient => new PaintRoute(Route.Brush),
+                        XpsBrushOutcome.Island => throw NotYet(use + " with a radial gradient whose focal radius is not zero or whose focal point is not inside its end circle", "the raster island writer of T28.05.03"),
+                        _ => new PaintRoute(Route.Nothing),
+                    };
+                }
+
+            case PaintKind.RectGradient:
+                {
+                    XpsRectGradientPlan plan = XpsRectGradientWriter.Plan((RectGradientPaint)paint);
+                    return plan.Outcome switch
+                    {
+                        XpsRectGradientOutcome.Wedges => new PaintRoute(Route.Wedges),
+                        XpsRectGradientOutcome.Solid => new PaintRoute(Route.Solid, plan.Color),
+                        _ => new PaintRoute(Route.Nothing),
+                    };
+                }
+
+            case PaintKind.Pattern:
+                return XpsPatternWriter.IsVisible((PatternPaint)paint) ? new PaintRoute(Route.Brush) : new PaintRoute(Route.Nothing);
+            case PaintKind.ShapeGradient:
+                // FR-XPS-044: a fill-only island clipped to the path.
+                throw NotYet(use + " with a ShapeGradient paint", "the raster island writer of T28.05.03 (FR-XPS-044)");
+            case PaintKind.SweepGradient:
+                throw NotYet(use + " with a SweepGradient paint", "the raster island writer of T28.05.03, because XPS has no sweep brush");
+            case PaintKind.Image:
+                throw NotYet(use + " with an Image paint", "the image brush writer of T28.04.04");
+            default:
+                throw NotYet(use + " with a " + paint.Kind + " paint", "a brush writer of S28.04");
+        }
+    }
+
+    // The brush of a paint whose route is Brush: a reference to the resource of the page when the brush is used more than once (FR-XPS-047), otherwise the element.
+    private IXpsBrush BrushOf(Paint paint)
+    {
+        if (_resources is not null && _resources.TryGetKey(paint, out string? key))
+        {
+            return new XpsBrushReference(key);
         }
 
-        throw NotYet(
-            use + " with a " + paint.Kind + " paint",
-            paint.Kind switch
-            {
-                PaintKind.SweepGradient => "the raster island writer of T28.05.03, because XPS has no sweep brush",
-                PaintKind.RectGradient or PaintKind.ShapeGradient => "the rectangle and shape gradient writer of T28.04.02",
-                PaintKind.Pattern => "the pattern brush writer of T28.04.03",
-                PaintKind.Image => "the image brush writer of T28.04.04",
-                _ => "a brush writer of S28.04",
-            });
+        return CreateBrush(paint) ?? throw new InvalidOperationException("The paint " + paint.Kind + " is not a brush.");
     }
 
+    /// <summary>Attaches the display list whose resources the brushes refer to, for a writer that makes brushes without writing a page (<see cref="XpsPageBrushResources.Write"/>).</summary>
+    /// <param name="display">The display list.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="display"/> is <see langword="null"/>.</exception>
+    internal void Attach(DisplayList display)
+    {
+        ArgumentNullException.ThrowIfNull(display);
+        _display = display;
+    }
+
+    /// <summary>Makes the brush element of a gradient or pattern paint (FR-XPS-041, FR-XPS-042, FR-XPS-045), with every value formatted; the display list must be attached (<see cref="EmitPage"/>, <see cref="Attach"/>).</summary>
+    /// <param name="paint">The paint.</param>
+    /// <returns>The brush, or <see langword="null"/> when the paint is not written as a brush element (a solid color, a rectangle gradient, an island, or a gradient that is one color or nothing).</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="paint"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">No display list is attached.</exception>
+    /// <exception cref="NotSupportedException">A pattern needs the image registry (T28.08.01), or a tile is too small, or has a vector image or effects.</exception>
+    internal IXpsBrush? CreateBrush(Paint paint)
+    {
+        ArgumentNullException.ThrowIfNull(paint);
+        if (_display is null)
+        {
+            throw new InvalidOperationException("The emitter has no display list.");
+        }
+
+        switch (paint.Kind)
+        {
+            case PaintKind.LinearGradient:
+            case PaintKind.RadialGradient:
+                return XpsBrushWriter.Plan(paint).Outcome == XpsBrushOutcome.Gradient ? XpsBrushWriter.Prepare(paint) : null;
+            case PaintKind.Pattern:
+                return XpsPatternWriter.IsVisible((PatternPaint)paint) ? CreatePatternBrush((PatternPaint)paint) : null;
+            default:
+                return null;
+        }
+    }
+
+    // FR-XPS-045: a VisualBrush over a canvas of the tile sub-list, or an ImageBrush over the part of the tile image.
+    private XpsTileBrush CreatePatternBrush(PatternPaint paint)
+    {
+        DisplayList display = _display!;
+        if (paint.TileSubList is { } tile)
+        {
+            int depth = _depth + 1;
+            return XpsPatternWriter.PrepareVisual(paint, (xml, ns) => WriteTile(xml, ns, tile, depth));
+        }
+
+        ImageId id = paint.TileImage!.Value;
+        if (_images is null)
+        {
+            throw NotYet("A pattern with an image tile", "the image registry of T28.08.01");
+        }
+
+        if (display.Resources[id] is not ImageResource image)
+        {
+            throw new ArgumentException(
+                string.Create(CultureInfo.InvariantCulture, $"Image {id.Index} of the display list is not an image resource, so a pattern cannot tile it."),
+                nameof(paint));
+        }
+
+        XpsPatternWriter.RequireBrushImage(image);
+        return XpsPatternWriter.PrepareImage(paint, image, _images(display, id));
+    }
+
+    // The canvas of the tile of a VisualBrush: the commands of the sub-list in tile space, by an emitter of their own on the same markup. Its content handler and image resolver are the page's;
+    // a tile has no resources of its own, and the sub-lists inside it are inlined.
+    private void WriteTile(XmlWriter xml, string ns, SubListId tile, int depth)
+    {
+        var fragment = FixedPageWriter.CreateFragment(xml, ns);
+        int remaining = (int)Math.Clamp(_maxCommands - _commandCount, 1L, int.MaxValue);
+        var emitter = new XpsPageEmitter(fragment, _content, remaining, resources: null, _images, shared: null);
+        fragment.StartCanvas();
+        emitter.EmitSubList(_display!, tile, depth);
+        fragment.EndCanvas();
+        _commandCount += emitter._commandCount;
+    }
+
+    /// <summary>Writes the commands of a sub-list on their own, in the space of the sub-list: the content of a tile or of a shared entry. The writer takes no page background and no scope of its own.</summary>
+    /// <param name="display">The display list that holds the sub-list.</param>
+    /// <param name="id">The sub-list.</param>
+    /// <param name="depth">The nesting depth of the sub-list; 1 for one that is drawn from a page.</param>
+    /// <param name="ct">Checked before every command.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="display"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The sub-lists nest too deep, the scopes are not balanced, or the commands expand to too many.</exception>
+    /// <exception cref="NotSupportedException">The sub-list uses a construct whose writer belongs to a later story.</exception>
+    internal void EmitSubList(DisplayList display, SubListId id, int depth = 1, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(display);
+        _display = display;
+        SubList subList = display.Resources.SubLists[id];
+        EmitCommands(subList.Commands, subList.Payloads, depth, ct);
+    }
     // FR-XPS-029, SR-XPS-014: the sub-list is a transform scope around its inlined commands.
     private void DrawList(DrawListView view, int depth, CancellationToken ct)
     {
@@ -533,12 +739,39 @@ internal sealed class XpsPageEmitter
             return;
         }
 
+        if (_shared is not null && _shared.TryReference(_display!, view.SubList, _content, _images, out XpsSharedReference reference))
+        {
+            // FR-XPS-029: a sub-list that the document draws more than once is a rectangle filled with its VisualBrush of the shared dictionary.
+            if (!reference.IsEmpty)
+            {
+                Open(ScopeKind.Transform);
+                PushTransformEntry(view.Transform);
+                PrepareContent();
+                _ = XpsPathWriter.WriteFill(_page, Rectangle(reference.Bounds), FillRule.NonZero, new XpsBrushReference(reference.Key));
+                _scopes.RemoveAt(_scopes.Count - 1);
+                PopEntry();
+            }
+
+            return;
+        }
+
         SubList subList = _display!.Resources.SubLists[view.SubList];
         Open(ScopeKind.Transform);
         PushTransformEntry(view.Transform);
         EmitCommands(subList.Commands, subList.Payloads, depth + 1, ct);
         _scopes.RemoveAt(_scopes.Count - 1);
         PopEntry();
+    }
+
+    private static Path Rectangle(RectangleF area)
+    {
+        return new PathBuilder()
+            .MoveTo(new Vector2(area.Left, area.Top))
+            .LineTo(new Vector2(area.Right, area.Top))
+            .LineTo(new Vector2(area.Right, area.Bottom))
+            .LineTo(new Vector2(area.Left, area.Bottom))
+            .Close()
+            .ToPath();
     }
 
     private void Open(ScopeKind kind)
