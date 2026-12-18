@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading;
 using PowerSharp.Export.Pdf.Content;
 using PowerSharp.Export.Pdf.Reuse;
+using PowerSharp.Export.Pdf.Transparency;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
@@ -60,7 +61,10 @@ internal sealed class PdfPageEmitter
     private readonly List<OpenScope> _scopes = [];
     private readonly FormXObjectRegistry? _forms;
     private readonly TilingPatternWriter? _patterns;
+    private readonly LayerWriter? _layers;
     private DisplayList? _page;
+    private PdfMatrix? _baseToPage;
+    private float _scaledOpacity = 1f;
     private int _markedContentDepth;
     private bool _inTextObject;
 
@@ -69,8 +73,9 @@ internal sealed class PdfPageEmitter
     /// <param name="resources">The resources of the page, which the emitter fills with what the content stream names.</param>
     /// <param name="forms">The registry that decides which sub-lists are Form XObjects (T27.07.01), or <see langword="null"/> to inline every sub-list.</param>
     /// <param name="patterns">The writer of the tiling patterns (T27.07.02), or <see langword="null"/> to refuse pattern paints.</param>
+    /// <param name="layers">The writer of the layer groups (T27.05.02), or <see langword="null"/> to refuse layers that need one (an opacity below 1, a blend mode, a soft mask).</param>
     /// <exception cref="ArgumentNullException"><paramref name="content"/> or <paramref name="resources"/> is <see langword="null"/>.</exception>
-    public PdfPageEmitter(PdfContentWriter content, PdfResourceScope resources, FormXObjectRegistry? forms = null, TilingPatternWriter? patterns = null)
+    public PdfPageEmitter(PdfContentWriter content, PdfResourceScope resources, FormXObjectRegistry? forms = null, TilingPatternWriter? patterns = null, LayerWriter? layers = null)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(resources);
@@ -78,12 +83,15 @@ internal sealed class PdfPageEmitter
         Resources = resources;
         _forms = forms;
         _patterns = patterns;
+        _layers = layers;
     }
 
     private enum ScopeKind : byte
     {
         Transform,
         Clip,
+
+        // A layer that is written in place; its clip, when it has one, is the scope of the second kind.
         Layer,
         ClippedLayer,
         Tag,
@@ -124,6 +132,9 @@ internal sealed class PdfPageEmitter
         }
 
         _page = page;
+
+        // The flip is the first operator, so the default user space maps to page space by the same reflection.
+        _baseToPage = new PdfMatrix(1, 0, 0, -1, 0, page.PageSize.Height);
         _content.BeginPage(page.PageSize.Height);
         if (page.Background is { } background && Visible(background, "a page background"))
         {
@@ -291,15 +302,23 @@ internal sealed class PdfPageEmitter
                     _content.PopClip();
                     break;
                 case Opcode.PushLayer:
-                    PushLayer(command.AsPushLayer(payloads).Parameters);
+                    index = PushLayer(command.AsPushLayer(payloads).Parameters, commands, payloads, index, depth, ct);
                     break;
                 case Opcode.PopLayer:
-                    if (Close(ScopeKind.Layer, command, index, scopesAtStart) == ScopeKind.ClippedLayer)
                     {
-                        _content.PopClip();
-                    }
+                        OpenScope closed = Close(ScopeKind.Layer, command, index, scopesAtStart);
+                        if (closed.Kind == ScopeKind.ClippedLayer)
+                        {
+                            _content.PopClip();
+                        }
 
-                    break;
+                        if (closed.ScalesOpacity)
+                        {
+                            _scaledOpacity = 1f;
+                        }
+
+                        break;
+                    }
                 case Opcode.FillPath:
                     if (TryFillAndStroke(command, commands, index))
                     {
@@ -315,7 +334,7 @@ internal sealed class PdfPageEmitter
                             break;
                         }
 
-                        ColorF color = SolidColor(fillPaint);
+                        ColorF color = Scaled(SolidColor(fillPaint));
                         if (Visible(color, "a fill"))
                         {
                             _content.FillPath(page.Resources[fill.Path], fill.FillRule, color);
@@ -333,7 +352,7 @@ internal sealed class PdfPageEmitter
                             break;
                         }
 
-                        ColorF color = SolidColor(strokePaint);
+                        ColorF color = Scaled(SolidColor(strokePaint));
                         if (Visible(color, "a stroke"))
                         {
                             _content.StrokePath(page.Resources[stroke.Path], page.Resources[stroke.Stroke], color);
@@ -436,30 +455,137 @@ internal sealed class PdfPageEmitter
         return true;
     }
 
-    private void PushLayer(LayerParams layer)
+    // The opacity of the layer around the one fill or stroke of ScaledInline layers, multiplied into the alpha of its color (FR-PDF-092).
+    private ColorF Scaled(ColorF color)
     {
-        // Isolation changes nothing without a blend mode, which the planner rewrites before the page gets here.
-        if (layer.Opacity < 1f || layer.Blend != BlendMode.Normal || layer.Composite != CompositeOperator.SourceOver || layer.Mask is not null
-            || layer.Effects is { IsEmpty: false })
+        return _scaledOpacity < 1f ? new ColorF(color.R, color.G, color.B, color.A * _scaledOpacity) : color;
+    }
+
+    // Writes a layer (FR-PDF-091, FR-PDF-092, FR-PDF-095, SR-PDF-023) and returns the index of the last command it consumed: the PushLayer itself
+    // for a layer that is written in place, whose content and PopLayer follow in the loop, or the PopLayer for a group or an invisible layer, whose
+    // content is written to a Form XObject or not at all.
+    private int PushLayer(LayerParams layer, ReadOnlySpan<Command> commands, CommandPayloads payloads, int index, int depth, CancellationToken ct)
+    {
+        if (_layers is null)
         {
-            throw NotYet("A layer with opacity, a blend mode, a soft mask, effects or a composite operator", "the transparency groups of S27.05");
+            // Isolation changes nothing without a blend mode, which the planner rewrites before the page gets here.
+            if (layer.Opacity < 1f || layer.Blend != BlendMode.Normal || layer.Composite != CompositeOperator.SourceOver || layer.Mask is not null
+                || layer.Effects is { IsEmpty: false })
+            {
+                throw NotYet("A layer with opacity, a blend mode, a soft mask, effects or a composite operator", "the transparency groups of S27.05");
+            }
+
+            OpenLayerScope(layer, scalesOpacity: false);
+            return index;
         }
 
+        int end = FindLayerEnd(commands, index);
+        ReadOnlySpan<Command> content = commands[(index + 1)..end];
+        switch (_layers.Classify(_page!, layer, content, payloads, _content.AppliesColorAlpha))
+        {
+            case LayerTreatment.Invisible:
+                return end;
+            case LayerTreatment.Group:
+                EmitGroup(layer, content, payloads, depth, ct);
+                return end;
+            case LayerTreatment.ScaledInline:
+                OpenLayerScope(layer, scalesOpacity: true);
+                _scaledOpacity = layer.Opacity;
+                return index;
+            default:
+                OpenLayerScope(layer, scalesOpacity: false);
+                return index;
+        }
+    }
+
+    // A layer that is written in place changes nothing but the clip, which wraps its content (spec 03 section 4.5); the display list gives
+    // the clip no fill rule, so it is the nonzero rule.
+    private void OpenLayerScope(LayerParams layer, bool scalesOpacity)
+    {
         if (layer.ClipPathId is not { } clipPath)
         {
-            Open(ScopeKind.Layer);
+            Open(ScopeKind.Layer, scalesOpacity);
             return;
         }
 
-        // The clip around the group (spec 03 section 4.5); the display list gives it no fill rule, so it is the nonzero rule.
         if (!_content.TryPushClip(_page!.Resources[clipPath], FillRule.NonZero))
         {
             throw DepthLimit();
         }
 
-        Open(ScopeKind.ClippedLayer);
+        Open(ScopeKind.ClippedLayer, scalesOpacity);
     }
 
+    // The PopLayer that closes the PushLayer at an index: layers nest, and the other scopes between them are balanced on their own.
+    private static int FindLayerEnd(ReadOnlySpan<Command> commands, int pushIndex)
+    {
+        int open = 0;
+        for (int index = pushIndex + 1; index < commands.Length; index++)
+        {
+            switch (commands[index].Opcode)
+            {
+                case Opcode.PushLayer:
+                    open++;
+                    break;
+                case Opcode.PopLayer:
+                    if (open == 0)
+                    {
+                        return index;
+                    }
+
+                    open--;
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        throw new ArgumentException(
+            string.Create(CultureInfo.InvariantCulture, $"The display list is not balanced: the PushLayer at command {pushIndex} is never closed."),
+            nameof(commands));
+    }
+
+    // SR-PDF-023: q, the clip around the group (FR-PDF-095), /GSn gs, /Xn Do, Q. A group that needs no ExtGState and no clip is just Do.
+    private void EmitGroup(LayerParams layer, ReadOnlySpan<Command> content, CommandPayloads payloads, int depth, CancellationToken ct)
+    {
+        DisplayList page = _page!;
+        PdfMatrix? localToPage = _baseToPage is { } baseToPage ? _content.CurrentTransform.Then(baseToPage) : null;
+        if (!_layers!.TryWriteGroup(page, layer, content, payloads, depth + 1, localToPage, Resources, ct, out string? state, out string? form))
+        {
+            return;
+        }
+
+        bool clipped = layer.ClipPathId is not null;
+        if (layer.ClipPathId is { } clipPath)
+        {
+            if (!_content.TryPushClip(page.Resources[clipPath], FillRule.NonZero))
+            {
+                throw DepthLimit();
+            }
+        }
+        else if (state is not null && !_content.TrySaveState())
+        {
+            throw DepthLimit();
+        }
+
+        if (state is not null)
+        {
+            _content.SetExtGState(state);
+        }
+
+        // Resource names are a few ASCII letters and digits (FR-PDF-031).
+        Span<byte> name = stackalloc byte[32];
+        _content.WriteNameOperand(name[..Encoding.ASCII.GetBytes(form!, name)]);
+        _content.WriteOperator("Do"u8);
+        if (clipped)
+        {
+            _content.PopClip();
+        }
+        else if (state is not null)
+        {
+            _content.RestoreState();
+        }
+    }
     // FR-PDF-061, SR-PDF-028: q, the matrix as cm, then either Do of the Form XObject of a shared sub-list (T27.07.01, FR-PDF-131) or the
     // inlined commands, Q; the content writer folds and elides as it can.
     private void DrawList(DrawListView view, int depth, CancellationToken ct)
@@ -527,6 +653,41 @@ internal sealed class PdfPageEmitter
         _content.Finish();
     }
 
+    /// <summary>
+    /// Writes the commands of one layer as the complete content stream of its group Form XObject (FR-PDF-091): no page flip and no
+    /// background, in the space of the content that invokes the group, and the resources go to the scope of this emitter.
+    /// </summary>
+    /// <param name="page">The page that holds the resources the commands refer to.</param>
+    /// <param name="commands">The commands between <c>PushLayer</c> and <c>PopLayer</c>.</param>
+    /// <param name="payloads">The payloads of the commands.</param>
+    /// <param name="depth">The number of sub-lists and layers that the content is nested in.</param>
+    /// <param name="baseToPage">The matrix from the space in which the stream starts to page space, which nested layers need for their bounds hint, or <see langword="null"/> when it is not known.</param>
+    /// <param name="ct">Checked before every command.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="page"/> or <paramref name="payloads"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The scopes of the commands are not balanced, or sub-lists nest deeper than <see cref="MaxSubListDepth"/>.</exception>
+    /// <exception cref="NotSupportedException">The content uses a construct whose writer belongs to a later story.</exception>
+    /// <exception cref="InvalidOperationException">The emitter has written a page or content already, or marked content is still open at the end.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled.</exception>
+    internal void EmitLayerContent(DisplayList page, ReadOnlySpan<Command> commands, CommandPayloads payloads, int depth, PdfMatrix? baseToPage, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(payloads);
+        if (_page is not null)
+        {
+            throw new InvalidOperationException("A page emitter writes one content stream.");
+        }
+
+        _page = page;
+        _baseToPage = baseToPage;
+        EmitCommands(commands, payloads, depth, ct);
+        if (_markedContentDepth != 0 || _inTextObject)
+        {
+            throw new InvalidOperationException("A marked-content sequence or a text object is still open at the end of the layer.");
+        }
+
+        _content.Finish();
+    }
+
     private NotSupportedException DepthLimit()
     {
         return NotYet(
@@ -534,13 +695,13 @@ internal sealed class PdfPageEmitter
             "the raster islands of T27.05.05 (FR-PDF-066, PS2707)");
     }
 
-    private void Open(ScopeKind kind)
+    private void Open(ScopeKind kind, bool scalesOpacity = false)
     {
-        _scopes.Add(new OpenScope(kind));
+        _scopes.Add(new OpenScope(kind, scalesOpacity));
     }
 
-    // Pops the innermost scope, which must be of the expected kind (a layer matches both layer kinds), and returns its kind.
-    private ScopeKind Close(ScopeKind expected, Command command, int index, int floor)
+    // Pops the innermost scope, which must be of the expected kind (a layer matches both layer kinds), and returns it.
+    private OpenScope Close(ScopeKind expected, Command command, int index, int floor)
     {
         if (_scopes.Count <= floor)
         {
@@ -558,9 +719,10 @@ internal sealed class PdfPageEmitter
                 nameof(command));
         }
 
+        OpenScope closed = _scopes[^1];
         _scopes.RemoveAt(_scopes.Count - 1);
-        return kind;
+        return closed;
     }
 
-    private readonly record struct OpenScope(ScopeKind Kind);
+    private readonly record struct OpenScope(ScopeKind Kind, bool ScalesOpacity = false);
 }

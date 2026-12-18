@@ -3,6 +3,7 @@
 using System;
 using System.Threading;
 using PowerSharp.Export.Pdf.Content;
+using PowerSharp.Export.Pdf.Transparency;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Resources;
@@ -85,6 +86,9 @@ internal sealed class FormXObjectRegistry
 
     /// <summary>Gets or sets the writer of the tiling patterns that the content of the Form XObjects paints with (T27.07.02); <see langword="null"/> refuses pattern paints there.</summary>
     public TilingPatternWriter? Patterns { get; set; }
+
+    /// <summary>Gets or sets the writer of the layer groups (T27.05.02) that the content of the Form XObjects uses; <see langword="null"/> refuses layers that need a group there.</summary>
+    public LayerWriter? Layers { get; set; }
 
     /// <summary>Gets the key that names a sub-list in this registry: what <c>identify</c> returns for it, or the <see cref="SubList"/> instance.</summary>
     /// <param name="page">The page that holds the sub-list in its resources.</param>
@@ -195,7 +199,7 @@ internal sealed class FormXObjectRegistry
         using PooledBufferWriter buffer = new(InitialFormCapacity);
         PdfResourceScope resources = new();
         PdfContentWriter content = new(buffer, _settings with { OpacityStates = _opacityStates?.Invoke(resources) });
-        PdfPageEmitter emitter = new(content, resources, this, Patterns);
+        PdfPageEmitter emitter = new(content, resources, this, Patterns, Layers);
         emitter.EmitSubList(page, id, depth, ct);
         _clampedValues += content.ClampedValueCount;
 

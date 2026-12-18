@@ -12,6 +12,7 @@ using PowerSharp.Export.Pdf.Fonts;
 using PowerSharp.Export.Pdf.Metadata;
 using PowerSharp.Export.Pdf.Reuse;
 using PowerSharp.Export.Pdf.Security;
+using PowerSharp.Export.Pdf.Transparency;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
@@ -142,6 +143,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     private PageTreeBuilder? _pages;
     private FormXObjectRegistry? _forms;
     private TilingPatternWriter? _patterns;
+    private LayerWriter? _layers;
     private PdfFontRegistry? _fonts;
     private bool _prePassDone;
     private PooledBufferWriter? _content;
@@ -287,6 +289,12 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         _forms = new FormXObjectRegistry(_objects, _streams, _contentSettings, _settings.CompressContentStreams ? PdfStreamFilter.Flate : PdfStreamFilter.None);
         _patterns = new TilingPatternWriter(_objects, _streams, _contentSettings, _settings.CompressContentStreams ? PdfStreamFilter.Flate : PdfStreamFilter.None, _forms);
         _forms.Patterns = _patterns;
+
+        // T27.05.02: layers with an opacity below 1 become transparency groups. The ExtGState registry knows the PDF/A part, which refuses them in PDF/A-1.
+        PdfStreamFilter contentFilter = _settings.CompressContentStreams ? PdfStreamFilter.Flate : PdfStreamFilter.None;
+        _layers = new LayerWriter(_objects, _streams, _contentSettings, contentFilter, new ExtGStateRegistry(_objects, _settings.Xmp?.Identification?.PdfAPart ?? 0), _forms, _patterns);
+        _forms.Layers = _layers;
+        _patterns.Layers = _layers;
         _fonts = new PdfFontRegistry(_objects);
         PdfFileStructure.WriteHeader(_output, _settings.MajorVersion, _settings.MinorVersion);
         WriteEncryptionDictionary();
@@ -346,7 +354,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
             _forms!.CountPage(page, ct);
         }
 
-        PdfPageEmitter emitter = new(content, new PdfResourceScope(), _forms, _patterns);
+        PdfPageEmitter emitter = new(content, new PdfResourceScope(), _forms, _patterns, _layers);
         emitter.EmitPage(page, ct);
         _contentDigest?.Append(buffer.WrittenSpan);
 
@@ -354,7 +362,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         _ = _streams!.Write(contentsNumber, buffer.WrittenSpan, filter);
         _ = _pages.AddPage(new PdfPageEntry(page.PageSize.Width, page.PageSize.Height, contentsNumber, emitter.Resources));
 
-        ReportClampedValues(pageIndex, content.ClampedValueCount + _forms!.TakeClampedValueCount() + _patterns!.TakeClampedValueCount());
+        ReportClampedValues(pageIndex, content.ClampedValueCount + _forms!.TakeClampedValueCount() + _patterns!.TakeClampedValueCount() + _layers!.TakeClampedValueCount());
         _state = State.Open;
     }
 

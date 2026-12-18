@@ -91,11 +91,17 @@ internal sealed class GraphicsStateTracker
     /// <see langword="false"/> for a page content stream, which starts from the default state; <see langword="true"/> for a Form XObject
     /// or pattern, whose state comes from where it is painted and is unknown.
     /// </param>
-    public GraphicsStateTracker(bool inheritsState)
+    /// <param name="startsOpaque">
+    /// <see langword="true"/> for the content of a transparency group, which starts with both constant opacities 1 whatever the state it is
+    /// painted in (ISO 32000-2 section 11.6.6); only meaningful together with <paramref name="inheritsState"/>.
+    /// </param>
+    public GraphicsStateTracker(bool inheritsState, bool startsOpaque = false)
     {
         _current = new State
         {
-            Known = inheritsState ? Parameter.None : Parameter.LineWidth | Parameter.LineCap | Parameter.LineJoin | Parameter.MiterLimit | Parameter.Dash | Parameter.FillAlpha | Parameter.StrokeAlpha,
+            Known = inheritsState
+                ? (startsOpaque ? Parameter.FillAlpha | Parameter.StrokeAlpha : Parameter.None)
+                : Parameter.LineWidth | Parameter.LineCap | Parameter.LineJoin | Parameter.MiterLimit | Parameter.Dash | Parameter.FillAlpha | Parameter.StrokeAlpha,
             LineWidth = DefaultLineWidthUnits,
             MiterLimit = DefaultMiterLimitUnits,
             FillAlpha = OpaqueAlphaUnits,

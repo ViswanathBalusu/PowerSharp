@@ -104,6 +104,9 @@ internal sealed class ExtGStateRegistry : IExtGStateRegistry
     /// <summary>Gets the number of ExtGState objects written so far.</summary>
     public int StateCount => _states.Count;
 
+    /// <summary>Gets a value that tells whether the document may use transparency; <see langword="false"/> for PDF/A-1, whose transparent content is flattened first (FR-PDF-303, FR-PDF-102).</summary>
+    public bool AllowsTransparency => _pdfAPart != 1;
+
     /// <inheritdoc/>
     public int GetOpacityState(long? strokingAlphaUnits, long? nonStrokingAlphaUnits)
     {

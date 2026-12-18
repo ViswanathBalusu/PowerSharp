@@ -36,6 +36,12 @@ internal sealed record PdfContentWriterSettings
     /// <summary>Gets a value that tells whether the stream inherits an unknown graphics state (Form XObjects and patterns) instead of starting from the page defaults.</summary>
     public bool InheritsGraphicsState { get; init; }
 
+    /// <summary>
+    /// Gets a value that tells whether the stream is the content of a transparency group, which starts with both constant opacities 1
+    /// whatever the state it is painted in (ISO 32000-2 section 11.6.6); used together with <see cref="InheritsGraphicsState"/>.
+    /// </summary>
+    public bool StartsTransparencyGroup { get; init; }
+
     /// <summary>Gets the deepest <c>q</c> nesting allowed, 1 or more; <see cref="Pdf14MaxSaveDepth"/> for PDF 1.4 and PDF/A-1.</summary>
     public int MaxSaveDepth { get; init; } = int.MaxValue;
 
@@ -129,7 +135,7 @@ internal sealed partial class PdfContentWriter
 
         _output = output;
         _settings = settings;
-        _tracker = new GraphicsStateTracker(settings.InheritsGraphicsState);
+        _tracker = new GraphicsStateTracker(settings.InheritsGraphicsState, settings.StartsTransparencyGroup);
         _colors = new ColorWriter(this, _tracker, settings.OpacityStates);
     }
 

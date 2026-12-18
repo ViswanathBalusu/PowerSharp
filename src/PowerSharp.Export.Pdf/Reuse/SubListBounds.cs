@@ -112,6 +112,19 @@ internal static class SubListBounds
         return measured.Unbounded ? SubListBox.Unbounded : Clamp(measured.Box);
     }
 
+    /// <summary>Computes the bounds of a run of commands in the space in which it starts, for the <c>/BBox</c> of a layer group (spec 27 FR-PDF-091): the rules of <see cref="Compute"/> applied to the commands from the first to the last, which must be balanced.</summary>
+    /// <param name="page">The page that holds the resources the commands refer to.</param>
+    /// <param name="commands">The commands, for example the content of a layer without its <c>PushLayer</c> and <c>PopLayer</c>.</param>
+    /// <param name="payloads">The payloads of the commands.</param>
+    /// <returns>The bounds clamped to ±<see cref="Limit"/>, <see cref="SubListBox.Empty"/> when nothing is painted, or <see cref="SubListBox.Unbounded"/> when the extent is not known.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="page"/> is <see langword="null"/>.</exception>
+    public static SubListBox ComputeRange(DisplayList page, ReadOnlySpan<Command> commands, CommandPayloads payloads)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        Measured measured = MeasureCommands(page, commands, payloads, [], 0);
+        return measured.Unbounded ? SubListBox.Unbounded : Clamp(measured.Box);
+    }
+
     private static SubListBox Clamp(SubListBox box)
     {
         return box.IsEmpty
@@ -133,8 +146,13 @@ internal static class SubListBounds
         }
 
         SubList subList = page.Resources.SubLists[id];
-        ReadOnlySpan<Command> commands = subList.Commands;
-        CommandPayloads payloads = subList.Payloads;
+        Measured result = MeasureCommands(page, subList.Commands, subList.Payloads, cache, depth);
+        cache[id] = result;
+        return result;
+    }
+
+    private static Measured MeasureCommands(DisplayList page, ReadOnlySpan<Command> commands, CommandPayloads payloads, Dictionary<SubListId, Measured> cache, int depth)
+    {
         Stack<Matrix3x2> saved = new();
         Matrix3x2 current = Matrix3x2.Identity;
         SubListBox box = SubListBox.Empty;
@@ -194,9 +212,7 @@ internal static class SubListBounds
             unbounded = true;
         }
 
-        Measured result = new(box, unbounded);
-        cache[id] = result;
-        return result;
+        return new Measured(box, unbounded);
     }
 
     private static bool IsFinite(SubListBox box)

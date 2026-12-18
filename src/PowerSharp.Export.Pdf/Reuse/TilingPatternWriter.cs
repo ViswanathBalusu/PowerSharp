@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
 using PowerSharp.Export.Pdf.Content;
+using PowerSharp.Export.Pdf.Transparency;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Paints;
@@ -90,6 +91,9 @@ internal sealed class TilingPatternWriter
         _forms = forms;
         _opacityStates = opacityStates;
     }
+
+    /// <summary>Gets or sets the writer of the layer groups (T27.05.02) that the tile content uses; <see langword="null"/> refuses layers that need a group there.</summary>
+    public LayerWriter? Layers { get; set; }
 
     /// <summary>Gets the number of tiling patterns written so far.</summary>
     public int PatternCount => _patterns.Count;
@@ -245,7 +249,7 @@ internal sealed class TilingPatternWriter
             using PooledBufferWriter buffer = new(InitialPatternCapacity);
             PdfResourceScope resources = new();
             PdfContentWriter content = new(buffer, _settings with { OpacityStates = _opacityStates?.Invoke(resources) });
-            PdfPageEmitter emitter = new(content, resources, _forms, this);
+            PdfPageEmitter emitter = new(content, resources, _forms, this, Layers);
             emitter.EmitSubList(page, tile, depth, ct);
             _clampedValues += content.ClampedValueCount;
             _ = _streams.Write(number, buffer.WrittenSpan, _filter, (box, matrix, resources), WriteEntries);
