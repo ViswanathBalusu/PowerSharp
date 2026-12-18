@@ -289,7 +289,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.03.10 — Agent request fuzz target
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T38.03.03
 - Spec: FR-AIX-133, FR-AIX-138

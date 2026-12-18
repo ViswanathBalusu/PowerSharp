@@ -35,6 +35,7 @@ public sealed class TargetRegistry
 
             // PowerSharp
             .Register(new ElementRefTarget())
+            .Register(new AgentRequestTarget())
             .Register(new AnimationFormulaTarget())
             .Register(new MotionPathTarget())
             .Register(new BindingTemplateTarget())
