@@ -886,4 +886,5 @@ Active when `LintOptions.TargetFormats` contains `Odp`, `Otp` or `Fodp`.
 7. AutoLayout table for `AL<n>T<k>` names and layout-type detection (sections 5.2, 6.11). E23 authors and records evidence.
 8. Rename `PptConversion.Preview` to a format-neutral `ConversionPreview.Preview` since it serves PPT and ODF. API review decides.
 9. OpenPGP encryption needs an in-house OpenPGP implementation (no allowed package provides one). Proposed default: P3. Owner decides. Tracked as D-057.
+10. Style precedence details that FR-ODP-053 and FR-ODP-054 leave open, implemented by T23.03.03 and T23.03.04 with these defaults: the presentation chain wins over the graphic chain (LibreOffice applies `draw:style-name` over the presentation style, so this may change once real files load); `text:style-name` is the applied paragraph style, `text:cond-style-name` is used only when it is absent, and `text:class-names` chains come after it with lowest priority, with `style:map` conditions not evaluated; for text, the default graphic style comes before the default paragraph style. E23 confirms against ODF 1.4 and LibreOffice output.
 
