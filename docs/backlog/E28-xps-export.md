@@ -169,7 +169,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.03.03 — Transforms, clips and sub-lists
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T28.03.02
 - Spec: FR-XPS-021, FR-XPS-022, FR-XPS-029, FR-XPS-032, SR-XPS-010, SR-XPS-011, SR-XPS-023
