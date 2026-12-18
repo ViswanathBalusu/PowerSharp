@@ -171,7 +171,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.02.05 — Rectangle-gradient decomposition
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-PDF-117, RR-PDF-003

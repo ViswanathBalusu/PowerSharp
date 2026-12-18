@@ -56,3 +56,17 @@ static PowerSharp.Rendering.Raster.RasterLimits.Default.get -> PowerSharp.Render
 static PowerSharp.Rendering.Raster.RasterLimits.operator !=(PowerSharp.Rendering.Raster.RasterLimits? left, PowerSharp.Rendering.Raster.RasterLimits? right) -> bool
 static PowerSharp.Rendering.Raster.RasterLimits.operator ==(PowerSharp.Rendering.Raster.RasterLimits? left, PowerSharp.Rendering.Raster.RasterLimits? right) -> bool
 static PowerSharp.Rendering.Raster.RasterLimits.From(PowerSharp.Primitives.Limits.ResourceLimits! limits) -> PowerSharp.Rendering.Raster.RasterLimits!
+PowerSharp.Rendering.Export.RectGradientDecomposition
+PowerSharp.Rendering.Export.RectGradientWedge
+PowerSharp.Rendering.Export.RectGradientWedge.AxisEnd.get -> PowerSharp.Primitives.Geometry.PointF
+PowerSharp.Rendering.Export.RectGradientWedge.AxisStart.get -> PowerSharp.Primitives.Geometry.PointF
+PowerSharp.Rendering.Export.RectGradientWedge.Polygon.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Geometry.PointF>!
+PowerSharp.Rendering.Export.RectGradientWedge.Side.get -> PowerSharp.Rendering.Export.RectGradientWedgeSide
+PowerSharp.Rendering.Export.RectGradientWedgeSide
+PowerSharp.Rendering.Export.RectGradientWedgeSide.Bottom = 3 -> PowerSharp.Rendering.Export.RectGradientWedgeSide
+PowerSharp.Rendering.Export.RectGradientWedgeSide.Left = 0 -> PowerSharp.Rendering.Export.RectGradientWedgeSide
+PowerSharp.Rendering.Export.RectGradientWedgeSide.Right = 1 -> PowerSharp.Rendering.Export.RectGradientWedgeSide
+PowerSharp.Rendering.Export.RectGradientWedgeSide.Top = 2 -> PowerSharp.Rendering.Export.RectGradientWedgeSide
+const PowerSharp.Rendering.Export.RectGradientDecomposition.OverlapPoints = 0.05 -> float
+override PowerSharp.Rendering.Export.RectGradientWedge.ToString() -> string!
+static PowerSharp.Rendering.Export.RectGradientDecomposition.Decompose(PowerSharp.Primitives.Geometry.RectangleF focus, PowerSharp.Primitives.Geometry.RectangleF bounds, PowerSharp.Primitives.Geometry.RectangleF coverBounds) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Export.RectGradientWedge!>!
