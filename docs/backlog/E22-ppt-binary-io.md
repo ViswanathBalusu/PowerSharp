@@ -1381,7 +1381,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.22.07 — Load-side report
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: S
 - Depends on: T22.22.01
 - Spec: FR-PPT-371, IR-PPT-004

@@ -930,4 +930,5 @@ Active when `LintOptions.TargetFormats` contains `Ppt`, `Pps` or `Pot`, or when 
 7. Name and format of the private round-trip tag (FR-PPT-370). Proposed default: `___PowerSharp_OOXML`, ZIP with one part per element. API review decides.
 8. Transition downgrade table and legacy animation table (sections 5.7 and 6.7) are team-authored; E22 records the evidence for each row.
 9. Contrast curve for picture adjustments (section 6.5). Proposed default: piecewise-linear fit to 21 measured points. E22 decides.
+10. `Presentation.LoadReport` has two definitions: IR-PPT-004 here and IR-ODP-004 in [23](23-odp-io.md) make it a `ConversionReport`, while FR-PPTX-242 in [21](21-pptx-io.md) describes a `LoadReport` with repairs, preserved-part counts, lazy parts and timings. Proposed default: the property is a `ConversionReport` until the chapter 21 load report lands, then a `LoadReport` type that carries the conversion report as a member. Tracked as D-154.
 

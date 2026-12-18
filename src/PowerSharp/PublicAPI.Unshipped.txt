@@ -6205,3 +6205,4 @@ PowerSharp.Formats.Odf.OdpSaveOptions.LossPolicy.get -> PowerSharp.Formats.Conve
 PowerSharp.Formats.Odf.OdpSaveOptions.LossPolicy.init -> void
 PowerSharp.Formats.Odf.OdpSaveOptions.ReportCollector.get -> PowerSharp.Formats.Conversion.ConversionReportCollector?
 PowerSharp.Formats.Odf.OdpSaveOptions.ReportCollector.init -> void
+PowerSharp.Presentation.LoadReport.get -> PowerSharp.Formats.Conversion.ConversionReport!
