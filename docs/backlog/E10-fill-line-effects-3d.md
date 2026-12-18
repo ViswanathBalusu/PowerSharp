@@ -150,7 +150,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.02.03 — Line reader
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T10.02.02, T10.01.05
 - Spec: SR-FMT-050, SR-FMT-051, SR-FMT-052, SR-FMT-053, SR-FMT-054
