@@ -1323,7 +1323,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.19.05 — Mapping translations back
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T40.19.04
 - Spec: FR-ENH-141
@@ -2517,7 +2517,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.37.04 — XLIFF fuzz target and entity-expansion tests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Milestone: M4
 - Estimate: S
 - Depends on: T40.19.04

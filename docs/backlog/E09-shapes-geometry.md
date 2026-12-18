@@ -417,7 +417,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.05.04 — Geometry on connectors and pictures
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T09.05.02, T09.04.03
 - Spec: SR-SHP-061
