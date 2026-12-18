@@ -33,6 +33,9 @@ public sealed class TargetRegistry
             .Register(new MarkdownInlineTarget())
             .Register(new MarkdownLinkReferenceTarget())
 
+            // PowerSharp.Import.Html
+            .Register(new CssDeclarationTarget())
+
             // PowerSharp.Import.Pdf
             .Register(new PdfObjectTarget())
 

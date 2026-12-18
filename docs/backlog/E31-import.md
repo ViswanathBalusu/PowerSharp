@@ -1852,7 +1852,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.24.05 — CSS tokenizer and declarations
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T31.24.04
 - Spec: FR-IMP-351, FR-IMP-353

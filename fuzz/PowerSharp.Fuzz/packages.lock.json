@@ -55,6 +55,12 @@
           "System.Numerics.Tensors": "[11.0.1, )"
         }
       },
+      "powersharp.import.html": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.import.markdown": {
         "type": "Project",
         "dependencies": {

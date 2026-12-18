@@ -9,4 +9,9 @@
     <ProjectReference Include="..\PowerSharp\PowerSharp.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The fuzz targets of fuzz/PowerSharp.Fuzz feed the internal parsers of this assembly (NFR-NFR-170, FR-TST-211). -->
+    <InternalsVisibleTo Include="PowerSharp.Fuzz" />
+  </ItemGroup>
+
 </Project>
