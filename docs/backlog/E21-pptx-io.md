@@ -46,7 +46,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.01.02 — Part graph
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: M
 - Depends on: T21.01.01, S06.02
 - Spec: FR-PPTX-020, FR-PPTX-033
