@@ -887,7 +887,8 @@ public sealed class ZipValidityTests
         }
 
         bool[] overlapping = new bool[ranges.Length];
-        ZipOverlapDetector.Mark(new ZipOccupiedRange[3], 0, new bool[3]);
+        // The first call on an input of this size sets up the sort and its comparer, which allocates once; only a later call is measured.
+        ZipOverlapDetector.Mark((ZipOccupiedRange[])ranges.Clone(), long.MaxValue, new bool[ranges.Length]);
         long before = GC.GetAllocatedBytesForCurrentThread();
 
         ZipOverlapDetector.Mark(ranges, long.MaxValue, overlapping);
