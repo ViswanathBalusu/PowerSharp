@@ -199,11 +199,11 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.02.08 — Streaming, atomic and deterministic saves
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T21.02.05, T21.02.07
 - Spec: FR-PPTX-005, FR-PPTX-007, FR-PPTX-072, FR-PPTX-073
-- Files: src/PowerSharp/Formats/Pptx/PptxWriter.cs, src/PowerSharp/Formats/AtomicFileWriter.cs
+- Files: src/PowerSharp/Formats/Pptx/PptxWriter.cs (path saves reuse src/PowerSharp.Primitives/IO/AtomicFileWriter.cs, which already implements spec 05 §6.8)
 - Done when: The writer streams parts and blobs, reports progress per part, writes path targets through a same-directory temporary file and replace, and produces identical bytes for identical inputs.
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/PptxWriterTests.cs covers a failure injected mid-save (target unchanged), progress events, and double-save byte equality.
 
