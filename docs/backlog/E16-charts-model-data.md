@@ -1651,7 +1651,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.21.03 — P1 math and statistical functions
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: L
 - Priority: P1
 - Depends on: T16.21.02
