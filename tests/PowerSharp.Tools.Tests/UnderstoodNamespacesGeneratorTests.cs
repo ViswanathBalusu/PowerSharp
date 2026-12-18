@@ -241,9 +241,9 @@ public sealed partial class UnderstoodNamespacesGeneratorTests
         var table = UnderstoodNamespaceTable.Parse(json);
 
         Assert.AreEqual(1, table.DefaultMilestone, "The default set is the one of milestone M1 until a milestone ships (FR-PKG-261).");
-        Assert.AreEqual(39, table.Rows.Count);
+        Assert.AreEqual(41, table.Rows.Count);
         Assert.IsTrue(table.Rows.All(r => r.Owners.Count > 0));
-        Assert.AreEqual(52, table.Rows.Sum(r => r.StrictUri is null ? 1 : 2), "Spec 06 sections 6.8 and 6.9: 39 prefixes, 13 of them with a Strict name.");
+        Assert.AreEqual(54, table.Rows.Sum(r => r.StrictUri is null ? 1 : 2), "Spec 06 sections 6.8 and 6.9: 41 prefixes, 13 of them with a Strict name.");
     }
 
     [TestMethod]

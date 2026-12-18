@@ -35,6 +35,8 @@ public sealed partial class UnderstoodNamespaces
             new("ds", "http://purl.oclc.org/ooxml/officeDocument/customXml", true, [7], "M1"),
             new("a16", "http://schemas.microsoft.com/office/drawing/2014/main", false, [9], "M1"),
             new("p188", "http://schemas.microsoft.com/office/powerpoint/2018/8/main", false, [7], "M1"),
+            new("pc", "http://schemas.microsoft.com/office/powerpoint/2013/main/command", false, [7], "M1"),
+            new("ac", "http://schemas.microsoft.com/office/drawing/2013/main/command", false, [7], "M1"),
             new("thm15", "http://schemas.microsoft.com/office/thememl/2012/main", false, [8], "M1"),
         ];
     }

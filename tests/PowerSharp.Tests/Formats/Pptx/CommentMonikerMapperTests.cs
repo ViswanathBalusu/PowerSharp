@@ -43,7 +43,7 @@ public sealed class CommentMonikerMapperTests
     private const uint SlideCreationId = 1234567890;
 
     private static readonly Guid s_seed = new("3d8f1b52-7c04-4e9a-b6d1-5a2e0c9f4b87");
-    private static readonly MceOptions s_mce = new() { Understood = PptxUnderstoodNamespaces.Default.With(Pc, Ac) };
+    private static readonly MceOptions s_mce = new() { Understood = PptxUnderstoodNamespaces.Default };
     private static readonly Guid s_boxCreation = new("c0cee6a7-1111-4222-8333-444455556666");
     private static readonly Guid s_leafCreation = new("dd000000-2222-4333-8444-555566667777");
     private static readonly Guid s_groupCreation = new("e1e1e1e1-3333-4444-8555-666677778888");

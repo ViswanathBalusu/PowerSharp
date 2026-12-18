@@ -47,6 +47,8 @@ public sealed class UnderstoodNamespacesTests
         "http://purl.oclc.org/ooxml/officeDocument/customXml",
         "http://schemas.microsoft.com/office/drawing/2014/main",
         "http://schemas.microsoft.com/office/powerpoint/2018/8/main",
+        "http://schemas.microsoft.com/office/powerpoint/2013/main/command",
+        "http://schemas.microsoft.com/office/drawing/2013/main/command",
         "http://schemas.microsoft.com/office/thememl/2012/main",
     ];
 

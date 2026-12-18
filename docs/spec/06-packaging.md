@@ -804,6 +804,7 @@ Namespaces are understood in the release in which the owning chapter implements 
 | cx1–cx8 | chartex version namespaces used in `mc:Choice` (`…/drawing/2015/9/8/chartex`, `…/2015/10/21/chartex`, `…/2016/5/9/chartex`, `…/2016/5/10/chartex`, `…/2016/5/11/chartex` to `…/2016/5/14/chartex`; table in [16](16-charts-model-data.md) §5, SR-CHM-085) | 16 | M4 |
 | dsp | `http://schemas.microsoft.com/office/drawing/2008/diagram` | 18 | M4 |
 | p188 | `http://schemas.microsoft.com/office/powerpoint/2018/8/main` (modern comments) | 07 | M1 |
+| pc, ac | `http://schemas.microsoft.com/office/powerpoint/2013/main/command` and `http://schemas.microsoft.com/office/drawing/2013/main/command` (modern-comment anchor monikers) | 07 | M1 |
 | am3d | `http://schemas.microsoft.com/office/drawing/2017/model3d` | 15 | M4 |
 | aink | `http://schemas.microsoft.com/office/drawing/2016/ink` | 15 | M4 |
 | thm15 | `http://schemas.microsoft.com/office/thememl/2012/main` | 08 | M1 |

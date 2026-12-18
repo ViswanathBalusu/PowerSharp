@@ -51,7 +51,7 @@ public sealed class ModernCommentsMapperTests
     private const string IdReply2 = "{77777777-AAAA-4BBB-8CCC-888888888888}";
 
     private static readonly Guid s_seed = new("6e2b8c14-91d3-4f07-a5c8-0d4b7e3f9a62");
-    private static readonly MceOptions s_mce = new() { Understood = PptxUnderstoodNamespaces.Default.With(Pc, Ac) };
+    private static readonly MceOptions s_mce = new() { Understood = PptxUnderstoodNamespaces.Default };
 
     // ---- helpers ----------------------------------------------------------------------------------------------------------------------
 

@@ -233,6 +233,18 @@
       "milestone": "M1"
     },
     {
+      "prefix": "pc",
+      "uri": "http://schemas.microsoft.com/office/powerpoint/2013/main/command",
+      "owners": [7],
+      "milestone": "M1"
+    },
+    {
+      "prefix": "ac",
+      "uri": "http://schemas.microsoft.com/office/drawing/2013/main/command",
+      "owners": [7],
+      "milestone": "M1"
+    },
+    {
       "prefix": "am3d",
       "uri": "http://schemas.microsoft.com/office/drawing/2017/model3d",
       "owners": [15],
