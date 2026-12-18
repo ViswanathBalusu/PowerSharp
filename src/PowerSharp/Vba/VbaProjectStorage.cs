@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using PowerSharp.Packaging.Cfb;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Operations;
 
 namespace PowerSharp.Vba;
 
@@ -111,6 +113,38 @@ internal sealed class VbaProjectStorage : IDisposable
 
     /// <summary>Gets the entries that chapter 33 does not map, in the order of their storage's entries: the root's first, then those of <c>VBA</c>.</summary>
     internal IReadOnlyList<VbaPreservedEntry> PreservedEntries { get; }
+
+    /// <summary>
+    /// Reads the bytes of the whole compound file as they were stored, for the verbatim copy of an unchanged project (FR-VBA-086). The
+    /// compound file reads from absolute positions, so the position of the stream is restored afterwards.
+    /// </summary>
+    /// <param name="scope">The operation scope, for the limit on the size of a project and for cancellation.</param>
+    /// <returns>A new array with the bytes.</returns>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The file is larger than <see cref="VbaProjectLoader.MaxProjectBytes"/> (PS0511).</exception>
+    /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
+    /// <exception cref="ObjectDisposedException">The storage was disposed.</exception>
+    internal byte[] ReadAllBytes(OperationScope scope)
+    {
+        scope.Cancellation.ThrowIfCancellationRequested();
+        long length = _source.Length;
+        if (length > VbaProjectLoader.MaxProjectBytes)
+        {
+            scope.Diagnostics.ThrowLimitExceeded(new LimitId(VbaProjectLoader.ProjectBytesLimitName), VbaProjectLoader.MaxProjectBytes, length);
+        }
+
+        long position = _source.Position;
+        try
+        {
+            _source.Position = 0;
+            byte[] bytes = new byte[(int)length];
+            _source.ReadExactly(bytes);
+            return bytes;
+        }
+        finally
+        {
+            _source.Position = position;
+        }
+    }
 
     /// <summary>Ends the use of the compound file and of the stream it was read from.</summary>
     public void Dispose()

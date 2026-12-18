@@ -170,8 +170,9 @@ internal sealed record VbaModuleStreamPlan(VbaModule Module, string StreamName, 
 /// compression is canonical and the compound file writer lays sectors out from the tree alone, so the same project gives the same bytes.
 /// </para>
 /// <para>
-/// A project whose compound file was opened lazily (<see cref="VbaProject.Storage"/>) but not read is read first with
-/// <see cref="VbaProjectLoader.Populate"/>, so that its modules and references are written.
+/// This type always rebuilds. <see cref="VbaWriteDecision"/> chooses between it and the verbatim copy of an unchanged project (FR-VBA-086).
+/// A project whose compound file was opened lazily (<see cref="VbaProject.Storage"/>) is read in full first
+/// (<see cref="VbaProject.EnsureLoaded"/>), so that its modules and references are written.
 /// </para>
 /// </remarks>
 internal static class VbaProjectWriter
@@ -223,11 +224,8 @@ internal static class VbaProjectWriter
         ArgumentNullException.ThrowIfNull(scope);
         scope.Cancellation.ThrowIfCancellationRequested();
 
-        if (project.Loaded is null && project.Storage is { } storage)
-        {
-            VbaProjectLoader.Populate(project, storage, VbaReadOptions.Default, scope);
-        }
-
+        // A project that was opened lazily is read in full here; damage is reported to the scope the project was opened with.
+        project.EnsureLoaded();
         VbaLoadedProject? loaded = project.Loaded;
         var text = VbaTextEncoding.Create(project.CodePage, scope);
         IReadOnlyList<VbaPreservedCopy> preserved = loaded?.PreservedEntries ?? [];

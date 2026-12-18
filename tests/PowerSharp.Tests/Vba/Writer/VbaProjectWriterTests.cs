@@ -11,6 +11,7 @@ using PowerSharp.Testing;
 using PowerSharp.Testing.Diagnostics;
 using PowerSharp.Vba;
 using PowerSharp.Vba.Compression;
+using PowerSharp.Vba.Writer;
 
 namespace PowerSharp.Tests.Vba.Writer;
 
@@ -131,7 +132,7 @@ public sealed class VbaProjectWriterTests
     {
         byte[] stored = StoredProject.Build();
 
-        using var file = OpenedFile.Open(VbaProject.FromBinary(stored).ToBinary());
+        using var file = OpenedFile.Open(Rebuild(VbaProject.FromBinary(stored)));
         List<Rec> records = Records(file);
 
         var types = new Dictionary<string, ushort>();
@@ -227,7 +228,8 @@ public sealed class VbaProjectWriterTests
         Assert.AreEqual("*\\CC:\\Docs\\Other.pptm", other.LibIdAbsolute);
         Assert.AreEqual("*\\COther.pptm", other.LibIdRelative);
 
-        CollectionAssert.AreEqual(first, read.ToBinary(), "Read, write, read is stable.");
+        CollectionAssert.AreEqual(first, Rebuild(read), "Read, write, read is stable.");
+        CollectionAssert.AreEqual(first, read.ToBinary(), "An unchanged project is written back as it was read (FR-VBA-086).");
     }
 
     [TestMethod]
@@ -425,11 +427,12 @@ public sealed class VbaProjectWriterTests
         using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(sink));
         using var reader = new VbaProjectReader(new MemorySource(StoredProject.Build()), scope);
         VbaProject project = reader.GetProject()!;
-        Assert.IsEmpty(project.Modules, "The lazy path maps the compound file only.");
+        Assert.IsNull(project.Loaded, "The lazy path maps the compound file only.");
 
-        using var file = OpenedFile.Open(project.ToBinary(scope));
+        using var file = OpenedFile.Open(VbaProjectWriter.Write(project, scope));
 
         CollectionAssert.AreEqual(s_cp1252.GetBytes(StoredProject.Module1Text), Decompress(file.Read("VBA/Module1")));
+        Assert.IsNotNull(project.Loaded, "Rebuilding reads the stored project in full.");
         Assert.HasCount(4, project.Modules);
     }
 
@@ -477,8 +480,8 @@ public sealed class VbaProjectWriterTests
             read++;
             try
             {
-                byte[] written = project.ToBinary();
-                CollectionAssert.AreEqual(written, VbaProject.FromBinary(written).ToBinary(), "iteration " + iteration);
+                byte[] written = Rebuild(project);
+                CollectionAssert.AreEqual(written, Rebuild(VbaProject.FromBinary(written)), "iteration " + iteration);
             }
             catch (FeatureNotSupportedException exception)
             {
@@ -496,6 +499,13 @@ public sealed class VbaProjectWriterTests
     }
 
     // ---- Helpers ----
+
+    // Always rebuilds the project source-only, as ToBinary does for an edited one; ToBinary copies an unchanged project verbatim.
+    private static byte[] Rebuild(VbaProject project)
+    {
+        using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
+        return VbaProjectWriter.Write(project, scope);
+    }
 
     private static VbaProject NewProject()
     {
@@ -638,7 +648,7 @@ public sealed class VbaProjectWriterTests
     }
 
     // Stored projects built from literal records ([MS-OVBA] 2.3.4.2), streams and storages, as a host would have saved them.
-    private static class StoredProject
+    internal static class StoredProject
     {
         internal const string Module1Text = "Attribute VB_Name = \"Module1\"\r\nSub Main()\r\nEnd Sub\r\n";
         internal const string DocumentText = "Attribute VB_Name = \"ThisPresentation\"\r\n";
