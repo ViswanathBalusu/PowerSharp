@@ -1465,7 +1465,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.24.03 — Decompression guards and cancellation
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T22.01.03, S05.03
 - Spec: FR-PPT-432, FR-PPT-433, FR-PPT-434

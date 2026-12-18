@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Threading;
 using PowerSharp.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Progress;
 
 namespace PowerSharp.Formats.Ppt.Records;
 
@@ -66,10 +67,14 @@ internal sealed class RecordReader
     /// <summary>The part name that locates diagnostics when the caller gives none: the <c>PowerPoint Document</c> stream of a PPT file.</summary>
     internal const string DefaultPartName = "PowerPoint Document";
 
+    /// <summary>The number of records between two looks at the cancellation signals (FR-PPT-434).</summary>
+    internal const int CancellationInterval = 1000;
+
     private readonly ReadOnlySequence<byte> _source;
     private readonly DiagnosticsReporter _reporter;
     private readonly string _partName;
     private readonly PptLimits _limits;
+    private readonly CancellationCheckpoint _cancellation;
     private long _recordCount;
 
     /// <summary>Initializes a reader over a stream.</summary>
@@ -77,9 +82,18 @@ internal sealed class RecordReader
     /// <param name="reporter">The reporter of the load operation, for PS2204, PS2206 and PS0511.</param>
     /// <param name="partName">The stream path that locates the diagnostics; <see cref="DefaultPartName"/> when <see langword="null"/>.</param>
     /// <param name="limits">The limits of the load; <see cref="PptLimits.Default"/> when <see langword="null"/>.</param>
+    /// <param name="cancellation">
+    /// The checkpoint of the load operation, looked at once per <see cref="CancellationInterval"/> records (FR-PPT-434); the default
+    /// checkpoint watches nothing.
+    /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="reporter"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="limits"/> is invalid (see <see cref="PptLimits.Validate"/>).</exception>
-    internal RecordReader(ReadOnlySequence<byte> source, DiagnosticsReporter reporter, string? partName = null, PptLimits? limits = null)
+    internal RecordReader(
+        ReadOnlySequence<byte> source,
+        DiagnosticsReporter reporter,
+        string? partName = null,
+        PptLimits? limits = null,
+        CancellationCheckpoint cancellation = default)
     {
         ArgumentNullException.ThrowIfNull(reporter);
         limits ??= PptLimits.Default;
@@ -88,6 +102,7 @@ internal sealed class RecordReader
         _reporter = reporter;
         _partName = partName ?? DefaultPartName;
         _limits = limits;
+        _cancellation = cancellation;
     }
 
     /// <summary>Gets the number of records that the walks of this reader have read so far (FR-PPT-015).</summary>
@@ -251,6 +266,12 @@ internal sealed class RecordReader
         if (count > _limits.MaxRecordCount)
         {
             PptLimits.Require(_reporter, PptLimits.RecordCountId, _limits.MaxRecordCount, count, Location(position));
+        }
+
+        // FR-PPT-434: once per 1,000 records. The count is atomic, so the look happens at every 1,000th record however many walks share it.
+        if (count % CancellationInterval == 0)
+        {
+            _cancellation.Check();
         }
 
         Span<byte> buffer = stackalloc byte[RecordHeader.Size];

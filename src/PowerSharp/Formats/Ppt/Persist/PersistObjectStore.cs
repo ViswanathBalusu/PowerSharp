@@ -9,6 +9,7 @@ using System.Globalization;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Progress;
 using PowerSharp.Security;
 
 namespace PowerSharp.Formats.Ppt.Persist;
@@ -131,6 +132,7 @@ internal sealed class PersistObjectStore
     private readonly DiagnosticsReporter _reporter;
     private readonly IPptPersistDecryptor? _decryptor;
     private readonly PptLimits _limits;
+    private readonly CancellationCheckpoint _cancellation;
     private readonly Dictionary<uint, Entry> _entries = [];
     private bool _sessionOpen;
 
@@ -143,6 +145,10 @@ internal sealed class PersistObjectStore
     /// It is not used when the file is not encrypted.
     /// </param>
     /// <param name="limits">The limits of the load for the readers over decrypted objects; <see cref="PptLimits.Default"/> when <see langword="null"/>.</param>
+    /// <param name="cancellation">
+    /// The checkpoint of the load operation, looked at once for every persist object on its first access (FR-PPT-434); the default
+    /// checkpoint watches nothing.
+    /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="reader"/>, <paramref name="directory"/> or <paramref name="reporter"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="limits"/> is invalid (see <see cref="PptLimits.Validate"/>).</exception>
     internal PersistObjectStore(
@@ -150,7 +156,8 @@ internal sealed class PersistObjectStore
         PersistDirectory directory,
         DiagnosticsReporter reporter,
         IPptPersistDecryptor? decryptor = null,
-        PptLimits? limits = null)
+        PptLimits? limits = null,
+        CancellationCheckpoint cancellation = default)
     {
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(directory);
@@ -162,6 +169,7 @@ internal sealed class PersistObjectStore
         _reporter = reporter;
         _decryptor = decryptor;
         _limits = limits;
+        _cancellation = cancellation;
     }
 
     /// <summary>Gets the directory the store reads.</summary>
@@ -342,9 +350,13 @@ internal sealed class PersistObjectStore
     [DoesNotReturn]
     private void ThrowSessionDamaged(string message, long? offset)
     {
-        DiagnosticDescriptor descriptor = DiagnosticDescriptors.InvalidEncryptionParametersOrStructure;
-        var location = new DiagnosticLocation(PartName: PptStreamSet.PowerPointDocumentName, ByteOffset: offset);
-        _reporter.ReportAndThrow(descriptor, new CorruptDocumentException(descriptor.Code, message, location, null), location);
+        PptErrors.ThrowCorrupt(
+            _reporter,
+            DiagnosticDescriptors.InvalidEncryptionParametersOrStructure,
+            message,
+            PptStreamSet.PowerPointDocumentName,
+            offset,
+            "CryptSession10Container");
     }
 
     /// <summary>Gets the kind that a record type has as a persist object.</summary>
@@ -377,6 +389,9 @@ internal sealed class PersistObjectStore
         {
             return PersistLookupStatus.NotInDirectory;
         }
+
+        // FR-PPT-434: once per persist object, on its first access (the later accesses are answered from the entry above).
+        _cancellation.Check();
 
         if (_directory.IsEncrypted && persistId != _directory.CurrentEdit.EncryptSessionPersistIdRef)
         {
@@ -413,7 +428,7 @@ internal sealed class PersistObjectStore
             plain = plain[..(int)encrypted.Length];
         }
 
-        var reader = new RecordReader(new ReadOnlySequence<byte>(plain), _reporter, PptStreamSet.PowerPointDocumentName, _limits);
+        var reader = new RecordReader(new ReadOnlySequence<byte>(plain), _reporter, PptStreamSet.PowerPointDocumentName, _limits, _cancellation);
         PersistObjectRecordKind kind = reader.TryPeekHeader(0, out RecordHeader header) ? KindOf(header.Type) : PersistObjectRecordKind.None;
         entry = new Entry(kind, offset, reader);
         _entries.Add(persistId, entry);
