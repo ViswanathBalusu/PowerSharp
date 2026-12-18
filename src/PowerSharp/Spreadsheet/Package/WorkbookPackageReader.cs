@@ -233,6 +233,7 @@ internal static class WorkbookPackageReader
         holder.IsStrict = package.Conformance == ConformanceClass.Strict;
         holder.WorkbookPart = part;
         holder.CellBudget = new WorkbookCellBudget(options, scope);
+        holder.FormatCulture = options.FormatCulture;
         ChartWorkbook workbook = Build(data, part, holder, options, scope);
         workbook.Source = holder;
         return new WorkbookReadResult(format, WorkbookReadStatus.Loaded, workbook);

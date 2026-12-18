@@ -44,6 +44,8 @@ internal static class WorksheetReader
     private const string CellPath = "/x:worksheet/x:sheetData/x:row/x:c";
     private const string FormulaPath = "/x:worksheet/x:sheetData/x:row/x:c/x:f";
     private const string ValuePath = "/x:worksheet/x:sheetData/x:row/x:c/x:v";
+    private const string TablePartPath = "/x:worksheet/x:tableParts/x:tablePart";
+    private const string TableType = OoxmlNamespaces.TransitionalRelationshipTypePrefix + "table";
 
     private static readonly string[] s_otherFormulaAttributes = ["aca", "dt2D", "dtr", "del1", "del2", "r1", "r2", "bx"];
 
@@ -88,7 +90,7 @@ internal static class WorksheetReader
                 return;
             }
 
-            new Session(worksheet, source, partName).ReadWorksheet(reader);
+            new Session(worksheet, source, part).ReadWorksheet(reader);
         }
         catch (Exception exception) when (exception is XmlException || WorkbookPackageReader.IsDamage(exception))
         {
@@ -276,19 +278,27 @@ internal static class WorksheetReader
         private readonly CellStore _store;
         private readonly WorkbookPackageSource _source;
         private readonly OperationScope _scope;
+        private readonly OpcPart _part;
         private readonly string _partName;
         private readonly DateSystem _dateSystem;
         private int _nextRow;
         private int _nextColumn;
         private int _rowsRead;
 
-        internal Session(Worksheet worksheet, WorkbookPackageSource source, string partName)
+        // The style of the row that is being read when it has customFormat="1", else null (FR-CHM-274).
+        private int? _rowStyle;
+
+        // The style of each column that has one, or null when no column has (FR-CHM-274); -1 marks a column without.
+        private int[]? _columnStyles;
+
+        internal Session(Worksheet worksheet, WorkbookPackageSource source, OpcPart part)
         {
             _worksheet = worksheet;
             _store = worksheet.Store;
             _source = source;
             _scope = source.Scope;
-            _partName = partName;
+            _part = part;
+            _partName = part.Name.Value;
             _dateSystem = worksheet.Workbook.DateSystem;
         }
 
@@ -322,6 +332,9 @@ internal static class WorksheetReader
                         break;
                     case "sheetData":
                         ReadSheetData(reader);
+                        break;
+                    case "tableParts":
+                        ReadTableParts(reader);
                         break;
                     default:
                         reader.Skip();
@@ -357,6 +370,20 @@ internal static class WorksheetReader
                 if (ReadIndex(reader, "style", ColPath) is { } style and not 0)
                 {
                     _worksheet.AddColumnStyle(new ColumnStyleSpan(min - 1, max - 1, style));
+                    if (_columnStyles is null)
+                    {
+                        _columnStyles = new int[SpreadsheetGrid.MaxColumns];
+                        Array.Fill(_columnStyles, -1);
+                    }
+
+                    for (int column = min - 1; column < max; column++)
+                    {
+                        // Where spans overlap, which a worksheet should not, the first one counts.
+                        if (_columnStyles[column] < 0)
+                        {
+                            _columnStyles[column] = style;
+                        }
+                    }
                 }
             });
         }
@@ -404,9 +431,11 @@ internal static class WorksheetReader
             }
 
             int style = ReadIndex(reader, "s", RowPath) ?? 0;
+            _rowStyle = null;
             if (SpreadsheetXml.ReadBoolean(reader, "customFormat", false, _scope.Diagnostics, _partName, RowPath))
             {
                 _worksheet.AddRowStyle(rowIndex, style);
+                _rowStyle = style;
             }
 
             ForEachElement(reader, "c", () => ReadCell(reader, rowIndex), skipAfter: false);
@@ -436,7 +465,8 @@ internal static class WorksheetReader
 
             _nextColumn = column + 1;
             string? type = reader.GetAttribute("t");
-            int style = ReadIndex(reader, "s", CellPath) ?? 0;
+            int? explicitStyle = ReadIndex(reader, "s", CellPath);
+            int style = explicitStyle ?? 0;
             int? metadata = ReadIndex(reader, "cm", CellPath);
 
             bool hasValue = false;
@@ -504,7 +534,54 @@ internal static class WorksheetReader
 
             // The cell is charged before it is stored: the first cell past the limit fails and nothing is allocated for it (FR-CHM-901).
             _source.CellBudget?.Charge(1, _partName);
+
+            // The number format comes from the style the cell has: its own, else its row's when the row has customFormat, else its column's, else
+            // xf 0 (FR-CHM-274). StyleIndex stays what the file wrote, so that the writer writes the same s back.
+            ResolvedNumberFormat format = _source.Styles.Resolve(explicitStyle ?? _rowStyle ?? ColumnStyle(column));
+            record.NumberFormat = format.Code;
+            record.BuiltInNumberFormatId = format.BuiltInId;
             _store.Put(row, column, record);
+        }
+
+        // The style of a column; 0 when it has none.
+        private int ColumnStyle(int column)
+        {
+            return _columnStyles is { } styles && styles[column] >= 0 ? styles[column] : 0;
+        }
+
+        // x:tableParts: each x:tablePart names a table part by the relationship of the worksheet part, in document order.
+        private void ReadTableParts(XmlReader reader)
+        {
+            HashSet<string>? seen = null;
+            ForEachElement(reader, "tablePart", () =>
+            {
+                string? id = reader.GetAttribute("id", WorkbookPartReader.RelationshipsNamespace);
+                Relationship? relationship = id is null ? null : _part.Relationships.GetById(id);
+                if (relationship is not { TargetMode: TargetMode.Internal, ResolvedTarget: { } target } || relationship.Type != TableType)
+                {
+                    SpreadsheetXml.Invalid(_scope.Diagnostics, _partName, reader, TablePartPath, "id");
+                    return;
+                }
+
+                // A table part that two entries name is one table.
+                seen ??= new HashSet<string>(StringComparer.Ordinal);
+                if (!seen.Add(target.Value))
+                {
+                    return;
+                }
+
+                _scope.Cancellation.ThrowIfCancellationRequested();
+                if (_source.Package?.GetPart(target) is not { } tablePart)
+                {
+                    SpreadsheetXml.Corrupt(_scope.Diagnostics, target.Value, null, "/x:table", "part");
+                    return;
+                }
+
+                if (TableReader.Load(_source, tablePart, _worksheet.Name) is { } table)
+                {
+                    _worksheet.AddTable(table);
+                }
+            });
         }
 
         private void ReadFormula(XmlReader reader, int? metadata, out string? text, out CellFormulaDetails? details)

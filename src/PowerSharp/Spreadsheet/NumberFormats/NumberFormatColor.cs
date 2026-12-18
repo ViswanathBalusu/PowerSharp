@@ -66,6 +66,17 @@ public readonly record struct NumberFormatColor(int Number)
             return indexedColors[index];
         }
 
+        return DefaultIndexedColor(index);
+    }
+
+    /// <summary>Gets an entry of the default indexed-color table of ECMA-376-1:2016 section 18.8.27.</summary>
+    /// <param name="index">The index, 0 to 63.</param>
+    /// <returns>The color.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is not from 0 to 63.</exception>
+    internal static Rgb24 DefaultIndexedColor(int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, s_defaultIndexedColors.Length);
         int rgb = s_defaultIndexedColors[index];
         return new Rgb24((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
     }

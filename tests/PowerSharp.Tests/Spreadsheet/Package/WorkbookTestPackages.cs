@@ -23,6 +23,12 @@ internal sealed record TestSheet(string Name, string Kind = "worksheet", string?
 /// <param name="Data">The bytes of the part.</param>
 internal sealed record TestWorkbookPart(string Name, string ContentType, string RelationshipType, byte[] Data);
 
+/// <summary>An entry of the archive of a test workbook that nothing relates to the workbook part: a worksheet's relationships part or a table part.</summary>
+/// <param name="Name">The name of the entry in the archive, for example <c>xl/tables/table1.xml</c>.</param>
+/// <param name="ContentType">The content type of the part, or <see langword="null"/> for a part that the defaults of the package cover (<c>.rels</c>).</param>
+/// <param name="Data">The bytes of the entry.</param>
+internal sealed record TestPackageEntry(string Name, string? ContentType, byte[] Data);
+
 /// <summary>
 /// The workbook packages of the corpus of T16.19.03, built byte by byte with <see cref="ZipBuilder"/> and <see cref="CompoundFile"/> instead of kept
 /// as binary files, so that every fixture is team-authored, reviewable as text and independent of any reader of PowerSharp (the expected values in
@@ -77,7 +83,8 @@ internal static class WorkbookTestPackages
         byte[]? worksheetBytes = null,
         bool withVba = false,
         IReadOnlyList<byte[]>? worksheetParts = null,
-        IReadOnlyList<TestWorkbookPart>? extraParts = null)
+        IReadOnlyList<TestWorkbookPart>? extraParts = null,
+        IReadOnlyList<TestPackageEntry>? extraEntries = null)
     {
         sheets ??= OneSheet;
         string main = strict ? StrictMain : TransitionalMain;
@@ -158,6 +165,19 @@ internal static class WorkbookTestPackages
                     StringComparison.Ordinal);
                 overrides.Append("<Override PartName=\"/xl/").Append(extraPart.Name).Append("\" ContentType=\"").Append(extraPart.ContentType).Append("\"/>");
                 parts.Add(("xl/" + extraPart.Name, extraPart.Data));
+            }
+        }
+
+        if (extraEntries is not null)
+        {
+            foreach (TestPackageEntry entry in extraEntries)
+            {
+                if (entry.ContentType is not null)
+                {
+                    overrides.Append("<Override PartName=\"/").Append(entry.Name).Append("\" ContentType=\"").Append(entry.ContentType).Append("\"/>");
+                }
+
+                parts.Add((entry.Name, entry.Data));
             }
         }
 

@@ -1474,7 +1474,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.19.05 — Styles, number formats and tables read
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: M
 - Depends on: T16.19.04, T16.24.07
 - Spec: FR-CHM-274

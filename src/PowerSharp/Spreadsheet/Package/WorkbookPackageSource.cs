@@ -46,6 +46,7 @@ internal sealed class WorkbookPackageSource : IDisposable
     private readonly List<WorkbookSheetEntry> _sheets = [];
     private SharedStringTable? _sharedStrings;
     private DynamicArrayMetadata? _dynamicArrays;
+    private WorkbookStyles? _styles;
     private bool _disposed;
 
     /// <summary>Initializes a source whose package is set later.</summary>
@@ -87,6 +88,37 @@ internal sealed class WorkbookPackageSource : IDisposable
 
     /// <summary>Gets which cell-metadata blocks mark a dynamic-array anchor, read from the package the first time a cell has <c>cm</c> (FR-CHM-273, SR-CHM-128).</summary>
     internal DynamicArrayMetadata DynamicArrays => _dynamicArrays ??= SheetMetadataReader.Load(this);
+
+    /// <summary>Gets the culture whose built-in number formats the styles of the workbook resolve to (<see cref="ChartWorkbookOptions.FormatCulture"/>).</summary>
+    internal NumberFormatCulture FormatCulture { get; set; } = NumberFormatCulture.Invariant;
+
+    /// <summary>
+    /// Gets the number formats and indexed colors of the styles part, read from the package the first time a cell is loaded (FR-CHM-274); the
+    /// styles of a workbook without cell formats when there is no styles part or it is damaged (PS1607).
+    /// </summary>
+    internal WorkbookStyles Styles => _styles ??= StylesReader.Load(this);
+
+    /// <summary>Finds a part that the workbook part relates to.</summary>
+    /// <param name="relationshipType">The Transitional relationship type.</param>
+    /// <returns>The part of the first internal relationship of that type, or <see langword="null"/> when there is none or the part is missing.</returns>
+    internal OpcPart? FindWorkbookRelatedPart(string relationshipType)
+    {
+        ArgumentNullException.ThrowIfNull(relationshipType);
+        if (Package is null || WorkbookPart is null)
+        {
+            return null;
+        }
+
+        foreach (Relationship relationship in WorkbookPart.Relationships.GetByType(relationshipType))
+        {
+            if (relationship.TargetMode == TargetMode.Internal && relationship.ResolvedTarget is { } target)
+            {
+                return Package.GetPart(target);
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>Gets every sheet of <c>x:sheets</c> in document order, with chart, dialog and macro sheets included.</summary>
     internal IReadOnlyList<WorkbookSheetEntry> Sheets { get; }
