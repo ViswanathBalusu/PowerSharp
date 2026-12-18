@@ -1005,7 +1005,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.16.04 — Master pages and page layouts writer
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T23.16.03
 - Spec: FR-ODP-374, FR-ODP-375, FR-ODP-441, FR-ODP-442
