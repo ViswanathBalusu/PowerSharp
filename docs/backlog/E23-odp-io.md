@@ -891,7 +891,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.14.02 — Blowfish CFB decryption
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T23.14.01
 - Spec: FR-ODP-341, FR-ODP-345
