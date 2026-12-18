@@ -388,7 +388,7 @@
 - Status: todo
 - Milestone: M6
 - Priority: P0
-- Depends on: S34.05, S21.13
+- Depends on: S34.05, T21.13.02
 - Spec: FR-LOW-120..131
 - Story: As a search and AI developer, I want all slide text in a predictable order and stable form, so that indexing and prompting are reliable and cache-friendly.
 - Acceptance criteria:
@@ -449,7 +449,7 @@
 
 - Status: todo
 - Estimate: S
-- Depends on: T34.07.05, S21.13
+- Depends on: T34.07.05, T21.13.02
 - Spec: FR-LOW-127
 - Files: src/PowerSharp.Conversion/Text/FastTextExtractor.cs
 - Done when: PPTX inputs use chapter 21's scanner when options allow, and otherwise fall back with PS3406.

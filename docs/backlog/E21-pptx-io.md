@@ -862,13 +862,23 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.13.03 — Scanner benchmark
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: todo
 - Estimate: S
+- Depends on: T21.13.02, T21.13.04, T34.07.06, T35.02.02
+- Spec: NFR-PPTX-005
+- Files: benchmarks/PowerSharp.Benchmarks/Pptx/TextScannerBenchmarks.cs, benchmarks/PowerSharp.Benchmarks/PowerSharp.Benchmarks.csproj
+- Done when: The 500-slide benchmark meets the budget in the nightly suite. It calls the scanner through `PresentationText.Extract` with the fast path (T34.07.06), because the scanner is internal and FR-TST-010 allows no `InternalsVisibleTo` for benchmarks; the benchmarks project references `src/PowerSharp` and `src/PowerSharp.Conversion` (found by the first attempt, 2026-12-18).
+- Tests: The nightly budget check.
+
+#### T21.13.04 — Pooled per-part reader stack
+
+- Status: todo
+- Estimate: M
 - Depends on: T21.13.02
 - Spec: NFR-PPTX-005
-- Files: benchmarks/PowerSharp.Benchmarks/Pptx/TextScannerBenchmarks.cs
-- Done when: The 500-slide benchmark meets the budget in the nightly suite.
-- Tests: The nightly budget check.
+- Files: src/PowerSharp/Formats/Pptx/PptxReadContext.cs, src/PowerSharp/Formats/Pptx/PptxPartReader.cs, tests/PowerSharp.Tests/Formats/Pptx/PptxTextScannerBudgetTests.cs
+- Done when: Scanning the 500-slide deck of `PptxTextScannerBudgetTests` allocates under the 30 MB of NFR-PPTX-005 (measured 43.5 MB on 2026-12-18, about 34 KB per part from the per-part stream, safe XML, namespace-normalizing, MCE and part reader stack); buffers are reused across parts without changing output or diagnostics, and the test asserts `AllocationBudgetBytes` instead of the 50 MB regression ceiling.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/PptxTextScannerBudgetTests.cs.
 
 ### S21.14 — Encrypted packages
 
