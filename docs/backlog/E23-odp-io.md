@@ -149,7 +149,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.03.01 — Style index and font faces
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T23.02.04
 - Spec: FR-ODP-050, FR-ODP-056, FR-ODP-057
