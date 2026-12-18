@@ -48,6 +48,7 @@ public sealed class TargetRegistry
             .Register(new NumberFormatTarget())
             .Register(new GuideFormulaTarget())
             .Register(new SpreadsheetFormulaTarget())
+            .Register(new TextBodyTarget())
             .Register(new PptxReaderTarget())
 
             // PowerSharp.Packaging

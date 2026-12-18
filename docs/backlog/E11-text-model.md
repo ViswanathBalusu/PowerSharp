@@ -1530,11 +1530,11 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.25.03 — Text fuzz harness
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T11.25.01
 - Spec: FR-TXT-345, TR-TXT-012
-- Files: fuzz/Text/TextBodyFuzzTarget.cs, fuzz/Text/seeds/
+- Files: fuzz/PowerSharp.Fuzz/Targets/TextBodyTarget.cs, fuzz/seeds/text-body/
 - Done when: A fuzz target feeds mutated `p:txBody` parts through the reader and writer with seeds from the corpus, runs in the S36.06 harness and has run one CPU-hour clean.
 - Tests: fuzz/Text/TextBodyFuzzTarget.cs run report attached to the PR.
 

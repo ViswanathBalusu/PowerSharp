@@ -210,13 +210,23 @@ internal sealed class PreservedXmlEmitter
         ArgumentNullException.ThrowIfNull(namespaces);
         ThrowIfRootWritten();
 
+        // The prefix of markup compatibility is bound first, so that a payload that binds it to another namespace (an unknown element in a damaged part may) is declared where it
+        // is used and cannot take the prefix from the markup-compatibility attributes of the root (MceWriter.WriteRootDeclarations).
         foreach (PlannedPayload plan in _order)
         {
             if (UseMceValues(plan))
             {
                 _needsMce = true;
             }
+        }
 
+        if (_needsMce)
+        {
+            _ = namespaces.UseKnown(MceConventionalPrefix);
+        }
+
+        foreach (PlannedPayload plan in _order)
+        {
             // What the payload needs from outside its text: on the root, or on the payload when the root binds the prefix to another namespace. A
             // declaration that only a token of the context needs, when the token is not written, is left out (FR-PPTX-061).
             foreach (PreservedNamespace declaration in plan.Payload.Namespaces)

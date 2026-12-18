@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Xml;
 using PowerSharp.Packaging.Mce;
@@ -262,6 +263,38 @@ internal sealed class PptxPartReader : XmlReader, IXmlLineInfo
         string xml = _inner.ReadRawElement(out scope);
         _popPending = true;
         return xml;
+    }
+
+    /// <summary>Reads the element that the reader is on, with all its content, as XML of the processed view.</summary>
+    /// <returns>The element as XML.</returns>
+    /// <remarks>
+    /// The framework reader accepts names that XML reserves (an element named <c>xmlns:x</c>) and the framework writer that makes the copy refuses them with an
+    /// <see cref="ArgumentException"/>. Damaged input never escapes as such an exception: as for the content that markup compatibility keeps as raw XML, the copy ends in a
+    /// <see cref="CorruptDocumentException"/> with PS0610 (spec 06 section 8.2 has no code of its own for the failure) that names the part, the line, the column and the element path.
+    /// </remarks>
+    /// <exception cref="CorruptDocumentException">The element uses a name or prefix that XML reserves.</exception>
+    public override string ReadOuterXml()
+    {
+        DiagnosticLocation location = CurrentLocation();
+        try
+        {
+            return base.ReadOuterXml();
+        }
+        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
+        {
+            const string Message = "The XML that is read from an element is not valid XML with namespaces: it uses a name or prefix that XML reserves, so the part was not read.";
+            var code = DiagnosticCode.Parse("PS0610", CultureInfo.InvariantCulture);
+            var diagnostic = new Diagnostic
+            {
+                Code = code,
+                Severity = DiagnosticSeverity.Error,
+                Category = DiagnosticCategory.SourceCorruption,
+                Message = Message,
+                Location = location,
+            };
+            _scope.Diagnostics.ReportAndThrow(diagnostic, new CorruptDocumentException(code, Message, location, exception));
+            throw;
+        }
     }
 
     /// <inheritdoc />
