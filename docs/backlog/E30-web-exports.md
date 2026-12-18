@@ -35,7 +35,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.01.01 — Project skeleton and options validation
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T01.01.01
 - Spec: IR-WEB-001..004
