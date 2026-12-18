@@ -1812,7 +1812,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.24.01 — Encoding sniffing and decoding
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T31.01.03
 - Spec: FR-IMP-340, FR-IMP-341
