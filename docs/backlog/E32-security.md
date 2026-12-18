@@ -414,7 +414,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.05.08 — Invalid and unverifiable signatures are never reported as trusted
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T32.05.05, T32.05.07
 - Spec: NFR-NFR-181, FR-SEC-119

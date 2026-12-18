@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using System.Text;
 using System.Xml;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
@@ -64,6 +65,7 @@ internal enum ChainProblems
 /// <see cref="SignatureValidity.Unsupported"/> when an algorithm is not supported; otherwise <see cref="SignatureValidity.Unverified"/> when the
 /// certificate is missing or its revocation status is not known offline; and <see cref="SignatureValidity.Valid"/> only when every check passed. A
 /// weak (SHA-1) algorithm that is allowed and a time-stamp that cannot be relied on are reported as problems of a signature that can still be valid.
+/// <see cref="Resolve"/> makes this a rule of the problems themselves (NFR-NFR-181): no other problem is ever found on a valid signature.
 /// Whole-document coverage against the Office signing profile (FR-SEC-120) is not decided here; the covered and uncovered parts are listed.
 /// </para>
 /// </remarks>
@@ -329,7 +331,8 @@ internal static class SignatureVerifier
             }
 
             List<string> covered = Covered(manifest);
-            return new DigitalSignature(SignatureKind.OpcXmlDsig, part, outcome.Validity, problems.ToArray())
+            SignatureProblem[] found = problems.ToArray();
+            return new DigitalSignature(SignatureKind.OpcXmlDsig, part, Resolve(outcome.Validity, found), found)
             {
                 Certificate = certificate,
                 SigningTime = signingTime is { IsSigned: true } time ? time.Time : null,
@@ -352,6 +355,87 @@ internal static class SignatureVerifier
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Settles the validity of a signature from what the checks proposed and the problems that were found, so that a signature with a problem that
+    /// means "do not trust" is never <see cref="SignatureValidity.Valid"/> (NFR-NFR-181, FR-SEC-119), whatever path found the problem.
+    /// </summary>
+    /// <remarks>
+    /// Every problem kind has the weakest validity that it allows: the kinds that say a check failed (changed content, signature value, malformed
+    /// or wrapped signature, certificate mismatch, untrusted, expired or revoked certificate, invalid time-stamp, incomplete coverage) allow only
+    /// <see cref="SignatureValidity.Invalid"/>; an unsupported algorithm allows <see cref="SignatureValidity.Unsupported"/> at best; a missing
+    /// certificate or unknown revocation status allows <see cref="SignatureValidity.Unverified"/> at best. Only a weak algorithm that the caller
+    /// allowed (a rejected one is a failure) and a time-stamp that cannot be relied on leave a signature valid. A kind that is not listed here fails
+    /// closed. The result is the less trustworthy of the proposed validity and that floor.
+    /// </remarks>
+    /// <param name="proposed">The validity that the checks decided.</param>
+    /// <param name="problems">The problems found.</param>
+    /// <returns>The validity to report.</returns>
+    internal static SignatureValidity Resolve(SignatureValidity proposed, IReadOnlyList<SignatureProblem> problems)
+    {
+        ArgumentNullException.ThrowIfNull(problems);
+        SignatureValidity result = proposed;
+        foreach (SignatureProblem problem in problems)
+        {
+            SignatureValidity floor = problem.Kind switch
+            {
+                SignatureProblemKind.WeakAlgorithm or SignatureProblemKind.TimestampUntrusted => SignatureValidity.Valid,
+                SignatureProblemKind.CertificateMissing or SignatureProblemKind.RevocationUnknown => SignatureValidity.Unverified,
+                SignatureProblemKind.UnsupportedAlgorithm => SignatureValidity.Unsupported,
+                _ => SignatureValidity.Invalid,
+            };
+            if (Rank(floor) > Rank(result))
+            {
+                result = floor;
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Describes the status of a signature in the words that <c>DeckView</c>, reports and agent-facing results use: the validity, then the problems
+    /// found. The words are those of the verifier, so no text says a signature is trusted or verified unless <see cref="SignatureValidity.Valid"/>
+    /// says so (NFR-NFR-181).
+    /// </summary>
+    /// <param name="signature">The signature.</param>
+    /// <returns><c>valid</c>, <c>invalid</c>, <c>unverified</c> or <c>unsupported</c>, followed by <c>: </c> and the problems when there are any.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="signature"/> is <see langword="null"/>.</exception>
+    internal static string StatusText(DigitalSignature signature)
+    {
+        ArgumentNullException.ThrowIfNull(signature);
+        string status = signature.Validity switch
+        {
+            SignatureValidity.Valid => "valid",
+            SignatureValidity.Unverified => "unverified",
+            SignatureValidity.Unsupported => "unsupported",
+            _ => "invalid",
+        };
+        if (signature.Problems.Count == 0)
+        {
+            return status;
+        }
+
+        StringBuilder text = new StringBuilder(status).Append(':');
+        for (int i = 0; i < signature.Problems.Count; i++)
+        {
+            text.Append(i == 0 ? " " : ", ").Append(signature.Problems[i].ToString());
+        }
+
+        return text.ToString();
+    }
+
+    // The order of the validities by how little they can be relied on: valid, unverified, unsupported, invalid.
+    private static int Rank(SignatureValidity validity)
+    {
+        return validity switch
+        {
+            SignatureValidity.Valid => 0,
+            SignatureValidity.Unverified => 1,
+            SignatureValidity.Unsupported => 2,
+            _ => 3,
+        };
     }
 
     // SignedInfo and its references to the objects of the signature (section 6.3 step 3). Returns whether a signed object changed.
