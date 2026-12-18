@@ -649,7 +649,7 @@ public sealed class InspectContractTests
         Assert.AreEqual(new EncryptionInfo(EncryptionKind.Agile, "AES-CBC", 256, "SHA512", 100_000, true), info.Encryption);
         Assert.IsNull(info.IsWriteProtected, "Write protection is inside the encrypted package.");
         Assert.ThrowsExactly<EncryptedDocumentException>(() => info.ReadProperties());
-        Assert.ThrowsExactly<FeatureNotSupportedException>(() => info.CheckPassword(RightPassword), "The verifier arrives with story S32.01.");
+        Assert.IsFalse(info.CheckPassword(RightPassword), "The agile verifier of T32.01.02 is registered; the fixture's encrypted values are zeros, so no password matches.");
     }
 
     [TestMethod]
