@@ -483,12 +483,13 @@ public sealed class SourcePolicyTests
     // ----- policy file and tree walking -----
 
     [TestMethod]
-    public void RealPolicyFile_ListsTheThreeAllowedAreasOfFrPlt013()
+    public void RealPolicyFile_ListsTheFourAllowedAreasOfFrPlt013()
     {
         var policy = SourcePolicySettings.Load(RepoPaths.Combine("eng", "source-policy.json"));
 
         Assert.AreEqual(Path.GetFullPath(RepoPaths.Root), policy.RootDirectory);
-        Assert.HasCount(3, policy.OsBranchAllowedFiles);
+        Assert.HasCount(4, policy.OsBranchAllowedFiles);
+        Assert.IsTrue(policy.OsBranchAllowedFiles.Contains("src/PowerSharp.Rendering/Export/DirectoryExportOutput.cs"), "export directory path comparison");
         Assert.IsTrue(policy.OsBranchAllowedFiles.Any(static path => path.Contains("Fonts/Discovery", StringComparison.Ordinal)), "font-discovery defaults");
         Assert.IsTrue(policy.OsBranchAllowedFiles.Any(static path => path.Contains("TemporaryDirectory", StringComparison.Ordinal)), "temporary-directory defaults");
         Assert.IsTrue(policy.OsBranchAllowedFiles.Contains("src/PowerSharp.Primitives/Threading/ParallelismPolicy.cs"), "parallelism policy");

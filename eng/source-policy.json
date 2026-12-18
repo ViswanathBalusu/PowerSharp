@@ -16,6 +16,11 @@
       "path": "src/PowerSharp.Primitives/Threading/ParallelismPolicy.cs",
       "reason": "Parallelism policy: single place that decides whether threads are available on the current platform (T02.05.03).",
       "requirements": ["FR-PLT-013"]
+    },
+    {
+      "path": "src/PowerSharp.Rendering/Export/DirectoryExportOutput.cs",
+      "reason": "Directory export output: whether paths under the output root compare with or without case follows the default file-system case sensitivity of the operating system, so that a path differing only in case cannot escape the root (T27.02.03).",
+      "requirements": ["FR-PLT-013"]
     }
   ]
 }
