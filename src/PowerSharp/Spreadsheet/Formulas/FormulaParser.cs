@@ -164,8 +164,9 @@ internal static class FormulaParser
         return false;
     }
 
+    /// <summary>Reports and throws the <see cref="FormulaSyntaxException"/> for a problem at an offset of formula text; the conversion of R1C1 text uses it too.</summary>
     [DoesNotReturn]
-    private static void ThrowSyntax(int position, string reason, string? cellReference, ResourceBudget? budget)
+    internal static void ThrowSyntax(int position, string reason, string? cellReference, ResourceBudget? budget)
     {
         var exception = new FormulaSyntaxException(position, reason, cellReference);
         var diagnostic = new Diagnostic

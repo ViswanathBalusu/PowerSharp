@@ -150,7 +150,31 @@ public sealed partial class Cell
         ArgumentNullException.ThrowIfNull(formula);
         string text = formula.Length > 0 && formula[0] == '=' ? formula[1..] : formula;
         _ = FormulaParser.Parse(text, FormulaParseContext.CellFormula, Worksheet.Workbook.Options, budget: null, CellText());
+        StoreFormulaText(text);
+    }
 
+    /// <summary>
+    /// Sets the formula of the cell from R1C1 text (FR-CHM-314, spec 16 section 6.11.1): <c>R2C3</c> is absolute, <c>R[-1]C[2]</c> relative to this
+    /// cell, <c>RC</c> the cell itself, and <c>R</c>, <c>C</c>, <c>R2</c> and <c>C[1]</c> whole rows and columns. The text is converted to A1 notation,
+    /// which is what <see cref="Formula"/> shows and what files store, and then follows <see cref="SetFormula"/>. Text that A1 notation would read as
+    /// a cell (<c>B2</c>) or that has a <c>$</c> is refused.
+    /// </summary>
+    /// <param name="formula">The formula in R1C1 notation, for example <c>SUM(R[-3]C:R[-1]C)</c> or <c>=Sheet2!R1C1*2</c>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="formula"/> is <see langword="null"/>.</exception>
+    /// <exception cref="FormulaSyntaxException">
+    /// A reference resolves to a row or a column outside the grid, or the formula is not valid, as <see cref="SetFormula"/> defines;
+    /// <see cref="FormulaSyntaxException.Position"/> is an offset in the R1C1 text without the <c>=</c>, and the cell is unchanged.
+    /// </exception>
+    public void SetFormulaR1C1(string formula)
+    {
+        ArgumentNullException.ThrowIfNull(formula);
+        string text = formula.Length > 0 && formula[0] == '=' ? formula[1..] : formula;
+        StoreFormulaText(R1C1Reader.ToA1(text, Row, Column, Worksheet.Workbook.Options, CellText()));
+    }
+
+    // Stores formula text that has been parsed: the cell becomes a plain formula, and nobody is told when it already was that one.
+    private void StoreFormulaText(string text)
+    {
         CellStore store = Worksheet.Store;
         CellRecord record = store.TryGet(Row, Column, out CellRecord stored) ? stored : default;
         if (string.Equals(record.Formula, text, StringComparison.Ordinal) && record.FormulaDetails is null)

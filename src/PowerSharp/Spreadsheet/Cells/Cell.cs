@@ -52,6 +52,13 @@ public sealed partial class Cell : IEquatable<Cell>
     /// </summary>
     public string? Formula => Worksheet.Store.TryGet(Row, Column, out CellRecord record) && record.Formula is { } stored ? FutureFunctionPrefixes.ToApiText(stored) : null;
 
+    /// <summary>
+    /// Gets the formula of the cell in R1C1 notation relative to the cell, or <see langword="null"/> when the cell holds no formula or the formula
+    /// text does not tokenize (FR-CHM-314): <c>R2C3</c> is absolute, <c>R[-1]C[2]</c> relative, <c>RC</c> the cell itself, and <c>R</c>, <c>C</c>,
+    /// <c>R2</c> and <c>C[1]</c> are whole rows and columns; worksheet prefixes are as in A1. Workbook files always store A1 text.
+    /// </summary>
+    public string? FormulaR1C1 => Formula is { } a1 && R1C1Formatter.TryFormat(a1, Row, Column, Worksheet.Workbook.Options, out string? r1c1) ? r1c1 : null;
+
     /// <summary>Gets the effective number-format code of the cell: <c>General</c> when none was set.</summary>
     public string NumberFormatCode => Worksheet.Store.TryGet(Row, Column, out CellRecord record) && record.NumberFormat is { } code ? code : GeneralCode;
 
