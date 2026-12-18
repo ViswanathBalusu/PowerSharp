@@ -736,7 +736,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.12.03 — Trace data decoding
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T15.12.02
 - Spec: FR-MED-182
@@ -756,7 +756,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.12.05 — Brushes and ink effects
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T15.12.02
 - Spec: FR-MED-184, FR-MED-185, SR-MED-072
@@ -776,7 +776,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.12.07 — Annotations, ink actions and recordings
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T15.12.02
 - Spec: FR-MED-186, FR-MED-189, SR-MED-074
