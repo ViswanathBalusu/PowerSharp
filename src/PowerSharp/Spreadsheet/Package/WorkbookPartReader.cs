@@ -23,7 +23,8 @@ internal readonly record struct RawWorkbookSheet(string Name, string? SheetId, W
 /// <param name="Formula">The text of the element, without a leading <c>=</c> as Excel writes it.</param>
 /// <param name="LocalSheetId">The <c>localSheetId</c>, which indexes all of <c>x:sheets</c>, or <see langword="null"/> for a workbook-scoped name.</param>
 /// <param name="Hidden">The <c>hidden</c> flag.</param>
-internal readonly record struct RawDefinedName(string Name, string Formula, int? LocalSheetId, bool Hidden);
+/// <param name="Macro">Whether <c>function</c> or <c>xlm</c> is set, which makes the name a macro name that is never evaluated.</param>
+internal readonly record struct RawDefinedName(string Name, string Formula, int? LocalSheetId, bool Hidden, bool Macro = false);
 
 /// <summary>What the workbook part says about the sheets, the names, the date system and the calculation settings (spec 16 section 5.13.2).</summary>
 internal sealed class WorkbookPartData
@@ -217,6 +218,8 @@ internal static class WorkbookPartReader
             string? name = reader.GetAttribute("name");
             string? localText = reader.GetAttribute("localSheetId");
             bool hidden = ReadBoolean(reader, "hidden", false, diagnostics, partName, DefinedNamePath);
+            bool macro = ReadBoolean(reader, "function", false, diagnostics, partName, DefinedNamePath)
+                | ReadBoolean(reader, "xlm", false, diagnostics, partName, DefinedNamePath);
             bool valid = true;
             int? local = null;
             if (string.IsNullOrEmpty(name))
@@ -241,7 +244,7 @@ internal static class WorkbookPartReader
             string formula = ReadText(reader);
             if (valid)
             {
-                data.DefinedNames.Add(new RawDefinedName(name!, formula, local, hidden));
+                data.DefinedNames.Add(new RawDefinedName(name!, formula, local, hidden, macro));
             }
         }
 

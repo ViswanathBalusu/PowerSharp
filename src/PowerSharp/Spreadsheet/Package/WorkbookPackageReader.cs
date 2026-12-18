@@ -318,7 +318,7 @@ internal static class WorkbookPackageReader
                 scopeIndex = worksheetIndex;
             }
 
-            workbook.AppendDefinedName(new DefinedName(raw.Name, raw.Formula, scopeIndex, raw.Hidden));
+            workbook.AppendDefinedName(new DefinedName(raw.Name, raw.Formula, scopeIndex, raw.Hidden) { IsMacro = raw.Macro });
         }
 
         if (data.Iterate)

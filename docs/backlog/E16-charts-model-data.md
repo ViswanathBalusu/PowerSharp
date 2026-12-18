@@ -1557,7 +1557,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.20.04 — Defined names
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T16.20.03
 - Spec: FR-CHM-302
@@ -1605,6 +1605,16 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Files: src/PowerSharp/Spreadsheet/Formulas/FormulaEvaluator.cs, src/PowerSharp/Spreadsheet/Formulas/Coercion.cs, src/PowerSharp/Spreadsheet/Formulas/ValueComparer.cs, src/PowerSharp/Spreadsheet/Formulas/TextToNumber.cs
 - Done when: The evaluator applies the operators of spec 16 §6.11.2 in IEEE 754 binary64 arithmetic, coerces by the table of §6.11.3 (number to text by §6.11.3.1, text to number by §6.11.7 with `FormatCulture`), compares by §6.11.4 (numbers before text before booleans, equality to 15 significant digits, invariant upper-casing of text), returns the first error met in evaluation order, turns NaN and infinities into `#NUM!` and negative zero into zero, and applies implicit intersection in legacy formulas.
 - Tests: tests/PowerSharp.Tests/Spreadsheet/Formulas/FormulaEvaluatorTests.cs covers every operator, each cell of the coercion table, comparison ordering, 15-digit equality and error precedence.
+
+#### T16.20.09 — Names in the evaluator
+
+- Status: todo
+- Estimate: S
+- Depends on: T16.20.04, T16.20.08
+- Spec: FR-CHM-302, FR-CHM-303
+- Files: src/PowerSharp/Spreadsheet/Formulas/FormulaEvaluator.cs
+- Done when: The evaluator evaluates name leaves through `DefinedNameResolver.EvaluateName`, so constant and formula names give their values instead of `#VALUE!` from reference resolution, with cycles reported to the cycle hook (found by T16.20.04, which could not edit the evaluator while T16.20.08 was in progress).
+- Tests: tests/PowerSharp.Tests/Spreadsheet/Formulas/FormulaEvaluatorTests.cs covers constant, formula and reference names, sheet scope over workbook scope, and a name cycle.
 
 ### S16.21 — Function library: P0, P1, P2 modern-Excel subset, dynamic-array spills, unsupported-function list
 
