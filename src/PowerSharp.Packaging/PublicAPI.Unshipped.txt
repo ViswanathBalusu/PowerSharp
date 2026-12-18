@@ -921,3 +921,5 @@ static PowerSharp.Packaging.Mce.MceWriter.WriteAlternateContent(System.Xml.XmlWr
 static PowerSharp.Packaging.Mce.MceWriter.WriteNewAlternateContent(System.Xml.XmlWriter! writer, string! requiresPrefix, string! namespaceUri, System.Action<System.Xml.XmlWriter!>! writeChoiceContent, System.Action<System.Xml.XmlWriter!>? writeFallbackContent = null) -> void
 static PowerSharp.Packaging.Opc.PackageInspector.InspectWithin(System.IO.Stream! seekableSource, PowerSharp.Primitives.Operations.OperationScope! scope, string? sourceName, PowerSharp.Packaging.Zip.ZipRecoveryMode recovery) -> PowerSharp.Packaging.Opc.PackageInfo!
 PowerSharp.Packaging.Opc.PackageInfo.ToJson() -> string!
+PowerSharp.Packaging.FlatOpc.FlatOpcWriter
+static PowerSharp.Packaging.FlatOpc.FlatOpcWriter.Write(PowerSharp.Packaging.Opc.OpcPackage! package, System.IO.Stream! output, PowerSharp.Packaging.Opc.PackageWriteOptions! options, System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PartName>? partOrder, PowerSharp.Primitives.Operations.OperationScope! scope) -> void

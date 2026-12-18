@@ -75,6 +75,23 @@ internal sealed partial class PackageWriter
     public static PackageWriter Prepare(OpcPackage package, PackageWriteOptions options, IReadOnlyList<PartName>? partOrder, OperationScope scope)
     {
         var zipOptions = options.ToZipWriteOptions();
+        List<OpcPart> order = PrepareOrder(package, partOrder, scope);
+        return new PackageWriter(package, zipOptions, scope, order, options.ShouldCopyUnchangedPartsVerbatim);
+    }
+
+    /// <summary>
+    /// Plans the order of the parts of a save and reads the relationships of every part, before anything is written (FR-PKG-185, FR-PKG-188);
+    /// the flat OPC writer plans its parts the same way (T06.05.02).
+    /// </summary>
+    /// <param name="package">The package to save.</param>
+    /// <param name="partOrder">The parts that come first, in this order, or <see langword="null"/> for package order.</param>
+    /// <param name="scope">The operation of the save.</param>
+    /// <returns>The parts in the order in which they are written.</returns>
+    /// <exception cref="ArgumentException"><paramref name="partOrder"/> names a part twice, names no part of the package or holds <c>default</c>.</exception>
+    /// <exception cref="ObjectDisposedException">The scope has ended; or part content or relationships must still be read from the source and the package's operation has ended.</exception>
+    /// <exception cref="ResourceLimitExceededException">A relationships part that had not been read yet exceeds a limit.</exception>
+    internal static List<OpcPart> PrepareOrder(OpcPackage package, IReadOnlyList<PartName>? partOrder, OperationScope scope)
+    {
         ObjectDisposedException.ThrowIf(scope.IsClosed, scope);
         List<OpcPart> order = PlanOrder(package, partOrder);
         CancellationCheckpoint checkpoint = scope.CreateCheckpoint();
@@ -90,7 +107,7 @@ internal sealed partial class PackageWriter
             _ = part.Relationships;
         }
 
-        return new PackageWriter(package, zipOptions, scope, order, options.ShouldCopyUnchangedPartsVerbatim);
+        return order;
     }
 
     /// <summary>Writes the package to a stream: the entries in the planned order, then the central directory (spec 06 section 6.3).</summary>

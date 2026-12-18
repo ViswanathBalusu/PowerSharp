@@ -47,6 +47,23 @@ public sealed partial class OpcPackage
         _ = _byName.Remove(part.Name);
     }
 
+    /// <summary>
+    /// Checks that the package can be saved to a stream, as the ZIP save does before it plans the save (T06.05.02): the package is not disposed,
+    /// and the stream is not the one that the package reads its parts from.
+    /// </summary>
+    /// <param name="output">The stream that receives the saved package.</param>
+    /// <exception cref="ArgumentException"><paramref name="output"/> is the stream that the package reads from.</exception>
+    /// <exception cref="ObjectDisposedException">The package was disposed.</exception>
+    internal void ThrowIfNotSavableTo(Stream output)
+    {
+        if (_reader.ReadsFrom(output))
+        {
+            throw new ArgumentException("The output stream is the stream that the package reads its parts from; save to another stream, or to a file through the atomic path save.", nameof(output));
+        }
+
+        ThrowIfDisposed();
+    }
+
     /// <summary>Sets the package relationships that were read from <c>/_rels/.rels</c>.</summary>
     internal void SetFlatPackageRelationships(RelationshipCollection relationships)
     {

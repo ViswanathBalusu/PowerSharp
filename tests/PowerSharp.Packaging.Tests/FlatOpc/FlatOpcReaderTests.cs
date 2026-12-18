@@ -593,7 +593,7 @@ public sealed class FlatOpcReaderTests
     // ---- The package is a package ------------------------------------------------------------------------------------------------------------
 
     [TestMethod]
-    public void Save_ThePackageThatWasRead_IsTheSamePackageInItsZipForm()
+    public void Save_ThePackageThatWasRead_IsTheSamePackageInItsFlatForm()
     {
         using var run = new Run(Deck().Build());
         using OpcPackage package = run.Read();
@@ -602,8 +602,8 @@ public sealed class FlatOpcReaderTests
 
         using var again = new Run([]);
         output.Position = 0;
-        using var zip = OpcPackage.Open(output, PackageReadOptions.Default, again.Scope);
-        Assert.AreEqual(PackageFormat.Zip, zip.Format);
+        using OpcPackage zip = FlatOpcReader.Read(output, PackageReadOptions.Default, again.Scope);
+        Assert.AreEqual(PackageFormat.FlatOpc, zip.Format, "A package that was read from a flat document is saved in that form (T06.05.02).");
         Assert.AreEqual(string.Join("|", package.Parts.Select(static p => p.Name.Value)), string.Join("|", zip.Parts.Select(static p => p.Name.Value)));
         foreach (OpcPart part in package.Parts)
         {

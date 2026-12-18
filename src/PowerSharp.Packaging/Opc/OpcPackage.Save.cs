@@ -33,6 +33,12 @@ public sealed partial class OpcPackage
     /// </param>
     /// <remarks>
     /// <para>
+    /// A package whose <see cref="Format"/> is <see cref="PackageFormat.FlatOpc"/> is saved as a flat OPC document instead, by
+    /// <see cref="FlatOpc.FlatOpcWriter"/> (the part order, the checks and the failures are those described here; the ZIP members of
+    /// <paramref name="options"/> and the verbatim copy do not apply). Spec 06 defines no way to choose the other form on <c>Save</c>; call
+    /// <see cref="FlatOpc.FlatOpcWriter.Write"/> to write any package as a flat document.
+    /// </para>
+    /// <para>
     /// The content types are written for the parts that are saved, from <see cref="OpcPart.ContentType"/> (FR-PKG-137, FR-PKG-138). A
     /// relationships part is written only for a part, or a package, that has relationships (FR-PKG-161), so a part whose relationships were all
     /// removed loses its relationships part; relationships are written from <see cref="OpcPart.Relationships"/> as the collection holds them
@@ -93,6 +99,13 @@ public sealed partial class OpcPackage
         }
 
         ThrowIfDisposed();
+        if (Format == PackageFormat.FlatOpc)
+        {
+            // A package that was read from a flat OPC document is saved in that form (T06.05.02, FR-PKG-381); the ZIP members of the options do not apply.
+            FlatOpc.FlatOpcWriter.Write(this, output, options, partOrder, scope);
+            return;
+        }
+
         PackageWriter.Prepare(this, options, partOrder, scope).Write(output);
     }
 
