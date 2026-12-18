@@ -212,7 +212,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.04.05 — Read the project fully on first access
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T33.04.02
 - Spec: FR-VBA-001, FR-VBA-003

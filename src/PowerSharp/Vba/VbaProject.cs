@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
@@ -17,13 +18,18 @@ namespace PowerSharp.Vba;
 /// <para>
 /// A project without macros is <see langword="null"/> on the presentation (FR-VBA-003). Editing a module, a
 /// reference or a property marks the project as edited, which switches the writer from a verbatim copy to a
-/// source-only write (spec 33 section 6.3).
+/// source-only write (spec 33 section 6.3, FR-VBA-086; <see cref="VbaWriteDecision"/>).
+/// </para>
+/// <para>
+/// A project that <see cref="VbaProjectReader"/> opened has only its compound file mapped. The first access to its name, modules,
+/// references or any other property reads the <c>dir</c> stream, the <c>PROJECT</c> stream and the module sources
+/// (<see cref="VbaProjectLoader.Populate"/>) and reports a damaged stream as a diagnostic and a <see cref="CorruptDocumentException"/>
+/// at that access (FR-VBA-004, T33.04.05). A failed read leaves the project as it was and is tried again by the next access. A project
+/// that is written without being read or edited is copied from the original bytes and never parsed.
 /// </para>
 /// <para>
 /// This type does not yet derive from the model node base type of spec 01 (E01 S01.04 is not implemented), and
 /// <c>Signatures</c> and <c>Analyze</c> of spec section 3.2 follow with the stories that implement them.
-/// <see cref="ToBinary()"/> always rebuilds the project source-only; the verbatim copy of an unchanged project
-/// (FR-VBA-086) follows with T33.04.03.
 /// </para>
 /// </remarks>
 public sealed class VbaProject
@@ -35,11 +41,26 @@ public sealed class VbaProject
 
     private static readonly IReadOnlyList<VbaProjectConstant> s_noConstants = [];
 
+    private readonly VbaModuleCollection _modules;
+    private readonly VbaReferenceCollection _references;
+    private readonly Lock _loadGate = new();
+
     private string _name;
     private string? _description;
     private string? _helpFile1;
     private string? _helpFile2;
     private int _helpContextId;
+    private int _codePage;
+    private VbaProjectVersion _version;
+    private IReadOnlyList<VbaProjectConstant> _constants;
+    private bool _isLocked;
+    private bool _isVisible;
+
+    // The pending read of a lazily opened project: set by AttachLazyLoad, cleared when the read succeeded.
+    private OperationScope? _loadScope;
+    private VbaReadOptions? _loadOptions;
+    private bool _loadPending;
+    private bool _loading;
 
     /// <summary>Initializes a new instance of the <see cref="VbaProject"/> class with the default name <c>VBAProject</c>
     /// and code page 1252 (FR-VBA-003, FR-VBA-087).</summary>
@@ -56,12 +77,12 @@ public sealed class VbaProject
     {
         VbaIdentifier.ThrowIfInvalid(name, nameof(name));
         _name = name;
-        CodePage = DefaultCodePage;
-        Version = new VbaProjectVersion(1, 0);
-        Constants = s_noConstants;
-        IsVisible = true;
-        Modules = new VbaModuleCollection(this);
-        References = new VbaReferenceCollection(this);
+        _codePage = DefaultCodePage;
+        _version = new VbaProjectVersion(1, 0);
+        _constants = s_noConstants;
+        _isVisible = true;
+        _modules = new VbaModuleCollection(this);
+        _references = new VbaReferenceCollection(this);
     }
 
     /// <summary>Gets or sets the project name (<c>PROJECTNAME</c>), a VBA identifier.</summary>
@@ -69,10 +90,16 @@ public sealed class VbaProject
     /// <exception cref="ArgumentException">The value is not a valid project name.</exception>
     public string Name
     {
-        get => _name;
+        get
+        {
+            EnsureLoaded();
+            return _name;
+        }
+
         set
         {
             VbaIdentifier.ThrowIfInvalid(value, nameof(value));
+            EnsureLoaded();
             if (!string.Equals(value, _name, StringComparison.Ordinal))
             {
                 _name = value;
@@ -82,44 +109,97 @@ public sealed class VbaProject
     }
 
     /// <summary>Gets the modules of the project.</summary>
-    public VbaModuleCollection Modules { get; }
+    public VbaModuleCollection Modules
+    {
+        get
+        {
+            EnsureLoaded();
+            return _modules;
+        }
+    }
 
     /// <summary>Gets the references of the project.</summary>
-    public VbaReferenceCollection References { get; }
+    public VbaReferenceCollection References
+    {
+        get
+        {
+            EnsureLoaded();
+            return _references;
+        }
+    }
 
     /// <summary>Gets the code page of the project (<c>PROJECTCODEPAGE</c>), which decodes and encodes its MBCS strings.</summary>
-    public int CodePage { get; internal set; }
+    public int CodePage
+    {
+        get
+        {
+            EnsureLoaded();
+            return _codePage;
+        }
+
+        internal set => _codePage = value;
+    }
 
     /// <summary>Gets the project version (<c>PROJECTVERSION</c>).</summary>
-    public VbaProjectVersion Version { get; internal set; }
+    public VbaProjectVersion Version
+    {
+        get
+        {
+            EnsureLoaded();
+            return _version;
+        }
+
+        internal set => _version = value;
+    }
 
     /// <summary>Gets or sets the project description (<c>PROJECTDOCSTRING</c>), or <see langword="null"/>.</summary>
     public string? Description
     {
-        get => _description;
+        get
+        {
+            EnsureLoaded();
+            return _description;
+        }
+
         set => SetProperty(ref _description, value);
     }
 
     /// <summary>Gets or sets the first help file path (<c>PROJECTHELPFILEPATH</c>), or <see langword="null"/>.</summary>
     public string? HelpFile1
     {
-        get => _helpFile1;
+        get
+        {
+            EnsureLoaded();
+            return _helpFile1;
+        }
+
         set => SetProperty(ref _helpFile1, value);
     }
 
     /// <summary>Gets or sets the second help file path (<c>PROJECTHELPFILEPATH</c>), or <see langword="null"/>.</summary>
     public string? HelpFile2
     {
-        get => _helpFile2;
+        get
+        {
+            EnsureLoaded();
+            return _helpFile2;
+        }
+
         set => SetProperty(ref _helpFile2, value);
     }
 
     /// <summary>Gets or sets the help context identifier (<c>PROJECTHELPCONTEXT</c>).</summary>
     public int HelpContextId
     {
-        get => _helpContextId;
+        get
+        {
+            EnsureLoaded();
+            return _helpContextId;
+        }
+
         set
         {
+            EnsureLoaded();
             if (value != _helpContextId)
             {
                 _helpContextId = value;
@@ -129,17 +209,44 @@ public sealed class VbaProject
     }
 
     /// <summary>Gets the conditional compilation constants of the project (<c>PROJECTCONSTANTS</c>).</summary>
-    public IReadOnlyList<VbaProjectConstant> Constants { get; internal set; }
+    public IReadOnlyList<VbaProjectConstant> Constants
+    {
+        get
+        {
+            EnsureLoaded();
+            return _constants;
+        }
+
+        internal set => _constants = value;
+    }
 
     /// <summary>
     /// Gets a value indicating whether the project is locked for viewing: the protection values
     /// (<c>CMG</c>, <c>DPB</c>, <c>GC</c>) are present. The state is preserved and never cracked, and the source
     /// of a locked project can still be read (FR-VBA-061).
     /// </summary>
-    public bool IsLocked { get; internal set; }
+    public bool IsLocked
+    {
+        get
+        {
+            EnsureLoaded();
+            return _isLocked;
+        }
+
+        internal set => _isLocked = value;
+    }
 
     /// <summary>Gets a value indicating whether the project is visible in the host (the <c>PROJECT</c> stream visibility state).</summary>
-    public bool IsVisible { get; internal set; }
+    public bool IsVisible
+    {
+        get
+        {
+            EnsureLoaded();
+            return _isVisible;
+        }
+
+        internal set => _isVisible = value;
+    }
 
     /// <summary>
     /// Gets or sets the compound file the project was read from and the entries of it that chapter 33 does not map, or
@@ -155,11 +262,70 @@ public sealed class VbaProject
     internal VbaLoadedProject? Loaded { get; set; }
 
     /// <summary>
+    /// Gets or sets a private copy of the bytes <see cref="FromBinary"/> read the project from, which an unchanged project is written
+    /// back as (FR-VBA-086), or <see langword="null"/> for a project that was created in memory or read through <see cref="Storage"/>.
+    /// </summary>
+    internal byte[]? OriginalBytes { get; set; }
+
+    /// <summary>
+    /// Registers that this project has only its compound file mapped: the first access to its name, modules, references or other
+    /// properties reads the rest from <see cref="Storage"/> with these arguments (FR-VBA-004, T33.04.05).
+    /// </summary>
+    /// <param name="scope">The operation scope the read uses for limits, cancellation and diagnostics; it must outlive the project.</param>
+    /// <param name="options">The read options.</param>
+    internal void AttachLazyLoad(OperationScope scope, VbaReadOptions options)
+    {
+        _loadScope = scope;
+        _loadOptions = options;
+        Volatile.Write(ref _loadPending, true);
+    }
+
+    /// <summary>
+    /// Reads the <c>dir</c> stream, the <c>PROJECT</c> stream and the modules of a lazily opened project when that has not happened yet;
+    /// does nothing for a project that was created in memory or has been read. A damaged stream is reported to the diagnostics of the
+    /// scope the project was opened with and fails with <see cref="CorruptDocumentException"/>, and the project stays as it was so that
+    /// the next access reads again.
+    /// </summary>
+    /// <exception cref="CorruptDocumentException">A stream is corrupt (PS3301, PS3303) or its sector chain is not valid (PS0671).</exception>
+    /// <exception cref="ResourceLimitExceededException">A limit is exceeded (PS0511).</exception>
+    /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
+    /// <exception cref="ObjectDisposedException">The compound file the project is read from has been closed.</exception>
+    internal void EnsureLoaded()
+    {
+        if (!Volatile.Read(ref _loadPending))
+        {
+            return;
+        }
+
+        lock (_loadGate)
+        {
+            // The same thread comes back while the read fills the model: it must see the model as it is.
+            if (!_loadPending || _loading)
+            {
+                return;
+            }
+
+            _loading = true;
+            try
+            {
+                VbaProjectLoader.Populate(this, Storage!, _loadOptions!, _loadScope!);
+                _loadScope = null;
+                _loadOptions = null;
+                Volatile.Write(ref _loadPending, false);
+            }
+            finally
+            {
+                _loading = false;
+            }
+        }
+    }
+
+    /// <summary>
     /// Reads a project from the bytes of its compound file (<c>vbaProject.bin</c>, or the PPT <c>VbaProjectStg</c> storage saved as a
     /// compound file): its properties, references and modules with their source, and the entries chapter 33 preserves
     /// (IR-VBA-004, FR-VBA-088). The project is unchanged when it is returned. Nothing is compiled or run.
     /// </summary>
-    /// <param name="data">The bytes of the compound file. They are not kept: the project owns copies of what it needs.</param>
+    /// <param name="data">The bytes of the compound file. The project keeps a private copy, which an unchanged project is written back as.</param>
     /// <param name="options">The read options, or <see langword="null"/> for <see cref="VbaReadOptions.Default"/>.</param>
     /// <returns>The project.</returns>
     /// <exception cref="CorruptDocumentException">
@@ -175,9 +341,10 @@ public sealed class VbaProject
 
     /// <summary>
     /// Returns the bytes of the project's compound file, exactly what a writer embeds as <c>vbaProject.bin</c> (FR-VBA-084,
-    /// FR-VBA-088). The project is written source-only: the module streams hold the compressed source at <c>TextOffset</c> 0 and the
-    /// <c>_VBA_PROJECT</c> stream is the version stub that makes the host recompile (FR-VBA-085). The same project gives the same bytes
-    /// (FR-VBA-089).
+    /// FR-VBA-088). A project that was loaded and not edited since is copied byte for byte, with its compiled caches and signatures
+    /// (FR-VBA-086, IR-VBA-004; <see cref="VbaWriteDecision"/>). Any other project is written source-only: the module streams hold the
+    /// compressed source at <c>TextOffset</c> 0 and the <c>_VBA_PROJECT</c> stream is the version stub that makes the host recompile
+    /// (FR-VBA-085). The same project gives the same bytes (FR-VBA-089).
     /// </summary>
     /// <returns>The bytes.</returns>
     /// <exception cref="FeatureNotSupportedException">
@@ -185,7 +352,9 @@ public sealed class VbaProject
     /// cannot encode (PS3305).
     /// </exception>
     /// <exception cref="ResourceLimitExceededException">The project has more modules or larger sources than spec 33 FR-VBA-180 allows (PS0511).</exception>
-    /// <exception cref="CorruptDocumentException">The project was loaded lazily and its stored streams are corrupt (PS3301, PS3303).</exception>
+    /// <exception cref="CorruptDocumentException">
+    /// The project was opened lazily, has been edited (so its stored streams must be read) and they are corrupt (PS3301, PS3303).
+    /// </exception>
     /// <exception cref="InvalidOperationException">
     /// A preserved entry of a damaged stored project has a name that a compound file cannot hold (spec 06 FR-PKG-364).
     /// </exception>
@@ -200,7 +369,7 @@ public sealed class VbaProject
     /// <returns>The bytes.</returns>
     internal byte[] ToBinary(OperationScope scope)
     {
-        return VbaProjectWriter.Write(this, scope);
+        return VbaWriteDecision.Write(this, scope);
     }
 
     /// <summary>
@@ -258,6 +427,7 @@ public sealed class VbaProject
 
     private void SetProperty(ref string? field, string? value)
     {
+        EnsureLoaded();
         if (!string.Equals(field, value, StringComparison.Ordinal))
         {
             field = value;

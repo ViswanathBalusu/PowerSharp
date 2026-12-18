@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.InteropServices;
 using PowerSharp.Diagnostics;
 using PowerSharp.Packaging.Cfb;
 using PowerSharp.Primitives.Diagnostics;
@@ -71,7 +70,8 @@ internal sealed class VbaLoadedProject
 /// <summary>
 /// Assembles a <see cref="VbaProject"/> from its opened compound file: the <c>dir</c> stream with the project information, references and
 /// modules, the <c>PROJECT</c> stream, the module sources and the preserved entries (spec 33 section 6.1, FR-VBA-001 to FR-VBA-064). It is
-/// the reading half of <see cref="VbaProject.FromBinary"/>, and the writer uses it for a project whose storage was opened but not yet read.
+/// the reading half of <see cref="VbaProject.FromBinary"/>, and <see cref="VbaProject.EnsureLoaded"/> runs it on the first access to a
+/// project whose storage <see cref="VbaProjectReader"/> opened but did not read (FR-VBA-004, T33.04.05).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -121,9 +121,9 @@ internal static class VbaProjectLoader
             scope.Diagnostics.ThrowLimitExceeded(new LimitId(ProjectBytesLimitName), MaxProjectBytes, data.Length);
         }
 
-        using Stream stream = MemoryMarshal.TryGetArray(data, out ArraySegment<byte> segment)
-            ? new MemoryStream(segment.Array!, segment.Offset, segment.Count, writable: false)
-            : new MemoryStream(data.ToArray(), writable: false);
+        // The project keeps this copy: an unchanged project is written back as exactly these bytes (FR-VBA-086, IR-VBA-004).
+        byte[] original = data.ToArray();
+        using Stream stream = new MemoryStream(original, writable: false);
         using var file = CompoundFile.Open(stream, scope);
         VbaProjectStorage? storage = VbaProjectReader.Map(file, stream);
         if (storage is null)
@@ -138,6 +138,7 @@ internal static class VbaProjectLoader
 
         var project = new VbaProject();
         Populate(project, storage, options, scope);
+        project.OriginalBytes = original;
         project.ResetEdited();
         return project;
     }
@@ -145,7 +146,7 @@ internal static class VbaProjectLoader
     /// <summary>
     /// Reads the stored project of <paramref name="storage"/> into <paramref name="project"/>: its properties, references and modules, and
     /// sets <see cref="VbaProject.Loaded"/>. The edited flag is not changed. A loaded module whose name a module of the project already has
-    /// is not added.
+    /// is not added. Everything is read and copied before the project is touched, so a project whose read failed is unchanged.
     /// </summary>
     /// <param name="project">The project that receives what was read.</param>
     /// <param name="storage">The opened compound file of the project.</param>
@@ -173,6 +174,25 @@ internal static class VbaProjectLoader
             scope,
             out DirModulesSection section);
 
+        // The preserved entries are copied before the project is touched: that copy can fail on a damaged or oversized entry, and a
+        // project whose read failed has to stay as it was so that the next access can read it again.
+        var moduleStreams = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var designerStorages = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (ModuleReadResult result in modules)
+        {
+            if (result.StreamName is { } streamName)
+            {
+                moduleStreams.Add(streamName);
+            }
+
+            if (result.Module is VbaDesignerModule { DesignerStorage: { } designer })
+            {
+                designerStorages.Add(designer.Name);
+            }
+        }
+
+        List<VbaPreservedCopy> preserved = CopyPreserved(storage, moduleStreams, designerStorages, scope);
+
         project.SetLoadedProperties(
             information.Name,
             information.CodePage ?? DirStreamReader.FallbackCodePage,
@@ -193,20 +213,8 @@ internal static class VbaProjectLoader
 
         var moduleMap = new Dictionary<VbaModule, ModuleReadResult>(ReferenceEqualityComparer.Instance);
         var moduleNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var moduleStreams = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var designerStorages = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (ModuleReadResult result in modules)
         {
-            if (result.StreamName is { } streamName)
-            {
-                moduleStreams.Add(streamName);
-            }
-
-            if (result.Module is VbaDesignerModule { DesignerStorage: { } designer })
-            {
-                designerStorages.Add(designer.Name);
-            }
-
             if (project.Modules.Find(result.Module.Name) is not null)
             {
                 continue;
@@ -228,7 +236,7 @@ internal static class VbaProjectLoader
             Modules = moduleMap,
             References = referenceMap,
             ModuleNames = moduleNames,
-            PreservedEntries = CopyPreserved(storage, moduleStreams, designerStorages, scope),
+            PreservedEntries = preserved,
         };
     }
 

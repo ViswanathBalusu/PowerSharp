@@ -20,8 +20,11 @@ namespace PowerSharp.Vba;
 /// (through <see cref="VbaProjectLocator.FromPptStorage"/>) hands it the blob source of the project, and <see cref="Presentation.VbaProject"/>
 /// calls <see cref="GetProject"/>. The first call opens the compound file, which reads its header, FAT and directory but no stream
 /// content, and maps its entries into a <see cref="VbaProjectStorage"/>; later calls return the same project and do not open the
-/// file again (<see cref="ParseCount"/> stays 1). Parsing the <c>dir</c> stream, the module sources and the <c>PROJECT</c> streams
-/// follows with T33.01.02 and later, on top of the storage this reader attaches.
+/// file again (<see cref="ParseCount"/> stays 1). The <c>dir</c> stream, the <c>PROJECT</c> stream and the module sources are read
+/// when the project's name, modules, references or other properties are first accessed (<see cref="VbaProject.EnsureLoaded"/> and
+/// <see cref="VbaProjectLoader.Populate"/>, FR-VBA-004, T33.04.05), and a damaged stream is reported then, to the diagnostics of the
+/// scope this reader was given. A project that is only written back unchanged never reads them: the writer copies the original bytes
+/// (FR-VBA-086).
 /// </para>
 /// <para>
 /// There is a project only when the compound file has a <c>VBA</c> storage with a <c>dir</c> stream (spec 33 section 3.1). A source
@@ -129,6 +132,7 @@ internal sealed class VbaProjectReader : IDisposable
             }
 
             var project = new VbaProject { Storage = storage };
+            project.AttachLazyLoad(_scope, Options);
             project.ResetEdited();
             return project;
         }
