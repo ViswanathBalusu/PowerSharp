@@ -262,7 +262,14 @@ internal static class WebOptionsValidation
         }
     }
 
-    private static void RequireRange(long value, long minimum, long maximum, string what, string property)
+    /// <summary>Checks that a number is in a range (both ends included).</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="minimum">The lowest valid value.</param>
+    /// <param name="maximum">The highest valid value.</param>
+    /// <param name="what">What the value is, which starts the message.</param>
+    /// <param name="property">The name of the property that holds it.</param>
+    /// <exception cref="ArgumentException">The value is outside the range.</exception>
+    public static void RequireRange(long value, long minimum, long maximum, string what, string property)
     {
         if (value < minimum || value > maximum)
         {

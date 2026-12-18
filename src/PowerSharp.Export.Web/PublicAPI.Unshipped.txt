@@ -226,3 +226,25 @@ static PowerSharp.Export.Web.Templating.WebValue.Null.get -> PowerSharp.Export.W
 static PowerSharp.Export.Web.Templating.WebValue.Object(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, PowerSharp.Export.Web.Templating.WebValue!>>! members) -> PowerSharp.Export.Web.Templating.WebValue!
 static PowerSharp.Export.Web.Templating.WebValue.True.get -> PowerSharp.Export.Web.Templating.WebValue!
 static PowerSharp.Export.Web.Templating.WebValue.Trusted(PowerSharp.Export.Web.Templating.TrustedHtml! html) -> PowerSharp.Export.Web.Templating.WebValue!
+PowerSharp.Export.Web.Templating.WebTemplateLimits
+PowerSharp.Export.Web.Templating.WebTemplateLimits.<Clone>$() -> PowerSharp.Export.Web.Templating.WebTemplateLimits!
+PowerSharp.Export.Web.Templating.WebTemplateLimits.Equals(PowerSharp.Export.Web.Templating.WebTemplateLimits? other) -> bool
+PowerSharp.Export.Web.Templating.WebTemplateLimits.MaxLoopIterations.get -> long
+PowerSharp.Export.Web.Templating.WebTemplateLimits.MaxLoopIterations.init -> void
+PowerSharp.Export.Web.Templating.WebTemplateLimits.MaxNestingDepth.get -> int
+PowerSharp.Export.Web.Templating.WebTemplateLimits.MaxNestingDepth.init -> void
+PowerSharp.Export.Web.Templating.WebTemplateLimits.MaxOutputBytes.get -> long
+PowerSharp.Export.Web.Templating.WebTemplateLimits.MaxOutputBytes.init -> void
+PowerSharp.Export.Web.Templating.WebTemplateLimits.MaxPartialDepth.get -> int
+PowerSharp.Export.Web.Templating.WebTemplateLimits.MaxPartialDepth.init -> void
+PowerSharp.Export.Web.Templating.WebTemplateLimits.MaxSteps.get -> long
+PowerSharp.Export.Web.Templating.WebTemplateLimits.MaxSteps.init -> void
+PowerSharp.Export.Web.Templating.WebTemplateLimits.MaxTemplateBytes.get -> int
+PowerSharp.Export.Web.Templating.WebTemplateLimits.MaxTemplateBytes.init -> void
+PowerSharp.Export.Web.Templating.WebTemplateLimits.Validate() -> void
+PowerSharp.Export.Web.Templating.WebTemplateLimits.WebTemplateLimits() -> void
+override PowerSharp.Export.Web.Templating.WebTemplateLimits.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.Templating.WebTemplateLimits.GetHashCode() -> int
+override PowerSharp.Export.Web.Templating.WebTemplateLimits.ToString() -> string!
+static PowerSharp.Export.Web.Templating.WebTemplateLimits.operator !=(PowerSharp.Export.Web.Templating.WebTemplateLimits? left, PowerSharp.Export.Web.Templating.WebTemplateLimits? right) -> bool
+static PowerSharp.Export.Web.Templating.WebTemplateLimits.operator ==(PowerSharp.Export.Web.Templating.WebTemplateLimits? left, PowerSharp.Export.Web.Templating.WebTemplateLimits? right) -> bool

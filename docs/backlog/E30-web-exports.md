@@ -567,11 +567,11 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.12.04 — Limits and fuzzing
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T30.12.03
 - Spec: FR-WEB-206, TR-WEB-007
-- Files: src/PowerSharp.Export.Web/Templating/WebTemplateLimits.cs, fuzz/PowerSharp.Fuzz.Web/TemplateFuzzTarget.cs
+- Files: src/PowerSharp.Export.Web/Templating/WebTemplateLimits.cs, fuzz/PowerSharp.Fuzz/Targets/WebTemplateTarget.cs
 - Done when: Template size, partial depth, output size and iteration limits fail with `PS3016`; fuzzed templates and models never hang or throw undocumented exceptions.
 - Tests: tests/PowerSharp.Export.Web.Tests/Templating/TemplateLimitsTests.cs and the fuzz target.
 

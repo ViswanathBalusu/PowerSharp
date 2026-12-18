@@ -16,7 +16,11 @@ namespace PowerSharp.Fuzz.Targets;
 /// canonical tree must agree with the analysis of the original (tags render nothing, so the HTML and every value's context are the same). A template
 /// that compiles is rendered, with small limits and with itself as every partial, over a model whose texts carry markup (<c>&lt;x-pwn</c>), and
 /// rendered again in strict mode: the output must never hold <c>&lt;x-pwn</c> unless the template text itself does, because model texts are always
-/// escaped. A broken rule is an <see cref="InvalidOperationException"/>, which the oracle reports as a finding. The result counts the nodes of the tree.
+/// escaped. The same renders run over a second model that is built from the words of the template itself (so its paths resolve: text, numbers,
+/// Booleans, null, trusted HTML, JSON, nested objects, arrays and a wide array of 40 texts), and the limits of <see cref="WebTemplateLimits"/> are
+/// held to what FR-WEB-206 says: a template over a tight size or nesting limit fails with <c>PS3016</c> exactly when it is over, a render over a tight
+/// output limit fails with <c>PS3016</c> exactly when its output is longer, no render writes more than its output limit, and a render fails only with
+/// <c>PS3014</c> or <c>PS3016</c>. A broken rule, or an exception of any kind, is a finding. The result counts the nodes of the tree.
 /// </summary>
 internal sealed class WebTemplateTarget : IFuzzTarget
 {
@@ -25,6 +29,13 @@ internal sealed class WebTemplateTarget : IFuzzTarget
 
     // Markup that model texts carry; escaped output never holds it.
     private const string Marker = "<x-pwn";
+
+    // Tight limits for the metamorphic checks: a template over 96 bytes or nested over 3 sections, and an output over 64 bytes, exceed them.
+    private const int TightTemplateBytes = 96;
+
+    private const int TightNesting = 3;
+
+    private const long TightOutputBytes = 64;
 
     private const string Payload = "\"'><x-pwn onload=alert(1)>javascript:alert(1)</script></style></title><!--&lt;x-pwn&gt;\u2028";
 
@@ -45,7 +56,19 @@ internal sealed class WebTemplateTarget : IFuzzTarget
         ["x"] = WebValue.From("javascript:<x-pwn>"),
     };
 
-    private static readonly TemplateRenderLimits s_limits = new(MaxPartialDepth: 4, MaxOutputBytes: 1 << 20, MaxIterations: 10_000, MaxSteps: 200_000);
+    // The limits of a render, set through the public WebTemplateLimits record: small enough that a render of any template ends in milliseconds.
+    private static readonly WebTemplateLimits s_webLimits = new()
+    {
+        MaxPartialDepth = 4,
+        MaxOutputBytes = 1 << 20,
+        MaxLoopIterations = 10_000,
+        MaxSteps = 200_000,
+    };
+
+    private static readonly TemplateRenderLimits s_limits = s_webLimits.ToRenderLimits();
+
+
+    private static readonly TemplateParseLimits s_tightParse = new WebTemplateLimits { MaxTemplateBytes = TightTemplateBytes, MaxNestingDepth = TightNesting }.ToParseLimits();
 
     public string Name => "web-template";
 
@@ -79,10 +102,20 @@ internal sealed class WebTemplateTarget : IFuzzTarget
     public FuzzRunResult Run(ReadOnlySpan<byte> input, OperationScope scope)
     {
         string text = TextInput.Decode(input);
+        bool tightParsed = TemplateParser.TryParse("fuzz", text, s_tightParse, out ParsedTemplate? tightTemplate, out TemplateSyntaxError? tightError);
         if (!TemplateParser.TryParse("fuzz", text, out ParsedTemplate? template, out TemplateSyntaxError? error))
         {
+            if (tightParsed)
+            {
+                throw new InvalidOperationException("A template that parses under tight limits is rejected under the default limits: " + error.Message);
+            }
+
+            CheckError(error);
+            CheckError(tightError!);
             return new FuzzRunResult(0, error.IsLimitExceeded ? TextInput.LimitExceeded : TextInput.SyntaxErrorAt(error.Position.Offset));
         }
+
+        CheckTightParse(text, template, tightParsed, tightTemplate, tightError);
 
         string canonical = template.ToCanonicalString();
         if (!TemplateParser.TryParse("fuzz", canonical, out ParsedTemplate? again, out TemplateSyntaxError? againError))
@@ -116,27 +149,63 @@ internal sealed class WebTemplateTarget : IFuzzTarget
 
         var compiled = new SafeTemplate(template, analysis);
         bool markerInTemplate = text.Contains("x-pwn", StringComparison.OrdinalIgnoreCase);
-        string loose = Render(compiled, strict: false, markerInTemplate);
-        string strict = Render(compiled, strict: true, markerInTemplate);
-        return new FuzzRunResult(nodes, string.Concat(TextInput.Ok, "-", loose.AsSpan(0, loose.IndexOf(':', StringComparison.Ordinal))), digest + "\n" + loose + "\n" + strict);
+        WebValue textModel = BuildTextModel(text);
+        string loose = Render(compiled, s_model, strict: false, markerInTemplate, s_limits);
+        string strict = Render(compiled, s_model, strict: true, markerInTemplate, s_limits);
+        string looseText = Render(compiled, textModel, strict: false, markerInTemplate, s_limits);
+        string strictText = Render(compiled, textModel, strict: true, markerInTemplate, s_limits);
+        CheckTightOutput(compiled, s_model, markerInTemplate);
+        CheckTightOutput(compiled, textModel, markerInTemplate);
+        return new FuzzRunResult(
+            nodes,
+            string.Concat(TextInput.Ok, "-", loose.AsSpan(0, loose.IndexOf(':', StringComparison.Ordinal))),
+            digest + "\n" + loose + "\n" + strict + "\n" + looseText + "\n" + strictText);
+    }
+
+    // Every template error is PS3015 or, for a limit, PS3016, with a position inside the text.
+    private static void CheckError(TemplateSyntaxError error)
+    {
+        string code = error.Descriptor.Code.ToString();
+        if (!string.Equals(code, error.IsLimitExceeded ? "PS3016" : "PS3015", StringComparison.Ordinal) || error.Line < 1 || error.Column < 1)
+        {
+            throw new InvalidOperationException("A template error has the wrong code or position: " + error);
+        }
+    }
+
+    // The template size and nesting limits (FR-WEB-206) fail with PS3016 exactly when the template is over them: the template parsed under the default
+    // limits, so it is over the tight ones if and only if it is longer than TightTemplateBytes bytes of UTF-8 or nested deeper than TightNesting.
+    private static void CheckTightParse(string text, ParsedTemplate template, bool tightParsed, ParsedTemplate? tightTemplate, TemplateSyntaxError? tightError)
+    {
+        bool over = Encoding.UTF8.GetByteCount(text) > TightTemplateBytes || NestingDepth(template.Nodes) > TightNesting;
+        if (tightParsed == over)
+        {
+            throw new InvalidOperationException(over
+                ? "A template over the tight size or nesting limit is accepted."
+                : "A template within the tight limits is rejected: " + tightError);
+        }
+
+        if (tightParsed)
+        {
+            if (!string.Equals(tightTemplate!.ToCanonicalString(), template.ToCanonicalString(), StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException("The limits of a parse change its result.");
+            }
+
+            return;
+        }
+
+        CheckError(tightError!);
+        if (!tightError!.IsLimitExceeded)
+        {
+            throw new InvalidOperationException("A template over a limit is not reported as PS3016: " + tightError);
+        }
     }
 
     // Renders the template with itself as every partial; returns the outcome and a hash of the output. Throws when model markup reaches the output.
-    private static string Render(SafeTemplate template, bool strict, bool markerInTemplate)
+    private static string Render(SafeTemplate template, WebValue model, bool strict, bool markerInTemplate, TemplateRenderLimits limits)
     {
-        var input = new TemplateRenderInput(s_model)
-        {
-            Global = s_global,
-            Local = s_local,
-            Partials = _ => template,
-            ResourcePath = static value => ReferenceEquals(value, s_image) ? "images/<x-pwn> a.png" : null,
-            OutputPath = "slides/slide-1.html",
-            Strict = strict,
-            Limits = s_limits,
-        };
-
         using var writer = new StringWriter(CultureInfo.InvariantCulture);
-        bool ok = template.TryRender(input, writer, out TemplateRenderError? error);
+        bool ok = RenderTo(template, model, strict, limits, writer, out TemplateRenderError? error);
         string output = writer.ToString();
         if (!markerInTemplate && output.Contains(Marker, StringComparison.OrdinalIgnoreCase))
         {
@@ -151,6 +220,174 @@ internal sealed class WebTemplateTarget : IFuzzTarget
 
         string kind = error.IsLimitExceeded ? "render-limit" : "render-error";
         return string.Concat(kind, ":", error.ToString(), ":", hash);
+    }
+
+    private static bool RenderTo(SafeTemplate template, WebValue model, bool strict, TemplateRenderLimits limits, StringWriter writer, out TemplateRenderError? error)
+    {
+        var input = new TemplateRenderInput(model)
+        {
+            Global = s_global,
+            Local = s_local,
+            Partials = _ => template,
+            ResourcePath = static value => ReferenceEquals(value, s_image) ? "images/<x-pwn> a.png" : null,
+            OutputPath = "slides/slide-1.html",
+            Strict = strict,
+            Limits = limits,
+        };
+
+        bool ok = template.TryRender(input, writer, out error);
+        if (ok != (error is null))
+        {
+            throw new InvalidOperationException("A render reports success and an error together, or neither.");
+        }
+
+        if (error is not null)
+        {
+            string code = error.Descriptor.Code.ToString();
+            if (!string.Equals(code, error.IsLimitExceeded ? "PS3016" : "PS3014", StringComparison.Ordinal) || error.Line < 1 || error.Column < 1)
+            {
+                throw new InvalidOperationException("A render error has the wrong code or position: " + error);
+            }
+        }
+
+        if (Encoding.UTF8.GetByteCount(writer.ToString()) > limits.MaxOutputBytes)
+        {
+            throw new InvalidOperationException("A render wrote more than its output limit.");
+        }
+
+        return ok;
+    }
+
+    // The output limit (FR-WEB-206) fails with PS3016 exactly when the output is longer: the same render under a limit of TightOutputBytes either gives the
+    // same output (when that is no longer than the limit) or fails with PS3016 after writing at most the limit. Renders that fail for another reason
+    // before the limit is reached have no output to compare and are skipped.
+    private static void CheckTightOutput(SafeTemplate template, WebValue model, bool markerInTemplate)
+    {
+        using var full = new StringWriter(CultureInfo.InvariantCulture);
+        if (!RenderTo(template, model, strict: false, s_limits, full, out _))
+        {
+            return;
+        }
+
+        TemplateRenderLimits tight = s_limits with { MaxOutputBytes = TightOutputBytes };
+        using var cut = new StringWriter(CultureInfo.InvariantCulture);
+        bool ok = RenderTo(template, model, strict: false, tight, cut, out TemplateRenderError? error);
+        string output = full.ToString();
+        if (!markerInTemplate && cut.ToString().Contains(Marker, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("Markup of a model value reached a limited output unescaped.");
+        }
+
+        if (Encoding.UTF8.GetByteCount(output) <= TightOutputBytes)
+        {
+            if (!ok || !string.Equals(output, cut.ToString(), StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException("A render within the output limit fails or changes: " + error);
+            }
+        }
+        else if (ok || !error!.IsLimitExceeded || !output.StartsWith(cut.ToString(), StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("A render over the output limit does not fail with PS3016 after a prefix of its output: " + error);
+        }
+    }
+
+    // The deepest nesting of sections in a tree (the body and the else part of a section are one level down).
+    private static int NestingDepth(ImmutableArray<TemplateNode> nodes)
+    {
+        int deepest = 0;
+        var pending = new Stack<(ImmutableArray<TemplateNode> Nodes, int Depth)>();
+        pending.Push((nodes, 0));
+        while (pending.Count > 0)
+        {
+            (ImmutableArray<TemplateNode> level, int depth) = pending.Pop();
+            deepest = Math.Max(deepest, depth);
+            foreach (TemplateNode node in level)
+            {
+                if (node is SectionNode section)
+                {
+                    pending.Push((section.Body, depth + 1));
+                    if (section.HasElse)
+                    {
+                        pending.Push((section.ElseBody, depth + 1));
+                    }
+                }
+            }
+        }
+
+        return deepest;
+    }
+
+    // A model built from the words of the template, so that its paths resolve: each of up to 8 names that the text mentions holds a text with markup, a
+    // number, a Boolean, null, trusted HTML, JSON, an object of the same names, an array of such objects, or a wide array of 40 texts. The shape comes from
+    // a hash of the text, so the same input always gives the same model.
+    private static WebValue BuildTextModel(string text)
+    {
+        var names = new List<string>();
+        for (int i = 0; i < text.Length && names.Count < 8; i++)
+        {
+            if (!char.IsAsciiLetter(text[i]))
+            {
+                continue;
+            }
+
+            int start = i;
+            while (i + 1 < text.Length && (char.IsAsciiLetterOrDigit(text[i + 1]) || text[i + 1] == '_'))
+            {
+                i++;
+            }
+
+            string name = text.Substring(start, Math.Min(i - start + 1, 24));
+            if (!names.Contains(name))
+            {
+                names.Add(name);
+            }
+        }
+
+        if (names.Count == 0)
+        {
+            names.Add("a");
+        }
+
+        byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(text));
+        return TextModelObject(names, hash, 2);
+    }
+
+    private static WebValue TextModelObject(List<string> names, byte[] hash, int depth)
+    {
+        var members = new List<KeyValuePair<string, WebValue>>(names.Count);
+        for (int i = 0; i < names.Count; i++)
+        {
+            members.Add(new KeyValuePair<string, WebValue>(names[i], TextModelValue(names, hash, i + depth * 8, names[i], depth)));
+        }
+
+        return WebValue.Object(members);
+    }
+
+    private static WebValue TextModelValue(List<string> names, byte[] hash, int slot, string name, int depth)
+    {
+        switch (hash[slot % hash.Length] % 9)
+        {
+            case 0:
+                return WebValue.From(Payload + name);
+            case 1:
+                return WebValue.From((hash[(slot + 1) % hash.Length] - 128) / 8.0);
+            case 2:
+                return WebValue.From((hash[(slot + 1) % hash.Length] & 1) == 0);
+            case 3:
+                return WebValue.Null;
+            case 4:
+                return WebValue.Trusted(new TrustedHtml("<i>" + name + "</i>"));
+            case 5:
+                return WebValue.Json(Encoding.UTF8.GetBytes("{\"s\":\"</script><x-pwn>\",\"n\":[1,2.5,null,true]}"));
+            case 6 when depth > 0:
+                return TextModelObject(names, hash, depth - 1);
+            case 7 when depth > 0:
+                return WebValue.Array([TextModelObject(names, hash, depth - 1), WebValue.From(Payload), TextModelObject(names, hash, depth - 1)]);
+            case 8:
+                return WebValue.Array(Enumerable.Range(0, 40).Select(static i => WebValue.From(Payload + i.ToString(CultureInfo.InvariantCulture))));
+            default:
+                return WebValue.From(name);
+        }
     }
 
     private static WebValue Obj(params (string Name, WebValue Value)[] members)
