@@ -448,7 +448,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.05.02 — Flat OPC writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T06.05.01, T06.09.03
 - Spec: FR-PKG-384, FR-PKG-385, SR-PKG-011, SR-PKG-016
@@ -458,7 +458,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.05.03 — Detection and entry-point integration
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.05.01, T06.06.04
 - Spec: FR-PKG-381, FR-PKG-407
@@ -810,7 +810,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.10.02 — Presentation.Inspect integration
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.10.01, T01.09.02
 - Spec: FR-PKG-462
@@ -820,7 +820,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.10.03 — Inspection JSON contract
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.10.01
 - Spec: FR-PKG-460
@@ -1093,7 +1093,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.15.03 — Packaging samples
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.10.01, T06.04.05
 - Spec: FR-PKG-460

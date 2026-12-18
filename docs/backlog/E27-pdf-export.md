@@ -286,7 +286,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.04.03 — CMYK JPEG handling
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T27.04.02
 - Spec: FR-PDF-084, FR-PDF-153
@@ -941,7 +941,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.14.03 — Document identifiers, custom properties and extension schemas
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T27.14.02, T27.01.05
 - Spec: FR-PDF-278, FR-PDF-279, FR-PDF-299
@@ -951,7 +951,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.14.04 — Language and PDF 2.0 metadata rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T27.14.02
 - Spec: FR-PDF-271, FR-PDF-277, SR-PDF-006
@@ -961,7 +961,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.14.05 — Export extension hook
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T27.14.02
 - Spec: FR-PDF-286
@@ -1231,7 +1231,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.18.03 — AES-256 revision 6
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T27.18.02
 - Spec: FR-PDF-360, FR-PDF-364, FR-PDF-365, FR-PDF-370

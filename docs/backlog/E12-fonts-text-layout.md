@@ -450,7 +450,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.08.01 — Arabic shaper
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T12.04.04
 - Spec: FR-LYT-170
@@ -470,7 +470,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.08.03 — Indic syllables and reordering
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T12.04.04
 - Spec: FR-LYT-173
@@ -510,7 +510,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.08.07 — Hangul, Thai, Lao and emoji sequences
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.04.04, T12.03.07
 - Spec: FR-LYT-176, FR-LYT-177, FR-LYT-178
@@ -520,7 +520,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.08.08 — Dictionary word segmentation for SA scripts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.03.04
 - Spec: FR-LYT-116
@@ -1000,7 +1000,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.15.01 — Axes, avar and named instances
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.01.08
 - Spec: FR-LYT-330, FR-LYT-331
@@ -1510,7 +1510,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.21.03 — Fuzzing sfnt, CFF and layout tables
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.21.01, T12.04.07
 - Spec: FR-LYT-435, TR-LYT-002
