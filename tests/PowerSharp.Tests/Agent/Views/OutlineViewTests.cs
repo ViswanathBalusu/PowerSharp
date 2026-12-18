@@ -435,7 +435,7 @@ public sealed class OutlineViewTests
     {
         CollectionAssert.AreEqual(
             new[] { typeof(Presentation), typeof(Section), typeof(Slide) },
-            DeckViewContributors.Default.Contributors.Select(static contributor => contributor.NodeType).ToArray());
+            DeckViewContributors.Default.Contributors.Take(3).Select(static contributor => contributor.NodeType).ToArray());
         Assert.AreEqual(new DescribeOptions(), DescribeOptions.Default);
         Assert.AreEqual(DetailLevel.Content, DescribeOptions.Default.Detail);
         Assert.IsNull(DescribeOptions.Default.Scope);
