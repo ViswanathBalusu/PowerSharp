@@ -10,4 +10,10 @@
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 
+  <!-- The synthetic fonts of the PDF exporter's tests (TrueType with an optional wght axis, and a variable CFF2 font), so that the font tests of both exporters read the same faces (T28.07.01). -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Export.Pdf.Tests\Fonts\SyntheticTrueTypeFont.cs" Link="Fonts\Shared\SyntheticTrueTypeFont.cs" />
+    <Compile Include="..\PowerSharp.Export.Pdf.Tests\Fonts\VariableCff2TestFont.cs" Link="Fonts\Shared\VariableCff2TestFont.cs" />
+  </ItemGroup>
+
 </Project>

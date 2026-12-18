@@ -357,7 +357,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.07.01 — Font registry and subsetting
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T28.01.01
 - Spec: FR-XPS-068, FR-XPS-072, FR-XPS-073, FR-XPS-077
