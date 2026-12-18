@@ -693,7 +693,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.11.01 — Policy and options plumbing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T05.04.04
 - Spec: FR-DIA-243

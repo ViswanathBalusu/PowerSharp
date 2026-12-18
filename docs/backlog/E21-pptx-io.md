@@ -232,7 +232,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.03.01 — Preservation recorder
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T21.01.07, T01.05.01
 - Spec: FR-PPTX-100, FR-PPTX-101
@@ -624,7 +624,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.09.01 — PptxSaveOptions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T01.08.01
 - Spec: FR-PPTX-220, IR-PPTX-001
@@ -644,7 +644,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.09.03 — Exceptions for unrecoverable packages
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.01.03
 - Spec: FR-PPTX-222..224

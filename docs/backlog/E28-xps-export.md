@@ -159,7 +159,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.03.02 — Abbreviated geometry
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T28.03.01
 - Spec: FR-XPS-022, FR-XPS-023
@@ -367,7 +367,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.07.02 — Obfuscation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T28.07.01
 - Spec: FR-XPS-069

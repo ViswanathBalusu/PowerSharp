@@ -576,7 +576,7 @@
 
 #### T04.08.01 — Color element writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T04.06.03, T04.07.01
 - Spec: SR-CORE-011, SR-CORE-012, SR-CORE-042

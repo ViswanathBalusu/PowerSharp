@@ -138,7 +138,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.02.04 — Object parser and streams
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T31.02.03
 - Spec: FR-IMP-025, FR-IMP-030
@@ -158,7 +158,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.02.06 — Text strings, dates and file header
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T31.02.03
 - Spec: FR-IMP-026, FR-IMP-027, FR-IMP-032
@@ -1842,7 +1842,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.24.04 — Tree builder subset
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T31.24.02
 - Spec: FR-IMP-346, FR-IMP-347, FR-IMP-348, FR-IMP-350
