@@ -169,7 +169,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.02.05 — Transform reader
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T09.02.01, T09.02.03
 - Spec: SR-SHP-040, SR-SHP-041, SR-SHP-042, SR-SHP-043, SR-SHP-044, SR-SHP-046
