@@ -1121,7 +1121,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.17.01 — Core properties part
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T07.05.01, T07.05.04
 - Spec: SR-DOM-060, SR-DOM-061
