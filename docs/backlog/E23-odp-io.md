@@ -149,7 +149,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.03.01 — Style index and font faces
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T23.02.04
 - Spec: FR-ODP-050, FR-ODP-056, FR-ODP-057
@@ -1319,7 +1319,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.23.01 — Limits
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T23.02.01
 - Spec: FR-ODP-450, FR-ODP-451
@@ -1329,7 +1329,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.23.02 — Error mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T23.02.01
 - Spec: FR-ODP-453

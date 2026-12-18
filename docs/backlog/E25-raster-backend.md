@@ -147,7 +147,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.02.02 — Hairline rasterizer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T25.02.01
 - Spec: FR-RAS-111, RR-RAS-006, FR-RAS-114
@@ -157,7 +157,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.02.03 — Thin strokes below one device pixel
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Priority: P1
 - Estimate: S
 - Depends on: T25.02.01
@@ -168,7 +168,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.02.04 — Dashes, caps on dashes and miter fallback
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T25.02.01
 - Spec: FR-RAS-113, FR-RAS-114, RR-RAS-005
@@ -213,7 +213,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.03.02 — Gradient lookup table
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T25.03.01
 - Spec: FR-RAS-135, FR-RAS-136, FR-RAS-139, FR-RAS-140
@@ -263,7 +263,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.03.07 — Pattern paint tiles
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T25.03.01, T25.08.03
 - Spec: FR-RAS-137
@@ -391,7 +391,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.05.02 — Isolated and non-isolated group compositing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T25.05.01
 - Spec: FR-RAS-201, FR-RAS-204, RR-RAS-003
@@ -421,7 +421,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.05.05 — Alpha and luminosity soft masks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T25.05.01
 - Spec: FR-RAS-205, FR-DLS-042
@@ -816,7 +816,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.10.02 — Vertical orientation and per-glyph offsets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T25.10.01
 - Spec: FR-RAS-090
@@ -826,7 +826,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.10.03 — Synthetic bold and oblique
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T25.10.01, T25.02.01
 - Spec: FR-RAS-091, FR-RAS-090
@@ -836,7 +836,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.10.04 — Glyph strokes and runs without paint
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T25.10.01, T25.02.01
 - Spec: FR-RAS-092, FR-RAS-095

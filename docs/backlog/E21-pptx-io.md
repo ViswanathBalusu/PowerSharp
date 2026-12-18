@@ -129,7 +129,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.02.01 — XML writing conventions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: S04.06
 - Spec: FR-PPTX-060..062
@@ -139,7 +139,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.02.02 — Part naming allocator
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T21.01.01
 - Spec: FR-PPTX-063
@@ -159,7 +159,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.02.04 — Content types builder
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.01.01
 - Spec: FR-PPTX-065
@@ -458,7 +458,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.06.01 — Strict name and relationship-type translation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.01.04, S06.02
 - Spec: FR-PPTX-025, SR-PPTX-004
@@ -478,7 +478,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.06.03 — Lexical forms of both classes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.01.05
 - Spec: FR-PPTX-027
@@ -842,7 +842,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.13.01 — Slide and notes scanning
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T21.01.04
 - Spec: FR-PPTX-262

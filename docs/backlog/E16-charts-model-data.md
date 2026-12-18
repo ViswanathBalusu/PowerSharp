@@ -1504,7 +1504,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.19.08 — Workbook writer: edited workbooks, tables and preservation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: L
 - Depends on: T16.19.06, T16.19.07
 - Spec: FR-CHM-280, FR-CHM-281, FR-CHM-283, SR-CHM-123, SR-CHM-124, SR-CHM-125, SR-CHM-127, SR-CHM-128, SR-CHM-129

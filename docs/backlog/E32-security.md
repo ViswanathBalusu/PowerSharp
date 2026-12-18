@@ -344,7 +344,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.05.01 — Signature discovery and parsing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: none
 - Spec: FR-SEC-110, FR-SEC-111

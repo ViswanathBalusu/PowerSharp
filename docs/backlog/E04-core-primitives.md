@@ -514,7 +514,7 @@
 
 #### T04.07.01 — Color choice element reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T04.03.08, T04.05.06, T04.05.07
 - Spec: SR-CORE-001..008
