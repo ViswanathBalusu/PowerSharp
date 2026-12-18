@@ -55,7 +55,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.01.03 — Standard key derivation and verifier
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T32.01.01
 - Spec: FR-SEC-041, FR-SEC-042, FR-SEC-044
