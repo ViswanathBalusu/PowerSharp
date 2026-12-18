@@ -68,7 +68,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.01.04 — p:pic writer
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T14.01.03
 - Spec: SR-IMG-001..008, FR-IMG-020

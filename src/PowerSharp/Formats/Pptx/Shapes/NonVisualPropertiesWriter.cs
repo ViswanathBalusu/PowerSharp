@@ -6,6 +6,7 @@ using System.Collections.Immutable;
 using System.Xml;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Values;
 using PowerSharp.Shapes;
 
@@ -40,6 +41,7 @@ internal static class NonVisualPropertiesWriter
 
     private static readonly PptxAttributeOrder s_commonOrder = new("id", "name", "descr", "hidden", "title");
     private static readonly PptxAttributeOrder s_textBoxOrder = new("txBox");
+    private static readonly PptxAttributeOrder s_pictureOrder = new("preferRelativeResize");
     private static readonly PptxAttributeOrder s_noAttributes = new();
     private static readonly PptxAttributeOrder s_connectionOrder = new("id", "idx");
     private static readonly PptxAttributeOrder s_applicationOrder = new("isPhoto", "userDrawn");
@@ -223,10 +225,16 @@ internal static class NonVisualPropertiesWriter
     {
         PptxXmlWriter writer = services.Writer;
         bool isShape = kind == ShapeElementKind.Sp;
-        writer.StartElement(prefix, localName, isShape ? s_textBoxOrder : s_noAttributes);
+        writer.StartElement(prefix, localName, isShape ? s_textBoxOrder : kind == ShapeElementKind.Pic ? s_pictureOrder : s_noAttributes);
         if (isShape && shape is AutoShape autoShape && (autoShape.IsTextBox || Declares(kept, NonVisualAttributes.TextBox)))
         {
             writer.WriteBoolean("txBox", autoShape.IsTextBox);
+        }
+
+        // SR-IMG-003: preferRelativeResize defaults to true, so it is written when it is false or the file had it.
+        if (kind == ShapeElementKind.Pic && shape is PictureFrame picture && (!picture.PreferRelativeResize || Declares(kept, NonVisualAttributes.PreferRelativeResize)))
+        {
+            writer.WriteBoolean("preferRelativeResize", picture.PreferRelativeResize);
         }
 
         List<PreservedPayload> own = ShapeWriteServices.Resolve(shape, kept?.ShapeProperties);
