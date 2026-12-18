@@ -48,6 +48,8 @@ internal sealed class PptxPartReader : XmlReader, IXmlLineInfo
     private bool _popPending;
     private bool _closed;
     private long _nodes;
+    private DiagnosticLocation? _origin;
+    private int _originDepth;
 
     // The last name that was looked up by each accessor, so that a name read twice (element and end tag, or an accessor called repeatedly) costs a reference comparison.
     private string? _localIn;
@@ -193,12 +195,29 @@ internal sealed class PptxPartReader : XmlReader, IXmlLineInfo
             path = path.Length == 0 ? "@" + attributeName : path + "/@" + attributeName;
         }
 
+        if (_origin is { } origin)
+        {
+            return origin with { XmlPath = AppendToOrigin(origin.XmlPath, path) };
+        }
+
         bool hasLine = _inner.HasLineInfo() && _inner.LineNumber > 0;
         return new DiagnosticLocation(
             PartName: _partName,
             Line: hasLine ? _inner.LineNumber : null,
             Column: hasLine ? _inner.LinePosition : null,
             XmlPath: path.Length == 0 ? null : path);
+    }
+
+    /// <summary>
+    /// Tells where the content of this reader stands in the part, for a reader over the raw XML of an element that another reader of the part gave
+    /// (<see cref="ReadRawElement"/>): <see cref="CurrentLocation"/> then gives the line and column of that element and its path, followed by the path inside it.
+    /// </summary>
+    /// <param name="origin">The location of the element in the part.</param>
+    /// <param name="depth">How many of the outermost elements of this reader the origin stands for: the element, and a wrapper around it.</param>
+    internal void SetOrigin(DiagnosticLocation origin, int depth)
+    {
+        _origin = origin;
+        _originDepth = depth;
     }
 
     /// <summary>Reports a diagnostic located at the current node, with the element path (FR-PPTX-031).</summary>
@@ -402,6 +421,24 @@ internal sealed class PptxPartReader : XmlReader, IXmlLineInfo
         }
 
         base.Dispose(disposing);
+    }
+
+    // The path of the origin, followed by the path of this reader without its outermost elements, which the origin stands for.
+    private string? AppendToOrigin(string? originPath, string path)
+    {
+        int start = 0;
+        for (int i = 0; i < _originDepth; i++)
+        {
+            int separator = path.IndexOf('/', start);
+            if (separator < 0)
+            {
+                return originPath;
+            }
+
+            start = separator + 1;
+        }
+
+        return originPath is null ? path[start..] : string.Concat(originPath, "/", path.AsSpan(start));
     }
 
     // Looks a name of the wrapped reader up in the load's table; the last name looked up is remembered by reference.

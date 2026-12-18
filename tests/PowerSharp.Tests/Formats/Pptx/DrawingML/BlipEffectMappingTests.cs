@@ -381,14 +381,49 @@ public sealed class BlipEffectMappingTests
     }
 
     [TestMethod]
-    public void Read_AlphaModulate_KeepsTheContainerElementAndMapsItsAttributes()
+    public void Read_AlphaModulate_MapsTheContainerAndKeepsItsText()
     {
         const string Xml = "<a:alphaMod><a:cont type=\"tree\" name=\"n\"><a:alphaModFix amt=\"50000\"/><a:blur rad=\"12700\"/></a:cont></a:alphaMod>";
         PictureFill fill = ReadPicture(Xml, out FillReadDetails details, out RecordingDiagnosticsSink sink);
         sink.AssertNone();
-        Assert.AreEqual(new AlphaModulateEffect(new EffectContainer(EffectContainerType.Tree, "n")), fill.Blip.Effects.Single());
-        StringAssert.Contains(details.Blip!.EffectDetails.Single().ContainerXml!, "<a:alphaModFix");
+        var container = new EffectContainer(
+            EffectContainerType.Tree,
+            "n",
+            [new DagImageEffect(new AlphaModulateFixedEffect(new Ratio(50_000))), new DagListEffect(new EffectList(Blur: new Blur(new Length(12_700))))]);
+        Assert.AreEqual(new AlphaModulateEffect(container), fill.Blip.Effects.Single());
+        StringAssert.Contains(details.Blip!.EffectDetails.Single().Container!.Xml, "<a:alphaModFix");
         Assert.AreEqual(Xml, Effects(Write(fill, details)));
+
+        // Without what was read beside it the container is written from its records.
+        Assert.AreEqual(Xml, Effects(Write(fill)));
+    }
+
+    [TestMethod]
+    public void Write_AlphaModulate_GivesThePicturesOfItsContainerTheRelationshipsOfThePart()
+    {
+        const string Content = "<a:alphaMod><a:cont><a:fill><a:blipFill><a:blip r:embed=\"{0}\"/></a:blipFill></a:fill></a:cont></a:alphaMod>";
+        PictureFill fill = ReadPicture(Content.Replace("{0}", "rId1", StringComparison.Ordinal), out FillReadDetails details, out RecordingDiagnosticsSink sink);
+        sink.AssertNone();
+
+        foreach (FillReadDetails? read in new[] { details, null })
+        {
+            var relationships = new RelationshipCollection(PartName.Parse(SlidePart));
+            _ = relationships.Add(ImageType, "../media/other.png", TargetMode.Internal, "rId1");
+            string written = Normalize(Write(fill, read, relationships)).Replace(" xmlns:r=\"" + R + "\"", string.Empty, StringComparison.Ordinal);
+            string id = relationships.Single(static r => r.Target.EndsWith("image1.png", StringComparison.Ordinal)).Id;
+            Assert.AreNotEqual("rId1", id);
+            StringAssert.Contains(written, Content.Replace("{0}", id, StringComparison.Ordinal));
+        }
+    }
+
+    [TestMethod]
+    public void Read_AlphaModulate_NestedDeeperThanTheLimit_IsKeptWithPS1011()
+    {
+        string xml = "<a:alphaMod>" + string.Concat(Enumerable.Repeat("<a:cont>", 33)) + string.Concat(Enumerable.Repeat("</a:cont>", 33)) + "</a:alphaMod>";
+        PictureFill fill = ReadPicture(xml, out FillReadDetails details, out RecordingDiagnosticsSink sink);
+        _ = sink.Only("PS1011");
+        Assert.AreEqual(new AlphaModulateEffect(new EffectContainer()), fill.Blip.Effects.Single());
+        Assert.AreEqual(xml, Effects(Write(fill, details)));
     }
 
     [TestMethod]

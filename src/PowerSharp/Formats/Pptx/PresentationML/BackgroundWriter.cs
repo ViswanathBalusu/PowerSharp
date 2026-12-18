@@ -18,8 +18,7 @@ namespace PowerSharp.Formats.Pptx.PresentationML;
 /// <b>Content.</b> A background that declares neither <see cref="SlideBackground.Properties"/> nor <see cref="SlideBackground.StyleReference"/> writes nothing, so that the page
 /// inherits its background. Otherwise <c>p:bg</c> is written with <c>bwMode</c> when the background declares a mode (an unknown mode as the token that the file had), the content that
 /// the page kept at the anchors of <c>p:bg</c>, and one of <c>p:bgPr</c> and <c>p:bgRef</c>. <c>p:bgPr</c> writes <c>shadeToTitle</c> (left out at <see langword="false"/> unless the file wrote
-/// it), the fill through <see cref="FillWriter"/>, the effect list through <see cref="EffectListWriter"/> (or the effect DAG that the reader kept, while the properties declare
-/// no effects) and the other children that the reader kept. When the background declares no effects the writer emits an empty <c>a:effectLst</c>, as PowerPoint does
+/// it), the fill through <see cref="FillWriter"/>, the effect list through <see cref="EffectListWriter"/> or the effect DAG through <see cref="EffectDagMapping"/>, and the other children that the reader kept. When the background declares no effects the writer emits an empty <c>a:effectLst</c>, as PowerPoint does
 /// (SR-FMT-041). <c>p:bgRef</c> writes <c>idx</c>, its color and the elements that the reader kept.
 /// </para>
 /// <para>
@@ -116,10 +115,9 @@ internal static class BackgroundWriter
         {
             _ = EffectListWriter.Write(writer, list, host, details?.Effects, A);
         }
-        else if (details?.EffectDagXml is { } effectDag)
+        else if (properties.Effects is EffectDag dag)
         {
-            // The effect DAG has no record yet (T10.03.03): it goes back as it was read while the properties declare no other effects.
-            writer.Writer.WriteRaw(effectDag);
+            _ = EffectDagMapping.Write(writer, dag, host);
         }
         else
         {

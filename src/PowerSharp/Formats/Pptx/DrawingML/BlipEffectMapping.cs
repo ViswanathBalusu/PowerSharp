@@ -21,8 +21,8 @@ namespace PowerSharp.Formats.Pptx.DrawingML;
 internal readonly record struct BlipPreservedChild(int EffectsBefore, string Xml);
 
 /// <summary>
-/// What an image effect of a blip holds that its record cannot: the elements inside the effect that no member maps, the raw <c>a:cont</c> of an alpha-modulate effect until the
-/// effect DAG mapping of T10.03.03 reads it, the details of the fill of a fill-overlay effect and the blend token that is not in its type. The record is the one in
+/// What an image effect of a blip holds that its record cannot: the elements inside the effect that no member maps, the <c>a:cont</c> of an alpha-modulate effect as the file
+/// wrote it, the details of the fill of a fill-overlay effect and the blend token that is not in its type. The record is the one in
 /// <see cref="Blip.Effects"/>: the writer finds its details by reference, so they follow the effect when the chain is reordered and are dropped with an effect that is replaced.
 /// </summary>
 internal sealed class BlipEffectDetails
@@ -30,14 +30,14 @@ internal sealed class BlipEffectDetails
     /// <summary>Initializes the details of one effect.</summary>
     /// <param name="effect">The effect record, as the reader created it.</param>
     /// <param name="preserved">The elements that no member maps, with the local name of the element that held each.</param>
-    /// <param name="containerXml">The <c>a:cont</c> element of an alpha-modulate effect as raw XML, or <see langword="null"/>.</param>
+    /// <param name="container">The <c>a:cont</c> element of an alpha-modulate effect as the file wrote it, or <see langword="null"/>.</param>
     /// <param name="fillDetails">The details of the fill of a fill-overlay effect, or <see langword="null"/>.</param>
     /// <param name="blendToken">The <c>blend</c> token of a fill-overlay effect that is not in its type, or <see langword="null"/>.</param>
-    public BlipEffectDetails(ImageEffect effect, ImmutableArray<FillPreservedElement> preserved, string? containerXml, FillReadDetails? fillDetails, string? blendToken)
+    public BlipEffectDetails(ImageEffect effect, ImmutableArray<FillPreservedElement> preserved, EffectDagSource? container, FillReadDetails? fillDetails, string? blendToken)
     {
         Effect = effect;
         Preserved = preserved.IsDefault ? [] : preserved;
-        ContainerXml = containerXml;
+        Container = container;
         FillDetails = fillDetails;
         BlendToken = blendToken;
     }
@@ -48,8 +48,11 @@ internal sealed class BlipEffectDetails
     /// <summary>Gets the elements that no member maps, in document order, with the local name of the element that held each (<c>clrFrom</c>, <c>duotone</c> and so on).</summary>
     public ImmutableArray<FillPreservedElement> Preserved { get; }
 
-    /// <summary>Gets the <c>a:cont</c> of an <see cref="AlphaModulateEffect"/> as raw XML, which the writer gives back while the effect is the one that was read.</summary>
-    public string? ContainerXml { get; }
+    /// <summary>
+    /// Gets the <c>a:cont</c> of an <see cref="AlphaModulateEffect"/> as the file wrote it, which the writer gives back, with the relationships of the part that is written, while
+    /// the effect is the one that was read.
+    /// </summary>
+    public EffectDagSource? Container { get; }
 
     /// <summary>Gets what the fill of a <see cref="FillOverlayImageEffect"/> cannot hold, or <see langword="null"/>.</summary>
     public FillReadDetails? FillDetails { get; }
@@ -75,8 +78,8 @@ internal sealed class BlipEffectDetails
 /// </para>
 /// <para>
 /// <b>What stays beside the records.</b> An element inside an effect that the schema does not have, and every color after the one a color child allows (PS0406), is kept as raw XML in
-/// <see cref="BlipEffectDetails.Preserved"/> and written at the end of the element that held it. The <c>a:cont</c> of <c>a:alphaMod</c> is mapped to the type and name of its
-/// <see cref="EffectContainer"/>, and the element as a whole is kept as raw XML until the effect DAG mapping (T10.03.03) reads the children of the container. A child of <c>a:blip</c> that
+/// <see cref="BlipEffectDetails.Preserved"/> and written at the end of the element that held it. The <c>a:cont</c> of <c>a:alphaMod</c> is mapped to an <see cref="EffectContainer"/>
+/// with its children by <see cref="EffectDagMapping"/>, and the element as a whole is kept as the file wrote it (<see cref="BlipEffectDetails.Container"/>). A child of <c>a:blip</c> that
 /// is not an image effect is kept by <see cref="BlipReader"/> where it stood (<see cref="BlipPreservedChild"/>). More than <see cref="MaxImageEffectsPerBlip"/> effects are kept in the
 /// same way, not mapped, with PS1011.
 /// </para>
@@ -110,7 +113,6 @@ internal static class BlipEffectMapping
     private const string HslName = "hsl";
     private const string LuminanceName = "lum";
     private const string TintName = "tint";
-    private const string ContainerName = "cont";
     private const string ColorFromName = "clrFrom";
     private const string ColorToName = "clrTo";
 
@@ -123,7 +125,6 @@ internal static class BlipEffectMapping
     private static readonly PptxAttributeOrder s_hslOrder = new("hue", "sat", "lum");
     private static readonly PptxAttributeOrder s_luminanceOrder = new("bright", "contrast");
     private static readonly PptxAttributeOrder s_tintOrder = new("hue", "amt");
-    private static readonly PptxAttributeOrder s_containerOrder = new("type", "name");
 
     // PS0410 and PS0406 are owned by chapter 04 and are not among the generated descriptors of this assembly; the readers of values and colors declare them the same way.
     private static readonly DiagnosticDescriptor s_missingValue = new(
@@ -182,7 +183,7 @@ internal static class BlipEffectMapping
         return effect;
     }
 
-    /// <summary>Registers on the root of the part the namespaces that <see cref="WriteEffects"/> uses: those of the fill of a fill-overlay effect.</summary>
+    /// <summary>Registers on the root of the part the namespaces that <see cref="WriteEffects"/> uses: those of the fills of fill-overlay effects and of the containers that code made.</summary>
     /// <param name="namespaces">The namespace set of the part.</param>
     /// <param name="effects">The image effects of the blip.</param>
     /// <param name="read">What the reader kept beside the blip, or <see langword="null"/>.</param>
@@ -196,6 +197,10 @@ internal static class BlipEffectMapping
             if (effect is FillOverlayImageEffect overlay)
             {
                 FillWriter.RegisterNamespaces(namespaces, overlay.Fill, FindDetails(read, effect)?.FillDetails);
+            }
+            else if (effect is AlphaModulateEffect modulate && FindDetails(read, effect)?.Container is null)
+            {
+                EffectDagMapping.RegisterNamespaces(namespaces, modulate.Container);
             }
         }
     }
@@ -254,7 +259,13 @@ internal static class BlipEffectMapping
 
     // ---- writing -------------------------------------------------------------------------------------------------------------------------
 
-    private static void WriteEffect(PptxXmlWriter writer, ImageEffect effect, BlipEffectDetails? details, IBlipWriteHost host, string prefix)
+    /// <summary>Writes one image effect: a child of <c>a:blip</c>, or of an effect container, which has no details.</summary>
+    /// <param name="writer">The part writer.</param>
+    /// <param name="effect">The effect.</param>
+    /// <param name="details">What the reader kept beside the effect, or <see langword="null"/>.</param>
+    /// <param name="host">The part that is written.</param>
+    /// <param name="prefix">The prefix of the DrawingML namespace.</param>
+    internal static void WriteEffect(PptxXmlWriter writer, ImageEffect effect, BlipEffectDetails? details, IBlipWriteHost host, string prefix)
     {
         switch (effect)
         {
@@ -278,7 +289,15 @@ internal static class BlipEffectMapping
                 break;
             case AlphaModulateEffect alphaModulate:
                 writer.StartElement(prefix, AlphaModulateName);
-                WriteContainer(writer, alphaModulate.Container, details, prefix);
+                if (details?.Container is { } source)
+                {
+                    EffectDagMapping.WriteSource(writer, source, host);
+                }
+                else
+                {
+                    EffectDagMapping.WriteContainer(writer, alphaModulate.Container, host, prefix);
+                }
+
                 break;
             case AlphaModulateFixedEffect alphaModulateFixed:
                 writer.StartElement(prefix, AlphaModulateFixedName, s_amountOrder);
@@ -376,25 +395,6 @@ internal static class BlipEffectMapping
         writer.EndElement();
     }
 
-    // The a:cont of an alpha-modulate effect: the raw element of the file while the effect is the one that was read, otherwise the container of the model, whose children the
-    // effect DAG mapping (T10.03.03) writes.
-    private static void WriteContainer(PptxXmlWriter writer, EffectContainer container, BlipEffectDetails? details, string prefix)
-    {
-        if (details?.ContainerXml is { } raw)
-        {
-            writer.Writer.WriteRaw(raw);
-            return;
-        }
-
-        writer.StartElement(prefix, ContainerName, s_containerOrder);
-        writer.WriteAttribute("type", container.Type == EffectContainerType.Tree ? "tree" : "sib", "sib");
-        if (container.Name is { } name)
-        {
-            writer.WriteAttribute("name", name);
-        }
-
-        writer.EndElement();
-    }
 
     private static void WritePreserved(PptxXmlWriter writer, BlipEffectDetails? details, string parent)
     {
@@ -440,7 +440,7 @@ internal static class BlipEffectMapping
         private readonly PptxValueReader _values;
         private readonly IBlipReadHost _host;
         private List<FillPreservedElement>? _preserved;
-        private string? _containerXml;
+        private EffectDagSource? _container;
         private FillReadDetails? _fillDetails;
         private string? _blendToken;
 
@@ -478,19 +478,19 @@ internal static class BlipEffectMapping
 
         public BlipEffectDetails? GetDetails(ImageEffect effect)
         {
-            if (_preserved is null && _containerXml is null && _fillDetails is null && _blendToken is null)
+            if (_preserved is null && _container is null && _fillDetails is null && _blendToken is null)
             {
                 return null;
             }
 
             // A fill without details adds nothing to keep.
             FillReadDetails? fillDetails = _fillDetails is { IsEmpty: false } ? _fillDetails : null;
-            if (_preserved is null && _containerXml is null && fillDetails is null && _blendToken is null)
+            if (_preserved is null && _container is null && fillDetails is null && _blendToken is null)
             {
                 return null;
             }
 
-            return new BlipEffectDetails(effect, _preserved is null ? [] : [.. _preserved], _containerXml, fillDetails, _blendToken);
+            return new BlipEffectDetails(effect, _preserved is null ? [] : [.. _preserved], _container, fillDetails, _blendToken);
         }
 
         // ---- attributes ----------------------------------------------------------------------------------------------------------------
@@ -654,9 +654,9 @@ internal static class BlipEffectMapping
                 int depth = _reader.Depth;
                 while (FillReader.NextChild(_reader, depth))
                 {
-                    if (container is null && IsDrawingMl(ContainerName))
+                    if (container is null && IsDrawingMl(EffectDagMapping.ContainerName))
                     {
-                        container = ReadContainer();
+                        container = EffectDagMapping.ReadModulateContainer(_context, _reader, _host, out _container);
                     }
                     else
                     {
@@ -672,30 +672,6 @@ internal static class BlipEffectMapping
             }
 
             return new AlphaModulateEffect(container);
-        }
-
-        // The type and name of a:cont go to the container; the element, with the children that the container model does not hold yet, is kept as raw XML.
-        private EffectContainer ReadContainer()
-        {
-            EffectContainerType type = EffectContainerType.Sibling;
-            if (_reader.GetAttribute("type") is { } token)
-            {
-                switch (token)
-                {
-                    case "sib":
-                        break;
-                    case "tree":
-                        type = EffectContainerType.Tree;
-                        break;
-                    default:
-                        FillReader.ReportUnknownToken(_context, _reader, "type");
-                        break;
-                }
-            }
-
-            string? name = _reader.GetAttribute("name");
-            _containerXml = _reader.ReadRawElement(out _);
-            return new EffectContainer(type, name);
         }
 
         private FillOverlayImageEffect ReadFillOverlay()

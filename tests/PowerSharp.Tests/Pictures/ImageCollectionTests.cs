@@ -655,6 +655,50 @@ public sealed class ImageCollectionTests
     }
 
     [TestMethod]
+    public void ImagesInsideEffectContainers_AreInUse_AndAreReplaced()
+    {
+        using Presentation presentation = RefFixtures.NewPresentation();
+        Slide slide = RefFixtures.AddSlide(presentation);
+        ImageCollection images = presentation.Images;
+        PresentationImage old = images.Add(Png(10, 10));
+        PresentationImage next = images.Add(Png(20, 20));
+        PresentationImage textOnly = images.Add(Png(30, 30));
+
+        // The tree names the old image through a blend, a nested container and an overlay; the text of the graph names one more image that the tree does not show.
+        static EffectContainer Container(PresentationImage image)
+        {
+            return new EffectContainer(children:
+            [
+                new DagContainer(new EffectContainer(children: [new DagBlend(BlendMode.Over, new EffectContainer(children: [new DagFill(FillOf(image))]))])),
+                new DagListEffect(new EffectList(FillOverlay: new FillOverlay(FillOf(image), BlendMode.Over))),
+                new DagAlphaOutset(new Length(1)),
+            ]);
+        }
+
+        var source = new EffectDagSource(
+            "<a:effectDag/>",
+            [new EffectDagRelationship("rId1", old.Reference, null), new EffectDagRelationship("rId2", textOnly.Reference, null), new EffectDagRelationship("rId3", null, null)]);
+        slide.Background.Properties = new BackgroundProperties(Fill.None, new EffectDag(Container(old), source, isComplete: false));
+        var frame = new PictureFrame { Fill = new PictureFill(new Blip(next.Reference, effects: [new AlphaModulateEffect(Container(old))])) };
+        slide.Shapes.Shapes.Add(frame);
+
+        Assert.HasCount(4, old.Usages);
+        Assert.HasCount(1, textOnly.Usages);
+        Assert.AreEqual(0, images.RemoveUnused());
+
+        images.ReplaceEverywhere(old, next);
+
+        Assert.IsEmpty(old.Usages);
+        Assert.HasCount(1, textOnly.Usages);
+        var dag = (EffectDag)slide.Background.Properties!.Effects!;
+        Assert.AreEqual(Container(next), dag.Root);
+        Assert.AreEqual("<a:effectDag/>", dag.Source.Xml);
+        Assert.AreEqual(next.Id, dag.Source.Relationships[0].Image!.Value.Id);
+        Assert.AreEqual(textOnly.Id, dag.Source.Relationships[1].Image!.Value.Id);
+        Assert.AreEqual(new AlphaModulateEffect(Container(next)), ((PictureFill)frame.Fill).Blip.Effects.Single());
+    }
+
+    [TestMethod]
     public void ReplaceEverywhere_NeedsTwoImagesOfTheCollection()
     {
         using Presentation presentation = RefFixtures.NewPresentation();

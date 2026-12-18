@@ -7,7 +7,7 @@ namespace PowerSharp.Formatting;
 
 /// <summary>
 /// The declared effect properties of a shape, group, text run, table cell or chart element (<c>EG_EffectProperties</c>, spec 10
-/// section 3.3, SR-FMT-060): an <see cref="EffectList"/> (<c>a:effectLst</c>) or, in a later task, an effect DAG
+/// section 3.3, SR-FMT-060): an <see cref="EffectList"/> (<c>a:effectLst</c>) or an <see cref="EffectDag"/>
 /// (<c>a:effectDag</c>). A <see langword="null"/> declaration means "inherit" and is never an <see cref="EffectProperties"/>.
 /// Effect properties are immutable records with value equality and are shared between owners.
 /// </summary>

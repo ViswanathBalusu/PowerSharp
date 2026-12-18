@@ -84,6 +84,20 @@ internal static class EffectListWriter
 
         EffectListReadDetails read = details ?? EffectListReadDetails.Empty;
         writer.StartElement(prefix, EffectListReader.EffectListName);
+        WriteEffects(writer, list, blipHost, read, prefix);
+        WritePreserved(writer, read, EffectListReader.EffectListName);
+        writer.EndElement();
+        return true;
+    }
+
+    /// <summary>Writes the effects that a list declares, in schema order, without the <c>a:effectLst</c> around them: the children of a list, or a child of an effect container.</summary>
+    /// <param name="writer">The part writer.</param>
+    /// <param name="list">The effect list.</param>
+    /// <param name="blipHost">The part that is written.</param>
+    /// <param name="read">What the reader kept beside the list, <see cref="EffectListReadDetails.Empty"/> for a list that was not read.</param>
+    /// <param name="prefix">The prefix of the DrawingML namespace.</param>
+    internal static void WriteEffects(PptxXmlWriter writer, EffectList list, IBlipWriteHost blipHost, EffectListReadDetails read, string prefix)
+    {
         if (list.Blur is { } blur)
         {
             WriteBlur(writer, blur, read, prefix);
@@ -123,10 +137,6 @@ internal static class EffectListWriter
         {
             WriteSoftEdge(writer, softEdge, read, prefix);
         }
-
-        WritePreserved(writer, read, EffectListReader.EffectListName);
-        writer.EndElement();
-        return true;
     }
 
     /// <summary>Gets the <c>ST_BlendMode</c> token of a blend mode of the fill overlay.</summary>

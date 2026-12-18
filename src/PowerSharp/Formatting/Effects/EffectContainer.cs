@@ -6,9 +6,8 @@ using System.Text;
 
 namespace PowerSharp.Formatting;
 
-// The container of an effect DAG (a:effectDag, a:cont; spec 10 section 3.3, FR-FMT-129, FR-FMT-150). T10.03.04 needs only the container
-// itself, because AlphaModulateEffect holds one; T10.03.03 adds the concrete DagEffect records of every EG_Effect element and the
-// mapping. The container is immutable: the child list is copied when it is created and compared by element.
+// The container of an effect DAG (a:effectDag, a:cont; spec 10 section 3.3, FR-FMT-129, FR-FMT-150), which AlphaModulateEffect holds too. The
+// records of the children are in EffectDag.cs. The container is immutable: the child list is copied when it is created and compared by element.
 
 /// <summary>How the children of an <see cref="EffectContainer"/> combine (<c>ST_EffectContainerType</c>).</summary>
 public enum EffectContainerType
@@ -21,8 +20,10 @@ public enum EffectContainerType
 }
 
 /// <summary>
-/// One child of an <see cref="EffectContainer"/>: an effect, a nested container or a reference of the <c>EG_Effect</c> group. The
-/// concrete records are added with the effect DAG model (T10.03.03); the base constructor is not accessible outside the assembly.
+/// One child of an <see cref="EffectContainer"/> (the <c>EG_Effect</c> group, SR-FMT-070). The sealed records that derive from this closed base are
+/// <see cref="DagContainer"/> (<c>a:cont</c>), <see cref="DagEffectReference"/> (<c>a:effect</c>), <see cref="DagListEffect"/> (the eight effects that
+/// <c>a:effectLst</c> also has), <see cref="DagImageEffect"/> (the effects that <c>a:blip</c> also has), <see cref="DagAlphaOutset"/>,
+/// <see cref="DagBlend"/>, <see cref="DagFill"/>, <see cref="DagRelativeOffset"/> and <see cref="DagTransform"/>.
 /// </summary>
 [ModelHierarchy]
 public abstract record DagEffect
@@ -30,26 +31,40 @@ public abstract record DagEffect
     private protected DagEffect()
     {
     }
+
+    // How many containers are nested inside the effect: the depth of the container it holds, 0 when it holds none.
+    internal virtual int ContainerDepth => 0;
 }
 
 /// <summary>
 /// An effect container (<c>a:cont</c> or the root of <c>a:effectDag</c>): the children of <c>EG_Effect</c> in document order, how they
 /// combine and an optional name.
 /// </summary>
+/// <remarks>
+/// Containers nest at most 32 deep (<c>MaxEffectDagDepth</c> of spec 10 section 8), those inside the effects of a picture fill included: a container that
+/// would be deeper cannot be created, so that code that walks the tree needs no limit of its own.
+/// </remarks>
 public sealed record EffectContainer
 {
+    /// <summary>
+    /// The most containers that nest, the outermost included (<c>MaxEffectDagDepth</c> of spec 10 section 8). The generated resource limits of chapter 05 have no member
+    /// for it yet, so it is a constant until they have.
+    /// </summary>
+    internal const int MaxDepth = 32;
+
     private readonly IReadOnlyList<DagEffect> _children;
 
     /// <summary>Initializes an effect container.</summary>
     /// <param name="type">How the children combine (<c>type</c>); <see cref="EffectContainerType.Sibling"/> when the attribute is absent.</param>
     /// <param name="name">The optional name (<c>name</c>), or <see langword="null"/> when the file declares none.</param>
     /// <param name="children">The children in document order, or <see langword="null"/> for none. The list is copied.</param>
-    /// <exception cref="ArgumentException"><paramref name="children"/> has a <see langword="null"/> element.</exception>
+    /// <exception cref="ArgumentException"><paramref name="children"/> has a <see langword="null"/> element, or containers that nest deeper than 32 with this one.</exception>
     public EffectContainer(EffectContainerType type = EffectContainerType.Sibling, string? name = null, IReadOnlyList<DagEffect>? children = null)
     {
         Type = type;
         Name = name;
         _children = ValueLists.Copy(children, nameof(children));
+        Depth = GetDepth(_children, nameof(children));
     }
 
     /// <summary>Gets how the children combine.</summary>
@@ -60,7 +75,7 @@ public sealed record EffectContainer
 
     /// <summary>Gets the children in document order.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">The value assigned has a <see langword="null"/> element.</exception>
+    /// <exception cref="ArgumentException">The value assigned has a <see langword="null"/> element, or containers that nest deeper than 32 with this one.</exception>
     public IReadOnlyList<DagEffect> Children
     {
         get => _children;
@@ -68,8 +83,12 @@ public sealed record EffectContainer
         {
             ArgumentNullException.ThrowIfNull(value);
             _children = ValueLists.Copy(value, nameof(value));
+            Depth = GetDepth(_children, nameof(value));
         }
     }
+
+    // The containers that nest in this one, itself included: 1 for a container that holds no other.
+    internal int Depth { get; private init; }
 
     /// <summary>Deconstructs the container into its members.</summary>
     /// <param name="type">How the children combine.</param>
@@ -98,6 +117,17 @@ public sealed record EffectContainer
     public override int GetHashCode()
     {
         return HashCode.Combine(Type, Name, ValueLists.GetHashCode(_children));
+    }
+
+    private static int GetDepth(IReadOnlyList<DagEffect> children, string paramName)
+    {
+        int inner = 0;
+        foreach (DagEffect child in children)
+        {
+            inner = Math.Max(inner, child.ContainerDepth);
+        }
+
+        return inner < MaxDepth ? inner + 1 : throw new ArgumentException("Effect containers nest at most 32 deep.", paramName);
     }
 
     private bool PrintMembers(StringBuilder builder)

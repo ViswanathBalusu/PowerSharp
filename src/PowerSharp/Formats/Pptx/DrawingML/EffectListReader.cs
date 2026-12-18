@@ -183,8 +183,8 @@ internal sealed class EffectListReadDetails
 /// <summary>
 /// Reads the effect list of DrawingML (<c>a:effectLst</c>, the list form of <c>EG_EffectProperties</c>) into an <see cref="EffectList"/> (spec 10 section 5.7, SR-FMT-060 to
 /// SR-FMT-069). One reader serves every container that holds effect properties (<c>p:spPr</c>, <c>p:grpSpPr</c>, <c>p:bgPr</c>, <c>a:tcPr</c>, <c>a:rPr</c>, the theme
-/// effect styles, <c>c:spPr</c>): the container's reader calls <see cref="IsEffectList"/> on its children and <see cref="Read"/> on the one that is the list. The DAG form,
-/// <c>a:effectDag</c>, is mapped by its own task (T10.03.03).
+/// effect styles, <c>c:spPr</c>): the container's reader calls <see cref="IsEffectList"/> on its children and <see cref="Read"/> on the one that is the list. The graph form,
+/// <c>a:effectDag</c>, is mapped by <see cref="EffectDagMapping"/>, which reads the same eight effects inside a container with <see cref="ReadListEffect"/>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -266,7 +266,39 @@ internal static class EffectListReader
         ArgumentNullException.ThrowIfNull(reader);
         return reader.NodeType == XmlNodeType.Element
             && TextReadSupport.IsDrawingMl(reader)
-            && reader.LocalName is EffectListName or "effectDag";
+            && reader.LocalName is EffectListName or EffectDagMapping.EffectDagName;
+    }
+
+    /// <summary>Tells whether the reader is on one of the eight effects of <c>a:effectLst</c>.</summary>
+    /// <param name="reader">The reader.</param>
+    /// <returns><see langword="true"/> when the current node is an element that <see cref="ReadListEffect"/> reads.</returns>
+    internal static bool IsListEffect(PptxPartReader reader)
+    {
+        return reader.NodeType == XmlNodeType.Element
+            && TextReadSupport.IsDrawingMl(reader)
+            && reader.LocalName is BlurName or FillOverlayName or GlowName or InnerShadowName or OuterShadowName or PresetShadowName or ReflectionName or SoftEdgeName;
+    }
+
+    /// <summary>Reads one effect element outside a list, a child of an effect container (SR-FMT-070), as <see cref="Read"/> reads it inside one.</summary>
+    /// <param name="context">The read context of the load.</param>
+    /// <param name="reader">The reader, on an element for which <see cref="IsListEffect"/> holds. On return it is on the end tag of the element, or on its start tag when the element is empty.</param>
+    /// <param name="blipHost">The part that holds the element.</param>
+    /// <returns>A list that declares the effect and nothing else. What the records cannot hold is dropped: the caller keeps the text of the container.</returns>
+    internal static EffectList ReadListEffect(PptxReadContext context, PptxPartReader reader, IBlipReadHost blipHost)
+    {
+        var values = new PptxValueReader(context, reader);
+        var details = new EffectListReadDetails.Builder();
+        return reader.LocalName switch
+        {
+            BlurName => new EffectList(Blur: ReadBlur(reader, values, details)),
+            FillOverlayName => new EffectList(FillOverlay: ReadFillOverlay(context, reader, blipHost, details)),
+            GlowName => new EffectList(Glow: ReadGlow(reader, values, details)),
+            InnerShadowName => new EffectList(InnerShadow: ReadInnerShadow(reader, values, details)),
+            OuterShadowName => new EffectList(OuterShadow: ReadOuterShadow(context, reader, values, details)),
+            PresetShadowName => new EffectList(PresetShadow: ReadPresetShadow(context, reader, values, details)),
+            ReflectionName => new EffectList(Reflection: ReadReflection(context, reader, values, details)),
+            _ => new EffectList(SoftEdge: ReadSoftEdge(reader, values, details)),
+        };
     }
 
     /// <summary>Reads the <c>a:effectLst</c> element that the reader is on (SR-FMT-060, SR-FMT-061).</summary>

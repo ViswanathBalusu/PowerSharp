@@ -70,7 +70,7 @@ public sealed class BackgroundMappingTests
         // A pattern.
         "<p:bg><p:bgPr><a:pattFill prst=\"pct5\"><a:fgClr><a:srgbClr val=\"FF0000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill><a:effectLst/></p:bgPr></p:bg>",
 
-        // An effect list maps to the effect records and is written back from them; an effect DAG is kept as read until it has a record (T10.03.03).
+        // An effect list maps to the effect records and is written back from them; an effect DAG maps to its tree and is written back as read.
         "<p:bg><p:bgPr><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill><a:effectLst><a:outerShdw blurRad=\"50800\" dist=\"38100\" dir=\"2700000\" algn=\"tl\" rotWithShape=\"0\">"
         + "<a:prstClr val=\"black\"><a:alpha val=\"40000\"/></a:prstClr></a:outerShdw></a:effectLst></p:bgPr></p:bg>",
         "<p:bg><p:bgPr><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill><a:effectDag><a:cont type=\"tree\"/></a:effectDag></p:bgPr></p:bg>",
@@ -468,13 +468,30 @@ public sealed class BackgroundMappingTests
     }
 
     [TestMethod]
-    public void Read_EffectDag_LeavesTheEffectsUndeclared_AndIsWrittenBackAsRead()
+    public void Read_EffectDag_MapsToItsTree_AndIsWrittenBackAsRead()
     {
         string dag = "<a:effectDag><a:cont type=\"tree\"><a:blur rad=\"1\"/></a:cont></a:effectDag>";
         using Outcome outcome = Read("<p:bg><p:bgPr><a:noFill/>" + dag + "</p:bgPr></p:bg>" + Tree);
 
-        Assert.IsNull(outcome.Slide.Background.Properties!.Effects, "The effect DAG has no record until T10.03.03.");
+        Assert.IsInstanceOfType<EffectDag>(outcome.Slide.Background.Properties!.Effects);
+        var expected = new EffectContainer(
+            children: [new DagContainer(new EffectContainer(EffectContainerType.Tree, null, [new DagListEffect(new EffectList(Blur: new Blur(new Length(1))))]))]);
+        Assert.AreEqual(expected, ((EffectDag)outcome.Slide.Background.Properties.Effects!).Root);
+        outcome.Sink.AssertNone();
         AssertEquivalent("<p:bg><p:bgPr><a:noFill/>" + dag + "</p:bgPr></p:bg>", Background(WriteSlide(outcome)));
+    }
+
+    [TestMethod]
+    public void Edit_ChangingTheFill_KeepsTheEffectDag_AndRemovingItWritesAnEmptyList()
+    {
+        string dag = "<a:effectDag><a:alphaOutset rad=\"5\"/><a:bogus/></a:effectDag>";
+        using Outcome outcome = Read("<p:bg><p:bgPr><a:noFill/>" + dag + "</p:bgPr></p:bg>" + Tree);
+
+        outcome.Slide.Background.Properties = outcome.Slide.Background.Properties! with { Fill = Fill.Solid(ColorSpec.FromSrgb(1, 2, 3)) };
+        AssertEquivalent("<p:bg><p:bgPr><a:solidFill><a:srgbClr val=\"010203\"/></a:solidFill>" + dag + "</p:bgPr></p:bg>", Background(WriteSlide(outcome)));
+
+        outcome.Slide.Background.Properties = outcome.Slide.Background.Properties! with { Effects = null };
+        AssertEquivalent("<p:bg><p:bgPr><a:solidFill><a:srgbClr val=\"010203\"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>", Background(WriteSlide(outcome)));
     }
 
     [TestMethod]

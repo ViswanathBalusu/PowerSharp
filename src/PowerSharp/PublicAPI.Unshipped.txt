@@ -10094,3 +10094,146 @@ PowerSharp.Formatting.LineSketchType.None = 0 -> PowerSharp.Formatting.LineSketc
 PowerSharp.Formatting.LineSketchType.Scribble = 3 -> PowerSharp.Formatting.LineSketchType
 static PowerSharp.Formatting.LineSketch.operator !=(PowerSharp.Formatting.LineSketch? left, PowerSharp.Formatting.LineSketch? right) -> bool
 static PowerSharp.Formatting.LineSketch.operator ==(PowerSharp.Formatting.LineSketch? left, PowerSharp.Formatting.LineSketch? right) -> bool
+override PowerSharp.Formatting.DagAlphaOutset.<Clone>$() -> PowerSharp.Formatting.DagAlphaOutset!
+override PowerSharp.Formatting.DagAlphaOutset.Equals(object? obj) -> bool
+override PowerSharp.Formatting.DagAlphaOutset.GetHashCode() -> int
+override PowerSharp.Formatting.DagAlphaOutset.ToString() -> string!
+override PowerSharp.Formatting.DagBlend.<Clone>$() -> PowerSharp.Formatting.DagBlend!
+override PowerSharp.Formatting.DagBlend.Equals(object? obj) -> bool
+override PowerSharp.Formatting.DagBlend.GetHashCode() -> int
+override PowerSharp.Formatting.DagBlend.ToString() -> string!
+override PowerSharp.Formatting.DagContainer.<Clone>$() -> PowerSharp.Formatting.DagContainer!
+override PowerSharp.Formatting.DagContainer.Equals(object? obj) -> bool
+override PowerSharp.Formatting.DagContainer.GetHashCode() -> int
+override PowerSharp.Formatting.DagContainer.ToString() -> string!
+override PowerSharp.Formatting.DagEffectReference.<Clone>$() -> PowerSharp.Formatting.DagEffectReference!
+override PowerSharp.Formatting.DagEffectReference.Equals(object? obj) -> bool
+override PowerSharp.Formatting.DagEffectReference.GetHashCode() -> int
+override PowerSharp.Formatting.DagEffectReference.ToString() -> string!
+override PowerSharp.Formatting.DagFill.<Clone>$() -> PowerSharp.Formatting.DagFill!
+override PowerSharp.Formatting.DagFill.Equals(object? obj) -> bool
+override PowerSharp.Formatting.DagFill.GetHashCode() -> int
+override PowerSharp.Formatting.DagFill.ToString() -> string!
+override PowerSharp.Formatting.DagImageEffect.<Clone>$() -> PowerSharp.Formatting.DagImageEffect!
+override PowerSharp.Formatting.DagImageEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.DagImageEffect.GetHashCode() -> int
+override PowerSharp.Formatting.DagImageEffect.ToString() -> string!
+override PowerSharp.Formatting.DagListEffect.<Clone>$() -> PowerSharp.Formatting.DagListEffect!
+override PowerSharp.Formatting.DagListEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.DagListEffect.GetHashCode() -> int
+override PowerSharp.Formatting.DagListEffect.ToString() -> string!
+override PowerSharp.Formatting.DagRelativeOffset.<Clone>$() -> PowerSharp.Formatting.DagRelativeOffset!
+override PowerSharp.Formatting.DagRelativeOffset.Equals(object? obj) -> bool
+override PowerSharp.Formatting.DagRelativeOffset.GetHashCode() -> int
+override PowerSharp.Formatting.DagRelativeOffset.ToString() -> string!
+override PowerSharp.Formatting.DagTransform.<Clone>$() -> PowerSharp.Formatting.DagTransform!
+override PowerSharp.Formatting.DagTransform.Equals(object? obj) -> bool
+override PowerSharp.Formatting.DagTransform.GetHashCode() -> int
+override PowerSharp.Formatting.DagTransform.ToString() -> string!
+override PowerSharp.Formatting.EffectDag.<Clone>$() -> PowerSharp.Formatting.EffectDag!
+override PowerSharp.Formatting.EffectDag.Equals(object? obj) -> bool
+override PowerSharp.Formatting.EffectDag.GetHashCode() -> int
+override PowerSharp.Formatting.EffectDag.ToString() -> string!
+override sealed PowerSharp.Formatting.DagAlphaOutset.Equals(PowerSharp.Formatting.DagEffect? other) -> bool
+override sealed PowerSharp.Formatting.DagBlend.Equals(PowerSharp.Formatting.DagEffect? other) -> bool
+override sealed PowerSharp.Formatting.DagContainer.Equals(PowerSharp.Formatting.DagEffect? other) -> bool
+override sealed PowerSharp.Formatting.DagEffectReference.Equals(PowerSharp.Formatting.DagEffect? other) -> bool
+override sealed PowerSharp.Formatting.DagFill.Equals(PowerSharp.Formatting.DagEffect? other) -> bool
+override sealed PowerSharp.Formatting.DagImageEffect.Equals(PowerSharp.Formatting.DagEffect? other) -> bool
+override sealed PowerSharp.Formatting.DagListEffect.Equals(PowerSharp.Formatting.DagEffect? other) -> bool
+override sealed PowerSharp.Formatting.DagRelativeOffset.Equals(PowerSharp.Formatting.DagEffect? other) -> bool
+override sealed PowerSharp.Formatting.DagTransform.Equals(PowerSharp.Formatting.DagEffect? other) -> bool
+override sealed PowerSharp.Formatting.EffectDag.Equals(PowerSharp.Formatting.EffectProperties? other) -> bool
+PowerSharp.Formatting.DagAlphaOutset
+PowerSharp.Formatting.DagAlphaOutset.DagAlphaOutset(PowerSharp.Primitives.Length Radius = default(PowerSharp.Primitives.Length)) -> void
+PowerSharp.Formatting.DagAlphaOutset.Deconstruct(out PowerSharp.Primitives.Length Radius) -> void
+PowerSharp.Formatting.DagAlphaOutset.Equals(PowerSharp.Formatting.DagAlphaOutset? other) -> bool
+PowerSharp.Formatting.DagAlphaOutset.Radius.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.DagAlphaOutset.Radius.init -> void
+PowerSharp.Formatting.DagBlend
+PowerSharp.Formatting.DagBlend.Blend.get -> PowerSharp.Formatting.BlendMode
+PowerSharp.Formatting.DagBlend.Blend.init -> void
+PowerSharp.Formatting.DagBlend.Container.get -> PowerSharp.Formatting.EffectContainer!
+PowerSharp.Formatting.DagBlend.Container.init -> void
+PowerSharp.Formatting.DagBlend.DagBlend(PowerSharp.Formatting.BlendMode Blend, PowerSharp.Formatting.EffectContainer! Container) -> void
+PowerSharp.Formatting.DagBlend.Deconstruct(out PowerSharp.Formatting.BlendMode Blend, out PowerSharp.Formatting.EffectContainer! Container) -> void
+PowerSharp.Formatting.DagBlend.Equals(PowerSharp.Formatting.DagBlend? other) -> bool
+PowerSharp.Formatting.DagContainer
+PowerSharp.Formatting.DagContainer.Container.get -> PowerSharp.Formatting.EffectContainer!
+PowerSharp.Formatting.DagContainer.Container.init -> void
+PowerSharp.Formatting.DagContainer.DagContainer(PowerSharp.Formatting.EffectContainer! Container) -> void
+PowerSharp.Formatting.DagContainer.Deconstruct(out PowerSharp.Formatting.EffectContainer! Container) -> void
+PowerSharp.Formatting.DagContainer.Equals(PowerSharp.Formatting.DagContainer? other) -> bool
+PowerSharp.Formatting.DagEffectReference
+PowerSharp.Formatting.DagEffectReference.DagEffectReference(string? Reference) -> void
+PowerSharp.Formatting.DagEffectReference.Deconstruct(out string? Reference) -> void
+PowerSharp.Formatting.DagEffectReference.Equals(PowerSharp.Formatting.DagEffectReference? other) -> bool
+PowerSharp.Formatting.DagEffectReference.Reference.get -> string?
+PowerSharp.Formatting.DagEffectReference.Reference.init -> void
+PowerSharp.Formatting.DagFill
+PowerSharp.Formatting.DagFill.DagFill(PowerSharp.Formatting.Fill! Fill) -> void
+PowerSharp.Formatting.DagFill.Deconstruct(out PowerSharp.Formatting.Fill! Fill) -> void
+PowerSharp.Formatting.DagFill.Equals(PowerSharp.Formatting.DagFill? other) -> bool
+PowerSharp.Formatting.DagFill.Fill.get -> PowerSharp.Formatting.Fill!
+PowerSharp.Formatting.DagFill.Fill.init -> void
+PowerSharp.Formatting.DagImageEffect
+PowerSharp.Formatting.DagImageEffect.DagImageEffect(PowerSharp.Formatting.ImageEffect! Effect) -> void
+PowerSharp.Formatting.DagImageEffect.Deconstruct(out PowerSharp.Formatting.ImageEffect! Effect) -> void
+PowerSharp.Formatting.DagImageEffect.Effect.get -> PowerSharp.Formatting.ImageEffect!
+PowerSharp.Formatting.DagImageEffect.Effect.init -> void
+PowerSharp.Formatting.DagImageEffect.Equals(PowerSharp.Formatting.DagImageEffect? other) -> bool
+PowerSharp.Formatting.DagListEffect
+PowerSharp.Formatting.DagListEffect.DagListEffect(PowerSharp.Formatting.EffectList! effect) -> void
+PowerSharp.Formatting.DagListEffect.Deconstruct(out PowerSharp.Formatting.EffectList! effect) -> void
+PowerSharp.Formatting.DagListEffect.Effect.get -> PowerSharp.Formatting.EffectList!
+PowerSharp.Formatting.DagListEffect.Effect.init -> void
+PowerSharp.Formatting.DagListEffect.Equals(PowerSharp.Formatting.DagListEffect? other) -> bool
+PowerSharp.Formatting.DagRelativeOffset
+PowerSharp.Formatting.DagRelativeOffset.DagRelativeOffset(PowerSharp.Primitives.Ratio OffsetX = default(PowerSharp.Primitives.Ratio), PowerSharp.Primitives.Ratio OffsetY = default(PowerSharp.Primitives.Ratio)) -> void
+PowerSharp.Formatting.DagRelativeOffset.Deconstruct(out PowerSharp.Primitives.Ratio OffsetX, out PowerSharp.Primitives.Ratio OffsetY) -> void
+PowerSharp.Formatting.DagRelativeOffset.Equals(PowerSharp.Formatting.DagRelativeOffset? other) -> bool
+PowerSharp.Formatting.DagRelativeOffset.OffsetX.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.DagRelativeOffset.OffsetX.init -> void
+PowerSharp.Formatting.DagRelativeOffset.OffsetY.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.DagRelativeOffset.OffsetY.init -> void
+PowerSharp.Formatting.DagTransform
+PowerSharp.Formatting.DagTransform.DagTransform(PowerSharp.Primitives.Ratio ScaleX, PowerSharp.Primitives.Ratio ScaleY, PowerSharp.Primitives.Angle SkewX = default(PowerSharp.Primitives.Angle), PowerSharp.Primitives.Angle SkewY = default(PowerSharp.Primitives.Angle), PowerSharp.Primitives.Length OffsetX = default(PowerSharp.Primitives.Length), PowerSharp.Primitives.Length OffsetY = default(PowerSharp.Primitives.Length)) -> void
+PowerSharp.Formatting.DagTransform.Deconstruct(out PowerSharp.Primitives.Ratio ScaleX, out PowerSharp.Primitives.Ratio ScaleY, out PowerSharp.Primitives.Angle SkewX, out PowerSharp.Primitives.Angle SkewY, out PowerSharp.Primitives.Length OffsetX, out PowerSharp.Primitives.Length OffsetY) -> void
+PowerSharp.Formatting.DagTransform.Equals(PowerSharp.Formatting.DagTransform? other) -> bool
+PowerSharp.Formatting.DagTransform.OffsetX.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.DagTransform.OffsetX.init -> void
+PowerSharp.Formatting.DagTransform.OffsetY.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.DagTransform.OffsetY.init -> void
+PowerSharp.Formatting.DagTransform.ScaleX.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.DagTransform.ScaleX.init -> void
+PowerSharp.Formatting.DagTransform.ScaleY.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.DagTransform.ScaleY.init -> void
+PowerSharp.Formatting.DagTransform.SkewX.get -> PowerSharp.Primitives.Angle
+PowerSharp.Formatting.DagTransform.SkewX.init -> void
+PowerSharp.Formatting.DagTransform.SkewY.get -> PowerSharp.Primitives.Angle
+PowerSharp.Formatting.DagTransform.SkewY.init -> void
+PowerSharp.Formatting.EffectDag
+PowerSharp.Formatting.EffectDag.Equals(PowerSharp.Formatting.EffectDag? other) -> bool
+PowerSharp.Formatting.EffectDag.IsComplete.get -> bool
+PowerSharp.Formatting.EffectDag.Root.get -> PowerSharp.Formatting.EffectContainer!
+static PowerSharp.Formatting.DagAlphaOutset.operator !=(PowerSharp.Formatting.DagAlphaOutset? left, PowerSharp.Formatting.DagAlphaOutset? right) -> bool
+static PowerSharp.Formatting.DagAlphaOutset.operator ==(PowerSharp.Formatting.DagAlphaOutset? left, PowerSharp.Formatting.DagAlphaOutset? right) -> bool
+static PowerSharp.Formatting.DagBlend.operator !=(PowerSharp.Formatting.DagBlend? left, PowerSharp.Formatting.DagBlend? right) -> bool
+static PowerSharp.Formatting.DagBlend.operator ==(PowerSharp.Formatting.DagBlend? left, PowerSharp.Formatting.DagBlend? right) -> bool
+static PowerSharp.Formatting.DagContainer.operator !=(PowerSharp.Formatting.DagContainer? left, PowerSharp.Formatting.DagContainer? right) -> bool
+static PowerSharp.Formatting.DagContainer.operator ==(PowerSharp.Formatting.DagContainer? left, PowerSharp.Formatting.DagContainer? right) -> bool
+static PowerSharp.Formatting.DagEffectReference.operator !=(PowerSharp.Formatting.DagEffectReference? left, PowerSharp.Formatting.DagEffectReference? right) -> bool
+static PowerSharp.Formatting.DagEffectReference.operator ==(PowerSharp.Formatting.DagEffectReference? left, PowerSharp.Formatting.DagEffectReference? right) -> bool
+static PowerSharp.Formatting.DagFill.operator !=(PowerSharp.Formatting.DagFill? left, PowerSharp.Formatting.DagFill? right) -> bool
+static PowerSharp.Formatting.DagFill.operator ==(PowerSharp.Formatting.DagFill? left, PowerSharp.Formatting.DagFill? right) -> bool
+static PowerSharp.Formatting.DagImageEffect.operator !=(PowerSharp.Formatting.DagImageEffect? left, PowerSharp.Formatting.DagImageEffect? right) -> bool
+static PowerSharp.Formatting.DagImageEffect.operator ==(PowerSharp.Formatting.DagImageEffect? left, PowerSharp.Formatting.DagImageEffect? right) -> bool
+static PowerSharp.Formatting.DagListEffect.operator !=(PowerSharp.Formatting.DagListEffect? left, PowerSharp.Formatting.DagListEffect? right) -> bool
+static PowerSharp.Formatting.DagListEffect.operator ==(PowerSharp.Formatting.DagListEffect? left, PowerSharp.Formatting.DagListEffect? right) -> bool
+static PowerSharp.Formatting.DagRelativeOffset.operator !=(PowerSharp.Formatting.DagRelativeOffset? left, PowerSharp.Formatting.DagRelativeOffset? right) -> bool
+static PowerSharp.Formatting.DagRelativeOffset.operator ==(PowerSharp.Formatting.DagRelativeOffset? left, PowerSharp.Formatting.DagRelativeOffset? right) -> bool
+static PowerSharp.Formatting.DagTransform.Identity.get -> PowerSharp.Formatting.DagTransform!
+static PowerSharp.Formatting.DagTransform.operator !=(PowerSharp.Formatting.DagTransform? left, PowerSharp.Formatting.DagTransform? right) -> bool
+static PowerSharp.Formatting.DagTransform.operator ==(PowerSharp.Formatting.DagTransform? left, PowerSharp.Formatting.DagTransform? right) -> bool
+static PowerSharp.Formatting.EffectDag.operator !=(PowerSharp.Formatting.EffectDag? left, PowerSharp.Formatting.EffectDag? right) -> bool
+static PowerSharp.Formatting.EffectDag.operator ==(PowerSharp.Formatting.EffectDag? left, PowerSharp.Formatting.EffectDag? right) -> bool
