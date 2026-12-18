@@ -585,6 +585,16 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 - Done when: `GlyphRunGeometry.GetGlyphTransforms(run)` returns one matrix per glyph (em-unit outline space to page space, including offsets, orientation and oblique skew); `GetOutline(run)` returns the combined page-space path used by glyph clips, the `TextAsGlyphs` fallback and the binary encoding.
 - Tests: tests/PowerSharp.Graphics.Tests/Text/GlyphRunGeometryTests.cs (box glyphs land at expected page positions for horizontal, vertical and oblique runs).
 
+#### T03.07.07 — Synthetic style carried by glyph runs
+
+- Status: todo
+- Estimate: S
+- Depends on: T03.07.02, T03.07.04
+- Spec: FR-DLS-063
+- Files: src/PowerSharp.Graphics/Text/GlyphRun.cs, src/PowerSharp.Rendering/Raster/Clipping/GlyphClipBuilder.cs
+- Done when: `GlyphRun` carries its `SyntheticStyle` (spec 03 §4.7), validated and compared with the rest of the run, the display-list builder keeps it, and `GlyphClipBuilder.StyleOf` returns it, so the raster glyph renderer (T25.10.03) applies synthetic bold and oblique from the display list instead of only through its test overload.
+- Tests: tests/PowerSharp.Graphics.Tests/Text/GlyphRunTests.cs covers the style in construction, equality and validation; tests/PowerSharp.Rendering.Tests/Raster/Text/SyntheticGlyphTests.cs draws a styled run built through the display-list builder.
+
 ### S03.08 — Backend contract and raster islands
 
 - Status: todo

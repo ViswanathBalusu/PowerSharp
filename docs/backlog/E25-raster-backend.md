@@ -826,7 +826,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.10.03 — Synthetic bold and oblique
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T25.10.01, T25.02.01
 - Spec: FR-RAS-091, FR-RAS-090
