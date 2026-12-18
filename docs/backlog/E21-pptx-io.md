@@ -384,7 +384,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.04.07 — View-properties part
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T21.04.01, T07.08.02
 - Spec: FR-PPTX-137, SR-DOM-090..095
