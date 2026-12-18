@@ -45,7 +45,7 @@ internal static class DocumentOrderExtractor
                 continue;
             }
 
-            slides.Add(ExtractSlide(slide, item.Index, sources));
+            slides.Add(ExtractSlide(slide, item.Index, options, sources));
         }
 
         return slides;
@@ -54,35 +54,42 @@ internal static class DocumentOrderExtractor
     /// <summary>Extracts the <see cref="SlideText"/> of one slide.</summary>
     /// <param name="slide">The slide.</param>
     /// <param name="index">The zero-based position of the slide in its presentation.</param>
-    /// <param name="sources">Where the text bodies of the shapes are read.</param>
+    /// <param name="options">The options; they choose which auxiliary texts are extracted.</param>
+    /// <param name="sources">Where the text bodies of the shapes, the notes slide and the layout are read.</param>
     /// <returns>The record.</returns>
-    internal static SlideText ExtractSlide(Slide slide, int index, TraversalSources sources)
+    internal static SlideText ExtractSlide(Slide slide, int index, TextExtractionOptions options, TraversalSources sources)
     {
         string text = ExtractShapeText(slide, sources);
-        string empty = string.Empty;
+        AuxiliaryText auxiliary = AuxiliaryTextExtractor.Extract(slide, options, sources);
         return new SlideText(
             index,
             slide.Number,
             slide.Id,
             slide.Hidden,
             text,
-            empty,
-            empty,
-            empty,
-            empty,
-            SlideText.ComputeContentHash(text, empty, empty, empty, empty));
+            auxiliary.MasterText,
+            auxiliary.LayoutText,
+            auxiliary.NotesText,
+            auxiliary.CommentsText,
+            SlideText.ComputeContentHash(text, auxiliary.MasterText, auxiliary.LayoutText, auxiliary.NotesText, auxiliary.CommentsText));
     }
 
     /// <summary>Gets the document-order text of the shapes of a page: rules 1, 2 and 5 of spec 34 section 6.5.</summary>
     /// <param name="page">The page.</param>
     /// <param name="sources">Where the text bodies of the shapes are read.</param>
+    /// <param name="include">Chooses the shapes whose text is taken, or <see langword="null"/> for every shape; a shape that is not chosen is still walked, so its children are visited.</param>
     /// <returns>The text, without a trailing LF; empty when no shape has text.</returns>
-    internal static string ExtractShapeText(SlideBase page, TraversalSources sources)
+    internal static string ExtractShapeText(SlideBase page, TraversalSources sources, Func<Shape, bool>? include = null)
     {
         var builder = new StringBuilder();
         bool first = true;
         foreach (ShapeItem item in PresentationTraversal.Shapes(page))
         {
+            if (include is not null && !include(item.Shape))
+            {
+                continue;
+            }
+
             if (sources.ParagraphsOf(item.Shape) is not { } paragraphs)
             {
                 continue;

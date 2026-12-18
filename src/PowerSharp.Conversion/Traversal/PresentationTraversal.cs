@@ -446,8 +446,16 @@ public static partial class PresentationTraversal
 /// </summary>
 /// <param name="NotesOf">Gets the notes slide of a slide, or <see langword="null"/> when the slide has none.</param>
 /// <param name="ParagraphsOf">Gets the paragraphs of the text body of a shape, or <see langword="null"/> when the shape has no text body.</param>
+/// <remarks>
+/// <see cref="LayoutOf"/> is a third seam that only the text extraction reads (T34.07.03): the layout a slide is bound to
+/// (<c>Slide.Layout</c>, T07.09.01, does not exist yet). It is an initializer so that the constructor of the first two seams stays
+/// as it was; <c>Default</c> reports no layout until that task lands and changes exactly one lambda.
+/// </remarks>
 internal sealed record TraversalSources(Func<Slide, NotesSlide?> NotesOf, Func<Shape, IReadOnlyList<Paragraph>?> ParagraphsOf)
 {
+    /// <summary>Gets the layout a slide is bound to, or <see langword="null"/> when it is not bound to one. Not used by the traversals.</summary>
+    internal Func<Slide, SlideLayout?> LayoutOf { get; init; } = static _ => null;
+
     /// <summary>
     /// Gets the sources over the public model. Until <c>Slide.Notes</c> (T07.11.01) and the text body members of the shapes
     /// (E09, E13) exist they report no notes slide and no text body. Each of those tasks changes exactly one lambda here.

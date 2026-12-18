@@ -20,10 +20,11 @@ public enum TextArrangement
 /// FR-LOW-120 to FR-LOW-129).
 /// </summary>
 /// <remarks>
-/// Only <see cref="Arrangement"/> (document order) and <see cref="IncludeHidden"/> take effect today. The other members are part of
-/// the contract from the start so that callers and the scanner benchmark need not change when the tasks that implement them land:
-/// notes, comments, master and layout text (T34.07.03), tables, SmartArt, chart text and alternative text (T34.07.04), NFC
-/// normalization (T34.07.05) and the fast path (T34.07.06).
+/// <see cref="Arrangement"/> (document order), <see cref="IncludeHidden"/> and the four auxiliary texts (<see cref="IncludeNotes"/>,
+/// <see cref="IncludeComments"/>, <see cref="IncludeMasterText"/> and <see cref="IncludeLayoutText"/>, T34.07.03) take effect today. The
+/// other members are part of the contract from the start so that callers and the scanner benchmark need not change when the tasks
+/// that implement them land: tables, SmartArt, chart text and alternative text (T34.07.04), NFC normalization (T34.07.05) and the
+/// fast path (T34.07.06).
 /// </remarks>
 /// <param name="Arrangement">The order of the text of a slide's shapes. The default is <see cref="TextArrangement.DocumentOrder"/>.</param>
 /// <param name="IncludeNotes">Extract the notes text of each slide. The default is <see langword="true"/>.</param>

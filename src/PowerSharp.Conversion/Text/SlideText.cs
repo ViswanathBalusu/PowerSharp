@@ -17,9 +17,9 @@ namespace PowerSharp.Conversion;
 /// </para>
 /// <para>
 /// <b>What is filled today.</b> <see cref="Text"/> follows the document-order rules of spec 34 section 6.5 rules 1, 2 and 5
-/// (T34.07.01). <see cref="MasterText"/>, <see cref="LayoutText"/>, <see cref="NotesText"/> and <see cref="CommentsText"/> are the
-/// empty string until T34.07.03 fills them, and tables, SmartArt, chart text and alternative text join <see cref="Text"/> with
-/// T34.07.04.
+/// (T34.07.01). <see cref="MasterText"/>, <see cref="LayoutText"/>, <see cref="NotesText"/> and <see cref="CommentsText"/> are filled
+/// by T34.07.03 (FR-LOW-124, FR-LOW-125) unless the options switch them off; tables, SmartArt, chart text and alternative text join
+/// <see cref="Text"/> with T34.07.04.
 /// </para>
 /// </remarks>
 /// <param name="Index">The zero-based position of the slide in <see cref="Presentation.Slides"/>.</param>
@@ -27,10 +27,10 @@ namespace PowerSharp.Conversion;
 /// <param name="SlideId">The ID of the slide (<see cref="Slide.Id"/>).</param>
 /// <param name="Hidden">Whether the slide is hidden (<see cref="Slide.Hidden"/>).</param>
 /// <param name="Text">The text of the slide's own shapes in document order (spec 34 section 6.5).</param>
-/// <param name="MasterText">The text of the non-placeholder shapes of the master that are drawn on the slide; empty today.</param>
-/// <param name="LayoutText">The text of the non-placeholder shapes of the layout that are drawn on the slide; empty today.</param>
-/// <param name="NotesText">The body text of the notes slide; empty today.</param>
-/// <param name="CommentsText">The comments, one line per comment; empty today.</param>
+/// <param name="MasterText">The text of the non-placeholder shapes of the master that are drawn on the slide.</param>
+/// <param name="LayoutText">The text of the non-placeholder shapes of the layout that are drawn on the slide.</param>
+/// <param name="NotesText">The body text of the notes slide.</param>
+/// <param name="CommentsText">The comments, one line per comment as <c>Author: text</c>, replies indented by two spaces.</param>
 /// <param name="ContentHash">
 /// A SHA-256 digest, as 64 lowercase hexadecimal digits, that changes whenever any text of the slide changes. Today it is the digest of
 /// the UTF-8 bytes of the five texts joined by U+001F; T34.07.07 redefines it as the digest of the slide's prompt block.

@@ -322,7 +322,7 @@ public sealed class DocumentOrderTests
     }
 
     [TestMethod]
-    public void AuxiliaryTextsAreEmptyUntilTheirTasksLand()
+    public void AuxiliaryTextsAreEmptyForASlideWithoutLayoutNotesOrComments()
     {
         Presentation presentation = TraversalDeck.NewPresentation();
         Slide slide = TraversalDeck.AddSlide(presentation);
