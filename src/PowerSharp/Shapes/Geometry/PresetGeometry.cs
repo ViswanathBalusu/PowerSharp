@@ -36,7 +36,7 @@ public sealed record PresetGeometry : ShapeGeometry
     /// <summary>Initializes preset geometry.</summary>
     /// <param name="preset">The preset shape.</param>
     /// <param name="adjustments">The declared adjust values, in file order; copied.</param>
-    /// <param name="rawToken">The <c>prst</c> token as read when it is not a known preset (<see cref="PresetShape.Unknown"/>, FR-SHP-087), else <see langword="null"/>.</param>
+    /// <param name="rawToken">The <c>prst</c> token as read when it is not a known preset (<see cref="PresetShape.Unknown"/>, FR-SHP-087); ignored (kept as <see langword="null"/>) for any other preset, whose token is its own.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="preset"/> is not a member of <see cref="PresetShape"/>.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="adjustments"/> is <see langword="null"/>.</exception>
     public PresetGeometry(PresetShape preset, IReadOnlyList<GeometryGuide> adjustments, string? rawToken = null)
@@ -50,7 +50,7 @@ public sealed record PresetGeometry : ShapeGeometry
         Preset = preset;
         _adjustments = [.. adjustments];
         Adjustments = Array.AsReadOnly(_adjustments);
-        RawToken = rawToken;
+        RawToken = preset == PresetShape.Unknown ? rawToken : null;
     }
 
     /// <summary>Gets the preset shape; <see cref="PresetShape.Unknown"/> evaluates as <c>rect</c>.</summary>
@@ -61,6 +61,12 @@ public sealed record PresetGeometry : ShapeGeometry
 
     /// <summary>Gets the <c>prst</c> token as read when it is not a known preset, else <see langword="null"/>.</summary>
     public string? RawToken { get; }
+
+    /// <summary>
+    /// Gets the <c>prst</c> token to write (FR-SHP-087): the schema token of a known preset, the raw token of an unknown one, and <c>rect</c>, which an unknown preset is evaluated as, when an unknown preset
+    /// has no token (one made through the API).
+    /// </summary>
+    internal string Token => Preset == PresetShape.Unknown ? RawToken ?? "rect" : PresetShapeTokens.ToToken(Preset);
 
     /// <summary>Creates preset geometry with the default adjust values.</summary>
     /// <param name="preset">The preset shape.</param>
