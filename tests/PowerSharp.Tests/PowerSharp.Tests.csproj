@@ -22,6 +22,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+    <!-- The operation test kit (T38.03.08): the tests of the kit run here, where the internal fixtures that build decks are visible. -->
+    <ProjectReference Include="..\PowerSharp.Agent.TestKit\PowerSharp.Agent.TestKit.csproj" />
   </ItemGroup>
 
 </Project>

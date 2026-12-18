@@ -1,0 +1,22 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    Operation test kit (T38.03.08, FR-AIX-142, TR-AIX-002): fluent helpers that let an area test project assert, in a few lines per
+    case, that an operation applies, reports each validation error (code, JSON Pointer, target, expected, found), runs the same in a
+    dry run as in the real run, and rolls back to the exact model and version. A class library for tests, never a test runner
+    (IsTestApplication=false) and never packed (folder rule: kind "test", tests/Directory.Build.props). It references MSTest because a
+    failed expectation is reported as an MSTest assertion failure, and the library through its public API only: it reads results,
+    errors and the model, and applies nothing but through OperationEngine. Namespace: PowerSharp.Agent.TestKit (docs/api/namespaces.md,
+    NS3 carve-out). The tests of the kit run in tests/PowerSharp.Tests, which has the internal fixtures that build decks (see
+    OperationTestKitTests).
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Agent.TestKit</RootNamespace>
+    <IsTestApplication>false</IsTestApplication>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+  </ItemGroup>
+
+</Project>

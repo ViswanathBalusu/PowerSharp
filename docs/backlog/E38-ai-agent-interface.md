@@ -269,13 +269,13 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.03.08 — Operation test kit
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T38.03.07
 - Spec: FR-AIX-142, TR-AIX-002
 - Files: tests/PowerSharp.Agent.TestKit/PowerSharp.Agent.TestKit.csproj, tests/PowerSharp.Agent.TestKit/OperationTestKit.cs
 - Done when: Area test projects can assert valid apply, each validation error (code, pointer, expected, found), dry-run equality and rollback with a fluent helper, and a fake module demonstrates every case.
-- Tests: tests/PowerSharp.Agent.TestKit.Tests/OperationTestKitTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/OperationKit/OperationTestKitTests.cs, with the fake module beside it, because building decks needs internal members and the testing conventions grant InternalsVisibleTo to no other assembly.
 
 #### T38.03.09 — Agent interface namespaces
 
