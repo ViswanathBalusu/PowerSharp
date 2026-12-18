@@ -164,8 +164,9 @@ internal sealed class RelationshipBlipWriteHost : IBlipWriteHost
 /// </para>
 /// <para>
 /// <b>Content and extensions.</b> The extensions are
-/// written in the order of the file: <c>a14:imgProps</c> as the raw XML that was read with the <c>r:embed</c> of <c>a14:imgLayer</c> replaced by the relationship of
-/// <see cref="ImageLayerInfo.Original"/> in the part that is written, <c>a14:useLocalDpi</c> and <c>asvg:svgBlip</c> from the model, and the others as they were read. An
+/// written in the order of the file: <c>a14:imgProps</c> as the raw XML that the <see cref="ImageLayerInfo"/> holds from the read, with the <c>r:embed</c> of <c>a14:imgLayer</c> replaced by
+/// the relationship of <see cref="ImageLayerInfo.Original"/> in the part that is written, or from the records of the layer (<see cref="ImageLayerMapping"/>) once its effects
+/// differ from the ones that were read; <c>a14:useLocalDpi</c> and <c>asvg:svgBlip</c> from the model, and the others as they were read. An
 /// extension whose member the model no longer has is left out. Members that the file did not have are added after them in the order that Office writes them: image layer,
 /// local DPI, SVG. The elements of the Office namespaces are written with the prefixes <c>a14</c> and <c>asvg</c>, declared on the element when the root does not declare them,
 /// as Office writes them; <see cref="RegisterNamespaces"/> puts them on the root.
@@ -227,6 +228,11 @@ internal static class BlipWriter
         if (blip.UseLocalDpi is not null || blip.ImageLayer is not null)
         {
             _ = namespaces.UseKnown("a14");
+        }
+
+        if (blip.ImageLayer?.Original is not null)
+        {
+            _ = namespaces.UseKnown("r");
         }
 
         if (blip.SvgImage is not null)
@@ -441,8 +447,7 @@ internal static class BlipWriter
             switch (extension.Kind)
             {
                 case BlipExtensionKind.ImageLayer when blip.ImageLayer is { } layer && !wroteLayer:
-                    StartList(writer, prefix, ref started);
-                    WriteImageLayerRaw(writer, extension.RawXml, layer, host);
+                    WriteImageLayer(writer, prefix, extension.Uri ?? GetUri(ImagePropertiesElement), layer, host, ref started);
                     wroteLayer = true;
                     break;
                 case BlipExtensionKind.UseLocalDpi when blip.UseLocalDpi is { } useLocalDpi && !wroteLocalDpi:
@@ -468,8 +473,7 @@ internal static class BlipWriter
         // What the model has and the file did not, in the order that Office writes the three extensions.
         if (!wroteLayer && blip.ImageLayer is { } newLayer)
         {
-            StartList(writer, prefix, ref started);
-            WriteNewImageLayer(writer, prefix, newLayer, host);
+            WriteImageLayer(writer, prefix, GetUri(ImagePropertiesElement), newLayer, host, ref started);
         }
 
         if (!wroteLocalDpi && blip.UseLocalDpi is { } newLocalDpi)
@@ -526,22 +530,26 @@ internal static class BlipWriter
         writer.EndElement();
     }
 
-    // An image layer that the file did not have: ImageLayerInfo holds no payload of corrections yet (T10.03.06), so only the original image is written. A layer without an
-    // original image the save writes has nothing to write.
-    private static void WriteNewImageLayer(PptxXmlWriter writer, string prefix, ImageLayerInfo layer, IBlipWriteHost host)
+    // The a14:imgProps extension of a layer (FR-FMT-054): the extension as the file wrote it while the effects are the ones that were read, with the relationship of the original
+    // image in the part that is written; otherwise the records of the layer (ImageLayerMapping), whose original image the save must write, because a layer without one has
+    // nothing to write.
+    private static void WriteImageLayer(PptxXmlWriter writer, string prefix, string uri, ImageLayerInfo layer, IBlipWriteHost host, ref bool started)
     {
+        if (layer.GetVerbatimXml() is { } verbatim)
+        {
+            StartList(writer, prefix, ref started);
+            WriteImageLayerRaw(writer, verbatim, layer, host);
+            return;
+        }
+
         if (layer.Original is not { } original || host.AddImageRelationship(original, BlipImageRole.ImageLayer) is not { } id)
         {
             return;
         }
 
-        StartExtension(writer, prefix, GetUri(ImagePropertiesElement));
-        XmlWriter xml = writer.Writer;
-        xml.WriteStartElement("a14", "imgProps", A14);
-        xml.WriteStartElement("a14", "imgLayer", A14);
-        xml.WriteAttributeString("r", "embed", R, id);
-        xml.WriteEndElement();
-        xml.WriteEndElement();
+        StartList(writer, prefix, ref started);
+        StartExtension(writer, prefix, uri);
+        ImageLayerMapping.Write(writer, layer, id);
         writer.EndElement();
     }
 

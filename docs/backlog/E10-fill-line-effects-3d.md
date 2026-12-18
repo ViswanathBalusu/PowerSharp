@@ -262,7 +262,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.03.06 — Office image layer preservation
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T10.03.05
 - Spec: FR-FMT-054

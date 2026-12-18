@@ -88,8 +88,8 @@ internal enum BlipExtensionKind
     UseLocalDpi,
 
     /// <summary>
-    /// <c>a14:imgProps</c>, whose original image is mapped to <see cref="Blip.ImageLayer"/>. <see cref="ImageLayerInfo"/> holds no verbatim payload yet (T10.03.06), so
-    /// the writer writes <see cref="BlipExtension.RawXml"/>, remapping the relationship of <c>a14:imgLayer@r:embed</c>.
+    /// <c>a14:imgProps</c>, mapped to <see cref="Blip.ImageLayer"/> by <see cref="ImageLayerMapping"/>: the original image and the picture corrections and artistic effects. The layer holds the
+    /// extension verbatim, which the writer gives back with the relationship of <c>a14:imgLayer@r:embed</c> remapped while the effects are the ones that were read.
     /// </summary>
     ImageLayer,
 
@@ -177,7 +177,7 @@ internal sealed class BlipReadDetails
 /// <para>
 /// <b>Extensions.</b> Each <c>ext</c> of <c>a:extLst</c> is read as the raw XML of the file, so that the processed view never moves into the Office namespaces, and is
 /// identified by its URI through the extension table of chapter 21 (<see cref="PptxExtensions.Default"/>, ignoring case and braces): <c>asvg:svgBlip@r:embed</c> maps to
-/// <see cref="Blip.SvgImage"/>, <c>a14:imgProps</c> to <see cref="Blip.ImageLayer"/> with the original image of <c>a14:imgLayer@r:embed</c>, and <c>a14:useLocalDpi@val</c>
+/// <see cref="Blip.SvgImage"/>, <c>a14:imgProps</c> to <see cref="Blip.ImageLayer"/> through <see cref="ImageLayerMapping"/> (the original image of <c>a14:imgLayer@r:embed</c>, the corrections and artistic effects, and the extension verbatim), and <c>a14:useLocalDpi@val</c>
 /// (<c>xsd:boolean</c>, absent true) to <see cref="Blip.UseLocalDpi"/> (SR-FMT-033). The first extension of each kind is mapped; an extension whose content cannot be
 /// mapped (its relationship leads nowhere, with PS1003, or its value is not a boolean), a repeated one and every other extension is preserved. More than
 /// <c>MaxExtensionsPerList</c> extensions are dropped, and so is a child of the list that is not an <c>a:ext</c>.
@@ -567,15 +567,9 @@ internal static class BlipReader
 
                 break;
             case ImagePropertiesElement when content.ImageLayer is null:
-                if (FindElement(xml, A14, "imgProps") is not null)
+                if (ImageLayerMapping.Read(reader, values, xml, embed => ResolveImage(reader, host, embed)) is { } layer)
                 {
-                    ImageReference? original = null;
-                    if (FindElement(xml, A14, "imgLayer") is { } layer)
-                    {
-                        original = ResolveImage(reader, host, layer.Embed);
-                    }
-
-                    content.ImageLayer = new ImageLayerInfo(original);
+                    content.ImageLayer = layer;
                     return BlipExtensionKind.ImageLayer;
                 }
 

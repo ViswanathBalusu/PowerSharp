@@ -902,7 +902,7 @@ public sealed class FillReaderTests
     {
         const string Layer = "<a14:imgProps><a14:imgLayer r:embed=\"rId3\"><a14:imgEffect><a14:saturation sat=\"200000\"/></a14:imgEffect></a14:imgLayer></a14:imgProps>";
         PictureFill fill = ReadFill<PictureFill>(Blip(content: "<a:extLst>" + Extension(ImagePropertiesUri, Layer) + "</a:extLst>"), out FillReadDetails details, out _);
-        Assert.AreEqual(new ImageLayerInfo(s_hdPhoto), fill.Blip.ImageLayer);
+        Assert.AreEqual(new ImageLayerInfo(s_hdPhoto, [new SaturationCorrection(new Ratio(200_000))]), fill.Blip.ImageLayer);
         BlipExtension extension = details.Blip!.Extensions[0];
         Assert.AreEqual(BlipExtensionKind.ImageLayer, extension.Kind);
         StringAssert.Contains(extension.RawXml, "saturation");

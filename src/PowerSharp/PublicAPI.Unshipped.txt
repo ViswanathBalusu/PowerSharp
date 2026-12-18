@@ -9934,3 +9934,142 @@ static PowerSharp.Pictures.AddImageOptions.operator !=(PowerSharp.Pictures.AddIm
 static PowerSharp.Pictures.AddImageOptions.operator ==(PowerSharp.Pictures.AddImageOptions? left, PowerSharp.Pictures.AddImageOptions? right) -> bool
 static PowerSharp.Pictures.ImageUsage.operator !=(PowerSharp.Pictures.ImageUsage? left, PowerSharp.Pictures.ImageUsage? right) -> bool
 static PowerSharp.Pictures.ImageUsage.operator ==(PowerSharp.Pictures.ImageUsage? left, PowerSharp.Pictures.ImageUsage? right) -> bool
+PowerSharp.Formatting.ArtisticEffect
+PowerSharp.Formatting.ArtisticEffect.ArtisticEffect(PowerSharp.Formatting.ArtisticEffectKind kind, PowerSharp.Primitives.Ratio? transparency = null, int? level = null) -> void
+PowerSharp.Formatting.ArtisticEffect.Deconstruct(out PowerSharp.Formatting.ArtisticEffectKind kind, out PowerSharp.Primitives.Ratio? transparency, out int level) -> void
+PowerSharp.Formatting.ArtisticEffect.DefaultLevel.get -> int
+PowerSharp.Formatting.ArtisticEffect.Equals(PowerSharp.Formatting.ArtisticEffect? other) -> bool
+PowerSharp.Formatting.ArtisticEffect.Kind.get -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffect.Kind.init -> void
+PowerSharp.Formatting.ArtisticEffect.Level.get -> int
+PowerSharp.Formatting.ArtisticEffect.Level.init -> void
+PowerSharp.Formatting.ArtisticEffect.MaxLevel.get -> int
+PowerSharp.Formatting.ArtisticEffect.ParameterName.get -> string!
+PowerSharp.Formatting.ArtisticEffect.Transparency.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.Formatting.ArtisticEffect.Transparency.init -> void
+PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.Blur = 0 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.Cement = 1 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.ChalkSketch = 2 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.CrisscrossEtching = 3 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.Cutout = 4 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.FilmGrain = 5 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.Glass = 6 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.GlowDiffused = 7 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.GlowEdges = 8 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.LightScreen = 9 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.LineDrawing = 10 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.Marker = 11 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.MosaicBubbles = 12 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.PaintBrush = 14 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.PaintStrokes = 13 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.PastelsSmooth = 15 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.PencilGrayscale = 16 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.PencilSketch = 17 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.Photocopy = 18 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.PlasticWrap = 19 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.Texturizer = 20 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.ArtisticEffectKind.WatercolorSponge = 21 -> PowerSharp.Formatting.ArtisticEffectKind
+PowerSharp.Formatting.BackgroundRemoval
+PowerSharp.Formatting.BackgroundRemoval.BackgroundMarks.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.BackgroundRemovalMark!>!
+PowerSharp.Formatting.BackgroundRemoval.BackgroundMarks.init -> void
+PowerSharp.Formatting.BackgroundRemoval.BackgroundRemoval(PowerSharp.Primitives.Ratio top, PowerSharp.Primitives.Ratio bottom, PowerSharp.Primitives.Ratio left, PowerSharp.Primitives.Ratio right, System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.BackgroundRemovalMark!>? foregroundMarks = null, System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.BackgroundRemovalMark!>? backgroundMarks = null) -> void
+PowerSharp.Formatting.BackgroundRemoval.Bottom.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.BackgroundRemoval.Bottom.init -> void
+PowerSharp.Formatting.BackgroundRemoval.Equals(PowerSharp.Formatting.BackgroundRemoval? other) -> bool
+PowerSharp.Formatting.BackgroundRemoval.ForegroundMarks.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.BackgroundRemovalMark!>!
+PowerSharp.Formatting.BackgroundRemoval.ForegroundMarks.init -> void
+PowerSharp.Formatting.BackgroundRemoval.Left.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.BackgroundRemoval.Left.init -> void
+PowerSharp.Formatting.BackgroundRemoval.Right.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.BackgroundRemoval.Right.init -> void
+PowerSharp.Formatting.BackgroundRemoval.Top.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.BackgroundRemoval.Top.init -> void
+PowerSharp.Formatting.BackgroundRemovalMark
+PowerSharp.Formatting.BackgroundRemovalMark.<Clone>$() -> PowerSharp.Formatting.BackgroundRemovalMark!
+PowerSharp.Formatting.BackgroundRemovalMark.BackgroundRemovalMark(PowerSharp.Primitives.Ratio X1, PowerSharp.Primitives.Ratio Y1, PowerSharp.Primitives.Ratio X2, PowerSharp.Primitives.Ratio Y2) -> void
+PowerSharp.Formatting.BackgroundRemovalMark.Deconstruct(out PowerSharp.Primitives.Ratio X1, out PowerSharp.Primitives.Ratio Y1, out PowerSharp.Primitives.Ratio X2, out PowerSharp.Primitives.Ratio Y2) -> void
+PowerSharp.Formatting.BackgroundRemovalMark.Equals(PowerSharp.Formatting.BackgroundRemovalMark? other) -> bool
+PowerSharp.Formatting.BackgroundRemovalMark.X1.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.BackgroundRemovalMark.X1.init -> void
+PowerSharp.Formatting.BackgroundRemovalMark.X2.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.BackgroundRemovalMark.X2.init -> void
+PowerSharp.Formatting.BackgroundRemovalMark.Y1.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.BackgroundRemovalMark.Y1.init -> void
+PowerSharp.Formatting.BackgroundRemovalMark.Y2.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.BackgroundRemovalMark.Y2.init -> void
+PowerSharp.Formatting.BrightnessContrastCorrection
+PowerSharp.Formatting.BrightnessContrastCorrection.Brightness.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.BrightnessContrastCorrection.Brightness.init -> void
+PowerSharp.Formatting.BrightnessContrastCorrection.BrightnessContrastCorrection(PowerSharp.Primitives.Ratio Brightness = default(PowerSharp.Primitives.Ratio), PowerSharp.Primitives.Ratio Contrast = default(PowerSharp.Primitives.Ratio)) -> void
+PowerSharp.Formatting.BrightnessContrastCorrection.Contrast.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.BrightnessContrastCorrection.Contrast.init -> void
+PowerSharp.Formatting.BrightnessContrastCorrection.Deconstruct(out PowerSharp.Primitives.Ratio Brightness, out PowerSharp.Primitives.Ratio Contrast) -> void
+PowerSharp.Formatting.BrightnessContrastCorrection.Equals(PowerSharp.Formatting.BrightnessContrastCorrection? other) -> bool
+PowerSharp.Formatting.ColorTemperatureCorrection
+PowerSharp.Formatting.ColorTemperatureCorrection.ColorTemperatureCorrection(int Kelvin) -> void
+PowerSharp.Formatting.ColorTemperatureCorrection.Deconstruct(out int Kelvin) -> void
+PowerSharp.Formatting.ColorTemperatureCorrection.Equals(PowerSharp.Formatting.ColorTemperatureCorrection? other) -> bool
+PowerSharp.Formatting.ColorTemperatureCorrection.Kelvin.get -> int
+PowerSharp.Formatting.ColorTemperatureCorrection.Kelvin.init -> void
+PowerSharp.Formatting.ImageLayerEffect.Visible.get -> bool
+PowerSharp.Formatting.ImageLayerEffect.Visible.init -> void
+PowerSharp.Formatting.SaturationCorrection
+PowerSharp.Formatting.SaturationCorrection.Deconstruct(out PowerSharp.Primitives.Ratio Saturation) -> void
+PowerSharp.Formatting.SaturationCorrection.Equals(PowerSharp.Formatting.SaturationCorrection? other) -> bool
+PowerSharp.Formatting.SaturationCorrection.Saturation.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.SaturationCorrection.Saturation.init -> void
+PowerSharp.Formatting.SaturationCorrection.SaturationCorrection(PowerSharp.Primitives.Ratio Saturation) -> void
+PowerSharp.Formatting.SharpenSoftenCorrection
+PowerSharp.Formatting.SharpenSoftenCorrection.Amount.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.SharpenSoftenCorrection.Amount.init -> void
+PowerSharp.Formatting.SharpenSoftenCorrection.Deconstruct(out PowerSharp.Primitives.Ratio Amount) -> void
+PowerSharp.Formatting.SharpenSoftenCorrection.Equals(PowerSharp.Formatting.SharpenSoftenCorrection? other) -> bool
+PowerSharp.Formatting.SharpenSoftenCorrection.SharpenSoftenCorrection(PowerSharp.Primitives.Ratio Amount = default(PowerSharp.Primitives.Ratio)) -> void
+override PowerSharp.Formatting.ArtisticEffect.<Clone>$() -> PowerSharp.Formatting.ArtisticEffect!
+override PowerSharp.Formatting.ArtisticEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.ArtisticEffect.GetHashCode() -> int
+override PowerSharp.Formatting.ArtisticEffect.ToString() -> string!
+override PowerSharp.Formatting.BackgroundRemoval.<Clone>$() -> PowerSharp.Formatting.BackgroundRemoval!
+override PowerSharp.Formatting.BackgroundRemoval.Equals(object? obj) -> bool
+override PowerSharp.Formatting.BackgroundRemoval.GetHashCode() -> int
+override PowerSharp.Formatting.BackgroundRemoval.ToString() -> string!
+override PowerSharp.Formatting.BackgroundRemovalMark.Equals(object? obj) -> bool
+override PowerSharp.Formatting.BackgroundRemovalMark.GetHashCode() -> int
+override PowerSharp.Formatting.BackgroundRemovalMark.ToString() -> string!
+override PowerSharp.Formatting.BrightnessContrastCorrection.<Clone>$() -> PowerSharp.Formatting.BrightnessContrastCorrection!
+override PowerSharp.Formatting.BrightnessContrastCorrection.Equals(object? obj) -> bool
+override PowerSharp.Formatting.BrightnessContrastCorrection.GetHashCode() -> int
+override PowerSharp.Formatting.BrightnessContrastCorrection.ToString() -> string!
+override PowerSharp.Formatting.ColorTemperatureCorrection.<Clone>$() -> PowerSharp.Formatting.ColorTemperatureCorrection!
+override PowerSharp.Formatting.ColorTemperatureCorrection.Equals(object? obj) -> bool
+override PowerSharp.Formatting.ColorTemperatureCorrection.GetHashCode() -> int
+override PowerSharp.Formatting.ColorTemperatureCorrection.ToString() -> string!
+override PowerSharp.Formatting.SaturationCorrection.<Clone>$() -> PowerSharp.Formatting.SaturationCorrection!
+override PowerSharp.Formatting.SaturationCorrection.Equals(object? obj) -> bool
+override PowerSharp.Formatting.SaturationCorrection.GetHashCode() -> int
+override PowerSharp.Formatting.SaturationCorrection.ToString() -> string!
+override PowerSharp.Formatting.SharpenSoftenCorrection.<Clone>$() -> PowerSharp.Formatting.SharpenSoftenCorrection!
+override PowerSharp.Formatting.SharpenSoftenCorrection.Equals(object? obj) -> bool
+override PowerSharp.Formatting.SharpenSoftenCorrection.GetHashCode() -> int
+override PowerSharp.Formatting.SharpenSoftenCorrection.ToString() -> string!
+override sealed PowerSharp.Formatting.ArtisticEffect.Equals(PowerSharp.Formatting.ImageLayerEffect? other) -> bool
+override sealed PowerSharp.Formatting.BackgroundRemoval.Equals(PowerSharp.Formatting.ImageLayerEffect? other) -> bool
+override sealed PowerSharp.Formatting.BrightnessContrastCorrection.Equals(PowerSharp.Formatting.ImageLayerEffect? other) -> bool
+override sealed PowerSharp.Formatting.ColorTemperatureCorrection.Equals(PowerSharp.Formatting.ImageLayerEffect? other) -> bool
+override sealed PowerSharp.Formatting.SaturationCorrection.Equals(PowerSharp.Formatting.ImageLayerEffect? other) -> bool
+override sealed PowerSharp.Formatting.SharpenSoftenCorrection.Equals(PowerSharp.Formatting.ImageLayerEffect? other) -> bool
+static PowerSharp.Formatting.ArtisticEffect.operator !=(PowerSharp.Formatting.ArtisticEffect? left, PowerSharp.Formatting.ArtisticEffect? right) -> bool
+static PowerSharp.Formatting.ArtisticEffect.operator ==(PowerSharp.Formatting.ArtisticEffect? left, PowerSharp.Formatting.ArtisticEffect? right) -> bool
+static PowerSharp.Formatting.BackgroundRemoval.operator !=(PowerSharp.Formatting.BackgroundRemoval? left, PowerSharp.Formatting.BackgroundRemoval? right) -> bool
+static PowerSharp.Formatting.BackgroundRemoval.operator ==(PowerSharp.Formatting.BackgroundRemoval? left, PowerSharp.Formatting.BackgroundRemoval? right) -> bool
+static PowerSharp.Formatting.BackgroundRemovalMark.operator !=(PowerSharp.Formatting.BackgroundRemovalMark? left, PowerSharp.Formatting.BackgroundRemovalMark? right) -> bool
+static PowerSharp.Formatting.BackgroundRemovalMark.operator ==(PowerSharp.Formatting.BackgroundRemovalMark? left, PowerSharp.Formatting.BackgroundRemovalMark? right) -> bool
+static PowerSharp.Formatting.BrightnessContrastCorrection.operator !=(PowerSharp.Formatting.BrightnessContrastCorrection? left, PowerSharp.Formatting.BrightnessContrastCorrection? right) -> bool
+static PowerSharp.Formatting.BrightnessContrastCorrection.operator ==(PowerSharp.Formatting.BrightnessContrastCorrection? left, PowerSharp.Formatting.BrightnessContrastCorrection? right) -> bool
+static PowerSharp.Formatting.ColorTemperatureCorrection.operator !=(PowerSharp.Formatting.ColorTemperatureCorrection? left, PowerSharp.Formatting.ColorTemperatureCorrection? right) -> bool
+static PowerSharp.Formatting.ColorTemperatureCorrection.operator ==(PowerSharp.Formatting.ColorTemperatureCorrection? left, PowerSharp.Formatting.ColorTemperatureCorrection? right) -> bool
+static PowerSharp.Formatting.SaturationCorrection.operator !=(PowerSharp.Formatting.SaturationCorrection? left, PowerSharp.Formatting.SaturationCorrection? right) -> bool
+static PowerSharp.Formatting.SaturationCorrection.operator ==(PowerSharp.Formatting.SaturationCorrection? left, PowerSharp.Formatting.SaturationCorrection? right) -> bool
+static PowerSharp.Formatting.SharpenSoftenCorrection.operator !=(PowerSharp.Formatting.SharpenSoftenCorrection? left, PowerSharp.Formatting.SharpenSoftenCorrection? right) -> bool
+static PowerSharp.Formatting.SharpenSoftenCorrection.operator ==(PowerSharp.Formatting.SharpenSoftenCorrection? left, PowerSharp.Formatting.SharpenSoftenCorrection? right) -> bool
