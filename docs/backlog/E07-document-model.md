@@ -1161,7 +1161,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.17.05 — Tags parts and customer data lists
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T07.05.07
 - Spec: SR-DOM-010, SR-DOM-071, SR-DOM-072
