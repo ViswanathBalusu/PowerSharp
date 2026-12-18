@@ -7659,3 +7659,58 @@ PowerSharp.AgentInterface.History.PresentationHistory.CanUndo.get -> bool
 PowerSharp.AgentInterface.History.PresentationHistory.Redo() -> PowerSharp.AgentInterface.ChangeSet?
 PowerSharp.AgentInterface.History.PresentationHistory.Undo() -> PowerSharp.AgentInterface.ChangeSet?
 PowerSharp.AgentInterface.History.PresentationHistory.UndoneChangeSets.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ChangeSet!>!
+PowerSharp.Themes.FontScheme
+PowerSharp.Themes.FontScheme.Clone() -> PowerSharp.Themes.FontScheme!
+PowerSharp.Themes.FontScheme.FontScheme() -> void
+PowerSharp.Themes.FontScheme.Major.get -> PowerSharp.Themes.ThemeFontCollection!
+PowerSharp.Themes.FontScheme.Minor.get -> PowerSharp.Themes.ThemeFontCollection!
+PowerSharp.Themes.FontScheme.Name.get -> string!
+PowerSharp.Themes.FontScheme.Name.set -> void
+PowerSharp.Themes.ScriptFont
+PowerSharp.Themes.ScriptFont.Deconstruct(out string! Script, out string! Typeface) -> void
+PowerSharp.Themes.ScriptFont.Equals(PowerSharp.Themes.ScriptFont other) -> bool
+PowerSharp.Themes.ScriptFont.HasValidCode.get -> bool
+PowerSharp.Themes.ScriptFont.Script.get -> string!
+PowerSharp.Themes.ScriptFont.Script.init -> void
+PowerSharp.Themes.ScriptFont.ScriptFont() -> void
+PowerSharp.Themes.ScriptFont.ScriptFont(string! Script, string! Typeface) -> void
+PowerSharp.Themes.ScriptFont.Typeface.get -> string!
+PowerSharp.Themes.ScriptFont.Typeface.init -> void
+PowerSharp.Themes.Theme.Fonts.get -> PowerSharp.Themes.FontScheme!
+PowerSharp.Themes.ThemeFont
+PowerSharp.Themes.ThemeFont.Charset.get -> byte?
+PowerSharp.Themes.ThemeFont.Charset.init -> void
+PowerSharp.Themes.ThemeFont.Deconstruct(out string! Typeface, out string? Panose, out byte? PitchFamily, out byte? Charset) -> void
+PowerSharp.Themes.ThemeFont.Equals(PowerSharp.Themes.ThemeFont other) -> bool
+PowerSharp.Themes.ThemeFont.IsEmpty.get -> bool
+PowerSharp.Themes.ThemeFont.Panose.get -> string?
+PowerSharp.Themes.ThemeFont.Panose.init -> void
+PowerSharp.Themes.ThemeFont.PitchFamily.get -> byte?
+PowerSharp.Themes.ThemeFont.PitchFamily.init -> void
+PowerSharp.Themes.ThemeFont.ThemeFont() -> void
+PowerSharp.Themes.ThemeFont.ThemeFont(string! Typeface, string? Panose = null, byte? PitchFamily = null, byte? Charset = null) -> void
+PowerSharp.Themes.ThemeFont.Typeface.get -> string!
+PowerSharp.Themes.ThemeFont.Typeface.init -> void
+PowerSharp.Themes.ThemeFontCollection
+PowerSharp.Themes.ThemeFontCollection.ComplexScript.get -> PowerSharp.Themes.ThemeFont
+PowerSharp.Themes.ThemeFontCollection.ComplexScript.set -> void
+PowerSharp.Themes.ThemeFontCollection.EastAsian.get -> PowerSharp.Themes.ThemeFont
+PowerSharp.Themes.ThemeFontCollection.EastAsian.set -> void
+PowerSharp.Themes.ThemeFontCollection.GetScriptFont(string! script) -> string?
+PowerSharp.Themes.ThemeFontCollection.Latin.get -> PowerSharp.Themes.ThemeFont
+PowerSharp.Themes.ThemeFontCollection.Latin.set -> void
+PowerSharp.Themes.ThemeFontCollection.RemoveScriptFont(string! script) -> bool
+PowerSharp.Themes.ThemeFontCollection.Scripts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Themes.ScriptFont>!
+PowerSharp.Themes.ThemeFontCollection.SetScriptFont(string! script, string! typeface) -> void
+override PowerSharp.Themes.ScriptFont.GetHashCode() -> int
+override PowerSharp.Themes.ThemeFont.GetHashCode() -> int
+static PowerSharp.Themes.ScriptFont.IsValidCode(string? script) -> bool
+static PowerSharp.Themes.ScriptFont.operator !=(PowerSharp.Themes.ScriptFont left, PowerSharp.Themes.ScriptFont right) -> bool
+static PowerSharp.Themes.ScriptFont.operator ==(PowerSharp.Themes.ScriptFont left, PowerSharp.Themes.ScriptFont right) -> bool
+static PowerSharp.Themes.ThemeFont.Empty.get -> PowerSharp.Themes.ThemeFont
+static PowerSharp.Themes.ThemeFont.operator !=(PowerSharp.Themes.ThemeFont left, PowerSharp.Themes.ThemeFont right) -> bool
+static PowerSharp.Themes.ThemeFont.operator ==(PowerSharp.Themes.ThemeFont left, PowerSharp.Themes.ThemeFont right) -> bool
+~override PowerSharp.Themes.ScriptFont.Equals(object obj) -> bool
+~override PowerSharp.Themes.ScriptFont.ToString() -> string
+~override PowerSharp.Themes.ThemeFont.Equals(object obj) -> bool
+~override PowerSharp.Themes.ThemeFont.ToString() -> string
