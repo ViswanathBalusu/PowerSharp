@@ -522,6 +522,6 @@ Rendering does not change a deck, so this chapter adds no operations, `DeckView`
 5. JPEG subsampling rule (4:4:4 at quality 90 and above). Owner decides. Tracked as D-060.
 6. Default PNG compression level for servers (`Optimal` versus `Fastest`). Owner decides with benchmark data. Tracked as D-061.
 7. Raster-island default DPI (300) and pixel cap. Lead decides with E27.
-8. Three-box blur approximation above σ = 8 pixels and its parity impact. E25 and E26 decide together.
+8. Three-box blur approximation above σ = 8 pixels and its parity impact. E25 and E26 decide together Measured by T25.05.06 on an edge-heavy scene: the largest difference from the exact kernel is 5/255, within the 16/255 rule, but only 95.0% (σ just above 8) to 99.8% (σ = 8.3) of pixels are within 2/255, short of the 99.9% of [03 §7](03-display-list.md). Either raise the switch point (`GaussianBlur.BoxApproximationThreshold`) or relax the 2/255 share for the box path.
 9. Luminosity soft masks with BT.709 coefficients versus the PDF blending-space luminosity. E25 and E27 decide.
 10. Lossless WebP by default. Owner decides. Tracked as D-062.

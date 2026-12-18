@@ -1,9 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Rendering.Raster.Clipping;
 using PowerSharp.Rendering.Raster.Compositing;
+using PowerSharp.Rendering.Raster.Effects;
 using PowerSharp.Rendering.Raster.Execution;
 using PowerSharp.Rendering.Raster.Surfaces;
 
@@ -24,7 +26,8 @@ internal readonly record struct LayerContent(Surface Surface, LayerRect Bounds);
 /// <b>Order.</b> <see cref="Composite"/> first gives a non-isolated layer its group colour back (<see cref="GroupCompositor.RemoveBackdrop"/>,
 /// T25.05.02), so that what follows sees the group result alone, and then runs <see cref="ApplyEffects"/> (T25.05.06 to T25.05.08),
 /// <see cref="ApplySoftMask"/> (<see cref="SoftMaskRenderer"/>, T25.05.05), the opacity, and the composite of the blend mode, as spec 25
-/// section 6.6 orders them. The effects hook returns the content it was given until those tasks fill it in.
+/// section 6.6 orders them. The effects hook applies blurs (T25.05.06); a blur that grows the bounds gives a surface of its own, which
+/// <see cref="Composite"/> returns to the pool after the composite.
 /// </para>
 /// <para>
 /// <b>Opacity.</b> The opacity is the 8-bit factor round(opacity × 255) (<see cref="LayerStack.OpacityFactor"/>), applied to the four
@@ -88,32 +91,87 @@ internal static class LayerCompositor
             GroupCompositor.RemoveBackdrop(context, surface, parent, allocation.Bounds);
         }
 
-        content = ApplyEffects(context, in layer, content);
-        content = ApplySoftMask(context, executor, in layer, content);
-        if (GroupCompositor.HasBlendFunction(layer.Blend))
+        content = ApplyEffects(context, in layer, content, Visible(parent, in clip));
+        try
         {
-            GroupCompositor.Blend(context, layers, content, parent, opacity, in clip, layer.Blend);
+            content = ApplySoftMask(context, executor, in layer, content);
+            if (GroupCompositor.HasBlendFunction(layer.Blend))
+            {
+                GroupCompositor.Blend(context, layers, content, parent, opacity, in clip, layer.Blend);
+            }
+            else
+            {
+                SourceOver(context, content, parent, opacity, in clip);
+            }
         }
-        else
+        finally
         {
-            SourceOver(context, content, parent, opacity, in clip);
+            // An effect that grows the content renders it into a surface of its own; the layer's surface is returned by its allocation.
+            if (!ReferenceEquals(content.Surface, surface))
+            {
+                content.Surface.Dispose();
+            }
         }
     }
 
     /// <summary>
     /// The first step of <c>PopLayer</c>: the effects of the layer (blur, soft edge, glow, shadows, reflection and fill overlay,
-    /// FR-RAS-220 to FR-RAS-240) are applied to its content, into a surface whose bounds include their extents. Returns the content as it
-    /// is until T25.05.06 to T25.05.08.
+    /// FR-RAS-220 to FR-RAS-240) are applied to its content, into a surface whose bounds include their extents. Blur effects are applied
+    /// in the order of the stack (<see cref="GaussianBlur.Apply"/>, T25.05.06); the other effects and the composition order of spec 03
+    /// section 4.5 follow with T25.05.07 and T25.05.08.
     /// </summary>
     /// <param name="context">The context of the render.</param>
     /// <param name="layer">The parameters of the layer.</param>
     /// <param name="content">The content of the layer.</param>
-    /// <returns>The content after the effects.</returns>
-    internal static LayerContent ApplyEffects(RenderContext context, in LayerParams layer, LayerContent content)
+    /// <param name="visible">The rectangle of the parent that the composite can reach; an effect that grows the content is cut down to it.</param>
+    /// <returns>
+    /// The content after the effects: the given surface, or a surface rented from the pool when an effect grew the bounds, which the
+    /// caller disposes.
+    /// </returns>
+    /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
+    internal static LayerContent ApplyEffects(RenderContext context, in LayerParams layer, LayerContent content, LayerRect visible)
     {
         ArgumentNullException.ThrowIfNull(context);
-        _ = layer;
-        return content;
+        if (layer.Effects is not { IsEmpty: false } effects)
+        {
+            return content;
+        }
+
+        LayerContent current = content;
+        try
+        {
+            foreach (Effect effect in effects.AsSpan())
+            {
+                if (effect is BlurEffect blur)
+                {
+                    LayerContent next = GaussianBlur.Apply(context, blur, current, visible);
+                    if (!ReferenceEquals(next.Surface, current.Surface) && !ReferenceEquals(current.Surface, content.Surface))
+                    {
+                        current.Surface.Dispose();
+                    }
+
+                    current = next;
+                }
+            }
+        }
+        catch
+        {
+            if (!ReferenceEquals(current.Surface, content.Surface))
+            {
+                current.Surface.Dispose();
+            }
+
+            throw;
+        }
+
+        return current;
+    }
+
+    // The rectangle of the parent that a composite can change: the parent surface within the box of the clip.
+    private static LayerRect Visible(Surface parent, in ClipView clip)
+    {
+        RectClip box = new RectClip(0, 0, parent.Width, parent.Height).Intersect(clip.Box);
+        return box.IsEmpty ? default : new LayerRect(box.Left, box.Top, box.Right, box.Bottom);
     }
 
     /// <summary>

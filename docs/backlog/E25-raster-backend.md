@@ -431,7 +431,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.05.06 — Gaussian blur, box approximation and radius limits
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T25.08.04, T25.03.02
 - Spec: FR-RAS-231, FR-RAS-238, FR-RAS-239, RR-RAS-010
