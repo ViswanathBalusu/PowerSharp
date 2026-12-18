@@ -752,7 +752,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.13.04 — Math layout cache
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T19.13.02
 - Spec: FR-MTH-193

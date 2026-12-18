@@ -149,7 +149,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.02.03 — Relationship IDs and relationship parts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.02.02
 - Spec: FR-PPTX-064, FR-PPTX-070, FR-PPTX-071, SR-PPTX-003, SR-PPTX-005
@@ -169,7 +169,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.02.05 — ZIP entry order and timestamps
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.02.02, S06.01
 - Spec: FR-PPTX-066
@@ -468,7 +468,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.06.02 — Conformance detection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T21.06.01
 - Spec: FR-PPTX-181
@@ -852,7 +852,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.13.02 — Layout, master and comment scanning
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.13.01
 - Spec: FR-PPTX-262

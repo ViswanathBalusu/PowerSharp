@@ -1339,7 +1339,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.23.03 — Cancellation and no-execution audit
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T23.23.01
 - Spec: FR-ODP-452, FR-ODP-455

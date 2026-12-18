@@ -524,7 +524,7 @@
 
 #### T04.07.02 — Transform element reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T04.07.01, T04.03.04
 - Spec: SR-CORE-009, SR-CORE-020..026

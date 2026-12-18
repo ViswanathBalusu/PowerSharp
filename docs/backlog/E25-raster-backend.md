@@ -178,7 +178,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.02.05 — Per-page stroke outline cache
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Priority: P2
 - Estimate: S
 - Depends on: T25.02.04
@@ -223,7 +223,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.03.03 — Linear gradient shader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T25.03.02
 - Spec: FR-RAS-131, RR-RAS-008
@@ -233,7 +233,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.03.04 — Two-circle radial gradient shader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T25.03.02
 - Spec: FR-RAS-132, RR-RAS-008
@@ -243,7 +243,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.03.05 — Rectangle gradient shader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T25.03.02
 - Spec: FR-RAS-133
@@ -253,7 +253,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.03.06 — Shape gradient with exact Euclidean distance transform
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T25.03.02
 - Spec: FR-RAS-134
@@ -431,7 +431,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.05.06 — Gaussian blur, box approximation and radius limits
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T25.08.04, T25.03.02
 - Spec: FR-RAS-231, FR-RAS-238, FR-RAS-239, RR-RAS-010

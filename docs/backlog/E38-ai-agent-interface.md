@@ -107,7 +107,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.02.01 — Contracts and contributor framework
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T38.01.04
 - Spec: FR-AIX-010, FR-AIX-110
@@ -199,7 +199,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.03.01 — Operation contracts and descriptors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T38.01.01
 - Spec: FR-AIX-030, FR-AIX-130
@@ -249,7 +249,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.03.06 — Transactions and rollback
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: L
 - Depends on: T01.04.03, T01.05.01, T01.07.02
 - Spec: FR-AIX-031, FR-AIX-140

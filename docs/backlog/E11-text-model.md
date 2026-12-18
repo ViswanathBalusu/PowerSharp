@@ -1010,7 +1010,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.16.01 — Agent text and offsets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T11.01.03
 - Spec: FR-TXT-320, FR-TXT-323

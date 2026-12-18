@@ -131,7 +131,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.02.01 — ExportPageSelection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: none
 - Spec: FR-PDF-009, FR-PDF-017, FR-PDF-018
@@ -141,7 +141,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.02.02 — Runtime options, progress and summary
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: none
 - Spec: FR-PDF-432, IR-PDF-005
@@ -151,7 +151,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.02.03 — Export output targets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: none
 - Spec: FR-PDF-008
@@ -161,7 +161,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.02.04 — Slide frame decorator
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: none
 - Spec: FR-PDF-015, FR-PDF-016
@@ -171,7 +171,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.02.05 — Rectangle-gradient decomposition
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: none
 - Spec: FR-PDF-117, RR-PDF-003
