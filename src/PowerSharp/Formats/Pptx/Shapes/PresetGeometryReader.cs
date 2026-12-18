@@ -338,7 +338,7 @@ internal static class PresetGeometryReader
 
 /// <summary>
 /// The geometry of the shapes of one part, keyed by shape: the model has no geometry slot on <see cref="Shape"/> yet, so the reader of <c>p:spPr</c> puts what <see cref="PresetGeometryReader"/> (and later the reader
-/// of custom geometry) read here and the writer takes it from here (T09.05.02), the same way <see cref="ShapeTransformTable"/> holds transforms. Each entry also keeps the geometry as it was read and the payloads
+/// of custom geometry, <see cref="CustomGeometryReader"/>) read here and the writer takes it from here (T09.05.02, T09.04.03), the same way <see cref="ShapeTransformTable"/> holds transforms. Each entry also keeps the geometry as it was read and the payloads
 /// that its elements kept, so that an unchanged geometry is written as read. Not thread-safe: one table belongs to one read or write of a part.
 /// </summary>
 internal sealed class ShapeGeometryTable
@@ -360,6 +360,34 @@ internal sealed class ShapeGeometryTable
             read.Geometry,
             read.Preserved.IsDefault ? [] : read.Preserved,
             read.AdjustmentListPreserved.IsDefault ? [] : read.AdjustmentListPreserved);
+    }
+
+    /// <summary>Records the custom geometry that was read for a shape (<see cref="CustomGeometryReader"/>).</summary>
+    /// <param name="shape">The shape.</param>
+    /// <param name="read">What the reader returned.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="shape"/> is <see langword="null"/>.</exception>
+    public void SetRead(Shape shape, CustomGeometryRead read)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        _entries[shape] = new Entry(read.Geometry, read.Geometry, [], [], read);
+    }
+
+    /// <summary>Gets what <see cref="CustomGeometryReader"/> returned for a shape.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <param name="read">What the reader returned, or the default value.</param>
+    /// <returns><see langword="true"/> when custom geometry was read for the shape.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="shape"/> is <see langword="null"/>.</exception>
+    public bool TryGetCustomRead(Shape shape, out CustomGeometryRead read)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        if (_entries.TryGetValue(shape, out Entry? entry) && entry.CustomRead is { } found)
+        {
+            read = found;
+            return true;
+        }
+
+        read = default;
+        return false;
     }
 
     /// <summary>Sets the geometry of a shape, keeping what the read recorded for it.</summary>
@@ -412,9 +440,14 @@ internal sealed class ShapeGeometryTable
     /// <param name="ReadGeometry">The geometry as it was read, or <see langword="null"/> when none was read.</param>
     /// <param name="Preserved">The payloads that the geometry element kept; the shape holds them.</param>
     /// <param name="AdjustmentListPreserved">The payloads that the adjust value list kept, anchored among its guides; the shape holds them.</param>
+    /// <param name="CustomRead">
+    /// What <see cref="CustomGeometryReader"/> returned for the shape, or <see langword="null"/> when no custom geometry was read: the children and path attributes that the file declared, for the writer of custom
+    /// geometry (<see cref="CustomGeometryWriter"/>), and the payloads that its elements kept, which the shape holds.
+    /// </param>
     internal sealed record Entry(
         ShapeGeometry? Geometry,
         ShapeGeometry? ReadGeometry,
         ImmutableArray<PreservedPayload> Preserved,
-        ImmutableArray<PreservedPayload> AdjustmentListPreserved);
+        ImmutableArray<PreservedPayload> AdjustmentListPreserved,
+        CustomGeometryRead? CustomRead = null);
 }

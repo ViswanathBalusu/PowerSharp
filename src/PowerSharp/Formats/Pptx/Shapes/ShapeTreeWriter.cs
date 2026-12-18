@@ -665,6 +665,15 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
             {
                 claimed.AddRange(geometry.AdjustmentListPreserved);
             }
+
+            // The payloads of the elements of custom geometry (a:custGeom, its lists, a:rect and each a:path) are written with the geometry.
+            if (geometry.CustomRead is { Preserved.IsDefaultOrEmpty: false } custom)
+            {
+                foreach (CustomGeometryPreserved element in custom.Preserved)
+                {
+                    claimed.AddRange(element.Payloads);
+                }
+            }
         }
 
         foreach (PreservedPayload payload in content)

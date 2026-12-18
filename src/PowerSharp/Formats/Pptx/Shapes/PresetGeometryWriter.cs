@@ -104,7 +104,8 @@ internal static class PresetGeometryWriter
     }
 
     // A name or a token is written as it is, which is how the reader takes it; only a character that XML 1.0 forbids (a name made through the API) is escaped, the way the xstring of chapter 04 does.
-    private static string Encode(string value)
+    // CustomGeometryWriter writes its names the same way.
+    internal static string Encode(string value)
     {
         for (int i = 0; i < value.Length; i++)
         {

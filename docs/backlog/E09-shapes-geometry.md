@@ -335,7 +335,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.04.03 — custGeom writer
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T09.04.02
 - Spec: SR-SHP-052, SR-SHP-053, SR-SHP-058, SR-SHP-059, SR-SHP-060

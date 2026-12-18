@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
-using System.Runtime.CompilerServices;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.DrawingML;
@@ -18,7 +17,7 @@ using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Formats.Pptx.Shapes;
 
-/// <summary>The children of <c>a:custGeom</c> that a file declared, including the empty ones, so that the writer can put back what the file had (T09.04.03).</summary>
+/// <summary>The children of <c>a:custGeom</c> that a file declared, including the empty ones, so that the writer can put back what the file had (<see cref="CustomGeometryWriter"/>, T09.04.03).</summary>
 [Flags]
 internal enum CustomGeometryChildren
 {
@@ -178,7 +177,7 @@ internal readonly record struct CustomGeometryRead(
 /// </para>
 /// <para>
 /// <b>Wiring.</b> The reader of <c>p:spPr</c> (chapter 10) calls <see cref="IsCustomGeometry"/> on each child and <see cref="Read"/> on a match, and puts the result in <see cref="ShapeGeometryTable"/> with
-/// <see cref="ShapeGeometryTableCustomExtensions.SetRead"/>.
+/// <see cref="ShapeGeometryTable.SetRead(Shape, CustomGeometryRead)"/>; <see cref="CustomGeometryWriter"/> (T09.04.03) writes it back.
 /// </para>
 /// </remarks>
 internal static class CustomGeometryReader
@@ -1098,68 +1097,5 @@ internal static class CustomGeometryReader
         {
             ReportAt(_location, subject, name, "the name is neither a built-in guide nor defined in the geometry; it evaluates to 0", "unknown:" + name);
         }
-    }
-}
-
-/// <summary>
-/// Puts the result of <see cref="CustomGeometryReader"/> in <see cref="ShapeGeometryTable"/>, next to the preset geometry that <see cref="PresetGeometryReader"/> reads. The geometry itself goes in the table; what
-/// the file declared beyond it (<see cref="CustomGeometryRead"/>) is kept beside it, for the writer of custom geometry (T09.04.03) to compare with.
-/// </summary>
-internal static class ShapeGeometryTableCustomExtensions
-{
-    private static readonly ConditionalWeakTable<ShapeGeometryTable, Dictionary<Shape, CustomGeometryRead>> s_reads = new();
-
-    /// <summary>Records the custom geometry that was read for a shape.</summary>
-    /// <param name="table">The table.</param>
-    /// <param name="shape">The shape.</param>
-    /// <param name="read">What the reader returned.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="table"/> or <paramref name="shape"/> is <see langword="null"/>.</exception>
-    public static void SetRead(this ShapeGeometryTable table, Shape shape, CustomGeometryRead read)
-    {
-        ArgumentNullException.ThrowIfNull(table);
-        ArgumentNullException.ThrowIfNull(shape);
-        table.Set(shape, read.Geometry);
-        ReadsOf(table)[shape] = read;
-    }
-
-    /// <summary>Gets what the reader returned for a shape.</summary>
-    /// <param name="table">The table.</param>
-    /// <param name="shape">The shape.</param>
-    /// <param name="read">What the reader returned, or the default value.</param>
-    /// <returns><see langword="true"/> when custom geometry was read for the shape.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="table"/> or <paramref name="shape"/> is <see langword="null"/>.</exception>
-    public static bool TryGetCustomRead(this ShapeGeometryTable table, Shape shape, out CustomGeometryRead read)
-    {
-        ArgumentNullException.ThrowIfNull(table);
-        ArgumentNullException.ThrowIfNull(shape);
-        if (s_reads.TryGetValue(table, out Dictionary<Shape, CustomGeometryRead>? reads) && reads.TryGetValue(shape, out CustomGeometryRead found))
-        {
-            read = found;
-            return true;
-        }
-
-        read = default;
-        return false;
-    }
-
-    /// <summary>Moves what was read for a shape to another, as <see cref="ShapeGeometryTable.Transfer"/> moves the entry of the table.</summary>
-    /// <param name="table">The table.</param>
-    /// <param name="from">The shape that has the read.</param>
-    /// <param name="to">The shape that takes it over.</param>
-    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    public static void TransferCustomRead(this ShapeGeometryTable table, Shape from, Shape to)
-    {
-        ArgumentNullException.ThrowIfNull(table);
-        ArgumentNullException.ThrowIfNull(from);
-        ArgumentNullException.ThrowIfNull(to);
-        if (s_reads.TryGetValue(table, out Dictionary<Shape, CustomGeometryRead>? reads) && reads.Remove(from, out CustomGeometryRead read))
-        {
-            reads[to] = read;
-        }
-    }
-
-    private static Dictionary<Shape, CustomGeometryRead> ReadsOf(ShapeGeometryTable table)
-    {
-        return s_reads.GetValue(table, static _ => new Dictionary<Shape, CustomGeometryRead>(ReferenceEqualityComparer.Instance));
     }
 }

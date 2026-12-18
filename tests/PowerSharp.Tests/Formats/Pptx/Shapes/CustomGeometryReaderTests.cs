@@ -142,7 +142,7 @@ public sealed class CustomGeometryReaderTests
 
     // ---- the elements and attributes of CT_CustomGeometry2D ----
 
-    private const string FullGeometry =
+    internal const string FullGeometry =
         "<a:custGeom>"
         + "<a:avLst><a:gd name=\"adj1\" fmla=\"val 25000\"/><a:gd name=\"adj2\" fmla=\"  val   -5 \"/></a:avLst>"
         + "<a:gdLst><a:gd name=\"x1\" fmla=\"*/ w adj1 100000\"/><a:gd name=\"y1\" fmla=\"+- h 0 adj2\"/><a:gd name=\"ang\" fmla=\"val 5400000\"/></a:gdLst>"
@@ -942,7 +942,7 @@ public sealed class CustomGeometryReaderTests
         Assert.IsTrue(table.TryGetCustomRead(shape, out read));
         Assert.AreEqual(run.Geometry, read.Geometry, "The geometry as read stays for the writer to compare with.");
 
-        table.TransferCustomRead(shape, other);
+        table.Transfer(shape, other);
         Assert.IsFalse(table.TryGetCustomRead(shape, out _));
         Assert.IsTrue(table.TryGetCustomRead(other, out read));
         Assert.AreEqual(run.Geometry, read.Geometry);
@@ -950,6 +950,6 @@ public sealed class CustomGeometryReaderTests
         Assert.IsFalse(new ShapeGeometryTable().TryGetCustomRead(other, out _), "Another table has its own reads.");
         Assert.ThrowsExactly<ArgumentNullException>(() => table.SetRead(null!, run.Read));
         Assert.ThrowsExactly<ArgumentNullException>(() => table.TryGetCustomRead(null!, out _));
-        Assert.ThrowsExactly<ArgumentNullException>(() => table.TransferCustomRead(shape, null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => table.Transfer(shape, null!));
     }
 }

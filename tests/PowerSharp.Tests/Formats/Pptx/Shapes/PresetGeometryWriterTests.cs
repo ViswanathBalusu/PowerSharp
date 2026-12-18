@@ -125,6 +125,11 @@ internal static partial class GeometryTreeHarness
                     geometries.SetRead(shape, PresetGeometryReader.Read(services.Context, reader, services.Recorder));
                     _ = reader.Read();
                 }
+                else if (reader.NodeType == XmlNodeType.Element && CustomGeometryReader.IsCustomGeometry(reader))
+                {
+                    geometries.SetRead(shape, CustomGeometryReader.Read(services.Context, reader, services.Recorder));
+                    _ = reader.Read();
+                }
                 else if (reader.NodeType == XmlNodeType.Element)
                 {
                     reader.Skip();
@@ -153,7 +158,7 @@ internal static partial class GeometryTreeHarness
 
     private static XElement Write(ShapeTree tree, PagePartLayout layout, ShapeReadState state, out string[] codes)
     {
-        var seams = new ShapeTreeWriteSeams { ShapePropertiesContent = static (services, shape) => PresetGeometryWriter.Write(services, shape) };
+        var seams = new ShapeTreeWriteSeams { ShapePropertiesContent = static (services, shape) => PresetGeometryWriter.Write(services, shape) || CustomGeometryWriter.Write(services, shape) };
         var shapeTreeWriter = new ShapeTreeWriter(seams, state);
         var sink = new CollectingDiagnosticsSink();
         var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(sink));
