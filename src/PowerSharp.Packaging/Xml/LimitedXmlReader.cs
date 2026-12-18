@@ -28,7 +28,10 @@ namespace PowerSharp.Packaging.Xml;
 /// <para>
 /// When the wrapped reader fails on a character that XML 1.0 forbids, <see cref="Read"/> and <see cref="Value"/> ask the <see cref="InvalidCharacterRecovery"/>
 /// for a reader over the part with those characters replaced (FR-PKG-444) and goes on with it, so that the consumer sees one reader that
-/// did not fail. Without recovery the failure is a <see cref="CorruptDocumentException"/>. Other XML errors pass as they are.
+/// did not fail. The recovered reader has to stand on a node that agrees with the last node the consumer saw (its depth and, for an element
+/// or an end element, its name); a part that reads as other nodes the second time ends in a <see cref="CorruptDocumentException"/> too, so
+/// that the sequence of nodes never repeats or skips a node. Without recovery the failure is a <see cref="CorruptDocumentException"/>. Other
+/// XML errors pass as they are.
 /// </para>
 /// <para>
 /// Every other member forwards to the wrapped reader. The movement helpers of <see cref="XmlReader"/> (<c>Skip</c>, <c>ReadSubtree</c>,
@@ -46,6 +49,9 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
     private readonly long _maxAttributeValueLength;
     private XmlReader _inner;
     private long _nodes;
+    private XmlNodeType _lastType;
+    private int _lastDepth;
+    private string _lastLocalName = string.Empty;
     private bool _recovered;
     private CancellationCheckpoint _checkpoint;
 
@@ -176,6 +182,9 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
         }
 
         _nodes++;
+        _lastType = _inner.NodeType;
+        _lastDepth = _inner.Depth;
+        _lastLocalName = _inner.LocalName;
         _checkpoint.Tick();
         switch (_inner.NodeType)
         {
@@ -328,19 +337,49 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
         }
     }
 
-    // Swaps the wrapped reader for the recovered one, positioned on the node that is current, or fails with CorruptDocumentException.
+    // Swaps the wrapped reader for the recovered one, positioned on the node that is current, or fails with CorruptDocumentException. The
+    // consumer has seen the nodes up to the current one, so the recovered reader has to stand on a node that agrees with it; a part that
+    // reads as other nodes the second time (a source that changed between the two opens, an encoding that the two readers decode differently)
+    // would otherwise continue from the wrong place and give a node sequence that does not nest.
     private void Recover(XmlException exception)
     {
         XmlReader? replacement = _recovered ? null : _recovery?.Recover(exception, _nodes);
+        bool diverged = false;
+        if (replacement is not null && _nodes > 0 && !StandsOnLastNode(replacement))
+        {
+            replacement.Dispose();
+            replacement = null;
+            diverged = true;
+        }
+
         if (replacement is null)
         {
-            InvalidCharacterRecovery.ThrowCorrupt(_diagnostics, _partName, exception, recoveryAttempted: _recovery is not null && _recovered);
+            InvalidCharacterRecovery.ThrowCorrupt(_diagnostics, _partName, exception, recoveryAttempted: diverged || (_recovery is not null && _recovered));
         }
 
         _recovered = true;
         XmlReader failed = _inner;
         _inner = replacement;
         failed.Dispose();
+    }
+
+    // Tells whether a recovered reader stands where the consumer is: at the depth of the last node, on an element or end element of the same
+    // name when that node was one, and on a node of character data or markup other than elements when it was not. Text, white space and CDATA are
+    // alike here, because replacing a forbidden character can turn white space into text.
+    private bool StandsOnLastNode(XmlReader replacement)
+    {
+        if (replacement.Depth != _lastDepth)
+        {
+            return false;
+        }
+
+        XmlNodeType type = replacement.NodeType;
+        if (_lastType is XmlNodeType.Element or XmlNodeType.EndElement)
+        {
+            return type == _lastType && string.Equals(replacement.LocalName, _lastLocalName, StringComparison.Ordinal);
+        }
+
+        return type is not (XmlNodeType.Element or XmlNodeType.EndElement);
     }
 
     private void CheckElement()

@@ -542,6 +542,64 @@ public sealed class InvalidCharacterRecoveryTests
         Assert.AreEqual("1", CountOf(Replaced(sink)));
     }
 
+    // ------------------------------------------------------------------ the nodes after the recovery nest
+
+    [TestMethod]
+    [DataRow("<r><r><r></r></r>\u000C</r>", "Element:r@0|Element:r@1|Element:r@2|EndElement:r@2|EndElement:r@1|Text@1|EndElement:r@0|")]
+    [DataRow("<r><r><r></r></r>&#xC;</r>", "Element:r@0|Element:r@1|Element:r@2|EndElement:r@2|EndElement:r@1|Text@1|EndElement:r@0|")]
+    [DataRow("<r><q/><q/>\u000C</r>", "Element:r@0|Element:q@1|Element:q@1|Text@1|EndElement:r@0|")]
+    [DataRow("<r></r>\n<!--\u000C-->", "Element:r@0|EndElement:r@0|Whitespace@0|Comment@0|")]
+    public void Read_AfterTheRecovery_TheNodesNestAndNoNodeRepeats(string xml, string expected)
+    {
+        // Every node of the recovered part is delivered once: the nodes that the consumer has seen are not replayed and the node that failed is the
+        // next one. Expected sequences are written out from the document, with the depth of each node.
+        using OperationScope scope = NewScope(new CollectingDiagnosticsSink());
+        using XmlReader reader = SafeXml.CreateReader(Utf8(xml), SafeXmlReaderOptions.Default, scope, PartName);
+        var trace = new StringBuilder();
+        while (reader.Read())
+        {
+            trace.Append(reader.NodeType);
+            if (reader.NodeType is XmlNodeType.Element or XmlNodeType.EndElement)
+            {
+                trace.Append(':').Append(reader.Name);
+            }
+
+            trace.Append('@').Append(reader.Depth).Append('|');
+        }
+
+        Assert.AreEqual(expected, trace.ToString());
+    }
+
+    [TestMethod]
+    public void CreateReader_WithAnOpenerThatGivesOtherNodesTheSecondTime_FailsWithCorruptDocumentAndDoesNotContinueFromTheWrongPlace()
+    {
+        // The first read stands on <q/>, the second text is another document: the recovered reader would continue after the wrong node.
+        var sink = new CollectingDiagnosticsSink();
+        using OperationScope scope = NewScope(sink);
+        int opens = 0;
+        using XmlReader reader = SafeXml.CreateReader(
+            () => new MemoryStream(Encoding.UTF8.GetBytes(opens++ == 0 ? "<r><q/><q/>x\u0001y</r>" : "<r><s>x\u0001y</s></r>")),
+            SafeXmlReaderOptions.Default,
+            scope,
+            PartName);
+        var seen = new List<string>();
+
+        CorruptDocumentException exception = Assert.ThrowsExactly<CorruptDocumentException>(() =>
+        {
+            while (reader.Read())
+            {
+                seen.Add(reader.NodeType + ":" + reader.Name);
+            }
+        });
+
+        CollectionAssert.AreEqual(s_nodesBeforeTheOtherDocument, seen);
+        Assert.AreEqual("PS0692", exception.Code.Value);
+        Assert.AreEqual(2, opens);
+        Assert.AreEqual(PartName, exception.Location?.PartName);
+    }
+
+    private static readonly string[] s_nodesBeforeTheOtherDocument = ["Element:r", "Element:q", "Element:q"];
+
     [TestMethod]
     public void CreateReader_WithAnOpenerAndAValidPart_OpensOnceAndDisposesTheStream()
     {

@@ -107,6 +107,26 @@ public sealed class ZipTargetsTests
         Assert.AreEqual(scanned, recovery.Elements);
         Assert.AreEqual(scanned == 0 ? TextInput.Ok : ZipFuzz.Recovered, recovery.Outcome);
     }
+
+    [TestMethod]
+    public void AnEntryWithALocalHeaderOffsetBeyondTheSource_IsListedUnreadable_AndItsExtraFieldLengthIsZero()
+    {
+        // The offset 0xFFFFFFF0 in the central directory entry of the first entry lies beyond the 2 GiB that a MemoryStream accepts as a position; the target
+        // asks for the local extra field length of every entry, and the answer for an entry whose header cannot be read is 0.
+        byte[] data = Target("zip-entries").Seeds[StoredPackage].ToArray();
+        int central = data.AsSpan().IndexOf("PK\u0001\u0002"u8);
+        Assert.IsGreaterThan(0, central);
+        data[central + 42] = 0xF0;
+        data[central + 43] = 0xFF;
+        data[central + 44] = 0xFF;
+        data[central + 45] = 0xFF;
+
+        FuzzRunResult result = Run(Target("zip-entries"), data);
+
+        Assert.AreEqual(3, result.Elements);
+        Assert.AreNotEqual(ZipFuzz.EntryError, result.Outcome);
+    }
+
     [TestMethod]
     public void DamagedSeeds_NeedTheRecovery()
     {

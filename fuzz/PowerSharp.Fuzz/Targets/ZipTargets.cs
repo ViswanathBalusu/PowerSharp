@@ -133,9 +133,6 @@ internal static class ZipFuzz
     /// <summary>The label of a run in which at least one entry failed with a <c>PowerSharpException</c>.</summary>
     public const string EntryError = "entry-error";
 
-    /// <summary>The label of a run that ended in a defect of the library that this target found and that is reported to the owner of the code (<see cref="IsReservedPrefixDefect"/>).</summary>
-    public const string KnownDefect = "known-defect";
-
     private const int ReadBufferLength = 16 * 1024;
 
     private static readonly Lazy<IReadOnlyList<ReadOnlyMemory<byte>>> s_seeds = new(CreateSeeds);
@@ -179,20 +176,6 @@ internal static class ZipFuzz
         bool failed = ReadEntries(reader, scope, summary);
         string outcome = failed ? EntryError : reader.WasRecovered ? Recovered : TextInput.Ok;
         return new FuzzRunResult(reader.Entries.Count, outcome, HashOf(summary.ToString()));
-    }
-
-    /// <summary>
-    /// Tells whether an exception is the one that the readers of XML parts throw for an element whose prefix is <c>xmlns</c>, such as <c>&lt;xmlns:x/&gt;</c>:
-    /// <see cref="System.Xml.XmlReader"/> accepts the name, the <see cref="System.Xml.XmlWriter"/> that copies the element (for the preserved elements of the
-    /// core properties and of markup compatibility) refuses it with an <see cref="ArgumentException"/>, which is not one of the exceptions that a reader
-    /// of damaged input throws. The defect was found by the targets of T06.13.02 and T06.13.03 and reported on them; the targets report the run as
-    /// <see cref="KnownDefect"/> until the readers reject the name as <see cref="System.Xml.XmlException"/>.
-    /// </summary>
-    /// <param name="exception">The exception.</param>
-    /// <returns><see langword="true"/> for the exception of the reserved prefix.</returns>
-    public static bool IsReservedPrefixDefect(ArgumentException exception)
-    {
-        return exception.Message.Contains("\"xmlns\" is reserved", StringComparison.Ordinal);
     }
 
     /// <summary>Gets a hash of the input bytes (FNV-1a) that targets use to choose their options, so that the choice is a function of the input and a mutation of the input can change it.</summary>
@@ -244,10 +227,10 @@ internal static class ZipFuzz
                 throw new InvalidOperationException(Invariant($"Entry {i} has the index {entry.Index}."));
             }
 
-            // The length of the local extra field is asked only for the entries whose local header the pre-scan has read: for the others the offset may
-            // lie anywhere, and GetLocalExtraFieldLength seeks to it, which a MemoryStream refuses from 2 GiB on (found by this target; reported on T06.13.01).
-            int extra = entry.IsReadable ? reader.GetLocalExtraFieldLength(entry) : -1;
-            if (extra is < -1 or > ushort.MaxValue)
+            // The length of the local extra field is asked for every entry: for one whose header the pre-scan did not read, the offset may lie anywhere and
+            // the answer is 0 (a header that cannot be read has no extra field).
+            int extra = reader.GetLocalExtraFieldLength(entry);
+            if (extra is < 0 or > ushort.MaxValue)
             {
                 throw new InvalidOperationException(Invariant($"Entry {i} reports the local extra field length {extra}."));
             }

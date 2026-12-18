@@ -568,6 +568,41 @@ public sealed class IgnorableTests
         AssertItems(View(reader), "0 r", "1 b", "0 /r");
     }
 
+    // ---- Names that XML reserves ----
+
+    [TestMethod]
+    public void IgnoredContentWithAnElementOfTheReservedPrefix_FailsAsACorruptDocumentWithPs0610()
+    {
+        // <xmlns:x/> is a name that the XML reader accepts and that the writer which copies the ignored element for the sink refuses.
+        var diagnostics = new CollectingDiagnosticsSink();
+        using OperationScope scope = NewScope(diagnostics);
+        string xml = "<r " + Declarations + " mc:Ignorable=\"v2\"><v2:x>\n<xmlns:y/></v2:x><b/></r>";
+        using MceXmlReader reader = Create(xml, scope, new RecordingSink(), V1);
+
+        CorruptDocumentException exception = Assert.ThrowsExactly<CorruptDocumentException>(() => View(reader));
+
+        Assert.AreEqual("PS0610", exception.Code.Value);
+        Assert.AreEqual(PartName, exception.Location?.PartName);
+        Assert.AreEqual(2, exception.Location?.Line);
+        Assert.AreEqual(2, exception.Location?.Column);
+        Assert.IsNotNull(exception.InnerException, "The refusal of the writer is kept as the cause.");
+        Diagnostic diagnostic = diagnostics.Diagnostics.Single();
+        Assert.AreEqual("PS0610", diagnostic.Code.Value);
+        Assert.AreEqual(DiagnosticSeverity.Error, diagnostic.Severity);
+        Assert.AreEqual(PartName, diagnostic.Location?.PartName);
+    }
+
+    [TestMethod]
+    public void IgnoredContentWithAnElementOfTheReservedPrefix_WithoutASink_IsLeftOutAsBefore()
+    {
+        // Without a sink nothing is copied, so there is no writer to refuse the name.
+        using OperationScope scope = NewScope();
+        string xml = "<r " + Declarations + " mc:Ignorable=\"v2\"><v2:x><xmlns:y/></v2:x><b/></r>";
+        using MceXmlReader reader = Create(xml, scope, sink: null, V1);
+
+        AssertItems(View(reader), "0 r", "1 b", "0 /r");
+    }
+
     // ---- Over the safe reader ----
 
     [TestMethod]

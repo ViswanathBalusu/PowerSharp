@@ -139,14 +139,15 @@ public sealed class OpcTargetsTests
     }
 
     [TestMethod]
-    public void CoreProperties_WithAnElementOfTheReservedPrefix_AreReportedAsAKnownDefect()
+    public void CoreProperties_WithAnElementOfTheReservedPrefix_AreRejectedAsACorruptDocument()
     {
-        // <xmlns:x/> is a name that the XML reader accepts and the XML writer that copies the element refuses with an ArgumentException (found by this target).
+        // <xmlns:x/> is a name that the XML reader accepts and the XML writer that copies the element refuses; the library ends the read in a
+        // CorruptDocumentException (PS0610), an accepted failure, and not in the ArgumentException of the writer (found by this target).
         const string Text = "<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\"><xmlns:x>1</xmlns:x></cp:coreProperties>";
 
-        FuzzRunResult result = Run("opc-core-properties", Text);
+        CorruptDocumentException exception = Assert.ThrowsExactly<CorruptDocumentException>(() => Run("opc-core-properties", Text));
 
-        Assert.IsTrue(result.Outcome is ZipFuzz.KnownDefect or TextInput.Ok or "xml-error", result.Outcome);
+        Assert.AreEqual("PS0610", exception.Code.Value);
     }
 
     [TestMethod]

@@ -154,6 +154,10 @@ public static class CorePropertiesCodec
     /// <exception cref="ArgumentException"><paramref name="input"/> cannot be read.</exception>
     /// <exception cref="ResourceLimitExceededException">The part exceeds an XML limit.</exception>
     /// <exception cref="XmlException">The part is not well-formed XML.</exception>
+    /// <exception cref="CorruptDocumentException">
+    /// An element that is kept as a preserved element has a name or prefix that XML reserves, such as <c>&lt;xmlns:x/&gt;</c>, and cannot be copied (PS0610,
+    /// spec gap: chapter 06 section 8.2 has no code of its own); or the part has a character that XML 1.0 forbids and it is not recovered (PS0692).
+    /// </exception>
     public static CorePropertiesData Read(Stream input, OperationScope scope, PartName? part = null)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -749,10 +753,17 @@ public static class CorePropertiesCodec
             XmlWriterSettings settings = SafeXml.CreateWriterSettings();
             settings.ConformanceLevel = ConformanceLevel.Fragment;
             var builder = new StringBuilder();
-            using (var stringWriter = new StringWriter(builder, CultureInfo.InvariantCulture))
-            using (var writer = XmlWriter.Create(stringWriter, settings))
+            try
             {
+                using var stringWriter = new StringWriter(builder, CultureInfo.InvariantCulture);
+                using var writer = XmlWriter.Create(stringWriter, settings);
                 CopyElement(reader, writer, attribute => ReportForbidden(attribute, "mc-attribute:" + attribute.LocalName, path));
+            }
+            catch (Exception exception) when (UnwritableXml.IsRefusal(exception))
+            {
+                // The reader accepts names that XML reserves (an element named xmlns:x), and the writer refuses them: damaged input is a corrupt
+                // document, never a raw framework exception.
+                UnwritableXml.Throw(_diagnostics, LocationOf(reader, path), exception, "preserved element of the core properties part");
             }
 
             return builder.ToString();

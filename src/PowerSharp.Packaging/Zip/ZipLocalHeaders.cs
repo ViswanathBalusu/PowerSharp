@@ -143,9 +143,16 @@ internal static class ZipLocalHeaders
     /// <param name="source">The seekable source. Its position is changed.</param>
     /// <param name="offset">The absolute offset to read from.</param>
     /// <param name="buffer">The buffer to fill.</param>
-    /// <returns>The number of bytes read; less than the buffer length only when the source ends.</returns>
+    /// <returns>The number of bytes read; less than the buffer length only when the source ends. An offset before the start or at or past the end of the source reads nothing.</returns>
     internal static int ReadAt(Stream source, long offset, Span<byte> buffer)
     {
+        // The offset of a damaged entry can lie anywhere in the 64-bit range, and a stream that has a limit on its position (a MemoryStream refuses
+        // a position from 2 GiB on) fails in Seek with a framework exception: nothing lies there, so nothing is read and the source is not moved.
+        if (offset < 0 || offset >= source.Length)
+        {
+            return 0;
+        }
+
         source.Seek(offset, SeekOrigin.Begin);
         int total = 0;
         while (total < buffer.Length)

@@ -72,7 +72,6 @@ internal sealed class MceTarget : IFuzzTarget
     {
         ArgumentNullException.ThrowIfNull(scope);
         uint choice = ZipFuzz.Fnv(input);
-        bool control = HasControlCharacter(input);
         MceOptions options = ChooseOptions(choice);
         var sink = new RecordingSink();
         var view = new StringBuilder();
@@ -83,21 +82,11 @@ internal sealed class MceTarget : IFuzzTarget
         try
         {
             reader = new MceXmlReader(SafeXml.CreateReader(stream, SafeXmlReaderOptions.Default, scope), options, sink, scope, PartText);
-            nodes = ReadView(reader, view, !control);
+            nodes = ReadView(reader, view);
         }
         catch (XmlException)
         {
             outcome = "xml-error";
-        }
-        catch (ArgumentException exception) when (ZipFuzz.IsReservedPrefixDefect(exception))
-        {
-            outcome = ZipFuzz.KnownDefect;
-        }
-        catch (InvalidOperationException) when (control)
-        {
-            // The reader of the invalid character recovery of SafeXml replays a node after it recovered (the sequence EndElement, EndElement, EndElement,
-            // Text, EndElement for </r></r>U+000C</r>), which the context stack of MceXmlReader refuses with an InvalidOperationException.
-            outcome = ZipFuzz.KnownDefect;
         }
 
         try
@@ -139,24 +128,7 @@ internal sealed class MceTarget : IFuzzTarget
     // Reads the processed view to its end and checks that it is well-formed: the depth of every node is the number of elements that are open around
     // it, the elements end in the order in which they started, the attributes that the accessors give are the ones that the count says, and none of
     // them is in the markup compatibility namespace. Returns the number of nodes; the view receives a canonical text of them.
-    // The reader that MceXmlReader wraps (SafeXml with the recovery of invalid characters) reports a sequence of nodes that does not nest for some inputs
-    // with a control character such as U+000C in the content, before and without the processing of markup compatibility: it replays an end element after it
-    // recovered. The nesting of the processed view is judged only for inputs without such a character, and a run of such an input that the context stack
-    // refuses ends as a known defect.
-    private static bool HasControlCharacter(ReadOnlySpan<byte> input)
-    {
-        foreach (byte value in input)
-        {
-            if (value < 0x20 && value is not (0x09 or 0x0A or 0x0D))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static int ReadView(MceXmlReader reader, StringBuilder view, bool trustStructure)
+    private static int ReadView(MceXmlReader reader, StringBuilder view)
     {
         var open = new Stack<string>();
         int nodes = 0;
@@ -166,13 +138,13 @@ internal sealed class MceTarget : IFuzzTarget
             XmlNodeType type = reader.NodeType;
             if (type == XmlNodeType.EndElement)
             {
-                if (trustStructure && (open.Count == 0 || !string.Equals(open.Pop(), reader.Name, StringComparison.Ordinal)))
+                if (open.Count == 0 || !string.Equals(open.Pop(), reader.Name, StringComparison.Ordinal))
                 {
                     throw new InvalidOperationException(ZipFuzz.Invariant($"The end element '{reader.Name}' of the processed view closes nothing that is open."));
                 }
             }
 
-            if (trustStructure && reader.Depth != open.Count)
+            if (reader.Depth != open.Count)
             {
                 throw new InvalidOperationException(ZipFuzz.Invariant($"The {type} node '{reader.Name}' of the processed view has the depth {reader.Depth}, with {open.Count} elements open."));
             }
@@ -194,7 +166,7 @@ internal sealed class MceTarget : IFuzzTarget
             _ = view.Append('\n');
         }
 
-        if (trustStructure && open.Count != 0)
+        if (open.Count != 0)
         {
             throw new InvalidOperationException(ZipFuzz.Invariant($"The processed view ended with {open.Count} elements open."));
         }

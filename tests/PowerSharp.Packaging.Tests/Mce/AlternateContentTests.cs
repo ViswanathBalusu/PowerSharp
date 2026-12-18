@@ -656,6 +656,29 @@ public sealed class AlternateContentTests
         Assert.IsEmpty(diagnostics.Diagnostics);
     }
 
+    // ---- Names that XML reserves ----
+
+    [TestMethod]
+    public void BlockWithAnElementOfTheReservedPrefix_FailsAsACorruptDocumentWithPs0610()
+    {
+        // <xmlns:y/> is a name that the XML reader accepts and that the writer which copies the block refuses.
+        var diagnostics = new CollectingDiagnosticsSink();
+        using OperationScope scope = NewScope(diagnostics);
+        string xml = "<r " + Declarations + ">\n<mc:AlternateContent><mc:Choice Requires=\"v2\">\n<xmlns:y/></mc:Choice><mc:Fallback/></mc:AlternateContent></r>";
+        using MceXmlReader reader = Create(xml, scope, sink: null, V1);
+
+        CorruptDocumentException exception = Assert.ThrowsExactly<CorruptDocumentException>(() => View(reader));
+
+        Assert.AreEqual("PS0610", exception.Code.Value);
+        Assert.AreEqual(PartName, exception.Location?.PartName);
+        Assert.AreEqual(3, exception.Location?.Line);
+        Assert.AreEqual(2, exception.Location?.Column);
+        Assert.IsNotNull(exception.InnerException, "The refusal of the writer is kept as the cause.");
+        Diagnostic diagnostic = diagnostics.Diagnostics.Single();
+        Assert.AreEqual("PS0610", diagnostic.Code.Value);
+        Assert.AreEqual(DiagnosticSeverity.Error, diagnostic.Severity);
+    }
+
     // Reads to the next element of the processed view.
     private static void NextElement(MceXmlReader reader)
     {

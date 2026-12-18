@@ -264,11 +264,20 @@ public sealed partial class MceXmlReader
             return;
         }
 
-        writer.WriteStartElement(_inner.Prefix, _inner.LocalName, _inner.NamespaceURI);
-        if (_inner.AttributeCount > 0)
+        try
         {
-            writer.WriteAttributes(_inner, defattr: false);
-            _ = _inner.MoveToElement();
+            writer.WriteStartElement(_inner.Prefix, _inner.LocalName, _inner.NamespaceURI);
+            if (_inner.AttributeCount > 0)
+            {
+                writer.WriteAttributes(_inner, defattr: false);
+                _ = _inner.MoveToElement();
+            }
+        }
+        catch (Exception exception) when (UnwritableXml.IsRefusal(exception))
+        {
+            // The wrapped reader accepts names that XML reserves (an element named xmlns:x), and the writer that copies the element for the
+            // sink refuses them: damaged input is a corrupt document, never a raw framework exception.
+            UnwritableXml.Throw(_diagnostics, CurrentLocation(), exception, "markup compatibility content that is kept as raw XML");
         }
     }
 

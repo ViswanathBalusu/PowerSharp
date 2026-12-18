@@ -374,6 +374,29 @@ public sealed class CorePropertiesTests
         Assert.ThrowsExactly<XmlException>(static () => Read(Doc("<dc:title>open")));
     }
 
+    [TestMethod]
+    [DataRow("<xmlns:y>1</xmlns:y>", DisplayName = "an element of the reserved prefix with text")]
+    [DataRow("<xmlns:y/>", DisplayName = "an empty element of the reserved prefix")]
+    [DataRow("<x:a xmlns:x=\"urn:x\"><xmlns:y/></x:a>", DisplayName = "an element of the reserved prefix inside an unknown element")]
+    public void Read_PreservedElementWithTheReservedPrefix_FailsAsACorruptDocumentWithPs0610(string element)
+    {
+        // The XML reader accepts the name and the writer that copies an unknown element for PreservedElements refuses it with an ArgumentException:
+        // damaged input is a corrupt document, never a raw framework exception.
+        var sink = new CollectingDiagnosticsSink();
+
+        CorruptDocumentException exception = Assert.ThrowsExactly<CorruptDocumentException>(() => Read(Doc("<dc:title>x</dc:title>\n" + element), sink));
+
+        Assert.AreEqual("PS0610", exception.Code.Value);
+        Assert.AreEqual("/docProps/core.xml", exception.Location?.PartName);
+        Assert.AreEqual(3, exception.Location?.Line);
+        Assert.IsNotNull(exception.Location?.Column);
+        Assert.IsNotNull(exception.InnerException, "The refusal of the writer is kept as the cause.");
+        Diagnostic diagnostic = sink.Diagnostics.Single();
+        Assert.AreEqual("PS0610", diagnostic.Code.Value);
+        Assert.AreEqual(DiagnosticSeverity.Error, diagnostic.Severity);
+        Assert.AreEqual("/docProps/core.xml", diagnostic.Location?.PartName);
+    }
+
     // ------------------------------------------------------------------ W3CDTF dates
 
     [TestMethod]

@@ -668,10 +668,6 @@ internal sealed class OpcCorePropertiesTarget : IFuzzTarget
         {
             return new FuzzRunResult(0, "xml-error");
         }
-        catch (ArgumentException exception) when (ZipFuzz.IsReservedPrefixDefect(exception))
-        {
-            return new FuzzRunResult(0, ZipFuzz.KnownDefect);
-        }
 
         using var written = new MemoryStream();
         CorePropertiesCodec.Write(data, written);

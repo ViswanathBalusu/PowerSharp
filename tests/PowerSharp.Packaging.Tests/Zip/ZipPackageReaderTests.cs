@@ -164,6 +164,29 @@ public sealed class ZipPackageReaderTests
     }
 
     [TestMethod]
+    [DataRow(0x7FFFFFF0UL, DisplayName = "just below 2 GiB, a position that a MemoryStream still accepts")]
+    [DataRow(0x80000000UL, DisplayName = "2 GiB, from where a MemoryStream refuses a position")]
+    [DataRow(0xFFFFFFF0UL, DisplayName = "just below the 32-bit marker value")]
+    [DataRow(1UL << 40, DisplayName = "1 TiB")]
+    [DataRow((ulong)long.MaxValue, DisplayName = "the largest offset that an entry can hold")]
+    public void GetLocalExtraFieldLength_ForAnEntryWhoseHeaderOffsetLiesBeyondTheSource_IsZero(ulong offset)
+    {
+        // The entry is unreadable (its header is not in the source), but it is in the list, and the method is documented to return 0 for a header that
+        // cannot be read: the offset never reaches the seek of the source as it is.
+        var builder = new ZipBuilder();
+        builder.Add(new ZipEntrySpec("far.xml", Utf8("<a/>")) { CentralLocalHeaderOffset = offset });
+        builder.Add("ok.xml", Utf8("<a/>"));
+        using var fixture = new Fixture(builder);
+
+        ZipPackageEntry far = fixture.Reader.Entries[0];
+        Assert.IsFalse(far.IsReadable);
+        Assert.AreEqual((long)offset, far.LocalHeaderOffset);
+
+        Assert.AreEqual(0, fixture.Reader.GetLocalExtraFieldLength(far));
+        Assert.AreEqual(0, fixture.Reader.GetLocalExtraFieldLength(fixture.Reader.Entries[1]), "A readable entry is still answered.");
+    }
+
+    [TestMethod]
     [Requirement("FR-PKG-440")]
     public void CreateXmlReader_AppliesTheDtdPolicyOfTheOptions()
     {
