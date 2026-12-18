@@ -353,7 +353,7 @@ internal sealed class PdfSecurityHandler : IPdfEncryptionHook, IDisposable
     }
 
     // PS2702 names the setting and its new value in the arguments; the registry text has no placeholders, so the arguments are for consumers of the diagnostic.
-    private static void ReportAdjustment(DiagnosticsReporter? reporter, string setting, string value)
+    internal static void ReportAdjustment(DiagnosticsReporter? reporter, string setting, string value)
     {
         if (reporter is null)
         {

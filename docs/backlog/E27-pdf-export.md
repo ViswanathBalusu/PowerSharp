@@ -669,7 +669,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.09.07 — Non-embedded common fonts for ASCII
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: S
 - Depends on: T27.09.01
 - Spec: FR-PDF-200, FR-PDF-201
