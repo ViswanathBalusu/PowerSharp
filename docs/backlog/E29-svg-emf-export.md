@@ -65,7 +65,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.01.04 — Page emitter skeleton, shape groups and artifacts
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T29.01.03
 - Spec: FR-SVG-015..017, SR-SVG-006

@@ -617,3 +617,4 @@ SVG and EMF add no `DeckView` fields and no `ElementRef` steps; exported shape g
 5. Text mode for Latin ligature clusters needs layout-closed font subsets (GSUB closure) from [12](12-fonts-text-layout.md) S12.06. E12 decides.
 6. WMF export (P3): not planned unless users ask. Owner decides. Tracked as D-074.
 7. The legacy SVG 1.1 event attribute names are kept for the `Svg2` profile, although HTML-style names (`onfocus`) are the modern equivalent. API review decides.
+8. Shape group ids for scopes other than slides, found by T29.01.04. FR-SVG-015 fixes only `s{slideId}-{shapeId}`; the default uses `l{id}-`, `m{id}-`, `n{id}-`, `nm-` and `hm-` for layouts, masters, notes slides, the notes master and the handout master. The -2, -3 suffix rule is applied to generated ids as well as callback ids, silently and without PS2902, so ids stay unique when a shape is drawn in pieces. The page background gets its own aria-hidden group under FR-SVG-017.
