@@ -247,7 +247,8 @@ internal sealed class ShapeTreeReadResult
 /// <para>
 /// <b>Alternate content.</b> The markup-compatibility reader flattens <c>mc:AlternateContent</c>: the shape of the selected branch arrives in place, and the
 /// block is recorded after it. With a preserver, each shape that the reader creates in a branch is bound to its block (<see cref="AlternateContentPreserver.Bind"/>);
-/// the <see cref="AlternateContentInfo"/> of the shapes, and the check that the content of a branch is a shape, are made after the part is complete (T09.02.06).
+/// the <see cref="AlternateContentInfo"/> of the shapes, and the check that a branch holds one shape, are made after the part is complete by
+/// <see cref="AlternateContentShapeReader.Apply"/> (T09.02.06), which the page mapper calls after <see cref="AlternateContentPreserver.Complete"/>.
 /// </para>
 /// <para>
 /// <b>Anchors.</b> A shape is attached to its parent as soon as it is read, without moving the payloads already kept on the parent (the shapes in front of a payload

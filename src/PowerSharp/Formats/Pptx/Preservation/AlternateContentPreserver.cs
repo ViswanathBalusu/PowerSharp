@@ -253,10 +253,20 @@ internal sealed class AlternateContentBlock
         Ordinal = ordinal;
         Level = level;
         IsTracked = isTracked;
-        ReadShape(record.RawXml, record.SelectedChoice, lookupNamespace, out int choices, out int fallbacks, out ImmutableArray<string> required, out string? contentNamespace, out string? contentLocalName);
+        ReadShape(
+            record.RawXml,
+            record.SelectedChoice,
+            lookupNamespace,
+            out int choices,
+            out int fallbacks,
+            out ImmutableArray<string> required,
+            out ImmutableArray<PreservedNamespace> selectedRequires,
+            out string? contentNamespace,
+            out string? contentLocalName);
         ChoiceCount = choices;
         FallbackCount = fallbacks;
         RequiredNamespaces = required;
+        SelectedRequires = selectedRequires;
         ContentNamespace = contentNamespace;
         ContentLocalName = contentLocalName;
     }
@@ -296,6 +306,13 @@ internal sealed class AlternateContentBlock
 
     /// <summary>Gets the namespaces that the <c>Requires</c> of the block's <c>mc:Choice</c> elements name, in first-seen order.</summary>
     public ImmutableArray<string> RequiredNamespaces { get; }
+
+    /// <summary>
+    /// Gets the prefixes of the <c>Requires</c> of the selected <c>mc:Choice</c>, in attribute order, with the namespaces they resolved to in the scope of that
+    /// choice when the block was read: those the choice and the block declare, and those of the elements around the block, which the raw XML of the block
+    /// does not repeat when the reader stack cannot list its declarations. Empty when the fallback is selected or no branch is.
+    /// </summary>
+    public ImmutableArray<PreservedNamespace> SelectedRequires { get; }
 
     /// <summary>Gets the namespace of the first element of the selected branch, or <see langword="null"/> when the branch has none.</summary>
     public string? ContentNamespace { get; }
@@ -373,6 +390,7 @@ internal sealed class AlternateContentBlock
         out int choices,
         out int fallbacks,
         out ImmutableArray<string> required,
+        out ImmutableArray<PreservedNamespace> selectedRequires,
         out string? contentNamespace,
         out string? contentLocalName)
     {
@@ -381,6 +399,7 @@ internal sealed class AlternateContentBlock
         contentNamespace = null;
         contentLocalName = null;
         var namespaces = new List<string>();
+        var selectedPairs = new List<PreservedNamespace>();
         var settings = new XmlReaderSettings
         {
             DtdProcessing = DtdProcessing.Prohibit,
@@ -409,7 +428,7 @@ internal sealed class AlternateContentBlock
                     {
                         inSelected = choices == selected;
                         choices++;
-                        AddRequired(reader, lookupNamespace, namespaces);
+                        AddRequired(reader, lookupNamespace, namespaces, inSelected ? selectedPairs : null);
                     }
                     else if (isMce && string.Equals(reader.LocalName, "Fallback", StringComparison.Ordinal))
                     {
@@ -426,9 +445,12 @@ internal sealed class AlternateContentBlock
         }
 
         required = [.. namespaces];
+        selectedRequires = [.. selectedPairs];
     }
 
-    private static void AddRequired(XmlReader reader, Func<string, string?>? lookupNamespace, List<string> namespaces)
+    // Adds the namespaces that the Requires of the choice the reader is on names to namespaces, and, for the selected choice, each prefix with its namespace to
+    // selectedPairs (once per prefix, in attribute order).
+    private static void AddRequired(XmlReader reader, Func<string, string?>? lookupNamespace, List<string> namespaces, List<PreservedNamespace>? selectedPairs)
     {
         string? requires = reader.GetAttribute("Requires");
         if (requires is null)
@@ -447,6 +469,11 @@ internal sealed class AlternateContentBlock
             if (!string.IsNullOrEmpty(namespaceUri) && !namespaces.Contains(namespaceUri))
             {
                 namespaces.Add(namespaceUri);
+            }
+
+            if (selectedPairs is not null && !string.IsNullOrEmpty(namespaceUri) && !selectedPairs.Exists(pair => string.Equals(pair.Prefix, prefix, StringComparison.Ordinal)))
+            {
+                selectedPairs.Add(new PreservedNamespace(prefix, namespaceUri));
             }
         }
     }

@@ -179,7 +179,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.02.06 — AlternateContent shape reader
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T09.02.03, S06.03
 - Spec: SR-SHP-070, SR-SHP-075, FR-SHP-009

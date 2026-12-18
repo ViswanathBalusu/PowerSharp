@@ -926,6 +926,7 @@ internal static class CommonSlideDataMapper
             }
 
             AlternateContentLayout blocks = _preserver.Complete(Canonical);
+            _ = AlternateContentShapeReader.Apply(blocks, _context.Scope, _reader.PartName);
             RegisterHolders();
             return new PagePartLayout(
                 _reader.Mce.PartContext,
