@@ -19,9 +19,39 @@ namespace PowerSharp.Export.Web.Templating;
 /// <see cref="TemplateParser"/> and <see cref="HtmlContextAnalyzer"/>, and renders the compiled <see cref="SafeTemplate"/> over a <see cref="WebValue"/>
 /// model with every value escaped for the HTML context that the analysis gave it. Templates cannot run code, use reflection or read files.
 /// </summary>
-/// <remarks>The public <c>IWebTemplateEngine</c> of the pipeline (T30.13.01) wraps this class and turns its errors into exceptions; here compile errors and render errors are results.</remarks>
-internal static class SafeTemplateEngine
+/// <remarks>
+/// <para>
+/// <see cref="Instance"/> is the engine that <see cref="WebPipelineOptions.Engine"/> holds by default. A <see cref="WebTemplateSet"/> whose pipeline uses
+/// it compiles with the limits of the pipeline through <see cref="TryCompile(string, string, TemplateParseLimits, out SafeTemplate?, out TemplateSyntaxError?)"/>
+/// and renders through <see cref="SafeWebTemplate"/>; <see cref="Compile"/> serves a caller that uses the engine alone and compiles with the default limits.
+/// </para>
+/// <para>The static <c>TryCompile</c> methods return compile errors as results; <see cref="Compile"/> and the render of <see cref="SafeWebTemplate"/> turn them into <see cref="WebTemplateException"/>.</para>
+/// </remarks>
+public sealed class SafeTemplateEngine : IWebTemplateEngine
 {
+    private SafeTemplateEngine()
+    {
+    }
+
+    /// <summary>Gets the safe template engine.</summary>
+    public static SafeTemplateEngine Instance { get; } = new();
+
+    /// <summary>Compiles a template with the default limits (FR-WEB-201, FR-WEB-203).</summary>
+    /// <param name="key">The template key, which errors carry.</param>
+    /// <param name="templateText">The template text.</param>
+    /// <returns>The compiled template.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="key"/> or <paramref name="templateText"/> is <see langword="null"/>.</exception>
+    /// <exception cref="WebTemplateException">The template does not compile (<c>PS3015</c>) or exceeds a limit (<c>PS3016</c>).</exception>
+    public IWebTemplate Compile(string key, string templateText)
+    {
+        if (!TryCompile(key, templateText, out SafeTemplate? template, out TemplateSyntaxError? error))
+        {
+            WebTemplateException.ThrowCompile(null, error);
+        }
+
+        return new SafeWebTemplate(template);
+    }
+
     /// <summary>Compiles a template with the default limits.</summary>
     /// <param name="key">The template key, which errors carry.</param>
     /// <param name="text">The template text.</param>
@@ -29,7 +59,7 @@ internal static class SafeTemplateEngine
     /// <param name="error">Why the template does not compile (<c>PS3015</c>, or <c>PS3016</c> for a limit), when the result is <see langword="false"/>.</param>
     /// <returns><see langword="true"/> when the template compiles.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="key"/> or <paramref name="text"/> is <see langword="null"/>.</exception>
-    public static bool TryCompile(string key, string text, [NotNullWhen(true)] out SafeTemplate? template, [NotNullWhen(false)] out TemplateSyntaxError? error)
+    internal static bool TryCompile(string key, string text, [NotNullWhen(true)] out SafeTemplate? template, [NotNullWhen(false)] out TemplateSyntaxError? error)
     {
         return TryCompile(key, text, TemplateParseLimits.Default, out template, out error);
     }
@@ -43,7 +73,7 @@ internal static class SafeTemplateEngine
     /// <returns><see langword="true"/> when the template compiles.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="key"/> or <paramref name="text"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A limit is out of range.</exception>
-    public static bool TryCompile(string key, string text, TemplateParseLimits limits, [NotNullWhen(true)] out SafeTemplate? template, [NotNullWhen(false)] out TemplateSyntaxError? error)
+    internal static bool TryCompile(string key, string text, TemplateParseLimits limits, [NotNullWhen(true)] out SafeTemplate? template, [NotNullWhen(false)] out TemplateSyntaxError? error)
     {
         template = null;
         if (!TemplateParser.TryParse(key, text, limits, out ParsedTemplate? tree, out error))
@@ -134,8 +164,58 @@ internal sealed class SafeTemplate
 }
 
 /// <summary>
-/// What a render reads besides the template: the model, the storage, the partials, the resource bindings and the limits. <c>WebTemplateContext</c>
-/// and <c>WebOutput</c> of the pipeline (T30.13) supply these.
+/// The <see cref="IWebTemplate"/> of a template that the safe engine compiled: it renders the <see cref="SafeTemplate"/> with what the
+/// <see cref="WebTemplateContext"/> and its pipeline supply (model, storage, partials of the same <see cref="WebTemplateSet"/>, limits, strict mode,
+/// reporter) and turns a failed render into a <see cref="WebTemplateException"/>.
+/// </summary>
+internal sealed class SafeWebTemplate : IWebTemplate
+{
+    /// <summary>Initializes a new instance.</summary>
+    /// <param name="template">The compiled template.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="template"/> is <see langword="null"/>.</exception>
+    public SafeWebTemplate(SafeTemplate template)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        Template = template;
+    }
+
+    /// <summary>Gets the compiled template.</summary>
+    public SafeTemplate Template { get; }
+
+    /// <summary>Renders the template.</summary>
+    /// <param name="context">The context made by the pipeline.</param>
+    /// <param name="output">The writer.</param>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="WebTemplateException">The render fails (<c>PS3014</c>) or exceeds a limit (<c>PS3016</c>).</exception>
+    /// <exception cref="OperationCanceledException">The export was cancelled.</exception>
+    public void Render(WebTemplateContext context, TextWriter output)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(output);
+        WebRenderServices services = context.Services;
+        var input = new TemplateRenderInput(context.Model)
+        {
+            Global = context.Global.Entries,
+            Local = context.Local.Entries,
+            Partials = services.FindPartial,
+            ResourcePath = services.ResourcePath,
+            OutputPath = services.OutputPath,
+            Strict = services.Strict,
+            Limits = services.RenderLimits,
+            Reporter = services.Reporter,
+            CancellationToken = services.CancellationToken,
+        };
+
+        if (!Template.TryRender(input, output, out TemplateRenderError? error))
+        {
+            WebTemplateException.ThrowRender(services.Reporter, error);
+        }
+    }
+}
+
+/// <summary>
+/// What a render reads besides the template: the model, the storage, the partials, the resource bindings and the limits. <see cref="SafeWebTemplate"/>
+/// makes it from the <see cref="WebTemplateContext"/> of the pipeline (T30.13).
 /// </summary>
 internal sealed class TemplateRenderInput
 {

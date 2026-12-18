@@ -248,3 +248,68 @@ override PowerSharp.Export.Web.Templating.WebTemplateLimits.GetHashCode() -> int
 override PowerSharp.Export.Web.Templating.WebTemplateLimits.ToString() -> string!
 static PowerSharp.Export.Web.Templating.WebTemplateLimits.operator !=(PowerSharp.Export.Web.Templating.WebTemplateLimits? left, PowerSharp.Export.Web.Templating.WebTemplateLimits? right) -> bool
 static PowerSharp.Export.Web.Templating.WebTemplateLimits.operator ==(PowerSharp.Export.Web.Templating.WebTemplateLimits? left, PowerSharp.Export.Web.Templating.WebTemplateLimits? right) -> bool
+PowerSharp.Export.Web.Templating.IWebOutputSink
+PowerSharp.Export.Web.Templating.IWebOutputSink.SaveAsync(PowerSharp.Export.Web.Templating.WebOutputFile! file, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+PowerSharp.Export.Web.Templating.IWebTemplate
+PowerSharp.Export.Web.Templating.IWebTemplate.Render(PowerSharp.Export.Web.Templating.WebTemplateContext! context, System.IO.TextWriter! output) -> void
+PowerSharp.Export.Web.Templating.IWebTemplateEngine
+PowerSharp.Export.Web.Templating.IWebTemplateEngine.Compile(string! key, string! templateText) -> PowerSharp.Export.Web.Templating.IWebTemplate!
+PowerSharp.Export.Web.Templating.SafeTemplateEngine
+PowerSharp.Export.Web.Templating.SafeTemplateEngine.Compile(string! key, string! templateText) -> PowerSharp.Export.Web.Templating.IWebTemplate!
+PowerSharp.Export.Web.Templating.WebExportPipeline
+PowerSharp.Export.Web.Templating.WebExportPipeline.Global.get -> PowerSharp.Export.Web.Templating.WebStorage!
+PowerSharp.Export.Web.Templating.WebExportPipeline.SaveAsync(PowerSharp.Export.Web.Templating.IWebOutputSink! sink, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+PowerSharp.Export.Web.Templating.WebExportPipeline.Templates.get -> PowerSharp.Export.Web.Templating.WebTemplateSet!
+PowerSharp.Export.Web.Templating.WebExportPipeline.WebExportPipeline(PowerSharp.Export.Web.Templating.WebPipelineOptions? options = null) -> void
+PowerSharp.Export.Web.Templating.WebOutputFile
+PowerSharp.Export.Web.Templating.WebOutputFile.MediaType.get -> string!
+PowerSharp.Export.Web.Templating.WebOutputFile.Path.get -> string!
+PowerSharp.Export.Web.Templating.WebOutputFile.WriteAsync(System.IO.Stream! destination, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+PowerSharp.Export.Web.Templating.WebPipelineOptions
+PowerSharp.Export.Web.Templating.WebPipelineOptions.<Clone>$() -> PowerSharp.Export.Web.Templating.WebPipelineOptions!
+PowerSharp.Export.Web.Templating.WebPipelineOptions.AnimateShapes.get -> bool
+PowerSharp.Export.Web.Templating.WebPipelineOptions.AnimateShapes.init -> void
+PowerSharp.Export.Web.Templating.WebPipelineOptions.AnimateTransitions.get -> bool
+PowerSharp.Export.Web.Templating.WebPipelineOptions.AnimateTransitions.init -> void
+PowerSharp.Export.Web.Templating.WebPipelineOptions.EmbedImages.get -> bool
+PowerSharp.Export.Web.Templating.WebPipelineOptions.EmbedImages.init -> void
+PowerSharp.Export.Web.Templating.WebPipelineOptions.Engine.get -> PowerSharp.Export.Web.Templating.IWebTemplateEngine!
+PowerSharp.Export.Web.Templating.WebPipelineOptions.Engine.init -> void
+PowerSharp.Export.Web.Templating.WebPipelineOptions.Equals(PowerSharp.Export.Web.Templating.WebPipelineOptions? other) -> bool
+PowerSharp.Export.Web.Templating.WebPipelineOptions.Limits.get -> PowerSharp.Export.Web.Templating.WebTemplateLimits!
+PowerSharp.Export.Web.Templating.WebPipelineOptions.Limits.init -> void
+PowerSharp.Export.Web.Templating.WebPipelineOptions.Runtime.get -> PowerSharp.Rendering.Export.ExportRuntimeOptions!
+PowerSharp.Export.Web.Templating.WebPipelineOptions.Runtime.init -> void
+PowerSharp.Export.Web.Templating.WebPipelineOptions.Strict.get -> bool
+PowerSharp.Export.Web.Templating.WebPipelineOptions.Strict.init -> void
+PowerSharp.Export.Web.Templating.WebPipelineOptions.Validate() -> void
+PowerSharp.Export.Web.Templating.WebPipelineOptions.WebPipelineOptions() -> void
+PowerSharp.Export.Web.Templating.WebStorage
+PowerSharp.Export.Web.Templating.WebStorage.ContainsKey(string! key) -> bool
+PowerSharp.Export.Web.Templating.WebStorage.Put(string! key, PowerSharp.Export.Web.Templating.WebValue! value) -> void
+PowerSharp.Export.Web.Templating.WebStorage.TryGet(string! key, out PowerSharp.Export.Web.Templating.WebValue! value) -> bool
+PowerSharp.Export.Web.Templating.WebTemplateContext
+PowerSharp.Export.Web.Templating.WebTemplateContext.CancellationToken.get -> System.Threading.CancellationToken
+PowerSharp.Export.Web.Templating.WebTemplateContext.Global.get -> PowerSharp.Export.Web.Templating.WebStorage!
+PowerSharp.Export.Web.Templating.WebTemplateContext.Local.get -> PowerSharp.Export.Web.Templating.WebStorage!
+PowerSharp.Export.Web.Templating.WebTemplateContext.Model.get -> PowerSharp.Export.Web.Templating.WebValue!
+PowerSharp.Export.Web.Templating.WebTemplateContext.WithModel(PowerSharp.Export.Web.Templating.WebValue! subModel) -> PowerSharp.Export.Web.Templating.WebTemplateContext!
+PowerSharp.Export.Web.Templating.WebTemplateException
+PowerSharp.Export.Web.Templating.WebTemplateException.Column.get -> int
+PowerSharp.Export.Web.Templating.WebTemplateException.Line.get -> int
+PowerSharp.Export.Web.Templating.WebTemplateException.TemplateKey.get -> string!
+PowerSharp.Export.Web.Templating.WebTemplateException.WebTemplateException(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, string! message, string! templateKey, int line = 0, int column = 0, System.Exception? innerException = null) -> void
+PowerSharp.Export.Web.Templating.WebTemplateSet
+PowerSharp.Export.Web.Templating.WebTemplateSet.Add(string! key, string! templateText) -> void
+PowerSharp.Export.Web.Templating.WebTemplateSet.AddEmbedded(string! key, PowerSharp.Export.Web.Templating.WebTemplateSource! source) -> void
+PowerSharp.Export.Web.Templating.WebTemplateSet.Contains(string! key) -> bool
+PowerSharp.Export.Web.Templating.WebTemplateSource
+PowerSharp.Export.Web.Templating.WebTemplateSource.Text.get -> string!
+override PowerSharp.Export.Web.Templating.WebPipelineOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.Templating.WebPipelineOptions.GetHashCode() -> int
+override PowerSharp.Export.Web.Templating.WebPipelineOptions.ToString() -> string!
+static PowerSharp.Export.Web.Templating.SafeTemplateEngine.Instance.get -> PowerSharp.Export.Web.Templating.SafeTemplateEngine!
+static PowerSharp.Export.Web.Templating.WebPipelineOptions.operator !=(PowerSharp.Export.Web.Templating.WebPipelineOptions? left, PowerSharp.Export.Web.Templating.WebPipelineOptions? right) -> bool
+static PowerSharp.Export.Web.Templating.WebPipelineOptions.operator ==(PowerSharp.Export.Web.Templating.WebPipelineOptions? left, PowerSharp.Export.Web.Templating.WebPipelineOptions? right) -> bool
+static PowerSharp.Export.Web.Templating.WebTemplateSource.FromText(string! text) -> PowerSharp.Export.Web.Templating.WebTemplateSource!
+static PowerSharp.Export.Web.Templating.WebTemplateSource.FromUtf8(System.ReadOnlyMemory<byte> utf8) -> PowerSharp.Export.Web.Templating.WebTemplateSource!
