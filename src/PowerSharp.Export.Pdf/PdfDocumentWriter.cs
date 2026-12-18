@@ -144,6 +144,8 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     private FormXObjectRegistry? _forms;
     private TilingPatternWriter? _patterns;
     private LayerWriter? _layers;
+    private SoftMaskWriter? _softMasks;
+    private PageTransparencyTracker? _transparency;
     private PdfFontRegistry? _fonts;
     private bool _prePassDone;
     private PooledBufferWriter? _content;
@@ -292,9 +294,17 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
 
         // T27.05.02: layers with an opacity below 1 become transparency groups. The ExtGState registry knows the PDF/A part, which refuses them in PDF/A-1.
         PdfStreamFilter contentFilter = _settings.CompressContentStreams ? PdfStreamFilter.Flate : PdfStreamFilter.None;
-        _layers = new LayerWriter(_objects, _streams, _contentSettings, contentFilter, new ExtGStateRegistry(_objects, _settings.Xmp?.Identification?.PdfAPart ?? 0), _forms, _patterns);
+        // T27.05.04: the tracker learns which ExtGState dictionaries, groups, Form XObjects and patterns use transparency, so that a page that draws one gets its page group.
+        _transparency = new PageTransparencyTracker();
+        _forms.Transparency = _transparency;
+        _patterns.Transparency = _transparency;
+        _layers = new LayerWriter(_objects, _streams, _contentSettings, contentFilter, new ExtGStateRegistry(_objects, _settings.Xmp?.Identification?.PdfAPart ?? 0, _transparency), _forms, _patterns);
         _forms.Layers = _layers;
         _patterns.Layers = _layers;
+
+        // T27.05.03: the soft masks of layers; the mask content may hold layers and shared sub-lists of its own.
+        _softMasks = new SoftMaskWriter(_objects, _streams, _contentSettings, contentFilter, _forms, _patterns) { Layers = _layers };
+        _layers.SoftMasks = _softMasks.Write;
         _fonts = new PdfFontRegistry(_objects);
         PdfFileStructure.WriteHeader(_output, _settings.MajorVersion, _settings.MinorVersion);
         WriteEncryptionDictionary();
@@ -360,9 +370,12 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
 
         PdfStreamFilter filter = _settings.CompressContentStreams ? PdfStreamFilter.Flate : PdfStreamFilter.None;
         _ = _streams!.Write(contentsNumber, buffer.WrittenSpan, filter);
-        _ = _pages.AddPage(new PdfPageEntry(page.PageSize.Width, page.PageSize.Height, contentsNumber, emitter.Resources));
 
-        ReportClampedValues(pageIndex, content.ClampedValueCount + _forms!.TakeClampedValueCount() + _patterns!.TakeClampedValueCount() + _layers!.TakeClampedValueCount());
+        // FR-PDF-098: the page group of a page that uses transparency, in its own content or through a group, Form XObject or pattern it draws.
+        bool pageGroup = _transparency!.Uses(emitter.Resources);
+        _ = _pages.AddPage(new PdfPageEntry(page.PageSize.Width, page.PageSize.Height, contentsNumber, emitter.Resources, TransparencyGroup: pageGroup));
+
+        ReportClampedValues(pageIndex, content.ClampedValueCount + _forms!.TakeClampedValueCount() + _patterns!.TakeClampedValueCount() + _layers!.TakeClampedValueCount() + _softMasks!.TakeClampedValueCount());
         _state = State.Open;
     }
 

@@ -351,6 +351,9 @@ internal sealed class LayerWriter
         emitter.EmitLayerContent(page, content, payloads, depth, localToPage, ct);
         _clampedValues += writer.ClampedValueCount;
         _ = _streams.Write(number, buffer.WrittenSpan, _filter, (box, isolated, resources), WriteEntries);
+
+        // FR-PDF-098: a transparency group is transparency, so every page that draws it, directly or through a Form XObject or pattern, has a page group.
+        _states.Transparency?.MarkTransparent(number);
         GroupCount++;
         return number;
     }
