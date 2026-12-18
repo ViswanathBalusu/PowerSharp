@@ -1,0 +1,259 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using PowerSharp.Export.Pdf.Writer;
+using PowerSharp.Graphics.Text;
+using PowerSharp.Text.Fonts;
+
+namespace PowerSharp.Export.Pdf.Fonts;
+
+/// <summary>How the font program of a Type 0 font is embedded (spec 27 FR-PDF-184, FR-PDF-185); with the face it makes the key of <see cref="PdfFontRegistry"/>.</summary>
+internal enum PdfFontEmbedding
+{
+    /// <summary>The program holds the glyphs that the document shows, with glyph IDs kept, under a subset tag.</summary>
+    Subset = 0,
+
+    /// <summary>The complete program, without a subset tag: <c>Embedding = Full</c> or an <c>fsType</c> that forbids subsetting.</summary>
+    Full = 1,
+}
+
+/// <summary>
+/// Writes the objects of one Type 0 font at <c>EndDocument</c>, when the glyphs that every page shows are known: the Type 0 font object
+/// itself under <see cref="PdfFont.ObjectNumber"/>, its descendant CIDFont, the descriptor, the font program and the <c>ToUnicode</c> map. The
+/// embedders of S27.09 implement it.
+/// </summary>
+internal interface IPdfFontBodyWriter
+{
+    /// <summary>Writes the objects of a font; the object <see cref="PdfFont.ObjectNumber"/> must be written when the call returns.</summary>
+    /// <param name="font">The font, with every glyph that the document shows.</param>
+    /// <param name="objects">The object layer; no object is open.</param>
+    void WriteFont(PdfFont font, PdfObjectWriter objects);
+}
+
+/// <summary>
+/// The fonts of a PDF document (spec 27 section 3.5, FR-PDF-186, FR-PDF-212): it interns Type 0 fonts, so that one face is one font for the
+/// whole document, collects the glyphs that the pages show, and has the body of every font written at <c>EndDocument</c>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>Identity.</b> A font is named by the SHA-256 hash of the font program, the index of the face in it, the variation coordinates of the
+/// instance and the embedding mode, never by the family name: two files with the same family are two fonts, and the same file found under two
+/// names, or reached through two <see cref="IFontFaceRef"/> objects with equal content, is one. The same face in the modes
+/// <see cref="PdfFontEmbedding.Subset"/> and <see cref="PdfFontEmbedding.Full"/> is two fonts, because the programs differ.
+/// </para>
+/// <para>
+/// <b>Numbering and writing.</b> <see cref="Use(IFontFaceRef, PdfFontEmbedding, ReadOnlySpan{uint}, VariationCoordinates)"/> allocates the object
+/// number of a font the first time that the font is used (FR-PDF-022) and returns the same <see cref="PdfFont"/> afterwards, adding the glyphs
+/// of the call to its set; pages name the object number in their resources through <see cref="NameIn"/>. Nothing of a font is written while
+/// pages stream in. <see cref="Schedule"/> queues one writer in the <see cref="PdfDeferredPhase.Fonts"/> phase; it hands every font, in the order of first
+/// use, to the <see cref="IPdfFontBodyWriter"/> and fails if the writer leaves the object of the font unwritten. Once the bodies are written the registry accepts no more
+/// uses.
+/// </para>
+/// <para>An instance is not thread-safe.</para>
+/// </remarks>
+internal sealed class PdfFontRegistry
+{
+    // CIDs are 16-bit (Identity-H with two-byte codes), so a face may have at most 2^16 glyphs.
+    private const int MaxGlyphCount = 65536;
+
+    private readonly PdfObjectWriter _objects;
+    private readonly Dictionary<FontKey, PdfFont> _byKey = [];
+    private readonly List<PdfFont> _fonts = [];
+    private bool _written;
+
+    /// <summary>Creates an empty registry.</summary>
+    /// <param name="objects">The object layer that numbers the fonts.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="objects"/> is <see langword="null"/>.</exception>
+    public PdfFontRegistry(PdfObjectWriter objects)
+    {
+        ArgumentNullException.ThrowIfNull(objects);
+        _objects = objects;
+    }
+
+    /// <summary>Gets or sets the writer of the font bodies; it must be set before the bodies are written when any font was used (the embedders of S27.09 set it).</summary>
+    public IPdfFontBodyWriter? BodyWriter { get; set; }
+
+    /// <summary>Gets the number of fonts used so far.</summary>
+    public int FontCount => _fonts.Count;
+
+    /// <summary>Gets the fonts in the order of their first use.</summary>
+    public IReadOnlyList<PdfFont> Fonts => _fonts;
+
+    /// <summary>Gets a value that tells whether the bodies were written, after which <see cref="Use(IFontFaceRef, PdfFontEmbedding, ReadOnlySpan{uint}, VariationCoordinates)"/> is refused.</summary>
+    public bool IsWritten => _written;
+
+    /// <summary>Interns the font of a face and adds the glyphs that a page shows with it.</summary>
+    /// <param name="face">The face of a glyph run.</param>
+    /// <param name="embedding">The embedding mode.</param>
+    /// <param name="glyphIds">The glyph IDs that the page shows; may be empty, which only interns the font.</param>
+    /// <param name="variation">The variation coordinates of the instance; the default for a static face.</param>
+    /// <returns>The font; the same object for every use of an equal face and mode.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="face"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="embedding"/> is not a defined value, or a glyph ID is not below the glyph count of the face; no glyph is added then.</exception>
+    /// <exception cref="ArgumentException">The face has more than 65,536 glyphs, which 16-bit CIDs cannot address.</exception>
+    /// <exception cref="InvalidOperationException">The font bodies were written already.</exception>
+    public PdfFont Use(IFontFaceRef face, PdfFontEmbedding embedding, ReadOnlySpan<uint> glyphIds, VariationCoordinates variation = default)
+    {
+        ArgumentNullException.ThrowIfNull(face);
+        if (!Enum.IsDefined(embedding))
+        {
+            throw new ArgumentOutOfRangeException(nameof(embedding), embedding, "The embedding mode is not defined.");
+        }
+
+        if (_written)
+        {
+            throw new InvalidOperationException("The font bodies were written; no font can be used any more.");
+        }
+
+        FontFaceIdentity identity = face.Identity;
+        FontKey key = new(identity, variation, embedding);
+        if (!_byKey.TryGetValue(key, out PdfFont? font))
+        {
+            if (face.GlyphCount > MaxGlyphCount)
+            {
+                throw new ArgumentException(
+                    "The face has " + face.GlyphCount.ToString(CultureInfo.InvariantCulture) + " glyphs; a CID font has at most 65,536.",
+                    nameof(face));
+            }
+
+            ValidateGlyphs(face, glyphIds);
+
+            // FR-PDF-022: numbered at first reference, which is now; the objects of the body get later numbers.
+            font = new PdfFont(_fonts.Count, _objects.AllocateObjectNumber(), face, variation, embedding);
+            _byKey.Add(key, font);
+            _fonts.Add(font);
+        }
+        else
+        {
+            ValidateGlyphs(font.Face, glyphIds);
+        }
+
+        foreach (uint glyphId in glyphIds)
+        {
+            font.AddGlyph(glyphId);
+        }
+
+        return font;
+    }
+
+    /// <summary>Interns the font of a glyph run and adds the glyphs of the run.</summary>
+    /// <param name="run">The glyph run.</param>
+    /// <param name="embedding">The embedding mode.</param>
+    /// <param name="variation">The variation coordinates of the instance; the default for a static face.</param>
+    /// <returns>The font.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="run"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="embedding"/> is not a defined value.</exception>
+    /// <exception cref="ArgumentException">The face has more than 65,536 glyphs.</exception>
+    /// <exception cref="InvalidOperationException">The font bodies were written already.</exception>
+    public PdfFont Use(GlyphRun run, PdfFontEmbedding embedding, VariationCoordinates variation = default)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        return Use(run.Face, embedding, run.GlyphIds, variation);
+    }
+
+    /// <summary>Gets the resource name of a font in the resources of a page or Form XObject, listing the font there on its first use.</summary>
+    /// <param name="resources">The resource scope of the content that shows the font.</param>
+    /// <param name="font">A font of this registry.</param>
+    /// <returns>The name without the solidus, for example <c>F1</c>.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public static string NameIn(PdfResourceScope resources, PdfFont font)
+    {
+        ArgumentNullException.ThrowIfNull(resources);
+        ArgumentNullException.ThrowIfNull(font);
+        return resources.Use(PdfResourceKind.Font, font.ObjectNumber);
+    }
+
+    /// <summary>Queues the writer of the font bodies in the <see cref="PdfDeferredPhase.Fonts"/> phase, which runs at <c>EndDocument</c> after the last page.</summary>
+    /// <param name="queue">The queue of <c>EndDocument</c>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="queue"/> is <see langword="null"/>.</exception>
+    public void Schedule(DeferredObjectQueue queue)
+    {
+        ArgumentNullException.ThrowIfNull(queue);
+        queue.Add(PdfDeferredPhase.Fonts, WriteBodies);
+    }
+
+    /// <summary>Hands every font, in the order of first use, to <see cref="BodyWriter"/> and closes the registry. <see cref="Schedule"/> calls it at <c>EndDocument</c>.</summary>
+    /// <exception cref="InvalidOperationException">Fonts were used and <see cref="BodyWriter"/> is <see langword="null"/>, an object is open, the bodies were written already, or the writer left the object of a font unwritten.</exception>
+    public void WriteBodies()
+    {
+        if (_written)
+        {
+            throw new InvalidOperationException("The font bodies were written already.");
+        }
+
+        _written = true;
+        if (_fonts.Count == 0)
+        {
+            return;
+        }
+
+        IPdfFontBodyWriter writer = BodyWriter
+            ?? throw new InvalidOperationException("The document uses fonts but no font body writer is set.");
+        foreach (PdfFont font in _fonts)
+        {
+            if (_objects.OpenObjectNumber != 0)
+            {
+                throw new InvalidOperationException("Object " + _objects.OpenObjectNumber.ToString(CultureInfo.InvariantCulture) + " is open; the fonts are written at the top level.");
+            }
+
+            writer.WriteFont(font, _objects);
+            if (!_objects.IsWritten(font.ObjectNumber))
+            {
+                throw new InvalidOperationException("The font body writer did not write object " + font.ObjectNumber.ToString(CultureInfo.InvariantCulture) + " of font " + font.Index.ToString(CultureInfo.InvariantCulture) + ".");
+            }
+        }
+    }
+
+    private static void ValidateGlyphs(IFontFaceRef face, ReadOnlySpan<uint> glyphIds)
+    {
+        uint count = (uint)Math.Max(face.GlyphCount, 0);
+        foreach (uint glyphId in glyphIds)
+        {
+            if (glyphId >= count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(glyphIds), glyphId, "The glyph ID is not below the glyph count of the face (" + count.ToString(CultureInfo.InvariantCulture) + ").");
+            }
+        }
+    }
+
+    // FR-PDF-212: the font program hash, the face index, the variation coordinates and the embedding mode; the family name, weight and style of the
+    // identity are derived from the program and take no part.
+    private readonly struct FontKey : IEquatable<FontKey>
+    {
+        private readonly FontFaceIdentity _identity;
+        private readonly VariationCoordinates _variation;
+        private readonly PdfFontEmbedding _embedding;
+
+        public FontKey(FontFaceIdentity identity, VariationCoordinates variation, PdfFontEmbedding embedding)
+        {
+            _identity = identity;
+            _variation = variation;
+            _embedding = embedding;
+        }
+
+        public bool Equals(FontKey other)
+        {
+            return _identity.FaceIndex == other._identity.FaceIndex
+                && _embedding == other._embedding
+                && _variation.Equals(other._variation)
+                && _identity.ContentHash.SequenceEqual(other._identity.ContentHash);
+        }
+
+        public override bool Equals(object? obj)
+        {
+            return obj is FontKey other && Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            HashCode hash = default;
+            hash.AddBytes(_identity.ContentHash);
+            hash.Add(_identity.FaceIndex);
+            hash.Add(_variation);
+            hash.Add(_embedding);
+            return hash.ToHashCode();
+        }
+    }
+}

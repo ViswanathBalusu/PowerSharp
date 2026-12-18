@@ -609,7 +609,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.09.01 — Font registry and glyph accumulation
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T27.01.06
 - Spec: FR-PDF-186, FR-PDF-212
