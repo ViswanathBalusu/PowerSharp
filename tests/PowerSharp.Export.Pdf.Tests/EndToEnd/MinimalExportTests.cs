@@ -186,10 +186,14 @@ public sealed partial class MinimalExportTests
     // Life cycle -------------------------------------------------------------------------------------------------------------------------
 
     [TestMethod]
-    public void Capabilities_DeclareLinksAndTagsOnly()
+    [Requirement("FR-PDF-101")]
+    public void Capabilities_DeclareTheProfileSetThatIsWrittenToday()
     {
+        // T27.05.05: blend modes, soft masks and isolation reach the layer writer; gradients, tiled images and glyph runs join with their writers.
         using PdfDocumentWriter writer = new(new MemoryStream());
-        Assert.AreEqual(BackendCapabilities.Links | BackendCapabilities.StructureTags | BackendCapabilities.PatternPaint, writer.Capabilities);
+        BackendCapabilities expected = BackendCapabilities.Links | BackendCapabilities.StructureTags | BackendCapabilities.PatternPaint
+            | BackendCapabilities.BlendModes | BackendCapabilities.SoftMasks | BackendCapabilities.Isolation;
+        Assert.AreEqual(expected, writer.Capabilities);
     }
 
     [TestMethod]

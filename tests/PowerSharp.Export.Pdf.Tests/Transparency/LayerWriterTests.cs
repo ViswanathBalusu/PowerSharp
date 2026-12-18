@@ -644,7 +644,7 @@ public sealed class LayerWriterTests
     {
         NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(TwoFillsInLayer(new LayerParams(0.5f)), pdfAPart: 1));
         Assert.Contains("PDF/A-1", exception.Message);
-        Assert.Contains("T27.05.05", exception.Message);
+        Assert.Contains("T27.15.03", exception.Message);
         _ = Assert.ThrowsExactly<NotSupportedException>(() => Emit(TwoFillsInLayer(new LayerParams(1f, BlendMode.Multiply)), pdfAPart: 1));
 
         Assert.AreEqual(Flip + RedRect + BlueRect, Emit(TwoFillsInLayer(new LayerParams(1f)), pdfAPart: 1).Content);
@@ -696,7 +696,7 @@ public sealed class LayerWriterTests
 
     [TestMethod]
     [Requirement("FR-PDF-095")]
-    public void GroupBeyondTheSaveLimit_NamesTheRasterIslandTask()
+    public void GroupBeyondTheSaveLimit_NamesTheNestingFallbackTask()
     {
         DisplayListBuilder builder = new(s_pageSize);
         builder.PushClip(builder.AddPath(Rect(0, 0, 100, 100)));
@@ -708,7 +708,7 @@ public sealed class LayerWriterTests
 
         NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(
             () => Emit(builder.Build(), settings: new PdfContentWriterSettings { OneOperatorPerLine = true, MaxSaveDepth = 1 }));
-        Assert.Contains("T27.05.05", exception.Message);
+        Assert.Contains("T27.15.04", exception.Message);
     }
 
     [TestMethod]

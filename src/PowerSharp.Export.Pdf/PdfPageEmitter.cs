@@ -11,12 +11,14 @@ using PowerSharp.Export.Pdf.Reuse;
 using PowerSharp.Export.Pdf.Transparency;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
+using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 using Path = PowerSharp.Graphics.Paths.Path;
 
 namespace PowerSharp.Export.Pdf;
@@ -40,9 +42,14 @@ namespace PowerSharp.Export.Pdf;
 /// A construct whose writer belongs to a later story throws <see cref="NotSupportedException"/> naming that story, so the output is never
 /// silently different from the display list: solid paints with an alpha between 0 and 1 unless the content writer is given the ExtGStates of T27.04.01 (the registry of T27.05.01 provides them), other
 /// paints (shadings S27.06, image paints and image tiles S27.07), layers with opacity, a blend mode, a soft mask, effects or a composite
-/// operator (S27.05), images (S27.08), glyph runs and glyph clips (S27.10; <see cref="Graphics.Backends.BackendRunner"/> turns them into outlines because
+/// operator without the writers of S27.05, images other than raster islands (S27.08), glyph runs and glyph clips (S27.10; <see cref="Graphics.Backends.BackendRunner"/> turns them into outlines because
 /// <see cref="PdfDocumentWriter"/> does not declare <see cref="Graphics.Backends.BackendCapabilities.TextAsGlyphs"/>), and nesting
-/// deeper than the profile allows (raster islands with <c>PS2707</c>, T27.05.05).
+/// deeper than the profile allows (raster islands with <c>PS2707</c>, FR-PDF-066, T27.15.04).
+/// </para>
+/// <para>
+/// <b>Raster islands.</b> A <c>DrawImage</c> whose image is an <see cref="IslandImageResource"/>, which the shared planner puts in place of
+/// what PDF cannot express (effects, composite operators, shape and sweep gradients), is drawn by the <see cref="RasterIslandWriter"/> of the
+/// emitter (T27.05.05, FR-PDF-096): an image with a soft mask at the island bounds, followed by the invisible text of the glyph runs inside it.
 /// </para>
 /// <para>
 /// <b>Marked content (FR-PDF-065).</b> <see cref="BeginMarkedContent"/> and <see cref="EndMarkedContent"/> write <c>BMC</c> and
@@ -62,6 +69,7 @@ internal sealed class PdfPageEmitter
     private readonly FormXObjectRegistry? _forms;
     private readonly TilingPatternWriter? _patterns;
     private readonly LayerWriter? _layers;
+    private readonly RasterIslandWriter? _islands;
     private DisplayList? _page;
     private PdfMatrix? _baseToPage;
     private float _scaledOpacity = 1f;
@@ -74,8 +82,15 @@ internal sealed class PdfPageEmitter
     /// <param name="forms">The registry that decides which sub-lists are Form XObjects (T27.07.01), or <see langword="null"/> to inline every sub-list.</param>
     /// <param name="patterns">The writer of the tiling patterns (T27.07.02), or <see langword="null"/> to refuse pattern paints.</param>
     /// <param name="layers">The writer of the layer groups (T27.05.02), or <see langword="null"/> to refuse layers that need one (an opacity below 1, a blend mode, a soft mask).</param>
+    /// <param name="islands">The writer of the raster islands (T27.05.05), or <see langword="null"/> for <see cref="LayerWriter.Islands"/> of <paramref name="layers"/>; without either, islands are refused.</param>
     /// <exception cref="ArgumentNullException"><paramref name="content"/> or <paramref name="resources"/> is <see langword="null"/>.</exception>
-    public PdfPageEmitter(PdfContentWriter content, PdfResourceScope resources, FormXObjectRegistry? forms = null, TilingPatternWriter? patterns = null, LayerWriter? layers = null)
+    public PdfPageEmitter(
+        PdfContentWriter content,
+        PdfResourceScope resources,
+        FormXObjectRegistry? forms = null,
+        TilingPatternWriter? patterns = null,
+        LayerWriter? layers = null,
+        RasterIslandWriter? islands = null)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(resources);
@@ -84,6 +99,7 @@ internal sealed class PdfPageEmitter
         _forms = forms;
         _patterns = patterns;
         _layers = layers;
+        _islands = islands ?? layers?.Islands;
     }
 
     private enum ScopeKind : byte
@@ -362,7 +378,8 @@ internal sealed class PdfPageEmitter
                     }
 
                 case Opcode.DrawImage:
-                    throw NotYet("An image", "the image XObjects of S27.08");
+                    DrawImage(command.AsDrawImage(payloads), ct);
+                    break;
                 case Opcode.DrawGlyphRun:
                     throw NotYet("A glyph run", "the fonts and text output of S27.09 and S27.10 (BackendRunner draws it as outlines meanwhile)");
                 case Opcode.DrawList:
@@ -431,6 +448,36 @@ internal sealed class PdfPageEmitter
     {
         PdfMatrix effective = PdfMatrix.From(paint.Transform).Then(_content.CurrentTransform);
         return _patterns!.TryUse(_page!, paint, effective, depth + 1, Resources, ct, out name);
+    }
+
+    // FR-PDF-096: the image of a raster island that the planner made is rendered and drawn by the island writer; other images need S27.08.
+    // An island draws its whole construct at opacity 1 and with the whole image, which is how the planner writes it.
+    private void DrawImage(DrawImageView view, CancellationToken ct)
+    {
+        if (_page!.Resources[view.Image] is not IslandImageResource island || _islands is null)
+        {
+            throw NotYet("An image", "the image XObjects of S27.08");
+        }
+
+        if (view.Opacity <= 0f)
+        {
+            return;
+        }
+
+        if (view.Opacity < 1f || view.SourceRect != new RectangleF(0f, 0f, 1f, 1f))
+        {
+            throw NotYet("A raster island with an opacity or a source rectangle", "the image XObjects of S27.08");
+        }
+
+        if (_inTextObject)
+        {
+            throw new InvalidOperationException("A raster island cannot be drawn inside a text object.");
+        }
+
+        if (!_islands.TryDraw(_content, island, view.Transform, Resources, ct))
+        {
+            throw DepthLimit();
+        }
     }
 
     // FR-PDF-058: a FillPath directly followed by a StrokePath of the same path, both opaque and solid, is one B or B* operation.
@@ -692,7 +739,7 @@ internal sealed class PdfPageEmitter
     {
         return NotYet(
             string.Create(CultureInfo.InvariantCulture, $"Content nested deeper than the q limit of the profile (depth {_content.SaveDepth})"),
-            "the raster islands of T27.05.05 (FR-PDF-066, PS2707)");
+            "the nesting fallback of FR-PDF-066 (raster islands with PS2707, T27.15.04)");
     }
 
     private void Open(ScopeKind kind, bool scalesOpacity = false)

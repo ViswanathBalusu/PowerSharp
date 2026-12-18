@@ -55,9 +55,11 @@ internal enum LayerTreatment
 /// mode other than Normal, which keeps its group because isolation then changes the result. A layer with the Normal blend mode whose content is one
 /// fill or stroke with a solid paint is written in place when the content writer applies the alpha of colors, with its opacity multiplied into
 /// the alpha of that one command; one object cannot overlap itself, so the result equals that of the group. Every other layer with an opacity
-/// below 1, a blend mode, or a soft mask is a group. Opacity 0 draws nothing. A composite operator other than source-over and effects need the
-/// raster islands of T27.05.05 and throw <see cref="NotSupportedException"/>, as does a layer that needs transparency in a PDF/A-1 document
-/// (flattening, FR-PDF-102, is the work of that task) and a soft mask while <see cref="SoftMasks"/> is not set (T27.05.03).
+/// below 1, a blend mode, or a soft mask is a group. Opacity 0 draws nothing. A composite operator other than source-over and effects never
+/// reach the writer: the backend does not declare them (<see cref="PdfBackendCapabilities"/>), so the planner draws such layers as raster
+/// islands (<see cref="Islands"/>, T27.05.05); a page that was not planned for the backend and still has one throws
+/// <see cref="NotSupportedException"/>, as does a layer that needs transparency in a PDF/A-1 document (flattening, FR-PDF-102, is T27.15.03)
+/// and a soft mask while <see cref="SoftMasks"/> is not set (T27.05.03).
 /// </para>
 /// <para>
 /// <b>The group.</b> The Form XObject is <c>&lt;&lt; /Type /XObject /Subtype /Form /BBox [...] /Group &lt;&lt; /S /Transparency /I … /K false /CS
@@ -134,6 +136,12 @@ internal sealed class LayerWriter
     /// <summary>Gets or sets the writer of the soft masks (T27.05.03); <see langword="null"/> refuses layers with a mask.</summary>
     public SoftMaskFactory? SoftMasks { get; set; }
 
+    /// <summary>
+    /// Gets or sets the writer of the raster islands (T27.05.05) that the content of groups, shared sub-lists, patterns and soft masks draws:
+    /// every emitter that is given this layer writer uses it, or <see langword="null"/> to refuse islands.
+    /// </summary>
+    public RasterIslandWriter? Islands { get; set; }
+
     /// <summary>Returns the number of real operands that the content writers of the groups clamped since the last call, for <c>PS2706</c>.</summary>
     /// <returns>The count; it starts again at zero.</returns>
     public int TakeClampedValueCount()
@@ -151,13 +159,13 @@ internal sealed class LayerWriter
     /// <param name="canScaleColorAlpha"><see langword="true"/> when the content writer of the invoking content applies the alpha of colors (<see cref="PdfContentWriter.AppliesColorAlpha"/>), which <see cref="LayerTreatment.ScaledInline"/> needs.</param>
     /// <returns>The treatment.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="page"/> is <see langword="null"/>.</exception>
-    /// <exception cref="NotSupportedException">The layer needs a composite operator, effects, a soft mask or transparency flattening that belongs to a later story.</exception>
+    /// <exception cref="NotSupportedException">The layer needs a composite operator or effects, which the planner draws as raster islands, or a soft mask or transparency flattening whose writer is not available.</exception>
     public LayerTreatment Classify(DisplayList page, in LayerParams layer, ReadOnlySpan<Command> content, CommandPayloads payloads, bool canScaleColorAlpha)
     {
         ArgumentNullException.ThrowIfNull(page);
         if (layer.Composite != CompositeOperator.SourceOver)
         {
-            throw new NotSupportedException("A layer with the composite operator " + layer.Composite.ToString() + " cannot be written to PDF yet; it needs the raster islands of T27.05.05 (FR-DLS-079).");
+            throw new NotSupportedException("A layer with the composite operator " + layer.Composite.ToString() + " cannot be written to PDF as a group; the planner draws it as a raster island (T27.05.05, FR-DLS-079), so plan the page for PdfBackendCapabilities.");
         }
 
         if (layer.Opacity <= 0f)
@@ -167,7 +175,7 @@ internal sealed class LayerWriter
 
         if (layer.Effects is { IsEmpty: false })
         {
-            throw new NotSupportedException("A layer with effects cannot be written to PDF yet; it needs the raster islands of T27.05.05 (FR-PDF-096).");
+            throw new NotSupportedException("A layer with effects cannot be written to PDF as a group; the planner draws it as a raster island (T27.05.05, FR-PDF-096), so plan the page for PdfBackendCapabilities.");
         }
 
         PaintScan paints = ScanPaints(page, content);
@@ -184,7 +192,7 @@ internal sealed class LayerWriter
 
         if (!_states.AllowsTransparency)
         {
-            throw new NotSupportedException("A transparent layer cannot be written to PDF/A-1 yet; it needs the flattening of T27.05.05 (FR-PDF-102).");
+            throw new NotSupportedException("A transparent layer cannot be written to PDF/A-1 yet; it needs the transparency flattening of T27.15.03 (FR-PDF-102).");
         }
 
         if (layer.Mask is not null && SoftMasks is null)

@@ -17,6 +17,8 @@ using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.Rendering.Raster;
 
 namespace PowerSharp.Export.Pdf;
 
@@ -92,6 +94,21 @@ internal sealed record PdfDocumentWriterSettings
     /// the encryption dictionary as the first object after the header and encrypts every string and stream after that (FR-PDF-374).
     /// </summary>
     public PdfEncryptionSettings? Encryption { get; init; }
+
+    /// <summary>
+    /// Gets the renderer of the raster islands that the planner makes of what PDF cannot express (T27.05.05, FR-PDF-096), or
+    /// <see langword="null"/> for the managed rasterizer (<see cref="ManagedRasterBackend"/>), created when the first island is drawn.
+    /// </summary>
+    public IRasterIslandRenderer? IslandRenderer { get; init; }
+
+    /// <summary>Gets <c>RasterIslandDpi</c>, 72 to 1,200, or <see langword="null"/> to render islands at the resolution the planner chose (FR-PDF-103).</summary>
+    public float? RasterIslandDpi { get; init; }
+
+    /// <summary>Gets the most pixels of one raster island, the raster-island limit of spec 05 (FR-PDF-103); islands above it are rendered at a lower resolution with <c>PS2710</c>.</summary>
+    public long RasterIslandPixelLimit { get; init; } = ResourceLimits.Server.MaxRasterIslandPixels;
+
+    /// <summary>Gets <c>InvisibleTextOverIslands</c>: whether the glyph runs inside raster islands are written over them with text rendering mode 3 (FR-PDF-097), once the text output of S27.10 provides their fonts.</summary>
+    public bool InvisibleTextOverIslands { get; init; } = true;
 }
 
 /// <summary>
@@ -111,10 +128,12 @@ internal sealed record PdfDocumentWriterSettings
 /// </para>
 /// <para>
 /// <b>Pages.</b> <see cref="PdfPageEmitter"/> translates each page; what it cannot write yet is listed there and throws
-/// <see cref="NotSupportedException"/>. <see cref="Capabilities"/> declares <see cref="BackendCapabilities.Links"/> and
-/// <see cref="BackendCapabilities.StructureTags"/>, so that links, tags and artifacts reach the emitter, which ignores them until their
-/// stories land, and <see cref="BackendCapabilities.PatternPaint"/>, so that pattern paints become tiling patterns (T27.07.02); every other construct is rewritten by the shared planner (glyph runs become outlines, effects become raster islands).
-/// A value clamped to the implementation limits of the profile is reported as <c>PS2706</c> once per page.
+/// <see cref="NotSupportedException"/>. <see cref="Capabilities"/> is <see cref="PdfBackendCapabilities.For"/> the PDF/A part of the profile
+/// (T27.05.05, FR-PDF-101): links and structure tags, which the emitter ignores until their stories land, pattern paints as tiling patterns
+/// (T27.07.02), and outside PDF/A-1 blend modes, soft masks and isolated groups as transparency groups (S27.05); every other construct is
+/// rewritten by the shared planner (glyph runs become outlines; effects, composite operators and shape gradients become raster islands, which
+/// <see cref="RasterIslandWriter"/> draws as images with a soft mask). A value clamped to the implementation limits of the profile is reported
+/// as <c>PS2706</c> once per page.
 /// </para>
 /// <para>
 /// <b>Life cycle.</b> One document per instance: <see cref="BeginDocument"/>, <see cref="RenderPage"/> for each page in order,
@@ -125,9 +144,6 @@ internal sealed record PdfDocumentWriterSettings
 /// </remarks>
 internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
 {
-    /// <summary>The constructs the writer declares to the planner today; the profile-dependent set comes with T27.05.05.</summary>
-    public const BackendCapabilities SupportedCapabilities = BackendCapabilities.Links | BackendCapabilities.StructureTags | BackendCapabilities.PatternPaint;
-
     private const int InitialContentCapacity = 16 * 1024;
 
     private readonly Stream _destination;
@@ -145,6 +161,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     private TilingPatternWriter? _patterns;
     private LayerWriter? _layers;
     private SoftMaskWriter? _softMasks;
+    private RasterIslandWriter? _islands;
     private PageTransparencyTracker? _transparency;
     private PdfFontRegistry? _fonts;
     private bool _prePassDone;
@@ -192,6 +209,16 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
             throw new ArgumentOutOfRangeException(nameof(settings), settings.CompressionLevel, "The compression level is not defined.");
         }
 
+        if (settings.RasterIslandDpi is { } islandDpi && !(islandDpi >= RasterIslandWriterSettings.MinimumDpi && islandDpi <= RasterIslandWriterSettings.MaximumDpi))
+        {
+            throw new ArgumentOutOfRangeException(nameof(settings), islandDpi, "RasterIslandDpi must be 72 to 1200.");
+        }
+
+        if (settings.RasterIslandPixelLimit < IslandResolution.MinimumPixelLimit)
+        {
+            throw new ArgumentOutOfRangeException(nameof(settings), settings.RasterIslandPixelLimit, "RasterIslandPixelLimit must be at least 16.");
+        }
+
         if (settings.Encryption is { } encryption)
         {
             // FR-PDF-361: the version that the algorithm needs replaces the requested one before anything depends on it (object streams, date form, header).
@@ -224,8 +251,17 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         Abandoned,
     }
 
-    /// <inheritdoc/>
-    public BackendCapabilities Capabilities => SupportedCapabilities;
+    /// <summary>Gets the constructs that the planner leaves to the writer: <see cref="PdfBackendCapabilities.For"/> the PDF/A part of the profile (FR-PDF-101).</summary>
+    public BackendCapabilities Capabilities => PdfBackendCapabilities.For(PdfAPart);
+
+    /// <summary>Gets the number of raster islands drawn so far (T27.05.05).</summary>
+    public int RasterIslandCount => _islands?.IslandCount ?? 0;
+
+    /// <summary>Gets the number of distinct raster-island images written so far; islands with the same pixels share one (FR-PDF-100).</summary>
+    public int RasterIslandImageCount => _islands?.ImageCount ?? 0;
+
+    // The PDF/A part that the XMP identification claims, 0 for none; it decides the transparency of the profile.
+    private int PdfAPart => _settings.Xmp?.Identification?.PdfAPart ?? 0;
 
     /// <summary>Gets a value that tells whether the file uses object streams and a cross-reference stream.</summary>
     public bool UsesObjectStreams { get; }
@@ -245,6 +281,13 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     /// <summary>Gets the fonts of the document (T27.09.01, FR-PDF-186): the page emitter interns the faces of its glyph runs here, and <see cref="EndDocument"/> has the bodies written in the fonts phase.</summary>
     /// <exception cref="InvalidOperationException">No document was begun.</exception>
     internal PdfFontRegistry Fonts => _fonts ?? throw new InvalidOperationException("No document is open; call BeginDocument first.");
+
+    /// <summary>
+    /// Gets the writer of the raster islands (T27.05.05). The text output of S27.10 sets its <see cref="RasterIslandWriter.TextFont"/>, so that the
+    /// glyph runs inside islands are written as invisible text in the fonts it embeds (FR-PDF-097); until then no invisible text is written.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">No document was begun.</exception>
+    internal RasterIslandWriter Islands => _islands ?? throw new InvalidOperationException("No document is open; call BeginDocument first.");
 
     /// <summary>Gets the associated files that the export extension asked for, in the order of the calls; filled when <see cref="EndDocument"/> has called the extension. The associated-file writer (T27.19.01) writes them.</summary>
     internal IReadOnlyList<PdfAssociatedFileRequest> ExtensionAssociatedFiles => _extensionFiles;
@@ -298,7 +341,23 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         _transparency = new PageTransparencyTracker();
         _forms.Transparency = _transparency;
         _patterns.Transparency = _transparency;
-        _layers = new LayerWriter(_objects, _streams, _contentSettings, contentFilter, new ExtGStateRegistry(_objects, _settings.Xmp?.Identification?.PdfAPart ?? 0, _transparency), _forms, _patterns);
+        _layers = new LayerWriter(_objects, _streams, _contentSettings, contentFilter, new ExtGStateRegistry(_objects, PdfAPart, _transparency), _forms, _patterns);
+
+        // T27.05.05: the raster islands of what PDF cannot express; every emitter that is given the layer writer draws them. PDF/A-1 islands must be opaque.
+        _islands = new RasterIslandWriter(
+            _objects,
+            _streams,
+            _settings.IslandRenderer ?? new LazyIslandRenderer(),
+            new RasterIslandWriterSettings
+            {
+                Dpi = _settings.RasterIslandDpi,
+                PixelLimit = _settings.RasterIslandPixelLimit,
+                Opaque = PdfAPart == 1,
+                InvisibleText = _settings.InvisibleTextOverIslands,
+                Diagnostics = _settings.Diagnostics,
+            },
+            _transparency);
+        _layers.Islands = _islands;
         _forms.Layers = _layers;
         _patterns.Layers = _layers;
 
@@ -364,6 +423,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
             _forms!.CountPage(page, ct);
         }
 
+        _islands!.PageIndex = pageIndex;
         PdfPageEmitter emitter = new(content, new PdfResourceScope(), _forms, _patterns, _layers);
         emitter.EmitPage(page, ct);
         _contentDigest?.Append(buffer.WrittenSpan);
@@ -637,6 +697,17 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         }
 
         return result;
+    }
+
+    // The managed rasterizer as the default island renderer, created when the first island is drawn, so documents without islands do not pay for it.
+    private sealed class LazyIslandRenderer : IRasterIslandRenderer
+    {
+        private ManagedRasterBackend? _renderer;
+
+        public RasterIsland Render(IslandRequest request, CancellationToken ct)
+        {
+            return (_renderer ??= new ManagedRasterBackend()).Render(request, ct);
+        }
     }
 
     // FR-PDF-043: values beyond the implementation limits of the profile were clamped on this page.
