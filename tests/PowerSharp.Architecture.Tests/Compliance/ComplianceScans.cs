@@ -23,6 +23,12 @@ internal static partial class ComplianceScans
         "metered", "metering",
     };
 
+    /// <summary>
+    /// Members whose names hold a licensing word without being about licensing: <c>SvgEvent.OnActivate</c> names the SVG event <c>activate</c> (W3C SVG 1.1 section 18, spec 29 FR-SVG-088),
+    /// whose attribute is <c>onactivate</c>. Each entry is the declaring type and the member name, joined by a dot.
+    /// </summary>
+    private static readonly HashSet<string> s_unrelatedMembers = new(StringComparer.Ordinal) { "PowerSharp.Export.Svg.SvgEvent.OnActivate" };
+
     /// <summary>Words of a constant's name that say it is a version or revision number.</summary>
     private static readonly HashSet<string> s_versionWords = new(StringComparer.Ordinal) { "version", "versions", "revision" };
 
@@ -116,7 +122,7 @@ internal static partial class ComplianceScans
             violations.Add($"{facts.AssemblyName} defines the type {type}. PowerSharp is MIT licensed and has no license key, activation or metering code; only {FacadeAssembly} may carry no-op shims (FR-CMP-004, FR-CMP-067, TR-CMP-004).");
         }
 
-        foreach (MemberFact member in facts.Members.Where(static member => HasLicensingWord(member.Name)))
+        foreach (MemberFact member in facts.Members.Where(static member => IsLicensingMember(member)))
         {
             violations.Add($"{facts.AssemblyName} defines the member {member.DeclaringType}.{member.Name}. PowerSharp has no license key, activation or metering code outside {FacadeAssembly} (FR-CMP-004, TR-CMP-004).");
         }
@@ -148,7 +154,7 @@ internal static partial class ComplianceScans
         IReadOnlyList<string> network = NetworkReferences(facts);
         bool licensingCode = serviceUrls.Count > 0
             || facts.TypeNames.Any(static name => HasLicensingWord(SimpleName(name)))
-            || facts.Members.Any(static member => HasLicensingWord(member.Name));
+            || facts.Members.Any(static member => IsLicensingMember(member));
         if (network.Count > 0 && licensingCode)
         {
             violations.Add($"{facts.AssemblyName} refers to network APIs ({string.Join(", ", network)}) and contains licensing, activation or metering code, so it can reach a license service. Library code never contacts one (FR-CMP-005).");
@@ -218,6 +224,11 @@ internal static partial class ComplianceScans
     private static bool IsFacade(ComplianceFacts facts)
     {
         return string.Equals(facts.AssemblyName, FacadeAssembly, StringComparison.Ordinal);
+    }
+
+    private static bool IsLicensingMember(MemberFact member)
+    {
+        return HasLicensingWord(member.Name) && !s_unrelatedMembers.Contains(member.DeclaringType + "." + member.Name);
     }
 
     private static bool HasLicensingWord(string name)

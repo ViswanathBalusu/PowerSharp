@@ -44,7 +44,9 @@ namespace PowerSharp.Export.Svg;
 /// <b>Callbacks (FR-SVG-086).</b> The <c>onShape</c> action runs once per shape group, in document order, before the group is written, and sees an
 /// <see cref="SvgShapeGroup"/>. An exception of the action leaves the emitter unchanged; the action of an export is
 /// <see cref="SvgCallbackInvoker.InvokeShape"/>, which wraps the public <see cref="SvgShapeContext"/> around the group and turns an exception of the
-/// callback into <see cref="SvgExportException"/> with <c>PS2909</c> (T29.11.01).
+/// callback into <see cref="SvgExportException"/> with <c>PS2909</c> (T29.11.01). The event handlers that the action set through
+/// <see cref="SvgShapeContext.SetEventHandler"/> are written after the other attributes when the export allows them, and dropped, once and counted, when it does not
+/// (<see cref="SvgEventAttributes"/>, FR-SVG-088, T29.11.02).
 /// </para>
 /// <para>
 /// <b>Background and artifacts (FR-SVG-017).</b> A page background that is not fully transparent is a <c>&lt;rect&gt;</c> of the size of the page, which is the
@@ -65,7 +67,8 @@ namespace PowerSharp.Export.Svg;
 /// </para>
 /// <para>
 /// <b>What is not written yet.</b> Structure tags are tracked and write nothing (their accessibility attributes are T29.10.03), and a link writes nothing
-/// until T29.10.01. A command whose writer belongs to a later story throws <see cref="NotSupportedException"/> naming that story, so that the
+/// until <c>LinkTarget</c> exists in the display list (spec 03 section 4.8): the <c>&lt;a&gt;</c> writer is <c>SvgLinkWriter</c> (T29.10.01), and the wiring waits for the
+/// target type. A command whose writer belongs to a later story throws <see cref="NotSupportedException"/> naming that story, so that the
 /// output is never silently different from the display list (as the PDF emitter does): gradient and pattern paints (T29.04.01 to T29.04.03), sub-lists (T29.04.04), layers
 /// (T29.05.01), images (T29.07.01) and glyph runs (T29.08.01).
 /// </para>
@@ -84,6 +87,7 @@ internal sealed class SvgPageEmitter
     private readonly bool _accessibility;
     private readonly float? _hairlineWidth;
     private readonly Action<SvgShapeGroup>? _onShape;
+    private readonly SvgEventAttributes _events;
     private readonly DiagnosticsReporter? _diagnostics;
     private readonly HashSet<string> _ids = new(StringComparer.Ordinal);
     private readonly List<OpenScope> _scopes = [];
@@ -100,6 +104,10 @@ internal sealed class SvgPageEmitter
     /// <see langword="null"/> to write hairlines as <c>stroke-width="1"</c> with <c>vector-effect="non-scaling-stroke"</c> (FR-SVG-026); a width in points
     /// (<see cref="SvgStrokeWriter.SimpleHairlineWidth"/> in the <c>Simple</c> preset, spec 29 section 6.1) to write them as that fixed width.
     /// </param>
+    /// <param name="events">
+    /// The event attributes of the export (FR-SVG-088), shared by the pages of a deck so that <c>PS2910</c> is reported once; <see langword="null"/> for an export
+    /// without <c>AllowEventAttributes</c>, which drops the handlers that callbacks set.
+    /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="body"/> or <paramref name="definitions"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="body"/> is sealed or already holds markup.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="hairlineWidth"/> is not positive and finite.</exception>
@@ -109,7 +117,8 @@ internal sealed class SvgPageEmitter
         bool accessibility = true,
         Action<SvgShapeGroup>? onShape = null,
         DiagnosticsReporter? diagnostics = null,
-        float? hairlineWidth = null)
+        float? hairlineWidth = null,
+        SvgEventAttributes? events = null)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(definitions);
@@ -129,6 +138,7 @@ internal sealed class SvgPageEmitter
         _accessibility = accessibility;
         _hairlineWidth = hairlineWidth;
         _onShape = onShape;
+        _events = events ?? new SvgEventAttributes(allowed: false, diagnostics);
         _diagnostics = diagnostics;
     }
 
@@ -143,6 +153,9 @@ internal sealed class SvgPageEmitter
 
     /// <summary>Gets the definitions of the document.</summary>
     public SvgDefinitions Definitions => _definitions;
+
+    /// <summary>Gets the event attributes of the export: whether handlers are written, and how many were written and dropped.</summary>
+    public SvgEventAttributes Events => _events;
 
     /// <summary>Gets the number of shape groups written so far.</summary>
     public int ShapeGroupCount => _shapeGroups;
@@ -274,7 +287,7 @@ internal sealed class SvgPageEmitter
                     CloseGroup(ScopeKind.Tag, command, index);
                     break;
                 case Opcode.Link:
-                    // FR-SVG-080: a link becomes an <a> with T29.10.01; until then it draws nothing.
+                    // FR-SVG-080: a link becomes an <a> (SvgLinkWriter) once the display list can name the target (LinkTarget, spec 03 section 4.8); until then it draws nothing.
                     break;
                 case Opcode.PushTransform:
                     // FR-SVG-022: nothing is written until something is drawn inside, so that transforms that follow each other fold into one group.
@@ -361,6 +374,9 @@ internal sealed class SvgPageEmitter
         {
             _ = _body.Attribute(attribute.Key, attribute.Value);
         }
+
+        // FR-SVG-088: the handlers that callbacks set, written last and only with AllowEventAttributes; otherwise dropped and counted.
+        _events.Write(_body, group);
 
         _shapeGroups++;
         return true;

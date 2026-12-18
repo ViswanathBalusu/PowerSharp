@@ -21,13 +21,17 @@ namespace PowerSharp.Export.Svg;
 /// <para>
 /// <b>Attributes.</b> <see cref="SetAttribute"/> takes <c>class</c>, <c>role</c>, <c>aria-label</c>, <c>aria-hidden</c> and <c>data-*</c> and
 /// refuses every other name, so that no event attribute, link or style can reach the output through a callback (FR-SVG-089); the
-/// opt-in event attributes of T29.11.02 have their own path. Setting a name again replaces its value and keeps its place. The
+/// opt-in event attributes have their own path, <see cref="SetEventHandler"/> (T29.11.02). Setting a name again replaces its value and keeps its place. The
 /// attributes are written after <c>id</c> and <c>data-ref</c> in the order in which they were first set.
 /// </para>
 /// </remarks>
 internal sealed class SvgShapeGroup
 {
+    private static readonly KeyValuePair<SvgEvent, string>[] s_noHandlers = [];
+
     private readonly List<KeyValuePair<string, string>> _attributes = [];
+
+    private List<KeyValuePair<SvgEvent, string>>? _handlers;
 
     private string _id;
 
@@ -99,6 +103,34 @@ internal sealed class SvgShapeGroup
         }
 
         _attributes.Add(new KeyValuePair<string, string>(name, value));
+    }
+
+    /// <summary>Gets the event handlers that were set, in the order of their first use; empty unless a callback called <see cref="SetEventHandler"/>.</summary>
+    public IReadOnlyList<KeyValuePair<SvgEvent, string>> EventHandlers => _handlers ?? (IReadOnlyList<KeyValuePair<SvgEvent, string>>)s_noHandlers;
+
+    /// <summary>
+    /// Sets the handler of an event (FR-SVG-088). Handlers are kept apart from <see cref="Attributes"/> and are written by <see cref="SvgEventAttributes"/> only, when the
+    /// export allows event attributes (FR-SVG-089). Setting an event again replaces its script and keeps its place.
+    /// </summary>
+    /// <param name="svgEvent">The event.</param>
+    /// <param name="script">The script, not yet escaped; at most 16 KiB of UTF-8.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="svgEvent"/> is not one of the 19 events.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="script"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="script"/> is longer than 16 KiB.</exception>
+    public void SetEventHandler(SvgEvent svgEvent, string script)
+    {
+        SvgEventAttributes.ValidateHandler(svgEvent, script);
+        _handlers ??= [];
+        for (int i = 0; i < _handlers.Count; i++)
+        {
+            if (_handlers[i].Key == svgEvent)
+            {
+                _handlers[i] = new KeyValuePair<SvgEvent, string>(svgEvent, script);
+                return;
+            }
+        }
+
+        _handlers.Add(new KeyValuePair<SvgEvent, string>(svgEvent, script));
     }
 
     private static bool IsAllowedAttribute(string name)

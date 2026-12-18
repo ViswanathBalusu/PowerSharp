@@ -122,6 +122,33 @@ public sealed class NoLicensingTests
     }
 
     [TestMethod]
+    public void CheckNoLicensingTypes_TheSvgActivateEvent_IsNotLicensingCode()
+    {
+        ComplianceFacts facts = new FixtureAssembly("PowerSharp.Export.Svg")
+            .WithType("PowerSharp.Export.Svg.SvgEvent")
+            .WithConstant("PowerSharp.Export.Svg.SvgEvent", "OnActivate", "onactivate")
+            .Build();
+
+        IReadOnlyList<string> violations = CheckAll(facts);
+
+        AssertNone(violations);
+    }
+
+    [TestMethod]
+    public void CheckNoLicensingTypes_AnotherMemberCalledOnActivate_StillFails()
+    {
+        ComplianceFacts facts = new FixtureAssembly(Fixtures)
+            .WithType("Fixture.Licensing.SvgEvent")
+            .WithConstant("Fixture.Licensing.SvgEvent", "OnActivate", "onactivate")
+            .Build();
+
+        IReadOnlyList<string> violations = ComplianceScans.CheckNoLicensingTypes(facts);
+
+        Assert.HasCount(1, violations);
+        StringAssert.Contains(violations[0], "Fixture.Licensing.SvgEvent.OnActivate", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
     [DataRow("Fixture.Licensing.Relicensing")]
     [DataRow("Fixture.Licensing.Meter")]
     [DataRow("Fixture.Licensing.PowerSharpTelemetry")]

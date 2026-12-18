@@ -25,7 +25,12 @@ namespace PowerSharp.Export.Svg;
 /// <para>
 /// <b>Lifetime.</b> The context is valid during the callback. After it returns, the setters throw <see cref="InvalidOperationException"/>,
 /// because the group has been written. The properties that read remain readable. <see cref="Shape"/> is for reading: changing the
-/// presentation during the export fails it (FR-SVG-002). The event handlers of FR-SVG-088 are set through <c>SetEventHandler</c> (T29.11.02).
+/// presentation during the export fails it (FR-SVG-002).
+/// </para>
+/// <para>
+/// <b>Event handlers.</b> <see cref="SetEventHandler"/> is the only way to put an <c>on*</c> attribute into the output (FR-SVG-089). A handler is written on the group
+/// when the export has <c>AllowEventAttributes</c>; without it the handler is dropped, with one <c>PS2910</c> per export and a count in the statistics (FR-SVG-088).
+/// A handler is code: the exporter escapes it but does not inspect it.
 /// </para>
 /// </remarks>
 public sealed class SvgShapeContext
@@ -93,6 +98,19 @@ public sealed class SvgShapeContext
         RequireOpen();
         ArgumentNullException.ThrowIfNull(label);
         _group.SetAttribute("aria-label", label);
+    }
+
+    /// <summary>Sets the script of an event handler of the group; it is written as the attribute of the event only when the export allows event attributes.</summary>
+    /// <param name="svgEvent">The event; <see cref="SvgEvent.OnClick"/> is written as <c>onclick</c>.</param>
+    /// <param name="script">The script, any text up to 16 KiB of UTF-8; it is XML-escaped when written. Setting the same event again replaces the script.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="svgEvent"/> is not one of the 19 events.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="script"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="script"/> is longer than 16 KiB (FR-SVG-089).</exception>
+    /// <exception cref="InvalidOperationException">The callback has returned.</exception>
+    public void SetEventHandler(SvgEvent svgEvent, string script)
+    {
+        RequireOpen();
+        _group.SetEventHandler(svgEvent, script);
     }
 
     /// <summary>Ends the validity of the context, which the exporter does when the callback returns or throws.</summary>

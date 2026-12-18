@@ -62,3 +62,24 @@ PowerSharp.Export.Svg.SvgTextSpanContext.SetData(string! name, string! value) ->
 PowerSharp.Export.Svg.SvgTextSpanContext.TextBody.get -> PowerSharp.RichText.TextBody!
 static PowerSharp.Export.Svg.SvgCallbacks.operator !=(PowerSharp.Export.Svg.SvgCallbacks? left, PowerSharp.Export.Svg.SvgCallbacks? right) -> bool
 static PowerSharp.Export.Svg.SvgCallbacks.operator ==(PowerSharp.Export.Svg.SvgCallbacks? left, PowerSharp.Export.Svg.SvgCallbacks? right) -> bool
+PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgEvent.OnAbort = 11 -> PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgEvent.OnActivate = 2 -> PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgEvent.OnBegin = 16 -> PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgEvent.OnClick = 3 -> PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgEvent.OnEnd = 17 -> PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgEvent.OnError = 12 -> PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgEvent.OnFocusIn = 0 -> PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgEvent.OnFocusOut = 1 -> PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgEvent.OnLoad = 9 -> PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgEvent.OnMouseDown = 4 -> PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgEvent.OnMouseMove = 7 -> PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgEvent.OnMouseOut = 8 -> PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgEvent.OnMouseOver = 6 -> PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgEvent.OnMouseUp = 5 -> PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgEvent.OnRepeat = 18 -> PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgEvent.OnResize = 13 -> PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgEvent.OnScroll = 14 -> PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgEvent.OnUnload = 10 -> PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgEvent.OnZoom = 15 -> PowerSharp.Export.Svg.SvgEvent
+PowerSharp.Export.Svg.SvgShapeContext.SetEventHandler(PowerSharp.Export.Svg.SvgEvent svgEvent, string! script) -> void

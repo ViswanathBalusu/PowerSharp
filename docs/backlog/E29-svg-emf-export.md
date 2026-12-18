@@ -507,7 +507,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.11.02 — Opt-in event attributes
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T29.11.01
 - Spec: FR-SVG-088, FR-SVG-089
