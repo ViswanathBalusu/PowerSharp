@@ -38,7 +38,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.01.01 — Fill records and shared value types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: S04.03
 - Spec: IR-FMT-001, IR-FMT-005, IR-FMT-006, FR-FMT-001, FR-FMT-002, FR-FMT-003

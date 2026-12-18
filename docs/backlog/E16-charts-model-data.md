@@ -1706,7 +1706,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.21.08 — P2 modern-Excel functions and array evaluation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: L
 - Priority: P2
 - Depends on: T16.21.04, T16.21.07

@@ -133,7 +133,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.02.01 — Read body properties, autofit and warp
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T11.01.04
 - Spec: SR-TXT-001..017, SR-TXT-021..026, SR-TXT-028
@@ -153,7 +153,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.02.03 — Read paragraph properties, spacing, bullets and tabs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T11.01.05
 - Spec: SR-TXT-040..050, SR-TXT-052..064

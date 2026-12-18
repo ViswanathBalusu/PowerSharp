@@ -35,7 +35,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.01.01 — Theme and color scheme model
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T07.01.01, S04.03
 - Spec: FR-THM-001, FR-THM-002, FR-THM-020..023

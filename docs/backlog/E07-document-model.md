@@ -159,7 +159,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.02.06 — PPTX mapping of p:ph
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T07.02.01, S21.01, S21.02, S21.03
 - Spec: SR-DOM-030..033
@@ -191,7 +191,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.03.01 — Section model and partition index
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T07.01.02, T07.01.06
 - Spec: FR-DOM-140, FR-DOM-141, FR-DOM-150
@@ -509,7 +509,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.07.05 — PPTX mapping of CT_Hyperlink
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T07.07.02, T07.07.03, S21.01, S21.02, S21.03
 - Spec: SR-DOM-080..084, FR-DOM-227
@@ -1039,7 +1039,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.16.01 — Legacy comment authors part
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T07.04.01
 - Spec: SR-DOM-040, SR-DOM-041
@@ -1059,7 +1059,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.16.03 — Modern authors part
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T07.04.01
 - Spec: SR-DOM-050, SR-DOM-057
@@ -1121,7 +1121,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.17.01 — Core properties part
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T07.05.01, T07.05.04
 - Spec: SR-DOM-060, SR-DOM-061
@@ -1131,7 +1131,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.17.02 — Extended properties part
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T07.05.05
 - Spec: SR-DOM-062, SR-DOM-063, SR-DOM-066
@@ -1141,7 +1141,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.17.03 — Custom properties part
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T07.05.03
 - Spec: SR-DOM-064, SR-DOM-065
@@ -1151,7 +1151,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.17.04 — Custom XML item parts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T07.05.06
 - Spec: SR-DOM-070
@@ -1161,7 +1161,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.17.05 — Tags parts and customer data lists
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T07.05.07
 - Spec: SR-DOM-010, SR-DOM-071, SR-DOM-072

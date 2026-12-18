@@ -599,7 +599,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.13.02 — Outputs, resource binding and sinks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T30.13.01
 - Spec: FR-WEB-208, FR-WEB-210
