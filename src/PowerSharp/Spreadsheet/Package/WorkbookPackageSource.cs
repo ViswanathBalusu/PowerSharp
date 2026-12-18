@@ -44,6 +44,8 @@ internal sealed class WorkbookPackageSource : IDisposable
 {
     private readonly List<IDisposable> _owned = [];
     private readonly List<WorkbookSheetEntry> _sheets = [];
+    private SharedStringTable? _sharedStrings;
+    private DynamicArrayMetadata? _dynamicArrays;
     private bool _disposed;
 
     /// <summary>Initializes a source whose package is set later.</summary>
@@ -76,6 +78,15 @@ internal sealed class WorkbookPackageSource : IDisposable
 
     /// <summary>Gets the count of loaded cells and the limit on it (<see cref="ChartWorkbookOptions.MaxCells"/>), charged by the worksheet reader.</summary>
     internal WorkbookCellBudget? CellBudget { get; set; }
+
+    /// <summary>
+    /// Gets the shared strings, read from the package the first time a cell names one (FR-CHM-272); the empty table when the workbook has no
+    /// shared-strings part or the part is damaged (PS1607).
+    /// </summary>
+    internal SharedStringTable SharedStrings => _sharedStrings ??= SharedStringsReader.Load(this);
+
+    /// <summary>Gets which cell-metadata blocks mark a dynamic-array anchor, read from the package the first time a cell has <c>cm</c> (FR-CHM-273, SR-CHM-128).</summary>
+    internal DynamicArrayMetadata DynamicArrays => _dynamicArrays ??= SheetMetadataReader.Load(this);
 
     /// <summary>Gets every sheet of <c>x:sheets</c> in document order, with chart, dialog and macro sheets included.</summary>
     internal IReadOnlyList<WorkbookSheetEntry> Sheets { get; }

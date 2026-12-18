@@ -1464,7 +1464,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.19.04 — Worksheets, cells, values and formulas read
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: L
 - Depends on: T16.19.03
 - Spec: FR-CHM-272, FR-CHM-273

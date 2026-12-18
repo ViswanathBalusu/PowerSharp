@@ -279,13 +279,12 @@ internal static class WorkbookPackageReader
                 kind = WorkbookSheetKind.Unknown;
             }
 
-            int worksheetIndex = -1;
-            if (kind == WorkbookSheetKind.Worksheet)
-            {
-                worksheetIndex = workbook.AppendWorksheet(raw.Name).Index;
-            }
+            Worksheet? worksheet = kind == WorkbookSheetKind.Worksheet ? workbook.AppendWorksheet(raw.Name) : null;
+            var entry = new WorkbookSheetEntry(raw.Name, raw.SheetId, raw.State, kind, raw.RelationshipId, target, worksheet?.Index ?? -1);
+            holder.AddSheet(entry);
 
-            holder.AddSheet(new WorkbookSheetEntry(raw.Name, raw.SheetId, raw.State, kind, raw.RelationshipId, target, worksheetIndex));
+            // The cells stay in the package until the worksheet is first used (FR-CHM-270).
+            worksheet?.MarkPending(holder, entry);
         }
 
         foreach (RawDefinedName raw in data.DefinedNames)
@@ -339,7 +338,7 @@ internal static class WorkbookPackageReader
     }
 
     // What a damaged container looks like to the readers below: a corrupt archive or compound file, or a spanned archive.
-    private static bool IsDamage(Exception exception)
+    internal static bool IsDamage(Exception exception)
     {
         return exception is CorruptDocumentException or UnsupportedFormatException;
     }

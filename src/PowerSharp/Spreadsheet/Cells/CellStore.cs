@@ -7,7 +7,11 @@ using System.Runtime.InteropServices;
 namespace PowerSharp.Spreadsheet;
 
 /// <summary>What a worksheet stores for one cell that is not blank and unformatted.</summary>
-/// <remarks>The value, which is the cached value of a formula cell, the formula text and the number format. A record that holds none of them is removed.</remarks>
+/// <remarks>
+/// The value, which is the cached value of a formula cell, the formula text, the number format, and what the workbook reader found that the
+/// model does not expose: the style index (<c>c@s</c>), the shared-string entry and the details of a formula. A record that holds none of them
+/// is removed.
+/// </remarks>
 internal struct CellRecord
 {
     /// <summary>The value, or the cached value of a formula cell.</summary>
@@ -22,8 +26,17 @@ internal struct CellRecord
     /// <summary>The built-in number-format ID that goes with <see cref="NumberFormat"/>, or <see langword="null"/> when the code is custom.</summary>
     internal int? BuiltInNumberFormatId;
 
+    /// <summary>The <c>c@s</c> index into <c>x:cellXfs</c> as the file wrote it; 0 when absent. The styles reader resolves the number format from it (FR-CHM-274).</summary>
+    internal int StyleIndex;
+
+    /// <summary>One more than the index of the shared-string entry that the value came from, or 0 when it did not come from one, so that rich runs can be found again.</summary>
+    internal int SharedStringIndexPlusOne;
+
+    /// <summary>What the cell says about its formula beyond its text, or <see langword="null"/> for a plain constant or a plain formula.</summary>
+    internal CellFormulaDetails? FormulaDetails;
+
     /// <summary>Gets a value that tells whether the record holds nothing and so need not be stored.</summary>
-    internal readonly bool IsEmpty => Value.Kind == CellValueKind.Empty && Formula is null && NumberFormat is null;
+    internal readonly bool IsEmpty => Value.Kind == CellValueKind.Empty && Formula is null && NumberFormat is null && StyleIndex == 0 && FormulaDetails is null;
 }
 
 /// <summary>
@@ -113,6 +126,29 @@ internal sealed class CellStore
                 record.BuiltInNumberFormatId = state.Id;
             },
             isDefault ? ((string?)null, (int?)null) : (code, builtInId));
+    }
+
+    /// <summary>Stores a whole record, replacing what the cell held. An empty record removes the cell. The workbook reader uses it.</summary>
+    /// <param name="row">The zero-based row.</param>
+    /// <param name="column">The zero-based column.</param>
+    /// <param name="record">The record.</param>
+    internal void Put(int row, int column, in CellRecord record)
+    {
+        if (record.IsEmpty)
+        {
+            Remove(row, column);
+            return;
+        }
+
+        ref CellRecord slot = ref CollectionsMarshal.GetValueRefOrAddDefault(_records, KeyOf(row, column), out bool exists);
+        slot = record;
+        if (!exists)
+        {
+            _minRow = Math.Min(_minRow, row);
+            _maxRow = Math.Max(_maxRow, row);
+            _minColumn = Math.Min(_minColumn, column);
+            _maxColumn = Math.Max(_maxColumn, column);
+        }
     }
 
     /// <summary>Removes a cell: its value, formula and format.</summary>

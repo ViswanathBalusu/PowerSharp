@@ -16,6 +16,13 @@ namespace PowerSharp.Tests.Spreadsheet.Package;
 /// <param name="WithRelationship">Whether the sheet has a relationship; without one the <c>r:id</c> is left out.</param>
 internal sealed record TestSheet(string Name, string Kind = "worksheet", string? State = null, bool WithRelationship = true);
 
+/// <summary>A part that a test workbook has besides its sheets, related to the workbook part.</summary>
+/// <param name="Name">The part name relative to <c>/xl/</c>, for example <c>sharedStrings.xml</c>.</param>
+/// <param name="ContentType">The content type of the part.</param>
+/// <param name="RelationshipType">The relationship type name after the officeDocument prefix, for example <c>sharedStrings</c>.</param>
+/// <param name="Data">The bytes of the part.</param>
+internal sealed record TestWorkbookPart(string Name, string ContentType, string RelationshipType, byte[] Data);
+
 /// <summary>
 /// The workbook packages of the corpus of T16.19.03, built byte by byte with <see cref="ZipBuilder"/> and <see cref="CompoundFile"/> instead of kept
 /// as binary files, so that every fixture is team-authored, reviewable as text and independent of any reader of PowerSharp (the expected values in
@@ -68,7 +75,9 @@ internal static class WorkbookTestPackages
         string? calcPr = null,
         string extra = "",
         byte[]? worksheetBytes = null,
-        bool withVba = false)
+        bool withVba = false,
+        IReadOnlyList<byte[]>? worksheetParts = null,
+        IReadOnlyList<TestWorkbookPart>? extraParts = null)
     {
         sheets ??= OneSheet;
         string main = strict ? StrictMain : TransitionalMain;
@@ -105,7 +114,7 @@ internal static class WorkbookTestPackages
                 workbookRelationships.Append("<Relationship Id=\"rId").Append(number).Append("\" Type=\"").Append(RelationshipType(strict, sheet.Kind))
                     .Append("\" Target=\"").Append(folder).Append("/sheet").Append(number).Append(".xml\"/>");
                 overrides.Append("<Override PartName=\"/").Append(target).Append("\" ContentType=\"").Append(WorksheetContentType).Append("\"/>");
-                parts.Add((target, worksheetBytes ?? s_defaultSheet));
+                parts.Add((target, (worksheetParts is not null && i < worksheetParts.Count ? worksheetParts[i] : null) ?? worksheetBytes ?? s_defaultSheet));
             }
 
             workbook.Append("/>");
@@ -136,6 +145,20 @@ internal static class WorkbookTestPackages
                 StringComparison.Ordinal);
             overrides.Append("<Override PartName=\"/xl/vbaProject.bin\" ContentType=\"application/vnd.ms-office.vbaProject\"/>");
             parts.Add(("xl/vbaProject.bin", [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1]));
+        }
+
+        if (extraParts is not null)
+        {
+            for (int i = 0; i < extraParts.Count; i++)
+            {
+                TestWorkbookPart extraPart = extraParts[i];
+                workbookPartRelationships = workbookPartRelationships.Replace(
+                    "</Relationships>",
+                    "<Relationship Id=\"rIdX" + i + "\" Type=\"" + RelationshipType(strict, extraPart.RelationshipType) + "\" Target=\"" + extraPart.Name + "\"/></Relationships>",
+                    StringComparison.Ordinal);
+                overrides.Append("<Override PartName=\"/xl/").Append(extraPart.Name).Append("\" ContentType=\"").Append(extraPart.ContentType).Append("\"/>");
+                parts.Add(("xl/" + extraPart.Name, extraPart.Data));
+            }
         }
 
         string contentTypes = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"

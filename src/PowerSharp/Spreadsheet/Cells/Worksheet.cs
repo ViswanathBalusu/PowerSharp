@@ -52,7 +52,7 @@ public sealed partial class Worksheet
     {
         get
         {
-            if (!_store.TryGetBounds(out int firstRow, out int firstColumn, out int lastRow, out int lastColumn))
+            if (!Store.TryGetBounds(out int firstRow, out int firstColumn, out int lastRow, out int lastColumn))
             {
                 return null;
             }
@@ -65,7 +65,15 @@ public sealed partial class Worksheet
 
     internal ChartWorkbook Workbook { get; }
 
-    internal CellStore Store => _store;
+    /// <summary>Gets the cells of the worksheet. A worksheet that was read from a package is parsed here, on the first access (FR-CHM-270).</summary>
+    internal CellStore Store
+    {
+        get
+        {
+            EnsureLoaded();
+            return _store;
+        }
+    }
 
     /// <summary>Gets a handle on one cell. The handle allocates no storage, so any cell of the grid can be asked for.</summary>
     /// <param name="row">The zero-based row, from 0 to 1,048,575.</param>
@@ -89,6 +97,7 @@ public sealed partial class Worksheet
     public bool IsRowHidden(int row)
     {
         SpreadsheetGrid.CheckRow(row, nameof(row));
+        EnsureLoaded();
         return _hiddenRows.Contains(row);
     }
 
@@ -99,6 +108,7 @@ public sealed partial class Worksheet
     public bool IsColumnHidden(int column)
     {
         SpreadsheetGrid.CheckColumn(column, nameof(column));
+        EnsureLoaded();
         return _hiddenColumns.Contains(column);
     }
 
@@ -111,6 +121,7 @@ public sealed partial class Worksheet
     internal void SetRowHidden(int row, bool hidden)
     {
         SpreadsheetGrid.CheckRow(row, nameof(row));
+        EnsureLoaded();
         if (hidden)
         {
             _hiddenRows.Add(row);
@@ -124,6 +135,7 @@ public sealed partial class Worksheet
     internal void SetColumnHidden(int column, bool hidden)
     {
         SpreadsheetGrid.CheckColumn(column, nameof(column));
+        EnsureLoaded();
         if (hidden)
         {
             _hiddenColumns.Add(column);
