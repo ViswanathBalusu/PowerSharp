@@ -119,6 +119,51 @@ internal class CommandExecutor
     }
 
     /// <summary>
+    /// Executes a range of the commands of a page that was validated before, after replaying the scopes that are open around it: the
+    /// raster island renderer draws the subtree of a layer this way (T25.06.01). The context forgets the page and its state returns to
+    /// the start when the range completes, fails or is cancelled.
+    /// </summary>
+    /// <param name="page">The page that holds the commands and the resources that they use; validated by the caller.</param>
+    /// <param name="context">The context of the render, not executing a page, with the surface the range draws into.</param>
+    /// <param name="scopes">
+    /// The indices of the opening commands of the scopes to replay before the range, in drawing order: transforms, clips and element
+    /// annotations. Layers, tags and artifacts around the range are not replayed.
+    /// </param>
+    /// <param name="first">The index of the first command of the range.</param>
+    /// <param name="end">The index after the last command of the range.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="page"/> or <paramref name="context"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The context is executing another page.</exception>
+    /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
+    internal void RenderRange(DisplayList page, RenderContext context, ReadOnlySpan<int> scopes, int first, int end)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(context);
+        context.BeginPage(page);
+        Frame[]? frames = null;
+        try
+        {
+            ReadOnlySpan<Command> commands = page.Commands;
+            foreach (int index in scopes)
+            {
+                context.SetPosition(-1, index);
+                context.ThrowIfCancellationRequested();
+                _ = Dispatch(page, commands[index], page.Payloads, context);
+            }
+
+            Execute(page, context, ref frames, -1, first, end);
+        }
+        finally
+        {
+            if (frames is not null)
+            {
+                ArrayPool<Frame>.Shared.Return(frames, clearArray: true);
+            }
+
+            context.EndPage();
+        }
+    }
+
+    /// <summary>
     /// Fills a path with a paint. Solid paints are drawn by the <see cref="FillRenderer"/> (T25.01.06); the other paint kinds are filled
     /// in by the paint tasks and draw nothing until then.
     /// </summary>
@@ -304,12 +349,13 @@ internal class CommandExecutor
     // Walks the page and the sub-lists it draws. Each frame is one command stream that is being executed; a DrawList pushes a frame and the
     // end of a sub-list pops it, so the walk needs no recursion.
     // The walk starts with the commands of `first`: -1 for the page, or a sub-list whose state the caller has pushed.
-    private void Execute(DisplayList page, RenderContext context, ref Frame[]? frames, int first = -1)
+    // `start` and `end` bound the commands of the first stream only; they are the whole stream by default.
+    private void Execute(DisplayList page, RenderContext context, ref Frame[]? frames, int first = -1, int start = 0, int end = int.MaxValue)
     {
         ReadOnlySpan<SubList> subLists = page.Resources.SubLists.AsSpan();
         RasterState state = context.State;
         frames = ArrayPool<Frame>.Shared.Rent(8);
-        frames[0] = new Frame(first, 0);
+        frames[0] = new Frame(first, start);
         int count = 1;
         while (count > 0)
         {
@@ -319,7 +365,8 @@ internal class CommandExecutor
             CommandPayloads payloads = list is null ? page.Payloads : list.Payloads;
             int next = frames[count - 1].Next;
             int entered = -1;
-            while (next < commands.Length)
+            int limit = count == 1 ? Math.Min(commands.Length, end) : commands.Length;
+            while (next < limit)
             {
                 context.SetPosition(listIndex, next);
                 context.ThrowIfCancellationRequested();

@@ -114,6 +114,20 @@ internal sealed class Surface : IDisposable
         }
     }
 
+    /// <summary>
+    /// Hands the pixel buffer to the caller, who owns it from now on and disposes it: the surface is then disposed and its pool no longer
+    /// tracks it, but the bytes stay charged to the budget until the caller disposes the buffer. The raster island renderer wraps the
+    /// buffer of a finished island as a <c>MaterializedImage</c> this way, without copying the pixels (T25.06.01).
+    /// </summary>
+    /// <returns>The rented buffer: <see cref="Length"/> bytes, rows <see cref="StrideBytes"/> apart.</returns>
+    /// <exception cref="ObjectDisposedException">The surface was returned or detached.</exception>
+    internal RentedBuffer<byte> Detach()
+    {
+        ObjectDisposedException.ThrowIf(Interlocked.Exchange(ref _disposed, 1) != 0, this);
+        _owner.OnReturned(this, _buffer.Length);
+        return _buffer;
+    }
+
     /// <summary>Returns the pixels to the pool and releases their bytes from the budget. Only the first call has an effect.</summary>
     public void Dispose()
     {

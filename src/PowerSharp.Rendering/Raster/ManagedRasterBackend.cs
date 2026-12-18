@@ -5,6 +5,7 @@ using System.Threading;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
 using PowerSharp.Rendering.Raster.Compositing;
+using PowerSharp.Rendering.Raster.Islands;
 using PowerSharp.Rendering.Raster.Text;
 
 namespace PowerSharp.Rendering.Raster;
@@ -20,9 +21,9 @@ namespace PowerSharp.Rendering.Raster;
 /// <see cref="BackendRunner"/> rewrites those constructs for it until then.
 /// </para>
 /// <para>
-/// An instance holds no state between pages other than the document that is open and the caches of its options. Drawing is added by
-/// the tasks that follow this one; until then <see cref="RenderPage"/> and the island renderer check their arguments, honour
-/// cancellation and then throw <see cref="NotSupportedException"/>.
+/// An instance holds no state between pages other than the document that is open and the caches of its options. Drawing pages is added by
+/// the raster pipeline (T25.09.08); until then <see cref="RenderPage"/> checks its arguments, honours cancellation and then throws
+/// <see cref="NotSupportedException"/>. <see cref="Render"/> renders raster islands (T25.06.01).
 /// </para>
 /// </remarks>
 public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRenderer
@@ -42,6 +43,7 @@ public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRen
         | BackendCapabilities.StructureTags
         | BackendCapabilities.Isolation;
 
+    private readonly RasterIslandRenderer _islands;
     private int _documentOpen;
 
     /// <summary>Initializes a new instance.</summary>
@@ -54,6 +56,7 @@ public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRen
         Options = resolved;
         Simd = RasterSimd.Select(resolved.ForcedSimdWidth);
         GlyphMasks = new GlyphMaskCache(resolved.GlyphCacheBytes);
+        _islands = new RasterIslandRenderer(resolved, Simd, GlyphMasks);
     }
 
     /// <summary>
@@ -113,17 +116,27 @@ public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRen
         }
     }
 
-    /// <summary>Renders a raster island for a vector backend.</summary>
+    /// <summary>
+    /// Renders a raster island for a vector backend: the commands of the request, within its bounds snapped to the pixel grid of its
+    /// resolution, as premultiplied RGBA8 with transparency (FR-RAS-260, FR-RAS-265, T25.06.01).
+    /// </summary>
     /// <param name="request">The island to render.</param>
     /// <param name="ct">The token that stops the render.</param>
-    /// <returns>Never returns normally yet.</returns>
+    /// <returns>The island with its placement on the grid; the caller disposes it.</returns>
+    /// <remarks>
+    /// The method is safe for concurrent use. The memory is charged to <see cref="RasterBackendOptions.Budget"/>, or to a budget of its own
+    /// with the <c>Server</c> limits when the options have none.
+    /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// The display list of the request is invalid, or its commands are not whole scopes (for example a range that starts at a
+    /// <c>PopLayer</c> or ends before the <c>PopLayer</c> that matches its <c>PushLayer</c>), or its bounds are too far from the page origin.
+    /// </exception>
+    /// <exception cref="NotSupportedException">The request asks for the backdrop under the layer (<see cref="IslandBackground.Backdrop"/>), which T25.06.03 adds.</exception>
     /// <exception cref="OperationCanceledException">The token was canceled.</exception>
-    /// <exception cref="NotSupportedException">Always, once the arguments are checked: island rendering is added by the raster island renderer of S25.06.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The island is above <c>MaxRasterIslandPixels</c> or the memory budget.</exception>
     public RasterIsland Render(IslandRequest request, CancellationToken ct)
     {
-        ArgumentNullException.ThrowIfNull(request);
-        ct.ThrowIfCancellationRequested();
-        throw new NotSupportedException("The managed rasterizer cannot render raster islands yet: command execution is added by T25.08.03 and island rendering by the raster island renderer of S25.06.");
+        return _islands.Render(request, ct);
     }
 }
