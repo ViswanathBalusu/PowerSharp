@@ -161,7 +161,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.02.04 — Slide frame decorator
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-PDF-015, FR-PDF-016

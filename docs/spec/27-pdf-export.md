@@ -1342,3 +1342,4 @@ Wiring: a host that wants the tool sets `ToolsetOptions.Exporter` (39 §4.1). `P
 8. Tagging on by default (FR-PDF-330) adds roughly 5–15% to file size and export time. Proposed: keep it on (accessible by default). Owner decides. Tracked as D-068.
 9. PDF/UA-1 combined with PDF/A-1a is rejected; support it only if users ask. API review decides.
 10. Linearized output (P3) and comment annotations default (off). API review decides.
+11. The slide frame (FR-PDF-015, section 6.12) wraps the page in a `DrawList` sub-list, so the page-level elements, tags and links of the framed list sit inside the sub-list, while FR-PDF-015 applies the frame before recording structure elements and link annotations. Proposed: apply the frame after structure and annotations are recorded, drawing it as the last artifact of the page. Owner decides. Tracked as D-156.

@@ -70,3 +70,21 @@ PowerSharp.Rendering.Export.RectGradientWedgeSide.Top = 2 -> PowerSharp.Renderin
 const PowerSharp.Rendering.Export.RectGradientDecomposition.OverlapPoints = 0.05 -> float
 override PowerSharp.Rendering.Export.RectGradientWedge.ToString() -> string!
 static PowerSharp.Rendering.Export.RectGradientDecomposition.Decompose(PowerSharp.Primitives.Geometry.RectangleF focus, PowerSharp.Primitives.Geometry.RectangleF bounds, PowerSharp.Primitives.Geometry.RectangleF coverBounds) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Export.RectGradientWedge!>!
+PowerSharp.Rendering.Export.SlideFrameDecorator
+PowerSharp.Rendering.Export.SlideFrameStyle
+PowerSharp.Rendering.Export.SlideFrameStyle.<Clone>$() -> PowerSharp.Rendering.Export.SlideFrameStyle!
+PowerSharp.Rendering.Export.SlideFrameStyle.Color.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Rendering.Export.SlideFrameStyle.Color.init -> void
+PowerSharp.Rendering.Export.SlideFrameStyle.Deconstruct(out PowerSharp.Primitives.Colors.ColorF color, out float widthPoints) -> void
+PowerSharp.Rendering.Export.SlideFrameStyle.Equals(PowerSharp.Rendering.Export.SlideFrameStyle? other) -> bool
+PowerSharp.Rendering.Export.SlideFrameStyle.SlideFrameStyle() -> void
+PowerSharp.Rendering.Export.SlideFrameStyle.SlideFrameStyle(PowerSharp.Primitives.Colors.ColorF color, float widthPoints = 1) -> void
+PowerSharp.Rendering.Export.SlideFrameStyle.WidthPoints.get -> float
+PowerSharp.Rendering.Export.SlideFrameStyle.WidthPoints.init -> void
+override PowerSharp.Rendering.Export.SlideFrameStyle.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Export.SlideFrameStyle.GetHashCode() -> int
+override PowerSharp.Rendering.Export.SlideFrameStyle.ToString() -> string!
+static PowerSharp.Rendering.Export.SlideFrameDecorator.AddFrame(PowerSharp.Graphics.DisplayList! page, PowerSharp.Rendering.Export.SlideFrameStyle! style) -> PowerSharp.Graphics.DisplayList!
+static PowerSharp.Rendering.Export.SlideFrameDecorator.AddFrame(PowerSharp.Graphics.DisplayList! page, PowerSharp.Rendering.Export.SlideFrameStyle! style, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics, PowerSharp.Primitives.Limits.ResourceLimits? limits) -> PowerSharp.Graphics.DisplayList!
+static PowerSharp.Rendering.Export.SlideFrameStyle.operator !=(PowerSharp.Rendering.Export.SlideFrameStyle? left, PowerSharp.Rendering.Export.SlideFrameStyle? right) -> bool
+static PowerSharp.Rendering.Export.SlideFrameStyle.operator ==(PowerSharp.Rendering.Export.SlideFrameStyle? left, PowerSharp.Rendering.Export.SlideFrameStyle? right) -> bool
