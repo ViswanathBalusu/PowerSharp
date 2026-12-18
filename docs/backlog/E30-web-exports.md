@@ -799,7 +799,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.18.01 — Options, entry points and document skeleton
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T30.01.01
 - Spec: FR-WEB-230, FR-WEB-232, FR-WEB-253, SR-WEB-020

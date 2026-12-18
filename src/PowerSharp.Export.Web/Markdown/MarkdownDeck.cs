@@ -1,0 +1,70 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+
+namespace PowerSharp.Export.Web;
+
+/// <summary>What the Markdown writer needs to know about a deck: the title and the slides that are written, in slide order.</summary>
+/// <param name="Title">The title of the deck (FR-WEB-232): never empty.</param>
+/// <param name="Slides">The slides that are written, in slide order; hidden slides only when the options include them.</param>
+internal sealed record MarkdownDeck(string Title, IReadOnlyList<MarkdownSlide> Slides);
+
+/// <summary>What the Markdown writer needs to know about one slide.</summary>
+/// <param name="Number">The number of the slide (<see cref="Slide.Number"/>), which counts hidden slides.</param>
+/// <param name="Hidden">Whether the slide is hidden.</param>
+/// <param name="Title">The text of the slide's title, or <see langword="null"/> when it has none.</param>
+internal sealed record MarkdownSlide(int Number, bool Hidden, string? Title);
+
+/// <summary>Reads the <see cref="MarkdownDeck"/> of a presentation.</summary>
+/// <remarks>
+/// The title text of a slide comes through a function because the text bodies of shapes are not part of the public model yet (chapter
+/// 11 and E09): <see cref="MarkdownExport"/> passes <see langword="null"/> until they are, which gives every slide the fallback heading,
+/// and tests pass a function of their own. Nothing else in this class changes when the model exposes the text.
+/// </remarks>
+internal static class MarkdownDeckReader
+{
+    /// <summary>The title of a deck that has no title property and whose first slide has no title.</summary>
+    internal const string FallbackDeckTitle = "Presentation";
+
+    /// <summary>Reads the deck.</summary>
+    /// <param name="presentation">The presentation. It is not changed.</param>
+    /// <param name="options">The options (validated).</param>
+    /// <param name="titleOf">Gives the title text of a slide, or <see langword="null"/> when slide titles cannot be read.</param>
+    /// <param name="ct">The token that cancels the read.</param>
+    /// <returns>The deck.</returns>
+    /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
+    internal static MarkdownDeck Read(Presentation presentation, MarkdownExportOptions options, Func<Slide, string?>? titleOf, CancellationToken ct)
+    {
+        var slides = new List<MarkdownSlide>(presentation.Slides.Count);
+        foreach (Slide slide in presentation.Slides)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (slide.Hidden && !options.IncludeHiddenSlides)
+            {
+                continue;
+            }
+
+            slides.Add(new MarkdownSlide(slide.Number, slide.Hidden, titleOf?.Invoke(slide)));
+        }
+
+        return new MarkdownDeck(ChooseTitle(presentation.Properties.Core.Title, slides), slides);
+    }
+
+    /// <summary>Chooses the deck title: the title property, else the title of the first slide that is written, else <see cref="FallbackDeckTitle"/> (FR-WEB-232).</summary>
+    private static string ChooseTitle(string? property, List<MarkdownSlide> slides)
+    {
+        if (MarkdownWriter.HasText(property))
+        {
+            return property!;
+        }
+
+        if (slides.Count > 0 && MarkdownWriter.HasText(slides[0].Title))
+        {
+            return slides[0].Title!;
+        }
+
+        return FallbackDeckTitle;
+    }
+}

@@ -1,0 +1,372 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using System.Threading;
+using PowerSharp.Rendering.Export;
+
+namespace PowerSharp.Export.Web;
+
+/// <summary>
+/// Writes the structure of a Markdown document: the deck title, the slide headings and the blocks between them (spec 30 section 4.13,
+/// FR-WEB-232, FR-WEB-236, FR-WEB-253, SR-WEB-020).
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>Blocks.</b> The document is a list of blocks, each separated from the next by exactly one blank line and the document ends with
+/// one LF. A block is whole lines: leading and trailing blank lines of a block are dropped (indentation of the first line is kept, so an
+/// indented code block stays one), a block that holds nothing is not written, and every line ending is LF. The block writers of the
+/// later tasks (paragraphs, lists, tables, code, quotes) hand their text to <see cref="WriteBlock"/> or <see cref="WriteLiteralBlock"/>.
+/// </para>
+/// <para>
+/// <b>Trailing whitespace</b> (FR-WEB-253). Spaces and tabs at the end of a line are removed, except the two spaces of an intentional
+/// hard break: a line of a <see cref="WriteBlock"/> block that ends in two or more spaces, has text before them and is followed by
+/// another line with text keeps exactly two. <see cref="WriteLiteralBlock"/> (code) keeps none. Other white space, such as U+00A0, is
+/// content and is kept.
+/// </para>
+/// <para>
+/// <b>Headings</b> are ATX headings only (FR-WEB-232). The text of a heading is one line: line breaks and other control characters
+/// become one space, the ends are trimmed, and the characters that would start inline syntax are escaped (the Gruber set, which every
+/// flavor accepts, plus <c>~</c> when the flavor has strikethrough, and <c>&lt;</c> and <c>&amp;</c> as entities when the flavor
+/// passes HTML through, FR-WEB-238). The complete escaper of all text arrives with T30.19.03 and takes over this method's job.
+/// </para>
+/// <para>
+/// The writer is culture-invariant and has no state outside its blocks. It is for one document and is not thread-safe.
+/// </para>
+/// </remarks>
+internal sealed class MarkdownWriter
+{
+    private const char ReplacementCharacter = '\uFFFD';
+
+    private readonly List<string> _blocks = [];
+    private readonly MarkdownFeatureSet _features;
+
+    /// <summary>Initializes a writer for a flavor.</summary>
+    /// <param name="features">The feature set of the flavor.</param>
+    internal MarkdownWriter(MarkdownFeatureSet features)
+    {
+        ArgumentNullException.ThrowIfNull(features);
+        _features = features;
+    }
+
+    /// <summary>Gets the number of blocks written so far.</summary>
+    internal int BlockCount => _blocks.Count;
+
+    /// <summary>Tells whether a text has a character that shows in a heading: one that is not a space, a control character or a line separator.</summary>
+    /// <param name="text">The text, or <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> when the text is not <see langword="null"/> and has such a character.</returns>
+    internal static bool HasText(string? text)
+    {
+        if (text is null)
+        {
+            return false;
+        }
+
+        foreach (char c in text)
+        {
+            if (!IsHeadingBreak(c) && c != ' ')
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Writes the heading of the document: <c># &lt;title&gt;</c> (FR-WEB-232, SR-WEB-020).</summary>
+    /// <param name="title">The deck title; when it has no text the heading is <c>Presentation</c>.</param>
+    internal void WriteDeckTitle(string title)
+    {
+        string text = HasText(title) ? FormatHeadingText(title) : MarkdownDeckReader.FallbackDeckTitle;
+        _blocks.Add("# " + text);
+    }
+
+    /// <summary>
+    /// Writes the heading of a slide: <c>## &lt;title&gt;</c>, or <c>## Slide &lt;n&gt;</c> when the slide has no title, with
+    /// <c> (hidden)</c> appended for a hidden slide (FR-WEB-232, FR-WEB-244, SR-WEB-020).
+    /// </summary>
+    /// <param name="number">The number of the slide.</param>
+    /// <param name="title">The text of the title, or <see langword="null"/> or without text for the fallback.</param>
+    /// <param name="hidden">Whether the slide is hidden.</param>
+    internal void WriteSlideHeading(int number, string? title, bool hidden)
+    {
+        string text = HasText(title)
+            ? FormatHeadingText(title!)
+            : "Slide " + number.ToString(CultureInfo.InvariantCulture);
+        _blocks.Add(hidden ? "## " + text + " (hidden)" : "## " + text);
+    }
+
+    /// <summary>
+    /// Writes a block of Markdown, such as a paragraph or a list, in which a line that ends in two or more spaces and is followed by a
+    /// line with text is a hard break and keeps two spaces.
+    /// </summary>
+    /// <param name="block">The lines of the block, separated by LF, CR LF or CR; a block without text is not written.</param>
+    internal void WriteBlock(string block)
+    {
+        Add(block, keepHardBreaks: true);
+    }
+
+    /// <summary>Writes a block whose lines are literal, such as a fenced code block: every trailing space and tab is removed.</summary>
+    /// <param name="block">The lines of the block, separated by LF, CR LF or CR; a block without text is not written.</param>
+    internal void WriteLiteralBlock(string block)
+    {
+        Add(block, keepHardBreaks: false);
+    }
+
+    /// <summary>Writes the whole deck: the title, then every slide heading, reporting each slide to the progress receiver.</summary>
+    /// <param name="deck">The deck.</param>
+    /// <param name="progress">The receiver of the progress reports, or <see langword="null"/>.</param>
+    /// <param name="ct">The token that cancels the write.</param>
+    /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
+    internal void WriteDeck(MarkdownDeck deck, IProgress<ExportProgress>? progress, CancellationToken ct)
+    {
+        WriteDeckTitle(deck.Title);
+        int count = deck.Slides.Count;
+        for (int i = 0; i < count; i++)
+        {
+            ct.ThrowIfCancellationRequested();
+            MarkdownSlide slide = deck.Slides[i];
+            WriteSlideHeading(slide.Number, slide.Title, slide.Hidden);
+            progress?.Report(new ExportProgress(i + 1, count, ExportProgress.WritePhase));
+        }
+    }
+
+    /// <summary>Returns the document: the blocks separated by one blank line and ended by one LF; empty when nothing was written.</summary>
+    /// <returns>The text.</returns>
+    internal string ToText()
+    {
+        if (_blocks.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        return string.Join("\n\n", _blocks) + "\n";
+    }
+
+    /// <summary>Gets the text of a heading as one escaped line.</summary>
+    private string FormatHeadingText(string title)
+    {
+        string folded = FoldToLine(title);
+        var builder = new StringBuilder(folded.Length + 8);
+        for (int i = 0; i < folded.Length; i++)
+        {
+            char c = folded[i];
+            switch (c)
+            {
+                case '\\':
+                case '`':
+                case '*':
+                case '_':
+                case '[':
+                case ']':
+                    _ = builder.Append('\\').Append(c);
+                    break;
+                case '~' when _features.Strikethrough:
+                    _ = builder.Append('\\').Append(c);
+                    break;
+                case '<' when _features.InlineHtml:
+                    _ = builder.Append("&lt;");
+                    break;
+                case '&' when _features.InlineHtml:
+                    _ = builder.Append("&amp;");
+                    break;
+                case '#' when i == folded.Length - 1:
+                    // A trailing # preceded by a space would be taken for the closing sequence of the heading.
+                    _ = builder.Append('\\').Append(c);
+                    break;
+                default:
+                    _ = builder.Append(c);
+                    break;
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    /// <summary>
+    /// Turns a text into one line: each run of control characters and line separators, with the spaces around it, becomes one space, a
+    /// lone surrogate becomes U+FFFD, and the spaces at both ends are removed.
+    /// </summary>
+    private static string FoldToLine(string text)
+    {
+        var builder = new StringBuilder(text.Length);
+        bool inBreak = false;
+        for (int i = 0; i < text.Length; i++)
+        {
+            char c = text[i];
+            if (IsHeadingBreak(c))
+            {
+                if (!inBreak)
+                {
+                    // The spaces on both sides of a line break belong to the break: "a \n b" is "a b".
+                    while (builder.Length > 0 && builder[^1] == ' ')
+                    {
+                        builder.Length--;
+                    }
+
+                    _ = builder.Append(' ');
+                    inBreak = true;
+                }
+
+                continue;
+            }
+
+            if (inBreak && c == ' ')
+            {
+                continue;
+            }
+
+            inBreak = false;
+            if (char.IsHighSurrogate(c) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+            {
+                _ = builder.Append(c).Append(text[i + 1]);
+                i++;
+            }
+            else
+            {
+                _ = builder.Append(char.IsSurrogate(c) ? ReplacementCharacter : c);
+            }
+        }
+
+        return builder.ToString().Trim(' ');
+    }
+
+    private static bool IsHeadingBreak(char c)
+    {
+        return char.IsControl(c) || c is '\u2028' or '\u2029';
+    }
+
+    private void Add(string block, bool keepHardBreaks)
+    {
+        ArgumentNullException.ThrowIfNull(block);
+        List<string> lines = SplitLines(block);
+
+        int first = 0;
+        while (first < lines.Count && IsBlank(lines[first]))
+        {
+            first++;
+        }
+
+        int last = lines.Count - 1;
+        while (last >= first && IsBlank(lines[last]))
+        {
+            last--;
+        }
+
+        if (first > last)
+        {
+            return;
+        }
+
+        var builder = new StringBuilder(block.Length);
+        for (int i = first; i <= last; i++)
+        {
+            string line = lines[i];
+            string trimmed = line.TrimEnd(' ', '\t');
+            bool hardBreak = keepHardBreaks
+                && i < last
+                && trimmed.Length > 0
+                && line.EndsWith("  ", StringComparison.Ordinal)
+                && HasTextAfter(lines, i + 1, last);
+
+            if (i > first)
+            {
+                _ = builder.Append('\n');
+            }
+
+            _ = builder.Append(Sanitize(trimmed));
+            if (hardBreak)
+            {
+                _ = builder.Append("  ");
+            }
+        }
+
+        _blocks.Add(builder.ToString());
+    }
+
+    /// <summary>Splits a text at LF, CR LF and CR.</summary>
+    private static List<string> SplitLines(string text)
+    {
+        var lines = new List<string>();
+        int start = 0;
+        for (int i = 0; i < text.Length; i++)
+        {
+            char c = text[i];
+            if (c != '\n' && c != '\r')
+            {
+                continue;
+            }
+
+            lines.Add(text.Substring(start, i - start));
+            if (c == '\r' && i + 1 < text.Length && text[i + 1] == '\n')
+            {
+                i++;
+            }
+
+            start = i + 1;
+        }
+
+        lines.Add(text.Substring(start));
+        return lines;
+    }
+
+    private static bool IsBlank(string line)
+    {
+        return line.AsSpan().Trim(" \t").IsEmpty;
+    }
+
+    private static bool HasTextAfter(List<string> lines, int from, int last)
+    {
+        // A hard break is followed by a line of the same paragraph: the next line must have text.
+        return from <= last && !IsBlank(lines[from]);
+    }
+
+    /// <summary>Replaces U+0000 and lone surrogates with U+FFFD so that the document is always valid UTF-8 text.</summary>
+    private static string Sanitize(string line)
+    {
+        int bad = -1;
+        for (int i = 0; i < line.Length; i++)
+        {
+            char c = line[i];
+            if (c == '\0')
+            {
+                bad = i;
+                break;
+            }
+
+            if (char.IsHighSurrogate(c) && i + 1 < line.Length && char.IsLowSurrogate(line[i + 1]))
+            {
+                i++;
+            }
+            else if (char.IsSurrogate(c))
+            {
+                bad = i;
+                break;
+            }
+        }
+
+        if (bad < 0)
+        {
+            return line;
+        }
+
+        var builder = new StringBuilder(line.Length);
+        for (int i = 0; i < line.Length; i++)
+        {
+            char c = line[i];
+            if (char.IsHighSurrogate(c) && i + 1 < line.Length && char.IsLowSurrogate(line[i + 1]))
+            {
+                _ = builder.Append(c).Append(line[i + 1]);
+                i++;
+            }
+            else
+            {
+                _ = builder.Append(c == '\0' || char.IsSurrogate(c) ? ReplacementCharacter : c);
+            }
+        }
+
+        return builder.ToString();
+    }
+}

@@ -1,1 +1,158 @@
 #nullable enable
+PowerSharp.Export.Web.HardBreakStyle
+PowerSharp.Export.Web.HardBreakStyle.Backslash = 1 -> PowerSharp.Export.Web.HardBreakStyle
+PowerSharp.Export.Web.HardBreakStyle.HtmlBreak = 2 -> PowerSharp.Export.Web.HardBreakStyle
+PowerSharp.Export.Web.HardBreakStyle.TrailingSpaces = 0 -> PowerSharp.Export.Web.HardBreakStyle
+PowerSharp.Export.Web.ImageSizeSyntax
+PowerSharp.Export.Web.ImageSizeSyntax.Html = 1 -> PowerSharp.Export.Web.ImageSizeSyntax
+PowerSharp.Export.Web.ImageSizeSyntax.Kramdown = 3 -> PowerSharp.Export.Web.ImageSizeSyntax
+PowerSharp.Export.Web.ImageSizeSyntax.None = 0 -> PowerSharp.Export.Web.ImageSizeSyntax
+PowerSharp.Export.Web.ImageSizeSyntax.Pandoc = 2 -> PowerSharp.Export.Web.ImageSizeSyntax
+PowerSharp.Export.Web.MarkdownExport
+PowerSharp.Export.Web.MarkdownExportOptions
+PowerSharp.Export.Web.MarkdownExportOptions.<Clone>$() -> PowerSharp.Export.Web.MarkdownExportOptions!
+PowerSharp.Export.Web.MarkdownExportOptions.BaseUrl.get -> string!
+PowerSharp.Export.Web.MarkdownExportOptions.BaseUrl.init -> void
+PowerSharp.Export.Web.MarkdownExportOptions.Equals(PowerSharp.Export.Web.MarkdownExportOptions? other) -> bool
+PowerSharp.Export.Web.MarkdownExportOptions.ExportType.get -> PowerSharp.Export.Web.MarkdownExportType
+PowerSharp.Export.Web.MarkdownExportOptions.ExportType.init -> void
+PowerSharp.Export.Web.MarkdownExportOptions.FileName.get -> string!
+PowerSharp.Export.Web.MarkdownExportOptions.FileName.init -> void
+PowerSharp.Export.Web.MarkdownExportOptions.Flavor.get -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownExportOptions.Flavor.init -> void
+PowerSharp.Export.Web.MarkdownExportOptions.ImageSaving.get -> PowerSharp.Export.Web.MarkdownImageSaving?
+PowerSharp.Export.Web.MarkdownExportOptions.ImageSaving.init -> void
+PowerSharp.Export.Web.MarkdownExportOptions.ImagesFolder.get -> string!
+PowerSharp.Export.Web.MarkdownExportOptions.ImagesFolder.init -> void
+PowerSharp.Export.Web.MarkdownExportOptions.IncludeComments.get -> bool
+PowerSharp.Export.Web.MarkdownExportOptions.IncludeComments.init -> void
+PowerSharp.Export.Web.MarkdownExportOptions.IncludeHiddenSlides.get -> bool
+PowerSharp.Export.Web.MarkdownExportOptions.IncludeHiddenSlides.init -> void
+PowerSharp.Export.Web.MarkdownExportOptions.IncludeNotes.get -> bool
+PowerSharp.Export.Web.MarkdownExportOptions.IncludeNotes.init -> void
+PowerSharp.Export.Web.MarkdownExportOptions.IncludeRefs.get -> bool
+PowerSharp.Export.Web.MarkdownExportOptions.IncludeRefs.init -> void
+PowerSharp.Export.Web.MarkdownExportOptions.MarkdownExportOptions() -> void
+PowerSharp.Export.Web.MarkdownExportOptions.NewLine.get -> PowerSharp.Export.Web.MarkdownNewLine
+PowerSharp.Export.Web.MarkdownExportOptions.NewLine.init -> void
+PowerSharp.Export.Web.MarkdownExportOptions.Profile.get -> PowerSharp.Export.Web.MarkdownProfile
+PowerSharp.Export.Web.MarkdownExportOptions.Profile.init -> void
+PowerSharp.Export.Web.MarkdownExportOptions.RemoveEmptyLines.get -> bool
+PowerSharp.Export.Web.MarkdownExportOptions.RemoveEmptyLines.init -> void
+PowerSharp.Export.Web.MarkdownExportOptions.RepeatedSpaces.get -> PowerSharp.Export.Web.RepeatedSpaceHandling
+PowerSharp.Export.Web.MarkdownExportOptions.RepeatedSpaces.init -> void
+PowerSharp.Export.Web.MarkdownExportOptions.Runtime.get -> PowerSharp.Rendering.Export.ExportRuntimeOptions!
+PowerSharp.Export.Web.MarkdownExportOptions.Runtime.init -> void
+PowerSharp.Export.Web.MarkdownExportOptions.ShowSlideNumbers.get -> bool
+PowerSharp.Export.Web.MarkdownExportOptions.ShowSlideNumbers.init -> void
+PowerSharp.Export.Web.MarkdownExportOptions.SlideNumberFormat.get -> string!
+PowerSharp.Export.Web.MarkdownExportOptions.SlideNumberFormat.init -> void
+PowerSharp.Export.Web.MarkdownExportOptions.Validate() -> void
+PowerSharp.Export.Web.MarkdownExportResult
+PowerSharp.Export.Web.MarkdownExportResult.<Clone>$() -> PowerSharp.Export.Web.MarkdownExportResult!
+PowerSharp.Export.Web.MarkdownExportResult.Deconstruct(out PowerSharp.Rendering.Export.ExportSummary! Summary, out System.Collections.Generic.IReadOnlyList<string!>! Files, out PowerSharp.Export.Web.MarkdownFeatureSet! FeaturesUsed) -> void
+PowerSharp.Export.Web.MarkdownExportResult.Equals(PowerSharp.Export.Web.MarkdownExportResult? other) -> bool
+PowerSharp.Export.Web.MarkdownExportResult.FeaturesUsed.get -> PowerSharp.Export.Web.MarkdownFeatureSet!
+PowerSharp.Export.Web.MarkdownExportResult.FeaturesUsed.init -> void
+PowerSharp.Export.Web.MarkdownExportResult.Files.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Export.Web.MarkdownExportResult.Files.init -> void
+PowerSharp.Export.Web.MarkdownExportResult.MarkdownExportResult(PowerSharp.Rendering.Export.ExportSummary! Summary, System.Collections.Generic.IReadOnlyList<string!>! Files, PowerSharp.Export.Web.MarkdownFeatureSet! FeaturesUsed) -> void
+PowerSharp.Export.Web.MarkdownExportResult.Summary.get -> PowerSharp.Rendering.Export.ExportSummary!
+PowerSharp.Export.Web.MarkdownExportResult.Summary.init -> void
+PowerSharp.Export.Web.MarkdownExportType
+PowerSharp.Export.Web.MarkdownExportType.Sequential = 0 -> PowerSharp.Export.Web.MarkdownExportType
+PowerSharp.Export.Web.MarkdownExportType.TextOnly = 1 -> PowerSharp.Export.Web.MarkdownExportType
+PowerSharp.Export.Web.MarkdownExportType.Visual = 2 -> PowerSharp.Export.Web.MarkdownExportType
+PowerSharp.Export.Web.MarkdownFeatureSet
+PowerSharp.Export.Web.MarkdownFeatureSet.<Clone>$() -> PowerSharp.Export.Web.MarkdownFeatureSet!
+PowerSharp.Export.Web.MarkdownFeatureSet.Deconstruct(out bool Tables, out bool Strikethrough, out bool InlineHtml, out PowerSharp.Export.Web.HardBreakStyle HardBreaks, out PowerSharp.Export.Web.MathSyntax Math, out PowerSharp.Export.Web.SuperscriptSyntax Superscript, out bool FencedCode, out PowerSharp.Export.Web.ImageSizeSyntax ImageSize) -> void
+PowerSharp.Export.Web.MarkdownFeatureSet.Equals(PowerSharp.Export.Web.MarkdownFeatureSet? other) -> bool
+PowerSharp.Export.Web.MarkdownFeatureSet.FencedCode.get -> bool
+PowerSharp.Export.Web.MarkdownFeatureSet.FencedCode.init -> void
+PowerSharp.Export.Web.MarkdownFeatureSet.HardBreaks.get -> PowerSharp.Export.Web.HardBreakStyle
+PowerSharp.Export.Web.MarkdownFeatureSet.HardBreaks.init -> void
+PowerSharp.Export.Web.MarkdownFeatureSet.ImageSize.get -> PowerSharp.Export.Web.ImageSizeSyntax
+PowerSharp.Export.Web.MarkdownFeatureSet.ImageSize.init -> void
+PowerSharp.Export.Web.MarkdownFeatureSet.InlineHtml.get -> bool
+PowerSharp.Export.Web.MarkdownFeatureSet.InlineHtml.init -> void
+PowerSharp.Export.Web.MarkdownFeatureSet.MarkdownFeatureSet(bool Tables, bool Strikethrough, bool InlineHtml, PowerSharp.Export.Web.HardBreakStyle HardBreaks, PowerSharp.Export.Web.MathSyntax Math, PowerSharp.Export.Web.SuperscriptSyntax Superscript, bool FencedCode, PowerSharp.Export.Web.ImageSizeSyntax ImageSize) -> void
+PowerSharp.Export.Web.MarkdownFeatureSet.Math.get -> PowerSharp.Export.Web.MathSyntax
+PowerSharp.Export.Web.MarkdownFeatureSet.Math.init -> void
+PowerSharp.Export.Web.MarkdownFeatureSet.Strikethrough.get -> bool
+PowerSharp.Export.Web.MarkdownFeatureSet.Strikethrough.init -> void
+PowerSharp.Export.Web.MarkdownFeatureSet.Superscript.get -> PowerSharp.Export.Web.SuperscriptSyntax
+PowerSharp.Export.Web.MarkdownFeatureSet.Superscript.init -> void
+PowerSharp.Export.Web.MarkdownFeatureSet.Tables.get -> bool
+PowerSharp.Export.Web.MarkdownFeatureSet.Tables.init -> void
+PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.CommonMark = 1 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.Default = 0 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.Ghost = 14 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.GitLab = 3 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.Github = 2 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.Gruber = 4 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.Haroopad = 15 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.IaWriter = 16 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.Kramdown = 8 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.Markdown2 = 11 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.MarkdownExtra = 6 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.Markua = 9 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.Maruku = 10 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.MultiMarkdown = 5 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.Pandoc = 7 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.Redcarpet = 17 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.Remarkable = 12 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.S9ETextFormatter = 21 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.ScholarlyMarkdown = 18 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.Showdown = 13 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.StackOverflow = 23 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.Taiga = 19 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.Trello = 20 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.XWiki = 22 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownImageContext
+PowerSharp.Export.Web.MarkdownImageContext.AltText.get -> string!
+PowerSharp.Export.Web.MarkdownImageContext.Data.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Export.Web.MarkdownImageContext.IsSvg.get -> bool
+PowerSharp.Export.Web.MarkdownImageContext.MediaType.get -> string!
+PowerSharp.Export.Web.MarkdownImageContext.Source.get -> PowerSharp.Agent.Refs.ElementRef!
+PowerSharp.Export.Web.MarkdownImageContext.SuggestedPath.get -> string!
+PowerSharp.Export.Web.MarkdownImageSaving
+PowerSharp.Export.Web.MarkdownNewLine
+PowerSharp.Export.Web.MarkdownNewLine.Cr = 2 -> PowerSharp.Export.Web.MarkdownNewLine
+PowerSharp.Export.Web.MarkdownNewLine.CrLf = 0 -> PowerSharp.Export.Web.MarkdownNewLine
+PowerSharp.Export.Web.MarkdownNewLine.Lf = 1 -> PowerSharp.Export.Web.MarkdownNewLine
+PowerSharp.Export.Web.MarkdownProfile
+PowerSharp.Export.Web.MarkdownProfile.LlmFriendly = 1 -> PowerSharp.Export.Web.MarkdownProfile
+PowerSharp.Export.Web.MarkdownProfile.Standard = 0 -> PowerSharp.Export.Web.MarkdownProfile
+PowerSharp.Export.Web.MathSyntax
+PowerSharp.Export.Web.MathSyntax.BackslashParen = 3 -> PowerSharp.Export.Web.MathSyntax
+PowerSharp.Export.Web.MathSyntax.Dollar = 1 -> PowerSharp.Export.Web.MathSyntax
+PowerSharp.Export.Web.MathSyntax.DollarBacktick = 4 -> PowerSharp.Export.Web.MathSyntax
+PowerSharp.Export.Web.MathSyntax.DoubleDollar = 2 -> PowerSharp.Export.Web.MathSyntax
+PowerSharp.Export.Web.MathSyntax.None = 0 -> PowerSharp.Export.Web.MathSyntax
+PowerSharp.Export.Web.RepeatedSpaceHandling
+PowerSharp.Export.Web.RepeatedSpaceHandling.AllButFirstToNbsp = 2 -> PowerSharp.Export.Web.RepeatedSpaceHandling
+PowerSharp.Export.Web.RepeatedSpaceHandling.AlternateToNbsp = 1 -> PowerSharp.Export.Web.RepeatedSpaceHandling
+PowerSharp.Export.Web.RepeatedSpaceHandling.None = 0 -> PowerSharp.Export.Web.RepeatedSpaceHandling
+PowerSharp.Export.Web.SuperscriptSyntax
+PowerSharp.Export.Web.SuperscriptSyntax.Caret = 1 -> PowerSharp.Export.Web.SuperscriptSyntax
+PowerSharp.Export.Web.SuperscriptSyntax.Html = 2 -> PowerSharp.Export.Web.SuperscriptSyntax
+PowerSharp.Export.Web.SuperscriptSyntax.None = 0 -> PowerSharp.Export.Web.SuperscriptSyntax
+override PowerSharp.Export.Web.MarkdownExportOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.MarkdownExportOptions.GetHashCode() -> int
+override PowerSharp.Export.Web.MarkdownExportOptions.ToString() -> string!
+override PowerSharp.Export.Web.MarkdownExportResult.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.MarkdownExportResult.GetHashCode() -> int
+override PowerSharp.Export.Web.MarkdownExportResult.ToString() -> string!
+override PowerSharp.Export.Web.MarkdownFeatureSet.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.MarkdownFeatureSet.GetHashCode() -> int
+override PowerSharp.Export.Web.MarkdownFeatureSet.ToString() -> string!
+static PowerSharp.Export.Web.MarkdownExport.SaveAsMarkdown(this PowerSharp.Presentation! presentation, PowerSharp.Rendering.Export.IExportOutput! output, PowerSharp.Export.Web.MarkdownExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Web.MarkdownExportResult!
+static PowerSharp.Export.Web.MarkdownExport.ToMarkdown(this PowerSharp.Presentation! presentation, PowerSharp.Export.Web.MarkdownExportOptions? options = null) -> string!
+static PowerSharp.Export.Web.MarkdownExportOptions.operator !=(PowerSharp.Export.Web.MarkdownExportOptions? left, PowerSharp.Export.Web.MarkdownExportOptions? right) -> bool
+static PowerSharp.Export.Web.MarkdownExportOptions.operator ==(PowerSharp.Export.Web.MarkdownExportOptions? left, PowerSharp.Export.Web.MarkdownExportOptions? right) -> bool
+static PowerSharp.Export.Web.MarkdownExportResult.operator !=(PowerSharp.Export.Web.MarkdownExportResult? left, PowerSharp.Export.Web.MarkdownExportResult? right) -> bool
+static PowerSharp.Export.Web.MarkdownExportResult.operator ==(PowerSharp.Export.Web.MarkdownExportResult? left, PowerSharp.Export.Web.MarkdownExportResult? right) -> bool
+static PowerSharp.Export.Web.MarkdownFeatureSet.operator !=(PowerSharp.Export.Web.MarkdownFeatureSet? left, PowerSharp.Export.Web.MarkdownFeatureSet? right) -> bool
+static PowerSharp.Export.Web.MarkdownFeatureSet.operator ==(PowerSharp.Export.Web.MarkdownFeatureSet? left, PowerSharp.Export.Web.MarkdownFeatureSet? right) -> bool
+virtual PowerSharp.Export.Web.MarkdownImageSaving.Invoke(PowerSharp.Export.Web.MarkdownImageContext! image) -> string?
