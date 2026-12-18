@@ -298,6 +298,145 @@ internal static class GaussianBlur
         }
     }
 
+    /// <summary>
+    /// Blurs a 16-bit surface into another, or into itself, without narrowing: the exact kernel up to σ =
+    /// <see cref="BoxApproximationThreshold"/> and the three-box approximation above it (the 16-bit intermediates of T25.05.08).
+    /// </summary>
+    /// <remarks>
+    /// The passes are those of <see cref="Blur"/> with 16-bit samples in and out: the horizontal pass gives (Σ q_i w + 32,768) >> 16 and
+    /// the vertical pass (Σ q_i h + 32,768) >> 16. For a surface widened from 8 bits (w = v × 257) the horizontal sums are those of the
+    /// 8-bit path, so narrowing the result gives exactly the bytes of <see cref="Blur"/>.
+    /// </remarks>
+    /// <param name="context">The context of the render: pool, buffers and cancellation.</param>
+    /// <param name="source">The premultiplied 16-bit samples to blur.</param>
+    /// <param name="sourceBounds">The rectangle that <paramref name="source"/> covers; its size is that of the surface.</param>
+    /// <param name="destination">The surface that receives the result; it may be <paramref name="source"/> when the rectangles are equal.</param>
+    /// <param name="destinationBounds">The rectangle, in the space of <paramref name="sourceBounds"/>, that <paramref name="destination"/> covers.</param>
+    /// <param name="sigma">The standard deviation in device pixels.</param>
+    /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
+    internal static void Blur16(RenderContext context, Surface16 source, LayerRect sourceBounds, Surface16 destination, LayerRect destinationBounds, double sigma)
+    {
+        if (UsesBoxApproximation(sigma))
+        {
+            BoxBlurApproximation.Blur16(context, source, sourceBounds, destination, destinationBounds, sigma);
+        }
+        else
+        {
+            BlurExact16(context, source, sourceBounds, destination, destinationBounds, sigma);
+        }
+    }
+
+    /// <summary>Blurs a 16-bit surface with the exact kernel of <see cref="Kernel"/>, whatever σ is, without narrowing.</summary>
+    /// <param name="context">The context of the render: pool, buffers and cancellation.</param>
+    /// <param name="source">The premultiplied 16-bit samples to blur.</param>
+    /// <param name="sourceBounds">The rectangle that <paramref name="source"/> covers; its size is that of the surface.</param>
+    /// <param name="destination">The surface that receives the result; it may be <paramref name="source"/> when the rectangles are equal.</param>
+    /// <param name="destinationBounds">The rectangle, in the space of <paramref name="sourceBounds"/>, that <paramref name="destination"/> covers.</param>
+    /// <param name="sigma">The standard deviation in device pixels.</param>
+    /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
+    internal static void BlurExact16(RenderContext context, Surface16 source, LayerRect sourceBounds, Surface16 destination, LayerRect destinationBounds, double sigma)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        CheckSurfaces16(source, sourceBounds, destination, destinationBounds);
+        int[] kernel = Kernel(sigma);
+        int n = kernel.Length / 2;
+        int sourceWidth = source.Width;
+        int sourceHeight = source.Height;
+        int width = destination.Width;
+        int height = destination.Height;
+        int dx = checked(destinationBounds.Left - sourceBounds.Left);
+        int dy = checked(destinationBounds.Top - sourceBounds.Top);
+
+        using Surface16 middle = context.Surfaces.Rent16(width, sourceHeight);
+
+        // Horizontal: 16-bit source rows into 16-bit rows of the destination's columns; Σ q w is at most 65,536 × 65,535.
+        for (int y = 0; y < sourceHeight; y++)
+        {
+            CheckCancellation(context, y);
+            ReadOnlySpan<ushort> from = source.GetRow(y);
+            Span<ushort> to = middle.GetRow(y);
+            for (int x = 0; x < width; x++)
+            {
+                int sx = x + dx;
+                int lo = Math.Max(-n, -sx);
+                int hi = Math.Min(n, sourceWidth - 1 - sx);
+                if (lo > hi)
+                {
+                    continue;
+                }
+
+                uint r = 0;
+                uint g = 0;
+                uint b = 0;
+                uint a = 0;
+                for (int i = lo; i <= hi; i++)
+                {
+                    uint q = (uint)kernel[i + n];
+                    int p = (sx + i) * Surface16.SamplesPerPixel;
+                    r += q * from[p];
+                    g += q * from[p + 1];
+                    b += q * from[p + 2];
+                    a += q * from[p + 3];
+                }
+
+                int o = x * Surface16.SamplesPerPixel;
+                to[o] = (ushort)((r + 32_768u) >> 16);
+                to[o + 1] = (ushort)((g + 32_768u) >> 16);
+                to[o + 2] = (ushort)((b + 32_768u) >> 16);
+                to[o + 3] = (ushort)((a + 32_768u) >> 16);
+            }
+        }
+
+        // Vertical: 16-bit rows into the 16-bit destination, one output row at a time.
+        int samples = width * Surface16.SamplesPerPixel;
+        using RentedBuffer<uint> sums = context.Budget.Buffers.Rent<uint>(samples);
+        Span<uint> acc = sums.Span;
+        for (int y = 0; y < height; y++)
+        {
+            CheckCancellation(context, y);
+            acc.Clear();
+            int sy = y + dy;
+            int lo = Math.Max(-n, -sy);
+            int hi = Math.Min(n, sourceHeight - 1 - sy);
+            for (int i = lo; i <= hi; i++)
+            {
+                uint q = (uint)kernel[i + n];
+                ReadOnlySpan<ushort> row = middle.GetRow(sy + i);
+                for (int k = 0; k < samples; k++)
+                {
+                    acc[k] += q * row[k];
+                }
+            }
+
+            Span<ushort> to = destination.GetRow(y);
+            for (int k = 0; k < samples; k++)
+            {
+                to[k] = (ushort)((acc[k] + 32_768u) >> 16);
+            }
+        }
+    }
+
+    /// <summary>Checks that the 16-bit surfaces have the sizes of their rectangles.</summary>
+    internal static void CheckSurfaces16(Surface16 source, LayerRect sourceBounds, Surface16 destination, LayerRect destinationBounds)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(destination);
+        if (source.Width != sourceBounds.Width || source.Height != sourceBounds.Height)
+        {
+            throw new ArgumentException("The source surface does not have the size of its rectangle.", nameof(sourceBounds));
+        }
+
+        if (destination.Width != destinationBounds.Width || destination.Height != destinationBounds.Height)
+        {
+            throw new ArgumentException("The destination surface does not have the size of its rectangle.", nameof(destinationBounds));
+        }
+
+        if (ReferenceEquals(source, destination) && sourceBounds != destinationBounds)
+        {
+            throw new ArgumentException("A surface is blurred in place only over its own rectangle.", nameof(destinationBounds));
+        }
+    }
+
     /// <summary>Checks that the surfaces have the sizes of their rectangles.</summary>
     internal static void CheckSurfaces(Surface source, LayerRect sourceBounds, Surface destination, LayerRect destinationBounds)
     {

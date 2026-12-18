@@ -451,7 +451,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.05.08 — Shadows, reflection, fill overlay and effect composition order
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: L
 - Depends on: T25.05.03, T25.05.06, T25.05.07, T25.03.01
 - Spec: FR-RAS-230, FR-RAS-234, FR-RAS-235, FR-RAS-236, FR-RAS-237, RR-RAS-010

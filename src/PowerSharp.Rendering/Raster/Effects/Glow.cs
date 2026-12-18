@@ -31,6 +31,11 @@ namespace PowerSharp.Rendering.Raster.Effects;
 /// surface is dilated: the allocator sizes that surface from the bounds hint and the clip (T25.05.08), so content outside it casts no
 /// glow. A radius of 0 or a glow colour whose alpha quantizes to 0 is the identity.
 /// </para>
+/// <para>
+/// <b>Output layer.</b> In a layer's effect stack the glow is one of the output layers of the composition order (spec 03 section 4.5):
+/// <see cref="EffectPipeline"/> takes S alone from <see cref="TryRender"/> and composites it above the reflection and the outer shadow and
+/// beneath the content (T25.05.08).
+/// </para>
 /// </remarks>
 internal static class Glow
 {
@@ -69,13 +74,71 @@ internal static class Glow
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The surfaces or the grid do not fit in the memory budget.</exception>
     internal static LayerContent Apply(RenderContext context, LayerContent content, LayerRect visible, double radius, Rgba32 color)
     {
+        LayerContent glow = Render(context, content, visible, radius, color);
+        try
+        {
+            Underlay(context, content, glow.Surface, glow.Bounds);
+        }
+        catch
+        {
+            glow.Surface.Dispose();
+            throw;
+        }
+
+        return glow;
+    }
+
+    /// <summary>
+    /// Renders the glow S of a <see cref="GlowEffect"/> alone, without the content over it: the output layer that the effect pipeline
+    /// composites beneath the content (spec 03 section 4.5, T25.05.08).
+    /// </summary>
+    /// <param name="context">The context of the render.</param>
+    /// <param name="effect">The glow.</param>
+    /// <param name="content">The content of the layer; only its alpha is read.</param>
+    /// <param name="visible">The rectangle, in the space of <see cref="LayerContent.Bounds"/>, that the glow is cut down to.</param>
+    /// <param name="glow">Receives the premultiplied glow in a surface rented from the pool that the caller disposes, when the method returns <see langword="true"/>.</param>
+    /// <returns><see langword="false"/> for the identity: a radius of 0, a glow colour whose alpha quantizes to 0 or empty content.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="effect"/> is <see langword="null"/>.</exception>
+    /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The surfaces or the grid do not fit in the memory budget.</exception>
+    internal static bool TryRender(RenderContext context, GlowEffect effect, LayerContent content, LayerRect visible, out LayerContent glow)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(effect);
+        double radius = EffectRadius.ToDevicePixels(context, effect.Radius, "glow");
+        Rgba32 color = effect.Color.ToRgba8();
+        if (!(radius > 0.0) || color.A == 0 || content.Bounds.IsEmpty)
+        {
+            glow = default;
+            return false;
+        }
+
+        glow = Render(context, content, visible, radius, color);
+        return true;
+    }
+
+    /// <summary>Gives the rectangle that the glow of a device radius covers: the content grown by the reach of the dilation and of the blur, cut down to the visible rectangle but never smaller than the content.</summary>
+    /// <param name="bounds">The rectangle of the content.</param>
+    /// <param name="visible">The rectangle that the composite can reach.</param>
+    /// <param name="radius">The radius in device pixels; more than 0.</param>
+    /// <returns>The rectangle of the surface of <see cref="Render"/>.</returns>
+    internal static LayerRect OutputBounds(LayerRect bounds, LayerRect visible, double radius)
+    {
+        int reach = AlphaMorphology.DilationReach(radius * AlphaMorphology.GlowDilationFactor);
+        int halfWidth = GaussianBlur.HalfWidth(radius * AlphaMorphology.GlowSigmaFactor);
+        return Union(GaussianBlur.Intersect(GaussianBlur.Grow(bounds, checked(reach + halfWidth)), visible), bounds);
+    }
+
+    // The glow S alone, colourized, over its output rectangle.
+    private static LayerContent Render(RenderContext context, LayerContent content, LayerRect visible, double radius, Rgba32 color)
+    {
         ArgumentNullException.ThrowIfNull(context);
         double distance = radius * AlphaMorphology.GlowDilationFactor;
         double sigma = radius * AlphaMorphology.GlowSigmaFactor;
         int reach = AlphaMorphology.DilationReach(distance);
         LayerRect bounds = content.Bounds;
         LayerRect maskBounds = GaussianBlur.Grow(bounds, reach);
-        LayerRect output = Union(GaussianBlur.Intersect(GaussianBlur.Grow(bounds, checked(reach + GaussianBlur.HalfWidth(sigma))), visible), bounds);
+        LayerRect output = OutputBounds(bounds, visible, radius);
 
         Surface result = context.Surfaces.Rent(output.Width, output.Height);
         try
@@ -87,7 +150,6 @@ internal static class Glow
             }
 
             Colorize(context, result, color);
-            Underlay(context, content, result, output);
         }
         catch
         {

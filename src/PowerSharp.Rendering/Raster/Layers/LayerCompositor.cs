@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Rendering.Raster.Blending;
 using PowerSharp.Rendering.Raster.Clipping;
@@ -27,8 +26,8 @@ internal readonly record struct LayerContent(Surface Surface, LayerRect Bounds);
 /// <b>Order.</b> <see cref="Composite"/> first gives a non-isolated layer its group colour back (<see cref="GroupCompositor.RemoveBackdrop"/>,
 /// T25.05.02), so that what follows sees the group result alone, and then runs <see cref="ApplyEffects"/> (T25.05.06 to T25.05.08),
 /// <see cref="ApplySoftMask"/> (<see cref="SoftMaskRenderer"/>, T25.05.05), the opacity, and the composite of the blend mode, as spec 25
-/// section 6.6 orders them. The effects hook applies blurs (T25.05.06), soft edges and glows (T25.05.07); a blur that grows the bounds
-/// and a glow give a surface of their own, which <see cref="Composite"/> returns to the pool after the composite.
+/// section 6.6 orders them. The effects run in the composition order of spec 03 section 4.5 (<see cref="EffectPipeline"/>, T25.05.08); a blur
+/// that grows the bounds and the output layers give a surface of their own, which <see cref="Composite"/> returns to the pool after the composite.
 /// </para>
 /// <para>
 /// <b>Opacity.</b> The opacity is the 8-bit factor round(opacity × 255) (<see cref="LayerStack.OpacityFactor"/>), applied to the four
@@ -117,10 +116,8 @@ internal static class LayerCompositor
 
     /// <summary>
     /// The first step of <c>PopLayer</c>: the effects of the layer (blur, soft edge, glow, shadows, reflection and fill overlay,
-    /// FR-RAS-220 to FR-RAS-240) are applied to its content, into a surface whose bounds include their extents. Blurs
-    /// (<see cref="GaussianBlur.Apply"/>, T25.05.06), soft edges (<see cref="SoftEdge.Apply(RenderContext, SoftEdgeEffect, LayerContent)"/>)
-    /// and glows (<see cref="Glow.Apply(RenderContext, GlowEffect, LayerContent, LayerRect)"/>, T25.05.07) are applied in the order of the
-    /// stack; the other effects and the composition order of spec 03 section 4.5 follow with T25.05.08.
+    /// FR-RAS-230 to FR-RAS-239) are applied to its content in the composition order of spec 03 section 4.5, whatever their order in the
+    /// stack, into a surface whose bounds include their extents (<see cref="EffectPipeline.Apply"/>).
     /// </summary>
     /// <param name="context">The context of the render.</param>
     /// <param name="layer">The parameters of the layer.</param>
@@ -133,43 +130,7 @@ internal static class LayerCompositor
     /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
     internal static LayerContent ApplyEffects(RenderContext context, in LayerParams layer, LayerContent content, LayerRect visible)
     {
-        ArgumentNullException.ThrowIfNull(context);
-        if (layer.Effects is not { IsEmpty: false } effects)
-        {
-            return content;
-        }
-
-        LayerContent current = content;
-        try
-        {
-            foreach (Effect effect in effects.AsSpan())
-            {
-                LayerContent next = effect switch
-                {
-                    BlurEffect blur => GaussianBlur.Apply(context, blur, current, visible),
-                    SoftEdgeEffect softEdge => SoftEdge.Apply(context, softEdge, current),
-                    GlowEffect glow => Glow.Apply(context, glow, current, visible),
-                    _ => current,
-                };
-                if (!ReferenceEquals(next.Surface, current.Surface) && !ReferenceEquals(current.Surface, content.Surface))
-                {
-                    current.Surface.Dispose();
-                }
-
-                current = next;
-            }
-        }
-        catch
-        {
-            if (!ReferenceEquals(current.Surface, content.Surface))
-            {
-                current.Surface.Dispose();
-            }
-
-            throw;
-        }
-
-        return current;
+        return EffectPipeline.Apply(context, in layer, content, visible);
     }
 
     // The rectangle of the parent that a composite can change: the parent surface within the box of the clip.

@@ -163,6 +163,103 @@ internal static class BoxBlurApproximation
         }
     }
 
+    /// <summary>
+    /// Blurs a 16-bit surface with the three boxes of σ, whatever σ is, without widening or narrowing (the 16-bit intermediates of
+    /// T25.05.08). The boxes and the processed parts of the lines are those of <see cref="Blur"/>, so for a surface widened from 8 bits
+    /// narrowing the result gives exactly the bytes of <see cref="Blur"/>.
+    /// </summary>
+    /// <param name="context">The context of the render: pool, buffers and cancellation.</param>
+    /// <param name="source">The premultiplied 16-bit samples to blur.</param>
+    /// <param name="sourceBounds">The rectangle that <paramref name="source"/> covers; its size is that of the surface.</param>
+    /// <param name="destination">The surface that receives the result; it may be <paramref name="source"/> when the rectangles are equal.</param>
+    /// <param name="destinationBounds">The rectangle, in the space of <paramref name="sourceBounds"/>, that <paramref name="destination"/> covers.</param>
+    /// <param name="sigma">The standard deviation in device pixels.</param>
+    /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
+    internal static void Blur16(RenderContext context, Surface16 source, LayerRect sourceBounds, Surface16 destination, LayerRect destinationBounds, double sigma)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        GaussianBlur.CheckSurfaces16(source, sourceBounds, destination, destinationBounds);
+        (int Left, int Right)[] boxes = Boxes(BoxSize(sigma));
+        int reach = 0;
+        foreach ((int left, int right) in boxes)
+        {
+            reach += Math.Max(left, right);
+        }
+
+        int sourceWidth = source.Width;
+        int sourceHeight = source.Height;
+        int width = destination.Width;
+        int height = destination.Height;
+        int dx = checked(destinationBounds.Left - sourceBounds.Left);
+        int dy = checked(destinationBounds.Top - sourceBounds.Top);
+        (int startX, int lengthX) = Domain(sourceWidth, dx, width, reach);
+        (int startY, int lengthY) = Domain(sourceHeight, dy, height, reach);
+        int longest = Math.Max(1, Math.Max(lengthX, lengthY));
+
+        using Surface16 middle = context.Surfaces.Rent16(width, sourceHeight);
+        using RentedBuffer<ushort> first = context.Budget.Buffers.Rent<ushort>(checked(longest * Surface16.SamplesPerPixel));
+        using RentedBuffer<ushort> second = context.Budget.Buffers.Rent<ushort>(checked(longest * Surface16.SamplesPerPixel));
+
+        if (lengthX > 0)
+        {
+            for (int y = 0; y < sourceHeight; y++)
+            {
+                GaussianBlur.CheckCancellation(context, y);
+                Span<ushort> line = first.Span[..(lengthX * Surface16.SamplesPerPixel)];
+                Span<ushort> spare = second.Span[..(lengthX * Surface16.SamplesPerPixel)];
+                line.Clear();
+                int copyFrom = Math.Max(0, startX);
+                int copyTo = Math.Min(sourceWidth, startX + lengthX);
+                if (copyTo > copyFrom)
+                {
+                    source.GetRow(y)[(copyFrom * Surface16.SamplesPerPixel)..(copyTo * Surface16.SamplesPerPixel)]
+                        .CopyTo(line[((copyFrom - startX) * Surface16.SamplesPerPixel)..]);
+                }
+
+                ReadOnlySpan<ushort> result = RunBoxes(boxes, line, spare);
+                Span<ushort> to = middle.GetRow(y);
+                for (int x = 0; x < width; x++)
+                {
+                    int index = x + dx - startX;
+                    if ((uint)index < (uint)lengthX)
+                    {
+                        result.Slice(index * Surface16.SamplesPerPixel, Surface16.SamplesPerPixel).CopyTo(to.Slice(x * Surface16.SamplesPerPixel));
+                    }
+                }
+            }
+        }
+
+        for (int x = 0; x < width; x++)
+        {
+            GaussianBlur.CheckCancellation(context, x);
+            Span<ushort> line = first.Span[..(lengthY * Surface16.SamplesPerPixel)];
+            Span<ushort> spare = second.Span[..(lengthY * Surface16.SamplesPerPixel)];
+            line.Clear();
+            int copyFrom = Math.Max(0, startY);
+            int copyTo = Math.Min(sourceHeight, startY + lengthY);
+            int column = x * Surface16.SamplesPerPixel;
+            for (int y = copyFrom; y < copyTo; y++)
+            {
+                middle.GetRow(y).Slice(column, Surface16.SamplesPerPixel).CopyTo(line.Slice((y - startY) * Surface16.SamplesPerPixel));
+            }
+
+            ReadOnlySpan<ushort> result = lengthY > 0 ? RunBoxes(boxes, line, spare) : line;
+            for (int y = 0; y < height; y++)
+            {
+                Span<ushort> to = destination.GetRow(y).Slice(column, Surface16.SamplesPerPixel);
+                int index = y + dy - startY;
+                if ((uint)index < (uint)lengthY)
+                {
+                    result.Slice(index * Surface16.SamplesPerPixel, Surface16.SamplesPerPixel).CopyTo(to);
+                }
+                else
+                {
+                    to.Clear();
+                }
+            }
+        }
+    }
+
     /// <summary>Runs one box over a line of 16-bit pixels: each output is the rounded mean of the inputs from p − left to p + right, zero outside the line.</summary>
     /// <param name="input">The input samples, four per pixel.</param>
     /// <param name="output">The output samples, as many as the input.</param>
