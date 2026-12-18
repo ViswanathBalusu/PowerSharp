@@ -36,14 +36,14 @@ namespace PowerSharp.Tests.Formats.Pptx.Themes;
 public sealed class ThemePartReaderTests
 {
     private const string PartName = "/ppt/theme/theme1.xml";
-    private const string A = "http://schemas.openxmlformats.org/drawingml/2006/main";
+    internal const string A = "http://schemas.openxmlformats.org/drawingml/2006/main";
     private const string AStrict = "http://purl.oclc.org/ooxml/drawingml/main";
-    private const string R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-    private const string Mc = "http://schemas.openxmlformats.org/markup-compatibility/2006";
-    private const string X = "urn:test:x";
-    private const string Thm15 = "http://schemas.microsoft.com/office/thememl/2012/main";
-    private const string FamilyUri = "{05A4C25C-085E-4340-85A3-A5531E510DB2}";
-    private const string Roots = " xmlns:a=\"" + A + "\" xmlns:r=\"" + R + "\" xmlns:mc=\"" + Mc + "\" xmlns:x=\"" + X + "\" mc:Ignorable=\"x\"";
+    internal const string R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    internal const string Mc = "http://schemas.openxmlformats.org/markup-compatibility/2006";
+    internal const string X = "urn:test:x";
+    internal const string Thm15 = "http://schemas.microsoft.com/office/thememl/2012/main";
+    internal const string FamilyUri = "{05A4C25C-085E-4340-85A3-A5531E510DB2}";
+    internal const string Roots = " xmlns:a=\"" + A + "\" xmlns:r=\"" + R + "\" xmlns:mc=\"" + Mc + "\" xmlns:x=\"" + X + "\" mc:Ignorable=\"x\"";
 
     private static readonly Guid s_familyId = new("8f1c2a3b-4d5e-4f60-8a1b-2c3d4e5f6a7b");
     private static readonly Guid s_variantId = new("0a1b2c3d-4e5f-4061-8273-94a5b6c7d8e9");
@@ -53,7 +53,7 @@ public sealed class ThemePartReaderTests
     private static readonly string[] s_themeAttributes = ["future=1", "note=kept"];
 
     // The twelve slots of a scheme in schema order, with colors chosen for these tests.
-    private const string TeamSlots =
+    internal const string TeamSlots =
         "<a:dk1><a:sysClr val=\"windowText\" lastClr=\"111111\"/></a:dk1>"
         + "<a:lt1><a:sysClr val=\"window\" lastClr=\"FEFEFE\"/></a:lt1>"
         + "<a:dk2><a:srgbClr val=\"203040\"/></a:dk2>"
@@ -67,7 +67,7 @@ public sealed class ThemePartReaderTests
         + "<a:hlink><a:srgbClr val=\"2468AC\"/></a:hlink>"
         + "<a:folHlink><a:srgbClr val=\"13579B\"/></a:folHlink>";
 
-    private const string DarkSlots =
+    internal const string DarkSlots =
         "<a:dk1><a:srgbClr val=\"FAFAFA\"/></a:dk1>"
         + "<a:lt1><a:srgbClr val=\"0A0A0A\"/></a:lt1>"
         + "<a:dk2><a:srgbClr val=\"EEEEEE\"/></a:dk2>"
@@ -81,7 +81,7 @@ public sealed class ThemePartReaderTests
         + "<a:hlink><a:srgbClr val=\"6688AA\"/></a:hlink>"
         + "<a:folHlink><a:srgbClr val=\"AA8866\"/></a:folHlink>";
 
-    private const string FontScheme =
+    internal const string FontScheme =
         "<a:fontScheme name=\"Team Fonts\">"
         + "<a:majorFont>"
         + "<a:latin typeface=\"Heading Sans\" panose=\"020b0604020202020204\" pitchFamily=\"34\" charset=\"0\"/>"
@@ -100,7 +100,7 @@ public sealed class ThemePartReaderTests
         + "</a:minorFont>"
         + "</a:fontScheme>";
 
-    private const string FormatScheme =
+    internal const string FormatScheme =
         "<a:fmtScheme name=\"Team Formats\">"
         + "<a:fillStyleLst>"
         + "<a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill>"
@@ -126,7 +126,7 @@ public sealed class ThemePartReaderTests
         + "</a:bgFillStyleLst>"
         + "</a:fmtScheme>";
 
-    private const string ObjectDefaults =
+    internal const string ObjectDefaults =
         "<a:objectDefaults>"
         + "<a:spDef><a:spPr/><a:bodyPr/><a:lstStyle/><a:style><a:lnRef idx=\"1\"><a:schemeClr val=\"accent1\"/></a:lnRef>"
         + "<a:fillRef idx=\"3\"><a:schemeClr val=\"accent1\"/></a:fillRef><a:effectRef idx=\"2\"><a:schemeClr val=\"accent1\"/></a:effectRef>"
@@ -136,7 +136,7 @@ public sealed class ThemePartReaderTests
         + "<a:extLst><a:ext uri=\"{DDDDDDDD-4444-4444-8444-444444444444}\"><x:defaultsNote/></a:ext></a:extLst>"
         + "</a:objectDefaults>";
 
-    private const string ColorMap =
+    internal const string ColorMap =
         "<a:clrMap bg1=\"dk1\" tx1=\"lt1\" bg2=\"dk2\" tx2=\"lt2\" accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" "
         + "accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/>";
 
@@ -168,6 +168,9 @@ public sealed class ThemePartReaderTests
         + "</a:extLst>"
         + "</a:theme>";
 
+    /// <summary>Gets the theme with every element of spec 08 section 5.1 and unknown content at several places, which the writer tests round-trip too.</summary>
+    internal static string FullTheme => s_fullTheme;
+
     // ---- helpers ----------------------------------------------------------------------------------------------------------------------
 
     private static (Theme? Theme, RecordingDiagnosticsSink Sink) ReadTheme(string xml, ResourceLimits? limits = null, ConformanceClass conformance = ConformanceClass.Transitional)
@@ -195,7 +198,7 @@ public sealed class ThemePartReaderTests
     }
 
     // A theme with a color and font scheme around the given format scheme and other children of a:theme.
-    private static string MinimalTheme(string colors = TeamSlots, string fonts = FontScheme, string formats = FormatScheme, string after = "")
+    internal static string MinimalTheme(string colors = TeamSlots, string fonts = FontScheme, string formats = FormatScheme, string after = "")
     {
         return "<a:theme" + Roots + " name=\"T\"><a:themeElements><a:clrScheme name=\"C\">" + colors + "</a:clrScheme>" + fonts + formats
             + "</a:themeElements>" + after + "</a:theme>";

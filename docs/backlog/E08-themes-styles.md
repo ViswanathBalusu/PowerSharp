@@ -85,7 +85,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.01.06 — Theme part writer
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T08.01.05, S21.02, S04.08
 - Spec: SR-THM-001..009
