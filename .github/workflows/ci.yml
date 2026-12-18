@@ -170,6 +170,37 @@ jobs:
           key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-
+      # T27.18.06, TR-PDF-022: the encryption interoperability tests (tests/PowerSharp.Export.Pdf.Tests, Security/EncryptionInteropTests)
+      # open every encrypted export with qpdf and are inconclusive when qpdf is not on PATH, so every Tier 1 leg installs it first.
+      # Linux and macOS take the package of the runner image's package manager; Windows takes the pinned official release, whose
+      # SHA-256 (from the release's qpdf-<version>.sha256 file) is checked before anything is unpacked.
+      - name: Install qpdf (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qpdf
+          qpdf --version
+      - name: Install qpdf (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install qpdf
+          qpdf --version
+      - name: Install qpdf (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          QPDF_VERSION: "12.4.3"
+          QPDF_SHA256: "ca71e0cf021ba87613d791ac4c5ce735c10b6e21aee3ed1dae40a87f48cb7e30"
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP "qpdf.zip"
+          Invoke-WebRequest -Uri "https://github.com/qpdf/qpdf/releases/download/v$env:QPDF_VERSION/qpdf-$env:QPDF_VERSION-msvc64.zip" -OutFile $zip
+          $actual = (Get-FileHash -Path $zip -Algorithm SHA256).Hash
+          if ($actual -ne $env:QPDF_SHA256.ToUpperInvariant()) { throw "The qpdf download has SHA-256 $actual, not $env:QPDF_SHA256." }
+          $directory = Join-Path $env:RUNNER_TEMP "qpdf"
+          Expand-Archive -Path $zip -DestinationPath $directory
+          $bin = Join-Path $directory "qpdf-$env:QPDF_VERSION-msvc64/bin"
+          Add-Content -Path $env:GITHUB_PATH -Value $bin
+          & (Join-Path $bin "qpdf.exe") --version
       # Build.cs test --ci: restore (locked), build, then every test project through powersharp-flaky (tools/flaky, T36.12.01):
       # `dotnet test --solution` into artifacts/test-results/attempt1 with TRX, crash and hang dumps and, because CI=true,
       # Cobertura coverage (tests/Directory.Build.props, tests/coverage.runsettings); the failed tests run once more into

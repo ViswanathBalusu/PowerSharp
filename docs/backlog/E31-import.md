@@ -346,7 +346,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 - Milestone: M6
 - Priority: P1
 - Depends on: S31.03
-- Spec: FR-IMP-080..089, TR-IMP-004
+- Spec: FR-IMP-080..089, TR-IMP-004, TR-PDF-022
 - Story: As a user importing protected PDFs, I want standard encryption decrypted and permissions handled, so that encrypted documents import when I am entitled to them.
 - Acceptance criteria:
   1. Files encrypted with RC4 40/128, AESV2 and AES-256 (revisions 5 and 6) decrypt with user and owner passwords.
@@ -411,6 +411,16 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 - Files: tests/PowerSharp.Import.Pdf.Tests/Security/DecryptionMatrixTests.cs, corpus/pdf/encrypted/manifest.json
 - Done when: Fixtures produced by an external encryption tool cover every method, revision, password kind, `/EncryptMetadata false` and crypt-filter combination, each decrypting to the expected content hash.
 - Tests: The matrix itself in CI.
+
+#### T31.05.07 — Parser half of the PDF encryption interop suite
+
+- Status: todo
+- Estimate: S
+- Depends on: T31.05.05, T27.18.06
+- Spec: TR-PDF-022
+- Files: tests/PowerSharp.Export.Pdf.Tests/Security/EncryptionInteropTests.cs
+- Done when: `ChapterThirtyOneParser_OpensEveryAlgorithmWithBothPasswords` opens PowerSharp's own encrypted exports of every algorithm with the user and the owner password through the chapter 31 parser and reads the permissions back, replacing its Inconclusive placeholder.
+- Tests: The interop test itself on Tier 1 CI legs.
 
 ### S31.06 — PDF document structure
 

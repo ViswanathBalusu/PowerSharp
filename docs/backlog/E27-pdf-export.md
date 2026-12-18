@@ -1261,12 +1261,12 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.18.06 — Encryption interoperability suite
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: S
 - Depends on: T27.18.05
 - Spec: TR-PDF-022
-- Files: tests/PowerSharp.Conformance/Pdf/EncryptionInteropTests.cs
-- Done when: Exports with each algorithm and permission set are decrypted with qpdf and the chapter 31 parser using user and owner passwords, and permissions are read back.
+- Files: tests/PowerSharp.Export.Pdf.Tests/Security/EncryptionInteropTests.cs (beside the internal writer until the public export options of S27.03 exist), .github/workflows/ci.yml
+- Done when: Exports with each algorithm and permission set are decrypted with qpdf using user and owner passwords, and permissions are read back; the chapter 31 parser half is T31.05.07.
 - Tests: The interop tests themselves on Tier 1 CI legs.
 
 ### S27.19 — Layout pages, OLE data, media and comments
