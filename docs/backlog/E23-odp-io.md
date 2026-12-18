@@ -975,7 +975,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.16.01 — Package and manifest writer
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T23.01.02
 - Spec: FR-ODP-010, FR-ODP-011, FR-ODP-012, FR-ODP-370, FR-ODP-394
