@@ -139,6 +139,8 @@ internal sealed class FixedPageWriter : IDisposable
 
     private bool _completed;
 
+    private bool _fragment;
+
     private FixedPageWriter(XmlWriter xml, string ns)
     {
         _xml = xml;
@@ -185,6 +187,10 @@ internal sealed class FixedPageWriter : IDisposable
     /// <param name="language">The language of the deck, or <see langword="null"/> for <see cref="UndeterminedLanguage"/>.</param>
     /// <param name="rootName">The <c>Name</c> of the root canvas, which makes it a link target, or <see langword="null"/> for none; a valid XML name without a colon.</param>
     /// <param name="output">The stream that receives the part, for example from <c>XpsPackageWriter.BeginPage</c>; the writer does not close it.</param>
+    /// <param name="resources">
+    /// Writes the <c>FixedPage.Resources</c> property element of the page (FR-XPS-047, <see cref="XpsPageBrushResources.Write"/>), which the schema puts before the root canvas; it is called with the XML writer and the namespace of
+    /// the markup, after the attributes of the page and before the root canvas. <see langword="null"/> for a page with no resources.
+    /// </param>
     /// <returns>The writer, inside the root canvas.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="output"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="variant"/> is not a defined variant.</exception>
@@ -192,7 +198,14 @@ internal sealed class FixedPageWriter : IDisposable
     /// A size is not finite, not above zero or above 1e9 points; <paramref name="language"/> or <paramref name="rootName"/> is not well-formed;
     /// or <paramref name="output"/> cannot be written. Everything is checked before the first byte goes out.
     /// </exception>
-    public static FixedPageWriter Begin(XpsVariant variant, double widthPoints, double heightPoints, string? language, string? rootName, Stream output)
+    public static FixedPageWriter Begin(
+        XpsVariant variant,
+        double widthPoints,
+        double heightPoints,
+        string? language,
+        string? rootName,
+        Stream output,
+        Action<XmlWriter, string>? resources = null)
     {
         ArgumentNullException.ThrowIfNull(output);
         string ns = XpsRelationships.TypeBase(variant);
@@ -214,8 +227,24 @@ internal sealed class FixedPageWriter : IDisposable
         xml.WriteAttributeString("Width", width);
         xml.WriteAttributeString("Height", height);
         xml.WriteAttributeString("xml", "lang", null, lang);
+        resources?.Invoke(xml, ns);
         page.StartCanvasCore(XpsNumberFormat.PointsToUnitsTransform, clip: null, opacity: null, rootName);
         return page;
+    }
+
+    /// <summary>
+    /// Wraps an XML writer that stands inside a brush or a resource dictionary, so that the content of a tile or of a shared sub-list can be written with the canvas machinery of a page
+    /// (<see cref="XpsPageEmitter"/>): the writer counts the canvas it stands in as the root canvas, which <see cref="Complete"/> never ends. The XML writer stays the property of the caller.
+    /// </summary>
+    /// <param name="xml">The writer, positioned where canvases may start.</param>
+    /// <param name="ns">The namespace of the markup.</param>
+    /// <returns>The writer; do not dispose it or complete it.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    internal static FixedPageWriter CreateFragment(XmlWriter xml, string ns)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(ns);
+        return new FixedPageWriter(xml, ns) { _openCanvases = 1, _fragment = true };
     }
 
     /// <summary>
@@ -269,6 +298,11 @@ internal sealed class FixedPageWriter : IDisposable
     public void Complete()
     {
         EnsureOpen();
+        if (_fragment)
+        {
+            throw new InvalidOperationException("A fragment is not a page; its owner ends the elements around it.");
+        }
+
         if (_openCanvases != 1)
         {
             throw new InvalidOperationException("A canvas is still open; end it before the page.");

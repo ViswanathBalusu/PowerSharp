@@ -241,7 +241,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.04.05 — Page resources and shared content reuse
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T28.04.01, T28.03.03
 - Spec: FR-XPS-029, FR-XPS-047
