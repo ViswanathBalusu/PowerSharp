@@ -1141,7 +1141,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.17.03 — Custom properties part
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T07.05.03
 - Spec: SR-DOM-064, SR-DOM-065
