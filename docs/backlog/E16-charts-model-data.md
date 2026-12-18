@@ -1484,7 +1484,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.19.06 — Cell editing API
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: M
 - Depends on: T16.19.02, T16.19.04, T16.24.01, T16.24.05
 - Spec: FR-CHM-258, FR-CHM-275, FR-CHM-276, FR-CHM-277

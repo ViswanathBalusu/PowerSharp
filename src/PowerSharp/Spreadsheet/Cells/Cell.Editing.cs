@@ -1,0 +1,265 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Diagnostics.CodeAnalysis;
+using PowerSharp.Primitives.Diagnostics;
+
+namespace PowerSharp.Spreadsheet;
+
+public sealed partial class Cell
+{
+    /// <summary>The longest text that a cell holds, in UTF-16 code units (FR-CHM-276).</summary>
+    private const int MaxTextLength = 32_767;
+
+    /// <summary>The built-in format that Excel gives a General cell when a date is entered.</summary>
+    private const int DateFormatId = 14;
+
+    /// <summary>The built-in format that Excel gives a General cell when a date with a time of day is entered.</summary>
+    private const int DateTimeFormatId = 22;
+
+    /// <summary>The number of built-in number-format IDs that are searched for the ID of a code: 0 to 81.</summary>
+    private const int BuiltInIdCount = 82;
+
+    /// <summary>
+    /// Sets the value to a number and removes the formula (FR-CHM-276). Negative zero is stored as zero.
+    /// </summary>
+    /// <param name="value">The number.</param>
+    /// <exception cref="UnsupportedCellValueException"><paramref name="value"/> is NaN or an infinity; the cell is unchanged.</exception>
+    public void SetValue(double value)
+    {
+        if (!double.IsFinite(value))
+        {
+            ThrowUnsupported(typeof(double), "NaN and infinities are not numbers that a cell can hold");
+        }
+
+        Commit(CellValue.FromNumber(value == 0d ? 0d : value), 0);
+    }
+
+    /// <summary>Sets the value to text, or empties the cell when the text is <see langword="null"/>, and removes the formula (FR-CHM-276).</summary>
+    /// <param name="value">The text, which may be empty, or <see langword="null"/> to empty the cell. The number format is kept.</param>
+    /// <exception cref="UnsupportedCellValueException"><paramref name="value"/> has more than 32,767 UTF-16 code units; the cell is unchanged.</exception>
+    public void SetValue(string? value)
+    {
+        if (value is null)
+        {
+            Commit(default, 0);
+            return;
+        }
+
+        if (value.Length > MaxTextLength)
+        {
+            ThrowUnsupported(typeof(string), "text of more than 32,767 UTF-16 code units does not fit in a cell");
+        }
+
+        Commit(CellValue.FromText(value), 0);
+    }
+
+    /// <summary>Sets the value to a Boolean and removes the formula (FR-CHM-276).</summary>
+    /// <param name="value">The Boolean.</param>
+    public void SetValue(bool value)
+    {
+        Commit(CellValue.FromBoolean(value), 0);
+    }
+
+    /// <summary>
+    /// Sets the value to a date and time as a serial of the date system of the workbook, using the clock components of the value without any
+    /// time-zone conversion, and removes the formula (FR-CHM-276). A cell whose format is <c>General</c> gets the built-in format 14 (date), or 22
+    /// when the value has a time of day, as Excel does when a date is typed.
+    /// </summary>
+    /// <param name="value">The date and time.</param>
+    /// <exception cref="UnsupportedCellValueException"><paramref name="value"/> has no serial in the date system; the cell is unchanged.</exception>
+    public void SetValue(DateTime value)
+    {
+        if (!TryGetSerial(value, out double serial))
+        {
+            ThrowUnsupported(typeof(DateTime), "the date has no serial in the date system of the workbook");
+        }
+
+        Commit(CellValue.FromNumber(serial), value.TimeOfDay == TimeSpan.Zero ? DateFormatId : DateTimeFormatId);
+    }
+
+    /// <summary>
+    /// Sets the value from an object (FR-CHM-276): <see cref="double"/>, <see cref="int"/>, <see cref="long"/> and <see cref="decimal"/> as numbers,
+    /// <see cref="string"/>, <see cref="bool"/>, <see cref="DateTime"/> and <see cref="DateOnly"/> as the overloads do (a <see cref="DateOnly"/> is a
+    /// date with the built-in format 14 on a General cell), and <see langword="null"/> as an empty cell.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <exception cref="UnsupportedCellValueException">
+    /// The value is NaN, an infinity, text over 32,767 UTF-16 code units, a date outside the date system, or of any other type; the cell is unchanged.
+    /// </exception>
+    public void SetValue(object? value)
+    {
+        switch (value)
+        {
+            case null:
+                SetValue((string?)null);
+                break;
+            case double number:
+                SetValue(number);
+                break;
+            case int integer:
+                SetValue((double)integer);
+                break;
+            case long wide:
+                SetValue((double)wide);
+                break;
+            case decimal exact:
+                SetValue((double)exact);
+                break;
+            case string text:
+                SetValue(text);
+                break;
+            case bool flag:
+                SetValue(flag);
+                break;
+            case DateTime dateTime:
+                SetValue(dateTime);
+                break;
+            case DateOnly date:
+                if (!TryGetSerial(date, out double serial))
+                {
+                    ThrowUnsupported(typeof(DateOnly), "the date has no serial in the date system of the workbook");
+                }
+
+                Commit(CellValue.FromNumber(serial), DateFormatId);
+                break;
+            default:
+                ThrowUnsupported(value.GetType(), "only double, int, long, decimal, string, bool, DateTime and DateOnly values can be set");
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Sets the number format of the cell and stores the code as it is given (FR-CHM-276). The built-in ID of the cell becomes the ID that the code
+    /// has for the format culture of the workbook, or <see langword="null"/> when the code is custom.
+    /// </summary>
+    /// <param name="formatCode">The format code, for example <c>0.00</c>, <c>#,##0</c> or <c>yyyy-mm-dd</c>; <c>General</c> removes the format.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="formatCode"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="formatCode"/> is empty or does not parse (<see cref="PowerSharp.Spreadsheet.NumberFormatCode.Errors"/> is not empty); the format of the cell is unchanged.</exception>
+    public void SetNumberFormat(string formatCode)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(formatCode);
+        var parsed = PowerSharp.Spreadsheet.NumberFormatCode.Parse(formatCode);
+        if (parsed.Errors.Count > 0)
+        {
+            throw new ArgumentException(
+                "The number-format code '" + MessageText.Sanitize(formatCode) + "' is not valid: " + MessageText.Sanitize(parsed.Errors[0]) + ".",
+                nameof(formatCode));
+        }
+
+        int? id = FindBuiltInId(formatCode, Worksheet.Workbook.Options.FormatCulture);
+        CellStore store = Worksheet.Store;
+        bool exists = store.TryGet(Row, Column, out CellRecord before);
+        bool toDefault = id == 0;
+        string? oldCode = exists ? before.NumberFormat : null;
+        int? oldId = exists ? before.BuiltInNumberFormatId : null;
+        if (toDefault ? oldCode is null : string.Equals(oldCode, formatCode, StringComparison.Ordinal) && oldId == id)
+        {
+            return;
+        }
+
+        store.SetNumberFormat(Row, Column, formatCode, id);
+        Worksheet.Workbook.NotifyCellChanged(Worksheet, Row, Column, WorkbookCellChange.NumberFormat);
+    }
+
+    /// <summary>
+    /// Stores a constant value: the value replaces the old one, the formula goes, and a General cell gets a date format when one is asked for.
+    /// Nothing is stored, and nobody is told, when nothing would change.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <param name="dateFormatId">0, or the built-in ID of the date format that a General cell gets.</param>
+    private void Commit(CellValue value, int dateFormatId)
+    {
+        CellStore store = Worksheet.Store;
+        CellRecord record = store.TryGet(Row, Column, out CellRecord stored) ? stored : default;
+        WorkbookCellChange change = WorkbookCellChange.None;
+
+        if (record.Value != value)
+        {
+            record.Value = value;
+
+            // The rich runs of a shared string belong to the text that was read, and not to the text that replaces it.
+            record.SharedStringIndexPlusOne = 0;
+            change |= WorkbookCellChange.Value;
+        }
+
+        if (record.Formula is not null || record.FormulaDetails is not null)
+        {
+            record.Formula = null;
+            record.FormulaDetails = null;
+            change |= WorkbookCellChange.Formula;
+        }
+
+        if (dateFormatId != 0 && string.Equals(NumberFormatCode, GeneralCode, StringComparison.OrdinalIgnoreCase))
+        {
+            NumberFormatCulture culture = Worksheet.Workbook.Options.FormatCulture;
+            record.NumberFormat = BuiltInNumberFormats.GetCode(dateFormatId, culture) ?? (dateFormatId == DateFormatId ? "m/d/yyyy" : "m/d/yyyy h:mm");
+            record.BuiltInNumberFormatId = dateFormatId;
+            change |= WorkbookCellChange.NumberFormat;
+        }
+
+        if (change == WorkbookCellChange.None)
+        {
+            return;
+        }
+
+        store.Put(Row, Column, in record);
+        Worksheet.Workbook.NotifyCellChanged(Worksheet, Row, Column, change);
+    }
+
+    private bool TryGetSerial(DateTime value, out double serial)
+    {
+        try
+        {
+            serial = DateSerial.FromDateTime(value, Worksheet.Workbook.DateSystem);
+            return true;
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            serial = 0d;
+            return false;
+        }
+    }
+
+    private bool TryGetSerial(DateOnly value, out double serial)
+    {
+        try
+        {
+            serial = DateSerial.FromDateOnly(value, Worksheet.Workbook.DateSystem);
+            return true;
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            serial = 0d;
+            return false;
+        }
+    }
+
+    private static int? FindBuiltInId(string code, NumberFormatCulture culture)
+    {
+        for (int id = 0; id < BuiltInIdCount; id++)
+        {
+            if (string.Equals(BuiltInNumberFormats.GetCode(id, culture), code, StringComparison.Ordinal))
+            {
+                return id;
+            }
+        }
+
+        return null;
+    }
+
+    [DoesNotReturn]
+    private void ThrowUnsupported(Type? valueType, string reason)
+    {
+        string cell = CellReferenceFormatter.Format(new CellReference(Row, Column, RowAbsolute: false, ColumnAbsolute: false, Worksheet.Name));
+        var exception = new UnsupportedCellValueException(valueType, reason, cell);
+        var diagnostic = new Diagnostic
+        {
+            Code = exception.Code,
+            Severity = DiagnosticSeverity.Error,
+            Category = DiagnosticCategory.UnexpectedContent,
+            Message = exception.Message,
+        };
+        new DiagnosticsReporter(DiagnosticsSinks.Null).ReportAndThrow(diagnostic, exception);
+    }
+}

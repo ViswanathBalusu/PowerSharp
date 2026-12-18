@@ -6208,3 +6208,17 @@ PowerSharp.Formats.Odf.OdpSaveOptions.ReportCollector.init -> void
 PowerSharp.Presentation.LoadReport.get -> PowerSharp.Formats.Conversion.ConversionReport!
 PowerSharp.Formats.Ppt.PptConversion
 static PowerSharp.Formats.Ppt.PptConversion.Preview(PowerSharp.Presentation! presentation, PowerSharp.DocumentFormat format, PowerSharp.Formats.Ppt.PptSaveOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Formats.Conversion.ConversionReport!
+PowerSharp.Spreadsheet.Cell.SetNumberFormat(string! formatCode) -> void
+PowerSharp.Spreadsheet.Cell.SetValue(System.DateTime value) -> void
+PowerSharp.Spreadsheet.Cell.SetValue(bool value) -> void
+PowerSharp.Spreadsheet.Cell.SetValue(double value) -> void
+PowerSharp.Spreadsheet.Cell.SetValue(object? value) -> void
+PowerSharp.Spreadsheet.Cell.SetValue(string? value) -> void
+PowerSharp.Spreadsheet.ChartWorkbook.AddDefinedName(string! name, string! formula, int? localSheetIndex = null) -> PowerSharp.Spreadsheet.DefinedName!
+PowerSharp.Spreadsheet.ChartWorkbook.AddWorksheet(string! name) -> PowerSharp.Spreadsheet.Worksheet!
+PowerSharp.Spreadsheet.ChartWorkbook.Clear(int worksheetIndex) -> void
+PowerSharp.Spreadsheet.ChartWorkbook.GetCell(int worksheetIndex, int row, int column) -> PowerSharp.Spreadsheet.Cell!
+PowerSharp.Spreadsheet.ChartWorkbook.GetCell(string! reference) -> PowerSharp.Spreadsheet.Cell!
+PowerSharp.Spreadsheet.ChartWorkbook.GetCells(string! range, bool skipHidden = false) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.Cell!>!
+PowerSharp.Spreadsheet.ChartWorkbook.RemoveDefinedName(PowerSharp.Spreadsheet.DefinedName! name) -> void
+PowerSharp.Spreadsheet.Worksheet.Name.set -> void

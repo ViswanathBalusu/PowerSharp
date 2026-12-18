@@ -24,25 +24,44 @@ public sealed partial class Worksheet
     private readonly HashSet<int> _hiddenRows = [];
     private readonly HashSet<int> _hiddenColumns = [];
     private readonly ReadOnlyCollection<SpreadsheetTable> _tablesView;
+    private string _name;
 
     internal Worksheet(ChartWorkbook workbook, int index, string name)
     {
         Workbook = workbook;
         Index = index;
-        Name = name;
+        _name = name;
         _tablesView = new ReadOnlyCollection<SpreadsheetTable>(_tables);
     }
 
     /// <summary>
-    /// Gets the name of the worksheet. The rules of the name, and changing it, come with the editing of spec 16 FR-CHM-277.
+    /// Gets or sets the name of the worksheet. A name read from a file is kept as it is; a name that is set must follow the rules of
+    /// <see cref="ChartWorkbook.AddWorksheet(string)"/> (FR-CHM-277), and setting it tells the workbook, which rewrites the references that name the
+    /// worksheet.
     /// </summary>
-    public string Name { get; internal set; }
+    /// <exception cref="ArgumentNullException">The value set is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The value set has 0 or more than 31 characters, holds <c>:</c> <c>\</c> <c>/</c> <c>?</c> <c>*</c> <c>[</c> or <c>]</c>, starts or ends with an apostrophe, or is the name of another worksheet of the workbook, compared without regard to case.</exception>
+    public string Name
+    {
+        get => _name;
+        set => Workbook.RenameWorksheet(this, value);
+    }
 
     /// <summary>Gets the zero-based position of the worksheet in <see cref="ChartWorkbook.Worksheets"/>.</summary>
     public int Index { get; }
 
-    /// <summary>Gets the tables of the worksheet in the order of the workbook package.</summary>
-    public IReadOnlyList<SpreadsheetTable> Tables => _tablesView;
+    /// <summary>
+    /// Gets the tables of the worksheet in the order of <c>x:tableParts</c> of the worksheet part. A worksheet that was read from a package is
+    /// parsed on the first access, which loads its table parts too (FR-CHM-274).
+    /// </summary>
+    public IReadOnlyList<SpreadsheetTable> Tables
+    {
+        get
+        {
+            EnsureLoaded();
+            return _tablesView;
+        }
+    }
 
     /// <summary>
     /// Gets the bounds of the cells that hold a value, a formula or a number format, with this worksheet's name as the qualifier of both corners,
