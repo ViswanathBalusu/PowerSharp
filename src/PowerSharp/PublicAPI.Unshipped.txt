@@ -9145,3 +9145,90 @@ static PowerSharp.Spreadsheet.EvaluationTrace.operator !=(PowerSharp.Spreadsheet
 static PowerSharp.Spreadsheet.EvaluationTrace.operator ==(PowerSharp.Spreadsheet.EvaluationTrace? left, PowerSharp.Spreadsheet.EvaluationTrace? right) -> bool
 static PowerSharp.Spreadsheet.EvaluationTraceOptions.operator !=(PowerSharp.Spreadsheet.EvaluationTraceOptions? left, PowerSharp.Spreadsheet.EvaluationTraceOptions? right) -> bool
 static PowerSharp.Spreadsheet.EvaluationTraceOptions.operator ==(PowerSharp.Spreadsheet.EvaluationTraceOptions? left, PowerSharp.Spreadsheet.EvaluationTraceOptions? right) -> bool
+PowerSharp.Formatting.Bevel3D
+PowerSharp.Formatting.Bevel3D.<Clone>$() -> PowerSharp.Formatting.Bevel3D!
+PowerSharp.Formatting.Bevel3D.Bevel3D(PowerSharp.Primitives.Length? Width, PowerSharp.Primitives.Length? Height, PowerSharp.Formatting.BevelPreset? Preset, string? RawPresetToken = null) -> void
+PowerSharp.Formatting.Bevel3D.Deconstruct(out PowerSharp.Primitives.Length? Width, out PowerSharp.Primitives.Length? Height, out PowerSharp.Formatting.BevelPreset? Preset, out string? RawPresetToken) -> void
+PowerSharp.Formatting.Bevel3D.Equals(PowerSharp.Formatting.Bevel3D? other) -> bool
+PowerSharp.Formatting.Bevel3D.Height.get -> PowerSharp.Primitives.Length?
+PowerSharp.Formatting.Bevel3D.Height.init -> void
+PowerSharp.Formatting.Bevel3D.Preset.get -> PowerSharp.Formatting.BevelPreset?
+PowerSharp.Formatting.Bevel3D.Preset.init -> void
+PowerSharp.Formatting.Bevel3D.RawPresetToken.get -> string?
+PowerSharp.Formatting.Bevel3D.RawPresetToken.init -> void
+PowerSharp.Formatting.Bevel3D.Width.get -> PowerSharp.Primitives.Length?
+PowerSharp.Formatting.Bevel3D.Width.init -> void
+PowerSharp.Formatting.BevelPreset
+PowerSharp.Formatting.BevelPreset.Angle = 4 -> PowerSharp.Formatting.BevelPreset
+PowerSharp.Formatting.BevelPreset.ArtDeco = 11 -> PowerSharp.Formatting.BevelPreset
+PowerSharp.Formatting.BevelPreset.Circle = 1 -> PowerSharp.Formatting.BevelPreset
+PowerSharp.Formatting.BevelPreset.Convex = 6 -> PowerSharp.Formatting.BevelPreset
+PowerSharp.Formatting.BevelPreset.CoolSlant = 7 -> PowerSharp.Formatting.BevelPreset
+PowerSharp.Formatting.BevelPreset.Cross = 3 -> PowerSharp.Formatting.BevelPreset
+PowerSharp.Formatting.BevelPreset.Divot = 8 -> PowerSharp.Formatting.BevelPreset
+PowerSharp.Formatting.BevelPreset.HardEdge = 10 -> PowerSharp.Formatting.BevelPreset
+PowerSharp.Formatting.BevelPreset.RelaxedInset = 0 -> PowerSharp.Formatting.BevelPreset
+PowerSharp.Formatting.BevelPreset.Riblet = 9 -> PowerSharp.Formatting.BevelPreset
+PowerSharp.Formatting.BevelPreset.Slope = 2 -> PowerSharp.Formatting.BevelPreset
+PowerSharp.Formatting.BevelPreset.SoftRound = 5 -> PowerSharp.Formatting.BevelPreset
+PowerSharp.Formatting.BevelPreset.Unknown = 12 -> PowerSharp.Formatting.BevelPreset
+PowerSharp.Formatting.BevelPresetTokens
+PowerSharp.Formatting.PresetMaterial
+PowerSharp.Formatting.PresetMaterial.Clear = 12 -> PowerSharp.Formatting.PresetMaterial
+PowerSharp.Formatting.PresetMaterial.DarkEdge = 10 -> PowerSharp.Formatting.PresetMaterial
+PowerSharp.Formatting.PresetMaterial.Flat = 13 -> PowerSharp.Formatting.PresetMaterial
+PowerSharp.Formatting.PresetMaterial.LegacyMatte = 0 -> PowerSharp.Formatting.PresetMaterial
+PowerSharp.Formatting.PresetMaterial.LegacyMetal = 2 -> PowerSharp.Formatting.PresetMaterial
+PowerSharp.Formatting.PresetMaterial.LegacyPlastic = 1 -> PowerSharp.Formatting.PresetMaterial
+PowerSharp.Formatting.PresetMaterial.LegacyWireframe = 3 -> PowerSharp.Formatting.PresetMaterial
+PowerSharp.Formatting.PresetMaterial.Matte = 4 -> PowerSharp.Formatting.PresetMaterial
+PowerSharp.Formatting.PresetMaterial.Metal = 6 -> PowerSharp.Formatting.PresetMaterial
+PowerSharp.Formatting.PresetMaterial.Plastic = 5 -> PowerSharp.Formatting.PresetMaterial
+PowerSharp.Formatting.PresetMaterial.Powder = 9 -> PowerSharp.Formatting.PresetMaterial
+PowerSharp.Formatting.PresetMaterial.SoftEdge = 11 -> PowerSharp.Formatting.PresetMaterial
+PowerSharp.Formatting.PresetMaterial.SoftMetal = 14 -> PowerSharp.Formatting.PresetMaterial
+PowerSharp.Formatting.PresetMaterial.TranslucentPowder = 8 -> PowerSharp.Formatting.PresetMaterial
+PowerSharp.Formatting.PresetMaterial.Unknown = 15 -> PowerSharp.Formatting.PresetMaterial
+PowerSharp.Formatting.PresetMaterial.WarmMatte = 7 -> PowerSharp.Formatting.PresetMaterial
+PowerSharp.Formatting.PresetMaterialTokens
+PowerSharp.Formatting.Shape3D
+PowerSharp.Formatting.Shape3D.<Clone>$() -> PowerSharp.Formatting.Shape3D!
+PowerSharp.Formatting.Shape3D.Bottom.get -> PowerSharp.Formatting.Bevel3D?
+PowerSharp.Formatting.Shape3D.Bottom.init -> void
+PowerSharp.Formatting.Shape3D.ContourColor.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Formatting.Shape3D.ContourColor.init -> void
+PowerSharp.Formatting.Shape3D.ContourWidth.get -> PowerSharp.Primitives.Length?
+PowerSharp.Formatting.Shape3D.ContourWidth.init -> void
+PowerSharp.Formatting.Shape3D.Deconstruct(out PowerSharp.Primitives.Length? Z, out PowerSharp.Primitives.Length? ExtrusionHeight, out PowerSharp.Primitives.Length? ContourWidth, out PowerSharp.Formatting.PresetMaterial? Material, out PowerSharp.Formatting.Bevel3D? Top, out PowerSharp.Formatting.Bevel3D? Bottom, out PowerSharp.Primitives.Colors.ColorSpec? ExtrusionColor, out PowerSharp.Primitives.Colors.ColorSpec? ContourColor, out string? RawMaterialToken) -> void
+PowerSharp.Formatting.Shape3D.Equals(PowerSharp.Formatting.Shape3D? other) -> bool
+PowerSharp.Formatting.Shape3D.ExtrusionColor.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Formatting.Shape3D.ExtrusionColor.init -> void
+PowerSharp.Formatting.Shape3D.ExtrusionHeight.get -> PowerSharp.Primitives.Length?
+PowerSharp.Formatting.Shape3D.ExtrusionHeight.init -> void
+PowerSharp.Formatting.Shape3D.Material.get -> PowerSharp.Formatting.PresetMaterial?
+PowerSharp.Formatting.Shape3D.Material.init -> void
+PowerSharp.Formatting.Shape3D.RawMaterialToken.get -> string?
+PowerSharp.Formatting.Shape3D.RawMaterialToken.init -> void
+PowerSharp.Formatting.Shape3D.Shape3D(PowerSharp.Primitives.Length? Z, PowerSharp.Primitives.Length? ExtrusionHeight, PowerSharp.Primitives.Length? ContourWidth, PowerSharp.Formatting.PresetMaterial? Material, PowerSharp.Formatting.Bevel3D? Top, PowerSharp.Formatting.Bevel3D? Bottom, PowerSharp.Primitives.Colors.ColorSpec? ExtrusionColor, PowerSharp.Primitives.Colors.ColorSpec? ContourColor, string? RawMaterialToken = null) -> void
+PowerSharp.Formatting.Shape3D.Top.get -> PowerSharp.Formatting.Bevel3D?
+PowerSharp.Formatting.Shape3D.Top.init -> void
+PowerSharp.Formatting.Shape3D.Z.get -> PowerSharp.Primitives.Length?
+PowerSharp.Formatting.Shape3D.Z.init -> void
+override PowerSharp.Formatting.Bevel3D.Equals(object? obj) -> bool
+override PowerSharp.Formatting.Bevel3D.GetHashCode() -> int
+override PowerSharp.Formatting.Bevel3D.ToString() -> string!
+override PowerSharp.Formatting.Shape3D.Equals(object? obj) -> bool
+override PowerSharp.Formatting.Shape3D.GetHashCode() -> int
+override PowerSharp.Formatting.Shape3D.ToString() -> string!
+static PowerSharp.Formatting.Bevel3D.operator !=(PowerSharp.Formatting.Bevel3D? left, PowerSharp.Formatting.Bevel3D? right) -> bool
+static PowerSharp.Formatting.Bevel3D.operator ==(PowerSharp.Formatting.Bevel3D? left, PowerSharp.Formatting.Bevel3D? right) -> bool
+static PowerSharp.Formatting.BevelPresetTokens.Count.get -> int
+static PowerSharp.Formatting.BevelPresetTokens.GetBevelPreset(System.ReadOnlySpan<byte> utf8Token) -> PowerSharp.Formatting.BevelPreset
+static PowerSharp.Formatting.BevelPresetTokens.GetBevelPreset(System.ReadOnlySpan<char> token) -> PowerSharp.Formatting.BevelPreset
+static PowerSharp.Formatting.BevelPresetTokens.GetToken(PowerSharp.Formatting.BevelPreset value) -> string!
+static PowerSharp.Formatting.PresetMaterialTokens.Count.get -> int
+static PowerSharp.Formatting.PresetMaterialTokens.GetPresetMaterial(System.ReadOnlySpan<byte> utf8Token) -> PowerSharp.Formatting.PresetMaterial
+static PowerSharp.Formatting.PresetMaterialTokens.GetPresetMaterial(System.ReadOnlySpan<char> token) -> PowerSharp.Formatting.PresetMaterial
+static PowerSharp.Formatting.PresetMaterialTokens.GetToken(PowerSharp.Formatting.PresetMaterial value) -> string!
+static PowerSharp.Formatting.Shape3D.operator !=(PowerSharp.Formatting.Shape3D? left, PowerSharp.Formatting.Shape3D? right) -> bool
+static PowerSharp.Formatting.Shape3D.operator ==(PowerSharp.Formatting.Shape3D? left, PowerSharp.Formatting.Shape3D? right) -> bool

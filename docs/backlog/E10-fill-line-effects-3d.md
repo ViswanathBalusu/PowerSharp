@@ -314,7 +314,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.04.02 — Shape 3D records
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: XS
 - Depends on: T10.04.01
 - Spec: FR-FMT-184
