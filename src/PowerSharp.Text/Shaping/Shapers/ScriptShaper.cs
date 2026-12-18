@@ -45,9 +45,24 @@ internal abstract class ScriptShaper
             return ArabicShaper.Instance;
         }
 
+        if (HebrewShaper.Handles(script))
+        {
+            return HebrewShaper.Instance;
+        }
+
         if (IndicShaper.Handles(script))
         {
             return IndicShaper.Instance;
+        }
+
+        if (KhmerShaper.Handles(script))
+        {
+            return KhmerShaper.Instance;
+        }
+
+        if (MyanmarShaper.Handles(script))
+        {
+            return MyanmarShaper.Instance;
         }
 
         return Default;
