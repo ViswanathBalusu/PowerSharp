@@ -134,7 +134,7 @@ internal sealed partial class FlatOdfReader
 
     // Copies the text of the current text node in pieces, so that a very long text is never one string. A high surrogate at the end of a piece waits
     // for its low surrogate in the next one.
-    private static void CopyText(XmlReader reader, FlatOdfPartOutput[] targets)
+    private void CopyText(XmlReader reader, FlatOdfPartOutput[] targets)
     {
         if (!reader.CanReadValueChunk)
         {
@@ -148,6 +148,8 @@ internal sealed partial class FlatOdfReader
             int carried = 0;
             while (true)
             {
+                // A text node can be as large as the part limit allows, and the XML reader counts nodes, not pieces of one.
+                _chunks.Tick();
                 int read = reader.ReadValueChunk(buffer, carried, TextChunk);
                 if (read == 0)
                 {

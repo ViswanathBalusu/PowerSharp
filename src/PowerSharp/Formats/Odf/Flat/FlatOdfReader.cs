@@ -12,6 +12,7 @@ using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Primitives.Progress;
 
 namespace PowerSharp.Formats.Odf.Flat;
 
@@ -66,12 +67,16 @@ internal sealed partial class FlatOdfReader
     private readonly OdpLimits _odp;
     private readonly FlatSpoolBudget _spool;
 
+    // Counts the 4,096-character pieces in which the text of a node is copied (FR-ODP-455); a mutable struct, so the field is not readonly.
+    private CancellationCheckpoint _chunks;
+
     private FlatOdfReader(BlobStore blobs, OperationScope scope)
     {
         _blobs = blobs;
         _scope = scope;
         _odp = OdpLimits.From(scope.Limits);
         _spool = new FlatSpoolBudget(blobs.Options.MaxInMemoryBytes, scope);
+        _chunks = OdpReader.CreateTextCheckpoint(scope);
     }
 
     private enum PartKind
@@ -171,6 +176,8 @@ internal sealed partial class FlatOdfReader
     // on the last node of the element.
     private FlatOdfDocument SplitDocument(XmlReader xml, int level)
     {
+        // The document is a subdocument of its own (level 0 is the file): the signals are looked at before it is split (FR-ODP-455).
+        OdpReader.CheckSubdocument(_scope);
         var root = FlatElementStart.Capture(xml, (OfficeNamespace, "mimetype"));
         string? mediaType = xml.GetAttribute("mimetype", OfficeNamespace);
         string? version = xml.GetAttribute("version", OfficeNamespace);
