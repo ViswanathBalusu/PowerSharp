@@ -1223,13 +1223,23 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.20.02 — Whole-package encryption
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T23.14.03
 - Spec: FR-ODP-348
 - Files: src/PowerSharp/Formats/Odf/Crypto/EncryptedPackageReader.cs
 - Done when: An `encrypted-package` entry decrypts into an inner package that loads through the normal reader.
 - Tests: tests/PowerSharp.Tests/Formats/Odf/Crypto/EncryptedPackageReaderTests.cs uses producer-made fixtures.
+
+#### T23.20.03 — Detect whole-package encryption on inspection
+
+- Status: todo
+- Estimate: S
+- Depends on: T23.20.02
+- Spec: FR-ODP-348
+- Files: src/PowerSharp/Security/EncryptedContainerDetector.cs, src/PowerSharp/Security/SecurityInspector.cs
+- Done when: The encrypted-container detector and the security inspector call `EncryptedPackageReader.TryOpen` before opening an ODF package, so a whole-package-encrypted file is reported as encrypted instead of failing as corrupt.
+- Tests: tests/PowerSharp.Tests/Security/EncryptedContainerDetectorTests.cs covers a whole-package-encrypted ODP from the T23.20.02 fixtures.
 
 ### S23.21 — OpenPGP encryption and ODF signing
 
