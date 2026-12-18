@@ -389,19 +389,20 @@ public sealed class SvgLayerWriterTests
 
     [TestMethod]
     [Requirement("SR-SVG-003")]
-    public void ASoftMask_NamesTheMaskWriter()
+    public void ASoftMask_IsTheMaskAttributeOfTheGroup_AfterOpacityAndStyle()
     {
+        // The masks themselves are tested in SvgMaskWriterTests (T29.05.02); here only the group: opacity, style, mask, in the order of SR-SVG-003.
         var builder = new DisplayListBuilder(s_page);
         DisplayListBuilder mask = builder.BeginSubList();
         FillRed(mask);
         SubListId id = mask.EndSubList();
-        builder.PushLayer(new LayerParams(1f, mask: SoftMask.CreateAlpha(id)));
+        builder.PushLayer(new LayerParams(0.5f, BlendMode.Multiply, isolated: true, mask: SoftMask.CreateAlpha(id)));
         FillRed(builder);
         builder.PopLayer();
 
-        NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(builder));
+        string svg = Emit(builder);
 
-        Assert.Contains("T29.05.02", exception.Message);
+        Assert.Contains("<g opacity=\"0.5\" style=\"mix-blend-mode:multiply; isolation:isolate\" mask=\"url(#mk1)\">" + Red + "</g>", svg);
     }
 
     [TestMethod]

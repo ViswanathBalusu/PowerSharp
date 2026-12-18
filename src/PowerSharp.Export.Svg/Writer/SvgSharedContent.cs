@@ -31,7 +31,7 @@ internal readonly record struct SvgSubListUse(long Uses, bool HasIdentity, bool 
 /// for every page of the document (an SVG file) before the first one is emitted; a sub-list that was not counted is inlined.
 /// </para>
 /// <para>
-/// <b>Content that is never shared.</b> A sub-list that has an element marker (<c>BeginElement</c>), a structure tag (<c>BeginTag</c>) or a link, directly or in a sub-list that it draws, is inlined
+/// <b>Content that is never shared.</b> A sub-list that has an element marker (<c>BeginElement</c>), a structure tag (<c>BeginTag</c>), a link or a layer with a soft mask (whose region would not be known in <c>&lt;defs&gt;</c>, FR-SVG-042), directly or in a sub-list that it draws, is inlined
 /// however often it is drawn. Every shape group has an ID, a <c>data-ref</c>, accessibility attributes and the attributes of a callback of its own (FR-SVG-015, FR-SVG-016, FR-SVG-086), and a
 /// <c>&lt;use&gt;</c> would repeat one group and run no callback for the copies. This is the SVG form of the rule that keeps tags out of the Form XObjects of PDF (FR-PDF-136).
 /// </para>
@@ -215,8 +215,10 @@ internal sealed class SvgSharedContent
         for (int index = 0; index < commands.Length; index++)
         {
             Opcode opcode = commands[index].Opcode;
-            if (opcode is Opcode.BeginElement or Opcode.BeginTag or Opcode.Link)
+            if (opcode is Opcode.BeginElement or Opcode.BeginTag or Opcode.Link
+                || (opcode == Opcode.PushLayer && commands[index].AsPushLayer(pending.SubList.Payloads).Parameters.Mask is not null))
             {
+                // A soft mask is written with a region that depends on where its layer is drawn (FR-SVG-042), so it is written where it is drawn.
                 entry.DirectIdentity = true;
             }
             else if (opcode == Opcode.DrawList)

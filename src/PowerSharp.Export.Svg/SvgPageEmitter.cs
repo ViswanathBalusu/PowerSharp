@@ -99,9 +99,14 @@ namespace PowerSharp.Export.Svg;
 /// <para>
 /// <b>Layers (FR-SVG-040, FR-SVG-041, SR-SVG-003, SR-SVG-013).</b> <c>PushLayer</c> writes the clip of the layer as a <c>&lt;g clip-path&gt;</c> around the group and then, for a layer that is not plain, one
 /// <c>&lt;g opacity="…"&gt;</c> that <c>PopLayer</c> ends (<see cref="SvgLayerWriter"/>); under <see cref="SvgProfile.Svg2"/> the group also carries <c>style="mix-blend-mode:…; isolation:isolate"</c>. A plain layer,
-/// one that paints nothing and one whose opacity is written as 1 with the Normal blend mode writes no group, and one whose opacity is written as 0 draws nothing, nor does its content. A soft mask (T29.05.02),
-/// effects (T29.06.01, T29.06.02), a composite operator other than source-over and a blend mode under <see cref="SvgProfile.Svg11"/> need raster islands (T29.05.03) and throw
+/// one that paints nothing and one whose opacity is written as 1 with the Normal blend mode writes no group, and one whose opacity is written as 0 draws nothing, nor does its content. Effects
+/// (T29.06.01, T29.06.02), a composite operator other than source-over and a blend mode under <see cref="SvgProfile.Svg11"/> need raster islands (T29.05.03) and throw
 /// <see cref="NotSupportedException"/> naming the story until they exist.
+/// </para>
+/// <para>
+/// <b>Soft masks (FR-SVG-042, FR-SVG-043, SR-SVG-003).</b> A layer with a soft mask that paints is a group with <c>mask="url(#mkN)"</c> (<see cref="SvgMaskWriter"/>): the mask sub-list is drawn by an emitter of its own into a
+/// <c>&lt;mask maskUnits="userSpaceOnUse"&gt;</c> in the space of the layer, whose region is the page (or the tile of a pattern) seen from that space. A mask that is 0 everywhere hides the layer, which is then not
+/// written, and one that is 1 everywhere is no mask. Equal masks in equal regions are one definition. A sub-list with a soft mask is never shared (<see cref="SvgSharedContent"/>), because its region depends on where it is drawn.
 /// </para>
 /// <para>
 /// <b>Accessibility (FR-SVG-083 to FR-SVG-085, SR-SVG-006, TR-SVG-006).</b> With <c>accessibility</c> on, a <c>BeginTag</c> whose tag has alternate text (<see cref="SvgAccessibilityWriter.ForTag"/>) opens
@@ -114,7 +119,7 @@ namespace PowerSharp.Export.Svg;
 /// <b>What is not written yet.</b> A link writes nothing
 /// until <c>LinkTarget</c> exists in the display list (spec 03 section 4.8): the <c>&lt;a&gt;</c> writer is <c>SvgLinkWriter</c> (T29.10.01), and the wiring waits for the
 /// target type. A command whose writer belongs to a later story throws <see cref="NotSupportedException"/> naming that story, so that the
-/// output is never silently different from the display list (as the PDF emitter does): sweep paints, raster islands, shape gradients and rectangle gradients without the decomposition (T29.05.03), layers with masks, effects,
+/// output is never silently different from the display list (as the PDF emitter does): sweep paints, raster islands, shape gradients and rectangle gradients without the decomposition (T29.05.03), layers with effects,
 /// composite operators or (under Svg11) blend modes, images (T29.07.01) and glyph runs (T29.08.01).
 /// </para>
 /// <para>An instance writes one page and is not thread-safe.</para>
@@ -143,8 +148,10 @@ internal sealed class SvgPageEmitter
     private readonly bool _splitRectGradients;
     private readonly SvgImagePlacementWriter? _imageWriter;
     private readonly Dictionary<PatternPaint, string?> _tilePatterns = [];
+    private readonly Dictionary<MaskKey, SvgMaskResult> _masks = [];
     private readonly HashSet<string> _ids = new(StringComparer.Ordinal);
     private readonly List<OpenScope> _scopes = [];
+    private SvgRegion? _visible;
     private DisplayList? _page;
     private int _shapeGroups;
 
@@ -171,6 +178,10 @@ internal sealed class SvgPageEmitter
     /// <param name="hostsText">The probe of <see cref="SvgAccessibilityWriter.ForShape"/> for text shapes, or <see langword="null"/>; used with <paramref name="modelLookup"/>.</param>
     /// <param name="splitRectGradients">The <c>SplitRectGradients</c> option (FR-SVG-029): <see langword="true"/> to write rectangle gradients as the exact wedges of <see cref="PowerSharp.Rendering.Export.RectGradientDecomposition"/>, <see langword="false"/> for a raster island.</param>
     /// <param name="imageWriter">Writes the image of an image tile (the seam of the image writer, T29.07.01, FR-SVG-031); <see langword="null"/> until it exists, which makes an image paint throw <see cref="NotSupportedException"/>.</param>
+    /// <param name="visibleRegion">
+    /// The part of the space of the sub-list that is seen, for an emitter that writes a sub-list (<see cref="EmitSubList"/>): the tile of a pattern, or the region of a soft mask. The region of a soft mask is this region seen from the layer (FR-SVG-042);
+    /// <see cref="EmitPage"/> sets it to the page. <see langword="null"/> when the placement of the content is not known, which makes a soft mask throw <see cref="NotSupportedException"/>.
+    /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="body"/> or <paramref name="definitions"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="body"/> is sealed or already holds markup.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="hairlineWidth"/> is not positive and finite, or <paramref name="profile"/> is not defined.</exception>
@@ -187,7 +198,8 @@ internal sealed class SvgPageEmitter
         SvgModelLookup? modelLookup = null,
         Func<Shape, bool>? hostsText = null,
         bool splitRectGradients = true,
-        SvgImagePlacementWriter? imageWriter = null)
+        SvgImagePlacementWriter? imageWriter = null,
+        SvgRegion? visibleRegion = null)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(definitions);
@@ -219,6 +231,7 @@ internal sealed class SvgPageEmitter
         _layers = new SvgLayerWriter(profile);
         _splitRectGradients = splitRectGradients;
         _imageWriter = imageWriter;
+        _visible = visibleRegion;
     }
 
     private enum ScopeKind : byte
@@ -262,6 +275,7 @@ internal sealed class SvgPageEmitter
         }
 
         _page = page;
+        _visible = new SvgRegion(0d, 0d, page.PageSize.Width, page.PageSize.Height);
         if (page.Background is { } background && SvgPaintWriter.IsVisible(background))
         {
             WriteBackground(page, background);
@@ -461,7 +475,7 @@ internal sealed class SvgPageEmitter
                 case Opcode.PushLayer:
                     // FR-SVG-040, FR-SVG-041, SR-SVG-003: the extent of every layer of the stream is found once, at the first one.
                     layers ??= _layers.Scan(_page!, commands, payloads, ct);
-                    index = PushLayer(command.AsPushLayer(payloads).Parameters, layers[index], index);
+                    index = PushLayer(command.AsPushLayer(payloads).Parameters, layers[index], index, depth, ct);
                     break;
                 case Opcode.PopLayer:
                     CloseGroup(ScopeKind.Layer, command, index, floor);
@@ -562,12 +576,32 @@ internal sealed class SvgPageEmitter
 
     // FR-SVG-040, FR-SVG-041, SR-SVG-003: the clip around the layer, then the group of its opacity, blend mode and isolation; a layer that changes nothing of its own writes neither.
     // Returns the index of the last command it consumed: the PushLayer itself, whose content and PopLayer follow in the loop, or the PopLayer of a layer that draws nothing.
-    private int PushLayer(LayerParams layer, SvgLayerExtent extent, int index)
+    private int PushLayer(LayerParams layer, SvgLayerExtent extent, int index, int depth, CancellationToken ct)
     {
         SvgLayerTreatment treatment = _layers.Classify(layer, extent);
         if (treatment == SvgLayerTreatment.Invisible)
         {
             return extent.End;
+        }
+
+        // FR-SVG-042, FR-SVG-043: the soft mask is defined before anything of the layer is written, so that a mask that hides the layer (or does nothing) leaves no group behind.
+        string? maskId = null;
+        if (layer.Mask is { } softMask && extent.Paints)
+        {
+            SvgMaskResult mask = DefineMask(softMask, depth, ct);
+            if (mask.Outcome == SvgMaskOutcome.Hidden)
+            {
+                return extent.End;
+            }
+
+            if (mask.Outcome == SvgMaskOutcome.Opaque)
+            {
+                treatment = _layers.Classify(layer, extent, ignoreMask: true);
+            }
+            else
+            {
+                maskId = mask.Id;
+            }
         }
 
         int groups = 0;
@@ -581,12 +615,49 @@ internal sealed class SvgPageEmitter
         if (treatment == SvgLayerTreatment.Group)
         {
             _groups.Flush();
-            _layers.StartGroup(_body, layer);
+            _layers.StartGroup(_body, layer, maskId);
             groups++;
         }
 
         Open(ScopeKind.Layer, groups);
         return index;
+    }
+
+    // FR-SVG-042, FR-SVG-043: the <mask> of a soft mask in the space of the layer, whose region is what is seen of the page (or of the tile) in that space. The sub-list is drawn by an emitter
+    // of its own, which writes into the mask: no accessibility groups, no shape callbacks, a fresh transform stack, and the region as what is visible. Equal masks in equal regions are drawn once.
+    private SvgMaskResult DefineMask(SoftMask mask, int depth, CancellationToken ct)
+    {
+        if (_visible is not { } visible)
+        {
+            throw NotYet("A soft mask in content whose placement on the page is not known", "the placement of the shared sub-lists that hold it (FR-SVG-042, FR-SVG-033)");
+        }
+
+        if (!Affine.TryInvert(_groups.CurrentTransform, out Matrix3x2 inverse)
+            || !SvgRegion.TryMap(visible, inverse, _body.CoordinateDecimals, out SvgRegion region))
+        {
+            // A space that collapses to a line or a point has no area in which anything is seen.
+            return new SvgMaskResult(SvgMaskOutcome.Hidden, null);
+        }
+
+        var key = new MaskKey(mask, region);
+        if (_masks.TryGetValue(key, out SvgMaskResult known))
+        {
+            return known;
+        }
+
+        if (depth >= MaxSubListDepth)
+        {
+            throw new ArgumentException(
+                string.Create(CultureInfo.InvariantCulture, $"Layers and sub-lists nest deeper than {MaxSubListDepth}."),
+                nameof(mask));
+        }
+
+        var content = new SvgPageBuffer(_body.CoordinateDecimals);
+        var emitter = new SvgPageEmitter(content, _definitions, accessibility: false, onShape: null, _diagnostics, _hairlineWidth, _events, _profile, _shared, splitRectGradients: _splitRectGradients, imageWriter: _imageWriter, visibleRegion: region);
+        emitter.EmitSubList(_page!, mask.SubList, depth + 1, ct);
+        SvgMaskResult result = SvgMaskWriter.Define(_definitions, _profile, mask, region, content);
+        _masks.Add(key, result);
+        return result;
     }
 
     // FR-SVG-015: the group of a shape marker. Returns whether a group was written, so that the end marker closes it.
@@ -1052,8 +1123,10 @@ internal sealed class SvgPageEmitter
         // The tile is a page of its own: no accessibility groups, no shape callbacks, a fresh transform stack.
         SubListId tile = paint.TileSubList!.Value;
         var buffer = new SvgPageBuffer(_body.CoordinateDecimals);
-        var emitter = new SvgPageEmitter(buffer, _definitions, accessibility: false, onShape: null, _diagnostics, _hairlineWidth, _events, _profile, _shared, splitRectGradients: _splitRectGradients, imageWriter: _imageWriter);
-        SvgOpenTilePattern open = SvgPatternWriter.BeginTilePattern(buffer, SvgPatternWriter.GridOf(paint), paint.Transform);
+        SvgTileGrid grid = SvgPatternWriter.GridOf(paint);
+        var tileRegion = new SvgRegion(grid.OriginX, grid.OriginY, grid.OriginX + grid.TileWidth, grid.OriginY + grid.TileHeight);
+        var emitter = new SvgPageEmitter(buffer, _definitions, accessibility: false, onShape: null, _diagnostics, _hairlineWidth, _events, _profile, _shared, splitRectGradients: _splitRectGradients, imageWriter: _imageWriter, visibleRegion: tileRegion);
+        SvgOpenTilePattern open = SvgPatternWriter.BeginTilePattern(buffer, grid, paint.Transform);
         emitter.EmitSubList(page, tile, depth + 1, ct);
         string? id = SvgPatternWriter.EndTilePattern(_definitions, open);
         _tilePatterns.Add(paint, id);
@@ -1074,6 +1147,9 @@ internal sealed class SvgPageEmitter
     }
 
     private readonly record struct OpenScope(ScopeKind Kind, int Groups);
+
+    // A soft mask in a region of its layer's space: the same mask over another part of the space is another <mask>.
+    private readonly record struct MaskKey(SoftMask Mask, SvgRegion Region);
 
     // A paint as it is written: a solid color, the ID of a gradient or pattern definition (a paint server, written as url(#id)), or a paint that is drawn as content inside a clip of the painted area.
     private readonly record struct ResolvedPaint(ColorF Color, string? ReferenceId, Paint? Clipped)

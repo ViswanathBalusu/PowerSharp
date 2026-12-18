@@ -264,6 +264,36 @@ public sealed class SvgPageBufferTests
     }
 
     [TestMethod]
+    [Requirement("FR-SVG-042")]
+    public void AppendTo_RecordsTheCallsInsideTheOpenElementOfTheTarget()
+    {
+        // The content of a mask is written on its own and put inside the mask later; it writes the same bytes as when it is written there directly.
+        var content = new SvgPageBuffer();
+        _ = content.StartElement("rect").Attribute("x", 1d).EndElement().StartElement("g").Text("a").EndElement();
+        var target = new SvgPageBuffer();
+        _ = target.StartElement("mask").Attribute("id", "m");
+        content.AppendTo(target);
+        _ = target.EndElement();
+
+        string appended = WriteDirect(writer => target.ReplayTo(writer));
+        string direct = WriteBuffered(buffer => buffer.StartElement("mask").Attribute("id", "m").StartElement("rect").Attribute("x", 1d).EndElement().StartElement("g").Text("a").EndElement().EndElement());
+
+        Assert.AreEqual(direct, appended);
+        Assert.Contains("<mask id=\"m\"><rect x=\"1\" /><g>a</g></mask>", appended);
+        Assert.AreEqual(6, content.OperationCount, "The source keeps its calls.");
+    }
+
+    [TestMethod]
+    [Requirement("FR-SVG-042")]
+    public void AppendTo_RefusesOpenElementsAndNull()
+    {
+        SvgPageBuffer open = new SvgPageBuffer().StartElement("g");
+
+        _ = Assert.ThrowsExactly<InvalidOperationException>(() => open.AppendTo(new SvgPageBuffer()));
+        _ = Assert.ThrowsExactly<ArgumentNullException>(() => new SvgPageBuffer().AppendTo(null!));
+    }
+
+    [TestMethod]
     [Requirement("FR-SVG-032")]
     public void Comparison_NeedsSealedBuffers()
     {

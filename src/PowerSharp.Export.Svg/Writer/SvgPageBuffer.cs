@@ -308,6 +308,41 @@ internal sealed class SvgPageBuffer
         }
     }
 
+    /// <summary>Records the calls of this buffer on another buffer, after the calls that it holds, inside the element that is open there (the content of a mask is written on its own, then put inside the mask).</summary>
+    /// <param name="target">The buffer that receives the calls; open. Its start tag, if one is open, takes the first element of this buffer as a child, as when the element is started there.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="target"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">An element is still open in this buffer, or <paramref name="target"/> is sealed.</exception>
+    public void AppendTo(SvgPageBuffer target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        if (_depth != 0)
+        {
+            throw new InvalidOperationException("Elements are still open.");
+        }
+
+        foreach (Operation operation in _operations)
+        {
+            switch (operation.Kind)
+            {
+                case OperationKind.Start:
+                    _ = target.StartElement(operation.First);
+                    break;
+                case OperationKind.StartWithNamespace:
+                    _ = target.StartElement(operation.First, operation.Second);
+                    break;
+                case OperationKind.Attribute:
+                    _ = target.Attribute(operation.First, operation.Second!);
+                    break;
+                case OperationKind.Text:
+                    _ = target.Text(operation.First);
+                    break;
+                default:
+                    _ = target.EndElement();
+                    break;
+            }
+        }
+    }
+
     /// <summary>Gets a value that says whether the first element of the buffer has an attribute of that name.</summary>
     /// <param name="name">The name of the attribute.</param>
     /// <returns><see langword="true"/> when the start tag of the first element holds it.</returns>

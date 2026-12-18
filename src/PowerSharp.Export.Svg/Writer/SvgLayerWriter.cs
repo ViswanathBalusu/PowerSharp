@@ -40,16 +40,18 @@ internal readonly record struct SvgLayerExtent(int End, bool Paints, bool Contai
 /// a soft mask or effects does nothing of its own and is written in place, so is a layer without painting commands. The exception is an isolated layer under
 /// <see cref="SvgProfile.Svg2"/> whose content has a blend: isolation then changes the result, so the layer keeps a group with <c>isolation:isolate</c>. Every other layer is one
 /// <c>&lt;g&gt;</c>: <c>opacity</c> when it is not 1, and under Svg2 a <c>style</c> with <c>mix-blend-mode</c> when the blend mode is not Normal and <c>isolation:isolate</c> when the
-/// layer is isolated, in that order (FR-SVG-041). A layer that is written as opacity 0 draws nothing and is not written, nor is its content.
+/// layer is isolated, in that order (FR-SVG-041), then <c>mask="url(#mkN)"</c> when the layer has a soft mask (SR-SVG-003, <see cref="SvgMaskWriter"/>). A layer that is written as opacity 0
+/// draws nothing and is not written, nor is its content.
 /// </para>
 /// <para>
 /// <b>Blend modes under Svg11.</b> SVG 1.1 has no <c>mix-blend-mode</c>: a layer with a blend mode must be a raster island that includes its backdrop (FR-SVG-041, spec 03 section 5.2),
 /// which is the island writer of T29.05.03. Until it exists, <see cref="Classify"/> throws <see cref="NotSupportedException"/> naming it, as it does for a composite operator other than
-/// source-over (FR-DLS-079), a soft mask (T29.05.02, FR-SVG-042, FR-SVG-043) and effects (T29.06.01, T29.06.02), so that the output is never silently different from the display list.
+/// source-over (FR-DLS-079) and for effects (T29.06.01, T29.06.02), so that the output is never silently different from the display list.
 /// </para>
 /// <para>
 /// <b>What SVG cannot say.</b> A group with <c>opacity</c> below 1 or a <c>mix-blend-mode</c> forms a stacking context and is therefore isolated, whatever the isolation flag of the layer says:
-/// a layer that is not isolated, has such a group and holds a blend of its own sees an empty backdrop in a browser where PDF and the raster backend show it the page. The clip of the
+/// a layer that is not isolated, has such a group and holds a blend of its own sees an empty backdrop in a browser where PDF and the raster backend show it the page; so does a group with
+/// a <c>mask</c>. The clip of the
 /// layer (<see cref="LayerParams.ClipPathId"/>) is not written here: it wraps the group, and the emitter writes it with the clip groups. <see cref="LayerParams.Bounds"/> is a hint
 /// for islands and filter regions and is not used by a plain group.
 /// </para>
@@ -198,9 +200,10 @@ internal sealed class SvgLayerWriter
     /// <summary>Decides how a layer is written (see the remarks of the class).</summary>
     /// <param name="layer">The parameters of the layer.</param>
     /// <param name="extent">What the scan found for the layer.</param>
-    /// <returns>The treatment.</returns>
-    /// <exception cref="NotSupportedException">The layer needs a composite operator, a blend mode under Svg11, a soft mask or effects, which belong to later stories.</exception>
-    public SvgLayerTreatment Classify(in LayerParams layer, SvgLayerExtent extent)
+    /// <param name="ignoreMask">Whether to treat the soft mask of the layer as none, because it is 1 everywhere (<see cref="SvgMaskOutcome.Opaque"/>).</param>
+    /// <returns>The treatment. A layer with a soft mask that paints is a <see cref="SvgLayerTreatment.Group"/>: the group carries the <c>mask</c> attribute.</returns>
+    /// <exception cref="NotSupportedException">The layer needs a composite operator, a blend mode under Svg11 or effects, which belong to later stories.</exception>
+    public SvgLayerTreatment Classify(in LayerParams layer, SvgLayerExtent extent, bool ignoreMask = false)
     {
         if (layer.Composite != CompositeOperator.SourceOver)
         {
@@ -224,11 +227,7 @@ internal sealed class SvgLayerWriter
             throw new NotSupportedException("A layer with effects cannot be written to SVG yet; it needs the filters of T29.06.01 and the routing of T29.06.02 (FR-SVG-044, FR-SVG-045).");
         }
 
-        if (layer.Mask is not null)
-        {
-            throw new NotSupportedException("A layer with a soft mask cannot be written to SVG yet; it needs the masks of T29.05.02 (FR-SVG-042, FR-SVG-043).");
-        }
-
+        bool masked = layer.Mask is not null && !ignoreMask;
         bool blends = layer.Blend != BlendMode.Normal;
         if (blends && _profile == SvgProfile.Svg11)
         {
@@ -237,14 +236,15 @@ internal sealed class SvgLayerWriter
         }
 
         bool keepsIsolation = layer.Isolated && _profile == SvgProfile.Svg2 && extent.ContainsBlend;
-        return opacity != "1" || blends || keepsIsolation ? SvgLayerTreatment.Group : SvgLayerTreatment.Inline;
+        return opacity != "1" || blends || masked || keepsIsolation ? SvgLayerTreatment.Group : SvgLayerTreatment.Inline;
     }
 
     /// <summary>Starts the <c>&lt;g&gt;</c> of a layer that <see cref="Classify"/> said is a group (FR-SVG-040, FR-SVG-041, SR-SVG-003); the caller ends it.</summary>
     /// <param name="body">The buffer of the page.</param>
     /// <param name="layer">The parameters of the layer.</param>
+    /// <param name="maskId">The ID of the <c>&lt;mask&gt;</c> of the soft mask of the layer (<see cref="SvgMaskWriter"/>), or <see langword="null"/> for a layer without one.</param>
     /// <exception cref="ArgumentNullException"><paramref name="body"/> is <see langword="null"/>.</exception>
-    public void StartGroup(SvgPageBuffer body, in LayerParams layer)
+    public void StartGroup(SvgPageBuffer body, in LayerParams layer, string? maskId = null)
     {
         ArgumentNullException.ThrowIfNull(body);
         _ = body.StartElement("g");
@@ -254,13 +254,8 @@ internal sealed class SvgLayerWriter
             _ = body.Attribute(OpacityAttribute, opacity);
         }
 
-        if (_profile != SvgProfile.Svg2)
-        {
-            return;
-        }
-
         bool blends = layer.Blend != BlendMode.Normal;
-        if (blends || layer.Isolated)
+        if (_profile == SvgProfile.Svg2 && (blends || layer.Isolated))
         {
             string style = blends ? "mix-blend-mode:" + BlendKeyword(layer.Blend) : string.Empty;
             if (layer.Isolated)
@@ -269,6 +264,11 @@ internal sealed class SvgLayerWriter
             }
 
             _ = body.Attribute(StyleAttribute, style);
+        }
+
+        if (maskId is not null)
+        {
+            SvgMaskWriter.WriteReference(body, maskId);
         }
     }
 

@@ -244,7 +244,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.05.02 — Alpha and luminosity masks
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T29.05.01
 - Spec: FR-SVG-042, FR-SVG-043
