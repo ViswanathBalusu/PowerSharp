@@ -1,0 +1,606 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Immutable;
+using System.IO;
+using System.Xml;
+using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx.Text;
+using PowerSharp.Formatting;
+using PowerSharp.Packaging.Namespaces;
+using PowerSharp.Packaging.Opc;
+using PowerSharp.Pictures;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Values;
+
+namespace PowerSharp.Formats.Pptx.DrawingML;
+
+/// <summary>
+/// What the reader of a blip needs from the part that holds it: its relationships and the image handles that they lead to (spec 10 SR-FMT-031, SR-FMT-033, spec 14
+/// FR-IMG-070). The part reader implements it over the relationships of the part and the image collection or binary-part registrar of the load.
+/// </summary>
+internal interface IBlipReadHost
+{
+    /// <summary>Gets a relationship of the part that is being read.</summary>
+    /// <param name="id">The <c>r:embed</c> or <c>r:link</c> value, as written.</param>
+    /// <returns>The relationship, or <see langword="null"/> when the part has none with that identifier, which includes a relationship that the load dropped (PS2104).</returns>
+    Relationship? GetRelationship(string id);
+
+    /// <summary>Gets the handle of the image that an internal relationship leads to.</summary>
+    /// <param name="relationship">The relationship of an <c>r:embed</c>.</param>
+    /// <param name="image">The handle when the method returns <see langword="true"/>.</param>
+    /// <returns><see langword="true"/> when the relationship leads to an image part of the package.</returns>
+    bool TryGetImage(Relationship relationship, out ImageReference image);
+}
+
+/// <summary>
+/// The blip host of one part, over the relationships of that part and a function that gives the image handle of a part of the package (for example through the
+/// binary-part registrar or the image collection of chapter 14). A host belongs to one part and one thread.
+/// </summary>
+internal sealed class RelationshipBlipHost : IBlipReadHost
+{
+    private readonly RelationshipCollection _relationships;
+    private readonly Func<PartName, ImageReference?> _resolveImage;
+
+    /// <summary>Initializes the host of one part.</summary>
+    /// <param name="relationships">The relationships of the part that holds the blips.</param>
+    /// <param name="resolveImage">Gives the handle of the image that a part holds, or <see langword="null"/> when the part is not an image part of the package.</param>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public RelationshipBlipHost(RelationshipCollection relationships, Func<PartName, ImageReference?> resolveImage)
+    {
+        ArgumentNullException.ThrowIfNull(relationships);
+        ArgumentNullException.ThrowIfNull(resolveImage);
+        _relationships = relationships;
+        _resolveImage = resolveImage;
+    }
+
+    /// <inheritdoc/>
+    public Relationship? GetRelationship(string id)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        return _relationships.GetById(id);
+    }
+
+    /// <inheritdoc/>
+    public bool TryGetImage(Relationship relationship, out ImageReference image)
+    {
+        ArgumentNullException.ThrowIfNull(relationship);
+        image = default;
+        if (relationship.TargetMode != TargetMode.Internal || relationship.ResolvedTarget is not { } part || _resolveImage(part) is not { IsDefault: false } found)
+        {
+            return false;
+        }
+
+        image = found;
+        return true;
+    }
+}
+
+/// <summary>What an <c>ext</c> element of <c>a:blip/a:extLst</c> was mapped to (SR-FMT-033).</summary>
+internal enum BlipExtensionKind
+{
+    /// <summary>An extension that no member of <see cref="Blip"/> holds; the writer writes <see cref="BlipExtension.RawXml"/> as it is.</summary>
+    Preserved = 0,
+
+    /// <summary><c>a14:useLocalDpi</c>, mapped to <see cref="Blip.UseLocalDpi"/>.</summary>
+    UseLocalDpi,
+
+    /// <summary>
+    /// <c>a14:imgProps</c>, whose original image is mapped to <see cref="Blip.ImageLayer"/>. <see cref="ImageLayerInfo"/> holds no verbatim payload yet (T10.03.06), so
+    /// the writer writes <see cref="BlipExtension.RawXml"/>, remapping the relationship of <c>a14:imgLayer@r:embed</c>.
+    /// </summary>
+    ImageLayer,
+
+    /// <summary><c>asvg:svgBlip</c>, mapped to <see cref="Blip.SvgImage"/>.</summary>
+    SvgBlip,
+}
+
+/// <summary>One <c>ext</c> element of <c>a:blip/a:extLst</c> in file order.</summary>
+/// <param name="Kind">What the extension was mapped to.</param>
+/// <param name="Uri">The <c>uri</c> attribute as written, or <see langword="null"/> when the element has none.</param>
+/// <param name="RawXml">The <c>ext</c> element as the raw XML of the file.</param>
+internal readonly record struct BlipExtension(BlipExtensionKind Kind, string? Uri, string RawXml);
+
+/// <summary>
+/// What a <see cref="Blip"/> cannot hold of an <c>a:blip</c> (SR-FMT-032, SR-FMT-033, SR-FMT-111): the children that no member maps yet, the extensions in file order
+/// with what each was mapped to, and the relationship identifiers that did not resolve, so that the writer keeps the attribute (spec 14 T14.01.05).
+/// </summary>
+internal sealed class BlipReadDetails
+{
+    /// <summary>Initializes the details.</summary>
+    /// <param name="children">The children of <c>a:blip</c> that no member maps, as raw XML in document order.</param>
+    /// <param name="extensions">The <c>ext</c> elements of <c>a:extLst</c> in file order.</param>
+    /// <param name="danglingEmbedId">The <c>r:embed</c> value when it did not lead to an image, or <see langword="null"/>.</param>
+    /// <param name="danglingLinkId">The <c>r:link</c> value when it did not lead to a link, or <see langword="null"/>.</param>
+    public BlipReadDetails(ImmutableArray<string> children, ImmutableArray<BlipExtension> extensions, string? danglingEmbedId, string? danglingLinkId)
+    {
+        Children = children.IsDefault ? [] : children;
+        Extensions = extensions.IsDefault ? [] : extensions;
+        DanglingEmbedId = danglingEmbedId;
+        DanglingLinkId = danglingLinkId;
+    }
+
+    /// <summary>
+    /// Gets the children of <c>a:blip</c> that no member of <see cref="Blip"/> maps, as raw XML in document order: the image effects until T10.03.05 maps them to
+    /// <see cref="Blip.Effects"/>, and an <c>a:extLst</c> after the first. The writer puts them before <c>a:extLst</c>, where the schema has the effects.
+    /// </summary>
+    public ImmutableArray<string> Children { get; }
+
+    /// <summary>Gets the <c>ext</c> elements of <c>a:blip/a:extLst</c> in file order, mapped and preserved ones together (FR-PPTX-104).</summary>
+    public ImmutableArray<BlipExtension> Extensions { get; }
+
+    /// <summary>Gets the <c>r:embed</c> value as written when it did not lead to an image (PS1003), empty included, or <see langword="null"/>.</summary>
+    public string? DanglingEmbedId { get; }
+
+    /// <summary>Gets the <c>r:link</c> value as written when it did not lead to a link (PS1003), empty included, or <see langword="null"/>.</summary>
+    public string? DanglingLinkId { get; }
+
+    /// <summary>Gets a value indicating whether the <see cref="Blip"/> holds the element completely.</summary>
+    public bool IsEmpty => Children.IsEmpty && Extensions.IsEmpty && DanglingEmbedId is null && DanglingLinkId is null;
+}
+
+/// <summary>
+/// Reads <c>CT_BlipFillProperties</c> (<c>a:blipFill</c> of a fill choice and <c>p:blipFill</c> of a picture) into a <see cref="PictureFill"/>, and <c>a:blip</c> into a
+/// <see cref="Blip"/> whose relationships resolve to image handles (spec 10 section 5.4, SR-FMT-030, SR-FMT-031, SR-FMT-033 to SR-FMT-037, IR-FMT-008).
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>Picture fill.</b> <c>dpi</c> (<c>xsd:unsignedInt</c>, clamped into 0 to <see cref="int.MaxValue"/> with PS1007) and <c>rotWithShape</c> map with absent kept as
+/// <see langword="null"/>; then <c>a:blip</c> (absent: a blip without an image), <c>a:srcRect</c> (absent <see langword="null"/>, members 0 when absent), and the first
+/// of <c>a:tile</c> or <c>a:stretch</c> (SR-FMT-030, SR-FMT-034). <c>a:stretch</c> maps to <see cref="StretchMode"/> with its <c>a:fillRect</c> or
+/// <see langword="null"/> (SR-FMT-035). <c>a:tile</c> maps <c>tx</c>, <c>ty</c> (<c>ST_Coordinate</c>, default 0), <c>sx</c>, <c>sy</c> (<c>ST_Percentage</c>, default
+/// 100,000), <c>flip</c> (default <c>none</c>) and <c>algn</c> (default <c>tl</c>) to <see cref="TileMode"/> (SR-FMT-036); the written ones are recorded in
+/// <see cref="FillReadDetails.DeclaredAttributes"/>, and a flip or alignment token outside its type reads as the default with PS1002 and is kept. Neither element keeps
+/// <see cref="PictureFill.Mode"/> <see langword="null"/> (SR-FMT-037).
+/// </para>
+/// <para>
+/// <b>Blip.</b> <c>r:embed</c> resolves through <see cref="IBlipReadHost"/> to the <see cref="ImageReference"/> of an image part and <c>r:link</c> to the target of its
+/// relationship as a <see cref="Uri"/> (SR-FMT-031); an identifier that leads nowhere is reported with PS1003 and kept in <see cref="BlipReadDetails"/>. <c>cstate</c>
+/// maps to <see cref="BlipCompression"/>; absent stays <see langword="null"/>, and a token outside the type reads as <see langword="null"/> with PS1002 and is kept in
+/// <see cref="FillReadDetails.UnknownTokens"/> under <c>blip@cstate</c> (spec 10 section 13 question 15). The image effects are kept as raw XML in
+/// <see cref="BlipReadDetails.Children"/> until T10.03.05 maps them (SR-FMT-032).
+/// </para>
+/// <para>
+/// <b>Extensions.</b> Each <c>ext</c> of <c>a:extLst</c> is read as the raw XML of the file, so that the processed view never moves into the Office namespaces, and is
+/// identified by its URI through the extension table of chapter 21 (<see cref="PptxExtensions.Default"/>, ignoring case and braces): <c>asvg:svgBlip@r:embed</c> maps to
+/// <see cref="Blip.SvgImage"/>, <c>a14:imgProps</c> to <see cref="Blip.ImageLayer"/> with the original image of <c>a14:imgLayer@r:embed</c>, and <c>a14:useLocalDpi@val</c>
+/// (<c>xsd:boolean</c>, absent true) to <see cref="Blip.UseLocalDpi"/> (SR-FMT-033). The first extension of each kind is mapped; an extension whose content cannot be
+/// mapped (its relationship leads nowhere, with PS1003, or its value is not a boolean), a repeated one and every other extension is preserved. More than
+/// <c>MaxExtensionsPerList</c> extensions are dropped, and so is a child of the list that is not an <c>a:ext</c>.
+/// </para>
+/// </remarks>
+internal static class BlipReader
+{
+    private const string BlipFillName = "blipFill";
+    private const string BlipName = "blip";
+    private const string A14 = "http://schemas.microsoft.com/office/drawing/2010/main";
+    private const string Asvg = "http://schemas.microsoft.com/office/drawing/2016/SVG/main";
+    private const string UseLocalDpiElement = "a14:useLocalDpi";
+    private const string ImagePropertiesElement = "a14:imgProps";
+    private const string SvgBlipElement = "asvg:svgBlip";
+
+    // Wide enough that the value reader clamps nothing and the clamp of this reader reports PS1007.
+    private const long WideRange = 1L << 40;
+
+    // The raw XML of an extension is well-formed, was read under the limits of the part and has no document type declaration.
+    private static readonly XmlReaderSettings s_rawSettings = new()
+    {
+        ConformanceLevel = ConformanceLevel.Fragment,
+        DtdProcessing = DtdProcessing.Prohibit,
+        XmlResolver = null,
+        IgnoreComments = true,
+        IgnoreProcessingInstructions = true,
+        IgnoreWhitespace = true,
+    };
+
+    /// <summary>Reads the <c>a:blipFill</c> or <c>p:blipFill</c> element that the reader is on (SR-FMT-030).</summary>
+    /// <param name="context">The read context of the load.</param>
+    /// <param name="reader">The reader, on the start tag of the element. On return it is on the end tag of the element, or on its start tag when the element is empty.</param>
+    /// <param name="host">The part that holds the element, for its image relationships.</param>
+    /// <returns>The picture fill and what its records cannot hold.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/>, <paramref name="reader"/> or <paramref name="host"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The reader is not on the start tag of a <c>blipFill</c> element of DrawingML or PresentationML.</exception>
+    public static FillReadResult ReadBlipFill(PptxReadContext context, PptxPartReader reader, IBlipReadHost host)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(reader);
+        ArgumentNullException.ThrowIfNull(host);
+        _ = reader.MoveToElement();
+        if (reader.NodeType != XmlNodeType.Element
+            || !string.Equals(reader.LocalName, BlipFillName, StringComparison.Ordinal)
+            || !(string.Equals(reader.NamespaceURI, PptxNames.DrawingMl, StringComparison.Ordinal) || string.Equals(reader.NamespaceURI, PptxNames.PresentationMl, StringComparison.Ordinal)))
+        {
+            throw new ArgumentException("The reader must be on the start tag of an a:blipFill or p:blipFill element.", nameof(reader));
+        }
+
+        var details = new FillReadDetails.Builder();
+        PictureFill fill = ReadBlipFillCore(context, reader, new PptxValueReader(context, reader), host, details);
+        return new FillReadResult(fill, details.Build());
+    }
+
+    /// <summary>Reads the <c>CT_BlipFillProperties</c> element that the reader is on; see <see cref="ReadBlipFill"/>.</summary>
+    /// <param name="context">The read context.</param>
+    /// <param name="reader">The reader, on the start tag of the element.</param>
+    /// <param name="values">The value reader of <paramref name="reader"/>.</param>
+    /// <param name="host">The part that holds the element.</param>
+    /// <param name="details">The details of the fill.</param>
+    /// <returns>The picture fill.</returns>
+    internal static PictureFill ReadBlipFillCore(PptxReadContext context, PptxPartReader reader, PptxValueReader values, IBlipReadHost host, FillReadDetails.Builder details)
+    {
+        int? dpi = ReadDpi(context, reader, values);
+        bool? rotateWithShape = values.TryReadBoolean("rotWithShape", out bool rotate) ? rotate : null;
+
+        Blip? blip = null;
+        RelativeRect? sourceRect = null;
+        PictureFillMode? mode = null;
+        if (!reader.IsEmptyElement)
+        {
+            int depth = reader.Depth;
+            while (FillReader.NextChild(reader, depth))
+            {
+                if (TextReadSupport.IsDrawingMl(reader))
+                {
+                    switch (reader.LocalName)
+                    {
+                        case BlipName when blip is null:
+                            blip = ReadBlip(context, reader, values, host, details);
+                            continue;
+                        case "srcRect" when sourceRect is null:
+                            sourceRect = FillReader.ReadRelativeRect(reader, values, details);
+                            continue;
+                        case "stretch" when mode is null:
+                            mode = ReadStretch(reader, values, details);
+                            continue;
+                        case "tile" when mode is null:
+                            mode = ReadTile(context, reader, values, details);
+                            continue;
+                        default:
+                            break;
+                    }
+                }
+
+                FillReader.Preserve(reader, details, BlipFillName);
+            }
+        }
+
+        return new PictureFill(blip ?? new Blip(), sourceRect, mode, dpi, rotateWithShape);
+    }
+
+    // dpi is xsd:unsignedInt; the model holds an int, so a value outside 0 to int.MaxValue is clamped with PS1007.
+    private static int? ReadDpi(PptxReadContext context, PptxPartReader reader, PptxValueReader values)
+    {
+        if (!values.TryReadInteger("dpi", -WideRange, WideRange, out long dpi))
+        {
+            return null;
+        }
+
+        if (dpi is < 0 or > int.MaxValue)
+        {
+            FillReader.ReportClamped(context, reader, "dpi");
+            return (int)Math.Clamp(dpi, 0, int.MaxValue);
+        }
+
+        return (int)dpi;
+    }
+
+    private static StretchMode ReadStretch(PptxPartReader reader, PptxValueReader values, FillReadDetails.Builder details)
+    {
+        RelativeRect? fillRect = null;
+        if (!reader.IsEmptyElement)
+        {
+            int depth = reader.Depth;
+            while (FillReader.NextChild(reader, depth))
+            {
+                if (fillRect is null && TextReadSupport.IsDrawingMl(reader, "fillRect"))
+                {
+                    fillRect = FillReader.ReadRelativeRect(reader, values, details);
+                }
+                else
+                {
+                    FillReader.Preserve(reader, details, "stretch");
+                }
+            }
+        }
+
+        return new StretchMode(fillRect);
+    }
+
+    private static TileMode ReadTile(PptxReadContext context, PptxPartReader reader, PptxValueReader values, FillReadDetails.Builder details)
+    {
+        Length offsetX = ReadOffset(reader, values, details, "tx");
+        Length offsetY = ReadOffset(reader, values, details, "ty");
+        Ratio scaleX = ReadScale(reader, values, details, "sx");
+        Ratio scaleY = ReadScale(reader, values, details, "sy");
+        TileFlip flip = FillReader.ReadTileFlip(context, reader, details);
+        RectAlignment alignment = ReadAlignment(context, reader, details);
+        FillReader.PreserveChildren(reader, details);
+        return new TileMode(offsetX, offsetY, scaleX, scaleY, flip, alignment);
+    }
+
+    private static Length ReadOffset(PptxPartReader reader, PptxValueReader values, FillReadDetails.Builder details, string attribute)
+    {
+        if (reader.GetAttribute(attribute) is null)
+        {
+            return Length.Zero;
+        }
+
+        details.AddDeclared(string.Concat("tile@", attribute));
+        return values.TryReadCoordinate(attribute, CoordinateType.Coordinate, out Length value) ? value : Length.Zero;
+    }
+
+    private static Ratio ReadScale(PptxPartReader reader, PptxValueReader values, FillReadDetails.Builder details, string attribute)
+    {
+        if (reader.GetAttribute(attribute) is null)
+        {
+            return Ratio.One;
+        }
+
+        details.AddDeclared(string.Concat("tile@", attribute));
+        return values.TryReadPercentage(attribute, PercentageType.Percentage, out Ratio value) ? value : Ratio.One;
+    }
+
+    // ST_RectAlignment: absent is tl; a token outside the type is tl with PS1002, and kept.
+    private static RectAlignment ReadAlignment(PptxReadContext context, PptxPartReader reader, FillReadDetails.Builder details)
+    {
+        string? token = reader.GetAttribute("algn");
+        if (token is null)
+        {
+            return RectAlignment.TopLeft;
+        }
+
+        details.AddDeclared("tile@algn");
+        RectAlignment? alignment = token switch
+        {
+            "tl" => RectAlignment.TopLeft,
+            "t" => RectAlignment.Top,
+            "tr" => RectAlignment.TopRight,
+            "l" => RectAlignment.Left,
+            "ctr" => RectAlignment.Center,
+            "r" => RectAlignment.Right,
+            "bl" => RectAlignment.BottomLeft,
+            "b" => RectAlignment.Bottom,
+            "br" => RectAlignment.BottomRight,
+            _ => null,
+        };
+
+        if (alignment is { } known)
+        {
+            return known;
+        }
+
+        FillReader.ReportUnknownToken(context, reader, "algn");
+        details.AddUnknownToken("tile@algn", token);
+        return RectAlignment.TopLeft;
+    }
+
+    // ---- a:blip ----------------------------------------------------------------------------------------------------------------------------
+
+    private static Blip ReadBlip(PptxReadContext context, PptxPartReader reader, PptxValueReader values, IBlipReadHost host, FillReadDetails.Builder details)
+    {
+        string? embedId = reader.GetAttribute("embed", PptxNames.Relationships);
+        string? linkId = reader.GetAttribute("link", PptxNames.Relationships);
+        BlipCompression? compression = ReadCompression(context, reader, details);
+        ImageReference? image = ResolveImage(reader, host, embedId);
+        Uri? link = ResolveLink(reader, host, linkId);
+        var content = new BlipContent();
+
+        if (!reader.IsEmptyElement)
+        {
+            int depth = reader.Depth;
+            bool hasExtensions = false;
+            while (FillReader.NextChild(reader, depth))
+            {
+                if (!hasExtensions && TextReadSupport.IsDrawingMl(reader, PptxNames.ExtLst))
+                {
+                    hasExtensions = true;
+                    ReadExtensions(context, reader, values, host, content);
+                    continue;
+                }
+
+                // The image effects (SR-FMT-032) until T10.03.05 maps them, and anything else.
+                (content.Children ??= ImmutableArray.CreateBuilder<string>()).Add(reader.ReadRawElement(out _));
+            }
+        }
+
+        details.Blip = new BlipReadDetails(
+            content.Children?.ToImmutable() ?? [],
+            content.Extensions?.ToImmutable() ?? [],
+            image is null && embedId is not null ? embedId : null,
+            link is null && linkId is not null ? linkId : null);
+
+        return new Blip(image, link, compression, effects: null, content.SvgImage, content.ImageLayer, content.UseLocalDpi);
+    }
+
+    private static BlipCompression? ReadCompression(PptxReadContext context, PptxPartReader reader, FillReadDetails.Builder details)
+    {
+        string? token = reader.GetAttribute("cstate");
+        if (token is null)
+        {
+            return null;
+        }
+
+        BlipCompression? compression = token switch
+        {
+            "none" => BlipCompression.None,
+            "email" => BlipCompression.Email,
+            "screen" => BlipCompression.Screen,
+            "print" => BlipCompression.Print,
+            "hqprint" => BlipCompression.HighQualityPrint,
+            _ => null,
+        };
+
+        if (compression is null)
+        {
+            FillReader.ReportUnknownToken(context, reader, "cstate");
+            details.AddUnknownToken("blip@cstate", token);
+        }
+
+        return compression;
+    }
+
+    // An r:embed: the handle of the image part its internal relationship leads to; an identifier that leads nowhere, empty included, is PS1003.
+    private static ImageReference? ResolveImage(PptxPartReader reader, IBlipReadHost host, string? id)
+    {
+        if (id is null)
+        {
+            return null;
+        }
+
+        if (id.Length > 0 && host.GetRelationship(id) is { } relationship && host.TryGetImage(relationship, out ImageReference image))
+        {
+            return image;
+        }
+
+        reader.Report(DiagnosticDescriptors.MissingOrBrokenImageRelationship, default, "blip-embed:" + id);
+        return null;
+    }
+
+    // An r:link: the target of its relationship as written, as a URI reference; a linked image is never fetched here (FR-FMT-058).
+    private static Uri? ResolveLink(PptxPartReader reader, IBlipReadHost host, string? id)
+    {
+        if (id is null)
+        {
+            return null;
+        }
+
+        if (id.Length > 0
+            && host.GetRelationship(id) is { } relationship
+            && Uri.TryCreate(relationship.Target, UriKind.RelativeOrAbsolute, out Uri? link))
+        {
+            return link;
+        }
+
+        reader.Report(DiagnosticDescriptors.MissingOrBrokenImageRelationship, default, "blip-link:" + id);
+        return null;
+    }
+
+    private static void ReadExtensions(PptxReadContext context, PptxPartReader reader, PptxValueReader values, IBlipReadHost host, BlipContent content)
+    {
+        if (reader.IsEmptyElement)
+        {
+            return;
+        }
+
+        long limit = context.Scope.Limits.MaxExtensionsPerList;
+        int count = 0;
+        int depth = reader.Depth;
+        while (FillReader.NextChild(reader, depth))
+        {
+            bool isExtension = TextReadSupport.IsDrawingMl(reader, PptxNames.Ext);
+            string? uri = isExtension ? reader.GetAttribute("uri") : null;
+
+            // The raw XML of the input: the processed view does not move into the Office namespaces, which the reader may not understand (PS0653).
+            string xml = reader.ReadRawElement(out _);
+            if (!isExtension || count >= limit)
+            {
+                continue;
+            }
+
+            count++;
+            BlipExtensionKind kind = MapExtension(reader, values, host, content, uri, xml);
+            (content.Extensions ??= ImmutableArray.CreateBuilder<BlipExtension>()).Add(new BlipExtension(kind, uri, xml));
+        }
+    }
+
+    // Maps one extension to the member its URI names, when that member is not taken yet and the content can be mapped; otherwise the extension is preserved.
+    private static BlipExtensionKind MapExtension(PptxPartReader reader, PptxValueReader values, IBlipReadHost host, BlipContent content, string? uri, string xml)
+    {
+        if (uri is null || !PptxExtensions.Default.TryGet(PptxNames.DrawingMl, BlipName, uri, out PptxExtensionRow? row))
+        {
+            return BlipExtensionKind.Preserved;
+        }
+
+        switch (row.Element)
+        {
+            case UseLocalDpiElement when content.UseLocalDpi is null:
+                if (FindElement(xml, A14, "useLocalDpi") is { } dpiElement)
+                {
+                    // CT_UseLocalDpi: val is an xsd:boolean whose default is true ([MS-ODRAWXML] 2.3.1.13).
+                    if (dpiElement.Value is null)
+                    {
+                        content.UseLocalDpi = true;
+                        return BlipExtensionKind.UseLocalDpi;
+                    }
+
+                    if (values.TryParseBoolean(dpiElement.Value, "val", out bool useLocalDpi))
+                    {
+                        content.UseLocalDpi = useLocalDpi;
+                        return BlipExtensionKind.UseLocalDpi;
+                    }
+                }
+
+                break;
+            case ImagePropertiesElement when content.ImageLayer is null:
+                if (FindElement(xml, A14, "imgProps") is not null)
+                {
+                    ImageReference? original = null;
+                    if (FindElement(xml, A14, "imgLayer") is { } layer)
+                    {
+                        original = ResolveImage(reader, host, layer.Embed);
+                    }
+
+                    content.ImageLayer = new ImageLayerInfo(original);
+                    return BlipExtensionKind.ImageLayer;
+                }
+
+                break;
+            case SvgBlipElement when content.SvgImage is null:
+                if (FindElement(xml, Asvg, "svgBlip") is { } svg && ResolveImage(reader, host, svg.Embed ?? string.Empty) is { } svgImage)
+                {
+                    content.SvgImage = svgImage;
+                    return BlipExtensionKind.SvgBlip;
+                }
+
+                break;
+            default:
+                break;
+        }
+
+        return BlipExtensionKind.Preserved;
+    }
+
+    // The first element of a name in the raw XML of an extension, with its r:embed and val attributes; null when there is none or the XML cannot be read.
+    private static FoundElement? FindElement(string xml, string namespaceUri, string localName)
+    {
+        try
+        {
+            using var text = new StringReader(xml);
+            using var parsed = XmlReader.Create(text, s_rawSettings);
+            while (parsed.Read())
+            {
+                if (parsed.NodeType == XmlNodeType.Element
+                    && string.Equals(parsed.LocalName, localName, StringComparison.Ordinal)
+                    && string.Equals(parsed.NamespaceURI, namespaceUri, StringComparison.Ordinal))
+                {
+                    string? embed = parsed.GetAttribute("embed", OoxmlNamespaces.RelationshipsTransitional)
+                        ?? parsed.GetAttribute("embed", OoxmlNamespaces.RelationshipsStrict);
+                    return new FoundElement(embed, parsed.GetAttribute("val"));
+                }
+            }
+        }
+        catch (XmlException)
+        {
+            // Raw XML whose prefixes are not declared in it cannot be looked into; the extension is preserved as it is.
+        }
+
+        return null;
+    }
+
+    // The attributes of an element found in the raw XML of an extension.
+    private readonly record struct FoundElement(string? Embed, string? Value);
+
+    // What the children of one a:blip gave.
+    private sealed class BlipContent
+    {
+        public ImmutableArray<string>.Builder? Children { get; set; }
+
+        public ImmutableArray<BlipExtension>.Builder? Extensions { get; set; }
+
+        public ImageReference? SvgImage { get; set; }
+
+        public ImageLayerInfo? ImageLayer { get; set; }
+
+        public bool? UseLocalDpi { get; set; }
+    }
+}
