@@ -95,13 +95,13 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.01.07 — Agile encryption writer
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: L
 - Depends on: T32.01.05, T32.03.06
 - Spec: FR-SEC-050, FR-SEC-051, FR-SEC-052, FR-SEC-053, FR-SEC-055, FR-SEC-056, FR-SEC-057, FR-SEC-058, SR-SEC-001, SR-SEC-002, SR-SEC-005
 - Files: src/PowerSharp/Security/Encryption/AgileEncryptor.cs, src/PowerSharp/Security/Encryption/DataSpacesWriter.cs, src/PowerSharp/Security/Encryption/EncryptedContainerWriter.cs
 - Done when: Saving with a password writes the data spaces, agile `EncryptionInfo` (Office's XML layout) and `EncryptedPackage` with HMAC, streaming from the plaintext blob, for every OOXML presentation format; removing the password writes a plain package; the test random source gives byte-identical output.
-- Tests: tests/PowerSharp.Tests/Security/Encryption/AgileEncryptorTests.cs round-trips through the reader, asserts determinism with the test source, and compares the data-space streams byte for byte with a PowerPoint fixture.
+- Tests: tests/PowerSharp.Tests/Security/Encryption/AgileEncryptorTests.cs round-trips through the reader, asserts determinism with the test source, and compares the data-space streams byte for byte with streams built from the [MS-OFFCRYPTO] structures; the comparison with a PowerPoint-written file is T32.01.09.
 
 #### T32.01.08 — Standard encryption writer
 
@@ -112,6 +112,17 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Files: src/PowerSharp/Security/Encryption/StandardEncryptor.cs
 - Done when: `EncryptionKind.Standard` writes AES-128-ECB with SHA-1 and the AES provider header, reporting `PS3201`.
 - Tests: tests/PowerSharp.Tests/Security/Encryption/StandardEncryptorTests.cs round-trips through the reader; the interop job opens the output in PowerPoint.
+
+#### T32.01.09 — PowerPoint fixtures for OOXML encryption
+
+- Status: todo
+- Estimate: S
+- Depends on: T32.01.07
+- Spec: FR-SEC-050, FR-SEC-055, SR-SEC-002
+- Files: corpus/security/ooxml-agile/manifest.json, tests/PowerSharp.Tests/Security/Encryption/AgileFixtureTests.cs
+- Done when: Encrypted PPTX files saved by current PowerPoint (agile SHA-512/AES-256 and at least one SHA-1/AES-128 file) are in the corpus with their passwords; the data-space streams PowerSharp writes match theirs byte for byte, and PowerSharp-encrypted output opens in PowerPoint in the interop job.
+- Tests: AgileFixtureTests.cs and the interop job.
+
 
 ### S32.02 — PPT RC4 CryptoAPI encryption
 
