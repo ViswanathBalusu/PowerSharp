@@ -9232,3 +9232,99 @@ static PowerSharp.Formatting.PresetMaterialTokens.GetPresetMaterial(System.ReadO
 static PowerSharp.Formatting.PresetMaterialTokens.GetToken(PowerSharp.Formatting.PresetMaterial value) -> string!
 static PowerSharp.Formatting.Shape3D.operator !=(PowerSharp.Formatting.Shape3D? left, PowerSharp.Formatting.Shape3D? right) -> bool
 static PowerSharp.Formatting.Shape3D.operator ==(PowerSharp.Formatting.Shape3D? left, PowerSharp.Formatting.Shape3D? right) -> bool
+PowerSharp.Objects.InkActionsShape
+PowerSharp.Objects.InkActionsShape.Content.get -> PowerSharp.PreservedPayload!
+PowerSharp.Objects.InkBrush
+PowerSharp.Objects.InkBrush.<Clone>$() -> PowerSharp.Objects.InkBrush!
+PowerSharp.Objects.InkBrush.AntiAliased.get -> bool
+PowerSharp.Objects.InkBrush.AntiAliased.init -> void
+PowerSharp.Objects.InkBrush.Color.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Objects.InkBrush.Color.init -> void
+PowerSharp.Objects.InkBrush.Deconstruct(out string? Id, out PowerSharp.Primitives.Colors.ColorSpec! Color, out PowerSharp.Primitives.Length Width, out PowerSharp.Primitives.Length Height, out PowerSharp.Objects.InkTip Tip, out PowerSharp.Primitives.Ratio Transparency, out bool IsHighlighter, out bool IgnorePressure, out bool FitToCurve, out bool AntiAliased, out PowerSharp.Objects.InkEffect Effect, out string? RawEffect) -> void
+PowerSharp.Objects.InkBrush.Effect.get -> PowerSharp.Objects.InkEffect
+PowerSharp.Objects.InkBrush.Effect.init -> void
+PowerSharp.Objects.InkBrush.Equals(PowerSharp.Objects.InkBrush? other) -> bool
+PowerSharp.Objects.InkBrush.FitToCurve.get -> bool
+PowerSharp.Objects.InkBrush.FitToCurve.init -> void
+PowerSharp.Objects.InkBrush.Height.get -> PowerSharp.Primitives.Length
+PowerSharp.Objects.InkBrush.Height.init -> void
+PowerSharp.Objects.InkBrush.Id.get -> string?
+PowerSharp.Objects.InkBrush.Id.init -> void
+PowerSharp.Objects.InkBrush.IgnorePressure.get -> bool
+PowerSharp.Objects.InkBrush.IgnorePressure.init -> void
+PowerSharp.Objects.InkBrush.InkBrush(string? Id, PowerSharp.Primitives.Colors.ColorSpec! Color, PowerSharp.Primitives.Length Width, PowerSharp.Primitives.Length Height, PowerSharp.Objects.InkTip Tip, PowerSharp.Primitives.Ratio Transparency, bool IsHighlighter, bool IgnorePressure, bool FitToCurve, bool AntiAliased, PowerSharp.Objects.InkEffect Effect, string? RawEffect) -> void
+PowerSharp.Objects.InkBrush.IsHighlighter.get -> bool
+PowerSharp.Objects.InkBrush.IsHighlighter.init -> void
+PowerSharp.Objects.InkBrush.RawEffect.get -> string?
+PowerSharp.Objects.InkBrush.RawEffect.init -> void
+PowerSharp.Objects.InkBrush.Tip.get -> PowerSharp.Objects.InkTip
+PowerSharp.Objects.InkBrush.Tip.init -> void
+PowerSharp.Objects.InkBrush.Transparency.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Objects.InkBrush.Transparency.init -> void
+PowerSharp.Objects.InkBrush.Width.get -> PowerSharp.Primitives.Length
+PowerSharp.Objects.InkBrush.Width.init -> void
+PowerSharp.Objects.InkEffect
+PowerSharp.Objects.InkEffect.Bronze = 1 -> PowerSharp.Objects.InkEffect
+PowerSharp.Objects.InkEffect.Galaxy = 2 -> PowerSharp.Objects.InkEffect
+PowerSharp.Objects.InkEffect.Gold = 3 -> PowerSharp.Objects.InkEffect
+PowerSharp.Objects.InkEffect.Lava = 4 -> PowerSharp.Objects.InkEffect
+PowerSharp.Objects.InkEffect.None = 0 -> PowerSharp.Objects.InkEffect
+PowerSharp.Objects.InkEffect.Ocean = 5 -> PowerSharp.Objects.InkEffect
+PowerSharp.Objects.InkEffect.RainbowGlitter = 6 -> PowerSharp.Objects.InkEffect
+PowerSharp.Objects.InkEffect.RoseGold = 7 -> PowerSharp.Objects.InkEffect
+PowerSharp.Objects.InkEffect.Silver = 8 -> PowerSharp.Objects.InkEffect
+PowerSharp.Objects.InkEffect.Unknown = 9 -> PowerSharp.Objects.InkEffect
+PowerSharp.Objects.InkPoint
+PowerSharp.Objects.InkPoint.Deconstruct(out PowerSharp.Primitives.Length X, out PowerSharp.Primitives.Length Y, out float? Pressure, out System.TimeSpan? Time) -> void
+PowerSharp.Objects.InkPoint.Equals(PowerSharp.Objects.InkPoint other) -> bool
+PowerSharp.Objects.InkPoint.InkPoint() -> void
+PowerSharp.Objects.InkPoint.InkPoint(PowerSharp.Primitives.Length X, PowerSharp.Primitives.Length Y, float? Pressure, System.TimeSpan? Time) -> void
+PowerSharp.Objects.InkPoint.Pressure.get -> float?
+PowerSharp.Objects.InkPoint.Pressure.init -> void
+PowerSharp.Objects.InkPoint.Time.get -> System.TimeSpan?
+PowerSharp.Objects.InkPoint.Time.init -> void
+PowerSharp.Objects.InkPoint.X.get -> PowerSharp.Primitives.Length
+PowerSharp.Objects.InkPoint.X.init -> void
+PowerSharp.Objects.InkPoint.Y.get -> PowerSharp.Primitives.Length
+PowerSharp.Objects.InkPoint.Y.init -> void
+PowerSharp.Objects.InkShape
+PowerSharp.Objects.InkShape.AddTrace(System.Collections.Generic.IReadOnlyList<PowerSharp.Objects.InkPoint>! points, PowerSharp.Objects.InkBrush! brush) -> PowerSharp.Objects.InkTrace!
+PowerSharp.Objects.InkShape.Brushes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Objects.InkBrush!>!
+PowerSharp.Objects.InkShape.RemoveTrace(PowerSharp.Objects.InkTrace! trace) -> void
+PowerSharp.Objects.InkShape.SetBrush(PowerSharp.Objects.InkTrace! trace, PowerSharp.Objects.InkBrush! brush) -> void
+PowerSharp.Objects.InkShape.Traces.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Objects.InkTrace!>!
+PowerSharp.Objects.InkTip
+PowerSharp.Objects.InkTip.Ellipse = 0 -> PowerSharp.Objects.InkTip
+PowerSharp.Objects.InkTip.Rectangle = 1 -> PowerSharp.Objects.InkTip
+PowerSharp.Objects.InkTrace
+PowerSharp.Objects.InkTrace.<Clone>$() -> PowerSharp.Objects.InkTrace!
+PowerSharp.Objects.InkTrace.Brush.get -> PowerSharp.Objects.InkBrush!
+PowerSharp.Objects.InkTrace.Brush.init -> void
+PowerSharp.Objects.InkTrace.Deconstruct(out string? Id, out PowerSharp.Objects.InkBrush! Brush, out System.Collections.Generic.IReadOnlyList<PowerSharp.Objects.InkPoint>! Points, out System.TimeSpan? Start, out System.TimeSpan? Duration) -> void
+PowerSharp.Objects.InkTrace.Duration.get -> System.TimeSpan?
+PowerSharp.Objects.InkTrace.Duration.init -> void
+PowerSharp.Objects.InkTrace.Equals(PowerSharp.Objects.InkTrace? other) -> bool
+PowerSharp.Objects.InkTrace.Id.get -> string?
+PowerSharp.Objects.InkTrace.Id.init -> void
+PowerSharp.Objects.InkTrace.InkTrace(string? Id, PowerSharp.Objects.InkBrush! Brush, System.Collections.Generic.IReadOnlyList<PowerSharp.Objects.InkPoint>! Points, System.TimeSpan? Start, System.TimeSpan? Duration) -> void
+PowerSharp.Objects.InkTrace.Points.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Objects.InkPoint>!
+PowerSharp.Objects.InkTrace.Points.init -> void
+PowerSharp.Objects.InkTrace.Start.get -> System.TimeSpan?
+PowerSharp.Objects.InkTrace.Start.init -> void
+override PowerSharp.Objects.InkActionsShape.Kind.get -> PowerSharp.Shapes.ShapeKind
+override PowerSharp.Objects.InkBrush.Equals(object? obj) -> bool
+override PowerSharp.Objects.InkBrush.GetHashCode() -> int
+override PowerSharp.Objects.InkBrush.ToString() -> string!
+override PowerSharp.Objects.InkPoint.GetHashCode() -> int
+override PowerSharp.Objects.InkShape.Kind.get -> PowerSharp.Shapes.ShapeKind
+override PowerSharp.Objects.InkTrace.Equals(object? obj) -> bool
+override PowerSharp.Objects.InkTrace.GetHashCode() -> int
+override PowerSharp.Objects.InkTrace.ToString() -> string!
+static PowerSharp.Objects.InkBrush.operator !=(PowerSharp.Objects.InkBrush? left, PowerSharp.Objects.InkBrush? right) -> bool
+static PowerSharp.Objects.InkBrush.operator ==(PowerSharp.Objects.InkBrush? left, PowerSharp.Objects.InkBrush? right) -> bool
+static PowerSharp.Objects.InkPoint.operator !=(PowerSharp.Objects.InkPoint left, PowerSharp.Objects.InkPoint right) -> bool
+static PowerSharp.Objects.InkPoint.operator ==(PowerSharp.Objects.InkPoint left, PowerSharp.Objects.InkPoint right) -> bool
+static PowerSharp.Objects.InkTrace.operator !=(PowerSharp.Objects.InkTrace? left, PowerSharp.Objects.InkTrace? right) -> bool
+static PowerSharp.Objects.InkTrace.operator ==(PowerSharp.Objects.InkTrace? left, PowerSharp.Objects.InkTrace? right) -> bool
+~override PowerSharp.Objects.InkPoint.Equals(object obj) -> bool
+~override PowerSharp.Objects.InkPoint.ToString() -> string
