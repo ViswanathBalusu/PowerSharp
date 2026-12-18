@@ -39,7 +39,8 @@ namespace PowerSharp.Formats.Pptx;
 /// universal measure (<c>1in</c>, <c>2.54cm</c>), a percentage as an integer count of 1/1,000 percent or with a percent sign (<c>75000</c>, <c>75%</c>), and
 /// <c>ST_OnOff</c> as <c>true</c>, <c>false</c>, <c>1</c>, <c>0</c> and, in Transitional, <c>on</c> and <c>off</c>. The syntax only decides what is canonical, and so what is
 /// reported with PS0412: the integer form of a percentage and <c>on</c> or <c>off</c> in Strict. The codecs that take no syntax are called with
-/// <see cref="ParseStrictness.Lenient"/>.
+/// <see cref="ParseStrictness.Lenient"/>. The percentage types with a range of their own (<see cref="PercentageRange"/>) and <c>ST_TextPoint</c>, an integer in 1/100 point or a universal
+/// measure, follow the same rule (FR-PPTX-027, T21.06.03).
 /// </para>
 /// <para>
 /// The reader of a part and its value reader belong to one thread.
@@ -82,6 +83,12 @@ internal sealed class PptxValueReader
     private static readonly DiagnosticDescriptor s_invalidUniversalMeasure = Describe(
         "PS0418", "InvalidUniversalMeasure", DiagnosticSeverity.Warning, DiagnosticCategory.SourceCorruption,
         "Not a universal measure.", "ps0418");
+
+    private const long EmuPerHundredthOfPoint = 127;
+
+    // The range of ST_TextPoint in 1/100 point (ECMA-376 Part 1, 20.1.10.77).
+    private const long TextPointMin = -400_000;
+    private const long TextPointMax = 400_000;
 
     private readonly PptxReadContext _context;
     private readonly PptxPartReader _reader;
@@ -324,6 +331,108 @@ internal sealed class PptxValueReader
         return Complete(result.Status, result.DiagnosticCode, text, name, isAttribute ? name : null, PercentageTypeName(type), required, result.Value.Units, null);
     }
 
+    /// <summary>
+    /// Reads a percentage attribute of a type that has its own range, such as <c>ST_TextSpacingPercentOrPercentString</c>, as an integer count of 1/1,000 percent or
+    /// with a percent sign, with the syntax of the package (FR-PPTX-027, FR-CORE-270 to FR-CORE-273).
+    /// </summary>
+    /// <param name="attribute">The name of the attribute of the current element.</param>
+    /// <param name="range">The simple type whose range is enforced.</param>
+    /// <param name="value">The value, or the zero ratio when the method returns <see langword="false"/>.</param>
+    /// <param name="required"><see langword="true"/> to report PS0410 when the attribute is missing or empty.</param>
+    /// <returns><see langword="true"/> when the attribute holds a value.</returns>
+    public bool TryReadPercentage(string attribute, PercentageRange range, out Ratio value, bool required = false)
+    {
+        return TryParsePercentage(Attribute(attribute), attribute, range, out value, required, isAttribute: true);
+    }
+
+    /// <summary>
+    /// Decodes the text of a percentage of a type that has its own range, as an integer count of 1/1,000 percent or with a percent sign, with the syntax of the package
+    /// (FR-PPTX-027, FR-CORE-270 to FR-CORE-273). Both forms are accepted whatever the class; the syntax decides only that the other form is noted with PS0412.
+    /// </summary>
+    /// <param name="text">The text, or <see langword="null"/> when the value is missing.</param>
+    /// <param name="name">The name of the attribute or element, for the diagnostic.</param>
+    /// <param name="range">The simple type whose range is enforced.</param>
+    /// <param name="value">The value, or the zero ratio when the method returns <see langword="false"/>.</param>
+    /// <param name="required"><see langword="true"/> to report PS0410 when the text is missing or empty.</param>
+    /// <param name="isAttribute"><see langword="true"/> when <paramref name="name"/> is an attribute of the current element.</param>
+    /// <returns><see langword="true"/> when the text is a value.</returns>
+    /// <remarks>A value outside the range is clamped to the nearest bound and reported with PS0411, as the four types of <see cref="PercentageType"/> are.</remarks>
+    public bool TryParsePercentage(string? text, string name, PercentageRange range, out Ratio value, bool required = false, bool isAttribute = false)
+    {
+        // The codec enforces the widest range (ST_Percentage); the range of the type is applied here, so that both forms and the notes of the syntax are the codec's.
+        ValueParseResult<Ratio> result = OoxmlValues.ParsePercentage(text, PercentageType.Percentage, Syntax);
+        value = result.Value;
+        if (result.HasValue && (result.Value.Units < range.Min || result.Value.Units > range.Max))
+        {
+            int bound = result.Value.Units < range.Min ? range.Min : range.Max;
+            value = new Ratio(bound);
+            ReadOnlySpan<KeyValuePair<string, string>> arguments =
+            [
+                new("value", MessageText.Sanitize(text)),
+                new("attribute", MessageText.Sanitize(name)),
+                new("type", range.TypeName),
+                new("clamped", MessageText.Invariant(bound)),
+            ];
+            Report(s_valueClamped, name, isAttribute ? name : null, arguments);
+            return true;
+        }
+
+        return Complete(result.Status, result.DiagnosticCode, text, name, isAttribute ? name : null, range.TypeName, required, result.Value.Units, null);
+    }
+
+    /// <summary>
+    /// Reads a <c>ST_TextPoint</c> attribute: an integer count of 1/100 point, or a universal measure (<c>2pt</c>, <c>0.01in</c>) in either class (FR-PPTX-027,
+    /// FR-CORE-251).
+    /// </summary>
+    /// <param name="attribute">The name of the attribute of the current element.</param>
+    /// <param name="value">The value in 1/100 point, or 0 when the method returns <see langword="false"/>.</param>
+    /// <param name="required"><see langword="true"/> to report PS0410 when the attribute is missing or empty.</param>
+    /// <returns><see langword="true"/> when the attribute holds a value.</returns>
+    public bool TryReadTextPoint(string attribute, out int value, bool required = false)
+    {
+        return TryParseTextPoint(Attribute(attribute), attribute, out value, required, isAttribute: true);
+    }
+
+    /// <summary>
+    /// Decodes the text of a <c>ST_TextPoint</c>, −400,000 to 400,000 in 1/100 point: an integer or a universal measure, which is converted from EMU (127 EMU make 1/100
+    /// point) and rounded to the nearest unit with ties away from zero. A value outside the range is clamped and reported with PS0411 (FR-PPTX-027).
+    /// </summary>
+    /// <param name="text">The text, or <see langword="null"/> when the value is missing.</param>
+    /// <param name="name">The name of the attribute or element, for the diagnostic.</param>
+    /// <param name="value">The value in 1/100 point, or 0 when the method returns <see langword="false"/>.</param>
+    /// <param name="required"><see langword="true"/> to report PS0410 when the text is missing or empty.</param>
+    /// <param name="isAttribute"><see langword="true"/> when <paramref name="name"/> is an attribute of the current element.</param>
+    /// <returns><see langword="true"/> when the text is a value.</returns>
+    public bool TryParseTextPoint(string? text, string name, out int value, bool required = false, bool isAttribute = false)
+    {
+        value = 0;
+        string? locationAttribute = isAttribute ? name : null;
+        if (!EndsWithLetter(text))
+        {
+            ValueParseResult<long> integer = OoxmlValues.ParseInteger(text, TextPointMin, TextPointMax, ParseStrictness.Lenient);
+            value = (int)integer.Value;
+            return Complete(integer.Status, integer.DiagnosticCode, text, name, locationAttribute, "ST_TextPoint", required, integer.Value, null);
+        }
+
+        ValueParseResult<Length> measure = OoxmlValues.ParseUniversalMeasure(text, positiveOnly: false);
+        if (!measure.HasValue)
+        {
+            return Complete(measure.Status, measure.DiagnosticCode, text, name, locationAttribute, "ST_TextPoint", required, 0, null);
+        }
+
+        long units = ToHundredthsOfPoint(measure.Value.Emu);
+        ValueParseStatus status = measure.Status;
+        string? code = measure.DiagnosticCode;
+        if (units < TextPointMin || units > TextPointMax)
+        {
+            units = units < TextPointMin ? TextPointMin : TextPointMax;
+            status = ValueParseStatus.Clamped;
+        }
+
+        value = (int)units;
+        return Complete(status, code, text, name, locationAttribute, "ST_TextPoint", required, units, null);
+    }
+
     // ---- strings and identifiers -------------------------------------------------------------------------------------------------------
 
     /// <summary>Reads an <c>ST_Xstring</c> attribute, resolving its <c>_xHHHH_</c> escapes (FR-CORE-285). An empty attribute is a value.</summary>
@@ -545,6 +654,31 @@ internal sealed class PptxValueReader
         return string.Concat(first, ",", second);
     }
 
+    // True when the text, without trailing XML whitespace, ends with an ASCII letter: the shape of a universal measure ("2pt"), never of an integer.
+    private static bool EndsWithLetter(string? text)
+    {
+        if (text is null)
+        {
+            return false;
+        }
+
+        ReadOnlySpan<char> trimmed = text.AsSpan().TrimEnd(" \t\r\n");
+        return trimmed.Length > 0 && char.IsAsciiLetter(trimmed[^1]);
+    }
+
+    // 1 point is 12,700 EMU, so 1/100 point is 127 EMU. The rounding is to the nearest unit, ties away from zero (FR-CORE-251).
+    private static long ToHundredthsOfPoint(long emu)
+    {
+        long magnitude = emu < 0 ? -emu : emu;
+        long units = magnitude / EmuPerHundredthOfPoint;
+        if ((magnitude % EmuPerHundredthOfPoint) * 2 >= EmuPerHundredthOfPoint)
+        {
+            units++;
+        }
+
+        return emu < 0 ? -units : units;
+    }
+
     private static string CoordinateTypeName(CoordinateType type)
     {
         return type switch
@@ -637,5 +771,24 @@ internal sealed class PptxValueReader
     private void Report(DiagnosticDescriptor descriptor, string name, string? locationAttribute, ReadOnlySpan<KeyValuePair<string, string>> arguments)
     {
         _context.Scope.Diagnostics.Report(descriptor, _reader.CurrentLocation(locationAttribute), arguments, name);
+    }
+
+    /// <summary>
+    /// A percentage type of the 2016 schemas that is a union of an integer range and a percent string and has a range of its own, as the text types do. The bounds
+    /// are in units of 1/100,000 (<c>25000</c> and <c>25%</c> are both 25,000).
+    /// </summary>
+    /// <param name="TypeName">The name of the simple type, for the diagnostic.</param>
+    /// <param name="Min">The smallest value of the type.</param>
+    /// <param name="Max">The largest value of the type.</param>
+    internal readonly record struct PercentageRange(string TypeName, int Min, int Max)
+    {
+        /// <summary>Gets <c>ST_TextSpacingPercentOrPercentString</c>: 0 to 13,200,000 (<c>a:spcPct@val</c>, <c>a:normAutofit@lnSpcReduction</c>).</summary>
+        public static PercentageRange TextSpacing => new("ST_TextSpacingPercentOrPercentString", 0, 13_200_000);
+
+        /// <summary>Gets <c>ST_TextFontScalePercentOrPercentString</c>: 1,000 to 100,000 (<c>a:normAutofit@fontScale</c>).</summary>
+        public static PercentageRange TextFontScale => new("ST_TextFontScalePercentOrPercentString", 1_000, 100_000);
+
+        /// <summary>Gets <c>ST_TextBulletSizePercent</c>: 25,000 to 400,000 (<c>a:buSzPct@val</c>).</summary>
+        public static PercentageRange TextBulletSize => new("ST_TextBulletSizePercent", 25_000, 400_000);
     }
 }
