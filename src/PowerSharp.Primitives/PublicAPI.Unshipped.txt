@@ -2925,3 +2925,6 @@ PowerSharp.Primitives.Blobs.SecureTempFile.IsDisposed.get -> bool
 PowerSharp.Primitives.Blobs.SecureTempFile.Path.get -> string!
 PowerSharp.Primitives.Blobs.SecureTempFile.Stream.get -> System.IO.FileStream!
 static PowerSharp.Primitives.Blobs.SecureTempFile.Create(PowerSharp.Primitives.Blobs.BlobStore! store, long expectedBytes = 0) -> PowerSharp.Primitives.Blobs.SecureTempFile!
+PowerSharp.Primitives.Resources.LinkedResourceSavePolicy
+PowerSharp.Primitives.Resources.LinkedResourceSavePolicy.EmbedResolved = 1 -> PowerSharp.Primitives.Resources.LinkedResourceSavePolicy
+PowerSharp.Primitives.Resources.LinkedResourceSavePolicy.KeepLinks = 0 -> PowerSharp.Primitives.Resources.LinkedResourceSavePolicy

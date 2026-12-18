@@ -4,6 +4,7 @@ using System;
 using PowerSharp.Formats;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Resources;
 using PowerSharp.Vba;
 
 namespace PowerSharp;
@@ -72,10 +73,19 @@ public sealed record SaveOptions : OptionsBase
     /// </summary>
     public LayoutServices Layout { get; init; } = LayoutServices.None;
 
+    /// <summary>
+    /// Gets what saving does with linked pictures and linked media (spec 05 section 3.5, FR-DIA-243). The default is
+    /// <see cref="LinkedResourceSavePolicy.KeepLinks"/>: links are written as they are and nothing is resolved, so saving never
+    /// reaches a file or the network on its own. <see cref="LinkedResourceSavePolicy.EmbedResolved"/> embeds the links that the
+    /// resolver of the presentation can resolve as package parts and reports each conversion and each link that stays.
+    /// </summary>
+    public LinkedResourceSavePolicy LinkedResources { get; init; } = LinkedResourceSavePolicy.KeepLinks;
+
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
     /// <see cref="TimeProvider"/> or <see cref="Diagnostics"/> is <see langword="null"/>, <see cref="Statistics"/> is not a
-    /// member of <see cref="StatisticsPolicy"/>, or a composed options value is invalid; for <see cref="Diagnostics"/> the
+    /// member of <see cref="StatisticsPolicy"/>, <see cref="LinkedResources"/> is not a member of
+    /// <see cref="LinkedResourceSavePolicy"/>, or a composed options value is invalid; for <see cref="Diagnostics"/> the
     /// <see cref="ArgumentException.ParamName"/> is <c>Diagnostics</c>.
     /// </exception>
     public override void Validate()
@@ -84,6 +94,11 @@ public sealed record SaveOptions : OptionsBase
         if (!Enum.IsDefined(Statistics))
         {
             ThrowInvalid(nameof(Statistics), "Statistics is not a member of StatisticsPolicy.");
+        }
+
+        if (!Enum.IsDefined(LinkedResources))
+        {
+            ThrowInvalid(nameof(LinkedResources), "LinkedResources is not a member of LinkedResourceSavePolicy.");
         }
 
         RequireNotNull(Diagnostics, nameof(Diagnostics));

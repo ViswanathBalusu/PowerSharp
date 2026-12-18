@@ -6786,3 +6786,5 @@ static PowerSharp.AgentInterface.Operations.CommonChecks.TryResolveTarget<TNode>
 static PowerSharp.AgentInterface.Operations.CommonChecks.TryResolveTarget<TNode>(this PowerSharp.AgentInterface.Operations.ValidationContext! context, string? target, string! relativePointer, out TNode? node) -> bool
 static PowerSharp.AgentInterface.Operations.CommonChecks.TryResolveTarget<TNode>(this PowerSharp.AgentInterface.Operations.ValidationContext! context, string? target, string! relativePointer, out TNode? node, string? hint) -> bool
 static PowerSharp.AgentInterface.Operations.CommonChecks.TryResolveText(this PowerSharp.AgentInterface.Operations.ValidationContext! context, string? target, string! relativePointer, out PowerSharp.AgentInterface.TextRefTarget? text) -> bool
+PowerSharp.SaveOptions.LinkedResources.get -> PowerSharp.Primitives.Resources.LinkedResourceSavePolicy
+PowerSharp.SaveOptions.LinkedResources.init -> void
