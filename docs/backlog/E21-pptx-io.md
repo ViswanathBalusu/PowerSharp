@@ -416,7 +416,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.05.01 — Variant detection and source format
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T21.01.01, S06.06
 - Spec: FR-PPTX-001, FR-PPTX-004

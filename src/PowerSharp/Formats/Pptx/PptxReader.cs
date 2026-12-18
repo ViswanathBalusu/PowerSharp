@@ -233,6 +233,51 @@ internal static class PptxReader
     }
 
     /// <summary>
+    /// Chooses the format that the loaded presentation reports as <c>Presentation.SourceFormat</c> (FR-PPTX-001, FR-PPTX-004): the content decides, the extension that
+    /// the caller resolved does not. A flat OPC document is <see cref="DocumentFormat.PptxFlatXml"/>; a ZIP package is the variant of its main content type; a ZIP
+    /// package whose main content type names no variant (missing or generic, repaired later by dispatch, PS2101 and PS2102) keeps the variant that was asked for, or
+    /// <see cref="DocumentFormat.Pptx"/> when none was. When the format that was asked for is a PPTX-family format and another one is chosen, PS2118 is reported (info).
+    /// </summary>
+    /// <param name="container">The container that the package was read from.</param>
+    /// <param name="variant">The variant that <see cref="CheckMainContentType"/> returned, or <see langword="null"/> when the content type names none.</param>
+    /// <param name="mainPartName">The name of the main part, which is the part of the PS2118 report.</param>
+    /// <param name="requested">The format that the caller resolved from the file extension or from <c>LoadOptions.Format</c>; <see cref="DocumentFormat.Unknown"/> for none.</param>
+    /// <param name="repairs">The repair log of the load.</param>
+    /// <returns>The source format: one of the six variants or <see cref="DocumentFormat.PptxFlatXml"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="mainPartName"/> or <paramref name="repairs"/> is <see langword="null"/>.</exception>
+    internal static DocumentFormat ResolveSourceFormat(
+        PackageFormat container,
+        PptxVariant? variant,
+        string mainPartName,
+        DocumentFormat requested,
+        RepairLog repairs)
+    {
+        ArgumentNullException.ThrowIfNull(mainPartName);
+        ArgumentNullException.ThrowIfNull(repairs);
+
+        DocumentFormat source;
+        if (container == PackageFormat.FlatOpc)
+        {
+            source = DocumentFormat.PptxFlatXml;
+        }
+        else if (variant is not null)
+        {
+            source = variant.Format;
+        }
+        else
+        {
+            source = PptxVariants.TryGetByFormat(requested, out _) ? requested : DocumentFormat.Pptx;
+        }
+
+        if (source != requested && PptxVariants.IsPptxFamily(requested))
+        {
+            repairs.Report(DiagnosticDescriptors.VariantMismatch, mainPartName);
+        }
+
+        return source;
+    }
+
+    /// <summary>
     /// Opens the main part and moves to its root element, which must be <c>p:presentation</c> (Strict is already translated to Transitional by the reader stack).
     /// </summary>
     /// <param name="context">The read context of the load.</param>
