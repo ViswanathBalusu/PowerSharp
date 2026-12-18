@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -58,20 +57,27 @@ internal enum MathReadOutcome
 /// in document order (SR-MTH-003).
 /// </para>
 /// <para>
-/// <b>Nodes.</b> <see cref="ReadNode"/> reads one child of a zone or argument. Until the structure and run readers of T19.02.02 to T19.02.04 take over, the runs and
-/// structures of section 22.1.2 are kept as <see cref="PreservedMathNode"/> at their position, as unknown elements are (FR-MTH-012); an unknown element is also
-/// reported with PS1901.
+/// <b>Nodes.</b> <see cref="ReadNode"/> reads one child of a zone or argument: <c>m:r</c> with <see cref="MathRunReader"/> (SR-MTH-050 to SR-MTH-054), the structures
+/// of section 22.1.2 with <see cref="StructureReadersA"/> (SR-MTH-020 to SR-MTH-028) and <see cref="StructureReadersB"/> (SR-MTH-029 to SR-MTH-036). Any other element
+/// is kept as a <see cref="PreservedMathNode"/> at its position (FR-MTH-012) and reported with PS1901.
 /// </para>
 /// <para>
 /// <b>Arguments.</b> <see cref="ReadArgument"/> reads <c>m:e</c>, <c>m:num</c>, <c>m:den</c>, <c>m:fName</c>, <c>m:lim</c>, <c>m:sub</c>, <c>m:sup</c> and <c>m:deg</c>
 /// (<c>CT_OMathArg</c>, SR-MTH-037): <c>m:argPr/m:argSz@m:val</c> into <see cref="MathArgument.ArgumentSize"/>, clamped into -2 to 2 with PS1907; the nodes in document
-/// order; and <c>m:ctrlPr/a:rPr</c> into <see cref="MathArgument.ControlProperties"/> through the run property reader of chapter 11. A second <c>m:argPr</c>,
-/// <c>m:argSz</c>, <c>m:ctrlPr</c> or <c>a:rPr</c> is dropped with PS1907. The other content of the property elements (the <c>w:rPr</c>, <c>w:ins</c> and <c>w:del</c> of
-/// pasted Word math, unknown elements and attributes) is left to T19.02.04 and T19.02.05; it is in the element that the item keeps for the writer.
+/// order; and <c>m:ctrlPr</c> into <see cref="MathArgument.ControlProperties"/> (<see cref="ReadControlProperties"/>). A second <c>m:argPr</c>, <c>m:argSz</c> or
+/// <c>m:ctrlPr</c> is dropped with PS1907. Unknown elements and attributes of the property elements are left to T19.02.05; they are in the element that the item keeps
+/// for the writer.
 /// </para>
 /// <para>
-/// <b>Limits.</b> A preserved node and a structure count one level of nesting each; the reader stops at <c>Math.MaxNestingDepth</c> levels and at
-/// <c>Math.MaxNodesPerItem</c> nodes, so the model never refuses what it reads and the recursion of the structure readers is bounded by the nesting limit.
+/// <b>Control properties.</b> <see cref="ReadControlProperties"/> reads the <c>a:rPr</c> of <c>m:ctrlPr</c> through the run property reader of chapter 11; a second one
+/// is dropped with PS1907. The WordprocessingML <c>w:rPr</c>, <c>w:ins</c> and <c>w:del</c> of pasted Word math (<c>EG_RPrMath</c>) are kept verbatim, in document order,
+/// on the same <see cref="RunProperties"/> at <see cref="PreservedAnchor.PartLevel"/>: outside the <c>a:rPr</c> element that the properties stand for, inside
+/// <c>m:ctrlPr</c> (SR-MTH-054). WordprocessingML is understood by the reader of the element for this reason, so the markup-compatibility reader does not report it.
+/// </para>
+/// <para>
+/// <b>Limits.</b> A preserved node and a structure count one level of nesting each, and a run none, as in the model (FR-MTH-008); the reader stops at
+/// <c>Math.MaxNestingDepth</c> levels, at <c>Math.MaxNodesPerItem</c> nodes and at a matrix grid beyond <c>Math.MaxMatrixCells</c>, so the model never refuses what it
+/// reads and the recursion of the structure readers is bounded by the nesting limit.
 /// </para>
 /// </remarks>
 internal static class MathReader
@@ -90,13 +96,8 @@ internal static class MathReader
     private const string ArgumentPropertiesName = "argPr";
     private const string ArgumentSizeName = "argSz";
     private const string ControlPropertiesName = "ctrlPr";
+    private const string RunName = "r";
     private const string ValueName = "val";
-
-    // The runs and structures of ECMA-376-1 section 22.1.2 that are nodes of a zone or argument (EG_OMathMathElements).
-    private static readonly FrozenSet<string> s_nodeElements = new[]
-    {
-        "acc", "bar", "borderBox", "box", "d", "eqArr", "f", "func", "groupChr", "limLow", "limUpp", "m", "nary", "phant", "r", "rad", "sPre", "sSub", "sSubSup", "sSup",
-    }.ToFrozenSet(StringComparer.Ordinal);
 
     private static readonly MceOptions s_defaultOptions = WithMathNamespaces(PptxUnderstoodNamespaces.MceOptions);
 
@@ -266,7 +267,8 @@ internal static class MathReader
 
     /// <summary>
     /// Reads the <c>m:ctrlPr</c> element that the reader is on (<c>CT_CtrlPr</c>): its <c>a:rPr</c> into <paramref name="target"/> with the run property reader of chapter 11
-    /// (SR-MTH-037, SR-MTH-054). A second <c>a:rPr</c> is dropped with PS1907; the WordprocessingML choices are left to T19.02.04.
+    /// (SR-MTH-037, SR-MTH-054), and its WordprocessingML <c>w:rPr</c>, <c>w:ins</c> and <c>w:del</c> verbatim onto <paramref name="target"/> at
+    /// <see cref="PreservedAnchor.PartLevel"/>, in document order. A second <c>a:rPr</c> is dropped with PS1907.
     /// </summary>
     /// <param name="state">The state of the read.</param>
     /// <param name="target">The control properties of an argument or structure.</param>
@@ -278,9 +280,17 @@ internal static class MathReader
         bool hasRunProperties = false;
         ReadChildren(state, current =>
         {
-            if (TextReadSupport.IsDrawingMl(current.Reader, "rPr") && current.Claim(ref hasRunProperties))
+            PptxPartReader reader = current.Reader;
+            if (TextReadSupport.IsDrawingMl(reader, "rPr"))
             {
-                _ = RunPropertiesReader.Read(current.Context, current.Reader, target, current.Host);
+                if (current.Claim(ref hasRunProperties))
+                {
+                    _ = RunPropertiesReader.Read(current.Context, reader, target, current.Host);
+                }
+            }
+            else if (MathRunReader.IsWordprocessingMl(reader.NamespaceURI) && reader.LocalName is "rPr" or "ins" or "del")
+            {
+                target.Preserved.Add(current.ReadPayload().WithAnchor(PreservedAnchor.PartLevel));
             }
         });
     }
@@ -302,8 +312,15 @@ internal static class MathReader
         }
 
         PptxPartReader reader = state.Reader;
+        bool isMath = IsMathNamespace(reader.NamespaceURI);
 
-        // A preserved node counts one level of nesting (FR-MTH-008), as a structure does.
+        // A run adds no level of nesting, as in the model (FR-MTH-008).
+        if (isMath && string.Equals(reader.LocalName, RunName, StringComparison.Ordinal))
+        {
+            return MathRunReader.Read(state);
+        }
+
+        // A structure and a preserved node count one level each.
         if (!state.TryEnterStructure())
         {
             return null;
@@ -311,12 +328,13 @@ internal static class MathReader
 
         try
         {
-            // T19.02.02 to T19.02.04 read these; until then they are kept at their position like unknown content, without a report.
-            if (!(IsMathNamespace(reader.NamespaceURI) && s_nodeElements.Contains(reader.LocalName)))
+            if (isMath && (StructureReadersA.TryRead(state, out MathNode? structure) || StructureReadersB.TryRead(state, out structure)))
             {
-                state.ReportUnknown();
+                // A structure whose read reached a limit is incomplete; the item is preserved whole (PS1904).
+                return state.Exceeded ? null : structure;
             }
 
+            state.ReportUnknown();
             return new PreservedMathNode(state.ReadPayload());
         }
         finally
@@ -378,17 +396,31 @@ internal static class MathReader
             && string.Equals(reader.LocalName, localName, StringComparison.Ordinal);
     }
 
-    /// <summary>Gets markup-compatibility options that understand the namespaces of <paramref name="options"/>, the math namespaces and <c>a14</c>.</summary>
+    /// <summary>
+    /// Gets markup-compatibility options that understand the namespaces of <paramref name="options"/>, the math namespaces, <c>a14</c> and WordprocessingML, whose run
+    /// and control properties pasted Word math holds (SR-MTH-053, SR-MTH-054).
+    /// </summary>
     /// <param name="options">The options of the load.</param>
     /// <returns>The options for a reader of math.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
     internal static MceOptions WithMathNamespaces(MceOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        return options with { Understood = options.Understood.With(MathNamespace, StrictMathNamespace, MathItem.ElementNamespace) };
+        return options with
+        {
+            Understood = options.Understood.With(
+                MathNamespace,
+                StrictMathNamespace,
+                MathItem.ElementNamespace,
+                MathRunReader.WordprocessingMlNamespace,
+                MathRunReader.StrictWordprocessingMlNamespace),
+        };
     }
 
-    private static bool IsMathNamespace(string namespaceUri)
+    /// <summary>Tells whether a namespace is the math namespace, Transitional or Strict.</summary>
+    /// <param name="namespaceUri">The namespace.</param>
+    /// <returns><see langword="true"/> for the <c>m</c> namespace.</returns>
+    internal static bool IsMathNamespace(string namespaceUri)
     {
         return string.Equals(namespaceUri, MathNamespace, StringComparison.Ordinal) || string.Equals(namespaceUri, StrictMathNamespace, StringComparison.Ordinal);
     }
@@ -675,6 +707,12 @@ internal sealed class MathReadState
 
         Depth++;
         return true;
+    }
+
+    /// <summary>Records that a limit other than the nesting depth and the node count was reached, such as <c>Math.MaxMatrixCells</c>; the readers then skip what is left.</summary>
+    public void MarkExceeded()
+    {
+        Exceeded = true;
     }
 
     /// <summary>Leaves the level that <see cref="TryEnterStructure"/> entered.</summary>

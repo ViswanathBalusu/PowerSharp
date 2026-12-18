@@ -119,7 +119,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.02.02 — Structures: accent to group character
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T19.02.01
 - Spec: SR-MTH-020..028

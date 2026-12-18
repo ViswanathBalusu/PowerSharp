@@ -104,15 +104,15 @@ public sealed class MathContainerReadTests
     {
         MathItem item = ReadMath(
             "<m:oMathPara><m:oMathParaPr><m:jc m:val=\"left\"/></m:oMathParaPr>"
-            + "<m:oMath><m:r><m:t>a</m:t></m:r></m:oMath><m:oMath><m:r><m:t>b</m:t></m:r><m:f/></m:oMath></m:oMathPara>");
+            + "<m:oMath><m:r><m:t>a</m:t></m:r></m:oMath><m:oMath><m:r><m:t>b</m:t></m:r><m:f><m:num/><m:den/></m:f></m:oMath></m:oMathPara>");
 
         Assert.IsTrue(item.IsDisplay);
         var paragraph = (MathParagraph)item.Content;
         Assert.AreEqual(MathJustification.Left, paragraph.Justification);
         Assert.HasCount(2, paragraph.Zones);
-        Assert.AreEqual("r", Names(paragraph.Zones[0].Nodes));
-        Assert.AreEqual("r|f", Names(paragraph.Zones[1].Nodes));
-        StringAssert.Contains(((PreservedMathNode)paragraph.Zones[0].Nodes[0]).Payload.Text, "<m:t>a</m:t>");
+        Assert.AreEqual("MathRun", Names(paragraph.Zones[0].Nodes));
+        Assert.AreEqual("MathRun|MathFraction", Names(paragraph.Zones[1].Nodes));
+        Assert.AreEqual("a", ((MathRun)paragraph.Zones[0].Nodes[0]).Text);
 
         // The element as read stays on the item for the writer.
         Assert.IsNotNull(item.Xml);
@@ -122,11 +122,11 @@ public sealed class MathContainerReadTests
     [TestMethod]
     public void InlineMath_ReadsIntoAMathItemWithAZone_NodesInDocumentOrder()
     {
-        MathItem item = ReadMath("<m:oMath><m:sSup/><m:r><m:t>+</m:t></m:r><m:nary/><m:d/></m:oMath>");
+        MathItem item = ReadMath("<m:oMath><m:sSup><m:e/><m:sup/></m:sSup><m:r><m:t>+</m:t></m:r><m:nary><m:sub/><m:sup/><m:e/></m:nary><m:d><m:e/></m:d></m:oMath>");
 
         Assert.IsFalse(item.IsDisplay);
         var zone = (MathZone)item.Content;
-        Assert.AreEqual("sSup|r|nary|d", Names(zone.Nodes));
+        Assert.AreEqual("MathSuperscript|MathRun|MathNary|MathDelimiter", Names(zone.Nodes));
         Assert.AreSame(zone, zone.Nodes[0].Parent);
         Assert.AreSame(item, zone.Parent);
     }
@@ -136,7 +136,7 @@ public sealed class MathContainerReadTests
     {
         MathItem item = ReadMath("\n  <m:oMath>\n    <m:r><m:t>x</m:t></m:r>\n  </m:oMath>\n");
 
-        Assert.AreEqual("r", Names(((MathZone)item.Content).Nodes));
+        Assert.AreEqual("MathRun", Names(((MathZone)item.Content).Nodes));
     }
 
     [TestMethod]
@@ -187,7 +187,7 @@ public sealed class MathContainerReadTests
         InlineItem item = Read("<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>", out RecordingDiagnosticsSink sink, declarations: string.Empty, outside: outside);
 
         sink.AssertNone();
-        Assert.AreEqual("r", Names(((MathZone)((MathItem)item).Content).Nodes));
+        Assert.AreEqual("MathRun", Names(((MathZone)((MathItem)item).Content).Nodes));
     }
 
     [TestMethod]
@@ -213,7 +213,7 @@ public sealed class MathContainerReadTests
 
         // The ignorable element is left out of the processed view (it stays in the element that the item keeps), so it is neither a node nor reported.
         sink.AssertNone();
-        Assert.AreEqual("r", Names(((MathZone)((MathItem)item).Content).Nodes));
+        Assert.AreEqual("MathRun", Names(((MathZone)((MathItem)item).Content).Nodes));
     }
 
     [TestMethod]
@@ -230,7 +230,7 @@ public sealed class MathContainerReadTests
         sink.AssertNone();
         var paragraph = (MathParagraph)((MathItem)item).Content;
         Assert.AreEqual(MathJustification.Right, paragraph.Justification);
-        Assert.AreEqual("r", Names(paragraph.Zones[0].Nodes));
+        Assert.AreEqual("MathRun", Names(paragraph.Zones[0].Nodes));
     }
 
     [TestMethod]
@@ -388,20 +388,42 @@ public sealed class MathContainerReadTests
         // One PS1901 for each unknown element name; the markup-compatibility reader of the element reports the namespace that is neither understood nor ignorable.
         sink.AssertCodesInAnyOrder("PS0653", "PS1901", "PS1901");
         var zone = (MathZone)((MathItem)item).Content;
-        Assert.AreEqual("r|unknown|foo|r", Names(zone.Nodes));
+        Assert.AreEqual("MathRun|unknown|foo|MathRun", Names(zone.Nodes));
         var unknown = (PreservedMathNode)zone.Nodes[1];
         Assert.AreEqual(X, unknown.Payload.NamespaceUri);
         StringAssert.Contains(unknown.Payload.Text, "x:child");
     }
 
     [TestMethod]
-    public void EveryRunAndStructureOfSection22_1_2_IsKeptWithoutAReport()
+    public void EveryRunAndStructureOfSection22_1_2_IsReadIntoItsModelType()
     {
-        string[] names = ["acc", "bar", "borderBox", "box", "d", "eqArr", "f", "func", "groupChr", "limLow", "limUpp", "m", "nary", "phant", "r", "rad", "sPre", "sSub", "sSubSup", "sSup"];
+        (string Xml, string Type)[] nodes =
+        [
+            ("<m:acc><m:e/></m:acc>", "MathAccent"),
+            ("<m:bar><m:e/></m:bar>", "MathBar"),
+            ("<m:borderBox><m:e/></m:borderBox>", "MathBorderBox"),
+            ("<m:box><m:e/></m:box>", "MathBox"),
+            ("<m:d><m:e/></m:d>", "MathDelimiter"),
+            ("<m:eqArr><m:e/></m:eqArr>", "MathEquationArray"),
+            ("<m:f><m:num/><m:den/></m:f>", "MathFraction"),
+            ("<m:func><m:fName/><m:e/></m:func>", "MathFunction"),
+            ("<m:groupChr><m:e/></m:groupChr>", "MathGroupCharacter"),
+            ("<m:limLow><m:e/><m:lim/></m:limLow>", "MathLowerLimit"),
+            ("<m:limUpp><m:e/><m:lim/></m:limUpp>", "MathUpperLimit"),
+            ("<m:m><m:mr><m:e/></m:mr></m:m>", "MathMatrix"),
+            ("<m:nary><m:sub/><m:sup/><m:e/></m:nary>", "MathNary"),
+            ("<m:phant><m:e/></m:phant>", "MathPhantom"),
+            ("<m:r/>", "MathRun"),
+            ("<m:rad><m:deg/><m:e/></m:rad>", "MathRadical"),
+            ("<m:sPre><m:sub/><m:sup/><m:e/></m:sPre>", "MathPreSubSuperscript"),
+            ("<m:sSub><m:e/><m:sub/></m:sSub>", "MathSubscript"),
+            ("<m:sSubSup><m:e/><m:sub/><m:sup/></m:sSubSup>", "MathSubSuperscript"),
+            ("<m:sSup><m:e/><m:sup/></m:sSup>", "MathSuperscript"),
+        ];
 
-        MathItem item = ReadMath("<m:oMath>" + string.Concat(names.Select(static name => "<m:" + name + "/>")) + "</m:oMath>");
+        MathItem item = ReadMath("<m:oMath>" + string.Concat(nodes.Select(static node => node.Xml)) + "</m:oMath>");
 
-        Assert.AreEqual(string.Join("|", names), Names(((MathZone)item.Content).Nodes));
+        Assert.AreEqual(string.Join("|", nodes.Select(static node => node.Type)), Names(((MathZone)item.Content).Nodes));
     }
 
     // ---- arguments --------------------------------------------------------------------------------------------------------------------
@@ -418,13 +440,13 @@ public sealed class MathContainerReadTests
     public void Argument_ReadsSizeNodesAndControlProperties(string name)
     {
         MathArgument argument = ReadArgument(
-            "<m:" + name + "><m:argPr><m:argSz m:val=\"-1\"/></m:argPr><m:r><m:t>1</m:t></m:r><m:f/>"
+            "<m:" + name + "><m:argPr><m:argSz m:val=\"-1\"/></m:argPr><m:r><m:t>1</m:t></m:r><m:f><m:num/><m:den/></m:f>"
             + "<m:ctrlPr><a:rPr lang=\"en-US\" i=\"1\"><a:latin typeface=\"Cambria Math\"/></a:rPr></m:ctrlPr></m:" + name + ">",
             out RecordingDiagnosticsSink sink);
 
         sink.AssertNone();
         Assert.AreEqual(-1, argument.ArgumentSize);
-        Assert.AreEqual("r|f", Names(argument.Nodes));
+        Assert.AreEqual("MathRun|MathFraction", Names(argument.Nodes));
         RunProperties control = argument.ControlProperties;
         Assert.AreEqual("en-US", control.Language);
         Assert.IsTrue(control.Italic);
@@ -505,7 +527,7 @@ public sealed class MathContainerReadTests
         MathArgument argument = ReadArgument("<m:e><a:mark/><m:r/></m:e>", out RecordingDiagnosticsSink sink);
 
         sink.AssertCodes("PS1901");
-        Assert.AreEqual("mark|r", Names(argument.Nodes));
+        Assert.AreEqual("mark|MathRun", Names(argument.Nodes));
     }
 
     [TestMethod]
@@ -516,7 +538,7 @@ public sealed class MathContainerReadTests
         bool exceeded = false;
         int depth = 0;
         OnElement(
-            "<m:e><m:r/><m:r/></m:e>",
+            "<m:e><m:f/><m:f/></m:e>",
             state =>
             {
                 while (state.TryEnterStructure())
@@ -543,7 +565,7 @@ public sealed class MathContainerReadTests
     {
         MathArgument? argument = null;
         OnElement(
-            "<m:e><m:r/></m:e>",
+            "<m:e><m:f><m:num/><m:den/></m:f></m:e>",
             state =>
             {
                 for (int i = 0; i < 63; i++)
