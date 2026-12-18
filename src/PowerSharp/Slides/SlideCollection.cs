@@ -12,7 +12,8 @@ namespace PowerSharp;
 /// The collection is never <see langword="null"/>; a presentation without slides has an empty one. Adding, inserting,
 /// cloning, removing and moving slides are added by T07.09.01, T07.09.02 and the cloning tasks of E07; the format readers
 /// attach the slides they read through the collection, which keeps the presentation's ID index (<see cref="FindById"/>) and
-/// <see cref="Slide.Index"/> current.
+/// <see cref="Slide.Index"/> current. Every insertion, removal and move also keeps the sections of the presentation consistent with the
+/// slide order (spec 07 section 6.5, FR-DOM-141, FR-DOM-148).
 /// </para>
 /// </remarks>
 public sealed class SlideCollection : ModelCollection<Slide>, ISlidePositions
@@ -58,5 +59,36 @@ public sealed class SlideCollection : ModelCollection<Slide>, ISlidePositions
         _presentation.PageIndex.Remove(item);
         item.Positions = null;
         _presentation.OnSlideRemoved(item);
+    }
+
+    /// <inheritdoc/>
+    private protected override void OnInserted(int index, Slide item)
+    {
+        // The slide joins the section of the slide before it, or the first section (FR-DOM-148, spec 07 section 6.5). When a journal
+        // undoes a change, it writes the journaled run fields back itself.
+        if (!IsUndoing)
+        {
+            _presentation.SectionsOrNull?.Index.OnSlideInserted(index);
+        }
+    }
+
+    /// <inheritdoc/>
+    private protected override void OnRemoving(int index, Slide item)
+    {
+        // The slide leaves its section; an emptied section stays (spec 07 section 6.6).
+        if (!IsUndoing)
+        {
+            _presentation.SectionsOrNull?.Index.OnSlideRemoving(index);
+        }
+    }
+
+    /// <inheritdoc/>
+    private protected override void OnMoved(int fromIndex, int toIndex, Slide item)
+    {
+        // The slide leaves its section and joins the section of its new predecessor (spec 07 section 6.5, FR-DOM-025).
+        if (!IsUndoing)
+        {
+            _presentation.SectionsOrNull?.Index.OnSlideMoved(fromIndex, toIndex);
+        }
     }
 }

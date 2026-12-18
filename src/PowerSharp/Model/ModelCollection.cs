@@ -32,6 +32,9 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>, IJournaledCollectio
     // A ModelNode or a Presentation; items are attached to it.
     private readonly object _owner;
 
+    // How many undo calls of a journal are running on this collection; see IsUndoing.
+    private int _undoDepth;
+
     /// <summary>Initializes an empty collection owned by <paramref name="owner"/>.</summary>
     /// <param name="owner">The node that holds the collection; it becomes the parent of every item.</param>
     /// <exception cref="ArgumentNullException"><paramref name="owner"/> is <see langword="null"/>.</exception>
@@ -138,6 +141,7 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>, IJournaledCollectio
         AttachItem(item);
         _items.Add(item);
         OnAttached(item);
+        OnInserted(_items.Count - 1, item);
     }
     /// <summary>Attaches a detached item to the owner and inserts it at <paramref name="index"/>.</summary>
     /// <param name="index">The position, from 0 to <see cref="Count"/> inclusive.</param>
@@ -160,6 +164,7 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>, IJournaledCollectio
         AttachItem(item);
         _items.Insert(index, item);
         OnAttached(item);
+        OnInserted(index, item);
         preserved?.OnChildInserted(childBase + index);
         Journal(journaled, versioned, CollectionEditKind.Insert, index, -1, 1, item, null, preserved, anchors);
         stamp?.Record(ChangeKind.Insert, _owner, item, index);
@@ -203,6 +208,7 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>, IJournaledCollectio
             AttachItem(item);
             _items.Insert(index + i, item);
             OnAttached(item);
+            OnInserted(index + i, item);
             preserved?.OnChildInserted(childBase + index + i);
         }
 
@@ -240,6 +246,7 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>, IJournaledCollectio
         PreservedContent? preserved = PreservedOfOwner(out int childBase);
         PreservedPayload[]? anchors = journaled is null ? null : preserved?.SnapshotPayloads();
         T item = _items[index];
+        OnRemoving(index, item);
         _items.RemoveAt(index);
         item.Detach(journaled);
         OnDetached(item);
@@ -295,6 +302,11 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>, IJournaledCollectio
         PreservedContent? preserved = PreservedOfOwner(out int childBase);
         PreservedPayload[]? anchors = journaled is null ? null : preserved?.SnapshotPayloads();
         T[] items = [.. _items];
+        for (int i = items.Length - 1; i >= 0; i--)
+        {
+            OnRemoving(i, items[i]);
+        }
+
         for (int i = 0; i < items.Length; i++)
         {
             items[i].Detach(journaled);
@@ -340,6 +352,7 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>, IJournaledCollectio
         T item = _items[fromIndex];
         _items.RemoveAt(fromIndex);
         _items.Insert(toIndex, item);
+        OnMoved(fromIndex, toIndex, item);
         preserved?.OnChildMoved(childBase + fromIndex, childBase + toIndex);
         Journal(journaled, versioned, CollectionEditKind.Move, toIndex, fromIndex, 1, item, null, preserved, anchors);
         stamp?.Record(ChangeKind.Move, _owner, item, toIndex, fromIndex);
@@ -348,6 +361,19 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>, IJournaledCollectio
 
     /// <inheritdoc/>
     void IJournaledCollection.Undo(in CollectionEdit edit)
+    {
+        _undoDepth++;
+        try
+        {
+            UndoCore(in edit);
+        }
+        finally
+        {
+            _undoDepth--;
+        }
+    }
+
+    private void UndoCore(in CollectionEdit edit)
     {
         switch (edit.Kind)
         {
@@ -458,6 +484,44 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>, IJournaledCollectio
     /// </summary>
     /// <param name="item">The item, now detached.</param>
     private protected virtual void OnDetached(T item)
+    {
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether a journal is undoing a change of this collection. The hooks that keep derived state in step
+    /// with the items (<see cref="OnInserted"/>, <see cref="OnRemoving"/>, <see cref="OnMoved"/>) must do nothing then: the fields
+    /// they changed were journaled on their own and the journal writes them back.
+    /// </summary>
+    private protected bool IsUndoing => _undoDepth > 0;
+
+    /// <summary>
+    /// Called after <paramref name="item"/> was inserted at <paramref name="index"/> (an attach, an inserted range, a read), once per
+    /// item, after <see cref="OnAttached"/> and before the change is recorded. It must not throw. The default does nothing.
+    /// </summary>
+    /// <param name="index">The position of the item after the insertion.</param>
+    /// <param name="item">The item, now attached.</param>
+    private protected virtual void OnInserted(int index, T item)
+    {
+    }
+
+    /// <summary>
+    /// Called just before the item at <paramref name="index"/> leaves the collection (a detach, or a clear, which calls it for the
+    /// last item first), while it is still in place. It must not throw. The default does nothing.
+    /// </summary>
+    /// <param name="index">The position of the item.</param>
+    /// <param name="item">The item, still attached.</param>
+    private protected virtual void OnRemoving(int index, T item)
+    {
+    }
+
+    /// <summary>
+    /// Called after <paramref name="item"/> moved from <paramref name="fromIndex"/> to <paramref name="toIndex"/>, before the change is
+    /// recorded. It must not throw. The default does nothing.
+    /// </summary>
+    /// <param name="fromIndex">The position before the move.</param>
+    /// <param name="toIndex">The position after the move.</param>
+    /// <param name="item">The item that moved.</param>
+    private protected virtual void OnMoved(int fromIndex, int toIndex, T item)
     {
     }
 

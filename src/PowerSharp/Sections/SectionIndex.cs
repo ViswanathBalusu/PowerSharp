@@ -19,8 +19,16 @@ namespace PowerSharp;
 /// <para>
 /// A slide operation changes a count with <see cref="AdjustCount"/>, which shifts the starts of the later sections: O(number of
 /// sections) per operation, as spec 07 section 6.5 states. Without sections the index is empty and every slide has no section; the
-/// presentation then keeps no sections at all (INV-DOM-5 holds when sections are absent). The maintenance of the runs when slides
-/// are inserted, moved and removed is T07.03.03; the section operations are T07.03.02.
+/// presentation then keeps no sections at all (INV-DOM-5 holds when sections are absent).
+/// </para>
+/// <para>
+/// The slide collection reports every insertion, removal and move of a slide to <see cref="OnSlideInserted"/>,
+/// <see cref="OnSlideRemoving"/> and <see cref="OnSlideMoved"/>, which keep the runs consistent with the slide order (spec 07
+/// section 6.5, FR-DOM-141, FR-DOM-148): a new slide joins the section of its predecessor, or the first section at position 0; a
+/// removed slide leaves its section, which stays even when it becomes empty; a moved slide leaves its section and joins the section of
+/// its new predecessor. Each costs O(log n + number of sections) and changes only the run fields, which the journal of a transaction
+/// writes back on rollback. An operation that rearranges slides and sections together (<c>SectionCollection.Move</c>,
+/// <c>MoveSlides</c>) sets the final runs itself and holds a <see cref="Suspension"/> while it moves the slides.
 /// </para>
 /// <para>Like the model it indexes, the index is not thread-safe for mutation (spec 01 section 8).</para>
 /// </remarks>
@@ -28,6 +36,9 @@ internal sealed class SectionIndex
 {
     private readonly SectionCollection _sections;
     private readonly Presentation _presentation;
+
+    // How many suspensions are open; while it is above 0 the slide hooks leave the runs alone.
+    private int _suspended;
 
     /// <summary>Initializes the index of <paramref name="sections"/>.</summary>
     /// <param name="sections">The section collection whose runs the index maintains.</param>
@@ -115,6 +126,124 @@ internal sealed class SectionIndex
     }
 
     /// <summary>
+    /// Stops <see cref="OnSlideInserted"/>, <see cref="OnSlideRemoving"/> and <see cref="OnSlideMoved"/> from changing the runs until
+    /// the returned value is disposed. An operation that rearranges slides and sections together uses it so that it can set the final
+    /// runs once, instead of having each slide step re-derive them.
+    /// </summary>
+    /// <returns>The suspension; dispose it when the slides have been moved.</returns>
+    internal Suspension Suspend()
+    {
+        return new Suspension(this);
+    }
+
+    /// <summary>
+    /// A slide was inserted at <paramref name="position"/> (spec 07 section 6.5, FR-DOM-148): it joins the section of the slide at
+    /// <paramref name="position"/> - 1, or the first section when the position is 0. Does nothing without sections.
+    /// </summary>
+    /// <param name="position">The position of the new slide in the slides, after the insertion.</param>
+    internal void OnSlideInserted(int position)
+    {
+        if (_suspended > 0 || _sections.Count == 0)
+        {
+            return;
+        }
+
+        AdjustCount(SectionForInsertion(position, _sections.Count - 1), 1);
+    }
+
+    /// <summary>
+    /// A slide at <paramref name="position"/> is about to be removed: it leaves its section, which stays even when it becomes empty
+    /// (spec 07 section 6.6). Does nothing without sections or when the position lies outside the runs.
+    /// </summary>
+    /// <param name="position">The position of the slide in the slides, before the removal.</param>
+    internal void OnSlideRemoving(int position)
+    {
+        if (_suspended > 0 || _sections.Count == 0)
+        {
+            return;
+        }
+
+        int section = FindSectionIndex(position);
+        if (section >= 0)
+        {
+            AdjustCount(section, -1);
+        }
+    }
+
+    /// <summary>
+    /// A slide moved from <paramref name="fromPosition"/> to <paramref name="toPosition"/> (spec 07 section 6.5): it leaves its
+    /// section and joins the section of its new predecessor, or the first section when it moved to 0. The runs describe the slide
+    /// order from before the move when this is called.
+    /// </summary>
+    /// <param name="fromPosition">The position before the move.</param>
+    /// <param name="toPosition">The position after the move.</param>
+    internal void OnSlideMoved(int fromPosition, int toPosition)
+    {
+        if (_suspended > 0 || _sections.Count == 0 || fromPosition == toPosition)
+        {
+            return;
+        }
+
+        int source = FindSectionIndex(fromPosition);
+        if (source < 0)
+        {
+            return;
+        }
+
+        // The predecessor is the slide at toPosition - 1 once the moved slide is out of the order; the runs still describe the order
+        // with it in, where that slide sits one place later when it was behind the moved one.
+        int predecessorBefore = toPosition - 1 >= fromPosition ? toPosition : toPosition - 1;
+        int target = toPosition == 0 ? 0 : SectionForInsertion(predecessorBefore + 1, _sections.Count - 1);
+        if (target == source)
+        {
+            return;
+        }
+
+        AdjustCount(source, -1);
+        AdjustCount(target, 1);
+    }
+
+    /// <summary>
+    /// Sets the number of slides of every section and recomputes the starts, in one step: the runs a rearrangement of slides and
+    /// sections ends with. The caller keeps the counts' sum equal to the number of slides.
+    /// </summary>
+    /// <param name="counts">One count per section, in section order.</param>
+    /// <exception cref="ArgumentException">There is not one count per section, or a count is negative. Nothing changes.</exception>
+    internal void SetCounts(ReadOnlySpan<int> counts)
+    {
+        if (counts.Length != _sections.Count)
+        {
+            throw new ArgumentException("There must be one count per section.", nameof(counts));
+        }
+
+        foreach (int count in counts)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(count, nameof(counts));
+        }
+
+        for (int i = 0; i < counts.Length; i++)
+        {
+            Section section = _sections[i];
+            section.SetRun(section.Start, counts[i]);
+        }
+
+        Recompute(0);
+    }
+
+    // The section that a slide inserted at position joins: the section of the slide before it, the first section at position 0, or
+    // allback when the slide before it lies outside the runs.
+    private int SectionForInsertion(int position, int fallback)
+    {
+        if (position <= 0)
+        {
+            return 0;
+        }
+
+        int section = FindSectionIndex(position - 1);
+        return section < 0 ? fallback : section;
+    }
+
+    /// <summary>
     /// Adds <paramref name="delta"/> to the number of slides in the run of the section at <paramref name="sectionIndex"/> and shifts
     /// the starts of the later sections by the same amount: O(number of sections). The change is reported to an open transaction.
     /// </summary>
@@ -148,6 +277,27 @@ internal sealed class SectionIndex
             Section section = _sections[i];
             int start = i == 0 ? 0 : _sections[i - 1].Start + _sections[i - 1].Count;
             section.SetRun(start, section.Count);
+        }
+    }
+
+    /// <summary>See <see cref="Suspend"/>.</summary>
+    internal readonly ref struct Suspension
+    {
+        private readonly SectionIndex? _index;
+
+        internal Suspension(SectionIndex index)
+        {
+            _index = index;
+            index._suspended++;
+        }
+
+        /// <summary>Ends the suspension.</summary>
+        public void Dispose()
+        {
+            if (_index is not null)
+            {
+                _index._suspended--;
+            }
         }
     }
 
