@@ -675,7 +675,7 @@ public sealed class SvgFilterTests
         SvgFilterGraph graph = CreateGraph("<filter id=\"f\"><feGaussianBlur stdDeviation=\"1\"/><feTurbulence baseFrequency=\"1\"/><feTile/></filter>", out _, out _);
         Assert.AreEqual("feTurbulence", graph.UnsupportedPrimitive);
         Assert.ThrowsExactly<InvalidOperationException>(() => graph.Evaluate(new FilterImage(2, 2), Frame(2, 2, 2, 2), s_none));
-        foreach (string name in new[] { "feConvolveMatrix", "feDiffuseLighting", "feDisplacementMap", "feImage", "feMorphology", "feSpecularLighting", "feTile" })
+        foreach (string name in new[] { "feConvolveMatrix", "feDiffuseLighting", "feDisplacementMap", "feSpecularLighting", "feTurbulence" })
         {
             Assert.AreEqual(name, CreateGraph($"<filter id=\"f\"><{name}/></filter>", out _, out _).UnsupportedPrimitive);
         }

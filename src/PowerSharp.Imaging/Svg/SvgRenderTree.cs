@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Threading;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Imaging.Diagnostics;
@@ -102,7 +103,7 @@ internal sealed record SvgRenderOptions
 /// belongs to one interpretation, renders once, and is not safe for concurrent use.
 /// </para>
 /// </remarks>
-internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
+internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer, ISvgElementRenderer
 {
     private static readonly DiagnosticLocation s_location = new(PartName: nameof(ImageFormat.Svg));
 
@@ -230,7 +231,7 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
     private SvgClipMask ClipMask => _clipMask ??= new SvgClipMask(_document, Cascade, _limits, _reporter, _languages, GetTextClipSource(), this);
 
     // The filters of this interpretation, created when the first element needs them.
-    private SvgFilters Filters => _filters ??= new SvgFilters(_document, Cascade, _limits, _options.Limits, _reporter, _languages, GetTextClipSource(), _options.Filters, _cancellation);
+    private SvgFilters Filters => _filters ??= new SvgFilters(_document, Cascade, _limits, _options.Limits, _reporter, _languages, GetTextClipSource(), _options.Filters, this, _cancellation);
 
     /// <inheritdoc/>
     void ISvgContentRenderer.RenderChildren(DisplayListBuilder target, SvgElement container, SvgStyle containerStyle, double viewportWidth, double viewportHeight, Matrix3x2 userToViewport, int depth)
@@ -246,6 +247,28 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
         try
         {
             PushChildren(container, containerStyle, viewportWidth, viewportHeight, userToViewport, depth);
+            Run(floor);
+        }
+        finally
+        {
+            _builder = saved;
+        }
+    }
+
+    /// <inheritdoc/>
+    void ISvgElementRenderer.RenderElement(DisplayListBuilder target, SvgElement element, SvgStyle parentStyle, double viewportWidth, double viewportHeight, Matrix3x2 userToViewport, int depth)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(element);
+        ArgumentNullException.ThrowIfNull(parentStyle);
+
+        // The element referenced by an feImage runs on this tree's own work stack, above the entries of the filtered element, into another builder.
+        DisplayListBuilder? saved = _builder;
+        int floor = _work.Count;
+        _builder = target;
+        try
+        {
+            _work.Add(WorkItem.ForEnter(element, parentStyle, null, viewportWidth, viewportHeight, userToViewport, depth, EnterMode.Normal));
             Run(floor);
         }
         finally
@@ -724,7 +747,8 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
     // Opens the filter scope of an element whose transform, clip, mask and opacity scopes are open (T14.19.03): the content of the element goes to
     // the builder of a filter session until the scope is closed, and closing it draws the filtered result. compositingApplied tells that a layer
     // already applies the opacity and blend mode of the element; filtered tells that a session was opened, which then applies them to its result
-    // through the layer that this method opens for a shape. False when the element is not rendered.
+    // through the layer that this method opens for a shape. A filter that maps to a display-list effect (T14.19.04) opens a clip to its region
+    // and a layer with the effect instead of a session; filtered is then true as well. False when the element is not rendered.
     private bool TryOpenFilter(in WorkItem item, SvgElement element, SvgStyle style, Matrix3x2 userToViewport, Path? geometry, SvgCompositing compositing, bool compositingApplied, ref int opened, out bool filtered)
     {
         filtered = false;
@@ -738,10 +762,39 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
             return false;
         }
 
-        SvgFilterStatus status = Filters.TryOpen(_builder!, element, style, item.ViewportWidth, item.ViewportHeight, userToViewport, geometry, out SvgFilterSession? session);
+        SvgFilterStatus status = Filters.TryOpen(
+            _builder!,
+            element,
+            style,
+            item.ViewportWidth,
+            item.ViewportHeight,
+            userToViewport,
+            geometry,
+            item.Depth,
+            out SvgFilterSession? session,
+            out SvgFilterEffect mapped);
         if (status == SvgFilterStatus.NotRendered)
         {
             return false;
+        }
+
+        if (status == SvgFilterStatus.Mapped)
+        {
+            // T14.19.04: the content is drawn in a layer whose effect reproduces the filter, clipped to the filter region; opacity and
+            // blend mode act on the result through the layer below them, as for a rasterized filter.
+            if (!compositingApplied && compositing.NeedsGroupLayer)
+            {
+                PushLayer(compositing.ToLayerParams(), ref opened);
+            }
+
+            PushClip(mapped.Region, style, ref opened);
+            if (mapped.Effect is { } effect)
+            {
+                PushLayer(new LayerParams(1f, effects: EffectStack.Create(effect)), ref opened);
+            }
+
+            filtered = true;
+            return true;
         }
 
         if (session is null)

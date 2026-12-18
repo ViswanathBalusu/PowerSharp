@@ -212,9 +212,31 @@ internal sealed class SvgTextLayoutResult
 /// <remarks>
 /// <para>
 /// <b>Characters.</b> The white space rules (<see cref="SvgWhitespace"/>) run over the character data of the element and its
-/// <c>tspan</c> and <c>a</c> children, in document order; what remains are the addressable characters, each a Unicode scalar value. A
-/// <c>tspan</c> with <c>display: none</c> is not part of the text. <c>textPath</c> and vertical writing modes belong to a later task
-/// (T14.19.05): a <c>textPath</c> contributes nothing and a vertical <c>writing-mode</c> is laid out horizontally; both report PS1410.
+/// <c>tspan</c>, <c>a</c> and <c>textPath</c> children, in document order; what remains are the addressable characters, each a Unicode
+/// scalar value. A <c>tspan</c> with <c>display: none</c> is not part of the text.
+/// </para>
+/// <para>
+/// <b>Text on a path</b> (T14.19.05, FR-IMG-517, SVG 2 section 11.8). A <c>textPath</c> child of the text is a chunk of its own, laid out
+/// along its path (<see cref="SvgTextPath"/>): <c>x</c> is a distance along the path and <c>y</c> is ignored, <c>dx</c> moves along it and
+/// <c>dy</c> across it, and each glyph is placed by the middle of its advance plus <c>startOffset</c>, turned to the direction of the path
+/// there; a glyph whose middle is before the start or past the end is hidden, closed paths included. The text after a <c>textPath</c>
+/// continues from the end of its path. A <c>textPath</c> whose path cannot be found, or that is not a child of the text, is not rendered
+/// (PS1410).
+/// </para>
+/// <para>
+/// <b>Vertical text</b> (SVG 2 section 11.7). <c>tb-rl</c>, <c>tb</c>, <c>vertical-rl</c> and <c>vertical-lr</c> run the line down the column
+/// whose centre is <c>x</c>; <c>y</c> and <c>dy</c> are along it and <c>dx</c> across it. A character stands upright or turns 90 degrees
+/// clockwise by UAX #50 (Tr turns, since font alternates are not looked up), unless <c>glyph-orientation-vertical</c> is <c>0</c> or
+/// <c>90</c>; <c>sideways-rl</c> turns all. Upright glyphs advance by the ascent plus descent of the face (fonts' vertical metrics are not
+/// read), turned glyphs by their advance. <c>text-anchor</c> applies down the column; decorations are not drawn (PS1410). A
+/// <c>textPath</c> in vertical text is laid out horizontally along its path (PS1410), and <c>sideways-lr</c> is laid out horizontally.
+/// </para>
+/// <para>
+/// <b>Length and baseline.</b> <c>textLength</c> spreads the characters of its element (<c>lengthAdjust="spacing"</c>, the first one staying)
+/// or stretches its glyphs along the line (<c>spacingAndGlyphs</c>) so that they span the length, and moves what follows in the chunk; an
+/// element whose characters fall in several chunks keeps its length (PS1410). <c>baseline-shift</c> of the <c>tspan</c> and
+/// <c>textPath</c> elements around a character adds up: <c>sub</c> lowers by a fifth of the font size, <c>super</c> raises by a third, a
+/// percentage is of the font size.
 /// </para>
 /// <para>
 /// <b>Position lists.</b> The lists of an element apply, in order, to the characters of that element, the characters of its descendants
@@ -254,8 +276,9 @@ internal static class SvgTextLayout
     /// <param name="shaper">The shaper of glyphs.</param>
     /// <param name="reporter">The reporter that receives PS1410.</param>
     /// <param name="limits">The limits.</param>
+    /// <param name="document">The document, in which the <c>href</c> of a <c>textPath</c> is looked up, or <see langword="null"/>: a <c>textPath</c> that references an element is then in error.</param>
     /// <returns>The layout, or <see langword="null"/> when the text has no glyphs to draw.</returns>
-    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException">An argument other than <paramref name="document"/> is <see langword="null"/>.</exception>
     internal static SvgTextLayoutResult? Layout(
         SvgElement text,
         SvgStyle textStyle,
@@ -263,7 +286,8 @@ internal static class SvgTextLayout
         Cascade cascade,
         ISvgTextShaper shaper,
         DiagnosticsReporter reporter,
-        SvgLimits limits)
+        SvgLimits limits,
+        SvgDocument? document = null)
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(textStyle);
@@ -273,7 +297,7 @@ internal static class SvgTextLayout
         ArgumentNullException.ThrowIfNull(limits);
 
         var content = new TextContent();
-        if (!Collect(text, textStyle, context, cascade, reporter, limits, content))
+        if (!Collect(text, textStyle, context, cascade, reporter, limits, document, content))
         {
             return null;
         }
@@ -289,16 +313,42 @@ internal static class SvgTextLayout
         var state = new LayoutState(content, shaper, reporter, draws, cells);
         double currentX = 0.0;
         double currentY = 0.0;
+        double pathAlong = 0.0;
+        double pathCross = 0.0;
+        TextNode? previousPath = null;
         int count = content.Characters.Count;
         int chunkStart = 0;
         for (int i = 1; i <= count; i++)
         {
-            if (i < count && double.IsNaN(content.X[i]) && double.IsNaN(content.Y[i]))
+            if (i < count && !StartsChunk(content, i))
             {
                 continue;
             }
 
-            LayoutChunk(state, chunkStart, i, ref currentX, ref currentY);
+            TextNode? path = PathOf(content, chunkStart);
+            if (path is null)
+            {
+                LayoutChunk(state, chunkStart, i, ref currentX, ref currentY, null);
+            }
+            else
+            {
+                // Positions on a path are a distance along it and an offset across it, from the start of the textPath.
+                if (!ReferenceEquals(path, previousPath))
+                {
+                    pathAlong = 0.0;
+                    pathCross = 0.0;
+                }
+
+                LayoutChunk(state, chunkStart, i, ref pathAlong, ref pathCross, path.Path);
+                if (i == count || !ReferenceEquals(PathOf(content, i), path))
+                {
+                    // SVG 2: after a textPath the current text position is the end point of its path.
+                    currentX = path.Path!.EndPoint.X;
+                    currentY = path.Path.EndPoint.Y;
+                }
+            }
+
+            previousPath = path;
             chunkStart = i;
         }
 
@@ -314,6 +364,26 @@ internal static class SvgTextLayout
         }
 
         return new SvgTextLayoutResult(draws, bounds);
+    }
+
+    private static TextNode? PathOf(TextContent content, int character)
+    {
+        return content.Characters[character].Owner.PathNode;
+    }
+
+    // An absolute position starts a chunk, and so do the start and the end of a textPath (SVG 2: a textPath is an anchored chunk of its
+    // own). On a path only x, the distance along it, is absolute: y is ignored there.
+    private static bool StartsChunk(TextContent content, int character)
+    {
+        TextNode? path = PathOf(content, character);
+        if (!ReferenceEquals(path, PathOf(content, character - 1)))
+        {
+            return true;
+        }
+
+        return path is null
+            ? !double.IsNaN(content.X[character]) || !double.IsNaN(content.Y[character])
+            : !double.IsNaN(content.X[character]);
     }
 
     // ---- collecting the characters ----
@@ -339,12 +409,24 @@ internal static class SvgTextLayout
         internal int Start { get; set; }
 
         internal int Count { get; set; }
+
+        // The path of a textPath node, or null.
+        internal SvgTextPath? Path { get; init; }
+
+        // The textPath node that this node lies in (itself for a textPath), or null.
+        internal TextNode? PathNode { get; set; }
     }
 
     private readonly record struct TextCharacter(int Unit, int Units, TextNode Owner);
 
     private sealed class TextContent
     {
+        // Whether writing-mode is vertical (tb-rl, tb, vertical-rl, vertical-lr).
+        internal bool Vertical { get; set; }
+
+        // Whether every glyph of vertical text is turned (sideways-rl).
+        internal bool AllSideways { get; set; }
+
         internal List<TextNode> Nodes { get; } = [];
 
         internal List<TextCharacter> Characters { get; } = [];
@@ -371,7 +453,7 @@ internal static class SvgTextLayout
 
     private readonly record struct Entry(EntryKind Kind, TextNode Node, string Data, bool Preserve);
 
-    private static bool Collect(SvgElement text, SvgStyle textStyle, in SvgLengthContext context, Cascade cascade, DiagnosticsReporter reporter, SvgLimits limits, TextContent content)
+    private static bool Collect(SvgElement text, SvgStyle textStyle, in SvgLengthContext context, Cascade cascade, DiagnosticsReporter reporter, SvgLimits limits, SvgDocument? document, TextContent content)
     {
         var entries = new List<Entry>();
         var root = new TextNode(text, textStyle, context, null);
@@ -403,14 +485,15 @@ internal static class SvgTextLayout
                 continue;
             }
 
-            if (element.Name == "textPath")
+            if (element.Name is not ("tspan" or "a" or "textPath"))
             {
-                Ignore(reporter, "textPath");
                 continue;
             }
 
-            if (element.Name is not ("tspan" or "a"))
+            if (element.Name == "textPath" && node.Parent is not null)
             {
+                // SVG 2: a textPath is a child of the text element; inside a tspan or another textPath it is not rendered.
+                Ignore(reporter, "textPath");
                 continue;
             }
 
@@ -432,17 +515,48 @@ internal static class SvgTextLayout
                 continue;
             }
 
-            var childNode = new TextNode(element, style, SvgLengthContext.ForElement(style, node.Context.ViewportWidth, node.Context.ViewportHeight), node);
+            var childContext = SvgLengthContext.ForElement(style, node.Context.ViewportWidth, node.Context.ViewportHeight);
+            TextNode childNode;
+            if (element.Name == "textPath")
+            {
+                // A textPath whose path cannot be found is in error: its content is not rendered.
+                var path = SvgTextPath.Create(element, style, childContext, document, cascade, reporter);
+                if (path is null)
+                {
+                    Ignore(reporter, "textPath");
+                    continue;
+                }
+
+                childNode = new TextNode(element, style, childContext, node) { Path = path };
+                childNode.PathNode = childNode;
+            }
+            else
+            {
+                childNode = new TextNode(element, style, childContext, node) { PathNode = node.PathNode };
+            }
+
             content.Nodes.Add(childNode);
             entries.Add(new Entry(EntryKind.Begin, childNode, string.Empty, false));
             stack.Push((childNode, 0));
         }
 
-        if (!string.Equals(textStyle.GetValue(CssProperty.WritingMode), "lr-tb", StringComparison.Ordinal)
-            && !string.Equals(textStyle.GetValue(CssProperty.WritingMode), "horizontal-tb", StringComparison.Ordinal)
-            && !string.Equals(textStyle.GetValue(CssProperty.WritingMode), "lr", StringComparison.Ordinal))
+        // SVG 2 section 11.7.2: lr, lr-tb, rl and rl-tb are horizontal-tb; tb and tb-rl are vertical-rl. A vertical text has no lines to
+        // progress across, so vertical-lr lays out as vertical-rl, and sideways-rl turns every glyph; sideways-lr (bottom to top) is not
+        // supported and lays out horizontally.
+        switch (textStyle.GetValue(CssProperty.WritingMode).Trim())
         {
-            Ignore(reporter, "writing-mode");
+            case "lr-tb" or "lr" or "rl-tb" or "rl" or "horizontal-tb":
+                break;
+            case "tb-rl" or "tb" or "vertical-rl" or "vertical-lr":
+                content.Vertical = true;
+                break;
+            case "sideways-rl":
+                content.Vertical = true;
+                content.AllSideways = true;
+                break;
+            default:
+                Ignore(reporter, "writing-mode");
+                break;
         }
 
         var pieces = new List<string>();
@@ -632,21 +746,53 @@ internal static class SvgTextLayout
         internal List<RectangleF> Cells { get; }
     }
 
-    // A glyph after layout, before the anchor shift.
-    private readonly record struct Placed(SvgShapedItem Item, int Glyph, double X, double Y, double Rotation, int Character, int Level, string PieceText, int PieceStart);
+    // A glyph after layout, before the anchor shift, in the inline frame of its chunk: X is the pen position along the line (x, the
+    // distance along a path, or y of vertical text), Y the position across it (y, the offset from the path, or x of vertical text) with the
+    // baseline shift applied, Advance the advance along the line, Upright whether a glyph of vertical text stands upright, and Scale the
+    // stretch of lengthAdjust="spacingAndGlyphs" along the line.
+    private readonly record struct Placed(SvgShapedItem Item, int Glyph, double X, double Y, double Rotation, int Character, int Level, string PieceText, double Advance, bool Upright, double Scale);
+
+    // A glyph in the user space of the text: the origin of its run, its rotation in degrees and its scale about that origin, in the frame of the glyph.
+    private readonly record struct Final(SvgShapedItem Item, int Glyph, double X, double Y, double Rotation, double ScaleX, double ScaleY, int Character, int Level, string PieceText)
+    {
+        internal bool IsPlain => Rotation == 0.0 && ScaleX == 1.0 && ScaleY == 1.0;
+    }
 
     private readonly record struct Piece(int FirstCharacter, int EndCharacter, int Level, SvgTextFont Font, int Rank);
 
-    private static void LayoutChunk(LayoutState state, int first, int end, ref double currentX, ref double currentY)
+    private static void LayoutChunk(LayoutState state, int first, int end, ref double currentX, ref double currentY, SvgTextPath? path)
     {
         TextContent content = state.Content;
+        if (path is not null && content.Vertical)
+        {
+            Ignore(state.Reporter, "vertical textPath");
+        }
+
+        // The axes of the chunk: along the line and across it. On a path, current x and y are the distance along it and the offset across it.
+        bool vertical = path is null && content.Vertical;
         TextNode firstOwner = content.Characters[first].Owner;
-        double startX = double.IsNaN(content.X[first]) ? currentX : content.X[first];
-        double startY = double.IsNaN(content.Y[first]) ? currentY : content.Y[first];
+        double startAlong;
+        double startCross;
+        if (path is not null)
+        {
+            startAlong = double.IsNaN(content.X[first]) ? currentX : content.X[first];
+            startCross = currentY;
+        }
+        else if (vertical)
+        {
+            startAlong = double.IsNaN(content.Y[first]) ? currentY : content.Y[first];
+            startCross = double.IsNaN(content.X[first]) ? currentX : content.X[first];
+        }
+        else
+        {
+            startAlong = double.IsNaN(content.X[first]) ? currentX : content.X[first];
+            startCross = double.IsNaN(content.Y[first]) ? currentY : content.Y[first];
+        }
+
         int unitStart = content.Characters[first].Unit;
         int unitEnd = end < content.Characters.Count ? content.Characters[end].Unit : content.Units.Length;
         string chunkText = content.Units.ToString(unitStart, unitEnd - unitStart);
-        bool rtlBase = string.Equals(firstOwner.Style.GetValue(CssProperty.Direction), "rtl", StringComparison.Ordinal);
+        bool rtlBase = !vertical && string.Equals(firstOwner.Style.GetValue(CssProperty.Direction), "rtl", StringComparison.Ordinal);
         var bidi = BidiParagraph.Create(chunkText, rtlBase ? BidiDirection.RightToLeft : BidiDirection.LeftToRight);
 
         // The characters of the chunk by unit, to map the clusters of the shaper back to them.
@@ -699,8 +845,8 @@ internal static class SvgTextLayout
         pieces.Sort(static (a, b) => a.Rank.CompareTo(b.Rank));
 
         var placed = new List<Placed>();
-        double penX = startX;
-        double penY = startY;
+        double penAlong = startAlong;
+        double penCross = startCross;
         var items = new List<SvgShapedItem>();
         bool reportedFont = false;
         foreach (Piece piece in pieces)
@@ -733,36 +879,52 @@ internal static class SvgTextLayout
                     GlyphCluster cluster = item.Clusters[g];
                     int clusterFirst = unitToCharacter[from + cluster.Start];
                     int clusterLast = cluster.Length > 0 ? unitToCharacter[from + cluster.Start + cluster.Length - 1] : clusterFirst;
-                    double dx = 0.0;
-                    double dy = 0.0;
+                    double dAlong = 0.0;
+                    double dCross = 0.0;
                     for (int c = clusterFirst; c <= clusterLast; c++)
                     {
-                        dx += content.Dx[c];
-                        dy += content.Dy[c];
+                        dAlong += vertical ? content.Dy[c] : content.Dx[c];
+                        dCross += vertical ? content.Dx[c] : content.Dy[c];
                     }
 
-                    penX += dx;
-                    penY += dy;
-                    placed.Add(new Placed(item, g, penX + item.Offsets[g].X, penY + item.Offsets[g].Y, content.Rotate[clusterFirst], clusterFirst, piece.Level, pieceText, from));
+                    penAlong += dAlong;
+                    penCross += dCross;
                     TextNode owner = content.Characters[clusterFirst].Owner;
-                    penX += item.Advances[g] + GetSpacing(owner, CssProperty.LetterSpacing);
+                    bool upright = vertical && IsUpright(content, clusterFirst, owner);
+                    double advance = upright ? item.Metrics.Ascent + item.Metrics.Descent : item.Advances[g];
+
+                    // baseline-shift raises the glyph without moving the pen: up is -y, and to the right of a vertical line (where the ascent of its turned glyphs points).
+                    double raise = GetBaselineShift(owner);
+                    double cross = vertical ? penCross + raise : penCross - raise;
+                    placed.Add(new Placed(item, g, penAlong, cross, content.Rotate[clusterFirst], clusterFirst, piece.Level, pieceText, advance, upright, 1.0));
+                    penAlong += advance + GetSpacing(owner, CssProperty.LetterSpacing);
                     if (IsWordSeparator(content, clusterFirst))
                     {
-                        penX += GetSpacing(owner, CssProperty.WordSpacing);
+                        penAlong += GetSpacing(owner, CssProperty.WordSpacing);
                     }
                 }
             }
         }
 
-        currentX = penX;
-        currentY = penY;
+        ApplyTextLength(state, placed, first, end, vertical, ref penAlong);
+        if (path is not null || !vertical)
+        {
+            currentX = penAlong;
+            currentY = penCross;
+        }
+        else
+        {
+            currentX = penCross;
+            currentY = penAlong;
+        }
+
         if (placed.Count == 0)
         {
             return;
         }
 
         // text-anchor of the first character of the chunk; the start edge of right-to-left text is its right edge.
-        double extent = penX - startX;
+        double extent = penAlong - startAlong;
         string anchor = firstOwner.Style.GetValue(CssProperty.TextAnchor);
         double shift = anchor switch
         {
@@ -770,7 +932,202 @@ internal static class SvgTextLayout
             "end" => rtlBase ? 0.0 : -extent,
             _ => rtlBase ? -extent : 0.0,
         };
-        Emit(state, placed, shift);
+        List<Final> finals = path is not null ? OnPath(placed, shift, path) : vertical ? Vertical(placed, shift) : Horizontal(placed, shift);
+        Emit(state, finals, decorate: path is null && !vertical);
+    }
+
+    // textLength and lengthAdjust (SVG 2 section 11.10.2): the glyphs of an element whose characters all lie in the chunk are spread, or
+    // stretched, so that they span textLength, and the glyphs after them move by the difference. Descendants go before their ancestors.
+    private static void ApplyTextLength(LayoutState state, List<Placed> placed, int first, int end, bool vertical, ref double penAlong)
+    {
+        List<TextNode> nodes = state.Content.Nodes;
+        for (int n = nodes.Count - 1; n >= 0; n--)
+        {
+            TextNode node = nodes[n];
+            int nodeEnd = node.Start + node.Count;
+            if (node.Count == 0 || node.Start >= end || nodeEnd <= first || node.Element.GetAttribute("textLength") is not { } text)
+            {
+                continue;
+            }
+
+            if (node.Start < first || nodeEnd > end)
+            {
+                Ignore(state.Reporter, "textLength");
+                continue;
+            }
+
+            if (!SvgLength.TryParse(text.Trim(), out SvgLength length))
+            {
+                continue;
+            }
+
+            double target = node.Context.Resolve(length, vertical ? SvgLengthAxis.Y : SvgLengthAxis.X);
+            if (!double.IsFinite(target) || target < 0.0)
+            {
+                continue;
+            }
+
+            double low = double.MaxValue;
+            double high = double.MinValue;
+            foreach (Placed glyph in placed)
+            {
+                if (glyph.Character >= node.Start && glyph.Character < nodeEnd)
+                {
+                    low = Math.Min(low, glyph.X);
+                    high = Math.Max(high, glyph.X + glyph.Advance);
+                }
+            }
+
+            if (low > high)
+            {
+                continue;
+            }
+
+            double natural = high - low;
+            double delta = target - natural;
+            bool stretch = string.Equals(node.Element.GetAttribute("lengthAdjust")?.Trim(), "spacingAndGlyphs", StringComparison.Ordinal);
+            if (stretch && !(natural > 0.0))
+            {
+                stretch = false;
+            }
+
+            double scale = stretch ? target / natural : 1.0;
+            double step = node.Count > 1 ? delta / (node.Count - 1) : 0.0;
+            for (int i = 0; i < placed.Count; i++)
+            {
+                Placed glyph = placed[i];
+                if (glyph.Character >= nodeEnd)
+                {
+                    placed[i] = glyph with { X = glyph.X + delta };
+                }
+                else if (glyph.Character >= node.Start)
+                {
+                    placed[i] = stretch
+                        ? glyph with { X = low + ((glyph.X - low) * scale), Advance = glyph.Advance * scale, Scale = glyph.Scale * scale }
+                        : glyph with { X = glyph.X + ((glyph.Character - node.Start) * step) };
+                }
+            }
+
+            penAlong += delta;
+        }
+    }
+
+    // Horizontal text: the inline frame is user space.
+    private static List<Final> Horizontal(List<Placed> placed, double shift)
+    {
+        var finals = new List<Final>(placed.Count);
+        foreach (Placed glyph in placed)
+        {
+            PointF offset = glyph.Item.Offsets[glyph.Glyph];
+            finals.Add(new Final(glyph.Item, glyph.Glyph, glyph.X + shift + offset.X, glyph.Y + offset.Y, glyph.Rotation, glyph.Scale, 1.0, glyph.Character, glyph.Level, glyph.PieceText));
+        }
+
+        return finals;
+    }
+
+    // Vertical text (SVG 2 section 11.7.3): the line runs down the column whose centre is x. An upright glyph is centred on the column with
+    // its em box (ascent plus descent, the vertical advance) from the pen down; a turned glyph is rotated 90 degrees clockwise about its
+    // origin at the pen, with its ascent and descent centred on the column.
+    private static List<Final> Vertical(List<Placed> placed, double shift)
+    {
+        var finals = new List<Final>(placed.Count);
+        foreach (Placed glyph in placed)
+        {
+            SvgShapedItem item = glyph.Item;
+            PointF offset = item.Offsets[glyph.Glyph];
+            double top = glyph.X + shift;
+            double ascent = item.Metrics.Ascent;
+            double descent = item.Metrics.Descent;
+            if (glyph.Upright)
+            {
+                double x = glyph.Y - (item.Advances[glyph.Glyph] / 2.0) + offset.X;
+                double y = top + (ascent * glyph.Scale) + offset.Y;
+                finals.Add(new Final(item, glyph.Glyph, x, y, glyph.Rotation, 1.0, glyph.Scale, glyph.Character, glyph.Level, glyph.PieceText));
+            }
+            else
+            {
+                double x = glyph.Y - ((ascent - descent) / 2.0) - offset.Y;
+                double y = top + offset.X;
+                finals.Add(new Final(item, glyph.Glyph, x, y, 90.0 + glyph.Rotation, glyph.Scale, 1.0, glyph.Character, glyph.Level, glyph.PieceText));
+            }
+        }
+
+        return finals;
+    }
+
+    // Text on a path (SVG 2 section 11.8.3): the middle of each glyph's advance, plus startOffset, is a distance along the path; the glyph
+    // is turned to the direction of the path there and its baseline offset by its y across it. A glyph whose middle is off the path is hidden.
+    private static List<Final> OnPath(List<Placed> placed, double shift, SvgTextPath path)
+    {
+        var finals = new List<Final>(placed.Count);
+        foreach (Placed glyph in placed)
+        {
+            PointF offset = glyph.Item.Offsets[glyph.Glyph];
+            double half = glyph.Advance / 2.0;
+            double middle = glyph.X + shift + offset.X + half + path.StartOffset;
+            if (!path.TryGetPoint(middle, out double px, out double py, out double angle))
+            {
+                continue;
+            }
+
+            (double sin, double cos) = DeterministicMath.SinCos(angle);
+            double across = glyph.Y + offset.Y;
+            double x = px - (half * cos) - (across * sin);
+            double y = py - (half * sin) + (across * cos);
+            finals.Add(new Final(glyph.Item, glyph.Glyph, x, y, (angle * 180.0 / Math.PI) + glyph.Rotation, glyph.Scale, 1.0, glyph.Character, glyph.Level, glyph.PieceText));
+        }
+
+        return finals;
+    }
+
+    // UAX #50 for the first character of a cluster, unless glyph-orientation-vertical (SVG 1.1) fixes 0 (upright) or 90 degrees (turned).
+    private static bool IsUpright(TextContent content, int character, TextNode owner)
+    {
+        if (content.AllSideways)
+        {
+            return false;
+        }
+
+        switch (owner.Style.GetValue(CssProperty.GlyphOrientationVertical).Trim())
+        {
+            case "0" or "0deg":
+                return true;
+            case "90" or "90deg":
+                return false;
+        }
+
+        TextCharacter entry = content.Characters[character];
+        int codePoint = entry.Units == 2
+            ? char.ConvertToUtf32(content.Units[entry.Unit], content.Units[entry.Unit + 1])
+            : content.Units[entry.Unit];
+        return VerticalOrientation.IsUpright(codePoint, hasVerticalAlternate: false);
+    }
+
+    // The sum of the baseline-shift of the tspan and textPath elements around a character, up being positive: sub and super move by a
+    // fifth and a third of the font size (the font's own offsets are not read), a percentage is of the font size and a length is itself.
+    private static double GetBaselineShift(TextNode owner)
+    {
+        double total = 0.0;
+        for (TextNode? node = owner; node?.Parent is not null; node = node.Parent)
+        {
+            string value = node.Style.GetValue(CssProperty.BaselineShift).Trim();
+            double fontSize = node.Context.FontSize;
+            double shift = value switch
+            {
+                "baseline" => 0.0,
+                "sub" => -fontSize / 5.0,
+                "super" => fontSize / 3.0,
+                _ => SvgLength.TryParse(value, out SvgLength length)
+                    ? (length.Unit == SvgLengthUnit.Percent ? length.Value / 100.0 * fontSize : node.Context.Resolve(length, SvgLengthAxis.Other))
+                    : 0.0,
+            };
+            if (double.IsFinite(shift))
+            {
+                total += shift;
+            }
+        }
+
+        return total;
     }
 
     private static Piece NewPiece(TextContent content, int first, int end, int level, in SvgTextFont font, int unitStart, int[] logicalToVisual)
@@ -866,20 +1223,19 @@ internal static class SvgTextLayout
 
     // ---- emitting glyph runs and decorations ----
 
-    private static void Emit(LayoutState state, List<Placed> placed, double shift)
+    private static void Emit(LayoutState state, List<Final> finals, bool decorate)
     {
         TextContent content = state.Content;
         int index = 0;
-        while (index < placed.Count)
+        while (index < finals.Count)
         {
-            Placed head = placed[index];
+            Final head = finals[index];
             TextNode owner = content.Characters[head.Character].Owner;
-            bool rotated = head.Rotation != 0.0;
             int groupEnd = index + 1;
-            while (!rotated && groupEnd < placed.Count)
+            while (head.IsPlain && groupEnd < finals.Count)
             {
-                Placed next = placed[groupEnd];
-                if (!ReferenceEquals(next.Item, head.Item) || next.Rotation != 0.0 || !ReferenceEquals(content.Characters[next.Character].Owner, owner))
+                Final next = finals[groupEnd];
+                if (!ReferenceEquals(next.Item, head.Item) || !next.IsPlain || !ReferenceEquals(content.Characters[next.Character].Owner, owner))
                 {
                     break;
                 }
@@ -887,38 +1243,45 @@ internal static class SvgTextLayout
                 groupEnd++;
             }
 
-            AddGroup(state, placed, index, groupEnd, owner, shift);
+            AddGroup(state, finals, index, groupEnd, owner, decorate);
             index = groupEnd;
         }
     }
 
-    private static void AddGroup(LayoutState state, List<Placed> placed, int from, int to, TextNode owner, double shift)
+    private static void AddGroup(LayoutState state, List<Final> finals, int from, int to, TextNode owner, bool decorate)
     {
-        Placed head = placed[from];
+        Final head = finals[from];
         SvgShapedItem item = head.Item;
         int count = to - from;
         uint[] ids = new uint[count];
         float[] advances = new float[count];
         var offsets = new PointF[count];
         var clusters = new GlyphCluster[count];
-        double originX = head.X + shift;
+        double originX = head.X;
         double originY = head.Y;
         double natural = originX;
         double minX = double.MaxValue;
         double maxX = double.MinValue;
+        Matrix3x2 transform = Matrix3x2.Identity;
+        if (!head.IsPlain)
+        {
+            var origin = new Vector2((float)originX, (float)originY);
+            transform = Matrix3x2.CreateScale((float)head.ScaleX, (float)head.ScaleY, origin)
+                * Matrix3x2.CreateRotation((float)(head.Rotation * Math.PI / 180.0), origin);
+        }
+
         for (int i = 0; i < count; i++)
         {
-            Placed glyph = placed[from + i];
-            double x = glyph.X + shift;
+            Final glyph = finals[from + i];
             ids[i] = item.GlyphIds[glyph.Glyph];
             advances[i] = item.Advances[glyph.Glyph];
-            offsets[i] = new PointF((float)(x - natural), (float)(glyph.Y - originY));
+            offsets[i] = new PointF((float)(glyph.X - natural), (float)(glyph.Y - originY));
             clusters[i] = item.Clusters[glyph.Glyph];
             natural += advances[i];
-            minX = Math.Min(minX, x);
-            maxX = Math.Max(maxX, x + advances[i]);
-            double top = glyph.Y - item.Metrics.Ascent;
-            state.Cells.Add(new RectangleF((float)x, (float)top, advances[i], item.Metrics.Ascent + item.Metrics.Descent));
+            minX = Math.Min(minX, glyph.X);
+            maxX = Math.Max(maxX, glyph.X + advances[i]);
+            var cell = new RectangleF((float)glyph.X, (float)(glyph.Y - item.Metrics.Ascent), advances[i], item.Metrics.Ascent + item.Metrics.Descent);
+            state.Cells.Add(transform.IsIdentity ? cell : TransformBounds(cell, transform));
         }
 
         // The cluster ranges of the shaper are in units of the piece; the run's source text is that piece.
@@ -944,14 +1307,48 @@ internal static class SvgTextLayout
             return;
         }
 
-        Matrix3x2 transform = head.Rotation == 0.0
-            ? Matrix3x2.Identity
-            : Matrix3x2.CreateRotation((float)(head.Rotation * Math.PI / 180.0), new Vector2((float)originX, (float)originY));
         state.Draws.Add(new SvgTextDraw(owner.Element, owner.Style, run, transform));
-        if (head.Rotation == 0.0)
+        if (!head.IsPlain)
+        {
+            return;
+        }
+
+        if (decorate)
         {
             AddDecorations(state, owner, item.Metrics, minX, maxX, originY);
         }
+        else if (HasDecorations(owner))
+        {
+            // Lines along vertical text and along a path are not drawn.
+            Ignore(state.Reporter, "decoration");
+        }
+    }
+
+    // The bounding box of a rectangle under a transform.
+    private static RectangleF TransformBounds(RectangleF rectangle, Matrix3x2 transform)
+    {
+        var a = Vector2.Transform(new Vector2(rectangle.Left, rectangle.Top), transform);
+        var b = Vector2.Transform(new Vector2(rectangle.Right, rectangle.Top), transform);
+        var c = Vector2.Transform(new Vector2(rectangle.Right, rectangle.Bottom), transform);
+        var d = Vector2.Transform(new Vector2(rectangle.Left, rectangle.Bottom), transform);
+        float left = MathF.Min(MathF.Min(a.X, b.X), MathF.Min(c.X, d.X));
+        float top = MathF.Min(MathF.Min(a.Y, b.Y), MathF.Min(c.Y, d.Y));
+        float right = MathF.Max(MathF.Max(a.X, b.X), MathF.Max(c.X, d.X));
+        float bottom = MathF.Max(MathF.Max(a.Y, b.Y), MathF.Max(c.Y, d.Y));
+        return new RectangleF(left, top, right - left, bottom - top);
+    }
+
+    private static bool HasDecorations(TextNode owner)
+    {
+        for (TextNode? node = owner; node is not null; node = node.Parent)
+        {
+            if (ParseDecorations(node.Style.GetValue(CssProperty.TextDecoration)) != SvgTextDecorations.None)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static void AddDecorations(LayoutState state, TextNode owner, SvgTextMetrics metrics, double left, double right, double baseline)
@@ -1102,7 +1499,7 @@ internal sealed class SvgTextSource : ISvgTextClipSource
         (SvgElement Element, double Width, double Height, double FontSize) key = (text, context.ViewportWidth, context.ViewportHeight, context.FontSize);
         if (!_cache.TryGetValue(key, out layout))
         {
-            layout = SvgTextLayout.Layout(text, style, context, host.Cascade, _shaper, host.Reporter, host.Limits);
+            layout = SvgTextLayout.Layout(text, style, context, host.Cascade, _shaper, host.Reporter, host.Limits, host.Document);
             _cache[key] = layout;
         }
 

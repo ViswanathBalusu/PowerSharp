@@ -1361,7 +1361,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.19.05 — Advanced text and filters
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Milestone: M6
 - Priority: P2
