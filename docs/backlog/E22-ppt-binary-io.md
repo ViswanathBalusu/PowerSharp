@@ -1341,7 +1341,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.22.03 — Text and effect losses
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: M
 - Depends on: T22.22.02
 - Spec: FR-PPT-352, FR-PPT-353, FR-PPT-354
