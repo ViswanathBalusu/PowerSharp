@@ -426,7 +426,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.05.02 — Saving to a variant
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.05.01, T21.02.04
 - Spec: FR-PPTX-002, FR-PPTX-003, FR-PPTX-160

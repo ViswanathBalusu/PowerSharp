@@ -130,7 +130,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.02.01 — LineProperties and enumerations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T10.01.01
 - Spec: FR-FMT-090, FR-FMT-091, FR-FMT-092, FR-FMT-095, FR-FMT-096
@@ -212,7 +212,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.03.01 — Shape effect records
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T10.01.01
 - Spec: FR-FMT-120, FR-FMT-121, FR-FMT-122, FR-FMT-123, FR-FMT-124, FR-FMT-125, FR-FMT-126, FR-FMT-127, FR-FMT-128
@@ -242,7 +242,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.03.04 — Image effect records
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T10.01.04
 - Spec: FR-FMT-150
@@ -304,7 +304,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.04.01 — Scene 3D records
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T10.01.01
 - Spec: FR-FMT-180, FR-FMT-181, FR-FMT-182, FR-FMT-183

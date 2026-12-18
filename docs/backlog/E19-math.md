@@ -109,7 +109,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.02.01 — Containers and arguments
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: none
 - Spec: SR-MTH-001, SR-MTH-002, SR-MTH-003, SR-MTH-009, SR-MTH-037

@@ -1283,7 +1283,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.19.01 — Segmentation and stable unit IDs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-140, FR-ENH-145

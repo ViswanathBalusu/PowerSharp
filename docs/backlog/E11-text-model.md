@@ -1530,7 +1530,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.25.03 — Text fuzz harness
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T11.25.01
 - Spec: FR-TXT-345, TR-TXT-012

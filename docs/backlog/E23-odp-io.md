@@ -499,7 +499,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.08.01 — Paragraphs, spans and white space
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T23.03.04
 - Spec: FR-ODP-190, FR-ODP-191, FR-ODP-193, FR-ODP-207
