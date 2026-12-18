@@ -951,7 +951,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.14.04 — Language and PDF 2.0 metadata rules
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T27.14.02
 - Spec: FR-PDF-271, FR-PDF-277, SR-PDF-006
