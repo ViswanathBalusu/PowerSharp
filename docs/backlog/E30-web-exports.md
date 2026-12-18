@@ -75,7 +75,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.01.05 — Page header, CSP and determinism
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T30.01.02
 - Spec: FR-WEB-002, FR-WEB-007, FR-WEB-008, FR-WEB-010, IR-WEB-005
