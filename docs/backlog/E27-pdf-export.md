@@ -348,7 +348,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.05.04 — Blend modes and page groups
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T27.05.02
 - Spec: FR-PDF-093, FR-PDF-098

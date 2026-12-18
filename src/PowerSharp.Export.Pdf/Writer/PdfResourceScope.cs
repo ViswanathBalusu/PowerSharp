@@ -110,6 +110,33 @@ internal sealed class PdfResourceScope
         return false;
     }
 
+    /// <summary>Tells whether any resource of a kind that was used satisfies a condition, without giving any resource a name.</summary>
+    /// <param name="kind">The kind of resource; images and Form XObjects are looked at separately although they share a dictionary.</param>
+    /// <param name="predicate">Receives the object number of each resource of the kind, in the order of first use.</param>
+    /// <returns><see langword="true"/> when <paramref name="predicate"/> returned <see langword="true"/> for a resource.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="predicate"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a defined value.</exception>
+    public bool UsesAny(PdfResourceKind kind, Func<int, bool> predicate)
+    {
+        CheckKind(kind);
+        ArgumentNullException.ThrowIfNull(predicate);
+        List<KeyValuePair<string, int>>? entries = _entries[DictionaryOf(kind)];
+        if (entries is null)
+        {
+            return false;
+        }
+
+        foreach (KeyValuePair<string, int> entry in entries)
+        {
+            if (PrefixMatches(entry.Key, kind) && predicate(entry.Value))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Gets the name of a resource, giving it the next free one on its first use, and so lists the resource in the dictionary.</summary>
     /// <param name="kind">The kind of resource.</param>
     /// <param name="objectNumber">The object number of the resource, 1 or more; one object has one name per scope.</param>

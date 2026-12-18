@@ -90,16 +90,21 @@ internal sealed class ExtGStateRegistry : IExtGStateRegistry
     /// <summary>Creates a registry.</summary>
     /// <param name="objects">The object layer that numbers and frames the ExtGState objects.</param>
     /// <param name="pdfAPart">The part of PDF/A the document conforms to, 1 to 4, or 0 for none; 1 restricts the parameters (FR-PDF-303).</param>
+    /// <param name="transparency">The tracker that learns which ExtGState dictionaries bring transparency into a page (FR-PDF-098), or <see langword="null"/> when the document does not track it.</param>
     /// <exception cref="ArgumentNullException"><paramref name="objects"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="pdfAPart"/> is not 0 to 4.</exception>
-    public ExtGStateRegistry(PdfObjectWriter objects, int pdfAPart = 0)
+    public ExtGStateRegistry(PdfObjectWriter objects, int pdfAPart = 0, PageTransparencyTracker? transparency = null)
     {
         ArgumentNullException.ThrowIfNull(objects);
         ArgumentOutOfRangeException.ThrowIfLessThan(pdfAPart, 0);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(pdfAPart, 4);
         _objects = objects;
         _pdfAPart = pdfAPart;
+        Transparency = transparency;
     }
+
+    /// <summary>Gets the tracker that is told about every ExtGState that sets an opacity below 1, a blend mode other than Normal or a soft mask; <see langword="null"/> when the document does not track the page groups.</summary>
+    public PageTransparencyTracker? Transparency { get; }
 
     /// <summary>Gets the number of ExtGState objects written so far.</summary>
     public int StateCount => _states.Count;
@@ -135,6 +140,11 @@ internal sealed class ExtGStateRegistry : IExtGStateRegistry
         int number = _objects.AllocateObjectNumber();
         _objects.WriteObject(number, parameters, static (values, state) => Write(values, state));
         _states.Add(parameters, number);
+        if (PageTransparencyTracker.IsTransparent(parameters))
+        {
+            Transparency?.MarkTransparent(number);
+        }
+
         return number;
     }
 
@@ -207,7 +217,7 @@ internal sealed class ExtGStateRegistry : IExtGStateRegistry
         if (parameters.BlendMode is { } blend)
         {
             values.WriteName("BM"u8);
-            values.WriteName(NameOf(blend));
+            values.WriteName(BlendModeMap.NameOf(blend));
         }
 
         if (parameters.SoftMask is { } mask)
@@ -224,29 +234,5 @@ internal sealed class ExtGStateRegistry : IExtGStateRegistry
         }
 
         values.EndDictionary();
-    }
-
-    // ISO 32000-2 Table 134 (FR-PDF-093): the standard names are the names of the enumeration.
-    private static ReadOnlySpan<byte> NameOf(BlendMode mode)
-    {
-        return mode switch
-        {
-            BlendMode.Multiply => "Multiply"u8,
-            BlendMode.Screen => "Screen"u8,
-            BlendMode.Overlay => "Overlay"u8,
-            BlendMode.Darken => "Darken"u8,
-            BlendMode.Lighten => "Lighten"u8,
-            BlendMode.ColorDodge => "ColorDodge"u8,
-            BlendMode.ColorBurn => "ColorBurn"u8,
-            BlendMode.HardLight => "HardLight"u8,
-            BlendMode.SoftLight => "SoftLight"u8,
-            BlendMode.Difference => "Difference"u8,
-            BlendMode.Exclusion => "Exclusion"u8,
-            BlendMode.Hue => "Hue"u8,
-            BlendMode.Saturation => "Saturation"u8,
-            BlendMode.Color => "Color"u8,
-            BlendMode.Luminosity => "Luminosity"u8,
-            _ => "Normal"u8,
-        };
     }
 }

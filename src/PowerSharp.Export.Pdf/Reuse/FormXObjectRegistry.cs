@@ -90,6 +90,9 @@ internal sealed class FormXObjectRegistry
     /// <summary>Gets or sets the writer of the layer groups (T27.05.02) that the content of the Form XObjects uses; <see langword="null"/> refuses layers that need a group there.</summary>
     public LayerWriter? Layers { get; set; }
 
+    /// <summary>Gets or sets the tracker that learns which Form XObjects have transparency in them (T27.05.04, FR-PDF-098); <see langword="null"/> when the document does not track the page groups.</summary>
+    public PageTransparencyTracker? Transparency { get; set; }
+
     /// <summary>Gets the key that names a sub-list in this registry: what <c>identify</c> returns for it, or the <see cref="SubList"/> instance.</summary>
     /// <param name="page">The page that holds the sub-list in its resources.</param>
     /// <param name="id">The ID of the sub-list.</param>
@@ -205,6 +208,13 @@ internal sealed class FormXObjectRegistry
 
         SubListBox box = SubListBounds.Compute(page, id);
         _ = _streams.Write(number, buffer.WrittenSpan, _filter, (box, resources), WriteEntries);
+
+        // FR-PDF-098: a page that draws a Form XObject with transparency in it has a page group.
+        if (Transparency?.Uses(resources) == true)
+        {
+            Transparency.MarkTransparent(number);
+        }
+
         FormCount++;
         return number;
     }

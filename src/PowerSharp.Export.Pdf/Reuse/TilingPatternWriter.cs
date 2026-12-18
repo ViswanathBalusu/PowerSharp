@@ -95,6 +95,9 @@ internal sealed class TilingPatternWriter
     /// <summary>Gets or sets the writer of the layer groups (T27.05.02) that the tile content uses; <see langword="null"/> refuses layers that need a group there.</summary>
     public LayerWriter? Layers { get; set; }
 
+    /// <summary>Gets or sets the tracker that learns which patterns have transparency in their tile (T27.05.04, FR-PDF-098); <see langword="null"/> when the document does not track the page groups.</summary>
+    public PageTransparencyTracker? Transparency { get; set; }
+
     /// <summary>Gets the number of tiling patterns written so far.</summary>
     public int PatternCount => _patterns.Count;
 
@@ -253,6 +256,13 @@ internal sealed class TilingPatternWriter
             emitter.EmitSubList(page, tile, depth, ct);
             _clampedValues += content.ClampedValueCount;
             _ = _streams.Write(number, buffer.WrittenSpan, _filter, (box, matrix, resources), WriteEntries);
+
+            // FR-PDF-098: a page that paints with a pattern with transparency in its tile has a page group.
+            if (Transparency?.Uses(resources) == true)
+            {
+                Transparency.MarkTransparent(number);
+            }
+
             return number;
         }
         finally
