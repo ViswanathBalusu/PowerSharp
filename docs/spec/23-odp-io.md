@@ -163,7 +163,7 @@ public enum OdfCipher { Aes256Cbc, Aes256Gcm }
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-ODP-030 | XML MUST be read with the hardened reader settings of [06](06-packaging.md) (no DTD processing, no external entities, depth and size limits) through `XmlReader`, never a DOM. | P0 | M5 | U, F |
-| FR-ODP-031 | `office:version` values 1.0, 1.1, 1.2 and 1.3 MUST be read; a missing version MUST be treated as 1.1; a newer version MUST be read best effort with `PS2304`. | P0 | M5 | U |
+| FR-ODP-031 | `office:version` values 1.0, 1.1, 1.2, 1.3 and 1.4 MUST be read (1.4 because the reader follows the newest edition, ADR-0008; writing 1.4 stays with D-056); a missing version MUST be treated as 1.1 and a malformed one as 1.1 with `PS2308`; a newer version MUST be read best effort with `PS2304`. | P0 | M5 | U |
 | FR-ODP-032 | Namespaces MUST be matched by URI, not prefix; the OpenOffice.org 1.x namespaces (`http://openoffice.org/2000/...`) MUST be recognized as legacy and reported as unsupported (`UnsupportedFormatException`). | P0 | M5 | U |
 | FR-ODP-033 | Elements and attributes in foreign namespaces, and ODF elements the mapping does not consume, MUST be preserved as `Odf` payloads anchored to the nearest model node with their namespace declarations, reported once per element name as `PS2305` (info). | P0 | M5 | R |
 | FR-ODP-034 | `loext:`, `officeooo:`, `drawooo:` and `tableooo:` attributes that this chapter maps MUST be honoured when `ReadExtensions` is set and preserved otherwise. | P1 | M5 | U |
