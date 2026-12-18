@@ -156,3 +156,38 @@ static PowerSharp.Export.Web.MarkdownExportResult.operator ==(PowerSharp.Export.
 static PowerSharp.Export.Web.MarkdownFeatureSet.operator !=(PowerSharp.Export.Web.MarkdownFeatureSet? left, PowerSharp.Export.Web.MarkdownFeatureSet? right) -> bool
 static PowerSharp.Export.Web.MarkdownFeatureSet.operator ==(PowerSharp.Export.Web.MarkdownFeatureSet? left, PowerSharp.Export.Web.MarkdownFeatureSet? right) -> bool
 virtual PowerSharp.Export.Web.MarkdownImageSaving.Invoke(PowerSharp.Export.Web.MarkdownImageContext! image) -> string?
+PowerSharp.Export.Web.WebResource
+PowerSharp.Export.Web.WebResource.<Clone>$() -> PowerSharp.Export.Web.WebResource!
+PowerSharp.Export.Web.WebResource.Content.get -> PowerSharp.Primitives.Blobs.BlobId?
+PowerSharp.Export.Web.WebResource.Content.init -> void
+PowerSharp.Export.Web.WebResource.Deconstruct(out int Id, out PowerSharp.Export.Web.WebResourceKind Kind, out string! MediaType, out string! SuggestedPath, out string? SemanticName, out PowerSharp.Primitives.Blobs.BlobId? Content, out PowerSharp.Agent.Refs.ElementRef? Source) -> void
+PowerSharp.Export.Web.WebResource.Equals(PowerSharp.Export.Web.WebResource? other) -> bool
+PowerSharp.Export.Web.WebResource.Id.get -> int
+PowerSharp.Export.Web.WebResource.Id.init -> void
+PowerSharp.Export.Web.WebResource.Kind.get -> PowerSharp.Export.Web.WebResourceKind
+PowerSharp.Export.Web.WebResource.Kind.init -> void
+PowerSharp.Export.Web.WebResource.MediaType.get -> string!
+PowerSharp.Export.Web.WebResource.MediaType.init -> void
+PowerSharp.Export.Web.WebResource.SemanticName.get -> string?
+PowerSharp.Export.Web.WebResource.SemanticName.init -> void
+PowerSharp.Export.Web.WebResource.Source.get -> PowerSharp.Agent.Refs.ElementRef?
+PowerSharp.Export.Web.WebResource.Source.init -> void
+PowerSharp.Export.Web.WebResource.SuggestedPath.get -> string!
+PowerSharp.Export.Web.WebResource.SuggestedPath.init -> void
+PowerSharp.Export.Web.WebResource.WebResource(int Id, PowerSharp.Export.Web.WebResourceKind Kind, string! MediaType, string! SuggestedPath, string? SemanticName, PowerSharp.Primitives.Blobs.BlobId? Content, PowerSharp.Agent.Refs.ElementRef? Source) -> void
+PowerSharp.Export.Web.WebResourceKind
+PowerSharp.Export.Web.WebResourceKind.Audio = 5 -> PowerSharp.Export.Web.WebResourceKind
+PowerSharp.Export.Web.WebResourceKind.CaptionTrack = 6 -> PowerSharp.Export.Web.WebResourceKind
+PowerSharp.Export.Web.WebResourceKind.Font = 3 -> PowerSharp.Export.Web.WebResourceKind
+PowerSharp.Export.Web.WebResourceKind.Picture = 2 -> PowerSharp.Export.Web.WebResourceKind
+PowerSharp.Export.Web.WebResourceKind.Poster = 7 -> PowerSharp.Export.Web.WebResourceKind
+PowerSharp.Export.Web.WebResourceKind.Script = 9 -> PowerSharp.Export.Web.WebResourceKind
+PowerSharp.Export.Web.WebResourceKind.SlideImage = 1 -> PowerSharp.Export.Web.WebResourceKind
+PowerSharp.Export.Web.WebResourceKind.SlideSvg = 0 -> PowerSharp.Export.Web.WebResourceKind
+PowerSharp.Export.Web.WebResourceKind.Stylesheet = 8 -> PowerSharp.Export.Web.WebResourceKind
+PowerSharp.Export.Web.WebResourceKind.Video = 4 -> PowerSharp.Export.Web.WebResourceKind
+override PowerSharp.Export.Web.WebResource.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.WebResource.GetHashCode() -> int
+override PowerSharp.Export.Web.WebResource.ToString() -> string!
+static PowerSharp.Export.Web.WebResource.operator !=(PowerSharp.Export.Web.WebResource? left, PowerSharp.Export.Web.WebResource? right) -> bool
+static PowerSharp.Export.Web.WebResource.operator ==(PowerSharp.Export.Web.WebResource? left, PowerSharp.Export.Web.WebResource? right) -> bool

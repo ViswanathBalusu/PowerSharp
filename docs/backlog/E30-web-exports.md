@@ -65,9 +65,9 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.01.04 — Resource registry and naming
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
-- Depends on: T30.01.01, T27.02.03
+- Depends on: T30.01.01, T30.01.02, T27.02.03
 - Spec: FR-WEB-003, FR-WEB-013..015
 - Files: src/PowerSharp.Export.Web/Resources/WebResourceRegistry.cs, src/PowerSharp.Export.Web/Resources/WebResource.cs
 - Done when: Resources get sequential IDs and deterministic paths, are deduplicated by content, are written once through `IExportOutput` (or embedded in single-file mode), and their URLs come from `ResourceUrl` or the relative-path default.
