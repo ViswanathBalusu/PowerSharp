@@ -98,7 +98,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.01.07 — Formatting owners and hidden formatting
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T10.01.05, T09.01.07
 - Spec: IR-FMT-003, FR-FMT-004, SR-FMT-110, SR-FMT-111

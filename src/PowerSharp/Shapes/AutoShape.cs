@@ -18,7 +18,7 @@ namespace PowerSharp.Shapes;
 /// owner contract of T11.01.08).
 /// </para>
 /// </remarks>
-public sealed class AutoShape : Shape
+public sealed partial class AutoShape : Shape
 {
     private bool _isTextBox;
     private bool _useBackgroundFill;

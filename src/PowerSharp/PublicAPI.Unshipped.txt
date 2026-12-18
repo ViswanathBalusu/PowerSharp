@@ -7909,3 +7909,20 @@ static PowerSharp.AgentInterface.History.OperationLogEntry.operator ==(PowerShar
 static PowerSharp.AgentInterface.History.OperationLogOptions.Default.get -> PowerSharp.AgentInterface.History.OperationLogOptions!
 static PowerSharp.AgentInterface.History.OperationLogOptions.operator !=(PowerSharp.AgentInterface.History.OperationLogOptions? left, PowerSharp.AgentInterface.History.OperationLogOptions? right) -> bool
 static PowerSharp.AgentInterface.History.OperationLogOptions.operator ==(PowerSharp.AgentInterface.History.OperationLogOptions? left, PowerSharp.AgentInterface.History.OperationLogOptions? right) -> bool
+PowerSharp.Formatting.GroupFormat
+PowerSharp.Formatting.GroupFormat.Fill.get -> PowerSharp.Formatting.Fill?
+PowerSharp.Formatting.GroupFormat.Fill.set -> void
+PowerSharp.Formatting.HiddenFormatting
+PowerSharp.Formatting.HiddenFormatting.Effects.get -> PowerSharp.PreservedPayload?
+PowerSharp.Formatting.HiddenFormatting.Fill.get -> PowerSharp.PreservedPayload?
+PowerSharp.Formatting.HiddenFormatting.Line.get -> PowerSharp.PreservedPayload?
+PowerSharp.Formatting.HiddenFormatting.Payloads.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedPayload!>!
+PowerSharp.Formatting.HiddenFormatting.Scene3D.get -> PowerSharp.PreservedPayload?
+PowerSharp.Formatting.HiddenFormatting.Shape3D.get -> PowerSharp.PreservedPayload?
+PowerSharp.Formatting.ShapeFormat
+PowerSharp.Formatting.ShapeFormat.Fill.get -> PowerSharp.Formatting.Fill?
+PowerSharp.Formatting.ShapeFormat.Fill.set -> void
+PowerSharp.Formatting.ShapeFormat.Hidden.get -> PowerSharp.Formatting.HiddenFormatting?
+PowerSharp.Shapes.AutoShape.Format.get -> PowerSharp.Formatting.ShapeFormat!
+PowerSharp.Shapes.Connector.Format.get -> PowerSharp.Formatting.ShapeFormat!
+PowerSharp.Shapes.GroupShape.Format.get -> PowerSharp.Formatting.GroupFormat!

@@ -21,7 +21,7 @@ namespace PowerSharp.Shapes;
 /// <c>Reroute</c> (S09.11), the formatting (<c>Format</c>, chapter 10) and the style reference (<c>Style</c>, chapter 08).
 /// </para>
 /// </remarks>
-public sealed class Connector : Shape
+public sealed partial class Connector : Shape
 {
     private ConnectionEnd? _start;
     private ConnectionEnd? _end;

@@ -19,7 +19,7 @@ namespace PowerSharp.Shapes;
 /// (S09.02), <c>RecalculateBounds</c> (T09.09.04) and the formatting (<c>Format</c>, chapter 10).
 /// </para>
 /// </remarks>
-public sealed class GroupShape : Shape
+public sealed partial class GroupShape : Shape
 {
     /// <summary>Initializes an empty, detached group without an ID.</summary>
     internal GroupShape()
