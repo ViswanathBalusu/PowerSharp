@@ -731,3 +731,24 @@ static PowerSharp.Text.Fonts.VariationCoordinates.Default.get -> PowerSharp.Text
 static PowerSharp.Text.Fonts.VariationCoordinates.FromNormalized(System.ReadOnlySpan<int> coordinates) -> PowerSharp.Text.Fonts.VariationCoordinates
 static PowerSharp.Text.Fonts.VariationCoordinates.operator !=(PowerSharp.Text.Fonts.VariationCoordinates left, PowerSharp.Text.Fonts.VariationCoordinates right) -> bool
 static PowerSharp.Text.Fonts.VariationCoordinates.operator ==(PowerSharp.Text.Fonts.VariationCoordinates left, PowerSharp.Text.Fonts.VariationCoordinates right) -> bool
+PowerSharp.Text.Unicode.DictionarySegmenter
+PowerSharp.Text.Unicode.DictionarySegmenter.DictionarySegmenter(System.Collections.Generic.IEnumerable<PowerSharp.Text.Unicode.WordList!>! lists) -> void
+PowerSharp.Text.Unicode.DictionarySegmenter.GetBoundaries(System.ReadOnlySpan<char> text) -> System.Collections.Generic.IReadOnlyList<int>!
+PowerSharp.Text.Unicode.DictionarySegmenter.GetWordList(PowerSharp.Text.Unicode.SegmentationScript script) -> PowerSharp.Text.Unicode.WordList?
+PowerSharp.Text.Unicode.LineBreakTailoring.WordSegmenter.get -> PowerSharp.Text.Unicode.DictionarySegmenter?
+PowerSharp.Text.Unicode.LineBreakTailoring.WordSegmenter.init -> void
+PowerSharp.Text.Unicode.SegmentationScript
+PowerSharp.Text.Unicode.SegmentationScript.Khmer = 2 -> PowerSharp.Text.Unicode.SegmentationScript
+PowerSharp.Text.Unicode.SegmentationScript.Lao = 1 -> PowerSharp.Text.Unicode.SegmentationScript
+PowerSharp.Text.Unicode.SegmentationScript.Myanmar = 3 -> PowerSharp.Text.Unicode.SegmentationScript
+PowerSharp.Text.Unicode.SegmentationScript.Thai = 0 -> PowerSharp.Text.Unicode.SegmentationScript
+PowerSharp.Text.Unicode.WordList
+PowerSharp.Text.Unicode.WordList.Contains(System.ReadOnlySpan<char> word) -> bool
+PowerSharp.Text.Unicode.WordList.LongestPrefixLength(System.ReadOnlySpan<char> text) -> int
+PowerSharp.Text.Unicode.WordList.Script.get -> PowerSharp.Text.Unicode.SegmentationScript
+PowerSharp.Text.Unicode.WordList.WordCount.get -> int
+static PowerSharp.Text.Unicode.DictionarySegmenter.Default.get -> PowerSharp.Text.Unicode.DictionarySegmenter!
+static PowerSharp.Text.Unicode.DictionarySegmenter.TryGetScript(int codePoint, out PowerSharp.Text.Unicode.SegmentationScript script) -> bool
+static PowerSharp.Text.Unicode.LineBreakTailoring.PowerPointWithWordSegmentation.get -> PowerSharp.Text.Unicode.LineBreakTailoring!
+static PowerSharp.Text.Unicode.WordList.FromWords(PowerSharp.Text.Unicode.SegmentationScript script, System.Collections.Generic.IEnumerable<string!>! words) -> PowerSharp.Text.Unicode.WordList!
+static PowerSharp.Text.Unicode.WordList.TryLoad(System.ReadOnlySpan<byte> data, out PowerSharp.Text.Unicode.WordList? list) -> bool

@@ -52,6 +52,19 @@ public sealed record LineBreakTailoring(bool EastAsianLineBreak, bool LatinLineB
     public static LineBreakTailoring PowerPoint { get; } = new(true, false, null, ConditionalJapaneseStarter.Normal);
 
     /// <summary>
+    /// Gets <see cref="PowerPoint"/> with <see cref="DictionarySegmenter.Default"/>, which is what layout uses: text in Thai, Lao,
+    /// Khmer and Myanmar breaks between words (chapter 12 section 6.9.1, FR-LYT-116).
+    /// </summary>
+    public static LineBreakTailoring PowerPointWithWordSegmentation { get; } = PowerPoint with { WordSegmenter = DictionarySegmenter.Default };
+
+    /// <summary>
+    /// Gets the segmenter that finds the words of Thai, Lao, Khmer and Myanmar text, or <see langword="null"/> for the behaviour of
+    /// UAX #14, which treats those characters as letters and permits no break between them. With a segmenter, every boundary between
+    /// two words of a run of one of these scripts is a break opportunity, in addition to those that UAX #14 permits.
+    /// </summary>
+    public DictionarySegmenter? WordSegmenter { get; init; }
+
+    /// <summary>
     /// Gets whether a character may hang beyond the end of a line when the paragraph has <c>hangingPunct</c>: U+3001, U+3002,
     /// U+FF0C, U+FF0E, U+002C and U+002E (section 6.9.4).
     /// </summary>

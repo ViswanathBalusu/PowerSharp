@@ -16,7 +16,9 @@ namespace PowerSharp.Text.Unicode;
 /// quotation rules LB15a to LB15d and LB19a, the hyphen rules LB20a and LB21a, the numeric rule LB25, the Brahmic orthographic
 /// syllables of LB28a, regional indicator pairs (LB30a) and emoji modifiers (LB30b). The enumerator is a forward-only
 /// <see langword="ref struct"/> over the caller's memory: it keeps constant state, never allocates, and the same text always gives
-/// the same opportunities.
+/// the same opportunities. A tailoring with a <see cref="LineBreakTailoring.WordSegmenter"/> adds the word boundaries that the
+/// <see cref="DictionarySegmenter"/> finds in Thai, Lao, Khmer and Myanmar text to the opportunities of the rules; the enumeration
+/// then allocates only when it loads a word list for the first time.
 /// </para>
 /// <para>
 /// Each opportunity is the UTF-16 index of the code unit that would start the next line. There is never one at index 0 (LB2) and
@@ -34,10 +36,14 @@ namespace PowerSharp.Text.Unicode;
 public ref struct LineBreakEnumerator
 {
     private readonly ReadOnlySpan<char> _text;
+    private readonly DictionarySegmenter? _segmenter;
     private LineBreakRules _rules;
     private int _next;
     private int _current;
     private bool _mandatory;
+    private int _runEnd;
+    private int _wordEnd;
+    private SegmentationScript _runScript;
 
     /// <summary>Initializes an enumerator over text with the default of UAX #14 and no tailoring.</summary>
     /// <param name="text">The text, UTF-16.</param>
@@ -57,9 +63,13 @@ public ref struct LineBreakEnumerator
     {
         _text = text;
         _rules = new LineBreakRules(tailoring);
+        _segmenter = tailoring?.WordSegmenter;
         _next = 0;
         _current = 0;
         _mandatory = false;
+        _runEnd = 0;
+        _wordEnd = 0;
+        _runScript = default;
     }
 
     /// <summary>Gets the UTF-16 index of the current break opportunity: the text may break before the code unit at this index.</summary>
@@ -86,6 +96,11 @@ public ref struct LineBreakEnumerator
             int codePoint = LineBreakRules.ReadCodePoint(text, index, out int length);
             _next = index + length;
             LineBreakDecision decision = _rules.Next(codePoint, text, _next);
+            if (_segmenter is not null && AtWordBoundary(_segmenter, text, index) && decision == LineBreakDecision.NoBreak)
+            {
+                decision = LineBreakDecision.Break;
+            }
+
             if (decision != LineBreakDecision.NoBreak)
             {
                 _current = index;
@@ -101,6 +116,33 @@ public ref struct LineBreakEnumerator
             _current = text.Length;
             _mandatory = _rules.EndsWithMandatoryBreak;
             return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Tells whether a dictionary word of Thai, Lao, Khmer or Myanmar text ends before the code point at an index, and keeps track of the run
+    /// of such text that the index is in: the next word end is found only when the enumeration reaches the previous one.
+    /// </summary>
+    private bool AtWordBoundary(DictionarySegmenter segmenter, ReadOnlySpan<char> text, int index)
+    {
+        if (index < _runEnd)
+        {
+            if (index != _wordEnd)
+            {
+                return false;
+            }
+
+            _wordEnd = segmenter.NextWordEnd(text, index, _runEnd, _runScript);
+            return true;
+        }
+
+        if (segmenter.TryStartRun(text, index, out int runEnd, out SegmentationScript script))
+        {
+            _runEnd = runEnd;
+            _runScript = script;
+            _wordEnd = segmenter.NextWordEnd(text, index, runEnd, script);
         }
 
         return false;

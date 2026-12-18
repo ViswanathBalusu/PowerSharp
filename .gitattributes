@@ -22,3 +22,9 @@ eng/ecma376/*/** -text
 
 # Golden PSDL files (tests/fixtures/psdl): byte-exact, written only by tools/RegeneratePsdlGoldens
 *.psdl binary
+
+# Pinned ICU word lists for the dictionary-based segmenter: byte-exact, so the SHA-256 values of eng/dictionaries/versions.json hold on every checkout
+eng/dictionaries/*/** -text
+
+# Generated word list tries (tools/UnicodeGen/DictionaryGen.cs)
+*.wdict binary

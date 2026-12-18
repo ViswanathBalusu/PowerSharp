@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "version": "79.1",
+  "source": "https://github.com/unicode-org/icu/tree/release-79.1/icu4c/source/data/brkitr/dictionaries",
+  "license": "Unicode-3.0",
+  "files": [
+    { "name": "LICENSE", "url": "https://raw.githubusercontent.com/unicode-org/icu/release-79.1/LICENSE", "sha256": "e09827667e0bb3c808b2a463548ba814a5e6249b67353234d70c8dfc2bcc417d" },
+    { "name": "thaidict.txt", "url": "https://raw.githubusercontent.com/unicode-org/icu/release-79.1/icu4c/source/data/brkitr/dictionaries/thaidict.txt", "sha256": "3166abde40c0f44ab91c28f5ce96d7d1472cb7882e1c0bda0a72f8f69dba4274", "script": "Thai", "output": "thai", "words": 26383 },
+    { "name": "laodict.txt", "url": "https://raw.githubusercontent.com/unicode-org/icu/release-79.1/icu4c/source/data/brkitr/dictionaries/laodict.txt", "sha256": "3c876934a3fa81031d2333525eafaca6a7c9f842e3b98f18c38880420afb5d36", "script": "Lao", "output": "lao", "words": 30550 },
+    { "name": "khmerdict.txt", "url": "https://raw.githubusercontent.com/unicode-org/icu/release-79.1/icu4c/source/data/brkitr/dictionaries/khmerdict.txt", "sha256": "87bee2d17cd5148aa36957eb05409eefc124de8ad519b81b789298ef3e60b5d9", "script": "Khmer", "output": "khmer", "words": 81028 },
+    { "name": "burmesedict.txt", "url": "https://raw.githubusercontent.com/unicode-org/icu/release-79.1/icu4c/source/data/brkitr/dictionaries/burmesedict.txt", "sha256": "61d8abc3d9102b2f9bf0c9f44db0d7ab89b18172d8cd26832e4c83174bd8673b", "script": "Myanmar", "output": "myanmar", "words": 41120 }
+  ]
+}

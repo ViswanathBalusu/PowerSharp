@@ -18,6 +18,49 @@
     <EmbeddedResource Include="Fonts\Data\WingdingsToUnicode.json" LogicalName="PowerSharp.Text.Fonts.WingdingsToUnicode.json" />
   </ItemGroup>
 
+  <!--
+    The word lists of the dictionary-based segmenter for Thai, Lao, Khmer and Myanmar (T12.08.08, FR-LYT-116): compact tries that
+    tools/UnicodeGen/DictionaryGen.cs generates from the pinned ICU dictionaries of eng/dictionaries/, read by DictionarySegmenter.
+    The generated files are committed. The target below regenerates them when an input is newer than the outputs, like
+    eng/Unicode.targets does for the Unicode tables; opt out with -p:PowerSharpGenerateDictionaries=false (off when CI=true, where
+    the check mode of the generator verifies the committed files).
+  -->
+  <ItemGroup>
+    <EmbeddedResource Include="Unicode\LineBreaking\Data\thai.wlist" LogicalName="PowerSharp.Text.Unicode.LineBreaking.Data.thai.wlist" />
+    <EmbeddedResource Include="Unicode\LineBreaking\Data\lao.wlist" LogicalName="PowerSharp.Text.Unicode.LineBreaking.Data.lao.wlist" />
+    <EmbeddedResource Include="Unicode\LineBreaking\Data\khmer.wlist" LogicalName="PowerSharp.Text.Unicode.LineBreaking.Data.khmer.wlist" />
+    <EmbeddedResource Include="Unicode\LineBreaking\Data\myanmar.wlist" LogicalName="PowerSharp.Text.Unicode.LineBreaking.Data.myanmar.wlist" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <PowerSharpGenerateDictionaries Condition="'$(PowerSharpGenerateDictionaries)' == '' and '$(CI)' == 'true'">false</PowerSharpGenerateDictionaries>
+    <PowerSharpGenerateDictionaries Condition="'$(PowerSharpGenerateDictionaries)' == ''">true</PowerSharpGenerateDictionaries>
+    <_PowerSharpDictionaryDotnetHost Condition="'$(DOTNET_HOST_PATH)' != ''">$(DOTNET_HOST_PATH)</_PowerSharpDictionaryDotnetHost>
+    <_PowerSharpDictionaryDotnetHost Condition="'$(_PowerSharpDictionaryDotnetHost)' == ''">dotnet</_PowerSharpDictionaryDotnetHost>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(PowerSharpGenerateDictionaries)' == 'true'">
+    <_PowerSharpDictionaryInput Include="$(PowerSharpRepoRoot)eng/dictionaries/versions.json" />
+    <_PowerSharpDictionaryInput Include="$(PowerSharpRepoRoot)eng/dictionaries/*/*.txt" />
+    <_PowerSharpDictionaryInput Include="$(PowerSharpRepoRoot)tools/UnicodeGen/DictionaryGen.cs" />
+    <_PowerSharpDictionaryInput Include="$(MSBuildProjectDirectory)/Unicode/LineBreaking/WordListBuilder.cs" />
+    <_PowerSharpDictionaryOutput Include="$(MSBuildProjectDirectory)/Unicode/LineBreaking/Data/thai.wlist" />
+    <_PowerSharpDictionaryOutput Include="$(MSBuildProjectDirectory)/Unicode/LineBreaking/Data/lao.wlist" />
+    <_PowerSharpDictionaryOutput Include="$(MSBuildProjectDirectory)/Unicode/LineBreaking/Data/khmer.wlist" />
+    <_PowerSharpDictionaryOutput Include="$(MSBuildProjectDirectory)/Unicode/LineBreaking/Data/myanmar.wlist" />
+  </ItemGroup>
+
+  <Target Name="PowerSharpGenerateDictionaries"
+          BeforeTargets="CoreCompile"
+          Condition="'$(PowerSharpGenerateDictionaries)' == 'true' and '$(DesignTimeBuild)' != 'true'"
+          Inputs="@(_PowerSharpDictionaryInput)"
+          Outputs="@(_PowerSharpDictionaryOutput)">
+    <Message Importance="high" Text="$(MSBuildProjectName): word list inputs changed, regenerating Unicode/LineBreaking/Data with tools/UnicodeGen/DictionaryGen.cs" />
+    <Exec Command="&quot;$(_PowerSharpDictionaryDotnetHost)&quot; run --no-cache tools/UnicodeGen/DictionaryGen.cs -- generate"
+          WorkingDirectory="$(PowerSharpRepoRoot)" />
+    <Touch Files="@(_PowerSharpDictionaryOutput)" />
+  </Target>
+
   <ItemGroup>
     <ProjectReference Include="..\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
     <ProjectReference Include="..\PowerSharp.Graphics\PowerSharp.Graphics.csproj" />
