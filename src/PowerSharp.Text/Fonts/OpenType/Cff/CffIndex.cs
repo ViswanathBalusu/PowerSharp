@@ -52,37 +52,64 @@ internal readonly struct CffIndex
     /// <returns><see langword="true"/> when the INDEX is sound.</returns>
     public static bool TryParse(ReadOnlyMemory<byte> data, long offset, out CffIndex index, out string? fault)
     {
+        return TryParseIndex(data, offset, 2, out index, out fault);
+    }
+
+    /// <summary>
+    /// Reads and checks a <c>CFF2</c> INDEX at an offset of the <c>CFF2</c> data (OpenType 1.9.1, "CFF2", "INDEX Data"): the same
+    /// structure with a 32-bit count, so that an empty INDEX is four bytes.
+    /// </summary>
+    /// <param name="data">The whole <c>CFF2</c> table; offsets are relative to its start.</param>
+    /// <param name="offset">The offset of the INDEX.</param>
+    /// <param name="index">The INDEX, or <see cref="Empty"/> when it is broken.</param>
+    /// <param name="fault">What is wrong, in one sentence, or <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> when the INDEX is sound.</returns>
+    public static bool TryParseCff2(ReadOnlyMemory<byte> data, long offset, out CffIndex index, out string? fault)
+    {
+        return TryParseIndex(data, offset, 4, out index, out fault);
+    }
+
+    private static bool TryParseIndex(ReadOnlyMemory<byte> data, long offset, int countSize, out CffIndex index, out string? fault)
+    {
         index = Empty;
         ReadOnlySpan<byte> span = data.Span;
-        if (!FontDataReader.IsRangeValid(span.Length, offset, 2))
+        if (!FontDataReader.IsRangeValid(span.Length, offset, countSize))
         {
             fault = "The INDEX lies outside the CFF data.";
             return false;
         }
 
         int start = (int)offset;
-        int count = (span[start] << 8) | span[start + 1];
-        if (count == 0)
+        uint rawCount = ReadOffset(span, start, countSize);
+        if (rawCount == 0)
         {
-            index = new CffIndex(data, start, 0, 0, 0, 0, start + 2);
+            index = new CffIndex(data, start, 0, 0, 0, 0, start + countSize);
             fault = null;
             return true;
         }
 
-        if (start + 2 >= span.Length)
+        if (start + countSize >= span.Length)
         {
             fault = "The INDEX has no offset size.";
             return false;
         }
 
-        int offSize = span[start + 2];
+        int offSize = span[start + countSize];
         if (offSize is < 1 or > 4)
         {
             fault = "The offset size of the INDEX is not 1 to 4.";
             return false;
         }
 
-        int offsetArray = start + 3;
+        // A count above the bytes of the data cannot have its offsets inside them; this also keeps it in the range of int.
+        if (rawCount >= (uint)span.Length)
+        {
+            fault = "The offsets of the INDEX extend past the end of the CFF data.";
+            return false;
+        }
+
+        int count = (int)rawCount;
+        int offsetArray = start + countSize + 1;
         long arrayLength = (long)(count + 1) * offSize;
         if (!FontDataReader.IsRangeValid(span.Length, offsetArray, arrayLength))
         {

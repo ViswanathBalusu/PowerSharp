@@ -27,7 +27,7 @@ public enum FontOutlineFormat
     /// <summary>Cubic Type 2 charstrings in a <c>CFF </c> table.</summary>
     Cff = 1,
 
-    /// <summary>Cubic charstrings in a <c>CFF2</c> table; they are not interpreted yet, so the outlines are empty.</summary>
+    /// <summary>Cubic charstrings in a <c>CFF2</c> table, which vary through <c>blend</c> at the instances of a variable face (FR-LYT-015).</summary>
     Cff2 = 2,
 
     /// <summary>No outlines, only bitmaps (<c>EBDT</c>, <c>CBDT</c>, <c>sbix</c> or <c>bdat</c>); such a face is used only when no outline face matches (FR-LYT-026).</summary>
@@ -134,6 +134,7 @@ public sealed partial class FontFace : IFontFaceRef
     private readonly Lazy<HmtxTable?> _hmtx;
     private readonly Lazy<GlyfTable?> _glyf;
     private readonly Lazy<CffTable?> _cff;
+    private readonly Lazy<Cff2Table?> _cff2;
     private readonly Lazy<VerticalMetrics> _vertical;
     private readonly Lazy<FontMetrics> _metrics;
     private readonly Lazy<FontFaceId> _id;
@@ -180,6 +181,7 @@ public sealed partial class FontFace : IFontFaceRef
         _hmtx = new Lazy<HmtxTable?>(() => HmtxTable.Load(Checked(SfntTag.Hmtx), _reporter, _hhea, GlyphCount), Mode);
         _glyf = new Lazy<GlyfTable?>(LoadGlyf, Mode);
         _cff = new Lazy<CffTable?>(LoadCff, Mode);
+        _cff2 = new Lazy<Cff2Table?>(LoadCff2, Mode);
         _vertical = new Lazy<VerticalMetrics>(LoadVerticalMetrics, Mode);
         _metrics = new Lazy<FontMetrics>(ComputeMetrics, Mode);
         _id = new Lazy<FontFaceId>(() => new FontFaceId(_directory.Source.Name, _directory.FaceIndex, _directory.Source.ComputeSha256()), Mode);
@@ -376,8 +378,8 @@ public sealed partial class FontFace : IFontFaceRef
 
     /// <summary>Gets the outline of a glyph in font units, y up, composites flattened (FR-LYT-023), at a variation instance (FR-LYT-332).</summary>
     /// <param name="glyphId">The glyph ID.</param>
-    /// <param name="coordinates">The variation instance; the default instance for a static face, or when omitted. TrueType outlines vary through <c>gvar</c>.</param>
-    /// <returns>The outline; <see cref="GlyphOutline.Empty"/> for a glyph without contours, a broken glyph (PS1202), and every glyph of a <see cref="FontOutlineFormat.Cff2"/> or <see cref="FontOutlineFormat.BitmapOnly"/> face.</returns>
+    /// <param name="coordinates">The variation instance; the default instance for a static face, or when omitted. TrueType outlines vary through <c>gvar</c>, <c>CFF2</c> outlines through <c>blend</c>.</param>
+    /// <returns>The outline; <see cref="GlyphOutline.Empty"/> for a glyph without contours, a broken glyph (PS1202), and every glyph of a <see cref="FontOutlineFormat.BitmapOnly"/> face.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="glyphId"/> is not less than <see cref="GlyphCount"/>.</exception>
     public GlyphOutline GetOutline(ushort glyphId, in VariationCoordinates coordinates = default)
     {
@@ -394,6 +396,9 @@ public sealed partial class FontFace : IFontFaceRef
             case FontOutlineFormat.Cff:
                 var sink = new OutlineSink();
                 return DrawCff(glyphId, sink, out _) ? sink.ToOutline() : GlyphOutline.Empty;
+            case FontOutlineFormat.Cff2:
+                var cff2Sink = new OutlineSink();
+                return DrawCff2(glyphId, cff2Sink, null) ? cff2Sink.ToOutline() : GlyphOutline.Empty;
             default:
                 return GlyphOutline.Empty;
         }
@@ -672,7 +677,6 @@ public sealed partial class FontFace : IFontFaceRef
 
         if (hasCff2)
         {
-            FontFaults.ReportFault(reporter, directory.Source.Name, null, "face " + directory.FaceIndex.ToString(CultureInfo.InvariantCulture) + "/CFF2", "CFF2 charstrings are not interpreted yet; the glyphs have empty outlines.");
             return FontOutlineFormat.Cff2;
         }
 
@@ -793,6 +797,43 @@ public sealed partial class FontFace : IFontFaceRef
         }
     }
 
+    private Cff2Table? LoadCff2()
+    {
+        if (OutlineFormat != FontOutlineFormat.Cff2)
+        {
+            return null;
+        }
+
+        try
+        {
+            return Cff2Table.Load(Checked(SfntTag.Cff2), _reporter);
+        }
+        catch (CorruptDocumentException)
+        {
+            // PS1201 was reported: the CFF2 table is unusable, so the glyphs have empty outlines.
+            return null;
+        }
+    }
+
+    // Draws a CFF2 glyph at an instance; null variations draw the default instance.
+    private bool DrawCff2(int glyphId, ICharstringPathSink sink, CharstringVariations? variations)
+    {
+        if (_cff2.Value is not { } cff2)
+        {
+            return false;
+        }
+
+        try
+        {
+            return cff2.TryDrawGlyph(glyphId, sink, variations);
+        }
+        catch (CorruptDocumentException)
+        {
+            // PS1201 was reported: the glyph needs more than Font.MaxCharstringOperations operations (FR-LYT-430); it draws nothing.
+            return false;
+        }
+    }
+
     private GlyphBox GetGlyphBox(int glyphId)
     {
         switch (OutlineFormat)
@@ -808,6 +849,10 @@ public sealed partial class FontFace : IFontFaceRef
                 var box = new ControlBoxSink();
                 bool drawn = DrawCff(glyphId, box, out float width);
                 return new GlyphBox(box.HasPoints ? box.ToRectangle() : default, box.HasPoints, width, drawn);
+            case FontOutlineFormat.Cff2:
+                var cff2Box = new ControlBoxSink();
+                DrawCff2(glyphId, cff2Box, null);
+                return new GlyphBox(cff2Box.HasPoints ? cff2Box.ToRectangle() : default, cff2Box.HasPoints, 0, false);
             default:
                 return default;
         }

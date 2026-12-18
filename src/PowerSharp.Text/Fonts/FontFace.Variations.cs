@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Text.Fonts.OpenType;
+using PowerSharp.Text.Fonts.OpenType.Cff;
 using PowerSharp.Text.Fonts.OpenType.Tables;
 using PowerSharp.Text.Fonts.Variations;
 
@@ -65,7 +66,7 @@ public sealed partial class FontFace
 
         MvarTable? mvar = tables.Mvar;
         ItemVariationInstance? instance = mvar?.Store is { } store ? tables.GetInstance(store, coordinates) : null;
-        if ((instance is null || instance.IsNeutral) && tables.Gvar is null)
+        if ((instance is null || instance.IsNeutral) && tables.Gvar is null && OutlineFormat != FontOutlineFormat.Cff2)
         {
             return metrics;
         }
@@ -160,12 +161,39 @@ public sealed partial class FontFace
     private bool TryGetVariedGlyph(int glyphId, in VariationCoordinates coordinates, out VariedGlyph varied)
     {
         varied = default;
+        if (OutlineFormat == FontOutlineFormat.Cff2)
+        {
+            return TryGetVariedCff2Glyph(glyphId, coordinates, out varied);
+        }
+
         if (OutlineFormat != FontOutlineFormat.TrueType || GetVariationTables()?.Gvar is not { } gvar || _glyf.Value is not { } glyf)
         {
             return false;
         }
 
         varied = glyf.GetVariedGlyph(glyphId, gvar, coordinates.Normalized);
+        return true;
+    }
+
+    // A CFF2 glyph at an instance (FR-LYT-015): the blends of its charstring take the deltas of the instance; CFF2 has no phantom points.
+    private bool TryGetVariedCff2Glyph(int glyphId, in VariationCoordinates coordinates, out VariedGlyph varied)
+    {
+        varied = default;
+        if (GetVariationTables() is not { } tables || _cff2.Value is not { } cff2 || tables.GetCharstringVariations(cff2, coordinates) is not { } variations)
+        {
+            return false;
+        }
+
+        var outline = new OutlineSink();
+        var box = new ControlBoxSink();
+        if (!DrawCff2(glyphId, new TeeSink(outline, box), variations))
+        {
+            // A broken charstring is broken at every instance: PS1202 was reported once, and the glyph is empty.
+            varied = new VariedGlyph(GlyphOutline.Empty, default, false, default);
+            return true;
+        }
+
+        varied = new VariedGlyph(outline.ToOutline(), box.HasPoints ? box.ToRectangle() : default, box.HasPoints, default);
         return true;
     }
 
@@ -294,6 +322,7 @@ public sealed partial class FontFace
         private CachedInstance? _hvar;
         private CachedInstance? _vvar;
         private CachedInstance? _mvar;
+        private CachedCharstringVariations? _cff2;
 
         public VariationTables(GvarTable? gvar, HvarTable? hvar, HvarTable? vvar, MvarTable? mvar)
         {
@@ -342,6 +371,53 @@ public sealed partial class FontFace
             return created.Deltas;
         }
 
+        /// <summary>Gets the variations of the charstrings of a <c>CFF2</c> table at an instance, reusing those of the last instance asked for.</summary>
+        /// <param name="table">The <c>CFF2</c> table of the face.</param>
+        /// <param name="coordinates">The instance.</param>
+        /// <returns>The variations; <see langword="null"/> when the table has no variation store.</returns>
+        public CharstringVariations? GetCharstringVariations(Cff2Table table, in VariationCoordinates coordinates)
+        {
+            CachedCharstringVariations? cached = Volatile.Read(ref _cff2);
+            if (cached is not null && cached.Coordinates == coordinates)
+            {
+                return cached.Variations;
+            }
+
+            var created = new CachedCharstringVariations(coordinates, table.CreateVariations(coordinates.Normalized));
+            Volatile.Write(ref _cff2, created);
+            return created.Variations;
+        }
+
         private sealed record CachedInstance(VariationCoordinates Coordinates, ItemVariationInstance Deltas);
+
+        private sealed record CachedCharstringVariations(VariationCoordinates Coordinates, CharstringVariations? Variations);
+    }
+
+    /// <summary>Sends the outline of a charstring to two sinks: the outline and its control box.</summary>
+    private sealed class TeeSink(ICharstringPathSink first, ICharstringPathSink second) : ICharstringPathSink
+    {
+        public void MoveTo(float x, float y)
+        {
+            first.MoveTo(x, y);
+            second.MoveTo(x, y);
+        }
+
+        public void LineTo(float x, float y)
+        {
+            first.LineTo(x, y);
+            second.LineTo(x, y);
+        }
+
+        public void CubicTo(float x1, float y1, float x2, float y2, float x, float y)
+        {
+            first.CubicTo(x1, y1, x2, y2, x, y);
+            second.CubicTo(x1, y1, x2, y2, x, y);
+        }
+
+        public void ClosePath()
+        {
+            first.ClosePath();
+            second.ClosePath();
+        }
     }
 }

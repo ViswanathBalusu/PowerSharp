@@ -504,7 +504,7 @@ internal sealed class CffTable
         return index;
     }
 
-    private static double[] ReadArray(CffDict dict, int op, double[] defaults, string name, int dictOffset, in TableDiagnostics diagnostics)
+    internal static double[] ReadArray(CffDict dict, int op, double[] defaults, string name, int dictOffset, in TableDiagnostics diagnostics)
     {
         if (!dict.Contains(op))
         {
@@ -657,7 +657,7 @@ internal sealed class CffTable
         return null;
     }
 
-    private static int ToInteger(double value)
+    internal static int ToInteger(double value)
     {
         return value is >= int.MinValue and <= int.MaxValue && value == Math.Floor(value) ? (int)value : -1;
     }

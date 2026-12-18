@@ -365,7 +365,9 @@ internal static class VariableFontTestData
         return longOffsets ? writer.U32((uint)offset) : writer.U16(offset / 2);
     }
 
-    private static byte[] Names()
+    /// <summary>Writes the <c>name</c> table of the test faces, with the axis names of <see cref="Fvar"/> (IDs 256 and 257).</summary>
+    /// <returns>The table.</returns>
+    public static byte[] Names()
     {
         (int Id, string Text)[] names = [(1, "Var Test"), (2, "Regular"), (4, "Var Test"), (6, "VarTest-Regular"), (256, "Weight"), (257, "Width")];
         FontTableWriter header = new FontTableWriter().U16(0).U16(names.Length).U16(6 + (12 * names.Length));

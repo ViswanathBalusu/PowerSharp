@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using PowerSharp.Text.Fonts.Variations;
 
 namespace PowerSharp.Text.Fonts.OpenType.Cff;
 
@@ -86,6 +87,14 @@ internal sealed class CffDict
     public const int ExpansionFactor = Escape + 18;
     public const int InitialRandomSeed = Escape + 19;
 
+    // CFF2 operators (OpenType 1.9.1, "CFF2"): vsindex and blend in a Private DICT, VariationStore in the Top DICT.
+    public const int VsIndex = 22;
+    public const int Blend = 23;
+    public const int VariationStore = 24;
+
+    /// <summary>The most operands an operator of a <c>CFF2</c> DICT may have: the <c>CFF2</c> operand stack limit.</summary>
+    public const int MaxCff2Operands = 513;
+
     private const int MaxRealLength = 64;
 
     private readonly double[] _operands;
@@ -111,17 +120,47 @@ internal sealed class CffDict
     /// <returns><see langword="true"/> when the DICT is well formed.</returns>
     public static bool TryParse(ReadOnlySpan<byte> data, out CffDict dict, out string? fault, out int faultOffset)
     {
+        return TryParseDict(data, cff2: false, null, out dict, out fault, out faultOffset);
+    }
+
+    /// <summary>
+    /// Parses the bytes of a <c>CFF2</c> DICT (OpenType 1.9.1, "CFF2", "DICT Data"): operators up to 24, among them <c>vsindex</c> (22),
+    /// <c>blend</c> (23) and <c>VariationStore</c> (24), and up to <see cref="MaxCff2Operands"/> operands.
+    /// </summary>
+    /// <remarks>
+    /// <c>vsindex</c> is kept as an entry and selects the item variation data of the <c>blend</c> operators after it (0 before it).
+    /// <c>blend</c> is applied at the default instance: its <c>n</c> default values stay on the operand stack for the next operator and its
+    /// deltas are dropped, so the DICT holds the values of the default instance (hint values do not vary in outlines). A <c>blend</c> needs
+    /// the region count of its item variation data, from <paramref name="regions"/>; without the store, with a <c>vsindex</c> the store does
+    /// not have, or with too few operands, the DICT is malformed.
+    /// </remarks>
+    /// <param name="data">The DICT bytes.</param>
+    /// <param name="regions">The item variation store of the font, or <see langword="null"/> when it has none (the Top DICT is parsed before the store is known).</param>
+    /// <param name="dict">The DICT, or <see cref="Empty"/> when it is malformed.</param>
+    /// <param name="fault">What is wrong, in one sentence, with the offset of the fault in <paramref name="faultOffset"/>; or <see langword="null"/>.</param>
+    /// <param name="faultOffset">The offset of the fault in <paramref name="data"/>.</param>
+    /// <returns><see langword="true"/> when the DICT is well formed.</returns>
+    public static bool TryParseCff2(ReadOnlySpan<byte> data, ItemVariationStore? regions, out CffDict dict, out string? fault, out int faultOffset)
+    {
+        return TryParseDict(data, cff2: true, regions, out dict, out fault, out faultOffset);
+    }
+
+    private static bool TryParseDict(ReadOnlySpan<byte> data, bool cff2, ItemVariationStore? regions, out CffDict dict, out string? fault, out int faultOffset)
+    {
         dict = Empty;
         faultOffset = 0;
         var operands = new List<double>();
         var entries = new List<Entry>();
         int pending = 0;
         int position = 0;
+        int lastOperator = cff2 ? VariationStore : 21;
+        int maxOperands = cff2 ? MaxCff2Operands : MaxOperands;
+        int vsindex = 0;
         while (position < data.Length)
         {
             int start = position;
             byte b0 = data[position++];
-            if (b0 <= 21)
+            if (b0 <= lastOperator)
             {
                 int op = b0;
                 if (b0 == 12)
@@ -136,14 +175,31 @@ internal sealed class CffDict
                     op = Escape + data[position++];
                 }
 
+                if (cff2 && op == Blend)
+                {
+                    fault = ApplyBlendAtDefault(operands, ref pending, regions, vsindex);
+                    if (fault is not null)
+                    {
+                        faultOffset = start;
+                        return false;
+                    }
+
+                    continue;
+                }
+
+                if (cff2 && op == VsIndex)
+                {
+                    vsindex = pending > 0 && operands[^1] is >= 0 and <= ushort.MaxValue ? (int)operands[^1] : -1;
+                }
+
                 entries.Add(new Entry(op, operands.Count - pending, pending));
                 pending = 0;
                 continue;
             }
 
-            if (pending == MaxOperands)
+            if (pending == maxOperands)
             {
-                fault = "A DICT operator has more than 48 operands.";
+                fault = cff2 ? "A DICT operator has more than 513 operands." : "A DICT operator has more than 48 operands.";
                 faultOffset = start;
                 return false;
             }
@@ -319,6 +375,39 @@ internal sealed class CffDict
         }
 
         return -1;
+    }
+
+    // Replaces the operands of a DICT blend by its default values; returns the fault, or null.
+    private static string? ApplyBlendAtDefault(List<double> operands, ref int pending, ItemVariationStore? regions, int vsindex)
+    {
+        if (pending < 1)
+        {
+            return "A DICT blend has no value count.";
+        }
+
+        int regionCount = regions is null || vsindex < 0 ? -1 : regions.GetRegionIndexCount(vsindex);
+        if (regionCount < 0)
+        {
+            return "A DICT blend has no item variation data for its vsindex.";
+        }
+
+        double last = operands[^1];
+        if (last is < 0 or > MaxCff2Operands || last != Math.Floor(last))
+        {
+            return "The value count of a DICT blend is not a whole number of operands.";
+        }
+
+        int count = (int)last;
+        long needed = ((long)count * (regionCount + 1)) + 1;
+        if (needed > pending)
+        {
+            return "A DICT blend has fewer operands than its values and regions need.";
+        }
+
+        int first = operands.Count - (int)needed;
+        operands.RemoveRange(first + count, (int)needed - count);
+        pending -= (int)needed - count;
+        return null;
     }
 
     private static bool TryReadReal(ReadOnlySpan<byte> data, ref int position, out double value)

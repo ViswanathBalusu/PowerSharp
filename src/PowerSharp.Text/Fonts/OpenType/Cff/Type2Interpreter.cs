@@ -52,7 +52,18 @@ internal readonly record struct SeacComponents(int AccentX, int AccentY, int Bas
 /// <param name="DefaultWidth"><c>defaultWidthX</c>, 16.16 fixed point.</param>
 /// <param name="NominalWidth"><c>nominalWidthX</c>, 16.16 fixed point.</param>
 /// <param name="RandomSeed"><c>initialRandomSeed</c> of the Private DICT, the seed of the <c>random</c> operator.</param>
-internal readonly record struct CharstringContext(CffIndex GlobalSubrs, CffIndex LocalSubrs, int DefaultWidth, int NominalWidth, int RandomSeed);
+/// <param name="IsCff2">Whether the charstring is of a <c>CFF2</c> table, which the interpreter then runs in the <c>CFF2</c> dialect (<see cref="CharstringVariations"/>).</param>
+/// <param name="VariationIndex">The <c>vsindex</c> of the Private DICT of a <c>CFF2</c> glyph: the item variation data its <c>blend</c> operators use until a <c>vsindex</c> operator selects another.</param>
+/// <param name="Variations">The region scalars of the instance for <c>blend</c>; <see langword="null"/> when the <c>CFF2</c> table has no variation store, so that <c>blend</c> is an error.</param>
+internal readonly record struct CharstringContext(
+    CffIndex GlobalSubrs,
+    CffIndex LocalSubrs,
+    int DefaultWidth,
+    int NominalWidth,
+    int RandomSeed,
+    bool IsCff2 = false,
+    int VariationIndex = 0,
+    CharstringVariations? Variations = null);
 
 /// <summary>
 /// Follows a charstring as the interpreter executes it (the CFF subsetter of chapter 12 section 6.18.3): the bytes of every number and
@@ -91,11 +102,21 @@ internal interface ICharstringTracer
 /// complete group are ignored; too few are an error. Reaching the end of a charstring without <c>endchar</c> ends the glyph, and the
 /// end of a subroutine without <c>return</c> returns, as common interpreters do.
 /// </para>
+/// <para>
+/// With <see cref="CharstringContext.IsCff2"/> the interpreter runs the <c>CFF2</c> dialect (OpenType 1.9.1, "CFF2", "CFF2 CharString
+/// Format"; chapter 12 FR-LYT-015): the operand stack holds <see cref="Cff2MaxStack"/> values; there is no width operand and no transient
+/// array; <c>endchar</c>, <c>return</c>, <c>dotsection</c> and the arithmetic, storage and conditional operators are reserved, because a
+/// <c>CFF2</c> charstring and subroutine simply end with their data; and <c>vsindex</c> and <c>blend</c> apply the variations of the
+/// instance (<see cref="CharstringVariations"/>).
+/// </para>
 /// </remarks>
 internal ref struct Type2Interpreter
 {
     /// <summary>The size of the operand stack (TN5177, Appendix B).</summary>
     public const int MaxStack = 48;
+
+    /// <summary>The size of the operand stack of a <c>CFF2</c> charstring (OpenType 1.9.1, "CFF2", "maxstack").</summary>
+    public const int Cff2MaxStack = 513;
 
     /// <summary>The deepest subroutine nesting (TN5177, Appendix B).</summary>
     public const int MaxSubroutineDepth = 10;
@@ -114,8 +135,11 @@ internal ref struct Type2Interpreter
     private readonly CharstringPath _path;
     private readonly int _localBias;
     private readonly int _globalBias;
+    private readonly int _stackLimit;
+    private readonly bool _cff2;
     private ICharstringTracer? _tracer;
     private FrameBuffer _frames;
+    private int _vsindex;
     private int _count;
     private int _operations;
     private int _stems;
@@ -130,14 +154,16 @@ internal ref struct Type2Interpreter
     private uint _random;
 
     /// <summary>Initializes an interpreter.</summary>
-    /// <param name="stack">The operand stack, at least <see cref="MaxStack"/> values; usually <see langword="stackalloc"/>.</param>
-    /// <param name="transient">The transient array, at least <see cref="TransientArraySize"/> values.</param>
+    /// <param name="stack">The operand stack, at least <see cref="MaxStack"/> values (<see cref="Cff2MaxStack"/> for <c>CFF2</c>); usually <see langword="stackalloc"/>.</param>
+    /// <param name="transient">The transient array, at least <see cref="TransientArraySize"/> values; not used, and may be empty, for <c>CFF2</c>.</param>
     /// <param name="context">The subroutines and width values.</param>
     /// <param name="path">Where the outline goes; it is not cleared.</param>
     public Type2Interpreter(Span<int> stack, Span<int> transient, in CharstringContext context, CharstringPath path)
     {
         ArgumentNullException.ThrowIfNull(path);
-        if (stack.Length < MaxStack || transient.Length < TransientArraySize)
+        _cff2 = context.IsCff2;
+        _stackLimit = _cff2 ? Cff2MaxStack : MaxStack;
+        if (stack.Length < _stackLimit || (!_cff2 && transient.Length < TransientArraySize))
         {
             throw new ArgumentException("The stack or the transient array is too small.", nameof(stack));
         }
@@ -186,7 +212,7 @@ internal ref struct Type2Interpreter
         seac = null;
         _count = 0;
         _stems = 0;
-        _widthParsed = false;
+        _widthParsed = _cff2;
         _hasWidth = false;
         _width = 0;
         _x = 0;
@@ -195,7 +221,11 @@ internal ref struct Type2Interpreter
         _originY = offsetY;
         _contourOpen = false;
         _random = unchecked((uint)_context.RandomSeed);
-        _transient[..TransientArraySize].Clear();
+        _vsindex = _context.VariationIndex;
+        if (!_cff2)
+        {
+            _transient[..TransientArraySize].Clear();
+        }
 
         ReadOnlyMemory<byte> current = charstring;
         ReadOnlySpan<byte> code = current.Span;
@@ -227,7 +257,7 @@ internal ref struct Type2Interpreter
                     return CharstringError.Truncated;
                 }
 
-                if (_count == MaxStack)
+                if (_count == _stackLimit)
                 {
                     return CharstringError.StackOverflow;
                 }
@@ -379,7 +409,7 @@ internal ref struct Type2Interpreter
                     position = 0;
                     continue;
                 case 11: // return
-                    if (depth == 0)
+                    if (depth == 0 || _cff2)
                     {
                         return CharstringError.ReservedOperator;
                     }
@@ -389,7 +419,40 @@ internal ref struct Type2Interpreter
                     position = _frames[depth].Position;
                     code = current.Span;
                     continue;
+                case 15: // vsindex, CFF2 only
+                    if (!_cff2)
+                    {
+                        return CharstringError.ReservedOperator;
+                    }
+
+                    if (_count < 1)
+                    {
+                        return CharstringError.StackUnderflow;
+                    }
+
+                    // The operand selects the item variation data of the blends that follow; the stack is cleared.
+                    _vsindex = _stack[_count - 1] >> 16;
+                    _count = 0;
+                    break;
+                case 16: // blend, CFF2 only
+                    if (!_cff2)
+                    {
+                        return CharstringError.ReservedOperator;
+                    }
+
+                    error = CharstringVariations.Blend(_context.Variations, _vsindex, _stack, ref _count);
+                    if (error != CharstringError.None)
+                    {
+                        return error;
+                    }
+
+                    break;
                 case 14: // endchar
+                    if (_cff2)
+                    {
+                        return CharstringError.ReservedOperator;
+                    }
+
                     error = EndChar(allowSeac, out seac);
                     if (error == CharstringError.None)
                     {
@@ -403,7 +466,14 @@ internal ref struct Type2Interpreter
                         return CharstringError.Truncated;
                     }
 
-                    error = Escape(code[position++]);
+                    int b1 = code[position++];
+                    if (_cff2 && b1 is < 34 or > 37)
+                    {
+                        // CFF2 keeps only the flex operators of the escape set.
+                        return CharstringError.ReservedOperator;
+                    }
+
+                    error = Escape(b1);
                     if (error != CharstringError.None)
                     {
                         return error;
