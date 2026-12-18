@@ -381,7 +381,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.05.01 — Layer lifecycle, bounds and opacity
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T25.08.06
 - Spec: FR-RAS-200, FR-RAS-206, FR-RAS-207, RR-RAS-004

@@ -251,7 +251,7 @@ internal static class HandlerGuards
         // The clip bounds are float rectangles inside the page surface, but the sum of an origin and a size can round to a little more than
         // the surface; the surface itself is the last word.
         RectangleF clip = context.State.ClipBounds;
-        Surface page = context.Target;
+        Surface page = context.State.Target;
         double left = Math.Max(Math.Max(minX - pad, clip.X), 0.0);
         double top = Math.Max(Math.Max(minY - pad, clip.Y), 0.0);
         double right = Math.Min(Math.Min(maxX + pad, (double)clip.X + clip.Width), page.Width);

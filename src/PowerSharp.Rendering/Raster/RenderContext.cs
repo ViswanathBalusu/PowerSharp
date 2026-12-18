@@ -12,7 +12,10 @@ using PowerSharp.Primitives.Progress;
 using PowerSharp.Rendering.Raster.Clipping;
 using PowerSharp.Rendering.Raster.Compositing;
 using PowerSharp.Rendering.Raster.Execution;
+using PowerSharp.Rendering.Raster.Layers;
+using PowerSharp.Rendering.Raster.Strokes;
 using PowerSharp.Rendering.Raster.Surfaces;
+using PowerSharp.Rendering.Raster.Text;
 
 namespace PowerSharp.Rendering.Raster;
 
@@ -37,6 +40,8 @@ internal sealed class RenderContext
 {
     private readonly CancellationCheckpoint _checkpoint;
     private FillRenderer? _fills;
+    private StrokeRasterizer? _strokes;
+    private GlyphRunRenderer? _glyphs;
 
     /// <summary>Initializes a context.</summary>
     /// <param name="surfaces">The pool of the render, from which the page surface was rented and from which layer surfaces are rented.</param>
@@ -131,6 +136,18 @@ internal sealed class RenderContext
     /// </summary>
     internal FillRenderer Fills => _fills ??= new FillRenderer(Budget, Simd);
 
+    /// <summary>
+    /// Gets the rasterizer of strokes, created with the first stroke of a page and disposed when the page ends, so that its outline
+    /// buffers are kept from stroke to stroke and returned to the budget at the end (T25.02.01).
+    /// </summary>
+    internal StrokeRasterizer Strokes => _strokes ??= new StrokeRasterizer(Budget);
+
+    /// <summary>
+    /// Gets the renderer of glyph runs and glyph clips, created with the first glyph command of a page and disposed when the page ends, so
+    /// that its buffers and the glyph outlines of the page are kept from run to run and released at the end (T25.10.01).
+    /// </summary>
+    internal GlyphRunRenderer Glyphs => _glyphs ??= new GlyphRunRenderer(Budget, Simd);
+
     /// <summary>Gets the drawing state: the transform, clip and layer stack, and the surface that drawing goes to.</summary>
     internal RasterState State { get; }
 
@@ -139,6 +156,12 @@ internal sealed class RenderContext
     /// when their <c>PopClip</c> runs or the page ends (T25.01.07).
     /// </summary>
     internal ClipStack Clips { get; }
+
+    /// <summary>
+    /// Gets the layers that are open: their surfaces, rectangles and the allocator that counts their pixels. Their surfaces return to the
+    /// pool at <c>PopLayer</c> or, after a failure, when the page ends (T25.05.01).
+    /// </summary>
+    internal LayerStack Layers { get; } = new();
 
     /// <summary>Gets the display list that is being executed, or <see langword="null"/> between pages.</summary>
     internal DisplayList? Page { get; private set; }
@@ -190,9 +213,14 @@ internal sealed class RenderContext
     internal void EndPage()
     {
         State.Reset();
+        Layers.Reset();
         Clips.Reset();
+        _strokes?.Dispose();
+        _strokes = null;
         _fills?.Dispose();
         _fills = null;
+        _glyphs?.Dispose();
+        _glyphs = null;
         Page = null;
         SubListIndex = -1;
         CommandIndex = -1;

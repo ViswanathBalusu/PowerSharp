@@ -93,11 +93,16 @@ internal class CommandExecutor
         context.Fills.Fill(context, command);
     }
 
-    /// <summary>Strokes a path. Filled in by the stroke tasks; draws nothing until then.</summary>
+    /// <summary>
+    /// Strokes a path. The <see cref="PowerSharp.Rendering.Raster.Strokes.StrokeRasterizer"/> draws it (T25.02.01): the outline of the
+    /// shared stroker is filled non-zero through the fill pipeline. The hairline and thin-stroke tasks are filled in by their own tasks;
+    /// a hairline draws nothing until then.
+    /// </summary>
     /// <param name="context">The context of the render, with the current state.</param>
     /// <param name="command">The fields of the command.</param>
     internal virtual void StrokePath(RenderContext context, StrokePathView command)
     {
+        context.Strokes.Stroke(context, command);
     }
 
     /// <summary>Draws an image. Filled in by the image tasks; draws nothing until then.</summary>
@@ -107,11 +112,15 @@ internal class CommandExecutor
     {
     }
 
-    /// <summary>Draws a glyph run. Filled in by the glyph tasks; draws nothing until then.</summary>
+    /// <summary>
+    /// Draws a glyph run: the <see cref="Text.GlyphRunRenderer"/> fills each glyph outline with its quantized placement (T25.10.01); the
+    /// glyph strokes are filled in by T25.10.04 and draw nothing until then.
+    /// </summary>
     /// <param name="context">The context of the render, with the current state.</param>
     /// <param name="command">The fields of the command.</param>
     internal virtual void DrawGlyphRun(RenderContext context, DrawGlyphRunView command)
     {
+        context.Glyphs.Draw(context, command);
     }
 
     /// <summary>
@@ -144,17 +153,25 @@ internal class CommandExecutor
         context.Clips.Pop();
     }
 
-    /// <summary>Called after the state of a <c>PushLayer</c> was pushed; the layer tasks allocate the layer surface and redirect <see cref="RasterState.Target"/> here.</summary>
+    /// <summary>
+    /// Called after the state of a <c>PushLayer</c> was pushed: sizes the layer, rents its surface and redirects <see cref="RasterState.Target"/>
+    /// to it, or skips or flattens the layer (<see cref="Layers.LayerStack.Push"/>, T25.05.01).
+    /// </summary>
     /// <param name="context">The context of the render, with the state of the new layer scope.</param>
     /// <param name="command">The fields of the command.</param>
     internal virtual void PushLayer(RenderContext context, PushLayerView command)
     {
+        context.Layers.Push(context, command.Parameters);
     }
 
-    /// <summary>Called before the state of a layer scope is popped; the layer tasks composite the layer onto <see cref="RasterState.LayerParent"/> here.</summary>
+    /// <summary>
+    /// Called before the state of a layer scope is popped: composites the layer onto <see cref="RasterState.LayerParent"/> within the
+    /// clip and returns its surface to the pool (<see cref="Layers.LayerStack.Pop"/>, T25.05.01).
+    /// </summary>
     /// <param name="context">The context of the render, with the state of the layer scope that closes.</param>
     internal virtual void PopLayer(RenderContext context)
     {
+        context.Layers.Pop(context);
     }
 
     private static void Grow(ref Frame[] frames)

@@ -183,6 +183,24 @@ internal sealed class RasterState
         PopEntry(EntryKind.Layer);
     }
 
+    /// <summary>
+    /// Redirects drawing to the surface of the layer that was just opened (<see cref="PushLayer"/>) and moves device space with it: the
+    /// surface covers the parent's pixels from (<paramref name="originX"/>, <paramref name="originY"/>) on, so the transform and the clip
+    /// bounds are shifted to make that pixel the origin and every handler keeps drawing in the device space of the surface it writes to.
+    /// The matching <see cref="PopLayer"/> restores the transform, the clip bounds and the target exactly (T25.05.01).
+    /// </summary>
+    /// <param name="surface">The surface of the layer.</param>
+    /// <param name="originX">The column, in the device space of the parent, that is column 0 of <paramref name="surface"/>.</param>
+    /// <param name="originY">The row, in the device space of the parent, that is row 0 of <paramref name="surface"/>.</param>
+    internal void RedirectToLayer(Surface surface, int originX, int originY)
+    {
+        ArgumentNullException.ThrowIfNull(surface);
+        Target = surface;
+        Transform = PaintSpace.Compose(Transform, Matrix3x2.CreateTranslation(-originX, -originY));
+        RectangleF local = ClipBounds.IsEmpty ? default : ClipBounds.Offset(-originX, -originY);
+        ClipBounds = RectangleF.Intersect(local, new RectangleF(0f, 0f, surface.Width, surface.Height)) ?? default;
+    }
+
     /// <summary>Enters a sub-list drawn by <c>DrawList</c>: pre-multiplies its matrix and keeps the clip and the layer.</summary>
     /// <param name="matrix">The matrix of the <c>DrawList</c> command.</param>
     internal void PushSubList(Matrix3x2 matrix)
