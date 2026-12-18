@@ -9,6 +9,7 @@ using PowerSharp.Packaging.Opc;
 using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Values;
+using PowerSharp.Spreadsheet.Calculation;
 
 namespace PowerSharp.Spreadsheet.Package;
 
@@ -94,19 +95,7 @@ internal static partial class WorkbookPackageWriter
     /// <returns>For example <c>#DIV/0!</c>.</returns>
     internal static string ErrorLiteral(CellValue value)
     {
-        return value.Text ?? (value.Error switch
-        {
-            CellError.Null => "#NULL!",
-            CellError.Div0 => "#DIV/0!",
-            CellError.Value => "#VALUE!",
-            CellError.Ref => "#REF!",
-            CellError.Name => "#NAME?",
-            CellError.Num => "#NUM!",
-            CellError.NA => "#N/A",
-            CellError.GettingData => "#GETTING_DATA",
-            CellError.Spill => "#SPILL!",
-            _ => "#CALC!",
-        });
+        return value.Text ?? ErrorPolicy.Literal(value.Error);
     }
 
     private static OpcPackage BuildPackage(ChartWorkbook workbook, OperationScope scope)

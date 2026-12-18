@@ -9,6 +9,7 @@ using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Spreadsheet.Calculation;
 
 namespace PowerSharp.Spreadsheet.Package;
 
@@ -172,22 +173,10 @@ internal static class WorksheetReader
 
     internal static CellValue ErrorValue(string literal)
     {
-        return literal switch
-        {
-            "#NULL!" => CellValue.FromError(CellError.Null),
-            "#DIV/0!" => CellValue.FromError(CellError.Div0),
-            "#VALUE!" => CellValue.FromError(CellError.Value),
-            "#REF!" => CellValue.FromError(CellError.Ref),
-            "#NAME?" => CellValue.FromError(CellError.Name),
-            "#NUM!" => CellValue.FromError(CellError.Num),
-            "#N/A" => CellValue.FromError(CellError.NA),
-            "#GETTING_DATA" => CellValue.FromError(CellError.GettingData),
-            "#SPILL!" => CellValue.FromError(CellError.Spill),
-            "#CALC!" => CellValue.FromError(CellError.Calc),
-
-            // An error that the model does not know loads as #VALUE! and keeps its literal, which is written back as it was (FR-CHM-272).
-            _ => new CellValue(CellValueKind.Error, 0d, literal, false, CellError.Value),
-        };
+        // An error that the model does not know loads as #VALUE! and keeps its literal, which is written back as it was (FR-CHM-272).
+        return ErrorPolicy.TryParse(literal, StringComparison.Ordinal, out CellError error)
+            ? CellValue.FromError(error)
+            : new CellValue(CellValueKind.Error, 0d, literal, false, CellError.Value);
     }
 
     // xsd:double in invariant form, plus INF, -INF and NaN, which are #NUM! (spec 16 section 5.13.4).

@@ -28,7 +28,8 @@ namespace PowerSharp.Spreadsheet.Calculation;
 /// <c>ThrowOnCircularReference</c> the first cycle is thrown as <see cref="FormulaCircularReferenceException"/> before anything is evaluated,
 /// otherwise every cycle is recorded and reported with PS1611 and its cells are fixed at their cached values, or 0. (5) The other components are
 /// evaluated in emission order into a pending buffer, which the evaluations read before the committed values; an unsupported function or unparsed
-/// text keeps the cell's cached value (FR-CHM-313). <c>TODAY</c>, <c>NOW</c>, <c>RAND</c> and <c>RANDBETWEEN</c> read the
+/// text keeps the cell's cached value (FR-CHM-313) and is reported (PS1610, PS1620); every computed value goes through <see cref="ErrorPolicy.Normalize"/>
+/// (FR-CHM-322). <c>TODAY</c>, <c>NOW</c>, <c>RAND</c> and <c>RANDBETWEEN</c> read the
 /// <see cref="VolatileContext"/> of the run: the options' clock or the workbook's, and the counter-based generator keyed by the options' seed and
 /// the cell (section 6.12.6). (6) Spill changes of
 /// dynamic-array anchors start follow-up passes over the dependants outside S of the cells that changed. (7) Every 1,024 evaluations the
@@ -71,19 +72,24 @@ internal sealed class Recalculator : IWorkbookCalculator
     internal const int CheckInterval = 1_024;
 
     private readonly ChartWorkbook _workbook;
-    private readonly DiagnosticsReporter _diagnostics;
-    private readonly UnsupportedFunctionLog _unsupported;
-    private readonly CycleReporter _cycleReporter;
+    private readonly DiagnosticsReporter? _diagnosticsOverride;
+    private DiagnosticsReporter _diagnostics;
+    private UnsupportedFunctionLog _unsupported;
+    private CycleReporter _cycleReporter;
 
     /// <summary>Initializes the recalculator of a workbook. Nothing is built before the first call.</summary>
     /// <param name="workbook">The workbook.</param>
-    /// <param name="diagnostics">Receives PS1610, PS1611 and PS1620, or <see langword="null"/> for a reporter without a sink.</param>
+    /// <param name="diagnostics">
+    /// Receives PS1610, PS1611 and PS1620, or <see langword="null"/> for the reporter of the workbook (<c>ChartWorkbook.Diagnostics</c>): the
+    /// diagnostics of the operation that read it, looked up at each run because the reader sets them after the workbook is made.
+    /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="workbook"/> is <see langword="null"/>.</exception>
     internal Recalculator(ChartWorkbook workbook, DiagnosticsReporter? diagnostics = null)
     {
         ArgumentNullException.ThrowIfNull(workbook);
         _workbook = workbook;
-        _diagnostics = diagnostics ?? new DiagnosticsReporter(DiagnosticsSinks.Null);
+        _diagnosticsOverride = diagnostics;
+        _diagnostics = diagnostics ?? workbook.Diagnostics;
         _unsupported = new UnsupportedFunctionLog(_diagnostics);
         _cycleReporter = new CycleReporter(_diagnostics);
         Spill = new SpillEngine(workbook, this);
@@ -123,6 +129,7 @@ internal sealed class Recalculator : IWorkbookCalculator
     {
         ArgumentNullException.ThrowIfNull(options);
         cancellationToken.ThrowIfCancellationRequested();
+        BindDiagnostics();
         _unsupported.BeginRun();
         Spill.BeginRun();
         DependencyGraph graph = _workbook.Calculation.Graph;
@@ -196,6 +203,7 @@ internal sealed class Recalculator : IWorkbookCalculator
         ArgumentNullException.ThrowIfNull(sheet);
         DependencyGraph graph = _workbook.Calculation.Graph;
         DirtyTracker dirty = _workbook.Calculation.Dirty;
+        BindDiagnostics();
         Spill.BeginRun();
         if (graph.TryGetCellNode(sheet, row, column, out DependencyNode? target))
         {
@@ -280,6 +288,20 @@ internal sealed class Recalculator : IWorkbookCalculator
         }
 
         return null;
+    }
+
+    // The workbook's reporter is the one of the operation that read it, which the reader sets after the workbook is made; a run uses what is current.
+    private void BindDiagnostics()
+    {
+        DiagnosticsReporter current = _diagnosticsOverride ?? _workbook.Diagnostics;
+        if (ReferenceEquals(current, _diagnostics))
+        {
+            return;
+        }
+
+        _diagnostics = current;
+        _unsupported = new UnsupportedFunctionLog(current);
+        _cycleReporter = new CycleReporter(current);
     }
 
     private static bool IsUncached(DependencyNode node)
@@ -843,10 +865,10 @@ internal sealed class Recalculator : IWorkbookCalculator
                 return;
             }
 
-            if ((node.Flags & DependencyNodeFlags.Unparsed) != 0 || FormulaText(sheet, node, record) is not { } text
-                || !FormulaParser.TryParse(text, FormulaParseContext.CellFormula, _workbook.Options, null, out FormulaExpression? tree, out _, out _))
+            // Unparsed text keeps the cell's cached value (FR-CHM-313) and is reported with PS1620 naming the cell (FR-CHM-273), once per cell.
+            if (FormulaText(sheet, node, record) is not { } text
+                || !FormulaParser.TryParseStored(text, Format(key), _workbook.Options, _owner._diagnostics, out FormulaExpression? tree))
             {
-                // Unparsed text keeps the cell's cached value (FR-CHM-313).
                 return;
             }
 
@@ -869,7 +891,7 @@ internal sealed class Recalculator : IWorkbookCalculator
 
             if (!arrayMode)
             {
-                _pending[key] = context.ResolveResult(evaluator.EvaluateResult(tree));
+                _pending[key] = ErrorPolicy.Normalize(context.ResolveResult(evaluator.EvaluateResult(tree)));
                 return;
             }
 
@@ -898,7 +920,7 @@ internal sealed class Recalculator : IWorkbookCalculator
             GridRange current = CurrentSpillRange(key);
             if (rows == 1 && columns == 1)
             {
-                _pending[key] = array is null ? result.Scalar : array.Get(0, 0);
+                _pending[key] = ErrorPolicy.Normalize(array is null ? result.Scalar : array.Get(0, 0));
                 if (isAnchor || _decided.ContainsKey(key))
                 {
                     Place(key, current, SpillEngine.Single(key), wanted: null);
@@ -918,7 +940,7 @@ internal sealed class Recalculator : IWorkbookCalculator
             {
                 for (int column = 0; column < columns; column++)
                 {
-                    _pending[new CellKey(key.Sheet, key.Row + row, key.Column + column)] = array!.Get(row, column);
+                    _pending[new CellKey(key.Sheet, key.Row + row, key.Column + column)] = ErrorPolicy.Normalize(array!.Get(row, column));
                 }
             }
 
@@ -1052,7 +1074,7 @@ internal sealed class Recalculator : IWorkbookCalculator
                 for (int column = 0; column < columns; column++)
                 {
                     CellValue value = array is null ? scalar : Element(array, row, column);
-                    _pending[new CellKey(sheet, range.FirstRow + row, range.FirstColumn + column)] = value;
+                    _pending[new CellKey(sheet, range.FirstRow + row, range.FirstColumn + column)] = ErrorPolicy.Normalize(value);
                 }
             }
         }

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Spreadsheet.Calculation;
 using PowerSharp.Spreadsheet.Formulas;
 
 namespace PowerSharp.Spreadsheet.Functions;
@@ -293,33 +294,7 @@ internal sealed class Criteria
 
     private static bool TryParseError(string operand, out CellError error)
     {
-        error = CellError.Null;
-        if (operand.Length < 2 || operand[0] != '#')
-        {
-            return false;
-        }
-
-        CellError? found = operand.ToUpperInvariant() switch
-        {
-            "#NULL!" => CellError.Null,
-            "#DIV/0!" => CellError.Div0,
-            "#VALUE!" => CellError.Value,
-            "#REF!" => CellError.Ref,
-            "#NAME?" => CellError.Name,
-            "#NUM!" => CellError.Num,
-            "#N/A" => CellError.NA,
-            "#GETTING_DATA" => CellError.GettingData,
-            "#SPILL!" => CellError.Spill,
-            "#CALC!" => CellError.Calc,
-            _ => null,
-        };
-        if (found is null)
-        {
-            return false;
-        }
-
-        error = found.Value;
-        return true;
+        return ErrorPolicy.TryParse(operand, StringComparison.OrdinalIgnoreCase, out error);
     }
 
     /// <summary>

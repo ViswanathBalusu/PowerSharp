@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using PowerSharp.Spreadsheet.Calculation;
 
 namespace PowerSharp.Spreadsheet.Formulas;
 
@@ -312,19 +313,7 @@ internal abstract class FormulaExpression
     /// <summary>Gets the literal of an error constant.</summary>
     private protected static string ErrorText(CellError error)
     {
-        return error switch
-        {
-            CellError.Null => "#NULL!",
-            CellError.Div0 => "#DIV/0!",
-            CellError.Value => "#VALUE!",
-            CellError.Ref => "#REF!",
-            CellError.Name => "#NAME?",
-            CellError.Num => "#NUM!",
-            CellError.NA => "#N/A",
-            CellError.GettingData => "#GETTING_DATA",
-            CellError.Spill => "#SPILL!",
-            _ => "#CALC!",
-        };
+        return ErrorPolicy.Literal(error);
     }
 
     /// <summary>Gets the text of a future-function prefix.</summary>

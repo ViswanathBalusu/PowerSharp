@@ -9,6 +9,7 @@ using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Progress;
+using PowerSharp.Spreadsheet.Calculation;
 
 namespace PowerSharp.Spreadsheet.Formulas;
 
@@ -50,20 +51,6 @@ internal static class FormulaTokenizer
     private const string OutsideGrid = "the reference is outside the grid A1:XFD1048576";
     private const string UnequalRows = "the rows of an array constant must have the same length";
 
-    // The index of each literal is the value of its CellError.
-    private static readonly string[] s_errorLiterals =
-    [
-        "#NULL!",
-        "#DIV/0!",
-        "#VALUE!",
-        "#REF!",
-        "#NAME?",
-        "#NUM!",
-        "#N/A",
-        "#GETTING_DATA",
-        "#SPILL!",
-        "#CALC!",
-    ];
 
     /// <summary>Tokenizes formula text and throws for the first problem.</summary>
     /// <param name="text">The formula without the leading <c>=</c>; may be empty.</param>
@@ -451,20 +438,7 @@ internal static class FormulaTokenizer
 
         private bool TryMatchError(int start, out int length, out CellError error)
         {
-            for (int k = 0; k < s_errorLiterals.Length; k++)
-            {
-                string literal = s_errorLiterals[k];
-                if (string.Compare(_text, start, literal, 0, literal.Length, StringComparison.OrdinalIgnoreCase) == 0)
-                {
-                    length = literal.Length;
-                    error = (CellError)k;
-                    return true;
-                }
-            }
-
-            length = 0;
-            error = CellError.Null;
-            return false;
+            return ErrorPolicy.TryMatchPrefix(_text.AsSpan(start), StringComparison.OrdinalIgnoreCase, out length, out error);
         }
 
         private bool ScanHash()

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
+using PowerSharp.Spreadsheet.Calculation;
 
 namespace PowerSharp.Spreadsheet.Formulas;
 
@@ -35,10 +36,6 @@ internal static class R1C1Reader
 {
     private const long MaxNumber = 100_000_000L;
 
-    private static readonly string[] s_errorLiterals =
-    [
-        "#NULL!", "#DIV/0!", "#VALUE!", "#REF!", "#NAME?", "#NUM!", "#N/A", "#GETTING_DATA", "#SPILL!", "#CALC!",
-    ];
 
     /// <summary>Converts R1C1 text to the A1 text of the same formula.</summary>
     /// <param name="text">The formula in R1C1 notation without the leading <c>=</c>.</param>
@@ -216,13 +213,10 @@ internal static class R1C1Reader
 
         private int CopyError(int start)
         {
-            foreach (string literal in s_errorLiterals)
+            if (ErrorPolicy.TryMatchPrefix(_text.AsSpan(start), StringComparison.OrdinalIgnoreCase, out int length, out _))
             {
-                if (_text.AsSpan(start).StartsWith(literal, StringComparison.OrdinalIgnoreCase))
-                {
-                    Copy(start, start + literal.Length);
-                    return start + literal.Length;
-                }
+                Copy(start, start + length);
+                return start + length;
             }
 
             Copy(start, start + 1);

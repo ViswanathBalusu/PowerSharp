@@ -151,8 +151,43 @@ internal static class FormulaParser
             return true;
         }
 
+        ReportParseFailure(budget?.Diagnostics, cellReference, position, reason);
+        return false;
+    }
+
+    /// <summary>
+    /// Parses the formula of a cell that was read from a file, as the overload with a budget does, for a caller that has a reporter and no budget,
+    /// as the recalculation has: text that does not parse is reported with PS1620 naming the cell, once per cell and reporter.
+    /// </summary>
+    /// <param name="text">The stored formula text.</param>
+    /// <param name="cellReference">The cell as A1 text with its worksheet, such as <c>Sheet1!B2</c>.</param>
+    /// <param name="options">The limits of the workbook, or <see langword="null"/> for the defaults.</param>
+    /// <param name="diagnostics">Receives PS1620, or <see langword="null"/> to report nothing.</param>
+    /// <param name="expression">The root of the tree, when the text parses.</param>
+    /// <returns><see langword="true"/> when the text parses.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> or <paramref name="cellReference"/> is <see langword="null"/>.</exception>
+    internal static bool TryParseStored(
+        string text,
+        string cellReference,
+        ChartWorkbookOptions? options,
+        DiagnosticsReporter? diagnostics,
+        [NotNullWhen(true)] out FormulaExpression? expression)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(cellReference);
+        if (TryParse(text, FormulaParseContext.CellFormula, options, null, out expression, out int position, out string? reason))
+        {
+            return true;
+        }
+
+        ReportParseFailure(diagnostics, cellReference, position, reason);
+        return false;
+    }
+
+    private static void ReportParseFailure(DiagnosticsReporter? diagnostics, string cellReference, int position, string reason)
+    {
         string cell = MessageText.Sanitize(cellReference);
-        budget?.Diagnostics.Report(
+        diagnostics?.Report(
             SpreadsheetDiagnostics.FormulaParseFailedOnLoad,
             null,
             [
@@ -161,7 +196,6 @@ internal static class FormulaParser
                 new KeyValuePair<string, string>("reason", reason),
             ],
             deduplicationKey: cell);
-        return false;
     }
 
     /// <summary>Reports and throws the <see cref="FormulaSyntaxException"/> for a problem at an offset of formula text; the conversion of R1C1 text uses it too.</summary>
