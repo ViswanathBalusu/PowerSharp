@@ -2928,3 +2928,4 @@ static PowerSharp.Primitives.Blobs.SecureTempFile.Create(PowerSharp.Primitives.B
 PowerSharp.Primitives.Resources.LinkedResourceSavePolicy
 PowerSharp.Primitives.Resources.LinkedResourceSavePolicy.EmbedResolved = 1 -> PowerSharp.Primitives.Resources.LinkedResourceSavePolicy
 PowerSharp.Primitives.Resources.LinkedResourceSavePolicy.KeepLinks = 0 -> PowerSharp.Primitives.Resources.LinkedResourceSavePolicy
+PowerSharp.Primitives.Resources.ResourceResolutionService.ReportEmbedded(PowerSharp.Primitives.Resources.ResourceReference! reference, PowerSharp.Primitives.Resources.ResourceOutcome! outcome) -> void

@@ -77,16 +77,26 @@ public sealed record SaveOptions : OptionsBase
     /// Gets what saving does with linked pictures and linked media (spec 05 section 3.5, FR-DIA-243). The default is
     /// <see cref="LinkedResourceSavePolicy.KeepLinks"/>: links are written as they are and nothing is resolved, so saving never
     /// reaches a file or the network on its own. <see cref="LinkedResourceSavePolicy.EmbedResolved"/> embeds the links that the
-    /// resolver of the presentation can resolve as package parts and reports each conversion and each link that stays.
+    /// resolver of <see cref="Resources"/> can resolve as package parts and reports each conversion and each link that stays.
     /// </summary>
     public LinkedResourceSavePolicy LinkedResources { get; init; } = LinkedResourceSavePolicy.KeepLinks;
+
+    /// <summary>
+    /// Gets the resource policy of the save (spec 05 section 3.5, IR-DIA-002): the resolver that answers when
+    /// <see cref="LinkedResources"/> is <see cref="LinkedResourceSavePolicy.EmbedResolved"/>, the base URI for relative targets, the
+    /// schemes, the timeout and the redirects. The default is <see cref="ResourceResolutionOptions"/> with its own defaults, whose
+    /// resolver is <see cref="ResourceResolvers.DenyAll"/>: nothing external is fetched until the caller supplies a resolver. The save
+    /// uses no resolver of the load, so the policy of a save is always the one in these options. It has no effect with
+    /// <see cref="LinkedResourceSavePolicy.KeepLinks"/>.
+    /// </summary>
+    public ResourceResolutionOptions Resources { get; init; } = new();
 
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
     /// <see cref="TimeProvider"/> or <see cref="Diagnostics"/> is <see langword="null"/>, <see cref="Statistics"/> is not a
     /// member of <see cref="StatisticsPolicy"/>, <see cref="LinkedResources"/> is not a member of
     /// <see cref="LinkedResourceSavePolicy"/>, or a composed options value is invalid; for <see cref="Diagnostics"/> the
-    /// <see cref="ArgumentException.ParamName"/> is <c>Diagnostics</c>.
+    /// <see cref="ArgumentException.ParamName"/> is <c>Diagnostics</c>, and for <see cref="Resources"/> it is <c>Resources</c>.
     /// </exception>
     public override void Validate()
     {
@@ -99,6 +109,16 @@ public sealed record SaveOptions : OptionsBase
         if (!Enum.IsDefined(LinkedResources))
         {
             ThrowInvalid(nameof(LinkedResources), "LinkedResources is not a member of LinkedResourceSavePolicy.");
+        }
+
+        RequireNotNull(Resources, nameof(Resources));
+        try
+        {
+            Resources.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Resources), "Resources is invalid: " + exception.Message);
         }
 
         RequireNotNull(Diagnostics, nameof(Diagnostics));

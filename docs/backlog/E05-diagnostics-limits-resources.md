@@ -703,7 +703,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.11.02 — Embedding service
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T05.11.01, T05.04.06
 - Spec: FR-DIA-243

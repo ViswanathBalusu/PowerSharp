@@ -230,6 +230,36 @@ public sealed class ResourceResolutionService
         return outcome;
     }
 
+    /// <summary>
+    /// Reports that the content of a resolved reference now stands in place of the link that named it (spec 05 FR-DIA-243,
+    /// <c>LinkedResourceSavePolicy.EmbedResolved</c>), as PS0538 with the redacted target and a description of the embedded content.
+    /// It is reported once per owner and target, and only for a resolved outcome. The failures of the resolution have been reported by
+    /// <see cref="ResolveAsync"/> already.
+    /// </summary>
+    /// <param name="reference">The reference that was resolved.</param>
+    /// <param name="outcome">Its outcome, which must be <see cref="ResourceOutcomeStatus.Resolved"/>; any other outcome is ignored.</param>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public void ReportEmbedded(ResourceReference reference, ResourceOutcome outcome)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        ArgumentNullException.ThrowIfNull(outcome);
+        DiagnosticsReporter diagnostics = _scope.Diagnostics;
+        if (!outcome.IsResolved || !diagnostics.IsEnabled(DiagnosticDescriptors.ResourceSubstituted))
+        {
+            return;
+        }
+
+        string mediaType = string.IsNullOrWhiteSpace(outcome.MediaType) ? "unknown type" : MessageText.Sanitize(outcome.MediaType);
+        string substitute = string.Concat("embedded content (", mediaType, ", ", MessageText.Invariant(outcome.Length), " bytes)");
+        ReadOnlySpan<KeyValuePair<string, string>> arguments =
+        [
+            new KeyValuePair<string, string>("target", ResourceDiagnostics.Target(reference.Target)),
+            new KeyValuePair<string, string>("substitute", substitute),
+        ];
+        string deduplicationKey = string.Concat("embedded\n", reference.Kind.ToString(), "\n", reference.OwnerRef, "\n", reference.Target);
+        diagnostics.Report(DiagnosticDescriptors.ResourceSubstituted, Location(reference), arguments, deduplicationKey, reference.OwnerRef);
+    }
+
     private static bool IsCacheable(ResourceOutcome outcome)
     {
         return outcome.Status is ResourceOutcomeStatus.Resolved or ResourceOutcomeStatus.Denied

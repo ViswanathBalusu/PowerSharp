@@ -37,6 +37,12 @@ public sealed partial class Presentation
     }
 
     /// <summary>
+    /// Gets the registered sources in the order of registration, as a snapshot: the array is never changed after it is returned.
+    /// The embedder of linked resources (T05.11.02) asks the sources that can embed.
+    /// </summary>
+    internal IReadOnlyList<IExternalResourceSource> ExternalResourceSources => Volatile.Read(ref _externalResourceSources);
+
+    /// <summary>
     /// Registers <paramref name="source"/> so that <see cref="GetExternalResources"/> asks it. Sources are asked in the order of
     /// registration; registering the same instance again does nothing. The model areas call it when they attach to the
     /// presentation.

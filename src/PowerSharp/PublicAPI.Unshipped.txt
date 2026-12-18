@@ -6827,3 +6827,5 @@ override PowerSharp.Formats.Pptx.PptxSaveOptions.GetHashCode() -> int
 override PowerSharp.Formats.Pptx.PptxSaveOptions.ToString() -> string!
 static PowerSharp.Formats.Pptx.PptxSaveOptions.operator !=(PowerSharp.Formats.Pptx.PptxSaveOptions? left, PowerSharp.Formats.Pptx.PptxSaveOptions? right) -> bool
 static PowerSharp.Formats.Pptx.PptxSaveOptions.operator ==(PowerSharp.Formats.Pptx.PptxSaveOptions? left, PowerSharp.Formats.Pptx.PptxSaveOptions? right) -> bool
+PowerSharp.SaveOptions.Resources.get -> PowerSharp.Primitives.Resources.ResourceResolutionOptions!
+PowerSharp.SaveOptions.Resources.init -> void
