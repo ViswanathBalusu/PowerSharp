@@ -75,7 +75,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.01.05 — Templates, options and format registration
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: S
 - Depends on: T23.01.01, T22.22.01
 - Spec: FR-ODP-024, IR-ODP-001, IR-ODP-002

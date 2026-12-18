@@ -56,7 +56,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.01.03 — Content-type dispatch
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: S
 - Depends on: T21.01.02
 - Spec: FR-PPTX-021, FR-PPTX-022

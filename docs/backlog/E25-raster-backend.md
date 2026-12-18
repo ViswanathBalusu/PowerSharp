@@ -102,7 +102,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.01.07 — Clip stack with rectangle and mask clips
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: M
 - Depends on: T25.01.05, T25.01.06
 - Spec: FR-RAS-070, FR-RAS-071, FR-RAS-072, FR-RAS-074, RR-RAS-011

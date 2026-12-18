@@ -95,7 +95,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.01.07 — Agile encryption writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: L
 - Depends on: T32.01.05, T32.03.06
 - Spec: FR-SEC-050, FR-SEC-051, FR-SEC-052, FR-SEC-053, FR-SEC-055, FR-SEC-056, FR-SEC-057, FR-SEC-058, SR-SEC-001, SR-SEC-002, SR-SEC-005
@@ -157,7 +157,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.02.04 — PPT encryption on save
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: M
 - Depends on: T32.02.03, T22.18.02
 - Spec: FR-SEC-077, FR-SEC-079
@@ -167,7 +167,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.02.05 — Encrypted summary information
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: S
 - Depends on: T32.02.03, T22.03.05
 - Spec: FR-SEC-076, FR-SEC-078, FR-SEC-007

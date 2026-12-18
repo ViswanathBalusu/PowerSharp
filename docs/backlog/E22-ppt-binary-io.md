@@ -1331,7 +1331,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.22.02 — Planner and loss policy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: M
 - Depends on: T22.22.01, T22.18.05
 - Spec: FR-PPT-351, IR-PPT-003
@@ -1381,7 +1381,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.22.07 — Load-side report
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: S
 - Depends on: T22.22.01
 - Spec: FR-PPT-371, IR-PPT-004
