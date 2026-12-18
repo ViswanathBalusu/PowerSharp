@@ -505,7 +505,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.06.04 — DPI reduction under MaxRasterIslandPixels
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T25.06.02
 - Spec: FR-RAS-262

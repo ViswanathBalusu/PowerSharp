@@ -1351,7 +1351,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.19.04 — Filter-to-effect mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T14.19.03
 - Spec: FR-IMG-520
@@ -1361,7 +1361,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.19.05 — Advanced text and filters
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Milestone: M6
 - Priority: P2

@@ -586,7 +586,7 @@
 
 #### T04.08.02 — Transform writer with clamping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T04.08.01
 - Spec: SR-CORE-026
