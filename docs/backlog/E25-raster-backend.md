@@ -137,7 +137,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.02.01 — StrokePath through the shared stroker
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T25.01.06
 - Spec: FR-RAS-110, RR-RAS-005

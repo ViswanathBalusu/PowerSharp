@@ -130,6 +130,43 @@ internal sealed class DeviceFlattener
         }
     }
 
+    /// <summary>
+    /// Transforms the closed contours of a polygon outline, such as the outline of a stroke, to device space and appends their edges to
+    /// a list. Every contour is closed by an edge from its last point back to its first.
+    /// </summary>
+    /// <param name="points">The points of all contours, in the space that <paramref name="transform"/> maps from.</param>
+    /// <param name="contours">The contours as ranges of <paramref name="points"/>; each must lie inside it.</param>
+    /// <param name="transform">The transform to device space, in the row-vector convention of spec 03 section 3.</param>
+    /// <param name="edges">Receives the edges; they are appended after the ones that it holds.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="edges"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">A contour range lies outside <paramref name="points"/>.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The edges do not fit in the memory budget.</exception>
+    internal static void FlattenOutline(ReadOnlySpan<Vector2> points, ReadOnlySpan<FlatSubpath> contours, in Matrix3x2 transform, EdgeList edges)
+    {
+        ArgumentNullException.ThrowIfNull(edges);
+
+        bool identity = transform.IsIdentity;
+        foreach (FlatSubpath contour in contours)
+        {
+            if (contour.Count < 1 || contour.Start < 0 || contour.Start > points.Length - contour.Count)
+            {
+                throw new ArgumentException("A contour lies outside the points of the outline.", nameof(contours));
+            }
+
+            ReadOnlySpan<Vector2> source = points.Slice(contour.Start, contour.Count);
+            Vector2 start = Map(source[0], transform, identity);
+            Vector2 current = start;
+            for (int i = 1; i < source.Length; i++)
+            {
+                Vector2 next = Map(source[i], transform, identity);
+                AddEdge(edges, current, next);
+                current = next;
+            }
+
+            AddEdge(edges, current, start);
+        }
+    }
+
     private static Vector2 Map(Vector2 point, in Matrix3x2 m, bool identity)
     {
         if (identity)
