@@ -1,4 +1,7 @@
 #nullable enable
+override PowerSharp.Export.Svg.SvgSizing.Equals(object? obj) -> bool
+override PowerSharp.Export.Svg.SvgSizing.GetHashCode() -> int
+override PowerSharp.Export.Svg.SvgSizing.ToString() -> string!
 PowerSharp.Export.Svg.SvgProfile
 PowerSharp.Export.Svg.SvgProfile.Svg11 = 0 -> PowerSharp.Export.Svg.SvgProfile
 PowerSharp.Export.Svg.SvgProfile.Svg2 = 1 -> PowerSharp.Export.Svg.SvgProfile
@@ -23,8 +26,39 @@ PowerSharp.Export.Svg.SvgUnit.Percent = 8 -> PowerSharp.Export.Svg.SvgUnit
 PowerSharp.Export.Svg.SvgUnit.Pica = 4 -> PowerSharp.Export.Svg.SvgUnit
 PowerSharp.Export.Svg.SvgUnit.Pixel = 7 -> PowerSharp.Export.Svg.SvgUnit
 PowerSharp.Export.Svg.SvgUnit.Point = 3 -> PowerSharp.Export.Svg.SvgUnit
-override PowerSharp.Export.Svg.SvgSizing.Equals(object? obj) -> bool
-override PowerSharp.Export.Svg.SvgSizing.GetHashCode() -> int
-override PowerSharp.Export.Svg.SvgSizing.ToString() -> string!
 static PowerSharp.Export.Svg.SvgSizing.operator !=(PowerSharp.Export.Svg.SvgSizing? left, PowerSharp.Export.Svg.SvgSizing? right) -> bool
 static PowerSharp.Export.Svg.SvgSizing.operator ==(PowerSharp.Export.Svg.SvgSizing? left, PowerSharp.Export.Svg.SvgSizing? right) -> bool
+override PowerSharp.Export.Svg.SvgCallbacks.Equals(object? obj) -> bool
+override PowerSharp.Export.Svg.SvgCallbacks.GetHashCode() -> int
+override PowerSharp.Export.Svg.SvgCallbacks.ToString() -> string!
+PowerSharp.Export.Svg.SvgCallbacks
+PowerSharp.Export.Svg.SvgCallbacks.<Clone>$() -> PowerSharp.Export.Svg.SvgCallbacks!
+PowerSharp.Export.Svg.SvgCallbacks.Deconstruct(out System.Action<PowerSharp.Export.Svg.SvgShapeContext!>? OnShape, out System.Action<PowerSharp.Export.Svg.SvgTextSpanContext!>? OnTextSpan) -> void
+PowerSharp.Export.Svg.SvgCallbacks.Equals(PowerSharp.Export.Svg.SvgCallbacks? other) -> bool
+PowerSharp.Export.Svg.SvgCallbacks.OnShape.get -> System.Action<PowerSharp.Export.Svg.SvgShapeContext!>?
+PowerSharp.Export.Svg.SvgCallbacks.OnShape.init -> void
+PowerSharp.Export.Svg.SvgCallbacks.OnTextSpan.get -> System.Action<PowerSharp.Export.Svg.SvgTextSpanContext!>?
+PowerSharp.Export.Svg.SvgCallbacks.OnTextSpan.init -> void
+PowerSharp.Export.Svg.SvgCallbacks.SvgCallbacks(System.Action<PowerSharp.Export.Svg.SvgShapeContext!>? OnShape = null, System.Action<PowerSharp.Export.Svg.SvgTextSpanContext!>? OnTextSpan = null) -> void
+PowerSharp.Export.Svg.SvgExportException
+PowerSharp.Export.Svg.SvgExportException.Ref.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Export.Svg.SvgExportException.SvgExportException(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, string! message, PowerSharp.AgentInterface.ElementRef? reference = null, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null, System.Exception? innerException = null) -> void
+PowerSharp.Export.Svg.SvgShapeContext
+PowerSharp.Export.Svg.SvgShapeContext.AddClass(string! className) -> void
+PowerSharp.Export.Svg.SvgShapeContext.Id.get -> string!
+PowerSharp.Export.Svg.SvgShapeContext.Id.set -> void
+PowerSharp.Export.Svg.SvgShapeContext.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Export.Svg.SvgShapeContext.SetAriaLabel(string! label) -> void
+PowerSharp.Export.Svg.SvgShapeContext.SetData(string! name, string! value) -> void
+PowerSharp.Export.Svg.SvgShapeContext.Shape.get -> PowerSharp.Shapes.Shape!
+PowerSharp.Export.Svg.SvgTextSpanContext
+PowerSharp.Export.Svg.SvgTextSpanContext.AddClass(string! className) -> void
+PowerSharp.Export.Svg.SvgTextSpanContext.Id.get -> string!
+PowerSharp.Export.Svg.SvgTextSpanContext.Id.set -> void
+PowerSharp.Export.Svg.SvgTextSpanContext.Paragraph.get -> PowerSharp.RichText.Paragraph!
+PowerSharp.Export.Svg.SvgTextSpanContext.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Export.Svg.SvgTextSpanContext.Run.get -> PowerSharp.RichText.InlineItem!
+PowerSharp.Export.Svg.SvgTextSpanContext.SetData(string! name, string! value) -> void
+PowerSharp.Export.Svg.SvgTextSpanContext.TextBody.get -> PowerSharp.RichText.TextBody!
+static PowerSharp.Export.Svg.SvgCallbacks.operator !=(PowerSharp.Export.Svg.SvgCallbacks? left, PowerSharp.Export.Svg.SvgCallbacks? right) -> bool
+static PowerSharp.Export.Svg.SvgCallbacks.operator ==(PowerSharp.Export.Svg.SvgCallbacks? left, PowerSharp.Export.Svg.SvgCallbacks? right) -> bool

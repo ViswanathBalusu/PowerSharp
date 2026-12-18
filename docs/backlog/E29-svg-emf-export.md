@@ -487,7 +487,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.11.01 — Callback contexts
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T29.01.04
 - Spec: FR-SVG-086, FR-SVG-087

@@ -37,8 +37,9 @@ namespace PowerSharp.Export.Svg;
 /// </para>
 /// <para>
 /// <b>Callbacks (FR-SVG-086).</b> The <c>onShape</c> action runs once per shape group, in document order, before the group is written, and sees an
-/// <see cref="SvgShapeGroup"/>. An exception of the action leaves the emitter unchanged; the wrapping into <c>SvgExportException</c> with
-/// <c>PS2909</c> belongs to T29.11.01.
+/// <see cref="SvgShapeGroup"/>. An exception of the action leaves the emitter unchanged; the action of an export is
+/// <see cref="SvgCallbackInvoker.InvokeShape"/>, which wraps the public <see cref="SvgShapeContext"/> around the group and turns an exception of the
+/// callback into <see cref="SvgExportException"/> with <c>PS2909</c> (T29.11.01).
 /// </para>
 /// <para>
 /// <b>Background and artifacts (FR-SVG-017).</b> A page background that is not fully transparent is a <c>&lt;rect&gt;</c> of the size of the page, which is the
