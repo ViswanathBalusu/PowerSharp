@@ -75,7 +75,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.01.05 — Data integrity
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: S
 - Depends on: T32.01.04
 - Spec: FR-SEC-027, FR-SEC-028
@@ -85,7 +85,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.01.06 — Algorithm support matrix
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: S
 - Depends on: T32.01.04
 - Spec: FR-SEC-021, FR-SEC-031
@@ -147,7 +147,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.02.03 — Persist-object and picture decryption
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: M
 - Depends on: T32.02.02
 - Spec: FR-SEC-074, FR-SEC-075

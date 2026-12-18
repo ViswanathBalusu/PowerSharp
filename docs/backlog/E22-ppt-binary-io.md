@@ -1321,7 +1321,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.22.01 — Conversion report types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: S
 - Depends on: T05.01.01
 - Spec: IR-PPT-002, FR-PPT-350

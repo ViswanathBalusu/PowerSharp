@@ -619,7 +619,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.09.02 — CIDFontType2 embedding
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: M
 - Depends on: T27.09.01
 - Spec: FR-PDF-180, FR-PDF-181, FR-PDF-183, FR-PDF-184, FR-PDF-208, FR-PDF-211
@@ -629,7 +629,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.09.03 — CIDFontType0 embedding
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: L
 - Depends on: T27.09.01
 - Spec: FR-PDF-182, FR-PDF-183
@@ -669,7 +669,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.09.07 — Non-embedded common fonts for ASCII
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: S
 - Depends on: T27.09.01
 - Spec: FR-PDF-200, FR-PDF-201
@@ -1261,7 +1261,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.18.06 — Encryption interoperability suite
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: S
 - Depends on: T27.18.05
 - Spec: TR-PDF-022

@@ -460,7 +460,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.08.02 — Mongolian variation selectors and Hebrew composition
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: S
 - Depends on: T12.08.01
 - Spec: FR-LYT-171, FR-LYT-172
@@ -480,7 +480,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.08.04 — Indic features and script versions
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: M
 - Depends on: T12.08.03
 - Spec: FR-LYT-173
@@ -490,7 +490,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.08.05 — Khmer and Myanmar shapers
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: M
 - Depends on: T12.08.03
 - Spec: FR-LYT-174
@@ -500,7 +500,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.08.06 — Universal Shaping Engine
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: L
 - Depends on: T12.08.03
 - Spec: FR-LYT-175
@@ -1928,7 +1928,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.28.03 — Fuzzing embedded programs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: S
 - Depends on: T12.28.01, T12.28.02, T12.21.03
 - Spec: FR-LYT-435, TR-LYT-002
