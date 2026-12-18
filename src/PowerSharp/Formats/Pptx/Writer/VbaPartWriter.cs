@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Immutable;
 using System.IO;
-using PowerSharp.Diagnostics;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
@@ -21,7 +20,7 @@ internal enum VbaPartOutcome
     /// <summary>The project is written as the <c>vbaProject.bin</c> part, with its relationship from the presentation part (FR-VBA-090).</summary>
     Emitted,
 
-    /// <summary>The target variant cannot carry macros and the policy drops the project: no part, no relationship, PS2115 reported (FR-PPTX-161).</summary>
+    /// <summary>The target variant cannot carry macros and the policy drops the project: no part, no relationship, PS3306 reported (FR-VBA-100).</summary>
     Dropped,
 }
 
@@ -73,17 +72,18 @@ internal sealed record VbaPartPlan(PptxVariant Variant, VbaPartOutcome Outcome, 
 /// <remarks>
 /// <para>
 /// <b>What the PPTX writer calls.</b> This is a component of the save, not a writer of its own: before <c>PartPlan.Build</c> the save calls
-/// <see cref="Plan"/> with the target format, the model's project and the save options' <c>Macros</c> policy, adds <see cref="VbaPartPlan.Entry"/> to the
+/// <see cref="Plan"/> with the target format, the model's project and the removal policy of the save options (<see cref="MacroFreeSavePolicy.Resolve"/>), adds <see cref="VbaPartPlan.Entry"/> to the
 /// candidates, passes the presentation candidate through <see cref="VbaPartPlan.ApplyTo"/>, and answers <c>IPptxPartContent.GetBlob</c> for that entry
 /// with <see cref="VbaPartPlan.Content"/>. The main part content type of the target variant is then the one that <c>[Content_Types].xml</c> gets
 /// (FR-PPTX-160), and the <c>vbaProject.bin</c> part gets an override for <c>application/vnd.ms-office.vbaProject</c> through the same builder, as any
 /// part does, so no special case exists in the writer of the archive.
 /// </para>
 /// <para>
-/// <b>Macro-free variants.</b> A project cannot be written into PPTX, PPSX or POTX (FR-VBA-090). With <see cref="MacroPolicy.Fail"/> the plan reports
-/// PS2115 and throws <see cref="FeatureNotSupportedException"/> before any output exists; with <see cref="MacroPolicy.DropWithWarning"/> it reports
-/// PS2115 once, plans no part and removes the relationship. A macro-enabled variant without a project is allowed and writes neither part nor
-/// relationship (FR-PPTX-162).
+/// <b>Macro-free variants.</b> A project cannot be written into PPTX, PPSX or POTX (FR-VBA-090). <see cref="MacroFreeSavePolicy"/> decides: with
+/// <see cref="VbaRemovalPolicy.Fail"/> the plan reports PS3306 and throws <see cref="FeatureNotSupportedException"/> before any output exists; with
+/// <see cref="VbaRemovalPolicy.RemoveWithWarning"/> it reports PS3306 once, plans no part and removes the relationship. The save passes
+/// <see cref="MacroFreeSavePolicy.Resolve"/> as the policy, which also honours the older <c>PptxSaveOptions.Macros</c>. A macro-enabled variant
+/// without a project is allowed and writes neither part nor relationship (FR-PPTX-162).
 /// </para>
 /// <para>
 /// <b>Bytes.</b> The part is the compound file of <see cref="VbaProject.ToBinary()"/>, which decides itself whether the project is written source-only or
@@ -132,8 +132,8 @@ internal static class VbaPartWriter
     /// <param name="target">The target format: one of the six variants of the PPTX family.</param>
     /// <param name="project">The VBA project of the model, or <see langword="null"/> for none.</param>
     /// <param name="presentationPart">The name of the presentation part in the saved package, from which the relationship target is written.</param>
-    /// <param name="policy">What to do with a project when the target variant cannot carry macros (<c>PptxSaveOptions.Macros</c>).</param>
-    /// <param name="scope">The operation of the save: diagnostics for PS2115, and the scope the project is serialized in.</param>
+    /// <param name="policy">What to do with a project when the target variant cannot carry macros (<c>SaveOptions.Vba.OnMacroFreeFormat</c>, see <see cref="MacroFreeSavePolicy.Resolve"/>).</param>
+    /// <param name="scope">The operation of the save: diagnostics for PS3306, and the scope the project is serialized in.</param>
     /// <param name="sourcePart">The part the project was loaded from, or <see langword="null"/> for a project that was not loaded from the source package.</param>
     /// <param name="signatureRelationships">The relationships from <c>vbaProject.bin</c> to its signature parts that the save keeps, or default for none.</param>
     /// <returns>The plan.</returns>
@@ -143,14 +143,14 @@ internal static class VbaPartWriter
     /// <c>default</c>.
     /// </exception>
     /// <exception cref="FeatureNotSupportedException">
-    /// The project is to be written into a macro-free variant and <paramref name="policy"/> is <see cref="MacroPolicy.Fail"/> (PS2115), or the project holds
+    /// The project is to be written into a macro-free variant and <paramref name="policy"/> is <see cref="VbaRemovalPolicy.Fail"/> (PS3306), or the project holds
     /// a character its code page cannot encode (PS3305).
     /// </exception>
     internal static VbaPartPlan Plan(
         DocumentFormat target,
         VbaProject? project,
         PartName presentationPart,
-        MacroPolicy policy,
+        VbaRemovalPolicy policy,
         OperationScope scope,
         PartName? sourcePart = null,
         ImmutableArray<Relationship> signatureRelationships = default)
@@ -166,15 +166,16 @@ internal static class VbaPartWriter
             throw new ArgumentException("The format " + target + " is not one of the six variants of the PPTX family, so it has no main content type.", nameof(target));
         }
 
-        if (project is null)
+        var name = PartName.Parse(PartNameValue);
+        MacroFreeSaveAction action = MacroFreeSavePolicy.Decide(target, project, policy, scope, name.Value);
+        if (action == MacroFreeSaveAction.Remove)
         {
-            return new VbaPartPlan(variant, VbaPartOutcome.NoProject, null, null, null);
+            return new VbaPartPlan(variant, VbaPartOutcome.Dropped, null, null, null);
         }
 
-        var name = PartName.Parse(PartNameValue);
-        if (!variant.IsMacroEnabled)
+        if (action == MacroFreeSaveAction.NoProject || project is null)
         {
-            return RefuseOrDrop(variant, name, policy, scope);
+            return new VbaPartPlan(variant, VbaPartOutcome.NoProject, null, null, null);
         }
 
         // The vbaProject type is a Microsoft one, which the Strict vocabulary does not translate, so one type serves every conformance class.
@@ -245,21 +246,6 @@ internal static class VbaPartWriter
         ArgumentNullException.ThrowIfNull(relationship);
         return string.Equals(relationship.Type, ProjectRelationshipType, StringComparison.Ordinal)
             || string.Equals(relationship.OriginalType, ProjectRelationshipType, StringComparison.Ordinal);
-    }
-
-    private static VbaPartPlan RefuseOrDrop(PptxVariant variant, PartName name, MacroPolicy policy, OperationScope scope)
-    {
-        DiagnosticDescriptor descriptor = DiagnosticDescriptors.MacroContentDropped;
-        var location = new DiagnosticLocation(PartName: name.Value);
-        if (policy == MacroPolicy.Fail)
-        {
-            string message = "The presentation has a VBA project and the target format " + variant.Format
-                + " cannot carry macros; save to a macro-enabled format or set the macro policy to drop the project.";
-            scope.Diagnostics.ReportAndThrow(descriptor, new FeatureNotSupportedException(descriptor.Code, message, location), location);
-        }
-
-        scope.Diagnostics.Report(descriptor, location);
-        return new VbaPartPlan(variant, VbaPartOutcome.Dropped, null, null, null);
     }
 
     // The bytes of the part, built when first needed when the plan may copy the part from the source instead.

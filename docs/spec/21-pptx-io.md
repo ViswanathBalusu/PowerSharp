@@ -215,7 +215,7 @@ internal sealed class PptxWriteContext { /* part plan, relationship allocator, n
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-PPTX-160 | The writer MUST set the main-part content type of the target variant (section 5.1) and nothing else that depends on the variant. | P0 | M1 | R |
-| FR-PPTX-161 | Saving a presentation that has a VBA project to a non-macro variant MUST drop the VBA project, its relationship and dependent ActiveX binaries' macro bindings and report `PS2115`, or throw `InvalidOperationException` when `Macros` is `Fail`. | P0 | M1 | U |
+| FR-PPTX-161 | Saving a presentation that has a VBA project to a non-macro variant MUST drop the VBA project, its relationship and dependent ActiveX binaries' macro bindings and report `PS3306`, or throw `FeatureNotSupportedException` carrying `PS3306` when `SaveOptions.Vba.OnMacroFreeFormat` or the stricter PPTX-only `Macros` is `Fail` (FR-VBA-100 governs; settled by T33.05.01). | P0 | M1 | U |
 | FR-PPTX-162 | Saving to a macro-enabled variant without a VBA project MUST be allowed. | P0 | M1 | U |
 | FR-PPTX-163 | Template and show variants MUST load into the same model and round-trip their variant when saved with `DocumentFormat` equal to `SourceFormat`. | P0 | M1 | R |
 

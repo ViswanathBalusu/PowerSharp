@@ -41,7 +41,7 @@ public sealed class VbaPartWriterTests
 
     private static readonly string[] s_ids157 = ["rId1", "rId5", "rId7"];
     private static readonly string[] s_ids1 = ["rId1"];
-    private static readonly string[] s_ps2115 = ["PS2115"];
+    private static readonly string[] s_ps3306 = ["PS3306"];
     private static readonly XNamespace s_types = "http://schemas.openxmlformats.org/package/2006/content-types";
     private static readonly XNamespace s_rels = "http://schemas.openxmlformats.org/package/2006/relationships";
 
@@ -53,7 +53,7 @@ public sealed class VbaPartWriterTests
         VbaProject project = NewProject();
         using OperationScope scope = NewScope(out CollectingDiagnosticsSink sink);
 
-        VbaPartPlan plan = VbaPartWriter.Plan(DocumentFormat.Pptm, project, PartName.Parse(Main), MacroPolicy.DropWithWarning, scope);
+        VbaPartPlan plan = VbaPartWriter.Plan(DocumentFormat.Pptm, project, PartName.Parse(Main), VbaRemovalPolicy.RemoveWithWarning, scope);
 
         Assert.AreEqual(VbaPartOutcome.Emitted, plan.Outcome);
         Assert.AreEqual("application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml", plan.MainContentType);
@@ -74,7 +74,7 @@ public sealed class VbaPartWriterTests
     {
         VbaProject project = NewProject();
         using OperationScope scope = NewScope(out _);
-        VbaPartPlan plan = VbaPartWriter.Plan(DocumentFormat.Pptm, project, PartName.Parse(Main), MacroPolicy.DropWithWarning, scope);
+        VbaPartPlan plan = VbaPartWriter.Plan(DocumentFormat.Pptm, project, PartName.Parse(Main), VbaRemovalPolicy.RemoveWithWarning, scope);
         PartPlan partPlan = BuildPlan(plan);
         using var output = new MemoryStream();
 
@@ -108,7 +108,7 @@ public sealed class VbaPartWriterTests
     {
         using OperationScope scope = NewScope(out _);
 
-        VbaPartPlan plan = VbaPartWriter.Plan(format, NewProject(), PartName.Parse(Main), MacroPolicy.Fail, scope);
+        VbaPartPlan plan = VbaPartWriter.Plan(format, NewProject(), PartName.Parse(Main), VbaRemovalPolicy.Fail, scope);
 
         Assert.AreEqual(VbaPartOutcome.Emitted, plan.Outcome);
         PartPlanEntry presentation = plan.ApplyTo(Presentation());
@@ -119,7 +119,7 @@ public sealed class VbaPartWriterTests
     public void ApplyTo_ExistingRelationship_KeepsItsIdentifierAndPosition()
     {
         using OperationScope scope = NewScope(out _);
-        VbaPartPlan plan = VbaPartWriter.Plan(DocumentFormat.Pptm, NewProject(), PartName.Parse(Main), MacroPolicy.Fail, scope);
+        VbaPartPlan plan = VbaPartWriter.Plan(DocumentFormat.Pptm, NewProject(), PartName.Parse(Main), VbaRemovalPolicy.Fail, scope);
         PartPlanEntry presentation = Presentation(R("rId5", "vbaProject", "vbaProject.bin", VbaRelationship), R("rId7", "theme", "theme/theme1.xml"));
 
         PartPlanEntry applied = plan.ApplyTo(presentation);
@@ -133,7 +133,7 @@ public sealed class VbaPartWriterTests
     public void ApplyTo_NewRelationship_TakesTheNextFreeIdentifier()
     {
         using OperationScope scope = NewScope(out _);
-        VbaPartPlan plan = VbaPartWriter.Plan(DocumentFormat.Pptm, NewProject(), PartName.Parse(Main), MacroPolicy.Fail, scope);
+        VbaPartPlan plan = VbaPartWriter.Plan(DocumentFormat.Pptm, NewProject(), PartName.Parse(Main), VbaRemovalPolicy.Fail, scope);
 
         PartPlanEntry applied = plan.ApplyTo(Presentation(R("rId9", "theme", "theme/theme1.xml")));
 
@@ -149,7 +149,7 @@ public sealed class VbaPartWriterTests
         };
         using OperationScope scope = NewScope(out _);
 
-        VbaPartPlan plan = VbaPartWriter.Plan(DocumentFormat.Pptm, NewProject(), PartName.Parse(Main), MacroPolicy.Fail, scope, signatureRelationships: [signature]);
+        VbaPartPlan plan = VbaPartWriter.Plan(DocumentFormat.Pptm, NewProject(), PartName.Parse(Main), VbaRemovalPolicy.Fail, scope, signatureRelationships: [signature]);
 
         Assert.AreEqual(signature, plan.Entry!.Part.Relationships.Single());
         Assert.AreEqual("application/vnd.ms-office.vbaProjectSignature", VbaPartWriter.LegacySignatureContentType);
@@ -163,9 +163,9 @@ public sealed class VbaPartWriterTests
         var loaded = VbaProject.FromBinary(stored);
         using OperationScope scope = NewScope(out _);
 
-        VbaPartPlan unchanged = VbaPartWriter.Plan(DocumentFormat.Pptm, loaded, PartName.Parse(Main), MacroPolicy.Fail, scope, PartName.Parse("/ppt/vbaProject.bin"));
+        VbaPartPlan unchanged = VbaPartWriter.Plan(DocumentFormat.Pptm, loaded, PartName.Parse(Main), VbaRemovalPolicy.Fail, scope, PartName.Parse("/ppt/vbaProject.bin"));
         loaded.Modules.AddStandardModule("Module2");
-        VbaPartPlan edited = VbaPartWriter.Plan(DocumentFormat.Pptm, loaded, PartName.Parse(Main), MacroPolicy.Fail, scope, PartName.Parse("/ppt/vbaProject.bin"));
+        VbaPartPlan edited = VbaPartWriter.Plan(DocumentFormat.Pptm, loaded, PartName.Parse(Main), VbaRemovalPolicy.Fail, scope, PartName.Parse("/ppt/vbaProject.bin"));
 
         Assert.AreEqual(PartName.Parse(VbaName), unchanged.Entry!.Part.Source);
         Assert.IsFalse(unchanged.Entry.Part.ContentChanged);
@@ -182,7 +182,7 @@ public sealed class VbaPartWriterTests
     {
         using OperationScope scope = NewScope(out CollectingDiagnosticsSink sink);
 
-        VbaPartPlan plan = VbaPartWriter.Plan(format, null, PartName.Parse(Main), MacroPolicy.Fail, scope);
+        VbaPartPlan plan = VbaPartWriter.Plan(format, null, PartName.Parse(Main), VbaRemovalPolicy.Fail, scope);
 
         Assert.AreEqual(VbaPartOutcome.NoProject, plan.Outcome);
         Assert.IsNull(plan.Entry);
@@ -200,15 +200,15 @@ public sealed class VbaPartWriterTests
     [DataRow(DocumentFormat.Pptx)]
     [DataRow(DocumentFormat.Ppsx)]
     [DataRow(DocumentFormat.Potx)]
-    public void Plan_MacroFreeVariantWithFail_RefusesWithPs2115BeforeAnyOutput(DocumentFormat format)
+    public void Plan_MacroFreeVariantWithFail_RefusesWithPs3306BeforeAnyOutput(DocumentFormat format)
     {
         using OperationScope scope = NewScope(out CollectingDiagnosticsSink sink);
 
         FeatureNotSupportedException exception = Assert.ThrowsExactly<FeatureNotSupportedException>(
-            () => VbaPartWriter.Plan(format, NewProject(), PartName.Parse(Main), MacroPolicy.Fail, scope));
+            () => VbaPartWriter.Plan(format, NewProject(), PartName.Parse(Main), VbaRemovalPolicy.Fail, scope));
 
-        Assert.AreEqual("PS2115", exception.Code.Value);
-        CollectionAssert.AreEqual(s_ps2115, sink.Diagnostics.Select(static d => d.Code.Value).ToArray());
+        Assert.AreEqual("PS3306", exception.Code.Value);
+        CollectionAssert.AreEqual(s_ps3306, sink.Diagnostics.Select(static d => d.Code.Value).ToArray());
     }
 
     [TestMethod]
@@ -216,7 +216,7 @@ public sealed class VbaPartWriterTests
     {
         using OperationScope scope = NewScope(out CollectingDiagnosticsSink sink);
 
-        VbaPartPlan plan = VbaPartWriter.Plan(DocumentFormat.Pptx, NewProject(), PartName.Parse(Main), MacroPolicy.DropWithWarning, scope);
+        VbaPartPlan plan = VbaPartWriter.Plan(DocumentFormat.Pptx, NewProject(), PartName.Parse(Main), VbaRemovalPolicy.RemoveWithWarning, scope);
 
         Assert.AreEqual(VbaPartOutcome.Dropped, plan.Outcome);
         Assert.IsNull(plan.Entry);
@@ -224,7 +224,7 @@ public sealed class VbaPartWriterTests
         Assert.AreEqual("application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml", plan.MainContentType);
         PartPlanEntry applied = plan.ApplyTo(Presentation(R("rId5", "vbaProject", "vbaProject.bin", VbaRelationship)));
         CollectionAssert.AreEqual(s_ids1, applied.Part.Relationships.Select(static r => r.Id).ToArray());
-        CollectionAssert.AreEqual(s_ps2115, sink.Diagnostics.Select(static d => d.Code.Value).ToArray());
+        CollectionAssert.AreEqual(s_ps3306, sink.Diagnostics.Select(static d => d.Code.Value).ToArray());
         Assert.AreEqual("/ppt/vbaProject.bin", sink.Diagnostics.Single().Location!.PartName);
     }
 
@@ -235,17 +235,17 @@ public sealed class VbaPartWriterTests
     {
         using OperationScope scope = NewScope(out _);
 
-        Assert.ThrowsExactly<ArgumentNullException>(() => VbaPartWriter.Plan(DocumentFormat.Pptm, null, PartName.Parse(Main), MacroPolicy.Fail, null!));
-        Assert.ThrowsExactly<ArgumentException>(() => VbaPartWriter.Plan(DocumentFormat.Pptm, null, default, MacroPolicy.Fail, scope));
-        Assert.ThrowsExactly<ArgumentException>(() => VbaPartWriter.Plan(DocumentFormat.PptxFlatXml, null, PartName.Parse(Main), MacroPolicy.Fail, scope));
-        Assert.ThrowsExactly<ArgumentException>(() => VbaPartWriter.Plan(DocumentFormat.Ppt, null, PartName.Parse(Main), MacroPolicy.Fail, scope));
+        Assert.ThrowsExactly<ArgumentNullException>(() => VbaPartWriter.Plan(DocumentFormat.Pptm, null, PartName.Parse(Main), VbaRemovalPolicy.Fail, null!));
+        Assert.ThrowsExactly<ArgumentException>(() => VbaPartWriter.Plan(DocumentFormat.Pptm, null, default, VbaRemovalPolicy.Fail, scope));
+        Assert.ThrowsExactly<ArgumentException>(() => VbaPartWriter.Plan(DocumentFormat.PptxFlatXml, null, PartName.Parse(Main), VbaRemovalPolicy.Fail, scope));
+        Assert.ThrowsExactly<ArgumentException>(() => VbaPartWriter.Plan(DocumentFormat.Ppt, null, PartName.Parse(Main), VbaRemovalPolicy.Fail, scope));
     }
 
     [TestMethod]
     public void ApplyTo_NotThePresentationPart_Throws()
     {
         using OperationScope scope = NewScope(out _);
-        VbaPartPlan plan = VbaPartWriter.Plan(DocumentFormat.Pptm, null, PartName.Parse(Main), MacroPolicy.Fail, scope);
+        VbaPartPlan plan = VbaPartWriter.Plan(DocumentFormat.Pptm, null, PartName.Parse(Main), VbaRemovalPolicy.Fail, scope);
         PartPlanEntry master = Entry(Master, Pml + "slideMaster+xml", PartKind.SlideMaster);
 
         Assert.ThrowsExactly<ArgumentNullException>(() => plan.ApplyTo(null!));
