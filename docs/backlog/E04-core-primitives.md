@@ -596,7 +596,7 @@
 
 #### T04.08.03 — Opaque content re-emission
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T04.08.02, T04.07.03
 - Spec: SR-CORE-010

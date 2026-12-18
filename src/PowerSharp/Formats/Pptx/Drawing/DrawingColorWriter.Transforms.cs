@@ -31,20 +31,12 @@ namespace PowerSharp.Formats.Pptx.Drawing;
 /// like a clamped value. The report is PS0420, once for each part and element name, which the part writer arranges (FR-DIA-042).
 /// </para>
 /// <para>
-/// <b>Not here.</b> The opaque children and attributes of a color element are written by the writer of opaque content; the element of a transform is started without an
-/// attribute order, so that this writer does not stand in its way.
+/// <b>Not here.</b> The opaque children and attributes of a color element are written with the transforms by <c>DrawingColorWriter.Opaque.cs</c>, which is the hook of the
+/// color element; the element of a transform is started without an attribute order, so that this writer does not stand in its way.
 /// </para>
 /// </remarks>
 internal static partial class DrawingColorWriter
 {
-    /// <summary>Implements the hook of <c>DrawingColorWriter.cs</c> for the transforms: writes all of them, in order.</summary>
-    /// <param name="writer">The part writer, with the color element open.</param>
-    /// <param name="prefix">The prefix of the DrawingML namespace.</param>
-    /// <param name="spec">The color whose element is open.</param>
-    static partial void WriteContent(PptxXmlWriter writer, string prefix, ColorSpec spec)
-    {
-        WriteTransforms(writer, prefix, spec.Transforms, 0, spec.Transforms.Count);
-    }
 
     /// <summary>
     /// Writes a run of transforms, in order, as children of the element that <paramref name="writer"/> has open.
@@ -84,10 +76,20 @@ internal static partial class DrawingColorWriter
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(prefix);
 
+        if (StartTransform(writer, prefix, transform))
+        {
+            writer.EndElement();
+        }
+    }
+
+    // Starts the element of a transform and writes its val attribute, leaving the element open so that the writer of opaque content can add the attributes it keeps for the
+    // element (DrawingColorWriter.Opaque.cs). Returns false, with nothing written, for a transform whose kind has no element name.
+    private static bool StartTransform(PptxXmlWriter writer, string prefix, ColorTransform transform)
+    {
         string name = transform.ElementName;
         if (name.Length == 0)
         {
-            return;
+            return false;
         }
 
         writer.StartElement(prefix, name);
@@ -110,7 +112,7 @@ internal static partial class DrawingColorWriter
                 break;
         }
 
-        writer.EndElement();
+        return true;
     }
 
     // The simple type of the val attribute of each transform that takes a percentage (spec 04 section 5.2).
