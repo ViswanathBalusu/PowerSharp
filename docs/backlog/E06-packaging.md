@@ -655,7 +655,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.08.02 — Transitional-only content omission
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T06.08.01
 - Spec: FR-PKG-305

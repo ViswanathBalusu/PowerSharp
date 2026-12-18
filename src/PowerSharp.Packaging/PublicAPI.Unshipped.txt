@@ -966,3 +966,34 @@ override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.XmlLang.get -> s
 override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.XmlSpace.get -> System.Xml.XmlSpace
 static PowerSharp.Packaging.Opc.RelationshipsWriter.Write(PowerSharp.Packaging.Opc.RelationshipCollection! relationships, System.IO.Stream! output, PowerSharp.Packaging.Opc.ConformanceClass conformance) -> bool
 PowerSharp.Packaging.Mce.MceXmlReader.ReadRawElement(out PowerSharp.Packaging.Mce.MceScope! scope) -> string!
+PowerSharp.Packaging.Namespaces.TransitionalOnlyContent
+PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.FindContentTypeKind(string! contentType) -> string?
+PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.FindElementKind(string? namespaceUri, string! localName) -> string?
+PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.FindNamespaceKind(string! namespaceUri) -> string?
+PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.FindRelationshipTypeKind(string! relationshipType) -> string?
+PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.WithContentType(string! kind, string! contentType) -> PowerSharp.Packaging.Namespaces.TransitionalOnlyContent!
+PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.WithElement(string! kind, string! namespaceUri, string! localName) -> PowerSharp.Packaging.Namespaces.TransitionalOnlyContent!
+PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.WithNamespace(string! kind, string! namespaceUri) -> PowerSharp.Packaging.Namespaces.TransitionalOnlyContent!
+PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.WithRelationshipType(string! kind, string! relationshipType) -> PowerSharp.Packaging.Namespaces.TransitionalOnlyContent!
+PowerSharp.Packaging.Namespaces.TransitionalOnlyOmission
+PowerSharp.Packaging.Namespaces.TransitionalOnlyOmission.Conformance.get -> PowerSharp.Packaging.Opc.ConformanceClass
+PowerSharp.Packaging.Namespaces.TransitionalOnlyOmission.OmittedKinds.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Packaging.Namespaces.TransitionalOnlyOmission.ShouldOmitElement(string? namespaceUri, string! localName, string? partName = null) -> bool
+PowerSharp.Packaging.Namespaces.TransitionalOnlyOmission.ShouldOmitNamespace(string! namespaceUri, string? partName = null) -> bool
+PowerSharp.Packaging.Namespaces.TransitionalOnlyOmission.ShouldOmitPart(string! contentType, string? partName = null) -> bool
+PowerSharp.Packaging.Namespaces.TransitionalOnlyOmission.ShouldOmitRelationship(string! relationshipType, string? partName = null) -> bool
+PowerSharp.Packaging.Namespaces.TransitionalOnlyOmission.TransitionalOnlyOmission(PowerSharp.Primitives.Operations.OperationScope! scope, PowerSharp.Packaging.Opc.ConformanceClass conformance, PowerSharp.Packaging.Namespaces.TransitionalOnlyContent? registry = null) -> void
+PowerSharp.Packaging.Namespaces.TransitionalOnlyOmission.TrySkipElement(System.Xml.XmlReader! reader, string? partName = null) -> bool
+const PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.DrawingMlCompatibilityNamespace = "http://schemas.openxmlformats.org/drawingml/2006/compatibility" -> string!
+const PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.LegacyDiagramKind = "legacyDiagram" -> string!
+const PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.LegacyDiagramTextRelationshipType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/legacyDiagramText" -> string!
+const PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.VmlDrawingContentType = "application/vnd.openxmlformats-officedocument.vmlDrawing" -> string!
+const PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.VmlDrawingRelationshipType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing" -> string!
+const PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.VmlExcelNamespace = "urn:schemas-microsoft-com:office:excel" -> string!
+const PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.VmlKind = "vml" -> string!
+const PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.VmlNamespace = "urn:schemas-microsoft-com:vml" -> string!
+const PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.VmlOfficeNamespace = "urn:schemas-microsoft-com:office:office" -> string!
+const PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.VmlPowerPointNamespace = "urn:schemas-microsoft-com:office:powerpoint" -> string!
+const PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.VmlWordNamespace = "urn:schemas-microsoft-com:office:word" -> string!
+static PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.Default.get -> PowerSharp.Packaging.Namespaces.TransitionalOnlyContent!
+static PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.Empty.get -> PowerSharp.Packaging.Namespaces.TransitionalOnlyContent!
