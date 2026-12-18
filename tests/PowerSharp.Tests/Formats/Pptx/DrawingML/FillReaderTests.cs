@@ -860,13 +860,13 @@ public sealed class FillReaderTests
     }
 
     [TestMethod]
-    public void Picture_ImageEffects_AreKeptInOrderUntilTheyAreMapped()
+    public void Picture_ImageEffects_AreMappedInOrder()
     {
         PictureFill fill = ReadFill<PictureFill>(Blip(content: "<a:grayscl/><a:lum bright=\"10000\" contrast=\"-5000\"/>"), out FillReadDetails details, out _);
-        Assert.AreEqual(0, fill.Blip.Effects.Count);
-        Assert.AreEqual(2, details.Blip!.Children.Length);
-        StringAssert.StartsWith(details.Blip.Children[0], "<a:grayscl");
-        StringAssert.StartsWith(details.Blip.Children[1], "<a:lum");
+        CollectionAssert.AreEqual(
+            new ImageEffect[] { new GrayscaleEffect(), new LuminanceEffect(new Ratio(10_000), new Ratio(-5_000)) },
+            fill.Blip.Effects.ToArray());
+        Assert.IsTrue(details.Blip!.IsEmpty);
     }
 
     [TestMethod]

@@ -252,7 +252,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.03.05 — Blip effect reader and writer
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T10.03.04, T10.01.05
 - Spec: SR-FMT-080, SR-FMT-081, SR-FMT-082, SR-FMT-083, SR-FMT-084, SR-FMT-085, SR-FMT-086, SR-FMT-087, SR-FMT-088, SR-FMT-089, SR-FMT-032

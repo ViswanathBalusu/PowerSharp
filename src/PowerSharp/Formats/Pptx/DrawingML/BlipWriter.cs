@@ -159,7 +159,11 @@ internal sealed class RelationshipBlipWriteHost : IBlipWriteHost
 /// blip still has no image and <see cref="IBlipWriteHost.KeepUnresolvedRelationship"/> allows it. <c>cstate</c> is written when declared, or as the unknown token that the reader kept.
 /// </para>
 /// <para>
-/// <b>Content and extensions.</b> The children that the reader kept as raw XML (the image effects until T10.03.05 maps them) are written before <c>a:extLst</c>. The extensions are
+/// <b>Image effects.</b> <see cref="Blip.Effects"/> is written in model order before <c>a:extLst</c> by <see cref="BlipEffectMapping"/> (SR-FMT-032, SR-FMT-089), with the children that the
+/// reader kept as raw XML in the place where they stood among the effects.
+/// </para>
+/// <para>
+/// <b>Content and extensions.</b> The extensions are
 /// written in the order of the file: <c>a14:imgProps</c> as the raw XML that was read with the <c>r:embed</c> of <c>a14:imgLayer</c> replaced by the relationship of
 /// <see cref="ImageLayerInfo.Original"/> in the part that is written, <c>a14:useLocalDpi</c> and <c>asvg:svgBlip</c> from the model, and the others as they were read. An
 /// extension whose member the model no longer has is left out. Members that the file did not have are added after them in the order that Office writes them: image layer,
@@ -230,6 +234,8 @@ internal static class BlipWriter
             _ = namespaces.UseKnown("r");
             _ = namespaces.UseKnown("asvg");
         }
+
+        BlipEffectMapping.RegisterNamespaces(namespaces, blip.Effects, read);
     }
 
     /// <summary>Writes a picture fill as <c>a:blipFill</c> or <c>p:blipFill</c> (SR-FMT-030).</summary>
@@ -369,7 +375,8 @@ internal static class BlipWriter
             || blip.Compression is not null
             || blip.SvgImage is not null
             || blip.ImageLayer is not null
-            || blip.UseLocalDpi is not null;
+            || blip.UseLocalDpi is not null
+            || blip.Effects.Count > 0;
     }
 
     private static void WriteBlip(PptxXmlWriter writer, Blip blip, IBlipWriteHost host, FillReadDetails details, string prefix)
@@ -404,14 +411,7 @@ internal static class BlipWriter
             writer.WriteAttribute("cstate", token);
         }
 
-        if (read is not null)
-        {
-            foreach (string child in read.Children)
-            {
-                writer.Writer.WriteRaw(child);
-            }
-        }
-
+        BlipEffectMapping.WriteEffects(writer, blip.Effects, read, host, prefix);
         WriteExtensions(writer, blip, host, read, prefix);
         writer.EndElement();
     }

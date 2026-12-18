@@ -164,7 +164,7 @@ internal static partial class DrawingColorReader
     static partial void ReadTransforms(PptxPartReader reader, PptxValueReader values, ref ColorSpec spec);
 
     // True when the element the reader is on is one of the six color models, in the DrawingML namespace.
-    private static bool IsColorModel(PptxPartReader reader)
+    internal static bool IsColorModel(PptxPartReader reader)
     {
         if (!string.Equals(reader.NamespaceURI, PptxNames.DrawingMl, StringComparison.Ordinal))
         {
@@ -175,7 +175,7 @@ internal static partial class DrawingColorReader
     }
 
     // Reads a color element of one of the six models: its attributes into the spec, then its content, and leaves the reader on its end tag.
-    private static ColorSpec ReadColorElement(PptxPartReader reader, PptxValueReader values)
+    internal static ColorSpec ReadColorElement(PptxPartReader reader, PptxValueReader values)
     {
         int depth = reader.Depth;
         ColorSpec spec = reader.LocalName switch

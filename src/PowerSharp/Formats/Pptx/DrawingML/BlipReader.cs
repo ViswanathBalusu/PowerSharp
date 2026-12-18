@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Xml;
@@ -109,23 +110,34 @@ internal readonly record struct BlipExtension(BlipExtensionKind Kind, string? Ur
 internal sealed class BlipReadDetails
 {
     /// <summary>Initializes the details.</summary>
-    /// <param name="children">The children of <c>a:blip</c> that no member maps, as raw XML in document order.</param>
+    /// <param name="children">The children of <c>a:blip</c> that no member maps, as raw XML in document order, each with the number of image effects that preceded it.</param>
     /// <param name="extensions">The <c>ext</c> elements of <c>a:extLst</c> in file order.</param>
     /// <param name="danglingEmbedId">The <c>r:embed</c> value when it did not lead to an image, or <see langword="null"/>.</param>
     /// <param name="danglingLinkId">The <c>r:link</c> value when it did not lead to a link, or <see langword="null"/>.</param>
-    public BlipReadDetails(ImmutableArray<string> children, ImmutableArray<BlipExtension> extensions, string? danglingEmbedId, string? danglingLinkId)
+    /// <param name="effectDetails">What the image effects of <see cref="Blip.Effects"/> cannot hold, one entry for each effect that has something to keep.</param>
+    public BlipReadDetails(
+        ImmutableArray<BlipPreservedChild> children,
+        ImmutableArray<BlipExtension> extensions,
+        string? danglingEmbedId,
+        string? danglingLinkId,
+        ImmutableArray<BlipEffectDetails> effectDetails = default)
     {
         Children = children.IsDefault ? [] : children;
         Extensions = extensions.IsDefault ? [] : extensions;
         DanglingEmbedId = danglingEmbedId;
         DanglingLinkId = danglingLinkId;
+        EffectDetails = effectDetails.IsDefault ? [] : effectDetails;
     }
 
     /// <summary>
-    /// Gets the children of <c>a:blip</c> that no member of <see cref="Blip"/> maps, as raw XML in document order: the image effects until T10.03.05 maps them to
-    /// <see cref="Blip.Effects"/>, and an <c>a:extLst</c> after the first. The writer puts them before <c>a:extLst</c>, where the schema has the effects.
+    /// Gets the children of <c>a:blip</c> that no member of <see cref="Blip"/> maps, as raw XML in document order with the number of image effects that preceded each: an
+    /// <c>a:extLst</c> after the first, an unknown element, and the image effects beyond <c>MaxImageEffectsPerBlip</c> (SR-FMT-032). The writer puts them among the image effects where
+    /// they stood, before <c>a:extLst</c>, where the schema has the effects.
     /// </summary>
-    public ImmutableArray<string> Children { get; }
+    public ImmutableArray<BlipPreservedChild> Children { get; }
+
+    /// <summary>Gets what the image effects of <see cref="Blip.Effects"/> cannot hold, found by the reference of the effect record (<see cref="BlipEffectDetails.Effect"/>).</summary>
+    public ImmutableArray<BlipEffectDetails> EffectDetails { get; }
 
     /// <summary>Gets the <c>ext</c> elements of <c>a:blip/a:extLst</c> in file order, mapped and preserved ones together (FR-PPTX-104).</summary>
     public ImmutableArray<BlipExtension> Extensions { get; }
@@ -137,7 +149,7 @@ internal sealed class BlipReadDetails
     public string? DanglingLinkId { get; }
 
     /// <summary>Gets a value indicating whether the <see cref="Blip"/> holds the element completely.</summary>
-    public bool IsEmpty => Children.IsEmpty && Extensions.IsEmpty && DanglingEmbedId is null && DanglingLinkId is null;
+    public bool IsEmpty => Children.IsEmpty && Extensions.IsEmpty && DanglingEmbedId is null && DanglingLinkId is null && EffectDetails.IsEmpty;
 }
 
 /// <summary>
@@ -158,8 +170,9 @@ internal sealed class BlipReadDetails
 /// <b>Blip.</b> <c>r:embed</c> resolves through <see cref="IBlipReadHost"/> to the <see cref="ImageReference"/> of an image part and <c>r:link</c> to the target of its
 /// relationship as a <see cref="Uri"/> (SR-FMT-031); an identifier that leads nowhere is reported with PS1003 and kept in <see cref="BlipReadDetails"/>. <c>cstate</c>
 /// maps to <see cref="BlipCompression"/>; absent stays <see langword="null"/>, and a token outside the type reads as <see langword="null"/> with PS1002 and is kept in
-/// <see cref="FillReadDetails.UnknownTokens"/> under <c>blip@cstate</c> (spec 10 section 13 question 15). The image effects are kept as raw XML in
-/// <see cref="BlipReadDetails.Children"/> until T10.03.05 maps them (SR-FMT-032).
+/// <see cref="FillReadDetails.UnknownTokens"/> under <c>blip@cstate</c> (spec 10 section 13 question 15). The image effect children map to <see cref="Blip.Effects"/> in document order
+/// through <see cref="BlipEffectMapping"/> (SR-FMT-032, SR-FMT-080 to SR-FMT-088); more than <see cref="BlipEffectMapping.MaxImageEffectsPerBlip"/> are kept as raw XML in
+/// <see cref="BlipReadDetails.Children"/> with PS1011, and so is every other child that is not <c>a:extLst</c>, where it stood among the effects.
 /// </para>
 /// <para>
 /// <b>Extensions.</b> Each <c>ext</c> of <c>a:extLst</c> is read as the raw XML of the file, so that the processed view never moves into the Office namespaces, and is
@@ -398,8 +411,29 @@ internal static class BlipReader
                     continue;
                 }
 
-                // The image effects (SR-FMT-032) until T10.03.05 maps them, and anything else.
-                (content.Children ??= ImmutableArray.CreateBuilder<string>()).Add(reader.ReadRawElement(out _));
+                if (BlipEffectMapping.IsEffect(reader))
+                {
+                    if (content.Effects.Count < BlipEffectMapping.MaxImageEffectsPerBlip)
+                    {
+                        content.Effects.Add(BlipEffectMapping.Read(context, reader, values, host, out BlipEffectDetails? effectDetails));
+                        if (effectDetails is not null)
+                        {
+                            (content.EffectDetails ??= ImmutableArray.CreateBuilder<BlipEffectDetails>()).Add(effectDetails);
+                        }
+
+                        continue;
+                    }
+
+                    // The extra effects are preserved, not applied (spec 10 section 8).
+                    context.Scope.Diagnostics.Report(
+                        DiagnosticDescriptors.ImageEffectCombinationApproximatedOrSkipped,
+                        reader.CurrentLocation(),
+                        default,
+                        "blip-effects");
+                }
+
+                // An element that no member maps, kept where it stood among the image effects (SR-FMT-032).
+                (content.Children ??= ImmutableArray.CreateBuilder<BlipPreservedChild>()).Add(new BlipPreservedChild(content.Effects.Count, reader.ReadRawElement(out _)));
             }
         }
 
@@ -407,9 +441,10 @@ internal static class BlipReader
             content.Children?.ToImmutable() ?? [],
             content.Extensions?.ToImmutable() ?? [],
             image is null && embedId is not null ? embedId : null,
-            link is null && linkId is not null ? linkId : null);
+            link is null && linkId is not null ? linkId : null,
+            content.EffectDetails?.ToImmutable() ?? []);
 
-        return new Blip(image, link, compression, effects: null, content.SvgImage, content.ImageLayer, content.UseLocalDpi);
+        return new Blip(image, link, compression, content.Effects, content.SvgImage, content.ImageLayer, content.UseLocalDpi);
     }
 
     private static BlipCompression? ReadCompression(PptxReadContext context, PptxPartReader reader, FillReadDetails.Builder details)
@@ -593,7 +628,11 @@ internal static class BlipReader
     // What the children of one a:blip gave.
     private sealed class BlipContent
     {
-        public ImmutableArray<string>.Builder? Children { get; set; }
+        public ImmutableArray<BlipPreservedChild>.Builder? Children { get; set; }
+
+        public List<ImageEffect> Effects { get; } = [];
+
+        public ImmutableArray<BlipEffectDetails>.Builder? EffectDetails { get; set; }
 
         public ImmutableArray<BlipExtension>.Builder? Extensions { get; set; }
 
