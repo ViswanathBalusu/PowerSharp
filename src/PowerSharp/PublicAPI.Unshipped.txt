@@ -9413,3 +9413,20 @@ static PowerSharp.Formatting.PresetDashTable.IsSolid(PowerSharp.Formatting.Prese
 virtual PowerSharp.Formatting.LineDash.EqualityContract.get -> System.Type!
 virtual PowerSharp.Formatting.LineDash.Equals(PowerSharp.Formatting.LineDash? other) -> bool
 virtual PowerSharp.Formatting.LineDash.PrintMembers(System.Text.StringBuilder! builder) -> bool
+static readonly PowerSharp.Formatting.LineDefaults.Alignment -> PowerSharp.Formatting.PenAlignment
+static readonly PowerSharp.Formatting.LineDefaults.Cap -> PowerSharp.Formatting.LineCap
+static readonly PowerSharp.Formatting.LineDefaults.Compound -> PowerSharp.Formatting.CompoundLine
+static readonly PowerSharp.Formatting.LineDefaults.EndLength -> PowerSharp.Formatting.LineEndSize
+static readonly PowerSharp.Formatting.LineDefaults.EndType -> PowerSharp.Formatting.LineEndType
+static readonly PowerSharp.Formatting.LineDefaults.EndWidth -> PowerSharp.Formatting.LineEndSize
+PowerSharp.Formatting.LineDefaults
+static PowerSharp.Formatting.LineDefaults.Dash.get -> PowerSharp.Formatting.LineDash!
+static PowerSharp.Formatting.LineDefaults.End.get -> PowerSharp.Formatting.LineEnd!
+static PowerSharp.Formatting.LineDefaults.IsVisible(PowerSharp.Formatting.Fill? resolvedFill) -> bool
+static PowerSharp.Formatting.LineDefaults.IsVisible(PowerSharp.Formatting.LineProperties? resolvedLine) -> bool
+static PowerSharp.Formatting.LineDefaults.Join.get -> PowerSharp.Formatting.LineJoin!
+static PowerSharp.Formatting.LineDefaults.Properties.get -> PowerSharp.Formatting.LineProperties!
+static PowerSharp.Formatting.LineDefaults.Resolve(PowerSharp.Formatting.LineProperties? line) -> PowerSharp.Formatting.LineProperties!
+static PowerSharp.Formatting.LineDefaults.ResolveMiterLimit(PowerSharp.Formatting.MiterJoin! join) -> PowerSharp.Primitives.Ratio
+static readonly PowerSharp.Formatting.LineDefaults.MiterLimit -> PowerSharp.Primitives.Ratio
+static readonly PowerSharp.Formatting.LineDefaults.Width -> PowerSharp.Primitives.Length

@@ -180,7 +180,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.02.06 — Line defaults and visibility
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: XS
 - Depends on: T10.02.01
 - Spec: FR-FMT-098, FR-FMT-099, SR-FMT-112
