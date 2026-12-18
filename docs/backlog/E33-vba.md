@@ -202,7 +202,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.04.04 — Part placement and PPT storage
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T33.04.02, T21.02.01
 - Spec: FR-VBA-090, FR-VBA-091, SR-VBA-007, SR-VBA-008
