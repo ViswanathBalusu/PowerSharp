@@ -22,9 +22,9 @@ using PowerSharp.Tests.Diagnostics;
 namespace PowerSharp.Tests.Formats.Pptx.Shapes;
 
 /// <summary>
-/// A shape tree read and written through the shape-tree reader and writer with the readers and the writer of preset geometry in the <c>p:spPr</c> seams, for the tests of <see cref="PresetGeometryWriter"/> (T09.05.02)
-/// and of unknown preset tokens (T09.05.03). The reader of <c>p:spPr</c> here reads <c>a:xfrm</c> and <c>a:prstGeom</c> and drops the other children; the writer of its content is
-/// <see cref="PresetGeometryWriter.Write(ShapeWriteServices, Shape)"/>.
+/// A shape tree read and written through the shape-tree reader and writer with the reader of <c>p:spPr</c> and the writer of its content of <see cref="GeometryMapping"/> in the seams, for the tests of
+/// <see cref="PresetGeometryWriter"/> (T09.05.02), of unknown preset tokens (T09.05.03) and of the geometry of connectors and pictures (T09.05.04). The reader here does not report a missing transform: these
+/// tests are about geometry, and most of their shapes have none.
 /// </summary>
 internal static partial class GeometryTreeHarness
 {
@@ -61,8 +61,15 @@ internal static partial class GeometryTreeHarness
             + "\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>" + spPrContent + "</p:spPr></p:sp>";
     }
 
-    /// <summary>Reads the shapes of a tree (the markup of its shape children) with the readers of the transform and the preset geometry.</summary>
-    public static Reading Read(string shapes)
+    /// <summary>Gets the markup of a <c>p:cxnSp</c> whose <c>p:spPr</c> holds the given content.</summary>
+    public static string Cxn(int id, string spPrContent)
+    {
+        return "<p:cxnSp><p:nvCxnSpPr><p:cNvPr id=\"" + id.ToString(CultureInfo.InvariantCulture) + "\" name=\"C" + id.ToString(CultureInfo.InvariantCulture)
+            + "\"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr>" + spPrContent + "</p:spPr></p:cxnSp>";
+    }
+
+    /// <summary>Reads the shapes of a tree (the markup of its shape children) with the reader of <c>p:spPr</c> of <see cref="GeometryMapping"/>.</summary>
+    public static Reading Read(string shapes, bool reportMissingTransform = false, ShapePropertiesChildReader? content = null)
     {
         string xml = "<p:sld" + Namespaces + "><p:cSld><p:spTree>" + Header + shapes + "</p:spTree></p:cSld></p:sld>";
         var sink = new CollectingDiagnosticsSink();
@@ -81,7 +88,7 @@ internal static partial class GeometryTreeHarness
         var geometries = new ShapeGeometryTable();
         var nonVisual = new NonVisualPropertiesReader(null);
         nonVisual.Register(seams);
-        _ = seams.RegisterChild(ShapeElementKind.Sp, "spPr", ShapePropertiesReader(transforms, geometries));
+        GeometryMapping.Register(seams, transforms, geometries, content, reportMissingTransform);
 
         ShapeTreeReadResult result = new ShapeTreeReader(context, reader, recorder, preserver, seams).Read(tree);
         while (reader.Read())
@@ -101,53 +108,16 @@ internal static partial class GeometryTreeHarness
         };
     }
 
-    // A reader of p:spPr for these tests: it reads the transform and the preset geometry into the tables and drops the rest of the element.
-    private static ShapeChildReader ShapePropertiesReader(ShapeTransformTable transforms, ShapeGeometryTable geometries)
-    {
-        return (services, reader, shape) =>
-        {
-            if (reader.IsEmptyElement)
-            {
-                return true;
-            }
-
-            int depth = reader.Depth;
-            _ = reader.Read();
-            while (!(reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth))
-            {
-                if (reader.NodeType == XmlNodeType.Element && reader.NamespaceURI == A && reader.LocalName == "xfrm")
-                {
-                    transforms.SetRead(shape, TransformReader.ReadTransform(services.Context, reader, services.Recorder));
-                    _ = reader.Read();
-                }
-                else if (reader.NodeType == XmlNodeType.Element && PresetGeometryReader.IsPresetGeometry(reader))
-                {
-                    geometries.SetRead(shape, PresetGeometryReader.Read(services.Context, reader, services.Recorder));
-                    _ = reader.Read();
-                }
-                else if (reader.NodeType == XmlNodeType.Element && CustomGeometryReader.IsCustomGeometry(reader))
-                {
-                    geometries.SetRead(shape, CustomGeometryReader.Read(services.Context, reader, services.Recorder));
-                    _ = reader.Read();
-                }
-                else if (reader.NodeType == XmlNodeType.Element)
-                {
-                    reader.Skip();
-                }
-                else
-                {
-                    _ = reader.Read();
-                }
-            }
-
-            return true;
-        };
-    }
-
     /// <summary>Writes a tree that was read.</summary>
     public static XElement Write(Reading reading, out string[] codes)
     {
         return Write(reading.Tree, reading.Layout, reading.State, out codes);
+    }
+
+    /// <summary>Writes a tree that was read, with a writer of the content of chapter 10 behind the geometry.</summary>
+    public static XElement Write(Reading reading, ShapeChildWriter content, out string[] codes)
+    {
+        return Write(reading.Tree, reading.Layout, reading.State, out codes, content);
     }
 
     /// <summary>Writes a tree made in memory whose shapes have the geometry that the table holds.</summary>
@@ -156,9 +126,9 @@ internal static partial class GeometryTreeHarness
         return Write(tree, PagePartLayout.Empty, new ShapeReadState { Geometries = geometries }, out codes);
     }
 
-    private static XElement Write(ShapeTree tree, PagePartLayout layout, ShapeReadState state, out string[] codes)
+    private static XElement Write(ShapeTree tree, PagePartLayout layout, ShapeReadState state, out string[] codes, ShapeChildWriter? content = null)
     {
-        var seams = new ShapeTreeWriteSeams { ShapePropertiesContent = static (services, shape) => PresetGeometryWriter.Write(services, shape) || CustomGeometryWriter.Write(services, shape) };
+        var seams = new ShapeTreeWriteSeams { ShapePropertiesContent = GeometryMapping.CreateContentWriter(content) };
         var shapeTreeWriter = new ShapeTreeWriter(seams, state);
         var sink = new CollectingDiagnosticsSink();
         var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(sink));
@@ -191,6 +161,12 @@ internal static partial class GeometryTreeHarness
     public static XElement[] ShapeProperties(XElement tree)
     {
         return [.. tree.Elements(XName.Get("sp", P)).Select(static sp => sp.Element(XName.Get("spPr", P))!)];
+    }
+
+    /// <summary>Gets the <c>p:spPr</c> elements of the shape elements of a written tree that have the given local name (<c>cxnSp</c>, <c>pic</c>), in order.</summary>
+    public static XElement[] ShapePropertiesOf(XElement tree, string elementName)
+    {
+        return [.. tree.Elements(XName.Get(elementName, P)).Select(static shape => shape.Element(XName.Get("spPr", P))!)];
     }
 
     /// <summary>Gets the markup of a <c>p:spPr</c> written for geometry, to compare with text written out by hand.</summary>

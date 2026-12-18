@@ -666,6 +666,12 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
                 claimed.AddRange(geometry.AdjustmentListPreserved);
             }
 
+            // The attributes and children that p:spPr itself kept are written inside it (GeometryMapping).
+            if (!geometry.PropertiesPreserved.IsDefaultOrEmpty)
+            {
+                claimed.AddRange(geometry.PropertiesPreserved);
+            }
+
             // The payloads of the elements of custom geometry (a:custGeom, its lists, a:rect and each a:path) are written with the geometry.
             if (geometry.CustomRead is { Preserved.IsDefaultOrEmpty: false } custom)
             {
@@ -932,6 +938,7 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
             PptxXmlWriter writer = services.Writer;
             writer.StartElement("p", "spPr", s_bwModeOrder);
             WriteBlackWhiteMode(writer, shape);
+            GeometryMapping.WriteAttributes(services, shape);
             if (services.State.Transforms?.Get(shape) is { } transform)
             {
                 TransformWriter.Write(services, "a", "xfrm", shape, transform);

@@ -9,7 +9,6 @@ using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Shapes;
-using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Formats.Pptx.Pictures;
 
@@ -30,8 +29,8 @@ namespace PowerSharp.Formats.Pptx.Pictures;
 /// <para>
 /// <b>Shape properties.</b> <c>p:spPr</c> and <c>p:style</c> that the read kept verbatim go back verbatim. Otherwise they come from the writers that the seams register for
 /// <see cref="ShapeElementKind.Pic"/>, or, for <c>p:spPr</c>, are generated as the shape-tree writer generates them: <c>bwMode</c>, the transform of the transform table and the content of
-/// <see cref="ShapeTreeWriteSeams.ShapePropertiesContent"/>. Without that content writer, the geometry is written here: the preset geometry that the geometry table holds, or <c>rect</c> for a
-/// picture that was not read and is not a placeholder (FR-IMG-009). A picture in a placeholder whose transform was changed and whose bounds equal the inherited ones is written without
+/// <see cref="ShapeTreeWriteSeams.ShapePropertiesContent"/>. Without that content writer, the geometry is written here through <see cref="GeometryMapping"/>, the mapping that every shape with <c>p:spPr</c> shares
+/// (SR-SHP-061): the preset or custom geometry that the geometry table holds, the children of <c>p:spPr</c> that the read kept, and <c>rect</c> for a picture that was not read and is not a placeholder (FR-IMG-009). A picture in a placeholder whose transform was changed and whose bounds equal the inherited ones is written without
 /// <c>a:xfrm</c>, as PowerPoint writes it (SR-IMG-008); the inherited bounds come from the function that the writer is given.
 /// </para>
 /// <para>
@@ -202,6 +201,7 @@ internal sealed class PicWriter
                 writer.WriteAttribute("bwMode", token);
             }
 
+            GeometryMapping.WriteAttributes(services, frame);
             WriteTransform(services, frame);
             if (services.Seams.ShapePropertiesContent is not { } content)
             {
@@ -255,19 +255,11 @@ internal sealed class PicWriter
         return (transform.Offset is not { } offset || offset == inherited.Offset) && (transform.Extent is not { } extent || extent == inherited.Extent);
     }
 
-    // The geometry of a picture that no content writer writes: the preset of the table, or rect for a new picture (FR-IMG-009).
+    // The content of p:spPr of a picture that no content writer writes: the geometry of the table, preset or custom, as the other shapes with p:spPr have it (SR-SHP-061), and the children that the
+    // read kept; rect for a picture that was not read (FR-IMG-009).
     private void WriteGeometry(ShapeWriteServices services, PictureFrame frame)
     {
-        if (PresetGeometryWriter.Write(services, frame))
-        {
-            return;
-        }
-
-        bool hasEntry = services.State.Geometries is { } geometries && geometries.TryGetEntry(frame, out _);
-        if (!hasEntry && frame.Placeholder is null && GetPreservation(frame) is null)
-        {
-            PresetGeometryWriter.Write(services, frame, PresetGeometry.Create(PresetShape.Rectangle));
-        }
+        _ = GeometryMapping.WriteContent(services, frame, content: null, addDefault: GetPreservation(frame) is null);
     }
 
     // ---- p:style ----
