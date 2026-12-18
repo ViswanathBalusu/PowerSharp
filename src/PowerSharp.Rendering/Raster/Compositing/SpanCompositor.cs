@@ -2,6 +2,7 @@
 
 using System;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Rendering.Raster.Clipping;
 using PowerSharp.Rendering.Raster.Coverage;
 using PowerSharp.Rendering.Raster.Surfaces;
 
@@ -148,14 +149,21 @@ internal sealed class SpanCompositor
     /// <param name="source">The paint.</param>
     /// <param name="context">The render, checked for cancellation, or <see langword="null"/> to check nothing.</param>
     /// <param name="aliased"><see langword="true"/> when <paramref name="cells"/> hold the pixel-centre crossings of <see cref="AliasedScanConverter"/> and not the cells of the antialiased walk.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="target"/>, <paramref name="cells"/> or <paramref name="spans"/> is <see langword="null"/>.</exception>
+    /// <param name="clip">The coverage mask of the clip, or <see langword="null"/> when the clip leaves every pixel of the cells' box fully open; the coverage of every span is multiplied by it before compositing (FR-RAS-072).</param>
+    /// <param name="clipped">The span list that receives the spans of a row after the mask was applied; required when <paramref name="clip"/> is given, and its content is not kept.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="target"/>, <paramref name="cells"/> or <paramref name="spans"/> is <see langword="null"/>, or <paramref name="clip"/> is given without <paramref name="clipped"/>.</exception>
     /// <exception cref="ObjectDisposedException"><paramref name="target"/> was returned to its pool.</exception>
     /// <exception cref="OperationCanceledException">The render was cancelled (FR-RAS-006).</exception>
-    internal void Composite(Surface target, CellBuffer cells, FillRule rule, SpanList spans, in SpanSource source, RenderContext? context = null, bool aliased = false)
+    internal void Composite(Surface target, CellBuffer cells, FillRule rule, SpanList spans, in SpanSource source, RenderContext? context = null, bool aliased = false, ClipMask? clip = null, SpanList? clipped = null)
     {
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(cells);
         ArgumentNullException.ThrowIfNull(spans);
+        if (clip is not null)
+        {
+            ArgumentNullException.ThrowIfNull(clipped);
+        }
+
         if (source.IsTransparent)
         {
             context?.ThrowIfCancellationRequested();
@@ -183,7 +191,15 @@ internal sealed class SpanCompositor
                 RowSweeper.SweepRow(cells, y, rule, spans);
             }
 
-            CompositeRow(bytes, target, y, spans.Spans, in source);
+            if (clip is null)
+            {
+                CompositeRow(bytes, target, y, spans.Spans, in source);
+            }
+            else
+            {
+                clip.Apply(y, spans.Spans, clipped!);
+                CompositeRow(bytes, target, y, clipped!.Spans, in source);
+            }
         }
     }
 

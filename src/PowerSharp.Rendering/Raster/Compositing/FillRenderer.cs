@@ -7,6 +7,7 @@ using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Rendering.Raster.Clipping;
 using PowerSharp.Rendering.Raster.Coverage;
 using PowerSharp.Rendering.Raster.Execution;
 using PowerSharp.Rendering.Raster.Geometry;
@@ -27,9 +28,13 @@ namespace PowerSharp.Rendering.Raster.Compositing;
 /// </para>
 /// <para>
 /// <b>Coverage.</b> With <c>RenderContext.Antialias</c> on, the cells of the walk are swept into 8-bit coverage; with it off the
-/// pixel-centre crossings of <see cref="AliasedScanConverter"/> are swept instead, so every span has coverage 255 (FR-RAS-043). Clip
-/// masks and the antialias flag of a clip belong to the clip stack (T25.01.07); the box of the fill is the clip's device bounds
-/// rounded outward, so only a pixel-aligned rectangular clip cuts a fill exactly until then.
+/// pixel-centre crossings of <see cref="AliasedScanConverter"/> are swept instead, so every span has coverage 255 (FR-RAS-043).
+/// </para>
+/// <para>
+/// <b>Clip.</b> The box of a fill is the device bounds of its path cut to the integer box of the <see cref="ClipStack"/> of the context, so
+/// a pixel-aligned rectangular clip cuts a fill exactly and allocates no mask. Any other clip has a coverage mask, which is built by the
+/// first fill that has pixels to change, and the coverage of every span is multiplied by it before compositing (FR-RAS-071, FR-RAS-072,
+/// FR-RAS-074, T25.01.07). A fill inside an empty clip is skipped.
 /// </para>
 /// <para>
 /// <b>Allocation.</b> The edge lists, the cell buffer and the span list are kept from fill to fill and rented from the memory budget, so
@@ -44,6 +49,7 @@ internal sealed class FillRenderer : IDisposable
     private readonly FixedEdgeList _fixedEdges;
     private readonly CellBuffer _cells;
     private readonly SpanList _spans;
+    private readonly SpanList _clippedSpans;
 
     /// <summary>Initializes a renderer whose buffers are rented from a budget.</summary>
     /// <param name="budget">The resource budget of the render.</param>
@@ -56,6 +62,7 @@ internal sealed class FillRenderer : IDisposable
         _fixedEdges = new FixedEdgeList(budget);
         _cells = new CellBuffer(budget);
         _spans = new SpanList(budget);
+        _clippedSpans = new SpanList(budget);
         Compositor = new SpanCompositor(simd);
     }
 
@@ -103,9 +110,25 @@ internal sealed class FillRenderer : IDisposable
             return;
         }
 
+        // The pixels the fill may change: the box of the path, cut to the integer box of the clip stack, which is exact where the box of
+        // the guard is rounded outward (FR-RAS-071).
+        RectClip drawBox = new RectClip(box.Left, box.Top, box.Right, box.Bottom).Intersect(context.Clips.Box);
+        if (drawBox.IsEmpty)
+        {
+            return;
+        }
+
+        box = new HandlerGuards.PixelBox(drawBox.Left, drawBox.Top, drawBox.Right, drawBox.Bottom);
         _edges.Clear();
         _flattener.Flatten(path, context.State.Transform, _edges);
-        if (!EdgeClipper.TryClip(context, Opcode.FillPath, _edges, in box, _fixedEdges))
+        if (!EdgeClipper.TryClip(context, Opcode.FillPath, _edges, in box, _fixedEdges) || _fixedEdges.Count == 0)
+        {
+            return;
+        }
+
+        // The mask of a clip is built here, by the first fill that has pixels to change (FR-RAS-074); a clip that turns out to leave
+        // nothing skips the fill.
+        if (!context.Clips.TryResolve(context, out ClipView clip))
         {
             return;
         }
@@ -121,12 +144,13 @@ internal sealed class FillRenderer : IDisposable
             CellAccumulator.Accumulate(_fixedEdges.Edges, in box, _cells);
         }
 
-        Compositor.Composite(context.State.Target, _cells, command.FillRule, _spans, in source, context, aliased);
+        Compositor.Composite(context.State.Target, _cells, command.FillRule, _spans, in source, context, aliased, clip.Mask, _clippedSpans);
     }
 
     /// <summary>Returns the buffers to the budget.</summary>
     public void Dispose()
     {
+        _clippedSpans.Dispose();
         _spans.Dispose();
         _cells.Dispose();
         _fixedEdges.Dispose();

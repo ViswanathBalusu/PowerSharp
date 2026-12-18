@@ -114,24 +114,33 @@ internal class CommandExecutor
     {
     }
 
-    /// <summary>Called after the state of a <c>PushClip</c> was pushed; the clip tasks build the clip coverage here.</summary>
+    /// <summary>
+    /// Called after the state of a <c>PushClip</c> was pushed: opens the clip on the <see cref="RenderContext.Clips"/> stack, which keeps a
+    /// pixel-aligned rectangle as an integer box and builds the coverage mask of any other path lazily, at the first draw (T25.01.07).
+    /// </summary>
     /// <param name="context">The context of the render, with the state of the new clip scope.</param>
     /// <param name="command">The fields of the command.</param>
     internal virtual void PushClip(RenderContext context, PushClipView command)
     {
+        context.Clips.Push(context, command);
     }
 
-    /// <summary>Called after the state of a <c>PushClipGlyphs</c> was pushed; the glyph clip task builds the clip coverage here.</summary>
+    /// <summary>
+    /// Called after the state of a <c>PushClipGlyphs</c> was pushed: opens a clip scope that clips nothing until the glyph clip task
+    /// (T25.01.08) builds the coverage of the run here.
+    /// </summary>
     /// <param name="context">The context of the render, with the state of the new clip scope.</param>
     /// <param name="command">The fields of the command.</param>
     internal virtual void PushClipGlyphs(RenderContext context, PushClipGlyphsView command)
     {
+        context.Clips.PushInherited();
     }
 
-    /// <summary>Called before the state of a clip scope is popped; the clip tasks release the clip coverage here.</summary>
+    /// <summary>Called before the state of a clip scope is popped: closes the clip and returns its mask to the pool.</summary>
     /// <param name="context">The context of the render, with the state of the clip scope that closes.</param>
     internal virtual void PopClip(RenderContext context)
     {
+        context.Clips.Pop();
     }
 
     /// <summary>Called after the state of a <c>PushLayer</c> was pushed; the layer tasks allocate the layer surface and redirect <see cref="RasterState.Target"/> here.</summary>

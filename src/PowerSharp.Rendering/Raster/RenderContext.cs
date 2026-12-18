@@ -9,6 +9,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Progress;
+using PowerSharp.Rendering.Raster.Clipping;
 using PowerSharp.Rendering.Raster.Compositing;
 using PowerSharp.Rendering.Raster.Execution;
 using PowerSharp.Rendering.Raster.Surfaces;
@@ -88,6 +89,7 @@ internal sealed class RenderContext
         Cancellation = cancellation;
         Simd = simd ?? RasterSimd.Automatic;
         State = new RasterState(device, new RectangleF(0f, 0f, target.Width, target.Height), target);
+        Clips = new ClipStack(budget, new RectClip(0, 0, target.Width, target.Height));
 
         // Interval 1: Check looks at the signals every time, and the executor calls it once per command.
         _checkpoint = budget.CreateCheckpoint(1);
@@ -131,6 +133,12 @@ internal sealed class RenderContext
 
     /// <summary>Gets the drawing state: the transform, clip and layer stack, and the surface that drawing goes to.</summary>
     internal RasterState State { get; }
+
+    /// <summary>
+    /// Gets the clips that are open: their pixel boxes and coverage masks, built lazily by the first draw that needs them and returned
+    /// when their <c>PopClip</c> runs or the page ends (T25.01.07).
+    /// </summary>
+    internal ClipStack Clips { get; }
 
     /// <summary>Gets the display list that is being executed, or <see langword="null"/> between pages.</summary>
     internal DisplayList? Page { get; private set; }
@@ -182,6 +190,7 @@ internal sealed class RenderContext
     internal void EndPage()
     {
         State.Reset();
+        Clips.Reset();
         _fills?.Dispose();
         _fills = null;
         Page = null;

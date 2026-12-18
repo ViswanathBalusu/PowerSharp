@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Rendering.Raster.Clipping;
 
 namespace PowerSharp.Rendering.Raster.Surfaces;
 
@@ -171,6 +172,31 @@ internal sealed class SurfacePool : IDisposable
         var surface = new Surface16(this, buffer, width, height, checked((int)(stride / sizeof(ushort))));
         Register(surface, length);
         return surface;
+    }
+
+    /// <summary>Rents a clip mask of zero coverage over a rectangle of device pixels (spec 25 section 4.4, FR-RAS-072, FR-RAS-074).</summary>
+    /// <param name="left">The first column of the mask.</param>
+    /// <param name="top">The first row of the mask.</param>
+    /// <param name="width">The width in pixels; at least 1.</param>
+    /// <param name="height">The height in pixels; at least 1.</param>
+    /// <returns>The mask, one byte per pixel and <paramref name="width"/> bytes per row; dispose it to return it, or leave that to <see cref="Dispose"/> of the pool.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> or <paramref name="height"/> is below 1.</exception>
+    /// <exception cref="ObjectDisposedException">The pool was ended.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">
+    /// The mask is longer than an array can be, or does not fit in <c>MemoryBudgetBytes</c> with the buffers that are rented already
+    /// (PS0511 is reported first). Nothing stays rented.
+    /// </exception>
+    internal ClipMask RentMask(int left, int top, int width, int height)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(height, 1);
+        ThrowIfEnded();
+        int bytes = CheckArrayLength((long)width * height);
+        RentedBuffer<byte> buffer = _budget.Buffers.Rent<byte>(bytes);
+        buffer.Span.Clear();
+        var mask = new ClipMask(this, buffer, left, top, width, height);
+        Register(mask, bytes);
+        return mask;
     }
 
     /// <summary>
