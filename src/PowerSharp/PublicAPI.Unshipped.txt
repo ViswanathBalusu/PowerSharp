@@ -8951,3 +8951,32 @@ static PowerSharp.Formatting.TintEffect.operator ==(PowerSharp.Formatting.TintEf
 virtual PowerSharp.Formatting.DagEffect.EqualityContract.get -> System.Type!
 virtual PowerSharp.Formatting.DagEffect.Equals(PowerSharp.Formatting.DagEffect? other) -> bool
 virtual PowerSharp.Formatting.DagEffect.PrintMembers(System.Text.StringBuilder! builder) -> bool
+PowerSharp.Localization.XliffGranularity
+PowerSharp.Localization.XliffGranularity.Paragraph = 0 -> PowerSharp.Localization.XliffGranularity
+PowerSharp.Localization.XliffGranularity.Shape = 1 -> PowerSharp.Localization.XliffGranularity
+PowerSharp.Localization.XliffOptions
+PowerSharp.Localization.XliffOptions.<Clone>$() -> PowerSharp.Localization.XliffOptions!
+PowerSharp.Localization.XliffOptions.Equals(PowerSharp.Localization.XliffOptions? other) -> bool
+PowerSharp.Localization.XliffOptions.Granularity.get -> PowerSharp.Localization.XliffGranularity
+PowerSharp.Localization.XliffOptions.Granularity.init -> void
+PowerSharp.Localization.XliffOptions.IncludeAltText.get -> bool
+PowerSharp.Localization.XliffOptions.IncludeAltText.init -> void
+PowerSharp.Localization.XliffOptions.IncludeChartText.get -> bool
+PowerSharp.Localization.XliffOptions.IncludeChartText.init -> void
+PowerSharp.Localization.XliffOptions.IncludeComments.get -> bool
+PowerSharp.Localization.XliffOptions.IncludeComments.init -> void
+PowerSharp.Localization.XliffOptions.IncludeNotes.get -> bool
+PowerSharp.Localization.XliffOptions.IncludeNotes.init -> void
+PowerSharp.Localization.XliffOptions.Limits.get -> PowerSharp.Enhancements.EnhancementLimits!
+PowerSharp.Localization.XliffOptions.Limits.init -> void
+PowerSharp.Localization.XliffOptions.SourceLanguage.get -> string?
+PowerSharp.Localization.XliffOptions.SourceLanguage.init -> void
+PowerSharp.Localization.XliffOptions.TargetLanguage.get -> string?
+PowerSharp.Localization.XliffOptions.TargetLanguage.init -> void
+PowerSharp.Localization.XliffOptions.XliffOptions() -> void
+override PowerSharp.Localization.XliffOptions.Equals(object? obj) -> bool
+override PowerSharp.Localization.XliffOptions.GetHashCode() -> int
+override PowerSharp.Localization.XliffOptions.ToString() -> string!
+static PowerSharp.Localization.XliffOptions.Default.get -> PowerSharp.Localization.XliffOptions!
+static PowerSharp.Localization.XliffOptions.operator !=(PowerSharp.Localization.XliffOptions? left, PowerSharp.Localization.XliffOptions? right) -> bool
+static PowerSharp.Localization.XliffOptions.operator ==(PowerSharp.Localization.XliffOptions? left, PowerSharp.Localization.XliffOptions? right) -> bool
