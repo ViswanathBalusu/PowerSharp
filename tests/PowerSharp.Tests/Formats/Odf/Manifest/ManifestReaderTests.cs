@@ -2,6 +2,7 @@
 
 using System.Text;
 using PowerSharp.Formats.Odf;
+using PowerSharp.Formats.Odf.Crypto;
 using PowerSharp.Formats.Odf.Manifest;
 using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Diagnostics;

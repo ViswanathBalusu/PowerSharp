@@ -6,6 +6,7 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Odf.Crypto;
 using PowerSharp.Packaging.Xml;
 using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Diagnostics;
@@ -28,7 +29,8 @@ namespace PowerSharp.Formats.Odf.Manifest;
 /// The elements and attributes of the <c>urn:oasis:names:tc:opendocument:xmlns:manifest:1.0</c> namespace are read: <c>manifest:version</c> of
 /// the root, and of each <c>manifest:file-entry</c> <c>manifest:full-path</c>, <c>manifest:media-type</c>, <c>manifest:version</c>,
 /// <c>manifest:size</c>, <c>manifest:preferred-view-mode</c> and the <c>manifest:encryption-data</c> element with its <c>manifest:algorithm</c>,
-/// <c>manifest:start-key-generation</c>, <c>manifest:key-derivation</c> and <c>manifest:keyinfo</c> children. Attributes written without a
+/// <c>manifest:start-key-generation</c>, <c>manifest:key-derivation</c> (with the Argon2id attributes <c>argon2-iterations</c>, <c>argon2-memory</c> and <c>argon2-lanes</c> of ODF 1.4,
+/// in the manifest or the <c>loext</c> namespace) and <c>manifest:keyinfo</c> children. Attributes written without a
 /// namespace, as some producers do, are accepted. Everything else is skipped.
 /// </description></item>
 /// <item><description>
@@ -55,6 +57,8 @@ namespace PowerSharp.Formats.Odf.Manifest;
 internal static partial class ManifestReader
 {
     private const int MaxDecodedBytes = 1024;
+
+    private const string LoextNamespace = "urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0";
 
     // A Base64 text for MaxDecodedBytes bytes is at most 1,368 characters; white space inside it is allowed, so the cap leaves room.
     private const int MaxEncodedChars = 2048;
@@ -189,6 +193,9 @@ internal static partial class ManifestReader
         int? iterationCount = null;
         ImmutableArray<byte> salt = [];
         bool hasKeyInfo = false;
+        int? argon2Iterations = null;
+        int? argon2MemoryKiB = null;
+        int? argon2Lanes = null;
 
         if (reader.IsEmptyElement)
         {
@@ -222,6 +229,9 @@ internal static partial class ManifestReader
                     keySize = ParseInt(Attribute(reader, "key-size"), "key-size", path, reader, state);
                     iterationCount = ParseInt(Attribute(reader, "iteration-count"), "iteration-count", path, reader, state);
                     salt = Decode(Attribute(reader, "salt"), "salt", path, reader, state);
+                    argon2Iterations = ParseInt(ExtensionAttribute(reader, "argon2-iterations"), "argon2-iterations", path, reader, state);
+                    argon2MemoryKiB = ParseInt(ExtensionAttribute(reader, "argon2-memory"), "argon2-memory", path, reader, state);
+                    argon2Lanes = ParseInt(ExtensionAttribute(reader, "argon2-lanes"), "argon2-lanes", path, reader, state);
                     reader.Skip();
                 }
                 else
@@ -245,7 +255,10 @@ internal static partial class ManifestReader
             keySize,
             iterationCount,
             salt,
-            hasKeyInfo);
+            hasKeyInfo,
+            argon2Iterations,
+            argon2MemoryKiB,
+            argon2Lanes);
     }
 
     private static bool IsManifestElement(XmlReader reader, string localName)
@@ -257,6 +270,12 @@ internal static partial class ManifestReader
     private static string? Attribute(XmlReader reader, string localName)
     {
         return reader.GetAttribute(localName, OdfFormatDetection.ManifestNamespace) ?? reader.GetAttribute(localName);
+    }
+
+    // The Argon2id parameters of ODF 1.4 are written in the manifest namespace by some producers and with the loext prefix by LibreOffice.
+    private static string? ExtensionAttribute(XmlReader reader, string localName)
+    {
+        return Attribute(reader, localName) ?? reader.GetAttribute(localName, LoextNamespace);
     }
 
     private static int? ParseInt(string? text, string attribute, string? path, XmlReader reader, ParseState state)

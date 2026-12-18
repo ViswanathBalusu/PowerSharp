@@ -1,7 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Immutable;
+using PowerSharp.Formats.Odf.Crypto;
 
 namespace PowerSharp.Formats.Odf.Manifest;
 
@@ -83,34 +83,6 @@ internal static class OdfSubdocument
         return name.Equals("presentation", StringComparison.OrdinalIgnoreCase) ? OdfSubdocumentKind.Presentation : OdfSubdocumentKind.OtherOdf;
     }
 }
-
-/// <summary>
-/// What a <c>manifest:encryption-data</c> element says about how one package entry is encrypted (ODF 1.4 Part 2 section 3.4.5 and following;
-/// FR-ODP-340, FR-ODP-341). The values are those of the manifest, unchecked beyond their syntax; the decryption task decides which algorithms it supports.
-/// </summary>
-/// <param name="ChecksumType">The value of <c>manifest:checksum-type</c> (a URN such as <c>urn:oasis:names:tc:opendocument:xmlns:manifest:1.0#sha256-1k</c>, or the legacy <c>SHA1/1K</c>), or <see langword="null"/>.</param>
-/// <param name="Checksum">The decoded <c>manifest:checksum</c>; empty when absent or not valid Base64.</param>
-/// <param name="AlgorithmName">The value of <c>manifest:algorithm-name</c> of the <c>manifest:algorithm</c> child, or <see langword="null"/>.</param>
-/// <param name="InitialisationVector">The decoded <c>manifest:initialisation-vector</c>; empty when absent or not valid Base64.</param>
-/// <param name="StartKeyGenerationName">The value of <c>manifest:start-key-generation-name</c>, or <see langword="null"/> (the format then implies SHA-1).</param>
-/// <param name="StartKeySize">The <c>manifest:key-size</c> of the <c>manifest:start-key-generation</c> child in bytes, or <see langword="null"/> (the format then implies 20).</param>
-/// <param name="KeyDerivationName">The value of <c>manifest:key-derivation-name</c>, or <see langword="null"/>.</param>
-/// <param name="KeySize">The <c>manifest:key-size</c> of the <c>manifest:key-derivation</c> child in bytes, or <see langword="null"/> (the format then implies 16).</param>
-/// <param name="IterationCount">The <c>manifest:iteration-count</c> of the key derivation, or <see langword="null"/>.</param>
-/// <param name="Salt">The decoded <c>manifest:salt</c>; empty when absent or not valid Base64.</param>
-/// <param name="HasKeyInfo">Whether the element has a <c>manifest:keyinfo</c> child (OpenPGP key transport, FR-ODP-349).</param>
-internal sealed record OdfEncryptionData(
-    string? ChecksumType,
-    ImmutableArray<byte> Checksum,
-    string? AlgorithmName,
-    ImmutableArray<byte> InitialisationVector,
-    string? StartKeyGenerationName,
-    int? StartKeySize,
-    string? KeyDerivationName,
-    int? KeySize,
-    int? IterationCount,
-    ImmutableArray<byte> Salt,
-    bool HasKeyInfo);
 
 /// <summary>
 /// One <c>manifest:file-entry</c> of <c>META-INF/manifest.xml</c>, or an entry that the reader inferred from the ZIP archive (FR-ODP-003,

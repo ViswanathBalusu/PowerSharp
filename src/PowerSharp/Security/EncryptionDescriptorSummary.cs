@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Immutable;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Odf.Crypto;
 using PowerSharp.Formats.Odf.Manifest;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Security.Encryption;
@@ -116,39 +117,39 @@ internal static class EncryptionDescriptorSummary
     internal static EncryptionDescription DescribeOdf(OdfEncryptionData data)
     {
         ArgumentNullException.ThrowIfNull(data);
-        string algorithm = data.AlgorithmName ?? string.Empty;
         string cipher;
         int keyBits;
         bool integrity = false;
-        if (algorithm.Contains("aes256-gcm", StringComparison.OrdinalIgnoreCase))
+        switch (data.Cipher)
         {
-            cipher = "AES-GCM";
-            keyBits = 256;
-            integrity = true;
-        }
-        else if (algorithm.Contains("aes256-cbc", StringComparison.OrdinalIgnoreCase))
-        {
-            cipher = "AES-CBC";
-            keyBits = 256;
-        }
-        else if (algorithm.Contains("blowfish", StringComparison.OrdinalIgnoreCase))
-        {
-            cipher = "Blowfish-CFB";
-            keyBits = 128;
-        }
-        else
-        {
-            cipher = EncryptionDescription.UnknownName;
-            keyBits = data.KeySize is > 0 and <= MaxKeyBits / 8 ? data.KeySize.Value * 8 : 0;
+            case OdfEntryCipher.Aes256Gcm:
+                cipher = "AES-GCM";
+                keyBits = 256;
+                integrity = true;
+                break;
+            case OdfEntryCipher.Aes256Cbc:
+                cipher = "AES-CBC";
+                keyBits = 256;
+                break;
+            case OdfEntryCipher.BlowfishCfb:
+                cipher = "Blowfish-CFB";
+                keyBits = 128;
+                break;
+            default:
+                cipher = EncryptionDescription.UnknownName;
+                keyBits = data.KeySize is > 0 and <= MaxKeyBits / 8 ? data.KeySize.Value * 8 : 0;
+                break;
         }
 
-        string start = data.StartKeyGenerationName ?? string.Empty;
-        string hash = start.Length == 0 || start.Contains("sha1", StringComparison.OrdinalIgnoreCase)
-            ? "SHA1"
-            : start.Contains("sha256", StringComparison.OrdinalIgnoreCase)
-                ? "SHA256"
-                : start.Contains("sha512", StringComparison.OrdinalIgnoreCase) ? "SHA512" : EncryptionDescription.UnknownName;
-        return new EncryptionDescription(null, cipher, keyBits, hash, data.IterationCount, integrity);
+        string hash = data.StartKeyHash switch
+        {
+            OdfStartKeyHash.Sha1 => "SHA1",
+            OdfStartKeyHash.Sha256 => "SHA256",
+            OdfStartKeyHash.Sha512 => "SHA512",
+            _ => EncryptionDescription.UnknownName,
+        };
+        int? spinCount = data.KeyDerivation == OdfKeyDerivation.Argon2id ? data.Argon2Iterations : data.IterationCount;
+        return new EncryptionDescription(null, cipher, keyBits, hash, spinCount, integrity);
     }
 
     /// <summary>

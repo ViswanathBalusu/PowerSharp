@@ -881,7 +881,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.14.01 — Encryption data and detection
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: S
 - Depends on: T23.01.02
 - Spec: FR-ODP-340
