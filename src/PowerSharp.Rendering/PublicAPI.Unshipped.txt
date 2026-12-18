@@ -181,3 +181,6 @@ static PowerSharp.Rendering.Export.ExportSummary.operator !=(PowerSharp.Renderin
 static PowerSharp.Rendering.Export.ExportSummary.operator ==(PowerSharp.Rendering.Export.ExportSummary? left, PowerSharp.Rendering.Export.ExportSummary? right) -> bool
 ~override PowerSharp.Rendering.Export.ExportProgress.Equals(object obj) -> bool
 ~override PowerSharp.Rendering.Export.ExportProgress.ToString() -> string
+PowerSharp.Rendering.Raster.RasterBackendOptions.StrokeOutlineCacheBytes.get -> long
+PowerSharp.Rendering.Raster.RasterBackendOptions.StrokeOutlineCacheBytes.init -> void
+const PowerSharp.Rendering.Raster.RasterBackendOptions.DefaultStrokeOutlineCacheBytes = 4194304 -> long

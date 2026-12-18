@@ -22,6 +22,9 @@ public sealed record RasterBackendOptions
     /// <summary>The default of <see cref="GlyphCacheBytes"/>: 16 MiB.</summary>
     public const long DefaultGlyphCacheBytes = 16L * 1024 * 1024;
 
+    /// <summary>The default of <see cref="StrokeOutlineCacheBytes"/>: 4 MiB.</summary>
+    public const long DefaultStrokeOutlineCacheBytes = 4L * 1024 * 1024;
+
     /// <summary>Gets the options with every member at its default.</summary>
     public static RasterBackendOptions Default { get; } = new();
 
@@ -53,6 +56,13 @@ public sealed record RasterBackendOptions
     public long GlyphCacheBytes { get; init; } = DefaultGlyphCacheBytes;
 
     /// <summary>
+    /// Gets the most bytes of stroke outline (8 bytes for each point and 12 for each contour) that a page keeps for strokes of the same
+    /// path and style under the same 2 × 2 transform (FR-RAS-115). The cache is dropped at the end of each page and never changes the pixels.
+    /// The default is <see cref="DefaultStrokeOutlineCacheBytes"/>; 0 disables the cache. It must not be negative.
+    /// </summary>
+    public long StrokeOutlineCacheBytes { get; init; } = DefaultStrokeOutlineCacheBytes;
+
+    /// <summary>
     /// Gets the SIMD width that the compositing kernels of the backend are forced to: 0 (scalar), 128, 256 or 512, or
     /// <see langword="null"/> to follow the hardware (FR-RAS-046, TR-RAS-011). The default is the value of the <see cref="AppContext"/>
     /// switch <c>PowerSharp.Rendering.Raster.ForceSimdWidth</c> read when the options are created, or <see langword="null"/> when it is
@@ -63,7 +73,7 @@ public sealed record RasterBackendOptions
     /// <summary>Checks the options.</summary>
     /// <exception cref="ArgumentException">
     /// <see cref="Limits"/> is <see langword="null"/> or has a negative or not-a-number limit, <see cref="GlyphCacheBytes"/> is
-    /// negative, or <see cref="ForcedSimdWidth"/> is not 0, 128, 256 or 512; <see cref="ArgumentException.ParamName"/> is the name of the
+    /// negative, <see cref="StrokeOutlineCacheBytes"/> is negative, or <see cref="ForcedSimdWidth"/> is not 0, 128, 256 or 512; <see cref="ArgumentException.ParamName"/> is the name of the
     /// property.
     /// </exception>
     public void Validate()
@@ -85,6 +95,13 @@ public sealed record RasterBackendOptions
             throw new ArgumentException(
                 FormattableString.Invariant($"The value must not be negative, but is {GlyphCacheBytes}; use 0 to disable the cache."),
                 nameof(GlyphCacheBytes));
+        }
+
+        if (StrokeOutlineCacheBytes < 0)
+        {
+            throw new ArgumentException(
+                FormattableString.Invariant($"The value must not be negative, but is {StrokeOutlineCacheBytes}; use 0 to disable the cache."),
+                nameof(StrokeOutlineCacheBytes));
         }
 
         if (ForcedSimdWidth is { } width && !RasterSimd.IsValidForcedWidth(width))

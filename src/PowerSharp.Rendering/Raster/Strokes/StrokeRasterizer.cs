@@ -52,9 +52,15 @@ namespace PowerSharp.Rendering.Raster.Strokes;
 /// a finite inverse draws nothing, silently, like a path without area, and so does a hairline under such a transform.
 /// </para>
 /// <para>
+/// <b>Cache.</b> Within a page the user-space outline of a stroke is kept by path, stroke style and the exact 2 × 2 part of the transform
+/// (<see cref="StrokeOutlineCache"/>, FR-RAS-115, T25.02.05), so that the same path stroked again under a translation skips the stroker
+/// and the dasher and is only mapped and filled; the cached points are those that the stroker wrote, so the pixels do not depend on whether
+/// the cache is used. Hairlines and thin strokes bypass it. The cache is dropped with the rasterizer when the page ends.
+/// </para>
+/// <para>
 /// <b>Allocation.</b> The outline buffers are rented from the memory budget and kept from stroke to stroke, and the one-pixel style of
 /// the last thin stroke is kept for the next, so a page allocates no managed memory per stroke once the buffers have grown to the
-/// largest outline (NFR-RAS-003). A renderer belongs to one render on one thread.
+/// largest outline (NFR-RAS-003); a cache entry is two rented arrays. A renderer belongs to one render on one thread.
 /// </para>
 /// </remarks>
 internal sealed class StrokeRasterizer : IDisposable
@@ -66,6 +72,10 @@ internal sealed class StrokeRasterizer : IDisposable
     private readonly OutlineBuffer<Vector2> _points;
     private readonly OutlineBuffer<FlatSubpath> _contours;
     private readonly HairlineRasterizer _hairlines;
+    private readonly StrokeOutlineCache _cache;
+
+    // The page whose IDs the cache is keyed by.
+    private DisplayList? _cachePage;
 
     // The style of the last thin stroke and its one-pixel copy.
     private StrokeStyle? _thinSource;
@@ -73,14 +83,23 @@ internal sealed class StrokeRasterizer : IDisposable
 
     /// <summary>Initializes a rasterizer whose outline buffers are rented from a budget.</summary>
     /// <param name="budget">The resource budget of the render.</param>
+    /// <param name="outlineCacheBytes">
+    /// The most bytes of stroke outline that the rasterizer keeps for the page (<see cref="StrokeOutlineCache"/>, FR-RAS-115); 0 disables
+    /// the cache.
+    /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="budget"/> is <see langword="null"/>.</exception>
-    internal StrokeRasterizer(ResourceBudget budget)
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="outlineCacheBytes"/> is negative.</exception>
+    internal StrokeRasterizer(ResourceBudget budget, long outlineCacheBytes = StrokeOutlineCache.DefaultCapacityBytes)
     {
         ArgumentNullException.ThrowIfNull(budget);
         _points = new OutlineBuffer<Vector2>(budget, InitialPoints);
         _contours = new OutlineBuffer<FlatSubpath>(budget, InitialContours);
         _hairlines = new HairlineRasterizer(budget);
+        _cache = new StrokeOutlineCache(budget, outlineCacheBytes);
     }
+
+    /// <summary>Gets the cache of the stroke outlines of the page.</summary>
+    internal StrokeOutlineCache OutlineCache => _cache;
 
     /// <summary>
     /// Strokes the path of a command into <see cref="RasterState.Target"/> of the context. Does nothing for a paint that the <see cref="ShaderFactory"/>
@@ -133,40 +152,73 @@ internal sealed class StrokeRasterizer : IDisposable
             return;
         }
 
-        _points.Clear();
-        _contours.Clear();
+        // Hairlines are built in device space and thin strokes take a style of their own, so only the outlines of the other strokes, which
+        // are in user space under the style of the command, are kept (FR-RAS-115). Whether a stroke is thin depends on the 2 x 2 part of
+        // the transform, which is part of the key, so a cached outline is never one of a thin stroke.
+        bool cacheable = _cache.IsEnabled && !style.IsHairline && ReferenceEquals(outlineStyle, style);
+        var key = default(StrokeOutlineCache.Key);
+        ReadOnlySpan<Vector2> points = default;
+        ReadOnlySpan<FlatSubpath> contours = default;
+        bool hit = false;
+        if (cacheable)
+        {
+            if (!ReferenceEquals(_cachePage, page))
+            {
+                // The IDs are those of one display list; the cache is normally cleared when its page ends, and this keeps it so if it is not.
+                _cache.Clear();
+                _cachePage = page;
+            }
+
+            key = StrokeOutlineCache.Key.For(command.Path, command.Stroke, in transform);
+            hit = _cache.TryGet(key, out points, out contours);
+        }
+
         Matrix3x2 outlineTransform = transform;
-        try
+        if (!hit)
         {
-            if (style.IsHairline)
+            _points.Clear();
+            _contours.Clear();
+            try
             {
-                // The hairline outline is built in device space.
-                _hairlines.Outline(path, style, in transform, tolerance, _points, _contours);
-                outlineTransform = Matrix3x2.Identity;
+                if (style.IsHairline)
+                {
+                    // The hairline outline is built in device space.
+                    _hairlines.Outline(path, style, in transform, tolerance, _points, _contours);
+                    outlineTransform = Matrix3x2.Identity;
+                }
+                else
+                {
+                    Stroker.Stroke(path, outlineStyle, Matrix3x2.Identity, tolerance, _points, _contours);
+                }
             }
-            else
+            catch (ArgumentException)
             {
-                Stroker.Stroke(path, outlineStyle, Matrix3x2.Identity, tolerance, _points, _contours);
+                // The transform was checked above, so the one reason left is an outline beyond the range of a float.
+                HandlerGuards.ReportNonFinite(context, Opcode.StrokePath, "outline");
+                return;
             }
-        }
-        catch (ArgumentException)
-        {
-            // The transform was checked above, so the one reason left is an outline beyond the range of a float.
-            HandlerGuards.ReportNonFinite(context, Opcode.StrokePath, "outline");
-            return;
+
+            if (_contours.Count == 0)
+            {
+                return;
+            }
+
+            points = _points.WrittenSpan;
+            contours = _contours.WrittenSpan;
+            if (cacheable)
+            {
+                _cache.Add(key, points, contours);
+            }
         }
 
-        if (_contours.Count == 0)
-        {
-            return;
-        }
-
-        context.Fills.FillOutline(context, Opcode.StrokePath, _points.WrittenSpan, _contours.WrittenSpan, in outlineTransform, box, FillRule.NonZero, in source);
+        context.Fills.FillOutline(context, Opcode.StrokePath, points, contours, in outlineTransform, box, FillRule.NonZero, in source);
     }
 
     /// <summary>Returns the buffers to the budget.</summary>
     public void Dispose()
     {
+        _cache.Dispose();
+        _cachePage = null;
         _hairlines.Dispose();
         _contours.Dispose();
         _points.Dispose();

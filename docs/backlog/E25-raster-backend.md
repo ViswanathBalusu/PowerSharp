@@ -178,7 +178,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.02.05 — Per-page stroke outline cache
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Priority: P2
 - Estimate: S
 - Depends on: T25.02.04
