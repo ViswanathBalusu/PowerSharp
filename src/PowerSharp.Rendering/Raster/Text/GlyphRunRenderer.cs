@@ -8,6 +8,7 @@ using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
@@ -17,26 +18,37 @@ using PowerSharp.Rendering.Raster.Coverage;
 using PowerSharp.Rendering.Raster.Execution;
 using PowerSharp.Rendering.Raster.Geometry;
 using PowerSharp.Rendering.Raster.Paints;
+using PowerSharp.Rendering.Raster.Strokes;
 using PowerSharp.Rendering.Raster.Surfaces;
 using Path = PowerSharp.Graphics.Paths.Path;
 
 namespace PowerSharp.Rendering.Raster.Text;
 
 /// <summary>
-/// Draws the fill of a <c>DrawGlyphRun</c> command and gives <c>PushClipGlyphs</c> the outline of its run, both from the same quantized
-/// glyph placement (spec 25 section 4.5, FR-RAS-090, FR-RAS-094, FR-RAS-073, T25.10.01).
+/// Draws the fill and the stroke of a <c>DrawGlyphRun</c> command and gives <c>PushClipGlyphs</c> the outline of its run, all from the same
+/// quantized glyph placement (spec 25 section 4.5, FR-RAS-090 to FR-RAS-092, FR-RAS-094, FR-RAS-095, FR-RAS-073; T25.10.01 to T25.10.04).
 /// </summary>
 /// <remarks>
 /// <para>
 /// <b>Outlines.</b> The em-unit outline of each glyph comes from <see cref="IFontFaceRef.GetOutline(uint)"/>, which the faces of
 /// <c>PowerSharp.Text</c> serve from the shared outline cache; the renderer asks a face for each glyph ID at most once per page and keeps the
 /// outline until the page ends, so a glyph that a page repeats is fetched once per render. A run with a synthetic bold width uses the
-/// emboldened outline of <see cref="SyntheticStyle.EmboldenOutline(Path, float)"/>, also once per glyph.
+/// emboldened outline of <see cref="SyntheticGlyphs.MaskOutline"/> (the union of the glyph and its round-joined stroke of that width, from
+/// <see cref="SyntheticStyle.EmboldenOutline(Path, float)"/>), also once per glyph and width (FR-RAS-091, T25.10.03).
 /// </para>
 /// <para>
 /// <b>Placement.</b> The matrix of glyph i is the one of <see cref="GlyphRunGeometry.CopyGlyphTransforms"/> (em size, origin, offset,
 /// orientation and oblique skew) times the current transform, quantized by <see cref="GlyphPlacement"/>: em size to 1/64 pixel, the
-/// normalized 2 × 2 part to 1/4096 and the origin to a whole pixel plus a phase of 1/4 pixel (FR-RAS-093, with or without a cache).
+/// normalized 2 × 2 part to 1/4096 and the origin to a whole pixel plus a phase of 1/4 pixel (FR-RAS-093, with or without a cache). The
+/// per-glyph offsets and the oblique skew are inside that matrix, so they apply before the quantization.
+/// </para>
+/// <para>
+/// <b>Vertical runs (T25.10.02).</b> The glyph matrices of a vertical run follow S03.07: the pen of glyph i is
+/// <see cref="GlyphRun.GetGlyphOrigin(int)"/> (the vertical advances of the glyphs before it plus its own offset, on the em-box centre line of
+/// the column); an <see cref="VerticalGlyphForm.Upright"/> glyph keeps its orientation, centred on the centre line by half its horizontal
+/// advance with its baseline an ascender below the pen; a <see cref="VerticalGlyphForm.Rotated90"/> glyph is turned a quarter turn clockwise
+/// with its em box centred across the column. The renderer needs nothing of its own for this: every glyph is placed and drawn on its own,
+/// in visual order, whatever its form, so a run that mixes the two forms renders glyph by glyph.
 /// </para>
 /// <para>
 /// <b>One mask per glyph.</b> Each glyph is rasterized on its own in the local frame of its whole pixel: the outline is flattened under
@@ -54,9 +66,24 @@ namespace PowerSharp.Rendering.Raster.Text;
 /// surface; where a glyph is cut by the edge of the surface or the clip, each is cut on its own).
 /// </para>
 /// <para>
-/// <b>Paints.</b> A <see cref="SolidPaint"/> fills the glyphs with its colour quantized and premultiplied as a <c>FillPath</c> does. The
-/// other paint kinds draw nothing until the shaders of the paint tasks of S25.03 are wired in here. The stroke of a run is drawn by
-/// T25.10.04; a run without a fill draws nothing here and looks up no outline.
+/// <b>Paints.</b> The source of the fill and of the stroke comes from the <see cref="ShaderFactory"/> with the current transform, as for a
+/// <c>FillPath</c>, with the opacity of a layer that was flattened into its parent; a paint kind without a shader, or a transparent source,
+/// draws nothing.
+/// </para>
+/// <para>
+/// <b>Strokes (T25.10.04).</b> When the command has a stroke, the glyph outlines (emboldened when the style says so) are placed with the same
+/// quantized matrices as the fill, carried back into the space of the command through the inverse of the current transform, joined into
+/// one centreline path of the run and stroked with the run's <see cref="StrokeStyle"/> and stroke paint after every glyph is filled
+/// (FR-RAS-092). The stroke goes through the stroke pipeline of S25.02 as a <c>StrokePath</c> does: <see cref="Stroker"/> in the space of
+/// the command with the tolerance of <see cref="StrokeTolerance"/>, then <see cref="FillRenderer.FillOutline"/> under the current
+/// transform with the non-zero rule. So the stroke of a run is the stroke of the run's outline path: overlapping glyph strokes are one
+/// shape, and a translucent stroke is not blended twice where two glyphs meet. Contours of a glyph are closed, as a font defines them.
+/// A hairline stroke draws nothing until the hairline rasterizer of T25.02.02 is wired in, as for a <c>StrokePath</c>; a transform that
+/// cannot place a stroke draws no stroke.
+/// </para>
+/// <para>
+/// <b>Nothing to draw (FR-RAS-095).</b> A command with neither fill nor stroke returns before it reads the run, so it draws nothing and
+/// looks up no outline; a fill or stroke whose paint gives no source is skipped before any outline is looked up, too.
 /// </para>
 /// <para>
 /// <b>Allocation.</b> The buffers are rented from the memory budget and kept from glyph to glyph and run to run; the
@@ -66,6 +93,10 @@ namespace PowerSharp.Rendering.Raster.Text;
 /// </remarks>
 internal sealed class GlyphRunRenderer : IDisposable
 {
+    // The pad of a stroke box is capped, as HandlerGuards caps the pad of a StrokePath, so that the double arithmetic stays far from the
+    // range of a double; a surface never has a side this long.
+    private const double MaxStrokePad = 1e9;
+
     private readonly ResourceBudget _budget;
     private readonly DeviceFlattener _flattener = new();
     private readonly EdgeList _flattened;
@@ -77,6 +108,7 @@ internal sealed class GlyphRunRenderer : IDisposable
     private readonly SpanList _clipped;
     private readonly Dictionary<OutlineKey, Path> _outlines = [];
     private RentedBuffer<Matrix3x2>? _transforms;
+    private RentedBuffer<FlatSubpath>? _contours;
 
     /// <summary>Initializes a renderer whose buffers are rented from a budget.</summary>
     /// <param name="budget">The resource budget of the render.</param>
@@ -100,8 +132,9 @@ internal sealed class GlyphRunRenderer : IDisposable
     internal SpanCompositor Compositor { get; }
 
     /// <summary>
-    /// Fills the glyphs of a command into <see cref="RasterState.Target"/> of the context. Does nothing for a run without a fill, a paint
-    /// that is not solid, a run without glyphs and a clip that leaves no pixel.
+    /// Draws the glyphs of a command into <see cref="RasterState.Target"/> of the context: the fill, then the stroke, with the synthetic
+    /// style of the run (<see cref="GlyphClipBuilder.StyleOf"/>). Does nothing for a command with neither fill nor stroke, without looking
+    /// up the run or any outline (FR-RAS-095).
     /// </summary>
     /// <param name="context">The context of the render, with the current state.</param>
     /// <param name="command">The command.</param>
@@ -112,59 +145,69 @@ internal sealed class GlyphRunRenderer : IDisposable
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        // Neither fill nor stroke: nothing is drawn and no outline is looked up (FR-RAS-095). The stroke is T25.10.04.
-        if (command.FillPaint is not { } fillPaint
+        // Neither fill nor stroke: nothing is drawn and no outline is looked up (FR-RAS-095).
+        if ((!command.HasFill && !command.HasStroke)
             || context.Page is not { } page
             || !page.Resources.GlyphRuns.TryGet(command.GlyphRun, out object? resource)
-            || resource is not GlyphRun run
-            || run.GlyphCount == 0
-            || !page.Resources.Paints.TryGet(fillPaint, out Paint? paint)
-            || !TryGetSource(context, paint, out SpanSource source)
-            || context.State.IsClipEmpty)
+            || resource is not GlyphRun run)
         {
             return;
         }
 
-        RectClip region = DrawRegion(context);
-        SyntheticStyle style = GlyphClipBuilder.StyleOf(run);
-        if (region.IsEmpty || !TryPlaceRun(context, Opcode.DrawGlyphRun, run, style, out int count))
-        {
-            return;
-        }
-
-        Matrix3x2 current = context.State.Transform;
-        bool aliased = AliasedScanConverter.IsAliased(context, clipAntialias: true);
-        bool resolved = false;
-        ClipView clip = default;
-        int sinceCheck = 0;
-        for (int i = 0; i < count; i++)
-        {
-            Matrix3x2 glyph = _transforms!.Array[i];
-            if (!TryRasterizeGlyph(context, run.Face, run.GetGlyphId(i), style, in glyph, in current, region, aliased, out GlyphPlacement placement))
-            {
-                continue;
-            }
-
-            // The mask of a clip is built by the first glyph that has pixels to change (FR-RAS-074); a clip that turns out to leave nothing
-            // skips the run.
-            if (!resolved)
-            {
-                if (!context.Clips.TryResolve(context, out clip))
-                {
-                    return;
-                }
-
-                resolved = true;
-            }
-
-            CompositeGlyph(context, placement, aliased, clip.Mask, in source, ref sinceCheck);
-        }
+        Draw(context, command, run, GlyphClipBuilder.StyleOf(run));
     }
 
     /// <summary>
+    /// Draws a glyph run with a given synthetic style: fills every glyph with the fill paint of the command, glyph after glyph in visual
+    /// order, then strokes the outlines of the run with its stroke style and stroke paint. A part whose paint or stroke style is missing,
+    /// whose paint gives no source or whose stroke is a hairline is skipped; a run without glyphs and a clip that leaves no pixel draw
+    /// nothing.
+    /// </summary>
+    /// <param name="context">The context of the render, with the current state and the page that holds the paints and strokes of the command.</param>
+    /// <param name="command">The command.</param>
+    /// <param name="run">The glyph run of the command.</param>
+    /// <param name="style">The synthetic style of the run: its bold width emboldens the outlines and its oblique angle skews the glyph matrices.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="run"/> is <see langword="null"/>.</exception>
+    /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The buffers do not fit in the memory budget.</exception>
+    internal void Draw(RenderContext context, DrawGlyphRunView command, GlyphRun run, SyntheticStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(run);
+        if (context.Page is not { } page || run.GlyphCount == 0 || context.State.IsClipEmpty)
+        {
+            return;
+        }
+
+        // The sources are made before any outline is looked up, so a part that draws nothing costs no lookup.
+        bool fills = TryGetSource(context, page, command.FillPaint, out SpanSource fillSource);
+        StrokeStyle? stroke = null;
+        SpanSource strokeSource = default;
+        bool strokes = command.Stroke is { } strokeId
+            && page.Resources.Strokes.TryGet(strokeId, out stroke)
+            && !stroke.IsHairline
+            && TryGetSource(context, page, command.StrokePaint, out strokeSource);
+        if ((!fills && !strokes) || !TryPlaceRun(context, Opcode.DrawGlyphRun, run, style, out int count))
+        {
+            return;
+        }
+
+        if (fills)
+        {
+            FillRun(context, run, style, count, in fillSource);
+        }
+
+        if (strokes)
+        {
+            StrokeRun(context, run, style, stroke!, count, in strokeSource);
+        }
+    }
+
+
+    /// <summary>
     /// Builds the outline of the run of a <c>PushClipGlyphs</c> in device space: every glyph flattened with its quantized placement, its
-    /// vertices on the 24.8 grid and moved by its whole pixel, exactly as <see cref="Draw"/> rasterizes it, in visual order. The clip stack
-    /// fills it with the non-zero rule and the identity transform.
+    /// vertices on the 24.8 grid and moved by its whole pixel, exactly as <see cref="Draw(RenderContext, DrawGlyphRunView, GlyphRun, SyntheticStyle)"/>
+    /// fills it, in visual order. The clip stack fills it with the non-zero rule and the identity transform.
     /// </summary>
     /// <param name="context">The context of the render, with the current transform.</param>
     /// <param name="run">The glyph run.</param>
@@ -216,6 +259,8 @@ internal sealed class GlyphRunRenderer : IDisposable
     public void Dispose()
     {
         _outlines.Clear();
+        _contours?.Dispose();
+        _contours = null;
         _transforms?.Dispose();
         _transforms = null;
         _clipped.Dispose();
@@ -231,13 +276,281 @@ internal sealed class GlyphRunRenderer : IDisposable
     // a transparent source draws nothing.
     private static bool TryGetSource(RenderContext context, Paint paint, out SpanSource source)
     {
-        if (!ShaderFactory.TryCreate(paint, context.State.Transform, out source))
+        if (!ShaderFactory.TryCreate(context, paint, context.State.Transform, out source))
         {
             return false;
         }
 
         source = context.Layers.ApplyDirectOpacity(in source);
         return !source.IsTransparent;
+    }
+
+    // The source of an optional paint of the command; false for no paint, a paint that does not exist and a source that draws nothing.
+    private static bool TryGetSource(RenderContext context, DisplayList page, PaintId? id, out SpanSource source)
+    {
+        source = default;
+        return id is { } paintId && page.Resources.Paints.TryGet(paintId, out Paint? paint) && TryGetSource(context, paint, out source);
+    }
+
+    // The inverse of the current transform in double precision, without negative zeros; false when it has none or it is not finite.
+    private static bool TryInvert(in Matrix3x2 m, out DoubleMatrix inverse)
+    {
+        double a = m.M11;
+        double b = m.M12;
+        double c = m.M21;
+        double d = m.M22;
+        double e = m.M31;
+        double f = m.M32;
+        double determinant = (a * d) - (b * c);
+        inverse = new DoubleMatrix(
+            (d / determinant) + 0d,
+            (-b / determinant) + 0d,
+            (-c / determinant) + 0d,
+            (a / determinant) + 0d,
+            (((c * f) - (d * e)) / determinant) + 0d,
+            (((b * e) - (a * f)) / determinant) + 0d);
+        return determinant != 0d && inverse.IsFinite;
+    }
+
+    // Appends the subpaths of an em-unit outline mapped by a matrix, each closed (a glyph contour is closed, as a fill closes it). False when a
+    // point leaves the range of a float.
+    private static bool AppendClosed(PathBuilder builder, Path outline, in DoubleMatrix matrix)
+    {
+        ReadOnlySpan<Vector2> points = outline.Points;
+        int next = 0;
+        foreach (PathVerb verb in outline.Verbs)
+        {
+            switch (verb)
+            {
+                case PathVerb.MoveTo:
+                    builder.Close();
+                    if (!matrix.TryMap(points[next++], out Vector2 start))
+                    {
+                        return false;
+                    }
+
+                    builder.MoveTo(start);
+                    break;
+                case PathVerb.LineTo:
+                    if (!matrix.TryMap(points[next++], out Vector2 end))
+                    {
+                        return false;
+                    }
+
+                    builder.LineTo(end);
+                    break;
+                case PathVerb.QuadTo:
+                    if (!matrix.TryMap(points[next], out Vector2 control) || !matrix.TryMap(points[next + 1], out Vector2 quadEnd))
+                    {
+                        return false;
+                    }
+
+                    builder.QuadTo(control, quadEnd);
+                    next += 2;
+                    break;
+                case PathVerb.CubicTo:
+                    if (!matrix.TryMap(points[next], out Vector2 first)
+                        || !matrix.TryMap(points[next + 1], out Vector2 second)
+                        || !matrix.TryMap(points[next + 2], out Vector2 cubicEnd))
+                    {
+                        return false;
+                    }
+
+                    builder.CubicTo(first, second, cubicEnd);
+                    next += 3;
+                    break;
+                default:
+                    builder.Close();
+                    break;
+            }
+        }
+
+        builder.Close();
+        return true;
+    }
+
+    // Fills the glyphs of a placed run one after the other in visual order, each as its own coverage mask (T25.10.01).
+    private void FillRun(RenderContext context, GlyphRun run, SyntheticStyle style, int count, in SpanSource source)
+    {
+        RectClip region = DrawRegion(context);
+        if (region.IsEmpty)
+        {
+            return;
+        }
+
+        Matrix3x2 current = context.State.Transform;
+        bool aliased = AliasedScanConverter.IsAliased(context, clipAntialias: true);
+        bool resolved = false;
+        ClipView clip = default;
+        int sinceCheck = 0;
+        for (int i = 0; i < count; i++)
+        {
+            Matrix3x2 glyph = _transforms!.Array[i];
+            if (!TryRasterizeGlyph(context, run.Face, run.GetGlyphId(i), style, in glyph, in current, region, aliased, out GlyphPlacement placement))
+            {
+                continue;
+            }
+
+            // The mask of a clip is built by the first glyph that has pixels to change (FR-RAS-074); a clip that turns out to leave nothing
+            // skips the run.
+            if (!resolved)
+            {
+                if (!context.Clips.TryResolve(context, out clip))
+                {
+                    return;
+                }
+
+                resolved = true;
+            }
+
+            CompositeGlyph(context, placement, aliased, clip.Mask, in source, ref sinceCheck);
+        }
+    }
+
+    // Strokes the outlines of a placed run after its fill (T25.10.04, FR-RAS-092): the centreline of the run in the space of the command, the
+    // stroker in that space at the tolerance of a StrokePath, and the fill pipeline under the current transform with the non-zero rule.
+    private void StrokeRun(RenderContext context, GlyphRun run, SyntheticStyle style, StrokeStyle stroke, int count, in SpanSource source)
+    {
+        Matrix3x2 transform = context.State.Transform;
+        if (!StrokeTolerance.TryFor(transform, out float tolerance))
+        {
+            return;
+        }
+
+        if (!TryBuildStrokeCentreline(run, style, in transform, count, out Path centreline))
+        {
+            HandlerGuards.ReportNonFinite(context, Opcode.DrawGlyphRun, "glyph stroke outline");
+            return;
+        }
+
+        // The pixels the stroke can reach, as for a StrokePath: the device bounds of the centreline widened by half the width times the
+        // larger of the miter limit and 1.5, plus one pixel, cut to the clip.
+        double reach = 0.5 * stroke.Width * Math.Max(stroke.MiterLimit, 1.5f);
+        double pad = Math.Min((reach * StrokeTolerance.LargestScale(transform)) + 1.0, MaxStrokePad);
+        if (centreline.IsEmpty
+            || !HandlerGuards.TryGetBox(context, Opcode.DrawGlyphRun, centreline.Bounds, transform, double.IsNaN(pad) ? MaxStrokePad : pad, out HandlerGuards.PixelBox box))
+        {
+            return;
+        }
+
+        Path outline;
+        try
+        {
+            outline = Stroker.Stroke(centreline, stroke, tolerance);
+        }
+        catch (ArgumentException)
+        {
+            // The style is not a hairline and the tolerance is valid, so the one reason left is an outline beyond the range of a float.
+            HandlerGuards.ReportNonFinite(context, Opcode.DrawGlyphRun, "glyph stroke outline");
+            return;
+        }
+
+        if (outline.IsEmpty)
+        {
+            return;
+        }
+
+        int contourCount = WriteContours(outline);
+        context.Fills.FillOutline(
+            context,
+            Opcode.DrawGlyphRun,
+            outline.Points,
+            _contours!.Array.AsSpan(0, contourCount),
+            in transform,
+            box,
+            FillRule.NonZero,
+            in source);
+    }
+
+    // The centreline of the stroke of a run in the space of the command: every glyph outline (emboldened by the style) placed with the
+    // quantized device matrix that its fill uses, carried back through the inverse of the current transform, every contour closed, in visual
+    // order. False when the transform has no finite inverse or a point leaves the range of a float.
+    private bool TryBuildStrokeCentreline(GlyphRun run, SyntheticStyle style, in Matrix3x2 transform, int count, out Path centreline)
+    {
+        centreline = Path.Empty;
+        if (!TryInvert(in transform, out DoubleMatrix inverse))
+        {
+            return false;
+        }
+
+        var builder = new PathBuilder();
+        for (int i = 0; i < count; i++)
+        {
+            Path outline = OutlineOf(run.Face, run.GetGlyphId(i), style.BoldWidth);
+            if (outline.IsEmpty || !GlyphPlacement.TryCreate(in _transforms!.Array[i], in transform, out GlyphPlacement placement))
+            {
+                continue;
+            }
+
+            // The quantized matrix from em units to device pixels, as the fill uses it, then back to the space of the command, in double.
+            DoubleMatrix user = DoubleMatrix.From(placement.DeviceTransform).Multiply(in inverse);
+            if (!AppendClosed(builder, outline, in user))
+            {
+                return false;
+            }
+        }
+
+        centreline = builder.ToPath();
+        return true;
+    }
+
+    // Writes the contours of a stroke outline (closed polygons: a MoveTo, LineTos and a Close each) as point ranges into the rented contour
+    // buffer and returns their number.
+    private int WriteContours(Path outline)
+    {
+        int needed = Math.Max(outline.SubpathCount, 1);
+        if (_contours is null || _contours.Length < needed)
+        {
+            _contours?.Dispose();
+            _contours = null;
+            _contours = _budget.Buffers.Rent<FlatSubpath>(needed);
+        }
+
+        Span<FlatSubpath> contours = _contours.Span;
+        int count = 0;
+        int point = 0;
+        int start = 0;
+        bool open = false;
+        foreach (PathVerb verb in outline.Verbs)
+        {
+            switch (verb)
+            {
+                case PathVerb.MoveTo:
+                    if (open)
+                    {
+                        contours[count++] = new FlatSubpath(start, point - start, true);
+                    }
+
+                    start = point;
+                    point++;
+                    open = true;
+                    break;
+                case PathVerb.LineTo:
+                    point++;
+                    break;
+                case PathVerb.QuadTo:
+                    point += 2;
+                    break;
+                case PathVerb.CubicTo:
+                    point += 3;
+                    break;
+                default:
+                    if (open)
+                    {
+                        contours[count++] = new FlatSubpath(start, point - start, true);
+                        open = false;
+                    }
+
+                    break;
+            }
+        }
+
+        if (open)
+        {
+            contours[count++] = new FlatSubpath(start, point - start, true);
+        }
+
+        return count;
     }
 
     // The pixels a glyph may change: the integer box of the clip stack, inside the surface that drawing goes to.
@@ -320,7 +633,7 @@ internal sealed class GlyphRunRenderer : IDisposable
         }
 
         outline = boldWidth > 0f
-            ? SyntheticStyle.EmboldenOutline(OutlineOf(face, glyphId, 0f), boldWidth)
+            ? SyntheticGlyphs.MaskOutline(OutlineOf(face, glyphId, 0f), boldWidth)
             : face.GetOutline(glyphId);
         _outlines.Add(key, outline);
         return outline;
@@ -483,6 +796,40 @@ internal sealed class GlyphRunRenderer : IDisposable
         public override int GetHashCode()
         {
             return HashCode.Combine(RuntimeHelpers.GetHashCode(_face), _glyphId, _boldWidth);
+        }
+    }
+
+    // A 2 × 3 matrix in double precision, in the row-vector convention of spec 03 section 3, for the stroke centreline: composing the quantized
+    // device matrix with the inverse transform in double keeps the centreline on the quantized placement within the rounding of one float.
+    private readonly record struct DoubleMatrix(double M11, double M12, double M21, double M22, double M31, double M32)
+    {
+        internal bool IsFinite => double.IsFinite(M11) && double.IsFinite(M12) && double.IsFinite(M21)
+            && double.IsFinite(M22) && double.IsFinite(M31) && double.IsFinite(M32);
+
+        internal static DoubleMatrix From(Matrix3x2 m)
+        {
+            return new DoubleMatrix(m.M11, m.M12, m.M21, m.M22, m.M31, m.M32);
+        }
+
+        // This matrix followed by another: a point is mapped by this one first.
+        internal DoubleMatrix Multiply(in DoubleMatrix next)
+        {
+            return new DoubleMatrix(
+                (M11 * next.M11) + (M12 * next.M21),
+                (M11 * next.M12) + (M12 * next.M22),
+                (M21 * next.M11) + (M22 * next.M21),
+                (M21 * next.M12) + (M22 * next.M22),
+                (M31 * next.M11) + (M32 * next.M21) + next.M31,
+                (M31 * next.M12) + (M32 * next.M22) + next.M32);
+        }
+
+        // Maps a point and rounds it once to float; false when it leaves the range of a float.
+        internal bool TryMap(Vector2 point, out Vector2 mapped)
+        {
+            double x = point.X;
+            double y = point.Y;
+            mapped = new Vector2((float)((x * M11) + (y * M21) + M31), (float)((x * M12) + (y * M22) + M32));
+            return float.IsFinite(mapped.X) && float.IsFinite(mapped.Y);
         }
     }
 }
