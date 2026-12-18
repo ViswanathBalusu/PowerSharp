@@ -17,3 +17,20 @@ PowerSharp.Export.Pdf.PdfPermissions.Modify = 8 -> PowerSharp.Export.Pdf.PdfPerm
 PowerSharp.Export.Pdf.PdfPermissions.None = 0 -> PowerSharp.Export.Pdf.PdfPermissions
 PowerSharp.Export.Pdf.PdfPermissions.Print = 4 -> PowerSharp.Export.Pdf.PdfPermissions
 PowerSharp.Export.Pdf.PdfPermissions.PrintHighQuality = 2048 -> PowerSharp.Export.Pdf.PdfPermissions
+PowerSharp.Export.Pdf.IPdfExportExtension
+PowerSharp.Export.Pdf.IPdfExportExtension.OnFinishDocument(PowerSharp.Export.Pdf.PdfExtensionContext! context) -> void
+PowerSharp.Export.Pdf.PdfAfRelationship
+PowerSharp.Export.Pdf.PdfAfRelationship.Alternative = 2 -> PowerSharp.Export.Pdf.PdfAfRelationship
+PowerSharp.Export.Pdf.PdfAfRelationship.Data = 1 -> PowerSharp.Export.Pdf.PdfAfRelationship
+PowerSharp.Export.Pdf.PdfAfRelationship.EncryptedPayload = 4 -> PowerSharp.Export.Pdf.PdfAfRelationship
+PowerSharp.Export.Pdf.PdfAfRelationship.FormData = 5 -> PowerSharp.Export.Pdf.PdfAfRelationship
+PowerSharp.Export.Pdf.PdfAfRelationship.Schema = 6 -> PowerSharp.Export.Pdf.PdfAfRelationship
+PowerSharp.Export.Pdf.PdfAfRelationship.Source = 0 -> PowerSharp.Export.Pdf.PdfAfRelationship
+PowerSharp.Export.Pdf.PdfAfRelationship.Supplement = 3 -> PowerSharp.Export.Pdf.PdfAfRelationship
+PowerSharp.Export.Pdf.PdfAfRelationship.Unspecified = 7 -> PowerSharp.Export.Pdf.PdfAfRelationship
+PowerSharp.Export.Pdf.PdfExportException
+PowerSharp.Export.Pdf.PdfExportException.PdfExportException(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, string! message, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null, System.Exception? innerException = null) -> void
+PowerSharp.Export.Pdf.PdfExtensionContext
+PowerSharp.Export.Pdf.PdfExtensionContext.AddAssociatedFile(string! fileName, string! mediaType, System.ReadOnlyMemory<byte> data, PowerSharp.Export.Pdf.PdfAfRelationship relationship, string? description = null) -> void
+PowerSharp.Export.Pdf.PdfExtensionContext.AddXmpProperty(string! namespaceUri, string! prefix, string! name, string! value) -> void
+PowerSharp.Export.Pdf.PdfExtensionContext.ContentDigestSha256.get -> System.ReadOnlySpan<byte>

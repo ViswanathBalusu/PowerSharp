@@ -52,6 +52,36 @@ internal sealed record PdfDocumentWriterSettings
 
     /// <summary>Gets what the XMP packet carries besides the information values (T27.14.02), or <see langword="null"/> to write no XMP.</summary>
     public XmpMetadata? Xmp { get; init; }
+
+    /// <summary>
+    /// Gets the custom document properties for the information dictionary (PDF 1.x) and the PowerSharp custom-properties schema of XMP, or
+    /// empty for none (T27.14.03, FR-PDF-278). The caller applies <c>IncludeCustomProperties</c>; PDF/A-1, 2 and 3 get the extension schema declaration.
+    /// </summary>
+    public IReadOnlyList<PdfCustomProperty> CustomProperties { get; init; } = [];
+
+    /// <summary>
+    /// Gets a value that tells whether the writer fills <c>xmpMM:DocumentID</c> and <c>xmpMM:InstanceID</c> with name-based UUIDs where
+    /// <see cref="Xmp"/> sets none (T27.14.03, FR-PDF-279, <see cref="XmpIdentifiers"/>).
+    /// </summary>
+    public bool DeriveXmpIdentifiers { get; init; }
+
+    /// <summary>Gets the presentation's document identifier property (core <c>dc:identifier</c>) from which the derived <c>xmpMM:DocumentID</c> is computed, or <see langword="null"/> or empty to derive it from the page content.</summary>
+    public string? DocumentIdentifier { get; init; }
+
+    /// <summary>Gets the document language as a BCP 47 tag for the catalog <c>/Lang</c> and <c>dc:language</c> (T27.14.04, <see cref="LanguageResolver"/>), or <see langword="null"/> or empty for none.</summary>
+    public string? Language { get; init; }
+
+    /// <summary>Gets a value that tells whether the profile needs a document language (PDF/UA, WTPDF, PDF/A level a): <see cref="PdfDocumentWriter.BeginDocument"/> then fails with <c>PS2724</c> when <see cref="Language"/> is empty (FR-PDF-277).</summary>
+    public bool RequireLanguage { get; init; }
+
+    /// <summary>Gets the name of the profile for the messages of <c>PS2724</c>, or <see langword="null"/> for a general wording.</summary>
+    public string? ProfileName { get; init; }
+
+    /// <summary>Gets the keys that the information dictionary may carry (T27.14.04, FR-PDF-271), or <see langword="null"/> to choose by version and profile: every key for PDF 1.x, the dates for PDF 2.0 and <c>/ModDate</c> for PDF/A-4.</summary>
+    public PdfInformationKeys? InformationKeys { get; init; }
+
+    /// <summary>Gets the extension that is called once before the metadata is written (T27.14.05, FR-PDF-286), or <see langword="null"/> for none.</summary>
+    public IPdfExportExtension? Extension { get; init; }
 }
 
 /// <summary>
@@ -106,6 +136,10 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     private bool _prePassDone;
     private PooledBufferWriter? _content;
     private byte[]? _fileId;
+    private string? _language;
+    private RunningSha256Stream? _extensionDigest;
+    private XmpIdentifiers.ContentDigest? _contentDigest;
+    private readonly List<PdfAssociatedFileRequest> _extensionFiles = [];
 
     /// <summary>Creates a writer.</summary>
     /// <param name="output">The destination; it must be writable and need not be seekable. The writer never closes it.</param>
@@ -181,6 +215,9 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     /// <summary>Gets the number of tiling patterns written so far (T27.07.02).</summary>
     public int TilingPatternCount => _patterns?.PatternCount ?? 0;
 
+    /// <summary>Gets the associated files that the export extension asked for, in the order of the calls; filled when <see cref="EndDocument"/> has called the extension. The associated-file writer (T27.19.01) writes them.</summary>
+    internal IReadOnlyList<PdfAssociatedFileRequest> ExtensionAssociatedFiles => _extensionFiles;
+
     /// <summary>Gets the 16 bytes of the file identifier once <see cref="EndDocument"/> has succeeded, or <see langword="null"/> before.</summary>
     public ReadOnlyMemory<byte>? FileId => _fileId;
 
@@ -196,9 +233,24 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
             throw new InvalidOperationException("A PDF document writer writes one document; BeginDocument was called already.");
         }
 
+        // T27.14.04: FR-PDF-277 fails the export before any byte is written when the profile needs a language and none is known.
+        _language = LanguageResolver.Resolve(_settings.Language, null, null, _settings.RequireLanguage, _settings.ProfileName ?? "the export profile", _settings.Diagnostics);
         _state = State.Abandoned;
         _identifier = new FileIdentifier();
-        _hashing = _identifier.CreateStream(_destination);
+        Stream sink = _destination;
+        if (_settings.Extension is not null)
+        {
+            // T27.14.05: the digest that the extension reads covers the bytes written so far, so it sees them before the file identifier does.
+            _extensionDigest = new RunningSha256Stream(sink);
+            sink = _extensionDigest;
+        }
+
+        _hashing = _identifier.CreateStream(sink);
+        if (_settings.DeriveXmpIdentifiers && _settings.Xmp is { DocumentId: null } && string.IsNullOrEmpty(_settings.DocumentIdentifier))
+        {
+            _contentDigest = new XmpIdentifiers.ContentDigest();
+        }
+
         _output = new CountingOutput(_hashing);
         _objects = new PdfObjectWriter(_output);
         _streams = new PdfStreamWriter(_objects, _settings.CompressionLevel);
@@ -266,6 +318,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
 
         PdfPageEmitter emitter = new(content, new PdfResourceScope(), _forms, _patterns);
         emitter.EmitPage(page, ct);
+        _contentDigest?.Append(buffer.WrittenSpan);
 
         PdfStreamFilter filter = _settings.CompressContentStreams ? PdfStreamFilter.Flate : PdfStreamFilter.None;
         _ = _streams!.Write(contentsNumber, buffer.WrittenSpan, filter);
@@ -294,16 +347,24 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         DeferredObjectQueue deferred = new();
         deferred.Add(PdfDeferredPhase.PageTree, _pages.Finish);
         int infoNumber = 0;
-        PdfInformation? information = _settings.Information;
+        PdfInformation? information = WithCustomEntries(_settings.Information, out CustomPropertyOutput custom);
         int xmpNumber = 0;
-        if (_settings.Xmp is { } xmp)
+        XmpMetadata? xmp = _settings.Xmp;
+        if (xmp is not null || _settings.Extension is not null)
         {
             // T27.14.02: the XMP stream is written before the information dictionary, which then takes the values that agree with it (FR-PDF-274).
             deferred.Add(
                 PdfDeferredPhase.Metadata,
                 () =>
                 {
-                    XmpPacket packet = XmpWriter.Build(information, xmp, _pages.PageCount, _settings.Diagnostics);
+                    // T27.14.05: the extension runs once, before the packet is built, and its XMP properties go into the packet (FR-PDF-286).
+                    IReadOnlyList<XmpProperty> additions = RunExtension(xmp);
+                    if (xmp is null)
+                    {
+                        return;
+                    }
+
+                    XmpPacket packet = XmpWriter.Build(information, ComposeXmp(xmp, custom, additions), _pages.PageCount, _settings.Diagnostics);
                     information = packet.Information;
                     xmpNumber = objects.AllocateObjectNumber();
                     _ = XmpWriter.WriteStream(objects, _streams!, xmpNumber, packet.Content.Span);
@@ -314,21 +375,22 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         {
             // T27.14.01: the information dictionary is numbered when it is written, after the objects that precede it (FR-PDF-040).
             PdfDateForm dateForm = _settings.MajorVersion >= 2 ? PdfDateForm.Pdf2 : PdfDateForm.Pdf1;
+            PdfInformationKeys keys = ResolveInformationKeys();
             deferred.Add(
                 PdfDeferredPhase.Information,
                 () =>
                 {
-                    if (information is not { IsEmpty: false } resolved)
+                    if (information is null || InfoDictionaryWriter.Restrict(information, keys) is not { IsEmpty: false } resolved)
                     {
                         return;
                     }
 
                     infoNumber = objects.AllocateObjectNumber();
-                    InfoDictionaryWriter.Write(objects, infoNumber, resolved, dateForm, packer);
+                    InfoDictionaryWriter.Write(objects, infoNumber, resolved, dateForm, packer, keys);
                 });
         }
 
-        deferred.Add(PdfDeferredPhase.Catalog, () => CatalogWriter.Write(objects, new PdfCatalogEntries { Metadata = xmpNumber }, packer));
+        deferred.Add(PdfDeferredPhase.Catalog, () => CatalogWriter.Write(objects, new PdfCatalogEntries { Metadata = xmpNumber, Language = _language }, packer));
         deferred.WriteAll();
 
         // FR-PDF-028 and FR-PDF-029: the last object stream belongs to the bytes that the identifier covers.
@@ -359,6 +421,8 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         _streams?.Dispose();
         _output?.Dispose();
         _hashing?.Dispose();
+        _extensionDigest?.Dispose();
+        _contentDigest?.Dispose();
         _identifier?.Dispose();
         if (_state == State.Open)
         {
@@ -377,6 +441,101 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
                 _ => "The document was abandoned after a failed or canceled call.",
             });
         }
+    }
+
+    private static readonly CustomPropertyOutput s_noCustomProperties = new([], [], []);
+
+    private PdfInformationKeys ResolveInformationKeys()
+    {
+        return _settings.InformationKeys ?? InfoDictionaryWriter.KeysFor(_settings.MajorVersion, _settings.Xmp?.Identification?.PdfAPart == 4);
+    }
+
+    // T27.14.03: the custom document properties become additional keys of the information dictionary (PDF 1.x only).
+    private PdfInformation? WithCustomEntries(PdfInformation? information, out CustomPropertyOutput custom)
+    {
+        if (_settings.CustomProperties.Count == 0)
+        {
+            custom = s_noCustomProperties;
+            return information;
+        }
+
+        int part = _settings.Xmp?.Identification?.PdfAPart ?? 0;
+        custom = CustomPropertyWriter.Build(_settings.CustomProperties, ResolveInformationKeys() == PdfInformationKeys.All, part is >= 1 and <= 3);
+        return custom.InformationEntries.Count == 0 ? information : (information ?? new PdfInformation()) with { CustomEntries = custom.InformationEntries };
+    }
+
+    // T27.14.05: calls the export extension once, with the digest of the bytes written so far, and keeps what it added.
+    private IReadOnlyList<XmpProperty> RunExtension(XmpMetadata? xmp)
+    {
+        IPdfExportExtension? extension = _settings.Extension;
+        if (extension is null)
+        {
+            return [];
+        }
+
+        _output!.Flush();
+        Span<byte> digest = stackalloc byte[RunningSha256Stream.DigestLength];
+        _extensionDigest!.GetDigest(digest);
+        PdfExtensionContext context = new(PdfExtensionPolicy.For(xmp?.Identification, xmp is not null), digest, _settings.Diagnostics);
+        try
+        {
+            extension.OnFinishDocument(context);
+        }
+        finally
+        {
+            context.Close();
+        }
+
+        _extensionFiles.AddRange(context.AssociatedFiles);
+        return context.XmpProperties;
+    }
+
+    // Adds what the writer knows to the XMP of the caller: custom properties and extension properties with their extension schemas
+    // (PDF/A-1, 2 and 3), the document language, and the derived identifiers (T27.14.03 to T27.14.05).
+    private XmpMetadata ComposeXmp(XmpMetadata xmp, CustomPropertyOutput custom, IReadOnlyList<XmpProperty> additions)
+    {
+        XmpMetadata result = xmp;
+        if (custom.XmpProperties.Count > 0 || additions.Count > 0)
+        {
+            int part = xmp.Identification?.PdfAPart ?? 0;
+            List<XmpProperty> properties = [.. xmp.ExtraProperties, .. custom.XmpProperties, .. additions];
+            List<XmpExtensionSchema> schemas = [.. xmp.ExtensionSchemas, .. custom.ExtensionSchemas];
+            if (part is >= 1 and <= 3)
+            {
+                schemas.AddRange(CustomPropertyWriter.DeclareTextSchemas(additions));
+            }
+
+            result = result with { ExtraProperties = properties, ExtensionSchemas = schemas };
+        }
+
+        if (string.IsNullOrEmpty(result.Language) && _language is not null)
+        {
+            result = result with { Language = _language };
+        }
+
+        if (_settings.DeriveXmpIdentifiers)
+        {
+            Guid? documentId = result.DocumentId;
+            if (documentId is null)
+            {
+                Span<byte> contentDigest = stackalloc byte[XmpIdentifiers.ContentDigestLength];
+                _contentDigest?.GetDigest(contentDigest);
+                documentId = XmpIdentifiers.ResolveDocumentId(null, _settings.DocumentIdentifier, contentDigest);
+            }
+
+            Guid? instanceId = result.InstanceId;
+            if (instanceId is null)
+            {
+                // The identifier of the bytes before the packet: the trailer identifier covers the packet itself and so cannot be known yet.
+                Span<byte> fileId = stackalloc byte[XmpIdentifiers.FileIdentifierLength];
+                _identifier!.GetIdentifier(_output!, fileId);
+                instanceId = XmpIdentifiers.InstanceId(fileId);
+            }
+
+            result = result with { DocumentId = documentId, InstanceId = instanceId };
+        }
+
+        return result;
     }
 
     // FR-PDF-043: values beyond the implementation limits of the profile were clamped on this page.

@@ -170,6 +170,7 @@ internal static class XmpWriter
             Keywords = Clean(information.Keywords, ref removed),
             Creator = Clean(information.Creator, ref removed),
             Producer = Clean(information.Producer, ref removed),
+            CustomEntries = CleanEntries(information.CustomEntries, ref removed),
         };
         string? language = Clean(metadata.Language, ref removed);
 
@@ -524,20 +525,7 @@ internal static class XmpWriter
         Dictionary<string, string> prefixes = new(StringComparer.Ordinal);
         foreach (XmpProperty property in metadata.ExtraProperties)
         {
-            ArgumentNullException.ThrowIfNull(property);
-            RequireName(property.Prefix, "prefix");
-            RequireName(property.Name, "name");
-            RequireNamespace(property.NamespaceUri);
-            if (Array.IndexOf(s_reservedPrefixes, property.Prefix) >= 0)
-            {
-                throw new ArgumentException("The prefix '" + property.Prefix + "' belongs to a schema that the writer fills itself.", nameof(metadata));
-            }
-
-            if (Array.IndexOf(s_reservedNamespaces, property.NamespaceUri) >= 0)
-            {
-                throw new ArgumentException("The namespace '" + property.NamespaceUri + "' belongs to a schema that the writer fills itself.", nameof(metadata));
-            }
-
+            ValidateProperty(property);
             if (prefixes.TryGetValue(property.Prefix, out string? bound) && !string.Equals(bound, property.NamespaceUri, StringComparison.Ordinal))
             {
                 throw new ArgumentException("The prefix '" + property.Prefix + "' is bound to two namespaces.", nameof(metadata));
@@ -603,6 +591,39 @@ internal static class XmpWriter
         }
     }
 
+    /// <summary>Tells whether a prefix or a namespace belongs to a schema that the writer fills itself (the fixed schemas of the packet), so that no other property may use it.</summary>
+    /// <param name="prefix">The prefix.</param>
+    /// <param name="namespaceUri">The namespace URI.</param>
+    /// <returns><see langword="true"/> when either one is reserved.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="prefix"/> or <paramref name="namespaceUri"/> is <see langword="null"/>.</exception>
+    public static bool IsReserved(string prefix, string namespaceUri)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+        ArgumentNullException.ThrowIfNull(namespaceUri);
+        return Array.IndexOf(s_reservedPrefixes, prefix) >= 0 || Array.IndexOf(s_reservedNamespaces, namespaceUri) >= 0;
+    }
+
+    /// <summary>Checks one property of <see cref="XmpMetadata.ExtraProperties"/> the way <see cref="Build"/> does: valid names, a namespace, and neither a reserved prefix nor a reserved namespace.</summary>
+    /// <param name="property">The property.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="property"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">A name is not a valid XML name without a colon, the namespace is empty, or the prefix or namespace is reserved.</exception>
+    public static void ValidateProperty(XmpProperty property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        RequireName(property.Prefix, "prefix");
+        RequireName(property.Name, "name");
+        RequireNamespace(property.NamespaceUri);
+        if (Array.IndexOf(s_reservedPrefixes, property.Prefix) >= 0)
+        {
+            throw new ArgumentException("The prefix '" + property.Prefix + "' belongs to a schema that the writer fills itself.", nameof(property));
+        }
+
+        if (Array.IndexOf(s_reservedNamespaces, property.NamespaceUri) >= 0)
+        {
+            throw new ArgumentException("The namespace '" + property.NamespaceUri + "' belongs to a schema that the writer fills itself.", nameof(property));
+        }
+    }
+
     private static void RequireName(string? name, string what)
     {
         if (string.IsNullOrEmpty(name) || !IsNcName(name) || name.StartsWith("xml", StringComparison.OrdinalIgnoreCase))
@@ -640,6 +661,14 @@ internal static class XmpWriter
     {
         long total = Length(information?.Title) + Length(information?.Author) + Length(information?.Subject) + Length(information?.Keywords)
             + Length(information?.Creator) + Length(information?.Producer) + Length(metadata.Language);
+        if (information is not null)
+        {
+            foreach (PdfInfoEntry entry in information.CustomEntries)
+            {
+                total += Length(entry.Value);
+            }
+        }
+
         foreach (XmpProperty property in metadata.ExtraProperties)
         {
             total += Length(property.NamespaceUri) + Length(property.Prefix) + Length(property.Name) + Length(property.Value);
@@ -679,6 +708,33 @@ internal static class XmpWriter
 
         string cleaned = RemoveInvalidXmlCharacters(value, ref removed);
         return cleaned.Length == 0 ? null : cleaned;
+    }
+
+    // The additional information keys: values lose the characters XML 1.0 forbids (FR-PDF-274), and a value that becomes empty is omitted.
+    private static IReadOnlyList<PdfInfoEntry> CleanEntries(IReadOnlyList<PdfInfoEntry> entries, ref bool removed)
+    {
+        if (entries.Count == 0)
+        {
+            return entries;
+        }
+
+        bool changed = false;
+        List<PdfInfoEntry> cleaned = new(entries.Count);
+        foreach (PdfInfoEntry entry in entries)
+        {
+            string? value = Clean(entry.Value, ref removed);
+            if (!ReferenceEquals(value, entry.Value))
+            {
+                changed = true;
+            }
+
+            if (value is not null)
+            {
+                cleaned.Add(ReferenceEquals(value, entry.Value) ? entry : entry with { Value = value });
+            }
+        }
+
+        return changed ? cleaned : entries;
     }
 
     private static int FirstInvalid(string value, int start)
