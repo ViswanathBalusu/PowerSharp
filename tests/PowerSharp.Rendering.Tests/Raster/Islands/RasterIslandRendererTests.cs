@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using System.Threading;
 using PowerSharp.Graphics;
@@ -524,7 +525,7 @@ public sealed class RasterIslandRendererTests
     }
 
     [TestMethod]
-    public void IslandAboveMaxRasterIslandPixels_FailsBeforeAnythingIsAllocated()
+    public void IslandAboveMaxRasterIslandPixels_RendersAtALowerResolutionWithPS0510()
     {
         using var rig = new Rig(static options => options with { Limits = RasterLimits.Default with { MaxRasterIslandPixels = 1_000 } });
         var builder = new DisplayListBuilder(new SizeF(100f, 80f));
@@ -532,9 +533,12 @@ public sealed class RasterIslandRendererTests
         DisplayList page = builder.Build();
         (int first, int count) = LayerRange(page);
 
-        ResourceLimitExceededException exception = Assert.ThrowsExactly<ResourceLimitExceededException>(() => rig.Render(IslandRequest.ForCommandRange(page, first, count, new RectangleF(0, 0, 50, 50), 72f)));
+        // 50 x 50 pixels at 72 dpi is 2,500 pixels, above 1,000 (T25.06.04 has the details of the reduction).
+        using RasterIsland island = rig.Render(IslandRequest.ForCommandRange(page, first, count, new RectangleF(0, 0, 50, 50), 72f));
 
-        Assert.AreEqual("MaxRasterIslandPixels", exception.LimitId.Name);
+        Assert.IsTrue(island.Dpi < 72f);
+        Assert.IsTrue(island.PixelSize.PixelCount <= 1_000);
+        Assert.AreEqual("PS0510", rig.Sink.Diagnostics.Single().Code.Value);
     }
 
     [TestMethod]

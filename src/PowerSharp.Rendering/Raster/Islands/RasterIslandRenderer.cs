@@ -50,9 +50,11 @@ namespace PowerSharp.Rendering.Raster.Islands;
 /// composited against what is under it. A sub-list has no page content before it: its backdrop is the page background alone.
 /// </para>
 /// <para>
-/// <b>Limits.</b> The island size is checked against <see cref="RasterLimits.MaxRasterIslandPixels"/> before anything is allocated; the
-/// island above it fails with <c>PS0511</c> until T25.06.04 lowers the resolution instead (FR-RAS-262). An instance has no state of its
-/// own and renders on any number of threads at once; every render uses its own budget scope, surfaces and context.
+/// <b>Limits.</b> The island size is checked against <see cref="RasterLimits.MaxRasterIslandPixels"/> before anything is allocated; an
+/// island above it is rendered at the highest resolution that fits and <c>PS0510</c> names its bounds and both resolutions
+/// (<see cref="IslandResolutionPolicy"/>, FR-RAS-262), and the placement and <see cref="RasterIsland.Dpi"/> of the result are those of the
+/// used resolution. An instance has no state of its own and renders on any number of threads at once; every render uses its own
+/// budget scope, surfaces and context.
 /// </para>
 /// </remarks>
 internal sealed class RasterIslandRenderer
@@ -87,18 +89,24 @@ internal sealed class RasterIslandRenderer
     /// are further than 2^24 pixels from the page origin.
     /// </exception>
     /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
-    /// <exception cref="ResourceLimitExceededException">The island has more pixels than <c>MaxRasterIslandPixels</c> or does not fit in the memory budget, or the time budget is spent.</exception>
+    /// <exception cref="ResourceLimitExceededException">The island does not fit in the memory budget, the time budget is spent, or <c>MaxRasterIslandPixels</c> is below 16 pixels and the island has more.</exception>
     internal RasterIsland Render(IslandRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
         ct.ThrowIfCancellationRequested();
         IslandRequestValidator.Validate(request);
-        var grid = IslandGrid.Snap(request.Bounds, request.Dpi);
         ResourceBudget? owned = null;
         ResourceBudget budget = _options.Budget
             ?? (owned = new ResourceBudget(ResourceLimits.Server, new DiagnosticsReporter(_options.Diagnostics ?? DiagnosticsSinks.Null), ct));
         try
         {
+            // The resolution is lowered here, before any surface exists, when the island has more pixels than the limit allows.
+            IslandGrid grid = IslandResolutionPolicy.Resolve(
+                request.Bounds,
+                request.Dpi,
+                _options.Limits.MaxRasterIslandPixels,
+                budget,
+                new DiagnosticLocation(PageIndex: request.Page.Info.Index));
             return RenderGrid(request, grid, budget, ct);
         }
         finally
@@ -109,13 +117,6 @@ internal sealed class RasterIslandRenderer
 
     private RasterIsland RenderGrid(IslandRequest request, IslandGrid grid, ResourceBudget budget, CancellationToken ct)
     {
-        long limit = _options.Limits.MaxRasterIslandPixels;
-        long pixels = grid.PixelCount;
-        if (pixels > limit)
-        {
-            budget.Diagnostics.ThrowLimitExceeded(LimitIds.MaxRasterIslandPixels, limit, pixels, new DiagnosticLocation(PageIndex: request.Page.Info.Index));
-        }
-
         using var pool = new SurfacePool(budget);
         Surface surface = pool.Rent(grid.Width, grid.Height);
         var context = new RenderContext(
@@ -175,7 +176,7 @@ internal sealed class RasterIslandRenderer
 
         try
         {
-            var island = new RasterIsland(image, grid.Placement, request.Dpi);
+            var island = new RasterIsland(image, grid.Placement, grid.Dpi);
             pool.Complete();
             return island;
         }

@@ -505,12 +505,12 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.06.04 — DPI reduction under MaxRasterIslandPixels
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T25.06.02
 - Spec: FR-RAS-262
 - Files: src/PowerSharp.Rendering/Raster/Islands/IslandResolutionPolicy.cs
-- Done when: When the island's grid-aligned pixel count at the requested DPI exceeds `MaxRasterIslandPixels` (`RasterLimits.MaxRasterIslandPixels`, default 64 Mi pixels), the renderer picks the highest DPI d not above the requested one whose grid-aligned pixel count fits (computed analytically, then lowered in steps of 1/100 DPI, at most 64 steps, until it fits), renders at d and reports `PS0510` (chapter 05 RR-DIA-002) with the island bounds and the requested and used DPI; when the S03.08 planner already lowered the DPI with `PS0301`, `PS2506` appears only if the renderer lowers it further; the placement rectangle reflects the used DPI.
+- Done when: When the island's grid-aligned pixel count at the requested DPI exceeds `MaxRasterIslandPixels` (`RasterLimits.MaxRasterIslandPixels`, default 64 Mi pixels), the renderer picks the highest DPI d not above the requested one whose grid-aligned pixel count fits (computed analytically, then lowered in steps of 1/100 DPI, at most 64 steps, until it fits), renders at d and reports `PS0510` (chapter 05 RR-DIA-002) with the island bounds and the requested and used DPI; when the S03.08 planner already lowered the DPI with `PS0301`, `PS0510` appears only if the renderer lowers it further; the placement rectangle reflects the used DPI.
 - Tests: tests/PowerSharp.Rendering.Tests/Raster/Islands/IslandResolutionPolicyTests.cs (a 30 × 30 inch island at 300 DPI is reduced to fit 67,108,864 pixels with `PS0510` naming both DPIs; a fitting island is unchanged with no diagnostic; the pixel count after grid snapping never exceeds the limit).
 
 #### T25.06.05 — Island determinism across RIDs
@@ -1090,7 +1090,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 - Depends on: T36.01.01, S25.04, S25.06
 - Spec: TR-RAS-006, TR-RAS-007
 - Files: tests/PowerSharp.Rendering.Tests/Raster/Reference/SamplingReferenceTests.cs, tests/PowerSharp.Rendering.Tests/Raster/Reference/IslandReferenceTests.cs
-- Done when: Exact expected sample values, computed by independent integer implementations of the formulas of T25.04.02 to T25.04.04, are asserted for each interpolation mode on 4 × 4 test images at 0.25×, 1× and 4× with subpixel offsets, together with the edge coverage of rotated images and source-rectangle clamping (no bleeding from neighbouring texels); island tests cover backdrop inclusion (equal to the cropped full-page render), DPI reduction with `PS2506`, and four islands tiling a gradient without seams.
+- Done when: Exact expected sample values, computed by independent integer implementations of the formulas of T25.04.02 to T25.04.04, are asserted for each interpolation mode on 4 × 4 test images at 0.25×, 1× and 4× with subpixel offsets, together with the edge coverage of rotated images and source-rectangle clamping (no bleeding from neighbouring texels); island tests cover backdrop inclusion (equal to the cropped full-page render), DPI reduction with `PS0510`, and four islands tiling a gradient without seams.
 - Tests: The tests themselves.
 
 #### T25.14.07 — Output format and TIFF structure tests
