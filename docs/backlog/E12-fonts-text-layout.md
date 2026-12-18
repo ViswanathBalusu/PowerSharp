@@ -1010,7 +1010,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.15.02 — Outline variations
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.15.01, T12.01.04
 - Spec: FR-LYT-332

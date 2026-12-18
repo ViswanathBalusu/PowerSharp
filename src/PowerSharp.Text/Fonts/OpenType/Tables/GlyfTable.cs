@@ -6,6 +6,8 @@ using System.Globalization;
 using System.Numerics;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Text.Fonts.Variations;
 
 namespace PowerSharp.Text.Fonts.OpenType.Tables;
 
@@ -20,6 +22,20 @@ internal readonly record struct GlyfGlyphHeader(int ContourCount, short XMin, sh
     /// <summary>Gets a value indicating whether the glyph is a composite of other glyphs.</summary>
     public bool IsComposite => ContourCount < 0;
 }
+
+/// <summary>The net deltas of the phantom points of a glyph at a variation instance, in font units (OpenType 1.9.1, "gvar", "Phantom points").</summary>
+/// <param name="LeftX">The x delta of the left side bearing point (the first phantom point).</param>
+/// <param name="AdvanceX">The x delta of the advance width point (the second).</param>
+/// <param name="TopY">The y delta of the top origin point (the third).</param>
+/// <param name="BottomY">The y delta of the advance height point (the fourth).</param>
+internal readonly record struct PhantomDeltas(double LeftX, double AdvanceX, double TopY, double BottomY);
+
+/// <summary>A glyph of <c>glyf</c> at a variation instance: its outline, the control box of its points and the deltas of its phantom points.</summary>
+/// <param name="Outline">The outline in font units.</param>
+/// <param name="ControlBox">The smallest rectangle around every point of the outline, on- and off-curve; the default rectangle without points.</param>
+/// <param name="HasPoints"><see langword="true"/> when the outline has points.</param>
+/// <param name="Phantoms">The deltas of the phantom points of the glyph whose metrics apply (<see cref="GlyfTable.GetMetricsGlyphId"/>).</param>
+internal readonly record struct VariedGlyph(GlyphOutline Outline, RectangleF ControlBox, bool HasPoints, PhantomDeltas Phantoms);
 
 /// <summary>
 /// The glyph data table <c>glyf</c> with the index <see cref="LocaTable"/> (OpenType 1.9.1, "glyf"; chapter 12 section 4.1 and 8.2,
@@ -36,6 +52,12 @@ internal readonly record struct GlyfGlyphHeader(int ContourCount, short XMin, sh
 /// y values (scaled or not, by the component flags) or by matching a point of the glyph so far to a point of the component. Hinting
 /// instructions, the rounding of offsets to the pixel grid and the overlap flags do not change an outline in font units and are
 /// ignored. <see cref="GetMetricsGlyphId"/> follows <c>USE_MY_METRICS</c>.
+/// </para>
+/// <para>
+/// <see cref="GetVariedGlyph"/> loads a glyph of a variable font at an instance (chapter 12 FR-LYT-332): the <c>gvar</c> deltas of every
+/// simple glyph, inferred for the points a tuple does not list, move its points before they are placed, and those of a composite glyph
+/// move the offsets of its components given as x and y values (before a scaled offset is scaled; components placed by point matching
+/// ignore them), the most deeply nested glyphs first. Transforms do not vary. The deltas stay fractions in the outline.
 /// </para>
 /// <para>
 /// Every read is bounds-checked and every count is bounded before anything is allocated from it (chapter 12 sections 6.1.1 and 8.2,
@@ -219,6 +241,52 @@ internal sealed class GlyfTable
         return status == GlyphStatus.Loaded && buffer.ContourCount != 0 ? BuildOutline(buffer) : GlyphOutline.Empty;
     }
 
+    /// <summary>Gets a glyph at a variation instance: its outline with the <c>gvar</c> deltas applied, its control box and the deltas of its phantom points.</summary>
+    /// <param name="glyphId">The glyph ID.</param>
+    /// <param name="gvar">The glyph variations of the face.</param>
+    /// <param name="coordinates">The normalized coordinates of the instance in <c>F2DOT14</c> units.</param>
+    /// <returns>The glyph; the empty outline without points for an empty glyph, a glyph ID outside the font and a broken glyph (PS1202).</returns>
+    public VariedGlyph GetVariedGlyph(int glyphId, GvarTable gvar, ReadOnlySpan<int> coordinates)
+    {
+        ArgumentNullException.ThrowIfNull(gvar);
+        if ((uint)glyphId >= (uint)GlyphCount)
+        {
+            return new VariedGlyph(GlyphOutline.Empty, default, false, default);
+        }
+
+        var buffer = new OutlineBuffer
+        {
+            Gvar = gvar,
+            Coordinates = coordinates.ToArray(),
+            MetricsGlyph = GetMetricsGlyphId(glyphId),
+        };
+        GlyphStatus status = LoadGlyph(glyphId, buffer);
+        if (status == GlyphStatus.OverBudget)
+        {
+            Fault(glyphId, "the glyph needs more components or points than Font.MaxCompositeComponents and the point limit allow, and is empty.");
+            return new VariedGlyph(GlyphOutline.Empty, default, false, buffer.Phantoms);
+        }
+
+        if (status != GlyphStatus.Loaded || buffer.ContourCount == 0 || buffer.Count == 0)
+        {
+            return new VariedGlyph(GlyphOutline.Empty, default, false, buffer.Phantoms);
+        }
+
+        float minX = float.MaxValue;
+        float minY = float.MaxValue;
+        float maxX = float.MinValue;
+        float maxY = float.MinValue;
+        for (int i = 0; i < buffer.Count; i++)
+        {
+            minX = Math.Min(minX, buffer.X[i]);
+            minY = Math.Min(minY, buffer.Y[i]);
+            maxX = Math.Max(maxX, buffer.X[i]);
+            maxY = Math.Max(maxY, buffer.Y[i]);
+        }
+
+        return new VariedGlyph(BuildOutline(buffer), RectangleF.FromEdges(minX, minY, maxX, maxY), true, buffer.Phantoms);
+    }
+
     // F2DOT14 to a number.
     private static double F2Dot14(short raw)
     {
@@ -309,6 +377,7 @@ internal sealed class GlyfTable
 
         if (length == 0)
         {
+            VaryPhantomsOnly(glyphId, buffer);
             return GlyphStatus.Loaded;
         }
 
@@ -322,6 +391,7 @@ internal sealed class GlyfTable
         int contourCount = BinaryPrimitives.ReadInt16BigEndian(data);
         if (contourCount == 0)
         {
+            VaryPhantomsOnly(glyphId, buffer);
             return GlyphStatus.Loaded;
         }
 
@@ -438,6 +508,11 @@ internal sealed class GlyfTable
             Fault(glyphId, "a flag repeat runs past the last point and is cut to the number of points.");
         }
 
+        if (buffer.Gvar is not null)
+        {
+            VarySimple(glyphId, buffer, baseCount, pointCount, contourCount);
+        }
+
         buffer.Count = baseCount + pointCount;
         buffer.ContourCount += contourCount;
         return GlyphStatus.Loaded;
@@ -472,6 +547,7 @@ internal sealed class GlyfTable
         reader.Skip(HeaderLength);
         int baseCount = buffer.Count;
         int baseContours = buffer.ContourCount;
+        (double[] OffsetX, double[] OffsetY)? deltas = buffer.Gvar is not null ? VaryComposite(glyphId, data, buffer) : null;
         int loaded = 0;
         while (true)
         {
@@ -487,7 +563,7 @@ internal sealed class GlyfTable
                 return GlyphStatus.OverBudget;
             }
 
-            loaded++;
+            int index = loaded++;
             int componentStart = buffer.Count;
             if ((uint)component.GlyphId >= (uint)GlyphCount)
             {
@@ -504,7 +580,9 @@ internal sealed class GlyfTable
 
                 if (status == GlyphStatus.Loaded && buffer.Count > componentStart)
                 {
-                    Place(glyphId, component, baseCount, componentStart, buffer);
+                    double deltaX = deltas is { } d && index < d.OffsetX.Length ? d.OffsetX[index] : 0;
+                    double deltaY = deltas is { } e && index < e.OffsetY.Length ? e.OffsetY[index] : 0;
+                    Place(glyphId, component, baseCount, componentStart, buffer, deltaX, deltaY);
                 }
             }
 
@@ -517,8 +595,9 @@ internal sealed class GlyfTable
         return GlyphStatus.Loaded;
     }
 
-    // Transforms the points of a component, which are the points from componentStart to the end, and moves them by the offset.
-    private void Place(int glyphId, in Component component, int glyphStart, int componentStart, OutlineBuffer buffer)
+    // Transforms the points of a component, which are the points from componentStart to the end, and moves them by the offset, which
+    // the gvar deltas of the component (offsetDeltaX, offsetDeltaY) adjust before it is scaled when it is given as x and y values.
+    private void Place(int glyphId, in Component component, int glyphStart, int componentStart, OutlineBuffer buffer, double offsetDeltaX, double offsetDeltaY)
     {
         int end = buffer.Count;
         bool transformed = (component.Flags & (ComponentHaveScale | ComponentHaveXYScale | ComponentHaveTwoByTwo)) != 0;
@@ -539,8 +618,8 @@ internal sealed class GlyfTable
         double dy;
         if ((component.Flags & ComponentArgsAreXY) != 0)
         {
-            dx = component.Arg1;
-            dy = component.Arg2;
+            dx = component.Arg1 + offsetDeltaX;
+            dy = component.Arg2 + offsetDeltaY;
             if (transformed && (component.Flags & ComponentScaledOffset) != 0 && (component.Flags & ComponentUnscaledOffset) == 0)
             {
                 // The offset is scaled by the lengths of the columns of the matrix.
@@ -575,6 +654,102 @@ internal sealed class GlyfTable
                 xs[i] = (float)(xs[i] + dx);
                 ys[i] = (float)(ys[i] + dy);
             }
+        }
+    }
+
+    // The gvar deltas of a simple glyph: added to its points, which lie from baseCount on in glyph-local order; its contour ends are the
+    // last contourCount entries of the buffer, not yet counted.
+    private static void VarySimple(int glyphId, OutlineBuffer buffer, int baseCount, int pointCount, int contourCount)
+    {
+        GvarTable gvar = buffer.Gvar!;
+        if (!gvar.HasVariations(glyphId))
+        {
+            return;
+        }
+
+        int total = pointCount + GvarTable.PhantomPointCount;
+        float[] xs = new float[total];
+        float[] ys = new float[total];
+        Array.Copy(buffer.X, baseCount, xs, 0, pointCount);
+        Array.Copy(buffer.Y, baseCount, ys, 0, pointCount);
+        int[] ends = new int[contourCount];
+        for (int i = 0; i < contourCount; i++)
+        {
+            ends[i] = buffer.Ends[buffer.ContourCount + i] - baseCount;
+        }
+
+        double[] deltaX = new double[total];
+        double[] deltaY = new double[total];
+        if (!gvar.TryGetDeltas(glyphId, buffer.Coordinates, xs, ys, ends, deltaX, deltaY))
+        {
+            return;
+        }
+
+        for (int i = 0; i < pointCount; i++)
+        {
+            buffer.X[baseCount + i] = (float)(xs[i] + deltaX[i]);
+            buffer.Y[baseCount + i] = (float)(ys[i] + deltaY[i]);
+        }
+
+        KeepPhantoms(glyphId, buffer, deltaX, deltaY, pointCount);
+    }
+
+    // The gvar deltas of a composite glyph: one per component record, in the order of the records, then the phantom points.
+    private static (double[] OffsetX, double[] OffsetY)? VaryComposite(int glyphId, ReadOnlySpan<byte> data, OutlineBuffer buffer)
+    {
+        GvarTable gvar = buffer.Gvar!;
+        if (!gvar.HasVariations(glyphId))
+        {
+            return null;
+        }
+
+        var reader = new FontDataReader(data);
+        reader.Skip(HeaderLength);
+        int componentCount = 0;
+        while (componentCount <= MaxCompositeComponents && TryReadComponent(ref reader, out Component component))
+        {
+            componentCount++;
+            if ((component.Flags & ComponentMoreComponents) == 0)
+            {
+                break;
+            }
+        }
+
+        int total = componentCount + GvarTable.PhantomPointCount;
+        double[] deltaX = new double[total];
+        double[] deltaY = new double[total];
+        if (!gvar.TryGetDeltas(glyphId, buffer.Coordinates, [], [], [], deltaX, deltaY))
+        {
+            return null;
+        }
+
+        KeepPhantoms(glyphId, buffer, deltaX, deltaY, componentCount);
+        return (deltaX, deltaY);
+    }
+
+    // A glyph without points still has phantom points, whose deltas give its metrics.
+    private static void VaryPhantomsOnly(int glyphId, OutlineBuffer buffer)
+    {
+        if (buffer.Gvar is not { } gvar || glyphId != buffer.MetricsGlyph || buffer.PhantomsKept || !gvar.HasVariations(glyphId))
+        {
+            return;
+        }
+
+        double[] deltaX = new double[GvarTable.PhantomPointCount];
+        double[] deltaY = new double[GvarTable.PhantomPointCount];
+        if (gvar.TryGetDeltas(glyphId, buffer.Coordinates, [], [], [], deltaX, deltaY))
+        {
+            KeepPhantoms(glyphId, buffer, deltaX, deltaY, 0);
+        }
+    }
+
+    // Keeps the phantom point deltas of the glyph whose metrics apply (the glyph itself or its USE_MY_METRICS component).
+    private static void KeepPhantoms(int glyphId, OutlineBuffer buffer, double[] deltaX, double[] deltaY, int first)
+    {
+        if (glyphId == buffer.MetricsGlyph && !buffer.PhantomsKept)
+        {
+            buffer.Phantoms = new PhantomDeltas(deltaX[first], deltaX[first + 1], deltaY[first + 2], deltaY[first + 3]);
+            buffer.PhantomsKept = true;
         }
     }
 
@@ -685,6 +860,17 @@ internal sealed class GlyfTable
         public int StackDepth { get; set; }
 
         public int ComponentsVisited { get; set; }
+
+        // The variation instance, when the glyph is loaded through GetVariedGlyph.
+        public GvarTable? Gvar { get; init; }
+
+        public int[] Coordinates { get; init; } = [];
+
+        public int MetricsGlyph { get; init; } = -1;
+
+        public PhantomDeltas Phantoms { get; set; }
+
+        public bool PhantomsKept { get; set; }
 
         public void EnsurePoints(int needed)
         {
