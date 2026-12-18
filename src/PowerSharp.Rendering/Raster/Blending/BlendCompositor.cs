@@ -11,13 +11,14 @@ namespace PowerSharp.Rendering.Raster.Blending;
 
 /// <summary>
 /// Composites a layer onto its parent with a blend function and the general formula of W3C Compositing and Blending Level 1 (spec 25
-/// section 6.4, FR-RAS-202, FR-RAS-204, RR-RAS-009, T25.05.03).
+/// section 6.4, FR-RAS-202, FR-RAS-203, FR-RAS-204, RR-RAS-009, T25.05.03, T25.05.04).
 /// </summary>
 /// <remarks>
 /// <para>
 /// Every pixel is premultiplied 8-bit, gamma-encoded sRGB (RR-RAS-003). For each colour channel the unpremultiplied colours
 /// C_s = c_s ÷ α_s and C_b = c_b ÷ α_b (0 when α_b = 0) are formed in float32 and clamped to 1 against a channel that rounding left
-/// above its alpha, the blend function B(C_b, C_s) is evaluated (<see cref="SeparableBlend"/>), and the result is combined with
+/// above its alpha, the blend function B(C_b, C_s) is evaluated (per channel by <see cref="SeparableBlend"/>, on the three channels
+/// together by <see cref="NonSeparableBlend"/>), and on each channel the result is combined with
 /// c_o = c_s (1 − α_b) + c_b (1 − α_s) + α_s α_b B(C_b, C_s): the three products, each formed left to right, are summed left to right in
 /// float32 without fused multiply-add, scaled by 255 and rounded half up (⌊x × 255 + 0.5⌋). The alpha is
 /// α_o = α_s + α_b (1 − α_s), computed exactly on integers as α_s + div255(α_b × (255 − α_s)), which is that value rounded to the nearest
@@ -25,9 +26,8 @@ namespace PowerSharp.Rendering.Raster.Blending;
 /// the full backdrop alpha α_b, so the pixel stays a valid premultiplied colour; for valid inputs the limit never changes a value.
 /// </para>
 /// <para>
-/// <see cref="BlendMode.Normal"/> keeps the integer source-over of <see cref="LayerCompositor.SourceOver"/> and never comes here. The
-/// non-separable modes (<see cref="BlendMode.Hue"/> to <see cref="BlendMode.Luminosity"/>) belong to T25.05.04; until it lands they
-/// have no blend function (<see cref="HasBlendFunction"/>) and composite as <see cref="BlendMode.Normal"/>.
+/// <see cref="BlendMode.Normal"/> keeps the integer source-over of <see cref="LayerCompositor.SourceOver"/> and never comes here; every
+/// other mode, the 11 separable and the 4 non-separable ones, has a blend function (<see cref="HasBlendFunction"/>).
 /// </para>
 /// <para>
 /// There is one kernel, a scalar one, for every SIMD width of <see cref="RenderContext.Simd"/>: the bytes therefore do not depend on the
@@ -41,10 +41,10 @@ internal static class BlendCompositor
 
     /// <summary>Tells whether a blend mode is composited with the general formula and its blend function rather than by integer source-over.</summary>
     /// <param name="mode">The blend mode.</param>
-    /// <returns><see langword="true"/> for the modes whose blend function is implemented: the 11 separable modes.</returns>
+    /// <returns><see langword="true"/> for the 11 separable and the 4 non-separable modes, every mode but <see cref="BlendMode.Normal"/>.</returns>
     internal static bool HasBlendFunction(BlendMode mode)
     {
-        return SeparableBlend.IsSeparable(mode);
+        return SeparableBlend.IsSeparable(mode) || NonSeparableBlend.IsNonSeparable(mode);
     }
 
     /// <summary>
@@ -167,28 +167,36 @@ internal static class BlendCompositor
         // The colour of a non-isolated layer's surface is relative to the full backdrop alpha, its alpha byte is the group alpha alone:
         // the colour is limited by the full alpha of the result.
         byte limit = (byte)(alpha + Div255.Divide(backdropAlpha * inverse));
-        destination[0] = BlendChannel(mode, red, alpha, destination[0], backdropAlpha, keepS, keepB, both, limit);
-        destination[1] = BlendChannel(mode, green, alpha, destination[1], backdropAlpha, keepS, keepB, both, limit);
-        destination[2] = BlendChannel(mode, blue, alpha, destination[2], backdropAlpha, keepS, keepB, both, limit);
+        byte backdropRed = destination[0];
+        byte backdropGreen = destination[1];
+        byte backdropBlue = destination[2];
+
+        // C = c ÷ α (0 when α = 0), clamped to 1 against a colour channel that rounding left above its alpha.
+        var cs = new BlendColor(Unpremultiply(red, alpha), Unpremultiply(green, alpha), Unpremultiply(blue, alpha));
+        var cb = new BlendColor(
+            Unpremultiply(backdropRed, backdropAlpha),
+            Unpremultiply(backdropGreen, backdropAlpha),
+            Unpremultiply(backdropBlue, backdropAlpha));
+        BlendColor blended = NonSeparableBlend.IsNonSeparable(mode)
+            ? NonSeparableBlend.Evaluate(mode, cb, cs)
+            : new BlendColor(
+                SeparableBlend.Evaluate(mode, cb.R, cs.R),
+                SeparableBlend.Evaluate(mode, cb.G, cs.G),
+                SeparableBlend.Evaluate(mode, cb.B, cs.B));
+
+        destination[0] = Combine(red, backdropRed, blended.R, keepS, keepB, both, limit);
+        destination[1] = Combine(green, backdropGreen, blended.G, keepS, keepB, both, limit);
+        destination[2] = Combine(blue, backdropBlue, blended.B, keepS, keepB, both, limit);
         destination[3] = (byte)(alpha + Div255.Divide(destination[3] * inverse));
     }
 
-    private static byte BlendChannel(
-        BlendMode mode,
-        byte source,
-        byte sourceAlpha,
-        byte backdrop,
-        byte backdropAlpha,
-        float keepS,
-        float keepB,
-        float both,
-        byte limit)
+    private static float Unpremultiply(byte value, byte alpha)
     {
-        // C = c ÷ α (0 when α = 0), clamped to 1 against a colour channel that rounding left above its alpha.
-        float cs = Math.Min(1f, source / (float)sourceAlpha);
-        float cb = backdropAlpha == 0 ? 0f : Math.Min(1f, backdrop / (float)backdropAlpha);
-        float blended = SeparableBlend.Evaluate(mode, cb, cs);
+        return alpha == 0 ? 0f : Math.Min(1f, value / (float)alpha);
+    }
 
+    private static byte Combine(byte source, byte backdrop, float blended, float keepS, float keepB, float both, byte limit)
+    {
         // c_o = c_s (1 − α_b) + c_b (1 − α_s) + α_s α_b B, three products summed left to right.
         float first = (source / 255f) * keepS;
         float second = (backdrop / 255f) * keepB;

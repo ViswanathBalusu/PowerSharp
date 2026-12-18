@@ -43,8 +43,8 @@ internal readonly record struct LayerContent(Surface Surface, LayerRect Bounds);
 /// </para>
 /// <para>
 /// <b>Blend mode.</b> <c>Normal</c> is the integer source-over of <see cref="SourceOver"/>; a mode with a blend function is composited by
-/// <see cref="BlendCompositor.Blend"/> with the general W3C formula (FR-RAS-204): the 11 separable modes (T25.05.03). The non-separable
-/// modes are filled in by T25.05.04, and the Porter–Duff operators by FR-RAS-208; until then those layers composite source-over.
+/// <see cref="BlendCompositor.Blend"/> with the general W3C formula (FR-RAS-204): the 11 separable modes (T25.05.03) and the four
+/// non-separable ones (T25.05.04). The Porter–Duff operators are filled in by FR-RAS-208; until then those layers composite source-over.
 /// </para>
 /// </remarks>
 internal static class LayerCompositor

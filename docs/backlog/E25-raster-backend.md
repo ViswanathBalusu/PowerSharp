@@ -411,7 +411,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.05.04 — Non-separable blend modes
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T25.05.03
 - Spec: FR-RAS-203, RR-RAS-009

@@ -139,7 +139,6 @@ public sealed class SeparableBlendTests
         {
             bool expected = Array.IndexOf(s_separable, mode) >= 0;
             Assert.AreEqual(expected, SeparableBlend.IsSeparable(mode), mode.ToString());
-            Assert.AreEqual(expected, BlendCompositor.HasBlendFunction(mode), mode.ToString());
         }
     }
 
@@ -357,7 +356,8 @@ public sealed class SeparableBlendTests
     public void BlendPixel_RejectsAModeWithoutAFunction()
     {
         byte[] pixel = [0, 0, 0, 255];
-        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => BlendCompositor.BlendPixel(BlendMode.Luminosity, pixel, 255, 1, 1, 1, 255));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => BlendCompositor.BlendPixel(BlendMode.Normal, pixel, 255, 1, 1, 1, 255));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => BlendCompositor.BlendPixel((BlendMode)16, pixel, 255, 1, 1, 1, 255));
     }
 
     private static byte BlendOpaque(BlendMode mode, int backdrop, int source)
