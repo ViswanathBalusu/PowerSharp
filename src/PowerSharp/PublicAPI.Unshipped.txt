@@ -6865,3 +6865,7 @@ static PowerSharp.AgentInterface.Operations.JsonSchemaValidator.Create(System.Te
 static PowerSharp.AgentInterface.Operations.JsonSchemaValidator.Create(System.Text.Json.JsonElement schema, PowerSharp.AgentInterface.Operations.JsonSchemaLimits? limits) -> PowerSharp.AgentInterface.Operations.JsonSchemaValidator!
 static PowerSharp.AgentInterface.Operations.JsonSchemaValidator.SupportedKeywords.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static readonly PowerSharp.AgentInterface.Operations.JsonSchemaLimits.DefaultPatternTimeout -> System.TimeSpan
+PowerSharp.Spreadsheet.Worksheet.DeleteColumns(int column, int count) -> void
+PowerSharp.Spreadsheet.Worksheet.DeleteRows(int row, int count) -> void
+PowerSharp.Spreadsheet.Worksheet.InsertColumns(int column, int count) -> void
+PowerSharp.Spreadsheet.Worksheet.InsertRows(int row, int count) -> void

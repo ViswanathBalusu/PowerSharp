@@ -35,6 +35,12 @@ namespace PowerSharp.Spreadsheet.Package;
 /// with the anchor's text moved to the cell (<see cref="FormulaReferenceShifter"/>); a group whose cells are all unchanged stays as read
 /// (SR-CHM-124). Tables that a data edit added get their <c>x:tablePart</c>.
 /// </para>
+/// <para>
+/// <b>Restructured worksheets.</b> When rows or columns of the worksheet were inserted or deleted (FR-CHM-278), every cell is written from the
+/// model; each <c>x:row</c> of the part keeps its attributes and moves to the row that the edits give it, or goes with a deleted row, and the
+/// <c>x:col</c> spans, merged ranges, conditional-formatting and data-validation ranges and formulas, hyperlink ranges and the auto filter move
+/// through the edits too (<see cref="WorksheetStructureEdit"/>).
+/// </para>
 /// </remarks>
 internal static class WorksheetWriter
 {
@@ -331,6 +337,211 @@ internal static class WorksheetWriter
         }
     }
 
+    /// <summary>
+    /// Moves what a worksheet part says about rows, columns and ranges through the structural edits of the worksheet, oldest first (FR-CHM-278):
+    /// row numbers, <c>x:col</c> spans, merged ranges, conditional-formatting and data-validation ranges with their formulas, hyperlink ranges and
+    /// the worksheet's auto filter. A range that loses all its cells goes, and so does a merged range that keeps one cell.
+    /// </summary>
+    private sealed class StructureReplay
+    {
+        private static readonly XName s_col = XName.Get("col", SpreadsheetXml.Main);
+        private static readonly XName s_mergeCell = XName.Get("mergeCell", SpreadsheetXml.Main);
+        private static readonly XName s_cfRule = XName.Get("cfRule", SpreadsheetXml.Main);
+        private static readonly XName s_cfFormula = XName.Get("formula", SpreadsheetXml.Main);
+        private static readonly XName s_dataValidation = XName.Get("dataValidation", SpreadsheetXml.Main);
+        private static readonly XName s_formula1 = XName.Get("formula1", SpreadsheetXml.Main);
+        private static readonly XName s_formula2 = XName.Get("formula2", SpreadsheetXml.Main);
+        private static readonly XName s_hyperlink = XName.Get("hyperlink", SpreadsheetXml.Main);
+
+        private readonly Worksheet _sheet;
+        private readonly IReadOnlyList<WorksheetStructureEdit> _edits;
+        private readonly ReferenceRewriter[] _rewriters;
+
+        internal StructureReplay(Worksheet sheet, IReadOnlyList<WorksheetStructureEdit> edits)
+        {
+            _sheet = sheet;
+            _edits = edits;
+            _rewriters = new ReferenceRewriter[edits.Count];
+            for (int i = 0; i < edits.Count; i++)
+            {
+                _rewriters[i] = ReferenceRewriter.ForStructure(sheet, edits[i]);
+            }
+        }
+
+        /// <summary>Gets where a row of the part is now, or -1 when it was deleted.</summary>
+        /// <param name="row">The zero-based row as the part has it.</param>
+        /// <returns>The zero-based row of the model.</returns>
+        internal int MapRow(int row)
+        {
+            foreach (WorksheetStructureEdit edit in _edits)
+            {
+                if (!edit.IsColumns)
+                {
+                    row = edit.Map(row);
+                    if (row < 0)
+                    {
+                        return -1;
+                    }
+                }
+            }
+
+            return row;
+        }
+
+        /// <summary>Moves one child of <c>x:worksheet</c> in place.</summary>
+        /// <param name="element">The element.</param>
+        /// <returns><see langword="false"/> when the element goes.</returns>
+        internal bool Move(XElement element)
+        {
+            switch (element.Name.LocalName)
+            {
+                case "cols":
+                    foreach (XElement col in element.Elements(s_col).ToList())
+                    {
+                        if (!MoveColumns(col))
+                        {
+                            col.Remove();
+                        }
+                    }
+
+                    return element.Elements(s_col).Any();
+                case "mergeCells":
+                    foreach (XElement merge in element.Elements(s_mergeCell).ToList())
+                    {
+                        string? moved = MoveList((string?)merge.Attribute("ref"));
+                        if (moved is null || !moved.Contains(':', StringComparison.Ordinal))
+                        {
+                            merge.Remove();
+                        }
+                        else
+                        {
+                            merge.SetAttributeValue("ref", moved);
+                        }
+                    }
+
+                    return Count(element, s_mergeCell);
+                case "conditionalFormatting":
+                    if (!MoveAttribute(element, "sqref"))
+                    {
+                        return false;
+                    }
+
+                    foreach (XElement formula in element.Elements(s_cfRule).Elements(s_cfFormula))
+                    {
+                        formula.Value = MoveFormula(formula.Value);
+                    }
+
+                    return true;
+                case "dataValidations":
+                    foreach (XElement validation in element.Elements(s_dataValidation).ToList())
+                    {
+                        if (!MoveAttribute(validation, "sqref"))
+                        {
+                            validation.Remove();
+                            continue;
+                        }
+
+                        foreach (XElement formula in validation.Elements(s_formula1).Concat(validation.Elements(s_formula2)))
+                        {
+                            formula.Value = MoveFormula(formula.Value);
+                        }
+                    }
+
+                    return Count(element, s_dataValidation);
+                case "hyperlinks":
+                    foreach (XElement link in element.Elements(s_hyperlink).ToList())
+                    {
+                        if (!MoveAttribute(link, "ref"))
+                        {
+                            link.Remove();
+                        }
+                    }
+
+                    return element.Elements(s_hyperlink).Any();
+                default:
+                    return MoveAttribute(element, "ref");
+            }
+        }
+
+        // Sets the count of a list to the number of its items; false when none is left.
+        private static bool Count(XElement element, XName item)
+        {
+            int count = element.Elements(item).Count();
+            if (element.Attribute("count") is not null)
+            {
+                element.SetAttributeValue("count", Text(count));
+            }
+
+            return count > 0;
+        }
+
+        // An attribute that holds cells and ranges; false when the attribute names cells and all of them are gone.
+        private bool MoveAttribute(XElement element, string name)
+        {
+            if ((string?)element.Attribute(name) is not { } text)
+            {
+                return true;
+            }
+
+            string? moved = MoveList(text);
+            if (moved is null)
+            {
+                return false;
+            }
+
+            if (!ReferenceEquals(moved, text))
+            {
+                element.SetAttributeValue(name, moved);
+            }
+
+            return true;
+        }
+
+        private string? MoveList(string? text)
+        {
+            return text is null ? null : ReferenceRewriter.MapRangeList(text, _edits);
+        }
+
+        private string MoveFormula(string formula)
+        {
+            foreach (ReferenceRewriter rewriter in _rewriters)
+            {
+                formula = rewriter.RewriteFormula(formula, _sheet);
+            }
+
+            return formula;
+        }
+
+        // x:col@min and @max are one-based columns.
+        private bool MoveColumns(XElement col)
+        {
+            if (!int.TryParse((string?)col.Attribute("min"), NumberStyles.None, CultureInfo.InvariantCulture, out int min)
+                || !int.TryParse((string?)col.Attribute("max"), NumberStyles.None, CultureInfo.InvariantCulture, out int max)
+                || min < 1 || max < min || max > SpreadsheetGrid.MaxColumns)
+            {
+                return true;
+            }
+
+            int first = min - 1;
+            int last = max - 1;
+            foreach (WorksheetStructureEdit edit in _edits)
+            {
+                if (edit.IsColumns && !edit.TryMapSpan(ref first, ref last))
+                {
+                    return false;
+                }
+            }
+
+            if (first != min - 1 || last != max - 1)
+            {
+                col.SetAttributeValue("min", Text(first + 1));
+                col.SetAttributeValue("max", Text(last + 1));
+            }
+
+            return true;
+        }
+    }
+
     /// <summary>The streaming merge of one edited worksheet part.</summary>
     private sealed class Merge
     {
@@ -339,6 +550,7 @@ internal static class WorksheetWriter
         private readonly SheetEdit _edit;
         private readonly StoredCell[] _cells;
         private readonly CellPosition _position = new();
+        private readonly StructureReplay? _structure;
         private int _next;
         private bool _tablePartsWritten;
 
@@ -349,6 +561,8 @@ internal static class WorksheetWriter
             _edit = edit;
             _cells = edit.Sheet.Store.GetOrdered();
             _tablePartsWritten = edit.NewTableRelationshipIds.Count == 0;
+            IReadOnlyList<WorksheetStructureEdit> edits = edit.Changes.GetStructureEdits(edit.Sheet);
+            _structure = edits.Count > 0 ? new StructureReplay(edit.Sheet, edits) : null;
         }
 
         internal void Run()
@@ -390,6 +604,15 @@ internal static class WorksheetWriter
                     WriteTableParts(_writer, null, _edit.NewTableRelationshipIds);
                     _tablePartsWritten = true;
                     return false;
+                case "cols" or "mergeCells" or "conditionalFormatting" or "dataValidations" or "hyperlinks" or "autoFilter" when _structure is not null:
+                    // The ranges of a restructured worksheet move with its cells (FR-CHM-278); what loses all its cells goes.
+                    XElement element = XmlCopy.ReadElement(_reader);
+                    if (_structure.Move(element))
+                    {
+                        element.WriteTo(_writer);
+                    }
+
+                    return true;
                 default:
                     return false;
             }
@@ -406,6 +629,17 @@ internal static class WorksheetWriter
                 }
 
                 int row = _position.CurrentRow;
+                if (_structure is not null)
+                {
+                    // A row of a restructured worksheet takes its new place with its attributes, or goes when it was deleted.
+                    row = _structure.MapRow(row);
+                    if (row < 0)
+                    {
+                        _reader.Skip();
+                        return true;
+                    }
+                }
+
                 WriteModelRowsBefore(row);
                 MergeRow(row);
                 return true;
@@ -459,6 +693,13 @@ internal static class WorksheetWriter
                 if (!XmlCopy.IsMain(_reader, "c"))
                 {
                     return false;
+                }
+
+                if (_structure is not null)
+                {
+                    // Every cell of a restructured worksheet is written from the model, at its new place.
+                    _reader.Skip();
+                    return true;
                 }
 
                 XElement cell = XmlCopy.ReadElement(_reader);

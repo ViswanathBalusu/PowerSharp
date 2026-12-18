@@ -24,7 +24,8 @@ internal enum WorkbookCellChange
 /// <summary>
 /// What the workbook model tells the code around it when a workbook is edited through the editing API (spec 16 FR-CHM-276, FR-CHM-277,
 /// FR-CHM-342, section 6.12.3). The stale-cache marking of the chart references (T16.23.03), the dependency graph of the formula engine and the
-/// rewriting of references on a rename (T16.20.07) register as listeners.
+/// change tracker of the workbook writer register as listeners. References are rewritten by the workbook itself (<see cref="Formulas.ReferenceRewriter"/>)
+/// before the listeners of a structural edit are told, and after the listeners of a rename are.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -55,8 +56,22 @@ internal interface IWorkbookChangeListener
     /// <param name="oldName">The name that it had.</param>
     void OnWorksheetRenamed(Worksheet worksheet, string oldName);
 
-    /// <summary>Called after a defined name was added or removed.</summary>
+    /// <summary>
+    /// Called after a defined name was added or removed. A rewrite of its formula by a structural edit or a rename (FR-CHM-277, FR-CHM-278) is told
+    /// as the old name removed and the new one added.
+    /// </summary>
     /// <param name="name">The name.</param>
     /// <param name="added"><see langword="true"/> when the name was added, <see langword="false"/> when it was removed.</param>
     void OnDefinedNameChanged(DefinedName name, bool added);
+
+    /// <summary>
+    /// Called after rows or columns of a worksheet were inserted or deleted (FR-CHM-278), when its cells, row and column properties and tables have
+    /// moved and every reference was rewritten. The cells of the worksheet are not told one by one; the cells of other worksheets whose formulas
+    /// changed are, through <see cref="OnCellChanged"/>. A listener that does not need the edit may leave this member out.
+    /// </summary>
+    /// <param name="worksheet">The worksheet.</param>
+    /// <param name="edit">The edit.</param>
+    void OnWorksheetStructureChanged(Worksheet worksheet, WorksheetStructureEdit edit)
+    {
+    }
 }

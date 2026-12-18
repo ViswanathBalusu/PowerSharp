@@ -1588,7 +1588,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.20.07 — Structural edits and reference rewriting
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: L
 - Depends on: T16.20.04
 - Spec: FR-CHM-278, FR-CHM-277, FR-CHM-273

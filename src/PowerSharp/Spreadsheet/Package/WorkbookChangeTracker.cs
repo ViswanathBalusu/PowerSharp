@@ -29,6 +29,7 @@ internal sealed class WorkbookChangeTracker : IWorkbookChangeListener
     private readonly HashSet<Worksheet> _added = [];
     private readonly HashSet<Worksheet> _renamed = [];
     private readonly HashSet<Worksheet> _tables = [];
+    private readonly Dictionary<Worksheet, List<WorksheetStructureEdit>> _structure = [];
     private readonly DateSystem _dateSystem;
     private bool _namesChanged;
 
@@ -52,7 +53,7 @@ internal sealed class WorkbookChangeTracker : IWorkbookChangeListener
     internal bool IsModified(ChartWorkbook workbook)
     {
         ArgumentNullException.ThrowIfNull(workbook);
-        return _cells.Count > 0 || _cleared.Count > 0 || _added.Count > 0 || _renamed.Count > 0 || _tables.Count > 0 || _namesChanged
+        return _cells.Count > 0 || _cleared.Count > 0 || _added.Count > 0 || _renamed.Count > 0 || _tables.Count > 0 || _structure.Count > 0 || _namesChanged
             || workbook.DateSystem != _dateSystem;
     }
 
@@ -77,17 +78,29 @@ internal sealed class WorkbookChangeTracker : IWorkbookChangeListener
     /// <returns><see langword="true"/> when they changed.</returns>
     internal bool AreCellsChanged(Worksheet worksheet)
     {
-        return _cleared.Contains(worksheet) || _cells.ContainsKey(worksheet);
+        return _cleared.Contains(worksheet) || _cells.ContainsKey(worksheet) || _structure.ContainsKey(worksheet);
     }
 
-    /// <summary>Tells whether a cell was edited, or its worksheet cleared, since the read.</summary>
+    /// <summary>Tells whether a cell was edited, or its worksheet cleared or restructured, since the read.</summary>
     /// <param name="worksheet">The worksheet.</param>
     /// <param name="row">The zero-based row.</param>
     /// <param name="column">The zero-based column.</param>
     /// <returns><see langword="true"/> when the cell must be written from the model.</returns>
     internal bool IsCellChanged(Worksheet worksheet, int row, int column)
     {
-        return _cleared.Contains(worksheet) || (_cells.TryGetValue(worksheet, out HashSet<long>? keys) && keys.Contains(Key(row, column)));
+        return _cleared.Contains(worksheet) || _structure.ContainsKey(worksheet)
+            || (_cells.TryGetValue(worksheet, out HashSet<long>? keys) && keys.Contains(Key(row, column)));
+    }
+
+    /// <summary>
+    /// Gets the rows and columns inserted and deleted in a worksheet since the read, oldest first (FR-CHM-278). Every cell of such a worksheet is
+    /// written from the model, and the writer moves the rows, column ranges and range lists of its part through these edits.
+    /// </summary>
+    /// <param name="worksheet">The worksheet.</param>
+    /// <returns>The edits; empty when there were none.</returns>
+    internal IReadOnlyList<WorksheetStructureEdit> GetStructureEdits(Worksheet worksheet)
+    {
+        return _structure.TryGetValue(worksheet, out List<WorksheetStructureEdit>? edits) ? edits : [];
     }
 
     /// <summary>Tells whether a table of a worksheet was resized or added.</summary>
@@ -144,6 +157,19 @@ internal sealed class WorkbookChangeTracker : IWorkbookChangeListener
     public void OnDefinedNameChanged(DefinedName name, bool added)
     {
         _namesChanged = true;
+    }
+
+    /// <inheritdoc />
+    public void OnWorksheetStructureChanged(Worksheet worksheet, WorksheetStructureEdit edit)
+    {
+        ArgumentNullException.ThrowIfNull(worksheet);
+        if (!_structure.TryGetValue(worksheet, out List<WorksheetStructureEdit>? edits))
+        {
+            edits = [];
+            _structure.Add(worksheet, edits);
+        }
+
+        edits.Add(edit);
     }
 
     private static long Key(int row, int column)

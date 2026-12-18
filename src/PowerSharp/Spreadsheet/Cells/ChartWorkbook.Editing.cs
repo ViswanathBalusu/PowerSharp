@@ -245,7 +245,10 @@ public sealed partial class ChartWorkbook
         }
     }
 
-    /// <summary>Renames a worksheet under the rules of <see cref="AddWorksheet(string)"/> and tells the listeners; reference rewriting is theirs (T16.20.07).</summary>
+    /// <summary>
+    /// Renames a worksheet under the rules of <see cref="AddWorksheet(string)"/>, tells the listeners, and then rewrites the references that name it in
+    /// formulas, defined names and the reference holders (FR-CHM-277).
+    /// </summary>
     /// <param name="worksheet">The worksheet.</param>
     /// <param name="name">The new name.</param>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
@@ -259,11 +262,15 @@ public sealed partial class ChartWorkbook
             return;
         }
 
+        // Every formula is rewritten, so the worksheets still in the package are read first, before anything changes.
+        EnsureAllLoaded();
         worksheet.SetNameCore(name);
         for (int i = 0; i < _listeners.Count; i++)
         {
             _listeners[i].OnWorksheetRenamed(worksheet, oldName);
         }
+
+        RewriteReferencesForRename(worksheet, oldName);
     }
 
     [DoesNotReturn]
