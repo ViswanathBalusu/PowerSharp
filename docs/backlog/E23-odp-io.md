@@ -509,7 +509,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.08.02 — Lists and list styles
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T23.08.01
 - Spec: FR-ODP-192, FR-ODP-198, FR-ODP-199
@@ -519,7 +519,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.08.03 — Paragraph properties
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T23.08.01
 - Spec: FR-ODP-195
@@ -529,7 +529,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.08.04 — Text properties
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T23.08.01
 - Spec: FR-ODP-196, FR-ODP-197
@@ -539,7 +539,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.08.05 — Hyperlinks and fields
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T23.08.01, T23.03.05
 - Spec: FR-ODP-194, FR-ODP-200, FR-ODP-201, FR-ODP-202, FR-ODP-206

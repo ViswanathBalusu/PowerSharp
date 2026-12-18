@@ -140,7 +140,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.02.02 — Dash model and preset table
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T10.02.01
 - Spec: FR-FMT-093, FR-FMT-094
@@ -180,7 +180,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.02.06 — Line defaults and visibility
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T10.02.01
 - Spec: FR-FMT-098, FR-FMT-099, SR-FMT-112
@@ -222,7 +222,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.03.02 — Effect list reader and writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T10.03.01, T10.01.05
 - Spec: SR-FMT-060, SR-FMT-061, SR-FMT-062, SR-FMT-063, SR-FMT-064, SR-FMT-065, SR-FMT-066, SR-FMT-067, SR-FMT-068, SR-FMT-069, SR-FMT-113
@@ -252,7 +252,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.03.05 — Blip effect reader and writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T10.03.04, T10.01.05
 - Spec: SR-FMT-080, SR-FMT-081, SR-FMT-082, SR-FMT-083, SR-FMT-084, SR-FMT-085, SR-FMT-086, SR-FMT-087, SR-FMT-088, SR-FMT-089, SR-FMT-032
@@ -272,7 +272,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.03.07 — Preset shadow expansion table
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T10.03.01
 - Spec: FR-FMT-123
@@ -314,7 +314,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.04.02 — Shape 3D records
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T10.04.01
 - Spec: FR-FMT-184
@@ -334,7 +334,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.04.04 — Camera preset definitions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T10.04.01
 - Spec: FR-FMT-185

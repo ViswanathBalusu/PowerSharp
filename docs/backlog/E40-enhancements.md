@@ -1293,7 +1293,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.19.02 — Inline codes for runs, fields and breaks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T40.19.01
 - Spec: FR-ENH-140

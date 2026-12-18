@@ -315,7 +315,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.04.01 — Custom geometry records and validation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T09.03.02
 - Spec: FR-SHP-160, FR-SHP-162
@@ -387,7 +387,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.05.01 — prstGeom reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T09.03.01, T09.02.03
 - Spec: SR-SHP-050, SR-SHP-051
@@ -501,7 +501,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.07.01 — Per-tree ID allocation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T01.04.02, T09.01.02
 - Spec: FR-SHP-274, FR-SHP-275

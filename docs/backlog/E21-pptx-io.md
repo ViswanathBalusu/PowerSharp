@@ -436,7 +436,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.05.03 — Macro policy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.05.02
 - Spec: FR-PPTX-161, FR-PPTX-162
@@ -768,7 +768,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.11.02 — Unreadable part repairs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T21.11.01
 - Spec: FR-PPTX-240
@@ -778,7 +778,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.11.03 — Structure repairs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.11.01
 - Spec: FR-PPTX-139, FR-PPTX-140
@@ -1161,7 +1161,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.18.02 — Nightly fuzz job and corpus minimization
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.18.01
 - Spec: TR-PPTX-012

@@ -292,7 +292,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.04.02 — Legacy modifyVerifier verification
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T32.04.01
 - Spec: FR-SEC-092
@@ -302,7 +302,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.04.03 — Setting and removing write protection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T32.04.01, T32.03.06
 - Spec: FR-SEC-093, FR-SEC-094
@@ -674,7 +674,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.10.03 — Legacy MSIP properties
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T32.10.02
 - Spec: FR-SEC-182, SR-SEC-013
@@ -694,7 +694,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.10.05 — Labels in Inspect
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T32.10.02, T32.03.04
 - Spec: FR-SEC-188

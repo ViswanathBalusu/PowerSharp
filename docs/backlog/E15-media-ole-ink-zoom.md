@@ -716,7 +716,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.12.01 — Ink model
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T09.01.08
 - Spec: FR-MED-180, FR-MED-184, IR-MED-002

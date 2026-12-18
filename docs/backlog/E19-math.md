@@ -119,7 +119,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.02.02 — Structures: accent to group character
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T19.02.01
 - Spec: SR-MTH-020..028
@@ -129,7 +129,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.02.03 — Structures: limits to scripts, with repairs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T19.02.01
 - Spec: SR-MTH-029..036, SR-MTH-038
@@ -139,7 +139,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.02.04 — Runs and control properties
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T19.02.01
 - Spec: SR-MTH-050..055, FR-MTH-052, FR-MTH-053
