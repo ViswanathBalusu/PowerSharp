@@ -3,6 +3,8 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.Spreadsheet.Formulas;
 
 namespace PowerSharp.Spreadsheet;
 
@@ -130,6 +132,55 @@ public sealed partial class Cell
     }
 
     /// <summary>
+    /// Sets the formula of the cell in A1 notation (FR-CHM-300, spec 16 section 6.11). The text is parsed by the grammar of section 6.11.2 and stored
+    /// exactly as given, without one leading <c>=</c>; the cell becomes a plain formula (no shared group, array or <c>ca</c> flag) and keeps its
+    /// value as the cached value until a recalculation replaces it. Nothing changes, and nobody is told, when the cell already holds that plain
+    /// formula.
+    /// </summary>
+    /// <param name="formula">The formula, for example <c>SUM(B2:B5)</c> or <c>=Sheet2!A1*2</c>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="formula"/> is <see langword="null"/>.</exception>
+    /// <exception cref="FormulaSyntaxException">
+    /// The text is empty or not valid, is longer than <see cref="ChartWorkbookOptions.MaxFormulaLength"/>, nests deeper than
+    /// <see cref="ChartWorkbookOptions.MaxEvaluationDepth"/> or nests calls deeper than 64 levels, or calls a function with more than 255 arguments;
+    /// <see cref="FormulaSyntaxException.Position"/> is the offset of the first offending character in the text without the <c>=</c>, and the cell
+    /// is unchanged.
+    /// </exception>
+    public void SetFormula(string formula)
+    {
+        ArgumentNullException.ThrowIfNull(formula);
+        string text = formula.Length > 0 && formula[0] == '=' ? formula[1..] : formula;
+        _ = FormulaParser.Parse(text, FormulaParseContext.CellFormula, Worksheet.Workbook.Options, budget: null, CellText());
+
+        CellStore store = Worksheet.Store;
+        CellRecord record = store.TryGet(Row, Column, out CellRecord stored) ? stored : default;
+        if (string.Equals(record.Formula, text, StringComparison.Ordinal) && record.FormulaDetails is null)
+        {
+            return;
+        }
+
+        record.Formula = text;
+        record.FormulaDetails = null;
+        store.Put(Row, Column, in record);
+        Worksheet.Workbook.NotifyCellChanged(Worksheet, Row, Column, WorkbookCellChange.Formula);
+    }
+
+    /// <summary>
+    /// Parses the stored formula of the cell when evaluation or reference rewriting needs its tree (FR-CHM-273). A formula that does not parse,
+    /// as a loaded one may not, is reported with PS1620 naming the cell and is to be treated as unsupported: the cell keeps its text and its
+    /// cached value. A member of a shared group, which stores no text of its own, and a cell without a formula give <see langword="false"/> without
+    /// a report.
+    /// </summary>
+    /// <param name="budget">The budget of the operation, whose reporter receives PS1620, or <see langword="null"/>.</param>
+    /// <param name="expression">The root of the tree when the formula parses.</param>
+    /// <returns><see langword="true"/> when the cell holds formula text that parses.</returns>
+    internal bool TryParseFormula(ResourceBudget? budget, [NotNullWhen(true)] out FormulaExpression? expression)
+    {
+        expression = null;
+        return Formula is { } text
+            && FormulaParser.TryParseStored(text, CellText(), Worksheet.Workbook.Options, budget, out expression);
+    }
+
+    /// <summary>
     /// Sets the number format of the cell and stores the code as it is given (FR-CHM-276). The built-in ID of the cell becomes the ID that the code
     /// has for the format culture of the workbook, or <see langword="null"/> when the code is custom.
     /// </summary>
@@ -248,11 +299,16 @@ public sealed partial class Cell
         return null;
     }
 
+    // The cell as A1 text with its worksheet, such as Sheet1!B2, for exceptions and diagnostics.
+    private string CellText()
+    {
+        return CellReferenceFormatter.Format(new CellReference(Row, Column, RowAbsolute: false, ColumnAbsolute: false, Worksheet.Name));
+    }
+
     [DoesNotReturn]
     private void ThrowUnsupported(Type? valueType, string reason)
     {
-        string cell = CellReferenceFormatter.Format(new CellReference(Row, Column, RowAbsolute: false, ColumnAbsolute: false, Worksheet.Name));
-        var exception = new UnsupportedCellValueException(valueType, reason, cell);
+        var exception = new UnsupportedCellValueException(valueType, reason, CellText());
         var diagnostic = new Diagnostic
         {
             Code = exception.Code,

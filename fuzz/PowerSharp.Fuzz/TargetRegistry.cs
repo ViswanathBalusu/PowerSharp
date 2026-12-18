@@ -40,6 +40,7 @@ public sealed class TargetRegistry
             .Register(new BindingTemplateTarget())
             .Register(new NumberFormatTarget())
             .Register(new GuideFormulaTarget())
+            .Register(new SpreadsheetFormulaTarget())
 
             // PowerSharp.Packaging
             .Register(new SafeXmlTarget())
