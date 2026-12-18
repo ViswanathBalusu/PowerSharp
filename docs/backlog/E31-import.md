@@ -138,7 +138,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.02.04 — Object parser and streams
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T31.02.03
 - Spec: FR-IMP-025, FR-IMP-030

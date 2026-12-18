@@ -152,12 +152,38 @@
           "System.Security.Cryptography.Xml": "[11.0.1, )"
         }
       },
+      "powersharp.export.svg": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Imaging": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.export.web": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Export.Svg": "[0.1.0-dev, )",
+          "PowerSharp.Export.Xps": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.export.xps": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Imaging": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.fuzz": {
         "type": "Project",
         "dependencies": {
           "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Export.Web": "[0.1.0-dev, )",
           "PowerSharp.Graphics": "[0.1.0-dev, )",
           "PowerSharp.Import.Markdown": "[0.1.0-dev, )",
+          "PowerSharp.Import.Pdf": "[0.1.0-dev, )",
           "PowerSharp.Packaging": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )",
           "PowerSharp.Text": "[0.1.0-dev, )"
@@ -185,6 +211,15 @@
           "PowerSharp": "[0.1.0-dev, )"
         }
       },
+      "powersharp.import.pdf": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Graphics": "[0.1.0-dev, )",
+          "PowerSharp.Imaging": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.packaging": {
         "type": "Project",
         "dependencies": {
@@ -193,6 +228,15 @@
       },
       "powersharp.primitives": {
         "type": "Project"
+      },
+      "powersharp.rendering": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Graphics": "[0.1.0-dev, )",
+          "PowerSharp.Imaging": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
+        }
       },
       "powersharp.testutilities": {
         "type": "Project",

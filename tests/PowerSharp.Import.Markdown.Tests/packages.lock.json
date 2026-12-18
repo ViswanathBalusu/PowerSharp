@@ -152,12 +152,38 @@
           "System.Security.Cryptography.Xml": "[11.0.1, )"
         }
       },
+      "powersharp.export.svg": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Imaging": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.export.web": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Export.Svg": "[0.1.0-dev, )",
+          "PowerSharp.Export.Xps": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.export.xps": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Imaging": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.fuzz": {
         "type": "Project",
         "dependencies": {
           "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Export.Web": "[0.1.0-dev, )",
           "PowerSharp.Graphics": "[0.1.0-dev, )",
           "PowerSharp.Import.Markdown": "[0.1.0-dev, )",
+          "PowerSharp.Import.Pdf": "[0.1.0-dev, )",
           "PowerSharp.Packaging": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )",
           "PowerSharp.Text": "[0.1.0-dev, )"
@@ -170,10 +196,28 @@
           "System.IO.Hashing": "[11.0.1, )"
         }
       },
+      "powersharp.imaging": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Graphics": "[0.1.0-dev, )",
+          "PowerSharp.Primitives": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )",
+          "System.Numerics.Tensors": "[11.0.1, )"
+        }
+      },
       "powersharp.import.markdown": {
         "type": "Project",
         "dependencies": {
           "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.import.pdf": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Graphics": "[0.1.0-dev, )",
+          "PowerSharp.Imaging": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
         }
       },
       "powersharp.packaging": {
@@ -184,6 +228,15 @@
       },
       "powersharp.primitives": {
         "type": "Project"
+      },
+      "powersharp.rendering": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Graphics": "[0.1.0-dev, )",
+          "PowerSharp.Imaging": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
+        }
       },
       "powersharp.testutilities": {
         "type": "Project",
@@ -214,6 +267,12 @@
         "requested": "[11.0.1, )",
         "resolved": "11.0.1",
         "contentHash": "ES2UAKbqf2VlwjGDGDj3kosrDEJ9BtEQ45MBmNKZ72wXgGsyyuv+FDORkunOYfWgf14PVbSFzLwaOeBgyXZwTg=="
+      },
+      "System.Numerics.Tensors": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "uPSmX+cg54OfWRVcMgadiGC7UaZ4GE06YraiR0AFKbwafCq95qCJq+apW7BU2cgN3CDp4jJhKNCStTukRSeX9Q=="
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "CentralTransitive",

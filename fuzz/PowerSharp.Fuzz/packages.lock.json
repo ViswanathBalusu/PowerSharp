@@ -61,6 +61,15 @@
           "PowerSharp": "[0.1.0-dev, )"
         }
       },
+      "powersharp.import.pdf": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Graphics": "[0.1.0-dev, )",
+          "PowerSharp.Imaging": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.packaging": {
         "type": "Project",
         "dependencies": {
