@@ -6258,3 +6258,4 @@ PowerSharp.Formats.Pptx.StageTiming
 PowerSharp.Formats.Pptx.StageTiming.Elapsed.get -> System.TimeSpan
 PowerSharp.Formats.Pptx.StageTiming.Stage.get -> string!
 static PowerSharp.Formats.Pptx.LoadReport.Empty.get -> PowerSharp.Formats.Pptx.LoadReport!
+PowerSharp.Presentation.SourceConformance.get -> PowerSharp.Formats.Pptx.OoxmlConformance?

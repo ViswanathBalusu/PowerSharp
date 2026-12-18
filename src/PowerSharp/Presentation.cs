@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Formats.Pptx;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Vba;
@@ -70,6 +71,15 @@ public sealed partial class Presentation
     /// change it.
     /// </summary>
     public DocumentFormat? SourceFormat { get; internal set; }
+
+    /// <summary>
+    /// Gets the conformance class the presentation was read in (FR-PPTX-181): <see cref="OoxmlConformance.Strict"/> or
+    /// <see cref="OoxmlConformance.Transitional"/>, decided by the namespace and the <c>conformance</c> attribute of the root of the main part, or
+    /// <see langword="null"/> for a presentation made by <c>Create</c> and for one loaded from a format that has no class (PPT, ODP). It is the class
+    /// that a save writes when <c>PptxSaveOptions.Conformance</c> is <see cref="OoxmlConformance.AsLoaded"/>; a file of the ECMA-376 1st edition
+    /// cannot be told from Transitional and reads as Transitional.
+    /// </summary>
+    public OoxmlConformance? SourceConformance { get; internal set; }
 
     /// <summary>Gets the slides in show order. Never <see langword="null"/>; empty in a presentation without slides.</summary>
     public SlideCollection Slides => _slides;
