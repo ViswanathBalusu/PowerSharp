@@ -417,7 +417,7 @@
 
 #### T34.07.03 — Master, layout, notes and comment text
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T34.07.01, S07.04
 - Spec: FR-LOW-124, FR-LOW-125

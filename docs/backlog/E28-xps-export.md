@@ -44,7 +44,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.01.02 — Relationships and content types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T28.01.01
 - Spec: FR-XPS-011, FR-XPS-013, FR-XPS-016, SR-XPS-001, SR-XPS-002

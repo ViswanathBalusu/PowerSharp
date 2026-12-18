@@ -364,7 +364,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.05.03 — Algorithms and SHA-1 policy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T32.05.02
 - Spec: FR-SEC-113, FR-SEC-114, SR-SEC-011
@@ -374,7 +374,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.05.04 — Office object, signing time and XAdES
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T32.05.02
 - Spec: FR-SEC-116, FR-SEC-117, FR-SEC-118
@@ -404,7 +404,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.05.07 — Signature-wrapping defences
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T32.05.02
 - Spec: FR-SEC-234, TR-SEC-005

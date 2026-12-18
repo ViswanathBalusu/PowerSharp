@@ -1537,7 +1537,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.20.02 — Parser and syntax tree
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T16.20.01
 - Spec: FR-CHM-300, FR-CHM-303

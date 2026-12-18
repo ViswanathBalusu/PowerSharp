@@ -45,7 +45,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.01.02 — Root element and sizing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T29.01.01
 - Spec: FR-SVG-010..012
@@ -55,7 +55,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.01.03 — Definitions registry and page buffering
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T29.01.01
 - Spec: FR-SVG-013, FR-SVG-014, FR-SVG-032

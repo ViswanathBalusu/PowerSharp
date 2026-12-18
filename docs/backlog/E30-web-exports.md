@@ -45,7 +45,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.01.02 — Context-aware escaper
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T30.01.01
 - Spec: FR-WEB-004, FR-WEB-009
@@ -65,7 +65,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.01.04 — Resource registry and naming
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T30.01.01, T27.02.03
 - Spec: FR-WEB-003, FR-WEB-013..015
@@ -799,7 +799,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.18.01 — Options, entry points and document skeleton
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T30.01.01
 - Spec: FR-WEB-230, FR-WEB-232, FR-WEB-253, SR-WEB-020
