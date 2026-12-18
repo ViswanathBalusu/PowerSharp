@@ -332,7 +332,7 @@ public sealed class HyperlinkQuery : IEnumerable<HyperlinkUse>
 
     private static string? FormatShape(Shape shape)
     {
-        if (shape.Tree?.Parent is not SlideBase page || FormatScope(page) is not { } scope || shape.Id == 0)
+        if (shape.Tree?.Parent is not SlideBase page || FormatScope(page) is not { } scope || !shape.HasId)
         {
             return null;
         }

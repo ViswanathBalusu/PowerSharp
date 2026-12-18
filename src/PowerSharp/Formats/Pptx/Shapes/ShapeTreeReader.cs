@@ -261,6 +261,12 @@ internal sealed class ShapeTreeReadResult
 /// <see cref="AlternateContentShapeReader.Apply"/> (T09.02.06), which the page mapper calls after <see cref="AlternateContentPreserver.Complete"/>.
 /// </para>
 /// <para>
+/// <b>Shape IDs.</b> While the tree is read, shapes keep the ID they were read with and the allocator of the tree is not touched (<see cref="ShapeTree.IsIdAssignmentDeferred"/>).
+/// When the last child is read, <see cref="DuplicateIdRepair"/> settles the IDs of the whole tree at once: the first shape with an ID keeps it, the ID 0 included, a later
+/// duplicate gets the next ID above the largest of the tree and the aliases of its alternate-content blocks, and each repair is reported with PS0902 (FR-SHP-270, FR-SHP-271,
+/// FR-SHP-275).
+/// </para>
+/// <para>
 /// <b>Anchors.</b> A shape is attached to its parent as soon as it is read, without moving the payloads already kept on the parent (the shapes in front of a payload
 /// are the known children that its anchor counts). Only shapes are known children of a tree or a group; the header children are not. A reader of a shape's child
 /// counts as known the children that a registered reader read. A reader serves one part, on one thread, and may read the trees of several slides in turn.
@@ -346,7 +352,7 @@ internal sealed class ShapeTreeReader
     /// <exception cref="ArgumentNullException"><paramref name="tree"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The reader is not on the start tag of <c>p:spTree</c>.</exception>
     /// <exception cref="InvalidOperationException"><paramref name="tree"/> holds shapes.</exception>
-    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">Groups nest deeper than <c>MaxGroupDepth</c> or the tree holds more than <c>MaxShapesPerSlide</c> shapes.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">Groups nest deeper than <c>MaxGroupDepth</c> or the tree holds more than <c>MaxShapesPerSlide</c> shapes, or every shape ID of the tree is used.</exception>
     public ShapeTreeReadResult Read(ShapeTree tree)
     {
         ArgumentNullException.ThrowIfNull(tree);
@@ -366,12 +372,23 @@ internal sealed class ShapeTreeReader
         _extensions.Clear();
         _declaredBackgroundFill.Clear();
         var tracker = new ShapeChildTracker();
-        using (_services.Enter(tree, tracker))
+        tree.IsIdAssignmentDeferred = true;
+        try
         {
-            _ = _recorder.RecordUnknownAttributes(s_noKnownAttributes);
-            var walk = new ContainerWalk(this, tree.Shapes, tree, ShapeElementKind.SpTree, tracker, tree);
-            _ = s_noRows.ReadChildren(_context, _reader, PartKind.Unknown, tree, walk.OnChild);
+            using (_services.Enter(tree, tracker))
+            {
+                _ = _recorder.RecordUnknownAttributes(s_noKnownAttributes);
+                var walk = new ContainerWalk(this, tree.Shapes, tree, ShapeElementKind.SpTree, tracker, tree);
+                _ = s_noRows.ReadChildren(_context, _reader, PartKind.Unknown, tree, walk.OnChild);
+            }
         }
+        finally
+        {
+            tree.IsIdAssignmentDeferred = false;
+        }
+
+        // The IDs of the whole tree are known now: duplicates are renumbered above the largest of them (spec 09 section 6.14, T09.07.02).
+        _ = DuplicateIdRepair.Run(tree, _reader);
 
         return new ShapeTreeReadResult(
             _shapeCount,

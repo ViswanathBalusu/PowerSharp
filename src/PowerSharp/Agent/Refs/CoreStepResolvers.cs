@@ -72,7 +72,7 @@ internal static class CoreStepResolvers
         {
             // The shape belongs to the tree of the page (the caller walks up from the shape) and its ID finds it: the tree that
             // issued the ID is the page's, or, for an ID that was read from a file, a lookup confirms it.
-            if (parent is SlideBase page && node is Shape shape && shape.Id != 0
+            if (parent is SlideBase page && node is Shape shape && shape.HasId
                 && (ReferenceEquals(shape.IdTree, page.Shapes) || ReferenceEquals(page.Shapes.FindById(shape.Id), shape)))
             {
                 refStep = RefStep.Shape(shape.Id);

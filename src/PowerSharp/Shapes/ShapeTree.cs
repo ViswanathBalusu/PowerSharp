@@ -212,6 +212,11 @@ public sealed class ShapeTree : ModelNode
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">Every shape ID of the tree is used.</exception>
     internal void AssignIds(Shape subtreeRoot)
     {
+        if (IsIdAssignmentDeferred)
+        {
+            return;
+        }
+
         AssignId(subtreeRoot);
         if (subtreeRoot is GroupShape group)
         {
@@ -246,6 +251,50 @@ public sealed class ShapeTree : ModelNode
         }
     }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether the shapes that join the tree keep the ID they were read with and are not entered in the ID
+    /// allocator. A reader of a file sets it while it builds the tree and clears it before it settles the IDs of the whole tree at once
+    /// (<see cref="TryAdoptReadId"/>, <see cref="ReserveAliasId"/>, <see cref="AssignNewId"/>), because an ID that the tree gave to a duplicate on
+    /// arrival could be one that a shape later in the file declares (spec 09 section 6.14, T09.07.02).
+    /// </summary>
+    internal bool IsIdAssignmentDeferred { get; set; }
+
+    /// <summary>
+    /// Enters the ID that a shape was read with in the allocator of the tree and records that the tree issued it, when the shape has an ID
+    /// and the tree has not used it yet. The ID keeps its value, 0 and the values above 2,147,483,647 included (FR-SHP-275, IR-ARC-011).
+    /// </summary>
+    /// <param name="shape">The shape; its ID was assigned outside any tree.</param>
+    /// <returns><see langword="true"/> when the tree now owns the ID; <see langword="false"/> when the shape has no ID, or the tree used it already (a duplicate).</returns>
+    internal bool TryAdoptReadId(Shape shape)
+    {
+        if (!shape.HasId || !_ids.TryReserve(shape.Id))
+        {
+            return false;
+        }
+
+        shape.IdTree = this;
+        return true;
+    }
+
+    /// <summary>
+    /// Marks an ID that a branch of an <c>mc:AlternateContent</c> block uses as taken, so that new IDs are allocated above it (spec 09 section
+    /// 6.14 step 2). An ID that is taken already stays as it is.
+    /// </summary>
+    /// <param name="id">The ID that the branch declares.</param>
+    internal void ReserveAliasId(uint id)
+    {
+        _ = _ids.TryReserve(id);
+    }
+
+    /// <summary>Gives a shape a new ID from the allocator of the tree and records that the tree issued it.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">Every shape ID of the tree is used.</exception>
+    internal void AssignNewId(Shape shape)
+    {
+        shape.Id = _ids.Allocate();
+        shape.IdTree = this;
+    }
+
     private void AssignId(Shape shape)
     {
         if (ReferenceEquals(shape.IdTree, this))
@@ -253,8 +302,9 @@ public sealed class ShapeTree : ModelNode
             return;
         }
 
-        uint id = shape.IdTree is null && shape.Id != 0 && _ids.TryReserve(shape.Id) ? shape.Id : _ids.Allocate();
-        shape.Id = id;
-        shape.IdTree = this;
+        if (shape.IdTree is not null || !TryAdoptReadId(shape))
+        {
+            AssignNewId(shape);
+        }
     }
 }

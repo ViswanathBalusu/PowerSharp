@@ -511,7 +511,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.07.02 — Duplicate detection and renumbering
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T09.07.01, T09.02.06, T05.01.01
 - Spec: FR-SHP-270, FR-SHP-271

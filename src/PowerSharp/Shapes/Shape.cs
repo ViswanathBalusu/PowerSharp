@@ -32,6 +32,7 @@ namespace PowerSharp.Shapes;
 public abstract partial class Shape : ModelNode
 {
     private uint _id;
+    private bool _zeroIdFromFile;
     private AlternateContentInfo? _alternateContent;
     private ShapeTree? _idTree;
 
@@ -42,13 +43,13 @@ public abstract partial class Shape : ModelNode
 
     /// <summary>
     /// Gets the ID of the shape (<c>cNvPr@id</c>, ECMA-376 Part 1 §19.3.1.12): unique among all shapes of its tree,
-    /// nested groups included, and never reused within the life of the presentation. It is 0 while no ID was assigned.
-    /// A removed shape keeps its ID.
+    /// nested groups included, and never reused within the life of the presentation. It is 0 while no ID was assigned,
+    /// and for the one shape of a tree whose file declared the ID 0 (FR-SHP-275). A removed shape keeps its ID.
     /// </summary>
     /// <remarks>
-    /// IDs read from a file keep their value; new shapes, and shapes moved into another tree, receive one from the shape
-    /// ID allocator of their tree (spec 09 section 3.7, IR-ARC-011). The model and the readers assign it; the public API
-    /// does not.
+    /// IDs read from a file keep their value, unless the tree used them already (spec 09 section 6.14); new shapes, and shapes
+    /// moved into another tree, receive one from the shape ID allocator of their tree (spec 09 section 3.7, IR-ARC-011). The
+    /// model and the readers assign it; the public API does not.
     /// </remarks>
     public uint Id
     {
@@ -64,6 +65,24 @@ public abstract partial class Shape : ModelNode
             _id = value;
             OnChanged(ChangeKind.Property);
         }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the shape has an ID: it is not 0, or the file it was read from declared the ID 0. A new shape has none
+    /// until a tree assigns one, because 0 is never allocated (FR-SHP-275).
+    /// </summary>
+    internal bool HasId => _id != 0 || _zeroIdFromFile;
+
+    /// <summary>
+    /// Sets the ID read from <c>cNvPr@id</c> of a file, 0 included, and records that the shape has an ID, so that a tree keeps it when it is not
+    /// used there already (FR-SHP-275, spec 09 section 6.14). Only the readers of files call it; it is not journaled, because a reader builds the
+    /// shape before any transaction can see it.
+    /// </summary>
+    /// <param name="id">The ID as the file declares it, any <c>ST_DrawingElementId</c> value.</param>
+    internal void SetIdFromFile(uint id)
+    {
+        _zeroIdFromFile = id == 0;
+        Id = id;
     }
 
     /// <summary>Gets the kind of the shape, decided by its element and content (spec 09 section 3.3, FR-SHP-010).</summary>

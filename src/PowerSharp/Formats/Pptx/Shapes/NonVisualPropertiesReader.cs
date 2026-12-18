@@ -7,6 +7,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Xml;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Pictures;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Formats.Pptx.Shapes;
@@ -101,6 +102,9 @@ internal enum NonVisualAttributes
 
     /// <summary><c>p:nvPr@userDrawn</c>.</summary>
     UserDrawn = 8,
+
+    /// <summary><c>p:cNvPicPr@preferRelativeResize</c> (SR-IMG-003).</summary>
+    PreferRelativeResize = 16,
 }
 
 /// <summary>
@@ -183,10 +187,14 @@ internal sealed class NonVisualPropertiesReader
     private static readonly Func<string, string, bool> s_isKnownApplicationAttribute =
         static (namespaceUri, name) => namespaceUri.Length == 0 && name is "isPhoto" or "userDrawn";
 
+    private static readonly Func<string, string, bool> s_isKnownPictureAttribute =
+        static (namespaceUri, name) => namespaceUri.Length == 0 && name is "preferRelativeResize";
+
     private static readonly Func<string, string, bool> s_noKnownAttributes = static (_, _) => false;
 
     private readonly IHyperlinkReadHost? _hyperlinks;
     private readonly Dictionary<Shape, NonVisualPreservation> _preservation = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Shape, string> _legacyMedia = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Initializes the reader of the non-visual properties of the shapes of one part.</summary>
     /// <param name="hyperlinks">
@@ -250,6 +258,25 @@ internal sealed class NonVisualPropertiesReader
         {
             _preservation[to] = kept;
         }
+
+        if (_legacyMedia.Remove(from, out string? media))
+        {
+            _legacyMedia[to] = media;
+        }
+    }
+
+    /// <summary>
+    /// Gets the local name of the first legacy media element that <c>p:nvPr</c> of a shape held (<c>a:audioCd</c>, <c>a:wavAudioFile</c>, <c>a:audioFile</c>, <c>a:videoFile</c> or <c>a:quickTimeFile</c>), whether an
+    /// owner registered a media reader for it or it was kept verbatim. The picture reader uses it to tell a media frame from a picture (FR-IMG-023).
+    /// </summary>
+    /// <param name="shape">The shape.</param>
+    /// <param name="localName">The local name of the element, or <see langword="null"/> when <c>p:nvPr</c> had none.</param>
+    /// <returns><see langword="true"/> when the shape had a legacy media element.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="shape"/> is <see langword="null"/>.</exception>
+    public bool TryGetLegacyMediaElement(Shape shape, [NotNullWhen(true)] out string? localName)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        return _legacyMedia.TryGetValue(shape, out localName);
     }
 
     /// <summary>Reads the non-visual container of a shape element.</summary>
@@ -282,6 +309,11 @@ internal sealed class NonVisualPropertiesReader
         if (!read.Preservation.IsEmpty)
         {
             _preservation[shape] = read.Preservation;
+        }
+
+        if (read.LegacyMediaElement is { } legacyMedia)
+        {
+            _legacyMedia[shape] = legacyMedia;
         }
 
         return true;
@@ -464,6 +496,9 @@ internal sealed class NonVisualPropertiesReader
 
         public NonVisualPreservation Preservation { get; } = new();
 
+        /// <summary>Gets the local name of the first legacy media element of <c>p:nvPr</c>, or <see langword="null"/>.</summary>
+        public string? LegacyMediaElement { get; private set; }
+
         private PreservedXmlRecorder Recorder => _services.Recorder;
 
         public void Read()
@@ -584,7 +619,7 @@ internal sealed class NonVisualPropertiesReader
         {
             if (_values.TryReadInteger("id", 0, uint.MaxValue, out long id, required: true))
             {
-                _shape.Id = (uint)id;
+                _shape.SetIdFromFile((uint)id);
             }
 
             if (_values.TryReadString("name", out string? name, required: true))
@@ -625,6 +660,16 @@ internal sealed class NonVisualPropertiesReader
                 {
                     autoShape.IsTextBox = isTextBox;
                     Preservation.DeclaredAttributes |= NonVisualAttributes.TextBox;
+                }
+            }
+            else if (_kind == ShapeElementKind.Pic)
+            {
+                // SR-IMG-003: preferRelativeResize of p:cNvPicPr is the picture's PreferRelativeResize; an explicit true (the default) is remembered for the writer.
+                isKnown = s_isKnownPictureAttribute;
+                if (_shape is PictureFrame picture && _values.TryReadBoolean("preferRelativeResize", out bool preferRelativeResize))
+                {
+                    picture.PreferRelativeResize = preferRelativeResize;
+                    Preservation.DeclaredAttributes |= NonVisualAttributes.PreferRelativeResize;
                 }
             }
 
@@ -778,11 +823,14 @@ internal sealed class NonVisualPropertiesReader
                                     _shape);
                             }
                         }
-                        else if (!mediaSeen && string.Equals(child.Namespace, A, StringComparison.Ordinal) && IsMediaElement(child.LocalName)
-                            && _owner.MediaReader is { } media)
+                        else if (!mediaSeen && string.Equals(child.Namespace, A, StringComparison.Ordinal) && IsMediaElement(child.LocalName))
                         {
                             mediaSeen = true;
-                            known = media(_services, childReader, _shape);
+                            LegacyMediaElement = child.LocalName;
+                            if (_owner.MediaReader is { } media)
+                            {
+                                known = media(_services, childReader, _shape);
+                            }
                         }
 
                         if (!known)
