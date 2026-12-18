@@ -172,7 +172,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.03.02 — Font collection and embedded fonts
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T22.03.01
 - Spec: FR-PPT-042, FR-PPT-043, FR-PPT-113
