@@ -281,7 +281,8 @@ internal sealed class OutlineStyleWriter
         _scope = scope;
     }
 
-    private enum Slot
+    /// <summary>The properties that a level of a text style declares, in the order they are written: the paragraph properties, then the text properties.</summary>
+    internal enum Slot
     {
         MarginLeft,
         MarginRight,
@@ -323,6 +324,20 @@ internal sealed class OutlineStyleWriter
 
     /// <summary>Gets the typefaces that the written styles name with <c>style:font-name</c> and its variants, in ordinal order, without repeats.</summary>
     public IReadOnlyCollection<string> Typefaces => _typefaces;
+
+    /// <summary>Gets what a slot is written as: its property element, namespace, local name, and the value that takes a value of the chain back.</summary>
+    /// <param name="slot">The slot.</param>
+    /// <returns>The description.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="slot"/> is not a property slot.</exception>
+    internal static SlotInfo SlotOf(Slot slot)
+    {
+        if ((uint)slot >= (uint)Slot.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(slot));
+        }
+
+        return s_slots[(int)slot];
+    }
 
     /// <summary>Gets the suffix that the name of a style of a role ends with, after the hyphen: <c>title</c>, <c>outline3</c>, <c>backgroundobjects</c>.</summary>
     /// <param name="role">The role.</param>
@@ -540,10 +555,16 @@ internal sealed class OutlineStyleWriter
         RunProperties? fallbackRun = fallback?.DefaultRunProperties;
         DeclareParagraph(values, own, fallback, PickValue(ownRun, fallbackRun, r => r.Size));
         DeclareText(values, ownRun, fallbackRun);
+        CollectTypefaces(values);
         return values;
     }
 
-    private void DeclareParagraph(string?[] values, ParagraphProperties? own, ParagraphProperties? fallback, Length? fontSize)
+    /// <summary>Declares the paragraph properties of a level, by slot: the value of <paramref name="own"/> wins over that of <paramref name="fallback"/>, property by property.</summary>
+    /// <param name="values">The values by <see cref="Slot"/>; the slots that a level declares are set, the others are left as they are.</param>
+    /// <param name="own">The level, or <see langword="null"/>.</param>
+    /// <param name="fallback">The level that it falls back to, or <see langword="null"/>.</param>
+    /// <param name="fontSize">The size of the text that a percentage of the text size is taken of, or <see langword="null"/> when the size is not known (PS2325 when a percentage needs it).</param>
+    internal void DeclareParagraph(string?[] values, ParagraphProperties? own, ParagraphProperties? fallback, Length? fontSize)
     {
         if (PickValue(own, fallback, p => p.MarginLeft) is { } marginLeft)
         {
@@ -646,11 +667,18 @@ internal sealed class OutlineStyleWriter
         }
     }
 
-    private void DeclareText(string?[] values, RunProperties? own, RunProperties? fallback)
+    /// <summary>
+    /// Declares the text properties of run properties, by slot: the value of <paramref name="own"/> wins over that of <paramref name="fallback"/>,
+    /// property by property. The typefaces are not collected: <see cref="CollectTypefaces"/> collects those that are used.
+    /// </summary>
+    /// <param name="values">The values by <see cref="Slot"/>; the slots that the run properties declare are set, the others are left as they are.</param>
+    /// <param name="own">The run properties, or <see langword="null"/>.</param>
+    /// <param name="fallback">The run properties that it falls back to, or <see langword="null"/>.</param>
+    internal void DeclareText(string?[] values, RunProperties? own, RunProperties? fallback)
     {
-        values[(int)Slot.FontName] = ResolveTypeface(PickReference(own, fallback, r => r.Latin));
-        values[(int)Slot.FontNameAsian] = ResolveTypeface(PickReference(own, fallback, r => r.EastAsian));
-        values[(int)Slot.FontNameComplex] = ResolveTypeface(PickReference(own, fallback, r => r.ComplexScript));
+        values[(int)Slot.FontName] = _theme.ResolveTypeface(PickReference(own, fallback, r => r.Latin));
+        values[(int)Slot.FontNameAsian] = _theme.ResolveTypeface(PickReference(own, fallback, r => r.EastAsian));
+        values[(int)Slot.FontNameComplex] = _theme.ResolveTypeface(PickReference(own, fallback, r => r.ComplexScript));
         if (PickValue(own, fallback, r => r.Size) is { } size)
         {
             values[(int)Slot.FontSize] = FormatPoints(size);
@@ -886,32 +914,68 @@ internal sealed class OutlineStyleWriter
         return name;
     }
 
+    /// <summary>Collects the typefaces that were declared in the font slots of a set of values, so that they get a font face declaration (FR-ODP-390).</summary>
+    /// <param name="values">The values by <see cref="Slot"/>.</param>
+    internal void CollectTypefaces(string?[] values)
+    {
+        foreach (Slot slot in new[] { Slot.FontName, Slot.FontNameAsian, Slot.FontNameComplex })
+        {
+            if (values[(int)slot] is { } name)
+            {
+                _ = _typefaces.Add(name);
+            }
+        }
+    }
+
     // The bullet group of a level. The groups of the model inherit independently, so each is picked on its own.
     private OutlineListLevel? BuildListLevel(int level, ParagraphProperties? own, ParagraphProperties? fallback)
     {
-        Bullet? bullet = PickReference(own, fallback, p => p.Bullet);
+        var layers = new List<ParagraphProperties>(2);
+        if (own is not null)
+        {
+            layers.Add(own);
+        }
+
+        if (fallback is not null)
+        {
+            layers.Add(fallback);
+        }
+
+        return DescribeListLevel(level, layers);
+    }
+
+    /// <summary>
+    /// Describes the list level of a paragraph: the bullet group that the first of the layers declares for each of the independent groups (kind,
+    /// color, size, typeface), and the margin and the indent that the layers give the level.
+    /// </summary>
+    /// <param name="level">The level, from 1 to 9.</param>
+    /// <param name="layers">The paragraph properties that the level is taken from, strongest first.</param>
+    /// <returns>The level, or <see langword="null"/> when no layer declares the kind of bullet.</returns>
+    internal OutlineListLevel? DescribeListLevel(int level, IReadOnlyList<ParagraphProperties> layers)
+    {
+        Bullet? bullet = PickFirst(layers, p => p.Bullet);
         if (bullet is null)
         {
             return null;
         }
 
-        string marginLeft = OdfLength.Format(PickValue(own, fallback, p => p.MarginLeft) ?? Length.Zero);
-        string indent = OdfLength.Format(PickValue(own, fallback, p => p.Indent) ?? Length.Zero);
+        string marginLeft = OdfLength.Format(PickFirstValue(layers, p => p.MarginLeft) ?? Length.Zero);
+        string indent = OdfLength.Format(PickFirstValue(layers, p => p.Indent) ?? Length.Zero);
         if (bullet is Bullet.None)
         {
             return new OutlineListLevel(level, OutlineListKind.None, null, null, null, null, 1, null, marginLeft, indent, null, null, null);
         }
 
         string? color = null;
-        if (PickReference(own, fallback, p => p.BulletColor) is BulletColor.Explicit explicitColor)
+        if (PickFirst(layers, p => p.BulletColor) is BulletColor.Explicit explicitColor)
         {
             color = OdfColor.Format(_theme.ResolveColor(explicitColor.Color));
         }
 
-        string? font = PickReference(own, fallback, p => p.BulletFont) is BulletTypeface.Explicit explicitFont ? ResolveTypeface(explicitFont.Font) : null;
+        string? font = PickFirst(layers, p => p.BulletFont) is BulletTypeface.Explicit explicitFont ? ResolveTypeface(explicitFont.Font) : null;
         string? relativeSize = null;
         string? fontSize = null;
-        switch (PickReference(own, fallback, p => p.BulletSize))
+        switch (PickFirst(layers, p => p.BulletSize))
         {
             case BulletSize.Percent percent:
                 relativeSize = OdfPercent.Format(percent.Value);
@@ -971,6 +1035,36 @@ internal sealed class OutlineStyleWriter
         }
 
         return text + "pt";
+    }
+
+    private static T? PickFirst<TSource, T>(IReadOnlyList<TSource> layers, Func<TSource, T?> get)
+        where TSource : class
+        where T : class
+    {
+        foreach (TSource layer in layers)
+        {
+            if (get(layer) is { } value)
+            {
+                return value;
+            }
+        }
+
+        return null;
+    }
+
+    private static T? PickFirstValue<TSource, T>(IReadOnlyList<TSource> layers, Func<TSource, T?> get)
+        where TSource : class
+        where T : struct
+    {
+        foreach (TSource layer in layers)
+        {
+            if (get(layer) is { } value)
+            {
+                return value;
+            }
+        }
+
+        return null;
     }
 
     private static T? PickValue<TSource, T>(TSource? own, TSource? fallback, Func<TSource, T?> get)
@@ -1141,7 +1235,12 @@ internal sealed class OutlineStyleWriter
         writer.WriteAttributeString(OdfNamespaces.PrefixOf(ns)!, localName, OdfNamespaces.UriOf(ns)!, value);
     }
 
-    private readonly record struct SlotInfo(OdfPropertyGroup Group, OdfNamespace Namespace, string LocalName, string? Reset);
+    /// <summary>How a slot is written.</summary>
+    /// <param name="Group">The property element that holds it.</param>
+    /// <param name="Namespace">The namespace of the attribute.</param>
+    /// <param name="LocalName">The local name of the attribute.</param>
+    /// <param name="Reset">The value that the schema of the model gives a property nothing declares, or <see langword="null"/> when there is none.</param>
+    internal readonly record struct SlotInfo(OdfPropertyGroup Group, OdfNamespace Namespace, string LocalName, string? Reset);
 
     // The automatic numbering schemes that have a form in ODF number styles (spec 23 section 5.8, reversed): the Latin digits, letters and Roman numerals
     // with their three punctuation forms. Every other scheme is approximated by arabic numerals with a period.

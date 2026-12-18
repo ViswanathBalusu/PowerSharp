@@ -1057,7 +1057,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.17.02 — Text writer
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T23.16.05
 - Spec: FR-ODP-380, FR-ODP-381, FR-ODP-443
