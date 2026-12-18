@@ -18,7 +18,7 @@ namespace PowerSharp.Import.Pdf.Syntax;
 /// </para>
 /// <para><see cref="Text"/> is for messages and diagnostics only: it reads the bytes as UTF-8 when they are valid UTF-8 and as Latin-1 otherwise.</para>
 /// </remarks>
-internal sealed class PdfName : IEquatable<PdfName>
+internal sealed class PdfName : PdfObject, IEquatable<PdfName>
 {
     private readonly byte[] _bytes;
     private string? _text;
@@ -29,6 +29,9 @@ internal sealed class PdfName : IEquatable<PdfName>
     {
         _bytes = bytes;
     }
+
+    /// <inheritdoc />
+    public override PdfObjectKind Kind => PdfObjectKind.Name;
 
     /// <summary>Gets the decoded bytes of the name, without the solidus.</summary>
     public ReadOnlySpan<byte> Bytes => _bytes;

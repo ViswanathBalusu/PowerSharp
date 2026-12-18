@@ -128,12 +128,12 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.02.03 — Object model types
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T31.02.02
 - Spec: FR-IMP-025
 - Files: src/PowerSharp.Import.Pdf/Syntax/PdfObjects.cs, src/PowerSharp.Import.Pdf/Syntax/PdfDictionary.cs
-- Done when: Immutable internal types for the nine value kinds exist; dictionaries resolve duplicate keys to the last occurrence; typed accessors return null for wrong kinds.
+- Done when: Immutable internal types for the ten value kinds of FR-IMP-025 exist; dictionaries resolve duplicate keys to the last occurrence; typed accessors return null for wrong kinds.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Syntax/PdfObjectsTests.cs asserts immutability, duplicate keys and typed accessors.
 
 #### T31.02.04 — Object parser and streams
