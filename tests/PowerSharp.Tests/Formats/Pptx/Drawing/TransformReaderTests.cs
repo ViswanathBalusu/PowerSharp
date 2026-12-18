@@ -38,6 +38,7 @@ public sealed class TransformReaderTests
     private const string AStrict = "http://purl.oclc.org/ooxml/drawingml/main";
 
     private static readonly int[] s_severalIndexes = [0, 1, 1, 2];
+    private static readonly int[] s_threeAtIndexOne = [1, 1, 1];
     private static readonly string[] s_severalNames = ["alpha", "lumMod", "lumMod", "hue"];
 
     // ---- helpers ----------------------------------------------------------------------------------------------------------------------
@@ -448,18 +449,25 @@ public sealed class TransformReaderTests
             new[] { new ColorTransform(ColorTransformKind.Tint, 1_000), new ColorTransform(ColorTransformKind.Shade, 2_000) },
             spec.Transforms.ToArray());
 
+        // The three elements are kept as opaque children (T04.07.03) in front of the transform that follows them, whose index they do not change.
+        CollectionAssert.AreEqual(s_threeAtIndexOne, spec.OpaqueChildren.Select(c => c.Index).ToArray());
+        CollectionAssert.AreEqual(
+            new[] { XName.Get("lumMod", "urn:example"), XName.Get("LumMod", A), XName.Get("extLst", A) },
+            spec.OpaqueChildren.Select(c => XElement.Parse(c.Xml).Name).ToArray());
+
         // The only diagnostic is the one of the markup-compatibility layer for the foreign namespace; the reader adds none.
         _ = h.Sink.Only("PS0653");
         Assert.AreEqual(1, h.Sink.Diagnostics.Count);
     }
 
     [TestMethod]
-    public void TransformWithoutAValue_IgnoresAValAttribute()
+    public void TransformWithoutAValue_IgnoresAValAttributeAsAValueAndKeepsItAsAnOpaqueAttribute()
     {
-        // a:comp has no val; an attribute on it does not make it a different transform (the attribute itself is kept by T04.07.03).
+        // a:comp has no val; an attribute on it does not make it a different transform, and SR-CORE-021 has the attribute kept (T04.07.03).
         ColorSpec spec = Read("<a:comp val=\"123\"/>");
         ColorTransform transform = spec.Transforms.Single();
         Assert.AreEqual(ColorTransformKind.Complement, transform.Kind);
         Assert.AreEqual(0, transform.Value);
+        Assert.AreEqual(new OpaqueAttribute(0, null, "val", "123"), spec.OpaqueAttributes.Single());
     }
 }

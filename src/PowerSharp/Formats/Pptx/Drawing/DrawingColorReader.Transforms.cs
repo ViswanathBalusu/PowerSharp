@@ -31,8 +31,9 @@ namespace PowerSharp.Formats.Pptx.Drawing;
 /// resolver, because it is not in <see cref="ColorSpec.Transforms"/>.
 /// </para>
 /// <para>
-/// <b>Left to the next task.</b> Element children that are not transforms and attributes that the reader does not know (including any attribute of
-/// <c>a:comp</c>, <c>a:inv</c>, <c>a:gray</c>, <c>a:gamma</c> and <c>a:invGamma</c>) are skipped here; T04.07.03 captures them.
+/// <b>Unknown content.</b> An element child that is not a transform is kept as an opaque child at the index of the transforms before it, and an attribute that
+/// the reader does not read, including any attribute of <c>a:comp</c>, <c>a:inv</c>, <c>a:gray</c>, <c>a:gamma</c> and <c>a:invGamma</c>, is kept as an opaque attribute of the
+/// element it is on (SR-CORE-010, SR-CORE-021); see <c>DrawingColorReader.Opaque.cs</c>.
 /// </para>
 /// </remarks>
 internal static partial class DrawingColorReader
@@ -41,7 +42,7 @@ internal static partial class DrawingColorReader
     static partial void ReadTransforms(PptxPartReader reader, PptxValueReader values, ref ColorSpec spec)
     {
         _ = reader.MoveToElement();
-        if (reader.NodeType != XmlNodeType.Element || reader.IsEmptyElement)
+        if (reader.NodeType != XmlNodeType.Element)
         {
             return;
         }
@@ -49,36 +50,43 @@ internal static partial class DrawingColorReader
         int depth = reader.Depth;
         List<ColorTransform>? transforms = null;
         List<OpaqueChild>? opaqueChildren = null;
+        List<OpaqueAttribute>? opaqueAttributes = null;
 
-        // Every branch of the loop leaves the reader on the node after the child it handled.
-        _ = reader.Read();
-        while (!reader.EOF && !(reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth))
+        // The attributes of the color element that are not read are kept first: an empty element has them too (SR-CORE-010).
+        CaptureUnknownAttributes(reader, ReadAttributesOfColor(reader.LocalName), OpaqueAttribute.OnColorElement, ref opaqueAttributes);
+
+        if (!reader.IsEmptyElement)
         {
-            if (reader.NodeType != XmlNodeType.Element)
+            // Every branch of the loop leaves the reader on the node after the child it handled.
+            _ = reader.Read();
+            while (!reader.EOF && !(reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth))
             {
-                _ = reader.Read();
-                continue;
-            }
+                if (reader.NodeType != XmlNodeType.Element)
+                {
+                    _ = reader.Read();
+                    continue;
+                }
 
-            if (!IsTransformElement(reader, out ColorTransformKind kind))
-            {
-                reader.Skip();
-                continue;
-            }
-
-            if (TryReadTransform(values, kind, out ColorTransform transform))
-            {
-                (transforms ??= []).Add(transform);
-                reader.Skip();
-            }
-            else
-            {
-                // The index is the number of transforms before the element, which is where a writer puts it back (SR-CORE-009).
+                // The index of a child that is kept is the number of transforms before it, which is where a writer puts it back (SR-CORE-009, SR-CORE-010).
                 int index = transforms?.Count ?? 0;
-                (opaqueChildren ??= []).Add(new OpaqueChild(index, reader.ReadOuterXml()));
+                if (!IsTransformElement(reader, out ColorTransformKind kind))
+                {
+                    CaptureOpaqueChild(reader, index, ref opaqueChildren);
+                }
+                else if (TryReadTransform(values, kind, out ColorTransform transform))
+                {
+                    CaptureUnknownAttributes(reader, ReadAttributesOfTransform(transform), index, ref opaqueAttributes);
+                    (transforms ??= []).Add(transform);
+                    reader.Skip();
+                }
+                else
+                {
+                    CaptureOpaqueChild(reader, index, ref opaqueChildren);
+                }
             }
         }
 
+        // The transforms come first: the children and the attributes are checked against their count.
         if (transforms is not null)
         {
             spec = spec.WithTransforms(transforms);
@@ -87,6 +95,11 @@ internal static partial class DrawingColorReader
         if (opaqueChildren is not null)
         {
             spec = spec.WithOpaqueChildren(opaqueChildren);
+        }
+
+        if (opaqueAttributes is not null)
+        {
+            spec = spec.WithOpaqueAttributes(opaqueAttributes);
         }
     }
 

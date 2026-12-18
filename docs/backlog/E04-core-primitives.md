@@ -534,7 +534,7 @@
 
 #### T04.07.03 — Opaque children and attributes
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T04.07.02
 - Spec: SR-CORE-010, FR-CORE-136
