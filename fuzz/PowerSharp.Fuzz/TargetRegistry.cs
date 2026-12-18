@@ -48,6 +48,14 @@ public sealed class TargetRegistry
             .Register(DetectorTarget.Mixtures())
             .Register(DetectorTarget.Archives())
             .Register(DetectorTarget.CompoundFiles())
+            .Register(new ZipPrescanTarget())
+            .Register(new ZipEntriesTarget())
+            .Register(new ZipRecoveryTarget())
+            .Register(new OpcPartNameTarget())
+            .Register(new OpcContentTypesTarget())
+            .Register(new OpcRelationshipsTarget())
+            .Register(new OpcCorePropertiesTarget())
+            .Register(new MceTarget())
 
             // PowerSharp.Text
             .Register(new WoffTarget())
@@ -59,6 +67,7 @@ public sealed class TargetRegistry
             .Register(new SfntTarget())
             .Register(new CffTarget())
             .Register(new CffCharstringsTarget())
+            .Register(new EmbeddedProgramTarget())
             .Register(new ShapingTarget())
             .Register(new ShapingLayoutTarget())
 

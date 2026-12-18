@@ -1928,7 +1928,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.28.03 — Fuzzing embedded programs
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: S
 - Depends on: T12.28.01, T12.28.02, T12.21.03
 - Spec: FR-LYT-435, TR-LYT-002
