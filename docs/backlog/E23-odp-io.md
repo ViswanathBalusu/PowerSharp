@@ -539,7 +539,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.08.05 — Hyperlinks and fields
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T23.08.01, T23.03.05
 - Spec: FR-ODP-194, FR-ODP-200, FR-ODP-201, FR-ODP-202, FR-ODP-206
