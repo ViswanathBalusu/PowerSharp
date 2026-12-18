@@ -365,13 +365,13 @@ public sealed class StrokeRasterizerTests
     }
 
     [TestMethod]
-    public void ATransparentPaintAndAHairlineDrawNothingYet()
+    public void ATransparentPaintDrawsNothing()
     {
         using var harness = new Harness();
         Path path = Line(new Vector2(20f, 50f), new Vector2(80f, 50f));
 
         new CommandExecutor().RenderToSurface(Page(path, new StrokeStyle(10f), color: new ColorF(1f, 0f, 0f, 0f)), harness.Context);
-        new CommandExecutor().RenderToSurface(Page(path, new StrokeStyle(0f)), harness.Context);
+        new CommandExecutor().RenderToSurface(Page(path, new StrokeStyle(0f), color: new ColorF(1f, 0f, 0f, 0f)), harness.Context);
 
         Assert.AreEqual(0.0, harness.TotalCoverage());
     }

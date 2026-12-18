@@ -17,29 +17,44 @@ namespace PowerSharp.Rendering.Raster.Strokes;
 /// <summary>
 /// Draws a <c>StrokePath</c> command: turns the stroke into an outline with the shared S03.03 stroker in user space
 /// and fills the outline, mapped to device space, with the non-zero rule through the fill pipeline of S25.01 (spec 25 section 4.6,
-/// FR-RAS-110, RR-RAS-005, T25.02.01).
+/// FR-RAS-110 to FR-RAS-114, RR-RAS-005, RR-RAS-006, T25.02.01 to T25.02.04).
 /// </summary>
 /// <remarks>
 /// <para>
 /// <b>Outline.</b> <see cref="Stroker.Stroke(Path, StrokeStyle, Matrix3x2, float, IBufferWriter{Vector2}, IBufferWriter{FlatSubpath})"/> offsets
 /// the flattened centreline by half the width on both sides in the user space of the path, with the joins, caps and the miter-to-bevel
-/// fallback of the style (FR-RAS-114), and splits a dashed style into dashes along the centreline from the dash offset first, capping
-/// the dashes when <see cref="StrokeStyle.CapsOnDashes"/> is set (FR-RAS-113); this is <see cref="Dasher"/> and the dash stroking of the
-/// stroker in one call, which keeps the corners of the path as joins. The tolerance is <see cref="StrokeTolerance"/>, 0.1 ÷ s_max, so
-/// that the outline is as accurate in device pixels under any scale. The outline points are then mapped by the current transform
-/// exactly like the points of a filled path (<see cref="PowerSharp.Rendering.Raster.Geometry.DeviceFlattener"/>), so that a
-/// non-uniform transform gives the elliptical pen of PDF and SVG.
+/// fallback of the style: a miter join whose 1 ÷ sin(θ ÷ 2) exceeds the miter limit is a bevel (FR-RAS-114). The tolerance is
+/// <see cref="StrokeTolerance"/>, 0.1 ÷ s_max, so that the outline is as accurate in device pixels under any scale. The outline points
+/// are then mapped by the current transform exactly like the points of a filled path
+/// (<see cref="PowerSharp.Rendering.Raster.Geometry.DeviceFlattener"/>), so that a non-uniform transform gives the elliptical pen of PDF and SVG.
+/// </para>
+/// <para>
+/// <b>Dashes.</b> A dashed style is split into dashes by the <see cref="Dasher"/> inside the same call, along the centreline flattened
+/// at the stroke tolerance, in user space so that dash lengths are in points (FR-RAS-113, T25.02.04). Every subpath restarts the pattern
+/// at the dash offset taken modulo the pattern length, negative offsets counted back from the end of the pattern. Every dash end is
+/// capped with the style's cap when <see cref="StrokeStyle.CapsOnDashes"/> is set, and otherwise only the ends that the dasher marks
+/// as original subpath ends; a dash that crosses a corner keeps the corner as a join.
+/// </para>
+/// <para>
+/// <b>Hairlines.</b> A stroke of width 0 is drawn by the <see cref="HairlineRasterizer"/>: a band one device pixel wide built in device
+/// space, with flat caps and miter joins, dashed in user space first (FR-RAS-111, RR-RAS-006, T25.02.02).
+/// </para>
+/// <para>
+/// <b>Thin strokes.</b> A stroke whose device width, width × √|det M|, is above 0 and below one pixel is outlined one device pixel wide
+/// with the caps, joins and dashes of its style, and the alpha of its paint is multiplied by its device width as an 8-bit factor
+/// (<see cref="ThinStrokePolicy"/>, FR-RAS-112, T25.02.03).
 /// </para>
 /// <para>
 /// <b>Fill.</b> The outline is made of closed polygons that all wind the same way, so the non-zero rule fills their union however the
 /// path overlaps itself. The paint, the clip, the antialias flag and the compositing are those of a fill (<see cref="FillRenderer"/>).
-/// A transform with s_max = 0 or without a finite inverse draws nothing, silently, like a path without area. Hairlines (width 0) and
-/// strokes thinner than one device pixel are drawn by the tasks T25.02.02 and T25.02.03; until then a hairline draws nothing. The paint
-/// source comes from the <see cref="ShaderFactory"/> with the current transform, so a paint kind without a shader yet draws nothing.
+/// The paint source comes from the <see cref="ShaderFactory"/> with the current transform, so a paint kind without a shader yet draws
+/// nothing; the thin-stroke factor is multiplied into it, then the opacity of a flattened layer. A transform with s_max = 0 or without
+/// a finite inverse draws nothing, silently, like a path without area, and so does a hairline under such a transform.
 /// </para>
 /// <para>
-/// <b>Allocation.</b> The outline buffers are rented from the memory budget and kept from stroke to stroke, so a page allocates no
-/// managed memory per stroke once they have grown to the largest outline (NFR-RAS-003). A renderer belongs to one render on one thread.
+/// <b>Allocation.</b> The outline buffers are rented from the memory budget and kept from stroke to stroke, and the one-pixel style of
+/// the last thin stroke is kept for the next, so a page allocates no managed memory per stroke once the buffers have grown to the
+/// largest outline (NFR-RAS-003). A renderer belongs to one render on one thread.
 /// </para>
 /// </remarks>
 internal sealed class StrokeRasterizer : IDisposable
@@ -50,6 +65,11 @@ internal sealed class StrokeRasterizer : IDisposable
 
     private readonly OutlineBuffer<Vector2> _points;
     private readonly OutlineBuffer<FlatSubpath> _contours;
+    private readonly HairlineRasterizer _hairlines;
+
+    // The style of the last thin stroke and its one-pixel copy.
+    private StrokeStyle? _thinSource;
+    private StrokeStyle? _thinStyle;
 
     /// <summary>Initializes a rasterizer whose outline buffers are rented from a budget.</summary>
     /// <param name="budget">The resource budget of the render.</param>
@@ -59,11 +79,12 @@ internal sealed class StrokeRasterizer : IDisposable
         ArgumentNullException.ThrowIfNull(budget);
         _points = new OutlineBuffer<Vector2>(budget, InitialPoints);
         _contours = new OutlineBuffer<FlatSubpath>(budget, InitialContours);
+        _hairlines = new HairlineRasterizer(budget);
     }
 
     /// <summary>
     /// Strokes the path of a command into <see cref="RasterState.Target"/> of the context. Does nothing for a paint that the <see cref="ShaderFactory"/>
-    /// has no source for, for a hairline, for a transform that cannot place a stroke and for a command that the guards refuse.
+    /// has no source for, for a transform that cannot place a stroke and for a command that the guards refuse.
     /// </summary>
     /// <param name="context">The context of the render, with the current state.</param>
     /// <param name="command">The command.</param>
@@ -77,8 +98,7 @@ internal sealed class StrokeRasterizer : IDisposable
         if (page is null
             || !page.Resources.Paints.TryGet(command.Paint, out Paint? paint)
             || !page.Resources.Paths.TryGet(command.Path, out Path? path)
-            || !page.Resources.Strokes.TryGet(command.Stroke, out StrokeStyle? style)
-            || style.IsHairline)
+            || !page.Resources.Strokes.TryGet(command.Stroke, out StrokeStyle? style))
         {
             return;
         }
@@ -94,6 +114,18 @@ internal sealed class StrokeRasterizer : IDisposable
             return;
         }
 
+        StrokeStyle outlineStyle = style;
+        if (!style.IsHairline && ThinStrokePolicy.IsThin(style.Width, transform, out float thinWidth, out byte alphaFactor))
+        {
+            if (alphaFactor == 0)
+            {
+                return;
+            }
+
+            source = ThinStrokePolicy.Scale(in source, alphaFactor);
+            outlineStyle = ThinStyle(style, thinWidth);
+        }
+
         source = context.Layers.ApplyDirectOpacity(in source);
         if (source.IsTransparent
             || !HandlerGuards.TryGetStrokeBox(context, command, out HandlerGuards.PixelBox box))
@@ -103,13 +135,23 @@ internal sealed class StrokeRasterizer : IDisposable
 
         _points.Clear();
         _contours.Clear();
+        Matrix3x2 outlineTransform = transform;
         try
         {
-            Stroker.Stroke(path, style, Matrix3x2.Identity, tolerance, _points, _contours);
+            if (style.IsHairline)
+            {
+                // The hairline outline is built in device space.
+                _hairlines.Outline(path, style, in transform, tolerance, _points, _contours);
+                outlineTransform = Matrix3x2.Identity;
+            }
+            else
+            {
+                Stroker.Stroke(path, outlineStyle, Matrix3x2.Identity, tolerance, _points, _contours);
+            }
         }
         catch (ArgumentException)
         {
-            // The hairline and the transform were checked above, so the one reason left is an outline beyond the range of a float.
+            // The transform was checked above, so the one reason left is an outline beyond the range of a float.
             HandlerGuards.ReportNonFinite(context, Opcode.StrokePath, "outline");
             return;
         }
@@ -119,96 +161,31 @@ internal sealed class StrokeRasterizer : IDisposable
             return;
         }
 
-        context.Fills.FillOutline(context, Opcode.StrokePath, _points.WrittenSpan, _contours.WrittenSpan, in transform, box, FillRule.NonZero, in source);
+        context.Fills.FillOutline(context, Opcode.StrokePath, _points.WrittenSpan, _contours.WrittenSpan, in outlineTransform, box, FillRule.NonZero, in source);
     }
 
     /// <summary>Returns the buffers to the budget.</summary>
     public void Dispose()
     {
+        _hairlines.Dispose();
         _contours.Dispose();
         _points.Dispose();
     }
 
-    // A buffer that the stroker writes its outline to, rented from the memory budget so that an outline that does not fit fails with
-    // PS0511 before the memory is taken, and kept from stroke to stroke.
-    private sealed class OutlineBuffer<T> : IBufferWriter<T>, IDisposable
+    // The style of a thin stroke with the width of one device pixel and everything else of its own style; kept for the next thin stroke
+    // with the same style and width.
+    private StrokeStyle ThinStyle(StrokeStyle style, float width)
     {
-        private readonly ResourceBudget _budget;
-        private readonly int _initialCapacity;
-        private RentedBuffer<T>? _buffer;
-        private int _count;
-
-        internal OutlineBuffer(ResourceBudget budget, int initialCapacity)
+        StrokeStyle? cached = _thinStyle;
+        if (cached is null
+            || !ReferenceEquals(_thinSource, style)
+            || BitConverter.SingleToInt32Bits(cached.Width) != BitConverter.SingleToInt32Bits(width))
         {
-            _budget = budget;
-            _initialCapacity = initialCapacity;
+            cached = new StrokeStyle(width, style.Cap, style.Join, style.MiterLimit, style.DashArray, style.DashOffset, style.CapsOnDashes);
+            _thinSource = style;
+            _thinStyle = cached;
         }
 
-        internal int Count => _count;
-
-        internal ReadOnlySpan<T> WrittenSpan => _buffer is null ? default : _buffer.Array.AsSpan(0, _count);
-
-        internal void Clear()
-        {
-            _count = 0;
-        }
-
-        public void Advance(int count)
-        {
-            if (count < 0 || _buffer is null || count > _buffer.Length - _count)
-            {
-                throw new ArgumentOutOfRangeException(nameof(count), count, "The count is negative or beyond the space that was handed out.");
-            }
-
-            _count += count;
-        }
-
-        public Memory<T> GetMemory(int sizeHint = 0)
-        {
-            RentedBuffer<T> buffer = Ensure(sizeHint);
-            return buffer.Array.AsMemory(_count, buffer.Length - _count);
-        }
-
-        public Span<T> GetSpan(int sizeHint = 0)
-        {
-            RentedBuffer<T> buffer = Ensure(sizeHint);
-            return buffer.Array.AsSpan(_count, buffer.Length - _count);
-        }
-
-        public void Dispose()
-        {
-            _buffer?.Dispose();
-            _buffer = null;
-            _count = 0;
-        }
-
-        private RentedBuffer<T> Ensure(int sizeHint)
-        {
-            ArgumentOutOfRangeException.ThrowIfNegative(sizeHint);
-            int needed = Math.Max(sizeHint, 1);
-            int capacity = _buffer?.Length ?? 0;
-            if (_buffer is not null && capacity - _count >= needed)
-            {
-                return _buffer;
-            }
-
-            long wanted = Math.Max(Math.Max(2L * capacity, (long)_count + needed), _initialCapacity);
-            if (wanted > Array.MaxLength)
-            {
-                // No array can hold the outline, so the budget cannot either, whatever it is configured to.
-                long configured = Math.Min(_budget.Limits.MemoryBudgetBytes, Array.MaxLength);
-                _budget.Diagnostics.ThrowLimitExceeded(LimitIds.MemoryBudgetBytes, configured, wanted);
-            }
-
-            RentedBuffer<T> bigger = _budget.Buffers.Rent<T>((int)wanted);
-            if (_buffer is not null)
-            {
-                Array.Copy(_buffer.Array, bigger.Array, _count);
-                _buffer.Dispose();
-            }
-
-            _buffer = bigger;
-            return bigger;
-        }
+        return cached;
     }
 }

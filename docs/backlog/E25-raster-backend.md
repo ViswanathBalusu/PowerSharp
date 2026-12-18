@@ -147,7 +147,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.02.02 — Hairline rasterizer
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T25.02.01
 - Spec: FR-RAS-111, RR-RAS-006, FR-RAS-114

@@ -269,10 +269,11 @@ public sealed class NoThrowTests
         executor.RenderToSurface(builder.Build(), harness.Context);
 
         // The line is x 10..30 at y = 20. The pad is half the width times 1.5 (the larger of the miter limit, here 1, and 1.5), plus one pixel for the edge:
-        // 4 / 2 * 1.5 + 1 = 4 for the wide stroke, and 1 for the hairline.
+        // 4 / 2 * 1.5 + 1 = 4 for the wide stroke. A hairline is one device pixel wide with miter joins up to the default limit 10 (T25.02.02):
+        // 1 / 2 * 10 + 1 = 6.
         Assert.HasCount(2, executor.StrokeBoxes);
         Assert.AreEqual(new HandlerGuards.PixelBox(6, 16, 34, 24), executor.StrokeBoxes[0]);
-        Assert.AreEqual(new HandlerGuards.PixelBox(9, 19, 31, 21), executor.StrokeBoxes[1]);
+        Assert.AreEqual(new HandlerGuards.PixelBox(4, 14, 36, 26), executor.StrokeBoxes[1]);
     }
 
     [TestMethod]

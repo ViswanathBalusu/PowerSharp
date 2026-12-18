@@ -11,6 +11,7 @@ using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Diagnostics;
+using PowerSharp.Rendering.Raster.Strokes;
 using PowerSharp.Rendering.Raster.Surfaces;
 
 namespace PowerSharp.Rendering.Raster.Execution;
@@ -138,7 +139,8 @@ internal static class HandlerGuards
     /// <summary>
     /// Tells whether a stroke can change a pixel and gives the whole pixels it can reach: the device bounds of the path, widened by half
     /// the stroke width times the largest of the miter limit and 1.5 (the reach of a join, a square cap or the antialiased edge, plus one
-    /// pixel), intersected with the clip. See <see cref="TryGetFillBox"/> for the diagnostics.
+    /// pixel), intersected with the clip. The width of a hairline is one device pixel, and that of a stroke thinner than one device pixel
+    /// the user-space width of one pixel. See <see cref="TryGetFillBox"/> for the diagnostics.
     /// </summary>
     /// <param name="context">The context of the render.</param>
     /// <param name="command">The command.</param>
@@ -162,10 +164,23 @@ internal static class HandlerGuards
         }
 
         Matrix3x2 transform = context.State.Transform;
-        double scale = LargestStretch(transform);
-        double reach = 0.5 * stroke.Width * Math.Max(stroke.MiterLimit, 1.5f);
-        double pad = Math.Min((reach * scale) + 1.0, MaxPad);
+        double pad = Math.Min(StrokeReach(stroke, transform) + 1.0, MaxPad);
         return TryGetBox(context, Opcode.StrokePath, path.Bounds, transform, double.IsNaN(pad) ? MaxPad : pad, out box);
+    }
+
+    // How far, in device pixels, the outline of a stroke reaches from its centreline: half its width times the larger of the miter limit
+    // and 1.5, scaled by the largest stretch of the transform. A hairline is a band one device pixel wide built in device space
+    // (T25.02.02); a stroke thinner than one device pixel is outlined with the user-space width of one pixel (T25.02.03).
+    private static double StrokeReach(StrokeStyle stroke, Matrix3x2 transform)
+    {
+        double factor = Math.Max(stroke.MiterLimit, 1.5f);
+        if (stroke.IsHairline)
+        {
+            return 0.5 * Hairline.DeviceWidth * factor;
+        }
+
+        float width = ThinStrokePolicy.IsThin(stroke.Width, transform, out float thinWidth, out _) ? thinWidth : stroke.Width;
+        return 0.5 * width * factor * LargestStretch(transform);
     }
 
     /// <summary>
