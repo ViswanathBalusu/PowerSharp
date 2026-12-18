@@ -624,7 +624,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.09.01 — PptxSaveOptions
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T01.08.01
 - Spec: FR-PPTX-220, IR-PPTX-001

@@ -6790,3 +6790,40 @@ PowerSharp.SaveOptions.LinkedResources.get -> PowerSharp.Primitives.Resources.Li
 PowerSharp.SaveOptions.LinkedResources.init -> void
 PowerSharp.Spreadsheet.Cell.FormulaR1C1.get -> string?
 PowerSharp.Spreadsheet.Cell.SetFormulaR1C1(string! formula) -> void
+PowerSharp.Formats.Pptx.MacroPolicy
+PowerSharp.Formats.Pptx.MacroPolicy.DropWithWarning = 0 -> PowerSharp.Formats.Pptx.MacroPolicy
+PowerSharp.Formats.Pptx.MacroPolicy.Fail = 1 -> PowerSharp.Formats.Pptx.MacroPolicy
+PowerSharp.Formats.Pptx.PartNamingPolicy
+PowerSharp.Formats.Pptx.PartNamingPolicy.Normalize = 1 -> PowerSharp.Formats.Pptx.PartNamingPolicy
+PowerSharp.Formats.Pptx.PartNamingPolicy.Preserve = 0 -> PowerSharp.Formats.Pptx.PartNamingPolicy
+PowerSharp.Formats.Pptx.PptxSaveOptions
+PowerSharp.Formats.Pptx.PptxSaveOptions.<Clone>$() -> PowerSharp.Formats.Pptx.PptxSaveOptions!
+PowerSharp.Formats.Pptx.PptxSaveOptions.Compression.get -> System.IO.Compression.CompressionLevel
+PowerSharp.Formats.Pptx.PptxSaveOptions.Compression.init -> void
+PowerSharp.Formats.Pptx.PptxSaveOptions.Conformance.get -> PowerSharp.Formats.Pptx.OoxmlConformance
+PowerSharp.Formats.Pptx.PptxSaveOptions.Conformance.init -> void
+PowerSharp.Formats.Pptx.PptxSaveOptions.Equals(PowerSharp.Formats.Pptx.PptxSaveOptions? other) -> bool
+PowerSharp.Formats.Pptx.PptxSaveOptions.ForceRewrite.get -> bool
+PowerSharp.Formats.Pptx.PptxSaveOptions.ForceRewrite.init -> void
+PowerSharp.Formats.Pptx.PptxSaveOptions.Macros.get -> PowerSharp.Formats.Pptx.MacroPolicy
+PowerSharp.Formats.Pptx.PptxSaveOptions.Macros.init -> void
+PowerSharp.Formats.Pptx.PptxSaveOptions.PartNaming.get -> PowerSharp.Formats.Pptx.PartNamingPolicy
+PowerSharp.Formats.Pptx.PptxSaveOptions.PartNaming.init -> void
+PowerSharp.Formats.Pptx.PptxSaveOptions.PptxSaveOptions() -> void
+PowerSharp.Formats.Pptx.PptxSaveOptions.Thumbnail.get -> PowerSharp.Formats.Pptx.ThumbnailPolicy
+PowerSharp.Formats.Pptx.PptxSaveOptions.Thumbnail.init -> void
+PowerSharp.Formats.Pptx.PptxSaveOptions.Validate() -> void
+PowerSharp.Formats.Pptx.PptxSaveOptions.Zip64.get -> PowerSharp.Packaging.Zip.Zip64Mode
+PowerSharp.Formats.Pptx.PptxSaveOptions.Zip64.init -> void
+PowerSharp.Formats.Pptx.PptxSaveOptions.ZipTimestamp.get -> System.DateTime
+PowerSharp.Formats.Pptx.PptxSaveOptions.ZipTimestamp.init -> void
+PowerSharp.Formats.Pptx.ThumbnailPolicy
+PowerSharp.Formats.Pptx.ThumbnailPolicy.Preserve = 0 -> PowerSharp.Formats.Pptx.ThumbnailPolicy
+PowerSharp.Formats.Pptx.ThumbnailPolicy.Regenerate = 2 -> PowerSharp.Formats.Pptx.ThumbnailPolicy
+PowerSharp.Formats.Pptx.ThumbnailPolicy.RegenerateWhenAvailable = 1 -> PowerSharp.Formats.Pptx.ThumbnailPolicy
+PowerSharp.Formats.Pptx.ThumbnailPolicy.Remove = 3 -> PowerSharp.Formats.Pptx.ThumbnailPolicy
+override PowerSharp.Formats.Pptx.PptxSaveOptions.Equals(object? obj) -> bool
+override PowerSharp.Formats.Pptx.PptxSaveOptions.GetHashCode() -> int
+override PowerSharp.Formats.Pptx.PptxSaveOptions.ToString() -> string!
+static PowerSharp.Formats.Pptx.PptxSaveOptions.operator !=(PowerSharp.Formats.Pptx.PptxSaveOptions? left, PowerSharp.Formats.Pptx.PptxSaveOptions? right) -> bool
+static PowerSharp.Formats.Pptx.PptxSaveOptions.operator ==(PowerSharp.Formats.Pptx.PptxSaveOptions? left, PowerSharp.Formats.Pptx.PptxSaveOptions? right) -> bool
