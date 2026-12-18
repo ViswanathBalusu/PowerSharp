@@ -64,7 +64,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.01.04 — Sequence and document parts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T28.01.03
 - Spec: FR-XPS-014, FR-XPS-015
@@ -74,7 +74,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.01.05 — Core properties part
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T28.01.03
 - Spec: FR-XPS-017, SR-XPS-003

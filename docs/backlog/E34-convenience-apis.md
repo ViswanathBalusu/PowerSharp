@@ -447,7 +447,7 @@
 
 #### T34.07.06 — Fast path
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T34.07.05, T21.13.02
 - Spec: FR-LOW-127
@@ -457,7 +457,7 @@
 
 #### T34.07.07 — Prefix-stable prompt text and hashes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T34.07.05
 - Spec: FR-LOW-130, FR-LOW-131

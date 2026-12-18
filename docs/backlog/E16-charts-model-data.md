@@ -1547,7 +1547,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.20.03 — Reference resolution
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T16.20.02
 - Spec: FR-CHM-301
@@ -1567,7 +1567,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.20.05 — Future-function prefixes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T16.20.02
 - Spec: FR-CHM-300

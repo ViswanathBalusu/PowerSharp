@@ -55,7 +55,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.01.03 — URL policy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T30.01.02
 - Spec: FR-WEB-005, FR-WEB-006
@@ -75,7 +75,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.01.05 — Page header, CSP and determinism
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T30.01.02
 - Spec: FR-WEB-002, FR-WEB-007, FR-WEB-008, FR-WEB-010, IR-WEB-005
@@ -809,7 +809,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.18.02 — Paragraphs, breaks and lists
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T30.18.01
 - Spec: FR-WEB-236, FR-WEB-252, SR-WEB-021
