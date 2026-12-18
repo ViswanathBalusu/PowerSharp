@@ -597,4 +597,5 @@ Color parameters use the chapter 04 color literal syntax. Targets default to all
 4. Default theme typefaces. Proposed: "Arial" for major and minor Latin (widely installed, metric-compatible open alternatives exist) and team-chosen script fonts per script. Decides: owner. Tracked as D-027.
 5. Unify `ThemeFont` with chapter 11's `TextFont` (both `CT_TextFont`). Proposed: keep separate types until API review. Decides: API review.
 6. Built-in themes for 1.0. Proposed: "PowerSharp" with a light and a dark variant; more themes are M6 content work. Decides: owner. Tracked as D-028.
+7. Theme model, found by T08.01.01. The chapter gives no default colours or name for a new ColorScheme or Theme, yet INV-THM-2 needs all 12 slots filled; a neutral placeholder palette (dk1 and lt1 as windowText and window system colours, the rest sRGB) and empty names are used until S08.07 supplies BuiltInThemes.Default. The §3.3 sketch lists only CopyFrom on ColorScheme, but the Done-when needs a deep Clone, so a public Clone is added. CopyFrom copies only the name and slots, as FR-THM-023 says, not preserved content.
 
