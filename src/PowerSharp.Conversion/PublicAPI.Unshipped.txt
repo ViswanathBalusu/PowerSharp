@@ -190,3 +190,20 @@ static PowerSharp.Conversion.TextExtractionOptions.operator ==(PowerSharp.Conver
 PowerSharp.Conversion.PresentationText.ToJson() -> string!
 PowerSharp.Conversion.PresentationText.ToMarkdown() -> string!
 PowerSharp.Conversion.PresentationText.ToPlainText() -> string!
+PowerSharp.Conversion.PresentationText.ToPromptText(PowerSharp.Conversion.PromptTextOptions? options = null) -> string!
+PowerSharp.Conversion.PromptTextOptions
+PowerSharp.Conversion.PromptTextOptions.<Clone>$() -> PowerSharp.Conversion.PromptTextOptions!
+PowerSharp.Conversion.PromptTextOptions.Deconstruct(out bool IncludeNotes, out bool IncludeComments, out bool IncludeDeckBlock) -> void
+PowerSharp.Conversion.PromptTextOptions.Equals(PowerSharp.Conversion.PromptTextOptions? other) -> bool
+PowerSharp.Conversion.PromptTextOptions.IncludeComments.get -> bool
+PowerSharp.Conversion.PromptTextOptions.IncludeComments.init -> void
+PowerSharp.Conversion.PromptTextOptions.IncludeDeckBlock.get -> bool
+PowerSharp.Conversion.PromptTextOptions.IncludeDeckBlock.init -> void
+PowerSharp.Conversion.PromptTextOptions.IncludeNotes.get -> bool
+PowerSharp.Conversion.PromptTextOptions.IncludeNotes.init -> void
+PowerSharp.Conversion.PromptTextOptions.PromptTextOptions(bool IncludeNotes = true, bool IncludeComments = true, bool IncludeDeckBlock = true) -> void
+override PowerSharp.Conversion.PromptTextOptions.Equals(object? obj) -> bool
+override PowerSharp.Conversion.PromptTextOptions.GetHashCode() -> int
+override PowerSharp.Conversion.PromptTextOptions.ToString() -> string!
+static PowerSharp.Conversion.PromptTextOptions.operator !=(PowerSharp.Conversion.PromptTextOptions? left, PowerSharp.Conversion.PromptTextOptions? right) -> bool
+static PowerSharp.Conversion.PromptTextOptions.operator ==(PowerSharp.Conversion.PromptTextOptions? left, PowerSharp.Conversion.PromptTextOptions? right) -> bool

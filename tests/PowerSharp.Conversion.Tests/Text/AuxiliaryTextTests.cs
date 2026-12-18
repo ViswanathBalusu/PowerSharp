@@ -425,7 +425,8 @@ public sealed class AuxiliaryTextTests
     // ---- Content hash ----
 
     [TestMethod]
-    public void ContentHash_CoversTheAuxiliaryTexts()
+    [Requirement("FR-LOW-131")]
+    public void ContentHash_CoversTheNotesAndTheComments_ButNotTheMasterOrLayoutText()
     {
         var deck = new Deck();
         _ = deck.Add(deck.Slide, "own", "Body text");
@@ -438,27 +439,36 @@ public sealed class AuxiliaryTextTests
         Comment comment = deck.Slide.Comments.Add(ada, "Check this");
         _ = comment.AddReply(bob, "Done");
 
-        string before = deck.Extract().ContentHash;
+        SlideText before = deck.Extract();
         deck.SetBody("body", Para("Other note"));
-        string after = deck.Extract().ContentHash;
+        SlideText after = deck.Extract();
+        string header = "[slide " + before.Number + " slide:" + before.SlideId + "]\n<document_content>\nBody text\n</document_content>\n[notes]\n<document_content>\n";
+        const string Comments = "\n</document_content>\n[comments]\n<document_content>\nAda: Check this\n  Bob: Done\n</document_content>";
 
-        Assert.AreEqual("fa8c991c6c24ecfb251b6f7615c856bbcd4ff0394bc8339635c5a9c65fdd2e87", before);
-        Assert.AreEqual("22f92c091f4ee2ead233eb317a4e665f7c60c5ca15bc20222f85ad8b3c174e14", after);
+        Assert.AreEqual(Sha256Hex(header + "Speaker note" + Comments), before.ContentHash);
+        Assert.AreEqual(Sha256Hex(header + "Other note" + Comments), after.ContentHash);
+        Assert.AreNotEqual(before.ContentHash, after.ContentHash);
+        Assert.AreEqual("Layout mark", before.LayoutText);
+        Assert.AreEqual("Master mark", before.MasterText);
     }
 
     [TestMethod]
-    public void ContentHash_OfASlideWithOnlyBodyText_IsUnchangedByTheAuxiliaryTexts()
+    [Requirement("FR-LOW-131")]
+    public void ContentHash_OfASlideWithOnlyBodyText_IsTheDigestOfItsHeaderAndText()
     {
         var deck = new Deck();
         _ = deck.Add(deck.Slide, "own", "Body text");
 
         SlideText text = deck.Extract();
 
-        // SHA-256 of "Body text" followed by four U+001F separators, the same digest as before T34.07.03.
         Assert.AreEqual("Body text", text.Text);
-        Assert.AreEqual("26d725a6495ebcf81cf1339bc21bd9d06fc17d19b1a806709110091ae5e26231", text.ContentHash);
+        Assert.AreEqual(Sha256Hex("[slide " + text.Number + " slide:" + text.SlideId + "]\n<document_content>\nBody text\n</document_content>"), text.ContentHash);
     }
 
+    private static string Sha256Hex(string text)
+    {
+        return Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)));
+    }
     // ---- Purity ----
 
     [TestMethod]

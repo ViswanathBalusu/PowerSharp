@@ -447,9 +447,9 @@
 
 #### T34.07.06 — Fast path
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: todo
 - Estimate: S
-- Depends on: T34.07.05, T21.13.02
+- Depends on: T34.07.05, T21.13.05
 - Spec: FR-LOW-127
 - Files: src/PowerSharp.Conversion/Text/FastTextExtractor.cs
 - Done when: PPTX inputs use chapter 21's scanner when options allow, and otherwise fall back with PS3406.
@@ -457,7 +457,7 @@
 
 #### T34.07.07 — Prefix-stable prompt text and hashes
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T34.07.05
 - Spec: FR-LOW-130, FR-LOW-131

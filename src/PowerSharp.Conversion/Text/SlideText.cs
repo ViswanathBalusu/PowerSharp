@@ -1,9 +1,5 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System;
-using System.Security.Cryptography;
-using System.Text;
-
 namespace PowerSharp.Conversion;
 
 /// <summary>
@@ -33,8 +29,11 @@ namespace PowerSharp.Conversion;
 /// <param name="NotesText">The body text of the notes slide.</param>
 /// <param name="CommentsText">The comments, one line per comment as <c>Author: text</c>, replies indented by two spaces.</param>
 /// <param name="ContentHash">
-/// A SHA-256 digest, as 64 lowercase hexadecimal digits, that changes whenever any text of the slide changes. Today it is the digest of
-/// the UTF-8 bytes of the five texts joined by U+001F; T34.07.07 redefines it as the digest of the slide's prompt block.
+/// The SHA-256 digest, as 64 lowercase hexadecimal digits, of the UTF-8 bytes of the slide's block of
+/// <see cref="PresentationText.ToPromptText(PromptTextOptions?)"/> (spec 34 section 6.8, FR-LOW-131): the header with the slide's number
+/// and ref, its text, its notes text and its comments text, written with all options at their defaults. It changes when any of these
+/// changes, including the number, and it does not change with the master text, the layout text or the hidden flag, which the block does
+/// not contain. Callers compare it to find the slides that changed and to reuse per-slide results.
 /// </param>
 public sealed record SlideText(
     int Index,
@@ -48,11 +47,9 @@ public sealed record SlideText(
     string CommentsText,
     string ContentHash)
 {
-    /// <summary>Computes the <see cref="ContentHash"/> of the five texts of a slide.</summary>
-    internal static string ComputeContentHash(string text, string masterText, string layoutText, string notesText, string commentsText)
+    /// <summary>Computes the <see cref="ContentHash"/> of a slide from the parts of its prompt block.</summary>
+    internal static string ComputeContentHash(int number, uint slideId, string text, string notesText, string commentsText)
     {
-        const string Separator = "\u001F";
-        string joined = string.Concat(text, Separator, masterText, Separator, layoutText, Separator, notesText, Separator, commentsText);
-        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(joined)));
+        return PromptTextWriter.ComputeBlockHash(number, slideId, text, notesText, commentsText);
     }
 }

@@ -21,8 +21,11 @@ namespace PowerSharp.Conversion;
 /// other load does.
 /// </para>
 /// <para>
-/// <b>Fast path.</b> <see cref="TextExtractionOptions.AllowFastPath"/> is accepted and has no effect yet: every input is read through
-/// the model until the PPTX text scanner is connected (T34.07.06, FR-LOW-127). The result will not change when it is.
+/// <b>Fast path.</b> With <see cref="TextExtractionOptions.AllowFastPath"/> set and options that need nothing the model alone can
+/// answer, a stream or a path is meant to be read with the PPTX text scanner of chapter 21 without building the model (FR-LOW-127);
+/// <c>FastTextExtractor</c> decides, and reports PS3406 to the diagnostics of the load options whenever it does not use the
+/// fast path. The scanner is not reachable from this assembly yet, so every input is read through the model, and the result will not
+/// change when it is connected. The overload over a loaded presentation always uses the model.
 /// </para>
 /// <para>
 /// <b>Normalization.</b> Every text of every slide has LF as its only line break (a vertical tab inside a paragraph is one), no white
@@ -31,17 +34,20 @@ namespace PowerSharp.Conversion;
 /// </para>
 /// <para>
 /// <b>Output forms.</b> <see cref="ToPlainText"/>, <see cref="ToMarkdown"/> and <see cref="ToJson"/> (spec 34 section 6.7) are
-/// deterministic functions of <see cref="Slides"/> (FR-LOW-128). <c>ToPromptText</c> of spec 34 section 3.2 arrives with T34.07.07.
-/// See <see cref="SlideText"/> for the parts of the record that are filled today.
+/// deterministic functions of <see cref="Slides"/> (FR-LOW-128). <see cref="ToPromptText(PromptTextOptions?)"/> (spec 34 section 6.8,
+/// FR-LOW-130) writes the slides as prefix-stable blocks for prompts. See <see cref="SlideText"/> for the parts of the record that are
+/// filled today.
 /// </para>
 /// </remarks>
 public sealed class PresentationText
 {
     private readonly SlideText[] _slides;
+    private readonly string _deckTitle;
 
-    internal PresentationText(List<SlideText> slides)
+    internal PresentationText(List<SlideText> slides, string? deckTitle = null)
     {
         _slides = slides.ToArray();
+        _deckTitle = deckTitle ?? string.Empty;
     }
 
     /// <summary>Gets the text of each slide in slide order. Hidden slides are included unless the options excluded them.</summary>
@@ -71,8 +77,14 @@ public sealed class PresentationText
     public static PresentationText Extract(Stream stream, TextExtractionOptions? options = null, LoadOptions? load = null)
     {
         ArgumentNullException.ThrowIfNull(stream);
+        options ??= new TextExtractionOptions();
+        if (FastTextExtractor.TryExtract(stream, options, load) is { } fast)
+        {
+            return fast;
+        }
+
         using var presentation = Presentation.Load(stream, load);
-        return ExtractWith(presentation, options ?? new TextExtractionOptions(), TraversalSources.Default);
+        return ExtractWith(presentation, options, TraversalSources.Default);
     }
 
     /// <summary>Loads a presentation from a file and extracts the text of its slides.</summary>
@@ -84,8 +96,14 @@ public sealed class PresentationText
     public static PresentationText Extract(string path, TextExtractionOptions? options = null, LoadOptions? load = null)
     {
         ArgumentNullException.ThrowIfNull(path);
+        options ??= new TextExtractionOptions();
+        if (FastTextExtractor.TryExtract(path, options, load) is { } fast)
+        {
+            return fast;
+        }
+
         using var presentation = Presentation.Load(path, load);
-        return ExtractWith(presentation, options ?? new TextExtractionOptions(), TraversalSources.Default);
+        return ExtractWith(presentation, options, TraversalSources.Default);
     }
 
 #pragma warning restore RS0026
@@ -111,16 +129,41 @@ public sealed class PresentationText
         return TextFormatters.ToJson(_slides);
     }
 
+    /// <summary>
+    /// Formats the slides as prompt text: one block per slide, in slide order, that holds only that slide's text, notes and comments, and
+    /// a last block with the number of slides and the title of the presentation.
+    /// </summary>
+    /// <param name="options">The parts to write, or <see langword="null"/> for the defaults of <see cref="PromptTextOptions"/>.</param>
+    /// <returns>
+    /// The text, with LF line breaks and no trailing LF. A slide block starts with <c>[slide {number} {ref}]</c>; document text is inside
+    /// <c>&lt;document_content&gt;</c> blocks and escaped as spec 38 section 5.4 requires. Editing slide k changes the output from block
+    /// k onwards only, and appending slides changes only what follows the old slide blocks (spec 34 section 6.8, FR-LOW-130).
+    /// </returns>
+    public string ToPromptText(PromptTextOptions? options = null)
+    {
+        return PromptTextWriter.Write(_slides, _deckTitle, options ?? new PromptTextOptions());
+    }
+
+    /// <summary>Builds the result of an extraction: normalizes the text of every slide as FR-LOW-129 says and keeps the deck title.</summary>
+    /// <param name="slides">The slides as extracted; the list is changed.</param>
+    /// <param name="deckTitle">The title of the presentation, or <see langword="null"/> when it has none.</param>
+    /// <param name="nfc">Whether to apply Unicode NFC.</param>
+    /// <returns>The result.</returns>
+    internal static PresentationText Create(List<SlideText> slides, string? deckTitle, bool nfc)
+    {
+        for (int i = 0; i < slides.Count; i++)
+        {
+            slides[i] = TextFormatters.Normalize(slides[i], nfc);
+        }
+
+        return new PresentationText(slides, deckTitle is null ? null : TextFormatters.NormalizeText(deckTitle, nfc));
+    }
+
     // The seam that tests use to supply the text bodies of shapes before the model exposes them.
     internal static PresentationText ExtractWith(Presentation presentation, TextExtractionOptions options, TraversalSources sources)
     {
         // Both arrangements go through the document-order extractor until the reading-order extractor exists (T34.07.02).
         List<SlideText> slides = DocumentOrderExtractor.Extract(presentation, options, sources);
-        for (int i = 0; i < slides.Count; i++)
-        {
-            slides[i] = TextFormatters.Normalize(slides[i], options.NormalizeToNfc);
-        }
-
-        return new PresentationText(slides);
+        return Create(slides, presentation.Properties.Core.Title, options.NormalizeToNfc);
     }
 }

@@ -384,13 +384,14 @@ public sealed class DocumentOrderTests
     // ---- Content hash ----
 
     [TestMethod]
-    public void ContentHash_IsTheSha256OfTheTextsJoinedByUnitSeparators()
+    [Requirement("FR-LOW-131")]
+    public void ContentHash_IsTheSha256OfTheSlideBlock()
     {
         Presentation presentation = TraversalDeck.NewPresentation();
-        Slide slide = TraversalDeck.AddSlide(presentation);
-        TraversalDeck.AddShape(slide, "A");
-        TraversalDeck.AddShape(slide, "B");
-        _ = TraversalDeck.AddSlide(presentation);
+        Slide first = TraversalDeck.AddSlide(presentation);
+        TraversalDeck.AddShape(first, "A");
+        TraversalDeck.AddShape(first, "B");
+        Slide empty = TraversalDeck.AddSlide(presentation);
         Slide accented = TraversalDeck.AddSlide(presentation);
         TraversalDeck.AddShape(accented, "C");
         Dictionary<string, IReadOnlyList<Paragraph>> bodies = Bodies();
@@ -400,9 +401,18 @@ public sealed class DocumentOrderTests
 
         PresentationText text = Extract(presentation, bodies);
 
-        Assert.AreEqual("2d2ffae227b93784ef4851401e5db35d45c9bb68af02b9022d97e369ac1c91e5", text.Slides[0].ContentHash);
-        Assert.AreEqual("10e7fb50515179ec39dc8dec4958a936e4efad045cc441d1698cfb4783870386", text.Slides[1].ContentHash);
-        Assert.AreEqual("fe20b7f19dfb18f4eaa2543e31f74d4e72e0e81b2cf836c6f1955d56ce335a60", text.Slides[2].ContentHash);
+        // The block is written out here from spec 34 section 6.8; the digest is the SHA-256 of its UTF-8 bytes.
+        string firstBlock = "[slide 1 slide:" + first.Id + "]\n<document_content>\nAlpha\nBeta\n</document_content>";
+        string emptyBlock = "[slide 2 slide:" + empty.Id + "]";
+        string accentedBlock = "[slide 3 slide:" + accented.Id + "]\n<document_content>\nCaf\u00E9\n</document_content>";
+        Assert.AreEqual(Sha256Hex(firstBlock), text.Slides[0].ContentHash);
+        Assert.AreEqual(Sha256Hex(emptyBlock), text.Slides[1].ContentHash);
+        Assert.AreEqual(Sha256Hex(accentedBlock), text.Slides[2].ContentHash);
+    }
+
+    private static string Sha256Hex(string text)
+    {
+        return Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)));
     }
 
     [TestMethod]

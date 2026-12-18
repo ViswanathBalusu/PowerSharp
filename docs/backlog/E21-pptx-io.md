@@ -890,6 +890,16 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 - Done when: Scanning the 500-slide deck of `PptxTextScannerBudgetTests` allocates under the 30 MB of NFR-PPTX-005 (measured 43.5 MB on 2026-12-18, about 34 KB per part from the per-part stream, safe XML, namespace-normalizing, MCE and part reader stack); buffers are reused across parts without changing output or diagnostics, and the test asserts `AllocationBudgetBytes` instead of the 50 MB regression ceiling.
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/PptxTextScannerBudgetTests.cs.
 
+#### T21.13.05 — Scanner entry for text extraction
+
+- Status: todo
+- Estimate: S
+- Depends on: T21.13.02
+- Spec: FR-PPTX-061, FR-LOW-127
+- Files: src/PowerSharp/Formats/Pptx/PptxTextScanner.cs, src/PowerSharp/PowerSharp.csproj
+- Done when: An entry that takes a `Stream` and `LoadOptions` opens the package, runs the scanner under its own operation scope and returns the scanned items with slide number (`firstSlideNum`), slide id, hidden flag and the document title, reachable from PowerSharp.Conversion through `InternalsVisibleTo` (found by T34.07.06: the scanner is internal and built from internal `PptxReadContext`, so `FastTextExtractor.Connected` stays null until this lands).
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/PptxTextScannerEntryTests.cs covers a stream input, the limits and the returned slide facts.
+
 ### S21.14 — Encrypted packages
 
 - Status: todo

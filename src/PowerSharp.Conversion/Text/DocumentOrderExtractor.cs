@@ -71,7 +71,7 @@ internal static class DocumentOrderExtractor
             auxiliary.LayoutText,
             auxiliary.NotesText,
             auxiliary.CommentsText,
-            SlideText.ComputeContentHash(text, auxiliary.MasterText, auxiliary.LayoutText, auxiliary.NotesText, auxiliary.CommentsText));
+            SlideText.ComputeContentHash(slide.Number, slide.Id, text, auxiliary.NotesText, auxiliary.CommentsText));
     }
 
     /// <summary>Gets the document-order text of the shapes of a page: rules 1, 2 and 5 of spec 34 section 6.5.</summary>

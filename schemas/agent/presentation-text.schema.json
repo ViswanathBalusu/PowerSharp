@@ -65,7 +65,7 @@
         "contentHash": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$",
-          "description": "A SHA-256 digest as 64 lowercase hexadecimal digits that changes whenever any text of the slide changes."
+          "description": "The SHA-256 digest, as 64 lowercase hexadecimal digits, of the slide's block of ToPromptText: its header (number and ref), text, notes text and comments text."
         }
       }
     }
