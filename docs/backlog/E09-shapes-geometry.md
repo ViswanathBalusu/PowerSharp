@@ -531,7 +531,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.07.04 — Writer uniqueness guard
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: XS
 - Depends on: T09.07.01, T09.02.07
 - Spec: FR-SHP-273, SR-SHP-081

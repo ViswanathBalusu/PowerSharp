@@ -143,6 +143,9 @@ internal sealed class PptxXmlWriter : IDisposable
     /// <summary>Gets the operation of the save, whose diagnostics the writers of the part report to.</summary>
     public OperationScope Scope => _scope;
 
+    /// <summary>Gets the part name that diagnostics and exceptions of the write name.</summary>
+    public string PartName => _partName;
+
     /// <summary>Starts the root element and writes all namespace declarations on it in the order of <see cref="NamespaceOrder"/> (FR-PPTX-060, FR-PPTX-061).</summary>
     /// <param name="localName">The local name of the root element; its prefix and namespace are those of <paramref name="namespaces"/>.</param>
     /// <param name="namespaces">The namespaces the part uses, including the root's own.</param>
