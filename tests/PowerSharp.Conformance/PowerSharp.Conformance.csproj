@@ -14,6 +14,8 @@
     <ProjectReference Include="..\..\fuzz\PowerSharp.Fuzz\PowerSharp.Fuzz.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Imaging\PowerSharp.Imaging.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Packaging\PowerSharp.Packaging.csproj" />
+    <!-- T21.19.03: the PPTX conformance tests load and save through the public entry points of the core assembly. -->
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 
