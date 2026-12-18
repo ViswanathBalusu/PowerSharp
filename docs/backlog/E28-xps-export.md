@@ -64,7 +64,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.01.04 — Sequence and document parts
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T28.01.03
 - Spec: FR-XPS-014, FR-XPS-015
@@ -154,7 +154,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 - Depends on: T28.01.03
 - Spec: FR-XPS-020, FR-XPS-030, FR-XPS-031
 - Files: src/PowerSharp.Export.Xps/Writer/FixedPageWriter.cs, src/PowerSharp.Export.Xps/Writer/XpsNumberFormat.cs
-- Done when: FixedPage parts are written with size in XPS units, `xml:lang`, the scaling root canvas, schema-ordered attributes without defaults, invariant numbers and deterministic `Name` values.
+- Done when: FixedPage parts are written with size in XPS units, `xml:lang`, the scaling root canvas, schema-ordered attributes without defaults, invariant numbers and deterministic `Name` values. The page size uses `FixedDocumentWriter.FormatXpsUnits` (added by T28.01.04), or that method moves into `XpsNumberFormat`, so `FixedPage` and `PageContent` sizes cannot differ in the last digit.
 - Tests: tests/PowerSharp.Export.Xps.Tests/Writer/FixedPageWriterTests.cs (golden empty page, attribute order, name uniqueness).
 
 #### T28.03.02 — Abbreviated geometry
