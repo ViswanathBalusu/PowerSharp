@@ -1020,7 +1020,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.15.03 — Metric variations
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.15.01
 - Spec: FR-LYT-332

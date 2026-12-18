@@ -48,7 +48,7 @@ public sealed partial class FontFace
             return Math.Max(advance, 0);
         }
 
-        return Math.Max(GetGlyphMetrics(glyphId, vertical).Advance, 0);
+        return Math.Max(GetGlyphMetrics(glyphId, vertical: vertical).Advance, 0);
     }
 
     /// <summary>

@@ -326,13 +326,24 @@ public sealed partial class FontFace : IFontFaceRef
     /// for a composite glyph from the component with <c>USE_MY_METRICS</c>; without <c>hmtx</c> from the CFF charstring width, or from the
     /// glyph bounds. The vertical values come from <c>vmtx</c> and <c>VORG</c> or the fallback of FR-LYT-016.
     /// </summary>
+    /// <remarks>
+    /// At an instance of a variable face other than the default (FR-LYT-332) the advance and side bearings move by the deltas of <c>HVAR</c>
+    /// or <c>VVAR</c>; without them, by the phantom points of <c>gvar</c>. The bounds are those of the varied outline. The values are
+    /// rounded to whole font units, halves away from zero; a metric override of the load options still wins.
+    /// </remarks>
     /// <param name="glyphId">The glyph ID.</param>
+    /// <param name="coordinates">The variation instance; the default instance for a static face, or when omitted.</param>
     /// <param name="vertical"><see langword="true"/> for the metrics of vertical text.</param>
     /// <returns>The metrics.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="glyphId"/> is not less than <see cref="GlyphCount"/>.</exception>
-    public GlyphMetrics GetGlyphMetrics(ushort glyphId, bool vertical = false)
+    public GlyphMetrics GetGlyphMetrics(ushort glyphId, in VariationCoordinates coordinates = default, bool vertical = false)
     {
         RequireGlyph(glyphId);
+        if (!coordinates.IsDefault && GetVariationTables() is { } tables)
+        {
+            return GetVariedGlyphMetrics(glyphId, coordinates, vertical, tables);
+        }
+
         GlyphBox box = GetGlyphBox(glyphId);
         if (vertical)
         {
@@ -363,13 +374,19 @@ public sealed partial class FontFace : IFontFaceRef
         return new GlyphMetrics(Math.Max(advance, 0), sideBearing, 0, box.Bounds, false);
     }
 
-    /// <summary>Gets the outline of a glyph in font units, y up, composites flattened (FR-LYT-023).</summary>
+    /// <summary>Gets the outline of a glyph in font units, y up, composites flattened (FR-LYT-023), at a variation instance (FR-LYT-332).</summary>
     /// <param name="glyphId">The glyph ID.</param>
+    /// <param name="coordinates">The variation instance; the default instance for a static face, or when omitted. TrueType outlines vary through <c>gvar</c>.</param>
     /// <returns>The outline; <see cref="GlyphOutline.Empty"/> for a glyph without contours, a broken glyph (PS1202), and every glyph of a <see cref="FontOutlineFormat.Cff2"/> or <see cref="FontOutlineFormat.BitmapOnly"/> face.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="glyphId"/> is not less than <see cref="GlyphCount"/>.</exception>
-    public GlyphOutline GetOutline(ushort glyphId)
+    public GlyphOutline GetOutline(ushort glyphId, in VariationCoordinates coordinates = default)
     {
         RequireGlyph(glyphId);
+        if (!coordinates.IsDefault && TryGetVariedGlyph(glyphId, coordinates, out VariedGlyph varied))
+        {
+            return varied.Outline;
+        }
+
         switch (OutlineFormat)
         {
             case FontOutlineFormat.TrueType:

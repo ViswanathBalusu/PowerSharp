@@ -4,7 +4,6 @@ using System;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Text.Fonts.OpenType;
 using PowerSharp.Text.Fonts.OpenType.Tables;
-using PowerSharp.Text.Shaping;
 
 namespace PowerSharp.Text.Fonts.Variations;
 
@@ -37,19 +36,16 @@ internal sealed class AvarTable
     public const uint AvarTag = 0x61766172;
 
     private const int HeaderLength = 8;
-    private const int NoStore = -1;
 
     private readonly int[][] _segmentMaps;
-    private readonly ReadOnlyMemory<byte> _data;
-    private readonly long _storePosition;
-    private readonly IndexMap _indexMap;
+    private readonly ItemVariationStore? _store;
+    private readonly DeltaSetIndexMap _indexMap;
 
-    private AvarTable(int major, int[][] segmentMaps, ReadOnlyMemory<byte> data, long storePosition, IndexMap indexMap)
+    private AvarTable(int major, int[][] segmentMaps, ItemVariationStore? store, DeltaSetIndexMap indexMap)
     {
         MajorVersion = major;
         _segmentMaps = segmentMaps;
-        _data = data;
-        _storePosition = storePosition;
+        _store = store;
         _indexMap = indexMap;
     }
 
@@ -60,7 +56,7 @@ internal sealed class AvarTable
     public int AxisCount => _segmentMaps.Length;
 
     /// <summary>Gets a value indicating whether a usable version 2 item variation store follows the segment maps.</summary>
-    public bool HasAxisVariations => _storePosition != NoStore;
+    public bool HasAxisVariations => _store is not null;
 
     /// <summary>Reads the <c>avar</c> table of a face.</summary>
     /// <param name="directory">The directory of the face.</param>
@@ -129,15 +125,15 @@ internal sealed class AvarTable
             diagnostics.Fault(HeaderLength, "A segment map of the avar table does not ascend in its input values; interpolation of such a map is unspecified.");
         }
 
-        long storePosition = NoStore;
-        IndexMap indexMap = default;
-        if (major == 2 && !TryReadVersion2(data.Span, ref reader, out storePosition, out indexMap, diagnostics))
+        ItemVariationStore? store = null;
+        DeltaSetIndexMap indexMap = default;
+        if (major == 2 && !TryReadVersion2(data, ref reader, out store, out indexMap, diagnostics))
         {
-            storePosition = NoStore;
+            store = null;
             indexMap = default;
         }
 
-        return new AvarTable(major, maps, data, storePosition, indexMap);
+        return new AvarTable(major, maps, store, indexMap);
     }
 
     /// <summary>Maps one normalized coordinate through the segment map of its axis (version 1 only).</summary>
@@ -204,23 +200,23 @@ internal sealed class AvarTable
             coordinates[axis] = MapSegment(axis, coordinates[axis]);
         }
 
-        if (_storePosition == NoStore)
+        if (_store is null)
         {
             return;
         }
 
-        // The store is evaluated at the result of the segment maps of every axis; its delta sets then move each axis. The snapshot of the
-        // coordinates is taken here, so that the update below does not change the point at which later axes are evaluated.
-        var deltas = ItemVariationDeltas.Create(_data, _storePosition, coordinates);
-        if (deltas is null)
+        // The store is evaluated at the result of the segment maps of every axis; its delta sets then move each axis. The region
+        // scalars are computed here, so that the update below does not change the point at which later axes are evaluated.
+        ItemVariationInstance deltas = _store.CreateInstance(coordinates);
+        if (deltas.IsNeutral)
         {
             return;
         }
 
         for (int axis = 0; axis < count; axis++)
         {
-            (int outer, int inner) = _indexMap.Get(_data.Span, axis);
-            coordinates[axis] = Limit((long)coordinates[axis] + deltas.GetDelta(outer, inner));
+            (int outer, int inner) = _indexMap.Map(axis);
+            coordinates[axis] = Limit((long)coordinates[axis] + deltas.GetRoundedDelta(outer, inner));
         }
     }
 
@@ -229,9 +225,9 @@ internal sealed class AvarTable
         return (int)Math.Clamp(value, -VariationCoordinates.One, VariationCoordinates.One);
     }
 
-    private static bool TryReadVersion2(ReadOnlySpan<byte> data, ref FontDataReader reader, out long storePosition, out IndexMap indexMap, in TableDiagnostics diagnostics)
+    private static bool TryReadVersion2(ReadOnlyMemory<byte> data, ref FontDataReader reader, out ItemVariationStore? store, out DeltaSetIndexMap indexMap, in TableDiagnostics diagnostics)
     {
-        storePosition = NoStore;
+        store = null;
         indexMap = default;
         if (reader.Remaining < 8)
         {
@@ -246,89 +242,19 @@ internal sealed class AvarTable
             return false;
         }
 
-        if (!FontDataReader.IsRangeValid(data.Length, storeOffset, 8))
+        store = ItemVariationStore.Parse(data, storeOffset);
+        if (store is null)
         {
-            diagnostics.Fault(reader.Position - 4, "The item variation store of the avar table lies outside the table; only the segment maps are used.");
+            diagnostics.Fault(reader.Position - 4, "The item variation store of the avar table lies outside the table or is malformed; only the segment maps are used.");
             return false;
         }
 
-        if (mapOffset != 0 && !IndexMap.TryParse(data, mapOffset, out indexMap))
+        if (mapOffset != 0 && !DeltaSetIndexMap.TryParse(data, mapOffset, out indexMap))
         {
             diagnostics.Fault(reader.Position - 8, "The axis index map of the avar table lies outside the table or is malformed; only the segment maps are used.");
             return false;
         }
 
-        storePosition = storeOffset;
         return true;
-    }
-
-    /// <summary>The <c>DeltaSetIndexMap</c> of the avar table (OpenType 1.9.1, "DeltaSetIndexMap"); the identity-like default is used without one.</summary>
-    private readonly struct IndexMap
-    {
-        private readonly long _entries;
-        private readonly long _count;
-        private readonly int _entrySize;
-        private readonly int _innerBits;
-
-        private IndexMap(long entries, long count, int entrySize, int innerBits)
-        {
-            _entries = entries;
-            _count = count;
-            _entrySize = entrySize;
-            _innerBits = innerBits;
-        }
-
-        public static bool TryParse(ReadOnlySpan<byte> data, long position, out IndexMap map)
-        {
-            map = default;
-            var reader = new FontDataReader(data);
-            if (!reader.Seek(position))
-            {
-                return false;
-            }
-
-            int format = reader.ReadByte();
-            int entryFormat = reader.ReadByte();
-            long count = format switch
-            {
-                0 => reader.ReadUInt16(),
-                1 => reader.ReadUInt32(),
-                _ => -1,
-            };
-
-            int entrySize = ((entryFormat >> 4) & 3) + 1;
-            int innerBits = (entryFormat & 0x0F) + 1;
-            if (reader.IsFaulted || count < 0 || !reader.CheckCount(count, entrySize))
-            {
-                return false;
-            }
-
-            map = new IndexMap(reader.Position, count, entrySize, innerBits);
-            return true;
-        }
-
-        public (int Outer, int Inner) Get(ReadOnlySpan<byte> data, int index)
-        {
-            if (_entrySize == 0)
-            {
-                return (0, index);
-            }
-
-            if (_count == 0)
-            {
-                return (0, index);
-            }
-
-            long entry = Math.Min(index, _count - 1);
-            uint value = 0;
-            long position = _entries + (entry * _entrySize);
-            for (int i = 0; i < _entrySize; i++)
-            {
-                value = (value << 8) | data[(int)(position + i)];
-            }
-
-            uint mask = (1u << _innerBits) - 1;
-            return ((int)(value >> _innerBits), (int)(value & mask));
-        }
     }
 }
