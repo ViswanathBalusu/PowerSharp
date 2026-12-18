@@ -416,6 +416,30 @@ override Validate() -> void
 static Default { get; } -> HistoryOptions
 ```
 
+#### OperationLogEntry
+
+```text
+Actor { get; init; } -> string?
+OperationLogEntry(long Sequence, System.DateTimeOffset Timestamp, string? Actor, long VersionBefore, long VersionAfter, string OperationsJson) -> void
+OperationsJson { get; init; } -> string
+Sequence { get; init; } -> long
+Timestamp { get; init; } -> System.DateTimeOffset
+VersionAfter { get; init; } -> long
+VersionBefore { get; init; } -> long
+override ToString() -> string
+```
+
+#### OperationLogOptions
+
+```text
+DefaultActor { get; init; } -> string?
+OperationLogOptions() -> void
+const MaxActorLength = 256 -> int
+override ToString() -> string
+override Validate() -> void
+static Default { get; } -> OperationLogOptions
+```
+
 #### PresentationHistory
 
 ```text
@@ -458,6 +482,7 @@ Resolver { get; } -> PowerSharp.AgentInterface.RefResolver
 #### ApplyOptions
 
 ```text
+Actor { get; init; } -> string?
 ApplyOptions(bool Atomic = true, bool DryRun = false, long? IfMatchVersion = null, bool ReturnDiff = true, bool Lint = true) -> void
 Atomic { get; init; } -> bool
 DryRun { get; init; } -> bool
@@ -655,8 +680,10 @@ Apply(PowerSharp.Presentation presentation, System.Collections.Generic.IReadOnly
 Apply(PowerSharp.Presentation presentation, System.Collections.Generic.IReadOnlyList<DeckOperation> operations, ApplyOptions? options) -> ApplyResult
 ApplyJson(PowerSharp.Presentation presentation, System.ReadOnlyMemory<byte> utf8Json) -> ApplyResult
 ApplyJson(PowerSharp.Presentation presentation, System.ReadOnlyMemory<byte> utf8Json, RequestLimits? limits) -> ApplyResult
+ApplyJson(PowerSharp.Presentation presentation, System.ReadOnlyMemory<byte> utf8Json, RequestLimits? limits, string? actor) -> ApplyResult
 ApplyJson(PowerSharp.Presentation presentation, string json) -> ApplyResult
 ApplyJson(PowerSharp.Presentation presentation, string json, RequestLimits? limits) -> ApplyResult
+ApplyJson(PowerSharp.Presentation presentation, string json, RequestLimits? limits, string? actor) -> ApplyResult
 OperationEngine(OperationRegistry registry) -> void
 OperationEngine(OperationRegistry registry, PowerSharp.AgentInterface.RefResolver? resolver) -> void
 Registry { get; } -> OperationRegistry

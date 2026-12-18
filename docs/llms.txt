@@ -34,7 +34,7 @@ ChangeSet, ChangeSetScope, ChangeSetSource, ElementRef, ElementRefJsonConverter,
 
 ### PowerSharp.AgentInterface.History
 
-HistoryCheckpoint, HistoryOptions, PresentationHistory
+HistoryCheckpoint, HistoryOptions, OperationLogEntry, OperationLogOptions, PresentationHistory
 
 ### PowerSharp.AgentInterface.Operations
 

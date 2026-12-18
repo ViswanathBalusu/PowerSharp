@@ -1,5 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using PowerSharp.AgentInterface.History;
+
 namespace PowerSharp.AgentInterface.Operations;
 
 /// <summary>
@@ -19,6 +22,26 @@ public sealed record ApplyOptions(
     bool ReturnDiff = true,
     bool Lint = true)
 {
+    private readonly string? _actor;
+
     /// <summary>Gets the options of a request that sets none: atomic, not a dry run, no version guard, with diff and lint.</summary>
     public static ApplyOptions Default { get; } = new();
+
+    /// <summary>
+    /// Gets the actor that the operation log records for the batch (spec 40 FR-ENH-260): who or what made the change, such as a user, an agent
+    /// or a process, or <see langword="null"/> (the default) to record <c>OperationLogOptions.DefaultActor</c>. It is caller-supplied text of 1 to
+    /// <c>OperationLogOptions.MaxActorLength</c> characters without control characters; the engine does not interpret it, and it has no effect
+    /// when the operation log is off. It is not a member of the JSON request envelope: a host sets it with a <c>with</c> expression, or passes it to
+    /// <see cref="OperationEngine.ApplyJson(Presentation, string, RequestLimits?, string?)"/>.
+    /// </summary>
+    /// <exception cref="ArgumentException">The value is empty, too long, has a control character or is not well-formed UTF-16.</exception>
+    public string? Actor
+    {
+        get => _actor;
+        init
+        {
+            OperationLogOptions.CheckActor(value, nameof(Actor));
+            _actor = value;
+        }
+    }
 }

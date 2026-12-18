@@ -52,9 +52,23 @@ public sealed record CreateOptions : OptionsBase
     /// </summary>
     public HistoryOptions History { get; init; } = HistoryOptions.Default;
 
+    /// <summary>
+    /// Gets a value that tells whether the new presentation records each batch of operations that the operations engine applies to it in an
+    /// operation log, <c>Presentation.OperationLog</c> (spec 40 FR-ENH-260). The default is <see langword="false"/>. Timestamps come from
+    /// <see cref="TimeProvider"/>.
+    /// </summary>
+    public bool EnableOperationLog { get; init; }
+
+    /// <summary>
+    /// Gets the settings of the operation log, in effect when <see cref="EnableOperationLog"/> is <see langword="true"/>: the actor that an
+    /// entry records when the caller gave none (spec 40 FR-ENH-260). The default is <see cref="OperationLogOptions.Default"/>. It is validated
+    /// even when the log is off.
+    /// </summary>
+    public OperationLogOptions OperationLog { get; init; } = OperationLogOptions.Default;
+
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
-    /// <see cref="TimeProvider"/>, <see cref="Charts"/> or <see cref="History"/> is <see langword="null"/>, or a composed options value is invalid.
+    /// <see cref="TimeProvider"/>, <see cref="Charts"/>, <see cref="History"/> or <see cref="OperationLog"/> is <see langword="null"/>, or a composed options value is invalid.
     /// </exception>
     public override void Validate()
     {
@@ -68,6 +82,16 @@ public sealed record CreateOptions : OptionsBase
         catch (ArgumentException exception)
         {
             ThrowInvalid(nameof(History), "History is invalid: " + exception.Message);
+        }
+
+        RequireNotNull(OperationLog, nameof(OperationLog));
+        try
+        {
+            OperationLog.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(OperationLog), "OperationLog is invalid: " + exception.Message);
         }
     }
 }

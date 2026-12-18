@@ -166,6 +166,20 @@ public sealed record LoadOptions : OptionsBase
     public HistoryOptions History { get; init; } = HistoryOptions.Default;
 
     /// <summary>
+    /// Gets a value that tells whether the loaded presentation records each batch of operations that the operations engine applies to it in an
+    /// operation log, <c>Presentation.OperationLog</c> (spec 40 FR-ENH-260). The log starts when the load is complete. The default is
+    /// <see langword="false"/>. Timestamps come from <see cref="TimeProvider"/>.
+    /// </summary>
+    public bool EnableOperationLog { get; init; }
+
+    /// <summary>
+    /// Gets the settings of the operation log, in effect when <see cref="EnableOperationLog"/> is <see langword="true"/>: the actor that an
+    /// entry records when the caller gave none (spec 40 FR-ENH-260). The default is <see cref="OperationLogOptions.Default"/>. It is validated
+    /// even when the log is off.
+    /// </summary>
+    public OperationLogOptions OperationLog { get; init; } = OperationLogOptions.Default;
+
+    /// <summary>
     /// Gets how much of the document the load builds (spec 07 section 3.4, spec 21): <see cref="LoadScope.Full"/> (the default) or
     /// <see cref="LoadScope.PropertiesOnly"/>.
     /// </summary>
@@ -193,7 +207,7 @@ public sealed record LoadOptions : OptionsBase
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
     /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/>, <see cref="Blobs"/>, <see cref="Fonts"/>, <see cref="Vba"/>, <see cref="Charts"/> or <see cref="Limits"/> is <see langword="null"/>,
-    /// <see cref="Format"/> is not a native document format, <see cref="History"/> is <see langword="null"/> or invalid, <see cref="SourceAccess"/>, <see cref="Repair"/> or <see cref="Scope"/> is not a member of its enumeration,
+    /// <see cref="Format"/> is not a native document format, <see cref="History"/> or <see cref="OperationLog"/> is <see langword="null"/> or invalid, <see cref="SourceAccess"/>, <see cref="Repair"/> or <see cref="Scope"/> is not a member of its enumeration,
     /// <see cref="DefaultTextLanguage"/> is not a well-formed language tag, <see cref="MaxDegreeOfParallelism"/> is below 1,
     /// <see cref="MaxPasswordAttempts"/> is not from 1 to 10, or a composed options value is
     /// invalid; for <see cref="Diagnostics"/> the <see cref="ArgumentException.ParamName"/> is <c>Diagnostics</c>.
@@ -252,6 +266,16 @@ public sealed record LoadOptions : OptionsBase
         catch (ArgumentException exception)
         {
             ThrowInvalid(nameof(History), "History is invalid: " + exception.Message);
+        }
+
+        RequireNotNull(OperationLog, nameof(OperationLog));
+        try
+        {
+            OperationLog.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(OperationLog), "OperationLog is invalid: " + exception.Message);
         }
 
         if (DefaultTextLanguage is { } language && !LanguageTag.IsWellFormed(language))

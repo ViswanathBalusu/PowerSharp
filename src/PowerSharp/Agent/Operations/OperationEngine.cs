@@ -7,6 +7,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using PowerSharp.AgentInterface.History;
 
 namespace PowerSharp.AgentInterface.Operations;
 
@@ -52,6 +53,14 @@ namespace PowerSharp.AgentInterface.Operations;
 /// <b>Dry runs.</b> A dry run runs the same pipeline and always rolls back, so that it reports the same status, operation results and
 /// errors as the real run would; the deck and its version are left unchanged (FR-AIX-032). An exact rollback (a dry run or a rejected
 /// batch) sets the version back to <see cref="ApplyResult.VersionBefore"/>, and the versions used inside are never handed out again.
+/// </para>
+/// <para>
+/// <b>Operation log.</b> When the presentation was created or loaded with <c>EnableOperationLog</c>, each batch that is committed (a real
+/// batch that applied an operation and changed the deck, atomic or partial) is reported to the operation log of the presentation (spec 40
+/// FR-ENH-260): its time, <see cref="ApplyOptions.Actor"/>, versions and the operations that were applied, as JSON. Dry runs, rejected
+/// batches and batches that change nothing are not logged. The operations are written before the commit; if that fails, the batch is
+/// rolled back and rejected with <c>PSA3809</c>, so that no committed batch is missing from the log. Every typed and JSON entry point goes
+/// through the same pipeline, so they are logged alike.
 /// </para>
 /// <para>
 /// <b>Internal errors.</b> An exception thrown by a validator or an applier rolls back the batch (or, without
@@ -180,11 +189,34 @@ public sealed class OperationEngine
     /// </exception>
     public ApplyResult ApplyJson(Presentation presentation, string json, RequestLimits? limits)
     {
+        return ApplyJson(presentation, json, limits, null);
+    }
+
+    /// <summary>
+    /// Reads a JSON request (spec 38 section 6.2) and applies it for an actor; the operations are checked against their schemas as the request has them.
+    /// </summary>
+    /// <param name="presentation">The presentation to change.</param>
+    /// <param name="json">The request envelope.</param>
+    /// <param name="limits">The limits, or <see langword="null"/> for <see cref="RequestLimits.Default"/>.</param>
+    /// <param name="actor">
+    /// The actor that the operation log records for the batch (<see cref="ApplyOptions.Actor"/>), or <see langword="null"/> for the default
+    /// actor of the log. The envelope has no actor member, so this is the way a host that applies JSON requests names who made the change.
+    /// </param>
+    /// <returns>The result; a request that cannot be read is <see cref="ApplyStatus.Rejected"/> with the reader's errors.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="presentation"/> or <paramref name="json"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="actor"/> is empty, too long, has a control character or is not well-formed UTF-16.</exception>
+    /// <exception cref="ObjectDisposedException"><paramref name="presentation"/> was disposed.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// A transaction is already open on <paramref name="presentation"/>, or the schema of an operation cannot be used (a defect of its module).
+    /// </exception>
+    public ApplyResult ApplyJson(Presentation presentation, string json, RequestLimits? limits, string? actor)
+    {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(json);
+        OperationLogOptions.CheckActor(actor, nameof(actor));
         ObjectDisposedException.ThrowIf(presentation.IsDisposed, presentation);
         RequestReadResult read = RequestReader.Read(json, Registry, limits);
-        return read.Succeeded ? RunJson(presentation, read.Request, json) : Unread(presentation, read);
+        return read.Succeeded ? RunJson(presentation, read.Request, json, actor) : Unread(presentation, read);
     }
 
     /// <summary>Reads a UTF-8 JSON request (spec 38 section 6.2) under <see cref="RequestLimits.Default"/> and applies it.</summary>
@@ -213,7 +245,30 @@ public sealed class OperationEngine
     /// </exception>
     public ApplyResult ApplyJson(Presentation presentation, ReadOnlyMemory<byte> utf8Json, RequestLimits? limits)
     {
+        return ApplyJson(presentation, utf8Json, limits, null);
+    }
+
+    /// <summary>
+    /// Reads a UTF-8 JSON request (spec 38 section 6.2) and applies it for an actor; the operations are checked against their schemas as the request has them.
+    /// </summary>
+    /// <param name="presentation">The presentation to change.</param>
+    /// <param name="utf8Json">The request envelope.</param>
+    /// <param name="limits">The limits, or <see langword="null"/> for <see cref="RequestLimits.Default"/>.</param>
+    /// <param name="actor">
+    /// The actor that the operation log records for the batch (<see cref="ApplyOptions.Actor"/>), or <see langword="null"/> for the default
+    /// actor of the log. The envelope has no actor member, so this is the way a host that applies JSON requests names who made the change.
+    /// </param>
+    /// <returns>The result; a request that cannot be read is <see cref="ApplyStatus.Rejected"/> with the reader's errors.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="actor"/> is empty, too long, has a control character or is not well-formed UTF-16.</exception>
+    /// <exception cref="ObjectDisposedException"><paramref name="presentation"/> was disposed.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// A transaction is already open on <paramref name="presentation"/>, or the schema of an operation cannot be used (a defect of its module).
+    /// </exception>
+    public ApplyResult ApplyJson(Presentation presentation, ReadOnlyMemory<byte> utf8Json, RequestLimits? limits, string? actor)
+    {
         ArgumentNullException.ThrowIfNull(presentation);
+        OperationLogOptions.CheckActor(actor, nameof(actor));
         ObjectDisposedException.ThrowIf(presentation.IsDisposed, presentation);
         RequestReadResult read = RequestReader.Read(utf8Json, Registry, limits);
         if (!read.Succeeded)
@@ -227,7 +282,7 @@ public sealed class OperationEngine
         }
 
         using var document = JsonDocument.Parse(utf8Json, new JsonDocumentOptions { MaxDepth = RequestReader.MaxDepth });
-        return RunJson(presentation, read.Request, document.RootElement);
+        return RunJson(presentation, read.Request, document.RootElement, actor);
     }
 
     private static ApplyResult Unread(Presentation presentation, RequestReadResult read)
@@ -247,19 +302,20 @@ public sealed class OperationEngine
         return value.ToString(CultureInfo.InvariantCulture);
     }
 
-    private ApplyResult RunJson(Presentation presentation, ApplyRequest request, string json)
+    private ApplyResult RunJson(Presentation presentation, ApplyRequest request, string json, string? actor)
     {
         // The reader ignores a leading byte order mark; so does this second read, which only looks up the ops as the request has them.
         ReadOnlyMemory<char> text = json.StartsWith('\uFEFF') ? json.AsMemory(1) : json.AsMemory();
         using var document = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = RequestReader.MaxDepth });
-        return RunJson(presentation, request, document.RootElement);
+        return RunJson(presentation, request, document.RootElement, actor);
     }
 
-    private ApplyResult RunJson(Presentation presentation, ApplyRequest request, JsonElement root)
+    private ApplyResult RunJson(Presentation presentation, ApplyRequest request, JsonElement root, string? actor)
     {
         DeckOperation[] batch = [.. request.Operations];
         JsonElement ops = root.GetProperty("ops");
-        return Run(presentation, batch, request.Options, ops);
+        ApplyOptions options = actor is null ? request.Options : request.Options with { Actor = actor };
+        return Run(presentation, batch, options, ops);
     }
 
     // The pipeline after reading: the version guard, the schema stage, then validation and application inside a transaction.
@@ -450,8 +506,25 @@ public sealed class OperationEngine
         {
             if (status != ApplyStatus.Rejected && !_options.DryRun && transaction.Changes.Count > 0)
             {
-                _ = transaction.Commit();
-                return Finish(status);
+                OperationLogRecorder? log = _presentation.OperationLogRecorder;
+                string? operationsJson = null;
+                if (log is null || TryWriteLog(out operationsJson))
+                {
+                    ChangeSet changes = transaction.Commit();
+                    _ = log?.Record(_options.Actor, changes.VersionBefore, changes.VersionAfter, operationsJson!);
+                    return Finish(status);
+                }
+
+                // The batch cannot be logged, so it is not committed: an audit log that misses a change is worse than a rejected batch.
+                status = ApplyStatus.Rejected;
+                failedIndex = -1;
+                for (int i = 0; i < _statuses.Length; i++)
+                {
+                    if (_statuses[i] == OperationStatus.Applied)
+                    {
+                        _statuses[i] = OperationStatus.RolledBack;
+                    }
+                }
             }
 
             if (!TryRollback(transaction.Rollback, failedIndex))
@@ -466,6 +539,32 @@ public sealed class OperationEngine
             }
 
             return Finish(status);
+        }
+
+        // Writes the operations that were applied as the JSON of the operation log entry (FR-ENH-260); when that fails, records PSA3809 and returns false.
+        [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "An unexpected exception of the operation writers becomes PSA3809 and the batch is rolled back (FR-AIX-139).")]
+        private bool TryWriteLog(out string? operationsJson)
+        {
+            var applied = new List<DeckOperation>(_batch.Length);
+            for (int i = 0; i < _batch.Length; i++)
+            {
+                if (_statuses[i] == OperationStatus.Applied)
+                {
+                    applied.Add(_batch[i]);
+                }
+            }
+
+            try
+            {
+                operationsJson = OperationLogRecorder.WriteOperations(_engine.Registry, applied);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                operationsJson = null;
+                AddInternal(-1, "The operations of the batch could not be written to the operation log.", exception);
+                return false;
+            }
         }
 
         // Validates and applies operation k; returns whether it succeeded. Errors go to the result.

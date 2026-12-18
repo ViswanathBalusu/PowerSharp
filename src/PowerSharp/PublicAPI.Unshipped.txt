@@ -7859,3 +7859,53 @@ PowerSharp.AgentInterface.History.PresentationHistory.Checkpoint(string! name) -
 PowerSharp.AgentInterface.History.PresentationHistory.Checkpoints.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.History.HistoryCheckpoint!>!
 PowerSharp.AgentInterface.History.PresentationHistory.UndoTo(string! name) -> int
 const PowerSharp.AgentInterface.History.PresentationHistory.MaxCheckpointNameLength = 256 -> int
+PowerSharp.AgentInterface.History.OperationLogEntry
+PowerSharp.AgentInterface.History.OperationLogEntry.<Clone>$() -> PowerSharp.AgentInterface.History.OperationLogEntry!
+PowerSharp.AgentInterface.History.OperationLogEntry.Actor.get -> string?
+PowerSharp.AgentInterface.History.OperationLogEntry.Actor.init -> void
+PowerSharp.AgentInterface.History.OperationLogEntry.Deconstruct(out long Sequence, out System.DateTimeOffset Timestamp, out string? Actor, out long VersionBefore, out long VersionAfter, out string! OperationsJson) -> void
+PowerSharp.AgentInterface.History.OperationLogEntry.Equals(PowerSharp.AgentInterface.History.OperationLogEntry? other) -> bool
+PowerSharp.AgentInterface.History.OperationLogEntry.OperationLogEntry(long Sequence, System.DateTimeOffset Timestamp, string? Actor, long VersionBefore, long VersionAfter, string! OperationsJson) -> void
+PowerSharp.AgentInterface.History.OperationLogEntry.OperationsJson.get -> string!
+PowerSharp.AgentInterface.History.OperationLogEntry.OperationsJson.init -> void
+PowerSharp.AgentInterface.History.OperationLogEntry.Sequence.get -> long
+PowerSharp.AgentInterface.History.OperationLogEntry.Sequence.init -> void
+PowerSharp.AgentInterface.History.OperationLogEntry.Timestamp.get -> System.DateTimeOffset
+PowerSharp.AgentInterface.History.OperationLogEntry.Timestamp.init -> void
+PowerSharp.AgentInterface.History.OperationLogEntry.VersionAfter.get -> long
+PowerSharp.AgentInterface.History.OperationLogEntry.VersionAfter.init -> void
+PowerSharp.AgentInterface.History.OperationLogEntry.VersionBefore.get -> long
+PowerSharp.AgentInterface.History.OperationLogEntry.VersionBefore.init -> void
+PowerSharp.AgentInterface.History.OperationLogOptions
+PowerSharp.AgentInterface.History.OperationLogOptions.DefaultActor.get -> string?
+PowerSharp.AgentInterface.History.OperationLogOptions.DefaultActor.init -> void
+PowerSharp.AgentInterface.History.OperationLogOptions.Equals(PowerSharp.AgentInterface.History.OperationLogOptions? other) -> bool
+PowerSharp.AgentInterface.History.OperationLogOptions.OperationLogOptions() -> void
+PowerSharp.AgentInterface.Operations.ApplyOptions.Actor.get -> string?
+PowerSharp.AgentInterface.Operations.ApplyOptions.Actor.init -> void
+PowerSharp.AgentInterface.Operations.OperationEngine.ApplyJson(PowerSharp.Presentation! presentation, System.ReadOnlyMemory<byte> utf8Json, PowerSharp.AgentInterface.Operations.RequestLimits? limits, string? actor) -> PowerSharp.AgentInterface.Operations.ApplyResult!
+PowerSharp.AgentInterface.Operations.OperationEngine.ApplyJson(PowerSharp.Presentation! presentation, string! json, PowerSharp.AgentInterface.Operations.RequestLimits? limits, string? actor) -> PowerSharp.AgentInterface.Operations.ApplyResult!
+PowerSharp.CreateOptions.EnableOperationLog.get -> bool
+PowerSharp.CreateOptions.EnableOperationLog.init -> void
+PowerSharp.CreateOptions.OperationLog.get -> PowerSharp.AgentInterface.History.OperationLogOptions!
+PowerSharp.CreateOptions.OperationLog.init -> void
+PowerSharp.LoadOptions.EnableOperationLog.get -> bool
+PowerSharp.LoadOptions.EnableOperationLog.init -> void
+PowerSharp.LoadOptions.OperationLog.get -> PowerSharp.AgentInterface.History.OperationLogOptions!
+PowerSharp.LoadOptions.OperationLog.init -> void
+PowerSharp.Presentation.OperationLog.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.History.OperationLogEntry!>!
+const PowerSharp.AgentInterface.History.OperationLogOptions.MaxActorLength = 256 -> int
+override PowerSharp.AgentInterface.History.OperationLogEntry.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.History.OperationLogEntry.GetHashCode() -> int
+override PowerSharp.AgentInterface.History.OperationLogEntry.ToString() -> string!
+override PowerSharp.AgentInterface.History.OperationLogOptions.<Clone>$() -> PowerSharp.AgentInterface.History.OperationLogOptions!
+override PowerSharp.AgentInterface.History.OperationLogOptions.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.History.OperationLogOptions.GetHashCode() -> int
+override PowerSharp.AgentInterface.History.OperationLogOptions.ToString() -> string!
+override PowerSharp.AgentInterface.History.OperationLogOptions.Validate() -> void
+override sealed PowerSharp.AgentInterface.History.OperationLogOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.AgentInterface.History.OperationLogEntry.operator !=(PowerSharp.AgentInterface.History.OperationLogEntry? left, PowerSharp.AgentInterface.History.OperationLogEntry? right) -> bool
+static PowerSharp.AgentInterface.History.OperationLogEntry.operator ==(PowerSharp.AgentInterface.History.OperationLogEntry? left, PowerSharp.AgentInterface.History.OperationLogEntry? right) -> bool
+static PowerSharp.AgentInterface.History.OperationLogOptions.Default.get -> PowerSharp.AgentInterface.History.OperationLogOptions!
+static PowerSharp.AgentInterface.History.OperationLogOptions.operator !=(PowerSharp.AgentInterface.History.OperationLogOptions? left, PowerSharp.AgentInterface.History.OperationLogOptions? right) -> bool
+static PowerSharp.AgentInterface.History.OperationLogOptions.operator ==(PowerSharp.AgentInterface.History.OperationLogOptions? left, PowerSharp.AgentInterface.History.OperationLogOptions? right) -> bool
