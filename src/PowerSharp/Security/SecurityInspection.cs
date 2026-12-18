@@ -82,7 +82,7 @@ internal sealed record EncryptionDescription(EncryptionKind? Kind, string Cipher
 /// <param name="HasSignatures">Whether the document has digital signatures; <see langword="null"/> when the format or the encryption hides them.</param>
 /// <param name="HasSensitivityLabels">
 /// Whether the document has sensitivity labels: a label metadata part, or legacy <c>MSIP_Label_*</c> custom properties that make labels (FR-SEC-182);
-/// <see langword="null"/> when the format or the encryption hides them, and for the formats whose labels are not read yet (PPT and ODF, T32.10.04).
+/// <see langword="null"/> when the format or the encryption hides them (for PPT and ODF: the property sets or <c>meta.xml</c> are encrypted, FR-SEC-186, FR-SEC-187).
 /// </param>
 /// <param name="InnerFormat">
 /// The format family of the content of a rights-managed document (FR-SEC-201): <see cref="DocumentFormat.Pptx"/> when the compound file holds an

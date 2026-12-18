@@ -34,7 +34,9 @@ namespace PowerSharp.Security;
 /// of the protected content (<see cref="SecurityInspection.InnerFormat"/>, FR-SEC-201); and, where the format
 /// stores them unencrypted, write protection, signatures and the sensitivity labels. The labels of an OOXML package are listed (FR-SEC-188) from the label metadata part and the
 /// <c>MSIP_Label_*</c> custom properties (<see cref="OoxmlLabelScanner"/>): no slide, layout, master or media part is opened, and no password is needed where the package is not
-/// encrypted. It never throws for a scheme it cannot handle: the scheme is
+/// encrypted. The labels of a PPT file (the user-defined section of its document summary information stream, FR-SEC-186) and of an ODF package (the <c>meta:user-defined</c> elements of
+/// <c>meta.xml</c>, FR-SEC-187) are listed the same way, by <see cref="BinaryLabelMapper"/>, also when the document is encrypted but its property sets or <c>meta.xml</c> are not.
+/// It never throws for a scheme it cannot handle: the scheme is
 /// described and the rejection is part of the result (FR-SEC-201), so that <c>Inspect</c> reports what a load would refuse.
 /// </para>
 /// <para>
@@ -215,7 +217,7 @@ internal static class SecurityInspector
                 return ExamineEncryptedPpt(file, source, scope, fileName, services, describe);
 
             case DetectedFormat.Ppt or DetectedFormat.Pps or DetectedFormat.Pot or DetectedFormat.Ppt95:
-                return Unprotected(HasBinarySignatures(file.Root));
+                return Unprotected(HasBinarySignatures(file.Root), describe ? BinaryLabelMapper.ReadPpt(file, scope) : null);
 
             default:
                 return Unprotected(signatures: null);
@@ -296,11 +298,13 @@ internal static class SecurityInspector
             return Encrypted(container, null, isDescriptorRead: false, propertiesReadable, signatures);
         }
 
+        // The property sets of an encrypted PPT are plain unless they were moved into the EncryptedSummary stream (FR-SEC-007), and then so are the labels (FR-SEC-186).
+        IReadOnlyList<InspectedLabel>? labels = propertiesReadable ? BinaryLabelMapper.ReadPpt(file, scope) : null;
         source.Position = 0;
         EncryptionDescription? described = services.Describe(container, source, scope);
         return described is not null
-            ? Encrypted(container, described, isDescriptorRead: true, propertiesReadable, signatures)
-            : Encrypted(container, EncryptionDescriptorSummary.DescribeRc4(new EncryptionSettings().Rc4KeyBits), isDescriptorRead: false, propertiesReadable, signatures);
+            ? Encrypted(container, described, isDescriptorRead: true, propertiesReadable, signatures, labels)
+            : Encrypted(container, EncryptionDescriptorSummary.DescribeRc4(new EncryptionSettings().Rc4KeyBits), isDescriptorRead: false, propertiesReadable, signatures, labels);
     }
 
     private static SecurityInspection ExamineOdf(Stream source, OperationScope scope, IEncryptionServices services, bool describe, DetectedFormat detected)
@@ -322,6 +326,7 @@ internal static class SecurityInspector
         bool signatures = package.TryGetEntry(OdfSignaturesName, out _);
         if (!container.IsEncrypted)
         {
+            IReadOnlyList<InspectedLabel>? plainLabels = describe ? BinaryLabelMapper.ReadOdf(package, scope) : null;
             return new SecurityInspection(
                 container,
                 Encryption: null,
@@ -330,10 +335,12 @@ internal static class SecurityInspector
                 IsIrmProtected: false,
                 IsWriteProtected: null,
                 HasSignatures: signatures,
-                HasSensitivityLabels: null);
+                HasSensitivityLabels: plainLabels is null ? null : plainLabels.Count > 0,
+                Labels: plainLabels);
         }
 
         bool propertiesReadable = !(manifest.TryGetEntry(OdfMetaName, out ManifestEntry? meta) && meta.Encryption is not null);
+        IReadOnlyList<InspectedLabel>? labels = describe && propertiesReadable ? BinaryLabelMapper.ReadOdf(package, scope) : null;
         EncryptionDescription? description = null;
         bool isDescriptorRead = false;
         if (describe)
@@ -348,7 +355,7 @@ internal static class SecurityInspector
             }
         }
 
-        return Encrypted(container, description, isDescriptorRead, propertiesReadable, signatures);
+        return Encrypted(container, description, isDescriptorRead, propertiesReadable, signatures, labels);
     }
 
     private static SecurityInspection ExamineWholePackage(
@@ -484,7 +491,7 @@ internal static class SecurityInspector
         return false;
     }
 
-    private static SecurityInspection Unprotected(bool? signatures)
+    private static SecurityInspection Unprotected(bool? signatures, IReadOnlyList<InspectedLabel>? labels = null)
     {
         return new SecurityInspection(
             EncryptedContainerInfo.NotEncrypted,
@@ -494,7 +501,8 @@ internal static class SecurityInspector
             IsIrmProtected: false,
             IsWriteProtected: null,
             HasSignatures: signatures,
-            HasSensitivityLabels: null);
+            HasSensitivityLabels: labels is null ? null : labels.Count > 0,
+            Labels: labels);
     }
 
     private static SecurityInspection Encrypted(
@@ -502,7 +510,8 @@ internal static class SecurityInspector
         EncryptionDescription? description,
         bool isDescriptorRead,
         bool propertiesReadable,
-        bool? signatures = null)
+        bool? signatures = null,
+        IReadOnlyList<InspectedLabel>? labels = null)
     {
         return new SecurityInspection(
             container,
@@ -512,7 +521,8 @@ internal static class SecurityInspector
             IsIrmProtected: false,
             IsWriteProtected: null,
             HasSignatures: signatures,
-            HasSensitivityLabels: null);
+            HasSensitivityLabels: labels is null ? null : labels.Count > 0,
+            Labels: labels);
     }
 
     private static void RequireSeekable(Stream source)
