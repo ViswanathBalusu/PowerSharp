@@ -654,7 +654,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.09.04 — Zip64 and compression pass-through
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: XS
 - Depends on: T21.09.02, S06.01
 - Spec: FR-PPTX-225
