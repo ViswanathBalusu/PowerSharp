@@ -158,7 +158,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.02.06 — Text strings, dates and file header
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T31.02.03
 - Spec: FR-IMP-026, FR-IMP-027, FR-IMP-032
