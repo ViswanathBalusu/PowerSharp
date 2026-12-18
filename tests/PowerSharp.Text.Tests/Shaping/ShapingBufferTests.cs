@@ -194,9 +194,10 @@ public sealed class ShapingBufferTests
 
         ShapedText shaped = Shape(Text(Snowman, 0xFE0F), face);
 
-        // The selector keeps its own entry (glyph 0, not mapped) in the snowman's cluster, for the finishing stage to hide.
-        AssertGlyphs(shaped, 16, 0);
-        AssertClusters(shaped, 0, 0);
+        // The selector keeps its own entry (glyph 0, not mapped) in the snowman's cluster until the finishing stage hides it; this face
+        // has no space glyph to make it invisible with, so it is removed and the snowman's cluster keeps both characters.
+        AssertGlyphs(shaped, 16);
+        AssertClusters(shaped, 0);
         Assert.AreEqual(new Range(0, 2), shaped.GetClusterRange(0));
     }
 
@@ -210,11 +211,12 @@ public sealed class ShapingBufferTests
         ShapedText notListed = Shape(Text(Snowman, 0xE0100), face);
         ShapedText noFormat14 = Shape(Text(Snowman, 0xFE0F), SyntheticFace(s_latin));
 
-        AssertGlyphs(byDefault, 13, 0);
-        AssertGlyphs(notListed, 13, 0);
-        AssertClusters(notListed, 0, 0);
-        Assert.AreEqual(new Range(0, 3), notListed.GetClusterRange(1));
-        AssertGlyphs(noFormat14, 13, 0);
+        // The selectors are hidden: the face has no space glyph, so their entries are removed (DefaultIgnorables).
+        AssertGlyphs(byDefault, 13);
+        AssertGlyphs(notListed, 13);
+        AssertClusters(notListed, 0);
+        Assert.AreEqual(new Range(0, 3), notListed.GetClusterRange(0));
+        AssertGlyphs(noFormat14, 13);
     }
 
     [TestMethod]

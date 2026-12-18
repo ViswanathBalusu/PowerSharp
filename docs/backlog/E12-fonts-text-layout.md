@@ -428,7 +428,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.04.07 — Safe-to-break flags and operation limits
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.04.04
 - Spec: FR-LYT-150, FR-LYT-153

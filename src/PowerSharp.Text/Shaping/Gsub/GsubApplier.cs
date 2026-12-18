@@ -36,7 +36,8 @@ namespace PowerSharp.Text.Shaping;
 /// Every substituted glyph takes its <c>GDEF</c> class when the face has glyph classes; otherwise a ligature becomes a ligature glyph and
 /// the glyphs of a multiple substitution of a ligature become base glyphs. Substitution stops, leaving the glyphs as they are, when the
 /// buffer would pass <c>Shaping.MaxBufferFactor</c> glyphs or shaping <c>Shaping.MaxOperationsFactor</c> operations
-/// (<see cref="ShapingBuffer.LimitExceeded"/>).
+/// (<see cref="ShapingBuffer.LimitExceeded"/>). Ligatures and contextual matches record the glyphs they looked at for the safe-to-break
+/// flags (<see cref="SafeToBreak"/>).
 /// </para>
 /// </remarks>
 internal sealed class GsubApplier : ILookupRecursion
@@ -352,7 +353,10 @@ internal sealed class GsubApplier : ILookupRecursion
                     positions = ArrayPool<int>.Shared.Rent(Math.Max(ligature.ComponentCount, MinimumPositions));
                 }
 
-                if (_matcher.MatchInput(SequencePattern.OfGlyphs(ligature.Components), positions, out int end, out int components))
+                _matcher.BeginWindow();
+                bool matched = _matcher.MatchInput(SequencePattern.OfGlyphs(ligature.Components), positions, out int end, out int components);
+                _matcher.EndWindow(matched);
+                if (matched)
                 {
                     Ligate(positions.AsSpan(0, ligature.ComponentCount), end, components, ligature.Glyph);
                     return true;
@@ -379,8 +383,11 @@ internal sealed class GsubApplier : ILookupRecursion
         }
 
         ShapingBuffer buffer = _buffer;
-        if (!_matcher.MatchBacktrack(SequencePattern.OfCoverages(subtable.BacktrackCoverages, 0))
-            || !_matcher.MatchLookahead(SequencePattern.OfCoverages(subtable.LookaheadCoverages, 0), buffer.Index + 1))
+        _matcher.BeginWindow();
+        bool matched = _matcher.MatchBacktrack(SequencePattern.OfCoverages(subtable.BacktrackCoverages, 0))
+            && _matcher.MatchLookahead(SequencePattern.OfCoverages(subtable.LookaheadCoverages, 0), buffer.Index + 1);
+        _matcher.EndWindow(matched);
+        if (!matched)
         {
             return false;
         }

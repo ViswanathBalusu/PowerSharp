@@ -43,6 +43,15 @@ internal enum GlyphProperties : ushort
     /// holds its index in that sequence, so that mark positioning can attach to the first of them only.
     /// </summary>
     Multiplied = 1 << 8,
+
+    /// <summary>
+    /// A lookup that applied looked at glyphs on both sides of the start of this glyph's cluster: shaping the text before and after it
+    /// separately could give other glyphs or positions (<see cref="SafeToBreak"/>, FR-LYT-150). Implies <see cref="UnsafeToConcat"/>.
+    /// </summary>
+    UnsafeToBreak = 1 << 9,
+
+    /// <summary>A lookup looked at glyphs on both sides of the start of this glyph's cluster, whether or not it applied (<see cref="SafeToBreak"/>).</summary>
+    UnsafeToConcat = 1 << 10,
 }
 
 /// <summary>One glyph of a <see cref="ShapingBuffer"/>.</summary>
@@ -123,8 +132,8 @@ internal struct GlyphInfo
 /// The buffer may hold at most <see cref="MaxLength"/> glyphs, <c>Shaping.MaxBufferFactor</c> (32) per UTF-16 code unit of the item, and
 /// shaping may run at most <see cref="MaxOperations"/> operations, <c>Shaping.MaxOperationsFactor</c> (1,024) per code unit and at least
 /// 16,384 (chapter 12 section 8.2). A stage that would exceed either limit leaves the glyphs as they are, sets
-/// <see cref="BufferLimitExceeded"/> or <see cref="OperationLimitExceeded"/> and stops; reporting PS1220 and the unshaped fallback are
-/// T12.04.07.
+/// <see cref="BufferLimitExceeded"/> or <see cref="OperationLimitExceeded"/> and stops; <see cref="TextShaper"/> then reports PS1220 and
+/// shapes the item again without layout features (<see cref="ShapingLimits"/>).
 /// </para>
 /// </remarks>
 internal sealed class ShapingBuffer
@@ -459,6 +468,42 @@ internal sealed class ShapingBuffer
     }
 
     /// <summary>
+    /// Removes glyphs and their positions, keeping the order of the others; only outside a substitution pass. The caller gives the
+    /// characters of a removed glyph to a glyph that stays (by its cluster) first.
+    /// </summary>
+    /// <param name="removed">One entry per glyph: <see langword="true"/> to remove it.</param>
+    /// <exception cref="InvalidOperationException">A substitution pass is writing its output.</exception>
+    /// <exception cref="ArgumentException"><paramref name="removed"/> does not have one entry per glyph.</exception>
+    public void RemoveGlyphs(ReadOnlySpan<bool> removed)
+    {
+        if (_haveOutput)
+        {
+            throw new InvalidOperationException("Glyphs cannot be removed during a substitution pass.");
+        }
+
+        if (removed.Length != _count)
+        {
+            throw new ArgumentException("There must be one entry per glyph.", nameof(removed));
+        }
+
+        int written = 0;
+        for (int read = 0; read < _count; read++)
+        {
+            if (removed[read])
+            {
+                continue;
+            }
+
+            _info[written] = _info[read];
+            _positions[written] = _positions[read];
+            written++;
+        }
+
+        _count = written;
+        _index = 0;
+    }
+
+    /// <summary>
     /// Gives the glyphs <paramref name="start"/> to <paramref name="end"/> (exclusive) one cluster, the smallest of their clusters, and
     /// extends the merge to the neighbouring glyphs that shared a cluster with the first or the last of them, so that no cluster is split.
     /// A stage calls this when it joins or reorders glyphs of several clusters (a ligature, a reordered syllable). During a substitution
@@ -601,6 +646,16 @@ internal sealed class ShapingBuffer
         if ((properties & GlyphProperties.Ligature) != 0)
         {
             flags |= GlyphFlags.Ligature;
+        }
+
+        if ((properties & GlyphProperties.UnsafeToBreak) != 0)
+        {
+            flags |= GlyphFlags.UnsafeToBreak;
+        }
+
+        if ((properties & GlyphProperties.UnsafeToConcat) != 0)
+        {
+            flags |= GlyphFlags.UnsafeToConcat;
         }
 
         return flags;

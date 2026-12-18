@@ -22,9 +22,14 @@ namespace PowerSharp.Text.Shaping;
 /// <item><description>Map characters to glyphs with the <c>cmap</c>, variation sequences through its format 14 subtable.</description></item>
 /// <item><description>Mirror: in a right-to-left item, mirrored characters take the glyph of their Bidi_Mirroring_Glyph unless the feature plan has the face's <c>rtlm</c>, which then gets them.</description></item>
 /// <item><description>Script-shaper preprocessing, GSUB features and GPOS features: the <see cref="FeaturePlan"/> of the item chooses the language system of the font for the request's script and language and collects the lookups of each stage; the GSUB stages apply them (<see cref="GsubApplier"/>), then the GPOS stages (<see cref="GposApplier"/>).</description></item>
-/// <item><description>Position: every glyph starts with its <c>hmtx</c> advance, or for vertical text its <c>vmtx</c> advance height downwards; GPOS adjusts them, the advances of marks become zero and attached glyphs take the offsets of the glyphs they attach to.</description></item>
-/// <item><description>Finish: the clusters are made monotonic, and the glyphs are put in visual order.</description></item>
+/// <item><description>Position: every glyph starts with its <c>hmtx</c> advance, or for vertical text its <c>vmtx</c> advance height downwards; GPOS adjusts them; when GPOS has no <c>kern</c> feature for the item, the legacy <c>kern</c> table does (<see cref="LegacyKern"/>); default-ignorable characters get zero advances, the advances of marks become zero and attached glyphs take the offsets of the glyphs they attach to; marks GPOS left unpositioned are placed by their combining class (<see cref="FallbackMarkPositioning"/>).</description></item>
+/// <item><description>Finish: default-ignorable characters become invisible glyphs (<see cref="DefaultIgnorables"/>), the clusters are made monotonic, the safe-to-break flags are set per cluster (<see cref="SafeToBreak"/>), and the glyphs are put in visual order.</description></item>
 /// </list>
+/// <para>
+/// When substitution or positioning passes a shaping limit (<c>Shaping.MaxOperationsFactor</c>, <c>Shaping.MaxBufferFactor</c>), the
+/// shaper reports PS1220 to the reporter of the face's load and shapes the item again without layout features (<see cref="ShapingLimits"/>,
+/// FR-LYT-153). A substitution that produced a glyph ID the face does not have gives <c>.notdef</c> and PS1202.
+/// </para>
 /// <para>
 /// The result depends only on the text, the request and the font data (FR-LYT-153): no platform service, culture or system font is
 /// consulted. The shaper is stateless and thread-safe.
@@ -89,18 +94,38 @@ public sealed class TextShaper
 
             MappingStage.Mirror(buffer, face, plan.GetMask(FeatureTags.Rtlm));
 
-            // Stage 5 (FR-LYT-142). A buffer that exceeds a shaping limit keeps the glyphs substitution had reached; reporting PS1220 and
-            // the unshaped fallback are T12.04.07.
+            // Stage 5 (FR-LYT-142). A buffer that passes a shaping limit is shaped again without layout features (FR-LYT-153).
             GsubApplier.Substitute(buffer, face, plan);
+            if (buffer.LimitExceeded)
+            {
+                return ShapeUnshaped(buffer, face, item, start, length, request);
+            }
 
-            // Stage 6, before any positioning feature: the default advances.
+            // Stage 6, before any positioning feature: the default advances, of glyphs the face has.
+            ShapingLimits.RepairGlyphIds(buffer, face);
             SetDefaultAdvances(buffer, face);
 
-            // Stage 6, GPOS features (FR-LYT-143); attachments are resolved once every advance is final.
-            GposApplier.Position(buffer, face, plan).Finish();
+            // Stage 6, GPOS features (FR-LYT-143), then the legacy kern table where GPOS has no kern (FR-LYT-146).
+            var positioning = GposApplier.Position(buffer, face, plan);
+            if (buffer.LimitExceeded)
+            {
+                return ShapeUnshaped(buffer, face, item, start, length, request);
+            }
+
+            if (LegacyKern.Applies(face, plan, request))
+            {
+                LegacyKern.Apply(buffer, face.Kern!);
+            }
+
+            // Attachments are resolved once every advance is final; then the marks GPOS left alone are placed (FR-LYT-147).
+            DefaultIgnorables.ZeroAdvances(buffer);
+            positioning.Finish();
+            FallbackMarkPositioning.Position(buffer, face, positioning);
 
             // Stage 7.
+            DefaultIgnorables.Hide(buffer, face);
             buffer.MakeClustersMonotonic();
+            SafeToBreak.Finish(buffer);
         }
 
         return buffer.ToShapedText(face);
@@ -122,6 +147,32 @@ public sealed class TextShaper
         }
 
         return ScriptTag.FromScript(UnicodeScript.Common);
+    }
+
+    /// <summary>Shapes an item that passed a shaping limit again without layout features, after reporting PS1220 (FR-LYT-153).</summary>
+    private static ShapedText ShapeUnshaped(ShapingBuffer exceeded, FontFace face, ReadOnlySpan<char> item, int start, int length, in ShapingRequest request)
+    {
+        ShapingLimits.Report(face, exceeded);
+        var buffer = new ShapingBuffer(start, length, request.Direction, request.Vertical);
+        NormalizationStage.Run(buffer, face, item, start);
+        MappingStage.Map(buffer, face);
+        foreach (ref GlyphInfo info in buffer.Info)
+        {
+            info.Mask = FeaturePlan.GlobalMask;
+        }
+
+        MappingStage.Mirror(buffer, face, 0);
+        GsubApplier.SetGlyphClasses(buffer, face.Gdef);
+        ShapingLimits.RepairGlyphIds(buffer, face);
+        SetDefaultAdvances(buffer, face);
+        var positioning = new GposApplier(buffer, null, face.Gdef);
+        DefaultIgnorables.ZeroAdvances(buffer);
+        positioning.Finish();
+        FallbackMarkPositioning.Position(buffer, face, positioning);
+        DefaultIgnorables.Hide(buffer, face);
+        buffer.MakeClustersMonotonic();
+        SafeToBreak.MarkAll(buffer);
+        return buffer.ToShapedText(face);
     }
 
     private static void SetDefaultAdvances(ShapingBuffer buffer, FontFace face)

@@ -57,6 +57,10 @@ internal enum GlyphAttachment : byte
 /// leaving the positions reached, at <c>Shaping.MaxOperationsFactor</c> operations or when substitution already exceeded a limit. GPOS
 /// never changes the glyphs, so the buffer cannot grow.
 /// </para>
+/// <para>
+/// Pairs, cursive neighbours, the glyphs a mark attachment looked back over and contextual matches record their glyphs for the
+/// safe-to-break flags (<see cref="SafeToBreak"/>, FR-LYT-150).
+/// </para>
 /// </remarks>
 internal sealed class GposApplier : ILookupRecursion
 {
@@ -153,6 +157,14 @@ internal sealed class GposApplier : ILookupRecursion
     public GlyphAttachment GetAttachment(int index)
     {
         return _parents[index] == 0 ? GlyphAttachment.None : _attachments[index];
+    }
+
+    /// <summary>Gets the glyph a glyph is attached to.</summary>
+    /// <param name="index">The index of the glyph in logical order.</param>
+    /// <returns>The index of the glyph it is attached to; -1 when it is not attached.</returns>
+    public int GetParent(int index)
+    {
+        return _parents[index] - 1;
     }
 
     /// <summary>Applies the lookups of one stage in order.</summary>
@@ -343,12 +355,14 @@ internal sealed class GposApplier : ILookupRecursion
     private bool ApplyPair(PairPositioningSubtable subtable, ushort glyph)
     {
         int first = _buffer.Index;
-        int second = NextGlyph(first);
+        int second = NextGlyph(first, out int examined);
         if (second < 0 || !subtable.TryGetPair(glyph, _buffer.Info[second].GlyphId, out ValueRecord firstValue, out ValueRecord secondValue))
         {
+            SafeToBreak.Mark(_buffer, first, examined + 1, false);
             return false;
         }
 
+        SafeToBreak.Mark(_buffer, first, second + 1, true);
         AddValue(first, firstValue);
         AddValue(second, secondValue);
 
@@ -366,12 +380,14 @@ internal sealed class GposApplier : ILookupRecursion
             return false;
         }
 
-        int i = PreviousGlyph(j);
+        int i = PreviousGlyph(j, out int examined);
         if (i < 0 || !subtable.TryGetAnchors(buffer.Info[i].GlyphId, out _, out AnchorTable exit) || !exit.IsPresent)
         {
+            SafeToBreak.Mark(buffer, examined, j + 1, false);
             return false;
         }
 
+        SafeToBreak.Mark(buffer, i, j + 1, true);
         (int exitX, int exitY) = _anchors.Resolve(exit);
         (int entryX, int entryY) = _anchors.Resolve(entry);
         Span<GlyphPosition> positions = buffer.Positions;
@@ -493,7 +509,9 @@ internal sealed class GposApplier : ILookupRecursion
     private bool ApplyMarkToBase(MarkAttachmentSubtable subtable, int markIndex)
     {
         Span<GlyphInfo> info = _buffer.Info;
-        int target = _previousBase[_buffer.Index];
+        int mark = _buffer.Index;
+        int target = _previousBase[mark];
+        int examined = target;
         while (target >= 0 && !AcceptsAsBase(info, target) && !subtable.BaseCoverage.Contains(info[target].GlyphId))
         {
             if (!_buffer.TryCountOperation())
@@ -502,22 +520,28 @@ internal sealed class GposApplier : ILookupRecursion
             }
 
             target = _previousBase[target];
+            examined = target;
         }
 
-        if (target < 0)
-        {
-            return false;
-        }
-
-        int baseIndex = subtable.BaseCoverage.IndexOf(info[target].GlyphId);
-        return baseIndex >= 0 && AttachMark(subtable.Marks, markIndex, subtable.Bases, baseIndex, target);
+        int baseIndex = target < 0 ? -1 : subtable.BaseCoverage.IndexOf(info[target].GlyphId);
+        bool applied = baseIndex >= 0 && AttachMark(subtable.Marks, markIndex, subtable.Bases, baseIndex, target);
+        SafeToBreak.Mark(_buffer, examined < 0 ? 0 : examined, mark + 1, applied);
+        return applied;
     }
 
     private bool ApplyMarkToLigature(MarkLigatureSubtable subtable, int markIndex)
     {
+        int mark = _buffer.Index;
+        bool applied = TryApplyMarkToLigature(subtable, markIndex, out int target);
+        SafeToBreak.Mark(_buffer, Math.Max(target, 0), mark + 1, applied);
+        return applied;
+    }
+
+    private bool TryApplyMarkToLigature(MarkLigatureSubtable subtable, int markIndex, out int target)
+    {
         Span<GlyphInfo> info = _buffer.Info;
         int mark = _buffer.Index;
-        int target = _previousBase[mark];
+        target = _previousBase[mark];
         if (target < 0)
         {
             return false;
@@ -547,6 +571,14 @@ internal sealed class GposApplier : ILookupRecursion
 
     private bool ApplyMarkToMark(MarkAttachmentSubtable subtable, int markIndex)
     {
+        int mark = _buffer.Index;
+        bool applied = TryApplyMarkToMark(subtable, markIndex, out int examined);
+        SafeToBreak.Mark(_buffer, examined, mark + 1, applied);
+        return applied;
+    }
+
+    private bool TryApplyMarkToMark(MarkAttachmentSubtable subtable, int markIndex, out int examined)
+    {
         Span<GlyphInfo> info = _buffer.Info;
         int mark = _buffer.Index;
 
@@ -554,8 +586,10 @@ internal sealed class GposApplier : ILookupRecursion
         LookupFlagFilter filter = _matcher.Filter;
         var marksOnly = new LookupFlagFilter(filter.Flags & ~IgnoreClasses, filter.MarkFilteringSet, _gdef);
         int target = -1;
+        examined = mark;
         for (int k = mark - 1; k >= 0; k--)
         {
+            examined = k;
             ref readonly GlyphInfo glyph = ref info[k];
             if (marksOnly.Ignores(glyph) || (glyph.Properties & GlyphProperties.DefaultIgnorable) != 0)
             {
@@ -647,12 +681,17 @@ internal sealed class GposApplier : ILookupRecursion
             : new GlyphPosition(AnchorResolver.Add(p.XAdvance, adjustment.XAdvance), p.YAdvance, AnchorResolver.Add(p.XOffset, adjustment.XPlacement), AnchorResolver.Add(p.YOffset, adjustment.YPlacement));
     }
 
-    /// <summary>Finds the next glyph after <paramref name="from"/> that the lookup does not ignore; it must carry the mask. -1 when there is none.</summary>
-    private int NextGlyph(int from)
+    /// <summary>
+    /// Finds the next glyph after <paramref name="from"/> that the lookup does not ignore; it must carry the mask. -1 when there is none.
+    /// <paramref name="examined"/> is the last glyph looked at (<paramref name="from"/> when none was).
+    /// </summary>
+    private int NextGlyph(int from, out int examined)
     {
         Span<GlyphInfo> info = _buffer.Info;
+        examined = from;
         for (int k = from + 1; k < info.Length; k++)
         {
+            examined = k;
             SkipDecision skip = _matcher.MaySkip(info[k], false);
             if (skip == SkipDecision.No)
             {
@@ -663,12 +702,17 @@ internal sealed class GposApplier : ILookupRecursion
         return -1;
     }
 
-    /// <summary>Finds the previous glyph before <paramref name="from"/> that the lookup does not ignore; it must carry the mask. -1 when there is none.</summary>
-    private int PreviousGlyph(int from)
+    /// <summary>
+    /// Finds the previous glyph before <paramref name="from"/> that the lookup does not ignore; it must carry the mask. -1 when there is
+    /// none. <paramref name="examined"/> is the earliest glyph looked at (<paramref name="from"/> when none was).
+    /// </summary>
+    private int PreviousGlyph(int from, out int examined)
     {
         Span<GlyphInfo> info = _buffer.Info;
+        examined = from;
         for (int k = from - 1; k >= 0; k--)
         {
+            examined = k;
             SkipDecision skip = _matcher.MaySkip(info[k], false);
             if (skip == SkipDecision.No)
             {

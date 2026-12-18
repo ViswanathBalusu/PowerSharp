@@ -108,6 +108,11 @@ internal readonly struct SequencePattern
 /// records added or removed. Nesting stops at <c>Shaping.MaxNestingLevel</c> (64) levels; every rule tried and every nested lookup counts
 /// as a shaping operation (<see cref="ShapingBuffer.TryCountOperation"/>).
 /// </para>
+/// <para>
+/// The matcher keeps the window of glyphs a match looked at, from the earliest backtrack glyph to the last input or lookahead glyph
+/// (<see cref="BeginWindow"/>, <see cref="EndWindow"/>), for the safe-to-break flags (<see cref="SafeToBreak"/>, FR-LYT-150): a rule ends
+/// its window before its lookup records apply, so nested lookups record their own.
+/// </para>
 /// </remarks>
 internal sealed class ContextMatcher
 {
@@ -120,6 +125,8 @@ internal sealed class ContextMatcher
     private readonly ShapingBuffer _buffer;
     private readonly ILookupRecursion _recursion;
     private readonly bool _substitution;
+    private int _windowStart;
+    private int _windowEnd;
 
     /// <summary>Initializes a matcher.</summary>
     /// <param name="buffer">The buffer.</param>
@@ -142,6 +149,20 @@ internal sealed class ContextMatcher
 
     /// <summary>Gets or sets the nesting level: 0 for a lookup of the feature plan, one more for each nested lookup.</summary>
     public int NestingLevel { get; set; }
+
+    /// <summary>Starts the window of a match at the glyph at the cursor (see <see cref="SafeToBreak"/>).</summary>
+    public void BeginWindow()
+    {
+        _windowStart = _buffer.BacktrackLength;
+        _windowEnd = _windowStart + 1;
+    }
+
+    /// <summary>Ends the window of a match: its glyphs after a cluster boundary become unsafe to concatenate, and to break when the match applies.</summary>
+    /// <param name="applied"><see langword="true"/> when the match succeeded and its substitution or positioning applies.</param>
+    public void EndWindow(bool applied)
+    {
+        SafeToBreak.Mark(_buffer, _windowStart, _windowEnd, applied);
+    }
 
     /// <summary>Tells whether a sequence may pass over a glyph.</summary>
     /// <param name="info">The glyph.</param>
@@ -298,7 +319,10 @@ internal sealed class ContextMatcher
         int[] positions = ArrayPool<int>.Shared.Rent(Math.Max(count, MinimumPositions));
         try
         {
-            if (!MatchInput(input, positions, out int end, out _) || !MatchLookahead(lookahead, end) || !MatchBacktrack(backtrack))
+            BeginWindow();
+            bool matched = MatchInput(input, positions, out int end, out _) && MatchLookahead(lookahead, end) && MatchBacktrack(backtrack);
+            EndWindow(matched);
+            if (!matched)
             {
                 return false;
             }
@@ -502,6 +526,7 @@ internal sealed class ContextMatcher
         while (position < stop)
         {
             position++;
+            _windowEnd = Math.Max(_windowEnd, _buffer.BacktrackLength + (position - _buffer.Index) + 1);
             ref readonly GlyphInfo glyph = ref info[position];
             SkipDecision skip = MaySkip(glyph, context);
             if (skip == SkipDecision.Yes)
@@ -530,6 +555,7 @@ internal sealed class ContextMatcher
         while (position > stop)
         {
             position--;
+            _windowStart = Math.Min(_windowStart, position);
             ref readonly GlyphInfo glyph = ref _buffer.GetBacktrack(position);
             SkipDecision skip = MaySkip(glyph, true);
             if (skip == SkipDecision.Yes)
