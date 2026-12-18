@@ -7,6 +7,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
@@ -267,6 +268,7 @@ internal sealed class PresentationPartReader
 
         PresentationPartReadResult result = BuildPages();
         ResolveCustomShows();
+        _ = SectionListMapper.Resolve(_context, _presentation, SlidesByFileId(), _partName);
         _recorder.Complete();
         foreach (ModelNode holder in _holders)
         {
@@ -799,6 +801,23 @@ internal sealed class PresentationPartReader
 
             pending.Show.SetSlides(slides);
         }
+    }
+
+    // The slides by the ID that the file gave them, for the section list (SR-DOM-012): a slide whose ID was repaired (PS0701) is not the slide that its old ID names.
+    private Dictionary<uint, Slide> SlidesByFileId()
+    {
+        var slides = new Dictionary<uint, Slide>(_slidePages.Count);
+        for (int i = 0; i < _slidePages.Count; i++)
+        {
+            ListEntry entry = _slideEntries[i];
+            Slide slide = _slidePages[i].Page;
+            if (entry.HasId && slide.PageId == entry.FileId)
+            {
+                slides[entry.FileId] = slide;
+            }
+        }
+
+        return slides;
     }
 
     // ---- photo album and kinsoku ------------------------------------------------------------------------------------------------------------------------------------

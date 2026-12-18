@@ -529,7 +529,7 @@ internal sealed class PresentationPartWriter
             _ = namespaces.UseKnown("r");
         }
 
-        UseExtensionNamespaces(namespaces, PptxNames.Presentation, _presentation);
+        UseExtensionNamespaces(namespaces, PptxNames.Presentation, ExtensionOwner);
         foreach (PlannedCustomShow planned in _shows)
         {
             UseExtensionNamespaces(namespaces, "custShow", planned.Show);
@@ -686,7 +686,7 @@ internal sealed class PresentationPartWriter
 
                 break;
             case SlotExtensionList:
-                _ = _extensions.Write(writer, PrefixP, P, PptxNames.Presentation, _presentation, _presentation.Settings.Preserved, LayoutOf(_presentation.Settings), emitter.WritePreserved);
+                _ = _extensions.Write(writer, PrefixP, P, PptxNames.Presentation, ExtensionOwner, _presentation.Settings.Preserved, LayoutOf(_presentation.Settings), emitter.WritePreserved);
                 break;
             default:
                 // Slot 6, p:smartTags, has no model; it is preserved content of its gap.
@@ -822,6 +822,10 @@ internal sealed class PresentationPartWriter
 
         return shows.MoveToImmutable();
     }
+
+    // The owner of the extension list of p:presentation that the write and presence delegates of the extension table receive: the presentation, or the plan of a save of
+    // selected slides, whose sections are trimmed to the written slides (FR-PPTX-009, SR-DOM-012). A delegate that needs the presentation takes it from the plan.
+    private object ExtensionOwner => _subset is null ? _presentation : _subset;
 
     private int WrittenSlideCount()
     {

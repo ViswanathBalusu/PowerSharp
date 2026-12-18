@@ -221,7 +221,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.03.04 — p14:sectionLst mapping and load repair
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T07.03.02, S21.01, S21.02
 - Spec: SR-DOM-012, FR-DOM-141

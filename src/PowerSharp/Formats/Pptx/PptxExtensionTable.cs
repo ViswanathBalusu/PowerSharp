@@ -372,7 +372,15 @@ internal static class PptxExtensions
     private static readonly PptxExtensionRow[] s_rows =
     [
         // p:presentation, the masters and the pages
-        Confirmed(s_presentation, "{521415D9-36F7-43E2-AB2F-B90AF26B5E84}", "p14:sectionLst", MsPptx + "2.2.5", 7),
+        Confirmed(
+            s_presentation,
+            "{521415D9-36F7-43E2-AB2F-B90AF26B5E84}",
+            "p14:sectionLst",
+            MsPptx + "2.2.5",
+            7,
+            read: Mapping.SectionListMapper.ReadExtension,
+            write: Mapping.SectionListMapper.WriteExtension,
+            isPresent: Mapping.SectionListMapper.HasSections),
         Confirmed(s_presentation, "{EFAFB233-063F-42B5-8137-9DF3F51BA10A}", "p15:sldGuideLst", MsPptx + "2.2.11", 7),
         Confirmed(s_presentation, "{2D200454-40CA-4A62-9FC3-DE9A4176ACB9}", "p15:notesGuideLst", MsPptx + "2.2.11", 7),
         Confirmed(s_sldMaster, "{27BBF7A9-308A-43DC-89C8-2F10F3537804}", "p15:sldGuideLst", MsPptx + "2.2.11", 7),
