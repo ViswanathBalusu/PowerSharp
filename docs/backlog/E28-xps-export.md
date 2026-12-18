@@ -221,7 +221,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.04.03 — Pattern brushes
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T28.04.01
 - Spec: FR-XPS-045
