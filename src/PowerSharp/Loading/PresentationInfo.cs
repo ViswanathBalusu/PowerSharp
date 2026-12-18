@@ -68,7 +68,8 @@ public sealed class PresentationInfo
     /// <summary>
     /// Gets the format of the document, detected from its content (the file name only tells PPT, PPS and POT apart); never
     /// <see cref="DocumentFormat.Unknown"/>. An encrypted OOXML package reports <see cref="DocumentFormat.Pptx"/>, the family, because the
-    /// variant is known only after decryption (spec 32 FR-SEC-001).
+    /// variant is known only after decryption (spec 32 FR-SEC-001); a rights-managed document reports the family of its protected content, the same
+    /// <see cref="DocumentFormat.Pptx"/> for an OOXML package and the member of the PPT family that the file name selects for a binary document (FR-SEC-201).
     /// </summary>
     public DocumentFormat Format { get; }
 

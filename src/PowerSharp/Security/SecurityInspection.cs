@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Formats;
+
 namespace PowerSharp.Security;
 
 /// <summary>
@@ -54,6 +56,12 @@ internal sealed record EncryptionDescription(EncryptionKind? Kind, string Cipher
 /// <param name="IsWriteProtected">Whether the document has write protection (<c>p:modifyVerifier</c>); <see langword="null"/> when the format or the encryption hides it.</param>
 /// <param name="HasSignatures">Whether the document has digital signatures; <see langword="null"/> when the format or the encryption hides them.</param>
 /// <param name="HasSensitivityLabels">Whether the document has a sensitivity label part; <see langword="null"/> when the format or the encryption hides it.</param>
+/// <param name="InnerFormat">
+/// The format family of the content of a rights-managed document (FR-SEC-201): <see cref="DocumentFormat.Pptx"/> when the compound file holds an
+/// <c>EncryptedPackage</c> stream (an OOXML package, whose variant is inside the protection), otherwise the member of the PPT family that the file name
+/// selects (a binary document); <see langword="null"/> when the document is not rights managed. It is a family, not a promise that the content is a
+/// presentation: nothing of the protected content is read.
+/// </param>
 internal sealed record SecurityInspection(
     EncryptedContainerInfo Container,
     EncryptionDescription? Encryption,
@@ -62,7 +70,8 @@ internal sealed record SecurityInspection(
     bool IsIrmProtected,
     bool? IsWriteProtected,
     bool? HasSignatures,
-    bool? HasSensitivityLabels)
+    bool? HasSensitivityLabels,
+    DocumentFormat? InnerFormat = null)
 {
     /// <summary>
     /// Gets a value indicating whether the document is encrypted: password encrypted with any scheme, supported or not, or rights managed

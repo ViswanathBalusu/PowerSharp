@@ -70,6 +70,10 @@ internal interface IInspectionSecurity
 /// The container as this half read it, when it learned more than the detector (a rejection found in the descriptor), or <see langword="null"/> to keep
 /// what the detector found.
 /// </param>
+/// <param name="InnerFormat">
+/// The format family of the content of a rights-managed document (FR-SEC-201, <see cref="SecurityInspection.InnerFormat"/>), or <see langword="null"/> when
+/// the document is not rights managed or this half does not know.
+/// </param>
 internal sealed record InspectionSecurityFacts(
     bool IsEncrypted,
     bool IsPasswordProtected,
@@ -78,7 +82,8 @@ internal sealed record InspectionSecurityFacts(
     bool? IsWriteProtected = null,
     bool? HasSignatures = null,
     EncryptionInfo? Encryption = null,
-    EncryptedContainerInfo? Container = null)
+    EncryptedContainerInfo? Container = null,
+    DocumentFormat? InnerFormat = null)
 {
     /// <summary>Maps what <see cref="SecurityInspector.Inspect"/> found to the facts of the contract.</summary>
     /// <param name="inspection">The inspection.</param>
@@ -95,7 +100,8 @@ internal sealed record InspectionSecurityFacts(
             inspection.IsWriteProtected,
             inspection.HasSignatures,
             inspection.Encryption?.ToInfo(),
-            inspection.Container);
+            inspection.Container,
+            inspection.InnerFormat);
     }
 
     /// <summary>

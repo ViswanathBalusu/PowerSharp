@@ -28,7 +28,8 @@ namespace PowerSharp.Security;
 /// <para>
 /// <see cref="Inspect"/> reads the container and its descriptor and nothing of the encrypted package: encryption kind, cipher, key size, hash, spin
 /// count and integrity presence for OOXML (agile and standard), PPT (RC4 CryptoAPI) and ODF packages; whether the properties can be read without the
-/// password (FR-SEC-007); rights management (FR-SEC-200, by <see cref="IrmDetector"/>: the <c>DRMContent</c> stream and the DRM transform of the data spaces); and, where the format
+/// password (FR-SEC-007); rights management (FR-SEC-200, by <see cref="IrmDetector"/>: the <c>DRMContent</c> stream and the DRM transform of the data spaces) with the format family
+/// of the protected content (<see cref="SecurityInspection.InnerFormat"/>, FR-SEC-201); and, where the format
 /// stores them unencrypted, write protection, signatures and the sensitivity label part. It never throws for a scheme it cannot handle: the scheme is
 /// described and the rejection is part of the result (FR-SEC-201), so that <c>Inspect</c> reports what a load would refuse.
 /// </para>
@@ -53,6 +54,7 @@ internal static class SecurityInspector
     internal const string EncryptedSummaryName = "EncryptedSummary";
 
     private const string EncryptionInfoName = "EncryptionInfo";
+    private const string EncryptedPackageName = "EncryptedPackage";
     private const string OfficeDocumentRelationshipType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument";
     private const string ClassificationLabelsRelationshipType = "http://schemas.microsoft.com/office/2020/02/relationships/classificationlabels";
     private const string ModifyVerifierName = "modifyVerifier";
@@ -197,7 +199,8 @@ internal static class SecurityInspector
                 IsIrmProtected: true,
                 IsWriteProtected: null,
                 HasSignatures: null,
-                HasSensitivityLabels: null);
+                HasSensitivityLabels: null,
+                InnerFormat: InnerFormatOfRightsManaged(file.Root, fileName));
         }
 
         switch (format)
@@ -214,6 +217,14 @@ internal static class SecurityInspector
             default:
                 return Unprotected(signatures: null);
         }
+    }
+
+    // The family of what a rights-managed compound file protects, from the names of its root entries and the file name only (FR-SEC-201): an OOXML
+    // package is stored as the EncryptedPackage stream, and a binary document as the DRMContent stream alone. Nothing of the protected content or of the
+    // publishing license is read (FR-SEC-202).
+    private static DocumentFormat InnerFormatOfRightsManaged(CfbStorage root, string? fileName)
+    {
+        return root.GetStream(EncryptedPackageName) is not null ? DocumentFormat.Pptx : PptFormatDetection.FromPath(fileName);
     }
 
     private static SecurityInspection ExamineEncryptedOoxml(CompoundFile file, Stream source, OperationScope scope, IEncryptionServices services, bool describe)
