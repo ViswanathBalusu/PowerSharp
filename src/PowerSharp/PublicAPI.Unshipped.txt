@@ -9851,3 +9851,10 @@ PowerSharp.Shapes.Geometry.CustomGeometryBuilder.MoveTo(PowerSharp.Primitives.Le
 PowerSharp.Shapes.Geometry.CustomGeometryBuilder.QuadraticBezierTo(PowerSharp.Primitives.Length cx, PowerSharp.Primitives.Length cy, PowerSharp.Primitives.Length x, PowerSharp.Primitives.Length y) -> PowerSharp.Shapes.Geometry.CustomGeometryBuilder!
 PowerSharp.Shapes.Geometry.CustomGeometryBuilder.SetTextRect(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length top, PowerSharp.Primitives.Length right, PowerSharp.Primitives.Length bottom) -> PowerSharp.Shapes.Geometry.CustomGeometryBuilder!
 static PowerSharp.Shapes.Geometry.CustomGeometry.CreateBuilder() -> PowerSharp.Shapes.Geometry.CustomGeometryBuilder!
+PowerSharp.Shapes.Geometry.CustomGeometry.WithCommand(int pathIndex, int commandIndex, PowerSharp.Shapes.Geometry.PathCommand! command) -> PowerSharp.Shapes.Geometry.CustomGeometry!
+PowerSharp.Shapes.Geometry.CustomGeometry.WithGuide(string! name, PowerSharp.Shapes.Geometry.GuideFormula! formula) -> PowerSharp.Shapes.Geometry.CustomGeometry!
+PowerSharp.Shapes.Geometry.CustomGeometry.WithInsertedCommand(int pathIndex, int commandIndex, PowerSharp.Shapes.Geometry.PathCommand! command) -> PowerSharp.Shapes.Geometry.CustomGeometry!
+PowerSharp.Shapes.Geometry.CustomGeometry.WithInsertedPath(int index, PowerSharp.Shapes.Geometry.GeometryPath! path) -> PowerSharp.Shapes.Geometry.CustomGeometry!
+PowerSharp.Shapes.Geometry.CustomGeometry.WithPath(int index, PowerSharp.Shapes.Geometry.GeometryPath! path) -> PowerSharp.Shapes.Geometry.CustomGeometry!
+PowerSharp.Shapes.Geometry.CustomGeometry.WithoutCommand(int pathIndex, int commandIndex) -> PowerSharp.Shapes.Geometry.CustomGeometry!
+PowerSharp.Shapes.Geometry.CustomGeometry.WithoutPath(int index) -> PowerSharp.Shapes.Geometry.CustomGeometry!

@@ -176,18 +176,7 @@ public sealed partial record CustomGeometry
     {
         for (int i = 0; i < guides.Count; i++)
         {
-            GeometryGuide guide = guides[i];
-            string where = string.Create(CultureInfo.InvariantCulture, $"{kind} {i} ('{Clip(guide.Name)}')");
-            string? problem = FindNameProblem(guide.Name, where + " name");
-            if (problem is not null)
-            {
-                return problem;
-            }
-
-            GuideFormula formula = guide.Formula;
-            problem = FindValueProblem(formula.A, where + " operand 1")
-                ?? (formula.B is { } b ? FindValueProblem(b, where + " operand 2") : null)
-                ?? (formula.C is { } c ? FindValueProblem(c, where + " operand 3") : null);
+            string? problem = FindGuideProblem(guides[i], kind, i);
             if (problem is not null)
             {
                 return problem;
@@ -195,6 +184,26 @@ public sealed partial record CustomGeometry
         }
 
         return null;
+    }
+
+    /// <summary>Finds the first problem of one guide or adjust value.</summary>
+    /// <param name="guide">The guide.</param>
+    /// <param name="kind">What the guide is called in a message ("Guide" or "Adjust value").</param>
+    /// <param name="index">The zero-based index of the guide in its list.</param>
+    /// <returns>The message, or <see langword="null"/> when the guide is valid.</returns>
+    internal static string? FindGuideProblem(GeometryGuide guide, string kind, int index)
+    {
+        string where = string.Create(CultureInfo.InvariantCulture, $"{kind} {index} ('{Clip(guide.Name)}')");
+        string? problem = FindNameProblem(guide.Name, where + " name");
+        if (problem is not null)
+        {
+            return problem;
+        }
+
+        GuideFormula formula = guide.Formula;
+        return FindValueProblem(formula.A, where + " operand 1")
+            ?? (formula.B is { } b ? FindValueProblem(b, where + " operand 2") : null)
+            ?? (formula.C is { } c ? FindValueProblem(c, where + " operand 3") : null);
     }
 
     private static string? FindHandleProblem(AdjustHandle? handle, int index)
