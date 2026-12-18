@@ -6,6 +6,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.Formats.Ppt;
+using PowerSharp.Formats.Pptx;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Formats;
@@ -17,9 +18,10 @@ namespace PowerSharp.Formats;
 /// <para>
 /// The built-in table, <see cref="BuiltIn"/>, is two static arrays that name every reader and writer of the core
 /// assembly directly; nothing is discovered by reflection, so the table is NativeAOT and trimming safe. A format epic
-/// registers its reader and writer by replacing the stub entry of its formats in those arrays (E21 for the PPTX
-/// family, E22 for the binary formats, E23 for the OpenDocument formats). Until then the stub of a format throws
-/// <see cref="FeatureNotSupportedException"/> when it is asked to read or write.
+/// registers its reader and writer in those arrays: <see cref="PptxFormat"/> serves the PPTX family (E21, spec 21),
+/// <see cref="PptFormat"/> the binary formats (E22), and the OpenDocument formats (E23) still have a stub entry. An
+/// entry point of a format whose stages have not landed throws <see cref="FeatureNotSupportedException"/> when it is
+/// asked to read or write.
 /// </para>
 /// <para>
 /// A format that no entry lists, such as <see cref="DocumentFormat.Unknown"/> or <see cref="DocumentFormat.Ppt95"/>,
@@ -30,18 +32,12 @@ namespace PowerSharp.Formats;
 /// </remarks>
 internal sealed class FormatTable
 {
-    private static readonly PendingFormat s_pptx = new(
-        [
-            DocumentFormat.Pptx, DocumentFormat.Pptm, DocumentFormat.Ppsx, DocumentFormat.Ppsm,
-            DocumentFormat.Potx, DocumentFormat.Potm, DocumentFormat.PptxFlatXml,
-        ],
-        "E21 (spec 21)");
 
     private static readonly PendingFormat s_odf = new([DocumentFormat.Odp, DocumentFormat.Otp, DocumentFormat.Fodp], "E23 (spec 23)");
 
-    private static readonly IPresentationReader[] s_builtInReaders = [s_pptx, PptFormat.Instance, s_odf];
+    private static readonly IPresentationReader[] s_builtInReaders = [PptxFormat.Instance, PptFormat.Instance, s_odf];
 
-    private static readonly IPresentationWriter[] s_builtInWriters = [s_pptx, PptFormat.Instance, s_odf];
+    private static readonly IPresentationWriter[] s_builtInWriters = [PptxFormat.Instance, PptFormat.Instance, s_odf];
 
     // The file extensions of the native formats (spec 00 section 5, spec 21 FR-PPTX-003, spec 22, spec 23).
     private static readonly (string Extension, DocumentFormat Format)[] s_extensions =
