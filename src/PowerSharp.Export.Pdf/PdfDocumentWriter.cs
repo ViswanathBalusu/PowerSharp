@@ -49,6 +49,9 @@ internal sealed record PdfDocumentWriterSettings
 
     /// <summary>Gets the resolved values of the information dictionary (T27.14.01), or <see langword="null"/> or an empty value to write none.</summary>
     public PdfInformation? Information { get; init; }
+
+    /// <summary>Gets what the XMP packet carries besides the information values (T27.14.02), or <see langword="null"/> to write no XMP.</summary>
+    public XmpMetadata? Xmp { get; init; }
 }
 
 /// <summary>
@@ -70,7 +73,7 @@ internal sealed record PdfDocumentWriterSettings
 /// <b>Pages.</b> <see cref="PdfPageEmitter"/> translates each page; what it cannot write yet is listed there and throws
 /// <see cref="NotSupportedException"/>. <see cref="Capabilities"/> declares <see cref="BackendCapabilities.Links"/> and
 /// <see cref="BackendCapabilities.StructureTags"/>, so that links, tags and artifacts reach the emitter, which ignores them until their
-/// stories land; every other construct is rewritten by the shared planner (glyph runs become outlines, effects become raster islands).
+/// stories land, and <see cref="BackendCapabilities.PatternPaint"/>, so that pattern paints become tiling patterns (T27.07.02); every other construct is rewritten by the shared planner (glyph runs become outlines, effects become raster islands).
 /// A value clamped to the implementation limits of the profile is reported as <c>PS2706</c> once per page.
 /// </para>
 /// <para>
@@ -83,7 +86,7 @@ internal sealed record PdfDocumentWriterSettings
 internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
 {
     /// <summary>The constructs the writer declares to the planner today; the profile-dependent set comes with T27.05.05.</summary>
-    public const BackendCapabilities SupportedCapabilities = BackendCapabilities.Links | BackendCapabilities.StructureTags;
+    public const BackendCapabilities SupportedCapabilities = BackendCapabilities.Links | BackendCapabilities.StructureTags | BackendCapabilities.PatternPaint;
 
     private const int InitialContentCapacity = 16 * 1024;
 
@@ -99,6 +102,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     private ObjectStreamPacker? _packer;
     private PageTreeBuilder? _pages;
     private FormXObjectRegistry? _forms;
+    private TilingPatternWriter? _patterns;
     private bool _prePassDone;
     private PooledBufferWriter? _content;
     private byte[]? _fileId;
@@ -174,6 +178,9 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     /// <summary>Gets the number of sub-lists written as Form XObjects so far (T27.07.01).</summary>
     public int FormXObjectCount => _forms?.FormCount ?? 0;
 
+    /// <summary>Gets the number of tiling patterns written so far (T27.07.02).</summary>
+    public int TilingPatternCount => _patterns?.PatternCount ?? 0;
+
     /// <summary>Gets the 16 bytes of the file identifier once <see cref="EndDocument"/> has succeeded, or <see langword="null"/> before.</summary>
     public ReadOnlyMemory<byte>? FileId => _fileId;
 
@@ -198,6 +205,8 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         _packer = new ObjectStreamPacker(_objects, _streams, _settings.MaxObjectsPerObjectStream, UsesObjectStreams);
         _pages = new PageTreeBuilder(_objects, _packer);
         _forms = new FormXObjectRegistry(_objects, _streams, _contentSettings, _settings.CompressContentStreams ? PdfStreamFilter.Flate : PdfStreamFilter.None);
+        _patterns = new TilingPatternWriter(_objects, _streams, _contentSettings, _settings.CompressContentStreams ? PdfStreamFilter.Flate : PdfStreamFilter.None, _forms);
+        _forms.Patterns = _patterns;
         PdfFileStructure.WriteHeader(_output, _settings.MajorVersion, _settings.MinorVersion);
         _state = State.Open;
     }
@@ -255,14 +264,14 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
             _forms!.CountPage(page, ct);
         }
 
-        PdfPageEmitter emitter = new(content, new PdfResourceScope(), _forms);
+        PdfPageEmitter emitter = new(content, new PdfResourceScope(), _forms, _patterns);
         emitter.EmitPage(page, ct);
 
         PdfStreamFilter filter = _settings.CompressContentStreams ? PdfStreamFilter.Flate : PdfStreamFilter.None;
         _ = _streams!.Write(contentsNumber, buffer.WrittenSpan, filter);
         _ = _pages.AddPage(new PdfPageEntry(page.PageSize.Width, page.PageSize.Height, contentsNumber, emitter.Resources));
 
-        ReportClampedValues(pageIndex, content.ClampedValueCount + _forms!.TakeClampedValueCount());
+        ReportClampedValues(pageIndex, content.ClampedValueCount + _forms!.TakeClampedValueCount() + _patterns!.TakeClampedValueCount());
         _state = State.Open;
     }
 
@@ -285,7 +294,23 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         DeferredObjectQueue deferred = new();
         deferred.Add(PdfDeferredPhase.PageTree, _pages.Finish);
         int infoNumber = 0;
-        if (_settings.Information is { IsEmpty: false } information)
+        PdfInformation? information = _settings.Information;
+        int xmpNumber = 0;
+        if (_settings.Xmp is { } xmp)
+        {
+            // T27.14.02: the XMP stream is written before the information dictionary, which then takes the values that agree with it (FR-PDF-274).
+            deferred.Add(
+                PdfDeferredPhase.Metadata,
+                () =>
+                {
+                    XmpPacket packet = XmpWriter.Build(information, xmp, _pages.PageCount, _settings.Diagnostics);
+                    information = packet.Information;
+                    xmpNumber = objects.AllocateObjectNumber();
+                    _ = XmpWriter.WriteStream(objects, _streams!, xmpNumber, packet.Content.Span);
+                });
+        }
+
+        if (information is not null)
         {
             // T27.14.01: the information dictionary is numbered when it is written, after the objects that precede it (FR-PDF-040).
             PdfDateForm dateForm = _settings.MajorVersion >= 2 ? PdfDateForm.Pdf2 : PdfDateForm.Pdf1;
@@ -293,12 +318,17 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
                 PdfDeferredPhase.Information,
                 () =>
                 {
+                    if (information is not { IsEmpty: false } resolved)
+                    {
+                        return;
+                    }
+
                     infoNumber = objects.AllocateObjectNumber();
-                    InfoDictionaryWriter.Write(objects, infoNumber, information, dateForm, packer);
+                    InfoDictionaryWriter.Write(objects, infoNumber, resolved, dateForm, packer);
                 });
         }
 
-        deferred.Add(PdfDeferredPhase.Catalog, () => CatalogWriter.Write(objects, new PdfCatalogEntries(), packer));
+        deferred.Add(PdfDeferredPhase.Catalog, () => CatalogWriter.Write(objects, new PdfCatalogEntries { Metadata = xmpNumber }, packer));
         deferred.WriteAll();
 
         // FR-PDF-028 and FR-PDF-029: the last object stream belongs to the bytes that the identifier covers.

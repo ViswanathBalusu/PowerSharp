@@ -931,7 +931,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.14.02 — XMP packet writer
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T27.14.01
 - Spec: FR-PDF-272..274, FR-PDF-280, FR-PDF-281, SR-PDF-005, SR-PDF-008
