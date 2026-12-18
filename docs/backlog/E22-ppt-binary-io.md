@@ -182,7 +182,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.03.03 — Master, slide and notes lists
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T22.03.01
 - Spec: FR-PPT-044, FR-PPT-045, FR-PPT-046
