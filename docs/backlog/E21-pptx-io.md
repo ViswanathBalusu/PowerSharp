@@ -758,7 +758,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.11.01 — Package-level repairs
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T21.01.08
 - Spec: FR-PPTX-022, FR-PPTX-033, FR-PPTX-240

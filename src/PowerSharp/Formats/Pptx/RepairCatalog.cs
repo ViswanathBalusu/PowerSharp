@@ -161,6 +161,10 @@ internal sealed class RepairLog
     /// <param name="partName">The name of the part that is repaired (the part that holds the problem), compared ordinally.</param>
     /// <param name="arguments">The template arguments of the message, as <see cref="DiagnosticsReporter"/> takes them.</param>
     /// <param name="elementRef">The canonical element reference of the diagnostic, or <see langword="null"/>.</param>
+    /// <param name="location">
+    /// Where the first occurrence is inside the part (for example the XML path of a relationship), or <see langword="null"/> to name the part alone. Its part
+    /// name is replaced by <paramref name="partName"/>, so that the diagnostic and the entry of the log name the same part.
+    /// </param>
     /// <returns><see langword="true"/> when this was the first report of the pair and the diagnostic was raised; <see langword="false"/> when it only counted a repeat.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="descriptor"/> or <paramref name="partName"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The code of <paramref name="descriptor"/> is not a repair of spec 21 section 6.10.</exception>
@@ -168,7 +172,8 @@ internal sealed class RepairLog
         DiagnosticDescriptor descriptor,
         string partName,
         ReadOnlySpan<KeyValuePair<string, string>> arguments = default,
-        string? elementRef = null)
+        string? elementRef = null,
+        DiagnosticLocation? location = null)
     {
         ArgumentNullException.ThrowIfNull(descriptor);
         ArgumentNullException.ThrowIfNull(partName);
@@ -189,7 +194,8 @@ internal sealed class RepairLog
             _entries.Add(new Entry(row!, descriptor, partName));
         }
 
-        _diagnostics.Report(descriptor, new DiagnosticLocation(PartName: partName), arguments, deduplicationKey: descriptor.Code.Value, elementRef: elementRef);
+        DiagnosticLocation where = location is null ? new DiagnosticLocation(PartName: partName) : location with { PartName = partName };
+        _diagnostics.Report(descriptor, where, arguments, deduplicationKey: descriptor.Code.Value, elementRef: elementRef);
         return true;
     }
 

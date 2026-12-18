@@ -144,12 +144,16 @@ internal sealed class PartGraph
     /// <summary>Builds the graph of a package and reports the repairs PS2104, PS2105, PS2107 and PS2113.</summary>
     /// <param name="package">The package.</param>
     /// <param name="scope">The operation, which supplies the diagnostics reporter and the cancellation.</param>
+    /// <param name="repairs">
+    /// The repair log of the load, or <see langword="null"/>: with a log the repairs go through it, once per (code, part) (FR-PPTX-240); without one they are
+    /// reported to the reporter of <paramref name="scope"/> directly.
+    /// </param>
     /// <returns>The graph.</returns>
-    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="package"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
     /// <exception cref="ObjectDisposedException">The relationships of a part were not read yet, and the package or its operation has ended.</exception>
     /// <exception cref="ResourceLimitExceededException">A relationships part exceeds a limit.</exception>
-    public static PartGraph Build(OpcPackage package, OperationScope scope)
+    public static PartGraph Build(OpcPackage package, OperationScope scope, RepairLog? repairs = null)
     {
         ArgumentNullException.ThrowIfNull(package);
         ArgumentNullException.ThrowIfNull(scope);
@@ -165,7 +169,7 @@ internal sealed class PartGraph
         foreach (Relationship relationship in package.Relationships)
         {
             checkpoint.Tick();
-            Follow(package, null, null, relationship, diagnostics, byName, nodes, packageEdges, links);
+            Follow(package, null, null, relationship, diagnostics, repairs, byName, nodes, packageEdges, links);
         }
 
         for (int cursor = 0; cursor < nodes.Count; cursor++)
@@ -175,7 +179,7 @@ internal sealed class PartGraph
             foreach (Relationship relationship in node.Part.Relationships)
             {
                 checkpoint.Tick();
-                Follow(package, node, node.Name, relationship, diagnostics, byName, nodes, null, links);
+                Follow(package, node, node.Name, relationship, diagnostics, repairs, byName, nodes, null, links);
             }
         }
 
@@ -186,7 +190,14 @@ internal sealed class PartGraph
             if (!byName.ContainsKey(part.Name) && !part.Name.IsRelationshipsPart)
             {
                 unreachable.Add(part);
-                diagnostics.Report(DiagnosticDescriptors.UnreachablePartDropped, new DiagnosticLocation(PartName: part.Name.Value));
+                if (repairs is not null)
+                {
+                    _ = repairs.Report(DiagnosticDescriptors.UnreachablePartDropped, part.Name.Value);
+                }
+                else
+                {
+                    diagnostics.Report(DiagnosticDescriptors.UnreachablePartDropped, new DiagnosticLocation(PartName: part.Name.Value));
+                }
             }
         }
 
@@ -216,12 +227,13 @@ internal sealed class PartGraph
         PartName? source,
         Relationship relationship,
         DiagnosticsReporter diagnostics,
+        RepairLog? repairs,
         Dictionary<PartName, PartGraphNode> byName,
         List<PartGraphNode> nodes,
         List<PartGraphEdge>? packageEdges,
         List<PartGraphLink> links)
     {
-        ResolvedRelationship resolved = RelationshipResolver.Resolve(package, source, relationship, diagnostics);
+        ResolvedRelationship resolved = RelationshipResolver.Resolve(package, source, relationship, diagnostics, repairs);
         if (!resolved.IsEdge)
         {
             links.Add(new PartGraphLink(source, relationship, resolved.Kind));

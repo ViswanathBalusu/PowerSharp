@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using PowerSharp.Diagnostics;
+using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Progress;
@@ -79,10 +80,18 @@ internal static class PartDispatcher
     /// <summary>Dispatches every part of a graph, in the order of <see cref="PartGraph.Nodes"/>, and reports PS2101 and PS2102.</summary>
     /// <param name="graph">The part graph.</param>
     /// <param name="scope">The operation, which supplies the diagnostics reporter and the cancellation.</param>
+    /// <param name="repairs">
+    /// The repair log of the load, or <see langword="null"/>: with a log PS2101 and PS2102 go through it, once per part (FR-PPTX-240); without one they are
+    /// reported to the reporter of <paramref name="scope"/> directly.
+    /// </param>
+    /// <param name="undeclared">
+    /// The parts that <c>[Content_Types].xml</c> gave no content type, whose content type the package layer inferred (PS0623), or <see langword="null"/> when
+    /// that is not known; see <see cref="Dispatch"/>.
+    /// </param>
     /// <returns>One result per node, in node order.</returns>
-    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="graph"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public static IReadOnlyList<DispatchedPart> DispatchAll(PartGraph graph, OperationScope scope)
+    public static IReadOnlyList<DispatchedPart> DispatchAll(PartGraph graph, OperationScope scope, RepairLog? repairs = null, IReadOnlySet<PartName>? undeclared = null)
     {
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(scope);
@@ -93,7 +102,7 @@ internal static class PartDispatcher
         foreach (PartGraphNode node in graph.Nodes)
         {
             checkpoint.Tick();
-            result.Add(Dispatch(node, diagnostics));
+            result.Add(Dispatch(node, diagnostics, repairs, undeclared is null || !undeclared.Contains(node.Name)));
         }
 
         return new ReadOnlyCollection<DispatchedPart>(result);
@@ -102,15 +111,26 @@ internal static class PartDispatcher
     /// <summary>Dispatches one part and reports PS2101 or PS2102 when the content type is missing or does not match.</summary>
     /// <param name="node">The part, as a node of the part graph.</param>
     /// <param name="diagnostics">The reporter of the operation.</param>
+    /// <param name="repairs">The repair log of the load, or <see langword="null"/> to report to <paramref name="diagnostics"/> directly.</param>
+    /// <param name="contentTypeDeclared">
+    /// <see langword="false"/> when <c>[Content_Types].xml</c> gave the part no content type and the package layer inferred one from the extension and the first
+    /// bytes (PS0623). The part is then a part without content type whatever was inferred: it is reported with PS2101, and the content type is inferred "from
+    /// relationship type, then extension" (spec 21 section 6.10): the first incoming relationship whose type the table knows decides, or the inferred content type
+    /// when the two agree as described for <see cref="DispatchAll"/>; without such a relationship the inferred content type decides.
+    /// </param>
     /// <returns>The result.</returns>
-    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    public static DispatchedPart Dispatch(PartGraphNode node, DiagnosticsReporter diagnostics)
+    /// <exception cref="ArgumentNullException"><paramref name="node"/> or <paramref name="diagnostics"/> is <see langword="null"/>.</exception>
+    public static DispatchedPart Dispatch(PartGraphNode node, DiagnosticsReporter diagnostics, RepairLog? repairs = null, bool contentTypeDeclared = true)
     {
         ArgumentNullException.ThrowIfNull(node);
         ArgumentNullException.ThrowIfNull(diagnostics);
 
         string contentType = node.Part.ContentType;
         bool hasContentRow = PptxPartTable.TryGetByContentType(contentType, out PptxPartRow? contentRow);
+        if (!contentTypeDeclared)
+        {
+            return DispatchUndeclared(node, contentType, hasContentRow ? contentRow : null, diagnostics, repairs);
+        }
 
         PptxPartRow? firstKnown = null;
         foreach (PartGraphEdge edge in node.Incoming)
@@ -145,19 +165,49 @@ internal static class PartDispatcher
 
             if (missing)
             {
-                Report(DiagnosticDescriptors.ContentTypeMissing, node, diagnostics);
+                Report(DiagnosticDescriptors.ContentTypeMissing, node, diagnostics, repairs);
             }
 
             return new DispatchedPart(node, PptxPartTable.Get(PartKind.Unknown), PartDispatchBasis.None, null);
         }
 
         // A known relationship type and no agreeing content type: the relationship type wins (FR-PPTX-022).
-        Report(missing ? DiagnosticDescriptors.ContentTypeMissing : DiagnosticDescriptors.ContentTypeMismatch, node, diagnostics);
+        Report(missing ? DiagnosticDescriptors.ContentTypeMissing : DiagnosticDescriptors.ContentTypeMismatch, node, diagnostics, repairs);
         return new DispatchedPart(node, firstKnown, PartDispatchBasis.RelationshipType, firstKnown);
     }
 
-    private static void Report(DiagnosticDescriptor descriptor, PartGraphNode node, DiagnosticsReporter diagnostics)
+    // A part without a declared content type (PS2101): the relationship type first, then the content type that the package layer inferred from the extension.
+    private static DispatchedPart DispatchUndeclared(PartGraphNode node, string contentType, PptxPartRow? contentRow, DiagnosticsReporter diagnostics, RepairLog? repairs)
     {
+        Report(DiagnosticDescriptors.ContentTypeMissing, node, diagnostics, repairs);
+        foreach (PartGraphEdge edge in node.Incoming)
+        {
+            if (!PptxPartTable.TryGetByRelationshipType(edge.Relationship.Type, out PptxPartRow? relationshipRow))
+            {
+                continue;
+            }
+
+            if (contentRow is not null && TryAgree(contentRow, relationshipRow, contentType, out PptxPartRow? agreed, out PartDispatchBasis basis))
+            {
+                return new DispatchedPart(node, agreed, basis, relationshipRow);
+            }
+
+            return new DispatchedPart(node, relationshipRow, PartDispatchBasis.RelationshipType, relationshipRow);
+        }
+
+        return contentRow is not null
+            ? new DispatchedPart(node, contentRow, PartDispatchBasis.ContentType, null)
+            : new DispatchedPart(node, PptxPartTable.Get(PartKind.Unknown), PartDispatchBasis.None, null);
+    }
+
+    private static void Report(DiagnosticDescriptor descriptor, PartGraphNode node, DiagnosticsReporter diagnostics, RepairLog? repairs)
+    {
+        if (repairs is not null)
+        {
+            _ = repairs.Report(descriptor, node.Name.Value);
+            return;
+        }
+
         diagnostics.Report(descriptor, new DiagnosticLocation(PartName: node.Name.Value));
     }
 

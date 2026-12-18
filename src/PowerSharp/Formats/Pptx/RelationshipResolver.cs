@@ -69,9 +69,13 @@ internal static class RelationshipResolver
     /// <param name="source">The part that holds the relationship, or <see langword="null"/> for a package relationship.</param>
     /// <param name="relationship">The relationship.</param>
     /// <param name="diagnostics">The reporter of the operation.</param>
+    /// <param name="repairs">
+    /// The repair log of the load, or <see langword="null"/>: with a log the repairs go through it, once per (code, source part) (FR-PPTX-240); without one they
+    /// are reported to <paramref name="diagnostics"/> directly.
+    /// </param>
     /// <returns>What the relationship leads to.</returns>
-    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    public static ResolvedRelationship Resolve(OpcPackage package, PartName? source, Relationship relationship, DiagnosticsReporter diagnostics)
+    /// <exception cref="ArgumentNullException">An argument other than <paramref name="repairs"/> is <see langword="null"/>.</exception>
+    public static ResolvedRelationship Resolve(OpcPackage package, PartName? source, Relationship relationship, DiagnosticsReporter diagnostics, RepairLog? repairs = null)
     {
         ArgumentNullException.ThrowIfNull(package);
         ArgumentNullException.ThrowIfNull(relationship);
@@ -84,21 +88,21 @@ internal static class RelationshipResolver
 
         if (!TryResolveTarget(source, relationship.Target, out PartName target))
         {
-            diagnostics.Report(DiagnosticDescriptors.RelationshipTargetInvalid, Locate(source, relationship));
+            Repair(DiagnosticDescriptors.RelationshipTargetInvalid, source, relationship, diagnostics, repairs);
             return new ResolvedRelationship(RelationshipResolution.Invalid, null);
         }
 
         OpcPart? part = package.GetPart(target);
         if (part is null)
         {
-            diagnostics.Report(DiagnosticDescriptors.RelationshipTargetMissing, Locate(source, relationship));
+            Repair(DiagnosticDescriptors.RelationshipTargetMissing, source, relationship, diagnostics, repairs);
             return new ResolvedRelationship(RelationshipResolution.Missing, null);
         }
 
         // The names are equal ignoring case; a different spelling means that the target names the ignored duplicate (FR-PPTX-033).
         if (!string.Equals(target.Value, part.Name.Value, StringComparison.Ordinal))
         {
-            diagnostics.Report(DiagnosticDescriptors.PartNameConflict, Locate(source, relationship), deduplicationKey: part.Name.Value);
+            Repair(DiagnosticDescriptors.PartNameConflict, source, relationship, diagnostics, repairs, part.Name.Value);
         }
 
         return new ResolvedRelationship(RelationshipResolution.Part, part);
@@ -132,6 +136,25 @@ internal static class RelationshipResolver
         }
 
         return s_packageRoot.TryResolve(target, out resolved);
+    }
+
+    // A repair of the catalog: through the log when there is one (keyed by the part that holds the relationship), otherwise to the reporter.
+    private static void Repair(
+        DiagnosticDescriptor descriptor,
+        PartName? source,
+        Relationship relationship,
+        DiagnosticsReporter diagnostics,
+        RepairLog? repairs,
+        string? deduplicationKey = null)
+    {
+        DiagnosticLocation location = Locate(source, relationship);
+        if (repairs is not null)
+        {
+            _ = repairs.Report(descriptor, location.PartName!, location: location);
+            return;
+        }
+
+        diagnostics.Report(descriptor, location, deduplicationKey: deduplicationKey);
     }
 
     private static DiagnosticLocation Locate(PartName? source, Relationship relationship)
