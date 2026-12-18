@@ -191,3 +191,38 @@ PowerSharp.Export.Web.WebResourceKind.Stylesheet = 8 -> PowerSharp.Export.Web.We
 PowerSharp.Export.Web.WebResourceKind.Video = 4 -> PowerSharp.Export.Web.WebResourceKind
 static PowerSharp.Export.Web.WebResource.operator !=(PowerSharp.Export.Web.WebResource? left, PowerSharp.Export.Web.WebResource? right) -> bool
 static PowerSharp.Export.Web.WebResource.operator ==(PowerSharp.Export.Web.WebResource? left, PowerSharp.Export.Web.WebResource? right) -> bool
+PowerSharp.Export.Web.Templating.TrustedHtml
+PowerSharp.Export.Web.Templating.TrustedHtml.Html.get -> string!
+PowerSharp.Export.Web.Templating.TrustedHtml.TrustedHtml(string! html) -> void
+PowerSharp.Export.Web.Templating.WebValue
+PowerSharp.Export.Web.Templating.WebValue.IsTruthy.get -> bool
+PowerSharp.Export.Web.Templating.WebValue.Items.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Export.Web.Templating.WebValue!>!
+PowerSharp.Export.Web.Templating.WebValue.Kind.get -> PowerSharp.Export.Web.Templating.WebValueKind
+PowerSharp.Export.Web.Templating.WebValue.Members.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, PowerSharp.Export.Web.Templating.WebValue!>>!
+PowerSharp.Export.Web.Templating.WebValue.TryGetBoolean(out bool value) -> bool
+PowerSharp.Export.Web.Templating.WebValue.TryGetMember(string! name, out PowerSharp.Export.Web.Templating.WebValue! value) -> bool
+PowerSharp.Export.Web.Templating.WebValue.TryGetNumber(out double value) -> bool
+PowerSharp.Export.Web.Templating.WebValue.TryGetText(out string! value) -> bool
+PowerSharp.Export.Web.Templating.WebValue.TryGetTrustedHtml(out PowerSharp.Export.Web.Templating.TrustedHtml! value) -> bool
+PowerSharp.Export.Web.Templating.WebValue.Utf8Json.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Export.Web.Templating.WebValueKind
+PowerSharp.Export.Web.Templating.WebValueKind.Array = 4 -> PowerSharp.Export.Web.Templating.WebValueKind
+PowerSharp.Export.Web.Templating.WebValueKind.Boolean = 3 -> PowerSharp.Export.Web.Templating.WebValueKind
+PowerSharp.Export.Web.Templating.WebValueKind.Json = 7 -> PowerSharp.Export.Web.Templating.WebValueKind
+PowerSharp.Export.Web.Templating.WebValueKind.Null = 0 -> PowerSharp.Export.Web.Templating.WebValueKind
+PowerSharp.Export.Web.Templating.WebValueKind.Number = 2 -> PowerSharp.Export.Web.Templating.WebValueKind
+PowerSharp.Export.Web.Templating.WebValueKind.Object = 5 -> PowerSharp.Export.Web.Templating.WebValueKind
+PowerSharp.Export.Web.Templating.WebValueKind.Text = 1 -> PowerSharp.Export.Web.Templating.WebValueKind
+PowerSharp.Export.Web.Templating.WebValueKind.TrustedHtml = 6 -> PowerSharp.Export.Web.Templating.WebValueKind
+override PowerSharp.Export.Web.Templating.TrustedHtml.ToString() -> string!
+static PowerSharp.Export.Web.Templating.TrustedHtml.Empty.get -> PowerSharp.Export.Web.Templating.TrustedHtml!
+static PowerSharp.Export.Web.Templating.WebValue.Array(System.Collections.Generic.IEnumerable<PowerSharp.Export.Web.Templating.WebValue?>! items) -> PowerSharp.Export.Web.Templating.WebValue!
+static PowerSharp.Export.Web.Templating.WebValue.False.get -> PowerSharp.Export.Web.Templating.WebValue!
+static PowerSharp.Export.Web.Templating.WebValue.From(bool value) -> PowerSharp.Export.Web.Templating.WebValue!
+static PowerSharp.Export.Web.Templating.WebValue.From(double value) -> PowerSharp.Export.Web.Templating.WebValue!
+static PowerSharp.Export.Web.Templating.WebValue.From(string? value) -> PowerSharp.Export.Web.Templating.WebValue!
+static PowerSharp.Export.Web.Templating.WebValue.Json(System.ReadOnlyMemory<byte> utf8Json) -> PowerSharp.Export.Web.Templating.WebValue!
+static PowerSharp.Export.Web.Templating.WebValue.Null.get -> PowerSharp.Export.Web.Templating.WebValue!
+static PowerSharp.Export.Web.Templating.WebValue.Object(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, PowerSharp.Export.Web.Templating.WebValue!>>! members) -> PowerSharp.Export.Web.Templating.WebValue!
+static PowerSharp.Export.Web.Templating.WebValue.True.get -> PowerSharp.Export.Web.Templating.WebValue!
+static PowerSharp.Export.Web.Templating.WebValue.Trusted(PowerSharp.Export.Web.Templating.TrustedHtml! html) -> PowerSharp.Export.Web.Templating.WebValue!

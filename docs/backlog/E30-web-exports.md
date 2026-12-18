@@ -557,7 +557,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.12.03 — Renderer, values and helpers
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T30.12.02
 - Spec: FR-WEB-201, FR-WEB-204, FR-WEB-205
