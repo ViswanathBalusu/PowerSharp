@@ -858,7 +858,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.12.06 — Unused masters, layouts and media
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T40.12.01
 - Spec: FR-ENH-080
