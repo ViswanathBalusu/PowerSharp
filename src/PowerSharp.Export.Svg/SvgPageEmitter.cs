@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Numerics;
 using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.Export.Svg.Accessibility;
@@ -10,6 +11,7 @@ using PowerSharp.Export.Svg.Diagnostics;
 using PowerSharp.Export.Svg.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
@@ -17,6 +19,7 @@ using PowerSharp.Graphics.Tags;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using Path = PowerSharp.Graphics.Paths.Path;
 
@@ -75,6 +78,18 @@ namespace PowerSharp.Export.Svg;
 /// throws <see cref="NotSupportedException"/> until it exists.
 /// </para>
 /// <para>
+/// <b>Rectangle and shape gradients (FR-SVG-029, FR-SVG-030).</b> A rectangle gradient is written as the clipped linear gradients and the focus fill of the exact decomposition that PDF and XPS share
+/// (<see cref="SvgRectGradientWriter"/>): <c>&lt;g clip-path&gt;</c> of the filled path, or of the outline of a stroke (a hairline has none and needs an island), around a group of the paint transform. A
+/// gradient that is one color or nothing is written as that solid color or not at all. With <c>splitRectGradients</c> off the fill is a raster island (T29.05.03), and so is a shape gradient, which is
+/// fill-only; both throw <see cref="NotSupportedException"/> until the islands exist.
+/// </para>
+/// <para>
+/// <b>Patterns and tiled images (FR-SVG-031, SR-SVG-012).</b> A <see cref="PatternPaint"/> is <c>fill="url(#ptN)"</c> with a user-space <c>&lt;pattern&gt;</c> (<see cref="SvgPatternWriter"/>) whose content is the tile:
+/// a sub-list, drawn by an emitter of its own with the definitions of the document, or an image, which the <c>imageWriter</c> seam of the image writer (T29.07.01) draws and without which the paint
+/// throws <see cref="NotSupportedException"/>. An <see cref="ImagePaint"/> that tiles is a pattern of one image or of two or four mirrored copies (the flip modes); one that does not (<see cref="ImageTileMode.None"/>)
+/// is the image itself inside the clip of the painted area. Equal patterns are written once.
+/// </para>
+/// <para>
 /// <b>Sub-lists (FR-SVG-033).</b> A <c>DrawList</c> command is a transform scope. With <see cref="SvgSharedContent"/> a sub-list that the document draws more than once is written once as
 /// <c>&lt;g id="{prefix}syN"&gt;</c> in the definitions and drawn with <c>&lt;use href="#{prefix}syN"&gt;</c> (<c>xlink:href</c> under <see cref="SvgProfile.Svg11"/>) inside the group of the matrix; any other sub-list is
 /// inlined: its commands are emitted where it is drawn, in the group of the matrix. A sub-list with element markers, tags or links is never shared (see <see cref="SvgSharedContent"/>). Sub-lists nest
@@ -91,7 +106,7 @@ namespace PowerSharp.Export.Svg;
 /// <b>What is not written yet.</b> A link writes nothing
 /// until <c>LinkTarget</c> exists in the display list (spec 03 section 4.8): the <c>&lt;a&gt;</c> writer is <c>SvgLinkWriter</c> (T29.10.01), and the wiring waits for the
 /// target type. A command whose writer belongs to a later story throws <see cref="NotSupportedException"/> naming that story, so that the
-/// output is never silently different from the display list (as the PDF emitter does): rectangle, shape, sweep, pattern and image paints (T29.04.02, T29.04.03, T29.05.03), layers
+/// output is never silently different from the display list (as the PDF emitter does): sweep paints, raster islands, shape gradients and rectangle gradients without the decomposition (T29.05.03), layers
 /// (T29.05.01), images (T29.07.01) and glyph runs (T29.08.01).
 /// </para>
 /// <para>An instance writes one page and is not thread-safe.</para>
@@ -116,6 +131,9 @@ internal sealed class SvgPageEmitter
     private readonly DiagnosticsReporter? _diagnostics;
     private readonly SvgProfile _profile;
     private readonly SvgSharedContent? _shared;
+    private readonly bool _splitRectGradients;
+    private readonly SvgImagePlacementWriter? _imageWriter;
+    private readonly Dictionary<PatternPaint, string?> _tilePatterns = [];
     private readonly HashSet<string> _ids = new(StringComparer.Ordinal);
     private readonly List<OpenScope> _scopes = [];
     private DisplayList? _page;
@@ -142,6 +160,8 @@ internal sealed class SvgPageEmitter
     /// <paramref name="onShape"/> runs (FR-SVG-084); <see langword="null"/> leaves the groups as the callback makes them.
     /// </param>
     /// <param name="hostsText">The probe of <see cref="SvgAccessibilityWriter.ForShape"/> for text shapes, or <see langword="null"/>; used with <paramref name="modelLookup"/>.</param>
+    /// <param name="splitRectGradients">The <c>SplitRectGradients</c> option (FR-SVG-029): <see langword="true"/> to write rectangle gradients as the exact wedges of <see cref="PowerSharp.Rendering.Export.RectGradientDecomposition"/>, <see langword="false"/> for a raster island.</param>
+    /// <param name="imageWriter">Writes the image of an image tile (the seam of the image writer, T29.07.01, FR-SVG-031); <see langword="null"/> until it exists, which makes an image paint throw <see cref="NotSupportedException"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="body"/> or <paramref name="definitions"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="body"/> is sealed or already holds markup.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="hairlineWidth"/> is not positive and finite, or <paramref name="profile"/> is not defined.</exception>
@@ -156,7 +176,9 @@ internal sealed class SvgPageEmitter
         SvgProfile profile = SvgProfile.Svg11,
         SvgSharedContent? sharedContent = null,
         SvgModelLookup? modelLookup = null,
-        Func<Shape, bool>? hostsText = null)
+        Func<Shape, bool>? hostsText = null,
+        bool splitRectGradients = true,
+        SvgImagePlacementWriter? imageWriter = null)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(definitions);
@@ -185,6 +207,8 @@ internal sealed class SvgPageEmitter
         _diagnostics = diagnostics;
         _profile = profile;
         _shared = sharedContent;
+        _splitRectGradients = splitRectGradients;
+        _imageWriter = imageWriter;
     }
 
     private enum ScopeKind : byte
@@ -426,10 +450,10 @@ internal sealed class SvgPageEmitter
                 case Opcode.PopLayer:
                     throw NotYet("A layer", "the layers of T29.05.01");
                 case Opcode.FillPath:
-                    FillPath(command.AsFillPath());
+                    FillPath(command.AsFillPath(), depth, ct);
                     break;
                 case Opcode.StrokePath:
-                    StrokePath(command.AsStrokePath());
+                    StrokePath(command.AsStrokePath(), depth, ct);
                     break;
                 case Opcode.DrawImage:
                     throw NotYet("An image", "the image writer of T29.07.01");
@@ -513,7 +537,7 @@ internal sealed class SvgPageEmitter
     private SvgPageBuffer? DefineSubList(DisplayList page, SubListId id, int depth, CancellationToken ct)
     {
         var buffer = new SvgPageBuffer(_body.CoordinateDecimals);
-        var emitter = new SvgPageEmitter(buffer, _definitions, _accessibility, onShape: null, _diagnostics, _hairlineWidth, _events, _profile, _shared);
+        var emitter = new SvgPageEmitter(buffer, _definitions, _accessibility, onShape: null, _diagnostics, _hairlineWidth, _events, _profile, _shared, splitRectGradients: _splitRectGradients, imageWriter: _imageWriter);
         _ = buffer.StartElement("g");
         emitter.EmitSubList(page, id, depth, ct);
         return buffer.OperationCount == 1 ? null : buffer.EndElement();
@@ -676,13 +700,19 @@ internal sealed class SvgPageEmitter
         }
     }
 
-    // FR-SVG-020, FR-SVG-021, FR-SVG-024, FR-SVG-027, FR-SVG-028, SR-SVG-004: <rect> or <path> with fill, fill-opacity and fill-rule.
-    private void FillPath(FillPathView fill)
+    // FR-SVG-020, FR-SVG-021, FR-SVG-024, FR-SVG-027 to FR-SVG-031, SR-SVG-004: <rect> or <path> with fill, fill-opacity and fill-rule.
+    private void FillPath(FillPathView fill, int depth, CancellationToken ct)
     {
         DisplayList page = _page!;
         Path path = page.Resources[fill.Path];
-        if (path.IsEmpty || !TryResolvePaint(page.Resources[fill.Paint], "A fill", out ResolvedPaint paint))
+        if (path.IsEmpty || !TryResolvePaint(page.Resources[fill.Paint], path, "A fill", depth, ct, out ResolvedPaint paint))
         {
+            return;
+        }
+
+        if (paint.Clipped is not null)
+        {
+            DrawClipped(paint.Clipped, path, path, fill.FillRule);
             return;
         }
 
@@ -709,13 +739,29 @@ internal sealed class SvgPageEmitter
     }
 
     // FR-SVG-024 to FR-SVG-026, SR-SVG-004, SR-SVG-010: the stroke as attributes, or as its outline when SVG would cap the dashes differently.
-    private void StrokePath(StrokePathView stroke)
+    private void StrokePath(StrokePathView stroke, int depth, CancellationToken ct)
     {
         DisplayList page = _page!;
         Path path = page.Resources[stroke.Path];
         StrokeStyle style = page.Resources[stroke.Stroke];
-        if (path.IsEmpty || !TryResolvePaint(page.Resources[stroke.Paint], "A stroke", out ResolvedPaint paint))
+        if (path.IsEmpty || !TryResolvePaint(page.Resources[stroke.Paint], path, "A stroke", depth, ct, out ResolvedPaint paint))
         {
+            return;
+        }
+
+        if (paint.Clipped is not null)
+        {
+            // FR-SVG-029, SR-SVG-012: content drawn through a clip can only be cut by a shape, so the stroke is its outline (the nonzero rule). A hairline has no outline in the space of the path.
+            if (!SvgStrokeWriter.TryCreateOutline(path, style, _groups.CurrentTransform, out Path stroked))
+            {
+                throw NotYet("A hairline stroke with a " + paint.Clipped.Kind + " paint", "the raster islands of T29.05.03");
+            }
+
+            if (!stroked.IsEmpty)
+            {
+                DrawClipped(paint.Clipped, stroked, path, FillRule.NonZero);
+            }
+
             return;
         }
 
@@ -742,7 +788,8 @@ internal sealed class SvgPageEmitter
     }
 
     // Decides how a paint is written. Returns false when it draws nothing: a color or gradient that is invisible, or a paint that cannot be inverted (FR-DLS-037).
-    private bool TryResolvePaint(Paint paint, string use, out ResolvedPaint resolved)
+    // The path is the geometry that the paint paints, whose bounds the alignment of an image paint refers to.
+    private bool TryResolvePaint(Paint paint, Path path, string use, int depth, CancellationToken ct, out ResolvedPaint resolved)
     {
         resolved = default;
         switch (paint.Kind)
@@ -750,7 +797,7 @@ internal sealed class SvgPageEmitter
             case PaintKind.Solid:
                 {
                     ColorF color = ((SolidPaint)paint).Color;
-                    resolved = new ResolvedPaint(color, null);
+                    resolved = new ResolvedPaint(color, null, null);
                     return SvgPaintWriter.IsVisible(color);
                 }
 
@@ -768,25 +815,194 @@ internal sealed class SvgPageEmitter
                         case SvgGradientOutcome.Nothing:
                             return false;
                         case SvgGradientOutcome.Solid:
-                            resolved = new ResolvedPaint(plan.Color, null);
+                            resolved = new ResolvedPaint(plan.Color, null, null);
                             return true;
                         case SvgGradientOutcome.Island:
                             throw NotYet(use + " with a " + paint.Kind + " paint that " + _profile + " cannot draw", "the raster islands of T29.05.03 (FR-SVG-028)");
                         default:
-                            resolved = new ResolvedPaint(default, SvgGradientWriter.Define(_definitions, _body.CoordinateDecimals, paint, _profile));
+                            resolved = new ResolvedPaint(default, SvgGradientWriter.Define(_definitions, _body.CoordinateDecimals, paint, _profile), null);
                             return true;
                     }
                 }
 
             case PaintKind.RectGradient:
+                {
+                    // FR-SVG-029: clipped wedges, or a fill-only island when SplitRectGradients is off.
+                    var rect = (RectGradientPaint)paint;
+                    if (!PaintSpace.TryCompute(paint, _groups.CurrentTransform, out _))
+                    {
+                        return false;
+                    }
+
+                    SvgRectGradientPlan plan = SvgRectGradientWriter.Plan(rect, _splitRectGradients);
+                    switch (plan.Outcome)
+                    {
+                        case SvgRectGradientOutcome.Nothing:
+                            return false;
+                        case SvgRectGradientOutcome.Solid:
+                            resolved = new ResolvedPaint(plan.Color, null, null);
+                            return true;
+                        case SvgRectGradientOutcome.Island:
+                            throw NotYet(use + " with a RectGradient paint while SplitRectGradients is off", "the raster islands of T29.05.03 (FR-SVG-029)");
+                        default:
+                            resolved = new ResolvedPaint(default, null, rect);
+                            return true;
+                    }
+                }
+
             case PaintKind.ShapeGradient:
-                throw NotYet(use + " with a " + paint.Kind + " paint", "the rectangle and shape gradients of T29.04.02");
+                {
+                    // FR-SVG-030: a fill-only raster island clipped to the path, unless the stops make it one color or nothing.
+                    var shape = (ShapeGradientPaint)paint;
+                    if (!PaintSpace.TryCompute(paint, _groups.CurrentTransform, out _))
+                    {
+                        return false;
+                    }
+
+                    if (SvgGradientWriter.PlanStops(shape.Stops) is not { } plan)
+                    {
+                        throw NotYet(use + " with a ShapeGradient paint", "the fill-only raster islands of T29.05.03 (FR-SVG-030)");
+                    }
+
+                    if (plan.Outcome == SvgGradientOutcome.Nothing)
+                    {
+                        return false;
+                    }
+
+                    resolved = new ResolvedPaint(plan.Color, null, null);
+                    return true;
+                }
+
             case PaintKind.Pattern:
+                {
+                    // FR-SVG-031: a user-space pattern whose tile is the sub-list or the image.
+                    if (!PaintSpace.TryCompute(paint, _groups.CurrentTransform, out _))
+                    {
+                        return false;
+                    }
+
+                    string? id = DefinePattern((PatternPaint)paint, depth, ct);
+                    resolved = new ResolvedPaint(default, id, null);
+                    return id is not null;
+                }
+
             case PaintKind.Image:
-                throw NotYet(use + " with a " + paint.Kind + " paint", "the pattern and tiled image writers of T29.04.03");
+                {
+                    var image = (ImagePaint)paint;
+                    if (!PaintSpace.TryCompute(paint, _groups.CurrentTransform, out _))
+                    {
+                        return false;
+                    }
+
+                    if (image.TileMode == ImageTileMode.None)
+                    {
+                        // SR-SVG-012: a clipped image.
+                        resolved = new ResolvedPaint(default, null, image);
+                        return true;
+                    }
+
+                    string? id = DefineImagePattern(image, path);
+                    resolved = new ResolvedPaint(default, id, null);
+                    return id is not null;
+                }
+
             default:
                 throw NotYet(use + " with a " + paint.Kind + " paint", "the raster islands of T29.05.03");
         }
+    }
+
+    // FR-SVG-029, SR-SVG-012: content that only a clip can cut to a shape, drawn inside the clip of the painted area: the wedges of a rectangle gradient, the image of an untiled image paint.
+    // `area` is what the clip cuts to (the path of a fill, the outline of a stroke); `geometry` is the path of the command, whose bounds an image paint aligns to.
+    private void DrawClipped(Paint paint, Path area, Path geometry, FillRule rule)
+    {
+        if (paint is RectGradientPaint rect)
+        {
+            SvgRectGradientWriter.WriteClipped(_groups, _body, _definitions, _profile, rect, area, rule);
+            return;
+        }
+
+        var image = (ImagePaint)paint;
+        DisplayList page = _page!;
+        if (!TryCreateImageGrid(image, geometry, out SvgTileGrid grid))
+        {
+            return;
+        }
+
+        _ = _groups.StartClip(area, rule);
+        _imageWriter!(_body, page, image.Image, SvgPatternWriter.ImagePlacement(grid, image.Transform));
+        _ = _body.EndElement();
+    }
+
+    // The grid of an image paint over the bounds of the geometry it paints, in the space of the paint (FR-DLS-036, the fill box of the reference evaluator).
+    private bool TryCreateImageGrid(ImagePaint paint, Path geometry, out SvgTileGrid grid)
+    {
+        grid = default;
+        if (_imageWriter is null)
+        {
+            throw NotYet("An image paint", "the image writer of T29.07.01 (FR-SVG-031, SR-SVG-012)");
+        }
+
+        if (!Affine.TryInvert(paint.Transform, out Matrix3x2 inverse))
+        {
+            return false;
+        }
+
+        if (_page!.Resources[paint.Image] is not ImageResource resource)
+        {
+            throw new ArgumentException(
+                string.Create(CultureInfo.InvariantCulture, $"Image {paint.Image.Index} of the display list is not an image resource."),
+                nameof(paint));
+        }
+
+        return SvgPatternWriter.TryCreateGrid(paint, resource, Affine.TransformBounds(geometry.Bounds, inverse), out grid);
+    }
+
+    // FR-SVG-031, SR-SVG-012: the pattern of a tiled image paint; null when it paints nothing.
+    private string? DefineImagePattern(ImagePaint paint, Path geometry)
+    {
+        if (!TryCreateImageGrid(paint, geometry, out SvgTileGrid grid))
+        {
+            return null;
+        }
+
+        return SvgPatternWriter.DefineImagePattern(_definitions, _body.CoordinateDecimals, _page!, paint.Image, grid, paint.TileMode, paint.Transform, _imageWriter!);
+    }
+
+    // FR-SVG-031: the pattern of a PatternPaint; null when the tile draws nothing. A sub-list tile is drawn by an emitter of its own into the pattern, with the definitions of the document.
+    private string? DefinePattern(PatternPaint paint, int depth, CancellationToken ct)
+    {
+        DisplayList page = _page!;
+        if (paint.TileImage is { } tileImage)
+        {
+            if (_imageWriter is null)
+            {
+                throw NotYet("A pattern paint with an image tile", "the image writer of T29.07.01 (FR-SVG-031)");
+            }
+
+            return SvgPatternWriter.DefineImagePattern(_definitions, _body.CoordinateDecimals, page, tileImage, SvgPatternWriter.GridOf(paint), ImageTileMode.Tile, paint.Transform, _imageWriter);
+        }
+
+        if (_tilePatterns.TryGetValue(paint, out string? known))
+        {
+            return known;
+        }
+
+        if (depth >= MaxSubListDepth)
+        {
+            throw new ArgumentException(
+                string.Create(CultureInfo.InvariantCulture, $"Sub-lists nest deeper than {MaxSubListDepth}."),
+                nameof(paint));
+        }
+
+        // The tile is a page of its own: no accessibility groups, no shape callbacks, a fresh transform stack.
+        SubListId tile = paint.TileSubList!.Value;
+        var buffer = new SvgPageBuffer(_body.CoordinateDecimals);
+        var emitter = new SvgPageEmitter(buffer, _definitions, accessibility: false, onShape: null, _diagnostics, _hairlineWidth, _events, _profile, _shared, splitRectGradients: _splitRectGradients, imageWriter: _imageWriter);
+        SvgOpenTilePattern open = SvgPatternWriter.BeginTilePattern(buffer, SvgPatternWriter.GridOf(paint), paint.Transform);
+        emitter.EmitSubList(page, tile, depth + 1, ct);
+        string? id = SvgPatternWriter.EndTilePattern(_definitions, open);
+        _tilePatterns.Add(paint, id);
+        return id;
     }
 
     // The outline of a glyph run in the current space, which is the clip path of a glyph clip (FR-SVG-023).
@@ -804,30 +1020,30 @@ internal sealed class SvgPageEmitter
 
     private readonly record struct OpenScope(ScopeKind Kind, bool WroteGroup);
 
-    // A paint as it is written: a solid color, or the ID of a gradient definition.
-    private readonly record struct ResolvedPaint(ColorF Color, string? GradientId)
+    // A paint as it is written: a solid color, the ID of a gradient or pattern definition (a paint server, written as url(#id)), or a paint that is drawn as content inside a clip of the painted area.
+    private readonly record struct ResolvedPaint(ColorF Color, string? ReferenceId, Paint? Clipped)
     {
         public void WriteFill(SvgPageBuffer body)
         {
-            if (GradientId is null)
+            if (ReferenceId is null)
             {
                 SvgPaintWriter.WriteFill(body, Color);
             }
             else
             {
-                SvgGradientWriter.WriteFill(body, GradientId);
+                SvgGradientWriter.WriteFill(body, ReferenceId);
             }
         }
 
         public void WriteStroke(SvgPageBuffer body)
         {
-            if (GradientId is null)
+            if (ReferenceId is null)
             {
                 SvgPaintWriter.WriteStroke(body, Color);
             }
             else
             {
-                SvgGradientWriter.WriteStroke(body, GradientId);
+                SvgGradientWriter.WriteStroke(body, ReferenceId);
             }
         }
     }

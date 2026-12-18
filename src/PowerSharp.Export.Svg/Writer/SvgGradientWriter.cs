@@ -244,7 +244,10 @@ internal static class SvgGradientWriter
         return result;
     }
 
-    private static SvgGradientPlan? PlanStops(GradientStops stops)
+    /// <summary>Decides the stops that need no gradient: one color everywhere, or nothing visible (shared with the rectangle gradients, spec 29 FR-SVG-029).</summary>
+    /// <param name="stops">The normalized stops.</param>
+    /// <returns>A <see cref="SvgGradientOutcome.Solid"/> or <see cref="SvgGradientOutcome.Nothing"/> plan, or <see langword="null"/> when the stops vary and at least one is visible.</returns>
+    internal static SvgGradientPlan? PlanStops(GradientStops stops)
     {
         if (stops.IsSolid)
         {
