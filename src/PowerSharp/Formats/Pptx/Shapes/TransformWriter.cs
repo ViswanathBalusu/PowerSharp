@@ -219,8 +219,15 @@ internal static class TransformWriter
         writer.EndElement();
     }
 
-    // SR-SHP-045: a changed transform has both a:off and a:ext.
-    private static void Complete(ShapeWriteServices services, Shape shape, ref Point2D? offset, ref Size2D? extent)
+    /// <summary>
+    /// Completes a changed transform (SR-SHP-045): both <c>a:off</c> and <c>a:ext</c>, from the effective frame when the seams give one, else 0 for a shape that is not a
+    /// placeholder; a placeholder without an effective frame keeps a missing component missing, because it inherits it.
+    /// </summary>
+    /// <param name="services">The services of the write.</param>
+    /// <param name="shape">The shape.</param>
+    /// <param name="offset">The offset, completed in place.</param>
+    /// <param name="extent">The extent, completed in place.</param>
+    internal static void Complete(ShapeWriteServices services, Shape shape, ref Point2D? offset, ref Size2D? extent)
     {
         if (offset is not null && extent is not null)
         {
