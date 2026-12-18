@@ -62,7 +62,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.01.03 — Cell walker: cover and area accumulation
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T25.01.02
 - Spec: FR-RAS-041, RR-RAS-002
