@@ -141,7 +141,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.02.02 — Runtime options, progress and summary
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: XS
 - Depends on: none
 - Spec: FR-PDF-432, IR-PDF-005

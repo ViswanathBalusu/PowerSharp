@@ -124,3 +124,60 @@ static PowerSharp.Rendering.Export.ExportPageSelection.FromRefs(System.Collectio
 static PowerSharp.Rendering.Export.ExportPageSelection.Parse(string! ranges) -> PowerSharp.Rendering.Export.ExportPageSelection!
 static PowerSharp.Rendering.Export.ExportPageSelection.operator !=(PowerSharp.Rendering.Export.ExportPageSelection? left, PowerSharp.Rendering.Export.ExportPageSelection? right) -> bool
 static PowerSharp.Rendering.Export.ExportPageSelection.operator ==(PowerSharp.Rendering.Export.ExportPageSelection? left, PowerSharp.Rendering.Export.ExportPageSelection? right) -> bool
+PowerSharp.Rendering.Export.ExportProgress
+PowerSharp.Rendering.Export.ExportProgress.Deconstruct(out int PagesDone, out int PageCount, out string! Phase) -> void
+PowerSharp.Rendering.Export.ExportProgress.Equals(PowerSharp.Rendering.Export.ExportProgress other) -> bool
+PowerSharp.Rendering.Export.ExportProgress.ExportProgress() -> void
+PowerSharp.Rendering.Export.ExportProgress.ExportProgress(int PagesDone, int PageCount, string! Phase) -> void
+PowerSharp.Rendering.Export.ExportProgress.PageCount.get -> int
+PowerSharp.Rendering.Export.ExportProgress.PageCount.init -> void
+PowerSharp.Rendering.Export.ExportProgress.PagesDone.get -> int
+PowerSharp.Rendering.Export.ExportProgress.PagesDone.init -> void
+PowerSharp.Rendering.Export.ExportProgress.Phase.get -> string!
+PowerSharp.Rendering.Export.ExportProgress.Phase.init -> void
+PowerSharp.Rendering.Export.ExportRuntimeOptions
+PowerSharp.Rendering.Export.ExportRuntimeOptions.<Clone>$() -> PowerSharp.Rendering.Export.ExportRuntimeOptions!
+PowerSharp.Rendering.Export.ExportRuntimeOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink?
+PowerSharp.Rendering.Export.ExportRuntimeOptions.Diagnostics.init -> void
+PowerSharp.Rendering.Export.ExportRuntimeOptions.Equals(PowerSharp.Rendering.Export.ExportRuntimeOptions? other) -> bool
+PowerSharp.Rendering.Export.ExportRuntimeOptions.ExportRuntimeOptions() -> void
+PowerSharp.Rendering.Export.ExportRuntimeOptions.Limits.get -> PowerSharp.Primitives.Limits.ResourceLimits?
+PowerSharp.Rendering.Export.ExportRuntimeOptions.Limits.init -> void
+PowerSharp.Rendering.Export.ExportRuntimeOptions.MaxDegreeOfParallelism.get -> int
+PowerSharp.Rendering.Export.ExportRuntimeOptions.MaxDegreeOfParallelism.init -> void
+PowerSharp.Rendering.Export.ExportRuntimeOptions.Progress.get -> System.IProgress<PowerSharp.Rendering.Export.ExportProgress>?
+PowerSharp.Rendering.Export.ExportRuntimeOptions.Progress.init -> void
+PowerSharp.Rendering.Export.ExportRuntimeOptions.Time.get -> System.TimeProvider!
+PowerSharp.Rendering.Export.ExportRuntimeOptions.Time.init -> void
+PowerSharp.Rendering.Export.ExportSummary
+PowerSharp.Rendering.Export.ExportSummary.<Clone>$() -> PowerSharp.Rendering.Export.ExportSummary!
+PowerSharp.Rendering.Export.ExportSummary.BytesWritten.get -> long
+PowerSharp.Rendering.Export.ExportSummary.BytesWritten.init -> void
+PowerSharp.Rendering.Export.ExportSummary.Deconstruct(out string! Format, out int PageCount, out long BytesWritten, out System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.Diagnostic!>! Diagnostics) -> void
+PowerSharp.Rendering.Export.ExportSummary.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.Diagnostic!>!
+PowerSharp.Rendering.Export.ExportSummary.Diagnostics.init -> void
+PowerSharp.Rendering.Export.ExportSummary.Equals(PowerSharp.Rendering.Export.ExportSummary? other) -> bool
+PowerSharp.Rendering.Export.ExportSummary.ExportSummary(string! Format, int PageCount, long BytesWritten, System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.Diagnostic!>! Diagnostics) -> void
+PowerSharp.Rendering.Export.ExportSummary.Format.get -> string!
+PowerSharp.Rendering.Export.ExportSummary.Format.init -> void
+PowerSharp.Rendering.Export.ExportSummary.PageCount.get -> int
+PowerSharp.Rendering.Export.ExportSummary.PageCount.init -> void
+const PowerSharp.Rendering.Export.ExportProgress.FinishPhase = "finish" -> string!
+const PowerSharp.Rendering.Export.ExportProgress.FontsPhase = "fonts" -> string!
+const PowerSharp.Rendering.Export.ExportProgress.ScenePhase = "scene" -> string!
+const PowerSharp.Rendering.Export.ExportProgress.WritePhase = "write" -> string!
+override PowerSharp.Rendering.Export.ExportProgress.GetHashCode() -> int
+override PowerSharp.Rendering.Export.ExportRuntimeOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Export.ExportRuntimeOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Export.ExportRuntimeOptions.ToString() -> string!
+override PowerSharp.Rendering.Export.ExportSummary.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Export.ExportSummary.GetHashCode() -> int
+override PowerSharp.Rendering.Export.ExportSummary.ToString() -> string!
+static PowerSharp.Rendering.Export.ExportProgress.operator !=(PowerSharp.Rendering.Export.ExportProgress left, PowerSharp.Rendering.Export.ExportProgress right) -> bool
+static PowerSharp.Rendering.Export.ExportProgress.operator ==(PowerSharp.Rendering.Export.ExportProgress left, PowerSharp.Rendering.Export.ExportProgress right) -> bool
+static PowerSharp.Rendering.Export.ExportRuntimeOptions.operator !=(PowerSharp.Rendering.Export.ExportRuntimeOptions? left, PowerSharp.Rendering.Export.ExportRuntimeOptions? right) -> bool
+static PowerSharp.Rendering.Export.ExportRuntimeOptions.operator ==(PowerSharp.Rendering.Export.ExportRuntimeOptions? left, PowerSharp.Rendering.Export.ExportRuntimeOptions? right) -> bool
+static PowerSharp.Rendering.Export.ExportSummary.operator !=(PowerSharp.Rendering.Export.ExportSummary? left, PowerSharp.Rendering.Export.ExportSummary? right) -> bool
+static PowerSharp.Rendering.Export.ExportSummary.operator ==(PowerSharp.Rendering.Export.ExportSummary? left, PowerSharp.Rendering.Export.ExportSummary? right) -> bool
+~override PowerSharp.Rendering.Export.ExportProgress.Equals(object obj) -> bool
+~override PowerSharp.Rendering.Export.ExportProgress.ToString() -> string
