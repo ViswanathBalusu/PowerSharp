@@ -45,8 +45,15 @@ namespace PowerSharp.Formats.Pptx;
 /// needs; a token whose prefix then names another namespace is left out of the context.
 /// </para>
 /// <para>
+/// <b>Relationship references.</b> Every attribute in the relationships namespace (<c>r:id</c>, <c>r:embed</c>, <c>r:link</c>, <c>r:pict</c> and any
+/// other <c>r:</c> attribute) with a value is recorded in <see cref="PreservedPayload.RelationshipReferences"/>: in the text of an element, wrapper
+/// or block where its value stands between the quotes, and for an attribute payload as the whole value (FR-PPTX-108, spec 01 section 6.4).
+/// </para>
+/// <para>
 /// <b>Limit.</b> The UTF-8 size of every payload counts against <see cref="ResourceLimits.MaxPreservedBytesPerPart"/>; the payload that
-/// exceeds it reports PS0511 and fails with <see cref="ResourceLimitExceededException"/> before it is added. One adapter serves one part.
+/// exceeds it reports PS0511 and fails with <see cref="ResourceLimitExceededException"/> before it is added. One adapter serves one part;
+/// the <see cref="Preservation.PreservedXmlRecorder"/> of the part adds the elements and attributes that no mapper reads through it, so they count against
+/// the same limit.
 /// </para>
 /// </remarks>
 internal sealed class McePreservationAdapter : IMcePreservationSink
@@ -54,6 +61,8 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
     private const string MceUri = "http://schemas.openxmlformats.org/markup-compatibility/2006";
     private const string XmlPrefix = "xml";
     private const string XmlnsPrefix = "xmlns";
+    private const string RelationshipsUri = PowerSharp.Packaging.Namespaces.OoxmlNamespaces.RelationshipsTransitional;
+    private const string RelationshipsStrictUri = PowerSharp.Packaging.Namespaces.OoxmlNamespaces.RelationshipsStrict;
 
     private readonly MceXmlReader _reader;
     private readonly DiagnosticsReporter _diagnostics;
@@ -109,25 +118,76 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
         ArgumentNullException.ThrowIfNull(rawXml);
         Count(rawXml);
         Fragment fragment = Inspect(rawXml, scanValues: true, nameof(rawXml));
-        Add(PreservedKind.Element, Anchor(childIndex), fragment, rawXml, fragment.Needed, selectedChoice: null);
+        Add(PreservedKind.Element, Anchor(childIndex), fragment, rawXml, fragment.Needed, selectedChoice: null, _reader.GetPreservationScope());
     }
 
     /// <inheritdoc />
     public void OnIgnoredAttribute(string namespaceUri, string localName, string prefix, string value)
     {
+        _ = AddAttribute(namespaceUri, localName, prefix, value, _reader.GetPreservationScope());
+    }
+
+    /// <summary>
+    /// Adds an element, as raw XML, at an anchor that the caller chose, with the markup-compatibility values in scope where it goes back: an element
+    /// of the processed view that no mapper reads (<see cref="Preservation.PreservedXmlRecorder"/>, FR-PPTX-100), or an extension (FR-PPTX-102).
+    /// </summary>
+    /// <param name="kind"><see cref="PreservedKind.Element"/> or <see cref="PreservedKind.Extension"/>.</param>
+    /// <param name="anchor">Where the payload sits; it must fit the kind.</param>
+    /// <param name="rawXml">The element as XML, with the declarations its names need (<see cref="MceXmlReader.ReadRawElement"/>).</param>
+    /// <param name="scope">The markup-compatibility values in scope where the element goes back.</param>
+    /// <param name="extensionUri">The URI of an extension, or <see langword="null"/>.</param>
+    /// <returns>The payload, which is added to <see cref="Target"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="rawXml"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="rawXml"/> is not a well-formed element, or the anchor does not fit the kind.</exception>
+    /// <exception cref="ResourceLimitExceededException">The payload exceeds <see cref="ResourceLimits.MaxPreservedBytesPerPart"/> (PS0511).</exception>
+    public PreservedPayload AddElement(PreservedKind kind, PreservedAnchor anchor, string rawXml, MceScope scope, string? extensionUri = null)
+    {
+        ArgumentNullException.ThrowIfNull(rawXml);
+        ArgumentNullException.ThrowIfNull(scope);
+        if (kind is not (PreservedKind.Element or PreservedKind.Extension))
+        {
+            throw new ArgumentException("Only an element or an extension is added as raw XML at a chosen anchor.", nameof(kind));
+        }
+
+        Count(rawXml);
+        Fragment fragment = Inspect(rawXml, scanValues: true, nameof(rawXml));
+        return Add(kind, anchor, fragment, rawXml, fragment.Needed, selectedChoice: null, scope, extensionUri);
+    }
+
+    /// <summary>
+    /// Adds an attribute at <see cref="PreservedAnchor.Attributes"/>: one in an ignored namespace that the reader left out, or one that no mapper
+    /// reads (FR-PPTX-101). The payload's text is the value.
+    /// </summary>
+    /// <param name="namespaceUri">The attribute's namespace, empty for none.</param>
+    /// <param name="localName">The attribute's local name.</param>
+    /// <param name="prefix">The prefix the attribute was written with, empty for none.</param>
+    /// <param name="value">The attribute's value.</param>
+    /// <param name="scope">The markup-compatibility values in scope at the element the attribute sits on.</param>
+    /// <returns>The payload, which is added to <see cref="Target"/>.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="ResourceLimitExceededException">The payload exceeds <see cref="ResourceLimits.MaxPreservedBytesPerPart"/> (PS0511).</exception>
+    public PreservedPayload AddAttribute(string namespaceUri, string localName, string prefix, string value, MceScope scope)
+    {
         ArgumentNullException.ThrowIfNull(namespaceUri);
         ArgumentNullException.ThrowIfNull(localName);
         ArgumentNullException.ThrowIfNull(prefix);
         ArgumentNullException.ThrowIfNull(value);
+        ArgumentNullException.ThrowIfNull(scope);
         Count(value);
         var needed = new List<PreservedNamespace>(1);
-        if (prefix.Length != 0 && namespaceUri.Length != 0)
+        if (prefix.Length != 0 && namespaceUri.Length != 0 && IsDeclarable(prefix))
         {
             needed.Add(new PreservedNamespace(prefix, namespaceUri));
         }
 
-        var name = new Fragment(namespaceUri, localName, prefix, needed);
-        Add(PreservedKind.Attribute, PreservedAnchor.Attributes, name, value, needed, selectedChoice: null);
+        List<PreservedRelationshipReference>? references = null;
+        if (IsRelationshipsNamespace(namespaceUri) && value.Length != 0)
+        {
+            references = [new PreservedRelationshipReference(prefix.Length == 0 ? localName : prefix + ":" + localName, 0, value.Length)];
+        }
+
+        var name = new Fragment(namespaceUri, localName, prefix, needed, references);
+        return Add(PreservedKind.Attribute, PreservedAnchor.Attributes, name, value, needed, selectedChoice: null, scope);
     }
 
     /// <inheritdoc />
@@ -149,7 +209,7 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
             }
         }
 
-        Add(PreservedKind.AlternateContent, Anchor(childIndex), fragment, record.RawXml, needed, record.SelectedChoice);
+        Add(PreservedKind.AlternateContent, Anchor(childIndex), fragment, record.RawXml, needed, record.SelectedChoice, _reader.GetPreservationScope());
     }
 
     /// <inheritdoc />
@@ -170,7 +230,7 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
             ? rawStartTag
             : rawStartTag + "</" + rawStartTag[1..end] + ">";
         Fragment fragment = Inspect(closed, scanValues: true, nameof(rawStartTag));
-        Add(PreservedKind.ProcessContentWrapper, Anchor(childIndex), fragment, rawStartTag, fragment.Needed, selectedChoice: null);
+        Add(PreservedKind.ProcessContentWrapper, Anchor(childIndex), fragment, rawStartTag, fragment.Needed, selectedChoice: null, _reader.GetPreservationScope());
     }
 
     private static bool IsDeclarable(string prefix)
@@ -228,8 +288,8 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
         return PreservedAnchor.BeforeChild(_childIndexMap is null ? childIndex : _childIndexMap(childIndex));
     }
 
-    // Reads the name of the root element of the XML and, when asked, the prefixes that markup-compatibility values in it use without a
-    // declaration in it, resolved by the MCE reader where the content was.
+    // Reads the name of the root element of the XML, the places of the relationship references in it and, when asked, the prefixes that
+    // markup-compatibility values in it use without a declaration in it, resolved by the MCE reader where the content was.
     private Fragment Inspect(string xml, bool scanValues, string parameterName)
     {
         string? namespaceUri = null;
@@ -238,6 +298,8 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
         var needed = new List<PreservedNamespace>();
         var neededPrefixes = new HashSet<string>(StringComparer.Ordinal);
         List<(string Value, bool IsPrefixKind)> values = [];
+        List<PreservedRelationshipReference>? references = null;
+        List<int>? lineStarts = null;
         try
         {
             using var reader = XmlReader.Create(new StringReader(xml), CreateFragmentSettings());
@@ -253,10 +315,12 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
                     namespaceUri = reader.NamespaceURI;
                     localName = reader.LocalName;
                     prefix = reader.Prefix;
-                    if (!scanValues)
-                    {
-                        break;
-                    }
+                }
+
+                CollectReferences(reader, xml, ref lineStarts, ref references);
+                if (!scanValues)
+                {
+                    continue;
                 }
 
                 CollectMceValues(reader, values);
@@ -278,7 +342,110 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
             throw new ArgumentException("The preserved XML has no element.", parameterName);
         }
 
-        return new Fragment(namespaceUri!, localName, prefix!, needed);
+        return new Fragment(namespaceUri!, localName, prefix!, needed, references);
+    }
+
+    private static bool IsRelationshipsNamespace(string namespaceUri)
+    {
+        return string.Equals(namespaceUri, RelationshipsUri, StringComparison.Ordinal)
+            || string.Equals(namespaceUri, RelationshipsStrictUri, StringComparison.Ordinal);
+    }
+
+    // Records where the value of each attribute in the relationships namespace of the element the reader is on stands in the text: the line and
+    // column of the attribute name, which the reader of the fragment gives, then the quoted value that follows the name (FR-PPTX-108).
+    private static void CollectReferences(XmlReader reader, string xml, ref List<int>? lineStarts, ref List<PreservedRelationshipReference>? references)
+    {
+        if (!reader.MoveToFirstAttribute())
+        {
+            return;
+        }
+
+        do
+        {
+            if (!IsRelationshipsNamespace(reader.NamespaceURI) || reader.Value.Length == 0 || reader is not IXmlLineInfo info || !info.HasLineInfo())
+            {
+                continue;
+            }
+
+            lineStarts ??= FindLineStarts(xml);
+            int line = info.LineNumber - 1;
+            if (line < 0 || line >= lineStarts.Count)
+            {
+                continue;
+            }
+
+            int position = lineStarts[line] + info.LinePosition - 1;
+            if (TryFindQuotedValue(xml, position, out int start, out int length))
+            {
+                (references ??= []).Add(new PreservedRelationshipReference(reader.Name, start, length));
+            }
+        }
+        while (reader.MoveToNextAttribute());
+
+        _ = reader.MoveToElement();
+    }
+
+    // The index of the first character of each line, with the line breaks of XML 1.0 (CR LF, CR and LF) that line numbers count.
+    private static List<int> FindLineStarts(string xml)
+    {
+        var starts = new List<int> { 0 };
+        for (int i = 0; i < xml.Length; i++)
+        {
+            char c = xml[i];
+            if (c == '\r')
+            {
+                if (i + 1 < xml.Length && xml[i + 1] == '\n')
+                {
+                    i++;
+                }
+
+                starts.Add(i + 1);
+            }
+            else if (c == '\n')
+            {
+                starts.Add(i + 1);
+            }
+        }
+
+        return starts;
+    }
+
+    // From the first character of an attribute name: the value between the quotes that follow the '='.
+    private static bool TryFindQuotedValue(string xml, int position, out int start, out int length)
+    {
+        start = 0;
+        length = 0;
+        if (position < 0 || position >= xml.Length)
+        {
+            return false;
+        }
+
+        int equals = xml.IndexOf('=', position);
+        if (equals < 0)
+        {
+            return false;
+        }
+
+        int quote = equals + 1;
+        while (quote < xml.Length && IsXmlWhiteSpace(xml[quote]))
+        {
+            quote++;
+        }
+
+        if (quote >= xml.Length || xml[quote] is not ('"' or '\''))
+        {
+            return false;
+        }
+
+        int end = xml.IndexOf(xml[quote], quote + 1);
+        if (end <= quote + 1)
+        {
+            return false;
+        }
+
+        start = quote + 1;
+        length = end - start;
+        return true;
     }
 
     // The markup-compatibility values of the element the reader is on, and whether their tokens are prefixes or qualified names.
@@ -362,16 +529,18 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
         return c is ' ' or '\t' or '\r' or '\n';
     }
 
-    // Builds the payload with the declarations the text needs and the MCE context where it goes back, and adds it to the target.
-    private void Add(
+    // Builds the payload with the declarations the text needs, the MCE context where it goes back and the relationship references in the text,
+    // and adds it to the target.
+    private PreservedPayload Add(
         PreservedKind kind,
         PreservedAnchor anchor,
         Fragment name,
         string text,
         List<PreservedNamespace> needed,
-        int? selectedChoice)
+        int? selectedChoice,
+        MceScope scope,
+        string? extensionUri = null)
     {
-        MceScope scope = _reader.GetPreservationScope();
         var namespaces = new List<PreservedNamespace>(needed);
 
         // The binding of each prefix: the one the text needs, else that of the innermost token (the lists run outermost first).
@@ -408,8 +577,11 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
             text,
             name.Prefix,
             namespaces,
-            mce);
+            mce,
+            name.References,
+            extensionUri);
         _target.Preserved.Add(payload);
+        return payload;
     }
 
     // Binds the prefixes of the tokens that no binding has yet, innermost token first.
@@ -460,6 +632,6 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
         return kept;
     }
 
-    // The name of the root element or attribute of a payload, and the declarations made outside its text that it needs.
-    private readonly record struct Fragment(string NamespaceUri, string LocalName, string Prefix, List<PreservedNamespace> Needed);
+    // The name of the root element or attribute of a payload, the declarations made outside its text that it needs, and its relationship references.
+    private readonly record struct Fragment(string NamespaceUri, string LocalName, string Prefix, List<PreservedNamespace> Needed, List<PreservedRelationshipReference>? References = null);
 }

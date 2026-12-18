@@ -965,3 +965,4 @@ override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteWhitespace(
 override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.XmlLang.get -> string?
 override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.XmlSpace.get -> System.Xml.XmlSpace
 static PowerSharp.Packaging.Opc.RelationshipsWriter.Write(PowerSharp.Packaging.Opc.RelationshipCollection! relationships, System.IO.Stream! output, PowerSharp.Packaging.Opc.ConformanceClass conformance) -> bool
+PowerSharp.Packaging.Mce.MceXmlReader.ReadRawElement(out PowerSharp.Packaging.Mce.MceScope! scope) -> string!

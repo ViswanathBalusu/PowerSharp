@@ -232,7 +232,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.03.01 — Preservation recorder
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T21.01.07, T01.05.01
 - Spec: FR-PPTX-100, FR-PPTX-101

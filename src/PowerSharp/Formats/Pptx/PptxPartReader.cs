@@ -246,6 +246,24 @@ internal sealed class PptxPartReader : XmlReader, IXmlLineInfo
         return true;
     }
 
+    /// <summary>
+    /// Reads the element that the reader is on, with all its content, as the raw XML of the input (<see cref="MceXmlReader.ReadRawElement"/>), for
+    /// the preservation of an element that no mapper reads (FR-PPTX-030, FR-PPTX-100).
+    /// </summary>
+    /// <param name="scope">The markup-compatibility values in scope where the element goes back.</param>
+    /// <returns>The element as XML.</returns>
+    /// <remarks>
+    /// The reader ends on the end tag of the element, or on the element when it is empty; the element path names the element until the next
+    /// <see cref="Read"/>, which moves to the node after it. <see cref="NodesRead"/> does not count the nodes inside.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">The reader is not on an element, or on an attribute of one.</exception>
+    public string ReadRawElement(out MceScope scope)
+    {
+        string xml = _inner.ReadRawElement(out scope);
+        _popPending = true;
+        return xml;
+    }
+
     /// <inheritdoc />
     public override void Close()
     {
