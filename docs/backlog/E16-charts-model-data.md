@@ -1598,7 +1598,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.20.08 — Operators, coercion and comparison
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T16.20.03
 - Spec: FR-CHM-303, FR-CHM-322

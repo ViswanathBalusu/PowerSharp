@@ -53,6 +53,9 @@ internal sealed class ReferenceResolver
     private readonly Worksheet? _sheet;
     private readonly IReferenceNameResolver? _names;
     private readonly IExternalReferenceResolver? _externalLinks;
+    private readonly bool _relativeToOrigin;
+    private readonly int _originRow;
+    private readonly int _originColumn;
 
     /// <summary>Initializes a resolver.</summary>
     /// <param name="workbook">The workbook.</param>
@@ -69,11 +72,40 @@ internal sealed class ReferenceResolver
         _externalLinks = externalLinks;
     }
 
+    private ReferenceResolver(ReferenceResolver source, Worksheet? sheet, int originRow, int originColumn)
+    {
+        Workbook = source.Workbook;
+        _sheet = sheet;
+        _names = source._names;
+        _externalLinks = source._externalLinks;
+        _relativeToOrigin = true;
+        _originRow = originRow;
+        _originColumn = originColumn;
+    }
+
     /// <summary>Gets the workbook.</summary>
     internal ChartWorkbook Workbook { get; }
 
     /// <summary>Gets the worksheet that a reference without a worksheet prefix addresses, or <see langword="null"/> when the workbook has none.</summary>
     internal Worksheet? CurrentSheet => _sheet ?? (Workbook.Worksheets.Count > 0 ? Workbook.Worksheets[0] : null);
+
+    /// <summary>Gets the resolver of defined names, or <see langword="null"/> when every name is undefined; the evaluator asks it for names that hold constants and formulas.</summary>
+    internal IReferenceNameResolver? Names => _names;
+
+    /// <summary>
+    /// Makes the resolver of a defined name that is used in a formula cell (FR-CHM-302): the relative references of the name are offsets from
+    /// <c>A1</c>, so each one is moved by the row and the column of the cell, and a result beyond the grid wraps around its far edge, as Excel
+    /// stores a reference above or to the left of the cell. A coordinate with a <c>$</c> is kept. The hooks for names and for other workbooks are
+    /// those of this resolver.
+    /// </summary>
+    /// <param name="sheet">The worksheet that a reference without a worksheet prefix addresses, or <see langword="null"/> for the first worksheet.</param>
+    /// <param name="row">The zero-based row of the formula cell; 0 for a chart reference, which has no cell.</param>
+    /// <param name="column">The zero-based column of the formula cell; 0 for a chart reference.</param>
+    /// <returns>The resolver.</returns>
+    internal ReferenceResolver ForName(Worksheet? sheet, int row, int column)
+    {
+        return new ReferenceResolver(this, sheet, row, column);
+    }
 
     /// <summary>Resolves the references of an expression.</summary>
     /// <param name="expression">The tree, or a subtree.</param>
@@ -199,19 +231,27 @@ internal sealed class ReferenceResolver
         switch (node)
         {
             case FormulaCellExpression cell:
-                value = Resolve(cell.Sheet, cell.Cell.Row, cell.Cell.Column, cell.Cell.Row, cell.Cell.Column);
+                int cellRow = ShiftRow(cell.Cell.Row, cell.Cell.RowAbsolute);
+                int cellColumn = ShiftColumn(cell.Cell.Column, cell.Cell.ColumnAbsolute);
+                value = Resolve(cell.Sheet, cellRow, cellColumn, cellRow, cellColumn);
                 return true;
             case FormulaAreaExpression area:
+                int firstRow = ShiftRow(area.First.Row, area.First.RowAbsolute);
+                int firstColumn = ShiftColumn(area.First.Column, area.First.ColumnAbsolute);
+                int lastRow = ShiftRow(area.Last.Row, area.Last.RowAbsolute);
+                int lastColumn = ShiftColumn(area.Last.Column, area.Last.ColumnAbsolute);
                 value = Resolve(
                     area.Sheet,
-                    Math.Min(area.First.Row, area.Last.Row),
-                    Math.Min(area.First.Column, area.Last.Column),
-                    Math.Max(area.First.Row, area.Last.Row),
-                    Math.Max(area.First.Column, area.Last.Column));
+                    Math.Min(firstRow, lastRow),
+                    Math.Min(firstColumn, lastColumn),
+                    Math.Max(firstRow, lastRow),
+                    Math.Max(firstColumn, lastColumn));
                 return true;
             case FormulaLineRangeExpression line:
-                int low = Math.Min(line.First, line.Last);
-                int high = Math.Max(line.First, line.Last);
+                int first = line.IsColumns ? ShiftColumn(line.First, line.FirstAbsolute) : ShiftRow(line.First, line.FirstAbsolute);
+                int last = line.IsColumns ? ShiftColumn(line.Last, line.LastAbsolute) : ShiftRow(line.Last, line.LastAbsolute);
+                int low = Math.Min(first, last);
+                int high = Math.Max(first, last);
                 value = line.IsColumns
                     ? Resolve(line.Sheet, 0, low, SpreadsheetGrid.MaxRows - 1, high)
                     : Resolve(line.Sheet, low, 0, high, SpreadsheetGrid.MaxColumns - 1);
@@ -227,6 +267,17 @@ internal sealed class ReferenceResolver
                 value = null;
                 return false;
         }
+    }
+
+    // A relative coordinate of a defined name is an offset from A1 (FR-CHM-302): it is moved by the formula cell and wraps at the edge of the grid.
+    private int ShiftRow(int row, bool absolute)
+    {
+        return absolute || !_relativeToOrigin ? row : (row + _originRow) % SpreadsheetGrid.MaxRows;
+    }
+
+    private int ShiftColumn(int column, bool absolute)
+    {
+        return absolute || !_relativeToOrigin ? column : (column + _originColumn) % SpreadsheetGrid.MaxColumns;
     }
 
     private ReferenceValue ResolveName(FormulaNameExpression name)
@@ -310,7 +361,15 @@ internal sealed class ReferenceResolver
         return -1;
     }
 
-    private static ReferenceValue Combine(FormulaBinaryOperator op, ReferenceValue left, ReferenceValue right)
+    /// <summary>
+    /// Applies a reference operator to two resolved operands: the range operator, the intersection or the union. The evaluator calls it for operands
+    /// that are not written as references, such as a function that returns one (<c>A1:INDEX(A:A,10)</c>).
+    /// </summary>
+    /// <param name="op">The operator: <see cref="FormulaBinaryOperator.Range"/>, <see cref="FormulaBinaryOperator.Intersection"/> or <see cref="FormulaBinaryOperator.Union"/>.</param>
+    /// <param name="left">The left operand.</param>
+    /// <param name="right">The right operand.</param>
+    /// <returns>The combined reference, or the error: the left operand's error first.</returns>
+    internal static ReferenceValue Combine(FormulaBinaryOperator op, ReferenceValue left, ReferenceValue right)
     {
         if (left.Kind == ReferenceValueKind.Error)
         {
@@ -435,8 +494,10 @@ internal sealed class ReferenceResolver
         return sheet;
     }
 
-    // A1# : the spill range of the anchor.
-    private static ReferenceValue SpillOf(ReferenceValue anchor)
+    /// <summary>Resolves the spill operator <c>A1#</c>: the spill range of the anchor cell, or <c>#REF!</c> when the anchor is no dynamic-array formula.</summary>
+    /// <param name="anchor">The resolved operand.</param>
+    /// <returns>The spill range, or the error.</returns>
+    internal static ReferenceValue SpillOf(ReferenceValue anchor)
     {
         if (anchor.Kind == ReferenceValueKind.Error)
         {
