@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Xml;
 using PowerSharp.Packaging.Xml;
@@ -43,10 +42,7 @@ internal sealed record XpsPageInfo(double WidthPoints, double HeightPoints, IRea
 internal static class FixedDocumentWriter
 {
     /// <summary>The most fractional digits that a page size carries, one ten-thousandth of an XPS unit.</summary>
-    public const int SizeDecimals = 4;
-
-    // A page larger than this is not a page; the bound also keeps the decimal arithmetic far from its range.
-    private const double MaxPageSizePoints = 1e9;
+    public const int SizeDecimals = XpsNumberFormat.CoordinateDecimals;
 
     /// <summary>Writes the FixedDocumentSequence part, <c>/FixedDocumentSequence.fdseq</c> (FR-XPS-014).</summary>
     /// <param name="variant">The variant, which decides the namespace of the markup.</param>
@@ -104,7 +100,7 @@ internal static class FixedDocumentWriter
                 foreach (string name in targets)
                 {
                     ArgumentNullException.ThrowIfNull(name, nameof(pages));
-                    if (!IsName(name))
+                    if (!XpsNameAllocator.IsName(name))
                     {
                         throw new ArgumentException("The link target name '" + name + "' is not an XML name without a colon.", nameof(pages));
                     }
@@ -148,45 +144,20 @@ internal static class FixedDocumentWriter
 
     /// <summary>
     /// Converts a length in points to XPS units (1/96 inch, points × 4/3) and formats it as a markup number: culture-invariant, rounded to
-    /// <see cref="SizeDecimals"/> fractional digits with a tie away from zero, no exponent and no trailing zeros.
+    /// <see cref="SizeDecimals"/> fractional digits with a tie away from zero, no exponent and no trailing zeros. The conversion lives in
+    /// <see cref="XpsNumberFormat.Units"/>, which the FixedPage part uses too, so the two sizes are the same text.
     /// </summary>
     /// <param name="points">The length in points, finite and above zero; 540 gives <c>720</c>, 595.28 gives <c>793.7067</c>.</param>
     /// <returns>The text of the length in XPS units.</returns>
     /// <exception cref="ArgumentException"><paramref name="points"/> is not finite, not above zero or above 1e9.</exception>
     public static string FormatXpsUnits(double points)
     {
-        if (!double.IsFinite(points) || points <= 0 || points > MaxPageSizePoints)
-        {
-            throw new ArgumentException("A page size is above zero and at most 1e9 points; the value was " + points.ToString("R", CultureInfo.InvariantCulture) + ".", nameof(points));
-        }
-
-        // decimal keeps the 15 significant digits of the double; multiplying before dividing keeps 540 × 4 / 3 exactly 720.
-        decimal units = Math.Round((decimal)points * 4m / 3m, SizeDecimals, MidpointRounding.AwayFromZero);
-        return units.ToString("0.####", CultureInfo.InvariantCulture);
+        return XpsNumberFormat.Units(points);
     }
 
     // "/Documents/1/FixedDocument.fdoc" -> "/Documents/1/": the folder, with its closing slash, that relative sources are resolved against.
     private static string FolderOf(string partName)
     {
         return partName[..(partName.LastIndexOf('/') + 1)];
-    }
-
-    // An XML NCName: the names of the markup have no namespace prefix. Characters outside the BMP are not accepted; the derived names are ASCII.
-    private static bool IsName(string name)
-    {
-        if (name.Length == 0 || !XmlConvert.IsStartNCNameChar(name[0]))
-        {
-            return false;
-        }
-
-        for (int index = 1; index < name.Length; index++)
-        {
-            if (!XmlConvert.IsNCNameChar(name[index]))
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 }
