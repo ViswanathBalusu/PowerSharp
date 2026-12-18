@@ -276,7 +276,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.04.02 — ICCBased and Indexed color spaces
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T27.04.01
 - Spec: FR-PDF-082, FR-PDF-083, FR-PDF-085, FR-PDF-086
