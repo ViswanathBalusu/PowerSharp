@@ -13,6 +13,11 @@
     <AdditionalFiles Include="BannedSymbols.txt" />
   </ItemGroup>
 
+  <!-- The remapping table of the symbol fonts (T12.02.08, FR-LYT-072), read by SymbolFontRemapping. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Fonts\Data\WingdingsToUnicode.json" LogicalName="PowerSharp.Text.Fonts.WingdingsToUnicode.json" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
     <ProjectReference Include="..\PowerSharp.Graphics\PowerSharp.Graphics.csproj" />

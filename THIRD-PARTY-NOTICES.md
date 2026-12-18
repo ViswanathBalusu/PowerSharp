@@ -217,6 +217,31 @@ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
 ```
 
+### Symbol font remapping table
+
+Used by: the symbol-font remapping of `PowerSharp.Text` (spec 12 section 6.6, FR-LYT-072, T12.02.08): `src/PowerSharp.Text/Fonts/Data/WingdingsToUnicode.json`, embedded in the assembly. It maps the character codes of Symbol, Wingdings, Wingdings 2, Wingdings 3 and Webdings to Unicode characters.
+
+The Symbol entries are derived from the Adobe Symbol Encoding to Unicode table that Unicode publishes (https://www.unicode.org/Public/MAPPINGS/VENDORS/ADOBE/symbol.txt), with its 29 Corporate Use Subarea values replaced by the Unicode characters of the same name. That file carries this notice:
+
+```text
+Copyright (c) 1991-2011 Unicode, Inc. All Rights reserved.
+
+This file is provided as-is by Unicode, Inc. (The Unicode Consortium). No
+claims are made as to fitness for any particular purpose. No warranties of
+any kind are expressed or implied. The recipient agrees to determine
+applicability of information provided. If this file has been provided on
+magnetic media by Unicode, Inc., the sole remedy for any claim will be
+exchange of defective media within 90 days of receipt.
+
+Unicode, Inc. hereby grants the right to freely use the information
+supplied in this file in the creation of products supporting the
+Unicode Standard, and to make copies of this file in any form for
+internal or external distribution as long as this notice remains
+attached.
+```
+
+The Wingdings, Wingdings 2, Wingdings 3 and Webdings entries are team-authored (MIT) from the correspondence published by the Unicode Technical Committee in "Status of encoding of Wingdings and Webdings Symbols" (L2/12-368, WG2 N4384, https://www.unicode.org/wg2/docs/n4384.pdf). The table is data (character codes and code points).
+
 ## Bundled test fonts (OFL-1.1)
 
 Used by: every rendering test (spec 36, FR-TST-023): `corpus/fonts/test-font-set.json` lists the set, `TestFontFiles` in `tests/PowerSharp.TestUtilities` serves it. The fonts are corpus files of the group `public-web`: they live in the content-addressed corpus store, are fetched into `corpus/.cache/` by `tools/corpus` and are **not** part of the repository, of any NuGet package or of any sample. The test-only use is the reason they are listed here as well as in the generated corpus notices below.
