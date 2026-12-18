@@ -6991,3 +6991,21 @@ PowerSharp.CreateOptions.History.init -> void
 PowerSharp.LoadOptions.History.get -> PowerSharp.AgentInterface.History.HistoryOptions!
 PowerSharp.LoadOptions.History.init -> void
 PowerSharp.Presentation.History.get -> PowerSharp.AgentInterface.History.PresentationHistory?
+PowerSharp.AgentInterface.History.HistoryOptions
+PowerSharp.AgentInterface.History.HistoryOptions.Equals(PowerSharp.AgentInterface.History.HistoryOptions? other) -> bool
+PowerSharp.AgentInterface.History.HistoryOptions.HistoryOptions() -> void
+PowerSharp.AgentInterface.History.HistoryOptions.MaxBytes.get -> long
+PowerSharp.AgentInterface.History.HistoryOptions.MaxBytes.init -> void
+PowerSharp.AgentInterface.History.PresentationHistory
+PowerSharp.AgentInterface.History.PresentationHistory.MaxBytes.get -> long
+PowerSharp.AgentInterface.History.PresentationHistory.Options.get -> PowerSharp.AgentInterface.History.HistoryOptions!
+const PowerSharp.AgentInterface.History.HistoryOptions.DefaultMaxBytes = 67108864 -> long
+override PowerSharp.AgentInterface.History.HistoryOptions.<Clone>$() -> PowerSharp.AgentInterface.History.HistoryOptions!
+override PowerSharp.AgentInterface.History.HistoryOptions.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.History.HistoryOptions.GetHashCode() -> int
+override PowerSharp.AgentInterface.History.HistoryOptions.ToString() -> string!
+override PowerSharp.AgentInterface.History.HistoryOptions.Validate() -> void
+override sealed PowerSharp.AgentInterface.History.HistoryOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.AgentInterface.History.HistoryOptions.Default.get -> PowerSharp.AgentInterface.History.HistoryOptions!
+static PowerSharp.AgentInterface.History.HistoryOptions.operator !=(PowerSharp.AgentInterface.History.HistoryOptions? left, PowerSharp.AgentInterface.History.HistoryOptions? right) -> bool
+static PowerSharp.AgentInterface.History.HistoryOptions.operator ==(PowerSharp.AgentInterface.History.HistoryOptions? left, PowerSharp.AgentInterface.History.HistoryOptions? right) -> bool
