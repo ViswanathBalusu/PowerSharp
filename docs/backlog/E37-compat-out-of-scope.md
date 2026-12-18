@@ -74,7 +74,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 #### T37.01.05 — Register behaviour suite
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T37.01.03, T37.01.04
 - Spec: TR-CMP-003
