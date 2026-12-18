@@ -9858,3 +9858,5 @@ PowerSharp.Shapes.Geometry.CustomGeometry.WithInsertedPath(int index, PowerSharp
 PowerSharp.Shapes.Geometry.CustomGeometry.WithPath(int index, PowerSharp.Shapes.Geometry.GeometryPath! path) -> PowerSharp.Shapes.Geometry.CustomGeometry!
 PowerSharp.Shapes.Geometry.CustomGeometry.WithoutCommand(int pathIndex, int commandIndex) -> PowerSharp.Shapes.Geometry.CustomGeometry!
 PowerSharp.Shapes.Geometry.CustomGeometry.WithoutPath(int index) -> PowerSharp.Shapes.Geometry.CustomGeometry!
+PowerSharp.Formatting.LineEquivalence
+static PowerSharp.Formatting.LineEquivalence.IsEquivalentTo(this PowerSharp.Formatting.LineProperties? line, PowerSharp.Formatting.LineProperties? other, PowerSharp.Primitives.Colors.IColorContext! context) -> bool
