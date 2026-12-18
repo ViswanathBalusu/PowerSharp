@@ -847,3 +847,5 @@ PowerSharp.Text.Fonts.OpenType.Tables.MathKernCorner.BottomRight = 2 -> PowerSha
 PowerSharp.Text.Fonts.OpenType.Tables.MathKernCorner.TopLeft = 1 -> PowerSharp.Text.Fonts.OpenType.Tables.MathKernCorner
 PowerSharp.Text.Fonts.OpenType.Tables.MathKernCorner.TopRight = 0 -> PowerSharp.Text.Fonts.OpenType.Tables.MathKernCorner
 PowerSharp.Text.Fonts.FontFace.GetMetrics(in PowerSharp.Text.Fonts.VariationCoordinates coordinates) -> PowerSharp.Text.Fonts.FontMetrics!
+PowerSharp.Text.Embedding.SubsetRequest.IdentityCidKeyed.get -> bool
+PowerSharp.Text.Embedding.SubsetRequest.IdentityCidKeyed.init -> void

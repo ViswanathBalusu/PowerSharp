@@ -629,7 +629,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.09.03 — CIDFontType0 embedding
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: L
 - Depends on: T27.09.01
 - Spec: FR-PDF-182, FR-PDF-183

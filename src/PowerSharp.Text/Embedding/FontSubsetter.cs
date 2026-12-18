@@ -53,6 +53,18 @@ public sealed record SubsetRequest(
     /// ignore it.
     /// </summary>
     public bool Desubroutinize { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the <c>CFF </c> table of a face with CFF outlines is written as a CID-keyed font whose <c>ROS</c> is
+    /// Adobe-Identity-0 and whose charset gives every glyph of the subset the CID equal to its glyph ID, as the <c>CIDFontType0C</c>
+    /// program of a PDF <c>CIDFontType0</c> font needs (ISO 32000-2 section 9.7.4.2; Adobe Technical Note #5176, section 19). A
+    /// name-keyed font is converted: its Private DICT and its <c>FontMatrix</c> move to the one Font DICT of the FDArray, FDSelect
+    /// selects that Font DICT for every glyph, the encoding is left out, and every accented character (<c>seac</c>), which a CID-keyed
+    /// font cannot have, becomes a charstring that draws the outline of its base and accent without hints. A CID-keyed font keeps its
+    /// Font DICTs and gets the new <c>ROS</c>, charset and <c>CIDCount</c>. Every other charstring and subroutine is kept byte for byte,
+    /// so the outlines do not change. The default is <see langword="false"/>. Faces with TrueType outlines ignore it.
+    /// </summary>
+    public bool IdentityCidKeyed { get; init; }
 }
 
 /// <summary>

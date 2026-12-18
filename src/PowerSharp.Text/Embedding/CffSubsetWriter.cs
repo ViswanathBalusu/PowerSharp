@@ -41,6 +41,13 @@ namespace PowerSharp.Text.Embedding;
 /// (a broken charstring, PS1202 when the face draws it, or an accented character whose parts are missing or broken) and a
 /// placeholder are written as a lone <c>endchar</c>. <c>FontBBox</c> is kept: it still encloses the subset.
 /// </para>
+/// <para>
+/// With <see cref="SubsetRequest.IdentityCidKeyed"/> the table is written CID-keyed for PDF (spec 27 FR-PDF-182): the <c>ROS</c>
+/// Adobe-Identity-0 leads the Top DICT, <c>CIDCount</c> is the glyph count of the subset and the charset maps every glyph to the CID equal
+/// to its glyph ID. A name-keyed font gets one Font DICT with its <c>FontMatrix</c> (taken out of the Top DICT) and its Private DICT, an
+/// FDSelect that selects it for every glyph and no encoding; its accented characters are written as the outlines they draw, because
+/// a CID-keyed font has no standard encoding for <c>seac</c> to name its parts with.
+/// </para>
 /// </remarks>
 internal static class CffSubsetWriter
 {
@@ -50,6 +57,9 @@ internal static class CffSubsetWriter
     private const int StandardStringCount = CffStandardStrings.Count;
     private const byte EndCharOperator = 14;
     private const byte ReturnOperator = 11;
+    private const byte RLineToOperator = 5;
+    private const byte RRCurveToOperator = 8;
+    private const byte RMoveToOperator = 21;
     private const int FixedIntegerLength = 5;
 
     private static readonly byte[] s_endChar = [EndCharOperator];
@@ -67,7 +77,7 @@ internal static class CffSubsetWriter
 
         // Step 1: collect the glyphs, with the parts of accented characters.
         bool[] keep = TrueTypeSubsetWriter.CollectGlyphs(face, request, out CharacterMapping characters);
-        var charstrings = new Charstrings(cff, keep.Length, request.Desubroutinize);
+        var charstrings = new Charstrings(cff, keep.Length, request.Desubroutinize, outlineSeac: request.IdentityCidKeyed && !cff.IsCidKeyed);
         charstrings.Collect(keep);
 
         // Step 2: map old to new glyph IDs.
@@ -76,7 +86,7 @@ internal static class CffSubsetWriter
         // Step 3: rebuild the tables.
         var tables = new List<KeyValuePair<uint, ReadOnlyMemory<byte>>>
         {
-            new(SfntTag.Cff, new CffBuilder(cff, map, charstrings).Build()),
+            new(SfntTag.Cff, new CffBuilder(cff, map, charstrings, request.IdentityCidKeyed).Build()),
         };
         TrueTypeSubsetWriter.AddSharedTables(face, request, map, characters, Bounds(cff, map, charstrings), longLoca: false, tables);
         if (Vorg(face, map) is { } vorg)
@@ -178,20 +188,23 @@ internal static class CffSubsetWriter
     {
         private readonly CffTable _cff;
         private readonly bool _flatten;
+        private readonly bool _outlineSeac;
         private readonly bool[] _globalUsed;
         private readonly bool[][] _localUsed;
         private readonly bool[] _broken;
         private readonly byte[]?[] _flat;
+        private bool[] _accented = [];
         private bool[] _currentLocal = [];
         private byte[] _buffer = new byte[256];
         private int _length;
         private int _lastNumber = -1;
         private bool _overflow;
 
-        public Charstrings(CffTable cff, int glyphCount, bool flatten)
+        public Charstrings(CffTable cff, int glyphCount, bool flatten, bool outlineSeac)
         {
             _cff = cff;
             _flatten = flatten;
+            _outlineSeac = outlineSeac;
             _globalUsed = new bool[cff.GlobalSubrCount];
             _localUsed = new bool[cff.FontDictCount][];
             for (int fd = 0; fd < _localUsed.Length; fd++)
@@ -280,6 +293,7 @@ internal static class CffSubsetWriter
             }
 
             IsFlattened = _flatten && !flattenFailed;
+            _accented = accented;
         }
 
         /// <summary>Tells whether a glyph of the face draws an outline in the subset.</summary>
@@ -300,7 +314,124 @@ internal static class CffSubsetWriter
                 return s_endChar;
             }
 
+            if (_outlineSeac && _accented[original])
+            {
+                return OutlineCharstring(original);
+            }
+
             return IsFlattened ? _flat[original] : _cff.GetCharstring(original);
+        }
+
+        /// <summary>
+        /// Writes the outline that an accented character draws, base and shifted accent, as a charstring without hints and subroutines:
+        /// the declared width, then <c>rmoveto</c>, <c>rlineto</c> and <c>rrcurveto</c> with the exact 16.16 differences of the points,
+        /// and <c>endchar</c>. The interpreter reads it back to the same points, because each difference is the one it adds.
+        /// </summary>
+        private byte[] OutlineCharstring(int original)
+        {
+            var path = new CharstringPath();
+            if (_cff.Interpret(original, path, out int width) != CharstringError.None)
+            {
+                return s_endChar;
+            }
+
+            CffPrivateDict privateDict = _cff.GetPrivateDict(_cff.GetFontDictIndex(original));
+            var output = new List<byte>(16 + (path.Coordinates.Length * 3));
+            bool widthPending = width != privateDict.DefaultWidth;
+            ReadOnlySpan<int> coordinates = path.Coordinates;
+            long x = 0;
+            long y = 0;
+            int c = 0;
+            foreach (byte verb in path.Verbs)
+            {
+                if (verb == CharstringPath.CloseVerb)
+                {
+                    // Type 2 closes every contour at the next rmoveto and at endchar.
+                    continue;
+                }
+
+                if (widthPending)
+                {
+                    // The interpreter starts every contour with a move, so the width leads the first rmoveto, a stack-clearing operator.
+                    AddFixed(output, (long)width - privateDict.NominalWidth);
+                    widthPending = false;
+                }
+
+                int count = verb == CharstringPath.CubicVerb ? 6 : 2;
+                for (int k = 0; k < count; k += 2)
+                {
+                    AddFixed(output, coordinates[c + k] - x);
+                    AddFixed(output, coordinates[c + k + 1] - y);
+                    x = coordinates[c + k];
+                    y = coordinates[c + k + 1];
+                }
+
+                c += count;
+                output.Add(verb switch
+                {
+                    CharstringPath.MoveVerb => RMoveToOperator,
+                    CharstringPath.LineVerb => RLineToOperator,
+                    _ => RRCurveToOperator,
+                });
+            }
+
+            if (widthPending)
+            {
+                AddFixed(output, (long)width - privateDict.NominalWidth);
+            }
+
+            output.Add(EndCharOperator);
+            if (output.Count > MaxCharstringLength)
+            {
+                throw new InvalidOperationException("An accented character of the face draws an outline longer than a charstring can hold, so the font cannot be written CID-keyed.");
+            }
+
+            return [.. output];
+        }
+
+        /// <summary>Writes a Type 2 number (TN5177, section 3.2): an integer in its shortest form, else 16.16 fixed point after 255.</summary>
+        private static void AddFixed(List<byte> output, long value)
+        {
+            if (value is < int.MinValue or > int.MaxValue)
+            {
+                throw new InvalidOperationException("A coordinate difference of an accented character does not fit a charstring number, so the font cannot be written CID-keyed.");
+            }
+
+            if ((value & 0xFFFF) == 0 && (value >> 16) is >= short.MinValue and <= short.MaxValue)
+            {
+                int integer = (int)(value >> 16);
+                if (integer is >= -107 and <= 107)
+                {
+                    output.Add((byte)(integer + 139));
+                }
+                else if (integer is >= 108 and <= 1131)
+                {
+                    int v = integer - 108;
+                    output.Add((byte)((v >> 8) + 247));
+                    output.Add((byte)v);
+                }
+                else if (integer is >= -1131 and <= -108)
+                {
+                    int v = -integer - 108;
+                    output.Add((byte)((v >> 8) + 251));
+                    output.Add((byte)v);
+                }
+                else
+                {
+                    output.Add(28);
+                    output.Add((byte)(integer >> 8));
+                    output.Add((byte)integer);
+                }
+
+                return;
+            }
+
+            int fixedValue = (int)value;
+            output.Add(255);
+            output.Add((byte)(fixedValue >> 24));
+            output.Add((byte)(fixedValue >> 16));
+            output.Add((byte)(fixedValue >> 8));
+            output.Add((byte)fixedValue);
         }
 
         /// <summary>Gets which global subroutines the kept glyphs reach.</summary>
@@ -373,19 +504,28 @@ internal static class CffSubsetWriter
         private readonly SubsetGlyphMap _map;
         private readonly Charstrings _charstrings;
         private readonly bool _cid;
+        private readonly bool _identity;
         private readonly int _count;
         private readonly int[] _ids;
         private readonly List<int> _fontDicts = [];
         private readonly int[] _newFontDict;
         private readonly Dictionary<int, int> _sids = [];
         private readonly List<byte[]> _strings = [];
+        private int _adobeSid;
+        private int _identitySid;
 
-        public CffBuilder(CffTable cff, SubsetGlyphMap map, Charstrings charstrings)
+        /// <summary>Prepares the table.</summary>
+        /// <param name="cff">The table of the face.</param>
+        /// <param name="map">The glyphs of the subset.</param>
+        /// <param name="charstrings">The charstrings of the subset.</param>
+        /// <param name="identity">Whether the table is written CID-keyed with the ROS Adobe-Identity-0 and CID equal to glyph ID (<see cref="SubsetRequest.IdentityCidKeyed"/>).</param>
+        public CffBuilder(CffTable cff, SubsetGlyphMap map, Charstrings charstrings, bool identity)
         {
             _cff = cff;
             _map = map;
             _charstrings = charstrings;
-            _cid = cff.IsCidKeyed;
+            _identity = identity;
+            _cid = cff.IsCidKeyed || identity;
             _count = map.SubsetGlyphCount;
 
             // The Font DICTs of the kept glyphs, in their order in the FDArray; a placeholder uses the first.
@@ -417,7 +557,7 @@ internal static class CffSubsetWriter
             _ids = new int[_count];
             for (int glyph = 1; glyph < _count; glyph++)
             {
-                _ids[glyph] = _cid ? originalIds[glyph] : Math.Max(MapSid(originalIds[glyph]), 0);
+                _ids[glyph] = _identity ? glyph : _cid ? originalIds[glyph] : Math.Max(MapSid(originalIds[glyph]), 0);
             }
         }
 
@@ -618,7 +758,7 @@ internal static class CffSubsetWriter
                 {
                     Use(operands[0]);
                 }
-                else if (op == CffDict.Ros && operands.Length == 3)
+                else if (op == CffDict.Ros && operands.Length == 3 && !_identity)
                 {
                     Use(operands[0]);
                     Use(operands[1]);
@@ -649,6 +789,15 @@ internal static class CffSubsetWriter
                     _sids.Add(sid, StandardStringCount + _strings.Count);
                     _strings.Add(System.Text.Encoding.Latin1.GetBytes(text));
                 }
+            }
+
+            if (_identity)
+            {
+                // Neither registry nor ordering is a standard string (TN5176, Appendix A).
+                _adobeSid = StandardStringCount + _strings.Count;
+                _strings.Add("Adobe"u8.ToArray());
+                _identitySid = StandardStringCount + _strings.Count;
+                _strings.Add("Identity"u8.ToArray());
             }
         }
 
@@ -805,9 +954,26 @@ internal static class CffSubsetWriter
             CffDict top = _cff.TopDict;
 
             // ROS and SyntheticBase come first (TN5176, section 9 and Table 10).
-            CopyEntries(dict, top, static op => op is CffDict.Ros or CffDict.SyntheticBase, sortRosFirst: true);
-            CopyEntries(dict, top, static op => op is not (CffDict.Ros or CffDict.SyntheticBase or CffDict.Charset or CffDict.Encoding or CffDict.CharStrings
-                or CffDict.Private or CffDict.FdArray or CffDict.FdSelect or CffDict.UniqueId or CffDict.Xuid or CffDict.UidBase), sortRosFirst: false);
+            if (_identity)
+            {
+                // Adobe-Identity-0 (TN5176, section 19). The FontMatrix of a name-keyed font moves to its Font DICT, as in CID-keyed fonts.
+                dict.Number(_adobeSid).Number(_identitySid).Number(0).Operator(CffDict.Ros);
+                CopyEntries(dict, top, static op => op is CffDict.SyntheticBase, sortRosFirst: false);
+            }
+            else
+            {
+                CopyEntries(dict, top, static op => op is CffDict.Ros or CffDict.SyntheticBase, sortRosFirst: true);
+            }
+
+            bool moveMatrix = _identity && !_cff.IsCidKeyed;
+            CopyEntries(dict, top, op => op is not (CffDict.Ros or CffDict.SyntheticBase or CffDict.Charset or CffDict.Encoding or CffDict.CharStrings
+                or CffDict.Private or CffDict.FdArray or CffDict.FdSelect or CffDict.UniqueId or CffDict.Xuid or CffDict.UidBase)
+                && !(_identity && op == CffDict.CidCount) && !(moveMatrix && op == CffDict.FontMatrix), sortRosFirst: false);
+            if (_identity)
+            {
+                // Every CID from 0 to the last glyph ID names a glyph.
+                dict.Number(_count).Operator(CffDict.CidCount);
+            }
             dict.Fixed(offsets.Charset).Operator(CffDict.Charset);
             if (customEncoding)
             {
@@ -839,6 +1005,17 @@ internal static class CffSubsetWriter
             {
                 var dict = new DictWriter();
                 CopyEntries(dict, _cff.GetFontDict(_fontDicts[i]), static op => op != CffDict.Private, sortRosFirst: false);
+                if (!_cff.IsCidKeyed)
+                {
+                    // A converted name-keyed font: the one Font DICT carries the FontMatrix of the Top DICT, the default included.
+                    foreach (double value in _cff.FontMatrix)
+                    {
+                        dict.Number(value);
+                    }
+
+                    dict.Operator(CffDict.FontMatrix);
+                }
+
                 dict.Fixed(privates[i].Dict.Length).Fixed(privateOffsets[i]).Operator(CffDict.Private);
                 dicts.Add(dict.ToArray());
             }

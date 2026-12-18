@@ -15,10 +15,17 @@ namespace PowerSharp.Text.Fonts.OpenType.Cff;
 /// </remarks>
 internal sealed class CharstringPath
 {
-    private const byte MoveVerb = 0;
-    private const byte LineVerb = 1;
-    private const byte CubicVerb = 2;
-    private const byte CloseVerb = 3;
+    /// <summary>The verb of <see cref="MoveTo"/> in <see cref="Verbs"/>, with two coordinates.</summary>
+    public const byte MoveVerb = 0;
+
+    /// <summary>The verb of <see cref="LineTo"/> in <see cref="Verbs"/>, with two coordinates.</summary>
+    public const byte LineVerb = 1;
+
+    /// <summary>The verb of <see cref="CubicTo"/> in <see cref="Verbs"/>, with six coordinates.</summary>
+    public const byte CubicVerb = 2;
+
+    /// <summary>The verb of <see cref="ClosePath"/> in <see cref="Verbs"/>, without coordinates.</summary>
+    public const byte CloseVerb = 3;
 
     private byte[] _verbs = new byte[32];
     private int[] _coordinates = new int[128];
@@ -45,6 +52,12 @@ internal sealed class CharstringPath
             return count;
         }
     }
+
+    /// <summary>Gets the commands in order: <see cref="MoveVerb"/>, <see cref="LineVerb"/>, <see cref="CubicVerb"/> or <see cref="CloseVerb"/>.</summary>
+    public ReadOnlySpan<byte> Verbs => _verbs.AsSpan(0, _verbCount);
+
+    /// <summary>Gets the coordinates of the commands in order, x before y, in 16.16 fixed point.</summary>
+    public ReadOnlySpan<int> Coordinates => _coordinates.AsSpan(0, _coordinateCount);
 
     /// <summary>Empties the buffer.</summary>
     public void Clear()
