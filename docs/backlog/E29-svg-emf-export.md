@@ -234,7 +234,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.05.01 — Layer opacity and blend modes
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T29.03.02
 - Spec: FR-SVG-040, FR-SVG-041, SR-SVG-003, SR-SVG-013

@@ -1,0 +1,321 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Threading;
+using PowerSharp.Graphics;
+using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Layers;
+using PowerSharp.Graphics.Resources;
+
+namespace PowerSharp.Export.Svg.Writer;
+
+/// <summary>What the page emitter does with one layer (spec 29 FR-SVG-040, FR-SVG-041, SR-SVG-003).</summary>
+internal enum SvgLayerTreatment
+{
+    /// <summary>The layer changes nothing but the clip around it: its content is written in place, without a group.</summary>
+    Inline,
+
+    /// <summary>The content is a <c>&lt;g&gt;</c> with the opacity, the blend mode and the isolation of the layer.</summary>
+    Group,
+
+    /// <summary>Nothing of the layer is visible (its opacity is written as 0), so nothing is written.</summary>
+    Invisible,
+}
+
+/// <summary>What the scan of a command stream knows about one <c>PushLayer</c> (the commands between it and its <c>PopLayer</c>).</summary>
+/// <param name="End">The index of the <c>PopLayer</c> that closes the layer.</param>
+/// <param name="Paints">Whether the content has a command that paints (a fill, a stroke, an image, a glyph run or a sub-list), directly or in a layer inside.</param>
+/// <param name="ContainsBlend">Whether the content has a layer with a blend mode other than Normal that paints, directly or in a sub-list that it draws.</param>
+internal readonly record struct SvgLayerExtent(int End, bool Paints, bool ContainsBlend);
+
+/// <summary>
+/// Writes the layers of a display list (spec 29 FR-SVG-040, FR-SVG-041, SR-SVG-003, SR-SVG-013): <see cref="Classify"/> decides how a layer is written and
+/// <see cref="StartGroup"/> writes <c>&lt;g opacity="…" style="mix-blend-mode:…; isolation:isolate"&gt;</c>, which the page emitter ends when the layer closes.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>Which layers are groups.</b> A layer whose opacity is written as <c>1</c> (three fractional digits, as for <c>fill-opacity</c>), with the Normal blend mode and without
+/// a soft mask or effects does nothing of its own and is written in place, so is a layer without painting commands. The exception is an isolated layer under
+/// <see cref="SvgProfile.Svg2"/> whose content has a blend: isolation then changes the result, so the layer keeps a group with <c>isolation:isolate</c>. Every other layer is one
+/// <c>&lt;g&gt;</c>: <c>opacity</c> when it is not 1, and under Svg2 a <c>style</c> with <c>mix-blend-mode</c> when the blend mode is not Normal and <c>isolation:isolate</c> when the
+/// layer is isolated, in that order (FR-SVG-041). A layer that is written as opacity 0 draws nothing and is not written, nor is its content.
+/// </para>
+/// <para>
+/// <b>Blend modes under Svg11.</b> SVG 1.1 has no <c>mix-blend-mode</c>: a layer with a blend mode must be a raster island that includes its backdrop (FR-SVG-041, spec 03 section 5.2),
+/// which is the island writer of T29.05.03. Until it exists, <see cref="Classify"/> throws <see cref="NotSupportedException"/> naming it, as it does for a composite operator other than
+/// source-over (FR-DLS-079), a soft mask (T29.05.02, FR-SVG-042, FR-SVG-043) and effects (T29.06.01, T29.06.02), so that the output is never silently different from the display list.
+/// </para>
+/// <para>
+/// <b>What SVG cannot say.</b> A group with <c>opacity</c> below 1 or a <c>mix-blend-mode</c> forms a stacking context and is therefore isolated, whatever the isolation flag of the layer says:
+/// a layer that is not isolated, has such a group and holds a blend of its own sees an empty backdrop in a browser where PDF and the raster backend show it the page. The clip of the
+/// layer (<see cref="LayerParams.ClipPathId"/>) is not written here: it wraps the group, and the emitter writes it with the clip groups. <see cref="LayerParams.Bounds"/> is a hint
+/// for islands and filter regions and is not used by a plain group.
+/// </para>
+/// <para>
+/// <b>Scanning.</b> <see cref="Scan"/> finds the end of every layer of a command stream in one pass, together with the facts <see cref="Classify"/> needs; sub-lists are looked at once
+/// each, however often they are drawn. An instance belongs to one page emitter and is not thread-safe.
+/// </para>
+/// </remarks>
+internal sealed class SvgLayerWriter
+{
+    /// <summary>The name of the attribute of the opacity of a layer.</summary>
+    public const string OpacityAttribute = "opacity";
+
+    /// <summary>The name of the attribute that holds the blend mode and the isolation of a layer under Svg2.</summary>
+    public const string StyleAttribute = "style";
+
+    // The same quantum as the alpha of a color: 1/1000, finer than the 8 bits of a pixel.
+    private const int OpacityDecimals = 3;
+
+    private const int MaxSubListDepth = SvgPageEmitter.MaxSubListDepth;
+
+    private readonly SvgProfile _profile;
+    private readonly Dictionary<SubListId, bool> _subListBlends = [];
+    private DisplayList? _blendsPage;
+
+    /// <summary>Creates a layer writer.</summary>
+    /// <param name="profile">The profile of the document, which decides whether blend modes and isolation can be written.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="profile"/> is not defined.</exception>
+    public SvgLayerWriter(SvgProfile profile)
+    {
+        if (profile is not (SvgProfile.Svg11 or SvgProfile.Svg2))
+        {
+            throw new ArgumentOutOfRangeException(nameof(profile), profile, "The profile is Svg11 or Svg2.");
+        }
+
+        _profile = profile;
+    }
+
+    /// <summary>Formats the opacity of a layer as the value of the <c>opacity</c> attribute (FR-SVG-040).</summary>
+    /// <param name="opacity">The opacity, in [0, 1].</param>
+    /// <returns>The opacity with at most three fractional digits and no trailing zeros: <c>1</c> for an opaque layer, <c>0</c> for one that draws nothing.</returns>
+    public static string FormatOpacity(float opacity)
+    {
+        return opacity > 0f ? SvgNumberFormat.Format(Math.Min(opacity, 1f), OpacityDecimals) : "0";
+    }
+
+    /// <summary>Gets the CSS keyword of a blend mode (SR-SVG-013).</summary>
+    /// <param name="blend">The blend mode.</param>
+    /// <returns>The value of <c>mix-blend-mode</c>: <c>normal</c>, <c>multiply</c>, …, <c>luminosity</c>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="blend"/> is not defined.</exception>
+    public static string BlendKeyword(BlendMode blend)
+    {
+        return blend switch
+        {
+            BlendMode.Normal => "normal",
+            BlendMode.Multiply => "multiply",
+            BlendMode.Screen => "screen",
+            BlendMode.Overlay => "overlay",
+            BlendMode.Darken => "darken",
+            BlendMode.Lighten => "lighten",
+            BlendMode.ColorDodge => "color-dodge",
+            BlendMode.ColorBurn => "color-burn",
+            BlendMode.HardLight => "hard-light",
+            BlendMode.SoftLight => "soft-light",
+            BlendMode.Difference => "difference",
+            BlendMode.Exclusion => "exclusion",
+            BlendMode.Hue => "hue",
+            BlendMode.Saturation => "saturation",
+            BlendMode.Color => "color",
+            BlendMode.Luminosity => "luminosity",
+            _ => throw new ArgumentOutOfRangeException(nameof(blend), blend, "The blend mode is not defined."),
+        };
+    }
+
+    /// <summary>Finds the end of every layer in a command stream and what its content holds.</summary>
+    /// <param name="page">The page that holds the sub-lists the commands draw.</param>
+    /// <param name="commands">The commands of the page or of one sub-list.</param>
+    /// <param name="payloads">The payloads of the commands.</param>
+    /// <param name="ct">Checked before every command.</param>
+    /// <returns>The extent of each layer, by the index of its <c>PushLayer</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="page"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">A <c>PushLayer</c> is never closed.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled.</exception>
+    public Dictionary<int, SvgLayerExtent> Scan(DisplayList page, ReadOnlySpan<Command> commands, CommandPayloads payloads, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        if (!ReferenceEquals(_blendsPage, page))
+        {
+            _subListBlends.Clear();
+            _blendsPage = page;
+        }
+
+        var extents = new Dictionary<int, SvgLayerExtent>();
+        var open = new List<Frame>();
+        for (int index = 0; index < commands.Length; index++)
+        {
+            ct.ThrowIfCancellationRequested();
+            Command command = commands[index];
+            switch (command.Opcode)
+            {
+                case Opcode.PushLayer:
+                    open.Add(new Frame(index, command.AsPushLayer(payloads).Parameters.Blend != BlendMode.Normal, false, false));
+                    break;
+                case Opcode.PopLayer:
+                    if (open.Count > 0)
+                    {
+                        Frame closed = open[^1];
+                        open.RemoveAt(open.Count - 1);
+                        extents[closed.Index] = new SvgLayerExtent(index, closed.Paints, closed.ContainsBlend);
+                        if (open.Count > 0)
+                        {
+                            Frame parent = open[^1];
+                            open[^1] = parent with
+                            {
+                                Paints = parent.Paints || closed.Paints,
+                                ContainsBlend = parent.ContainsBlend || (closed.Paints && (closed.Blends || closed.ContainsBlend)),
+                            };
+                        }
+                    }
+
+                    break;
+                case Opcode.FillPath:
+                case Opcode.StrokePath:
+                case Opcode.DrawImage:
+                case Opcode.DrawGlyphRun:
+                    MarkPaints(open, drawsBlend: false);
+                    break;
+                case Opcode.DrawList:
+                    MarkPaints(open, open.Count > 0 && SubListHasBlend(page, command.AsDrawList(payloads).SubList, 0, ct));
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        if (open.Count > 0)
+        {
+            throw new ArgumentException(
+                string.Create(CultureInfo.InvariantCulture, $"The display list is not balanced: the PushLayer at command {open[^1].Index} is never closed."),
+                nameof(commands));
+        }
+
+        return extents;
+    }
+
+    /// <summary>Decides how a layer is written (see the remarks of the class).</summary>
+    /// <param name="layer">The parameters of the layer.</param>
+    /// <param name="extent">What the scan found for the layer.</param>
+    /// <returns>The treatment.</returns>
+    /// <exception cref="NotSupportedException">The layer needs a composite operator, a blend mode under Svg11, a soft mask or effects, which belong to later stories.</exception>
+    public SvgLayerTreatment Classify(in LayerParams layer, SvgLayerExtent extent)
+    {
+        if (layer.Composite != CompositeOperator.SourceOver)
+        {
+            throw new NotSupportedException(
+                "A layer with the composite operator " + layer.Composite.ToString() + " cannot be written to SVG yet; it needs the raster islands of T29.05.03 (FR-DLS-079, FR-SVG-047).");
+        }
+
+        string opacity = FormatOpacity(layer.Opacity);
+        if (opacity == "0")
+        {
+            return SvgLayerTreatment.Invisible;
+        }
+
+        if (!extent.Paints)
+        {
+            return SvgLayerTreatment.Inline;
+        }
+
+        if (layer.Effects is { IsEmpty: false })
+        {
+            throw new NotSupportedException("A layer with effects cannot be written to SVG yet; it needs the filters of T29.06.01 and the routing of T29.06.02 (FR-SVG-044, FR-SVG-045).");
+        }
+
+        if (layer.Mask is not null)
+        {
+            throw new NotSupportedException("A layer with a soft mask cannot be written to SVG yet; it needs the masks of T29.05.02 (FR-SVG-042, FR-SVG-043).");
+        }
+
+        bool blends = layer.Blend != BlendMode.Normal;
+        if (blends && _profile == SvgProfile.Svg11)
+        {
+            throw new NotSupportedException(
+                "A layer with the blend mode " + layer.Blend.ToString() + " cannot be written to SVG 1.1 yet; it needs the raster islands with backdrop of T29.05.03 (FR-SVG-041).");
+        }
+
+        bool keepsIsolation = layer.Isolated && _profile == SvgProfile.Svg2 && extent.ContainsBlend;
+        return opacity != "1" || blends || keepsIsolation ? SvgLayerTreatment.Group : SvgLayerTreatment.Inline;
+    }
+
+    /// <summary>Starts the <c>&lt;g&gt;</c> of a layer that <see cref="Classify"/> said is a group (FR-SVG-040, FR-SVG-041, SR-SVG-003); the caller ends it.</summary>
+    /// <param name="body">The buffer of the page.</param>
+    /// <param name="layer">The parameters of the layer.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="body"/> is <see langword="null"/>.</exception>
+    public void StartGroup(SvgPageBuffer body, in LayerParams layer)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        _ = body.StartElement("g");
+        string opacity = FormatOpacity(layer.Opacity);
+        if (opacity != "1")
+        {
+            _ = body.Attribute(OpacityAttribute, opacity);
+        }
+
+        if (_profile != SvgProfile.Svg2)
+        {
+            return;
+        }
+
+        bool blends = layer.Blend != BlendMode.Normal;
+        if (blends || layer.Isolated)
+        {
+            string style = blends ? "mix-blend-mode:" + BlendKeyword(layer.Blend) : string.Empty;
+            if (layer.Isolated)
+            {
+                style = blends ? style + "; isolation:isolate" : "isolation:isolate";
+            }
+
+            _ = body.Attribute(StyleAttribute, style);
+        }
+    }
+
+    private static void MarkPaints(List<Frame> open, bool drawsBlend)
+    {
+        if (open.Count > 0)
+        {
+            Frame top = open[^1];
+            open[^1] = top with { Paints = true, ContainsBlend = top.ContainsBlend || drawsBlend };
+        }
+    }
+
+    // Whether a sub-list, or one that it draws, has a layer with a blend mode other than Normal. Each sub-list is looked at once; a cycle or a chain past the nesting limit
+    // answers yes, which keeps the group of an isolated layer.
+    private bool SubListHasBlend(DisplayList page, SubListId id, int depth, CancellationToken ct)
+    {
+        if (_subListBlends.TryGetValue(id, out bool known))
+        {
+            return known;
+        }
+
+        if (depth > MaxSubListDepth)
+        {
+            return true;
+        }
+
+        _subListBlends[id] = true;
+        SubList subList = page.Resources.SubLists[id];
+        ReadOnlySpan<Command> commands = subList.Commands;
+        bool result = false;
+        for (int index = 0; index < commands.Length && !result; index++)
+        {
+            ct.ThrowIfCancellationRequested();
+            Command command = commands[index];
+            if (command.Opcode == Opcode.PushLayer)
+            {
+                result = command.AsPushLayer(subList.Payloads).Parameters.Blend != BlendMode.Normal;
+            }
+            else if (command.Opcode == Opcode.DrawList)
+            {
+                result = SubListHasBlend(page, command.AsDrawList(subList.Payloads).SubList, depth + 1, ct);
+            }
+        }
+
+        _subListBlends[id] = result;
+        return result;
+    }
+
+    private readonly record struct Frame(int Index, bool Blends, bool Paints, bool ContainsBlend);
+}

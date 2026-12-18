@@ -528,12 +528,13 @@ public sealed class SvgPageEmitterTests
     public void ALayer_NamesTheStoryThatWritesIt()
     {
         DisplayListBuilder layer = Builder();
-        layer.PushLayer(new PowerSharp.Graphics.Layers.LayerParams(0.5f));
+        layer.PushLayer(new PowerSharp.Graphics.Layers.LayerParams(0.5f, composite: PowerSharp.Graphics.Layers.CompositeOperator.Xor));
+        layer.FillPath(layer.AddPath(new PathBuilder().MoveTo(new Vector2(0f, 0f)).LineTo(new Vector2(1f, 0f)).LineTo(new Vector2(1f, 1f)).Close().ToPath()), layer.AddPaint(new SolidPaint(new ColorF(1f, 0f, 0f, 1f))));
         layer.PopLayer();
 
         NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(layer));
 
-        Assert.Contains("T29.05.01", exception.Message);
+        Assert.Contains("T29.05.03", exception.Message);
     }
     // ------------------------------------------------------------------ lifecycle
 

@@ -12,6 +12,7 @@ using PowerSharp.Export.Svg.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
@@ -96,6 +97,13 @@ namespace PowerSharp.Export.Svg;
 /// at most <see cref="MaxSubListDepth"/> deep.
 /// </para>
 /// <para>
+/// <b>Layers (FR-SVG-040, FR-SVG-041, SR-SVG-003, SR-SVG-013).</b> <c>PushLayer</c> writes the clip of the layer as a <c>&lt;g clip-path&gt;</c> around the group and then, for a layer that is not plain, one
+/// <c>&lt;g opacity="…"&gt;</c> that <c>PopLayer</c> ends (<see cref="SvgLayerWriter"/>); under <see cref="SvgProfile.Svg2"/> the group also carries <c>style="mix-blend-mode:…; isolation:isolate"</c>. A plain layer,
+/// one that paints nothing and one whose opacity is written as 1 with the Normal blend mode writes no group, and one whose opacity is written as 0 draws nothing, nor does its content. A soft mask (T29.05.02),
+/// effects (T29.06.01, T29.06.02), a composite operator other than source-over and a blend mode under <see cref="SvgProfile.Svg11"/> need raster islands (T29.05.03) and throw
+/// <see cref="NotSupportedException"/> naming the story until they exist.
+/// </para>
+/// <para>
 /// <b>Accessibility (FR-SVG-083 to FR-SVG-085, SR-SVG-006, TR-SVG-006).</b> With <c>accessibility</c> on, a <c>BeginTag</c> whose tag has alternate text (<see cref="SvgAccessibilityWriter.ForTag"/>) opens
 /// <c>&lt;g role aria-label&gt;</c> (or <c>&lt;g aria-hidden="true"&gt;</c> for a decorative figure) and its <c>EndTag</c> closes it; a tag without alternate text writes no group, and with
 /// <c>accessibility</c> off no tag writes one. When the emitter is given a <see cref="SvgModelLookup"/>, shape groups get the role, label or <c>aria-hidden</c> of
@@ -106,8 +114,8 @@ namespace PowerSharp.Export.Svg;
 /// <b>What is not written yet.</b> A link writes nothing
 /// until <c>LinkTarget</c> exists in the display list (spec 03 section 4.8): the <c>&lt;a&gt;</c> writer is <c>SvgLinkWriter</c> (T29.10.01), and the wiring waits for the
 /// target type. A command whose writer belongs to a later story throws <see cref="NotSupportedException"/> naming that story, so that the
-/// output is never silently different from the display list (as the PDF emitter does): sweep paints, raster islands, shape gradients and rectangle gradients without the decomposition (T29.05.03), layers
-/// (T29.05.01), images (T29.07.01) and glyph runs (T29.08.01).
+/// output is never silently different from the display list (as the PDF emitter does): sweep paints, raster islands, shape gradients and rectangle gradients without the decomposition (T29.05.03), layers with masks, effects,
+/// composite operators or (under Svg11) blend modes, images (T29.07.01) and glyph runs (T29.08.01).
 /// </para>
 /// <para>An instance writes one page and is not thread-safe.</para>
 /// </remarks>
@@ -131,6 +139,7 @@ internal sealed class SvgPageEmitter
     private readonly DiagnosticsReporter? _diagnostics;
     private readonly SvgProfile _profile;
     private readonly SvgSharedContent? _shared;
+    private readonly SvgLayerWriter _layers;
     private readonly bool _splitRectGradients;
     private readonly SvgImagePlacementWriter? _imageWriter;
     private readonly Dictionary<PatternPaint, string?> _tilePatterns = [];
@@ -207,6 +216,7 @@ internal sealed class SvgPageEmitter
         _diagnostics = diagnostics;
         _profile = profile;
         _shared = sharedContent;
+        _layers = new SvgLayerWriter(profile);
         _splitRectGradients = splitRectGradients;
         _imageWriter = imageWriter;
     }
@@ -218,6 +228,7 @@ internal sealed class SvgPageEmitter
         Element,
         Transform,
         Clip,
+        Layer,
     }
 
     /// <summary>Gets the definitions of the document.</summary>
@@ -387,6 +398,7 @@ internal sealed class SvgPageEmitter
     private void EmitCommands(ReadOnlySpan<Command> commands, CommandPayloads payloads, int depth, CancellationToken ct)
     {
         int floor = _scopes.Count;
+        Dictionary<int, SvgLayerExtent>? layers = null;
         for (int index = 0; index < commands.Length; index++)
         {
             ct.ThrowIfCancellationRequested();
@@ -447,8 +459,13 @@ internal sealed class SvgPageEmitter
                     CloseGroup(ScopeKind.Clip, command, index, floor);
                     break;
                 case Opcode.PushLayer:
+                    // FR-SVG-040, FR-SVG-041, SR-SVG-003: the extent of every layer of the stream is found once, at the first one.
+                    layers ??= _layers.Scan(_page!, commands, payloads, ct);
+                    index = PushLayer(command.AsPushLayer(payloads).Parameters, layers[index], index);
+                    break;
                 case Opcode.PopLayer:
-                    throw NotYet("A layer", "the layers of T29.05.01");
+                    CloseGroup(ScopeKind.Layer, command, index, floor);
+                    break;
                 case Opcode.FillPath:
                     FillPath(command.AsFillPath(), depth, ct);
                     break;
@@ -541,6 +558,35 @@ internal sealed class SvgPageEmitter
         _ = buffer.StartElement("g");
         emitter.EmitSubList(page, id, depth, ct);
         return buffer.OperationCount == 1 ? null : buffer.EndElement();
+    }
+
+    // FR-SVG-040, FR-SVG-041, SR-SVG-003: the clip around the layer, then the group of its opacity, blend mode and isolation; a layer that changes nothing of its own writes neither.
+    // Returns the index of the last command it consumed: the PushLayer itself, whose content and PopLayer follow in the loop, or the PopLayer of a layer that draws nothing.
+    private int PushLayer(LayerParams layer, SvgLayerExtent extent, int index)
+    {
+        SvgLayerTreatment treatment = _layers.Classify(layer, extent);
+        if (treatment == SvgLayerTreatment.Invisible)
+        {
+            return extent.End;
+        }
+
+        int groups = 0;
+        if (layer.ClipPathId is { } clip)
+        {
+            // The display list gives the clip of a layer no fill rule, so it is the nonzero rule; it is in the space of the PushLayer.
+            _ = _groups.StartClip(_page!.Resources[clip], FillRule.NonZero);
+            groups++;
+        }
+
+        if (treatment == SvgLayerTreatment.Group)
+        {
+            _groups.Flush();
+            _layers.StartGroup(_body, layer);
+            groups++;
+        }
+
+        Open(ScopeKind.Layer, groups);
+        return index;
     }
 
     // FR-SVG-015: the group of a shape marker. Returns whether a group was written, so that the end marker closes it.
@@ -662,12 +708,18 @@ internal sealed class SvgPageEmitter
 
     private void Open(ScopeKind kind, bool wroteGroup)
     {
+        Open(kind, wroteGroup ? 1 : 0);
+    }
+
+    // The scope of a layer writes up to two groups, the clip and the layer itself; the end marker closes them both.
+    private void Open(ScopeKind kind, int groups)
+    {
         if (_scopes.Count >= MaxScopeDepth)
         {
             throw new ArgumentException(string.Create(CultureInfo.InvariantCulture, $"The display list nests deeper than {MaxScopeDepth} scopes."));
         }
 
-        _scopes.Add(new OpenScope(kind, wroteGroup));
+        _scopes.Add(new OpenScope(kind, groups));
     }
 
     // Pops the innermost scope, which must be of the expected kind, and ends the group that it wrote.
@@ -694,9 +746,12 @@ internal sealed class SvgPageEmitter
             // The group of a transform may be shared with the transforms around it, and is ended, or not written at all, by the group writer.
             _groups.PopTransform();
         }
-        else if (scope.WroteGroup)
+        else
         {
-            _ = _body.EndElement();
+            for (int group = 0; group < scope.Groups; group++)
+            {
+                _ = _body.EndElement();
+            }
         }
     }
 
@@ -1018,7 +1073,7 @@ internal sealed class SvgPageEmitter
             nameof(id));
     }
 
-    private readonly record struct OpenScope(ScopeKind Kind, bool WroteGroup);
+    private readonly record struct OpenScope(ScopeKind Kind, int Groups);
 
     // A paint as it is written: a solid color, the ID of a gradient or pattern definition (a paint server, written as url(#id)), or a paint that is drawn as content inside a clip of the painted area.
     private readonly record struct ResolvedPaint(ColorF Color, string? ReferenceId, Paint? Clipped)

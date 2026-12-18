@@ -490,7 +490,8 @@ public sealed class SvgSharedContentTests
         // Content of a later story fails inside the definition with the same message as on the page.
         var builder = new DisplayListBuilder(s_page);
         DisplayListBuilder logo = builder.BeginSubList();
-        logo.PushLayer(new PowerSharp.Graphics.Layers.LayerParams(0.5f));
+        logo.PushLayer(new PowerSharp.Graphics.Layers.LayerParams(0.5f, composite: PowerSharp.Graphics.Layers.CompositeOperator.Xor));
+        logo.FillPath(builder.AddPath(Rect(10f, 10f, 30f, 20f)), builder.AddPaint(new SolidPaint(s_redColor)));
         logo.PopLayer();
         SubListId id = logo.EndSubList();
         builder.DrawList(id);
@@ -498,6 +499,6 @@ public sealed class SvgSharedContentTests
 
         NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(builder.Build()));
 
-        Assert.Contains("T29.05.01", exception.Message);
+        Assert.Contains("T29.05.03", exception.Message);
     }
 }
