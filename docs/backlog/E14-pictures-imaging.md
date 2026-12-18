@@ -48,7 +48,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.01.02 — Image collection, PresentationImage and ImageReference handle
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T14.01.01
 - Spec: FR-IMG-040..052, IR-IMG-007

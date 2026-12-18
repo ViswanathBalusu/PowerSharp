@@ -5,7 +5,6 @@ using System.Globalization;
 using System.Threading;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
-using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 
@@ -44,10 +43,6 @@ public partial class PictureFrame : Shape
     private bool _preferRelativeResize = true;
     private Size2D? _frameExtent;
     private ShapeFormat? _format;
-
-    // The natural size last read from the blob store, keyed by the store and the image identity: images are immutable, so the
-    // entry stays valid while the key matches. Not versioned; it is derived data.
-    private NaturalSizeEntry? _naturalSize;
 
     /// <summary>
     /// Initializes a detached picture frame without an ID: an empty fill (no image), no locks and <see cref="PreferRelativeResize"/>
@@ -120,7 +115,7 @@ public partial class PictureFrame : Shape
     /// <remarks>
     /// The value is <see langword="null"/> when the blip has no image, when the frame does not belong to a presentation, when the
     /// presentation does not hold the image (a stale handle, FR-IMG-003) or when the image header is not recognized or names no
-    /// size. Only the header of the image is read, once per image; pixels are never decoded.
+    /// size. It is <see cref="PresentationImage.NaturalSize"/> of the image: only the header is read, once per image; pixels are never decoded.
     /// </remarks>
     /// <exception cref="ObjectDisposedException">The presentation that holds the frame has been disposed.</exception>
     public Size2D? NaturalSize
@@ -136,16 +131,7 @@ public partial class PictureFrame : Shape
                 return null;
             }
 
-            BlobStore store = presentation.Blobs;
-            NaturalSizeEntry? cached = Volatile.Read(ref _naturalSize);
-            if (cached is not null && ReferenceEquals(cached.Store, store) && cached.Id.Equals(reference.Id))
-            {
-                return cached.Size;
-            }
-
-            Size2D? size = ImageNaturalSize.Read(store, reference.Id);
-            Volatile.Write(ref _naturalSize, new NaturalSizeEntry(store, reference.Id, size));
-            return size;
+            return presentation.Images.FindForUse(reference.Id)?.NaturalSize;
         }
     }
 
@@ -246,6 +232,4 @@ public partial class PictureFrame : Shape
         double rounded = Math.Round(units, MidpointRounding.AwayFromZero);
         return new Ratio((int)Math.Clamp(rounded, int.MinValue, int.MaxValue));
     }
-
-    private sealed record NaturalSizeEntry(BlobStore Store, BlobId Id, Size2D? Size);
 }

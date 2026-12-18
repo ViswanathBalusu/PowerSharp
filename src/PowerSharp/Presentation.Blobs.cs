@@ -60,6 +60,7 @@ public sealed partial class Presentation
     // Called by Dispose: releases the blob store and its temporary files (FR-ARC-041).
     private void DisposeBlobs()
     {
+        Volatile.Read(ref _images)?.ReleaseSources();
         Interlocked.Exchange(ref _blobs, null)?.Dispose();
     }
 }

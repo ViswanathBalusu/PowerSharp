@@ -1,9 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.IO;
 using PowerSharp.Primitives;
-using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Imaging;
 
@@ -12,7 +10,7 @@ namespace PowerSharp.Pictures;
 /// <summary>
 /// The natural size of an image by the rules of spec 14 section 6.1 (FR-IMG-005): a raster image is its pixel size divided
 /// by its resolution, 96 DPI when the header states none; a vector image (EMF, WMF, SVG, PICT) is the intrinsic size in
-/// points that the sniffer computed. Only the header is read, through <see cref="ImageSniffer"/>; pixels are never decoded.
+/// points that the sniffer computed. It works on the header facts of <see cref="ImageSniffer"/>, which <see cref="PresentationImage"/> reads; pixels are never decoded.
 /// </summary>
 internal static class ImageNaturalSize
 {
@@ -48,38 +46,6 @@ internal static class ImageNaturalSize
         double dpiX = IsValidDpi(info.DpiX) ? info.DpiX : IsValidDpi(info.DpiY) ? info.DpiY : DefaultDpi;
         double dpiY = IsValidDpi(info.DpiY) ? info.DpiY : dpiX;
         return new Size2D(PixelsToLength(info.PixelWidth, dpiX), PixelsToLength(info.PixelHeight, dpiY));
-    }
-
-    /// <summary>Reads the header of an image of a blob store and returns its natural size.</summary>
-    /// <param name="store">The blob store.</param>
-    /// <param name="id">The identity of the image bytes.</param>
-    /// <returns>The size, or <see langword="null"/> when the store does not hold the image or its header is not recognized or names no size.</returns>
-    internal static Size2D? Read(BlobStore store, BlobId id)
-    {
-        ArgumentNullException.ThrowIfNull(store);
-        if (id.IsDefault || !store.TryGet(id, out IBlobSource? source))
-        {
-            return null;
-        }
-
-        ImageInfo? info;
-        if (source.TryGetMemory(out ReadOnlyMemory<byte> memory))
-        {
-            if (!ImageSniffer.TryIdentify(memory.Span, out info))
-            {
-                return null;
-            }
-        }
-        else
-        {
-            using Stream stream = source.OpenRead();
-            if (!ImageSniffer.TryIdentify(stream, out info))
-            {
-                return null;
-            }
-        }
-
-        return FromInfo(info);
     }
 
     private static bool IsValidDpi(double dpi)

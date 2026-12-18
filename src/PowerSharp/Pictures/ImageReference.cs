@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using PowerSharp.Primitives.Blobs;
 
 namespace PowerSharp.Pictures;
@@ -15,8 +17,9 @@ namespace PowerSharp.Pictures;
 /// <para>
 /// A handle is a small immutable value. Equality and hashing use <see cref="Id"/> only: two handles to the same bytes denote the
 /// same image, whatever part name or content type they carry. <see cref="ContentType"/> and <see cref="PartName"/> are hints for the
-/// package reader and writer and are <see langword="null"/> when unknown; the image collection of chapter 14 (T14.01.02) is the authority and
-/// adds <c>Resolve</c> and <c>TryResolve</c>. <c>default(ImageReference)</c> has the all-zero <see cref="BlobId"/> and refers to no image.
+/// package reader and writer and are <see langword="null"/> when unknown; the image collection (<see cref="Presentation.Images"/>) is the authority,
+/// and <see cref="Resolve"/> and <see cref="TryResolve"/> find the <see cref="PresentationImage"/> a handle denotes. <c>default(ImageReference)</c> has the
+/// all-zero <see cref="BlobId"/> and refers to no image.
 /// </para>
 /// </remarks>
 /// <param name="Id">The SHA-256 identity of the image bytes in the blob store.</param>
@@ -44,8 +47,40 @@ public readonly record struct ImageReference(BlobId Id, string? ContentType = nu
 
     /// <summary>Returns the short reference form agents see: <c>image:</c> followed by the first eight hexadecimal digits of <see cref="Id"/>.</summary>
     /// <returns>For example <c>image:e3b0c442</c>.</returns>
+    /// <remarks>The reference that <see cref="PresentationImage.Ref"/> gives can be longer when two images of a presentation share the first eight digits (FR-IMG-045).</remarks>
     public override string ToString()
     {
         return "image:" + Id.ToShortString();
+    }
+
+    /// <summary>Finds the image of a presentation that this handle denotes (spec 14 section 3.3).</summary>
+    /// <param name="presentation">The presentation whose image collection holds the image.</param>
+    /// <returns>The image: <see cref="ImageCollection.Find(BlobId)"/> of <see cref="Id"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
+    /// <exception cref="KeyNotFoundException">
+    /// The handle is stale: it is <c>default(ImageReference)</c>, or the collection does not hold the image (the bytes are not in the presentation, or the image was removed).
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
+    public PresentationImage Resolve(Presentation presentation)
+    {
+        if (!TryResolve(presentation, out PresentationImage? image))
+        {
+            throw new KeyNotFoundException("The presentation has no image " + ToString() + "; the handle is stale.");
+        }
+
+        return image;
+    }
+
+    /// <summary>Tries to find the image of a presentation that this handle denotes (spec 14 section 3.3, FR-IMG-003).</summary>
+    /// <param name="presentation">The presentation whose image collection holds the image.</param>
+    /// <param name="image">The image, or <see langword="null"/> when the handle is stale.</param>
+    /// <returns><see langword="true"/> when the collection holds the image; <see langword="false"/> for a stale handle and for <c>default(ImageReference)</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
+    public bool TryResolve(Presentation presentation, [NotNullWhen(true)] out PresentationImage? image)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        image = Id.IsDefault ? null : presentation.Images.Find(Id);
+        return image is not null;
     }
 }

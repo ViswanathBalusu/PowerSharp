@@ -9862,3 +9862,75 @@ PowerSharp.Formatting.LineEquivalence
 static PowerSharp.Formatting.LineEquivalence.IsEquivalentTo(this PowerSharp.Formatting.LineProperties? line, PowerSharp.Formatting.LineProperties? other, PowerSharp.Primitives.Colors.IColorContext! context) -> bool
 PowerSharp.Localization.XliffExtensions
 static PowerSharp.Localization.XliffExtensions.ExportXliff(this PowerSharp.Presentation! presentation, System.IO.Stream! xliff, PowerSharp.Localization.XliffOptions! options) -> void
+PowerSharp.Pictures.AddImageOptions
+PowerSharp.Pictures.AddImageOptions.<Clone>$() -> PowerSharp.Pictures.AddImageOptions!
+PowerSharp.Pictures.AddImageOptions.Access.get -> PowerSharp.Primitives.Blobs.SourceAccess
+PowerSharp.Pictures.AddImageOptions.Access.init -> void
+PowerSharp.Pictures.AddImageOptions.AddImageOptions(bool ValidateHeader = true, PowerSharp.Primitives.Blobs.SourceAccess Access = PowerSharp.Primitives.Blobs.SourceAccess.LoadIntoMemory, string? FileNameHint = null, bool TranscodeForCompatibility = true) -> void
+PowerSharp.Pictures.AddImageOptions.Deconstruct(out bool ValidateHeader, out PowerSharp.Primitives.Blobs.SourceAccess Access, out string? FileNameHint, out bool TranscodeForCompatibility) -> void
+PowerSharp.Pictures.AddImageOptions.Equals(PowerSharp.Pictures.AddImageOptions? other) -> bool
+PowerSharp.Pictures.AddImageOptions.FileNameHint.get -> string?
+PowerSharp.Pictures.AddImageOptions.FileNameHint.init -> void
+PowerSharp.Pictures.AddImageOptions.TranscodeForCompatibility.get -> bool
+PowerSharp.Pictures.AddImageOptions.TranscodeForCompatibility.init -> void
+PowerSharp.Pictures.AddImageOptions.ValidateHeader.get -> bool
+PowerSharp.Pictures.AddImageOptions.ValidateHeader.init -> void
+PowerSharp.Pictures.ImageCollection
+PowerSharp.Pictures.ImageCollection.Add(System.IO.Stream! data, PowerSharp.Pictures.AddImageOptions? options = null) -> PowerSharp.Pictures.PresentationImage!
+PowerSharp.Pictures.ImageCollection.Add(System.ReadOnlyMemory<byte> data, PowerSharp.Pictures.AddImageOptions? options = null) -> PowerSharp.Pictures.PresentationImage!
+PowerSharp.Pictures.ImageCollection.AddFile(string! path, PowerSharp.Pictures.AddImageOptions? options = null) -> PowerSharp.Pictures.PresentationImage!
+PowerSharp.Pictures.ImageCollection.Count.get -> int
+PowerSharp.Pictures.ImageCollection.Find(PowerSharp.Primitives.Blobs.BlobId id) -> PowerSharp.Pictures.PresentationImage?
+PowerSharp.Pictures.ImageCollection.Find(string! imageRef) -> PowerSharp.Pictures.PresentationImage?
+PowerSharp.Pictures.ImageCollection.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Pictures.PresentationImage!>!
+PowerSharp.Pictures.ImageCollection.Remove(PowerSharp.Pictures.PresentationImage! image) -> bool
+PowerSharp.Pictures.ImageCollection.RemoveUnused() -> int
+PowerSharp.Pictures.ImageCollection.ReplaceEverywhere(PowerSharp.Pictures.PresentationImage! oldImage, PowerSharp.Pictures.PresentationImage! newImage) -> void
+PowerSharp.Pictures.ImageCollection.this[int index].get -> PowerSharp.Pictures.PresentationImage!
+PowerSharp.Pictures.ImageReference.Resolve(PowerSharp.Presentation! presentation) -> PowerSharp.Pictures.PresentationImage!
+PowerSharp.Pictures.ImageReference.TryResolve(PowerSharp.Presentation! presentation, out PowerSharp.Pictures.PresentationImage? image) -> bool
+PowerSharp.Pictures.ImageUsage
+PowerSharp.Pictures.ImageUsage.<Clone>$() -> PowerSharp.Pictures.ImageUsage!
+PowerSharp.Pictures.ImageUsage.Deconstruct(out PowerSharp.ModelNode! Node, out PowerSharp.Pictures.ImageUsageKind Kind, out PowerSharp.Pictures.ImageUsageRole Role, out string? RelationshipId) -> void
+PowerSharp.Pictures.ImageUsage.Equals(PowerSharp.Pictures.ImageUsage? other) -> bool
+PowerSharp.Pictures.ImageUsage.ImageUsage(PowerSharp.ModelNode! Node, PowerSharp.Pictures.ImageUsageKind Kind, PowerSharp.Pictures.ImageUsageRole Role, string? RelationshipId = null) -> void
+PowerSharp.Pictures.ImageUsage.Kind.get -> PowerSharp.Pictures.ImageUsageKind
+PowerSharp.Pictures.ImageUsage.Kind.init -> void
+PowerSharp.Pictures.ImageUsage.Node.get -> PowerSharp.ModelNode!
+PowerSharp.Pictures.ImageUsage.Node.init -> void
+PowerSharp.Pictures.ImageUsage.RelationshipId.get -> string?
+PowerSharp.Pictures.ImageUsage.RelationshipId.init -> void
+PowerSharp.Pictures.ImageUsage.Role.get -> PowerSharp.Pictures.ImageUsageRole
+PowerSharp.Pictures.ImageUsage.Role.init -> void
+PowerSharp.Pictures.ImageUsageKind
+PowerSharp.Pictures.ImageUsageKind.Background = 2 -> PowerSharp.Pictures.ImageUsageKind
+PowerSharp.Pictures.ImageUsageKind.Picture = 0 -> PowerSharp.Pictures.ImageUsageKind
+PowerSharp.Pictures.ImageUsageKind.Preserved = 3 -> PowerSharp.Pictures.ImageUsageKind
+PowerSharp.Pictures.ImageUsageKind.ShapeFill = 1 -> PowerSharp.Pictures.ImageUsageKind
+PowerSharp.Pictures.ImageUsageRole
+PowerSharp.Pictures.ImageUsageRole.Image = 0 -> PowerSharp.Pictures.ImageUsageRole
+PowerSharp.Pictures.ImageUsageRole.LayerOriginal = 2 -> PowerSharp.Pictures.ImageUsageRole
+PowerSharp.Pictures.ImageUsageRole.Svg = 1 -> PowerSharp.Pictures.ImageUsageRole
+PowerSharp.Pictures.PresentationImage
+PowerSharp.Pictures.PresentationImage.ByteLength.get -> long
+PowerSharp.Pictures.PresentationImage.ContentType.get -> string!
+PowerSharp.Pictures.PresentationImage.Format.get -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Pictures.PresentationImage.Id.get -> PowerSharp.Primitives.Blobs.BlobId
+PowerSharp.Pictures.PresentationImage.Info.get -> PowerSharp.Primitives.Imaging.ImageInfo!
+PowerSharp.Pictures.PresentationImage.NaturalSize.get -> PowerSharp.Primitives.Geometry.Size2D?
+PowerSharp.Pictures.PresentationImage.OpenRead() -> System.IO.Stream!
+PowerSharp.Pictures.PresentationImage.ReadAllBytes() -> System.ReadOnlyMemory<byte>
+PowerSharp.Pictures.PresentationImage.Ref.get -> string!
+PowerSharp.Pictures.PresentationImage.Reference.get -> PowerSharp.Pictures.ImageReference
+PowerSharp.Pictures.PresentationImage.Usages.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Pictures.ImageUsage!>!
+PowerSharp.Presentation.Images.get -> PowerSharp.Pictures.ImageCollection!
+override PowerSharp.Pictures.AddImageOptions.Equals(object? obj) -> bool
+override PowerSharp.Pictures.AddImageOptions.GetHashCode() -> int
+override PowerSharp.Pictures.AddImageOptions.ToString() -> string!
+override PowerSharp.Pictures.ImageUsage.Equals(object? obj) -> bool
+override PowerSharp.Pictures.ImageUsage.GetHashCode() -> int
+override PowerSharp.Pictures.ImageUsage.ToString() -> string!
+static PowerSharp.Pictures.AddImageOptions.operator !=(PowerSharp.Pictures.AddImageOptions? left, PowerSharp.Pictures.AddImageOptions? right) -> bool
+static PowerSharp.Pictures.AddImageOptions.operator ==(PowerSharp.Pictures.AddImageOptions? left, PowerSharp.Pictures.AddImageOptions? right) -> bool
+static PowerSharp.Pictures.ImageUsage.operator !=(PowerSharp.Pictures.ImageUsage? left, PowerSharp.Pictures.ImageUsage? right) -> bool
+static PowerSharp.Pictures.ImageUsage.operator ==(PowerSharp.Pictures.ImageUsage? left, PowerSharp.Pictures.ImageUsage? right) -> bool
