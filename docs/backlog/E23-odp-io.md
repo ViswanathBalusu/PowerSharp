@@ -159,7 +159,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.03.02 — Resolution, inheritance and cycles
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T23.03.01
 - Spec: FR-ODP-051, FR-ODP-052

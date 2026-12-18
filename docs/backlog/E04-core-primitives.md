@@ -534,7 +534,7 @@
 
 #### T04.07.03 — Opaque children and attributes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T04.07.02
 - Spec: SR-CORE-010, FR-CORE-136
@@ -544,7 +544,7 @@
 
 #### T04.07.04 — Syntax-aware reading
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T04.07.02
 - Spec: SR-CORE-041, SR-CORE-070

@@ -1527,7 +1527,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.20.01 — Formula tokenizer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHM-300, FR-CHM-301

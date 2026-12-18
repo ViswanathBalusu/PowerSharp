@@ -51,7 +51,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.01.02 — Slide matching
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T40.01.01
 - Spec: FR-ENH-002

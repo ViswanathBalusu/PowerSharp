@@ -1030,7 +1030,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.16.03 — Text refs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T11.16.01
 - Spec: FR-TXT-324, FR-TXT-410, FR-TXT-411
