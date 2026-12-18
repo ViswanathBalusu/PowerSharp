@@ -8141,7 +8141,6 @@ PowerSharp.Formatting.LineProperties.Cap.get -> PowerSharp.Formatting.LineCap?
 PowerSharp.Formatting.LineProperties.Cap.init -> void
 PowerSharp.Formatting.LineProperties.Compound.get -> PowerSharp.Formatting.CompoundLine?
 PowerSharp.Formatting.LineProperties.Compound.init -> void
-PowerSharp.Formatting.LineProperties.Deconstruct(out PowerSharp.Primitives.Length? width, out PowerSharp.Formatting.LineCap? cap, out PowerSharp.Formatting.CompoundLine? compound, out PowerSharp.Formatting.PenAlignment? alignment, out PowerSharp.Formatting.Fill? fill, out PowerSharp.Formatting.LineJoin? join, out PowerSharp.Formatting.LineEnd? head, out PowerSharp.Formatting.LineEnd? tail) -> void
 PowerSharp.Formatting.LineProperties.Equals(PowerSharp.Formatting.LineProperties? other) -> bool
 PowerSharp.Formatting.LineProperties.Fill.get -> PowerSharp.Formatting.Fill?
 PowerSharp.Formatting.LineProperties.Fill.init -> void
@@ -8149,12 +8148,10 @@ PowerSharp.Formatting.LineProperties.Head.get -> PowerSharp.Formatting.LineEnd?
 PowerSharp.Formatting.LineProperties.Head.init -> void
 PowerSharp.Formatting.LineProperties.Join.get -> PowerSharp.Formatting.LineJoin?
 PowerSharp.Formatting.LineProperties.Join.init -> void
-PowerSharp.Formatting.LineProperties.LineProperties(PowerSharp.Primitives.Length? width = null, PowerSharp.Formatting.LineCap? cap = null, PowerSharp.Formatting.CompoundLine? compound = null, PowerSharp.Formatting.PenAlignment? alignment = null, PowerSharp.Formatting.Fill? fill = null, PowerSharp.Formatting.LineJoin? join = null, PowerSharp.Formatting.LineEnd? head = null, PowerSharp.Formatting.LineEnd? tail = null) -> void
 PowerSharp.Formatting.LineProperties.Tail.get -> PowerSharp.Formatting.LineEnd?
 PowerSharp.Formatting.LineProperties.Tail.init -> void
 PowerSharp.Formatting.LineProperties.Width.get -> PowerSharp.Primitives.Length?
 PowerSharp.Formatting.LineProperties.Width.init -> void
-PowerSharp.Formatting.LineProperties.With(PowerSharp.Primitives.Length? width = null, PowerSharp.Primitives.Colors.ColorSpec? color = null, PowerSharp.Formatting.LineCap? cap = null, PowerSharp.Formatting.CompoundLine? compound = null, PowerSharp.Formatting.PenAlignment? alignment = null, PowerSharp.Formatting.LineJoin? join = null, PowerSharp.Formatting.LineEnd? head = null, PowerSharp.Formatting.LineEnd? tail = null) -> PowerSharp.Formatting.LineProperties!
 PowerSharp.Formatting.MiterJoin
 PowerSharp.Formatting.MiterJoin.Deconstruct(out PowerSharp.Primitives.Ratio? limit) -> void
 PowerSharp.Formatting.MiterJoin.Equals(PowerSharp.Formatting.MiterJoin? other) -> bool
@@ -9339,3 +9336,80 @@ override PowerSharp.Security.LabelOptions.GetHashCode() -> int
 override PowerSharp.Security.LabelOptions.ToString() -> string!
 static PowerSharp.Security.LabelOptions.operator !=(PowerSharp.Security.LabelOptions? left, PowerSharp.Security.LabelOptions? right) -> bool
 static PowerSharp.Security.LabelOptions.operator ==(PowerSharp.Security.LabelOptions? left, PowerSharp.Security.LabelOptions? right) -> bool
+PowerSharp.Formatting.LineProperties.Dash.get -> PowerSharp.Formatting.LineDash?
+PowerSharp.Formatting.LineProperties.Dash.init -> void
+PowerSharp.Formatting.LineProperties.Deconstruct(out PowerSharp.Primitives.Length? width, out PowerSharp.Formatting.LineCap? cap, out PowerSharp.Formatting.CompoundLine? compound, out PowerSharp.Formatting.PenAlignment? alignment, out PowerSharp.Formatting.Fill? fill, out PowerSharp.Formatting.LineDash? dash, out PowerSharp.Formatting.LineJoin? join, out PowerSharp.Formatting.LineEnd? head, out PowerSharp.Formatting.LineEnd? tail) -> void
+PowerSharp.Formatting.LineProperties.LineProperties(PowerSharp.Primitives.Length? width = null, PowerSharp.Formatting.LineCap? cap = null, PowerSharp.Formatting.CompoundLine? compound = null, PowerSharp.Formatting.PenAlignment? alignment = null, PowerSharp.Formatting.Fill? fill = null, PowerSharp.Formatting.LineDash? dash = null, PowerSharp.Formatting.LineJoin? join = null, PowerSharp.Formatting.LineEnd? head = null, PowerSharp.Formatting.LineEnd? tail = null) -> void
+PowerSharp.Formatting.LineProperties.With(PowerSharp.Primitives.Length? width = null, PowerSharp.Primitives.Colors.ColorSpec? color = null, PowerSharp.Formatting.LineCap? cap = null, PowerSharp.Formatting.CompoundLine? compound = null, PowerSharp.Formatting.PenAlignment? alignment = null, PowerSharp.Formatting.LineDash? dash = null, PowerSharp.Formatting.LineJoin? join = null, PowerSharp.Formatting.LineEnd? head = null, PowerSharp.Formatting.LineEnd? tail = null) -> PowerSharp.Formatting.LineProperties!
+~override PowerSharp.Formatting.DashStop.Equals(object obj) -> bool
+~override PowerSharp.Formatting.DashStop.ToString() -> string
+abstract PowerSharp.Formatting.LineDash.<Clone>$() -> PowerSharp.Formatting.LineDash!
+override PowerSharp.Formatting.CustomDash.<Clone>$() -> PowerSharp.Formatting.CustomDash!
+override PowerSharp.Formatting.CustomDash.Equals(object? obj) -> bool
+override PowerSharp.Formatting.CustomDash.GetHashCode() -> int
+override PowerSharp.Formatting.CustomDash.ToString() -> string!
+override PowerSharp.Formatting.DashStop.GetHashCode() -> int
+override PowerSharp.Formatting.LineDash.Equals(object? obj) -> bool
+override PowerSharp.Formatting.LineDash.GetHashCode() -> int
+override PowerSharp.Formatting.LineDash.ToString() -> string!
+override PowerSharp.Formatting.PresetDash.<Clone>$() -> PowerSharp.Formatting.PresetDash!
+override PowerSharp.Formatting.PresetDash.Equals(object? obj) -> bool
+override PowerSharp.Formatting.PresetDash.GetHashCode() -> int
+override PowerSharp.Formatting.PresetDash.ToString() -> string!
+override sealed PowerSharp.Formatting.CustomDash.Equals(PowerSharp.Formatting.LineDash? other) -> bool
+override sealed PowerSharp.Formatting.PresetDash.Equals(PowerSharp.Formatting.LineDash? other) -> bool
+PowerSharp.Formatting.CustomDash
+PowerSharp.Formatting.CustomDash.CustomDash(System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.DashStop>! stops) -> void
+PowerSharp.Formatting.CustomDash.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.DashStop>! stops) -> void
+PowerSharp.Formatting.CustomDash.Equals(PowerSharp.Formatting.CustomDash? other) -> bool
+PowerSharp.Formatting.CustomDash.Stops.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.DashStop>!
+PowerSharp.Formatting.CustomDash.Stops.init -> void
+PowerSharp.Formatting.DashStop
+PowerSharp.Formatting.DashStop.Dash.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.DashStop.Dash.init -> void
+PowerSharp.Formatting.DashStop.DashStop() -> void
+PowerSharp.Formatting.DashStop.DashStop(PowerSharp.Primitives.Ratio Dash, PowerSharp.Primitives.Ratio Space) -> void
+PowerSharp.Formatting.DashStop.Deconstruct(out PowerSharp.Primitives.Ratio Dash, out PowerSharp.Primitives.Ratio Space) -> void
+PowerSharp.Formatting.DashStop.Equals(PowerSharp.Formatting.DashStop other) -> bool
+PowerSharp.Formatting.DashStop.Space.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.DashStop.Space.init -> void
+PowerSharp.Formatting.LineDash
+PowerSharp.Formatting.LineDash.LineDash(PowerSharp.Formatting.LineDash! original) -> void
+PowerSharp.Formatting.PresetDash
+PowerSharp.Formatting.PresetDash.Deconstruct(out PowerSharp.Formatting.PresetLineDash value) -> void
+PowerSharp.Formatting.PresetDash.Equals(PowerSharp.Formatting.PresetDash? other) -> bool
+PowerSharp.Formatting.PresetDash.PresetDash(PowerSharp.Formatting.PresetLineDash value) -> void
+PowerSharp.Formatting.PresetDash.Value.get -> PowerSharp.Formatting.PresetLineDash
+PowerSharp.Formatting.PresetDash.Value.init -> void
+PowerSharp.Formatting.PresetDashTable
+PowerSharp.Formatting.PresetLineDash
+PowerSharp.Formatting.PresetLineDash.Dash = 2 -> PowerSharp.Formatting.PresetLineDash
+PowerSharp.Formatting.PresetLineDash.DashDot = 4 -> PowerSharp.Formatting.PresetLineDash
+PowerSharp.Formatting.PresetLineDash.Dot = 1 -> PowerSharp.Formatting.PresetLineDash
+PowerSharp.Formatting.PresetLineDash.LargeDash = 3 -> PowerSharp.Formatting.PresetLineDash
+PowerSharp.Formatting.PresetLineDash.LargeDashDot = 5 -> PowerSharp.Formatting.PresetLineDash
+PowerSharp.Formatting.PresetLineDash.LargeDashDotDot = 6 -> PowerSharp.Formatting.PresetLineDash
+PowerSharp.Formatting.PresetLineDash.Solid = 0 -> PowerSharp.Formatting.PresetLineDash
+PowerSharp.Formatting.PresetLineDash.SystemDash = 7 -> PowerSharp.Formatting.PresetLineDash
+PowerSharp.Formatting.PresetLineDash.SystemDashDot = 9 -> PowerSharp.Formatting.PresetLineDash
+PowerSharp.Formatting.PresetLineDash.SystemDashDotDot = 10 -> PowerSharp.Formatting.PresetLineDash
+PowerSharp.Formatting.PresetLineDash.SystemDot = 8 -> PowerSharp.Formatting.PresetLineDash
+PowerSharp.Formatting.PresetLineDash.Unknown = 11 -> PowerSharp.Formatting.PresetLineDash
+static PowerSharp.Formatting.CustomDash.operator !=(PowerSharp.Formatting.CustomDash? left, PowerSharp.Formatting.CustomDash? right) -> bool
+static PowerSharp.Formatting.CustomDash.operator ==(PowerSharp.Formatting.CustomDash? left, PowerSharp.Formatting.CustomDash? right) -> bool
+static PowerSharp.Formatting.DashStop.operator !=(PowerSharp.Formatting.DashStop left, PowerSharp.Formatting.DashStop right) -> bool
+static PowerSharp.Formatting.DashStop.operator ==(PowerSharp.Formatting.DashStop left, PowerSharp.Formatting.DashStop right) -> bool
+static PowerSharp.Formatting.LineDash.Custom(System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.DashStop>! stops) -> PowerSharp.Formatting.CustomDash!
+static PowerSharp.Formatting.LineDash.operator !=(PowerSharp.Formatting.LineDash? left, PowerSharp.Formatting.LineDash? right) -> bool
+static PowerSharp.Formatting.LineDash.operator ==(PowerSharp.Formatting.LineDash? left, PowerSharp.Formatting.LineDash? right) -> bool
+static PowerSharp.Formatting.LineDash.Preset(PowerSharp.Formatting.PresetLineDash value) -> PowerSharp.Formatting.PresetDash!
+static PowerSharp.Formatting.LineDash.Solid.get -> PowerSharp.Formatting.PresetDash!
+static PowerSharp.Formatting.PresetDash.operator !=(PowerSharp.Formatting.PresetDash? left, PowerSharp.Formatting.PresetDash? right) -> bool
+static PowerSharp.Formatting.PresetDash.operator ==(PowerSharp.Formatting.PresetDash? left, PowerSharp.Formatting.PresetDash? right) -> bool
+static PowerSharp.Formatting.PresetDashTable.Count.get -> int
+static PowerSharp.Formatting.PresetDashTable.GetDashArray(PowerSharp.Formatting.PresetLineDash preset) -> System.ReadOnlySpan<int>
+static PowerSharp.Formatting.PresetDashTable.GetDescription(PowerSharp.Formatting.PresetLineDash preset) -> string!
+static PowerSharp.Formatting.PresetDashTable.IsSolid(PowerSharp.Formatting.PresetLineDash preset) -> bool
+virtual PowerSharp.Formatting.LineDash.EqualityContract.get -> System.Type!
+virtual PowerSharp.Formatting.LineDash.Equals(PowerSharp.Formatting.LineDash? other) -> bool
+virtual PowerSharp.Formatting.LineDash.PrintMembers(System.Text.StringBuilder! builder) -> bool

@@ -24,7 +24,7 @@ namespace PowerSharp.Formatting;
 /// fill or a pattern fill (FR-FMT-092, invariant 1 of spec 10 section 3.4): a picture fill or a group fill is rejected.
 /// </para>
 /// <para>
-/// The dash (<c>a:prstDash</c>, <c>a:custDash</c>) and the sketch style of FR-FMT-097 arrive with T10.02.02 and T10.02.05.
+/// The sketch style of FR-FMT-097 arrives with T10.02.05.
 /// </para>
 /// </remarks>
 public sealed record LineProperties
@@ -47,6 +47,7 @@ public sealed record LineProperties
     /// <param name="compound">The compound type (<c>cmpd</c>).</param>
     /// <param name="alignment">The pen alignment (<c>algn</c>).</param>
     /// <param name="fill">The line fill: no fill, a solid fill, a gradient fill or a pattern fill.</param>
+    /// <param name="dash">The dash: a preset (<c>a:prstDash</c>) or a custom dash (<c>a:custDash</c>).</param>
     /// <param name="join">The join: round, bevel or miter.</param>
     /// <param name="head">The decoration at the start of the line (<c>a:headEnd</c>).</param>
     /// <param name="tail">The decoration at the end of the line (<c>a:tailEnd</c>).</param>
@@ -58,6 +59,7 @@ public sealed record LineProperties
         CompoundLine? compound = null,
         PenAlignment? alignment = null,
         Fill? fill = null,
+        LineDash? dash = null,
         LineJoin? join = null,
         LineEnd? head = null,
         LineEnd? tail = null)
@@ -72,6 +74,7 @@ public sealed record LineProperties
         _compound = compound;
         _alignment = alignment;
         _fill = fill;
+        Dash = dash;
         Join = join;
         Head = head;
         Tail = tail;
@@ -141,6 +144,9 @@ public sealed record LineProperties
         }
     }
 
+    /// <summary>Gets the declared dash (<c>a:prstDash</c> or <c>a:custDash</c>), or <see langword="null"/> when not declared, which resolves to solid (FR-FMT-098).</summary>
+    public LineDash? Dash { get; init; }
+
     /// <summary>Gets the declared join (<c>a:round</c>, <c>a:bevel</c> or <c>a:miter</c>), or <see langword="null"/> when not declared.</summary>
     public LineJoin? Join { get; init; }
 
@@ -170,6 +176,7 @@ public sealed record LineProperties
     /// <param name="cap">The new cap, or <see langword="null"/> to keep the current one.</param>
     /// <param name="compound">The new compound type, or <see langword="null"/> to keep the current one.</param>
     /// <param name="alignment">The new pen alignment, or <see langword="null"/> to keep the current one.</param>
+    /// <param name="dash">The new dash, or <see langword="null"/> to keep the current one.</param>
     /// <param name="join">The new join, or <see langword="null"/> to keep the current one.</param>
     /// <param name="head">The new head end, or <see langword="null"/> to keep the current one.</param>
     /// <param name="tail">The new tail end, or <see langword="null"/> to keep the current one.</param>
@@ -181,6 +188,7 @@ public sealed record LineProperties
         LineCap? cap = null,
         CompoundLine? compound = null,
         PenAlignment? alignment = null,
+        LineDash? dash = null,
         LineJoin? join = null,
         LineEnd? head = null,
         LineEnd? tail = null)
@@ -191,6 +199,7 @@ public sealed record LineProperties
             compound ?? _compound,
             alignment ?? _alignment,
             color is null ? _fill : Formatting.Fill.Solid(color),
+            dash ?? Dash,
             join ?? Join,
             head ?? Head,
             tail ?? Tail);
@@ -202,6 +211,7 @@ public sealed record LineProperties
     /// <param name="compound">The compound type.</param>
     /// <param name="alignment">The pen alignment.</param>
     /// <param name="fill">The fill.</param>
+    /// <param name="dash">The dash.</param>
     /// <param name="join">The join.</param>
     /// <param name="head">The head end.</param>
     /// <param name="tail">The tail end.</param>
@@ -211,6 +221,7 @@ public sealed record LineProperties
         out CompoundLine? compound,
         out PenAlignment? alignment,
         out Fill? fill,
+        out LineDash? dash,
         out LineJoin? join,
         out LineEnd? head,
         out LineEnd? tail)
@@ -220,6 +231,7 @@ public sealed record LineProperties
         compound = _compound;
         alignment = _alignment;
         fill = _fill;
+        dash = Dash;
         join = Join;
         head = Head;
         tail = Tail;

@@ -77,7 +77,7 @@ public sealed class LinePropertiesTests
         SolidFill fill = Fill.Solid(Red());
         MiterJoin join = LineJoin.Miter(new Ratio(800_000));
 
-        var line = new LineProperties(new Length(38_100), LineCap.Square, CompoundLine.ThickThin, PenAlignment.Inset, fill, join, head, tail);
+        var line = new LineProperties(new Length(38_100), LineCap.Square, CompoundLine.ThickThin, PenAlignment.Inset, fill, null, join, head, tail);
 
         Assert.AreEqual(new Length(38_100), line.Width);
         Assert.AreEqual(LineCap.Square, line.Cap);
@@ -401,13 +401,14 @@ public sealed class LinePropertiesTests
     {
         LineProperties line = Full();
 
-        (Length? width, LineCap? cap, CompoundLine? compound, PenAlignment? alignment, Fill? fill, LineJoin? join, LineEnd? head, LineEnd? tail) = line;
+        (Length? width, LineCap? cap, CompoundLine? compound, PenAlignment? alignment, Fill? fill, LineDash? dash, LineJoin? join, LineEnd? head, LineEnd? tail) = line;
 
         Assert.AreEqual(line.Width, width);
         Assert.AreEqual(line.Cap, cap);
         Assert.AreEqual(line.Compound, compound);
         Assert.AreEqual(line.Alignment, alignment);
         Assert.AreEqual(line.Fill, fill);
+        Assert.AreEqual(line.Dash, dash);
         Assert.AreEqual(line.Join, join);
         Assert.AreEqual(line.Head, head);
         Assert.AreEqual(line.Tail, tail);
@@ -421,6 +422,7 @@ public sealed class LinePropertiesTests
             CompoundLine.Double,
             PenAlignment.Center,
             Fill.Solid(Red()),
+            LineDash.Preset(PresetLineDash.Dash),
             LineJoin.Miter(new Ratio(800_000)),
             new LineEnd(LineEndType.Triangle, LineEndSize.Medium, LineEndSize.Medium),
             new LineEnd(LineEndType.Oval, LineEndSize.Large, LineEndSize.Small));

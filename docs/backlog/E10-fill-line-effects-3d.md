@@ -140,7 +140,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.02.02 — Dash model and preset table
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T10.02.01
 - Spec: FR-FMT-093, FR-FMT-094
