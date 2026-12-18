@@ -203,7 +203,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.03.01 — Shader framework, paint space and solid paint
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T25.01.06
 - Spec: FR-RAS-130, FR-RAS-131, RR-RAS-001

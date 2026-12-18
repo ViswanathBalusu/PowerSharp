@@ -1,16 +1,17 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Numerics;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
-using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster.Clipping;
 using PowerSharp.Rendering.Raster.Coverage;
 using PowerSharp.Rendering.Raster.Execution;
 using PowerSharp.Rendering.Raster.Geometry;
+using PowerSharp.Rendering.Raster.Paints;
 
 namespace PowerSharp.Rendering.Raster.Compositing;
 
@@ -21,10 +22,10 @@ namespace PowerSharp.Rendering.Raster.Compositing;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Paint.</b> A <see cref="SolidPaint"/> is quantized with <see cref="ColorFExtensions.ToRgba8"/> and premultiplied with
-/// <see cref="Div255"/> once per command, and the compositor uses its constant-colour path (so an opaque colour takes the fill fast path
-/// and a transparent one draws nothing). The other paint kinds are drawn by the paint tasks of S25.03 and later; until then they draw
-/// nothing.
+/// <b>Paint.</b> The <see cref="ShaderFactory"/> turns the paint of the command into the source of the compositor, once per command:
+/// a <see cref="SolidPaint"/> becomes a constant premultiplied colour (<see cref="SolidShader"/>), so an opaque colour takes the fill fast
+/// path and a transparent one draws nothing. A paint whose paint space cannot be inverted draws nothing (FR-DLS-037), and so does a
+/// paint kind that the paint tasks of S25.03 have not implemented yet.
 /// </para>
 /// <para>
 /// <b>Coverage.</b> With <c>RenderContext.Antialias</c> on, the cells of the walk are swept into 8-bit coverage; with it off the
@@ -69,22 +70,9 @@ internal sealed class FillRenderer : IDisposable
     /// <summary>Gets the compositor, whose counters tell what the fills did.</summary>
     internal SpanCompositor Compositor { get; }
 
-    /// <summary>Converts the straight-alpha colour of a solid paint to the constant source of the compositor.</summary>
-    /// <param name="color">The colour of the paint.</param>
-    /// <returns>The premultiplied 8-bit colour: each channel div255(channel × alpha) of the quantized colour.</returns>
-    internal static SpanSource SolidSource(ColorF color)
-    {
-        Rgba32 rgba = color.ToRgba8();
-        return SpanSource.Solid(
-            Div255.Multiply(rgba.R, rgba.A),
-            Div255.Multiply(rgba.G, rgba.A),
-            Div255.Multiply(rgba.B, rgba.A),
-            rgba.A);
-    }
-
     /// <summary>
-    /// Fills the path of a command into <see cref="RasterState.Target"/> of the context. Does nothing for a paint that is not solid and for
-    /// a command that the guards refuse.
+    /// Fills the path of a command into <see cref="RasterState.Target"/> of the context. Does nothing for a paint that the <see cref="ShaderFactory"/>
+    /// has no source for and for a command that the guards refuse.
     /// </summary>
     /// <param name="context">The context of the render, with the current state.</param>
     /// <param name="command">The command.</param>
@@ -97,31 +85,83 @@ internal sealed class FillRenderer : IDisposable
         DisplayList? page = context.Page;
         if (page is null
             || !page.Resources.Paints.TryGet(command.Paint, out Paint? paint)
-            || paint is not SolidPaint solid
+            || !ShaderFactory.TryCreate(paint, context.State.Transform, out SpanSource source)
             || !page.Resources.Paths.TryGet(command.Path, out Path? path)
             || !HandlerGuards.TryGetFillBox(context, command, out HandlerGuards.PixelBox box))
         {
             return;
         }
 
-        SpanSource source = SolidSource(solid.Color);
+        source = context.Layers.ApplyDirectOpacity(in source);
         if (source.IsTransparent)
         {
             return;
         }
 
-        // The pixels the fill may change: the box of the path, cut to the integer box of the clip stack, which is exact where the box of
-        // the guard is rounded outward (FR-RAS-071).
-        RectClip drawBox = new RectClip(box.Left, box.Top, box.Right, box.Bottom).Intersect(context.Clips.Box);
-        if (drawBox.IsEmpty)
+        if (!TryCutToClip(context, ref box))
         {
             return;
         }
 
-        box = new HandlerGuards.PixelBox(drawBox.Left, drawBox.Top, drawBox.Right, drawBox.Bottom);
         _edges.Clear();
         _flattener.Flatten(path, context.State.Transform, _edges);
-        if (!EdgeClipper.TryClip(context, Opcode.FillPath, _edges, in box, _fixedEdges) || _fixedEdges.Count == 0)
+        Rasterize(context, Opcode.FillPath, in box, command.FillRule, in source);
+    }
+
+    /// <summary>
+    /// Fills the closed contours of a polygon outline, such as the outline of a stroke (T25.02.01), with a paint source through the same
+    /// coverage, clip and compositing steps as <see cref="Fill"/>.
+    /// </summary>
+    /// <param name="context">The context of the render, with the current state.</param>
+    /// <param name="opcode">The command that draws, named in the diagnostics.</param>
+    /// <param name="points">The points of all contours, in the space that <paramref name="transform"/> maps from.</param>
+    /// <param name="contours">The contours as ranges of <paramref name="points"/>.</param>
+    /// <param name="transform">The transform from the space of the points to device space.</param>
+    /// <param name="box">The pixels that the outline may change, from <see cref="HandlerGuards"/>.</param>
+    /// <param name="rule">The fill rule.</param>
+    /// <param name="source">The source of the paint; a transparent one draws nothing.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
+    /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The buffers do not fit in the memory budget.</exception>
+    internal void FillOutline(
+        RenderContext context,
+        Opcode opcode,
+        ReadOnlySpan<Vector2> points,
+        ReadOnlySpan<FlatSubpath> contours,
+        in Matrix3x2 transform,
+        HandlerGuards.PixelBox box,
+        FillRule rule,
+        in SpanSource source)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        if (source.IsTransparent || !TryCutToClip(context, ref box))
+        {
+            return;
+        }
+
+        _edges.Clear();
+        DeviceFlattener.FlattenOutline(points, contours, transform, _edges);
+        Rasterize(context, opcode, in box, rule, in source);
+    }
+
+    // The pixels a fill may change: the box of the path, cut to the integer box of the clip stack, which is exact where the box of the
+    // guard is rounded outward (FR-RAS-071).
+    private static bool TryCutToClip(RenderContext context, ref HandlerGuards.PixelBox box)
+    {
+        RectClip drawBox = new RectClip(box.Left, box.Top, box.Right, box.Bottom).Intersect(context.Clips.Box);
+        if (drawBox.IsEmpty)
+        {
+            return false;
+        }
+
+        box = new HandlerGuards.PixelBox(drawBox.Left, drawBox.Top, drawBox.Right, drawBox.Bottom);
+        return true;
+    }
+
+    // Draws the edges of the edge list: clips and converts them to fixed point, accumulates and sweeps the coverage and composites.
+    private void Rasterize(RenderContext context, Opcode opcode, in HandlerGuards.PixelBox box, FillRule rule, in SpanSource source)
+    {
+        if (!EdgeClipper.TryClip(context, opcode, _edges, in box, _fixedEdges) || _fixedEdges.Count == 0)
         {
             return;
         }
@@ -144,7 +184,7 @@ internal sealed class FillRenderer : IDisposable
             CellAccumulator.Accumulate(_fixedEdges.Edges, in box, _cells);
         }
 
-        Compositor.Composite(context.State.Target, _cells, command.FillRule, _spans, in source, context, aliased, clip.Mask, _clippedSpans);
+        Compositor.Composite(context.State.Target, _cells, rule, _spans, in source, context, aliased, clip.Mask, _clippedSpans);
     }
 
     /// <summary>Returns the buffers to the budget.</summary>
