@@ -655,7 +655,7 @@ public sealed class AlternateContentTests
         Assert.IsTrue(PptxUnderstoodNamespaces.Generate(empty, handlers, noExtensions).IsUnderstood(P));
         Assert.AreSame(empty, PptxUnderstoodNamespaces.Generate(empty, new PptxElementHandlerTable([]), noExtensions));
 
-        // The shipped extension table has no registered row yet, so the shipped set adds nothing beyond the hand-off table.
-        Assert.AreEqual(0, PptxUnderstoodNamespaces.GetModelledExtensionNamespaces(PptxExtensions.Default).Count);
+        // The shipped extension table registers the p188:commentRel row (T07.16.06) and so adds the namespace of that row to the set; the other rows are placeholders.
+        Assert.IsTrue(PptxUnderstoodNamespaces.GetModelledExtensionNamespaces(PptxExtensions.Default).Contains("http://schemas.microsoft.com/office/powerpoint/2018/8/main"));
     }
 }

@@ -1089,7 +1089,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.16.06 — Comment part wiring
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T07.16.02, T07.16.04, S21.04
 - Spec: SR-DOM-055, FR-DOM-170

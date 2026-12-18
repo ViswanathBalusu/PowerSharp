@@ -399,7 +399,15 @@ internal static class PptxExtensions
         Confirmed(s_nvPr, "{D42A27DB-BD31-4B8C-83A1-F6EECF244321}", "p14:modId", MsPptx + "2.2.9", 9),
 
         // Comments
-        Confirmed(s_sld, "{6950BFC3-D8DA-4A85-94F7-54DA5524770B}", "p188:commentRel", MsPptx + "2.2.10", 7),
+        Confirmed(
+            s_sld,
+            "{6950BFC3-D8DA-4A85-94F7-54DA5524770B}",
+            "p188:commentRel",
+            MsPptx + "2.2.10",
+            7,
+            read: Mapping.CommentPartsWiring.ReadCommentRelationship,
+            write: Mapping.CommentPartsWiring.WriteCommentRelationship,
+            isPresent: Mapping.CommentPartsWiring.HasCommentRelationship),
         Confirmed(s_cm, "{C676402C-5697-4E1C-873F-D02D1690AC5C}", "p15:threadingInfo", MsPptx + "2.2.10", 7),
         Confirmed(s_cmAuthor, "{19B8F6BF-5375-455C-9EA6-DF929625EA0E}", "p15:presenceInfo", MsPptx + "2.2.10", 7),
 
