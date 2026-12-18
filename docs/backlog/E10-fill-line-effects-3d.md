@@ -282,7 +282,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.03.08 — Effects round-trip tests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T10.03.03, T10.03.06
 - Spec: TR-FMT-001
