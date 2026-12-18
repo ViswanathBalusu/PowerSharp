@@ -149,7 +149,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.02.03 — Relationship IDs and relationship parts
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T21.02.02
 - Spec: FR-PPTX-064, FR-PPTX-070, FR-PPTX-071, SR-PPTX-003, SR-PPTX-005
