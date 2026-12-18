@@ -2,29 +2,41 @@
 
 using System;
 using PowerSharp.Formats.Conversion;
+using PowerSharp.Formats.Pptx;
 
 namespace PowerSharp;
 
 public sealed partial class Presentation
 {
-    private static readonly ConversionReport s_emptyLoadReport = new(DocumentFormat.Unknown, DocumentFormat.Unknown, []);
-
-    private ConversionReport _loadReport = s_emptyLoadReport;
+    private LoadReport _loadReport = LoadReport.Empty;
 
     /// <summary>
-    /// Gets the load-side conversion report (spec 22 IR-PPT-004, IR-ODP-004): the records of the source file that the model cannot hold and the
-    /// approximations that the reader applied, with feature keys, codes and refs. It is filled by the binary PowerPoint and the OpenDocument
-    /// readers when <c>ReportConversion</c> of their load options is set; it is an empty report (no losses) for a presentation that was made
-    /// by <c>Create</c>, that came from another format, or that was loaded with <c>ReportConversion</c> off. Never <see langword="null"/>.
+    /// Gets what the load that made this presentation did besides building the model (spec 21 FR-PPTX-242, decision D-154): the repairs that the reader
+    /// performed, how much content it preserved, the parts it left to be parsed on demand, how long each stage took, and, in
+    /// <see cref="Formats.Pptx.LoadReport.Conversion"/>, the load-side conversion report of the binary PowerPoint and OpenDocument readers (spec 22 IR-PPT-004,
+    /// IR-ODP-004). It is <see cref="Formats.Pptx.LoadReport.Empty"/> for a presentation that was made by <c>Create</c> or that was loaded by a reader that does
+    /// not report. Never <see langword="null"/>.
     /// </summary>
-    public ConversionReport LoadReport => _loadReport;
+    public LoadReport LoadReport => _loadReport;
 
-    /// <summary>Stores the load-side report; the format readers call it once the model is built. The report does not change <see cref="Version"/>.</summary>
+    /// <summary>Stores the report of a PPTX load; the reader calls it once the model is built. The report does not change <see cref="Version"/>.</summary>
     /// <param name="report">The report.</param>
     /// <exception cref="ArgumentNullException"><paramref name="report"/> is <see langword="null"/>.</exception>
-    internal void SetLoadReport(ConversionReport report)
+    internal void SetLoadReport(LoadReport report)
     {
         ArgumentNullException.ThrowIfNull(report);
         _loadReport = report;
+    }
+
+    /// <summary>
+    /// Stores the load-side conversion report of a binary PowerPoint or OpenDocument load as <see cref="Formats.Pptx.LoadReport.Conversion"/>, keeping the
+    /// rest of the load report; the format readers call it once the model is built. The report does not change <see cref="Version"/>.
+    /// </summary>
+    /// <param name="report">The report.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="report"/> is <see langword="null"/>.</exception>
+    internal void SetConversionReport(ConversionReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        _loadReport = _loadReport.WithConversion(report);
     }
 }

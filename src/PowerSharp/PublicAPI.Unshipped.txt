@@ -6205,7 +6205,6 @@ PowerSharp.Formats.Odf.OdpSaveOptions.LossPolicy.get -> PowerSharp.Formats.Conve
 PowerSharp.Formats.Odf.OdpSaveOptions.LossPolicy.init -> void
 PowerSharp.Formats.Odf.OdpSaveOptions.ReportCollector.get -> PowerSharp.Formats.Conversion.ConversionReportCollector?
 PowerSharp.Formats.Odf.OdpSaveOptions.ReportCollector.init -> void
-PowerSharp.Presentation.LoadReport.get -> PowerSharp.Formats.Conversion.ConversionReport!
 PowerSharp.Formats.Ppt.PptConversion
 static PowerSharp.Formats.Ppt.PptConversion.Preview(PowerSharp.Presentation! presentation, PowerSharp.DocumentFormat format, PowerSharp.Formats.Ppt.PptSaveOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Formats.Conversion.ConversionReport!
 PowerSharp.Spreadsheet.Cell.SetNumberFormat(string! formatCode) -> void
@@ -6222,3 +6221,40 @@ PowerSharp.Spreadsheet.ChartWorkbook.GetCell(string! reference) -> PowerSharp.Sp
 PowerSharp.Spreadsheet.ChartWorkbook.GetCells(string! range, bool skipHidden = false) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.Cell!>!
 PowerSharp.Spreadsheet.ChartWorkbook.RemoveDefinedName(PowerSharp.Spreadsheet.DefinedName! name) -> void
 PowerSharp.Spreadsheet.Worksheet.Name.set -> void
+PowerSharp.Presentation.LoadReport.get -> PowerSharp.Formats.Pptx.LoadReport!
+PowerSharp.Formats.Pptx.LazyPartStatus
+PowerSharp.Formats.Pptx.LazyPartStatus.IsParsed.get -> bool
+PowerSharp.Formats.Pptx.LazyPartStatus.Kind.get -> string!
+PowerSharp.Formats.Pptx.LazyPartStatus.PartName.get -> string!
+PowerSharp.Formats.Pptx.LoadRepair
+PowerSharp.Formats.Pptx.LoadRepair.Code.get -> PowerSharp.Primitives.Diagnostics.DiagnosticCode
+PowerSharp.Formats.Pptx.LoadRepair.Description.get -> string!
+PowerSharp.Formats.Pptx.LoadRepair.Name.get -> string!
+PowerSharp.Formats.Pptx.LoadRepair.Occurrences.get -> int
+PowerSharp.Formats.Pptx.LoadRepair.PartName.get -> string!
+PowerSharp.Formats.Pptx.LoadRepair.Severity.get -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
+PowerSharp.Formats.Pptx.LoadRepair.StrictFails.get -> bool
+PowerSharp.Formats.Pptx.LoadReport
+PowerSharp.Formats.Pptx.LoadReport.Conversion.get -> PowerSharp.Formats.Conversion.ConversionReport!
+PowerSharp.Formats.Pptx.LoadReport.GetElapsed(string! stage) -> System.TimeSpan
+PowerSharp.Formats.Pptx.LoadReport.GetPreservedCount(PowerSharp.Formats.Pptx.PreservedContentKind kind) -> int
+PowerSharp.Formats.Pptx.LoadReport.LazyParts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formats.Pptx.LazyPartStatus!>!
+PowerSharp.Formats.Pptx.LoadReport.ParsedLazyPartCount.get -> int
+PowerSharp.Formats.Pptx.LoadReport.Preserved.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formats.Pptx.PreservedCount!>!
+PowerSharp.Formats.Pptx.LoadReport.Repairs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formats.Pptx.LoadRepair!>!
+PowerSharp.Formats.Pptx.LoadReport.StrictViolations.get -> int
+PowerSharp.Formats.Pptx.LoadReport.Timings.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formats.Pptx.StageTiming!>!
+PowerSharp.Formats.Pptx.LoadReport.TotalElapsed.get -> System.TimeSpan
+PowerSharp.Formats.Pptx.PreservedContentKind
+PowerSharp.Formats.Pptx.PreservedContentKind.AlternateContent = 4 -> PowerSharp.Formats.Pptx.PreservedContentKind
+PowerSharp.Formats.Pptx.PreservedContentKind.Attribute = 2 -> PowerSharp.Formats.Pptx.PreservedContentKind
+PowerSharp.Formats.Pptx.PreservedContentKind.Element = 1 -> PowerSharp.Formats.Pptx.PreservedContentKind
+PowerSharp.Formats.Pptx.PreservedContentKind.Extension = 3 -> PowerSharp.Formats.Pptx.PreservedContentKind
+PowerSharp.Formats.Pptx.PreservedContentKind.Part = 0 -> PowerSharp.Formats.Pptx.PreservedContentKind
+PowerSharp.Formats.Pptx.PreservedCount
+PowerSharp.Formats.Pptx.PreservedCount.Count.get -> int
+PowerSharp.Formats.Pptx.PreservedCount.Kind.get -> PowerSharp.Formats.Pptx.PreservedContentKind
+PowerSharp.Formats.Pptx.StageTiming
+PowerSharp.Formats.Pptx.StageTiming.Elapsed.get -> System.TimeSpan
+PowerSharp.Formats.Pptx.StageTiming.Stage.get -> string!
+static PowerSharp.Formats.Pptx.LoadReport.Empty.get -> PowerSharp.Formats.Pptx.LoadReport!

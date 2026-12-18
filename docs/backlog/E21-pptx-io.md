@@ -106,7 +106,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.01.08 — Repair catalog and load report
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T21.01.04, T05.01.01, T07.15.02
 - Spec: FR-PPTX-240, FR-PPTX-242

@@ -311,28 +311,28 @@ public sealed class PptLoadReportBuilderTests
         using var presentation = Presentation.Create();
 
         Assert.IsNotNull(presentation.LoadReport);
-        Assert.AreEqual(0, presentation.LoadReport.Losses.Count);
-        Assert.AreEqual(DocumentFormat.Unknown, presentation.LoadReport.SourceFormat);
+        Assert.AreEqual(0, presentation.LoadReport.Conversion.Losses.Count);
+        Assert.AreEqual(DocumentFormat.Unknown, presentation.LoadReport.Conversion.SourceFormat);
     }
 
     [TestMethod]
-    public void SetLoadReport_Report_IsExposedWithoutChangingTheVersion()
+    public void SetConversionReport_Report_IsExposedWithoutChangingTheVersion()
     {
         using var presentation = Presentation.Create();
         long version = presentation.Version;
         ConversionReport report = BuildFixture().Build();
 
-        presentation.SetLoadReport(report);
+        presentation.SetConversionReport(report);
 
-        Assert.AreSame(report, presentation.LoadReport);
+        Assert.AreSame(report, presentation.LoadReport.Conversion);
         Assert.AreEqual(version, presentation.Version);
     }
 
     [TestMethod]
-    public void SetLoadReport_Null_Throws()
+    public void SetConversionReport_Null_Throws()
     {
         using var presentation = Presentation.Create();
 
-        Assert.ThrowsExactly<ArgumentNullException>(() => presentation.SetLoadReport(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => presentation.SetConversionReport(null!));
     }
 }
