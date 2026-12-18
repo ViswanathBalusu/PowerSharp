@@ -239,13 +239,39 @@ internal static class ModuleReader
         ProjectModuleDeclarations declarations,
         OperationScope scope)
     {
+        return ReadWithSection(dir, storage, declarations, scope, out _);
+    }
+
+    /// <summary>
+    /// Reads the module records and every module's source and builds the modules, like
+    /// <see cref="Read(DirStreamReader, VbaProjectStorage, ProjectModuleDeclarations, OperationScope)"/>, and also returns the
+    /// section with its project cookie and the records that belong to no module, which the project writer re-emits (FR-VBA-025).
+    /// </summary>
+    /// <param name="dir">The <c>dir</c> reader, whose project information was read.</param>
+    /// <param name="storage">The opened project, which holds the module streams and the designer storages.</param>
+    /// <param name="declarations">The module lists of the <c>PROJECT</c> stream.</param>
+    /// <param name="scope">The operation scope.</param>
+    /// <param name="section">The <c>PROJECTMODULES</c> section as read.</param>
+    /// <returns>The modules with their records, in <c>dir</c> order.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The project information of <paramref name="dir"/> was not read yet.</exception>
+    /// <exception cref="CorruptDocumentException">A record overruns the <c>dir</c> stream (PS3303) or a module's compression is corrupt (PS3301).</exception>
+    /// <exception cref="ResourceLimitExceededException">A limit of <see cref="MaxModules"/> or <see cref="MaxSourceBytes"/> is exceeded (PS0511).</exception>
+    /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
+    internal static IReadOnlyList<ModuleReadResult> ReadWithSection(
+        DirStreamReader dir,
+        VbaProjectStorage storage,
+        ProjectModuleDeclarations declarations,
+        OperationScope scope,
+        out DirModulesSection section)
+    {
         ArgumentNullException.ThrowIfNull(dir);
         ArgumentNullException.ThrowIfNull(storage);
         ArgumentNullException.ThrowIfNull(declarations);
         ArgumentNullException.ThrowIfNull(scope);
 
         Encoding encoding = dir.Encoding;
-        DirModulesSection section = ReadRecords(dir, scope);
+        section = ReadRecords(dir, scope);
         var results = new List<ModuleReadResult>(section.Modules.Count);
         foreach (DirModuleRecord record in section.Modules)
         {

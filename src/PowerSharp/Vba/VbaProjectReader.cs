@@ -140,8 +140,14 @@ internal sealed class VbaProjectReader : IDisposable
         }
     }
 
-    // Sorts the entries of the compound file into the ones chapter 33 maps and the ones it preserves. Nothing is read from a stream.
-    private static VbaProjectStorage? Map(CompoundFile file, Stream stream)
+    /// <summary>
+    /// Sorts the entries of an opened compound file into the ones chapter 33 maps and the ones it preserves. Nothing is read from a
+    /// stream. <c>VbaProject.FromBinary</c> uses it too.
+    /// </summary>
+    /// <param name="file">The opened compound file.</param>
+    /// <param name="stream">The stream the file was opened from, which the returned storage owns.</param>
+    /// <returns>The storage, or <see langword="null"/> when the file has no <c>VBA</c> storage with a <c>dir</c> stream.</returns>
+    internal static VbaProjectStorage? Map(CompoundFile file, Stream stream)
     {
         CfbStorage root = file.Root;
         CfbStorage? vba = root.GetStorage(VbaProjectStorage.VbaStorageName);

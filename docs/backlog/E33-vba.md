@@ -182,7 +182,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.04.02 — Project writer
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: L
 - Depends on: T33.04.01, T33.03.02, T33.01.06
 - Spec: FR-VBA-084, FR-VBA-085, FR-VBA-087, FR-VBA-088, FR-VBA-089, SR-VBA-001, SR-VBA-003..006, SR-VBA-009
@@ -209,6 +209,16 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 - Files: src/PowerSharp/Formats/Pptx/Writer/VbaPartWriter.cs, src/PowerSharp/Formats/Ppt/Writer/VbaStorageWriter.cs
 - Done when: The PPTX writer emits `vbaProject.bin` with its content type and relationship and sets the macro-enabled main content type; writing a project into PPTX (macro-free) is refused; the PPT writer embeds the storage.
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/Writer/VbaPartWriterTests.cs covers PPTM output and the PPTX refusal; validated by a content-type conformance check.
+
+#### T33.04.05 — Read the project fully on first access
+
+- Status: todo
+- Estimate: S
+- Depends on: T33.04.02
+- Spec: FR-VBA-001, FR-VBA-003
+- Files: src/PowerSharp/Vba/VbaProjectReader.cs, src/PowerSharp/Vba/VbaProjectLoader.cs
+- Done when: Opening a presentation maps the compound file only, and the first access to modules, references or project properties reads the `dir` stream and modules through `VbaProjectLoader`, reporting damage as diagnostics then, so the writer no longer has to force a full read before writing.
+- Tests: tests/PowerSharp.Tests/Vba/VbaProjectLoaderTests.cs covers a lazily read project, its first access and a damaged `dir` stream found on access.
 
 ### S33.05 — Removal on macro-free save
 
