@@ -95,7 +95,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.01.07 — Theme override parts and shared themes
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T08.01.06
 - Spec: SR-THM-020, SR-THM-021, FR-THM-003, FR-THM-102

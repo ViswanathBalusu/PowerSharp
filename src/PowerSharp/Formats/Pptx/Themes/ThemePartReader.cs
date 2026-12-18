@@ -243,6 +243,39 @@ internal static class ThemePartReader
         return s_layouts.TryGetValue(node, out ExtensionListLayout? layout) ? layout : null;
     }
 
+    /// <summary>
+    /// Gives the nodes of a copy of a theme the order of extensions that the nodes of the theme it was copied from were read with, so that a theme that a master stored as a copy
+    /// (<c>SlideMaster.Theme</c> stores a clone, FR-THM-100) is written with its extensions in the order of the file (FR-PPTX-104). The two themes must have the same structure,
+    /// as a theme and its <see cref="Theme.Clone"/> have.
+    /// </summary>
+    /// <param name="source">The theme that was read.</param>
+    /// <param name="copy">A copy of <paramref name="source"/>.</param>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    internal static void CopyExtensionLayouts(Theme source, Theme copy)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(copy);
+        CopyLayout(source, copy);
+        CopyLayout(source.Colors, copy.Colors);
+        CopyLayout(source.Fonts, copy.Fonts);
+        CopyLayout(source.Fonts.Major, copy.Fonts.Major);
+        CopyLayout(source.Fonts.Minor, copy.Fonts.Minor);
+        CopyLayout(source.ObjectDefaults, copy.ObjectDefaults);
+        int count = Math.Min(source.ExtraColorSchemes.Count, copy.ExtraColorSchemes.Count);
+        for (int i = 0; i < count; i++)
+        {
+            CopyLayout(source.ExtraColorSchemes[i].Colors, copy.ExtraColorSchemes[i].Colors);
+        }
+    }
+
+    private static void CopyLayout(ModelNode source, ModelNode copy)
+    {
+        if (s_layouts.TryGetValue(source, out ExtensionListLayout? layout))
+        {
+            s_layouts.AddOrUpdate(copy, layout);
+        }
+    }
+
     /// <summary>Reads a theme part (SR-THM-001 to SR-THM-009).</summary>
     /// <param name="context">The read context of the load.</param>
     /// <param name="reader">The reader of the part, before its first node or on its root element. On return it is on the end tag of the root, or on the root when it is empty.</param>
