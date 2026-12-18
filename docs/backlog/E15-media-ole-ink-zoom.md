@@ -746,7 +746,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.12.04 — Coordinate mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T15.12.03
 - Spec: FR-MED-183
@@ -766,7 +766,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.12.06 — InkML writer and editing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T15.12.03, T15.12.05
 - Spec: FR-MED-187, SR-MED-070, SR-MED-073, IR-MED-003
