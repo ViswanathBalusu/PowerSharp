@@ -363,8 +363,8 @@ internal sealed class OdfStyleLayers
     }
 
     // The text of a structured property: the namespace names and local names, the attributes in a fixed order and the children in document order, so that
-    // two elements are equal exactly when they say the same.
-    private static string Canonical(OdfStyleElement element)
+    // two elements are equal exactly when they say the same. The ODP writer compares structured properties the same way (AutomaticStyleSpec).
+    internal static string Canonical(OdfStyleElement element)
     {
         var builder = new StringBuilder();
         AppendCanonical(builder, element, 0);

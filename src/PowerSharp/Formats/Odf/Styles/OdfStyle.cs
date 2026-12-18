@@ -221,6 +221,22 @@ internal static class OdfPropertyGroups
 
         return OdfPropertyGroup.None;
     }
+
+    /// <summary>Gets the local name of the property element of a group.</summary>
+    /// <param name="group">The group.</param>
+    /// <returns>The local name, for example <c>text-properties</c>; <see langword="null"/> for <see cref="OdfPropertyGroup.None"/>.</returns>
+    public static string? NameOf(OdfPropertyGroup group)
+    {
+        foreach ((OdfPropertyGroup candidate, string localName) in s_names)
+        {
+            if (candidate == group)
+            {
+                return localName;
+            }
+        }
+
+        return null;
+    }
 }
 
 /// <summary>A property element of a style and the group it belongs to.</summary>
