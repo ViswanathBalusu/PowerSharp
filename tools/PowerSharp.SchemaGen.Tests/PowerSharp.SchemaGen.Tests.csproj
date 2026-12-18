@@ -1,0 +1,19 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    Tests of PowerSharp.SchemaGen (T38.10.01, FR-AIX-090, FR-AIX-200, FR-AIX-211). MSTest.Sdk is pinned in global.json.
+    MetaSchema/** holds the JSON Schema 2020-12 meta-schemas (see MetaSchema/README.md); the tests read them from the output directory.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.SchemaGen.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.SchemaGen\PowerSharp.SchemaGen.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="MetaSchema\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

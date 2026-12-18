@@ -24,6 +24,8 @@
     <InternalsVisibleTo Include="PowerSharp.Fuzz" />
     <!-- tools/PptDump, the file-based diagnostic app that prints the record tree and persist directory of a PPT (T22.01.05, TR-PPT-002). -->
     <InternalsVisibleTo Include="PptDump" />
+    <!-- tools/PowerSharp.SchemaGen exports the schema of the internal source-generated DeckView contract (T38.10.01, FR-AIX-090). -->
+    <InternalsVisibleTo Include="PowerSharp.SchemaGen" />
   </ItemGroup>
 
   <!--

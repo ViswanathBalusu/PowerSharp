@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    PowerSharp.SchemaGen: generates the JSON schemas of the agent interface with JsonSchemaExporter (spec 38 section 11,
+    FR-AIX-090, FR-AIX-200, FR-AIX-211, T38.10.01). Never packed or published (IsPackable stays false).
+    TargetFramework, LangVersion, Nullable, analyzers and versions come from the repository root.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PowerSharp.SchemaGen</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.SchemaGen.Tests" />
+  </ItemGroup>
+
+</Project>

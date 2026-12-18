@@ -6652,3 +6652,25 @@ static PowerSharp.AgentInterface.Operations.RequestReader.Read(System.ReadOnlyMe
 static PowerSharp.AgentInterface.Operations.RequestReader.Read(System.ReadOnlyMemory<byte> utf8Json, PowerSharp.AgentInterface.Operations.OperationRegistry! registry, PowerSharp.AgentInterface.Operations.RequestLimits? limits) -> PowerSharp.AgentInterface.Operations.RequestReadResult!
 static PowerSharp.AgentInterface.Operations.RequestReader.Read(string! json, PowerSharp.AgentInterface.Operations.OperationRegistry! registry) -> PowerSharp.AgentInterface.Operations.RequestReadResult!
 static PowerSharp.AgentInterface.Operations.RequestReader.Read(string! json, PowerSharp.AgentInterface.Operations.OperationRegistry! registry, PowerSharp.AgentInterface.Operations.RequestLimits? limits) -> PowerSharp.AgentInterface.Operations.RequestReadResult!
+PowerSharp.AgentInterface.Operations.SchemaConstraint
+PowerSharp.AgentInterface.Operations.SchemaConstraint.Keywords.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.SchemaConstraint.Property.get -> string?
+PowerSharp.AgentInterface.Operations.SchemaConstraint.SchemaConstraint(System.Type! type, string? property, string! keywordsJson) -> void
+PowerSharp.AgentInterface.Operations.SchemaConstraint.Type.get -> System.Type!
+PowerSharp.AgentInterface.Operations.SchemaConstraints
+PowerSharp.AgentInterface.Operations.SchemaConstraints.Combine(PowerSharp.AgentInterface.Operations.SchemaConstraints! other) -> PowerSharp.AgentInterface.Operations.SchemaConstraints!
+PowerSharp.AgentInterface.Operations.SchemaConstraints.Constraints.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.SchemaConstraint!>!
+PowerSharp.AgentInterface.Operations.SchemaConstraints.Definitions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.SharedSchemaDefinition!>!
+PowerSharp.AgentInterface.Operations.SchemaConstraints.TryGetConstraint(System.Type! type, string? property, out PowerSharp.AgentInterface.Operations.SchemaConstraint? constraint) -> bool
+PowerSharp.AgentInterface.Operations.SchemaConstraints.TryGetDefinition(System.Type! type, out PowerSharp.AgentInterface.Operations.SharedSchemaDefinition? definition) -> bool
+PowerSharp.AgentInterface.Operations.SchemaConstraints.TryGetDefinition(string! name, out PowerSharp.AgentInterface.Operations.SharedSchemaDefinition? definition) -> bool
+PowerSharp.AgentInterface.Operations.SharedSchemaDefinition
+PowerSharp.AgentInterface.Operations.SharedSchemaDefinition.Name.get -> string!
+PowerSharp.AgentInterface.Operations.SharedSchemaDefinition.Schema.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.SharedSchemaDefinition.SharedSchemaDefinition(string! name, System.Type! type, string! schemaJson) -> void
+PowerSharp.AgentInterface.Operations.SharedSchemaDefinition.Type.get -> System.Type!
+override PowerSharp.AgentInterface.Operations.SchemaConstraint.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.SharedSchemaDefinition.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.SchemaConstraints.Core.get -> PowerSharp.AgentInterface.Operations.SchemaConstraints!
+static PowerSharp.AgentInterface.Operations.SchemaConstraints.Create(System.Collections.Generic.IEnumerable<PowerSharp.AgentInterface.Operations.SharedSchemaDefinition!>? definitions, System.Collections.Generic.IEnumerable<PowerSharp.AgentInterface.Operations.SchemaConstraint!>? constraints) -> PowerSharp.AgentInterface.Operations.SchemaConstraints!
+static PowerSharp.AgentInterface.Operations.SchemaConstraints.Empty.get -> PowerSharp.AgentInterface.Operations.SchemaConstraints!

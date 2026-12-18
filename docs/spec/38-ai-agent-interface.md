@@ -365,3 +365,4 @@ public sealed record VisionRenderOptions(
 
 1. Default vision budget profile (1568 px / 1.15 MP fits common multimodal models). Owner may add named profiles (D-013).
 2. Whether `History` should persist across save/load. Default: not persisted in 1.0. Decides: owner. Tracked as D-128.
+3. Schema generation, found by T38.10.01. docs/api/namespaces.md has no row for schema types, so SchemaConstraints and its element types live in PowerSharp.AgentInterface.Operations. FR-AIX-200 asks for self-contained documents while spec 04 §6.13 shows a cross-file `$ref` to `powersharp.primitives.schema.json`; the generator inlines shared definitions per document. The `$id` form is `https://schemas.powersharp.dev/agent/{name}/{major}.{minor}/{last segment}.schema.json`, which FR-AIX-200 leaves open.
