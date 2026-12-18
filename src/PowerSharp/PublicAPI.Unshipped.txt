@@ -9817,3 +9817,22 @@ PowerSharp.SaveOptions.Charts.init -> void
 static PowerSharp.Charts.ChartSaveOptions.Default.get -> PowerSharp.Charts.ChartSaveOptions!
 static PowerSharp.Charts.ChartSaveOptions.operator !=(PowerSharp.Charts.ChartSaveOptions? left, PowerSharp.Charts.ChartSaveOptions? right) -> bool
 static PowerSharp.Charts.ChartSaveOptions.operator ==(PowerSharp.Charts.ChartSaveOptions? left, PowerSharp.Charts.ChartSaveOptions? right) -> bool
+override PowerSharp.Security.WriteProtectionSettings.<Clone>$() -> PowerSharp.Security.WriteProtectionSettings!
+override PowerSharp.Security.WriteProtectionSettings.Equals(object? obj) -> bool
+override PowerSharp.Security.WriteProtectionSettings.GetHashCode() -> int
+override PowerSharp.Security.WriteProtectionSettings.ToString() -> string!
+override PowerSharp.Security.WriteProtectionSettings.Validate() -> void
+override sealed PowerSharp.Security.WriteProtectionSettings.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+PowerSharp.Security.SecuritySettings.RemoveWriteProtection() -> void
+PowerSharp.Security.SecuritySettings.SetWriteProtection(PowerSharp.Security.SecretValue! password, PowerSharp.Security.WriteProtectionSettings? settings = null) -> void
+PowerSharp.Security.SecuritySettings.VerifyWriteProtectionPassword(PowerSharp.Security.SecretValue! password) -> bool
+PowerSharp.Security.SecuritySettings.WriteProtection.get -> PowerSharp.Security.WriteProtection?
+PowerSharp.Security.WriteProtectionSettings
+PowerSharp.Security.WriteProtectionSettings.Equals(PowerSharp.Security.WriteProtectionSettings? other) -> bool
+PowerSharp.Security.WriteProtectionSettings.Hash.get -> System.Security.Cryptography.HashAlgorithmName
+PowerSharp.Security.WriteProtectionSettings.Hash.init -> void
+PowerSharp.Security.WriteProtectionSettings.SpinCount.get -> int
+PowerSharp.Security.WriteProtectionSettings.SpinCount.init -> void
+PowerSharp.Security.WriteProtectionSettings.WriteProtectionSettings() -> void
+static PowerSharp.Security.WriteProtectionSettings.operator !=(PowerSharp.Security.WriteProtectionSettings? left, PowerSharp.Security.WriteProtectionSettings? right) -> bool
+static PowerSharp.Security.WriteProtectionSettings.operator ==(PowerSharp.Security.WriteProtectionSettings? left, PowerSharp.Security.WriteProtectionSettings? right) -> bool

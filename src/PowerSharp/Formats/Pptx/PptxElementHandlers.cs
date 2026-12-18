@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Xml;
+using PowerSharp.Security.Protection;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -408,7 +409,7 @@ internal static class PptxElementHandlers
         // p:presentation
         Row(s_presentation, null, PptxNames.EmbeddedFontLst, owner: 12),
         Row(s_presentation, null, PptxNames.DefaultTextStyle, owner: 11),
-        Row(s_presentation, null, PptxNames.ModifyVerifier, owner: 32),
+        Row(s_presentation, null, PptxNames.ModifyVerifier, owner: 32, read: ModifyVerifierHandlers.Read, write: ModifyVerifierHandlers.Write),
 
         // p:cSld of every page kind
         Row(s_pageKinds, PptxNames.CSld, PptxNames.Bg, owner: 10),

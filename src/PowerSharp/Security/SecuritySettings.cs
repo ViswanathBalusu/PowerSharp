@@ -1,6 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Diagnostics;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Operations;
+using PowerSharp.Security.Protection;
 
 namespace PowerSharp.Security;
 
@@ -21,8 +26,8 @@ namespace PowerSharp.Security;
 /// <see cref="RemovePassword"/> and when the presentation is disposed.
 /// </para>
 /// <para>
-/// This type holds the encryption settings and the sensitivity labels. Write protection, signatures and IRM detection of spec 32 section 3.3 are added
-/// to it by the tasks of the stories that implement them.
+/// This type holds the encryption settings, the write protection ("password to modify") and the sensitivity labels. Read-only recommended, mark as final,
+/// signatures and IRM detection of spec 32 section 3.3 are added to it by the tasks of the stories that implement them.
 /// </para>
 /// </remarks>
 public sealed class SecuritySettings : ModelNode
@@ -31,6 +36,7 @@ public sealed class SecuritySettings : ModelNode
     private EncryptionSettings? _settings;
     private SecretValue? _password;
     private bool _encryptDocumentProperties = true;
+    private ModifyVerifier? _writeProtection;
 
     /// <summary>Initializes settings of a document that is not encrypted. The presentation creates them.</summary>
     internal SecuritySettings()
@@ -64,6 +70,19 @@ public sealed class SecuritySettings : ModelNode
         get => _encryptDocumentProperties;
         set => ModelProperty.Set(this, ref _encryptDocumentProperties, value);
     }
+
+    /// <summary>
+    /// Gets what the presentation states about its write protection ("password to modify"): the hash, the spin count and the form of the verifier it has,
+    /// or <see langword="null"/> when it has none (FR-SEC-094). The value carries no salt, hash or password. A PPT file keeps its write protection as
+    /// preserved data that is not interpreted yet (FR-SEC-095), so it reports none.
+    /// </summary>
+    public WriteProtection? WriteProtection => _writeProtection?.Describe();
+
+    /// <summary>
+    /// Gets the verifier of the write protection as the file stores it or <see cref="SetWriteProtection"/> made it, or <see langword="null"/> when there is none.
+    /// The part writer of the presentation writes it back.
+    /// </summary>
+    internal ModifyVerifier? WriteProtectionVerifier => _writeProtection;
 
     /// <summary>
     /// Gets the settings that the next save encrypts with, or <see langword="null"/> when the presentation is not encrypted. The writers read
@@ -128,6 +147,81 @@ public sealed class SecuritySettings : ModelNode
     }
 
     /// <summary>
+    /// Makes the next save write a "password to modify" (FR-SEC-093, SR-SEC-007): the ISO form of <c>p:modifyVerifier</c> with a hash of the password, a new 16-byte random
+    /// salt and the spin count of <paramref name="settings"/>, SHA-512 and 100,000 by default. A protection that was there is replaced, whatever its form. The protection is
+    /// information for consumers of the file: PowerSharp's own editing is never restricted by it (FR-SEC-094), and the password is not kept.
+    /// </summary>
+    /// <param name="password">The password: 1 to 255 UTF-16 code units, used without normalization (FR-SEC-005). The caller disposes its value as soon as the call returns.</param>
+    /// <param name="settings">The hash and the spin count, or <see langword="null"/> for the defaults.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="password"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// The password is empty or longer than 255 UTF-16 code units, or a value of <paramref name="settings"/> is invalid (<see cref="WriteProtectionSettings.Validate"/>). The message
+    /// never contains the password. Nothing changes.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException"><paramref name="password"/> is disposed.</exception>
+    public void SetWriteProtection(SecretValue password, WriteProtectionSettings? settings = null)
+    {
+        SecretValue.ValidatePassword(password);
+        settings?.Validate();
+
+        using OperationScope scope = NewScope();
+        ModifyVerifier verifier = WriteProtectionWriter.Create(password, settings ?? new WriteProtectionSettings(), RandomSource.System, scope);
+        _writeProtection = verifier;
+        OnChanged(ChangeKind.Property);
+    }
+
+    /// <summary>
+    /// Makes the next save write no <c>p:modifyVerifier</c>, whatever its form was (FR-SEC-093). Does nothing when the presentation has no write protection.
+    /// </summary>
+    public void RemoveWriteProtection()
+    {
+        if (_writeProtection is null)
+        {
+            return;
+        }
+
+        _writeProtection = null;
+        OnChanged(ChangeKind.Property);
+    }
+
+    /// <summary>
+    /// Checks whether <paramref name="password"/> is the write-protection password of the presentation (FR-SEC-091, FR-SEC-092): the ISO form of the verifier is
+    /// checked as H0 = H(salt ‖ UTF-16LE password), Hn = H(Hn-1 ‖ iterator) for the spin count, and the legacy form of ECMA-376 1st edition by the algorithm of that edition with the hash that <c>cryptAlgorithmSid</c> names.
+    /// </summary>
+    /// <param name="password">The password; it is not kept.</param>
+    /// <returns>
+    /// <see langword="true"/> when the verifier accepts the password. <see langword="false"/> when it rejects it, when the presentation has no write protection, and when the
+    /// verifier uses an algorithm that is not supported (the protection is preserved unverified; <c>PS3211</c> belongs to the diagnostics of a load or an inspection, which
+    /// <see cref="PresentationInfo.CheckWriteProtection(SecretValue)"/> takes).
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="password"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ObjectDisposedException"><paramref name="password"/> is disposed.</exception>
+    /// <exception cref="ResourceLimitExceededException">The verifier of a file states a spin count above the limit (PS0511).</exception>
+    public bool VerifyWriteProtectionPassword(SecretValue password)
+    {
+        ArgumentNullException.ThrowIfNull(password);
+        ModifyVerifier? verifier = _writeProtection;
+        if (verifier is null)
+        {
+            return false;
+        }
+
+        using OperationScope scope = NewScope();
+        return verifier.Verify(password, scope) == WriteProtectionCheck.Accepted;
+    }
+
+    /// <summary>
+    /// Records the verifier of a document that a reader has just read, without a change: the next save writes it back as it was (SR-SEC-007).
+    /// </summary>
+    /// <param name="verifier">The verifier that the reader made.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="verifier"/> is <see langword="null"/>.</exception>
+    internal void LoadWriteProtection(ModifyVerifier verifier)
+    {
+        ArgumentNullException.ThrowIfNull(verifier);
+        _writeProtection = verifier;
+    }
+
+    /// <summary>
     /// Records the encryption of the document that a reader has just decrypted, so that a save encrypts it again with the same kind and
     /// parameters (FR-SEC-008). The reader calls it while it fills the model: it changes no version and records no mutation. The
     /// password is copied; the reader still owns and disposes its own value.
@@ -171,6 +265,12 @@ public sealed class SecuritySettings : ModelNode
     internal override int PreservedChildBase(object collection)
     {
         return ReferenceEquals(collection, SensitivityLabels) ? -1 : 0;
+    }
+
+    // The operation of a call on the settings: the default limits and no sink, as the other calls of the model that hash or parse do (the settings do not carry the options of a load).
+    private static OperationScope NewScope()
+    {
+        return new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
     }
 
     private void Clear()

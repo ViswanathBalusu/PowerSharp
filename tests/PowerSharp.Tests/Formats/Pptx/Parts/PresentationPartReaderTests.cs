@@ -427,7 +427,7 @@ public sealed class PresentationPartReaderTests
     // ---- hand-offs and preservation -----------------------------------------------------------------------------------------------------------------------------
 
     [TestMethod]
-    public void Read_UnregisteredHandOffsAndSmartTags_ArePreservedAtTheirSlots()
+    public void Read_UnregisteredHandOffsAndSmartTags_ArePreservedAtTheirSlots_AndTheVerifierGoesToTheSecuritySettings()
     {
         // The slots of SR-PPTX-020: p:smartTags 6, p:embeddedFontLst 7, p:defaultTextStyle 12, p:modifyVerifier 13.
         using Outcome outcome = Read(
@@ -437,13 +437,17 @@ public sealed class PresentationPartReaderTests
             + "<p:modifyVerifier cryptProviderType=\"rsaAES\" spinCount=\"100000\"/>");
 
         PresentationSettings settings = outcome.Presentation.Settings;
-        AssertSequence(Describe(settings.Preserved), "Element p:smartTags BeforeChild(6)", "Element p:embeddedFontLst BeforeChild(7)", "Element p:defaultTextStyle BeforeChild(12)", "Element p:modifyVerifier BeforeChild(13)");
+        AssertSequence(Describe(settings.Preserved), "Element p:smartTags BeforeChild(6)", "Element p:embeddedFontLst BeforeChild(7)", "Element p:defaultTextStyle BeforeChild(12)");
+
+        // p:modifyVerifier has a handler of chapter 32 (T32.04.03): it is in the security settings, not preserved.
+        Assert.IsTrue(outcome.Presentation.Security.WriteProtection!.IsLegacyForm);
+        Assert.AreEqual(100000, outcome.Presentation.Security.WriteProtection.SpinCount);
 
         // p:smartTags keeps its relationship (FR-PPTX-131).
         PreservedPayload smartTags = settings.Preserved[0];
         Assert.AreEqual(1, smartTags.RelationshipReferences.Count);
         Assert.AreEqual("rId11", smartTags.GetRelationshipId(smartTags.RelationshipReferences[0]));
-        Assert.AreEqual(4, outcome.Presentation.PreservedContent.Items.Count);
+        Assert.AreEqual(3, outcome.Presentation.PreservedContent.Items.Count);
     }
 
     [TestMethod]

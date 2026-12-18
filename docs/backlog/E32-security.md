@@ -302,7 +302,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.04.03 — Setting and removing write protection
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T32.04.01, T32.03.06
 - Spec: FR-SEC-093, FR-SEC-094

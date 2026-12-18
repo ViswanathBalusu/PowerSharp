@@ -15,6 +15,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Security;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Diagnostics;
 using BuilderPart = PowerSharp.Testing.Builders.OpcPart;
@@ -365,10 +366,93 @@ public sealed class PresentationPartWriterTests
         StringAssert.Contains(WithoutInnerDeclarations(trip.Xml), "<p:regular r:id=\"rId13\" />");
         AssertSequence(
             Describe(trip.Again.Presentation.Settings.Preserved),
-            "Element p:smartTags BeforeChild(6)", "Element p:embeddedFontLst BeforeChild(7)", "Element p:defaultTextStyle BeforeChild(12)", "Element p:modifyVerifier BeforeChild(13)");
+            "Element p:smartTags BeforeChild(6)", "Element p:embeddedFontLst BeforeChild(7)", "Element p:defaultTextStyle BeforeChild(12)");
+        Assert.AreEqual(trip.First.Presentation.Security.WriteProtection, trip.Again.Presentation.Security.WriteProtection);
         Assert.IsTrue(trip.Plan.Relationships.Any(static r => r.Id == "rId11" && r.Type == Odr + "smartTags"));
     }
 
+    // The ISO verifier of the vector of ModifyVerifierTests: password "Pa55w0rd-Ünïcode", salt 00..0F, SHA-512, 100,000 iterations (computed by a separate Python program).
+    private const string IsoVerifier =
+        "<p:modifyVerifier algorithmName=\"SHA-512\" hashValue=\"wNAuRbIdSDNLhCbW7uE/PLaypktRKvUY/27s0XomTbKfBMIX2UVwONFNV5N8uC3QbhGLxnVLXk8OCU7pmihJkg==\" "
+        + "saltValue=\"AAECAwQFBgcICQoLDA0ODw==\" spinValue=\"100000\"/>";
+
+    [TestMethod]
+    public void RoundTrip_IsoModifyVerifier_GoesToTheSecuritySettingsAndIsWrittenBackAtItsSlot()
+    {
+        using var trip = RoundTrip.Run(IsoVerifier + "<p:defaultTextStyle><a:lvl1pPr/></p:defaultTextStyle>");
+
+        AssertSequence(ChildNames(trip.Xml), "sldMasterIdLst", "notesMasterIdLst", "sldIdLst", "sldSz", "notesSz", "defaultTextStyle", "modifyVerifier");
+        StringAssert.Contains(
+            trip.Xml,
+            "<p:modifyVerifier algorithmName=\"SHA-512\" hashValue=\"wNAuRbIdSDNLhCbW7uE/PLaypktRKvUY/27s0XomTbKfBMIX2UVwONFNV5N8uC3QbhGLxnVLXk8OCU7pmihJkg==\" "
+            + "saltValue=\"AAECAwQFBgcICQoLDA0ODw==\" spinValue=\"100000\" />");
+        Assert.AreEqual(new WriteProtection("SHA-512", 100000, false), trip.Again.Presentation.Security.WriteProtection);
+        using var right = SecretValue.FromChars("Pa55w0rd-\u00dcn\u00efcode");
+        using var wrong = SecretValue.FromChars("Pa55w0rd");
+        Assert.IsTrue(trip.Again.Presentation.Security.VerifyWriteProtectionPassword(right));
+        Assert.IsFalse(trip.Again.Presentation.Security.VerifyWriteProtectionPassword(wrong));
+        AssertSequence(Describe(trip.Again.Presentation.Settings.Preserved), "Element p:defaultTextStyle BeforeChild(12)");
+    }
+
+    [TestMethod]
+    public void SetWriteProtection_OnANewPresentation_WritesTheIsoElementLast()
+    {
+        var presentation = new Presentation();
+        using var password = SecretValue.FromChars("to modify");
+        presentation.Security.SetWriteProtection(password, new WriteProtectionSettings { SpinCount = 25 });
+
+        string xml = WriteNew(presentation, OoxmlConformance.Transitional, out _);
+
+        AssertSequence(ChildNames(xml), "sldMasterIdLst", "notesMasterIdLst", "sldIdLst", "sldSz", "notesSz", "modifyVerifier");
+        XElement verifier = XElement.Parse(xml[Declaration.Length..]).Elements().Last();
+        AssertSequence(verifier.Attributes().Select(static a => a.Name.LocalName).ToArray(), "algorithmName", "hashValue", "saltValue", "spinValue");
+        Assert.AreEqual("SHA-512", (string?)verifier.Attribute("algorithmName"));
+        Assert.AreEqual("25", (string?)verifier.Attribute("spinValue"));
+        Assert.HasCount(16, Convert.FromBase64String((string)verifier.Attribute("saltValue")!));
+        Assert.HasCount(64, Convert.FromBase64String((string)verifier.Attribute("hashValue")!));
+    }
+
+    [TestMethod]
+    public void SetWriteProtection_OnALoadedPresentation_ReplacesTheLegacyVerifier()
+    {
+        using var trip = RoundTrip.Run(
+            "<p:modifyVerifier cryptProviderType=\"rsaFull\" cryptAlgorithmClass=\"hash\" cryptAlgorithmType=\"typeAny\" cryptAlgorithmSid=\"4\" spinCount=\"50000\" "
+            + "saltData=\"gIGCg4SFhoeIiYqLjI2Ojw==\" hashData=\"dsGNTMdoqNJbxh4tYL9boeGUoZE=\"/>");
+        Assert.IsTrue(trip.Again.Presentation.Security.WriteProtection!.IsLegacyForm);
+        using var password = SecretValue.FromChars("new password");
+
+        trip.First.Presentation.Security.SetWriteProtection(password, new WriteProtectionSettings { SpinCount = 9 });
+        string xml = Write(trip.First.Presentation, trip.Plan, OoxmlConformance.Transitional, trip.First.Result.ExtensionLists);
+
+        AssertSequence(ChildNames(xml), "sldMasterIdLst", "notesMasterIdLst", "sldIdLst", "sldSz", "notesSz", "modifyVerifier");
+        Assert.IsFalse(xml.Contains("cryptProviderType", StringComparison.Ordinal), "The legacy attributes are gone.");
+        Assert.IsTrue(xml.Contains("algorithmName=\"SHA-512\"", StringComparison.Ordinal));
+        Assert.AreEqual(1, Regex.Count(xml, "<p:modifyVerifier "));
+    }
+
+    [TestMethod]
+    public void RemoveWriteProtection_OnALoadedPresentation_WritesNoVerifier()
+    {
+        using var trip = RoundTrip.Run(IsoVerifier);
+
+        trip.First.Presentation.Security.RemoveWriteProtection();
+        string xml = Write(trip.First.Presentation, trip.Plan, OoxmlConformance.Transitional, trip.First.Result.ExtensionLists);
+
+        Assert.IsFalse(xml.Contains("modifyVerifier", StringComparison.Ordinal));
+        Assert.IsNull(trip.First.Presentation.Security.WriteProtection);
+        Assert.IsEmpty(trip.First.Presentation.Settings.Preserved, "The removed element is not kept as preserved content.");
+    }
+
+    [TestMethod]
+    public void Write_PresentationWithoutProtection_WritesNoVerifierAndCreatesNoSecuritySettings()
+    {
+        var presentation = new Presentation();
+
+        string xml = WriteNew(presentation, OoxmlConformance.Transitional, out _);
+
+        Assert.IsFalse(xml.Contains("modifyVerifier", StringComparison.Ordinal));
+        Assert.IsNull(presentation.ExistingSecurity);
+    }
     [TestMethod]
     public void RoundTrip_UnknownElements_KeepTheirPlaceBetweenTheSchemaChildren()
     {
