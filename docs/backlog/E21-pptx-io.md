@@ -66,7 +66,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.01.04 — Streaming XML read context
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: M
 - Depends on: T21.01.03, S06.02, S06.03
 - Spec: FR-PPTX-023..026, FR-PPTX-031, FR-PPTX-006
@@ -86,7 +86,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.01.06 — Blob registration and lazy parts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: M
 - Depends on: T21.01.03, S01.07
 - Spec: FR-PPTX-028, FR-PPTX-029

@@ -97,7 +97,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.02.01 — Namespaces and versions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: S
 - Depends on: T23.01.01
 - Spec: FR-ODP-030, FR-ODP-031, FR-ODP-032
@@ -881,7 +881,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.14.01 — Encryption data and detection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: S
 - Depends on: T23.01.02
 - Spec: FR-ODP-340

@@ -639,7 +639,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.09.04 — Widths and font descriptors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: S
 - Depends on: T27.09.02
 - Spec: FR-PDF-187, FR-PDF-188, FR-PDF-210
@@ -649,7 +649,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.09.05 — Subset tags, full embedding and CIDSet
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: S
 - Depends on: T27.09.02
 - Spec: FR-PDF-184, FR-PDF-185, FR-PDF-209
@@ -659,7 +659,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.09.06 — Embedding permissions and restricted-font fallback
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: M
 - Depends on: T27.09.02
 - Spec: FR-PDF-195..197, FR-PDF-201
