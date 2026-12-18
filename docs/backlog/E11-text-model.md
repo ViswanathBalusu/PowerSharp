@@ -173,7 +173,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.02.05 — Read run properties
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T11.01.06, T07.07.05
 - Spec: SR-TXT-080..093, SR-TXT-096, SR-TXT-098..103
