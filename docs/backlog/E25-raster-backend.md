@@ -112,7 +112,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.01.08 — Glyph clips
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: S
 - Depends on: T25.01.07, S03.07
 - Spec: FR-RAS-073

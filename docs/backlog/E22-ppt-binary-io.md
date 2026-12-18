@@ -1341,7 +1341,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.22.03 — Text and effect losses
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: M
 - Depends on: T22.22.02
 - Spec: FR-PPT-352, FR-PPT-353, FR-PPT-354
@@ -1351,7 +1351,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.22.04 — Fill, line and geometry losses
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: S
 - Depends on: T22.22.02
 - Spec: FR-PPT-355, FR-PPT-356, FR-PPT-357
@@ -1371,7 +1371,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.22.06 — Structural losses
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: S
 - Depends on: T22.22.02
 - Spec: FR-PPT-363, FR-PPT-364, FR-PPT-365, FR-PPT-367, FR-PPT-368, FR-PPT-369

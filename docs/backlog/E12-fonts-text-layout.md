@@ -1050,7 +1050,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.15.06 — Static instancing for embedding
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-17)
 - Estimate: M
 - Depends on: T12.15.02, T12.15.04, T12.06.07
 - Spec: FR-LYT-364
