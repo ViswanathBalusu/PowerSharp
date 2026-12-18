@@ -505,7 +505,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.06.01 — History options
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T01.08.01
 - Spec: FR-AIX-040

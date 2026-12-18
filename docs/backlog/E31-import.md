@@ -190,7 +190,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.03.02 — startxref and classic cross-reference tables
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T31.03.01, T31.02.05
 - Spec: FR-IMP-040, FR-IMP-041

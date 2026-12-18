@@ -589,7 +589,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.13.01 — Pipeline, template set and storage
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T30.12.03
 - Spec: FR-WEB-200, FR-WEB-209, FR-WEB-211

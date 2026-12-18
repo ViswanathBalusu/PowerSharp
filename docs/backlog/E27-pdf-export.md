@@ -338,7 +338,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.05.03 — Soft masks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T27.05.02
 - Spec: FR-PDF-094, RR-PDF-008
@@ -348,7 +348,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.05.04 — Blend modes and page groups
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T27.05.02
 - Spec: FR-PDF-093, FR-PDF-098
