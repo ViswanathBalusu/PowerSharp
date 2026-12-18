@@ -1241,7 +1241,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.18.04 — Permissions and policy
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T27.18.01
 - Spec: FR-PDF-366..369, FR-PDF-378, SR-PDF-110

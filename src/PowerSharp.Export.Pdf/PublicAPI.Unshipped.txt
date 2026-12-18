@@ -1,3 +1,19 @@
 #nullable enable
 PowerSharp.Export.Pdf.PdfRandomFill
 virtual PowerSharp.Export.Pdf.PdfRandomFill.Invoke(System.Span<byte> destination) -> void
+PowerSharp.Export.Pdf.PdfEncryptionAlgorithm
+PowerSharp.Export.Pdf.PdfEncryptionAlgorithm.Aes128 = 2 -> PowerSharp.Export.Pdf.PdfEncryptionAlgorithm
+PowerSharp.Export.Pdf.PdfEncryptionAlgorithm.Aes256 = 3 -> PowerSharp.Export.Pdf.PdfEncryptionAlgorithm
+PowerSharp.Export.Pdf.PdfEncryptionAlgorithm.Rc4With128BitKey = 1 -> PowerSharp.Export.Pdf.PdfEncryptionAlgorithm
+PowerSharp.Export.Pdf.PdfEncryptionAlgorithm.Rc4With40BitKey = 0 -> PowerSharp.Export.Pdf.PdfEncryptionAlgorithm
+PowerSharp.Export.Pdf.PdfPermissions
+PowerSharp.Export.Pdf.PdfPermissions.All = PowerSharp.Export.Pdf.PdfPermissions.Print | PowerSharp.Export.Pdf.PdfPermissions.Modify | PowerSharp.Export.Pdf.PdfPermissions.Copy | PowerSharp.Export.Pdf.PdfPermissions.Annotate | PowerSharp.Export.Pdf.PdfPermissions.FillForms | PowerSharp.Export.Pdf.PdfPermissions.ExtractForAccessibility | PowerSharp.Export.Pdf.PdfPermissions.Assemble | PowerSharp.Export.Pdf.PdfPermissions.PrintHighQuality -> PowerSharp.Export.Pdf.PdfPermissions
+PowerSharp.Export.Pdf.PdfPermissions.Annotate = 32 -> PowerSharp.Export.Pdf.PdfPermissions
+PowerSharp.Export.Pdf.PdfPermissions.Assemble = 1024 -> PowerSharp.Export.Pdf.PdfPermissions
+PowerSharp.Export.Pdf.PdfPermissions.Copy = 16 -> PowerSharp.Export.Pdf.PdfPermissions
+PowerSharp.Export.Pdf.PdfPermissions.ExtractForAccessibility = 512 -> PowerSharp.Export.Pdf.PdfPermissions
+PowerSharp.Export.Pdf.PdfPermissions.FillForms = 256 -> PowerSharp.Export.Pdf.PdfPermissions
+PowerSharp.Export.Pdf.PdfPermissions.Modify = 8 -> PowerSharp.Export.Pdf.PdfPermissions
+PowerSharp.Export.Pdf.PdfPermissions.None = 0 -> PowerSharp.Export.Pdf.PdfPermissions
+PowerSharp.Export.Pdf.PdfPermissions.Print = 4 -> PowerSharp.Export.Pdf.PdfPermissions
+PowerSharp.Export.Pdf.PdfPermissions.PrintHighQuality = 2048 -> PowerSharp.Export.Pdf.PdfPermissions
