@@ -42,7 +42,11 @@ internal sealed record MarkdownParagraph(
 /// <summary>What the Markdown writer needs to know about one text shape of a slide, other than the title.</summary>
 /// <param name="Paragraphs">The paragraphs of the shape, in order.</param>
 /// <param name="IsSubtitle">Whether the shape is the subtitle placeholder of the slide, which becomes a heading.</param>
-internal sealed record MarkdownTextShape(IReadOnlyList<MarkdownParagraph> Paragraphs, bool IsSubtitle = false);
+internal sealed record MarkdownTextShape(IReadOnlyList<MarkdownParagraph> Paragraphs, bool IsSubtitle = false) : MarkdownShape
+{
+    /// <inheritdoc />
+    internal override MarkdownContentKind Kind => MarkdownContentKind.Text;
+}
 
 /// <summary>
 /// Writes the text shapes of a slide as Markdown blocks: paragraphs, hard breaks, subtitles and nested lists in reading order (spec 30
@@ -93,22 +97,83 @@ internal sealed class MarkdownBlockWriter
         _features = features;
     }
 
-    /// <summary>Writes the text shapes of a slide, in the order given (the reading order).</summary>
+    /// <summary>Writes the shapes of a slide, in the order given (the reading order).</summary>
     /// <param name="shapes">The shapes.</param>
-    internal void WriteShapes(IReadOnlyList<MarkdownTextShape> shapes)
+    internal void WriteShapes(IReadOnlyList<MarkdownShape> shapes)
     {
         ArgumentNullException.ThrowIfNull(shapes);
-        foreach (MarkdownTextShape shape in shapes)
+        foreach (MarkdownShape shape in shapes)
         {
             WriteShape(shape);
         }
     }
 
-    /// <summary>Writes one text shape: a subtitle as a heading, any other shape as paragraphs and lists. A list never goes on into the next shape.</summary>
+    /// <summary>Writes one shape: a picture as an image block, a subtitle as a heading, any other text shape as paragraphs and lists. A list never goes on into the next shape.</summary>
     /// <param name="shape">The shape.</param>
-    internal void WriteShape(MarkdownTextShape shape)
+    internal void WriteShape(MarkdownShape shape)
     {
         ArgumentNullException.ThrowIfNull(shape);
+        switch (shape)
+        {
+            case MarkdownTextShape text:
+                WriteTextShape(text);
+                break;
+            case MarkdownPictureShape picture:
+                WritePicture(picture.Picture);
+                break;
+            default:
+                throw new ArgumentException("The shape kind has no writer.", nameof(shape));
+        }
+    }
+
+    /// <summary>
+    /// Writes a picture as a block of its own: <c>![alt](link)</c>, or, when it has no link, its alternate text as a paragraph (FR-WEB-230,
+    /// FR-WEB-250). The alternate text has its brackets escaped and its line breaks folded to spaces; the characters of the link that
+    /// would end the destination (white space, parentheses, angle brackets, backslash and control characters) are written as <c>%XX</c>.
+    /// A picture with neither a link nor alternate text is not written.
+    /// </summary>
+    /// <param name="picture">The picture.</param>
+    internal void WritePicture(MarkdownPicture picture)
+    {
+        ArgumentNullException.ThrowIfNull(picture);
+        FlushList();
+        string alt = _writer.FormatText(picture.AltText ?? string.Empty);
+        if (string.IsNullOrEmpty(picture.Link))
+        {
+            _writer.WriteBlock(alt);
+            return;
+        }
+
+        _writer.WriteBlock("![" + alt + "](" + EncodeDestination(picture.Link) + ")");
+    }
+
+    private static string EncodeDestination(string link)
+    {
+        var builder = new StringBuilder(link.Length);
+        Span<byte> bytes = stackalloc byte[4];
+        foreach (char c in link)
+        {
+            if (c <= ' ' || c == '\u007F' || c is '(' or ')' or '<' or '>' or '\\' or '\u0085' or '\u2028' or '\u2029')
+            {
+                Span<char> one = [c];
+
+                int count = Encoding.UTF8.GetBytes(one, bytes);
+                for (int i = 0; i < count; i++)
+                {
+                    _ = builder.Append('%').Append(bytes[i].ToString("X2", CultureInfo.InvariantCulture));
+                }
+            }
+            else
+            {
+                _ = builder.Append(c);
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    private void WriteTextShape(MarkdownTextShape shape)
+    {
         if (shape.IsSubtitle)
         {
             WriteSubtitle(shape);

@@ -19,8 +19,9 @@ namespace PowerSharp.Export.Web;
 /// and the hidden-slide rule (<see cref="IncludeHiddenSlides"/>). The remaining members are part of the contract from the start so
 /// that callers need not change when the tasks that implement them land: the flavors and the feature sets (T30.19.01), line endings,
 /// repeated spaces and empty lines (T30.20.04), slide numbers, notes and comments (T30.20.03), pictures (T30.20.02) and the
-/// <see cref="MarkdownProfile.LlmFriendly"/> profile (T30.21.01). The <c>VisualImages</c> option of the sketch arrives with the
-/// <c>Visual</c> export type (T30.18.03), because the type it needs, <c>SlideImageFormat</c>, is not available yet (T29.02.02).
+/// <see cref="MarkdownProfile.LlmFriendly"/> profile (T30.21.01). The <see cref="ExportType"/> takes effect (T30.18.03). The
+/// <c>VisualImages</c> option of the sketch is still missing, because the type it needs, <c>SlideImageFormat</c>, is not available yet
+/// (T29.02.02); it is added with the slide renderer that <see cref="MarkdownExportType.Visual"/> needs.
 /// </para>
 /// </remarks>
 public sealed record MarkdownExportOptions

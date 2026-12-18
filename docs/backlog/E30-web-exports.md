@@ -819,9 +819,9 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.18.03 — Export types
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: todo
 - Estimate: S
-- Depends on: T30.18.02
+- Depends on: T30.18.02, T29.02.02
 - Spec: FR-WEB-233..235
 - Files: src/PowerSharp.Export.Web/Markdown/MarkdownExportTypes.cs
 - Done when: `TextOnly`, `Sequential` and `Visual` produce the content of FR-WEB-233 to FR-WEB-235, `Visual` rendering slides through `VisualImages`.

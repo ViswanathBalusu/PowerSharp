@@ -22,9 +22,12 @@ namespace PowerSharp.Export.Web;
 /// </para>
 /// <para>
 /// <b>What the document holds today.</b> The title of the deck and a heading for each slide (see <see cref="MarkdownExportOptions"/> for
-/// the rules and the hidden-slide option), then the paragraphs, hard breaks, subtitles and nested lists of the text shapes (T30.18.02);
-/// the picture blocks are added by the tasks that follow (T30.18.03). Slide titles and text shapes are read from the placeholders as soon
-/// as the model exposes the text of shapes: until then every slide has the fallback heading <c>## Slide &lt;n&gt;</c> and no text.
+/// the rules and the hidden-slide option), then the paragraphs, hard breaks, subtitles and nested lists of the text shapes (T30.18.02),
+/// kept as the <see cref="MarkdownExportOptions.ExportType"/> says (T30.18.03, see <see cref="MarkdownExportTypes"/>): <c>TextOnly</c>
+/// drops picture shapes, <c>Sequential</c> keeps them in reading order and <c>Visual</c> writes the picture of the whole slide after the
+/// heading. Slide titles, shapes and slide pictures are read as soon as the model exposes the text of shapes and the slide renderer is
+/// available: until then every slide has the fallback heading <c>## Slide &lt;n&gt;</c> and no content. The notes, comments, tables and
+/// the saving of pictures follow with T30.20.
 /// </para>
 /// </remarks>
 public static class MarkdownExport
@@ -62,13 +65,13 @@ public static class MarkdownExport
     }
 
     /// <summary>The save with a source of slide titles; the seam of the tests and of the later tasks.</summary>
-    internal static MarkdownExportResult Save(Presentation presentation, IExportOutput output, MarkdownExportOptions? options, Func<Slide, string?>? titleOf, CancellationToken ct, Func<Slide, IReadOnlyList<MarkdownTextShape>?>? bodyOf = null)
+    internal static MarkdownExportResult Save(Presentation presentation, IExportOutput output, MarkdownExportOptions? options, Func<Slide, string?>? titleOf, CancellationToken ct, Func<Slide, IReadOnlyList<MarkdownShape>?>? bodyOf = null, Func<Slide, MarkdownPicture?>? imageOf = null)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(output);
         ct.ThrowIfCancellationRequested();
 
-        string text = Render(presentation, options, titleOf, ct, out MarkdownDeck deck, bodyOf);
+        string text = Render(presentation, options, titleOf, ct, out MarkdownDeck deck, bodyOf, imageOf);
         MarkdownExportOptions effective = options ?? new MarkdownExportOptions();
 
         // The text is complete before the file is created, so a cancelled or failed export leaves no half file.
@@ -84,13 +87,13 @@ public static class MarkdownExport
     }
 
     /// <summary>The text of the document.</summary>
-    internal static string Render(Presentation presentation, MarkdownExportOptions? options, Func<Slide, string?>? titleOf, CancellationToken ct, out MarkdownDeck deck, Func<Slide, IReadOnlyList<MarkdownTextShape>?>? bodyOf = null)
+    internal static string Render(Presentation presentation, MarkdownExportOptions? options, Func<Slide, string?>? titleOf, CancellationToken ct, out MarkdownDeck deck, Func<Slide, IReadOnlyList<MarkdownShape>?>? bodyOf = null, Func<Slide, MarkdownPicture?>? imageOf = null)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         MarkdownExportOptions effective = options ?? new MarkdownExportOptions();
         effective.Validate();
 
-        deck = MarkdownDeckReader.Read(presentation, effective, titleOf, ct, bodyOf);
+        deck = MarkdownDeckReader.Read(presentation, effective, titleOf, ct, bodyOf, imageOf);
         var writer = new MarkdownWriter(FeaturesFor(effective.Flavor));
         writer.WriteDeck(deck, effective.Runtime.Progress, ct);
         return writer.ToText();

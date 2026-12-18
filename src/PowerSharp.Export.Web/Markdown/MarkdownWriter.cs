@@ -149,6 +149,11 @@ internal sealed class MarkdownWriter
             ct.ThrowIfCancellationRequested();
             MarkdownSlide slide = deck.Slides[i];
             WriteSlideHeading(slide.Number, slide.Title, slide.Hidden);
+            if (slide.Image is not null)
+            {
+                blocks.WritePicture(slide.Image);
+            }
+
             if (slide.Body is { Count: > 0 } body)
             {
                 blocks.WriteShapes(body);
