@@ -7262,3 +7262,69 @@ PowerSharp.AgentInterface.History.PresentationHistory.ChangeSets.get -> System.C
 PowerSharp.AgentInterface.History.PresentationHistory.EvictedCount.get -> long
 PowerSharp.AgentInterface.History.PresentationHistory.IsScopeOpen.get -> bool
 PowerSharp.AgentInterface.History.PresentationHistory.UsedBytes.get -> long
+PowerSharp.Shapes.DeclaredGroupTransform
+PowerSharp.Shapes.DeclaredGroupTransform.<Clone>$() -> PowerSharp.Shapes.DeclaredGroupTransform!
+PowerSharp.Shapes.DeclaredGroupTransform.ChildExtent.get -> PowerSharp.Primitives.Geometry.Size2D?
+PowerSharp.Shapes.DeclaredGroupTransform.ChildExtent.init -> void
+PowerSharp.Shapes.DeclaredGroupTransform.ChildOffset.get -> PowerSharp.Primitives.Geometry.Point2D?
+PowerSharp.Shapes.DeclaredGroupTransform.ChildOffset.init -> void
+PowerSharp.Shapes.DeclaredGroupTransform.DeclaredGroupTransform(PowerSharp.Primitives.Geometry.Point2D? offset, PowerSharp.Primitives.Geometry.Size2D? extent, PowerSharp.Primitives.Geometry.Point2D? childOffset, PowerSharp.Primitives.Geometry.Size2D? childExtent, PowerSharp.Primitives.Angle? rotation, bool? flipHorizontal, bool? flipVertical) -> void
+PowerSharp.Shapes.DeclaredGroupTransform.Equals(PowerSharp.Shapes.DeclaredGroupTransform? other) -> bool
+PowerSharp.Shapes.DeclaredGroupTransform.Extent.get -> PowerSharp.Primitives.Geometry.Size2D?
+PowerSharp.Shapes.DeclaredGroupTransform.Extent.init -> void
+PowerSharp.Shapes.DeclaredGroupTransform.FlipHorizontal.get -> bool?
+PowerSharp.Shapes.DeclaredGroupTransform.FlipHorizontal.init -> void
+PowerSharp.Shapes.DeclaredGroupTransform.FlipVertical.get -> bool?
+PowerSharp.Shapes.DeclaredGroupTransform.FlipVertical.init -> void
+PowerSharp.Shapes.DeclaredGroupTransform.IsEmpty.get -> bool
+PowerSharp.Shapes.DeclaredGroupTransform.Offset.get -> PowerSharp.Primitives.Geometry.Point2D?
+PowerSharp.Shapes.DeclaredGroupTransform.Offset.init -> void
+PowerSharp.Shapes.DeclaredGroupTransform.Rotation.get -> PowerSharp.Primitives.Angle?
+PowerSharp.Shapes.DeclaredGroupTransform.Rotation.init -> void
+PowerSharp.Shapes.DeclaredTransform
+PowerSharp.Shapes.DeclaredTransform.<Clone>$() -> PowerSharp.Shapes.DeclaredTransform!
+PowerSharp.Shapes.DeclaredTransform.DeclaredTransform(PowerSharp.Primitives.Geometry.Point2D? offset, PowerSharp.Primitives.Geometry.Size2D? extent, PowerSharp.Primitives.Angle? rotation, bool? flipHorizontal, bool? flipVertical) -> void
+PowerSharp.Shapes.DeclaredTransform.Equals(PowerSharp.Shapes.DeclaredTransform? other) -> bool
+PowerSharp.Shapes.DeclaredTransform.Extent.get -> PowerSharp.Primitives.Geometry.Size2D?
+PowerSharp.Shapes.DeclaredTransform.Extent.init -> void
+PowerSharp.Shapes.DeclaredTransform.FlipHorizontal.get -> bool?
+PowerSharp.Shapes.DeclaredTransform.FlipHorizontal.init -> void
+PowerSharp.Shapes.DeclaredTransform.FlipVertical.get -> bool?
+PowerSharp.Shapes.DeclaredTransform.FlipVertical.init -> void
+PowerSharp.Shapes.DeclaredTransform.IsEmpty.get -> bool
+PowerSharp.Shapes.DeclaredTransform.Offset.get -> PowerSharp.Primitives.Geometry.Point2D?
+PowerSharp.Shapes.DeclaredTransform.Offset.init -> void
+PowerSharp.Shapes.DeclaredTransform.Rotation.get -> PowerSharp.Primitives.Angle?
+PowerSharp.Shapes.DeclaredTransform.Rotation.init -> void
+PowerSharp.Shapes.ShapeFrame
+PowerSharp.Shapes.ShapeFrame.Bounds.get -> PowerSharp.Primitives.Geometry.Rect2D
+PowerSharp.Shapes.ShapeFrame.Center.get -> PowerSharp.Primitives.Geometry.Point2D
+PowerSharp.Shapes.ShapeFrame.Deconstruct(out PowerSharp.Primitives.Length x, out PowerSharp.Primitives.Length y, out PowerSharp.Primitives.Length width, out PowerSharp.Primitives.Length height, out PowerSharp.Primitives.Angle rotation, out bool flipHorizontal, out bool flipVertical) -> void
+PowerSharp.Shapes.ShapeFrame.Equals(PowerSharp.Shapes.ShapeFrame other) -> bool
+PowerSharp.Shapes.ShapeFrame.Extent.get -> PowerSharp.Primitives.Geometry.Size2D
+PowerSharp.Shapes.ShapeFrame.FlipHorizontal.get -> bool
+PowerSharp.Shapes.ShapeFrame.FlipVertical.get -> bool
+PowerSharp.Shapes.ShapeFrame.Height.get -> PowerSharp.Primitives.Length
+PowerSharp.Shapes.ShapeFrame.Offset.get -> PowerSharp.Primitives.Geometry.Point2D
+PowerSharp.Shapes.ShapeFrame.RotatedBounds.get -> PowerSharp.Primitives.Geometry.Rect2D
+PowerSharp.Shapes.ShapeFrame.Rotation.get -> PowerSharp.Primitives.Angle
+PowerSharp.Shapes.ShapeFrame.ShapeFrame() -> void
+PowerSharp.Shapes.ShapeFrame.ShapeFrame(PowerSharp.Primitives.Length x, PowerSharp.Primitives.Length y, PowerSharp.Primitives.Length width, PowerSharp.Primitives.Length height, PowerSharp.Primitives.Angle rotation, bool flipHorizontal, bool flipVertical) -> void
+PowerSharp.Shapes.ShapeFrame.Width.get -> PowerSharp.Primitives.Length
+PowerSharp.Shapes.ShapeFrame.X.get -> PowerSharp.Primitives.Length
+PowerSharp.Shapes.ShapeFrame.Y.get -> PowerSharp.Primitives.Length
+override PowerSharp.Shapes.DeclaredGroupTransform.Equals(object? obj) -> bool
+override PowerSharp.Shapes.DeclaredGroupTransform.GetHashCode() -> int
+override PowerSharp.Shapes.DeclaredGroupTransform.ToString() -> string!
+override PowerSharp.Shapes.DeclaredTransform.Equals(object? obj) -> bool
+override PowerSharp.Shapes.DeclaredTransform.GetHashCode() -> int
+override PowerSharp.Shapes.DeclaredTransform.ToString() -> string!
+override PowerSharp.Shapes.ShapeFrame.GetHashCode() -> int
+static PowerSharp.Shapes.DeclaredGroupTransform.operator !=(PowerSharp.Shapes.DeclaredGroupTransform? left, PowerSharp.Shapes.DeclaredGroupTransform? right) -> bool
+static PowerSharp.Shapes.DeclaredGroupTransform.operator ==(PowerSharp.Shapes.DeclaredGroupTransform? left, PowerSharp.Shapes.DeclaredGroupTransform? right) -> bool
+static PowerSharp.Shapes.DeclaredTransform.operator !=(PowerSharp.Shapes.DeclaredTransform? left, PowerSharp.Shapes.DeclaredTransform? right) -> bool
+static PowerSharp.Shapes.DeclaredTransform.operator ==(PowerSharp.Shapes.DeclaredTransform? left, PowerSharp.Shapes.DeclaredTransform? right) -> bool
+static PowerSharp.Shapes.ShapeFrame.operator !=(PowerSharp.Shapes.ShapeFrame left, PowerSharp.Shapes.ShapeFrame right) -> bool
+static PowerSharp.Shapes.ShapeFrame.operator ==(PowerSharp.Shapes.ShapeFrame left, PowerSharp.Shapes.ShapeFrame right) -> bool
+~override PowerSharp.Shapes.ShapeFrame.Equals(object obj) -> bool
+~override PowerSharp.Shapes.ShapeFrame.ToString() -> string

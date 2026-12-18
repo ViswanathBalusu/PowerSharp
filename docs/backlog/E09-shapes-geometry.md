@@ -129,7 +129,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.02.01 — Transform value types
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T09.01.01, S04.01
 - Spec: IR-SHP-003, IR-SHP-006, FR-SHP-050, FR-SHP-052, IR-SHP-011
