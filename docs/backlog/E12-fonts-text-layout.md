@@ -480,7 +480,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.08.04 — Indic features and script versions
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: M
 - Depends on: T12.08.03
 - Spec: FR-LYT-173
