@@ -282,7 +282,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.04.01 — modifyVerifier reading and ISO verification
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T32.03.05
 - Spec: FR-SEC-090, FR-SEC-091, SR-SEC-007

@@ -8080,3 +8080,19 @@ PowerSharp.Security.SensitivityLabelCollection.Contains(System.Guid id) -> bool
 PowerSharp.Security.SensitivityLabelCollection.Remove(System.Guid id, PowerSharp.Security.LabelRemoval mode = PowerSharp.Security.LabelRemoval.MarkRemoved) -> bool
 PowerSharp.Security.SensitivityLabelCollection.Set(System.Guid id, System.Guid siteId, PowerSharp.Security.LabelAssignmentMethod method, PowerSharp.Security.ContentMarkings markings = PowerSharp.Security.ContentMarkings.None) -> PowerSharp.Security.SensitivityLabel!
 PowerSharp.Security.SensitivityLabelCollection.TryGet(System.Guid id, System.Guid siteId, out PowerSharp.Security.SensitivityLabel? label) -> bool
+PowerSharp.Security.WriteProtection
+PowerSharp.Security.WriteProtection.<Clone>$() -> PowerSharp.Security.WriteProtection!
+PowerSharp.Security.WriteProtection.AlgorithmName.get -> string!
+PowerSharp.Security.WriteProtection.AlgorithmName.init -> void
+PowerSharp.Security.WriteProtection.Deconstruct(out string! AlgorithmName, out int SpinCount, out bool IsLegacyForm) -> void
+PowerSharp.Security.WriteProtection.Equals(PowerSharp.Security.WriteProtection? other) -> bool
+PowerSharp.Security.WriteProtection.IsLegacyForm.get -> bool
+PowerSharp.Security.WriteProtection.IsLegacyForm.init -> void
+PowerSharp.Security.WriteProtection.SpinCount.get -> int
+PowerSharp.Security.WriteProtection.SpinCount.init -> void
+PowerSharp.Security.WriteProtection.WriteProtection(string! AlgorithmName, int SpinCount, bool IsLegacyForm) -> void
+override PowerSharp.Security.WriteProtection.Equals(object? obj) -> bool
+override PowerSharp.Security.WriteProtection.GetHashCode() -> int
+override PowerSharp.Security.WriteProtection.ToString() -> string!
+static PowerSharp.Security.WriteProtection.operator !=(PowerSharp.Security.WriteProtection? left, PowerSharp.Security.WriteProtection? right) -> bool
+static PowerSharp.Security.WriteProtection.operator ==(PowerSharp.Security.WriteProtection? left, PowerSharp.Security.WriteProtection? right) -> bool
