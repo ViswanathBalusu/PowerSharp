@@ -44,7 +44,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.01.02 — Relationships and content types
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T28.01.01
 - Spec: FR-XPS-011, FR-XPS-013, FR-XPS-016, SR-XPS-001, SR-XPS-002
@@ -102,7 +102,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 - Depends on: T28.01.01
 - Spec: IR-XPS-002, IR-XPS-003
 - Files: src/PowerSharp.Export.Xps/XpsExportOptions.cs, src/PowerSharp.Export.Xps/XpsFontOptions.cs, src/PowerSharp.Export.Xps/XpsImageOptions.cs, src/PowerSharp.Export.Xps/XpsThumbnailOptions.cs, src/PowerSharp.Export.Xps/XpsExportResult.cs
-- Done when: The records of spec §3.3 exist with defaults and `Validate()` ranges.
+- Done when: The records of spec §3.3 exist with defaults and `Validate()` ranges. `XpsVariant` already exists (`src/PowerSharp.Export.Xps/XpsVariant.cs`, added by T28.01.02); reuse it.
 - Tests: tests/PowerSharp.Export.Xps.Tests/XpsExportOptionsTests.cs (ranges, defaults).
 
 #### T28.02.02 — Entry points and exporter registration

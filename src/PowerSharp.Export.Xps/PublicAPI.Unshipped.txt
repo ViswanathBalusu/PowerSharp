@@ -1,1 +1,4 @@
 #nullable enable
+PowerSharp.Export.Xps.XpsVariant
+PowerSharp.Export.Xps.XpsVariant.MsXps = 0 -> PowerSharp.Export.Xps.XpsVariant
+PowerSharp.Export.Xps.XpsVariant.OpenXps = 1 -> PowerSharp.Export.Xps.XpsVariant
