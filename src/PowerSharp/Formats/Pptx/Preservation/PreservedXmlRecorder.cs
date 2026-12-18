@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Xml;
+using PowerSharp.Diagnostics;
 using PowerSharp.Packaging.Mce;
 using PowerSharp.Primitives.Operations;
 
@@ -58,13 +60,47 @@ namespace PowerSharp.Formats.Pptx.Preservation;
 /// at <see cref="PreservedAnchor.ExtensionList"/> with its URI (FR-PPTX-102).
 /// </para>
 /// <para>
-/// Content in a namespace that is neither understood nor ignorable is recorded like any other unknown content. The recorder is for one reader on
-/// one thread.
+/// <b><c>mc:MustUnderstand</c> of known elements.</b> <see cref="RecordUnknownAttributes"/> also keeps the element's own <c>mc:MustUnderstand</c>,
+/// which the processed view hides, as an attribute payload in the MCE namespace with the prefix <c>mc</c>, so that the writer puts it back on the
+/// element that carried it (SR-PPTX-042, spec 21 open question 11). An unknown element keeps its own in its raw XML.
 /// </para>
+/// <para>
+/// <b>Content that is neither understood nor ignorable (FR-PPTX-107).</b> It is recorded like any other unknown content, and reported with PS2110:
+/// an attribute of a known element in a namespace that the part's <see cref="MceOptions.Understood"/> set does not hold (the processed view hides the
+/// ignorable ones), and an unknown element whose raw XML has an element or attribute in such a namespace that no <c>mc:Ignorable</c> in scope names.
+/// The raw XML is looked at as the markup-compatibility reader would process it: ignorable content and the content of <c>mc:AlternateContent</c>
+/// blocks and extension lists do not count, and neither does an extension kept by <see cref="RecordExtension"/>. With a load report, every
+/// occurrence counts in its <see cref="RepairLog"/>, which raises PS2110 once for the part and, under <see cref="RepairPolicy.Strict"/>, makes the
+/// load fail with <see cref="Primitives.Diagnostics.CorruptDocumentException"/> (spec 21 section 6.10); without one, the recorder reports PS2110 once
+/// through the reader. The markup-compatibility reader reports PS0653 for the same content in the processed view.
+/// </para>
+/// <para>The recorder is for one reader on one thread.</para>
 /// </remarks>
 internal sealed class PreservedXmlRecorder : IMcePreservationSink
 {
     private const string XmlnsUri = "http://www.w3.org/2000/xmlns/";
+    private const string MceUri = "http://schemas.openxmlformats.org/markup-compatibility/2006";
+    private const string MceConventionalPrefix = "mc";
+    private const string MustUnderstandName = "MustUnderstand";
+    private const string IgnorableName = "Ignorable";
+    private const string ProcessContentName = "ProcessContent";
+    private const string AlternateContentName = "AlternateContent";
+    private const string ExtensionListName = "extLst";
+    private const string Wildcard = "*";
+
+    private static readonly char[] s_whiteSpace = [' ', '\t', '\r', '\n'];
+
+    // The raw XML of a payload is well-formed and has no document type declaration; it is read again only to look at its names.
+    private static readonly XmlReaderSettings s_rawSettings = new()
+    {
+        ConformanceLevel = ConformanceLevel.Fragment,
+        DtdProcessing = DtdProcessing.Prohibit,
+        XmlResolver = null,
+        CheckCharacters = false,
+        IgnoreComments = true,
+        IgnoreProcessingInstructions = true,
+        IgnoreWhitespace = true,
+    };
 
     private readonly PptxPartReader _reader;
     private readonly McePreservationAdapter _adapter;
@@ -75,6 +111,7 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
     private readonly List<PendingAttribute> _pending = [];
     private long _pendingStamp = -1;
     private bool _completed;
+    private bool _nonIgnorableReported;
 
     /// <summary>Initializes a recorder for one part and attaches it to the part's markup-compatibility reader as the preservation sink.</summary>
     /// <param name="reader">The reader of the part, before its first node or on the start tag of its root.</param>
@@ -209,10 +246,11 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
 
     /// <summary>
     /// Keeps every attribute of the element the reader is on that <paramref name="isKnown"/> does not claim, at <see cref="PreservedAnchor.Attributes"/>
-    /// of the current target, in document order (FR-PPTX-101). Namespace declarations are skipped.
+    /// of the current target, in document order (FR-PPTX-101), followed by the element's own <c>mc:MustUnderstand</c> (SR-PPTX-042). Namespace
+    /// declarations are skipped.
     /// </summary>
     /// <param name="isKnown">Tells, from the namespace URI (empty for none) and the local name, whether the mapper reads the attribute.</param>
-    /// <returns>The number of attributes kept.</returns>
+    /// <returns>The number of attributes kept, <c>mc:MustUnderstand</c> included.</returns>
     /// <remarks>The reader ends on the element.</remarks>
     /// <exception cref="ArgumentNullException"><paramref name="isKnown"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The reader is not on an element or one of its attributes.</exception>
@@ -223,27 +261,39 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
         CheckOnElement(_reader);
         FlushPending();
         int count = 0;
-        if (!_reader.MoveToFirstAttribute())
+        MceScope scope = _reader.Mce.GetPreservationScope();
+        if (_reader.MoveToFirstAttribute())
         {
-            return 0;
+            do
+            {
+                string namespaceUri = _reader.NamespaceURI;
+                if (string.Equals(namespaceUri, XmlnsUri, StringComparison.Ordinal) || isKnown(namespaceUri, _reader.LocalName))
+                {
+                    continue;
+                }
+
+                _ = AddAttribute(scope);
+                count++;
+            }
+            while (_reader.MoveToNextAttribute());
+
+            _ = _reader.MoveToElement();
         }
 
-        MceScope? scope = null;
-        do
+        // The element's own mc:MustUnderstand, which the processed view hides, goes back on the element (SR-PPTX-042).
+        if (scope.MustUnderstand.Count > 0)
         {
-            string namespaceUri = _reader.NamespaceURI;
-            if (string.Equals(namespaceUri, XmlnsUri, StringComparison.Ordinal) || isKnown(namespaceUri, _reader.LocalName))
+            var tokens = new List<string>(scope.MustUnderstand.Count);
+            foreach (KeyValuePair<string, string> token in scope.MustUnderstand)
             {
-                continue;
+                tokens.Add(token.Key);
             }
 
-            scope ??= _reader.Mce.GetPreservationScope();
-            _ = AddAttribute(scope);
+            _ = _adapter.AddAttribute(MceUri, MustUnderstandName, MceConventionalPrefix, string.Join(' ', tokens), scope);
+            _report?.AddPreserved(PreservedContentKind.Attribute);
             count++;
         }
-        while (_reader.MoveToNextAttribute());
 
-        _ = _reader.MoveToElement();
         return count;
     }
 
@@ -344,15 +394,216 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
         string rawXml = _reader.ReadRawElement(out MceScope scope);
         PreservedPayload payload = _adapter.AddElement(kind, anchor, rawXml, scope, extensionUri);
         _report?.AddPreserved(kind == PreservedKind.Extension ? PreservedContentKind.Extension : PreservedContentKind.Element);
+
+        // The content of an extension is extensible by its extension list, which consumers skip when they do not know its URI.
+        if (kind == PreservedKind.Element && HasNonIgnorableUnknown(payload, scope))
+        {
+            ReportNonIgnorable();
+        }
+
         return payload;
     }
 
-    // Adds the attribute the reader is on.
+    // Adds the attribute the reader is on. One in the processed view whose namespace is not understood is not ignorable either: the reader hides those.
     private PreservedPayload AddAttribute(MceScope scope)
     {
-        PreservedPayload payload = _adapter.AddAttribute(_reader.NamespaceURI, _reader.LocalName, _reader.Prefix, _reader.Value, scope);
+        string namespaceUri = _reader.NamespaceURI;
+        PreservedPayload payload = _adapter.AddAttribute(namespaceUri, _reader.LocalName, _reader.Prefix, _reader.Value, scope);
         _report?.AddPreserved(PreservedContentKind.Attribute);
+        if (!IsUnderstood(namespaceUri))
+        {
+            ReportNonIgnorable();
+        }
+
         return payload;
+    }
+
+    // Reports PS2110 for preserved content in a namespace that is neither understood nor ignorable (FR-PPTX-107): through the repair log of the load,
+    // which counts every occurrence, raises the diagnostic once for the part and makes a load under RepairPolicy.Strict fail with
+    // CorruptDocumentException; without a load report, once for the part through the reader.
+    private void ReportNonIgnorable()
+    {
+        if (_report is not null)
+        {
+            _ = _report.Repairs.Report(DiagnosticDescriptors.NonIgnorableUnknownContent, _reader.PartName ?? string.Empty);
+            return;
+        }
+
+        if (!_nonIgnorableReported)
+        {
+            _nonIgnorableReported = true;
+            _reader.Report(DiagnosticDescriptors.NonIgnorableUnknownContent, deduplicationKey: DiagnosticDescriptors.NonIgnorableUnknownContent.Code.Value);
+        }
+    }
+
+    // A namespace whose content PowerSharp understands: none (an attribute without a prefix), the XML, namespace-declaration and MCE namespaces, and
+    // the understood set of the part's markup-compatibility reader.
+    private bool IsUnderstood(string namespaceUri)
+    {
+        return namespaceUri.Length == 0
+            || string.Equals(namespaceUri, XmlnsUri, StringComparison.Ordinal)
+            || _reader.Mce.Options.Understood.IsUnderstood(namespaceUri);
+    }
+
+    // Whether the raw XML of an element, read where scope applies, has an element or attribute in a namespace that is neither understood nor
+    // ignorable (FR-PPTX-107). The raw XML is unprocessed, so this applies markup compatibility as the reader does: mc:Ignorable and
+    // mc:ProcessContent in it extend those in scope; content of an ignorable, not understood element is skipped unless mc:ProcessContent names
+    // the element; an mc:AlternateContent block is skipped, because its branches are selected by what is understood (section 6.3); and so is an
+    // extension list, whose extensions consumers skip by their URI. The prefixes of markup-compatibility values that the text does not declare
+    // resolve with the declarations the payload needs from outside.
+    private bool HasNonIgnorableUnknown(PreservedPayload payload, MceScope scope)
+    {
+        var ignorable = new HashSet<string>(StringComparer.Ordinal);
+        foreach (KeyValuePair<string, string> token in scope.Ignorable)
+        {
+            _ = ignorable.Add(token.Value);
+        }
+
+        var processContent = new HashSet<(string NamespaceUri, string LocalName)>();
+        foreach (KeyValuePair<string, string> token in scope.ProcessContent)
+        {
+            _ = processContent.Add((token.Value, LocalPart(token.Key)));
+        }
+
+        // What each open element added to the two sets, removed again at its end.
+        var added = new List<Added?>();
+        using var reader = XmlReader.Create(new StringReader(payload.Text!), s_rawSettings, CreateParserContext(payload));
+        _ = reader.Read();
+        while (!reader.EOF)
+        {
+            if (reader.NodeType == XmlNodeType.EndElement)
+            {
+                Remove(added, ignorable, processContent);
+            }
+            else if (reader.NodeType == XmlNodeType.Element)
+            {
+                bool empty = reader.IsEmptyElement;
+                Added? own = AddScope(reader, ignorable, processContent);
+                string namespaceUri = reader.NamespaceURI;
+                bool understood = IsUnderstood(namespaceUri);
+                bool skip = (string.Equals(namespaceUri, MceUri, StringComparison.Ordinal) && string.Equals(reader.LocalName, AlternateContentName, StringComparison.Ordinal))
+                    || (understood && string.Equals(reader.LocalName, ExtensionListName, StringComparison.Ordinal))
+                    || (!understood && ignorable.Contains(namespaceUri)
+                        && !processContent.Contains((namespaceUri, reader.LocalName)) && !processContent.Contains((namespaceUri, Wildcard)));
+                if (skip)
+                {
+                    added.Add(own);
+                    Remove(added, ignorable, processContent);
+                    reader.Skip();
+                    continue;
+                }
+
+                if (!understood && !ignorable.Contains(namespaceUri))
+                {
+                    return true;
+                }
+
+                if (reader.MoveToFirstAttribute())
+                {
+                    do
+                    {
+                        string attributeNamespace = reader.NamespaceURI;
+                        if (!IsUnderstood(attributeNamespace) && !ignorable.Contains(attributeNamespace))
+                        {
+                            return true;
+                        }
+                    }
+                    while (reader.MoveToNextAttribute());
+                    _ = reader.MoveToElement();
+                }
+
+                added.Add(own);
+                if (empty)
+                {
+                    Remove(added, ignorable, processContent);
+                }
+            }
+
+            _ = reader.Read();
+        }
+
+        return false;
+    }
+
+    // A parser context in which the declarations of the payload's Namespaces are in scope (those of the reserved prefixes are never listed there).
+    private static XmlParserContext CreateParserContext(PreservedPayload payload)
+    {
+        var names = new NameTable();
+        var manager = new XmlNamespaceManager(names);
+        foreach (PreservedNamespace declaration in payload.Namespaces)
+        {
+            if (declaration.Prefix is not ("xml" or "xmlns") && declaration.NamespaceUri.Length != 0)
+            {
+                manager.AddNamespace(declaration.Prefix, declaration.NamespaceUri);
+            }
+        }
+
+        return new XmlParserContext(names, manager, null, XmlSpace.None);
+    }
+
+    // Adds the namespaces of the mc:Ignorable and the names of the mc:ProcessContent of the element the reader is on to the sets, resolved with the
+    // declarations in scope; returns what was new, or null.
+    private static Added? AddScope(XmlReader reader, HashSet<string> ignorable, HashSet<(string NamespaceUri, string LocalName)> processContent)
+    {
+        List<string>? newIgnorable = null;
+        List<(string, string)>? newProcessContent = null;
+        if (reader.GetAttribute(IgnorableName, MceUri) is { } ignorableValue)
+        {
+            foreach (string prefix in ignorableValue.Split(s_whiteSpace, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (reader.LookupNamespace(prefix) is { Length: > 0 } namespaceUri && ignorable.Add(namespaceUri))
+                {
+                    (newIgnorable ??= []).Add(namespaceUri);
+                }
+            }
+        }
+
+        if (reader.GetAttribute(ProcessContentName, MceUri) is { } processValue)
+        {
+            foreach (string name in processValue.Split(s_whiteSpace, StringSplitOptions.RemoveEmptyEntries))
+            {
+                int colon = name.IndexOf(':', StringComparison.Ordinal);
+                string? namespaceUri = reader.LookupNamespace(colon < 0 ? string.Empty : name[..colon]);
+                if (namespaceUri is { Length: > 0 } && processContent.Add((namespaceUri, LocalPart(name))))
+                {
+                    (newProcessContent ??= []).Add((namespaceUri, LocalPart(name)));
+                }
+            }
+        }
+
+        return newIgnorable is null && newProcessContent is null ? null : new Added(newIgnorable, newProcessContent);
+    }
+
+    // Takes away what the innermost open element added.
+    private static void Remove(List<Added?> added, HashSet<string> ignorable, HashSet<(string NamespaceUri, string LocalName)> processContent)
+    {
+        if (added.Count == 0)
+        {
+            return;
+        }
+
+        Added? own = added[^1];
+        added.RemoveAt(added.Count - 1);
+        if (own is null)
+        {
+            return;
+        }
+
+        foreach (string namespaceUri in own.Ignorable ?? [])
+        {
+            _ = ignorable.Remove(namespaceUri);
+        }
+
+        foreach ((string, string) name in own.ProcessContent ?? [])
+        {
+            _ = processContent.Remove(name);
+        }
+    }
+
+    private static string LocalPart(string qualifiedName)
+    {
+        int colon = qualifiedName.IndexOf(':', StringComparison.Ordinal);
+        return colon < 0 ? qualifiedName : qualifiedName[(colon + 1)..];
     }
 
     // Gives the held attributes to the current target, in the order they arrived.
@@ -414,6 +665,9 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
             _recorder?.Exit(_depth);
         }
     }
+
+    // What one element of raw XML added to the ignorable namespaces and the mc:ProcessContent names in scope.
+    private sealed record Added(List<string>? Ignorable, List<(string NamespaceUri, string LocalName)>? ProcessContent);
 
     // An attribute in an ignored namespace that waits for the node of its element, with the markup-compatibility scope of the element.
     private readonly record struct PendingAttribute(string NamespaceUri, string LocalName, string Prefix, string Value, MceScope Scope);

@@ -282,7 +282,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.03.06 — Non-ignorable unknown content
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: XS
 - Depends on: T21.03.01
 - Spec: FR-PPTX-107
