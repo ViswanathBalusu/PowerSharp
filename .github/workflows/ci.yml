@@ -550,6 +550,10 @@ jobs:
       # tools/PowerSharp.SchemaGen.Tests (SchemaDriftTests) makes the same comparison in the `test` job.
       - name: Agent schemas are up to date
         run: dotnet run --project tools/PowerSharp.SchemaGen -c Release -- generate --check
+      # T38.10.03, FR-AIX-202: every schema must carry the version increase its changes against schemas/baseline/agent (the
+      # previous release) need: minor for additions, major for removals and type changes. Exit code 4 lists the changes.
+      - name: Agent schema versions follow the compatibility policy
+        run: dotnet run --project tools/PowerSharp.SchemaGen -c Release -- compat
 
   # Build.cs audit: locked restore, then powersharp-eng audit-deps (allow-list, framework references, licenses).
   dependency-audit:
