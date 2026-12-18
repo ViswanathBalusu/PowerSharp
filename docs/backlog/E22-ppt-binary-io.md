@@ -1083,7 +1083,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.18.04 — Property-set writer
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T22.03.05
 - Spec: FR-PPT-336, SR-PPT-009, SR-PPT-010
