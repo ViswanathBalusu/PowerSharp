@@ -147,7 +147,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.02.03 — Persist-object and picture decryption
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T32.02.02
 - Spec: FR-SEC-074, FR-SEC-075

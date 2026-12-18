@@ -460,7 +460,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.08.02 — Mongolian variation selectors and Hebrew composition
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T12.08.01
 - Spec: FR-LYT-171, FR-LYT-172
@@ -480,7 +480,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.08.04 — Indic features and script versions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.08.03
 - Spec: FR-LYT-173
@@ -490,7 +490,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.08.05 — Khmer and Myanmar shapers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T12.08.03
 - Spec: FR-LYT-174
@@ -500,7 +500,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.08.06 — Universal Shaping Engine
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T12.08.03
 - Spec: FR-LYT-175

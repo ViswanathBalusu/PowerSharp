@@ -82,7 +82,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.01.05 — Non-antialiased coverage
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T25.01.04
 - Spec: FR-RAS-043, RR-RAS-011, RR-RAS-001
@@ -92,7 +92,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.01.06 — Span compositor and SIMD kernels
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T25.01.04, T25.08.04
 - Spec: FR-RAS-046, FR-RAS-006, RR-RAS-003, RR-RAS-012
