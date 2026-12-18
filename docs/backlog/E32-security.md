@@ -384,7 +384,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.05.05 — Chain evaluation and results
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T32.05.03
 - Spec: FR-SEC-115, FR-SEC-119, FR-SEC-121

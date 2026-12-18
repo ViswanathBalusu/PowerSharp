@@ -6674,3 +6674,68 @@ override PowerSharp.AgentInterface.Operations.SharedSchemaDefinition.ToString() 
 static PowerSharp.AgentInterface.Operations.SchemaConstraints.Core.get -> PowerSharp.AgentInterface.Operations.SchemaConstraints!
 static PowerSharp.AgentInterface.Operations.SchemaConstraints.Create(System.Collections.Generic.IEnumerable<PowerSharp.AgentInterface.Operations.SharedSchemaDefinition!>? definitions, System.Collections.Generic.IEnumerable<PowerSharp.AgentInterface.Operations.SchemaConstraint!>? constraints) -> PowerSharp.AgentInterface.Operations.SchemaConstraints!
 static PowerSharp.AgentInterface.Operations.SchemaConstraints.Empty.get -> PowerSharp.AgentInterface.Operations.SchemaConstraints!
+PowerSharp.Security.DigitalSignature
+PowerSharp.Security.DigitalSignature.Certificate.get -> System.Security.Cryptography.X509Certificates.X509Certificate2?
+PowerSharp.Security.DigitalSignature.Comments.get -> string?
+PowerSharp.Security.DigitalSignature.CoveredParts.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Security.DigitalSignature.DigestAlgorithm.get -> string!
+PowerSharp.Security.DigitalSignature.Kind.get -> PowerSharp.Security.SignatureKind
+PowerSharp.Security.DigitalSignature.Problems.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Security.SignatureProblem!>!
+PowerSharp.Security.DigitalSignature.SignatureAlgorithm.get -> string!
+PowerSharp.Security.DigitalSignature.SigningTime.get -> System.DateTimeOffset?
+PowerSharp.Security.DigitalSignature.Timestamp.get -> PowerSharp.Security.TimestampInfo?
+PowerSharp.Security.DigitalSignature.UncoveredParts.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Security.DigitalSignature.Validity.get -> PowerSharp.Security.SignatureValidity
+PowerSharp.Security.DigitalSignature.XadesLevel.get -> PowerSharp.Security.XadesLevel?
+PowerSharp.Security.SignatureKind
+PowerSharp.Security.SignatureKind.BinaryCryptoApi = 2 -> PowerSharp.Security.SignatureKind
+PowerSharp.Security.SignatureKind.BinaryXmlDsig = 1 -> PowerSharp.Security.SignatureKind
+PowerSharp.Security.SignatureKind.OdfXmlDsig = 3 -> PowerSharp.Security.SignatureKind
+PowerSharp.Security.SignatureKind.OpcXmlDsig = 0 -> PowerSharp.Security.SignatureKind
+PowerSharp.Security.SignatureKind.VbaProject = 4 -> PowerSharp.Security.SignatureKind
+PowerSharp.Security.SignatureProblem
+PowerSharp.Security.SignatureProblem.Kind.get -> PowerSharp.Security.SignatureProblemKind
+PowerSharp.Security.SignatureProblem.Part.get -> string?
+PowerSharp.Security.SignatureProblemKind
+PowerSharp.Security.SignatureProblemKind.CertificateExpired = 6 -> PowerSharp.Security.SignatureProblemKind
+PowerSharp.Security.SignatureProblemKind.CertificateMismatch = 4 -> PowerSharp.Security.SignatureProblemKind
+PowerSharp.Security.SignatureProblemKind.CertificateMissing = 3 -> PowerSharp.Security.SignatureProblemKind
+PowerSharp.Security.SignatureProblemKind.CertificateRevoked = 7 -> PowerSharp.Security.SignatureProblemKind
+PowerSharp.Security.SignatureProblemKind.CertificateUntrusted = 5 -> PowerSharp.Security.SignatureProblemKind
+PowerSharp.Security.SignatureProblemKind.ContentChanged = 0 -> PowerSharp.Security.SignatureProblemKind
+PowerSharp.Security.SignatureProblemKind.IncompleteCoverage = 13 -> PowerSharp.Security.SignatureProblemKind
+PowerSharp.Security.SignatureProblemKind.MalformedSignature = 2 -> PowerSharp.Security.SignatureProblemKind
+PowerSharp.Security.SignatureProblemKind.RevocationUnknown = 8 -> PowerSharp.Security.SignatureProblemKind
+PowerSharp.Security.SignatureProblemKind.SignatureValueInvalid = 1 -> PowerSharp.Security.SignatureProblemKind
+PowerSharp.Security.SignatureProblemKind.TimestampInvalid = 11 -> PowerSharp.Security.SignatureProblemKind
+PowerSharp.Security.SignatureProblemKind.TimestampUntrusted = 12 -> PowerSharp.Security.SignatureProblemKind
+PowerSharp.Security.SignatureProblemKind.UnsupportedAlgorithm = 10 -> PowerSharp.Security.SignatureProblemKind
+PowerSharp.Security.SignatureProblemKind.WeakAlgorithm = 9 -> PowerSharp.Security.SignatureProblemKind
+PowerSharp.Security.SignatureValidity
+PowerSharp.Security.SignatureValidity.Invalid = 1 -> PowerSharp.Security.SignatureValidity
+PowerSharp.Security.SignatureValidity.Unsupported = 3 -> PowerSharp.Security.SignatureValidity
+PowerSharp.Security.SignatureValidity.Unverified = 2 -> PowerSharp.Security.SignatureValidity
+PowerSharp.Security.SignatureValidity.Valid = 0 -> PowerSharp.Security.SignatureValidity
+PowerSharp.Security.TimestampInfo
+PowerSharp.Security.TimestampInfo.Authority.get -> System.Security.Cryptography.X509Certificates.X509Certificate2?
+PowerSharp.Security.TimestampInfo.HashAlgorithm.get -> System.Security.Cryptography.HashAlgorithmName
+PowerSharp.Security.TimestampInfo.IsTrusted.get -> bool
+PowerSharp.Security.TimestampInfo.Time.get -> System.DateTimeOffset
+PowerSharp.Security.VerificationOptions
+PowerSharp.Security.VerificationOptions.AllowSha1.get -> bool
+PowerSharp.Security.VerificationOptions.AllowSha1.init -> void
+PowerSharp.Security.VerificationOptions.ChainPolicy.get -> System.Security.Cryptography.X509Certificates.X509ChainPolicy?
+PowerSharp.Security.VerificationOptions.ChainPolicy.init -> void
+PowerSharp.Security.VerificationOptions.Equals(PowerSharp.Security.VerificationOptions? other) -> bool
+PowerSharp.Security.VerificationOptions.VerificationOptions() -> void
+PowerSharp.Security.VerificationOptions.VerificationTime.get -> System.DateTimeOffset?
+PowerSharp.Security.VerificationOptions.VerificationTime.init -> void
+override PowerSharp.Security.SignatureProblem.ToString() -> string!
+override PowerSharp.Security.VerificationOptions.<Clone>$() -> PowerSharp.Security.VerificationOptions!
+override PowerSharp.Security.VerificationOptions.Equals(object? obj) -> bool
+override PowerSharp.Security.VerificationOptions.GetHashCode() -> int
+override PowerSharp.Security.VerificationOptions.ToString() -> string!
+override PowerSharp.Security.VerificationOptions.Validate() -> void
+override sealed PowerSharp.Security.VerificationOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.Security.VerificationOptions.operator !=(PowerSharp.Security.VerificationOptions? left, PowerSharp.Security.VerificationOptions? right) -> bool
+static PowerSharp.Security.VerificationOptions.operator ==(PowerSharp.Security.VerificationOptions? left, PowerSharp.Security.VerificationOptions? right) -> bool

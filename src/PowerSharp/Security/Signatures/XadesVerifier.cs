@@ -92,6 +92,12 @@ internal sealed record XadesTimestamp(TimestampStatus Status)
     /// <summary>Gets the certificate of the time-stamping authority that signed the token, when the signature verified.</summary>
     internal X509Certificate2? SignerCertificate { get; init; }
 
+    /// <summary>
+    /// Gets the certificates that the token carries, when its signature verified: the intermediates of the time-stamping authority that chain
+    /// evaluation may need (FR-SEC-115, FR-SEC-121). They are untrusted; trust comes only from the caller's policy.
+    /// </summary>
+    internal X509Certificate2Collection? TokenCertificates { get; init; }
+
     /// <summary>Gets a value indicating whether the time-stamp verified.</summary>
     internal bool IsValid => Status == TimestampStatus.Valid;
 }
@@ -571,7 +577,7 @@ internal static class XadesVerifier
         {
             if (token.VerifySignatureForHash(imprint, hash.Name, out X509Certificate2? signer, extraCertificates))
             {
-                return result with { SignerCertificate = signer };
+                return result with { SignerCertificate = signer, TokenCertificates = token.AsSignedCms().Certificates };
             }
         }
         catch (CryptographicException)
