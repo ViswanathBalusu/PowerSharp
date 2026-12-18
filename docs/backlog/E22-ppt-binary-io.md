@@ -202,7 +202,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.03.05 — Property sets
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T22.01.04
 - Spec: FR-PPT-257, FR-PPT-258, FR-PPT-259, FR-PPT-260, FR-PPT-261, SR-PPT-010
