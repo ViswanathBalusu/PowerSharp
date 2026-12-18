@@ -54,7 +54,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.01.03 — Package writer over the ZIP container
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T28.01.02
 - Spec: FR-XPS-018, FR-XPS-019
