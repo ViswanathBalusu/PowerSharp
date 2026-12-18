@@ -10242,3 +10242,20 @@ PowerSharp.Formats.Pptx.ImageDeduplication.Full = 1 -> PowerSharp.Formats.Pptx.I
 PowerSharp.Formats.Pptx.ImageDeduplication.PreserveParts = 0 -> PowerSharp.Formats.Pptx.ImageDeduplication
 PowerSharp.Formats.Pptx.PptxSaveOptions.ImageDeduplication.get -> PowerSharp.Formats.Pptx.ImageDeduplication
 PowerSharp.Formats.Pptx.PptxSaveOptions.ImageDeduplication.init -> void
+PowerSharp.Pictures.ImageSettings
+PowerSharp.Pictures.ImageSettings.<Clone>$() -> PowerSharp.Pictures.ImageSettings!
+PowerSharp.Pictures.ImageSettings.AutoCompressPictures.get -> bool
+PowerSharp.Pictures.ImageSettings.AutoCompressPictures.init -> void
+PowerSharp.Pictures.ImageSettings.DefaultTargetPpi.get -> int?
+PowerSharp.Pictures.ImageSettings.DefaultTargetPpi.init -> void
+PowerSharp.Pictures.ImageSettings.DiscardEditingData.get -> bool
+PowerSharp.Pictures.ImageSettings.DiscardEditingData.init -> void
+PowerSharp.Pictures.ImageSettings.Equals(PowerSharp.Pictures.ImageSettings? other) -> bool
+PowerSharp.Pictures.ImageSettings.ImageSettings() -> void
+PowerSharp.Presentation.ImageSettings.get -> PowerSharp.Pictures.ImageSettings!
+PowerSharp.Presentation.ImageSettings.set -> void
+override PowerSharp.Pictures.ImageSettings.Equals(object? obj) -> bool
+override PowerSharp.Pictures.ImageSettings.GetHashCode() -> int
+override PowerSharp.Pictures.ImageSettings.ToString() -> string!
+static PowerSharp.Pictures.ImageSettings.operator !=(PowerSharp.Pictures.ImageSettings? left, PowerSharp.Pictures.ImageSettings? right) -> bool
+static PowerSharp.Pictures.ImageSettings.operator ==(PowerSharp.Pictures.ImageSettings? left, PowerSharp.Pictures.ImageSettings? right) -> bool

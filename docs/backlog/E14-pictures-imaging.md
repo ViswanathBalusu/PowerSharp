@@ -98,7 +98,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.01.07 — Presentation image settings mapping
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: XS
 - Depends on: T14.01.02
 - Spec: SR-IMG-030..032

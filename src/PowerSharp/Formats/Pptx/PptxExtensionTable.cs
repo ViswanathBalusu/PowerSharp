@@ -412,8 +412,24 @@ internal static class PptxExtensions
         Confirmed(s_cmAuthor, "{19B8F6BF-5375-455C-9EA6-DF929625EA0E}", "p15:presenceInfo", MsPptx + "2.2.10", 7),
 
         // Presentation properties and show properties
-        Confirmed(s_presentationPr, "{E76CE94A-603C-4142-B9EB-6D1370010A27}", "p14:discardImageEditData", MsPptx + "2.2.7", 14),
-        Confirmed(s_presentationPr, "{D31A062A-798A-4329-ABDD-BBA856620510}", "p14:defaultImageDpi", MsPptx + "2.2.7", 14),
+        Confirmed(
+            s_presentationPr,
+            "{E76CE94A-603C-4142-B9EB-6D1370010A27}",
+            "p14:discardImageEditData",
+            MsPptx + "2.2.7",
+            14,
+            read: Pictures.ImageSettingsMapping.ReadDiscardImageEditData,
+            write: Pictures.ImageSettingsMapping.WriteDiscardImageEditData,
+            isPresent: Pictures.ImageSettingsMapping.HasDiscardImageEditData),
+        Confirmed(
+            s_presentationPr,
+            "{D31A062A-798A-4329-ABDD-BBA856620510}",
+            "p14:defaultImageDpi",
+            MsPptx + "2.2.7",
+            14,
+            read: Pictures.ImageSettingsMapping.ReadDefaultImageDpi,
+            write: Pictures.ImageSettingsMapping.WriteDefaultImageDpi,
+            isPresent: Pictures.ImageSettingsMapping.HasDefaultImageDpi),
         Confirmed(s_presentationPr, "{FD5EFAAD-0ECE-453E-9831-46B23BE46B34}", "p15:chartTrackingRefBased", MsPptx + "2.2.12", 16),
         Confirmed(s_presentationPr, "{4599F94E-CEE6-441E-89CC-EB005ECD8F06}", "a14:m (math settings)", MsPptx + "2.2.8", 19),
         Confirmed(s_presentationPr, "{1BD7E111-0CB8-44D6-8891-C1BB2F81B7CC}", "read-only recommended", MsPptx + "2.2.16", 32),

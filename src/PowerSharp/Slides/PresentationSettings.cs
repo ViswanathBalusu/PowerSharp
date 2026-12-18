@@ -39,6 +39,8 @@ public sealed class PresentationSettings : ModelNode
     private bool? _embedTrueTypeFonts;
     private bool? _saveSubsetFonts;
     private bool? _autoCompressPictures;
+    private int? _defaultImageDpi;
+    private bool? _discardImageEditData;
     private uint? _bookmarkIdSeed;
 
     /// <summary>Initializes settings that declare nothing. The presentation creates them.</summary>
@@ -185,6 +187,20 @@ public sealed class PresentationSettings : ModelNode
 
     /// <summary>Gets <see cref="BookmarkIdSeed"/>, or 1 when it is undeclared.</summary>
     public uint EffectiveBookmarkIdSeed => _bookmarkIdSeed ?? 1u;
+
+    /// <summary>Gets or sets the declared <c>p14:defaultImageDpi</c> of the presentation properties part, or <see langword="null"/>; <see cref="Presentation.ImageSettings"/> is the public view (SR-IMG-031).</summary>
+    internal int? DefaultImageDpi
+    {
+        get => _defaultImageDpi;
+        set => Set(ref _defaultImageDpi, value);
+    }
+
+    /// <summary>Gets or sets the declared <c>p14:discardImageEditData</c> of the presentation properties part, or <see langword="null"/>; <see cref="Presentation.ImageSettings"/> is the public view (SR-IMG-032).</summary>
+    internal bool? DiscardImageEditData
+    {
+        get => _discardImageEditData;
+        set => Set(ref _discardImageEditData, value);
+    }
 
     /// <inheritdoc/>
     internal override string DiagnosticName => "PresentationSettings";
