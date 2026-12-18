@@ -370,6 +370,7 @@ override ToString() -> string
 #### ApplyContext
 
 ```text
+Aliases { get; } -> BatchAliases
 Changed { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef>
 Created { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef>
 Deleted { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef>
@@ -378,6 +379,8 @@ Presentation { get; } -> PowerSharp.Presentation
 ReportChanged(PowerSharp.AgentInterface.ElementRef reference) -> void
 ReportCreated(PowerSharp.AgentInterface.ElementRef reference) -> void
 ReportDeleted(PowerSharp.AgentInterface.ElementRef reference) -> void
+ResolveTarget<TNode>(string target) -> TNode
+Resolver { get; } -> PowerSharp.AgentInterface.RefResolver
 ```
 
 #### ApplyOptions
@@ -399,6 +402,27 @@ static Default { get; } -> ApplyOptions
 ApplyRequest(System.Collections.Generic.IReadOnlyList<DeckOperation> operations, ApplyOptions? options = null) -> void
 Operations { get; } -> System.Collections.Generic.IReadOnlyList<DeckOperation>
 Options { get; } -> ApplyOptions
+```
+
+#### ApplyResult
+
+```text
+Errors { get; } -> System.Collections.Generic.IReadOnlyList<OpError>
+HasMoreErrors { get; } -> bool
+IsDryRun { get; } -> bool
+Operations { get; } -> System.Collections.Generic.IReadOnlyList<OperationResult>
+Status { get; } -> ApplyStatus
+Succeeded { get; } -> bool
+VersionAfter { get; } -> long
+VersionBefore { get; } -> long
+```
+
+#### ApplyStatus
+
+```text
+Applied = 0 -> ApplyStatus
+Partial = 2 -> ApplyStatus
+Rejected = 1 -> ApplyStatus
 ```
 
 #### BatchAliases
@@ -499,6 +523,23 @@ SchemaPointer { get; } -> string
 override ToString() -> string
 ```
 
+#### OpError
+
+```text
+Code { get; } -> string
+CorrelationId { get; } -> string?
+Exception { get; } -> System.Exception?
+Expected { get; } -> System.Collections.Generic.IReadOnlyList<string>
+Found { get; } -> string?
+Hint { get; } -> string?
+JsonPointer { get; } -> string
+Message { get; } -> string
+OperationId { get; } -> string?
+OperationIndex { get; } -> int?
+Target { get; } -> string?
+override ToString() -> string
+```
+
 #### OperationApplier<TOperation>
 
 ```text
@@ -534,6 +575,23 @@ override Apply(DeckOperation operation, ApplyContext context) -> void
 override Validate(DeckOperation operation, ValidationContext context) -> void
 ```
 
+#### OperationEngine
+
+```text
+Apply(PowerSharp.Presentation presentation, ApplyRequest request) -> ApplyResult
+Apply(PowerSharp.Presentation presentation, System.Collections.Generic.IReadOnlyList<DeckOperation> operations) -> ApplyResult
+Apply(PowerSharp.Presentation presentation, System.Collections.Generic.IReadOnlyList<DeckOperation> operations, ApplyOptions? options) -> ApplyResult
+ApplyJson(PowerSharp.Presentation presentation, System.ReadOnlyMemory<byte> utf8Json) -> ApplyResult
+ApplyJson(PowerSharp.Presentation presentation, System.ReadOnlyMemory<byte> utf8Json, RequestLimits? limits) -> ApplyResult
+ApplyJson(PowerSharp.Presentation presentation, string json) -> ApplyResult
+ApplyJson(PowerSharp.Presentation presentation, string json, RequestLimits? limits) -> ApplyResult
+OperationEngine(OperationRegistry registry) -> void
+OperationEngine(OperationRegistry registry, PowerSharp.AgentInterface.RefResolver? resolver) -> void
+Registry { get; } -> OperationRegistry
+Resolver { get; } -> PowerSharp.AgentInterface.RefResolver
+const MaxErrors = 100 -> int
+```
+
 #### OperationFlags
 
 ```text
@@ -566,10 +624,49 @@ Build() -> OperationRegistry
 OperationRegistryBuilder() -> void
 ```
 
+#### OperationResult
+
+```text
+Changed { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef>
+Created { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef>
+Deleted { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef>
+Id { get; } -> string?
+Index { get; } -> int
+Op { get; } -> string
+Status { get; } -> OperationStatus
+override ToString() -> string
+```
+
+#### OperationStatus
+
+```text
+Applied = 0 -> OperationStatus
+Failed = 1 -> OperationStatus
+RolledBack = 2 -> OperationStatus
+Skipped = 3 -> OperationStatus
+```
+
 #### OperationValidator<TOperation>
 
 ```text
 virtual Invoke(TOperation operation, ValidationContext context) -> void
+```
+
+#### PsaCodes
+
+```text
+const GuardMismatch = "PSA3802" -> string
+const InternalError = "PSA3809" -> string
+const InvalidAlias = "PSA3810" -> string
+const RequestTooLarge = "PSA3808" -> string
+const SchemaViolation = "PSA3805" -> string
+const StaleRead = "PSA3801" -> string
+const UnknownOperation = "PSA3807" -> string
+const UnknownTarget = "PSA3803" -> string
+const ValueOutOfRange = "PSA3806" -> string
+const WrongTargetKind = "PSA3804" -> string
+static Get(string code) -> PowerSharp.Diagnostics.CodeInfo
+static TryGet(string? code, out PowerSharp.Diagnostics.CodeInfo? info) -> bool
 ```
 
 #### RequestError

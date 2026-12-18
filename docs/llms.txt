@@ -34,7 +34,7 @@ ElementRef, ElementRefJsonConverter, IRefStepResolver, RefAliasResult, RefAliase
 
 ### PowerSharp.AgentInterface.Operations
 
-ApplyContext, ApplyOptions, ApplyRequest, BatchAliases, CommonChecks, DeckOperation, IOperationModule, JsonSchemaLimits, JsonSchemaValidationResult, JsonSchemaValidator, JsonSchemaViolation, OperationApplier<TOperation>, OperationDescriptor, OperationDescriptor<TOperation>, OperationFlags, OperationRegistry, OperationRegistryBuilder, OperationValidator<TOperation>, RequestError, RequestErrorKind, RequestLimits, RequestReadResult, RequestReader, SchemaConstraint, SchemaConstraints, SharedSchemaDefinition, UnknownOperationError, ValidationContext, ValidationError
+ApplyContext, ApplyOptions, ApplyRequest, ApplyResult, ApplyStatus, BatchAliases, CommonChecks, DeckOperation, IOperationModule, JsonSchemaLimits, JsonSchemaValidationResult, JsonSchemaValidator, JsonSchemaViolation, OpError, OperationApplier<TOperation>, OperationDescriptor, OperationDescriptor<TOperation>, OperationEngine, OperationFlags, OperationRegistry, OperationRegistryBuilder, OperationResult, OperationStatus, OperationValidator<TOperation>, PsaCodes, RequestError, RequestErrorKind, RequestLimits, RequestReadResult, RequestReader, SchemaConstraint, SchemaConstraints, SharedSchemaDefinition, UnknownOperationError, ValidationContext, ValidationError
 
 ### PowerSharp.AgentInterface.Views
 

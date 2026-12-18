@@ -88,8 +88,10 @@ internal sealed class PresentationChange
 /// <summary>
 /// The version stamp and change feed of one presentation (FR-ARC-031). Every mutation of the model calls
 /// <see cref="Record"/> exactly once, which increments the version and tells the observers what changed. The version
-/// only grows; effective-value caches compare it to decide when to recompute (spec 01 section 6.3), and agent guards
-/// (<c>ifMatchVersion</c>) compare it to detect a stale read (spec 38 section 6.4).
+/// grows and a number never names two different states: an exact rollback of an agent batch may set it back to the
+/// version of the state it restored (<see cref="RestoreAfterExactRollback"/>), and the next mutation then continues above
+/// every version handed out so far. Effective-value caches compare it to decide when to recompute (spec 01 section 6.3),
+/// and agent guards (<c>ifMatchVersion</c>) compare it to detect a stale read (spec 38 section 6.4).
 /// </summary>
 /// <remarks>
 /// Mutation is single-threaded (spec 01 section 8), so observers run synchronously on the mutating thread, after the
@@ -99,6 +101,10 @@ internal sealed class PresentationChange
 internal sealed class PresentationVersion
 {
     private long _current;
+
+    // The largest version handed out before the version was set back by RestoreAfterExactRollback; the next mutation continues above it,
+    // so that a version number never names two different states.
+    private long _highest;
 
     // The number of open change batches and whether a mutation was swallowed by them (see ChangeBatch). Only the writer reads or writes them.
     private int _batchDepth;
@@ -128,7 +134,10 @@ internal sealed class PresentationVersion
     /// <summary>Raised after every mutation with a description of it. Subscribing and unsubscribing is not thread-safe.</summary>
     internal event Action<PresentationChange>? Changed;
 
-    /// <summary>Gets the current version: the number of mutations so far, never decreasing.</summary>
+    /// <summary>
+    /// Gets the current version: it grows with every mutation, and only <see cref="RestoreAfterExactRollback"/> sets it back, to the
+    /// version of a state that an exact rollback restored.
+    /// </summary>
     internal long Current => Volatile.Read(ref _current);
 
     /// <summary>Gets a value indicating whether anything observes changes, so callers can skip building snapshots for them.</summary>
@@ -238,6 +247,34 @@ internal sealed class PresentationVersion
         return RecordCore(kind, scope, node, index, previousIndex, previous, removed);
     }
 
+    /// <summary>
+    /// Sets the version back to <paramref name="version"/> after a transaction that began at that version was rolled back exactly, so
+    /// that a dry run or a rejected batch leaves the version as it was (spec 38 FR-AIX-031, FR-AIX-032). The model is in the state it had
+    /// at <paramref name="version"/>, so what was computed for that version stays valid. The versions that the rolled-back changes used
+    /// are never handed out again: the next mutation continues above the largest version so far, so that a cache keyed by a version
+    /// never mistakes another state for the one it was computed for (FR-ARC-031).
+    /// </summary>
+    /// <param name="version">The version when the rolled-back transaction began, at most <see cref="Current"/>.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="version"/> is negative or above <see cref="Current"/>.</exception>
+    /// <exception cref="InvalidOperationException">A change batch is open.</exception>
+    internal void RestoreAfterExactRollback(long version)
+    {
+        long current = Current;
+        ArgumentOutOfRangeException.ThrowIfNegative(version);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(version, current);
+        if (_batchDepth > 0)
+        {
+            throw new InvalidOperationException("The version cannot be set back while a change batch is open.");
+        }
+
+        if (current > _highest)
+        {
+            _highest = current;
+        }
+
+        Volatile.Write(ref _current, version);
+    }
+
     /// <summary>Opens a change batch: until <see cref="EndBatch(ModelNode)"/>, mutations of this presentation change the model but are not recorded one by one.</summary>
     internal void BeginBatch()
     {
@@ -293,6 +330,12 @@ internal sealed class PresentationVersion
             // Inside a change batch the mutation is part of the one change that the batch records when it ends.
             _batchChanged = true;
             return Current;
+        }
+
+        if (_highest > _current)
+        {
+            // The version was set back after an exact rollback; continue above every version handed out so far.
+            Volatile.Write(ref _current, _highest);
         }
 
         long version = Interlocked.Increment(ref _current);

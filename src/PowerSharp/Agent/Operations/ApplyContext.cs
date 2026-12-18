@@ -3,6 +3,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.AgentInterface.Operations;
 
@@ -33,11 +35,25 @@ public sealed class ApplyContext
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="operationIndex"/> is negative.</exception>
     internal ApplyContext(Presentation presentation, int operationIndex)
+        : this(presentation, operationIndex, null, null)
+    {
+    }
+
+    /// <summary>Creates the context of one operation of a batch.</summary>
+    /// <param name="presentation">The presentation to change.</param>
+    /// <param name="operationIndex">The zero-based position of the operation in the batch.</param>
+    /// <param name="aliases">The aliases of the batch, or <see langword="null"/> for an empty set.</param>
+    /// <param name="resolver">The resolver of refs, or <see langword="null"/> for <see cref="RefResolver.Default"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="operationIndex"/> is negative.</exception>
+    internal ApplyContext(Presentation presentation, int operationIndex, BatchAliases? aliases, RefResolver? resolver)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentOutOfRangeException.ThrowIfNegative(operationIndex);
         Presentation = presentation;
         OperationIndex = operationIndex;
+        Aliases = aliases ?? new BatchAliases();
+        Resolver = resolver ?? RefResolver.Default;
     }
 
     /// <summary>Gets the presentation to change.</summary>
@@ -45,6 +61,12 @@ public sealed class ApplyContext
 
     /// <summary>Gets the zero-based position of the operation in the batch.</summary>
     public int OperationIndex { get; }
+
+    /// <summary>Gets the aliases that earlier operations of the batch declared and bound (FR-AIX-137), the same set the validator saw.</summary>
+    public BatchAliases Aliases { get; }
+
+    /// <summary>Gets the resolver that turns refs into model nodes, the same one the validator used.</summary>
+    public RefResolver Resolver { get; }
 
     /// <summary>Gets the refs of the elements the operation created, in the order of their first report.</summary>
     public IReadOnlyList<ElementRef> Created => _created.View;
@@ -54,6 +76,36 @@ public sealed class ApplyContext
 
     /// <summary>Gets the refs of the elements the operation deleted, in the order of their first report.</summary>
     public IReadOnlyList<ElementRef> Deleted => _deleted.View;
+
+    /// <summary>
+    /// Resolves a ref that the operation's validator has checked to the model node it addresses: a canonical ref, an input alias or a
+    /// ref that starts with a batch alias (<c>$box/text</c>), against the presentation as the preceding operations left it.
+    /// </summary>
+    /// <typeparam name="TNode">The model type the operation needs, such as <c>Shape</c> or <c>Slide</c>.</typeparam>
+    /// <param name="target">The ref text, as the operation has it.</param>
+    /// <returns>The node.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="target"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The ref does not resolve to a <typeparamref name="TNode"/>. The validator should have reported that; the engine turns the
+    /// exception into <c>PSA3809</c> and rolls the change back.
+    /// </exception>
+    public TNode ResolveTarget<TNode>(string target)
+        where TNode : class
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        string pointer = "/ops/" + OperationIndex.ToString(CultureInfo.InvariantCulture);
+        if (Aliases.Expand(target, OperationIndex, pointer, out string expanded) is null
+            && RefAliases.TryNormalize(Presentation, expanded, out ElementRef? reference)
+            && Resolver.TryResolve(Presentation, reference, out object? node, out _)
+            && node is TNode typed)
+        {
+            return typed;
+        }
+
+        throw new InvalidOperationException(
+            "Operation " + OperationIndex.ToString(CultureInfo.InvariantCulture) + " targets '" + MessageText.Sanitize(target) + "', which does not resolve to a "
+                + typeof(TNode).Name + "; its validator should have rejected it.");
+    }
 
     /// <summary>Reports an element the operation created.</summary>
     /// <param name="reference">The canonical ref of the new element.</param>

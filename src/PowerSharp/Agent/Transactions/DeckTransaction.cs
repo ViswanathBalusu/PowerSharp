@@ -39,6 +39,8 @@ internal enum DeckTransactionState
 /// <para>
 /// One transaction can be open on a presentation at a time; nest with <see cref="CreateSavepoint"/>. The presentation version keeps
 /// growing: a rollback is itself one recorded change of the presentation, so that caches keyed by the version recompute (FR-ARC-031).
+/// After an exact rollback of the whole transaction, the operations engine sets the version back to <see cref="VersionBefore"/>
+/// (<see cref="PresentationVersion.RestoreAfterExactRollback"/>), so that a dry run or a rejected batch leaves it unchanged (FR-AIX-032).
 /// Like every mutation, a transaction is single-threaded (spec 01 section 8). Disposing an open transaction rolls it back.
 /// </para>
 /// </remarks>

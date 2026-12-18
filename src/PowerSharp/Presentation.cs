@@ -186,9 +186,11 @@ public sealed partial class Presentation
     internal PageIdSpace PageIds => _pageIds;
 
     /// <summary>
-    /// Gets the version of the presentation: a counter that increases by one on every mutation of the model, never
-    /// decreases and is not reset by undo. Two reads that return the same value saw the same model (spec 01 section 6.3,
-    /// FR-ARC-031); agents pass it back as <c>ifMatchVersion</c> to reject edits made against a stale read.
+    /// Gets the version of the presentation: a counter that increases on every mutation of the model, by one unless an
+    /// agent dry run or rejected batch came before, never decreases between two calls and is not reset by undo. A batch of
+    /// agent operations that is rolled back exactly (a dry run, or a rejected batch) leaves it as it was, and the versions it
+    /// used inside are not handed out again. Two reads that return the same value saw the same model (spec 01 section 6.3,
+    /// FR-ARC-031, spec 38 FR-AIX-032); agents pass it back as <c>ifMatchVersion</c> to reject edits made against a stale read.
     /// </summary>
     public long Version => _versionStamp.Current;
 

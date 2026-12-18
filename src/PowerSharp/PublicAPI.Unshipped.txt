@@ -6881,3 +6881,72 @@ PowerSharp.SaveOptions.Progress.get -> System.IProgress<PowerSharp.Primitives.Pr
 PowerSharp.SaveOptions.Progress.init -> void
 PowerSharp.SaveOptions.Slides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>?
 PowerSharp.SaveOptions.Slides.init -> void
+PowerSharp.AgentInterface.Operations.ApplyContext.Aliases.get -> PowerSharp.AgentInterface.Operations.BatchAliases!
+PowerSharp.AgentInterface.Operations.ApplyContext.ResolveTarget<TNode>(string! target) -> TNode!
+PowerSharp.AgentInterface.Operations.ApplyContext.Resolver.get -> PowerSharp.AgentInterface.RefResolver!
+PowerSharp.AgentInterface.Operations.ApplyResult
+PowerSharp.AgentInterface.Operations.ApplyResult.Errors.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OpError!>!
+PowerSharp.AgentInterface.Operations.ApplyResult.HasMoreErrors.get -> bool
+PowerSharp.AgentInterface.Operations.ApplyResult.IsDryRun.get -> bool
+PowerSharp.AgentInterface.Operations.ApplyResult.Operations.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OperationResult!>!
+PowerSharp.AgentInterface.Operations.ApplyResult.Status.get -> PowerSharp.AgentInterface.Operations.ApplyStatus
+PowerSharp.AgentInterface.Operations.ApplyResult.Succeeded.get -> bool
+PowerSharp.AgentInterface.Operations.ApplyResult.VersionAfter.get -> long
+PowerSharp.AgentInterface.Operations.ApplyResult.VersionBefore.get -> long
+PowerSharp.AgentInterface.Operations.ApplyStatus
+PowerSharp.AgentInterface.Operations.ApplyStatus.Applied = 0 -> PowerSharp.AgentInterface.Operations.ApplyStatus
+PowerSharp.AgentInterface.Operations.ApplyStatus.Partial = 2 -> PowerSharp.AgentInterface.Operations.ApplyStatus
+PowerSharp.AgentInterface.Operations.ApplyStatus.Rejected = 1 -> PowerSharp.AgentInterface.Operations.ApplyStatus
+PowerSharp.AgentInterface.Operations.OpError
+PowerSharp.AgentInterface.Operations.OpError.Code.get -> string!
+PowerSharp.AgentInterface.Operations.OpError.CorrelationId.get -> string?
+PowerSharp.AgentInterface.Operations.OpError.Exception.get -> System.Exception?
+PowerSharp.AgentInterface.Operations.OpError.Expected.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.OpError.Found.get -> string?
+PowerSharp.AgentInterface.Operations.OpError.Hint.get -> string?
+PowerSharp.AgentInterface.Operations.OpError.JsonPointer.get -> string!
+PowerSharp.AgentInterface.Operations.OpError.Message.get -> string!
+PowerSharp.AgentInterface.Operations.OpError.OperationId.get -> string?
+PowerSharp.AgentInterface.Operations.OpError.OperationIndex.get -> int?
+PowerSharp.AgentInterface.Operations.OpError.Target.get -> string?
+PowerSharp.AgentInterface.Operations.OperationEngine
+PowerSharp.AgentInterface.Operations.OperationEngine.Apply(PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.Operations.ApplyRequest! request) -> PowerSharp.AgentInterface.Operations.ApplyResult!
+PowerSharp.AgentInterface.Operations.OperationEngine.Apply(PowerSharp.Presentation! presentation, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.DeckOperation!>! operations) -> PowerSharp.AgentInterface.Operations.ApplyResult!
+PowerSharp.AgentInterface.Operations.OperationEngine.Apply(PowerSharp.Presentation! presentation, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.DeckOperation!>! operations, PowerSharp.AgentInterface.Operations.ApplyOptions? options) -> PowerSharp.AgentInterface.Operations.ApplyResult!
+PowerSharp.AgentInterface.Operations.OperationEngine.ApplyJson(PowerSharp.Presentation! presentation, System.ReadOnlyMemory<byte> utf8Json) -> PowerSharp.AgentInterface.Operations.ApplyResult!
+PowerSharp.AgentInterface.Operations.OperationEngine.ApplyJson(PowerSharp.Presentation! presentation, System.ReadOnlyMemory<byte> utf8Json, PowerSharp.AgentInterface.Operations.RequestLimits? limits) -> PowerSharp.AgentInterface.Operations.ApplyResult!
+PowerSharp.AgentInterface.Operations.OperationEngine.ApplyJson(PowerSharp.Presentation! presentation, string! json) -> PowerSharp.AgentInterface.Operations.ApplyResult!
+PowerSharp.AgentInterface.Operations.OperationEngine.ApplyJson(PowerSharp.Presentation! presentation, string! json, PowerSharp.AgentInterface.Operations.RequestLimits? limits) -> PowerSharp.AgentInterface.Operations.ApplyResult!
+PowerSharp.AgentInterface.Operations.OperationEngine.OperationEngine(PowerSharp.AgentInterface.Operations.OperationRegistry! registry) -> void
+PowerSharp.AgentInterface.Operations.OperationEngine.OperationEngine(PowerSharp.AgentInterface.Operations.OperationRegistry! registry, PowerSharp.AgentInterface.RefResolver? resolver) -> void
+PowerSharp.AgentInterface.Operations.OperationEngine.Registry.get -> PowerSharp.AgentInterface.Operations.OperationRegistry!
+PowerSharp.AgentInterface.Operations.OperationEngine.Resolver.get -> PowerSharp.AgentInterface.RefResolver!
+PowerSharp.AgentInterface.Operations.OperationResult
+PowerSharp.AgentInterface.Operations.OperationResult.Changed.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.AgentInterface.Operations.OperationResult.Created.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.AgentInterface.Operations.OperationResult.Deleted.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.AgentInterface.Operations.OperationResult.Id.get -> string?
+PowerSharp.AgentInterface.Operations.OperationResult.Index.get -> int
+PowerSharp.AgentInterface.Operations.OperationResult.Op.get -> string!
+PowerSharp.AgentInterface.Operations.OperationResult.Status.get -> PowerSharp.AgentInterface.Operations.OperationStatus
+PowerSharp.AgentInterface.Operations.OperationStatus
+PowerSharp.AgentInterface.Operations.OperationStatus.Applied = 0 -> PowerSharp.AgentInterface.Operations.OperationStatus
+PowerSharp.AgentInterface.Operations.OperationStatus.Failed = 1 -> PowerSharp.AgentInterface.Operations.OperationStatus
+PowerSharp.AgentInterface.Operations.OperationStatus.RolledBack = 2 -> PowerSharp.AgentInterface.Operations.OperationStatus
+PowerSharp.AgentInterface.Operations.OperationStatus.Skipped = 3 -> PowerSharp.AgentInterface.Operations.OperationStatus
+PowerSharp.AgentInterface.Operations.PsaCodes
+const PowerSharp.AgentInterface.Operations.OperationEngine.MaxErrors = 100 -> int
+const PowerSharp.AgentInterface.Operations.PsaCodes.GuardMismatch = "PSA3802" -> string!
+const PowerSharp.AgentInterface.Operations.PsaCodes.InternalError = "PSA3809" -> string!
+const PowerSharp.AgentInterface.Operations.PsaCodes.InvalidAlias = "PSA3810" -> string!
+const PowerSharp.AgentInterface.Operations.PsaCodes.RequestTooLarge = "PSA3808" -> string!
+const PowerSharp.AgentInterface.Operations.PsaCodes.SchemaViolation = "PSA3805" -> string!
+const PowerSharp.AgentInterface.Operations.PsaCodes.StaleRead = "PSA3801" -> string!
+const PowerSharp.AgentInterface.Operations.PsaCodes.UnknownOperation = "PSA3807" -> string!
+const PowerSharp.AgentInterface.Operations.PsaCodes.UnknownTarget = "PSA3803" -> string!
+const PowerSharp.AgentInterface.Operations.PsaCodes.ValueOutOfRange = "PSA3806" -> string!
+const PowerSharp.AgentInterface.Operations.PsaCodes.WrongTargetKind = "PSA3804" -> string!
+override PowerSharp.AgentInterface.Operations.OpError.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.OperationResult.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.PsaCodes.Get(string! code) -> PowerSharp.Diagnostics.CodeInfo!
+static PowerSharp.AgentInterface.Operations.PsaCodes.TryGet(string? code, out PowerSharp.Diagnostics.CodeInfo? info) -> bool
