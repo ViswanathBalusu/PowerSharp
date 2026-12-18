@@ -404,7 +404,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.05.07 — Signature-wrapping defences
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T32.05.02
 - Spec: FR-SEC-234, TR-SEC-005

@@ -31,6 +31,12 @@ internal enum ManifestStatus
 
     /// <summary>The package object has no XML-DSig <c>Manifest</c> child.</summary>
     ManifestMissing,
+
+    /// <summary>
+    /// The package object is in place, but <see cref="ReferenceGuard"/> rejects the signature document: another identifier is carried by more than one
+    /// element, or the document has a DTD (FR-SEC-234). No reference is resolved.
+    /// </summary>
+    SignatureRejected,
 }
 
 /// <summary>The outcome of one manifest reference (FR-SEC-112, FR-SEC-119, FR-SEC-234).</summary>
@@ -100,6 +106,14 @@ internal sealed record ManifestReferenceResult(int Index, string? Uri, ManifestR
     /// <summary>Gets the selection of the Relationships Transform, or <see langword="null"/> when the reference has none.</summary>
     internal RelationshipSelection? Selection { get; init; }
 
+    /// <summary>
+    /// Gets the signature-wrapping rule that the reference breaks (<see cref="ReferenceGuard"/>): <see cref="ReferenceGuardViolation.ExternalReference"/>
+    /// for an unresolved reference with a scheme or an authority, <see cref="ReferenceGuardViolation.ForbiddenTransform"/>,
+    /// <see cref="ReferenceGuardViolation.RepeatedResolution"/> for a <see cref="ManifestReferenceStatus.DuplicateReference"/>, and
+    /// <see cref="ReferenceGuardViolation.None"/> otherwise.
+    /// </summary>
+    internal ReferenceGuardViolation GuardViolation { get; init; }
+
     /// <summary>Gets a value indicating whether the reference verified.</summary>
     internal bool IsValid => Status == ManifestReferenceStatus.Valid;
 }
@@ -109,6 +123,12 @@ internal sealed record ManifestReferenceResult(int Index, string? Uri, ManifestR
 /// <param name="References">The references of the manifest, in document order; empty unless <paramref name="Status"/> is <see cref="ManifestStatus.Found"/>.</param>
 internal sealed record ManifestVerification(ManifestStatus Status, IReadOnlyList<ManifestReferenceResult> References)
 {
+    /// <summary>
+    /// Gets the package object when it was found in place (also when the guard rejected the document), so that a verifier can check that a reference of
+    /// <c>SignedInfo</c> covers it; otherwise <see langword="null"/>.
+    /// </summary>
+    internal XmlElement? PackageObject { get; init; }
+
     /// <summary>Gets a value indicating whether the manifest was found, has at least one reference, and every reference verified.</summary>
     internal bool IsValid
     {
@@ -175,10 +195,17 @@ internal sealed record ManifestVerification(ManifestStatus Status, IReadOnlyList
 /// run (FR-SEC-234); any other transform is reported as unsupported.
 /// </para>
 /// <para>
-/// Digests are SHA-1, SHA-256, SHA-384 and SHA-512 and are compared in constant time (FR-SEC-232). Whether SHA-1 is acceptable is the policy of
-/// the caller (FR-SEC-113): <see cref="ManifestReferenceResult.DigestMethod"/> tells which algorithm each reference uses. The number of references
-/// was bounded when the signature was located (<see cref="SignatureReadLimits.MaxReferences"/>), the content of a part by the limits of the
-/// operation, and the relationships of a relationships part by <see cref="ResourceLimits.MaxRelationshipsPerPart"/>.
+/// The signature-wrapping defences are the ones of <see cref="ReferenceGuard"/>: the package object is looked up by its identifier among every
+/// identifier of the signature, so that a second element with it (a moved or duplicated <c>Id</c>) makes it ambiguous instead of being overlooked; a
+/// signature with any other duplicate identifier or a DTD is rejected before a reference is resolved; forbidden transforms are rejected before the
+/// part is opened; and each part is claimed once, so a second reference to it is not resolved again (FR-SEC-234).
+/// </para>
+/// <para>
+/// Digests are the ones of <see cref="SignatureAlgorithms"/> (SHA-1, SHA-256, SHA-384 and SHA-512) and are compared in constant time (FR-SEC-232).
+/// Whether SHA-1 is acceptable is the policy of the caller (FR-SEC-113, <see cref="SignatureAlgorithms.ApplyPolicy"/>):
+/// <see cref="ManifestReferenceResult.DigestMethod"/> tells which algorithm each reference uses. The number of references was bounded when the
+/// signature was located (<see cref="SignatureReadLimits.MaxReferences"/>), the content of a part by the limits of the operation, and the
+/// relationships of a relationships part by <see cref="ResourceLimits.MaxRelationshipsPerPart"/>.
 /// </para>
 /// </remarks>
 internal static class ManifestReferenceVerifier
@@ -186,76 +213,26 @@ internal static class ManifestReferenceVerifier
     /// <summary>The <c>Id</c> of the package object of an OPC signature (ECMA-376-2:2021 clause 13.2.4.3).</summary>
     internal const string PackageObjectId = "idPackageObject";
 
-    /// <summary>Inclusive Canonical XML 1.0.</summary>
-    internal const string C14N10 = "http://www.w3.org/TR/2001/REC-xml-c14n-20010315";
-
-    /// <summary>Inclusive Canonical XML 1.0 with comments.</summary>
-    internal const string C14N10WithComments = "http://www.w3.org/TR/2001/REC-xml-c14n-20010315#WithComments";
-
-    /// <summary>Canonical XML 1.1.</summary>
-    internal const string C14N11 = "http://www.w3.org/2006/12/xml-c14n11";
-
-    /// <summary>Canonical XML 1.1 with comments.</summary>
-    internal const string C14N11WithComments = "http://www.w3.org/2006/12/xml-c14n11#WithComments";
-
-    /// <summary>Exclusive Canonical XML 1.0.</summary>
-    internal const string ExclusiveC14N = "http://www.w3.org/2001/10/xml-exc-c14n#";
-
-    /// <summary>Exclusive Canonical XML 1.0 with comments.</summary>
-    internal const string ExclusiveC14NWithComments = "http://www.w3.org/2001/10/xml-exc-c14n#WithComments";
-
     private const string DsigNamespace = "http://www.w3.org/2000/09/xmldsig#";
-    private const string ObjectName = "Object";
     private const string ManifestName = "Manifest";
     private const string ReferenceName = "Reference";
     private const string TransformsName = "Transforms";
     private const string TransformName = "Transform";
     private const string DigestMethodName = "DigestMethod";
     private const string DigestValueName = "DigestValue";
-    private const string IdAttribute = "Id";
     private const string UriAttribute = "URI";
     private const string AlgorithmAttribute = "Algorithm";
     private const string InclusiveNamespacesName = "InclusiveNamespaces";
     private const string PrefixListAttribute = "PrefixList";
-
-    private const string Sha1 = "http://www.w3.org/2000/09/xmldsig#sha1";
-    private const string Sha256 = "http://www.w3.org/2001/04/xmlenc#sha256";
-    private const string Sha384 = "http://www.w3.org/2001/04/xmldsig-more#sha384";
-    private const string Sha512 = "http://www.w3.org/2001/04/xmlenc#sha512";
 
     // Base64 of a SHA-512 digest is 88 characters; the rest is room for the white space that XML-DSig allows in base64Binary.
     private const int MaxDigestValueChars = 1024;
     private const int MaxDigestBytes = 64;
     private const int CopyBufferBytes = 81_920;
 
-    // FR-SEC-234: transforms that can run code, select arbitrary content or move the signature are never applied.
-    private static readonly HashSet<string> s_forbiddenTransforms = new(StringComparer.Ordinal)
-    {
-        "http://www.w3.org/TR/1999/REC-xslt-19991116",
-        "http://www.w3.org/TR/1999/REC-xpath-19991116",
-        "http://www.w3.org/2002/06/xmldsig-filter2",
-        "http://www.w3.org/2000/09/xmldsig#enveloped-signature",
-    };
-
     private static readonly SafeXmlReaderOptions s_readerOptions = new(RecoverInvalidCharacters: false);
 
-    private enum Digest
-    {
-        Sha1,
-        Sha256,
-        Sha384,
-        Sha512,
-    }
-
-    private enum Canonicalization
-    {
-        Inclusive,
-        InclusiveWithComments,
-        Exclusive,
-        ExclusiveWithComments,
-    }
-
-    /// <summary>Verifies the manifest references of a signature (FR-SEC-112).</summary>
+    /// <summary>Verifies the manifest references of a signature with a guard of its own (FR-SEC-112).</summary>
     /// <param name="signature">The signature, as <see cref="OpcSignatureLocator"/> loaded it.</param>
     /// <param name="resolver">The resolver of the package that holds the signature; every part that is opened is recorded in its <see cref="PackagePartResolver.Served"/>.</param>
     /// <param name="scope">The operation: limits, diagnostics, cancellation.</param>
@@ -267,18 +244,39 @@ internal static class ManifestReferenceVerifier
     internal static ManifestVerification Verify(LocatedSignature signature, PackagePartResolver resolver, OperationScope scope)
     {
         ArgumentNullException.ThrowIfNull(signature);
+        return Verify(signature, ReferenceGuard.Create(signature), resolver, scope);
+    }
+
+    /// <summary>Verifies the manifest references of a signature (FR-SEC-112) under the guard of the whole verification of the signature.</summary>
+    /// <param name="signature">The signature, as <see cref="OpcSignatureLocator"/> loaded it.</param>
+    /// <param name="guard">The guard of the signature (<see cref="ReferenceGuard.Create"/>); the parts are claimed in it.</param>
+    /// <param name="resolver">The resolver of the package that holds the signature.</param>
+    /// <param name="scope">The operation: limits, diagnostics, cancellation.</param>
+    /// <returns>The outcome of the package object and of each of its references.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="ResourceLimitExceededException">A limit of the operation is exceeded while a part is read.</exception>
+    /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
+    /// <exception cref="ObjectDisposedException">The package was disposed or its operation has ended.</exception>
+    internal static ManifestVerification Verify(LocatedSignature signature, ReferenceGuard guard, PackagePartResolver resolver, OperationScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(signature);
+        ArgumentNullException.ThrowIfNull(guard);
         ArgumentNullException.ThrowIfNull(resolver);
         ArgumentNullException.ThrowIfNull(scope);
         scope.Cancellation.ThrowIfCancellationRequested();
 
-        ManifestStatus status = FindPackageObject(signature.Element, out XmlElement? packageObject);
+        ManifestStatus status = FindPackageObject(guard, out XmlElement? packageObject);
         if (status != ManifestStatus.Found)
         {
             return new ManifestVerification(status, []);
         }
 
+        if (guard.RejectsDocument)
+        {
+            return new ManifestVerification(ManifestStatus.SignatureRejected, []) { PackageObject = packageObject };
+        }
+
         var results = new List<ManifestReferenceResult>();
-        var named = new HashSet<PartName>();
         bool hasManifest = false;
         for (XmlNode? manifest = packageObject!.FirstChild; manifest is not null; manifest = manifest.NextSibling)
         {
@@ -293,147 +291,26 @@ internal static class ManifestReferenceVerifier
                 if (IsDsig(reference, ReferenceName))
                 {
                     scope.Cancellation.ThrowIfCancellationRequested();
-                    results.Add(VerifyReference((XmlElement)reference, results.Count, resolver, scope, named));
+                    results.Add(VerifyReference((XmlElement)reference, results.Count, guard, resolver, scope));
                 }
             }
         }
 
-        return hasManifest ? new ManifestVerification(ManifestStatus.Found, results) : new ManifestVerification(ManifestStatus.ManifestMissing, []);
+        return hasManifest
+            ? new ManifestVerification(ManifestStatus.Found, results) { PackageObject = packageObject }
+            : new ManifestVerification(ManifestStatus.ManifestMissing, []) { PackageObject = packageObject };
     }
 
-    // The package object is the one element of the signature with Id="idPackageObject"; it is looked for in the whole signature, so that a second
-    // element with the same Id elsewhere (a wrapping attack) makes the object ambiguous instead of being overlooked.
-    private static ManifestStatus FindPackageObject(XmlElement signature, out XmlElement? packageObject)
-    {
-        packageObject = null;
-        int count = 0;
-        XmlNode? node = signature;
-        while (node is not null)
-        {
-            if (node is XmlElement element && element.GetAttributeNode(IdAttribute) is { } id && string.Equals(id.Value, PackageObjectId, StringComparison.Ordinal))
-            {
-                count++;
-                packageObject = element;
-            }
-
-            node = NextInDocumentOrder(node, signature);
-        }
-
-        if (count == 0)
-        {
-            return ManifestStatus.PackageObjectMissing;
-        }
-
-        if (count > 1)
-        {
-            packageObject = null;
-            return ManifestStatus.PackageObjectDuplicated;
-        }
-
-        if (!IsDsig(packageObject!, ObjectName) || !ReferenceEquals(packageObject!.ParentNode, signature))
-        {
-            packageObject = null;
-            return ManifestStatus.PackageObjectMisplaced;
-        }
-
-        return ManifestStatus.Found;
-    }
-
-    private static XmlNode? NextInDocumentOrder(XmlNode node, XmlNode root)
-    {
-        if (node.FirstChild is { } child)
-        {
-            return child;
-        }
-
-        XmlNode? current = node;
-        while (current is not null && !ReferenceEquals(current, root))
-        {
-            if (current.NextSibling is { } sibling)
-            {
-                return sibling;
-            }
-
-            current = current.ParentNode;
-        }
-
-        return null;
-    }
-
-    private static ManifestReferenceResult VerifyReference(XmlElement element, int index, PackagePartResolver resolver, OperationScope scope, HashSet<PartName> named)
-    {
-        string? uri = element.GetAttributeNode(UriAttribute)?.Value;
-        var result = new ManifestReferenceResult(index, uri, ManifestReferenceStatus.Malformed);
-        if (uri is null || !TryReadChildren(element, out XmlElement? transforms, out XmlElement? digestMethod, out XmlElement? digestValue))
-        {
-            return result;
-        }
-
-        string? digestUri = digestMethod!.GetAttributeNode(AlgorithmAttribute)?.Value;
-        ManifestReferenceStatus chain = ReadTransforms(transforms, out List<string> algorithms, out RelationshipSelection? selection, out Canonicalization? canonicalization, out string? prefixList);
-        result = result with { DigestMethod = digestUri, Transforms = algorithms, Selection = selection };
-        if (chain != ManifestReferenceStatus.Valid)
-        {
-            return result with { Status = chain };
-        }
-
-        if (digestUri is null)
-        {
-            return result;
-        }
-
-        if (!TryGetDigest(digestUri, out Digest digest))
-        {
-            return result with { Status = ManifestReferenceStatus.UnsupportedDigestMethod };
-        }
-
-        byte[]? expected = ReadDigestValue(digestValue!, SizeOf(digest));
-        if (expected is null)
-        {
-            return result;
-        }
-
-        PackageReferenceError error = resolver.TryResolve(uri, out PackageReference resolved);
-        if (error != PackageReferenceError.None)
-        {
-            return result with { Status = ManifestReferenceStatus.Unresolved, ResolveError = error };
-        }
-
-        result = result with { Reference = resolved };
-        if (!named.Add(resolved.Part))
-        {
-            return result with { Status = ManifestReferenceStatus.DuplicateReference };
-        }
-
-        bool relationshipsPart = resolved.Part.IsRelationshipsPart;
-        if (selection is not null && !relationshipsPart)
-        {
-            return result with { Status = ManifestReferenceStatus.InvalidTransformChain };
-        }
-
-        if (selection is null && relationshipsPart)
-        {
-            return result with { Status = ManifestReferenceStatus.RelationshipsTransformRequired };
-        }
-
-        // The Relationships Transform produces a document; XML-DSig turns a document into octets with inclusive C14N when no transform follows.
-        if (selection is not null && canonicalization is null)
-        {
-            canonicalization = Canonicalization.Inclusive;
-        }
-
-        byte[]? actual = ComputeDigest(resolver, resolved, digest, selection, canonicalization, prefixList, scope);
-        if (actual is null)
-        {
-            return result with { Status = ManifestReferenceStatus.ContentNotWellFormed };
-        }
-
-        bool equal = CryptographicOperations.FixedTimeEquals(actual, expected);
-        return result with { Status = equal ? ManifestReferenceStatus.Valid : ManifestReferenceStatus.DigestMismatch };
-    }
-
-    // The children of a Reference in the order of XML-DSig: Transforms (optional), DigestMethod, DigestValue; white space and comments between them.
-    private static bool TryReadChildren(XmlElement reference, out XmlElement? transforms, out XmlElement? digestMethod, out XmlElement? digestValue)
+    /// <summary>
+    /// Reads the children of a <c>Reference</c> in the order of XML-DSig: <c>Transforms</c> (optional), <c>DigestMethod</c>, <c>DigestValue</c>; white
+    /// space and comments between them.
+    /// </summary>
+    /// <param name="reference">The <c>Reference</c> element.</param>
+    /// <param name="transforms">The <c>Transforms</c> element, or <see langword="null"/>.</param>
+    /// <param name="digestMethod">The <c>DigestMethod</c> element.</param>
+    /// <param name="digestValue">The <c>DigestValue</c> element.</param>
+    /// <returns><see langword="false"/> when the children are not in that form.</returns>
+    internal static bool TryReadChildren(XmlElement reference, out XmlElement? transforms, out XmlElement? digestMethod, out XmlElement? digestValue)
     {
         transforms = null;
         digestMethod = null;
@@ -481,39 +358,29 @@ internal static class ManifestReferenceVerifier
         return position == 3;
     }
 
-    // Reads the transforms and checks that they form a chain this verifier applies: [], [C], [R] or [R, C], where R is the Relationships Transform
-    // and C one canonicalization. Forbidden transforms are reported before unsupported ones, and both before the shape of the chain.
-    private static ManifestReferenceStatus ReadTransforms(
-        XmlElement? transforms,
-        out List<string> algorithms,
-        out RelationshipSelection? selection,
-        out Canonicalization? canonicalization,
-        out string? prefixList)
+    /// <summary>Reads the <c>Transform</c> children of a <c>Transforms</c> element: each must be a <c>Transform</c> with an <c>Algorithm</c>.</summary>
+    /// <param name="transforms">The <c>Transforms</c> element.</param>
+    /// <param name="elements">The <c>Transform</c> elements.</param>
+    /// <param name="algorithms">Their algorithms, as far as they were read.</param>
+    /// <returns><see langword="false"/> when the element has text, another child, a <c>Transform</c> without <c>Algorithm</c>, or no <c>Transform</c>.</returns>
+    internal static bool TryReadTransformList(XmlElement transforms, out List<XmlElement> elements, out List<string> algorithms)
     {
+        elements = [];
         algorithms = [];
-        selection = null;
-        canonicalization = null;
-        prefixList = null;
-        if (transforms is null)
-        {
-            return ManifestReferenceStatus.Valid;
-        }
-
-        var elements = new List<XmlElement>();
         for (XmlNode? child = transforms.FirstChild; child is not null; child = child.NextSibling)
         {
             if (child.NodeType is XmlNodeType.Text or XmlNodeType.CDATA)
             {
                 if (!string.IsNullOrWhiteSpace(child.Value))
                 {
-                    return ManifestReferenceStatus.Malformed;
+                    return false;
                 }
             }
             else if (child.NodeType == XmlNodeType.Element)
             {
                 if (!IsDsig(child, TransformName) || ((XmlElement)child).GetAttributeNode(AlgorithmAttribute) is not { } algorithm)
                 {
-                    return ManifestReferenceStatus.Malformed;
+                    return false;
                 }
 
                 elements.Add((XmlElement)child);
@@ -521,81 +388,26 @@ internal static class ManifestReferenceVerifier
             }
         }
 
-        if (elements.Count == 0)
-        {
-            return ManifestReferenceStatus.Malformed;
-        }
-
-        foreach (string algorithm in algorithms)
-        {
-            if (s_forbiddenTransforms.Contains(algorithm))
-            {
-                return ManifestReferenceStatus.ForbiddenTransform;
-            }
-        }
-
-        foreach (string algorithm in algorithms)
-        {
-            if (!string.Equals(algorithm, RelationshipTransform.Algorithm, StringComparison.Ordinal) && CanonicalizationOf(algorithm) is null)
-            {
-                return ManifestReferenceStatus.UnsupportedTransform;
-            }
-        }
-
-        int next = 0;
-        if (string.Equals(algorithms[0], RelationshipTransform.Algorithm, StringComparison.Ordinal))
-        {
-            if (!RelationshipTransform.TryReadSelection(elements[0], out selection))
-            {
-                return ManifestReferenceStatus.Malformed;
-            }
-
-            next = 1;
-        }
-
-        if (next < elements.Count)
-        {
-            canonicalization = CanonicalizationOf(algorithms[next]);
-            if (canonicalization is null || next + 1 != elements.Count)
-            {
-                return ManifestReferenceStatus.InvalidTransformChain;
-            }
-
-            if (!TryReadCanonicalizationParameters(elements[next], canonicalization.Value, out prefixList))
-            {
-                return ManifestReferenceStatus.Malformed;
-            }
-        }
-
-        return ManifestReferenceStatus.Valid;
+        return elements.Count > 0;
     }
 
-    private static Canonicalization? CanonicalizationOf(string algorithm)
-    {
-        return algorithm switch
-        {
-            C14N10 or C14N11 => Canonicalization.Inclusive,
-            C14N10WithComments or C14N11WithComments => Canonicalization.InclusiveWithComments,
-            ExclusiveC14N => Canonicalization.Exclusive,
-            ExclusiveC14NWithComments => Canonicalization.ExclusiveWithComments,
-            _ => null,
-        };
-    }
-
-    // Inclusive C14N has no parameters; exclusive C14N has at most one InclusiveNamespaces element with a PrefixList.
-    private static bool TryReadCanonicalizationParameters(XmlElement transform, Canonicalization canonicalization, out string? prefixList)
+    /// <summary>Reads the parameters of a canonicalization transform: none for inclusive C14N, at most one <c>InclusiveNamespaces</c> for exclusive C14N.</summary>
+    /// <param name="transform">The <c>Transform</c> element.</param>
+    /// <param name="canonicalization">Its algorithm.</param>
+    /// <param name="prefixList">The prefix list, or <see langword="null"/>.</param>
+    /// <returns><see langword="false"/> when the parameters are not the ones of the algorithm.</returns>
+    internal static bool TryReadCanonicalizationParameters(XmlElement transform, CanonicalizationAlgorithm canonicalization, out string? prefixList)
     {
         prefixList = null;
-        bool exclusive = canonicalization is Canonicalization.Exclusive or Canonicalization.ExclusiveWithComments;
         for (XmlNode? child = transform.FirstChild; child is not null; child = child.NextSibling)
         {
             switch (child.NodeType)
             {
                 case XmlNodeType.Element:
-                    if (!exclusive
+                    if (!canonicalization.IsExclusive
                         || prefixList is not null
                         || !string.Equals(child.LocalName, InclusiveNamespacesName, StringComparison.Ordinal)
-                        || !string.Equals(child.NamespaceURI, ExclusiveC14N, StringComparison.Ordinal)
+                        || !string.Equals(child.NamespaceURI, CanonicalizationAlgorithm.ExclusiveUri, StringComparison.Ordinal)
                         || ((XmlElement)child).GetAttributeNode(PrefixListAttribute) is not { } list)
                     {
                         return false;
@@ -619,41 +431,11 @@ internal static class ManifestReferenceVerifier
         return true;
     }
 
-    private static bool TryGetDigest(string algorithm, out Digest digest)
-    {
-        switch (algorithm)
-        {
-            case Sha1:
-                digest = Digest.Sha1;
-                return true;
-            case Sha256:
-                digest = Digest.Sha256;
-                return true;
-            case Sha384:
-                digest = Digest.Sha384;
-                return true;
-            case Sha512:
-                digest = Digest.Sha512;
-                return true;
-            default:
-                digest = default;
-                return false;
-        }
-    }
-
-    private static int SizeOf(Digest digest)
-    {
-        return digest switch
-        {
-            Digest.Sha1 => 20,
-            Digest.Sha256 => 32,
-            Digest.Sha384 => 48,
-            _ => 64,
-        };
-    }
-
-    // The DigestValue is base64Binary: Base64 with white space allowed, decoding to exactly the size of the digest.
-    private static byte[]? ReadDigestValue(XmlElement digestValue, int size)
+    /// <summary>Reads a <c>DigestValue</c>: base64Binary (Base64 with white space allowed) that decodes to exactly the size of the digest.</summary>
+    /// <param name="digestValue">The element.</param>
+    /// <param name="size">The size of the digest in bytes.</param>
+    /// <returns>The digest, or <see langword="null"/> when the element is not in that form.</returns>
+    internal static byte[]? ReadDigestValue(XmlElement digestValue, int size)
     {
         for (XmlNode? child = digestValue.FirstChild; child is not null; child = child.NextSibling)
         {
@@ -673,20 +455,202 @@ internal static class ManifestReferenceVerifier
         return Convert.TryFromBase64String(text, buffer, out int written) && written == size ? buffer[..written].ToArray() : null;
     }
 
+    /// <summary>Tells whether a node is an element of XML-DSig with a local name.</summary>
+    /// <param name="node">The node.</param>
+    /// <param name="localName">The local name.</param>
+    /// <returns><see langword="true"/> for such an element.</returns>
+    internal static bool IsDsig(XmlNode node, string localName)
+    {
+        return node.NodeType == XmlNodeType.Element
+            && string.Equals(node.LocalName, localName, StringComparison.Ordinal)
+            && string.Equals(node.NamespaceURI, DsigNamespace, StringComparison.Ordinal);
+    }
+
+    // The package object is the one element of the signature with the identifier idPackageObject, among every identifier the guard indexed, so that a
+    // second element with the same identifier elsewhere (a wrapping attack) makes the object ambiguous instead of being overlooked.
+    private static ManifestStatus FindPackageObject(ReferenceGuard guard, out XmlElement? packageObject)
+    {
+        switch (guard.Find(PackageObjectId, out packageObject))
+        {
+            case IdLookup.Missing:
+                return ManifestStatus.PackageObjectMissing;
+            case IdLookup.Duplicated:
+                return ManifestStatus.PackageObjectDuplicated;
+            default:
+                break;
+        }
+
+        if (!guard.IsSignatureObject(packageObject!))
+        {
+            packageObject = null;
+            return ManifestStatus.PackageObjectMisplaced;
+        }
+
+        return ManifestStatus.Found;
+    }
+
+    private static ManifestReferenceResult VerifyReference(XmlElement element, int index, ReferenceGuard guard, PackagePartResolver resolver, OperationScope scope)
+    {
+        string? uri = element.GetAttributeNode(UriAttribute)?.Value;
+        var result = new ManifestReferenceResult(index, uri, ManifestReferenceStatus.Malformed);
+        if (uri is null || !TryReadChildren(element, out XmlElement? transforms, out XmlElement? digestMethod, out XmlElement? digestValue))
+        {
+            return result;
+        }
+
+        string? digestUri = digestMethod!.GetAttributeNode(AlgorithmAttribute)?.Value;
+        ManifestReferenceStatus chain = ReadTransforms(
+            transforms,
+            out List<string> algorithms,
+            out RelationshipSelection? selection,
+            out CanonicalizationAlgorithm? canonicalization,
+            out string? prefixList);
+        result = result with { DigestMethod = digestUri, Transforms = algorithms, Selection = selection };
+        if (chain != ManifestReferenceStatus.Valid)
+        {
+            return chain == ManifestReferenceStatus.ForbiddenTransform
+                ? result with { Status = chain, GuardViolation = ReferenceGuardViolation.ForbiddenTransform }
+                : result with { Status = chain };
+        }
+
+        if (digestUri is null)
+        {
+            return result;
+        }
+
+        if (!SignatureAlgorithms.TryGetDigest(digestUri, out DigestAlgorithm? digest))
+        {
+            return result with { Status = ManifestReferenceStatus.UnsupportedDigestMethod };
+        }
+
+        byte[]? expected = ReadDigestValue(digestValue!, digest!.SizeInBytes);
+        if (expected is null)
+        {
+            return result;
+        }
+
+        PackageReferenceError error = resolver.TryResolve(uri, out PackageReference resolved);
+        if (error != PackageReferenceError.None)
+        {
+            return result with
+            {
+                Status = ManifestReferenceStatus.Unresolved,
+                ResolveError = error,
+                GuardViolation = error == PackageReferenceError.NotAPartName ? ReferenceGuard.ClassifyPartReference(uri) : ReferenceGuardViolation.None,
+            };
+        }
+
+        result = result with { Reference = resolved };
+        if (!guard.ClaimPart(resolved.Part))
+        {
+            return result with { Status = ManifestReferenceStatus.DuplicateReference, GuardViolation = ReferenceGuardViolation.RepeatedResolution };
+        }
+
+        bool relationshipsPart = resolved.Part.IsRelationshipsPart;
+        if (selection is not null && !relationshipsPart)
+        {
+            return result with { Status = ManifestReferenceStatus.InvalidTransformChain };
+        }
+
+        if (selection is null && relationshipsPart)
+        {
+            return result with { Status = ManifestReferenceStatus.RelationshipsTransformRequired };
+        }
+
+        // The Relationships Transform produces a document; XML-DSig turns a document into octets with inclusive C14N when no transform follows.
+        if (selection is not null && canonicalization is null)
+        {
+            canonicalization = CanonicalizationAlgorithm.C14N10;
+        }
+
+        byte[]? actual = ComputeDigest(resolver, resolved, digest, selection, canonicalization, prefixList, scope);
+        if (actual is null)
+        {
+            return result with { Status = ManifestReferenceStatus.ContentNotWellFormed };
+        }
+
+        bool equal = CryptographicOperations.FixedTimeEquals(actual, expected);
+        return result with { Status = equal ? ManifestReferenceStatus.Valid : ManifestReferenceStatus.DigestMismatch };
+    }
+
+    // Reads the transforms and checks that they form a chain this verifier applies: [], [C], [R] or [R, C], where R is the Relationships Transform
+    // and C one canonicalization. Forbidden transforms are reported before unsupported ones, and both before the shape of the chain.
+    private static ManifestReferenceStatus ReadTransforms(
+        XmlElement? transforms,
+        out List<string> algorithms,
+        out RelationshipSelection? selection,
+        out CanonicalizationAlgorithm? canonicalization,
+        out string? prefixList)
+    {
+        algorithms = [];
+        selection = null;
+        canonicalization = null;
+        prefixList = null;
+        if (transforms is null)
+        {
+            return ManifestReferenceStatus.Valid;
+        }
+
+        if (!TryReadTransformList(transforms, out List<XmlElement> elements, out algorithms))
+        {
+            return ManifestReferenceStatus.Malformed;
+        }
+
+        if (ReferenceGuard.CheckTransforms(algorithms) == ReferenceGuardViolation.ForbiddenTransform)
+        {
+            return ManifestReferenceStatus.ForbiddenTransform;
+        }
+
+        foreach (string algorithm in algorithms)
+        {
+            if (!string.Equals(algorithm, RelationshipTransform.Algorithm, StringComparison.Ordinal) && CanonicalizationAlgorithm.FromUri(algorithm) is null)
+            {
+                return ManifestReferenceStatus.UnsupportedTransform;
+            }
+        }
+
+        int next = 0;
+        if (string.Equals(algorithms[0], RelationshipTransform.Algorithm, StringComparison.Ordinal))
+        {
+            if (!RelationshipTransform.TryReadSelection(elements[0], out selection))
+            {
+                return ManifestReferenceStatus.Malformed;
+            }
+
+            next = 1;
+        }
+
+        if (next < elements.Count)
+        {
+            canonicalization = CanonicalizationAlgorithm.FromUri(algorithms[next]);
+            if (canonicalization is null || next + 1 != elements.Count)
+            {
+                return ManifestReferenceStatus.InvalidTransformChain;
+            }
+
+            if (!TryReadCanonicalizationParameters(elements[next], canonicalization, out prefixList))
+            {
+                return ManifestReferenceStatus.Malformed;
+            }
+        }
+
+        return ManifestReferenceStatus.Valid;
+    }
+
     // Opens the part once and hashes its content: the bytes as they are, or the canonical form of the document (after the Relationships Transform
     // for a relationships part). Returns null when the content is not the XML that a canonicalization needs.
     private static byte[]? ComputeDigest(
         PackagePartResolver resolver,
         PackageReference reference,
-        Digest digest,
+        DigestAlgorithm digest,
         RelationshipSelection? selection,
-        Canonicalization? canonicalization,
+        CanonicalizationAlgorithm? canonicalization,
         string? prefixList,
         OperationScope scope)
     {
-        using HashAlgorithm hash = CreateHash(digest);
+        using HashAlgorithm hash = digest.CreateHash();
         using Stream content = resolver.Open(reference);
-        if (canonicalization is not { } kind)
+        if (canonicalization is null)
         {
             return HashBytes(content, hash, scope);
         }
@@ -709,15 +673,7 @@ internal static class ManifestReferenceVerifier
         }
 
         scope.Cancellation.ThrowIfCancellationRequested();
-        Transform transform = kind switch
-        {
-            Canonicalization.Inclusive => new XmlDsigC14NTransform(includeComments: false),
-            Canonicalization.InclusiveWithComments => new XmlDsigC14NTransform(includeComments: true),
-            Canonicalization.Exclusive => new XmlDsigExcC14NTransform(includeComments: false, prefixList),
-            _ => new XmlDsigExcC14NTransform(includeComments: true, prefixList),
-        };
-        transform.LoadInput(document);
-        return transform.GetDigestedOutput(hash);
+        return canonicalization.Load(document, prefixList).GetDigestedOutput(hash);
     }
 
     private static byte[] HashBytes(Stream content, HashAlgorithm hash, OperationScope scope)
@@ -741,29 +697,5 @@ internal static class ManifestReferenceVerifier
         using XmlReader reader = SafeXml.CreateReader(content, s_readerOptions, scope, MessageText.Sanitize(part.Value));
         document.Load(reader);
         return document;
-    }
-
-    private static HashAlgorithm CreateHash(Digest digest)
-    {
-        switch (digest)
-        {
-            case Digest.Sha1:
-#pragma warning disable CA5350 // XML-DSig allows SHA-1 digests; they are verified, never produced, and the caller's policy decides whether they are acceptable (FR-SEC-113).
-                return SHA1.Create();
-#pragma warning restore CA5350
-            case Digest.Sha256:
-                return SHA256.Create();
-            case Digest.Sha384:
-                return SHA384.Create();
-            default:
-                return SHA512.Create();
-        }
-    }
-
-    private static bool IsDsig(XmlNode node, string localName)
-    {
-        return node.NodeType == XmlNodeType.Element
-            && string.Equals(node.LocalName, localName, StringComparison.Ordinal)
-            && string.Equals(node.NamespaceURI, DsigNamespace, StringComparison.Ordinal);
     }
 }
