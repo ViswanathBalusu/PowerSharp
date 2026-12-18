@@ -6950,3 +6950,37 @@ override PowerSharp.AgentInterface.Operations.OpError.ToString() -> string!
 override PowerSharp.AgentInterface.Operations.OperationResult.ToString() -> string!
 static PowerSharp.AgentInterface.Operations.PsaCodes.Get(string! code) -> PowerSharp.Diagnostics.CodeInfo!
 static PowerSharp.AgentInterface.Operations.PsaCodes.TryGet(string? code, out PowerSharp.Diagnostics.CodeInfo? info) -> bool
+PowerSharp.Formats.Pptx.PreservedContentInventory
+PowerSharp.Formats.Pptx.PreservedContentInventory.IsEmpty.get -> bool
+PowerSharp.Formats.Pptx.PreservedContentInventory.Items.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formats.Pptx.PreservedItem!>!
+PowerSharp.Formats.Pptx.PreservedContentInventory.Parts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formats.Pptx.PreservedPartInfo!>!
+PowerSharp.Formats.Pptx.PreservedContentInventory.TotalBytes.get -> long
+PowerSharp.Formats.Pptx.PreservedItem
+PowerSharp.Formats.Pptx.PreservedItem.Anchor.get -> PowerSharp.PreservedAnchor
+PowerSharp.Formats.Pptx.PreservedItem.Bytes.get -> long
+PowerSharp.Formats.Pptx.PreservedItem.Format.get -> PowerSharp.PreservedFormat
+PowerSharp.Formats.Pptx.PreservedItem.Kind.get -> PowerSharp.PreservedKind
+PowerSharp.Formats.Pptx.PreservedItem.Name.get -> string!
+PowerSharp.Formats.Pptx.PreservedItem.NamespaceUri.get -> string?
+PowerSharp.Formats.Pptx.PreservedItem.Owner.get -> PowerSharp.ModelNode!
+PowerSharp.Formats.Pptx.PreservedItem.OwnerRef.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Formats.Pptx.PreservedItem.Payload.get -> PowerSharp.PreservedPayload!
+PowerSharp.Formats.Pptx.PreservedItem.Reason.get -> PowerSharp.Formats.Pptx.PreservedReason
+PowerSharp.Formats.Pptx.PreservedPartInfo
+PowerSharp.Formats.Pptx.PreservedPartInfo.Bytes.get -> long?
+PowerSharp.Formats.Pptx.PreservedPartInfo.ContentType.get -> string!
+PowerSharp.Formats.Pptx.PreservedPartInfo.LeadsFrom.get -> string?
+PowerSharp.Formats.Pptx.PreservedPartInfo.PartName.get -> string!
+PowerSharp.Formats.Pptx.PreservedPartInfo.Reason.get -> PowerSharp.Formats.Pptx.PreservedReason
+PowerSharp.Formats.Pptx.PreservedPartInfo.RelationshipType.get -> string!
+PowerSharp.Formats.Pptx.PreservedReason
+PowerSharp.Formats.Pptx.PreservedReason.AlternateContent = 3 -> PowerSharp.Formats.Pptx.PreservedReason
+PowerSharp.Formats.Pptx.PreservedReason.IgnorableNamespace = 1 -> PowerSharp.Formats.Pptx.PreservedReason
+PowerSharp.Formats.Pptx.PreservedReason.NoModel = 0 -> PowerSharp.Formats.Pptx.PreservedReason
+PowerSharp.Formats.Pptx.PreservedReason.NotUnderstoodNamespace = 2 -> PowerSharp.Formats.Pptx.PreservedReason
+PowerSharp.Formats.Pptx.PreservedReason.ProcessContentWrapper = 4 -> PowerSharp.Formats.Pptx.PreservedReason
+PowerSharp.Formats.Pptx.PreservedReason.ReachedFromPreservedPart = 6 -> PowerSharp.Formats.Pptx.PreservedReason
+PowerSharp.Formats.Pptx.PreservedReason.UnclaimedRelationship = 5 -> PowerSharp.Formats.Pptx.PreservedReason
+PowerSharp.Presentation.PreservedContent.get -> PowerSharp.Formats.Pptx.PreservedContentInventory!
+static PowerSharp.Formats.Pptx.PreservedContentInventory.Describe(PowerSharp.ModelNode! node) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formats.Pptx.PreservedItem!>!
+static PowerSharp.Formats.Pptx.PreservedContentInventory.Empty.get -> PowerSharp.Formats.Pptx.PreservedContentInventory!

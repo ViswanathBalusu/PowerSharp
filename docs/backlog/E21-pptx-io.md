@@ -302,7 +302,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.03.08 — Preserved content inventory
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T21.03.05
 - Spec: FR-PPTX-109, FR-PPTX-110
