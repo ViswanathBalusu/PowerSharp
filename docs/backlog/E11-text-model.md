@@ -1040,9 +1040,9 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.16.04 — Projection test suite
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: todo
 - Estimate: S
-- Depends on: T11.16.03
+- Depends on: T11.16.02, T11.16.03
 - Spec: TR-TXT-011
 - Files: tests/PowerSharp.Tests/RichText/ProjectionSuiteTests.cs
 - Done when: A fixture deck with every item kind has golden agent text, plain text and refs.
