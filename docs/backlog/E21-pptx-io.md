@@ -436,12 +436,12 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.05.03 — Macro policy
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T21.05.02
 - Spec: FR-PPTX-161, FR-PPTX-162
 - Files: src/PowerSharp/Formats/Pptx/MacroPolicyApplier.cs
-- Done when: Non-macro targets drop the VBA project part and relationship and ActiveX macro bindings with PS2115, or throw under `MacroPolicy.Fail`; macro targets without VBA save normally.
+- Done when: Non-macro targets drop the VBA project part and relationship and ActiveX macro bindings with PS3306, or throw under `MacroPolicy.Fail`; macro targets without VBA save normally.
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/MacroPolicyTests.cs covers PPTM to PPTX, PPTX to PPTM and `Fail`.
 
 #### T21.05.04 — Variant round trips
