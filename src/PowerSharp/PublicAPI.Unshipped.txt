@@ -6829,3 +6829,39 @@ static PowerSharp.Formats.Pptx.PptxSaveOptions.operator !=(PowerSharp.Formats.Pp
 static PowerSharp.Formats.Pptx.PptxSaveOptions.operator ==(PowerSharp.Formats.Pptx.PptxSaveOptions? left, PowerSharp.Formats.Pptx.PptxSaveOptions? right) -> bool
 PowerSharp.SaveOptions.Resources.get -> PowerSharp.Primitives.Resources.ResourceResolutionOptions!
 PowerSharp.SaveOptions.Resources.init -> void
+PowerSharp.AgentInterface.Operations.JsonSchemaLimits
+PowerSharp.AgentInterface.Operations.JsonSchemaLimits.JsonSchemaLimits() -> void
+PowerSharp.AgentInterface.Operations.JsonSchemaLimits.MaxDepth.get -> int
+PowerSharp.AgentInterface.Operations.JsonSchemaLimits.MaxDepth.init -> void
+PowerSharp.AgentInterface.Operations.JsonSchemaLimits.MaxSteps.get -> long
+PowerSharp.AgentInterface.Operations.JsonSchemaLimits.MaxSteps.init -> void
+PowerSharp.AgentInterface.Operations.JsonSchemaLimits.MaxViolations.get -> int
+PowerSharp.AgentInterface.Operations.JsonSchemaLimits.MaxViolations.init -> void
+PowerSharp.AgentInterface.Operations.JsonSchemaLimits.PatternTimeout.get -> System.TimeSpan
+PowerSharp.AgentInterface.Operations.JsonSchemaLimits.PatternTimeout.init -> void
+PowerSharp.AgentInterface.Operations.JsonSchemaValidationResult
+PowerSharp.AgentInterface.Operations.JsonSchemaValidationResult.HasMoreViolations.get -> bool
+PowerSharp.AgentInterface.Operations.JsonSchemaValidationResult.IsValid.get -> bool
+PowerSharp.AgentInterface.Operations.JsonSchemaValidationResult.Violations.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.JsonSchemaViolation!>!
+PowerSharp.AgentInterface.Operations.JsonSchemaValidator
+PowerSharp.AgentInterface.Operations.JsonSchemaValidator.Limits.get -> PowerSharp.AgentInterface.Operations.JsonSchemaLimits!
+PowerSharp.AgentInterface.Operations.JsonSchemaValidator.Validate(System.ReadOnlyMemory<byte> utf8Json) -> PowerSharp.AgentInterface.Operations.JsonSchemaValidationResult!
+PowerSharp.AgentInterface.Operations.JsonSchemaValidator.Validate(System.Text.Json.JsonElement instance) -> PowerSharp.AgentInterface.Operations.JsonSchemaValidationResult!
+PowerSharp.AgentInterface.Operations.JsonSchemaViolation
+PowerSharp.AgentInterface.Operations.JsonSchemaViolation.Code.get -> string!
+PowerSharp.AgentInterface.Operations.JsonSchemaViolation.Expected.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.JsonSchemaViolation.Found.get -> string?
+PowerSharp.AgentInterface.Operations.JsonSchemaViolation.Hint.get -> string?
+PowerSharp.AgentInterface.Operations.JsonSchemaViolation.InstancePointer.get -> string!
+PowerSharp.AgentInterface.Operations.JsonSchemaViolation.Keyword.get -> string!
+PowerSharp.AgentInterface.Operations.JsonSchemaViolation.Message.get -> string!
+PowerSharp.AgentInterface.Operations.JsonSchemaViolation.SchemaPointer.get -> string!
+const PowerSharp.AgentInterface.Operations.JsonSchemaLimits.DefaultMaxDepth = 256 -> int
+const PowerSharp.AgentInterface.Operations.JsonSchemaLimits.DefaultMaxSteps = 10000000 -> long
+const PowerSharp.AgentInterface.Operations.JsonSchemaLimits.DefaultMaxViolations = 100 -> int
+override PowerSharp.AgentInterface.Operations.JsonSchemaViolation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.JsonSchemaLimits.Default.get -> PowerSharp.AgentInterface.Operations.JsonSchemaLimits!
+static PowerSharp.AgentInterface.Operations.JsonSchemaValidator.Create(System.Text.Json.JsonElement schema) -> PowerSharp.AgentInterface.Operations.JsonSchemaValidator!
+static PowerSharp.AgentInterface.Operations.JsonSchemaValidator.Create(System.Text.Json.JsonElement schema, PowerSharp.AgentInterface.Operations.JsonSchemaLimits? limits) -> PowerSharp.AgentInterface.Operations.JsonSchemaValidator!
+static PowerSharp.AgentInterface.Operations.JsonSchemaValidator.SupportedKeywords.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static readonly PowerSharp.AgentInterface.Operations.JsonSchemaLimits.DefaultPatternTimeout -> System.TimeSpan
