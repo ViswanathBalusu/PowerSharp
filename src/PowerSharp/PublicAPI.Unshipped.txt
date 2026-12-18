@@ -7654,3 +7654,8 @@ virtual PowerSharp.Formatting.PictureFillMode.EqualityContract.get -> System.Typ
 virtual PowerSharp.Formatting.PictureFillMode.Equals(PowerSharp.Formatting.PictureFillMode? other) -> bool
 virtual PowerSharp.Formatting.PictureFillMode.PrintMembers(System.Text.StringBuilder! builder) -> bool
 ~override PowerSharp.Pictures.ImageReference.Equals(object obj) -> bool
+PowerSharp.AgentInterface.History.PresentationHistory.CanRedo.get -> bool
+PowerSharp.AgentInterface.History.PresentationHistory.CanUndo.get -> bool
+PowerSharp.AgentInterface.History.PresentationHistory.Redo() -> PowerSharp.AgentInterface.ChangeSet?
+PowerSharp.AgentInterface.History.PresentationHistory.Undo() -> PowerSharp.AgentInterface.ChangeSet?
+PowerSharp.AgentInterface.History.PresentationHistory.UndoneChangeSets.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ChangeSet!>!

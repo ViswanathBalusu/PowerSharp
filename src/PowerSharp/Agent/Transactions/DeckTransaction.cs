@@ -280,6 +280,48 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
         }
     }
 
+    /// <summary>
+    /// Undoes the changes of a recorded change set as one change of the presentation, the way <see cref="Rollback"/> undoes those of an open
+    /// transaction, and returns the records that describe the undo, so that reverting them in turn puts the changes back (history undo and
+    /// redo, spec 38 FR-AIX-040, FR-AIX-153). The journal is suspended meanwhile, so the undo itself is recorded by no journal; the version
+    /// grows by one.
+    /// </summary>
+    /// <param name="presentation">The presentation the changes were made to, in the state just after the last of them.</param>
+    /// <param name="records">The changes in the order they happened; none of them may be irreversible.</param>
+    /// <returns>The records of the undo, in the order its mutations happened.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// A record cannot be undone, or the model is not in the state the changes left it in; the presentation may then hold part of the undo.
+    /// </exception>
+    internal static ChangeRecord[] Revert(Presentation presentation, IReadOnlyList<ChangeRecord> records)
+    {
+        PresentationVersion stamp = presentation.VersionStamp;
+        IChangeJournal? journal = stamp.Journal;
+        var inverses = new List<ChangeRecord>(records.Count);
+        stamp.SetJournal(null);
+        try
+        {
+            using var mutation = MutationScope.Begin(stamp);
+            stamp.BeginBatch();
+            try
+            {
+                for (int i = records.Count - 1; i >= 0; i--)
+                {
+                    records[i].Revert(inverses);
+                }
+            }
+            finally
+            {
+                stamp.EndBatch(presentation, changed: true);
+            }
+        }
+        finally
+        {
+            stamp.SetJournal(journal);
+        }
+
+        return [.. inverses];
+    }
+
     /// <summary>Detaches the ambient transaction from the presentation: it stops describing mutations and drops what it recorded.</summary>
     /// <exception cref="InvalidOperationException">The transaction is not the ambient transaction of history.</exception>
     public void Detach()

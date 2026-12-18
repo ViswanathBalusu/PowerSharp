@@ -7,8 +7,8 @@ using PowerSharp.AgentInterface.History;
 namespace PowerSharp;
 
 // The history of the presentation (spec 38 section 6.5, FR-AIX-040, T38.06.01): opt-in through CreateOptions.EnableHistory and
-// LoadOptions.EnableHistory, carried by Presentation.History from then on. Change sets are recorded by T38.06.02; undo, redo and
-// checkpoints arrive with the later tasks of S38.06.
+// LoadOptions.EnableHistory, carried by Presentation.History from then on. Change sets are recorded by T38.06.02, undone and redone by
+// T38.06.03; checkpoints arrive with the later tasks of S38.06.
 public sealed partial class Presentation
 {
     private PresentationHistory? _history;

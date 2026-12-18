@@ -15,8 +15,9 @@ namespace PowerSharp.Tests.Agent.Transactions;
 /// <remarks>
 /// The PPTX writer is a stub in this build (E21 is open), so the transaction tests compare this dump instead of saved bytes; it is
 /// stricter, as it also covers state that a writer does not emit. Left out: the version stamp (the version keeps growing by design,
-/// FR-ARC-031), the mutation guard, the blob store (blobs are immutable and never removed; nodes refer to them by ID, which the dump
-/// covers), delegates and caches that are recomputed from the version. Unordered collections are written sorted and shallow.
+/// FR-ARC-031), the history (it describes changes, not the deck), the mutation guard, the blob store (blobs are immutable and never
+/// removed; nodes refer to them by ID, which the dump covers), delegates and caches that are recomputed from the version. Unordered
+/// collections are written sorted and shallow.
 /// </remarks>
 internal sealed class ModelStateDump
 {
@@ -65,6 +66,7 @@ internal sealed class ModelStateDump
     private static bool IsSkipped(Type type)
     {
         return type == typeof(PresentationVersion)
+            || type == typeof(PowerSharp.AgentInterface.History.PresentationHistory)
             || type == typeof(MutationGuard)
             || type == typeof(PowerSharp.Primitives.Blobs.BlobStore)
             || type == typeof(IdAllocator)

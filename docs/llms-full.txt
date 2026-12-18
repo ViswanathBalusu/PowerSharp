@@ -412,11 +412,16 @@ static Default { get; } -> HistoryOptions
 
 ```text
 BeginChangeSet(string? label = null) -> PowerSharp.AgentInterface.ChangeSetScope
+CanRedo { get; } -> bool
+CanUndo { get; } -> bool
 ChangeSets { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ChangeSet>
 EvictedCount { get; } -> long
 IsScopeOpen { get; } -> bool
 MaxBytes { get; } -> long
 Options { get; } -> HistoryOptions
+Redo() -> PowerSharp.AgentInterface.ChangeSet?
+Undo() -> PowerSharp.AgentInterface.ChangeSet?
+UndoneChangeSets { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ChangeSet>
 UsedBytes { get; } -> long
 ```
 

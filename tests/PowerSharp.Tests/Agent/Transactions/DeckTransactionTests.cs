@@ -492,8 +492,8 @@ public sealed class DeckTransactionTests
         return "Irreversible: " + string.Join("; ", records.Select(static record => record.Scope.GetType().Name + " " + ((IrreversibleChangeRecord)record).Change.ToString() + " " + record.Node?.GetType().Name));
     }
 
-    /// <summary>A deck with every kind of node the model has so far, and the edits that change each of them.</summary>
-    private sealed class Deck
+    /// <summary>A deck with every kind of node the model has so far, and the edits that change each of them; the history tests reuse it.</summary>
+    internal sealed class Deck
     {
         private readonly List<(ModelNode Node, object? Owner)> _identities = [];
 

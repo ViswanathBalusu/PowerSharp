@@ -26,8 +26,9 @@ public enum ChangeSetSource
 /// <remarks>
 /// <para>
 /// Change sets are read-only and belong to the <see cref="PresentationHistory"/> that recorded them; they are listed in
-/// <see cref="PresentationHistory.ChangeSets"/>, oldest first. Undo and redo, which replay the changes of a set, are part of later work in
-/// section 6.5.
+/// <see cref="PresentationHistory.ChangeSets"/>, oldest first. <see cref="PresentationHistory.Undo"/> takes the changes of the newest set back
+/// and moves it to <see cref="PresentationHistory.UndoneChangeSets"/>; <see cref="PresentationHistory.Redo"/> makes them again and moves it
+/// back. The properties of a set, its versions included, stay those it was recorded with.
 /// </para>
 /// </remarks>
 public sealed class ChangeSet
@@ -105,6 +106,9 @@ public sealed class ChangeSet
     /// <summary>Gets the presentation the changes were made to.</summary>
     internal Presentation Presentation { get; }
 
-    /// <summary>Gets the changes in the order they happened.</summary>
-    internal IReadOnlyList<ChangeRecord> Records { get; }
+    /// <summary>
+    /// Gets the changes in the order they happened. Undo replaces them with the records of the undo, which redo reverts in turn, and redo
+    /// replaces those with the records of the redo (<see cref="PresentationHistory.Undo"/>).
+    /// </summary>
+    internal IReadOnlyList<ChangeRecord> Records { get; set; }
 }

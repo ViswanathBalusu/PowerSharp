@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 
@@ -113,6 +114,15 @@ internal abstract class ChangeRecord
     /// <summary>Undoes the change. Called by the transaction, in reverse order, with its journal suspended.</summary>
     internal abstract void Undo();
 
+    /// <summary>
+    /// Undoes the change like <see cref="Undo"/> and adds to <paramref name="inverses"/> the records that describe the undo itself, in the
+    /// order its mutations happen, so that undoing those records in reverse order puts the change back (history redo, spec 38 FR-AIX-040).
+    /// Called with the journal suspended, against the state just after the change.
+    /// </summary>
+    /// <param name="inverses">The list that receives the records of the undo.</param>
+    /// <exception cref="InvalidOperationException">The change cannot be undone, or the model is not in the state the change left it in.</exception>
+    internal abstract void Revert(List<ChangeRecord> inverses);
+
     /// <summary>Records the undo of a change of <paramref name="scope"/> with the version stamp, so that caches and the layout state of text follow it.</summary>
     /// <param name="scope">The node or presentation that the undo changed.</param>
     private protected static void Touch(object scope)
@@ -149,6 +159,13 @@ internal sealed class FieldChangeRecord<T> : ChangeRecord
     {
         FieldAddress.At<T>(Scope, _offset) = _oldValue;
         Touch(Scope);
+    }
+
+    /// <inheritdoc/>
+    internal override void Revert(List<ChangeRecord> inverses)
+    {
+        inverses.Add(new FieldChangeRecord<T>(Scope, _offset, FieldAddress.At<T>(Scope, _offset)));
+        Undo();
     }
 }
 
@@ -199,6 +216,16 @@ internal sealed class SlotChangeRecord<TChild> : ChangeRecord
         _oldChild?.AttachTo(_owner);
         slot = _oldChild;
         Touch(_owner);
+    }
+
+    /// <inheritdoc/>
+    internal override void Revert(List<ChangeRecord> inverses)
+    {
+        TChild? current = _slots is null ? FieldAddress.At<TChild?>(_owner, _offset) : _slots[_index];
+        inverses.Add(_slots is null
+            ? new SlotChangeRecord<TChild>(_owner, _offset, current)
+            : new SlotChangeRecord<TChild>(_owner, _slots, _index, current));
+        Undo();
     }
 }
 
@@ -255,6 +282,62 @@ internal sealed class CollectionChangeRecord : ChangeRecord
         _edit.Collection.Undo(in _edit);
     }
 
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The undo of an insert is a remove and the other way round, a replace and a move have inverses of their own kind, the undo of a range
+    /// removes its items one by one from the same position, and the undo of a clear inserts the items back as one range. The anchors of
+    /// preserved content are taken before the undo, so that undoing the inverse puts them back exactly.
+    /// </remarks>
+    internal override void Revert(List<ChangeRecord> inverses)
+    {
+        IJournaledCollection collection = _edit.Collection;
+        var items = (IReadOnlyList<ModelNode>)collection;
+        PreservedContent? preserved = _edit.Preserved;
+        PreservedPayload[]? anchors = preserved?.SnapshotPayloads();
+        switch (_edit.Kind)
+        {
+            case CollectionEditKind.Insert:
+                Add(inverses, CollectionEditKind.Remove, _edit.Index, -1, 1, _edit.Item);
+                break;
+            case CollectionEditKind.InsertRange:
+                for (int i = 0; i < _edit.Count; i++)
+                {
+                    // Undoing these removes in reverse order inserts the last item first; the anchors go back with the first item.
+                    inverses.Add(new CollectionChangeRecord(new CollectionEdit(
+                        collection,
+                        CollectionEditKind.Remove,
+                        _edit.Index,
+                        -1,
+                        1,
+                        items[_edit.Index + i],
+                        null,
+                        i == 0 ? preserved : null,
+                        i == 0 ? anchors : null)));
+                }
+
+                break;
+            case CollectionEditKind.Remove:
+                Add(inverses, CollectionEditKind.Insert, _edit.Index, -1, 1, _edit.Item);
+                break;
+            case CollectionEditKind.Replace:
+                Add(inverses, CollectionEditKind.Replace, _edit.Index, -1, 1, items[_edit.Index]);
+                break;
+            case CollectionEditKind.Move:
+                Add(inverses, CollectionEditKind.Move, _edit.PreviousIndex, _edit.Index, 1, _edit.Item);
+                break;
+            default:
+                Add(inverses, CollectionEditKind.InsertRange, 0, -1, _edit.Items?.Length ?? 0, null);
+                break;
+        }
+
+        Undo();
+
+        void Add(List<ChangeRecord> list, CollectionEditKind kind, int index, int previousIndex, int count, ModelNode? item)
+        {
+            list.Add(new CollectionChangeRecord(new CollectionEdit(collection, kind, index, previousIndex, count, item, null, preserved, anchors)));
+        }
+    }
+
     private static ChangeRecordKind KindOf(CollectionEditKind kind)
     {
         return kind switch
@@ -291,6 +374,13 @@ internal sealed class PreservedChangeRecord : ChangeRecord
         _content.RestorePayloads(_before);
         Touch(_content.Owner);
     }
+
+    /// <inheritdoc/>
+    internal override void Revert(List<ChangeRecord> inverses)
+    {
+        inverses.Add(new PreservedChangeRecord(_content));
+        Undo();
+    }
 }
 
 /// <summary>An in-place change of a list held by a node; the undo puts the old items back.</summary>
@@ -316,6 +406,13 @@ internal sealed class ListChangeRecord<T> : ChangeRecord
         _list.Clear();
         _list.AddRange(_before);
         Touch(Scope);
+    }
+
+    /// <inheritdoc/>
+    internal override void Revert(List<ChangeRecord> inverses)
+    {
+        inverses.Add(new ListChangeRecord<T>((ModelNode)Scope, _list));
+        Undo();
     }
 }
 
@@ -343,6 +440,13 @@ internal sealed class SetChangeRecord<T> : ChangeRecord
         _set.UnionWith(_before);
         Touch(Scope);
     }
+
+    /// <inheritdoc/>
+    internal override void Revert(List<ChangeRecord> inverses)
+    {
+        inverses.Add(new SetChangeRecord<T>((ModelNode)Scope, _set));
+        Undo();
+    }
 }
 
 /// <summary>A detached root that the transaction started tracking; the undo ends the tracking.</summary>
@@ -361,6 +465,13 @@ internal sealed class TrackingRecord : ChangeRecord
     {
         Node!.Untrack(_stamp);
     }
+
+    /// <inheritdoc/>
+    /// <remarks>Tracking is bookkeeping of an open transaction, not a change of the deck: the undo ends it and has no inverse.</remarks>
+    internal override void Revert(List<ChangeRecord> inverses)
+    {
+        Undo();
+    }
 }
 
 /// <summary>A mutation that did not describe itself to the transaction: it is kept for the report, and its undo does nothing.</summary>
@@ -378,5 +489,11 @@ internal sealed class IrreversibleChangeRecord : ChangeRecord
     /// <inheritdoc/>
     internal override void Undo()
     {
+    }
+
+    /// <inheritdoc/>
+    internal override void Revert(List<ChangeRecord> inverses)
+    {
+        throw new InvalidOperationException("A " + Change.ToString() + " change that did not describe itself to the journal cannot be undone.");
     }
 }
