@@ -168,7 +168,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.02.04 — Dashes, caps on dashes and miter fallback
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T25.02.01
 - Spec: FR-RAS-113, FR-RAS-114, RR-RAS-005
