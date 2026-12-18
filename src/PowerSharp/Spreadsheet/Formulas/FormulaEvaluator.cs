@@ -424,6 +424,10 @@ internal sealed class FormulaEvaluator
                 return FormulaValue.FromScalar(CellValue.Empty);
             case FormulaFunctionCallExpression call:
                 return _functions?.Call(call, this) ?? FormulaValue.FromError(CellError.Name);
+            case FormulaNameExpression { Prefix: not FormulaPrefix.Parameter, Sheet: not { WorkbookIndex: > 0 } } name when References.Names is DefinedNameResolver names:
+                // A defined name is evaluated, not only resolved: a constant or a formula gives its value, a name of references its
+                // references, and a cycle through names gives #REF! (FR-CHM-302). A name of another workbook goes to the reference resolver.
+                return names.EvaluateName(name, References, _functions, _cells);
             case FormulaCellExpression or FormulaAreaExpression or FormulaLineRangeExpression or FormulaNameExpression:
                 return References.TryResolve(node, out ReferenceValue? reference)
                     ? FormulaValue.FromReference(reference)

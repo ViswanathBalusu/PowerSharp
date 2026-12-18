@@ -1608,7 +1608,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.20.09 — Names in the evaluator
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T16.20.04, T16.20.08
 - Spec: FR-CHM-302, FR-CHM-303

@@ -707,4 +707,169 @@ public sealed class FormulaEvaluatorTests
         string formula = "1" + string.Concat(Enumerable.Repeat("+1", 4_000));
         AssertNumber(4_001, formula);
     }
+
+    // ------------------------------------------------------------------ defined names (T16.20.09, FR-CHM-302)
+
+    private static FormulaEvaluator NameEvaluator(ChartWorkbook book, string cell, Action<IReadOnlyList<DefinedName>>? onCycle = null, IFormulaFunctions? functions = null, IFormulaCellValues? cells = null)
+    {
+        Cell at = book.GetCell(cell);
+        var names = new DefinedNameResolver(book, at.Worksheet, at.Row, at.Column, null, onCycle);
+        return new FormulaEvaluator(names.CreateReferenceResolver(), (at.Row, at.Column), functions, cells);
+    }
+
+    private static CellValue EvalName(ChartWorkbook book, string formula, string cell = "Sheet1!J20", Action<IReadOnlyList<DefinedName>>? onCycle = null, IFormulaFunctions? functions = null)
+    {
+        return NameEvaluator(book, cell, onCycle, functions).EvaluateResult(FormulaParser.Parse(formula, FormulaParseContext.CellFormula, book.Options));
+    }
+
+    [TestMethod]
+    public void Names_Constants_GiveTheirValues()
+    {
+        ChartWorkbook book = NewBook();
+        book.AddDefinedName("Rate", "0.25");
+        book.AddDefinedName("Greeting", "\"hi\"");
+        book.AddDefinedName("Neg", "-4");
+        book.AddDefinedName("Pct", "50%");
+        book.AddDefinedName("Flag", "TRUE");
+        book.AddDefinedName("Grid", "{1,2;3,4}");
+        book.AddDefinedName("Oops", "#DIV/0!");
+
+        Assert.AreEqual(CellValue.FromNumber(1), EvalName(book, "Rate*4"));
+        Assert.AreEqual(CellValue.FromText("hi!"), EvalName(book, "Greeting&\"!\""));
+        Assert.AreEqual(CellValue.FromNumber(-4), EvalName(book, "Neg"));
+        Assert.AreEqual(CellValue.FromNumber(1.5), EvalName(book, "Pct+1"));
+        Assert.AreEqual(CellValue.FromBoolean(true), EvalName(book, "Flag"));
+        Assert.AreEqual(CellValue.FromError(CellError.Div0), EvalName(book, "Oops+1"));
+        Assert.AreEqual(CellValue.FromNumber(1), EvalName(book, "Grid"), "an array constant reduces to its top-left element");
+
+        FormulaValue grid = NameEvaluator(book, "Sheet1!J20").Evaluate(FormulaParser.Parse("Grid", FormulaParseContext.CellFormula, book.Options));
+        Assert.AreEqual(FormulaValueKind.Array, grid.Kind);
+        Assert.AreEqual(CellValue.FromNumber(4), grid.Array!.Get(1, 1));
+    }
+
+    [TestMethod]
+    public void Names_Formulas_AreEvaluatedRelativeToTheFormulaCell()
+    {
+        ChartWorkbook book = NewBook();
+        book.AddDefinedName("Rate", "0.5");
+        book.AddDefinedName("Total", "Sheet1!$A$1*2+Rate");
+        book.AddDefinedName("Chained", "Total&\"!\"");
+        book.AddDefinedName("LeftPlusOne", "Sheet1!XFD1+1");
+        book.AddDefinedName("Seven", "SEVEN()+1");
+        book.GetCell("Sheet1!I20").SetValue(41d);
+        book.GetCell("Sheet1!C3").SetValue(5d);
+
+        Assert.AreEqual(CellValue.FromNumber(20.5), EvalName(book, "Total"));
+        Assert.AreEqual(CellValue.FromText("20.5!"), EvalName(book, "Chained"));
+
+        // The relative reference of the name is an offset from A1 moved to the formula cell: the cell to its left.
+        Assert.AreEqual(CellValue.FromNumber(42), EvalName(book, "LeftPlusOne"));
+        Assert.AreEqual(CellValue.FromNumber(6), EvalName(book, "LeftPlusOne", "Sheet1!D3"));
+
+        // The function table of the evaluator reaches the formula of a name.
+        Assert.AreEqual(CellValue.FromNumber(8), EvalName(book, "Seven", functions: new StubFunctions()));
+        Assert.AreEqual(CellValue.FromError(CellError.Name), EvalName(book, "Seven"));
+    }
+
+    [TestMethod]
+    public void Names_Formulas_ReadCellsThroughTheSeam()
+    {
+        ChartWorkbook book = NewBook();
+        book.AddDefinedName("Plus", "Sheet1!$A$1+1");
+        var cells = new FixedCells(CellValue.FromNumber(99));
+
+        CellValue value = NameEvaluator(book, "Sheet1!J20", cells: cells).EvaluateResult(FormulaParser.Parse("Plus"));
+
+        Assert.AreEqual(CellValue.FromNumber(100), value);
+        Assert.AreEqual(1, cells.Reads);
+    }
+
+    [TestMethod]
+    public void Names_OfReferences_StayReferences()
+    {
+        ChartWorkbook book = NewBook();
+        book.AddDefinedName("Sales", "Sheet1!$B$1:$B$5");
+        book.AddDefinedName("Alias", "Sales");
+        book.AddDefinedName("Here", "Sheet1!B1");
+        FormulaExpression sales = FormulaParser.Parse("Sales", FormulaParseContext.CellFormula, book.Options);
+
+        FormulaValue value = NameEvaluator(book, "Sheet1!J2").Evaluate(sales);
+
+        Assert.AreEqual(FormulaValueKind.Reference, value.Kind);
+        Assert.AreEqual(5, value.Reference!.GetCellCount(false));
+        Assert.AreEqual(CellValue.FromNumber(5), EvalName(book, "CELLS(Sales)", functions: new StubFunctions()));
+        Assert.AreEqual(CellValue.FromNumber(5), EvalName(book, "CELLS(Alias)", functions: new StubFunctions()));
+
+        // Implicit intersection with the formula's row: J2 meets B2, J4 meets B4.
+        Assert.AreEqual(CellValue.FromNumber(20), EvalName(book, "Sales", "Sheet1!J2"));
+        Assert.AreEqual(CellValue.FromNumber(40), EvalName(book, "Alias+0", "Sheet1!J4"));
+        Assert.AreEqual(CellValue.FromError(CellError.Value), EvalName(book, "Sales", "Sheet1!J20"));
+
+        // A relative name moves with the cell: B1 is one column from A1, so seen from J2 it is K2.
+        book.GetCell("Sheet1!K2").SetValue(77d);
+        Assert.AreEqual(CellValue.FromNumber(10), EvalName(book, "Here", "Sheet1!A1"));
+        Assert.AreEqual(CellValue.FromNumber(77), EvalName(book, "Here", "Sheet1!J2"));
+    }
+
+    [TestMethod]
+    public void Names_SheetScope_BeatsWorkbookScope()
+    {
+        ChartWorkbook book = NewBook();
+        book.AddDefinedName("Rate", "1");
+        book.AddDefinedName("Rate", "2", localSheetIndex: 1);
+        book.AddDefinedName("Sales", "Sheet1!$B$1");
+        book.AddDefinedName("Sales", "Sheet2!$B$1", localSheetIndex: 1);
+        book.AddDefinedName("OnlyGlobal", "3+0");
+
+        Assert.AreEqual(CellValue.FromNumber(1), EvalName(book, "Rate", "Sheet1!J20"));
+        Assert.AreEqual(CellValue.FromNumber(2), EvalName(book, "Rate", "Sheet2!J20"));
+        Assert.AreEqual(CellValue.FromNumber(10), EvalName(book, "Sales", "Sheet1!A20"));
+        Assert.AreEqual(CellValue.FromNumber(1001), EvalName(book, "Sales", "Sheet2!A20"));
+        Assert.AreEqual(CellValue.FromNumber(3), EvalName(book, "OnlyGlobal", "Sheet2!A20"));
+
+        // A worksheet prefix picks that worksheet's names; the workbook's names are the fallback.
+        Assert.AreEqual(CellValue.FromNumber(2), EvalName(book, "Sheet2!Rate", "Sheet1!J20"));
+        Assert.AreEqual(CellValue.FromNumber(1001), EvalName(book, "Sheet2!Sales", "Sheet1!A20"));
+        Assert.AreEqual(CellValue.FromNumber(3), EvalName(book, "Sheet2!OnlyGlobal", "Sheet1!A20"));
+        Assert.AreEqual(CellValue.FromNumber(1), EvalName(book, "[0]!Rate", "Sheet2!J20"), "[0]! is the workbook scope");
+    }
+
+    [TestMethod]
+    public void Names_Cycles_GiveRefAndReachTheCycleHook()
+    {
+        ChartWorkbook book = NewBook();
+        book.AddDefinedName("Self", "Self+1");
+        book.AddDefinedName("First", "Second+1");
+        book.AddDefinedName("Second", "First+1");
+        var chains = new List<string>();
+        Action<IReadOnlyList<DefinedName>> onCycle = chain => chains.Add(string.Join(">", chain.Select(n => n.Name)));
+
+        Assert.AreEqual(CellValue.FromError(CellError.Ref), EvalName(book, "Self", onCycle: onCycle));
+        Assert.AreEqual(CellValue.FromError(CellError.Ref), EvalName(book, "First*2", onCycle: onCycle));
+
+        Assert.HasCount(2, chains);
+        Assert.AreEqual("Self", chains[0]);
+        Assert.AreEqual("First>Second", chains[1]);
+        Assert.AreEqual(CellValue.FromError(CellError.Ref), EvalName(book, "Self"), "no hook is fine");
+    }
+
+    [TestMethod]
+    public void Names_UndefinedMacroUnknownSheetAndNoResolver_GiveErrors()
+    {
+        ChartWorkbook book = NewBook();
+        book.AddDefinedName("Rate", "0.25");
+        book.AppendDefinedName(new DefinedName("RunIt", "1", null, false) { IsMacro = true });
+        book.AddDefinedName("Broken", "1+");
+
+        Assert.AreEqual(CellValue.FromError(CellError.Name), EvalName(book, "Missing+1"));
+        Assert.AreEqual(CellValue.FromError(CellError.Name), EvalName(book, "RunIt"));
+        Assert.AreEqual(CellValue.FromError(CellError.Name), EvalName(book, "Broken"));
+        Assert.AreEqual(CellValue.FromError(CellError.Ref), EvalName(book, "Nowhere!Rate"));
+
+        // An evaluator without a name resolver knows no names.
+        Assert.AreEqual(CellValue.FromError(CellError.Name), Eval("Rate", book));
+
+        // A name of another workbook goes to the reference resolver, which hands it on: #NAME? without an external-link resolver.
+        Assert.AreEqual(CellValue.FromError(CellError.Name), EvalName(book, "[1]!Rate"));
+    }
 }
