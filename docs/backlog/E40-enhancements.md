@@ -848,7 +848,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.12.05 — Package detectors
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T40.12.01, S06.02
 - Spec: FR-ENH-080
