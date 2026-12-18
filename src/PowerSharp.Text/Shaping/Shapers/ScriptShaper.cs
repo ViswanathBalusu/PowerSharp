@@ -65,6 +65,11 @@ internal abstract class ScriptShaper
             return MyanmarShaper.Instance;
         }
 
+        if (UseShaper.Handles(script))
+        {
+            return UseShaper.Instance;
+        }
+
         return Default;
     }
 

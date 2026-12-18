@@ -31,6 +31,8 @@
     <_PowerSharpUnicodeInput Include="$(PowerSharpRepoRoot)tools/UnicodeGen/*.cs" />
     <!-- The OpenType language system tag table (T12.04.02) is written by the same generate run. -->
     <_PowerSharpUnicodeInput Include="$(PowerSharpRepoRoot)eng/opentype/*.tsv" />
+    <!-- The data files of the Universal Shaping Engine specification (T12.08.06). -->
+    <_PowerSharpUnicodeInput Include="$(PowerSharpRepoRoot)eng/opentype/use/*.txt" />
     <!-- The main file is named explicitly so a deleted output folder still counts as out of date. -->
     <_PowerSharpUnicodeOutput Include="$(_PowerSharpUnicodeGeneratedDir)UnicodeTables.g.cs" />
     <_PowerSharpUnicodeOutput Include="$(_PowerSharpUnicodeGeneratedDir)*.g.cs" />

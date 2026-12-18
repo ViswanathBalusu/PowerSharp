@@ -500,7 +500,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.08.06 — Universal Shaping Engine
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: L
 - Depends on: T12.08.03
 - Spec: FR-LYT-175

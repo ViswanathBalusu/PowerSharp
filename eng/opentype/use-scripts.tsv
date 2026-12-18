@@ -1,0 +1,100 @@
+# The scripts of the Universal Shaping Engine (chapter 12 section 6.10.2, FR-LYT-175, T12.08.06): the table "Registered tags for the
+# Universal Shaping Engine" of the appendix of Microsoft Typography, "Creating and supporting OpenType fonts for the Universal Shaping
+# Engine", https://learn.microsoft.com/en-us/typography/script-development/use (page dated October 2026, retrieved 2026-12-17).
+# Names are the page's, in ASCII: "N'Ko" for its typographic apostrophe, "Seal (Small Seal)" for its quoted name; the asterisk the page
+# puts before Tai Tham (a note that its support is limited) is left out. Tags are the OpenType script tags, padded with spaces to four
+# characters by tools/UnicodeGen/UseCategoriesGen.cs, which reads this file. Scripts whose items chapter 12 section 6.10.2 gives to
+# another shaper (the Arabic shaper's ADLaM, Chorasmian, Hanifi Rohingya, Mandaic, Manichaean, Mongolian, N'Ko, Old Uyghur, Psalter
+# Pahlavi and Sogdian) are listed all the same: the shaper selection tries those shapers first.
+# name	tag
+ADLaM	adlm
+Ahom	ahom
+Balinese	bali
+Batak	batk
+Beria Erfe	berf
+Bhaiksuki	bhks
+Brahmi	brah
+Buginese	bugi
+Buhid	buhd
+Chakma	cakm
+Cham	cham
+Chorasmian	chrs
+Cypro Minoan	cpmn
+Dives Akuru	diak
+Dogra	dogr
+Duployan	dupl
+Egyptian Hieroglyphs	egyp
+Elymaic	elym
+Garay	gara
+Grantha	gran
+Gunjala Gondi	gong
+Gurung Khema	gukh
+Hanifi Rohingya	rohg
+Hanunoo	hano
+Javanese	java
+Jurchen	jurc
+Kaithi	kthi
+Kawi	kawi
+Kayah Li	kali
+Kharoshthi	khar
+Khitan Small Script	kits
+Khojki	khoj
+Khudawadi	sind
+Kirat Rai	krai
+Lepcha	lepc
+Limbu	limb
+Mahajani	mahj
+Makasar	maka
+Mandaic	mand
+Manichaean	mani
+Marchen	marc
+Masaram Gondi	gonm
+Medefaidrin	medf
+Meitei Mayek	mtei
+Miao	plrd
+Modi	modi
+Mongolian	mong
+Multani	mult
+Nag Mundari	nagm
+Nandinagari	nand
+Newa	newa
+N'Ko	nko
+Nyiakeng Puachue Hmong	hmnp
+Old Sogdian	sogo
+Old Uyghur	ougr
+Ol Onal	onao
+Pahawh Hmong	hmng
+Phags-pa	phag
+Proto-Cuneiform	pcun
+Psalter Pahlavi	phlp
+Rejang	rjng
+Saurashtra	saur
+Seal (Small Seal)	seal
+Sharada	shrd
+Siddham	sidd
+Sidetic	sidt
+Sinhala	sinh
+Sogdian	sogd
+Soyombo	soyo
+Sunuwar	sunu
+Sundanese	sund
+Syloti Nagri	sylo
+Tagalog	tglg
+Tagbanwa	tagb
+Tai Le	tale
+Tai Tham	lana
+Tai Viet	tavt
+Tai Yo	tayo
+Takri	takr
+Tangsa	tnsa
+Tibetan	tibt
+Tifinagh	tfng
+Tirhuta	tirh
+Todhri	todr
+Tolong Siki	tols
+Toto	toto
+Tulu Tigalari	tutg
+Vithkuqi	vith
+Wancho	wcho
+Yezidi	yezi
+Zanabazar Square	zanb

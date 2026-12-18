@@ -20,6 +20,8 @@
     <Compile Include="..\..\tools\UnicodeGen\UcdManifest.cs" Link="UnicodeGen\UcdManifest.cs" />
     <Compile Include="..\..\tools\UnicodeGen\TrieBuilder.cs" Link="UnicodeGen\TrieBuilder.cs" />
     <Compile Include="..\..\tools\UnicodeGen\UnicodeTableGenerator.cs" Link="UnicodeGen\UnicodeTableGenerator.cs" />
+    <!-- UseShaperTests compares the classes of the Universal Shaping Engine with the generator's (T12.08.06). -->
+    <Compile Include="..\..\tools\UnicodeGen\UseCategoriesGen.cs" Link="UnicodeGen\UseCategoriesGen.cs" />
   </ItemGroup>
 
 </Project>

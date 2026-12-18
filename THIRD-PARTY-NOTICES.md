@@ -375,6 +375,36 @@ Burmese Word Break Dictionary Data (burmesedict.txt)
  #  --------------------------------------------------------------------------
 ```
 
+### Universal Shaping Engine data files of Microsoft font-tools
+
+Used by: the Universal Shaping Engine of `PowerSharp.Text` (spec 12 section 6.10.2, FR-LYT-175, T12.08.06). The Microsoft specification "Creating and supporting OpenType fonts for the Universal Shaping Engine" (https://learn.microsoft.com/en-us/typography/script-development/use) names three data files of its official repository https://github.com/microsoft/font-tools/tree/main/USE: `IndicSyllabicCategory-Additional.txt` and `IndicPositionalCategory-Additional.txt`, which override Unicode properties for shaping, and `IndicShapingInvalidCluster.txt`, the sequences a cluster may not contain. They are committed under `eng/opentype/use/` as published at commit 9dcd14bcc9d9bb634b813fe06e1aaa2bc0209a7d (2026-09-04, "Updated for Unicode 18.0"), with LF line ends, and pinned by their SHA-256 in `tools/UnicodeGen/UseCategoriesGen.cs`, which compiles them with the UCD into `src/PowerSharp.Text/Shaping/Shapers/Use/UseCategories.g.cs`. The table of script tags of the specification is transcribed in `eng/opentype/use-scripts.tsv`. The tables are data (code points, property values and tags).
+
+License: MIT (SPDX `MIT`), the `LICENSE` file of the repository:
+
+```text
+MIT License
+
+Copyright (c) Microsoft Corporation.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE
+```
+
 ## Bundled test fonts (OFL-1.1)
 
 Used by: every rendering test (spec 36, FR-TST-023): `corpus/fonts/test-font-set.json` lists the set, `TestFontFiles` in `tests/PowerSharp.TestUtilities` serves it. The fonts are corpus files of the group `public-web`: they live in the content-addressed corpus store, are fetched into `corpus/.cache/` by `tools/corpus` and are **not** part of the repository, of any NuGet package or of any sample. The test-only use is the reason they are listed here as well as in the generated corpus notices below.
