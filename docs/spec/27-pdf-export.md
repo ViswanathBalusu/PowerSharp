@@ -946,6 +946,16 @@ Common font set for non-embedded ASCII text (FR-PDF-200). The base-14 families m
 
 Non-embedded simple fonts always carry `/FirstChar 32 /LastChar 126 /Widths` from the font used for layout, so positions do not depend on the viewer's substitute.
 
+Font descriptor values (FR-PDF-188), the same for embedded and non-embedded fonts. `/Flags` is Symbolic (4) for every CIDFont and Nonsymbolic (32) for a non-embedded simple font; FixedPitch (1) comes from `post` `isFixedPitch`; Serif (2) from `OS/2` `sFamilyClass` classes 1 to 5 and 7 (for class 0, from PANOSE family type 2 with serif style 2 to 10); Italic (64) from `OS/2` `fsSelection`, `head` `macStyle` or a non-zero `post` italic angle. `/Ascent` and `/Descent` come from `hhea` (the descent never positive), `/CapHeight` from `OS/2` `sCapHeight` or 70% of the ascent when the table has none, and `/FontBBox` from the `head` box widened to whole thousandths of an em (the box from the descent to the ascent when `head` has no box of positive size). `/StemV` comes from `usWeightClass` rounded to the nearest class of 100 (halves up, clamped to 100 to 900) by this fixed table:
+
+| usWeightClass | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 |
+|---|---|---|---|---|---|---|---|---|---|
+| `/StemV` | 50 | 60 | 70 | 80 | 100 | 120 | 140 | 160 | 180 |
+
+The table is anchored on the standard stem widths of the base-14 Helvetica and Times metrics (about 85 regular and 140 bold) and rises by 10 per class below Regular and 20 per class above it. Viewers read `/StemV` only to pick a substitute, so any monotone table conforms; a fixed one keeps the output deterministic.
+
+`/W` under PDF/A-1 (FR-PDF-210): the 8,191 elements of an array are counted conservatively as every number of `/W` plus every nested array as one element (an entry `c [w1 … wn]` is n + 2, an entry `c1 c2 w` is 3); when that count exceeds 8,191 the glyphs, in ascending order, are cut into the longest runs that fit and each run becomes a Type 0 font of its own with its own `/DW`.
+
 ToUnicode construction per Type 0 font:
 
 1. For every shown glyph, take its cluster from the run's cluster map: the source text range and the glyphs it produced.
@@ -954,7 +964,9 @@ ToUnicode construction per Type 0 font:
 4. The first mapping of a glyph in document order wins; later conflicting uses get ActualText spans (FR-PDF-190).
 5. The CMap is written as `/CIDInit /ProcSet findresource begin`, `/CMapName /Adobe-Identity-UCS`, `/CMapType 2`, codespace `<0000> <FFFF>`, then `bfrange` entries for runs of consecutive CIDs with consecutive single code points and `bfchar` entries for the rest, at most 100 entries per block, values in UTF-16BE (surrogate pairs above U+FFFF).
 
-Subset tags: the six letters are the first six bytes of SHA-256(font identity ‖ sorted glyph IDs), each taken modulo 26 and added to `A`.
+Subset tags: the six letters are the first six bytes of SHA-256(font identity ‖ glyph set), each taken modulo 26 and added to `A`. The font identity is the SHA-256 content hash of the font program (32 bytes), the face index (4 bytes), the number of variation coordinates (2 bytes) and each normalized variation coordinate (the F2DOT14 value as 4 signed bytes; trailing zero coordinates are dropped, so a static face and the default instance of a variable face have none); the glyph set is the glyph IDs that the document shows with the font, ascending and each once, 2 bytes each (glyph 0 and composite components are in the subset but not in the tag); all numbers are big-endian. Reason: the content hash tells apart files with the same family name, the face index tells apart the members of a collection that share one hash, and the coordinates tell apart the instances of one variable face, which are separate static programs (FR-PDF-211); descriptive fields such as name or weight are left out because they derive from the program and would tie the tag to font-database metadata; the coordinate count makes the input prefix-free so that a coordinate is never read as two glyph IDs. A full font (`Embedding = Full`, `fsType` bit 0x0100, or a subset replaced by the whole program after `PS2718`) has no tag and its base font name is the bare PostScript name.
+
+CIDSet (FR-PDF-209): under PDF/A-1 the descriptor of a CIDFont subset carries `/CIDSet`, a stream of one bit per CID with bit `0x80 >> (cid mod 8)` of byte `cid / 8` set for each CID that the font program holds (CID equals glyph ID): the shown glyphs, glyph 0 and the components of composite or accented glyphs that the subsetter kept, not the empty placeholders of the retained numbering; it ends at the byte of the highest CID. Full fonts and every other profile have no `/CIDSet`.
 
 ### 6.10 Color glyphs
 

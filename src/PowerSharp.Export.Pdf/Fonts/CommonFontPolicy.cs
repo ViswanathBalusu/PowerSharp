@@ -466,7 +466,7 @@ internal sealed class CommonFontPolicy
     private static int[] ComputeWidths(FontFace face)
     {
         int[] widths = new int[WidthCount];
-        long unitsPerEm = face.UnitsPerEm;
+        int unitsPerEm = face.UnitsPerEm;
         for (int i = 0; i < widths.Length; i++)
         {
             if (!face.TryGetGlyph(PdfCommonFont.FirstChar + i, out ushort glyph))
@@ -474,17 +474,10 @@ internal sealed class CommonFontPolicy
                 glyph = 0;
             }
 
-            widths[i] = (int)ScaleTo1000(face.GetGlyphMetrics(glyph).Advance, unitsPerEm);
+            widths[i] = WidthArrayBuilder.ScaleToGlyphSpace(face.GetGlyphMetrics(glyph).Advance, unitsPerEm);
         }
 
         return widths;
-    }
-
-    private static long ScaleTo1000(long value, long unitsPerEm)
-    {
-        long scaled = value * 1000;
-        long half = unitsPerEm / 2;
-        return scaled >= 0 ? (scaled + half) / unitsPerEm : -((-scaled + half) / unitsPerEm);
     }
 
     // The PostScript name of the face when it is a usable PDF name, otherwise the family without spaces with the style appended, as Windows names TrueType fonts.
@@ -557,51 +550,19 @@ internal sealed class CommonFontPolicy
         values.EndDictionary();
     }
 
-    // The descriptor of a non-embedded TrueType font: the values the viewer needs to pick and fit a substitute, from the face and in 1/1000 em.
+    // The descriptor of a non-embedded TrueType font: the values the viewer needs to pick and fit a substitute, taken from the face by the rules
+    // of every descriptor (FR-PDF-188), with the Nonsymbolic flag of a simple font in WinAnsi encoding in place of the Symbolic flag of a CIDFont.
     private static void WriteDescriptor(PdfValueWriter values, PdfCommonFont font)
     {
-        FontFace face = font.Face;
-        FontMetrics metrics = face.Metrics;
-        long unitsPerEm = face.UnitsPerEm;
-        long ascent = ScaleTo1000(metrics.Ascender, unitsPerEm);
-        long descent = ScaleTo1000(Math.Min(metrics.Descender, 0), unitsPerEm);
-        long capHeight = metrics.CapHeight > 0 ? ScaleTo1000(metrics.CapHeight, unitsPerEm) : ascent;
-        int flags = 32;
-        if (metrics.IsFixedPitch)
-        {
-            flags |= 1;
-        }
+        FontDescriptorValues descriptor = FontDescriptorBuilder.Describe(font.Face, default, symbolic: false);
 
+        // The font is italic when the run's face says so (an oblique face included), whatever the font's own tables record.
         if (font.IsItalic)
         {
-            flags |= 64;
+            descriptor = descriptor with { Flags = descriptor.Flags | FontDescriptorBuilder.ItalicFlag };
         }
 
-        values.BeginDictionary();
-        values.WriteName("Type"u8);
-        values.WriteName("FontDescriptor"u8);
-        values.WriteName("FontName"u8);
-        values.WriteName(font.BaseFont);
-        values.WriteName("Flags"u8);
-        values.WriteInteger(flags);
-        values.WriteName("FontBBox"u8);
-        values.BeginArray();
-        values.WriteInteger(0);
-        values.WriteInteger(descent);
-        values.WriteInteger(1000);
-        values.WriteInteger(ascent);
-        values.EndArray();
-        values.WriteName("ItalicAngle"u8);
-        values.WriteReal(metrics.ItalicAngle.Degrees);
-        values.WriteName("Ascent"u8);
-        values.WriteInteger(ascent);
-        values.WriteName("Descent"u8);
-        values.WriteInteger(descent);
-        values.WriteName("CapHeight"u8);
-        values.WriteInteger(capHeight);
-        values.WriteName("StemV"u8);
-        values.WriteInteger(font.IsBold ? 160 : 80);
-        values.EndDictionary();
+        FontDescriptorBuilder.Write(values, font.BaseFont, descriptor);
     }
 
     // The font program hash and the face index make the identity of a face, as in PdfFontRegistry.

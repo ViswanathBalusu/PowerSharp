@@ -509,7 +509,7 @@ public sealed class CommonFontPolicyTests
         StringAssert.Matches(text, new Regex(@"/ItalicAngle\s+-12\b"));
         StringAssert.Matches(text, new Regex(@"/Ascent\s+905\b"));
         StringAssert.Matches(text, new Regex(@"/Descent\s+-212\b"));
-        StringAssert.Matches(text, new Regex(@"/StemV\s+160\b"));
+        StringAssert.Matches(text, new Regex(@"/StemV\s+140\b"));
         Assert.DoesNotContain("FontFile", text, StringComparison.Ordinal);
     }
 

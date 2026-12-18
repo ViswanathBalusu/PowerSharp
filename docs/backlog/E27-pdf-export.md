@@ -639,12 +639,12 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.09.04 — Widths and font descriptors
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: S
 - Depends on: T27.09.02
 - Spec: FR-PDF-187, FR-PDF-188, FR-PDF-210
 - Files: src/PowerSharp.Export.Pdf/Fonts/WidthArrayBuilder.cs, src/PowerSharp.Export.Pdf/Fonts/FontDescriptorBuilder.cs
-- Done when: `/W` uses consecutive and equal-width range forms with `/DW` the most frequent width (integers from `hmtx`); descriptors carry flags, box, angle, ascent, descent, cap height (fallback 70% of ascent), `StemV` from the weight table; under PDF/A-1 fonts are split when `/W` would exceed 8,191 elements.
+- Done when: `/W` uses consecutive and equal-width range forms with `/DW` the most frequent width (integers from `hmtx`); descriptors carry flags, box, angle, ascent, descent, cap height (fallback 70% of ascent), `StemV` from the weight table; under PDF/A-1 `WidthArrayBuilder.Partition` gives the runs a font splits into when `/W` would exceed 8,191 elements (writing the split fonts is T27.09.08).
 - Tests: tests/PowerSharp.Export.Pdf.Tests/Fonts/WidthArrayBuilderTests.cs (compaction, DW choice, split threshold), descriptor goldens for Latin, CJK and symbol fonts.
 
 #### T27.09.05 — Subset tags, full embedding and CIDSet
@@ -676,6 +676,16 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 - Files: src/PowerSharp.Export.Pdf/Fonts/CommonFontPolicy.cs
 - Done when: When enabled and allowed, ASCII-only one-to-one runs in base-14 equivalents or `AdditionalCommonFamilies` use non-embedded simple fonts with WinAnsi encoding and `/Widths` 32–126; symbol fonts never qualify; profiles requiring embedding override with `PS2702`.
 - Tests: tests/PowerSharp.Export.Pdf.Tests/Fonts/CommonFontPolicyTests.cs (qualifying and non-qualifying runs, base-14 name mapping, PDF/A override).
+
+#### T27.09.08 — PDF/A-1 font splitting
+
+- Status: todo
+- Estimate: S
+- Depends on: T27.09.04, T27.10.01
+- Spec: FR-PDF-210
+- Files: src/PowerSharp.Export.Pdf/Fonts/PdfFontRegistry.cs
+- Done when: Under PDF/A-1 a font whose `/W` would exceed 8,191 elements is written as one Type 0 font per run of `WidthArrayBuilder.Partition`, each with its own subset, widths and descriptor, and the text writer selects the font of each glyph's run.
+- Tests: tests/PowerSharp.Export.Pdf.Tests/Fonts/PdfA1FontSplitTests.cs renders a run over more glyphs than one font allows and checks every `/W` stays within the limit and the text extracts in order.
 
 ### S27.10 — Text output
 
