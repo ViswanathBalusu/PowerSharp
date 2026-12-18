@@ -41,7 +41,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.01.01 — DeckDiff model and DiffOptions
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-001, FR-ENH-010

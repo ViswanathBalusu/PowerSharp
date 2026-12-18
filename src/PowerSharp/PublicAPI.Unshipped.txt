@@ -6271,3 +6271,84 @@ static PowerSharp.RichText.AgentText.IsBoundary(PowerSharp.RichText.TextBody! bo
 static PowerSharp.RichText.AgentText.ToBodyOffset(PowerSharp.RichText.TextBody! body, int paragraphIndex, int paragraphOffset) -> int
 static PowerSharp.RichText.AgentText.TryGetItemOffset(PowerSharp.RichText.Paragraph! paragraph, int offset, out int itemIndex, out int itemOffset) -> bool
 static PowerSharp.RichText.AgentText.TryGetParagraphOffset(PowerSharp.RichText.TextBody! body, int bodyOffset, out int paragraphIndex, out int paragraphOffset) -> bool
+PowerSharp.Diffing.DeckDiff
+PowerSharp.Diffing.DeckDiff.Changes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Diffing.DiffChange!>!
+PowerSharp.Diffing.DeckDiff.Count.get -> int
+PowerSharp.Diffing.DeckDiff.DeckDiff(System.Collections.Generic.IEnumerable<PowerSharp.Diffing.DiffChange!>! changes) -> void
+PowerSharp.Diffing.DeckDiff.Equals(PowerSharp.Diffing.DeckDiff? other) -> bool
+PowerSharp.Diffing.DeckDiff.IsEmpty.get -> bool
+PowerSharp.Diffing.DiffChange
+PowerSharp.Diffing.DiffChange.AfterRef.get -> PowerSharp.Agent.Refs.ElementRef?
+PowerSharp.Diffing.DiffChange.AfterValue.get -> System.Text.Json.JsonElement?
+PowerSharp.Diffing.DiffChange.BeforeRef.get -> PowerSharp.Agent.Refs.ElementRef?
+PowerSharp.Diffing.DiffChange.BeforeValue.get -> System.Text.Json.JsonElement?
+PowerSharp.Diffing.DiffChange.DiffChange(PowerSharp.Diffing.DiffChangeKind kind, PowerSharp.Diffing.DiffElementKind elementKind, PowerSharp.Agent.Refs.ElementRef? beforeRef, PowerSharp.Agent.Refs.ElementRef? afterRef, string? propertyPath = null, System.Text.Json.JsonElement? beforeValue = null, System.Text.Json.JsonElement? afterValue = null) -> void
+PowerSharp.Diffing.DiffChange.ElementKind.get -> PowerSharp.Diffing.DiffElementKind
+PowerSharp.Diffing.DiffChange.Equals(PowerSharp.Diffing.DiffChange? other) -> bool
+PowerSharp.Diffing.DiffChange.Kind.get -> PowerSharp.Diffing.DiffChangeKind
+PowerSharp.Diffing.DiffChange.PropertyPath.get -> string?
+PowerSharp.Diffing.DiffChangeKind
+PowerSharp.Diffing.DiffChangeKind.Added = 0 -> PowerSharp.Diffing.DiffChangeKind
+PowerSharp.Diffing.DiffChangeKind.Changed = 3 -> PowerSharp.Diffing.DiffChangeKind
+PowerSharp.Diffing.DiffChangeKind.Moved = 2 -> PowerSharp.Diffing.DiffChangeKind
+PowerSharp.Diffing.DiffChangeKind.Removed = 1 -> PowerSharp.Diffing.DiffChangeKind
+PowerSharp.Diffing.DiffElementKind
+PowerSharp.Diffing.DiffElementKind.Chart = 6 -> PowerSharp.Diffing.DiffElementKind
+PowerSharp.Diffing.DiffElementKind.Comment = 9 -> PowerSharp.Diffing.DiffElementKind
+PowerSharp.Diffing.DiffElementKind.Layout = 2 -> PowerSharp.Diffing.DiffElementKind
+PowerSharp.Diffing.DiffElementKind.Master = 1 -> PowerSharp.Diffing.DiffElementKind
+PowerSharp.Diffing.DiffElementKind.Media = 7 -> PowerSharp.Diffing.DiffElementKind
+PowerSharp.Diffing.DiffElementKind.Notes = 8 -> PowerSharp.Diffing.DiffElementKind
+PowerSharp.Diffing.DiffElementKind.Properties = 12 -> PowerSharp.Diffing.DiffElementKind
+PowerSharp.Diffing.DiffElementKind.Section = 10 -> PowerSharp.Diffing.DiffElementKind
+PowerSharp.Diffing.DiffElementKind.Shape = 3 -> PowerSharp.Diffing.DiffElementKind
+PowerSharp.Diffing.DiffElementKind.Slide = 0 -> PowerSharp.Diffing.DiffElementKind
+PowerSharp.Diffing.DiffElementKind.Table = 5 -> PowerSharp.Diffing.DiffElementKind
+PowerSharp.Diffing.DiffElementKind.Text = 4 -> PowerSharp.Diffing.DiffElementKind
+PowerSharp.Diffing.DiffElementKind.Theme = 11 -> PowerSharp.Diffing.DiffElementKind
+PowerSharp.Diffing.DiffOptions
+PowerSharp.Diffing.DiffOptions.<Clone>$() -> PowerSharp.Diffing.DiffOptions!
+PowerSharp.Diffing.DiffOptions.CaseSensitive.get -> bool
+PowerSharp.Diffing.DiffOptions.CaseSensitive.init -> void
+PowerSharp.Diffing.DiffOptions.DiffOptions() -> void
+PowerSharp.Diffing.DiffOptions.Equals(PowerSharp.Diffing.DiffOptions? other) -> bool
+PowerSharp.Diffing.DiffOptions.IncludeFormatting.get -> bool
+PowerSharp.Diffing.DiffOptions.IncludeFormatting.init -> void
+PowerSharp.Diffing.DiffOptions.Scopes.get -> PowerSharp.Diffing.DiffScopes
+PowerSharp.Diffing.DiffOptions.Scopes.init -> void
+PowerSharp.Diffing.DiffOptions.SimilarityThreshold.get -> double
+PowerSharp.Diffing.DiffOptions.SimilarityThreshold.init -> void
+PowerSharp.Diffing.DiffOptions.WhitespaceSensitive.get -> bool
+PowerSharp.Diffing.DiffOptions.WhitespaceSensitive.init -> void
+PowerSharp.Diffing.DiffScopes
+PowerSharp.Diffing.DiffScopes.All = PowerSharp.Diffing.DiffScopes.Slides | PowerSharp.Diffing.DiffScopes.MastersAndLayouts | PowerSharp.Diffing.DiffScopes.Theme | PowerSharp.Diffing.DiffScopes.Properties | PowerSharp.Diffing.DiffScopes.Notes | PowerSharp.Diffing.DiffScopes.Comments | PowerSharp.Diffing.DiffScopes.Media -> PowerSharp.Diffing.DiffScopes
+PowerSharp.Diffing.DiffScopes.Comments = 32 -> PowerSharp.Diffing.DiffScopes
+PowerSharp.Diffing.DiffScopes.MastersAndLayouts = 2 -> PowerSharp.Diffing.DiffScopes
+PowerSharp.Diffing.DiffScopes.Media = 64 -> PowerSharp.Diffing.DiffScopes
+PowerSharp.Diffing.DiffScopes.None = 0 -> PowerSharp.Diffing.DiffScopes
+PowerSharp.Diffing.DiffScopes.Notes = 16 -> PowerSharp.Diffing.DiffScopes
+PowerSharp.Diffing.DiffScopes.Properties = 8 -> PowerSharp.Diffing.DiffScopes
+PowerSharp.Diffing.DiffScopes.Slides = 1 -> PowerSharp.Diffing.DiffScopes
+PowerSharp.Diffing.DiffScopes.Theme = 4 -> PowerSharp.Diffing.DiffScopes
+const PowerSharp.Diffing.DiffOptions.DefaultSimilarityThreshold = 0.8 -> double
+override PowerSharp.Diffing.DeckDiff.Equals(object? obj) -> bool
+override PowerSharp.Diffing.DeckDiff.GetHashCode() -> int
+override PowerSharp.Diffing.DeckDiff.ToString() -> string!
+override PowerSharp.Diffing.DiffChange.Equals(object? obj) -> bool
+override PowerSharp.Diffing.DiffChange.GetHashCode() -> int
+override PowerSharp.Diffing.DiffChange.ToString() -> string!
+override PowerSharp.Diffing.DiffOptions.Equals(object? obj) -> bool
+override PowerSharp.Diffing.DiffOptions.GetHashCode() -> int
+override PowerSharp.Diffing.DiffOptions.ToString() -> string!
+static PowerSharp.Diffing.DeckDiff.Empty.get -> PowerSharp.Diffing.DeckDiff!
+static PowerSharp.Diffing.DeckDiff.operator !=(PowerSharp.Diffing.DeckDiff? left, PowerSharp.Diffing.DeckDiff? right) -> bool
+static PowerSharp.Diffing.DeckDiff.operator ==(PowerSharp.Diffing.DeckDiff? left, PowerSharp.Diffing.DeckDiff? right) -> bool
+static PowerSharp.Diffing.DiffChange.Added(PowerSharp.Diffing.DiffElementKind elementKind, PowerSharp.Agent.Refs.ElementRef! afterRef, System.Text.Json.JsonElement? afterValue = null) -> PowerSharp.Diffing.DiffChange!
+static PowerSharp.Diffing.DiffChange.Changed(PowerSharp.Diffing.DiffElementKind elementKind, PowerSharp.Agent.Refs.ElementRef! beforeRef, PowerSharp.Agent.Refs.ElementRef! afterRef, string! propertyPath, System.Text.Json.JsonElement beforeValue, System.Text.Json.JsonElement afterValue) -> PowerSharp.Diffing.DiffChange!
+static PowerSharp.Diffing.DiffChange.Moved(PowerSharp.Diffing.DiffElementKind elementKind, PowerSharp.Agent.Refs.ElementRef! beforeRef, PowerSharp.Agent.Refs.ElementRef! afterRef, System.Text.Json.JsonElement? beforeValue = null, System.Text.Json.JsonElement? afterValue = null) -> PowerSharp.Diffing.DiffChange!
+static PowerSharp.Diffing.DiffChange.Removed(PowerSharp.Diffing.DiffElementKind elementKind, PowerSharp.Agent.Refs.ElementRef! beforeRef, System.Text.Json.JsonElement? beforeValue = null) -> PowerSharp.Diffing.DiffChange!
+static PowerSharp.Diffing.DiffChange.operator !=(PowerSharp.Diffing.DiffChange? left, PowerSharp.Diffing.DiffChange? right) -> bool
+static PowerSharp.Diffing.DiffChange.operator ==(PowerSharp.Diffing.DiffChange? left, PowerSharp.Diffing.DiffChange? right) -> bool
+static PowerSharp.Diffing.DiffOptions.Default.get -> PowerSharp.Diffing.DiffOptions!
+static PowerSharp.Diffing.DiffOptions.operator !=(PowerSharp.Diffing.DiffOptions? left, PowerSharp.Diffing.DiffOptions? right) -> bool
+static PowerSharp.Diffing.DiffOptions.operator ==(PowerSharp.Diffing.DiffOptions? left, PowerSharp.Diffing.DiffOptions? right) -> bool
