@@ -199,7 +199,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.02.08 — Streaming, atomic and deterministic saves
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T21.02.05, T21.02.07
 - Spec: FR-PPTX-005, FR-PPTX-007, FR-PPTX-072, FR-PPTX-073

@@ -239,7 +239,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.03.05 — Semantic validation and batch aliases
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T38.03.03, T38.01.02
 - Spec: FR-AIX-034, FR-AIX-136, FR-AIX-137, FR-AIX-212
@@ -289,7 +289,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.03.10 — Agent request fuzz target
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T38.03.03
 - Spec: FR-AIX-133, FR-AIX-138

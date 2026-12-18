@@ -911,7 +911,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.14.04 — AES-256-CBC encryption on save
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T23.14.03, T23.16.01
 - Spec: FR-ODP-346, FR-ODP-350, NFR-ODP-004
@@ -985,7 +985,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.16.02 — Automatic style generator
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T23.16.01
 - Spec: FR-ODP-371
@@ -1025,7 +1025,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.16.06 — Flat, template, version and extension modes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T23.16.01
 - Spec: FR-ODP-023, FR-ODP-392, FR-ODP-393

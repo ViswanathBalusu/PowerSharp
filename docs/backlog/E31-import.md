@@ -128,7 +128,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.02.03 — Object model types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T31.02.02
 - Spec: FR-IMP-025
@@ -1822,7 +1822,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.24.02 — Tokenizer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: L
 - Depends on: T31.24.01
 - Spec: FR-IMP-342, FR-IMP-343, FR-IMP-345

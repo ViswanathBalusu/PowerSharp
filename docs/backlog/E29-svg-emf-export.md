@@ -140,7 +140,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.03.01 — Path data and rectangles
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T29.01.04
 - Spec: FR-SVG-020, FR-SVG-021, SR-SVG-004
@@ -487,7 +487,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.11.01 — Callback contexts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T29.01.04
 - Spec: FR-SVG-086, FR-SVG-087

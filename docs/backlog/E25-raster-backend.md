@@ -475,7 +475,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.06.01 — RenderIsland request handling and subtree extraction
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T25.05.08
 - Spec: FR-RAS-260, FR-RAS-265, FR-DLS-074
