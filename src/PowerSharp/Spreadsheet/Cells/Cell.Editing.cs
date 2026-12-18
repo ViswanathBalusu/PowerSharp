@@ -176,7 +176,10 @@ public sealed partial class Cell
     internal bool TryParseFormula(ResourceBudget? budget, [NotNullWhen(true)] out FormulaExpression? expression)
     {
         expression = null;
-        return Formula is { } text
+
+        // The tree is of the stored text, prefixes included, so that its offsets are those of the text the reference rewriting edits.
+        return Worksheet.Store.TryGet(Row, Column, out CellRecord record)
+            && record.Formula is { } text
             && FormulaParser.TryParseStored(text, CellText(), Worksheet.Workbook.Options, budget, out expression);
     }
 

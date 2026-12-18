@@ -2,6 +2,7 @@
 
 using System;
 using System.Runtime.CompilerServices;
+using PowerSharp.Spreadsheet.Formulas;
 
 namespace PowerSharp.Spreadsheet;
 
@@ -44,8 +45,12 @@ public sealed partial class Cell : IEquatable<Cell>
     /// </summary>
     public CellValue Value => Worksheet.Store.TryGet(Row, Column, out CellRecord record) ? record.Value : default;
 
-    /// <summary>Gets the formula of the cell in A1 notation without the leading <c>=</c>, or <see langword="null"/> when the cell holds no formula.</summary>
-    public string? Formula => Worksheet.Store.TryGet(Row, Column, out CellRecord record) ? record.Formula : null;
+    /// <summary>
+    /// Gets the formula of the cell in A1 notation without the leading <c>=</c>, or <see langword="null"/> when the cell holds no formula. The
+    /// future-function prefixes <c>_xlfn.</c>, <c>_xlfn._xlws.</c> and <c>_xlpm.</c> of the file are not shown (FR-CHM-300): the formula of a cell that
+    /// the file stores as <c>_xlfn.CONCAT(A1,B1)</c> reads <c>CONCAT(A1,B1)</c>, and the writer adds the prefixes again.
+    /// </summary>
+    public string? Formula => Worksheet.Store.TryGet(Row, Column, out CellRecord record) && record.Formula is { } stored ? FutureFunctionPrefixes.ToApiText(stored) : null;
 
     /// <summary>Gets the effective number-format code of the cell: <c>General</c> when none was set.</summary>
     public string NumberFormatCode => Worksheet.Store.TryGet(Row, Column, out CellRecord record) && record.NumberFormat is { } code ? code : GeneralCode;

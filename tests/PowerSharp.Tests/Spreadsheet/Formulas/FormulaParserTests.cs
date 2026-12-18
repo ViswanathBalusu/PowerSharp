@@ -517,7 +517,8 @@ public sealed class FormulaParserTests
 
         cell.SetFormula("=SUM( A1 , _xlfn.XLOOKUP(1,A:A,B:B) )");
 
-        Assert.AreEqual("SUM( A1 , _xlfn.XLOOKUP(1,A:A,B:B) )", cell.Formula);
+        // The API shows the function without its future-function prefix (T16.20.05); the stored text is what was typed.
+        Assert.AreEqual("SUM( A1 , XLOOKUP(1,A:A,B:B) )", cell.Formula);
 
         cell.SetFormula("1+1");
         Assert.AreEqual("1+1", cell.Formula);

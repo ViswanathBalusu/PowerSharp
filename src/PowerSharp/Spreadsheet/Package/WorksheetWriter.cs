@@ -11,6 +11,7 @@ using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Values;
+using PowerSharp.Spreadsheet.Formulas;
 
 namespace PowerSharp.Spreadsheet.Package;
 
@@ -691,7 +692,7 @@ internal sealed class CellWriter
                 }
             }
 
-            writer.WriteString(formula);
+            writer.WriteString(FutureFunctionPrefixes.ToStoredText(formula));
             writer.WriteEndElement();
         }
 

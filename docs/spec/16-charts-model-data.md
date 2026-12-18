@@ -3402,7 +3402,7 @@ P2 modern-Excel functions (12):
 | SORT | `_xlfn._xlws.SORT` | array, [sort_index = 1], [sort_order = 1], [by_col = FALSE] | A stable sort by one row or column: ascending for 1, descending for −1. Numbers sort before text, text before booleans, booleans before errors, and empty cells last |
 | UNIQUE | `_xlfn.UNIQUE` | array, [by_col = FALSE], [exactly_once = FALSE] | The distinct rows or columns in first-occurrence order, compared case-insensitively. With exactly_once, only those that occur once |
 
-The stored-as column should be checked against the future-function list of the latest [MS-XLSX] (task in E16).
+The stored-as column was checked against the future-function list of [MS-XLSX] revision 31.0 (2026-11-18) by T16.20.05. All prefixed entries above match the list, with these exceptions. `XMATCH` is in neither the Functions table nor the formula grammar of [MS-XLSX]; it stays `_xlfn.XMATCH` because Excel writes it so. The grammar lists `FORECAST.ETS`, `FORECAST.ETS.CONFINT`, `FORECAST.ETS.SEASONALITY`, `FORECAST.LINEAR` and `FORECAST.ETS.STAT` unprefixed while the Functions table lists them with `_xlfn.`; the table is followed. `COPILOT` and `LONGTEXT` appear in the grammar only and are stored with `_xlfn.`. `ECMA.CEILING`, `ISO.CEILING`, `NETWORKDAYS.INTL` and `WORKDAY.INTL` carry no prefix. LET parameters are stored with `_xlpm.`, and `ANCHORARRAY` and `SINGLE` keep their `_xlfn.` prefix in `Cell.Formula`.
 
 #### 6.11.9 Unsupported functions
 
