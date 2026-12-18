@@ -919,3 +919,4 @@ PowerSharp.Packaging.Mce.MceWriter.WriteIgnorable(System.Xml.XmlWriter! writer, 
 PowerSharp.Packaging.Mce.MceWriter.WriteRootDeclarations(System.Xml.XmlWriter! writer, PowerSharp.Packaging.Xml.NamespaceDeclarations! declarations) -> void
 static PowerSharp.Packaging.Mce.MceWriter.WriteAlternateContent(System.Xml.XmlWriter! writer, PowerSharp.Packaging.Mce.AlternateContentRecord! record) -> void
 static PowerSharp.Packaging.Mce.MceWriter.WriteNewAlternateContent(System.Xml.XmlWriter! writer, string! requiresPrefix, string! namespaceUri, System.Action<System.Xml.XmlWriter!>! writeChoiceContent, System.Action<System.Xml.XmlWriter!>? writeFallbackContent = null) -> void
+static PowerSharp.Packaging.Opc.PackageInspector.InspectWithin(System.IO.Stream! seekableSource, PowerSharp.Primitives.Operations.OperationScope! scope, string? sourceName, PowerSharp.Packaging.Zip.ZipRecoveryMode recovery) -> PowerSharp.Packaging.Opc.PackageInfo!

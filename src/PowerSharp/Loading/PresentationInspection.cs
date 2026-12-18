@@ -7,6 +7,8 @@ using System.IO;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats;
 using PowerSharp.Packaging.Detection;
+using PowerSharp.Packaging.Opc;
+using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Security;
@@ -22,7 +24,9 @@ namespace PowerSharp;
 /// <see cref="Inspect"/> runs one operation scope (the limits, diagnostics and clock of <see cref="InspectOptions"/>) and in it:
 /// </para>
 /// <list type="number">
-/// <item><description>detects the format from the content with <see cref="FormatDetector"/> (the file name only tells PPT, PPS and POT apart);
+/// <item><description>inspects the package with <see cref="PackageInspector"/> (FR-PKG-462), which detects the format from the content as
+/// <see cref="FormatDetector"/> does (the file name only tells PPT, PPS and POT apart) and lists the parts, relationships and signature structure
+/// without reading part content; the result is <see cref="PresentationInfo.Package"/>;
 /// content that is no presentation fails with <see cref="UnsupportedFormatException"/>;</description></item>
 /// <item><description>classifies the encryption of an encrypted OOXML package, an encrypted PPT and an ODF package with
 /// <see cref="EncryptedContainerDetector.Classify"/>, which never rejects: a scheme that cannot be handled is reported by the flags, and the
@@ -144,12 +148,14 @@ internal static class PresentationInspection
     /// <returns>The information.</returns>
     internal static PresentationInfo InspectCore(InspectionSource source, Stream stream, InspectOptions options, InspectorTable inspectors, OperationScope scope)
     {
-        DetectionResult detection = FormatDetector.Detect(stream, source.FileName, scope);
-        EncryptedContainerInfo encryption = detection.Format is DetectedFormat.EncryptedOoxml or DetectedFormat.EncryptedPpt or DetectedFormat.Odp or DetectedFormat.Otp
+        // FR-PKG-462: the package-level facts come from the package inspector, which reads the directory and the relationships parts only and
+        // classifies the content as the format detector does. A package that is not a presentation fails below, as before.
+        PackageInfo package = PackageInspector.InspectWithin(stream, scope, source.FileName, ZipRecoveryMode.OnFailure);
+        EncryptedContainerInfo encryption = package.Format is DetectedFormat.EncryptedOoxml or DetectedFormat.EncryptedPpt or DetectedFormat.Odp or DetectedFormat.Otp
             ? EncryptedContainerDetector.Classify(Rewound(stream), scope, source.FileName)
             : EncryptedContainerInfo.NotEncrypted;
-        DocumentFormat format = ToDocumentFormat(detection.Format, encryption);
-        bool isEncryptedPackage = detection.Format == DetectedFormat.EncryptedOoxml;
+        DocumentFormat format = ToDocumentFormat(package.Format, encryption);
+        bool isEncryptedPackage = package.Format == DetectedFormat.EncryptedOoxml;
         var context = new InspectionContext(Rewound(stream), format, source.FileName, options, scope, encryption);
         InspectionSecurityFacts? security = null;
         if (format == DocumentFormat.Unknown)
@@ -157,14 +163,14 @@ internal static class PresentationInspection
             // FR-SEC-201: a rights-managed compound file need not look like a presentation to the detector, and Inspect reports it without
             // throwing. Its content is all inside the protection, like an encrypted package; it is reported as the family of the content that the security half
             // names (the PPTX family for an OOXML package, the PPT family for a binary document), and as the PPTX family when it names none.
-            if (detection.Container == ContainerKind.Cfb)
+            if (package.Container == ContainerKind.Cfb)
             {
                 security = inspectors.Security.Inspect(context);
             }
 
             if (security is not { IsIrmProtected: true })
             {
-                ThrowNotAPresentation(detection.Format, scope.Diagnostics);
+                ThrowNotAPresentation(package.Format, scope.Diagnostics);
             }
 
             format = security.InnerFormat ?? DocumentFormat.Pptx;
@@ -188,7 +194,7 @@ internal static class PresentationInspection
             facts = facts with { Content = null };
         }
 
-        return new PresentationInfo(format, container, isEncryptedPackage, security, facts, source, options, inspectors);
+        return new PresentationInfo(format, container, isEncryptedPackage, security, facts, source, options, inspectors, package);
     }
 
     private static DocumentProperties ReadPropertiesCore(PresentationInfo info, InspectionContext context)

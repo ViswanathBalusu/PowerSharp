@@ -810,7 +810,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.10.02 — Presentation.Inspect integration
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T06.10.01, T01.09.02
 - Spec: FR-PKG-462

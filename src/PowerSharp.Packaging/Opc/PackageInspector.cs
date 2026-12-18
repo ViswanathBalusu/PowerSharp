@@ -92,6 +92,54 @@ public static class PackageInspector
         return info with { Diagnostics = collected.Diagnostics };
     }
 
+    /// <summary>
+    /// Inspects a package inside an operation that the caller owns (FR-PKG-460, FR-PKG-462): what <see cref="Inspect(Stream, PackageInspectOptions?, CancellationToken)"/>
+    /// does, for a caller that has an operation scope of its own, such as <c>Presentation.Inspect</c>, which inspects a document in its scope
+    /// with its limits, clock, cancellation and diagnostics.
+    /// </summary>
+    /// <param name="seekableSource">
+    /// The input, readable and seekable, whose first byte is at position 0. It is read from position 0 and its position is restored when the
+    /// method returns; it is not closed.
+    /// </param>
+    /// <param name="scope">
+    /// The operation: its limits bound the inspection and its reporter receives the diagnostics, which are therefore not in
+    /// <see cref="PackageInfo.Diagnostics"/> (empty here). The operation is not completed.
+    /// </param>
+    /// <param name="sourceName">The file name or path of the input, or <see langword="null"/>; see <see cref="PackageInspectOptions.SourceName"/>.</param>
+    /// <param name="recovery">When a damaged ZIP archive is rebuilt from its local file headers; see <see cref="PackageInspectOptions.Recovery"/>.</param>
+    /// <returns>What was found out about the input.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="seekableSource"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="seekableSource"/> cannot be read or sought.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="recovery"/> is not a member of <see cref="ZipRecoveryMode"/>.</exception>
+    /// <exception cref="ResourceLimitExceededException">A limit is exceeded (PS0511).</exception>
+    /// <exception cref="UnsupportedFormatException">The archive is spanned or split (PS0605).</exception>
+    /// <exception cref="CorruptDocumentException">The structure of the container is damaged and cannot be recovered (PS0610, PS0671).</exception>
+    /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
+    public static PackageInfo InspectWithin(Stream seekableSource, OperationScope scope, string? sourceName, ZipRecoveryMode recovery)
+    {
+        ArgumentNullException.ThrowIfNull(seekableSource);
+        ArgumentNullException.ThrowIfNull(scope);
+        if (!Enum.IsDefined(recovery))
+        {
+            throw new ArgumentOutOfRangeException(nameof(recovery), recovery, "The recovery mode is not a member of ZipRecoveryMode.");
+        }
+
+        if (!seekableSource.CanRead || !seekableSource.CanSeek)
+        {
+            throw new ArgumentException("The source must be readable and seekable.", nameof(seekableSource));
+        }
+
+        long origin = seekableSource.Position;
+        try
+        {
+            return InspectCore(seekableSource, PackageInspectOptions.Default with { SourceName = sourceName, Recovery = recovery }, scope);
+        }
+        finally
+        {
+            RestorePosition(seekableSource, origin);
+        }
+    }
+
     private static PackageInfo InspectCore(Stream source, PackageInspectOptions options, OperationScope scope)
     {
         Span<byte> head = stackalloc byte[CfbConstants.Signature.Length];

@@ -6137,3 +6137,4 @@ override sealed PowerSharp.UpdatePropertiesOptions.Equals(PowerSharp.Primitives.
 static PowerSharp.Presentation.UpdateProperties(System.IO.Stream! input, System.IO.Stream! output, System.Action<PowerSharp.DocumentProperties!>! edit, PowerSharp.UpdatePropertiesOptions? options = null) -> void
 static PowerSharp.UpdatePropertiesOptions.operator !=(PowerSharp.UpdatePropertiesOptions? left, PowerSharp.UpdatePropertiesOptions? right) -> bool
 static PowerSharp.UpdatePropertiesOptions.operator ==(PowerSharp.UpdatePropertiesOptions? left, PowerSharp.UpdatePropertiesOptions? right) -> bool
+PowerSharp.PresentationInfo.Package.get -> PowerSharp.Packaging.Opc.PackageInfo!

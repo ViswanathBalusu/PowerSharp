@@ -4,6 +4,7 @@ using System;
 using System.IO;
 using PowerSharp.Formats;
 using PowerSharp.Formats.Pptx;
+using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Security;
 
@@ -39,6 +40,7 @@ public sealed class PresentationInfo
     /// <param name="source">The document, for the later operations.</param>
     /// <param name="options">The options of the inspection, for the later operations.</param>
     /// <param name="inspectors">The inspectors of the inspection, for the later operations.</param>
+    /// <param name="package">What the package inspector found about the container and its parts (FR-PKG-462).</param>
     internal PresentationInfo(
         DocumentFormat format,
         EncryptedContainerInfo container,
@@ -47,7 +49,8 @@ public sealed class PresentationInfo
         PresentationFacts facts,
         InspectionSource source,
         InspectOptions options,
-        InspectorTable inspectors)
+        InspectorTable inspectors,
+        PackageInfo package)
     {
         ArgumentNullException.ThrowIfNull(container);
         ArgumentNullException.ThrowIfNull(security);
@@ -55,6 +58,7 @@ public sealed class PresentationInfo
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(inspectors);
+        ArgumentNullException.ThrowIfNull(package);
         Format = format;
         Container = container;
         IsEncryptedPackage = isEncryptedPackage;
@@ -63,6 +67,7 @@ public sealed class PresentationInfo
         Source = source;
         Options = options;
         Inspectors = inspectors;
+        Package = package;
     }
 
     /// <summary>
@@ -75,9 +80,10 @@ public sealed class PresentationInfo
 
     /// <summary>
     /// Gets the conformance class of a PPTX-family package, read from its main part (spec 21 FR-PPTX-181), or <see langword="null"/> for the
-    /// other formats and for an encrypted package.
+    /// other formats and for an encrypted package. When the inspector of the format reports none, it is the class that the package inspector
+    /// found from the type of the main document relationship (<see cref="PackageInfo.Conformance"/>): Strict or Transitional.
     /// </summary>
-    public OoxmlConformance? Conformance => Facts.Conformance;
+    public OoxmlConformance? Conformance => Facts.Conformance ?? PackageConformance();
 
     /// <summary>Gets a value indicating whether the document is encrypted, with a password or with rights management, supported or not.</summary>
     public bool IsEncrypted => Security.IsEncrypted;
@@ -107,8 +113,11 @@ public sealed class PresentationInfo
     /// <summary>Gets a value indicating whether the document has a VBA project; <see langword="false"/> when the encryption hides it.</summary>
     public bool HasMacros => Facts.HasMacros;
 
-    /// <summary>Gets a value indicating whether the document has digital signatures; <see langword="false"/> when the encryption hides them.</summary>
-    public bool HasDigitalSignatures => Security.HasSignatures ?? Facts.HasDigitalSignatures;
+    /// <summary>
+    /// Gets a value indicating whether the document has digital signatures; <see langword="false"/> when the encryption hides them. A package that has a
+    /// signature structure (<see cref="PackageInfo.HasSignatures"/>) counts as signed even when the inspector of the format reports none.
+    /// </summary>
+    public bool HasDigitalSignatures => Security.HasSignatures ?? (Facts.HasDigitalSignatures || (Package.HasSignatures && !IsEncryptedPackage));
 
     /// <summary>Gets the number of slides, or <see langword="null"/> when it cannot be read without the password.</summary>
     public int? SlideCount => Facts.SlideCount;
@@ -121,6 +130,14 @@ public sealed class PresentationInfo
     /// was not set or the counts cannot be read without the password.
     /// </summary>
     public PresentationContentSummary? Content => Facts.Content;
+
+    /// <summary>
+    /// Gets what the package inspector found without loading the document (FR-PKG-460, FR-PKG-462): the container, its parts with their sizes and
+    /// compression methods, the external relationships, the signature structure and the Zip64 and recovery flags. Nothing of the parts is read. For an
+    /// encrypted package the parts are those of the compound file that wraps it, and its diagnostics are in the reporter of the inspection, not in
+    /// <see cref="PackageInfo.Diagnostics"/>.
+    /// </summary>
+    public PackageInfo Package { get; }
 
     /// <summary>Gets what the container detector found: the scheme, the format family and the rejection of a scheme that cannot be handled.</summary>
     internal EncryptedContainerInfo Container { get; }
@@ -142,6 +159,23 @@ public sealed class PresentationInfo
 
     /// <summary>Gets the inspectors of the inspection, for the later operations.</summary>
     internal InspectorTable Inspectors { get; }
+
+    private OoxmlConformance? PackageConformance()
+    {
+        if (IsEncryptedPackage || IsIrmProtected || Package.Conformance is not { } conformance || Package.OpcFormat is null)
+        {
+            return null;
+        }
+
+        bool pptxFamily = Format is DocumentFormat.Pptx or DocumentFormat.Pptm or DocumentFormat.Ppsx or DocumentFormat.Ppsm
+            or DocumentFormat.Potx or DocumentFormat.Potm or DocumentFormat.PptxFlatXml;
+        if (!pptxFamily)
+        {
+            return null;
+        }
+
+        return conformance == ConformanceClass.Strict ? OoxmlConformance.Strict : OoxmlConformance.Transitional;
+    }
 
     /// <summary>
     /// Reads the document properties: core, extended and custom (FR-DOM-306). Nothing else of the document is parsed.
