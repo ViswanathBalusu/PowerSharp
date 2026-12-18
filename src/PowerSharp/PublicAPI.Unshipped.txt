@@ -6871,3 +6871,13 @@ PowerSharp.Spreadsheet.Worksheet.InsertColumns(int column, int count) -> void
 PowerSharp.Spreadsheet.Worksheet.InsertRows(int row, int count) -> void
 PowerSharp.Vba.VbaProject.ToBinary() -> byte[]!
 static PowerSharp.Vba.VbaProject.FromBinary(System.ReadOnlyMemory<byte> data, PowerSharp.Vba.VbaReadOptions? options = null) -> PowerSharp.Vba.VbaProject!
+PowerSharp.SaveOptions.Fonts.get -> PowerSharp.Primitives.Fonts.FontOptions!
+PowerSharp.SaveOptions.Fonts.init -> void
+PowerSharp.SaveOptions.Limits.get -> PowerSharp.Primitives.Limits.ResourceLimits!
+PowerSharp.SaveOptions.Limits.init -> void
+PowerSharp.SaveOptions.Pptx.get -> PowerSharp.Formats.Pptx.PptxSaveOptions!
+PowerSharp.SaveOptions.Pptx.init -> void
+PowerSharp.SaveOptions.Progress.get -> System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>?
+PowerSharp.SaveOptions.Progress.init -> void
+PowerSharp.SaveOptions.Slides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>?
+PowerSharp.SaveOptions.Slides.init -> void

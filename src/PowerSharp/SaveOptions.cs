@@ -1,9 +1,14 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using PowerSharp.Formats;
+using PowerSharp.Formats.Pptx;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Fonts;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Progress;
 using PowerSharp.Primitives.Resources;
 using PowerSharp.Vba;
 
@@ -91,12 +96,45 @@ public sealed record SaveOptions : OptionsBase
     /// </summary>
     public ResourceResolutionOptions Resources { get; init; } = new();
 
+    /// <summary>
+    /// Gets the options of saving to the PPTX family of formats: the six variants and flat OPC XML (spec 21 section 3.4, FR-PPTX-221). The
+    /// options are composed, not inherited. The default is <c>new PptxSaveOptions()</c>. Saving to another format ignores them.
+    /// </summary>
+    public PptxSaveOptions Pptx { get; init; } = new();
+
+    /// <summary>
+    /// Gets the handler that receives the progress of the save (spec 05 section 3.4, IR-DIA-002, FR-PPTX-007), or <see langword="null"/>
+    /// (the default) for none. Reports are throttled and delivered on the thread that saves; an exception of the handler ends the save.
+    /// </summary>
+    public IProgress<ProgressInfo>? Progress { get; init; }
+
+    /// <summary>
+    /// Gets the font settings of the save: the default regular font and the other defaults that the save-time layout services use for
+    /// text that names no font (spec 12 section 3.3, IR-LYT-005, spec 21 FR-PPTX-221). The default is <see cref="FontOptions.Default"/>.
+    /// </summary>
+    public FontOptions Fonts { get; init; } = FontOptions.Default;
+
+    /// <summary>
+    /// Gets the limits that bound the save: sizes, counts, depths and the time of the work it may do (spec 05 section 3.2, FR-DIA-131,
+    /// IR-DIA-002). The default is <see cref="ResourceLimits.Server"/>.
+    /// </summary>
+    public ResourceLimits Limits { get; init; } = ResourceLimits.Server;
+
+    /// <summary>
+    /// Gets the slides to save, or <see langword="null"/> (the default) for every slide of the presentation (spec 21 FR-PPTX-009). The
+    /// other slides, their notes and comments are left out of the saved document; the presentation itself is not changed. The order of the
+    /// list does not matter: the selected slides keep their order in the presentation. Every slide must belong to the presentation that
+    /// is saved and appear once, which the save checks; the list is read when the save starts.
+    /// </summary>
+    public IReadOnlyList<Slide>? Slides { get; init; }
+
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
-    /// <see cref="TimeProvider"/> or <see cref="Diagnostics"/> is <see langword="null"/>, <see cref="Statistics"/> is not a
-    /// member of <see cref="StatisticsPolicy"/>, <see cref="LinkedResources"/> is not a member of
-    /// <see cref="LinkedResourceSavePolicy"/>, or a composed options value is invalid; for <see cref="Diagnostics"/> the
-    /// <see cref="ArgumentException.ParamName"/> is <c>Diagnostics</c>, and for <see cref="Resources"/> it is <c>Resources</c>.
+    /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/>, <see cref="Pptx"/>, <see cref="Fonts"/> or <see cref="Limits"/> is <see langword="null"/>,
+    /// <see cref="Statistics"/> is not a member of <see cref="StatisticsPolicy"/>, <see cref="LinkedResources"/> is not a member of
+    /// <see cref="LinkedResourceSavePolicy"/>, <see cref="Slides"/> holds <see langword="null"/> or a slide twice, or a composed options value
+    /// is invalid; for <see cref="Diagnostics"/> the <see cref="ArgumentException.ParamName"/> is <c>Diagnostics</c>, for <see cref="Resources"/>
+    /// it is <c>Resources</c>, and for the options of a format it is the name of the member that holds them, for example <c>Pptx</c>.
     /// </exception>
     public override void Validate()
     {
@@ -149,6 +187,53 @@ public sealed record SaveOptions : OptionsBase
         catch (ArgumentException exception)
         {
             ThrowInvalid(nameof(Layout), "Layout is invalid: " + exception.Message);
+        }
+
+        RequireNotNull(Pptx, nameof(Pptx));
+        try
+        {
+            Pptx.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Pptx), "Pptx is invalid: " + exception.Message + (exception.ParamName is { } member ? " (" + member + ")" : string.Empty));
+        }
+
+        RequireNotNull(Fonts, nameof(Fonts));
+        try
+        {
+            Fonts.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Fonts), "Fonts is invalid: " + exception.Message);
+        }
+
+        RequireNotNull(Limits, nameof(Limits));
+        try
+        {
+            Limits.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Limits), "Limits is invalid: " + exception.Message);
+        }
+
+        if (Slides is { } slides)
+        {
+            var seen = new HashSet<Slide>(ReferenceEqualityComparer.Instance);
+            foreach (Slide? slide in slides)
+            {
+                if (slide is null)
+                {
+                    ThrowInvalid(nameof(Slides), "The slides to save must not contain null.");
+                }
+
+                if (!seen.Add(slide))
+                {
+                    ThrowInvalid(nameof(Slides), "The slides to save must not contain a slide twice.");
+                }
+            }
         }
     }
 }

@@ -1,9 +1,15 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.IO;
+using System.IO.Compression;
+using System.Threading;
+using PowerSharp.Formats;
 using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Fonts;
 using PowerSharp.Primitives.IO;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
@@ -90,6 +96,15 @@ internal readonly record struct PptxWriteResult(int Entries, int CopiedEntries, 
 /// that a save leaves out is the intended result of an edit, so the plan's lists are the record (spec 21 open question 8).
 /// </para>
 /// <para>
+/// <b>Save options (FR-PPTX-221).</b> <see cref="WritePackage"/> and <see cref="SavePackage"/>, which take <see cref="PptxSaveSettings"/>, and <see cref="CreateScope"/> are how the members of
+/// <see cref="SaveOptions"/> reach a save, so that no part writer reads the options on its own. <see cref="CreateScope"/> turns the shared members of
+/// the operation into its scope: <c>Diagnostics</c> (the reporter and its sink), <c>Progress</c>, <c>TimeProvider</c> (the progress throttle and
+/// the time budget) and <c>Limits</c>. <see cref="PptxSaveSettings"/> carries the rest, resolved once for the presentation that is saved: the
+/// properties with <c>UpdateModifiedTime</c>, <c>IncrementRevision</c> and <c>Statistics</c> applied, the comment storage of the presentation, the
+/// selected <c>Slides</c>, the <c>Layout</c> services and the <c>Fonts</c> (whose default regular font is the one the layout services use), and the
+/// options of the ZIP container that <c>Pptx</c> maps (<see cref="CreateZipOptions"/>).
+/// </para>
+/// <para>
 /// The raw entries of the source belong to the operation scope of the reader that opened it, which must still be open (spec 21 open question 8); the
 /// operation of the save is a different scope. The writer neither starts a process nor uses the network.
 /// </para>
@@ -162,6 +177,97 @@ internal static class PptxWriter
         return result;
     }
 
+    /// <summary>
+    /// Writes the archive of a planned save to a stream with the ZIP options that <paramref name="settings"/> resolved from
+    /// <see cref="SaveOptions.Pptx"/> (FR-PPTX-221, FR-PPTX-225).
+    /// </summary>
+    /// <param name="output">The writable stream that receives the archive.</param>
+    /// <param name="plan">The plan of the save.</param>
+    /// <param name="content">The content of the parts that the plan writes from the model, or <see langword="null"/> when it copies every part.</param>
+    /// <param name="source">The compressed entries of the source package, or <see langword="null"/> when the plan copies nothing.</param>
+    /// <param name="settings">The settings of the save.</param>
+    /// <param name="scope">The operation of the save, usually made by <see cref="CreateScope"/>.</param>
+    /// <returns>What was written.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="settings"/> is <see langword="null"/>, or as <see cref="Write"/>.</exception>
+    /// <exception cref="ArgumentException">As <see cref="Write"/>.</exception>
+    public static PptxWriteResult WritePackage(Stream output, PartPlan plan, IPptxPartContent? content, IRawEntrySource? source, PptxSaveSettings settings, OperationScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return Write(output, plan, content, source, settings.Zip, scope);
+    }
+
+    /// <summary>
+    /// Saves the archive of a planned save to a file atomically (FR-PPTX-005) with the ZIP options that <paramref name="settings"/> resolved from
+    /// <see cref="SaveOptions.Pptx"/> (FR-PPTX-221, FR-PPTX-225).
+    /// </summary>
+    /// <param name="path">The path of the target; relative paths are resolved against the current directory. Its directory must exist.</param>
+    /// <param name="plan">The plan of the save.</param>
+    /// <param name="content">The content of the parts that the plan writes from the model, or <see langword="null"/> when it copies every part.</param>
+    /// <param name="source">The compressed entries of the source package, or <see langword="null"/> when the plan copies nothing.</param>
+    /// <param name="settings">The settings of the save.</param>
+    /// <param name="scope">The operation of the save, usually made by <see cref="CreateScope"/>.</param>
+    /// <returns>What was written.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="settings"/> is <see langword="null"/>, or as <see cref="Save"/>.</exception>
+    /// <exception cref="Exception">As <see cref="Save"/>.</exception>
+    public static PptxWriteResult SavePackage(string path, PartPlan plan, IPptxPartContent? content, IRawEntrySource? source, PptxSaveSettings settings, OperationScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return Save(path, plan, content, source, settings.Zip, scope);
+    }
+
+    /// <summary>
+    /// Creates the operation of a save from the shared members of <paramref name="options"/> (FR-PPTX-221): the reporter of
+    /// <see cref="SaveOptions.Diagnostics"/>, the handler of <see cref="SaveOptions.Progress"/>, the clock of <see cref="SaveOptions.TimeProvider"/>
+    /// and the budget of <see cref="SaveOptions.Limits"/>, with the cancellation token of the caller (a token is a parameter, never an option).
+    /// </summary>
+    /// <param name="options">The options of the save; they are validated.</param>
+    /// <param name="cancellationToken">The token that cancels the save.</param>
+    /// <returns>The scope, which the caller completes or fails and disposes.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="options"/> are invalid; <see cref="ArgumentException.ParamName"/> is the name of the member.</exception>
+    public static OperationScope CreateScope(SaveOptions options, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        options.Validate();
+        return new OperationScope(options.Limits, options.Diagnostics.CreateReporter(), options.Progress, options.TimeProvider, cancellation: cancellationToken);
+    }
+
+    /// <summary>
+    /// Gives the options of the ZIP writer for the container members of <paramref name="options"/>: <see cref="PptxSaveOptions.Zip64"/> and
+    /// <see cref="PptxSaveOptions.Compression"/> (as <see cref="ToZlibLevel"/> maps it) and <see cref="PptxSaveOptions.ZipTimestamp"/> on every entry
+    /// (FR-PPTX-066, FR-PPTX-225). The other members of the ZIP options keep the defaults of chapter 06.
+    /// </summary>
+    /// <param name="options">The PPTX options of the save.</param>
+    /// <returns>The options, validated.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="options"/> are invalid; <see cref="ArgumentException.ParamName"/> is the name of the member.</exception>
+    public static ZipWriteOptions CreateZipOptions(PptxSaveOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        options.Validate();
+        var template = new ZipWriteOptions { CompressionLevel = ToZlibLevel(options.Compression), Zip64 = options.Zip64 };
+        return ZipEntryOrderer.CreateWriteOptions(options.ZipTimestamp, template);
+    }
+
+    /// <summary>
+    /// Maps a <see cref="CompressionLevel"/> to the zlib level of the ZIP writer (spec 21 open question 12; spec 06 FR-PKG-055):
+    /// <see cref="CompressionLevel.Optimal"/> is 6, the zlib default; <see cref="CompressionLevel.Fastest"/> is 1; <see cref="CompressionLevel.SmallestSize"/>
+    /// is 9; <see cref="CompressionLevel.NoCompression"/> is 0, which stores the entries.
+    /// </summary>
+    /// <param name="level">The level of the options.</param>
+    /// <returns>The zlib level, from 0 to 9.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="level"/> is not a member of <see cref="CompressionLevel"/>.</exception>
+    public static int ToZlibLevel(CompressionLevel level)
+    {
+        return level switch
+        {
+            CompressionLevel.Optimal => ZipWriteOptions.DefaultCompressionLevel,
+            CompressionLevel.Fastest => 1,
+            CompressionLevel.SmallestSize => ZipWriteOptions.MaxCompressionLevel,
+            CompressionLevel.NoCompression => ZipWriteOptions.MinCompressionLevel,
+            _ => throw new ArgumentOutOfRangeException(nameof(level), level, "The compression level is not a member of CompressionLevel."),
+        };
+    }
     // Everything that can be known before the first byte: a failure here leaves the output, or the target directory, untouched.
     private static void Validate(PartPlan plan, IPptxPartContent? content, IRawEntrySource? source, ZipWriteOptions options, OperationScope scope)
     {
@@ -311,5 +417,126 @@ internal static class PptxWriter
         return plan.TryGetEntry(entry.Part, out PartPlanEntry? planned)
             ? planned!
             : throw new InvalidOperationException("The entry " + entry.ItemName + " names a part that the plan does not keep.");
+    }
+}
+
+/// <summary>
+/// What the members of <see cref="SaveOptions"/> resolve to for the save of one presentation to the PPTX family (spec 21 FR-PPTX-221, FR-PPTX-225):
+/// the one place where the options are read, so that the planner, the part writers and the archive writer all see the same values.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <see cref="Create"/> validates the options, then resolves each member that is not a plain setting of the operation (<see cref="PptxWriter.CreateScope"/>
+/// carries diagnostics, progress, the clock and the limits). Nothing here changes the presentation: the properties are a copy, and the slides are
+/// only looked up. The settings belong to one save; a new save makes new settings.
+/// </para>
+/// </remarks>
+internal sealed class PptxSaveSettings
+{
+    private PptxSaveSettings(
+        SaveOptions options,
+        ZipWriteOptions zip,
+        DocumentProperties properties,
+        CommentStorage commentStorage,
+        ImmutableArray<Slide> slides)
+    {
+        Options = options;
+        Zip = zip;
+        Properties = properties;
+        CommentStorage = commentStorage;
+        SelectedSlides = slides;
+    }
+
+    /// <summary>Gets the validated options of the save.</summary>
+    public SaveOptions Options { get; }
+
+    /// <summary>Gets the PPTX options of the save (<see cref="SaveOptions.Pptx"/>).</summary>
+    public PptxSaveOptions Pptx => Options.Pptx;
+
+    /// <summary>Gets the options of the ZIP writer: the compression level, the Zip64 mode and the timestamp of <see cref="Pptx"/> (<see cref="PptxWriter.CreateZipOptions"/>).</summary>
+    public ZipWriteOptions Zip { get; }
+
+    /// <summary>Gets what the planner reads: the conformance class and <see cref="PptxSaveOptions.ForceRewrite"/> (FR-PPTX-067, FR-ARC-050).</summary>
+    public DirtyPartPlanOptions DirtyPlan => new(Pptx.Conformance, Pptx.ForceRewrite);
+
+    /// <summary>
+    /// Gets the document properties to serialize: a copy of the properties of the presentation with <see cref="SaveOptions.UpdateModifiedTime"/>,
+    /// <see cref="SaveOptions.LastModifiedBy"/>, <see cref="SaveOptions.IncrementRevision"/> and <see cref="SaveOptions.Statistics"/> applied, with the
+    /// clock of <see cref="SaveOptions.TimeProvider"/> (FR-DOM-182, FR-DOM-188, IR-ARC-009). The properties of the presentation are not changed.
+    /// </summary>
+    public DocumentProperties Properties { get; }
+
+    /// <summary>Gets the comment storage of the presentation: <see cref="CommentStorage.Legacy"/> or <see cref="CommentStorage.Modern"/> asks the comment writers to convert, <see cref="CommentStorage.AsLoaded"/> to keep each comment's storage (FR-DOM-170).</summary>
+    public CommentStorage CommentStorage { get; }
+
+    /// <summary>
+    /// Gets the slides to save in the order of the presentation, or the empty array with <see cref="SavesAllSlides"/> when <see cref="SaveOptions.Slides"/>
+    /// is <see langword="null"/> (FR-PPTX-009).
+    /// </summary>
+    public ImmutableArray<Slide> SelectedSlides { get; }
+
+    /// <summary>Gets a value indicating whether every slide is saved, that is, <see cref="SaveOptions.Slides"/> is <see langword="null"/>.</summary>
+    public bool SavesAllSlides => Options.Slides is null;
+
+    /// <summary>Gets the save-time layout services (<see cref="SaveOptions.Layout"/>, IR-ARC-008).</summary>
+    public LayoutServices Layout => Options.Layout;
+
+    /// <summary>Gets the font settings of the save (<see cref="SaveOptions.Fonts"/>).</summary>
+    public FontOptions Fonts => Options.Fonts;
+
+    /// <summary>Gets the regular font that the layout services use for text that names none: <see cref="FontOptions.DefaultRegularFont"/> of <see cref="Fonts"/>.</summary>
+    public string DefaultRegularFont => Options.Fonts.DefaultRegularFont;
+
+    /// <summary>Gets the clock of the save (<see cref="SaveOptions.TimeProvider"/>).</summary>
+    public TimeProvider TimeProvider => Options.TimeProvider;
+
+    /// <summary>Resolves the options of a save of <paramref name="presentation"/>.</summary>
+    /// <param name="presentation">The presentation that is saved. It is not changed.</param>
+    /// <param name="options">The options of the save, or <see langword="null"/> for the defaults.</param>
+    /// <returns>The settings.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="options"/> are invalid (<see cref="ArgumentException.ParamName"/> is the name of the member), or a slide of
+    /// <see cref="SaveOptions.Slides"/> is not a slide of <paramref name="presentation"/> (<see cref="ArgumentException.ParamName"/> is <c>options</c>).
+    /// </exception>
+    public static PptxSaveSettings Create(Presentation presentation, SaveOptions? options)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        SaveOptions effective = options ?? new SaveOptions();
+        effective.Validate();
+        ZipWriteOptions zip = PptxWriter.CreateZipOptions(effective.Pptx);
+        ImmutableArray<Slide> slides = SelectSlides(presentation, effective);
+        DocumentProperties properties = PropertyUpdatePolicy.Prepare(presentation, effective);
+        return new PptxSaveSettings(effective, zip, properties, presentation.CommentStorage, slides);
+    }
+
+    // The slides in the order of the presentation, so that the order of the list does not matter; a slide that is not one of the presentation's fails the save before it starts.
+    private static ImmutableArray<Slide> SelectSlides(Presentation presentation, SaveOptions options)
+    {
+        if (options.Slides is not { } requested)
+        {
+            return [];
+        }
+
+        var indexes = new List<int>(requested.Count);
+        foreach (Slide slide in requested)
+        {
+            int index = slide.Index;
+            if (index < 0 || index >= presentation.Slides.Count || !ReferenceEquals(presentation.Slides[index], slide))
+            {
+                throw new ArgumentException("SaveOptions.Slides holds a slide that is not a slide of the presentation that is saved.", nameof(options));
+            }
+
+            indexes.Add(index);
+        }
+
+        indexes.Sort();
+        ImmutableArray<Slide>.Builder selected = ImmutableArray.CreateBuilder<Slide>(indexes.Count);
+        foreach (int index in indexes)
+        {
+            selected.Add(presentation.Slides[index]);
+        }
+
+        return selected.ToImmutable();
     }
 }

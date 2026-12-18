@@ -634,7 +634,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.09.02 — SaveOptions composition
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T21.09.01, T21.02.08
 - Spec: FR-PPTX-221, IR-PPTX-004
