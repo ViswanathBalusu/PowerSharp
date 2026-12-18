@@ -45,6 +45,7 @@ namespace PowerSharp.Packaging.Xml;
 internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceResolver
 {
     private readonly InvalidCharacterRecovery? _recovery;
+    private readonly IDisposable? _input;
     private readonly DiagnosticsReporter _diagnostics;
     private readonly string? _partName;
     private readonly int _maxDepth;
@@ -64,12 +65,14 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
     /// <param name="scope">The operation, which gives the limits, the diagnostics and the cancellation.</param>
     /// <param name="partName">The part name that failures name, or <see langword="null"/>.</param>
     /// <param name="recovery">The recovery from forbidden characters, which this reader disposes, or <see langword="null"/> for none.</param>
-    public LimitedXmlReader(XmlReader inner, OperationScope scope, string? partName, InvalidCharacterRecovery? recovery = null)
+    /// <param name="input">What the wrapped reader reads from, which this reader disposes after the wrapped reader (a pooled buffer goes back to its pool), or <see langword="null"/> for none.</param>
+    public LimitedXmlReader(XmlReader inner, OperationScope scope, string? partName, InvalidCharacterRecovery? recovery = null, IDisposable? input = null)
     {
         ArgumentNullException.ThrowIfNull(inner);
         ArgumentNullException.ThrowIfNull(scope);
         _inner = inner;
         _recovery = recovery;
+        _input = input;
         _diagnostics = scope.Diagnostics;
         _partName = partName;
         ResourceLimits limits = scope.Limits;
@@ -215,6 +218,7 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
         _inner.Close();
         _recovery?.Complete();
         _recovery?.Dispose();
+        _input?.Dispose();
     }
 
     /// <inheritdoc />
@@ -336,6 +340,7 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
             _inner.Dispose();
             _recovery?.Complete();
             _recovery?.Dispose();
+            _input?.Dispose();
         }
 
         base.Dispose(disposing);

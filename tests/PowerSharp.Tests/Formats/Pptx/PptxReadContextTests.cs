@@ -672,6 +672,79 @@ public sealed class PptxReadContextTests
     }
 
     [TestMethod]
+    public void OpenPart_PartsOfAnyLength_ReadAsTheSameBytesDoThroughOpenStream_AndShareTheNames()
+    {
+        // The part reader tells the length of the part to the XML reader, which sizes its buffers to a short part: a tiny part, a part just under and just
+        // over the 4,096 bytes of the default buffers and a long one read as the same bytes read from a stream, and every one atomizes its names in the table.
+        string Slide(int shapes)
+        {
+            var builder = new StringBuilder("<p:sld xmlns:p=\"" + P + "\"><p:cSld><p:spTree>");
+            for (int i = 0; i < shapes; i++)
+            {
+                builder.Append("<p:sp id=\"").Append(i).Append("\"><p:vendorThing/></p:sp>");
+            }
+
+            return builder.Append("</p:spTree></p:cSld></p:sld>").ToString();
+        }
+
+        int[] shapeCounts = [0, 10, 90, 120, 400];
+        string[] documents = [.. shapeCounts.Select(Slide)];
+        Assert.IsTrue(Encoding.UTF8.GetByteCount(documents[2]) < 4096, "The third part is under the default buffer size.");
+        Assert.IsTrue(Encoding.UTF8.GetByteCount(documents[3]) > 4096, "The fourth part is over the default buffer size.");
+        var builder = new OpcBuilder();
+        builder.AddPackageRelationship("http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument", "ppt/presentation.xml");
+        builder.AddPart(new BuilderPart("/ppt/presentation.xml", "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml", "<p:presentation xmlns:p=\"" + P + "\"/>"));
+        for (int i = 0; i < documents.Length; i++)
+        {
+            builder.AddPart(new BuilderPart(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"/ppt/slides/slide{i + 1}.xml"), "application/vnd.openxmlformats-officedocument.presentationml.slide+xml", documents[i]));
+        }
+
+        using var source = new MemoryStream(builder.Build());
+        (OperationScope scope, RecordingDiagnosticsSink sink) = NewScope();
+        using (scope)
+        using (var package = OpcPackage.Open(source, PackageReadOptions.Default, scope))
+        {
+            var context = new PptxReadContext(scope);
+            string? vendor = null;
+            for (int i = 0; i < documents.Length; i++)
+            {
+                OpcPart part = package.GetPart(PartName.Parse(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"/ppt/slides/slide{i + 1}.xml")))!;
+                List<string> viaStream;
+                using (PptxPartReader reader = context.OpenStream(Utf8(documents[i]), part.Name.Value, ownsStream: true))
+                {
+                    viaStream = ElementPaths(reader);
+                }
+
+                using PptxPartReader viaPart = context.OpenPart(part);
+                Assert.AreEqual((long)Encoding.UTF8.GetByteCount(documents[i]), part.Length);
+                string? first = null;
+                var paths = new List<string>();
+                while (viaPart.Read())
+                {
+                    if (viaPart.NodeType == XmlNodeType.Element)
+                    {
+                        paths.Add(viaPart.Path.ToString());
+                        if (viaPart.LocalName == "vendorThing")
+                        {
+                            first ??= viaPart.LocalName;
+                        }
+                    }
+                }
+
+                CollectionAssert.AreEqual(viaStream, paths);
+                Assert.HasCount(3 + (2 * shapeCounts[i]), paths);
+                if (first is not null)
+                {
+                    vendor ??= first;
+                    Assert.AreSame(vendor, first);
+                    Assert.IsTrue(context.Names.IsAtomized(first));
+                }
+            }
+
+            Assert.IsEmpty(sink.Codes);
+        }
+    }
+    [TestMethod]
     public void OwnedStream_IsDisposedWithTheReader_AndABorrowedStreamIsNot()
     {
         (OperationScope scope, _) = NewScope();

@@ -51,6 +51,8 @@ internal sealed class PptxReadContext
     private static readonly SafeXmlReaderOptions s_xmlOptions = SafeXmlReaderOptions.Default;
     private static readonly MceOptions s_defaultMceOptions = new();
 
+    private readonly SafeXmlReaderResources _xmlResources;
+
     /// <summary>Initializes the context of a load.</summary>
     /// <param name="scope">The operation, which gives the limits, the diagnostics and the cancellation.</param>
     /// <param name="names">The name table of the load, or <see langword="null"/> for one that holds the names of <see cref="PptxNames"/>.</param>
@@ -68,6 +70,7 @@ internal sealed class PptxReadContext
         Scope = scope;
         Names = names ?? new PptxNameTable();
         Mce = mceOptions ?? s_defaultMceOptions;
+        _xmlResources = new SafeXmlReaderResources(Names.Table);
         Conformance = conformance;
         ValueSyntax = PackagingDetector.GetValueSyntax(conformance);
     }
@@ -101,7 +104,7 @@ internal sealed class PptxReadContext
     {
         ArgumentNullException.ThrowIfNull(part);
         Stream stream = part.OpenRead();
-        return Open(stream, part.Name.Value, sink, ownsStream: true);
+        return Open(stream, part.Name.Value, sink, ownsStream: true, part.Length);
     }
 
     /// <summary>Opens a stream of XML as a streaming reader of a part.</summary>
@@ -116,15 +119,15 @@ internal sealed class PptxReadContext
     {
         ArgumentNullException.ThrowIfNull(stream);
         ArgumentNullException.ThrowIfNull(partName);
-        return Open(stream, partName, sink, ownsStream);
+        return Open(stream, partName, sink, ownsStream, null);
     }
 
-    private PptxPartReader Open(Stream stream, string partName, IMcePreservationSink? sink, bool ownsStream)
+    private PptxPartReader Open(Stream stream, string partName, IMcePreservationSink? sink, bool ownsStream, long? length)
     {
         XmlReader? safe = null;
         try
         {
-            safe = SafeXml.CreateReader(stream, s_xmlOptions, Scope, partName);
+            safe = SafeXml.CreateReader(stream, s_xmlOptions, Scope, partName, _xmlResources, length);
             var normalized = new NamespaceNormalizingReader(safe);
             safe = null;
             MceXmlReader mce;

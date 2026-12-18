@@ -81,7 +81,7 @@ public static class RelationshipsReader
             return collection;
         }
 
-        using XmlReader reader = SafeXml.CreateReader(input, SafeXmlReaderOptions.Default, scope, partText);
+        using XmlReader reader = SafeXml.CreateReader(input, SafeXmlReaderOptions.Default, scope, partText, null, options?.ContentLength);
         if (reader.MoveToContent() != XmlNodeType.Element
             || !string.Equals(reader.NamespaceURI, Namespace, StringComparison.Ordinal)
             || !string.Equals(reader.LocalName, RootName, StringComparison.Ordinal))

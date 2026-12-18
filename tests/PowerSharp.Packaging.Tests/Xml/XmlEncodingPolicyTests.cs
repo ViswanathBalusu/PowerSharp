@@ -147,4 +147,89 @@ public sealed class XmlEncodingPolicyTests
     {
         Assert.IsNull(XmlEncodingPolicy.Resolve("x-no-such-encoding"));
     }
+
+    // ---- Prepare: the length of a short part and the pooled prefix buffer (T21.13.04) ----------------------------------------------------
+
+    private static XmlEncodingPolicy.PreparedInput Prepare(Stream input, long lengthHint, bool pooled)
+    {
+        return XmlEncodingPolicy.Prepare(input, SafeXmlReaderOptions.Default, null, null, lengthHint, pooled);
+    }
+
+    [TestMethod]
+    [DataRow(1L)]
+    [DataRow(25L)]
+    [DataRow(4095L)]
+    public void Prepare_ShortPartOfKnownLength_SaysItsLengthToTheFrameworkReader(long length)
+    {
+        using var input = new MemoryStream(Encoding.ASCII.GetBytes("<a>text</a>"));
+
+        Stream stream = Prepare(input, length, pooled: false).Stream!;
+
+        Assert.IsTrue(stream.CanSeek);
+        Assert.AreEqual(length, stream.Length);
+        Assert.AreEqual(0L, stream.Position);
+        Assert.ThrowsExactly<NotSupportedException>(() => stream.Seek(0, SeekOrigin.Begin));
+        Assert.ThrowsExactly<NotSupportedException>(() => stream.Position = 1);
+    }
+
+    [TestMethod]
+    [DataRow(-1L)]
+    [DataRow(0L)]
+    [DataRow(4096L)]
+    [DataRow(1_000_000L)]
+    public void Prepare_UnknownOrLongPart_KeepsTheDefaultBuffersOfTheFrameworkReader(long length)
+    {
+        using var input = new MemoryStream(Encoding.ASCII.GetBytes("<a>text</a>"));
+
+        Stream stream = Prepare(input, length, pooled: false).Stream!;
+
+        Assert.IsFalse(stream.CanSeek);
+        Assert.ThrowsExactly<NotSupportedException>(() => _ = stream.Length);
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Prepare_ReplaysThePrefixAndTheRestOfTheInput_PooledOrNot(bool pooled)
+    {
+        string text = "<?xml version=\"1.0\"?><a>" + new string('x', 3000) + "</a>";
+        byte[] bytes = Encoding.ASCII.GetBytes(text);
+        using var input = new MemoryStream(bytes);
+
+        XmlEncodingPolicy.PreparedInput prepared = Prepare(input, bytes.Length, pooled);
+        using var copy = new MemoryStream();
+        prepared.Stream!.CopyTo(copy);
+
+        CollectionAssert.AreEqual(bytes, copy.ToArray());
+        Assert.AreEqual((long)bytes.Length, prepared.Stream!.Position);
+        Assert.AreEqual(pooled, prepared.Replay is not null);
+        prepared.Replay?.Dispose();
+    }
+
+    [TestMethod]
+    public void Prepare_Pooled_GivesTheBufferBackWhenTheReplayIsDisposed_AndLeavesTheInputOpen()
+    {
+        byte[] bytes = Encoding.ASCII.GetBytes("<a>text</a>");
+        using var input = new MemoryStream(bytes);
+        XmlEncodingPolicy.PreparedInput prepared = Prepare(input, bytes.Length, pooled: true);
+
+        prepared.Replay!.Dispose();
+        prepared.Replay.Dispose();
+
+        Assert.IsTrue(input.CanRead);
+        Assert.ThrowsExactly<ObjectDisposedException>(() => prepared.Stream!.ReadByte());
+    }
+
+    [TestMethod]
+    public void Prepare_Pooled_ReadsAtMostThePrefixLengthAheadWhateverTheSizeOfTheBuffer()
+    {
+        // A buffer from the pool may be longer than the prefix; the policy must not read more than PrefixLength bytes ahead, whatever the buffer holds.
+        byte[] bytes = Encoding.ASCII.GetBytes("<a>" + new string('y', 5000) + "</a>");
+        using var input = new MemoryStream(bytes);
+
+        XmlEncodingPolicy.PreparedInput prepared = Prepare(input, -1, pooled: true);
+
+        Assert.AreEqual(XmlEncodingPolicy.PrefixLength, input.Position);
+        prepared.Replay!.Dispose();
+    }
 }

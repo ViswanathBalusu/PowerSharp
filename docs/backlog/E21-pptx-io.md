@@ -882,7 +882,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.13.04 — Pooled per-part reader stack
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T21.13.02
 - Spec: NFR-PPTX-005

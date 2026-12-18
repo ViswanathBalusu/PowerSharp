@@ -36,4 +36,11 @@ public sealed class RelationshipsReadOptions
     /// keeps its text. Normalization comes before the known-type check, so <see cref="KnownTypes"/> holds Transitional spellings when it is set.
     /// </summary>
     public bool NormalizeStrictTypes { get; init; }
+
+    /// <summary>
+    /// Gets the number of bytes of the relationships part when the caller knows it (the uncompressed size of its ZIP entry), or <see langword="null"/>.
+    /// The reader sizes its buffers to a part that is shorter than 4,096 bytes, which nearly every relationships part is; the value changes nothing
+    /// that is read or reported. The default is <see langword="null"/>.
+    /// </summary>
+    public long? ContentLength { get; init; }
 }

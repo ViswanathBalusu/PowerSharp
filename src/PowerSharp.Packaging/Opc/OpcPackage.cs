@@ -284,13 +284,13 @@ public sealed partial class OpcPackage : IDisposable
     {
         ThrowIfDisposed();
         using Stream stream = _reader.OpenEntry(entry);
-        return ReadRelationships(relationshipsPart, stream);
+        return ReadRelationships(relationshipsPart, stream, entry.UncompressedSize);
     }
 
     /// <summary>The read of a relationships part from its bytes, shared by the ZIP form and the flat OPC form of a package.</summary>
-    internal RelationshipCollection ReadRelationships(PartName relationshipsPart, Stream stream)
+    internal RelationshipCollection ReadRelationships(PartName relationshipsPart, Stream stream, long? length = null)
     {
-        var options = new RelationshipsReadOptions { PartExists = PartExists, KnownTypes = _options.KnownRelationshipTypes, NormalizeStrictTypes = _options.NormalizeStrictRelationshipTypes };
+        var options = new RelationshipsReadOptions { PartExists = PartExists, KnownTypes = _options.KnownRelationshipTypes, NormalizeStrictTypes = _options.NormalizeStrictRelationshipTypes, ContentLength = length };
         try
         {
             return RelationshipsReader.Read(stream, relationshipsPart, _scope, options);

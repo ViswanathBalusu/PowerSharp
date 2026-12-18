@@ -958,4 +958,29 @@ public sealed class RelationshipsTests
             throw new NotSupportedException();
         }
     }
+
+    [TestMethod]
+    [DataRow(0L)]
+    [DataRow(50L)]
+    [DataRow(4096L)]
+    [DataRow(1_000_000L)]
+    public void Read_WithTheLengthOfThePart_GivesWhatReadingWithoutItGives(long length)
+    {
+        // The length only sizes the buffers of the XML reader (T21.13.04): the relationships, the order and the diagnostics are the same, whatever it says.
+        string xml = Doc(
+            Rel("rId1", "slides/slide1.xml")
+            + Rel("rId2", "notesSlides/notesSlide1.xml", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesSlide")
+            + Rel("rId2", "slides/duplicate.xml")
+            + Rel("rId3", "https://example.com/", Hyperlink, "External"));
+        var plainSink = new CollectingDiagnosticsSink();
+        var sizedSink = new CollectingDiagnosticsSink();
+
+        RelationshipCollection plain = Read(xml, s_presentationRels, plainSink);
+        RelationshipCollection sized = Read(xml, s_presentationRels, sizedSink, new RelationshipsReadOptions { ContentLength = length });
+
+        Assert.HasCount(3, plain);
+        Assert.AreEqual(Written(plain), Written(sized));
+        CollectionAssert.AreEqual(Codes(plainSink), Codes(sizedSink));
+        Assert.AreEqual("PS0630", Codes(sizedSink).Single());
+    }
 }

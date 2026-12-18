@@ -71,6 +71,31 @@ public static partial class SafeXml
     /// <exception cref="CorruptDocumentException">At a read: the part has a character that XML 1.0 forbids and it is not recovered (PS0692).</exception>
     public static XmlReader CreateReader(Stream input, SafeXmlReaderOptions options, OperationScope scope, string? partName)
     {
+        return CreateReader(input, options, scope, partName, null, null);
+    }
+
+    /// <summary>
+    /// Creates a safe reader over an XML part that shares the name table and the settings of the readers of one load and sizes its buffers to a
+    /// short part (NFR-PPTX-005).
+    /// </summary>
+    /// <param name="input">The part's bytes. The reader does not close it.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="scope">The operation, which gives the limits, the diagnostics and the cancellation.</param>
+    /// <param name="partName">The part name (<c>/ppt/slides/slide1.xml</c>) that diagnostics and limit failures name, or <see langword="null"/>.</param>
+    /// <param name="resources">What the readers of the load share, or <see langword="null"/> for a reader that shares nothing. The reader must be used on the thread that uses <paramref name="resources"/>.</param>
+    /// <param name="length">
+    /// How many bytes the part has, when the caller knows (the uncompressed size of a ZIP entry), or <see langword="null"/>. The framework reader
+    /// allocates a byte buffer and a character buffer of 4,096 for a stream whose length it does not know and of the length for a seekable stream
+    /// shorter than that, so a part that is shorter than 4,096 bytes says so and reads with buffers of its own size. The value only sizes buffers: a
+    /// part that proves longer reads as it would without it, and nothing a reader reads or reports changes.
+    /// </param>
+    /// <returns>A reader positioned before the first node, which reads what a reader without resources reads.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="input"/>, <paramref name="options"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="input"/> cannot be read.</exception>
+    /// <exception cref="ResourceLimitExceededException">The part is longer than <see cref="ResourceLimits.MaxXmlPartBytes"/>, at the first read that sees it.</exception>
+    /// <exception cref="CorruptDocumentException">At a read: the part has a character that XML 1.0 forbids and it is not recovered (PS0692).</exception>
+    public static XmlReader CreateReader(Stream input, SafeXmlReaderOptions options, OperationScope scope, string? partName, SafeXmlReaderResources? resources, long? length)
+    {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(scope);
@@ -83,7 +108,7 @@ public static partial class SafeXml
         InvalidCharacterRecovery? recovery = options.RecoverInvalidCharacters && input.CanSeek
             ? InvalidCharacterRecovery.ForSeekable(input, options, scope, partName)
             : null;
-        return Create(input, options, scope, partName, recovery);
+        return Create(input, options, scope, partName, recovery, resources, length);
     }
 
     /// <summary>
@@ -111,7 +136,7 @@ public static partial class SafeXml
                 throw new ArgumentException("The stream cannot be read.", nameof(open));
             }
 
-            return Create(first, options, scope, partName, recovery);
+            return Create(first, options, scope, partName, recovery, null, null);
         }
         catch
         {
@@ -120,14 +145,14 @@ public static partial class SafeXml
         }
     }
 
-    private static LimitedXmlReader Create(Stream input, SafeXmlReaderOptions options, OperationScope scope, string? partName, InvalidCharacterRecovery? recovery)
+    private static LimitedXmlReader Create(Stream input, SafeXmlReaderOptions options, OperationScope scope, string? partName, InvalidCharacterRecovery? recovery, SafeXmlReaderResources? resources, long? length)
     {
         DiagnosticLocation? location = partName is null ? null : new DiagnosticLocation(PartName: partName);
         var limited = new LimitedReadStream(input, scope.Budget, LimitIds.MaxXmlPartBytes, location, leaveOpen: true);
-        XmlEncodingPolicy.PreparedInput prepared = XmlEncodingPolicy.Prepare(limited, options, scope.Diagnostics, location);
-        XmlReaderSettings settings = CreateReaderSettings(options, scope.Limits);
+        XmlEncodingPolicy.PreparedInput prepared = XmlEncodingPolicy.Prepare(limited, options, scope.Diagnostics, location, length ?? -1, pooled: true);
+        XmlReaderSettings settings = resources is null ? CreateReaderSettings(options, scope.Limits) : resources.GetSettings(options, scope.Limits);
         XmlReader inner = prepared.Text is { } text ? XmlReader.Create(text, settings) : XmlReader.Create(prepared.Stream!, settings);
-        return new LimitedXmlReader(inner, scope, partName, recovery);
+        return new LimitedXmlReader(inner, scope, partName, recovery, prepared.Replay);
     }
 
     /// <summary>The settings of the framework reader (FR-PKG-440, FR-PKG-445).</summary>

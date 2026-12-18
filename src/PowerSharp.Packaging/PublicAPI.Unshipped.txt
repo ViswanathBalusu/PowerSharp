@@ -924,3 +924,9 @@ PowerSharp.Packaging.Opc.PackageInfo.ToJson() -> string!
 PowerSharp.Packaging.FlatOpc.FlatOpcWriter
 static PowerSharp.Packaging.FlatOpc.FlatOpcWriter.Write(PowerSharp.Packaging.Opc.OpcPackage! package, System.IO.Stream! output, PowerSharp.Packaging.Opc.PackageWriteOptions! options, System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PartName>? partOrder, PowerSharp.Primitives.Operations.OperationScope! scope) -> void
 static PowerSharp.Packaging.Opc.ContentTypesWriter.Write(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, string!>>! defaults, System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<PowerSharp.Packaging.Opc.PartName, string!>>! overrides, System.IO.Stream! output) -> void
+PowerSharp.Packaging.Opc.RelationshipsReadOptions.ContentLength.get -> long?
+PowerSharp.Packaging.Opc.RelationshipsReadOptions.ContentLength.init -> void
+PowerSharp.Packaging.Xml.SafeXmlReaderResources
+PowerSharp.Packaging.Xml.SafeXmlReaderResources.NameTable.get -> System.Xml.XmlNameTable!
+PowerSharp.Packaging.Xml.SafeXmlReaderResources.SafeXmlReaderResources(System.Xml.XmlNameTable? nameTable = null) -> void
+static PowerSharp.Packaging.Xml.SafeXml.CreateReader(System.IO.Stream! input, PowerSharp.Packaging.Xml.SafeXmlReaderOptions! options, PowerSharp.Primitives.Operations.OperationScope! scope, string? partName, PowerSharp.Packaging.Xml.SafeXmlReaderResources? resources, long? length) -> System.Xml.XmlReader!

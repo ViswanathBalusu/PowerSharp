@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.IO;
 using System.Text;
 using PowerSharp.Packaging.Diagnostics;
@@ -43,6 +44,12 @@ internal static class XmlEncodingPolicy
     /// <summary>The most bytes read ahead to find the byte order mark and the XML declaration.</summary>
     internal const int PrefixLength = 1024;
 
+    /// <summary>
+    /// The length below which a part tells the framework reader how long it is: the size of the buffers that the framework reader allocates for a
+    /// stream of unknown length, 4,096 bytes and characters. A longer part reads in buffers of that size, as it does without the length.
+    /// </summary>
+    internal const int SizedBufferLimit = 4096;
+
     private const int Utf8CodePage = 65001;
     private const int Utf16LittleEndianCodePage = 1200;
     private const int Utf16BigEndianCodePage = 1201;
@@ -55,7 +62,24 @@ internal static class XmlEncodingPolicy
     /// <returns>Either a stream for the framework reader to decode or a text reader that the policy decodes.</returns>
     public static PreparedInput Prepare(Stream input, SafeXmlReaderOptions options, DiagnosticsReporter? diagnostics, DiagnosticLocation? location)
     {
-        byte[] prefix = new byte[PrefixLength];
+        return Prepare(input, options, diagnostics, location, -1, pooled: false);
+    }
+
+    /// <summary>Reads the prefix of the input, reports what the policy finds and returns the input the framework reader gets, for a part of a known length that reads in a buffer of the pool.</summary>
+    /// <param name="input">The part's bytes, already limited to <c>MaxXmlPartBytes</c>.</param>
+    /// <param name="options">The reader options.</param>
+    /// <param name="diagnostics">The reporter that receives PS0690 and PS0691, or <see langword="null"/> to report nothing.</param>
+    /// <param name="location">The part, for the diagnostics, or <see langword="null"/>.</param>
+    /// <param name="lengthHint">
+    /// The number of bytes the input has, or a negative number when that is not known. A length of at least 1 and below <see cref="SizedBufferLimit"/>
+    /// is told to the framework reader, which sizes its buffers to it; any other is not told (a stream of length 0 reads to the framework reader as an
+    /// empty document, whatever it holds).
+    /// </param>
+    /// <param name="pooled"><see langword="true"/> to read the prefix in a buffer of <see cref="ArrayPool{T}.Shared"/>, which disposing <see cref="PreparedInput.Replay"/> gives back.</param>
+    /// <returns>Either a stream for the framework reader to decode or a text reader that the policy decodes.</returns>
+    public static PreparedInput Prepare(Stream input, SafeXmlReaderOptions options, DiagnosticsReporter? diagnostics, DiagnosticLocation? location, long lengthHint, bool pooled)
+    {
+        byte[] prefix = pooled ? ArrayPool<byte>.Shared.Rent(PrefixLength) : new byte[PrefixLength];
         int length = ReadPrefix(input, prefix);
         XmlPrefix info = Inspect(prefix.AsSpan(0, length));
 
@@ -65,24 +89,25 @@ internal static class XmlEncodingPolicy
             prefix[info.VersionMinorByteOffset] = (byte)'0';
         }
 
-        var replay = new PrefixReplayStream(prefix, length, input);
+        var replay = new PrefixReplayStream(prefix, length, input, lengthHint is > 0 and < SizedBufferLimit ? lengthHint : -1, pooled);
+        IDisposable? lease = pooled ? replay : null;
         if (info.Family != XmlByteFamily.AsciiCompatible || info.DeclaredEncoding is not { } name)
         {
-            return new PreparedInput(replay, null, info.Family);
+            return new PreparedInput(replay, null, info.Family, lease);
         }
 
         Encoding? encoding = Resolve(name);
         if (encoding is null || encoding.CodePage == Utf8CodePage)
         {
             // An unknown name is left to the framework reader, which fails with its XML error.
-            return new PreparedInput(replay, null, info.Family);
+            return new PreparedInput(replay, null, info.Family, lease);
         }
 
         if (encoding.CodePage is Utf16LittleEndianCodePage or Utf16BigEndianCodePage)
         {
             // Bytes that read as ASCII cannot be UTF-16 whatever the declaration says (a common slip of writers that serialize to a
             // string first); they are read as the UTF-8 they are.
-            return new PreparedInput(null, CreateText(replay, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)), info.Family);
+            return new PreparedInput(null, CreateText(replay, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)), info.Family, lease);
         }
 
         if (options.ReportNonUtfEncoding)
@@ -90,7 +115,7 @@ internal static class XmlEncodingPolicy
             diagnostics?.Report(DiagnosticDescriptors.NonUtfXmlEncoding, location);
         }
 
-        return new PreparedInput(null, CreateText(replay, encoding), info.Family);
+        return new PreparedInput(null, CreateText(replay, encoding), info.Family, lease);
     }
 
     /// <summary>Inspects the first bytes of an XML entity: its byte family, byte order mark and XML declaration.</summary>
@@ -135,12 +160,13 @@ internal static class XmlEncodingPolicy
         return new StreamReader(replay, encoding, detectEncodingFromByteOrderMarks: false, bufferSize: 4096, leaveOpen: true);
     }
 
+    // The buffer may be longer than the prefix when it comes from the pool.
     private static int ReadPrefix(Stream input, byte[] prefix)
     {
         int total = 0;
-        while (total < prefix.Length)
+        while (total < PrefixLength)
         {
-            int read = input.Read(prefix, total, prefix.Length - total);
+            int read = input.Read(prefix, total, PrefixLength - total);
             if (read == 0)
             {
                 break;
@@ -199,7 +225,8 @@ internal static class XmlEncodingPolicy
     /// <param name="Stream">The stream, or <see langword="null"/> when <paramref name="Text"/> is used.</param>
     /// <param name="Text">The decoded text, or <see langword="null"/> when <paramref name="Stream"/> is used.</param>
     /// <param name="Family">How the bytes encode the first characters; invalid-character recovery decodes a <paramref name="Stream"/> by it.</param>
-    internal readonly record struct PreparedInput(Stream? Stream, TextReader? Text, XmlByteFamily Family = XmlByteFamily.AsciiCompatible);
+    /// <param name="Replay">The stream that replays the prefix and gives the prefix buffer back when it is disposed, or <see langword="null"/> when the buffer is not pooled. Dispose it after the reader that reads it.</param>
+    internal readonly record struct PreparedInput(Stream? Stream, TextReader? Text, XmlByteFamily Family = XmlByteFamily.AsciiCompatible, IDisposable? Replay = null);
 
     /// <summary>What the first bytes of an XML entity say.</summary>
     /// <param name="Family">The byte family.</param>
@@ -405,29 +432,38 @@ internal static class XmlEncodingPolicy
     /// <summary>A read-only stream that returns a prefix that was read ahead and then the rest of the wrapped stream, which it leaves open.</summary>
     private sealed class PrefixReplayStream : Stream
     {
-        private readonly byte[] _prefix;
         private readonly int _length;
         private readonly Stream _inner;
+        private readonly long _sizeHint;
+        private readonly bool _pooled;
+        private byte[]? _prefix;
         private int _position;
+        private long _delivered;
 
-        public PrefixReplayStream(byte[] prefix, int length, Stream inner)
+        public PrefixReplayStream(byte[] prefix, int length, Stream inner, long sizeHint, bool pooled)
         {
             _prefix = prefix;
             _length = length;
             _inner = inner;
+            _sizeHint = sizeHint;
+            _pooled = pooled;
         }
 
         public override bool CanRead => true;
 
-        public override bool CanSeek => false;
+        // The framework reader sizes its byte and character buffers from the length of a seekable stream (XmlReader.CalcBufferSize) and never
+        // seeks: a stream of a short part of known length says that it can, so that the part is read in buffers of its own size. Seek and
+        // Position are not supported, as before.
+        public override bool CanSeek => _sizeHint >= 0;
 
         public override bool CanWrite => false;
 
-        public override long Length => throw new NotSupportedException("The stream has no length.");
+        public override long Length => _sizeHint >= 0 ? _sizeHint : throw new NotSupportedException("The stream has no length.");
 
+        // The bytes delivered so far: what a sequential stream that says it can seek has to answer to a caller that asks, such as Stream.CopyTo.
         public override long Position
         {
-            get => throw new NotSupportedException("The stream is not seekable.");
+            get => _delivered;
             set => throw new NotSupportedException("The stream is not seekable.");
         }
 
@@ -446,17 +482,33 @@ internal static class XmlEncodingPolicy
 
             if (_position < _length)
             {
+                byte[] prefix = _prefix ?? throw new ObjectDisposedException(nameof(PrefixReplayStream));
                 int count = Math.Min(buffer.Length, _length - _position);
-                _prefix.AsSpan(_position, count).CopyTo(buffer);
+                prefix.AsSpan(_position, count).CopyTo(buffer);
                 _position += count;
+                _delivered += count;
                 return count;
             }
 
-            return _inner.Read(buffer);
+            int read = _inner.Read(buffer);
+            _delivered += read;
+            return read;
         }
 
         public override void Flush()
         {
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && _pooled && _prefix is { } prefix)
+            {
+                // The prefix buffer is the pool's again; the wrapped stream stays open, as it always did.
+                _prefix = null;
+                ArrayPool<byte>.Shared.Return(prefix);
+            }
+
+            base.Dispose(disposing);
         }
 
         public override long Seek(long offset, SeekOrigin origin)

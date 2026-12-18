@@ -20,9 +20,8 @@ namespace PowerSharp.Tests.Formats.Pptx;
 /// 150 ms with allocations under 30 MB. The scanner is internal and a benchmark project may not see internals (FR-TST-010), so the budget is
 /// checked here, by the test project of the assembly, until a public text extraction (<c>PresentationText.Extract</c>, FR-LOW-127) lets
 /// <c>benchmarks/PowerSharp.Benchmarks</c> measure it. The time bound is ten times the budget, taken as the best of several runs, because the test machine is
-/// shared. Allocation does not depend on the load, but the scanner does not meet its allocation budget yet, so the test holds a regression ceiling
-/// above the measured value and says in its output whether the budget is met. The measurements are written to the test output so that a regression
-/// shows before it breaks a loose bound.
+/// shared. Allocation does not depend on the load, so it is checked against the budget itself. The measurements are written to the test output so
+/// that a regression shows before it breaks a loose bound.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -38,9 +37,6 @@ public sealed class PptxTextScannerBudgetTests
     private const int SlideCount = 500;
     private const long AllocationBudgetBytes = 30L * 1024 * 1024;
 
-    // The scan allocates about 43.5 MB today, 34 KB for each of the 1,000 parts (slides and notes) in the reader stack that opens a part, and
-    // about 3 MB to open the package: over the budget. The test holds the line at this ceiling until the per-part cost is brought down.
-    private const long AllocationCeilingBytes = 50L * 1024 * 1024;
     private const double TimeBudgetMilliseconds = 150;
     private const double TimeBoundFactor = 10;
 
@@ -79,8 +75,8 @@ public sealed class PptxTextScannerBudgetTests
             smallest = Math.Min(smallest, allocated);
         }
 
-        TestContext.WriteLine(string.Create(CultureInfo.InvariantCulture, $"500 slides, {expected.ItemCount} items: {smallest / 1024.0 / 1024.0:F2} MB allocated (budget {AllocationBudgetBytes / 1024 / 1024} MB, {(smallest < AllocationBudgetBytes ? "met" : "NOT met")})."));
-        Assert.IsTrue(smallest < AllocationCeilingBytes, string.Create(CultureInfo.InvariantCulture, $"The scan of 500 slides allocated {smallest} bytes; the regression ceiling is {AllocationCeilingBytes} and the budget {AllocationBudgetBytes}."));
+        TestContext.WriteLine(string.Create(CultureInfo.InvariantCulture, $"500 slides, {expected.ItemCount} items: {smallest / 1024.0 / 1024.0:F2} MB allocated (budget {AllocationBudgetBytes / 1024 / 1024} MB)."));
+        Assert.IsTrue(smallest < AllocationBudgetBytes, string.Create(CultureInfo.InvariantCulture, $"The scan of 500 slides allocated {smallest} bytes; the budget is {AllocationBudgetBytes}."));
     }
 
     // Opens the package and scans it to the end, with the notes of the default options; returns the number of items.
