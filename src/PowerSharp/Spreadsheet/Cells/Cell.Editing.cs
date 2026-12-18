@@ -186,6 +186,7 @@ public sealed partial class Cell
         record.FormulaDetails = null;
         store.Put(Row, Column, in record);
         Worksheet.Workbook.NotifyCellChanged(Worksheet, Row, Column, WorkbookCellChange.Formula);
+        Worksheet.Workbook.Calculation.AfterCellEdit(WorkbookCellChange.Formula);
     }
 
     /// <summary>
@@ -283,6 +284,7 @@ public sealed partial class Cell
 
         store.Put(Row, Column, in record);
         Worksheet.Workbook.NotifyCellChanged(Worksheet, Row, Column, change);
+        Worksheet.Workbook.Calculation.AfterCellEdit(change);
     }
 
     private bool TryGetSerial(DateTime value, out double serial)

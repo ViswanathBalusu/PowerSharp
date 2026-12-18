@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using PowerSharp.Spreadsheet.Calculation;
 
 namespace PowerSharp.Spreadsheet;
 
@@ -32,6 +33,9 @@ public sealed partial class ChartWorkbook
         Options = options;
         _worksheetsView = new ReadOnlyCollection<Worksheet>(_worksheets);
         _definedNamesView = new ReadOnlyCollection<DefinedName>(_definedNames);
+
+        // Made with the workbook, so that the dirty marks see every edit; nothing is built before the first query.
+        Calculation = new WorkbookCalculation(this);
     }
 
     /// <summary>Gets the worksheets in workbook order, hidden ones included.</summary>
@@ -60,6 +64,9 @@ public sealed partial class ChartWorkbook
     }
 
     internal ChartWorkbookOptions Options { get; }
+
+    /// <summary>Gets the formula engine state of the workbook: the dependency graph, the dirty marks and the calculation mode points (spec 16 section 6.12).</summary>
+    internal WorkbookCalculation Calculation { get; }
 
     /// <summary>Appends a worksheet without checking its name; the editing API checks names (FR-CHM-277).</summary>
     internal Worksheet AppendWorksheet(string name)

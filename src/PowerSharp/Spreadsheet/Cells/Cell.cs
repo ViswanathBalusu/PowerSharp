@@ -41,9 +41,11 @@ public sealed partial class Cell : IEquatable<Cell>
     public int Column { get; }
 
     /// <summary>
-    /// Gets the value of the cell: the empty value when nothing was set, and for a formula cell the cached value, which a recalculation replaces.
+    /// Gets the value of the cell: the empty value when nothing was set, and for a formula cell the cached value, which a recalculation replaces. A
+    /// formula cell without a cached value is evaluated when it is first read and the value is committed, except in
+    /// <see cref="CalculationMode.Manual"/>, where it reads as empty (spec 16 section 6.12.1).
     /// </summary>
-    public CellValue Value => Worksheet.Store.TryGet(Row, Column, out CellRecord record) ? record.Value : default;
+    public CellValue Value => Worksheet.Store.TryGet(Row, Column, out CellRecord record) ? Worksheet.Workbook.Calculation.ReadValue(Worksheet, Row, Column, in record) : default;
 
     /// <summary>
     /// Gets the formula of the cell in A1 notation without the leading <c>=</c>, or <see langword="null"/> when the cell holds no formula. The
