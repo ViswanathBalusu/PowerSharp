@@ -39,6 +39,15 @@ internal enum FilterPrimitiveKind : byte
 
     /// <summary><c>feComponentTransfer</c>.</summary>
     ComponentTransfer,
+
+    /// <summary><c>feMorphology</c> (FR-IMG-521).</summary>
+    Morphology,
+
+    /// <summary><c>feImage</c> (FR-IMG-521).</summary>
+    Image,
+
+    /// <summary><c>feTile</c> (FR-IMG-521).</summary>
+    Tile,
 }
 
 /// <summary>What an <c>in</c> or <c>in2</c> attribute names.</summary>
@@ -185,6 +194,15 @@ internal sealed class FilterNode
 
     /// <summary>Gets the transfer functions of red, green, blue and alpha of a component transfer.</summary>
     internal FilterTransfer[] Transfers { get; init; } = [];
+
+    /// <summary>Gets the <c>radius</c> of a morphology along x.</summary>
+    internal double RadiusX { get; init; }
+
+    /// <summary>Gets the <c>radius</c> of a morphology along y.</summary>
+    internal double RadiusY { get; init; }
+
+    /// <summary>Gets a value that tells whether a morphology dilates (<c>operator="dilate"</c>) rather than erodes.</summary>
+    internal bool Dilate { get; init; }
 }
 
 /// <summary>
@@ -222,7 +240,10 @@ internal sealed class FilterNode
 /// input through; zero in one direction blurs only the other), <c>feOffset</c> (rounded to whole pixels), <c>feFlood</c>,
 /// <c>feMerge</c>, <c>feColorMatrix</c> (<c>matrix</c>, <c>saturate</c>, <c>hueRotate</c>, <c>luminanceToAlpha</c>), <c>feComposite</c> (all
 /// operators, <c>k1</c> to <c>k4</c>), <c>feBlend</c> (all blend modes of Compositing and Blending 1), <c>feDropShadow</c> and
-/// <c>feComponentTransfer</c> (<c>identity</c>, <c>table</c>, <c>discrete</c>, <c>linear</c>, <c>gamma</c>). Any other primitive of the
+/// <c>feComponentTransfer</c> (<c>identity</c>, <c>table</c>, <c>discrete</c>, <c>linear</c>, <c>gamma</c>); and, for FR-IMG-521,
+/// <c>feMorphology</c> (<c>radius</c> of one or two numbers rounded to whole pixels, <c>erode</c> or <c>dilate</c>; a zero or negative radius
+/// passes the input through), <c>feTile</c> (the subregion of its input repeated over its own) and <c>feImage</c> (an image that the caller
+/// prepares, see <see cref="Evaluate(FilterImage, in FilterFrame, Func{FilterNode, FilterImage}, CancellationToken)"/>; it has no input, so its default subregion is the filter region). Any other primitive of the
 /// filter module makes <see cref="UnsupportedPrimitive"/> name it, and the whole filter is then not evaluated.
 /// </para>
 /// <para>
@@ -386,6 +407,23 @@ internal sealed class SvgFilterGraph
     /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
     internal FilterImage Evaluate(FilterImage source, in FilterFrame frame, CancellationToken ct)
     {
+        return Evaluate(source, frame, null, ct);
+    }
+
+    /// <summary>
+    /// Evaluates the filter on the rendering of the element, with the images of its <c>feImage</c> primitives.
+    /// </summary>
+    /// <param name="source">The rendering of the element (<c>SourceGraphic</c>) in sRGB, <c>PixelWidth × PixelHeight</c> pixels, covering the filter region.</param>
+    /// <param name="frame">The geometry of the evaluation.</param>
+    /// <param name="images">Gives the image of an <c>feImage</c> primitive in sRGB, premultiplied, of the size of the grid and placed on it, or <see langword="null"/> (also when there is no provider) for transparent black.</param>
+    /// <param name="ct">The token that cancels the evaluation.</param>
+    /// <returns>The result of the last primitive in sRGB, or a transparent image when the filter has no primitive.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="source"/> does not have the size of the frame.</exception>
+    /// <exception cref="InvalidOperationException"><see cref="UnsupportedPrimitive"/> is not <see langword="null"/>.</exception>
+    /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
+    internal FilterImage Evaluate(FilterImage source, in FilterFrame frame, Func<FilterNode, FilterImage?>? images, CancellationToken ct)
+    {
         ArgumentNullException.ThrowIfNull(source);
         if (UnsupportedPrimitive is not null)
         {
@@ -397,8 +435,74 @@ internal sealed class SvgFilterGraph
             throw new ArgumentException("The source image must have the size of the frame.", nameof(source));
         }
 
-        var run = new Evaluation(this, source, frame, ct);
+        var run = new Evaluation(this, source, frame, images, ct);
         return run.Run();
+    }
+
+    /// <summary>Resolves the subregion of a primitive without inputs (<c>feImage</c>, <c>feFlood</c>), whose missing coordinates are those of the filter region.</summary>
+    /// <param name="node">The primitive.</param>
+    /// <param name="frame">The geometry of the evaluation.</param>
+    /// <returns>The subregion in the user space of the filtered element: x, y, width and height.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
+    internal static (double X, double Y, double Width, double Height) ResolveOwnSubregion(FilterNode node, in FilterFrame frame)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        UserRect rect = ApplySubregionAttributes(node, frame, new UserRect(frame.RegionX, frame.RegionY, frame.RegionWidth, frame.RegionHeight));
+        return (rect.X, rect.Y, rect.Width, rect.Height);
+    }
+
+    // x, y, width and height of the primitive; a missing one is that of the fallback.
+    private static UserRect ApplySubregionAttributes(FilterNode node, in FilterFrame frame, UserRect fallback)
+    {
+        SvgElement element = node.Element;
+        var context = SvgLengthContext.ForElement(node.Style, frame.ViewportWidth, frame.ViewportHeight);
+        RectangleF? box = frame.PrimitiveUnitsBoundingBox ? frame.BoundingBox : null;
+        double x = fallback.X;
+        double y = fallback.Y;
+        double width = fallback.Width;
+        double height = fallback.Height;
+        if (TryReadSubregionLength(element.GetAttribute("x"), SvgLengthAxis.X, box, context, out double value, isOrigin: true))
+        {
+            x = value;
+        }
+
+        if (TryReadSubregionLength(element.GetAttribute("y"), SvgLengthAxis.Y, box, context, out value, isOrigin: true))
+        {
+            y = value;
+        }
+
+        if (TryReadSubregionLength(element.GetAttribute("width"), SvgLengthAxis.X, box, context, out value, isOrigin: false))
+        {
+            width = value;
+        }
+
+        if (TryReadSubregionLength(element.GetAttribute("height"), SvgLengthAxis.Y, box, context, out value, isOrigin: false))
+        {
+            height = value;
+        }
+
+        return new UserRect(x, y, width, height);
+    }
+
+    private static bool TryReadSubregionLength(string? text, SvgLengthAxis axis, RectangleF? box, in SvgLengthContext context, out double value, bool isOrigin)
+    {
+        value = 0.0;
+        if (text is null || !SvgLength.TryParse(text, out SvgLength length))
+        {
+            return false;
+        }
+
+        if (box is { } b)
+        {
+            double fraction = length.Unit == SvgLengthUnit.Percent ? length.Value / 100.0 : length.Value;
+            double extent = axis == SvgLengthAxis.X ? b.Width : b.Height;
+            double origin = axis == SvgLengthAxis.X ? b.X : b.Y;
+            value = isOrigin ? origin + (fraction * extent) : fraction * extent;
+            return true;
+        }
+
+        value = context.Resolve(length, axis);
+        return true;
     }
 
     private static int[] ComputeLastUse(FilterNode[] nodes)
@@ -450,24 +554,32 @@ internal sealed class SvgFilterGraph
             case "feComponentTransfer":
                 kind = FilterPrimitiveKind.ComponentTransfer;
                 return true;
+            case "feMorphology":
+                kind = FilterPrimitiveKind.Morphology;
+                return true;
+            case "feImage":
+                kind = FilterPrimitiveKind.Image;
+                return true;
+            case "feTile":
+                kind = FilterPrimitiveKind.Tile;
+                return true;
             default:
                 kind = default;
                 return false;
         }
     }
 
-    // The primitives of the filter module that are not evaluated (T14.19.05 adds feMorphology, feImage and feTile); they disable the whole filter.
+    // The primitives of the filter module that are not evaluated; they disable the whole filter.
     private static bool IsUnsupportedPrimitive(string name)
     {
-        return name is "feConvolveMatrix" or "feDiffuseLighting" or "feDisplacementMap" or "feImage" or "feMorphology"
-            or "feSpecularLighting" or "feTile" or "feTurbulence";
+        return name is "feConvolveMatrix" or "feDiffuseLighting" or "feDisplacementMap" or "feSpecularLighting" or "feTurbulence";
     }
 
     private static FilterInput[] ReadInputs(SvgElement element, FilterPrimitiveKind kind, int index, Dictionary<string, int> names, ref bool emptyInput)
     {
         switch (kind)
         {
-            case FilterPrimitiveKind.Flood:
+            case FilterPrimitiveKind.Flood or FilterPrimitiveKind.Image:
                 return [];
             case FilterPrimitiveKind.Composite or FilterPrimitiveKind.Blend:
                 return [ReadInput(element.GetAttribute("in"), index, names, ref emptyInput), ReadInput(element.GetAttribute("in2"), index, names, ref emptyInput)];
@@ -564,6 +676,14 @@ internal sealed class SvgFilterGraph
                 return new FilterNode(element, style, kind, space, inputs) { Mode = ReadBlendMode(element.GetAttribute("mode")) };
             case FilterPrimitiveKind.ComponentTransfer:
                 return new FilterNode(element, style, kind, space, inputs) { Transfers = ReadTransfers(element) };
+            case FilterPrimitiveKind.Morphology:
+                (double rx, double ry) = ReadNumberPair(element.GetAttribute("radius"), 0.0, 0.0);
+                return new FilterNode(element, style, kind, space, inputs)
+                {
+                    RadiusX = rx,
+                    RadiusY = ry,
+                    Dilate = string.Equals(element.GetAttribute("operator")?.Trim(), "dilate", StringComparison.Ordinal),
+                };
             default:
                 return new FilterNode(element, style, kind, space, inputs);
         }
@@ -765,6 +885,7 @@ internal sealed class SvgFilterGraph
         private readonly SvgFilterGraph _graph;
         private readonly FilterImage _source;
         private readonly FilterFrame _frame;
+        private readonly Func<FilterNode, FilterImage?>? _images;
         private readonly CancellationToken _ct;
         private readonly NodeResult?[] _results;
         private readonly UserRect _region;
@@ -772,11 +893,12 @@ internal sealed class SvgFilterGraph
         private FilterImage? _sourceAlpha;
         private FilterImage? _empty;
 
-        internal Evaluation(SvgFilterGraph graph, FilterImage source, in FilterFrame frame, CancellationToken ct)
+        internal Evaluation(SvgFilterGraph graph, FilterImage source, in FilterFrame frame, Func<FilterNode, FilterImage?>? images, CancellationToken ct)
         {
             _graph = graph;
             _source = source;
             _frame = frame;
+            _images = images;
             _ct = ct;
             _results = new NodeResult?[graph._nodes.Length];
             _region = new UserRect(frame.RegionX, frame.RegionY, frame.RegionWidth, frame.RegionHeight);
@@ -869,6 +991,36 @@ internal sealed class SvgFilterGraph
                     return FilterPrimitives.Blend(GetInput(node.Inputs[0], node.Space), GetInput(node.Inputs[1], node.Space), node.Mode, _ct);
                 case FilterPrimitiveKind.DropShadow:
                     return DropShadow(node, pixels);
+                case FilterPrimitiveKind.Morphology:
+                    {
+                        FilterImage input = GetInput(node.Inputs[0], node.Space);
+                        (double rx, double ry) = ScaleRadius(node);
+                        if (!(rx > 0.0) || !(ry > 0.0))
+                        {
+                            // Filter Effects 1: a zero or negative radius disables the primitive; its result is the input.
+                            return input;
+                        }
+
+                        return MorphologyImageTile.Morphology(input, pixels, RoundRadius(rx, width), RoundRadius(ry, height), node.Dilate, _ct);
+                    }
+
+                case FilterPrimitiveKind.Image:
+                    {
+                        FilterImage? image = _images?.Invoke(node);
+                        if (image is null || image.Width != width || image.Height != height)
+                        {
+                            return _empty ??= new FilterImage(width, height);
+                        }
+
+                        return FilterPrimitives.ConvertSpace(image, FilterColorSpace.Srgb, node.Space, _ct);
+                    }
+
+                case FilterPrimitiveKind.Tile:
+                    {
+                        FilterImage input = GetInput(node.Inputs[0], node.Space);
+                        return MorphologyImageTile.Tile(input, ToPixels(InputRegion(node.Inputs[0])), pixels, _ct);
+                    }
+
                 default:
                     return FilterPrimitives.ComponentTransfer(
                         GetInput(node.Inputs[0], node.Space),
@@ -932,11 +1084,12 @@ internal sealed class SvgFilterGraph
             return input.Kind == FilterInputKind.Result ? _results[input.Node]!.Subregion : _region;
         }
 
-        // x, y, width and height of the primitive; a missing one is that of the union of the subregions of the inputs.
+        // x, y, width and height of the primitive; a missing one is that of the union of the subregions of the inputs. feTile, whose
+        // purpose is to repeat its input beyond it, defaults to the filter region (Filter Effects 1, filter primitive subregion).
         private UserRect ResolveSubregion(FilterNode node)
         {
             UserRect fallback = _region;
-            bool allResults = node.Inputs.Length > 0;
+            bool allResults = node.Inputs.Length > 0 && node.Kind != FilterPrimitiveKind.Tile;
             foreach (FilterInput input in node.Inputs)
             {
                 allResults &= input.Kind == FilterInputKind.Result;
@@ -951,55 +1104,7 @@ internal sealed class SvgFilterGraph
                 }
             }
 
-            SvgElement element = node.Element;
-            var context = SvgLengthContext.ForElement(node.Style, _frame.ViewportWidth, _frame.ViewportHeight);
-            RectangleF? box = _frame.PrimitiveUnitsBoundingBox ? _frame.BoundingBox : null;
-            double x = fallback.X;
-            double y = fallback.Y;
-            double width = fallback.Width;
-            double height = fallback.Height;
-            if (TryReadSubregionLength(element.GetAttribute("x"), SvgLengthAxis.X, box, context, out double value, isOrigin: true))
-            {
-                x = value;
-            }
-
-            if (TryReadSubregionLength(element.GetAttribute("y"), SvgLengthAxis.Y, box, context, out value, isOrigin: true))
-            {
-                y = value;
-            }
-
-            if (TryReadSubregionLength(element.GetAttribute("width"), SvgLengthAxis.X, box, context, out value, isOrigin: false))
-            {
-                width = value;
-            }
-
-            if (TryReadSubregionLength(element.GetAttribute("height"), SvgLengthAxis.Y, box, context, out value, isOrigin: false))
-            {
-                height = value;
-            }
-
-            return new UserRect(x, y, width, height);
-        }
-
-        private static bool TryReadSubregionLength(string? text, SvgLengthAxis axis, RectangleF? box, in SvgLengthContext context, out double value, bool isOrigin)
-        {
-            value = 0.0;
-            if (text is null || !SvgLength.TryParse(text, out SvgLength length))
-            {
-                return false;
-            }
-
-            if (box is { } b)
-            {
-                double fraction = length.Unit == SvgLengthUnit.Percent ? length.Value / 100.0 : length.Value;
-                double extent = axis == SvgLengthAxis.X ? b.Width : b.Height;
-                double origin = axis == SvgLengthAxis.X ? b.X : b.Y;
-                value = isOrigin ? origin + (fraction * extent) : fraction * extent;
-                return true;
-            }
-
-            value = context.Resolve(length, axis);
-            return true;
+            return ApplySubregionAttributes(node, _frame, fallback);
         }
 
         // The subregion in whole pixels of the grid; empty when it has no width or height or is not finite.
@@ -1040,6 +1145,26 @@ internal sealed class SvgFilterGraph
             }
 
             return (x * _frame.ScaleX, y * _frame.ScaleY);
+        }
+
+        // radius of a morphology in pixels; the sign is kept, so that a zero or negative value can disable it.
+        private (double X, double Y) ScaleRadius(FilterNode node)
+        {
+            double x = node.RadiusX;
+            double y = node.RadiusY;
+            if (_frame.PrimitiveUnitsBoundingBox && _frame.BoundingBox is { } box)
+            {
+                x *= box.Width;
+                y *= box.Height;
+            }
+
+            return (x * _frame.ScaleX, y * _frame.ScaleY);
+        }
+
+        // A radius in whole pixels, rounded to the nearest and bounded by the side of the grid (a wider window changes nothing).
+        private static int RoundRadius(double value, int limit)
+        {
+            return value >= limit ? limit : (int)Math.Floor(value + 0.5);
         }
 
         // dx and dy in whole pixels, rounded to the nearest, within the grid.

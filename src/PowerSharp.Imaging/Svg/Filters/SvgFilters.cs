@@ -30,6 +30,20 @@ internal interface ISvgFilterImageSink
     ImageId AddImage(DisplayListBuilder builder, RasterImage image, CancellationToken ct);
 }
 
+/// <summary>Renders one element of the document into a builder, as the interpreter renders the target of a <c>use</c>; <c>feImage</c> uses it for a reference to an element (FR-IMG-521).</summary>
+internal interface ISvgElementRenderer
+{
+    /// <summary>Renders an element with its subtree.</summary>
+    /// <param name="target">The builder, whose current transform is the user space that the element is rendered in.</param>
+    /// <param name="element">The element.</param>
+    /// <param name="parentStyle">The style the element inherits from.</param>
+    /// <param name="viewportWidth">The width that percentages refer to.</param>
+    /// <param name="viewportHeight">The height that percentages refer to.</param>
+    /// <param name="userToViewport">The transform from the user space to the nearest viewport space.</param>
+    /// <param name="depth">The nesting depth of the element, which counts against <c>MaxSvgDepth</c>.</param>
+    void RenderElement(DisplayListBuilder target, SvgElement element, SvgStyle parentStyle, double viewportWidth, double viewportHeight, Matrix3x2 userToViewport, int depth);
+}
+
 /// <summary>The services that filters need (spec 14 section 6.9.10): the rasterizer that renders the filtered element, the sink of the result and the resolution.</summary>
 internal sealed class SvgFilterSettings
 {
@@ -43,6 +57,9 @@ internal sealed class SvgFilterSettings
 
     /// <summary>Gets the sink of evaluated filter images, or <see langword="null"/>: filtered elements are then drawn unfiltered with PS1410.</summary>
     internal ISvgFilterImageSink? Images { get; init; }
+
+    /// <summary>Gets the source of the pictures that <c>feImage</c> references by URL (FR-IMG-521), or <see langword="null"/>: such a reference is then transparent black with PS1410.</summary>
+    internal SvgImageSource? ImageSource { get; init; }
 
     /// <summary>Gets the pixels per user unit at which a filtered element is rasterized (<c>FilterResolution</c>, 2 by default); a value that is not finite and positive is the default.</summary>
     internal double Resolution
@@ -63,6 +80,9 @@ internal enum SvgFilterStatus : byte
 
     /// <summary>A session was opened: the content of the element goes to its builder and <see cref="SvgFilterSession.Complete"/> draws the result.</summary>
     Opened,
+
+    /// <summary>The filter is a chain that a display-list effect reproduces (<see cref="FilterEffectMapper"/>): the content is drawn in a layer with the effect, clipped to the filter region.</summary>
+    Mapped,
 }
 
 /// <summary>
@@ -76,6 +96,8 @@ internal sealed class SvgFilterSession
     private readonly FilterFrame _frame;
     private readonly FilterRegion _region;
     private readonly Matrix3x2 _base;
+    private readonly Dictionary<FilterNode, DisplayList> _imageLists = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<FilterNode, FilterImage> _imagePixels = new(ReferenceEqualityComparer.Instance);
 
     internal SvgFilterSession(SvgFilters owner, SvgFilterGraph graph, FilterRegion region, FilterFrame frame, DisplayListBuilder parent)
     {
@@ -103,6 +125,25 @@ internal sealed class SvgFilterSession
     /// <summary>Gets the builder that receives the filtered result.</summary>
     internal DisplayListBuilder Parent { get; }
 
+    /// <summary>Gets the transform from the user space of the element to the pixels of the grid.</summary>
+    internal Matrix3x2 Base => _base;
+
+    /// <summary>Records the content of an <c>feImage</c> that references an element; it is rasterized on the grid with the content of the element.</summary>
+    /// <param name="node">The <c>feImage</c> primitive.</param>
+    /// <param name="list">The rendering of the referenced element, in pixels of the grid.</param>
+    internal void AddImageList(FilterNode node, DisplayList list)
+    {
+        _imageLists[node] = list;
+    }
+
+    /// <summary>Records the pixels of an <c>feImage</c> that references a picture.</summary>
+    /// <param name="node">The <c>feImage</c> primitive.</param>
+    /// <param name="pixels">The picture placed on the grid, sRGB, premultiplied.</param>
+    internal void AddImagePixels(FilterNode node, FilterImage pixels)
+    {
+        _imagePixels[node] = pixels;
+    }
+
     /// <summary>
     /// Rasterizes the content, evaluates the filter and draws the result on <see cref="Parent"/> in the space of the element. When the
     /// rasterizer returns an image that cannot be used, the content is drawn unfiltered (PS1410).
@@ -122,7 +163,20 @@ internal sealed class SvgFilterSession
             return;
         }
 
-        FilterImage result = _graph.Evaluate(source, _frame, ct);
+        foreach (KeyValuePair<FilterNode, DisplayList> entry in _imageLists)
+        {
+            using RasterImage? entryRaster = _owner.Settings!.Rasterizer!.Rasterize(entry.Value, new PixelSize(_frame.PixelWidth, _frame.PixelHeight), ct);
+            FilterImage? entryPixels = entryRaster is null ? null : SvgFilters.ToFilterImage(entryRaster, _frame.PixelWidth, _frame.PixelHeight);
+            if (entryPixels is null)
+            {
+                _owner.ReportIgnored("filter rasterizer result");
+                continue;
+            }
+
+            _imagePixels[entry.Key] = entryPixels;
+        }
+
+        FilterImage result = _graph.Evaluate(source, _frame, node => _imagePixels.GetValueOrDefault(node), ct);
         using RasterImage pixels = SvgFilters.ToRaster(result, ct);
         ImageId image = _owner.Settings.Images!.AddImage(Parent, pixels, ct);
         var unitToRegion = new Matrix3x2((float)_region.Width, 0f, 0f, (float)_region.Height, (float)_region.X, (float)_region.Y);
@@ -166,6 +220,19 @@ internal sealed class SvgFilterSession
 /// <para>
 /// <b>Not applied.</b> The root <c>svg</c> element's own filter is ignored, like its clip path and mask: the image is placed by its reference.
 /// </para>
+/// <para>
+/// <b>Effects</b> (T14.19.04). A filter that <see cref="FilterEffectMapper"/> recognizes (a blur of the source, a drop shadow) is not
+/// rasterized: <see cref="TryOpen"/> returns <see cref="SvgFilterStatus.Mapped"/> with the display-list effect and the filter region, and
+/// the walk draws the content in a layer with that effect, clipped to the region. This needs no rasterizer. When the effect cannot
+/// reproduce the filter for this element (an anisotropic blur or transform), the filter is evaluated in pixels.
+/// </para>
+/// <para>
+/// <b>feImage</b> (T14.19.05). A reference to an element renders that element through the <see cref="ISvgElementRenderer"/> into a list of
+/// its own in the user space of the filtered element, which the rasterizer rasterizes on the grid with the content; a filter that is
+/// re-entered while its <c>feImage</c> content renders (a cycle) leaves that inner element unfiltered with PS1410, and the grid counts
+/// against the budget of pixels. A reference to a picture goes through <see cref="SvgFilterSettings.ImageSource"/> and is placed in the
+/// primitive subregion by <c>preserveAspectRatio</c>; without a source, or for an SVG picture, it is transparent black with PS1410.
+/// </para>
 /// </remarks>
 internal sealed class SvgFilters
 {
@@ -180,6 +247,9 @@ internal sealed class SvgFilters
     private readonly DiagnosticsReporter _reporter;
     private readonly SvgBoundingBox _boxes;
     private readonly Dictionary<SvgElement, SvgFilterGraph> _graphs = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<SvgFilterGraph, FilterEffectChain?> _chains = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<SvgElement> _active = new(ReferenceEqualityComparer.Instance);
+    private readonly ISvgElementRenderer? _renderer;
     private long _pixels;
 
     /// <summary>Initializes the filters of one interpretation.</summary>
@@ -191,8 +261,9 @@ internal sealed class SvgFilters
     /// <param name="languages">The system languages of <c>systemLanguage</c>, for bounding boxes.</param>
     /// <param name="text">The source of text boxes, or <see langword="null"/>.</param>
     /// <param name="settings">The rasterizer, the sink and the resolution, or <see langword="null"/> when there are none.</param>
+    /// <param name="renderer">The renderer of the elements that <c>feImage</c> references, or <see langword="null"/>: such references are then transparent black with PS1410.</param>
     /// <param name="ct">The token that cancels the interpretation.</param>
-    /// <exception cref="ArgumentNullException">An argument other than <paramref name="text"/> and <paramref name="settings"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException">An argument other than <paramref name="text"/>, <paramref name="settings"/> and <paramref name="renderer"/> is <see langword="null"/>.</exception>
     internal SvgFilters(
         SvgDocument document,
         Cascade cascade,
@@ -202,8 +273,10 @@ internal sealed class SvgFilters
         IReadOnlyList<string> languages,
         ISvgTextClipSource? text,
         SvgFilterSettings? settings,
+        ISvgElementRenderer? renderer,
         CancellationToken ct)
     {
+        _renderer = renderer;
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(cascade);
         ArgumentNullException.ThrowIfNull(limits);
@@ -347,7 +420,9 @@ internal sealed class SvgFilters
     /// <param name="viewportHeight">The height that percentages refer to.</param>
     /// <param name="userToViewport">The transform from the user space of the element to the nearest viewport space.</param>
     /// <param name="geometry">The geometry of the element when it is a shape, whose bounds are its bounding box, or <see langword="null"/>.</param>
+    /// <param name="depth">The nesting depth of the element; the elements that its <c>feImage</c> primitives reference render one level deeper.</param>
     /// <param name="session">The session when the result is <see cref="SvgFilterStatus.Opened"/>.</param>
+    /// <param name="mapped">The effect and region when the result is <see cref="SvgFilterStatus.Mapped"/>.</param>
     /// <returns>How it ended.</returns>
     /// <exception cref="ArgumentNullException">An argument other than <paramref name="geometry"/> is <see langword="null"/>.</exception>
     /// <exception cref="ResourceLimitExceededException">A limit was exceeded and the limits are strict.</exception>
@@ -359,12 +434,15 @@ internal sealed class SvgFilters
         double viewportHeight,
         Matrix3x2 userToViewport,
         Path? geometry,
-        out SvgFilterSession? session)
+        int depth,
+        out SvgFilterSession? session,
+        out SvgFilterEffect mapped)
     {
         ArgumentNullException.ThrowIfNull(parent);
         ArgumentNullException.ThrowIfNull(element);
         ArgumentNullException.ThrowIfNull(style);
         session = null;
+        mapped = default;
         switch (SvgReferences.Parse(style.GetValue(CssProperty.Filter), out string id))
         {
             case SvgReferenceKind.None:
@@ -387,7 +465,16 @@ internal sealed class SvgFilters
             return SvgFilterStatus.Unfiltered;
         }
 
-        if (Settings is not { Rasterizer: not null, Images: not null })
+        if (_active.Contains(filter))
+        {
+            // An feImage of this filter renders an element that uses the filter again.
+            ReportIgnored("filter cycle");
+            return SvgFilterStatus.Unfiltered;
+        }
+
+        FilterEffectChain? chain = GetChain(graph);
+        bool canRasterize = Settings is { Rasterizer: not null, Images: not null };
+        if (chain is null && !canRasterize)
         {
             ReportIgnored("filter rasterizer");
             return SvgFilterStatus.Unfiltered;
@@ -419,6 +506,17 @@ internal sealed class SvgFilters
             return SvgFilterStatus.NotRendered;
         }
 
+        if (chain is not null && FilterEffectMapper.TryCreate(chain, region, parent.CurrentTransform, out mapped))
+        {
+            return SvgFilterStatus.Mapped;
+        }
+
+        if (!canRasterize)
+        {
+            ReportIgnored("filter rasterizer");
+            return SvgFilterStatus.Unfiltered;
+        }
+
         if (!TrySizeGrid(region, userToViewport, out int width, out int height))
         {
             return SvgFilterStatus.Unfiltered;
@@ -436,6 +534,7 @@ internal sealed class SvgFilters
             viewportWidth,
             viewportHeight);
         session = new SvgFilterSession(this, graph, region, frame, parent);
+        PrepareImages(session, graph, frame, userToViewport, depth);
         return SvgFilterStatus.Opened;
     }
 
@@ -452,6 +551,143 @@ internal sealed class SvgFilters
     private static byte ToByte(float value)
     {
         return !(value > 0f) ? (byte)0 : (value >= 1f ? (byte)255 : (byte)Math.Floor((value * 255f) + 0.5f));
+    }
+
+    private FilterEffectChain? GetChain(SvgFilterGraph graph)
+    {
+        if (!_chains.TryGetValue(graph, out FilterEffectChain? chain))
+        {
+            chain = FilterEffectMapper.Recognize(graph);
+            _chains[graph] = chain;
+        }
+
+        return chain;
+    }
+
+    // The images of the feImage primitives of a session: elements are rendered into lists that the session rasterizes with the content,
+    // pictures are placed on the grid now.
+    private void PrepareImages(SvgFilterSession session, SvgFilterGraph graph, in FilterFrame frame, Matrix3x2 userToViewport, int depth)
+    {
+        foreach (FilterNode node in graph.Nodes)
+        {
+            if (node.Kind != FilterPrimitiveKind.Image)
+            {
+                continue;
+            }
+
+            string href = node.Element.GetAttribute(SvgNames.Href)?.Trim(' ', '\t', '\r', '\n', '\f') ?? string.Empty;
+            if (href.Length == 0)
+            {
+                continue;
+            }
+
+            if (href[0] == '#')
+            {
+                PrepareElementImage(session, graph, node, href[1..], frame, userToViewport, depth);
+                continue;
+            }
+
+            if (Settings?.ImageSource is not { } source)
+            {
+                ReportIgnored("feImage reference");
+                continue;
+            }
+
+            // The source reports a reference that is blocked, missing or damaged; the image is then transparent black.
+            SvgImageContent? content = source.Load(node.Element, 0, Cancellation);
+            if (content is null)
+            {
+                continue;
+            }
+
+            if (content.Kind != SvgImageKind.Raster || content.Raster is null)
+            {
+                ReportIgnored("feImage svg");
+                continue;
+            }
+
+            FilterImage? pixels = PlacePicture(content.Raster, node, frame);
+            if (pixels is null)
+            {
+                ReportIgnored("feImage format");
+                continue;
+            }
+
+            session.AddImagePixels(node, pixels);
+        }
+    }
+
+    private void PrepareElementImage(SvgFilterSession session, SvgFilterGraph graph, FilterNode node, string id, in FilterFrame frame, Matrix3x2 userToViewport, int depth)
+    {
+        if (_document.GetElementById(id) is not { } target)
+        {
+            // Filter Effects 1: a reference to nothing is transparent black.
+            return;
+        }
+
+        if (_renderer is null)
+        {
+            ReportIgnored("feImage element");
+            return;
+        }
+
+        long total = _pixels + ((long)frame.PixelWidth * frame.PixelHeight);
+        if (total > _imageLimits.MaxPixels)
+        {
+            _limits.Exceeded(LimitIds.MaxImagePixels, _imageLimits.MaxPixels, total, s_location);
+            return;
+        }
+
+        _pixels = total;
+        var builder = new DisplayListBuilder(new SizeF(frame.PixelWidth, frame.PixelHeight), diagnostics: session.Parent.Diagnostics);
+        builder.PushTransform(session.Base);
+        _active.Add(graph.Filter);
+        try
+        {
+            _renderer.RenderElement(builder, target, node.Style, frame.ViewportWidth, frame.ViewportHeight, userToViewport, depth + 1);
+        }
+        finally
+        {
+            _active.Remove(graph.Filter);
+        }
+
+        builder.PopTransform();
+        session.AddImageList(node, builder.Build());
+    }
+
+    // A decoded picture in the subregion of its feImage, fitted by preserveAspectRatio and clipped to the subregion (Filter Effects 1:
+    // rendered as an image element would be); null when its format cannot be converted.
+    private FilterImage? PlacePicture(RasterImage picture, FilterNode node, in FilterFrame frame)
+    {
+        (double x, double y, double width, double height) = SvgFilterGraph.ResolveOwnSubregion(node, frame);
+        var viewport = SvgViewport.Create(
+            x,
+            y,
+            width,
+            height,
+            new SvgViewBox(0.0, 0.0, picture.Width, picture.Height),
+            SvgViewport.GetAspectRatio(node.Element),
+            clips: true);
+        if (!viewport.IsRenderable || !(viewport.Transform.M11 != 0f) || !(viewport.Transform.M22 != 0f))
+        {
+            return new FilterImage(frame.PixelWidth, frame.PixelHeight);
+        }
+
+        // Grid pixel → user unit → picture pixel: u = ((regionX + gx / scaleX) − tx) / sx, and likewise v.
+        Matrix3x2 place = viewport.Transform;
+        double sx = place.M11;
+        double sy = place.M22;
+        double[] map =
+        [
+            1.0 / (frame.ScaleX * sx),
+            0.0,
+            0.0,
+            1.0 / (frame.ScaleY * sy),
+            (frame.RegionX - place.M31) / sx,
+            (frame.RegionY - place.M32) / sy,
+        ];
+        bool nearest = SvgRenderingHints.GetInterpolation(node.Style) == ImageInterpolation.Nearest;
+        return MorphologyImageTile.Resample(picture, frame.PixelWidth, frame.PixelHeight, map, new PixelRect(0, 0, frame.PixelWidth, frame.PixelHeight), nearest, Cancellation);
     }
 
     private SvgFilterGraph GetGraph(SvgElement filter)

@@ -1351,7 +1351,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.19.04 — Filter-to-effect mapping
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T14.19.03
 - Spec: FR-IMG-520
