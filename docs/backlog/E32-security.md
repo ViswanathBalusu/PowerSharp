@@ -75,7 +75,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.01.05 — Data integrity
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: S
 - Depends on: T32.01.04
 - Spec: FR-SEC-027, FR-SEC-028
