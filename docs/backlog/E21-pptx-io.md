@@ -129,7 +129,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.02.01 — XML writing conventions
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: S04.06
 - Spec: FR-PPTX-060..062
