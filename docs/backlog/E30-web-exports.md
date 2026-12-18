@@ -547,7 +547,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.12.02 — Compile-time escaping contexts
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T30.12.01
 - Spec: FR-WEB-202
