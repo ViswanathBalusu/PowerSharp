@@ -722,7 +722,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.13.01 — Atom classes and spacing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T19.12.04
 - Spec: FR-MTH-183
@@ -732,7 +732,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.13.02 — Letter styles and run shaping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T19.12.04
 - Spec: FR-MTH-184
