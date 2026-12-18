@@ -6,6 +6,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formatting;
@@ -38,6 +39,11 @@ namespace PowerSharp.Pictures;
 /// written. <see cref="ReplaceEverywhere"/> changes the model and is one change (FR-IMG-049).
 /// </para>
 /// <para>
+/// <b>Loaded images.</b> Loading a file does not read its images (FR-IMG-051, spec 14 section 6.2.1): only images of the same size are read, because only they can be the same
+/// image. Enumerating the collection, <see cref="Count"/> and the usages read none of the others; <see cref="Find(string)"/> and <see cref="PresentationImage.Ref"/> need the
+/// identity of every image and read each one once, and <see cref="Find(BlobId)"/> does when it has to.
+/// </para>
+/// <para>
 /// Reading the collection is safe from several threads; adding, removing and replacing images is a mutation of the presentation and follows the single-writer rule of spec 01
 /// section 8.
 /// </para>
@@ -55,12 +61,21 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
     private readonly Presentation _presentation;
     private readonly Lock _gate = new();
 
-    // Every image instance ever made for this collection, so that one BlobId always has one PresentationImage.
+    // The image instances whose identity is known. Together with _pending these are all instances ever made, so that one BlobId always has one PresentationImage.
     private readonly Dictionary<BlobId, PresentationImage> _known = [];
 
+    // The loaded images that nobody has read, by size. There is at most one of each size: a second one of the same size makes the identity of both (spec 14 section 6.2.1).
+    private readonly Dictionary<long, PresentationImage> _pending = [];
+
+    // The image of every loaded content, read or not; several contents with the same bytes lead to one image.
+    private readonly Dictionary<DeferredImage, PresentationImage> _byDeferred = [];
+
+    // The sizes of all instances: an image of another size cannot be one of them.
+    private readonly HashSet<long> _lengths = [];
+
     // The images that were added or registered, in that order; the images that the model uses are members without being listed here.
-    private readonly List<BlobId> _registered = [];
-    private readonly HashSet<BlobId> _registeredSet = [];
+    private readonly List<PresentationImage> _registered = [];
+    private readonly HashSet<PresentationImage> _registeredSet = [];
 
     // The uses by preserved content that the readers recorded; they count while their node belongs to the presentation.
     private List<PreservedUsage> _preserved = [];
@@ -167,7 +182,7 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
             if (format is null)
             {
                 // Rejected bytes stay in the blob store, which has no removal, but no image refers to them, so they are never written.
-                format = GetOrCreate(id, null).Format;
+                format = GetOrCreate(id).Format;
                 ThrowIfRejected(format.Value, options);
             }
 
@@ -225,28 +240,27 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
         }
 
         BlobStore store = _presentation.Blobs;
+        PresentationImage? image;
         lock (_gate)
         {
-            if (_registeredSet.Contains(id))
+            if (!_known.TryGetValue(id, out image) && !store.Contains(id))
             {
-                return _known[id];
+                // The identity can be that of a loaded image that nobody has read; nothing but the bytes of all of them tells.
+                foreach (long length in _pending.Keys.ToArray())
+                {
+                    ResolvePendingLocked(length);
+                }
+
+                if (!_known.TryGetValue(id, out image))
+                {
+                    return null;
+                }
             }
+
+            image ??= GetOrCreateLocked(id);
         }
 
-        if (!store.Contains(id))
-        {
-            return null;
-        }
-
-        foreach ((BlobId usedId, _) in EnumerateUses())
-        {
-            if (usedId.Equals(id))
-            {
-                return GetOrCreate(id, null);
-            }
-        }
-
-        return null;
+        return IsMember(image) ? image : null;
     }
 
     /// <summary>
@@ -276,7 +290,7 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
         PresentationImage? match = null;
         foreach (PresentationImage image in TakeSnapshot().Members)
         {
-            if (image.Id.HasHexPrefix(digits))
+            if (TryGetId(image, out BlobId imageId) && imageId.HasHexPrefix(digits))
             {
                 if (match is not null)
                 {
@@ -312,7 +326,7 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
         ArgumentNullException.ThrowIfNull(newImage);
         ThrowIfForeign(oldImage, nameof(oldImage));
         ThrowIfForeign(newImage, nameof(newImage));
-        if (!ReferenceEquals(Find(newImage.Id), newImage))
+        if (!IsMember(newImage))
         {
             throw new ArgumentException("The image " + newImage.ShortRef() + " is not in the image collection of the presentation (it was removed).", nameof(newImage));
         }
@@ -322,12 +336,13 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
             return;
         }
 
-        IReadOnlyList<ImageUsage> usages = TakeSnapshot().UsagesOf(oldImage.Id);
+        IReadOnlyList<ImageUsage> usages = TakeSnapshot().UsagesOf(oldImage);
         if (usages.Count == 0)
         {
             return;
         }
 
+        ImageReference old = oldImage.Reference;
         ImageReference replacement = newImage.Reference;
         PresentationVersion stamp = _presentation.VersionStamp;
         using var mutation = MutationScope.Begin(stamp);
@@ -347,18 +362,18 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
                 {
                     case ImageUsageKind.Picture:
                         var frame = (PictureFrame)usage.Node;
-                        frame.Fill = ImageHandles.Replace(frame.Fill, oldImage.Id, replacement);
+                        frame.Fill = ImageHandles.Replace(frame.Fill, old, replacement);
                         break;
                     case ImageUsageKind.ShapeFill:
                         var shape = (Shape)usage.Node;
-                        SetFormatFill(shape, ImageHandles.Replace(GetFormatFill(shape)!, oldImage.Id, replacement));
+                        SetFormatFill(shape, ImageHandles.Replace(GetFormatFill(shape)!, old, replacement));
                         break;
                     case ImageUsageKind.Background:
                         SlideBackground background = ((SlideBase)usage.Node).Background;
-                        background.Properties = ImageHandles.Replace(background.Properties!, oldImage.Id, replacement);
+                        background.Properties = ImageHandles.Replace(background.Properties!, old, replacement);
                         break;
                     case ImageUsageKind.Preserved:
-                        RetargetPreserved(usage.Node, oldImage.Id, newImage.Id);
+                        RetargetPreserved(usage.Node, old, replacement);
 
                         // The list of preserved uses is not a field of a node, so an open transaction learns that it cannot undo this part.
                         stamp.Record(ChangeKind.Property, _presentation, null);
@@ -383,19 +398,19 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
     public bool Remove(PresentationImage image)
     {
         ArgumentNullException.ThrowIfNull(image);
-        if (!ReferenceEquals(image.Owner, this) || GetUsages(image.Id).Count > 0)
+        if (!ReferenceEquals(image.Owner, this) || GetUsages(image).Count > 0)
         {
             return false;
         }
 
         lock (_gate)
         {
-            if (!_registeredSet.Remove(image.Id))
+            if (!_registeredSet.Remove(image))
             {
                 return false;
             }
 
-            _registered.Remove(image.Id);
+            _registered.Remove(image);
             return true;
         }
     }
@@ -408,7 +423,7 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
         Snapshot snapshot = TakeSnapshot();
         lock (_gate)
         {
-            int removed = _registered.RemoveAll(id => !snapshot.IsUsed(id));
+            int removed = _registered.RemoveAll(image => !snapshot.IsUsed(image));
             if (removed > 0)
             {
                 _registeredSet.Clear();
@@ -422,7 +437,7 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
     // ---- The seams of the readers, of import and of the model ----
 
     /// <summary>
-    /// Registers an image of a loaded file whose bytes the blob store holds already (T14.01.05, spec 14 section 6.2.1), without reading them: the image becomes a member of the
+    /// Registers an image of a loaded file whose bytes the blob store holds already ( spec 14 section 6.2.1), without reading them: the image becomes a member of the
     /// collection, with or without usages, and remembers the part and the content type. Registering the same bytes again adds the part name to the same image.
     /// </summary>
     /// <param name="id">The identity of the bytes.</param>
@@ -438,7 +453,56 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
             throw new ArgumentException("The blob store of the presentation does not hold the image.", nameof(id));
         }
 
-        PresentationImage image = Register(id, null);
+        PresentationImage image = Register(id);
+        image.AddSource(partName, contentType);
+        return image;
+    }
+
+    /// <summary>
+    /// Registers an image of a loaded file that nobody has read (FR-IMG-051, spec 14 section 6.2.1). Its identity stays unmade unless an image of the same size is registered,
+    /// before or after it: then the identities of both are made, and equal ones give one image that remembers every part. Damaged content is an image of its own.
+    /// </summary>
+    /// <param name="content">The content of the image; registering the same object again gives the same image.</param>
+    /// <param name="contentType">The content type the package declares for the part, or <see langword="null"/>; the first one is kept for the image.</param>
+    /// <param name="partName">The name of the part, or <see langword="null"/>.</param>
+    /// <returns>The image.</returns>
+    /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
+    internal PresentationImage RegisterLoaded(DeferredImage content, string? contentType = null, string? partName = null)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        ThrowIfDisposed();
+        PresentationImage? image;
+        lock (_gate)
+        {
+            if (!_byDeferred.TryGetValue(content, out image))
+            {
+                if (_lengths.Contains(content.Length))
+                {
+                    // Only the digest tells whether images of one size are the same image.
+                    ResolvePendingLocked(content.Length);
+                    bool readable = content.TryGetId(out BlobId id);
+                    if (!readable || !_known.TryGetValue(id, out image))
+                    {
+                        image = new PresentationImage(this, content);
+                        if (readable)
+                        {
+                            _known.Add(id, image);
+                        }
+                    }
+                }
+                else
+                {
+                    image = new PresentationImage(this, content);
+                    _pending.Add(content.Length, image);
+                    _lengths.Add(content.Length);
+                }
+
+                _byDeferred.Add(content, image);
+            }
+
+            RegisterLocked(image);
+        }
+
         image.AddSource(partName, contentType);
         return image;
     }
@@ -454,14 +518,25 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
     /// <exception cref="ArgumentNullException"><paramref name="owner"/> or <paramref name="relationshipId"/> is <see langword="null"/>.</exception>
     internal void AddPreservedUsage(BlobId id, ModelNode owner, string relationshipId)
     {
+        AddPreservedUsage(new ImageReference(id), owner, relationshipId);
+    }
+
+    /// <summary>Records that preserved content of a node refers to an image through a relationship, as <see cref="AddPreservedUsage(BlobId, ModelNode, string)"/> does, without making the identity of the image.</summary>
+    /// <param name="image">The handle of the image.</param>
+    /// <param name="owner">The node that keeps the preserved content.</param>
+    /// <param name="relationshipId">The relationship identifier in the preserved content.</param>
+    /// <exception cref="ArgumentException"><paramref name="image"/> is default, or <paramref name="relationshipId"/> is empty.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="owner"/> or <paramref name="relationshipId"/> is <see langword="null"/>.</exception>
+    internal void AddPreservedUsage(ImageReference image, ModelNode owner, string relationshipId)
+    {
         ArgumentNullException.ThrowIfNull(owner);
         ArgumentException.ThrowIfNullOrEmpty(relationshipId);
-        if (id.IsDefault)
+        if (image.IsDefault)
         {
-            throw new ArgumentException("The image identity must not be default(BlobId).", nameof(id));
+            throw new ArgumentException("The image reference must not be the default value, which refers to no image.", nameof(image));
         }
 
-        var usage = new PreservedUsage(id, owner, relationshipId);
+        var usage = new PreservedUsage(owner, relationshipId, image);
         lock (_gate)
         {
             if (!_preserved.Contains(usage))
@@ -486,7 +561,12 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
         ArgumentNullException.ThrowIfNull(image);
         if (ReferenceEquals(image.Owner, this))
         {
-            return Register(image.Id, null);
+            lock (_gate)
+            {
+                RegisterLocked(image);
+            }
+
+            return image;
         }
 
         BlobStore store = _presentation.Blobs;
@@ -503,22 +583,73 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
 
     /// <summary>
     /// Finds the image of a handle that a model node of this presentation holds: the node uses the image, so it is a member of the collection exactly when the blob store
-    /// holds its bytes. Unlike <see cref="Find(BlobId)"/> it never walks the model.
+    /// holds its bytes or the load registered it. Unlike <see cref="Find(ImageReference)"/> it never walks the model, and it makes no identity of an image of this presentation.
     /// </summary>
-    /// <param name="id">The identity.</param>
+    /// <param name="reference">The handle.</param>
     /// <returns>The image, or <see langword="null"/> for a stale handle (FR-IMG-003).</returns>
     /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
-    internal PresentationImage? FindForUse(BlobId id)
+    internal PresentationImage? FindForUse(ImageReference reference)
     {
-        return !id.IsDefault && _presentation.Blobs.Contains(id) ? GetOrCreate(id, null) : null;
+        BlobStore store = _presentation.Blobs;
+        if (reference.IsDefault)
+        {
+            return null;
+        }
+
+        if (reference.Deferred is { } deferred)
+        {
+            lock (_gate)
+            {
+                if (_byDeferred.TryGetValue(deferred, out PresentationImage? image))
+                {
+                    return image;
+                }
+            }
+        }
+
+        BlobId id = reference.Id;
+        return store.Contains(id) ? GetOrCreate(id) : null;
+    }
+
+    /// <summary>Finds the image that a handle denotes when it is a member of the collection, without making the identity of an image of this presentation.</summary>
+    /// <param name="reference">The handle.</param>
+    /// <returns>The image, or <see langword="null"/> for a stale handle (FR-IMG-003).</returns>
+    /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
+    internal PresentationImage? Find(ImageReference reference)
+    {
+        return FindForUse(reference) is { } image && IsMember(image) ? image : null;
+    }
+
+    /// <summary>Lists every handle that the document holds, with its image, in the document order of the collection; a handle is listed once for each use, and stale handles are left out.</summary>
+    /// <returns>The handles. A handle carries the part name that its own reference was read from, also when images of several parts became one.</returns>
+    /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
+    internal IReadOnlyList<(ImageReference Reference, PresentationImage Image)> ListUsedHandles()
+    {
+        var handles = new List<(ImageReference Reference, PresentationImage Image)>();
+        foreach ((ImageReference reference, _) in EnumerateUses())
+        {
+            if (FindForUse(reference) is { } image)
+            {
+                handles.Add((reference, image));
+            }
+        }
+
+        return handles;
     }
 
     /// <summary>Gets the uses of an image in document order.</summary>
-    /// <param name="id">The identity of the image.</param>
+    /// <param name="image">The image.</param>
     /// <returns>The uses; empty when nothing uses the image.</returns>
-    internal IReadOnlyList<ImageUsage> GetUsages(BlobId id)
+    internal IReadOnlyList<ImageUsage> GetUsages(PresentationImage image)
     {
-        return TakeSnapshot().UsagesOf(id);
+        return TakeSnapshot().UsagesOf(image);
+    }
+
+    /// <summary>Fails when the presentation has been disposed.</summary>
+    /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
+    internal void ThrowIfDisposed()
+    {
+        _ = _presentation.Blobs;
     }
 
     /// <summary>Gets the reference of an image of this collection (FR-IMG-045): the shortest unique prefix of at least eight digits.</summary>
@@ -528,14 +659,14 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
     {
         Snapshot snapshot = TakeSnapshot();
         int digits = MinRefDigits;
-        if (snapshot.IsMember(image.Id))
+        if (snapshot.IsMember(image))
         {
             string own = image.Id.ToHexPrefix(BlobId.HexLength);
             foreach (PresentationImage other in snapshot.Members)
             {
-                if (!ReferenceEquals(other, image))
+                if (!ReferenceEquals(other, image) && TryGetId(other, out BlobId otherId))
                 {
-                    int shared = own.AsSpan().CommonPrefixLength(other.Id.ToHexPrefix(BlobId.HexLength));
+                    int shared = own.AsSpan().CommonPrefixLength(otherId.ToHexPrefix(BlobId.HexLength));
                     digits = Math.Max(digits, shared + 1);
                 }
             }
@@ -675,53 +806,115 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
         }
     }
 
-    private PresentationImage GetOrCreate(BlobId id, ImageFormat? format)
+    // The identity of an image, or false for a loaded image whose content is damaged: it equals no other image.
+    private static bool TryGetId(PresentationImage image, out BlobId id)
+    {
+        if (image.Deferred is { } deferred)
+        {
+            return deferred.TryGetId(out id);
+        }
+
+        id = image.Id;
+        return true;
+    }
+
+    private bool IsMember(PresentationImage image)
     {
         lock (_gate)
         {
-            return GetOrCreateLocked(id, format);
+            if (_registeredSet.Contains(image))
+            {
+                return true;
+            }
+        }
+
+        foreach ((ImageReference reference, _) in EnumerateUses())
+        {
+            if (ReferenceEquals(FindForUse(reference), image))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private PresentationImage GetOrCreate(BlobId id)
+    {
+        lock (_gate)
+        {
+            return GetOrCreateLocked(id);
         }
     }
 
-    private PresentationImage GetOrCreateLocked(BlobId id, ImageFormat? format)
+    // The image of bytes that the blob store holds.
+    private PresentationImage GetOrCreateLocked(BlobId id)
     {
         if (_known.TryGetValue(id, out PresentationImage? image))
         {
-            if (format is { } known)
-            {
-                image.SetFormatIfUnknown(known);
-            }
-
             return image;
         }
 
-        image = new PresentationImage(this, id, format);
-        _known.Add(id, image);
+        // A loaded image of the same size that nobody has read can be the same image.
+        long length = GetSource(id).Length;
+        ResolvePendingLocked(length);
+        if (!_known.TryGetValue(id, out image))
+        {
+            image = new PresentationImage(this, id, null);
+            _known.Add(id, image);
+            _lengths.Add(length);
+        }
+
         return image;
     }
 
-    private PresentationImage Register(BlobId id, ImageFormat? format)
+    // Makes the identity of the loaded image of a size, if one has none, so that it is found by it. The content is read under the lock, which happens once for an image.
+    private void ResolvePendingLocked(long length)
     {
-        lock (_gate)
+        if (_pending.TryGetValue(length, out PresentationImage? image))
         {
-            PresentationImage image = GetOrCreateLocked(id, format);
-            if (_registeredSet.Add(id))
+            if (TryGetId(image, out BlobId id))
             {
-                _registered.Add(id);
+                _known.TryAdd(id, image);
             }
 
-            return image;
+            _pending.Remove(length);
         }
     }
 
-    private void RetargetPreserved(ModelNode owner, BlobId oldId, BlobId newId)
+    private PresentationImage Register(BlobId id, ImageFormat? format = null)
+    {
+        PresentationImage image;
+        lock (_gate)
+        {
+            image = GetOrCreateLocked(id);
+            RegisterLocked(image);
+        }
+
+        if (format is { } known)
+        {
+            image.SetFormatIfUnknown(known);
+        }
+
+        return image;
+    }
+
+    private void RegisterLocked(PresentationImage image)
+    {
+        if (_registeredSet.Add(image))
+        {
+            _registered.Add(image);
+        }
+    }
+
+    private void RetargetPreserved(ModelNode owner, ImageReference old, ImageReference replacement)
     {
         lock (_gate)
         {
             var next = new List<PreservedUsage>(_preserved.Count);
             foreach (PreservedUsage usage in _preserved)
             {
-                PreservedUsage moved = usage.Id.Equals(oldId) && ReferenceEquals(usage.Owner, owner) ? usage with { Id = newId } : usage;
+                PreservedUsage moved = ReferenceEquals(usage.Owner, owner) && usage.Image == old ? usage with { Image = replacement } : usage;
                 if (!next.Contains(moved))
                 {
                     next.Add(moved);
@@ -734,41 +927,35 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
 
     private Snapshot TakeSnapshot()
     {
-        BlobStore store = _presentation.Blobs;
-        var usages = new Dictionary<BlobId, List<ImageUsage>>();
-        var order = new List<BlobId>();
-        foreach ((BlobId id, ImageUsage usage) in EnumerateUses())
+        ThrowIfDisposed();
+        var usages = new Dictionary<PresentationImage, List<ImageUsage>>();
+        var members = new List<PresentationImage>();
+        foreach ((ImageReference reference, ImageUsage usage) in EnumerateUses())
         {
-            if (!usages.TryGetValue(id, out List<ImageUsage>? list))
+            if (FindForUse(reference) is not { } image)
             {
-                if (!store.Contains(id))
-                {
-                    // A stale handle: the presentation does not hold the image (FR-IMG-003).
-                    continue;
-                }
+                // A stale handle: the presentation does not hold the image (FR-IMG-003).
+                continue;
+            }
 
+            if (!usages.TryGetValue(image, out List<ImageUsage>? list))
+            {
                 list = [];
-                usages.Add(id, list);
-                order.Add(id);
+                usages.Add(image, list);
+                members.Add(image);
             }
 
             list.Add(usage);
         }
 
-        var members = new List<PresentationImage>(order.Count);
         lock (_gate)
         {
-            foreach (BlobId id in _registered)
+            foreach (PresentationImage image in _registered)
             {
-                if (!usages.ContainsKey(id))
+                if (!usages.ContainsKey(image))
                 {
-                    order.Add(id);
+                    members.Add(image);
                 }
-            }
-
-            foreach (BlobId id in order)
-            {
-                members.Add(GetOrCreateLocked(id, null));
             }
         }
 
@@ -776,9 +963,9 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
     }
 
     // Every use of an image by the model, in document order, then every use by preserved content in the order it was recorded.
-    private IEnumerable<(BlobId Id, ImageUsage Usage)> EnumerateUses()
+    private IEnumerable<(ImageReference Reference, ImageUsage Usage)> EnumerateUses()
     {
-        var uses = new List<(BlobId Id, ImageUsage Usage)>();
+        var uses = new List<(ImageReference Reference, ImageUsage Usage)>();
         foreach (SlideBase page in EnumeratePages())
         {
             uses.Clear();
@@ -798,7 +985,7 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
                 ImageHandles.Collect(GetFormatFill(shape), shape, ImageUsageKind.ShapeFill, uses);
             }
 
-            foreach ((BlobId, ImageUsage) use in uses)
+            foreach ((ImageReference, ImageUsage) use in uses)
             {
                 yield return use;
             }
@@ -814,7 +1001,7 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
         {
             if (ReferenceEquals(usage.Owner.Presentation, _presentation))
             {
-                yield return (usage.Id, new ImageUsage(usage.Owner, ImageUsageKind.Preserved, ImageUsageRole.Image, usage.RelationshipId));
+                yield return (usage.Image, new ImageUsage(usage.Owner, ImageUsageKind.Preserved, ImageUsageRole.Image, usage.RelationshipId));
             }
         }
     }
@@ -880,38 +1067,28 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
         }
     }
 
-    private sealed record PreservedUsage(BlobId Id, ModelNode Owner, string RelationshipId);
+    // The handle is compared last, because comparing it can read an image.
+    private sealed record PreservedUsage(ModelNode Owner, string RelationshipId, ImageReference Image);
 
-    private sealed class Snapshot(List<PresentationImage> members, Dictionary<BlobId, List<ImageUsage>> usages)
+    private sealed class Snapshot(List<PresentationImage> members, Dictionary<PresentationImage, List<ImageUsage>> usages)
     {
-        private readonly HashSet<BlobId> _memberIds = CreateIds(members);
+        private readonly HashSet<PresentationImage> _memberSet = [.. members];
 
         public IReadOnlyList<PresentationImage> Members => members;
 
-        public bool IsMember(BlobId id)
+        public bool IsMember(PresentationImage image)
         {
-            return _memberIds.Contains(id);
+            return _memberSet.Contains(image);
         }
 
-        public bool IsUsed(BlobId id)
+        public bool IsUsed(PresentationImage image)
         {
-            return usages.ContainsKey(id);
+            return usages.ContainsKey(image);
         }
 
-        public IReadOnlyList<ImageUsage> UsagesOf(BlobId id)
+        public IReadOnlyList<ImageUsage> UsagesOf(PresentationImage image)
         {
-            return usages.TryGetValue(id, out List<ImageUsage>? list) ? list.AsReadOnly() : s_noUsages;
-        }
-
-        private static HashSet<BlobId> CreateIds(List<PresentationImage> members)
-        {
-            var ids = new HashSet<BlobId>(members.Count);
-            foreach (PresentationImage image in members)
-            {
-                ids.Add(image.Id);
-            }
-
-            return ids;
+            return usages.TryGetValue(image, out List<ImageUsage>? list) ? list.AsReadOnly() : s_noUsages;
         }
     }
 }

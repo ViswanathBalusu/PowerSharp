@@ -3,7 +3,6 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using PowerSharp.Formatting;
-using PowerSharp.Primitives.Blobs;
 
 namespace PowerSharp.Pictures;
 
@@ -23,7 +22,7 @@ internal static class ImageHandles
     /// <param name="node">The node that is reported as the user.</param>
     /// <param name="kind">The kind of the use.</param>
     /// <param name="uses">The list that receives the handles; <c>default(ImageReference)</c> refers to no image and is left out.</param>
-    internal static void Collect(Fill? fill, ModelNode node, ImageUsageKind kind, List<(BlobId Id, ImageUsage Usage)> uses)
+    internal static void Collect(Fill? fill, ModelNode node, ImageUsageKind kind, List<(ImageReference Reference, ImageUsage Usage)> uses)
     {
         if (fill is not PictureFill { Blip: { } blip })
         {
@@ -49,7 +48,7 @@ internal static class ImageHandles
         {
             if (image is { IsDefault: false } reference)
             {
-                uses.Add((reference.Id, new ImageUsage(node, kind, role)));
+                uses.Add((reference, new ImageUsage(node, kind, role)));
             }
         }
     }
@@ -59,7 +58,7 @@ internal static class ImageHandles
     /// <param name="node">The node that is reported as the user.</param>
     /// <param name="kind">The kind of the use.</param>
     /// <param name="uses">The list that receives the handles.</param>
-    internal static void Collect(EffectProperties? effects, ModelNode node, ImageUsageKind kind, List<(BlobId Id, ImageUsage Usage)> uses)
+    internal static void Collect(EffectProperties? effects, ModelNode node, ImageUsageKind kind, List<(ImageReference Reference, ImageUsage Usage)> uses)
     {
         if (effects is EffectList { FillOverlay: { } overlay })
         {
@@ -73,15 +72,15 @@ internal static class ImageHandles
             // The text of the graph is written back, so an image that only the text names (the tree is not complete) is in use too.
             foreach (EffectDagRelationship relationship in dag.Source.Relationships)
             {
-                if (relationship.Image is { IsDefault: false } image && uses.FindIndex(first, use => use.Id == image.Id) < 0)
+                if (relationship.Image is { IsDefault: false } image && uses.FindIndex(first, use => use.Reference == image) < 0)
                 {
-                    uses.Add((image.Id, new ImageUsage(node, kind, ImageUsageRole.Image)));
+                    uses.Add((image, new ImageUsage(node, kind, ImageUsageRole.Image)));
                 }
             }
         }
     }
 
-    private static void Collect(EffectContainer container, ModelNode node, ImageUsageKind kind, List<(BlobId Id, ImageUsage Usage)> uses)
+    private static void Collect(EffectContainer container, ModelNode node, ImageUsageKind kind, List<(ImageReference Reference, ImageUsage Usage)> uses)
     {
         foreach (DagEffect child in container.Children)
         {
@@ -113,33 +112,33 @@ internal static class ImageHandles
 
     /// <summary>Replaces an image in a fill.</summary>
     /// <param name="fill">The fill.</param>
-    /// <param name="oldId">The identity of the image to replace.</param>
+    /// <param name="old">A handle of the image to replace.</param>
     /// <param name="replacement">The handle to use instead.</param>
     /// <returns>The new fill, or <paramref name="fill"/> when it does not refer to the image.</returns>
-    internal static Fill Replace(Fill fill, BlobId oldId, ImageReference replacement)
+    internal static Fill Replace(Fill fill, ImageReference old, ImageReference replacement)
     {
-        return fill is PictureFill picture ? Replace(picture, oldId, replacement) : fill;
+        return fill is PictureFill picture ? Replace(picture, old, replacement) : fill;
     }
 
     /// <summary>Replaces an image in a picture fill, keeping the crop, the fill mode, the effects and every other member.</summary>
     /// <param name="fill">The fill.</param>
-    /// <param name="oldId">The identity of the image to replace.</param>
+    /// <param name="old">A handle of the image to replace.</param>
     /// <param name="replacement">The handle to use instead.</param>
     /// <returns>The new fill, or <paramref name="fill"/> when it does not refer to the image.</returns>
-    internal static PictureFill Replace(PictureFill fill, BlobId oldId, ImageReference replacement)
+    internal static PictureFill Replace(PictureFill fill, ImageReference old, ImageReference replacement)
     {
         Blip blip = fill.Blip;
-        if (blip.Image?.Id == oldId)
+        if (blip.Image == old)
         {
             blip = blip with { Image = replacement };
         }
 
-        if (blip.SvgImage?.Id == oldId)
+        if (blip.SvgImage == old)
         {
             blip = blip with { SvgImage = replacement };
         }
 
-        if (blip.ImageLayer is { } layer && layer.Original?.Id == oldId)
+        if (blip.ImageLayer is { } layer && layer.Original == old)
         {
             blip = blip with { ImageLayer = layer with { Original = replacement } };
         }
@@ -147,7 +146,7 @@ internal static class ImageHandles
         ImageEffect[]? effects = null;
         for (int i = 0; i < blip.Effects.Count; i++)
         {
-            ImageEffect replaced = Replace(blip.Effects[i], oldId, replacement);
+            ImageEffect replaced = Replace(blip.Effects[i], old, replacement);
             if (!ReferenceEquals(replaced, blip.Effects[i]))
             {
                 effects ??= [.. blip.Effects];
@@ -163,27 +162,27 @@ internal static class ImageHandles
         return ReferenceEquals(blip, fill.Blip) ? fill : fill with { Blip = blip };
     }
 
-    private static ImageEffect Replace(ImageEffect effect, BlobId oldId, ImageReference replacement)
+    private static ImageEffect Replace(ImageEffect effect, ImageReference old, ImageReference replacement)
     {
         switch (effect)
         {
             case FillOverlayImageEffect overlay:
-                Fill fill = Replace(overlay.Fill, oldId, replacement);
+                Fill fill = Replace(overlay.Fill, old, replacement);
                 return ReferenceEquals(fill, overlay.Fill) ? effect : overlay with { Fill = fill };
             case AlphaModulateEffect modulate:
-                EffectContainer container = Replace(modulate.Container, oldId, replacement);
+                EffectContainer container = Replace(modulate.Container, old, replacement);
                 return ReferenceEquals(container, modulate.Container) ? effect : modulate with { Container = container };
             default:
                 return effect;
         }
     }
 
-    private static EffectContainer Replace(EffectContainer container, BlobId oldId, ImageReference replacement)
+    private static EffectContainer Replace(EffectContainer container, ImageReference old, ImageReference replacement)
     {
         DagEffect[]? children = null;
         for (int i = 0; i < container.Children.Count; i++)
         {
-            DagEffect replaced = Replace(container.Children[i], oldId, replacement);
+            DagEffect replaced = Replace(container.Children[i], old, replacement);
             if (!ReferenceEquals(replaced, container.Children[i]))
             {
                 children ??= [.. container.Children];
@@ -194,24 +193,24 @@ internal static class ImageHandles
         return children is null ? container : container with { Children = children };
     }
 
-    private static DagEffect Replace(DagEffect effect, BlobId oldId, ImageReference replacement)
+    private static DagEffect Replace(DagEffect effect, ImageReference old, ImageReference replacement)
     {
         switch (effect)
         {
             case DagContainer nested:
-                EffectContainer container = Replace(nested.Container, oldId, replacement);
+                EffectContainer container = Replace(nested.Container, old, replacement);
                 return ReferenceEquals(container, nested.Container) ? effect : nested with { Container = container };
             case DagBlend blend:
-                EffectContainer blended = Replace(blend.Container, oldId, replacement);
+                EffectContainer blended = Replace(blend.Container, old, replacement);
                 return ReferenceEquals(blended, blend.Container) ? effect : blend with { Container = blended };
             case DagFill child:
-                Fill fill = Replace(child.Fill, oldId, replacement);
+                Fill fill = Replace(child.Fill, old, replacement);
                 return ReferenceEquals(fill, child.Fill) ? effect : child with { Fill = fill };
             case DagListEffect { Effect: { FillOverlay: { } overlay } list } child:
-                Fill overlaid = Replace(overlay.Fill, oldId, replacement);
+                Fill overlaid = Replace(overlay.Fill, old, replacement);
                 return ReferenceEquals(overlaid, overlay.Fill) ? effect : child with { Effect = list with { FillOverlay = overlay with { Fill = overlaid } } };
             case DagImageEffect child:
-                ImageEffect image = Replace(child.Effect, oldId, replacement);
+                ImageEffect image = Replace(child.Effect, old, replacement);
                 return ReferenceEquals(image, child.Effect) ? effect : child with { Effect = image };
             default:
                 return effect;
@@ -219,12 +218,12 @@ internal static class ImageHandles
     }
 
     // The graph keeps its text: the identifiers in it lead to the other image from then on.
-    private static EffectDag Replace(EffectDag dag, BlobId oldId, ImageReference replacement)
+    private static EffectDag Replace(EffectDag dag, ImageReference old, ImageReference replacement)
     {
         ImmutableArray<EffectDagRelationship> relationships = dag.Source.Relationships;
         for (int i = 0; i < relationships.Length; i++)
         {
-            if (relationships[i].Image is { } image && image.Id == oldId)
+            if (relationships[i].Image == old)
             {
                 relationships = relationships.SetItem(i, relationships[i] with { Image = replacement });
             }
@@ -232,26 +231,26 @@ internal static class ImageHandles
 
         return relationships == dag.Source.Relationships
             ? dag
-            : new EffectDag(Replace(dag.Root, oldId, replacement), dag.Source with { Relationships = relationships }, dag.IsComplete);
+            : new EffectDag(Replace(dag.Root, old, replacement), dag.Source with { Relationships = relationships }, dag.IsComplete);
     }
 
     /// <summary>Replaces an image in the fill and the effects of a background.</summary>
     /// <param name="properties">The background properties.</param>
-    /// <param name="oldId">The identity of the image to replace.</param>
+    /// <param name="old">A handle of the image to replace.</param>
     /// <param name="replacement">The handle to use instead.</param>
     /// <returns>The new properties; equal to <paramref name="properties"/> when they do not refer to the image.</returns>
-    internal static BackgroundProperties Replace(BackgroundProperties properties, BlobId oldId, ImageReference replacement)
+    internal static BackgroundProperties Replace(BackgroundProperties properties, ImageReference old, ImageReference replacement)
     {
         EffectProperties? effects = properties.Effects;
         if (effects is EffectList { FillOverlay: { } overlay } list)
         {
-            effects = list with { FillOverlay = overlay with { Fill = Replace(overlay.Fill, oldId, replacement) } };
+            effects = list with { FillOverlay = overlay with { Fill = Replace(overlay.Fill, old, replacement) } };
         }
         else if (effects is EffectDag dag)
         {
-            effects = Replace(dag, oldId, replacement);
+            effects = Replace(dag, old, replacement);
         }
 
-        return properties with { Fill = Replace(properties.Fill, oldId, replacement), Effects = effects };
+        return properties with { Fill = Replace(properties.Fill, old, replacement), Effects = effects };
     }
 }

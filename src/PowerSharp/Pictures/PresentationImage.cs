@@ -7,6 +7,7 @@ using System.Globalization;
 using System.IO;
 using System.Threading;
 using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Imaging;
 
@@ -23,6 +24,11 @@ namespace PowerSharp.Pictures;
 /// added through <see cref="ImageCollection.Add(ReadOnlyMemory{byte}, AddImageOptions?)"/> already knows its format.
 /// </para>
 /// <para>
+/// An image of a loaded file is not read by the load, unless another image of the file has the same size (spec 14 section 6.2.1): <see cref="Id"/> and what needs it
+/// (<see cref="Ref"/>, <see cref="OpenRead"/>, <see cref="ReadAllBytes"/>) read it once when they are first asked for. An image whose content is damaged in the file has the
+/// facts of an unknown format, and its <see cref="Id"/> and content fail with <see cref="CorruptDocumentException"/> (PS0610).
+/// </para>
+/// <para>
 /// <see cref="Ref"/> and <see cref="Usages"/> describe the image within its collection and are computed from the current model on every read. The members are safe to
 /// read from several threads.
 /// </para>
@@ -35,9 +41,15 @@ public sealed class PresentationImage
     // The facts of a header that no sniffer rule identified: only the format, with the values of an image that states nothing.
     private const int UnknownFrameCount = 1;
 
+    // How much of an unread loaded image is kept to read its header; a header that lies further back is read after the image is in the blob store.
+    private const int HeaderWindowBytes = 1024 * 1024;
+
     private readonly ImageCollection _owner;
+    private readonly BlobId _id;
+    private readonly DeferredImage? _deferred;
     private readonly Lock _gate = new();
-    private readonly List<string> _sourcePartNames = [];
+    private readonly List<ImageSourcePart> _sourceParts = [];
+    private List<Action<ImageFormat>>? _formatObservers;
     private string? _declaredContentType;
     private ImageFormat? _format;
     private HeaderFacts? _facts;
@@ -49,12 +61,23 @@ public sealed class PresentationImage
     internal PresentationImage(ImageCollection owner, BlobId id, ImageFormat? format)
     {
         _owner = owner;
-        Id = id;
+        _id = id;
         _format = format;
     }
 
+    /// <summary>Initializes an image of a loaded file that is not read yet; only <see cref="ImageCollection"/> creates them.</summary>
+    /// <param name="owner">The collection.</param>
+    /// <param name="deferred">The content of the image.</param>
+    internal PresentationImage(ImageCollection owner, DeferredImage deferred)
+    {
+        _owner = owner;
+        _deferred = deferred;
+    }
+
     /// <summary>Gets the SHA-256 identity of the bytes (<see cref="BlobId"/>), which is how the collection and every <see cref="ImageReference"/> address the image.</summary>
-    public BlobId Id { get; }
+    /// <exception cref="CorruptDocumentException">The image of a loaded file is damaged (PS0610).</exception>
+    /// <exception cref="ObjectDisposedException">The presentation was disposed before the identity of a loaded image was asked for.</exception>
+    public BlobId Id => _deferred is null ? _id : _deferred.Id;
 
     /// <summary>
     /// Gets the handle that chapter 10 <c>Blip</c> records store for this image: <see cref="Id"/>, with the content type and the first part name the image was read from as hints.
@@ -65,7 +88,9 @@ public sealed class PresentationImage
         {
             lock (_gate)
             {
-                return new ImageReference(Id, _declaredContentType ?? (_format is { } format ? ImageSniffer.GetContentType(format) : null), _sourcePartNames.Count > 0 ? _sourcePartNames[0] : null);
+                string? contentType = _declaredContentType ?? (_format is { } format ? ImageSniffer.GetContentType(format) : null);
+                string? partName = _sourceParts.Count > 0 ? _sourceParts[0].Name : null;
+                return _deferred is null ? new ImageReference(_id, contentType, partName) : new ImageReference(_deferred, contentType, partName);
             }
         }
     }
@@ -93,12 +118,8 @@ public sealed class PresentationImage
                 return format;
             }
 
-            ImageFormat detected = DetectFormat();
-            lock (_gate)
-            {
-                _format ??= detected;
-                return _format.Value;
-            }
+            SetFormatIfUnknown(DetectFormat());
+            return ReadFormat()!.Value;
         }
     }
 
@@ -125,7 +146,19 @@ public sealed class PresentationImage
 
     /// <summary>Gets the number of bytes of the image. Reading it reads no byte of the image.</summary>
     /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
-    public long ByteLength => GetSource().Length;
+    public long ByteLength
+    {
+        get
+        {
+            if (_deferred is { IsResolved: false } deferred)
+            {
+                _owner.ThrowIfDisposed();
+                return deferred.Length;
+            }
+
+            return GetSource().Length;
+        }
+    }
 
     /// <summary>
     /// Gets what the header of the image states (spec 14 section 3.4, FR-IMG-171): pixel size, resolution, colour type, frames, orientation and vector size. A header that
@@ -148,7 +181,7 @@ public sealed class PresentationImage
     /// </summary>
     /// <remarks>The list is computed from the current model on every read; it is a snapshot that later edits do not change.</remarks>
     /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
-    public IReadOnlyList<ImageUsage> Usages => _owner.GetUsages(Id);
+    public IReadOnlyList<ImageUsage> Usages => _owner.GetUsages(this);
 
     /// <summary>Gets the collection the image belongs to.</summary>
     internal ImageCollection Owner => _owner;
@@ -171,10 +204,25 @@ public sealed class PresentationImage
         {
             lock (_gate)
             {
-                return [.. _sourcePartNames];
+                return _sourceParts.ConvertAll(static part => part.Name);
             }
         }
     }
+
+    /// <summary>Gets the parts the image was read from with the content type of each, in the order of <see cref="SourcePartNames"/>.</summary>
+    internal IReadOnlyList<ImageSourcePart> SourceParts
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return [.. _sourceParts];
+            }
+        }
+    }
+
+    /// <summary>Gets the content of a loaded image, or <see langword="null"/> for an image that was registered with its identity.</summary>
+    internal DeferredImage? Deferred => _deferred;
 
     /// <summary>Opens a stream over the bytes of the image, exactly as stored (FR-IMG-050).</summary>
     /// <returns>A readable, seekable, read-only stream positioned at the start; the caller disposes it.</returns>
@@ -223,9 +271,9 @@ public sealed class PresentationImage
     {
         lock (_gate)
         {
-            if (partName is not null && !_sourcePartNames.Contains(partName))
+            if (partName is not null && !_sourceParts.Exists(part => string.Equals(part.Name, partName, StringComparison.Ordinal)))
             {
-                _sourcePartNames.Add(partName);
+                _sourceParts.Add(new ImageSourcePart(partName, contentType));
             }
 
             if (!string.IsNullOrEmpty(contentType))
@@ -239,10 +287,39 @@ public sealed class PresentationImage
     /// <param name="format">The format.</param>
     internal void SetFormatIfUnknown(ImageFormat format)
     {
+        List<Action<ImageFormat>>? observers;
         lock (_gate)
         {
-            _format ??= format;
+            if (_format is not null)
+            {
+                return;
+            }
+
+            _format = format;
+            observers = _formatObservers;
+            _formatObservers = null;
         }
+
+        observers?.ForEach(observer => observer(format));
+    }
+
+    /// <summary>Calls a function once with the format of the image: now when it is known, otherwise when something first asks for it, so that the call itself reads nothing.</summary>
+    /// <param name="observer">The function.</param>
+    internal void WhenFormatKnown(Action<ImageFormat> observer)
+    {
+        ImageFormat known;
+        lock (_gate)
+        {
+            if (_format is not { } format)
+            {
+                (_formatObservers ??= []).Add(observer);
+                return;
+            }
+
+            known = format;
+        }
+
+        observer(known);
     }
 
     private ImageFormat? ReadFormat()
@@ -260,18 +337,37 @@ public sealed class PresentationImage
 
     private ImageFormat DetectFormat()
     {
+        if (_deferred is { IsResolved: false } deferred)
+        {
+            _owner.ThrowIfDisposed();
+            try
+            {
+                return DetectFormat(deferred.OpenRead, deferred.Length);
+            }
+            catch (CorruptDocumentException)
+            {
+                // The package layer has reported the damage (PS0610); what cannot be read has no format.
+                return ImageFormat.Unknown;
+            }
+        }
+
         IBlobSource source = GetSource();
         if (source.TryGetMemory(out ReadOnlyMemory<byte> memory))
         {
             return ImageSniffer.DetectFormat(memory.Span);
         }
 
-        int count = (int)Math.Min(FormatHeadBytes, source.Length);
+        return DetectFormat(source.OpenRead, source.Length);
+    }
+
+    private static ImageFormat DetectFormat(Func<Stream> open, long length)
+    {
+        int count = (int)Math.Min(FormatHeadBytes, length);
         byte[] buffer = ArrayPool<byte>.Shared.Rent(Math.Max(count, 1));
         try
         {
             int read;
-            using (Stream stream = source.OpenRead())
+            using (Stream stream = open())
             {
                 read = stream.ReadAtLeast(buffer.AsSpan(0, count), count, throwOnEndOfStream: false);
             }
@@ -292,9 +388,36 @@ public sealed class PresentationImage
             return facts;
         }
 
-        IBlobSource source = GetSource();
+        HeaderFacts created = ReadFacts();
+        return Interlocked.CompareExchange(ref _facts, created, null) ?? created;
+    }
+
+    private HeaderFacts ReadFacts()
+    {
         ImageInfo? info;
         bool identified;
+        if (_deferred is { IsResolved: false } deferred)
+        {
+            _owner.ThrowIfDisposed();
+            try
+            {
+                using var window = new HeaderWindowStream(deferred.OpenRead(), deferred.Length, HeaderWindowBytes);
+                identified = ImageSniffer.TryIdentify(window, out info);
+                if (!window.IsExceeded)
+                {
+                    return ToFacts(identified, info);
+                }
+
+                // The header lies beyond the window: the image goes to the blob store, whose content can be read at any position.
+                _ = deferred.Id;
+            }
+            catch (CorruptDocumentException)
+            {
+                return ToFacts(false, null);
+            }
+        }
+
+        IBlobSource source = GetSource();
         if (source.TryGetMemory(out ReadOnlyMemory<byte> memory))
         {
             identified = ImageSniffer.TryIdentify(memory.Span, out info);
@@ -305,10 +428,14 @@ public sealed class PresentationImage
             identified = ImageSniffer.TryIdentify(stream, out info);
         }
 
-        HeaderFacts created = identified
+        return ToFacts(identified, info);
+    }
+
+    private HeaderFacts ToFacts(bool identified, ImageInfo? info)
+    {
+        return identified
             ? new HeaderFacts(info!, ImageNaturalSize.FromInfo(info!))
             : new HeaderFacts(Unidentified(Format), null);
-        return Interlocked.CompareExchange(ref _facts, created, null) ?? created;
     }
 
     private static ImageInfo Unidentified(ImageFormat format)
@@ -335,3 +462,8 @@ public sealed class PresentationImage
     // What the header states, read once: the facts and the natural size they give.
     private sealed record HeaderFacts(ImageInfo Info, Size2D? NaturalSize);
 }
+
+/// <summary>A part that an image was read from.</summary>
+/// <param name="Name">The part name as the package spells it.</param>
+/// <param name="ContentType">The content type the package declares for the part, or <see langword="null"/>.</param>
+internal readonly record struct ImageSourcePart(string Name, string? ContentType);

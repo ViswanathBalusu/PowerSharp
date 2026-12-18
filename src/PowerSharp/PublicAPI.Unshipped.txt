@@ -10237,3 +10237,8 @@ static PowerSharp.Formatting.DagTransform.operator !=(PowerSharp.Formatting.DagT
 static PowerSharp.Formatting.DagTransform.operator ==(PowerSharp.Formatting.DagTransform? left, PowerSharp.Formatting.DagTransform? right) -> bool
 static PowerSharp.Formatting.EffectDag.operator !=(PowerSharp.Formatting.EffectDag? left, PowerSharp.Formatting.EffectDag? right) -> bool
 static PowerSharp.Formatting.EffectDag.operator ==(PowerSharp.Formatting.EffectDag? left, PowerSharp.Formatting.EffectDag? right) -> bool
+PowerSharp.Formats.Pptx.ImageDeduplication
+PowerSharp.Formats.Pptx.ImageDeduplication.Full = 1 -> PowerSharp.Formats.Pptx.ImageDeduplication
+PowerSharp.Formats.Pptx.ImageDeduplication.PreserveParts = 0 -> PowerSharp.Formats.Pptx.ImageDeduplication
+PowerSharp.Formats.Pptx.PptxSaveOptions.ImageDeduplication.get -> PowerSharp.Formats.Pptx.ImageDeduplication
+PowerSharp.Formats.Pptx.PptxSaveOptions.ImageDeduplication.init -> void

@@ -12,6 +12,7 @@ using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Values;
 
@@ -33,6 +34,9 @@ internal interface IBlipReadHost
     /// <param name="image">The handle when the method returns <see langword="true"/>.</param>
     /// <returns><see langword="true"/> when the relationship leads to an image part of the package.</returns>
     bool TryGetImage(Relationship relationship, out ImageReference image);
+
+    /// <summary>Gets the diagnostic for an <c>r:embed</c> or <c>r:link</c> that leads nowhere: PS1003 of chapter 10 unless the host reports the code of its own chapter.</summary>
+    DiagnosticDescriptor MissingImageDescriptor => DiagnosticDescriptors.MissingOrBrokenImageRelationship;
 }
 
 /// <summary>
@@ -47,14 +51,19 @@ internal sealed class RelationshipBlipHost : IBlipReadHost
     /// <summary>Initializes the host of one part.</summary>
     /// <param name="relationships">The relationships of the part that holds the blips.</param>
     /// <param name="resolveImage">Gives the handle of the image that a part holds, or <see langword="null"/> when the part is not an image part of the package.</param>
-    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    public RelationshipBlipHost(RelationshipCollection relationships, Func<PartName, ImageReference?> resolveImage)
+    /// <param name="missingImage">The diagnostic for a relationship that leads nowhere, or <see langword="null"/> for PS1003.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="relationships"/> or <paramref name="resolveImage"/> is <see langword="null"/>.</exception>
+    public RelationshipBlipHost(RelationshipCollection relationships, Func<PartName, ImageReference?> resolveImage, DiagnosticDescriptor? missingImage = null)
     {
         ArgumentNullException.ThrowIfNull(relationships);
         ArgumentNullException.ThrowIfNull(resolveImage);
         _relationships = relationships;
         _resolveImage = resolveImage;
+        MissingImageDescriptor = missingImage ?? DiagnosticDescriptors.MissingOrBrokenImageRelationship;
     }
+
+    /// <inheritdoc/>
+    public DiagnosticDescriptor MissingImageDescriptor { get; }
 
     /// <inheritdoc/>
     public Relationship? GetRelationship(string id)
@@ -168,7 +177,7 @@ internal sealed class BlipReadDetails
 /// </para>
 /// <para>
 /// <b>Blip.</b> <c>r:embed</c> resolves through <see cref="IBlipReadHost"/> to the <see cref="ImageReference"/> of an image part and <c>r:link</c> to the target of its
-/// relationship as a <see cref="Uri"/> (SR-FMT-031); an identifier that leads nowhere is reported with PS1003 and kept in <see cref="BlipReadDetails"/>. <c>cstate</c>
+/// relationship as a <see cref="Uri"/> (SR-FMT-031); an identifier that leads nowhere is reported with <see cref="IBlipReadHost.MissingImageDescriptor"/> (PS1003 by default) and kept in <see cref="BlipReadDetails"/>. <c>cstate</c>
 /// maps to <see cref="BlipCompression"/>; absent stays <see langword="null"/>, and a token outside the type reads as <see langword="null"/> with PS1002 and is kept in
 /// <see cref="FillReadDetails.UnknownTokens"/> under <c>blip@cstate</c> (spec 10 section 13 question 15). The image effect children map to <see cref="Blip.Effects"/> in document order
 /// through <see cref="BlipEffectMapping"/> (SR-FMT-032, SR-FMT-080 to SR-FMT-088); more than <see cref="BlipEffectMapping.MaxImageEffectsPerBlip"/> are kept as raw XML in
@@ -487,7 +496,7 @@ internal static class BlipReader
             return image;
         }
 
-        reader.Report(DiagnosticDescriptors.MissingOrBrokenImageRelationship, default, "blip-embed:" + id);
+        reader.Report(host.MissingImageDescriptor, default, "blip-embed:" + id);
         return null;
     }
 
@@ -506,7 +515,7 @@ internal static class BlipReader
             return link;
         }
 
-        reader.Report(DiagnosticDescriptors.MissingOrBrokenImageRelationship, default, "blip-link:" + id);
+        reader.Report(host.MissingImageDescriptor, default, "blip-link:" + id);
         return null;
     }
 

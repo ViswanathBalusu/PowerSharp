@@ -54,6 +54,9 @@ public sealed record PptxSaveOptions
     /// <summary>Gets how the parts of a numbered family are named (FR-PPTX-063). The default is <see cref="PartNamingPolicy.Preserve"/>.</summary>
     public PartNamingPolicy PartNaming { get; init; } = PartNamingPolicy.Preserve;
 
+    /// <summary>Gets how image parts with the same bytes are shared (spec 14 SR-IMG-023). The default is <see cref="ImageDeduplication.PreserveParts"/>.</summary>
+    public ImageDeduplication ImageDeduplication { get; init; } = ImageDeduplication.PreserveParts;
+
     /// <summary>
     /// Gets what the save does with a VBA project that the target variant cannot carry (FR-PPTX-161). The default is
     /// <see cref="MacroPolicy.DropWithWarning"/>.
@@ -79,6 +82,7 @@ public sealed record PptxSaveOptions
         RequireDefined(Compression, nameof(Compression));
         RequireDefined(Thumbnail, nameof(Thumbnail));
         RequireDefined(PartNaming, nameof(PartNaming));
+        RequireDefined(ImageDeduplication, nameof(ImageDeduplication));
         RequireDefined(Macros, nameof(Macros));
 
         if (ZipTimestamp < ZipWriteOptions.MinEntryTimestamp || ZipTimestamp >= ZipWriteOptions.MaxEntryTimestamp.AddSeconds(2))

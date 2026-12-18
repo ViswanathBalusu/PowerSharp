@@ -131,7 +131,7 @@ public partial class PictureFrame : Shape
                 return null;
             }
 
-            return presentation.Images.FindForUse(reference.Id)?.NaturalSize;
+            return presentation.Images.FindForUse(reference)?.NaturalSize;
         }
     }
 
