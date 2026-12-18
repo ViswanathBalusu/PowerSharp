@@ -54,7 +54,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 #### T37.01.03 — SWF and PowerPoint 95 behaviour
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T37.01.02, T01.09.02
 - Spec: FR-CMP-002, FR-CMP-003

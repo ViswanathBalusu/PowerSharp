@@ -7,6 +7,7 @@ using System.Threading;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Ppt.Persist;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.OutOfScope;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Formats.Ppt;
@@ -180,6 +181,12 @@ internal static class LegacyPptDetector
         string message = kind == LegacyPptKind.PowerPoint95 && handling == PowerPoint95Handling.ReadBestEffort
             ? "The presentation was saved by " + name + ". PowerSharp detects the format, but the best-effort read of " + name + " is not implemented, so the file is not read."
             : "The presentation was saved by " + name + ". PowerSharp detects the format but reads only PowerPoint 97-2003 presentations (and later), so the file is not read.";
+        if (kind == LegacyPptKind.PowerPoint95)
+        {
+            // FR-CMP-003, FR-CMP-011: the message of a refused PowerPoint 95 file names the alternatives of the out-of-scope register.
+            message = OutOfScopeRegister.Get(OutOfScopeKeys.PowerPoint95).RefusalMessage(message);
+        }
+
         string? recordPath = kind == LegacyPptKind.PowerPoint95 ? DocumentContainerPath : null;
         PptErrors.ThrowUnsupported(
             reporter,
