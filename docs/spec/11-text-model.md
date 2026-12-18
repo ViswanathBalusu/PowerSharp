@@ -1366,4 +1366,5 @@ Operation error codes:
 9. Labels marked "verify" in section 6.3 (East Asian, Arabic, Hebrew, Devanagari, circled-number ranges). Decides: E11 (T11.06.04) with PowerPoint reference renders.
 10. Should the shape-style level get its own `SourceLevel` member (`ShapeStyle`) instead of `Theme` with a detail? Proposed default: yes. Decides: E01.
 11. Box over which gradient text fills are mapped (RR-TXT-012). Proposed default: the laid-out text bounds of the whole body. Decides: E12/E24 with reference renders.
+12. Body and paragraph readers, found by T11.02.01 and T11.02.03. TextBodyProperties has no slot for warp guides although T11.01.04 claims one, so the reader returns them for the caller. a:buBlip is kept raw because Bullet.Picture needs ImageReference (E10, E14); T11.02.03's picture-bullet criterion waits for it. Unknown content on autofit and warp elements is dropped, having no node. Bullet.AutoNumber.StartAt cannot tell absent from 1, so writers treat 1 as undeclared. Unknown enum tokens are reported with PS1103, which SR-TXT-167 does not name. Empty bullet colour, spacing, buChar without char and buAutoNum without type declare nothing with PS1103.
 

@@ -153,7 +153,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.02.03 — Read paragraph properties, spacing, bullets and tabs
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T11.01.05
 - Spec: SR-TXT-040..050, SR-TXT-052..064
