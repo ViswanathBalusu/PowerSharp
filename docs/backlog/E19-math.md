@@ -690,7 +690,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.12.03 — Degraded constants and synthesized glyphs
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: M
 - Depends on: T19.12.02
 - Spec: FR-MTH-181, RR-MTH-009
