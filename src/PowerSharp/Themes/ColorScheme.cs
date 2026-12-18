@@ -69,7 +69,10 @@ public sealed class ColorScheme : ModelNode
         set
         {
             ArgumentNullException.ThrowIfNull(value);
-            ModelProperty.Set(this, ref _name, value);
+            if (ModelProperty.Set(this, ref _name, value))
+            {
+                ThemeEdits.Note(this);
+            }
         }
     }
 
@@ -119,6 +122,7 @@ public sealed class ColorScheme : ModelNode
             if (changed)
             {
                 OnChanged(ChangeKind.Property);
+                ThemeEdits.Note(this);
             }
         }
     }
@@ -266,6 +270,7 @@ public sealed class ColorScheme : ModelNode
         if (changed)
         {
             OnChanged(ChangeKind.Property);
+            ThemeEdits.Note(this);
         }
     }
 
