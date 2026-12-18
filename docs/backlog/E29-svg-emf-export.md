@@ -465,13 +465,23 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.10.03 — Accessibility markup
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T29.01.04
 - Spec: FR-SVG-083..085
 - Files: src/PowerSharp.Export.Svg/Accessibility/SvgAccessibilityWriter.cs
 - Done when: Root roles, title and labels, picture and graphic roles with alternate text, group labels and `aria-hidden` for decorative content follow spec §6.7, in reading order.
 - Tests: tests/PowerSharp.Export.Svg.Tests/Accessibility/SvgAccessibilityWriterTests.cs and the axe-core check in the browser harness.
+
+#### T29.10.04 — Wire accessibility into the page exporter
+
+- Status: todo
+- Estimate: S
+- Depends on: T29.10.03, T29.03.03
+- Spec: FR-SVG-083..085, TR-SVG-006
+- Files: src/PowerSharp.Export.Svg/SvgPageEmitter.cs
+- Done when: With `Accessibility` on, the page exporter writes the root attributes and title through `SvgAccessibilityWriter`, passes `CreateShapeAction` as the shape callback, and opens a labelled group for structure tags from `ForTag` (found by T29.10.03, which built the writer without touching the emitter).
+- Tests: tests/PowerSharp.Export.Svg.Tests/Accessibility/SvgAccessibilityExportTests.cs, and the axe-core check in the browser harness once it exists.
 
 ### S29.11 — Formatting callbacks and event attributes
 
