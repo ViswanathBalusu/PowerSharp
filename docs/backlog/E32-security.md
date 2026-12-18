@@ -725,7 +725,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.11.03 — Unsupported-scheme catalogue
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: XS
 - Depends on: T32.01.01
 - Spec: FR-SEC-002, FR-SEC-011

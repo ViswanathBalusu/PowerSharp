@@ -40,6 +40,13 @@ internal enum EncryptedContainerScheme
     BinaryRc4,
 
     /// <summary>
+    /// Binary-document XOR obfuscation ([MS-OFFCRYPTO]): rejected with PS3207, PowerPoint does not use it for presentations. It is recognized by the
+    /// first 16-bit field of the session, which is 0 where it is the encryption type of the binary layouts that have an XOR method and no
+    /// <c>EncryptionVersionInfo</c> of [MS-OFFCRYPTO] has the major version 0.
+    /// </summary>
+    XorObfuscation,
+
+    /// <summary>
     /// An <c>EncryptionInfo</c> or session version that [MS-OFFCRYPTO] does not define, flags that do not fit the version, or a header that is
     /// too short: rejected with PS3207 (not supported) or PS3208 (damaged), as <see cref="EncryptedContainerInfo.Rejection"/> says.
     /// </summary>

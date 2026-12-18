@@ -218,7 +218,8 @@ internal static class EncryptedContainerDetector
     /// <param name="format">The member of the PPT family to report.</param>
     /// <returns>
     /// <see cref="EncryptedContainerScheme.Rc4CryptoApi"/> for version 2.2, 3.2 or 4.2 with <c>fCryptoAPI</c> set and <c>fAES</c> clear; otherwise a
-    /// scheme with a PS3207 rejection: <see cref="EncryptedContainerScheme.BinaryRc4"/> for version 1.1 (RC4 without CryptoAPI) and
+    /// scheme with a PS3207 rejection: <see cref="EncryptedContainerScheme.BinaryRc4"/> for version 1.1 (RC4 without CryptoAPI),
+    /// <see cref="EncryptedContainerScheme.XorObfuscation"/> for a major version of 0 and
     /// <see cref="EncryptedContainerScheme.Unrecognized"/> for anything else, including AES flags and the OOXML versions.
     /// </returns>
     internal static EncryptedContainerInfo ClassifyCryptSession(ushort major, ushort minor, uint flags, DocumentFormat format = DocumentFormat.Ppt)
@@ -236,6 +237,18 @@ internal static class EncryptedContainerDetector
                 EncryptedContainerScheme.BinaryRc4,
                 DiagnosticDescriptors.UnsupportedEncryptionSchemeOrAlgorithm,
                 "The presentation uses binary RC4 encryption without CryptoAPI, which PowerPoint does not use for presentations and which is not supported.",
+                PartName,
+                isStructural: false,
+                format,
+                version);
+        }
+
+        if (major == 0)
+        {
+            return Rejected(
+                EncryptedContainerScheme.XorObfuscation,
+                DiagnosticDescriptors.UnsupportedEncryptionSchemeOrAlgorithm,
+                "The presentation uses XOR obfuscation, which PowerPoint does not use for presentations and which is not supported.",
                 PartName,
                 isStructural: false,
                 format,

@@ -426,7 +426,7 @@ public sealed class EncryptedContainerDetectorTests
     [DataRow((ushort)4, (ushort)4, (uint)0x40)] // agile is an OOXML scheme
     [DataRow((ushort)3, (ushort)3, (uint)0x04)] // extensible
     [DataRow((ushort)5, (ushort)2, (uint)0x04)]
-    [DataRow((ushort)0, (ushort)2, (uint)0x04)]
+    [DataRow((ushort)1, (ushort)2, (uint)0x04)] // no major version of 1 has minor 2
     public void ClassifyCryptSession_AnythingElse_RaisesPS3207(ushort major, ushort minor, uint flags)
     {
         EncryptedContainerInfo info = EncryptedContainerDetector.ClassifyCryptSession(major, minor, flags);
