@@ -6113,3 +6113,27 @@ PowerSharp.Vba.Risk.MacroRiskSummary.HighestSeverity.get -> PowerSharp.Vba.Risk.
 const PowerSharp.Vba.Risk.MacroRiskReport.HeuristicNotice = "This report is a heuristic static scan of macro source text. It is not a malware verdict and it is not exhaustive: a finding does not prove that a macro is malicious, and the absence of findings does not prove that it is safe." -> string!
 static PowerSharp.Vba.Risk.MacroRiskReport.Analyze(PowerSharp.Vba.VbaProject! project, PowerSharp.Vba.Risk.MacroRuleTable? ruleTable = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Vba.Risk.MacroRiskReport!
 static PowerSharp.Vba.Risk.MacroRiskReport.Create(PowerSharp.Vba.Risk.MacroScanResult! scan) -> PowerSharp.Vba.Risk.MacroRiskReport!
+PowerSharp.UpdatePropertiesOptions
+PowerSharp.UpdatePropertiesOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
+PowerSharp.UpdatePropertiesOptions.Diagnostics.init -> void
+PowerSharp.UpdatePropertiesOptions.Equals(PowerSharp.UpdatePropertiesOptions? other) -> bool
+PowerSharp.UpdatePropertiesOptions.Limits.get -> PowerSharp.Primitives.Limits.ResourceLimits!
+PowerSharp.UpdatePropertiesOptions.Limits.init -> void
+PowerSharp.UpdatePropertiesOptions.MaxPasswordAttempts.get -> int
+PowerSharp.UpdatePropertiesOptions.MaxPasswordAttempts.init -> void
+PowerSharp.UpdatePropertiesOptions.Password.get -> PowerSharp.Security.SecretValue?
+PowerSharp.UpdatePropertiesOptions.Password.init -> void
+PowerSharp.UpdatePropertiesOptions.PasswordProvider.get -> System.Func<PowerSharp.Security.PasswordRequest, PowerSharp.Security.SecretValue?>?
+PowerSharp.UpdatePropertiesOptions.PasswordProvider.init -> void
+PowerSharp.UpdatePropertiesOptions.TimeProvider.get -> System.TimeProvider!
+PowerSharp.UpdatePropertiesOptions.TimeProvider.init -> void
+PowerSharp.UpdatePropertiesOptions.UpdatePropertiesOptions() -> void
+override PowerSharp.UpdatePropertiesOptions.<Clone>$() -> PowerSharp.UpdatePropertiesOptions!
+override PowerSharp.UpdatePropertiesOptions.Equals(object? obj) -> bool
+override PowerSharp.UpdatePropertiesOptions.GetHashCode() -> int
+override PowerSharp.UpdatePropertiesOptions.ToString() -> string!
+override PowerSharp.UpdatePropertiesOptions.Validate() -> void
+override sealed PowerSharp.UpdatePropertiesOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.Presentation.UpdateProperties(System.IO.Stream! input, System.IO.Stream! output, System.Action<PowerSharp.DocumentProperties!>! edit, PowerSharp.UpdatePropertiesOptions? options = null) -> void
+static PowerSharp.UpdatePropertiesOptions.operator !=(PowerSharp.UpdatePropertiesOptions? left, PowerSharp.UpdatePropertiesOptions? right) -> bool
+static PowerSharp.UpdatePropertiesOptions.operator ==(PowerSharp.UpdatePropertiesOptions? left, PowerSharp.UpdatePropertiesOptions? right) -> bool

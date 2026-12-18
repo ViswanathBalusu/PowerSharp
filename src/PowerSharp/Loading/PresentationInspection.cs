@@ -132,7 +132,17 @@ internal static class PresentationInspection
         };
     }
 
-    private static PresentationInfo InspectCore(InspectionSource source, Stream stream, InspectOptions options, InspectorTable inspectors, OperationScope scope)
+    /// <summary>
+    /// Inspects a document inside an operation scope that the caller owns (FR-DOM-305): what <see cref="Inspect"/> does within its scope, for the
+    /// operations that start with an inspection and go on in the same scope (<c>UpdateProperties</c>, FR-DOM-307).
+    /// </summary>
+    /// <param name="source">The document, whose <see cref="InspectionSource.Use{T}"/> gave <paramref name="stream"/>.</param>
+    /// <param name="stream">The document, readable and seekable.</param>
+    /// <param name="options">The validated options.</param>
+    /// <param name="inspectors">The inspectors to dispatch to.</param>
+    /// <param name="scope">The operation.</param>
+    /// <returns>The information.</returns>
+    internal static PresentationInfo InspectCore(InspectionSource source, Stream stream, InspectOptions options, InspectorTable inspectors, OperationScope scope)
     {
         DetectionResult detection = FormatDetector.Detect(stream, source.FileName, scope);
         EncryptedContainerInfo encryption = detection.Format is DetectedFormat.EncryptedOoxml or DetectedFormat.EncryptedPpt or DetectedFormat.Odp or DetectedFormat.Otp
@@ -145,7 +155,8 @@ internal static class PresentationInspection
         if (format == DocumentFormat.Unknown)
         {
             // FR-SEC-201: a rights-managed compound file need not look like a presentation to the detector, and Inspect reports it without
-            // throwing. Its content is all inside the protection, like an encrypted package; it is reported as the PPTX family.
+            // throwing. Its content is all inside the protection, like an encrypted package; it is reported as the family of the content that the security half
+            // names (the PPTX family for an OOXML package, the PPT family for a binary document), and as the PPTX family when it names none.
             if (detection.Container == ContainerKind.Cfb)
             {
                 security = inspectors.Security.Inspect(context);
@@ -156,7 +167,7 @@ internal static class PresentationInspection
                 ThrowNotAPresentation(detection.Format, scope.Diagnostics);
             }
 
-            format = DocumentFormat.Pptx;
+            format = security.InnerFormat ?? DocumentFormat.Pptx;
             isEncryptedPackage = true;
             context = context with { Format = format };
         }
@@ -182,15 +193,41 @@ internal static class PresentationInspection
 
     private static DocumentProperties ReadPropertiesCore(PresentationInfo info, InspectionContext context)
     {
+        return ReadPropertiesWithin(info, context, requirePassword: false, static (properties, _) => properties);
+    }
+
+    /// <summary>
+    /// Reads the properties of an inspected document inside an operation scope that the caller owns and hands them to <paramref name="use"/>
+    /// together with the password that unlocked the document (FR-DOM-306, FR-DOM-308). The password stays valid until <paramref name="use"/> returns
+    /// and is disposed then.
+    /// </summary>
+    /// <typeparam name="TResult">The result of <paramref name="use"/>.</typeparam>
+    /// <param name="info">The information of the document.</param>
+    /// <param name="context">The document and the operation; its source is positioned by the callee.</param>
+    /// <param name="requirePassword">
+    /// Whether an encrypted document needs its password even when its properties are readable without it (FR-DOM-308: updating an encrypted file
+    /// requires the password, because the copy is encrypted again).
+    /// </param>
+    /// <param name="use">Receives the new, detached properties and the verified password, or <see langword="null"/> when none was needed.</param>
+    /// <returns>The result of <paramref name="use"/>.</returns>
+    internal static TResult ReadPropertiesWithin<TResult>(
+        PresentationInfo info,
+        InspectionContext context,
+        bool requirePassword,
+        Func<DocumentProperties, SecretValue?, TResult> use)
+    {
+        ArgumentNullException.ThrowIfNull(info);
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(use);
         InspectorTable inspectors = info.Inspectors;
         if (info.IsIrmProtected)
         {
             ThrowIrmProtected(context.Scope.Diagnostics);
         }
 
-        if (info.Security.PropertiesReadable)
+        if (info.Security.PropertiesReadable && !(requirePassword && info.IsEncrypted))
         {
-            return RequireInspector(inspectors, context).ReadProperties(context);
+            return use(RequireInspector(inspectors, context).ReadProperties(context), null);
         }
 
         // FR-DOM-308: encrypted properties need the password. The scheme must be one that can be handled; then the password comes from the
@@ -202,6 +239,14 @@ internal static class PresentationInspection
             info.Format,
             scope,
             candidate => inspectors.Security.CheckPassword(context with { Source = Rewound(context.Source) }, candidate));
+        DocumentProperties properties = ReadUnlockedProperties(info, context, password);
+        return use(properties, password);
+    }
+
+    private static DocumentProperties ReadUnlockedProperties(PresentationInfo info, InspectionContext context, SecretValue password)
+    {
+        InspectorTable inspectors = info.Inspectors;
+        OperationScope scope = context.Scope;
         InspectionContext unlocked = context with { Source = Rewound(context.Source), Password = password };
         if (!info.IsEncryptedPackage)
         {

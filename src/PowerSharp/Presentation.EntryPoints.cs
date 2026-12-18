@@ -193,6 +193,44 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     }
 
     /// <summary>
+    /// Writes a copy of the document in <paramref name="input"/> to <paramref name="output"/> in which only the document properties differ (spec 07
+    /// FR-DOM-307): it reads the properties, calls <paramref name="edit"/> once with them, and writes the copy with the edited properties, without
+    /// building the model. Every other part of the document is copied as it is; a property part that the edit makes necessary is added with its
+    /// content-type and relationship entries.
+    /// </summary>
+    /// <param name="input">
+    /// The readable stream, positioned at the start of the document. It is not closed. A seekable stream is read again, so keep it unchanged until
+    /// the method returns; any other stream is copied into memory, within <c>MaxInputBytes</c>, and released when the method returns.
+    /// </param>
+    /// <param name="output">
+    /// The writable stream that receives the copy at its current position. It is not closed. When the method throws it may hold a partial copy,
+    /// which the caller discards. It must not be <paramref name="input"/>.
+    /// </param>
+    /// <param name="edit">The edit, which changes the properties it is given. It is called exactly once, before anything is written.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="input"/>, <paramref name="output"/> or <paramref name="edit"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="input"/> cannot be read, <paramref name="output"/> cannot be written or is <paramref name="input"/>, or
+    /// <paramref name="options"/> is invalid.
+    /// </exception>
+    /// <exception cref="UnsupportedFormatException">
+    /// The content is not a presentation format that PowerSharp reads, no updater is registered for the format, the encryption scheme is not
+    /// supported (PS3207), or the document is rights managed (PS3206).
+    /// </exception>
+    /// <exception cref="FeatureNotSupportedException">The updater, the inspector or the decryptor of the format is not implemented yet.</exception>
+    /// <exception cref="EncryptedDocumentException">The document is encrypted and no password was given in <paramref name="options"/> (FR-DOM-308).</exception>
+    /// <exception cref="InvalidPasswordException">The document is encrypted and every password that was given was rejected.</exception>
+    /// <exception cref="CorruptDocumentException">The container of the document is damaged.</exception>
+    /// <exception cref="ResourceLimitExceededException">A stream that had to be copied is larger than <c>MaxInputBytes</c>.</exception>
+    /// <remarks>
+    /// A document that has digital signatures is updated, and the copy no longer validates: <c>PS0722</c> is reported (spec 07 section 8.3).
+    /// </remarks>
+    public static void UpdateProperties(Stream input, Stream output, Action<DocumentProperties> edit, UpdatePropertiesOptions? options = null)
+    {
+        UpdateProperties(input, output, edit, options, InspectorTable.BuiltIn, PropertyUpdaterTable.BuiltIn);
+    }
+
+    /// <summary>
     /// Saves the presentation to the file at <paramref name="path"/> in the format its extension names (spec 21
     /// FR-PPTX-003). The document is written to a temporary file in the same directory that replaces the target only
     /// when it is complete, so a failed save leaves the target unchanged (spec 05 section 6.8); the attributes and
@@ -451,6 +489,36 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         InspectOptions effective = options ?? new InspectOptions();
         effective.Validate();
         return PresentationInspection.Inspect(InspectionSource.ForStream(stream), effective, inspectors);
+    }
+
+    /// <summary>Updates the properties of <paramref name="input"/> with the inspectors and updaters of the given tables (T07.15.05).</summary>
+    /// <param name="input">The readable stream.</param>
+    /// <param name="output">The writable stream.</param>
+    /// <param name="edit">The edit.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <param name="inspectors">The inspectors to route to.</param>
+    /// <param name="updaters">The updaters to route to.</param>
+    internal static void UpdateProperties(
+        Stream input,
+        Stream output,
+        Action<DocumentProperties> edit,
+        UpdatePropertiesOptions? options,
+        InspectorTable inspectors,
+        PropertyUpdaterTable updaters)
+    {
+        RequireReadable(input);
+        RequireWritable(output);
+        ArgumentNullException.ThrowIfNull(edit);
+        ArgumentNullException.ThrowIfNull(inspectors);
+        ArgumentNullException.ThrowIfNull(updaters);
+        if (ReferenceEquals(input, output))
+        {
+            throw new ArgumentException("The output must be another stream than the input.", nameof(output));
+        }
+
+        UpdatePropertiesOptions effective = options ?? new UpdatePropertiesOptions();
+        effective.Validate();
+        PropertyUpdater.Update(InspectionSource.ForStream(input), output, edit, effective, inspectors, updaters);
     }
 
     private static LoadOptions Resolve(LoadOptions? options)
