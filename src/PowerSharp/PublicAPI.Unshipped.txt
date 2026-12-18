@@ -9430,3 +9430,251 @@ static PowerSharp.Formatting.LineDefaults.Resolve(PowerSharp.Formatting.LineProp
 static PowerSharp.Formatting.LineDefaults.ResolveMiterLimit(PowerSharp.Formatting.MiterJoin! join) -> PowerSharp.Primitives.Ratio
 static readonly PowerSharp.Formatting.LineDefaults.MiterLimit -> PowerSharp.Primitives.Ratio
 static readonly PowerSharp.Formatting.LineDefaults.Width -> PowerSharp.Primitives.Length
+~override PowerSharp.Shapes.Geometry.ConnectionSite.Equals(object obj) -> bool
+~override PowerSharp.Shapes.Geometry.ConnectionSite.ToString() -> string
+~override PowerSharp.Shapes.Geometry.GeometryPoint.Equals(object obj) -> bool
+~override PowerSharp.Shapes.Geometry.GeometryPoint.ToString() -> string
+abstract PowerSharp.Shapes.Geometry.AdjustHandle.<Clone>$() -> PowerSharp.Shapes.Geometry.AdjustHandle!
+abstract PowerSharp.Shapes.Geometry.PathCommand.<Clone>$() -> PowerSharp.Shapes.Geometry.PathCommand!
+override PowerSharp.Shapes.Geometry.AdjustHandle.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.AdjustHandle.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.AdjustHandle.ToString() -> string!
+override PowerSharp.Shapes.Geometry.ArcToCommand.<Clone>$() -> PowerSharp.Shapes.Geometry.ArcToCommand!
+override PowerSharp.Shapes.Geometry.ArcToCommand.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.ArcToCommand.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.ArcToCommand.ToString() -> string!
+override PowerSharp.Shapes.Geometry.CloseCommand.<Clone>$() -> PowerSharp.Shapes.Geometry.CloseCommand!
+override PowerSharp.Shapes.Geometry.CloseCommand.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.CloseCommand.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.CloseCommand.ToString() -> string!
+override PowerSharp.Shapes.Geometry.ConnectionSite.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.CubicBezierToCommand.<Clone>$() -> PowerSharp.Shapes.Geometry.CubicBezierToCommand!
+override PowerSharp.Shapes.Geometry.CubicBezierToCommand.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.CubicBezierToCommand.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.CubicBezierToCommand.ToString() -> string!
+override PowerSharp.Shapes.Geometry.CustomGeometry.<Clone>$() -> PowerSharp.Shapes.Geometry.CustomGeometry!
+override PowerSharp.Shapes.Geometry.CustomGeometry.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.CustomGeometry.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.CustomGeometry.ToString() -> string!
+override PowerSharp.Shapes.Geometry.GeometryPath.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.GeometryPath.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.GeometryPath.ToString() -> string!
+override PowerSharp.Shapes.Geometry.GeometryPoint.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.GeometryTextRect.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.GeometryTextRect.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.GeometryTextRect.ToString() -> string!
+override PowerSharp.Shapes.Geometry.LineToCommand.<Clone>$() -> PowerSharp.Shapes.Geometry.LineToCommand!
+override PowerSharp.Shapes.Geometry.LineToCommand.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.LineToCommand.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.LineToCommand.ToString() -> string!
+override PowerSharp.Shapes.Geometry.MoveToCommand.<Clone>$() -> PowerSharp.Shapes.Geometry.MoveToCommand!
+override PowerSharp.Shapes.Geometry.MoveToCommand.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.MoveToCommand.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.MoveToCommand.ToString() -> string!
+override PowerSharp.Shapes.Geometry.PathCommand.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.PathCommand.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.PathCommand.ToString() -> string!
+override PowerSharp.Shapes.Geometry.PolarHandle.<Clone>$() -> PowerSharp.Shapes.Geometry.PolarHandle!
+override PowerSharp.Shapes.Geometry.PolarHandle.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.PolarHandle.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.PolarHandle.ToString() -> string!
+override PowerSharp.Shapes.Geometry.QuadraticBezierToCommand.<Clone>$() -> PowerSharp.Shapes.Geometry.QuadraticBezierToCommand!
+override PowerSharp.Shapes.Geometry.QuadraticBezierToCommand.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.QuadraticBezierToCommand.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.QuadraticBezierToCommand.ToString() -> string!
+override PowerSharp.Shapes.Geometry.XYHandle.<Clone>$() -> PowerSharp.Shapes.Geometry.XYHandle!
+override PowerSharp.Shapes.Geometry.XYHandle.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.XYHandle.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.XYHandle.ToString() -> string!
+override sealed PowerSharp.Shapes.Geometry.ArcToCommand.Equals(PowerSharp.Shapes.Geometry.PathCommand? other) -> bool
+override sealed PowerSharp.Shapes.Geometry.CloseCommand.Equals(PowerSharp.Shapes.Geometry.PathCommand? other) -> bool
+override sealed PowerSharp.Shapes.Geometry.CubicBezierToCommand.Equals(PowerSharp.Shapes.Geometry.PathCommand? other) -> bool
+override sealed PowerSharp.Shapes.Geometry.CustomGeometry.Equals(PowerSharp.Shapes.Geometry.ShapeGeometry? other) -> bool
+override sealed PowerSharp.Shapes.Geometry.LineToCommand.Equals(PowerSharp.Shapes.Geometry.PathCommand? other) -> bool
+override sealed PowerSharp.Shapes.Geometry.MoveToCommand.Equals(PowerSharp.Shapes.Geometry.PathCommand? other) -> bool
+override sealed PowerSharp.Shapes.Geometry.PolarHandle.Equals(PowerSharp.Shapes.Geometry.AdjustHandle? other) -> bool
+override sealed PowerSharp.Shapes.Geometry.QuadraticBezierToCommand.Equals(PowerSharp.Shapes.Geometry.PathCommand? other) -> bool
+override sealed PowerSharp.Shapes.Geometry.XYHandle.Equals(PowerSharp.Shapes.Geometry.AdjustHandle? other) -> bool
+PowerSharp.Shapes.Geometry.AdjustHandle
+PowerSharp.Shapes.Geometry.AdjustHandle.AdjustHandle(PowerSharp.Shapes.Geometry.AdjustHandle! original) -> void
+PowerSharp.Shapes.Geometry.AdjustHandle.Position.get -> PowerSharp.Shapes.Geometry.GeometryPoint
+PowerSharp.Shapes.Geometry.AdjustHandle.Position.init -> void
+PowerSharp.Shapes.Geometry.ArcToCommand
+PowerSharp.Shapes.Geometry.ArcToCommand.ArcToCommand(PowerSharp.Shapes.Geometry.GeometryValue WidthRadius, PowerSharp.Shapes.Geometry.GeometryValue HeightRadius, PowerSharp.Shapes.Geometry.GeometryValue StartAngle, PowerSharp.Shapes.Geometry.GeometryValue SwingAngle) -> void
+PowerSharp.Shapes.Geometry.ArcToCommand.Deconstruct(out PowerSharp.Shapes.Geometry.GeometryValue WidthRadius, out PowerSharp.Shapes.Geometry.GeometryValue HeightRadius, out PowerSharp.Shapes.Geometry.GeometryValue StartAngle, out PowerSharp.Shapes.Geometry.GeometryValue SwingAngle) -> void
+PowerSharp.Shapes.Geometry.ArcToCommand.Equals(PowerSharp.Shapes.Geometry.ArcToCommand? other) -> bool
+PowerSharp.Shapes.Geometry.ArcToCommand.HeightRadius.get -> PowerSharp.Shapes.Geometry.GeometryValue
+PowerSharp.Shapes.Geometry.ArcToCommand.HeightRadius.init -> void
+PowerSharp.Shapes.Geometry.ArcToCommand.StartAngle.get -> PowerSharp.Shapes.Geometry.GeometryValue
+PowerSharp.Shapes.Geometry.ArcToCommand.StartAngle.init -> void
+PowerSharp.Shapes.Geometry.ArcToCommand.SwingAngle.get -> PowerSharp.Shapes.Geometry.GeometryValue
+PowerSharp.Shapes.Geometry.ArcToCommand.SwingAngle.init -> void
+PowerSharp.Shapes.Geometry.ArcToCommand.WidthRadius.get -> PowerSharp.Shapes.Geometry.GeometryValue
+PowerSharp.Shapes.Geometry.ArcToCommand.WidthRadius.init -> void
+PowerSharp.Shapes.Geometry.CloseCommand
+PowerSharp.Shapes.Geometry.CloseCommand.CloseCommand() -> void
+PowerSharp.Shapes.Geometry.CloseCommand.Equals(PowerSharp.Shapes.Geometry.CloseCommand? other) -> bool
+PowerSharp.Shapes.Geometry.ConnectionSite
+PowerSharp.Shapes.Geometry.ConnectionSite.Angle.get -> PowerSharp.Shapes.Geometry.GeometryValue
+PowerSharp.Shapes.Geometry.ConnectionSite.Angle.init -> void
+PowerSharp.Shapes.Geometry.ConnectionSite.ConnectionSite() -> void
+PowerSharp.Shapes.Geometry.ConnectionSite.ConnectionSite(PowerSharp.Shapes.Geometry.GeometryValue Angle, PowerSharp.Shapes.Geometry.GeometryPoint Position) -> void
+PowerSharp.Shapes.Geometry.ConnectionSite.Deconstruct(out PowerSharp.Shapes.Geometry.GeometryValue Angle, out PowerSharp.Shapes.Geometry.GeometryPoint Position) -> void
+PowerSharp.Shapes.Geometry.ConnectionSite.Equals(PowerSharp.Shapes.Geometry.ConnectionSite other) -> bool
+PowerSharp.Shapes.Geometry.ConnectionSite.Position.get -> PowerSharp.Shapes.Geometry.GeometryPoint
+PowerSharp.Shapes.Geometry.ConnectionSite.Position.init -> void
+PowerSharp.Shapes.Geometry.CubicBezierToCommand
+PowerSharp.Shapes.Geometry.CubicBezierToCommand.Control1.get -> PowerSharp.Shapes.Geometry.GeometryPoint
+PowerSharp.Shapes.Geometry.CubicBezierToCommand.Control1.init -> void
+PowerSharp.Shapes.Geometry.CubicBezierToCommand.Control2.get -> PowerSharp.Shapes.Geometry.GeometryPoint
+PowerSharp.Shapes.Geometry.CubicBezierToCommand.Control2.init -> void
+PowerSharp.Shapes.Geometry.CubicBezierToCommand.CubicBezierToCommand(PowerSharp.Shapes.Geometry.GeometryPoint Control1, PowerSharp.Shapes.Geometry.GeometryPoint Control2, PowerSharp.Shapes.Geometry.GeometryPoint End) -> void
+PowerSharp.Shapes.Geometry.CubicBezierToCommand.Deconstruct(out PowerSharp.Shapes.Geometry.GeometryPoint Control1, out PowerSharp.Shapes.Geometry.GeometryPoint Control2, out PowerSharp.Shapes.Geometry.GeometryPoint End) -> void
+PowerSharp.Shapes.Geometry.CubicBezierToCommand.End.get -> PowerSharp.Shapes.Geometry.GeometryPoint
+PowerSharp.Shapes.Geometry.CubicBezierToCommand.End.init -> void
+PowerSharp.Shapes.Geometry.CubicBezierToCommand.Equals(PowerSharp.Shapes.Geometry.CubicBezierToCommand? other) -> bool
+PowerSharp.Shapes.Geometry.CustomGeometry
+PowerSharp.Shapes.Geometry.CustomGeometry.AdjustValues.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.GeometryGuide>!
+PowerSharp.Shapes.Geometry.CustomGeometry.AdjustValues.init -> void
+PowerSharp.Shapes.Geometry.CustomGeometry.ConnectionSites.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.ConnectionSite>!
+PowerSharp.Shapes.Geometry.CustomGeometry.ConnectionSites.init -> void
+PowerSharp.Shapes.Geometry.CustomGeometry.CustomGeometry(System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.GeometryGuide>! adjustValues, System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.GeometryGuide>! guides, System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.AdjustHandle!>! handles, System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.ConnectionSite>! connectionSites, PowerSharp.Shapes.Geometry.GeometryTextRect? textRect, System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.GeometryPath!>! paths) -> void
+PowerSharp.Shapes.Geometry.CustomGeometry.Equals(PowerSharp.Shapes.Geometry.CustomGeometry? other) -> bool
+PowerSharp.Shapes.Geometry.CustomGeometry.Guides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.GeometryGuide>!
+PowerSharp.Shapes.Geometry.CustomGeometry.Guides.init -> void
+PowerSharp.Shapes.Geometry.CustomGeometry.Handles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.AdjustHandle!>!
+PowerSharp.Shapes.Geometry.CustomGeometry.Handles.init -> void
+PowerSharp.Shapes.Geometry.CustomGeometry.Paths.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.GeometryPath!>!
+PowerSharp.Shapes.Geometry.CustomGeometry.Paths.init -> void
+PowerSharp.Shapes.Geometry.CustomGeometry.TextRect.get -> PowerSharp.Shapes.Geometry.GeometryTextRect?
+PowerSharp.Shapes.Geometry.CustomGeometry.TextRect.init -> void
+PowerSharp.Shapes.Geometry.CustomGeometry.TryValidate(out string? problem) -> bool
+PowerSharp.Shapes.Geometry.CustomGeometry.Validate() -> void
+PowerSharp.Shapes.Geometry.GeometryPath
+PowerSharp.Shapes.Geometry.GeometryPath.<Clone>$() -> PowerSharp.Shapes.Geometry.GeometryPath!
+PowerSharp.Shapes.Geometry.GeometryPath.Commands.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.PathCommand!>!
+PowerSharp.Shapes.Geometry.GeometryPath.Commands.init -> void
+PowerSharp.Shapes.Geometry.GeometryPath.Equals(PowerSharp.Shapes.Geometry.GeometryPath? other) -> bool
+PowerSharp.Shapes.Geometry.GeometryPath.ExtrusionOk.get -> bool
+PowerSharp.Shapes.Geometry.GeometryPath.ExtrusionOk.init -> void
+PowerSharp.Shapes.Geometry.GeometryPath.Fill.get -> PowerSharp.Shapes.Geometry.PathFillMode
+PowerSharp.Shapes.Geometry.GeometryPath.Fill.init -> void
+PowerSharp.Shapes.Geometry.GeometryPath.GeometryPath(long width, long height, PowerSharp.Shapes.Geometry.PathFillMode fill, bool stroke, bool extrusionOk, System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.PathCommand!>! commands) -> void
+PowerSharp.Shapes.Geometry.GeometryPath.Height.get -> long
+PowerSharp.Shapes.Geometry.GeometryPath.Height.init -> void
+PowerSharp.Shapes.Geometry.GeometryPath.Stroke.get -> bool
+PowerSharp.Shapes.Geometry.GeometryPath.Stroke.init -> void
+PowerSharp.Shapes.Geometry.GeometryPath.Width.get -> long
+PowerSharp.Shapes.Geometry.GeometryPath.Width.init -> void
+PowerSharp.Shapes.Geometry.GeometryPoint
+PowerSharp.Shapes.Geometry.GeometryPoint.Deconstruct(out PowerSharp.Shapes.Geometry.GeometryValue X, out PowerSharp.Shapes.Geometry.GeometryValue Y) -> void
+PowerSharp.Shapes.Geometry.GeometryPoint.Equals(PowerSharp.Shapes.Geometry.GeometryPoint other) -> bool
+PowerSharp.Shapes.Geometry.GeometryPoint.GeometryPoint() -> void
+PowerSharp.Shapes.Geometry.GeometryPoint.GeometryPoint(PowerSharp.Shapes.Geometry.GeometryValue X, PowerSharp.Shapes.Geometry.GeometryValue Y) -> void
+PowerSharp.Shapes.Geometry.GeometryPoint.X.get -> PowerSharp.Shapes.Geometry.GeometryValue
+PowerSharp.Shapes.Geometry.GeometryPoint.X.init -> void
+PowerSharp.Shapes.Geometry.GeometryPoint.Y.get -> PowerSharp.Shapes.Geometry.GeometryValue
+PowerSharp.Shapes.Geometry.GeometryPoint.Y.init -> void
+PowerSharp.Shapes.Geometry.GeometryTextRect
+PowerSharp.Shapes.Geometry.GeometryTextRect.<Clone>$() -> PowerSharp.Shapes.Geometry.GeometryTextRect!
+PowerSharp.Shapes.Geometry.GeometryTextRect.Bottom.get -> PowerSharp.Shapes.Geometry.GeometryValue
+PowerSharp.Shapes.Geometry.GeometryTextRect.Bottom.init -> void
+PowerSharp.Shapes.Geometry.GeometryTextRect.Deconstruct(out PowerSharp.Shapes.Geometry.GeometryValue Left, out PowerSharp.Shapes.Geometry.GeometryValue Top, out PowerSharp.Shapes.Geometry.GeometryValue Right, out PowerSharp.Shapes.Geometry.GeometryValue Bottom) -> void
+PowerSharp.Shapes.Geometry.GeometryTextRect.Equals(PowerSharp.Shapes.Geometry.GeometryTextRect? other) -> bool
+PowerSharp.Shapes.Geometry.GeometryTextRect.GeometryTextRect(PowerSharp.Shapes.Geometry.GeometryValue Left, PowerSharp.Shapes.Geometry.GeometryValue Top, PowerSharp.Shapes.Geometry.GeometryValue Right, PowerSharp.Shapes.Geometry.GeometryValue Bottom) -> void
+PowerSharp.Shapes.Geometry.GeometryTextRect.Left.get -> PowerSharp.Shapes.Geometry.GeometryValue
+PowerSharp.Shapes.Geometry.GeometryTextRect.Left.init -> void
+PowerSharp.Shapes.Geometry.GeometryTextRect.Right.get -> PowerSharp.Shapes.Geometry.GeometryValue
+PowerSharp.Shapes.Geometry.GeometryTextRect.Right.init -> void
+PowerSharp.Shapes.Geometry.GeometryTextRect.Top.get -> PowerSharp.Shapes.Geometry.GeometryValue
+PowerSharp.Shapes.Geometry.GeometryTextRect.Top.init -> void
+PowerSharp.Shapes.Geometry.LineToCommand
+PowerSharp.Shapes.Geometry.LineToCommand.Deconstruct(out PowerSharp.Shapes.Geometry.GeometryPoint Point) -> void
+PowerSharp.Shapes.Geometry.LineToCommand.Equals(PowerSharp.Shapes.Geometry.LineToCommand? other) -> bool
+PowerSharp.Shapes.Geometry.LineToCommand.LineToCommand(PowerSharp.Shapes.Geometry.GeometryPoint Point) -> void
+PowerSharp.Shapes.Geometry.LineToCommand.Point.get -> PowerSharp.Shapes.Geometry.GeometryPoint
+PowerSharp.Shapes.Geometry.LineToCommand.Point.init -> void
+PowerSharp.Shapes.Geometry.MoveToCommand
+PowerSharp.Shapes.Geometry.MoveToCommand.Deconstruct(out PowerSharp.Shapes.Geometry.GeometryPoint Point) -> void
+PowerSharp.Shapes.Geometry.MoveToCommand.Equals(PowerSharp.Shapes.Geometry.MoveToCommand? other) -> bool
+PowerSharp.Shapes.Geometry.MoveToCommand.MoveToCommand(PowerSharp.Shapes.Geometry.GeometryPoint Point) -> void
+PowerSharp.Shapes.Geometry.MoveToCommand.Point.get -> PowerSharp.Shapes.Geometry.GeometryPoint
+PowerSharp.Shapes.Geometry.MoveToCommand.Point.init -> void
+PowerSharp.Shapes.Geometry.PathCommand
+PowerSharp.Shapes.Geometry.PathCommand.PathCommand(PowerSharp.Shapes.Geometry.PathCommand! original) -> void
+PowerSharp.Shapes.Geometry.PolarHandle
+PowerSharp.Shapes.Geometry.PolarHandle.Deconstruct(out PowerSharp.Shapes.Geometry.GeometryPoint Position, out string? GuideRadius, out PowerSharp.Shapes.Geometry.GeometryValue? MinRadius, out PowerSharp.Shapes.Geometry.GeometryValue? MaxRadius, out string? GuideAngle, out PowerSharp.Shapes.Geometry.GeometryValue? MinAngle, out PowerSharp.Shapes.Geometry.GeometryValue? MaxAngle) -> void
+PowerSharp.Shapes.Geometry.PolarHandle.Equals(PowerSharp.Shapes.Geometry.PolarHandle? other) -> bool
+PowerSharp.Shapes.Geometry.PolarHandle.GuideAngle.get -> string?
+PowerSharp.Shapes.Geometry.PolarHandle.GuideAngle.init -> void
+PowerSharp.Shapes.Geometry.PolarHandle.GuideRadius.get -> string?
+PowerSharp.Shapes.Geometry.PolarHandle.GuideRadius.init -> void
+PowerSharp.Shapes.Geometry.PolarHandle.MaxAngle.get -> PowerSharp.Shapes.Geometry.GeometryValue?
+PowerSharp.Shapes.Geometry.PolarHandle.MaxAngle.init -> void
+PowerSharp.Shapes.Geometry.PolarHandle.MaxRadius.get -> PowerSharp.Shapes.Geometry.GeometryValue?
+PowerSharp.Shapes.Geometry.PolarHandle.MaxRadius.init -> void
+PowerSharp.Shapes.Geometry.PolarHandle.MinAngle.get -> PowerSharp.Shapes.Geometry.GeometryValue?
+PowerSharp.Shapes.Geometry.PolarHandle.MinAngle.init -> void
+PowerSharp.Shapes.Geometry.PolarHandle.MinRadius.get -> PowerSharp.Shapes.Geometry.GeometryValue?
+PowerSharp.Shapes.Geometry.PolarHandle.MinRadius.init -> void
+PowerSharp.Shapes.Geometry.PolarHandle.PolarHandle(PowerSharp.Shapes.Geometry.GeometryPoint Position, string? GuideRadius, PowerSharp.Shapes.Geometry.GeometryValue? MinRadius, PowerSharp.Shapes.Geometry.GeometryValue? MaxRadius, string? GuideAngle, PowerSharp.Shapes.Geometry.GeometryValue? MinAngle, PowerSharp.Shapes.Geometry.GeometryValue? MaxAngle) -> void
+PowerSharp.Shapes.Geometry.QuadraticBezierToCommand
+PowerSharp.Shapes.Geometry.QuadraticBezierToCommand.Control.get -> PowerSharp.Shapes.Geometry.GeometryPoint
+PowerSharp.Shapes.Geometry.QuadraticBezierToCommand.Control.init -> void
+PowerSharp.Shapes.Geometry.QuadraticBezierToCommand.Deconstruct(out PowerSharp.Shapes.Geometry.GeometryPoint Control, out PowerSharp.Shapes.Geometry.GeometryPoint End) -> void
+PowerSharp.Shapes.Geometry.QuadraticBezierToCommand.End.get -> PowerSharp.Shapes.Geometry.GeometryPoint
+PowerSharp.Shapes.Geometry.QuadraticBezierToCommand.End.init -> void
+PowerSharp.Shapes.Geometry.QuadraticBezierToCommand.Equals(PowerSharp.Shapes.Geometry.QuadraticBezierToCommand? other) -> bool
+PowerSharp.Shapes.Geometry.QuadraticBezierToCommand.QuadraticBezierToCommand(PowerSharp.Shapes.Geometry.GeometryPoint Control, PowerSharp.Shapes.Geometry.GeometryPoint End) -> void
+PowerSharp.Shapes.Geometry.XYHandle
+PowerSharp.Shapes.Geometry.XYHandle.Deconstruct(out PowerSharp.Shapes.Geometry.GeometryPoint Position, out string? GuideX, out PowerSharp.Shapes.Geometry.GeometryValue? MinX, out PowerSharp.Shapes.Geometry.GeometryValue? MaxX, out string? GuideY, out PowerSharp.Shapes.Geometry.GeometryValue? MinY, out PowerSharp.Shapes.Geometry.GeometryValue? MaxY) -> void
+PowerSharp.Shapes.Geometry.XYHandle.Equals(PowerSharp.Shapes.Geometry.XYHandle? other) -> bool
+PowerSharp.Shapes.Geometry.XYHandle.GuideX.get -> string?
+PowerSharp.Shapes.Geometry.XYHandle.GuideX.init -> void
+PowerSharp.Shapes.Geometry.XYHandle.GuideY.get -> string?
+PowerSharp.Shapes.Geometry.XYHandle.GuideY.init -> void
+PowerSharp.Shapes.Geometry.XYHandle.MaxX.get -> PowerSharp.Shapes.Geometry.GeometryValue?
+PowerSharp.Shapes.Geometry.XYHandle.MaxX.init -> void
+PowerSharp.Shapes.Geometry.XYHandle.MaxY.get -> PowerSharp.Shapes.Geometry.GeometryValue?
+PowerSharp.Shapes.Geometry.XYHandle.MaxY.init -> void
+PowerSharp.Shapes.Geometry.XYHandle.MinX.get -> PowerSharp.Shapes.Geometry.GeometryValue?
+PowerSharp.Shapes.Geometry.XYHandle.MinX.init -> void
+PowerSharp.Shapes.Geometry.XYHandle.MinY.get -> PowerSharp.Shapes.Geometry.GeometryValue?
+PowerSharp.Shapes.Geometry.XYHandle.MinY.init -> void
+PowerSharp.Shapes.Geometry.XYHandle.XYHandle(PowerSharp.Shapes.Geometry.GeometryPoint Position, string? GuideX, PowerSharp.Shapes.Geometry.GeometryValue? MinX, PowerSharp.Shapes.Geometry.GeometryValue? MaxX, string? GuideY, PowerSharp.Shapes.Geometry.GeometryValue? MinY, PowerSharp.Shapes.Geometry.GeometryValue? MaxY) -> void
+static PowerSharp.Shapes.Geometry.AdjustHandle.operator !=(PowerSharp.Shapes.Geometry.AdjustHandle? left, PowerSharp.Shapes.Geometry.AdjustHandle? right) -> bool
+static PowerSharp.Shapes.Geometry.AdjustHandle.operator ==(PowerSharp.Shapes.Geometry.AdjustHandle? left, PowerSharp.Shapes.Geometry.AdjustHandle? right) -> bool
+static PowerSharp.Shapes.Geometry.ArcToCommand.operator !=(PowerSharp.Shapes.Geometry.ArcToCommand? left, PowerSharp.Shapes.Geometry.ArcToCommand? right) -> bool
+static PowerSharp.Shapes.Geometry.ArcToCommand.operator ==(PowerSharp.Shapes.Geometry.ArcToCommand? left, PowerSharp.Shapes.Geometry.ArcToCommand? right) -> bool
+static PowerSharp.Shapes.Geometry.CloseCommand.operator !=(PowerSharp.Shapes.Geometry.CloseCommand? left, PowerSharp.Shapes.Geometry.CloseCommand? right) -> bool
+static PowerSharp.Shapes.Geometry.CloseCommand.operator ==(PowerSharp.Shapes.Geometry.CloseCommand? left, PowerSharp.Shapes.Geometry.CloseCommand? right) -> bool
+static PowerSharp.Shapes.Geometry.ConnectionSite.operator !=(PowerSharp.Shapes.Geometry.ConnectionSite left, PowerSharp.Shapes.Geometry.ConnectionSite right) -> bool
+static PowerSharp.Shapes.Geometry.ConnectionSite.operator ==(PowerSharp.Shapes.Geometry.ConnectionSite left, PowerSharp.Shapes.Geometry.ConnectionSite right) -> bool
+static PowerSharp.Shapes.Geometry.CubicBezierToCommand.operator !=(PowerSharp.Shapes.Geometry.CubicBezierToCommand? left, PowerSharp.Shapes.Geometry.CubicBezierToCommand? right) -> bool
+static PowerSharp.Shapes.Geometry.CubicBezierToCommand.operator ==(PowerSharp.Shapes.Geometry.CubicBezierToCommand? left, PowerSharp.Shapes.Geometry.CubicBezierToCommand? right) -> bool
+static PowerSharp.Shapes.Geometry.CustomGeometry.operator !=(PowerSharp.Shapes.Geometry.CustomGeometry? left, PowerSharp.Shapes.Geometry.CustomGeometry? right) -> bool
+static PowerSharp.Shapes.Geometry.CustomGeometry.operator ==(PowerSharp.Shapes.Geometry.CustomGeometry? left, PowerSharp.Shapes.Geometry.CustomGeometry? right) -> bool
+static PowerSharp.Shapes.Geometry.GeometryPath.operator !=(PowerSharp.Shapes.Geometry.GeometryPath? left, PowerSharp.Shapes.Geometry.GeometryPath? right) -> bool
+static PowerSharp.Shapes.Geometry.GeometryPath.operator ==(PowerSharp.Shapes.Geometry.GeometryPath? left, PowerSharp.Shapes.Geometry.GeometryPath? right) -> bool
+static PowerSharp.Shapes.Geometry.GeometryPoint.operator !=(PowerSharp.Shapes.Geometry.GeometryPoint left, PowerSharp.Shapes.Geometry.GeometryPoint right) -> bool
+static PowerSharp.Shapes.Geometry.GeometryPoint.operator ==(PowerSharp.Shapes.Geometry.GeometryPoint left, PowerSharp.Shapes.Geometry.GeometryPoint right) -> bool
+static PowerSharp.Shapes.Geometry.GeometryTextRect.operator !=(PowerSharp.Shapes.Geometry.GeometryTextRect? left, PowerSharp.Shapes.Geometry.GeometryTextRect? right) -> bool
+static PowerSharp.Shapes.Geometry.GeometryTextRect.operator ==(PowerSharp.Shapes.Geometry.GeometryTextRect? left, PowerSharp.Shapes.Geometry.GeometryTextRect? right) -> bool
+static PowerSharp.Shapes.Geometry.LineToCommand.operator !=(PowerSharp.Shapes.Geometry.LineToCommand? left, PowerSharp.Shapes.Geometry.LineToCommand? right) -> bool
+static PowerSharp.Shapes.Geometry.LineToCommand.operator ==(PowerSharp.Shapes.Geometry.LineToCommand? left, PowerSharp.Shapes.Geometry.LineToCommand? right) -> bool
+static PowerSharp.Shapes.Geometry.MoveToCommand.operator !=(PowerSharp.Shapes.Geometry.MoveToCommand? left, PowerSharp.Shapes.Geometry.MoveToCommand? right) -> bool
+static PowerSharp.Shapes.Geometry.MoveToCommand.operator ==(PowerSharp.Shapes.Geometry.MoveToCommand? left, PowerSharp.Shapes.Geometry.MoveToCommand? right) -> bool
+static PowerSharp.Shapes.Geometry.PathCommand.operator !=(PowerSharp.Shapes.Geometry.PathCommand? left, PowerSharp.Shapes.Geometry.PathCommand? right) -> bool
+static PowerSharp.Shapes.Geometry.PathCommand.operator ==(PowerSharp.Shapes.Geometry.PathCommand? left, PowerSharp.Shapes.Geometry.PathCommand? right) -> bool
+static PowerSharp.Shapes.Geometry.PolarHandle.operator !=(PowerSharp.Shapes.Geometry.PolarHandle? left, PowerSharp.Shapes.Geometry.PolarHandle? right) -> bool
+static PowerSharp.Shapes.Geometry.PolarHandle.operator ==(PowerSharp.Shapes.Geometry.PolarHandle? left, PowerSharp.Shapes.Geometry.PolarHandle? right) -> bool
+static PowerSharp.Shapes.Geometry.QuadraticBezierToCommand.operator !=(PowerSharp.Shapes.Geometry.QuadraticBezierToCommand? left, PowerSharp.Shapes.Geometry.QuadraticBezierToCommand? right) -> bool
+static PowerSharp.Shapes.Geometry.QuadraticBezierToCommand.operator ==(PowerSharp.Shapes.Geometry.QuadraticBezierToCommand? left, PowerSharp.Shapes.Geometry.QuadraticBezierToCommand? right) -> bool
+static PowerSharp.Shapes.Geometry.XYHandle.operator !=(PowerSharp.Shapes.Geometry.XYHandle? left, PowerSharp.Shapes.Geometry.XYHandle? right) -> bool
+static PowerSharp.Shapes.Geometry.XYHandle.operator ==(PowerSharp.Shapes.Geometry.XYHandle? left, PowerSharp.Shapes.Geometry.XYHandle? right) -> bool
+virtual PowerSharp.Shapes.Geometry.AdjustHandle.EqualityContract.get -> System.Type!
+virtual PowerSharp.Shapes.Geometry.AdjustHandle.Equals(PowerSharp.Shapes.Geometry.AdjustHandle? other) -> bool
+virtual PowerSharp.Shapes.Geometry.AdjustHandle.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual PowerSharp.Shapes.Geometry.PathCommand.EqualityContract.get -> System.Type!
+virtual PowerSharp.Shapes.Geometry.PathCommand.Equals(PowerSharp.Shapes.Geometry.PathCommand? other) -> bool
+virtual PowerSharp.Shapes.Geometry.PathCommand.PrintMembers(System.Text.StringBuilder! builder) -> bool
