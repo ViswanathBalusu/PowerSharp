@@ -334,7 +334,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.04.02 — Presentation part writer
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T21.04.01, T21.02.03
 - Spec: SR-PPTX-020, SR-PPTX-021, SR-PPTX-005, FR-PPTX-075
