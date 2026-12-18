@@ -408,7 +408,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.04.05 — Legacy kerning, fallback marks and default ignorables
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.04.04
 - Spec: FR-LYT-146, FR-LYT-147
