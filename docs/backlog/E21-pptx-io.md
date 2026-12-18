@@ -458,7 +458,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.06.01 — Strict name and relationship-type translation
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T21.01.04, S06.02
 - Spec: FR-PPTX-025, SR-PPTX-004
