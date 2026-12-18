@@ -736,7 +736,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.12.03 — Trace data decoding
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T15.12.02
 - Spec: FR-MED-182
