@@ -849,3 +849,9 @@ PowerSharp.Text.Fonts.OpenType.Tables.MathKernCorner.TopRight = 0 -> PowerSharp.
 PowerSharp.Text.Fonts.FontFace.GetMetrics(in PowerSharp.Text.Fonts.VariationCoordinates coordinates) -> PowerSharp.Text.Fonts.FontMetrics!
 PowerSharp.Text.Embedding.SubsetRequest.IdentityCidKeyed.get -> bool
 PowerSharp.Text.Embedding.SubsetRequest.IdentityCidKeyed.init -> void
+PowerSharp.Text.Embedding.StaticInstance
+PowerSharp.Text.Embedding.StaticInstance.Coordinates.get -> PowerSharp.Text.Fonts.VariationCoordinates
+PowerSharp.Text.Embedding.StaticInstance.Face.get -> PowerSharp.Text.Fonts.FontFace!
+PowerSharp.Text.Embedding.StaticInstance.FontProgram.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Text.Embedding.StaticInstancer
+static PowerSharp.Text.Embedding.StaticInstancer.Instantiate(PowerSharp.Text.Fonts.FontFace! face, in PowerSharp.Text.Fonts.VariationCoordinates coordinates) -> PowerSharp.Text.Embedding.StaticInstance!

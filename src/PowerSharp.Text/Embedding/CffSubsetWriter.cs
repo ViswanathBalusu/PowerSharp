@@ -1089,7 +1089,7 @@ internal static class CffSubsetWriter
     }
 
     /// <summary>Writes DICT data (TN5176, section 4): numbers in their shortest form, offsets in the fixed five-byte form.</summary>
-    private sealed class DictWriter
+    internal sealed class DictWriter
     {
         private readonly List<byte> _bytes = [];
 

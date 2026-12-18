@@ -677,6 +677,16 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 - Done when: When enabled and allowed, ASCII-only one-to-one runs in base-14 equivalents or `AdditionalCommonFamilies` use non-embedded simple fonts with WinAnsi encoding and `/Widths` 32–126; symbol fonts never qualify; profiles requiring embedding override with `PS2702`.
 - Tests: tests/PowerSharp.Export.Pdf.Tests/Fonts/CommonFontPolicyTests.cs (qualifying and non-qualifying runs, base-14 name mapping, PDF/A override).
 
+#### T27.09.08 — Variable faces through the static instancer
+
+- Status: todo
+- Estimate: S
+- Depends on: T27.09.03, T12.15.06
+- Spec: FR-PDF-182, FR-PDF-183, FR-LYT-364
+- Files: src/PowerSharp.Export.Pdf/Fonts/PdfFontRegistry.cs
+- Done when: A run in a variable face at non-default coordinates embeds `StaticInstancer.Instantiate` of that face, cached per face and coordinates in the registry; the embedder is chosen from the instance's outline format, so a CFF2 face embeds as CIDFontType0C; widths and descriptors come from the instance.
+- Tests: tests/PowerSharp.Export.Pdf.Tests/Fonts/VariableFaceEmbeddingTests.cs embeds a gvar face and a CFF2 face at two instances each, re-parses the programs and compares outlines with `GetOutline` at the same coordinates.
+
 ### S27.10 — Text output
 
 - Status: todo
