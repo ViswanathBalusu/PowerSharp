@@ -222,6 +222,8 @@ internal delegate FormulaValue FunctionImplementation(FunctionCall call);
 /// </summary>
 internal sealed class FunctionContext
 {
+    private readonly TimeProvider _time = TimeProvider.System;
+
     /// <summary>Initializes the context of one formula cell.</summary>
     /// <param name="unsupported">The record of unsupported functions of the workbook, shared by every cell of a recalculation; <see langword="null"/> for a record that reports nothing.</param>
     /// <param name="cachedValue">The cached value of the formula cell; <see cref="CellValue.Empty"/> when the cell has none.</param>
@@ -236,6 +238,27 @@ internal sealed class FunctionContext
 
     /// <summary>Gets the cached value of the formula cell; empty when it has none.</summary>
     internal CellValue CachedValue { get; }
+
+    /// <summary>
+    /// Gets the time source that <c>TODAY</c> and <c>NOW</c> read (spec 16 section 6.12.6, through <see cref="TimeProvider.GetLocalNow"/>); the
+    /// system clock unless the recalculation sets one (<c>RecalculationOptions.Time</c>, T16.22.05). Nothing else in a function reads the clock.
+    /// </summary>
+    /// <exception cref="ArgumentNullException">The value set is <see langword="null"/>.</exception>
+    internal TimeProvider Time
+    {
+        get => _time;
+        init
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            _time = value;
+        }
+    }
+
+    /// <summary>
+    /// Gets the source of the numbers of <c>RAND</c> and <c>RANDBETWEEN</c> for the cell (spec 16 section 6.12.6): the recalculation sets a counter-based
+    /// source keyed by seed, worksheet, row and column (T16.22.05). <see langword="null"/> when none was set, which makes both functions unsupported.
+    /// </summary>
+    internal IFormulaRandomSource? RandomSource { get; init; }
 
     /// <summary>Gets a value that tells whether a function outside the supported set was met while the cell's formula was evaluated.</summary>
     internal bool UnsupportedMet { get; private set; }
@@ -408,6 +431,13 @@ internal sealed class FunctionBindings
     private static void RegisterFamilies(FunctionBindings bindings)
     {
         CoreFunctions.Register(bindings);
+        MathFunctions.Register(bindings);
+        StatisticalFunctions.Register(bindings);
+        DateTimeFunctions.Register(bindings);
+        LookupFunctions.Register(bindings);
+        ConditionalFunctions.Register(bindings);
+        TextFunctions.Register(bindings);
+        InformationFunctions.Register(bindings);
     }
 }
 
