@@ -1,6 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.Agent.Refs;
+using PowerSharp.AgentInterface;
 using PowerSharp.Animation;
 using PowerSharp.Animation.Formulas;
 using PowerSharp.Binding.Expressions;

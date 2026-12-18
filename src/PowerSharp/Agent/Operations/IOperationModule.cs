@@ -2,7 +2,7 @@
 
 using System.Collections.Generic;
 
-namespace PowerSharp.Agent.Operations;
+namespace PowerSharp.AgentInterface.Operations;
 
 /// <summary>
 /// A set of operations that an area contributes to the operations engine (spec 38 section 6.1, FR-AIX-130): the core package has one for

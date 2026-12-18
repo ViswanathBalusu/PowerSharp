@@ -3,7 +3,7 @@
 using System;
 using System.Diagnostics;
 
-namespace PowerSharp.Agent.Refs;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>The argument that a step of the element ref grammar takes after its name and a colon (spec 38 section 4.1).</summary>
 internal enum RefArgumentForm : byte

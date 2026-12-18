@@ -1,4 +1,13 @@
 #nullable enable
+override PowerSharp.Export.Web.MarkdownExportOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.MarkdownExportOptions.GetHashCode() -> int
+override PowerSharp.Export.Web.MarkdownExportOptions.ToString() -> string!
+override PowerSharp.Export.Web.MarkdownExportResult.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.MarkdownExportResult.GetHashCode() -> int
+override PowerSharp.Export.Web.MarkdownExportResult.ToString() -> string!
+override PowerSharp.Export.Web.MarkdownFeatureSet.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.MarkdownFeatureSet.GetHashCode() -> int
+override PowerSharp.Export.Web.MarkdownFeatureSet.ToString() -> string!
 PowerSharp.Export.Web.HardBreakStyle
 PowerSharp.Export.Web.HardBreakStyle.Backslash = 1 -> PowerSharp.Export.Web.HardBreakStyle
 PowerSharp.Export.Web.HardBreakStyle.HtmlBreak = 2 -> PowerSharp.Export.Web.HardBreakStyle
@@ -88,8 +97,8 @@ PowerSharp.Export.Web.MarkdownFlavor
 PowerSharp.Export.Web.MarkdownFlavor.CommonMark = 1 -> PowerSharp.Export.Web.MarkdownFlavor
 PowerSharp.Export.Web.MarkdownFlavor.Default = 0 -> PowerSharp.Export.Web.MarkdownFlavor
 PowerSharp.Export.Web.MarkdownFlavor.Ghost = 14 -> PowerSharp.Export.Web.MarkdownFlavor
-PowerSharp.Export.Web.MarkdownFlavor.GitLab = 3 -> PowerSharp.Export.Web.MarkdownFlavor
 PowerSharp.Export.Web.MarkdownFlavor.Github = 2 -> PowerSharp.Export.Web.MarkdownFlavor
+PowerSharp.Export.Web.MarkdownFlavor.GitLab = 3 -> PowerSharp.Export.Web.MarkdownFlavor
 PowerSharp.Export.Web.MarkdownFlavor.Gruber = 4 -> PowerSharp.Export.Web.MarkdownFlavor
 PowerSharp.Export.Web.MarkdownFlavor.Haroopad = 15 -> PowerSharp.Export.Web.MarkdownFlavor
 PowerSharp.Export.Web.MarkdownFlavor.IaWriter = 16 -> PowerSharp.Export.Web.MarkdownFlavor
@@ -114,7 +123,7 @@ PowerSharp.Export.Web.MarkdownImageContext.AltText.get -> string!
 PowerSharp.Export.Web.MarkdownImageContext.Data.get -> System.ReadOnlyMemory<byte>
 PowerSharp.Export.Web.MarkdownImageContext.IsSvg.get -> bool
 PowerSharp.Export.Web.MarkdownImageContext.MediaType.get -> string!
-PowerSharp.Export.Web.MarkdownImageContext.Source.get -> PowerSharp.Agent.Refs.ElementRef!
+PowerSharp.Export.Web.MarkdownImageContext.Source.get -> PowerSharp.AgentInterface.ElementRef!
 PowerSharp.Export.Web.MarkdownImageContext.SuggestedPath.get -> string!
 PowerSharp.Export.Web.MarkdownImageSaving
 PowerSharp.Export.Web.MarkdownNewLine
@@ -138,15 +147,6 @@ PowerSharp.Export.Web.SuperscriptSyntax
 PowerSharp.Export.Web.SuperscriptSyntax.Caret = 1 -> PowerSharp.Export.Web.SuperscriptSyntax
 PowerSharp.Export.Web.SuperscriptSyntax.Html = 2 -> PowerSharp.Export.Web.SuperscriptSyntax
 PowerSharp.Export.Web.SuperscriptSyntax.None = 0 -> PowerSharp.Export.Web.SuperscriptSyntax
-override PowerSharp.Export.Web.MarkdownExportOptions.Equals(object? obj) -> bool
-override PowerSharp.Export.Web.MarkdownExportOptions.GetHashCode() -> int
-override PowerSharp.Export.Web.MarkdownExportOptions.ToString() -> string!
-override PowerSharp.Export.Web.MarkdownExportResult.Equals(object? obj) -> bool
-override PowerSharp.Export.Web.MarkdownExportResult.GetHashCode() -> int
-override PowerSharp.Export.Web.MarkdownExportResult.ToString() -> string!
-override PowerSharp.Export.Web.MarkdownFeatureSet.Equals(object? obj) -> bool
-override PowerSharp.Export.Web.MarkdownFeatureSet.GetHashCode() -> int
-override PowerSharp.Export.Web.MarkdownFeatureSet.ToString() -> string!
 static PowerSharp.Export.Web.MarkdownExport.SaveAsMarkdown(this PowerSharp.Presentation! presentation, PowerSharp.Rendering.Export.IExportOutput! output, PowerSharp.Export.Web.MarkdownExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Web.MarkdownExportResult!
 static PowerSharp.Export.Web.MarkdownExport.ToMarkdown(this PowerSharp.Presentation! presentation, PowerSharp.Export.Web.MarkdownExportOptions? options = null) -> string!
 static PowerSharp.Export.Web.MarkdownExportOptions.operator !=(PowerSharp.Export.Web.MarkdownExportOptions? left, PowerSharp.Export.Web.MarkdownExportOptions? right) -> bool
@@ -156,11 +156,14 @@ static PowerSharp.Export.Web.MarkdownExportResult.operator ==(PowerSharp.Export.
 static PowerSharp.Export.Web.MarkdownFeatureSet.operator !=(PowerSharp.Export.Web.MarkdownFeatureSet? left, PowerSharp.Export.Web.MarkdownFeatureSet? right) -> bool
 static PowerSharp.Export.Web.MarkdownFeatureSet.operator ==(PowerSharp.Export.Web.MarkdownFeatureSet? left, PowerSharp.Export.Web.MarkdownFeatureSet? right) -> bool
 virtual PowerSharp.Export.Web.MarkdownImageSaving.Invoke(PowerSharp.Export.Web.MarkdownImageContext! image) -> string?
+override PowerSharp.Export.Web.WebResource.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.WebResource.GetHashCode() -> int
+override PowerSharp.Export.Web.WebResource.ToString() -> string!
 PowerSharp.Export.Web.WebResource
 PowerSharp.Export.Web.WebResource.<Clone>$() -> PowerSharp.Export.Web.WebResource!
 PowerSharp.Export.Web.WebResource.Content.get -> PowerSharp.Primitives.Blobs.BlobId?
 PowerSharp.Export.Web.WebResource.Content.init -> void
-PowerSharp.Export.Web.WebResource.Deconstruct(out int Id, out PowerSharp.Export.Web.WebResourceKind Kind, out string! MediaType, out string! SuggestedPath, out string? SemanticName, out PowerSharp.Primitives.Blobs.BlobId? Content, out PowerSharp.Agent.Refs.ElementRef? Source) -> void
+PowerSharp.Export.Web.WebResource.Deconstruct(out int Id, out PowerSharp.Export.Web.WebResourceKind Kind, out string! MediaType, out string! SuggestedPath, out string? SemanticName, out PowerSharp.Primitives.Blobs.BlobId? Content, out PowerSharp.AgentInterface.ElementRef? Source) -> void
 PowerSharp.Export.Web.WebResource.Equals(PowerSharp.Export.Web.WebResource? other) -> bool
 PowerSharp.Export.Web.WebResource.Id.get -> int
 PowerSharp.Export.Web.WebResource.Id.init -> void
@@ -170,11 +173,11 @@ PowerSharp.Export.Web.WebResource.MediaType.get -> string!
 PowerSharp.Export.Web.WebResource.MediaType.init -> void
 PowerSharp.Export.Web.WebResource.SemanticName.get -> string?
 PowerSharp.Export.Web.WebResource.SemanticName.init -> void
-PowerSharp.Export.Web.WebResource.Source.get -> PowerSharp.Agent.Refs.ElementRef?
+PowerSharp.Export.Web.WebResource.Source.get -> PowerSharp.AgentInterface.ElementRef?
 PowerSharp.Export.Web.WebResource.Source.init -> void
 PowerSharp.Export.Web.WebResource.SuggestedPath.get -> string!
 PowerSharp.Export.Web.WebResource.SuggestedPath.init -> void
-PowerSharp.Export.Web.WebResource.WebResource(int Id, PowerSharp.Export.Web.WebResourceKind Kind, string! MediaType, string! SuggestedPath, string? SemanticName, PowerSharp.Primitives.Blobs.BlobId? Content, PowerSharp.Agent.Refs.ElementRef? Source) -> void
+PowerSharp.Export.Web.WebResource.WebResource(int Id, PowerSharp.Export.Web.WebResourceKind Kind, string! MediaType, string! SuggestedPath, string? SemanticName, PowerSharp.Primitives.Blobs.BlobId? Content, PowerSharp.AgentInterface.ElementRef? Source) -> void
 PowerSharp.Export.Web.WebResourceKind
 PowerSharp.Export.Web.WebResourceKind.Audio = 5 -> PowerSharp.Export.Web.WebResourceKind
 PowerSharp.Export.Web.WebResourceKind.CaptionTrack = 6 -> PowerSharp.Export.Web.WebResourceKind
@@ -186,8 +189,5 @@ PowerSharp.Export.Web.WebResourceKind.SlideImage = 1 -> PowerSharp.Export.Web.We
 PowerSharp.Export.Web.WebResourceKind.SlideSvg = 0 -> PowerSharp.Export.Web.WebResourceKind
 PowerSharp.Export.Web.WebResourceKind.Stylesheet = 8 -> PowerSharp.Export.Web.WebResourceKind
 PowerSharp.Export.Web.WebResourceKind.Video = 4 -> PowerSharp.Export.Web.WebResourceKind
-override PowerSharp.Export.Web.WebResource.Equals(object? obj) -> bool
-override PowerSharp.Export.Web.WebResource.GetHashCode() -> int
-override PowerSharp.Export.Web.WebResource.ToString() -> string!
 static PowerSharp.Export.Web.WebResource.operator !=(PowerSharp.Export.Web.WebResource? left, PowerSharp.Export.Web.WebResource? right) -> bool
 static PowerSharp.Export.Web.WebResource.operator ==(PowerSharp.Export.Web.WebResource? left, PowerSharp.Export.Web.WebResource? right) -> bool

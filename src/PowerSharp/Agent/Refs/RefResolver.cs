@@ -6,7 +6,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 
-namespace PowerSharp.Agent.Refs;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>
 /// Resolves element refs against a presentation: the scope to a page or the presentation, then each step through the registered

@@ -2,7 +2,7 @@
 
 using System;
 
-namespace PowerSharp.Agent.Operations;
+namespace PowerSharp.AgentInterface.Operations;
 
 #pragma warning disable CA1711 // The name is the one of the E38 backlog (T38.03.01); the type is a [Flags] enum, so the suffix is accurate.
 

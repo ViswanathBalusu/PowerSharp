@@ -4,7 +4,7 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
-namespace PowerSharp.Agent.Refs;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>
 /// Builds the canonical ref of a model node (spec 38 section 4.2, FR-AIX-100): the inverse of resolution. <see cref="ElementRef.Of(object)"/>

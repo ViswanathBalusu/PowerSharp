@@ -1,6 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.Agent.Transactions;
+using PowerSharp.AgentInterface;
 using PowerSharp.Animation;
 using PowerSharp.Primitives;
 using PowerSharp.RichText;

@@ -3,7 +3,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
-using PowerSharp.Agent.Refs;
+using PowerSharp.AgentInterface;
 
 namespace PowerSharp.Diffing;
 

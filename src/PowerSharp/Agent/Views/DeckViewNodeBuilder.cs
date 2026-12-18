@@ -3,9 +3,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using PowerSharp.Agent.Refs;
 
-namespace PowerSharp.Agent.Views;
+namespace PowerSharp.AgentInterface.Views;
 
 /// <summary>
 /// Collects the fields one <see cref="IDeckViewContributor"/> adds to one <see cref="DeckView"/> node (spec 38 section 5.1, FR-AIX-110).

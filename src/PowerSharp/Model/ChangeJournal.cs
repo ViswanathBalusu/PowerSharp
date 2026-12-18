@@ -9,7 +9,7 @@ namespace PowerSharp;
 /// Receives a reversible description of every mutation of a presentation while a transaction is open on it (spec 38 section
 /// 6.2, FR-AIX-140). The model calls it from its central mutators (<see cref="ModelProperty"/>, single-child slots,
 /// <see cref="ModelCollection{T}"/>, <see cref="PreservedContent"/>) before or while the mutation is applied, so that the
-/// journal can undo it later in reverse order. The agent layer implements it (<c>PowerSharp.Agent.Transactions.DeckTransaction</c>).
+/// journal can undo it later in reverse order. The agent layer implements it (<c>PowerSharp.AgentInterface.DeckTransaction</c>).
 /// </summary>
 /// <remarks>
 /// A journal is attached to one presentation through <see cref="PresentationVersion.Journal"/>. A mutation that reaches

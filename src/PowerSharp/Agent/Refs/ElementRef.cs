@@ -7,7 +7,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 using PowerSharp.Primitives.Diagnostics;
 
-namespace PowerSharp.Agent.Refs;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>
 /// The stable, readable address of an element of a presentation (spec 38 section 4, FR-AIX-001, FR-AIX-104, FR-AIX-210): a scope, zero or

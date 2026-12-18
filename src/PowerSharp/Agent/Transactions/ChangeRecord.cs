@@ -2,7 +2,7 @@
 
 using System.Collections.Generic;
 
-namespace PowerSharp.Agent.Transactions;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>The kind of a <see cref="ChangeRecord"/>.</summary>
 internal enum ChangeRecordKind

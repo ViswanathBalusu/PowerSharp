@@ -7,7 +7,7 @@ using PowerSharp.Equations;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 
-namespace PowerSharp.Agent.Refs;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>
 /// The step resolvers of the core model that <see cref="RefResolver.Default"/> registers (spec 38 section 4.2, FR-AIX-101,

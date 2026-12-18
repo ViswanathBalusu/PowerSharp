@@ -1,7 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Text.Json;
-using PowerSharp.Agent.Refs;
+using PowerSharp.AgentInterface;
 using PowerSharp.Diffing;
 using PowerSharp.Testing;
 

@@ -6,7 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using PowerSharp.Primitives.Diagnostics;
 
-namespace PowerSharp.Agent.Refs;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>
 /// The strict parser of the element ref grammar (spec 38 section 4.1, FR-AIX-001, FR-AIX-210). It reads the text once, left to right,

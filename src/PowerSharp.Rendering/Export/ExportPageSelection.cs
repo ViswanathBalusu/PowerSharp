@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using PowerSharp.Agent.Refs;
+using PowerSharp.AgentInterface;
 
 namespace PowerSharp.Rendering.Export;
 

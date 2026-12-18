@@ -8,7 +8,7 @@ using System.Text;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Shapes;
 
-namespace PowerSharp.Agent.Refs;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>
 /// Turns the input aliases of spec 38 section 4.1 into canonical refs (FR-AIX-004, FR-AIX-102): <c>slide#3</c>, <c>slide:257/shape#2</c>

@@ -2,7 +2,7 @@
 
 using System;
 
-namespace PowerSharp.Agent.Refs;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>
 /// Resolves one kind of element-ref step against the node its parent resolved to (spec 38 section 4.2, FR-AIX-101, FR-AIX-210).

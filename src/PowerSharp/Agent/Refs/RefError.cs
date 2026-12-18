@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace PowerSharp.Agent.Refs;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>Why a well-formed element ref does not resolve against a presentation (spec 38 section 4.2, FR-AIX-102).</summary>
 /// <remarks>The values are stable: new reasons are only ever appended.</remarks>

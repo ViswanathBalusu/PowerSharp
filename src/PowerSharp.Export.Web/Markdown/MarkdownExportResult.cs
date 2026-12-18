@@ -2,7 +2,7 @@
 
 using System;
 using System.Collections.Generic;
-using PowerSharp.Agent.Refs;
+using PowerSharp.AgentInterface;
 using PowerSharp.Rendering.Export;
 
 namespace PowerSharp.Export.Web;

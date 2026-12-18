@@ -2,7 +2,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using PowerSharp.Agent.Refs;
+using PowerSharp.AgentInterface;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Agent.Refs;

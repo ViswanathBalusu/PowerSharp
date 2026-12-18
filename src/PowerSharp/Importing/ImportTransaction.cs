@@ -3,7 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using PowerSharp.Agent.Transactions;
+using PowerSharp.AgentInterface;
 using PowerSharp.Primitives.Blobs;
 
 namespace PowerSharp.Formats;

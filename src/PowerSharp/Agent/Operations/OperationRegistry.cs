@@ -9,7 +9,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using PowerSharp.Primitives.Diagnostics;
 
-namespace PowerSharp.Agent.Operations;
+namespace PowerSharp.AgentInterface.Operations;
 
 /// <summary>
 /// The immutable set of operations an engine knows (spec 38 section 6.1, FR-AIX-130 to FR-AIX-132): the descriptors of the registered

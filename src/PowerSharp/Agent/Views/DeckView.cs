@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 
-namespace PowerSharp.Agent.Views;
+namespace PowerSharp.AgentInterface.Views;
 
 /// <summary>
 /// A deterministic description of a presentation for language models at one detail level (spec 38 section 5.1, FR-AIX-010): the deck

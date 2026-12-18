@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Primitives.Diagnostics;
 
-namespace PowerSharp.Agent.Refs;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>
 /// Writes an <see cref="ElementRef"/> as its canonical JSON string and reads it back with the strict parser (spec 38 section 4, FR-AIX-104,

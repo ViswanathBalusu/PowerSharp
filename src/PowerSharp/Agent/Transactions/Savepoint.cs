@@ -1,6 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-namespace PowerSharp.Agent.Transactions;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>
 /// A point inside an open <see cref="DeckTransaction"/> that the transaction can roll back to without ending (spec 38 section 6.2,

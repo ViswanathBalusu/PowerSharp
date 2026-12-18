@@ -1,6 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.Agent.Refs;
+using PowerSharp.AgentInterface;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt;
 using PowerSharp.Formats.Ppt.Writer;

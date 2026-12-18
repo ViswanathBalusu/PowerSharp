@@ -7,7 +7,7 @@ using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using PowerSharp.Primitives.Diagnostics;
 
-namespace PowerSharp.Agent.Operations;
+namespace PowerSharp.AgentInterface.Operations;
 
 /// <summary>
 /// Builds the JSON contract resolver of an <see cref="OperationRegistry"/> (spec 38 FR-AIX-131): the source-generated contracts of the

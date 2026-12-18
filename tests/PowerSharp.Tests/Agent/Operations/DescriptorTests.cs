@@ -3,8 +3,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
-using PowerSharp.Agent.Operations;
-using PowerSharp.Agent.Refs;
+using PowerSharp.AgentInterface;
+using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Agent.Operations;

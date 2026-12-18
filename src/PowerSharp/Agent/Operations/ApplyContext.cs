@@ -3,9 +3,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using PowerSharp.Agent.Refs;
 
-namespace PowerSharp.Agent.Operations;
+namespace PowerSharp.AgentInterface.Operations;
 
 /// <summary>
 /// What an operation applier works with: the presentation to change, the position of the operation in the batch, and the lists in which

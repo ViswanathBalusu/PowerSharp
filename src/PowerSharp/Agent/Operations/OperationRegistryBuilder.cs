@@ -9,7 +9,7 @@ using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using PowerSharp.Primitives.Diagnostics;
 
-namespace PowerSharp.Agent.Operations;
+namespace PowerSharp.AgentInterface.Operations;
 
 /// <summary>
 /// Combines <see cref="IOperationModule"/>s into an immutable <see cref="OperationRegistry"/> (spec 38 section 6.1, FR-AIX-130,

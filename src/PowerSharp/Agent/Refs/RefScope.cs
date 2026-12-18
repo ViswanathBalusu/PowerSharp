@@ -2,7 +2,7 @@
 
 using System;
 
-namespace PowerSharp.Agent.Refs;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>
 /// The scope that starts an element ref (spec 38 section 4.1): the deck, a slide, layout, master, notes slide or section by id, the notes

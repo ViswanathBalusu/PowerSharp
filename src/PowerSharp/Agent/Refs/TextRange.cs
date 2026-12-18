@@ -8,7 +8,7 @@ using System.Globalization;
 using PowerSharp.Equations;
 using PowerSharp.RichText;
 
-namespace PowerSharp.Agent.Refs;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>
 /// A text range of an element ref that has been checked against the text it addresses, mapped onto the paragraphs and inline items it

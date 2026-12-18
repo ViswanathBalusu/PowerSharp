@@ -2,7 +2,7 @@
 
 using System;
 
-namespace PowerSharp.Agent.Refs;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>
 /// One step of an element ref after its scope (spec 38 section 4.1, production <c>step</c>): a step kind and its argument, for example

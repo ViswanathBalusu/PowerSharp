@@ -2,7 +2,7 @@
 
 using System.Globalization;
 using System.Text;
-using PowerSharp.Agent.Refs;
+using PowerSharp.AgentInterface;
 using PowerSharp.Formats;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;

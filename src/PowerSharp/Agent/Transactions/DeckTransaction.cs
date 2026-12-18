@@ -3,7 +3,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace PowerSharp.Agent.Transactions;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>The state of a <see cref="DeckTransaction"/>.</summary>
 internal enum DeckTransactionState

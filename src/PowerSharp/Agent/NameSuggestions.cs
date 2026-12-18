@@ -2,7 +2,7 @@
 
 using System;
 
-namespace PowerSharp.Agent;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>
 /// Keeps the three names closest to a requested name, for the "did you mean" lists of the agent interface: the closest shape names of an

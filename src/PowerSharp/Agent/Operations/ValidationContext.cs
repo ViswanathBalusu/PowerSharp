@@ -2,7 +2,7 @@
 
 using System;
 
-namespace PowerSharp.Agent.Operations;
+namespace PowerSharp.AgentInterface.Operations;
 
 /// <summary>
 /// What an operation validator sees: the presentation in the state the preceding operations of the batch left it in, and the position of

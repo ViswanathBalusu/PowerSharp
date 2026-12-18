@@ -3,9 +3,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using PowerSharp.Agent.Refs;
 
-namespace PowerSharp.Agent.Views;
+namespace PowerSharp.AgentInterface.Views;
 
 /// <summary>
 /// An immutable, explicitly registered set of <see cref="IDeckViewContributor"/> implementations: the extension point through which core

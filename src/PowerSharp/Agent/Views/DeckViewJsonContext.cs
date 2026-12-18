@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using System.Text.Unicode;
 
-namespace PowerSharp.Agent.Views;
+namespace PowerSharp.AgentInterface.Views;
 
 /// <summary>
 /// The source-generated JSON contract of <see cref="DeckView"/> (spec 38 section 5.1, FR-AIX-011, NFR-AIX-003): it writes views without

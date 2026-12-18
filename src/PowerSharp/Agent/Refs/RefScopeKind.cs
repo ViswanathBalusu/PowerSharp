@@ -1,6 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-namespace PowerSharp.Agent.Refs;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>The kind of the scope that starts an element ref (spec 38 section 4.1, production <c>scope</c>).</summary>
 /// <remarks>The values are stable: new kinds are only ever appended.</remarks>

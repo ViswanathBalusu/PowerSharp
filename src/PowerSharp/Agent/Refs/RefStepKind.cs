@@ -1,6 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-namespace PowerSharp.Agent.Refs;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>The kind of a step of an element ref (spec 38 section 4.1, production <c>step</c>).</summary>
 /// <remarks>

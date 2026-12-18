@@ -2,7 +2,7 @@
 
 using System.Globalization;
 using System.Reflection;
-using PowerSharp.Agent.Refs;
+using PowerSharp.AgentInterface;
 using PowerSharp.Rendering.Export;
 using PowerSharp.Testing;
 

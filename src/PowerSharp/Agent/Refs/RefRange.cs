@@ -2,7 +2,7 @@
 
 using System;
 
-namespace PowerSharp.Agent.Refs;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>
 /// The text range at the end of an element ref, <c>@start..end</c> (spec 38 section 4.1, production <c>range</c>): UTF-16 offsets within

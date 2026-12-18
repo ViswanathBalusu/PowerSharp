@@ -4,7 +4,7 @@ using System;
 using System.Text.Json.Serialization;
 using PowerSharp.Primitives.Diagnostics;
 
-namespace PowerSharp.Agent.Operations;
+namespace PowerSharp.AgentInterface.Operations;
 
 /// <summary>
 /// The base of every operation an agent can apply to a presentation (spec 38 section 6.1, FR-AIX-030): a JSON object with an

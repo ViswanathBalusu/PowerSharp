@@ -2,7 +2,7 @@
 
 using System;
 using System.Text.Json.Serialization;
-using PowerSharp.Agent.Refs;
+using PowerSharp.AgentInterface;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Formats.Conversion;

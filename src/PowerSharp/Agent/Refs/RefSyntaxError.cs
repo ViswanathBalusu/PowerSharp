@@ -2,7 +2,7 @@
 
 using System.Globalization;
 
-namespace PowerSharp.Agent.Refs;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>
 /// Why a text is not an element ref: the zero-based UTF-16 position where parsing stopped and a message that says what the grammar

@@ -3,7 +3,7 @@
 using System;
 using System.Text.Json;
 
-namespace PowerSharp.Agent.Views;
+namespace PowerSharp.AgentInterface.Views;
 
 /// <summary>What a <see cref="DeckViewField"/> holds (spec 38 sections 5.1 and 5.4).</summary>
 public enum DeckViewFieldKind

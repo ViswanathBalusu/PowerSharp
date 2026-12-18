@@ -7,7 +7,7 @@ using System.Text.Json.Serialization.Metadata;
 using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 
-namespace PowerSharp.Agent.Operations;
+namespace PowerSharp.AgentInterface.Operations;
 
 /// <summary>
 /// Checks an operation against the presentation before anything changes: targets exist and have the right kind, values are in range

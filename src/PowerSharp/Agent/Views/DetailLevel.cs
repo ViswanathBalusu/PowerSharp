@@ -1,6 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-namespace PowerSharp.Agent.Views;
+namespace PowerSharp.AgentInterface.Views;
 
 /// <summary>
 /// The detail levels of a <see cref="DeckView"/> (spec 38 section 5.1, FR-AIX-010). Each level adds fields to the levels before it, so a

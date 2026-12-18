@@ -3,7 +3,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace PowerSharp.Agent.Views;
+namespace PowerSharp.AgentInterface.Views;
 
 /// <summary>
 /// Adds fields to the <see cref="DeckView"/> nodes of one kind of model node (spec 38 section 5.1, AP9 of spec 01, FR-AIX-110). Core and

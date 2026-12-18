@@ -2,7 +2,7 @@
 
 using System.Security.Cryptography;
 using System.Text;
-using PowerSharp.Agent.Refs;
+using PowerSharp.AgentInterface;
 using PowerSharp.Rendering.Export;
 using PowerSharp.Testing;
 

@@ -3058,142 +3058,6 @@ static PowerSharp.HyperlinkUse.operator !=(PowerSharp.HyperlinkUse left, PowerSh
 static PowerSharp.HyperlinkUse.operator ==(PowerSharp.HyperlinkUse left, PowerSharp.HyperlinkUse right) -> bool
 ~override PowerSharp.HyperlinkUse.Equals(object obj) -> bool
 ~override PowerSharp.HyperlinkUse.ToString() -> string
-PowerSharp.Agent.Refs.ElementRef
-PowerSharp.Agent.Refs.ElementRef.Append(PowerSharp.Agent.Refs.RefStep step) -> PowerSharp.Agent.Refs.ElementRef!
-PowerSharp.Agent.Refs.ElementRef.ElementRef(PowerSharp.Agent.Refs.RefScope scope, params System.ReadOnlySpan<PowerSharp.Agent.Refs.RefStep> steps) -> void
-PowerSharp.Agent.Refs.ElementRef.Equals(PowerSharp.Agent.Refs.ElementRef? other) -> bool
-PowerSharp.Agent.Refs.ElementRef.Parent.get -> PowerSharp.Agent.Refs.ElementRef?
-PowerSharp.Agent.Refs.ElementRef.Range.get -> PowerSharp.Agent.Refs.RefRange?
-PowerSharp.Agent.Refs.ElementRef.Scope.get -> PowerSharp.Agent.Refs.RefScope
-PowerSharp.Agent.Refs.ElementRef.Steps.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Refs.RefStep>!
-PowerSharp.Agent.Refs.ElementRef.WithRange(PowerSharp.Agent.Refs.RefRange? range) -> PowerSharp.Agent.Refs.ElementRef!
-PowerSharp.Agent.Refs.ElementRefJsonConverter
-PowerSharp.Agent.Refs.ElementRefJsonConverter.ElementRefJsonConverter() -> void
-PowerSharp.Agent.Refs.RefRange
-PowerSharp.Agent.Refs.RefRange.End.get -> int
-PowerSharp.Agent.Refs.RefRange.Equals(PowerSharp.Agent.Refs.RefRange other) -> bool
-PowerSharp.Agent.Refs.RefRange.Length.get -> int
-PowerSharp.Agent.Refs.RefRange.RefRange() -> void
-PowerSharp.Agent.Refs.RefRange.RefRange(int start, int end) -> void
-PowerSharp.Agent.Refs.RefRange.Start.get -> int
-PowerSharp.Agent.Refs.RefScope
-PowerSharp.Agent.Refs.RefScope.Equals(PowerSharp.Agent.Refs.RefScope other) -> bool
-PowerSharp.Agent.Refs.RefScope.Id.get -> uint
-PowerSharp.Agent.Refs.RefScope.Kind.get -> PowerSharp.Agent.Refs.RefScopeKind
-PowerSharp.Agent.Refs.RefScope.Name.get -> string?
-PowerSharp.Agent.Refs.RefScope.RefScope() -> void
-PowerSharp.Agent.Refs.RefScopeKind
-PowerSharp.Agent.Refs.RefScopeKind.Deck = 0 -> PowerSharp.Agent.Refs.RefScopeKind
-PowerSharp.Agent.Refs.RefScopeKind.HandoutMaster = 6 -> PowerSharp.Agent.Refs.RefScopeKind
-PowerSharp.Agent.Refs.RefScopeKind.Image = 8 -> PowerSharp.Agent.Refs.RefScopeKind
-PowerSharp.Agent.Refs.RefScopeKind.Layout = 2 -> PowerSharp.Agent.Refs.RefScopeKind
-PowerSharp.Agent.Refs.RefScopeKind.Master = 3 -> PowerSharp.Agent.Refs.RefScopeKind
-PowerSharp.Agent.Refs.RefScopeKind.Notes = 4 -> PowerSharp.Agent.Refs.RefScopeKind
-PowerSharp.Agent.Refs.RefScopeKind.NotesMaster = 5 -> PowerSharp.Agent.Refs.RefScopeKind
-PowerSharp.Agent.Refs.RefScopeKind.Section = 7 -> PowerSharp.Agent.Refs.RefScopeKind
-PowerSharp.Agent.Refs.RefScopeKind.Slide = 1 -> PowerSharp.Agent.Refs.RefScopeKind
-PowerSharp.Agent.Refs.RefScopeKind.Theme = 9 -> PowerSharp.Agent.Refs.RefScopeKind
-PowerSharp.Agent.Refs.RefStep
-PowerSharp.Agent.Refs.RefStep.Column.get -> int
-PowerSharp.Agent.Refs.RefStep.Equals(PowerSharp.Agent.Refs.RefStep other) -> bool
-PowerSharp.Agent.Refs.RefStep.Id.get -> uint
-PowerSharp.Agent.Refs.RefStep.Index.get -> int
-PowerSharp.Agent.Refs.RefStep.Key.get -> string?
-PowerSharp.Agent.Refs.RefStep.Kind.get -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStep.Name.get -> string!
-PowerSharp.Agent.Refs.RefStep.RefStep() -> void
-PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Axis = 9 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.BackWall = 19 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Bookmark = 33 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Caption = 32 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Cell = 5 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Chart = 6 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Comment = 36 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Control = 31 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.DataLabels = 13 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.DataTable = 17 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.DownBars = 22 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Effect = 30 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.ErrorBars = 15 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Floor = 18 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.InteractiveSequence = 29 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Legend = 11 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.LegendEntry = 12 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.MainSequence = 28 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Math = 4 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Node = 25 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Paragraph = 2 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.PlotArea = 16 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Point = 8 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Run = 3 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Series = 7 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Shape = 0 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Sheet = 24 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.SideWall = 20 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Text = 1 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Timing = 27 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Title = 10 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Trace = 34 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Transition = 26 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Trendline = 14 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.UpBars = 21 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.Workbook = 23 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefStepKind.ZoomItem = 35 -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.RefSyntaxError
-PowerSharp.Agent.Refs.RefSyntaxError.Message.get -> string!
-PowerSharp.Agent.Refs.RefSyntaxError.Position.get -> int
-override PowerSharp.Agent.Refs.ElementRef.Equals(object? obj) -> bool
-override PowerSharp.Agent.Refs.ElementRef.GetHashCode() -> int
-override PowerSharp.Agent.Refs.ElementRef.ToString() -> string!
-override PowerSharp.Agent.Refs.ElementRefJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> PowerSharp.Agent.Refs.ElementRef?
-override PowerSharp.Agent.Refs.ElementRefJsonConverter.ReadAsPropertyName(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> PowerSharp.Agent.Refs.ElementRef!
-override PowerSharp.Agent.Refs.ElementRefJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, PowerSharp.Agent.Refs.ElementRef! value, System.Text.Json.JsonSerializerOptions! options) -> void
-override PowerSharp.Agent.Refs.ElementRefJsonConverter.WriteAsPropertyName(System.Text.Json.Utf8JsonWriter! writer, PowerSharp.Agent.Refs.ElementRef! value, System.Text.Json.JsonSerializerOptions! options) -> void
-override PowerSharp.Agent.Refs.RefRange.Equals(object? obj) -> bool
-override PowerSharp.Agent.Refs.RefRange.GetHashCode() -> int
-override PowerSharp.Agent.Refs.RefRange.ToString() -> string!
-override PowerSharp.Agent.Refs.RefScope.Equals(object? obj) -> bool
-override PowerSharp.Agent.Refs.RefScope.GetHashCode() -> int
-override PowerSharp.Agent.Refs.RefScope.ToString() -> string!
-override PowerSharp.Agent.Refs.RefStep.Equals(object? obj) -> bool
-override PowerSharp.Agent.Refs.RefStep.GetHashCode() -> int
-override PowerSharp.Agent.Refs.RefStep.ToString() -> string!
-override PowerSharp.Agent.Refs.RefSyntaxError.ToString() -> string!
-static PowerSharp.Agent.Refs.ElementRef.Deck.get -> PowerSharp.Agent.Refs.ElementRef!
-static PowerSharp.Agent.Refs.ElementRef.Parse(System.ReadOnlySpan<char> text) -> PowerSharp.Agent.Refs.ElementRef!
-static PowerSharp.Agent.Refs.ElementRef.Parse(string! text) -> PowerSharp.Agent.Refs.ElementRef!
-static PowerSharp.Agent.Refs.ElementRef.TryParse(System.ReadOnlySpan<char> text, out PowerSharp.Agent.Refs.ElementRef? result) -> bool
-static PowerSharp.Agent.Refs.ElementRef.TryParse(System.ReadOnlySpan<char> text, out PowerSharp.Agent.Refs.ElementRef? result, out PowerSharp.Agent.Refs.RefSyntaxError? error) -> bool
-static PowerSharp.Agent.Refs.ElementRef.TryParse(string? text, out PowerSharp.Agent.Refs.ElementRef? result) -> bool
-static PowerSharp.Agent.Refs.ElementRef.TryParse(string? text, out PowerSharp.Agent.Refs.ElementRef? result, out PowerSharp.Agent.Refs.RefSyntaxError? error) -> bool
-static PowerSharp.Agent.Refs.ElementRef.operator !=(PowerSharp.Agent.Refs.ElementRef? left, PowerSharp.Agent.Refs.ElementRef? right) -> bool
-static PowerSharp.Agent.Refs.ElementRef.operator ==(PowerSharp.Agent.Refs.ElementRef? left, PowerSharp.Agent.Refs.ElementRef? right) -> bool
-static PowerSharp.Agent.Refs.RefRange.operator !=(PowerSharp.Agent.Refs.RefRange left, PowerSharp.Agent.Refs.RefRange right) -> bool
-static PowerSharp.Agent.Refs.RefRange.operator ==(PowerSharp.Agent.Refs.RefRange left, PowerSharp.Agent.Refs.RefRange right) -> bool
-static PowerSharp.Agent.Refs.RefScope.Deck.get -> PowerSharp.Agent.Refs.RefScope
-static PowerSharp.Agent.Refs.RefScope.HandoutMaster.get -> PowerSharp.Agent.Refs.RefScope
-static PowerSharp.Agent.Refs.RefScope.Image(string! hash) -> PowerSharp.Agent.Refs.RefScope
-static PowerSharp.Agent.Refs.RefScope.Layout(uint id) -> PowerSharp.Agent.Refs.RefScope
-static PowerSharp.Agent.Refs.RefScope.Master(uint id) -> PowerSharp.Agent.Refs.RefScope
-static PowerSharp.Agent.Refs.RefScope.Notes(uint id) -> PowerSharp.Agent.Refs.RefScope
-static PowerSharp.Agent.Refs.RefScope.NotesMaster.get -> PowerSharp.Agent.Refs.RefScope
-static PowerSharp.Agent.Refs.RefScope.Section(uint id) -> PowerSharp.Agent.Refs.RefScope
-static PowerSharp.Agent.Refs.RefScope.Slide(uint id) -> PowerSharp.Agent.Refs.RefScope
-static PowerSharp.Agent.Refs.RefScope.Theme(string! name) -> PowerSharp.Agent.Refs.RefScope
-static PowerSharp.Agent.Refs.RefScope.operator !=(PowerSharp.Agent.Refs.RefScope left, PowerSharp.Agent.Refs.RefScope right) -> bool
-static PowerSharp.Agent.Refs.RefScope.operator ==(PowerSharp.Agent.Refs.RefScope left, PowerSharp.Agent.Refs.RefScope right) -> bool
-static PowerSharp.Agent.Refs.RefStep.Cell(int row, int column) -> PowerSharp.Agent.Refs.RefStep
-static PowerSharp.Agent.Refs.RefStep.Create(PowerSharp.Agent.Refs.RefStepKind kind) -> PowerSharp.Agent.Refs.RefStep
-static PowerSharp.Agent.Refs.RefStep.Paragraph(int index) -> PowerSharp.Agent.Refs.RefStep
-static PowerSharp.Agent.Refs.RefStep.Run(int index) -> PowerSharp.Agent.Refs.RefStep
-static PowerSharp.Agent.Refs.RefStep.Shape(uint id) -> PowerSharp.Agent.Refs.RefStep
-static PowerSharp.Agent.Refs.RefStep.Text.get -> PowerSharp.Agent.Refs.RefStep
-static PowerSharp.Agent.Refs.RefStep.WithId(PowerSharp.Agent.Refs.RefStepKind kind, uint id) -> PowerSharp.Agent.Refs.RefStep
-static PowerSharp.Agent.Refs.RefStep.WithIndex(PowerSharp.Agent.Refs.RefStepKind kind, int index) -> PowerSharp.Agent.Refs.RefStep
-static PowerSharp.Agent.Refs.RefStep.WithKey(PowerSharp.Agent.Refs.RefStepKind kind, string! key) -> PowerSharp.Agent.Refs.RefStep
-static PowerSharp.Agent.Refs.RefStep.operator !=(PowerSharp.Agent.Refs.RefStep left, PowerSharp.Agent.Refs.RefStep right) -> bool
-static PowerSharp.Agent.Refs.RefStep.operator ==(PowerSharp.Agent.Refs.RefStep left, PowerSharp.Agent.Refs.RefStep right) -> bool
 PowerSharp.Shapes.Geometry.GeometryValue
 PowerSharp.Shapes.Geometry.GeometryValue.Equals(PowerSharp.Shapes.Geometry.GeometryValue other) -> bool
 PowerSharp.Shapes.Geometry.GeometryValue.GeometryValue() -> void
@@ -3863,55 +3727,6 @@ static PowerSharp.PropertyValue.operator ==(PowerSharp.PropertyValue left, Power
 ~override PowerSharp.HeadingPair.Equals(object obj) -> bool
 ~override PowerSharp.HeadingPair.ToString() -> string
 ~override PowerSharp.PropertyValue.Equals(object obj) -> bool
-PowerSharp.Agent.Refs.ElementRef.Resolve(PowerSharp.Presentation! presentation) -> PowerSharp.Agent.Refs.RefResolution
-PowerSharp.Agent.Refs.IRefStepResolver
-PowerSharp.Agent.Refs.IRefStepResolver.Kind.get -> PowerSharp.Agent.Refs.RefStepKind
-PowerSharp.Agent.Refs.IRefStepResolver.Resolve(object! parent, PowerSharp.Agent.Refs.RefStep refStep) -> PowerSharp.Agent.Refs.RefStepResult
-PowerSharp.Agent.Refs.RefError
-PowerSharp.Agent.Refs.RefError.ClosestNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
-PowerSharp.Agent.Refs.RefError.Message.get -> string!
-PowerSharp.Agent.Refs.RefError.NearestAncestor.get -> PowerSharp.Agent.Refs.ElementRef!
-PowerSharp.Agent.Refs.RefError.Reason.get -> PowerSharp.Agent.Refs.RefErrorReason
-PowerSharp.Agent.Refs.RefError.Ref.get -> PowerSharp.Agent.Refs.ElementRef!
-PowerSharp.Agent.Refs.RefError.StepIndex.get -> int
-PowerSharp.Agent.Refs.RefErrorReason
-PowerSharp.Agent.Refs.RefErrorReason.IndexOutOfRange = 1 -> PowerSharp.Agent.Refs.RefErrorReason
-PowerSharp.Agent.Refs.RefErrorReason.NotFound = 0 -> PowerSharp.Agent.Refs.RefErrorReason
-PowerSharp.Agent.Refs.RefErrorReason.NotSupported = 3 -> PowerSharp.Agent.Refs.RefErrorReason
-PowerSharp.Agent.Refs.RefErrorReason.StepNotApplicable = 2 -> PowerSharp.Agent.Refs.RefErrorReason
-PowerSharp.Agent.Refs.RefResolution
-PowerSharp.Agent.Refs.RefResolution.Equals(PowerSharp.Agent.Refs.RefResolution other) -> bool
-PowerSharp.Agent.Refs.RefResolution.Error.get -> PowerSharp.Agent.Refs.RefError?
-PowerSharp.Agent.Refs.RefResolution.Node.get -> object?
-PowerSharp.Agent.Refs.RefResolution.RefResolution() -> void
-PowerSharp.Agent.Refs.RefResolution.Succeeded.get -> bool
-PowerSharp.Agent.Refs.RefResolver
-PowerSharp.Agent.Refs.RefResolver.RefResolver(System.Collections.Generic.IEnumerable<PowerSharp.Agent.Refs.IRefStepResolver!>! stepResolvers) -> void
-PowerSharp.Agent.Refs.RefResolver.Resolve(PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference) -> PowerSharp.Agent.Refs.RefResolution
-PowerSharp.Agent.Refs.RefResolver.StepResolvers.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Refs.IRefStepResolver!>!
-PowerSharp.Agent.Refs.RefResolver.TryResolve(PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out object? node, out PowerSharp.Agent.Refs.RefError? error) -> bool
-PowerSharp.Agent.Refs.RefStepResult
-PowerSharp.Agent.Refs.RefStepResult.Equals(PowerSharp.Agent.Refs.RefStepResult other) -> bool
-PowerSharp.Agent.Refs.RefStepResult.IsApplicable.get -> bool
-PowerSharp.Agent.Refs.RefStepResult.IsFound.get -> bool
-PowerSharp.Agent.Refs.RefStepResult.Message.get -> string?
-PowerSharp.Agent.Refs.RefStepResult.Node.get -> object?
-PowerSharp.Agent.Refs.RefStepResult.Reason.get -> PowerSharp.Agent.Refs.RefErrorReason
-PowerSharp.Agent.Refs.RefStepResult.RefStepResult() -> void
-override PowerSharp.Agent.Refs.RefError.ToString() -> string!
-override PowerSharp.Agent.Refs.RefResolution.Equals(object? obj) -> bool
-override PowerSharp.Agent.Refs.RefResolution.GetHashCode() -> int
-override PowerSharp.Agent.Refs.RefResolution.ToString() -> string!
-override PowerSharp.Agent.Refs.RefStepResult.Equals(object? obj) -> bool
-override PowerSharp.Agent.Refs.RefStepResult.GetHashCode() -> int
-static PowerSharp.Agent.Refs.RefResolution.operator !=(PowerSharp.Agent.Refs.RefResolution left, PowerSharp.Agent.Refs.RefResolution right) -> bool
-static PowerSharp.Agent.Refs.RefResolution.operator ==(PowerSharp.Agent.Refs.RefResolution left, PowerSharp.Agent.Refs.RefResolution right) -> bool
-static PowerSharp.Agent.Refs.RefResolver.Default.get -> PowerSharp.Agent.Refs.RefResolver!
-static PowerSharp.Agent.Refs.RefStepResult.Failed(PowerSharp.Agent.Refs.RefErrorReason reason, string! message) -> PowerSharp.Agent.Refs.RefStepResult
-static PowerSharp.Agent.Refs.RefStepResult.Found(object! node) -> PowerSharp.Agent.Refs.RefStepResult
-static PowerSharp.Agent.Refs.RefStepResult.NotApplicable.get -> PowerSharp.Agent.Refs.RefStepResult
-static PowerSharp.Agent.Refs.RefStepResult.operator !=(PowerSharp.Agent.Refs.RefStepResult left, PowerSharp.Agent.Refs.RefStepResult right) -> bool
-static PowerSharp.Agent.Refs.RefStepResult.operator ==(PowerSharp.Agent.Refs.RefStepResult left, PowerSharp.Agent.Refs.RefStepResult right) -> bool
 PowerSharp.Formats.FontSubstitution
 PowerSharp.Formats.FontSubstitution.<Clone>$() -> PowerSharp.Formats.FontSubstitution!
 PowerSharp.Formats.FontSubstitution.Deconstruct(out string! RequestedFont, out string! UsedFamily, out string? Reason) -> void
@@ -3959,15 +3774,12 @@ PowerSharp.Formats.ImportSourceKind.Pdf = 0 -> PowerSharp.Formats.ImportSourceKi
 PowerSharp.Formats.ImportSourceKind.Workbook = 2 -> PowerSharp.Formats.ImportSourceKind
 PowerSharp.Formats.ImportedUnitReport
 PowerSharp.Formats.ImportedUnitReport.<Clone>$() -> PowerSharp.Formats.ImportedUnitReport!
-PowerSharp.Formats.ImportedUnitReport.Created.get -> PowerSharp.Agent.Refs.ElementRef?
 PowerSharp.Formats.ImportedUnitReport.Created.init -> void
-PowerSharp.Formats.ImportedUnitReport.Deconstruct(out string! Unit, out PowerSharp.Agent.Refs.ElementRef? Created, out string? ModeUsed, out string? FallbackReason, out int Shapes, out int TextBoxes, out int Pictures, out int Tables, out int UnmappedGlyphs, out double? FidelityScore) -> void
 PowerSharp.Formats.ImportedUnitReport.Equals(PowerSharp.Formats.ImportedUnitReport? other) -> bool
 PowerSharp.Formats.ImportedUnitReport.FallbackReason.get -> string?
 PowerSharp.Formats.ImportedUnitReport.FallbackReason.init -> void
 PowerSharp.Formats.ImportedUnitReport.FidelityScore.get -> double?
 PowerSharp.Formats.ImportedUnitReport.FidelityScore.init -> void
-PowerSharp.Formats.ImportedUnitReport.ImportedUnitReport(string! Unit, PowerSharp.Agent.Refs.ElementRef? Created, string? ModeUsed, string? FallbackReason, int Shapes, int TextBoxes, int Pictures, int Tables, int UnmappedGlyphs, double? FidelityScore) -> void
 PowerSharp.Formats.ImportedUnitReport.ModeUsed.get -> string?
 PowerSharp.Formats.ImportedUnitReport.ModeUsed.init -> void
 PowerSharp.Formats.ImportedUnitReport.Pictures.get -> int
@@ -4840,72 +4652,6 @@ override PowerSharp.Equations.MathSubSuperscript.Clone() -> PowerSharp.Equations
 override PowerSharp.Equations.MathSubscript.Clone() -> PowerSharp.Equations.MathSubscript!
 override PowerSharp.Equations.MathSuperscript.Clone() -> PowerSharp.Equations.MathSuperscript!
 override PowerSharp.Equations.MathUpperLimit.Clone() -> PowerSharp.Equations.MathUpperLimit!
-PowerSharp.Agent.Refs.IRefStepResolver.TryGetStep(object! parent, object! node, out PowerSharp.Agent.Refs.RefStep refStep) -> bool
-PowerSharp.Agent.Refs.RefAliasResult
-PowerSharp.Agent.Refs.RefAliasResult.Equals(PowerSharp.Agent.Refs.RefAliasResult other) -> bool
-PowerSharp.Agent.Refs.RefAliasResult.Error.get -> PowerSharp.Agent.Refs.RefError?
-PowerSharp.Agent.Refs.RefAliasResult.Message.get -> string?
-PowerSharp.Agent.Refs.RefAliasResult.Ref.get -> PowerSharp.Agent.Refs.ElementRef?
-PowerSharp.Agent.Refs.RefAliasResult.RefAliasResult() -> void
-PowerSharp.Agent.Refs.RefAliasResult.Succeeded.get -> bool
-PowerSharp.Agent.Refs.RefAliasResult.SyntaxError.get -> PowerSharp.Agent.Refs.RefSyntaxError?
-PowerSharp.Agent.Refs.RefAliases
-PowerSharp.Agent.Refs.RefError.ValidLength.get -> int?
-PowerSharp.Agent.Refs.RefErrorReason.Ambiguous = 4 -> PowerSharp.Agent.Refs.RefErrorReason
-PowerSharp.Agent.Refs.RefErrorReason.InvalidRange = 5 -> PowerSharp.Agent.Refs.RefErrorReason
-PowerSharp.Agent.Refs.RefResolver.Of(object! node) -> PowerSharp.Agent.Refs.ElementRef!
-PowerSharp.Agent.Refs.RefResolver.TryOf(object? node, out PowerSharp.Agent.Refs.ElementRef? reference) -> bool
-PowerSharp.Agent.Refs.TextRange
-PowerSharp.Agent.Refs.TextRange.Body.get -> PowerSharp.RichText.TextBody?
-PowerSharp.Agent.Refs.TextRange.End.get -> int
-PowerSharp.Agent.Refs.TextRange.EndParagraphIndex.get -> int
-PowerSharp.Agent.Refs.TextRange.EndParagraphOffset.get -> int
-PowerSharp.Agent.Refs.TextRange.IsEmpty.get -> bool
-PowerSharp.Agent.Refs.TextRange.Length.get -> int
-PowerSharp.Agent.Refs.TextRange.Paragraph.get -> PowerSharp.RichText.Paragraph?
-PowerSharp.Agent.Refs.TextRange.Range.get -> PowerSharp.Agent.Refs.RefRange
-PowerSharp.Agent.Refs.TextRange.Segments.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Refs.TextRangeSegment>!
-PowerSharp.Agent.Refs.TextRange.Start.get -> int
-PowerSharp.Agent.Refs.TextRange.StartParagraphIndex.get -> int
-PowerSharp.Agent.Refs.TextRange.StartParagraphOffset.get -> int
-PowerSharp.Agent.Refs.TextRange.TextLength.get -> int
-PowerSharp.Agent.Refs.TextRange.ToRef() -> PowerSharp.Agent.Refs.ElementRef!
-PowerSharp.Agent.Refs.TextRange.ToRef(PowerSharp.Agent.Refs.RefResolver! resolver) -> PowerSharp.Agent.Refs.ElementRef!
-PowerSharp.Agent.Refs.TextRangeSegment
-PowerSharp.Agent.Refs.TextRangeSegment.Equals(PowerSharp.Agent.Refs.TextRangeSegment other) -> bool
-PowerSharp.Agent.Refs.TextRangeSegment.IsParagraphBreak.get -> bool
-PowerSharp.Agent.Refs.TextRangeSegment.IsWholeItem.get -> bool
-PowerSharp.Agent.Refs.TextRangeSegment.Item.get -> PowerSharp.RichText.InlineItem?
-PowerSharp.Agent.Refs.TextRangeSegment.ItemEnd.get -> int
-PowerSharp.Agent.Refs.TextRangeSegment.ItemIndex.get -> int
-PowerSharp.Agent.Refs.TextRangeSegment.ItemStart.get -> int
-PowerSharp.Agent.Refs.TextRangeSegment.Length.get -> int
-PowerSharp.Agent.Refs.TextRangeSegment.Paragraph.get -> PowerSharp.RichText.Paragraph!
-PowerSharp.Agent.Refs.TextRangeSegment.ParagraphIndex.get -> int
-PowerSharp.Agent.Refs.TextRangeSegment.ParagraphStart.get -> int
-PowerSharp.Agent.Refs.TextRangeSegment.TextRangeSegment() -> void
-override PowerSharp.Agent.Refs.RefAliasResult.Equals(object? obj) -> bool
-override PowerSharp.Agent.Refs.RefAliasResult.GetHashCode() -> int
-override PowerSharp.Agent.Refs.RefAliasResult.ToString() -> string!
-override PowerSharp.Agent.Refs.TextRange.ToString() -> string!
-override PowerSharp.Agent.Refs.TextRangeSegment.Equals(object? obj) -> bool
-override PowerSharp.Agent.Refs.TextRangeSegment.GetHashCode() -> int
-override PowerSharp.Agent.Refs.TextRangeSegment.ToString() -> string!
-static PowerSharp.Agent.Refs.ElementRef.Of(object! node) -> PowerSharp.Agent.Refs.ElementRef!
-static PowerSharp.Agent.Refs.ElementRef.TryOf(object? node, out PowerSharp.Agent.Refs.ElementRef? reference) -> bool
-static PowerSharp.Agent.Refs.RefAliasResult.operator !=(PowerSharp.Agent.Refs.RefAliasResult left, PowerSharp.Agent.Refs.RefAliasResult right) -> bool
-static PowerSharp.Agent.Refs.RefAliasResult.operator ==(PowerSharp.Agent.Refs.RefAliasResult left, PowerSharp.Agent.Refs.RefAliasResult right) -> bool
-static PowerSharp.Agent.Refs.RefAliases.Normalize(PowerSharp.Presentation! presentation, System.ReadOnlySpan<char> text) -> PowerSharp.Agent.Refs.RefAliasResult
-static PowerSharp.Agent.Refs.RefAliases.Normalize(PowerSharp.Presentation! presentation, string! text) -> PowerSharp.Agent.Refs.RefAliasResult
-static PowerSharp.Agent.Refs.RefAliases.TryNormalize(PowerSharp.Presentation! presentation, string? text, out PowerSharp.Agent.Refs.ElementRef? reference) -> bool
-static PowerSharp.Agent.Refs.TextRange.Create(PowerSharp.RichText.Paragraph! paragraph) -> PowerSharp.Agent.Refs.TextRange!
-static PowerSharp.Agent.Refs.TextRange.Create(PowerSharp.RichText.Paragraph! paragraph, PowerSharp.Agent.Refs.RefRange range) -> PowerSharp.Agent.Refs.TextRange!
-static PowerSharp.Agent.Refs.TextRange.Create(PowerSharp.RichText.TextBody! body) -> PowerSharp.Agent.Refs.TextRange!
-static PowerSharp.Agent.Refs.TextRange.Create(PowerSharp.RichText.TextBody! body, PowerSharp.Agent.Refs.RefRange range) -> PowerSharp.Agent.Refs.TextRange!
-static PowerSharp.Agent.Refs.TextRange.TryResolve(PowerSharp.Agent.Refs.RefResolver! resolver, PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out PowerSharp.Agent.Refs.TextRange? range, out PowerSharp.Agent.Refs.RefError? error) -> bool
-static PowerSharp.Agent.Refs.TextRange.TryResolve(PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out PowerSharp.Agent.Refs.TextRange? range, out PowerSharp.Agent.Refs.RefError? error) -> bool
-static PowerSharp.Agent.Refs.TextRangeSegment.operator !=(PowerSharp.Agent.Refs.TextRangeSegment left, PowerSharp.Agent.Refs.TextRangeSegment right) -> bool
-static PowerSharp.Agent.Refs.TextRangeSegment.operator ==(PowerSharp.Agent.Refs.TextRangeSegment left, PowerSharp.Agent.Refs.TextRangeSegment right) -> bool
 PowerSharp.Formats.ImportLimit
 PowerSharp.Formats.ImportLimit.Deconstruct(out PowerSharp.Primitives.Limits.LimitId Id, out long Value, out PowerSharp.Primitives.Limits.LimitAction OnExcess, out PowerSharp.Primitives.Diagnostics.DiagnosticCode Report) -> void
 PowerSharp.Formats.ImportLimit.Equals(PowerSharp.Formats.ImportLimit other) -> bool
@@ -6152,8 +5898,6 @@ PowerSharp.Formats.Conversion.ConversionLoss.Action.get -> string!
 PowerSharp.Formats.Conversion.ConversionLoss.Action.init -> void
 PowerSharp.Formats.Conversion.ConversionLoss.Code.get -> string!
 PowerSharp.Formats.Conversion.ConversionLoss.Code.init -> void
-PowerSharp.Formats.Conversion.ConversionLoss.ConversionLoss(string! Code, PowerSharp.Formats.Conversion.ConversionLossKind Kind, PowerSharp.Formats.Conversion.LossSeverity Severity, string! Feature, PowerSharp.Agent.Refs.ElementRef? Target, int Occurrences, string! Action) -> void
-PowerSharp.Formats.Conversion.ConversionLoss.Deconstruct(out string! Code, out PowerSharp.Formats.Conversion.ConversionLossKind Kind, out PowerSharp.Formats.Conversion.LossSeverity Severity, out string! Feature, out PowerSharp.Agent.Refs.ElementRef? Target, out int Occurrences, out string! Action) -> void
 PowerSharp.Formats.Conversion.ConversionLoss.Equals(PowerSharp.Formats.Conversion.ConversionLoss? other) -> bool
 PowerSharp.Formats.Conversion.ConversionLoss.Feature.get -> string!
 PowerSharp.Formats.Conversion.ConversionLoss.Feature.init -> void
@@ -6163,7 +5907,6 @@ PowerSharp.Formats.Conversion.ConversionLoss.Occurrences.get -> int
 PowerSharp.Formats.Conversion.ConversionLoss.Occurrences.init -> void
 PowerSharp.Formats.Conversion.ConversionLoss.Severity.get -> PowerSharp.Formats.Conversion.LossSeverity
 PowerSharp.Formats.Conversion.ConversionLoss.Severity.init -> void
-PowerSharp.Formats.Conversion.ConversionLoss.Target.get -> PowerSharp.Agent.Refs.ElementRef?
 PowerSharp.Formats.Conversion.ConversionLoss.Target.init -> void
 PowerSharp.Formats.Conversion.ConversionLossKind
 PowerSharp.Formats.Conversion.ConversionLossKind.Approximated = 1 -> PowerSharp.Formats.Conversion.ConversionLossKind
@@ -6278,11 +6021,8 @@ PowerSharp.Diffing.DeckDiff.DeckDiff(System.Collections.Generic.IEnumerable<Powe
 PowerSharp.Diffing.DeckDiff.Equals(PowerSharp.Diffing.DeckDiff? other) -> bool
 PowerSharp.Diffing.DeckDiff.IsEmpty.get -> bool
 PowerSharp.Diffing.DiffChange
-PowerSharp.Diffing.DiffChange.AfterRef.get -> PowerSharp.Agent.Refs.ElementRef?
 PowerSharp.Diffing.DiffChange.AfterValue.get -> System.Text.Json.JsonElement?
-PowerSharp.Diffing.DiffChange.BeforeRef.get -> PowerSharp.Agent.Refs.ElementRef?
 PowerSharp.Diffing.DiffChange.BeforeValue.get -> System.Text.Json.JsonElement?
-PowerSharp.Diffing.DiffChange.DiffChange(PowerSharp.Diffing.DiffChangeKind kind, PowerSharp.Diffing.DiffElementKind elementKind, PowerSharp.Agent.Refs.ElementRef? beforeRef, PowerSharp.Agent.Refs.ElementRef? afterRef, string? propertyPath = null, System.Text.Json.JsonElement? beforeValue = null, System.Text.Json.JsonElement? afterValue = null) -> void
 PowerSharp.Diffing.DiffChange.ElementKind.get -> PowerSharp.Diffing.DiffElementKind
 PowerSharp.Diffing.DiffChange.Equals(PowerSharp.Diffing.DiffChange? other) -> bool
 PowerSharp.Diffing.DiffChange.Kind.get -> PowerSharp.Diffing.DiffChangeKind
@@ -6343,214 +6083,11 @@ override PowerSharp.Diffing.DiffOptions.ToString() -> string!
 static PowerSharp.Diffing.DeckDiff.Empty.get -> PowerSharp.Diffing.DeckDiff!
 static PowerSharp.Diffing.DeckDiff.operator !=(PowerSharp.Diffing.DeckDiff? left, PowerSharp.Diffing.DeckDiff? right) -> bool
 static PowerSharp.Diffing.DeckDiff.operator ==(PowerSharp.Diffing.DeckDiff? left, PowerSharp.Diffing.DeckDiff? right) -> bool
-static PowerSharp.Diffing.DiffChange.Added(PowerSharp.Diffing.DiffElementKind elementKind, PowerSharp.Agent.Refs.ElementRef! afterRef, System.Text.Json.JsonElement? afterValue = null) -> PowerSharp.Diffing.DiffChange!
-static PowerSharp.Diffing.DiffChange.Changed(PowerSharp.Diffing.DiffElementKind elementKind, PowerSharp.Agent.Refs.ElementRef! beforeRef, PowerSharp.Agent.Refs.ElementRef! afterRef, string! propertyPath, System.Text.Json.JsonElement beforeValue, System.Text.Json.JsonElement afterValue) -> PowerSharp.Diffing.DiffChange!
-static PowerSharp.Diffing.DiffChange.Moved(PowerSharp.Diffing.DiffElementKind elementKind, PowerSharp.Agent.Refs.ElementRef! beforeRef, PowerSharp.Agent.Refs.ElementRef! afterRef, System.Text.Json.JsonElement? beforeValue = null, System.Text.Json.JsonElement? afterValue = null) -> PowerSharp.Diffing.DiffChange!
-static PowerSharp.Diffing.DiffChange.Removed(PowerSharp.Diffing.DiffElementKind elementKind, PowerSharp.Agent.Refs.ElementRef! beforeRef, System.Text.Json.JsonElement? beforeValue = null) -> PowerSharp.Diffing.DiffChange!
 static PowerSharp.Diffing.DiffChange.operator !=(PowerSharp.Diffing.DiffChange? left, PowerSharp.Diffing.DiffChange? right) -> bool
 static PowerSharp.Diffing.DiffChange.operator ==(PowerSharp.Diffing.DiffChange? left, PowerSharp.Diffing.DiffChange? right) -> bool
 static PowerSharp.Diffing.DiffOptions.Default.get -> PowerSharp.Diffing.DiffOptions!
 static PowerSharp.Diffing.DiffOptions.operator !=(PowerSharp.Diffing.DiffOptions? left, PowerSharp.Diffing.DiffOptions? right) -> bool
 static PowerSharp.Diffing.DiffOptions.operator ==(PowerSharp.Diffing.DiffOptions? left, PowerSharp.Diffing.DiffOptions? right) -> bool
-PowerSharp.Agent.Operations.ApplyContext
-PowerSharp.Agent.Operations.ApplyContext.Changed.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Refs.ElementRef!>!
-PowerSharp.Agent.Operations.ApplyContext.Created.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Refs.ElementRef!>!
-PowerSharp.Agent.Operations.ApplyContext.Deleted.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Refs.ElementRef!>!
-PowerSharp.Agent.Operations.ApplyContext.OperationIndex.get -> int
-PowerSharp.Agent.Operations.ApplyContext.Presentation.get -> PowerSharp.Presentation!
-PowerSharp.Agent.Operations.ApplyContext.ReportChanged(PowerSharp.Agent.Refs.ElementRef! reference) -> void
-PowerSharp.Agent.Operations.ApplyContext.ReportCreated(PowerSharp.Agent.Refs.ElementRef! reference) -> void
-PowerSharp.Agent.Operations.ApplyContext.ReportDeleted(PowerSharp.Agent.Refs.ElementRef! reference) -> void
-PowerSharp.Agent.Operations.DeckOperation
-PowerSharp.Agent.Operations.DeckOperation.As.get -> string?
-PowerSharp.Agent.Operations.DeckOperation.As.init -> void
-PowerSharp.Agent.Operations.DeckOperation.DeckOperation(PowerSharp.Agent.Operations.DeckOperation! original) -> void
-PowerSharp.Agent.Operations.DeckOperation.DeckOperation(string! op) -> void
-PowerSharp.Agent.Operations.DeckOperation.Id.get -> string?
-PowerSharp.Agent.Operations.DeckOperation.Id.init -> void
-PowerSharp.Agent.Operations.DeckOperation.Op.get -> string!
-PowerSharp.Agent.Operations.IOperationModule
-PowerSharp.Agent.Operations.IOperationModule.Name.get -> string!
-PowerSharp.Agent.Operations.IOperationModule.Operations.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Operations.OperationDescriptor!>!
-PowerSharp.Agent.Operations.OperationApplier<TOperation>
-PowerSharp.Agent.Operations.OperationDescriptor
-PowerSharp.Agent.Operations.OperationDescriptor.Flags.get -> PowerSharp.Agent.Operations.OperationFlags
-PowerSharp.Agent.Operations.OperationDescriptor.GetSchema() -> System.Text.Json.JsonElement
-PowerSharp.Agent.Operations.OperationDescriptor.Group.get -> string!
-PowerSharp.Agent.Operations.OperationDescriptor.IsDestructive.get -> bool
-PowerSharp.Agent.Operations.OperationDescriptor.IsIdempotent.get -> bool
-PowerSharp.Agent.Operations.OperationDescriptor.IsReadOnly.get -> bool
-PowerSharp.Agent.Operations.OperationDescriptor.JsonTypeInfo.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo!
-PowerSharp.Agent.Operations.OperationDescriptor.Name.get -> string!
-PowerSharp.Agent.Operations.OperationDescriptor.OperationType.get -> System.Type!
-PowerSharp.Agent.Operations.OperationDescriptor<TOperation>
-PowerSharp.Agent.Operations.OperationDescriptor<TOperation>.Applier.get -> PowerSharp.Agent.Operations.OperationApplier<TOperation!>!
-PowerSharp.Agent.Operations.OperationDescriptor<TOperation>.OperationDescriptor(string! name, string! group, PowerSharp.Agent.Operations.OperationFlags flags, System.Text.Json.Serialization.Metadata.JsonTypeInfo<TOperation!>! jsonTypeInfo, System.Func<System.Text.Json.JsonElement>! schema, PowerSharp.Agent.Operations.OperationValidator<TOperation!>! validator, PowerSharp.Agent.Operations.OperationApplier<TOperation!>! applier) -> void
-PowerSharp.Agent.Operations.OperationDescriptor<TOperation>.TypedJsonTypeInfo.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<TOperation!>!
-PowerSharp.Agent.Operations.OperationDescriptor<TOperation>.Validator.get -> PowerSharp.Agent.Operations.OperationValidator<TOperation!>!
-PowerSharp.Agent.Operations.OperationFlags
-PowerSharp.Agent.Operations.OperationFlags.Destructive = 2 -> PowerSharp.Agent.Operations.OperationFlags
-PowerSharp.Agent.Operations.OperationFlags.Idempotent = 4 -> PowerSharp.Agent.Operations.OperationFlags
-PowerSharp.Agent.Operations.OperationFlags.None = 0 -> PowerSharp.Agent.Operations.OperationFlags
-PowerSharp.Agent.Operations.OperationFlags.ReadOnly = 1 -> PowerSharp.Agent.Operations.OperationFlags
-PowerSharp.Agent.Operations.OperationValidator<TOperation>
-PowerSharp.Agent.Operations.ValidationContext
-PowerSharp.Agent.Operations.ValidationContext.OperationIndex.get -> int
-PowerSharp.Agent.Operations.ValidationContext.Presentation.get -> PowerSharp.Presentation!
-abstract PowerSharp.Agent.Operations.DeckOperation.<Clone>$() -> PowerSharp.Agent.Operations.DeckOperation!
-abstract PowerSharp.Agent.Operations.OperationDescriptor.Apply(PowerSharp.Agent.Operations.DeckOperation! operation, PowerSharp.Agent.Operations.ApplyContext! context) -> void
-abstract PowerSharp.Agent.Operations.OperationDescriptor.Validate(PowerSharp.Agent.Operations.DeckOperation! operation, PowerSharp.Agent.Operations.ValidationContext! context) -> void
-const PowerSharp.Agent.Operations.OperationDescriptor.MaxNameLength = 64 -> int
-override PowerSharp.Agent.Operations.DeckOperation.Equals(object? obj) -> bool
-override PowerSharp.Agent.Operations.DeckOperation.GetHashCode() -> int
-override PowerSharp.Agent.Operations.DeckOperation.ToString() -> string!
-override PowerSharp.Agent.Operations.OperationDescriptor.ToString() -> string!
-override PowerSharp.Agent.Operations.OperationDescriptor<TOperation>.Apply(PowerSharp.Agent.Operations.DeckOperation! operation, PowerSharp.Agent.Operations.ApplyContext! context) -> void
-override PowerSharp.Agent.Operations.OperationDescriptor<TOperation>.Validate(PowerSharp.Agent.Operations.DeckOperation! operation, PowerSharp.Agent.Operations.ValidationContext! context) -> void
-static PowerSharp.Agent.Operations.DeckOperation.operator !=(PowerSharp.Agent.Operations.DeckOperation? left, PowerSharp.Agent.Operations.DeckOperation? right) -> bool
-static PowerSharp.Agent.Operations.DeckOperation.operator ==(PowerSharp.Agent.Operations.DeckOperation? left, PowerSharp.Agent.Operations.DeckOperation? right) -> bool
-virtual PowerSharp.Agent.Operations.DeckOperation.EqualityContract.get -> System.Type!
-virtual PowerSharp.Agent.Operations.DeckOperation.Equals(PowerSharp.Agent.Operations.DeckOperation? other) -> bool
-virtual PowerSharp.Agent.Operations.DeckOperation.PrintMembers(System.Text.StringBuilder! builder) -> bool
-virtual PowerSharp.Agent.Operations.OperationApplier<TOperation>.Invoke(TOperation! operation, PowerSharp.Agent.Operations.ApplyContext! context) -> void
-virtual PowerSharp.Agent.Operations.OperationValidator<TOperation>.Invoke(TOperation! operation, PowerSharp.Agent.Operations.ValidationContext! context) -> void
-PowerSharp.Agent.Views.DeckView
-PowerSharp.Agent.Views.DeckView.Deck.get -> PowerSharp.Agent.Views.DeckViewNode!
-PowerSharp.Agent.Views.DeckView.Detail.get -> PowerSharp.Agent.Views.DetailLevel
-PowerSharp.Agent.Views.DeckView.ETag.get -> string!
-PowerSharp.Agent.Views.DeckView.IsLayoutAvailable.get -> bool
-PowerSharp.Agent.Views.DeckView.ToJson() -> string!
-PowerSharp.Agent.Views.DeckView.Version.get -> long
-PowerSharp.Agent.Views.DeckViewContributor<TNode>
-PowerSharp.Agent.Views.DeckViewContributor<TNode>.Contribute(object! node, PowerSharp.Agent.Views.DeckViewNodeBuilder! builder) -> void
-PowerSharp.Agent.Views.DeckViewContributor<TNode>.DeckViewContributor() -> void
-PowerSharp.Agent.Views.DeckViewContributor<TNode>.NodeType.get -> System.Type!
-PowerSharp.Agent.Views.DeckViewContributors
-PowerSharp.Agent.Views.DeckViewContributors.Contributors.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Views.IDeckViewContributor!>!
-PowerSharp.Agent.Views.DeckViewContributors.DeckViewContributors(System.Collections.Generic.IEnumerable<PowerSharp.Agent.Views.IDeckViewContributor!>! contributors) -> void
-PowerSharp.Agent.Views.DeckViewField
-PowerSharp.Agent.Views.DeckViewField.DeckViewField(string! name, PowerSharp.Agent.Views.DetailLevel level, PowerSharp.Agent.Views.DeckViewFieldKind kind = PowerSharp.Agent.Views.DeckViewFieldKind.Value) -> void
-PowerSharp.Agent.Views.DeckViewField.HoldsNodes.get -> bool
-PowerSharp.Agent.Views.DeckViewField.Kind.get -> PowerSharp.Agent.Views.DeckViewFieldKind
-PowerSharp.Agent.Views.DeckViewField.Level.get -> PowerSharp.Agent.Views.DetailLevel
-PowerSharp.Agent.Views.DeckViewField.Name.get -> string!
-PowerSharp.Agent.Views.DeckViewFieldKind
-PowerSharp.Agent.Views.DeckViewFieldKind.DocumentText = 1 -> PowerSharp.Agent.Views.DeckViewFieldKind
-PowerSharp.Agent.Views.DeckViewFieldKind.Node = 2 -> PowerSharp.Agent.Views.DeckViewFieldKind
-PowerSharp.Agent.Views.DeckViewFieldKind.Nodes = 3 -> PowerSharp.Agent.Views.DeckViewFieldKind
-PowerSharp.Agent.Views.DeckViewFieldKind.Value = 0 -> PowerSharp.Agent.Views.DeckViewFieldKind
-PowerSharp.Agent.Views.DeckViewNode
-PowerSharp.Agent.Views.DeckViewNode.Fields.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<PowerSharp.Agent.Views.DeckViewField!, PowerSharp.Agent.Views.DeckViewValue!>>!
-PowerSharp.Agent.Views.DeckViewNode.Ref.get -> PowerSharp.Agent.Refs.ElementRef!
-PowerSharp.Agent.Views.DeckViewNode.TryGetField(string! name, out PowerSharp.Agent.Views.DeckViewValue? value) -> bool
-PowerSharp.Agent.Views.DeckViewNode.this[string! name].get -> PowerSharp.Agent.Views.DeckViewValue!
-PowerSharp.Agent.Views.DeckViewNodeBuilder
-PowerSharp.Agent.Views.DeckViewNodeBuilder.AddChild(PowerSharp.Agent.Views.DeckViewField! field, object! node) -> bool
-PowerSharp.Agent.Views.DeckViewNodeBuilder.AddChild(PowerSharp.Agent.Views.DeckViewField! field, object! node, PowerSharp.Agent.Refs.ElementRef! reference) -> bool
-PowerSharp.Agent.Views.DeckViewNodeBuilder.AddChildren(PowerSharp.Agent.Views.DeckViewField! field, System.Collections.Generic.IEnumerable<object!>! nodes) -> bool
-PowerSharp.Agent.Views.DeckViewNodeBuilder.Detail.get -> PowerSharp.Agent.Views.DetailLevel
-PowerSharp.Agent.Views.DeckViewNodeBuilder.Includes(PowerSharp.Agent.Views.DeckViewField! field) -> bool
-PowerSharp.Agent.Views.DeckViewNodeBuilder.Ref.get -> PowerSharp.Agent.Refs.ElementRef!
-PowerSharp.Agent.Views.DeckViewNodeBuilder.Set(PowerSharp.Agent.Views.DeckViewField! field, PowerSharp.Agent.Views.DeckViewValue! value) -> bool
-PowerSharp.Agent.Views.DeckViewNodeBuilder.TryGetRef(object? node, out PowerSharp.Agent.Refs.ElementRef? reference) -> bool
-PowerSharp.Agent.Views.DeckViewObject
-PowerSharp.Agent.Views.DeckViewObject.ContainsDocumentText.get -> bool
-PowerSharp.Agent.Views.DeckViewObject.DeckViewObject(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, PowerSharp.Agent.Views.DeckViewValue!>>! members) -> void
-PowerSharp.Agent.Views.DeckViewObject.DeckViewObject(params System.ReadOnlySpan<System.Collections.Generic.KeyValuePair<string!, PowerSharp.Agent.Views.DeckViewValue!>> members) -> void
-PowerSharp.Agent.Views.DeckViewObject.Members.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, PowerSharp.Agent.Views.DeckViewValue!>>!
-PowerSharp.Agent.Views.DeckViewObject.TryGetValue(string! name, out PowerSharp.Agent.Views.DeckViewValue? value) -> bool
-PowerSharp.Agent.Views.DeckViewObject.this[string! name].get -> PowerSharp.Agent.Views.DeckViewValue!
-PowerSharp.Agent.Views.DeckViewValue
-PowerSharp.Agent.Views.DeckViewValue.AsArray() -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Views.DeckViewValue!>!
-PowerSharp.Agent.Views.DeckViewValue.AsBoolean() -> bool
-PowerSharp.Agent.Views.DeckViewValue.AsInteger() -> long
-PowerSharp.Agent.Views.DeckViewValue.AsNode() -> PowerSharp.Agent.Views.DeckViewNode!
-PowerSharp.Agent.Views.DeckViewValue.AsNumber() -> double
-PowerSharp.Agent.Views.DeckViewValue.AsObject() -> PowerSharp.Agent.Views.DeckViewObject!
-PowerSharp.Agent.Views.DeckViewValue.AsRef() -> PowerSharp.Agent.Refs.ElementRef!
-PowerSharp.Agent.Views.DeckViewValue.AsString() -> string!
-PowerSharp.Agent.Views.DeckViewValue.ContainsDocumentText.get -> bool
-PowerSharp.Agent.Views.DeckViewValue.Kind.get -> PowerSharp.Agent.Views.DeckViewValueKind
-PowerSharp.Agent.Views.DeckViewValueKind
-PowerSharp.Agent.Views.DeckViewValueKind.Array = 7 -> PowerSharp.Agent.Views.DeckViewValueKind
-PowerSharp.Agent.Views.DeckViewValueKind.Boolean = 1 -> PowerSharp.Agent.Views.DeckViewValueKind
-PowerSharp.Agent.Views.DeckViewValueKind.Integer = 2 -> PowerSharp.Agent.Views.DeckViewValueKind
-PowerSharp.Agent.Views.DeckViewValueKind.Node = 9 -> PowerSharp.Agent.Views.DeckViewValueKind
-PowerSharp.Agent.Views.DeckViewValueKind.Null = 0 -> PowerSharp.Agent.Views.DeckViewValueKind
-PowerSharp.Agent.Views.DeckViewValueKind.Number = 3 -> PowerSharp.Agent.Views.DeckViewValueKind
-PowerSharp.Agent.Views.DeckViewValueKind.Object = 8 -> PowerSharp.Agent.Views.DeckViewValueKind
-PowerSharp.Agent.Views.DeckViewValueKind.Ref = 6 -> PowerSharp.Agent.Views.DeckViewValueKind
-PowerSharp.Agent.Views.DeckViewValueKind.Text = 5 -> PowerSharp.Agent.Views.DeckViewValueKind
-PowerSharp.Agent.Views.DeckViewValueKind.Token = 4 -> PowerSharp.Agent.Views.DeckViewValueKind
-PowerSharp.Agent.Views.DetailLevel
-PowerSharp.Agent.Views.DetailLevel.Content = 1 -> PowerSharp.Agent.Views.DetailLevel
-PowerSharp.Agent.Views.DetailLevel.Full = 4 -> PowerSharp.Agent.Views.DetailLevel
-PowerSharp.Agent.Views.DetailLevel.Layout = 2 -> PowerSharp.Agent.Views.DetailLevel
-PowerSharp.Agent.Views.DetailLevel.Outline = 0 -> PowerSharp.Agent.Views.DetailLevel
-PowerSharp.Agent.Views.DetailLevel.Style = 3 -> PowerSharp.Agent.Views.DetailLevel
-PowerSharp.Agent.Views.IDeckViewContributor
-PowerSharp.Agent.Views.IDeckViewContributor.Contribute(object! node, PowerSharp.Agent.Views.DeckViewNodeBuilder! builder) -> void
-PowerSharp.Agent.Views.IDeckViewContributor.Fields.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Views.DeckViewField!>!
-PowerSharp.Agent.Views.IDeckViewContributor.NodeType.get -> System.Type!
-abstract PowerSharp.Agent.Views.DeckViewContributor<TNode>.ContributeCore(TNode! node, PowerSharp.Agent.Views.DeckViewNodeBuilder! builder) -> void
-abstract PowerSharp.Agent.Views.DeckViewContributor<TNode>.Fields.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Views.DeckViewField!>!
-const PowerSharp.Agent.Views.DeckViewField.MaxNameLength = 64 -> int
-override PowerSharp.Agent.Views.DeckViewField.ToString() -> string!
-override PowerSharp.Agent.Views.DeckViewNode.ToString() -> string!
-override PowerSharp.Agent.Views.DeckViewObject.ToString() -> string!
-override PowerSharp.Agent.Views.DeckViewValue.ToString() -> string!
-static PowerSharp.Agent.Views.DeckViewContributors.Default.get -> PowerSharp.Agent.Views.DeckViewContributors!
-static PowerSharp.Agent.Views.DeckViewValue.FromArray(System.Collections.Generic.IEnumerable<PowerSharp.Agent.Views.DeckViewValue!>! items) -> PowerSharp.Agent.Views.DeckViewValue!
-static PowerSharp.Agent.Views.DeckViewValue.FromArray(params System.ReadOnlySpan<PowerSharp.Agent.Views.DeckViewValue!> items) -> PowerSharp.Agent.Views.DeckViewValue!
-static PowerSharp.Agent.Views.DeckViewValue.FromBoolean(bool value) -> PowerSharp.Agent.Views.DeckViewValue!
-static PowerSharp.Agent.Views.DeckViewValue.FromInteger(long value) -> PowerSharp.Agent.Views.DeckViewValue!
-static PowerSharp.Agent.Views.DeckViewValue.FromNumber(double value) -> PowerSharp.Agent.Views.DeckViewValue!
-static PowerSharp.Agent.Views.DeckViewValue.FromObject(PowerSharp.Agent.Views.DeckViewObject? value) -> PowerSharp.Agent.Views.DeckViewValue!
-static PowerSharp.Agent.Views.DeckViewValue.FromRef(PowerSharp.Agent.Refs.ElementRef? value) -> PowerSharp.Agent.Views.DeckViewValue!
-static PowerSharp.Agent.Views.DeckViewValue.FromText(string? value) -> PowerSharp.Agent.Views.DeckViewValue!
-static PowerSharp.Agent.Views.DeckViewValue.FromToken(string? value) -> PowerSharp.Agent.Views.DeckViewValue!
-static PowerSharp.Agent.Views.DeckViewValue.Null.get -> PowerSharp.Agent.Views.DeckViewValue!
-PowerSharp.Agent.Refs.TextRefKind
-PowerSharp.Agent.Refs.TextRefKind.Body = 0 -> PowerSharp.Agent.Refs.TextRefKind
-PowerSharp.Agent.Refs.TextRefKind.Item = 2 -> PowerSharp.Agent.Refs.TextRefKind
-PowerSharp.Agent.Refs.TextRefKind.Paragraph = 1 -> PowerSharp.Agent.Refs.TextRefKind
-PowerSharp.Agent.Refs.TextRefResolver
-PowerSharp.Agent.Refs.TextRefTarget
-PowerSharp.Agent.Refs.TextRefTarget.Body.get -> PowerSharp.RichText.TextBody?
-PowerSharp.Agent.Refs.TextRefTarget.Item.get -> PowerSharp.RichText.InlineItem?
-PowerSharp.Agent.Refs.TextRefTarget.ItemIndex.get -> int
-PowerSharp.Agent.Refs.TextRefTarget.Kind.get -> PowerSharp.Agent.Refs.TextRefKind
-PowerSharp.Agent.Refs.TextRefTarget.Paragraph.get -> PowerSharp.RichText.Paragraph?
-PowerSharp.Agent.Refs.TextRefTarget.ParagraphIndex.get -> int
-PowerSharp.Agent.Refs.TextRefTarget.Range.get -> PowerSharp.Agent.Refs.TextRange!
-override PowerSharp.Agent.Refs.TextRefTarget.ToString() -> string!
-static PowerSharp.Agent.Refs.TextRefResolver.TryResolve(PowerSharp.Agent.Refs.RefResolver! resolver, PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out PowerSharp.Agent.Refs.TextRefTarget? target, out PowerSharp.Agent.Refs.RefError? error) -> bool
-static PowerSharp.Agent.Refs.TextRefResolver.TryResolve(PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out PowerSharp.Agent.Refs.TextRefTarget? target, out PowerSharp.Agent.Refs.RefError? error) -> bool
-static PowerSharp.Agent.Refs.TextRefResolver.TryResolveBody(PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out PowerSharp.RichText.TextBody? body, out PowerSharp.Agent.Refs.RefError? error) -> bool
-static PowerSharp.Agent.Refs.TextRefResolver.TryResolveItem(PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out PowerSharp.RichText.InlineItem? item, out PowerSharp.Agent.Refs.RefError? error) -> bool
-static PowerSharp.Agent.Refs.TextRefResolver.TryResolveParagraph(PowerSharp.Presentation! presentation, PowerSharp.Agent.Refs.ElementRef! reference, out PowerSharp.RichText.Paragraph? paragraph, out PowerSharp.Agent.Refs.RefError? error) -> bool
-PowerSharp.Agent.Operations.OperationRegistry
-PowerSharp.Agent.Operations.OperationRegistry.Count.get -> int
-PowerSharp.Agent.Operations.OperationRegistry.GetClosestNames(string! name) -> System.Collections.Generic.IReadOnlyList<string!>!
-PowerSharp.Agent.Operations.OperationRegistry.GetDescriptor(PowerSharp.Agent.Operations.DeckOperation! operation) -> PowerSharp.Agent.Operations.OperationDescriptor!
-PowerSharp.Agent.Operations.OperationRegistry.GetUnknownOperationError(string! name) -> PowerSharp.Agent.Operations.UnknownOperationError!
-PowerSharp.Agent.Operations.OperationRegistry.Modules.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Operations.IOperationModule!>!
-PowerSharp.Agent.Operations.OperationRegistry.OperationListTypeInfo.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Operations.DeckOperation!>!>!
-PowerSharp.Agent.Operations.OperationRegistry.OperationTypeInfo.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<PowerSharp.Agent.Operations.DeckOperation!>!
-PowerSharp.Agent.Operations.OperationRegistry.Operations.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Operations.OperationDescriptor!>!
-PowerSharp.Agent.Operations.OperationRegistry.SerializerOptions.get -> System.Text.Json.JsonSerializerOptions!
-PowerSharp.Agent.Operations.OperationRegistry.TryGetDescriptor(string! name, out PowerSharp.Agent.Operations.OperationDescriptor? descriptor) -> bool
-PowerSharp.Agent.Operations.OperationRegistryBuilder
-PowerSharp.Agent.Operations.OperationRegistryBuilder.Add(PowerSharp.Agent.Operations.IOperationModule! module) -> PowerSharp.Agent.Operations.OperationRegistryBuilder!
-PowerSharp.Agent.Operations.OperationRegistryBuilder.Build() -> PowerSharp.Agent.Operations.OperationRegistry!
-PowerSharp.Agent.Operations.OperationRegistryBuilder.OperationRegistryBuilder() -> void
-PowerSharp.Agent.Operations.UnknownOperationError
-PowerSharp.Agent.Operations.UnknownOperationError.Code.get -> string!
-PowerSharp.Agent.Operations.UnknownOperationError.Expected.get -> System.Collections.Generic.IReadOnlyList<string!>!
-PowerSharp.Agent.Operations.UnknownOperationError.Message.get -> string!
-PowerSharp.Agent.Operations.UnknownOperationError.Name.get -> string!
-const PowerSharp.Agent.Operations.UnknownOperationError.ErrorCode = "PSA3807" -> string!
-override PowerSharp.Agent.Operations.UnknownOperationError.ToString() -> string!
 PowerSharp.Formats.ImportTransaction
 PowerSharp.Formats.ImportTransaction.AddedBlobs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Blobs.BlobId>!
 PowerSharp.Formats.ImportTransaction.Commit() -> void
@@ -6571,6 +6108,469 @@ const PowerSharp.Formats.ImportTransaction.IrreversibleChangesDataKey = "PowerSh
 static PowerSharp.Formats.ImportTransaction.Begin(PowerSharp.Presentation! presentation) -> PowerSharp.Formats.ImportTransaction!
 static PowerSharp.Formats.ImportTransaction.Run(PowerSharp.Presentation! presentation, System.Action<PowerSharp.Formats.ImportTransaction!>! import) -> void
 static PowerSharp.Formats.ImportTransaction.Run<TResult>(PowerSharp.Presentation! presentation, System.Func<PowerSharp.Formats.ImportTransaction!, TResult>! import) -> TResult
+PowerSharp.AgentInterface.ElementRef
+PowerSharp.AgentInterface.ElementRef.Append(PowerSharp.AgentInterface.RefStep step) -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.AgentInterface.ElementRef.ElementRef(PowerSharp.AgentInterface.RefScope scope, params System.ReadOnlySpan<PowerSharp.AgentInterface.RefStep> steps) -> void
+PowerSharp.AgentInterface.ElementRef.Equals(PowerSharp.AgentInterface.ElementRef? other) -> bool
+PowerSharp.AgentInterface.ElementRef.Parent.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.AgentInterface.ElementRef.Range.get -> PowerSharp.AgentInterface.RefRange?
+PowerSharp.AgentInterface.ElementRef.Scope.get -> PowerSharp.AgentInterface.RefScope
+PowerSharp.AgentInterface.ElementRef.Steps.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.RefStep>!
+PowerSharp.AgentInterface.ElementRef.WithRange(PowerSharp.AgentInterface.RefRange? range) -> PowerSharp.AgentInterface.ElementRef!
+override PowerSharp.AgentInterface.ElementRef.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.ElementRef.GetHashCode() -> int
+override PowerSharp.AgentInterface.ElementRef.ToString() -> string!
+static PowerSharp.AgentInterface.ElementRef.Deck.get -> PowerSharp.AgentInterface.ElementRef!
+static PowerSharp.AgentInterface.ElementRef.Parse(string! text) -> PowerSharp.AgentInterface.ElementRef!
+static PowerSharp.AgentInterface.ElementRef.Parse(System.ReadOnlySpan<char> text) -> PowerSharp.AgentInterface.ElementRef!
+static PowerSharp.AgentInterface.ElementRef.TryParse(string? text, out PowerSharp.AgentInterface.ElementRef? result) -> bool
+static PowerSharp.AgentInterface.ElementRef.TryParse(string? text, out PowerSharp.AgentInterface.ElementRef? result, out PowerSharp.AgentInterface.RefSyntaxError? error) -> bool
+static PowerSharp.AgentInterface.ElementRef.TryParse(System.ReadOnlySpan<char> text, out PowerSharp.AgentInterface.ElementRef? result) -> bool
+static PowerSharp.AgentInterface.ElementRef.TryParse(System.ReadOnlySpan<char> text, out PowerSharp.AgentInterface.ElementRef? result, out PowerSharp.AgentInterface.RefSyntaxError? error) -> bool
+static PowerSharp.AgentInterface.ElementRef.operator !=(PowerSharp.AgentInterface.ElementRef? left, PowerSharp.AgentInterface.ElementRef? right) -> bool
+static PowerSharp.AgentInterface.ElementRef.operator ==(PowerSharp.AgentInterface.ElementRef? left, PowerSharp.AgentInterface.ElementRef? right) -> bool
+PowerSharp.AgentInterface.ElementRefJsonConverter
+PowerSharp.AgentInterface.ElementRefJsonConverter.ElementRefJsonConverter() -> void
+override PowerSharp.AgentInterface.ElementRefJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> PowerSharp.AgentInterface.ElementRef?
+override PowerSharp.AgentInterface.ElementRefJsonConverter.ReadAsPropertyName(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> PowerSharp.AgentInterface.ElementRef!
+override PowerSharp.AgentInterface.ElementRefJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, PowerSharp.AgentInterface.ElementRef! value, System.Text.Json.JsonSerializerOptions! options) -> void
+override PowerSharp.AgentInterface.ElementRefJsonConverter.WriteAsPropertyName(System.Text.Json.Utf8JsonWriter! writer, PowerSharp.AgentInterface.ElementRef! value, System.Text.Json.JsonSerializerOptions! options) -> void
+PowerSharp.AgentInterface.RefRange
+PowerSharp.AgentInterface.RefRange.End.get -> int
+PowerSharp.AgentInterface.RefRange.Equals(PowerSharp.AgentInterface.RefRange other) -> bool
+PowerSharp.AgentInterface.RefRange.Length.get -> int
+PowerSharp.AgentInterface.RefRange.RefRange() -> void
+PowerSharp.AgentInterface.RefRange.RefRange(int start, int end) -> void
+PowerSharp.AgentInterface.RefRange.Start.get -> int
+override PowerSharp.AgentInterface.RefRange.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.RefRange.GetHashCode() -> int
+override PowerSharp.AgentInterface.RefRange.ToString() -> string!
+static PowerSharp.AgentInterface.RefRange.operator !=(PowerSharp.AgentInterface.RefRange left, PowerSharp.AgentInterface.RefRange right) -> bool
+static PowerSharp.AgentInterface.RefRange.operator ==(PowerSharp.AgentInterface.RefRange left, PowerSharp.AgentInterface.RefRange right) -> bool
+PowerSharp.AgentInterface.RefScope
+PowerSharp.AgentInterface.RefScope.Equals(PowerSharp.AgentInterface.RefScope other) -> bool
+PowerSharp.AgentInterface.RefScope.Id.get -> uint
+PowerSharp.AgentInterface.RefScope.Kind.get -> PowerSharp.AgentInterface.RefScopeKind
+PowerSharp.AgentInterface.RefScope.Name.get -> string?
+PowerSharp.AgentInterface.RefScope.RefScope() -> void
+override PowerSharp.AgentInterface.RefScope.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.RefScope.GetHashCode() -> int
+override PowerSharp.AgentInterface.RefScope.ToString() -> string!
+static PowerSharp.AgentInterface.RefScope.Deck.get -> PowerSharp.AgentInterface.RefScope
+static PowerSharp.AgentInterface.RefScope.HandoutMaster.get -> PowerSharp.AgentInterface.RefScope
+static PowerSharp.AgentInterface.RefScope.Image(string! hash) -> PowerSharp.AgentInterface.RefScope
+static PowerSharp.AgentInterface.RefScope.Layout(uint id) -> PowerSharp.AgentInterface.RefScope
+static PowerSharp.AgentInterface.RefScope.Master(uint id) -> PowerSharp.AgentInterface.RefScope
+static PowerSharp.AgentInterface.RefScope.Notes(uint id) -> PowerSharp.AgentInterface.RefScope
+static PowerSharp.AgentInterface.RefScope.NotesMaster.get -> PowerSharp.AgentInterface.RefScope
+static PowerSharp.AgentInterface.RefScope.Section(uint id) -> PowerSharp.AgentInterface.RefScope
+static PowerSharp.AgentInterface.RefScope.Slide(uint id) -> PowerSharp.AgentInterface.RefScope
+static PowerSharp.AgentInterface.RefScope.Theme(string! name) -> PowerSharp.AgentInterface.RefScope
+static PowerSharp.AgentInterface.RefScope.operator !=(PowerSharp.AgentInterface.RefScope left, PowerSharp.AgentInterface.RefScope right) -> bool
+static PowerSharp.AgentInterface.RefScope.operator ==(PowerSharp.AgentInterface.RefScope left, PowerSharp.AgentInterface.RefScope right) -> bool
+PowerSharp.AgentInterface.RefScopeKind
+PowerSharp.AgentInterface.RefScopeKind.Deck = 0 -> PowerSharp.AgentInterface.RefScopeKind
+PowerSharp.AgentInterface.RefScopeKind.Slide = 1 -> PowerSharp.AgentInterface.RefScopeKind
+PowerSharp.AgentInterface.RefScopeKind.Layout = 2 -> PowerSharp.AgentInterface.RefScopeKind
+PowerSharp.AgentInterface.RefScopeKind.Master = 3 -> PowerSharp.AgentInterface.RefScopeKind
+PowerSharp.AgentInterface.RefScopeKind.Notes = 4 -> PowerSharp.AgentInterface.RefScopeKind
+PowerSharp.AgentInterface.RefScopeKind.NotesMaster = 5 -> PowerSharp.AgentInterface.RefScopeKind
+PowerSharp.AgentInterface.RefScopeKind.HandoutMaster = 6 -> PowerSharp.AgentInterface.RefScopeKind
+PowerSharp.AgentInterface.RefScopeKind.Section = 7 -> PowerSharp.AgentInterface.RefScopeKind
+PowerSharp.AgentInterface.RefScopeKind.Image = 8 -> PowerSharp.AgentInterface.RefScopeKind
+PowerSharp.AgentInterface.RefScopeKind.Theme = 9 -> PowerSharp.AgentInterface.RefScopeKind
+PowerSharp.AgentInterface.RefStep
+PowerSharp.AgentInterface.RefStep.Column.get -> int
+PowerSharp.AgentInterface.RefStep.Equals(PowerSharp.AgentInterface.RefStep other) -> bool
+PowerSharp.AgentInterface.RefStep.Id.get -> uint
+PowerSharp.AgentInterface.RefStep.Index.get -> int
+PowerSharp.AgentInterface.RefStep.Key.get -> string?
+PowerSharp.AgentInterface.RefStep.Kind.get -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStep.Name.get -> string!
+PowerSharp.AgentInterface.RefStep.RefStep() -> void
+override PowerSharp.AgentInterface.RefStep.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.RefStep.GetHashCode() -> int
+override PowerSharp.AgentInterface.RefStep.ToString() -> string!
+static PowerSharp.AgentInterface.RefStep.Cell(int row, int column) -> PowerSharp.AgentInterface.RefStep
+static PowerSharp.AgentInterface.RefStep.Create(PowerSharp.AgentInterface.RefStepKind kind) -> PowerSharp.AgentInterface.RefStep
+static PowerSharp.AgentInterface.RefStep.Paragraph(int index) -> PowerSharp.AgentInterface.RefStep
+static PowerSharp.AgentInterface.RefStep.Run(int index) -> PowerSharp.AgentInterface.RefStep
+static PowerSharp.AgentInterface.RefStep.Shape(uint id) -> PowerSharp.AgentInterface.RefStep
+static PowerSharp.AgentInterface.RefStep.Text.get -> PowerSharp.AgentInterface.RefStep
+static PowerSharp.AgentInterface.RefStep.WithId(PowerSharp.AgentInterface.RefStepKind kind, uint id) -> PowerSharp.AgentInterface.RefStep
+static PowerSharp.AgentInterface.RefStep.WithIndex(PowerSharp.AgentInterface.RefStepKind kind, int index) -> PowerSharp.AgentInterface.RefStep
+static PowerSharp.AgentInterface.RefStep.WithKey(PowerSharp.AgentInterface.RefStepKind kind, string! key) -> PowerSharp.AgentInterface.RefStep
+static PowerSharp.AgentInterface.RefStep.operator !=(PowerSharp.AgentInterface.RefStep left, PowerSharp.AgentInterface.RefStep right) -> bool
+static PowerSharp.AgentInterface.RefStep.operator ==(PowerSharp.AgentInterface.RefStep left, PowerSharp.AgentInterface.RefStep right) -> bool
+PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Shape = 0 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Text = 1 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Paragraph = 2 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Run = 3 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Math = 4 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Cell = 5 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Chart = 6 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Series = 7 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Point = 8 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Axis = 9 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Title = 10 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Legend = 11 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.LegendEntry = 12 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.DataLabels = 13 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Trendline = 14 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.ErrorBars = 15 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.PlotArea = 16 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.DataTable = 17 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Floor = 18 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.BackWall = 19 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.SideWall = 20 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.UpBars = 21 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.DownBars = 22 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Workbook = 23 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Sheet = 24 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Node = 25 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Transition = 26 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Timing = 27 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.MainSequence = 28 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.InteractiveSequence = 29 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Effect = 30 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Control = 31 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Caption = 32 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Bookmark = 33 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Trace = 34 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.ZoomItem = 35 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefStepKind.Comment = 36 -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.RefSyntaxError
+PowerSharp.AgentInterface.RefSyntaxError.Message.get -> string!
+PowerSharp.AgentInterface.RefSyntaxError.Position.get -> int
+override PowerSharp.AgentInterface.RefSyntaxError.ToString() -> string!
+override PowerSharp.AgentInterface.RefError.ToString() -> string!
+override PowerSharp.AgentInterface.RefResolution.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.RefResolution.GetHashCode() -> int
+override PowerSharp.AgentInterface.RefResolution.ToString() -> string!
+override PowerSharp.AgentInterface.RefStepResult.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.RefStepResult.GetHashCode() -> int
+PowerSharp.AgentInterface.ElementRef.Resolve(PowerSharp.Presentation! presentation) -> PowerSharp.AgentInterface.RefResolution
+PowerSharp.AgentInterface.IRefStepResolver
+PowerSharp.AgentInterface.IRefStepResolver.Kind.get -> PowerSharp.AgentInterface.RefStepKind
+PowerSharp.AgentInterface.IRefStepResolver.Resolve(object! parent, PowerSharp.AgentInterface.RefStep refStep) -> PowerSharp.AgentInterface.RefStepResult
+PowerSharp.AgentInterface.RefError
+PowerSharp.AgentInterface.RefError.ClosestNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.RefError.Message.get -> string!
+PowerSharp.AgentInterface.RefError.NearestAncestor.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.AgentInterface.RefError.Reason.get -> PowerSharp.AgentInterface.RefErrorReason
+PowerSharp.AgentInterface.RefError.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.AgentInterface.RefError.StepIndex.get -> int
+PowerSharp.AgentInterface.RefErrorReason
+PowerSharp.AgentInterface.RefErrorReason.IndexOutOfRange = 1 -> PowerSharp.AgentInterface.RefErrorReason
+PowerSharp.AgentInterface.RefErrorReason.NotFound = 0 -> PowerSharp.AgentInterface.RefErrorReason
+PowerSharp.AgentInterface.RefErrorReason.NotSupported = 3 -> PowerSharp.AgentInterface.RefErrorReason
+PowerSharp.AgentInterface.RefErrorReason.StepNotApplicable = 2 -> PowerSharp.AgentInterface.RefErrorReason
+PowerSharp.AgentInterface.RefResolution
+PowerSharp.AgentInterface.RefResolution.Equals(PowerSharp.AgentInterface.RefResolution other) -> bool
+PowerSharp.AgentInterface.RefResolution.Error.get -> PowerSharp.AgentInterface.RefError?
+PowerSharp.AgentInterface.RefResolution.Node.get -> object?
+PowerSharp.AgentInterface.RefResolution.RefResolution() -> void
+PowerSharp.AgentInterface.RefResolution.Succeeded.get -> bool
+PowerSharp.AgentInterface.RefResolver
+PowerSharp.AgentInterface.RefResolver.RefResolver(System.Collections.Generic.IEnumerable<PowerSharp.AgentInterface.IRefStepResolver!>! stepResolvers) -> void
+PowerSharp.AgentInterface.RefResolver.Resolve(PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.ElementRef! reference) -> PowerSharp.AgentInterface.RefResolution
+PowerSharp.AgentInterface.RefResolver.StepResolvers.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.IRefStepResolver!>!
+PowerSharp.AgentInterface.RefResolver.TryResolve(PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.ElementRef! reference, out object? node, out PowerSharp.AgentInterface.RefError? error) -> bool
+PowerSharp.AgentInterface.RefStepResult
+PowerSharp.AgentInterface.RefStepResult.Equals(PowerSharp.AgentInterface.RefStepResult other) -> bool
+PowerSharp.AgentInterface.RefStepResult.IsApplicable.get -> bool
+PowerSharp.AgentInterface.RefStepResult.IsFound.get -> bool
+PowerSharp.AgentInterface.RefStepResult.Message.get -> string?
+PowerSharp.AgentInterface.RefStepResult.Node.get -> object?
+PowerSharp.AgentInterface.RefStepResult.Reason.get -> PowerSharp.AgentInterface.RefErrorReason
+PowerSharp.AgentInterface.RefStepResult.RefStepResult() -> void
+static PowerSharp.AgentInterface.RefResolution.operator !=(PowerSharp.AgentInterface.RefResolution left, PowerSharp.AgentInterface.RefResolution right) -> bool
+static PowerSharp.AgentInterface.RefResolution.operator ==(PowerSharp.AgentInterface.RefResolution left, PowerSharp.AgentInterface.RefResolution right) -> bool
+static PowerSharp.AgentInterface.RefResolver.Default.get -> PowerSharp.AgentInterface.RefResolver!
+static PowerSharp.AgentInterface.RefStepResult.Failed(PowerSharp.AgentInterface.RefErrorReason reason, string! message) -> PowerSharp.AgentInterface.RefStepResult
+static PowerSharp.AgentInterface.RefStepResult.Found(object! node) -> PowerSharp.AgentInterface.RefStepResult
+static PowerSharp.AgentInterface.RefStepResult.NotApplicable.get -> PowerSharp.AgentInterface.RefStepResult
+static PowerSharp.AgentInterface.RefStepResult.operator !=(PowerSharp.AgentInterface.RefStepResult left, PowerSharp.AgentInterface.RefStepResult right) -> bool
+static PowerSharp.AgentInterface.RefStepResult.operator ==(PowerSharp.AgentInterface.RefStepResult left, PowerSharp.AgentInterface.RefStepResult right) -> bool
+PowerSharp.Formats.ImportedUnitReport.Created.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Formats.ImportedUnitReport.Deconstruct(out string! Unit, out PowerSharp.AgentInterface.ElementRef? Created, out string? ModeUsed, out string? FallbackReason, out int Shapes, out int TextBoxes, out int Pictures, out int Tables, out int UnmappedGlyphs, out double? FidelityScore) -> void
+PowerSharp.Formats.ImportedUnitReport.ImportedUnitReport(string! Unit, PowerSharp.AgentInterface.ElementRef? Created, string? ModeUsed, string? FallbackReason, int Shapes, int TextBoxes, int Pictures, int Tables, int UnmappedGlyphs, double? FidelityScore) -> void
+override PowerSharp.AgentInterface.RefAliasResult.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.RefAliasResult.GetHashCode() -> int
+override PowerSharp.AgentInterface.RefAliasResult.ToString() -> string!
+override PowerSharp.AgentInterface.TextRange.ToString() -> string!
+override PowerSharp.AgentInterface.TextRangeSegment.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.TextRangeSegment.GetHashCode() -> int
+override PowerSharp.AgentInterface.TextRangeSegment.ToString() -> string!
+PowerSharp.AgentInterface.IRefStepResolver.TryGetStep(object! parent, object! node, out PowerSharp.AgentInterface.RefStep refStep) -> bool
+PowerSharp.AgentInterface.RefAliases
+PowerSharp.AgentInterface.RefAliasResult
+PowerSharp.AgentInterface.RefAliasResult.Equals(PowerSharp.AgentInterface.RefAliasResult other) -> bool
+PowerSharp.AgentInterface.RefAliasResult.Error.get -> PowerSharp.AgentInterface.RefError?
+PowerSharp.AgentInterface.RefAliasResult.Message.get -> string?
+PowerSharp.AgentInterface.RefAliasResult.Ref.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.AgentInterface.RefAliasResult.RefAliasResult() -> void
+PowerSharp.AgentInterface.RefAliasResult.Succeeded.get -> bool
+PowerSharp.AgentInterface.RefAliasResult.SyntaxError.get -> PowerSharp.AgentInterface.RefSyntaxError?
+PowerSharp.AgentInterface.RefError.ValidLength.get -> int?
+PowerSharp.AgentInterface.RefErrorReason.Ambiguous = 4 -> PowerSharp.AgentInterface.RefErrorReason
+PowerSharp.AgentInterface.RefErrorReason.InvalidRange = 5 -> PowerSharp.AgentInterface.RefErrorReason
+PowerSharp.AgentInterface.RefResolver.Of(object! node) -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.AgentInterface.RefResolver.TryOf(object? node, out PowerSharp.AgentInterface.ElementRef? reference) -> bool
+PowerSharp.AgentInterface.TextRange
+PowerSharp.AgentInterface.TextRange.Body.get -> PowerSharp.RichText.TextBody?
+PowerSharp.AgentInterface.TextRange.End.get -> int
+PowerSharp.AgentInterface.TextRange.EndParagraphIndex.get -> int
+PowerSharp.AgentInterface.TextRange.EndParagraphOffset.get -> int
+PowerSharp.AgentInterface.TextRange.IsEmpty.get -> bool
+PowerSharp.AgentInterface.TextRange.Length.get -> int
+PowerSharp.AgentInterface.TextRange.Paragraph.get -> PowerSharp.RichText.Paragraph?
+PowerSharp.AgentInterface.TextRange.Range.get -> PowerSharp.AgentInterface.RefRange
+PowerSharp.AgentInterface.TextRange.Segments.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.TextRangeSegment>!
+PowerSharp.AgentInterface.TextRange.Start.get -> int
+PowerSharp.AgentInterface.TextRange.StartParagraphIndex.get -> int
+PowerSharp.AgentInterface.TextRange.StartParagraphOffset.get -> int
+PowerSharp.AgentInterface.TextRange.TextLength.get -> int
+PowerSharp.AgentInterface.TextRange.ToRef() -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.AgentInterface.TextRange.ToRef(PowerSharp.AgentInterface.RefResolver! resolver) -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.AgentInterface.TextRangeSegment
+PowerSharp.AgentInterface.TextRangeSegment.Equals(PowerSharp.AgentInterface.TextRangeSegment other) -> bool
+PowerSharp.AgentInterface.TextRangeSegment.IsParagraphBreak.get -> bool
+PowerSharp.AgentInterface.TextRangeSegment.IsWholeItem.get -> bool
+PowerSharp.AgentInterface.TextRangeSegment.Item.get -> PowerSharp.RichText.InlineItem?
+PowerSharp.AgentInterface.TextRangeSegment.ItemEnd.get -> int
+PowerSharp.AgentInterface.TextRangeSegment.ItemIndex.get -> int
+PowerSharp.AgentInterface.TextRangeSegment.ItemStart.get -> int
+PowerSharp.AgentInterface.TextRangeSegment.Length.get -> int
+PowerSharp.AgentInterface.TextRangeSegment.Paragraph.get -> PowerSharp.RichText.Paragraph!
+PowerSharp.AgentInterface.TextRangeSegment.ParagraphIndex.get -> int
+PowerSharp.AgentInterface.TextRangeSegment.ParagraphStart.get -> int
+PowerSharp.AgentInterface.TextRangeSegment.TextRangeSegment() -> void
+static PowerSharp.AgentInterface.ElementRef.Of(object! node) -> PowerSharp.AgentInterface.ElementRef!
+static PowerSharp.AgentInterface.ElementRef.TryOf(object? node, out PowerSharp.AgentInterface.ElementRef? reference) -> bool
+static PowerSharp.AgentInterface.RefAliases.Normalize(PowerSharp.Presentation! presentation, string! text) -> PowerSharp.AgentInterface.RefAliasResult
+static PowerSharp.AgentInterface.RefAliases.Normalize(PowerSharp.Presentation! presentation, System.ReadOnlySpan<char> text) -> PowerSharp.AgentInterface.RefAliasResult
+static PowerSharp.AgentInterface.RefAliases.TryNormalize(PowerSharp.Presentation! presentation, string? text, out PowerSharp.AgentInterface.ElementRef? reference) -> bool
+static PowerSharp.AgentInterface.RefAliasResult.operator !=(PowerSharp.AgentInterface.RefAliasResult left, PowerSharp.AgentInterface.RefAliasResult right) -> bool
+static PowerSharp.AgentInterface.RefAliasResult.operator ==(PowerSharp.AgentInterface.RefAliasResult left, PowerSharp.AgentInterface.RefAliasResult right) -> bool
+static PowerSharp.AgentInterface.TextRange.Create(PowerSharp.RichText.Paragraph! paragraph, PowerSharp.AgentInterface.RefRange range) -> PowerSharp.AgentInterface.TextRange!
+static PowerSharp.AgentInterface.TextRange.Create(PowerSharp.RichText.Paragraph! paragraph) -> PowerSharp.AgentInterface.TextRange!
+static PowerSharp.AgentInterface.TextRange.Create(PowerSharp.RichText.TextBody! body, PowerSharp.AgentInterface.RefRange range) -> PowerSharp.AgentInterface.TextRange!
+static PowerSharp.AgentInterface.TextRange.Create(PowerSharp.RichText.TextBody! body) -> PowerSharp.AgentInterface.TextRange!
+static PowerSharp.AgentInterface.TextRange.TryResolve(PowerSharp.AgentInterface.RefResolver! resolver, PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.ElementRef! reference, out PowerSharp.AgentInterface.TextRange? range, out PowerSharp.AgentInterface.RefError? error) -> bool
+static PowerSharp.AgentInterface.TextRange.TryResolve(PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.ElementRef! reference, out PowerSharp.AgentInterface.TextRange? range, out PowerSharp.AgentInterface.RefError? error) -> bool
+static PowerSharp.AgentInterface.TextRangeSegment.operator !=(PowerSharp.AgentInterface.TextRangeSegment left, PowerSharp.AgentInterface.TextRangeSegment right) -> bool
+static PowerSharp.AgentInterface.TextRangeSegment.operator ==(PowerSharp.AgentInterface.TextRangeSegment left, PowerSharp.AgentInterface.TextRangeSegment right) -> bool
+PowerSharp.Formats.Conversion.ConversionLoss.ConversionLoss(string! Code, PowerSharp.Formats.Conversion.ConversionLossKind Kind, PowerSharp.Formats.Conversion.LossSeverity Severity, string! Feature, PowerSharp.AgentInterface.ElementRef? Target, int Occurrences, string! Action) -> void
+PowerSharp.Formats.Conversion.ConversionLoss.Deconstruct(out string! Code, out PowerSharp.Formats.Conversion.ConversionLossKind Kind, out PowerSharp.Formats.Conversion.LossSeverity Severity, out string! Feature, out PowerSharp.AgentInterface.ElementRef? Target, out int Occurrences, out string! Action) -> void
+PowerSharp.Formats.Conversion.ConversionLoss.Target.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Diffing.DiffChange.AfterRef.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Diffing.DiffChange.BeforeRef.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Diffing.DiffChange.DiffChange(PowerSharp.Diffing.DiffChangeKind kind, PowerSharp.Diffing.DiffElementKind elementKind, PowerSharp.AgentInterface.ElementRef? beforeRef, PowerSharp.AgentInterface.ElementRef? afterRef, string? propertyPath = null, System.Text.Json.JsonElement? beforeValue = null, System.Text.Json.JsonElement? afterValue = null) -> void
+static PowerSharp.Diffing.DiffChange.Added(PowerSharp.Diffing.DiffElementKind elementKind, PowerSharp.AgentInterface.ElementRef! afterRef, System.Text.Json.JsonElement? afterValue = null) -> PowerSharp.Diffing.DiffChange!
+static PowerSharp.Diffing.DiffChange.Changed(PowerSharp.Diffing.DiffElementKind elementKind, PowerSharp.AgentInterface.ElementRef! beforeRef, PowerSharp.AgentInterface.ElementRef! afterRef, string! propertyPath, System.Text.Json.JsonElement beforeValue, System.Text.Json.JsonElement afterValue) -> PowerSharp.Diffing.DiffChange!
+static PowerSharp.Diffing.DiffChange.Moved(PowerSharp.Diffing.DiffElementKind elementKind, PowerSharp.AgentInterface.ElementRef! beforeRef, PowerSharp.AgentInterface.ElementRef! afterRef, System.Text.Json.JsonElement? beforeValue = null, System.Text.Json.JsonElement? afterValue = null) -> PowerSharp.Diffing.DiffChange!
+static PowerSharp.Diffing.DiffChange.Removed(PowerSharp.Diffing.DiffElementKind elementKind, PowerSharp.AgentInterface.ElementRef! beforeRef, System.Text.Json.JsonElement? beforeValue = null) -> PowerSharp.Diffing.DiffChange!
+abstract PowerSharp.AgentInterface.Operations.DeckOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.DeckOperation!
+abstract PowerSharp.AgentInterface.Operations.OperationDescriptor.Apply(PowerSharp.AgentInterface.Operations.DeckOperation! operation, PowerSharp.AgentInterface.Operations.ApplyContext! context) -> void
+abstract PowerSharp.AgentInterface.Operations.OperationDescriptor.Validate(PowerSharp.AgentInterface.Operations.DeckOperation! operation, PowerSharp.AgentInterface.Operations.ValidationContext! context) -> void
+const PowerSharp.AgentInterface.Operations.OperationDescriptor.MaxNameLength = 64 -> int
+override PowerSharp.AgentInterface.Operations.DeckOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.DeckOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.DeckOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.OperationDescriptor.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.OperationDescriptor<TOperation>.Apply(PowerSharp.AgentInterface.Operations.DeckOperation! operation, PowerSharp.AgentInterface.Operations.ApplyContext! context) -> void
+override PowerSharp.AgentInterface.Operations.OperationDescriptor<TOperation>.Validate(PowerSharp.AgentInterface.Operations.DeckOperation! operation, PowerSharp.AgentInterface.Operations.ValidationContext! context) -> void
+PowerSharp.AgentInterface.Operations.ApplyContext
+PowerSharp.AgentInterface.Operations.ApplyContext.Changed.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.AgentInterface.Operations.ApplyContext.Created.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.AgentInterface.Operations.ApplyContext.Deleted.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.AgentInterface.Operations.ApplyContext.OperationIndex.get -> int
+PowerSharp.AgentInterface.Operations.ApplyContext.Presentation.get -> PowerSharp.Presentation!
+PowerSharp.AgentInterface.Operations.ApplyContext.ReportChanged(PowerSharp.AgentInterface.ElementRef! reference) -> void
+PowerSharp.AgentInterface.Operations.ApplyContext.ReportCreated(PowerSharp.AgentInterface.ElementRef! reference) -> void
+PowerSharp.AgentInterface.Operations.ApplyContext.ReportDeleted(PowerSharp.AgentInterface.ElementRef! reference) -> void
+PowerSharp.AgentInterface.Operations.DeckOperation
+PowerSharp.AgentInterface.Operations.DeckOperation.As.get -> string?
+PowerSharp.AgentInterface.Operations.DeckOperation.As.init -> void
+PowerSharp.AgentInterface.Operations.DeckOperation.DeckOperation(PowerSharp.AgentInterface.Operations.DeckOperation! original) -> void
+PowerSharp.AgentInterface.Operations.DeckOperation.DeckOperation(string! op) -> void
+PowerSharp.AgentInterface.Operations.DeckOperation.Id.get -> string?
+PowerSharp.AgentInterface.Operations.DeckOperation.Id.init -> void
+PowerSharp.AgentInterface.Operations.DeckOperation.Op.get -> string!
+PowerSharp.AgentInterface.Operations.IOperationModule
+PowerSharp.AgentInterface.Operations.IOperationModule.Name.get -> string!
+PowerSharp.AgentInterface.Operations.IOperationModule.Operations.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OperationDescriptor!>!
+PowerSharp.AgentInterface.Operations.OperationApplier<TOperation>
+PowerSharp.AgentInterface.Operations.OperationDescriptor
+PowerSharp.AgentInterface.Operations.OperationDescriptor.Flags.get -> PowerSharp.AgentInterface.Operations.OperationFlags
+PowerSharp.AgentInterface.Operations.OperationDescriptor.GetSchema() -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.OperationDescriptor.Group.get -> string!
+PowerSharp.AgentInterface.Operations.OperationDescriptor.IsDestructive.get -> bool
+PowerSharp.AgentInterface.Operations.OperationDescriptor.IsIdempotent.get -> bool
+PowerSharp.AgentInterface.Operations.OperationDescriptor.IsReadOnly.get -> bool
+PowerSharp.AgentInterface.Operations.OperationDescriptor.JsonTypeInfo.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo!
+PowerSharp.AgentInterface.Operations.OperationDescriptor.Name.get -> string!
+PowerSharp.AgentInterface.Operations.OperationDescriptor.OperationType.get -> System.Type!
+PowerSharp.AgentInterface.Operations.OperationDescriptor<TOperation>
+PowerSharp.AgentInterface.Operations.OperationDescriptor<TOperation>.Applier.get -> PowerSharp.AgentInterface.Operations.OperationApplier<TOperation!>!
+PowerSharp.AgentInterface.Operations.OperationDescriptor<TOperation>.OperationDescriptor(string! name, string! group, PowerSharp.AgentInterface.Operations.OperationFlags flags, System.Text.Json.Serialization.Metadata.JsonTypeInfo<TOperation!>! jsonTypeInfo, System.Func<System.Text.Json.JsonElement>! schema, PowerSharp.AgentInterface.Operations.OperationValidator<TOperation!>! validator, PowerSharp.AgentInterface.Operations.OperationApplier<TOperation!>! applier) -> void
+PowerSharp.AgentInterface.Operations.OperationDescriptor<TOperation>.TypedJsonTypeInfo.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<TOperation!>!
+PowerSharp.AgentInterface.Operations.OperationDescriptor<TOperation>.Validator.get -> PowerSharp.AgentInterface.Operations.OperationValidator<TOperation!>!
+PowerSharp.AgentInterface.Operations.OperationFlags
+PowerSharp.AgentInterface.Operations.OperationFlags.Destructive = 2 -> PowerSharp.AgentInterface.Operations.OperationFlags
+PowerSharp.AgentInterface.Operations.OperationFlags.Idempotent = 4 -> PowerSharp.AgentInterface.Operations.OperationFlags
+PowerSharp.AgentInterface.Operations.OperationFlags.None = 0 -> PowerSharp.AgentInterface.Operations.OperationFlags
+PowerSharp.AgentInterface.Operations.OperationFlags.ReadOnly = 1 -> PowerSharp.AgentInterface.Operations.OperationFlags
+PowerSharp.AgentInterface.Operations.OperationValidator<TOperation>
+PowerSharp.AgentInterface.Operations.ValidationContext
+PowerSharp.AgentInterface.Operations.ValidationContext.OperationIndex.get -> int
+PowerSharp.AgentInterface.Operations.ValidationContext.Presentation.get -> PowerSharp.Presentation!
+static PowerSharp.AgentInterface.Operations.DeckOperation.operator !=(PowerSharp.AgentInterface.Operations.DeckOperation? left, PowerSharp.AgentInterface.Operations.DeckOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.DeckOperation.operator ==(PowerSharp.AgentInterface.Operations.DeckOperation? left, PowerSharp.AgentInterface.Operations.DeckOperation? right) -> bool
+virtual PowerSharp.AgentInterface.Operations.DeckOperation.EqualityContract.get -> System.Type!
+virtual PowerSharp.AgentInterface.Operations.DeckOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+virtual PowerSharp.AgentInterface.Operations.DeckOperation.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual PowerSharp.AgentInterface.Operations.OperationApplier<TOperation>.Invoke(TOperation! operation, PowerSharp.AgentInterface.Operations.ApplyContext! context) -> void
+virtual PowerSharp.AgentInterface.Operations.OperationValidator<TOperation>.Invoke(TOperation! operation, PowerSharp.AgentInterface.Operations.ValidationContext! context) -> void
+abstract PowerSharp.AgentInterface.Views.DeckViewContributor<TNode>.ContributeCore(TNode! node, PowerSharp.AgentInterface.Views.DeckViewNodeBuilder! builder) -> void
+abstract PowerSharp.AgentInterface.Views.DeckViewContributor<TNode>.Fields.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Views.DeckViewField!>!
+const PowerSharp.AgentInterface.Views.DeckViewField.MaxNameLength = 64 -> int
+override PowerSharp.AgentInterface.Views.DeckViewField.ToString() -> string!
+override PowerSharp.AgentInterface.Views.DeckViewNode.ToString() -> string!
+override PowerSharp.AgentInterface.Views.DeckViewObject.ToString() -> string!
+override PowerSharp.AgentInterface.Views.DeckViewValue.ToString() -> string!
+PowerSharp.AgentInterface.Views.DeckView
+PowerSharp.AgentInterface.Views.DeckView.Deck.get -> PowerSharp.AgentInterface.Views.DeckViewNode!
+PowerSharp.AgentInterface.Views.DeckView.Detail.get -> PowerSharp.AgentInterface.Views.DetailLevel
+PowerSharp.AgentInterface.Views.DeckView.ETag.get -> string!
+PowerSharp.AgentInterface.Views.DeckView.IsLayoutAvailable.get -> bool
+PowerSharp.AgentInterface.Views.DeckView.ToJson() -> string!
+PowerSharp.AgentInterface.Views.DeckView.Version.get -> long
+PowerSharp.AgentInterface.Views.DeckViewContributor<TNode>
+PowerSharp.AgentInterface.Views.DeckViewContributor<TNode>.Contribute(object! node, PowerSharp.AgentInterface.Views.DeckViewNodeBuilder! builder) -> void
+PowerSharp.AgentInterface.Views.DeckViewContributor<TNode>.DeckViewContributor() -> void
+PowerSharp.AgentInterface.Views.DeckViewContributor<TNode>.NodeType.get -> System.Type!
+PowerSharp.AgentInterface.Views.DeckViewContributors
+PowerSharp.AgentInterface.Views.DeckViewContributors.Contributors.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Views.IDeckViewContributor!>!
+PowerSharp.AgentInterface.Views.DeckViewContributors.DeckViewContributors(System.Collections.Generic.IEnumerable<PowerSharp.AgentInterface.Views.IDeckViewContributor!>! contributors) -> void
+PowerSharp.AgentInterface.Views.DeckViewField
+PowerSharp.AgentInterface.Views.DeckViewField.DeckViewField(string! name, PowerSharp.AgentInterface.Views.DetailLevel level, PowerSharp.AgentInterface.Views.DeckViewFieldKind kind = PowerSharp.AgentInterface.Views.DeckViewFieldKind.Value) -> void
+PowerSharp.AgentInterface.Views.DeckViewField.HoldsNodes.get -> bool
+PowerSharp.AgentInterface.Views.DeckViewField.Kind.get -> PowerSharp.AgentInterface.Views.DeckViewFieldKind
+PowerSharp.AgentInterface.Views.DeckViewField.Level.get -> PowerSharp.AgentInterface.Views.DetailLevel
+PowerSharp.AgentInterface.Views.DeckViewField.Name.get -> string!
+PowerSharp.AgentInterface.Views.DeckViewFieldKind
+PowerSharp.AgentInterface.Views.DeckViewFieldKind.DocumentText = 1 -> PowerSharp.AgentInterface.Views.DeckViewFieldKind
+PowerSharp.AgentInterface.Views.DeckViewFieldKind.Node = 2 -> PowerSharp.AgentInterface.Views.DeckViewFieldKind
+PowerSharp.AgentInterface.Views.DeckViewFieldKind.Nodes = 3 -> PowerSharp.AgentInterface.Views.DeckViewFieldKind
+PowerSharp.AgentInterface.Views.DeckViewFieldKind.Value = 0 -> PowerSharp.AgentInterface.Views.DeckViewFieldKind
+PowerSharp.AgentInterface.Views.DeckViewNode
+PowerSharp.AgentInterface.Views.DeckViewNode.Fields.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<PowerSharp.AgentInterface.Views.DeckViewField!, PowerSharp.AgentInterface.Views.DeckViewValue!>>!
+PowerSharp.AgentInterface.Views.DeckViewNode.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.AgentInterface.Views.DeckViewNode.this[string! name].get -> PowerSharp.AgentInterface.Views.DeckViewValue!
+PowerSharp.AgentInterface.Views.DeckViewNode.TryGetField(string! name, out PowerSharp.AgentInterface.Views.DeckViewValue? value) -> bool
+PowerSharp.AgentInterface.Views.DeckViewNodeBuilder
+PowerSharp.AgentInterface.Views.DeckViewNodeBuilder.AddChild(PowerSharp.AgentInterface.Views.DeckViewField! field, object! node, PowerSharp.AgentInterface.ElementRef! reference) -> bool
+PowerSharp.AgentInterface.Views.DeckViewNodeBuilder.AddChild(PowerSharp.AgentInterface.Views.DeckViewField! field, object! node) -> bool
+PowerSharp.AgentInterface.Views.DeckViewNodeBuilder.AddChildren(PowerSharp.AgentInterface.Views.DeckViewField! field, System.Collections.Generic.IEnumerable<object!>! nodes) -> bool
+PowerSharp.AgentInterface.Views.DeckViewNodeBuilder.Detail.get -> PowerSharp.AgentInterface.Views.DetailLevel
+PowerSharp.AgentInterface.Views.DeckViewNodeBuilder.Includes(PowerSharp.AgentInterface.Views.DeckViewField! field) -> bool
+PowerSharp.AgentInterface.Views.DeckViewNodeBuilder.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.AgentInterface.Views.DeckViewNodeBuilder.Set(PowerSharp.AgentInterface.Views.DeckViewField! field, PowerSharp.AgentInterface.Views.DeckViewValue! value) -> bool
+PowerSharp.AgentInterface.Views.DeckViewNodeBuilder.TryGetRef(object? node, out PowerSharp.AgentInterface.ElementRef? reference) -> bool
+PowerSharp.AgentInterface.Views.DeckViewObject
+PowerSharp.AgentInterface.Views.DeckViewObject.ContainsDocumentText.get -> bool
+PowerSharp.AgentInterface.Views.DeckViewObject.DeckViewObject(params System.ReadOnlySpan<System.Collections.Generic.KeyValuePair<string!, PowerSharp.AgentInterface.Views.DeckViewValue!>> members) -> void
+PowerSharp.AgentInterface.Views.DeckViewObject.DeckViewObject(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, PowerSharp.AgentInterface.Views.DeckViewValue!>>! members) -> void
+PowerSharp.AgentInterface.Views.DeckViewObject.Members.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, PowerSharp.AgentInterface.Views.DeckViewValue!>>!
+PowerSharp.AgentInterface.Views.DeckViewObject.this[string! name].get -> PowerSharp.AgentInterface.Views.DeckViewValue!
+PowerSharp.AgentInterface.Views.DeckViewObject.TryGetValue(string! name, out PowerSharp.AgentInterface.Views.DeckViewValue? value) -> bool
+PowerSharp.AgentInterface.Views.DeckViewValue
+PowerSharp.AgentInterface.Views.DeckViewValue.AsArray() -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Views.DeckViewValue!>!
+PowerSharp.AgentInterface.Views.DeckViewValue.AsBoolean() -> bool
+PowerSharp.AgentInterface.Views.DeckViewValue.AsInteger() -> long
+PowerSharp.AgentInterface.Views.DeckViewValue.AsNode() -> PowerSharp.AgentInterface.Views.DeckViewNode!
+PowerSharp.AgentInterface.Views.DeckViewValue.AsNumber() -> double
+PowerSharp.AgentInterface.Views.DeckViewValue.AsObject() -> PowerSharp.AgentInterface.Views.DeckViewObject!
+PowerSharp.AgentInterface.Views.DeckViewValue.AsRef() -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.AgentInterface.Views.DeckViewValue.AsString() -> string!
+PowerSharp.AgentInterface.Views.DeckViewValue.ContainsDocumentText.get -> bool
+PowerSharp.AgentInterface.Views.DeckViewValue.Kind.get -> PowerSharp.AgentInterface.Views.DeckViewValueKind
+PowerSharp.AgentInterface.Views.DeckViewValueKind
+PowerSharp.AgentInterface.Views.DeckViewValueKind.Array = 7 -> PowerSharp.AgentInterface.Views.DeckViewValueKind
+PowerSharp.AgentInterface.Views.DeckViewValueKind.Boolean = 1 -> PowerSharp.AgentInterface.Views.DeckViewValueKind
+PowerSharp.AgentInterface.Views.DeckViewValueKind.Integer = 2 -> PowerSharp.AgentInterface.Views.DeckViewValueKind
+PowerSharp.AgentInterface.Views.DeckViewValueKind.Node = 9 -> PowerSharp.AgentInterface.Views.DeckViewValueKind
+PowerSharp.AgentInterface.Views.DeckViewValueKind.Null = 0 -> PowerSharp.AgentInterface.Views.DeckViewValueKind
+PowerSharp.AgentInterface.Views.DeckViewValueKind.Number = 3 -> PowerSharp.AgentInterface.Views.DeckViewValueKind
+PowerSharp.AgentInterface.Views.DeckViewValueKind.Object = 8 -> PowerSharp.AgentInterface.Views.DeckViewValueKind
+PowerSharp.AgentInterface.Views.DeckViewValueKind.Ref = 6 -> PowerSharp.AgentInterface.Views.DeckViewValueKind
+PowerSharp.AgentInterface.Views.DeckViewValueKind.Text = 5 -> PowerSharp.AgentInterface.Views.DeckViewValueKind
+PowerSharp.AgentInterface.Views.DeckViewValueKind.Token = 4 -> PowerSharp.AgentInterface.Views.DeckViewValueKind
+PowerSharp.AgentInterface.Views.DetailLevel
+PowerSharp.AgentInterface.Views.DetailLevel.Content = 1 -> PowerSharp.AgentInterface.Views.DetailLevel
+PowerSharp.AgentInterface.Views.DetailLevel.Full = 4 -> PowerSharp.AgentInterface.Views.DetailLevel
+PowerSharp.AgentInterface.Views.DetailLevel.Layout = 2 -> PowerSharp.AgentInterface.Views.DetailLevel
+PowerSharp.AgentInterface.Views.DetailLevel.Outline = 0 -> PowerSharp.AgentInterface.Views.DetailLevel
+PowerSharp.AgentInterface.Views.DetailLevel.Style = 3 -> PowerSharp.AgentInterface.Views.DetailLevel
+PowerSharp.AgentInterface.Views.IDeckViewContributor
+PowerSharp.AgentInterface.Views.IDeckViewContributor.Contribute(object! node, PowerSharp.AgentInterface.Views.DeckViewNodeBuilder! builder) -> void
+PowerSharp.AgentInterface.Views.IDeckViewContributor.Fields.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Views.DeckViewField!>!
+PowerSharp.AgentInterface.Views.IDeckViewContributor.NodeType.get -> System.Type!
+static PowerSharp.AgentInterface.Views.DeckViewContributors.Default.get -> PowerSharp.AgentInterface.Views.DeckViewContributors!
+static PowerSharp.AgentInterface.Views.DeckViewValue.FromArray(params System.ReadOnlySpan<PowerSharp.AgentInterface.Views.DeckViewValue!> items) -> PowerSharp.AgentInterface.Views.DeckViewValue!
+static PowerSharp.AgentInterface.Views.DeckViewValue.FromArray(System.Collections.Generic.IEnumerable<PowerSharp.AgentInterface.Views.DeckViewValue!>! items) -> PowerSharp.AgentInterface.Views.DeckViewValue!
+static PowerSharp.AgentInterface.Views.DeckViewValue.FromBoolean(bool value) -> PowerSharp.AgentInterface.Views.DeckViewValue!
+static PowerSharp.AgentInterface.Views.DeckViewValue.FromInteger(long value) -> PowerSharp.AgentInterface.Views.DeckViewValue!
+static PowerSharp.AgentInterface.Views.DeckViewValue.FromNumber(double value) -> PowerSharp.AgentInterface.Views.DeckViewValue!
+static PowerSharp.AgentInterface.Views.DeckViewValue.FromObject(PowerSharp.AgentInterface.Views.DeckViewObject? value) -> PowerSharp.AgentInterface.Views.DeckViewValue!
+static PowerSharp.AgentInterface.Views.DeckViewValue.FromRef(PowerSharp.AgentInterface.ElementRef? value) -> PowerSharp.AgentInterface.Views.DeckViewValue!
+static PowerSharp.AgentInterface.Views.DeckViewValue.FromText(string? value) -> PowerSharp.AgentInterface.Views.DeckViewValue!
+static PowerSharp.AgentInterface.Views.DeckViewValue.FromToken(string? value) -> PowerSharp.AgentInterface.Views.DeckViewValue!
+static PowerSharp.AgentInterface.Views.DeckViewValue.Null.get -> PowerSharp.AgentInterface.Views.DeckViewValue!
+override PowerSharp.AgentInterface.TextRefTarget.ToString() -> string!
+PowerSharp.AgentInterface.TextRefKind
+PowerSharp.AgentInterface.TextRefKind.Body = 0 -> PowerSharp.AgentInterface.TextRefKind
+PowerSharp.AgentInterface.TextRefKind.Item = 2 -> PowerSharp.AgentInterface.TextRefKind
+PowerSharp.AgentInterface.TextRefKind.Paragraph = 1 -> PowerSharp.AgentInterface.TextRefKind
+PowerSharp.AgentInterface.TextRefResolver
+PowerSharp.AgentInterface.TextRefTarget
+PowerSharp.AgentInterface.TextRefTarget.Body.get -> PowerSharp.RichText.TextBody?
+PowerSharp.AgentInterface.TextRefTarget.Item.get -> PowerSharp.RichText.InlineItem?
+PowerSharp.AgentInterface.TextRefTarget.ItemIndex.get -> int
+PowerSharp.AgentInterface.TextRefTarget.Kind.get -> PowerSharp.AgentInterface.TextRefKind
+PowerSharp.AgentInterface.TextRefTarget.Paragraph.get -> PowerSharp.RichText.Paragraph?
+PowerSharp.AgentInterface.TextRefTarget.ParagraphIndex.get -> int
+PowerSharp.AgentInterface.TextRefTarget.Range.get -> PowerSharp.AgentInterface.TextRange!
+static PowerSharp.AgentInterface.TextRefResolver.TryResolve(PowerSharp.AgentInterface.RefResolver! resolver, PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.ElementRef! reference, out PowerSharp.AgentInterface.TextRefTarget? target, out PowerSharp.AgentInterface.RefError? error) -> bool
+static PowerSharp.AgentInterface.TextRefResolver.TryResolve(PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.ElementRef! reference, out PowerSharp.AgentInterface.TextRefTarget? target, out PowerSharp.AgentInterface.RefError? error) -> bool
+static PowerSharp.AgentInterface.TextRefResolver.TryResolveBody(PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.ElementRef! reference, out PowerSharp.RichText.TextBody? body, out PowerSharp.AgentInterface.RefError? error) -> bool
+static PowerSharp.AgentInterface.TextRefResolver.TryResolveItem(PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.ElementRef! reference, out PowerSharp.RichText.InlineItem? item, out PowerSharp.AgentInterface.RefError? error) -> bool
+static PowerSharp.AgentInterface.TextRefResolver.TryResolveParagraph(PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.ElementRef! reference, out PowerSharp.RichText.Paragraph? paragraph, out PowerSharp.AgentInterface.RefError? error) -> bool
+PowerSharp.AgentInterface.Operations.OperationRegistry
+PowerSharp.AgentInterface.Operations.OperationRegistry.Count.get -> int
+PowerSharp.AgentInterface.Operations.OperationRegistry.GetClosestNames(string! name) -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.OperationRegistry.GetDescriptor(PowerSharp.AgentInterface.Operations.DeckOperation! operation) -> PowerSharp.AgentInterface.Operations.OperationDescriptor!
+PowerSharp.AgentInterface.Operations.OperationRegistry.GetUnknownOperationError(string! name) -> PowerSharp.AgentInterface.Operations.UnknownOperationError!
+PowerSharp.AgentInterface.Operations.OperationRegistry.Modules.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.IOperationModule!>!
+PowerSharp.AgentInterface.Operations.OperationRegistry.OperationListTypeInfo.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.DeckOperation!>!>!
+PowerSharp.AgentInterface.Operations.OperationRegistry.Operations.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OperationDescriptor!>!
+PowerSharp.AgentInterface.Operations.OperationRegistry.OperationTypeInfo.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<PowerSharp.AgentInterface.Operations.DeckOperation!>!
+PowerSharp.AgentInterface.Operations.OperationRegistry.SerializerOptions.get -> System.Text.Json.JsonSerializerOptions!
+PowerSharp.AgentInterface.Operations.OperationRegistry.TryGetDescriptor(string! name, out PowerSharp.AgentInterface.Operations.OperationDescriptor? descriptor) -> bool
+PowerSharp.AgentInterface.Operations.OperationRegistryBuilder
+PowerSharp.AgentInterface.Operations.OperationRegistryBuilder.Add(PowerSharp.AgentInterface.Operations.IOperationModule! module) -> PowerSharp.AgentInterface.Operations.OperationRegistryBuilder!
+PowerSharp.AgentInterface.Operations.OperationRegistryBuilder.Build() -> PowerSharp.AgentInterface.Operations.OperationRegistry!
+PowerSharp.AgentInterface.Operations.OperationRegistryBuilder.OperationRegistryBuilder() -> void
+PowerSharp.AgentInterface.Operations.UnknownOperationError
+PowerSharp.AgentInterface.Operations.UnknownOperationError.Code.get -> string!
+PowerSharp.AgentInterface.Operations.UnknownOperationError.Expected.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.UnknownOperationError.Message.get -> string!
+PowerSharp.AgentInterface.Operations.UnknownOperationError.Name.get -> string!
+const PowerSharp.AgentInterface.Operations.UnknownOperationError.ErrorCode = "PSA3807" -> string!
+override PowerSharp.AgentInterface.Operations.UnknownOperationError.ToString() -> string!
 PowerSharp.Spreadsheet.Cell.SetFormula(string! formula) -> void
 PowerSharp.Security.XadesLevel
 PowerSharp.Security.XadesLevel.BaselineB = 0 -> PowerSharp.Security.XadesLevel

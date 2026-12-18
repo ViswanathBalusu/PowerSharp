@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using PowerSharp.RichText;
 
-namespace PowerSharp.Agent.Refs;
+namespace PowerSharp.AgentInterface;
 
 /// <summary>What a text ref addresses (<see cref="TextRefTarget.Kind"/>).</summary>
 /// <remarks>The values are stable: new kinds are only ever appended.</remarks>

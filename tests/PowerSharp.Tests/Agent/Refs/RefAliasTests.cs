@@ -1,6 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.Agent.Refs;
+using PowerSharp.AgentInterface;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using static PowerSharp.Tests.Agent.Refs.RefFixtures;

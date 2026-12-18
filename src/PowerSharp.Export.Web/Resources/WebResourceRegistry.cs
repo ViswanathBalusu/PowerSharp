@@ -6,7 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Threading;
-using PowerSharp.Agent.Refs;
+using PowerSharp.AgentInterface;
 using PowerSharp.Export.Web.Html;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Rendering.Export;

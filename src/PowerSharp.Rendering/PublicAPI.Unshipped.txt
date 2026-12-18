@@ -3,6 +3,13 @@ PowerSharp.Rendering.Export.IPageExporter
 PowerSharp.Rendering.Export.IPageExporter.Export(PowerSharp.Presentation! presentation, System.IO.Stream! output) -> void
 PowerSharp.Rendering.Export.IPageExporter.ExportAsync(PowerSharp.Presentation! presentation, System.IO.Stream! output, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 PowerSharp.Rendering.Export.IPageExporter.Format.get -> string!
+const PowerSharp.Rendering.Raster.RasterBackendOptions.DefaultGlyphCacheBytes = 16777216 -> long
+override PowerSharp.Rendering.Raster.RasterBackendOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Raster.RasterBackendOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Raster.RasterBackendOptions.ToString() -> string!
+override PowerSharp.Rendering.Raster.RasterLimits.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Raster.RasterLimits.GetHashCode() -> int
+override PowerSharp.Rendering.Raster.RasterLimits.ToString() -> string!
 PowerSharp.Rendering.Raster.ManagedRasterBackend
 PowerSharp.Rendering.Raster.ManagedRasterBackend.BeginDocument(PowerSharp.Graphics.Backends.DocumentInfo! info) -> void
 PowerSharp.Rendering.Raster.ManagedRasterBackend.Capabilities.get -> PowerSharp.Graphics.Backends.BackendCapabilities
@@ -42,13 +49,6 @@ PowerSharp.Rendering.Raster.RasterLimits.MaxRenderDimension.init -> void
 PowerSharp.Rendering.Raster.RasterLimits.MaxRenderPixels.get -> long
 PowerSharp.Rendering.Raster.RasterLimits.MaxRenderPixels.init -> void
 PowerSharp.Rendering.Raster.RasterLimits.RasterLimits(long MaxRenderPixels = 268435456, int MaxRenderDimension = 32768, long MaxRasterIslandPixels = 67108864, int MaxRasterLayerDepth = 64, long MaxRasterLayerPixels = 1073741824, float MaxEffectRadiusPoints = 500) -> void
-const PowerSharp.Rendering.Raster.RasterBackendOptions.DefaultGlyphCacheBytes = 16777216 -> long
-override PowerSharp.Rendering.Raster.RasterBackendOptions.Equals(object? obj) -> bool
-override PowerSharp.Rendering.Raster.RasterBackendOptions.GetHashCode() -> int
-override PowerSharp.Rendering.Raster.RasterBackendOptions.ToString() -> string!
-override PowerSharp.Rendering.Raster.RasterLimits.Equals(object? obj) -> bool
-override PowerSharp.Rendering.Raster.RasterLimits.GetHashCode() -> int
-override PowerSharp.Rendering.Raster.RasterLimits.ToString() -> string!
 static PowerSharp.Rendering.Raster.RasterBackendOptions.Default.get -> PowerSharp.Rendering.Raster.RasterBackendOptions!
 static PowerSharp.Rendering.Raster.RasterBackendOptions.operator !=(PowerSharp.Rendering.Raster.RasterBackendOptions? left, PowerSharp.Rendering.Raster.RasterBackendOptions? right) -> bool
 static PowerSharp.Rendering.Raster.RasterBackendOptions.operator ==(PowerSharp.Rendering.Raster.RasterBackendOptions? left, PowerSharp.Rendering.Raster.RasterBackendOptions? right) -> bool
@@ -56,6 +56,7 @@ static PowerSharp.Rendering.Raster.RasterLimits.Default.get -> PowerSharp.Render
 static PowerSharp.Rendering.Raster.RasterLimits.operator !=(PowerSharp.Rendering.Raster.RasterLimits? left, PowerSharp.Rendering.Raster.RasterLimits? right) -> bool
 static PowerSharp.Rendering.Raster.RasterLimits.operator ==(PowerSharp.Rendering.Raster.RasterLimits? left, PowerSharp.Rendering.Raster.RasterLimits? right) -> bool
 static PowerSharp.Rendering.Raster.RasterLimits.From(PowerSharp.Primitives.Limits.ResourceLimits! limits) -> PowerSharp.Rendering.Raster.RasterLimits!
+const PowerSharp.Rendering.Export.RectGradientDecomposition.OverlapPoints = 0.05 -> float
 PowerSharp.Rendering.Export.RectGradientDecomposition
 PowerSharp.Rendering.Export.RectGradientWedge
 PowerSharp.Rendering.Export.RectGradientWedge.AxisEnd.get -> PowerSharp.Primitives.Geometry.PointF
@@ -67,10 +68,11 @@ PowerSharp.Rendering.Export.RectGradientWedgeSide.Bottom = 3 -> PowerSharp.Rende
 PowerSharp.Rendering.Export.RectGradientWedgeSide.Left = 0 -> PowerSharp.Rendering.Export.RectGradientWedgeSide
 PowerSharp.Rendering.Export.RectGradientWedgeSide.Right = 1 -> PowerSharp.Rendering.Export.RectGradientWedgeSide
 PowerSharp.Rendering.Export.RectGradientWedgeSide.Top = 2 -> PowerSharp.Rendering.Export.RectGradientWedgeSide
-const PowerSharp.Rendering.Export.RectGradientDecomposition.OverlapPoints = 0.05 -> float
 override PowerSharp.Rendering.Export.RectGradientWedge.ToString() -> string!
 static PowerSharp.Rendering.Export.RectGradientDecomposition.Decompose(PowerSharp.Primitives.Geometry.RectangleF focus, PowerSharp.Primitives.Geometry.RectangleF bounds, PowerSharp.Primitives.Geometry.RectangleF coverBounds) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Export.RectGradientWedge!>!
 PowerSharp.Rendering.Export.SlideFrameDecorator
+static PowerSharp.Rendering.Export.SlideFrameDecorator.AddFrame(PowerSharp.Graphics.DisplayList! page, PowerSharp.Rendering.Export.SlideFrameStyle! style) -> PowerSharp.Graphics.DisplayList!
+static PowerSharp.Rendering.Export.SlideFrameDecorator.AddFrame(PowerSharp.Graphics.DisplayList! page, PowerSharp.Rendering.Export.SlideFrameStyle! style, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics, PowerSharp.Primitives.Limits.ResourceLimits? limits) -> PowerSharp.Graphics.DisplayList!
 PowerSharp.Rendering.Export.SlideFrameStyle
 PowerSharp.Rendering.Export.SlideFrameStyle.<Clone>$() -> PowerSharp.Rendering.Export.SlideFrameStyle!
 PowerSharp.Rendering.Export.SlideFrameStyle.Color.get -> PowerSharp.Primitives.Colors.ColorF
@@ -84,46 +86,51 @@ PowerSharp.Rendering.Export.SlideFrameStyle.WidthPoints.init -> void
 override PowerSharp.Rendering.Export.SlideFrameStyle.Equals(object? obj) -> bool
 override PowerSharp.Rendering.Export.SlideFrameStyle.GetHashCode() -> int
 override PowerSharp.Rendering.Export.SlideFrameStyle.ToString() -> string!
-static PowerSharp.Rendering.Export.SlideFrameDecorator.AddFrame(PowerSharp.Graphics.DisplayList! page, PowerSharp.Rendering.Export.SlideFrameStyle! style) -> PowerSharp.Graphics.DisplayList!
-static PowerSharp.Rendering.Export.SlideFrameDecorator.AddFrame(PowerSharp.Graphics.DisplayList! page, PowerSharp.Rendering.Export.SlideFrameStyle! style, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics, PowerSharp.Primitives.Limits.ResourceLimits? limits) -> PowerSharp.Graphics.DisplayList!
 static PowerSharp.Rendering.Export.SlideFrameStyle.operator !=(PowerSharp.Rendering.Export.SlideFrameStyle? left, PowerSharp.Rendering.Export.SlideFrameStyle? right) -> bool
 static PowerSharp.Rendering.Export.SlideFrameStyle.operator ==(PowerSharp.Rendering.Export.SlideFrameStyle? left, PowerSharp.Rendering.Export.SlideFrameStyle? right) -> bool
+PowerSharp.Rendering.Export.IExportOutput
+PowerSharp.Rendering.Export.IExportOutput.CreateFile(string! relativePath, string! contentType) -> System.IO.Stream!
+PowerSharp.Rendering.Export.IExportOutput.Exists(string! relativePath) -> bool
+PowerSharp.Rendering.Export.ExportPathValidator
+const PowerSharp.Rendering.Export.ExportPathValidator.MaxPathLength = 260 -> int
+static PowerSharp.Rendering.Export.ExportPathValidator.TryValidate(string? relativePath, out string? problem) -> bool
+static PowerSharp.Rendering.Export.ExportPathValidator.Validate(string! relativePath, string! paramName = "relativePath") -> void
 PowerSharp.Rendering.Export.DirectoryExportOutput
 PowerSharp.Rendering.Export.DirectoryExportOutput.CreateFile(string! relativePath, string! contentType) -> System.IO.Stream!
 PowerSharp.Rendering.Export.DirectoryExportOutput.DirectoryExportOutput(string! root, bool overwrite = false) -> void
 PowerSharp.Rendering.Export.DirectoryExportOutput.Exists(string! relativePath) -> bool
-PowerSharp.Rendering.Export.ExportPathValidator
-PowerSharp.Rendering.Export.IExportOutput
-PowerSharp.Rendering.Export.IExportOutput.CreateFile(string! relativePath, string! contentType) -> System.IO.Stream!
-PowerSharp.Rendering.Export.IExportOutput.Exists(string! relativePath) -> bool
-PowerSharp.Rendering.Export.MemoryExportOutput
-PowerSharp.Rendering.Export.MemoryExportOutput.CreateFile(string! relativePath, string! contentType) -> System.IO.Stream!
-PowerSharp.Rendering.Export.MemoryExportOutput.Exists(string! relativePath) -> bool
-PowerSharp.Rendering.Export.MemoryExportOutput.Files.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.ReadOnlyMemory<byte>>!
-PowerSharp.Rendering.Export.MemoryExportOutput.MemoryExportOutput() -> void
 PowerSharp.Rendering.Export.ZipExportOutput
 PowerSharp.Rendering.Export.ZipExportOutput.CreateFile(string! relativePath, string! contentType) -> System.IO.Stream!
 PowerSharp.Rendering.Export.ZipExportOutput.Dispose() -> void
 PowerSharp.Rendering.Export.ZipExportOutput.Exists(string! relativePath) -> bool
 PowerSharp.Rendering.Export.ZipExportOutput.ZipExportOutput(System.IO.Stream! zip, bool leaveOpen = false) -> void
-const PowerSharp.Rendering.Export.ExportPathValidator.MaxPathLength = 260 -> int
-static PowerSharp.Rendering.Export.ExportPathValidator.TryValidate(string? relativePath, out string? problem) -> bool
-static PowerSharp.Rendering.Export.ExportPathValidator.Validate(string! relativePath, string! paramName = "relativePath") -> void
+PowerSharp.Rendering.Export.MemoryExportOutput
+PowerSharp.Rendering.Export.MemoryExportOutput.CreateFile(string! relativePath, string! contentType) -> System.IO.Stream!
+PowerSharp.Rendering.Export.MemoryExportOutput.Exists(string! relativePath) -> bool
+PowerSharp.Rendering.Export.MemoryExportOutput.Files.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.ReadOnlyMemory<byte>>!
+PowerSharp.Rendering.Export.MemoryExportOutput.MemoryExportOutput() -> void
+~override PowerSharp.Rendering.Export.ExportProgress.Equals(object obj) -> bool
+~override PowerSharp.Rendering.Export.ExportProgress.ToString() -> string
+const PowerSharp.Rendering.Export.ExportProgress.FinishPhase = "finish" -> string!
+const PowerSharp.Rendering.Export.ExportProgress.FontsPhase = "fonts" -> string!
+const PowerSharp.Rendering.Export.ExportProgress.ScenePhase = "scene" -> string!
+const PowerSharp.Rendering.Export.ExportProgress.WritePhase = "write" -> string!
+override PowerSharp.Rendering.Export.ExportPageSelection.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Export.ExportPageSelection.GetHashCode() -> int
+override PowerSharp.Rendering.Export.ExportPageSelection.ToString() -> string!
+override PowerSharp.Rendering.Export.ExportProgress.GetHashCode() -> int
+override PowerSharp.Rendering.Export.ExportRuntimeOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Export.ExportRuntimeOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Export.ExportRuntimeOptions.ToString() -> string!
+override PowerSharp.Rendering.Export.ExportSummary.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Export.ExportSummary.GetHashCode() -> int
+override PowerSharp.Rendering.Export.ExportSummary.ToString() -> string!
 PowerSharp.Rendering.Export.ExportPageSelection
 PowerSharp.Rendering.Export.ExportPageSelection.<Clone>$() -> PowerSharp.Rendering.Export.ExportPageSelection!
 PowerSharp.Rendering.Export.ExportPageSelection.Equals(PowerSharp.Rendering.Export.ExportPageSelection? other) -> bool
 PowerSharp.Rendering.Export.ExportPageSelection.IncludeHidden.get -> bool
 PowerSharp.Rendering.Export.ExportPageSelection.IncludeHidden.init -> void
 PowerSharp.Rendering.Export.ExportPageSelection.Resolve(PowerSharp.Presentation! presentation) -> System.Collections.Generic.IReadOnlyList<int>!
-override PowerSharp.Rendering.Export.ExportPageSelection.Equals(object? obj) -> bool
-override PowerSharp.Rendering.Export.ExportPageSelection.GetHashCode() -> int
-override PowerSharp.Rendering.Export.ExportPageSelection.ToString() -> string!
-static PowerSharp.Rendering.Export.ExportPageSelection.All.get -> PowerSharp.Rendering.Export.ExportPageSelection!
-static PowerSharp.Rendering.Export.ExportPageSelection.FromPositions(params int[]! positions) -> PowerSharp.Rendering.Export.ExportPageSelection!
-static PowerSharp.Rendering.Export.ExportPageSelection.FromRefs(System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Refs.ElementRef!>! slides) -> PowerSharp.Rendering.Export.ExportPageSelection!
-static PowerSharp.Rendering.Export.ExportPageSelection.Parse(string! ranges) -> PowerSharp.Rendering.Export.ExportPageSelection!
-static PowerSharp.Rendering.Export.ExportPageSelection.operator !=(PowerSharp.Rendering.Export.ExportPageSelection? left, PowerSharp.Rendering.Export.ExportPageSelection? right) -> bool
-static PowerSharp.Rendering.Export.ExportPageSelection.operator ==(PowerSharp.Rendering.Export.ExportPageSelection? left, PowerSharp.Rendering.Export.ExportPageSelection? right) -> bool
 PowerSharp.Rendering.Export.ExportProgress
 PowerSharp.Rendering.Export.ExportProgress.Deconstruct(out int PagesDone, out int PageCount, out string! Phase) -> void
 PowerSharp.Rendering.Export.ExportProgress.Equals(PowerSharp.Rendering.Export.ExportProgress other) -> bool
@@ -162,25 +169,18 @@ PowerSharp.Rendering.Export.ExportSummary.Format.get -> string!
 PowerSharp.Rendering.Export.ExportSummary.Format.init -> void
 PowerSharp.Rendering.Export.ExportSummary.PageCount.get -> int
 PowerSharp.Rendering.Export.ExportSummary.PageCount.init -> void
-const PowerSharp.Rendering.Export.ExportProgress.FinishPhase = "finish" -> string!
-const PowerSharp.Rendering.Export.ExportProgress.FontsPhase = "fonts" -> string!
-const PowerSharp.Rendering.Export.ExportProgress.ScenePhase = "scene" -> string!
-const PowerSharp.Rendering.Export.ExportProgress.WritePhase = "write" -> string!
-override PowerSharp.Rendering.Export.ExportProgress.GetHashCode() -> int
-override PowerSharp.Rendering.Export.ExportRuntimeOptions.Equals(object? obj) -> bool
-override PowerSharp.Rendering.Export.ExportRuntimeOptions.GetHashCode() -> int
-override PowerSharp.Rendering.Export.ExportRuntimeOptions.ToString() -> string!
-override PowerSharp.Rendering.Export.ExportSummary.Equals(object? obj) -> bool
-override PowerSharp.Rendering.Export.ExportSummary.GetHashCode() -> int
-override PowerSharp.Rendering.Export.ExportSummary.ToString() -> string!
+static PowerSharp.Rendering.Export.ExportPageSelection.All.get -> PowerSharp.Rendering.Export.ExportPageSelection!
+static PowerSharp.Rendering.Export.ExportPageSelection.FromPositions(params int[]! positions) -> PowerSharp.Rendering.Export.ExportPageSelection!
+static PowerSharp.Rendering.Export.ExportPageSelection.FromRefs(System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>! slides) -> PowerSharp.Rendering.Export.ExportPageSelection!
+static PowerSharp.Rendering.Export.ExportPageSelection.operator !=(PowerSharp.Rendering.Export.ExportPageSelection? left, PowerSharp.Rendering.Export.ExportPageSelection? right) -> bool
+static PowerSharp.Rendering.Export.ExportPageSelection.operator ==(PowerSharp.Rendering.Export.ExportPageSelection? left, PowerSharp.Rendering.Export.ExportPageSelection? right) -> bool
+static PowerSharp.Rendering.Export.ExportPageSelection.Parse(string! ranges) -> PowerSharp.Rendering.Export.ExportPageSelection!
 static PowerSharp.Rendering.Export.ExportProgress.operator !=(PowerSharp.Rendering.Export.ExportProgress left, PowerSharp.Rendering.Export.ExportProgress right) -> bool
 static PowerSharp.Rendering.Export.ExportProgress.operator ==(PowerSharp.Rendering.Export.ExportProgress left, PowerSharp.Rendering.Export.ExportProgress right) -> bool
 static PowerSharp.Rendering.Export.ExportRuntimeOptions.operator !=(PowerSharp.Rendering.Export.ExportRuntimeOptions? left, PowerSharp.Rendering.Export.ExportRuntimeOptions? right) -> bool
 static PowerSharp.Rendering.Export.ExportRuntimeOptions.operator ==(PowerSharp.Rendering.Export.ExportRuntimeOptions? left, PowerSharp.Rendering.Export.ExportRuntimeOptions? right) -> bool
 static PowerSharp.Rendering.Export.ExportSummary.operator !=(PowerSharp.Rendering.Export.ExportSummary? left, PowerSharp.Rendering.Export.ExportSummary? right) -> bool
 static PowerSharp.Rendering.Export.ExportSummary.operator ==(PowerSharp.Rendering.Export.ExportSummary? left, PowerSharp.Rendering.Export.ExportSummary? right) -> bool
-~override PowerSharp.Rendering.Export.ExportProgress.Equals(object obj) -> bool
-~override PowerSharp.Rendering.Export.ExportProgress.ToString() -> string
+const PowerSharp.Rendering.Raster.RasterBackendOptions.DefaultStrokeOutlineCacheBytes = 4194304 -> long
 PowerSharp.Rendering.Raster.RasterBackendOptions.StrokeOutlineCacheBytes.get -> long
 PowerSharp.Rendering.Raster.RasterBackendOptions.StrokeOutlineCacheBytes.init -> void
-const PowerSharp.Rendering.Raster.RasterBackendOptions.DefaultStrokeOutlineCacheBytes = 4194304 -> long

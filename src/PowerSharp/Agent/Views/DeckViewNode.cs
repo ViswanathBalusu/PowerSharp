@@ -5,9 +5,8 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
-using PowerSharp.Agent.Refs;
 
-namespace PowerSharp.Agent.Views;
+namespace PowerSharp.AgentInterface.Views;
 
 /// <summary>
 /// One node of a <see cref="DeckView"/>: an addressable element (the deck, a slide, a shape, a text body, a paragraph, an area element)
