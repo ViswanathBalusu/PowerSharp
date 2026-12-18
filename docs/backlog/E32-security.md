@@ -312,7 +312,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.04.04 — DocSecurity, read-only recommended and mark as final
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T32.03.05
 - Spec: FR-SEC-096, FR-SEC-097, FR-SEC-098, SR-SEC-008
