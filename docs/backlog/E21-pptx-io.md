@@ -76,7 +76,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.01.05 — Value decoding integration
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T21.01.04, S04.05
 - Spec: FR-PPTX-027
