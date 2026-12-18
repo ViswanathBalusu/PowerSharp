@@ -1233,7 +1233,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.20.03 — Detect whole-package encryption on inspection
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T23.20.02
 - Spec: FR-ODP-348

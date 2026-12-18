@@ -7,6 +7,7 @@ using System.IO;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats;
 using PowerSharp.Formats.Odf;
+using PowerSharp.Formats.Odf.Crypto;
 using PowerSharp.Formats.Odf.Manifest;
 using PowerSharp.Formats.Ppt;
 using PowerSharp.Packaging.Cfb;
@@ -20,7 +21,8 @@ namespace PowerSharp.Security;
 /// Recognizes encrypted containers without a password and routes them to the decryptor that handles their scheme (spec 32 section 4.1,
 /// FR-SEC-001, FR-SEC-002, FR-SEC-011): encrypted OOXML packages (a compound file with <c>EncryptionInfo</c> and <c>EncryptedPackage</c>),
 /// encrypted PPT files (the encrypted header token of the <c>Current User</c> stream, chapter 22) and encrypted ODF packages
-/// (<c>manifest:encryption-data</c> in the manifest, chapter 23).
+/// (<c>manifest:encryption-data</c> in the manifest, chapter 23), including a whole-package archive whose manifest lists only the
+/// <c>encrypted-package</c> entry (FR-ODP-348).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -45,7 +47,8 @@ namespace PowerSharp.Security;
 /// reaches it (FR-SEC-011, FR-SEC-070).
 /// </para>
 /// <para>
-/// An ODF package is encrypted when any manifest entry has encryption data. OpenPGP key transport (<c>manifest:keyinfo</c>) is rejected with
+/// An ODF package is encrypted when any manifest entry has encryption data. A whole-package archive is found first
+/// (<see cref="EncryptedPackageReader.TryOpen"/>) and is classified from its one manifest entry; the inner package is never decrypted here. OpenPGP key transport (<c>manifest:keyinfo</c>) is rejected with
 /// PS2336, the code of chapter 23 for unsupported ODF encryption (FR-ODP-349); the algorithms of the entries are judged by the ODF decryptor.
 /// </para>
 /// </remarks>
@@ -110,7 +113,7 @@ internal static class EncryptedContainerDetector
             {
                 DetectedFormat.EncryptedOoxml => ClassifyOoxmlContainer(source, scope),
                 DetectedFormat.EncryptedPpt => new EncryptedContainerInfo(EncryptedContainerScheme.Rc4CryptoApi, PptFormatDetection.FromPath(fileName)),
-                DetectedFormat.Odp or DetectedFormat.Otp => ClassifyOdfPackage(source, scope),
+                DetectedFormat.Odp or DetectedFormat.Otp => ClassifyOdfPackage(source, scope, detection.Format),
                 _ => EncryptedContainerInfo.NotEncrypted,
             };
         }
@@ -344,8 +347,19 @@ internal static class EncryptedContainerDetector
         return ClassifyEncryptionInfo(head[..read]);
     }
 
-    private static EncryptedContainerInfo ClassifyOdfPackage(Stream source, OperationScope scope)
+    // A whole-package archive (FR-ODP-348) is looked for first: its outer archive has no content.xml, so the normal reader would take it for a damaged
+    // package. Only the outer archive and its manifest are read; the inner package is not decrypted.
+    private static EncryptedContainerInfo ClassifyOdfPackage(Stream source, OperationScope scope, DetectedFormat detected)
     {
+        using (var whole = EncryptedPackageReader.TryOpen(source, scope))
+        {
+            if (whole is not null)
+            {
+                return ClassifyOdf(whole.Manifest, detected == DetectedFormat.Otp ? DocumentFormat.Otp : DocumentFormat.Odp);
+            }
+        }
+
+        source.Position = 0;
         using var package = OdfPackage.Open(source, scope);
         return ClassifyOdf(package.GetManifest(), package.Format);
     }

@@ -9,6 +9,7 @@ using PowerSharp.Primitives.Operations;
 using PowerSharp.Security;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
+using PowerSharp.Tests.Formats.Odf.Crypto;
 
 namespace PowerSharp.Tests.Security;
 
@@ -163,6 +164,22 @@ public sealed class EncryptedContainerDetectorTests
         builder.Add("META-INF/manifest.xml", Encoding.ASCII.GetBytes(manifest));
         builder.Add("content.xml", encryption is null ? Encoding.ASCII.GetBytes(Xml) : [.. Enumerable.Range(0, 64).Select(static i => (byte)((i * 11) + 3))]);
         builder.Add("styles.xml", Encoding.ASCII.GetBytes(Xml.Replace("document-content", "document-styles", StringComparison.Ordinal)));
+        return builder.Build();
+    }
+
+    // A whole-package archive (FR-ODP-348): the manifest lists only the entry encrypted-package, whose bytes here are not a ciphertext of anything, so a
+    // test that passes has not decrypted it.
+    private static byte[] WholePackage(string mediaType, string? encryption)
+    {
+        string manifest = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+            + "<manifest:manifest xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\" manifest:version=\"1.3\">\n"
+            + Entry("/", mediaType)
+            + Entry("encrypted-package", "application/octet-stream", encryption)
+            + "</manifest:manifest>";
+        var builder = new ZipBuilder();
+        builder.Add("mimetype", Encoding.ASCII.GetBytes(mediaType));
+        builder.Add("META-INF/manifest.xml", Encoding.ASCII.GetBytes(manifest));
+        builder.Add("encrypted-package", [.. Enumerable.Range(0, 96).Select(static i => (byte)((i * 13) + 5))]);
         return builder.Build();
     }
 
@@ -486,6 +503,80 @@ public sealed class EncryptedContainerDetectorTests
         CollectionAssert.Contains(run.Codes, "PS2336", "The diagnostic is reported before the exception is thrown.");
     }
 
+    // ---- whole-package encryption (T23.20.03, FR-ODP-348) ----
+
+    [TestMethod]
+    [Requirement("FR-ODP-348")]
+    public void Detect_WholePackageArchivesOfTheReferenceScript_AreEncryptedOdfAndNothingIsReported()
+    {
+        using var run = new Run();
+
+        foreach (string base64 in new[] { EncryptedPackageFixtures.CbcPackage, EncryptedPackageFixtures.GcmPackage })
+        {
+            EncryptedContainerInfo info = run.Detect(Convert.FromBase64String(base64));
+
+            Assert.AreEqual(EncryptedContainerScheme.Odf, info.Scheme);
+            Assert.AreEqual(DocumentFormat.Odp, info.Format);
+            Assert.IsNull(info.Rejection);
+            Assert.IsTrue(info.IsEncrypted);
+            Assert.IsTrue(info.IsSupported);
+        }
+
+        Assert.AreEqual(0, run.Codes.Length, "A whole-package archive is not a damaged package.");
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-348")]
+    public void Detect_WholePackageWithBytesThatCannotBeDecrypted_IsStillReportedWithoutAPassword()
+    {
+        using var run = new Run();
+
+        EncryptedContainerInfo presentation = run.Detect(WholePackage(Presentation, AesEncryption));
+        EncryptedContainerInfo template = run.Detect(WholePackage(Template, BlowfishEncryption));
+
+        Assert.AreEqual(EncryptedContainerScheme.Odf, presentation.Scheme);
+        Assert.AreEqual(DocumentFormat.Odp, presentation.Format);
+        Assert.AreEqual(EncryptedContainerScheme.Odf, template.Scheme);
+        Assert.AreEqual(DocumentFormat.Otp, template.Format);
+        Assert.AreEqual(0, run.Codes.Length);
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-348")]
+    public void Detect_WholePackageWithOpenPgpKeyTransport_RaisesPS2336()
+    {
+        using var run = new Run();
+        byte[] package = WholePackage(Presentation, OpenPgpEncryption);
+
+        EncryptedContainerInfo described = run.Classify(package);
+        UnsupportedFormatException exception = Assert.ThrowsExactly<UnsupportedFormatException>(() => run.Detect(package));
+
+        Assert.AreEqual(EncryptedContainerScheme.Odf, described.Scheme);
+        AssertRejected(described, "PS2336", structural: false, "META-INF/manifest.xml");
+        Assert.AreEqual("PS2336", exception.Code.Value);
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-348")]
+    public void Detect_ArchiveWithAnEncryptedPackageEntryThatHasNoEncryptionData_IsAnOrdinaryPackage()
+    {
+        using var run = new Run();
+        string manifest = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+            + "<manifest:manifest xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\" manifest:version=\"1.3\">\n"
+            + Entry("/", Presentation)
+            + Entry("content.xml", "text/xml")
+            + Entry("encrypted-package", "application/octet-stream")
+            + "</manifest:manifest>";
+        byte[] archive = new ZipBuilder()
+            .Add("mimetype", Encoding.ASCII.GetBytes(Presentation))
+            .Add("META-INF/manifest.xml", Encoding.ASCII.GetBytes(manifest))
+            .Add("content.xml", Encoding.ASCII.GetBytes("<office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\"/>"))
+            .Add("encrypted-package", [1, 2, 3, 4])
+            .Build();
+
+        Assert.AreEqual(EncryptedContainerScheme.None, run.Detect(archive).Scheme);
+    }
+
     // ---- not encrypted, input handling ----
 
     [TestMethod]
@@ -511,7 +602,15 @@ public sealed class EncryptedContainerDetectorTests
     public void Classify_RestoresThePositionOfTheStream()
     {
         using var run = new Run();
-        byte[][] inputs = [OoxmlContainer(4, 4, 0x40), Ppt(EncryptedToken), Odf(Presentation, AesEncryption), Odf(Presentation, null), WordDocument()];
+        byte[][] inputs =
+        [
+            OoxmlContainer(4, 4, 0x40),
+            Ppt(EncryptedToken),
+            Odf(Presentation, AesEncryption),
+            Odf(Presentation, null),
+            WholePackage(Presentation, AesEncryption),
+            WordDocument(),
+        ];
 
         foreach (byte[] input in inputs)
         {

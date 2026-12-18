@@ -8,6 +8,7 @@ using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats;
 using PowerSharp.Formats.Odf;
+using PowerSharp.Formats.Odf.Crypto;
 using PowerSharp.Formats.Odf.Manifest;
 using PowerSharp.Formats.Ppt;
 using PowerSharp.Packaging.Cfb;
@@ -164,7 +165,7 @@ internal static class SecurityInspector
 
             if (detection.Format is DetectedFormat.Odp or DetectedFormat.Otp)
             {
-                return ExamineOdf(source, scope, services, describe);
+                return ExamineOdf(source, scope, services, describe, detection.Format);
             }
 
             return detection.Format switch
@@ -300,8 +301,19 @@ internal static class SecurityInspector
             : Encrypted(container, EncryptionDescriptorSummary.DescribeRc4(new EncryptionSettings().Rc4KeyBits), isDescriptorRead: false, propertiesReadable, signatures);
     }
 
-    private static SecurityInspection ExamineOdf(Stream source, OperationScope scope, IEncryptionServices services, bool describe)
+    private static SecurityInspection ExamineOdf(Stream source, OperationScope scope, IEncryptionServices services, bool describe, DetectedFormat detected)
     {
+        // A whole-package archive (FR-ODP-348) has no content.xml of its own; it is reported from its one manifest entry and the inner package, which
+        // holds the properties and the signatures, is neither decrypted nor read.
+        using (var whole = EncryptedPackageReader.TryOpen(source, scope))
+        {
+            if (whole is not null)
+            {
+                return ExamineWholePackage(whole, source, scope, services, describe, detected == DetectedFormat.Otp ? DocumentFormat.Otp : DocumentFormat.Odp);
+            }
+        }
+
+        source.Position = 0;
         using var package = OdfPackage.Open(source, scope);
         OdfManifest manifest = package.GetManifest();
         EncryptedContainerInfo container = EncryptedContainerDetector.ClassifyOdf(manifest, package.Format);
@@ -335,6 +347,34 @@ internal static class SecurityInspector
         }
 
         return Encrypted(container, description, isDescriptorRead, propertiesReadable, signatures);
+    }
+
+    private static SecurityInspection ExamineWholePackage(
+        EncryptedPackageReader whole,
+        Stream source,
+        OperationScope scope,
+        IEncryptionServices services,
+        bool describe,
+        DocumentFormat format)
+    {
+        EncryptedContainerInfo container = EncryptedContainerDetector.ClassifyOdf(whole.Manifest, format);
+
+        // The properties and the signatures are inside the encrypted package: the first cannot be read and the second cannot be known (FR-SEC-007).
+        EncryptionDescription? description = null;
+        bool isDescriptorRead = false;
+        if (describe)
+        {
+            source.Position = 0;
+            description = services.Describe(container, source, scope);
+            isDescriptorRead = description is not null;
+            if (description is null && EncryptionDescriptorSummary.FindOdfEncryption(whole.Manifest.Entries) is { } data)
+            {
+                description = EncryptionDescriptorSummary.DescribeOdf(data);
+                isDescriptorRead = true;
+            }
+        }
+
+        return Encrypted(container, description, isDescriptorRead, propertiesReadable: false);
     }
 
     private static SecurityInspection ExamineOoxml(Stream source, OperationScope scope, bool describe)

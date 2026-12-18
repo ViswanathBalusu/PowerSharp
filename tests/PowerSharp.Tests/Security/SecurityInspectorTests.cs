@@ -9,6 +9,7 @@ using PowerSharp.Primitives.Operations;
 using PowerSharp.Security;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
+using PowerSharp.Tests.Formats.Odf.Crypto;
 using BuilderPart = PowerSharp.Testing.Builders.OpcPart;
 
 namespace PowerSharp.Tests.Security;
@@ -692,6 +693,97 @@ public sealed class SecurityInspectorTests
         Assert.IsNull(inspection.Encryption);
         Assert.IsTrue(inspection.PropertiesReadable);
         Assert.AreEqual(true, inspection.HasSignatures);
+    }
+
+    // ---- whole-package encryption (T23.20.03, FR-ODP-348) ----
+
+    // The manifest of the archive lists only encrypted-package; its bytes are not a ciphertext of anything, so an inspection that passes has not decrypted it.
+    private static byte[] WholePackage(string? encryption)
+    {
+        string manifest = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+            + "<manifest:manifest xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\" manifest:version=\"1.3\">\n"
+            + Entry("/", OdfPresentation)
+            + Entry("encrypted-package", "application/octet-stream", encryption)
+            + "</manifest:manifest>";
+        var builder = new ZipBuilder();
+        builder.Add("mimetype", Encoding.ASCII.GetBytes(OdfPresentation));
+        builder.Add("META-INF/manifest.xml", Encoding.ASCII.GetBytes(manifest));
+        builder.Add("encrypted-package", [.. Enumerable.Range(0, 96).Select(static i => (byte)((i * 13) + 5))]);
+        return builder.Build();
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-348")]
+    public void Inspect_WholePackageWithAesCbc_ReportsTheAlgorithmsOfTheEncryptedPackageEntry()
+    {
+        using var run = new Run();
+
+        SecurityInspection inspection = run.Inspect(Convert.FromBase64String(EncryptedPackageFixtures.CbcPackage));
+
+        Assert.AreEqual(EncryptedContainerScheme.Odf, inspection.Container.Scheme);
+        Assert.AreEqual(DocumentFormat.Odp, inspection.Container.Format);
+        Assert.IsNull(inspection.Container.Rejection);
+        Assert.AreEqual(new EncryptionDescription(null, "AES-CBC", 256, "SHA256", 1000, HasIntegrity: false), inspection.Encryption);
+        Assert.IsTrue(inspection.IsEncrypted);
+        Assert.IsTrue(inspection.IsPasswordProtected);
+        Assert.IsTrue(inspection.IsDescriptorRead);
+        Assert.IsFalse(inspection.PropertiesReadable, "meta.xml is inside the encrypted package.");
+        Assert.IsNull(inspection.HasSignatures, "The signatures are inside the encrypted package.");
+        Assert.AreEqual(0, run.Codes.Length);
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-348")]
+    public void Inspect_WholePackageWithAesGcmAndArgon2_ReportsTheIntegrityAndTheArgon2Passes()
+    {
+        using var run = new Run();
+
+        SecurityInspection inspection = run.Inspect(Convert.FromBase64String(EncryptedPackageFixtures.GcmPackage));
+
+        Assert.AreEqual(EncryptedContainerScheme.Odf, inspection.Container.Scheme);
+        Assert.AreEqual(new EncryptionDescription(null, "AES-GCM", 256, "SHA256", 2, HasIntegrity: true), inspection.Encryption);
+        Assert.IsTrue(inspection.IsPasswordProtected);
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-348")]
+    public void Inspect_WholePackageThatCannotBeDecrypted_IsReportedWithoutAPasswordAndWithoutDecrypting()
+    {
+        using var run = new Run();
+
+        SecurityInspection inspection = run.Inspect(WholePackage(AesOdf));
+
+        Assert.AreEqual(EncryptedContainerScheme.Odf, inspection.Container.Scheme);
+        Assert.AreEqual(new EncryptionDescription(null, "AES-CBC", 256, "SHA256", 100_000, HasIntegrity: false), inspection.Encryption);
+        Assert.IsFalse(inspection.PropertiesReadable);
+        Assert.AreEqual(0, run.Codes.Length);
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-348")]
+    public void Inspect_WholePackageWithOpenPgpKeys_IsDescribedAndRejectedWithPS2336()
+    {
+        using var run = new Run();
+
+        SecurityInspection inspection = run.Inspect(WholePackage(OpenPgpOdf));
+
+        Assert.AreEqual("PS2336", inspection.Container.Rejection!.Descriptor.Code.Value);
+        Assert.IsTrue(inspection.IsEncrypted);
+        Assert.AreEqual("AES-CBC", inspection.Encryption!.Cipher);
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-348")]
+    public void CheckPassword_WholePackage_AsksTheVerifierOfTheOdfSchemeWithTheOuterArchive()
+    {
+        using var run = new Run();
+        var odf = new FakeServices(EncryptedContainerScheme.Odf);
+        using var stream = new MemoryStream(Convert.FromBase64String(EncryptedPackageFixtures.CbcPackage), writable: false);
+
+        bool accepted = SecurityInspector.CheckPassword(stream, run.Scope, null, RightPassword, new EncryptionServices(odf));
+
+        Assert.IsTrue(accepted);
+        Assert.AreEqual(DocumentFormat.Odp, odf.Opened.Single().Format);
     }
 
     // ---- rights management (FR-SEC-200, FR-SEC-201) ----
