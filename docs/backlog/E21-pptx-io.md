@@ -364,7 +364,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.04.05 — Notes-master and handout-master parts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.04.04
 - Spec: FR-PPTX-136, SR-PPTX-033
