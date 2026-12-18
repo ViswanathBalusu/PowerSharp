@@ -69,8 +69,14 @@ internal delegate bool XpsContentHandler(XpsPageEmitter emitter, Command command
 /// </para>
 /// <para>
 /// <b>What is not written yet.</b> A command whose writer belongs to a later story throws <see cref="NotSupportedException"/> naming that story, so that the output is never
-/// silently different from the display list (as the SVG and PDF emitters do), unless a <see cref="XpsContentHandler"/> writes it: fills and strokes with a gradient, pattern or image paint
-/// (S28.04), layers (T28.05.01), glyph runs (T28.06.01) and images (T28.08.02). Content that a clip with an empty path hides is skipped before that check.
+/// silently different from the display list (as the SVG and PDF emitters do), unless a <see cref="XpsContentHandler"/> writes it: fills and strokes with a rectangle, shape, pattern or image paint
+/// (S28.04), with a sweep gradient or a radial gradient that XPS cannot express (a focal radius, or a focal point that is not inside the end circle: raster islands, T28.05.03), layers (T28.05.01),
+/// glyph runs (T28.06.01) and images (T28.08.02). Content that a clip with an empty path hides is skipped before that check.
+/// </para>
+/// <para>
+/// <b>Brushes (FR-XPS-040 to FR-XPS-042, SR-XPS-013).</b> A solid paint is an attribute, and a linear or radial gradient the property element <c>Path.Fill</c> or <c>Path.Stroke</c>
+/// with a gradient brush (<see cref="XpsBrushWriter"/>). A gradient that draws nothing (all stops transparent, a transform that cannot be inverted) writes nothing, and one that is a single color
+/// (one stop, or an axis that is a point) is a solid fill.
 /// </para>
 /// <para>
 /// The emitter writes into the root canvas of a page that <see cref="FixedPageWriter.Begin"/> started; ending the page with <see cref="FixedPageWriter.Complete"/> is left to
@@ -450,14 +456,19 @@ internal sealed class XpsPageEmitter
     {
         DisplayList display = _display!;
         Path path = display.Resources[fill.Path];
-        ColorF color = SolidColor(display.Resources[fill.Paint], "A fill");
-        if (path.IsEmpty || !XpsPathWriter.IsVisible(color))
+        Paint paint = display.Resources[fill.Paint];
+        XpsBrushPlan plan = PlanPaint(paint, "A fill");
+        if (path.IsEmpty || plan.Outcome == XpsBrushOutcome.Nothing)
         {
             return;
         }
 
+        // The brush is formatted before the canvases are written, so that a value that cannot be written leaves no canvas behind.
+        XpsGradientBrush? brush = plan.Outcome == XpsBrushOutcome.Gradient ? XpsBrushWriter.Prepare(paint) : null;
         PrepareContent();
-        _ = XpsPathWriter.WriteFill(_page, path, fill.FillRule, color);
+        _ = brush is null
+            ? XpsPathWriter.WriteFill(_page, path, fill.FillRule, plan.Color)
+            : XpsPathWriter.WriteFill(_page, path, fill.FillRule, brush);
     }
 
     // FR-XPS-024 to FR-XPS-028, SR-XPS-013, SR-XPS-020: <Path Data="..." Stroke="..." StrokeThickness="..." .../>.
@@ -466,29 +477,40 @@ internal sealed class XpsPageEmitter
         DisplayList display = _display!;
         Path path = display.Resources[stroke.Path];
         StrokeStyle style = display.Resources[stroke.Stroke];
-        ColorF color = SolidColor(display.Resources[stroke.Paint], "A stroke");
-        if (path.IsEmpty || !XpsPathWriter.IsVisible(color))
+        Paint paint = display.Resources[stroke.Paint];
+        XpsBrushPlan plan = PlanPaint(paint, "A stroke");
+        if (path.IsEmpty || plan.Outcome == XpsBrushOutcome.Nothing)
         {
             return;
         }
 
+        XpsGradientBrush? brush = plan.Outcome == XpsBrushOutcome.Gradient ? XpsBrushWriter.Prepare(paint) : null;
         PrepareContent();
-        _ = XpsPathWriter.WriteStroke(_page, path, style, color);
+        _ = brush is null
+            ? XpsPathWriter.WriteStroke(_page, path, style, plan.Color)
+            : XpsPathWriter.WriteStroke(_page, path, style, brush);
     }
 
-    // The color of a paint that is a single color; the brushes of the other kinds belong to S28.04.
-    private static ColorF SolidColor(Paint paint, string use)
+    // FR-XPS-040 to FR-XPS-042: what a solid, linear-gradient or radial-gradient paint becomes; the brushes of the other kinds belong to the stories of S28.04, and the radial gradients XPS cannot
+    // express are raster islands (T28.05.03).
+    private static XpsBrushPlan PlanPaint(Paint paint, string use)
     {
-        if (paint is SolidPaint solid)
+        if (paint.Kind is PaintKind.Solid or PaintKind.LinearGradient or PaintKind.RadialGradient)
         {
-            return solid.Color;
+            XpsBrushPlan plan = XpsBrushWriter.Plan(paint);
+            if (plan.Outcome == XpsBrushOutcome.Island)
+            {
+                throw NotYet(use + " with a radial gradient whose focal radius is not zero or whose focal point is not inside its end circle", "the raster island writer of T28.05.03");
+            }
+
+            return plan;
         }
 
         throw NotYet(
             use + " with a " + paint.Kind + " paint",
             paint.Kind switch
             {
-                PaintKind.LinearGradient or PaintKind.RadialGradient or PaintKind.SweepGradient => "the gradient brush writer of T28.04.01",
+                PaintKind.SweepGradient => "the raster island writer of T28.05.03, because XPS has no sweep brush",
                 PaintKind.RectGradient or PaintKind.ShapeGradient => "the rectangle and shape gradient writer of T28.04.02",
                 PaintKind.Pattern => "the pattern brush writer of T28.04.03",
                 PaintKind.Image => "the image brush writer of T28.04.04",

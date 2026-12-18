@@ -201,7 +201,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.04.01 — Solid colors and gradient brushes
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T28.03.04
 - Spec: FR-XPS-040, FR-XPS-041, FR-XPS-042, FR-XPS-048, SR-XPS-021

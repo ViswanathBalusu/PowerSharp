@@ -753,7 +753,11 @@ public sealed class XpsPageEmitterTests
         var stops = GradientStops.Create([new GradientStop(0f, s_red), new GradientStop(1f, new ColorF(0f, 0f, 1f, 1f))]);
         (Paint Paint, string Story)[] cases =
         [
-            (new LinearGradientPaint(new PointF(0f, 0f), new PointF(1f, 0f), stops), "T28.04.01"),
+            // XPS has no sweep brush, and a radial gradient with a focal radius or a focal point outside its end circle is not a RadialGradientBrush (FR-XPS-042): both are raster islands.
+            (new SweepGradientPaint(new PointF(0f, 0f), 0f, 1f, stops), "T28.05.03"),
+            (new RadialGradientPaint(new PointF(0f, 0f), 2f, new PointF(0f, 0f), 5f, stops), "T28.05.03"),
+            (new RadialGradientPaint(new PointF(9f, 0f), 0f, new PointF(0f, 0f), 5f, stops), "T28.05.03"),
+            (new RectGradientPaint(new RectangleF(1f, 1f, 2f, 2f), new RectangleF(0f, 0f, 4f, 4f), stops), "T28.04.02"),
         ];
         foreach ((Paint paint, string story) in cases)
         {
@@ -769,6 +773,69 @@ public sealed class XpsPageEmitterTests
             Assert.Contains(story, exception.Message);
             Assert.Contains("stroke", exception.Message);
         }
+    }
+
+    [TestMethod]
+    [Requirement("FR-XPS-041")]
+    [Requirement("FR-XPS-042")]
+    [Requirement("SR-XPS-013")]
+    public void AGradientFillAndStroke_AreAPathWithAPropertyElementBrush()
+    {
+        var stops = GradientStops.Create([new GradientStop(0f, s_red), new GradientStop(1f, new ColorF(0f, 0f, 1f, 1f))]);
+        DisplayListBuilder builder = Builder();
+        builder.PushTransform(Translate(5f, 6f));
+        builder.FillPath(
+            builder.AddPath(Rectangle(1f, 1f)),
+            builder.AddPaint(new LinearGradientPaint(new PointF(0f, 0f), new PointF(1f, 0f), stops, ExtendMode.Reflect)),
+            FillRule.EvenOdd);
+        builder.StrokePath(
+            builder.AddPath(Rectangle(1f, 1f)),
+            builder.AddStroke(new StrokeStyle(1f)),
+            builder.AddPaint(new RadialGradientPaint(new PointF(0.5f, 0.5f), 0f, new PointF(0.5f, 0.5f), 2f, stops)));
+        builder.PopTransform();
+
+        Assert.AreEqual(
+            "Canvas[RenderTransform=1,0,0,1,5,6]("
+            + "Path[Data=F0 M 0,0 L 1,0 L 1,1 L 0,1 Z](Path.Fill(LinearGradientBrush[ColorInterpolationMode=SRgbLinearInterpolation;SpreadMethod=Reflect;MappingMode=Absolute;StartPoint=0,0;EndPoint=1,0]"
+            + "(LinearGradientBrush.GradientStops(GradientStop[Color=#FF0000;Offset=0]GradientStop[Color=#0000FF;Offset=1]))))"
+            + "Path[Data=F1 M 0,0 L 1,0 L 1,1 L 0,1 Z;" + StrokeAttributes() + "](Path.Stroke(RadialGradientBrush[ColorInterpolationMode=SRgbLinearInterpolation;SpreadMethod=Pad;MappingMode=Absolute;"
+            + "Center=0.5,0.5;GradientOrigin=0.5,0.5;RadiusX=2;RadiusY=2](RadialGradientBrush.GradientStops(GradientStop[Color=#FF0000;Offset=0]GradientStop[Color=#0000FF;Offset=1])))))",
+            EmitWithoutHandler(builder));
+    }
+
+    [TestMethod]
+    [Requirement("FR-XPS-041")]
+    public void AGradientThatIsOneColorOrNothing_IsASolidFillOrWritesNothing()
+    {
+        var blue = new ColorF(0f, 0f, 1f, 1f);
+        DisplayListBuilder builder = Builder();
+        builder.FillPath(builder.AddPath(Rectangle(1f, 1f)), builder.AddPaint(new LinearGradientPaint(new PointF(0f, 0f), new PointF(1f, 0f), GradientStops.Solid(blue))), FillRule.NonZero);
+        builder.FillPath(
+            builder.AddPath(Rectangle(1f, 1f)),
+            builder.AddPaint(new LinearGradientPaint(new PointF(2f, 2f), new PointF(2f, 2f), GradientStops.Create([new GradientStop(0f, s_red), new GradientStop(1f, blue)]))),
+            FillRule.NonZero);
+        var clear = new ColorF(1f, 0f, 0f, 0f);
+        builder.FillPath(
+            builder.AddPath(Rectangle(1f, 1f)),
+            builder.AddPaint(new LinearGradientPaint(new PointF(0f, 0f), new PointF(1f, 0f), GradientStops.Create([new GradientStop(0f, clear), new GradientStop(1f, clear)]))),
+            FillRule.NonZero);
+
+        Assert.AreEqual(
+            "Path[Data=F1 M 0,0 L 1,0 L 1,1 L 0,1 Z;Fill=#0000FF]Path[Data=F1 M 0,0 L 1,0 L 1,1 L 0,1 Z;Fill=#0000FF]",
+            EmitWithoutHandler(builder));
+    }
+
+    [TestMethod]
+    [Requirement("FR-XPS-041")]
+    public void AGradientOnAnEmptyPath_WritesNothing_NotEvenACanvas()
+    {
+        var stops = GradientStops.Create([new GradientStop(0f, s_red), new GradientStop(1f, new ColorF(0f, 0f, 1f, 1f))]);
+        DisplayListBuilder builder = Builder();
+        builder.PushTransform(Translate(5f, 6f));
+        builder.FillPath(builder.AddPath(Path.Empty), builder.AddPaint(new LinearGradientPaint(new PointF(0f, 0f), new PointF(1f, 0f), stops)), FillRule.NonZero);
+        builder.PopTransform();
+
+        Assert.AreEqual(string.Empty, EmitWithoutHandler(builder));
     }
 
     [TestMethod]

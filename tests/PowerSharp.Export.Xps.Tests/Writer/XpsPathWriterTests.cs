@@ -57,41 +57,7 @@ public sealed class XpsPathWriterTests
         }));
     }
 
-    [TestMethod]
-    [Requirement("FR-XPS-040")]
-    public void FormatColor_OmitsTheAlphaWhenOpaque_AndUsesUpperCase()
-    {
-        Assert.AreEqual("#FF0000", XpsPathWriter.FormatColor(s_red));
-        Assert.AreEqual("#0A1B2C", XpsPathWriter.FormatColor(ColorFExtensions.FromRgba8(new Rgba32(0x0A, 0x1B, 0x2C, 0xFF))));
-        Assert.AreEqual("#000000", XpsPathWriter.FormatColor(new ColorF(0f, 0f, 0f, 1f)));
-        Assert.AreEqual("#FFFFFF", XpsPathWriter.FormatColor(new ColorF(1f, 1f, 1f, 1f)));
-    }
-
-    [TestMethod]
-    [Requirement("FR-XPS-040")]
-    public void FormatColor_PutsTheAlphaFirst_WhenNotOpaque()
-    {
-        Assert.AreEqual("#80123456", XpsPathWriter.FormatColor(ColorFExtensions.FromRgba8(new Rgba32(0x12, 0x34, 0x56, 0x80))));
-        Assert.AreEqual("#01FEDCBA", XpsPathWriter.FormatColor(ColorFExtensions.FromRgba8(new Rgba32(0xFE, 0xDC, 0xBA, 0x01))));
-    }
-
-    [TestMethod]
-    [Requirement("FR-XPS-040")]
-    public void FormatColor_ClampsComponentsToEightBits()
-    {
-        Assert.AreEqual("#FF0000", XpsPathWriter.FormatColor(new ColorF(3f, -1f, float.NaN, 1f)));
-    }
-
-    [TestMethod]
-    [Requirement("FR-XPS-040")]
-    public void IsVisible_IsFalseOnlyForAnAlphaOfZeroAtEightBits()
-    {
-        Assert.IsFalse(XpsPathWriter.IsVisible(new ColorF(1f, 0f, 0f, 0f)));
-        Assert.IsFalse(XpsPathWriter.IsVisible(new ColorF(1f, 0f, 0f, 0.001f)), "An alpha of 0.001 quantizes to 0 at 8 bits: nothing would be drawn.");
-        Assert.IsTrue(XpsPathWriter.IsVisible(new ColorF(1f, 0f, 0f, 0.01f)));
-        Assert.IsTrue(XpsPathWriter.IsVisible(s_red));
-    }
-
+    // FormatColor and IsVisible moved to XpsBrushWriter (T28.04.01); their tests are in XpsBrushWriterTests.
     [TestMethod]
     [Requirement("FR-XPS-024")]
     [Requirement("SR-XPS-013")]
