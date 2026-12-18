@@ -279,8 +279,11 @@ internal static class RunPropertiesWriter
         gaps.ChildWritten();
     }
 
-    // Whether the properties declare anything, or hold preserved content that the emitter writes.
-    private static bool HasContent(RunProperties source, PreservedXmlEmitter? emitter)
+    /// <summary>Tells whether the properties declare anything, or hold preserved content that the emitter writes.</summary>
+    /// <param name="source">The properties.</param>
+    /// <param name="emitter">The emitter of the part, or <see langword="null"/> when preserved content is dropped.</param>
+    /// <returns><see langword="true"/> when <see cref="Write"/> has something to write.</returns>
+    internal static bool HasContent(RunProperties source, PreservedXmlEmitter? emitter)
     {
         return source.Kumimoji is not null
             || source.Language is not null

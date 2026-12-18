@@ -193,7 +193,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.02.07 — Text bodies, paragraphs and inline items both ways
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T11.02.02, T11.02.04, T11.02.06, T11.01.03
 - Spec: SR-TXT-120..131

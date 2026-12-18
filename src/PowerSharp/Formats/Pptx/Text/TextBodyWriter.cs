@@ -1,0 +1,486 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using PowerSharp.Equations;
+using PowerSharp.Formats.Pptx.Drawing;
+using PowerSharp.Formats.Pptx.Mapping;
+using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Primitives.Operations;
+using PowerSharp.RichText;
+
+namespace PowerSharp.Formats.Pptx.Text;
+
+/// <summary>
+/// Writes the element that holds the list style of a text body (<c>a:lstStyle</c>) from <paramref name="source"/>: the seam through which the mapper of list styles (T11.04.01)
+/// serves <see cref="TextBodyWriter"/>, the counterpart of <see cref="ListStyleElementReader"/>. It writes the element always, as <c>&lt;a:lstStyle/&gt;</c> when the list style
+/// declares nothing (SR-TXT-120).
+/// </summary>
+/// <param name="writer">The part writer, with the text body open and its <c>a:bodyPr</c> written.</param>
+/// <param name="emitter">The emitter of the part, or <see langword="null"/> when preserved content is dropped.</param>
+/// <param name="prefix">The prefix of the DrawingML namespace.</param>
+/// <param name="source">The list style of the body.</param>
+internal delegate void ListStyleElementWriter(PptxXmlWriter writer, PreservedXmlEmitter? emitter, string prefix, ListStyle source);
+
+/// <summary>
+/// Writes a <see cref="TextBody"/> as <c>p:txBody</c> or <c>a:txBody</c> (<c>CT_TextBody</c>) with its paragraphs and inline items (spec 11 section 5.4, SR-TXT-001, SR-TXT-120 to
+/// SR-TXT-131), the inverse of <see cref="TextBodyReader"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>Body.</b> The element is written with the name the caller gives, then <c>a:bodyPr</c> (always, <see cref="BodyPropertiesWriter"/>), <c>a:lstStyle</c> (always, as
+/// <c>&lt;a:lstStyle/&gt;</c> when the list style declares nothing, SR-TXT-120) and the paragraphs, of which the model always holds one at least (SR-TXT-121). The list style is
+/// written by the <see cref="ListStyleElementWriter"/> that the caller passes (T11.04.01); without one, what <see cref="TextBodyReader"/> kept of it as raw XML is written back, and
+/// levels that the model declares are not written.
+/// </para>
+/// <para>
+/// <b>Paragraphs.</b> <c>a:pPr</c> and <c>a:endParaRPr</c> are written when they declare anything, hold preserved content or were present in the source
+/// (<see cref="TextBodyReadResult.WasPresent"/>, SR-TXT-122); the same rule applies to the <c>a:rPr</c> of a run, line break and field. The items follow in document order
+/// (SR-TXT-131): <c>a:r</c> with <c>a:t</c>, <c>a:br</c>, <c>a:fld</c> with <c>id</c> as an upper-case GUID in braces (SR-TXT-127) and <c>type</c> only when its token is not empty
+/// (SR-TXT-128), then its <c>a:rPr</c>, <c>a:pPr</c> and <c>a:t</c> (written when the cached text is not empty or the source had it). A field that has no GUID takes one from the
+/// presentation it belongs to; a field outside a presentation is written with the empty GUID.
+/// </para>
+/// <para>
+/// <b>Text.</b> <c>a:t</c> holds the text as it is, white space included, with <c>&amp;</c>, <c>&lt;</c> and <c>&gt;</c> escaped and without <c>xml:space</c> (SR-TXT-124). An empty
+/// text is written as <c>&lt;a:t /&gt;</c>.
+/// </para>
+/// <para>
+/// <b>Math and preserved items.</b> A <see cref="MathItem"/> is written as the <c>a14:m</c> element that was read (SR-TXT-130): through the emitter when there is one, otherwise as
+/// its text, which declares the prefixes it uses. A math item whose content was built or replaced has no element to write until the OMML writer of chapter 19 exists, and is left out.
+/// A <see cref="PreservedInline"/> is written through the emitter, and dropped without one.
+/// </para>
+/// <para>
+/// <b>Preserved content.</b> Unknown attributes are written on the element that carried them and unknown children in the gaps between the mapped children where they stood
+/// (SR-TXT-163, SR-TXT-164). They need an emitter that has planned the payloads of the body (<see cref="Plan"/>) and written the root of the part; without one they are dropped.
+/// </para>
+/// </remarks>
+internal static class TextBodyWriter
+{
+    private const string TextName = "t";
+
+    private static readonly PptxAttributeOrder s_fieldOrder = new("id", "type");
+
+    /// <summary>Plans every payload of the body for the emitter: those of its nodes and those that its math and preserved items hold.</summary>
+    /// <param name="emitter">The emitter of the part, whose root is not written yet.</param>
+    /// <param name="source">The body.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="emitter"/> or <paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The root has been written.</exception>
+    public static void Plan(PreservedXmlEmitter emitter, TextBody source)
+    {
+        ArgumentNullException.ThrowIfNull(emitter);
+        ArgumentNullException.ThrowIfNull(source);
+        _ = emitter.Plan(source);
+        _ = emitter.Plan(source.Properties);
+        PlanListStyle(emitter, source.ListStyle);
+        foreach (Paragraph paragraph in source.Paragraphs)
+        {
+            _ = emitter.Plan(paragraph);
+            PlanParagraphProperties(emitter, paragraph.Properties);
+            _ = emitter.Plan(paragraph.EndProperties);
+            foreach (InlineItem item in paragraph.Items)
+            {
+                _ = emitter.Plan(item);
+                switch (item)
+                {
+                    case Run run:
+                        _ = emitter.Plan(run.Properties);
+                        break;
+                    case LineBreak lineBreak:
+                        _ = emitter.Plan(lineBreak.Properties);
+                        break;
+                    case TextField field:
+                        _ = emitter.Plan(field.Properties);
+                        if (field.ParagraphProperties is { } properties)
+                        {
+                            PlanParagraphProperties(emitter, properties);
+                        }
+
+                        break;
+                    case MathItem math:
+                        if (math.Xml is { } xml)
+                        {
+                            _ = emitter.Plan(xml);
+                        }
+
+                        break;
+                    case PreservedInline preserved:
+                        _ = emitter.Plan(preserved.Payload);
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+    }
+
+    /// <summary>Registers the namespaces that the hyperlinks of the run properties of the body use on the root of the part (FR-PPTX-061).</summary>
+    /// <param name="namespaces">The namespace set of the part.</param>
+    /// <param name="source">The body.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="namespaces"/> or <paramref name="source"/> is <see langword="null"/>.</exception>
+    public static void RegisterNamespaces(NamespaceOrder namespaces, TextBody source)
+    {
+        ArgumentNullException.ThrowIfNull(namespaces);
+        ArgumentNullException.ThrowIfNull(source);
+        RegisterListStyle(namespaces, source.ListStyle);
+        foreach (Paragraph paragraph in source.Paragraphs)
+        {
+            RunPropertiesWriter.RegisterNamespaces(namespaces, paragraph.Properties.DefaultRunProperties);
+            RunPropertiesWriter.RegisterNamespaces(namespaces, paragraph.EndProperties);
+            foreach (InlineItem item in paragraph.Items)
+            {
+                switch (item)
+                {
+                    case Run run:
+                        RunPropertiesWriter.RegisterNamespaces(namespaces, run.Properties);
+                        break;
+                    case LineBreak lineBreak:
+                        RunPropertiesWriter.RegisterNamespaces(namespaces, lineBreak.Properties);
+                        break;
+                    case TextField field:
+                        RunPropertiesWriter.RegisterNamespaces(namespaces, field.Properties);
+                        if (field.ParagraphProperties is { } properties)
+                        {
+                            RunPropertiesWriter.RegisterNamespaces(namespaces, properties.DefaultRunProperties);
+                        }
+
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+    }
+
+    /// <summary>Writes the body as a child of the element that the writer has open.</summary>
+    /// <param name="writer">The part writer, with the parent element open.</param>
+    /// <param name="scope">The operation, which receives the diagnostics of the paragraph properties.</param>
+    /// <param name="partName">The name of the part, for the diagnostics.</param>
+    /// <param name="elementPrefix">The prefix of the body element: <c>p</c> for <c>p:txBody</c>, the DrawingML prefix for <c>a:txBody</c>.</param>
+    /// <param name="source">The body.</param>
+    /// <param name="hyperlinkHost">The part that is written, where the relationships of the hyperlinks are added.</param>
+    /// <param name="emitter">The emitter of the part, which has planned the payloads of the body (<see cref="Plan"/>) and written the root, or <see langword="null"/> to drop preserved content.</param>
+    /// <param name="details">What <see cref="TextBodyReader.Read"/> gave besides the body, or <see langword="null"/> for a body that was not read.</param>
+    /// <param name="listStyle">The writer of <c>a:lstStyle</c>, or <see langword="null"/> to write back what the reader kept of it.</param>
+    /// <param name="prefix">The prefix of the DrawingML namespace, which the root of the part declares.</param>
+    /// <param name="elementName">The local name of the body element.</param>
+    /// <exception cref="ArgumentNullException">An argument other than <paramref name="emitter"/>, <paramref name="details"/> and <paramref name="listStyle"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The emitter has not written its root, or a payload was not planned.</exception>
+    public static void Write(
+        PptxXmlWriter writer,
+        OperationScope scope,
+        string partName,
+        string elementPrefix,
+        TextBody source,
+        IHyperlinkWriteHost hyperlinkHost,
+        PreservedXmlEmitter? emitter = null,
+        TextBodyReadResult? details = null,
+        ListStyleElementWriter? listStyle = null,
+        string prefix = DrawingColorWriter.DefaultPrefix,
+        string elementName = "txBody")
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(scope);
+        ArgumentNullException.ThrowIfNull(partName);
+        ArgumentNullException.ThrowIfNull(elementPrefix);
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(hyperlinkHost);
+        ArgumentNullException.ThrowIfNull(prefix);
+        ArgumentNullException.ThrowIfNull(elementName);
+
+        var context = new WriteContext(writer, scope, partName, hyperlinkHost, emitter, details ?? TextBodyReadResult.None, prefix);
+        writer.StartElement(elementPrefix, elementName);
+        _ = emitter?.WriteAttributes(writer.Writer, source);
+        BodyPropertiesWriter.Write(writer, source.Properties, emitter, context.Details.WarpGuides, prefix: prefix);
+        if (listStyle is not null)
+        {
+            listStyle(writer, emitter, prefix, source.ListStyle);
+        }
+        else
+        {
+            WritePreservedListStyle(writer, emitter, prefix, source.ListStyle);
+        }
+
+        var gaps = new TextWriteSupport.ChildGaps(writer, emitter, source);
+        foreach (Paragraph paragraph in source.Paragraphs)
+        {
+            gaps.BeforeChild();
+            WriteParagraph(context, paragraph);
+            gaps.ChildWritten();
+        }
+
+        gaps.Finish();
+        writer.EndElement();
+    }
+
+    /// <summary>Tells whether paragraph properties declare anything, or hold preserved content that the emitter writes.</summary>
+    /// <param name="source">The properties.</param>
+    /// <param name="emitter">The emitter of the part, or <see langword="null"/> when preserved content is dropped.</param>
+    /// <returns><see langword="true"/> when <see cref="ParagraphPropertiesWriter.Write"/> has something to write.</returns>
+    internal static bool HasContent(ParagraphProperties source, PreservedXmlEmitter? emitter)
+    {
+        return source.Level is not null
+            || source.MarginLeft is not null
+            || source.MarginRight is not null
+            || source.Indent is not null
+            || source.Alignment is not null
+            || source.DefaultTabSize is not null
+            || source.RightToLeft is not null
+            || source.EastAsianLineBreak is not null
+            || source.LatinLineBreak is not null
+            || source.HangingPunctuation is not null
+            || source.FontAlignment is not null
+            || source.LineSpacing is not null
+            || source.SpaceBefore is not null
+            || source.SpaceAfter is not null
+            || source.BulletColor is not null
+            || source.BulletSize is not null
+            || source.BulletFont is not null
+            || source.Bullet is not null
+            || source.TabStops is not null
+            || RunPropertiesWriter.HasContent(source.DefaultRunProperties, emitter)
+            || (emitter is not null && source.HasPreserved);
+    }
+
+    private static void PlanParagraphProperties(PreservedXmlEmitter emitter, ParagraphProperties properties)
+    {
+        _ = emitter.Plan(properties);
+        _ = emitter.Plan(properties.DefaultRunProperties);
+    }
+
+    private static void PlanListStyle(PreservedXmlEmitter emitter, ListStyle listStyle)
+    {
+        _ = emitter.Plan(listStyle);
+        if (listStyle.DefaultLevel is { } defaultLevel)
+        {
+            PlanParagraphProperties(emitter, defaultLevel);
+        }
+
+        for (int level = 0; level < 9; level++)
+        {
+            if (listStyle.GetLevel(level) is { } properties)
+            {
+                PlanParagraphProperties(emitter, properties);
+            }
+        }
+    }
+
+    private static void RegisterListStyle(NamespaceOrder namespaces, ListStyle listStyle)
+    {
+        if (listStyle.DefaultLevel is { } defaultLevel)
+        {
+            RunPropertiesWriter.RegisterNamespaces(namespaces, defaultLevel.DefaultRunProperties);
+        }
+
+        for (int level = 0; level < 9; level++)
+        {
+            if (listStyle.GetLevel(level) is { } properties)
+            {
+                RunPropertiesWriter.RegisterNamespaces(namespaces, properties.DefaultRunProperties);
+            }
+        }
+    }
+
+    // a:lstStyle without a mapper: its attributes and what the reader kept of its children, which all sit in front of its first child.
+    private static void WritePreservedListStyle(PptxXmlWriter writer, PreservedXmlEmitter? emitter, string prefix, ListStyle source)
+    {
+        writer.StartElement(prefix, "lstStyle");
+        _ = emitter?.WriteAttributes(writer.Writer, source);
+        new TextWriteSupport.ChildGaps(writer, emitter, source).Finish();
+        writer.EndElement();
+    }
+
+    private static void WriteParagraph(WriteContext context, Paragraph paragraph)
+    {
+        PptxXmlWriter writer = context.Writer;
+        PreservedXmlEmitter? emitter = context.Emitter;
+        writer.StartElement(context.Prefix, "p");
+        _ = emitter?.WriteAttributes(writer.Writer, paragraph);
+        if (context.Details.WasPresent(paragraph.Properties) || HasContent(paragraph.Properties, emitter))
+        {
+            ParagraphPropertiesWriter.Write(writer, context.Scope, context.PartName, "pPr", paragraph.Properties, emitter, context.DefaultRunProperties, prefix: context.Prefix);
+        }
+
+        var gaps = new TextWriteSupport.ChildGaps(writer, emitter, paragraph);
+        foreach (InlineItem item in paragraph.Items)
+        {
+            gaps.BeforeChild();
+            WriteItem(context, item);
+
+            // Every item counts, also one that is not written, so that the preserved content behind it keeps its place.
+            gaps.ChildWritten();
+        }
+
+        gaps.Finish();
+        WriteRunProperties(context, "endParaRPr", paragraph.EndProperties, gaps: null);
+        writer.EndElement();
+    }
+
+    private static void WriteItem(WriteContext context, InlineItem item)
+    {
+        switch (item)
+        {
+            case Run run:
+                WriteRun(context, run);
+                break;
+            case LineBreak lineBreak:
+                WriteLineBreak(context, lineBreak);
+                break;
+            case TextField field:
+                WriteField(context, field);
+                break;
+            case MathItem math:
+                WriteMath(context, math);
+                break;
+            case PreservedInline preserved:
+                _ = context.Emitter?.WritePayload(context.Writer.Writer, preserved.Payload);
+                break;
+            default:
+                break;
+        }
+    }
+
+    private static void WriteRun(WriteContext context, Run run)
+    {
+        PptxXmlWriter writer = context.Writer;
+        writer.StartElement(context.Prefix, "r");
+        _ = context.Emitter?.WriteAttributes(writer.Writer, run);
+        var gaps = new TextWriteSupport.ChildGaps(writer, context.Emitter, run);
+        WriteRunProperties(context, "rPr", run.Properties, gaps);
+        gaps.BeforeChild();
+        WriteText(context, run.Text);
+        gaps.ChildWritten();
+        gaps.Finish();
+        writer.EndElement();
+    }
+
+    private static void WriteLineBreak(WriteContext context, LineBreak lineBreak)
+    {
+        PptxXmlWriter writer = context.Writer;
+        writer.StartElement(context.Prefix, "br");
+        _ = context.Emitter?.WriteAttributes(writer.Writer, lineBreak);
+        var gaps = new TextWriteSupport.ChildGaps(writer, context.Emitter, lineBreak);
+        WriteRunProperties(context, "rPr", lineBreak.Properties, gaps);
+        gaps.Finish();
+        writer.EndElement();
+    }
+
+    private static void WriteField(WriteContext context, TextField field)
+    {
+        PptxXmlWriter writer = context.Writer;
+        writer.StartElement(context.Prefix, "fld", s_fieldOrder);
+        writer.WriteGuid("id", field.Id);
+        if (field.Type.Token.Length > 0)
+        {
+            writer.WriteAttribute("type", field.Type.Token);
+        }
+
+        _ = context.Emitter?.WriteAttributes(writer.Writer, field);
+        var gaps = new TextWriteSupport.ChildGaps(writer, context.Emitter, field);
+        WriteRunProperties(context, "rPr", field.Properties, gaps);
+        if (field.ParagraphProperties is { } properties)
+        {
+            gaps.BeforeChild();
+            ParagraphPropertiesWriter.Write(writer, context.Scope, context.PartName, "pPr", properties, context.Emitter, context.DefaultRunProperties, prefix: context.Prefix);
+            gaps.ChildWritten();
+        }
+
+        if (field.CachedText.Length > 0 || context.Details.WasPresent(field))
+        {
+            gaps.BeforeChild();
+            WriteText(context, field.CachedText);
+            gaps.ChildWritten();
+        }
+
+        gaps.Finish();
+        writer.EndElement();
+    }
+
+    // The a14:m element as read: through the emitter, which declares on the root what its text needs, or as its text, which declares the prefixes of its names itself.
+    private static void WriteMath(WriteContext context, MathItem math)
+    {
+        if (math.Xml is not { } xml)
+        {
+            return;
+        }
+
+        if (context.Emitter is { } emitter)
+        {
+            _ = emitter.WritePayload(context.Writer.Writer, xml);
+        }
+        else if (xml.Text is { } text)
+        {
+            context.Writer.Writer.WriteRaw(text);
+        }
+    }
+
+    // a:rPr or a:endParaRPr: written when the properties declare anything, hold preserved content or were present in the source (SR-TXT-122).
+    private static void WriteRunProperties(WriteContext context, string elementName, RunProperties properties, TextWriteSupport.ChildGaps? gaps)
+    {
+        if (!context.Details.WasPresent(properties) && !RunPropertiesWriter.HasContent(properties, context.Emitter))
+        {
+            return;
+        }
+
+        gaps?.BeforeChild();
+        _ = RunPropertiesWriter.Write(
+            context.Writer,
+            elementName,
+            properties,
+            context.HyperlinkHost,
+            context.Emitter,
+            context.Details.HyperlinkExtensionsOf(properties),
+            prefix: context.Prefix);
+        gaps?.ChildWritten();
+    }
+
+    // a:t with the text as it is (SR-TXT-124): the framework writer escapes &, < and >, and nothing asks for xml:space.
+    private static void WriteText(WriteContext context, string text)
+    {
+        PptxXmlWriter writer = context.Writer;
+        writer.StartElement(context.Prefix, TextName);
+        if (text.Length > 0)
+        {
+            writer.WriteText(text);
+        }
+
+        writer.EndElement();
+    }
+
+    // What the writers of one body share.
+    private sealed class WriteContext
+    {
+        public WriteContext(
+            PptxXmlWriter writer,
+            OperationScope scope,
+            string partName,
+            IHyperlinkWriteHost hyperlinkHost,
+            PreservedXmlEmitter? emitter,
+            TextBodyReadResult details,
+            string prefix)
+        {
+            Writer = writer;
+            Scope = scope;
+            PartName = partName;
+            HyperlinkHost = hyperlinkHost;
+            Emitter = emitter;
+            Details = details;
+            Prefix = prefix;
+            DefaultRunProperties = RunPropertiesWriter.CreateElementWriter(hyperlinkHost);
+        }
+
+        public PptxXmlWriter Writer { get; }
+
+        public OperationScope Scope { get; }
+
+        public string PartName { get; }
+
+        public IHyperlinkWriteHost HyperlinkHost { get; }
+
+        public PreservedXmlEmitter? Emitter { get; }
+
+        public TextBodyReadResult Details { get; }
+
+        public string Prefix { get; }
+
+        public RunPropertiesElementWriter DefaultRunProperties { get; }
+    }
+}
