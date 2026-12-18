@@ -182,7 +182,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.04.01 — Linear and radial gradients
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T29.03.03
 - Spec: FR-SVG-027, FR-SVG-028, SR-SVG-011

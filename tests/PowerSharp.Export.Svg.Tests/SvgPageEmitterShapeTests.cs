@@ -573,26 +573,27 @@ public sealed class SvgPageEmitterShapeTests
     }
 
     [TestMethod]
-    [Requirement("FR-SVG-027")]
+    [Requirement("FR-SVG-029")]
     [Requirement("FR-SVG-031")]
-    public void GradientAndPatternPaints_NameTheStoriesThatWriteThem()
+    public void PaintsOfLaterStories_NameTheStoriesThatWriteThem()
     {
+        // Linear and radial gradients are written (SvgGradientWriterTests); the other kinds name their stories.
         DisplayListBuilder fill = Builder();
-        var gradient = new LinearGradientPaint(
-            new PointF(0f, 0f),
-            new PointF(10f, 0f),
+        var rect = new RectGradientPaint(
+            new RectangleF(2f, 2f, 2f, 2f),
+            new RectangleF(0f, 0f, 10f, 10f),
             GradientStops.Create([new GradientStop(0f, s_red), new GradientStop(1f, s_blue)]));
-        fill.FillPath(fill.AddPath(Rectangle(0f, 0f, 10f, 10f)), fill.AddPaint(gradient));
+        fill.FillPath(fill.AddPath(Rectangle(0f, 0f, 10f, 10f)), fill.AddPaint(rect));
         NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(fill));
-        Assert.Contains("T29.04.01", exception.Message);
-        Assert.Contains("LinearGradient", exception.Message);
+        Assert.Contains("T29.04.02", exception.Message);
+        Assert.Contains("RectGradient", exception.Message);
 
         DisplayListBuilder stroke = Builder();
-        stroke.StrokePath(stroke.AddPath(Line(0f, 10f)), stroke.AddStroke(new StrokeStyle(1f)), stroke.AddPaint(gradient));
+        var sweep = new SweepGradientPaint(new PointF(5f, 5f), 0f, 3f, GradientStops.Create([new GradientStop(0f, s_red), new GradientStop(1f, s_blue)]));
+        stroke.StrokePath(stroke.AddPath(Line(0f, 10f)), stroke.AddStroke(new StrokeStyle(1f)), stroke.AddPaint(sweep));
         exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(stroke));
-        Assert.Contains("T29.04.03", exception.Message);
+        Assert.Contains("T29.05.03", exception.Message);
     }
-
     [TestMethod]
     [Requirement("FR-SVG-004")]
     public void TwoEmissions_AreByteIdentical()

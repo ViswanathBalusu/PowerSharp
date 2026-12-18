@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
 using PowerSharp.AgentInterface;
+using PowerSharp.Export.Svg.Accessibility;
 using PowerSharp.Export.Svg.Diagnostics;
 using PowerSharp.Export.Svg.Writer;
 using PowerSharp.Graphics;
@@ -12,9 +13,11 @@ using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
+using PowerSharp.Graphics.Tags;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Shapes;
 using Path = PowerSharp.Graphics.Paths.Path;
 
 namespace PowerSharp.Export.Svg;
@@ -66,10 +69,29 @@ namespace PowerSharp.Export.Svg;
 /// (<c>hairlineWidth</c>, the <c>Simple</c> preset).
 /// </para>
 /// <para>
-/// <b>What is not written yet.</b> Structure tags are tracked and write nothing (their accessibility attributes are T29.10.03), and a link writes nothing
+/// <b>Gradients (FR-SVG-027, FR-SVG-028, SR-SVG-011).</b> A linear or radial gradient fill or stroke is <c>fill="url(#lg1)"</c> or <c>stroke="url(#rg1)"</c>, with the gradient defined once in the
+/// definitions (<see cref="SvgGradientWriter"/>, in the space of the command, which is where the groups put the element). A gradient that is one color everywhere is written as that solid color, one that draws
+/// nothing writes nothing, and one that the profile cannot draw (a focal radius under <see cref="SvgProfile.Svg11"/>, a focal point outside the end circle) needs a raster island (T29.05.03) and
+/// throws <see cref="NotSupportedException"/> until it exists.
+/// </para>
+/// <para>
+/// <b>Sub-lists (FR-SVG-033).</b> A <c>DrawList</c> command is a transform scope. With <see cref="SvgSharedContent"/> a sub-list that the document draws more than once is written once as
+/// <c>&lt;g id="{prefix}syN"&gt;</c> in the definitions and drawn with <c>&lt;use href="#{prefix}syN"&gt;</c> (<c>xlink:href</c> under <see cref="SvgProfile.Svg11"/>) inside the group of the matrix; any other sub-list is
+/// inlined: its commands are emitted where it is drawn, in the group of the matrix. A sub-list with element markers, tags or links is never shared (see <see cref="SvgSharedContent"/>). Sub-lists nest
+/// at most <see cref="MaxSubListDepth"/> deep.
+/// </para>
+/// <para>
+/// <b>Accessibility (FR-SVG-083 to FR-SVG-085, SR-SVG-006, TR-SVG-006).</b> With <c>accessibility</c> on, a <c>BeginTag</c> whose tag has alternate text (<see cref="SvgAccessibilityWriter.ForTag"/>) opens
+/// <c>&lt;g role aria-label&gt;</c> (or <c>&lt;g aria-hidden="true"&gt;</c> for a decorative figure) and its <c>EndTag</c> closes it; a tag without alternate text writes no group, and with
+/// <c>accessibility</c> off no tag writes one. When the emitter is given a <see cref="SvgModelLookup"/>, shape groups get the role, label or <c>aria-hidden</c> of
+/// <see cref="SvgAccessibilityWriter.CreateShapeAction"/> before the callback runs. The root attributes and the <c>&lt;title&gt;</c> belong to the start of the document, which the page exporter writes
+/// before the body: <see cref="WriteRootAccessibility"/> and <see cref="WriteTitle"/> are what it calls, and write nothing with <c>accessibility</c> off. Elements stay in display-list order (FR-SVG-085).
+/// </para>
+/// <para>
+/// <b>What is not written yet.</b> A link writes nothing
 /// until <c>LinkTarget</c> exists in the display list (spec 03 section 4.8): the <c>&lt;a&gt;</c> writer is <c>SvgLinkWriter</c> (T29.10.01), and the wiring waits for the
 /// target type. A command whose writer belongs to a later story throws <see cref="NotSupportedException"/> naming that story, so that the
-/// output is never silently different from the display list (as the PDF emitter does): gradient and pattern paints (T29.04.01 to T29.04.03), sub-lists (T29.04.04), layers
+/// output is never silently different from the display list (as the PDF emitter does): rectangle, shape, sweep, pattern and image paints (T29.04.02, T29.04.03, T29.05.03), layers
 /// (T29.05.01), images (T29.07.01) and glyph runs (T29.08.01).
 /// </para>
 /// <para>An instance writes one page and is not thread-safe.</para>
@@ -78,6 +100,9 @@ internal sealed class SvgPageEmitter
 {
     /// <summary>The deepest nesting of scopes that the emitter accepts; a display list that nests deeper is refused before the stack grows without bound.</summary>
     public const int MaxScopeDepth = 4096;
+
+    /// <summary>The deepest nesting of sub-lists (<c>DrawList</c> commands inside <c>DrawList</c> commands) that the emitter accepts.</summary>
+    public const int MaxSubListDepth = 64;
 
     private static readonly string[] s_definitionCodes = BuildDefinitionCodes();
 
@@ -89,6 +114,8 @@ internal sealed class SvgPageEmitter
     private readonly Action<SvgShapeGroup>? _onShape;
     private readonly SvgEventAttributes _events;
     private readonly DiagnosticsReporter? _diagnostics;
+    private readonly SvgProfile _profile;
+    private readonly SvgSharedContent? _shared;
     private readonly HashSet<string> _ids = new(StringComparer.Ordinal);
     private readonly List<OpenScope> _scopes = [];
     private DisplayList? _page;
@@ -97,7 +124,7 @@ internal sealed class SvgPageEmitter
     /// <summary>Creates an emitter.</summary>
     /// <param name="body">The buffer that receives the markup of the page body; nothing may have been written to it.</param>
     /// <param name="definitions">The definitions of the document, whose ID prefix the shape IDs share (FR-SVG-014, FR-SVG-015).</param>
-    /// <param name="accessibility">The <c>Accessibility</c> option: <see langword="true"/> to mark artifacts <c>aria-hidden</c> (FR-SVG-017).</param>
+    /// <param name="accessibility">The <c>Accessibility</c> option: <see langword="true"/> to mark artifacts <c>aria-hidden</c> (FR-SVG-017) and to write the labelled groups of structure tags (SR-SVG-006, FR-SVG-084).</param>
     /// <param name="onShape">The callback of FR-SVG-086, or <see langword="null"/>.</param>
     /// <param name="diagnostics">The reporter of <c>PS2902</c>, or <see langword="null"/> to report nothing.</param>
     /// <param name="hairlineWidth">
@@ -108,9 +135,16 @@ internal sealed class SvgPageEmitter
     /// The event attributes of the export (FR-SVG-088), shared by the pages of a deck so that <c>PS2910</c> is reported once; <see langword="null"/> for an export
     /// without <c>AllowEventAttributes</c>, which drops the handlers that callbacks set.
     /// </param>
+    /// <param name="profile">The profile of the document: <see cref="SvgProfile.Svg11"/> (the default of the spec) or <see cref="SvgProfile.Svg2"/>. It decides the <c>fr</c> of radial gradients and the <c>href</c> of <c>&lt;use&gt;</c>.</param>
+    /// <param name="sharedContent">The sub-lists that the document draws more than once (FR-SVG-033), counted before the first page is emitted; <see langword="null"/> inlines every sub-list.</param>
+    /// <param name="modelLookup">
+    /// Finds the model node of a ref. With <paramref name="accessibility"/> on, shape groups then get their role, label or <c>aria-hidden</c> from <see cref="SvgAccessibilityWriter.CreateShapeAction"/> before
+    /// <paramref name="onShape"/> runs (FR-SVG-084); <see langword="null"/> leaves the groups as the callback makes them.
+    /// </param>
+    /// <param name="hostsText">The probe of <see cref="SvgAccessibilityWriter.ForShape"/> for text shapes, or <see langword="null"/>; used with <paramref name="modelLookup"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="body"/> or <paramref name="definitions"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="body"/> is sealed or already holds markup.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="hairlineWidth"/> is not positive and finite.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="hairlineWidth"/> is not positive and finite, or <paramref name="profile"/> is not defined.</exception>
     public SvgPageEmitter(
         SvgPageBuffer body,
         SvgDefinitions definitions,
@@ -118,7 +152,11 @@ internal sealed class SvgPageEmitter
         Action<SvgShapeGroup>? onShape = null,
         DiagnosticsReporter? diagnostics = null,
         float? hairlineWidth = null,
-        SvgEventAttributes? events = null)
+        SvgEventAttributes? events = null,
+        SvgProfile profile = SvgProfile.Svg11,
+        SvgSharedContent? sharedContent = null,
+        SvgModelLookup? modelLookup = null,
+        Func<Shape, bool>? hostsText = null)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(definitions);
@@ -132,14 +170,21 @@ internal sealed class SvgPageEmitter
             throw new ArgumentOutOfRangeException(nameof(hairlineWidth), hairlineWidth, "A fixed hairline width is positive and finite.");
         }
 
+        if (profile is not (SvgProfile.Svg11 or SvgProfile.Svg2))
+        {
+            throw new ArgumentOutOfRangeException(nameof(profile), profile, "The profile is Svg11 or Svg2.");
+        }
+
         _body = body;
         _definitions = definitions;
         _groups = new SvgGroupWriter(body, definitions);
         _accessibility = accessibility;
         _hairlineWidth = hairlineWidth;
-        _onShape = onShape;
+        _onShape = modelLookup is null ? onShape : SvgAccessibilityWriter.CreateShapeAction(modelLookup, accessibility, onShape, hostsText);
         _events = events ?? new SvgEventAttributes(allowed: false, diagnostics);
         _diagnostics = diagnostics;
+        _profile = profile;
+        _shared = sharedContent;
     }
 
     private enum ScopeKind : byte
@@ -187,7 +232,69 @@ internal sealed class SvgPageEmitter
             WriteBackground(page, background);
         }
 
-        EmitCommands(page.Commands, page.Payloads, ct);
+        EmitCommands(page.Commands, page.Payloads, 0, ct);
+    }
+
+    /// <summary>Adds the accessibility attributes of the root to its open start tag when <c>Accessibility</c> is on (FR-SVG-083); the page exporter calls it after <see cref="SvgRootWriter.Start"/>.</summary>
+    /// <param name="writer">The writer, with the start tag of the root element open.</param>
+    /// <param name="idPrefix">The ID prefix of the export; <see cref="WriteTitle"/> must use the same.</param>
+    /// <param name="accessibility">The <c>Accessibility</c> option; with <see langword="false"/> nothing is written.</param>
+    /// <returns>The writer.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The root, and only it, is not open.</exception>
+    public static SvgXmlWriter WriteRootAccessibility(SvgXmlWriter writer, string idPrefix, bool accessibility)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(idPrefix);
+        return accessibility ? SvgAccessibilityWriter.WriteRootAttributes(writer, idPrefix) : writer;
+    }
+
+    /// <summary>
+    /// Writes <c>&lt;title id="{prefix}title"&gt;</c> as the first child of the root when <c>Accessibility</c> is on (FR-SVG-083); the page exporter calls it before the definitions and the body.
+    /// With <c>Accessibility</c> off no title is written, because the title of a root shows as a tooltip.
+    /// </summary>
+    /// <param name="writer">The writer, with the root element open and nothing written inside it yet.</param>
+    /// <param name="idPrefix">The ID prefix of the export.</param>
+    /// <param name="accessibility">The <c>Accessibility</c> option.</param>
+    /// <param name="slideTitle">The title of the slide, or <see langword="null"/> when it has none.</param>
+    /// <param name="slideNumber">The number of the slide, one or more, for the fallback title.</param>
+    /// <param name="fallbackFormat">The fallback title with <c>{0}</c> for the slide number, or <see langword="null"/> for <see cref="SvgAccessibilityWriter.DefaultFallbackTitle"/>.</param>
+    /// <returns>The writer.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="writer"/> or <paramref name="idPrefix"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The root, and only it, is not open.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="slideNumber"/> is less than one.</exception>
+    public static SvgXmlWriter WriteTitle(SvgXmlWriter writer, string idPrefix, bool accessibility, string? slideTitle, int slideNumber, string? fallbackFormat = null)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(idPrefix);
+        return accessibility
+            ? SvgAccessibilityWriter.WriteTitle(writer, idPrefix, SvgAccessibilityWriter.ResolveTitle(slideTitle, slideNumber, fallbackFormat))
+            : writer;
+    }
+
+    /// <summary>
+    /// Writes the commands of one sub-list as the content of a definition (FR-SVG-033): no background, and the caller has opened the element that holds the content.
+    /// </summary>
+    /// <param name="page">The page that holds the sub-list in its resources.</param>
+    /// <param name="id">The ID of the sub-list.</param>
+    /// <param name="depth">The number of sub-lists that the content is nested in.</param>
+    /// <param name="ct">Checked before every command.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="page"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The scopes of the commands are not balanced, or sub-lists nest deeper than <see cref="MaxSubListDepth"/>.</exception>
+    /// <exception cref="NotSupportedException">The sub-list uses a construct whose writer belongs to a later story.</exception>
+    /// <exception cref="InvalidOperationException">The emitter has written a page or a sub-list already.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled.</exception>
+    public void EmitSubList(DisplayList page, SubListId id, int depth, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        if (_page is not null)
+        {
+            throw new InvalidOperationException("A page emitter writes one page or one sub-list.");
+        }
+
+        _page = page;
+        SubList subList = page.Resources.SubLists[id];
+        EmitCommands(subList.Commands, subList.Payloads, depth, ct);
     }
 
     private static NotSupportedException NotYet(string construct, string owner)
@@ -252,8 +359,10 @@ internal sealed class SvgPageEmitter
         }
     }
 
-    private void EmitCommands(ReadOnlySpan<Command> commands, CommandPayloads payloads, CancellationToken ct)
+    // The scopes that a command stream opens are closed by it: floor is the number of scopes that were open when the stream began (an inlined sub-list is drawn inside the scopes around its DrawList).
+    private void EmitCommands(ReadOnlySpan<Command> commands, CommandPayloads payloads, int depth, CancellationToken ct)
     {
+        int floor = _scopes.Count;
         for (int index = 0; index < commands.Length; index++)
         {
             ct.ThrowIfCancellationRequested();
@@ -264,7 +373,7 @@ internal sealed class SvgPageEmitter
                     Open(ScopeKind.Element, TryOpenShapeGroup(command.AsBeginElement(payloads).ElementRef));
                     break;
                 case Opcode.EndElement:
-                    CloseGroup(ScopeKind.Element, command, index);
+                    CloseGroup(ScopeKind.Element, command, index, floor);
                     break;
                 case Opcode.BeginArtifact:
                     // FR-SVG-017: content that is not part of the structure is hidden from assistive technology, when asked.
@@ -277,14 +386,14 @@ internal sealed class SvgPageEmitter
                     Open(ScopeKind.Artifact, _accessibility);
                     break;
                 case Opcode.EndArtifact:
-                    CloseGroup(ScopeKind.Artifact, command, index);
+                    CloseGroup(ScopeKind.Artifact, command, index, floor);
                     break;
                 case Opcode.BeginTag:
-                    // SR-SVG-006: tags map to accessibility attributes only, which T29.10.03 writes.
-                    Open(ScopeKind.Tag, wroteGroup: false);
+                    // SR-SVG-006: a tag maps to accessibility attributes only, on a group that is written when there are any.
+                    Open(ScopeKind.Tag, TryOpenTagGroup(command.AsBeginTag().Tag));
                     break;
                 case Opcode.EndTag:
-                    CloseGroup(ScopeKind.Tag, command, index);
+                    CloseGroup(ScopeKind.Tag, command, index, floor);
                     break;
                 case Opcode.Link:
                     // FR-SVG-080: a link becomes an <a> (SvgLinkWriter) once the display list can name the target (LinkTarget, spec 03 section 4.8); until then it draws nothing.
@@ -295,7 +404,7 @@ internal sealed class SvgPageEmitter
                     _groups.PushTransform(command.AsPushTransform(payloads).Transform);
                     break;
                 case Opcode.PopTransform:
-                    CloseGroup(ScopeKind.Transform, command, index);
+                    CloseGroup(ScopeKind.Transform, command, index, floor);
                     break;
                 case Opcode.PushClip:
                     {
@@ -311,7 +420,7 @@ internal sealed class SvgPageEmitter
                     _ = _groups.StartClip(GlyphClipOutline(command.AsPushClipGlyphs().GlyphRun), FillRule.NonZero);
                     break;
                 case Opcode.PopClip:
-                    CloseGroup(ScopeKind.Clip, command, index);
+                    CloseGroup(ScopeKind.Clip, command, index, floor);
                     break;
                 case Opcode.PushLayer:
                 case Opcode.PopLayer:
@@ -327,7 +436,8 @@ internal sealed class SvgPageEmitter
                 case Opcode.DrawGlyphRun:
                     throw NotYet("A glyph run", "the text writer of T29.08.01");
                 case Opcode.DrawList:
-                    throw NotYet("A sub-list", "the shared content of T29.04.04");
+                    DrawList(command.AsDrawList(payloads), depth, ct);
+                    break;
                 default:
                     throw new ArgumentException(
                         string.Create(CultureInfo.InvariantCulture, $"Command {index} has the undefined opcode {(byte)command.Opcode}."),
@@ -335,12 +445,78 @@ internal sealed class SvgPageEmitter
             }
         }
 
-        if (_scopes.Count != 0)
+        if (_scopes.Count != floor)
         {
             throw new ArgumentException(
                 string.Create(CultureInfo.InvariantCulture, $"The display list is not balanced: a {_scopes[^1].Kind} scope is still open at the end of its command stream."),
                 nameof(commands));
         }
+    }
+
+    // SR-SVG-006, FR-SVG-084: a group with the role, label or aria-hidden of a tag that has alternate text. Returns whether a group was written, so that the end marker closes it.
+    private bool TryOpenTagGroup(TagId id)
+    {
+        if (!_accessibility || _page!.Resources[id] is not StructureTag tag)
+        {
+            return false;
+        }
+
+        SvgAccessibilityAttributes attributes = SvgAccessibilityWriter.ForTag(tag);
+        if (attributes.IsEmpty)
+        {
+            return false;
+        }
+
+        _groups.Flush();
+        _ = _body.StartElement("g");
+        _ = SvgAccessibilityWriter.Write(_body, attributes);
+        return true;
+    }
+
+    // FR-SVG-033, SR-SVG-005: a sub-list that the document draws more than once is a <use> of its definition, any other is inlined; both under the matrix of the command.
+    private void DrawList(DrawListView view, int depth, CancellationToken ct)
+    {
+        if (depth >= MaxSubListDepth)
+        {
+            throw new ArgumentException(
+                string.Create(CultureInfo.InvariantCulture, $"Sub-lists nest deeper than {MaxSubListDepth}."),
+                nameof(view));
+        }
+
+        DisplayList page = _page!;
+        SubList subList = page.Resources.SubLists[view.SubList];
+        string? definition = null;
+        bool shared = _shared is not null && _shared.TryUse(page, view.SubList, () => DefineSubList(page, view.SubList, depth + 1, ct), out definition);
+        if (shared && definition is null)
+        {
+            // A shared sub-list that draws nothing.
+            return;
+        }
+
+        Open(ScopeKind.Transform, wroteGroup: false);
+        _groups.PushTransform(view.Transform);
+        if (shared)
+        {
+            _groups.Flush();
+            _ = _body.StartElement("use").Attribute(_profile == SvgProfile.Svg11 ? "xlink:href" : "href", "#" + definition).EndElement();
+        }
+        else
+        {
+            EmitCommands(subList.Commands, subList.Payloads, depth + 1, ct);
+        }
+
+        _scopes.RemoveAt(_scopes.Count - 1);
+        _groups.PopTransform();
+    }
+
+    // The content of a shared sub-list: one <g> without an ID, written by an emitter of its own into a buffer of its own, which shares the definitions of the document.
+    private SvgPageBuffer? DefineSubList(DisplayList page, SubListId id, int depth, CancellationToken ct)
+    {
+        var buffer = new SvgPageBuffer(_body.CoordinateDecimals);
+        var emitter = new SvgPageEmitter(buffer, _definitions, _accessibility, onShape: null, _diagnostics, _hairlineWidth, _events, _profile, _shared);
+        _ = buffer.StartElement("g");
+        emitter.EmitSubList(page, id, depth, ct);
+        return buffer.OperationCount == 1 ? null : buffer.EndElement();
     }
 
     // FR-SVG-015: the group of a shape marker. Returns whether a group was written, so that the end marker closes it.
@@ -471,9 +647,9 @@ internal sealed class SvgPageEmitter
     }
 
     // Pops the innermost scope, which must be of the expected kind, and ends the group that it wrote.
-    private void CloseGroup(ScopeKind expected, Command command, int index)
+    private void CloseGroup(ScopeKind expected, Command command, int index, int floor)
     {
-        if (_scopes.Count == 0)
+        if (_scopes.Count <= floor)
         {
             throw new ArgumentException(
                 string.Create(CultureInfo.InvariantCulture, $"The display list is not balanced: {command.Opcode} at command {index} has no scope to close."),
@@ -500,22 +676,21 @@ internal sealed class SvgPageEmitter
         }
     }
 
-    // FR-SVG-020, FR-SVG-021, FR-SVG-024, SR-SVG-004: <rect> or <path> with fill, fill-opacity and fill-rule.
+    // FR-SVG-020, FR-SVG-021, FR-SVG-024, FR-SVG-027, FR-SVG-028, SR-SVG-004: <rect> or <path> with fill, fill-opacity and fill-rule.
     private void FillPath(FillPathView fill)
     {
         DisplayList page = _page!;
         Path path = page.Resources[fill.Path];
-        ColorF color = SolidColor(page.Resources[fill.Paint], "A fill");
-        if (path.IsEmpty || !SvgPaintWriter.IsVisible(color))
+        if (path.IsEmpty || !TryResolvePaint(page.Resources[fill.Paint], "A fill", out ResolvedPaint paint))
         {
             return;
         }
 
-        WriteFilledPath(path, fill.FillRule, color);
+        WriteFilledPath(path, fill.FillRule, paint);
     }
 
     // The element of a filled path; the rule is written after the paint, as SR-SVG-004 lists it.
-    private void WriteFilledPath(Path path, FillRule rule, ColorF color)
+    private void WriteFilledPath(Path path, FillRule rule, ResolvedPaint paint)
     {
         string? ruleValue = SvgPathData.FillRuleValue(rule);
         _groups.Flush();
@@ -524,7 +699,7 @@ internal sealed class SvgPageEmitter
             return;
         }
 
-        SvgPaintWriter.WriteFill(_body, color);
+        paint.WriteFill(_body);
         if (ruleValue is not null)
         {
             _ = _body.Attribute(SvgPathData.FillRuleAttribute, ruleValue);
@@ -539,8 +714,7 @@ internal sealed class SvgPageEmitter
         DisplayList page = _page!;
         Path path = page.Resources[stroke.Path];
         StrokeStyle style = page.Resources[stroke.Stroke];
-        ColorF color = SolidColor(page.Resources[stroke.Paint], "A stroke");
-        if (path.IsEmpty || !SvgPaintWriter.IsVisible(color))
+        if (path.IsEmpty || !TryResolvePaint(page.Resources[stroke.Paint], "A stroke", out ResolvedPaint paint))
         {
             return;
         }
@@ -549,7 +723,7 @@ internal sealed class SvgPageEmitter
         {
             if (!outline.IsEmpty)
             {
-                WriteFilledPath(outline, FillRule.NonZero, color);
+                WriteFilledPath(outline, FillRule.NonZero, paint);
             }
 
             return;
@@ -562,20 +736,57 @@ internal sealed class SvgPageEmitter
         }
 
         _ = _body.Attribute(SvgPaintWriter.FillAttribute, "none");
-        SvgPaintWriter.WriteStroke(_body, color);
+        paint.WriteStroke(_body);
         SvgStrokeWriter.WriteAttributes(_body, style, _hairlineWidth);
         _ = _body.EndElement();
     }
 
-    // The color of a paint that is a single color. The other kinds belong to S29.04.
-    private static ColorF SolidColor(Paint paint, string use)
+    // Decides how a paint is written. Returns false when it draws nothing: a color or gradient that is invisible, or a paint that cannot be inverted (FR-DLS-037).
+    private bool TryResolvePaint(Paint paint, string use, out ResolvedPaint resolved)
     {
-        if (paint is SolidPaint solid)
+        resolved = default;
+        switch (paint.Kind)
         {
-            return solid.Color;
-        }
+            case PaintKind.Solid:
+                {
+                    ColorF color = ((SolidPaint)paint).Color;
+                    resolved = new ResolvedPaint(color, null);
+                    return SvgPaintWriter.IsVisible(color);
+                }
 
-        throw NotYet(use + " with a " + paint.Kind + " paint", "the gradient and pattern writers of T29.04.01 to T29.04.03");
+            case PaintKind.LinearGradient:
+            case PaintKind.RadialGradient:
+                {
+                    if (!PaintSpace.TryCompute(paint, _groups.CurrentTransform, out _))
+                    {
+                        return false;
+                    }
+
+                    SvgGradientPlan plan = SvgGradientWriter.Plan(paint, _profile);
+                    switch (plan.Outcome)
+                    {
+                        case SvgGradientOutcome.Nothing:
+                            return false;
+                        case SvgGradientOutcome.Solid:
+                            resolved = new ResolvedPaint(plan.Color, null);
+                            return true;
+                        case SvgGradientOutcome.Island:
+                            throw NotYet(use + " with a " + paint.Kind + " paint that " + _profile + " cannot draw", "the raster islands of T29.05.03 (FR-SVG-028)");
+                        default:
+                            resolved = new ResolvedPaint(default, SvgGradientWriter.Define(_definitions, _body.CoordinateDecimals, paint, _profile));
+                            return true;
+                    }
+                }
+
+            case PaintKind.RectGradient:
+            case PaintKind.ShapeGradient:
+                throw NotYet(use + " with a " + paint.Kind + " paint", "the rectangle and shape gradients of T29.04.02");
+            case PaintKind.Pattern:
+            case PaintKind.Image:
+                throw NotYet(use + " with a " + paint.Kind + " paint", "the pattern and tiled image writers of T29.04.03");
+            default:
+                throw NotYet(use + " with a " + paint.Kind + " paint", "the raster islands of T29.05.03");
+        }
     }
 
     // The outline of a glyph run in the current space, which is the clip path of a glyph clip (FR-SVG-023).
@@ -592,4 +803,32 @@ internal sealed class SvgPageEmitter
     }
 
     private readonly record struct OpenScope(ScopeKind Kind, bool WroteGroup);
+
+    // A paint as it is written: a solid color, or the ID of a gradient definition.
+    private readonly record struct ResolvedPaint(ColorF Color, string? GradientId)
+    {
+        public void WriteFill(SvgPageBuffer body)
+        {
+            if (GradientId is null)
+            {
+                SvgPaintWriter.WriteFill(body, Color);
+            }
+            else
+            {
+                SvgGradientWriter.WriteFill(body, GradientId);
+            }
+        }
+
+        public void WriteStroke(SvgPageBuffer body)
+        {
+            if (GradientId is null)
+            {
+                SvgPaintWriter.WriteStroke(body, Color);
+            }
+            else
+            {
+                SvgGradientWriter.WriteStroke(body, GradientId);
+            }
+        }
+    }
 }
