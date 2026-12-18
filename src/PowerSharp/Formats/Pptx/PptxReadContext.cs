@@ -8,6 +8,8 @@ using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Primitives.Values;
+using PackagingDetector = PowerSharp.Packaging.Namespaces.ConformanceDetector;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -53,8 +55,9 @@ internal sealed class PptxReadContext
     /// <param name="scope">The operation, which gives the limits, the diagnostics and the cancellation.</param>
     /// <param name="names">The name table of the load, or <see langword="null"/> for one that holds the names of <see cref="PptxNames"/>.</param>
     /// <param name="mceOptions">The markup-compatibility options, which hold the understood namespaces, or <see langword="null"/> for the defaults.</param>
-    /// <param name="conformance">The conformance class of the package, which mappers use to choose the value syntax; Transitional by default.</param>
+    /// <param name="conformance">The conformance class of the package, from the detection of chapter 06 (<see cref="PackagingDetector"/>); it gives <see cref="ValueSyntax"/>. Transitional by default.</param>
     /// <exception cref="ArgumentNullException"><paramref name="scope"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="conformance"/> is not a member of <see cref="ConformanceClass"/>.</exception>
     public PptxReadContext(
         OperationScope scope,
         PptxNameTable? names = null,
@@ -66,6 +69,7 @@ internal sealed class PptxReadContext
         Names = names ?? new PptxNameTable();
         Mce = mceOptions ?? s_defaultMceOptions;
         Conformance = conformance;
+        ValueSyntax = PackagingDetector.GetValueSyntax(conformance);
     }
 
     /// <summary>Gets the operation.</summary>
@@ -79,6 +83,14 @@ internal sealed class PptxReadContext
 
     /// <summary>Gets the conformance class of the package. Names are Transitional in either class; value decoding follows the class (FR-PPTX-027).</summary>
     public ConformanceClass Conformance { get; }
+
+    /// <summary>
+    /// Gets the value syntax of the package, the one that follows from its conformance class (<see cref="PackagingDetector.GetValueSyntax"/>, FR-PKG-303): Strict for a
+    /// Strict package, Transitional for every other, the first edition of ECMA-376 (2006) included, because its percentages are integers, which the Transitional syntax
+    /// reads (SR-CORE-041, SR-CORE-070). Every reader of a part passes it to the percentage and on/off codecs of chapter 04; <see cref="PptxValueReader"/> does so for the
+    /// mappers.
+    /// </summary>
+    public OoxmlValueSyntax ValueSyntax { get; }
 
     /// <summary>Opens the content of a part as a streaming reader.</summary>
     /// <param name="part">The part. Its content must be XML.</param>

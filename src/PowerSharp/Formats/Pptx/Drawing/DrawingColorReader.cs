@@ -48,9 +48,15 @@ namespace PowerSharp.Formats.Pptx.Drawing;
 /// the element in front of the child at that position.
 /// </para>
 /// <para>
-/// <b>Not read here.</b> The transform children and the unknown children and attributes of a color element are the subject of the next tasks of story S04.07
-/// (SR-CORE-009, SR-CORE-010, SR-CORE-020 to SR-CORE-026); until then the content of a color element is skipped, and <see cref="ReadTransforms"/> is where
-/// the transform reader attaches.
+/// <b>Content of a color element.</b> <see cref="ReadTransforms"/> reads what is inside a color element once its attributes are in the spec: the transform
+/// children (<c>DrawingColorReader.Transforms.cs</c>, SR-CORE-009, SR-CORE-020 to SR-CORE-026), and the children and attributes it does not know, which are kept as
+/// opaque content (<c>DrawingColorReader.Opaque.cs</c>, SR-CORE-010, FR-CORE-136). The reader is of the processed view of chapter 06, so content that markup compatibility
+/// leaves out is not seen here.
+/// </para>
+/// <para>
+/// <b>Value syntax.</b> Every percentage is decoded by <see cref="PptxValueReader"/>, which takes the <see cref="OoxmlValueSyntax"/> of the load from
+/// <see cref="PptxReadContext.ValueSyntax"/>: Transitional (which includes the first edition of ECMA-376) reads the integer form (<c>75000</c>) and the percent-sign form
+/// (<c>75%</c>) without a note, and Strict reads both but notes the integer form with PS0412, because only the percent-sign form is canonical there (SR-CORE-041, SR-CORE-070).
 /// </para>
 /// </remarks>
 internal static partial class DrawingColorReader

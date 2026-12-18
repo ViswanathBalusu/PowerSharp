@@ -10,6 +10,7 @@ using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Values;
+using PackagingDetector = PowerSharp.Packaging.Namespaces.ConformanceDetector;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -103,18 +104,22 @@ internal sealed class PptxValueReader
         ArgumentNullException.ThrowIfNull(reader);
         _context = context;
         _reader = reader;
-        Syntax = SyntaxFor(context.Conformance);
+        Syntax = context.ValueSyntax;
     }
 
-    /// <summary>Gets the value syntax of the package: the one the codecs of chapter 04 take, and the one that decides which forms are canonical.</summary>
+    /// <summary>
+    /// Gets the value syntax of the package, <see cref="PptxReadContext.ValueSyntax"/> of the context: the one the codecs of chapter 04 take, and the one that decides which
+    /// forms are canonical (SR-CORE-041).
+    /// </summary>
     public OoxmlValueSyntax Syntax { get; }
 
-    /// <summary>Gives the value syntax of a conformance class: Strict for Strict, Transitional otherwise (including the first edition of ECMA-376).</summary>
+    /// <summary>Gives the value syntax of a conformance class: Strict for Strict, Transitional otherwise (including the first edition of ECMA-376; SR-CORE-070).</summary>
     /// <param name="conformance">The conformance class of the package.</param>
     /// <returns>The syntax.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="conformance"/> is not a member of <see cref="ConformanceClass"/>.</exception>
     public static OoxmlValueSyntax SyntaxFor(ConformanceClass conformance)
     {
-        return conformance == ConformanceClass.Strict ? OoxmlValueSyntax.Strict : OoxmlValueSyntax.Transitional;
+        return PackagingDetector.GetValueSyntax(conformance);
     }
 
     // ---- booleans ----------------------------------------------------------------------------------------------------------------------

@@ -544,11 +544,11 @@
 
 #### T04.07.04 — Syntax-aware reading
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T04.07.02
 - Spec: SR-CORE-041, SR-CORE-070
-- Files: src/PowerSharp/Formats/Pptx/Drawing/DrawingColorReader.cs, src/PowerSharp/Formats/Pptx/PartReadContext.cs
+- Files: src/PowerSharp/Formats/Pptx/Drawing/DrawingColorReader.cs, src/PowerSharp/Formats/Pptx/PptxReadContext.cs, src/PowerSharp/Formats/Pptx/PptxValueReader.cs
 - Done when: The part read context carries the package's `OoxmlValueSyntax` from chapter 06's conformance detection and the color reader passes it to every percentage codec; 1st-edition packages read as Transitional.
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/Drawing/ColorSyntaxTests.cs reads the same color in Transitional ("75000"), Strict ("75%") and a Strict package with integer values (non-canonical, PS0412).
 
