@@ -364,7 +364,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.05.03 — Algorithms and SHA-1 policy
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T32.05.02
 - Spec: FR-SEC-113, FR-SEC-114, SR-SEC-011
