@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    powersharp-out-of-scope: validates docs/out-of-scope/register.json against schemas/compat/out-of-scope-register.schema.json
+    and generates docs/out-of-scope.md from it (S37.01, FR-CMP-001); `check` fails on findings or drift for CI.
+    Never packed or published (IsPackable stays false). The JSON Schema subset validator is the one of
+    tools/MigrationMap, linked as a source file so the two tools cannot disagree about the schema dialect.
+    TargetFramework, LangVersion, Nullable, analyzers and versions come from the repository root.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>powersharp-out-of-scope</AssemblyName>
+    <RootNamespace>PowerSharp.OutOfScope</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\MigrationMap\SchemaValidator.cs" Link="Shared\SchemaValidator.cs" />
+    <InternalsVisibleTo Include="OutOfScope.Tests" />
+  </ItemGroup>
+
+</Project>

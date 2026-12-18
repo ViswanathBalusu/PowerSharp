@@ -92,6 +92,8 @@
     <Project Path="tools/corpus/Corpus.csproj" />
     <Project Path="tools/coverage/Coverage.csproj" />
     <Project Path="tools/flaky/Flaky.csproj" />
+    <Project Path="tools/OutOfScope.Tests/OutOfScope.Tests.csproj" />
+    <Project Path="tools/OutOfScope/OutOfScope.csproj" />
     <Project Path="tools/PowerSharp.Analyzers/PowerSharp.Analyzers.csproj" />
     <Project Path="tools/PowerSharp.Eng/PowerSharp.Eng.csproj" />
     <Project Path="tools/PowerSharp.SchemaGen.Tests/PowerSharp.SchemaGen.Tests.csproj" />

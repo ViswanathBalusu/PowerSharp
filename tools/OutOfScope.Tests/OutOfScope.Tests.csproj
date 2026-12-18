@@ -1,0 +1,19 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    Tests of powersharp-out-of-scope (T37.01.01, FR-CMP-001, TR-CMP-003). MSTest.Sdk is pinned in global.json.
+    Fixtures/** is read and copied by the tests only.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.OutOfScope.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OutOfScope\OutOfScope.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

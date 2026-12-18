@@ -554,6 +554,10 @@ jobs:
       # previous release) need: minor for additions, major for removals and type changes. Exit code 4 lists the changes.
       - name: Agent schema versions follow the compatibility policy
         run: dotnet run --project tools/PowerSharp.SchemaGen -c Release -- compat
+      # T37.01.01, FR-CMP-001: docs/out-of-scope.md is generated from docs/out-of-scope/register.json (validated by
+      # schemas/compat/out-of-scope-register.schema.json); fails on a schema violation, a broken rule or a stale page.
+      - name: Out-of-scope register page is up to date
+        run: dotnet run --project tools/OutOfScope -c Release -- check
 
   # Build.cs audit: locked restore, then powersharp-eng audit-deps (allow-list, framework references, licenses).
   dependency-audit:

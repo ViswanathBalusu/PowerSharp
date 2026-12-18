@@ -34,7 +34,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 #### T37.01.01 — Register data file and page
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-CMP-001

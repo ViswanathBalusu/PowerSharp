@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PowerSharp out-of-scope register",
+  "description": "docs/out-of-scope/register.json (FR-CMP-001): the capabilities PowerSharp deliberately does not provide, with the reason, the alternatives and the runtime behaviour when a caller or an agent asks for them. docs/out-of-scope.md and the runtime alternatives table are generated from it by powersharp-out-of-scope. Items keep the order of the table in spec 37 section 3.4; ids are unique.",
+  "type": "object",
+  "required": ["schemaVersion", "notice", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "description": "Version of this schema's contract.",
+      "const": "1.0"
+    },
+    "notice": {
+      "description": "The non-affiliation notice of FR-CMP-027: product names identify features only.",
+      "type": "string",
+      "minLength": 1
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/item" }
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "required": ["id", "item", "kind", "inventoryEvidence", "reason", "alternatives", "behaviour", "requestKeys", "requirements"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Stable kebab-case identifier; the generated runtime table and the documentation anchor on it.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+        },
+        "item": {
+          "description": "The name of the item as the register page shows it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "description": "What is out of scope: a file format, a feature, an API surface, an embedded resource or a product non-goal.",
+          "enum": ["format", "feature", "api", "resource", "nonGoal"]
+        },
+        "inventoryEvidence": {
+          "description": "Where the inventory shows the capability (Markdown; type names in code spans).",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "reason": {
+          "description": "Why PowerSharp does not provide it (Markdown).",
+          "type": "string",
+          "minLength": 1
+        },
+        "alternatives": {
+          "description": "What callers use instead. The text of each alternative appears in exceptions and in the hint and expected values of PSA3701 and PSA3702.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/alternative" }
+        },
+        "alternativeNote": {
+          "description": "Prose for the Alternative column when alternatives is empty, for example that none is needed.",
+          "type": "string",
+          "minLength": 1
+        },
+        "behaviour": { "$ref": "#/$defs/behaviour" },
+        "requestKeys": {
+          "description": "Lowercase identifiers (file extension without the dot, format name or feature id) under which dispatch looks the item up before failing. Empty when no request can reach the item.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" }
+        },
+        "requirements": {
+          "description": "Requirement IDs of the spec that define the item's behaviour.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^FR-[A-Z]{3}-[0-9]{3}$" }
+        }
+      }
+    },
+    "alternative": {
+      "type": "object",
+      "required": ["id", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Short kebab-case identifier of the alternative, for example html5, gif or pdf.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+        },
+        "text": {
+          "description": "The alternative in one phrase (Markdown without links).",
+          "type": "string",
+          "minLength": 1
+        },
+        "chapter": {
+          "description": "Two-digit number of the spec chapter that specifies the alternative; the page links to it.",
+          "type": "string",
+          "pattern": "^[0-9]{2}$"
+        }
+      }
+    },
+    "behaviour": {
+      "type": "object",
+      "required": ["summary", "exception", "operationErrorCode"],
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "description": "The behaviour when the item is requested (Markdown). It names the exception and the error code that the structured fields give.",
+          "type": "string",
+          "minLength": 1
+        },
+        "exception": {
+          "description": "The PowerSharp exception thrown to API callers, or null when no request can reach the item.",
+          "enum": ["UnsupportedFormatException", "FeatureNotSupportedException", null]
+        },
+        "operationErrorCode": {
+          "description": "The PSA code operations and tools return, or null.",
+          "enum": ["PSA3701", "PSA3702", null]
+        }
+      }
+    }
+  }
+}

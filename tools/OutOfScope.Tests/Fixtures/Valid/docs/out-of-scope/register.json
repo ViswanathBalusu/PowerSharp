@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1.0",
+  "notice": "Fixture notice: product names identify features only.",
+  "items": [
+    {
+      "id": "sample-format",
+      "item": "Sample format",
+      "kind": "format",
+      "inventoryEvidence": ["`Export.SampleOptions`", "`SaveFormat.Sample`"],
+      "reason": "The format reached end of life",
+      "alternatives": [
+        { "id": "html5", "text": "HTML5 export", "chapter": "30" },
+        { "id": "pdf", "text": "PDF", "chapter": "27" }
+      ],
+      "behaviour": {
+        "summary": "Saving throws `UnsupportedFormatException`; operations return `PSA3701`",
+        "exception": "UnsupportedFormatException",
+        "operationErrorCode": "PSA3701"
+      },
+      "requestKeys": ["sample"],
+      "requirements": ["FR-CMP-002", "FR-CMP-011"]
+    },
+    {
+      "id": "sample-feature",
+      "item": "Sample feature",
+      "kind": "feature",
+      "inventoryEvidence": ["Chart types a | b"],
+      "reason": "Needs a service of type List<T> that cannot be called",
+      "alternatives": [
+        { "id": "cached", "text": "Use the cached data", "chapter": "16" },
+        { "id": "geometry", "text": "Supply geometry yourself" }
+      ],
+      "behaviour": {
+        "summary": "`FeatureNotSupportedException`; operations return `PSA3702`",
+        "exception": "FeatureNotSupportedException",
+        "operationErrorCode": "PSA3702"
+      },
+      "requestKeys": ["sample-feature", "sample-feature-2"],
+      "requirements": ["FR-CMP-008"]
+    },
+    {
+      "id": "sample-api",
+      "item": "Sample API",
+      "kind": "api",
+      "inventoryEvidence": ["`SampleApi`"],
+      "reason": "Not needed",
+      "alternatives": [],
+      "alternativeNote": "None needed",
+      "behaviour": {
+        "summary": "No such types",
+        "exception": null,
+        "operationErrorCode": null
+      },
+      "requestKeys": [],
+      "requirements": []
+    }
+  ]
+}
