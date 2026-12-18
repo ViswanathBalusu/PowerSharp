@@ -519,7 +519,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.08.03 — Paragraph properties
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T23.08.01
 - Spec: FR-ODP-195
