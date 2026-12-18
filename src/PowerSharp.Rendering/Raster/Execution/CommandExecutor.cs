@@ -3,13 +3,16 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.Numerics;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Diagnostics;
+using PowerSharp.Rendering.Raster.Clipping;
 using PowerSharp.Rendering.Raster.Compositing;
+using PowerSharp.Rendering.Raster.Surfaces;
 
 namespace PowerSharp.Rendering.Raster.Execution;
 
@@ -83,6 +86,39 @@ internal class CommandExecutor
     }
 
     /// <summary>
+    /// Executes one sub-list of a page that was validated before, into the surface of a context of its own, as a <c>DrawList</c> of it under
+    /// the device transform of that context would: the pattern tiles of <see cref="Paints.PatternTileRenderer"/> are drawn this way
+    /// (T25.03.07). The context forgets the page and its state returns to the start when the sub-list completes, fails or is cancelled.
+    /// </summary>
+    /// <param name="page">The page that holds the sub-list and the resources that its commands use; validated by the caller.</param>
+    /// <param name="subList">The sub-list to execute.</param>
+    /// <param name="context">The context of the render, not executing a page, with the surface the sub-list draws into.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="page"/> or <paramref name="context"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The context is executing another page.</exception>
+    /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
+    internal void RenderSubList(DisplayList page, PowerSharp.Graphics.Resources.SubListId subList, RenderContext context)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(context);
+        context.BeginPage(page);
+        Frame[]? frames = null;
+        try
+        {
+            context.State.PushSubList(Matrix3x2.Identity);
+            Execute(page, context, ref frames, subList.Index);
+        }
+        finally
+        {
+            if (frames is not null)
+            {
+                ArrayPool<Frame>.Shared.Return(frames, clearArray: true);
+            }
+
+            context.EndPage();
+        }
+    }
+
+    /// <summary>
     /// Fills a path with a paint. Solid paints are drawn by the <see cref="FillRenderer"/> (T25.01.06); the other paint kinds are filled
     /// in by the paint tasks and draw nothing until then.
     /// </summary>
@@ -113,8 +149,8 @@ internal class CommandExecutor
     }
 
     /// <summary>
-    /// Draws a glyph run: the <see cref="Text.GlyphRunRenderer"/> fills each glyph outline with its quantized placement (T25.10.01); the
-    /// glyph strokes are filled in by T25.10.04 and draw nothing until then.
+    /// Draws a glyph run: the <see cref="Text.GlyphRunRenderer"/> fills each glyph outline with its quantized placement (T25.10.01), then
+    /// strokes the outlines of the run with the same placement (T25.10.04).
     /// </summary>
     /// <param name="context">The context of the render, with the current state.</param>
     /// <param name="command">The fields of the command.</param>
@@ -166,12 +202,62 @@ internal class CommandExecutor
 
     /// <summary>
     /// Called before the state of a layer scope is popped: composites the layer onto <see cref="RasterState.LayerParent"/> within the
-    /// clip and returns its surface to the pool (<see cref="Layers.LayerStack.Pop"/>, T25.05.01).
+    /// clip and returns its surface to the pool (<see cref="Layers.LayerStack.Pop"/>, T25.05.01); this executor draws the sub-list of its
+    /// soft mask (T25.05.05).
     /// </summary>
     /// <param name="context">The context of the render, with the state of the layer scope that closes.</param>
     internal virtual void PopLayer(RenderContext context)
     {
-        context.Layers.Pop(context);
+        context.Layers.Pop(context, this);
+    }
+
+    /// <summary>
+    /// Draws a sub-list of the page that is being rendered into another surface of the same device space as the current target: the
+    /// sub-list of a soft mask (T25.05.05). The sub-list is entered as a <c>DrawList</c> with the identity matrix, so it draws with the
+    /// current transform and clip bounds, but the clips that are open do not apply to it: the base box of its clips is the whole of
+    /// <paramref name="target"/>. A sub-list that would be drawn more than <see cref="RasterLimits.MaxRasterLayerDepth"/> sub-lists deep is
+    /// skipped with <c>PS2502</c>. The state, the clip stack and the position of the context are what they were when the call returns.
+    /// </summary>
+    /// <param name="context">The context of the render, executing a page.</param>
+    /// <param name="subList">The index of the sub-list in the resources of the page.</param>
+    /// <param name="target">The surface the sub-list draws into.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="target"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The context is not executing a page.</exception>
+    /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
+    internal void ExecuteSubList(RenderContext context, int subList, Surface target)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(target);
+        DisplayList page = context.Page ?? throw new InvalidOperationException("The render context is not executing a page.");
+        RasterState state = context.State;
+        int depth = state.SubListDepth + 1;
+        if (depth > context.Limits.MaxRasterLayerDepth)
+        {
+            ReportSubListTooDeep(context, subList, depth);
+            return;
+        }
+
+        int savedList = context.SubListIndex;
+        int savedCommand = context.CommandIndex;
+        ClipFrame clips = context.Clips.EnterLayer(new RectClip(0, 0, target.Width, target.Height));
+        Frame[]? frames = null;
+        try
+        {
+            // The sub-list frame pops this entry when it ends, which restores the target.
+            state.PushSubList(Matrix3x2.Identity);
+            state.Target = target;
+            Execute(page, context, ref frames, subList);
+        }
+        finally
+        {
+            if (frames is not null)
+            {
+                ArrayPool<Frame>.Shared.Return(frames, clearArray: true);
+            }
+
+            context.Clips.ExitLayer(clips);
+            context.SetPosition(savedList, savedCommand);
+        }
     }
 
     private static void Grow(ref Frame[] frames)
@@ -217,12 +303,13 @@ internal class CommandExecutor
 
     // Walks the page and the sub-lists it draws. Each frame is one command stream that is being executed; a DrawList pushes a frame and the
     // end of a sub-list pops it, so the walk needs no recursion.
-    private void Execute(DisplayList page, RenderContext context, ref Frame[]? frames)
+    // The walk starts with the commands of `first`: -1 for the page, or a sub-list whose state the caller has pushed.
+    private void Execute(DisplayList page, RenderContext context, ref Frame[]? frames, int first = -1)
     {
         ReadOnlySpan<SubList> subLists = page.Resources.SubLists.AsSpan();
         RasterState state = context.State;
         frames = ArrayPool<Frame>.Shared.Rent(8);
-        frames[0] = new Frame(-1, 0);
+        frames[0] = new Frame(first, 0);
         int count = 1;
         while (count > 0)
         {

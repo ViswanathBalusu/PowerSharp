@@ -2,6 +2,7 @@
 
 using System;
 using System.Buffers;
+using System.Diagnostics.CodeAnalysis;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paths;
@@ -35,12 +36,15 @@ namespace PowerSharp.Rendering.Raster.Layers;
 /// its bounds, and it closes after the composite: <b>around</b> the group, not inside it.
 /// </para>
 /// <para>
-/// <b>Lifecycle.</b> A layer is one of three things (<see cref="LayerPlacement"/>): <i>skipped</i> when its rectangle is empty
-/// (FR-RAS-207: its commands draw nothing, its scopes are balanced as always), <i>flattened</i> when a limit was reached (<c>PS2502</c>:
-/// it draws into its parent with its opacity folded into <see cref="DirectOpacity"/>, which the drawing handlers multiply into each
-/// command, and without effects, mask or blend mode), and otherwise a layer with a surface of its own, which <c>PopLayer</c> composites
-/// (<see cref="LayerCompositor"/>) and returns to the pool. Every frame is released by <c>PopLayer</c>, and what a failure leaves open is
-/// released by <see cref="Reset"/> when the page ends.
+/// <b>Lifecycle.</b> A layer is one of four things: <i>pass-through</i> when it is not isolated and has opacity 1, the blend mode
+/// <c>Normal</c>, no soft mask and no effect (<see cref="GroupCompositor.IsPassThrough"/>, FR-RAS-201, T25.05.02: it rents no surface, its
+/// content draws straight into the parent and its clip stays open around that content as a pushed clip); <i>skipped</i> when its
+/// rectangle is empty (FR-RAS-207: its commands draw nothing, its scopes are balanced as always); <i>flattened</i> when a limit was
+/// reached (<c>PS2502</c>: it draws into its parent with its opacity folded into <see cref="DirectOpacity"/>, which the drawing handlers
+/// multiply into each command, and without effects, mask or blend mode); and otherwise a layer with a surface of its own, which starts
+/// transparent when it is isolated and with its backdrop when it is not (<see cref="GroupCompositor.InitializeBackdrop"/>), and which
+/// <c>PopLayer</c> composites (<see cref="LayerCompositor"/>) and returns to the pool. Every frame is released by <c>PopLayer</c>, and what
+/// a failure leaves open is released by <see cref="Reset"/> when the page ends.
 /// </para>
 /// <para>
 /// A stack belongs to one render on one thread.
@@ -75,6 +79,9 @@ internal sealed class LayerStack
 
     /// <summary>Gets the number of layers that were drawn on a surface of their own and composited.</summary>
     internal long CompositedLayers { get; private set; }
+
+    /// <summary>Gets the number of layers whose content was drawn straight into their parent because they are pass-through (T25.05.02).</summary>
+    internal long PassThroughLayers { get; private set; }
 
     /// <summary>
     /// Gives the 8-bit opacity factor of a layer: round(opacity × 255), half up (spec 25 section 6.4, T25.05.01).
@@ -144,9 +151,10 @@ internal sealed class LayerStack
     /// mode of its parameters, closes its clip and returns its surface. Does nothing when no layer is open.
     /// </summary>
     /// <param name="context">The context of the render, with the state of the layer scope that closes.</param>
+    /// <param name="executor">The executor that draws the sub-list of a soft mask; a plain <see cref="CommandExecutor"/> when <see langword="null"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
     /// <exception cref="OperationCanceledException">The render was cancelled while the layer was composited.</exception>
-    internal void Pop(RenderContext context)
+    internal void Pop(RenderContext context, CommandExecutor? executor = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         if (_count == 0)
@@ -168,7 +176,16 @@ internal sealed class LayerStack
                 if (context.Clips.TryResolve(context, out ClipView clip))
                 {
                     byte opacity = Div255.Multiply(OpacityFactor(frame.Layer.Opacity), frame.OuterDirectOpacity);
-                    LayerCompositor.Composite(context, in frame.Layer, allocation, parent, opacity, in clip);
+                    LayerCompositor.Composite(
+                        context,
+                        executor ?? new CommandExecutor(),
+                        this,
+                        in frame.Layer,
+                        allocation,
+                        parent,
+                        frame.Backdrop,
+                        opacity,
+                        in clip);
                 }
 
                 CompositedLayers++;
@@ -200,6 +217,61 @@ internal sealed class LayerStack
         _directOpacity = 255;
     }
 
+    /// <summary>
+    /// Gives the alpha of the backdrop that a blend function sees on a run of pixels of a surface: the alpha of the surface, united
+    /// (a + div255(b × (255 − a))) with the alpha under it while the surface is that of a non-isolated layer, whose alpha channel holds
+    /// the group alpha alone (<see cref="GroupCompositor"/>).
+    /// </summary>
+    /// <param name="surface">The surface that is composited onto.</param>
+    /// <param name="x">The first column of the run in <paramref name="surface"/>.</param>
+    /// <param name="y">The row in <paramref name="surface"/>.</param>
+    /// <param name="alpha">Receives one alpha per pixel of the run; its length is the length of the run.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="surface"/> is <see langword="null"/>.</exception>
+    internal void BackdropAlpha(Surface surface, int x, int y, Span<byte> alpha)
+    {
+        ArgumentNullException.ThrowIfNull(surface);
+        Surface current = surface;
+        int column = x;
+        int row = y;
+        ReadOnlySpan<byte> pixels = current.GetRow(row).Slice(column * Surface.BytesPerPixel, alpha.Length * Surface.BytesPerPixel);
+        for (int i = 0; i < alpha.Length; i++)
+        {
+            alpha[i] = pixels[(i * Surface.BytesPerPixel) + 3];
+        }
+
+        while (TryFindBackdrop(current, out Surface? parent, out LayerRect bounds))
+        {
+            column += bounds.Left;
+            row += bounds.Top;
+            current = parent;
+            pixels = current.GetRow(row).Slice(column * Surface.BytesPerPixel, alpha.Length * Surface.BytesPerPixel);
+            for (int i = 0; i < alpha.Length; i++)
+            {
+                int a = alpha[i];
+                alpha[i] = (byte)(a + Div255.Divide(pixels[(i * Surface.BytesPerPixel) + 3] * (255 - a)));
+            }
+        }
+    }
+
+    // Finds the open non-isolated layer whose surface is `surface`, and the surface and rectangle of its backdrop.
+    private bool TryFindBackdrop(Surface surface, [NotNullWhen(true)] out Surface? parent, out LayerRect bounds)
+    {
+        for (int i = _count - 1; i >= 0; i--)
+        {
+            ref Frame frame = ref _frames![i];
+            if (frame.Backdrop && frame.Parent is { } owner && frame.Allocation is { Surface: { } layer } allocation && ReferenceEquals(layer, surface))
+            {
+                parent = owner;
+                bounds = allocation.Bounds;
+                return true;
+            }
+        }
+
+        parent = null;
+        bounds = default;
+        return false;
+    }
+
     private int Append(RenderContext context, in LayerParams layer)
     {
         if (_frames is null)
@@ -227,6 +299,7 @@ internal sealed class LayerStack
     private void Open(RenderContext context, int index, in LayerParams layer)
     {
         RasterState state = context.State;
+        bool passThrough = GroupCompositor.IsPassThrough(in layer);
 
         // The clip around the group goes on the clip stack of the parent first, so that the rectangle of the layer is cut by its bounds.
         if (layer.ClipPathId is { } clipId)
@@ -246,6 +319,21 @@ internal sealed class LayerStack
         }
 
         Surface parent = state.Target;
+        if (passThrough)
+        {
+            // The content draws into the parent, within the clip of the layer that stays open on the parent's stack (FR-RAS-201).
+            LayerRect reach = LayerSurfaceAllocator.DeviceBounds(context, layer.Bounds, LayerRect.OfPage(parent));
+            if (reach.IsEmpty)
+            {
+                SkipContent(context, index);
+                return;
+            }
+
+            PassThroughLayers++;
+            state.NarrowClip(new RectangleF(reach.Left, reach.Top, reach.Width, reach.Height));
+            return;
+        }
+
         LayerAllocation allocation = _allocator.Allocate(context, layer, LayerRect.OfPage(parent));
         _frames![index].Allocation = allocation;
         LayerRect bounds = allocation.Bounds;
@@ -255,6 +343,13 @@ internal sealed class LayerStack
                 {
                     Surface surface = allocation.Surface!;
                     ref Frame frame = ref _frames[index];
+                    if (!layer.Isolated)
+                    {
+                        // A non-isolated layer sees what lies under it (FR-RAS-201); PopLayer removes it again.
+                        GroupCompositor.InitializeBackdrop(surface, parent, bounds);
+                        frame.Backdrop = true;
+                    }
+
                     frame.SavedClip = context.Clips.EnterLayer(new RectClip(0, 0, surface.Width, surface.Height));
                     frame.ClipEntered = true;
                     state.RedirectToLayer(surface, bounds.Left, bounds.Top);
@@ -315,6 +410,9 @@ internal sealed class LayerStack
 
         // The DirectOpacity that was current before the layer.
         internal byte OuterDirectOpacity;
+
+        // The surface is that of a non-isolated layer: it started with the backdrop and holds the group alpha in its alpha channel.
+        internal bool Backdrop;
     }
 
     // Scales the pixels of a shader by an 8-bit opacity: the colours of a flattened layer under a shader paint.

@@ -30,7 +30,8 @@ namespace PowerSharp.Rendering.Tests.Raster.Layers;
 /// <summary>
 /// The lifecycle of a layer (T25.05.01, FR-RAS-200, FR-RAS-206, FR-RAS-207, RR-RAS-004): its surface, its device space, opacity applied
 /// at <c>PopLayer</c>, the clips around it, empty and flattened layers, and the pool at the end. Expected pixels are worked out by hand
-/// with the arithmetic of spec 25 section 6.4 (div255(x) = round(x ÷ 255)) on a white page.
+/// with the arithmetic of spec 25 section 6.4 (div255(x) = round(x ÷ 255)) on a white page. The tests of the surface itself use isolated
+/// layers, because a non-isolated layer of opacity 1 without mask or effects draws straight into its parent (T25.05.02).
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -309,7 +310,7 @@ public sealed class LayerLifecycleTests
     {
         using var harness = new Harness();
         DisplayListBuilder builder = NewPage();
-        builder.PushLayer(new LayerParams(1f, bounds: new RectangleF(50f, 50f, 30f, 30f)));
+        builder.PushLayer(new LayerParams(1f, isolated: true, bounds: new RectangleF(50f, 50f, 30f, 30f)));
         Fill(builder, Rectangle(60f, 60f, 70f, 70f), s_redColor);
         builder.PopLayer();
         var executor = new ProbingExecutor();
@@ -335,9 +336,9 @@ public sealed class LayerLifecycleTests
     {
         using var harness = new Harness();
         DisplayListBuilder builder = NewPage();
-        builder.PushLayer(new LayerParams(1f, bounds: new RectangleF(50f, 50f, 30f, 30f)));
+        builder.PushLayer(new LayerParams(1f, isolated: true, bounds: new RectangleF(50f, 50f, 30f, 30f)));
         Fill(builder, Rectangle(60f, 60f, 70f, 70f), s_redColor);
-        builder.PushLayer(new LayerParams(1f, bounds: new RectangleF(60f, 60f, 10f, 10f)));
+        builder.PushLayer(new LayerParams(1f, isolated: true, bounds: new RectangleF(60f, 60f, 10f, 10f)));
         Fill(builder, Rectangle(55f, 55f, 65f, 65f), s_blueColor);
         builder.PopLayer();
         builder.PopLayer();
@@ -362,7 +363,7 @@ public sealed class LayerLifecycleTests
         using var harness = new Harness();
         DisplayListBuilder builder = NewPage();
         builder.PushTransform(new Matrix3x2(2f, 0f, 0f, 2f, 10f, 10f));
-        builder.PushLayer(new LayerParams(1f, bounds: new RectangleF(5f, 5f, 10f, 10f)));
+        builder.PushLayer(new LayerParams(1f, isolated: true, bounds: new RectangleF(5f, 5f, 10f, 10f)));
         Fill(builder, Rectangle(0f, 0f, 100f, 100f), s_redColor);
         builder.PopLayer();
         builder.PopTransform();
@@ -383,7 +384,7 @@ public sealed class LayerLifecycleTests
     {
         using var harness = new Harness();
         DisplayListBuilder builder = NewPage();
-        builder.PushLayer(new LayerParams(1f, bounds: new RectangleF(40f, 40f, 40f, 40f)));
+        builder.PushLayer(new LayerParams(1f, isolated: true, bounds: new RectangleF(40f, 40f, 40f, 40f)));
         builder.PushClip(builder.AddPath(Rectangle(50f, 50f, 60f, 60f)));
         Fill(builder, Rectangle(0f, 0f, 100f, 100f), s_redColor);
         builder.PopClip();
@@ -408,7 +409,7 @@ public sealed class LayerLifecycleTests
         using var harness = new Harness();
         DisplayListBuilder builder = NewPage();
         builder.PushClip(builder.AddPath(Rectangle(30f, 30f, 70f, 70f)));
-        builder.PushLayer(new LayerParams(1f));
+        builder.PushLayer(new LayerParams(1f, isolated: true));
         Fill(builder, Rectangle(0f, 0f, 100f, 100f), s_redColor);
         builder.PopLayer();
         builder.PopClip();
@@ -434,7 +435,7 @@ public sealed class LayerLifecycleTests
 
         // A clip whose left edge is half a pixel inside column 10: coverage 128 there, 255 inside, 0 outside.
         PathId clip = builder.AddPath(Rectangle(10.5f, 10f, 20f, 20f));
-        builder.PushLayer(new LayerParams(1f, clipPathId: clip));
+        builder.PushLayer(new LayerParams(1f, isolated: true, clipPathId: clip));
         Fill(builder, Rectangle(0f, 0f, 100f, 100f), s_redColor);
         builder.PopLayer();
         var executor = new ProbingExecutor();

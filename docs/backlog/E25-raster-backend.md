@@ -391,7 +391,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.05.02 — Isolated and non-isolated group compositing
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T25.05.01
 - Spec: FR-RAS-201, FR-RAS-204, RR-RAS-003

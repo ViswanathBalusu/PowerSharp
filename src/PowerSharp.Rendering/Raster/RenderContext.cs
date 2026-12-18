@@ -13,6 +13,7 @@ using PowerSharp.Rendering.Raster.Clipping;
 using PowerSharp.Rendering.Raster.Compositing;
 using PowerSharp.Rendering.Raster.Execution;
 using PowerSharp.Rendering.Raster.Layers;
+using PowerSharp.Rendering.Raster.Paints;
 using PowerSharp.Rendering.Raster.Strokes;
 using PowerSharp.Rendering.Raster.Surfaces;
 using PowerSharp.Rendering.Raster.Text;
@@ -42,6 +43,7 @@ internal sealed class RenderContext
     private FillRenderer? _fills;
     private StrokeRasterizer? _strokes;
     private GlyphRunRenderer? _glyphs;
+    private PatternTileRenderer? _patterns;
 
     /// <summary>Initializes a context.</summary>
     /// <param name="surfaces">The pool of the render, from which the page surface was rented and from which layer surfaces are rented.</param>
@@ -148,6 +150,18 @@ internal sealed class RenderContext
     /// </summary>
     internal GlyphRunRenderer Glyphs => _glyphs ??= new GlyphRunRenderer(Budget, Simd);
 
+    /// <summary>
+    /// Gets the tiles of the pattern paints of the page, created with the first pattern and disposed when the page ends, so that a pattern
+    /// that fills several shapes renders its tile once and the tile surfaces return to the pool at the end (T25.03.07).
+    /// </summary>
+    internal PatternTileRenderer Patterns => _patterns ??= new PatternTileRenderer();
+
+    /// <summary>
+    /// Gets the source of the pixels of image resources for the paints that draw images into tiles, or <see langword="null"/> when the
+    /// render has none; a pattern with a tile image then draws nothing and reports <c>PS2504</c> (T25.03.07).
+    /// </summary>
+    internal IImageMaterializer? ImageMaterializer { get; init; }
+
     /// <summary>Gets the drawing state: the transform, clip and layer stack, and the surface that drawing goes to.</summary>
     internal RasterState State { get; }
 
@@ -221,6 +235,8 @@ internal sealed class RenderContext
         _fills = null;
         _glyphs?.Dispose();
         _glyphs = null;
+        _patterns?.Dispose();
+        _patterns = null;
         Page = null;
         SubListIndex = -1;
         CommandIndex = -1;

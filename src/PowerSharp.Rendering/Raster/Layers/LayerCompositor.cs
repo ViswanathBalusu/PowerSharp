@@ -4,6 +4,7 @@ using System;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Rendering.Raster.Clipping;
 using PowerSharp.Rendering.Raster.Compositing;
+using PowerSharp.Rendering.Raster.Execution;
 using PowerSharp.Rendering.Raster.Surfaces;
 
 namespace PowerSharp.Rendering.Raster.Layers;
@@ -15,13 +16,15 @@ internal readonly record struct LayerContent(Surface Surface, LayerRect Bounds);
 
 /// <summary>
 /// Composites a layer onto its parent when <c>PopLayer</c> runs (spec 25 section 6.6, FR-RAS-200, FR-RAS-206, RR-RAS-004, T25.05.01): the
-/// effects, the soft mask, the opacity and the blend mode, in that order, then source-over within the clip.
+/// backdrop of a non-isolated layer is removed, then the effects, the soft mask, the opacity and the blend mode apply, in that order,
+/// within the clip.
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Order.</b> <see cref="Composite"/> runs <see cref="ApplyEffects"/> (T25.05.06 to T25.05.08), <see cref="ApplySoftMask"/> (T25.05.05),
-/// the opacity, and the composite of the blend mode, as spec 25 section 6.6 orders them. The two hooks return the content they were given
-/// until those tasks fill them in.
+/// <b>Order.</b> <see cref="Composite"/> first gives a non-isolated layer its group colour back (<see cref="GroupCompositor.RemoveBackdrop"/>,
+/// T25.05.02), so that what follows sees the group result alone, and then runs <see cref="ApplyEffects"/> (T25.05.06 to T25.05.08),
+/// <see cref="ApplySoftMask"/> (<see cref="SoftMaskRenderer"/>, T25.05.05), the opacity, and the composite of the blend mode, as spec 25
+/// section 6.6 orders them. The effects hook returns the content it was given until those tasks fill it in.
 /// </para>
 /// <para>
 /// <b>Opacity.</b> The opacity is the 8-bit factor round(opacity × 255) (<see cref="LayerStack.OpacityFactor"/>), applied to the four
@@ -35,9 +38,9 @@ internal readonly record struct LayerContent(Surface Surface, LayerRect Bounds);
 /// d = s'' + div255(d × (255 − α(s''))) on every channel (spec 25 section 6.4). Scalar and vector kernels give the same bytes.
 /// </para>
 /// <para>
-/// <b>Blend mode.</b> The blend modes other than <c>Normal</c> are filled in by T25.05.03 and T25.05.04, the Porter–Duff operators by
-/// FR-RAS-208, and non-isolated groups by T25.05.02; until then <see cref="Composite"/> composites every layer source-over, as an isolated
-/// <c>Normal</c> layer.
+/// <b>Blend mode.</b> <c>Normal</c> is the integer source-over of <see cref="SourceOver"/>; a mode with a blend function is composited by
+/// <see cref="GroupCompositor.Blend"/> with the general W3C formula (FR-RAS-204). The functions of the modes other than <c>Multiply</c>
+/// are filled in by T25.05.03 and T25.05.04, and the Porter–Duff operators by FR-RAS-208; until then those layers composite source-over.
 /// </para>
 /// </remarks>
 internal static class LayerCompositor
@@ -47,23 +50,31 @@ internal static class LayerCompositor
 
     /// <summary>Composites the surface of a layer onto its parent.</summary>
     /// <param name="context">The context of the render; its cancellation is checked every <see cref="SpanCompositor.CancellationCheckRows"/> rows.</param>
+    /// <param name="executor">The executor of the render, which draws the sub-list of a soft mask.</param>
+    /// <param name="layers">The layers that are still open, which give the backdrop alpha of a blend function.</param>
     /// <param name="layer">The parameters of the layer.</param>
     /// <param name="allocation">The surface of the layer and its rectangle in the parent.</param>
     /// <param name="parent">The surface that the layer composites onto.</param>
+    /// <param name="backdrop">Whether the surface is that of a non-isolated layer, which started with its backdrop.</param>
     /// <param name="opacity">The 8-bit opacity of the composite: the factor of the layer, times that of the flattened layers around it.</param>
     /// <param name="clip">The clip of the parent: the pixels the composite may change and their coverage.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="context"/>, <paramref name="allocation"/> or <paramref name="parent"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/>, <paramref name="executor"/>, <paramref name="layers"/>, <paramref name="allocation"/> or <paramref name="parent"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="allocation"/> has no surface.</exception>
     /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
     internal static void Composite(
         RenderContext context,
+        CommandExecutor executor,
+        LayerStack layers,
         in LayerParams layer,
         LayerAllocation allocation,
         Surface parent,
+        bool backdrop,
         byte opacity,
         in ClipView clip)
     {
         ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(executor);
+        ArgumentNullException.ThrowIfNull(layers);
         ArgumentNullException.ThrowIfNull(allocation);
         ArgumentNullException.ThrowIfNull(parent);
         if (allocation.Surface is not { } surface)
@@ -72,9 +83,21 @@ internal static class LayerCompositor
         }
 
         var content = new LayerContent(surface, allocation.Bounds);
+        if (backdrop)
+        {
+            GroupCompositor.RemoveBackdrop(context, surface, parent, allocation.Bounds);
+        }
+
         content = ApplyEffects(context, in layer, content);
-        content = ApplySoftMask(context, in layer, content);
-        SourceOver(context, content, parent, opacity, in clip);
+        content = ApplySoftMask(context, executor, in layer, content);
+        if (GroupCompositor.HasBlendFunction(layer.Blend))
+        {
+            GroupCompositor.Blend(context, layers, content, parent, opacity, in clip, layer.Blend);
+        }
+        else
+        {
+            SourceOver(context, content, parent, opacity, in clip);
+        }
     }
 
     /// <summary>
@@ -94,17 +117,25 @@ internal static class LayerCompositor
     }
 
     /// <summary>
-    /// The second step of <c>PopLayer</c>: the soft mask of the layer multiplies its content (FR-RAS-205). Returns the content as it is
-    /// until T25.05.05.
+    /// The second step of <c>PopLayer</c>: the soft mask of the layer, rendered over the content's bounds, multiplies its content in place
+    /// (FR-RAS-205, <see cref="SoftMaskRenderer"/>). A layer without a mask is returned as it is.
     /// </summary>
     /// <param name="context">The context of the render.</param>
+    /// <param name="executor">The executor of the render, which draws the sub-list of the mask.</param>
     /// <param name="layer">The parameters of the layer.</param>
     /// <param name="content">The content of the layer after the effects.</param>
     /// <returns>The content after the mask.</returns>
-    internal static LayerContent ApplySoftMask(RenderContext context, in LayerParams layer, LayerContent content)
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="executor"/> is <see langword="null"/>.</exception>
+    /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
+    internal static LayerContent ApplySoftMask(RenderContext context, CommandExecutor executor, in LayerParams layer, LayerContent content)
     {
         ArgumentNullException.ThrowIfNull(context);
-        _ = layer;
+        ArgumentNullException.ThrowIfNull(executor);
+        if (layer.Mask is { } mask)
+        {
+            SoftMaskRenderer.Apply(context, executor, mask, content);
+        }
+
         return content;
     }
 
