@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics.Text;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Text.Embedding;
 using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Export.Pdf.Fonts;
@@ -44,6 +46,17 @@ internal interface IPdfFontBodyWriter
 /// <see cref="PdfFontEmbedding.Subset"/> and <see cref="PdfFontEmbedding.Full"/> is two fonts, because the programs differ.
 /// </para>
 /// <para>
+/// <b>Variable faces (FR-PDF-211, FR-LYT-364).</b> A use of a variable face at coordinates other than the default makes the static instance of
+/// the face at those coordinates (<see cref="StaticInstancer.Instantiate"/>) and the font is the instance: <see cref="PdfFont.Face"/> is the
+/// instance read back as a face, so the embedder that the outline format of the instance needs (TrueType for a face with <c>gvar</c>, a CID-keyed
+/// CFF font for a face with <c>CFF2</c>), the widths, the descriptor (<c>/StemV</c> from the weight of the instance, the metrics at the
+/// coordinates) and the <c>ToUnicode</c> map all read the instance, never the variable face. <see cref="PdfFont.Variation"/> keeps the coordinates,
+/// limited to the axes of the face. Instances are cached per face (program hash and face index) and coordinates, so a face at one location is
+/// made once however many runs and pages use it. Coordinates that the face does not vary on (a static face, or locations beyond its axes) are the
+/// default, and the face is embedded as before. When the instancer cannot make an instance, the font stays the variable face at the coordinates,
+/// and the embedder that handles it reports <c>PS2718</c> and falls back (FR-PDF-208).
+/// </para>
+/// <para>
 /// <b>Numbering and writing.</b> <see cref="Use(IFontFaceRef, PdfFontEmbedding, ReadOnlySpan{uint}, VariationCoordinates)"/> allocates the object
 /// number of a font the first time that the font is used (FR-PDF-022) and returns the same <see cref="PdfFont"/> afterwards, adding the glyphs
 /// of the call to its set; pages name the object number in their resources through <see cref="NameIn"/>. Nothing of a font is written while
@@ -59,17 +72,21 @@ internal sealed class PdfFontRegistry
     private const int MaxGlyphCount = 65536;
 
     private readonly PdfObjectWriter _objects;
+    private readonly Func<FontFace, VariationCoordinates, FontFace> _instancer;
     private readonly Dictionary<FontKey, PdfFont> _byKey = [];
+    private readonly Dictionary<InstanceKey, InstanceEntry> _instances = [];
     private readonly List<PdfFont> _fonts = [];
     private bool _written;
 
     /// <summary>Creates an empty registry.</summary>
     /// <param name="objects">The object layer that numbers the fonts.</param>
+    /// <param name="instancer">Makes the static instance of a variable face at coordinates (the coordinates are limited to the axes of the face and not the default); <see langword="null"/> for <see cref="StaticInstancer.Instantiate"/>. A seam for tests of the failure path.</param>
     /// <exception cref="ArgumentNullException"><paramref name="objects"/> is <see langword="null"/>.</exception>
-    public PdfFontRegistry(PdfObjectWriter objects)
+    public PdfFontRegistry(PdfObjectWriter objects, Func<FontFace, VariationCoordinates, FontFace>? instancer = null)
     {
         ArgumentNullException.ThrowIfNull(objects);
         _objects = objects;
+        _instancer = instancer ?? DefaultInstancer;
     }
 
     /// <summary>Gets or sets the writer of the font bodies; it must be set before the bodies are written when any font was used (the embedders of S27.09 set it).</summary>
@@ -83,6 +100,22 @@ internal sealed class PdfFontRegistry
 
     /// <summary>Gets a value that tells whether the bodies were written, after which <see cref="Use(IFontFaceRef, PdfFontEmbedding, ReadOnlySpan{uint}, VariationCoordinates)"/> is refused.</summary>
     public bool IsWritten => _written;
+
+    /// <summary>
+    /// Gets the face that a run at coordinates is embedded with: the face itself at the default coordinates and for a face that the coordinates do not
+    /// vary, else the static instance of the face (made now if it is not cached yet). The run writer asks the embedders (<see cref="PdfFontBodyRouter.CanEmbed"/>)
+    /// about this face before it names a font, because a variable face that cannot be instanced stays variable and may have outlines that no embedder takes.
+    /// </summary>
+    /// <param name="face">The face of a glyph run.</param>
+    /// <param name="variation">The variation coordinates of the run; the default for a static face.</param>
+    /// <returns>The face that <see cref="Use(IFontFaceRef, PdfFontEmbedding, ReadOnlySpan{uint}, VariationCoordinates)"/> gives the font.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="face"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The face has more than 65,536 glyphs, which 16-bit CIDs cannot address.</exception>
+    public IFontFaceRef Resolve(IFontFaceRef face, VariationCoordinates variation = default)
+    {
+        ArgumentNullException.ThrowIfNull(face);
+        return variation.IsDefault ? face : GetInstance(face, variation).Face ?? face;
+    }
 
     /// <summary>Interns the font of a face and adds the glyphs that a page shows with it.</summary>
     /// <param name="face">The face of a glyph run.</param>
@@ -107,17 +140,19 @@ internal sealed class PdfFontRegistry
             throw new InvalidOperationException("The font bodies were written; no font can be used any more.");
         }
 
+        if (!variation.IsDefault)
+        {
+            // FR-PDF-211: a run at other coordinates is shown with the static instance of the face, made once and cached.
+            InstanceEntry instance = GetInstance(face, variation);
+            face = instance.Face ?? face;
+            variation = instance.Variation;
+        }
+
         FontFaceIdentity identity = face.Identity;
         FontKey key = new(identity, variation, embedding);
         if (!_byKey.TryGetValue(key, out PdfFont? font))
         {
-            if (face.GlyphCount > MaxGlyphCount)
-            {
-                throw new ArgumentException(
-                    "The face has " + face.GlyphCount.ToString(CultureInfo.InvariantCulture) + " glyphs; a CID font has at most 65,536.",
-                    nameof(face));
-            }
-
+            CheckGlyphCount(face);
             ValidateGlyphs(face, glyphIds);
 
             // FR-PDF-022: numbered at first reference, which is now; the objects of the body get later numbers.
@@ -206,6 +241,81 @@ internal sealed class PdfFontRegistry
         }
     }
 
+    private static FontFace DefaultInstancer(FontFace face, VariationCoordinates coordinates)
+    {
+        return StaticInstancer.Instantiate(face, coordinates).Face;
+    }
+
+    private static void CheckGlyphCount(IFontFaceRef face)
+    {
+        if (face.GlyphCount > MaxGlyphCount)
+        {
+            throw new ArgumentException(
+                "The face has " + face.GlyphCount.ToString(CultureInfo.InvariantCulture) + " glyphs; a CID font has at most 65,536.",
+                nameof(face));
+        }
+    }
+
+    // The face to show at non-default coordinates, from the cache or made now: the static instance, or the unchanged face with the coordinates
+    // that the face varies on (default for none), or, when the instance cannot be made, the face and the requested coordinates.
+    private InstanceEntry GetInstance(IFontFaceRef face, VariationCoordinates variation)
+    {
+        InstanceKey key = new(face.Identity, variation);
+        if (!_instances.TryGetValue(key, out InstanceEntry? entry))
+        {
+            CheckGlyphCount(face);
+            entry = CreateInstance(face, variation);
+            _instances.Add(key, entry);
+        }
+
+        return entry;
+    }
+
+    private InstanceEntry CreateInstance(IFontFaceRef face, VariationCoordinates variation)
+    {
+        FontFace? source = face as FontFace ?? Load(face);
+
+        // A glyph ID that the registry accepts must exist in the program that is instanced; a face that does not read is the embedder's to refuse (PS2719).
+        if (source is null || source.GlyphCount < face.GlyphCount)
+        {
+            return new InstanceEntry(null, variation);
+        }
+
+        ReadOnlySpan<int> normalized = variation.Normalized;
+        var onAxes = VariationCoordinates.FromNormalized(normalized[..Math.Min(normalized.Length, source.Axes.Count)]);
+        if (onAxes.IsDefault)
+        {
+            return new InstanceEntry(face, default);
+        }
+
+        try
+        {
+            return new InstanceEntry(_instancer(source, onAxes), onAxes);
+        }
+        catch (Exception e) when (IsInstancingFailure(e))
+        {
+            return new InstanceEntry(null, variation);
+        }
+    }
+
+    private static FontFace? Load(IFontFaceRef face)
+    {
+        try
+        {
+            IReadOnlyList<FontFace> faces = FontFace.Load(face.Program.Bytes, new FontLoadOptions { FaceIndex = face.Identity.FaceIndex });
+            return faces.Count == 1 ? faces[0] : null;
+        }
+        catch (Exception e) when (IsInstancingFailure(e))
+        {
+            return null;
+        }
+    }
+
+    private static bool IsInstancingFailure(Exception e)
+    {
+        return e is NotSupportedException or InvalidOperationException or ArgumentException or CorruptDocumentException or OverflowException or IndexOutOfRangeException;
+    }
+
     private static void ValidateGlyphs(IFontFaceRef face, ReadOnlySpan<uint> glyphIds)
     {
         uint count = (uint)Math.Max(face.GlyphCount, 0);
@@ -215,6 +325,44 @@ internal sealed class PdfFontRegistry
             {
                 throw new ArgumentOutOfRangeException(nameof(glyphIds), glyphId, "The glyph ID is not below the glyph count of the face (" + count.ToString(CultureInfo.InvariantCulture) + ").");
             }
+        }
+    }
+
+    // What the cache of instances holds for a face at coordinates: the face to embed (the instance; the unchanged face when the face has no axis
+    // among the coordinates; null when no instance could be made) and the coordinates of the font.
+    private sealed record InstanceEntry(IFontFaceRef? Face, VariationCoordinates Variation);
+
+    // The face (program hash and face index) and the coordinates as the run asked for them.
+    private readonly struct InstanceKey : IEquatable<InstanceKey>
+    {
+        private readonly FontFaceIdentity _identity;
+        private readonly VariationCoordinates _variation;
+
+        public InstanceKey(FontFaceIdentity identity, VariationCoordinates variation)
+        {
+            _identity = identity;
+            _variation = variation;
+        }
+
+        public bool Equals(InstanceKey other)
+        {
+            return _identity.FaceIndex == other._identity.FaceIndex
+                && _variation.Equals(other._variation)
+                && _identity.ContentHash.SequenceEqual(other._identity.ContentHash);
+        }
+
+        public override bool Equals(object? obj)
+        {
+            return obj is InstanceKey other && Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            HashCode hash = default;
+            hash.AddBytes(_identity.ContentHash);
+            hash.Add(_identity.FaceIndex);
+            hash.Add(_variation);
+            return hash.ToHashCode();
         }
     }
 

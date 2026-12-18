@@ -123,10 +123,10 @@ public sealed class CidSetWriterTests
     [Requirement("FR-PDF-209")]
     public void TrueTypeInstance_UnderPdfA1_ListsTheShownGlyphsAndGlyphZero()
     {
-        // The instance flattens composites: glyph 3 holds its own outline, and 1 and 2 are placeholders.
+        // The static instance of the registry (T27.09.08) keeps the composite, so the subset of the instance holds its components like any subset: 0, 1, 2 and 3.
         WrittenObjects objects = WriteTrueType(pdfAPart: 1, PdfFontEmbedding.Subset, s_halfWeight, 3);
 
-        CollectionAssert.AreEqual(new byte[] { 0x90 }, CidSetOf(objects));
+        CollectionAssert.AreEqual(new byte[] { 0xF0 }, CidSetOf(objects));
     }
 
     [TestMethod]

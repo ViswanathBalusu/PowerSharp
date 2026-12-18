@@ -37,7 +37,7 @@ internal sealed class PdfFont
     /// <summary>Gets the object number of the Type 0 font, allocated at the first use of the face and written at <c>EndDocument</c>.</summary>
     public int ObjectNumber { get; }
 
-    /// <summary>Gets the face of the first use; later uses of an equal face (same font program hash, face index and variation coordinates) share this font.</summary>
+    /// <summary>Gets the face of the first use; later uses of an equal face (same font program hash, face index and variation coordinates) share this font. For a variable face at coordinates other than the default it is the static instance that <see cref="PdfFontRegistry"/> made (FR-PDF-211), so the embedders, widths, descriptor and <c>ToUnicode</c> map read the instance.</summary>
     public IFontFaceRef Face { get; }
 
     /// <summary>Gets the identity of <see cref="Face"/>.</summary>

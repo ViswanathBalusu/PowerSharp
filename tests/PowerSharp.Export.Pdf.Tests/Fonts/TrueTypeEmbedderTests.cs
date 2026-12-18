@@ -80,10 +80,10 @@ public sealed partial class TrueTypeEmbedderTests
     {
         private readonly MemoryStream _stream = new();
 
-        public FontDocument(Func<FontFace, SubsetRequest, FontSubset>? subsetter = null, bool compress = false)
+        public FontDocument(Func<FontFace, SubsetRequest, FontSubset>? subsetter = null, bool compress = false, Func<FontFace, VariationCoordinates, FontFace>? instancer = null)
         {
             Objects = new PdfObjectWriter(new CountingOutput(_stream));
-            Registry = new PdfFontRegistry(Objects);
+            Registry = new PdfFontRegistry(Objects, instancer);
             Embedder = new TrueTypeEmbedder(new DiagnosticsReporter(Sink), compress ? PdfStreamFilter.Flate : PdfStreamFilter.None, subsetter: subsetter);
             Registry.BodyWriter = Embedder;
         }
@@ -493,11 +493,13 @@ public sealed partial class TrueTypeEmbedderTests
     [Requirement("FR-PDF-211")]
     public void InstanceThatCannotBeBuilt_EmbedsTheProgramInFull_AndReportsPS2718()
     {
-        // At the peak the x delta of the second point is 32,767, which puts the coordinate beyond 16 bits.
+        // The static instancer of chapter 12 cannot make the instance (the seam of the registry throws), so the registry keeps the variable face and
+        // the embedder tries its own instance builder. At the peak the x delta of the second point is 32,767, which puts the coordinate beyond 16
+        // bits, so that builder fails as well.
         SyntheticGlyph[] glyphs = [.. SyntheticTrueTypeFont.StandardGlyphs];
         glyphs[1] = glyphs[1] with { Variation = new SyntheticVariation([0, 32767, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0]) };
         byte[] bytes = SyntheticTrueTypeFont.Build(variable: true, glyphs: glyphs);
-        using FontDocument document = new();
+        using FontDocument document = new(instancer: static (_, _) => throw new InvalidOperationException("The instance could not be read back."));
         document.Use(LoadFace(bytes), PdfFontEmbedding.Subset, VariationCoordinates.FromNormalized([VariationCoordinates.One]), 1);
 
         byte[] file = document.Finish();

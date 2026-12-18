@@ -26,7 +26,8 @@ namespace PowerSharp.Export.Pdf.Fonts;
 /// document shows, with glyph IDs kept (the glyphs that are not shown are empty placeholders), glyph 0 and the components of composite glyphs,
 /// without layout tables or hinting, under the name <c>ABCDEF+PostScriptName</c>. A <see cref="PdfFontEmbedding.Full"/> font gets the whole
 /// program without a tag. A face of a collection is embedded as the standalone font of that face. A variable face at coordinates other than the
-/// default is embedded as the static instance at those coordinates (<see cref="TrueTypeInstanceBuilder"/>); at the default coordinates the
+/// default is normally already the static instance of chapter 12 when it reaches this embedder (<see cref="PdfFontRegistry"/>, T27.09.08); only when
+/// the instancer failed does the embedder make the instance itself (<see cref="TrueTypeInstanceBuilder"/>). At the default coordinates the
 /// subsetter's output is the static default instance.
 /// </para>
 /// <para>

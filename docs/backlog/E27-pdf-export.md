@@ -679,7 +679,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.09.08 — Variable faces through the static instancer
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T27.09.03, T12.15.06
 - Spec: FR-PDF-182, FR-PDF-183, FR-LYT-364

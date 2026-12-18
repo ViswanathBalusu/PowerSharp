@@ -17,8 +17,9 @@ namespace PowerSharp.Export.Pdf.Fonts;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This is the fallback for the static instancer of chapter 12 (FR-LYT-364, T12.15.06), which does not exist yet: the subsetter of
-/// <c>PowerSharp.Text</c> drops the variation tables and so keeps only the default instance. The program has the tables a PDF viewer needs
+/// This is the fallback for the static instancer of chapter 12 (FR-LYT-364, T12.15.06), which <see cref="PdfFontRegistry"/> uses first: it
+/// runs only for a font whose face stayed variable because the instancer failed. The subsetter of <c>PowerSharp.Text</c> drops the variation tables
+/// and so keeps only the default instance. The program has the tables a PDF viewer needs
 /// for a CIDFontType2 font (<c>head</c>, <c>hhea</c>, <c>maxp</c>, <c>hmtx</c>, <c>loca</c>, <c>glyf</c>) and <c>cmap</c> (empty), <c>post</c>
 /// (format 3), <c>OS/2</c> and <c>name</c> of the face, so that it reads back as a face. Glyph IDs are kept: glyphs that are not asked for are
 /// empty placeholders. Composite glyphs come out flattened, which is how <see cref="FontFace.GetOutline"/> gives them, so their components are
