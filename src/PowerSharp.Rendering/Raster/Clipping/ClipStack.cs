@@ -21,7 +21,8 @@ internal readonly record struct ClipView(RectClip Box, ClipMask? Mask);
 
 /// <summary>
 /// The clips of a render: <c>PushClip</c> intersects the current clip with a path under its fill rule and antialias flag, <c>PopClip</c>
-/// restores the previous clip exactly (spec 25 section 4.4, FR-RAS-070 to FR-RAS-074, RR-RAS-011, T25.01.07).
+/// restores the previous clip exactly (spec 25 section 4.4, FR-RAS-070 to FR-RAS-074, RR-RAS-011, T25.01.07). <c>PushClipGlyphs</c> opens
+/// the same kind of clip over the union of the glyph outlines of a run (<see cref="PushGlyphs"/>, FR-RAS-073, T25.01.08).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -106,45 +107,45 @@ internal sealed class ClipStack : IDisposable
     internal void Push(RenderContext context, PushClipView view)
     {
         ArgumentNullException.ThrowIfNull(context);
-        RectClip parentBox = Box;
-        int parentOwner = Owner;
-        var node = new Node { Box = default, Owner = -1, ParentOwner = parentOwner };
-        if (!parentBox.IsEmpty
-            && !context.State.IsClipEmpty
-            && context.Page is { } page
-            && page.Resources.Paths.TryGet(view.Path, out Path? path))
+        Path? path = null;
+        if (context.Page is { } page)
         {
-            Matrix3x2 transform = context.State.Transform;
-            if (RectClip.TryFromPath(path, in transform, out RectClip rectangle))
-            {
-                node.Box = parentBox.Intersect(rectangle);
-                node.Owner = node.Box.IsEmpty ? -1 : parentOwner;
-            }
-            else
-            {
-                var box = RectClip.FromBoundsOutward(context.State.ClipBounds, parentBox);
-                if (!box.IsEmpty)
-                {
-                    node.Box = box;
-                    node.Path = path;
-                    node.Transform = transform;
-                    node.Rule = view.FillRule;
-                    node.Antialias = view.Antialias;
-                    node.Owner = _count;
-                }
-            }
+            page.Resources.Paths.TryGet(view.Path, out path);
         }
 
-        Append(node);
+        Open(context, path, view.FillRule, view.Antialias);
     }
 
     /// <summary>
-    /// Opens a clip that leaves the current clip as it is. The clip of a glyph run (<c>PushClipGlyphs</c>, T25.01.08) is not built yet,
-    /// so until then it clips nothing; the scope is balanced all the same.
+    /// Intersects the current clip with the glyph outlines of the run of a <c>PushClipGlyphs</c> (FR-RAS-073, T25.01.08): the union of the
+    /// outlines, placed by <see cref="GlyphClipBuilder"/> exactly as the glyph fills place them, is one path that is rasterized together
+    /// under the non-zero rule with antialiasing, so overlapping glyphs never exceed coverage 255, and from here on the clip is the one
+    /// that <see cref="Push"/> makes of that path: an axis-aligned rectangle on whole pixels needs no mask, any other outline becomes a mask
+    /// that is built lazily at the first draw and multiplied into the clip it is nested in. A run without outlines, a run that cannot be
+    /// placed on the surface and a glyph-run resource that is not a glyph run are an empty clip.
     /// </summary>
-    internal void PushInherited()
+    /// <remarks>
+    /// The executor calls this after it pushed the state of the clip with unknown bounds; the device bounds of the outlines are cut into
+    /// <see cref="RasterState.ClipBounds"/> here, so that the guards of the drawing handlers see them as they see those of a path clip.
+    /// </remarks>
+    /// <param name="context">The context of the render, with the state of the new clip scope.</param>
+    /// <param name="view">The command.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
+    internal void PushGlyphs(RenderContext context, PushClipGlyphsView view)
     {
-        Append(new Node { Box = Box, Owner = Owner, ParentOwner = Owner });
+        ArgumentNullException.ThrowIfNull(context);
+        Path? outline = null;
+        if (!Box.IsEmpty && !context.State.IsClipEmpty && GlyphClipBuilder.TryBuildOutline(context, view.GlyphRun, out Path built) && !built.IsEmpty)
+        {
+            context.State.NarrowClip(HandlerGuards.ClipDeviceBounds(context, built, Opcode.PushClipGlyphs));
+            outline = built;
+        }
+        else
+        {
+            context.State.NarrowClip(default);
+        }
+
+        Open(context, outline, FillRule.NonZero, antialias: true);
     }
 
     /// <summary>
@@ -221,6 +222,39 @@ internal sealed class ClipStack : IDisposable
     public void Dispose()
     {
         Reset();
+    }
+
+    // Opens the clip of a path in the current space (null for a clip with no shape: empty). RasterState.ClipBounds holds the device bounds of
+    // the path cut to the clips around it.
+    private void Open(RenderContext context, Path? path, FillRule rule, bool antialias)
+    {
+        RectClip parentBox = Box;
+        int parentOwner = Owner;
+        var node = new Node { Box = default, Owner = -1, ParentOwner = parentOwner };
+        if (!parentBox.IsEmpty && !context.State.IsClipEmpty && path is not null)
+        {
+            Matrix3x2 transform = context.State.Transform;
+            if (RectClip.TryFromPath(path, in transform, out RectClip rectangle))
+            {
+                node.Box = parentBox.Intersect(rectangle);
+                node.Owner = node.Box.IsEmpty ? -1 : parentOwner;
+            }
+            else
+            {
+                var box = RectClip.FromBoundsOutward(context.State.ClipBounds, parentBox);
+                if (!box.IsEmpty)
+                {
+                    node.Box = box;
+                    node.Path = path;
+                    node.Transform = transform;
+                    node.Rule = rule;
+                    node.Antialias = antialias;
+                    node.Owner = _count;
+                }
+            }
+        }
+
+        Append(node);
     }
 
     private void Append(Node node)

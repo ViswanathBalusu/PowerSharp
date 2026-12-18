@@ -1,0 +1,91 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using PowerSharp.Graphics;
+using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Resources;
+using PowerSharp.Graphics.Text;
+using PowerSharp.Rendering.Raster.Execution;
+using Path = PowerSharp.Graphics.Paths.Path;
+
+namespace PowerSharp.Rendering.Raster.Clipping;
+
+/// <summary>
+/// Builds the shape of a <c>PushClipGlyphs</c> clip: the union of the glyph outlines of a run, placed in the current space by
+/// <see cref="GlyphRunGeometry"/> (spec 25 section 4.4, FR-RAS-073, T25.01.08).
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>One path, one rasterization.</b> <see cref="GlyphRunGeometry.GetOutline(GlyphRun, SyntheticStyle)"/> concatenates the placed outline of
+/// every glyph of the run, in visual order, into one path. The clip stack rasterizes that path once under the non-zero rule with
+/// antialiasing (<see cref="ClipStack.PushGlyphs"/>), so the winding numbers of overlapping glyphs add up before they are turned into
+/// coverage and the coverage of the union never exceeds 255 (a pixel that two glyph boxes cover is 255, not the sum of two coverages, and
+/// where each covers half of it the union is the area of the union, not 2 × 50%). Because the shape is an ordinary path, a clip of a run
+/// is byte for byte the clip of the equivalent union path.
+/// </para>
+/// <para>
+/// <b>Same outlines as the fills.</b> The glyph fills and strokes of <c>DrawGlyphRun</c> take their geometry from the same call, so a
+/// fill clipped by a run and the glyphs of that run agree to the pixel. The run is placed in the space of the clip, not in device space; the
+/// current transform of the state is applied when the clip is rasterized, exactly as for a <c>FillPath</c>. When T25.10.01 quantizes the
+/// transforms of the glyph fills (FR-RAS-093), this class is the one place that gives the clip glyphs the same quantized transforms.
+/// </para>
+/// <para>
+/// <b>Synthetic style.</b> A run that is emboldened or skewed by a <see cref="SyntheticStyle"/> contributes its emboldened outlines, as its
+/// fills do. <see cref="GlyphRun"/> does not carry a style yet (T03.07.04 defines the type, the run does not hold one), so
+/// <see cref="StyleOf"/> is the single place that gives the style of a run and returns <see cref="SyntheticStyle.None"/> until it does.
+/// </para>
+/// <para>
+/// <b>Failure.</b> A run whose glyphs cannot be placed (a matrix or a coordinate leaves the range of a float) is reported as <c>PS2503</c>
+/// and clips everything, like a clip path that is not finite. A resource that is not a <see cref="GlyphRun"/> has no outlines and clips
+/// everything, silently, as a path clip whose path does not exist would.
+/// </para>
+/// </remarks>
+internal static class GlyphClipBuilder
+{
+    /// <summary>Gives the synthetic style of a run, which decides whether its outlines are emboldened and skewed.</summary>
+    /// <param name="run">The glyph run.</param>
+    /// <returns><see cref="SyntheticStyle.None"/>: the run does not carry a style yet.</returns>
+    internal static SyntheticStyle StyleOf(GlyphRun run)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        return SyntheticStyle.None;
+    }
+
+    /// <summary>Builds the union outline of the run of a <c>PushClipGlyphs</c> command in the current space of the render.</summary>
+    /// <param name="context">The context of the render, whose page holds the glyph run.</param>
+    /// <param name="glyphRun">The glyph run of the command.</param>
+    /// <param name="outline">
+    /// The outlines of all glyphs, to be filled with the non-zero rule; <see cref="Path.Empty"/> for a run without glyphs or whose glyphs draw
+    /// nothing. <see cref="Path.Empty"/> also when the result is <see langword="false"/>.
+    /// </param>
+    /// <returns>
+    /// <see langword="false"/> when the run does not exist, is not a <see cref="GlyphRun"/> or cannot be placed (reported as <c>PS2503</c>);
+    /// the clip is then empty.
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
+    internal static bool TryBuildOutline(RenderContext context, GlyphRunId glyphRun, out Path outline)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        outline = Path.Empty;
+        if (context.Page is not { } page
+            || !page.Resources.GlyphRuns.TryGet(glyphRun, out object? resource)
+            || resource is not GlyphRun run)
+        {
+            return false;
+        }
+
+        try
+        {
+            outline = GlyphRunGeometry.GetOutline(run, StyleOf(run));
+        }
+        catch (ArgumentException)
+        {
+            // A matrix entry or a coordinate leaves the range of a float: the run cannot be placed.
+            HandlerGuards.ReportNonFinite(context, Opcode.PushClipGlyphs, "glyph outlines");
+            outline = Path.Empty;
+            return false;
+        }
+
+        return true;
+    }
+}

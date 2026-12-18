@@ -284,20 +284,21 @@ internal static class HandlerGuards
     /// </summary>
     /// <param name="context">The context of the render.</param>
     /// <param name="path">The clip path.</param>
+    /// <param name="opcode">The clip command that is reported when the bounds are not finite: <c>PushClip</c> or <c>PushClipGlyphs</c>.</param>
     /// <returns>The device bounds of the clip shape; an empty rectangle when they are not finite.</returns>
-    internal static RectangleF ClipDeviceBounds(RenderContext context, Path path)
+    internal static RectangleF ClipDeviceBounds(RenderContext context, Path path, Opcode opcode = Opcode.PushClip)
     {
         Matrix3x2 transform = context.State.Transform;
         if (!IsFinite(transform))
         {
-            ReportNonFinite(context, Opcode.PushClip, "transform");
+            ReportNonFinite(context, opcode, "transform");
             return default;
         }
 
         RectangleF bounds = Affine.TransformBounds(path.Bounds, transform);
         if (!bounds.IsFinite)
         {
-            ReportNonFinite(context, Opcode.PushClip, "device bounds");
+            ReportNonFinite(context, opcode, "device bounds");
             return default;
         }
 

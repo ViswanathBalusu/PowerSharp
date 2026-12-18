@@ -148,6 +148,17 @@ internal sealed class RasterState
         }
     }
 
+    /// <summary>
+    /// Cuts the clip bounds of the innermost clip scope to the device bounds of its shape, once the shape is known: a glyph clip pushes its
+    /// scope with unknown bounds and measures the outlines of its run afterwards. The matching <see cref="PopClip"/> restores the bounds
+    /// of the scope that was current before the push.
+    /// </summary>
+    /// <param name="deviceBounds">The device-space bounds of the clip shape; empty bounds or bounds that are not finite leave no pixel.</param>
+    internal void NarrowClip(RectangleF deviceBounds)
+    {
+        ClipBounds = deviceBounds.IsFinite && !ClipBounds.IsEmpty ? RectangleF.Intersect(ClipBounds, deviceBounds) ?? default : default;
+    }
+
     /// <summary>Restores the clip of the matching <see cref="PushClip"/>.</summary>
     /// <exception cref="InvalidOperationException">The innermost entry is not a clip scope.</exception>
     internal void PopClip()

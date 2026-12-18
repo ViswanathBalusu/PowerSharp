@@ -126,14 +126,15 @@ internal class CommandExecutor
     }
 
     /// <summary>
-    /// Called after the state of a <c>PushClipGlyphs</c> was pushed: opens a clip scope that clips nothing until the glyph clip task
-    /// (T25.01.08) builds the coverage of the run here.
+    /// Called after the state of a <c>PushClipGlyphs</c> was pushed: opens the clip of the glyph run on the
+    /// <see cref="RenderContext.Clips"/> stack, whose coverage is the union of the glyph outlines of the run placed by
+    /// <c>GlyphRunGeometry</c>, built lazily at the first draw like the mask of a <c>PushClip</c> (FR-RAS-073, T25.01.08).
     /// </summary>
     /// <param name="context">The context of the render, with the state of the new clip scope.</param>
     /// <param name="command">The fields of the command.</param>
     internal virtual void PushClipGlyphs(RenderContext context, PushClipGlyphsView command)
     {
-        context.Clips.PushInherited();
+        context.Clips.PushGlyphs(context, command);
     }
 
     /// <summary>Called before the state of a clip scope is popped: closes the clip and returns its mask to the pool.</summary>
