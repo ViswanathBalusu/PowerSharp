@@ -6259,3 +6259,15 @@ PowerSharp.Formats.Pptx.StageTiming.Elapsed.get -> System.TimeSpan
 PowerSharp.Formats.Pptx.StageTiming.Stage.get -> string!
 static PowerSharp.Formats.Pptx.LoadReport.Empty.get -> PowerSharp.Formats.Pptx.LoadReport!
 PowerSharp.Presentation.SourceConformance.get -> PowerSharp.Formats.Pptx.OoxmlConformance?
+PowerSharp.RichText.AgentText
+static PowerSharp.RichText.AgentText.GetItemStart(PowerSharp.RichText.Paragraph! paragraph, int itemIndex) -> int
+static PowerSharp.RichText.AgentText.GetLength(PowerSharp.RichText.Paragraph! paragraph) -> int
+static PowerSharp.RichText.AgentText.GetLength(PowerSharp.RichText.TextBody! body) -> int
+static PowerSharp.RichText.AgentText.GetParagraphStart(PowerSharp.RichText.TextBody! body, int paragraphIndex) -> int
+static PowerSharp.RichText.AgentText.GetText(PowerSharp.RichText.Paragraph! paragraph) -> string!
+static PowerSharp.RichText.AgentText.GetText(PowerSharp.RichText.TextBody! body) -> string!
+static PowerSharp.RichText.AgentText.IsBoundary(PowerSharp.RichText.Paragraph! paragraph, int offset) -> bool
+static PowerSharp.RichText.AgentText.IsBoundary(PowerSharp.RichText.TextBody! body, int bodyOffset) -> bool
+static PowerSharp.RichText.AgentText.ToBodyOffset(PowerSharp.RichText.TextBody! body, int paragraphIndex, int paragraphOffset) -> int
+static PowerSharp.RichText.AgentText.TryGetItemOffset(PowerSharp.RichText.Paragraph! paragraph, int offset, out int itemIndex, out int itemOffset) -> bool
+static PowerSharp.RichText.AgentText.TryGetParagraphOffset(PowerSharp.RichText.TextBody! body, int bodyOffset, out int paragraphIndex, out int paragraphOffset) -> bool
