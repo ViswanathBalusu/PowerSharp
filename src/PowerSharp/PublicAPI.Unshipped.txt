@@ -6739,3 +6739,50 @@ override PowerSharp.Security.VerificationOptions.Validate() -> void
 override sealed PowerSharp.Security.VerificationOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 static PowerSharp.Security.VerificationOptions.operator !=(PowerSharp.Security.VerificationOptions? left, PowerSharp.Security.VerificationOptions? right) -> bool
 static PowerSharp.Security.VerificationOptions.operator ==(PowerSharp.Security.VerificationOptions? left, PowerSharp.Security.VerificationOptions? right) -> bool
+PowerSharp.AgentInterface.Operations.BatchAliases
+PowerSharp.AgentInterface.Operations.BatchAliases.BatchAliases() -> void
+PowerSharp.AgentInterface.Operations.BatchAliases.Bind(string! alias, PowerSharp.AgentInterface.ElementRef! reference) -> void
+PowerSharp.AgentInterface.Operations.BatchAliases.Bind(string! alias, PowerSharp.AgentInterface.Operations.ApplyContext! applied) -> bool
+PowerSharp.AgentInterface.Operations.BatchAliases.Count.get -> int
+PowerSharp.AgentInterface.Operations.BatchAliases.Declare(string! alias, int operationIndex) -> PowerSharp.AgentInterface.Operations.ValidationError?
+PowerSharp.AgentInterface.Operations.BatchAliases.Expand(string! text, int operationIndex, string! jsonPointer, out string! expanded) -> PowerSharp.AgentInterface.Operations.ValidationError?
+PowerSharp.AgentInterface.Operations.BatchAliases.IsDeclared(string! alias) -> bool
+PowerSharp.AgentInterface.Operations.BatchAliases.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.BatchAliases.TryGetRef(string! alias, out PowerSharp.AgentInterface.ElementRef? reference) -> bool
+PowerSharp.AgentInterface.Operations.CommonChecks
+PowerSharp.AgentInterface.Operations.ValidationContext.Aliases.get -> PowerSharp.AgentInterface.Operations.BatchAliases!
+PowerSharp.AgentInterface.Operations.ValidationContext.Errors.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.ValidationError!>!
+PowerSharp.AgentInterface.Operations.ValidationContext.HasErrors.get -> bool
+PowerSharp.AgentInterface.Operations.ValidationContext.HasMoreErrors.get -> bool
+PowerSharp.AgentInterface.Operations.ValidationContext.JsonPointerFor(string! relativePointer) -> string!
+PowerSharp.AgentInterface.Operations.ValidationContext.Report(string! code, string! relativePointer, string! message, string? target = null, System.Collections.Generic.IReadOnlyList<string!>? expected = null, string? found = null, string? hint = null) -> void
+PowerSharp.AgentInterface.Operations.ValidationContext.Resolver.get -> PowerSharp.AgentInterface.RefResolver!
+PowerSharp.AgentInterface.Operations.ValidationError
+PowerSharp.AgentInterface.Operations.ValidationError.Code.get -> string!
+PowerSharp.AgentInterface.Operations.ValidationError.Expected.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.ValidationError.Found.get -> string?
+PowerSharp.AgentInterface.Operations.ValidationError.Hint.get -> string?
+PowerSharp.AgentInterface.Operations.ValidationError.JsonPointer.get -> string!
+PowerSharp.AgentInterface.Operations.ValidationError.Message.get -> string!
+PowerSharp.AgentInterface.Operations.ValidationError.OperationIndex.get -> int
+PowerSharp.AgentInterface.Operations.ValidationError.Target.get -> string?
+const PowerSharp.AgentInterface.Operations.BatchAliases.MaxNameLength = 64 -> int
+const PowerSharp.AgentInterface.Operations.ValidationContext.MaxErrors = 100 -> int
+const PowerSharp.AgentInterface.Operations.ValidationError.InvalidAliasCode = "PSA3810" -> string!
+const PowerSharp.AgentInterface.Operations.ValidationError.SchemaViolationCode = "PSA3805" -> string!
+const PowerSharp.AgentInterface.Operations.ValidationError.UnknownTargetCode = "PSA3803" -> string!
+const PowerSharp.AgentInterface.Operations.ValidationError.ValueOutOfRangeCode = "PSA3806" -> string!
+const PowerSharp.AgentInterface.Operations.ValidationError.WrongTargetKindCode = "PSA3804" -> string!
+override PowerSharp.AgentInterface.Operations.ValidationError.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.BatchAliases.IsAliasRef(string? text) -> bool
+static PowerSharp.AgentInterface.Operations.BatchAliases.IsValidName(string? alias) -> bool
+static PowerSharp.AgentInterface.Operations.CommonChecks.CheckIndex(this PowerSharp.AgentInterface.Operations.ValidationContext! context, int index, int count, bool allowEnd, string! relativePointer) -> bool
+static PowerSharp.AgentInterface.Operations.CommonChecks.CheckRange(this PowerSharp.AgentInterface.Operations.ValidationContext! context, PowerSharp.Primitives.Length value, PowerSharp.Primitives.Length? minimum, PowerSharp.Primitives.Length? maximum, string! relativePointer) -> bool
+static PowerSharp.AgentInterface.Operations.CommonChecks.CheckRange<T>(this PowerSharp.AgentInterface.Operations.ValidationContext! context, T value, T? minimum, T? maximum, string! relativePointer) -> bool
+static PowerSharp.AgentInterface.Operations.CommonChecks.TryResolveTarget(this PowerSharp.AgentInterface.Operations.ValidationContext! context, PowerSharp.AgentInterface.ElementRef? target, string! relativePointer, out object? node) -> bool
+static PowerSharp.AgentInterface.Operations.CommonChecks.TryResolveTarget(this PowerSharp.AgentInterface.Operations.ValidationContext! context, string? target, string! relativePointer, out PowerSharp.AgentInterface.ElementRef? reference, out object? node) -> bool
+static PowerSharp.AgentInterface.Operations.CommonChecks.TryResolveTarget<TNode>(this PowerSharp.AgentInterface.Operations.ValidationContext! context, PowerSharp.AgentInterface.ElementRef? target, string! relativePointer, out TNode? node) -> bool
+static PowerSharp.AgentInterface.Operations.CommonChecks.TryResolveTarget<TNode>(this PowerSharp.AgentInterface.Operations.ValidationContext! context, PowerSharp.AgentInterface.ElementRef? target, string! relativePointer, out TNode? node, string? hint) -> bool
+static PowerSharp.AgentInterface.Operations.CommonChecks.TryResolveTarget<TNode>(this PowerSharp.AgentInterface.Operations.ValidationContext! context, string? target, string! relativePointer, out TNode? node) -> bool
+static PowerSharp.AgentInterface.Operations.CommonChecks.TryResolveTarget<TNode>(this PowerSharp.AgentInterface.Operations.ValidationContext! context, string? target, string! relativePointer, out TNode? node, string? hint) -> bool
+static PowerSharp.AgentInterface.Operations.CommonChecks.TryResolveText(this PowerSharp.AgentInterface.Operations.ValidationContext! context, string? target, string! relativePointer, out PowerSharp.AgentInterface.TextRefTarget? text) -> bool
