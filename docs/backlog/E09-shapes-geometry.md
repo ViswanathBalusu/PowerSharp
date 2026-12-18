@@ -1192,7 +1192,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.17.01 — Limit definitions and enforcement
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: S05.02, T09.02.03, T09.03.04
 - Spec: FR-SHP-300, FR-SHP-301, FR-SHP-302, FR-SHP-303
@@ -1202,7 +1202,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.17.02 — Diagnostic code registration
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T05.01.01
 - Spec: FR-SHP-304
@@ -1222,7 +1222,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.17.04 — Fuzz targets for formulas and custom geometry
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T09.04.02, S36.06
 - Spec: TR-SHP-011, FR-SHP-308
@@ -1232,7 +1232,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.17.05 — Fuzz target for the shape-tree reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T09.02.06, S36.06
 - Spec: TR-SHP-011
@@ -1532,7 +1532,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.22.01 — SVG path parser
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T09.04.04
 - Spec: FR-SHP-165, FR-SHP-306
@@ -1552,7 +1552,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.22.03 — SVG path export
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T09.03.05
 - Spec: FR-SHP-166
@@ -1582,7 +1582,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.22.06 — Preset to custom conversion
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T09.04.04
 - Spec: FR-SHP-089
@@ -1592,7 +1592,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.22.07 — Adjustment role table
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T09.03.06
 - Spec: FR-SHP-086

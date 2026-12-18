@@ -37,7 +37,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.01.01 — Table, column, row and cell model types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T09.01.08
 - Spec: IR-TBL-001, IR-TBL-002, IR-TBL-003, IR-TBL-007, FR-TBL-001, FR-TBL-002, FR-TBL-003
