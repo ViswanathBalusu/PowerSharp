@@ -1760,7 +1760,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.22.04 — Circular references and cycle reporting
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T16.22.03
 - Spec: FR-CHM-321

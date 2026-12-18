@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Progress;
@@ -25,10 +24,13 @@ namespace PowerSharp.Spreadsheet.Calculation;
 /// and leave it otherwise, except those without a cached value. (2) S is sorted by (worksheet index, row, column), names after cells in ordinal
 /// order (<see cref="DependencyGraph.Order"/>). (3) Tarjan's algorithm runs over the subgraph that S induces with an explicit stack, taking roots and
 /// precedents in that order; it emits each strongly connected component after every component it depends on, which is the evaluation order. (4) A
-/// component of more than one node, or a node with an edge to itself, is a cycle: with <c>ThrowOnCircularReference</c> the first cycle is thrown as
-/// <see cref="FormulaCircularReferenceException"/> before anything is evaluated, otherwise every cycle is recorded and reported with PS1611 and its
-/// cells are fixed at their cached values, or 0. (5) The other components are evaluated in emission order into a pending buffer, which the evaluations
-/// read before the committed values; an unsupported function or unparsed text keeps the cell's cached value (FR-CHM-313). (6) Spill changes of
+/// component of more than one node, or a node with an edge to itself, is a cycle, handled by the <see cref="CycleReporter"/> (section 6.12.5): with
+/// <c>ThrowOnCircularReference</c> the first cycle is thrown as <see cref="FormulaCircularReferenceException"/> before anything is evaluated,
+/// otherwise every cycle is recorded and reported with PS1611 and its cells are fixed at their cached values, or 0. (5) The other components are
+/// evaluated in emission order into a pending buffer, which the evaluations read before the committed values; an unsupported function or unparsed
+/// text keeps the cell's cached value (FR-CHM-313). <c>TODAY</c>, <c>NOW</c>, <c>RAND</c> and <c>RANDBETWEEN</c> read the
+/// <see cref="VolatileContext"/> of the run: the options' clock or the workbook's, and the counter-based generator keyed by the options' seed and
+/// the cell (section 6.12.6). (6) Spill changes of
 /// dynamic-array anchors start follow-up passes over the dependants outside S of the cells that changed. (7) Every 1,024 evaluations the
 /// cancellation token is checked and progress is reported. (8) The pending buffer is committed and every change is told to the workbook's change
 /// listeners, which is how chart caches that cover the cells are marked stale (<see cref="ActiveTrigger"/> tells a listener that a chart refresh
@@ -46,9 +48,9 @@ namespace PowerSharp.Spreadsheet.Calculation;
 /// last follow-up pass does, and its spill range keeps its values.
 /// </para>
 /// <para>
-/// <c>Cell.Calculate</c> evaluates the cell and its precedents that are dirty or have no cached value. There, volatility spreads within that set: a
-/// node is volatile when its formula calls a volatile function or one of its precedents in the set is volatile. The recalculator is not safe for
-/// concurrent use.
+/// <c>Cell.Calculate</c> evaluates the cell and its precedents that are dirty or have no cached value. There, a node is volatile when its formula
+/// calls a volatile function, one of its precedents in the set is volatile, or, for a node that would keep its cached value, one of its precedents
+/// outside the set reads a volatile function transitively. The recalculator is not safe for concurrent use.
 /// </para>
 /// </remarks>
 internal sealed class Recalculator : IWorkbookCalculator
@@ -62,6 +64,7 @@ internal sealed class Recalculator : IWorkbookCalculator
     private readonly ChartWorkbook _workbook;
     private readonly DiagnosticsReporter _diagnostics;
     private readonly UnsupportedFunctionLog _unsupported;
+    private readonly CycleReporter _cycleReporter;
 
     /// <summary>Initializes the recalculator of a workbook. Nothing is built before the first call.</summary>
     /// <param name="workbook">The workbook.</param>
@@ -73,6 +76,7 @@ internal sealed class Recalculator : IWorkbookCalculator
         _workbook = workbook;
         _diagnostics = diagnostics ?? new DiagnosticsReporter(DiagnosticsSinks.Null);
         _unsupported = new UnsupportedFunctionLog(_diagnostics);
+        _cycleReporter = new CycleReporter(_diagnostics);
     }
 
     /// <summary>
@@ -261,29 +265,6 @@ internal sealed class Recalculator : IWorkbookCalculator
         return CellReferenceFormatter.Format(new CellReference(key.Row, key.Column, RowAbsolute: false, ColumnAbsolute: false, key.Sheet.Name));
     }
 
-    [DoesNotReturn]
-    private void ThrowCycle(FormulaCycle cycle)
-    {
-        var exception = new FormulaCircularReferenceException(cycle.Cells);
-        var diagnostic = new Diagnostic
-        {
-            Code = exception.Code,
-            Severity = DiagnosticSeverity.Error,
-            Category = DiagnosticCategory.UnexpectedContent,
-            Message = exception.Message,
-        };
-        _diagnostics.ReportAndThrow(diagnostic, exception);
-    }
-
-    private void ReportCycle(FormulaCycle cycle)
-    {
-        string text = string.Join(" -> ", cycle.Cells);
-        _diagnostics.Report(
-            SpreadsheetDiagnostics.CircularReference,
-            null,
-            [new KeyValuePair<string, string>("cycle", MessageText.Sanitize(text))],
-            deduplicationKey: "cycle:" + text);
-    }
 
     /// <summary>One frame of the explicit stack of Tarjan's algorithm: a node and the next of its precedents in S to visit.</summary>
     private sealed class Frame(DependencyNode node, DependencyNode[] precedents)
@@ -306,6 +287,7 @@ internal sealed class Recalculator : IWorkbookCalculator
         private readonly bool _includeVolatile;
         private readonly bool _throwOnCycle;
         private readonly CancellationToken _cancellationToken;
+        private readonly VolatileContext _volatileContext;
         private readonly HashSet<DependencyNode> _volatile;
         private readonly bool _spreadsVolatility;
         private readonly Dictionary<CellKey, CellValue> _pending = [];
@@ -315,6 +297,7 @@ internal sealed class Recalculator : IWorkbookCalculator
         private readonly List<SheetRange> _spillChanges = [];
         private readonly List<CellKey> _changed = [];
         private Dictionary<Worksheet, Dictionary<int, SharedAnchor>>? _sharedAnchors;
+        private HashSet<DependencyNode>? _readsNoVolatile;
         private long _total;
         private long _done;
         private double _fraction;
@@ -336,6 +319,7 @@ internal sealed class Recalculator : IWorkbookCalculator
             _includeVolatile = includeVolatile;
             _throwOnCycle = options.ThrowOnCircularReference ?? _workbook.Options.ThrowOnCircularReference;
             _cancellationToken = cancellationToken;
+            _volatileContext = VolatileContext.For(_workbook, options);
             _spreadsVolatility = volatileNodes is null;
             _volatile = volatileNodes ?? new HashSet<DependencyNode>(ReferenceEqualityComparer.Instance);
         }
@@ -522,14 +506,7 @@ internal sealed class Recalculator : IWorkbookCalculator
             {
                 if (component.IsCycle)
                 {
-                    FormulaCycle cycle = ExtractCycle(component);
-                    if (_throwOnCycle)
-                    {
-                        _owner.ThrowCycle(cycle);
-                    }
-
-                    _cycles.Add(cycle);
-                    _owner.ReportCycle(cycle);
+                    _owner._cycleReporter.Handle(CycleReporter.Extract(component.Nodes, component.PrecedentsOf), _throwOnCycle, _cycles);
                 }
             }
 
@@ -543,8 +520,7 @@ internal sealed class Recalculator : IWorkbookCalculator
                         _evaluated.Add(node);
                         if (node.Kind == DependencyNodeKind.Cell)
                         {
-                            CellValue cached = Read(node.Sheet!, node.Row, node.Column);
-                            _pending[new CellKey(node.Sheet!, node.Row, node.Column)] = cached.IsEmpty ? CellValue.FromNumber(0d) : cached;
+                            _pending[new CellKey(node.Sheet!, node.Row, node.Column)] = CycleReporter.FixedValue(Read(node.Sheet!, node.Row, node.Column));
                         }
                     }
 
@@ -614,8 +590,7 @@ internal sealed class Recalculator : IWorkbookCalculator
 
                         members.Sort(DependencyGraph.Order);
                         DependencyNode[] precedents = precedentsOf[node];
-                        bool selfReference = Array.IndexOf(precedents, node) >= 0;
-                        components.Add(new Component([.. members], members.Count > 1 || selfReference, precedents, precedentsOf));
+                        components.Add(new Component([.. members], CycleReporter.IsCycle(members, precedents), precedents, precedentsOf));
                     }
 
                     if (calls.Count > 0)
@@ -655,50 +630,6 @@ internal sealed class Recalculator : IWorkbookCalculator
             }
         }
 
-        // Section 6.12.5: from the node that sorts first, step to the first precedent inside the component until a node repeats; the loop found
-        // is rotated to start at its node that sorts first.
-        private static FormulaCycle ExtractCycle(Component component)
-        {
-            var members = new HashSet<DependencyNode>(component.Nodes, ReferenceEqualityComparer.Instance);
-            var path = new List<DependencyNode>();
-            var seen = new Dictionary<DependencyNode, int>(ReferenceEqualityComparer.Instance);
-            DependencyNode current = component.Nodes[0];
-            while (!seen.ContainsKey(current))
-            {
-                seen[current] = path.Count;
-                path.Add(current);
-                DependencyNode? next = null;
-                foreach (DependencyNode precedent in component.PrecedentsOf[current])
-                {
-                    if (members.Contains(precedent))
-                    {
-                        next = precedent;
-                        break;
-                    }
-                }
-
-                current = next!;
-            }
-
-            List<DependencyNode> loop = path.GetRange(seen[current], path.Count - seen[current]);
-            int start = 0;
-            for (int i = 1; i < loop.Count; i++)
-            {
-                if (DependencyGraph.Compare(loop[i], loop[start]) < 0)
-                {
-                    start = i;
-                }
-            }
-
-            string[] cells = new string[loop.Count];
-            for (int i = 0; i < loop.Count; i++)
-            {
-                cells[i] = loop[(start + i) % loop.Count].ToString();
-            }
-
-            return new FormulaCycle(Array.AsReadOnly(cells));
-        }
-
         // Step 5 for one formula cell.
         private void Evaluate(DependencyNode node, DependencyNode[] precedents)
         {
@@ -723,9 +654,7 @@ internal sealed class Recalculator : IWorkbookCalculator
             }
 
             CellValue cached = record.Value;
-            FunctionContext context = _options.Time is { } time
-                ? new FunctionContext(_owner._unsupported, cached) { Time = time }
-                : new FunctionContext(_owner._unsupported, cached);
+            FunctionContext context = _volatileContext.CreateFunctionContext(_owner._unsupported, cached, sheet, node.Row, node.Column);
             var names = new DefinedNameResolver(_workbook, sheet, node.Row, node.Column, _owner._diagnostics);
             bool arrayAnchor = (node.Flags & (DependencyNodeFlags.DynamicArray | DependencyNodeFlags.LegacyArray)) != 0;
             var evaluator = new FormulaEvaluator(names.CreateReferenceResolver(), (node.Row, node.Column), new FunctionDispatcher(context), this)
@@ -763,6 +692,12 @@ internal sealed class Recalculator : IWorkbookCalculator
                     isVolatile = _volatile.Contains(precedents[i]);
                 }
 
+                // A cell that would keep its cached value also depends on a volatile cell through precedents outside the set (FR-CHM-324).
+                if (!isVolatile && !_includeVolatile && !uncached)
+                {
+                    isVolatile = ReadsVolatile(node);
+                }
+
                 if (isVolatile)
                 {
                     _volatile.Add(node);
@@ -770,6 +705,36 @@ internal sealed class Recalculator : IWorkbookCalculator
             }
 
             return !_includeVolatile && !uncached && _volatile.Contains(node);
+        }
+
+        // Whether the precedents of a node, transitively, include a formula that calls a volatile function. A walk that finds none adds what it
+        // visited to the nodes known to read no volatile cell, so the walks of one Cell.Calculate visit each such node once.
+        private bool ReadsVolatile(DependencyNode node)
+        {
+            _readsNoVolatile ??= new HashSet<DependencyNode>(ReferenceEqualityComparer.Instance);
+            var visited = new HashSet<DependencyNode>(ReferenceEqualityComparer.Instance) { node };
+            var pending = new Stack<DependencyNode>();
+            pending.Push(node);
+            while (pending.Count > 0)
+            {
+                foreach (DependencyNode precedent in _graph.GetPrecedents(pending.Pop()))
+                {
+                    if (_readsNoVolatile.Contains(precedent) || !visited.Add(precedent))
+                    {
+                        continue;
+                    }
+
+                    if ((precedent.Flags & DependencyNodeFlags.Volatile) != 0 || _volatile.Contains(precedent))
+                    {
+                        return true;
+                    }
+
+                    pending.Push(precedent);
+                }
+            }
+
+            _readsNoVolatile.UnionWith(visited);
+            return false;
         }
 
         private void WriteArray(DependencyNode node, FormulaValue result)
