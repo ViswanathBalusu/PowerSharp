@@ -771,11 +771,16 @@ internal sealed class MasterPageWriter
         return layoutName.Length == 0 ? masterName : masterName + " - " + layoutName;
     }
 
-    // The fragment is a complete styles part with one child; its root and declarations are dropped, the namespaces come from the part that it is copied into.
     private void Replay(byte[] fragment, XmlWriter target)
     {
+        ReplayChildren(fragment, target, _scope, PartName);
+    }
+
+    // The fragment is a complete part with its children; its root and declarations are dropped, the namespaces come from the part that it is copied into.
+    internal static void ReplayChildren(byte[] fragment, XmlWriter target, OperationScope scope, string partName)
+    {
         using var stream = new MemoryStream(fragment, writable: false);
-        using XmlReader reader = OdfXmlReaderFactory.Create(stream, _scope, PartName);
+        using XmlReader reader = OdfXmlReaderFactory.Create(stream, scope, partName);
         if (reader.MoveToContent() != XmlNodeType.Element)
         {
             return;
@@ -947,7 +952,7 @@ internal sealed class MasterPageWriter
         xml.WriteEndElement();
     }
 
-    private static OutlineStyleRole StyleRoleOf(string presentationClass)
+    internal static OutlineStyleRole StyleRoleOf(string presentationClass)
     {
         return presentationClass switch
         {
@@ -1003,7 +1008,7 @@ internal sealed class MasterPageWriter
         xml.WriteEndElement();
     }
 
-    private static void WriteBounds(XmlWriter xml, Rect2D bounds)
+    internal static void WriteBounds(XmlWriter xml, Rect2D bounds)
     {
         Attribute(xml, OdfNamespace.Svg, "width", OdfLength.Format(bounds.Width));
         Attribute(xml, OdfNamespace.Svg, "height", OdfLength.Format(bounds.Height));
@@ -1124,12 +1129,12 @@ internal sealed class MasterPageWriter
         }
     }
 
-    private static void Start(XmlWriter writer, OdfNamespace ns, string localName)
+    internal static void Start(XmlWriter writer, OdfNamespace ns, string localName)
     {
         writer.WriteStartElement(OdfNamespaces.PrefixOf(ns)!, localName, OdfNamespaces.UriOf(ns)!);
     }
 
-    private static void Attribute(XmlWriter writer, OdfNamespace ns, string localName, string value)
+    internal static void Attribute(XmlWriter writer, OdfNamespace ns, string localName, string value)
     {
         writer.WriteAttributeString(OdfNamespaces.PrefixOf(ns)!, localName, OdfNamespaces.UriOf(ns)!, value);
     }
