@@ -219,7 +219,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.03.03 — Request envelope and strict parsing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T38.03.02
 - Spec: FR-AIX-133, FR-AIX-134, FR-AIX-138
@@ -763,7 +763,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.10.01 — Schema generator
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T38.03.02
 - Spec: FR-AIX-090, FR-AIX-200, FR-AIX-211
