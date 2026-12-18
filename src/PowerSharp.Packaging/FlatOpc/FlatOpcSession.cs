@@ -230,6 +230,21 @@ internal sealed class FlatOpcSession
     // envelope, not the part. FR-PKG-387: the serialized part is bounded by MaxXmlPartBytes.
     private void CopyRootElement(LimitedXmlReader reader, OpcPart part, DiagnosticLocation location)
     {
+        try
+        {
+            CopyRootElementCore(reader, part, location);
+        }
+        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
+        {
+            // The reader accepts names that XML reserves (an element named xmlns:x, a prefix bound against the rules of Namespaces in XML), and
+            // the writer refuses them with a framework exception: damaged input is a corrupt document, never a raw exception.
+            ThrowUnwritable(LocateAt(reader, location.PartName), exception);
+            throw;
+        }
+    }
+
+    private void CopyRootElementCore(LimitedXmlReader reader, OpcPart part, DiagnosticLocation location)
+    {
         var declarations = new NamespaceDeclarations();
         foreach (KeyValuePair<string, string> binding in ((IXmlNamespaceResolver)reader).GetNamespacesInScope(XmlNamespaceScope.ExcludeXml))
         {
@@ -521,6 +536,23 @@ internal sealed class FlatOpcSession
             Location = location,
         };
         _scope.Diagnostics.ReportAndThrow(diagnostic, new CorruptDocumentException(diagnostic.Code, message, location, cause));
+    }
+
+    // The content of a pkg:xmlData element cannot be copied into a standalone part (spec gap, as for ThrowMalformed): the same code, and a message
+    // that names the part.
+    [DoesNotReturn]
+    private void ThrowUnwritable(DiagnosticLocation location, Exception cause)
+    {
+        const string Message = "The content of a pkg:xmlData element is not valid XML with namespaces: it uses a name or prefix that XML reserves, so the part was not read.";
+        var diagnostic = new Diagnostic
+        {
+            Code = DiagnosticDescriptors.CorruptZipStructure.Code,
+            Severity = DiagnosticSeverity.Error,
+            Category = DiagnosticCategory.SourceCorruption,
+            Message = Message,
+            Location = location,
+        };
+        _scope.Diagnostics.ReportAndThrow(diagnostic, new CorruptDocumentException(diagnostic.Code, Message, location, cause));
     }
 
     /// <summary>

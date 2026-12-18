@@ -43,6 +43,11 @@ public sealed class TargetRegistry
 
             // PowerSharp.Packaging
             .Register(new SafeXmlTarget())
+            .Register(new CfbTarget())
+            .Register(new FlatOpcTarget())
+            .Register(DetectorTarget.Mixtures())
+            .Register(DetectorTarget.Archives())
+            .Register(DetectorTarget.CompoundFiles())
 
             // PowerSharp.Text
             .Register(new WoffTarget())

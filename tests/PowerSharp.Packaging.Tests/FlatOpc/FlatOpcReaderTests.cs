@@ -682,6 +682,55 @@ public sealed class FlatOpcReaderTests
         _ = Assert.ThrowsExactly<CorruptDocumentException>(() => run.Read());
     }
 
+    // The reader of the .NET runtime accepts names that Namespaces in XML reserves (found by the flat-opc fuzz target, T06.13.05); the XML writer
+    // that serializes the part refuses them with an ArgumentException or an InvalidOperationException, which must not escape.
+    [TestMethod]
+    [DataRow("<xmlns:x/>", DisplayName = "an element with the prefix xmlns")]
+    [DataRow("<xmlns:x>text</xmlns:x>", DisplayName = "an element with the prefix xmlns and content")]
+    [DataRow("<a><xmlns:x/></a>", DisplayName = "a child element with the prefix xmlns")]
+    [DataRow("<a><b><xmlns:x attr=\"1\"/></b></a>", DisplayName = "a grandchild element with the prefix xmlns")]
+    [DataRow("<a xmlns:p=\"urn:p\"><p:b/><xmlns:c/></a>", DisplayName = "a prefix xmlns after a declared prefix")]
+    [DataRow("<xmlns:x xmlns:x=\"urn:x\"/>", DisplayName = "the prefix xmlns declared by an element that uses it")]
+    [DataRow("<a xmlns:xmlns=\"urn:x\"/>", DisplayName = "a declaration of the prefix xmlns")]
+    [DataRow("<a xmlns:xml=\"urn:x\"/>", DisplayName = "the prefix xml bound to another namespace")]
+    [DataRow("<a xmlns:p=\"http://www.w3.org/XML/1998/namespace\"/>", DisplayName = "the XML namespace bound to another prefix")]
+    [DataRow("<a xmlns:p=\"http://www.w3.org/2000/xmlns/\"/>", DisplayName = "the xmlns namespace bound to a prefix")]
+    [DataRow("<a xmlns=\"http://www.w3.org/2000/xmlns/\"/>", DisplayName = "the xmlns namespace as the default namespace")]
+    public void Read_XmlDataThatUsesAReservedPrefix_FailsWithCorruptDocumentAndNeverARawException(string content)
+    {
+        string document = "<pkg:package xmlns:pkg=\"" + FlatNamespace + "\"><pkg:part pkg:name=\"/a.xml\" pkg:contentType=\"application/xml\"><pkg:xmlData>" + content + "</pkg:xmlData></pkg:part></pkg:package>";
+        using var run = new Run(Encoding.UTF8.GetBytes(document));
+
+        CorruptDocumentException exception = Assert.ThrowsExactly<CorruptDocumentException>(() => run.Read());
+
+        Assert.AreEqual("PS0610", exception.Code.Value);
+        Assert.AreEqual(1, run.Count("PS0610"));
+    }
+
+    [TestMethod]
+    public void Read_XmlDataThatUsesAReservedPrefix_NamesThePartInTheFailure()
+    {
+        string document = "<pkg:package xmlns:pkg=\"" + FlatNamespace + "\"><pkg:part pkg:name=\"/a.xml\" pkg:contentType=\"application/xml\"><pkg:xmlData><xmlns:x/></pkg:xmlData></pkg:part></pkg:package>";
+        using var run = new Run(Encoding.UTF8.GetBytes(document));
+
+        CorruptDocumentException exception = Assert.ThrowsExactly<CorruptDocumentException>(() => run.Read());
+
+        Assert.AreEqual("/a.xml", exception.PartName);
+        Assert.IsNotNull(exception.InnerException);
+        Assert.AreEqual("/a.xml", run.Sink.Diagnostics.Single(static d => d.Code.Value == "PS0610").Location?.PartName);
+    }
+
+    [TestMethod]
+    public void Read_XmlDataThatUsesTheXmlPrefixAsXmlDefines_StoresThePart()
+    {
+        string document = "<pkg:package xmlns:pkg=\"" + FlatNamespace + "\"><pkg:part pkg:name=\"/a.xml\" pkg:contentType=\"application/xml\"><pkg:xmlData><a xml:lang=\"en\"><xml:b/></a></pkg:xmlData></pkg:part></pkg:package>";
+        using var run = new Run(Encoding.UTF8.GetBytes(document));
+
+        using OpcPackage package = run.Read();
+
+        Assert.AreEqual(Declaration + "<a xml:lang=\"en\"><xml:b /></a>", Encoding.UTF8.GetString(ReadAll(Part(package, "/a.xml"))));
+    }
+
     [TestMethod]
     public void Read_ACharacterThatXmlForbids_FailsWithCorruptDocument()
     {

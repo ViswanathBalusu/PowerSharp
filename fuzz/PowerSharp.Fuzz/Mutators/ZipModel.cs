@@ -337,7 +337,7 @@ internal sealed class ZipModel
         ulong position = centralOffset;
         for (ulong i = 0; i < total && i < MaxEntries; i++)
         {
-            if (position + 46 > (ulong)data.Length || BinaryPrimitives.ReadUInt32LittleEndian(data[(int)position..]) != CentralSignature)
+            if (!Fits(position, 46, data.Length) || BinaryPrimitives.ReadUInt32LittleEndian(data[(int)position..]) != CentralSignature)
             {
                 break;
             }
@@ -346,7 +346,7 @@ internal sealed class ZipModel
             int nameLength = BinaryPrimitives.ReadUInt16LittleEndian(header[28..]);
             int extraLength = BinaryPrimitives.ReadUInt16LittleEndian(header[30..]);
             int entryCommentLength = BinaryPrimitives.ReadUInt16LittleEndian(header[32..]);
-            if (position + 46 + (ulong)nameLength + (ulong)extraLength + (ulong)entryCommentLength > (ulong)data.Length)
+            if (!Fits(position, 46UL + (ulong)nameLength + (ulong)extraLength + (ulong)entryCommentLength, data.Length))
             {
                 break;
             }
@@ -454,6 +454,12 @@ internal sealed class ZipModel
         return TruncateTo is { } length && length < bytes.Length ? bytes[..Math.Max(length, 0)] : bytes;
     }
 
+    // Whether length bytes from a position that was read from the data lie inside it; the sum is never formed, so a huge value cannot wrap.
+    private static bool Fits(ulong position, ulong length, int dataLength)
+    {
+        return position <= (ulong)dataLength && length <= (ulong)dataLength - position;
+    }
+
     private static int FindEnd(ReadOnlySpan<byte> data)
     {
         int lowest = Math.Max(0, data.Length - 22 - ushort.MaxValue);
@@ -478,7 +484,7 @@ internal sealed class ZipModel
         entry.LocalCrc = entry.CentralCrc;
         entry.LocalCompressedSize = entry.CentralCompressedSize;
         entry.LocalUncompressedSize = entry.CentralUncompressedSize;
-        if (offset + 30 > (ulong)data.Length || BinaryPrimitives.ReadUInt32LittleEndian(data[(int)offset..]) != LocalSignature)
+        if (!Fits(offset, 30, data.Length) || BinaryPrimitives.ReadUInt32LittleEndian(data[(int)offset..]) != LocalSignature)
         {
             entry.HasLocal = false;
             entry.OffsetOverride = (uint)offset;
@@ -489,7 +495,7 @@ internal sealed class ZipModel
         int nameLength = BinaryPrimitives.ReadUInt16LittleEndian(header[26..]);
         int extraLength = BinaryPrimitives.ReadUInt16LittleEndian(header[28..]);
         ulong dataStart = offset + 30 + (ulong)nameLength + (ulong)extraLength;
-        if (dataStart > (ulong)data.Length)
+        if (!Fits(dataStart, 0, data.Length))
         {
             entry.HasLocal = false;
             entry.OffsetOverride = (uint)offset;

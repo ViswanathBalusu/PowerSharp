@@ -12,7 +12,7 @@ public sealed class TargetRegistryTests
 {
     private static readonly string[] s_expectedTargets =
     [
-        "animation-formula", "binding-template", "cff", "cff-charstrings", "element-ref", "eot", "guide-formula", "markdown", "markdown-blocks", "markdown-inlines",
+        "animation-formula", "binding-template", "cfb", "cff", "cff-charstrings", "detector", "detector-cfb", "detector-zip", "element-ref", "eot", "flat-opc", "guide-formula", "markdown", "markdown-blocks", "markdown-inlines",
         "markdown-link-references", "motion-path", "mtx", "mtx-blocks", "number-format", "psdl", "safe-xml", "sfnt", "shaping", "shaping-layout", "woff", "woff2",
         "woff2-tables",
     ];
