@@ -164,7 +164,17 @@ internal sealed class OdfPackage : IDisposable
         ArgumentNullException.ThrowIfNull(seekableSource);
         ArgumentNullException.ThrowIfNull(scope);
 
-        var zip = ZipPackageReader.Open(seekableSource, scope);
+        // A failure of the ZIP layer is tagged with the format too (FR-ODP-453); the filter never catches.
+        ZipPackageReader zip;
+        try
+        {
+            zip = ZipPackageReader.Open(seekableSource, scope);
+        }
+        catch (PowerSharpException exception) when (OdfErrors.Tag(exception, DocumentFormat.Odp))
+        {
+            throw;
+        }
+
         try
         {
             return Create(zip, scope);
@@ -231,7 +241,7 @@ internal sealed class OdfPackage : IDisposable
 
         if (!zip.TryGetEntry(ContentName, out _))
         {
-            ThrowMissingContent(scope);
+            ThrowMissingContent(scope, format);
         }
 
         return new OdfPackage(zip, scope, format, mediaType!, mediaTypeSource, parts.ToImmutable(), manifestParse);
@@ -342,37 +352,15 @@ internal sealed class OdfPackage : IDisposable
             };
         }
 
-        var location = new DiagnosticLocation(PartName: OdfFormatDetection.MimetypeEntryName);
-        var exception = new UnsupportedFormatException(FormatErrorCodes.Read, message, location);
-        var diagnostic = new Diagnostic
-        {
-            Code = FormatErrorCodes.Read,
-            Severity = DiagnosticSeverity.Error,
-            Category = DiagnosticCategory.Compatibility,
-            Message = message,
-            Location = location,
-        };
-        scope.Diagnostics.ReportAndThrow(diagnostic, exception);
+        OdfErrors.ThrowUnsupported(scope.Diagnostics, DocumentFormat.Odp, message, new DiagnosticLocation(PartName: OdfFormatDetection.MimetypeEntryName));
         return default;
     }
 
     [DoesNotReturn]
-    private static void ThrowMissingContent(OperationScope scope)
+    private static void ThrowMissingContent(OperationScope scope, DocumentFormat format)
     {
         // The registry has no code for a package without content.xml (FR-ODP-453 names none). PS0610, the corrupt-package code of the
-        // packaging layer, is the closest registered one; its descriptor lives in that assembly, so the code is parsed here.
-        var code = DiagnosticCode.Parse("PS0610", CultureInfo.InvariantCulture);
-        string message = "The ODF package has no readable content.xml.";
-        var location = new DiagnosticLocation(PartName: ContentName);
-        var exception = new CorruptDocumentException(code, message, location, null);
-        var diagnostic = new Diagnostic
-        {
-            Code = code,
-            Severity = DiagnosticSeverity.Error,
-            Category = DiagnosticCategory.SourceCorruption,
-            Message = message,
-            Location = location,
-        };
-        scope.Diagnostics.ReportAndThrow(diagnostic, exception);
+        // packaging layer, is the closest registered one (OdfErrors.StructureCode).
+        OdfErrors.ThrowMissingPart(scope.Diagnostics, format, ContentName);
     }
 }

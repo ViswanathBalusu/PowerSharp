@@ -150,16 +150,7 @@ internal static class OdfXmlReaderFactory
     [DoesNotReturn]
     private static void ThrowLegacy(OperationScope scope, DiagnosticLocation? location)
     {
-        const string Message = "The document uses the OpenOffice.org 1.x format, which PowerSharp does not read.";
-        var exception = new UnsupportedFormatException(FormatErrorCodes.Read, Message, location);
-        var diagnostic = new Diagnostic
-        {
-            Code = FormatErrorCodes.Read,
-            Severity = DiagnosticSeverity.Error,
-            Category = DiagnosticCategory.Compatibility,
-            Message = Message,
-            Location = location,
-        };
-        scope.Diagnostics.ReportAndThrow(diagnostic, exception);
+        // The factory reads the parts of packages; a flat file is checked by FlatOdfReader, which names its own format.
+        OdfErrors.ThrowUnsupported(scope.Diagnostics, DocumentFormat.Odp, "The document uses the OpenOffice.org 1.x format, which PowerSharp does not read.", location);
     }
 }

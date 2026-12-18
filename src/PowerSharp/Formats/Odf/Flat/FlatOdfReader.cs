@@ -63,12 +63,14 @@ internal sealed partial class FlatOdfReader
 
     private readonly BlobStore _blobs;
     private readonly OperationScope _scope;
+    private readonly OdpLimits _odp;
     private readonly FlatSpoolBudget _spool;
 
     private FlatOdfReader(BlobStore blobs, OperationScope scope)
     {
         _blobs = blobs;
         _scope = scope;
+        _odp = OdpLimits.From(scope.Limits);
         _spool = new FlatSpoolBudget(blobs.Options.MaxInMemoryBytes, scope);
     }
 
@@ -251,53 +253,26 @@ internal sealed partial class FlatOdfReader
     [DoesNotReturn]
     private void ThrowUnsupported(string message)
     {
-        var exception = new UnsupportedFormatException(FormatErrorCodes.Read, message);
-        var diagnostic = new Diagnostic
-        {
-            Code = FormatErrorCodes.Read,
-            Severity = DiagnosticSeverity.Error,
-            Category = DiagnosticCategory.Compatibility,
-            Message = message,
-        };
-        _scope.Diagnostics.ReportAndThrow(diagnostic, exception);
+        OdfErrors.ThrowUnsupported(_scope.Diagnostics, DocumentFormat.Fodp, message);
     }
 
     [DoesNotReturn]
     private void ThrowNoBody()
     {
-        // The registry has no code made for a flat file without office:body (FR-ODP-453 names none); the code of a source that is invalid or
-        // unsupported, which OdfPackage uses for the same kind of refusal, is the closest registered one.
-        string message = "The flat OpenDocument file has no office:body.";
-        var location = new DiagnosticLocation(PartName: "content.xml");
-        var exception = new CorruptDocumentException(FormatErrorCodes.Read, message, location, null);
-        var diagnostic = new Diagnostic
-        {
-            Code = FormatErrorCodes.Read,
-            Severity = DiagnosticSeverity.Error,
-            Category = DiagnosticCategory.SourceCorruption,
-            Message = message,
-            Location = location,
-        };
-        _scope.Diagnostics.ReportAndThrow(diagnostic, exception);
+        // The registry has no code made for a flat file without office:body (FR-ODP-453 names none); OdfErrors.ReadCode, the code of a source that is
+        // invalid or unsupported, which OdfPackage uses for the same kind of refusal, is the closest registered one.
+        OdfErrors.ThrowCorrupt(
+            _scope.Diagnostics,
+            DocumentFormat.Fodp,
+            OdfErrors.ReadCode,
+            "The flat OpenDocument file has no office:body.",
+            new DiagnosticLocation(PartName: "content.xml"));
     }
 
     [DoesNotReturn]
     private void ThrowMalformed(XmlException cause)
     {
-        int line = cause.LineNumber;
-        int position = cause.LinePosition;
-        DiagnosticLocation? location = line > 0 ? new DiagnosticLocation(Line: line, Column: position > 0 ? position : null) : null;
-        string where = line > 0 ? string.Create(CultureInfo.InvariantCulture, $" (line {line}, position {position})") : string.Empty;
-        string message = "The flat OpenDocument file is not well-formed XML" + where + ".";
-        var diagnostic = new Diagnostic
-        {
-            Code = FormatErrorCodes.Read,
-            Severity = DiagnosticSeverity.Error,
-            Category = DiagnosticCategory.SourceCorruption,
-            Message = message,
-            Location = location,
-        };
-        _scope.Diagnostics.ReportAndThrow(diagnostic, new CorruptDocumentException(FormatErrorCodes.Read, message, location ?? new DiagnosticLocation(), cause));
+        OdfErrors.ThrowMalformedXml(_scope.Diagnostics, DocumentFormat.Fodp, null, cause);
     }
 
     private void ReportInvalidBinary(string parentLocalName, DiagnosticLocation? location)

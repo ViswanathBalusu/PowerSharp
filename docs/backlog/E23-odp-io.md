@@ -1329,7 +1329,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.23.02 — Error mapping
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: XS
 - Depends on: T23.02.01
 - Spec: FR-ODP-453
