@@ -6146,3 +6146,58 @@ PowerSharp.Spreadsheet.WorkbookFormat.Xlsm = 1 -> PowerSharp.Spreadsheet.Workboo
 PowerSharp.Spreadsheet.WorkbookFormat.Xlsx = 0 -> PowerSharp.Spreadsheet.WorkbookFormat
 PowerSharp.Spreadsheet.WorkbookFormat.Xltm = 3 -> PowerSharp.Spreadsheet.WorkbookFormat
 PowerSharp.Spreadsheet.WorkbookFormat.Xltx = 2 -> PowerSharp.Spreadsheet.WorkbookFormat
+PowerSharp.Formats.Conversion.ConversionLoss
+PowerSharp.Formats.Conversion.ConversionLoss.<Clone>$() -> PowerSharp.Formats.Conversion.ConversionLoss!
+PowerSharp.Formats.Conversion.ConversionLoss.Action.get -> string!
+PowerSharp.Formats.Conversion.ConversionLoss.Action.init -> void
+PowerSharp.Formats.Conversion.ConversionLoss.Code.get -> string!
+PowerSharp.Formats.Conversion.ConversionLoss.Code.init -> void
+PowerSharp.Formats.Conversion.ConversionLoss.ConversionLoss(string! Code, PowerSharp.Formats.Conversion.ConversionLossKind Kind, PowerSharp.Formats.Conversion.LossSeverity Severity, string! Feature, PowerSharp.Agent.Refs.ElementRef? Target, int Occurrences, string! Action) -> void
+PowerSharp.Formats.Conversion.ConversionLoss.Deconstruct(out string! Code, out PowerSharp.Formats.Conversion.ConversionLossKind Kind, out PowerSharp.Formats.Conversion.LossSeverity Severity, out string! Feature, out PowerSharp.Agent.Refs.ElementRef? Target, out int Occurrences, out string! Action) -> void
+PowerSharp.Formats.Conversion.ConversionLoss.Equals(PowerSharp.Formats.Conversion.ConversionLoss? other) -> bool
+PowerSharp.Formats.Conversion.ConversionLoss.Feature.get -> string!
+PowerSharp.Formats.Conversion.ConversionLoss.Feature.init -> void
+PowerSharp.Formats.Conversion.ConversionLoss.Kind.get -> PowerSharp.Formats.Conversion.ConversionLossKind
+PowerSharp.Formats.Conversion.ConversionLoss.Kind.init -> void
+PowerSharp.Formats.Conversion.ConversionLoss.Occurrences.get -> int
+PowerSharp.Formats.Conversion.ConversionLoss.Occurrences.init -> void
+PowerSharp.Formats.Conversion.ConversionLoss.Severity.get -> PowerSharp.Formats.Conversion.LossSeverity
+PowerSharp.Formats.Conversion.ConversionLoss.Severity.init -> void
+PowerSharp.Formats.Conversion.ConversionLoss.Target.get -> PowerSharp.Agent.Refs.ElementRef?
+PowerSharp.Formats.Conversion.ConversionLoss.Target.init -> void
+PowerSharp.Formats.Conversion.ConversionLossKind
+PowerSharp.Formats.Conversion.ConversionLossKind.Approximated = 1 -> PowerSharp.Formats.Conversion.ConversionLossKind
+PowerSharp.Formats.Conversion.ConversionLossKind.Clamped = 5 -> PowerSharp.Formats.Conversion.ConversionLossKind
+PowerSharp.Formats.Conversion.ConversionLossKind.Dropped = 0 -> PowerSharp.Formats.Conversion.ConversionLossKind
+PowerSharp.Formats.Conversion.ConversionLossKind.Flattened = 2 -> PowerSharp.Formats.Conversion.ConversionLossKind
+PowerSharp.Formats.Conversion.ConversionLossKind.Linked = 4 -> PowerSharp.Formats.Conversion.ConversionLossKind
+PowerSharp.Formats.Conversion.ConversionLossKind.Rasterized = 3 -> PowerSharp.Formats.Conversion.ConversionLossKind
+PowerSharp.Formats.Conversion.ConversionLossPolicy
+PowerSharp.Formats.Conversion.ConversionLossPolicy.ApproximateAndReport = 0 -> PowerSharp.Formats.Conversion.ConversionLossPolicy
+PowerSharp.Formats.Conversion.ConversionLossPolicy.DropAndReport = 1 -> PowerSharp.Formats.Conversion.ConversionLossPolicy
+PowerSharp.Formats.Conversion.ConversionLossPolicy.Fail = 2 -> PowerSharp.Formats.Conversion.ConversionLossPolicy
+PowerSharp.Formats.Conversion.ConversionReport
+PowerSharp.Formats.Conversion.ConversionReport.ConversionReport(PowerSharp.DocumentFormat sourceFormat, PowerSharp.DocumentFormat targetFormat, System.Collections.Generic.IReadOnlyList<PowerSharp.Formats.Conversion.ConversionLoss!>! losses) -> void
+PowerSharp.Formats.Conversion.ConversionReport.Count(PowerSharp.Formats.Conversion.ConversionLossKind kind) -> int
+PowerSharp.Formats.Conversion.ConversionReport.Losses.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formats.Conversion.ConversionLoss!>!
+PowerSharp.Formats.Conversion.ConversionReport.SourceFormat.get -> PowerSharp.DocumentFormat
+PowerSharp.Formats.Conversion.ConversionReport.TargetFormat.get -> PowerSharp.DocumentFormat
+PowerSharp.Formats.Conversion.ConversionReport.ToJson() -> string!
+PowerSharp.Formats.Conversion.ConversionReportCollector
+PowerSharp.Formats.Conversion.ConversionReportCollector.ConversionReportCollector() -> void
+PowerSharp.Formats.Conversion.ConversionReportCollector.Report.get -> PowerSharp.Formats.Conversion.ConversionReport?
+PowerSharp.Formats.Conversion.LossSeverity
+PowerSharp.Formats.Conversion.LossSeverity.DataLoss = 3 -> PowerSharp.Formats.Conversion.LossSeverity
+PowerSharp.Formats.Conversion.LossSeverity.Info = 0 -> PowerSharp.Formats.Conversion.LossSeverity
+PowerSharp.Formats.Conversion.LossSeverity.Major = 2 -> PowerSharp.Formats.Conversion.LossSeverity
+PowerSharp.Formats.Conversion.LossSeverity.Minor = 1 -> PowerSharp.Formats.Conversion.LossSeverity
+PowerSharp.Formats.Ppt.PptSaveOptions.LossPolicy.get -> PowerSharp.Formats.Conversion.ConversionLossPolicy
+PowerSharp.Formats.Ppt.PptSaveOptions.LossPolicy.init -> void
+PowerSharp.Formats.Ppt.PptSaveOptions.ReportCollector.get -> PowerSharp.Formats.Conversion.ConversionReportCollector?
+PowerSharp.Formats.Ppt.PptSaveOptions.ReportCollector.init -> void
+override PowerSharp.Formats.Conversion.ConversionLoss.Equals(object? obj) -> bool
+override PowerSharp.Formats.Conversion.ConversionLoss.GetHashCode() -> int
+override PowerSharp.Formats.Conversion.ConversionLoss.ToString() -> string!
+static PowerSharp.Formats.Conversion.ConversionLoss.operator !=(PowerSharp.Formats.Conversion.ConversionLoss? left, PowerSharp.Formats.Conversion.ConversionLoss? right) -> bool
+static PowerSharp.Formats.Conversion.ConversionLoss.operator ==(PowerSharp.Formats.Conversion.ConversionLoss? left, PowerSharp.Formats.Conversion.ConversionLoss? right) -> bool
+static PowerSharp.Formats.Conversion.ConversionReport.FromJson(string! json) -> PowerSharp.Formats.Conversion.ConversionReport!

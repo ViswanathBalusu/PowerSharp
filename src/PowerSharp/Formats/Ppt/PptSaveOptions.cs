@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Formats.Conversion;
 using PowerSharp.Primitives;
 
 namespace PowerSharp.Formats.Ppt;
@@ -25,8 +26,7 @@ public static class PptClassIds
 /// (diagnostics, time provider, layout services) are those of <see cref="SaveOptions"/>.
 /// </para>
 /// <para>
-/// The members <c>LossPolicy</c>, <c>MediaLinks</c> and <c>ReportCollector</c> of spec 22 section 3.3 join this record when the types they
-/// need exist: the conversion report types shared with chapter 23 (T22.22.01) and the media-link handler (T22.20.05).
+/// The member <c>MediaLinks</c> of spec 22 section 3.3 joins this record when the media-link handler it needs exists (T22.20.05).
 /// </para>
 /// </remarks>
 public sealed record PptSaveOptions : OptionsBase
@@ -77,12 +77,30 @@ public sealed record PptSaveOptions : OptionsBase
     /// </summary>
     public bool PreserveDowngradedOoxml { get; init; }
 
+    /// <summary>
+    /// Gets what the save does when PPT cannot hold a value exactly (FR-PPT-351). The default is
+    /// <see cref="ConversionLossPolicy.ApproximateAndReport"/>.
+    /// </summary>
+    public ConversionLossPolicy LossPolicy { get; init; } = ConversionLossPolicy.ApproximateAndReport;
+
+    /// <summary>
+    /// Gets the collector that receives the <see cref="ConversionReport"/> of the save (FR-PPT-350), or <see langword="null"/> (the default)
+    /// when the caller does not want it. The collector is a reference: copies of the options share it.
+    /// </summary>
+    public ConversionReportCollector? ReportCollector { get; init; }
+
     /// <inheritdoc/>
+    /// <exception cref="ArgumentException"><see cref="LossPolicy"/> is not a member of its enumeration; the <see cref="ArgumentException.ParamName"/> is the name of the property.</exception>
     /// <remarks>
-    /// Every combination of the current members is valid: <see cref="RootStorageClassId"/> accepts any value, and the other members are flags.
-    /// The check exists so that members with a restricted range can join the record without changing the contract.
+    /// <see cref="RootStorageClassId"/> accepts any value, and the other members except <see cref="LossPolicy"/> are flags or references.
     /// </remarks>
     public override void Validate()
     {
+        if (!Enum.IsDefined(LossPolicy))
+        {
+            ThrowInvalid(
+                nameof(LossPolicy),
+                FormattableString.Invariant($"The loss policy must be ApproximateAndReport, DropAndReport or Fail, but is {(int)LossPolicy}."));
+        }
     }
 }
