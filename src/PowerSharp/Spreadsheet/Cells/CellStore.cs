@@ -39,6 +39,12 @@ internal struct CellRecord
     internal readonly bool IsEmpty => Value.Kind == CellValueKind.Empty && Formula is null && NumberFormat is null && StyleIndex == 0 && FormulaDetails is null;
 }
 
+/// <summary>One stored cell: its position and its record. The package writer reads the cells of a worksheet in this form (spec 16 SR-CHM-123).</summary>
+/// <param name="Row">The zero-based row.</param>
+/// <param name="Column">The zero-based column.</param>
+/// <param name="Record">What the worksheet stores for the cell.</param>
+internal readonly record struct StoredCell(int Row, int Column, CellRecord Record);
+
 /// <summary>
 /// The sparse storage of the cells of one worksheet (spec 16 section 3.15): a cell takes room only when it has a value, a formula or a number
 /// format, so a worksheet that sets one cell at XFD1048576 holds one record, and the handles that <see cref="Cell"/> hands out take none.
@@ -79,6 +85,23 @@ internal sealed class CellStore
         lastRow = _maxRow;
         lastColumn = _maxColumn;
         return _records.Count > 0;
+    }
+
+    /// <summary>Lists the stored cells in row-major order: by row, then by column (SR-CHM-123, SR-CHM-125).</summary>
+    /// <returns>A new array that holds every stored cell; the order does not depend on the order in which the cells were set.</returns>
+    internal StoredCell[] GetOrdered()
+    {
+        long[] keys = new long[_records.Count];
+        _records.Keys.CopyTo(keys, 0);
+        Array.Sort(keys);
+        var cells = new StoredCell[keys.Length];
+        for (int i = 0; i < keys.Length; i++)
+        {
+            long key = keys[i];
+            cells[i] = new StoredCell((int)(key / SpreadsheetGrid.MaxColumns), (int)(key % SpreadsheetGrid.MaxColumns), _records[key]);
+        }
+
+        return cells;
     }
 
     /// <summary>Reads what is stored for a cell.</summary>
