@@ -179,7 +179,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.02.06 — Dirty-part planner and verbatim copy
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: L
 - Depends on: T21.02.03, T01.04.03, S06.01
 - Spec: FR-PPTX-067, FR-PPTX-068
@@ -206,6 +206,16 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 - Files: src/PowerSharp/Formats/Pptx/PptxWriter.cs, src/PowerSharp/Formats/AtomicFileWriter.cs
 - Done when: The writer streams parts and blobs, reports progress per part, writes path targets through a same-directory temporary file and replace, and produces identical bytes for identical inputs.
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/PptxWriterTests.cs covers a failure injected mid-save (target unchanged), progress events, and double-save byte equality.
+
+#### T21.02.09 — Public raw-entry opener for verbatim copy
+
+- Status: todo
+- Estimate: S
+- Depends on: T21.02.06
+- Spec: FR-PKG-067, TR-PPTX-006
+- Files: src/PowerSharp.Packaging/Zip/ZipPackageReader.cs, src/PowerSharp/Formats/Pptx/VerbatimCopier.cs, tests/PowerSharp.Tests/Formats/Pptx/VerbatimCopyTests.cs
+- Done when: The source side of a verbatim copy is reachable through the public API that FR-PKG-067 and spec 06 section 3.4 describe (`ZipReader.OpenRawEntry` is internal today, and so is `OpcPackage.OpenRawEntry`; found by T21.02.06), the PPTX loader's `IRawEntrySource` uses it, and an unchanged part is copied with its compressed bytes, method and CRC.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/VerbatimCopyTests.cs compares the raw entry bytes of unchanged parts before and after a save of an edited package.
 
 ### S21.03 — Preservation in PPTX
 
