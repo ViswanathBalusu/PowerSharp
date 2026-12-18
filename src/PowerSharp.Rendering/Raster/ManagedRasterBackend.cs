@@ -4,6 +4,7 @@ using System;
 using System.Threading;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
+using PowerSharp.Rendering.Raster.Compositing;
 
 namespace PowerSharp.Rendering.Raster;
 
@@ -50,6 +51,7 @@ public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRen
         RasterBackendOptions resolved = options ?? RasterBackendOptions.Default;
         resolved.Validate();
         Options = resolved;
+        Simd = RasterSimd.Select(resolved.ForcedSimdWidth);
     }
 
     /// <summary>
@@ -60,6 +62,9 @@ public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRen
 
     /// <summary>Gets the validated options of the backend.</summary>
     internal RasterBackendOptions Options { get; }
+
+    /// <summary>Gets the compositing kernels of this instance, chosen once from <see cref="RasterBackendOptions.ForcedSimdWidth"/> (FR-RAS-046).</summary>
+    internal RasterSimd Simd { get; }
 
     /// <summary>Starts a document. A document that was left open by a failed render is abandoned.</summary>
     /// <param name="info">The document properties; the rasterizer renders pages independently and uses none of them.</param>

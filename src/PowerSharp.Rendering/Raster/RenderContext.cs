@@ -9,6 +9,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Progress;
+using PowerSharp.Rendering.Raster.Compositing;
 using PowerSharp.Rendering.Raster.Execution;
 using PowerSharp.Rendering.Raster.Surfaces;
 
@@ -34,6 +35,7 @@ namespace PowerSharp.Rendering.Raster;
 internal sealed class RenderContext
 {
     private readonly CancellationCheckpoint _checkpoint;
+    private FillRenderer? _fills;
 
     /// <summary>Initializes a context.</summary>
     /// <param name="surfaces">The pool of the render, from which the page surface was rented and from which layer surfaces are rented.</param>
@@ -48,6 +50,7 @@ internal sealed class RenderContext
     /// <param name="antialias"><see langword="false"/> to sample every edge at pixel centres (<c>RasterOptions.Antialias</c>).</param>
     /// <param name="interpolationOverride">The resampling filter that replaces the one of every image command, or <see langword="null"/> to honour each command (RR-RAS-007).</param>
     /// <param name="cancellation">The token of the caller, checked between commands with the signals of <paramref name="budget"/> (FR-RAS-006).</param>
+    /// <param name="simd">The compositing kernels of the backend instance (FR-RAS-046), or <see langword="null"/> to follow the hardware.</param>
     /// <exception cref="ArgumentNullException"><paramref name="surfaces"/>, <paramref name="target"/>, <paramref name="budget"/> or <paramref name="limits"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">An entry of <paramref name="deviceTransform"/> is NaN or infinite.</exception>
     /// <exception cref="ObjectDisposedException"><paramref name="target"/> was returned to its pool.</exception>
@@ -60,6 +63,7 @@ internal sealed class RenderContext
         Matrix3x2? deviceTransform = null,
         bool antialias = true,
         ImageInterpolation? interpolationOverride = null,
+        RasterSimd? simd = null,
         CancellationToken cancellation = default)
     {
         ArgumentNullException.ThrowIfNull(surfaces);
@@ -82,6 +86,7 @@ internal sealed class RenderContext
         Antialias = antialias;
         InterpolationOverride = interpolationOverride;
         Cancellation = cancellation;
+        Simd = simd ?? RasterSimd.Automatic;
         State = new RasterState(device, new RectangleF(0f, 0f, target.Width, target.Height), target);
 
         // Interval 1: Check looks at the signals every time, and the executor calls it once per command.
@@ -114,6 +119,15 @@ internal sealed class RenderContext
 
     /// <summary>Gets the token of the caller.</summary>
     internal CancellationToken Cancellation { get; }
+
+    /// <summary>Gets the compositing kernels of the backend instance that renders.</summary>
+    internal RasterSimd Simd { get; }
+
+    /// <summary>
+    /// Gets the renderer of solid fills, created with the first fill of a page and disposed when the page ends, so that its buffers are
+    /// kept from path to path and returned to the budget at the end (T25.01.06).
+    /// </summary>
+    internal FillRenderer Fills => _fills ??= new FillRenderer(Budget, Simd);
 
     /// <summary>Gets the drawing state: the transform, clip and layer stack, and the surface that drawing goes to.</summary>
     internal RasterState State { get; }
@@ -168,6 +182,8 @@ internal sealed class RenderContext
     internal void EndPage()
     {
         State.Reset();
+        _fills?.Dispose();
+        _fills = null;
         Page = null;
         SubListIndex = -1;
         CommandIndex = -1;

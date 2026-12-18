@@ -9,6 +9,7 @@ using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Diagnostics;
+using PowerSharp.Rendering.Raster.Compositing;
 
 namespace PowerSharp.Rendering.Raster.Execution;
 
@@ -81,11 +82,15 @@ internal class CommandExecutor
         }
     }
 
-    /// <summary>Fills a path with a paint. Filled in by the path and paint tasks; draws nothing until then.</summary>
+    /// <summary>
+    /// Fills a path with a paint. Solid paints are drawn by the <see cref="FillRenderer"/> (T25.01.06); the other paint kinds are filled
+    /// in by the paint tasks and draw nothing until then.
+    /// </summary>
     /// <param name="context">The context of the render, with the current state.</param>
     /// <param name="command">The fields of the command.</param>
     internal virtual void FillPath(RenderContext context, FillPathView command)
     {
+        context.Fills.Fill(context, command);
     }
 
     /// <summary>Strokes a path. Filled in by the stroke tasks; draws nothing until then.</summary>
