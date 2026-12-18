@@ -344,7 +344,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.05.01 — Signature discovery and parsing
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-SEC-110, FR-SEC-111
@@ -359,7 +359,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Depends on: T32.05.01
 - Spec: FR-SEC-112
 - Files: src/PowerSharp/Security/Signatures/RelationshipTransform.cs, src/PowerSharp/Security/Signatures/ManifestReferenceVerifier.cs
-- Done when: Manifest references resolve to parts (with content-type queries) and relationship parts; the Relationships Transform selects by `SourceId` and `SourceType`, sorts and normalizes as ECMA-376 Part 2 specifies before C14N; digests compare.
+- Done when: Manifest references resolve to parts (with content-type queries) and relationship parts; the Relationships Transform selects by `SourceId` and `SourceType`, sorts and normalizes as ECMA-376 Part 2 specifies before C14N; digests compare. `SignedXml` does not call its `XmlResolver` for these references (probed against System.Security.Cryptography.Xml 11.0.1 in T32.05.01), so the verifier opens each part through `PackagePartResolver`, applies the transforms and hashes the result itself, resolving each reference exactly once.
 - Tests: tests/PowerSharp.Tests/Security/Signatures/RelationshipTransformTests.cs compares transformed output with expected canonical bytes from PowerPoint-signed fixtures.
 
 #### T32.05.03 — Algorithms and SHA-1 policy

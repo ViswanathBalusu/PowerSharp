@@ -352,9 +352,11 @@ public sealed class PackageSignatureInfo
 
             return true;
         }
-        catch (XmlException)
+        catch (Exception exception) when (exception is XmlException or CorruptDocumentException)
         {
-            // Not well-formed (or a forbidden construct): the signature stays in the structure, and its coverage is unknown.
+            // Not well-formed, a forbidden construct, or a character that XML 1.0 forbids (which the part reader reports as a corrupt part when it cannot
+            // read the part again): the signature stays in the structure, and its coverage is unknown. Opening the structure of a package never fails
+            // for one damaged signature part.
             return false;
         }
     }
