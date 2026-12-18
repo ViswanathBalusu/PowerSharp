@@ -66,7 +66,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.01.04 — Streaming XML read context
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: M
 - Depends on: T21.01.03, S06.02, S06.03
 - Spec: FR-PPTX-023..026, FR-PPTX-031, FR-PPTX-006
