@@ -19,6 +19,12 @@ internal static class MathLimits
     /// </summary>
     internal const int MaxNestingDepth = 64;
 
+    /// <summary>
+    /// The most nodes of one math item, <c>Math.MaxNodesPerItem</c> (spec 19 section 8.2): runs, structures and preserved nodes. The OMML reader preserves an
+    /// <c>a14:m</c> with more as a whole (FR-MTH-230).
+    /// </summary>
+    internal const int MaxNodesPerItem = 100_000;
+
     /// <summary>The most cells of a matrix, <c>Math.MaxMatrixCells</c> (spec 19 section 8.2).</summary>
     internal const int MaxMatrixCells = 10_000;
 }

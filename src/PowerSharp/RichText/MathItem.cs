@@ -23,8 +23,9 @@ namespace PowerSharp.Equations;
 /// <para>
 /// The item contributes U+FFFC to agent text (FR-TXT-012, spec 11 section 6.5) until the LaTeX conversion defines its agent text
 /// (FR-MTH-011). Only format readers create math items for now. An item that a reader created from the XML of an <c>a14:m</c>
-/// element keeps that XML verbatim for the writer and, until the OMML reader of S19.02 fills it, holds an empty zone as its content;
-/// <see cref="SetContent(MathContent)"/> drops the verbatim XML, because the content is then authoritative.
+/// element keeps that XML verbatim for the writer and holds the content that the OMML reader of S19.02 read from it, or an empty zone
+/// when it was created without the reader; <see cref="SetContent(MathContent)"/> drops the verbatim XML, because the content is then
+/// authoritative.
 /// </para>
 /// </remarks>
 public sealed partial class MathItem : InlineItem
@@ -45,8 +46,23 @@ public sealed partial class MathItem : InlineItem
     /// <exception cref="ArgumentNullException"><paramref name="xml"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="xml"/> is not the XML of an <c>a14:m</c> element.</exception>
     internal MathItem(PreservedPayload xml)
+        : this(xml, new MathZone())
+    {
+    }
+
+    /// <summary>
+    /// Initializes a detached math item that holds the <c>a14:m</c> element exactly as read, for the writer, and the content that the OMML reader built from it
+    /// (T19.02.01). For readers.
+    /// </summary>
+    /// <param name="xml">The element, an XML payload named <c>m</c> in <see cref="ElementNamespace"/>.</param>
+    /// <param name="content">The detached content read from <paramref name="xml"/>, which the item takes over.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="xml"/> or <paramref name="content"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="xml"/> is not the XML of an <c>a14:m</c> element.</exception>
+    /// <exception cref="InvalidOperationException"><paramref name="content"/> already has an owner (the message names it).</exception>
+    internal MathItem(PreservedPayload xml, MathContent content)
     {
         ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(content);
         if (xml.IsBinary
             || xml.Kind != PreservedKind.Element
             || !string.Equals(xml.LocalName, ElementName, StringComparison.Ordinal)
@@ -58,7 +74,7 @@ public sealed partial class MathItem : InlineItem
         }
 
         Xml = xml;
-        _content = Adopt(new MathZone());
+        _content = Adopt(content);
     }
 
     private MathItem(MathContent content)
