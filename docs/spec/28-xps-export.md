@@ -319,7 +319,7 @@ For a run with em size s, glyph targets Tᵢ (absolute advance-direction positio
 ### 6.4 Font obfuscation
 
 1. Choose the font GUID: a name-based UUID (RFC 9562 version 5) of the font identity and glyph set, formatted with dashes in uppercase; the part is `/Documents/1/Resources/Fonts/<GUID>.odttf`.
-2. Let s[0..15] be the 16 bytes of the GUID's 32 hex digits in string order. The key is k[i] = s[m[i]] with m = (15, 14, 13, 12, 11, 10, 9, 8, 6, 7, 4, 5, 0, 1, 2, 3), which is the reverse of the GUID structure's byte order.
+2. Let s[0..15] be the 16 bytes of the GUID's 32 hex digits in string order. The key is k[i] = s[15 − i], the string-order bytes reversed. (Corrected by T28.07.02: the permutation m = (15, 14, 13, 12, 11, 10, 9, 8, 6, 7, 4, 5, 0, 1, 2, 3) given here before does not decode the fonts of packages written by the Windows XPS writer, while the plain reversal yields valid sfnt tables for them.)
 3. For j = 0 … 31: font[j] = font[j] XOR k[j mod 16]. All other bytes are unchanged.
 4. Obfuscation is not encryption or rights management; the API documentation says so.
 
