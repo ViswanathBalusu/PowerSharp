@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.Formats.Ppt;
 using PowerSharp.Formats.Pptx;
+using PowerSharp.OutOfScope;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Formats;
@@ -121,7 +122,7 @@ internal sealed class FormatTable
             }
         }
 
-        throw new UnsupportedFormatException(FormatErrorCodes.Read, FormattableString.Invariant($"PowerSharp cannot read the format {format}: no reader is registered for it."));
+        throw new UnsupportedFormatException(FormatErrorCodes.Read, MissingMessage(format, "read", "reader"));
     }
 
     /// <summary>Returns the writer of <paramref name="format"/>.</summary>
@@ -138,7 +139,24 @@ internal sealed class FormatTable
             }
         }
 
-        throw new UnsupportedFormatException(FormatErrorCodes.Write, FormattableString.Invariant($"PowerSharp cannot write the format {format}: no writer is registered for it."));
+        throw new UnsupportedFormatException(FormatErrorCodes.Write, MissingMessage(format, "write", "writer"));
+    }
+
+    /// <summary>
+    /// Builds the message of the exception for a format without a reader or writer. A format of the out-of-scope register (PowerPoint 95, FR-CMP-003) names the
+    /// alternatives of the register (FR-CMP-011); any other format keeps the generic message.
+    /// </summary>
+    private static string MissingMessage(DocumentFormat format, string verb, string role)
+    {
+        if (format == DocumentFormat.Ppt95)
+        {
+            OutOfScopeItem item = OutOfScopeRegister.Get(OutOfScopeKeys.PowerPoint95);
+            return item.RefusalMessage(verb == "read"
+                ? FormattableString.Invariant($"PowerSharp cannot read the format {format}: PowerPoint 95 files are out of scope")
+                : FormattableString.Invariant($"PowerSharp cannot write the format {format}: {item.Name} is out of scope"));
+        }
+
+        return FormattableString.Invariant($"PowerSharp cannot {verb} the format {format}: no {role} is registered for it.");
     }
 
     private static bool Lists(IReadOnlyList<DocumentFormat> formats, DocumentFormat format)

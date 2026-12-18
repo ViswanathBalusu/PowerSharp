@@ -24,14 +24,14 @@ public sealed partial class RealRegisterTests
     ];
 
     [TestMethod]
-    public void RealRegister_ValidatesAndTheCommittedPageIsUpToDate()
+    public void RealRegister_ValidatesAndTheCommittedPageAndTableAreUpToDate()
     {
         var options = RegisterGenOptions.ForRoot(TestRepository.RealRoot());
 
         GenerationResult result = RegisterGen.Generate(options);
 
         Assert.AreEqual(0, result.Findings.Count, string.Join('\n', result.Findings));
-        Assert.AreEqual(0, RegisterGen.CheckDrift(options, result.Files).Count, "docs/out-of-scope.md is out of date; run 'powersharp-out-of-scope generate'");
+        Assert.AreEqual(0, RegisterGen.CheckDrift(options, result.Files).Count, "the page or the runtime table is out of date; run 'powersharp-out-of-scope generate'");
     }
 
     [TestMethod]

@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.Formats;
+using PowerSharp.OutOfScope;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp;
@@ -563,6 +564,16 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         DocumentFormat format = FormatTable.FromExtension(path);
         if (format == DocumentFormat.Unknown)
         {
+            // FR-CMP-002, FR-CMP-011: a path that asks for an out-of-scope format (the .swf extension) fails with the alternatives of the register.
+            if (operation == "save"
+                && OutOfScopeRegister.TryFind(Path.GetExtension(path).TrimStart('.'), out OutOfScopeItem? refused)
+                && refused.Kind == OutOfScopeKind.Format)
+            {
+                throw new UnsupportedFormatException(
+                    refused.ExceptionCode(FormatErrorCodes.Write),
+                    refused.RefusalMessage(FormattableString.Invariant($"Cannot save '{Path.GetFileName(path)}': {refused.Name} is out of scope ({refused.Reason})")));
+            }
+
             throw new UnsupportedFormatException(
                 operation == "save" ? FormatErrorCodes.Write : FormatErrorCodes.Read,
                 FormattableString.Invariant(

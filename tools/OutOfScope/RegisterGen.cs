@@ -11,7 +11,8 @@ namespace PowerSharp.OutOfScope;
 /// <param name="SchemaPath"><c>schemas/compat/out-of-scope-register.schema.json</c>.</param>
 /// <param name="SpecDirectory">The spec directory <c>docs/spec</c>, used to resolve chapter links.</param>
 /// <param name="PagePath"><c>docs/out-of-scope.md</c>.</param>
-internal sealed record RegisterGenOptions(string Root, string RegisterPath, string SchemaPath, string SpecDirectory, string PagePath)
+/// <param name="TablePath"><c>src/PowerSharp/OutOfScope/OutOfScopeRegister.g.cs</c>, the runtime alternatives table (T37.01.02).</param>
+internal sealed record RegisterGenOptions(string Root, string RegisterPath, string SchemaPath, string SpecDirectory, string PagePath, string TablePath)
 {
     /// <summary>Builds the standard layout under a repository root.</summary>
     /// <param name="root">Repository root.</param>
@@ -24,13 +25,14 @@ internal sealed record RegisterGenOptions(string Root, string RegisterPath, stri
             Path.Combine(full, "docs", "out-of-scope", "register.json"),
             Path.Combine(full, "schemas", "compat", "out-of-scope-register.schema.json"),
             Path.Combine(full, "docs", "spec"),
-            Path.Combine(full, "docs", "out-of-scope.md"));
+            Path.Combine(full, "docs", "out-of-scope.md"),
+            Path.Combine(full, "src", "PowerSharp", "OutOfScope", "OutOfScopeRegister.g.cs"));
     }
 }
 
 /// <summary>
-/// Reads and validates the out-of-scope register and renders <c>docs/out-of-scope.md</c> from it (FR-CMP-001).
-/// The same data feeds the runtime alternatives table of T37.01.02, so the page and the runtime texts cannot disagree.
+/// Reads and validates the out-of-scope register and renders <c>docs/out-of-scope.md</c> and the runtime alternatives table
+/// (<see cref="RegisterCodeGen"/>, T37.01.02) from it (FR-CMP-001), so the page and the runtime texts cannot disagree.
 /// </summary>
 internal static partial class RegisterGen
 {
@@ -61,7 +63,8 @@ internal static partial class RegisterGen
         }
 
         GeneratedFile page = new(Relative(options.Root, options.PagePath), Utf8(RenderPage(register, options)));
-        return new GenerationResult([], register, [page]);
+        GeneratedFile table = new(Relative(options.Root, options.TablePath), Utf8(RegisterCodeGen.Render(register)));
+        return new GenerationResult([], register, [page, table]);
     }
 
     /// <summary>Writes the generated files, creating their directories.</summary>
@@ -322,6 +325,8 @@ internal static partial class RegisterGen
 
             CheckBehaviour(item, findings);
         }
+
+        RegisterCodeGen.CheckSupported(register, findings);
     }
 
     private static void CheckBehaviour(RegisterItem item, List<Finding> findings)

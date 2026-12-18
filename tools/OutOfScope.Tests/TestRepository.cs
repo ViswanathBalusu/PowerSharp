@@ -13,6 +13,7 @@ internal sealed class TestRepository : IDisposable
 {
     public const string RegisterPath = "docs/out-of-scope/register.json";
     public const string PagePath = "docs/out-of-scope.md";
+    public const string TablePath = "src/PowerSharp/OutOfScope/OutOfScopeRegister.g.cs";
 
     private TestRepository(string root)
     {

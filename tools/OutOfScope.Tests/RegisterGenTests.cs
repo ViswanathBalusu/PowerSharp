@@ -14,10 +14,38 @@ public sealed class RegisterGenTests
         CliResult result = repo.Run("generate");
 
         Assert.AreEqual(Cli.Success, result.ExitCode, result.Error);
-        Assert.AreEqual("out-of-scope register written: 3 items; 1 file\n", result.Output);
+        Assert.AreEqual("out-of-scope register written: 3 items; 2 files\n", result.Output);
         byte[] expected = File.ReadAllBytes(TestRepository.FixturePath("Snapshots", "out-of-scope.md"));
         byte[] actual = File.ReadAllBytes(repo.FullPath(TestRepository.PagePath));
         CollectionAssert.AreEqual(expected, actual);
+    }
+
+    [TestMethod]
+    public void Fixture_Generate_WritesTheTableOfTheSnapshot()
+    {
+        using var repo = TestRepository.Create();
+
+        CliResult result = repo.Run("generate");
+
+        Assert.AreEqual(Cli.Success, result.ExitCode, result.Error);
+        byte[] expected = File.ReadAllBytes(TestRepository.FixturePath("Snapshots", "OutOfScopeRegister.g.cs.txt"));
+        byte[] actual = File.ReadAllBytes(repo.FullPath(TestRepository.TablePath));
+        CollectionAssert.AreEqual(expected, actual);
+    }
+
+    [TestMethod]
+    public void Fixture_Table_IsAsciiWithoutByteOrderMarkAndLfOnly()
+    {
+        using var repo = TestRepository.Create();
+        repo.Replace(TestRepository.RegisterPath, "\"text\": \"HTML5 export\"", "\"text\": \"HTML5 \u2013 \u00e9xport \\\"quoted\\\"\"");
+        Assert.AreEqual(Cli.Success, repo.Run("generate").ExitCode);
+
+        byte[] bytes = File.ReadAllBytes(repo.FullPath(TestRepository.TablePath));
+
+        Assert.IsTrue(bytes.All(b => b is >= 0x20 and <= 0x7e or (byte)'\n'), "ASCII only, LF line endings, no byte order mark");
+        Assert.AreEqual((byte)'\n', bytes[^1], "ends with a newline");
+        string text = repo.ReadText(TestRepository.TablePath);
+        StringAssert.Contains(text, "new(\"html5\", \"HTML5 \\u2013 \\u00e9xport \\\"quoted\\\"\", \"30\"),");
     }
 
     [TestMethod]
@@ -46,6 +74,9 @@ public sealed class RegisterGenTests
         CollectionAssert.AreEqual(
             File.ReadAllBytes(first.FullPath(TestRepository.PagePath)),
             File.ReadAllBytes(second.FullPath(TestRepository.PagePath)));
+        CollectionAssert.AreEqual(
+            File.ReadAllBytes(first.FullPath(TestRepository.TablePath)),
+            File.ReadAllBytes(second.FullPath(TestRepository.TablePath)));
     }
 
     [TestMethod]
@@ -57,18 +88,91 @@ public sealed class RegisterGenTests
         CliResult check = repo.Run("check");
 
         Assert.AreEqual(Cli.Success, check.ExitCode, check.Error);
-        Assert.AreEqual("out-of-scope register up to date: 3 items; 1 file\n", check.Output);
+        Assert.AreEqual("out-of-scope register up to date: 3 items; 2 files\n", check.Output);
     }
 
     [TestMethod]
     public void Check_WhenThePageIsMissing_ReportsOs040()
     {
         using var repo = TestRepository.Create();
+        Assert.AreEqual(Cli.Success, repo.Run("generate").ExitCode);
+        File.Delete(repo.FullPath(TestRepository.PagePath));
 
         CliResult check = repo.Run("check");
 
         Assert.AreEqual(Cli.FindingsReported, check.ExitCode);
         Assert.AreEqual("docs/out-of-scope.md: error OS040: the generated file is missing; run 'powersharp-out-of-scope generate'\n1 finding(s).\n", check.Error);
+    }
+
+    [TestMethod]
+    public void Check_BeforeGenerate_ReportsBothFilesMissing()
+    {
+        using var repo = TestRepository.Create();
+
+        CliResult check = repo.Run("check");
+
+        Assert.AreEqual(Cli.FindingsReported, check.ExitCode);
+        Assert.AreEqual(
+            "docs/out-of-scope.md: error OS040: the generated file is missing; run 'powersharp-out-of-scope generate'\n"
+            + "src/PowerSharp/OutOfScope/OutOfScopeRegister.g.cs: error OS040: the generated file is missing; run 'powersharp-out-of-scope generate'\n"
+            + "2 finding(s).\n",
+            check.Error);
+    }
+
+    [TestMethod]
+    public void Check_WhenTheTableIsMissing_ReportsOs040()
+    {
+        using var repo = TestRepository.Create();
+        Assert.AreEqual(Cli.Success, repo.Run("generate").ExitCode);
+        File.Delete(repo.FullPath(TestRepository.TablePath));
+
+        CliResult check = repo.Run("check");
+
+        Assert.AreEqual(Cli.FindingsReported, check.ExitCode);
+        Assert.AreEqual("src/PowerSharp/OutOfScope/OutOfScopeRegister.g.cs: error OS040: the generated file is missing; run 'powersharp-out-of-scope generate'\n1 finding(s).\n", check.Error);
+    }
+
+    [TestMethod]
+    public void Check_WhenTheTableWasEditedByHand_ReportsOs041ForTheTableOnly()
+    {
+        using var repo = TestRepository.Create();
+        Assert.AreEqual(Cli.Success, repo.Run("generate").ExitCode);
+        repo.Replace(TestRepository.TablePath, "\"HTML5 export\"", "\"HTML6 export\"");
+
+        CliResult check = repo.Run("check");
+
+        Assert.AreEqual(Cli.FindingsReported, check.ExitCode);
+        Assert.AreEqual("src/PowerSharp/OutOfScope/OutOfScopeRegister.g.cs: error OS041: the generated file is out of date; run 'powersharp-out-of-scope generate'\n1 finding(s).\n", check.Error);
+    }
+
+    [TestMethod]
+    public void Check_WhenAnAlternativeTextChangedAfterGenerate_ReportsOs041ForThePageAndTheTable()
+    {
+        using var repo = TestRepository.Create();
+        Assert.AreEqual(Cli.Success, repo.Run("generate").ExitCode);
+        repo.Replace(TestRepository.RegisterPath, "\"text\": \"PDF\"", "\"text\": \"PDF/A\"");
+
+        CliResult check = repo.Run("check");
+
+        Assert.AreEqual(Cli.FindingsReported, check.ExitCode);
+        Assert.AreEqual(
+            "docs/out-of-scope.md: error OS041: the generated file is out of date; run 'powersharp-out-of-scope generate'\n"
+            + "src/PowerSharp/OutOfScope/OutOfScopeRegister.g.cs: error OS041: the generated file is out of date; run 'powersharp-out-of-scope generate'\n"
+            + "2 finding(s).\n",
+            check.Error);
+    }
+
+    [TestMethod]
+    public void Check_WhenAFieldOnlyTheTableCarriesChanged_ReportsOs041ForTheTableOnly()
+    {
+        using var repo = TestRepository.Create();
+        Assert.AreEqual(Cli.Success, repo.Run("generate").ExitCode);
+        repo.Replace(TestRepository.RegisterPath, "\"requestKeys\": [\"sample\"]", "\"requestKeys\": [\"sample\", \"sample-2\"]");
+
+        CliResult check = repo.Run("check");
+
+        Assert.AreEqual(Cli.FindingsReported, check.ExitCode);
+        Assert.AreEqual("src/PowerSharp/OutOfScope/OutOfScopeRegister.g.cs: error OS041: the generated file is out of date; run 'powersharp-out-of-scope generate'\n1 finding(s).\n", check.Error);
     }
 
     [TestMethod]
@@ -81,7 +185,11 @@ public sealed class RegisterGenTests
         CliResult check = repo.Run("check");
 
         Assert.AreEqual(Cli.FindingsReported, check.ExitCode);
-        Assert.AreEqual("docs/out-of-scope.md: error OS041: the generated file is out of date; run 'powersharp-out-of-scope generate'\n1 finding(s).\n", check.Error);
+        Assert.AreEqual(
+            "docs/out-of-scope.md: error OS041: the generated file is out of date; run 'powersharp-out-of-scope generate'\n"
+            + "src/PowerSharp/OutOfScope/OutOfScopeRegister.g.cs: error OS041: the generated file is out of date; run 'powersharp-out-of-scope generate'\n"
+            + "2 finding(s).\n",
+            check.Error);
     }
 
     [TestMethod]
@@ -94,7 +202,8 @@ public sealed class RegisterGenTests
         CliResult check = repo.Run("check");
 
         Assert.AreEqual(Cli.FindingsReported, check.ExitCode);
-        StringAssert.Contains(check.Error, "error OS041");
+        StringAssert.Contains(check.Error, "docs/out-of-scope.md: error OS041");
+        Assert.AreEqual(2, check.Error.TrimEnd('\n').Split('\n').Length, "the page only: one finding and the count line");
     }
 
     [TestMethod]
@@ -121,6 +230,7 @@ public sealed class RegisterGenTests
         Assert.AreEqual(Cli.FindingsReported, result.ExitCode);
         StringAssert.Contains(result.Error, "docs/out-of-scope/register.json: error OS003: the register violates its schema: " + expectedMessage);
         Assert.IsFalse(File.Exists(repo.FullPath(TestRepository.PagePath)), "a failing run writes nothing");
+        Assert.IsFalse(File.Exists(repo.FullPath(TestRepository.TablePath)), "a failing run writes no table either");
         Assert.AreEqual(string.Empty, result.Output);
     }
 
@@ -296,6 +406,33 @@ public sealed class RegisterGenTests
         StringAssert.Contains(lines[0], "error OS010");
         StringAssert.Contains(lines[1], "error OS013");
         Assert.AreEqual("2 finding(s).", lines[2]);
+    }
+
+    [TestMethod]
+    public void CheckSupported_ReportsAKindOrExceptionTheTableHasNoMemberFor_Os050()
+    {
+        RegisterItem item = new(
+            "odd", "Odd", "gadget", ["x"], "Because", [], "None", new RegisterBehaviour("Throws `ArgumentException`", "ArgumentException", null), [], []);
+        List<Finding> findings = [];
+
+        RegisterCodeGen.CheckSupported(new Register("n", [item]), findings);
+
+        Assert.AreEqual(2, findings.Count);
+        StringAssert.Contains(findings[0].ToString(), "error OS050: item 'odd': the kind 'gadget' has no member in the runtime table");
+        StringAssert.Contains(findings[1].ToString(), "error OS050: item 'odd': the exception 'ArgumentException' has no member in the runtime table");
+    }
+
+    [TestMethod]
+    [DataRow("plain", "\"plain\"")]
+    [DataRow("say \"hi\"", "\"say \\\"hi\\\"\"")]
+    [DataRow("a\\b", "\"a\\\\b\"")]
+    [DataRow("line\r\nbreak\ttab", "\"line\\r\\nbreak\\ttab\"")]
+    [DataRow("PPT 97\u20132003", "\"PPT 97\\u20132003\"")]
+    [DataRow("\u00e9\ud83d\ude00", "\"\\u00e9\\ud83d\\ude00\"")]
+    [DataRow("", "\"\"")]
+    public void Literal_WritesAsciiCSharpStringLiterals(string input, string expected)
+    {
+        Assert.AreEqual(expected, RegisterCodeGen.Literal(input));
     }
 
     [TestMethod]

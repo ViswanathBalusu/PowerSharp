@@ -44,7 +44,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 #### T37.01.02 — Runtime alternatives table
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T37.01.01
 - Spec: FR-CMP-001, FR-CMP-011

@@ -107,4 +107,19 @@ public sealed class CliTests
         Assert.IsTrue(File.Exists(target));
         Assert.IsFalse(File.Exists(repo.FullPath(TestRepository.PagePath)));
     }
+
+    [TestMethod]
+    public void TableOption_WritesToTheGivenFile()
+    {
+        using var repo = TestRepository.Create();
+        string target = Path.Combine(repo.Root, "elsewhere", "table.g.cs");
+
+        CliResult generate = repo.Run("generate", "--table", target);
+        CliResult check = repo.Run("check", "--table", target);
+
+        Assert.AreEqual(Cli.Success, generate.ExitCode, generate.Error);
+        Assert.AreEqual(Cli.Success, check.ExitCode, check.Error);
+        Assert.IsTrue(File.Exists(target));
+        Assert.IsFalse(File.Exists(repo.FullPath(TestRepository.TablePath)));
+    }
 }

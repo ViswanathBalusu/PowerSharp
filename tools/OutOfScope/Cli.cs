@@ -15,11 +15,11 @@ internal static class Cli
     public const int UsageError = 2;
 
     private const string Usage = """
-        powersharp-out-of-scope: generates the out-of-scope register page (spec 37, S37.01).
+        powersharp-out-of-scope: generates the out-of-scope register page and the runtime alternatives table (spec 37, S37.01).
 
         Usage:
-          powersharp-out-of-scope generate [options]   validate the register and write docs/out-of-scope.md
-          powersharp-out-of-scope check [options]      validate and generate in memory; fail on findings or when the page on disk differs
+          powersharp-out-of-scope generate [options]   validate the register and write docs/out-of-scope.md and the runtime table
+          powersharp-out-of-scope check [options]      validate and generate in memory; fail on findings or when the page or the table on disk differs
           powersharp-out-of-scope help
 
         Options (defaults are relative to the repository root):
@@ -28,6 +28,7 @@ internal static class Cli
           --schema <file>    register schema (schemas/compat/out-of-scope-register.schema.json)
           --spec <dir>       spec chapters, used to link alternatives (docs/spec)
           --page <file>      generated page (docs/out-of-scope.md)
+          --table <file>     generated runtime table (src/PowerSharp/OutOfScope/OutOfScopeRegister.g.cs)
 
         Exit codes: 0 success, 1 findings (generate then writes nothing), 2 usage error.
         """;
@@ -80,7 +81,7 @@ internal static class Cli
         }
 
         string verb = command == "check" ? "up to date" : "written";
-        output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"out-of-scope register {verb}: {result.Register!.Items.Count} items; {result.Files.Count} file"));
+        output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"out-of-scope register {verb}: {result.Register!.Items.Count} items; {result.Files.Count} files"));
         return Success;
     }
 
@@ -101,7 +102,7 @@ internal static class Cli
         for (int i = 1; i < args.Length; i++)
         {
             string name = args[i];
-            if (name is not ("--root" or "--register" or "--schema" or "--spec" or "--page"))
+            if (name is not ("--root" or "--register" or "--schema" or "--spec" or "--page" or "--table"))
             {
                 options = null!;
                 problem = FormattableString.Invariant($"unknown option '{name}'");
@@ -133,6 +134,7 @@ internal static class Cli
             SchemaPath = values.GetValueOrDefault("--schema", defaults.SchemaPath),
             SpecDirectory = values.GetValueOrDefault("--spec", defaults.SpecDirectory),
             PagePath = values.GetValueOrDefault("--page", defaults.PagePath),
+            TablePath = values.GetValueOrDefault("--table", defaults.TablePath),
         };
         problem = string.Empty;
         return true;
