@@ -1161,11 +1161,11 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.18.02 — Nightly fuzz job and corpus minimization
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T21.18.01
 - Spec: TR-PPTX-012
-- Files: .github/workflows/nightly.yml, fuzz/PptxReader/seeds/
+- Files: .github/workflows/nightly.yml, fuzz/seeds/pptx-reader/
 - Done when: The nightly job runs time-boxed fuzzing with crash, hang and limit-breach detection and minimizes new findings.
 - Tests: The nightly job report.
 
@@ -1175,7 +1175,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 - Estimate: S
 - Depends on: T21.18.02
 - Spec: TR-PPTX-012
-- Files: tests/PowerSharp.Tests/Fuzz/PptxFuzzReplayTests.cs, fuzz/PptxReader/regressions/
+- Files: tests/PowerSharp.Tests/Fuzz/PptxFuzzReplayTests.cs, fuzz/regressions/pptx-reader/
 - Done when: Every minimized finding is replayed in CI and must load or fail with a documented exception.
 - Tests: The replay test.
 
