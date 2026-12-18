@@ -74,7 +74,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.01.05 — Core properties part
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: XS
 - Depends on: T28.01.03
 - Spec: FR-XPS-017, SR-XPS-003
