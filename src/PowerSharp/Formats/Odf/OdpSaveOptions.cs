@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Formats.Conversion;
 using PowerSharp.Primitives;
 
 namespace PowerSharp.Formats.Odf;
@@ -52,8 +53,7 @@ public enum TableStyleOutput
 /// </para>
 /// <para>
 /// <see cref="Flat"/> and <see cref="Template"/> are mutually exclusive: a flat document is a <c>.fodp</c> file and a template is a package
-/// with the template media type. The members <c>LossPolicy</c> and <c>ReportCollector</c> of spec 23 section 3.3 join this record when the
-/// conversion report types of chapter 22 exist (T22.22.01).
+/// with the template media type. <see cref="LossPolicy"/> and <see cref="ReportCollector"/> are shared with the PPT writer (spec 22 section 3.3).
 /// </para>
 /// </remarks>
 public sealed record OdpSaveOptions : OptionsBase
@@ -97,9 +97,21 @@ public sealed record OdpSaveOptions : OptionsBase
     /// <summary>Gets the encryption settings, used when the presentation has a password. The default is <c>new OdfEncryptionOptions()</c>.</summary>
     public OdfEncryptionOptions Encryption { get; init; } = new();
 
+    /// <summary>
+    /// Gets what the save does when ODP cannot hold a value exactly (FR-ODP-400). The default is
+    /// <see cref="ConversionLossPolicy.ApproximateAndReport"/>.
+    /// </summary>
+    public ConversionLossPolicy LossPolicy { get; init; } = ConversionLossPolicy.ApproximateAndReport;
+
+    /// <summary>
+    /// Gets the collector that receives the <see cref="ConversionReport"/> of the save (IR-ODP-003), or <see langword="null"/> (the default)
+    /// when the caller does not want it. The collector is a reference: copies of the options share it.
+    /// </summary>
+    public ConversionReportCollector? ReportCollector { get; init; }
+
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
-    /// <see cref="Version"/>, <see cref="TableStyles"/> or <see cref="Extensions"/> has an undefined value; <see cref="Flat"/> and
+    /// <see cref="Version"/>, <see cref="TableStyles"/>, <see cref="LossPolicy"/> or <see cref="Extensions"/> has an undefined value; <see cref="Flat"/> and
     /// <see cref="Template"/> are both set; <see cref="Encryption"/> is <see langword="null"/> or invalid (its
     /// <see cref="ArgumentException.ParamName"/> is <c>Encryption</c>); or <see cref="OdfEncryptionOptions.Cipher"/> is
     /// <see cref="OdfCipher.Aes256Gcm"/> while <see cref="Version"/> is not <see cref="OdfVersion.Odf14"/>.
@@ -119,6 +131,11 @@ public sealed record OdpSaveOptions : OptionsBase
         if (!Enum.IsDefined(TableStyles))
         {
             ThrowInvalid(nameof(TableStyles), FormattableString.Invariant($"The table style output must be TemplateAndDirect or DirectOnly, but is {(int)TableStyles}."));
+        }
+
+        if (!Enum.IsDefined(LossPolicy))
+        {
+            ThrowInvalid(nameof(LossPolicy), FormattableString.Invariant($"The loss policy must be ApproximateAndReport, DropAndReport or Fail, but is {(int)LossPolicy}."));
         }
 
         if (Flat && Template)

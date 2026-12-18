@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Formats;
+using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Odf;
 using PowerSharp.Testing;
 
@@ -68,6 +69,8 @@ public sealed class OdpOptionsTests
         Assert.IsTrue(options.WriteSvgRasterFallback);
         Assert.IsFalse(options.EmbedFonts);
         Assert.IsNotNull(options.Encryption);
+        Assert.AreEqual(ConversionLossPolicy.ApproximateAndReport, options.LossPolicy);
+        Assert.IsNull(options.ReportCollector);
         options.Validate();
     }
 
@@ -149,6 +152,7 @@ public sealed class OdpOptionsTests
             (new OdpSaveOptions { Version = (OdfVersion)3 }, "Version"),
             (new OdpSaveOptions { Extensions = (OdfExtensions)4 }, "Extensions"),
             (new OdpSaveOptions { TableStyles = (TableStyleOutput)2 }, "TableStyles"),
+            (new OdpSaveOptions { LossPolicy = (ConversionLossPolicy)3 }, "LossPolicy"),
             (new OdpSaveOptions { Encryption = null! }, "Encryption"),
             (new OdpSaveOptions { Encryption = new OdfEncryptionOptions { Pbkdf2Iterations = 5 } }, "Encryption"),
         ];
@@ -158,6 +162,29 @@ public sealed class OdpOptionsTests
             ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(options.Validate);
             Assert.AreEqual(property, exception.ParamName);
         }
+    }
+
+    [TestMethod]
+    public void SaveOptionsAcceptEveryLossPolicy()
+    {
+        foreach (ConversionLossPolicy policy in new[] { ConversionLossPolicy.ApproximateAndReport, ConversionLossPolicy.DropAndReport, ConversionLossPolicy.Fail })
+        {
+            new OdpSaveOptions { LossPolicy = policy }.Validate();
+        }
+    }
+
+    [TestMethod]
+    public void CopiesOfSaveOptionsShareTheReportCollector()
+    {
+        var collector = new ConversionReportCollector();
+        var original = new OdpSaveOptions { ReportCollector = collector };
+
+        OdpSaveOptions copy = original with { LossPolicy = ConversionLossPolicy.Fail };
+
+        Assert.AreSame(collector, copy.ReportCollector);
+        Assert.AreEqual(ConversionLossPolicy.ApproximateAndReport, original.LossPolicy);
+        Assert.AreEqual(ConversionLossPolicy.Fail, copy.LossPolicy);
+        copy.Validate();
     }
 
     [TestMethod]

@@ -6201,3 +6201,7 @@ override PowerSharp.Formats.Conversion.ConversionLoss.ToString() -> string!
 static PowerSharp.Formats.Conversion.ConversionLoss.operator !=(PowerSharp.Formats.Conversion.ConversionLoss? left, PowerSharp.Formats.Conversion.ConversionLoss? right) -> bool
 static PowerSharp.Formats.Conversion.ConversionLoss.operator ==(PowerSharp.Formats.Conversion.ConversionLoss? left, PowerSharp.Formats.Conversion.ConversionLoss? right) -> bool
 static PowerSharp.Formats.Conversion.ConversionReport.FromJson(string! json) -> PowerSharp.Formats.Conversion.ConversionReport!
+PowerSharp.Formats.Odf.OdpSaveOptions.LossPolicy.get -> PowerSharp.Formats.Conversion.ConversionLossPolicy
+PowerSharp.Formats.Odf.OdpSaveOptions.LossPolicy.init -> void
+PowerSharp.Formats.Odf.OdpSaveOptions.ReportCollector.get -> PowerSharp.Formats.Conversion.ConversionReportCollector?
+PowerSharp.Formats.Odf.OdpSaveOptions.ReportCollector.init -> void
