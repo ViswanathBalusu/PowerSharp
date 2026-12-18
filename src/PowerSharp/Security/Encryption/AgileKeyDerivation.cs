@@ -264,11 +264,12 @@ internal static class AgileKeyDerivation
     /// <param name="descriptor">PS3207 or PS3208.</param>
     /// <param name="message">The message: fixed words and numbers, no value of the document.</param>
     /// <param name="structural">Whether the stream is damaged rather than unsupported.</param>
+    /// <param name="partName">The stream the rejection is about, <c>EncryptionInfo</c> unless it is <c>EncryptedPackage</c>.</param>
     /// <exception cref="CorruptDocumentException"><paramref name="structural"/> is <see langword="true"/>.</exception>
     /// <exception cref="UnsupportedFormatException"><paramref name="structural"/> is <see langword="false"/>.</exception>
-    internal static PowerSharpException Fail(OperationScope scope, DiagnosticDescriptor descriptor, string message, bool structural)
+    internal static PowerSharpException Fail(OperationScope scope, DiagnosticDescriptor descriptor, string message, bool structural, string partName = EncryptionInfoPartName)
     {
-        var location = new DiagnosticLocation(PartName: EncryptionInfoPartName);
+        var location = new DiagnosticLocation(PartName: partName);
         PowerSharpException exception = structural
             ? new CorruptDocumentException(descriptor.Code, message, location, null)
             : new UnsupportedFormatException(descriptor.Code, message, location);
@@ -298,7 +299,7 @@ internal static class AgileKeyDerivation
         }
     }
 
-    private static void RequireSupportedCipher(AgileCipherParameters parameters, OperationScope scope)
+    internal static void RequireSupportedCipher(AgileCipherParameters parameters, OperationScope scope)
     {
         if (parameters.Cipher != EncryptionCipherAlgorithm.Aes)
         {
@@ -335,7 +336,7 @@ internal static class AgileKeyDerivation
 
     // The hash of the data in the destination, which is at least as long as the hash; returns the hash size.
 #pragma warning disable CA5350 // [MS-OFFCRYPTO] agile encryption allows SHA-1; it is read-only support for files that Office wrote.
-    private static int HashData(EncryptionHashAlgorithm hash, ReadOnlySpan<byte> data, Span<byte> destination)
+    internal static int HashData(EncryptionHashAlgorithm hash, ReadOnlySpan<byte> data, Span<byte> destination)
     {
         return hash switch
         {

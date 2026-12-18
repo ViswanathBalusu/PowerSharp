@@ -65,7 +65,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.01.04 — Streaming package decryption
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T32.01.02, T32.01.03
 - Spec: FR-SEC-026, FR-SEC-029, FR-SEC-043, FR-SEC-010, NFR-SEC-003
