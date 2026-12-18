@@ -82,6 +82,66 @@ public sealed record Blip
     /// <summary>Gets the <c>a14:useLocalDpi</c> flag; <see langword="null"/> when not declared.</summary>
     public bool? UseLocalDpi { get; init; }
 
+    /// <summary>Creates a blip with another image-effect chain; every other member is kept (FR-FMT-052).</summary>
+    /// <param name="effects">The new ordered chain, or <see langword="null"/> for none. The list is copied.</param>
+    /// <returns>A blip whose <see cref="Effects"/> are <paramref name="effects"/>.</returns>
+    /// <exception cref="ArgumentException"><paramref name="effects"/> has a <see langword="null"/> element.</exception>
+    public Blip WithEffects(IReadOnlyList<ImageEffect>? effects)
+    {
+        return this with { Effects = ValueLists.Copy(effects, nameof(effects)) };
+    }
+
+    /// <summary>Creates a blip with one more image effect at the end of the chain, so that it applies last (FR-FMT-168).</summary>
+    /// <param name="effect">The effect to append.</param>
+    /// <returns>A blip whose chain is the current chain followed by <paramref name="effect"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="effect"/> is <see langword="null"/>.</exception>
+    public Blip WithEffect(ImageEffect effect)
+    {
+        ArgumentNullException.ThrowIfNull(effect);
+        var chain = new ImageEffect[_effects.Count + 1];
+        for (int i = 0; i < _effects.Count; i++)
+        {
+            chain[i] = _effects[i];
+        }
+
+        chain[^1] = effect;
+        return this with { Effects = chain };
+    }
+
+    /// <summary>Creates a blip without the first image effect that equals <paramref name="effect"/>; the chain order of the others is kept.</summary>
+    /// <param name="effect">The effect to remove, compared by value.</param>
+    /// <returns>A blip without the first equal effect, or this blip when the chain has none.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="effect"/> is <see langword="null"/>.</exception>
+    public Blip WithoutEffect(ImageEffect effect)
+    {
+        ArgumentNullException.ThrowIfNull(effect);
+        int found = -1;
+        for (int i = 0; i < _effects.Count; i++)
+        {
+            if (effect.Equals(_effects[i]))
+            {
+                found = i;
+                break;
+            }
+        }
+
+        if (found < 0)
+        {
+            return this;
+        }
+
+        var chain = new ImageEffect[_effects.Count - 1];
+        for (int i = 0, j = 0; i < _effects.Count; i++)
+        {
+            if (i != found)
+            {
+                chain[j++] = _effects[i];
+            }
+        }
+
+        return this with { Effects = chain };
+    }
+
     /// <summary>Deconstructs the blip into its seven members.</summary>
     /// <param name="image">The embedded raster image.</param>
     /// <param name="link">The external link.</param>

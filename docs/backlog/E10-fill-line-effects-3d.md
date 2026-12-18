@@ -242,7 +242,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.03.04 — Image effect records
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T10.01.04
 - Spec: FR-FMT-150

@@ -8687,3 +8687,267 @@ static PowerSharp.Formatting.SoftEdge.operator ==(PowerSharp.Formatting.SoftEdge
 virtual PowerSharp.Formatting.EffectProperties.EqualityContract.get -> System.Type!
 virtual PowerSharp.Formatting.EffectProperties.Equals(PowerSharp.Formatting.EffectProperties? other) -> bool
 virtual PowerSharp.Formatting.EffectProperties.PrintMembers(System.Text.StringBuilder! builder) -> bool
+PowerSharp.Formatting.AlphaBiLevelEffect
+PowerSharp.Formatting.AlphaBiLevelEffect.AlphaBiLevelEffect(PowerSharp.Primitives.Ratio Threshold) -> void
+PowerSharp.Formatting.AlphaBiLevelEffect.Deconstruct(out PowerSharp.Primitives.Ratio Threshold) -> void
+PowerSharp.Formatting.AlphaBiLevelEffect.Equals(PowerSharp.Formatting.AlphaBiLevelEffect? other) -> bool
+PowerSharp.Formatting.AlphaBiLevelEffect.Threshold.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.AlphaBiLevelEffect.Threshold.init -> void
+PowerSharp.Formatting.AlphaCeilingEffect
+PowerSharp.Formatting.AlphaCeilingEffect.AlphaCeilingEffect() -> void
+PowerSharp.Formatting.AlphaCeilingEffect.Equals(PowerSharp.Formatting.AlphaCeilingEffect? other) -> bool
+PowerSharp.Formatting.AlphaFloorEffect
+PowerSharp.Formatting.AlphaFloorEffect.AlphaFloorEffect() -> void
+PowerSharp.Formatting.AlphaFloorEffect.Equals(PowerSharp.Formatting.AlphaFloorEffect? other) -> bool
+PowerSharp.Formatting.AlphaInverseEffect
+PowerSharp.Formatting.AlphaInverseEffect.AlphaInverseEffect(PowerSharp.Primitives.Colors.ColorSpec? Color = null) -> void
+PowerSharp.Formatting.AlphaInverseEffect.Color.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Formatting.AlphaInverseEffect.Color.init -> void
+PowerSharp.Formatting.AlphaInverseEffect.Deconstruct(out PowerSharp.Primitives.Colors.ColorSpec? Color) -> void
+PowerSharp.Formatting.AlphaInverseEffect.Equals(PowerSharp.Formatting.AlphaInverseEffect? other) -> bool
+PowerSharp.Formatting.AlphaModulateEffect
+PowerSharp.Formatting.AlphaModulateEffect.AlphaModulateEffect(PowerSharp.Formatting.EffectContainer! container) -> void
+PowerSharp.Formatting.AlphaModulateEffect.Container.get -> PowerSharp.Formatting.EffectContainer!
+PowerSharp.Formatting.AlphaModulateEffect.Container.init -> void
+PowerSharp.Formatting.AlphaModulateEffect.Deconstruct(out PowerSharp.Formatting.EffectContainer! container) -> void
+PowerSharp.Formatting.AlphaModulateEffect.Equals(PowerSharp.Formatting.AlphaModulateEffect? other) -> bool
+PowerSharp.Formatting.AlphaModulateFixedEffect
+PowerSharp.Formatting.AlphaModulateFixedEffect.AlphaModulateFixedEffect() -> void
+PowerSharp.Formatting.AlphaModulateFixedEffect.AlphaModulateFixedEffect(PowerSharp.Primitives.Ratio amount) -> void
+PowerSharp.Formatting.AlphaModulateFixedEffect.Amount.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.AlphaModulateFixedEffect.Amount.init -> void
+PowerSharp.Formatting.AlphaModulateFixedEffect.Deconstruct(out PowerSharp.Primitives.Ratio amount) -> void
+PowerSharp.Formatting.AlphaModulateFixedEffect.Equals(PowerSharp.Formatting.AlphaModulateFixedEffect? other) -> bool
+PowerSharp.Formatting.AlphaReplaceEffect
+PowerSharp.Formatting.AlphaReplaceEffect.Alpha.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.AlphaReplaceEffect.Alpha.init -> void
+PowerSharp.Formatting.AlphaReplaceEffect.AlphaReplaceEffect(PowerSharp.Primitives.Ratio Alpha) -> void
+PowerSharp.Formatting.AlphaReplaceEffect.Deconstruct(out PowerSharp.Primitives.Ratio Alpha) -> void
+PowerSharp.Formatting.AlphaReplaceEffect.Equals(PowerSharp.Formatting.AlphaReplaceEffect? other) -> bool
+PowerSharp.Formatting.BiLevelEffect
+PowerSharp.Formatting.BiLevelEffect.BiLevelEffect(PowerSharp.Primitives.Ratio Threshold) -> void
+PowerSharp.Formatting.BiLevelEffect.Deconstruct(out PowerSharp.Primitives.Ratio Threshold) -> void
+PowerSharp.Formatting.BiLevelEffect.Equals(PowerSharp.Formatting.BiLevelEffect? other) -> bool
+PowerSharp.Formatting.BiLevelEffect.Threshold.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.BiLevelEffect.Threshold.init -> void
+PowerSharp.Formatting.Blip.WithEffect(PowerSharp.Formatting.ImageEffect! effect) -> PowerSharp.Formatting.Blip!
+PowerSharp.Formatting.Blip.WithEffects(System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.ImageEffect!>? effects) -> PowerSharp.Formatting.Blip!
+PowerSharp.Formatting.Blip.WithoutEffect(PowerSharp.Formatting.ImageEffect! effect) -> PowerSharp.Formatting.Blip!
+PowerSharp.Formatting.BlurImageEffect
+PowerSharp.Formatting.BlurImageEffect.BlurImageEffect(PowerSharp.Primitives.Length Radius = default(PowerSharp.Primitives.Length), bool Grow = true) -> void
+PowerSharp.Formatting.BlurImageEffect.Deconstruct(out PowerSharp.Primitives.Length Radius, out bool Grow) -> void
+PowerSharp.Formatting.BlurImageEffect.Equals(PowerSharp.Formatting.BlurImageEffect? other) -> bool
+PowerSharp.Formatting.BlurImageEffect.Grow.get -> bool
+PowerSharp.Formatting.BlurImageEffect.Grow.init -> void
+PowerSharp.Formatting.BlurImageEffect.Radius.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.BlurImageEffect.Radius.init -> void
+PowerSharp.Formatting.ColorChangeEffect
+PowerSharp.Formatting.ColorChangeEffect.ColorChangeEffect(PowerSharp.Primitives.Colors.ColorSpec! from, PowerSharp.Primitives.Colors.ColorSpec! to, bool useAlpha = true) -> void
+PowerSharp.Formatting.ColorChangeEffect.Deconstruct(out PowerSharp.Primitives.Colors.ColorSpec! from, out PowerSharp.Primitives.Colors.ColorSpec! to, out bool useAlpha) -> void
+PowerSharp.Formatting.ColorChangeEffect.Equals(PowerSharp.Formatting.ColorChangeEffect? other) -> bool
+PowerSharp.Formatting.ColorChangeEffect.From.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Formatting.ColorChangeEffect.From.init -> void
+PowerSharp.Formatting.ColorChangeEffect.To.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Formatting.ColorChangeEffect.To.init -> void
+PowerSharp.Formatting.ColorChangeEffect.UseAlpha.get -> bool
+PowerSharp.Formatting.ColorChangeEffect.UseAlpha.init -> void
+PowerSharp.Formatting.ColorReplaceEffect
+PowerSharp.Formatting.ColorReplaceEffect.Color.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Formatting.ColorReplaceEffect.Color.init -> void
+PowerSharp.Formatting.ColorReplaceEffect.ColorReplaceEffect(PowerSharp.Primitives.Colors.ColorSpec! color) -> void
+PowerSharp.Formatting.ColorReplaceEffect.Deconstruct(out PowerSharp.Primitives.Colors.ColorSpec! color) -> void
+PowerSharp.Formatting.ColorReplaceEffect.Equals(PowerSharp.Formatting.ColorReplaceEffect? other) -> bool
+PowerSharp.Formatting.DagEffect
+PowerSharp.Formatting.DagEffect.DagEffect(PowerSharp.Formatting.DagEffect! original) -> void
+PowerSharp.Formatting.DuotoneEffect
+PowerSharp.Formatting.DuotoneEffect.Color1.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Formatting.DuotoneEffect.Color1.init -> void
+PowerSharp.Formatting.DuotoneEffect.Color2.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Formatting.DuotoneEffect.Color2.init -> void
+PowerSharp.Formatting.DuotoneEffect.Deconstruct(out PowerSharp.Primitives.Colors.ColorSpec! color1, out PowerSharp.Primitives.Colors.ColorSpec! color2) -> void
+PowerSharp.Formatting.DuotoneEffect.DuotoneEffect(PowerSharp.Primitives.Colors.ColorSpec! color1, PowerSharp.Primitives.Colors.ColorSpec! color2) -> void
+PowerSharp.Formatting.DuotoneEffect.Equals(PowerSharp.Formatting.DuotoneEffect? other) -> bool
+PowerSharp.Formatting.EffectContainer
+PowerSharp.Formatting.EffectContainer.<Clone>$() -> PowerSharp.Formatting.EffectContainer!
+PowerSharp.Formatting.EffectContainer.Children.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.DagEffect!>!
+PowerSharp.Formatting.EffectContainer.Children.init -> void
+PowerSharp.Formatting.EffectContainer.Deconstruct(out PowerSharp.Formatting.EffectContainerType type, out string? name, out System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.DagEffect!>! children) -> void
+PowerSharp.Formatting.EffectContainer.EffectContainer(PowerSharp.Formatting.EffectContainerType type = PowerSharp.Formatting.EffectContainerType.Sibling, string? name = null, System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.DagEffect!>? children = null) -> void
+PowerSharp.Formatting.EffectContainer.Equals(PowerSharp.Formatting.EffectContainer? other) -> bool
+PowerSharp.Formatting.EffectContainer.Name.get -> string?
+PowerSharp.Formatting.EffectContainer.Name.init -> void
+PowerSharp.Formatting.EffectContainer.Type.get -> PowerSharp.Formatting.EffectContainerType
+PowerSharp.Formatting.EffectContainer.Type.init -> void
+PowerSharp.Formatting.EffectContainerType
+PowerSharp.Formatting.EffectContainerType.Sibling = 0 -> PowerSharp.Formatting.EffectContainerType
+PowerSharp.Formatting.EffectContainerType.Tree = 1 -> PowerSharp.Formatting.EffectContainerType
+PowerSharp.Formatting.FillOverlayImageEffect
+PowerSharp.Formatting.FillOverlayImageEffect.Blend.get -> PowerSharp.Formatting.BlendMode
+PowerSharp.Formatting.FillOverlayImageEffect.Blend.init -> void
+PowerSharp.Formatting.FillOverlayImageEffect.Deconstruct(out PowerSharp.Formatting.Fill! fill, out PowerSharp.Formatting.BlendMode blend) -> void
+PowerSharp.Formatting.FillOverlayImageEffect.Equals(PowerSharp.Formatting.FillOverlayImageEffect? other) -> bool
+PowerSharp.Formatting.FillOverlayImageEffect.Fill.get -> PowerSharp.Formatting.Fill!
+PowerSharp.Formatting.FillOverlayImageEffect.Fill.init -> void
+PowerSharp.Formatting.FillOverlayImageEffect.FillOverlayImageEffect(PowerSharp.Formatting.Fill! fill, PowerSharp.Formatting.BlendMode blend) -> void
+PowerSharp.Formatting.GrayscaleEffect
+PowerSharp.Formatting.GrayscaleEffect.Equals(PowerSharp.Formatting.GrayscaleEffect? other) -> bool
+PowerSharp.Formatting.GrayscaleEffect.GrayscaleEffect() -> void
+PowerSharp.Formatting.HslEffect
+PowerSharp.Formatting.HslEffect.Deconstruct(out PowerSharp.Primitives.Angle Hue, out PowerSharp.Primitives.Ratio Saturation, out PowerSharp.Primitives.Ratio Luminance) -> void
+PowerSharp.Formatting.HslEffect.Equals(PowerSharp.Formatting.HslEffect? other) -> bool
+PowerSharp.Formatting.HslEffect.HslEffect(PowerSharp.Primitives.Angle Hue = default(PowerSharp.Primitives.Angle), PowerSharp.Primitives.Ratio Saturation = default(PowerSharp.Primitives.Ratio), PowerSharp.Primitives.Ratio Luminance = default(PowerSharp.Primitives.Ratio)) -> void
+PowerSharp.Formatting.HslEffect.Hue.get -> PowerSharp.Primitives.Angle
+PowerSharp.Formatting.HslEffect.Hue.init -> void
+PowerSharp.Formatting.HslEffect.Luminance.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.HslEffect.Luminance.init -> void
+PowerSharp.Formatting.HslEffect.Saturation.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.HslEffect.Saturation.init -> void
+PowerSharp.Formatting.LuminanceEffect
+PowerSharp.Formatting.LuminanceEffect.Brightness.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.LuminanceEffect.Brightness.init -> void
+PowerSharp.Formatting.LuminanceEffect.Contrast.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.LuminanceEffect.Contrast.init -> void
+PowerSharp.Formatting.LuminanceEffect.Deconstruct(out PowerSharp.Primitives.Ratio Brightness, out PowerSharp.Primitives.Ratio Contrast) -> void
+PowerSharp.Formatting.LuminanceEffect.Equals(PowerSharp.Formatting.LuminanceEffect? other) -> bool
+PowerSharp.Formatting.LuminanceEffect.LuminanceEffect(PowerSharp.Primitives.Ratio Brightness = default(PowerSharp.Primitives.Ratio), PowerSharp.Primitives.Ratio Contrast = default(PowerSharp.Primitives.Ratio)) -> void
+PowerSharp.Formatting.TintEffect
+PowerSharp.Formatting.TintEffect.Amount.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.TintEffect.Amount.init -> void
+PowerSharp.Formatting.TintEffect.Deconstruct(out PowerSharp.Primitives.Angle Hue, out PowerSharp.Primitives.Ratio Amount) -> void
+PowerSharp.Formatting.TintEffect.Equals(PowerSharp.Formatting.TintEffect? other) -> bool
+PowerSharp.Formatting.TintEffect.Hue.get -> PowerSharp.Primitives.Angle
+PowerSharp.Formatting.TintEffect.Hue.init -> void
+PowerSharp.Formatting.TintEffect.TintEffect(PowerSharp.Primitives.Angle Hue = default(PowerSharp.Primitives.Angle), PowerSharp.Primitives.Ratio Amount = default(PowerSharp.Primitives.Ratio)) -> void
+abstract PowerSharp.Formatting.DagEffect.<Clone>$() -> PowerSharp.Formatting.DagEffect!
+override PowerSharp.Formatting.AlphaBiLevelEffect.<Clone>$() -> PowerSharp.Formatting.AlphaBiLevelEffect!
+override PowerSharp.Formatting.AlphaBiLevelEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.AlphaBiLevelEffect.GetHashCode() -> int
+override PowerSharp.Formatting.AlphaBiLevelEffect.ToString() -> string!
+override PowerSharp.Formatting.AlphaCeilingEffect.<Clone>$() -> PowerSharp.Formatting.AlphaCeilingEffect!
+override PowerSharp.Formatting.AlphaCeilingEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.AlphaCeilingEffect.GetHashCode() -> int
+override PowerSharp.Formatting.AlphaCeilingEffect.ToString() -> string!
+override PowerSharp.Formatting.AlphaFloorEffect.<Clone>$() -> PowerSharp.Formatting.AlphaFloorEffect!
+override PowerSharp.Formatting.AlphaFloorEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.AlphaFloorEffect.GetHashCode() -> int
+override PowerSharp.Formatting.AlphaFloorEffect.ToString() -> string!
+override PowerSharp.Formatting.AlphaInverseEffect.<Clone>$() -> PowerSharp.Formatting.AlphaInverseEffect!
+override PowerSharp.Formatting.AlphaInverseEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.AlphaInverseEffect.GetHashCode() -> int
+override PowerSharp.Formatting.AlphaInverseEffect.ToString() -> string!
+override PowerSharp.Formatting.AlphaModulateEffect.<Clone>$() -> PowerSharp.Formatting.AlphaModulateEffect!
+override PowerSharp.Formatting.AlphaModulateEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.AlphaModulateEffect.GetHashCode() -> int
+override PowerSharp.Formatting.AlphaModulateEffect.ToString() -> string!
+override PowerSharp.Formatting.AlphaModulateFixedEffect.<Clone>$() -> PowerSharp.Formatting.AlphaModulateFixedEffect!
+override PowerSharp.Formatting.AlphaModulateFixedEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.AlphaModulateFixedEffect.GetHashCode() -> int
+override PowerSharp.Formatting.AlphaModulateFixedEffect.ToString() -> string!
+override PowerSharp.Formatting.AlphaReplaceEffect.<Clone>$() -> PowerSharp.Formatting.AlphaReplaceEffect!
+override PowerSharp.Formatting.AlphaReplaceEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.AlphaReplaceEffect.GetHashCode() -> int
+override PowerSharp.Formatting.AlphaReplaceEffect.ToString() -> string!
+override PowerSharp.Formatting.BiLevelEffect.<Clone>$() -> PowerSharp.Formatting.BiLevelEffect!
+override PowerSharp.Formatting.BiLevelEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.BiLevelEffect.GetHashCode() -> int
+override PowerSharp.Formatting.BiLevelEffect.ToString() -> string!
+override PowerSharp.Formatting.BlurImageEffect.<Clone>$() -> PowerSharp.Formatting.BlurImageEffect!
+override PowerSharp.Formatting.BlurImageEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.BlurImageEffect.GetHashCode() -> int
+override PowerSharp.Formatting.BlurImageEffect.ToString() -> string!
+override PowerSharp.Formatting.ColorChangeEffect.<Clone>$() -> PowerSharp.Formatting.ColorChangeEffect!
+override PowerSharp.Formatting.ColorChangeEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.ColorChangeEffect.GetHashCode() -> int
+override PowerSharp.Formatting.ColorChangeEffect.ToString() -> string!
+override PowerSharp.Formatting.ColorReplaceEffect.<Clone>$() -> PowerSharp.Formatting.ColorReplaceEffect!
+override PowerSharp.Formatting.ColorReplaceEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.ColorReplaceEffect.GetHashCode() -> int
+override PowerSharp.Formatting.ColorReplaceEffect.ToString() -> string!
+override PowerSharp.Formatting.DagEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.DagEffect.GetHashCode() -> int
+override PowerSharp.Formatting.DagEffect.ToString() -> string!
+override PowerSharp.Formatting.DuotoneEffect.<Clone>$() -> PowerSharp.Formatting.DuotoneEffect!
+override PowerSharp.Formatting.DuotoneEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.DuotoneEffect.GetHashCode() -> int
+override PowerSharp.Formatting.DuotoneEffect.ToString() -> string!
+override PowerSharp.Formatting.EffectContainer.Equals(object? obj) -> bool
+override PowerSharp.Formatting.EffectContainer.GetHashCode() -> int
+override PowerSharp.Formatting.EffectContainer.ToString() -> string!
+override PowerSharp.Formatting.FillOverlayImageEffect.<Clone>$() -> PowerSharp.Formatting.FillOverlayImageEffect!
+override PowerSharp.Formatting.FillOverlayImageEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.FillOverlayImageEffect.GetHashCode() -> int
+override PowerSharp.Formatting.FillOverlayImageEffect.ToString() -> string!
+override PowerSharp.Formatting.GrayscaleEffect.<Clone>$() -> PowerSharp.Formatting.GrayscaleEffect!
+override PowerSharp.Formatting.GrayscaleEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.GrayscaleEffect.GetHashCode() -> int
+override PowerSharp.Formatting.GrayscaleEffect.ToString() -> string!
+override PowerSharp.Formatting.HslEffect.<Clone>$() -> PowerSharp.Formatting.HslEffect!
+override PowerSharp.Formatting.HslEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.HslEffect.GetHashCode() -> int
+override PowerSharp.Formatting.HslEffect.ToString() -> string!
+override PowerSharp.Formatting.LuminanceEffect.<Clone>$() -> PowerSharp.Formatting.LuminanceEffect!
+override PowerSharp.Formatting.LuminanceEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.LuminanceEffect.GetHashCode() -> int
+override PowerSharp.Formatting.LuminanceEffect.ToString() -> string!
+override PowerSharp.Formatting.TintEffect.<Clone>$() -> PowerSharp.Formatting.TintEffect!
+override PowerSharp.Formatting.TintEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.TintEffect.GetHashCode() -> int
+override PowerSharp.Formatting.TintEffect.ToString() -> string!
+override sealed PowerSharp.Formatting.AlphaBiLevelEffect.Equals(PowerSharp.Formatting.ImageEffect? other) -> bool
+override sealed PowerSharp.Formatting.AlphaCeilingEffect.Equals(PowerSharp.Formatting.ImageEffect? other) -> bool
+override sealed PowerSharp.Formatting.AlphaFloorEffect.Equals(PowerSharp.Formatting.ImageEffect? other) -> bool
+override sealed PowerSharp.Formatting.AlphaInverseEffect.Equals(PowerSharp.Formatting.ImageEffect? other) -> bool
+override sealed PowerSharp.Formatting.AlphaModulateEffect.Equals(PowerSharp.Formatting.ImageEffect? other) -> bool
+override sealed PowerSharp.Formatting.AlphaModulateFixedEffect.Equals(PowerSharp.Formatting.ImageEffect? other) -> bool
+override sealed PowerSharp.Formatting.AlphaReplaceEffect.Equals(PowerSharp.Formatting.ImageEffect? other) -> bool
+override sealed PowerSharp.Formatting.BiLevelEffect.Equals(PowerSharp.Formatting.ImageEffect? other) -> bool
+override sealed PowerSharp.Formatting.BlurImageEffect.Equals(PowerSharp.Formatting.ImageEffect? other) -> bool
+override sealed PowerSharp.Formatting.ColorChangeEffect.Equals(PowerSharp.Formatting.ImageEffect? other) -> bool
+override sealed PowerSharp.Formatting.ColorReplaceEffect.Equals(PowerSharp.Formatting.ImageEffect? other) -> bool
+override sealed PowerSharp.Formatting.DuotoneEffect.Equals(PowerSharp.Formatting.ImageEffect? other) -> bool
+override sealed PowerSharp.Formatting.FillOverlayImageEffect.Equals(PowerSharp.Formatting.ImageEffect? other) -> bool
+override sealed PowerSharp.Formatting.GrayscaleEffect.Equals(PowerSharp.Formatting.ImageEffect? other) -> bool
+override sealed PowerSharp.Formatting.HslEffect.Equals(PowerSharp.Formatting.ImageEffect? other) -> bool
+override sealed PowerSharp.Formatting.LuminanceEffect.Equals(PowerSharp.Formatting.ImageEffect? other) -> bool
+override sealed PowerSharp.Formatting.TintEffect.Equals(PowerSharp.Formatting.ImageEffect? other) -> bool
+static PowerSharp.Formatting.AlphaBiLevelEffect.operator !=(PowerSharp.Formatting.AlphaBiLevelEffect? left, PowerSharp.Formatting.AlphaBiLevelEffect? right) -> bool
+static PowerSharp.Formatting.AlphaBiLevelEffect.operator ==(PowerSharp.Formatting.AlphaBiLevelEffect? left, PowerSharp.Formatting.AlphaBiLevelEffect? right) -> bool
+static PowerSharp.Formatting.AlphaCeilingEffect.operator !=(PowerSharp.Formatting.AlphaCeilingEffect? left, PowerSharp.Formatting.AlphaCeilingEffect? right) -> bool
+static PowerSharp.Formatting.AlphaCeilingEffect.operator ==(PowerSharp.Formatting.AlphaCeilingEffect? left, PowerSharp.Formatting.AlphaCeilingEffect? right) -> bool
+static PowerSharp.Formatting.AlphaFloorEffect.operator !=(PowerSharp.Formatting.AlphaFloorEffect? left, PowerSharp.Formatting.AlphaFloorEffect? right) -> bool
+static PowerSharp.Formatting.AlphaFloorEffect.operator ==(PowerSharp.Formatting.AlphaFloorEffect? left, PowerSharp.Formatting.AlphaFloorEffect? right) -> bool
+static PowerSharp.Formatting.AlphaInverseEffect.operator !=(PowerSharp.Formatting.AlphaInverseEffect? left, PowerSharp.Formatting.AlphaInverseEffect? right) -> bool
+static PowerSharp.Formatting.AlphaInverseEffect.operator ==(PowerSharp.Formatting.AlphaInverseEffect? left, PowerSharp.Formatting.AlphaInverseEffect? right) -> bool
+static PowerSharp.Formatting.AlphaModulateEffect.operator !=(PowerSharp.Formatting.AlphaModulateEffect? left, PowerSharp.Formatting.AlphaModulateEffect? right) -> bool
+static PowerSharp.Formatting.AlphaModulateEffect.operator ==(PowerSharp.Formatting.AlphaModulateEffect? left, PowerSharp.Formatting.AlphaModulateEffect? right) -> bool
+static PowerSharp.Formatting.AlphaModulateFixedEffect.operator !=(PowerSharp.Formatting.AlphaModulateFixedEffect? left, PowerSharp.Formatting.AlphaModulateFixedEffect? right) -> bool
+static PowerSharp.Formatting.AlphaModulateFixedEffect.operator ==(PowerSharp.Formatting.AlphaModulateFixedEffect? left, PowerSharp.Formatting.AlphaModulateFixedEffect? right) -> bool
+static PowerSharp.Formatting.AlphaReplaceEffect.operator !=(PowerSharp.Formatting.AlphaReplaceEffect? left, PowerSharp.Formatting.AlphaReplaceEffect? right) -> bool
+static PowerSharp.Formatting.AlphaReplaceEffect.operator ==(PowerSharp.Formatting.AlphaReplaceEffect? left, PowerSharp.Formatting.AlphaReplaceEffect? right) -> bool
+static PowerSharp.Formatting.BiLevelEffect.operator !=(PowerSharp.Formatting.BiLevelEffect? left, PowerSharp.Formatting.BiLevelEffect? right) -> bool
+static PowerSharp.Formatting.BiLevelEffect.operator ==(PowerSharp.Formatting.BiLevelEffect? left, PowerSharp.Formatting.BiLevelEffect? right) -> bool
+static PowerSharp.Formatting.BlurImageEffect.operator !=(PowerSharp.Formatting.BlurImageEffect? left, PowerSharp.Formatting.BlurImageEffect? right) -> bool
+static PowerSharp.Formatting.BlurImageEffect.operator ==(PowerSharp.Formatting.BlurImageEffect? left, PowerSharp.Formatting.BlurImageEffect? right) -> bool
+static PowerSharp.Formatting.ColorChangeEffect.operator !=(PowerSharp.Formatting.ColorChangeEffect? left, PowerSharp.Formatting.ColorChangeEffect? right) -> bool
+static PowerSharp.Formatting.ColorChangeEffect.operator ==(PowerSharp.Formatting.ColorChangeEffect? left, PowerSharp.Formatting.ColorChangeEffect? right) -> bool
+static PowerSharp.Formatting.ColorReplaceEffect.operator !=(PowerSharp.Formatting.ColorReplaceEffect? left, PowerSharp.Formatting.ColorReplaceEffect? right) -> bool
+static PowerSharp.Formatting.ColorReplaceEffect.operator ==(PowerSharp.Formatting.ColorReplaceEffect? left, PowerSharp.Formatting.ColorReplaceEffect? right) -> bool
+static PowerSharp.Formatting.DagEffect.operator !=(PowerSharp.Formatting.DagEffect? left, PowerSharp.Formatting.DagEffect? right) -> bool
+static PowerSharp.Formatting.DagEffect.operator ==(PowerSharp.Formatting.DagEffect? left, PowerSharp.Formatting.DagEffect? right) -> bool
+static PowerSharp.Formatting.DuotoneEffect.operator !=(PowerSharp.Formatting.DuotoneEffect? left, PowerSharp.Formatting.DuotoneEffect? right) -> bool
+static PowerSharp.Formatting.DuotoneEffect.operator ==(PowerSharp.Formatting.DuotoneEffect? left, PowerSharp.Formatting.DuotoneEffect? right) -> bool
+static PowerSharp.Formatting.EffectContainer.operator !=(PowerSharp.Formatting.EffectContainer? left, PowerSharp.Formatting.EffectContainer? right) -> bool
+static PowerSharp.Formatting.EffectContainer.operator ==(PowerSharp.Formatting.EffectContainer? left, PowerSharp.Formatting.EffectContainer? right) -> bool
+static PowerSharp.Formatting.FillOverlayImageEffect.operator !=(PowerSharp.Formatting.FillOverlayImageEffect? left, PowerSharp.Formatting.FillOverlayImageEffect? right) -> bool
+static PowerSharp.Formatting.FillOverlayImageEffect.operator ==(PowerSharp.Formatting.FillOverlayImageEffect? left, PowerSharp.Formatting.FillOverlayImageEffect? right) -> bool
+static PowerSharp.Formatting.GrayscaleEffect.operator !=(PowerSharp.Formatting.GrayscaleEffect? left, PowerSharp.Formatting.GrayscaleEffect? right) -> bool
+static PowerSharp.Formatting.GrayscaleEffect.operator ==(PowerSharp.Formatting.GrayscaleEffect? left, PowerSharp.Formatting.GrayscaleEffect? right) -> bool
+static PowerSharp.Formatting.HslEffect.operator !=(PowerSharp.Formatting.HslEffect? left, PowerSharp.Formatting.HslEffect? right) -> bool
+static PowerSharp.Formatting.HslEffect.operator ==(PowerSharp.Formatting.HslEffect? left, PowerSharp.Formatting.HslEffect? right) -> bool
+static PowerSharp.Formatting.LuminanceEffect.operator !=(PowerSharp.Formatting.LuminanceEffect? left, PowerSharp.Formatting.LuminanceEffect? right) -> bool
+static PowerSharp.Formatting.LuminanceEffect.operator ==(PowerSharp.Formatting.LuminanceEffect? left, PowerSharp.Formatting.LuminanceEffect? right) -> bool
+static PowerSharp.Formatting.TintEffect.operator !=(PowerSharp.Formatting.TintEffect? left, PowerSharp.Formatting.TintEffect? right) -> bool
+static PowerSharp.Formatting.TintEffect.operator ==(PowerSharp.Formatting.TintEffect? left, PowerSharp.Formatting.TintEffect? right) -> bool
+virtual PowerSharp.Formatting.DagEffect.EqualityContract.get -> System.Type!
+virtual PowerSharp.Formatting.DagEffect.Equals(PowerSharp.Formatting.DagEffect? other) -> bool
+virtual PowerSharp.Formatting.DagEffect.PrintMembers(System.Text.StringBuilder! builder) -> bool
