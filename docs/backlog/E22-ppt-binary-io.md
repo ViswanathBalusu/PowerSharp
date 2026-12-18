@@ -162,7 +162,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.03.01 — DocumentAtom and document-level children
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T22.02.03
 - Spec: FR-PPT-040, FR-PPT-050, FR-PPT-051, SR-PPT-001
