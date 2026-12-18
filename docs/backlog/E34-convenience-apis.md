@@ -447,7 +447,7 @@
 
 #### T34.07.06 — Fast path
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T34.07.05, T21.13.05
 - Spec: FR-LOW-127

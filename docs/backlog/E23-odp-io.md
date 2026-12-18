@@ -995,7 +995,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.16.03 — Master text styles and theme resolution
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T23.16.02
 - Spec: FR-ODP-372, FR-ODP-373, FR-ODP-440
