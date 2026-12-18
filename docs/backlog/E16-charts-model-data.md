@@ -294,7 +294,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.04.01 — Chart diagnostic codes, chart exceptions and save options
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T05.01.01
 - Spec: FR-CHM-907, IR-CHM-004, IR-CHM-005

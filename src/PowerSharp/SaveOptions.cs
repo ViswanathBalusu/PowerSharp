@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Charts;
 using PowerSharp.Formats;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Primitives;
@@ -79,6 +80,12 @@ public sealed record SaveOptions : OptionsBase
     public LayoutServices Layout { get; init; } = LayoutServices.None;
 
     /// <summary>
+    /// Gets the options of saving charts: what is written as the fallback of an extended chart, whether stale caches are refreshed and whether the style
+    /// parts of a new chart are written (spec 16 section 3.19, IR-CHM-005). The default is <see cref="ChartSaveOptions.Default"/>.
+    /// </summary>
+    public ChartSaveOptions Charts { get; init; } = ChartSaveOptions.Default;
+
+    /// <summary>
     /// Gets what saving does with linked pictures and linked media (spec 05 section 3.5, FR-DIA-243). The default is
     /// <see cref="LinkedResourceSavePolicy.KeepLinks"/>: links are written as they are and nothing is resolved, so saving never
     /// reaches a file or the network on its own. <see cref="LinkedResourceSavePolicy.EmbedResolved"/> embeds the links that the
@@ -130,7 +137,7 @@ public sealed record SaveOptions : OptionsBase
 
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
-    /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/>, <see cref="Pptx"/>, <see cref="Fonts"/> or <see cref="Limits"/> is <see langword="null"/>,
+    /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/>, <see cref="Charts"/>, <see cref="Pptx"/>, <see cref="Fonts"/> or <see cref="Limits"/> is <see langword="null"/>,
     /// <see cref="Statistics"/> is not a member of <see cref="StatisticsPolicy"/>, <see cref="LinkedResources"/> is not a member of
     /// <see cref="LinkedResourceSavePolicy"/>, <see cref="Slides"/> holds <see langword="null"/> or a slide twice, or a composed options value
     /// is invalid; for <see cref="Diagnostics"/> the <see cref="ArgumentException.ParamName"/> is <c>Diagnostics</c>, for <see cref="Resources"/>
@@ -189,6 +196,7 @@ public sealed record SaveOptions : OptionsBase
             ThrowInvalid(nameof(Layout), "Layout is invalid: " + exception.Message);
         }
 
+        RequireNotNull(Charts, nameof(Charts));
         RequireNotNull(Pptx, nameof(Pptx));
         try
         {
