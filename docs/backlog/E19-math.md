@@ -680,7 +680,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.12.02 — Math font selection
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: S
 - Depends on: T19.12.01
 - Spec: FR-MTH-181
