@@ -842,7 +842,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.13.01 — Slide and notes scanning
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T21.01.04
 - Spec: FR-PPTX-262
