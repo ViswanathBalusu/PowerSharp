@@ -354,7 +354,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.05.02 — Relationships Transform and manifest references
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T32.05.01
 - Spec: FR-SEC-112

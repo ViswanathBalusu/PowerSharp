@@ -10,6 +10,11 @@
     <ProjectReference Include="..\PowerSharp.Packaging\PowerSharp.Packaging.csproj" />
   </ItemGroup>
 
+  <!-- XML digital signatures of OPC packages (spec 32 section 4.7, spec 02 section 2.1): the canonicalization transforms of the manifest references (T32.05.02). -->
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.Xml" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="PowerSharp.Tests" />
     <!-- The math layout of PowerSharp.Rendering reads the atom classes of the generated MathClass table (T19.13.01, FR-MTH-183); its tests name the same types. -->
