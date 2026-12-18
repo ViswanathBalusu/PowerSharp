@@ -541,20 +541,29 @@ public sealed class ModifyVerifierTests
     }
 
     [TestMethod]
-    public void Verify_LegacyForm_IsNotVerifiableUntilItsAlgorithmIsImplemented()
+    public void Verify_LegacyForm_GoesToTheLegacyAlgorithm()
     {
-        using var run = new Run();
-        string xml = Element(
-            ("cryptProviderType", "rsaFull"),
-            ("cryptAlgorithmClass", "hash"),
-            ("cryptAlgorithmType", "typeAny"),
-            ("cryptAlgorithmSid", "4"),
-            ("spinCount", "50000"),
-            ("saltData", "gIGCg4SFhoeIiYqLjI2Ojw=="),
-            ("hashData", "dsGNTMdoqNJbxh4tYL9boeGUoZE="));
+        // The vectors of the legacy form are in LegacyModifyVerifierTests (T32.04.02); here only the dispatch: a hash that does not belong to the password is rejected,
+        // and a legacy hash that cannot be computed (MD4, sid 2) is preserved unverified.
+        string Legacy(string sid)
+        {
+            return Element(
+                ("cryptProviderType", "rsaFull"),
+                ("cryptAlgorithmClass", "hash"),
+                ("cryptAlgorithmType", "typeAny"),
+                ("cryptAlgorithmSid", sid),
+                ("spinCount", "50000"),
+                ("saltData", "gIGCg4SFhoeIiYqLjI2Ojw=="),
+                ("hashData", "dsGNTMdoqNJbxh4tYL9boeGUoZE="));
+        }
 
-        Assert.AreEqual(WriteProtectionCheck.NotVerifiable, Verify(xml, "Password1234_", run));
-        CollectionAssert.AreEqual(s_ps3211, run.Codes);
+        using var rejected = new Run();
+        Assert.AreEqual(WriteProtectionCheck.Rejected, Verify(Legacy("4"), "Password1234_", rejected));
+        Assert.IsEmpty(rejected.Codes);
+
+        using var unverifiable = new Run();
+        Assert.AreEqual(WriteProtectionCheck.NotVerifiable, Verify(Legacy("2"), "Password1234_", unverifiable));
+        CollectionAssert.AreEqual(s_ps3211, unverifiable.Codes);
     }
 
     // ---- damaged values ----------------------------------------------------------------------------------------------------------------

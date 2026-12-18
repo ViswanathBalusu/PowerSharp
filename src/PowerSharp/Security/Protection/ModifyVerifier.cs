@@ -26,8 +26,8 @@ internal enum WriteProtectionCheck
     Rejected,
 
     /// <summary>
-    /// The password cannot be checked: the verifier uses a hash that is not supported, or the legacy form whose algorithm is verified by another
-    /// task. The protection is preserved unverified and PS3211 was reported.
+    /// The password cannot be checked: the verifier uses a hash that is not supported (or, in the legacy form, an algorithm that is not supported, see
+    /// <see cref="LegacyModifyVerifier"/>). The protection is preserved unverified and PS3211 was reported.
     /// </summary>
     NotVerifiable,
 }
@@ -58,8 +58,8 @@ internal readonly record struct ModifyVerifierAttribute(string Prefix, string Lo
 /// <c>SHA-256</c>, <c>SHA-384</c> and <c>SHA-512</c>, compared exactly; any other name makes the verifier <see cref="WriteProtectionCheck.NotVerifiable"/>
 /// and is reported as PS3211. An absent <c>spinValue</c> counts as 0 iterations. A <c>spinValue</c> above the <c>MaxEncryptionSpinCount</c> limit is
 /// refused before the first hash (FR-SEC-230), and cancellation is observed while the hash iterates. The password is never kept: the characters are
-/// converted in small chunks and the buffers are cleared before the method returns (FR-SEC-232). The legacy form is not verified here (story task T32.04.02
-/// adds it); it is reported as PS3211.
+/// converted in small chunks and the buffers are cleared before the method returns (FR-SEC-232). The legacy form is verified by <see cref="LegacyModifyVerifier"/>
+/// (FR-SEC-092).
 /// </para>
 /// <para>
 /// A stored value that cannot be used (a <c>hashValue</c> or <c>saltValue</c> that is not base64 or is longer than its limit, a <c>spinValue</c> that is not an
@@ -265,7 +265,7 @@ internal sealed class ModifyVerifier
 
         if (isIso && !ok)
         {
-            // The legacy form is judged by the task that verifies it; only the form that is verified here reports an unusable value.
+            // The legacy form is judged when it is verified (LegacyModifyVerifier): an element without attributes is a legal legacy form, so reading says nothing.
             scope.Diagnostics.Report(
                 DiagnosticDescriptors.InvalidAttributeValueIgnored,
                 partName is null ? null : new DiagnosticLocation(PartName: partName),
@@ -305,7 +305,7 @@ internal sealed class ModifyVerifier
     /// <param name="scope">The operation scope: the spin-count limit, diagnostics and cancellation.</param>
     /// <returns>
     /// <see cref="WriteProtectionCheck.Accepted"/> when the hash of the password equals the stored hash; <see cref="WriteProtectionCheck.Rejected"/> when it does
-    /// not or the stored values are unusable; <see cref="WriteProtectionCheck.NotVerifiable"/> for a hash that is not supported and for the legacy form, after PS3211.
+    /// not or the stored values are unusable; <see cref="WriteProtectionCheck.NotVerifiable"/> for a hash or a legacy algorithm that is not supported, after PS3211.
     /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="password"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
     /// <exception cref="ObjectDisposedException">The password is disposed.</exception>
@@ -318,7 +318,12 @@ internal sealed class ModifyVerifier
         ReadOnlySpan<char> characters = password.AsSpan();
         scope.Cancellation.ThrowIfCancellationRequested();
 
-        EncryptionHashAlgorithm hash = _algorithmName is null ? EncryptionHashAlgorithm.Unknown : ParseHashName(_algorithmName);
+        if (_algorithmName is null)
+        {
+            return LegacyModifyVerifier.Verify(this, characters, scope);
+        }
+
+        EncryptionHashAlgorithm hash = ParseHashName(_algorithmName);
         if (hash == EncryptionHashAlgorithm.Unknown)
         {
             scope.Diagnostics.Report(
@@ -370,13 +375,41 @@ internal sealed class ModifyVerifier
         OperationScope scope,
         Span<byte> destination)
     {
+        _ = NameOf(hash);
+        return ComputeSaltedHash(hash, salt, password, spinCount, scope, destination);
+    }
+
+    /// <summary>
+    /// Derives the salted, iterated password hash of the ISO form for any hash of a verifier, MD5 of the legacy form included: H0 = H(salt ‖ UTF-16LE password),
+    /// then Hn = H(Hn-1 ‖ iterator) for the iterator counting from 0 to <paramref name="spinCount"/> - 1 as a 32-bit little-endian value. The parameters are those of
+    /// <see cref="ComputeIsoHash"/>.
+    /// </summary>
+    /// <param name="hash">One of SHA-1, SHA-256, SHA-384, SHA-512 and MD5.</param>
+    /// <param name="salt">The salt.</param>
+    /// <param name="password">The password as UTF-16 code units, without normalization.</param>
+    /// <param name="spinCount">The number of iterations; it is checked against the limit before the first hash.</param>
+    /// <param name="scope">The operation scope: the spin-count limit, diagnostics and cancellation.</param>
+    /// <param name="destination">Receives the hash; at least 64 bytes. The caller clears it.</param>
+    /// <returns>The size of the hash in bytes.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="scope"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The hash is not supported, or <paramref name="destination"/> is shorter than 64 bytes.</exception>
+    /// <exception cref="ResourceLimitExceededException">The spin count is above <see cref="ResourceLimits.MaxEncryptionSpinCount"/> (PS0511).</exception>
+    /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
+    internal static int ComputeSaltedHash(
+        EncryptionHashAlgorithm hash,
+        ReadOnlySpan<byte> salt,
+        ReadOnlySpan<char> password,
+        uint spinCount,
+        OperationScope scope,
+        Span<byte> destination)
+    {
         ArgumentNullException.ThrowIfNull(scope);
         if (destination.Length < AgileKeyDerivation.MaxHashBytes)
         {
             throw new ArgumentException("The destination must hold 64 bytes.", nameof(destination));
         }
 
-        HashAlgorithmName name = AgileCipherFactory.NameOf(hash);
+        HashAlgorithmName name = hash == EncryptionHashAlgorithm.Md5 ? HashAlgorithmName.MD5 : AgileCipherFactory.NameOf(hash);
         long limit = scope.Limits.MaxEncryptionSpinCount;
         if (spinCount > limit)
         {
@@ -414,7 +447,9 @@ internal sealed class ModifyVerifier
 
                 destination[..size].CopyTo(buffer);
                 BinaryPrimitives.WriteUInt32LittleEndian(buffer[size..], i);
-                _ = AgileKeyDerivation.HashData(hash, buffer[..(size + sizeof(uint))], destination);
+                _ = hash == EncryptionHashAlgorithm.Md5
+                    ? HashMd5(buffer[..(size + sizeof(uint))], destination)
+                    : AgileKeyDerivation.HashData(hash, buffer[..(size + sizeof(uint))], destination);
             }
 
             return size;
@@ -457,10 +492,18 @@ internal sealed class ModifyVerifier
         };
     }
 
+#pragma warning disable CA5351 // The legacy form of ECMA-376 1st edition allows MD5 (cryptAlgorithmSid 3); it is read-only support for files that PowerPoint 2007 wrote.
+    private static int HashMd5(ReadOnlySpan<byte> data, Span<byte> destination)
+    {
+        return MD5.HashData(data, destination);
+    }
+#pragma warning restore CA5351
+
     private static int SizeOf(EncryptionHashAlgorithm hash)
     {
         return hash switch
         {
+            EncryptionHashAlgorithm.Md5 => 16,
             EncryptionHashAlgorithm.Sha1 => 20,
             EncryptionHashAlgorithm.Sha256 => 32,
             EncryptionHashAlgorithm.Sha384 => 48,

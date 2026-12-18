@@ -194,7 +194,7 @@ public sealed record EncryptionSettings : OptionsBase
         }
     }
 
-    private static HashAlgorithmName? FindHash(string? name)
+    internal static HashAlgorithmName? FindHash(string? name)
     {
         if (name is null)
         {
