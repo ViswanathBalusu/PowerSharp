@@ -379,7 +379,15 @@ internal static class PptxExtensions
         Confirmed(s_sldLayout, "{DCECCB84-F9BA-43D5-87BE-67443E8EF086}", "p15:sldGuideLst", MsPptx + "2.2.11", 7),
         Confirmed(s_notesMaster, "{620B2872-D7B9-4A21-9093-7833F8D536E1}", "p15:sldGuideLst", MsPptx + "2.2.11", 7),
         Confirmed(s_handoutMaster, "{56416CCD-93CA-4268-BC5B-53C4BB910035}", "p15:sldGuideLst", MsPptx + "2.2.11", 7),
-        Confirmed(s_cSld, "{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}", "p14:creationId", MsPptx + "2.2.9", 7),
+        Confirmed(
+            s_cSld,
+            "{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}",
+            "p14:creationId",
+            MsPptx + "2.2.9",
+            7,
+            read: Parts.CommonSlideDataMapper.ReadCreationId,
+            write: Parts.CommonSlideDataMapper.WriteCreationId,
+            isPresent: Parts.CommonSlideDataMapper.HasCreationId),
         Confirmed(s_nvPr, "{D42A27DB-BD31-4B8C-83A1-F6EECF244321}", "p14:modId", MsPptx + "2.2.9", 9),
 
         // Comments

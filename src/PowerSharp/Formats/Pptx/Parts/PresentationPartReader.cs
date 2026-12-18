@@ -586,7 +586,8 @@ internal sealed class PresentationPartReader
     }
 
     // The relationship type decides the kind of the target, as in the dispatch of the parts (FR-PPTX-022); the content type is the witness when the type is unknown.
-    private static bool IsKind(PartGraphEdge edge, PartKind kind)
+    // The page mappers resolve the relationships of the pages with it too.
+    internal static bool IsKind(PartGraphEdge edge, PartKind kind)
     {
         if (PptxPartTable.TryGetByRelationshipType(edge.Relationship.Type, out PptxPartRow? byRelationship))
         {

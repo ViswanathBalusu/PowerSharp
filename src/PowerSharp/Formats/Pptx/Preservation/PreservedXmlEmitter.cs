@@ -46,7 +46,7 @@ namespace PowerSharp.Formats.Pptx.Preservation;
 /// <para>
 /// <b><c>mc:MustUnderstand</c> and <c>mc:ProcessContent</c> (SR-PPTX-042, FR-PKG-284).</b> <c>mc:MustUnderstand</c> is never written on the root for
 /// preserved content. An element payload carries its own in its text; that of a known element is an <see cref="PreservedKind.Attribute"/> payload at
-/// its <see cref="PreservedAnchor.Attributes"/> anchor (the recorder keeps it there), which <see cref="WriteAttributes"/> writes back on that
+/// its <see cref="PreservedAnchor.Attributes"/> anchor (the recorder keeps it there), which <see cref="WriteAttributes(XmlWriter, ModelNode)"/> writes back on that
 /// element. <c>mc:ProcessContent</c> stays in the text that has it; the one in scope of a payload's content goes on the root, because the reader does
 /// not tell which known element carried it. The start tag of a <c>mc:ProcessContent</c> wrapper
 /// (<see cref="PreservedKind.ProcessContentWrapper"/>) is not written: its end is not recorded, and its children, which the processed view lifted out,
@@ -259,6 +259,22 @@ internal sealed class PreservedXmlEmitter
     /// <exception cref="InvalidOperationException">The root has not been written by this emitter, or a payload was not planned.</exception>
     public int WriteAttributes(XmlWriter writer, ModelNode node)
     {
+        return WriteAttributes(writer, node, include: null);
+    }
+
+    /// <summary>
+    /// Writes the payloads at the <see cref="PreservedAnchor.Attributes"/> anchor of a node that <paramref name="include"/> selects, as
+    /// <see cref="WriteAttributes(XmlWriter, ModelNode)"/> does: for a node that stands for two elements of its part, such as a page and its
+    /// <c>p:cSld</c>, whose mapper knows which attributes came from which element.
+    /// </summary>
+    /// <param name="writer">The writer, in the start tag of the element, after the attributes that the mapper writes.</param>
+    /// <param name="node">The node.</param>
+    /// <param name="include">Selects the payloads to write, or <see langword="null"/> for all of them.</param>
+    /// <returns>The number of attributes written.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="writer"/> or <paramref name="node"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The root has not been written by this emitter, or a payload was not planned.</exception>
+    public int WriteAttributes(XmlWriter writer, ModelNode node, Func<PreservedPayload, bool>? include)
+    {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(node);
         ThrowIfRootNotWritten();
@@ -266,7 +282,7 @@ internal sealed class PreservedXmlEmitter
         var plans = new List<PlannedPayload>(payloads.Count);
         foreach (PreservedPayload payload in payloads)
         {
-            if (IsWritten(payload))
+            if (IsWritten(payload) && (include is null || include(payload)))
             {
                 plans.Add(GetPlan(payload));
             }

@@ -344,7 +344,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.04.03 — Slide and notes-slide parts
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T21.04.01
 - Spec: FR-PPTX-132, FR-PPTX-135, SR-PPTX-030, SR-PPTX-033..035, SR-DOM-020, SR-DOM-023..025
