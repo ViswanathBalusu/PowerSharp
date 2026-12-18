@@ -28,6 +28,12 @@ namespace PowerSharp.Shapes.Geometry;
 /// <see cref="TryValidate"/> check that the geometry could be written and drawn: no missing commands or points, no negative path
 /// extents and no literals the file format cannot hold. A message names the path and the command by zero-based index.
 /// </para>
+/// <para>
+/// <b>Limits.</b> Geometry that a file declared with more guides or path commands than the limits of the load allow holds only the
+/// first ones; it stays in the file as it was, and evaluates to empty geometry with <c>PS0907</c> (FR-SHP-303). So does a copy
+/// made with a <see langword="with"/> expression or an editing method, and it is not equal to geometry with the same members that
+/// was complete. New geometry made with the constructor or the builder is complete.
+/// </para>
 /// </remarks>
 public sealed partial record CustomGeometry : ShapeGeometry
 {
@@ -111,6 +117,13 @@ public sealed partial record CustomGeometry : ShapeGeometry
         init => _paths = GeometryLists.Copy(value, nameof(value));
     }
 
+    /// <summary>
+    /// Gets a value indicating whether the geometry holds only a part of what the file declared, because the rest is over a
+    /// geometry limit, so that it evaluates to empty geometry (FR-SHP-303). It takes part in equality, because callers cache the
+    /// evaluation under the geometry (spec 09 section 6.4).
+    /// </summary>
+    internal bool ExceedsLimit { get; init; }
+
     /// <summary>Tells whether another custom geometry has equal members, the lists element by element in order.</summary>
     /// <param name="other">The other geometry.</param>
     /// <returns><see langword="true"/> when they are equal.</returns>
@@ -118,7 +131,8 @@ public sealed partial record CustomGeometry : ShapeGeometry
     {
         return other is not null
             && (ReferenceEquals(this, other)
-                || (EqualityComparer<GeometryTextRect?>.Default.Equals(TextRect, other.TextRect)
+                || (ExceedsLimit == other.ExceedsLimit
+                    && EqualityComparer<GeometryTextRect?>.Default.Equals(TextRect, other.TextRect)
                     && GeometryLists.SequenceEqual(_adjustValues, other._adjustValues)
                     && GeometryLists.SequenceEqual(_guides, other._guides)
                     && GeometryLists.SequenceEqual(_handles, other._handles)
@@ -137,6 +151,7 @@ public sealed partial record CustomGeometry : ShapeGeometry
         GeometryLists.AddTo(ref hash, _handles);
         GeometryLists.AddTo(ref hash, _connectionSites);
         GeometryLists.AddTo(ref hash, _paths);
+        hash.Add(ExceedsLimit);
         return hash.ToHashCode();
     }
 }

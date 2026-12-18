@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using PowerSharp.Primitives;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
 
@@ -335,6 +336,34 @@ public sealed class CustomGeometryEditingTests
         AssertList([source.Paths[1]], removed.Paths);
         Assert.IsTrue(removed.TryValidate(out _));
         AssertProblem(() => source.WithCommand(0, 0, new LineToCommand(Pt(2, 2))), "Path 0, command 0 (lnTo)");
+    }
+
+    [TestMethod]
+    public void An_edited_geometry_evaluates_with_the_edit_and_the_source_as_before()
+    {
+        // The triangle has a 10 x 10 path space, so a 1000 x 500 shape scales x by 100 and y by 50. The new path is in shape units.
+        CustomGeometry source = Sample() with { Paths = [Triangle()] };
+        EvaluatedGeometry before = GeometryEvaluator.Evaluate(source, new Length(1000), new Length(500));
+
+        var line = new LineToCommand(new GeometryPoint(GeometryValue.Guide("x1"), GeometryValue.Guide("y1")));
+        CustomGeometry edited = source
+            .WithCommand(0, 1, new LineToCommand(Pt(2, 1)))
+            .WithoutCommand(0, 2)
+            .WithInsertedPath(1, new GeometryPath(0, 0, PathFillMode.None, true, true, [new MoveToCommand(Pt(1, 1)), line]))
+            .WithGuide("y1", GuideFormula.Parse("+- x1 7 0", "y1"));
+        EvaluatedGeometry after = GeometryEvaluator.Evaluate(edited, new Length(1000), new Length(500));
+
+        static EvaluatedSegment Segment(SegmentKind kind, double x = 0, double y = 0)
+        {
+            return new EvaluatedSegment(kind, x, y, 0, 0, 0, 0);
+        }
+
+        EvaluatedSegment[] triangle =
+            [Segment(SegmentKind.MoveTo, 0, 500), Segment(SegmentKind.LineTo, 500, 0), Segment(SegmentKind.LineTo, 1000, 500), Segment(SegmentKind.Close)];
+        AssertList(triangle, before.Paths.Single().Segments);
+        AssertList([Segment(SegmentKind.MoveTo, 0, 500), Segment(SegmentKind.LineTo, 200, 50), Segment(SegmentKind.Close)], after.Paths[0].Segments);
+        AssertList([Segment(SegmentKind.MoveTo, 1, 1), Segment(SegmentKind.LineTo, 250, 257)], after.Paths[1].Segments);
+        AssertList(triangle, GeometryEvaluator.Evaluate(source, new Length(1000), new Length(500)).Paths.Single().Segments);
     }
 
     [TestMethod]

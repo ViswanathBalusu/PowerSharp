@@ -13,16 +13,18 @@ namespace PowerSharp.Shapes.Geometry;
 /// </summary>
 /// <remarks>
 /// The bodies of the preset shapes are read from the compiled tables (tools/GeometryGen <c>DefinitionCodec</c>, the part after
-/// <see cref="GuideProgram.BodyOffset"/>) on first use and kept for the life of the process. A body is immutable and safe to share
-/// between threads (NFR-SHP-008).
+/// <see cref="GuideProgram.BodyOffset"/>) on first use and kept for the life of the process; the body of custom geometry is
+/// compiled by <see cref="CustomGeometryCompiler"/> and kept with the geometry. A body is immutable and safe to share between
+/// threads (NFR-SHP-008).
 /// </remarks>
 internal sealed class GeometryBody
 {
     private static readonly GeometryBody?[] s_presets = new GeometryBody?[PresetShapeTokens.Count];
     private static readonly GeometryBody?[] s_warps = new GeometryBody?[PresetTextWarpTokens.Count];
 
-    private GeometryBody(CompiledHandle[] handles, CompiledSite[] sites, GuideOperand[]? textRect, CompiledPath[] paths)
+    private GeometryBody(CompiledHandle[] handles, CompiledSite[] sites, GuideOperand[]? textRect, CompiledPath[] paths, BodyIssue[]? issues = null)
     {
+        Issues = issues ?? [];
         Handles = handles;
         Sites = sites;
         TextRect = textRect;
@@ -40,6 +42,9 @@ internal sealed class GeometryBody
 
     /// <summary>Gets the paths (<c>pathLst</c>), in order.</summary>
     internal CompiledPath[] Paths { get; }
+
+    /// <summary>Gets the invalid references found when custom geometry was compiled, in the order found; empty for the preset tables.</summary>
+    internal BodyIssue[] Issues { get; }
 
     /// <summary>Gets the body of a preset shape; <see cref="PresetShape.Unknown"/> is that of <c>rect</c> (FR-SHP-087).</summary>
     /// <param name="preset">The preset shape.</param>
@@ -83,8 +88,9 @@ internal sealed class GeometryBody
     /// <param name="sites">The connection sites.</param>
     /// <param name="textRect">The text rectangle (four operands), or <see langword="null"/>.</param>
     /// <param name="paths">The paths.</param>
+    /// <param name="issues">The invalid references that were compiled as 0, or <see langword="null"/> for none.</param>
     /// <returns>The body.</returns>
-    internal static GeometryBody Create(CompiledHandle[] handles, CompiledSite[] sites, GuideOperand[]? textRect, CompiledPath[] paths)
+    internal static GeometryBody Create(CompiledHandle[] handles, CompiledSite[] sites, GuideOperand[]? textRect, CompiledPath[] paths, BodyIssue[]? issues = null)
     {
         ArgumentNullException.ThrowIfNull(handles);
         ArgumentNullException.ThrowIfNull(sites);
@@ -94,7 +100,7 @@ internal sealed class GeometryBody
             throw new ArgumentException("A text rectangle has four operands.", nameof(textRect));
         }
 
-        return new GeometryBody(handles, sites, textRect, paths);
+        return new GeometryBody(handles, sites, textRect, paths, issues);
     }
 
     // The format of tools/GeometryGen DefinitionCodec, version 1, from the handles on. The tables are generated and tested, so a
@@ -185,6 +191,25 @@ internal sealed class GeometryBody
         return value <= long.MaxValue ? (long)value : throw new InvalidOperationException("A compiled geometry definition has a path size out of range.");
     }
 }
+
+/// <summary>What is wrong with a part of custom geometry other than its formulas (reported as <c>PS0907</c>).</summary>
+internal enum BodyIssueKind
+{
+    /// <summary>A value refers to a name that is neither built in nor defined; it is 0.</summary>
+    UnknownGuide,
+
+    /// <summary>A handle is bound to a name that is not an adjust value of the geometry; that coordinate is not bound.</summary>
+    NotAnAdjustValue,
+
+    /// <summary>A path, command or handle is <see langword="null"/>; nothing is drawn for it.</summary>
+    Missing,
+}
+
+/// <summary>An invalid reference outside the formulas of custom geometry.</summary>
+/// <param name="Kind">What is wrong.</param>
+/// <param name="Place">Where it is, by zero-based index, for example <c>path 0, command 3</c>.</param>
+/// <param name="Reference">The name referred to, or what is missing.</param>
+internal readonly record struct BodyIssue(BodyIssueKind Kind, string Place, string Reference);
 
 /// <summary>The kinds of path command, in the order in which the compiled tables number them (ECMA-376 Part 1 section 20.1.9).</summary>
 internal enum PathCommandKind : byte

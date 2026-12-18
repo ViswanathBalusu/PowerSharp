@@ -31,13 +31,21 @@ namespace PowerSharp.Shapes.Geometry;
 /// <see cref="FormulaOperators"/>), so the result is the same on every platform.
 /// </para>
 /// <para>
+/// <b>Custom geometry</b> (<see cref="CustomGeometry"/>) is compiled on first use into the same form as the preset tables
+/// (<see cref="GuideProgram"/>, <see cref="GeometryBody"/>) and evaluated by the same code (FR-SHP-161).
+/// </para>
+/// <para>
 /// <b>Invalid geometry.</b> A formula with an invalid reference evaluates to 0 and is reported as <c>PS0907</c>
 /// (<c>InvalidGeometry</c>) with the arguments <c>guide</c>, <c>reference</c> and <c>reason</c>, once per
 /// operation for each guide and reference; the other values are computed as usual (FR-SHP-120). A declared adjust value whose
-/// formula refers to anything but a built-in guide is invalid in the same way (spec 09 SR-SHP-051). A definition with more
-/// formulas than the guide limit (<see cref="GeometryEvaluationContext.MaxGuides"/>, spec 09 section 8) is not evaluated: every
-/// formula is 0, <see cref="GuideValues.LimitExceeded"/> is set so that the caller produces empty geometry, and <c>PS0907</c> is
-/// reported (FR-SHP-303).
+/// formula refers to anything but a built-in guide is invalid in the same way (spec 09 SR-SHP-051). In custom geometry a path,
+/// handle, connection site or text rectangle value with an unknown name is also 0 and reported, once for each name, with the
+/// place as the argument <c>guide</c>. A definition with more formulas than the guide limit
+/// (<see cref="GeometryEvaluationContext.MaxGuides"/>, spec 09 section 8) is not evaluated: every formula is 0,
+/// <see cref="GuideValues.LimitExceeded"/> is set so that the caller produces empty geometry, and <c>PS0907</c> is reported
+/// (FR-SHP-303). The same holds for custom geometry with more path commands than
+/// <see cref="GeometryEvaluationContext.MaxPathCommands"/> and for custom geometry of which a limit kept a part out of the model
+/// when it was read (<see cref="CustomGeometry.ExceedsLimit"/>).
 /// </para>
 /// <para>
 /// <b>Values that are not finite.</b> A guide that overflows to an infinity, or a NaN that follows from one, is kept and flows into
@@ -57,7 +65,10 @@ public static class GeometryEvaluator
     /// Evaluates geometry for a shape size: a pure function whose result callers may cache under the geometry and the size
     /// (spec 09 section 6.4).
     /// </summary>
-    /// <param name="geometry">The geometry. A preset with <see cref="PresetShape.Unknown"/> evaluates as <c>rect</c> (FR-SHP-087).</param>
+    /// <param name="geometry">
+    /// The geometry: a preset or custom geometry, evaluated the same way (FR-SHP-161). A preset with
+    /// <see cref="PresetShape.Unknown"/> evaluates as <c>rect</c> (FR-SHP-087).
+    /// </param>
     /// <param name="width">The width of the shape.</param>
     /// <param name="height">The height of the shape.</param>
     /// <param name="diagnostics">
@@ -66,14 +77,25 @@ public static class GeometryEvaluator
     /// </param>
     /// <returns>
     /// The evaluated paths, their bounds, the value of every guide, and the connection sites, adjust handles and text rectangle
-    /// (FR-SHP-135 to FR-SHP-137), in one immutable result.
+    /// (FR-SHP-135 to FR-SHP-137), in one immutable result. Custom geometry over a geometry limit gives no paths, sites and handles,
+    /// and the whole shape as the text rectangle (FR-SHP-303).
     /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="geometry"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException"><paramref name="geometry"/> is a kind of geometry this version cannot evaluate yet.</exception>
     public static EvaluatedGeometry Evaluate(ShapeGeometry geometry, Length width, Length height, DiagnosticsReporter? diagnostics = null)
     {
+        return EvaluateGeometry(geometry, width, height, new GeometryEvaluationContext(diagnostics));
+    }
+
+    /// <summary>Evaluates geometry as <see cref="Evaluate"/> does, with the location, element reference and limits of a context.</summary>
+    /// <param name="geometry">The geometry.</param>
+    /// <param name="width">The width of the shape.</param>
+    /// <param name="height">The height of the shape.</param>
+    /// <param name="context">Where diagnostics go and the limits.</param>
+    /// <returns>The evaluated geometry.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="geometry"/> is <see langword="null"/>.</exception>
+    internal static EvaluatedGeometry EvaluateGeometry(ShapeGeometry geometry, Length width, Length height, in GeometryEvaluationContext context)
+    {
         ArgumentNullException.ThrowIfNull(geometry);
-        var context = new GeometryEvaluationContext(diagnostics);
         return geometry switch
         {
             PresetGeometry preset => EvaluateDefinition(
@@ -83,8 +105,57 @@ public static class GeometryEvaluator
                 height.Emu,
                 preset.Adjustments,
                 context),
-            _ => throw new ArgumentException("This kind of geometry cannot be evaluated yet.", nameof(geometry)),
+            CustomGeometry custom => EvaluateCustom(custom, width.Emu, height.Emu, context),
+            _ => throw new ArgumentException("This kind of geometry cannot be evaluated.", nameof(geometry)),
         };
+    }
+
+    // Custom geometry goes through the pipeline of the presets (FR-SHP-161) once it is known to be within the limits (FR-SHP-303).
+    private static EvaluatedGeometry EvaluateCustom(CustomGeometry geometry, double width, double height, in GeometryEvaluationContext context)
+    {
+        var program = GuideProgram.ForCustom(geometry.AdjustValues, geometry.Guides);
+        if (ReportExceededLimit(geometry, context))
+        {
+            double[] slots = new double[program.SlotCount];
+            BuiltInGuides.Seed(slots, width, height);
+            return new EvaluatedGeometry(program, null, slots, width, height, [], EvaluatedRect.Empty);
+        }
+
+        return EvaluateDefinition(program, CustomGeometryCompiler.Compile(geometry, program), width, height, null, context);
+    }
+
+    // Tells whether the geometry is over a limit and reports the first one.
+    private static bool ReportExceededLimit(CustomGeometry geometry, in GeometryEvaluationContext context)
+    {
+        int formulas = geometry.AdjustValues.Count + geometry.Guides.Count;
+        if (formulas > context.MaxGuides)
+        {
+            ReportLimit(formulas, context);
+            return true;
+        }
+
+        long commands = CustomGeometryCompiler.CountCommands(geometry);
+        if (commands > context.MaxPathCommands)
+        {
+            ReportLimit(
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"the geometry has {commands} path commands, more than the limit of {context.MaxPathCommands}; it is evaluated as empty geometry"),
+                "MaxGeometryPathCommands",
+                context);
+            return true;
+        }
+
+        if (geometry.ExceedsLimit)
+        {
+            ReportLimit(
+                "the file declares more guides or path commands than the limits of the load allow; the geometry is evaluated as empty geometry",
+                "MaxGeometryGuides, MaxGeometryPathCommands",
+                context);
+            return true;
+        }
+
+        return false;
     }
 
     /// <summary>Evaluates a compiled definition: its guides, then its paths and their bounds.</summary>
@@ -111,6 +182,7 @@ public static class GeometryEvaluator
             return new EvaluatedGeometry(program, null, slots, width, height, [], EvaluatedRect.Empty);
         }
 
+        ReportIssues(body, context);
         EvaluatedPath[] paths = PathEvaluator.Evaluate(body, slots, width, height, context, out EvaluatedRect bounds);
         return new EvaluatedGeometry(program, body, slots, width, height, paths, bounds);
     }
@@ -294,20 +366,41 @@ public static class GeometryEvaluator
         }
     }
 
+    private static void ReportIssues(GeometryBody body, in GeometryEvaluationContext context)
+    {
+        foreach (BodyIssue issue in body.Issues)
+        {
+            (string reason, string key) = issue.Kind switch
+            {
+                BodyIssueKind.NotAnAdjustValue => ("the handle is bound to a name that is not an adjust value of the geometry; the coordinate is not bound", "binding"),
+                BodyIssueKind.Missing => ("a path, command or handle of the geometry is missing; nothing is drawn for it", "missing"),
+                _ => ("the name is neither a built-in guide nor defined in the geometry; it evaluates to 0", "unknownValue"),
+            };
+            Report(context, issue.Place, issue.Reference, reason, key);
+        }
+    }
+
     private static void ReportLimit(int count, in GeometryEvaluationContext context)
+    {
+        ReportLimit(
+            string.Create(
+                CultureInfo.InvariantCulture,
+                $"the geometry has {count} adjust values and guides, more than the limit of {context.MaxGuides}; it is evaluated as empty geometry"),
+            "MaxGeometryGuides",
+            context);
+    }
+
+    private static void ReportLimit(string reason, string limit, in GeometryEvaluationContext context)
     {
         if (context.Reporter is not { } reporter || !reporter.IsEnabled(DiagnosticDescriptors.InvalidGeometry))
         {
             return;
         }
 
-        string reason = string.Create(
-            CultureInfo.InvariantCulture,
-            $"the geometry has {count} adjust values and guides, more than the limit of {context.MaxGuides}; it is evaluated as empty geometry");
         reporter.Report(
             DiagnosticDescriptors.InvalidGeometry,
             context.Location,
-            [new KeyValuePair<string, string>("guide", "(whole geometry)"), new KeyValuePair<string, string>("reference", "MaxGeometryGuides"), new KeyValuePair<string, string>("reason", reason)],
+            [new KeyValuePair<string, string>("guide", "(whole geometry)"), new KeyValuePair<string, string>("reference", limit), new KeyValuePair<string, string>("reason", reason)],
             deduplicationKey: string.Concat("PS0907:limit:", context.ElementRef),
             elementRef: context.ElementRef);
     }
@@ -363,8 +456,10 @@ public static class GeometryEvaluator
 internal readonly struct GeometryEvaluationContext
 {
     private static readonly long s_defaultMaxGuides = new ResourceLimits().MaxGeometryGuides;
+    private static readonly long s_defaultMaxPathCommands = new ResourceLimits().MaxGeometryPathCommands;
 
     private readonly long _maxGuides;
+    private readonly long _maxPathCommands;
 
     /// <summary>Initializes a context.</summary>
     /// <param name="reporter">The reporter of the operation, or <see langword="null"/> to report nothing.</param>
@@ -377,6 +472,7 @@ internal readonly struct GeometryEvaluationContext
         Location = location;
         ElementRef = elementRef;
         _maxGuides = limits?.MaxGeometryGuides ?? 0;
+        _maxPathCommands = limits?.MaxGeometryPathCommands ?? 0;
     }
 
     /// <summary>Gets the reporter, or <see langword="null"/>.</summary>
@@ -390,6 +486,9 @@ internal readonly struct GeometryEvaluationContext
 
     /// <summary>Gets the most adjust values and guides one geometry may define (<see cref="ResourceLimits.MaxGeometryGuides"/>).</summary>
     internal long MaxGuides => _maxGuides > 0 ? _maxGuides : s_defaultMaxGuides;
+
+    /// <summary>Gets the most path commands one custom geometry may have, all paths together (<see cref="ResourceLimits.MaxGeometryPathCommands"/>).</summary>
+    internal long MaxPathCommands => _maxPathCommands > 0 ? _maxPathCommands : s_defaultMaxPathCommands;
 }
 
 /// <summary>

@@ -1,0 +1,506 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+  Twenty custom geometries for CustomGeometryEvaluationTests (T09.04.06). They are written by hand by the PowerSharp team from
+  ECMA-376 Part 1 section 20.1.9, not taken from any document. Each is evaluated at every size in "sizes" (EMU, width x height).
+-->
+<freeforms xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+
+  <!-- The form PowerPoint writes for a drawn freeform: a path space and one connection site guide pair per vertex. -->
+  <freeform name="01-triangle-with-vertex-sites" sizes="914400x685800 1828800x228600">
+    <a:custGeom>
+      <a:avLst/>
+      <a:gdLst>
+        <a:gd name="connsiteX0" fmla="*/ 0 w 914400"/>
+        <a:gd name="connsiteY0" fmla="*/ 685800 h 685800"/>
+        <a:gd name="connsiteX1" fmla="*/ 457200 w 914400"/>
+        <a:gd name="connsiteY1" fmla="*/ 0 h 685800"/>
+        <a:gd name="connsiteX2" fmla="*/ 914400 w 914400"/>
+        <a:gd name="connsiteY2" fmla="*/ 685800 h 685800"/>
+      </a:gdLst>
+      <a:ahLst/>
+      <a:cxnLst>
+        <a:cxn ang="0"><a:pos x="connsiteX0" y="connsiteY0"/></a:cxn>
+        <a:cxn ang="0"><a:pos x="connsiteX1" y="connsiteY1"/></a:cxn>
+        <a:cxn ang="0"><a:pos x="connsiteX2" y="connsiteY2"/></a:cxn>
+      </a:cxnLst>
+      <a:rect l="l" t="t" r="r" b="b"/>
+      <a:pathLst>
+        <a:path w="914400" h="685800">
+          <a:moveTo><a:pt x="0" y="685800"/></a:moveTo>
+          <a:lnTo><a:pt x="457200" y="0"/></a:lnTo>
+          <a:lnTo><a:pt x="914400" y="685800"/></a:lnTo>
+          <a:close/>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+
+  <!-- An open polyline in shape units: no path size, so it does not scale. -->
+  <freeform name="02-open-polyline-in-shape-units" sizes="600000x300000 1200000x300000">
+    <a:custGeom>
+      <a:pathLst>
+        <a:path fill="none">
+          <a:moveTo><a:pt x="0" y="300000"/></a:moveTo>
+          <a:lnTo><a:pt x="150000" y="50000"/></a:lnTo>
+          <a:lnTo><a:pt x="300000" y="250000"/></a:lnTo>
+          <a:lnTo><a:pt x="600000" y="0"/></a:lnTo>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+
+  <!-- An open curve of cubic Beziers, as the scribble tool draws. -->
+  <freeform name="03-open-cubic-scribble" sizes="1200000x800000 400000x1600000">
+    <a:custGeom>
+      <a:avLst/>
+      <a:gdLst/>
+      <a:ahLst/>
+      <a:cxnLst/>
+      <a:rect l="0" t="0" r="r" b="b"/>
+      <a:pathLst>
+        <a:path w="1200" h="800" fill="none">
+          <a:moveTo><a:pt x="0" y="400"/></a:moveTo>
+          <a:cubicBezTo><a:pt x="100" y="-200"/><a:pt x="350" y="-100"/><a:pt x="400" y="300"/></a:cubicBezTo>
+          <a:cubicBezTo><a:pt x="450" y="700"/><a:pt x="700" y="1000"/><a:pt x="800" y="500"/></a:cubicBezTo>
+          <a:cubicBezTo><a:pt x="900" y="0"/><a:pt x="1100" y="200"/><a:pt x="1200" y="640"/></a:cubicBezTo>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+
+  <!-- A closed leaf of two quadratic Beziers whose extrema are inside the curves. -->
+  <freeform name="04-quadratic-leaf" sizes="500000x400000 1000000x100000">
+    <a:custGeom>
+      <a:rect l="wd4" t="hd4" r="r" b="vc"/>
+      <a:pathLst>
+        <a:path w="100" h="100">
+          <a:moveTo><a:pt x="0" y="50"/></a:moveTo>
+          <a:quadBezTo><a:pt x="40" y="-30"/><a:pt x="100" y="50"/></a:quadBezTo>
+          <a:quadBezTo><a:pt x="60" y="130"/><a:pt x="0" y="50"/></a:quadBezTo>
+          <a:close/>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+
+  <!-- A full circle in one arcTo with guide radii. -->
+  <freeform name="05-full-ellipse-arc" sizes="800000x800000 1000000x500000">
+    <a:custGeom>
+      <a:gdLst>
+        <a:gd name="idx" fmla="cos wd2 2700000"/>
+        <a:gd name="idy" fmla="sin hd2 2700000"/>
+        <a:gd name="il" fmla="+- hc 0 idx"/>
+        <a:gd name="ir" fmla="+- hc idx 0"/>
+        <a:gd name="it" fmla="+- vc 0 idy"/>
+        <a:gd name="ib" fmla="+- vc idy 0"/>
+      </a:gdLst>
+      <a:cxnLst>
+        <a:cxn ang="3cd4"><a:pos x="hc" y="t"/></a:cxn>
+        <a:cxn ang="cd2"><a:pos x="l" y="vc"/></a:cxn>
+        <a:cxn ang="cd4"><a:pos x="hc" y="b"/></a:cxn>
+        <a:cxn ang="0"><a:pos x="r" y="vc"/></a:cxn>
+      </a:cxnLst>
+      <a:rect l="il" t="it" r="ir" b="ib"/>
+      <a:pathLst>
+        <a:path>
+          <a:moveTo><a:pt x="l" y="vc"/></a:moveTo>
+          <a:arcTo wR="wd2" hR="hd2" stAng="cd2" swAng="21600000"/>
+          <a:close/>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+
+  <!-- A pie slice between two adjustable angles; the arc start point comes from cat2 and sat2 on the geometric angle. -->
+  <freeform name="06-pie-slice" sizes="900000x900000 1200000x600000">
+    <a:custGeom>
+      <a:avLst>
+        <a:gd name="adj1" fmla="val 1800000"/>
+        <a:gd name="adj2" fmla="val 15000000"/>
+      </a:avLst>
+      <a:gdLst>
+        <a:gd name="stAng" fmla="pin 0 adj1 21599999"/>
+        <a:gd name="enAng" fmla="pin 0 adj2 21599999"/>
+        <a:gd name="sw1" fmla="+- enAng 0 stAng"/>
+        <a:gd name="sw2" fmla="+- sw1 21600000 0"/>
+        <a:gd name="swAng" fmla="?: sw1 sw1 sw2"/>
+        <a:gd name="wt1" fmla="sin wd2 stAng"/>
+        <a:gd name="ht1" fmla="cos hd2 stAng"/>
+        <a:gd name="dx1" fmla="cat2 wd2 ht1 wt1"/>
+        <a:gd name="dy1" fmla="sat2 hd2 ht1 wt1"/>
+        <a:gd name="x1" fmla="+- hc dx1 0"/>
+        <a:gd name="y1" fmla="+- vc dy1 0"/>
+      </a:gdLst>
+      <a:ahLst>
+        <a:ahPolar gdRefAng="adj1" minAng="0" maxAng="21599999"><a:pos x="x1" y="y1"/></a:ahPolar>
+      </a:ahLst>
+      <a:pathLst>
+        <a:path>
+          <a:moveTo><a:pt x="x1" y="y1"/></a:moveTo>
+          <a:arcTo wR="wd2" hR="hd2" stAng="stAng" swAng="swAng"/>
+          <a:lnTo><a:pt x="hc" y="vc"/></a:lnTo>
+          <a:close/>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+
+  <!-- An open elliptic arc drawn counter-clockwise from an angle that is not a quarter turn, in a path space. -->
+  <freeform name="07-counter-clockwise-arc" sizes="1000000x400000 400000x1000000">
+    <a:custGeom>
+      <a:pathLst>
+        <a:path w="2000" h="1000" fill="none">
+          <a:moveTo><a:pt x="1800" y="700"/></a:moveTo>
+          <a:arcTo wR="800" hR="400" stAng="2000000" swAng="-9000000"/>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+
+  <!-- Two paths with path spaces of different sizes and different fill modes. -->
+  <freeform name="08-two-path-spaces" sizes="1000000x1000000 3000000x500000">
+    <a:custGeom>
+      <a:pathLst>
+        <a:path w="100" h="100" fill="lighten">
+          <a:moveTo><a:pt x="0" y="0"/></a:moveTo>
+          <a:lnTo><a:pt x="100" y="0"/></a:lnTo>
+          <a:lnTo><a:pt x="0" y="100"/></a:lnTo>
+          <a:close/>
+        </a:path>
+        <a:path w="40" h="20" fill="darken" stroke="0">
+          <a:moveTo><a:pt x="40" y="0"/></a:moveTo>
+          <a:lnTo><a:pt x="40" y="20"/></a:lnTo>
+          <a:lnTo><a:pt x="0" y="20"/></a:lnTo>
+          <a:close/>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+
+  <!-- A can in the usual three layers: the body without a line, a lighter lid without a line, and the outline without a fill. -->
+  <freeform name="09-can-in-three-layers" sizes="600000x900000 600000x300000">
+    <a:custGeom>
+      <a:avLst>
+        <a:gd name="adj" fmla="val 25000"/>
+      </a:avLst>
+      <a:gdLst>
+        <a:gd name="maxAdj" fmla="*/ 50000 h ss"/>
+        <a:gd name="a" fmla="pin 0 adj maxAdj"/>
+        <a:gd name="y1" fmla="*/ ss a 200000"/>
+        <a:gd name="y2" fmla="+- y1 y1 0"/>
+        <a:gd name="y3" fmla="+- b 0 y1"/>
+      </a:gdLst>
+      <a:ahLst>
+        <a:ahXY gdRefY="adj" minY="0" maxY="maxAdj"><a:pos x="hc" y="y2"/></a:ahXY>
+      </a:ahLst>
+      <a:rect l="l" t="y2" r="r" b="y3"/>
+      <a:pathLst>
+        <a:path stroke="false" extrusionOk="false">
+          <a:moveTo><a:pt x="l" y="y1"/></a:moveTo>
+          <a:arcTo wR="wd2" hR="y1" stAng="cd2" swAng="-10800000"/>
+          <a:lnTo><a:pt x="r" y="y3"/></a:lnTo>
+          <a:arcTo wR="wd2" hR="y1" stAng="0" swAng="cd2"/>
+          <a:close/>
+        </a:path>
+        <a:path stroke="false" fill="lightenLess" extrusionOk="false">
+          <a:moveTo><a:pt x="l" y="y1"/></a:moveTo>
+          <a:arcTo wR="wd2" hR="y1" stAng="cd2" swAng="21600000"/>
+          <a:close/>
+        </a:path>
+        <a:path fill="none">
+          <a:moveTo><a:pt x="r" y="y1"/></a:moveTo>
+          <a:arcTo wR="wd2" hR="y1" stAng="0" swAng="cd2"/>
+          <a:arcTo wR="wd2" hR="y1" stAng="cd2" swAng="cd2"/>
+          <a:lnTo><a:pt x="r" y="y3"/></a:lnTo>
+          <a:arcTo wR="wd2" hR="y1" stAng="0" swAng="cd2"/>
+          <a:lnTo><a:pt x="l" y="y1"/></a:lnTo>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+
+  <!-- A ring: two closed figures in one path, drawn in opposite directions. -->
+  <freeform name="10-ring-of-two-figures" sizes="1000000x1000000 1500000x750000">
+    <a:custGeom>
+      <a:gdLst>
+        <a:gd name="dr" fmla="*/ ss 1 4"/>
+        <a:gd name="iwd2" fmla="+- wd2 0 dr"/>
+        <a:gd name="ihd2" fmla="+- hd2 0 dr"/>
+      </a:gdLst>
+      <a:pathLst>
+        <a:path>
+          <a:moveTo><a:pt x="l" y="vc"/></a:moveTo>
+          <a:arcTo wR="wd2" hR="hd2" stAng="cd2" swAng="cd4"/>
+          <a:arcTo wR="wd2" hR="hd2" stAng="3cd4" swAng="cd4"/>
+          <a:arcTo wR="wd2" hR="hd2" stAng="0" swAng="cd4"/>
+          <a:arcTo wR="wd2" hR="hd2" stAng="cd4" swAng="cd4"/>
+          <a:close/>
+          <a:moveTo><a:pt x="dr" y="vc"/></a:moveTo>
+          <a:arcTo wR="iwd2" hR="ihd2" stAng="cd2" swAng="-21600000"/>
+          <a:close/>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+
+  <!-- A rectangle with two rounded corners set by two adjust values with XY handles. -->
+  <freeform name="11-two-adjustable-corners" sizes="1000000x500000 400000x700000">
+    <a:custGeom>
+      <a:avLst>
+        <a:gd name="adj1" fmla="val 16667"/>
+        <a:gd name="adj2" fmla="val 40000"/>
+      </a:avLst>
+      <a:gdLst>
+        <a:gd name="a1" fmla="pin 0 adj1 50000"/>
+        <a:gd name="a2" fmla="pin 0 adj2 50000"/>
+        <a:gd name="r1" fmla="*/ ss a1 100000"/>
+        <a:gd name="r2" fmla="*/ ss a2 100000"/>
+        <a:gd name="x2" fmla="+- r 0 r2"/>
+        <a:gd name="il" fmla="*/ r1 29289 100000"/>
+      </a:gdLst>
+      <a:ahLst>
+        <a:ahXY gdRefX="adj1" minX="0" maxX="50000"><a:pos x="r1" y="t"/></a:ahXY>
+        <a:ahXY gdRefX="adj2" minX="0" maxX="50000"><a:pos x="x2" y="t"/></a:ahXY>
+      </a:ahLst>
+      <a:cxnLst>
+        <a:cxn ang="3cd4"><a:pos x="hc" y="t"/></a:cxn>
+        <a:cxn ang="5400000"><a:pos x="hc" y="b"/></a:cxn>
+        <a:cxn ang="-5400000"><a:pos x="100000" y="0"/></a:cxn>
+      </a:cxnLst>
+      <a:rect l="il" t="il" r="x2" b="b"/>
+      <a:pathLst>
+        <a:path>
+          <a:moveTo><a:pt x="l" y="r1"/></a:moveTo>
+          <a:arcTo wR="r1" hR="r1" stAng="cd2" swAng="cd4"/>
+          <a:lnTo><a:pt x="x2" y="t"/></a:lnTo>
+          <a:arcTo wR="r2" hR="r2" stAng="3cd4" swAng="cd4"/>
+          <a:lnTo><a:pt x="r" y="b"/></a:lnTo>
+          <a:lnTo><a:pt x="l" y="b"/></a:lnTo>
+          <a:close/>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+
+  <!-- A block arc with a polar handle for the thickness and the start angle. -->
+  <freeform name="12-block-arc-with-polar-handle" sizes="1000000x1000000 800000x1200000">
+    <a:custGeom>
+      <a:avLst>
+        <a:gd name="adjAng" fmla="val 12600000"/>
+        <a:gd name="adjR" fmla="val 30000"/>
+      </a:avLst>
+      <a:gdLst>
+        <a:gd name="th" fmla="*/ ss adjR 100000"/>
+        <a:gd name="ir" fmla="+- wd2 0 th"/>
+        <a:gd name="jr" fmla="+- hd2 0 th"/>
+        <a:gd name="e1" fmla="+- adjAng 8400000 0"/>
+        <a:gd name="ows" fmla="sin wd2 adjAng"/>
+        <a:gd name="ohc" fmla="cos hd2 adjAng"/>
+        <a:gd name="ox" fmla="cat2 wd2 ohc ows"/>
+        <a:gd name="oy" fmla="sat2 hd2 ohc ows"/>
+        <a:gd name="iws" fmla="sin ir e1"/>
+        <a:gd name="ihc" fmla="cos jr e1"/>
+        <a:gd name="ix" fmla="cat2 ir ihc iws"/>
+        <a:gd name="iy" fmla="sat2 jr ihc iws"/>
+        <a:gd name="x1" fmla="+- hc ox 0"/>
+        <a:gd name="y1" fmla="+- vc oy 0"/>
+        <a:gd name="x2" fmla="+- hc ix 0"/>
+        <a:gd name="y2" fmla="+- vc iy 0"/>
+      </a:gdLst>
+      <a:ahLst>
+        <a:ahPolar gdRefR="adjR" minR="0" maxR="50000" gdRefAng="adjAng" minAng="0" maxAng="21599999"><a:pos x="x1" y="y1"/></a:ahPolar>
+      </a:ahLst>
+      <a:pathLst>
+        <a:path>
+          <a:moveTo><a:pt x="x1" y="y1"/></a:moveTo>
+          <a:arcTo wR="wd2" hR="hd2" stAng="adjAng" swAng="8400000"/>
+          <a:lnTo><a:pt x="x2" y="y2"/></a:lnTo>
+          <a:arcTo wR="ir" hR="jr" stAng="e1" swAng="-8400000"/>
+          <a:close/>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+
+  <!-- Only w is given: x scales with the shape, y is in shape units; the arc radii follow their own axis. -->
+  <freeform name="13-path-width-only" sizes="900000x300000 300000x300000">
+    <a:custGeom>
+      <a:pathLst>
+        <a:path w="300">
+          <a:moveTo><a:pt x="0" y="100000"/></a:moveTo>
+          <a:arcTo wR="150" hR="100000" stAng="10800000" swAng="10800000"/>
+          <a:lnTo><a:pt x="300" y="300000"/></a:lnTo>
+          <a:lnTo><a:pt x="0" y="300000"/></a:lnTo>
+          <a:close/>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+
+  <!-- A path that draws without a moveTo starts at the origin. -->
+  <freeform name="14-no-first-move" sizes="400000x400000 800000x200000">
+    <a:custGeom>
+      <a:pathLst>
+        <a:path w="4" h="4">
+          <a:lnTo><a:pt x="4" y="1"/></a:lnTo>
+          <a:quadBezTo><a:pt x="3" y="3"/><a:pt x="1" y="4"/></a:quadBezTo>
+          <a:close/>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+
+  <!-- After a close, drawing goes on from the start of the closed figure; a second close in a row does nothing. -->
+  <freeform name="15-drawing-after-close" sizes="600000x600000 600000x1200000">
+    <a:custGeom>
+      <a:pathLst>
+        <a:path w="60" h="60">
+          <a:moveTo><a:pt x="10" y="20"/></a:moveTo>
+          <a:lnTo><a:pt x="50" y="20"/></a:lnTo>
+          <a:lnTo><a:pt x="50" y="40"/></a:lnTo>
+          <a:close/>
+          <a:close/>
+          <a:lnTo><a:pt x="0" y="60"/></a:lnTo>
+          <a:cubicBezTo><a:pt x="0" y="30"/><a:pt x="5" y="10"/><a:pt x="30" y="0"/></a:cubicBezTo>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+
+  <!-- A four-point star whose inner vertices come from sine and cosine guides. -->
+  <freeform name="16-star-from-trigonometry" sizes="1000000x1000000 2000000x900000">
+    <a:custGeom>
+      <a:avLst>
+        <a:gd name="adj" fmla="val 12500"/>
+      </a:avLst>
+      <a:gdLst>
+        <a:gd name="a" fmla="pin 0 adj 50000"/>
+        <a:gd name="iwd2" fmla="*/ wd2 a 50000"/>
+        <a:gd name="ihd2" fmla="*/ hd2 a 50000"/>
+        <a:gd name="sdx" fmla="cos iwd2 2700000"/>
+        <a:gd name="sdy" fmla="sin ihd2 2700000"/>
+        <a:gd name="sx1" fmla="+- hc 0 sdx"/>
+        <a:gd name="sx2" fmla="+- hc sdx 0"/>
+        <a:gd name="sy1" fmla="+- vc 0 sdy"/>
+        <a:gd name="sy2" fmla="+- vc sdy 0"/>
+      </a:gdLst>
+      <a:rect l="sx1" t="sy1" r="sx2" b="sy2"/>
+      <a:pathLst>
+        <a:path>
+          <a:moveTo><a:pt x="l" y="vc"/></a:moveTo>
+          <a:lnTo><a:pt x="sx1" y="sy1"/></a:lnTo>
+          <a:lnTo><a:pt x="hc" y="t"/></a:lnTo>
+          <a:lnTo><a:pt x="sx2" y="sy1"/></a:lnTo>
+          <a:lnTo><a:pt x="r" y="vc"/></a:lnTo>
+          <a:lnTo><a:pt x="sx2" y="sy2"/></a:lnTo>
+          <a:lnTo><a:pt x="hc" y="b"/></a:lnTo>
+          <a:lnTo><a:pt x="sx1" y="sy2"/></a:lnTo>
+          <a:close/>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+
+  <!-- Every formula operator feeds a vertex. -->
+  <freeform name="17-every-operator" sizes="900000x400000 300000x700000">
+    <a:custGeom>
+      <a:gdLst>
+        <a:gd name="g1" fmla="*/ w 1 3"/>
+        <a:gd name="g2" fmla="+- h 5000 g1"/>
+        <a:gd name="g3" fmla="+/ w h 7"/>
+        <a:gd name="g4" fmla="?: g2 g1 g3"/>
+        <a:gd name="g5" fmla="abs g2"/>
+        <a:gd name="g6" fmla="at2 w h"/>
+        <a:gd name="g7" fmla="cat2 w h g1"/>
+        <a:gd name="g8" fmla="cos w g6"/>
+        <a:gd name="g9" fmla="max g7 g8"/>
+        <a:gd name="g10" fmla="min g7 g8"/>
+        <a:gd name="g11" fmla="mod w h g1"/>
+        <a:gd name="g12" fmla="pin g1 g3 g11"/>
+        <a:gd name="g13" fmla="sat2 w h g1"/>
+        <a:gd name="g14" fmla="sin h g6"/>
+        <a:gd name="g15" fmla="*/ w h 1"/>
+        <a:gd name="g16" fmla="sqrt g15"/>
+        <a:gd name="g17" fmla="tan g1 1200000"/>
+        <a:gd name="g18" fmla="val 12345"/>
+        <a:gd name="g19" fmla="*/ w h 0"/>
+      </a:gdLst>
+      <a:pathLst>
+        <a:path>
+          <a:moveTo><a:pt x="g1" y="g2"/></a:moveTo>
+          <a:lnTo><a:pt x="g3" y="g4"/></a:lnTo>
+          <a:lnTo><a:pt x="g5" y="g19"/></a:lnTo>
+          <a:lnTo><a:pt x="g7" y="g8"/></a:lnTo>
+          <a:lnTo><a:pt x="g9" y="g10"/></a:lnTo>
+          <a:lnTo><a:pt x="g11" y="g12"/></a:lnTo>
+          <a:lnTo><a:pt x="g13" y="g14"/></a:lnTo>
+          <a:lnTo><a:pt x="g16" y="g17"/></a:lnTo>
+          <a:lnTo><a:pt x="g18" y="0"/></a:lnTo>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+
+  <!-- Guides that reuse a built-in name and an earlier name: each formula sees the definition before it, the path sees the last. -->
+  <freeform name="18-shadowed-names" sizes="800000x400000 200000x600000">
+    <a:custGeom>
+      <a:gdLst>
+        <a:gd name="before" fmla="val hc"/>
+        <a:gd name="hc" fmla="*/ w 3 4"/>
+        <a:gd name="after" fmla="val hc"/>
+        <a:gd name="x" fmla="val 10000"/>
+        <a:gd name="y" fmla="+- x x 0"/>
+        <a:gd name="x" fmla="+- x y 0"/>
+      </a:gdLst>
+      <a:cxnLst>
+        <a:cxn ang="0"><a:pos x="hc" y="x"/></a:cxn>
+      </a:cxnLst>
+      <a:pathLst>
+        <a:path>
+          <a:moveTo><a:pt x="before" y="t"/></a:moveTo>
+          <a:lnTo><a:pt x="after" y="b"/></a:lnTo>
+          <a:lnTo><a:pt x="hc" y="x"/></a:lnTo>
+          <a:lnTo><a:pt x="x" y="y"/></a:lnTo>
+          <a:close/>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+
+  <!-- A swing of more than a full turn, an arc with one zero radius and an arc with both. -->
+  <freeform name="19-long-and-degenerate-arcs" sizes="500000x500000 1000000x500000">
+    <a:custGeom>
+      <a:pathLst>
+        <a:path w="500" h="500" fill="none">
+          <a:moveTo><a:pt x="450" y="250"/></a:moveTo>
+          <a:arcTo wR="200" hR="200" stAng="0" swAng="29700000"/>
+          <a:arcTo wR="0" hR="0" stAng="0" swAng="5400000"/>
+          <a:lnTo><a:pt x="100" y="100"/></a:lnTo>
+        </a:path>
+        <a:path w="500" h="500" fill="darkenLess">
+          <a:moveTo><a:pt x="100" y="100"/></a:moveTo>
+          <a:arcTo wR="80" hR="0" stAng="2700000" swAng="5400000"/>
+          <a:lnTo><a:pt x="200" y="50"/></a:lnTo>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+
+  <!-- Points outside the shape, a text rectangle with its sides the wrong way round, an empty path. -->
+  <freeform name="20-outside-the-shape" sizes="400000x300000 100000x900000">
+    <a:custGeom>
+      <a:rect l="r" t="b" r="wd8" b="-20000"/>
+      <a:pathLst>
+        <a:path/>
+        <a:path extrusionOk="0">
+          <a:moveTo><a:pt x="-50000" y="vc"/></a:moveTo>
+          <a:cubicBezTo><a:pt x="l" y="-250000"/><a:pt x="r" y="-250000"/><a:pt x="450000" y="vc"/></a:cubicBezTo>
+          <a:lnTo><a:pt x="hc" y="350000"/></a:lnTo>
+          <a:close/>
+        </a:path>
+      </a:pathLst>
+    </a:custGeom>
+  </freeform>
+</freeforms>

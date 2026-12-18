@@ -1,0 +1,35 @@
+size 914400 x 685800
+guide connsiteX0 0.000
+guide connsiteY0 685800.000
+guide connsiteX1 457200.000
+guide connsiteY1 0.000
+guide connsiteX2 914400.000
+guide connsiteY2 685800.000
+path 0 fill Normal, stroke yes, extrusion yes
+  M 0.000 685800.000
+  L 457200.000 0.000
+  L 914400.000 685800.000
+  Z
+bounds 0.000 0.000 914400.000 685800.000
+site 0 0.000 685800.000 direction 0.000000
+site 1 457200.000 0.000 direction 0.000000
+site 2 914400.000 685800.000 direction 0.000000
+text 0.000 0.000 914400.000 685800.000
+
+size 1828800 x 228600
+guide connsiteX0 0.000
+guide connsiteY0 228600.000
+guide connsiteX1 914400.000
+guide connsiteY1 0.000
+guide connsiteX2 1828800.000
+guide connsiteY2 228600.000
+path 0 fill Normal, stroke yes, extrusion yes
+  M 0.000 228600.000
+  L 914400.000 0.000
+  L 1828800.000 228600.000
+  Z
+bounds 0.000 0.000 1828800.000 228600.000
+site 0 0.000 228600.000 direction 0.000000
+site 1 914400.000 0.000 direction 0.000000
+site 2 1828800.000 228600.000 direction 0.000000
+text 0.000 0.000 1828800.000 228600.000

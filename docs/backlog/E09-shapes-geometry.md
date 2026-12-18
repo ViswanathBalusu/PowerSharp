@@ -365,7 +365,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.04.06 — Custom geometry evaluation conformance
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T09.04.02, T09.03.07
 - Spec: FR-SHP-161, FR-SHP-120

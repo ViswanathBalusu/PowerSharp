@@ -1,0 +1,27 @@
+size 1000000 x 1000000
+path 0 fill Lighten, stroke yes, extrusion yes
+  M 0.000 0.000
+  L 1000000.000 0.000
+  L 0.000 1000000.000
+  Z
+path 1 fill Darken, stroke no, extrusion yes
+  M 1000000.000 0.000
+  L 1000000.000 1000000.000
+  L 0.000 1000000.000
+  Z
+bounds 0.000 0.000 1000000.000 1000000.000
+text 0.000 0.000 1000000.000 1000000.000
+
+size 3000000 x 500000
+path 0 fill Lighten, stroke yes, extrusion yes
+  M 0.000 0.000
+  L 3000000.000 0.000
+  L 0.000 500000.000
+  Z
+path 1 fill Darken, stroke no, extrusion yes
+  M 3000000.000 0.000
+  L 3000000.000 500000.000
+  L 0.000 500000.000
+  Z
+bounds 0.000 0.000 3000000.000 500000.000
+text 0.000 0.000 3000000.000 500000.000

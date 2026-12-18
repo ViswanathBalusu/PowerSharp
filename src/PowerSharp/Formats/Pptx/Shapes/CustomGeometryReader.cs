@@ -376,7 +376,7 @@ internal static class CustomGeometryReader
                 Analyze();
             }
 
-            var geometry = new CustomGeometry(_adjusts, _guides, _handles, _sites, _textRect, _paths);
+            var geometry = new CustomGeometry(_adjusts, _guides, _handles, _sites, _textRect, _paths) { ExceedsLimit = _limitExceeded };
             return new CustomGeometryRead(geometry, _children, [.. _pathAttributes], _limitExceeded, BuildPreserved());
         }
 

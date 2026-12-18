@@ -56,6 +56,12 @@ internal sealed class ReferenceGeometry
         }
     }
 
+    /// <summary>Takes a definition given as XML: an <c>a:custGeom</c>, which has the same children as a definition of the attachment.</summary>
+    internal static ReferenceGeometry Of(XElement definition)
+    {
+        return new ReferenceGeometry(definition);
+    }
+
     /// <summary>Evaluates the definition for a size, with declared adjust values that override the defaults by name.</summary>
     internal Evaluation Evaluate(double width, double height, IReadOnlyDictionary<string, double>? declared = null)
     {

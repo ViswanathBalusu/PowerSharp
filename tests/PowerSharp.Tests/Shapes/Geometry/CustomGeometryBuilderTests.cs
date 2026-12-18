@@ -43,58 +43,11 @@ public sealed class CustomGeometryBuilderTests
         return new GeometryPoint(GeometryValue.Of(x), GeometryValue.Of(y));
     }
 
-    // Custom geometry has no public evaluation yet (T09.04.06), so the literal values of the built geometry are compiled by hand into
-    // the body the evaluator runs on, and evaluated with the same path, site and text rectangle code as the presets.
-    private static EvaluatedGeometry Evaluate(CustomGeometry geometry, double width, double height)
+    private static EvaluatedGeometry Evaluate(CustomGeometry geometry, long width, long height)
     {
-        static GuideOperand Operand(GeometryValue value)
-        {
-            Assert.IsTrue(value.IsLiteral, "the builder writes literals only");
-            return GuideOperand.Of(value.Literal);
-        }
-
-        static IEnumerable<GeometryValue> Values(PathCommand command)
-        {
-            return command switch
-            {
-                MoveToCommand move => [move.Point.X, move.Point.Y],
-                LineToCommand line => [line.Point.X, line.Point.Y],
-                ArcToCommand arc => [arc.WidthRadius, arc.HeightRadius, arc.StartAngle, arc.SwingAngle],
-                QuadraticBezierToCommand quad => [quad.Control.X, quad.Control.Y, quad.End.X, quad.End.Y],
-                CubicBezierToCommand cubic => [cubic.Control1.X, cubic.Control1.Y, cubic.Control2.X, cubic.Control2.Y, cubic.End.X, cubic.End.Y],
-                _ => [],
-            };
-        }
-
-        static PathCommandKind Kind(PathCommand command)
-        {
-            return command switch
-            {
-                MoveToCommand => PathCommandKind.MoveTo,
-                LineToCommand => PathCommandKind.LineTo,
-                ArcToCommand => PathCommandKind.ArcTo,
-                QuadraticBezierToCommand => PathCommandKind.QuadraticBezierTo,
-                CubicBezierToCommand => PathCommandKind.CubicBezierTo,
-                _ => PathCommandKind.Close,
-            };
-        }
-
-        CompiledPath[] paths =
-        [
-            .. geometry.Paths.Select(static path => new CompiledPath(
-                path.Width,
-                path.Height,
-                path.Fill,
-                path.Stroke,
-                path.ExtrusionOk,
-                [.. path.Commands.Select(Kind)],
-                [.. path.Commands.SelectMany(Values).Select(Operand)])),
-        ];
-        CompiledSite[] sites = [.. geometry.ConnectionSites.Select(static site => new CompiledSite(Operand(site.Angle), Operand(site.Position.X), Operand(site.Position.Y)))];
-        GuideOperand[]? textRect = geometry.TextRect is { } rect ? [Operand(rect.Left), Operand(rect.Top), Operand(rect.Right), Operand(rect.Bottom)] : null;
-        var body = GeometryBody.Create([], sites, textRect, paths);
-        return GeometryEvaluator.EvaluateDefinition(GuideProgram.Compile([], []), body, width, height, null, default);
+        return GeometryEvaluator.Evaluate(geometry, L(width), L(height));
     }
+
     private static void AssertSegment(EvaluatedSegment actual, SegmentKind kind, params double[] coordinates)
     {
         Assert.AreEqual(kind, actual.Kind);
