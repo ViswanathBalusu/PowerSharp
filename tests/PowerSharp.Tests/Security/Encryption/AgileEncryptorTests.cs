@@ -530,19 +530,6 @@ public sealed class AgileEncryptorTests
     }
 
     [TestMethod]
-    public void Write_StandardEncryption_IsRefusedWithPS3207()
-    {
-        using var run = new Run();
-        using Presentation presentation = PresentationWithPassword(new EncryptionSettings { Kind = EncryptionKind.Standard });
-
-        UnsupportedFormatException exception = Assert.ThrowsExactly<UnsupportedFormatException>(
-            () => EncryptedContainerWriter.Write(run.Plaintext(10), DocumentFormat.Pptx, presentation.Security, Stream.Null, run.Scope));
-
-        Assert.AreEqual("PS3207", exception.Code.Value);
-        CollectionAssert.Contains(run.Codes, "PS3207");
-    }
-
-    [TestMethod]
     public void Write_Rc4KindOnAPackage_IsWrittenAsAgileEncryption()
     {
         using var run = new Run();

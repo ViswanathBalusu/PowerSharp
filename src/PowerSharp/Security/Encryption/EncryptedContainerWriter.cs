@@ -2,7 +2,6 @@
 
 using System;
 using System.IO;
-using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Packaging.Cfb;
 using PowerSharp.Primitives.Blobs;
@@ -27,8 +26,8 @@ namespace PowerSharp.Security.Encryption;
 /// The six package formats (PPTX, PPTM, PPSX, PPSM, POTX, POTM) differ only inside the package, so they are encrypted the same way and the format does not change
 /// a byte of the container (FR-SEC-056); flat OPC XML and the binary formats are not packages and are refused. The settings of agile encryption come from
 /// <see cref="SecuritySettings.CurrentSettings"/>: AES-CBC with its hash, key size and spin count. An OOXML package is never RC4-encrypted, so
-/// <see cref="EncryptionKind.Rc4CryptoApi"/> is written as agile encryption with the same values; <see cref="EncryptionKind.Standard"/> has no writer yet and is
-/// refused with PS3207.
+/// <see cref="EncryptionKind.Rc4CryptoApi"/> is written as agile encryption with the same values; <see cref="EncryptionKind.Standard"/> is written by
+/// <see cref="StandardEncryptor"/> (AES-128-ECB with SHA-1, no integrity value; it reports PS3201, FR-SEC-054).
 /// </para>
 /// <para>
 /// The package is read from its blob in segments and encrypted on the fly, twice (once for the HMAC that <c>EncryptionInfo</c> carries, once into the file), so
@@ -58,7 +57,6 @@ internal static class EncryptedContainerWriter
     /// <exception cref="ArgumentNullException"><paramref name="package"/>, <paramref name="output"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="format"/> is not an OOXML package format.</exception>
     /// <exception cref="ArgumentException"><paramref name="output"/> cannot be written.</exception>
-    /// <exception cref="UnsupportedFormatException">The settings ask for standard encryption, which is not written yet (PS3207).</exception>
     /// <exception cref="ResourceLimitExceededException">The spin count or the size of the encrypted package exceeds a limit (PS0511).</exception>
     /// <exception cref="CorruptDocumentException">The package changed its length while it was written (PS0553).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
@@ -81,11 +79,8 @@ internal static class EncryptedContainerWriter
 
         if (settings.Kind == EncryptionKind.Standard)
         {
-            throw AgileKeyDerivation.Fail(
-                scope,
-                DiagnosticDescriptors.UnsupportedEncryptionSchemeOrAlgorithm,
-                "Standard encryption is not written yet; use agile encryption.",
-                structural: false);
+            WriteStandard(package, password.AsSpan(), output, scope, random ?? RandomSource.System);
+            return;
         }
 
         WriteAgile(package, AgileEncryptionParameters.FromSettings(settings), password.AsSpan(), output, scope, random ?? RandomSource.System);
@@ -115,6 +110,38 @@ internal static class EncryptedContainerWriter
         IBlobSource encryptedPackage = encryptor.CreatePackageSource(package, scope);
         AgileDataIntegrity integrity = encryptor.ComputeDataIntegrity(encryptedPackage, scope);
         byte[] encryptionInfo = AgileEncryptor.WriteEncryptionInfo(encryptor.Describe(integrity));
+
+        using var file = CompoundFile.Create(CfbVersion.V3);
+        CfbStorage root = file.Root;
+        DataSpacesWriter.Write(root);
+        root.AddStream(EncryptionInfoStreamName).SetContent(encryptionInfo);
+        root.AddStream(EncryptedPackageStreamName).SetContent(encryptedPackage);
+        file.Save(output, new CfbWriteOptions(), scope);
+    }
+
+    /// <summary>
+    /// Writes the compound file of a package encrypted with standard encryption: AES-128 in ECB mode with SHA-1, as <see cref="StandardEncryptor"/> writes it
+    /// (FR-SEC-054). It reports <c>PS3201</c>. The data-space streams are the same as for agile encryption (SR-SEC-005).
+    /// </summary>
+    /// <param name="package">The plaintext package.</param>
+    /// <param name="password">The password as UTF-16 code units; it is not kept.</param>
+    /// <param name="output">A writable stream; it is written from its current position and not sought or closed.</param>
+    /// <param name="scope">The operation scope.</param>
+    /// <param name="random">The source of the random values.</param>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="CorruptDocumentException">The package changed its length (PS0553).</exception>
+    /// <exception cref="ResourceLimitExceededException">The size of the encrypted package exceeds a limit (PS0511).</exception>
+    /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
+    internal static void WriteStandard(IBlobSource package, ReadOnlySpan<char> password, Stream output, OperationScope scope, IRandomSource random)
+    {
+        ArgumentNullException.ThrowIfNull(package);
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(scope);
+        ArgumentNullException.ThrowIfNull(random);
+
+        using var encryptor = StandardEncryptor.Create(password, random, scope);
+        IBlobSource encryptedPackage = encryptor.CreatePackageSource(package, scope);
+        byte[] encryptionInfo = encryptor.WriteEncryptionInfo();
 
         using var file = CompoundFile.Create(CfbVersion.V3);
         CfbStorage root = file.Root;
