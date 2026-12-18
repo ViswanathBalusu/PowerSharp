@@ -75,7 +75,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.01.05 — Theme part reader
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T08.01.04, S21.01, S04.07
 - Spec: SR-THM-001..009
