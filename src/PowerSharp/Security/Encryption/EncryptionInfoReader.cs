@@ -707,7 +707,8 @@ internal static class EncryptionInfoReader
     }
 
     // The CSP name is null-terminated UTF-16LE (SR-SEC-004); a missing terminator is tolerated and the name ends where the header does.
-    private static string CspNameOf(ReadOnlySpan<byte> bytes)
+    // The header of the RC4 CryptoAPI session of a PPT (T32.02.01) has the same layout and reads its name here.
+    internal static string CspNameOf(ReadOnlySpan<byte> bytes)
     {
         int length = 0;
         while (length + 1 < bytes.Length && (bytes[length] != 0 || bytes[length + 1] != 0))

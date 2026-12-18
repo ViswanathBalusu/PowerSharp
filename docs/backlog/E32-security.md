@@ -127,7 +127,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.02.01 — CryptSession10Container parsing
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T22.02.05
 - Spec: FR-SEC-070, SR-SEC-006
