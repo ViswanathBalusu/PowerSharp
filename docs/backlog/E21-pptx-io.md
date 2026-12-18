@@ -292,11 +292,11 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.03.07 — TR-ARC-002 injection test on the framework
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T21.03.04, T21.03.05
 - Spec: TR-ARC-002
-- Files: tests/PowerSharp.Conformance/Pptx/PreservationInjectionTests.cs, tests/PowerSharp.Conformance/Pptx/SyntheticPartKinds.cs
+- Files: tests/PowerSharp.Tests/Formats/Pptx/Preservation/PreservationInjectionTests.cs, tests/PowerSharp.Tests/Formats/Pptx/Preservation/SyntheticPartKinds.cs (the framework is internal, and only PowerSharp.Tests sees internals)
 - Done when: Synthetic part kinds read and written through the framework receive injected unknown elements, attributes, extensions, alternate content and parts at every anchor kind, and re-emission is byte-identical.
 - Tests: The injection test itself; the real part kinds are covered by T21.16.05.
 
