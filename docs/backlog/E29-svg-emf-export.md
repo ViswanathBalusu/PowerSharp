@@ -445,7 +445,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.10.01 — Link elements
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T29.03.01
 - Spec: FR-SVG-080, FR-SVG-081
