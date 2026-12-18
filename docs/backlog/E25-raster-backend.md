@@ -157,7 +157,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.02.03 — Thin strokes below one device pixel
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Priority: P1
 - Estimate: S
 - Depends on: T25.02.01
