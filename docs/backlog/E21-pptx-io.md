@@ -674,7 +674,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.09.06 — Saving slide subsets
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T21.09.02, T21.04.02
 - Spec: FR-PPTX-009

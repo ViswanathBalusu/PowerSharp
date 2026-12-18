@@ -191,6 +191,10 @@ internal sealed class PresentationPartWriter
     private readonly PptxElementHandlerTable _handlers;
     private readonly PptxExtensionTable _extensionTable;
     private readonly ExtensionListHandler _extensions;
+    private readonly SlideSubsetPlan? _subset;
+
+    // The custom shows of the save, set by Write: those of the subset plan, trimmed, or every show of the presentation.
+    private IReadOnlyList<PlannedCustomShow> _shows = [];
 
     /// <summary>Initializes a writer of the presentation part of a save.</summary>
     /// <param name="presentation">The presentation to write.</param>
@@ -200,8 +204,10 @@ internal sealed class PresentationPartWriter
     /// <param name="readContext">The markup-compatibility values of the part as it was read, which give the order of the tokens on the root, or <see langword="null"/>.</param>
     /// <param name="handlers">The element hand-off table; <see cref="PptxElementHandlers.Default"/> when <see langword="null"/>.</param>
     /// <param name="extensions">The extension table; <see cref="PptxExtensions.Default"/> when <see langword="null"/>.</param>
+    /// <param name="subset">The plan of a save of selected slides (<see cref="SlideSubsetPlanner.Plan"/>, FR-PPTX-009), or <see langword="null"/> to write every slide; it must be the plan that <see cref="PlanRelationships"/> was given.</param>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> or <paramref name="relationships"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="conformance"/> is <see cref="OoxmlConformance.AsLoaded"/> or not a member.</exception>
+    /// <exception cref="ArgumentException"><paramref name="subset"/> is a plan for another presentation.</exception>
     public PresentationPartWriter(
         Presentation presentation,
         PresentationPartRelationships relationships,
@@ -209,10 +215,16 @@ internal sealed class PresentationPartWriter
         IReadOnlyDictionary<ModelNode, ExtensionListLayout>? extensionLists = null,
         McePartContext? readContext = null,
         PptxElementHandlerTable? handlers = null,
-        PptxExtensionTable? extensions = null)
+        PptxExtensionTable? extensions = null,
+        SlideSubsetPlan? subset = null)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(relationships);
+        if (subset is not null && !ReferenceEquals(subset.Presentation, presentation))
+        {
+            throw new ArgumentException("The slide subset plan is for another presentation.", nameof(subset));
+        }
+
         if (conformance is not (OoxmlConformance.Transitional or OoxmlConformance.Strict or OoxmlConformance.Ecma376First))
         {
             throw new ArgumentOutOfRangeException(nameof(conformance), conformance, "The conformance class of a write is Transitional, Strict or Ecma376First.");
@@ -226,6 +238,7 @@ internal sealed class PresentationPartWriter
         _handlers = handlers ?? PptxElementHandlers.Default;
         _extensionTable = extensions ?? PptxExtensions.Default;
         _extensions = extensions is null ? ExtensionListHandler.Default : new ExtensionListHandler(extensions);
+        _subset = subset;
     }
 
     // ---- relationships --------------------------------------------------------------------------------------------------------------------------------------------
@@ -243,19 +256,26 @@ internal sealed class PresentationPartWriter
     /// <see cref="Presentation.ExistingCustomData"/>; it is called at the place of the custom XML items in the order of SR-PPTX-005. <see langword="null"/> when the save
     /// plans no customer data.
     /// </param>
+    /// <param name="subset">The plan of a save of selected slides (<see cref="SlideSubsetPlanner.Plan"/>, FR-PPTX-009), or <see langword="null"/> to relate to every slide. A slide that the plan leaves out gets no relationship, and the one that the part had to it is dropped.</param>
     /// <returns>The plan.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> or <paramref name="pagePart"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException"><paramref name="existing"/> is not initialized or holds <see langword="null"/>, or <paramref name="source"/> is <c>default</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="existing"/> is not initialized or holds <see langword="null"/>, <paramref name="source"/> is <c>default</c>, or <paramref name="subset"/> is a plan for another presentation.</exception>
     public static PresentationPartRelationships PlanRelationships(
         Presentation presentation,
         PartName source,
         ImmutableArray<Relationship> existing,
         Func<SlideBase, PartName> pagePart,
         IReadOnlyList<PresentationPartTarget>? otherTargets = null,
-        Func<ImmutableArray<Relationship>, CustomerDataPlan>? customerData = null)
+        Func<ImmutableArray<Relationship>, CustomerDataPlan>? customerData = null,
+        SlideSubsetPlan? subset = null)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(pagePart);
+        if (subset is not null && !ReferenceEquals(subset.Presentation, presentation))
+        {
+            throw new ArgumentException("The slide subset plan is for another presentation.", nameof(subset));
+        }
+
         if (existing.IsDefault)
         {
             throw new ArgumentException("The relationships are not initialized.", nameof(existing));
@@ -283,7 +303,8 @@ internal sealed class PresentationPartWriter
             links.Add(new Link(PartKind.HandoutMaster, pagePart(handoutMaster), handoutMaster));
         }
 
-        foreach (Slide slide in presentation.Slides)
+        IEnumerable<Slide> slides = subset is null ? presentation.Slides : subset.Slides;
+        foreach (Slide slide in slides)
         {
             links.Add(new Link(PartKind.Slide, pagePart(slide), slide));
         }
@@ -450,10 +471,10 @@ internal sealed class PresentationPartWriter
         PresentationSettings settings = _presentation.Settings;
         var emitter = new PreservedXmlEmitter(scope, _readContext, partName);
         _ = emitter.Plan(settings);
-        CustomShowCollection shows = _presentation.CustomShows;
-        foreach (CustomShow show in shows)
+        _shows = WrittenCustomShows();
+        foreach (PlannedCustomShow planned in _shows)
         {
-            _ = emitter.Plan(show);
+            _ = emitter.Plan(planned.Show);
         }
 
         PhotoAlbumSettings? album = _presentation.PhotoAlbum;
@@ -492,10 +513,10 @@ internal sealed class PresentationPartWriter
     private void UseNamespaces(NamespaceOrder namespaces)
     {
         bool relationships = _presentation.Masters.Count > 0 || _presentation.NotesMaster is not null || _presentation.HandoutMaster is not null
-            || _presentation.Slides.Count > 0 || _relationships.CustomerData is { HasContent: true } || HasRowWriter(PptxNames.EmbeddedFontLst);
-        foreach (CustomShow show in _presentation.CustomShows)
+            || WrittenSlideCount() > 0 || _relationships.CustomerData is { HasContent: true } || HasRowWriter(PptxNames.EmbeddedFontLst);
+        foreach (PlannedCustomShow planned in _shows)
         {
-            relationships |= show.Slides.Count > 0;
+            relationships |= planned.Slides.Length > 0;
         }
 
         if (HasRowWriter(PptxNames.DefaultTextStyle))
@@ -509,9 +530,9 @@ internal sealed class PresentationPartWriter
         }
 
         UseExtensionNamespaces(namespaces, PptxNames.Presentation, _presentation);
-        foreach (CustomShow show in _presentation.CustomShows)
+        foreach (PlannedCustomShow planned in _shows)
         {
-            UseExtensionNamespaces(namespaces, "custShow", show);
+            UseExtensionNamespaces(namespaces, "custShow", planned.Show);
         }
 
         if (_presentation.PhotoAlbum is { } album)
@@ -622,7 +643,7 @@ internal sealed class PresentationPartWriter
 
                 break;
             case SlotSlides:
-                WriteIdList(writer, "sldIdLst", "sldId", _presentation.Slides, withId: true);
+                WriteIdList(writer, "sldIdLst", "sldId", _subset is null ? _presentation.Slides : (IEnumerable<SlideBase>)_subset.Slides, withId: true);
                 break;
             case SlotSlideSize:
                 WriteSlideSize(writer, _presentation.SlideSize);
@@ -753,22 +774,22 @@ internal sealed class PresentationPartWriter
     // SR-DOM-007. The known children of p:custShow are p:sldLst (0) and p:extLst (1), which the anchors of the reader count.
     private void WriteCustomShows(PptxXmlWriter writer, PreservedXmlEmitter emitter)
     {
-        CustomShowCollection shows = _presentation.CustomShows;
-        if (shows.Count == 0)
+        if (_shows.Count == 0)
         {
             return;
         }
 
         writer.StartElement(PrefixP, "custShowLst");
-        foreach (CustomShow show in shows)
+        foreach (PlannedCustomShow planned in _shows)
         {
+            CustomShow show = planned.Show;
             writer.StartElement(PrefixP, "custShow", s_customShowOrder);
             writer.WriteAttribute("name", TagsMapper.EscapeUnrepresentable(show.Name));
             writer.WriteInt64("id", show.Id);
             _ = emitter.WriteAttributes(writer.Writer, show);
             WriteGap(writer, emitter, show, 0, null);
             writer.StartElement(PrefixP, "sldLst");
-            foreach (Slide slide in show.Slides)
+            foreach (Slide slide in planned.Slides)
             {
                 writer.StartElement(PrefixP, "sld", s_relationshipOrder);
                 writer.WriteAttribute(RelationshipId, IdOf(slide));
@@ -783,6 +804,28 @@ internal sealed class PresentationPartWriter
         }
 
         writer.EndElement();
+    }
+
+    // The custom shows of the save with the slides of each: those of the subset plan (FR-PPTX-009), or every show of the presentation as it is.
+    private ImmutableArray<PlannedCustomShow> WrittenCustomShows()
+    {
+        if (_subset is not null)
+        {
+            return _subset.CustomShows;
+        }
+
+        ImmutableArray<PlannedCustomShow>.Builder shows = ImmutableArray.CreateBuilder<PlannedCustomShow>(_presentation.CustomShows.Count);
+        foreach (CustomShow show in _presentation.CustomShows)
+        {
+            shows.Add(new PlannedCustomShow(show, [.. show.Slides]));
+        }
+
+        return shows.MoveToImmutable();
+    }
+
+    private int WrittenSlideCount()
+    {
+        return _subset is null ? _presentation.Slides.Count : _subset.Slides.Length;
     }
 
     // SR-DOM-008: the declared attributes; the one known child is p:extLst.
