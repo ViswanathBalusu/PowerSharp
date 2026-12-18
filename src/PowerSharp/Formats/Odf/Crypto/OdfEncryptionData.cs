@@ -8,6 +8,7 @@ using PowerSharp.Formats.Odf.Manifest;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Security;
+using PowerSharp.Security.Kdf;
 
 namespace PowerSharp.Formats.Odf.Crypto;
 
@@ -23,7 +24,10 @@ internal enum OdfEntryCipher
     /// <summary><c>http://www.w3.org/2001/04/xmlenc#aes256-cbc</c>: AES-256 in cipher-block-chaining mode, the cipher of ODF 1.2 and 1.3.</summary>
     Aes256Cbc,
 
-    /// <summary><c>http://www.w3.org/2009/xmlenc11#aes256-gcm</c>: AES-256 in Galois/counter mode, the authenticated cipher of ODF 1.4.</summary>
+    /// <summary>
+    /// <c>http://www.w3.org/2009/xmlenc11#aes256-gcm</c>: AES-256 in Galois/counter mode, the authenticated cipher that LibreOffice writes with
+    /// Argon2id (FR-ODP-347; <see cref="OdfGcmCipher"/>).
+    /// </summary>
     Aes256Gcm,
 }
 
@@ -49,10 +53,14 @@ internal enum OdfKeyDerivation
     /// <summary>The name is missing or is none of the ones below.</summary>
     Unknown = 0,
 
-    /// <summary><c>PBKDF2</c>: PBKDF2 with HMAC-SHA1 (RFC 8018).</summary>
+    /// <summary><c>PBKDF2</c> or <c>urn:oasis:names:tc:opendocument:xmlns:manifest:1.0#pbkdf2</c>: PBKDF2 with HMAC-SHA1 (RFC 8018).</summary>
     Pbkdf2HmacSha1,
 
-    /// <summary>Argon2id (RFC 9106), the derivation of ODF 1.4 with AES-GCM.</summary>
+    /// <summary>
+    /// Argon2id (RFC 9106), the derivation that producers pair with AES-GCM: LibreOffice's
+    /// <c>urn:org:documentfoundation:names:experimental:office:manifest:argon2id</c>, the
+    /// <c>urn:oasis:names:tc:opendocument:xmlns:manifest:1.5#argon2id</c> of the next ODF edition, or the bare name.
+    /// </summary>
     Argon2id,
 }
 
@@ -122,6 +130,9 @@ internal sealed record OdfEncryptionData(
     /// <summary>The <c>manifest:algorithm-name</c> of the legacy cipher.</summary>
     internal const string BlowfishCfbName = "Blowfish CFB";
 
+    /// <summary>The URN that ODF 1.4 Part 2 section 4.16.1 defines as another name of <see cref="BlowfishCfbName"/>.</summary>
+    internal const string BlowfishUrn = "urn:oasis:names:tc:opendocument:xmlns:manifest:1.0#blowfish";
+
     /// <summary>The <c>manifest:algorithm-name</c> of AES-256-CBC (XML Encryption 1.0).</summary>
     internal const string Aes256CbcName = "http://www.w3.org/2001/04/xmlenc#aes256-cbc";
 
@@ -150,6 +161,7 @@ internal sealed record OdfEncryptionData(
     private const string Sha1ChecksumTypeSuffix = "#sha1-1k";
     private const string Sha256ChecksumTypeSuffix = "#sha256-1k";
     private const string Pbkdf2Name = "PBKDF2";
+    private const string Pbkdf2Urn = "urn:oasis:names:tc:opendocument:xmlns:manifest:1.0#pbkdf2";
     private const string Argon2idSuffix = "argon2id";
     private const int Sha1Length = 20;
     private const int Sha256Length = 32;
@@ -186,6 +198,11 @@ internal sealed record OdfEncryptionData(
         _ => null,
     };
 
+    /// <summary>Gets the Argon2id parameters of the manifest, or <see langword="null"/> when one of the three is missing.</summary>
+    public Argon2Parameters? Argon2Parameters => Argon2Iterations is { } passes && Argon2MemoryKiB is { } memory && Argon2Lanes is { } lanes
+        ? new Argon2Parameters(passes, memory, lanes)
+        : null;
+
     /// <summary>Gets the size in bytes of <see cref="Checksum"/> that <see cref="ChecksumKind"/> needs (20 or 32), or <see langword="null"/> when there is no checksum.</summary>
     public int? ExpectedChecksumLength => ChecksumKind switch
     {
@@ -195,8 +212,7 @@ internal sealed record OdfEncryptionData(
     };
 
     /// <summary>
-    /// Gets a value indicating whether a reader of this library can decrypt the entry: <see cref="Check"/> finds nothing wrong. AES-256-GCM with
-    /// Argon2id is not read yet (FR-ODP-347).
+    /// Gets a value indicating whether a reader of this library can decrypt the entry: <see cref="Check"/> finds nothing wrong.
     /// </summary>
     public bool IsSupportedForReading => Check(string.Empty) is null;
 
@@ -206,7 +222,7 @@ internal sealed record OdfEncryptionData(
     public static OdfEntryCipher Classify(string? algorithmName)
     {
         string name = algorithmName?.Trim() ?? string.Empty;
-        if (name.Equals(BlowfishCfbName, StringComparison.OrdinalIgnoreCase))
+        if (name.Equals(BlowfishCfbName, StringComparison.OrdinalIgnoreCase) || name.Equals(BlowfishUrn, StringComparison.OrdinalIgnoreCase))
         {
             return OdfEntryCipher.BlowfishCfb;
         }
@@ -222,7 +238,9 @@ internal sealed record OdfEncryptionData(
     /// <summary>
     /// Checks the data for what a reader needs, in this order: OpenPGP key transport, the cipher, the key derivation, the start key hash and the
     /// checksum type (PS2336 when the library does not implement them, <see cref="EncryptionRejection.IsStructural"/> <see langword="false"/>),
-    /// then the sizes of the IV, the salt, the iteration count, the derived key and the checksum (PS3208 when they contradict the algorithm).
+    /// then the sizes of the IV and the salt, the iteration count of PBKDF2 or the parameters of Argon2id, the derived key and the checksum
+    /// (PS3208 when they contradict the algorithm or exceed what is accepted: <see cref="OdfEncryptionOptions.MaxPbkdf2Iterations"/> iterations,
+    /// <see cref="OdfGcmCipher.MaxArgon2MemoryKiB"/> of memory and <see cref="OdfGcmCipher.MaxArgon2Work"/> of work).
     /// </summary>
     /// <param name="partName">The <c>manifest:full-path</c> of the entry, reported as the part the rejection concerns.</param>
     /// <returns>The first problem found, or <see langword="null"/> when the entry can be decrypted. The message names no text of the document.</returns>
@@ -239,13 +257,13 @@ internal sealed record OdfEncryptionData(
             return Unsupported("The entry is encrypted with an algorithm that is not supported.", partName);
         }
 
-        OdfKeyDerivation derivation = KeyDerivation;
-        if (cipher == OdfEntryCipher.Aes256Gcm || derivation == OdfKeyDerivation.Argon2id)
+        if (cipher == OdfEntryCipher.Aes256Gcm && !OdfGcmCipher.IsSupported)
         {
-            return Unsupported("The entry uses AES-256-GCM or Argon2id encryption (ODF 1.4), which is not supported yet.", partName);
+            return Unsupported("The entry is encrypted with AES-256-GCM, which this platform does not implement.", partName);
         }
 
-        if (derivation == OdfKeyDerivation.Unknown)
+        OdfKeyDerivation derivation = KeyDerivation;
+        if (derivation == OdfKeyDerivation.Unknown || (cipher == OdfEntryCipher.BlowfishCfb && derivation != OdfKeyDerivation.Pbkdf2HmacSha1))
         {
             return Unsupported("The entry uses a key derivation that is not supported.", partName);
         }
@@ -262,7 +280,7 @@ internal sealed record OdfEncryptionData(
             return Unsupported("The entry uses a checksum type that is not supported.", partName);
         }
 
-        return CheckStructure(cipher, partName);
+        return CheckStructure(cipher, derivation, partName);
     }
 
     private static OdfStartKeyHash ClassifyStartKey(string name)
@@ -284,13 +302,15 @@ internal sealed record OdfEncryptionData(
     private static OdfKeyDerivation ClassifyDerivation(string? name)
     {
         string trimmed = name?.Trim() ?? string.Empty;
-        if (trimmed.Equals(Pbkdf2Name, StringComparison.OrdinalIgnoreCase))
+        if (trimmed.Equals(Pbkdf2Name, StringComparison.OrdinalIgnoreCase) || trimmed.Equals(Pbkdf2Urn, StringComparison.OrdinalIgnoreCase))
         {
             return OdfKeyDerivation.Pbkdf2HmacSha1;
         }
 
-        // ODF 1.4 names Argon2id by a URN ("...:argon2id", also LibreOffice's experimental one) or by the bare name.
-        return trimmed.Equals(Argon2idSuffix, StringComparison.OrdinalIgnoreCase) || trimmed.EndsWith(":" + Argon2idSuffix, StringComparison.OrdinalIgnoreCase)
+        // Argon2id is named by a URN that ends in ":argon2id" (LibreOffice's experimental one) or "#argon2id" (the next ODF edition), or by the bare name.
+        return trimmed.Equals(Argon2idSuffix, StringComparison.OrdinalIgnoreCase)
+            || trimmed.EndsWith(":" + Argon2idSuffix, StringComparison.OrdinalIgnoreCase)
+            || trimmed.EndsWith("#" + Argon2idSuffix, StringComparison.OrdinalIgnoreCase)
             ? OdfKeyDerivation.Argon2id
             : OdfKeyDerivation.Unknown;
     }
@@ -311,7 +331,7 @@ internal sealed record OdfEncryptionData(
         return trimmed.EndsWith(Sha256ChecksumTypeSuffix, StringComparison.OrdinalIgnoreCase) ? OdfChecksumKind.Sha256First1K : OdfChecksumKind.Unknown;
     }
 
-    private EncryptionRejection? CheckStructure(OdfEntryCipher cipher, string partName)
+    private EncryptionRejection? CheckStructure(OdfEntryCipher cipher, OdfKeyDerivation derivation, string partName)
     {
         int ivLength = ExpectedInitialisationVectorLength!.Value;
         if (InitialisationVector.Length != ivLength)
@@ -326,16 +346,9 @@ internal sealed record OdfEncryptionData(
             return Damaged("The key derivation of the entry has no salt.", partName);
         }
 
-        if (IterationCount is not { } iterations)
+        if ((derivation == OdfKeyDerivation.Argon2id ? CheckArgon2(partName) : CheckPbkdf2(partName)) is { } derivationProblem)
         {
-            return Damaged("The key derivation of the entry has no valid iteration count.", partName);
-        }
-
-        if (iterations > OdfEncryptionOptions.MaxPbkdf2Iterations)
-        {
-            return Damaged(
-                string.Create(CultureInfo.InvariantCulture, $"The iteration count of the entry is {iterations}, more than the {OdfEncryptionOptions.MaxPbkdf2Iterations} that are accepted."),
-                partName);
+            return derivationProblem;
         }
 
         int keyLength = ExpectedKeyLength!.Value;
@@ -350,6 +363,54 @@ internal sealed record OdfEncryptionData(
         {
             return Damaged(
                 string.Create(CultureInfo.InvariantCulture, $"The checksum of the entry has {Checksum.Length} bytes, not the {checksumLength} that its checksum type needs."),
+                partName);
+        }
+
+        return null;
+    }
+
+    private EncryptionRejection? CheckPbkdf2(string partName)
+    {
+        if (IterationCount is not { } iterations)
+        {
+            return Damaged("The key derivation of the entry has no valid iteration count.", partName);
+        }
+
+        if (iterations > OdfEncryptionOptions.MaxPbkdf2Iterations)
+        {
+            return Damaged(
+                string.Create(CultureInfo.InvariantCulture, $"The iteration count of the entry is {iterations}, more than the {OdfEncryptionOptions.MaxPbkdf2Iterations} that are accepted."),
+                partName);
+        }
+
+        return null;
+    }
+
+    // RFC 9106 section 3.1 ranges, then the ceilings of a hostile manifest: the memory and the work (passes times blocks) that a reader accepts.
+    private EncryptionRejection? CheckArgon2(string partName)
+    {
+        if (Argon2Parameters is not { } parameters)
+        {
+            return Damaged("The Argon2id key derivation of the entry lacks its number of passes, its memory or its lanes.", partName);
+        }
+
+        if (!parameters.IsValid())
+        {
+            return Damaged("The Argon2id parameters of the entry are outside the ranges of RFC 9106.", partName);
+        }
+
+        if (parameters.MemoryKiB > OdfGcmCipher.MaxArgon2MemoryKiB)
+        {
+            return Damaged(
+                string.Create(CultureInfo.InvariantCulture, $"The Argon2id memory of the entry is {parameters.MemoryKiB} KiB, more than the {OdfGcmCipher.MaxArgon2MemoryKiB} KiB that are accepted."),
+                partName);
+        }
+
+        long work = (long)parameters.Iterations * parameters.MemoryKiB;
+        if (work > OdfGcmCipher.MaxArgon2Work)
+        {
+            return Damaged(
+                string.Create(CultureInfo.InvariantCulture, $"The Argon2id work of the entry is {work} blocks (passes times memory), more than the {OdfGcmCipher.MaxArgon2Work} that are accepted."),
                 partName);
         }
 

@@ -1213,7 +1213,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.20.01 — AES-256-GCM with Argon2id
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: L
 - Depends on: T23.14.03
 - Spec: FR-ODP-347

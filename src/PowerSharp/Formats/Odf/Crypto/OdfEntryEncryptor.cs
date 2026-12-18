@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.IO.Compression;
 using System.Runtime.ExceptionServices;
 using System.Security.Cryptography;
 using System.Threading;
@@ -13,6 +14,7 @@ using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Primitives.Progress;
 using PowerSharp.Primitives.Threading;
 using PowerSharp.Security;
 
@@ -58,9 +60,15 @@ internal sealed record OdfEncryptedEntry(string Path, IBlobSource Ciphertext, Od
 /// <see cref="ParallelismPolicy"/>: in parallel where the platform has threads, in index order otherwise (NFR-ODP-004).
 /// </para>
 /// <para>
-/// Only AES-256-CBC is written. AES-256-GCM (<see cref="OdfCipher.Aes256Gcm"/>) is ODF 1.4 encryption that a later task adds (FR-ODP-347) and fails
-/// with PS2336; Blowfish is never written (FR-ODP-345). The encryptor is thread-safe for <see cref="EncryptAll"/> calls only in so far as each call
-/// owns its inputs; it is meant for one save.
+/// <b>AES-256-GCM.</b> With <see cref="OdfCipher.Aes256Gcm"/> (FR-ODP-347) the key is Argon2id of the start key (<see cref="OdfGcmCipher"/>,
+/// with <see cref="OdfGcmCipher.DefaultArgon2"/>) and one random 16-byte salt for the whole save, derived once, on the first call that needs it,
+/// and cleared by <see cref="Dispose"/>; every entry gets a random 12-byte nonce, drawn in the order of the list after the salt. The deflated entry
+/// is encrypted in one piece and stored as the ciphertext followed by the 16-byte tag; the manifest gets no checksum, because the tag
+/// authenticates the entry, and names Argon2id as LibreOffice does.
+/// </para>
+/// <para>
+/// Blowfish is never written (FR-ODP-345). The encryptor is thread-safe for <see cref="EncryptAll"/> calls only in so far as each call owns its
+/// inputs; it is meant for one save.
 /// </para>
 /// </remarks>
 internal sealed class OdfEntryEncryptor : IDisposable
@@ -77,6 +85,9 @@ internal sealed class OdfEntryEncryptor : IDisposable
     /// <summary>The size of the salt and of the IV: 16 bytes.</summary>
     internal const int SaltBytes = 16;
 
+    /// <summary>The size of the stored bytes of an AES-GCM entry beyond its deflated plaintext: the tag.</summary>
+    internal const int GcmOverheadBytes = OdfGcmCipher.TagBytes;
+
     private const string MetaInfPrefix = "META-INF/";
 
     private readonly OdfEncryptionOptions _options;
@@ -84,7 +95,10 @@ internal sealed class OdfEntryEncryptor : IDisposable
     private readonly IRandomSource _random;
     private readonly int _compressionLevel;
     private readonly int? _maxDegreeOfParallelism;
+    private readonly object _gcmGate = new();
     private byte[]? _startKey;
+    private byte[]? _gcmKey;
+    private byte[]? _gcmSalt;
 
     /// <summary>Initializes an encryptor for one save.</summary>
     /// <param name="password">The password. Its start key is derived at once; the encryptor does not keep it and the caller disposes it.</param>
@@ -166,7 +180,7 @@ internal sealed class OdfEntryEncryptor : IDisposable
     /// <returns>The ciphertext and its description.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ObjectDisposedException">The encryptor is disposed.</exception>
-    /// <exception cref="UnsupportedFormatException">The cipher of the options is AES-256-GCM, which is not written yet (PS2336).</exception>
+    /// <exception cref="UnsupportedFormatException">The cipher of the options is AES-256-GCM and the platform does not implement it (PS2336).</exception>
     /// <exception cref="ResourceLimitExceededException">The entry exceeds a limit of the operation, or the store cannot take the ciphertext (PS0511).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
     internal OdfEncryptedEntry Encrypt(string path, IBlobSource plaintext)
@@ -183,16 +197,17 @@ internal sealed class OdfEntryEncryptor : IDisposable
     /// <exception cref="ArgumentNullException"><paramref name="inputs"/> or one of its members is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">A path is not one that the package encrypts (see <see cref="IsEncrypted"/>).</exception>
     /// <exception cref="ObjectDisposedException">The encryptor is disposed.</exception>
-    /// <exception cref="UnsupportedFormatException">The cipher of the options is AES-256-GCM, which is not written yet (PS2336).</exception>
-    /// <exception cref="ResourceLimitExceededException">An entry exceeds a limit of the operation, or the store cannot take the ciphertext (PS0511).</exception>
+    /// <exception cref="UnsupportedFormatException">The cipher of the options is AES-256-GCM and the platform does not implement it (PS2336).</exception>
+    /// <exception cref="ResourceLimitExceededException">An entry exceeds a limit of the operation, the Argon2id memory exceeds the memory budget, or the store cannot take the ciphertext (PS0511).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
     internal IReadOnlyList<OdfEncryptedEntry> EncryptAll(IReadOnlyList<OdfEntryInput> inputs)
     {
         ArgumentNullException.ThrowIfNull(inputs);
         byte[] startKey = Volatile.Read(ref _startKey) ?? throw new ObjectDisposedException(nameof(OdfEntryEncryptor));
-        if (_options.Cipher != OdfCipher.Aes256Cbc)
+        bool gcm = _options.Cipher == OdfCipher.Aes256Gcm;
+        if (gcm && !OdfGcmCipher.IsSupported)
         {
-            ThrowUnsupported("AES-256-GCM encryption (ODF 1.4) is not written yet; only AES-256-CBC is.");
+            ThrowUnsupported("AES-256-GCM encryption is not implemented on this platform.");
         }
 
         long limit = _scope.Limits.MaxEntryUncompressedBytes;
@@ -211,13 +226,15 @@ internal sealed class OdfEntryEncryptor : IDisposable
             }
         }
 
-        // The random values are drawn first and in order, so the output does not depend on which thread gets to an entry first.
+        // The random values are drawn first and in order, so the output does not depend on which thread gets to an entry first. AES-GCM draws the
+        // salt of the save once, before the nonces of the first call.
+        byte[]? gcmKey = gcm ? GetGcmKey(startKey) : null;
         byte[][] salts = new byte[inputs.Count][];
         byte[][] vectors = new byte[inputs.Count][];
         for (int index = 0; index < inputs.Count; index++)
         {
-            salts[index] = RandomSource.GetBytes(_random, SaltBytes);
-            vectors[index] = RandomSource.GetBytes(_random, SaltBytes);
+            salts[index] = gcm ? _gcmSalt! : RandomSource.GetBytes(_random, SaltBytes);
+            vectors[index] = RandomSource.GetBytes(_random, gcm ? OdfGcmCipher.NonceBytes : SaltBytes);
         }
 
         var results = new OdfEncryptedEntry[inputs.Count];
@@ -226,7 +243,9 @@ internal sealed class OdfEntryEncryptor : IDisposable
             ParallelismPolicy.ForEach(
                 inputs,
                 _maxDegreeOfParallelism,
-                (input, index) => results[index] = EncryptOne(startKey, input, salts[index], vectors[index]),
+                (input, index) => results[index] = gcm
+                    ? EncryptOneGcm(gcmKey!, input, salts[index], vectors[index])
+                    : EncryptOne(startKey, input, salts[index], vectors[index]),
                 _scope.Cancellation);
         }
         catch (AggregateException exception) when (exception.InnerExceptions.Count > 0)
@@ -237,13 +256,112 @@ internal sealed class OdfEntryEncryptor : IDisposable
         return results;
     }
 
-    /// <summary>Clears the start key. Entries that were encrypted stay valid; later calls fail.</summary>
+    /// <summary>Clears the start key and the AES-GCM key. Entries that were encrypted stay valid; later calls fail.</summary>
     public void Dispose()
     {
         byte[]? key = Interlocked.Exchange(ref _startKey, null);
         if (key is not null)
         {
             CryptographicOperations.ZeroMemory(key);
+        }
+
+        lock (_gcmGate)
+        {
+            if (_gcmKey is not null)
+            {
+                CryptographicOperations.ZeroMemory(_gcmKey);
+                _gcmKey = null;
+            }
+        }
+    }
+
+    // The AES-GCM key of the save: Argon2id of the start key with one salt for the package, derived on first use (FR-ODP-347).
+    private byte[] GetGcmKey(byte[] startKey)
+    {
+        lock (_gcmGate)
+        {
+            if (_gcmKey is null)
+            {
+                byte[] salt = RandomSource.GetBytes(_random, SaltBytes);
+                byte[] key = GC.AllocateUninitializedArray<byte>(OdfGcmCipher.KeyBytes, pinned: true);
+                try
+                {
+                    OdfGcmCipher.DeriveArgon2Key(startKey, salt, OdfGcmCipher.DefaultArgon2, key, _scope, partName: null);
+                }
+                catch
+                {
+                    CryptographicOperations.ZeroMemory(key);
+                    throw;
+                }
+
+                _gcmSalt = salt;
+                _gcmKey = key;
+            }
+
+            return _gcmKey;
+        }
+    }
+
+    // Deflates the entry into memory, encrypts it in one piece and stores the ciphertext and the tag; the buffers that held the compressed
+    // plaintext are cleared.
+    private OdfEncryptedEntry EncryptOneGcm(byte[] key, OdfEntryInput input, byte[] salt, byte[] nonce)
+    {
+        string partName = MessageText.Sanitize(input.Path);
+        long limit = _scope.Limits.MaxEntryUncompressedBytes;
+        var compressed = new MemoryStream();
+        byte[] chunk = new byte[OdfEncryptingStream.ChunkBytes];
+        long plainLength = 0;
+        try
+        {
+            CancellationCheckpoint checkpoint = _scope.CreateCheckpoint(1);
+            using (Stream source = input.Plaintext.OpenRead())
+            using (var deflate = new DeflateStream(compressed, new ZLibCompressionOptions { CompressionLevel = _compressionLevel, CompressionStrategy = ZLibCompressionStrategy.Default }, leaveOpen: true))
+            {
+                int read;
+                while ((read = source.Read(chunk, 0, chunk.Length)) > 0)
+                {
+                    checkpoint.Check();
+                    plainLength += read;
+                    if (plainLength > limit)
+                    {
+                        _scope.Diagnostics.ThrowLimitExceeded(LimitIds.MaxEntryUncompressedBytes, limit, plainLength, new DiagnosticLocation(PartName: partName));
+                    }
+
+                    deflate.Write(chunk, 0, read);
+                }
+            }
+
+            ReadOnlySpan<byte> deflated = compressed.GetBuffer().AsSpan(0, (int)compressed.Length);
+            byte[] sealedBytes = GC.AllocateUninitializedArray<byte>(deflated.Length + OdfGcmCipher.TagBytes);
+            OdfGcmCipher.Seal(key, nonce, deflated, sealedBytes);
+            BlobId id;
+            using (var stored = new MemoryStream(sealedBytes, writable: false))
+            {
+                id = Store.Add(stored, _scope.Cancellation);
+            }
+
+            var data = new OdfEncryptionData(
+                ChecksumType: null,
+                Checksum: [],
+                AlgorithmName: OdfEncryptionData.Aes256GcmName,
+                InitialisationVector: ImmutableArray.Create(nonce),
+                StartKeyGenerationName: StartKeyGenerationNameSha256,
+                StartKeySize: OdfEncryptionData.Aes256KeyLength,
+                KeyDerivationName: OdfGcmCipher.Argon2idName,
+                KeySize: OdfEncryptionData.Aes256KeyLength,
+                IterationCount: null,
+                Salt: ImmutableArray.Create(salt),
+                HasKeyInfo: false,
+                Argon2Iterations: OdfGcmCipher.DefaultArgon2.Iterations,
+                Argon2MemoryKiB: OdfGcmCipher.DefaultArgon2.MemoryKiB,
+                Argon2Lanes: OdfGcmCipher.DefaultArgon2.Lanes);
+            return new OdfEncryptedEntry(input.Path, Store.Get(id), data, plainLength);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(compressed.GetBuffer());
+            compressed.Dispose();
+            CryptographicOperations.ZeroMemory(chunk);
         }
     }
 

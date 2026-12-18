@@ -748,10 +748,10 @@ public sealed class OdfEntryDecryptorTests
     // ---- what the decryptor does not read (FR-ODP-341, FR-ODP-347, FR-ODP-349) ----
 
     [TestMethod]
-    public void Open_Aes256Gcm_IsUnsupported()
+    public void Open_Aes128Gcm_IsUnsupported()
     {
         EntryFixture f = OdfEntryDecryptorFixtures.Sha256Start;
-        OdfEncryptionData data = AesData(f) with { AlgorithmName = "http://www.w3.org/2009/xmlenc11#aes256-gcm", InitialisationVector = Bytes("AAECAwQFBgcICQoL") };
+        OdfEncryptionData data = AesData(f) with { AlgorithmName = "http://www.w3.org/2009/xmlenc11#aes128-gcm", InitialisationVector = Bytes("AAECAwQFBgcICQoL") };
         var entry = new ManifestEntry("content.xml", "text/xml", Size: f.PlainSize, Encryption: data);
         using var run = new Run();
         using OdfEntryDecryptor decryptor = run.Decryptor(f.Password);

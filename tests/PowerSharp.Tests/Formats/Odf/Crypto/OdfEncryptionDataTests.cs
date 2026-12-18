@@ -68,6 +68,9 @@ public sealed class OdfEncryptionDataTests
         + " manifest:salt=\"" + Salt16 + "\" loext:argon2-iterations=\"3\" loext:argon2-memory=\"65536\" loext:argon2-lanes=\"4\"/>"
         + "</manifest:encryption-data>";
 
+    // An algorithm that the library does not implement: AES-128 in CBC mode.
+    private static readonly string s_unsupportedEncryption = AesEncryption.Replace("aes256-cbc", "aes128-cbc", StringComparison.Ordinal);
+
     private static readonly string[] s_failureCodes = ["PSA3103"];
     private static readonly string[] s_cbcNames = [Aes256CbcName, "HTTP://WWW.W3.ORG/2001/04/XMLENC#AES256-CBC", " " + Aes256CbcName + " "];
 
@@ -222,7 +225,8 @@ public sealed class OdfEncryptionDataTests
     }
 
     [TestMethod]
-    public void Manifest_GcmWithArgon2id_ParsesTheOdf14FormsAndIsNotSupportedYet()
+    [Requirement("FR-ODP-347")]
+    public void Manifest_GcmWithArgon2id_ParsesTheLibreOfficeFormsAndIsSupported()
     {
         using var run = new Run();
 
@@ -238,10 +242,8 @@ public sealed class OdfEncryptionDataTests
         Assert.AreEqual(4, data.Argon2Lanes);
         Assert.IsNull(data.IterationCount);
         Assert.AreEqual(12, data.ExpectedInitialisationVectorLength);
-        Assert.IsFalse(data.IsSupportedForReading);
-        EncryptionRejection rejection = data.Check("content.xml")!;
-        Assert.AreEqual("PS2336", rejection.Descriptor.Code.Value);
-        Assert.IsFalse(rejection.IsStructural);
+        Assert.IsTrue(data.IsSupportedForReading);
+        Assert.IsNull(data.Check("content.xml"));
         Assert.AreEqual(0, run.Codes.Length);
     }
 
@@ -286,6 +288,7 @@ public sealed class OdfEncryptionDataTests
         }
 
         Assert.AreEqual(OdfEntryCipher.BlowfishCfb, OdfEncryptionData.Classify("blowfish cfb"));
+        Assert.AreEqual(OdfEntryCipher.BlowfishCfb, OdfEncryptionData.Classify("urn:oasis:names:tc:opendocument:xmlns:manifest:1.0#blowfish"));
         Assert.AreEqual(OdfEntryCipher.Aes256Gcm, OdfEncryptionData.Classify("http://www.w3.org/2009/xmlenc11#aes256-gcm"));
         Assert.AreEqual(OdfEntryCipher.Unknown, OdfEncryptionData.Classify("http://www.w3.org/2001/04/xmlenc#aes128-cbc"));
         Assert.AreEqual(OdfEntryCipher.Unknown, OdfEncryptionData.Classify(null));
@@ -322,7 +325,9 @@ public sealed class OdfEncryptionDataTests
     [TestMethod]
     [DataRow("PBKDF2", "Pbkdf2HmacSha1")]
     [DataRow("pbkdf2", "Pbkdf2HmacSha1")]
+    [DataRow("urn:oasis:names:tc:opendocument:xmlns:manifest:1.0#pbkdf2", "Pbkdf2HmacSha1")]
     [DataRow("urn:org:documentfoundation:names:experimental:office:manifest:argon2id", "Argon2id")]
+    [DataRow("urn:oasis:names:tc:opendocument:xmlns:manifest:1.5#argon2id", "Argon2id")]
     [DataRow("Argon2id", "Argon2id")]
     [DataRow("scrypt", "Unknown")]
     [DataRow(null, "Unknown")]
@@ -373,11 +378,14 @@ public sealed class OdfEncryptionDataTests
     }
 
     [TestMethod]
-    public void Check_Argon2idWithAes256Cbc_IsUnsupportedToo()
+    [Requirement("FR-ODP-347")]
+    public void Check_Argon2idWithAes256Cbc_IsSupportedAndWithBlowfishIsNot()
     {
         OdfEncryptionData data = Aes() with { KeyDerivationName = "Argon2id", Argon2Iterations = 2, Argon2MemoryKiB = 19456, Argon2Lanes = 1 };
+        OdfEncryptionData blowfish = Blowfish() with { KeyDerivationName = "Argon2id", Argon2Iterations = 2, Argon2MemoryKiB = 19456, Argon2Lanes = 1 };
 
-        AssertRejected(data.Check("content.xml")!, "PS2336", structural: false, "content.xml");
+        Assert.IsNull(data.Check("content.xml"));
+        AssertRejected(blowfish.Check("content.xml")!, "PS2336", structural: false, "content.xml");
     }
 
     // ---- Check: damaged (PS3208) ----
@@ -458,7 +466,7 @@ public sealed class OdfEncryptionDataTests
     {
         using var run = new Run();
 
-        EncryptedContainerInfo info = OdfEncryption.Classify(run.Manifest(Odf(AesEncryption, GcmEncryption)), DocumentFormat.Odp);
+        EncryptedContainerInfo info = OdfEncryption.Classify(run.Manifest(Odf(AesEncryption, s_unsupportedEncryption)), DocumentFormat.Odp);
 
         Assert.AreEqual(EncryptedContainerScheme.Odf, info.Scheme);
         AssertRejected(info.Rejection!, "PS2336", structural: false, "Pictures/a.png");
@@ -569,7 +577,7 @@ public sealed class OdfEncryptionDataTests
     public void Unlock_UnsupportedAlgorithm_FailsBeforeThePasswordIsAskedFor()
     {
         using var run = new Run();
-        OdfManifest manifest = run.Manifest(Odf(GcmEncryption));
+        OdfManifest manifest = run.Manifest(Odf(s_unsupportedEncryption));
         bool asked = false;
         var options = new LoadOptions
         {

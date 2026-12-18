@@ -29,13 +29,16 @@ namespace PowerSharp.Formats.Odf.Writer;
 /// </para>
 /// <para>
 /// The entries are written in the order given, so the caller decides the order (the package writer sorts by path). The output is that of
-/// <see cref="SafeXml.CreateWriter"/>, which is deterministic. OpenPGP key transport and the Argon2id parameters of ODF 1.4 cannot be written yet
-/// and are refused.
+/// <see cref="SafeXml.CreateWriter"/>, which is deterministic. OpenPGP key transport cannot be written yet and is refused. The Argon2id parameters
+/// of AES-GCM encryption (FR-ODP-347) are written as LibreOffice writes and reads them, as <c>loext:argon2-iterations</c>,
+/// <c>loext:argon2-memory</c> and <c>loext:argon2-lanes</c> of <c>manifest:key-derivation</c>; the <c>loext</c> namespace is declared on the root
+/// element only when an entry has them.
 /// </para>
 /// </remarks>
 internal static class ManifestWriter
 {
     private const string Prefix = "manifest";
+    private const string LoextPrefix = "loext";
 
     private static readonly SafeXmlWriterOptions s_options = new(WriteDeclaration: true, Standalone: false);
 
@@ -48,7 +51,7 @@ internal static class ManifestWriter
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="version"/> is not a member of <see cref="OdfVersion"/>.</exception>
     /// <exception cref="ArgumentException">
     /// An entry has no path, is the root, repeats a path, or is encrypted without <see cref="ManifestEntry.Size"/>; or its encryption data asks
-    /// for OpenPGP or Argon2id, which are not written yet.
+    /// for OpenPGP, which is not written yet, or has some but not all of the Argon2id parameters.
     /// </exception>
     public static void Write(Stream output, OdfVersion version, string packageMediaType, IReadOnlyList<ManifestEntry> entries)
     {
@@ -58,6 +61,7 @@ internal static class ManifestWriter
         string versionText = OdfXmlPartWriter.VersionText(version);
 
         var paths = new HashSet<string>(entries.Count, StringComparer.Ordinal);
+        bool argon2 = false;
         foreach (ManifestEntry entry in entries)
         {
             ArgumentNullException.ThrowIfNull(entry, nameof(entries));
@@ -65,6 +69,8 @@ internal static class ManifestWriter
             {
                 throw new ArgumentException(problem, nameof(entries));
             }
+
+            argon2 |= entry.Encryption?.Argon2Parameters is not null;
         }
 
         using XmlWriter writer = SafeXml.CreateWriter(output, s_options);
@@ -73,6 +79,11 @@ internal static class ManifestWriter
         // Declared explicitly so that it comes before manifest:version; the framework writer would put an implicit declaration after the attributes.
         var declarations = new NamespaceDeclarations();
         _ = declarations.Add(Prefix, OdfNamespaces.ManifestUri);
+        if (argon2)
+        {
+            _ = declarations.Add(LoextPrefix, OdfNamespaces.LoextUri);
+        }
+
         declarations.WriteTo(writer);
         writer.WriteAttributeString(Prefix, "version", OdfNamespaces.ManifestUri, versionText);
         WriteEntry(writer, new ManifestEntry(ManifestEntry.RootPath, packageMediaType, versionText), versionText);
@@ -110,9 +121,14 @@ internal static class ManifestWriter
                 return "The encrypted entry " + entry.FullPath + " has no size; manifest:size is required for it.";
             }
 
-            if (data.HasKeyInfo || data.Argon2Iterations is not null || data.Argon2MemoryKiB is not null || data.Argon2Lanes is not null)
+            if (data.HasKeyInfo)
             {
-                return "The encryption data of " + entry.FullPath + " uses OpenPGP or Argon2id, which the manifest writer does not write yet.";
+                return "The encryption data of " + entry.FullPath + " uses OpenPGP, which the manifest writer does not write yet.";
+            }
+
+            if (data.Argon2Parameters is null && (data.Argon2Iterations is not null || data.Argon2MemoryKiB is not null || data.Argon2Lanes is not null))
+            {
+                return "The encryption data of " + entry.FullPath + " has some but not all of the Argon2id parameters.";
             }
         }
 
@@ -177,7 +193,7 @@ internal static class ManifestWriter
             writer.WriteEndElement();
         }
 
-        if (data.KeyDerivationName is not null || data.KeySize is not null || data.IterationCount is not null || !data.Salt.IsDefaultOrEmpty)
+        if (data.KeyDerivationName is not null || data.KeySize is not null || data.IterationCount is not null || !data.Salt.IsDefaultOrEmpty || data.Argon2Parameters is not null)
         {
             writer.WriteStartElement(Prefix, "key-derivation", OdfNamespaces.ManifestUri);
             if (data.KeyDerivationName is not null)
@@ -198,6 +214,13 @@ internal static class ManifestWriter
             if (!data.Salt.IsDefaultOrEmpty)
             {
                 Attribute(writer, "salt", Base64(data.Salt));
+            }
+
+            if (data.Argon2Parameters is { } argon2)
+            {
+                writer.WriteAttributeString(LoextPrefix, "argon2-iterations", OdfNamespaces.LoextUri, argon2.Iterations.ToString(CultureInfo.InvariantCulture));
+                writer.WriteAttributeString(LoextPrefix, "argon2-memory", OdfNamespaces.LoextUri, argon2.MemoryKiB.ToString(CultureInfo.InvariantCulture));
+                writer.WriteAttributeString(LoextPrefix, "argon2-lanes", OdfNamespaces.LoextUri, argon2.Lanes.ToString(CultureInfo.InvariantCulture));
             }
 
             writer.WriteEndElement();

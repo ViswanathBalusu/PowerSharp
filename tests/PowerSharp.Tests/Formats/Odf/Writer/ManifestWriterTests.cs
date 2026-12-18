@@ -160,7 +160,8 @@ public sealed class ManifestWriterTests
 
     [TestMethod]
     [Requirement("FR-ODP-011")]
-    public void Write_OpenPgpAndArgon2idEncryptionDataIsRefusedUntilItCanBeWritten()
+    [Requirement("FR-ODP-347")]
+    public void Write_OpenPgpAndIncompleteArgon2idParametersAreRefused()
     {
         _ = Assert.ThrowsExactly<ArgumentException>(
             () => Write(OdfVersion.Odf14, Presentation, new ManifestEntry("a", "", Size: 1, Encryption: Encryption(keyInfo: true))));

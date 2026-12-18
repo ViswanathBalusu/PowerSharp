@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
@@ -15,6 +16,7 @@ using PowerSharp.Primitives.IO;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Security;
+using PowerSharp.Security.Kdf;
 
 namespace PowerSharp.Formats.Odf.Crypto;
 
@@ -30,17 +32,21 @@ namespace PowerSharp.Formats.Odf.Crypto;
 /// 16 for Blowfish. The start keys are derived once per decryptor and kept until <see cref="Dispose"/> clears them; the keys of entries live only
 /// as long as the cipher of the entry, and every buffer that held a password or a key is cleared (FR-ODP-350). The decryptor never owns the
 /// password and never keeps text of it. <c>manifest:key-size</c> of <c>manifest:start-key-generation</c> is not used: the start key is the whole
-/// digest, which is what producers write and read.
+/// digest, which is what producers write and read. When the manifest names Argon2id instead of PBKDF2, the key is Argon2id of the start key
+/// (<see cref="OdfGcmCipher.DeriveArgon2Key"/>); such keys are cached per salt and parameters until <see cref="Dispose"/>, because producers that
+/// write Argon2id use one salt for the whole package and the derivation is expensive by design, and they are derived one at a time.
 /// </para>
 /// <para>
 /// <b>Pipeline.</b> <see cref="Open"/> chains the ciphertext through <see cref="OdfDecryptingStream"/> (CBC with padding judged by its count byte,
 /// the checksum over the first 1,024 bytes of the decrypted, still compressed data), a raw <see cref="DeflateStream"/>,
 /// <see cref="DecompressionMonitorStream"/> (the entry, ratio and total limits of chapter 5, on what is produced) and
-/// <see cref="OdfInflatedEntryStream"/> (<c>manifest:size</c>). Everything streams: no stage holds more than a chunk.
+/// <see cref="OdfInflatedEntryStream"/> (<c>manifest:size</c>). Everything streams: no stage holds more than a chunk. An AES-GCM entry is the
+/// exception: it is read whole, its tag verified and only then inflated, as <see cref="OdfGcmCipher"/> explains.
 /// </para>
 /// <para>
 /// <b>Failures.</b> A checksum that does not match is <see cref="InvalidPasswordException"/> until a checksum of this decryptor has matched once
-/// (the first verified entry decides, FR-ODP-343), and a damaged entry (<see cref="CorruptDocumentException"/>, PS3208) afterwards. The other
+/// (the first verified entry decides, FR-ODP-343), and a damaged entry (<see cref="CorruptDocumentException"/>, PS3208) afterwards; an AES-GCM
+/// entry whose authentication tag does not verify is judged the same way (FR-ODP-347). The other
 /// failures are damage whatever the password: a ciphertext that ends inside a block, padding that is not valid after the checksum matched, data
 /// that does not inflate, a size that differs from <c>manifest:size</c>. Data that the library cannot decrypt is rejected as
 /// <see cref="OdfEncryptionData.Check"/> says (PS2336, PS3208). Blowfish in CFB mode needs an <see cref="OdfEntryCipherFactory"/>; without one the
@@ -61,6 +67,8 @@ internal sealed class OdfEntryDecryptor : IDisposable
     private readonly OdfEntryCipherFactory? _blowfish;
     private readonly int _chunkBytes;
     private readonly object _gate = new();
+    private readonly object _argon2Gate = new();
+    private readonly Dictionary<string, byte[]> _argon2Keys = new(StringComparer.Ordinal);
     private byte[]? _startSha1;
     private byte[]? _startSha256;
     private int _confirmed;
@@ -92,8 +100,8 @@ internal sealed class OdfEntryDecryptor : IDisposable
     internal bool IsPasswordConfirmed => Volatile.Read(ref _confirmed) != 0;
 
     /// <summary>
-    /// Finds the entry whose checksum tells a wrong password from a right one: the first encrypted entry of the manifest, in manifest order, that has a
-    /// checksum type (FR-ODP-343).
+    /// Finds the entry that tells a wrong password from a right one: the first encrypted entry of the manifest, in manifest order, that has a
+    /// checksum type (FR-ODP-343) or is encrypted with AES-GCM, whose tag authenticates it (FR-ODP-347).
     /// </summary>
     /// <param name="manifest">The manifest of the package.</param>
     /// <returns>The entry, or <see langword="null"/> when no encrypted entry has a checksum.</returns>
@@ -103,7 +111,7 @@ internal sealed class OdfEntryDecryptor : IDisposable
         ArgumentNullException.ThrowIfNull(manifest);
         foreach (ManifestEntry entry in manifest.Entries)
         {
-            if (entry.Encryption is { } data && data.ChecksumKind != OdfChecksumKind.None)
+            if (entry.Encryption is { } data && (data.ChecksumKind != OdfChecksumKind.None || data.Cipher == OdfEntryCipher.Aes256Gcm))
             {
                 return entry;
             }
@@ -114,8 +122,9 @@ internal sealed class OdfEntryDecryptor : IDisposable
 
     /// <summary>
     /// Creates the function that <see cref="OdfEncryption.Unlock"/> calls to check one password (FR-ODP-343): it derives the key of the first
-    /// verifiable entry (<see cref="FindVerifiableEntry"/>) with the candidate, decrypts the first 1,024 bytes of the entry and compares their checksum.
-    /// It decrypts nothing else and keeps nothing of the password. When no entry has a checksum, nothing can be checked and every password passes.
+    /// verifiable entry (<see cref="FindVerifiableEntry"/>) with the candidate, decrypts the first 1,024 bytes of the entry and compares their checksum
+    /// (or, for AES-GCM, decrypts the entry and verifies its tag). It decrypts nothing else and keeps nothing of the password. When no entry can be
+    /// verified, nothing can be checked and every password passes.
     /// </summary>
     /// <param name="manifest">The manifest of the package.</param>
     /// <param name="openEncrypted">Opens the stored bytes of an entry (the ciphertext); the verifier disposes the stream.</param>
@@ -147,7 +156,8 @@ internal sealed class OdfEntryDecryptor : IDisposable
 
     /// <summary>
     /// Checks the password against the checksum of an entry: decrypts as much of the start of the entry as the checksum covers and compares it
-    /// (FR-ODP-343). The result does not depend on the rest of the entry, which is not read.
+    /// (FR-ODP-343). The result does not depend on the rest of the entry, which is not read. An AES-GCM entry is read and decrypted whole, and the
+    /// result is whether its tag verifies (FR-ODP-347).
     /// </summary>
     /// <param name="entry">An encrypted entry of the manifest.</param>
     /// <param name="encrypted">The stored bytes of the entry, at their start; they are disposed with the call.</param>
@@ -155,7 +165,8 @@ internal sealed class OdfEntryDecryptor : IDisposable
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="entry"/> is not encrypted.</exception>
     /// <exception cref="UnsupportedFormatException">The entry uses an algorithm that is not supported (PS2336).</exception>
-    /// <exception cref="CorruptDocumentException">The encryption data contradicts the algorithm, or the ciphertext ends inside a block or has no block (PS3208).</exception>
+    /// <exception cref="CorruptDocumentException">The encryption data contradicts the algorithm, or the ciphertext ends inside a block or has no block, or an AES-GCM entry is shorter than its tag (PS3208).</exception>
+    /// <exception cref="ResourceLimitExceededException">The key derivation or an AES-GCM entry exceeds a limit of the operation (PS0511).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
     internal bool CheckPassword(ManifestEntry entry, Stream encrypted)
     {
@@ -163,6 +174,13 @@ internal sealed class OdfEntryDecryptor : IDisposable
         ArgumentNullException.ThrowIfNull(encrypted);
         try
         {
+            if (entry.Encryption?.Cipher == OdfEntryCipher.Aes256Gcm)
+            {
+                using RentedBuffer<byte>? plaintext = DecryptGcm(entry, encrypted, verifyOnly: true, out _);
+                encrypted.Dispose();
+                return plaintext is not null;
+            }
+
             using OdfDecryptingStream stream = CreateDecryptingStream(entry, encrypted, verifyOnly: true);
             return stream.TryVerifyHead();
         }
@@ -185,19 +203,29 @@ internal sealed class OdfEntryDecryptor : IDisposable
     /// <exception cref="ObjectDisposedException">The decryptor is disposed.</exception>
     /// <exception cref="UnsupportedFormatException">The entry uses an algorithm that is not supported (PS2336).</exception>
     /// <exception cref="CorruptDocumentException">The encryption data contradicts the algorithm (PS3208). On reads: the ciphertext or the compressed data is damaged, or the size differs from <c>manifest:size</c> (PS3208).</exception>
-    /// <exception cref="InvalidPasswordException">On the first read: the checksum of the entry does not match and no checksum matched before (the password is wrong).</exception>
+    /// <exception cref="InvalidPasswordException">On the first read: the checksum of the entry does not match and no checksum matched before (the password is wrong). For AES-GCM, when the call opens the entry: its tag does not verify and no password was confirmed before.</exception>
     /// <exception cref="ResourceLimitExceededException"><c>manifest:size</c>, or what the entry inflates to, exceeds a limit of the operation (PS0511).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
     internal Stream Open(ManifestEntry entry, Stream encrypted)
     {
         ArgumentNullException.ThrowIfNull(entry);
         ArgumentNullException.ThrowIfNull(encrypted);
-        OdfDecryptingStream? decrypting = null;
+        Stream? decrypting = null;
         try
         {
             string partName = MessageText.Sanitize(entry.FullPath);
             RequireDeclaredSizeWithinLimit(entry, partName);
-            decrypting = CreateDecryptingStream(entry, encrypted, verifyOnly: false);
+            if (entry.Encryption?.Cipher == OdfEntryCipher.Aes256Gcm)
+            {
+                RentedBuffer<byte> plaintext = DecryptGcm(entry, encrypted, verifyOnly: false, out int length)!;
+                encrypted.Dispose();
+                decrypting = new OdfGcmPlaintextStream(plaintext, length);
+            }
+            else
+            {
+                decrypting = CreateDecryptingStream(entry, encrypted, verifyOnly: false);
+            }
+
             var counting = new CountingStream(decrypting, leaveOpen: true);
             var deflate = new DeflateStream(counting, CompressionMode.Decompress, leaveOpen: true);
             var location = new DiagnosticLocation(PartName: partName);
@@ -220,7 +248,7 @@ internal sealed class OdfEntryDecryptor : IDisposable
         }
     }
 
-    /// <summary>Clears the start keys. Streams that were opened stay valid; later opens fail.</summary>
+    /// <summary>Clears the start keys and the cached Argon2id keys. Streams that were opened stay valid; later opens fail.</summary>
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
@@ -232,6 +260,16 @@ internal sealed class OdfEntryDecryptor : IDisposable
         {
             Clear(ref _startSha1);
             Clear(ref _startSha256);
+        }
+
+        lock (_argon2Gate)
+        {
+            foreach (byte[] key in _argon2Keys.Values)
+            {
+                CryptographicOperations.ZeroMemory(key);
+            }
+
+            _argon2Keys.Clear();
         }
     }
 
@@ -254,17 +292,20 @@ internal sealed class OdfEntryDecryptor : IDisposable
             _scope.Diagnostics.ReportAndThrow(DiagnosticDescriptors.InvalidEncryptionParametersOrStructure, damage, location);
         }
 
-        const string Rejected = "The password does not decrypt the entry: the checksum of its first 1024 bytes does not match.";
-        var exception = new InvalidPasswordException(PasswordResolution.FailureCode, Rejected, location);
-        var diagnostic = new Diagnostic
+        ThrowWrongPassword("The password does not decrypt the entry: the checksum of its first 1024 bytes does not match.", location);
+    }
+
+    /// <summary>Reports and throws the failure of an AES-GCM tag that does not verify: a wrong password until a password was confirmed, damage afterwards.</summary>
+    /// <param name="partName">The name of the entry, already sanitized.</param>
+    [DoesNotReturn]
+    internal void ThrowTagMismatch(string partName)
+    {
+        if (IsPasswordConfirmed)
         {
-            Code = PasswordResolution.FailureCode,
-            Severity = DiagnosticSeverity.Error,
-            Category = DiagnosticCategory.Security,
-            Message = Rejected,
-            Location = location,
-        };
-        _scope.Diagnostics.ReportAndThrow(diagnostic, exception);
+            ThrowCorrupt(partName, "The authentication tag of the encrypted entry does not verify; the entry is damaged.");
+        }
+
+        ThrowWrongPassword("The password does not decrypt the entry: its authentication tag does not verify.", new DiagnosticLocation(PartName: partName));
     }
 
     /// <summary>Reports PS3208 for a damaged entry and throws <see cref="CorruptDocumentException"/>.</summary>
@@ -298,11 +339,6 @@ internal sealed class OdfEntryDecryptor : IDisposable
             ThrowRejection(rejection);
         }
 
-        if (data.IterationCount is not >= 1)
-        {
-            ThrowCorrupt(partName, "The key derivation of the entry has no valid iteration count.");
-        }
-
         IOdfEntryCipher cipher = CreateCipher(data, partName);
         try
         {
@@ -327,8 +363,7 @@ internal sealed class OdfEntryDecryptor : IDisposable
         Span<byte> key = stackalloc byte[data.ExpectedKeyLength!.Value];
         try
         {
-            byte[] startKey = GetStartKey(data.StartKeyHash);
-            Rfc2898DeriveBytes.Pbkdf2(startKey, data.Salt.AsSpan(), key, data.IterationCount!.Value, HashAlgorithmName.SHA1);
+            DeriveKey(data, partName, key);
             return kind == OdfEntryCipher.Aes256Cbc
                 ? new OdfAesCbcEntryCipher(key, data.InitialisationVector.AsSpan())
                 : _blowfish!(key, data.InitialisationVector.AsSpan());
@@ -336,6 +371,103 @@ internal sealed class OdfEntryDecryptor : IDisposable
         finally
         {
             CryptographicOperations.ZeroMemory(key);
+        }
+    }
+
+    // Checks the data, derives the key and decrypts an AES-GCM entry whole. Returns the plaintext (the caller disposes it), or null when the tag does
+    // not verify and only a check was asked for; otherwise a failed tag throws. The stored bytes are left for the caller to dispose.
+    private RentedBuffer<byte>? DecryptGcm(ManifestEntry entry, Stream encrypted, bool verifyOnly, out int length)
+    {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        OdfEncryptionData data = entry.Encryption ?? throw new ArgumentException("The entry is not encrypted.", nameof(entry));
+        string partName = MessageText.Sanitize(entry.FullPath);
+        if (data.Check(partName) is { } rejection)
+        {
+            ThrowRejection(rejection);
+        }
+
+        Span<byte> key = stackalloc byte[OdfGcmCipher.KeyBytes];
+        RentedBuffer<byte>? plaintext = null;
+        try
+        {
+            DeriveKey(data, partName, key);
+            using RentedBuffer<byte> payload = OdfGcmCipher.ReadPayload(encrypted, _scope, partName, out int stored);
+            if (stored < OdfGcmCipher.TagBytes)
+            {
+                ThrowCorrupt(partName, "The encrypted entry is shorter than its authentication tag.");
+            }
+
+            length = stored - OdfGcmCipher.TagBytes;
+            plaintext = _scope.Buffers.Rent<byte>(length, clearOnReturn: true);
+            if (OdfGcmCipher.TryOpen(key, data.InitialisationVector.AsSpan(), payload.Span[..stored], plaintext.Span))
+            {
+                ConfirmPassword();
+                RentedBuffer<byte> result = plaintext;
+                plaintext = null;
+                return result;
+            }
+
+            if (!verifyOnly)
+            {
+                ThrowTagMismatch(partName);
+            }
+
+            length = 0;
+            return null;
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(key);
+            plaintext?.Dispose();
+        }
+    }
+
+    // The key of an entry: PBKDF2-HMAC-SHA1 or Argon2id of the start key with the salt of the entry (FR-ODP-341, FR-ODP-347).
+    private void DeriveKey(OdfEncryptionData data, string partName, Span<byte> key)
+    {
+        byte[] startKey = GetStartKey(data.StartKeyHash);
+        if (data.KeyDerivation == OdfKeyDerivation.Argon2id)
+        {
+            DeriveArgon2Key(startKey, data, partName, key);
+            return;
+        }
+
+        if (data.IterationCount is not >= 1)
+        {
+            ThrowCorrupt(partName, "The key derivation of the entry has no valid iteration count.");
+        }
+
+        Rfc2898DeriveBytes.Pbkdf2(startKey, data.Salt.AsSpan(), key, data.IterationCount!.Value, HashAlgorithmName.SHA1);
+    }
+
+    // Argon2id keys are cached per start key hash, salt and parameters (the cache key holds public values only) and derived one at a time, which
+    // also bounds the memory that derivations hold at once.
+    private void DeriveArgon2Key(byte[] startKey, OdfEncryptionData data, string partName, Span<byte> key)
+    {
+        Argon2Parameters parameters = data.Argon2Parameters!.Value;
+        string cacheKey = string.Create(
+            CultureInfo.InvariantCulture,
+            $"{(int)data.StartKeyHash}|{parameters.Iterations}|{parameters.MemoryKiB}|{parameters.Lanes}|{key.Length}|{Convert.ToBase64String(data.Salt.AsSpan())}");
+        lock (_argon2Gate)
+        {
+            ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+            if (!_argon2Keys.TryGetValue(cacheKey, out byte[]? derived))
+            {
+                derived = GC.AllocateUninitializedArray<byte>(key.Length, pinned: true);
+                try
+                {
+                    OdfGcmCipher.DeriveArgon2Key(startKey, data.Salt.AsSpan(), parameters, derived, _scope, partName);
+                }
+                catch
+                {
+                    CryptographicOperations.ZeroMemory(derived);
+                    throw;
+                }
+
+                _argon2Keys.Add(cacheKey, derived);
+            }
+
+            derived.CopyTo(key);
         }
     }
 
@@ -377,6 +509,21 @@ internal sealed class OdfEntryDecryptor : IDisposable
             CryptographicOperations.ZeroMemory(key);
             key = null;
         }
+    }
+
+    [DoesNotReturn]
+    private void ThrowWrongPassword(string message, DiagnosticLocation location)
+    {
+        var exception = new InvalidPasswordException(PasswordResolution.FailureCode, message, location);
+        var diagnostic = new Diagnostic
+        {
+            Code = PasswordResolution.FailureCode,
+            Severity = DiagnosticSeverity.Error,
+            Category = DiagnosticCategory.Security,
+            Message = message,
+            Location = location,
+        };
+        _scope.Diagnostics.ReportAndThrow(diagnostic, exception);
     }
 
     [DoesNotReturn]

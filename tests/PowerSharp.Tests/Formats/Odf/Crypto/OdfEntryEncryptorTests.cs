@@ -449,19 +449,6 @@ public sealed class OdfEntryEncryptorTests
     // ---- failures ----
 
     [TestMethod]
-    [Requirement("FR-ODP-347")]
-    public void EncryptAll_Aes256GcmIsNotWrittenYetAndFailsWithPS2336()
-    {
-        using var run = new Run();
-        OdfEntryEncryptor encryptor = run.Encryptor(Options(cipher: OdfCipher.Aes256Gcm));
-
-        UnsupportedFormatException exception = Assert.ThrowsExactly<UnsupportedFormatException>(() => encryptor.Encrypt("content.xml", run.Blob(s_png)));
-
-        Assert.AreEqual("PS2336", exception.Code.Value);
-        Assert.IsTrue(run.Sink.Diagnostics.Any(static d => d.Code.Value == "PS2336"));
-    }
-
-    [TestMethod]
     public void EncryptAll_AnEntryAboveTheEntryLimitFailsBeforeAnythingIsRead()
     {
         using var run = new Run();
