@@ -397,6 +397,14 @@ override ToString() -> string
 
 ### PowerSharp.AgentInterface.History
 
+#### HistoryCheckpoint
+
+```text
+ChangeSetId { get; } -> long
+Name { get; } -> string
+Version { get; } -> long
+```
+
 #### HistoryOptions
 
 ```text
@@ -415,14 +423,18 @@ BeginChangeSet(string? label = null) -> PowerSharp.AgentInterface.ChangeSetScope
 CanRedo { get; } -> bool
 CanUndo { get; } -> bool
 ChangeSets { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ChangeSet>
+Checkpoint(string name) -> HistoryCheckpoint
+Checkpoints { get; } -> System.Collections.Generic.IReadOnlyList<HistoryCheckpoint>
 EvictedCount { get; } -> long
 IsScopeOpen { get; } -> bool
 MaxBytes { get; } -> long
 Options { get; } -> HistoryOptions
 Redo() -> PowerSharp.AgentInterface.ChangeSet?
 Undo() -> PowerSharp.AgentInterface.ChangeSet?
+UndoTo(string name) -> int
 UndoneChangeSets { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ChangeSet>
 UsedBytes { get; } -> long
+const MaxCheckpointNameLength = 256 -> int
 ```
 
 ### PowerSharp.AgentInterface.Operations

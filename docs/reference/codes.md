@@ -4,7 +4,7 @@
 
 Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerSharp, from the code registry. The section of a code is the anchor in lower case, for example `#ps0411`; `DiagnosticDescriptor.HelpAnchor` holds it. Codes are never reused or removed: a code that is no longer raised stays here as retired.
 
-1164 codes in 38 chapters.
+1165 codes in 38 chapters.
 
 | Chapter | Codes | Spec |
 |---|---|---|
@@ -43,7 +43,7 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 34](#chapter-34) | 10 | [spec 34](../spec/34-convenience-apis.md) |
 | [Chapter 35](#chapter-35) | 3 | [spec 35](../spec/35-nfr-performance.md) |
 | [Chapter 37](#chapter-37) | 2 | [spec 37](../spec/37-compat-out-of-scope.md) |
-| [Chapter 38](#chapter-38) | 28 | [spec 38](../spec/38-ai-agent-interface.md) |
+| [Chapter 38](#chapter-38) | 29 | [spec 38](../spec/38-ai-agent-interface.md) |
 | [Chapter 40](#chapter-40) | 36 | [spec 40](../spec/40-enhancements.md) |
 | [Chapter 41](#chapter-41) | 14 | [spec 41](../spec/41-agent-host-web-app.md) |
 
@@ -12470,6 +12470,20 @@ Requirements: FR-CMP-091, TR-CMP-003
 ## Chapter 38
 
 [spec 38](../spec/38-ai-agent-interface.md)
+
+<a id="ps3801"></a>
+
+### PS3801 HistoryChangeSetsEvicted
+
+Diagnostic, severity warning, category Limits, since 1.0.0
+
+Message: `{count} of the oldest change sets, up to change set {lastId}, were discarded because the history exceeded HistoryOptions.MaxBytes of {maxBytes} bytes; they can no longer be undone.`
+
+Arguments: `count`, `lastId`, `maxBytes`
+
+Remediation: Raise HistoryOptions.MaxBytes to keep more change sets, or accept that the oldest steps of the history are gone.
+
+Requirements: FR-AIX-152
 
 <a id="psa3801"></a>
 

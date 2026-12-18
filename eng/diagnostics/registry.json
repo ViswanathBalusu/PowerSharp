@@ -9603,6 +9603,21 @@
       "requirements": []
     },
     {
+      "code": "PS3801",
+      "name": "HistoryChangeSetsEvicted",
+      "kind": "diagnostic",
+      "chapter": 38,
+      "severity": "warning",
+      "category": "Limits",
+      "message": "{count} of the oldest change sets, up to change set {lastId}, were discarded because the history exceeded HistoryOptions.MaxBytes of {maxBytes} bytes; they can no longer be undone.",
+      "remediation": "Raise HistoryOptions.MaxBytes to keep more change sets, or accept that the oldest steps of the history are gone.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-AIX-152"
+      ]
+    },
+    {
       "code": "PS4001",
       "name": "DiffLimitReached",
       "kind": "diagnostic",

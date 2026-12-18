@@ -3531,6 +3531,15 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Options required the model; the fast path was not used."),
         "ps3406");
 
+    /// <summary>PS3801 warning: {count} of the oldest change sets, up to change set {lastId}, were discarded because the history exceeded HistoryOptions.MaxBytes of {maxBytes} bytes; they can no longer be undone.</summary>
+    public static readonly DiagnosticDescriptor HistoryChangeSetsEvicted = new(
+        DiagnosticCode.Parse("PS3801"),
+        "HistoryChangeSetsEvicted",
+        DiagnosticSeverity.Warning,
+        DiagnosticCategory.Limits,
+        CompositeFormatTemplate.Parse("{count} of the oldest change sets, up to change set {lastId}, were discarded because the history exceeded HistoryOptions.MaxBytes of {maxBytes} bytes; they can no longer be undone."),
+        "ps3801");
+
     /// <summary>PS4001 warning: The comparison exceeded the limit {limit}; slides and shapes were matched by ID only.</summary>
     public static readonly DiagnosticDescriptor DiffLimitReached = new(
         DiagnosticCode.Parse("PS4001"),

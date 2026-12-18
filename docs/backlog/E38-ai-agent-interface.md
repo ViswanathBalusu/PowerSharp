@@ -545,7 +545,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.06.05 — Memory bound and eviction
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T38.06.03
 - Spec: FR-AIX-152
