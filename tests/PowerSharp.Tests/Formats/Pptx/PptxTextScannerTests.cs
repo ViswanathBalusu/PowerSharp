@@ -979,7 +979,100 @@ public sealed class PptxTextScannerTests
         run.Sink.AssertNone();
     }
 
-    // ---- helpers -----------------------------------------------------------------------------------------------------------------------
+    // ---- structure facts for the fast extraction (T34.07.06) ---------------------------------------------------------------------------
+
+    [TestMethod]
+    public void Scan_EachShapeHasItsOwnOrdinal_WhateverItsIdIs_AndTheOrdinalsRestartInEveryPart()
+    {
+        // Shapes in document order: A (0), B with the id of A (1), the group G (2) that holds C (3) and D without any id (4), then E (5). The group holds no text.
+        string noId = "<p:sp><p:nvSpPr><p:cNvPr name=\"n\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/>" + Body("<a:p><a:r><a:t>D</a:t></a:r></a:p>") + "</p:sp>";
+        string group = "<p:grpSp><p:nvGrpSpPr><p:cNvPr id=\"9\" name=\"g\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>" + Text(10, null, "C") + noId + "</p:grpSp>";
+        string note = Notes(Shape(3, "<p:ph type=\"body\"/>", Body("<a:p><a:r><a:t>note</a:t></a:r></a:p>")));
+        OpcBuilder builder = Deck(
+            [("rId1", 256), ("rId2", 257)],
+            S("rId1", "slides/slide1.xml", Slide(Text(7, null, "A") + Text(7, null, "B") + group + Text(11, null, "E")), "../notesSlides/notesSlide1.xml"),
+            S("rId2", "slides/slide2.xml", Slide(Text(7, null, "F"))));
+        builder.AddPart(new BuilderPart("/ppt/notesSlides/notesSlide1.xml", Pml + "notesSlide+xml", note));
+        using Run run = new(builder);
+
+        ScannedText[] items = run.Scan();
+
+        AssertSequence(items.Select(static i => i.Text), "A", "B", "C", "D", "E", "note", "F");
+        AssertSequence(items.Select(static i => i.ShapeOrdinal), 0, 1, 3, 4, 5, 0, 0);
+    }
+
+    [TestMethod]
+    public void Scan_TheTextOfATable_IsMarkedAsTableText_EvenForTheFirstCellAndForATableOfOneCell()
+    {
+        string table = TableFrame(2, TableCell("a") + TableCell(string.Empty) + "</a:tr><a:tr h=\"1\">" + TableCell("c") + TableCell("d"));
+        string single = TableFrame(4, TableCell("solo"));
+        OpcBuilder builder = Deck([("rId1", 256)], S("rId1", "slides/slide1.xml", Slide(Text(1, null, "before") + table + Text(3, null, "between") + single + Text(5, null, "after"))));
+        using Run run = new(builder);
+
+        ScannedText[] items = run.Scan();
+
+        AssertSequence(
+            items.Select(static i => i.Text + "|table=" + i.InTable + "|body=" + i.TextBodyIndex.ToString(CultureInfo.InvariantCulture) + "|shape=" + i.ShapeOrdinal.ToString(CultureInfo.InvariantCulture)),
+            "before|table=False|body=0|shape=0",
+            "a|table=True|body=0|shape=1",
+            "c|table=True|body=2|shape=1",
+            "d|table=True|body=3|shape=1",
+            "between|table=False|body=0|shape=2",
+            "solo|table=True|body=0|shape=3",
+            "after|table=False|body=0|shape=4");
+        run.Sink.AssertNone();
+    }
+
+    [TestMethod]
+    public void Scan_EveryItemKnowsTheParagraphCountOfItsTextBody_EmptyParagraphsIncluded()
+    {
+        string trailing = Shape(2, null, Body("<a:p><a:r><a:t>a</a:t></a:r></a:p><a:p><a:endParaRPr/></a:p><a:p/>"));
+        string leading = Shape(3, null, Body("<a:p/><a:p><a:r><a:t>b</a:t></a:r><a:r><a:t>c</a:t></a:r></a:p>"));
+        string onlyEmpty = Shape(5, null, Body("<a:p/><a:p/>"));
+        OpcBuilder builder = Deck([("rId1", 256)], S("rId1", "slides/slide1.xml", Slide(trailing + leading + Text(4, null, "d") + onlyEmpty)));
+        using Run run = new(builder);
+
+        ScannedText[] items = run.Scan();
+
+        AssertSequence(
+            items.Select(static i => i.Text + "|para=" + i.ParagraphIndex.ToString(CultureInfo.InvariantCulture) + "|of=" + i.ParagraphCount.ToString(CultureInfo.InvariantCulture)),
+            "a|para=0|of=3",
+            "b|para=1|of=2",
+            "c|para=1|of=2",
+            "d|para=0|of=1");
+    }
+
+    [TestMethod]
+    public void Scan_TheParagraphCountOfAComment_IsTheNumberOfLinesOrParagraphsOfItsText()
+    {
+        string legacy = LegacyComments("<p:cm authorId=\"0\" idx=\"1\"><p:pos x=\"1\" y=\"1\"/><p:text>x\ny\n</p:text></p:cm>");
+        string modern = ModernComments("<p188:cm id=\"{11111111-1111-1111-1111-111111111111}\" authorId=\"{AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA}\">" + ModernBody("<a:p><a:r><a:t>m</a:t></a:r></a:p><a:p/>") + "</p188:cm>");
+        using Run run = new(CommentDeck(legacy, modern));
+
+        ScannedText[] items = run.Scan(new PptxTextScanOptions(IncludeNotes: false, IncludeComments: true));
+
+        AssertSequence(
+            items.Select(static i => i.Text + "|of=" + i.ParagraphCount.ToString(CultureInfo.InvariantCulture)),
+            "slide|of=1",
+            "x|of=3",
+            "y|of=3",
+            "m|of=2");
+    }
+
+    private static string TableCell(string text)
+    {
+        string paragraph = text.Length == 0 ? "<a:p><a:endParaRPr/></a:p>" : "<a:p><a:r><a:t>" + text + "</a:t></a:r></a:p>";
+        return "<a:tc><a:txBody><a:bodyPr/><a:lstStyle/>" + paragraph + "</a:txBody><a:tcPr/></a:tc>";
+    }
+
+    private static string TableFrame(long id, string firstRow)
+    {
+        return "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"" + id.ToString(CultureInfo.InvariantCulture) + "\" name=\"t\"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm/>"
+            + "<a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr/><a:tblGrid><a:gridCol w=\"1\"/><a:gridCol w=\"1\"/></a:tblGrid>"
+            + "<a:tr h=\"1\">" + firstRow + "</a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>";
+    }
+
+    // ---- helpers-----------------------------------------------------------------------------------------------------------------------
 
     private static void AssertSequence<T>(IEnumerable<T> actual, params T[] expected)
     {

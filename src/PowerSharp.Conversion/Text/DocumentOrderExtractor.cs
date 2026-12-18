@@ -81,8 +81,7 @@ internal static class DocumentOrderExtractor
     /// <returns>The text, without a trailing LF; empty when no shape has text.</returns>
     internal static string ExtractShapeText(SlideBase page, TraversalSources sources, Func<Shape, bool>? include = null)
     {
-        var builder = new StringBuilder();
-        bool first = true;
+        var joiner = new ShapeTextJoiner();
         foreach (ShapeItem item in PresentationTraversal.Shapes(page))
         {
             if (include is not null && !include(item.Shape))
@@ -101,23 +100,10 @@ internal static class DocumentOrderExtractor
                 continue;
             }
 
-            if (!first)
-            {
-                _ = builder.Append('\n');
-            }
-
-            first = false;
-            _ = builder.Append(shapeText);
+            joiner.Add(shapeText);
         }
 
-        // Rule 5: a shape whose text ends in empty paragraphs does not leave a LF at the end of the slide text.
-        int end = builder.Length;
-        while (end > 0 && builder[end - 1] == '\n')
-        {
-            end--;
-        }
-
-        return builder.ToString(0, end);
+        return joiner.Build();
     }
 
     /// <summary>Gets the text of a shape's paragraphs joined by LF, or <see langword="null"/> when no paragraph has a character.</summary>

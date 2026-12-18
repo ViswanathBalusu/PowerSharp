@@ -22,10 +22,11 @@ namespace PowerSharp.Conversion;
 /// </para>
 /// <para>
 /// <b>Fast path.</b> With <see cref="TextExtractionOptions.AllowFastPath"/> set and options that need nothing the model alone can
-/// answer, a stream or a path is meant to be read with the PPTX text scanner of chapter 21 without building the model (FR-LOW-127);
-/// <c>FastTextExtractor</c> decides, and reports PS3406 to the diagnostics of the load options whenever it does not use the
-/// fast path. The scanner is not reachable from this assembly yet, so every input is read through the model, and the result will not
-/// change when it is connected. The overload over a loaded presentation always uses the model.
+/// answer, a seekable stream or a path of a PPTX package is read with the PPTX text scanner of chapter 21 without building the model
+/// (FR-LOW-127), and the result is the one the model path gives; <c>FastTextExtractor</c> decides, and reports PS3406 to the
+/// diagnostics of the load options whenever it does not use the fast path. The options of the model path's own answers are the master,
+/// layout and comment text, tables, SmartArt, chart and alternative text and reading order, so with the defaults of
+/// <see cref="TextExtractionOptions"/> the model is used. The overload over a loaded presentation always uses the model.
 /// </para>
 /// <para>
 /// <b>Normalization.</b> Every text of every slide has LF as its only line break (a vertical tab inside a paragraph is one), no white

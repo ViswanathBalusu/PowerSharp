@@ -52,6 +52,9 @@ internal enum ScannedTextKind
 /// <param name="CommentIndex">The zero-based position of the comment in its comments part, replies not counted (a reply has the position of its comment); -1 for text that is not a comment.</param>
 /// <param name="ReplyIndex">The zero-based position of the reply in the <c>p188:replyLst</c> of its comment; -1 for a comment and for text that is not a comment.</param>
 /// <param name="AuthorId">The <c>authorId</c> of the comment or reply as written (a number for a legacy comment, a GUID for a modern one), or <see langword="null"/> when it has none or the text is not a comment.</param>
+/// <param name="ShapeOrdinal">The zero-based position, in document order, of the shape that holds the text among the shapes of its part (every <c>p:sp</c>, <c>p:graphicFrame</c>, <c>p:grpSp</c>, <c>p:pic</c> and <c>p:cxnSp</c>, groups included, and every comment and reply of a comments part). Two items have the same ordinal exactly when one shape holds them, whatever their <see cref="ShapeId"/> says (it may be missing or repeated); -1 for an item that was not built by the scanner.</param>
+/// <param name="InTable">Whether the shape that holds the text is a table: it contains an <c>a:tbl</c>, and the text is the text of a cell. A table of one cell is told from a shape this way, which <see cref="TextBodyIndex"/> cannot do.</param>
+/// <param name="ParagraphCount">The number of paragraphs of the text body that holds the item, those without text included (the paragraphs that follow the last item of the body are not otherwise visible); 0 for an item that was not built by the scanner.</param>
 internal readonly record struct ScannedText(
     ScannedTextKind Kind,
     string Text,
@@ -69,7 +72,10 @@ internal readonly record struct ScannedText(
     int LayoutIndex = -1,
     int CommentIndex = -1,
     int ReplyIndex = -1,
-    string? AuthorId = null);
+    string? AuthorId = null,
+    int ShapeOrdinal = -1,
+    bool InTable = false,
+    int ParagraphCount = 0);
 
 /// <summary>What <see cref="PptxTextScanner.Scan"/> enumerates.</summary>
 /// <param name="IncludeNotes">Whether the body of each slide's notes slide follows the text of the slide. The default is <see langword="true"/>.</param>
@@ -117,6 +123,11 @@ internal sealed record PptxTextScan(int FirstSlideNumber, string? Title, IReadOn
 /// reader presents it, so a block is read once, as one branch. Extension lists are skipped. Text that other parts hold (chart, SmartArt, math) is not text
 /// of the slide. The body of a notes slide is the text of its <c>body</c> placeholder (FR-LOW-125); the slide image, header, date, footer and slide
 /// number placeholders of a notes slide are not part of it.
+/// </para>
+/// <para>
+/// <b>Structure.</b> Items carry what a consumer needs to rebuild the paragraphs of a shape without the model: the ordinal of the shape that holds
+/// them (<see cref="ScannedText.ShapeOrdinal"/>, which tells two shapes apart even when their ids are missing or repeated), whether that shape is a
+/// table (<see cref="ScannedText.InTable"/>) and the number of paragraphs of the text body, empty ones included (<see cref="ScannedText.ParagraphCount"/>).
 /// </para>
 /// <para>
 /// <b>Layouts, masters and comments</b> are read on request (<see cref="PptxTextScanOptions"/>). After the last slide, the slide masters of
@@ -766,6 +777,11 @@ internal sealed class PptxTextScanner
             role = Role.TextBody;
             state.BeginTextBody();
         }
+        else if (ReferenceEquals(local, names.Tbl) && state.InShape)
+        {
+            // The table that the frame holds: the text of its cells is not the text of a shape.
+            state.MarkTable();
+        }
         else if (parent == Role.TextBody && ReferenceEquals(local, names.P))
         {
             role = Role.Paragraph;
@@ -946,6 +962,12 @@ internal sealed class PptxTextScanner
         }
 
         state.BeginTextBody();
+        AddLegacyCommentLines(state, text);
+        state.EndTextBody();
+    }
+
+    private static void AddLegacyCommentLines(PartScan state, string text)
+    {
         int start = 0;
         while (true)
         {
@@ -1007,6 +1029,8 @@ internal sealed class PptxTextScanner
     private sealed class ShapeFrame
     {
         public uint? Id;
+        public int Ordinal;
+        public bool InTable;
         public PlaceholderType? Placeholder;
         public string? PlaceholderToken;
         public int TextBodies;
@@ -1018,6 +1042,8 @@ internal sealed class PptxTextScanner
         public void Reset()
         {
             Id = null;
+            Ordinal = -1;
+            InTable = false;
             Placeholder = null;
             PlaceholderToken = null;
             TextBodies = 0;
@@ -1044,7 +1070,9 @@ internal sealed class PptxTextScanner
         private int _masterIndex = -1;
         private int _layoutIndex = -1;
         private int _commentCount;
+        private int _shapeCount;
         private int _textBodyIndex;
+        private int _bodyFirstItem;
         private int _paragraphIndex;
         private string? _fieldType;
         private string _fieldText = string.Empty;
@@ -1097,6 +1125,7 @@ internal sealed class PptxTextScanner
             _roles.Clear();
             _frameCount = 0;
             _commentCount = 0;
+            _shapeCount = 0;
         }
 
         // A comment (or, inside one, a reply) is a frame of its own, so that the text inside it knows whose it is.
@@ -1134,7 +1163,15 @@ internal sealed class PptxTextScanner
                 _frames.Add(new ShapeFrame());
             }
 
-            _frames[_frameCount++].Reset();
+            ShapeFrame frame = _frames[_frameCount++];
+            frame.Reset();
+            frame.Ordinal = _shapeCount++;
+        }
+
+        // The innermost open shape holds a table.
+        public void MarkTable()
+        {
+            _frames[_frameCount - 1].InTable = true;
         }
 
         public void PopShape()
@@ -1161,6 +1198,9 @@ internal sealed class PptxTextScanner
                     break;
                 case Role.Field:
                     EndField();
+                    break;
+                case Role.TextBody:
+                    EndTextBody();
                     break;
                 default:
                     break;
@@ -1196,7 +1236,18 @@ internal sealed class PptxTextScanner
         {
             _frames[_frameCount - 1].TextBodies++;
             _textBodyIndex = _frames[_frameCount - 1].TextBodies - 1;
+            _bodyFirstItem = Items.Count;
             _paragraphIndex = -1;
+        }
+
+        // The text body ends: its items learn how many paragraphs it has, which no item shows when the last paragraphs are empty.
+        public void EndTextBody()
+        {
+            int count = _paragraphIndex + 1;
+            for (int i = _bodyFirstItem; i < Items.Count; i++)
+            {
+                Items[i] = Items[i] with { ParagraphCount = count };
+            }
         }
 
         public void BeginParagraph()
@@ -1245,7 +1296,9 @@ internal sealed class PptxTextScanner
                 _layoutIndex,
                 frame.CommentIndex,
                 frame.ReplyIndex,
-                frame.AuthorId));
+                frame.AuthorId,
+                frame.Ordinal,
+                frame.InTable));
         }
     }
 
@@ -1276,6 +1329,7 @@ internal sealed class PptxTextScanner
             NvPicPr = table.Atomize("nvPicPr");
             NvCxnSpPr = table.Atomize("nvCxnSpPr");
             CNvPr = table.Atomize("cNvPr");
+            Tbl = table.Atomize("tbl");
             NvPr = table.Atomize("nvPr");
             Ph = table.Atomize("ph");
             TxBody = table.Atomize("txBody");
@@ -1371,6 +1425,8 @@ internal sealed class PptxTextScanner
         public string NvCxnSpPr { get; }
 
         public string CNvPr { get; }
+
+        public string Tbl { get; }
 
         public string NvPr { get; }
 
