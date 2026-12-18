@@ -131,7 +131,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.02.01 — ExportPageSelection
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-PDF-009, FR-PDF-017, FR-PDF-018

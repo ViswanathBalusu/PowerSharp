@@ -109,3 +109,18 @@ PowerSharp.Rendering.Export.ZipExportOutput.ZipExportOutput(System.IO.Stream! zi
 const PowerSharp.Rendering.Export.ExportPathValidator.MaxPathLength = 260 -> int
 static PowerSharp.Rendering.Export.ExportPathValidator.TryValidate(string? relativePath, out string? problem) -> bool
 static PowerSharp.Rendering.Export.ExportPathValidator.Validate(string! relativePath, string! paramName = "relativePath") -> void
+PowerSharp.Rendering.Export.ExportPageSelection
+PowerSharp.Rendering.Export.ExportPageSelection.<Clone>$() -> PowerSharp.Rendering.Export.ExportPageSelection!
+PowerSharp.Rendering.Export.ExportPageSelection.Equals(PowerSharp.Rendering.Export.ExportPageSelection? other) -> bool
+PowerSharp.Rendering.Export.ExportPageSelection.IncludeHidden.get -> bool
+PowerSharp.Rendering.Export.ExportPageSelection.IncludeHidden.init -> void
+PowerSharp.Rendering.Export.ExportPageSelection.Resolve(PowerSharp.Presentation! presentation) -> System.Collections.Generic.IReadOnlyList<int>!
+override PowerSharp.Rendering.Export.ExportPageSelection.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Export.ExportPageSelection.GetHashCode() -> int
+override PowerSharp.Rendering.Export.ExportPageSelection.ToString() -> string!
+static PowerSharp.Rendering.Export.ExportPageSelection.All.get -> PowerSharp.Rendering.Export.ExportPageSelection!
+static PowerSharp.Rendering.Export.ExportPageSelection.FromPositions(params int[]! positions) -> PowerSharp.Rendering.Export.ExportPageSelection!
+static PowerSharp.Rendering.Export.ExportPageSelection.FromRefs(System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Refs.ElementRef!>! slides) -> PowerSharp.Rendering.Export.ExportPageSelection!
+static PowerSharp.Rendering.Export.ExportPageSelection.Parse(string! ranges) -> PowerSharp.Rendering.Export.ExportPageSelection!
+static PowerSharp.Rendering.Export.ExportPageSelection.operator !=(PowerSharp.Rendering.Export.ExportPageSelection? left, PowerSharp.Rendering.Export.ExportPageSelection? right) -> bool
+static PowerSharp.Rendering.Export.ExportPageSelection.operator ==(PowerSharp.Rendering.Export.ExportPageSelection? left, PowerSharp.Rendering.Export.ExportPageSelection? right) -> bool
