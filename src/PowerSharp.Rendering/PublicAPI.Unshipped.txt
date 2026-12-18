@@ -184,3 +184,33 @@ static PowerSharp.Rendering.Export.ExportSummary.operator ==(PowerSharp.Renderin
 const PowerSharp.Rendering.Raster.RasterBackendOptions.DefaultStrokeOutlineCacheBytes = 4194304 -> long
 PowerSharp.Rendering.Raster.RasterBackendOptions.StrokeOutlineCacheBytes.get -> long
 PowerSharp.Rendering.Raster.RasterBackendOptions.StrokeOutlineCacheBytes.init -> void
+PowerSharp.Rendering.Raster.Islands.IslandGrid
+PowerSharp.Rendering.Raster.Islands.IslandGrid.Bottom.get -> long
+PowerSharp.Rendering.Raster.Islands.IslandGrid.Bottom.init -> void
+PowerSharp.Rendering.Raster.Islands.IslandGrid.Deconstruct(out long Left, out long Top, out long Right, out long Bottom, out float Dpi) -> void
+PowerSharp.Rendering.Raster.Islands.IslandGrid.DeviceTransform.get -> System.Numerics.Matrix3x2
+PowerSharp.Rendering.Raster.Islands.IslandGrid.Dpi.get -> float
+PowerSharp.Rendering.Raster.Islands.IslandGrid.Dpi.init -> void
+PowerSharp.Rendering.Raster.Islands.IslandGrid.Equals(PowerSharp.Rendering.Raster.Islands.IslandGrid other) -> bool
+PowerSharp.Rendering.Raster.Islands.IslandGrid.Height.get -> int
+PowerSharp.Rendering.Raster.Islands.IslandGrid.IslandGrid() -> void
+PowerSharp.Rendering.Raster.Islands.IslandGrid.IslandGrid(long Left, long Top, long Right, long Bottom, float Dpi) -> void
+PowerSharp.Rendering.Raster.Islands.IslandGrid.Left.get -> long
+PowerSharp.Rendering.Raster.Islands.IslandGrid.Left.init -> void
+PowerSharp.Rendering.Raster.Islands.IslandGrid.PixelCount.get -> long
+PowerSharp.Rendering.Raster.Islands.IslandGrid.Placement.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Rendering.Raster.Islands.IslandGrid.Right.get -> long
+PowerSharp.Rendering.Raster.Islands.IslandGrid.Right.init -> void
+PowerSharp.Rendering.Raster.Islands.IslandGrid.Scale.get -> float
+PowerSharp.Rendering.Raster.Islands.IslandGrid.Top.get -> long
+PowerSharp.Rendering.Raster.Islands.IslandGrid.Top.init -> void
+PowerSharp.Rendering.Raster.Islands.IslandGrid.Width.get -> int
+const PowerSharp.Rendering.Raster.Islands.IslandGrid.MaxDeviceOffset = 16777216 -> double
+override PowerSharp.Rendering.Raster.Islands.IslandGrid.GetHashCode() -> int
+static PowerSharp.Rendering.Raster.Islands.IslandGrid.InnerEdge(long devicePixel, float dpi, bool isLowerEdge) -> float
+static PowerSharp.Rendering.Raster.Islands.IslandGrid.Snap(PowerSharp.Primitives.Geometry.RectangleF bounds, float dpi) -> PowerSharp.Rendering.Raster.Islands.IslandGrid
+static PowerSharp.Rendering.Raster.Islands.IslandGrid.ToDevice(float point, float dpi) -> double
+static PowerSharp.Rendering.Raster.Islands.IslandGrid.operator !=(PowerSharp.Rendering.Raster.Islands.IslandGrid left, PowerSharp.Rendering.Raster.Islands.IslandGrid right) -> bool
+static PowerSharp.Rendering.Raster.Islands.IslandGrid.operator ==(PowerSharp.Rendering.Raster.Islands.IslandGrid left, PowerSharp.Rendering.Raster.Islands.IslandGrid right) -> bool
+~override PowerSharp.Rendering.Raster.Islands.IslandGrid.Equals(object obj) -> bool
+~override PowerSharp.Rendering.Raster.Islands.IslandGrid.ToString() -> string
