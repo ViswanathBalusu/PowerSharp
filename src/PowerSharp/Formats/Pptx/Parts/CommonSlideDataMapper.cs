@@ -61,6 +61,20 @@ internal sealed class PageSchema
         [PptxNames.CSld, PptxNames.ClrMap, SlideMasterPartMapper.LayoutIdList, PptxNames.Transition, PptxNames.Timing, PptxNames.Hf, PptxNames.TxStyles, PptxNames.ExtLst],
         ["preserve"]);
 
+    /// <summary>Gets the schema of <c>p:notesMaster</c>: children of SR-PPTX-033, no attributes (SR-DOM-023).</summary>
+    public static PageSchema NotesMaster { get; } = new(
+        PptxNames.NotesMaster,
+        PartKind.NotesMaster,
+        [PptxNames.CSld, PptxNames.ClrMap, PptxNames.Hf, PptxNames.NotesStyle, PptxNames.ExtLst],
+        []);
+
+    /// <summary>Gets the schema of <c>p:handoutMaster</c>: children of SR-PPTX-033, no attributes (SR-DOM-023).</summary>
+    public static PageSchema HandoutMaster { get; } = new(
+        PptxNames.HandoutMaster,
+        PartKind.HandoutMaster,
+        [PptxNames.CSld, PptxNames.ClrMap, PptxNames.Hf, PptxNames.ExtLst],
+        []);
+
     /// <summary>Gets the local name of the root element, in the PresentationML namespace.</summary>
     public string RootLocalName { get; }
 
@@ -118,7 +132,8 @@ internal sealed class PagePartLayout
         ImmutableArray<PreservedPayload> commonSlideDataAttributes,
         ExtensionListLayout? commonSlideDataExtensions,
         ExtensionListLayout? rootExtensions,
-        IReadOnlyDictionary<ModelNode, ExtensionListLayout> shapeExtensionLists)
+        IReadOnlyDictionary<ModelNode, ExtensionListLayout> shapeExtensionLists,
+        IReadOnlySet<Shape>? shapesDeclaringBackgroundFill = null)
     {
         MceContext = mceContext;
         AlternateContent = alternateContent;
@@ -126,6 +141,7 @@ internal sealed class PagePartLayout
         CommonSlideDataExtensions = commonSlideDataExtensions;
         RootExtensions = rootExtensions;
         ShapeExtensionLists = shapeExtensionLists;
+        ShapesDeclaringBackgroundFill = shapesDeclaringBackgroundFill ?? ShapeTreeReadResult.NoShapes;
     }
 
     /// <summary>Gets the layout of a page that was not read from a part.</summary>
@@ -157,6 +173,9 @@ internal sealed class PagePartLayout
 
     /// <summary>Gets the extension list layouts of the shape tree, its groups and shapes, as <see cref="ShapeTreeReadResult.ExtensionLists"/> gave them.</summary>
     public IReadOnlyDictionary<ModelNode, ExtensionListLayout> ShapeExtensionLists { get; }
+
+    /// <summary>Gets the shapes whose <c>p:sp</c> declared <c>useBgFill</c>, as <see cref="ShapeTreeReadResult.DeclaredBackgroundFill"/> gave them.</summary>
+    public IReadOnlySet<Shape> ShapesDeclaringBackgroundFill { get; }
 
     /// <summary>Returns whether an attribute payload of the page was an attribute of <c>p:cSld</c>.</summary>
     /// <param name="payload">The payload.</param>
@@ -271,7 +290,7 @@ internal sealed record PageWriteOptions
     /// <summary>Gets the canonical writer that the read used (<see cref="PageReadOptions.Canonical"/>), or <see langword="null"/> for <see cref="CommonSlideDataMapper.DefaultCanonical"/>.</summary>
     public PptxNodeContentWriter? Canonical { get; init; }
 
-    /// <summary>Gets the writer of <c>p:spTree</c>, or <see langword="null"/> for <see cref="PreservedShapeTreeWriter.Instance"/>.</summary>
+    /// <summary>Gets the writer of <c>p:spTree</c>, or <see langword="null"/> for <see cref="ShapeTreeWriter.Default"/>.</summary>
     public PageShapeTreeWriter? ShapeTree { get; init; }
 }
 
@@ -320,6 +339,14 @@ internal sealed class PageWriteSession
         return Save.WriteGap(Writer.Writer, Emitter, node, gap, WriteNode);
     }
 
+    /// <summary>Writes one payload of a node where the writer is, with its block as <see cref="Save"/> decided (<see cref="AlternateContentSave.WritePayload"/>).</summary>
+    /// <param name="payload">The payload, as its node holds it now.</param>
+    /// <returns><see langword="true"/> when the payload or its block was written.</returns>
+    public bool WritePayload(PreservedPayload payload)
+    {
+        return Save.WritePayload(Writer.Writer, Emitter, payload, WriteNode);
+    }
+
     /// <summary>Writes <c>p:spTree</c> through the writer of the shape tree.</summary>
     /// <param name="tree">The tree.</param>
     public void WriteShapeTree(ShapeTree tree)
@@ -337,8 +364,8 @@ internal sealed class PageWriteSession
 }
 
 /// <summary>
-/// Writes the <c>p:spTree</c> of a page: the seam through which the shape writers of chapter 09 (T09.02.07) take the shape tree over from the page mappers
-/// (FR-PPTX-132, spec 21 section 6.2). Until they exist, <see cref="PreservedShapeTreeWriter"/> writes what the shape tree reader kept verbatim.
+/// Writes the <c>p:spTree</c> of a page: the seam through which the shape writers of chapter 09 take the shape tree over from the page mappers (FR-PPTX-132,
+/// spec 21 section 6.2). <see cref="ShapeTreeWriter"/> (T09.02.07) is the writer the page mappers use unless the options give another one.
 /// </summary>
 internal abstract class PageShapeTreeWriter
 {
@@ -346,6 +373,13 @@ internal abstract class PageShapeTreeWriter
     /// <param name="session">The write.</param>
     /// <param name="tree">The tree.</param>
     public abstract void Plan(PageWriteSession session, ShapeTree tree);
+
+    /// <summary>Registers the namespaces that <see cref="Write"/> uses besides <c>p</c>, <c>a</c> and <c>r</c> on the root of the part (FR-PPTX-061); none by default.</summary>
+    /// <param name="namespaces">The namespace set of the part.</param>
+    /// <param name="tree">The tree.</param>
+    public virtual void RegisterNamespaces(NamespaceOrder namespaces, ShapeTree tree)
+    {
+    }
 
     /// <summary>Writes <c>p:spTree</c> where the writer is.</summary>
     /// <param name="session">The write.</param>
@@ -358,91 +392,6 @@ internal abstract class PageShapeTreeWriter
     /// <param name="node">The node.</param>
     public abstract void WriteNode(PageWriteSession session, XmlWriter writer, ModelNode node);
 }
-
-/// <summary>
-/// The writer of <c>p:spTree</c> until the shape writers of chapter 09 exist: the attributes, root properties (<see cref="ShapeTree.RootProperties"/>) and
-/// preserved content of the tree, and its shapes as far as they are kept verbatim (<see cref="UnknownShape"/>). A tree that holds another kind of shape cannot be
-/// written yet; the save of an unchanged part copies the part instead (dirty-part planning, T21.05).
-/// </summary>
-internal sealed class PreservedShapeTreeWriter : PageShapeTreeWriter
-{
-    private PreservedShapeTreeWriter()
-    {
-    }
-
-    /// <summary>Gets the instance.</summary>
-    public static PreservedShapeTreeWriter Instance { get; } = new();
-
-    /// <inheritdoc/>
-    public override void Plan(PageWriteSession session, ShapeTree tree)
-    {
-        ArgumentNullException.ThrowIfNull(session);
-        ArgumentNullException.ThrowIfNull(tree);
-        _ = session.Save.Plan(session.Emitter, tree);
-        foreach (PreservedPayload payload in tree.RootProperties)
-        {
-            _ = session.Emitter.Plan(payload);
-        }
-
-        foreach (Shape shape in tree.Descendants())
-        {
-            _ = session.Save.Plan(session.Emitter, shape);
-            if (shape is UnknownShape unknown)
-            {
-                _ = session.Emitter.Plan(unknown.Element);
-            }
-        }
-    }
-
-    /// <inheritdoc/>
-    /// <exception cref="InvalidOperationException">The tree holds a shape that is not kept verbatim.</exception>
-    public override void Write(PageWriteSession session, ShapeTree tree)
-    {
-        ArgumentNullException.ThrowIfNull(session);
-        ArgumentNullException.ThrowIfNull(tree);
-        PptxXmlWriter writer = session.Writer;
-        writer.StartElement("p", PptxNames.SpTree);
-        _ = session.Emitter.WriteAttributes(writer.Writer, tree);
-        foreach (PreservedPayload payload in tree.RootProperties)
-        {
-            _ = session.Emitter.WritePayload(writer.Writer, payload);
-        }
-
-        int count = tree.Shapes.Count;
-        for (int i = 0; i < count; i++)
-        {
-            _ = session.WriteGap(tree, i);
-            Shape shape = tree.Shapes[i];
-            if (!session.Save.IsCovered(shape))
-            {
-                WriteNode(session, writer.Writer, shape);
-            }
-        }
-
-        _ = session.WriteGap(tree, count);
-        _ = session.Layout.ShapeExtensionLists.TryGetValue(tree, out ExtensionListLayout? layout);
-        _ = session.Extensions.Write(writer, "p", PptxNames.PresentationMl, PptxNames.SpTree, tree, tree.Preserved, layout, session.Emitter.WritePreserved);
-        writer.EndElement();
-    }
-
-    /// <inheritdoc/>
-    /// <exception cref="InvalidOperationException">The node is not a shape that is kept verbatim.</exception>
-    public override void WriteNode(PageWriteSession session, XmlWriter writer, ModelNode node)
-    {
-        ArgumentNullException.ThrowIfNull(session);
-        ArgumentNullException.ThrowIfNull(writer);
-        ArgumentNullException.ThrowIfNull(node);
-        if (node is UnknownShape unknown)
-        {
-            _ = session.Emitter.WritePayload(writer, unknown.Element);
-            return;
-        }
-
-        throw new InvalidOperationException(
-            "Cannot write " + node.DiagnosticName + ": the shape writers of chapter 09 (T09.02.07) are not registered with the page mappers yet.");
-    }
-}
-
 /// <summary>
 /// Reads and writes the part of a page whose root holds <c>p:cSld</c> (spec 21 section 5.3, FR-PPTX-132, FR-PPTX-135, SR-PPTX-030, SR-PPTX-033, SR-PPTX-034; spec 07
 /// SR-DOM-024, SR-DOM-025): the root, with the attributes that the mapper of the page kind reads and writes, <c>p:cSld</c> with its name and creation ID, and the
@@ -591,7 +540,7 @@ internal static class CommonSlideDataMapper
     /// <param name="options">The options, or <see langword="null"/> for <see cref="PageWriteOptions.Default"/>.</param>
     /// <param name="writeRootChild">Writes the children of the root that the mapper of the page kind maps itself, or <see langword="null"/> for none; a child it declines is handed off.</param>
     /// <exception cref="ArgumentNullException">An argument other than <paramref name="options"/> and <paramref name="writeRootChild"/> is <see langword="null"/>.</exception>
-    /// <exception cref="InvalidOperationException">The shape tree holds content that its writer cannot write yet (see <see cref="PreservedShapeTreeWriter"/>).</exception>
+    /// <exception cref="InvalidOperationException">The shape tree holds content that its writer cannot write (see <see cref="ShapeTreeWriter"/>).</exception>
     internal static void Write(
         SlideBase page,
         PageSchema schema,
@@ -612,7 +561,7 @@ internal static class CommonSlideDataMapper
         PagePartLayout layout = options.Layout ?? PagePartLayout.Empty;
         PptxElementHandlerTable handlers = options.Handlers ?? PptxElementHandlers.Default;
         ExtensionListHandler extensions = options.Extensions ?? ExtensionListHandler.Default;
-        PageShapeTreeWriter shapeTree = options.ShapeTree ?? PreservedShapeTreeWriter.Instance;
+        PageShapeTreeWriter shapeTree = options.ShapeTree ?? ShapeTreeWriter.Default;
 
         using var writer = new PptxXmlWriter(output, scope, partName, options.Conformance);
         var emitter = new PreservedXmlEmitter(scope, layout.MceContext, partName);
@@ -626,6 +575,7 @@ internal static class CommonSlideDataMapper
         var namespaces = new NamespaceOrder("p", P);
         _ = namespaces.UseKnown("a");
         _ = namespaces.UseKnown("r");
+        shapeTree.RegisterNamespaces(namespaces, page.Shapes);
         if (page.CreationId is not null)
         {
             _ = namespaces.UseKnown("p14");
@@ -930,6 +880,7 @@ internal static class CommonSlideDataMapper
         private ExtensionListLayout? _commonSlideDataExtensions;
         private ExtensionListLayout? _rootExtensions;
         private IReadOnlyDictionary<ModelNode, ExtensionListLayout>? _shapeExtensions;
+        private IReadOnlySet<Shape>? _shapesDeclaringBackgroundFill;
         private int _lastSlot = -1;
         private int _mappedSlot = -1;
         private bool _commonSlideDataSeen;
@@ -980,7 +931,8 @@ internal static class CommonSlideDataMapper
                 [.. _commonSlideDataAttributes],
                 _commonSlideDataExtensions,
                 _rootExtensions,
-                _shapeExtensions ?? PagePartLayout.Empty.ShapeExtensionLists);
+                _shapeExtensions ?? PagePartLayout.Empty.ShapeExtensionLists,
+                _shapesDeclaringBackgroundFill);
         }
 
         // The anchor position of a payload of the page: the slot that the walk chose for the child it hands to the recorder, or the slot after the last child of the
@@ -1112,6 +1064,7 @@ internal static class CommonSlideDataMapper
                     _shapeTreeSeen = true;
                     ShapeTreeReadResult shapes = new ShapeTreeReader(_context, reader, _recorder!, _preserver, _options.ShapeSeams).Read(_page.Shapes);
                     _shapeExtensions = shapes.ExtensionLists;
+                    _shapesDeclaringBackgroundFill = shapes.DeclaredBackgroundFill;
                     _lastSlot = slot;
                     return;
                 case PptxNames.CustDataLst when _options.CustomerData is { } scope && !_customerDataSeen:

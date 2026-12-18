@@ -200,11 +200,15 @@ internal sealed class ShapeTreeSeams
 /// <summary>What <see cref="ShapeTreeReader.Read"/> found besides the shapes in the tree.</summary>
 internal sealed class ShapeTreeReadResult
 {
-    internal ShapeTreeReadResult(int shapeCount, IReadOnlyDictionary<ModelNode, ExtensionListLayout> extensionLists)
+    internal ShapeTreeReadResult(int shapeCount, IReadOnlyDictionary<ModelNode, ExtensionListLayout> extensionLists, IReadOnlySet<Shape>? declaredBackgroundFill = null)
     {
         ShapeCount = shapeCount;
         ExtensionLists = extensionLists;
+        DeclaredBackgroundFill = declaredBackgroundFill ?? NoShapes;
     }
+
+    /// <summary>Gets an empty set of shapes.</summary>
+    internal static IReadOnlySet<Shape> NoShapes { get; } = new HashSet<Shape>(ReferenceEqualityComparer.Instance);
 
     /// <summary>Gets the number of shapes read, at any depth, unknown ones included.</summary>
     public int ShapeCount { get; }
@@ -214,6 +218,12 @@ internal sealed class ShapeTreeReadResult
     /// to put back (FR-PPTX-104). The model has no slot for it.
     /// </summary>
     public IReadOnlyDictionary<ModelNode, ExtensionListLayout> ExtensionLists { get; }
+
+    /// <summary>
+    /// Gets the shapes whose <c>p:sp</c> declared <c>useBgFill</c>, compared by reference, so that the writer puts back an attribute that holds its default
+    /// (<c>useBgFill="0"</c>) only where the file had it (T09.02.07). The model has no slot for it.
+    /// </summary>
+    public IReadOnlySet<Shape> DeclaredBackgroundFill { get; }
 }
 
 /// <summary>
@@ -299,6 +309,7 @@ internal sealed class ShapeTreeReader
     private readonly ShapeReadServices _services;
     private readonly ShapeTreeSeams _seams;
     private readonly Dictionary<ModelNode, ExtensionListLayout> _extensions = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<Shape> _declaredBackgroundFill = new(ReferenceEqualityComparer.Instance);
     private int _shapeCount;
 
     /// <summary>Initializes the reader of the shape trees of one part.</summary>
@@ -353,6 +364,7 @@ internal sealed class ShapeTreeReader
 
         _shapeCount = 0;
         _extensions.Clear();
+        _declaredBackgroundFill.Clear();
         var tracker = new ShapeChildTracker();
         using (_services.Enter(tree, tracker))
         {
@@ -361,7 +373,10 @@ internal sealed class ShapeTreeReader
             _ = s_noRows.ReadChildren(_context, _reader, PartKind.Unknown, tree, walk.OnChild);
         }
 
-        return new ShapeTreeReadResult(_shapeCount, new Dictionary<ModelNode, ExtensionListLayout>(_extensions, ReferenceEqualityComparer.Instance));
+        return new ShapeTreeReadResult(
+            _shapeCount,
+            new Dictionary<ModelNode, ExtensionListLayout>(_extensions, ReferenceEqualityComparer.Instance),
+            _declaredBackgroundFill.Count == 0 ? null : new HashSet<Shape>(_declaredBackgroundFill, ReferenceEqualityComparer.Instance));
     }
 
     // ---- elements ----
@@ -534,6 +549,7 @@ internal sealed class ShapeTreeReader
             if (new PptxValueReader(_context, _reader).TryReadBoolean(UseBgFill, out bool useBackgroundFill))
             {
                 autoShape.UseBackgroundFill = useBackgroundFill;
+                _ = _declaredBackgroundFill.Add(autoShape);
             }
 
             _ = _recorder.RecordUnknownAttributes(s_useBgFillIsKnown);

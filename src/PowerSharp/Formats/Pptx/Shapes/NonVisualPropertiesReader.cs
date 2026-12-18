@@ -28,6 +28,15 @@ namespace PowerSharp.Formats.Pptx.Shapes;
 /// </remarks>
 internal sealed class NonVisualPreservation
 {
+    /// <summary>
+    /// Gets the boolean attributes of <c>p:cNvPr</c>, <c>p:cNvSpPr</c> and <c>p:nvPr</c> that the file declared, whatever their value, so that the writer puts back one that holds its default
+    /// (<c>hidden="0"</c>) only where the file had it (T09.02.07).
+    /// </summary>
+    public NonVisualAttributes DeclaredAttributes { get; internal set; }
+
+    /// <summary>Gets the flags whose attributes the lock element declared, whatever their value, for the same reason.</summary>
+    public ShapeLockFlags DeclaredLockAttributes { get; internal set; }
+
     /// <summary>Gets the attributes and children of the container element (<c>p:nvSpPr</c> and its kin) that the reader does not take.</summary>
     public ImmutableArray<PreservedPayload> Container { get; internal set; } = [];
 
@@ -69,9 +78,29 @@ internal sealed class NonVisualPreservation
 
     /// <summary>Gets a value indicating whether nothing was kept, which is the case for a shape that PowerSharp created.</summary>
     public bool IsEmpty =>
-        Container.IsEmpty && CommonProperties.IsEmpty && CommonPropertiesExtensions is null && ClickExtensions.IsEmpty && HoverExtensions.IsEmpty
+        DeclaredAttributes == NonVisualAttributes.None && DeclaredLockAttributes == ShapeLockFlags.None && Container.IsEmpty && CommonProperties.IsEmpty && CommonPropertiesExtensions is null && ClickExtensions.IsEmpty && HoverExtensions.IsEmpty
         && ShapeProperties.IsEmpty && ShapePropertiesExtensions is null && !HasLockElement && Locks.IsEmpty && LocksExtensions is null
         && Application.IsEmpty && ApplicationExtensions is null && Placeholder.IsEmpty;
+}
+
+/// <summary>The boolean attributes of the non-visual properties whose presence <see cref="NonVisualPreservation.DeclaredAttributes"/> records.</summary>
+[Flags]
+internal enum NonVisualAttributes
+{
+    /// <summary>None.</summary>
+    None = 0,
+
+    /// <summary><c>p:cNvPr@hidden</c>.</summary>
+    Hidden = 1,
+
+    /// <summary><c>p:cNvSpPr@txBox</c>.</summary>
+    TextBox = 2,
+
+    /// <summary><c>p:nvPr@isPhoto</c>.</summary>
+    IsPhoto = 4,
+
+    /// <summary><c>p:nvPr@userDrawn</c>.</summary>
+    UserDrawn = 8,
 }
 
 /// <summary>
@@ -129,7 +158,9 @@ internal sealed class NonVisualPropertiesReader
             PptxExtensionStatus.Observed,
             "[MS-ODRAWXML] 2.25.1.2",
             [9],
-            read: ReadCreationId),
+            read: ReadCreationId,
+            write: NonVisualPropertiesWriter.WriteCreationId,
+            isPresent: NonVisualPropertiesWriter.HasCreationId),
         new PptxExtensionRow(
             s_commonParents,
             DecorativeUri,
@@ -138,7 +169,9 @@ internal sealed class NonVisualPropertiesReader
             PptxExtensionStatus.Observed,
             "[MS-ODRAWXML] 2.34",
             [9],
-            read: ReadDecorative),
+            read: ReadDecorative,
+            write: NonVisualPropertiesWriter.WriteDecorative,
+            isPresent: NonVisualPropertiesWriter.HasDecorative),
     ];
 
     private static readonly Func<string, string, bool> s_isKnownCommonAttribute =
@@ -572,6 +605,7 @@ internal sealed class NonVisualPropertiesReader
             if (_values.TryReadBoolean("hidden", out bool hidden))
             {
                 _shape.IsHidden = hidden;
+                Preservation.DeclaredAttributes |= NonVisualAttributes.Hidden;
             }
         }
 
@@ -590,6 +624,7 @@ internal sealed class NonVisualPropertiesReader
                 if (_shape is AutoShape autoShape && _values.TryReadBoolean("txBox", out bool isTextBox))
                 {
                     autoShape.IsTextBox = isTextBox;
+                    Preservation.DeclaredAttributes |= NonVisualAttributes.TextBox;
                 }
             }
 
@@ -618,6 +653,7 @@ internal sealed class NonVisualPropertiesReader
                             LockRead locks = LockReader.Read(_services, childReader, _kind, _shape);
                             ranges.AddChild(before, _content.Count);
                             Preservation.HasLockElement = true;
+                            Preservation.DeclaredLockAttributes = locks.Declared;
                             Preservation.Locks = locks.Preserved;
                             Preservation.LocksExtensions = locks.Extensions;
                         }
@@ -688,11 +724,13 @@ internal sealed class NonVisualPropertiesReader
             if (_values.TryReadBoolean("isPhoto", out bool isPhoto))
             {
                 _shape.IsPhoto = isPhoto;
+                Preservation.DeclaredAttributes |= NonVisualAttributes.IsPhoto;
             }
 
             if (_values.TryReadBoolean("userDrawn", out bool isUserDrawn))
             {
                 _shape.IsUserDrawn = isUserDrawn;
+                Preservation.DeclaredAttributes |= NonVisualAttributes.UserDrawn;
             }
 
             bool placeholderSeen = false;

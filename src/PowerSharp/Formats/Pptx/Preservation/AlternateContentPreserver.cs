@@ -958,21 +958,40 @@ internal sealed class AlternateContentSave
         int count = 0;
         foreach (PreservedPayload payload in node.Preserved.GetInGap(gap))
         {
-            if (IsCovered(payload))
-            {
-                continue;
-            }
-
-            bool written = _layout.TryGetBlock(payload, out AlternateContentBlock? block)
-                ? WriteBlock(writer, emitter, block!, writeNode)
-                : emitter.WritePayload(writer, payload);
-            if (written)
+            if (WritePayload(writer, emitter, payload, writeNode))
             {
                 count++;
             }
         }
 
         return count;
+    }
+
+    /// <summary>
+    /// Writes one payload of a node as <see cref="WriteGap"/> writes the payloads of a gap: a block as decided, any other payload through the emitter, and nothing for a
+    /// payload that a written block holds. For a writer that places the payloads of an element itself, such as the shape-tree writer, whose shapes hold the payloads of
+    /// their nested elements.
+    /// </summary>
+    /// <param name="writer">The writer, where the payload goes.</param>
+    /// <param name="emitter">The payload emitter of the part, whose root is written.</param>
+    /// <param name="payload">The payload, as its node holds it now.</param>
+    /// <param name="writeNode">The writer of a node, for the content of a regenerated block.</param>
+    /// <returns><see langword="true"/> when the payload or its block was written.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public bool WritePayload(XmlWriter writer, PreservedXmlEmitter emitter, PreservedPayload payload, PptxNodeContentWriter writeNode)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(emitter);
+        ArgumentNullException.ThrowIfNull(payload);
+        ArgumentNullException.ThrowIfNull(writeNode);
+        if (IsCovered(payload))
+        {
+            return false;
+        }
+
+        return _layout.TryGetBlock(payload, out AlternateContentBlock? block)
+            ? WriteBlock(writer, emitter, block!, writeNode)
+            : emitter.WritePayload(writer, payload);
     }
 
     private static bool IsWritten(AlternateContentAction action)

@@ -14,7 +14,8 @@ namespace PowerSharp.Formats.Pptx.Shapes;
 /// shape, which owns them in the model; the writer must not write them a second time.
 /// </param>
 /// <param name="Extensions">The order of the extensions of the element's <c>a:extLst</c>, or <see langword="null"/> when the element had none.</param>
-internal readonly record struct LockRead(ShapeLockFlags Flags, ImmutableArray<PreservedPayload> Preserved, ExtensionListLayout? Extensions);
+/// <param name="Declared">The flags of the <c>no…</c> attributes of the kind that the element declared, true or false, so that a writer puts back an explicit false (T09.02.07).</param>
+internal readonly record struct LockRead(ShapeLockFlags Flags, ImmutableArray<PreservedPayload> Preserved, ExtensionListLayout? Extensions, ShapeLockFlags Declared = ShapeLockFlags.None);
 
 /// <summary>
 /// Reads the lock element of a shape kind, <c>a:spLocks</c>, <c>a:grpSpLocks</c>, <c>a:graphicFrameLocks</c>, <c>a:cxnSpLocks</c>, <c>a:picLocks</c> or <c>a14:cpLocks</c>, into
@@ -180,6 +181,14 @@ internal static class LockReader
         string elementNamespace = reader.NamespaceURI;
         string elementName = reader.LocalName;
         ShapeLockFlags flags = ReadFlags(services.Context, reader, owner);
+        ShapeLockFlags declared = ShapeLockFlags.None;
+        foreach ((string name, ShapeLockFlags flag) in GetAttributes(owner))
+        {
+            if (reader.GetAttribute(name) is not null)
+            {
+                declared |= flag;
+            }
+        }
 
         PreservedXmlRecorder recorder = services.Recorder;
         PreservedContent content = shape.Preserved;
@@ -214,7 +223,7 @@ internal static class LockReader
         }
 
         shape.Locks = flags & shape.SupportedLocks;
-        return new LockRead(flags, NonVisualPropertiesReader.PayloadsSince(content, before), layout);
+        return new LockRead(flags, NonVisualPropertiesReader.PayloadsSince(content, before), layout, declared);
     }
 
     /// <summary>Maps the <c>no…</c> attributes of the lock element that the reader is on to flags, without touching a shape or the recorder.</summary>

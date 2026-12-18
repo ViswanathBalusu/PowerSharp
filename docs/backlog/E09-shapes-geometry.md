@@ -189,7 +189,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.02.07 — Shape-tree writer
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: L
 - Depends on: T09.02.04, T09.02.05, S21.02
 - Spec: SR-SHP-003..009, SR-SHP-028, SR-SHP-036, SR-SHP-045, SR-SHP-080, SR-SHP-083, FR-SHP-008, FR-SHP-028, FR-SHP-040, FR-SHP-044
