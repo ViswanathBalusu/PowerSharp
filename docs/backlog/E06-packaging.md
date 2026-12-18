@@ -989,7 +989,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.13.04 — CFB target
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T06.04.04, T36.06.02
 - Spec: TR-PKG-016
