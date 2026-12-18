@@ -6138,3 +6138,11 @@ static PowerSharp.Presentation.UpdateProperties(System.IO.Stream! input, System.
 static PowerSharp.UpdatePropertiesOptions.operator !=(PowerSharp.UpdatePropertiesOptions? left, PowerSharp.UpdatePropertiesOptions? right) -> bool
 static PowerSharp.UpdatePropertiesOptions.operator ==(PowerSharp.UpdatePropertiesOptions? left, PowerSharp.UpdatePropertiesOptions? right) -> bool
 PowerSharp.PresentationInfo.Package.get -> PowerSharp.Packaging.Opc.PackageInfo!
+PowerSharp.Spreadsheet.WorkbookFormat
+PowerSharp.Spreadsheet.WorkbookFormat.LegacyBiff = 5 -> PowerSharp.Spreadsheet.WorkbookFormat
+PowerSharp.Spreadsheet.WorkbookFormat.Unknown = 6 -> PowerSharp.Spreadsheet.WorkbookFormat
+PowerSharp.Spreadsheet.WorkbookFormat.Xlsb = 4 -> PowerSharp.Spreadsheet.WorkbookFormat
+PowerSharp.Spreadsheet.WorkbookFormat.Xlsm = 1 -> PowerSharp.Spreadsheet.WorkbookFormat
+PowerSharp.Spreadsheet.WorkbookFormat.Xlsx = 0 -> PowerSharp.Spreadsheet.WorkbookFormat
+PowerSharp.Spreadsheet.WorkbookFormat.Xltm = 3 -> PowerSharp.Spreadsheet.WorkbookFormat
+PowerSharp.Spreadsheet.WorkbookFormat.Xltx = 2 -> PowerSharp.Spreadsheet.WorkbookFormat
