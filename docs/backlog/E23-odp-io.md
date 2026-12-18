@@ -509,7 +509,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.08.02 — Lists and list styles
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T23.08.01
 - Spec: FR-ODP-192, FR-ODP-198, FR-ODP-199

@@ -54,6 +54,22 @@ internal interface IOdfTextExtension
     {
         return false;
     }
+
+    /// <summary>Called when a text body starts (<see cref="OdfTextReader.CreateBody"/>): what the model numbers per text body starts again.</summary>
+    void BeginTextBody()
+    {
+    }
+
+    /// <summary>
+    /// Called for every paragraph in document order, after <see cref="FormatParagraph"/>: tells the extension where the paragraph is in the lists of its body,
+    /// for bullets, numbering and indents of lists (T23.08.02).
+    /// </summary>
+    /// <param name="paragraph">The paragraph, complete, with its level.</param>
+    /// <param name="refs">The style names the paragraph used.</param>
+    /// <param name="list">Where the paragraph is in the lists of its body, or <see langword="null"/> when it is in none.</param>
+    void FormatParagraphList(Paragraph paragraph, in OdfParagraphStyleRefs refs, OdfListPosition? list)
+    {
+    }
 }
 
 /// <summary>What an <see cref="IOdfTextExtension"/> may do with the inline element it is given: add items at the position, or read the content of the element as text.</summary>
@@ -83,6 +99,51 @@ internal sealed class OdfInlineSink
     {
         ArgumentNullException.ThrowIfNull(item);
         _state.AddBarrier(item);
+    }
+
+    /// <summary>Gets where the reader is, for diagnostics.</summary>
+    /// <param name="reader">The reader.</param>
+    /// <returns>The location, or <see langword="null"/> when nothing is known.</returns>
+    public DiagnosticLocation? Locate(XmlReader reader)
+    {
+        return _owner.Locate(reader);
+    }
+
+    /// <summary>Keeps the attributes of the element the reader is on that the extension does not take as preserved attributes of the paragraph (FR-ODP-033).</summary>
+    /// <param name="reader">The reader, on the element. It is not moved.</param>
+    /// <param name="isMapped">Tells for the attribute the reader is on whether the extension consumes it, or <see langword="null"/> when it consumes none.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="reader"/> is <see langword="null"/>.</exception>
+    public void PreserveAttributes(XmlReader reader, Func<XmlReader, bool>? isMapped)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        _ = _owner.CaptureAttributes(reader, _state.Paragraph, isMapped);
+    }
+
+    /// <summary>Keeps the element the reader is on as a preserved inline item, without adding it to the paragraph.</summary>
+    /// <param name="reader">The reader, on the start tag of the element. It ends on the node after the element.</param>
+    /// <returns>The item, detached.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="reader"/> is <see langword="null"/>.</exception>
+    public PreservedInline PreserveElement(XmlReader reader)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        return _owner.PreserveInline(reader);
+    }
+
+    /// <summary>Applies to run properties what an enclosing <see cref="ReadContent"/> decorates the runs of its content with (the link of a <c>text:a</c>), for an item the extension makes itself.</summary>
+    /// <param name="properties">The run properties of the item.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="properties"/> is <see langword="null"/>.</exception>
+    public void Decorate(RunProperties properties)
+    {
+        ArgumentNullException.ThrowIfNull(properties);
+        _context.Decorate?.Invoke(properties);
+    }
+
+    /// <summary>Counts text that the extension adds against the text limit of the body (PS0511).</summary>
+    /// <param name="length">The number of UTF-16 units.</param>
+    /// <param name="location">Where the text is, or <see langword="null"/>.</param>
+    public void CountText(long length, DiagnosticLocation? location)
+    {
+        _state.CountText(length, location);
     }
 
     /// <summary>
@@ -232,6 +293,7 @@ internal sealed class OdfTextReader
     /// <returns>The builder.</returns>
     public OdfTextBodyBuilder CreateBody()
     {
+        _extension?.BeginTextBody();
         return new OdfTextBodyBuilder(this);
     }
 
@@ -288,7 +350,7 @@ internal sealed class OdfTextReader
             throw new ArgumentException("The reader must be on a text:p or text:h element.", nameof(reader));
         }
 
-        return ReadParagraphElement(reader, 0, new TextCounter(this));
+        return ReadParagraphElement(reader, 0, new TextCounter(this), null);
     }
 
     private static void RequireElement(XmlReader reader)
@@ -316,7 +378,7 @@ internal sealed class OdfTextReader
         return c < ' ' || c is '\uFFFE' or '\uFFFF';
     }
 
-    private DiagnosticLocation? Locate(XmlReader reader)
+    internal DiagnosticLocation? Locate(XmlReader reader)
     {
         if (reader is IXmlLineInfo info && info.HasLineInfo())
         {
@@ -326,7 +388,7 @@ internal sealed class OdfTextReader
         return _partName is null ? null : new DiagnosticLocation(PartName: _partName);
     }
 
-    internal Paragraph ReadParagraphElement(XmlReader reader, int level, TextCounter counter)
+    internal Paragraph ReadParagraphElement(XmlReader reader, int level, TextCounter counter, OdfListPosition? list)
     {
         _scope.Cancellation.ThrowIfCancellationRequested();
         DiagnosticLocation? location = Locate(reader);
@@ -348,6 +410,7 @@ internal sealed class OdfTextReader
         ReadInlineContent(reader, state, state.Root);
         state.Complete();
         _extension?.FormatParagraph(paragraph, in refs);
+        _extension?.FormatParagraphList(paragraph, in refs, list);
         return paragraph;
     }
 
@@ -526,12 +589,18 @@ internal sealed class OdfTextReader
     }
 
     // Keeps the element the reader is on as a preserved inline item; the reader ends on the node after it.
-    private PreservedInline PreserveInline(XmlReader reader)
+    internal PreservedInline PreserveInline(XmlReader reader)
     {
         _capture.CaptureElement(reader, _inlineHolder, PreservedAnchor.BeforeChild(0));
         PreservedPayload payload = _inlineHolder.Preserved[_inlineHolder.Preserved.Count - 1];
         _ = _inlineHolder.Preserved.Remove(payload);
         return new PreservedInline(payload);
+    }
+
+    // Keeps the attributes of the element the reader is on that the mapping does not take as preserved attributes of the node (for the extensions).
+    internal int CaptureAttributes(XmlReader reader, ModelNode target, Func<XmlReader, bool>? isMapped)
+    {
+        return _capture.CaptureAttributes(reader, target, isMapped);
     }
 
     internal void RequireParagraphRoom(int count)
@@ -703,6 +772,12 @@ internal sealed class OdfTextReader
                         break;
                 }
             }
+        }
+
+        /// <summary>Counts text that an extension adds against the limit of the body.</summary>
+        public void CountText(long length, DiagnosticLocation? location)
+        {
+            _counter.Add(length, location);
         }
 
         /// <summary>Adds the spaces of a <c>text:s</c>.</summary>
@@ -889,6 +964,8 @@ internal sealed class OdfTextBodyBuilder
     private readonly OdfTextReader.TextCounter _counter;
     private readonly List<Paragraph> _paragraphs = [];
     private readonly Paragraph _holder = new();
+    private readonly List<OdfListFrame> _frames = [];
+    private ListItemState? _item;
     private bool _levelReported;
 
     internal OdfTextBodyBuilder(OdfTextReader owner)
@@ -924,7 +1001,7 @@ internal sealed class OdfTextBodyBuilder
                 ReadList(reader, 1);
                 break;
             default:
-                AddParagraph(reader, 0);
+                AddParagraph(reader, 0, null);
                 break;
         }
 
@@ -969,20 +1046,30 @@ internal sealed class OdfTextBodyBuilder
         return body;
     }
 
-    private void AddParagraph(XmlReader reader, int level)
+    private void AddParagraph(XmlReader reader, int level, OdfListPosition? list)
     {
         _owner.RequireParagraphRoom(_paragraphs.Count + 1);
-        _paragraphs.Add(_owner.ReadParagraphElement(reader, level, _counter));
+        _paragraphs.Add(_owner.ReadParagraphElement(reader, level, _counter, list));
     }
 
     private void ReadList(XmlReader reader, int depth)
     {
         _owner.RequireListDepth(reader, depth);
+        _frames.Add(new OdfListFrame(
+            depth,
+            OdfNamespaces.GetAttribute(reader, OdfNamespace.Text, "style-name"),
+            OdfNamespaces.GetAttribute(reader, OdfNamespace.Text, "continue-numbering"),
+            OdfNamespaces.GetAttribute(reader, OdfNamespace.Text, "continue-list"),
+            reader.GetAttribute("id", OdfNamespaces.XmlUri)));
+        ListItemState? outerItem = _item;
+        _item = null;
         bool empty = reader.IsEmptyElement;
         int elementDepth = reader.Depth;
         _ = reader.Read();
         if (empty)
         {
+            _frames.RemoveAt(_frames.Count - 1);
+            _item = outerItem;
             return;
         }
 
@@ -1006,15 +1093,24 @@ internal sealed class OdfTextBodyBuilder
         {
             _ = reader.Read();
         }
+
+        _frames.RemoveAt(_frames.Count - 1);
+        _item = outerItem;
     }
 
     private void ReadListItem(XmlReader reader, int depth)
     {
+        ListItemState? outerItem = _item;
+        _item = new ListItemState(
+            OdfNamespaces.IsElement(reader, OdfNamespace.Text, "list-header"),
+            OdfNamespaces.GetAttribute(reader, OdfNamespace.Text, "start-value"),
+            OdfNamespaces.GetAttribute(reader, OdfNamespace.Text, "style-override"));
         bool empty = reader.IsEmptyElement;
         int elementDepth = reader.Depth;
         _ = reader.Read();
         if (empty)
         {
+            _item = outerItem;
             return;
         }
 
@@ -1034,6 +1130,35 @@ internal sealed class OdfTextBodyBuilder
         {
             _ = reader.Read();
         }
+
+        _item = outerItem;
+    }
+
+    // Where a paragraph is in the lists around it, for the mapper of lists (T23.08.02); the paragraph that is first in its list item has the label.
+    private OdfListPosition MakeListPosition()
+    {
+        ListItemState item = _item ??= new ListItemState(false, null, null);
+        bool first = !item.ParagraphSeen;
+        item.ParagraphSeen = true;
+        return new OdfListPosition([.. _frames], item.IsHeader, item.StartValue, item.StyleOverride, first);
+    }
+
+    private sealed class ListItemState
+    {
+        public ListItemState(bool isHeader, string? startValue, string? styleOverride)
+        {
+            IsHeader = isHeader;
+            StartValue = startValue;
+            StyleOverride = styleOverride;
+        }
+
+        public bool IsHeader { get; }
+
+        public string? StartValue { get; }
+
+        public string? StyleOverride { get; }
+
+        public bool ParagraphSeen { get; set; }
     }
 
     // A paragraph of a list at this depth, a list nested in it, or a soft page break.
@@ -1065,7 +1190,7 @@ internal sealed class OdfTextBodyBuilder
                     level = OdfTextReader.MaxParagraphLevel;
                 }
 
-                AddParagraph(reader, level);
+                AddParagraph(reader, level, MakeListPosition());
                 break;
         }
 
