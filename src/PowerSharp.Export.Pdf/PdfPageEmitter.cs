@@ -31,14 +31,14 @@ namespace PowerSharp.Export.Pdf;
 /// (FR-PDF-051, FR-PDF-052), fills and strokes with opaque solid paints (FR-PDF-054, FR-PDF-055) including the merged <c>B</c> of a fill
 /// followed by a stroke of the same path (FR-PDF-058), the page background (FR-PDF-014, without its artifact while artifacts are
 /// ignored), sub-lists under their matrix, as <c>Do</c> of a Form XObject when the document draws the sub-list more than once and else
-/// inlined (FR-PDF-061, FR-PDF-131, SR-PDF-028; <see cref="FormXObjectRegistry"/>) and layers that change
+/// inlined (FR-PDF-061, FR-PDF-131, SR-PDF-028; <see cref="FormXObjectRegistry"/>), fills and strokes with a pattern paint as colored tiling patterns whose matrix is the paint transform times the CTM at the point of use (FR-PDF-130, SR-PDF-045; <see cref="TilingPatternWriter"/>, tiles that are sub-lists), and layers that change
 /// nothing but the clip. A paint that is fully transparent draws nothing. Structure tags, artifacts, links and element annotations draw
 /// nothing and are ignored until their stories land (tagging S27.16, links S27.12); their scopes are still checked for balance.
 /// </para>
 /// <para>
 /// A construct whose writer belongs to a later story throws <see cref="NotSupportedException"/> naming that story, so the output is never
 /// silently different from the display list: solid paints with an alpha between 0 and 1 unless the content writer is given the ExtGStates of T27.04.01 (the registry of T27.05.01 provides them), other
-/// paints (shadings S27.06, patterns and image paints S27.07), layers with opacity, a blend mode, a soft mask, effects or a composite
+/// paints (shadings S27.06, image paints and image tiles S27.07), layers with opacity, a blend mode, a soft mask, effects or a composite
 /// operator (S27.05), images (S27.08), glyph runs and glyph clips (S27.10; <see cref="Graphics.Backends.BackendRunner"/> turns them into outlines because
 /// <see cref="PdfDocumentWriter"/> does not declare <see cref="Graphics.Backends.BackendCapabilities.TextAsGlyphs"/>), and nesting
 /// deeper than the profile allows (raster islands with <c>PS2707</c>, T27.05.05).
@@ -59,6 +59,7 @@ internal sealed class PdfPageEmitter
     private readonly PdfContentWriter _content;
     private readonly List<OpenScope> _scopes = [];
     private readonly FormXObjectRegistry? _forms;
+    private readonly TilingPatternWriter? _patterns;
     private DisplayList? _page;
     private int _markedContentDepth;
     private bool _inTextObject;
@@ -67,14 +68,16 @@ internal sealed class PdfPageEmitter
     /// <param name="content">The writer of the page content stream; nothing may have been written to it.</param>
     /// <param name="resources">The resources of the page, which the emitter fills with what the content stream names.</param>
     /// <param name="forms">The registry that decides which sub-lists are Form XObjects (T27.07.01), or <see langword="null"/> to inline every sub-list.</param>
+    /// <param name="patterns">The writer of the tiling patterns (T27.07.02), or <see langword="null"/> to refuse pattern paints.</param>
     /// <exception cref="ArgumentNullException"><paramref name="content"/> or <paramref name="resources"/> is <see langword="null"/>.</exception>
-    public PdfPageEmitter(PdfContentWriter content, PdfResourceScope resources, FormXObjectRegistry? forms = null)
+    public PdfPageEmitter(PdfContentWriter content, PdfResourceScope resources, FormXObjectRegistry? forms = null, TilingPatternWriter? patterns = null)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(resources);
         _content = content;
         Resources = resources;
         _forms = forms;
+        _patterns = patterns;
     }
 
     private enum ScopeKind : byte
@@ -305,7 +308,14 @@ internal sealed class PdfPageEmitter
                     else
                     {
                         FillPathView fill = command.AsFillPath();
-                        ColorF color = SolidColor(page.Resources[fill.Paint]);
+                        Paint fillPaint = page.Resources[fill.Paint];
+                        if (fillPaint is PatternPaint fillPattern && _patterns is not null)
+                        {
+                            FillWithPattern(page.Resources[fill.Path], fill.FillRule, fillPattern, depth, ct);
+                            break;
+                        }
+
+                        ColorF color = SolidColor(fillPaint);
                         if (Visible(color, "a fill"))
                         {
                             _content.FillPath(page.Resources[fill.Path], fill.FillRule, color);
@@ -316,7 +326,14 @@ internal sealed class PdfPageEmitter
                 case Opcode.StrokePath:
                     {
                         StrokePathView stroke = command.AsStrokePath();
-                        ColorF color = SolidColor(page.Resources[stroke.Paint]);
+                        Paint strokePaint = page.Resources[stroke.Paint];
+                        if (strokePaint is PatternPaint strokePattern && _patterns is not null)
+                        {
+                            StrokeWithPattern(page.Resources[stroke.Path], page.Resources[stroke.Stroke], strokePattern, depth, ct);
+                            break;
+                        }
+
+                        ColorF color = SolidColor(strokePaint);
                         if (Visible(color, "a stroke"))
                         {
                             _content.StrokePath(page.Resources[stroke.Path], page.Resources[stroke.Stroke], color);
@@ -369,6 +386,32 @@ internal sealed class PdfPageEmitter
                 string.Create(CultureInfo.InvariantCulture, $"The display list is not balanced: a {_scopes[^1].Kind} scope is still open at the end of its command stream."),
                 nameof(commands));
         }
+    }
+
+    // FR-PDF-130: a colored tiling pattern, named in the resources of this content stream and applied in a q of its own. A paint whose matrix
+    // cannot be inverted draws nothing (FR-DLS-037).
+    private void FillWithPattern(Path path, FillRule fillRule, PatternPaint paint, int depth, CancellationToken ct)
+    {
+        if (!path.IsEmpty && UsePattern(paint, depth, ct, out string? name) && !_content.TryFillPathWithPattern(path, fillRule, name!))
+        {
+            throw DepthLimit();
+        }
+    }
+
+    private void StrokeWithPattern(Path path, StrokeStyle style, PatternPaint paint, int depth, CancellationToken ct)
+    {
+        if (!path.IsEmpty && UsePattern(paint, depth, ct, out string? name) && !_content.TryStrokePathWithPattern(path, style, name!))
+        {
+            throw DepthLimit();
+        }
+    }
+
+    // The pattern matrix maps pattern space to the default space of this content stream, so it is the paint transform times the current
+    // transformation matrix at the point of use (FR-PDF-130, SR-PDF-045).
+    private bool UsePattern(PatternPaint paint, int depth, CancellationToken ct, out string? name)
+    {
+        PdfMatrix effective = PdfMatrix.From(paint.Transform).Then(_content.CurrentTransform);
+        return _patterns!.TryUse(_page!, paint, effective, depth + 1, Resources, ct, out name);
     }
 
     // FR-PDF-058: a FillPath directly followed by a StrokePath of the same path, both opaque and solid, is one B or B* operation.

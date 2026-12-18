@@ -189,7 +189,7 @@ public sealed partial class MinimalExportTests
     public void Capabilities_DeclareLinksAndTagsOnly()
     {
         using PdfDocumentWriter writer = new(new MemoryStream());
-        Assert.AreEqual(BackendCapabilities.Links | BackendCapabilities.StructureTags, writer.Capabilities);
+        Assert.AreEqual(BackendCapabilities.Links | BackendCapabilities.StructureTags | BackendCapabilities.PatternPaint, writer.Capabilities);
     }
 
     [TestMethod]

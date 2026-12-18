@@ -49,6 +49,7 @@ internal sealed class FormXObjectRegistry
     private readonly Func<PdfResourceScope, OpacityStateBinding?>? _opacityStates;
     private readonly PdfStreamFilter _filter;
     private readonly SubListUseCounter _counter;
+    private readonly Func<DisplayList, SubListId, object>? _identify;
     private int _clampedValues;
 
     /// <summary>Creates a registry.</summary>
@@ -75,11 +76,26 @@ internal sealed class FormXObjectRegistry
         _settings = contentSettings with { InheritsGraphicsState = true, OpacityStates = null };
         _opacityStates = opacityStates;
         _filter = filter;
+        _identify = identify;
         _counter = new SubListUseCounter(identify);
     }
 
     /// <summary>Gets the number of Form XObjects written so far.</summary>
     public int FormCount { get; private set; }
+
+    /// <summary>Gets or sets the writer of the tiling patterns that the content of the Form XObjects paints with (T27.07.02); <see langword="null"/> refuses pattern paints there.</summary>
+    public TilingPatternWriter? Patterns { get; set; }
+
+    /// <summary>Gets the key that names a sub-list in this registry: what <c>identify</c> returns for it, or the <see cref="SubList"/> instance.</summary>
+    /// <param name="page">The page that holds the sub-list in its resources.</param>
+    /// <param name="id">The ID of the sub-list.</param>
+    /// <returns>The key; keys that are equal stand for sub-lists that draw the same thing.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="page"/> is <see langword="null"/>.</exception>
+    public object KeyOf(DisplayList page, SubListId id)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return _identify is null ? page.Resources.SubLists[id] : _identify(page, id);
+    }
 
     /// <summary>Gets the number of pages counted.</summary>
     public int PagesCounted => _counter.PageCount;
@@ -179,7 +195,7 @@ internal sealed class FormXObjectRegistry
         using PooledBufferWriter buffer = new(InitialFormCapacity);
         PdfResourceScope resources = new();
         PdfContentWriter content = new(buffer, _settings with { OpacityStates = _opacityStates?.Invoke(resources) });
-        PdfPageEmitter emitter = new(content, resources, this);
+        PdfPageEmitter emitter = new(content, resources, this, Patterns);
         emitter.EmitSubList(page, id, depth, ct);
         _clampedValues += content.ClampedValueCount;
 

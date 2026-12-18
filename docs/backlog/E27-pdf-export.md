@@ -473,7 +473,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.07.02 — Tiling patterns for pattern paints
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T27.07.01
 - Spec: FR-PDF-130, FR-PDF-132, SR-PDF-045

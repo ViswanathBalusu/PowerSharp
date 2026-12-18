@@ -88,7 +88,7 @@ internal sealed record PdfContentWriterSettings
 /// depend only on the calls, never on the culture or the platform. An instance is not thread-safe.
 /// </para>
 /// </remarks>
-internal sealed class PdfContentWriter
+internal sealed partial class PdfContentWriter
 {
     private const int CompactLineLength = 200;
     private const long UnitsPerPoint = 10_000;
