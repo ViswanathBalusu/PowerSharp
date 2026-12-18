@@ -9860,3 +9860,5 @@ PowerSharp.Shapes.Geometry.CustomGeometry.WithoutCommand(int pathIndex, int comm
 PowerSharp.Shapes.Geometry.CustomGeometry.WithoutPath(int index) -> PowerSharp.Shapes.Geometry.CustomGeometry!
 PowerSharp.Formatting.LineEquivalence
 static PowerSharp.Formatting.LineEquivalence.IsEquivalentTo(this PowerSharp.Formatting.LineProperties? line, PowerSharp.Formatting.LineProperties? other, PowerSharp.Primitives.Colors.IColorContext! context) -> bool
+PowerSharp.Localization.XliffExtensions
+static PowerSharp.Localization.XliffExtensions.ExportXliff(this PowerSharp.Presentation! presentation, System.IO.Stream! xliff, PowerSharp.Localization.XliffOptions! options) -> void
