@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security.Cryptography;
 using System.Text;
 using System.Xml;
 using PowerSharp.Formats.Odf.Crypto;
@@ -130,9 +131,13 @@ internal static class OdfPackageNames
 /// those of <see cref="DeterministicZipWriter"/>, which depend on the options alone.
 /// </para>
 /// <para>
-/// The writer does not encrypt: the manifest and the compression decision carry the encryption data of the files that it is given
-/// (<see cref="AddFile"/>), and the encrypting save of a later task (T23.14.04) extends this type for the core parts, which are written in clear
-/// text here. A writer belongs to one save: the archive begins the writing phase of the operation scope, so a scope takes one package, as it takes one OPC save. The writer is not thread-safe.
+/// Without an encryptor the writer does not encrypt: the manifest and the compression decision carry the encryption data of the files that it is
+/// given (<see cref="AddFile"/>). With one (<see cref="SetEncryption"/>, FR-ODP-346) <see cref="Write"/> first encrypts every entry that the package
+/// encrypts, the four core parts and the files that came without encryption data, through <see cref="OdfEntryEncryptor.EncryptAll"/> (so the keys
+/// are derived in parallel where threads exist), lists them in the manifest with their sizes and encryption data, and stores their ciphertext in the
+/// archive; <c>mimetype</c>, the manifest and the files below <c>META-INF/</c> stay in clear text, and the thumbnail is left out of the archive and
+/// the manifest unless the options encrypt it. The ciphertext lives in the blob store of the encryptor, so the caller keeps the store until the
+/// package is written. A writer belongs to one save: the archive begins the writing phase of the operation scope, so a scope takes one package, as it takes one OPC save. The writer is not thread-safe.
 /// </para>
 /// </remarks>
 internal sealed class OdfPackageWriter
@@ -152,6 +157,7 @@ internal sealed class OdfPackageWriter
     private readonly PartSource?[] _parts = new PartSource?[s_coreOrder.Length];
     private readonly List<PackageFile> _files = [];
     private readonly HashSet<string> _paths = new(StringComparer.OrdinalIgnoreCase);
+    private OdfEntryEncryptor? _encryptor;
 
     /// <summary>Initializes a writer for one package.</summary>
     /// <param name="version">The edition of ODF to write.</param>
@@ -243,25 +249,54 @@ internal sealed class OdfPackageWriter
         _files.Add(new PackageFile(path, mediaType, null, null, null));
     }
 
-    /// <summary>Gives the entries of the manifest that <see cref="Write"/> writes below the root: the core parts, then files and directories by path.</summary>
+    /// <summary>Makes the writer encrypt the package with an encryptor (FR-ODP-346), or, with <see langword="null"/>, writes it as it is given again.</summary>
+    /// <param name="encryptor">The encryptor of the save, which the caller disposes after the package was written, or <see langword="null"/>.</param>
+    public void SetEncryption(OdfEntryEncryptor? encryptor)
+    {
+        _encryptor = encryptor;
+    }
+
+    /// <summary>
+    /// Gives the entries of the manifest that <see cref="Write"/> writes below the root: the core parts, then files and directories by path. The
+    /// entries that an encryptor (<see cref="SetEncryption"/>) encrypts carry their size and encryption data only in the manifest that
+    /// <see cref="Write"/> writes, which knows the salts, the IVs and the checksums; the thumbnail that the encryptor leaves out is not listed.
+    /// </summary>
     /// <returns>The entries in manifest order, without the root entry.</returns>
     public IReadOnlyList<ManifestEntry> GetManifestEntries()
+    {
+        return BuildManifest(null);
+    }
+
+    private List<ManifestEntry> BuildManifest(Dictionary<string, OdfEncryptedEntry>? encrypted)
     {
         var entries = new List<ManifestEntry>(s_coreOrder.Length + _files.Count);
         foreach (OdfRootKind kind in s_coreOrder)
         {
-            entries.Add(new ManifestEntry(OdfXmlPartWriter.PartName(kind), XmlMediaType));
+            string name = OdfXmlPartWriter.PartName(kind);
+            entries.Add(encrypted is not null && encrypted.TryGetValue(name, out OdfEncryptedEntry? part)
+                ? new ManifestEntry(name, XmlMediaType, Size: part.Size, Encryption: part.Data)
+                : new ManifestEntry(name, XmlMediaType));
         }
 
         foreach (PackageFile file in Sorted())
         {
-            if (!file.Path.StartsWith(MetaInfPrefix, StringComparison.Ordinal))
+            if (file.Path.StartsWith(MetaInfPrefix, StringComparison.Ordinal) || IsOmitted(file))
             {
-                entries.Add(new ManifestEntry(file.Path, file.MediaType, Size: file.Size, Encryption: file.Encryption));
+                continue;
             }
+
+            entries.Add(encrypted is not null && encrypted.TryGetValue(file.Path, out OdfEncryptedEntry? entry)
+                ? new ManifestEntry(file.Path, file.MediaType, Size: entry.Size, Encryption: entry.Data)
+                : new ManifestEntry(file.Path, file.MediaType, Size: file.Size, Encryption: file.Encryption));
         }
 
         return entries;
+    }
+
+    // The thumbnail of an encrypting save is left out unless the options encrypt it (FR-ODP-346).
+    private bool IsOmitted(PackageFile file)
+    {
+        return _encryptor is { } encryptor && file.Source is not null && encryptor.IsOmitted(file.Path);
     }
 
     /// <summary>Writes the package as a ZIP archive, from the current position of the stream, and finishes it. The stream need not be seekable and is neither closed nor flushed beyond the archive.</summary>
@@ -282,7 +317,8 @@ internal sealed class OdfPackageWriter
             }
         }
 
-        IReadOnlyList<ManifestEntry> manifest = GetManifestEntries();
+        Dictionary<string, OdfEncryptedEntry>? encrypted = _encryptor is null ? null : EncryptEntries(_encryptor);
+        List<ManifestEntry> manifest = BuildManifest(encrypted);
         using var zip = new DeterministicZipWriter(output, _zipOptions, _scope);
         WriteMimetype(zip);
         using (Stream entry = zip.CreateEntry(ManifestName, EntryCompression.Default, XmlMediaType))
@@ -290,23 +326,85 @@ internal sealed class OdfPackageWriter
             ManifestWriter.Write(entry, _version, _mediaType, manifest);
         }
 
+        using RentedBuffer<byte> buffer = _scope.Buffers.Rent<byte>(CopyBufferLength);
         foreach (OdfRootKind kind in s_coreOrder)
         {
+            string name = OdfXmlPartWriter.PartName(kind);
+            if (encrypted is not null)
+            {
+                WriteContent(zip, name, XmlMediaType, encrypted[name].Ciphertext, stored: true, buffer);
+                continue;
+            }
+
             PartSource part = _parts[(int)kind]!;
-            using Stream entry = zip.CreateEntry(OdfXmlPartWriter.PartName(kind), EntryCompression.Default, XmlMediaType);
+            using Stream entry = zip.CreateEntry(name, EntryCompression.Default, XmlMediaType);
             OdfXmlPartWriter.Write(entry, kind, _version, part.WriteChildren, _scope, part.AlsoDeclare);
         }
 
-        using RentedBuffer<byte> buffer = _scope.Buffers.Rent<byte>(CopyBufferLength);
         foreach (PackageFile file in Sorted())
         {
-            if (file.Source is not null)
+            if (file.Source is null || IsOmitted(file))
             {
-                WriteFile(zip, file, buffer);
+                continue;
+            }
+
+            if (encrypted is not null && encrypted.TryGetValue(file.Path, out OdfEncryptedEntry? entry))
+            {
+                WriteContent(zip, file.Path, file.MediaType, entry.Ciphertext, stored: true, buffer);
+            }
+            else
+            {
+                WriteContent(zip, file.Path, file.MediaType, file.Source, stored: file.Encryption is not null, buffer);
             }
         }
 
         zip.Finish();
+    }
+
+    // Encrypts the core parts and the files that came as plaintext, all in one call so that the encryptor draws the random values in the order of
+    // this list (the core parts, then the files by path) and derives the keys in parallel.
+    private Dictionary<string, OdfEncryptedEntry> EncryptEntries(OdfEntryEncryptor encryptor)
+    {
+        var inputs = new List<OdfEntryInput>(s_coreOrder.Length + _files.Count);
+        var serialized = new List<byte[]>(s_coreOrder.Length);
+        try
+        {
+            foreach (OdfRootKind kind in s_coreOrder)
+            {
+                PartSource part = _parts[(int)kind]!;
+                using var buffer = new MemoryStream();
+                OdfXmlPartWriter.Write(buffer, kind, _version, part.WriteChildren, _scope, part.AlsoDeclare);
+                byte[] bytes = buffer.ToArray();
+                CryptographicOperations.ZeroMemory(buffer.GetBuffer());
+                serialized.Add(bytes);
+                inputs.Add(new OdfEntryInput(OdfXmlPartWriter.PartName(kind), new MemorySource(bytes)));
+            }
+
+            foreach (PackageFile file in Sorted())
+            {
+                if (file.Source is not null && file.Encryption is null && !IsOmitted(file) && OdfEntryEncryptor.IsEncrypted(file.Path))
+                {
+                    inputs.Add(new OdfEntryInput(file.Path, file.Source));
+                }
+            }
+
+            IReadOnlyList<OdfEncryptedEntry> entries = encryptor.EncryptAll(inputs);
+            var byPath = new Dictionary<string, OdfEncryptedEntry>(entries.Count, StringComparer.Ordinal);
+            foreach (OdfEncryptedEntry entry in entries)
+            {
+                byPath.Add(entry.Path, entry);
+            }
+
+            return byPath;
+        }
+        finally
+        {
+            // The plaintext of the core parts is the text of the presentation; it does not outlive the encryption.
+            foreach (byte[] bytes in serialized)
+            {
+                CryptographicOperations.ZeroMemory(bytes);
+            }
+        }
     }
 
     private void WriteMimetype(DeterministicZipWriter zip)
@@ -315,13 +413,13 @@ internal sealed class OdfPackageWriter
         entry.Write(Encoding.ASCII.GetBytes(_mediaType));
     }
 
-    private static void WriteFile(DeterministicZipWriter zip, PackageFile file, RentedBuffer<byte> buffer)
+    private static void WriteContent(DeterministicZipWriter zip, string path, string mediaType, IBlobSource content, bool stored, RentedBuffer<byte> buffer)
     {
-        using Stream source = file.Source!.OpenRead();
+        using Stream source = content.OpenRead();
         using Stream entry = zip.CreateEntry(
-            file.Path,
-            file.Encryption is null ? EntryCompression.Default : EntryCompression.Store,
-            file.MediaType.Length == 0 ? null : file.MediaType);
+            path,
+            stored ? EntryCompression.Store : EntryCompression.Default,
+            mediaType.Length == 0 ? null : mediaType);
         int read;
         while ((read = source.Read(buffer.Span)) > 0)
         {
@@ -377,4 +475,21 @@ internal sealed class OdfPackageWriter
     private sealed record PartSource(Action<XmlWriter> WriteChildren, IReadOnlyCollection<OdfNamespace>? AlsoDeclare);
 
     private sealed record PackageFile(string Path, string MediaType, IBlobSource? Source, OdfEncryptionData? Encryption, long? Size);
+
+    // A core part that was serialized to memory, as the input of the encryptor.
+    private sealed class MemorySource(byte[] content) : IBlobSource
+    {
+        public long Length => content.Length;
+
+        public Stream OpenRead()
+        {
+            return new MemoryStream(content, writable: false);
+        }
+
+        public bool TryGetMemory(out ReadOnlyMemory<byte> memory)
+        {
+            memory = content;
+            return true;
+        }
+    }
 }

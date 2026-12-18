@@ -911,7 +911,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.14.04 — AES-256-CBC encryption on save
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T23.14.03, T23.16.01
 - Spec: FR-ODP-346, FR-ODP-350, NFR-ODP-004

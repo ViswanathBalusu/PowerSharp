@@ -351,8 +351,9 @@ internal sealed class OdfEntryDecryptor : IDisposable
         }
     }
 
-    // The hash of the UTF-8 encoding of the password (FR-ODP-342); the encoded bytes are cleared as soon as they are hashed.
-    private static byte[] Hash(SecretValue password, bool sha256)
+    // The hash of the UTF-8 encoding of the password (FR-ODP-342); the encoded bytes are cleared as soon as they are hashed. The encryptor of the
+    // writer derives its start key with the same function, so that a file that it writes is read with the key that the reader derives.
+    internal static byte[] Hash(SecretValue password, bool sha256)
     {
         ReadOnlySpan<char> characters = password.AsSpan();
         byte[] utf8 = GC.AllocateUninitializedArray<byte>(Encoding.UTF8.GetByteCount(characters), pinned: true);
