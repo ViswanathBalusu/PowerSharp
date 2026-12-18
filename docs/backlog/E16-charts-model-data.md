@@ -1454,7 +1454,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.19.03 — Package open, classification and workbook part read
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T16.19.01, S06.03, S06.04
 - Spec: FR-CHM-270, FR-CHM-271, SR-CHM-120

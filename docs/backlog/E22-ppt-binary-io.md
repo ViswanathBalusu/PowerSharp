@@ -172,7 +172,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.03.02 — Font collection and embedded fonts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T22.03.01
 - Spec: FR-PPT-042, FR-PPT-043, FR-PPT-113
@@ -182,7 +182,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.03.03 — Master, slide and notes lists
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T22.03.01
 - Spec: FR-PPT-044, FR-PPT-045, FR-PPT-046
@@ -192,7 +192,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.03.04 — External objects, sounds and document information
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T22.03.01
 - Spec: FR-PPT-047, FR-PPT-049, FR-PPT-230
@@ -1083,7 +1083,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.18.04 — Property-set writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T22.03.05
 - Spec: FR-PPT-336, SR-PPT-009, SR-PPT-010

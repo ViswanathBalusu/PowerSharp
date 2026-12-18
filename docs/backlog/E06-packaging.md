@@ -959,7 +959,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.13.01 — ZIP targets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.01.04, T36.06.02
 - Spec: TR-PKG-005, TR-PKG-016
@@ -969,7 +969,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.13.02 — OPC parser targets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.02.07, T36.06.02
 - Spec: TR-PKG-016
@@ -979,7 +979,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.13.03 — MCE target
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.03.07, T36.06.02
 - Spec: TR-PKG-016
@@ -989,7 +989,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.13.04 — CFB target
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.04.04, T36.06.02
 - Spec: TR-PKG-016
@@ -999,7 +999,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.13.05 — Flat OPC and detector targets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.05.01, T06.06.04, T36.06.02
 - Spec: TR-PKG-016
@@ -1083,7 +1083,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.15.02 — Markup compatibility article
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T06.03.07
 - Spec: IR-PKG-002

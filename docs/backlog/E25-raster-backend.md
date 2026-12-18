@@ -72,7 +72,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.01.04 — Row sweep and fill-rule resolution
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T25.01.03
 - Spec: FR-RAS-042, FR-RAS-045, RR-RAS-002
