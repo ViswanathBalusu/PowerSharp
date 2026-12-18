@@ -8096,3 +8096,120 @@ override PowerSharp.Security.WriteProtection.GetHashCode() -> int
 override PowerSharp.Security.WriteProtection.ToString() -> string!
 static PowerSharp.Security.WriteProtection.operator !=(PowerSharp.Security.WriteProtection? left, PowerSharp.Security.WriteProtection? right) -> bool
 static PowerSharp.Security.WriteProtection.operator ==(PowerSharp.Security.WriteProtection? left, PowerSharp.Security.WriteProtection? right) -> bool
+PowerSharp.Formatting.BevelJoin
+PowerSharp.Formatting.BevelJoin.BevelJoin() -> void
+PowerSharp.Formatting.BevelJoin.Equals(PowerSharp.Formatting.BevelJoin? other) -> bool
+PowerSharp.Formatting.CompoundLine
+PowerSharp.Formatting.CompoundLine.Double = 1 -> PowerSharp.Formatting.CompoundLine
+PowerSharp.Formatting.CompoundLine.Single = 0 -> PowerSharp.Formatting.CompoundLine
+PowerSharp.Formatting.CompoundLine.ThickThin = 2 -> PowerSharp.Formatting.CompoundLine
+PowerSharp.Formatting.CompoundLine.ThinThick = 3 -> PowerSharp.Formatting.CompoundLine
+PowerSharp.Formatting.CompoundLine.Triple = 4 -> PowerSharp.Formatting.CompoundLine
+PowerSharp.Formatting.LineCap
+PowerSharp.Formatting.LineCap.Flat = 2 -> PowerSharp.Formatting.LineCap
+PowerSharp.Formatting.LineCap.Round = 0 -> PowerSharp.Formatting.LineCap
+PowerSharp.Formatting.LineCap.Square = 1 -> PowerSharp.Formatting.LineCap
+PowerSharp.Formatting.LineEnd
+PowerSharp.Formatting.LineEnd.<Clone>$() -> PowerSharp.Formatting.LineEnd!
+PowerSharp.Formatting.LineEnd.Deconstruct(out PowerSharp.Formatting.LineEndType type, out PowerSharp.Formatting.LineEndSize? width, out PowerSharp.Formatting.LineEndSize? length) -> void
+PowerSharp.Formatting.LineEnd.Equals(PowerSharp.Formatting.LineEnd? other) -> bool
+PowerSharp.Formatting.LineEnd.Length.get -> PowerSharp.Formatting.LineEndSize?
+PowerSharp.Formatting.LineEnd.Length.init -> void
+PowerSharp.Formatting.LineEnd.LineEnd(PowerSharp.Formatting.LineEndType type, PowerSharp.Formatting.LineEndSize? width = null, PowerSharp.Formatting.LineEndSize? length = null) -> void
+PowerSharp.Formatting.LineEnd.Type.get -> PowerSharp.Formatting.LineEndType
+PowerSharp.Formatting.LineEnd.Type.init -> void
+PowerSharp.Formatting.LineEnd.Width.get -> PowerSharp.Formatting.LineEndSize?
+PowerSharp.Formatting.LineEnd.Width.init -> void
+PowerSharp.Formatting.LineEndSize
+PowerSharp.Formatting.LineEndSize.Large = 2 -> PowerSharp.Formatting.LineEndSize
+PowerSharp.Formatting.LineEndSize.Medium = 1 -> PowerSharp.Formatting.LineEndSize
+PowerSharp.Formatting.LineEndSize.Small = 0 -> PowerSharp.Formatting.LineEndSize
+PowerSharp.Formatting.LineEndType
+PowerSharp.Formatting.LineEndType.Arrow = 5 -> PowerSharp.Formatting.LineEndType
+PowerSharp.Formatting.LineEndType.Diamond = 3 -> PowerSharp.Formatting.LineEndType
+PowerSharp.Formatting.LineEndType.None = 0 -> PowerSharp.Formatting.LineEndType
+PowerSharp.Formatting.LineEndType.Oval = 4 -> PowerSharp.Formatting.LineEndType
+PowerSharp.Formatting.LineEndType.Stealth = 2 -> PowerSharp.Formatting.LineEndType
+PowerSharp.Formatting.LineEndType.Triangle = 1 -> PowerSharp.Formatting.LineEndType
+PowerSharp.Formatting.LineJoin
+PowerSharp.Formatting.LineJoin.LineJoin(PowerSharp.Formatting.LineJoin! original) -> void
+PowerSharp.Formatting.LineProperties
+PowerSharp.Formatting.LineProperties.<Clone>$() -> PowerSharp.Formatting.LineProperties!
+PowerSharp.Formatting.LineProperties.Alignment.get -> PowerSharp.Formatting.PenAlignment?
+PowerSharp.Formatting.LineProperties.Alignment.init -> void
+PowerSharp.Formatting.LineProperties.Cap.get -> PowerSharp.Formatting.LineCap?
+PowerSharp.Formatting.LineProperties.Cap.init -> void
+PowerSharp.Formatting.LineProperties.Compound.get -> PowerSharp.Formatting.CompoundLine?
+PowerSharp.Formatting.LineProperties.Compound.init -> void
+PowerSharp.Formatting.LineProperties.Deconstruct(out PowerSharp.Primitives.Length? width, out PowerSharp.Formatting.LineCap? cap, out PowerSharp.Formatting.CompoundLine? compound, out PowerSharp.Formatting.PenAlignment? alignment, out PowerSharp.Formatting.Fill? fill, out PowerSharp.Formatting.LineJoin? join, out PowerSharp.Formatting.LineEnd? head, out PowerSharp.Formatting.LineEnd? tail) -> void
+PowerSharp.Formatting.LineProperties.Equals(PowerSharp.Formatting.LineProperties? other) -> bool
+PowerSharp.Formatting.LineProperties.Fill.get -> PowerSharp.Formatting.Fill?
+PowerSharp.Formatting.LineProperties.Fill.init -> void
+PowerSharp.Formatting.LineProperties.Head.get -> PowerSharp.Formatting.LineEnd?
+PowerSharp.Formatting.LineProperties.Head.init -> void
+PowerSharp.Formatting.LineProperties.Join.get -> PowerSharp.Formatting.LineJoin?
+PowerSharp.Formatting.LineProperties.Join.init -> void
+PowerSharp.Formatting.LineProperties.LineProperties(PowerSharp.Primitives.Length? width = null, PowerSharp.Formatting.LineCap? cap = null, PowerSharp.Formatting.CompoundLine? compound = null, PowerSharp.Formatting.PenAlignment? alignment = null, PowerSharp.Formatting.Fill? fill = null, PowerSharp.Formatting.LineJoin? join = null, PowerSharp.Formatting.LineEnd? head = null, PowerSharp.Formatting.LineEnd? tail = null) -> void
+PowerSharp.Formatting.LineProperties.Tail.get -> PowerSharp.Formatting.LineEnd?
+PowerSharp.Formatting.LineProperties.Tail.init -> void
+PowerSharp.Formatting.LineProperties.Width.get -> PowerSharp.Primitives.Length?
+PowerSharp.Formatting.LineProperties.Width.init -> void
+PowerSharp.Formatting.LineProperties.With(PowerSharp.Primitives.Length? width = null, PowerSharp.Primitives.Colors.ColorSpec? color = null, PowerSharp.Formatting.LineCap? cap = null, PowerSharp.Formatting.CompoundLine? compound = null, PowerSharp.Formatting.PenAlignment? alignment = null, PowerSharp.Formatting.LineJoin? join = null, PowerSharp.Formatting.LineEnd? head = null, PowerSharp.Formatting.LineEnd? tail = null) -> PowerSharp.Formatting.LineProperties!
+PowerSharp.Formatting.MiterJoin
+PowerSharp.Formatting.MiterJoin.Deconstruct(out PowerSharp.Primitives.Ratio? limit) -> void
+PowerSharp.Formatting.MiterJoin.Equals(PowerSharp.Formatting.MiterJoin? other) -> bool
+PowerSharp.Formatting.MiterJoin.Limit.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.Formatting.MiterJoin.Limit.init -> void
+PowerSharp.Formatting.MiterJoin.MiterJoin(PowerSharp.Primitives.Ratio? limit = null) -> void
+PowerSharp.Formatting.PenAlignment
+PowerSharp.Formatting.PenAlignment.Center = 0 -> PowerSharp.Formatting.PenAlignment
+PowerSharp.Formatting.PenAlignment.Inset = 1 -> PowerSharp.Formatting.PenAlignment
+PowerSharp.Formatting.RoundJoin
+PowerSharp.Formatting.RoundJoin.Equals(PowerSharp.Formatting.RoundJoin? other) -> bool
+PowerSharp.Formatting.RoundJoin.RoundJoin() -> void
+abstract PowerSharp.Formatting.LineJoin.<Clone>$() -> PowerSharp.Formatting.LineJoin!
+override PowerSharp.Formatting.BevelJoin.<Clone>$() -> PowerSharp.Formatting.BevelJoin!
+override PowerSharp.Formatting.BevelJoin.Equals(object? obj) -> bool
+override PowerSharp.Formatting.BevelJoin.GetHashCode() -> int
+override PowerSharp.Formatting.BevelJoin.ToString() -> string!
+override PowerSharp.Formatting.LineEnd.Equals(object? obj) -> bool
+override PowerSharp.Formatting.LineEnd.GetHashCode() -> int
+override PowerSharp.Formatting.LineEnd.ToString() -> string!
+override PowerSharp.Formatting.LineJoin.Equals(object? obj) -> bool
+override PowerSharp.Formatting.LineJoin.GetHashCode() -> int
+override PowerSharp.Formatting.LineJoin.ToString() -> string!
+override PowerSharp.Formatting.LineProperties.Equals(object? obj) -> bool
+override PowerSharp.Formatting.LineProperties.GetHashCode() -> int
+override PowerSharp.Formatting.LineProperties.ToString() -> string!
+override PowerSharp.Formatting.MiterJoin.<Clone>$() -> PowerSharp.Formatting.MiterJoin!
+override PowerSharp.Formatting.MiterJoin.Equals(object? obj) -> bool
+override PowerSharp.Formatting.MiterJoin.GetHashCode() -> int
+override PowerSharp.Formatting.MiterJoin.ToString() -> string!
+override PowerSharp.Formatting.RoundJoin.<Clone>$() -> PowerSharp.Formatting.RoundJoin!
+override PowerSharp.Formatting.RoundJoin.Equals(object? obj) -> bool
+override PowerSharp.Formatting.RoundJoin.GetHashCode() -> int
+override PowerSharp.Formatting.RoundJoin.ToString() -> string!
+override sealed PowerSharp.Formatting.BevelJoin.Equals(PowerSharp.Formatting.LineJoin? other) -> bool
+override sealed PowerSharp.Formatting.MiterJoin.Equals(PowerSharp.Formatting.LineJoin? other) -> bool
+override sealed PowerSharp.Formatting.RoundJoin.Equals(PowerSharp.Formatting.LineJoin? other) -> bool
+static PowerSharp.Formatting.BevelJoin.operator !=(PowerSharp.Formatting.BevelJoin? left, PowerSharp.Formatting.BevelJoin? right) -> bool
+static PowerSharp.Formatting.BevelJoin.operator ==(PowerSharp.Formatting.BevelJoin? left, PowerSharp.Formatting.BevelJoin? right) -> bool
+static PowerSharp.Formatting.LineEnd.operator !=(PowerSharp.Formatting.LineEnd? left, PowerSharp.Formatting.LineEnd? right) -> bool
+static PowerSharp.Formatting.LineEnd.operator ==(PowerSharp.Formatting.LineEnd? left, PowerSharp.Formatting.LineEnd? right) -> bool
+static PowerSharp.Formatting.LineJoin.Bevel.get -> PowerSharp.Formatting.BevelJoin!
+static PowerSharp.Formatting.LineJoin.Miter(PowerSharp.Primitives.Ratio? limit = null) -> PowerSharp.Formatting.MiterJoin!
+static PowerSharp.Formatting.LineJoin.Round.get -> PowerSharp.Formatting.RoundJoin!
+static PowerSharp.Formatting.LineJoin.operator !=(PowerSharp.Formatting.LineJoin? left, PowerSharp.Formatting.LineJoin? right) -> bool
+static PowerSharp.Formatting.LineJoin.operator ==(PowerSharp.Formatting.LineJoin? left, PowerSharp.Formatting.LineJoin? right) -> bool
+static PowerSharp.Formatting.LineProperties.Solid(PowerSharp.Primitives.Colors.ColorSpec! color, PowerSharp.Primitives.Length width) -> PowerSharp.Formatting.LineProperties!
+static PowerSharp.Formatting.LineProperties.operator !=(PowerSharp.Formatting.LineProperties? left, PowerSharp.Formatting.LineProperties? right) -> bool
+static PowerSharp.Formatting.LineProperties.operator ==(PowerSharp.Formatting.LineProperties? left, PowerSharp.Formatting.LineProperties? right) -> bool
+static PowerSharp.Formatting.MiterJoin.operator !=(PowerSharp.Formatting.MiterJoin? left, PowerSharp.Formatting.MiterJoin? right) -> bool
+static PowerSharp.Formatting.MiterJoin.operator ==(PowerSharp.Formatting.MiterJoin? left, PowerSharp.Formatting.MiterJoin? right) -> bool
+static PowerSharp.Formatting.RoundJoin.operator !=(PowerSharp.Formatting.RoundJoin? left, PowerSharp.Formatting.RoundJoin? right) -> bool
+static PowerSharp.Formatting.RoundJoin.operator ==(PowerSharp.Formatting.RoundJoin? left, PowerSharp.Formatting.RoundJoin? right) -> bool
+static readonly PowerSharp.Formatting.LineProperties.MaxWidth -> PowerSharp.Primitives.Length
+static readonly PowerSharp.Formatting.LineProperties.MinWidth -> PowerSharp.Primitives.Length
+virtual PowerSharp.Formatting.LineJoin.EqualityContract.get -> System.Type!
+virtual PowerSharp.Formatting.LineJoin.Equals(PowerSharp.Formatting.LineJoin? other) -> bool
+virtual PowerSharp.Formatting.LineJoin.PrintMembers(System.Text.StringBuilder! builder) -> bool
