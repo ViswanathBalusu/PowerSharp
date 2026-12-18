@@ -8,8 +8,10 @@ using System.IO.Compression;
 using System.Threading;
 using PowerSharp.Export.Pdf.Content;
 using PowerSharp.Export.Pdf.Diagnostics;
+using PowerSharp.Export.Pdf.Fonts;
 using PowerSharp.Export.Pdf.Metadata;
 using PowerSharp.Export.Pdf.Reuse;
+using PowerSharp.Export.Pdf.Security;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
@@ -82,6 +84,13 @@ internal sealed record PdfDocumentWriterSettings
 
     /// <summary>Gets the extension that is called once before the metadata is written (T27.14.05, FR-PDF-286), or <see langword="null"/> for none.</summary>
     public IPdfExportExtension? Extension { get; init; }
+
+    /// <summary>
+    /// Gets the encryption of the file (S27.18), or <see langword="null"/> for none. The writer raises the version that the algorithm needs
+    /// (FR-PDF-361), fails with <c>PS2701</c> for an algorithm that PDF 2.0 or a PDF/A profile does not allow (FR-PDF-290, FR-PDF-362), writes
+    /// the encryption dictionary as the first object after the header and encrypts every string and stream after that (FR-PDF-374).
+    /// </summary>
+    public PdfEncryptionSettings? Encryption { get; init; }
 }
 
 /// <summary>
@@ -133,6 +142,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     private PageTreeBuilder? _pages;
     private FormXObjectRegistry? _forms;
     private TilingPatternWriter? _patterns;
+    private PdfFontRegistry? _fonts;
     private bool _prePassDone;
     private PooledBufferWriter? _content;
     private byte[]? _fileId;
@@ -140,6 +150,9 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     private RunningSha256Stream? _extensionDigest;
     private XmpIdentifiers.ContentDigest? _contentDigest;
     private readonly List<PdfAssociatedFileRequest> _extensionFiles = [];
+    private readonly PdfEncryptionVersion _encryptionVersion;
+    private PdfSecurityHandler? _security;
+    private int _encryptObjectNumber;
 
     /// <summary>Creates a writer.</summary>
     /// <param name="output">The destination; it must be writable and need not be seekable. The writer never closes it.</param>
@@ -173,6 +186,16 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         if (!Enum.IsDefined(settings.CompressionLevel))
         {
             throw new ArgumentOutOfRangeException(nameof(settings), settings.CompressionLevel, "The compression level is not defined.");
+        }
+
+        if (settings.Encryption is { } encryption)
+        {
+            // FR-PDF-361: the version that the algorithm needs replaces the requested one before anything depends on it (object streams, date form, header).
+            _encryptionVersion = PdfSecurityHandler.ResolveVersion(encryption.Algorithm, settings.MajorVersion, settings.MinorVersion);
+            if (!_encryptionVersion.Conflict)
+            {
+                settings = settings with { MajorVersion = _encryptionVersion.Major, MinorVersion = _encryptionVersion.Minor };
+            }
         }
 
         _destination = output;
@@ -215,6 +238,10 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     /// <summary>Gets the number of tiling patterns written so far (T27.07.02).</summary>
     public int TilingPatternCount => _patterns?.PatternCount ?? 0;
 
+    /// <summary>Gets the fonts of the document (T27.09.01, FR-PDF-186): the page emitter interns the faces of its glyph runs here, and <see cref="EndDocument"/> has the bodies written in the fonts phase.</summary>
+    /// <exception cref="InvalidOperationException">No document was begun.</exception>
+    internal PdfFontRegistry Fonts => _fonts ?? throw new InvalidOperationException("No document is open; call BeginDocument first.");
+
     /// <summary>Gets the associated files that the export extension asked for, in the order of the calls; filled when <see cref="EndDocument"/> has called the extension. The associated-file writer (T27.19.01) writes them.</summary>
     internal IReadOnlyList<PdfAssociatedFileRequest> ExtensionAssociatedFiles => _extensionFiles;
 
@@ -235,6 +262,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
 
         // T27.14.04: FR-PDF-277 fails the export before any byte is written when the profile needs a language and none is known.
         _language = LanguageResolver.Resolve(_settings.Language, null, null, _settings.RequireLanguage, _settings.ProfileName ?? "the export profile", _settings.Diagnostics);
+        PrepareEncryption();
         _state = State.Abandoned;
         _identifier = new FileIdentifier();
         Stream sink = _destination;
@@ -259,7 +287,9 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         _forms = new FormXObjectRegistry(_objects, _streams, _contentSettings, _settings.CompressContentStreams ? PdfStreamFilter.Flate : PdfStreamFilter.None);
         _patterns = new TilingPatternWriter(_objects, _streams, _contentSettings, _settings.CompressContentStreams ? PdfStreamFilter.Flate : PdfStreamFilter.None, _forms);
         _forms.Patterns = _patterns;
+        _fonts = new PdfFontRegistry(_objects);
         PdfFileStructure.WriteHeader(_output, _settings.MajorVersion, _settings.MinorVersion);
+        WriteEncryptionDictionary();
         _state = State.Open;
     }
 
@@ -346,6 +376,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         // FR-PDF-040: the page tree right after the last page, the catalog last; the stories in between add their phases.
         DeferredObjectQueue deferred = new();
         deferred.Add(PdfDeferredPhase.PageTree, _pages.Finish);
+        _fonts!.Schedule(deferred);
         int infoNumber = 0;
         PdfInformation? information = WithCustomEntries(_settings.Information, out CustomPropertyOutput custom);
         int xmpNumber = 0;
@@ -367,7 +398,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
                     XmpPacket packet = XmpWriter.Build(information, ComposeXmp(xmp, custom, additions), _pages.PageCount, _settings.Diagnostics);
                     information = packet.Information;
                     xmpNumber = objects.AllocateObjectNumber();
-                    _ = XmpWriter.WriteStream(objects, _streams!, xmpNumber, packet.Content.Span);
+                    _ = XmpWriter.WriteStream(objects, _streams!, xmpNumber, packet.Content.Span, _security?.MetadataUsesIdentityFilter ?? false);
                 });
         }
 
@@ -390,7 +421,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
                 });
         }
 
-        deferred.Add(PdfDeferredPhase.Catalog, () => CatalogWriter.Write(objects, new PdfCatalogEntries { Metadata = xmpNumber, Language = _language }, packer));
+        deferred.Add(PdfDeferredPhase.Catalog, () => CatalogWriter.Write(objects, new PdfCatalogEntries { Metadata = xmpNumber, Language = _language, AdobeExtensionLevel = _encryptionVersion.AdobeExtensionLevel }, packer));
         deferred.WriteAll();
 
         // FR-PDF-028 and FR-PDF-029: the last object stream belongs to the bytes that the identifier covers.
@@ -398,13 +429,13 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         if (packer.Enabled)
         {
             packer.Flush();
-            _identifier!.GetIdentifier(output, fileId);
-            _ = CrossReferenceStream.Write(objects, _streams!, packer, fileId, infoNumber);
+            FillFileIdentifier(fileId);
+            _ = CrossReferenceStream.Write(objects, _streams!, packer, fileId, infoNumber, _encryptObjectNumber);
         }
         else
         {
-            _identifier!.GetIdentifier(output, fileId);
-            _ = PdfFileStructure.WriteTrailer(objects, fileId, infoNumber);
+            FillFileIdentifier(fileId);
+            _ = PdfFileStructure.WriteTrailer(objects, fileId, infoNumber, _encryptObjectNumber);
         }
 
         output.Flush();
@@ -424,10 +455,59 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         _extensionDigest?.Dispose();
         _contentDigest?.Dispose();
         _identifier?.Dispose();
+        _security?.Dispose();
         if (_state == State.Open)
         {
             _state = State.Abandoned;
         }
+    }
+
+    // FR-PDF-029 and FR-PDF-375: the identifier of an encrypted file is fixed before the first object, otherwise it is the MD5 of the bytes written so far.
+    private void FillFileIdentifier(Span<byte> destination)
+    {
+        if (_security is not null)
+        {
+            _security.FileId.CopyTo(destination);
+        }
+        else
+        {
+            _identifier!.GetIdentifier(_output!, destination);
+        }
+    }
+
+    // S27.18: checks the encryption against the version and the profile and builds the security handler, before a byte is written.
+    private void PrepareEncryption()
+    {
+        if (_settings.Encryption is not { } encryption)
+        {
+            return;
+        }
+
+        DiagnosticsReporter? reporter = _settings.Diagnostics;
+        PdfSecurityHandler.RequireCompatible(_encryptionVersion, reporter);
+        if (_settings.Xmp?.Identification is { PdfAPart: > 0 })
+        {
+            PdfExportException.Throw(reporter, DiagnosticDescriptors.OptionConflictsWithResolvedProfile, "PDF/A profiles do not allow encryption.");
+        }
+
+        PdfSecurityHandler.ReportVersionRaised(_encryptionVersion, reporter);
+        bool accessibility = encryption.AccessibilityProfile || _settings.Xmp?.Identification is { PdfUaPart: > 0 };
+        _security = PdfSecurityHandler.Create(encryption with { AccessibilityProfile = accessibility }, _settings.Xmp?.DocumentId, reporter);
+    }
+
+    // Spec 27 section 6.2 step 3: the encryption dictionary is the first object after the header, and every string and stream after it is encrypted.
+    private void WriteEncryptionDictionary()
+    {
+        if (_security is null)
+        {
+            return;
+        }
+
+        _encryptObjectNumber = _objects!.AllocateObjectNumber();
+        PdfValueWriter values = _packer!.BeginObject(_encryptObjectNumber, ObjectStreamExclusion.EncryptionDictionary);
+        _security.WriteEncryptionDictionary(values);
+        _packer.EndObject();
+        _objects.EncryptionHook = _security;
     }
 
     private void RequireOpen()
@@ -528,7 +608,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
             {
                 // The identifier of the bytes before the packet: the trailer identifier covers the packet itself and so cannot be known yet.
                 Span<byte> fileId = stackalloc byte[XmpIdentifiers.FileIdentifierLength];
-                _identifier!.GetIdentifier(_output!, fileId);
+                FillFileIdentifier(fileId);
                 instanceId = XmpIdentifiers.InstanceId(fileId);
             }
 

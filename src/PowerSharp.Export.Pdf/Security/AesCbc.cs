@@ -42,16 +42,36 @@ internal sealed class AesCbc : IDisposable
         _aes = CreatePlatformAes(reporter);
     }
 
+    /// <summary>Creates a cipher over the AES that a factory returns; tests use it to stand in for a platform that has none.</summary>
+    /// <param name="reporter">The reporter that receives <c>PS2735</c> before the exception is thrown, or <see langword="null"/> when the caller has none.</param>
+    /// <param name="factory">Returns the AES instance, or throws <see cref="PlatformNotSupportedException"/>.</param>
+    /// <exception cref="PowerSharpException">The factory throws <see cref="PlatformNotSupportedException"/>, code <c>PS2735</c>.</exception>
+    internal AesCbc(DiagnosticsReporter? reporter, Func<Aes> factory)
+    {
+        _aes = CreatePlatformAes(reporter, factory);
+    }
+
     /// <summary>Creates the platform's AES implementation, for the revision 6 key algorithms that need raw CBC and ECB without this class's framing.</summary>
     /// <param name="reporter">The reporter that receives <c>PS2735</c> before the exception is thrown, or <see langword="null"/> when the caller has none.</param>
     /// <returns>A new AES instance that the caller disposes.</returns>
     /// <exception cref="PowerSharpException">The platform has no AES, code <c>PS2735</c>.</exception>
     internal static Aes CreatePlatformAes(DiagnosticsReporter? reporter = null)
     {
+        return CreatePlatformAes(reporter, static () => Aes.Create());
+    }
+
+    /// <summary>Creates the AES instance that a factory returns, reporting <c>PS2735</c> when the factory says that the platform has none.</summary>
+    /// <param name="reporter">The reporter that receives <c>PS2735</c> before the exception is thrown, or <see langword="null"/> when the caller has none.</param>
+    /// <param name="factory">Returns the AES instance, or throws <see cref="PlatformNotSupportedException"/>.</param>
+    /// <returns>A new AES instance that the caller disposes.</returns>
+    /// <exception cref="PowerSharpException">The platform has no AES, code <c>PS2735</c>.</exception>
+    internal static Aes CreatePlatformAes(DiagnosticsReporter? reporter, Func<Aes> factory)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
         Aes? aes = null;
         try
         {
-            aes = Aes.Create();
+            aes = factory();
         }
         catch (PlatformNotSupportedException)
         {

@@ -117,7 +117,9 @@ internal sealed class PdfStreamWriter : IDisposable
             payload = encrypted.WrittenSpan;
         }
 
-        PdfValueWriter values = _objects.BeginObject(objectNumber);
+        // The strings of the dictionary follow the stream data: a stream that is never encrypted (the cross-reference stream, whose /ID
+        // must stay readable, and the metadata stream with the Identity crypt filter) keeps its strings as written (FR-PDF-371).
+        PdfValueWriter values = _objects.BeginObject(objectNumber, encrypt);
         values.BeginDictionary();
         writeEntries?.Invoke(values, state);
         if (filter == PdfStreamFilter.Flate)

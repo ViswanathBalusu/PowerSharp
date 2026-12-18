@@ -54,6 +54,10 @@ internal sealed class PdfValueWriter
     private ulong _awaitingValue;
     private int _depth;
     private bool _needSpace;
+    private IPdfEncryptionHook? _encryption;
+    private int _encryptionObject;
+    private ArrayBufferWriter<byte>? _plainScratch;
+    private ArrayBufferWriter<byte>? _cipherScratch;
 
     /// <summary>Creates a writer.</summary>
     /// <param name="output">The destination; the writer neither flushes nor disposes it.</param>
@@ -66,6 +70,23 @@ internal sealed class PdfValueWriter
 
     /// <summary>Gets the number of arrays and dictionaries that are open.</summary>
     public int Depth => _depth;
+
+    /// <summary>Gets a value that tells whether the strings that are written now are encrypted (FR-PDF-370).</summary>
+    public bool EncryptsStrings => _encryption is not null;
+
+    /// <summary>
+    /// Turns the encryption of strings on for the object that is open, or off. While it is on, every literal string, text string, date and
+    /// hexadecimal string is passed to the hook with the object number and written as the hexadecimal string of the result (FR-PDF-033,
+    /// FR-PDF-370); <see cref="WriteHexString(ReadOnlySpan{byte}, bool)"/> can still write one string as it is. The object layer calls this
+    /// at <see cref="PdfObjectWriter.BeginObject"/> and <see cref="PdfObjectWriter.EndObject"/>.
+    /// </summary>
+    /// <param name="hook">The encryption hook, or <see langword="null"/> to write strings as given.</param>
+    /// <param name="objectNumber">The number of the open object.</param>
+    internal void SetStringEncryption(IPdfEncryptionHook? hook, int objectNumber)
+    {
+        _encryption = hook;
+        _encryptionObject = objectNumber;
+    }
 
     /// <summary>Writes <c>true</c> or <c>false</c>.</summary>
     /// <param name="value">The value.</param>
@@ -136,6 +157,12 @@ internal sealed class PdfValueWriter
     /// <param name="value">The bytes of the string.</param>
     public void WriteLiteralString(ReadOnlySpan<byte> value)
     {
+        if (_encryption is not null)
+        {
+            WriteEncryptedString(value);
+            return;
+        }
+
         BeginValue(isName: false, startsRegular: false);
         WriteByte((byte)'(');
         WriteLiteralBody(value);
@@ -145,7 +172,22 @@ internal sealed class PdfValueWriter
 
     /// <summary>Writes a hexadecimal string with uppercase digits, the form of identifiers, encrypted strings and signature contents (spec 27 FR-PDF-033).</summary>
     /// <param name="value">The bytes of the string.</param>
-    public void WriteHexString(ReadOnlySpan<byte> value)
+    /// <param name="encrypt">
+    /// <see langword="false"/> to write the bytes as given even while the strings of the object are encrypted: the contents of a signature
+    /// (FR-PDF-371). The <c>/ID</c> and the encryption dictionary are written outside the encryption altogether.
+    /// </param>
+    public void WriteHexString(ReadOnlySpan<byte> value, bool encrypt = true)
+    {
+        if (encrypt && _encryption is not null)
+        {
+            WriteEncryptedString(value);
+            return;
+        }
+
+        WriteHexBody(value);
+    }
+
+    private void WriteHexBody(ReadOnlySpan<byte> value)
     {
         BeginValue(isName: false, startsRegular: false);
         WriteByte((byte)'<');
@@ -174,6 +216,16 @@ internal sealed class PdfValueWriter
     /// <param name="value">The text. An unpaired surrogate is written as U+FFFD, the replacement character, because it is not a Unicode scalar value.</param>
     public void WriteTextString(ReadOnlySpan<char> value)
     {
+        if (_encryption is not null)
+        {
+            ArrayBufferWriter<byte> plain = _plainScratch ??= new ArrayBufferWriter<byte>(256);
+            plain.Clear();
+            EncodeTextString(value, plain);
+            WriteEncryptedString(plain.WrittenSpan);
+            plain.Clear();
+            return;
+        }
+
         BeginValue(isName: false, startsRegular: false);
         WriteByte((byte)'(');
         if (IsPrintableAscii(value))
@@ -210,6 +262,12 @@ internal sealed class PdfValueWriter
         if (!PdfDate.TryFormat(value, form, text, out int length))
         {
             throw new InvalidOperationException("The date buffer is too short.");
+        }
+
+        if (_encryption is not null)
+        {
+            WriteEncryptedString(text[..length]);
+            return;
         }
 
         BeginValue(isName: false, startsRegular: false);
@@ -361,6 +419,61 @@ internal sealed class PdfValueWriter
 
         decimal rounded = Math.Round((decimal)magnitude, decimals, MidpointRounding.AwayFromZero);
         return (ulong)(rounded * scale);
+    }
+
+    // FR-PDF-033 and FR-PDF-370: an encrypted string is the hexadecimal string of the ciphertext of the string's bytes.
+    private void WriteEncryptedString(ReadOnlySpan<byte> plain)
+    {
+        ArrayBufferWriter<byte> cipher = _cipherScratch ??= new ArrayBufferWriter<byte>(256);
+        cipher.Clear();
+        _encryption!.EncryptString(_encryptionObject, plain, cipher);
+        WriteHexBody(cipher.WrittenSpan);
+        cipher.Clear();
+    }
+
+    // The bytes that WriteTextString would write between the parentheses before escaping: printable ASCII as it is, otherwise UTF-16BE
+    // with the byte-order mark and U+FFFD for an unpaired surrogate.
+    private static void EncodeTextString(ReadOnlySpan<char> value, ArrayBufferWriter<byte> destination)
+    {
+        if (IsPrintableAscii(value))
+        {
+            Span<byte> ascii = destination.GetSpan(value.Length);
+            for (int index = 0; index < value.Length; index++)
+            {
+                ascii[index] = (byte)value[index];
+            }
+
+            destination.Advance(value.Length);
+            return;
+        }
+
+        Span<byte> utf16 = destination.GetSpan(2 + (value.Length * 2));
+        int count = 0;
+        utf16[count++] = 0xFE;
+        utf16[count++] = 0xFF;
+        for (int index = 0; index < value.Length; index++)
+        {
+            char c = value[index];
+            if (char.IsHighSurrogate(c) && index + 1 < value.Length && char.IsLowSurrogate(value[index + 1]))
+            {
+                char low = value[++index];
+                utf16[count++] = (byte)(c >> 8);
+                utf16[count++] = (byte)c;
+                utf16[count++] = (byte)(low >> 8);
+                utf16[count++] = (byte)low;
+                continue;
+            }
+
+            if (char.IsSurrogate(c))
+            {
+                c = '�';
+            }
+
+            utf16[count++] = (byte)(c >> 8);
+            utf16[count++] = (byte)c;
+        }
+
+        destination.Advance(count);
     }
 
     private static bool IsPrintableAscii(ReadOnlySpan<char> value)

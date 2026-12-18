@@ -21,6 +21,19 @@ internal interface IPdfEncryptionHook
     /// <param name="plain">The bytes to encrypt.</param>
     /// <param name="destination">Receives the encrypted bytes, including any initialization vector and padding.</param>
     void EncryptStreamData(int objectNumber, ReadOnlySpan<byte> plain, IBufferWriter<byte> destination);
+
+    /// <summary>
+    /// Encrypts the bytes of one string of an object that is not an object stream's content. Strings and streams of one object share the
+    /// per-object key (the crypt filters <c>/StrF</c> and <c>/StmF</c> are the same, spec 27 FR-PDF-360), so the default is the stream
+    /// encryption. <see cref="PdfValueWriter"/> writes the result as a hexadecimal string (FR-PDF-033).
+    /// </summary>
+    /// <param name="objectNumber">The number of the object that holds the string; the generation is 0.</param>
+    /// <param name="plain">The bytes of the string.</param>
+    /// <param name="destination">Receives the encrypted bytes, including any initialization vector and padding.</param>
+    void EncryptString(int objectNumber, ReadOnlySpan<byte> plain, IBufferWriter<byte> destination)
+    {
+        EncryptStreamData(objectNumber, plain, destination);
+    }
 }
 
 /// <summary>
@@ -135,10 +148,14 @@ internal sealed class PdfObjectWriter
 
     /// <summary>Starts an indirect object: writes <c>n 0 obj</c> and a line feed, records the offset, and leaves <see cref="Values"/> ready for the body.</summary>
     /// <param name="objectNumber">An allocated number that is not written yet.</param>
+    /// <param name="encryptStrings">
+    /// Whether the strings of the body are encrypted when an <see cref="EncryptionHook"/> is set; <see langword="false"/> for the objects whose
+    /// strings are never encrypted: the encryption dictionary and the cross-reference stream, which holds the <c>/ID</c> (FR-PDF-371).
+    /// </param>
     /// <returns><see cref="Values"/>.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="objectNumber"/> is not an allocated number.</exception>
     /// <exception cref="InvalidOperationException">Another object is open, or this object is written already.</exception>
-    public PdfValueWriter BeginObject(int objectNumber)
+    public PdfValueWriter BeginObject(int objectNumber, bool encryptStrings = true)
     {
         if (_openObject != 0)
         {
@@ -160,6 +177,9 @@ internal sealed class PdfObjectWriter
         " 0 obj"u8.CopyTo(span[digits..]);
         Output.Advance(digits + 6);
         Values.WriteLineFeed();
+
+        // FR-PDF-370: the strings of the body are encrypted with the key of this object (the stream data is handled by the stream writer).
+        Values.SetStringEncryption(encryptStrings ? EncryptionHook : null, objectNumber);
         return Values;
     }
 
@@ -173,6 +193,7 @@ internal sealed class PdfObjectWriter
         }
 
         Values.WriteLineFeed();
+        Values.SetStringEncryption(null, 0);
         Output.Write("endobj\n"u8);
         _openObject = 0;
     }

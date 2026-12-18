@@ -1251,7 +1251,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.18.05 — Encryption hook in the writer core
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T27.18.03, T27.01.04
 - Spec: FR-PDF-361, FR-PDF-362, FR-PDF-371, FR-PDF-373..377, FR-PDF-379, SR-PDF-009

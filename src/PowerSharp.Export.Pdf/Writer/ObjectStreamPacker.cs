@@ -204,7 +204,8 @@ internal sealed class ObjectStreamPacker : IDisposable
 
         if (!Enabled || exclusion != ObjectStreamExclusion.None)
         {
-            PdfValueWriter topLevel = _objects.BeginObject(objectNumber);
+            // The strings of the encryption dictionary are never encrypted: the reader needs them to derive the keys (FR-PDF-371).
+            PdfValueWriter topLevel = _objects.BeginObject(objectNumber, exclusion != ObjectStreamExclusion.EncryptionDictionary);
             _openNumber = objectNumber;
             _openIsTopLevel = true;
             return topLevel;
