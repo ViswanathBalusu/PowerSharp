@@ -437,7 +437,7 @@
 
 #### T34.07.05 — Output forms and normalization
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T34.07.03
 - Spec: FR-LOW-128, FR-LOW-129

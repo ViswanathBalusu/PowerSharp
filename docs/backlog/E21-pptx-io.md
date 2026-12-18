@@ -189,7 +189,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.02.07 — Orphans and plan assembly
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.02.06
 - Spec: FR-PPTX-069, FR-PPTX-074
@@ -209,7 +209,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.02.09 — Public raw-entry opener for verbatim copy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.02.06
 - Spec: FR-PKG-067, TR-PPTX-006
