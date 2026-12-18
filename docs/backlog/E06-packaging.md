@@ -665,7 +665,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.08.03 — Preserved payload namespace mapping
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T06.08.01, T06.03.05
 - Spec: FR-PKG-307
