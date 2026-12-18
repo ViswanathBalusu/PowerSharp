@@ -517,13 +517,23 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.11.03 — Security suite
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T29.11.02, T29.10.01
 - Spec: TR-SVG-005
-- Files: tests/PowerSharp.Conformance/Svg/SvgSecurityTests.cs
-- Done when: Every corpus and fuzzed export is scanned for `<script>`, `<foreignObject>`, `javascript:`, entity declarations and `on*` attributes, which may appear only in opt-in fixtures; hostile alternate text, handler text and file names stay escaped.
+- Files: tests/PowerSharp.Export.Svg.Tests/Security/SvgSecurityTests.cs
+- Done when: Pages assembled from the emitter and seeded random pages are scanned for `<script>`, `<foreignObject>`, `javascript:`, entity declarations and `on*` attributes, which may appear only in opt-in fixtures; hostile alternate text, handler text and file names stay escaped.
 - Tests: The security tests themselves, including SVG pictures with embedded scripts as input.
+
+#### T29.11.04 — Security scan of whole exports and scripted pictures
+
+- Status: todo
+- Estimate: S
+- Depends on: T29.11.03, T29.07.01, T29.02.03
+- Spec: TR-SVG-005
+- Files: tests/PowerSharp.Conformance/Svg/SvgExportSecurityTests.cs
+- Done when: Every corpus export and every export of the SVG fuzz target is passed through the `SvgActiveContentScanner` of T29.11.03, and SVG pictures containing scripts, event attributes and `javascript:` links are exported without any of them.
+- Tests: The tests themselves, with a scripted SVG picture fixture.
 
 ### S29.12 — Shape export
 
