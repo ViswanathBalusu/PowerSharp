@@ -160,7 +160,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.03.03 — Solid paints and strokes
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T29.03.01
 - Spec: FR-SVG-024..026, SR-SVG-010

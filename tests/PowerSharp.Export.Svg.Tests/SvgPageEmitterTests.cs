@@ -525,27 +525,16 @@ public sealed class SvgPageEmitterTests
     // ------------------------------------------------------------------ constructs of later stories
 
     [TestMethod]
-    public void FillStrokeAndTransform_NameTheStoriesThatWriteThem()
+    public void ALayer_NamesTheStoryThatWritesIt()
     {
-        var rectangle = new PathBuilder().MoveTo(Vector2.Zero).LineTo(new Vector2(10f, 0f)).LineTo(new Vector2(10f, 10f)).Close().ToPath();
+        DisplayListBuilder layer = Builder();
+        layer.PushLayer(new PowerSharp.Graphics.Layers.LayerParams(0.5f));
+        layer.PopLayer();
 
-        DisplayListBuilder fill = Builder();
-        fill.FillPath(fill.AddPath(rectangle), fill.AddPaint(new SolidPaint(new ColorF(1f, 0f, 0f, 1f))));
-        NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(fill));
-        Assert.Contains("T29.03.01", exception.Message);
+        NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(layer));
 
-        DisplayListBuilder stroke = Builder();
-        stroke.StrokePath(stroke.AddPath(rectangle), stroke.AddStroke(new StrokeStyle(1f)), stroke.AddPaint(new SolidPaint(new ColorF(1f, 0f, 0f, 1f))));
-        exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(stroke));
-        Assert.Contains("T29.03.03", exception.Message);
-
-        DisplayListBuilder transform = Builder();
-        transform.PushTransform(Matrix3x2.CreateTranslation(5f, 5f));
-        transform.PopTransform();
-        exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(transform));
-        Assert.Contains("T29.03.02", exception.Message);
+        Assert.Contains("T29.05.01", exception.Message);
     }
-
     // ------------------------------------------------------------------ lifecycle
 
     [TestMethod]

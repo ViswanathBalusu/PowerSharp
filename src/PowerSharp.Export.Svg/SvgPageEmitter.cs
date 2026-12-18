@@ -9,8 +9,13 @@ using PowerSharp.Export.Svg.Diagnostics;
 using PowerSharp.Export.Svg.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Paints;
+using PowerSharp.Graphics.Paths;
+using PowerSharp.Graphics.Resources;
+using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
+using Path = PowerSharp.Graphics.Paths.Path;
 
 namespace PowerSharp.Export.Svg;
 
@@ -47,10 +52,22 @@ namespace PowerSharp.Export.Svg;
 /// <c>EndArtifact</c> are wrapped in <c>&lt;g aria-hidden="true"&gt;</c>; with it off, artifacts add no group.
 /// </para>
 /// <para>
+/// <b>Transforms and clips (FR-SVG-022, FR-SVG-023, SR-SVG-001, SR-SVG-002).</b> <c>PushTransform</c> and <c>PushClip</c>/<c>PushClipGlyphs</c> open scopes, which <see cref="SvgGroupWriter"/> writes as
+/// <c>&lt;g transform="matrix(…)"&gt;</c> groups (folded when nothing separates the transforms, and only when something is written inside) and <c>&lt;g clip-path="url(#cpN)"&gt;</c> groups with interned
+/// <c>clipPath</c> definitions. A glyph clip is the clip of the outline of the glyph run (<see cref="GlyphRunGeometry.GetOutline(GlyphRun)"/>), nonzero. Everything that writes content calls
+/// <see cref="SvgGroupWriter.Flush"/> first, so the pending transforms are written outside it.
+/// </para>
+/// <para>
+/// <b>Fills and strokes (FR-SVG-020 to FR-SVG-026, SR-SVG-004, SR-SVG-010).</b> A solid fill is a <c>&lt;rect&gt;</c> or <c>&lt;path&gt;</c> (<see cref="SvgPathData"/>) with <c>fill</c>, <c>fill-opacity</c> and
+/// <c>fill-rule</c>; a solid stroke is one with <c>fill="none"</c> and the stroke attributes of <see cref="SvgStrokeWriter"/>, or, for a dashed stroke whose caps SVG would draw differently, the filled
+/// outline of the stroke. A fill or stroke that the alpha makes invisible, and one of an empty path, write nothing. Hairlines are <c>vector-effect</c> hairlines, or a fixed width
+/// (<c>hairlineWidth</c>, the <c>Simple</c> preset).
+/// </para>
+/// <para>
 /// <b>What is not written yet.</b> Structure tags are tracked and write nothing (their accessibility attributes are T29.10.03), and a link writes nothing
 /// until T29.10.01. A command whose writer belongs to a later story throws <see cref="NotSupportedException"/> naming that story, so that the
-/// output is never silently different from the display list (as the PDF emitter does): transforms and clips (T29.03.02), fills and strokes
-/// (T29.03.01, T29.03.03), sub-lists (T29.04.04), layers (T29.05.01), images (T29.07.01), glyph runs and glyph clips (T29.08.01).
+/// output is never silently different from the display list (as the PDF emitter does): gradient and pattern paints (T29.04.01 to T29.04.03), sub-lists (T29.04.04), layers
+/// (T29.05.01), images (T29.07.01) and glyph runs (T29.08.01).
 /// </para>
 /// <para>An instance writes one page and is not thread-safe.</para>
 /// </remarks>
@@ -59,14 +76,13 @@ internal sealed class SvgPageEmitter
     /// <summary>The deepest nesting of scopes that the emitter accepts; a display list that nests deeper is refused before the stack grows without bound.</summary>
     public const int MaxScopeDepth = 4096;
 
-    // Opacity is not a coordinate: three digits are 1/1000 of full opacity, finer than the 8 bits of a color.
-    private const int OpacityDecimals = 3;
-
     private static readonly string[] s_definitionCodes = BuildDefinitionCodes();
 
     private readonly SvgPageBuffer _body;
     private readonly SvgDefinitions _definitions;
+    private readonly SvgGroupWriter _groups;
     private readonly bool _accessibility;
+    private readonly float? _hairlineWidth;
     private readonly Action<SvgShapeGroup>? _onShape;
     private readonly DiagnosticsReporter? _diagnostics;
     private readonly HashSet<string> _ids = new(StringComparer.Ordinal);
@@ -80,14 +96,20 @@ internal sealed class SvgPageEmitter
     /// <param name="accessibility">The <c>Accessibility</c> option: <see langword="true"/> to mark artifacts <c>aria-hidden</c> (FR-SVG-017).</param>
     /// <param name="onShape">The callback of FR-SVG-086, or <see langword="null"/>.</param>
     /// <param name="diagnostics">The reporter of <c>PS2902</c>, or <see langword="null"/> to report nothing.</param>
+    /// <param name="hairlineWidth">
+    /// <see langword="null"/> to write hairlines as <c>stroke-width="1"</c> with <c>vector-effect="non-scaling-stroke"</c> (FR-SVG-026); a width in points
+    /// (<see cref="SvgStrokeWriter.SimpleHairlineWidth"/> in the <c>Simple</c> preset, spec 29 section 6.1) to write them as that fixed width.
+    /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="body"/> or <paramref name="definitions"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="body"/> is sealed or already holds markup.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="hairlineWidth"/> is not positive and finite.</exception>
     public SvgPageEmitter(
         SvgPageBuffer body,
         SvgDefinitions definitions,
         bool accessibility = true,
         Action<SvgShapeGroup>? onShape = null,
-        DiagnosticsReporter? diagnostics = null)
+        DiagnosticsReporter? diagnostics = null,
+        float? hairlineWidth = null)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(definitions);
@@ -96,9 +118,16 @@ internal sealed class SvgPageEmitter
             throw new ArgumentException("The body buffer is empty and open.", nameof(body));
         }
 
+        if (hairlineWidth is { } width && !(float.IsFinite(width) && width > 0f))
+        {
+            throw new ArgumentOutOfRangeException(nameof(hairlineWidth), hairlineWidth, "A fixed hairline width is positive and finite.");
+        }
+
         _body = body;
         _definitions = definitions;
+        _groups = new SvgGroupWriter(body, definitions);
         _accessibility = accessibility;
+        _hairlineWidth = hairlineWidth;
         _onShape = onShape;
         _diagnostics = diagnostics;
     }
@@ -108,6 +137,8 @@ internal sealed class SvgPageEmitter
         Tag,
         Artifact,
         Element,
+        Transform,
+        Clip,
     }
 
     /// <summary>Gets the definitions of the document.</summary>
@@ -138,7 +169,7 @@ internal sealed class SvgPageEmitter
         }
 
         _page = page;
-        if (page.Background is { } background && background.A > 0f)
+        if (page.Background is { } background && SvgPaintWriter.IsVisible(background))
         {
             WriteBackground(page, background);
         }
@@ -161,22 +192,6 @@ internal sealed class SvgPageEmitter
         }
 
         return codes;
-    }
-
-    // #rrggbb in lower case (FR-SVG-024).
-    private static string FormatColor(Rgba32 color)
-    {
-        const string Digits = "0123456789abcdef";
-        return string.Create(7, color, static (span, c) =>
-        {
-            span[0] = '#';
-            span[1] = Digits[c.R >> 4];
-            span[2] = Digits[c.R & 0xF];
-            span[3] = Digits[c.G >> 4];
-            span[4] = Digits[c.G & 0xF];
-            span[5] = Digits[c.B >> 4];
-            span[6] = Digits[c.B & 0xF];
-        });
     }
 
     // The ID prefix letters of a scope that holds shapes, and whether the scope has an ID; null for scopes whose elements are not shapes.
@@ -207,7 +222,6 @@ internal sealed class SvgPageEmitter
     private void WriteBackground(DisplayList page, ColorF background)
     {
         // FR-SVG-017: a rect covering the viewBox, which is the page in points. x and y are 0, the default.
-        Rgba32 color = background.ToRgba8();
         bool wrap = _accessibility;
         if (wrap)
         {
@@ -216,13 +230,8 @@ internal sealed class SvgPageEmitter
 
         _ = _body.StartElement("rect")
             .Attribute("width", page.PageSize.Width)
-            .Attribute("height", page.PageSize.Height)
-            .Attribute("fill", FormatColor(color));
-        if (background.A < 1f)
-        {
-            _ = _body.Attribute("fill-opacity", SvgNumberFormat.Format(Math.Max(0f, background.A), OpacityDecimals));
-        }
-
+            .Attribute("height", page.PageSize.Height);
+        SvgPaintWriter.WriteFill(_body, background);
         _ = _body.EndElement();
         if (wrap)
         {
@@ -248,6 +257,7 @@ internal sealed class SvgPageEmitter
                     // FR-SVG-017: content that is not part of the structure is hidden from assistive technology, when asked.
                     if (_accessibility)
                     {
+                        _groups.Flush();
                         _ = _body.StartElement("g").Attribute("aria-hidden", "true");
                     }
 
@@ -267,18 +277,38 @@ internal sealed class SvgPageEmitter
                     // FR-SVG-080: a link becomes an <a> with T29.10.01; until then it draws nothing.
                     break;
                 case Opcode.PushTransform:
+                    // FR-SVG-022: nothing is written until something is drawn inside, so that transforms that follow each other fold into one group.
+                    Open(ScopeKind.Transform, wroteGroup: false);
+                    _groups.PushTransform(command.AsPushTransform(payloads).Transform);
+                    break;
                 case Opcode.PopTransform:
+                    CloseGroup(ScopeKind.Transform, command, index);
+                    break;
                 case Opcode.PushClip:
-                case Opcode.PopClip:
-                    throw NotYet("A transform or a clip", "the groups of T29.03.02");
+                    {
+                        PushClipView clip = command.AsPushClip();
+                        Open(ScopeKind.Clip, wroteGroup: true);
+                        _ = _groups.StartClip(_page!.Resources[clip.Path], clip.FillRule, clip.Antialias);
+                        break;
+                    }
+
                 case Opcode.PushClipGlyphs:
-                    throw NotYet("A glyph clip", "the glyph outlines of T29.09.01");
+                    // FR-SVG-023: the outline of the glyph run is the clip path (page space, nonzero).
+                    Open(ScopeKind.Clip, wroteGroup: true);
+                    _ = _groups.StartClip(GlyphClipOutline(command.AsPushClipGlyphs().GlyphRun), FillRule.NonZero);
+                    break;
+                case Opcode.PopClip:
+                    CloseGroup(ScopeKind.Clip, command, index);
+                    break;
                 case Opcode.PushLayer:
                 case Opcode.PopLayer:
                     throw NotYet("A layer", "the layers of T29.05.01");
                 case Opcode.FillPath:
+                    FillPath(command.AsFillPath());
+                    break;
                 case Opcode.StrokePath:
-                    throw NotYet("A fill or a stroke", "the path data of T29.03.01 and the paints of T29.03.03");
+                    StrokePath(command.AsStrokePath());
+                    break;
                 case Opcode.DrawImage:
                     throw NotYet("An image", "the image writer of T29.07.01");
                 case Opcode.DrawGlyphRun:
@@ -325,6 +355,7 @@ internal sealed class SvgPageEmitter
             ReportCollision(reference);
         }
 
+        _groups.Flush();
         _ = _body.StartElement("g").Attribute("id", id).Attribute("data-ref", reference.ToString());
         foreach (KeyValuePair<string, string> attribute in group.Attributes)
         {
@@ -442,10 +473,106 @@ internal sealed class SvgPageEmitter
         }
 
         _scopes.RemoveAt(_scopes.Count - 1);
-        if (scope.WroteGroup)
+        if (expected == ScopeKind.Transform)
+        {
+            // The group of a transform may be shared with the transforms around it, and is ended, or not written at all, by the group writer.
+            _groups.PopTransform();
+        }
+        else if (scope.WroteGroup)
         {
             _ = _body.EndElement();
         }
+    }
+
+    // FR-SVG-020, FR-SVG-021, FR-SVG-024, SR-SVG-004: <rect> or <path> with fill, fill-opacity and fill-rule.
+    private void FillPath(FillPathView fill)
+    {
+        DisplayList page = _page!;
+        Path path = page.Resources[fill.Path];
+        ColorF color = SolidColor(page.Resources[fill.Paint], "A fill");
+        if (path.IsEmpty || !SvgPaintWriter.IsVisible(color))
+        {
+            return;
+        }
+
+        WriteFilledPath(path, fill.FillRule, color);
+    }
+
+    // The element of a filled path; the rule is written after the paint, as SR-SVG-004 lists it.
+    private void WriteFilledPath(Path path, FillRule rule, ColorF color)
+    {
+        string? ruleValue = SvgPathData.FillRuleValue(rule);
+        _groups.Flush();
+        if (!SvgPathData.StartShape(_body, path, FillRule.NonZero))
+        {
+            return;
+        }
+
+        SvgPaintWriter.WriteFill(_body, color);
+        if (ruleValue is not null)
+        {
+            _ = _body.Attribute(SvgPathData.FillRuleAttribute, ruleValue);
+        }
+
+        _ = _body.EndElement();
+    }
+
+    // FR-SVG-024 to FR-SVG-026, SR-SVG-004, SR-SVG-010: the stroke as attributes, or as its outline when SVG would cap the dashes differently.
+    private void StrokePath(StrokePathView stroke)
+    {
+        DisplayList page = _page!;
+        Path path = page.Resources[stroke.Path];
+        StrokeStyle style = page.Resources[stroke.Stroke];
+        ColorF color = SolidColor(page.Resources[stroke.Paint], "A stroke");
+        if (path.IsEmpty || !SvgPaintWriter.IsVisible(color))
+        {
+            return;
+        }
+
+        if (SvgStrokeWriter.NeedsOutline(style) && SvgStrokeWriter.TryCreateOutline(path, style, _groups.CurrentTransform, out Path outline))
+        {
+            if (!outline.IsEmpty)
+            {
+                WriteFilledPath(outline, FillRule.NonZero, color);
+            }
+
+            return;
+        }
+
+        _groups.Flush();
+        if (!SvgPathData.StartShape(_body, path, FillRule.NonZero, strokeOrder: style.IsDashed))
+        {
+            return;
+        }
+
+        _ = _body.Attribute(SvgPaintWriter.FillAttribute, "none");
+        SvgPaintWriter.WriteStroke(_body, color);
+        SvgStrokeWriter.WriteAttributes(_body, style, _hairlineWidth);
+        _ = _body.EndElement();
+    }
+
+    // The color of a paint that is a single color. The other kinds belong to S29.04.
+    private static ColorF SolidColor(Paint paint, string use)
+    {
+        if (paint is SolidPaint solid)
+        {
+            return solid.Color;
+        }
+
+        throw NotYet(use + " with a " + paint.Kind + " paint", "the gradient and pattern writers of T29.04.01 to T29.04.03");
+    }
+
+    // The outline of a glyph run in the current space, which is the clip path of a glyph clip (FR-SVG-023).
+    private Path GlyphClipOutline(GlyphRunId id)
+    {
+        if (_page!.Resources[id] is GlyphRun run)
+        {
+            return GlyphRunGeometry.GetOutline(run);
+        }
+
+        throw new ArgumentException(
+            string.Create(CultureInfo.InvariantCulture, $"Glyph run {id.Index} of the display list is not a glyph run, so its outline cannot clip."),
+            nameof(id));
     }
 
     private readonly record struct OpenScope(ScopeKind Kind, bool WroteGroup);
