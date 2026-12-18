@@ -30,7 +30,7 @@ namespace PowerSharp;
 /// </para>
 /// </remarks>
 [ModelHierarchy]
-public abstract class SlideBase : ModelNode
+public abstract partial class SlideBase : ModelNode
 {
     private string? _name;
     private uint? _creationId;

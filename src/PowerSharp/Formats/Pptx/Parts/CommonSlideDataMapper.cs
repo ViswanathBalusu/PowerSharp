@@ -6,7 +6,9 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.IO;
 using System.Xml;
+using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
+using PowerSharp.Formats.Pptx.PresentationML;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Packaging.Mce;
@@ -257,6 +259,12 @@ internal sealed record PageReadOptions
     public CustomerDataReadScope? CustomerData { get; init; }
 
     /// <summary>
+    /// Gets what resolves the image relationships of the part, which a picture background (<c>p:bg</c>, T10.01.08) needs, or <see langword="null"/> when the caller has none: the
+    /// relationships of a blip then lead nowhere (PS1003).
+    /// </summary>
+    public IBlipReadHost? BlipHost { get; init; }
+
+    /// <summary>
     /// Gets the canonical writer of the nodes that an <c>mc:AlternateContent</c> block produces, which the block's content hash is computed with, or
     /// <see langword="null"/> for <see cref="CommonSlideDataMapper.DefaultCanonical"/>. The save must use the same writer.
     /// </summary>
@@ -286,6 +294,12 @@ internal sealed record PageWriteOptions
 
     /// <summary>Gets the extension list handler, or <see langword="null"/> for <see cref="ExtensionListHandler.Default"/>.</summary>
     public ExtensionListHandler? Extensions { get; init; }
+
+    /// <summary>
+    /// Gets what creates the image relationships of the part that is written, which a picture background (<c>p:bg</c>, T10.01.08) needs, or <see langword="null"/> when the caller has
+    /// none: a page with a picture background then cannot be written.
+    /// </summary>
+    public IBlipWriteHost? BlipHost { get; init; }
 
     /// <summary>Gets the canonical writer that the read used (<see cref="PageReadOptions.Canonical"/>), or <see langword="null"/> for <see cref="CommonSlideDataMapper.DefaultCanonical"/>.</summary>
     public PptxNodeContentWriter? Canonical { get; init; }
@@ -571,11 +585,13 @@ internal static class CommonSlideDataMapper
         // Every payload of the part is planned before the root is written, as the root declares what the payloads need.
         _ = save.Plan(emitter, page);
         shapeTree.Plan(session, page.Shapes);
+        BackgroundWriter.Plan(session, page.BackgroundOrNull);
 
         var namespaces = new NamespaceOrder("p", P);
         _ = namespaces.UseKnown("a");
         _ = namespaces.UseKnown("r");
         shapeTree.RegisterNamespaces(namespaces, page.Shapes);
+        BackgroundWriter.RegisterNamespaces(namespaces, page.BackgroundOrNull);
         if (page.CreationId is not null)
         {
             _ = namespaces.UseKnown("p14");
@@ -590,7 +606,7 @@ internal static class CommonSlideDataMapper
         writeRootAttributes(writer);
         _ = emitter.WriteAttributes(writer.Writer, page, payload => !layout.IsCommonSlideDataAttribute(payload));
         _ = session.WriteGap(page, BeforeCommonSlideDataGap);
-        WriteCommonSlideData(session, page, schema.Kind, handlers, options.CustomerData);
+        WriteCommonSlideData(session, page, schema.Kind, handlers, options.CustomerData, options.BlipHost);
 
         for (int k = 1; k < schema.RootChildren.Length; k++)
         {
@@ -748,7 +764,13 @@ internal static class CommonSlideDataMapper
     // ---- writing ----------------------------------------------------------------------------------------------------------------------------------------------------
 
     // SR-PPTX-034: p:bg, p:spTree (always), p:custDataLst, p:controls and p:extLst, each after the payloads of its gap.
-    private static void WriteCommonSlideData(PageWriteSession session, SlideBase page, PartKind kind, PptxElementHandlerTable handlers, CustomerDataPlan? customerData)
+    private static void WriteCommonSlideData(
+        PageWriteSession session,
+        SlideBase page,
+        PartKind kind,
+        PptxElementHandlerTable handlers,
+        CustomerDataPlan? customerData,
+        IBlipWriteHost? blipHost)
     {
         PptxXmlWriter writer = session.Writer;
         PagePartLayout layout = session.Layout;
@@ -760,7 +782,15 @@ internal static class CommonSlideDataMapper
 
         _ = session.Emitter.WriteAttributes(writer.Writer, page, layout.IsCommonSlideDataAttribute);
         _ = session.WriteGap(page, BackgroundGap);
-        WriteHandedOff(writer, handlers, kind, PptxNames.CSld, PptxNames.Bg, page);
+        if (handlers.TryGet(kind, PptxNames.CSld, P, PptxNames.Bg, out PptxElementHandlerRow? background) && background.Write is { } writeBackground)
+        {
+            writeBackground(writer.Writer, page);
+        }
+        else
+        {
+            // T10.01.08: the background is mapped here unless a table registers another writer for it, as for p:spTree.
+            _ = BackgroundWriter.Write(session, page.BackgroundOrNull, blipHost);
+        }
 
         _ = session.WriteGap(page, ShapeTreeGap);
         if (handlers.TryGet(kind, PptxNames.CSld, P, PptxNames.SpTree, out PptxElementHandlerRow? tree) && tree.Write is { } writeTree)
@@ -884,6 +914,7 @@ internal static class CommonSlideDataMapper
         private int _lastSlot = -1;
         private int _mappedSlot = -1;
         private bool _commonSlideDataSeen;
+        private bool _backgroundSeen;
         private bool _shapeTreeSeen;
         private bool _customerDataSeen;
 
@@ -1060,6 +1091,12 @@ internal static class CommonSlideDataMapper
             int slot = CommonSlideDataGapOf(child.LocalName);
             switch (child.LocalName)
             {
+                case PptxNames.Bg when !_backgroundSeen:
+                    // T10.01.08: the background is mapped here unless a table registers another reader for it, which is called before this.
+                    _backgroundSeen = true;
+                    BackgroundReader.Read(_context, reader, _page.Background, _schema.Kind, _recorder!, _options.BlipHost);
+                    _lastSlot = slot;
+                    return;
                 case PptxNames.SpTree when !_shapeTreeSeen:
                     _shapeTreeSeen = true;
                     ShapeTreeReadResult shapes = new ShapeTreeReader(_context, reader, _recorder!, _preserver, _options.ShapeSeams).Read(_page.Shapes);
@@ -1077,7 +1114,7 @@ internal static class CommonSlideDataMapper
                     _lastSlot = slot;
                     return;
                 default:
-                    // p:bg and p:controls while their rows are placeholders, p:custDataLst without its mapper, repeated children and elements the schema does not have.
+                    // p:controls while its row is a placeholder, p:custDataLst without its mapper, repeated children and elements the schema does not have.
                     Preserve(in child, reader, slot);
                     return;
             }
@@ -1110,6 +1147,11 @@ internal static class CommonSlideDataMapper
             if (_page.HasPreserved)
             {
                 presentation.RegisterPreservedHolder(_page);
+            }
+
+            if (_page.BackgroundOrNull is { HasPreserved: true } background)
+            {
+                presentation.RegisterPreservedHolder(background);
             }
 
             ShapeTree tree = _page.Shapes;

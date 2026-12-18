@@ -237,17 +237,16 @@ public sealed class SlidePartMapperTests
     {
         using Outcome outcome = ReadSlide(Sld(string.Empty, FullSlideBody), withReport: true);
 
-        // Gaps: bg 1, custDataLst 3, controls 4 inside p:cSld; clrMapOvr 7, transition 8, timing 9 after it.
+        // Gaps: custDataLst 3, controls 4 inside p:cSld; clrMapOvr 7, transition 8, timing 9 after it. The p:bg is mapped to the background (T10.01.08), not preserved.
         AssertSequence(
             Describe(outcome.Slide.Preserved),
-            "Element p:bg BeforeChild(1)",
             "Element p:custDataLst BeforeChild(3)",
             "Element p:controls BeforeChild(4)",
             "Element p:clrMapOvr BeforeChild(7)",
             "Element p:transition BeforeChild(8)",
             "Element p:timing BeforeChild(9)");
-        // The six children, and the p:nvGrpSpPr and p:grpSpPr of the tree, which the shape tree reader keeps as its root properties.
-        Assert.AreEqual(8, outcome.Report!.Build().GetPreservedCount(PreservedContentKind.Element));
+        // The five children, and the p:nvGrpSpPr and p:grpSpPr of the tree, which the shape tree reader keeps as its root properties.
+        Assert.AreEqual(7, outcome.Report!.Build().GetPreservedCount(PreservedContentKind.Element));
     }
 
     [TestMethod]

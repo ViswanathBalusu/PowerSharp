@@ -8009,3 +8009,38 @@ static PowerSharp.AgentInterface.Views.DescribeOptions.Default.get -> PowerSharp
 static PowerSharp.AgentInterface.Views.DescribeOptions.operator !=(PowerSharp.AgentInterface.Views.DescribeOptions? left, PowerSharp.AgentInterface.Views.DescribeOptions? right) -> bool
 static PowerSharp.AgentInterface.Views.DescribeOptions.operator ==(PowerSharp.AgentInterface.Views.DescribeOptions? left, PowerSharp.AgentInterface.Views.DescribeOptions? right) -> bool
 static PowerSharp.AgentInterface.Views.Describer.Describe(this PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.Views.DescribeOptions? options = null) -> PowerSharp.AgentInterface.Views.DeckView!
+PowerSharp.Formatting.BackgroundProperties
+PowerSharp.Formatting.BackgroundProperties.<Clone>$() -> PowerSharp.Formatting.BackgroundProperties!
+PowerSharp.Formatting.BackgroundProperties.BackgroundProperties(PowerSharp.Formatting.Fill! fill, bool shadeToTitle = false) -> void
+PowerSharp.Formatting.BackgroundProperties.Equals(PowerSharp.Formatting.BackgroundProperties? other) -> bool
+PowerSharp.Formatting.BackgroundProperties.Fill.get -> PowerSharp.Formatting.Fill!
+PowerSharp.Formatting.BackgroundProperties.Fill.init -> void
+PowerSharp.Formatting.BackgroundProperties.ShadeToTitle.get -> bool
+PowerSharp.Formatting.BackgroundProperties.ShadeToTitle.init -> void
+PowerSharp.Formatting.BackgroundStyleReference
+PowerSharp.Formatting.BackgroundStyleReference.<Clone>$() -> PowerSharp.Formatting.BackgroundStyleReference!
+PowerSharp.Formatting.BackgroundStyleReference.BackgroundStyleReference(int index, PowerSharp.Primitives.Colors.ColorSpec? color = null) -> void
+PowerSharp.Formatting.BackgroundStyleReference.Color.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Formatting.BackgroundStyleReference.Color.init -> void
+PowerSharp.Formatting.BackgroundStyleReference.Equals(PowerSharp.Formatting.BackgroundStyleReference? other) -> bool
+PowerSharp.Formatting.BackgroundStyleReference.Index.get -> int
+PowerSharp.Formatting.BackgroundStyleReference.Index.init -> void
+PowerSharp.Formatting.SlideBackground
+PowerSharp.Formatting.SlideBackground.BlackWhiteMode.get -> PowerSharp.Shapes.BlackWhiteMode?
+PowerSharp.Formatting.SlideBackground.BlackWhiteMode.set -> void
+PowerSharp.Formatting.SlideBackground.BlackWhiteModeToken.get -> string?
+PowerSharp.Formatting.SlideBackground.Properties.get -> PowerSharp.Formatting.BackgroundProperties?
+PowerSharp.Formatting.SlideBackground.Properties.set -> void
+PowerSharp.Formatting.SlideBackground.StyleReference.get -> PowerSharp.Formatting.BackgroundStyleReference?
+PowerSharp.Formatting.SlideBackground.StyleReference.set -> void
+PowerSharp.SlideBase.Background.get -> PowerSharp.Formatting.SlideBackground!
+override PowerSharp.Formatting.BackgroundProperties.Equals(object? obj) -> bool
+override PowerSharp.Formatting.BackgroundProperties.GetHashCode() -> int
+override PowerSharp.Formatting.BackgroundProperties.ToString() -> string!
+override PowerSharp.Formatting.BackgroundStyleReference.Equals(object? obj) -> bool
+override PowerSharp.Formatting.BackgroundStyleReference.GetHashCode() -> int
+override PowerSharp.Formatting.BackgroundStyleReference.ToString() -> string!
+static PowerSharp.Formatting.BackgroundProperties.operator !=(PowerSharp.Formatting.BackgroundProperties? left, PowerSharp.Formatting.BackgroundProperties? right) -> bool
+static PowerSharp.Formatting.BackgroundProperties.operator ==(PowerSharp.Formatting.BackgroundProperties? left, PowerSharp.Formatting.BackgroundProperties? right) -> bool
+static PowerSharp.Formatting.BackgroundStyleReference.operator !=(PowerSharp.Formatting.BackgroundStyleReference? left, PowerSharp.Formatting.BackgroundStyleReference? right) -> bool
+static PowerSharp.Formatting.BackgroundStyleReference.operator ==(PowerSharp.Formatting.BackgroundStyleReference? left, PowerSharp.Formatting.BackgroundStyleReference? right) -> bool
