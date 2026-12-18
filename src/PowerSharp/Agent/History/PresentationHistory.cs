@@ -42,7 +42,12 @@ namespace PowerSharp.AgentInterface.History;
 /// <para>
 /// <b>Memory (FR-AIX-152).</b> Each set reports its <see cref="ChangeSet.SizeBytes"/>, undone sets included; when the sets together take more
 /// than <see cref="MaxBytes"/>, the oldest are discarded until they fit (<see cref="EvictedCount"/> counts them). A single set larger than
-/// <see cref="MaxBytes"/> is discarded at once.
+/// <see cref="MaxBytes"/> is discarded at once. Discarding reports <c>PS3801</c> to the diagnostics of the presentation's edits, when it has
+/// them.
+/// </para>
+/// <para>
+/// <b>Checkpoints (FR-AIX-151).</b> <see cref="Checkpoint"/> names the present state, <see cref="Checkpoints"/> lists the names and
+/// <see cref="UndoTo"/> undoes back to one of them. A checkpoint is dropped when undo can no longer reach its state.
 /// </para>
 /// <para>
 /// Like every mutation, recording is single-threaded (spec 01 section 8): read the history on the thread that mutates the presentation.
@@ -50,6 +55,9 @@ namespace PowerSharp.AgentInterface.History;
 /// </remarks>
 public sealed class PresentationHistory
 {
+    /// <summary>The longest name of a checkpoint, in characters: 256.</summary>
+    public const int MaxCheckpointNameLength = 256;
+
     private readonly List<ChangeSet> _sets = [];
     private readonly List<ChangeSet> _undone = [];
     private readonly DeckTransaction _ambient;
@@ -57,7 +65,11 @@ public sealed class PresentationHistory
     private readonly PresentationVersion _stamp;
     private long _usedBytes;
     private long _nextId = 1;
+    private readonly CheckpointList _checkpoints = new();
     private long _evictedCount;
+
+    // The number of the newest change set that was discarded for MaxBytes, or 0: the state after it is the oldest one that undo can reach.
+    private long _floorId;
     private bool _detached;
 
     // True while an undo or a redo changes the presentation: the one change it makes is not a change set of its own.
@@ -128,6 +140,12 @@ public sealed class PresentationHistory
     /// <summary>Gets the number of change sets that were discarded because the history took more than <see cref="MaxBytes"/>.</summary>
     public long EvictedCount => _evictedCount;
 
+    /// <summary>
+    /// Gets the checkpoints that <see cref="Checkpoint"/> made and undo can still reach (FR-AIX-151), in the order they were made. The list is
+    /// live: a checkpoint leaves it when its state can no longer be reached, see <see cref="HistoryCheckpoint"/>.
+    /// </summary>
+    public IReadOnlyList<HistoryCheckpoint> Checkpoints => _checkpoints.Items;
+
     /// <summary>Gets a value indicating whether a <see cref="ChangeSetScope"/> is open.</summary>
     public bool IsScopeOpen => _scopeDepth > 0;
 
@@ -183,6 +201,93 @@ public sealed class PresentationHistory
     public ChangeSet? Undo()
     {
         ThrowIfCannotReplay("undo");
+        return UndoNewest();
+    }
+
+    /// <summary>
+    /// Marks the present state of the presentation with a name (FR-AIX-151): the mark belongs to the newest change set, and
+    /// <see cref="UndoTo"/> goes back to it. A checkpoint made under a name that is in use already moves that checkpoint to the present state.
+    /// Checkpoints are not change sets and do not change the presentation or its version.
+    /// </summary>
+    /// <param name="name">The name, from 1 to <see cref="MaxCheckpointNameLength"/> characters, compared ordinally.</param>
+    /// <returns>The checkpoint.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="name"/> is empty or longer than <see cref="MaxCheckpointNameLength"/>.</exception>
+    /// <exception cref="ObjectDisposedException">The presentation was disposed.</exception>
+    /// <exception cref="InvalidOperationException">A transaction or a <see cref="ChangeSetScope"/> is open, or this history was replaced by another.</exception>
+    public HistoryCheckpoint Checkpoint(string name)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        if (name.Length > MaxCheckpointNameLength)
+        {
+            throw new ArgumentException(
+                "A checkpoint name has at most " + MaxCheckpointNameLength.ToString(CultureInfo.InvariantCulture) + " characters.",
+                nameof(name));
+        }
+
+        ThrowIfCannotReplay("set a checkpoint");
+        return _checkpoints.Set(name, CurrentChangeSetId, _stamp.Current);
+    }
+
+    /// <summary>
+    /// Undoes change sets, newest first, until the state of the checkpoint <paramref name="name"/> is back (FR-AIX-151). Each set is undone as
+    /// <see cref="Undo"/> does it, so the version grows by one for each and every undone set can be made again with <see cref="Redo"/>, which
+    /// leaves the checkpoint where it is. When the presentation is in the state of the checkpoint already, nothing changes.
+    /// </summary>
+    /// <param name="name">The name of the checkpoint.</param>
+    /// <returns>The number of change sets that were undone.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">No checkpoint has the name.</exception>
+    /// <exception cref="ObjectDisposedException">The presentation was disposed.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// A transaction or a <see cref="ChangeSetScope"/> is open, this history was replaced by another, the checkpoint is ahead of the present
+    /// state (it was made before change sets were undone; use <see cref="Redo"/>), or one of the change sets to undo is not
+    /// <see cref="ChangeSet.IsReversible"/>; nothing changes then. Also thrown, with the cause as the inner exception, when undoing a change
+    /// failed; the presentation may then hold part of the undo, and the history is cleared.
+    /// </exception>
+    public int UndoTo(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ThrowIfCannotReplay("undo");
+        HistoryCheckpoint checkpoint = _checkpoints.Find(name)
+            ?? throw new ArgumentException("The history has no checkpoint named '" + name + "'.", nameof(name));
+        long target = checkpoint.ChangeSetId;
+        if (target > CurrentChangeSetId)
+        {
+            throw new InvalidOperationException(
+                "The checkpoint '" + name + "' marks a state that was undone since; make it again with Redo.");
+        }
+
+        int count = 0;
+        for (int i = _sets.Count - 1; i >= 0 && _sets[i].Id > target; i--)
+        {
+            if (!_sets[i].IsReversible)
+            {
+                throw new InvalidOperationException(
+                    "Change set " + _sets[i].Id.ToString(CultureInfo.InvariantCulture)
+                    + " holds a change that did not describe itself to the journal, so the history cannot be undone back to the checkpoint '" + name + "'.");
+            }
+
+            count++;
+        }
+
+        // A checkpoint marks the state after a set that the history holds, so the sets that stay end exactly there.
+        long reached = count == _sets.Count ? _floorId : _sets[_sets.Count - count - 1].Id;
+        if (reached != target)
+        {
+            throw new InvalidOperationException("The checkpoint '" + name + "' marks a state that undo can no longer reach.");
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            _ = UndoNewest();
+        }
+
+        return count;
+    }
+
+    private ChangeSet? UndoNewest()
+    {
         if (_sets.Count == 0)
         {
             return null;
@@ -200,6 +305,9 @@ public sealed class PresentationHistory
         _undone.Add(set);
         return set;
     }
+
+    // The number of the newest change set that belongs to the present state, or the last one that was discarded when none is left.
+    private long CurrentChangeSetId => _sets.Count > 0 ? _sets[^1].Id : _floorId;
 
     /// <summary>
     /// Makes the most recently undone change set again (FR-AIX-040), as one change of the presentation that increments
@@ -322,6 +430,7 @@ public sealed class PresentationHistory
     {
         _sets.Clear();
         _undone.Clear();
+        _checkpoints.Clear();
         _usedBytes = 0;
     }
 
@@ -387,25 +496,22 @@ public sealed class PresentationHistory
             _usedBytes -= undone.SizeBytes;
         }
 
+        _checkpoints.RemoveAfter(_undone);
         _undone.Clear();
 
         set.Id = _nextId++;
         _sets.Add(set);
         _usedBytes += set.SizeBytes;
-        int evicted = 0;
-        long used = _usedBytes;
-        long maxBytes = Options.MaxBytes;
-        while (used > maxBytes && evicted < _sets.Count)
-        {
-            used -= _sets[evicted].SizeBytes;
-            evicted++;
-        }
-
+        int evicted = HistoryBudget.CountEvictions(_sets, _usedBytes, Options.MaxBytes, out long used);
         if (evicted > 0)
         {
+            long lastId = _sets[evicted - 1].Id;
             _sets.RemoveRange(0, evicted);
             _usedBytes = used;
             _evictedCount += evicted;
+            _floorId = lastId;
+            _checkpoints.RemoveBefore(lastId);
+            HistoryBudget.Report(Presentation, evicted, lastId, Options.MaxBytes);
         }
 
         return set;

@@ -7851,3 +7851,11 @@ override PowerSharp.Shapes.ShapeTransform.ToString() -> string!
 static PowerSharp.Shapes.ShapeTransform.operator !=(PowerSharp.Shapes.ShapeTransform left, PowerSharp.Shapes.ShapeTransform right) -> bool
 static PowerSharp.Shapes.ShapeTransform.operator ==(PowerSharp.Shapes.ShapeTransform left, PowerSharp.Shapes.ShapeTransform right) -> bool
 ~override PowerSharp.Shapes.ShapeTransform.Equals(object obj) -> bool
+PowerSharp.AgentInterface.History.HistoryCheckpoint
+PowerSharp.AgentInterface.History.HistoryCheckpoint.ChangeSetId.get -> long
+PowerSharp.AgentInterface.History.HistoryCheckpoint.Name.get -> string!
+PowerSharp.AgentInterface.History.HistoryCheckpoint.Version.get -> long
+PowerSharp.AgentInterface.History.PresentationHistory.Checkpoint(string! name) -> PowerSharp.AgentInterface.History.HistoryCheckpoint!
+PowerSharp.AgentInterface.History.PresentationHistory.Checkpoints.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.History.HistoryCheckpoint!>!
+PowerSharp.AgentInterface.History.PresentationHistory.UndoTo(string! name) -> int
+const PowerSharp.AgentInterface.History.PresentationHistory.MaxCheckpointNameLength = 256 -> int
