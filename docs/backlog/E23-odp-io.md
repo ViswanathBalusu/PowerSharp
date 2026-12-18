@@ -1025,7 +1025,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.16.06 — Flat, template, version and extension modes
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T23.16.01
 - Spec: FR-ODP-023, FR-ODP-392, FR-ODP-393
