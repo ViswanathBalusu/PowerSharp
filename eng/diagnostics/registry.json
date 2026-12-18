@@ -2397,7 +2397,7 @@
       "chapter": 9,
       "severity": "warning",
       "category": "SourceCorruption",
-      "message": "Duplicate shape ID repaired (part, old ID, new ID, name).",
+      "message": "The duplicate shape ID {oldId} of {name} in {part} was repaired to {newId}.",
       "remediation": "",
       "status": "active",
       "since": "1.0.0",

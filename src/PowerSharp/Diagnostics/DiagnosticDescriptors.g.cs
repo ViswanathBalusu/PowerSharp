@@ -336,13 +336,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Unknown shape-tree element preserved as UnknownShape."),
         "ps0901");
 
-    /// <summary>PS0902 warning: Duplicate shape ID repaired (part, old ID, new ID, name).</summary>
+    /// <summary>PS0902 warning: The duplicate shape ID {oldId} of {name} in {part} was repaired to {newId}.</summary>
     public static readonly DiagnosticDescriptor DuplicateShapeIDRepaired = new(
         DiagnosticCode.Parse("PS0902"),
         "DuplicateShapeIDRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
-        CompositeFormatTemplate.Parse("Duplicate shape ID repaired (part, old ID, new ID, name)."),
+        CompositeFormatTemplate.Parse("The duplicate shape ID {oldId} of {name} in {part} was repaired to {newId}."),
         "ps0902");
 
     /// <summary>PS0903 warning: Missing or partial transform; components inherited or defaulted.</summary>

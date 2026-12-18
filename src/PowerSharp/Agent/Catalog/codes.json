@@ -1533,7 +1533,7 @@
       "chapter": 9,
       "severity": "warning",
       "category": "SourceCorruption",
-      "message": "Duplicate shape ID repaired (part, old ID, new ID, name).",
+      "message": "The duplicate shape ID {oldId} of {name} in {part} was repaired to {newId}.",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps0902"

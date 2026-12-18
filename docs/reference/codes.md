@@ -2471,7 +2471,9 @@ Remediation: _not written yet_
 
 Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
-Message: `Duplicate shape ID repaired (part, old ID, new ID, name).`
+Message: `The duplicate shape ID {oldId} of {name} in {part} was repaired to {newId}.`
+
+Arguments: `oldId`, `name`, `part`, `newId`
 
 Remediation: _not written yet_
 
