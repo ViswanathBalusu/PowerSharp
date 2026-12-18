@@ -401,7 +401,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.06.03 — Gradients with transparent stops
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T27.06.02, T27.05.03
 - Spec: FR-PDF-114
@@ -411,7 +411,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.06.04 — Repeat and reflect extension
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T27.06.02
 - Spec: FR-PDF-115
@@ -421,7 +421,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.06.05 — Rectangle gradients
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T27.06.02, T27.02.05
 - Spec: FR-PDF-117, SR-PDF-043, RR-PDF-003
@@ -431,7 +431,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.06.06 — Shape gradients, gradient strokes and gradient text
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T27.06.02, T27.05.05
 - Spec: FR-PDF-118, FR-PDF-119, SR-PDF-044

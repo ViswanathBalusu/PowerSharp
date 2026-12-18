@@ -88,7 +88,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.01.06 — Fill writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T10.01.05, S21.02
 - Spec: SR-FMT-001, SR-FMT-003, SR-FMT-015, SR-FMT-038, SR-FMT-114
@@ -98,7 +98,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.01.07 — Formatting owners and hidden formatting
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T10.01.05, T09.01.07
 - Spec: IR-FMT-003, FR-FMT-004, SR-FMT-110, SR-FMT-111

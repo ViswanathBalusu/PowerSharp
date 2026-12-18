@@ -1079,7 +1079,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.16.05 — Modern comment anchors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T07.16.04, T07.04.04
 - Spec: SR-DOM-054
