@@ -726,7 +726,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.12.02 — InkML definitions reader
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T15.12.01
 - Spec: FR-MED-181, SR-MED-071
