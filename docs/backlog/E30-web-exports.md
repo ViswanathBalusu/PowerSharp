@@ -45,7 +45,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.01.02 — Context-aware escaper
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T30.01.01
 - Spec: FR-WEB-004, FR-WEB-009
