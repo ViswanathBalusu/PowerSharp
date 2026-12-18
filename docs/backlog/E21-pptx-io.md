@@ -272,7 +272,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.03.05 — Preserved parts and reference remapping
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T21.03.02, T01.05.02
 - Spec: FR-PPTX-032, FR-PPTX-108
