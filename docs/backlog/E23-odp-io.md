@@ -127,7 +127,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.02.04 — Value parsers
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T23.02.01
 - Spec: SR-ODP-001, SR-ODP-002, SR-ODP-003, SR-ODP-004, SR-ODP-005, SR-ODP-006, SR-ODP-007, SR-ODP-008
