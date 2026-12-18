@@ -6352,3 +6352,65 @@ static PowerSharp.Diffing.DiffChange.operator ==(PowerSharp.Diffing.DiffChange? 
 static PowerSharp.Diffing.DiffOptions.Default.get -> PowerSharp.Diffing.DiffOptions!
 static PowerSharp.Diffing.DiffOptions.operator !=(PowerSharp.Diffing.DiffOptions? left, PowerSharp.Diffing.DiffOptions? right) -> bool
 static PowerSharp.Diffing.DiffOptions.operator ==(PowerSharp.Diffing.DiffOptions? left, PowerSharp.Diffing.DiffOptions? right) -> bool
+PowerSharp.Agent.Operations.ApplyContext
+PowerSharp.Agent.Operations.ApplyContext.Changed.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Refs.ElementRef!>!
+PowerSharp.Agent.Operations.ApplyContext.Created.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Refs.ElementRef!>!
+PowerSharp.Agent.Operations.ApplyContext.Deleted.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Refs.ElementRef!>!
+PowerSharp.Agent.Operations.ApplyContext.OperationIndex.get -> int
+PowerSharp.Agent.Operations.ApplyContext.Presentation.get -> PowerSharp.Presentation!
+PowerSharp.Agent.Operations.ApplyContext.ReportChanged(PowerSharp.Agent.Refs.ElementRef! reference) -> void
+PowerSharp.Agent.Operations.ApplyContext.ReportCreated(PowerSharp.Agent.Refs.ElementRef! reference) -> void
+PowerSharp.Agent.Operations.ApplyContext.ReportDeleted(PowerSharp.Agent.Refs.ElementRef! reference) -> void
+PowerSharp.Agent.Operations.DeckOperation
+PowerSharp.Agent.Operations.DeckOperation.As.get -> string?
+PowerSharp.Agent.Operations.DeckOperation.As.init -> void
+PowerSharp.Agent.Operations.DeckOperation.DeckOperation(PowerSharp.Agent.Operations.DeckOperation! original) -> void
+PowerSharp.Agent.Operations.DeckOperation.DeckOperation(string! op) -> void
+PowerSharp.Agent.Operations.DeckOperation.Id.get -> string?
+PowerSharp.Agent.Operations.DeckOperation.Id.init -> void
+PowerSharp.Agent.Operations.DeckOperation.Op.get -> string!
+PowerSharp.Agent.Operations.IOperationModule
+PowerSharp.Agent.Operations.IOperationModule.Name.get -> string!
+PowerSharp.Agent.Operations.IOperationModule.Operations.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Operations.OperationDescriptor!>!
+PowerSharp.Agent.Operations.OperationApplier<TOperation>
+PowerSharp.Agent.Operations.OperationDescriptor
+PowerSharp.Agent.Operations.OperationDescriptor.Flags.get -> PowerSharp.Agent.Operations.OperationFlags
+PowerSharp.Agent.Operations.OperationDescriptor.GetSchema() -> System.Text.Json.JsonElement
+PowerSharp.Agent.Operations.OperationDescriptor.Group.get -> string!
+PowerSharp.Agent.Operations.OperationDescriptor.IsDestructive.get -> bool
+PowerSharp.Agent.Operations.OperationDescriptor.IsIdempotent.get -> bool
+PowerSharp.Agent.Operations.OperationDescriptor.IsReadOnly.get -> bool
+PowerSharp.Agent.Operations.OperationDescriptor.JsonTypeInfo.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo!
+PowerSharp.Agent.Operations.OperationDescriptor.Name.get -> string!
+PowerSharp.Agent.Operations.OperationDescriptor.OperationType.get -> System.Type!
+PowerSharp.Agent.Operations.OperationDescriptor<TOperation>
+PowerSharp.Agent.Operations.OperationDescriptor<TOperation>.Applier.get -> PowerSharp.Agent.Operations.OperationApplier<TOperation!>!
+PowerSharp.Agent.Operations.OperationDescriptor<TOperation>.OperationDescriptor(string! name, string! group, PowerSharp.Agent.Operations.OperationFlags flags, System.Text.Json.Serialization.Metadata.JsonTypeInfo<TOperation!>! jsonTypeInfo, System.Func<System.Text.Json.JsonElement>! schema, PowerSharp.Agent.Operations.OperationValidator<TOperation!>! validator, PowerSharp.Agent.Operations.OperationApplier<TOperation!>! applier) -> void
+PowerSharp.Agent.Operations.OperationDescriptor<TOperation>.TypedJsonTypeInfo.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<TOperation!>!
+PowerSharp.Agent.Operations.OperationDescriptor<TOperation>.Validator.get -> PowerSharp.Agent.Operations.OperationValidator<TOperation!>!
+PowerSharp.Agent.Operations.OperationFlags
+PowerSharp.Agent.Operations.OperationFlags.Destructive = 2 -> PowerSharp.Agent.Operations.OperationFlags
+PowerSharp.Agent.Operations.OperationFlags.Idempotent = 4 -> PowerSharp.Agent.Operations.OperationFlags
+PowerSharp.Agent.Operations.OperationFlags.None = 0 -> PowerSharp.Agent.Operations.OperationFlags
+PowerSharp.Agent.Operations.OperationFlags.ReadOnly = 1 -> PowerSharp.Agent.Operations.OperationFlags
+PowerSharp.Agent.Operations.OperationValidator<TOperation>
+PowerSharp.Agent.Operations.ValidationContext
+PowerSharp.Agent.Operations.ValidationContext.OperationIndex.get -> int
+PowerSharp.Agent.Operations.ValidationContext.Presentation.get -> PowerSharp.Presentation!
+abstract PowerSharp.Agent.Operations.DeckOperation.<Clone>$() -> PowerSharp.Agent.Operations.DeckOperation!
+abstract PowerSharp.Agent.Operations.OperationDescriptor.Apply(PowerSharp.Agent.Operations.DeckOperation! operation, PowerSharp.Agent.Operations.ApplyContext! context) -> void
+abstract PowerSharp.Agent.Operations.OperationDescriptor.Validate(PowerSharp.Agent.Operations.DeckOperation! operation, PowerSharp.Agent.Operations.ValidationContext! context) -> void
+const PowerSharp.Agent.Operations.OperationDescriptor.MaxNameLength = 64 -> int
+override PowerSharp.Agent.Operations.DeckOperation.Equals(object? obj) -> bool
+override PowerSharp.Agent.Operations.DeckOperation.GetHashCode() -> int
+override PowerSharp.Agent.Operations.DeckOperation.ToString() -> string!
+override PowerSharp.Agent.Operations.OperationDescriptor.ToString() -> string!
+override PowerSharp.Agent.Operations.OperationDescriptor<TOperation>.Apply(PowerSharp.Agent.Operations.DeckOperation! operation, PowerSharp.Agent.Operations.ApplyContext! context) -> void
+override PowerSharp.Agent.Operations.OperationDescriptor<TOperation>.Validate(PowerSharp.Agent.Operations.DeckOperation! operation, PowerSharp.Agent.Operations.ValidationContext! context) -> void
+static PowerSharp.Agent.Operations.DeckOperation.operator !=(PowerSharp.Agent.Operations.DeckOperation? left, PowerSharp.Agent.Operations.DeckOperation? right) -> bool
+static PowerSharp.Agent.Operations.DeckOperation.operator ==(PowerSharp.Agent.Operations.DeckOperation? left, PowerSharp.Agent.Operations.DeckOperation? right) -> bool
+virtual PowerSharp.Agent.Operations.DeckOperation.EqualityContract.get -> System.Type!
+virtual PowerSharp.Agent.Operations.DeckOperation.Equals(PowerSharp.Agent.Operations.DeckOperation? other) -> bool
+virtual PowerSharp.Agent.Operations.DeckOperation.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual PowerSharp.Agent.Operations.OperationApplier<TOperation>.Invoke(TOperation! operation, PowerSharp.Agent.Operations.ApplyContext! context) -> void
+virtual PowerSharp.Agent.Operations.OperationValidator<TOperation>.Invoke(TOperation! operation, PowerSharp.Agent.Operations.ValidationContext! context) -> void
