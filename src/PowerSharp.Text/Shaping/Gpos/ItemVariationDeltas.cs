@@ -59,6 +59,21 @@ internal sealed class ItemVariationDeltas
         return new ItemVariationDeltas(gdef.Data, gdef.ItemVariationStorePosition, coordinates.ToArray());
     }
 
+    /// <summary>Makes the deltas of an item variation store that lies at a position of any table, such as the <c>avar</c> version 2 table.</summary>
+    /// <param name="data">The bytes of the table that holds the store.</param>
+    /// <param name="store">The position of the store from the start of <paramref name="data"/>.</param>
+    /// <param name="coordinates">The normalized coordinates of the instance in <c>F2DOT14</c> units; empty for the default instance.</param>
+    /// <returns>The deltas, or <see langword="null"/> when the store header does not fit in the table.</returns>
+    public static ItemVariationDeltas? Create(ReadOnlyMemory<byte> data, long store, ReadOnlySpan<int> coordinates)
+    {
+        if (store < 0 || !LayoutData.Fits(data.Span, store, 8))
+        {
+            return null;
+        }
+
+        return new ItemVariationDeltas(data, store, coordinates.ToArray());
+    }
+
     /// <summary>Gets the delta of a device or variation-index table: 0 for a device table (device tables are ignored) or none.</summary>
     /// <param name="device">The table.</param>
     /// <returns>The delta in font units.</returns>

@@ -696,3 +696,38 @@ PowerSharp.Text.Embedding.SubsetRequest.Desubroutinize.get -> bool
 PowerSharp.Text.Embedding.SubsetRequest.Desubroutinize.init -> void
 static PowerSharp.Text.Embedding.EmbeddingPolicy.Decide(PowerSharp.Text.Fonts.FontEmbeddingPermissions permissions, PowerSharp.Text.Embedding.EmbeddingTarget target) -> PowerSharp.Text.Embedding.EmbeddingDecision!
 static PowerSharp.Text.Embedding.EmbeddingPolicy.Embed(PowerSharp.Text.Fonts.FontFace! face, PowerSharp.Text.Embedding.SubsetRequest! request, PowerSharp.Text.Embedding.EmbeddingTarget target, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? reporter = null) -> PowerSharp.Text.Embedding.FontSubset?
+PowerSharp.Text.Fonts.FontFace.Axes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Fonts.VariationAxis!>!
+PowerSharp.Text.Fonts.FontFace.NamedInstances.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Fonts.NamedInstance!>!
+PowerSharp.Text.Fonts.NamedInstance
+PowerSharp.Text.Fonts.NamedInstance.Coordinates.get -> PowerSharp.Text.Fonts.VariationCoordinates
+PowerSharp.Text.Fonts.NamedInstance.Index.get -> int
+PowerSharp.Text.Fonts.NamedInstance.Name.get -> string!
+PowerSharp.Text.Fonts.NamedInstance.NamedInstance(int index, string! name, string? postScriptName, System.Collections.Generic.IReadOnlyList<double>! userCoordinates, PowerSharp.Text.Fonts.VariationCoordinates coordinates) -> void
+PowerSharp.Text.Fonts.NamedInstance.PostScriptName.get -> string?
+PowerSharp.Text.Fonts.NamedInstance.UserCoordinates.get -> System.Collections.Generic.IReadOnlyList<double>!
+PowerSharp.Text.Fonts.VariationAxis
+PowerSharp.Text.Fonts.VariationAxis.Default.get -> double
+PowerSharp.Text.Fonts.VariationAxis.Index.get -> int
+PowerSharp.Text.Fonts.VariationAxis.IsHidden.get -> bool
+PowerSharp.Text.Fonts.VariationAxis.Maximum.get -> double
+PowerSharp.Text.Fonts.VariationAxis.Minimum.get -> double
+PowerSharp.Text.Fonts.VariationAxis.Name.get -> string!
+PowerSharp.Text.Fonts.VariationAxis.Tag.get -> PowerSharp.Text.Fonts.OpenTypeTag
+PowerSharp.Text.Fonts.VariationAxis.VariationAxis(int index, PowerSharp.Text.Fonts.OpenTypeTag tag, double minimum, double defaultValue, double maximum, string! name, bool isHidden) -> void
+PowerSharp.Text.Fonts.VariationCoordinates
+PowerSharp.Text.Fonts.VariationCoordinates.Equals(PowerSharp.Text.Fonts.VariationCoordinates other) -> bool
+PowerSharp.Text.Fonts.VariationCoordinates.IsDefault.get -> bool
+PowerSharp.Text.Fonts.VariationCoordinates.Length.get -> int
+PowerSharp.Text.Fonts.VariationCoordinates.Normalized.get -> System.ReadOnlySpan<int>
+PowerSharp.Text.Fonts.VariationCoordinates.VariationCoordinates() -> void
+PowerSharp.Text.Fonts.VariationCoordinates.this[int axisIndex].get -> int
+const PowerSharp.Text.Fonts.VariationCoordinates.One = 16384 -> int
+override PowerSharp.Text.Fonts.NamedInstance.ToString() -> string!
+override PowerSharp.Text.Fonts.VariationAxis.ToString() -> string!
+override PowerSharp.Text.Fonts.VariationCoordinates.Equals(object? obj) -> bool
+override PowerSharp.Text.Fonts.VariationCoordinates.GetHashCode() -> int
+override PowerSharp.Text.Fonts.VariationCoordinates.ToString() -> string!
+static PowerSharp.Text.Fonts.VariationCoordinates.Default.get -> PowerSharp.Text.Fonts.VariationCoordinates
+static PowerSharp.Text.Fonts.VariationCoordinates.FromNormalized(System.ReadOnlySpan<int> coordinates) -> PowerSharp.Text.Fonts.VariationCoordinates
+static PowerSharp.Text.Fonts.VariationCoordinates.operator !=(PowerSharp.Text.Fonts.VariationCoordinates left, PowerSharp.Text.Fonts.VariationCoordinates right) -> bool
+static PowerSharp.Text.Fonts.VariationCoordinates.operator ==(PowerSharp.Text.Fonts.VariationCoordinates left, PowerSharp.Text.Fonts.VariationCoordinates right) -> bool
