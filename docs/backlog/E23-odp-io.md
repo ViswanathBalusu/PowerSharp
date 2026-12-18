@@ -1319,7 +1319,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.23.01 — Limits
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T23.02.01
 - Spec: FR-ODP-450, FR-ODP-451

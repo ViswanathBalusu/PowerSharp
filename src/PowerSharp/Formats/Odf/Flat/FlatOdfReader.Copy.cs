@@ -178,7 +178,7 @@ internal sealed partial class FlatOdfReader
     private void AttachBinary(XmlReader reader, FlatElementStart? parent, string parentLocalName, DocumentState state)
     {
         DiagnosticLocation? location = Locate(reader);
-        Base64BlobResult blob = Base64BlobDecoder.Decode(reader, _blobs, _scope);
+        Base64BlobResult blob = Base64BlobDecoder.Decode(reader, _blobs, _scope, _odp);
         switch (blob.Status)
         {
             case Base64BlobStatus.Stored:
@@ -198,7 +198,9 @@ internal sealed partial class FlatOdfReader
     // as ./Object n, the way the draw:object of a package refers to its directory.
     private void AttachSubdocument(XmlReader reader, FlatElementStart? parent, DocumentState state)
     {
-        using DepthScope depth = _scope.Budget.EnterDepth(LimitIds.MaxEmbeddedPackageDepth, Locate(reader));
+        DiagnosticLocation? location = Locate(reader);
+        _odp.RequireSubdocumentDepth(_scope.Diagnostics, state.Level + 1, location);
+        using DepthScope depth = _scope.Budget.EnterDepth(LimitIds.MaxEmbeddedPackageDepth, location);
         FlatOdfDocument document = SplitDocument(reader, state.Level + 1);
         string path = state.NextObjectPath();
         state.Subdocuments.Add(new FlatOdfSubdocument(path, document.MediaType, document));

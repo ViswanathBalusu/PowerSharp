@@ -47,14 +47,14 @@ internal readonly record struct Base64BlobResult(Base64BlobStatus Status, BlobId
 /// <see cref="Base64BlobStatus.Invalid"/> comes back, the reader has been moved to the end of the element, and the caller decides what to report.
 /// </para>
 /// <para>
-/// The decoded size of one element is bounded by <see cref="MaxDecodedBytes"/> (FR-ODP-450, one GiB) and by <c>MaxEntryUncompressedBytes</c> of the
+/// The decoded size of one element is bounded by <see cref="OdpLimits.MaxBase64PayloadBytes"/> (FR-ODP-450, one GiB by default) and by <c>MaxEntryUncompressedBytes</c> of the
 /// operation, whichever is smaller; the limit is checked while decoding, so a huge payload fails at the limit and not after it was stored.
 /// </para>
 /// </remarks>
 internal static class Base64BlobDecoder
 {
     /// <summary>The most decoded bytes of one element: 1 GiB (FR-ODP-450).</summary>
-    public const long MaxDecodedBytes = 1L << 30;
+    public const long MaxDecodedBytes = OdpLimits.DefaultMaxBase64PayloadBytes;
 
     /// <summary>The number of leading bytes of the content that <see cref="Base64BlobResult.Prefix"/> keeps.</summary>
     public const int PrefixLength = 512;
@@ -63,10 +63,11 @@ internal static class Base64BlobDecoder
     /// <param name="reader">The reader, on the start element.</param>
     /// <param name="blobs">The store that receives the blob.</param>
     /// <param name="scope">The operation: limits, cancellation, diagnostics.</param>
+    /// <param name="limits">The ODP limits, or <see langword="null"/> for those that the limits of the operation give.</param>
     /// <returns>The outcome.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ResourceLimitExceededException">The decoded content is larger than <see cref="MaxDecodedBytes"/> or the entry limit of the operation (PS0511).</exception>
-    public static Base64BlobResult Decode(XmlReader reader, BlobStore blobs, OperationScope scope)
+    public static Base64BlobResult Decode(XmlReader reader, BlobStore blobs, OperationScope scope, OdpLimits? limits = null)
     {
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(blobs);
@@ -78,7 +79,7 @@ internal static class Base64BlobDecoder
             return new Base64BlobResult(Base64BlobStatus.Empty, default, 0, ReadOnlyMemory<byte>.Empty);
         }
 
-        using var content = new ContentStream(reader, scope);
+        using var content = new ContentStream(reader, scope, limits ?? OdpLimits.From(scope.Limits));
         try
         {
             if (!content.Prime())
@@ -119,6 +120,7 @@ internal static class Base64BlobDecoder
         private readonly XmlReader _reader;
         private readonly OperationScope _scope;
         private readonly long _maxBytes;
+        private readonly LimitId _limit;
         private readonly char[] _chars = ArrayPool<char>.Shared.Rent(CharChunk);
         private readonly byte[] _bytes = ArrayPool<byte>.Shared.Rent(CharChunk);
         private readonly byte[] _prefix = new byte[PrefixLength];
@@ -133,11 +135,11 @@ internal static class Base64BlobDecoder
         private bool _ended;
         private bool _disposed;
 
-        public ContentStream(XmlReader reader, OperationScope scope)
+        public ContentStream(XmlReader reader, OperationScope scope, OdpLimits limits)
         {
             _reader = reader;
             _scope = scope;
-            _maxBytes = Math.Min(MaxDecodedBytes, scope.Limits.MaxEntryUncompressedBytes);
+            _maxBytes = limits.GetBase64PayloadBound(scope.Limits, out _limit);
             _checkpoint = scope.CreateCheckpoint(16);
         }
 
@@ -342,7 +344,7 @@ internal static class Base64BlobDecoder
                 location = new DiagnosticLocation(Line: info.LineNumber, Column: info.LinePosition);
             }
 
-            _scope.Diagnostics.ThrowLimitExceeded(LimitIds.MaxEntryUncompressedBytes, _maxBytes, Total, location);
+            _scope.Diagnostics.ThrowLimitExceeded(_limit, _maxBytes, Total, location);
         }
     }
 }
