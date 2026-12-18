@@ -293,21 +293,7 @@ internal sealed class SvgXmlWriter : IDisposable
     /// <exception cref="ArgumentOutOfRangeException">An entry is not finite.</exception>
     public SvgXmlWriter AttributeMatrix(string name, double a, double b, double c, double d, double e, double f)
     {
-        string value = string.Concat(
-            "matrix(",
-            SvgNumberFormat.FormatMatrixEntry(a),
-            " ",
-            SvgNumberFormat.FormatMatrixEntry(b),
-            " ",
-            SvgNumberFormat.FormatMatrixEntry(c),
-            " ",
-            SvgNumberFormat.FormatMatrixEntry(d),
-            " ",
-            SvgNumberFormat.FormatMatrixEntry(e),
-            " ",
-            SvgNumberFormat.FormatMatrixEntry(f),
-            ")");
-        return Attribute(name, value);
+        return Attribute(name, SvgNumberFormat.FormatMatrix(a, b, c, d, e, f));
     }
 
     /// <summary>Writes text, escaped; characters that XML 1.0 does not allow are removed.</summary>

@@ -1,1 +1,30 @@
 #nullable enable
+PowerSharp.Export.Svg.SvgProfile
+PowerSharp.Export.Svg.SvgProfile.Svg11 = 0 -> PowerSharp.Export.Svg.SvgProfile
+PowerSharp.Export.Svg.SvgProfile.Svg2 = 1 -> PowerSharp.Export.Svg.SvgProfile
+PowerSharp.Export.Svg.SvgSizing
+PowerSharp.Export.Svg.SvgSizing.<Clone>$() -> PowerSharp.Export.Svg.SvgSizing!
+PowerSharp.Export.Svg.SvgSizing.Deconstruct(out PowerSharp.Export.Svg.SvgUnit Unit, out float EmSizePoints, out float PixelsPerInch) -> void
+PowerSharp.Export.Svg.SvgSizing.EmSizePoints.get -> float
+PowerSharp.Export.Svg.SvgSizing.EmSizePoints.init -> void
+PowerSharp.Export.Svg.SvgSizing.Equals(PowerSharp.Export.Svg.SvgSizing? other) -> bool
+PowerSharp.Export.Svg.SvgSizing.PixelsPerInch.get -> float
+PowerSharp.Export.Svg.SvgSizing.PixelsPerInch.init -> void
+PowerSharp.Export.Svg.SvgSizing.SvgSizing(PowerSharp.Export.Svg.SvgUnit Unit = PowerSharp.Export.Svg.SvgUnit.Pixel, float EmSizePoints = 12, float PixelsPerInch = 96) -> void
+PowerSharp.Export.Svg.SvgSizing.Unit.get -> PowerSharp.Export.Svg.SvgUnit
+PowerSharp.Export.Svg.SvgSizing.Unit.init -> void
+PowerSharp.Export.Svg.SvgUnit
+PowerSharp.Export.Svg.SvgUnit.Centimeter = 1 -> PowerSharp.Export.Svg.SvgUnit
+PowerSharp.Export.Svg.SvgUnit.Em = 5 -> PowerSharp.Export.Svg.SvgUnit
+PowerSharp.Export.Svg.SvgUnit.Ex = 6 -> PowerSharp.Export.Svg.SvgUnit
+PowerSharp.Export.Svg.SvgUnit.Inch = 0 -> PowerSharp.Export.Svg.SvgUnit
+PowerSharp.Export.Svg.SvgUnit.Millimeter = 2 -> PowerSharp.Export.Svg.SvgUnit
+PowerSharp.Export.Svg.SvgUnit.Percent = 8 -> PowerSharp.Export.Svg.SvgUnit
+PowerSharp.Export.Svg.SvgUnit.Pica = 4 -> PowerSharp.Export.Svg.SvgUnit
+PowerSharp.Export.Svg.SvgUnit.Pixel = 7 -> PowerSharp.Export.Svg.SvgUnit
+PowerSharp.Export.Svg.SvgUnit.Point = 3 -> PowerSharp.Export.Svg.SvgUnit
+override PowerSharp.Export.Svg.SvgSizing.Equals(object? obj) -> bool
+override PowerSharp.Export.Svg.SvgSizing.GetHashCode() -> int
+override PowerSharp.Export.Svg.SvgSizing.ToString() -> string!
+static PowerSharp.Export.Svg.SvgSizing.operator !=(PowerSharp.Export.Svg.SvgSizing? left, PowerSharp.Export.Svg.SvgSizing? right) -> bool
+static PowerSharp.Export.Svg.SvgSizing.operator ==(PowerSharp.Export.Svg.SvgSizing? left, PowerSharp.Export.Svg.SvgSizing? right) -> bool

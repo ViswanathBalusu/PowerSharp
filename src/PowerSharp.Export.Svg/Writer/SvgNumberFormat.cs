@@ -75,6 +75,33 @@ internal static class SvgNumberFormat
         return Format(value, MatrixDecimals);
     }
 
+    /// <summary>Formats a matrix as the value of a transform attribute: <c>matrix(a b c d e f)</c> with <see cref="MatrixDecimals"/> fractional digits per entry.</summary>
+    /// <param name="a">The entry a (x scale).</param>
+    /// <param name="b">The entry b.</param>
+    /// <param name="c">The entry c.</param>
+    /// <param name="d">The entry d (y scale).</param>
+    /// <param name="e">The entry e (x translation).</param>
+    /// <param name="f">The entry f (y translation).</param>
+    /// <returns>The text of the value.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">An entry is not finite.</exception>
+    public static string FormatMatrix(double a, double b, double c, double d, double e, double f)
+    {
+        return string.Concat(
+            "matrix(",
+            FormatMatrixEntry(a),
+            " ",
+            FormatMatrixEntry(b),
+            " ",
+            FormatMatrixEntry(c),
+            " ",
+            FormatMatrixEntry(d),
+            " ",
+            FormatMatrixEntry(e),
+            " ",
+            FormatMatrixEntry(f),
+            ")");
+    }
+
     // Cuts the trailing zeros of the fraction and the point, and turns "-0" into "0".
     private static string Trim(string text)
     {
