@@ -1069,7 +1069,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.16.04 — Modern comments part with replies and status
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T07.16.03, T07.04.03
 - Spec: SR-DOM-051..053, SR-DOM-057

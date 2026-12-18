@@ -40,6 +40,16 @@ public sealed partial class Comment
     /// </summary>
     internal uint? LegacyIdx { get; set; }
 
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The replies take no part in the anchors of the comment's preserved content: a modern comment keeps them in an element of its own (<c>p188:replyLst</c>) next to the
+    /// other children that the format mapper writes, so adding or removing a reply does not move that content (T07.16.04).
+    /// </remarks>
+    internal override int PreservedChildBase(object collection)
+    {
+        return collection is CommentReplyCollection ? -1 : base.PreservedChildBase(collection);
+    }
+
     /// <summary>
     /// Switches the comment to <see cref="CommentStorage.Modern"/>. Everything a legacy comment holds stays; the status is
     /// <see cref="CommentStatus.Active"/> and the anchor the slide, as for every legacy comment.
