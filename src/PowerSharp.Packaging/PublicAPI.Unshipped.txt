@@ -923,3 +923,4 @@ static PowerSharp.Packaging.Opc.PackageInspector.InspectWithin(System.IO.Stream!
 PowerSharp.Packaging.Opc.PackageInfo.ToJson() -> string!
 PowerSharp.Packaging.FlatOpc.FlatOpcWriter
 static PowerSharp.Packaging.FlatOpc.FlatOpcWriter.Write(PowerSharp.Packaging.Opc.OpcPackage! package, System.IO.Stream! output, PowerSharp.Packaging.Opc.PackageWriteOptions! options, System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PartName>? partOrder, PowerSharp.Primitives.Operations.OperationScope! scope) -> void
+static PowerSharp.Packaging.Opc.ContentTypesWriter.Write(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, string!>>! defaults, System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<PowerSharp.Packaging.Opc.PartName, string!>>! overrides, System.IO.Stream! output) -> void

@@ -60,6 +60,99 @@ public static class ContentTypesWriter
         AddAlways(defaults, usage, "rels");
         AddAlways(defaults, usage, "xml");
 
+        var overrides = new List<KeyValuePair<PartName, string>>();
+        foreach (KeyValuePair<PartName, string> part in sorted)
+        {
+            string extension = part.Key.Extension;
+            if (extension.Length > 0 && defaults.ContainsKey(extension) && ConventionalContentTypes.IsConventional(extension, part.Value))
+            {
+                continue;
+            }
+
+            overrides.Add(part);
+        }
+
+        WriteEntries(defaults, overrides, output);
+    }
+
+    /// <summary>
+    /// Writes the content-types stream for a list of <c>Default</c> entries and a list of <c>Override</c> entries that the caller decided, in
+    /// the canonical order: the defaults sorted by extension, ordinally, then the overrides sorted by part name (SR-PKG-002, SR-PKG-003).
+    /// </summary>
+    /// <remarks>
+    /// Use this when a format has its own rule for which extensions get a <c>Default</c>, such as spec 21 FR-PPTX-065. The extensions
+    /// <c>rels</c> and <c>xml</c> always get a <c>Default</c> (FR-PKG-138): when <paramref name="defaults"/> has none for one of them, the
+    /// conventional content type of spec 06 section 6.5 is written. The method writes the entries as given and does not check that they
+    /// give every part its content type.
+    /// </remarks>
+    /// <param name="defaults">The <c>Default</c> entries: extension (lowercase ASCII, no dot) to content type, in any order.</param>
+    /// <param name="overrides">The <c>Override</c> entries: part name to content type, in any order.</param>
+    /// <param name="output">The stream that receives the content-types stream. The method does not close it.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="defaults"/>, <paramref name="overrides"/> or <paramref name="output"/> is <see langword="null"/>, or a content type is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// An extension is empty, has a dot or an uppercase or non-ASCII letter, or is listed twice; a part name is <c>default</c> or listed twice
+    /// (equal up to ASCII case); a content type is not a media type; or <paramref name="output"/> cannot be written.
+    /// </exception>
+    public static void Write(IEnumerable<KeyValuePair<string, string>> defaults, IEnumerable<KeyValuePair<PartName, string>> overrides, Stream output)
+    {
+        ArgumentNullException.ThrowIfNull(defaults);
+        ArgumentNullException.ThrowIfNull(overrides);
+        ArgumentNullException.ThrowIfNull(output);
+
+        var sortedDefaults = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        foreach (KeyValuePair<string, string> entry in defaults)
+        {
+            ArgumentNullException.ThrowIfNull(entry.Key, nameof(defaults));
+            ArgumentNullException.ThrowIfNull(entry.Value, nameof(defaults));
+            if (!IsExtension(entry.Key))
+            {
+                throw new ArgumentException("An extension is empty or is not in lowercase ASCII without a dot.", nameof(defaults));
+            }
+
+            if (!ContentType.TryParse(entry.Value, out _))
+            {
+                throw new ArgumentException("The content type of the extension " + entry.Key + " is not a media type.", nameof(defaults));
+            }
+
+            if (!sortedDefaults.TryAdd(entry.Key, entry.Value))
+            {
+                throw new ArgumentException("The extension " + entry.Key + " is listed twice.", nameof(defaults));
+            }
+        }
+
+        foreach (string extension in (ReadOnlySpan<string>)["rels", "xml"])
+        {
+            if (!sortedDefaults.ContainsKey(extension))
+            {
+                // The two extensions are in the table of spec 06 section 6.5.
+                ConventionalContentTypes.TryGet(extension, out string? conventional);
+                sortedDefaults.Add(extension, conventional!);
+            }
+        }
+
+        WriteEntries(sortedDefaults, Prepare(overrides), output);
+    }
+
+    private static bool IsExtension(string extension)
+    {
+        if (extension.Length == 0)
+        {
+            return false;
+        }
+
+        foreach (char c in extension)
+        {
+            if (c <= ' ' || c >= '\u007f' || c is '.' or '/' || char.IsAsciiLetterUpper(c))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static void WriteEntries(SortedDictionary<string, string> defaults, List<KeyValuePair<PartName, string>> overrides, Stream output)
+    {
         using XmlWriter writer = SafeXml.CreateWriter(output, SafeXmlWriterOptions.Default);
         writer.WriteStartElement("Types", ContentTypesReader.Namespace);
         foreach (KeyValuePair<string, string> entry in defaults)
@@ -70,14 +163,8 @@ public static class ContentTypesWriter
             writer.WriteEndElement();
         }
 
-        foreach (KeyValuePair<PartName, string> part in sorted)
+        foreach (KeyValuePair<PartName, string> part in overrides)
         {
-            string extension = part.Key.Extension;
-            if (extension.Length > 0 && defaults.ContainsKey(extension) && ConventionalContentTypes.IsConventional(extension, part.Value))
-            {
-                continue;
-            }
-
             writer.WriteStartElement("Override", ContentTypesReader.Namespace);
             writer.WriteAttributeString("PartName", part.Key.Value);
             writer.WriteAttributeString("ContentType", part.Value);
@@ -87,7 +174,6 @@ public static class ContentTypesWriter
         writer.WriteEndElement();
         writer.Flush();
     }
-
     /// <summary>
     /// Writes the content-types stream for the given parts, taking the content type of each from a map (<see cref="ContentTypeMap.GetContentType(PartName)"/>).
     /// </summary>

@@ -159,7 +159,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.02.04 — Content types builder
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T21.01.01
 - Spec: FR-PPTX-065
