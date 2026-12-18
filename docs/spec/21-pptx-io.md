@@ -340,7 +340,7 @@ Relationship types written `odr:x` mean `http://schemas.openxmlformats.org/offic
 | VML drawing | `application/vnd.openxmlformats-officedocument.vmlDrawing` | `odr:vmlDrawing` (slide) | `/ppt/drawings/vmlDrawing{n}.vml` | 15 |
 | Printer settings | `pml:printerSettings` | `odr:printerSettings` (presentation) | preserved name | 21 |
 | Slide synchronization data | `pml:slideUpdateInfo+xml` | `odr:slideUpdateInfo` (slide) | preserved name | 21 |
-| Sensitivity labels | `application/xml` ([MS-OI29500] 3.4.1.5) | `http://schemas.microsoft.com/office/2020/02/relationships/classificationlabels` (package) | `/docMetadata/LabelInfo.xml` | 32 |
+| Sensitivity labels | `application/vnd.ms-office.classificationlabels+xml` ([MS-OI29500] 3.4.1.5, as FR-SEC-180 states; readers also accept `application/xml`) | `http://schemas.microsoft.com/office/2020/02/relationships/classificationlabels` (package) | `/docMetadata/LabelInfo.xml` | 32 |
 | Digital signatures | OPC signature types | `pkr:digital-signature/origin` (package) | `/_xmlsignatures/…` | 32 |
 | Any other part | as read | as read | preserved name | 21 |
 

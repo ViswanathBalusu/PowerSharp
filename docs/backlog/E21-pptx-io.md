@@ -36,7 +36,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.01.01 — Part table and part kinds
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-PPTX-021, SR-PPTX-002
