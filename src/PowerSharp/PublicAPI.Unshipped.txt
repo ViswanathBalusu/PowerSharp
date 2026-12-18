@@ -6577,3 +6577,78 @@ PowerSharp.Security.XadesLevel.BaselineB = 0 -> PowerSharp.Security.XadesLevel
 PowerSharp.Security.XadesLevel.BaselineLT = 2 -> PowerSharp.Security.XadesLevel
 PowerSharp.Security.XadesLevel.BaselineLTA = 3 -> PowerSharp.Security.XadesLevel
 PowerSharp.Security.XadesLevel.BaselineT = 1 -> PowerSharp.Security.XadesLevel
+PowerSharp.AgentInterface.Operations.ApplyOptions
+PowerSharp.AgentInterface.Operations.ApplyOptions.<Clone>$() -> PowerSharp.AgentInterface.Operations.ApplyOptions!
+PowerSharp.AgentInterface.Operations.ApplyOptions.ApplyOptions(bool Atomic = true, bool DryRun = false, long? IfMatchVersion = null, bool ReturnDiff = true, bool Lint = true) -> void
+PowerSharp.AgentInterface.Operations.ApplyOptions.Atomic.get -> bool
+PowerSharp.AgentInterface.Operations.ApplyOptions.Atomic.init -> void
+PowerSharp.AgentInterface.Operations.ApplyOptions.Deconstruct(out bool Atomic, out bool DryRun, out long? IfMatchVersion, out bool ReturnDiff, out bool Lint) -> void
+PowerSharp.AgentInterface.Operations.ApplyOptions.DryRun.get -> bool
+PowerSharp.AgentInterface.Operations.ApplyOptions.DryRun.init -> void
+PowerSharp.AgentInterface.Operations.ApplyOptions.Equals(PowerSharp.AgentInterface.Operations.ApplyOptions? other) -> bool
+PowerSharp.AgentInterface.Operations.ApplyOptions.IfMatchVersion.get -> long?
+PowerSharp.AgentInterface.Operations.ApplyOptions.IfMatchVersion.init -> void
+PowerSharp.AgentInterface.Operations.ApplyOptions.Lint.get -> bool
+PowerSharp.AgentInterface.Operations.ApplyOptions.Lint.init -> void
+PowerSharp.AgentInterface.Operations.ApplyOptions.ReturnDiff.get -> bool
+PowerSharp.AgentInterface.Operations.ApplyOptions.ReturnDiff.init -> void
+PowerSharp.AgentInterface.Operations.ApplyRequest
+PowerSharp.AgentInterface.Operations.ApplyRequest.ApplyRequest(System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.DeckOperation!>! operations, PowerSharp.AgentInterface.Operations.ApplyOptions? options = null) -> void
+PowerSharp.AgentInterface.Operations.ApplyRequest.Operations.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.DeckOperation!>!
+PowerSharp.AgentInterface.Operations.ApplyRequest.Options.get -> PowerSharp.AgentInterface.Operations.ApplyOptions!
+PowerSharp.AgentInterface.Operations.RequestError
+PowerSharp.AgentInterface.Operations.RequestError.Code.get -> string!
+PowerSharp.AgentInterface.Operations.RequestError.Expected.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.RequestError.Found.get -> string?
+PowerSharp.AgentInterface.Operations.RequestError.JsonPointer.get -> string!
+PowerSharp.AgentInterface.Operations.RequestError.Kind.get -> PowerSharp.AgentInterface.Operations.RequestErrorKind
+PowerSharp.AgentInterface.Operations.RequestError.Message.get -> string!
+PowerSharp.AgentInterface.Operations.RequestError.OperationIndex.get -> int?
+PowerSharp.AgentInterface.Operations.RequestErrorKind
+PowerSharp.AgentInterface.Operations.RequestErrorKind.DuplicateMember = 4 -> PowerSharp.AgentInterface.Operations.RequestErrorKind
+PowerSharp.AgentInterface.Operations.RequestErrorKind.InvalidJson = 0 -> PowerSharp.AgentInterface.Operations.RequestErrorKind
+PowerSharp.AgentInterface.Operations.RequestErrorKind.InvalidValue = 7 -> PowerSharp.AgentInterface.Operations.RequestErrorKind
+PowerSharp.AgentInterface.Operations.RequestErrorKind.MissingMember = 5 -> PowerSharp.AgentInterface.Operations.RequestErrorKind
+PowerSharp.AgentInterface.Operations.RequestErrorKind.RequestTooLarge = 1 -> PowerSharp.AgentInterface.Operations.RequestErrorKind
+PowerSharp.AgentInterface.Operations.RequestErrorKind.TooManyOperations = 2 -> PowerSharp.AgentInterface.Operations.RequestErrorKind
+PowerSharp.AgentInterface.Operations.RequestErrorKind.UnknownMember = 3 -> PowerSharp.AgentInterface.Operations.RequestErrorKind
+PowerSharp.AgentInterface.Operations.RequestErrorKind.UnknownOperation = 8 -> PowerSharp.AgentInterface.Operations.RequestErrorKind
+PowerSharp.AgentInterface.Operations.RequestErrorKind.WrongType = 6 -> PowerSharp.AgentInterface.Operations.RequestErrorKind
+PowerSharp.AgentInterface.Operations.RequestLimits
+PowerSharp.AgentInterface.Operations.RequestLimits.<Clone>$() -> PowerSharp.AgentInterface.Operations.RequestLimits!
+PowerSharp.AgentInterface.Operations.RequestLimits.Equals(PowerSharp.AgentInterface.Operations.RequestLimits? other) -> bool
+PowerSharp.AgentInterface.Operations.RequestLimits.MaxOperations.get -> int
+PowerSharp.AgentInterface.Operations.RequestLimits.MaxOperations.init -> void
+PowerSharp.AgentInterface.Operations.RequestLimits.MaxRequestBytes.get -> long
+PowerSharp.AgentInterface.Operations.RequestLimits.MaxRequestBytes.init -> void
+PowerSharp.AgentInterface.Operations.RequestLimits.RequestLimits() -> void
+PowerSharp.AgentInterface.Operations.RequestReadResult
+PowerSharp.AgentInterface.Operations.RequestReadResult.Errors.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.RequestError!>!
+PowerSharp.AgentInterface.Operations.RequestReadResult.HasMoreErrors.get -> bool
+PowerSharp.AgentInterface.Operations.RequestReadResult.Request.get -> PowerSharp.AgentInterface.Operations.ApplyRequest?
+PowerSharp.AgentInterface.Operations.RequestReadResult.Succeeded.get -> bool
+PowerSharp.AgentInterface.Operations.RequestReader
+const PowerSharp.AgentInterface.Operations.RequestError.RequestTooLargeCode = "PSA3808" -> string!
+const PowerSharp.AgentInterface.Operations.RequestError.SchemaViolationCode = "PSA3805" -> string!
+const PowerSharp.AgentInterface.Operations.RequestError.UnknownOperationCode = "PSA3807" -> string!
+const PowerSharp.AgentInterface.Operations.RequestLimits.DefaultMaxOperations = 1000 -> int
+const PowerSharp.AgentInterface.Operations.RequestLimits.DefaultMaxRequestBytes = 16777216 -> long
+const PowerSharp.AgentInterface.Operations.RequestReader.MaxDepth = 64 -> int
+const PowerSharp.AgentInterface.Operations.RequestReader.MaxErrors = 100 -> int
+override PowerSharp.AgentInterface.Operations.ApplyOptions.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.ApplyOptions.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.ApplyOptions.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.RequestError.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.RequestLimits.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.RequestLimits.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.RequestLimits.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.ApplyOptions.Default.get -> PowerSharp.AgentInterface.Operations.ApplyOptions!
+static PowerSharp.AgentInterface.Operations.ApplyOptions.operator !=(PowerSharp.AgentInterface.Operations.ApplyOptions? left, PowerSharp.AgentInterface.Operations.ApplyOptions? right) -> bool
+static PowerSharp.AgentInterface.Operations.ApplyOptions.operator ==(PowerSharp.AgentInterface.Operations.ApplyOptions? left, PowerSharp.AgentInterface.Operations.ApplyOptions? right) -> bool
+static PowerSharp.AgentInterface.Operations.RequestLimits.Default.get -> PowerSharp.AgentInterface.Operations.RequestLimits!
+static PowerSharp.AgentInterface.Operations.RequestLimits.operator !=(PowerSharp.AgentInterface.Operations.RequestLimits? left, PowerSharp.AgentInterface.Operations.RequestLimits? right) -> bool
+static PowerSharp.AgentInterface.Operations.RequestLimits.operator ==(PowerSharp.AgentInterface.Operations.RequestLimits? left, PowerSharp.AgentInterface.Operations.RequestLimits? right) -> bool
+static PowerSharp.AgentInterface.Operations.RequestReader.Read(System.ReadOnlyMemory<byte> utf8Json, PowerSharp.AgentInterface.Operations.OperationRegistry! registry) -> PowerSharp.AgentInterface.Operations.RequestReadResult!
+static PowerSharp.AgentInterface.Operations.RequestReader.Read(System.ReadOnlyMemory<byte> utf8Json, PowerSharp.AgentInterface.Operations.OperationRegistry! registry, PowerSharp.AgentInterface.Operations.RequestLimits? limits) -> PowerSharp.AgentInterface.Operations.RequestReadResult!
+static PowerSharp.AgentInterface.Operations.RequestReader.Read(string! json, PowerSharp.AgentInterface.Operations.OperationRegistry! registry) -> PowerSharp.AgentInterface.Operations.RequestReadResult!
+static PowerSharp.AgentInterface.Operations.RequestReader.Read(string! json, PowerSharp.AgentInterface.Operations.OperationRegistry! registry, PowerSharp.AgentInterface.Operations.RequestLimits? limits) -> PowerSharp.AgentInterface.Operations.RequestReadResult!

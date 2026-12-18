@@ -219,7 +219,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.03.03 — Request envelope and strict parsing
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T38.03.02
 - Spec: FR-AIX-133, FR-AIX-134, FR-AIX-138
@@ -264,7 +264,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 - Depends on: T38.03.04, T38.03.05, T38.03.06
 - Spec: FR-AIX-031, FR-AIX-032, FR-AIX-034, FR-AIX-035, FR-AIX-139, FR-AIX-141
 - Files: src/PowerSharp/Agent/Operations/OperationEngine.cs, src/PowerSharp/Agent/Operations/ApplyOptions.cs, src/PowerSharp/Agent/Operations/ApplyResult.cs, src/PowerSharp/Agent/Operations/OpError.cs, src/PowerSharp/Agent/Operations/PsaCodes.cs
-- Done when: `Apply` runs parse, schema, semantic validation, apply and commit; `Atomic` false uses per-operation savepoints with status `partial`; dry runs always roll back with identical results; results list created, changed and deleted refs and versions; PSA codes have templates and hints; applier exceptions return `PSA3809`.
+- Done when: `Apply` runs parse, schema, semantic validation, apply and commit; `Atomic` false uses per-operation savepoints with status `partial`; dry runs always roll back with identical results; results list created, changed and deleted refs and versions; PSA codes have templates and hints; applier exceptions return `PSA3809`. `ApplyOptions` already exists (added by T38.03.03 exactly as spec §6.2 defines it); the request errors of `RequestError` are wrapped, not redefined.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/OperationEngineTests.cs covers statuses, dry runs, partial mode and exception rollback.
 
 #### T38.03.08 — Operation test kit
@@ -286,6 +286,16 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 - Files: src/PowerSharp/Agent/**, src/PowerSharp/PublicAPI.Unshipped.txt, tests/PowerSharp.Architecture.Tests/NamespaceTests.cs
 - Done when: Every type under `src/PowerSharp/Agent` lives in the namespace `docs/api/namespaces.md` assigns it (`PowerSharp.AgentInterface` for refs and shared agent types, `.Views`, `.Operations`, `.History` and so on), not `PowerSharp.Agent.*`, which rule NS5 reserves for the Agents assemblies; public API lines, tests and the smoke app follow; and an architecture test fails when a core type uses a reserved first segment (found by T38.03.01: refs, views, operations and transactions were written under `PowerSharp.Agent.*`).
 - Tests: tests/PowerSharp.Architecture.Tests/NamespaceTests.cs checks NS5 over the core assembly.
+
+#### T38.03.10 — Agent request fuzz target
+
+- Status: todo
+- Estimate: S
+- Depends on: T38.03.03
+- Spec: FR-AIX-133, FR-AIX-138
+- Files: fuzz/PowerSharp.Fuzz/Targets/AgentRequestTarget.cs, fuzz/PowerSharp.Fuzz/TargetRegistry.cs, fuzz/seeds/agent-request
+- Done when: A fuzz target feeds arbitrary bytes to `RequestReader.Read` over a registry with test operation modules, asserting that it never throws, that every error carries a valid RFC 6901 pointer and a PSA code, and that limits hold (threat model C12.1; found by T38.03.03, whose reader is named RequestReader rather than RequestParser so the parser fuzz gate does not cover it); seeds cover each error kind.
+- Tests: fuzz/PowerSharp.Fuzz.Tests/TargetRegistryTests.cs lists the target, and the seeds pass the oracle.
 
 ### S38.04 — Lint engine and core generic rules
 
