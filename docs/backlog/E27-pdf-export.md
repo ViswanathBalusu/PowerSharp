@@ -659,7 +659,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.09.06 — Embedding permissions and restricted-font fallback
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: M
 - Depends on: T27.09.02
 - Spec: FR-PDF-195..197, FR-PDF-201
@@ -686,6 +686,16 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 - Files: src/PowerSharp.Export.Pdf/Fonts/PdfFontRegistry.cs
 - Done when: Under PDF/A-1 a font whose `/W` would exceed 8,191 elements is written as one Type 0 font per run of `WidthArrayBuilder.Partition`, each with its own subset, widths and descriptor, and the text writer selects the font of each glyph's run.
 - Tests: tests/PowerSharp.Export.Pdf.Tests/Fonts/PdfA1FontSplitTests.cs renders a run over more glyphs than one font allows and checks every `/W` stays within the limit and the text extracts in order.
+
+#### T27.09.09 — Raster islands for restricted fonts
+
+- Status: todo
+- Estimate: S
+- Depends on: T27.09.06, S25.06, S27.08
+- Spec: FR-PDF-196, FR-PDF-197
+- Files: src/PowerSharp.Export.Pdf/Fonts/RestrictedRunRasterizer.cs
+- Done when: Under `Restricted = Raster` a run in a font that may not be embedded is drawn as a raster island image with invisible text (render mode 3) in the embeddable fallback font chosen by `EmbeddingPermissionPolicy`, implementing `IRestrictedRunRasterizer`.
+- Tests: tests/PowerSharp.Export.Pdf.Tests/Fonts/RestrictedRunRasterizerTests.cs compares the island with the rendered run (SSIM of at least 0.995, RR-PDF-013) and extracts the invisible text.
 
 ### S27.10 — Text output
 
