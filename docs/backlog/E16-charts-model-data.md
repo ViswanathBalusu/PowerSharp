@@ -304,13 +304,13 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.04.02 — Chart part families, content types and part naming
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T16.04.01
 - Spec: SR-CHM-004, SR-CHM-005, SR-CHM-006, SR-CHM-008
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartPartFamilies.cs, src/PowerSharp/Formats/Pptx/Charts/ChartPartNaming.cs, src/PowerSharp/Formats/Pptx/Charts/ChartRelationshipTypes.cs
 - Done when: Table 5.1 is one internal table (content type, Transitional and Strict relationship types, name pattern) used by reader and writer; with `PartNaming.Preserve` a new part takes the smallest free number of its family (the unnumbered name first for embedded workbooks), and with `Normalize` families are numbered by first reference; new chart relationships are allocated in the order chart style, color style, theme override, then markup order, so a new chart with style parts and a workbook gets `rId1` to `rId3`; the workbook content type follows `WorkbookFormat`; Strict relationship forms and the Strict `a:graphicData@uri` are read, and written for Strict output.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartPartNamingTests.cs covers numbering with gaps, both naming modes, relationship ID order for a new chart and Strict forms; fixtures corpus/charts/mapping/parts/{numbering-gaps.pptx, strict-chart.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartPartNamingTests.cs covers numbering with gaps, both naming modes, relationship ID order for a new chart and Strict forms, over packages built in the tests.
 
 #### T16.04.03 — Lazy chart part resolution and related parts
 
@@ -320,7 +320,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Spec: SR-CHM-001, SR-CHM-002, SR-CHM-003, FR-CHM-001
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartPartResolver.cs, src/PowerSharp/Formats/Pptx/Charts/ChartPartSet.cs
 - Done when: Chart frames on slides, layouts, masters, notes slides, notes masters and handout masters resolve their chart or chartEx part through the frame relationship and parse it, with its related XML parts, only when `ChartFrame.Chart` is first accessed or a service needs the chart; related parts map by relationship type (chart style, color style, theme override, user shapes, workbook, image, hyperlink, VML drawing), and parts of other types are preserved and remapped on save; a missing target, a wrong content type or malformed XML yields `UnknownGraphicFrame` with `a:graphicData` preserved and PS1601, an existing target being kept as a preserved part; no workbook bytes are read.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartPartResolverTests.cs uses the blob-store counters to assert zero chart and workbook bytes read until access and covers each PS1601 case; fixtures corpus/charts/mapping/parts/{missing-chart-part.pptx, wrong-content-type.pptx, malformed-chart.pptx, chart-on-master.pptx, chart-in-notes.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartPartResolverTests.cs uses the blob-store counters to assert zero chart and workbook bytes read until access and covers each PS1601 case; fixtures corpus/charts/mapping/parts/{numbering-gaps.pptx, strict-chart.pptx, missing-chart-part.pptx, wrong-content-type.pptx, malformed-chart.pptx, chart-on-master.pptx, chart-in-notes.pptx}.
 
 #### T16.04.04 — Graphic frame and chartEx alternate content read
 
