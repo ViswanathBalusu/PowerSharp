@@ -783,7 +783,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.10.02 — Checked-in schemas, embedding and drift check
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T38.10.01
 - Spec: FR-AIX-201

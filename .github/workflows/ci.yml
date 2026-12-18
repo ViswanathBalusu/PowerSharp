@@ -544,6 +544,12 @@ jobs:
       # T05.02.01: ResourceLimits and LimitIds are generated from the limit catalog eng/limits/limits.json (SR-DIA-007); fails on drift.
       - name: Resource limits are up to date
         run: dotnet run tools/CodeGen/Limits.cs -- --check
+      # T38.10.02, FR-AIX-201: the JSON schemas of the agent interface under schemas/agent are generated from the contracts by
+      # tools/PowerSharp.SchemaGen (and embedded in the PowerSharp assembly). The step fails, with exit code 3 and the files named,
+      # when a generated schema is missing or differs, a schema file has no contract, or a hand-written schema is missing. The test
+      # tools/PowerSharp.SchemaGen.Tests (SchemaDriftTests) makes the same comparison in the `test` job.
+      - name: Agent schemas are up to date
+        run: dotnet run --project tools/PowerSharp.SchemaGen -c Release -- generate --check
 
   # Build.cs audit: locked restore, then powersharp-eng audit-deps (allow-list, framework references, licenses).
   dependency-audit:

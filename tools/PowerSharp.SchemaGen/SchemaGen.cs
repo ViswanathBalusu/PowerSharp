@@ -46,6 +46,12 @@ internal sealed class SchemaInput
 
     /// <summary>Gets the version of documents that are not at 1.0, by document name (<see cref="SchemaDocument.Name"/>).</summary>
     public IReadOnlyDictionary<string, SchemaVersion> Versions { get; init; } = new Dictionary<string, SchemaVersion>();
+
+    /// <summary>
+    /// Gets the paths (below the output directory, with <c>/</c> separators) of the schema files that people write and that no contract
+    /// produces; the generator leaves them alone and <c>generate --check</c> accepts them next to the generated ones.
+    /// </summary>
+    public IReadOnlyList<string> HandWritten { get; init; } = [];
 }
 
 /// <summary>One generated schema document.</summary>
@@ -499,12 +505,15 @@ internal static class SchemaSources
     /// Gets the input of the repository. Each contract of spec 38 section 11 is added with the task that creates it (<c>ApplyResult</c>,
     /// <c>OpError</c>, lint findings, <c>MarkMap</c>, <c>DeckOutline</c>, <c>BuildReport</c>, chunks); each operation module is added
     /// to <see cref="SchemaInput.Modules"/> with the task that registers it, so a module's operations have documents as soon as it exists.
+    /// <c>presentation-text</c> is the one hand-written schema (spec 34 section 6.7, T34.07.07); it leaves this list when a generated
+    /// contract replaces it.
     /// </summary>
     public static SchemaInput Default { get; } = new()
     {
         Contracts = [DeckView],
         Modules = [],
         Constraints = SchemaConstraints.Core,
+        HandWritten = ["presentation-text.schema.json"],
     };
 }
 

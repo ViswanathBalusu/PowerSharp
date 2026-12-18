@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json",
+  "title": "DeckView",
+  "description": "The JSON that DeckView.ToJson writes: a deterministic description of a presentation at one detail level (spec 38 section 5.1).",
+  "type": "object",
+  "properties": {
+    "detail": {
+      "enum": [
+        "outline",
+        "content",
+        "layout",
+        "style",
+        "full"
+      ],
+      "type": "string",
+      "description": "The detail level of the view (spec 38 section 5.1)."
+    },
+    "layout": {
+      "type": "string",
+      "enum": [
+        "available",
+        "unavailable"
+      ],
+      "description": "Whether a layout provider supplied the layout-derived fields (FR-AIX-213)."
+    },
+    "deck": {
+      "$ref": "#/$defs/deckViewNode"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The presentation version the view shows; pass it back as ifMatchVersion."
+    },
+    "etag": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The entity tag of the presentation identity and version."
+    }
+  },
+  "required": [
+    "detail",
+    "layout",
+    "deck",
+    "version",
+    "etag"
+  ],
+  "$defs": {
+    "deckViewNode": {
+      "type": "object",
+      "description": "A node of a DeckView: the ref of the element it describes, then its fields, whose names the contributors of the detail level define (spec 38 section 5.1).",
+      "required": [
+        "ref"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/elementRef"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/deckViewValue"
+      }
+    },
+    "deckViewObject": {
+      "type": "object",
+      "description": "An object value of a DeckView field; its members are values.",
+      "additionalProperties": {
+        "$ref": "#/$defs/deckViewValue"
+      }
+    },
+    "deckViewValue": {
+      "description": "The value of a DeckView field: null, a boolean, a number, a string (a token, document text or a ref), an array of values or an object of values.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/deckViewValue"
+          }
+        },
+        {
+          "$ref": "#/$defs/deckViewObject"
+        }
+      ]
+    },
+    "elementRef": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The address of an element: a scope (deck, slide:id, layout:id, master:id, notes:id, notesMaster, handoutMaster, section:id, image:hash or theme:name), then steps separated by slashes (shape:id, text, para:index, run:index, cell:rRcC and the steps of the area chapters), then an optional text range @start..end (spec 38 section 4.1). Output is canonical; input also accepts the aliases slide#n, shape#n and shape[name=\"...\"]."
+    }
+  }
+}

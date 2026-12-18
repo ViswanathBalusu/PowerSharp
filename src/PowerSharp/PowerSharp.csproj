@@ -38,4 +38,15 @@
     <EmbeddedResource Include="Agent\Catalog\codes.json" LogicalName="PowerSharp.Agent.Schemas.codes.json" />
   </ItemGroup>
 
+  <!--
+    The JSON schemas of the agent interface (FR-AIX-201, T38.10.02): every schemas/agent/**/*.schema.json is embedded, the generated ones
+    and the hand-written ones. tools/PowerSharp.SchemaGen writes the generated files; CI and its tests compare them with a fresh
+    generation. The logical name is PowerSharp.Agent.Schemas.<path below schemas/agent with . for the directory separator>, the same on
+    every OS (AgentSchemas reads it).
+  -->
+  <ItemGroup>
+    <AgentSchemaFile Include="..\..\schemas\agent\**\*.schema.json" />
+    <EmbeddedResource Include="@(AgentSchemaFile)" LogicalName="PowerSharp.Agent.Schemas.$([System.String]::Copy('%(RecursiveDir)').Replace('\', '.').Replace('/', '.'))%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>
