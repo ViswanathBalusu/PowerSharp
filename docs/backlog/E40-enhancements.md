@@ -808,7 +808,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.12.01 — InspectionReport model and categories
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-080, FR-ENH-081

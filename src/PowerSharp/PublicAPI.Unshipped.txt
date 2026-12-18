@@ -7070,3 +7070,103 @@ PowerSharp.Themes.ThemeColorSlot.FollowedHyperlink = 11 -> PowerSharp.Themes.The
 PowerSharp.Themes.ThemeColorSlot.Hyperlink = 10 -> PowerSharp.Themes.ThemeColorSlot
 PowerSharp.Themes.ThemeColorSlot.Light1 = 1 -> PowerSharp.Themes.ThemeColorSlot
 PowerSharp.Themes.ThemeColorSlot.Light2 = 3 -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.AiContentWithoutDisclosure = 21 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.Comments = 0 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.CoveredShapes = 5 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.CustomProperties = 8 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.CustomXmlParts = 9 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.EmbeddedFonts = 14 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.EmbeddedObjects = 10 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.ExternalLinks = 11 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.HiddenShapes = 3 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.HiddenSlides = 2 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.Macros = 12 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.OffSlideContent = 4 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.PersonalDocumentProperties = 7 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.RecordingsAndTimings = 13 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.RevisionAndCreationIds = 16 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.SensitivityLabels = 20 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.SpeakerNotes = 1 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.Thumbnails = 15 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.TinyOrTransparentText = 6 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.UnusedLayouts = 18 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.UnusedMasters = 17 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.UnusedMedia = 19 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategoryExtensions
+PowerSharp.Inspection.InspectionFinding
+PowerSharp.Inspection.InspectionFinding.Bytes.get -> long?
+PowerSharp.Inspection.InspectionFinding.Category.get -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionFinding.Count.get -> long
+PowerSharp.Inspection.InspectionFinding.Detail.get -> string?
+PowerSharp.Inspection.InspectionFinding.Equals(PowerSharp.Inspection.InspectionFinding? other) -> bool
+PowerSharp.Inspection.InspectionFinding.InspectionFinding(PowerSharp.Inspection.InspectionCategory category, long count, System.Collections.Generic.IEnumerable<PowerSharp.AgentInterface.ElementRef!>? refs = null, System.Collections.Generic.IEnumerable<string!>? partNames = null, long? bytes = null, string? detail = null) -> void
+PowerSharp.Inspection.InspectionFinding.PartNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Inspection.InspectionFinding.Refs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.Inspection.InspectionFinding.SanitizeCategory.get -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Inspection.InspectionOptions
+PowerSharp.Inspection.InspectionOptions.Categories.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Inspection.InspectionCategory>!
+PowerSharp.Inspection.InspectionOptions.Categories.init -> void
+PowerSharp.Inspection.InspectionOptions.Equals(PowerSharp.Inspection.InspectionOptions? other) -> bool
+PowerSharp.Inspection.InspectionOptions.InspectionOptions() -> void
+PowerSharp.Inspection.InspectionOptions.MinimumTextOpacity.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Inspection.InspectionOptions.MinimumTextOpacity.init -> void
+PowerSharp.Inspection.InspectionOptions.MinimumTextSize.get -> PowerSharp.Primitives.Length
+PowerSharp.Inspection.InspectionOptions.MinimumTextSize.init -> void
+PowerSharp.Inspection.InspectionReport
+PowerSharp.Inspection.InspectionReport.Count.get -> int
+PowerSharp.Inspection.InspectionReport.Equals(PowerSharp.Inspection.InspectionReport? other) -> bool
+PowerSharp.Inspection.InspectionReport.Findings.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Inspection.InspectionFinding!>!
+PowerSharp.Inspection.InspectionReport.GetFindings(PowerSharp.Inspection.InspectionCategory category) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Inspection.InspectionFinding!>!
+PowerSharp.Inspection.InspectionReport.GetTotalCount(PowerSharp.Inspection.InspectionCategory category) -> long
+PowerSharp.Inspection.InspectionReport.InspectedCategories.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Inspection.InspectionCategory>!
+PowerSharp.Inspection.InspectionReport.InspectionReport(System.Collections.Generic.IEnumerable<PowerSharp.Inspection.InspectionCategory>! inspectedCategories, System.Collections.Generic.IEnumerable<PowerSharp.Inspection.InspectionFinding!>! findings) -> void
+PowerSharp.Inspection.InspectionReport.IsEmpty.get -> bool
+PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.AiGenerationRecords = 21 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.Comments = 0 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.CoveredShapes = 5 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.CustomProperties = 8 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.CustomXmlParts = 9 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.EmbeddedFonts = 14 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.EmbeddedObjects = 10 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.ExternalLinks = 11 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.HiddenShapes = 3 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.HiddenSlides = 2 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.Macros = 12 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.OffSlideContent = 4 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.PersonalDocumentProperties = 7 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.PiiRedaction = 22 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.RecordingsAndTimings = 13 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.RevisionAndCreationIds = 16 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.SensitivityLabels = 20 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.SpeakerNotes = 1 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.Thumbnails = 15 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.TinyOrTransparentText = 6 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.UnusedLayouts = 18 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.UnusedMasters = 17 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.UnusedMedia = 19 -> PowerSharp.Sanitization.SanitizeCategory
+override PowerSharp.Inspection.InspectionFinding.Equals(object? obj) -> bool
+override PowerSharp.Inspection.InspectionFinding.GetHashCode() -> int
+override PowerSharp.Inspection.InspectionFinding.ToString() -> string!
+override PowerSharp.Inspection.InspectionOptions.<Clone>$() -> PowerSharp.Inspection.InspectionOptions!
+override PowerSharp.Inspection.InspectionOptions.Equals(object? obj) -> bool
+override PowerSharp.Inspection.InspectionOptions.GetHashCode() -> int
+override PowerSharp.Inspection.InspectionOptions.ToString() -> string!
+override PowerSharp.Inspection.InspectionOptions.Validate() -> void
+override PowerSharp.Inspection.InspectionReport.Equals(object? obj) -> bool
+override PowerSharp.Inspection.InspectionReport.GetHashCode() -> int
+override PowerSharp.Inspection.InspectionReport.ToString() -> string!
+override sealed PowerSharp.Inspection.InspectionOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.Inspection.InspectionCategoryExtensions.GetSanitizeCategory(this PowerSharp.Inspection.InspectionCategory category) -> PowerSharp.Sanitization.SanitizeCategory
+static PowerSharp.Inspection.InspectionFinding.operator !=(PowerSharp.Inspection.InspectionFinding? left, PowerSharp.Inspection.InspectionFinding? right) -> bool
+static PowerSharp.Inspection.InspectionFinding.operator ==(PowerSharp.Inspection.InspectionFinding? left, PowerSharp.Inspection.InspectionFinding? right) -> bool
+static PowerSharp.Inspection.InspectionOptions.AllCategories.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Inspection.InspectionCategory>!
+static PowerSharp.Inspection.InspectionOptions.Default.get -> PowerSharp.Inspection.InspectionOptions!
+static PowerSharp.Inspection.InspectionOptions.DefaultCategories.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Inspection.InspectionCategory>!
+static PowerSharp.Inspection.InspectionOptions.DefaultMinimumTextSize.get -> PowerSharp.Primitives.Length
+static PowerSharp.Inspection.InspectionOptions.operator !=(PowerSharp.Inspection.InspectionOptions? left, PowerSharp.Inspection.InspectionOptions? right) -> bool
+static PowerSharp.Inspection.InspectionOptions.operator ==(PowerSharp.Inspection.InspectionOptions? left, PowerSharp.Inspection.InspectionOptions? right) -> bool
+static PowerSharp.Inspection.InspectionReport.operator !=(PowerSharp.Inspection.InspectionReport? left, PowerSharp.Inspection.InspectionReport? right) -> bool
+static PowerSharp.Inspection.InspectionReport.operator ==(PowerSharp.Inspection.InspectionReport? left, PowerSharp.Inspection.InspectionReport? right) -> bool
+static readonly PowerSharp.Inspection.InspectionOptions.DefaultMinimumTextOpacity -> PowerSharp.Primitives.Ratio
