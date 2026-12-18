@@ -169,7 +169,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.03.03 — Shape property emission
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T23.03.02
 - Spec: FR-ODP-053
