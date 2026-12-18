@@ -1005,7 +1005,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.16.04 — Master pages and page layouts writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T23.16.03
 - Spec: FR-ODP-374, FR-ODP-375, FR-ODP-441, FR-ODP-442
@@ -1233,7 +1233,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.20.03 — Detect whole-package encryption on inspection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T23.20.02
 - Spec: FR-ODP-348

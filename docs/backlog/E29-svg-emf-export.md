@@ -182,7 +182,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.04.01 — Linear and radial gradients
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T29.03.03
 - Spec: FR-SVG-027, FR-SVG-028, SR-SVG-011
@@ -212,7 +212,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.04.04 — Shared sub-lists
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T29.01.03
 - Spec: FR-SVG-033
@@ -475,7 +475,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.10.04 — Wire accessibility into the page exporter
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T29.10.03, T29.03.03
 - Spec: FR-SVG-083..085, TR-SVG-006
@@ -517,7 +517,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.11.03 — Security suite
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T29.11.02, T29.10.01
 - Spec: TR-SVG-005

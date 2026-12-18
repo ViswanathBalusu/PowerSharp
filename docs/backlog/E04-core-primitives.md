@@ -596,7 +596,7 @@
 
 #### T04.08.03 — Opaque content re-emission
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T04.08.02, T04.07.03
 - Spec: SR-CORE-010
@@ -606,7 +606,7 @@
 
 #### T04.08.04 — Strict and 1st-edition write modes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T04.08.02, T04.03.03
 - Spec: SR-CORE-071, SR-CORE-043, SR-CORE-044

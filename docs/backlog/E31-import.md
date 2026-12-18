@@ -148,7 +148,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.02.05 — Lazy object store and resolution
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T31.02.04, T01.07.02
 - Spec: FR-IMP-028, FR-IMP-029, FR-IMP-031
