@@ -6414,3 +6414,99 @@ virtual PowerSharp.Agent.Operations.DeckOperation.Equals(PowerSharp.Agent.Operat
 virtual PowerSharp.Agent.Operations.DeckOperation.PrintMembers(System.Text.StringBuilder! builder) -> bool
 virtual PowerSharp.Agent.Operations.OperationApplier<TOperation>.Invoke(TOperation! operation, PowerSharp.Agent.Operations.ApplyContext! context) -> void
 virtual PowerSharp.Agent.Operations.OperationValidator<TOperation>.Invoke(TOperation! operation, PowerSharp.Agent.Operations.ValidationContext! context) -> void
+PowerSharp.Agent.Views.DeckView
+PowerSharp.Agent.Views.DeckView.Deck.get -> PowerSharp.Agent.Views.DeckViewNode!
+PowerSharp.Agent.Views.DeckView.Detail.get -> PowerSharp.Agent.Views.DetailLevel
+PowerSharp.Agent.Views.DeckView.ETag.get -> string!
+PowerSharp.Agent.Views.DeckView.IsLayoutAvailable.get -> bool
+PowerSharp.Agent.Views.DeckView.ToJson() -> string!
+PowerSharp.Agent.Views.DeckView.Version.get -> long
+PowerSharp.Agent.Views.DeckViewContributor<TNode>
+PowerSharp.Agent.Views.DeckViewContributor<TNode>.Contribute(object! node, PowerSharp.Agent.Views.DeckViewNodeBuilder! builder) -> void
+PowerSharp.Agent.Views.DeckViewContributor<TNode>.DeckViewContributor() -> void
+PowerSharp.Agent.Views.DeckViewContributor<TNode>.NodeType.get -> System.Type!
+PowerSharp.Agent.Views.DeckViewContributors
+PowerSharp.Agent.Views.DeckViewContributors.Contributors.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Views.IDeckViewContributor!>!
+PowerSharp.Agent.Views.DeckViewContributors.DeckViewContributors(System.Collections.Generic.IEnumerable<PowerSharp.Agent.Views.IDeckViewContributor!>! contributors) -> void
+PowerSharp.Agent.Views.DeckViewField
+PowerSharp.Agent.Views.DeckViewField.DeckViewField(string! name, PowerSharp.Agent.Views.DetailLevel level, PowerSharp.Agent.Views.DeckViewFieldKind kind = PowerSharp.Agent.Views.DeckViewFieldKind.Value) -> void
+PowerSharp.Agent.Views.DeckViewField.HoldsNodes.get -> bool
+PowerSharp.Agent.Views.DeckViewField.Kind.get -> PowerSharp.Agent.Views.DeckViewFieldKind
+PowerSharp.Agent.Views.DeckViewField.Level.get -> PowerSharp.Agent.Views.DetailLevel
+PowerSharp.Agent.Views.DeckViewField.Name.get -> string!
+PowerSharp.Agent.Views.DeckViewFieldKind
+PowerSharp.Agent.Views.DeckViewFieldKind.DocumentText = 1 -> PowerSharp.Agent.Views.DeckViewFieldKind
+PowerSharp.Agent.Views.DeckViewFieldKind.Node = 2 -> PowerSharp.Agent.Views.DeckViewFieldKind
+PowerSharp.Agent.Views.DeckViewFieldKind.Nodes = 3 -> PowerSharp.Agent.Views.DeckViewFieldKind
+PowerSharp.Agent.Views.DeckViewFieldKind.Value = 0 -> PowerSharp.Agent.Views.DeckViewFieldKind
+PowerSharp.Agent.Views.DeckViewNode
+PowerSharp.Agent.Views.DeckViewNode.Fields.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<PowerSharp.Agent.Views.DeckViewField!, PowerSharp.Agent.Views.DeckViewValue!>>!
+PowerSharp.Agent.Views.DeckViewNode.Ref.get -> PowerSharp.Agent.Refs.ElementRef!
+PowerSharp.Agent.Views.DeckViewNode.TryGetField(string! name, out PowerSharp.Agent.Views.DeckViewValue? value) -> bool
+PowerSharp.Agent.Views.DeckViewNode.this[string! name].get -> PowerSharp.Agent.Views.DeckViewValue!
+PowerSharp.Agent.Views.DeckViewNodeBuilder
+PowerSharp.Agent.Views.DeckViewNodeBuilder.AddChild(PowerSharp.Agent.Views.DeckViewField! field, object! node) -> bool
+PowerSharp.Agent.Views.DeckViewNodeBuilder.AddChild(PowerSharp.Agent.Views.DeckViewField! field, object! node, PowerSharp.Agent.Refs.ElementRef! reference) -> bool
+PowerSharp.Agent.Views.DeckViewNodeBuilder.AddChildren(PowerSharp.Agent.Views.DeckViewField! field, System.Collections.Generic.IEnumerable<object!>! nodes) -> bool
+PowerSharp.Agent.Views.DeckViewNodeBuilder.Detail.get -> PowerSharp.Agent.Views.DetailLevel
+PowerSharp.Agent.Views.DeckViewNodeBuilder.Includes(PowerSharp.Agent.Views.DeckViewField! field) -> bool
+PowerSharp.Agent.Views.DeckViewNodeBuilder.Ref.get -> PowerSharp.Agent.Refs.ElementRef!
+PowerSharp.Agent.Views.DeckViewNodeBuilder.Set(PowerSharp.Agent.Views.DeckViewField! field, PowerSharp.Agent.Views.DeckViewValue! value) -> bool
+PowerSharp.Agent.Views.DeckViewNodeBuilder.TryGetRef(object? node, out PowerSharp.Agent.Refs.ElementRef? reference) -> bool
+PowerSharp.Agent.Views.DeckViewObject
+PowerSharp.Agent.Views.DeckViewObject.ContainsDocumentText.get -> bool
+PowerSharp.Agent.Views.DeckViewObject.DeckViewObject(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, PowerSharp.Agent.Views.DeckViewValue!>>! members) -> void
+PowerSharp.Agent.Views.DeckViewObject.DeckViewObject(params System.ReadOnlySpan<System.Collections.Generic.KeyValuePair<string!, PowerSharp.Agent.Views.DeckViewValue!>> members) -> void
+PowerSharp.Agent.Views.DeckViewObject.Members.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, PowerSharp.Agent.Views.DeckViewValue!>>!
+PowerSharp.Agent.Views.DeckViewObject.TryGetValue(string! name, out PowerSharp.Agent.Views.DeckViewValue? value) -> bool
+PowerSharp.Agent.Views.DeckViewObject.this[string! name].get -> PowerSharp.Agent.Views.DeckViewValue!
+PowerSharp.Agent.Views.DeckViewValue
+PowerSharp.Agent.Views.DeckViewValue.AsArray() -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Views.DeckViewValue!>!
+PowerSharp.Agent.Views.DeckViewValue.AsBoolean() -> bool
+PowerSharp.Agent.Views.DeckViewValue.AsInteger() -> long
+PowerSharp.Agent.Views.DeckViewValue.AsNode() -> PowerSharp.Agent.Views.DeckViewNode!
+PowerSharp.Agent.Views.DeckViewValue.AsNumber() -> double
+PowerSharp.Agent.Views.DeckViewValue.AsObject() -> PowerSharp.Agent.Views.DeckViewObject!
+PowerSharp.Agent.Views.DeckViewValue.AsRef() -> PowerSharp.Agent.Refs.ElementRef!
+PowerSharp.Agent.Views.DeckViewValue.AsString() -> string!
+PowerSharp.Agent.Views.DeckViewValue.ContainsDocumentText.get -> bool
+PowerSharp.Agent.Views.DeckViewValue.Kind.get -> PowerSharp.Agent.Views.DeckViewValueKind
+PowerSharp.Agent.Views.DeckViewValueKind
+PowerSharp.Agent.Views.DeckViewValueKind.Array = 7 -> PowerSharp.Agent.Views.DeckViewValueKind
+PowerSharp.Agent.Views.DeckViewValueKind.Boolean = 1 -> PowerSharp.Agent.Views.DeckViewValueKind
+PowerSharp.Agent.Views.DeckViewValueKind.Integer = 2 -> PowerSharp.Agent.Views.DeckViewValueKind
+PowerSharp.Agent.Views.DeckViewValueKind.Node = 9 -> PowerSharp.Agent.Views.DeckViewValueKind
+PowerSharp.Agent.Views.DeckViewValueKind.Null = 0 -> PowerSharp.Agent.Views.DeckViewValueKind
+PowerSharp.Agent.Views.DeckViewValueKind.Number = 3 -> PowerSharp.Agent.Views.DeckViewValueKind
+PowerSharp.Agent.Views.DeckViewValueKind.Object = 8 -> PowerSharp.Agent.Views.DeckViewValueKind
+PowerSharp.Agent.Views.DeckViewValueKind.Ref = 6 -> PowerSharp.Agent.Views.DeckViewValueKind
+PowerSharp.Agent.Views.DeckViewValueKind.Text = 5 -> PowerSharp.Agent.Views.DeckViewValueKind
+PowerSharp.Agent.Views.DeckViewValueKind.Token = 4 -> PowerSharp.Agent.Views.DeckViewValueKind
+PowerSharp.Agent.Views.DetailLevel
+PowerSharp.Agent.Views.DetailLevel.Content = 1 -> PowerSharp.Agent.Views.DetailLevel
+PowerSharp.Agent.Views.DetailLevel.Full = 4 -> PowerSharp.Agent.Views.DetailLevel
+PowerSharp.Agent.Views.DetailLevel.Layout = 2 -> PowerSharp.Agent.Views.DetailLevel
+PowerSharp.Agent.Views.DetailLevel.Outline = 0 -> PowerSharp.Agent.Views.DetailLevel
+PowerSharp.Agent.Views.DetailLevel.Style = 3 -> PowerSharp.Agent.Views.DetailLevel
+PowerSharp.Agent.Views.IDeckViewContributor
+PowerSharp.Agent.Views.IDeckViewContributor.Contribute(object! node, PowerSharp.Agent.Views.DeckViewNodeBuilder! builder) -> void
+PowerSharp.Agent.Views.IDeckViewContributor.Fields.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Views.DeckViewField!>!
+PowerSharp.Agent.Views.IDeckViewContributor.NodeType.get -> System.Type!
+abstract PowerSharp.Agent.Views.DeckViewContributor<TNode>.ContributeCore(TNode! node, PowerSharp.Agent.Views.DeckViewNodeBuilder! builder) -> void
+abstract PowerSharp.Agent.Views.DeckViewContributor<TNode>.Fields.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agent.Views.DeckViewField!>!
+const PowerSharp.Agent.Views.DeckViewField.MaxNameLength = 64 -> int
+override PowerSharp.Agent.Views.DeckViewField.ToString() -> string!
+override PowerSharp.Agent.Views.DeckViewNode.ToString() -> string!
+override PowerSharp.Agent.Views.DeckViewObject.ToString() -> string!
+override PowerSharp.Agent.Views.DeckViewValue.ToString() -> string!
+static PowerSharp.Agent.Views.DeckViewContributors.Default.get -> PowerSharp.Agent.Views.DeckViewContributors!
+static PowerSharp.Agent.Views.DeckViewValue.FromArray(System.Collections.Generic.IEnumerable<PowerSharp.Agent.Views.DeckViewValue!>! items) -> PowerSharp.Agent.Views.DeckViewValue!
+static PowerSharp.Agent.Views.DeckViewValue.FromArray(params System.ReadOnlySpan<PowerSharp.Agent.Views.DeckViewValue!> items) -> PowerSharp.Agent.Views.DeckViewValue!
+static PowerSharp.Agent.Views.DeckViewValue.FromBoolean(bool value) -> PowerSharp.Agent.Views.DeckViewValue!
+static PowerSharp.Agent.Views.DeckViewValue.FromInteger(long value) -> PowerSharp.Agent.Views.DeckViewValue!
+static PowerSharp.Agent.Views.DeckViewValue.FromNumber(double value) -> PowerSharp.Agent.Views.DeckViewValue!
+static PowerSharp.Agent.Views.DeckViewValue.FromObject(PowerSharp.Agent.Views.DeckViewObject? value) -> PowerSharp.Agent.Views.DeckViewValue!
+static PowerSharp.Agent.Views.DeckViewValue.FromRef(PowerSharp.Agent.Refs.ElementRef? value) -> PowerSharp.Agent.Views.DeckViewValue!
+static PowerSharp.Agent.Views.DeckViewValue.FromText(string? value) -> PowerSharp.Agent.Views.DeckViewValue!
+static PowerSharp.Agent.Views.DeckViewValue.FromToken(string? value) -> PowerSharp.Agent.Views.DeckViewValue!
+static PowerSharp.Agent.Views.DeckViewValue.Null.get -> PowerSharp.Agent.Views.DeckViewValue!
