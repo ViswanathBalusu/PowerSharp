@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.AgentInterface.History;
 using PowerSharp.Primitives;
 using PowerSharp.Spreadsheet;
 
@@ -38,13 +39,35 @@ public sealed record CreateOptions : OptionsBase
     /// </summary>
     public ChartWorkbookOptions Charts { get; init; } = ChartWorkbookOptions.Default;
 
+    /// <summary>
+    /// Gets a value that tells whether the new presentation records the batches applied to it as reversible change sets for
+    /// <c>Undo</c>, <c>Redo</c> and checkpoints (spec 38 section 6.5, FR-AIX-040). The default is <see langword="false"/>.
+    /// </summary>
+    public bool EnableHistory { get; init; }
+
+    /// <summary>
+    /// Gets the settings of the history, in effect when <see cref="EnableHistory"/> is <see langword="true"/>: the most memory its change
+    /// sets may hold (spec 38 section 6.5, FR-AIX-152). The default is <see cref="HistoryOptions.Default"/>. It is validated even when
+    /// history is off.
+    /// </summary>
+    public HistoryOptions History { get; init; } = HistoryOptions.Default;
+
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
-    /// <see cref="TimeProvider"/> or <see cref="Charts"/> is <see langword="null"/>, or a composed options value is invalid.
+    /// <see cref="TimeProvider"/>, <see cref="Charts"/> or <see cref="History"/> is <see langword="null"/>, or a composed options value is invalid.
     /// </exception>
     public override void Validate()
     {
         RequireNotNull(TimeProvider, nameof(TimeProvider));
         RequireNotNull(Charts, nameof(Charts));
+        RequireNotNull(History, nameof(History));
+        try
+        {
+            History.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(History), "History is invalid: " + exception.Message);
+        }
     }
 }

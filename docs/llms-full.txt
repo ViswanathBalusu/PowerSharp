@@ -365,6 +365,26 @@ Range { get; } -> TextRange
 override ToString() -> string
 ```
 
+### PowerSharp.AgentInterface.History
+
+#### HistoryOptions
+
+```text
+HistoryOptions() -> void
+MaxBytes { get; init; } -> long
+const DefaultMaxBytes = 67108864 -> long
+override ToString() -> string
+override Validate() -> void
+static Default { get; } -> HistoryOptions
+```
+
+#### PresentationHistory
+
+```text
+MaxBytes { get; } -> long
+Options { get; } -> HistoryOptions
+```
+
 ### PowerSharp.AgentInterface.Operations
 
 #### ApplyContext

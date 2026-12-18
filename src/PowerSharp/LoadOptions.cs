@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.AgentInterface.History;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
@@ -158,6 +159,13 @@ public sealed record LoadOptions : OptionsBase
     public bool EnableHistory { get; init; }
 
     /// <summary>
+    /// Gets the settings of the history, in effect when <see cref="EnableHistory"/> is <see langword="true"/>: the most memory its change
+    /// sets may hold (spec 38 section 6.5, FR-AIX-152). The default is <see cref="HistoryOptions.Default"/>. It is validated even when
+    /// history is off.
+    /// </summary>
+    public HistoryOptions History { get; init; } = HistoryOptions.Default;
+
+    /// <summary>
     /// Gets how much of the document the load builds (spec 07 section 3.4, spec 21): <see cref="LoadScope.Full"/> (the default) or
     /// <see cref="LoadScope.PropertiesOnly"/>.
     /// </summary>
@@ -185,7 +193,7 @@ public sealed record LoadOptions : OptionsBase
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
     /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/>, <see cref="Blobs"/>, <see cref="Fonts"/>, <see cref="Vba"/>, <see cref="Charts"/> or <see cref="Limits"/> is <see langword="null"/>,
-    /// <see cref="Format"/> is not a native document format, <see cref="SourceAccess"/>, <see cref="Repair"/> or <see cref="Scope"/> is not a member of its enumeration,
+    /// <see cref="Format"/> is not a native document format, <see cref="History"/> is <see langword="null"/> or invalid, <see cref="SourceAccess"/>, <see cref="Repair"/> or <see cref="Scope"/> is not a member of its enumeration,
     /// <see cref="DefaultTextLanguage"/> is not a well-formed language tag, <see cref="MaxDegreeOfParallelism"/> is below 1,
     /// <see cref="MaxPasswordAttempts"/> is not from 1 to 10, or a composed options value is
     /// invalid; for <see cref="Diagnostics"/> the <see cref="ArgumentException.ParamName"/> is <c>Diagnostics</c>.
@@ -235,6 +243,16 @@ public sealed record LoadOptions : OptionsBase
 
         RequireNotNull(Vba, nameof(Vba));
         RequireNotNull(Charts, nameof(Charts));
+
+        RequireNotNull(History, nameof(History));
+        try
+        {
+            History.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(History), "History is invalid: " + exception.Message);
+        }
 
         if (DefaultTextLanguage is { } language && !LanguageTag.IsWellFormed(language))
         {

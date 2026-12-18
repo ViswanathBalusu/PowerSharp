@@ -66,6 +66,11 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         var presentation = new Presentation(DeterministicIds.ForCreate(effective));
         presentation.ApplyCommentCreateOptions(effective);
         presentation.InitializeProperties(effective);
+        if (effective.EnableHistory)
+        {
+            presentation.EnableHistory(effective.History);
+        }
+
         return presentation;
     }
 
@@ -323,7 +328,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         DocumentFormat format = effective.Format ?? FormatFromPath(path, "load");
         IPresentationReader reader = formats.GetReader(format);
         using FileStream stream = OpenRead(path);
-        return reader.Read(stream, format, effective);
+        return WithHistory(reader.Read(stream, format, effective), effective);
     }
 
     /// <summary>Loads <paramref name="stream"/> with the readers of <paramref name="formats"/>.</summary>
@@ -337,7 +342,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         ArgumentNullException.ThrowIfNull(formats);
         LoadOptions effective = Resolve(options);
         DocumentFormat format = effective.Format ?? throw DetectionNotImplemented("load");
-        return formats.GetReader(format).Read(stream, format, effective);
+        return WithHistory(formats.GetReader(format).Read(stream, format, effective), effective);
     }
 
     /// <summary>Loads <paramref name="data"/> with the readers of <paramref name="formats"/>.</summary>
@@ -371,7 +376,25 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
             return ValueTask.FromCanceled<Presentation>(cancellationToken);
         }
 
-        return reader.ReadAsync(stream, format, effective, cancellationToken);
+        ValueTask<Presentation> read = reader.ReadAsync(stream, format, effective, cancellationToken);
+        return effective.EnableHistory ? ReadWithHistoryAsync(read, effective) : read;
+    }
+
+    // History starts when the load is complete, so that the work of the reader is not part of it (spec 38 section 6.5).
+    private static Presentation WithHistory(Presentation presentation, LoadOptions options)
+    {
+        if (options.EnableHistory)
+        {
+            presentation.EnableHistory(options.History);
+        }
+
+        return presentation;
+    }
+
+    private static async ValueTask<Presentation> ReadWithHistoryAsync(ValueTask<Presentation> read, LoadOptions options)
+    {
+        Presentation presentation = await read.ConfigureAwait(false);
+        return WithHistory(presentation, options);
     }
 
     /// <summary>Saves the presentation to the file at <paramref name="path"/> with the writers of <paramref name="formats"/>.</summary>

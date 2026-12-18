@@ -6984,3 +6984,10 @@ PowerSharp.Formats.Pptx.PreservedReason.UnclaimedRelationship = 5 -> PowerSharp.
 PowerSharp.Presentation.PreservedContent.get -> PowerSharp.Formats.Pptx.PreservedContentInventory!
 static PowerSharp.Formats.Pptx.PreservedContentInventory.Describe(PowerSharp.ModelNode! node) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formats.Pptx.PreservedItem!>!
 static PowerSharp.Formats.Pptx.PreservedContentInventory.Empty.get -> PowerSharp.Formats.Pptx.PreservedContentInventory!
+PowerSharp.CreateOptions.EnableHistory.get -> bool
+PowerSharp.CreateOptions.EnableHistory.init -> void
+PowerSharp.CreateOptions.History.get -> PowerSharp.AgentInterface.History.HistoryOptions!
+PowerSharp.CreateOptions.History.init -> void
+PowerSharp.LoadOptions.History.get -> PowerSharp.AgentInterface.History.HistoryOptions!
+PowerSharp.LoadOptions.History.init -> void
+PowerSharp.Presentation.History.get -> PowerSharp.AgentInterface.History.PresentationHistory?

@@ -32,6 +32,10 @@ No operation is registered in this build.
 
 ElementRef, ElementRefJsonConverter, IRefStepResolver, RefAliasResult, RefAliases, RefError, RefErrorReason, RefRange, RefResolution, RefResolver, RefScope, RefScopeKind, RefStep, RefStepKind, RefStepResult, RefSyntaxError, TextRange, TextRangeSegment, TextRefKind, TextRefResolver, TextRefTarget
 
+### PowerSharp.AgentInterface.History
+
+HistoryOptions, PresentationHistory
+
 ### PowerSharp.AgentInterface.Operations
 
 ApplyContext, ApplyOptions, ApplyRequest, ApplyResult, ApplyStatus, BatchAliases, CommonChecks, DeckOperation, IOperationModule, JsonSchemaLimits, JsonSchemaValidationResult, JsonSchemaValidator, JsonSchemaViolation, OpError, OperationApplier<TOperation>, OperationDescriptor, OperationDescriptor<TOperation>, OperationEngine, OperationFlags, OperationRegistry, OperationRegistryBuilder, OperationResult, OperationStatus, OperationValidator<TOperation>, PsaCodes, RequestError, RequestErrorKind, RequestLimits, RequestReadResult, RequestReader, SchemaConstraint, SchemaConstraints, SharedSchemaDefinition, UnknownOperationError, ValidationContext, ValidationError
