@@ -107,7 +107,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.02.02 — Foreign content preservation
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T23.02.01, T01.05.01
 - Spec: FR-ODP-033, FR-ODP-034
