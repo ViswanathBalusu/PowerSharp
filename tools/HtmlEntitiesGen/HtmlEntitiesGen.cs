@@ -1,14 +1,17 @@
 #!/usr/bin/env dotnet
-// HtmlEntitiesGen: generates the named character reference table of the Markdown parser (T40.10.03, FR-ENH-060).
+// HtmlEntitiesGen: generates the named character reference tables of the Markdown parser (T40.10.03, FR-ENH-060) and
+// of the HTML tokenizer (T31.24.02, FR-IMP-344).
 //
 //   dotnet run tools/HtmlEntitiesGen/HtmlEntitiesGen.cs -- [--check] [--input <file>] [--root <dir>]
 //
 // Reads the table of section "Named character references" of the WHATWG HTML Living Standard from the local copy
 // docs/standards/cache/whatwg-html-living-standard.html (fetched by tools/fetch-standards, ignored by git) and writes
-// src/PowerSharp.Import.Markdown/Parsing/HtmlEntities.cs: every name as the standard lists it (with the trailing
-// semicolon, and the legacy forms without it), sorted ordinally, packed into one string with an offset table, and the
-// replacement characters packed the same way. The output depends only on the table, so a regeneration from the same
-// standard is byte-identical.
+// src/PowerSharp.Import.Markdown/Parsing/HtmlEntities.cs and src/PowerSharp.Import.Html/Tokenizer/NamedEntities.g.cs:
+// every name as the standard lists it (with the trailing semicolon, and the legacy forms without it), sorted ordinally,
+// packed into one string with an offset table, and the replacement characters packed the same way. The two files
+// differ only in namespace, class name and comments, because each assembly references only the core (spec 31
+// section 3.3, spec 40). The output depends only on the table, so a regeneration from the same standard is
+// byte-identical.
 //
 //   --check        write nothing; exit 1 when the committed file differs from a regeneration
 //   --input <file> the HTML Living Standard file (default: docs/standards/cache/whatwg-html-living-standard.html)
@@ -30,12 +33,40 @@ return HtmlEntitiesGenerator.Run(args, Console.Out, Console.Error);
 /// <summary>One row of the table: the name as listed (without the ampersand) and the code points it stands for.</summary>
 internal sealed record EntityRow(string Name, int[] CodePoints);
 
+/// <summary>One generated file: where it goes, its namespace and class, the task line of its header and its type summary.</summary>
+internal sealed record OutputSpec(string Path, string Namespace, string ClassName, string TaskReference, string Summary);
+
 /// <summary>Extracts the WHATWG table and writes the C# source.</summary>
 internal static partial class HtmlEntitiesGenerator
 {
-    private const string OutputPath = "src/PowerSharp.Import.Markdown/Parsing/HtmlEntities.cs";
     private const string DefaultInput = "docs/standards/cache/whatwg-html-living-standard.html";
     private const int CharsPerLine = 96;
+
+    private static readonly OutputSpec[] s_outputs =
+    [
+        new(
+            "src/PowerSharp.Import.Markdown/Parsing/HtmlEntities.cs",
+            "PowerSharp.Import.Markdown.Parsing",
+            "HtmlEntities",
+            "T40.10.03, FR-ENH-060",
+            """
+            /// The named character references of HTML (WHATWG HTML Living Standard, section "Named character references"):
+            /// every name with the characters it stands for. Names are stored as the standard lists them, without the
+            /// ampersand: with the trailing semicolon, and for the legacy references also without it. CommonMark recognizes
+            /// only the forms with the semicolon (CommonMark 0.31.2, section 2.5).
+            """),
+        new(
+            "src/PowerSharp.Import.Html/Tokenizer/NamedEntities.g.cs",
+            "PowerSharp.Import.Html",
+            "NamedEntities",
+            "T31.24.02, FR-IMP-344",
+            """
+            /// The named character references of HTML (WHATWG HTML Living Standard, section 13.5 "Named character references"):
+            /// every name with the characters it stands for. Names are stored as the standard lists them, without the
+            /// ampersand: with the trailing semicolon, and for the legacy references also without it. The tokenizer looks up
+            /// the longest name that the input starts with (section 13.2.5.78).
+            """),
+    ];
 
     public static int Run(string[] args, TextWriter output, TextWriter error)
     {
@@ -86,24 +117,30 @@ internal static partial class HtmlEntitiesGenerator
             return 2;
         }
 
-        string source = Emit(rows);
-        string target = Path.Combine(root, OutputPath);
-        if (check)
+        int result = 0;
+        foreach (OutputSpec spec in s_outputs)
         {
-            string current = File.Exists(target) ? File.ReadAllText(target, Encoding.UTF8) : string.Empty;
-            if (!string.Equals(current.ReplaceLineEndings("\n"), source, StringComparison.Ordinal))
+            string source = Emit(rows, spec);
+            string target = Path.Combine(root, spec.Path);
+            if (check)
             {
-                error.WriteLine($"{OutputPath} differs from a regeneration; run the tool without --check.");
-                return 1;
+                string current = File.Exists(target) ? File.ReadAllText(target, Encoding.UTF8) : string.Empty;
+                if (!string.Equals(current.ReplaceLineEndings("\n"), source, StringComparison.Ordinal))
+                {
+                    error.WriteLine($"{spec.Path} differs from a regeneration; run the tool without --check.");
+                    result = 1;
+                    continue;
+                }
+
+                output.WriteLine($"{spec.Path} is up to date ({rows.Count} names).");
+                continue;
             }
 
-            output.WriteLine($"{OutputPath} is up to date ({rows.Count} names).");
-            return 0;
+            File.WriteAllText(target, source, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            output.WriteLine($"Wrote {spec.Path}: {rows.Count} names, {rows.Count(r => r.Name.EndsWith(';'))} with a semicolon.");
         }
 
-        File.WriteAllText(target, source, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-        output.WriteLine($"Wrote {OutputPath}: {rows.Count} names, {rows.Count(r => r.Name.EndsWith(';'))} with a semicolon.");
-        return 0;
+        return result;
     }
 
     /// <summary>Reads the rows of the table that follows <c>id="named-character-references-table"</c>.</summary>
@@ -161,8 +198,8 @@ internal static partial class HtmlEntitiesGenerator
         return rows;
     }
 
-    /// <summary>Writes the C# source of <c>HtmlEntities</c>; line endings are LF.</summary>
-    public static string Emit(List<EntityRow> rows)
+    /// <summary>Writes the C# source of one table class; line endings are LF.</summary>
+    public static string Emit(List<EntityRow> rows, OutputSpec spec)
     {
         StringBuilder names = new();
         StringBuilder values = new();
@@ -196,18 +233,21 @@ internal static partial class HtmlEntitiesGenerator
             // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
             // Generated by tools/HtmlEntitiesGen from the table of section "Named character references" of the WHATWG HTML
             // Living Standard (Copyright WHATWG (Apple, Google, Mozilla, Microsoft), CC BY 4.0; see THIRD-PARTY-NOTICES.md).
-            // Do not edit: run `dotnet run tools/HtmlEntitiesGen/HtmlEntitiesGen.cs` (T40.10.03, FR-ENH-060).
+
+            """);
+        s.Append(CultureInfo.InvariantCulture, $"// Do not edit: run `dotnet run tools/HtmlEntitiesGen/HtmlEntitiesGen.cs` ({spec.TaskReference}).\n");
+        s.Append("""
             #nullable enable
 
             using System;
 
-            namespace PowerSharp.Import.Markdown.Parsing;
 
-            /// <summary>
-            /// The named character references of HTML (WHATWG HTML Living Standard, section "Named character references"):
-            /// every name with the characters it stands for. Names are stored as the standard lists them, without the
-            /// ampersand: with the trailing semicolon, and for the legacy references also without it. CommonMark recognizes
-            /// only the forms with the semicolon (CommonMark 0.31.2, section 2.5).
+            """);
+        s.Append(CultureInfo.InvariantCulture, $"namespace {spec.Namespace};\n\n");
+        s.Append("/// <summary>\n");
+        s.Append(spec.Summary.ReplaceLineEndings("\n"));
+        s.Append('\n');
+        s.Append("""
             /// </summary>
             /// <remarks>
             /// The names are sorted ordinally and packed into one string; <c>NameStarts</c> holds the offset of each name
@@ -215,10 +255,9 @@ internal static partial class HtmlEntitiesGenerator
             /// are packed the same way. Both offset tables live in the data section of the assembly (NativeAOT and
             /// trimming safe).
             /// </remarks>
-            internal static class HtmlEntities
-            {
 
             """);
+        s.Append(CultureInfo.InvariantCulture, $"internal static class {spec.ClassName}\n{{\n");
         s.Append(CultureInfo.InvariantCulture, $"    /// <summary>The number of names: {rows.Count}, of which {withSemicolon} end with a semicolon.</summary>\n");
         s.Append(CultureInfo.InvariantCulture, $"    public const int Count = {rows.Count};\n\n");
         s.Append(CultureInfo.InvariantCulture, $"    /// <summary>The length of the longest name, including its semicolon.</summary>\n");
