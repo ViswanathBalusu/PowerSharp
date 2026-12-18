@@ -277,6 +277,10 @@ internal sealed class StructuralHasher
         {
             WriteInt32((int)form);
         }
+
+        // The synthetic style is part of the run (FR-DLS-063): equal runs have equal bold widths and oblique angles bit for bit.
+        WriteSingle(run.SyntheticStyle.BoldWidth);
+        WriteSingle(run.SyntheticStyle.ObliqueAngle);
     }
 
     // extend is -1 for the gradients that have no extend mode.

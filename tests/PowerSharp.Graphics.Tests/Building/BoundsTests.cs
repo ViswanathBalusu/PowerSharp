@@ -76,7 +76,7 @@ public sealed class BoundsTests
         return list.GetCommandBounds(0);
     }
 
-    private static GlyphRun Run(PointF origin, int count, GlyphOrientation orientation = GlyphOrientation.Horizontal)
+    private static GlyphRun Run(PointF origin, int count, GlyphOrientation orientation = GlyphOrientation.Horizontal, SyntheticStyle style = default)
     {
         float advance = orientation == GlyphOrientation.Horizontal ? 6f : 10f;
         float[] advances = new float[count];
@@ -98,7 +98,8 @@ public sealed class BoundsTests
             null,
             new string('x', count),
             clusters,
-            new VerticalGlyphForm[count]);
+            new VerticalGlyphForm[count],
+            style);
     }
 
     // ------------------------------------------------------------------ fills
@@ -277,6 +278,31 @@ public sealed class BoundsTests
         builder.DrawGlyphRun(run, builder.AddPaint(s_red));
 
         AssertConservative(new RectangleF(100f, 42f, 12f, 10f), Single(builder));
+    }
+
+    [TestMethod]
+    public void GlyphRun_WithASyntheticBold_GrowsTheGlyphsByHalfTheBoldWidthOnEverySide()
+    {
+        // The box glyph of ID 0 at 10 pt from (50, 60) is x 50.5..55.5, y 53..60; the cell is x 50..56, y 52..62. A bold width of 0.5 em
+        // grows the box by 0.25 em = 2.5 pt on every side, to x 48..58, y 50.5..62.5, which leaves the cell on the left, right and top.
+        DisplayListBuilder builder = NewBuilder();
+        GlyphRunId run = builder.AddGlyphRun(Run(new PointF(50f, 60f), 1, style: new SyntheticStyle(0.5f, 0f)));
+        builder.DrawGlyphRun(run, builder.AddPaint(s_red));
+
+        AssertConservative(new RectangleF(48f, 50.5f, 10f, 12f), Single(builder));
+    }
+
+    [TestMethod]
+    public void GlyphRun_WithASyntheticOblique_LeansTheGlyphsToTheRightAboveTheBaseline()
+    {
+        // The top edge of the box is 7 pt above the baseline, so its right end moves 7 tan(0.25) to the right, from 55.5 to 57.2874,
+        // past the cell edge at 56; the bottom edge stays on the baseline and the left edge of the cell stays at 50.
+        DisplayListBuilder builder = NewBuilder();
+        GlyphRunId run = builder.AddGlyphRun(Run(new PointF(50f, 60f), 1, style: new SyntheticStyle(0f, 0.25f)));
+        builder.DrawGlyphRun(run, builder.AddPaint(s_red));
+
+        float right = (float)(55.5d + (7d * Math.Tan(0.25d)));
+        AssertConservative(new RectangleF(50f, 52f, right - 50f, 10f), Single(builder));
     }
 
     [TestMethod]

@@ -31,7 +31,8 @@ public sealed class GlyphRunGeometryTests
         VerticalGlyphForm[]? forms = null,
         PointF[]? offsets = null,
         uint[]? glyphIds = null,
-        float emSize = Size)
+        float emSize = Size,
+        SyntheticStyle style = default)
     {
         int count = advances.Length;
         uint[] ids = glyphIds ?? new uint[count];
@@ -53,7 +54,8 @@ public sealed class GlyphRunGeometryTests
             null,
             new string('x', count),
             clusters,
-            forms ?? new VerticalGlyphForm[count]);
+            forms ?? new VerticalGlyphForm[count],
+            style);
     }
 
     private static RectangleF BoxBounds(Matrix3x2 matrix)
@@ -112,6 +114,27 @@ public sealed class GlyphRunGeometryTests
             Assert.AreEqual(origin.X, matrices[i].M31, "origin x " + i);
             Assert.AreEqual(origin.Y, matrices[i].M32, "origin y " + i);
         }
+    }
+
+    [TestMethod]
+    public void TheOverloadsWithoutAStyle_UseTheSyntheticStyleOfTheRun()
+    {
+        var style = new SyntheticStyle(0.1f, 0.2f);
+        GlyphRun styled = Make(GlyphOrientation.Horizontal, new PointF(100f, 50f), [6f, 6f], style: style);
+        GlyphRun plain = Make(GlyphOrientation.Horizontal, new PointF(100f, 50f), [6f, 6f]);
+
+        CollectionAssert.AreEqual(GlyphRunGeometry.GetGlyphTransforms(styled, style), GlyphRunGeometry.GetGlyphTransforms(styled));
+        CollectionAssert.AreNotEqual(GlyphRunGeometry.GetGlyphTransforms(plain), GlyphRunGeometry.GetGlyphTransforms(styled));
+        Assert.AreEqual(GlyphRunGeometry.GetOutline(styled, style), GlyphRunGeometry.GetOutline(styled));
+        Assert.AreNotEqual(GlyphRunGeometry.GetOutline(plain), GlyphRunGeometry.GetOutline(styled));
+
+        // The skew of 0.2 rad leans a point h points above the baseline h tan 0.2 to the right, so M21 is the em size times tan 0.2.
+        Matrix3x2 matrix = GlyphRunGeometry.GetGlyphTransforms(styled)[0];
+        Assert.AreEqual(10d * Math.Tan(0.2d), matrix.M21, 1e-4);
+
+        // A style that is given overrides the one of the run.
+        CollectionAssert.AreEqual(GlyphRunGeometry.GetGlyphTransforms(plain), GlyphRunGeometry.GetGlyphTransforms(styled, SyntheticStyle.None));
+        Assert.AreEqual(GlyphRunGeometry.GetOutline(plain), GlyphRunGeometry.GetOutline(styled, SyntheticStyle.None));
     }
 
     [TestMethod]

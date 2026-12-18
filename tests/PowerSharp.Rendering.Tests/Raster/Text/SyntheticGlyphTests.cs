@@ -1,14 +1,18 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Linq;
 using System.Numerics;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Paints;
+using PowerSharp.Graphics.Paths;
+using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Testing;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Raster.Clipping;
 using PowerSharp.Rendering.Raster.Text;
 using PowerSharp.Testing;
 using static PowerSharp.Rendering.Tests.Raster.Text.GlyphTestScenes;
@@ -23,12 +27,15 @@ namespace PowerSharp.Rendering.Tests.Raster.Text;
 /// </summary>
 /// <remarks>
 /// Glyph 0 of the box-glyph face has no notches: at an em size of 40 with its origin at (20, 70) it is the box from (22, 42) to (42, 70),
-/// 20 × 28 pixels. A run does not carry a synthetic style yet, so these tests draw with <see cref="StyledGlyphExecutor"/>.
+/// 20 × 28 pixels. Most tests draw an unstyled run with <see cref="StyledGlyphExecutor"/>, which gives the renderer the style as a parameter;
+/// the tests of T03.07.07 build a run that carries its <see cref="GlyphRun.SyntheticStyle"/> and draw it from the display list with the
+/// ordinary executor, as every backend does.
 /// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("FR-RAS-091")]
 [Requirement("FR-RAS-090")]
+[Requirement("FR-DLS-063")]
 public sealed class SyntheticGlyphTests
 {
     // 0.05 em at 40 points: a stroke 2 pixels wide, 1 pixel on each side.
@@ -141,6 +148,93 @@ public sealed class SyntheticGlyphTests
 
         Assert.IsTrue(Area(filled) > 3 * 500);
         CollectionAssert.AreEqual(filled, clipped.Snapshot());
+    }
+
+    // A run of the glyphs with the given style, built the way the text engine hands it over; the pen of the first glyph is at (20, 70).
+    private static GlyphRun StyledRun(SyntheticStyle style, params uint[] glyphs)
+    {
+        float[] advances = new float[glyphs.Length];
+        Array.Fill(advances, 40f);
+        return GlyphRun.Create(
+            BoxGlyphFontFace.Default,
+            EmSize,
+            glyphs,
+            GlyphPositions.FromAdvances(advances),
+            new PointF(20f, 70f),
+            GlyphOrientation.Horizontal,
+            0,
+            null,
+            new string('x', glyphs.Length),
+            [.. glyphs.Select(static (_, i) => new GlyphCluster(i, 1))],
+            new VerticalGlyphForm[glyphs.Length],
+            style);
+    }
+
+    [TestMethod]
+    public void AStyledRun_DrawnFromTheDisplayList_IsEmboldenedAndSkewedWithoutAParameter()
+    {
+        var style = new SyntheticStyle(BoldWidth, s_twelveDegrees);
+        var builder = new DisplayListBuilder(new SizeF(SurfaceSize, SurfaceSize));
+        builder.DrawGlyphRun(builder.AddGlyphRun(StyledRun(style, 0u)), builder.AddPaint(new SolidPaint(s_white)));
+        using var harness = new GlyphHarness();
+
+        harness.Render(builder.Build());
+        byte[] pixels = harness.Snapshot();
+
+        // The pixels are those of the plain run drawn with the style given to the renderer, and those of the bold and oblique box: 22 × 30
+        // pixels with rounded corners, leaning by tan 12° per pixel.
+        CollectionAssert.AreEqual(Draw(style, 0u), pixels);
+        Assert.AreEqual((22d * 30d) - (4d - Math.PI), Area(pixels), 0.5);
+        Assert.AreEqual(22d, Row(pixels, 65).Width, 0.02);
+        Assert.AreEqual(32d + (4.5 * s_tan12), Row(pixels, 65).Centre, 0.02);
+        Assert.AreNotEqual(Area(Draw(SyntheticStyle.None, 0u)), Area(pixels));
+    }
+
+    [TestMethod]
+    public void ARunWithoutAStyle_IsDrawnAsItsFaceHasIt()
+    {
+        var builder = new DisplayListBuilder(new SizeF(SurfaceSize, SurfaceSize));
+        builder.DrawGlyphRun(builder.AddGlyphRun(StyledRun(SyntheticStyle.None, 0u)), builder.AddPaint(new SolidPaint(s_white)));
+        using var harness = new GlyphHarness();
+
+        harness.Render(builder.Build());
+
+        CollectionAssert.AreEqual(Draw(SyntheticStyle.None, 0u), harness.Snapshot());
+    }
+
+    [TestMethod]
+    public void TheGlyphClipOfAStyledRun_ComesFromTheStyleOfTheRun()
+    {
+        var style = new SyntheticStyle(BoldWidth, s_twelveDegrees);
+        GlyphRun styled = StyledRun(style, 0u);
+        Assert.AreEqual(style, GlyphClipBuilder.StyleOf(styled));
+        Assert.AreEqual(SyntheticStyle.None, GlyphClipBuilder.StyleOf(StyledRun(SyntheticStyle.None, 0u)));
+
+        // A fill of the whole surface under the clip of the run covers the pixels that the run itself covers.
+        var builder = new DisplayListBuilder(new SizeF(SurfaceSize, SurfaceSize));
+        PaintId white = builder.AddPaint(new SolidPaint(s_white));
+        using (builder.ClipGlyphs(builder.AddGlyphRun(styled)))
+        {
+            builder.FillPath(builder.AddPath(Everything()), white);
+        }
+
+        using var clipped = new GlyphHarness();
+        clipped.Render(builder.Build());
+        byte[] pixels = clipped.Snapshot();
+
+        CollectionAssert.AreEqual(Draw(style, 0u), pixels);
+        Assert.AreEqual((22d * 30d) - (4d - Math.PI), Area(pixels), 0.5);
+    }
+
+    private static Path Everything()
+    {
+        return new PathBuilder()
+            .MoveTo(new Vector2(0f, 0f))
+            .LineTo(new Vector2(SurfaceSize, 0f))
+            .LineTo(new Vector2(SurfaceSize, SurfaceSize))
+            .LineTo(new Vector2(0f, SurfaceSize))
+            .Close()
+            .ToPath();
     }
 
     [TestMethod]

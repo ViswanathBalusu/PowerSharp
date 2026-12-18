@@ -41,8 +41,16 @@ namespace PowerSharp.Graphics.Text;
 /// <para>
 /// <b>Equality.</b> Two runs are equal when their faces have equal <see cref="FontFaceIdentity"/> (the faces need not be the
 /// same object), and the size, glyph IDs, positions, origin, orientation, bidi level, language (ordinal), source text
-/// (ordinal), clusters and glyph forms are all equal, so resource interning (FR-DLS-011) stores equal runs once. The run owns
+/// (ordinal), clusters, glyph forms and synthetic style are all equal, so resource interning (FR-DLS-011) stores equal runs once. The run owns
 /// private copies of every array it is created from and has no mutating member, so it is safe to share between threads.
+/// </para>
+/// <para>
+/// <b>Synthetic style.</b> A run carries the <see cref="Text.SyntheticStyle"/> the text engine chose when the family lacks a bold or
+/// an italic face (spec 03 section 4.7, FR-DLS-063): a bold stroke width in em units and an oblique skew angle in radians. Every
+/// backend derives the bold outline and the skew from these two numbers with the helpers of <see cref="Text.SyntheticStyle"/>, so
+/// <see cref="GlyphRunGeometry"/>, the glyph clips, the rasterizer, the binary encoding and the text form all read them from the run
+/// and no caller passes them on the side. The constructor of <see cref="Text.SyntheticStyle"/> validates both numbers, and
+/// <c>Create</c> checks them again; a run created without a style has <see cref="Text.SyntheticStyle.None"/>.
 /// </para>
 /// </remarks>
 public sealed class GlyphRun : IEquatable<GlyphRun>
@@ -66,7 +74,8 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
         string? language,
         string sourceText,
         GlyphCluster[] clusters,
-        VerticalGlyphForm[] forms)
+        VerticalGlyphForm[] forms,
+        SyntheticStyle syntheticStyle)
     {
         Face = face;
         EmSize = emSize;
@@ -79,6 +88,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
         SourceText = sourceText;
         _clusters = clusters;
         _forms = forms;
+        SyntheticStyle = syntheticStyle;
     }
 
     /// <summary>Gets the font face of every glyph of the run.</summary>
@@ -122,6 +132,12 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
     /// of a horizontal run is <see cref="VerticalGlyphForm.Upright"/>.
     /// </summary>
     public ReadOnlySpan<VerticalGlyphForm> GlyphForms => _forms;
+
+    /// <summary>
+    /// Gets the synthetic bold width (em units) and oblique angle (radians) that the backends apply to the glyph outlines of the run
+    /// (FR-DLS-063); <see cref="Text.SyntheticStyle.None"/> when the face is used as it is.
+    /// </summary>
+    public SyntheticStyle SyntheticStyle { get; }
 
     /// <summary>Tells whether two runs are equal; see <see cref="Equals(GlyphRun)"/>.</summary>
     /// <param name="left">The first run, or <see langword="null"/>.</param>
@@ -175,7 +191,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
         string sourceText,
         ReadOnlySpan<GlyphCluster> clusters)
     {
-        return Create(face, emSize, glyphIds, positions, origin, orientation, bidiLevel, language, sourceText, clusters, new VerticalGlyphForm[glyphIds.Length]);
+        return Create(face, emSize, glyphIds, positions, origin, orientation, bidiLevel, language, sourceText, clusters, new VerticalGlyphForm[glyphIds.Length], default);
     }
 
     /// <summary>Creates a glyph run after validating its contents, with the form of every glyph in its column.</summary>
@@ -219,6 +235,50 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
         ReadOnlySpan<GlyphCluster> clusters,
         ReadOnlySpan<VerticalGlyphForm> forms)
     {
+        return Create(face, emSize, glyphIds, positions, origin, orientation, bidiLevel, language, sourceText, clusters, forms, default);
+    }
+
+    /// <summary>Creates a glyph run after validating its contents, with the form of every glyph in its column and a synthetic style.</summary>
+    /// <param name="face">The font face of the glyphs.</param>
+    /// <param name="emSize">The size of one em in points; finite and greater than 0.</param>
+    /// <param name="glyphIds">The glyph IDs in visual order, each less than <see cref="IFontFaceRef.GlyphCount"/>; the run keeps a copy.</param>
+    /// <param name="positions">The advances and offsets of the glyphs in points, as many as <paramref name="glyphIds"/>.</param>
+    /// <param name="origin">The origin of the first glyph in page space, in points; finite; on the baseline of a horizontal run and on the center line of the column of a vertical one.</param>
+    /// <param name="orientation">The direction in which the glyphs advance.</param>
+    /// <param name="bidiLevel">The Unicode bidi embedding level, 0 to <see cref="MaxBidiLevel"/>.</param>
+    /// <param name="language">The BCP 47 language tag of the text, or <see langword="null"/> when it is unknown.</param>
+    /// <param name="sourceText">The text the run was shaped from, in logical order; empty for a run without text.</param>
+    /// <param name="clusters">For each glyph in visual order, the UTF-16 range of <paramref name="sourceText"/> it stands for, as many as <paramref name="glyphIds"/>; the run keeps a copy.</param>
+    /// <param name="forms">For each glyph in visual order, whether it is upright or turned a quarter turn, as many as <paramref name="glyphIds"/>; all must be <see cref="VerticalGlyphForm.Upright"/> when <paramref name="orientation"/> is horizontal; the run keeps a copy.</param>
+    /// <param name="syntheticStyle">The synthetic bold width and oblique angle of the run; <see cref="Text.SyntheticStyle.None"/> for a face that is used as it is.</param>
+    /// <returns>The glyph run.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="face"/>, <paramref name="positions"/> or <paramref name="sourceText"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="positions"/>, <paramref name="clusters"/> or <paramref name="forms"/> does not have as many entries as
+    /// <paramref name="glyphIds"/>, <paramref name="language"/> is not a well-formed BCP 47 tag, or a horizontal run has a glyph
+    /// that is not <see cref="VerticalGlyphForm.Upright"/>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="emSize"/> is not finite or not greater than 0, <paramref name="origin"/> has a NaN or infinite component,
+    /// <paramref name="orientation"/> or a form is not a defined value, <paramref name="bidiLevel"/> is outside 0 to
+    /// <see cref="MaxBidiLevel"/>, a glyph ID is not less than <see cref="IFontFaceRef.GlyphCount"/>, a cluster range is negative or
+    /// leaves <paramref name="sourceText"/>, or <paramref name="syntheticStyle"/> does not hold a finite bold width of at least 0 and
+    /// a finite oblique angle strictly between -π/2 and π/2 (only a value that did not come from its constructor can fail this).
+    /// </exception>
+    public static GlyphRun Create(
+        IFontFaceRef face,
+        float emSize,
+        ReadOnlySpan<uint> glyphIds,
+        GlyphPositions positions,
+        PointF origin,
+        GlyphOrientation orientation,
+        int bidiLevel,
+        string? language,
+        string sourceText,
+        ReadOnlySpan<GlyphCluster> clusters,
+        ReadOnlySpan<VerticalGlyphForm> forms,
+        SyntheticStyle syntheticStyle)
+    {
         ArgumentNullException.ThrowIfNull(face);
         ArgumentNullException.ThrowIfNull(positions);
         ArgumentNullException.ThrowIfNull(sourceText);
@@ -251,6 +311,17 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
         if (!origin.IsFinite)
         {
             throw new ArgumentOutOfRangeException(nameof(origin), origin, "The origin must have finite coordinates.");
+        }
+
+        // The constructor of SyntheticStyle validates both numbers; this guards a value that was not built through it.
+        if (!(float.IsFinite(syntheticStyle.BoldWidth) && syntheticStyle.BoldWidth >= 0f))
+        {
+            throw new ArgumentOutOfRangeException(nameof(syntheticStyle), syntheticStyle, "The synthetic bold width must be a finite number of em units that is not negative.");
+        }
+
+        if (!(float.IsFinite(syntheticStyle.ObliqueAngle) && Math.Abs((double)syntheticStyle.ObliqueAngle) < Math.PI / 2d))
+        {
+            throw new ArgumentOutOfRangeException(nameof(syntheticStyle), syntheticStyle, "The synthetic oblique angle must be a finite number of radians strictly between -π/2 and π/2.");
         }
 
         if (!Enum.IsDefined(orientation))
@@ -315,7 +386,8 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
             language,
             sourceText,
             clusters.ToArray(),
-            forms.ToArray());
+            forms.ToArray(),
+            syntheticStyle);
     }
 
     /// <summary>Gets the glyph ID of a glyph.</summary>
@@ -402,7 +474,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
 
     /// <summary>
     /// Tells whether another run has an equal face identity, em size, glyph IDs, positions, origin, orientation, bidi level,
-    /// language, source text and clusters.
+    /// language, source text, clusters, glyph forms and synthetic style.
     /// </summary>
     /// <param name="other">The run to compare with.</param>
     /// <returns><see langword="true"/> when <paramref name="other"/> is not <see langword="null"/> and every field is equal; strings compare ordinally.</returns>
@@ -423,6 +495,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
             && _glyphIds.AsSpan().SequenceEqual(other._glyphIds)
             && _clusters.AsSpan().SequenceEqual(other._clusters)
             && _forms.AsSpan().SequenceEqual(other._forms)
+            && SyntheticStyle.Equals(other.SyntheticStyle)
             && Positions.Equals(other.Positions)
             && Face.Identity.Equals(other.Face.Identity);
     }
@@ -450,17 +523,22 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
         hash.AddBytes(MemoryMarshal.AsBytes(_clusters.AsSpan()));
         hash.AddBytes(MemoryMarshal.AsBytes(_forms.AsSpan()));
         hash.Add(Positions);
+        hash.Add(SyntheticStyle);
         return hash.ToHashCode();
     }
 
     /// <summary>Formats a summary of the run with the invariant culture, for diagnostics.</summary>
-    /// <returns>For example <c>GlyphRun(3 glyphs, Calibri 400 Normal Normal #0 sha256:9f86d081, 12pt, Horizontal, level 0, en-US, 3 chars at (72, 100))</c>.</returns>
+    /// <returns>
+    /// For example <c>GlyphRun(3 glyphs, Calibri 400 Normal Normal #0 sha256:9f86d081, 12pt, Horizontal, level 0, en-US, 3 chars at (72, 100))</c>;
+    /// a run with a synthetic style ends with it before the closing parenthesis, for example <c>, bold 0.04 oblique 0.2</c>.
+    /// </returns>
     public override string ToString()
     {
         string language = Language ?? "und";
+        string style = SyntheticStyle.IsNone ? string.Empty : string.Create(CultureInfo.InvariantCulture, $", {SyntheticStyle}");
         return string.Create(
             CultureInfo.InvariantCulture,
-            $"GlyphRun({GlyphCount} glyphs, {Face.Identity}, {EmSize}pt, {Orientation}, level {BidiLevel}, {language}, {SourceText.Length} chars at ({Origin.X}, {Origin.Y}))");
+            $"GlyphRun({GlyphCount} glyphs, {Face.Identity}, {EmSize}pt, {Orientation}, level {BidiLevel}, {language}, {SourceText.Length} chars at ({Origin.X}, {Origin.Y}){style})");
     }
 
     // The origin of a glyph whose pen is "pen" points along the run from Origin: along +x when horizontal, down +y when vertical.

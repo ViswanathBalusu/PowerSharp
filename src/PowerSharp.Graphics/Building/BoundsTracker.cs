@@ -333,14 +333,17 @@ internal sealed class BoundsTracker
 
             Box box = CellBox(run, origins[..count], advances);
             Span<Matrix3x2> matrices = count <= StackGlyphs ? stackalloc Matrix3x2[StackGlyphs] : (rentedMatrices = ArrayPool<Matrix3x2>.Shared.Rent(count));
-            GlyphRunGeometry.CopyGlyphTransforms(run, SyntheticStyle.None, matrices);
+            SyntheticStyle style = run.SyntheticStyle;
+            GlyphRunGeometry.CopyGlyphTransforms(run, style, matrices);
+            double boldReach = style.BoldWidth * 0.5;
             IFontFaceRef face = run.Face;
             for (int i = 0; i < count; i++)
             {
                 Path outline = face.GetOutline(run.GetGlyphId(i));
                 if (!outline.IsEmpty)
                 {
-                    box = Box.Union(box, Box.Of(outline.Bounds).Transform(matrices[i]));
+                    // An emboldened glyph grows by half the bold width on every side, in em units (the stroke has round joins).
+                    box = Box.Union(box, Box.Of(outline.Bounds).Inflate(boldReach).Transform(matrices[i]));
                 }
             }
 

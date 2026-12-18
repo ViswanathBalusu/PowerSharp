@@ -44,7 +44,7 @@ namespace PowerSharp.Graphics.Binary;
 /// effect chains and handles, glyph runs, layers with their effect stacks and soft masks, structure tags with their associated content,
 /// element annotations and, when the list has them, the command bounds. Glyph runs are stored the way the native side draws them: an outline
 /// path per distinct (face, glyph) in em units, shared by every glyph that uses it, and a matrix per glyph from
-/// <see cref="GlyphRunGeometry.GetGlyphTransforms(GlyphRun)"/>; the optional glyph-run information keeps the face identity, glyph IDs,
+/// <see cref="GlyphRunGeometry.GetGlyphTransforms(GlyphRun)"/> (the outlines have the synthetic bold of the run applied and the matrices its oblique skew); the optional glyph-run information keeps the face identity, glyph IDs,
 /// positions, clusters and source text for a managed decoder. Images are stored as handles of an <see cref="ImageHandleTable"/>, never as
 /// pixels.
 /// </para>
@@ -251,9 +251,9 @@ public static class PsdlWriter
     // An IMAGE_EFFECTS record in file order: the effect and, for an AlphaModulate record, the position of its nested chain.
     private readonly record struct ImageEffectEntry(ImageEffect Effect, uint NestedFirst);
 
-    // The key of a deduplicated glyph outline (docs/formats/psdl.md section 5.8): the face identity and the glyph ID. The synthetic bold width
-    // is part of the key in the format; GlyphRun carries no synthetic style yet, so it is 0 for every outline and left out here.
-    private readonly record struct OutlineKey(FontFaceIdentity Face, uint GlyphId);
+    // The key of a deduplicated glyph outline (docs/formats/psdl.md section 5.8): the face identity, the glyph ID and the bits of the synthetic
+    // bold width of the run, which the stored outline has already applied.
+    private readonly record struct OutlineKey(FontFaceIdentity Face, uint GlyphId, uint BoldWidthBits);
 
     // The plan of one file: everything whose size must be known before the section table can be written, gathered in one walk of the
     // list, then the bytes in one pass.
@@ -386,15 +386,18 @@ public static class PsdlWriter
             long runText = 0;
             foreach (GlyphRun run in _runs)
             {
-                Matrix3x2[] matrices = GlyphRunGeometry.GetGlyphTransforms(run);
+                // The matrices carry the oblique skew of the run; the stored outlines carry its bold width (section 5.8).
+                Matrix3x2[] matrices = GlyphRunGeometry.GetGlyphTransforms(run, run.SyntheticStyle);
                 ReadOnlySpan<uint> glyphIds = run.GlyphIds;
                 FontFaceIdentity face = run.Face.Identity;
+                float boldWidth = run.SyntheticStyle.BoldWidth;
+                uint boldBits = BitConverter.SingleToUInt32Bits(boldWidth);
                 for (int i = 0; i < glyphIds.Length; i++)
                 {
-                    var key = new OutlineKey(face, glyphIds[i]);
+                    var key = new OutlineKey(face, glyphIds[i], boldBits);
                     if (!_outlineIndexes.TryGetValue(key, out int outline))
                     {
-                        Path path = run.Face.GetOutline(glyphIds[i]);
+                        Path path = SyntheticStyle.EmboldenOutline(run.Face.GetOutline(glyphIds[i]), boldWidth);
                         outline = _geometry.Count - _pathCount;
                         _outlineIndexes.Add(key, outline);
                         _geometry.Add(path);
@@ -1294,8 +1297,8 @@ public static class PsdlWriter
             }
         }
 
-        // GLYPH_RUNS: one record of 24 bytes per run in GlyphRunId order; the glyph ranges tile GLYPHS (section 5.8). GlyphRun has no
-        // synthetic style yet, so the bold width and the oblique angle that are already applied are 0.
+        // GLYPH_RUNS: one record of 24 bytes per run in GlyphRunId order; the glyph ranges tile GLYPHS (section 5.8). The bold width and
+        // the oblique angle are those of the run's synthetic style; the outlines and the matrices have already applied them.
         private void WriteGlyphRuns(ref PsdlSectionWriter writer)
         {
             uint glyphFirst = 0;
@@ -1304,8 +1307,8 @@ public static class PsdlWriter
                 writer.WriteU32(glyphFirst);
                 writer.WriteU32((uint)run.GlyphCount);
                 writer.WriteF32(run.EmSize);
-                writer.WriteF32(0f);
-                writer.WriteF32(0f);
+                writer.WriteF32(run.SyntheticStyle.BoldWidth);
+                writer.WriteF32(run.SyntheticStyle.ObliqueAngle);
                 writer.WriteU8((byte)run.Orientation);
                 writer.WriteZeros(3);
                 glyphFirst += (uint)run.GlyphCount;

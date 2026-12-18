@@ -34,8 +34,8 @@ namespace PowerSharp.Rendering.Raster.Clipping;
 /// </para>
 /// <para>
 /// <b>Synthetic style.</b> A run that is emboldened or skewed by a <see cref="SyntheticStyle"/> contributes its emboldened outlines, as its
-/// fills do. <see cref="GlyphRun"/> does not carry a style yet (T03.07.04 defines the type, the run does not hold one), so
-/// <see cref="StyleOf"/> is the single place that gives the style of a run and returns <see cref="SyntheticStyle.None"/> until it does.
+/// fills do. The style is the <see cref="GlyphRun.SyntheticStyle"/> of the run (T03.07.07), so a run drawn from a display list is emboldened
+/// and skewed without the caller passing a style; <see cref="StyleOf"/> is the single place that gives the style of a run.
 /// </para>
 /// <para>
 /// <b>Failure.</b> A run whose glyphs cannot be placed (a matrix or a coordinate leaves the range of a float) is reported as <c>PS2503</c>
@@ -47,11 +47,11 @@ internal static class GlyphClipBuilder
 {
     /// <summary>Gives the synthetic style of a run, which decides whether its outlines are emboldened and skewed.</summary>
     /// <param name="run">The glyph run.</param>
-    /// <returns><see cref="SyntheticStyle.None"/>: the run does not carry a style yet.</returns>
+    /// <returns>The <see cref="GlyphRun.SyntheticStyle"/> of the run; <see cref="SyntheticStyle.None"/> for a run that is used as its face has it.</returns>
     internal static SyntheticStyle StyleOf(GlyphRun run)
     {
         ArgumentNullException.ThrowIfNull(run);
-        return SyntheticStyle.None;
+        return run.SyntheticStyle;
     }
 
     /// <summary>Builds the union outline of the run of a <c>PushClipGlyphs</c> command in device space, placed under the current transform.</summary>

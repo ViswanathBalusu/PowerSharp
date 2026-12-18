@@ -7,7 +7,7 @@ The words MUST, SHOULD and MAY are used as in RFC 2119. "Encoder" means the one 
 
 Review status: written for the sign-off of the owner of E26, which is acceptance criterion 1 of story S03.10. The sign-off is recorded in the pull request, not in this file.
 
-Status of the types the format names: every construct below exists in `PowerSharp.Graphics` except the `LinkTarget` resource and the synthetic style of a glyph run (FR-DLS-063: `GlyphRun` does not carry it yet). Their records are final here; the encoder writes them as the types land. `SweepGradientPaint` and `LayerParams.Composite` are encoded by minor version 1 of this format (sections 5.6, 5.9 and 11, task T03.14.05).
+Status of the types the format names: every construct below exists in `PowerSharp.Graphics` except the `LinkTarget` resource. `GlyphRun.SyntheticStyle` (FR-DLS-063) is encoded in `GLYPH_RUNS` (T03.07.07). Their records are final here; the encoder writes them as the types land. `SweepGradientPaint` and `LayerParams.Composite` are encoded by minor version 1 of this format (sections 5.6, 5.9 and 11, task T03.14.05).
 
 ## 1. Principles
 

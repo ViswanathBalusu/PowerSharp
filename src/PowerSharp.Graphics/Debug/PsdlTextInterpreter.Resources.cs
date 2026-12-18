@@ -1161,6 +1161,10 @@ internal sealed partial class PsdlTextInterpreter
 
         internal string? Language { get; set; }
 
+        internal float BoldWidth { get; set; }
+
+        internal float ObliqueAngle { get; set; }
+
         internal string? SourceText { get; set; }
 
         internal List<uint> GlyphIds { get; } = [];
@@ -1235,14 +1239,32 @@ internal sealed partial class PsdlTextInterpreter
                 run.Language = ReadString();
                 break;
             case "bold":
-            case "oblique":
                 {
-                    float amount = ReadNumber();
-                    if (!PsdlNumber.IsWhole(amount, 0))
+                    RequireOnce((run.Seen & 64) == 0, first);
+                    run.Seen |= 64;
+                    PsdlToken amountToken = Peek();
+                    float width = ReadNumber();
+                    if (!float.IsFinite(width) || width < 0f)
                     {
-                        throw Fail(first, "synthetic bold and oblique are not supported yet: GlyphRun does not carry them (FR-DLS-063); give 0 or leave the clause out");
+                        throw Fail(amountToken, "the synthetic bold width is a finite number of em units that is not negative");
                     }
 
+                    run.BoldWidth = width;
+                    break;
+                }
+
+            case "oblique":
+                {
+                    RequireOnce((run.Seen & 256) == 0, first);
+                    run.Seen |= 256;
+                    PsdlToken angleToken = Peek();
+                    float angle = ReadNumber();
+                    if (!(Math.Abs((double)angle) < Math.PI / 2d))
+                    {
+                        throw Fail(angleToken, "the synthetic oblique angle is in radians and lies strictly between -pi/2 and pi/2");
+                    }
+
+                    run.ObliqueAngle = angle;
                     break;
                 }
 
@@ -1313,7 +1335,8 @@ internal sealed partial class PsdlTextInterpreter
             run.Language,
             run.SourceText!,
             CollectionsMarshal.AsSpan(run.Clusters),
-            CollectionsMarshal.AsSpan(run.Forms));
+            CollectionsMarshal.AsSpan(run.Forms),
+            new SyntheticStyle(run.BoldWidth, run.ObliqueAngle));
         GlyphRunId id = Builder.AddGlyphRun(glyphRun);
         _runs.Add(run.Name, id);
         _run = null;

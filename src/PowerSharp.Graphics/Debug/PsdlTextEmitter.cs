@@ -1110,6 +1110,23 @@ internal sealed class PsdlTextEmitter
             _out.EndLine();
         }
 
+        // A width or an angle that rounds to 0 in the text is the default, so the clause is left out as for every default.
+        if (!PsdlNumber.IsWhole(run.SyntheticStyle.BoldWidth, 0))
+        {
+            StartLine(inner);
+            _out.Append("bold");
+            AppendNumberToken(run.SyntheticStyle.BoldWidth);
+            _out.EndLine();
+        }
+
+        if (!PsdlNumber.IsWhole(run.SyntheticStyle.ObliqueAngle, 0))
+        {
+            StartLine(inner);
+            _out.Append("oblique");
+            AppendNumberToken(run.SyntheticStyle.ObliqueAngle);
+            _out.EndLine();
+        }
+
         StartLine(inner);
         _out.Append("text ");
         AppendString(run.SourceText);

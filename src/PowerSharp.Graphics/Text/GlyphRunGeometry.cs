@@ -35,7 +35,8 @@ namespace PowerSharp.Graphics.Text;
 /// horizontal line through its own baseline origin, as <see cref="SyntheticStyle.ObliqueTransform(PointF, float)"/> defines it for
 /// an upright glyph: <c>x' = x + tan(angle)·y</c> in outline space, which is <c>x' = x - tan(angle)·(y' - origin.Y)</c> in page
 /// space. The skew is part of the glyph's own outline frame, so it is applied before the orientation of the glyph: a turned glyph
-/// of a vertical run leans along its own up direction. The angle of the style is 0 in the overloads without a style.
+/// of a vertical run leans along its own up direction. The overloads without a style use <see cref="GlyphRun.SyntheticStyle"/> of
+/// the run; the overloads with a style take that one instead, for a caller that wants to see the run with another style.
 /// </para>
 /// <para>
 /// <b>Vertical runs, upright glyphs (placement rule of this library).</b> FR-DLS-064 fixes where the pen of each glyph stands
@@ -68,8 +69,8 @@ public static class GlyphRunGeometry
     private const int StackOrigins = 64;
 
     /// <summary>
-    /// Returns, for every glyph of a run, the matrix from em-unit outline space (+y up) to page space (+y down, points), without
-    /// synthetic style; see <see cref="GetGlyphTransforms(GlyphRun, SyntheticStyle)"/>.
+    /// Returns, for every glyph of a run, the matrix from em-unit outline space (+y up) to page space (+y down, points), with the
+    /// synthetic style of the run (<see cref="GlyphRun.SyntheticStyle"/>); see <see cref="GetGlyphTransforms(GlyphRun, SyntheticStyle)"/>.
     /// </summary>
     /// <param name="run">The glyph run.</param>
     /// <returns>A new array with one matrix per glyph in visual order; empty for a run without glyphs.</returns>
@@ -77,7 +78,8 @@ public static class GlyphRunGeometry
     /// <exception cref="ArgumentException">A matrix entry leaves the range of <see cref="float"/>.</exception>
     public static Matrix3x2[] GetGlyphTransforms(GlyphRun run)
     {
-        return GetGlyphTransforms(run, SyntheticStyle.None);
+        ArgumentNullException.ThrowIfNull(run);
+        return GetGlyphTransforms(run, run.SyntheticStyle);
     }
 
     /// <summary>
@@ -161,7 +163,8 @@ public static class GlyphRunGeometry
     }
 
     /// <summary>
-    /// Returns the combined page-space outline of a run without synthetic style; see <see cref="GetOutline(GlyphRun, SyntheticStyle)"/>.
+    /// Returns the combined page-space outline of a run with the synthetic style of the run (<see cref="GlyphRun.SyntheticStyle"/>); see
+    /// <see cref="GetOutline(GlyphRun, SyntheticStyle)"/>.
     /// </summary>
     /// <param name="run">The glyph run.</param>
     /// <returns>The path of all glyphs in page space; <see cref="Path.Empty"/> when no glyph draws anything.</returns>
@@ -169,7 +172,8 @@ public static class GlyphRunGeometry
     /// <exception cref="ArgumentException">A coordinate of the result leaves the range of <see cref="float"/>.</exception>
     public static Path GetOutline(GlyphRun run)
     {
-        return GetOutline(run, SyntheticStyle.None);
+        ArgumentNullException.ThrowIfNull(run);
+        return GetOutline(run, run.SyntheticStyle);
     }
 
     /// <summary>

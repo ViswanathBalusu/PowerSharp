@@ -655,6 +655,8 @@ internal sealed partial class DisplayListComparison
             && Name(x.Orientation, y.Orientation, "orientation")
             && Int(x.BidiLevel, y.BidiLevel, "bidiLevel")
             && Str(x.Language, y.Language, "language")
+            && Num(x.SyntheticStyle.BoldWidth, y.SyntheticStyle.BoldWidth, "boldWidth")
+            && Num(x.SyntheticStyle.ObliqueAngle, y.SyntheticStyle.ObliqueAngle, "obliqueAngle")
             && Str(x.SourceText, y.SourceText, "sourceText")
             && Count(x.GlyphCount, y.GlyphCount, "glyphs")))
         {

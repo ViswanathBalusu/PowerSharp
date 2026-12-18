@@ -564,6 +564,70 @@ public sealed class PsdlCommandWriterTests
     }
 
     [TestMethod]
+    public void GlyphRuns_WriteTheirSyntheticStyle_AndApplyItToTheirOutlinesAndMatrices()
+    {
+        // Run 0 is plain; run 1 is the same glyph 65 twice with a bold width of 1/16 em and an oblique angle of 1/4 rad (both exact in float).
+        var style = new SyntheticStyle(0.0625f, 0.25f);
+        var builder = new DisplayListBuilder(new SizeF(200f, 300f));
+        builder.AddGlyphRun(Run(BoxGlyphFontFace.Default, 10f, 6f, [65u, 66u], new PointF(100f, 200f), null, "AB"));
+        builder.AddGlyphRun(Run(BoxGlyphFontFace.Default, 10f, 6f, [65u, 65u], new PointF(100f, 200f), null, "AA", style));
+
+        var file = PsdlFile.Read(Encode(builder.Build()));
+
+        // GLYPH_RUNS: the bold width 0.0625 is 0x3d800000 and the angle 0.25 is 0x3e800000 (little endian below); the plain run has 0 and 0.
+        Assert.AreEqual(
+            Hex("00000000 02000000 00002041 00000000 00000000 00 000000" +
+                "02000000 02000000 00002041 0000803d 0000803e 00 000000"),
+            Hex(file.Records(KindGlyphRuns, 24)));
+
+        // Three outlines: (65, plain) 0, (66, plain) 1 and (65, bold 1/16) 2, which both glyphs of the second run share.
+        ReadOnlySpan<byte> glyphs = file.Records(KindGlyphs, 32);
+        Assert.AreEqual(4 * 32, glyphs.Length);
+        Assert.AreEqual(0u, U32(glyphs, 0));
+        Assert.AreEqual(1u, U32(glyphs, 32));
+        Assert.AreEqual(2u, U32(glyphs, 64));
+        Assert.AreEqual(2u, U32(glyphs, 96));
+        ReadOnlySpan<byte> outlines = file.Records(KindGlyphOutlines, 24);
+        Assert.AreEqual(3 * 24, outlines.Length);
+
+        // The matrix of glyph 2 (the first of run 1) has the skew in M21: 10 tan(0.25) with the em size 10, and the pen position in M31, M32.
+        double expectedSkew = 10d * Math.Tan(0.25d);
+        Assert.AreEqual(expectedSkew, BinaryPrimitives.ReadSingleLittleEndian(glyphs[(64 + 12)..]), 1e-5);
+        Assert.AreEqual(10f, BinaryPrimitives.ReadSingleLittleEndian(glyphs[(64 + 4)..]));
+        Assert.AreEqual(-10f, BinaryPrimitives.ReadSingleLittleEndian(glyphs[(64 + 16)..]));
+        Assert.AreEqual(100f, BinaryPrimitives.ReadSingleLittleEndian(glyphs[(64 + 20)..]));
+        Assert.AreEqual(200f, BinaryPrimitives.ReadSingleLittleEndian(glyphs[(64 + 24)..]));
+        Assert.AreEqual(0f, BinaryPrimitives.ReadSingleLittleEndian(glyphs[12..]), "The plain run has no skew.");
+
+        // The stored outline 2 is the emboldened one: its points reach 1/32 em beyond the box of the plain glyph on every side.
+        Path plain = BoxGlyphFontFace.Default.GetOutline(65);
+        uint pointFirst = U32(outlines, (2 * 24) + 12);
+        uint pointCount = U32(outlines, (2 * 24) + 16);
+        Assert.IsGreaterThan((uint)plain.PointCount, pointCount, "Rounded joins add points.");
+        ReadOnlySpan<byte> points = file.Records(KindPathPoints, 8);
+        float minX = float.MaxValue;
+        float minY = float.MaxValue;
+        float maxX = float.MinValue;
+        float maxY = float.MinValue;
+        for (uint i = pointFirst; i < pointFirst + pointCount; i++)
+        {
+            float x = BinaryPrimitives.ReadSingleLittleEndian(points[(int)(i * 8)..]);
+            float y = BinaryPrimitives.ReadSingleLittleEndian(points[(int)((i * 8) + 4)..]);
+            minX = Math.Min(minX, x);
+            minY = Math.Min(minY, y);
+            maxX = Math.Max(maxX, x);
+            maxY = Math.Max(maxY, y);
+        }
+
+        const float Grow = 0.03125f;
+        const float Slack = 1e-3f;
+        Assert.AreEqual(plain.Bounds.Left - Grow, minX, Slack);
+        Assert.AreEqual(plain.Bounds.Top - Grow, minY, Slack);
+        Assert.AreEqual(plain.Bounds.Right + Grow, maxX, Slack);
+        Assert.AreEqual(plain.Bounds.Bottom + Grow, maxY, Slack);
+    }
+
+    [TestMethod]
     public void GlyphRunInfo_KeepsFaceGlyphIdsPositionsClustersAndText()
     {
         var other = new BoxGlyphFontFace("Other Box", 700, FontFaceStyle.Italic, faceIndex: 2);
@@ -735,11 +799,11 @@ public sealed class PsdlCommandWriterTests
         return builder.Build();
     }
 
-    private static GlyphRun Run(IFontFaceRef face, float emSize, float advance, uint[] glyphIds, PointF origin, string? language, string text)
+    private static GlyphRun Run(IFontFaceRef face, float emSize, float advance, uint[] glyphIds, PointF origin, string? language, string text, SyntheticStyle style = default)
     {
         float[] advances = [.. glyphIds.Select(_ => advance)];
         GlyphCluster[] clusters = [.. Enumerable.Range(0, glyphIds.Length).Select(static i => new GlyphCluster(i, 1))];
-        return GlyphRun.Create(face, emSize, glyphIds, GlyphPositions.FromAdvances(advances), origin, GlyphOrientation.Horizontal, 0, language, text, clusters);
+        return GlyphRun.Create(face, emSize, glyphIds, GlyphPositions.FromAdvances(advances), origin, GlyphOrientation.Horizontal, 0, language, text, clusters, new VerticalGlyphForm[glyphIds.Length], style);
     }
 
     private static Path Triangle()

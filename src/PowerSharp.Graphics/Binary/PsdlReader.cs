@@ -149,6 +149,7 @@ public static class PsdlReader
         // The geometry of the glyph runs from GLYPH_RUNS and GLYPHS, which the glyph-run information completes.
         private float[] _runEmSizes = [];
         private GlyphOrientation[] _runOrientations = [];
+        private SyntheticStyle[] _runStyles = [];
         private uint[] _runGlyphFirst = [];
         private uint[] _runGlyphCounts = [];
         private VerticalGlyphForm[] _glyphForms = [];
@@ -1384,6 +1385,7 @@ public static class PsdlReader
             int outlineCount = Section(PsdlSectionKind.GlyphOutlines).Count;
             _runEmSizes = new float[runs.Count];
             _runOrientations = new GlyphOrientation[runs.Count];
+            _runStyles = new SyntheticStyle[runs.Count];
             _runGlyphFirst = new uint[runs.Count];
             _runGlyphCounts = new uint[runs.Count];
             _glyphForms = new VerticalGlyphForm[glyphs.Count];
@@ -1407,10 +1409,6 @@ public static class PsdlReader
                     throw Fail(PsdlErrorClass.Malformed, r + 16, $"the oblique angle is {obliqueAngle}; its absolute value is below pi/2");
                 }
 
-                if (boldWidth != 0f || obliqueAngle != 0f)
-                {
-                    throw Fail(PsdlErrorClass.Unsupported, boldWidth != 0f ? r + 12 : r + 16, $"glyph run {i} has a synthetic bold width or oblique angle, which GlyphRun cannot represent yet");
-                }
 
                 var orientation = (GlyphOrientation)_v.Enum(r + 20, 1, "GlyphOrientation");
                 _v.Zero(r + 21, 3, "a reserved field of GLYPH_RUNS");
@@ -1431,6 +1429,7 @@ public static class PsdlReader
 
                 _runEmSizes[i] = emSize;
                 _runOrientations[i] = orientation;
+                _runStyles[i] = new SyntheticStyle(boldWidth, obliqueAngle);
                 _runGlyphFirst[i] = first;
                 _runGlyphCounts[i] = count;
             }
@@ -1539,7 +1538,8 @@ public static class PsdlReader
                         language,
                         sourceText,
                         clusters,
-                        _glyphForms.AsSpan((int)glyphFirst, glyphIds.Length));
+                        _glyphForms.AsSpan((int)glyphFirst, glyphIds.Length),
+                        _runStyles[i]);
                 }
                 catch (ArgumentException e)
                 {

@@ -5,7 +5,7 @@ The debug and golden text form of a display list, version 1. It is what `Display
 
 The words MUST, SHOULD and MAY are used as in RFC 2119. "Writer" means the canonical form: the one and only text that a display list has. "Reader" means what the parser accepts, which is more than the writer produces so that scenes can be written by hand (FR-DLS-092).
 
-Status of the types the format names: every construct below exists in `PowerSharp.Graphics` except the `bold` and `oblique` clauses of a glyph run (FR-DLS-063: `GlyphRun` does not carry its synthetic style yet), and the `Link` resource (`LinkTarget` of spec 03 section 4.8, still a placeholder in `DisplayList.Resources`). `StructureTag` with its associated content, its reading-order index and the roles `Link` and `Annot` is implemented (stories S03.15). The grammar of the link is final here; the writer and the reader implement it as its type lands.
+Status of the types the format names: every construct below exists in `PowerSharp.Graphics` except the `Link` resource (`LinkTarget` of spec 03 section 4.8, still a placeholder in `DisplayList.Resources`). `StructureTag` with its associated content, its reading-order index and the roles `Link` and `Annot` is implemented (stories S03.15), and so are the `bold` and `oblique` clauses of a glyph run, which carry `GlyphRun.SyntheticStyle` (FR-DLS-063, T03.07.07). The grammar of the link is final here; the writer and the reader implement it as its type lands.
 
 ## 1. Principles
 

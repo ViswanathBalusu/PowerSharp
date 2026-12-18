@@ -13,6 +13,7 @@ namespace PowerSharp.Graphics.Tests.Text;
 [TestCategory(TestCategories.Unit)]
 [Requirement("FR-DLS-060")]
 [Requirement("FR-DLS-065")]
+[Requirement("FR-DLS-063")]
 public sealed class GlyphRunTests
 {
     private const string Text = "Hello";
@@ -46,7 +47,8 @@ public sealed class GlyphRunTests
         int bidiLevel = 0,
         string? language = "en-US",
         string text = Text,
-        GlyphCluster[]? clusters = null)
+        GlyphCluster[]? clusters = null,
+        SyntheticStyle style = default)
     {
         return GlyphRun.Create(
             face ?? s_face,
@@ -58,7 +60,9 @@ public sealed class GlyphRunTests
             bidiLevel,
             language,
             text,
-            clusters ?? Clusters());
+            clusters ?? Clusters(),
+            new VerticalGlyphForm[(glyphIds ?? Ids()).Length],
+            style);
     }
 
     [TestMethod]
@@ -360,6 +364,8 @@ public sealed class GlyphRunTests
             Make(language: "EN-US"),
             Make(text: "hellO"),
             Make(clusters: otherClusters),
+            Make(style: new SyntheticStyle(0.02f, 0f)),
+            Make(style: new SyntheticStyle(0f, 0.2f)),
         ];
 
         foreach (GlyphRun other in others)
@@ -372,6 +378,80 @@ public sealed class GlyphRunTests
         Assert.IsFalse(baseline.Equals((object)"x"));
         Assert.IsFalse(baseline == null);
         Assert.IsTrue((GlyphRun?)null == null);
+    }
+
+    [TestMethod]
+    public void SyntheticStyle_DefaultsToNoneAndIsKeptAsGiven()
+    {
+        Assert.AreEqual(SyntheticStyle.None, Make().SyntheticStyle);
+        Assert.IsTrue(Make().SyntheticStyle.IsNone);
+
+        var style = new SyntheticStyle(0.04f, 0.2f);
+        GlyphRun run = Make(style: style);
+
+        Assert.AreEqual(0.04f, run.SyntheticStyle.BoldWidth);
+        Assert.AreEqual(0.2f, run.SyntheticStyle.ObliqueAngle);
+        Assert.AreEqual(style, run.SyntheticStyle);
+
+        // The overloads without a style give a run without one, also when forms are given.
+        var forms = new VerticalGlyphForm[5];
+        Assert.AreEqual(SyntheticStyle.None, GlyphRun.Create(s_face, 12f, Ids(), Positions(), default, GlyphOrientation.Horizontal, 0, null, Text, Clusters()).SyntheticStyle);
+        Assert.AreEqual(SyntheticStyle.None, GlyphRun.Create(s_face, 12f, Ids(), Positions(), default, GlyphOrientation.Horizontal, 0, null, Text, Clusters(), forms).SyntheticStyle);
+    }
+
+    [TestMethod]
+    public void SyntheticStyle_IsValidatedWithTheRest()
+    {
+        // A style cannot be built outside its range through its constructor; the run rejects what the constructor of the style rejects.
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Make(style: new SyntheticStyle(-0.01f, 0f)));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Make(style: new SyntheticStyle(float.NaN, 0f)));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Make(style: new SyntheticStyle(0f, MathF.PI / 2f)));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Make(style: new SyntheticStyle(0f, float.PositiveInfinity)));
+
+        // The widest valid style is accepted: an angle just inside the limit and a large width.
+        GlyphRun run = Make(style: new SyntheticStyle(1f, MathF.BitDecrement(MathF.PI / 2f)));
+        Assert.AreEqual(1f, run.SyntheticStyle.BoldWidth);
+        Assert.IsTrue(run.SyntheticStyle.IsOblique);
+
+        // Negative zero is stored as zero, so a run with -0 equals one with 0.
+        Assert.AreEqual(Make(), Make(style: new SyntheticStyle(-0f, -0f)));
+    }
+
+    [TestMethod]
+    public void Equality_TheSyntheticStyleIsPartOfTheRun()
+    {
+        var style = new SyntheticStyle(0.04f, 0.2f);
+        GlyphRun first = Make(style: style);
+        GlyphRun second = Make(face: new BoxGlyphFontFace(), style: new SyntheticStyle(0.04f, 0.2f));
+
+        Assert.AreEqual(first, second);
+        Assert.AreEqual(first.GetHashCode(), second.GetHashCode());
+
+        GlyphRun[] others =
+        [
+            Make(),
+            Make(style: new SyntheticStyle(0.05f, 0.2f)),
+            Make(style: new SyntheticStyle(0.04f, 0.21f)),
+            Make(style: new SyntheticStyle(0.04f, -0.2f)),
+            Make(style: new SyntheticStyle(0.04f, 0f)),
+        ];
+        foreach (GlyphRun other in others)
+        {
+            Assert.AreNotEqual(first, other, other.SyntheticStyle.ToString());
+            Assert.IsFalse(first == other);
+        }
+
+        Assert.AreNotEqual(Make().GetHashCode(), first.GetHashCode());
+    }
+
+    [TestMethod]
+    public void ToString_NamesTheSyntheticStyleOnlyWhenThereIsOne()
+    {
+        string plain = Make().ToString();
+        string styled = Make(style: new SyntheticStyle(0.04f, 0.2f)).ToString();
+
+        Assert.IsFalse(plain.Contains("bold", StringComparison.Ordinal));
+        Assert.AreEqual(plain[..^1] + ", bold 0.04 oblique 0.2)", styled);
     }
 
     [TestMethod]

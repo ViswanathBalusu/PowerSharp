@@ -517,6 +517,49 @@ public sealed class PsdlReaderTests
     }
 
     [TestMethod]
+    public void GlyphRuns_KeepTheirSyntheticStyleThroughTheFile()
+    {
+        var style = new SyntheticStyle(0.0625f, 0.25f);
+        var builder = new DisplayListBuilder(new SizeF(100f, 100f));
+        PaintId red = builder.AddPaint(new SolidPaint(s_red));
+        builder.DrawGlyphRun(builder.AddGlyphRun(Run(BoxGlyphFontFace.Default, 10f, [1u, 2u], "ab")), red);
+        builder.DrawGlyphRun(builder.AddGlyphRun(Run(BoxGlyphFontFace.Default, 10f, [1u, 2u], "ab", style: style)), red);
+        builder.DrawGlyphRun(builder.AddGlyphRun(Run(BoxGlyphFontFace.Default, 10f, [1u], "a", style: new SyntheticStyle(0.125f, -0.5f))), red);
+        DisplayList list = builder.Build();
+        byte[] file = Encode(list);
+
+        DisplayList read = PsdlReader.Read(file, new PsdlReadOptions { FontFaceResolver = new BoxFaces() });
+
+        Assert.AreEqual(3, read.Resources.GlyphRunCount, "The runs differ in their style, so they are three resources.");
+        Assert.AreEqual(SyntheticStyle.None, ((GlyphRun)read.Resources[new GlyphRunId(0)]).SyntheticStyle);
+        Assert.AreEqual(style, ((GlyphRun)read.Resources[new GlyphRunId(1)]).SyntheticStyle);
+        Assert.AreEqual(new SyntheticStyle(0.125f, -0.5f), ((GlyphRun)read.Resources[new GlyphRunId(2)]).SyntheticStyle);
+        Assert.IsNull(DisplayListComparer.FindFirstDifference(list, read));
+        Assert.AreEqual(DisplayListTextWriter.ToText(list), DisplayListTextWriter.ToText(read));
+        CollectionAssert.AreEqual(file, Encode(read));
+    }
+
+    [TestMethod]
+    public void GlyphRuns_WithABoldWidthOrAnObliqueAngleOutOfRange_AreMalformed()
+    {
+        var builder = new DisplayListBuilder(new SizeF(100f, 100f));
+        builder.DrawGlyphRun(builder.AddGlyphRun(Run(BoxGlyphFontFace.Default, 10f, [1u], "a", style: new SyntheticStyle(0.0625f, 0.25f))), builder.AddPaint(new SolidPaint(s_red)));
+        byte[] file = Encode(builder.Build());
+        int record = FindSection(file, 16) + 8;
+        var faces = new BoxFaces();
+        Assert.AreEqual(1, PsdlReader.Read(file, new PsdlReadOptions { FontFaceResolver = faces }).Resources.GlyphRunCount);
+
+        // The bold width is the f32 at 12 of the 24-byte record and the angle the one at 16.
+        byte[] negative = (byte[])file.Clone();
+        BinaryPrimitives.WriteSingleLittleEndian(negative.AsSpan(record + 12), -0.5f);
+        byte[] flat = (byte[])file.Clone();
+        BinaryPrimitives.WriteSingleLittleEndian(flat.AsSpan(record + 16), MathF.PI / 2f);
+
+        AssertRejected(negative, "Malformed", record + 12, faces: faces);
+        AssertRejected(flat, "Malformed", record + 16, faces: faces);
+    }
+
+    [TestMethod]
     public void NullOptions_AreRejected()
     {
         Assert.ThrowsExactly<ArgumentNullException>(() => PsdlReader.Read(Example(), null!));
@@ -679,11 +722,11 @@ public sealed class PsdlReaderTests
         return builder.Build();
     }
 
-    private static GlyphRun Run(IFontFaceRef face, float emSize, uint[] glyphIds, string text, string? language = null, int bidiLevel = 0)
+    private static GlyphRun Run(IFontFaceRef face, float emSize, uint[] glyphIds, string text, string? language = null, int bidiLevel = 0, SyntheticStyle style = default)
     {
         float[] advances = [.. glyphIds.Select(_ => emSize * 0.6f)];
         GlyphCluster[] clusters = [.. Enumerable.Range(0, glyphIds.Length).Select(i => new GlyphCluster(Math.Min(i, text.Length), text.Length == 0 ? 0 : 1))];
-        return GlyphRun.Create(face, emSize, glyphIds, GlyphPositions.FromAdvances(advances), new PointF(50f, 60f), GlyphOrientation.Horizontal, bidiLevel, language, text, clusters);
+        return GlyphRun.Create(face, emSize, glyphIds, GlyphPositions.FromAdvances(advances), new PointF(50f, 60f), GlyphOrientation.Horizontal, bidiLevel, language, text, clusters, new VerticalGlyphForm[glyphIds.Length], style);
     }
 
     private static Path Triangle()
