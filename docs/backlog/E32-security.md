@@ -664,7 +664,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.10.02 — LabelInfo part
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T32.10.01
 - Spec: FR-SEC-180, FR-SEC-181, FR-SEC-183, SR-SEC-012
