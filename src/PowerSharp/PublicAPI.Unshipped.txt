@@ -7239,3 +7239,26 @@ static PowerSharp.Formatting.SolidFill.operator ==(PowerSharp.Formatting.SolidFi
 virtual PowerSharp.Formatting.Fill.EqualityContract.get -> System.Type!
 virtual PowerSharp.Formatting.Fill.Equals(PowerSharp.Formatting.Fill? other) -> bool
 virtual PowerSharp.Formatting.Fill.PrintMembers(System.Text.StringBuilder! builder) -> bool
+PowerSharp.AgentInterface.ChangeSet
+PowerSharp.AgentInterface.ChangeSet.ChangeCount.get -> int
+PowerSharp.AgentInterface.ChangeSet.Id.get -> long
+PowerSharp.AgentInterface.ChangeSet.IsReversible.get -> bool
+PowerSharp.AgentInterface.ChangeSet.Label.get -> string?
+PowerSharp.AgentInterface.ChangeSet.SizeBytes.get -> long
+PowerSharp.AgentInterface.ChangeSet.Source.get -> PowerSharp.AgentInterface.ChangeSetSource
+PowerSharp.AgentInterface.ChangeSet.VersionAfter.get -> long
+PowerSharp.AgentInterface.ChangeSet.VersionBefore.get -> long
+PowerSharp.AgentInterface.ChangeSetScope
+PowerSharp.AgentInterface.ChangeSetScope.Dispose() -> void
+PowerSharp.AgentInterface.ChangeSetScope.End() -> PowerSharp.AgentInterface.ChangeSet?
+PowerSharp.AgentInterface.ChangeSetScope.IsOpen.get -> bool
+PowerSharp.AgentInterface.ChangeSetScope.Label.get -> string?
+PowerSharp.AgentInterface.ChangeSetSource
+PowerSharp.AgentInterface.ChangeSetSource.Batch = 0 -> PowerSharp.AgentInterface.ChangeSetSource
+PowerSharp.AgentInterface.ChangeSetSource.Call = 1 -> PowerSharp.AgentInterface.ChangeSetSource
+PowerSharp.AgentInterface.ChangeSetSource.Scope = 2 -> PowerSharp.AgentInterface.ChangeSetSource
+PowerSharp.AgentInterface.History.PresentationHistory.BeginChangeSet(string? label = null) -> PowerSharp.AgentInterface.ChangeSetScope!
+PowerSharp.AgentInterface.History.PresentationHistory.ChangeSets.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ChangeSet!>!
+PowerSharp.AgentInterface.History.PresentationHistory.EvictedCount.get -> long
+PowerSharp.AgentInterface.History.PresentationHistory.IsScopeOpen.get -> bool
+PowerSharp.AgentInterface.History.PresentationHistory.UsedBytes.get -> long

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace PowerSharp.AgentInterface;
 
@@ -73,6 +74,42 @@ internal abstract class ChangeRecord
     /// <summary>Gets a value indicating whether the change can be undone.</summary>
     public bool IsReversible => Kind != ChangeRecordKind.Irreversible;
 
+    /// <summary>
+    /// Gets the memory that holding this record keeps, in bytes, estimated for the history budget (spec 38 FR-AIX-152): the record object, what
+    /// it copies to undo the change, and <see cref="RetainedNodeBytes"/> for each detached node it keeps alive. The estimate is a pure
+    /// function of the record, so that it is the same on every run.
+    /// </summary>
+    internal virtual long EstimatedBytes => RecordBytes;
+
+    /// <summary>The size of a record object with the four members every record has: 64 bytes.</summary>
+    internal const long RecordBytes = 64;
+
+    /// <summary>The size counted for a detached node that a record keeps alive: 256 bytes; its descendants and blobs are not counted.</summary>
+    internal const long RetainedNodeBytes = 256;
+
+    /// <summary>The size of an object reference: 8 bytes.</summary>
+    internal const long ReferenceBytes = 8;
+
+    /// <summary>The size of the header of an array: 24 bytes.</summary>
+    internal const long ArrayHeaderBytes = 24;
+
+    /// <summary>Returns the size of <paramref name="text"/> on the heap: 22 bytes of header and terminator and 2 bytes for each UTF-16 code unit.</summary>
+    /// <param name="text">The string.</param>
+    /// <returns>The size in bytes.</returns>
+    private protected static long StringBytes(string text)
+    {
+        return 22 + (2L * text.Length);
+    }
+
+    /// <summary>Returns the size of an array of <paramref name="count"/> elements of <paramref name="elementBytes"/> bytes each.</summary>
+    /// <param name="count">The number of elements.</param>
+    /// <param name="elementBytes">The size of one element.</param>
+    /// <returns>The size in bytes.</returns>
+    private protected static long ArrayBytes(int count, long elementBytes)
+    {
+        return ArrayHeaderBytes + (count * elementBytes);
+    }
+
     /// <summary>Undoes the change. Called by the transaction, in reverse order, with its journal suspended.</summary>
     internal abstract void Undo();
 
@@ -103,6 +140,9 @@ internal sealed class FieldChangeRecord<T> : ChangeRecord
 
     /// <summary>Gets the value the field held before the change.</summary>
     public T OldValue => _oldValue;
+
+    /// <inheritdoc/>
+    internal override long EstimatedBytes => RecordBytes + sizeof(long) + Unsafe.SizeOf<T>() + (_oldValue is string text ? StringBytes(text) : 0);
 
     /// <inheritdoc/>
     internal override void Undo()
@@ -143,6 +183,9 @@ internal sealed class SlotChangeRecord<TChild> : ChangeRecord
     }
 
     /// <inheritdoc/>
+    internal override long EstimatedBytes => RecordBytes + (5 * ReferenceBytes) + (_oldChild is null ? 0 : RetainedNodeBytes);
+
+    /// <inheritdoc/>
     internal override void Undo()
     {
         ref TChild? slot = ref _slots is null ? ref FieldAddress.At<TChild?>(_owner, _offset) : ref _slots[_index];
@@ -180,6 +223,33 @@ internal sealed class CollectionChangeRecord : ChangeRecord
     public IReadOnlyList<ModelNode> Removed => _edit.Items ?? [];
 
     /// <inheritdoc/>
+    internal override long EstimatedBytes
+    {
+        get
+        {
+            // The description of the edit (nine members), the nodes it keeps alive, and the payloads of the anchors it shifted.
+            long bytes = RecordBytes + (9 * ReferenceBytes);
+            switch (_edit.Kind)
+            {
+                case CollectionEditKind.Insert:
+                case CollectionEditKind.Move:
+                    break;
+                case CollectionEditKind.InsertRange:
+                    bytes += ArrayBytes(_edit.Count, ReferenceBytes);
+                    break;
+                case CollectionEditKind.Clear:
+                    bytes += ArrayBytes(_edit.Items?.Length ?? 0, ReferenceBytes + RetainedNodeBytes);
+                    break;
+                default:
+                    bytes += _edit.Item is null ? 0 : RetainedNodeBytes;
+                    break;
+            }
+
+            return _edit.AnchorsBefore is { } anchors ? bytes + ArrayBytes(anchors.Length, ReferenceBytes) : bytes;
+        }
+    }
+
+    /// <inheritdoc/>
     internal override void Undo()
     {
         _edit.Collection.Undo(in _edit);
@@ -213,6 +283,9 @@ internal sealed class PreservedChangeRecord : ChangeRecord
     }
 
     /// <inheritdoc/>
+    internal override long EstimatedBytes => RecordBytes + (2 * ReferenceBytes) + ArrayBytes(_before.Length, ReferenceBytes);
+
+    /// <inheritdoc/>
     internal override void Undo()
     {
         _content.RestorePayloads(_before);
@@ -233,6 +306,9 @@ internal sealed class ListChangeRecord<T> : ChangeRecord
         _list = list;
         _before = [.. list];
     }
+
+    /// <inheritdoc/>
+    internal override long EstimatedBytes => RecordBytes + (2 * ReferenceBytes) + ArrayBytes(_before.Length, Unsafe.SizeOf<T>());
 
     /// <inheritdoc/>
     internal override void Undo()
@@ -256,6 +332,9 @@ internal sealed class SetChangeRecord<T> : ChangeRecord
         _set = set;
         _before = [.. set];
     }
+
+    /// <inheritdoc/>
+    internal override long EstimatedBytes => RecordBytes + (2 * ReferenceBytes) + ArrayBytes(_before.Length, Unsafe.SizeOf<T>());
 
     /// <inheritdoc/>
     internal override void Undo()

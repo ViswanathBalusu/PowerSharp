@@ -43,20 +43,36 @@ internal enum DeckTransactionState
 /// (<see cref="PresentationVersion.RestoreAfterExactRollback"/>), so that a dry run or a rejected batch leaves it unchanged (FR-AIX-032).
 /// Like every mutation, a transaction is single-threaded (spec 01 section 8). Disposing an open transaction rolls it back.
 /// </para>
+/// <para>
+/// History (spec 38 section 6.5) keeps one <em>ambient</em> transaction (<see cref="BeginAmbient"/>) attached to the presentation as the
+/// journal whenever no real transaction is open, so that mutations made outside a transaction are described too. It never commits, rolls back
+/// or nests: history takes what it recorded with <see cref="Drain"/> after each mutating call. A real transaction takes the journal over while
+/// it is open and gives it back to the ambient one when it ends.
+/// </para>
 /// </remarks>
 internal sealed class DeckTransaction : IChangeJournal, IDisposable
 {
     private readonly PresentationVersion _stamp;
     private readonly List<ChangeRecord> _records = [];
     private readonly List<Savepoint> _savepoints = [];
+    private readonly IChangeJournal? _previousJournal;
     private int _irreversibleCount;
+    private long _versionAtFirstRecord;
 
-    private DeckTransaction(Presentation presentation)
+    private DeckTransaction(Presentation presentation, bool ambient)
     {
         Presentation = presentation;
         _stamp = presentation.VersionStamp;
         VersionBefore = _stamp.Current;
+        IsAmbient = ambient;
+        _previousJournal = ambient ? null : _stamp.Journal;
     }
+
+    /// <summary>Gets a value indicating whether this is the ambient transaction of history, which records for good and never ends.</summary>
+    public bool IsAmbient { get; }
+
+    /// <summary>Gets a value indicating whether the ambient transaction was detached from the presentation (history was replaced).</summary>
+    public bool IsDetached { get; private set; }
 
     /// <summary>Gets the presentation the transaction changes.</summary>
     public Presentation Presentation { get; }
@@ -114,8 +130,33 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
                 "A transaction is already open on the presentation. Commit or roll it back first, or nest with a savepoint of the open transaction.");
         }
 
-        var transaction = new DeckTransaction(presentation);
+        // History takes what the ambient transaction recorded before this transaction takes the journal over.
+        events.RaiseBeginning();
+        var transaction = new DeckTransaction(presentation, ambient: false);
         events.Open = transaction;
+        presentation.VersionStamp.SetJournal(transaction);
+        return transaction;
+    }
+
+    /// <summary>
+    /// Starts the ambient transaction of history on <paramref name="presentation"/>: it becomes the journal that describes every mutation made
+    /// while no real transaction is open.
+    /// </summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <returns>The ambient transaction. Take its records with <see cref="Drain"/>; end it with <see cref="Detach"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ObjectDisposedException"><paramref name="presentation"/> was disposed.</exception>
+    /// <exception cref="InvalidOperationException">A transaction is open on the presentation, or another journal is attached to it.</exception>
+    public static DeckTransaction BeginAmbient(Presentation presentation)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        ObjectDisposedException.ThrowIf(presentation.IsDisposed, presentation);
+        if (GetOpen(presentation) is not null || presentation.VersionStamp.Journal is not null)
+        {
+            throw new InvalidOperationException("History cannot be turned on while a transaction is open on the presentation. Commit or roll it back first.");
+        }
+
+        var transaction = new DeckTransaction(presentation, ambient: true);
         presentation.VersionStamp.SetJournal(transaction);
         return transaction;
     }
@@ -137,6 +178,7 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
     public Savepoint CreateSavepoint(string? name = null)
     {
         ThrowIfNotOpen();
+        ThrowIfAmbient();
         var savepoint = new Savepoint(this, _records.Count, _savepoints.Count, name);
         _savepoints.Add(savepoint);
         return savepoint;
@@ -174,10 +216,88 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
     public ChangeSet Commit()
     {
         ThrowIfNotOpen();
+        ThrowIfAmbient();
         Close(DeckTransactionState.Committed);
-        var changes = new ChangeSet(Presentation, VersionBefore, _stamp.Current, [.. _records], IsReversible);
+        var changes = new ChangeSet(Presentation, ChangeSetSource.Batch, null, VersionBefore, _stamp.Current, [.. _records], IsReversible);
         DeckTransactionEvents.Of(Presentation).Publish(changes);
         return changes;
+    }
+
+    /// <summary>
+    /// Takes the changes recorded since the last call out of the ambient transaction of history, which goes on recording. The caller owns the
+    /// returned records; the model nodes that the transaction tracks while they are detached stay tracked unless asked otherwise.
+    /// </summary>
+    /// <param name="untrack">
+    /// <see langword="true"/> to end the tracking of detached subtrees that the records mention, as a commit does; <see langword="false"/> to
+    /// keep them tracked until <see cref="UntrackNodes"/> is called, so that changes made to them meanwhile are recorded too.
+    /// </param>
+    /// <param name="isReversible"><see langword="true"/> when every returned change can be undone.</param>
+    /// <param name="versionBefore">The presentation version before the first returned change, or the current version when there is none.</param>
+    /// <returns>The changes in the order they happened, or an empty array.</returns>
+    /// <exception cref="InvalidOperationException">The transaction is not the ambient transaction of history.</exception>
+    public ChangeRecord[] Drain(bool untrack, out bool isReversible, out long versionBefore)
+    {
+        if (!IsAmbient)
+        {
+            throw new InvalidOperationException("Only the ambient transaction of history can be drained.");
+        }
+
+        versionBefore = _records.Count > 0 ? _versionAtFirstRecord : _stamp.Current;
+        isReversible = _irreversibleCount == 0;
+        ChangeRecord[] records = [.. _records];
+        _records.Clear();
+        _irreversibleCount = 0;
+        if (untrack)
+        {
+            UntrackNodes(records, _stamp);
+        }
+
+        return records;
+    }
+
+    /// <summary>Ends the tracking of the detached subtrees that <paramref name="records"/> mention, so that they are plainly detached.</summary>
+    /// <param name="records">The records of a change set.</param>
+    /// <param name="stamp">The version stamp of the presentation.</param>
+    internal static void UntrackNodes(IReadOnlyList<ChangeRecord> records, PresentationVersion stamp)
+    {
+        foreach (ChangeRecord record in records)
+        {
+            switch (record)
+            {
+                case CollectionChangeRecord { Kind: ChangeRecordKind.Clear } clear:
+                    foreach (ModelNode removed in clear.Removed)
+                    {
+                        removed.Untrack(stamp);
+                    }
+
+                    break;
+                case { Node: { } node }:
+                    node.Untrack(stamp);
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+    /// <summary>Detaches the ambient transaction from the presentation: it stops describing mutations and drops what it recorded.</summary>
+    /// <exception cref="InvalidOperationException">The transaction is not the ambient transaction of history.</exception>
+    public void Detach()
+    {
+        if (!IsAmbient)
+        {
+            throw new InvalidOperationException("Only the ambient transaction of history can be detached.");
+        }
+
+        IsDetached = true;
+        if (ReferenceEquals(_stamp.Journal, this))
+        {
+            _stamp.SetJournal(null);
+        }
+
+        UntrackNodes(_records, _stamp);
+        _records.Clear();
+        _irreversibleCount = 0;
     }
 
     /// <summary>Undoes every recorded change, in reverse order, and ends the transaction. Changes recorded as irreversible stay.</summary>
@@ -185,6 +305,7 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
     public void Rollback()
     {
         ThrowIfNotOpen();
+        ThrowIfAmbient();
         UndoTo(0, keepOpen: false);
         Close(DeckTransactionState.RolledBack);
     }
@@ -192,7 +313,15 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
     /// <summary>Rolls the transaction back when it is still open; does nothing otherwise.</summary>
     public void Dispose()
     {
-        if (IsOpen)
+        if (IsAmbient)
+        {
+            // The ambient transaction describes changes that stay; it is never rolled back.
+            if (!IsDetached)
+            {
+                Detach();
+            }
+        }
+        else if (IsOpen)
         {
             Rollback();
         }
@@ -267,6 +396,12 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
 
     private void Add(ChangeRecord record)
     {
+        if (_records.Count == 0)
+        {
+            // The journal hears of a mutation before it is recorded, so this is the version before the first change.
+            _versionAtFirstRecord = _stamp.Current;
+        }
+
         _records.Add(record);
         if (!record.IsReversible)
         {
@@ -335,32 +470,16 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
     private void Close(DeckTransactionState state)
     {
         State = state;
-        _stamp.SetJournal(null);
+
+        // The journal goes back to the one that the transaction took over (the ambient transaction of history), unless history was turned off meanwhile.
+        _stamp.SetJournal(_previousJournal is DeckTransaction { IsDetached: true } ? null : _previousJournal);
         var events = DeckTransactionEvents.Of(Presentation);
         if (ReferenceEquals(events.Open, this))
         {
             events.Open = null;
         }
 
-        foreach (ChangeRecord record in _records)
-        {
-            switch (record)
-            {
-                case CollectionChangeRecord { Kind: ChangeRecordKind.Clear } clear:
-                    foreach (ModelNode removed in clear.Removed)
-                    {
-                        removed.Untrack(_stamp);
-                    }
-
-                    break;
-                case { Node: { } node }:
-                    node.Untrack(_stamp);
-                    break;
-                default:
-                    break;
-            }
-        }
-
+        UntrackNodes(_records, _stamp);
         EndSavepointsFrom(0);
     }
 
@@ -394,6 +513,14 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
         _savepoints.RemoveRange(index, _savepoints.Count - index);
     }
 
+    private void ThrowIfAmbient()
+    {
+        if (IsAmbient)
+        {
+            throw new InvalidOperationException("The ambient transaction of history cannot be committed, rolled back or nested; history drains it.");
+        }
+    }
+
     private void ThrowIfNotOpen()
     {
         if (!IsOpen)
@@ -409,34 +536,6 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
     }
 }
 
-/// <summary>The changes a <see cref="DeckTransaction"/> committed, published once per commit.</summary>
-internal sealed class ChangeSet
-{
-    internal ChangeSet(Presentation presentation, long versionBefore, long versionAfter, ChangeRecord[] records, bool isReversible)
-    {
-        Presentation = presentation;
-        VersionBefore = versionBefore;
-        VersionAfter = versionAfter;
-        Records = records;
-        IsReversible = isReversible;
-    }
-
-    /// <summary>Gets the presentation the changes were made to.</summary>
-    public Presentation Presentation { get; }
-
-    /// <summary>Gets the presentation version when the transaction began.</summary>
-    public long VersionBefore { get; }
-
-    /// <summary>Gets the presentation version when the transaction committed.</summary>
-    public long VersionAfter { get; }
-
-    /// <summary>Gets the changes in the order they happened.</summary>
-    public IReadOnlyList<ChangeRecord> Records { get; }
-
-    /// <summary>Gets a value indicating whether every change can be undone (for history, spec 38 section 6.5).</summary>
-    public bool IsReversible { get; }
-}
-
 /// <summary>
 /// The transaction state the agent layer keeps for one presentation, in <see cref="PresentationVersion.AgentState"/>: the open
 /// transaction and the handlers of committed change sets (history and change feeds, spec 38 section 6.5).
@@ -445,6 +544,12 @@ internal sealed class DeckTransactionEvents
 {
     /// <summary>Raised once per commit, after the transaction ended, with its change set. A handler must not throw.</summary>
     public event Action<ChangeSet>? Committed;
+
+    /// <summary>
+    /// Raised when a transaction is about to begin, before it takes the journal over; history takes what the ambient transaction recorded
+    /// until then. A handler must not throw and must not change the presentation.
+    /// </summary>
+    public event Action? Beginning;
 
     /// <summary>Gets or sets the transaction open on the presentation.</summary>
     internal DeckTransaction? Open { get; set; }
@@ -470,5 +575,10 @@ internal sealed class DeckTransactionEvents
     internal void Publish(ChangeSet changes)
     {
         Committed?.Invoke(changes);
+    }
+
+    internal void RaiseBeginning()
+    {
+        Beginning?.Invoke();
     }
 }

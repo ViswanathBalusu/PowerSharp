@@ -1,13 +1,14 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.History;
 
 namespace PowerSharp;
 
 // The history of the presentation (spec 38 section 6.5, FR-AIX-040, T38.06.01): opt-in through CreateOptions.EnableHistory and
-// LoadOptions.EnableHistory, carried by Presentation.History from then on. Recording, undo, redo and checkpoints arrive with the
-// later tasks of S38.06.
+// LoadOptions.EnableHistory, carried by Presentation.History from then on. Change sets are recorded by T38.06.02; undo, redo and
+// checkpoints arrive with the later tasks of S38.06.
 public sealed partial class Presentation
 {
     private PresentationHistory? _history;
@@ -24,8 +25,18 @@ public sealed partial class Presentation
     /// <returns>The history.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="options"/> is invalid.</exception>
+    /// <exception cref="InvalidOperationException">A transaction is open on the presentation.</exception>
     internal PresentationHistory EnableHistory(HistoryOptions options)
     {
+        ArgumentNullException.ThrowIfNull(options);
+        options.Validate();
+        if (DeckTransaction.GetOpen(this) is not null)
+        {
+            throw new InvalidOperationException("History cannot be turned on while a transaction is open on the presentation. Commit or roll it back first.");
+        }
+
+        // The old history stops observing and gives the journal back before the new one takes it.
+        _history?.Detach();
         var history = new PresentationHistory(this, options);
         _history = history;
         return history;
