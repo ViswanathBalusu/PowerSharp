@@ -36,8 +36,8 @@ internal delegate void RunPropertiesElementReader(PptxReadContext context, PptxP
 /// <para>
 /// <b>Attributes.</b> The 11 attributes map as spec 11 section 5.2 says; an attribute that is not there stays undeclared and a value that is not of its type is reported by the value
 /// reader and left undeclared. A value outside the range of its type is clamped with PS1103 (SR-TXT-162): <c>marL</c> and <c>marR</c> into 0 to 51206400 EMU and <c>indent</c> into
-/// -51206400 to 51206400 EMU. A <c>lvl</c> above 8 is clamped to 8 with PS1102 (SR-TXT-041); a <c>lvl</c> below 0 is clamped to 0 with PS1103. <c>lvl</c> is read on every element name, and
-/// has no effect on the inheritance inside a list style. A negative <c>defTabSz</c> is kept and reported with PS1103 (FR-TXT-047). A token that is not in the schema is kept as an
+/// -51206400 to 51206400 EMU; the lexical value of the file of every clamped value, <c>lvl</c> included, is kept for the writer (<see cref="TextValueForms"/>). A <c>lvl</c> above 8
+/// is clamped to 8 with PS1102 (SR-TXT-041); a <c>lvl</c> below 0 is clamped to 0 with PS1103. <c>lvl</c> is read on every element name, and has no effect on the inheritance inside a list style. A negative <c>defTabSz</c> is kept and reported with PS1103 (FR-TXT-047). A token that is not in the schema is kept as an
 /// unknown member with its token and reported with PS1103 (SR-TXT-167).
 /// </para>
 /// <para>
@@ -65,6 +65,15 @@ internal delegate void RunPropertiesElementReader(PptxReadContext context, PptxP
 /// </remarks>
 internal static class ParagraphPropertiesReader
 {
+    /// <summary>The slot of <c>a:buSzPct@val</c> on the paragraph properties, for its lexical value (<see cref="TextValueForms"/>).</summary>
+    internal const string BulletSizePercentSlot = "buSzPct@val";
+
+    /// <summary>The slot of <c>a:buSzPts@val</c> on the paragraph properties, for its lexical value (<see cref="TextValueForms"/>).</summary>
+    internal const string BulletSizePointsSlot = "buSzPts@val";
+
+    /// <summary>The slot of <c>a:buAutoNum@startAt</c> on the paragraph properties, for its lexical value (<see cref="TextValueForms"/>).</summary>
+    internal const string StartAtSlot = "buAutoNum@startAt";
+
     private const long MaxMargin = 51_206_400;
 
     private static readonly FrozenSet<string> s_attributes = new[]
@@ -131,21 +140,30 @@ internal static class ParagraphPropertiesReader
         }
     }
 
+    /// <summary>Gives the slot of the value of a spacing element on the paragraph properties, for its lexical value (<see cref="TextValueForms"/>).</summary>
+    /// <param name="element">The local name of the spacing element: <c>lnSpc</c>, <c>spcBef</c> or <c>spcAft</c>.</param>
+    /// <param name="unit">The form of the spacing: <c>a:spcPct</c> or <c>a:spcPts</c>.</param>
+    /// <returns>The name of the slot.</returns>
+    internal static string SpacingSlot(string element, TextSpacingUnit unit)
+    {
+        return string.Concat(element, unit == TextSpacingUnit.Points ? "/spcPts@val" : "/spcPct@val");
+    }
+
     private static void ReadAttributes(PptxReadContext context, PptxPartReader reader, PptxValueReader values, ParagraphProperties target)
     {
-        if (TextReadSupport.TryReadClampedLength(context, reader, values, "marL", 0, MaxMargin, out Length marginLeft))
+        if (TextValueForms.TryReadLength(context, reader, values, "marL", 0, MaxMargin, out Length marginLeft, new(target, "marL")))
         {
             target.MarginLeft = marginLeft;
         }
 
-        if (TextReadSupport.TryReadClampedLength(context, reader, values, "marR", 0, MaxMargin, out Length marginRight))
+        if (TextValueForms.TryReadLength(context, reader, values, "marR", 0, MaxMargin, out Length marginRight, new(target, "marR")))
         {
             target.MarginRight = marginRight;
         }
 
         ReadLevel(context, reader, values, target);
 
-        if (TextReadSupport.TryReadClampedLength(context, reader, values, "indent", -MaxMargin, MaxMargin, out Length indent))
+        if (TextValueForms.TryReadLength(context, reader, values, "indent", -MaxMargin, MaxMargin, out Length indent, new(target, "indent")))
         {
             target.Indent = indent;
         }
@@ -194,7 +212,7 @@ internal static class ParagraphPropertiesReader
         }
     }
 
-    // ST_TextIndentLevelType is 0 to 8. A level above 8 is PS1102 and 8; a negative level is PS1103 and 0.
+    // ST_TextIndentLevelType is 0 to 8. A level above 8 is PS1102 and 8; a negative level is PS1103 and 0. The lexical value of a clamped level is kept (SR-TXT-162).
     private static void ReadLevel(PptxReadContext context, PptxPartReader reader, PptxValueReader values, ParagraphProperties target)
     {
         if (!values.TryReadInteger("lvl", int.MinValue, int.MaxValue, out long level))
@@ -202,6 +220,8 @@ internal static class ParagraphPropertiesReader
             return;
         }
 
+        var slot = new TextValueForms.ValueSlot(target, "lvl");
+        long declared = level;
         if (level > 8)
         {
             context.Scope.Diagnostics.Report(DiagnosticDescriptors.ParagraphLevelAbove8, reader.CurrentLocation("lvl"), default, string.Concat(reader.LocalName, "@lvl"));
@@ -211,6 +231,15 @@ internal static class ParagraphPropertiesReader
         {
             TextReadSupport.ReportInvalidValue(context, reader, "lvl");
             level = 0;
+        }
+
+        if (level != declared && reader.GetAttribute("lvl") is { } token)
+        {
+            TextValueForms.KeepOriginal(slot, token, declared, level);
+        }
+        else
+        {
+            TextValueForms.Forget(slot);
         }
 
         target.Level = (int)level;
@@ -266,13 +295,13 @@ internal static class ParagraphPropertiesReader
                 switch (_reader.LocalName)
                 {
                     case "lnSpc":
-                        ReadSpacingChoice(index, ref _hasLineSpacing, static (target, spacing) => target.LineSpacing = spacing);
+                        ReadSpacingChoice(index, "lnSpc", ref _hasLineSpacing, static (target, spacing) => target.LineSpacing = spacing);
                         return;
                     case "spcBef":
-                        ReadSpacingChoice(index, ref _hasSpaceBefore, static (target, spacing) => target.SpaceBefore = spacing);
+                        ReadSpacingChoice(index, "spcBef", ref _hasSpaceBefore, static (target, spacing) => target.SpaceBefore = spacing);
                         return;
                     case "spcAft":
-                        ReadSpacingChoice(index, ref _hasSpaceAfter, static (target, spacing) => target.SpaceAfter = spacing);
+                        ReadSpacingChoice(index, "spcAft", ref _hasSpaceAfter, static (target, spacing) => target.SpaceAfter = spacing);
                         return;
                     case "buClrTx":
                     case "buClr":
@@ -328,22 +357,22 @@ internal static class ParagraphPropertiesReader
             return true;
         }
 
-        private void ReadSpacingChoice(int index, ref bool taken, Action<ParagraphProperties, TextSpacing> assign)
+        private void ReadSpacingChoice(int index, string element, ref bool taken, Action<ParagraphProperties, TextSpacing> assign)
         {
             if (!Claim(ref taken))
             {
                 return;
             }
 
-            if (ReadSpacing() is { } spacing)
+            if (ReadSpacing(element) is { } spacing)
             {
                 assign(_target, spacing);
                 _tracker.Add(index);
             }
         }
 
-        // The reader is on a:lnSpc, a:spcBef or a:spcAft: the first child is the choice, a later one is a duplicate.
-        private TextSpacing? ReadSpacing()
+        // The reader is on a:lnSpc, a:spcBef or a:spcAft, whose name is element: the first child is the choice, a later one is a duplicate.
+        private TextSpacing? ReadSpacing(string element)
         {
             int depth = _reader.Depth;
             if (_reader.IsEmptyElement)
@@ -376,15 +405,25 @@ internal static class ParagraphPropertiesReader
                     hasChoice = true;
                     if (TextReadSupport.IsDrawingMl(_reader, "spcPct"))
                     {
-                        if (TextReadSupport.TryReadClampedPercentage(
-                                _context, _reader, _values, "val", "ST_TextSpacingPercentOrPercentString", 0, TextValueChecks.MaxSpacingPercentUnits, out Ratio percent, required: true))
+                        if (TextValueForms.TryReadPercentage(
+                                _context,
+                                _reader,
+                                _values,
+                                "val",
+                                "ST_TextSpacingPercentOrPercentString",
+                                0,
+                                TextValueChecks.MaxSpacingPercentUnits,
+                                out Ratio percent,
+                                new(_target, SpacingSlot(element, TextSpacingUnit.Percent)),
+                                required: true))
                         {
                             spacing = TextSpacing.FromPercent(percent);
                         }
                     }
                     else if (TextReadSupport.IsDrawingMl(_reader, "spcPts"))
                     {
-                        if (TextReadSupport.TryReadClampedInteger(_context, _reader, _values, "val", 0, TextValueChecks.MaxSpacingCentipoints, out long centipoints, required: true))
+                        if (TextValueForms.TryReadInteger(
+                                _context, _reader, _values, "val", 0, TextValueChecks.MaxSpacingCentipoints, out long centipoints, new(_target, SpacingSlot(element, TextSpacingUnit.Points)), required: true))
                         {
                             spacing = TextSpacing.FromPoints(Length.FromCentipoints(centipoints));
                         }
@@ -443,7 +482,7 @@ internal static class ParagraphPropertiesReader
             }
             else if (TextReadSupport.IsDrawingMl(_reader, "buSzPct"))
             {
-                if (TextReadSupport.TryReadClampedPercentage(
+                if (TextValueForms.TryReadPercentage(
                         _context,
                         _reader,
                         _values,
@@ -452,12 +491,13 @@ internal static class ParagraphPropertiesReader
                         TextValueChecks.MinBulletSizePercentUnits,
                         TextValueChecks.MaxBulletSizePercentUnits,
                         out Ratio percent,
+                        new(_target, BulletSizePercentSlot),
                         required: true))
                 {
                     size = new BulletSize.Percent(percent);
                 }
             }
-            else if (TextReadSupport.TryReadClampedInteger(
+            else if (TextValueForms.TryReadInteger(
                 _context,
                 _reader,
                 _values,
@@ -465,6 +505,7 @@ internal static class ParagraphPropertiesReader
                 TextValueChecks.MinBulletSizeCentipoints,
                 TextValueChecks.MaxBulletSizeCentipoints,
                 out long centipoints,
+                new(_target, BulletSizePointsSlot),
                 required: true))
             {
                 size = new BulletSize.Points(Length.FromCentipoints(centipoints));
@@ -551,7 +592,8 @@ internal static class ParagraphPropertiesReader
             }
 
             int startAt = TextValueChecks.MinStartAt;
-            if (TextReadSupport.TryReadClampedInteger(_context, _reader, _values, "startAt", TextValueChecks.MinStartAt, TextValueChecks.MaxStartAt, out long declared))
+            if (TextValueForms.TryReadInteger(
+                    _context, _reader, _values, "startAt", TextValueChecks.MinStartAt, TextValueChecks.MaxStartAt, out long declared, new(_target, StartAtSlot)))
             {
                 startAt = (int)declared;
             }

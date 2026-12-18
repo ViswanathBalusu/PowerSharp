@@ -38,7 +38,7 @@ internal delegate bool RunPropertiesElementWriter(PptxXmlWriter writer, Preserve
 /// <para>
 /// <b>Attributes.</b> Only the declared attributes are written, in the order of the schema, whether or not they hold their default (SR-TXT-019): booleans as <c>1</c> and <c>0</c>, lengths as
 /// integer EMU, tokens as the schema token or, for an unknown member, the raw token that was read (SR-TXT-167). The values are those of the model, which the reader clamped into the
-/// range of their type, so a value outside its range in the file is written clamped (SR-TXT-162; see the open question 12 of spec 11). Unknown attributes that the reader kept are written
+/// range of their type; while the model holds the value that the reader clamped, the lexical value of the file is written back instead (SR-TXT-162, <see cref="TextValueForms"/>). Unknown attributes that the reader kept are written
 /// after the known ones (SR-TXT-163).
 /// </para>
 /// <para>
@@ -102,13 +102,13 @@ internal static class ParagraphPropertiesWriter
         _ = emitter?.WriteAttributes(writer.Writer, source);
 
         var gaps = new TextWriteSupport.ChildGaps(writer, emitter, source);
-        WriteSpacing(writer, prefix, "lnSpc", source.LineSpacing, gaps);
-        WriteSpacing(writer, prefix, "spcBef", source.SpaceBefore, gaps);
-        WriteSpacing(writer, prefix, "spcAft", source.SpaceAfter, gaps);
+        WriteSpacing(writer, prefix, "lnSpc", source.LineSpacing, source, gaps);
+        WriteSpacing(writer, prefix, "spcBef", source.SpaceBefore, source, gaps);
+        WriteSpacing(writer, prefix, "spcAft", source.SpaceAfter, source, gaps);
         WriteBulletColor(writer, prefix, source.BulletColor, gaps);
-        WriteBulletSize(writer, prefix, source.BulletSize, gaps);
+        WriteBulletSize(writer, prefix, source.BulletSize, source, gaps);
         WriteBulletFont(writer, prefix, source.BulletFont, gaps);
-        WriteBullet(writer, prefix, source.Bullet, gaps);
+        WriteBullet(writer, prefix, source.Bullet, source, gaps);
         WriteTabs(writer, scope, partName, prefix, elementName, source.TabStops, gaps);
         if (defaultRunProperties is not null)
         {
@@ -126,14 +126,14 @@ internal static class ParagraphPropertiesWriter
 
     private static void WriteAttributes(PptxXmlWriter writer, ParagraphProperties source)
     {
-        WriteCoordinate(writer, "marL", source.MarginLeft);
-        WriteCoordinate(writer, "marR", source.MarginRight);
+        WriteCoordinate(writer, "marL", source.MarginLeft, source);
+        WriteCoordinate(writer, "marR", source.MarginRight, source);
         if (source.Level is { } level)
         {
-            writer.WriteInt32("lvl", level);
+            TextValueForms.WriteInteger(writer, "lvl", level, new(source, "lvl"));
         }
 
-        WriteCoordinate(writer, "indent", source.Indent);
+        WriteCoordinate(writer, "indent", source.Indent, source);
         TextWriteSupport.WriteToken(writer, "algn", TextTokens.Alignment, source.Alignment, source.AlignmentRawToken);
 
         // A negative default tab size, which the reader keeps (FR-TXT-047), is written as declared.
@@ -153,16 +153,17 @@ internal static class ParagraphPropertiesWriter
         }
     }
 
-    private static void WriteCoordinate(PptxXmlWriter writer, string attribute, Length? value)
+    // A coordinate attribute; with the node that holds it, the lexical value of a clamped coordinate is written back while unedited (SR-TXT-162).
+    private static void WriteCoordinate(PptxXmlWriter writer, string attribute, Length? value, ParagraphProperties? source = null)
     {
         if (value is { } length)
         {
-            writer.WriteCoordinate(attribute, length, CoordinateType.Coordinate32);
+            TextValueForms.WriteLength(writer, attribute, length, CoordinateType.Coordinate32, new(source, attribute));
         }
     }
 
     // a:lnSpc, a:spcBef and a:spcAft hold one a:spcPct or one a:spcPts, the form that was declared (SR-TXT-050).
-    private static void WriteSpacing(PptxXmlWriter writer, string prefix, string element, TextSpacing? value, TextWriteSupport.ChildGaps gaps)
+    private static void WriteSpacing(PptxXmlWriter writer, string prefix, string element, TextSpacing? value, ParagraphProperties source, TextWriteSupport.ChildGaps gaps)
     {
         if (value is not { } spacing)
         {
@@ -174,12 +175,12 @@ internal static class ParagraphPropertiesWriter
         if (spacing.Unit == TextSpacingUnit.Points)
         {
             writer.StartElement(prefix, "spcPts", s_valOrder);
-            writer.WriteInt64("val", spacing.Points.ToCentipoints());
+            TextValueForms.WriteInteger(writer, "val", spacing.Points.ToCentipoints(), new(source, ParagraphPropertiesReader.SpacingSlot(element, TextSpacingUnit.Points)));
         }
         else
         {
             writer.StartElement(prefix, "spcPct", s_valOrder);
-            writer.WritePercentage("val", spacing.Percent, PercentageType.PositivePercentage);
+            TextValueForms.WritePercentage(writer, "val", spacing.Percent, PercentageType.PositivePercentage, new(source, ParagraphPropertiesReader.SpacingSlot(element, TextSpacingUnit.Percent)));
         }
 
         writer.EndElement();
@@ -211,7 +212,7 @@ internal static class ParagraphPropertiesWriter
         gaps.ChildWritten();
     }
 
-    private static void WriteBulletSize(PptxXmlWriter writer, string prefix, BulletSize? value, TextWriteSupport.ChildGaps gaps)
+    private static void WriteBulletSize(PptxXmlWriter writer, string prefix, BulletSize? value, ParagraphProperties source, TextWriteSupport.ChildGaps gaps)
     {
         if (value is null)
         {
@@ -223,11 +224,11 @@ internal static class ParagraphPropertiesWriter
         {
             case BulletSize.Percent percent:
                 writer.StartElement(prefix, "buSzPct", s_valOrder);
-                writer.WritePercentage("val", percent.Value, PercentageType.PositivePercentage);
+                TextValueForms.WritePercentage(writer, "val", percent.Value, PercentageType.PositivePercentage, new(source, ParagraphPropertiesReader.BulletSizePercentSlot));
                 break;
             case BulletSize.Points points:
                 writer.StartElement(prefix, "buSzPts", s_valOrder);
-                writer.WriteInt64("val", points.Value.ToCentipoints());
+                TextValueForms.WriteInteger(writer, "val", points.Value.ToCentipoints(), new(source, ParagraphPropertiesReader.BulletSizePointsSlot));
                 break;
             default:
                 writer.StartElement(prefix, "buSzTx");
@@ -259,7 +260,7 @@ internal static class ParagraphPropertiesWriter
         gaps.ChildWritten();
     }
 
-    private static void WriteBullet(PptxXmlWriter writer, string prefix, Bullet? value, TextWriteSupport.ChildGaps gaps)
+    private static void WriteBullet(PptxXmlWriter writer, string prefix, Bullet? value, ParagraphProperties source, TextWriteSupport.ChildGaps gaps)
     {
         if (value is null)
         {
@@ -277,8 +278,8 @@ internal static class ParagraphPropertiesWriter
                 writer.StartElement(prefix, "buAutoNum", s_autoNumberOrder);
                 writer.WriteAttribute("type", TextWriteSupport.TokenOf(TextTokens.AutoNumber, number.Scheme, number.RawToken) ?? string.Empty);
 
-                // The model cannot tell an absent startAt from 1, so 1 is not written (SR-TXT-061).
-                writer.WriteInt32("startAt", number.StartAt, omitWhen: TextValueChecks.MinStartAt);
+                // The model cannot tell an absent startAt from 1, so 1 is not written (SR-TXT-061), unless it is the clamp of a value of the file, whose lexical value is written (SR-TXT-162).
+                TextValueForms.WriteInteger(writer, "startAt", number.StartAt, new(source, ParagraphPropertiesReader.StartAtSlot), omitWhen: TextValueChecks.MinStartAt);
                 break;
             default:
                 writer.StartElement(prefix, "buNone");

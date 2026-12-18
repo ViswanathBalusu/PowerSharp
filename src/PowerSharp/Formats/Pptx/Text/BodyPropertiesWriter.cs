@@ -24,8 +24,8 @@ namespace PowerSharp.Formats.Pptx.Text;
 /// <b>Attributes.</b> Only the declared attributes are written, in the order of the schema, whether or not they hold their default (SR-TXT-019): booleans as <c>1</c> and <c>0</c>
 /// (SR-TXT-018), lengths as integer EMU, the rotation as integer 1/60,000 degree, percentages as integers in Transitional and the first edition of ECMA-376 and as percent strings in Strict
 /// (SR-TXT-160). A token that the model holds as an unknown member is written back as its raw token (SR-TXT-167). The values are those of the model, which the reader clamped into
-/// the range of their type; a value that is outside its range in the file is therefore written clamped, and the lexical value of the file is not kept (SR-TXT-162, see the open question 12 of
-/// spec 11). Unknown attributes that the reader kept are written after the known ones, at the attributes anchor (SR-TXT-163).
+/// the range of their type; while the model holds the value that the reader clamped, the lexical value of the file is written back instead (SR-TXT-162, <see cref="TextValueForms"/>).
+/// Unknown attributes that the reader kept are written after the known ones, at the attributes anchor (SR-TXT-163).
 /// </para>
 /// <para>
 /// <b>Children.</b> In the order of SR-TXT-020: the warp (<c>a:prstTxWarp</c>, with an <c>a:avLst</c> that holds the guides in the order they were given, empty when there are none, as
@@ -111,12 +111,12 @@ internal static class BodyPropertiesWriter
         WriteInset(writer, "bIns", source.InsetBottom);
         if (source.ColumnCount is { } columns)
         {
-            writer.WriteInt32("numCol", columns);
+            TextValueForms.WriteInteger(writer, "numCol", columns, new(source, "numCol"));
         }
 
         if (source.ColumnSpacing is { } spacing)
         {
-            writer.WriteCoordinate("spcCol", spacing, CoordinateType.PositiveCoordinate32);
+            TextValueForms.WriteLength(writer, "spcCol", spacing, CoordinateType.PositiveCoordinate32, new(source, "spcCol"));
         }
 
         WriteBoolean(writer, "rtlCol", source.RightToLeftColumns);
@@ -194,12 +194,12 @@ internal static class BodyPropertiesWriter
                 writer.StartElement(prefix, "normAutofit", s_autofitOrder);
                 if (normal.FontScale is { } fontScale)
                 {
-                    writer.WritePercentage("fontScale", fontScale, PercentageType.PositivePercentage);
+                    TextValueForms.WritePercentage(writer, "fontScale", fontScale, PercentageType.PositivePercentage, new(source, BodyPropertiesReader.FontScaleSlot));
                 }
 
                 if (normal.LineSpacingReduction is { } reduction)
                 {
-                    writer.WritePercentage("lnSpcReduction", reduction, PercentageType.PositivePercentage);
+                    TextValueForms.WritePercentage(writer, "lnSpcReduction", reduction, PercentageType.PositivePercentage, new(source, BodyPropertiesReader.LineSpacingReductionSlot));
                 }
 
                 break;

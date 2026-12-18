@@ -109,8 +109,9 @@ internal sealed class TextBodyReadResult
 /// <para>
 /// <b>Preservation.</b> Unknown attributes and children of <c>txBody</c>, <c>a:p</c>, <c>a:r</c>, <c>a:br</c> and <c>a:fld</c> are kept on their nodes at the position among the
 /// mapped children where they stood (SR-TXT-163, SR-TXT-164): the known children of a body are its paragraphs, those of a paragraph are its inline items (an unknown child of
-/// <c>a:p</c> is itself an item), those of a run, break or field are its property and text elements. Content that markup compatibility leaves out is anchored the same way. All of
-/// this needs a recorder and is dropped without one.
+/// <c>a:p</c> is itself an item), those of a run, break or field are its property and text elements. Content that markup compatibility leaves out is anchored the same way. An
+/// <c>mc:AlternateContent</c> block among the items of <c>a:p</c> is kept with all its branches, and the items of its selected branch are bound to it so that it is written once
+/// (SR-TXT-165, <see cref="TextPreservation"/>). All of this needs a recorder and is dropped without one.
 /// </para>
 /// </remarks>
 internal static class TextBodyReader
@@ -194,6 +195,7 @@ internal static class TextBodyReader
                 }
                 else if (TextReadSupport.IsDrawingMl(reader, ParagraphName))
                 {
+                    state.Settings.RequireParagraphs(context, reader, paragraphs.Count + 1);
                     paragraphs.Add(ReadParagraph(state));
                     tracker.Add(index);
                 }
@@ -223,12 +225,13 @@ internal static class TextBodyReader
         else
         {
             // The body was created with one empty paragraph; the paragraphs read take its place.
-            foreach (Paragraph paragraph in paragraphs)
-            {
-                _ = body.AddParagraph(paragraph);
-            }
-
+            // The first paragraph read takes the place of the empty one before the others come in, so that a body at the limit never holds one paragraph more.
+            _ = body.AddParagraph(paragraphs[0]);
             body.RemoveParagraphAt(0);
+            for (int i = 1; i < paragraphs.Count; i++)
+            {
+                _ = body.AddParagraph(paragraphs[i]);
+            }
         }
 
         MovePayloads(holder, body);
@@ -292,9 +295,13 @@ internal static class TextBodyReader
         var tracker = new TextReadSupport.ChildTracker();
         bool hasProperties = false;
         bool hasEndProperties = false;
+        TextPreservation.ParagraphAlternates? alternates = null;
         using (PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(holder, tracker.Map))
         {
             _ = recorder?.RecordUnknownAttributes(static (_, _) => false);
+
+            // The items that the selected branch of an mc:AlternateContent block produces are bound to the block (SR-TXT-165).
+            alternates = recorder is null ? null : new TextPreservation.ParagraphAlternates(holder);
             int index = 0;
             while (!isEmpty && reader.Read())
             {
@@ -310,6 +317,7 @@ internal static class TextBodyReader
 
                 int childDepth = reader.Depth;
                 int before = items.Count;
+                alternates?.BeforeElement();
                 if (TextReadSupport.IsDrawingMl(reader))
                 {
                     switch (reader.LocalName)
@@ -353,12 +361,15 @@ internal static class TextBodyReader
                     ReadUnknownItem(state, holder, items);
                 }
 
+                state.Settings.RequireItems(context, reader, items.Count);
+
                 // Each item counts as one known child of the paragraph, also when one a:r became several items.
                 for (int i = before; i < items.Count; i++)
                 {
                     tracker.Add(index);
                 }
 
+                alternates?.AfterElement(items, before);
                 TextReadSupport.FinishChild(reader, childDepth);
                 index++;
             }
@@ -370,6 +381,7 @@ internal static class TextBodyReader
         }
 
         MovePayloads(holder, paragraph);
+        alternates?.Complete();
         return paragraph;
     }
 
@@ -596,9 +608,12 @@ internal static class TextBodyReader
             _host = host;
             Recorder = recorder;
             DefaultRunProperties = RunPropertiesReader.CreateElementReader(host);
+            Settings = TextReaderSettings.For(context);
         }
 
         public PptxReadContext Context { get; }
+
+        public TextReaderSettings Settings { get; }
 
         public PptxPartReader Reader { get; }
 
@@ -684,6 +699,7 @@ internal static class TextBodyReader
 
             int depth = reader.Depth;
             long limit = Context.Scope.Limits.MaxTextLength;
+            long elementLength = 0;
             StringBuilder? builder = null;
             string? single = null;
             while (reader.Read())
@@ -699,6 +715,9 @@ internal static class TextBodyReader
                         {
                             Context.Scope.Diagnostics.ThrowLimitExceeded(LimitIds.MaxTextLength, limit, _textLength, reader.CurrentLocation());
                         }
+
+                        elementLength += value.Length;
+                        Settings.CountText(Context, reader, elementLength, value.Length);
 
                         if (single is null && builder is null)
                         {
@@ -746,6 +765,7 @@ internal static class TextBodyReader
                         continue;
                     case '\r' or '\n' or TextValidation.LineTabulation or TextValidation.LineSeparator or TextValidation.ParagraphSeparator:
                         hasBreak = true;
+                        Settings.RequireItems(Context, Reader, segments.Count + 1);
                         segments.Add(Take(text, start, i, ref current));
                         if (c == '\r' && i + 1 < text.Length && text[i + 1] == '\n')
                         {

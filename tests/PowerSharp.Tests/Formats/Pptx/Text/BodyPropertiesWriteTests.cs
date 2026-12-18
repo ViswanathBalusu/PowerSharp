@@ -260,12 +260,12 @@ public sealed class BodyPropertiesWriteTests
     }
 
     [TestMethod]
-    public void ValueOutsideItsRange_IsWrittenClamped_AsTheReaderHeldIt()
+    public void ValueOutsideItsRange_IsWrittenBackAsInTheFile_WhileUnedited()
     {
-        // SR-TXT-162 asks for the lexical value of the file to be written back; the model holds only the clamped value (open question 12 of spec 11).
+        // SR-TXT-162: the model holds the clamped value, and the lexical value of the file is written back while the property is unedited (TextValueForms).
         string written = RoundTrip("<a:bodyPr numCol=\"17\" spcCol=\"-12700\" />");
 
-        Assert.AreEqual("<a:bodyPr numCol=\"16\" spcCol=\"0\" />", written);
+        Assert.AreEqual("<a:bodyPr numCol=\"17\" spcCol=\"-12700\" />", written);
     }
 
     // ---- autofit (SR-TXT-022) ---------------------------------------------------------------------------------------------------------

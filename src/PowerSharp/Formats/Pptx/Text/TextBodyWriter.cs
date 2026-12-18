@@ -1,10 +1,19 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Globalization;
+using System.IO;
+using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
+using System.Threading;
 using PowerSharp.Equations;
 using PowerSharp.Formats.Pptx.Drawing;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.RichText;
 
@@ -56,6 +65,9 @@ internal delegate void ListStyleElementWriter(PptxXmlWriter writer, PreservedXml
 internal static class TextBodyWriter
 {
     private const string TextName = "t";
+
+    // The part name that the canonical hash writes under; nothing is reported for it.
+    private const string CanonicalPartName = "/canonical.xml";
 
     private static readonly PptxAttributeOrder s_fieldOrder = new("id", "type");
 
@@ -299,11 +311,17 @@ internal static class TextBodyWriter
             ParagraphPropertiesWriter.Write(writer, context.Scope, context.PartName, "pPr", paragraph.Properties, emitter, context.DefaultRunProperties, prefix: context.Prefix);
         }
 
-        var gaps = new TextWriteSupport.ChildGaps(writer, emitter, paragraph);
+        // The mc:AlternateContent blocks whose selected branch the items came from are written once (SR-TXT-165).
+        var alternates = TextPreservation.ParagraphAlternateWrite.Prepare(paragraph, emitter, context.Scope, context.PartName);
+        var gaps = new TextWriteSupport.ChildGaps(
+            writer, emitter, paragraph, alternates is null ? null : payload => alternates.WritePayload(writer, payload, item => WriteItem(context, item)));
         foreach (InlineItem item in paragraph.Items)
         {
             gaps.BeforeChild();
-            WriteItem(context, item);
+            if (alternates?.IsSkipped(item) != true)
+            {
+                WriteItem(context, item);
+            }
 
             // Every item counts, also one that is not written, so that the preserved content behind it keeps its place.
             gaps.ChildWritten();
@@ -312,6 +330,67 @@ internal static class TextBodyWriter
         gaps.Finish();
         WriteRunProperties(context, "endParaRPr", paragraph.EndProperties, gaps: null);
         writer.EndElement();
+    }
+
+    /// <summary>
+    /// Computes the canonical hash of inline items (SHA-256 over their serialization with the prefix <c>a</c>, every optional element written, preserved content left out except the
+    /// element of a math or preserved item, and the relationships of hyperlinks named by their targets), which tells whether the items that a markup-compatibility block produced
+    /// changed since they were read (<see cref="TextPreservation"/>, SR-TXT-165).
+    /// </summary>
+    /// <param name="items">The items, in order.</param>
+    /// <returns>The hash.</returns>
+    internal static ImmutableArray<byte> CanonicalHash(IReadOnlyList<InlineItem> items)
+    {
+        var present = new HashSet<ModelNode>(ReferenceEqualityComparer.Instance);
+        foreach (InlineItem item in items)
+        {
+            switch (item)
+            {
+                case Run run:
+                    _ = present.Add(run.Properties);
+                    break;
+                case LineBreak lineBreak:
+                    _ = present.Add(lineBreak.Properties);
+                    break;
+                case TextField field:
+                    _ = present.Add(field);
+                    _ = present.Add(field.Properties);
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        var details = new TextBodyReadResult([], present, new Dictionary<RunProperties, RunPropertiesReadResult>(ReferenceEqualityComparer.Instance));
+        using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
+        using var stream = new MemoryStream();
+        using (var writer = new PptxXmlWriter(stream, scope, CanonicalPartName))
+        {
+            var namespaces = new NamespaceOrder(DrawingColorWriter.DefaultPrefix, PptxNames.DrawingMl);
+            _ = namespaces.UseKnown("r");
+            _ = namespaces.UseKnown("ahyp");
+            writer.StartRoot("p", namespaces);
+            var context = new WriteContext(writer, scope, CanonicalPartName, CanonicalHyperlinkHost.Instance, null, details, DrawingColorWriter.DefaultPrefix);
+            foreach (InlineItem item in items)
+            {
+                switch (item)
+                {
+                    case PreservedInline preserved:
+                        writer.Writer.WriteRaw(preserved.Payload.Text ?? string.Empty);
+                        break;
+                    default:
+                        WriteItem(context, item);
+                        break;
+                }
+
+                writer.Writer.WriteRaw("\n");
+            }
+
+            writer.EndElement();
+            writer.Complete();
+        }
+
+        return [.. SHA256.HashData(stream.ToArray())];
     }
 
     private static void WriteItem(WriteContext context, InlineItem item)
@@ -443,6 +522,46 @@ internal static class TextBodyWriter
         }
 
         writer.EndElement();
+    }
+
+    // The hyperlink host of the canonical hash: a relationship is named by its target, which is what the hash has to tell apart; nothing is added to a part.
+    private sealed class CanonicalHyperlinkHost : IHyperlinkWriteHost
+    {
+        private static readonly ConditionalWeakTable<object, StrongBox<uint>> s_ids = new();
+        private static int s_next;
+
+        public static CanonicalHyperlinkHost Instance { get; } = new();
+
+        public string AddExternalRelationship(string target)
+        {
+            return string.Concat("x:", target);
+        }
+
+        public string? AddSlideRelationship(Slide slide)
+        {
+            return NameOf(slide);
+        }
+
+        public uint? GetCustomShowId(CustomShow show)
+        {
+            return IdOf(show);
+        }
+
+        public string AddAudioRelationship(HyperlinkSound sound)
+        {
+            return NameOf(sound);
+        }
+
+        // A name for an object of the model, the same for as long as the object lives.
+        private static string NameOf(object target)
+        {
+            return string.Create(CultureInfo.InvariantCulture, $"o:{IdOf(target)}");
+        }
+
+        private static uint IdOf(object target)
+        {
+            return s_ids.GetValue(target, static _ => new StrongBox<uint>((uint)Interlocked.Increment(ref s_next))).Value;
+        }
     }
 
     // What the writers of one body share.

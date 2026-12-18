@@ -30,7 +30,8 @@ namespace PowerSharp.Formats.Pptx.Text;
 /// token or, for an unknown member, the raw token that was read (SR-TXT-167). The proofing attributes <c>dirty</c>, <c>err</c>, <c>smtClean</c> and <c>smtId</c> are written only when
 /// declared, never as their schema defaults (SR-TXT-092). <c>lang</c>, <c>altLang</c> and <c>bmk</c> are written as they are held (SR-TXT-081); a character that XML 1.0 forbids, which only
 /// the public <see cref="RunProperties.Bookmark"/> setter can have let in, is replaced by U+FFFD because an <c>xsd:string</c> attribute has no escape for it. The values are those of the
-/// model, which the reader clamped into the range of their type, so a value outside its range in the file is written clamped (SR-TXT-162; see the open question 12 of spec 11). Unknown
+/// model, which the reader clamped into the range of their type; while the model holds the value that the reader clamped, the lexical value of the file is written back instead
+/// (SR-TXT-162, <see cref="TextValueForms"/>). Unknown
 /// attributes that the reader kept are written after the known ones (SR-TXT-163).
 /// </para>
 /// <para>
@@ -162,18 +163,18 @@ internal static class RunPropertiesWriter
         WriteBoolean(writer, "kumimoji", source.Kumimoji);
         WriteString(writer, "lang", source.Language);
         WriteString(writer, "altLang", source.AlternateLanguage);
-        WriteCentipoints(writer, "sz", source.Size);
+        WriteCentipoints(writer, "sz", source.Size, source);
         WriteBoolean(writer, "b", source.Bold);
         WriteBoolean(writer, "i", source.Italic);
         TextWriteSupport.WriteToken(writer, "u", TextTokens.Underline, source.Underline, source.UnderlineRawToken);
         TextWriteSupport.WriteToken(writer, "strike", TextTokens.Strike, source.Strike, source.StrikeRawToken);
-        WriteCentipoints(writer, "kern", source.KerningMinSize);
+        WriteCentipoints(writer, "kern", source.KerningMinSize, source);
         TextWriteSupport.WriteToken(writer, "cap", TextTokens.Caps, source.Caps, source.CapsRawToken);
-        WriteCentipoints(writer, "spc", source.Spacing);
+        WriteCentipoints(writer, "spc", source.Spacing, source);
         WriteBoolean(writer, "normalizeH", source.NormalizeHeight);
         if (source.Baseline is { } baseline)
         {
-            writer.WritePercentage("baseline", baseline, PercentageType.Percentage);
+            TextValueForms.WritePercentage(writer, "baseline", baseline, PercentageType.Percentage);
         }
 
         WriteBoolean(writer, "noProof", source.NoProof);
@@ -184,7 +185,7 @@ internal static class RunPropertiesWriter
         WriteBoolean(writer, "smtClean", source.SmartTagClean);
         if (source.SmartTagId is { } smartTagId)
         {
-            writer.WriteInt64("smtId", smartTagId);
+            TextValueForms.WriteInteger(writer, "smtId", smartTagId, new(source, "smtId"));
         }
 
         WriteString(writer, "bmk", source.Bookmark);
@@ -198,11 +199,11 @@ internal static class RunPropertiesWriter
         }
     }
 
-    private static void WriteCentipoints(PptxXmlWriter writer, string attribute, Length? value)
+    private static void WriteCentipoints(PptxXmlWriter writer, string attribute, Length? value, RunProperties source)
     {
         if (value is { } length)
         {
-            writer.WriteInt64(attribute, length.ToCentipoints());
+            TextValueForms.WriteInteger(writer, attribute, length.ToCentipoints(), new(source, attribute));
         }
     }
 

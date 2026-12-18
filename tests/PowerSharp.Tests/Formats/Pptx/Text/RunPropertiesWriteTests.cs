@@ -377,9 +377,10 @@ public sealed class RunPropertiesWriteTests
     }
 
     [TestMethod]
-    public void ValuesTheReaderClamped_AreWrittenClamped()
+    public void ValuesTheReaderClamped_AreWrittenBackAsInTheFile_WhileUnedited()
     {
-        Assert.AreEqual("<a:rPr sz=\"100\" kern=\"0\" spc=\"400000\" smtId=\"4294967295\" />", RoundTrip("<a:rPr sz=\"0\" kern=\"-1\" spc=\"999999\" smtId=\"4294967296\"/>"));
+        // SR-TXT-162: the model holds the clamped values, and the lexical values of the file are written back while the properties are unedited (TextValueForms).
+        Assert.AreEqual("<a:rPr sz=\"0\" kern=\"-1\" spc=\"999999\" smtId=\"4294967296\" />", RoundTrip("<a:rPr sz=\"0\" kern=\"-1\" spc=\"999999\" smtId=\"4294967296\"/>"));
     }
 
     [TestMethod]

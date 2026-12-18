@@ -38,7 +38,8 @@ internal readonly record struct BodyPropertiesReadResult(IReadOnlyList<GeometryG
 /// <para>
 /// <b>Attributes.</b> The 19 attributes map as spec 11 section 5.1 says; an attribute that is not there stays undeclared (<see langword="null"/>), and a value that is not of its
 /// type is reported by the value reader (PS0410, PS0414, PS0418) and left undeclared. A value outside the range of its type is clamped with PS1103: <c>numCol</c> into 1 to 16, <c>spcCol</c> to zero or
-/// more, <c>fontScale</c> into 1 % to 100 % and <c>lnSpcReduction</c> into 0 % to 13200 % (SR-TXT-009, SR-TXT-162). A negative inset is kept (FR-TXT-021). A token that is not in the
+/// more, <c>fontScale</c> into 1 % to 100 % and <c>lnSpcReduction</c> into 0 % to 13200 % (SR-TXT-009, SR-TXT-162); the lexical value of the file is kept for the writer
+/// (<see cref="TextValueForms"/>). A negative inset is kept (FR-TXT-021). A token that is not in the
 /// schema is kept as an unknown member with its token and reported with PS1103 (SR-TXT-167). The percentages <c>fontScale</c> and <c>lnSpcReduction</c> are read as integers of 1/1,000
 /// percent or as percent strings in either conformance class (SR-TXT-160).
 /// </para>
@@ -61,6 +62,12 @@ internal static class BodyPropertiesReader
     private const string BodyPr = "bodyPr";
     private const string PercentageFontScale = "ST_TextFontScalePercentOrPercentString";
     private const string PercentageSpacing = "ST_TextSpacingPercentOrPercentString";
+
+    /// <summary>The slot of <c>a:normAutofit@fontScale</c> on the body properties, for its lexical value (<see cref="TextValueForms"/>).</summary>
+    internal const string FontScaleSlot = "normAutofit@fontScale";
+
+    /// <summary>The slot of <c>a:normAutofit@lnSpcReduction</c> on the body properties, for its lexical value (<see cref="TextValueForms"/>).</summary>
+    internal const string LineSpacingReductionSlot = "normAutofit@lnSpcReduction";
 
     private static readonly FrozenSet<string> s_attributes = new[]
     {
@@ -223,12 +230,12 @@ internal static class BodyPropertiesReader
 
         ReadInsets(values, target);
 
-        if (TextReadSupport.TryReadClampedInteger(context, reader, values, "numCol", 1, 16, out long columns))
+        if (TextValueForms.TryReadInteger(context, reader, values, "numCol", 1, 16, out long columns, new(target, "numCol")))
         {
             target.ColumnCount = (int)columns;
         }
 
-        if (TextReadSupport.TryReadClampedLength(context, reader, values, "spcCol", 0, int.MaxValue, out Length spacing))
+        if (TextValueForms.TryReadLength(context, reader, values, "spcCol", 0, int.MaxValue, out Length spacing, new(target, "spcCol")))
         {
             target.ColumnSpacing = spacing;
         }
@@ -323,14 +330,14 @@ internal static class BodyPropertiesReader
         {
             Ratio? fontScale = null;
             Ratio? lineSpacingReduction = null;
-            if (TextReadSupport.TryReadClampedPercentage(
-                    context, reader, values, "fontScale", PercentageFontScale, TextValueChecks.MinFontScaleUnits, TextValueChecks.MaxFontScaleUnits, out Ratio scale))
+            if (TextValueForms.TryReadPercentage(
+                    context, reader, values, "fontScale", PercentageFontScale, TextValueChecks.MinFontScaleUnits, TextValueChecks.MaxFontScaleUnits, out Ratio scale, new(target, FontScaleSlot)))
             {
                 fontScale = scale;
             }
 
-            if (TextReadSupport.TryReadClampedPercentage(
-                    context, reader, values, "lnSpcReduction", PercentageSpacing, 0, TextValueChecks.MaxSpacingPercentUnits, out Ratio reduction))
+            if (TextValueForms.TryReadPercentage(
+                    context, reader, values, "lnSpcReduction", PercentageSpacing, 0, TextValueChecks.MaxSpacingPercentUnits, out Ratio reduction, new(target, LineSpacingReductionSlot)))
             {
                 lineSpacingReduction = reduction;
             }

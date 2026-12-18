@@ -125,6 +125,7 @@ internal static class TextWriteSupport
         private readonly PptxXmlWriter _writer;
         private readonly PreservedXmlEmitter? _emitter;
         private readonly ModelNode _node;
+        private readonly Func<PreservedPayload, bool>? _intercept;
         private int _nextGap;
         private int _children;
 
@@ -132,11 +133,16 @@ internal static class TextWriteSupport
         /// <param name="writer">The part writer, in the content of the element (after its attributes).</param>
         /// <param name="emitter">The emitter of the part, or <see langword="null"/> to drop preserved content.</param>
         /// <param name="node">The node that carries the preserved content of the element.</param>
-        public ChildGaps(PptxXmlWriter writer, PreservedXmlEmitter? emitter, ModelNode node)
+        /// <param name="intercept">
+        /// Writes a payload of a gap in place of the emitter and returns <see langword="true"/>, or returns <see langword="false"/> to let the emitter write it; <see langword="null"/>
+        /// to let the emitter write every payload (the markup-compatibility blocks of a paragraph, <see cref="TextPreservation"/>).
+        /// </param>
+        public ChildGaps(PptxXmlWriter writer, PreservedXmlEmitter? emitter, ModelNode node, Func<PreservedPayload, bool>? intercept = null)
         {
             _writer = writer;
             _emitter = emitter;
             _node = node;
+            _intercept = intercept;
         }
 
         /// <summary>Writes the preserved content that sits in front of the mapped child that is about to be written. Calling it again for the same child writes nothing more.</summary>
@@ -193,7 +199,21 @@ internal static class TextWriteSupport
 
             while (_nextGap <= gap)
             {
-                _ = _emitter.WriteGap(_writer.Writer, _node, _nextGap);
+                if (_intercept is null)
+                {
+                    _ = _emitter.WriteGap(_writer.Writer, _node, _nextGap);
+                }
+                else
+                {
+                    foreach (PreservedPayload payload in _node.Preserved.GetInGap(_nextGap))
+                    {
+                        if (payload.Kind != PreservedKind.Attribute && !_intercept(payload))
+                        {
+                            _ = _emitter.WritePayload(_writer.Writer, payload);
+                        }
+                    }
+                }
+
                 _nextGap++;
             }
         }

@@ -24,8 +24,9 @@ namespace PowerSharp.Formats.Pptx.Text;
 /// <see cref="ChildTracker"/> keeps that count; the recorder takes it as the child-index map of the frame of the node.
 /// </para>
 /// <para>
-/// <b>Values.</b> A value outside the range of its type is clamped into the range, with PS1103 (SR-TXT-162); the codecs of chapter 04 are asked for the widest range of the
-/// lexical type, so that the diagnostic is the one of this chapter and not PS0411. A diagnostic is reported once for a part, an element name and an attribute name (FR-DIA-042).
+/// <b>Values.</b> A value outside the range of its type is clamped into the range, with PS1103 (SR-TXT-162), by the readers of <see cref="TextValueForms"/>, which also keep its
+/// lexical value; the codecs of chapter 04 are asked for the widest range of the lexical type, so that the diagnostic is the one of this chapter and not PS0411. A diagnostic is
+/// reported once for a part, an element name and an attribute name (FR-DIA-042).
 /// </para>
 /// </remarks>
 internal static class TextReadSupport
@@ -112,6 +113,53 @@ internal static class TextReadSupport
             string.Concat(reader.LocalName, ":", reason));
     }
 
+    /// <summary>Reads an integer attribute and clamps it into a range, with PS1103 when it was outside; keeps no lexical value (see <see cref="TextValueForms.TryReadInteger"/>).</summary>
+    /// <param name="context">The read context.</param>
+    /// <param name="reader">The reader, on the element.</param>
+    /// <param name="values">The value reader of <paramref name="reader"/>.</param>
+    /// <param name="attribute">The attribute name.</param>
+    /// <param name="min">The smallest value of the type.</param>
+    /// <param name="max">The largest value of the type.</param>
+    /// <param name="value">The value, clamped into the range.</param>
+    /// <param name="required"><see langword="true"/> to report PS0410 when the attribute is missing.</param>
+    /// <returns><see langword="true"/> when the attribute holds a value.</returns>
+    internal static bool TryReadClampedInteger(
+        PptxReadContext context, PptxPartReader reader, PptxValueReader values, string attribute, long min, long max, out long value, bool required = false)
+    {
+        return TextValueForms.TryReadInteger(context, reader, values, attribute, min, max, out value, required: required);
+    }
+
+    /// <summary>Reads a coordinate attribute and clamps it into a range of EMU, with PS1103 when it was outside; keeps no lexical value (see <see cref="TextValueForms.TryReadLength"/>).</summary>
+    /// <param name="context">The read context.</param>
+    /// <param name="reader">The reader, on the element.</param>
+    /// <param name="values">The value reader of <paramref name="reader"/>.</param>
+    /// <param name="attribute">The attribute name.</param>
+    /// <param name="min">The smallest EMU value of the type.</param>
+    /// <param name="max">The largest EMU value of the type.</param>
+    /// <param name="value">The length, clamped into the range.</param>
+    /// <returns><see langword="true"/> when the attribute holds a value.</returns>
+    internal static bool TryReadClampedLength(PptxReadContext context, PptxPartReader reader, PptxValueReader values, string attribute, long min, long max, out Length value)
+    {
+        return TextValueForms.TryReadLength(context, reader, values, attribute, min, max, out value);
+    }
+
+    /// <summary>Reads a percentage attribute in either form and clamps it into a range of units, with PS1103 when it was outside; keeps no lexical value (see <see cref="TextValueForms.TryReadPercentage"/>).</summary>
+    /// <param name="context">The read context.</param>
+    /// <param name="reader">The reader, on the element.</param>
+    /// <param name="values">The value reader of <paramref name="reader"/>.</param>
+    /// <param name="attribute">The attribute name.</param>
+    /// <param name="typeName">The name of the schema type, for the diagnostics of the value reader.</param>
+    /// <param name="min">The smallest value of the type, in 1/100,000.</param>
+    /// <param name="max">The largest value of the type, in 1/100,000.</param>
+    /// <param name="value">The ratio, clamped into the range.</param>
+    /// <param name="required"><see langword="true"/> to report PS0410 when the attribute is missing.</param>
+    /// <returns><see langword="true"/> when the attribute holds a value.</returns>
+    internal static bool TryReadClampedPercentage(
+        PptxReadContext context, PptxPartReader reader, PptxValueReader values, string attribute, string typeName, int min, int max, out Ratio value, bool required = false)
+    {
+        return TextValueForms.TryReadPercentage(context, reader, values, attribute, typeName, min, max, out value, required: required);
+    }
+
     /// <summary>
     /// Reads the token of an enumeration attribute: the text as written. An empty token is not a value (PS1103).
     /// </summary>
@@ -152,96 +200,6 @@ internal static class TextReadSupport
         }
     }
 
-    /// <summary>Reads an integer attribute and clamps it into a range, with PS1103 when it was outside.</summary>
-    /// <param name="context">The read context.</param>
-    /// <param name="reader">The reader, on the element.</param>
-    /// <param name="values">The value reader of <paramref name="reader"/>.</param>
-    /// <param name="attribute">The attribute name.</param>
-    /// <param name="min">The smallest value of the type.</param>
-    /// <param name="max">The largest value of the type.</param>
-    /// <param name="value">The value, clamped into the range.</param>
-    /// <param name="required"><see langword="true"/> to report PS0410 when the attribute is missing.</param>
-    /// <returns><see langword="true"/> when the attribute holds a value.</returns>
-    internal static bool TryReadClampedInteger(
-        PptxReadContext context,
-        PptxPartReader reader,
-        PptxValueReader values,
-        string attribute,
-        long min,
-        long max,
-        out long value,
-        bool required = false)
-    {
-        if (!values.TryReadInteger(attribute, int.MinValue, int.MaxValue, out value, required))
-        {
-            return false;
-        }
-
-        value = Clamp(context, reader, attribute, value, min, max);
-        return true;
-    }
-
-    /// <summary>Reads a coordinate attribute (<c>ST_Coordinate32</c>) and clamps it into a range of EMU, with PS1103 when it was outside.</summary>
-    /// <param name="context">The read context.</param>
-    /// <param name="reader">The reader, on the element.</param>
-    /// <param name="values">The value reader of <paramref name="reader"/>.</param>
-    /// <param name="attribute">The attribute name.</param>
-    /// <param name="min">The smallest EMU value of the type.</param>
-    /// <param name="max">The largest EMU value of the type.</param>
-    /// <param name="value">The length, clamped into the range.</param>
-    /// <returns><see langword="true"/> when the attribute holds a value.</returns>
-    internal static bool TryReadClampedLength(
-        PptxReadContext context,
-        PptxPartReader reader,
-        PptxValueReader values,
-        string attribute,
-        long min,
-        long max,
-        out Length value)
-    {
-        if (!values.TryReadCoordinate(attribute, CoordinateType.Coordinate32, out value))
-        {
-            return false;
-        }
-
-        long emu = Clamp(context, reader, attribute, value.Emu, min, max);
-        value = new Length(emu);
-        return true;
-    }
-
-    /// <summary>Reads a percentage attribute, as an integer or with a percent sign, and clamps it into a range of units, with PS1103 when it was outside.</summary>
-    /// <param name="context">The read context.</param>
-    /// <param name="reader">The reader, on the element.</param>
-    /// <param name="values">The value reader of <paramref name="reader"/>.</param>
-    /// <param name="attribute">The attribute name.</param>
-    /// <param name="typeName">The name of the schema type, for the diagnostics of the value reader.</param>
-    /// <param name="min">The smallest value of the type, in 1/100,000.</param>
-    /// <param name="max">The largest value of the type, in 1/100,000.</param>
-    /// <param name="value">The ratio, clamped into the range.</param>
-    /// <param name="required"><see langword="true"/> to report PS0410 when the attribute is missing.</param>
-    /// <returns><see langword="true"/> when the attribute holds a value.</returns>
-    internal static bool TryReadClampedPercentage(
-        PptxReadContext context,
-        PptxPartReader reader,
-        PptxValueReader values,
-        string attribute,
-        string typeName,
-        int min,
-        int max,
-        out Ratio value,
-        bool required = false)
-    {
-        // The widest range, so that the value reader clamps nothing and the clamp below reports PS1103.
-        var any = new PptxValueReader.PercentageRange(typeName, int.MinValue, int.MaxValue);
-        if (!values.TryReadPercentage(attribute, any, out value, required))
-        {
-            return false;
-        }
-
-        value = new Ratio((int)Clamp(context, reader, attribute, value.Units, min, max));
-        return true;
-    }
-
     /// <summary>
     /// Reads a <c>CT_TextFont</c> (<c>a:buFont</c>, and the font elements of run properties): <c>typeface</c> (a missing one reads as empty with PS1103, SR-TXT-100),
     /// <c>panose</c> (20 hexadecimal digits, or ignored with PS1103), <c>pitchFamily</c> and <c>charset</c> (<c>xsd:byte</c>; a negative value has 256 added, SR-TXT-099).
@@ -269,17 +227,6 @@ internal static class TextReadSupport
         byte? pitchFamily = ReadByte(context, reader, values, "pitchFamily");
         byte? charset = ReadByte(context, reader, values, "charset");
         return new TextFont(typeface, panose, pitchFamily, charset);
-    }
-
-    private static long Clamp(PptxReadContext context, PptxPartReader reader, string attribute, long value, long min, long max)
-    {
-        if (value < min || value > max)
-        {
-            ReportInvalidValue(context, reader, attribute);
-            return value < min ? min : max;
-        }
-
-        return value;
     }
 
     // An xsd:byte of a font element. PowerPoint writes charset 134 as -122: a negative value has 256 added. A value above 255 or below -128 is ignored.

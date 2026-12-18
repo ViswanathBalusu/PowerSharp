@@ -238,12 +238,12 @@ public sealed class ParagraphPropertiesWriteTests
     }
 
     [TestMethod]
-    public void ValueOutsideItsRange_IsWrittenClamped_AsTheReaderHeldIt()
+    public void ValueOutsideItsRange_IsWrittenBackAsInTheFile_WhileUnedited()
     {
-        // SR-TXT-162 asks for the lexical value of the file to be written back; the model holds only the clamped value (open question 12 of spec 11).
+        // SR-TXT-162: the model holds the clamped value, and the lexical value of the file is written back while the property is unedited (TextValueForms).
         string written = RoundTrip("<a:pPr marL=\"99999999\" marR=\"-5\" lvl=\"12\" indent=\"-99999999\" />");
 
-        Assert.AreEqual("<a:pPr marL=\"51206400\" marR=\"0\" lvl=\"8\" indent=\"-51206400\" />", written);
+        Assert.AreEqual("<a:pPr marL=\"99999999\" marR=\"-5\" lvl=\"12\" indent=\"-99999999\" />", written);
     }
 
     // ---- spacing (SR-TXT-050) ---------------------------------------------------------------------------------------------------------

@@ -41,7 +41,7 @@ internal readonly record struct RunPropertiesReadResult(ImmutableArray<string> C
 /// <b>Attributes.</b> The 19 attributes map as spec 11 section 5.3 says; an attribute that is not there stays undeclared (<see langword="null"/>, so that the value is inherited, and the
 /// schema default of <c>dirty</c>, <c>err</c>, <c>smtClean</c> and <c>smtId</c> is not written into the model), and a value that is not of its type is reported by the value reader and left
 /// undeclared. <c>lang</c>, <c>altLang</c> and <c>bmk</c> keep the text of the file as it is (SR-TXT-081, FR-TXT-210). A value outside the range of its type is clamped with PS1103
-/// (SR-TXT-162): <c>sz</c> into 100 to 400000, <c>kern</c> into 0 to 400000, <c>spc</c> into -400000 to 400000 (1/100 point; <c>spc</c> also reads a universal measure such as <c>2pt</c>, as
+/// (SR-TXT-162), and its lexical value is kept for the writer (<see cref="TextValueForms"/>): <c>sz</c> into 100 to 400000, <c>kern</c> into 0 to 400000, <c>spc</c> into -400000 to 400000 (1/100 point; <c>spc</c> also reads a universal measure such as <c>2pt</c>, as
 /// the value reader does) and <c>smtId</c> into 0 to 4294967295. <c>baseline</c> keeps any <c>ST_Percentage</c> (FR-TXT-084), as an integer of 1/1,000 percent or a percent string. A
 /// token of <c>u</c>, <c>strike</c> or <c>cap</c> that is not in the schema is kept as the unknown member with its token and reported with PS1103 (SR-TXT-167).
 /// </para>
@@ -67,9 +67,6 @@ internal static class RunPropertiesReader
     private const long MinSizeCentipoints = 100;
     private const long MaxSizeCentipoints = 400_000;
     private const long MaxPointMagnitudeCentipoints = 400_000;
-
-    // Wide enough that the value reader clamps nothing and the clamp of this reader reports PS1103.
-    private const long WideRange = 1L << 40;
 
     private static readonly FrozenSet<string> s_attributes = new[]
     {
@@ -167,7 +164,7 @@ internal static class RunPropertiesReader
             target.SetAlternateLanguageFromFile(alternateLanguage);
         }
 
-        if (TextReadSupport.TryReadClampedInteger(context, reader, values, "sz", MinSizeCentipoints, MaxSizeCentipoints, out long size))
+        if (TextValueForms.TryReadInteger(context, reader, values, "sz", MinSizeCentipoints, MaxSizeCentipoints, out long size, new(target, "sz")))
         {
             target.Size = Length.FromCentipoints(size);
         }
@@ -185,14 +182,14 @@ internal static class RunPropertiesReader
         ReadUnderline(context, reader, target);
         ReadStrike(context, reader, target);
 
-        if (TextReadSupport.TryReadClampedInteger(context, reader, values, "kern", 0, MaxPointMagnitudeCentipoints, out long kerning))
+        if (TextValueForms.TryReadInteger(context, reader, values, "kern", 0, MaxPointMagnitudeCentipoints, out long kerning, new(target, "kern")))
         {
             target.KerningMinSize = Length.FromCentipoints(kerning);
         }
 
         ReadCaps(context, reader, target);
 
-        if (TryReadCharacterSpacing(context, reader, values, out long spacing))
+        if (TryReadCharacterSpacing(context, reader, values, target, out long spacing))
         {
             target.Spacing = Length.FromCentipoints(spacing);
         }
@@ -227,14 +224,8 @@ internal static class RunPropertiesReader
             target.SmartTagClean = smartTagClean;
         }
 
-        if (values.TryReadInteger("smtId", -WideRange, WideRange, out long smartTagId))
+        if (TextValueForms.TryReadInteger(context, reader, values, "smtId", 0, uint.MaxValue, out long smartTagId, new(target, "smtId")))
         {
-            if (smartTagId is < 0 or > uint.MaxValue)
-            {
-                TextReadSupport.ReportInvalidValue(context, reader, "smtId");
-                smartTagId = smartTagId < 0 ? 0 : uint.MaxValue;
-            }
-
             target.SmartTagId = (uint)smartTagId;
         }
 
@@ -303,7 +294,7 @@ internal static class RunPropertiesReader
 
     // ST_TextPoint is an integer count of 1/100 point, or in either class a universal measure ("2pt"), which the value reader converts. An integer outside the
     // range is clamped with PS1103 as the other values of this reader are; a measure outside it is clamped by the value reader with PS0411.
-    private static bool TryReadCharacterSpacing(PptxReadContext context, PptxPartReader reader, PptxValueReader values, out long value)
+    private static bool TryReadCharacterSpacing(PptxReadContext context, PptxPartReader reader, PptxValueReader values, RunProperties target, out long value)
     {
         value = 0;
         string? text = reader.GetAttribute("spc");
@@ -324,7 +315,7 @@ internal static class RunPropertiesReader
             return false;
         }
 
-        return TextReadSupport.TryReadClampedInteger(context, reader, values, "spc", -MaxPointMagnitudeCentipoints, MaxPointMagnitudeCentipoints, out value);
+        return TextValueForms.TryReadInteger(context, reader, values, "spc", -MaxPointMagnitudeCentipoints, MaxPointMagnitudeCentipoints, out value, new(target, "spc"));
     }
 
     // The state of the walk over the children of one run property element: which of the single children were taken, and what the children are read into.
