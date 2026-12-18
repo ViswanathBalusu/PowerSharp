@@ -34,7 +34,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.01.01 — Project skeleton and part naming
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T01.01.01
 - Spec: FR-XPS-010
