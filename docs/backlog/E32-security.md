@@ -157,7 +157,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.02.04 — PPT encryption on save
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: M
 - Depends on: T32.02.03, T22.18.02
 - Spec: FR-SEC-077, FR-SEC-079
