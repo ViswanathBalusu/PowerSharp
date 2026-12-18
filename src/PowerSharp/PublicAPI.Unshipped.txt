@@ -7177,3 +7177,65 @@ static PowerSharp.AgentInterface.Operations.OutOfScopeErrors.AlternativeIds(stri
 static PowerSharp.AgentInterface.Operations.OutOfScopeErrors.IsOutOfScope(string? requestKey) -> bool
 static PowerSharp.AgentInterface.Operations.OutOfScopeErrors.TryCreate(string? requestKey, string! jsonPointer, out PowerSharp.AgentInterface.Operations.OpError? error, int? operationIndex = null, string? operationId = null, string? target = null) -> bool
 static PowerSharp.AgentInterface.Operations.OutOfScopeErrors.TryReport(PowerSharp.AgentInterface.Operations.ValidationContext! context, string? requestKey, string! relativePointer, string? target = null) -> bool
+PowerSharp.Formatting.Fill
+PowerSharp.Formatting.Fill.Fill(PowerSharp.Formatting.Fill! original) -> void
+PowerSharp.Formatting.GroupFill
+PowerSharp.Formatting.GroupFill.Equals(PowerSharp.Formatting.GroupFill? other) -> bool
+PowerSharp.Formatting.GroupFill.GroupFill() -> void
+PowerSharp.Formatting.NoFill
+PowerSharp.Formatting.NoFill.Equals(PowerSharp.Formatting.NoFill? other) -> bool
+PowerSharp.Formatting.NoFill.NoFill() -> void
+PowerSharp.Formatting.RectAlignment
+PowerSharp.Formatting.RectAlignment.Bottom = 7 -> PowerSharp.Formatting.RectAlignment
+PowerSharp.Formatting.RectAlignment.BottomLeft = 6 -> PowerSharp.Formatting.RectAlignment
+PowerSharp.Formatting.RectAlignment.BottomRight = 8 -> PowerSharp.Formatting.RectAlignment
+PowerSharp.Formatting.RectAlignment.Center = 4 -> PowerSharp.Formatting.RectAlignment
+PowerSharp.Formatting.RectAlignment.Left = 3 -> PowerSharp.Formatting.RectAlignment
+PowerSharp.Formatting.RectAlignment.Right = 5 -> PowerSharp.Formatting.RectAlignment
+PowerSharp.Formatting.RectAlignment.Top = 1 -> PowerSharp.Formatting.RectAlignment
+PowerSharp.Formatting.RectAlignment.TopLeft = 0 -> PowerSharp.Formatting.RectAlignment
+PowerSharp.Formatting.RectAlignment.TopRight = 2 -> PowerSharp.Formatting.RectAlignment
+PowerSharp.Formatting.SolidFill
+PowerSharp.Formatting.SolidFill.Color.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Formatting.SolidFill.Color.init -> void
+PowerSharp.Formatting.SolidFill.Deconstruct(out PowerSharp.Primitives.Colors.ColorSpec! color) -> void
+PowerSharp.Formatting.SolidFill.Equals(PowerSharp.Formatting.SolidFill? other) -> bool
+PowerSharp.Formatting.SolidFill.SolidFill(PowerSharp.Primitives.Colors.ColorSpec! color) -> void
+PowerSharp.Formatting.TileFlip
+PowerSharp.Formatting.TileFlip.None = 0 -> PowerSharp.Formatting.TileFlip
+PowerSharp.Formatting.TileFlip.X = 1 -> PowerSharp.Formatting.TileFlip
+PowerSharp.Formatting.TileFlip.XY = 3 -> PowerSharp.Formatting.TileFlip
+PowerSharp.Formatting.TileFlip.Y = 2 -> PowerSharp.Formatting.TileFlip
+abstract PowerSharp.Formatting.Fill.<Clone>$() -> PowerSharp.Formatting.Fill!
+override PowerSharp.Formatting.Fill.Equals(object? obj) -> bool
+override PowerSharp.Formatting.Fill.GetHashCode() -> int
+override PowerSharp.Formatting.Fill.ToString() -> string!
+override PowerSharp.Formatting.GroupFill.<Clone>$() -> PowerSharp.Formatting.GroupFill!
+override PowerSharp.Formatting.GroupFill.Equals(object? obj) -> bool
+override PowerSharp.Formatting.GroupFill.GetHashCode() -> int
+override PowerSharp.Formatting.GroupFill.ToString() -> string!
+override PowerSharp.Formatting.NoFill.<Clone>$() -> PowerSharp.Formatting.NoFill!
+override PowerSharp.Formatting.NoFill.Equals(object? obj) -> bool
+override PowerSharp.Formatting.NoFill.GetHashCode() -> int
+override PowerSharp.Formatting.NoFill.ToString() -> string!
+override PowerSharp.Formatting.SolidFill.<Clone>$() -> PowerSharp.Formatting.SolidFill!
+override PowerSharp.Formatting.SolidFill.Equals(object? obj) -> bool
+override PowerSharp.Formatting.SolidFill.GetHashCode() -> int
+override PowerSharp.Formatting.SolidFill.ToString() -> string!
+override sealed PowerSharp.Formatting.GroupFill.Equals(PowerSharp.Formatting.Fill? other) -> bool
+override sealed PowerSharp.Formatting.NoFill.Equals(PowerSharp.Formatting.Fill? other) -> bool
+override sealed PowerSharp.Formatting.SolidFill.Equals(PowerSharp.Formatting.Fill? other) -> bool
+static PowerSharp.Formatting.Fill.Group.get -> PowerSharp.Formatting.GroupFill!
+static PowerSharp.Formatting.Fill.None.get -> PowerSharp.Formatting.NoFill!
+static PowerSharp.Formatting.Fill.Solid(PowerSharp.Primitives.Colors.ColorSpec! color) -> PowerSharp.Formatting.SolidFill!
+static PowerSharp.Formatting.Fill.operator !=(PowerSharp.Formatting.Fill? left, PowerSharp.Formatting.Fill? right) -> bool
+static PowerSharp.Formatting.Fill.operator ==(PowerSharp.Formatting.Fill? left, PowerSharp.Formatting.Fill? right) -> bool
+static PowerSharp.Formatting.GroupFill.operator !=(PowerSharp.Formatting.GroupFill? left, PowerSharp.Formatting.GroupFill? right) -> bool
+static PowerSharp.Formatting.GroupFill.operator ==(PowerSharp.Formatting.GroupFill? left, PowerSharp.Formatting.GroupFill? right) -> bool
+static PowerSharp.Formatting.NoFill.operator !=(PowerSharp.Formatting.NoFill? left, PowerSharp.Formatting.NoFill? right) -> bool
+static PowerSharp.Formatting.NoFill.operator ==(PowerSharp.Formatting.NoFill? left, PowerSharp.Formatting.NoFill? right) -> bool
+static PowerSharp.Formatting.SolidFill.operator !=(PowerSharp.Formatting.SolidFill? left, PowerSharp.Formatting.SolidFill? right) -> bool
+static PowerSharp.Formatting.SolidFill.operator ==(PowerSharp.Formatting.SolidFill? left, PowerSharp.Formatting.SolidFill? right) -> bool
+virtual PowerSharp.Formatting.Fill.EqualityContract.get -> System.Type!
+virtual PowerSharp.Formatting.Fill.Equals(PowerSharp.Formatting.Fill? other) -> bool
+virtual PowerSharp.Formatting.Fill.PrintMembers(System.Text.StringBuilder! builder) -> bool

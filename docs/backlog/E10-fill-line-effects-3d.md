@@ -38,11 +38,11 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.01.01 — Fill records and shared value types
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: S04.03
 - Spec: IR-FMT-001, IR-FMT-005, IR-FMT-006, FR-FMT-001, FR-FMT-002, FR-FMT-003
-- Files: src/PowerSharp/Formatting/Fills/Fill.cs, src/PowerSharp/Formatting/Fills/SolidFill.cs, src/PowerSharp/Formatting/RelativeRect.cs, src/PowerSharp/Formatting/TileFlip.cs, src/PowerSharp/Formatting/RectAlignment.cs, src/PowerSharp/PublicAPI.Unshipped.txt
+- Files: src/PowerSharp/Formatting/Fills/Fill.cs, src/PowerSharp/Formatting/Fills/SolidFill.cs, src/PowerSharp/Formatting/TileFlip.cs, src/PowerSharp/Formatting/RectAlignment.cs, src/PowerSharp/PublicAPI.Unshipped.txt
 - Done when: `Fill` and its `NoFill`, `GroupFill` and `SolidFill` records exist with value equality and static helpers; `RelativeRect`, `TileFlip` and `RectAlignment` exist; colors are `ColorSpec` values; one set of fill records serves every owner kind of FR-FMT-003; public API is baselined.
 - Tests: tests/PowerSharp.Tests/Formatting/FillRecordTests.cs covers equality, sharing and helpers.
 
