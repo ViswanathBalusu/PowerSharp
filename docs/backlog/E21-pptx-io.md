@@ -262,7 +262,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.03.04 — Alternate content strategy
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: L
 - Depends on: T21.03.02, S06.03
 - Spec: FR-PPTX-106, SR-PPTX-041

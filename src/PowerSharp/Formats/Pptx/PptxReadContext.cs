@@ -28,7 +28,8 @@ namespace PowerSharp.Formats.Pptx;
 /// length, with the PS0511 failure of chapter 05 (FR-PPTX-023);</description></item>
 /// <item><description>the <see cref="NamespaceNormalizingReader"/>, which presents every Strict namespace as its Transitional counterpart, so that mappers see
 /// Transitional names only (FR-PPTX-025);</description></item>
-/// <item><description>the <see cref="MceXmlReader"/> with the understood-namespace set of <see cref="MceOptions"/> (by default <see cref="UnderstoodNamespaces.Default"/>):
+/// <item><description>the <see cref="MceXmlReader"/> with the understood-namespace set of <see cref="MceOptions"/> (by default <see cref="Preservation.PptxUnderstoodNamespaces.Default"/>,
+/// the set of spec 21 section 6.3 generated from <see cref="UnderstoodNamespaces.Default"/> and the hand-off and extension tables):
 /// the processed view, and, through the sink, the preservation of what it leaves out and of every <c>mc:AlternateContent</c> block (FR-PPTX-026);</description></item>
 /// <item><description>the <see cref="PptxPartReader"/>: names from the load's name table (FR-PPTX-024), the element path for diagnostics (FR-PPTX-031) and the
 /// cancellation check every <see cref="CancellationInterval"/> nodes (FR-PPTX-006).</description></item>
@@ -49,14 +50,14 @@ internal sealed class PptxReadContext
     public const int CancellationInterval = 4096;
 
     private static readonly SafeXmlReaderOptions s_xmlOptions = SafeXmlReaderOptions.Default;
-    private static readonly MceOptions s_defaultMceOptions = new();
+    private static readonly MceOptions s_defaultMceOptions = Preservation.PptxUnderstoodNamespaces.MceOptions;
 
     private readonly SafeXmlReaderResources _xmlResources;
 
     /// <summary>Initializes the context of a load.</summary>
     /// <param name="scope">The operation, which gives the limits, the diagnostics and the cancellation.</param>
     /// <param name="names">The name table of the load, or <see langword="null"/> for one that holds the names of <see cref="PptxNames"/>.</param>
-    /// <param name="mceOptions">The markup-compatibility options, which hold the understood namespaces, or <see langword="null"/> for the defaults.</param>
+    /// <param name="mceOptions">The markup-compatibility options, which hold the understood namespaces, or <see langword="null"/> for <see cref="Preservation.PptxUnderstoodNamespaces.MceOptions"/>.</param>
     /// <param name="conformance">The conformance class of the package, from the detection of chapter 06 (<see cref="PackagingDetector"/>); it gives <see cref="ValueSyntax"/>. Transitional by default.</param>
     /// <exception cref="ArgumentNullException"><paramref name="scope"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="conformance"/> is not a member of <see cref="ConformanceClass"/>.</exception>
