@@ -189,10 +189,11 @@ public sealed partial class MinimalExportTests
     [Requirement("FR-PDF-101")]
     public void Capabilities_DeclareTheProfileSetThatIsWrittenToday()
     {
-        // T27.05.05: blend modes, soft masks and isolation reach the layer writer; gradients, tiled images and glyph runs join with their writers.
+        // T27.05.05: blend modes, soft masks and isolation reach the layer writer; T27.06.05: rectangle gradients reach the shading writers;
+        // tiled images and glyph runs join with their writers.
         using PdfDocumentWriter writer = new(new MemoryStream());
         BackendCapabilities expected = BackendCapabilities.Links | BackendCapabilities.StructureTags | BackendCapabilities.PatternPaint
-            | BackendCapabilities.BlendModes | BackendCapabilities.SoftMasks | BackendCapabilities.Isolation;
+            | BackendCapabilities.BlendModes | BackendCapabilities.SoftMasks | BackendCapabilities.Isolation | BackendCapabilities.RectGradients;
         Assert.AreEqual(expected, writer.Capabilities);
     }
 

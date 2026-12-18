@@ -188,7 +188,7 @@ public sealed partial class RasterIslandWriterTests
     public void WriterCapabilities_AreTheProfileSetLimitedToTheWritersThatExist()
     {
         BackendCapabilities today = BackendCapabilities.BlendModes | BackendCapabilities.SoftMasks | BackendCapabilities.Isolation
-            | BackendCapabilities.PatternPaint | BackendCapabilities.Links | BackendCapabilities.StructureTags;
+            | BackendCapabilities.RectGradients | BackendCapabilities.PatternPaint | BackendCapabilities.Links | BackendCapabilities.StructureTags;
         using (PdfDocumentWriter writer = new(new MemoryStream()))
         {
             Assert.AreEqual(today, writer.Capabilities);

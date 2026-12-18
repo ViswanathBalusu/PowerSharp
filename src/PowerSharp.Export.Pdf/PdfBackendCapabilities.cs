@@ -24,10 +24,11 @@ namespace PowerSharp.Export.Pdf;
 /// </para>
 /// <para>
 /// <b>What is written today.</b> <see cref="Implemented"/> lists the flags whose writers exist: layers with blend modes, soft masks and
-/// isolation (<see cref="Transparency.LayerWriter"/>, <see cref="Transparency.SoftMaskWriter"/>), pattern paints
-/// (<see cref="Reuse.TilingPatternWriter"/>), and links and structure tags, which the emitter accepts and ignores until their stories land.
-/// Rectangle gradients (S27.06), tiled image paints (T27.07.03) and glyph runs as text (S27.10) join the declared set when their writers do;
-/// until then the planner draws them as islands, tiles and outlines, which the writer can draw. <see cref="For"/> is the intersection.
+/// isolation (<see cref="Transparency.LayerWriter"/>, <see cref="Transparency.SoftMaskWriter"/>), rectangle gradients
+/// (<see cref="Shading.RectGradientWriter"/>, T27.06.05), pattern paints (<see cref="Reuse.TilingPatternWriter"/>), and links and structure
+/// tags, which the emitter accepts and ignores until their stories land. Tiled image paints (T27.07.03) and glyph runs as text (S27.10) join
+/// the declared set when their writers do; until then the planner draws them as tiles and outlines, which the writer can draw. <see cref="For"/>
+/// is the intersection.
 /// </para>
 /// </remarks>
 internal static class PdfBackendCapabilities
@@ -53,13 +54,15 @@ internal static class PdfBackendCapabilities
         | BackendCapabilities.StructureTags;
 
     /// <summary>
-    /// The constructs whose writers exist in this version of the backend: blend modes, soft masks and isolation (S27.05), pattern paints
-    /// (T27.07.02), and links and structure tags. Add a flag here in the change that makes its writer.
+    /// The constructs whose writers exist in this version of the backend: blend modes, soft masks and isolation (S27.05), rectangle gradients
+    /// (T27.06.05, <see cref="Shading.RectGradientWriter"/>), pattern paints (T27.07.02), and links and structure tags. Add a flag here in the
+    /// change that makes its writer.
     /// </summary>
     public const BackendCapabilities Implemented =
         BackendCapabilities.BlendModes
         | BackendCapabilities.SoftMasks
         | BackendCapabilities.Isolation
+        | BackendCapabilities.RectGradients
         | BackendCapabilities.PatternPaint
         | BackendCapabilities.Links
         | BackendCapabilities.StructureTags;
