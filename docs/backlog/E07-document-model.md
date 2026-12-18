@@ -159,7 +159,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.02.06 — PPTX mapping of p:ph
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T07.02.01, S21.01, S21.02, S21.03
 - Spec: SR-DOM-030..033
