@@ -694,7 +694,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.10.05 — Labels in Inspect
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: XS
 - Depends on: T32.10.02, T32.03.04
 - Spec: FR-SEC-188

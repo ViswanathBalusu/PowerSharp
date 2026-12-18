@@ -542,6 +542,7 @@ public sealed class SecurityInspectorTests
         Assert.IsNull(inspection.IsWriteProtected);
         Assert.IsNull(inspection.HasSignatures);
         Assert.IsNull(inspection.HasSensitivityLabels);
+        Assert.IsNull(inspection.Labels, "FR-SEC-188: the labels of an encrypted OOXML package are inside the encrypted package.");
     }
 
     [TestMethod]
@@ -852,6 +853,7 @@ public sealed class SecurityInspectorTests
         Assert.AreEqual(false, inspection.IsWriteProtected);
         Assert.AreEqual(false, inspection.HasSignatures);
         Assert.AreEqual(false, inspection.HasSensitivityLabels);
+        Assert.AreEqual(0, inspection.Labels!.Count);
     }
 
     [TestMethod]

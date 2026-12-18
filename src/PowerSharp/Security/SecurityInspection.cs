@@ -1,8 +1,33 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using System.Collections.Generic;
 using PowerSharp.Formats;
 
 namespace PowerSharp.Security;
+
+/// <summary>
+/// A sensitivity label as <see cref="SecurityInspection.Labels"/> lists it: the values of a <see cref="SensitivityLabel"/> of a loaded presentation, without the presentation (FR-SEC-188).
+/// </summary>
+/// <param name="Id">The label ID.</param>
+/// <param name="SiteId">The tenant (site) ID.</param>
+/// <param name="Enabled">The <c>enabled</c> flag.</param>
+/// <param name="Removed">The <c>removed</c> flag: the label was taken away and is kept as the audit trail.</param>
+/// <param name="Method">How the label was assigned.</param>
+/// <param name="ContentMarkings">The content markings that the label asks for; metadata only.</param>
+/// <param name="Name">The name from the legacy <c>MSIP_Label_*_Name</c> property, or <see langword="null"/>.</param>
+/// <param name="SetDate">The time from the legacy <c>MSIP_Label_*_SetDate</c> property, or <see langword="null"/>.</param>
+/// <param name="ActionId">The ID from the legacy <c>MSIP_Label_*_ActionId</c> property, or <see langword="null"/>.</param>
+internal sealed record InspectedLabel(
+    Guid Id,
+    Guid SiteId,
+    bool Enabled,
+    bool Removed,
+    LabelAssignmentMethod Method,
+    ContentMarkings ContentMarkings,
+    string? Name,
+    DateTimeOffset? SetDate,
+    Guid? ActionId);
 
 /// <summary>
 /// The parameters of the encryption of a container as <see cref="SecurityInspector"/> reports them without a password (spec 32 section 4.1,
@@ -55,12 +80,19 @@ internal sealed record EncryptionDescription(EncryptionKind? Kind, string Cipher
 /// <param name="IsIrmProtected">Whether the document is protected by rights management (FR-SEC-200); such a document is not password encrypted and does not load.</param>
 /// <param name="IsWriteProtected">Whether the document has write protection (<c>p:modifyVerifier</c>); <see langword="null"/> when the format or the encryption hides it.</param>
 /// <param name="HasSignatures">Whether the document has digital signatures; <see langword="null"/> when the format or the encryption hides them.</param>
-/// <param name="HasSensitivityLabels">Whether the document has a sensitivity label part; <see langword="null"/> when the format or the encryption hides it.</param>
+/// <param name="HasSensitivityLabels">
+/// Whether the document has sensitivity labels: a label metadata part, or legacy <c>MSIP_Label_*</c> custom properties that make labels (FR-SEC-182);
+/// <see langword="null"/> when the format or the encryption hides them, and for the formats whose labels are not read yet (PPT and ODF, T32.10.04).
+/// </param>
 /// <param name="InnerFormat">
 /// The format family of the content of a rights-managed document (FR-SEC-201): <see cref="DocumentFormat.Pptx"/> when the compound file holds an
 /// <c>EncryptedPackage</c> stream (an OOXML package, whose variant is inside the protection), otherwise the member of the PPT family that the file name
 /// selects (a binary document); <see langword="null"/> when the document is not rights managed. It is a family, not a promise that the content is a
 /// presentation: nothing of the protected content is read.
+/// </param>
+/// <param name="Labels">
+/// The sensitivity labels that the document stores unencrypted, in file order, read without loading the presentation: the labels of the label metadata part with the legacy
+/// properties merged in (spec 32 section 6.5, FR-SEC-188). It is <see langword="null"/> exactly when <paramref name="HasSensitivityLabels"/> is.
 /// </param>
 internal sealed record SecurityInspection(
     EncryptedContainerInfo Container,
@@ -71,7 +103,8 @@ internal sealed record SecurityInspection(
     bool? IsWriteProtected,
     bool? HasSignatures,
     bool? HasSensitivityLabels,
-    DocumentFormat? InnerFormat = null)
+    DocumentFormat? InnerFormat = null,
+    IReadOnlyList<InspectedLabel>? Labels = null)
 {
     /// <summary>
     /// Gets a value indicating whether the document is encrypted: password encrypted with any scheme, supported or not, or rights managed

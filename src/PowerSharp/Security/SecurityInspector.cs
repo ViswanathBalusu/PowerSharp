@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -31,7 +32,9 @@ namespace PowerSharp.Security;
 /// count and integrity presence for OOXML (agile and standard), PPT (RC4 CryptoAPI) and ODF packages; whether the properties can be read without the
 /// password (FR-SEC-007); rights management (FR-SEC-200, by <see cref="IrmDetector"/>: the <c>DRMContent</c> stream and the DRM transform of the data spaces) with the format family
 /// of the protected content (<see cref="SecurityInspection.InnerFormat"/>, FR-SEC-201); and, where the format
-/// stores them unencrypted, write protection, signatures and the sensitivity label part. It never throws for a scheme it cannot handle: the scheme is
+/// stores them unencrypted, write protection, signatures and the sensitivity labels. The labels of an OOXML package are listed (FR-SEC-188) from the label metadata part and the
+/// <c>MSIP_Label_*</c> custom properties (<see cref="OoxmlLabelScanner"/>): no slide, layout, master or media part is opened, and no password is needed where the package is not
+/// encrypted. It never throws for a scheme it cannot handle: the scheme is
 /// described and the rejection is part of the result (FR-SEC-201), so that <c>Inspect</c> reports what a load would refuse.
 /// </para>
 /// <para>
@@ -57,7 +60,6 @@ internal static class SecurityInspector
     private const string EncryptionInfoName = "EncryptionInfo";
     private const string EncryptedPackageName = "EncryptedPackage";
     private const string OfficeDocumentRelationshipType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument";
-    private const string ClassificationLabelsRelationshipType = "http://schemas.microsoft.com/office/2020/02/relationships/classificationlabels";
     private const string ModifyVerifierName = "modifyVerifier";
     private const string OdfSignaturesName = "META-INF/documentsignatures.xml";
     private const string OdfMetaName = "meta.xml";
@@ -387,7 +389,7 @@ internal static class SecurityInspector
         var options = new PackageReadOptions { NormalizeStrictRelationshipTypes = true };
         using var package = OpcPackage.Open(source, options, scope);
         bool signatures = package.Signatures.HasSignatures;
-        bool labels = package.Relationships.GetByType(ClassificationLabelsRelationshipType).Any();
+        IReadOnlyList<InspectedLabel> labelList = OoxmlLabelScanner.Read(package, scope, out bool hasLabelPart);
         bool writeProtected = false;
         if (package.Relationships.GetByType(OfficeDocumentRelationshipType).FirstOrDefault()?.ResolvedTarget is { } mainName
             && package.GetPart(mainName) is { } main)
@@ -403,7 +405,8 @@ internal static class SecurityInspector
             IsIrmProtected: false,
             IsWriteProtected: writeProtected,
             HasSignatures: signatures,
-            HasSensitivityLabels: labels);
+            HasSensitivityLabels: hasLabelPart || labelList.Count > 0,
+            Labels: labelList);
     }
 
     // A presentation is write protected when p:presentation has a modifyVerifier child (FR-SEC-090). Only the children of the root are looked at; their
