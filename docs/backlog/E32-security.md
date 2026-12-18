@@ -282,7 +282,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.04.01 — modifyVerifier reading and ISO verification
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T32.03.05
 - Spec: FR-SEC-090, FR-SEC-091, SR-SEC-007
@@ -312,7 +312,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.04.04 — DocSecurity, read-only recommended and mark as final
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T32.03.05
 - Spec: FR-SEC-096, FR-SEC-097, FR-SEC-098, SR-SEC-008
@@ -322,7 +322,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.04.05 — PPT write-protection preservation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T22.03.05
 - Spec: FR-SEC-095
@@ -654,7 +654,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.10.01 — Label model and collection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: none
 - Spec: FR-SEC-184, FR-SEC-185, FR-SEC-189

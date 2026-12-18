@@ -199,7 +199,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.02.08 — AlternateContent writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T09.02.06, T09.02.07
 - Spec: SR-SHP-071, SR-SHP-072, SR-SHP-073, SR-SHP-074

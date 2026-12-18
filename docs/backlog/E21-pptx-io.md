@@ -416,7 +416,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.05.01 — Variant detection and source format
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.01.01, S06.06
 - Spec: FR-PPTX-001, FR-PPTX-004
@@ -758,7 +758,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.11.01 — Package-level repairs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T21.01.08
 - Spec: FR-PPTX-022, FR-PPTX-033, FR-PPTX-240
@@ -1151,7 +1151,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.18.01 — Structure-aware mutators
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: S36.06
 - Spec: TR-PPTX-012
@@ -1193,7 +1193,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.19.01 — Load benchmarks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: S21.04
 - Spec: NFR-PPTX-001
@@ -1203,7 +1203,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.19.02 — Save and verbatim benchmarks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.02.06
 - Spec: NFR-PPTX-002
@@ -1213,7 +1213,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.19.03 — Large media memory test
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.01.06, T21.02.08
 - Spec: NFR-PPTX-003
@@ -1233,7 +1233,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.19.05 — AOT and trim verification
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: S21.04
 - Spec: NFR-PPTX-006
