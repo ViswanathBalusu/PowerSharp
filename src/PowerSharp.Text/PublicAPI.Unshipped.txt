@@ -154,8 +154,6 @@ PowerSharp.Text.Fonts.FontFace.EmbeddingPermissions.get -> PowerSharp.Text.Fonts
 PowerSharp.Text.Fonts.FontFace.FamilyName.get -> string!
 PowerSharp.Text.Fonts.FontFace.FullName.get -> string!
 PowerSharp.Text.Fonts.FontFace.GetFontProgram() -> System.ReadOnlyMemory<byte>
-PowerSharp.Text.Fonts.FontFace.GetGlyphMetrics(ushort glyphId, bool vertical = false) -> PowerSharp.Text.Fonts.GlyphMetrics
-PowerSharp.Text.Fonts.FontFace.GetOutline(ushort glyphId) -> PowerSharp.Text.Fonts.GlyphOutline!
 PowerSharp.Text.Fonts.FontFace.GetTable(PowerSharp.Text.Fonts.OpenTypeTag tag) -> System.ReadOnlyMemory<byte>
 PowerSharp.Text.Fonts.FontFace.GlyphCount.get -> int
 PowerSharp.Text.Fonts.FontFace.HasMathTable.get -> bool
@@ -752,3 +750,100 @@ static PowerSharp.Text.Unicode.DictionarySegmenter.TryGetScript(int codePoint, o
 static PowerSharp.Text.Unicode.LineBreakTailoring.PowerPointWithWordSegmentation.get -> PowerSharp.Text.Unicode.LineBreakTailoring!
 static PowerSharp.Text.Unicode.WordList.FromWords(PowerSharp.Text.Unicode.SegmentationScript script, System.Collections.Generic.IEnumerable<string!>! words) -> PowerSharp.Text.Unicode.WordList!
 static PowerSharp.Text.Unicode.WordList.TryLoad(System.ReadOnlySpan<byte> data, out PowerSharp.Text.Unicode.WordList? list) -> bool
+PowerSharp.Text.Fonts.FontFace.GetGlyphMetrics(ushort glyphId, in PowerSharp.Text.Fonts.VariationCoordinates coordinates = default(PowerSharp.Text.Fonts.VariationCoordinates), bool vertical = false) -> PowerSharp.Text.Fonts.GlyphMetrics
+PowerSharp.Text.Fonts.FontFace.GetOutline(ushort glyphId, in PowerSharp.Text.Fonts.VariationCoordinates coordinates = default(PowerSharp.Text.Fonts.VariationCoordinates)) -> PowerSharp.Text.Fonts.GlyphOutline!
+PowerSharp.Text.Fonts.FontFace.GetMathTable() -> PowerSharp.Text.Fonts.FontMathTable?
+PowerSharp.Text.Fonts.FontMathAssembly
+PowerSharp.Text.Fonts.FontMathAssembly.ItalicsCorrection.get -> int
+PowerSharp.Text.Fonts.FontMathAssembly.Parts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Fonts.FontMathPart>!
+PowerSharp.Text.Fonts.FontMathConstruction
+PowerSharp.Text.Fonts.FontMathConstruction.Assembly.get -> PowerSharp.Text.Fonts.FontMathAssembly?
+PowerSharp.Text.Fonts.FontMathConstruction.Variants.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Fonts.FontMathVariant>!
+PowerSharp.Text.Fonts.FontMathKern
+PowerSharp.Text.Fonts.FontMathKern.CorrectionHeights.get -> System.Collections.Generic.IReadOnlyList<int>!
+PowerSharp.Text.Fonts.FontMathKern.GetKernAt(double unitsAboveBaseline) -> int
+PowerSharp.Text.Fonts.FontMathKern.KernValues.get -> System.Collections.Generic.IReadOnlyList<int>!
+PowerSharp.Text.Fonts.FontMathPart
+PowerSharp.Text.Fonts.FontMathPart.EndConnectorLength.get -> int
+PowerSharp.Text.Fonts.FontMathPart.FontMathPart() -> void
+PowerSharp.Text.Fonts.FontMathPart.FullAdvance.get -> int
+PowerSharp.Text.Fonts.FontMathPart.Glyph.get -> ushort
+PowerSharp.Text.Fonts.FontMathPart.IsExtender.get -> bool
+PowerSharp.Text.Fonts.FontMathPart.StartConnectorLength.get -> int
+PowerSharp.Text.Fonts.FontMathTable
+PowerSharp.Text.Fonts.FontMathTable.GetConstant(PowerSharp.Text.Fonts.OpenType.Tables.MathConstant constant) -> int
+PowerSharp.Text.Fonts.FontMathTable.HasConstants.get -> bool
+PowerSharp.Text.Fonts.FontMathTable.IsExtendedShape(ushort glyph) -> bool
+PowerSharp.Text.Fonts.FontMathTable.MinConnectorOverlap.get -> int
+PowerSharp.Text.Fonts.FontMathTable.TryGetHorizontalConstruction(ushort glyph, out PowerSharp.Text.Fonts.FontMathConstruction? construction) -> bool
+PowerSharp.Text.Fonts.FontMathTable.TryGetItalicsCorrection(ushort glyph, out int value) -> bool
+PowerSharp.Text.Fonts.FontMathTable.TryGetKern(ushort glyph, PowerSharp.Text.Fonts.OpenType.Tables.MathKernCorner corner, out PowerSharp.Text.Fonts.FontMathKern? kern) -> bool
+PowerSharp.Text.Fonts.FontMathTable.TryGetTopAccentAttachment(ushort glyph, out int value) -> bool
+PowerSharp.Text.Fonts.FontMathTable.TryGetVerticalConstruction(ushort glyph, out PowerSharp.Text.Fonts.FontMathConstruction? construction) -> bool
+PowerSharp.Text.Fonts.FontMathVariant
+PowerSharp.Text.Fonts.FontMathVariant.Advance.get -> int
+PowerSharp.Text.Fonts.FontMathVariant.FontMathVariant() -> void
+PowerSharp.Text.Fonts.FontMathVariant.Glyph.get -> ushort
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.AccentBaseHeight = 6 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.AxisHeight = 5 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.DelimitedSubFormulaMinHeight = 2 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.DisplayOperatorMinHeight = 3 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.FlattenedAccentBaseHeight = 7 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.FractionDenomDisplayStyleGapMin = 40 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.FractionDenominatorDisplayStyleShiftDown = 35 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.FractionDenominatorGapMin = 39 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.FractionDenominatorShiftDown = 34 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.FractionNumDisplayStyleGapMin = 37 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.FractionNumeratorDisplayStyleShiftUp = 33 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.FractionNumeratorGapMin = 36 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.FractionNumeratorShiftUp = 32 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.FractionRuleThickness = 38 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.LowerLimitBaselineDropMin = 21 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.LowerLimitGapMin = 20 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.MathLeading = 4 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.OverbarExtraAscender = 45 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.OverbarRuleThickness = 44 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.OverbarVerticalGap = 43 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.RadicalDegreeBottomRaisePercent = 55 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.RadicalDisplayStyleVerticalGap = 50 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.RadicalExtraAscender = 52 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.RadicalKernAfterDegree = 54 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.RadicalKernBeforeDegree = 53 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.RadicalRuleThickness = 51 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.RadicalVerticalGap = 49 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.ScriptPercentScaleDown = 0 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.ScriptScriptPercentScaleDown = 1 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.SkewedFractionHorizontalGap = 41 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.SkewedFractionVerticalGap = 42 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.SpaceAfterScript = 17 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.StackBottomDisplayStyleShiftDown = 25 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.StackBottomShiftDown = 24 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.StackDisplayStyleGapMin = 27 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.StackGapMin = 26 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.StackTopDisplayStyleShiftUp = 23 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.StackTopShiftUp = 22 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.StretchStackBottomShiftDown = 29 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.StretchStackGapAboveMin = 30 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.StretchStackGapBelowMin = 31 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.StretchStackTopShiftUp = 28 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.SubscriptBaselineDropMin = 10 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.SubscriptShiftDown = 8 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.SubscriptTopMax = 9 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.SubSuperscriptGapMin = 15 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.SuperscriptBaselineDropMax = 14 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.SuperscriptBottomMaxWithSubscript = 16 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.SuperscriptBottomMin = 13 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.SuperscriptShiftUp = 11 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.SuperscriptShiftUpCramped = 12 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.UnderbarExtraDescender = 48 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.UnderbarRuleThickness = 47 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.UnderbarVerticalGap = 46 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.UpperLimitBaselineRiseMin = 19 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathConstant.UpperLimitGapMin = 18 -> PowerSharp.Text.Fonts.OpenType.Tables.MathConstant
+PowerSharp.Text.Fonts.OpenType.Tables.MathKernCorner
+PowerSharp.Text.Fonts.OpenType.Tables.MathKernCorner.BottomLeft = 3 -> PowerSharp.Text.Fonts.OpenType.Tables.MathKernCorner
+PowerSharp.Text.Fonts.OpenType.Tables.MathKernCorner.BottomRight = 2 -> PowerSharp.Text.Fonts.OpenType.Tables.MathKernCorner
+PowerSharp.Text.Fonts.OpenType.Tables.MathKernCorner.TopLeft = 1 -> PowerSharp.Text.Fonts.OpenType.Tables.MathKernCorner
+PowerSharp.Text.Fonts.OpenType.Tables.MathKernCorner.TopRight = 0 -> PowerSharp.Text.Fonts.OpenType.Tables.MathKernCorner
+PowerSharp.Text.Fonts.FontFace.GetMetrics(in PowerSharp.Text.Fonts.VariationCoordinates coordinates) -> PowerSharp.Text.Fonts.FontMetrics!

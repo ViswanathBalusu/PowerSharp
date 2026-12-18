@@ -670,7 +670,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.12.01 — MATH data access
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-MTH-180, FR-LYT-021

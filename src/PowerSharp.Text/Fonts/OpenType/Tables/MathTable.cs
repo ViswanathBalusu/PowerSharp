@@ -13,7 +13,7 @@ namespace PowerSharp.Text.Fonts.OpenType.Tables;
 /// <see cref="DisplayOperatorMinHeight"/> are plain values in font units, and the others are math value records (font units with a
 /// device table).
 /// </summary>
-internal enum MathConstant
+public enum MathConstant
 {
     /// <summary>Percentage of scaling down for level 1 superscripts and subscripts.</summary>
     ScriptPercentScaleDown,
@@ -185,7 +185,7 @@ internal enum MathConstant
 }
 
 /// <summary>The corners of a glyph that math kerning applies to.</summary>
-internal enum MathKernCorner
+public enum MathKernCorner
 {
     /// <summary>The top right corner (superscripts).</summary>
     TopRight,
