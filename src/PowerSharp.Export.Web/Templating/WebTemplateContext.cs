@@ -39,8 +39,8 @@ public interface IWebTemplate
 
 /// <summary>
 /// What a template render reads (spec 30 section 3.6, FR-WEB-205, FR-WEB-209): the current model as a <see cref="WebValue"/>, the global storage
-/// and the local storage of this render. There is no reflection: a template reaches values only through <see cref="WebValue"/> trees and the two
-/// storages.
+/// and the local storage of this render, and the output that holds the files and their bindings. There is no reflection: a template reaches values
+/// only through <see cref="WebValue"/> trees and the two storages.
 /// </summary>
 public sealed class WebTemplateContext
 {
@@ -58,6 +58,9 @@ public sealed class WebTemplateContext
 
     /// <summary>Gets the current model: the value that <c>this</c> stands for at the top of the template.</summary>
     public WebValue Model { get; }
+
+    /// <summary>Gets the output of the pipeline: its files, and the bindings of model objects to files that the <c>resource</c> helper reads (FR-WEB-208).</summary>
+    public WebOutput Output => Services.Output;
 
     /// <summary>Gets the storage that all renders of the pipeline share (<c>@global.name</c>).</summary>
     public WebStorage Global { get; }
@@ -84,8 +87,8 @@ public sealed class WebTemplateContext
 
 /// <summary>
 /// The settings of one render that the safe engine reads from the context and that are not part of the public context: the templates that partials
-/// come from, the limits, strict mode, the reporter, the path of the file being rendered and the lookup of the file bound to a model value
-/// (<c>WebOutput.GetResourcePath</c> of T30.13.02).
+/// come from, the limits, strict mode, the reporter, the path of the file being rendered and the output, whose <c>GetResourcePath</c> finds the file
+/// bound to a model value (FR-WEB-208).
 /// </summary>
 internal sealed class WebRenderServices
 {
@@ -95,7 +98,7 @@ internal sealed class WebRenderServices
     /// <param name="strict">Whether a miss is an error.</param>
     /// <param name="reporter">The reporter of the export.</param>
     /// <param name="outputPath">The export path of the file being rendered.</param>
-    /// <param name="resourcePath">The lookup of the file bound to a model value, or <see langword="null"/> for none.</param>
+    /// <param name="output">The output of the pipeline.</param>
     /// <param name="cancellationToken">The token that cancels the export.</param>
     public WebRenderServices(
         WebTemplateSet templates,
@@ -103,7 +106,7 @@ internal sealed class WebRenderServices
         bool strict,
         DiagnosticsReporter reporter,
         string outputPath,
-        Func<WebValue, string?>? resourcePath,
+        WebOutput output,
         CancellationToken cancellationToken)
     {
         Templates = templates;
@@ -111,7 +114,8 @@ internal sealed class WebRenderServices
         Strict = strict;
         Reporter = reporter;
         OutputPath = outputPath;
-        ResourcePath = resourcePath;
+        Output = output;
+        ResourcePath = output.GetResourcePath;
         CancellationToken = cancellationToken;
     }
 
@@ -130,8 +134,11 @@ internal sealed class WebRenderServices
     /// <summary>Gets the export path of the file being rendered.</summary>
     public string OutputPath { get; }
 
-    /// <summary>Gets the lookup of the file bound to a model value, or <see langword="null"/> for none.</summary>
-    public Func<WebValue, string?>? ResourcePath { get; }
+    /// <summary>Gets the output of the pipeline.</summary>
+    public WebOutput Output { get; }
+
+    /// <summary>Gets the lookup of the file bound to a model value: <see cref="WebOutput.GetResourcePath"/> of <see cref="Output"/>.</summary>
+    public Func<WebValue, string?> ResourcePath { get; }
 
     /// <summary>Gets the token that cancels the export.</summary>
     public CancellationToken CancellationToken { get; }

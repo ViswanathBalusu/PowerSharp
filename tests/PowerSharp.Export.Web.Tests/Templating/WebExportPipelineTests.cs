@@ -644,7 +644,7 @@ public sealed class WebExportPipelineTests
         var pipeline = new WebExportPipeline();
         WebValue picture = S("picture");
         WebValue other = S("other");
-        pipeline.ResourcePathLookup = value => ReferenceEquals(value, picture) ? "images/a b.png" : null;
+        pipeline.Output.BindResource(pipeline.Output.AddImage("images/a b.png", new byte[] { 1 }, "image/png"), picture);
         pipeline.Templates.Add("t", "<img src=\"{{resource pic}}\">");
 
         Assert.AreEqual("<img src=\"../images/a%20b.png\">", RenderToString(pipeline, "t", Obj(("pic", picture)), "pages/index.html"));

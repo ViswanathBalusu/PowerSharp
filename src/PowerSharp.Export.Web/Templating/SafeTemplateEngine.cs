@@ -459,6 +459,7 @@ internal sealed class TemplateRenderer
             WebValueKind.Array => "array",
             WebValueKind.Object => "object",
             WebValueKind.TrustedHtml => "trusted HTML",
+            WebValueKind.Resource => "output file",
             _ => "JSON text",
         };
     }
@@ -971,7 +972,7 @@ internal sealed class TemplateRenderer
         return true;
     }
 
-    private static void AppendJsonValue(StringBuilder sb, WebValue value, Stack<(WebValue Container, int Next)> stack)
+    private void AppendJsonValue(StringBuilder sb, WebValue value, Stack<(WebValue Container, int Next)> stack)
     {
         switch (value.Kind)
         {
@@ -983,6 +984,19 @@ internal sealed class TemplateRenderer
                 break;
             case WebValueKind.Json:
                 sb.Append(value.HardenedJson);
+                break;
+            case WebValueKind.Resource:
+                // The URL of the file relative to the file being rendered, or null for a file that is not registered in the output.
+                string? path = _input.ResourcePath?.Invoke(value);
+                if (path is null)
+                {
+                    sb.Append("null");
+                }
+                else
+                {
+                    HtmlEscaper.AppendJsonString(sb, EncodeUrl(WebResourceRegistry.RelativeUrl(_input.OutputPath, path)));
+                }
+
                 break;
             case WebValueKind.Array:
                 sb.Append('[');

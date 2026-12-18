@@ -313,3 +313,23 @@ static PowerSharp.Export.Web.Templating.WebPipelineOptions.operator !=(PowerShar
 static PowerSharp.Export.Web.Templating.WebPipelineOptions.operator ==(PowerSharp.Export.Web.Templating.WebPipelineOptions? left, PowerSharp.Export.Web.Templating.WebPipelineOptions? right) -> bool
 static PowerSharp.Export.Web.Templating.WebTemplateSource.FromText(string! text) -> PowerSharp.Export.Web.Templating.WebTemplateSource!
 static PowerSharp.Export.Web.Templating.WebTemplateSource.FromUtf8(System.ReadOnlyMemory<byte> utf8) -> PowerSharp.Export.Web.Templating.WebTemplateSource!
+PowerSharp.Export.Web.Templating.WebExportPipeline.Output.get -> PowerSharp.Export.Web.Templating.WebOutput!
+PowerSharp.Export.Web.Templating.WebOutput
+PowerSharp.Export.Web.Templating.WebOutput.AddFont(string! path, PowerSharp.Graphics.Text.IFontFaceRef! font) -> PowerSharp.Export.Web.Templating.WebOutputFile!
+PowerSharp.Export.Web.Templating.WebOutput.AddFont(string! path, System.ReadOnlyMemory<byte> font, string! mediaType) -> PowerSharp.Export.Web.Templating.WebOutputFile!
+PowerSharp.Export.Web.Templating.WebOutput.AddImage(string! path, PowerSharp.Primitives.Blobs.IBlobSource! image, string! mediaType) -> PowerSharp.Export.Web.Templating.WebOutputFile!
+PowerSharp.Export.Web.Templating.WebOutput.AddImage(string! path, System.ReadOnlyMemory<byte> image, string! mediaType) -> PowerSharp.Export.Web.Templating.WebOutputFile!
+PowerSharp.Export.Web.Templating.WebOutput.AddMedia(string! path, PowerSharp.Primitives.Blobs.IBlobSource! media, string! mediaType) -> PowerSharp.Export.Web.Templating.WebOutputFile!
+PowerSharp.Export.Web.Templating.WebOutput.AddMedia(string! path, System.ReadOnlyMemory<byte> media, string! mediaType) -> PowerSharp.Export.Web.Templating.WebOutputFile!
+PowerSharp.Export.Web.Templating.WebOutput.AddTemplate(string! path, string! templateKey, PowerSharp.Export.Web.Templating.WebValue! model) -> PowerSharp.Export.Web.Templating.WebOutputFile!
+PowerSharp.Export.Web.Templating.WebOutput.AddText(string! path, string! text, string! mediaType) -> PowerSharp.Export.Web.Templating.WebOutputFile!
+PowerSharp.Export.Web.Templating.WebOutput.BindResource(PowerSharp.Export.Web.Templating.WebOutputFile! file, object! modelObject) -> void
+PowerSharp.Export.Web.Templating.WebOutput.Contains(string! path) -> bool
+PowerSharp.Export.Web.Templating.WebOutput.Files.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Export.Web.Templating.WebOutputFile!>!
+PowerSharp.Export.Web.Templating.WebOutput.GetResourcePath(object! modelObject) -> string?
+PowerSharp.Export.Web.Templating.WebOutputSinks
+PowerSharp.Export.Web.Templating.WebTemplateContext.Output.get -> PowerSharp.Export.Web.Templating.WebOutput!
+PowerSharp.Export.Web.Templating.WebValue.TryGetResource(out PowerSharp.Export.Web.Templating.WebOutputFile? file) -> bool
+PowerSharp.Export.Web.Templating.WebValueKind.Resource = 8 -> PowerSharp.Export.Web.Templating.WebValueKind
+static PowerSharp.Export.Web.Templating.WebOutputSinks.To(PowerSharp.Rendering.Export.IExportOutput! output) -> PowerSharp.Export.Web.Templating.IWebOutputSink!
+static PowerSharp.Export.Web.Templating.WebValue.Resource(PowerSharp.Export.Web.Templating.WebOutputFile! file) -> PowerSharp.Export.Web.Templating.WebValue!

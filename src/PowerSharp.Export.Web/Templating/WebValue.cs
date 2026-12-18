@@ -39,6 +39,9 @@ public enum WebValueKind
 
     /// <summary>A JSON text, written as it is by the <c>json</c> helper.</summary>
     Json = 7,
+
+    /// <summary>A file of the export (<see cref="WebOutputFile"/>), which the <c>resource</c> and <c>css</c> helpers write as a relative URL.</summary>
+    Resource = 8,
 }
 
 /// <summary>
@@ -49,11 +52,12 @@ public enum WebValueKind
 /// <remarks>
 /// <para>
 /// <b>Truthiness</b> (spec 30 section 6.9): <see cref="Null"/>, <see langword="false"/>, the empty text, the number 0 and the empty array are falsy;
-/// empty trusted HTML is falsy too, as it is an empty text. Every other value, including an empty object and every JSON text, is truthy.
+/// empty trusted HTML is falsy too, as it is an empty text. Every other value, including an empty object, every JSON text and every resource, is truthy.
 /// </para>
 /// <para>
 /// <b>Text form.</b> A number is written in its shortest round-trip form with the invariant culture (<c>3</c>, <c>0.1</c>, <c>1E+21</c>); a Boolean as
-/// <c>true</c> or <c>false</c>. Arrays and objects have no text form.
+/// <c>true</c> or <c>false</c>. Arrays, objects and resources have no text form: a resource is written by the <c>resource</c> and <c>css</c> helpers, and
+/// by the <c>json</c> helper as the JSON string of its URL relative to the file being rendered.
 /// </para>
 /// </remarks>
 public sealed class WebValue
@@ -74,7 +78,9 @@ public sealed class WebValue
 
     private readonly byte[]? _utf8Json;
 
-    private WebValue(WebValueKind kind, string? text = null, double number = 0, WebValue[]? items = null, KeyValuePair<string, WebValue>[]? members = null, Dictionary<string, WebValue>? index = null, TrustedHtml? html = null, byte[]? utf8Json = null)
+    private readonly WebOutputFile? _file;
+
+    private WebValue(WebValueKind kind, string? text = null, double number = 0, WebValue[]? items = null, KeyValuePair<string, WebValue>[]? members = null, Dictionary<string, WebValue>? index = null, TrustedHtml? html = null, byte[]? utf8Json = null, WebOutputFile? file = null)
     {
         Kind = kind;
         _text = text;
@@ -84,6 +90,7 @@ public sealed class WebValue
         _index = index;
         _html = html;
         _utf8Json = utf8Json;
+        _file = file;
     }
 
     /// <summary>Gets the value that is no value.</summary>
@@ -252,6 +259,29 @@ public sealed class WebValue
         byte[] copy = span.ToArray();
         string hardened = Encoding.UTF8.GetString(HtmlEscaper.HardenJsonUtf8(copy));
         return new WebValue(WebValueKind.Json, text: hardened, utf8Json: copy);
+    }
+
+    /// <summary>
+    /// Makes a resource value: it stands for a file of the export, and the <c>resource</c> and <c>css</c> helpers write the URL of that file relative to the
+    /// file being rendered (FR-WEB-208). The file must be registered in the <see cref="WebOutput"/> of the pipeline that renders the value; for any other
+    /// file the helpers find no path, as for an unbound model object.
+    /// </summary>
+    /// <param name="file">The file.</param>
+    /// <returns>A new value; two calls give two values, which stand for the same file.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="file"/> is <see langword="null"/>.</exception>
+    public static WebValue Resource(WebOutputFile file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        return new WebValue(WebValueKind.Resource, file: file);
+    }
+
+    /// <summary>Gets the file of a <see cref="WebValueKind.Resource"/> value.</summary>
+    /// <param name="file">The file, when the result is <see langword="true"/>; otherwise <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> when the value is a resource.</returns>
+    public bool TryGetResource([NotNullWhen(true)] out WebOutputFile? file)
+    {
+        file = _file;
+        return Kind == WebValueKind.Resource;
     }
 
     /// <summary>Gets the text of a <see cref="WebValueKind.Text"/> value.</summary>

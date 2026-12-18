@@ -95,7 +95,7 @@ public sealed record WebPipelineOptions
 
 /// <summary>
 /// Takes the files of a web export (spec 30 section 3.6, FR-WEB-200, FR-WEB-210). A sink is called once for each file, in registration order, and calls
-/// <see cref="WebOutputFile.WriteAsync"/> to take its bytes; <c>WebOutputSinks.To</c> (T30.13.02) makes a sink that writes to an export output.
+/// <see cref="WebOutputFile.WriteAsync"/> to take its bytes; <see cref="WebOutputSinks.To"/> makes a sink that writes to an <see cref="IExportOutput"/>.
 /// </summary>
 public interface IWebOutputSink
 {
@@ -112,23 +112,17 @@ public interface IWebOutputSink
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Flow.</b> Fill <see cref="Templates"/> (each template is compiled when it is added) and <see cref="Global"/>, register files, then call
+/// <b>Flow.</b> Fill <see cref="Templates"/> (each template is compiled when it is added) and <see cref="Global"/>, register files in <see cref="Output"/>, then call
 /// <see cref="SaveAsync"/>. The sink receives each file once, in registration order. A file that comes from a template is rendered when the sink asks
 /// for its bytes, into a buffer that holds that one file, and the bytes go to the destination only when the render is complete: a render that fails
 /// writes nothing, and at most one file's text is in memory at a time (the limit of one file is <see cref="WebTemplateLimits.MaxOutputBytes"/>).
 /// Templates are UTF-8 without a byte order mark and use LF as the line end of the writer.
-/// </para>
-/// <para>
-/// <b>Seam for T30.13.02.</b> The output registry (<c>WebOutput</c>) and the resource binding are added by the next task. Until then the pipeline
-/// offers internal members to it: <see cref="AddFile"/>, <see cref="CreateTemplateFile"/> and <see cref="ResourcePathLookup"/>.
 /// </para>
 /// <para>The pipeline is not thread-safe, and one <see cref="SaveAsync"/> runs at a time.</para>
 /// </remarks>
 public sealed class WebExportPipeline
 {
     private static readonly UTF8Encoding s_utf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: false);
-
-    private readonly List<WebOutputFile> _files = [];
 
     private readonly TemplateRenderLimits _renderLimits;
 
@@ -144,6 +138,7 @@ public sealed class WebExportPipeline
         _renderLimits = effective.Limits.ToRenderLimits();
         Templates = new WebTemplateSet(effective.Engine, effective.Limits, Reporter);
         Global = new WebStorage();
+        Output = new WebOutput(this);
     }
 
     /// <summary>Gets the named templates of the pipeline (the input).</summary>
@@ -152,17 +147,17 @@ public sealed class WebExportPipeline
     /// <summary>Gets the storage whose entries every template reads as <c>@global.name</c> (FR-WEB-209).</summary>
     public WebStorage Global { get; }
 
+    /// <summary>Gets the files to produce, in registration order, and the binding of model objects to them (FR-WEB-208).</summary>
+    public WebOutput Output { get; }
+
     /// <summary>Gets the options of the pipeline.</summary>
     internal WebPipelineOptions Options { get; }
 
     /// <summary>Gets the reporter of the pipeline, which reports compile and render errors and <c>PS3002</c> to the sink of <see cref="ExportRuntimeOptions.Diagnostics"/>.</summary>
     internal DiagnosticsReporter Reporter { get; }
 
-    /// <summary>Gets or sets the lookup of the file bound to a model value (<c>WebOutput.GetResourcePath</c>), which the <c>resource</c> and <c>css</c> helpers use; <see langword="null"/> binds nothing.</summary>
-    internal Func<WebValue, string?>? ResourcePathLookup { get; set; }
-
     /// <summary>Gets the number of registered files.</summary>
-    internal int FileCount => _files.Count;
+    internal int FileCount => Output.Count;
 
     /// <summary>
     /// Renders every registered file through the engine, one file at a time in registration order, and hands each file to the sink once (FR-WEB-200).
@@ -179,16 +174,16 @@ public sealed class WebExportPipeline
         return SaveCoreAsync(sink, ct);
     }
 
-    /// <summary>Registers a file at the end of the registration order. T30.13.02 replaces this with <c>WebOutput</c>, which also rejects duplicate paths.</summary>
+    /// <summary>Registers a file at the end of the registration order; <see cref="WebOutput"/> rejects a path that is taken.</summary>
     /// <param name="file">The file.</param>
     /// <exception cref="ArgumentNullException"><paramref name="file"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The path of the file is taken by another file.</exception>
     internal void AddFile(WebOutputFile file)
     {
-        ArgumentNullException.ThrowIfNull(file);
-        _files.Add(file);
+        _ = Output.Register(file);
     }
 
-    /// <summary>Makes the file that renders a template with a model when it is written (<c>WebOutput.AddTemplate</c>); it does not register the file.</summary>
+    /// <summary>Makes the file that renders a template with a model when it is written (<see cref="WebOutput.AddTemplate"/>); it does not register the file.</summary>
     /// <param name="path">The relative export path of the file; the <c>resource</c> helper makes URLs relative to it.</param>
     /// <param name="templateKey">The key of the template. It is looked up when the file is written, so the template may be added or replaced until then.</param>
     /// <param name="model">The model of the render.</param>
@@ -221,7 +216,7 @@ public sealed class WebExportPipeline
             WebTemplateException.Throw(Reporter, DiagnosticDescriptors.TemplateRenderError, templateKey, 0, 0, "There is no template with this key.");
         }
 
-        var services = new WebRenderServices(Templates, _renderLimits, Options.Strict, Reporter, outputPath, ResourcePathLookup, ct);
+        var services = new WebRenderServices(Templates, _renderLimits, Options.Strict, Reporter, outputPath, Output, ct);
         var context = new WebTemplateContext(model, Global, local ?? new WebStorage(), services);
 
         // The safe engine counts its own output; any other engine gets a writer that stops it at the output limit.
@@ -248,7 +243,7 @@ public sealed class WebExportPipeline
     private async ValueTask SaveCoreAsync(IWebOutputSink sink, CancellationToken ct)
     {
         // The files that are registered when the save starts; a file registered during the save belongs to the next one.
-        WebOutputFile[] files = [.. _files];
+        WebOutputFile[] files = Output.Snapshot();
         foreach (WebOutputFile file in files)
         {
             ct.ThrowIfCancellationRequested();

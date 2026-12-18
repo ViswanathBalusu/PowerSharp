@@ -15,8 +15,8 @@ namespace PowerSharp.Export.Web.Templating;
 /// </summary>
 /// <remarks>
 /// The sketch of spec 30 section 3.6 makes this an abstract class; IR-WEB-004 requires every public type except four interfaces to be a sealed class, so
-/// the type is sealed and the bytes come from a function that only the library supplies. <c>WebOutput</c> (T30.13.02) makes files for images, media,
-/// fonts and text the same way.
+/// the type is sealed and the bytes come from a function that only the library supplies. <see cref="WebOutput"/> makes the files for templates, images,
+/// media, fonts and text the same way, and a file is registered in one output only through it.
 /// </remarks>
 public sealed class WebOutputFile
 {
