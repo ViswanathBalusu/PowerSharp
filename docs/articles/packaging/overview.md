@@ -258,7 +258,7 @@ Problems that the library repairs or skips are reported as diagnostics to the si
 
 - `OpcPackage.Open` reads ZIP packages only. A flat OPC XML document is recognised by format detection but is not opened as a package.
 - `PackageWriteOptions.Conformance` is validated and stored, but the save writes the same bytes for either conformance class.
-- Package inspection without loading the document model is not in this release.
+- Package inspection without loading the document model is covered by `PackageInspector.Inspect`, not by this article; the `InspectPackage` sample in `samples/Packaging` shows it.
 
 Output of the program, in order:
 

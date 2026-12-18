@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Sample for FR-PKG-460 and IR-PKG-002 (T06.15.03): the format of an input is detected, a package is inspected without loading its
+    document model, and the tree of a compound file is listed. Kind sample (Directory.Build.props). It uses the PowerSharp packaging
+    library only and adds no PackageReference. Its transcript is InspectPackage.expected.txt.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>InspectPackage</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\PowerSharp.Packaging\PowerSharp.Packaging.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,13 @@
+deck.pptx: format Pptx, container Zip, confidence Certain, encrypted False
+  diagnostics 0
+  package Zip, conformance Transitional, main part application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml
+  zip64 False, recovered False, signatures False, external relationships 0
+  part /ppt/presentation.xml application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml Deflate 86 bytes
+  uncompressed total 86 bytes
+legacy.ppt: format Ppt, container Cfb, confidence High, encrypted False
+  diagnostics 0
+  compound file V3, tree:
+    stream Current User 4 bytes
+    storage Pictures
+      stream Blip0001 3 bytes
+    stream PowerPoint Document 4 bytes

@@ -81,6 +81,7 @@
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/Diagnostics/AspNetCoreLogging/AspNetCoreLogging.csproj" />
+    <Project Path="samples/Packaging/InspectPackage/InspectPackage.csproj" />
     <Project Path="samples/Primitives/UnitsAndColors/UnitsAndColors.csproj" />
     <Project Path="samples/Resources/HttpResolver/HttpResolver.csproj" />
   </Folder>
