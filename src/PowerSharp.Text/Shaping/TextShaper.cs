@@ -82,8 +82,10 @@ public sealed class TextShaper
 
             // The features of the item (FR-LYT-144, FR-LYT-145); every glyph starts with the global mask.
             ScriptTag script = request.Script.IsUnspecified ? DetectScript(item) : request.Script;
+            var shaper = ScriptShaper.For(script);
+            shaper.AfterNormalization(buffer, face);
             // The settings of the run (ligatures, small caps, kerning threshold: T12.04.06) are applied to the default plan.
-            FeaturePlan plan = request.Features.CreatePlan(face, script, request.Language, request.Direction, request.Vertical, request.EmSize);
+            FeaturePlan plan = request.Features.CreatePlan(face, script, request.Language, request.Direction, request.Vertical, request.EmSize, shaper.AddFeatures);
 
             // Stages 2 and 3.
             MappingStage.Map(buffer, face);
@@ -94,11 +96,14 @@ public sealed class TextShaper
 
             MappingStage.Mirror(buffer, face, plan.GetMask(FeatureTags.Rtlm));
 
+            // Stage 4: the masks of the script shaper's features; a shaper may look at the text around the item (Arabic joining).
+            shaper.SetupMasks(buffer, face, plan, context);
+
             // Stage 5 (FR-LYT-142). A buffer that passes a shaping limit is shaped again without layout features (FR-LYT-153).
             GsubApplier.Substitute(buffer, face, plan);
             if (buffer.LimitExceeded)
             {
-                return ShapeUnshaped(buffer, face, item, start, length, request);
+                return ShapeUnshaped(buffer, face, item, start, length, request, shaper);
             }
 
             // Stage 6, before any positioning feature: the default advances, of glyphs the face has.
@@ -109,7 +114,7 @@ public sealed class TextShaper
             var positioning = GposApplier.Position(buffer, face, plan);
             if (buffer.LimitExceeded)
             {
-                return ShapeUnshaped(buffer, face, item, start, length, request);
+                return ShapeUnshaped(buffer, face, item, start, length, request, shaper);
             }
 
             if (LegacyKern.Applies(face, plan, request))
@@ -121,6 +126,7 @@ public sealed class TextShaper
             DefaultIgnorables.ZeroAdvances(buffer);
             positioning.Finish();
             FallbackMarkPositioning.Position(buffer, face, positioning);
+            EmojiShaping.PositionKeycaps(buffer, face, item, start);
 
             // Stage 7.
             DefaultIgnorables.Hide(buffer, face);
@@ -150,11 +156,12 @@ public sealed class TextShaper
     }
 
     /// <summary>Shapes an item that passed a shaping limit again without layout features, after reporting PS1220 (FR-LYT-153).</summary>
-    private static ShapedText ShapeUnshaped(ShapingBuffer exceeded, FontFace face, ReadOnlySpan<char> item, int start, int length, in ShapingRequest request)
+    private static ShapedText ShapeUnshaped(ShapingBuffer exceeded, FontFace face, ReadOnlySpan<char> item, int start, int length, in ShapingRequest request, ScriptShaper shaper)
     {
         ShapingLimits.Report(face, exceeded);
         var buffer = new ShapingBuffer(start, length, request.Direction, request.Vertical);
         NormalizationStage.Run(buffer, face, item, start);
+        shaper.AfterNormalization(buffer, face);
         MappingStage.Map(buffer, face);
         foreach (ref GlyphInfo info in buffer.Info)
         {
@@ -169,6 +176,7 @@ public sealed class TextShaper
         DefaultIgnorables.ZeroAdvances(buffer);
         positioning.Finish();
         FallbackMarkPositioning.Position(buffer, face, positioning);
+        EmojiShaping.PositionKeycaps(buffer, face, item, start);
         DefaultIgnorables.Hide(buffer, face);
         buffer.MakeClustersMonotonic();
         SafeToBreak.MarkAll(buffer);

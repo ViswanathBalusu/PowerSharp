@@ -510,7 +510,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.08.07 — Hangul, Thai, Lao and emoji sequences
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.04.04, T12.03.07
 - Spec: FR-LYT-176, FR-LYT-177, FR-LYT-178
