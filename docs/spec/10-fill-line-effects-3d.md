@@ -695,34 +695,36 @@ The direction is the tangent of the path at the end (the derivative of the last 
 | `blur` | `Blur` | Radius, grow |
 | `fillOverlay` | `FillOverlay` | Paint from the fill over the shape's fill box; blend mode |
 
-Effects with zero radius and distance are not emitted. The effect stack applies to the layer holding the shape's fill and line (or its text, FR-FMT-132). Composition follows [03](03-display-list.md) §4.5 with these refinements, to be confirmed by the calibration study of TR-FMT-008: the reflection is computed from the content after soft edge, blur, inner shadow and fill overlay plus the glow, and excludes the outer shadow; the outer shadow is computed from the same content without the glow.
+Effects with zero radius and distance are not emitted, except an outer shadow that is scaled, skewed or mirrored, which stays visible (several preset shadows of section 6.13). The effect stack applies to the layer holding the shape's fill and line (or its text, FR-FMT-132). Composition follows [03](03-display-list.md) §4.5 with these refinements, to be confirmed by the calibration study of TR-FMT-008: the reflection is computed from the content after soft edge, blur, inner shadow and fill overlay plus the glow, and excludes the outer shadow; the outer shadow is computed from the same content without the glow.
 
 ### 6.13 Preset shadows
 
-The 20 presets expand into display-list effects through a team-authored table recorded from PowerPoint output. The element's `dist`, `dir` and color override the table's offset and color.
+The 20 presets expand into one or two outer shadows through a table measured from PowerPoint 16.0 build 20625 (T10.03.07, `PresetShadowTable`). The element gives the distance and direction, both 0 when absent, and the color. Every shadow has zero blur, does not rotate with the shape and has the alignment `b` unless the table says otherwise; the skew is atan(cos 30°). The lightened color adds 102 to each 8-bit sRGB component of the resolved color, clamped, and keeps its alpha.
 
-| Preset | Description | Expansion kind |
+The names come from the standard and often do not describe what PowerPoint draws; PowerPoint is followed. An earlier version of this table, written from the names, gave `shdw2` a large blur, `shdw5` two shadows, `shdw10` an inner shadow and `shdw13`, `shdw17` and `shdw18` one, which the renders contradict.
+
+| Preset | Name in the standard | Outer shadows |
 |---|---|---|
-| `shdw1` | Top-left drop shadow | Outer |
-| `shdw2` | Top-left large drop shadow | Outer, large blur |
-| `shdw3` | Back-left long perspective shadow | Outer with scale and skew |
-| `shdw4` | Back-right long perspective shadow | Outer with scale and skew |
-| `shdw5` | Top-left double drop shadow | Two outer |
-| `shdw6` | Bottom-right small drop shadow | Outer |
-| `shdw7` | Front-left long perspective shadow | Outer with scale and skew |
-| `shdw8` | Front-right long perspective shadow | Outer with scale and skew |
-| `shdw9` | 3D outer box shadow | Outer |
-| `shdw10` | 3D inner box shadow | Inner |
-| `shdw11` | Back-center perspective shadow | Outer with scale |
-| `shdw12` | Top-right drop shadow | Outer |
-| `shdw13` | Front-bottom shadow | Outer with skew |
-| `shdw14` | Back-left perspective shadow | Outer with scale and skew |
-| `shdw15` | Back-right perspective shadow | Outer with scale and skew |
-| `shdw16` | Bottom-left drop shadow | Outer |
-| `shdw17` | Bottom-right drop shadow | Outer |
-| `shdw18` | Front-left perspective shadow | Outer with scale and skew |
-| `shdw19` | Front-right perspective shadow | Outer with scale and skew |
-| `shdw20` | Top-left small drop shadow | Outer |
+| `shdw1` | Top-left drop shadow | One, plain offset |
+| `shdw2` | Top-left large drop shadow | One, plain offset |
+| `shdw3` | Back-left long perspective shadow | One, sy 50%, kx +40.89° |
+| `shdw4` | Back-right long perspective shadow | One, sy 50%, kx −40.89° |
+| `shdw5` | Top-left double drop shadow | One, plain offset |
+| `shdw6` | Bottom-right small drop shadow | One, plain offset |
+| `shdw7` | Front-left long perspective shadow | One, sy −50%, kx +40.89° |
+| `shdw8` | Front-right long perspective shadow | One, sy −50%, kx −40.89° |
+| `shdw9` | 3D outer box shadow | One, sx and sy 75%, alignment `tl` |
+| `shdw10` | 3D inner box shadow | One, sx and sy 125%, alignment `br` |
+| `shdw11` | Back-center perspective shadow | One, sy 50%, kx +40.89° |
+| `shdw12` | Top-right drop shadow | One, sy 50%, kx −40.89° |
+| `shdw13` | Front-bottom shadow | Two: a lightened one at twice the distance, behind one at the distance |
+| `shdw14` | Back-left perspective shadow | One, plain offset |
+| `shdw15` | Back-right perspective shadow | One, sy −50%, kx +40.89° |
+| `shdw16` | Bottom-left drop shadow | One, sy −50%, kx −40.89° |
+| `shdw17` | Bottom-right drop shadow | Two: a lightened one at the distance in the opposite direction, behind one at the distance |
+| `shdw18` | Front-left perspective shadow | Two: a lightened one at the distance in the opposite direction, behind one at the distance |
+| `shdw19` | Front-right perspective shadow | One, sy 50% |
+| `shdw20` | Top-left small drop shadow | One, sy −100% |
 
 ### 6.14 Image-effect math
 
@@ -1105,4 +1107,5 @@ Thresholds are configurable through `LintOptions`. Text contrast (PSL3823) and o
 33. Line writer, found by T10.02.04. The chapter does not say what happens to a kept repeat once the element it follows is removed; it is dropped, except picture and group fills. prstDash@val and the end type are left out at their defaults only for lines that were read; new lines always write them, as Office does. A stale unknown end size returns when the whole end is replaced by one without a size. Kept elements repeat the xmlns declaration of the a prefix.
 34. Sketched lines, found by T10.02.05. The fixtures are written by hand from [MS-ODRAWXML] §2.38, so nothing is confirmed against an Office file: not the extension uri {C807C97D-BFC1-408E-A445-0C87EB9F89A2}, which the specification does not list, nor whether Office writes the sd attribute, the ask:seed element or both. sd is read first and always written. A new sketch is written without a geometry child. FR-SCN-107 and spec 24 §6.5.6 seed the noise by the shape ID but RR-FMT-025 by sd; that is undecided.
 35. Effect DAGs, found by T10.03.03. The chapter sketches a positional record but also requires a read-only DAG, so EffectDag has no public constructor; it does not name the DagEffect records. MaxEffectDagDepth is not in ResourceLimits and no element limit is given; 32 and 10,000 are constants. Missing values report PS0410 and unknown type or blend tokens PS1002, read as sib and over. PSA1009 is raised nowhere, since no operation edits effects. A DAG in run properties stays XML until T11.28.01, and preserved DAG text is not converted for Strict output.
+36. Preset shadows, found by T10.03.07. The renders cannot settle the alignment of shadows that are not scaled, nor the horizontal half of the alignment at full width; the schema default is kept. Text-only shapes, pictures and groups were not measured. The skew is confirmed to 0.002°. The display list must accept two outer shadows on one shape.
 

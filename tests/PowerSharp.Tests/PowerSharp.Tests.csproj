@@ -19,6 +19,14 @@
     <None Include="Formats\Ppt\Snapshots\*.txt" Link="Snapshots\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!--
+    tools/corpus-decks/GeneratePresetShadowDeck.cs is a file-based app: the deck itself is compiled in, so the tests regenerate it, check it against
+    corpus/visual/formatting/manifest.json and compare its expansions with the preset shadow table (T10.03.07).
+  -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\corpus-decks\PresetShadowDeck.cs" Link="Formatting\Effects\PresetShadowDeck.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />

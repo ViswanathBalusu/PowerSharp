@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "generator": "tools/corpus-decks/GeneratePresetShadowDeck.cs",
+  "description": "Decks of spec 10 that are made by the generator and not committed (FR-TST-040). Regenerate with: dotnet run tools/corpus-decks/GeneratePresetShadowDeck.cs -- --out <dir>.",
+  "files": [
+    {
+      "name": "preset-shadows.pptx",
+      "format": "pptx",
+      "size": 173963,
+      "sha256": "1f1004c958443d233ffea6ebe61c85aaa72080f30c9847a99ff44ce1f5826449",
+      "author": "PowerSharp team",
+      "license": "MIT",
+      "purpose": "Each of the 20 a:prstShdw presets beside the a:outerShdw elements it expands to (T10.03.07, FR-FMT-123)",
+      "renderedWith": "PowerPoint 16.0 build 20625, 32-bit, Office Home & Business 2019"
+    }
+  ]
+}

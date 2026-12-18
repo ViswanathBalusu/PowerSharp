@@ -272,11 +272,11 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.03.07 — Preset shadow expansion table
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T10.03.01
 - Spec: FR-FMT-123
-- Files: src/PowerSharp/Formatting/Effects/PresetShadowTable.data.cs, corpus/visual/formatting/preset-shadows.pptx
+- Files: src/PowerSharp/Formatting/Effects/PresetShadowTable.data.cs, tools/corpus-decks/GeneratePresetShadowDeck.cs, corpus/visual/formatting/manifest.json
 - Done when: Each of the 20 presets has team-authored outer/inner shadow parameters recorded from PowerPoint renders of a team-made deck, with element overrides for distance, direction and color.
 - Tests: tests/PowerSharp.Tests/Formatting/Effects/PresetShadowTableTests.cs checks completeness and override rules.
 

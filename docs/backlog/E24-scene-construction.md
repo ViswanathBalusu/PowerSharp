@@ -337,9 +337,9 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Estimate: M
 - Depends on: T24.04.01
 - Spec: FR-SCN-182
-- Files: docs/rendering/preset-shadows.md, src/PowerSharp.Rendering/Scene/Effects/PresetShadowTable.cs
-- Done when: The team authors the parameters of `shdw1`–`shdw20` (distance, direction, blur, scale, skew, alignment and perspective flag) from observations of PowerPoint renders of a team-made deck and records the method, the deck and the values in `docs/rendering/preset-shadows.md` (ADR-0006 §4); `a:prstShdw` maps to an outer shadow through the table, with the element's `dist`, `dir` and colour overriding the table values.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Effects/PresetShadowTableTests.cs (all 20 presets produce valid outer shadows; element overrides applied; the C# table equals the table parsed from the document).
+- Files: docs/rendering/preset-shadows.md, src/PowerSharp.Rendering/Scene/Effects/PresetShadowMapping.cs
+- Done when: `docs/rendering/preset-shadows.md` records the method, the deck and the values of the table that T10.03.07 measured (ADR-0006 §4); `a:prstShdw` maps to one or two outer shadows through `PresetShadowTable` of the core library, with the element's `dist`, `dir` and colour overriding the table values.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Effects/PresetShadowTableTests.cs (all 20 presets produce valid outer shadows; element overrides applied; the table in the document equals `PresetShadowTable`).
 
 #### T24.04.03 — Effect bounds and layer isolation
 

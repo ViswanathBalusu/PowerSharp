@@ -337,7 +337,7 @@ public enum BlackWhiteMode { Color, Automatic, Gray, LightGray, InverseGray, Gra
 |---|---|---|---|---|
 | FR-SCN-180 | A shape with effects MUST be emitted as a layer containing its fill, text and outline, with the effect stack of section 6.7 and bounds that include every effect. | P0 | M2 | U, V |
 | FR-SCN-181 | `outerShdw`, `innerShdw`, `glow`, `softEdge`, `reflection`, `blur` and `fillOverlay` MUST map to the display-list effects with lengths converted to points and angles to radians. | P0 | M2 | U |
-| FR-SCN-182 | `prstShdw` presets `shdw1`–`shdw20` MUST map to outer shadows with the parameter table of section 6.7.2. | P1 | M2 | V |
+| FR-SCN-182 | `prstShdw` presets `shdw1`–`shdw20` MUST map to one or two outer shadows with the table of chapter 10 section 6.13. | P1 | M2 | V |
 | FR-SCN-183 | `a:effectDag` MUST be linearized into an effect stack when its graph is a chain or a supported tree, and otherwise approximated by its first supported effects with `PS2404`. | P2 | M4 | V |
 | FR-SCN-184 | Group effects MUST apply to the composited group; picture effects to image plus outline; table effects to the whole table frame. | P0 | M2 | V |
 | FR-SCN-185 | `a:scene3d` cameras MUST be applied as the 2D projection of section 6.8.1: affine for orthographic, isometric and oblique presets, and perspective presets approximated by the best affine fit (P1) or a projective raster warp (P2). | P1 | M4 | V |
@@ -627,7 +627,7 @@ With round or square caps the dash lengths are the caps' footprints minus the ca
 
 **6.7.1 Mapping.** `outerShdw`: blur radius `blurRad`, distance `dist`, direction `dir`, scale `sx`/`sy`, skew `kx`/`ky`, alignment `algn` (default `b`), `rotWithShape` (default true), colour. `innerShdw`: `blurRad`, `dist`, `dir`, colour. `glow`: `rad`, colour. `softEdge`: `rad`. `reflection`: `blurRad`, `stA`, `stPos`, `endA`, `endPos`, `dist`, `dir`, `fadeDir`, `sx`, `sy`, `kx`, `ky`, `algn`, `rotWithShape`. `blur`: `rad`, `grow`. `fillOverlay`: fill paint and `blend`. EMU become points, 60,000ths of a degree become radians, 1/100,000 become fractions. Effects with `rotWithShape` false are computed in page orientation.
 
-**6.7.2 Preset shadows.** The 20 `prstShdw` presets map to outer shadows (some with perspective skew) by a parameter table the team authors from PowerPoint observation and records in `docs/rendering/preset-shadows.md` (ADR-0006 §4).
+**6.7.2 Preset shadows.** The 20 `prstShdw` presets map to one or two outer shadows (some skewed or mirrored) by the measured table of [chapter 10](10-fill-line-effects-3d.md) section 6.13, which `PresetShadowTable` in the core library holds; the method and the values are recorded in `docs/rendering/preset-shadows.md` (ADR-0006 §4).
 
 **6.7.3 Effect bounds.** The layer bounds hint is the union of the content bounds and each effect's extent (section 6.18).
 
