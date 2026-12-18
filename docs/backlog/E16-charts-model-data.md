@@ -304,7 +304,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.04.02 — Chart part families, content types and part naming
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T16.04.01
 - Spec: SR-CHM-004, SR-CHM-005, SR-CHM-006, SR-CHM-008
@@ -1803,7 +1803,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.22.08 — Error model and exception policy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T16.22.04
 - Spec: FR-CHM-322, FR-CHM-323, TR-CHM-012

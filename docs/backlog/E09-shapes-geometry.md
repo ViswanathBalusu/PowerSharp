@@ -325,7 +325,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.04.02 — custGeom reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T09.04.01, T09.02.03
 - Spec: SR-SHP-052, SR-SHP-053, SR-SHP-054, SR-SHP-055, SR-SHP-056, SR-SHP-057, SR-SHP-058, SR-SHP-059, TR-SHP-003
@@ -345,7 +345,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.04.04 — CustomGeometryBuilder
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T09.04.01
 - Spec: IR-SHP-008, FR-SHP-162, FR-SHP-163, FR-SHP-167
@@ -355,7 +355,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.04.05 — Geometry editing methods
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T09.04.01
 - Spec: FR-SHP-164
@@ -397,7 +397,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.05.02 — prstGeom writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T09.05.01
 - Spec: SR-SHP-050, SR-SHP-051
@@ -407,7 +407,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.05.03 — Unknown preset tokens
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T09.05.01
 - Spec: FR-SHP-087
@@ -511,7 +511,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.07.02 — Duplicate detection and renumbering
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T09.07.01, T09.02.06, T05.01.01
 - Spec: FR-SHP-270, FR-SHP-271
@@ -531,7 +531,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.07.04 — Writer uniqueness guard
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T09.07.01, T09.02.07
 - Spec: FR-SHP-273, SR-SHP-081

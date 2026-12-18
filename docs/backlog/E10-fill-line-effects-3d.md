@@ -150,7 +150,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.02.03 — Line reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T10.02.02, T10.01.05
 - Spec: SR-FMT-050, SR-FMT-051, SR-FMT-052, SR-FMT-053, SR-FMT-054
@@ -190,7 +190,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.02.07 — Semantic line comparison
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T10.02.06
 - Spec: FR-FMT-102
@@ -262,7 +262,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.03.06 — Office image layer preservation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T10.03.05
 - Spec: FR-FMT-054
@@ -324,7 +324,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.04.03 — 3D reader and writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T10.04.02, T10.01.05
 - Spec: SR-FMT-100, SR-FMT-101, SR-FMT-102, SR-FMT-103, SR-FMT-104, SR-FMT-105

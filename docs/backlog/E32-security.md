@@ -684,7 +684,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.10.04 — PPT and ODF labels
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T32.10.03, T22.03.05
 - Spec: FR-SEC-186, FR-SEC-187

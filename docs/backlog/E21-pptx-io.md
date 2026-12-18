@@ -1171,7 +1171,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.18.03 — Regression replay
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.18.02
 - Spec: TR-PPTX-012
