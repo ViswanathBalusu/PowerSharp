@@ -108,11 +108,22 @@ internal sealed class DocumentContainerInfo
 
     private readonly List<PreservedDocumentRecord> _preserved;
 
-    internal DocumentContainerInfo(DocumentAtomInfo? atom, PrintOptionsInfo? printOptions, List<PreservedDocumentRecord> preserved)
+    internal DocumentContainerInfo(
+        DocumentAtomInfo? atom,
+        PrintOptionsInfo? printOptions,
+        List<PreservedDocumentRecord> preserved,
+        FontTable? fonts = null,
+        ExternalObjectIndex? externalObjects = null,
+        SoundCollection? sounds = null,
+        DocInfoList? docInfo = null)
     {
         Atom = atom;
         PrintOptions = printOptions;
         _preserved = preserved;
+        Fonts = fonts ?? new FontTable();
+        ExternalObjects = externalObjects ?? ExternalObjectIndex.Empty;
+        Sounds = sounds ?? SoundCollection.Empty;
+        DocInfo = docInfo ?? new DocInfoList();
     }
 
     /// <summary>Gets the <c>DocumentAtom</c>, or <see langword="null"/> when the container has none that could be read.</summary>
@@ -120,6 +131,18 @@ internal sealed class DocumentContainerInfo
 
     /// <summary>Gets the <c>PrintOptionsAtom</c>, or <see langword="null"/> when the container has none.</summary>
     internal PrintOptionsInfo? PrintOptions { get; }
+
+    /// <summary>Gets the font table of the <c>FontCollectionContainer</c> and <c>FontCollection10Container</c> (FR-PPT-042, FR-PPT-043); empty when the container has none.</summary>
+    internal FontTable Fonts { get; }
+
+    /// <summary>Gets the external objects by <c>exObjId</c> (FR-PPT-047); empty when the container has no <c>ExObjListContainer</c>.</summary>
+    internal ExternalObjectIndex ExternalObjects { get; }
+
+    /// <summary>Gets the sounds by sound identifier (FR-PPT-230); empty when the container has no <c>SoundCollectionContainer</c>.</summary>
+    internal SoundCollection Sounds { get; }
+
+    /// <summary>Gets the VBA information, the view records and the programmable tags of the document (FR-PPT-049).</summary>
+    internal DocInfoList DocInfo { get; }
 
     /// <summary>
     /// Gets the records that the model has no equivalent for, in file order: the summary container, the routing slip, the HTML publish,
@@ -158,9 +181,12 @@ internal sealed class DocumentContainerInfo
 /// </summary>
 /// <remarks>
 /// <para>
-/// The other children (fonts, lists, drawing group, environment, view information) belong to the readers of their own tasks, which walk the
-/// same container; this reader ignores them unless a <see cref="RecordClassifier"/> is given, in which case a child that is unknown or
-/// misplaced (PS2205) is preserved too.
+/// The environment's font collections (<see cref="FontTable"/>), the external object list (<see cref="ExternalObjectIndex"/>), the sound
+/// collection (<see cref="SoundCollection"/>) and the document information list with the programmable tags (<see cref="DocInfoList"/>) are
+/// read here without reading any payload; a second container of the same kind is ignored and reported as PS2206. The master, slide and notes
+/// lists need the persist object store and are read by <see cref="SlideListReader"/>. The other children (drawing group, headers and footers,
+/// slide show information) belong to the readers of their own tasks, which walk the same container; this reader ignores them unless a
+/// <see cref="RecordClassifier"/> is given, in which case a child that is unknown or misplaced (PS2205) is preserved too.
 /// </para>
 /// <para>
 /// Preserved are the <c>SummaryContainer</c> (bookmarks, 0x0402) and <c>DocRoutingSlipAtom</c> (0x0406) wherever they lie in the container, and
@@ -209,10 +235,66 @@ internal static class DocumentContainerReader
         DocumentAtomInfo? atom = null;
         PrintOptionsInfo? print = null;
         var preserved = new List<PreservedDocumentRecord>();
+        var fonts = new FontTable();
+        var docInfo = new DocInfoList();
+        ExternalObjectIndex? externalObjects = null;
+        SoundCollection? sounds = null;
+        bool hasEnvironment = false;
+        bool hasDocInfoList = false;
         foreach (RecordEntry child in reader.Children(document.Record))
         {
             switch (child.Header.Type)
             {
+                case (ushort)RecordType.Environment when child.Header.IsContainer:
+                    if (hasEnvironment)
+                    {
+                        ReportDuplicate(reporter, child.Offset, "Environment");
+                    }
+                    else
+                    {
+                        hasEnvironment = true;
+                        fonts.AddCollections(reader, child, reporter);
+                    }
+
+                    break;
+                case (ushort)RecordType.FontCollection:
+                case (ushort)RecordType.FontCollection10:
+                    fonts.AddCollection(reader, child, reporter);
+                    break;
+                case (ushort)RecordType.ExternalObjectList when child.Header.IsContainer:
+                    if (externalObjects is not null)
+                    {
+                        ReportDuplicate(reporter, child.Offset, "ExObjListContainer");
+                    }
+                    else
+                    {
+                        externalObjects = ExternalObjectReader.Read(reader, child, reporter);
+                    }
+
+                    break;
+                case (ushort)RecordType.SoundCollection when child.Header.IsContainer:
+                    if (sounds is not null)
+                    {
+                        ReportDuplicate(reporter, child.Offset, "SoundCollectionContainer");
+                    }
+                    else
+                    {
+                        sounds = SoundCollectionReader.Read(reader, child, reporter);
+                    }
+
+                    break;
+                case (ushort)RecordType.List when child.Header.IsContainer:
+                    if (hasDocInfoList)
+                    {
+                        ReportDuplicate(reporter, child.Offset, "DocInfoListContainer");
+                    }
+                    else
+                    {
+                        hasDocInfoList = true;
+                        DocInfoListReader.ReadList(reader, child, docInfo, reporter);
+                    }
+
+                    break;
                 case DocumentAtomMapper.RecordTypeValue:
                     if (atom is not null)
                     {
@@ -245,6 +327,11 @@ internal static class DocumentContainerReader
                     break;
                 case (ushort)RecordType.ProgTags:
                     CollectFromProgTags(reader, child, preserved);
+                    if (child.Header.IsContainer)
+                    {
+                        DocInfoListReader.ReadProgTags(reader, child, docInfo, reporter);
+                    }
+
                     break;
                 default:
                     if (classifier is not null && classifier.Classify(child, (ushort)RecordType.Document) != RecordPlacement.Known)
@@ -256,7 +343,7 @@ internal static class DocumentContainerReader
             }
         }
 
-        return new DocumentContainerInfo(atom, print, preserved);
+        return new DocumentContainerInfo(atom, print, preserved, fonts, externalObjects, sounds, docInfo);
     }
 
     private static PrintOptionsInfo ReadPrintOptions(ReadOnlySequence<byte> body)

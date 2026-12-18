@@ -192,7 +192,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.03.04 — External objects, sounds and document information
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T22.03.01
 - Spec: FR-PPT-047, FR-PPT-049, FR-PPT-230
