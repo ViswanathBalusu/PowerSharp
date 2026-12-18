@@ -1455,7 +1455,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.24.02 — Exceptions and record paths
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T22.02.03
 - Spec: FR-PPT-383, FR-PPT-385, FR-PPT-437

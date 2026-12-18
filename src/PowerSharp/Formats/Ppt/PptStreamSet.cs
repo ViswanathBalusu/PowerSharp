@@ -227,17 +227,11 @@ internal sealed class PptStreamSet
     private static void ThrowMissingDocumentStream(DiagnosticsReporter reporter)
     {
         var code = DiagnosticCode.Parse("PS0610", CultureInfo.InvariantCulture);
-        string message = "The compound file has no 'PowerPoint Document' stream, so it is not a PowerPoint 97-2003 presentation.";
-        var location = new DiagnosticLocation(PartName: PowerPointDocumentName);
-        var exception = new CorruptDocumentException(code, message, location, null);
-        var diagnostic = new Diagnostic
-        {
-            Code = code,
-            Severity = DiagnosticSeverity.Error,
-            Category = DiagnosticCategory.SourceCorruption,
-            Message = message,
-            Location = location,
-        };
-        reporter.ReportAndThrow(diagnostic, exception);
+        PptErrors.ThrowCorrupt(
+            reporter,
+            code,
+            DiagnosticCategory.SourceCorruption,
+            "The compound file has no 'PowerPoint Document' stream, so it is not a PowerPoint 97-2003 presentation.",
+            PowerPointDocumentName);
     }
 }

@@ -79,6 +79,7 @@ internal static class UserEditRecovery
 
         bool encryptedToken = currentUser is { IsEncrypted: true };
         long failedOffset = -1;
+        PersistDirectoryError error = PersistDirectoryError.InvalidCurrentEdit;
         if (currentUser is not null)
         {
             var reader = new RecordReader(stream, reporter, PptStreamSet.PowerPointDocumentName, limits);
@@ -90,7 +91,7 @@ internal static class UserEditRecovery
                 limits,
                 cancellationToken,
                 out PersistDirectory? built,
-                out _))
+                out error))
             {
                 return built;
             }
@@ -101,9 +102,11 @@ internal static class UserEditRecovery
         string cause = currentUser is null
             ? "The Current User stream is missing or unusable"
             : "The Current User stream names no user edit with a usable persist directory";
+        string recordPath = RecordPathOf(error);
+        long? failedAt = failedOffset >= 0 ? failedOffset : null;
         if (!recoverMissingCurrentUser)
         {
-            ThrowCorrupt(reporter, cause + ", and recovery of the newest user edit is off.");
+            ThrowCorrupt(reporter, cause + ", and recovery of the newest user edit is off.", failedAt, recordPath);
         }
 
         if (TryRecover(stream, encryptedToken, failedOffset, reporter, limits, cancellationToken, out PersistDirectory? recovered))
@@ -111,7 +114,7 @@ internal static class UserEditRecovery
             return recovered;
         }
 
-        ThrowCorrupt(reporter, cause + ", and no user edit with a usable persist directory was found in the PowerPoint Document stream.");
+        ThrowCorrupt(reporter, cause + ", and no user edit with a usable persist directory was found in the PowerPoint Document stream.", failedAt, recordPath);
         return null;
     }
 
@@ -247,19 +250,25 @@ internal static class UserEditRecovery
 
     // The registry has no code for "the newest user edit cannot be found", so the code of the recovery (PS2201) is used, raised as an error.
     [DoesNotReturn]
-    private static void ThrowCorrupt(DiagnosticsReporter reporter, string reason)
+    private static void ThrowCorrupt(DiagnosticsReporter reporter, string reason, long? offset, string recordPath)
     {
-        DiagnosticDescriptor descriptor = DiagnosticDescriptors.CurrentUserMissingOrInvalid;
-        var location = new DiagnosticLocation(PartName: PptStreamSet.PowerPointDocumentName);
-        var exception = new CorruptDocumentException(descriptor.Code, reason, location);
-        var diagnostic = new Diagnostic
+        PptErrors.ThrowCorrupt(
+            reporter,
+            DiagnosticDescriptors.CurrentUserMissingOrInvalid,
+            reason,
+            PptStreamSet.PowerPointDocumentName,
+            offset,
+            recordPath);
+    }
+
+    // The record where the walk of the chain stopped (FR-PPT-383): a missing document container is the failure of the last step.
+    private static string RecordPathOf(PersistDirectoryError error)
+    {
+        return error switch
         {
-            Code = descriptor.Code,
-            Severity = DiagnosticSeverity.Error,
-            Category = descriptor.Category,
-            Message = reason,
-            Location = location,
+            PersistDirectoryError.InvalidCurrentPersistDirectory => "UserEditAtom/PersistDirectoryAtom",
+            PersistDirectoryError.DocumentNotFound => "UserEditAtom/DocumentContainer",
+            _ => "UserEditAtom",
         };
-        reporter.ReportAndThrow(diagnostic, exception);
     }
 }
