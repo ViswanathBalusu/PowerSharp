@@ -674,7 +674,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.10.03 — Legacy MSIP properties
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T32.10.02
 - Spec: FR-SEC-182, SR-SEC-013

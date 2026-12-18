@@ -9328,3 +9328,14 @@ static PowerSharp.Objects.InkTrace.operator !=(PowerSharp.Objects.InkTrace? left
 static PowerSharp.Objects.InkTrace.operator ==(PowerSharp.Objects.InkTrace? left, PowerSharp.Objects.InkTrace? right) -> bool
 ~override PowerSharp.Objects.InkPoint.Equals(object obj) -> bool
 ~override PowerSharp.Objects.InkPoint.ToString() -> string
+PowerSharp.Security.LabelOptions
+PowerSharp.Security.LabelOptions.<Clone>$() -> PowerSharp.Security.LabelOptions!
+PowerSharp.Security.LabelOptions.Equals(PowerSharp.Security.LabelOptions? other) -> bool
+PowerSharp.Security.LabelOptions.LabelOptions() -> void
+PowerSharp.Security.LabelOptions.WriteLegacyCustomProperties.get -> bool
+PowerSharp.Security.LabelOptions.WriteLegacyCustomProperties.init -> void
+override PowerSharp.Security.LabelOptions.Equals(object? obj) -> bool
+override PowerSharp.Security.LabelOptions.GetHashCode() -> int
+override PowerSharp.Security.LabelOptions.ToString() -> string!
+static PowerSharp.Security.LabelOptions.operator !=(PowerSharp.Security.LabelOptions? left, PowerSharp.Security.LabelOptions? right) -> bool
+static PowerSharp.Security.LabelOptions.operator ==(PowerSharp.Security.LabelOptions? left, PowerSharp.Security.LabelOptions? right) -> bool

@@ -125,6 +125,27 @@ internal static class LabelInfoReader
         return text is not null && uint.TryParse(text.Trim(s_whiteSpace), NumberStyles.None, CultureInfo.InvariantCulture, out value);
     }
 
+    /// <summary>Parses the <c>method</c> attribute of a label: <c>Standard</c> or <c>Privileged</c>, case-sensitive.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="method">The method, <see cref="LabelAssignmentMethod.Standard"/> when the text is neither.</param>
+    /// <returns><see langword="true"/> when the text is a method.</returns>
+    internal static bool TryParseMethod(string? text, out LabelAssignmentMethod method)
+    {
+        method = LabelAssignmentMethod.Standard;
+        if (string.Equals(text, "Standard", StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        if (string.Equals(text, "Privileged", StringComparison.Ordinal))
+        {
+            method = LabelAssignmentMethod.Privileged;
+            return true;
+        }
+
+        return false;
+    }
+
     /// <summary>Reads the label metadata part into the labels of <paramref name="settings"/> (FR-SEC-180, FR-SEC-181, FR-SEC-189).</summary>
     /// <param name="context">The read context of the load; the part is read with a context whose understood namespaces include <see cref="Namespace"/>, or the extensions are reported as PS2110.</param>
     /// <param name="reader">The reader of the part, before its first node or on its root element. On return it is on the end tag of the root, or on the root when it is empty.</param>
@@ -250,23 +271,6 @@ internal static class LabelInfoReader
             {
                 _settings.Presentation?.RegisterPreservedHolder(label);
             }
-        }
-
-        private static bool TryParseMethod(string? text, out LabelAssignmentMethod method)
-        {
-            method = LabelAssignmentMethod.Standard;
-            if (string.Equals(text, "Standard", StringComparison.Ordinal))
-            {
-                return true;
-            }
-
-            if (string.Equals(text, "Privileged", StringComparison.Ordinal))
-            {
-                method = LabelAssignmentMethod.Privileged;
-                return true;
-            }
-
-            return false;
         }
     }
 }
