@@ -57,7 +57,7 @@ public sealed class ShapeTree : ModelNode
 
     private static readonly PreservedPayload[] s_defaultRootProperties = [s_defaultRootNonVisualProperties, s_defaultRootGroupProperties];
 
-    private IdAllocator _ids = IdAllocator.ForShapes();
+    private ShapeIdAllocator _ids = new();
     private uint _rootId = DefaultRootId;
     private PreservedPayload _rootNonVisualProperties = s_defaultRootNonVisualProperties;
     private PreservedPayload _rootGroupProperties = s_defaultRootGroupProperties;
@@ -103,7 +103,7 @@ public sealed class ShapeTree : ModelNode
         {
             if (Shapes.Count == 0)
             {
-                _ids = IdAllocator.ForShapes();
+                _ids = new ShapeIdAllocator();
             }
 
             if (_ids.TryReserve(id))
