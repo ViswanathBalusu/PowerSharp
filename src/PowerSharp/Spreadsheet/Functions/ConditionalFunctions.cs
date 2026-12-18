@@ -8,7 +8,9 @@ namespace PowerSharp.Spreadsheet.Functions;
 
 /// <summary>
 /// The 7 P1 conditional functions of spec 16 section 6.11.8 (FR-CHM-306): <c>SUMIF</c>, <c>SUMIFS</c>, <c>COUNTIF</c>, <c>COUNTIFS</c>,
-/// <c>AVERAGEIF</c>, <c>AVERAGEIFS</c> and <c>COUNTBLANK</c>. <see cref="Register"/> binds them to <see cref="FunctionBindings"/>.
+/// <c>AVERAGEIF</c>, <c>AVERAGEIFS</c> and <c>COUNTBLANK</c>. <see cref="Register"/> binds them to <see cref="FunctionBindings"/>. The P2 functions
+/// <c>MAXIFS</c> and <c>MINIFS</c> (FR-CHM-311) share the matching of the <c>IFS</c> forms through <see cref="ExtremeIfs"/>, which
+/// <see cref="ModernFunctions"/> binds: the largest or smallest matching number, 0 when no number matches, an error of a matching cell as the result.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -42,6 +44,8 @@ internal static class ConditionalFunctions
         Count,
         Sum,
         Average,
+        Max,
+        Min,
     }
 
     /// <summary>Binds the conditional functions.</summary>
@@ -57,6 +61,17 @@ internal static class ConditionalFunctions
         bindings.Set(FormulaFunctionId.AverageIf, static call => SingleCriterion(call, Aggregation.Average));
         bindings.Set(FormulaFunctionId.AverageIfs, static call => MultipleCriteria(call, Aggregation.Average));
         bindings.Set(FormulaFunctionId.CountBlank, CountBlank);
+    }
+
+    /// <summary>Evaluates <c>MAXIFS</c> or <c>MINIFS</c>: a range of values, then pairs of a criteria range and a criterion, every range of one shape.</summary>
+    /// <param name="call">The call.</param>
+    /// <param name="largest"><see langword="true"/> for <c>MAXIFS</c>, <see langword="false"/> for <c>MINIFS</c>.</param>
+    /// <returns>The largest or smallest number at the positions that meet every criterion; 0 when there is none.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="call"/> is <see langword="null"/>.</exception>
+    internal static FormulaValue ExtremeIfs(FunctionCall call, bool largest)
+    {
+        ArgumentNullException.ThrowIfNull(call);
+        return MultipleCriteria(call, largest ? Aggregation.Max : Aggregation.Min);
     }
 
     private static FormulaValue FromError(CellError error)
@@ -178,6 +193,7 @@ internal static class ConditionalFunctions
         long matched = 0;
         long numbers = 0;
         double sum = 0d;
+        double extreme = 0d;
         foreach (long key in keys)
         {
             int row = (int)(key / columns);
@@ -201,6 +217,11 @@ internal static class ConditionalFunctions
 
             if (value.Kind == CellValueKind.Number)
             {
+                if (numbers == 0 || (aggregation == Aggregation.Max ? value.Number > extreme : value.Number < extreme))
+                {
+                    extreme = value.Number;
+                }
+
                 sum += value.Number;
                 numbers++;
             }
@@ -212,6 +233,8 @@ internal static class ConditionalFunctions
                 return FormulaValue.FromScalar(Coercion.NumberResult(sum));
             case Aggregation.Average:
                 return numbers == 0 ? FromError(CellError.Div0) : FormulaValue.FromScalar(Coercion.NumberResult(sum / numbers));
+            case Aggregation.Max or Aggregation.Min:
+                return FormulaValue.FromScalar(Coercion.NumberResult(extreme));
             default:
                 // A position that holds nothing in any range meets the criteria when every criterion accepts an empty cell.
                 if (AcceptsEmpty(criteria))

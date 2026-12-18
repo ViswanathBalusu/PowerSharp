@@ -294,6 +294,7 @@ internal sealed class FunctionContext
 internal sealed class FunctionCall
 {
     private readonly FormulaValue?[] _values;
+    private readonly FunctionCall? _parent;
 
     /// <summary>Initializes a call. <see cref="FunctionDispatcher"/> evaluates the arguments that are not lazy, in order.</summary>
     /// <param name="descriptor">The function.</param>
@@ -311,6 +312,16 @@ internal sealed class FunctionCall
         Evaluator = evaluator;
         Context = context;
         _values = new FormulaValue?[expression.Arguments.Count];
+    }
+
+    private FunctionCall(FunctionCall parent)
+    {
+        Descriptor = parent.Descriptor;
+        Expression = parent.Expression;
+        Evaluator = parent.Evaluator;
+        Context = parent.Context;
+        _values = new FormulaValue?[parent._values.Length];
+        _parent = parent;
     }
 
     /// <summary>Gets what the table knows about the function.</summary>
@@ -350,9 +361,48 @@ internal sealed class FunctionCall
             return known;
         }
 
-        FormulaValue value = Evaluator.Evaluate(Expression.Arguments[index]);
+        // An element call of a lifted function shares the arguments it does not replace with the call it was made from, so each is evaluated
+        // once. An array argument of a P2 function is evaluated in array mode (ArrayEvaluation.IsArrayParameter).
+        FormulaValue value;
+        if (_parent is not null)
+        {
+            value = _parent.Argument(index);
+        }
+        else if (ArrayEvaluation.IsArrayParameter(Descriptor.Id, index))
+        {
+            value = Evaluator.EvaluateInArrayMode(Expression.Arguments[index]);
+        }
+        else
+        {
+            value = Evaluator.Evaluate(Expression.Arguments[index]);
+        }
+
         _values[index] = value;
         return value;
+    }
+
+    /// <summary>
+    /// Makes the call of one element of a lifted function (spec 16 section 6.12.7): the arguments at <paramref name="indexes"/> are replaced by
+    /// <paramref name="values"/>, and every other argument is the one of this call, evaluated at most once for all elements.
+    /// </summary>
+    /// <param name="indexes">The zero-based positions of the replaced arguments.</param>
+    /// <param name="values">The values that replace them, in the same order.</param>
+    /// <returns>The call of the element.</returns>
+    /// <exception cref="ArgumentException">The two spans differ in length.</exception>
+    internal FunctionCall ForElement(ReadOnlySpan<int> indexes, ReadOnlySpan<CellValue> values)
+    {
+        if (indexes.Length != values.Length)
+        {
+            throw new ArgumentException("Every replaced argument needs one value.", nameof(values));
+        }
+
+        var element = new FunctionCall(this);
+        for (int i = 0; i < indexes.Length; i++)
+        {
+            element._values[indexes[i]] = FormulaValue.FromScalar(values[i]);
+        }
+
+        return element;
     }
 
     /// <summary>Gets an argument reduced to one value by implicit intersection (spec 16 section 6.12.7); an empty cell stays empty.</summary>
@@ -438,6 +488,7 @@ internal sealed class FunctionBindings
         ConditionalFunctions.Register(bindings);
         TextFunctions.Register(bindings);
         InformationFunctions.Register(bindings);
+        ModernFunctions.Register(bindings);
     }
 }
 
@@ -712,7 +763,8 @@ internal sealed class FunctionDispatcher : IFormulaFunctions
             }
         }
 
-        return implementation(functionCall);
+        // In array mode a scalar function is lifted over the arrays among its arguments (spec 16 section 6.12.7).
+        return evaluator.IsArrayMode ? ArrayEvaluation.Call(functionCall, implementation) : implementation(functionCall);
     }
 
     private FormulaValue Unsupported(FormulaFunctionCallExpression call)

@@ -122,16 +122,18 @@ internal interface IFormulaCellValues
 /// Legacy semantics (section 6.12.7): a multi-cell reference or an array where an operator expects one value is reduced by implicit intersection.
 /// A one-column range gives its cell in the formula's row, a one-row range its cell in the formula's column, an array its top-left element;
 /// anything else (several areas, a three-dimensional reference, a two-dimensional range, a range the formula cell does not line up with, or no
-/// formula cell) is <c>#VALUE!</c>. The prefix <c>@</c> applies the same intersection and keeps a reference to the cell it finds. The element-wise
-/// lifting of dynamic-array formulas is T16.21.08, which calls <see cref="ApplyUnary"/> and <see cref="ApplyBinary"/> per element.
+/// formula cell) is <c>#VALUE!</c>. The prefix <c>@</c> applies the same intersection and keeps a reference to the cell it finds. In array mode
+/// (<see cref="IsArrayMode"/>: a dynamic-array formula, or an array argument of a P2 function) operators and scalar functions are lifted
+/// element-wise by <see cref="ArrayEvaluation"/>, which calls <see cref="ApplyUnary"/> and <see cref="ApplyBinary"/> per element.
 /// </para>
 /// <para>
 /// Rules beyond the text of the spec. An operator applies its coercions only when no operand is an error, so <c>"a"+NA()</c> is <c>#N/A</c>; then
 /// the left operand coerces first. The prefix <c>+</c> is the identity and coerces nothing, so <c>+"a"</c> is <c>"a"</c>. <c>^</c> follows
 /// <c>POWER</c> (section 6.11.8): <c>0^0</c> and a negative base with a non-integer exponent are <c>#NUM!</c>, zero to a negative power is
 /// <c>#DIV/0!</c>. A reference into another workbook that no external-link resolver turned into cells is <c>#NAME?</c> as a value (FR-CHM-313); a
-/// structured reference (P2, T16.21.08) and a call without an <see cref="IFormulaFunctions"/> are <c>#NAME?</c>. The reference operators accept
-/// references from any operand, a function's included (<c>A1:INDEX(A:A,10)</c>); an operand that is no reference makes them <c>#VALUE!</c>.
+/// call without an <see cref="IFormulaFunctions"/> is <c>#NAME?</c>. A structured reference resolves through <see cref="StructuredReferences"/>; a
+/// name without a worksheet prefix that a <c>LET</c> around it binds is the bound value. The reference operators accept references from any
+/// operand, a function's included (<c>A1:INDEX(A:A,10)</c>); an operand that is no reference makes them <c>#VALUE!</c>.
 /// </para>
 /// <para>
 /// The walk keeps an explicit stack, because a chain of binary operators is as long as the formula allows; only parentheses, prefix operators and
@@ -144,6 +146,8 @@ internal sealed class FormulaEvaluator
     private readonly IFormulaCellValues? _cells;
     private readonly int _row;
     private readonly int _column;
+    private List<KeyValuePair<string, FormulaValue>>? _bindings;
+    private int _arrayContext;
 
     /// <summary>Initializes an evaluator.</summary>
     /// <param name="references">Resolves the references of the formula; its worksheet is the formula's worksheet.</param>
@@ -174,6 +178,98 @@ internal sealed class FormulaEvaluator
 
     /// <summary>Gets the date system of the workbook, which a date in text converts to.</summary>
     internal DateSystem DateSystem { get; }
+
+    /// <summary>
+    /// Gets a value that tells whether the formula is a dynamic-array formula (spec 16 section 6.12.7): operators and scalar functions are lifted
+    /// element-wise over arrays everywhere in it. Otherwise legacy semantics apply, except inside the array arguments of the P2 functions.
+    /// </summary>
+    internal bool DynamicArrays { get; init; }
+
+    /// <summary>Gets a value that tells whether operands are lifted element-wise now: in a dynamic-array formula, or inside an array argument of a P2 function.</summary>
+    internal bool IsArrayMode => DynamicArrays || _arrayContext > 0;
+
+    /// <summary>Evaluates an expression in array mode (<see cref="IsArrayMode"/>) without reducing it, as the array arguments of the P2 functions are.</summary>
+    /// <param name="expression">The tree, or a subtree such as an argument.</param>
+    /// <returns>The value.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="expression"/> is <see langword="null"/>.</exception>
+    internal FormulaValue EvaluateInArrayMode(FormulaExpression expression)
+    {
+        _arrayContext++;
+        try
+        {
+            return Evaluate(expression);
+        }
+        finally
+        {
+            _arrayContext--;
+        }
+    }
+
+    /// <summary>
+    /// Evaluates a dynamic-array formula as the result of its anchor (spec 16 section 6.12.7): a scalar, or an array of more than one element that
+    /// the spill algorithm writes; empty values read as 0.
+    /// </summary>
+    /// <param name="expression">The tree.</param>
+    /// <returns>A scalar or an array.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="expression"/> is <see langword="null"/>.</exception>
+    internal FormulaValue EvaluateArrayResult(FormulaExpression expression)
+    {
+        return ArrayEvaluation.ToResult(this, Evaluate(expression));
+    }
+
+    /// <summary>Gets the number of names that <c>LET</c> calls being evaluated have bound.</summary>
+    internal int BindingCount => _bindings?.Count ?? 0;
+
+    /// <summary>Binds a <c>LET</c> name to its value; the binding hides defined names and earlier bindings of the same name until it is removed.</summary>
+    /// <param name="name">The name, without <c>_xlpm.</c>.</param>
+    /// <param name="value">The value, which is not reduced.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    internal void Bind(string name, FormulaValue value)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        (_bindings ??= []).Add(new KeyValuePair<string, FormulaValue>(name, value));
+    }
+
+    /// <summary>Removes the bindings made after there were <paramref name="count"/> of them.</summary>
+    /// <param name="count">The number of bindings to keep.</param>
+    internal void Unbind(int count)
+    {
+        if (_bindings is not null && count < _bindings.Count)
+        {
+            _bindings.RemoveRange(Math.Max(0, count), _bindings.Count - Math.Max(0, count));
+        }
+    }
+
+    /// <summary>Finds the innermost binding of a <c>LET</c> name.</summary>
+    /// <param name="name">The name, in any case.</param>
+    /// <param name="value">The bound value.</param>
+    /// <returns><see langword="true"/> when the name is bound.</returns>
+    internal bool TryGetBinding(string name, out FormulaValue value)
+    {
+        if (_bindings is not null)
+        {
+            for (int i = _bindings.Count - 1; i >= 0; i--)
+            {
+                if (string.Equals(_bindings[i].Key, name, StringComparison.OrdinalIgnoreCase))
+                {
+                    value = _bindings[i].Value;
+                    return true;
+                }
+            }
+        }
+
+        value = default;
+        return false;
+    }
+
+    /// <summary>Applies a prefix or postfix operator to an unreduced value, as the formula would: <c>@</c> and the spill <c>#</c> included.</summary>
+    /// <param name="op">The operator.</param>
+    /// <param name="operand">The operand.</param>
+    /// <returns>The result.</returns>
+    internal FormulaValue ApplyOperator(FormulaUnaryOperator op, FormulaValue operand)
+    {
+        return Unary(op, operand);
+    }
 
     /// <summary>
     /// Evaluates a formula as the result of its cell: the value reduced to one value by implicit intersection, with an empty result read as 0, as a
@@ -426,7 +522,18 @@ internal sealed class FormulaEvaluator
             case FormulaMissingArgumentExpression:
                 return FormulaValue.FromScalar(CellValue.Empty);
             case FormulaFunctionCallExpression call:
+                if (ArrayEvaluation.TryCallOperator(call, this, out FormulaValue operatorValue))
+                {
+                    return operatorValue;
+                }
+
                 return _functions?.Call(call, this) ?? FormulaValue.FromError(CellError.Name);
+            case FormulaNameExpression { Sheet: null, Prefix: FormulaPrefix.None or FormulaPrefix.Parameter } bound when TryGetBinding(bound.Name, out FormulaValue boundValue):
+                // A name that an enclosing LET binds, with or without _xlpm., hides a defined name of the same text.
+                return boundValue;
+            case FormulaStructuredReferenceExpression structured:
+                ReferenceValue table = StructuredReferences.Resolve(References, structured.Reference, FormulaCell);
+                return table.Kind == ReferenceValueKind.Error ? FormulaValue.FromError(table.Error) : FormulaValue.FromReference(table);
             case FormulaNameExpression { Prefix: not FormulaPrefix.Parameter, Sheet: not { WorkbookIndex: > 0 } } name when References.Names is DefinedNameResolver names:
                 // A defined name is evaluated, not only resolved: a constant or a formula gives its value, a name of references its
                 // references, and a cycle through names gives #REF! (FR-CHM-302). A name of another workbook goes to the reference resolver.
@@ -436,7 +543,6 @@ internal sealed class FormulaEvaluator
                     ? FormulaValue.FromReference(reference)
                     : FormulaValue.FromError(CellError.Name);
             default:
-                // A structured reference (P2): resolved by T16.21.08.
                 return FormulaValue.FromError(CellError.Name);
         }
     }
@@ -465,6 +571,11 @@ internal sealed class FormulaEvaluator
 
                 return FormulaValue.FromScalar(ToScalar(operand));
             default:
+                if (IsArrayMode && ArrayEvaluation.IsArrayLike(operand))
+                {
+                    return ArrayEvaluation.LiftUnary(this, op, operand);
+                }
+
                 return FormulaValue.FromScalar(ApplyUnary(op, ToScalar(operand)));
         }
     }
@@ -473,6 +584,11 @@ internal sealed class FormulaEvaluator
     {
         if (op is not (FormulaBinaryOperator.Range or FormulaBinaryOperator.Intersection or FormulaBinaryOperator.Union))
         {
+            if (IsArrayMode && (ArrayEvaluation.IsArrayLike(left) || ArrayEvaluation.IsArrayLike(right)))
+            {
+                return ArrayEvaluation.LiftBinary(this, op, left, right);
+            }
+
             return FormulaValue.FromScalar(ApplyBinary(op, ToScalar(left), ToScalar(right)));
         }
 
