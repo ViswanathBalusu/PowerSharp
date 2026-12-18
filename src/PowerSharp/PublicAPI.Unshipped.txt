@@ -9838,3 +9838,16 @@ static PowerSharp.Security.WriteProtectionSettings.operator ==(PowerSharp.Securi
 PowerSharp.Formatting.BackgroundProperties.BackgroundProperties(PowerSharp.Formatting.Fill! fill, PowerSharp.Formatting.EffectProperties? effects = null, bool shadeToTitle = false) -> void
 PowerSharp.Formatting.BackgroundProperties.Effects.get -> PowerSharp.Formatting.EffectProperties?
 PowerSharp.Formatting.BackgroundProperties.Effects.init -> void
+PowerSharp.Shapes.Geometry.CustomGeometryBuilder
+PowerSharp.Shapes.Geometry.CustomGeometryBuilder.AddConnectionSite(PowerSharp.Primitives.Length x, PowerSharp.Primitives.Length y, PowerSharp.Primitives.Angle direction) -> PowerSharp.Shapes.Geometry.CustomGeometryBuilder!
+PowerSharp.Shapes.Geometry.CustomGeometryBuilder.ArcTo(PowerSharp.Primitives.Length widthRadius, PowerSharp.Primitives.Length heightRadius, PowerSharp.Primitives.Angle start, PowerSharp.Primitives.Angle swing) -> PowerSharp.Shapes.Geometry.CustomGeometryBuilder!
+PowerSharp.Shapes.Geometry.CustomGeometryBuilder.BeginPath(PowerSharp.Primitives.Length? width = null, PowerSharp.Primitives.Length? height = null, PowerSharp.Shapes.Geometry.PathFillMode fill = PowerSharp.Shapes.Geometry.PathFillMode.Normal, bool stroke = true) -> PowerSharp.Shapes.Geometry.CustomGeometryBuilder!
+PowerSharp.Shapes.Geometry.CustomGeometryBuilder.Build() -> PowerSharp.Shapes.Geometry.CustomGeometry!
+PowerSharp.Shapes.Geometry.CustomGeometryBuilder.Close() -> PowerSharp.Shapes.Geometry.CustomGeometryBuilder!
+PowerSharp.Shapes.Geometry.CustomGeometryBuilder.CubicBezierTo(PowerSharp.Primitives.Length c1x, PowerSharp.Primitives.Length c1y, PowerSharp.Primitives.Length c2x, PowerSharp.Primitives.Length c2y, PowerSharp.Primitives.Length x, PowerSharp.Primitives.Length y) -> PowerSharp.Shapes.Geometry.CustomGeometryBuilder!
+PowerSharp.Shapes.Geometry.CustomGeometryBuilder.EndPath() -> PowerSharp.Shapes.Geometry.CustomGeometryBuilder!
+PowerSharp.Shapes.Geometry.CustomGeometryBuilder.LineTo(PowerSharp.Primitives.Length x, PowerSharp.Primitives.Length y) -> PowerSharp.Shapes.Geometry.CustomGeometryBuilder!
+PowerSharp.Shapes.Geometry.CustomGeometryBuilder.MoveTo(PowerSharp.Primitives.Length x, PowerSharp.Primitives.Length y) -> PowerSharp.Shapes.Geometry.CustomGeometryBuilder!
+PowerSharp.Shapes.Geometry.CustomGeometryBuilder.QuadraticBezierTo(PowerSharp.Primitives.Length cx, PowerSharp.Primitives.Length cy, PowerSharp.Primitives.Length x, PowerSharp.Primitives.Length y) -> PowerSharp.Shapes.Geometry.CustomGeometryBuilder!
+PowerSharp.Shapes.Geometry.CustomGeometryBuilder.SetTextRect(PowerSharp.Primitives.Length left, PowerSharp.Primitives.Length top, PowerSharp.Primitives.Length right, PowerSharp.Primitives.Length bottom) -> PowerSharp.Shapes.Geometry.CustomGeometryBuilder!
+static PowerSharp.Shapes.Geometry.CustomGeometry.CreateBuilder() -> PowerSharp.Shapes.Geometry.CustomGeometryBuilder!

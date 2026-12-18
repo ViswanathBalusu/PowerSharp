@@ -345,7 +345,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.04.04 — CustomGeometryBuilder
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T09.04.01
 - Spec: IR-SHP-008, FR-SHP-162, FR-SHP-163, FR-SHP-167

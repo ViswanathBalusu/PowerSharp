@@ -61,6 +61,13 @@ public sealed partial record CustomGeometry : ShapeGeometry
         TextRect = textRect;
     }
 
+    /// <summary>Creates a builder of custom geometry from <see cref="PowerSharp.Primitives.Length"/> and <see cref="PowerSharp.Primitives.Angle"/> values (IR-SHP-008).</summary>
+    /// <returns>A new, empty builder.</returns>
+    public static CustomGeometryBuilder CreateBuilder()
+    {
+        return new CustomGeometryBuilder();
+    }
+
     /// <summary>Gets the adjust values (<c>avLst</c>), in file order.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
     public IReadOnlyList<GeometryGuide> AdjustValues
