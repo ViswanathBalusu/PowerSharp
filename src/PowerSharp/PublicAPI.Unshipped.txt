@@ -8044,3 +8044,39 @@ static PowerSharp.Formatting.BackgroundProperties.operator !=(PowerSharp.Formatt
 static PowerSharp.Formatting.BackgroundProperties.operator ==(PowerSharp.Formatting.BackgroundProperties? left, PowerSharp.Formatting.BackgroundProperties? right) -> bool
 static PowerSharp.Formatting.BackgroundStyleReference.operator !=(PowerSharp.Formatting.BackgroundStyleReference? left, PowerSharp.Formatting.BackgroundStyleReference? right) -> bool
 static PowerSharp.Formatting.BackgroundStyleReference.operator ==(PowerSharp.Formatting.BackgroundStyleReference? left, PowerSharp.Formatting.BackgroundStyleReference? right) -> bool
+PowerSharp.Security.ContentMarkings
+PowerSharp.Security.ContentMarkings.Encryption = 8 -> PowerSharp.Security.ContentMarkings
+PowerSharp.Security.ContentMarkings.Footer = 2 -> PowerSharp.Security.ContentMarkings
+PowerSharp.Security.ContentMarkings.Header = 1 -> PowerSharp.Security.ContentMarkings
+PowerSharp.Security.ContentMarkings.None = 0 -> PowerSharp.Security.ContentMarkings
+PowerSharp.Security.ContentMarkings.Watermark = 4 -> PowerSharp.Security.ContentMarkings
+PowerSharp.Security.LabelAssignmentMethod
+PowerSharp.Security.LabelAssignmentMethod.Privileged = 1 -> PowerSharp.Security.LabelAssignmentMethod
+PowerSharp.Security.LabelAssignmentMethod.Standard = 0 -> PowerSharp.Security.LabelAssignmentMethod
+PowerSharp.Security.LabelRemoval
+PowerSharp.Security.LabelRemoval.Delete = 1 -> PowerSharp.Security.LabelRemoval
+PowerSharp.Security.LabelRemoval.MarkRemoved = 0 -> PowerSharp.Security.LabelRemoval
+PowerSharp.Security.SecuritySettings.SensitivityLabels.get -> PowerSharp.Security.SensitivityLabelCollection!
+PowerSharp.Security.SensitivityLabel
+PowerSharp.Security.SensitivityLabel.ActionId.get -> System.Guid?
+PowerSharp.Security.SensitivityLabel.ActionId.set -> void
+PowerSharp.Security.SensitivityLabel.ContentMarkings.get -> PowerSharp.Security.ContentMarkings
+PowerSharp.Security.SensitivityLabel.ContentMarkings.set -> void
+PowerSharp.Security.SensitivityLabel.Enabled.get -> bool
+PowerSharp.Security.SensitivityLabel.Enabled.set -> void
+PowerSharp.Security.SensitivityLabel.Id.get -> System.Guid
+PowerSharp.Security.SensitivityLabel.Method.get -> PowerSharp.Security.LabelAssignmentMethod
+PowerSharp.Security.SensitivityLabel.Method.set -> void
+PowerSharp.Security.SensitivityLabel.Name.get -> string?
+PowerSharp.Security.SensitivityLabel.Name.set -> void
+PowerSharp.Security.SensitivityLabel.Removed.get -> bool
+PowerSharp.Security.SensitivityLabel.Removed.set -> void
+PowerSharp.Security.SensitivityLabel.SetDate.get -> System.DateTimeOffset?
+PowerSharp.Security.SensitivityLabel.SetDate.set -> void
+PowerSharp.Security.SensitivityLabel.SiteId.get -> System.Guid
+PowerSharp.Security.SensitivityLabelCollection
+PowerSharp.Security.SensitivityLabelCollection.Clear() -> void
+PowerSharp.Security.SensitivityLabelCollection.Contains(System.Guid id) -> bool
+PowerSharp.Security.SensitivityLabelCollection.Remove(System.Guid id, PowerSharp.Security.LabelRemoval mode = PowerSharp.Security.LabelRemoval.MarkRemoved) -> bool
+PowerSharp.Security.SensitivityLabelCollection.Set(System.Guid id, System.Guid siteId, PowerSharp.Security.LabelAssignmentMethod method, PowerSharp.Security.ContentMarkings markings = PowerSharp.Security.ContentMarkings.None) -> PowerSharp.Security.SensitivityLabel!
+PowerSharp.Security.SensitivityLabelCollection.TryGet(System.Guid id, System.Guid siteId, out PowerSharp.Security.SensitivityLabel? label) -> bool

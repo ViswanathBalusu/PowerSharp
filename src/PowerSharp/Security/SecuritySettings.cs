@@ -21,7 +21,7 @@ namespace PowerSharp.Security;
 /// <see cref="RemovePassword"/> and when the presentation is disposed.
 /// </para>
 /// <para>
-/// This type holds the encryption settings. Write protection, signatures, sensitivity labels and IRM detection of spec 32 section 3.3 are added
+/// This type holds the encryption settings and the sensitivity labels. Write protection, signatures and IRM detection of spec 32 section 3.3 are added
 /// to it by the tasks of the stories that implement them.
 /// </para>
 /// </remarks>
@@ -35,6 +35,7 @@ public sealed class SecuritySettings : ModelNode
     /// <summary>Initializes settings of a document that is not encrypted. The presentation creates them.</summary>
     internal SecuritySettings()
     {
+        SensitivityLabels = new SensitivityLabelCollection(this);
     }
 
     /// <summary>
@@ -46,6 +47,12 @@ public sealed class SecuritySettings : ModelNode
 
     /// <summary>Gets a value indicating whether the next save encrypts the presentation, which needs a password.</summary>
     public bool HasPassword => _password is not null;
+
+    /// <summary>
+    /// Gets the sensitivity labels of the presentation (spec 32 section 3.3, FR-SEC-184). The collection exists for the whole life of the
+    /// settings and belongs to them. Labels are metadata only and never change slide content (FR-SEC-185).
+    /// </summary>
+    public SensitivityLabelCollection SensitivityLabels { get; }
 
     /// <summary>
     /// Gets or sets whether a PPT file keeps its document properties (title, author and the like) in the encrypted summary stream
@@ -155,6 +162,16 @@ public sealed class SecuritySettings : ModelNode
 
     /// <inheritdoc/>
     internal override string DiagnosticName => "SecuritySettings";
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The labels are written to a part of their own and take no place in the sequence of children that the anchors of the preserved
+    /// content of these settings count, so adding or removing one moves no anchor.
+    /// </remarks>
+    internal override int PreservedChildBase(object collection)
+    {
+        return ReferenceEquals(collection, SensitivityLabels) ? -1 : 0;
+    }
 
     private void Clear()
     {
