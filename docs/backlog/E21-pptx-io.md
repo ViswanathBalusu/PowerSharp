@@ -209,7 +209,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.02.09 — Public raw-entry opener for verbatim copy
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T21.02.06
 - Spec: FR-PKG-067, TR-PPTX-006

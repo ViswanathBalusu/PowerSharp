@@ -930,3 +930,4 @@ PowerSharp.Packaging.Xml.SafeXmlReaderResources
 PowerSharp.Packaging.Xml.SafeXmlReaderResources.NameTable.get -> System.Xml.XmlNameTable!
 PowerSharp.Packaging.Xml.SafeXmlReaderResources.SafeXmlReaderResources(System.Xml.XmlNameTable? nameTable = null) -> void
 static PowerSharp.Packaging.Xml.SafeXml.CreateReader(System.IO.Stream! input, PowerSharp.Packaging.Xml.SafeXmlReaderOptions! options, PowerSharp.Primitives.Operations.OperationScope! scope, string? partName, PowerSharp.Packaging.Xml.SafeXmlReaderResources? resources, long? length) -> System.Xml.XmlReader!
+PowerSharp.Packaging.Zip.ZipPackageReader.OpenRawEntry(PowerSharp.Packaging.Zip.ZipPackageEntry! entry) -> PowerSharp.Packaging.Zip.RawZipEntry!

@@ -214,6 +214,27 @@ public sealed class ZipPackageReader : IDisposable
     }
 
     /// <summary>
+    /// Opens the compressed bytes of an entry with the method, the CRC-32 and the sizes that the central directory declares, for a verbatim copy into
+    /// another archive (FR-PKG-014, FR-PKG-067): pass the result to <see cref="DeterministicZipWriter.CopyRawEntry"/>, which keeps the method, the
+    /// CRC-32 and both sizes, verifies the CRC-32 once before it trusts them, and adds Zip64 fields only where the new offset needs them.
+    /// Nothing is decompressed or checked here, and the content of the entry is not checked against any content type.
+    /// </summary>
+    /// <param name="entry">A readable entry of this reader.</param>
+    /// <returns>The raw entry; the caller disposes it. It is registered with the operation scope, so it is unusable once the operation has ended.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="entry"/> is not an entry of this reader, or it cannot be read.</exception>
+    /// <exception cref="ObjectDisposedException">The reader or the operation scope was disposed or has ended.</exception>
+    /// <remarks>
+    /// Spec 06 names this member <c>ZipReader.OpenRawEntry</c>; <c>ZipReader</c> stays internal until the public ZIP types of IR-PKG-002 exist, and
+    /// this reader is the public face that stands in for it (see the remarks of the type).
+    /// </remarks>
+    public RawZipEntry OpenRawEntry(ZipPackageEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return _reader.OpenRawEntry(entry.Info);
+    }
+
+    /// <summary>
     /// Creates the safe XML reader of an entry (<see cref="SafeXml"/>): the limits of the operation apply, and, because the entry can be
     /// opened again, characters that XML 1.0 forbids are replaced and reported (FR-PKG-444) when <paramref name="options"/> asks for it.
     /// Disposing the reader closes the entry.
