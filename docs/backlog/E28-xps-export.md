@@ -179,7 +179,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.03.04 — Fills and strokes
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T28.03.03
 - Spec: FR-XPS-024..028, SR-XPS-013, SR-XPS-020

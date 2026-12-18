@@ -26,7 +26,7 @@ namespace PowerSharp.Export.Xps.Tests;
 /// <remarks>
 /// The expected markup is worked out by hand from the row-vector convention (a point goes through the innermost matrix first: <c>x' = m11 x + m21 y + m31</c>,
 /// <c>y' = m12 x + m22 y + m32</c>) and from the abbreviated geometry syntax of ECMA-388. A stand-in content handler writes one <c>Path</c> with only the <c>Data</c>
-/// of each fill, because the fill writer is T28.03.04; the page is read back with <see cref="XDocument"/> and shown as a compact tree, <c>Canvas[…](children)</c>.
+/// of each fill, so that the nesting can be read without the brush attributes; the page is read back with <see cref="XDocument"/> and shown as a compact tree, <c>Canvas[…](children)</c>.
 /// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -40,7 +40,7 @@ public sealed class XpsPageEmitterTests
 
     private static readonly string[] s_cornerPoints = ["10,20", "20,20", "20,10", "10,10"];
 
-    // The stand-in for T28.03.04: a Path with the geometry of a fill, inside the canvases that are pending.
+    // A stand-in handler: a Path with only the geometry of a fill (no brush), inside the canvases that are pending. Fills and strokes are otherwise written by the emitter (T28.03.04).
     private static bool WritePath(XpsPageEmitter emitter, Command command, DisplayList page, CommandPayloads payloads)
     {
         if (command.Opcode != Opcode.FillPath)
@@ -635,39 +635,161 @@ public sealed class XpsPageEmitterTests
         Assert.AreEqual(string.Empty, Emit(Builder()));
     }
 
-    // ------------------------------------------------------------------ what is not written yet
+    // ------------------------------------------------------------------ fills, strokes and the background (T28.03.04)
 
-    [TestMethod]
-    [Requirement("FR-XPS-024")]
-    public void FillsAndStrokes_NameTheirStory_WhenNoHandlerWritesThem()
+    private static string StrokeAttributes(string cap = "Flat", string join = "Miter", string limit = "10", string thickness = "1")
     {
-        DisplayListBuilder fill = Builder();
-        Fill(fill, Rectangle(1f, 1f));
-        NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => EmitDocument(fill.Build(), handler: null));
-        Assert.Contains("T28.03.04", exception.Message);
-        Assert.Contains("fill", exception.Message);
+        return $"StrokeEndLineCap={cap};StrokeStartLineCap={cap};StrokeLineJoin={join};StrokeMiterLimit={limit};StrokeThickness={thickness}";
+    }
 
-        DisplayListBuilder stroke = Builder();
-        stroke.StrokePath(stroke.AddPath(Rectangle(1f, 1f)), stroke.AddStroke(new StrokeStyle(1f)), stroke.AddPaint(new SolidPaint(s_red)));
-        exception = Assert.ThrowsExactly<NotSupportedException>(() => EmitDocument(stroke.Build(), handler: null));
-        Assert.Contains("T28.03.04", exception.Message);
-        Assert.Contains("stroke", exception.Message);
+    private static string EmitWithoutHandler(DisplayListBuilder builder)
+    {
+        XElement root = EmitDocument(builder.Build(), handler: null).Root!.Elements().Single();
+        return string.Concat(root.Elements().Select(Tree));
     }
 
     [TestMethod]
     [Requirement("FR-XPS-024")]
-    public void ACommandThatTheHandlerRefuses_NamesItsStory()
+    [Requirement("SR-XPS-013")]
+    public void AFillWithASolidPaint_IsAPathWithDataAndFill()
     {
-        // WritePath handles fills only.
+        DisplayListBuilder builder = Builder();
+        Fill(builder, Rectangle(10f, 5f), FillRule.EvenOdd);
+
+        Assert.AreEqual("Path[Data=F0 M 0,0 L 10,0 L 10,5 L 0,5 Z;Fill=#FF0000]", EmitWithoutHandler(builder));
+    }
+
+    [TestMethod]
+    [Requirement("FR-XPS-024")]
+    [Requirement("SR-XPS-013")]
+    [Requirement("SR-XPS-020")]
+    public void AStrokeWithASolidPaint_IsAPathWithTheStrokeAttributes()
+    {
+        DisplayListBuilder builder = Builder();
+        builder.StrokePath(
+            builder.AddPath(Rectangle(10f, 5f)),
+            builder.AddStroke(new StrokeStyle(3f, StrokeCap.Round, StrokeJoin.Bevel, 2f)),
+            builder.AddPaint(new SolidPaint(s_red)));
+
+        Assert.AreEqual(
+            "Path[Data=F1 M 0,0 L 10,0 L 10,5 L 0,5 Z;Stroke=#FF0000;" + StrokeAttributes("Round", "Bevel", "2", "3") + "]",
+            EmitWithoutHandler(builder));
+    }
+
+    [TestMethod]
+    [Requirement("FR-XPS-025")]
+    [Requirement("FR-XPS-026")]
+    [Requirement("FR-XPS-027")]
+    public void ADashedHairline_IsDividedByTheHairlineWidth_AndItsDashCapIsFlatWithoutCapsOnDashes()
+    {
+        DisplayListBuilder builder = Builder();
+        builder.StrokePath(
+            builder.AddPath(Rectangle(10f, 5f)),
+            builder.AddStroke(new StrokeStyle(0f, StrokeCap.Square, dashArray: [1.5f, 0.75f], capsOnDashes: false)),
+            builder.AddPaint(new SolidPaint(s_red)));
+
+        Assert.AreEqual(
+            "Path[Data=F1 M 0,0 L 10,0 L 10,5 L 0,5 Z;Stroke=#FF0000;StrokeDashArray=2 1;StrokeDashCap=Flat;StrokeDashOffset=0;StrokeEndLineCap=Square;StrokeStartLineCap=Square;StrokeLineJoin=Miter;StrokeMiterLimit=10;StrokeThickness=0.75]",
+            EmitWithoutHandler(builder));
+    }
+
+    [TestMethod]
+    [Requirement("FR-XPS-024")]
+    public void AFillAndAStroke_LieInsideTheCanvasOfTheirTransform()
+    {
+        DisplayListBuilder builder = Builder();
+        builder.PushTransform(Translate(5f, 6f));
+        Fill(builder, Rectangle(1f, 1f));
+        builder.StrokePath(builder.AddPath(Rectangle(1f, 1f)), builder.AddStroke(new StrokeStyle(1f)), builder.AddPaint(new SolidPaint(s_red)));
+        builder.PopTransform();
+
+        Assert.AreEqual(
+            "Canvas[RenderTransform=1,0,0,1,5,6](Path[Data=F1 M 0,0 L 1,0 L 1,1 L 0,1 Z;Fill=#FF0000]Path[Data=F1 M 0,0 L 1,0 L 1,1 L 0,1 Z;Stroke=#FF0000;" + StrokeAttributes() + "])",
+            EmitWithoutHandler(builder));
+    }
+
+    [TestMethod]
+    [Requirement("FR-XPS-040")]
+    public void AColorWithAlpha_CarriesItInTheBrush()
+    {
+        DisplayListBuilder builder = Builder();
+        builder.FillPath(
+            builder.AddPath(Rectangle(1f, 1f)),
+            builder.AddPaint(new SolidPaint(ColorFExtensions.FromRgba8(new Rgba32(0x11, 0x22, 0x33, 0x80)))),
+            FillRule.NonZero);
+
+        Assert.AreEqual("Path[Data=F1 M 0,0 L 1,0 L 1,1 L 0,1 Z;Fill=#80112233]", EmitWithoutHandler(builder));
+    }
+
+    [TestMethod]
+    [Requirement("FR-XPS-024")]
+    public void ATransparentFillOrAnEmptyPath_WritesNothing_NotEvenACanvas()
+    {
+        DisplayListBuilder builder = Builder();
+        builder.PushTransform(Translate(5f, 6f));
+        builder.FillPath(builder.AddPath(Rectangle(1f, 1f)), builder.AddPaint(new SolidPaint(new ColorF(1f, 0f, 0f, 0f))), FillRule.NonZero);
+        builder.StrokePath(builder.AddPath(Rectangle(1f, 1f)), builder.AddStroke(new StrokeStyle(1f)), builder.AddPaint(new SolidPaint(new ColorF(1f, 0f, 0f, 0.001f))));
+        builder.FillPath(builder.AddPath(Path.Empty), builder.AddPaint(new SolidPaint(s_red)), FillRule.NonZero);
+        builder.PopTransform();
+
+        Assert.AreEqual(string.Empty, EmitWithoutHandler(builder));
+    }
+
+    [TestMethod]
+    [Requirement("FR-XPS-024")]
+    public void ACommandThatTheHandlerRefuses_IsWrittenByTheEmitter()
+    {
+        // WritePath handles fills only; the stroke falls back to the emitter, which writes it.
         DisplayListBuilder builder = Builder();
         builder.StrokePath(builder.AddPath(Rectangle(1f, 1f)), builder.AddStroke(new StrokeStyle(1f)), builder.AddPaint(new SolidPaint(s_red)));
 
-        NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => EmitDocument(builder.Build()));
-        Assert.Contains("T28.03.04", exception.Message);
+        Assert.AreEqual("Path[Data=F1 M 0,0 L 1,0 L 1,1 L 0,1 Z;Stroke=#FF0000;" + StrokeAttributes() + "]", Emit(builder));
     }
 
     [TestMethod]
-    public void GlyphRunsLayersAndABackground_NameTheirStories()
+    [Requirement("FR-XPS-024")]
+    public void ANonSolidPaint_NamesTheStoryOfItsBrush()
+    {
+        var stops = GradientStops.Create([new GradientStop(0f, s_red), new GradientStop(1f, new ColorF(0f, 0f, 1f, 1f))]);
+        (Paint Paint, string Story)[] cases =
+        [
+            (new LinearGradientPaint(new PointF(0f, 0f), new PointF(1f, 0f), stops), "T28.04.01"),
+        ];
+        foreach ((Paint paint, string story) in cases)
+        {
+            DisplayListBuilder fill = Builder();
+            fill.FillPath(fill.AddPath(Rectangle(1f, 1f)), fill.AddPaint(paint), FillRule.NonZero);
+            NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => EmitDocument(fill.Build(), handler: null));
+            Assert.Contains(story, exception.Message);
+            Assert.Contains("fill", exception.Message);
+
+            DisplayListBuilder stroke = Builder();
+            stroke.StrokePath(stroke.AddPath(Rectangle(1f, 1f)), stroke.AddStroke(new StrokeStyle(1f)), stroke.AddPaint(paint));
+            exception = Assert.ThrowsExactly<NotSupportedException>(() => EmitDocument(stroke.Build(), handler: null));
+            Assert.Contains(story, exception.Message);
+            Assert.Contains("stroke", exception.Message);
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-XPS-024")]
+    public void AVisibleBackground_IsAFilledPageRectangleBeforeTheContent()
+    {
+        DisplayListBuilder builder = Builder(new ColorF(1f, 1f, 1f, 1f));
+        builder.PushTransform(Translate(5f, 6f));
+        Fill(builder, Rectangle(1f, 1f));
+        builder.PopTransform();
+
+        Assert.AreEqual(
+            "Path[Data=F1 M 0,0 L 960,0 L 960,540 L 0,540 Z;Fill=#FFFFFF]Canvas[RenderTransform=1,0,0,1,5,6](Path[Data=F1 M 0,0 L 1,0 L 1,1 L 0,1 Z])",
+            Emit(builder));
+        Assert.AreEqual(
+            "Path[Data=F1 M 0,0 L 960,0 L 960,540 L 0,540 Z;Fill=#80FF8000]",
+            EmitWithoutHandler(Builder(ColorFExtensions.FromRgba8(new Rgba32(0xFF, 0x80, 0x00, 0x80)))));
+    }
+
+    [TestMethod]
+    public void GlyphRunsAndLayers_NameTheirStories()
     {
         DisplayListBuilder text = Builder();
         var run = GlyphRun.Create(
@@ -689,10 +811,7 @@ public sealed class XpsPageEmitterTests
         Fill(layer, Rectangle(1f, 1f));
         layer.PopLayer();
         Assert.Contains("T28.05.01", Assert.ThrowsExactly<NotSupportedException>(() => EmitDocument(layer.Build())).Message);
-
-        Assert.Contains("T28.03.04", Assert.ThrowsExactly<NotSupportedException>(() => EmitDocument(Builder(new ColorF(1f, 1f, 1f, 1f)).Build())).Message);
     }
-
     // ------------------------------------------------------------------ the emitter itself
 
     [TestMethod]

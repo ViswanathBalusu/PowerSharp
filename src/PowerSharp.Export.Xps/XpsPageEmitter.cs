@@ -8,16 +8,18 @@ using System.Threading;
 using PowerSharp.Export.Xps.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Text;
+using PowerSharp.Primitives.Colors;
 using Path = PowerSharp.Graphics.Paths.Path;
 
 namespace PowerSharp.Export.Xps;
 
 /// <summary>
 /// Writes the command of a display list that draws something (<c>FillPath</c>, <c>StrokePath</c>, <c>DrawImage</c>, <c>DrawGlyphRun</c>) on behalf of
-/// a <see cref="XpsPageEmitter"/>; the writers of the stories that own these commands plug in here (T28.03.04, T28.06.01, T28.08.02).
+/// a <see cref="XpsPageEmitter"/>; the writers of the stories that own these commands plug in here (T28.06.01, T28.08.02), and a handler may also take over fills and strokes, which the emitter writes itself (T28.03.04).
 /// </summary>
 /// <param name="emitter">The emitter. A handler that writes markup calls <see cref="XpsPageEmitter.PrepareContent"/> first and then writes through <see cref="XpsPageEmitter.Page"/>.</param>
 /// <param name="command">The command; one of the four opcodes above.</param>
@@ -61,9 +63,14 @@ internal delegate bool XpsContentHandler(XpsPageEmitter emitter, Command command
 /// alternate text come from <c>UnicodeString</c> and the document structure part. Their scopes are checked for balance. A <c>Link</c> writes nothing until T28.09.01.
 /// </para>
 /// <para>
+/// <b>Fills and strokes (FR-XPS-024, SR-XPS-013, SR-XPS-020).</b> A <c>FillPath</c> or <c>StrokePath</c> with a solid paint is one <c>Path</c> element (<see cref="XpsPathWriter"/>, <see cref="XpsStrokeWriter"/>)
+/// inside the canvases that are pending; an empty path and a color that is transparent at 8 bits write nothing, not even a canvas. A page background that is visible is a <c>Path</c> that fills the page
+/// rectangle, written first in the root canvas. A <see cref="XpsContentHandler"/> is asked first and may write the command itself.
+/// </para>
+/// <para>
 /// <b>What is not written yet.</b> A command whose writer belongs to a later story throws <see cref="NotSupportedException"/> naming that story, so that the output is never
-/// silently different from the display list (as the SVG and PDF emitters do), unless a <see cref="XpsContentHandler"/> writes it: fills and strokes and a visible page
-/// background (T28.03.04), layers (T28.05.01), glyph runs (T28.06.01) and images (T28.08.02). Content that a clip with an empty path hides is skipped before that check.
+/// silently different from the display list (as the SVG and PDF emitters do), unless a <see cref="XpsContentHandler"/> writes it: fills and strokes with a gradient, pattern or image paint
+/// (S28.04), layers (T28.05.01), glyph runs (T28.06.01) and images (T28.08.02). Content that a clip with an empty path hides is skipped before that check.
 /// </para>
 /// <para>
 /// The emitter writes into the root canvas of a page that <see cref="FixedPageWriter.Begin"/> started; ending the page with <see cref="FixedPageWriter.Complete"/> is left to
@@ -161,9 +168,10 @@ internal sealed class XpsPageEmitter
         }
 
         _display = page;
-        if (page.Background is { A: > 0f })
+        if (page.Background is { } background)
         {
-            throw NotYet("A page background", "the fill writer of T28.03.04");
+            // FR-XPS-024: the background is a fill of the page rectangle, written first, in the root canvas, where no transform or clip is pending.
+            _ = XpsPathWriter.WriteRectangle(_page, page.PageSize.Width, page.PageSize.Height, background);
         }
 
         EmitCommands(page.Commands, page.Payloads, 0, ct);
@@ -361,10 +369,10 @@ internal sealed class XpsPageEmitter
                 case Opcode.PopLayer:
                     throw NotYet("A layer", "the opacity and group writer of T28.05.01");
                 case Opcode.FillPath:
-                    Draw(command, payloads, "A fill", "the fill writer of T28.03.04");
+                    Draw(command, payloads, "A fill", string.Empty);
                     break;
                 case Opcode.StrokePath:
-                    Draw(command, payloads, "A stroke", "the stroke writer of T28.03.04");
+                    Draw(command, payloads, "A stroke", string.Empty);
                     break;
                 case Opcode.DrawImage:
                     Draw(command, payloads, "An image", "the image writer of T28.08.02");
@@ -423,7 +431,69 @@ internal sealed class XpsPageEmitter
             return;
         }
 
-        throw NotYet(construct, owner);
+        // FR-XPS-024: fills and strokes with a solid paint are written here; a handler may take them over.
+        switch (command.Opcode)
+        {
+            case Opcode.FillPath:
+                EmitFill(command.AsFillPath());
+                return;
+            case Opcode.StrokePath:
+                EmitStroke(command.AsStrokePath());
+                return;
+            default:
+                throw NotYet(construct, owner);
+        }
+    }
+
+    // FR-XPS-024, SR-XPS-013: <Path Data="F1 ..." Fill="..."/>. An empty path and a transparent color draw nothing, so they write nothing, not even a canvas.
+    private void EmitFill(FillPathView fill)
+    {
+        DisplayList display = _display!;
+        Path path = display.Resources[fill.Path];
+        ColorF color = SolidColor(display.Resources[fill.Paint], "A fill");
+        if (path.IsEmpty || !XpsPathWriter.IsVisible(color))
+        {
+            return;
+        }
+
+        PrepareContent();
+        _ = XpsPathWriter.WriteFill(_page, path, fill.FillRule, color);
+    }
+
+    // FR-XPS-024 to FR-XPS-028, SR-XPS-013, SR-XPS-020: <Path Data="..." Stroke="..." StrokeThickness="..." .../>.
+    private void EmitStroke(StrokePathView stroke)
+    {
+        DisplayList display = _display!;
+        Path path = display.Resources[stroke.Path];
+        StrokeStyle style = display.Resources[stroke.Stroke];
+        ColorF color = SolidColor(display.Resources[stroke.Paint], "A stroke");
+        if (path.IsEmpty || !XpsPathWriter.IsVisible(color))
+        {
+            return;
+        }
+
+        PrepareContent();
+        _ = XpsPathWriter.WriteStroke(_page, path, style, color);
+    }
+
+    // The color of a paint that is a single color; the brushes of the other kinds belong to S28.04.
+    private static ColorF SolidColor(Paint paint, string use)
+    {
+        if (paint is SolidPaint solid)
+        {
+            return solid.Color;
+        }
+
+        throw NotYet(
+            use + " with a " + paint.Kind + " paint",
+            paint.Kind switch
+            {
+                PaintKind.LinearGradient or PaintKind.RadialGradient or PaintKind.SweepGradient => "the gradient brush writer of T28.04.01",
+                PaintKind.RectGradient or PaintKind.ShapeGradient => "the rectangle and shape gradient writer of T28.04.02",
+                PaintKind.Pattern => "the pattern brush writer of T28.04.03",
+                PaintKind.Image => "the image brush writer of T28.04.04",
+                _ => "a brush writer of S28.04",
+            });
     }
 
     // FR-XPS-029, SR-XPS-014: the sub-list is a transform scope around its inlined commands.
