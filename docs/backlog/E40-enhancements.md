@@ -1313,7 +1313,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.19.04 — XLIFF reader with safe settings and limits
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T40.19.03, S05.02
 - Spec: FR-ENH-404, FR-ENH-407
