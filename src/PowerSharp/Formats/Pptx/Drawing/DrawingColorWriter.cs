@@ -31,7 +31,7 @@ namespace PowerSharp.Formats.Pptx.Drawing;
 /// <item><term><see cref="ColorKind.Hsl"/></term><description><c>a:hslClr hue sat lum</c>: <c>hue</c> as <c>ST_PositiveFixedAngle</c> (normalized to 0 up to 360 degrees), <c>sat</c> and <c>lum</c> as <c>ST_Percentage</c>.</description></item>
 /// <item><term><see cref="ColorKind.System"/></term><description><c>a:sysClr val lastClr</c>. <c>lastClr</c> is the <see cref="ColorSpec.LastColor"/> when the spec has one; a color that has none (created through the API) gets the value of the built-in table of spec 04 section 6.11 (SR-CORE-004).</description></item>
 /// <item><term><see cref="ColorKind.Scheme"/></term><description><c>a:schemeClr val</c> as the schema token (SR-CORE-005).</description></item>
-/// <item><term><see cref="ColorKind.Preset"/></term><description><c>a:prstClr val</c> as the token of the stored member, so that an alias spelling read from a file is written back unchanged (SR-CORE-006).</description></item>
+/// <item><term><see cref="ColorKind.Preset"/></term><description><c>a:prstClr val</c> as the token of the stored member, so that an alias spelling read from a file is written back unchanged (SR-CORE-006); in a first-edition write a token that the first edition lacks is replaced by the first-edition token with the same RGB value (SR-CORE-071, <c>DrawingColorWriter.Compatibility.cs</c>).</description></item>
 /// </list>
 /// <para>
 /// <b>Unknown content.</b> A system, scheme or preset color whose token is not in the schema is written with the raw token as <c>val</c>, and a system color keeps its
@@ -110,7 +110,7 @@ internal static partial class DrawingColorWriter
                 writer.StartElement(prefix, "prstClr", s_valOrder);
                 writer.WriteAttribute(
                     ValAttribute,
-                    spec.Preset == PresetColor.Unknown ? spec.UnknownToken ?? string.Empty : PresetColors.GetToken(spec.Preset));
+                    spec.Preset == PresetColor.Unknown ? spec.UnknownToken ?? string.Empty : GetPresetToken(writer.Conformance, spec.Preset));
                 break;
             default:
                 if (WriteUnknown(writer, spec, prefix))
