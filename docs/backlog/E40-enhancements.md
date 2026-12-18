@@ -2041,7 +2041,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.30.01 — Recording hook and log entries
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-260

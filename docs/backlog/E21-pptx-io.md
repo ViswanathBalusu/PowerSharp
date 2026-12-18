@@ -354,7 +354,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.04.04 — Layout and master parts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T21.04.03
 - Spec: FR-PPTX-133, FR-PPTX-134, FR-PPTX-140, SR-PPTX-031, SR-PPTX-032, SR-DOM-021, SR-DOM-022
