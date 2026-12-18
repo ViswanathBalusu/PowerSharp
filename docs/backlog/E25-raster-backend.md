@@ -253,7 +253,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.03.06 — Shape gradient with exact Euclidean distance transform
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T25.03.02
 - Spec: FR-RAS-134

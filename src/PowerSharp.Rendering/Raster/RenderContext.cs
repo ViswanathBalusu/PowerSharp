@@ -44,6 +44,7 @@ internal sealed class RenderContext
     private StrokeRasterizer? _strokes;
     private GlyphRunRenderer? _glyphs;
     private PatternTileRenderer? _patterns;
+    private ShapeGradientCache? _shapeGradients;
 
     /// <summary>Initializes a context.</summary>
     /// <param name="surfaces">The pool of the render, from which the page surface was rented and from which layer surfaces are rented.</param>
@@ -142,7 +143,13 @@ internal sealed class RenderContext
     /// Gets the rasterizer of strokes, created with the first stroke of a page and disposed when the page ends, so that its outline
     /// buffers are kept from stroke to stroke and returned to the budget at the end (T25.02.01).
     /// </summary>
-    internal StrokeRasterizer Strokes => _strokes ??= new StrokeRasterizer(Budget);
+    internal StrokeRasterizer Strokes => _strokes ??= new StrokeRasterizer(Budget, StrokeOutlineCacheBytes);
+
+    /// <summary>
+    /// Gets the most bytes of stroke outline that the page keeps for strokes of the same path and style (FR-RAS-115, T25.02.05); 0
+    /// disables the cache. The default is <see cref="StrokeOutlineCache.DefaultCapacityBytes"/>. Set it before the first stroke of a page.
+    /// </summary>
+    internal long StrokeOutlineCacheBytes { get; init; } = StrokeOutlineCache.DefaultCapacityBytes;
 
     /// <summary>
     /// Gets the renderer of glyph runs and glyph clips, created with the first glyph command of a page and disposed when the page ends, so
@@ -155,6 +162,13 @@ internal sealed class RenderContext
     /// that fills several shapes renders its tile once and the tile surfaces return to the pool at the end (T25.03.07).
     /// </summary>
     internal PatternTileRenderer Patterns => _patterns ??= new PatternTileRenderer();
+
+    /// <summary>
+    /// Gets the distance maps of the shape gradients of the page, created with the first shape gradient and disposed when the page ends,
+    /// so that a shape gradient that fills and strokes a shape builds its map once and the maps return to the buffer pool at the end
+    /// (T25.03.06).
+    /// </summary>
+    internal ShapeGradientCache ShapeGradients => _shapeGradients ??= new ShapeGradientCache();
 
     /// <summary>
     /// Gets the source of the pixels of image resources for the paints that draw images into tiles, or <see langword="null"/> when the
@@ -237,6 +251,8 @@ internal sealed class RenderContext
         _glyphs = null;
         _patterns?.Dispose();
         _patterns = null;
+        _shapeGradients?.Dispose();
+        _shapeGradients = null;
         Page = null;
         SubListIndex = -1;
         CommandIndex = -1;
