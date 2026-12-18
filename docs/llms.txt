@@ -42,7 +42,7 @@ ApplyContext, ApplyOptions, ApplyRequest, ApplyResult, ApplyStatus, BatchAliases
 
 ### PowerSharp.AgentInterface.Views
 
-DeckView, DeckViewContributor<TNode>, DeckViewContributors, DeckViewField, DeckViewFieldKind, DeckViewNode, DeckViewNodeBuilder, DeckViewObject, DeckViewValue, DeckViewValueKind, DetailLevel, IDeckViewContributor
+DeckView, DeckViewContributor<TNode>, DeckViewContributors, DeckViewField, DeckViewFieldKind, DeckViewNode, DeckViewNodeBuilder, DeckViewObject, DeckViewValue, DeckViewValueKind, DescribeOptions, Describer, DetailLevel, IDeckViewContributor
 
 ## Optional
 

@@ -7985,3 +7985,27 @@ static PowerSharp.Spreadsheet.RecalculationOptions.operator !=(PowerSharp.Spread
 static PowerSharp.Spreadsheet.RecalculationOptions.operator ==(PowerSharp.Spreadsheet.RecalculationOptions? left, PowerSharp.Spreadsheet.RecalculationOptions? right) -> bool
 static PowerSharp.Spreadsheet.RecalculationResult.operator !=(PowerSharp.Spreadsheet.RecalculationResult? left, PowerSharp.Spreadsheet.RecalculationResult? right) -> bool
 static PowerSharp.Spreadsheet.RecalculationResult.operator ==(PowerSharp.Spreadsheet.RecalculationResult? left, PowerSharp.Spreadsheet.RecalculationResult? right) -> bool
+PowerSharp.AgentInterface.Views.DeckViewNodeBuilder.Options.get -> PowerSharp.AgentInterface.Views.DescribeOptions!
+PowerSharp.AgentInterface.Views.DescribeOptions
+PowerSharp.AgentInterface.Views.DescribeOptions.<Clone>$() -> PowerSharp.AgentInterface.Views.DescribeOptions!
+PowerSharp.AgentInterface.Views.DescribeOptions.Contributors.get -> PowerSharp.AgentInterface.Views.DeckViewContributors?
+PowerSharp.AgentInterface.Views.DescribeOptions.Contributors.init -> void
+PowerSharp.AgentInterface.Views.DescribeOptions.Deconstruct(out PowerSharp.AgentInterface.Views.DetailLevel Detail, out System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>? Scope, out bool IncludeNotes, out bool IncludeHidden) -> void
+PowerSharp.AgentInterface.Views.DescribeOptions.DescribeOptions(PowerSharp.AgentInterface.Views.DetailLevel Detail = PowerSharp.AgentInterface.Views.DetailLevel.Content, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>? Scope = null, bool IncludeNotes = true, bool IncludeHidden = false) -> void
+PowerSharp.AgentInterface.Views.DescribeOptions.Detail.get -> PowerSharp.AgentInterface.Views.DetailLevel
+PowerSharp.AgentInterface.Views.DescribeOptions.Detail.init -> void
+PowerSharp.AgentInterface.Views.DescribeOptions.Equals(PowerSharp.AgentInterface.Views.DescribeOptions? other) -> bool
+PowerSharp.AgentInterface.Views.DescribeOptions.IncludeHidden.get -> bool
+PowerSharp.AgentInterface.Views.DescribeOptions.IncludeHidden.init -> void
+PowerSharp.AgentInterface.Views.DescribeOptions.IncludeNotes.get -> bool
+PowerSharp.AgentInterface.Views.DescribeOptions.IncludeNotes.init -> void
+PowerSharp.AgentInterface.Views.DescribeOptions.Scope.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>?
+PowerSharp.AgentInterface.Views.DescribeOptions.Scope.init -> void
+PowerSharp.AgentInterface.Views.Describer
+override PowerSharp.AgentInterface.Views.DescribeOptions.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Views.DescribeOptions.GetHashCode() -> int
+override PowerSharp.AgentInterface.Views.DescribeOptions.ToString() -> string!
+static PowerSharp.AgentInterface.Views.DescribeOptions.Default.get -> PowerSharp.AgentInterface.Views.DescribeOptions!
+static PowerSharp.AgentInterface.Views.DescribeOptions.operator !=(PowerSharp.AgentInterface.Views.DescribeOptions? left, PowerSharp.AgentInterface.Views.DescribeOptions? right) -> bool
+static PowerSharp.AgentInterface.Views.DescribeOptions.operator ==(PowerSharp.AgentInterface.Views.DescribeOptions? left, PowerSharp.AgentInterface.Views.DescribeOptions? right) -> bool
+static PowerSharp.AgentInterface.Views.Describer.Describe(this PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.Views.DescribeOptions? options = null) -> PowerSharp.AgentInterface.Views.DeckView!

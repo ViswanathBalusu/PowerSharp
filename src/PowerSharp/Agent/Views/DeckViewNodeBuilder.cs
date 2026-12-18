@@ -40,6 +40,13 @@ public sealed class DeckViewNodeBuilder
     /// <summary>Gets the requested detail level.</summary>
     public DetailLevel Detail => _run.Detail;
 
+    /// <summary>
+    /// Gets the options of the describe call, so that a contributor can honour the content filters that act on values rather than on child
+    /// nodes: <see cref="DescribeOptions.IncludeNotes"/> for notes text, <see cref="DescribeOptions.IncludeHidden"/> for text taken from
+    /// hidden slides (FR-AIX-111). Child nodes that the filters leave out are dropped by <see cref="AddChild(DeckViewField, object)"/> already.
+    /// </summary>
+    public DescribeOptions Options => _run.Options;
+
     /// <summary>Gets the canonical ref of the node being described.</summary>
     /// <exception cref="InvalidOperationException">The builder is used after the contributor returned.</exception>
     public ElementRef Ref => Active().Ref;

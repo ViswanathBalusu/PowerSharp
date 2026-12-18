@@ -990,6 +990,7 @@ AddChild(DeckViewField field, object node, PowerSharp.AgentInterface.ElementRef 
 AddChildren(DeckViewField field, System.Collections.Generic.IEnumerable<object> nodes) -> bool
 Detail { get; } -> DetailLevel
 Includes(DeckViewField field) -> bool
+Options { get; } -> DescribeOptions
 Ref { get; } -> PowerSharp.AgentInterface.ElementRef
 Set(DeckViewField field, DeckViewValue value) -> bool
 TryGetRef(object? node, out PowerSharp.AgentInterface.ElementRef? reference) -> bool
@@ -1046,6 +1047,25 @@ Object = 8 -> DeckViewValueKind
 Ref = 6 -> DeckViewValueKind
 Text = 5 -> DeckViewValueKind
 Token = 4 -> DeckViewValueKind
+```
+
+#### DescribeOptions
+
+```text
+Contributors { get; init; } -> DeckViewContributors?
+DescribeOptions(DetailLevel Detail = DetailLevel.Content, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef>? Scope = null, bool IncludeNotes = true, bool IncludeHidden = false) -> void
+Detail { get; init; } -> DetailLevel
+IncludeHidden { get; init; } -> bool
+IncludeNotes { get; init; } -> bool
+Scope { get; init; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef>?
+override ToString() -> string
+static Default { get; } -> DescribeOptions
+```
+
+#### Describer
+
+```text
+static Describe(this PowerSharp.Presentation presentation, DescribeOptions? options = null) -> DeckView
 ```
 
 #### DetailLevel

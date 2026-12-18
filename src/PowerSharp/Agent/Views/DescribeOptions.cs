@@ -1,0 +1,49 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System.Collections.Generic;
+
+namespace PowerSharp.AgentInterface.Views;
+
+/// <summary>
+/// What <see cref="Describer.Describe(Presentation, DescribeOptions?)"/> puts into a <see cref="DeckView"/> (spec 38 section 5.1,
+/// FR-AIX-010, FR-AIX-111): the detail level and the filters that restrict the view to the requested subtrees and content.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The filters act on the child nodes of the view; the deck node and its deck-level fields (title, slide size, slide count) are always
+/// there. <see cref="Scope"/> keeps a node when it lies inside one of the scope refs or on the path from the deck to one of them, so that
+/// <c>slide:257/shape:4</c> keeps slide 257 with its slide-level fields and, below it, only shape 4 and its subtree. A <c>section:</c> ref
+/// keeps the section and the slides of the section; a <c>notes:</c> ref keeps the notes of that slide and the slide on the way to them.
+/// A text range on a scope ref is ignored. <see langword="null"/> or an empty list describes the whole deck. A scope ref that addresses
+/// nothing in the deck leaves the view with the deck node only.
+/// </para>
+/// <para>
+/// <see cref="IncludeHidden"/> leaves hidden slides out of the view when <see langword="false"/> (the default): their nodes, their refs in
+/// section nodes and their text in deck-level fields. <see cref="IncludeNotes"/> leaves notes pages and notes text out when
+/// <see langword="false"/>. Contributors read the options through <see cref="DeckViewNodeBuilder.Options"/>.
+/// </para>
+/// <para>
+/// The token budget (<c>MaxTokens</c>, <c>Tokens</c>, spec 38 section 5.3) and the layout provider (<c>Layout</c>, FR-AIX-213) of the
+/// section 5.1 signature are added by the tasks that implement them (T38.02.06, T38.02.07, T38.12.07); until then views are not budgeted and
+/// report <c>"layout": "unavailable"</c>.
+/// </para>
+/// </remarks>
+/// <param name="Detail">The detail level; <see cref="DetailLevel.Content"/> unless given.</param>
+/// <param name="Scope">The subtrees to describe, or <see langword="null"/> for the whole deck.</param>
+/// <param name="IncludeNotes">Whether notes pages and notes text are described.</param>
+/// <param name="IncludeHidden">Whether hidden slides are described.</param>
+public sealed record DescribeOptions(
+    DetailLevel Detail = DetailLevel.Content,
+    IReadOnlyList<ElementRef>? Scope = null,
+    bool IncludeNotes = true,
+    bool IncludeHidden = false)
+{
+    /// <summary>Gets the options of a call that passes none: <see cref="DetailLevel.Content"/>, the whole deck, notes, no hidden slides.</summary>
+    public static DescribeOptions Default { get; } = new();
+
+    /// <summary>
+    /// Gets the contributors that fill the view, or <see langword="null"/> (the default) for <see cref="DeckViewContributors.Default"/>. A host
+    /// that adds area contributors passes <see cref="DeckViewContributors.Contributors"/> of the default set followed by its own (FR-AIX-110).
+    /// </summary>
+    public DeckViewContributors? Contributors { get; init; }
+}

@@ -90,8 +90,11 @@ public sealed class DeckViewContributors
         }
     }
 
-    /// <summary>Gets the set with the contributors of the core chapters. It is empty until the describe levels of E38 register theirs.</summary>
-    public static DeckViewContributors Default { get; } = new(Array.Empty<IDeckViewContributor>());
+    /// <summary>
+    /// Gets the set with the contributors of the core chapters: the Outline fields of the deck, the sections and the slides (spec 38
+    /// section 5.1, spec 07 section 12.1); the other detail levels add theirs as they are implemented.
+    /// </summary>
+    public static DeckViewContributors Default { get; } = new(OutlineContributor.All);
 
     /// <summary>Gets the registered contributors in registration order.</summary>
     public IReadOnlyList<IDeckViewContributor> Contributors { get; }
@@ -107,10 +110,16 @@ public sealed class DeckViewContributors
     /// Decides whether a child node is described, from the node and its ref (scope, notes and hidden filters of the describe options), or
     /// <see langword="null"/> to describe every child. The root is always described.
     /// </param>
+    /// <param name="options">The options that contributors read through <see cref="DeckViewNodeBuilder.Options"/>, or <see langword="null"/> for <see cref="DescribeOptions.Default"/>.</param>
     /// <returns>The view node of <paramref name="root"/>.</returns>
     /// <exception cref="ArgumentException"><paramref name="root"/> has no canonical ref.</exception>
     /// <exception cref="InvalidOperationException">A contributor misused its builder, or two contributors that describe the same node declare the same name.</exception>
-    internal DeckViewNode Describe(object root, DetailLevel detail, RefResolver resolver, Func<object, ElementRef, bool>? include = null)
+    internal DeckViewNode Describe(
+        object root,
+        DetailLevel detail,
+        RefResolver resolver,
+        Func<object, ElementRef, bool>? include = null,
+        DescribeOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(root);
         ArgumentNullException.ThrowIfNull(resolver);
@@ -119,17 +128,24 @@ public sealed class DeckViewContributors
             throw new ArgumentException("A " + root.GetType().Name + " has no canonical ref, so it cannot be the root of a DeckView.", nameof(root));
         }
 
-        return Describe(root, reference, detail, resolver, include);
+        return Describe(root, reference, detail, resolver, include, options);
     }
 
-    /// <summary>Describes a model node whose ref the caller gives (see <see cref="Describe(object, DetailLevel, RefResolver, Func{object, ElementRef, bool}?)"/>).</summary>
+    /// <summary>Describes a model node whose ref the caller gives (see <see cref="Describe(object, DetailLevel, RefResolver, Func{object, ElementRef, bool}?, DescribeOptions?)"/>).</summary>
     /// <param name="root">The model node at the root of the view.</param>
     /// <param name="reference">The canonical ref of <paramref name="root"/>.</param>
     /// <param name="detail">The detail level.</param>
     /// <param name="resolver">The resolver whose step resolvers give the refs of the child nodes.</param>
     /// <param name="include">Decides whether a child node is described, or <see langword="null"/> to describe every child.</param>
+    /// <param name="options">The options that contributors read, or <see langword="null"/> for <see cref="DescribeOptions.Default"/>.</param>
     /// <returns>The view node of <paramref name="root"/>.</returns>
-    internal DeckViewNode Describe(object root, ElementRef reference, DetailLevel detail, RefResolver resolver, Func<object, ElementRef, bool>? include = null)
+    internal DeckViewNode Describe(
+        object root,
+        ElementRef reference,
+        DetailLevel detail,
+        RefResolver resolver,
+        Func<object, ElementRef, bool>? include = null,
+        DescribeOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(root);
         ArgumentNullException.ThrowIfNull(reference);
@@ -139,7 +155,7 @@ public sealed class DeckViewContributors
             throw new ArgumentOutOfRangeException(nameof(detail), detail, "The value is not a defined detail level.");
         }
 
-        return new DescribeRun(this, detail, resolver, include).Run(root, reference);
+        return new DescribeRun(this, detail, resolver, include, options ?? DescribeOptions.Default).Run(root, reference);
     }
 
     /// <summary>Gives the rank of a declared field in the field order of a node.</summary>
@@ -377,7 +393,7 @@ public sealed class DeckViewContributors
         internal List<Draft>? Children { get; set; }
     }
 
-    /// <summary>One call of <see cref="Describe(object, ElementRef, DetailLevel, RefResolver, Func{object, ElementRef, bool}?)"/>.</summary>
+    /// <summary>One call of <see cref="Describe(object, ElementRef, DetailLevel, RefResolver, Func{object, ElementRef, bool}?, DescribeOptions?)"/>.</summary>
     internal sealed class DescribeRun
     {
         private readonly Func<object, ElementRef, bool>? _include;
@@ -393,11 +409,13 @@ public sealed class DeckViewContributors
         /// <param name="detail">The detail level.</param>
         /// <param name="resolver">The ref resolver.</param>
         /// <param name="include">The child filter.</param>
-        internal DescribeRun(DeckViewContributors owner, DetailLevel detail, RefResolver resolver, Func<object, ElementRef, bool>? include)
+        /// <param name="options">The options of the call.</param>
+        internal DescribeRun(DeckViewContributors owner, DetailLevel detail, RefResolver resolver, Func<object, ElementRef, bool>? include, DescribeOptions options)
         {
             Owner = owner;
             Detail = detail;
             Resolver = resolver;
+            Options = options;
             _include = include;
             _builder = new DeckViewNodeBuilder(this);
         }
@@ -410,6 +428,9 @@ public sealed class DeckViewContributors
 
         /// <summary>Gets the ref resolver.</summary>
         internal RefResolver Resolver { get; }
+
+        /// <summary>Gets the options of the call.</summary>
+        internal DescribeOptions Options { get; }
 
         /// <summary>Describes the root and everything the contributors add below it.</summary>
         /// <param name="root">The root model node.</param>

@@ -330,7 +330,7 @@ public sealed class ContributorTests
     // ---- Registration ----
 
     [TestMethod]
-    public void Registration_KeepsTheOrderAndTheDefaultSetIsEmptyUntilTheLevelsRegister()
+    public void Registration_KeepsTheOrder()
     {
         var deck = new DeckFake();
         var slide = new SlideFake();
@@ -338,7 +338,6 @@ public sealed class ContributorTests
         var contributors = new DeckViewContributors([deck, slide]);
 
         CollectionAssert.AreEqual(new IDeckViewContributor[] { deck, slide }, contributors.Contributors.ToArray());
-        Assert.IsEmpty(DeckViewContributors.Default.Contributors);
     }
 
     [TestMethod]
