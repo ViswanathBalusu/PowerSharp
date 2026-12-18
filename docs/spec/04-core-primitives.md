@@ -739,6 +739,90 @@ Each element contains zero or more transform elements (`EG_ColorTransform`, §5.
 | SR-CORE-072 | Readers MUST accept every value form that [MS-OI29500] documents PowerPoint as writing or tolerating for the elements and simple types of this chapter, and the E04 standards-review task MUST list each applicable note in this section with its note identifier. | P1 | M1 | M |
 | SR-CORE-073 | Chapters 22 and 23 MUST map [MS-ODRAW] `OfficeArtCOLORREF` values and ODF color attributes onto `ColorSpec` (sRGB, scheme or system kinds) and MUST NOT define separate color types. | P1 | M5 | A |
 
+#### 5.4.1 Review of [MS-OI29500]
+
+The review of T04.07.05 covers [MS-OI29500] revision 25.0 (2026-08-18), read on Microsoft Learn (`https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oi29500/`, page names below are the GUIDs of that site). It checked every entry of the document for the six color models (§5.1), the 28 transforms (§5.2) and the simple types of §5.3. A note is identified as `2.1.N(x)`: section 2.1.N of [MS-OI29500] and the letter of the note in it, as chapter 07 cites. The document has no entry for `srgbClr`, `scrgbClr`, `schemeClr`, `comp`, `inv`, `gray`, `gamma` and `invGamma` (§5.1, §5.2), and none for `ST_Angle`, `ST_FixedAngle`, `ST_PositiveFixedAngle`, `ST_FOVAngle`, `ST_Coordinate32Unqualified`, `ST_PositiveCoordinate32`, `ST_UniversalMeasure`, `ST_HexColorRGB`, `ST_SchemeColorVal`, `ST_SystemColorVal` and `ST_Guid`. For those, the standard is the only source.
+
+**Percentages: both lexical forms (D1).** Every note below says the same: the standard writes a percentage with a trailing percent sign, while Office reads that form or an integer count of 1/1,000 percent (`75000`), and writes only the integer. The reader takes both forms in every package (SR-CORE-041, §4.13), so no further rule is needed; the integer form in a Strict package is accepted with PS0412.
+
+| Note | Element or type | What the note says (paraphrase) | Page |
+|---|---|---|---|
+| 2.1.1218(b) | `a:alpha` | Percentage read with or without the sign (the note says floating point with a sign, or integer); written as integer. | `8d11d273-22a6-48b8-a212-2b60910659bd` |
+| 2.1.1219(a) | `a:alphaMod` | Same percentage rule. | `82fa840c-591d-48d5-b930-0146192f4142` |
+| 2.1.1220(a) | `a:alphaOff` | Same percentage rule. | `7ed8e6ff-d691-4d92-ad9b-73ec0a519eef` |
+| 2.1.1221(b) | `a:blue` | Same percentage rule. | `609636d5-4130-4679-b9b8-eebaa8424ae7` |
+| 2.1.1222(a) | `a:blueMod` | Same percentage rule. | `fd5b54b2-e28a-4e60-9198-6cffa60a0e77` |
+| 2.1.1223(a) | `a:blueOff` | Same percentage rule. | `c5764e71-7052-43ca-8d5c-d69caac0e480` |
+| 2.1.1224(a) | `a:green` | Same percentage rule. | `918cbe28-c050-4ca2-ab4a-9fdf9e656a6f` |
+| 2.1.1225(a) | `a:greenMod` | Same percentage rule. | `e372eb22-2ed3-4f6b-bdc4-55f4c3379d83` |
+| 2.1.1226(a) | `a:greenOff` | Same percentage rule. | `6608a2d4-e5c7-4de2-8aa6-4977e614c1c5` |
+| 2.1.1227(a) | `a:hslClr` | Same percentage rule, for the `sat` and `lum` attributes. | `3b541eef-c2ea-4134-9e73-932962cedf9f` |
+| 2.1.1229(a) | `a:hueMod` | Same percentage rule. | `bb6242e7-b6c5-458c-97a4-6e01f8544fbc` |
+| 2.1.1231(b) | `a:lum` | Same percentage rule. | `a71c29ec-88db-4dcc-8e5a-c4d216d68ea3` |
+| 2.1.1232(a) | `a:lumMod` | Same percentage rule. | `bbae8916-01d7-48ac-ae07-ff5d30130967` |
+| 2.1.1233(b) | `a:lumOff` | Same percentage rule. | `fa8c6409-ddd0-46bd-b995-0b00342d9aeb` |
+| 2.1.1235(a) | `a:red` | Same percentage rule. | `b7378f27-0ccb-4534-905a-6b72f3629e84` |
+| 2.1.1236(a) | `a:redMod` | Same percentage rule. | `3bbe53b4-cdef-4500-a740-b6d7db05ff8d` |
+| 2.1.1237(a) | `a:redOff` | Same percentage rule. | `7324b5d8-d9cb-4b22-b0a1-bb247e1b9244` |
+| 2.1.1238(b) | `a:sat` | Same percentage rule. | `6e285ca3-61b9-4a40-93be-af70277dcd71` |
+| 2.1.1239(a) | `a:satMod` | Same percentage rule. | `157e5791-9c51-4251-ae90-7dd58ae69778` |
+| 2.1.1240(b) | `a:satOff` | Same percentage rule. | `4739545e-c381-406d-9f09-2fcbe7d8e3af` |
+| 2.1.1241(a) | `a:shade` | Same percentage rule. | `948409b0-90f7-4b6a-85ee-2e3eefa3d0fd` |
+| 2.1.1243(a) | `a:tint` | Same percentage rule. | `376a9585-53ee-4ab6-9a86-b58cafd200ba` |
+| 2.1.1322(a) | `ST_FixedPercentage` | Same percentage rule, stated for the type. | `caf86f68-14a2-4da3-9587-8b7c9b671ba7` |
+| 2.1.1329(a) | `ST_Percentage` | Same percentage rule, stated for the type. | `ff18a37e-9bd7-4338-9c37-1e285b5a5dd2` |
+| 2.1.1331(a) | `ST_PositiveFixedPercentage` | Same percentage rule, stated for the type. | `1c25f0ef-b879-47f0-af0c-b1b0d40f7d05` |
+| 2.1.1332(a) | `ST_PositivePercentage` | Same percentage rule, stated for the type. | `c1f1feac-e34c-48d5-b2e2-f67bb67113e7` |
+
+**Other notes on the color elements.**
+
+| Note | Element | What the note says (paraphrase) | Disposition | Page |
+|---|---|---|---|---|
+| 2.1.1218(a) | `a:alpha` | `val` is used as a percentage by several elements. | Information; no deviation. The same sentence is 2.1.1221(a) for `a:blue`. | `8d11d273-22a6-48b8-a212-2b60910659bd` |
+| 2.1.1228(a) | `a:hue` | Repeats the percentage rule (D1) for an element that holds an angle. | Not adopted (D2). | `6b2abb5b-132d-435c-88e8-4f9c0294885f` |
+| 2.1.1230(a) | `a:hueOff` | Repeats the percentage rule (D1) for an element that holds an angle. | Not adopted (D2). | `2c21486a-21e4-4672-8ef2-c1a741771549` |
+| 2.1.1233(a) | `a:lumOff` | Office does not support the element and may show an unexpected color. | Accepted (D3). | `fa8c6409-ddd0-46bd-b995-0b00342d9aeb` |
+| 2.1.1240(a) | `a:satOff` | Office does not support the element and may show an unexpected color. | Accepted (D3). | `4739545e-c381-406d-9f09-2fcbe7d8e3af` |
+| 2.1.1231(a) | `a:lum` | A child `lum` overrides the luminance given as an attribute of the parent. | Accepted (D4). | `a71c29ec-88db-4dcc-8e5a-c4d216d68ea3` |
+| 2.1.1238(a) | `a:sat` | A child `sat` overrides the saturation given as an attribute of the parent. | Accepted (D4). | `6e285ca3-61b9-4a40-93be-af70277dcd71` |
+| 2.1.1234(a) | `a:prstClr` | Office requires `val`, which the schema leaves optional. | Accepted (D5). | `848c9693-a348-4120-b597-e50b34988b5a` |
+| 2.1.1242(a) | `a:sysClr` | `lastClr` is optional and holds the RGB value of the last system color used. | Accepted (D6). | `cfb7a112-dc19-44ab-9def-be5e19198aca` |
+
+**Notes on the simple types.**
+
+| Note | Type | What the note says (paraphrase) | Disposition | Page |
+|---|---|---|---|---|
+| 2.1.1333(a) | `ST_PresetColorVal` | Office also knows the value `transparent`, reads it as RGB 255,255,255 and persists it. | Accepted (D7). | `cc8be648-0286-48f8-8f8e-66b878d23432` |
+| 2.1.1319(b) | `ST_Coordinate` | Office reads a length with a unit or an EMU count, and writes EMU counts. | Accepted (D8). | `c35b4461-26a2-4788-a41b-0c99a6c691d8` |
+| 2.1.1320(a) | `ST_Coordinate32` | Same as 2.1.1319(b). | Accepted (D8). | `d79b2e50-4715-4cb0-9e8c-bfe7d87d113d` |
+| 2.1.1319(a) | `ST_Coordinate` | Word and PowerPoint restrict the type to the Int32 range, not the 64-bit range of the standard. | Accepted (D9). | `c35b4461-26a2-4788-a41b-0c99a6c691d8` |
+| 2.1.1330(a) | `ST_PositiveCoordinate` | Word and PowerPoint restrict the type to at most 2,147,483,647. | Accepted (D9). | `518012eb-e873-4507-8119-2c51bf1081ed` |
+| unnumbered | `ST_CoordinateUnqualified` | The description page of the type (not a numbered note) repeats the Int32 limit of Word and PowerPoint 2007; the 64-bit range applies to Excel 2007 only. | Accepted (D9). | `afb7e140-b259-4901-8af4-d4a514f50db9` |
+| 2.1.1326(a) | `ST_LineWidth` | A line of width 0 is drawn as the thinnest line that the device can draw. | Accepted (D10); a rendering rule. | `5550378c-b28d-4a11-ab1e-6c6a64630186` |
+| 2.1.1747(a) | `ST_Xstring` | Office does not allow an escaped line feed or tab in the content of the type. | Accepted (D11). | `d34ae755-c53f-4a44-a363-c6dd3ee018a4` |
+| 2.1.1747(b) | `ST_Xstring` | A carriage return is always escaped; a line feed and a tab only inside an attribute; an underscore only when it opens something that looks like `_xHHHH_`. | Accepted (D11); a writing rule. | `d34ae755-c53f-4a44-a363-c6dd3ee018a4` |
+| 2.1.1747(c) | `ST_Xstring` | Excel accepts `_x005f_` only to escape the first underscore of a string of the form `_xHHHH_`. | Not applicable to PowerPoint; the encoder's rule already matches. | `d34ae755-c53f-4a44-a363-c6dd3ee018a4` |
+| 2.1.1744(a) | `ST_OnOff` | Word uses the default value that the element gives. | Not applicable: WordprocessingML. | `aacf0e0f-e339-40ed-8532-ff57a2e6f8a6` |
+| 2.1.1893(a)–(l) | `ST_ColorType` (Part 4, VML) | The color grammar of legacy VML: palette names, `rgb(r,g,b)`, three-digit hex, `wincolor(n)`, shape property names and recoloring instructions. | Not applicable: VML is not a DrawingML color; no chapter in this specification reads `ST_ColorType`. | `57afc635-3ade-4d41-a731-3702bf735c42` |
+
+**Accepted deviations.** Each has one reader test in `tests/PowerSharp.Tests/Formats/Pptx/Drawing/OfficeDeviationTests.cs`.
+
+| Id | Deviation | Reader behaviour | Test |
+|---|---|---|---|
+| D1 | Percentages in both forms, any type, any package class | Every percentage attribute (transform values, `a:scrgbClr`, `a:hslClr`, the four percentage types) is decoded as `75000` and as `75%`, with decimals (`12.5%` is 12,500 units), to the same `Ratio`. In a Strict package the integer form is read and noted with PS0412. | `Transform_ReadsTheIntegerFormAndThePercentSignFormAsOneValue`, `Transform_InAStrictPackage_StillReadsTheIntegerFormThatOfficeWrites`, `HslAndScRgbAttributes_ReadTheIntegerFormAndThePercentSignForm`, `PercentageTypes_ReadTheIntegerFormAndThePercentSignFormAsOneValue` |
+| D2 | A percent sign on `a:hue` and `a:hueOff` | Not adopted. The two notes repeat the percentage sentence, but both elements hold an angle (`ST_PositiveFixedAngle`, `ST_Angle`), and no note says what percentage an angle maps to. A value with a percent sign is not a transform: it is kept as an opaque child at its position, with PS0410 (SR-CORE-025). Revisit when Microsoft states the mapping (open question 9, tracked as D-157). | `HueAndHueOffset_WithAPercentSign_AreNotATransformAndAreKeptOpaque`, `HueAndHueOffset_AsIntegersOf1Per60000Degree_AreRead` |
+| D3 | `a:lumOff` and `a:satOff` are unsupported by Office | The reader reads and keeps them in document order like every transform, so that no value is lost and files round-trip. Whether to apply them is the resolver's choice (chapter 05); the specified behaviour of the standard is the default. | `LuminanceOffsetAndSaturationOffset_AreReadAndKeptInDocumentOrder` |
+| D4 | A child `a:sat` or `a:lum` wins over the attribute of the parent | The reader does not merge them: the attribute stays in `ColorSpec.Hsl`, and the child stays a transform after it. Applying transforms after the base color then gives Office's result. | `SaturationAndLuminanceChildren_AreKeptAsTransformsNextToTheAttributesOfTheParent` |
+| D5 | `a:prstClr@val` is required | A missing `val` gives a preset spec with an empty token and PS0410; an empty `val` gives the same spec without a reader diagnostic, like an empty scheme or system color. The element is written back as it was, and the resolver treats both as a color that failed to resolve (PS0402). | `PresetColorWithoutAValue_IsAPresetWithAnEmptyTokenAndPs0410`, `PresetColorWithAnEmptyValue_IsAPresetWithAnEmptyTokenAndNoReaderDiagnostic` |
+| D6 | `a:sysClr@lastClr` is optional and records the last RGB value | The reader keeps `lastClr` as `LastColor` when it is there and has none when it is not, without a diagnostic. | `SystemColor_KeepsTheLastColorWhenThereIsOneAndNoneWhenThereIsNot` |
+| D7 | `ST_PresetColorVal` also has `transparent` (RGB 255,255,255) | The reader keeps the token as the raw token of a preset spec without a diagnostic, and the writer gives it back unchanged. The resolver MUST read the token `transparent` as RGB 255,255,255 and MUST NOT report PS0402 for it; this is open until the color resolver of chapter 05 exists. | `PresetColorTransparent_IsKeptAsTheRawTokenOfAPresetSpecWithoutADiagnostic` |
+| D8 | Lengths with a unit where `ST_Coordinate` or `ST_Coordinate32` is used | An EMU count and every universal measure (`1in`, `72pt`, `25.4mm`, `2.54cm`, `6pc`, `6pi`) give the same `Length`, in both conformance classes. | `Coordinate_ReadsAnEmuCountAndEveryUniversalMeasureAsOneLength`, `Coordinate_ReadsANegativeMeasure` |
+| D9 | Word and PowerPoint limit `ST_Coordinate`, `ST_CoordinateUnqualified` and `ST_PositiveCoordinate` to Int32 | The reader keeps the range of §5.3, which contains Office's, so a value that only another producer writes is read as it is. A writer whose target is PowerPoint (chapter 21) keeps these types to the Int32 range. | `Coordinate_BeyondInt32ButInsideTheStandardRange_IsReadWithoutADiagnostic` |
+| D10 | A line of width 0 is drawn as the thinnest line | The reader keeps the 0 and the writer writes it back. The rendering of a zero width belongs to the line rendering of chapters 10 and 24. | `LineWidth_Zero_IsKeptAsZero` |
+| D11 | `ST_Xstring` escapes of line feed, tab and carriage return | The reader decodes every well-formed `_xHHHH_` escape, whatever character it names, and never decodes its own output (`_x005F_x0041_` is the text `_x0041_`). The note on what Office writes (2.1.1747(b)) is met by XML writing: the XML writer escapes carriage return, line feed and tab in attributes as character references. | `Xstring_DecodesEveryWellFormedEscape` |
+
+Open points of this review, for the owner: D2 (the percent form of an angle), D7 (resolving `transparent`), D9 (the Int32 limit on the writer side) and D11 (whether `EncodeXstring` should itself escape a carriage return; it does not today, because the XML writers do) are not decided by [MS-OI29500]. Each default above keeps all data and loses nothing; none changes a requirement row.
+
 ## 6. Behaviour and algorithms
 
 ### 6.1 Rounding
@@ -1150,5 +1234,6 @@ No lint rules are owned here. Chapter 38's PSL3823 (contrast) uses `ColorMetrics
 6. `PointF`, `SizeF` and `RectangleF` share names with `System.Drawing` types. Default: keep them (the namespaces differ). Decides: API review.
 7. Whether `ToPromptText()` shows lengths in points or in the slide's display unit. Default: points. Decides: E38.
 8. Whether `DeterministicMath` ports a permissively licensed reference implementation (with a notice) or derives its own polynomials. Default: derive from published methods. Decides: owner. Tracked as D-021.
+9. A percent sign on `a:hue` and `a:hueOff` ([MS-OI29500] notes 2.1.1228(a) and 2.1.1230(a), section 5.4.1 D2): both elements hold an angle and no note says what percentage an angle maps to. Default: not a transform; the element is kept as an opaque child with PS0410. Alternative: read 100% as 360 degrees. Decides: owner, when Microsoft states the mapping. Tracked as D-157.
 
 
