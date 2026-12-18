@@ -88,3 +88,24 @@ static PowerSharp.Rendering.Export.SlideFrameDecorator.AddFrame(PowerSharp.Graph
 static PowerSharp.Rendering.Export.SlideFrameDecorator.AddFrame(PowerSharp.Graphics.DisplayList! page, PowerSharp.Rendering.Export.SlideFrameStyle! style, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics, PowerSharp.Primitives.Limits.ResourceLimits? limits) -> PowerSharp.Graphics.DisplayList!
 static PowerSharp.Rendering.Export.SlideFrameStyle.operator !=(PowerSharp.Rendering.Export.SlideFrameStyle? left, PowerSharp.Rendering.Export.SlideFrameStyle? right) -> bool
 static PowerSharp.Rendering.Export.SlideFrameStyle.operator ==(PowerSharp.Rendering.Export.SlideFrameStyle? left, PowerSharp.Rendering.Export.SlideFrameStyle? right) -> bool
+PowerSharp.Rendering.Export.DirectoryExportOutput
+PowerSharp.Rendering.Export.DirectoryExportOutput.CreateFile(string! relativePath, string! contentType) -> System.IO.Stream!
+PowerSharp.Rendering.Export.DirectoryExportOutput.DirectoryExportOutput(string! root, bool overwrite = false) -> void
+PowerSharp.Rendering.Export.DirectoryExportOutput.Exists(string! relativePath) -> bool
+PowerSharp.Rendering.Export.ExportPathValidator
+PowerSharp.Rendering.Export.IExportOutput
+PowerSharp.Rendering.Export.IExportOutput.CreateFile(string! relativePath, string! contentType) -> System.IO.Stream!
+PowerSharp.Rendering.Export.IExportOutput.Exists(string! relativePath) -> bool
+PowerSharp.Rendering.Export.MemoryExportOutput
+PowerSharp.Rendering.Export.MemoryExportOutput.CreateFile(string! relativePath, string! contentType) -> System.IO.Stream!
+PowerSharp.Rendering.Export.MemoryExportOutput.Exists(string! relativePath) -> bool
+PowerSharp.Rendering.Export.MemoryExportOutput.Files.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.ReadOnlyMemory<byte>>!
+PowerSharp.Rendering.Export.MemoryExportOutput.MemoryExportOutput() -> void
+PowerSharp.Rendering.Export.ZipExportOutput
+PowerSharp.Rendering.Export.ZipExportOutput.CreateFile(string! relativePath, string! contentType) -> System.IO.Stream!
+PowerSharp.Rendering.Export.ZipExportOutput.Dispose() -> void
+PowerSharp.Rendering.Export.ZipExportOutput.Exists(string! relativePath) -> bool
+PowerSharp.Rendering.Export.ZipExportOutput.ZipExportOutput(System.IO.Stream! zip, bool leaveOpen = false) -> void
+const PowerSharp.Rendering.Export.ExportPathValidator.MaxPathLength = 260 -> int
+static PowerSharp.Rendering.Export.ExportPathValidator.TryValidate(string? relativePath, out string? problem) -> bool
+static PowerSharp.Rendering.Export.ExportPathValidator.Validate(string! relativePath, string! paramName = "relativePath") -> void
