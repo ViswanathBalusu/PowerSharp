@@ -86,7 +86,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.01.06 — Blob registration and lazy parts
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: M
 - Depends on: T21.01.03, S01.07
 - Spec: FR-PPTX-028, FR-PPTX-029

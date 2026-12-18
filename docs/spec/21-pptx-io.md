@@ -716,4 +716,5 @@ Chapter 39's `save_presentation` tool and the chapter 34 CLI take a `PptxSaveReq
 3. Thumbnail size and quality (proposed 256 px long edge, quality 85) and whether the default policy should regenerate when a service is available. Decides: E21.
 4. Whether the writer should always emit the presentation-properties, view-properties and table-styles parts (proposed: yes, as PowerPoint does). Decides: E21 with TR-PPTX-003.
 5. The concrete Transitional-only and first-edition constraint lists (section 6.9). Proposed: derived from ISO/IEC 29500-4 and [MS-OE376] by the E21 task, reviewed before M1 closes. Decides: E21.
+6. Blob ids of binary parts (FR-PPTX-028): a blob id is a SHA-256 digest and a ZIP item carries only a CRC-32, so a part cannot get its id without reading its bytes once. Proposed: the load catalogues binary parts with their package ranges and reads nothing; the first request for a part's `BlobId` hashes it once and registers a package-range blob (stored items) or a copy (compressed items); the model holds a lazily resolved blob handle so that loading never hashes media. Tracked as D-155.
 
