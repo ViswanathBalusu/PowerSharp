@@ -50,7 +50,10 @@ public sealed class TargetRegistry
             .Register(new Woff2TablesTarget())
             .Register(new EotTarget())
             .Register(new MtxTarget())
-            .Register(new MtxBlocksTarget());
+            .Register(new MtxBlocksTarget())
+
+            // PowerSharp.Graphics
+            .Register(new PsdlDecoderTarget());
     }
 
     /// <summary>

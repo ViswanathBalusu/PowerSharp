@@ -6,7 +6,7 @@ Each `<scene>.psdl` is the binary form ([docs/formats/psdl.md](../../../docs/for
 |---|---|---|
 | Managed encoder and decoder (E03) | `tests/PowerSharp.Graphics.Tests/Binary/GoldenFileTests.cs` | encodes every scene again and compares the bytes with the file; decodes every file and compares the debug text with the text of the scene |
 | Native decoder (E26) | the Rust tests of `display_list_load` | **must read these same files** (do not copy them): decode each one and compare what the decoder reports with the scene text and with the rendering of the scene |
-| Decoder fuzz target (T03.10.06) | `fuzz/PowerSharp.Fuzz.Psdl` | uses the files as seeds |
+| Decoder fuzz target (T03.10.06) | `fuzz/PowerSharp.Fuzz/Targets/PsdlDecoderTarget.cs` | uses the files as seeds, read from this folder at run time |
 
 The files are byte-exact: `.gitattributes` marks `*.psdl` as binary. The image handle of an image is its `ImageId` index (the default handle table), glyph-run info is included, and the minor version is the lowest one that holds the scene, so a scene that uses nothing new is a version 1.0 file.
 

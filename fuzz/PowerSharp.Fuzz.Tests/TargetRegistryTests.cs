@@ -13,7 +13,7 @@ public sealed class TargetRegistryTests
     private static readonly string[] s_expectedTargets =
     [
         "animation-formula", "binding-template", "element-ref", "eot", "guide-formula", "markdown", "markdown-blocks", "markdown-inlines",
-        "markdown-link-references", "motion-path", "mtx", "mtx-blocks", "number-format", "safe-xml", "woff", "woff2", "woff2-tables",
+        "markdown-link-references", "motion-path", "mtx", "mtx-blocks", "number-format", "psdl", "safe-xml", "woff", "woff2", "woff2-tables",
     ];
 
     [TestMethod]
