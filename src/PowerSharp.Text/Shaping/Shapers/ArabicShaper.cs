@@ -361,6 +361,9 @@ internal sealed class ArabicShaper : ScriptShaper
                     SafeToBreak.Mark(buffer, joinedTo[i], i + 1, applied: true);
                 }
             }
+
+            // Mongolian free variation selectors belong to the form of their letter (FR-LYT-171).
+            MongolianSupport.InheritFormMasks(buffer);
         }
         finally
         {

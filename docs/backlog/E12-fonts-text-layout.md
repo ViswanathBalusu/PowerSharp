@@ -460,7 +460,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.08.02 — Mongolian variation selectors and Hebrew composition
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: S
 - Depends on: T12.08.01
 - Spec: FR-LYT-171, FR-LYT-172
