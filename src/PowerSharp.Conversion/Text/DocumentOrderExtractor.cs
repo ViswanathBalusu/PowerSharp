@@ -1,0 +1,157 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Text;
+using PowerSharp.RichText;
+using PowerSharp.Shapes;
+
+namespace PowerSharp.Conversion;
+
+/// <summary>
+/// Extracts the text of a slide in document order (spec 34 section 6.5 rules 1, 2 and 5, FR-LOW-122): the model path of
+/// <see cref="PresentationText"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Shapes are visited with <see cref="PresentationTraversal.Shapes(SlideBase, TraversalOptions?)"/>: z-order, a group before its
+/// children and the children depth first. A shape contributes its paragraphs joined by LF; a shape without any character in its
+/// paragraphs (no text body, only empty paragraphs, an empty placeholder) contributes nothing. The shape texts are joined by LF
+/// and the slide text ends without LF.
+/// </para>
+/// <para>
+/// The text of a paragraph is the concatenation of its runs (<see cref="Run.Text"/>), its fields (their cached text) and its line
+/// breaks (LF). Formulas and preserved inline content have no text and contribute nothing, unlike in the agent text of
+/// <see cref="AgentText"/>, where each is U+FFFC. The text bodies of shapes are read through <see cref="TraversalSources"/>, the one
+/// seam that also feeds <see cref="PresentationTraversal"/>; until the shape kinds that hold text expose their body, a deck read
+/// through the public model has no shape text.
+/// </para>
+/// </remarks>
+internal static class DocumentOrderExtractor
+{
+    /// <summary>Extracts the <see cref="SlideText"/> of each slide of a presentation in slide order.</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="sources">Where the text bodies of the shapes are read.</param>
+    /// <returns>One record per slide, hidden slides left out when the options say so.</returns>
+    internal static List<SlideText> Extract(Presentation presentation, TextExtractionOptions options, TraversalSources sources)
+    {
+        var slides = new List<SlideText>();
+        foreach (SlideItem item in PresentationTraversal.Slides(presentation))
+        {
+            Slide slide = item.Slide;
+            if (slide.Hidden && !options.IncludeHidden)
+            {
+                continue;
+            }
+
+            slides.Add(ExtractSlide(slide, item.Index, sources));
+        }
+
+        return slides;
+    }
+
+    /// <summary>Extracts the <see cref="SlideText"/> of one slide.</summary>
+    /// <param name="slide">The slide.</param>
+    /// <param name="index">The zero-based position of the slide in its presentation.</param>
+    /// <param name="sources">Where the text bodies of the shapes are read.</param>
+    /// <returns>The record.</returns>
+    internal static SlideText ExtractSlide(Slide slide, int index, TraversalSources sources)
+    {
+        string text = ExtractShapeText(slide, sources);
+        string empty = string.Empty;
+        return new SlideText(
+            index,
+            slide.Number,
+            slide.Id,
+            slide.Hidden,
+            text,
+            empty,
+            empty,
+            empty,
+            empty,
+            SlideText.ComputeContentHash(text, empty, empty, empty, empty));
+    }
+
+    /// <summary>Gets the document-order text of the shapes of a page: rules 1, 2 and 5 of spec 34 section 6.5.</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="sources">Where the text bodies of the shapes are read.</param>
+    /// <returns>The text, without a trailing LF; empty when no shape has text.</returns>
+    internal static string ExtractShapeText(SlideBase page, TraversalSources sources)
+    {
+        var builder = new StringBuilder();
+        bool first = true;
+        foreach (ShapeItem item in PresentationTraversal.Shapes(page))
+        {
+            if (sources.ParagraphsOf(item.Shape) is not { } paragraphs)
+            {
+                continue;
+            }
+
+            string? shapeText = GetShapeText(paragraphs);
+            if (shapeText is null)
+            {
+                continue;
+            }
+
+            if (!first)
+            {
+                _ = builder.Append('\n');
+            }
+
+            first = false;
+            _ = builder.Append(shapeText);
+        }
+
+        // Rule 5: a shape whose text ends in empty paragraphs does not leave a LF at the end of the slide text.
+        int end = builder.Length;
+        while (end > 0 && builder[end - 1] == '\n')
+        {
+            end--;
+        }
+
+        return builder.ToString(0, end);
+    }
+
+    /// <summary>Gets the text of a shape's paragraphs joined by LF, or <see langword="null"/> when no paragraph has a character.</summary>
+    private static string? GetShapeText(IReadOnlyList<Paragraph> paragraphs)
+    {
+        var builder = new StringBuilder();
+        bool any = false;
+        for (int i = 0; i < paragraphs.Count; i++)
+        {
+            if (i > 0)
+            {
+                _ = builder.Append('\n');
+            }
+
+            int before = builder.Length;
+            AppendParagraphText(builder, paragraphs[i]);
+            any |= builder.Length > before;
+        }
+
+        return any ? builder.ToString() : null;
+    }
+
+    private static void AppendParagraphText(StringBuilder builder, Paragraph paragraph)
+    {
+        IReadOnlyList<InlineItem> items = paragraph.Items;
+        for (int i = 0; i < items.Count; i++)
+        {
+            switch (items[i])
+            {
+                case Run run:
+                    _ = builder.Append(run.Text);
+                    break;
+                case TextField field:
+                    _ = builder.Append(field.CachedText);
+                    break;
+                case LineBreak:
+                    _ = builder.Append('\n');
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+}

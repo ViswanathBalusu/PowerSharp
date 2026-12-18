@@ -397,7 +397,7 @@
 
 #### T34.07.01 — Document-order extraction
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T34.05.01
 - Spec: FR-LOW-120..122

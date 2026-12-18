@@ -115,3 +115,75 @@ static PowerSharp.Conversion.PresentationTraversal.ForEachParagraph(PowerSharp.P
 static PowerSharp.Conversion.PresentationTraversal.ForEachRun(PowerSharp.Presentation! presentation, System.Action<PowerSharp.Conversion.RunItem>! action, PowerSharp.Conversion.TraversalOptions? options = null) -> void
 static PowerSharp.Conversion.PresentationTraversal.ForEachShape(PowerSharp.Presentation! presentation, System.Action<PowerSharp.Conversion.ShapeItem>! action, PowerSharp.Conversion.TraversalOptions? options = null) -> void
 static PowerSharp.Conversion.PresentationTraversal.ForEachSlide(PowerSharp.Presentation! presentation, System.Action<PowerSharp.Slide!, int>! action) -> void
+PowerSharp.Conversion.PresentationText
+PowerSharp.Conversion.PresentationText.Slides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Conversion.SlideText!>!
+PowerSharp.Conversion.SlideText
+PowerSharp.Conversion.SlideText.<Clone>$() -> PowerSharp.Conversion.SlideText!
+PowerSharp.Conversion.SlideText.CommentsText.get -> string!
+PowerSharp.Conversion.SlideText.CommentsText.init -> void
+PowerSharp.Conversion.SlideText.ContentHash.get -> string!
+PowerSharp.Conversion.SlideText.ContentHash.init -> void
+PowerSharp.Conversion.SlideText.Deconstruct(out int Index, out int Number, out uint SlideId, out bool Hidden, out string! Text, out string! MasterText, out string! LayoutText, out string! NotesText, out string! CommentsText, out string! ContentHash) -> void
+PowerSharp.Conversion.SlideText.Equals(PowerSharp.Conversion.SlideText? other) -> bool
+PowerSharp.Conversion.SlideText.Hidden.get -> bool
+PowerSharp.Conversion.SlideText.Hidden.init -> void
+PowerSharp.Conversion.SlideText.Index.get -> int
+PowerSharp.Conversion.SlideText.Index.init -> void
+PowerSharp.Conversion.SlideText.LayoutText.get -> string!
+PowerSharp.Conversion.SlideText.LayoutText.init -> void
+PowerSharp.Conversion.SlideText.MasterText.get -> string!
+PowerSharp.Conversion.SlideText.MasterText.init -> void
+PowerSharp.Conversion.SlideText.NotesText.get -> string!
+PowerSharp.Conversion.SlideText.NotesText.init -> void
+PowerSharp.Conversion.SlideText.Number.get -> int
+PowerSharp.Conversion.SlideText.Number.init -> void
+PowerSharp.Conversion.SlideText.SlideId.get -> uint
+PowerSharp.Conversion.SlideText.SlideId.init -> void
+PowerSharp.Conversion.SlideText.SlideText(int Index, int Number, uint SlideId, bool Hidden, string! Text, string! MasterText, string! LayoutText, string! NotesText, string! CommentsText, string! ContentHash) -> void
+PowerSharp.Conversion.SlideText.Text.get -> string!
+PowerSharp.Conversion.SlideText.Text.init -> void
+PowerSharp.Conversion.TextArrangement
+PowerSharp.Conversion.TextArrangement.DocumentOrder = 0 -> PowerSharp.Conversion.TextArrangement
+PowerSharp.Conversion.TextArrangement.ReadingOrder = 1 -> PowerSharp.Conversion.TextArrangement
+PowerSharp.Conversion.TextExtractionOptions
+PowerSharp.Conversion.TextExtractionOptions.<Clone>$() -> PowerSharp.Conversion.TextExtractionOptions!
+PowerSharp.Conversion.TextExtractionOptions.AllowFastPath.get -> bool
+PowerSharp.Conversion.TextExtractionOptions.AllowFastPath.init -> void
+PowerSharp.Conversion.TextExtractionOptions.Arrangement.get -> PowerSharp.Conversion.TextArrangement
+PowerSharp.Conversion.TextExtractionOptions.Arrangement.init -> void
+PowerSharp.Conversion.TextExtractionOptions.Deconstruct(out PowerSharp.Conversion.TextArrangement Arrangement, out bool IncludeNotes, out bool IncludeComments, out bool IncludeMasterText, out bool IncludeLayoutText, out bool IncludeHidden, out bool IncludeTables, out bool IncludeSmartArt, out bool IncludeChartText, out bool IncludeAltText, out bool NormalizeToNfc, out bool AllowFastPath) -> void
+PowerSharp.Conversion.TextExtractionOptions.Equals(PowerSharp.Conversion.TextExtractionOptions? other) -> bool
+PowerSharp.Conversion.TextExtractionOptions.IncludeAltText.get -> bool
+PowerSharp.Conversion.TextExtractionOptions.IncludeAltText.init -> void
+PowerSharp.Conversion.TextExtractionOptions.IncludeChartText.get -> bool
+PowerSharp.Conversion.TextExtractionOptions.IncludeChartText.init -> void
+PowerSharp.Conversion.TextExtractionOptions.IncludeComments.get -> bool
+PowerSharp.Conversion.TextExtractionOptions.IncludeComments.init -> void
+PowerSharp.Conversion.TextExtractionOptions.IncludeHidden.get -> bool
+PowerSharp.Conversion.TextExtractionOptions.IncludeHidden.init -> void
+PowerSharp.Conversion.TextExtractionOptions.IncludeLayoutText.get -> bool
+PowerSharp.Conversion.TextExtractionOptions.IncludeLayoutText.init -> void
+PowerSharp.Conversion.TextExtractionOptions.IncludeMasterText.get -> bool
+PowerSharp.Conversion.TextExtractionOptions.IncludeMasterText.init -> void
+PowerSharp.Conversion.TextExtractionOptions.IncludeNotes.get -> bool
+PowerSharp.Conversion.TextExtractionOptions.IncludeNotes.init -> void
+PowerSharp.Conversion.TextExtractionOptions.IncludeSmartArt.get -> bool
+PowerSharp.Conversion.TextExtractionOptions.IncludeSmartArt.init -> void
+PowerSharp.Conversion.TextExtractionOptions.IncludeTables.get -> bool
+PowerSharp.Conversion.TextExtractionOptions.IncludeTables.init -> void
+PowerSharp.Conversion.TextExtractionOptions.NormalizeToNfc.get -> bool
+PowerSharp.Conversion.TextExtractionOptions.NormalizeToNfc.init -> void
+PowerSharp.Conversion.TextExtractionOptions.TextExtractionOptions(PowerSharp.Conversion.TextArrangement Arrangement = PowerSharp.Conversion.TextArrangement.DocumentOrder, bool IncludeNotes = true, bool IncludeComments = true, bool IncludeMasterText = true, bool IncludeLayoutText = true, bool IncludeHidden = true, bool IncludeTables = true, bool IncludeSmartArt = true, bool IncludeChartText = false, bool IncludeAltText = false, bool NormalizeToNfc = false, bool AllowFastPath = true) -> void
+override PowerSharp.Conversion.SlideText.Equals(object? obj) -> bool
+override PowerSharp.Conversion.SlideText.GetHashCode() -> int
+override PowerSharp.Conversion.SlideText.ToString() -> string!
+override PowerSharp.Conversion.TextExtractionOptions.Equals(object? obj) -> bool
+override PowerSharp.Conversion.TextExtractionOptions.GetHashCode() -> int
+override PowerSharp.Conversion.TextExtractionOptions.ToString() -> string!
+static PowerSharp.Conversion.PresentationText.Extract(PowerSharp.Presentation! presentation, PowerSharp.Conversion.TextExtractionOptions? options = null) -> PowerSharp.Conversion.PresentationText!
+static PowerSharp.Conversion.PresentationText.Extract(System.IO.Stream! stream, PowerSharp.Conversion.TextExtractionOptions? options = null, PowerSharp.LoadOptions? load = null) -> PowerSharp.Conversion.PresentationText!
+static PowerSharp.Conversion.PresentationText.Extract(string! path, PowerSharp.Conversion.TextExtractionOptions? options = null, PowerSharp.LoadOptions? load = null) -> PowerSharp.Conversion.PresentationText!
+static PowerSharp.Conversion.SlideText.operator !=(PowerSharp.Conversion.SlideText? left, PowerSharp.Conversion.SlideText? right) -> bool
+static PowerSharp.Conversion.SlideText.operator ==(PowerSharp.Conversion.SlideText? left, PowerSharp.Conversion.SlideText? right) -> bool
+static PowerSharp.Conversion.TextExtractionOptions.operator !=(PowerSharp.Conversion.TextExtractionOptions? left, PowerSharp.Conversion.TextExtractionOptions? right) -> bool
+static PowerSharp.Conversion.TextExtractionOptions.operator ==(PowerSharp.Conversion.TextExtractionOptions? left, PowerSharp.Conversion.TextExtractionOptions? right) -> bool
