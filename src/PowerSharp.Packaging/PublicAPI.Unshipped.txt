@@ -1000,3 +1000,4 @@ static PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.Empty.get -> Powe
 PowerSharp.Packaging.Namespaces.PayloadNamespaceMapper
 static PowerSharp.Packaging.Namespaces.PayloadNamespaceMapper.MapNamespaceUri(string! namespaceUri, PowerSharp.Packaging.Opc.ConformanceClass target) -> string!
 static PowerSharp.Packaging.Namespaces.PayloadNamespaceMapper.MapXml(string! xml, PowerSharp.Packaging.Opc.ConformanceClass target) -> string!
+PowerSharp.Packaging.Mce.MceXmlReader.Options.get -> PowerSharp.Packaging.Mce.MceOptions!

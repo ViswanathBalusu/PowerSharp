@@ -242,7 +242,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.03.02 — Preserved payload emitter
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T21.03.01, T21.02.01
 - Spec: FR-PPTX-105, SR-PPTX-040, SR-PPTX-042

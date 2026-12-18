@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Xml;
+using PowerSharp.Packaging.Mce;
 using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
@@ -63,7 +64,7 @@ internal sealed class PptxAttributeOrder
 /// </para>
 /// <para>
 /// <b>Attributes.</b> An attribute helper writes into the start tag of the element that was started last; it fails when a child, a text or the end of the element
-/// came first. With a <see cref="PptxAttributeOrder"/> given to <see cref="StartElement"/> or <see cref="StartRoot"/>, the helpers also fail when an attribute is not one of the
+/// came first. With a <see cref="PptxAttributeOrder"/> given to <see cref="StartElement"/> or <see cref="StartRoot(string, NamespaceOrder, PptxAttributeOrder?)"/>, the helpers also fail when an attribute is not one of the
 /// element, is repeated, or is written after one that follows it in the schema, which a test of the mapper then catches. The <c>omitWhen</c> parameters leave out
 /// an attribute that holds its schema default, which is how PowerPoint writes.
 /// </para>
@@ -158,6 +159,39 @@ internal sealed class PptxXmlWriter : IDisposable
         _rootStarted = true;
         _writer.WriteStartElement(namespaces.RootPrefix, localName, namespaces.RootNamespace);
         namespaces.WriteTo(_writer);
+        Opened(namespaces.RootPrefix, localName, attributes);
+    }
+
+    /// <summary>
+    /// Starts the root element with the namespace declarations of <paramref name="namespaces"/> and the markup-compatibility attributes of <paramref name="mce"/>
+    /// (FR-PPTX-060, FR-PPTX-061, FR-PKG-280, SR-PPTX-040): the declarations in the order of <see cref="NamespaceOrder"/>, followed by any that
+    /// <paramref name="mce"/> adds, then <c>mc:Ignorable</c> and the other markup-compatibility attributes that it was given, before the schema attributes of the root.
+    /// </summary>
+    /// <param name="localName">The local name of the root element; its prefix and namespace are those of <paramref name="namespaces"/>.</param>
+    /// <param name="namespaces">The namespaces the part uses, including the root's own and, when <paramref name="mce"/> writes attributes, <c>mc</c>.</param>
+    /// <param name="mce">The markup-compatibility writer of the part, whose root has not been written.</param>
+    /// <param name="attributes">The schema order of the other attributes of the root, or <see langword="null"/> to leave their order unchecked.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="localName"/>, <paramref name="namespaces"/> or <paramref name="mce"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The root was started already, or <paramref name="mce"/> has written a root.</exception>
+    public void StartRoot(string localName, NamespaceOrder namespaces, MceWriter mce, PptxAttributeOrder? attributes = null)
+    {
+        ArgumentNullException.ThrowIfNull(localName);
+        ArgumentNullException.ThrowIfNull(namespaces);
+        ArgumentNullException.ThrowIfNull(mce);
+        ThrowIfDisposed();
+        if (_rootStarted)
+        {
+            throw new InvalidOperationException("The root element was started already.");
+        }
+
+        if (mce.IsRootWritten)
+        {
+            throw new InvalidOperationException("The markup-compatibility writer has written a root already.");
+        }
+
+        _rootStarted = true;
+        _writer.WriteStartElement(namespaces.RootPrefix, localName, namespaces.RootNamespace);
+        mce.WriteRootDeclarations(_writer, namespaces.ToDeclarations());
         Opened(namespaces.RootPrefix, localName, attributes);
     }
 

@@ -17,7 +17,7 @@ namespace PowerSharp.Formats.Pptx;
 /// <para>
 /// <b>Only what is used.</b> The set holds the namespaces that the writer of the part will use and the namespaces that preserved payloads need (FR-PPTX-061):
 /// the part writer calls <see cref="Use"/> or <see cref="UseKnown"/> for each before it starts the root element with
-/// <see cref="PptxXmlWriter.StartRoot"/>, and a namespace that nothing uses is never declared. A prefix is declared once, whatever the number of calls.
+/// <see cref="PptxXmlWriter.StartRoot(string, NamespaceOrder, PptxAttributeOrder?)"/>, and a namespace that nothing uses is never declared. A prefix is declared once, whatever the number of calls.
 /// </para>
 /// <para>
 /// <b>Preserved payloads keep their prefixes.</b> A payload that was read with its own prefix is registered with <see cref="Use"/> under that prefix.
@@ -139,6 +139,16 @@ internal sealed class NamespaceOrder
     {
         ArgumentNullException.ThrowIfNull(writer);
         CreateOrdered().WriteTo(writer);
+    }
+
+    /// <summary>
+    /// Returns the declarations as a new <see cref="NamespaceDeclarations"/> whose order of prefixes is the order of this set, for a writer of chapter 06 that adds
+    /// declarations of its own and writes them all (<see cref="Packaging.Mce.MceWriter.WriteRootDeclarations"/>); a prefix it adds comes after those of this set.
+    /// </summary>
+    /// <returns>The declarations; later changes to this set do not change it.</returns>
+    public NamespaceDeclarations ToDeclarations()
+    {
+        return CreateOrdered();
     }
 
     // The order is computed from the rank of each prefix; NamespaceDeclarations then writes exactly that order.

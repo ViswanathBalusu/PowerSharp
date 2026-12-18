@@ -72,6 +72,12 @@ public sealed partial class MceXmlReader
         _sink = sink;
     }
 
+    /// <summary>
+    /// Gets the options the reader processes markup compatibility with: the understood namespaces, which tell a format reader what content in the
+    /// processed view is neither understood nor ignorable, and the policies.
+    /// </summary>
+    public MceOptions Options => _options;
+
     // Tells whether the reader understands a namespace; the MCE and XML namespaces are understood whatever the set answers.
     private bool IsUnderstoodNamespace(string namespaceUri)
     {
