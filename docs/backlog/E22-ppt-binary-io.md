@@ -1371,7 +1371,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.22.06 — Structural losses
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: S
 - Depends on: T22.22.02
 - Spec: FR-PPT-363, FR-PPT-364, FR-PPT-365, FR-PPT-367, FR-PPT-368, FR-PPT-369
