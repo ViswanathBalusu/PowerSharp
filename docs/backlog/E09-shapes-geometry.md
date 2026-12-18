@@ -397,7 +397,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.05.02 — prstGeom writer
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: XS
 - Depends on: T09.05.01
 - Spec: SR-SHP-050, SR-SHP-051

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Xml;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Parts;
@@ -117,6 +118,9 @@ internal sealed class ShapeReadState
 
     /// <summary>Gets the transforms of the shapes with what their elements kept, or <see langword="null"/> when no transform was read or set.</summary>
     public ShapeTransformTable? Transforms { get; init; }
+
+    /// <summary>Gets the geometry of the shapes with what its elements kept (<see cref="PresetGeometryWriter"/>), or <see langword="null"/> when no geometry was read or set.</summary>
+    public ShapeGeometryTable? Geometries { get; init; }
 
     /// <summary>Gets the order of the extension lists of the tree, groups and shapes (<see cref="ShapeTreeReadResult.ExtensionLists"/>), or <see langword="null"/> for those of the page layout.</summary>
     public IReadOnlyDictionary<ModelNode, ExtensionListLayout>? ExtensionLists { get; init; }
@@ -444,6 +448,10 @@ internal sealed class PreservedChildWriter
 /// <b>Namespaces.</b> <see cref="RegisterNamespaces"/> declares on the root the prefixes that the <c>Requires</c> of the blocks of the tree name, which the file may have
 /// declared only on an ancestor of the block, and those of content parts and hyperlinks.
 /// </para>
+/// <para>
+/// <b>Shape IDs.</b> Before it writes anything the writer checks that no two shapes of the tree, and no shape and the root, have the same ID, and throws
+/// <see cref="InvalidOperationException"/> naming the part and the ID if the invariant of the model was ever broken (FR-SHP-273, T09.07.04): a file never leaves with duplicate IDs.
+/// </para>
 /// <para>The writer holds no state of its own besides its seams and the read state; one writer serves one part at a time.</para>
 /// </remarks>
 internal sealed class ShapeTreeWriter : PageShapeTreeWriter
@@ -551,11 +559,15 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
     }
 
     /// <inheritdoc/>
-    /// <exception cref="InvalidOperationException">A shape cannot be written: its class has no writer, or it holds a hyperlink and the seams have no hyperlink host.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// A shape cannot be written: its class has no writer, or it holds a hyperlink and the seams have no hyperlink host; or two shapes of the tree, or a shape and the root of the tree, have the same ID, which the
+    /// model never allows (FR-SHP-273); the message names the part and the ID.
+    /// </exception>
     public override void Write(PageWriteSession session, ShapeTree tree)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(tree);
+        AssertUniqueIds(session.Writer.PartName, tree);
         var services = new ShapeWriteServices(session, Seams, State);
         PptxXmlWriter writer = session.Writer;
         writer.StartElement("p", PptxNames.SpTree);
@@ -593,6 +605,24 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
         WriteShape(new ShapeWriteServices(session, Seams, State), shape);
     }
 
+    // The writer never emits two shapes with one ID (FR-SHP-273, SR-SHP-081): the tree keeps its IDs unique, so a duplicate here means that the model invariant was broken, and the
+    // part is not written. The root of the tree is part of the set, as it is for the repair of a read (spec 09 section 6.14). The IDs that other branches of a block declare are not:
+    // the writer patches them from the shape of the block.
+    private static void AssertUniqueIds(string partName, ShapeTree tree)
+    {
+        var seen = new HashSet<uint> { tree.RootId };
+        foreach (Shape shape in tree.Descendants())
+        {
+            if (!seen.Add(shape.Id))
+            {
+                throw new InvalidOperationException(
+                    string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"Cannot write {partName}: the shape ID {shape.Id} is used more than once in its shape tree (found again on {shape.DiagnosticName}), which the model never allows."));
+            }
+        }
+    }
+
     /// <summary>Gets the payloads of a shape that belong to its own element: those that the side tables give to its nested elements are left out.</summary>
     /// <param name="services">The services of the write.</param>
     /// <param name="shape">The shape.</param>
@@ -622,6 +652,19 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
         if (services.State.Transforms is { } transforms && transforms.TryGetEntry(shape, out ShapeTransformTable.Entry? entry))
         {
             claimed.AddRange(entry.Preserved);
+        }
+
+        if (services.State.Geometries is { } geometries && geometries.TryGetEntry(shape, out ShapeGeometryTable.Entry? geometry))
+        {
+            if (!geometry.Preserved.IsDefaultOrEmpty)
+            {
+                claimed.AddRange(geometry.Preserved);
+            }
+
+            if (!geometry.AdjustmentListPreserved.IsDefaultOrEmpty)
+            {
+                claimed.AddRange(geometry.AdjustmentListPreserved);
+            }
         }
 
         foreach (PreservedPayload payload in content)
