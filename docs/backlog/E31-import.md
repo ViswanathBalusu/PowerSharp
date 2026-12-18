@@ -180,7 +180,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.03.01 — Test PDF builder
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T36.01.01
 - Spec: TR-IMP-002

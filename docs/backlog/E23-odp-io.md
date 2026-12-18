@@ -1015,7 +1015,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.16.05 — Pages and placeholders writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T23.16.04
 - Spec: FR-ODP-376, FR-ODP-377, FR-ODP-444

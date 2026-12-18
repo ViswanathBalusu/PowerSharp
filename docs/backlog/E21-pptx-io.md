@@ -302,7 +302,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.03.08 — Preserved content inventory
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.03.05
 - Spec: FR-PPTX-109, FR-PPTX-110
@@ -654,7 +654,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.09.04 — Zip64 and compression pass-through
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T21.09.02, S06.01
 - Spec: FR-PPTX-225
@@ -664,7 +664,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.09.05 — Format table registration
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T21.09.02, T01.09.02
 - Spec: IR-PPTX-002
