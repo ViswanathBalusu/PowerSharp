@@ -244,7 +244,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.05.02 — Macro hyperlink cleanup
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T33.05.01, T33.06.01
 - Spec: FR-VBA-101
