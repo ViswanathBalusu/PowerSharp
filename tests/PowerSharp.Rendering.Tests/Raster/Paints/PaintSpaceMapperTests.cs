@@ -242,9 +242,15 @@ public sealed class PaintSpaceMapperTests
     [TestMethod]
     public void AnInvertiblePaintSpace_ReachesTheFactoryWhichHasNoShaderForTheKindYet()
     {
-        // The gradient shaders are the tasks that follow; until then a valid gradient draws nothing, as the spec's task order says.
-        Assert.IsTrue(PaintSpaceMapper.TryCreate(Gradient(null), Matrix3x2.Identity, out _));
-        Assert.IsFalse(ShaderFactory.TryCreate(Gradient(null), Matrix3x2.Identity, out _));
+        // The sweep gradient is a task of M3 (FR-RAS-141); until then a valid sweep gradient draws nothing, as the spec's task order says.
+        var stops = GradientStops.Create([new GradientStop(0f, new ColorF(1f, 0f, 0f, 1f)), new GradientStop(1f, new ColorF(0f, 0f, 1f, 1f))]);
+        var sweep = new SweepGradientPaint(new PointF(5f, 5f), 0f, 90f, stops);
+        Assert.IsTrue(PaintSpaceMapper.TryCreate(sweep, Matrix3x2.Identity, out _));
+        Assert.IsFalse(ShaderFactory.TryCreate(sweep, Matrix3x2.Identity, out _));
+
+        // The linear gradient has its shader (T25.03.03).
+        Assert.IsTrue(ShaderFactory.TryCreate(Gradient(null), Matrix3x2.Identity, out SpanSource linear));
+        Assert.IsFalse(linear.IsConstant);
     }
 
     [TestMethod]
