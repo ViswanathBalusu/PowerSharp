@@ -440,8 +440,9 @@ public sealed partial class GradientFillWriterTests
     [TestMethod]
     [Requirement("FR-PDF-114")]
     [Requirement("FR-PDF-115")]
-    public void AlphaStopsAndRepeatOrReflect_AreLeftToLaterStories()
+    public void AlphaStopsWithoutSoftMasks_AreRefusedAndRepeatOrReflectAreShadings()
     {
+        // T27.06.03 needs an AlphaGradientWriter (AlphaGradientWriterTests); T27.06.04 widens the domain (GradientExtensionTests).
         LinearGradientPaint alpha = new(new PointF(0, 0), new PointF(10, 0), Stops((0f, s_red), (1f, new ColorF(0f, 0f, 1f, 0.5f))));
         LinearGradientPaint repeat = new(new PointF(0, 0), new PointF(10, 0), Stops((0f, s_red), (1f, s_blue)), ExtendMode.Repeat);
         RadialGradientPaint reflect = new(new PointF(0, 0), 0f, new PointF(0, 0), 10f, Stops((0f, s_red), (1f, s_blue)), ExtendMode.Reflect);
@@ -453,11 +454,12 @@ public sealed partial class GradientFillWriterTests
             PdfContentWriter content = new(output);
             PdfResourceScope resources = new();
             _ = Assert.ThrowsExactly<NotSupportedException>(() => gradients.TryFill(content, resources, s_rect, FillRule.NonZero, alpha));
-            _ = Assert.ThrowsExactly<NotSupportedException>(() => gradients.TryFill(content, resources, s_rect, FillRule.NonZero, repeat));
-            _ = Assert.ThrowsExactly<NotSupportedException>(() => gradients.TryFill(content, resources, s_rect, FillRule.NonZero, reflect));
-            _ = Assert.ThrowsExactly<NotSupportedException>(() => gradients.GetShading(alpha));
             Assert.AreEqual(0, gradients.ShadingCount);
             Assert.AreEqual(0, output.WrittenCount);
+            Assert.IsTrue(gradients.TryFill(content, resources, s_rect, FillRule.NonZero, repeat));
+            Assert.IsTrue(gradients.TryFill(content, resources, s_rect, FillRule.NonZero, reflect));
+            Assert.AreEqual(2, gradients.ShadingCount);
+            Assert.AreEqual(2, gradients.Extension.FunctionCount);
         });
     }
 
