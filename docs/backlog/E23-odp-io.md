@@ -1223,7 +1223,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.20.02 — Whole-package encryption
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T23.14.03
 - Spec: FR-ODP-348
