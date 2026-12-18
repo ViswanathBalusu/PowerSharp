@@ -381,7 +381,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.06.01 — Stop functions
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T27.01.02
 - Spec: FR-PDF-112, FR-PDF-113, FR-PDF-120
