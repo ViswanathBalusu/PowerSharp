@@ -1862,7 +1862,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.24.06 — CSS values
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T31.24.05
 - Spec: FR-IMP-355, FR-IMP-356, FR-IMP-357

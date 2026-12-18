@@ -192,7 +192,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.04.03 — Verbatim copy on no change
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T33.04.02
 - Spec: FR-VBA-086, IR-VBA-004
@@ -202,7 +202,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.04.04 — Part placement and PPT storage
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T33.04.02, T21.02.01
 - Spec: FR-VBA-090, FR-VBA-091, SR-VBA-007, SR-VBA-008
@@ -212,7 +212,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.04.05 — Read the project fully on first access
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T33.04.02
 - Spec: FR-VBA-001, FR-VBA-003
