@@ -6572,3 +6572,8 @@ static PowerSharp.Formats.ImportTransaction.Begin(PowerSharp.Presentation! prese
 static PowerSharp.Formats.ImportTransaction.Run(PowerSharp.Presentation! presentation, System.Action<PowerSharp.Formats.ImportTransaction!>! import) -> void
 static PowerSharp.Formats.ImportTransaction.Run<TResult>(PowerSharp.Presentation! presentation, System.Func<PowerSharp.Formats.ImportTransaction!, TResult>! import) -> TResult
 PowerSharp.Spreadsheet.Cell.SetFormula(string! formula) -> void
+PowerSharp.Security.XadesLevel
+PowerSharp.Security.XadesLevel.BaselineB = 0 -> PowerSharp.Security.XadesLevel
+PowerSharp.Security.XadesLevel.BaselineLT = 2 -> PowerSharp.Security.XadesLevel
+PowerSharp.Security.XadesLevel.BaselineLTA = 3 -> PowerSharp.Security.XadesLevel
+PowerSharp.Security.XadesLevel.BaselineT = 1 -> PowerSharp.Security.XadesLevel

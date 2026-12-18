@@ -374,7 +374,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.05.04 — Office object, signing time and XAdES
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T32.05.02
 - Spec: FR-SEC-116, FR-SEC-117, FR-SEC-118
