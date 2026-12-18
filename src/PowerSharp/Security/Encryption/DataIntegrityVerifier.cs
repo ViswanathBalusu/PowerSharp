@@ -16,7 +16,7 @@ namespace PowerSharp.Security.Encryption;
 /// <para>
 /// The HMAC key and the HMAC value are decrypted with the key of the package and, as the initialization vector, the hash of the <c>keyData</c> salt followed
 /// by the block key of the purpose (0x5FB2AD010CB9E1F6 for the key, 0xA0677F02B22C8433 for the value), cut to the block size and chained as <c>keyData</c>
-/// says; each decrypted value is cut to the hash size. The HMAC uses the hash of <c>keyData</c> and covers every byte of the stream, the 8-byte
+/// says, with a cipher of <see cref="AgileCipherFactory"/> (AES or 3DES; the block size of the cipher is 16 or 8 bytes); each decrypted value is cut to the hash size. The HMAC uses the hash of <c>keyData</c> and covers every byte of the stream, the 8-byte
 /// <c>StreamSize</c> at its start and anything after the last segment included. It is computed incrementally as <see cref="EncryptedPackageReader"/> offers
 /// the bytes (<see cref="Append"/>, once each, in order), so that no more than one segment is held, and is compared with the decrypted value in constant time
 /// when <see cref="Complete"/> is called.
@@ -33,8 +33,6 @@ internal sealed class DataIntegrityVerifier : IEncryptedPackageIntegrity, IDispo
 {
     private const string EncryptedPackagePartName = "EncryptedPackage";
     private const string EncryptionInfoPartName = "EncryptionInfo";
-    private const int AesBlockBytes = 16;
-    private const int CfbFeedbackBits = 8;
 
     private readonly IncrementalHash _hmac;
     private readonly byte[] _expected;
@@ -68,16 +66,16 @@ internal sealed class DataIntegrityVerifier : IEncryptedPackageIntegrity, IDispo
     /// <exception cref="ArgumentNullException"><paramref name="info"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="packageKey"/> is not as long as the key of <c>keyData</c>.</exception>
     /// <exception cref="UnsupportedFormatException">The cipher, the chaining or the hash of <c>keyData</c> is not supported (PS3207).</exception>
-    /// <exception cref="CorruptDocumentException"><c>keyData</c> does not fit AES, or an encrypted value is damaged (PS3208).</exception>
+    /// <exception cref="CorruptDocumentException"><c>keyData</c> does not fit its cipher, or an encrypted value is damaged (PS3208).</exception>
     internal static DataIntegrityVerifier? Create(AgileEncryptionInfo info, ReadOnlySpan<byte> packageKey, OperationScope scope, bool allowIntegrityFailure = false)
     {
         ArgumentNullException.ThrowIfNull(info);
         ArgumentNullException.ThrowIfNull(scope);
         AgileCipherParameters keyData = info.KeyData;
-        AgileKeyDerivation.RequireSupportedCipher(keyData, scope);
-        if (keyData.BlockSize != AesBlockBytes || keyData.KeyBits is not (128 or 192 or 256) || keyData.Salt.IsDefaultOrEmpty)
+        AgileCipherFactory.RequireSupported(keyData, scope);
+        if (keyData.Salt.IsDefaultOrEmpty)
         {
-            throw AgileKeyDerivation.Fail(scope, DiagnosticDescriptors.InvalidEncryptionParametersOrStructure, "The keyData parameters do not fit AES.", structural: true);
+            throw AgileKeyDerivation.Fail(scope, DiagnosticDescriptors.InvalidEncryptionParametersOrStructure, "The keyData parameters have no salt.", structural: true);
         }
 
         if (packageKey.Length != keyData.KeyBits / 8)
@@ -98,9 +96,10 @@ internal sealed class DataIntegrityVerifier : IEncryptedPackageIntegrity, IDispo
         byte[]? expected = null;
         try
         {
-            hmacKey = DecryptValue(keyData, packageKey, HmacKeyBlockKey, integrity.EncryptedHmacKey.AsSpan(), hashSize, scope);
-            expected = DecryptValue(keyData, packageKey, HmacValueBlockKey, integrity.EncryptedHmacValue.AsSpan(), hashSize, scope);
-            var hmac = IncrementalHash.CreateHMAC(NameOf(keyData.Hash), hmacKey);
+            using AgileBlockCipher cipher = AgileCipherFactory.Create(keyData, packageKey, scope);
+            hmacKey = DecryptValue(keyData, cipher, HmacKeyBlockKey, integrity.EncryptedHmacKey.AsSpan(), hashSize, scope);
+            expected = DecryptValue(keyData, cipher, HmacValueBlockKey, integrity.EncryptedHmacValue.AsSpan(), hashSize, scope);
+            var hmac = IncrementalHash.CreateHMAC(AgileCipherFactory.NameOf(keyData.Hash), hmacKey);
             var verifier = new DataIntegrityVerifier(hmac, expected, scope, allowIntegrityFailure);
             expected = null;
             return verifier;
@@ -183,13 +182,13 @@ internal sealed class DataIntegrityVerifier : IEncryptedPackageIntegrity, IDispo
     // Decrypts one value of dataIntegrity with the key of the package and the vector of its block key, and cuts it to the hash size.
     private static byte[] DecryptValue(
         AgileCipherParameters keyData,
-        ReadOnlySpan<byte> packageKey,
+        AgileBlockCipher cipher,
         ReadOnlySpan<byte> blockKey,
         ReadOnlySpan<byte> ciphertext,
         int hashSize,
         OperationScope scope)
     {
-        if (ciphertext.IsEmpty || ciphertext.Length % AesBlockBytes != 0 || ciphertext.Length < hashSize)
+        if (ciphertext.IsEmpty || ciphertext.Length % cipher.BlockBytes != 0 || ciphertext.Length < hashSize)
         {
             throw AgileKeyDerivation.Fail(scope, DiagnosticDescriptors.InvalidEncryptionParametersOrStructure, "A value of dataIntegrity is not a whole number of blocks or is shorter than the hash.", structural: true);
         }
@@ -202,18 +201,14 @@ internal sealed class DataIntegrityVerifier : IEncryptedPackageIntegrity, IDispo
         {
             keyData.Salt.AsSpan().CopyTo(input);
             blockKey.CopyTo(input[keyData.Salt.Length..]);
-            int written = AgileKeyDerivation.HashData(keyData.Hash, input, digest);
+            int written = AgileCipherFactory.HashData(keyData.Hash, input, digest);
             if (written != hashSize)
             {
                 throw AgileKeyDerivation.Fail(scope, DiagnosticDescriptors.InvalidEncryptionParametersOrStructure, "The hashSize of keyData is not the size of its hash.", structural: true);
             }
 
             iv = AgileKeyDerivation.Fit(digest[..written], keyData.BlockSize);
-            using var aes = Aes.Create();
-            aes.SetKey(packageKey);
-            plaintext = keyData.Chaining == EncryptionCipherChaining.Cbc
-                ? aes.DecryptCbc(ciphertext, iv, PaddingMode.None)
-                : aes.DecryptCfb(ciphertext, iv, PaddingMode.None, CfbFeedbackBits);
+            plaintext = cipher.Decrypt(iv, ciphertext);
             return plaintext.AsSpan(0, hashSize).ToArray();
         }
         finally
@@ -223,20 +218,6 @@ internal sealed class DataIntegrityVerifier : IEncryptedPackageIntegrity, IDispo
             Clear(iv);
             Clear(plaintext);
         }
-    }
-
-    private static HashAlgorithmName NameOf(EncryptionHashAlgorithm hash)
-    {
-#pragma warning disable CA5350 // [MS-OFFCRYPTO] agile encryption allows SHA-1; it is read-only support for files that Office wrote.
-        return hash switch
-        {
-            EncryptionHashAlgorithm.Sha1 => HashAlgorithmName.SHA1,
-            EncryptionHashAlgorithm.Sha256 => HashAlgorithmName.SHA256,
-            EncryptionHashAlgorithm.Sha384 => HashAlgorithmName.SHA384,
-            EncryptionHashAlgorithm.Sha512 => HashAlgorithmName.SHA512,
-            _ => throw new ArgumentException("The hash is not supported.", nameof(hash)),
-        };
-#pragma warning restore CA5350
     }
 
     private static void Clear(byte[]? bytes)

@@ -23,8 +23,8 @@ namespace PowerSharp.Security.Encryption;
 /// </para>
 /// <para>
 /// Every buffer that holds the password, a hash derived from it, a key or a decrypted value is cleared before the method that made it returns
-/// (FR-SEC-232). The returned arrays belong to the caller, who clears them. This class decrypts only AES with CBC or CFB chaining and hashes SHA-1,
-/// SHA-256, SHA-384 and SHA-512 (FR-SEC-021): anything else is PS3207, which the algorithm matrix of T32.01.06 extends to 3DES. The spin count is
+/// (FR-SEC-232). The returned arrays belong to the caller, who clears them. The algorithms are those of <see cref="AgileCipherFactory"/>: AES and 3DES
+/// with CBC or CFB chaining and the hashes SHA-1, SHA-256, SHA-384 and SHA-512 (FR-SEC-021); anything else is PS3207. The spin count is
 /// checked against the <c>MaxEncryptionSpinCount</c> limit before the first hash (FR-SEC-230), and cancellation is observed while it iterates.
 /// </para>
 /// </remarks>
@@ -36,7 +36,6 @@ internal static class AgileKeyDerivation
     private const string EncryptionInfoPartName = "EncryptionInfo";
     private const byte PaddingByte = 0x36;
     private const int CancellationMask = (1 << 14) - 1;
-    private const int CfbFeedbackBits = 8;
 
     /// <summary>Gets the block key of <c>encryptedVerifierHashInput</c>: 0xFEA7D2763B4B9E79 (FR-SEC-024).</summary>
     internal static ReadOnlySpan<byte> VerifierHashInputBlockKey => [0xFE, 0xA7, 0xD2, 0x76, 0x3B, 0x4B, 0x9E, 0x79];
@@ -64,7 +63,7 @@ internal static class AgileKeyDerivation
         ArgumentNullException.ThrowIfNull(encryptor);
         ArgumentNullException.ThrowIfNull(scope);
         AgileCipherParameters parameters = encryptor.Parameters;
-        RequireSupportedHash(parameters.Hash, scope);
+        AgileCipherFactory.RequireSupported(parameters.Hash, scope);
         long limit = scope.Limits.MaxEncryptionSpinCount;
         if (encryptor.SpinCount > limit)
         {
@@ -86,7 +85,7 @@ internal static class AgileKeyDerivation
                 BinaryPrimitives.WriteUInt16LittleEndian(passwordBytes.AsSpan(i * 2), password[i]);
             }
 
-            using (var incremental = IncrementalHash.CreateHash(NameOf(parameters.Hash)))
+            using (var incremental = IncrementalHash.CreateHash(AgileCipherFactory.NameOf(parameters.Hash)))
             {
                 incremental.AppendData(parameters.Salt.AsSpan());
                 incremental.AppendData(passwordBytes);
@@ -198,8 +197,8 @@ internal static class AgileKeyDerivation
         try
         {
             iv = Fit(parameters.Salt.AsSpan(), parameters.BlockSize);
-            verifierInput = DecryptValue(iteratedHash, VerifierHashInputBlockKey, parameters, iv, encryptor.EncryptedVerifierHashInput.AsSpan());
-            verifierHash = DecryptValue(iteratedHash, VerifierHashValueBlockKey, parameters, iv, encryptor.EncryptedVerifierHashValue.AsSpan());
+            verifierInput = DecryptValue(iteratedHash, VerifierHashInputBlockKey, parameters, iv, encryptor.EncryptedVerifierHashInput.AsSpan(), scope);
+            verifierHash = DecryptValue(iteratedHash, VerifierHashValueBlockKey, parameters, iv, encryptor.EncryptedVerifierHashValue.AsSpan(), scope);
 
             // The verifier input is the first saltSize bytes of the plaintext, and the hash the first hashSize bytes (the rest is padding).
             Span<byte> expected = stackalloc byte[MaxHashBytes];
@@ -217,7 +216,7 @@ internal static class AgileKeyDerivation
             }
 
             int packageKeyBytes = info.KeyData.KeyBits / 8;
-            keyValue = DecryptValue(iteratedHash, KeyValueBlockKey, parameters, iv, encryptor.EncryptedKeyValue.AsSpan());
+            keyValue = DecryptValue(iteratedHash, KeyValueBlockKey, parameters, iv, encryptor.EncryptedKeyValue.AsSpan(), scope);
             if (keyValue.Length < packageKeyBytes)
             {
                 throw Fail(scope, DiagnosticDescriptors.InvalidEncryptionParametersOrStructure, "The encryptedKeyValue is shorter than the key size of keyData.", structural: true);
@@ -282,16 +281,14 @@ internal static class AgileKeyDerivation
         ReadOnlySpan<byte> blockKey,
         AgileCipherParameters parameters,
         ReadOnlySpan<byte> iv,
-        ReadOnlySpan<byte> ciphertext)
+        ReadOnlySpan<byte> ciphertext,
+        OperationScope scope)
     {
         byte[] key = DeriveKey(iteratedHash, blockKey, parameters.Hash, parameters.KeyBits / 8);
         try
         {
-            using var aes = Aes.Create();
-            aes.SetKey(key);
-            return parameters.Chaining == EncryptionCipherChaining.Cbc
-                ? aes.DecryptCbc(ciphertext, iv, PaddingMode.None)
-                : aes.DecryptCfb(ciphertext, iv, PaddingMode.None, CfbFeedbackBits);
+            using AgileBlockCipher cipher = AgileCipherFactory.Create(parameters, key, scope);
+            return cipher.Decrypt(iv, ciphertext);
         }
         finally
         {
@@ -299,55 +296,17 @@ internal static class AgileKeyDerivation
         }
     }
 
+    // The support matrix lives in AgileCipherFactory (T32.01.06); these two keep the names that the verifiers of the other streams call.
     internal static void RequireSupportedCipher(AgileCipherParameters parameters, OperationScope scope)
     {
-        if (parameters.Cipher != EncryptionCipherAlgorithm.Aes)
-        {
-            throw Fail(scope, DiagnosticDescriptors.UnsupportedEncryptionSchemeOrAlgorithm, "The cipher of the password key encryptor is not AES.", structural: false);
-        }
-
-        if (parameters.Chaining is not (EncryptionCipherChaining.Cbc or EncryptionCipherChaining.Cfb))
-        {
-            throw Fail(scope, DiagnosticDescriptors.UnsupportedEncryptionSchemeOrAlgorithm, "The chaining of the password key encryptor is not CBC or CFB.", structural: false);
-        }
-
-        RequireSupportedHash(parameters.Hash, scope);
-    }
-
-    private static void RequireSupportedHash(EncryptionHashAlgorithm hash, OperationScope scope)
-    {
-        if (hash is not (EncryptionHashAlgorithm.Sha1 or EncryptionHashAlgorithm.Sha256 or EncryptionHashAlgorithm.Sha384 or EncryptionHashAlgorithm.Sha512))
-        {
-            throw Fail(scope, DiagnosticDescriptors.UnsupportedEncryptionSchemeOrAlgorithm, "The hash of the password key encryptor is not SHA-1, SHA-256, SHA-384 or SHA-512.", structural: false);
-        }
-    }
-
-    private static HashAlgorithmName NameOf(EncryptionHashAlgorithm hash)
-    {
-        return hash switch
-        {
-            EncryptionHashAlgorithm.Sha1 => HashAlgorithmName.SHA1,
-            EncryptionHashAlgorithm.Sha256 => HashAlgorithmName.SHA256,
-            EncryptionHashAlgorithm.Sha384 => HashAlgorithmName.SHA384,
-            EncryptionHashAlgorithm.Sha512 => HashAlgorithmName.SHA512,
-            _ => throw new ArgumentException("The hash is not supported.", nameof(hash)),
-        };
+        AgileCipherFactory.RequireSupported(parameters, scope);
     }
 
     // The hash of the data in the destination, which is at least as long as the hash; returns the hash size.
-#pragma warning disable CA5350 // [MS-OFFCRYPTO] agile encryption allows SHA-1; it is read-only support for files that Office wrote.
     internal static int HashData(EncryptionHashAlgorithm hash, ReadOnlySpan<byte> data, Span<byte> destination)
     {
-        return hash switch
-        {
-            EncryptionHashAlgorithm.Sha1 => SHA1.HashData(data, destination),
-            EncryptionHashAlgorithm.Sha256 => SHA256.HashData(data, destination),
-            EncryptionHashAlgorithm.Sha384 => SHA384.HashData(data, destination),
-            EncryptionHashAlgorithm.Sha512 => SHA512.HashData(data, destination),
-            _ => throw new ArgumentException("The hash is not supported.", nameof(hash)),
-        };
+        return AgileCipherFactory.HashData(hash, data, destination);
     }
-#pragma warning restore CA5350
 
     private static void Clear(byte[]? bytes)
     {
@@ -381,6 +340,7 @@ internal sealed class AgilePasswordVerifier : IPasswordVerifier
         ArgumentNullException.ThrowIfNull(info);
         ArgumentNullException.ThrowIfNull(scope);
         _ = AgileKeyDerivation.RequirePasswordEncryptor(info, scope);
+        AgileCipherFactory.ReportIgnoredKeyEncryptors(info, scope);
         _info = info;
         _scope = scope;
     }

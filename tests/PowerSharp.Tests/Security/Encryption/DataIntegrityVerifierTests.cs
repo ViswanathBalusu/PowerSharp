@@ -17,7 +17,8 @@ namespace PowerSharp.Tests.Security.Encryption;
 /// <c>EncryptedPackage</c> stream of each case, and the <c>encryptedHmacKey</c> and <c>encryptedHmacValue</c> that the reference wrote for it, with the HMAC key
 /// <c>byte i = (i * 7 + 3) mod 256</c> and the HMAC over the stream, the 8-byte size at its start included. The tests build the streams with their own
 /// encryptor (the primitives of the platform, no library code) and first check its output against the Python hash, so the stream that the verifier sees is
-/// one that the reference produced. No file written by PowerPoint is in the repository.
+/// one that the reference produced. The last three cases (T32.01.06) use 3DES and 3DES_112 key data with 8-byte blocks, from a second Python program
+/// (<c>ref2.py</c>, same method), and run through every test that loops over the cases. No file written by PowerPoint is in the repository.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -31,6 +32,8 @@ public sealed class DataIntegrityVerifierTests
     private static readonly byte[] s_key128 = Convert.FromHexString("505152535455565758595a5b5c5d5e5f");
     private static readonly byte[] s_key192 = Convert.FromHexString("707172737475767778797a7b7c7d7e7f8081828384858687");
     private static readonly byte[] s_key256 = Convert.FromHexString("202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f");
+    private static readonly byte[] s_key3Des192 = Convert.FromHexString("303132333435363738393a3b3c3d3e3f4041424344454647");
+    private static readonly byte[] s_key3Des112 = Convert.FromHexString("303132333435363738393a3b3c3d3e3f");
     private static readonly byte[] s_block = BuildBlock();
     private static readonly byte[] s_trailing = [1, 2, 3, 4, 5];
 
@@ -43,7 +46,8 @@ public sealed class DataIntegrityVerifierTests
         bool Trailing,
         string StreamHash,
         string EncryptedHmacKey,
-        string EncryptedHmacValue);
+        string EncryptedHmacValue,
+        EncryptionCipherAlgorithm Cipher = EncryptionCipherAlgorithm.Aes);
 
     private static readonly Case[] s_cases =
     [
@@ -54,6 +58,11 @@ public sealed class DataIntegrityVerifierTests
         new("sha256 aes256 cfb 20", 20, s_key256, EncryptionHashAlgorithm.Sha256, true, false, "2fad1a1c6fea368dfd8cd771f09fc7dd0083e33a6be71c20df793cb49449644d", "3cfe88e6c6220883848c471e901a1021a7f062985dfa121bd349689502570f19", "fe9b3d7687f3d4c1029e1ac8b3de524b07cc32a396fbaedf100d9457dc79a06c"),
         new("sha1 aes192 cbc 4097 with 5 bytes after the segments", 4097, s_key192, EncryptionHashAlgorithm.Sha1, false, true, "dccd80160192fe9ffef0ae762532d7f5adf6104952c4b02d83ac94c6dc7c677b", "3b995f5eaf732b24ca396d773251a5bf0131e1a422d18f17bbbcc2dc274b5368", "c6ea023d6e2a9504ec7ec90b41a79d241fb56a976816d47c9916df78a064b61c"),
         new("sha512 aes256 cbc 0", 0, s_key256, EncryptionHashAlgorithm.Sha512, false, false, "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc", "1bc4aa8b007ac21960cd99e5cf0ac55de1221acbfa8465d470f7bba692b4ddcfc94dd997a1f1a7e12d696c91f61967c6582523087b49790eb4d4be0665e47bdb", "37a58a2fe56eef341cea8efae395ba944c67dd1f68cb923443b1e7c707bc9222d23083053815770fbd8152f6a07010157d7effecfcb738e7e42ff5221a71d343"),
+
+        // 3DES and 3DES_112 (8-byte blocks, 8-byte vectors, segments padded to 8 bytes), key byte i = 0x30 + i, from ref2.py of T32.01.06.
+        new("sha1 3des cbc 5000", 5000, s_key3Des192, EncryptionHashAlgorithm.Sha1, false, false, "73f8a29f112ba1eb7ac2978d4785ef161c9722ed71a32af8ec21dd06b527cd9d", "7b8829c58310cd6cfeb33c73c9c89f211e009287354ac8be", "226136e3f4bc9adf66b9f5e6eb3259da7bf6ccb1a0339067", EncryptionCipherAlgorithm.TripleDes),
+        new("sha512 3des_112 cfb 21", 21, s_key3Des112, EncryptionHashAlgorithm.Sha512, true, false, "5900c414b253f15663ce1618d5b36d7a549e59383d18406c46e88c4ec2e1f3c1", "152a511c44f1e688bdf8a824da09b2a5cff57cc056c93d8424d706ba0daf037c94861ee8ccd035658c3a10e666365bd3e93e4a44f588ad958ef70440fd19d345", "18a4ac42329be25c338f2e5542bc999e0dbf3decc183e806712c092c2c87efbbab425281ef17e4f660f5183c83329026353cceff470e1c477a5532c4e99a4b88", EncryptionCipherAlgorithm.TripleDes112),
+        new("sha256 3des cbc 4097", 4097, s_key3Des192, EncryptionHashAlgorithm.Sha256, false, false, "3b9285bea4b5fe7f637b8667d7562902021d93c1a494a83a5f2ea21c093a0e84", "8eb630127f19abac8c430aaa91533ccf9a962ca277e2d4940455c562133e6880", "da000994ddf443cf4fa19f21d7772de280571cd45883e00bc9485bceca41d888", EncryptionCipherAlgorithm.TripleDes),
     ];
 
     // The stream of the 20-byte case as the Python reference wrote it (hex of StreamSize and the ciphertext).
@@ -123,17 +132,22 @@ public sealed class DataIntegrityVerifierTests
     private static byte[] Encrypt(Case c)
     {
         byte[] plain = Plain(c.Size);
-        using var aes = Aes.Create();
-        aes.SetKey(c.Key);
+        int block = c.Cipher == EncryptionCipherAlgorithm.Aes ? 16 : 8;
+#pragma warning disable CA5350 // The reference vectors cover 3DES key data, which [MS-OFFCRYPTO] allows.
+        using SymmetricAlgorithm aes = c.Cipher == EncryptionCipherAlgorithm.Aes ? Aes.Create() : TripleDES.Create();
+#pragma warning restore CA5350
+
+        // The Windows provider takes no 16-byte 3DES key; the two-key form is K1, K2, K1 (RFC 1851), written out here.
+        aes.SetKey(c.Cipher == EncryptionCipherAlgorithm.TripleDes112 ? [.. c.Key, .. c.Key[..8]] : c.Key);
         List<byte> stream = [];
         stream.AddRange(BitConverter.GetBytes((ulong)c.Size));
         int segments = (c.Size + Segment - 1) / Segment;
         for (int i = 0; i < segments; i++)
         {
             int take = Math.Min(Segment, c.Size - (i * Segment));
-            byte[] padded = new byte[(take + 15) & ~15];
+            byte[] padded = new byte[(take + block - 1) / block * block];
             Array.Copy(plain, i * Segment, padded, 0, take);
-            byte[] iv = HashOf(c.Hash, [.. s_salt, .. BitConverter.GetBytes((uint)i)])[..16];
+            byte[] iv = HashOf(c.Hash, [.. s_salt, .. BitConverter.GetBytes((uint)i)])[..block];
             stream.AddRange(c.Cfb ? aes.EncryptCfb(padded, iv, PaddingMode.None, 8) : aes.EncryptCbc(padded, iv, PaddingMode.None));
         }
 
@@ -166,15 +180,16 @@ public sealed class DataIntegrityVerifierTests
         string? hmacKey = null,
         string? hmacValue = null,
         bool withIntegrity = true,
-        EncryptionCipherAlgorithm cipher = EncryptionCipherAlgorithm.Aes,
-        int blockSize = 16)
+        EncryptionCipherAlgorithm? cipher = null,
+        int? blockSize = null)
     {
+        EncryptionCipherAlgorithm used = cipher ?? c.Cipher;
         var keyData = new AgileCipherParameters(
             16,
-            blockSize,
+            blockSize ?? (used == EncryptionCipherAlgorithm.Aes ? 16 : 8),
             c.Key.Length * 8,
             HashSize(c.Hash),
-            cipher,
+            used,
             c.Cfb ? EncryptionCipherChaining.Cfb : EncryptionCipherChaining.Cbc,
             c.Hash,
             [.. s_salt]);
@@ -505,6 +520,23 @@ public sealed class DataIntegrityVerifierTests
         UnsupportedFormatException exception = Throws<UnsupportedFormatException>(() => DataIntegrityVerifier.Create(Info(c, cipher: EncryptionCipherAlgorithm.Rc2), c.Key, run.Scope));
 
         Assert.AreEqual("PS3207", exception.Code.Value);
+    }
+
+    [TestMethod]
+    public void Create_ThreeDesKeyData_IsAcceptedAndABlockSizeOfAnotherCipherIsDamaged()
+    {
+        foreach (Case c in s_cases.Where(static x => x.Cipher != EncryptionCipherAlgorithm.Aes))
+        {
+            using var run = new Run();
+            using DataIntegrityVerifier verifier = Open(c, run);
+            Assert.AreEqual(8, Info(c).KeyData.BlockSize, c.Name);
+
+            CorruptDocumentException aesBlock = Throws<CorruptDocumentException>(() => DataIntegrityVerifier.Create(Info(c, blockSize: 16), c.Key, run.Scope));
+            CorruptDocumentException wrongKey = Throws<CorruptDocumentException>(() => DataIntegrityVerifier.Create(Info(c, cipher: c.Cipher == EncryptionCipherAlgorithm.TripleDes ? EncryptionCipherAlgorithm.TripleDes112 : EncryptionCipherAlgorithm.TripleDes), c.Key, run.Scope));
+
+            Assert.AreEqual("PS3208", aesBlock.Code.Value, c.Name);
+            Assert.AreEqual("PS3208", wrongKey.Code.Value, c.Name);
+        }
     }
 
     [TestMethod]

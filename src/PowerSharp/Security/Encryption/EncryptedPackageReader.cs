@@ -38,8 +38,9 @@ internal interface IEncryptedPackageIntegrity
 /// <para>
 /// The stream is an 8-byte little-endian <c>StreamSize</c> followed by the encrypted package in segments of 4096 bytes. Agile encryption decrypts segment
 /// <c>i</c> with the key of the package and the initialization vector H(<c>keyData</c> salt ‖ <c>i</c> as 32-bit little-endian) cut to the block size,
-/// chained as <c>keyData</c> says (AES with CBC or CFB); standard encryption decrypts the data with AES in ECB mode, which needs no vector. The last segment
-/// is padded to the block size, and the plaintext is cut to <c>StreamSize</c>.
+/// chained as <c>keyData</c> says (AES or 3DES with CBC or CFB, see <see cref="AgileCipherFactory"/>); standard encryption decrypts the data with AES in
+/// ECB mode, which needs no vector. The last segment is padded to the block size of the cipher (16 bytes for AES, 8 for 3DES), and the plaintext is cut to
+/// <c>StreamSize</c>.
 /// </para>
 /// <para>
 /// The plaintext goes to <see cref="BlobStore.Add(Stream, System.Threading.CancellationToken)"/> through a stream that decrypts one segment on demand and hands out at most
@@ -68,7 +69,6 @@ internal static class EncryptedPackageReader
 
     private const string EncryptedPackagePartName = "EncryptedPackage";
     private const int AesBlockBytes = 16;
-    private const int CfbFeedbackBits = 8;
 
     /// <summary>Decrypts an agile encrypted package into a blob (FR-SEC-026).</summary>
     /// <param name="encryptedPackage">The <c>EncryptedPackage</c> stream, at its start; it is read to its end and not closed.</param>
@@ -97,10 +97,10 @@ internal static class EncryptedPackageReader
         ArgumentNullException.ThrowIfNull(info);
         ArgumentNullException.ThrowIfNull(scope);
         AgileCipherParameters keyData = info.KeyData;
-        AgileKeyDerivation.RequireSupportedCipher(keyData, scope);
-        if (keyData.BlockSize != AesBlockBytes || keyData.KeyBits is not (128 or 192 or 256) || keyData.Salt.IsDefaultOrEmpty)
+        AgileCipherFactory.RequireSupported(keyData, scope);
+        if (keyData.Salt.IsDefaultOrEmpty)
         {
-            throw AgileKeyDerivation.Fail(scope, DiagnosticDescriptors.InvalidEncryptionParametersOrStructure, "The keyData parameters do not fit AES.", structural: true);
+            throw AgileKeyDerivation.Fail(scope, DiagnosticDescriptors.InvalidEncryptionParametersOrStructure, "The keyData parameters have no salt.", structural: true);
         }
 
         if (packageKey.Length != keyData.KeyBits / 8)
@@ -108,7 +108,7 @@ internal static class EncryptedPackageReader
             throw new ArgumentException("The key of the package must be as long as the key of keyData.", nameof(packageKey));
         }
 
-        using SegmentCipher cipher = new AgileSegmentCipher(keyData, packageKey);
+        using SegmentCipher cipher = new AgileSegmentCipher(keyData, AgileCipherFactory.Create(keyData, packageKey, scope));
         return Decrypt(encryptedPackage, cipher, blobs, scope, progress, integrity);
     }
 
@@ -168,14 +168,14 @@ internal static class EncryptedPackageReader
 
         integrity?.Append(header);
         ulong declared = BinaryPrimitives.ReadUInt64LittleEndian(header);
-        long size = CheckSize(declared, source, scope);
+        long size = CheckSize(declared, source, scope, cipher.BlockBytes);
 
         using var stream = new DecryptingStream(source, cipher, size, scope, progress, integrity, StreamSizeBytes);
         return blobs.Add(stream, scope.Cancellation);
     }
 
     // The declared plaintext size, checked against the limit, the padding arithmetic and the length of the stream, before anything is decrypted.
-    private static long CheckSize(ulong declared, Stream source, OperationScope scope)
+    private static long CheckSize(ulong declared, Stream source, OperationScope scope, int blockBytes)
     {
         long limit = scope.Limits.MaxInputBytes;
         if (declared > (ulong)limit || declared > (ulong)(long.MaxValue - AesBlockBytes))
@@ -188,7 +188,7 @@ internal static class EncryptedPackageReader
         }
 
         long size = (long)declared;
-        long padded = PaddedSize(size);
+        long padded = PaddedSize(size, blockBytes);
         if (padded / SegmentSize > uint.MaxValue)
         {
             throw Fail(scope, "The EncryptedPackage stream has more segments than a segment number can count.");
@@ -202,10 +202,11 @@ internal static class EncryptedPackageReader
         return size;
     }
 
-    private static long PaddedSize(long size)
+    // The size rounded up to a whole number of blocks: 16 bytes for AES, 8 for 3DES.
+    private static long PaddedSize(long size, int blockBytes)
     {
-        long remainder = size % AesBlockBytes;
-        return remainder == 0 ? size : size + (AesBlockBytes - remainder);
+        long remainder = size % blockBytes;
+        return remainder == 0 ? size : size + (blockBytes - remainder);
     }
 
     // Reads until the buffer is full or the stream ends; returns the number of bytes read.
@@ -234,45 +235,48 @@ internal static class EncryptedPackageReader
     /// <summary>Decrypts one segment: the cipher of a scheme with the key of the package.</summary>
     private abstract class SegmentCipher : IDisposable
     {
+        /// <summary>Gets the block size of the cipher in bytes, to which the last segment is padded.</summary>
+        internal abstract int BlockBytes { get; }
+
         /// <summary>Decrypts the ciphertext of segment <paramref name="segment"/>, a multiple of the block size long, into <paramref name="plaintext"/>.</summary>
         internal abstract void Decrypt(uint segment, ReadOnlySpan<byte> ciphertext, Span<byte> plaintext);
 
         public abstract void Dispose();
     }
 
-    /// <summary>AES with CBC or CFB chaining and the initialization vector of the segment (FR-SEC-026).</summary>
+    /// <summary>A cipher of the matrix of <see cref="AgileCipherFactory"/> (AES or 3DES, CBC or CFB) and the initialization vector of the segment (FR-SEC-026).</summary>
     private sealed class AgileSegmentCipher : SegmentCipher
     {
-        private readonly Aes _aes;
+        private readonly AgileBlockCipher _cipher;
         private readonly AgileCipherParameters _keyData;
         private readonly byte[] _hashInput;
         private readonly byte[] _digest = new byte[AgileKeyDerivation.MaxHashBytes];
-        private readonly byte[] _iv = new byte[AesBlockBytes];
+        private readonly byte[] _iv;
 
-        internal AgileSegmentCipher(AgileCipherParameters keyData, ReadOnlySpan<byte> key)
+        internal AgileSegmentCipher(AgileCipherParameters keyData, AgileBlockCipher cipher)
         {
             _keyData = keyData;
+            _cipher = cipher;
+            _iv = new byte[cipher.BlockBytes];
             _hashInput = new byte[keyData.Salt.Length + sizeof(uint)];
             keyData.Salt.AsSpan().CopyTo(_hashInput);
-            _aes = Aes.Create();
-            _aes.SetKey(key);
         }
+
+        internal override int BlockBytes => _cipher.BlockBytes;
 
         internal override void Decrypt(uint segment, ReadOnlySpan<byte> ciphertext, Span<byte> plaintext)
         {
             BinaryPrimitives.WriteUInt32LittleEndian(_hashInput.AsSpan(_keyData.Salt.Length), segment);
-            int written = AgileKeyDerivation.HashData(_keyData.Hash, _hashInput, _digest);
+            int written = AgileCipherFactory.HashData(_keyData.Hash, _hashInput, _digest);
 
-            // Every supported hash is at least as long as the block, so the vector is cut and never padded.
-            _digest.AsSpan(0, Math.Min(written, AesBlockBytes)).CopyTo(_iv);
-            _ = _keyData.Chaining == EncryptionCipherChaining.Cbc
-                ? _aes.DecryptCbc(ciphertext, _iv, plaintext, PaddingMode.None)
-                : _aes.DecryptCfb(ciphertext, _iv, plaintext, PaddingMode.None, CfbFeedbackBits);
+            // Every supported hash is at least as long as the block (8 or 16 bytes), so the vector is cut and never padded.
+            _digest.AsSpan(0, Math.Min(written, _iv.Length)).CopyTo(_iv);
+            _ = _cipher.Decrypt(_iv, ciphertext, plaintext);
         }
 
         public override void Dispose()
         {
-            _aes.Dispose();
+            _cipher.Dispose();
             CryptographicOperations.ZeroMemory(_digest);
             CryptographicOperations.ZeroMemory(_iv);
         }
@@ -288,6 +292,8 @@ internal static class EncryptedPackageReader
             _aes = Aes.Create();
             _aes.SetKey(key);
         }
+
+        internal override int BlockBytes => AesBlockBytes;
 
         internal override void Decrypt(uint segment, ReadOnlySpan<byte> ciphertext, Span<byte> plaintext)
         {
@@ -334,7 +340,7 @@ internal static class EncryptedPackageReader
             _integrity = integrity;
             _checkpoint = scope.CreateCheckpoint(1);
             _plaintextLeft = size;
-            _ciphertextLeft = PaddedSize(size);
+            _ciphertextLeft = PaddedSize(size, cipher.BlockBytes);
             _consumed = consumed;
         }
 

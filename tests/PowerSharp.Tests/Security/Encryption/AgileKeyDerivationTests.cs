@@ -399,7 +399,6 @@ public sealed class AgileKeyDerivationTests
         [
             ("RC2", Parameters(vector, 128, cipher: EncryptionCipherAlgorithm.Rc2)),
             ("DES", Parameters(vector, 64, cipher: EncryptionCipherAlgorithm.Des)),
-            ("3DES", Parameters(vector, 192, cipher: EncryptionCipherAlgorithm.TripleDes)),
             ("unknown cipher", Parameters(vector, 256, cipher: EncryptionCipherAlgorithm.Unknown)),
             ("unknown chaining", Parameters(vector, 256, chaining: EncryptionCipherChaining.Unknown)),
             ("MD5", Parameters(vector, 256, hash: EncryptionHashAlgorithm.Md5)),

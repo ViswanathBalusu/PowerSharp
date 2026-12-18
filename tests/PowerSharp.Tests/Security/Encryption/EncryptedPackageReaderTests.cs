@@ -761,7 +761,7 @@ public sealed class EncryptedPackageReaderTests
         using var run = new Run();
         AgileCipherParameters[] unsupported =
         [
-            KeyData(256, EncryptionHashAlgorithm.Sha512, EncryptionCipherChaining.Cbc, EncryptionCipherAlgorithm.TripleDes),
+            KeyData(256, EncryptionHashAlgorithm.Sha512, EncryptionCipherChaining.Cbc, EncryptionCipherAlgorithm.Des),
             KeyData(256, EncryptionHashAlgorithm.Sha512, EncryptionCipherChaining.Cbc, EncryptionCipherAlgorithm.Rc2),
             KeyData(256, EncryptionHashAlgorithm.Sha512, EncryptionCipherChaining.Unknown),
             KeyData(256, EncryptionHashAlgorithm.Md5, EncryptionCipherChaining.Cbc),
