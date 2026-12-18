@@ -1872,7 +1872,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.24.07 — UA style sheet, inheritance and the cascade
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T31.24.06
 - Spec: FR-IMP-352, FR-IMP-354, FR-IMP-358
