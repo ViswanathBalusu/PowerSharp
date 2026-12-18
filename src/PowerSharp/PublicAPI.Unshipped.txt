@@ -8451,3 +8451,239 @@ static PowerSharp.Formatting.Vector3D.operator ==(PowerSharp.Formatting.Vector3D
 ~override PowerSharp.Formatting.Rotation3D.ToString() -> string
 ~override PowerSharp.Formatting.Vector3D.Equals(object obj) -> bool
 ~override PowerSharp.Formatting.Vector3D.ToString() -> string
+PowerSharp.Formatting.BlendMode
+PowerSharp.Formatting.BlendMode.Darken = 3 -> PowerSharp.Formatting.BlendMode
+PowerSharp.Formatting.BlendMode.Lighten = 4 -> PowerSharp.Formatting.BlendMode
+PowerSharp.Formatting.BlendMode.Multiply = 1 -> PowerSharp.Formatting.BlendMode
+PowerSharp.Formatting.BlendMode.Over = 0 -> PowerSharp.Formatting.BlendMode
+PowerSharp.Formatting.BlendMode.Screen = 2 -> PowerSharp.Formatting.BlendMode
+PowerSharp.Formatting.Blur
+PowerSharp.Formatting.Blur.<Clone>$() -> PowerSharp.Formatting.Blur!
+PowerSharp.Formatting.Blur.Blur(PowerSharp.Primitives.Length Radius, bool Grow = true) -> void
+PowerSharp.Formatting.Blur.Deconstruct(out PowerSharp.Primitives.Length Radius, out bool Grow) -> void
+PowerSharp.Formatting.Blur.Equals(PowerSharp.Formatting.Blur? other) -> bool
+PowerSharp.Formatting.Blur.Grow.get -> bool
+PowerSharp.Formatting.Blur.Grow.init -> void
+PowerSharp.Formatting.Blur.Radius.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.Blur.Radius.init -> void
+PowerSharp.Formatting.EffectList
+PowerSharp.Formatting.EffectList.Blur.get -> PowerSharp.Formatting.Blur?
+PowerSharp.Formatting.EffectList.Blur.init -> void
+PowerSharp.Formatting.EffectList.Deconstruct(out PowerSharp.Formatting.Blur? Blur, out PowerSharp.Formatting.FillOverlay? FillOverlay, out PowerSharp.Formatting.Glow? Glow, out PowerSharp.Formatting.InnerShadow? InnerShadow, out PowerSharp.Formatting.OuterShadow? OuterShadow, out PowerSharp.Formatting.PresetShadow? PresetShadow, out PowerSharp.Formatting.Reflection? Reflection, out PowerSharp.Formatting.SoftEdge? SoftEdge) -> void
+PowerSharp.Formatting.EffectList.EffectList(PowerSharp.Formatting.Blur? Blur = null, PowerSharp.Formatting.FillOverlay? FillOverlay = null, PowerSharp.Formatting.Glow? Glow = null, PowerSharp.Formatting.InnerShadow? InnerShadow = null, PowerSharp.Formatting.OuterShadow? OuterShadow = null, PowerSharp.Formatting.PresetShadow? PresetShadow = null, PowerSharp.Formatting.Reflection? Reflection = null, PowerSharp.Formatting.SoftEdge? SoftEdge = null) -> void
+PowerSharp.Formatting.EffectList.Equals(PowerSharp.Formatting.EffectList? other) -> bool
+PowerSharp.Formatting.EffectList.FillOverlay.get -> PowerSharp.Formatting.FillOverlay?
+PowerSharp.Formatting.EffectList.FillOverlay.init -> void
+PowerSharp.Formatting.EffectList.Glow.get -> PowerSharp.Formatting.Glow?
+PowerSharp.Formatting.EffectList.Glow.init -> void
+PowerSharp.Formatting.EffectList.InnerShadow.get -> PowerSharp.Formatting.InnerShadow?
+PowerSharp.Formatting.EffectList.InnerShadow.init -> void
+PowerSharp.Formatting.EffectList.IsEmpty.get -> bool
+PowerSharp.Formatting.EffectList.OuterShadow.get -> PowerSharp.Formatting.OuterShadow?
+PowerSharp.Formatting.EffectList.OuterShadow.init -> void
+PowerSharp.Formatting.EffectList.PresetShadow.get -> PowerSharp.Formatting.PresetShadow?
+PowerSharp.Formatting.EffectList.PresetShadow.init -> void
+PowerSharp.Formatting.EffectList.Reflection.get -> PowerSharp.Formatting.Reflection?
+PowerSharp.Formatting.EffectList.Reflection.init -> void
+PowerSharp.Formatting.EffectList.SoftEdge.get -> PowerSharp.Formatting.SoftEdge?
+PowerSharp.Formatting.EffectList.SoftEdge.init -> void
+PowerSharp.Formatting.EffectProperties
+PowerSharp.Formatting.EffectProperties.EffectProperties(PowerSharp.Formatting.EffectProperties! original) -> void
+PowerSharp.Formatting.FillOverlay
+PowerSharp.Formatting.FillOverlay.<Clone>$() -> PowerSharp.Formatting.FillOverlay!
+PowerSharp.Formatting.FillOverlay.Blend.get -> PowerSharp.Formatting.BlendMode
+PowerSharp.Formatting.FillOverlay.Blend.init -> void
+PowerSharp.Formatting.FillOverlay.Deconstruct(out PowerSharp.Formatting.Fill! Fill, out PowerSharp.Formatting.BlendMode Blend) -> void
+PowerSharp.Formatting.FillOverlay.Equals(PowerSharp.Formatting.FillOverlay? other) -> bool
+PowerSharp.Formatting.FillOverlay.Fill.get -> PowerSharp.Formatting.Fill!
+PowerSharp.Formatting.FillOverlay.Fill.init -> void
+PowerSharp.Formatting.FillOverlay.FillOverlay(PowerSharp.Formatting.Fill! Fill, PowerSharp.Formatting.BlendMode Blend) -> void
+PowerSharp.Formatting.Glow
+PowerSharp.Formatting.Glow.<Clone>$() -> PowerSharp.Formatting.Glow!
+PowerSharp.Formatting.Glow.Color.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Formatting.Glow.Color.init -> void
+PowerSharp.Formatting.Glow.Deconstruct(out PowerSharp.Primitives.Colors.ColorSpec! Color, out PowerSharp.Primitives.Length Radius) -> void
+PowerSharp.Formatting.Glow.Equals(PowerSharp.Formatting.Glow? other) -> bool
+PowerSharp.Formatting.Glow.Glow(PowerSharp.Primitives.Colors.ColorSpec! Color, PowerSharp.Primitives.Length Radius = default(PowerSharp.Primitives.Length)) -> void
+PowerSharp.Formatting.Glow.Radius.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.Glow.Radius.init -> void
+PowerSharp.Formatting.InnerShadow
+PowerSharp.Formatting.InnerShadow.<Clone>$() -> PowerSharp.Formatting.InnerShadow!
+PowerSharp.Formatting.InnerShadow.BlurRadius.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.InnerShadow.BlurRadius.init -> void
+PowerSharp.Formatting.InnerShadow.Color.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Formatting.InnerShadow.Color.init -> void
+PowerSharp.Formatting.InnerShadow.Deconstruct(out PowerSharp.Primitives.Colors.ColorSpec! Color, out PowerSharp.Primitives.Length BlurRadius, out PowerSharp.Primitives.Length Distance, out PowerSharp.Primitives.Angle Direction) -> void
+PowerSharp.Formatting.InnerShadow.Direction.get -> PowerSharp.Primitives.Angle
+PowerSharp.Formatting.InnerShadow.Direction.init -> void
+PowerSharp.Formatting.InnerShadow.Distance.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.InnerShadow.Distance.init -> void
+PowerSharp.Formatting.InnerShadow.Equals(PowerSharp.Formatting.InnerShadow? other) -> bool
+PowerSharp.Formatting.InnerShadow.InnerShadow(PowerSharp.Primitives.Colors.ColorSpec! Color, PowerSharp.Primitives.Length BlurRadius = default(PowerSharp.Primitives.Length), PowerSharp.Primitives.Length Distance = default(PowerSharp.Primitives.Length), PowerSharp.Primitives.Angle Direction = default(PowerSharp.Primitives.Angle)) -> void
+PowerSharp.Formatting.OuterShadow
+PowerSharp.Formatting.OuterShadow.<Clone>$() -> PowerSharp.Formatting.OuterShadow!
+PowerSharp.Formatting.OuterShadow.Alignment.get -> PowerSharp.Formatting.RectAlignment
+PowerSharp.Formatting.OuterShadow.Alignment.init -> void
+PowerSharp.Formatting.OuterShadow.BlurRadius.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.OuterShadow.BlurRadius.init -> void
+PowerSharp.Formatting.OuterShadow.Color.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Formatting.OuterShadow.Color.init -> void
+PowerSharp.Formatting.OuterShadow.Deconstruct(out PowerSharp.Primitives.Colors.ColorSpec! Color, out PowerSharp.Primitives.Length BlurRadius, out PowerSharp.Primitives.Length Distance, out PowerSharp.Primitives.Angle Direction, out PowerSharp.Primitives.Ratio ScaleX, out PowerSharp.Primitives.Ratio ScaleY, out PowerSharp.Primitives.Angle SkewX, out PowerSharp.Primitives.Angle SkewY, out PowerSharp.Formatting.RectAlignment Alignment, out bool RotateWithShape) -> void
+PowerSharp.Formatting.OuterShadow.Direction.get -> PowerSharp.Primitives.Angle
+PowerSharp.Formatting.OuterShadow.Direction.init -> void
+PowerSharp.Formatting.OuterShadow.Distance.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.OuterShadow.Distance.init -> void
+PowerSharp.Formatting.OuterShadow.Equals(PowerSharp.Formatting.OuterShadow? other) -> bool
+PowerSharp.Formatting.OuterShadow.OuterShadow(PowerSharp.Primitives.Colors.ColorSpec! Color, PowerSharp.Primitives.Length BlurRadius, PowerSharp.Primitives.Length Distance, PowerSharp.Primitives.Angle Direction, PowerSharp.Primitives.Ratio ScaleX, PowerSharp.Primitives.Ratio ScaleY, PowerSharp.Primitives.Angle SkewX, PowerSharp.Primitives.Angle SkewY, PowerSharp.Formatting.RectAlignment Alignment, bool RotateWithShape) -> void
+PowerSharp.Formatting.OuterShadow.RotateWithShape.get -> bool
+PowerSharp.Formatting.OuterShadow.RotateWithShape.init -> void
+PowerSharp.Formatting.OuterShadow.ScaleX.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.OuterShadow.ScaleX.init -> void
+PowerSharp.Formatting.OuterShadow.ScaleY.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.OuterShadow.ScaleY.init -> void
+PowerSharp.Formatting.OuterShadow.SkewX.get -> PowerSharp.Primitives.Angle
+PowerSharp.Formatting.OuterShadow.SkewX.init -> void
+PowerSharp.Formatting.OuterShadow.SkewY.get -> PowerSharp.Primitives.Angle
+PowerSharp.Formatting.OuterShadow.SkewY.init -> void
+PowerSharp.Formatting.PresetShadow
+PowerSharp.Formatting.PresetShadow.<Clone>$() -> PowerSharp.Formatting.PresetShadow!
+PowerSharp.Formatting.PresetShadow.Color.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Formatting.PresetShadow.Color.init -> void
+PowerSharp.Formatting.PresetShadow.Deconstruct(out PowerSharp.Formatting.PresetShadowKind Preset, out PowerSharp.Primitives.Colors.ColorSpec! Color, out PowerSharp.Primitives.Length Distance, out PowerSharp.Primitives.Angle Direction, out string? RawToken) -> void
+PowerSharp.Formatting.PresetShadow.Direction.get -> PowerSharp.Primitives.Angle
+PowerSharp.Formatting.PresetShadow.Direction.init -> void
+PowerSharp.Formatting.PresetShadow.Distance.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.PresetShadow.Distance.init -> void
+PowerSharp.Formatting.PresetShadow.Equals(PowerSharp.Formatting.PresetShadow? other) -> bool
+PowerSharp.Formatting.PresetShadow.Preset.get -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadow.Preset.init -> void
+PowerSharp.Formatting.PresetShadow.PresetShadow(PowerSharp.Formatting.PresetShadowKind Preset, PowerSharp.Primitives.Colors.ColorSpec! Color, PowerSharp.Primitives.Length Distance = default(PowerSharp.Primitives.Length), PowerSharp.Primitives.Angle Direction = default(PowerSharp.Primitives.Angle), string? RawToken = null) -> void
+PowerSharp.Formatting.PresetShadow.RawToken.get -> string?
+PowerSharp.Formatting.PresetShadow.RawToken.init -> void
+PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow1 = 0 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow10 = 9 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow11 = 10 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow12 = 11 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow13 = 12 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow14 = 13 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow15 = 14 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow16 = 15 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow17 = 16 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow18 = 17 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow19 = 18 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow2 = 1 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow20 = 19 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow3 = 2 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow4 = 3 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow5 = 4 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow6 = 5 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow7 = 6 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow8 = 7 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Shadow9 = 8 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKind.Unknown = 20 -> PowerSharp.Formatting.PresetShadowKind
+PowerSharp.Formatting.PresetShadowKindTokens
+PowerSharp.Formatting.Reflection
+PowerSharp.Formatting.Reflection.<Clone>$() -> PowerSharp.Formatting.Reflection!
+PowerSharp.Formatting.Reflection.Alignment.get -> PowerSharp.Formatting.RectAlignment
+PowerSharp.Formatting.Reflection.Alignment.init -> void
+PowerSharp.Formatting.Reflection.BlurRadius.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.Reflection.BlurRadius.init -> void
+PowerSharp.Formatting.Reflection.Deconstruct(out PowerSharp.Primitives.Length BlurRadius, out PowerSharp.Primitives.Ratio StartOpacity, out PowerSharp.Primitives.Ratio StartPosition, out PowerSharp.Primitives.Ratio EndOpacity, out PowerSharp.Primitives.Ratio EndPosition, out PowerSharp.Primitives.Length Distance, out PowerSharp.Primitives.Angle Direction, out PowerSharp.Primitives.Angle FadeDirection, out PowerSharp.Primitives.Ratio ScaleX, out PowerSharp.Primitives.Ratio ScaleY, out PowerSharp.Primitives.Angle SkewX, out PowerSharp.Primitives.Angle SkewY, out PowerSharp.Formatting.RectAlignment Alignment, out bool RotateWithShape) -> void
+PowerSharp.Formatting.Reflection.Direction.get -> PowerSharp.Primitives.Angle
+PowerSharp.Formatting.Reflection.Direction.init -> void
+PowerSharp.Formatting.Reflection.Distance.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.Reflection.Distance.init -> void
+PowerSharp.Formatting.Reflection.EndOpacity.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.Reflection.EndOpacity.init -> void
+PowerSharp.Formatting.Reflection.EndPosition.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.Reflection.EndPosition.init -> void
+PowerSharp.Formatting.Reflection.Equals(PowerSharp.Formatting.Reflection? other) -> bool
+PowerSharp.Formatting.Reflection.FadeDirection.get -> PowerSharp.Primitives.Angle
+PowerSharp.Formatting.Reflection.FadeDirection.init -> void
+PowerSharp.Formatting.Reflection.Reflection(PowerSharp.Primitives.Length BlurRadius, PowerSharp.Primitives.Ratio StartOpacity, PowerSharp.Primitives.Ratio StartPosition, PowerSharp.Primitives.Ratio EndOpacity, PowerSharp.Primitives.Ratio EndPosition, PowerSharp.Primitives.Length Distance, PowerSharp.Primitives.Angle Direction, PowerSharp.Primitives.Angle FadeDirection, PowerSharp.Primitives.Ratio ScaleX, PowerSharp.Primitives.Ratio ScaleY, PowerSharp.Primitives.Angle SkewX, PowerSharp.Primitives.Angle SkewY, PowerSharp.Formatting.RectAlignment Alignment, bool RotateWithShape) -> void
+PowerSharp.Formatting.Reflection.RotateWithShape.get -> bool
+PowerSharp.Formatting.Reflection.RotateWithShape.init -> void
+PowerSharp.Formatting.Reflection.ScaleX.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.Reflection.ScaleX.init -> void
+PowerSharp.Formatting.Reflection.ScaleY.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.Reflection.ScaleY.init -> void
+PowerSharp.Formatting.Reflection.SkewX.get -> PowerSharp.Primitives.Angle
+PowerSharp.Formatting.Reflection.SkewX.init -> void
+PowerSharp.Formatting.Reflection.SkewY.get -> PowerSharp.Primitives.Angle
+PowerSharp.Formatting.Reflection.SkewY.init -> void
+PowerSharp.Formatting.Reflection.StartOpacity.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.Reflection.StartOpacity.init -> void
+PowerSharp.Formatting.Reflection.StartPosition.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.Reflection.StartPosition.init -> void
+PowerSharp.Formatting.SoftEdge
+PowerSharp.Formatting.SoftEdge.<Clone>$() -> PowerSharp.Formatting.SoftEdge!
+PowerSharp.Formatting.SoftEdge.Deconstruct(out PowerSharp.Primitives.Length Radius) -> void
+PowerSharp.Formatting.SoftEdge.Equals(PowerSharp.Formatting.SoftEdge? other) -> bool
+PowerSharp.Formatting.SoftEdge.Radius.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.SoftEdge.Radius.init -> void
+PowerSharp.Formatting.SoftEdge.SoftEdge(PowerSharp.Primitives.Length Radius) -> void
+abstract PowerSharp.Formatting.EffectProperties.<Clone>$() -> PowerSharp.Formatting.EffectProperties!
+override PowerSharp.Formatting.Blur.Equals(object? obj) -> bool
+override PowerSharp.Formatting.Blur.GetHashCode() -> int
+override PowerSharp.Formatting.Blur.ToString() -> string!
+override PowerSharp.Formatting.EffectList.<Clone>$() -> PowerSharp.Formatting.EffectList!
+override PowerSharp.Formatting.EffectList.Equals(object? obj) -> bool
+override PowerSharp.Formatting.EffectList.GetHashCode() -> int
+override PowerSharp.Formatting.EffectList.ToString() -> string!
+override PowerSharp.Formatting.EffectProperties.Equals(object? obj) -> bool
+override PowerSharp.Formatting.EffectProperties.GetHashCode() -> int
+override PowerSharp.Formatting.EffectProperties.ToString() -> string!
+override PowerSharp.Formatting.FillOverlay.Equals(object? obj) -> bool
+override PowerSharp.Formatting.FillOverlay.GetHashCode() -> int
+override PowerSharp.Formatting.FillOverlay.ToString() -> string!
+override PowerSharp.Formatting.Glow.Equals(object? obj) -> bool
+override PowerSharp.Formatting.Glow.GetHashCode() -> int
+override PowerSharp.Formatting.Glow.ToString() -> string!
+override PowerSharp.Formatting.InnerShadow.Equals(object? obj) -> bool
+override PowerSharp.Formatting.InnerShadow.GetHashCode() -> int
+override PowerSharp.Formatting.InnerShadow.ToString() -> string!
+override PowerSharp.Formatting.OuterShadow.Equals(object? obj) -> bool
+override PowerSharp.Formatting.OuterShadow.GetHashCode() -> int
+override PowerSharp.Formatting.OuterShadow.ToString() -> string!
+override PowerSharp.Formatting.PresetShadow.Equals(object? obj) -> bool
+override PowerSharp.Formatting.PresetShadow.GetHashCode() -> int
+override PowerSharp.Formatting.PresetShadow.ToString() -> string!
+override PowerSharp.Formatting.Reflection.Equals(object? obj) -> bool
+override PowerSharp.Formatting.Reflection.GetHashCode() -> int
+override PowerSharp.Formatting.Reflection.ToString() -> string!
+override PowerSharp.Formatting.SoftEdge.Equals(object? obj) -> bool
+override PowerSharp.Formatting.SoftEdge.GetHashCode() -> int
+override PowerSharp.Formatting.SoftEdge.ToString() -> string!
+override sealed PowerSharp.Formatting.EffectList.Equals(PowerSharp.Formatting.EffectProperties? other) -> bool
+static PowerSharp.Formatting.Blur.Default.get -> PowerSharp.Formatting.Blur!
+static PowerSharp.Formatting.Blur.operator !=(PowerSharp.Formatting.Blur? left, PowerSharp.Formatting.Blur? right) -> bool
+static PowerSharp.Formatting.Blur.operator ==(PowerSharp.Formatting.Blur? left, PowerSharp.Formatting.Blur? right) -> bool
+static PowerSharp.Formatting.EffectList.Empty.get -> PowerSharp.Formatting.EffectList!
+static PowerSharp.Formatting.EffectList.operator !=(PowerSharp.Formatting.EffectList? left, PowerSharp.Formatting.EffectList? right) -> bool
+static PowerSharp.Formatting.EffectList.operator ==(PowerSharp.Formatting.EffectList? left, PowerSharp.Formatting.EffectList? right) -> bool
+static PowerSharp.Formatting.EffectProperties.operator !=(PowerSharp.Formatting.EffectProperties? left, PowerSharp.Formatting.EffectProperties? right) -> bool
+static PowerSharp.Formatting.EffectProperties.operator ==(PowerSharp.Formatting.EffectProperties? left, PowerSharp.Formatting.EffectProperties? right) -> bool
+static PowerSharp.Formatting.FillOverlay.operator !=(PowerSharp.Formatting.FillOverlay? left, PowerSharp.Formatting.FillOverlay? right) -> bool
+static PowerSharp.Formatting.FillOverlay.operator ==(PowerSharp.Formatting.FillOverlay? left, PowerSharp.Formatting.FillOverlay? right) -> bool
+static PowerSharp.Formatting.Glow.operator !=(PowerSharp.Formatting.Glow? left, PowerSharp.Formatting.Glow? right) -> bool
+static PowerSharp.Formatting.Glow.operator ==(PowerSharp.Formatting.Glow? left, PowerSharp.Formatting.Glow? right) -> bool
+static PowerSharp.Formatting.InnerShadow.operator !=(PowerSharp.Formatting.InnerShadow? left, PowerSharp.Formatting.InnerShadow? right) -> bool
+static PowerSharp.Formatting.InnerShadow.operator ==(PowerSharp.Formatting.InnerShadow? left, PowerSharp.Formatting.InnerShadow? right) -> bool
+static PowerSharp.Formatting.OuterShadow.Default(PowerSharp.Primitives.Colors.ColorSpec! color) -> PowerSharp.Formatting.OuterShadow!
+static PowerSharp.Formatting.OuterShadow.operator !=(PowerSharp.Formatting.OuterShadow? left, PowerSharp.Formatting.OuterShadow? right) -> bool
+static PowerSharp.Formatting.OuterShadow.operator ==(PowerSharp.Formatting.OuterShadow? left, PowerSharp.Formatting.OuterShadow? right) -> bool
+static PowerSharp.Formatting.PresetShadow.operator !=(PowerSharp.Formatting.PresetShadow? left, PowerSharp.Formatting.PresetShadow? right) -> bool
+static PowerSharp.Formatting.PresetShadow.operator ==(PowerSharp.Formatting.PresetShadow? left, PowerSharp.Formatting.PresetShadow? right) -> bool
+static PowerSharp.Formatting.PresetShadowKindTokens.Count.get -> int
+static PowerSharp.Formatting.PresetShadowKindTokens.GetKind(System.ReadOnlySpan<byte> utf8Token) -> PowerSharp.Formatting.PresetShadowKind
+static PowerSharp.Formatting.PresetShadowKindTokens.GetKind(System.ReadOnlySpan<char> token) -> PowerSharp.Formatting.PresetShadowKind
+static PowerSharp.Formatting.PresetShadowKindTokens.GetToken(PowerSharp.Formatting.PresetShadowKind kind) -> string!
+static PowerSharp.Formatting.Reflection.Default.get -> PowerSharp.Formatting.Reflection!
+static PowerSharp.Formatting.Reflection.operator !=(PowerSharp.Formatting.Reflection? left, PowerSharp.Formatting.Reflection? right) -> bool
+static PowerSharp.Formatting.Reflection.operator ==(PowerSharp.Formatting.Reflection? left, PowerSharp.Formatting.Reflection? right) -> bool
+static PowerSharp.Formatting.SoftEdge.operator !=(PowerSharp.Formatting.SoftEdge? left, PowerSharp.Formatting.SoftEdge? right) -> bool
+static PowerSharp.Formatting.SoftEdge.operator ==(PowerSharp.Formatting.SoftEdge? left, PowerSharp.Formatting.SoftEdge? right) -> bool
+virtual PowerSharp.Formatting.EffectProperties.EqualityContract.get -> System.Type!
+virtual PowerSharp.Formatting.EffectProperties.Equals(PowerSharp.Formatting.EffectProperties? other) -> bool
+virtual PowerSharp.Formatting.EffectProperties.PrintMembers(System.Text.StringBuilder! builder) -> bool

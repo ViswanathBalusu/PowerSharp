@@ -212,7 +212,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.03.01 — Shape effect records
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T10.01.01
 - Spec: FR-FMT-120, FR-FMT-121, FR-FMT-122, FR-FMT-123, FR-FMT-124, FR-FMT-125, FR-FMT-126, FR-FMT-127, FR-FMT-128
