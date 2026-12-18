@@ -39,13 +39,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Font substituted (requested, used, reason)."),
         "ps1203");
 
-    /// <summary>PS1204 warning: Glyph missing in every available face; .notdef drawn.</summary>
+    /// <summary>PS1204 warning: Glyph {codePoint} missing in every available face; .notdef drawn.</summary>
     public static readonly DiagnosticDescriptor GlyphMissingInEveryAvailableFace = new(
         DiagnosticCode.Parse("PS1204"),
         "GlyphMissingInEveryAvailableFace",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
-        CompositeFormatTemplate.Parse("Glyph missing in every available face; .notdef drawn."),
+        CompositeFormatTemplate.Parse("Glyph {codePoint} missing in every available face; .notdef drawn."),
         "ps1204");
 
     /// <summary>PS1205 warning: Font not embedded because of its fsType.</summary>
@@ -174,13 +174,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Unknown text-warp preset; text laid out unwarped."),
         "ps1218");
 
-    /// <summary>PS1219 info: Fallback face used for a cluster (face and script in the diagnostic).</summary>
+    /// <summary>PS1219 info: Fallback face {face} used for a cluster (script {script}, origin {origin}).</summary>
     public static readonly DiagnosticDescriptor FallbackFaceUsedForCluster = new(
         DiagnosticCode.Parse("PS1219"),
         "FallbackFaceUsedForCluster",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
-        CompositeFormatTemplate.Parse("Fallback face used for a cluster (face and script in the diagnostic)."),
+        CompositeFormatTemplate.Parse("Fallback face {face} used for a cluster (script {script}, origin {origin})."),
         "ps1219");
 
     /// <summary>PS1220 warning: Shaping operation limit exceeded; text shaped without layout features.</summary>

@@ -210,31 +210,31 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Self-intersecting even-odd fill kept as is."),
         "ps3122");
 
-    /// <summary>PS3130 warning: Element not supported (once per element name).</summary>
+    /// <summary>PS3130 warning: Element {element} not supported (once per element name).</summary>
     public static readonly DiagnosticDescriptor HtmlElementIgnored = new(
         DiagnosticCode.Parse("PS3130"),
         "HtmlElementIgnored",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
-        CompositeFormatTemplate.Parse("Element not supported (once per element name)."),
+        CompositeFormatTemplate.Parse("Element {element} not supported (once per element name)."),
         "ps3130");
 
-    /// <summary>PS3131 warning: CSS property, at-rule or value form not supported (once per name).</summary>
+    /// <summary>PS3131 warning: CSS property, at-rule or value form {property} not supported (once per name).</summary>
     public static readonly DiagnosticDescriptor HtmlCssIgnored = new(
         DiagnosticCode.Parse("PS3131"),
         "HtmlCssIgnored",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
-        CompositeFormatTemplate.Parse("CSS property, at-rule or value form not supported (once per name)."),
+        CompositeFormatTemplate.Parse("CSS property, at-rule or value form {property} not supported (once per name)."),
         "ps3131");
 
-    /// <summary>PS3132 warning: Invalid CSS value (once per property).</summary>
+    /// <summary>PS3132 warning: Invalid CSS value for {property} (once per property).</summary>
     public static readonly DiagnosticDescriptor HtmlCssValueInvalid = new(
         DiagnosticCode.Parse("PS3132"),
         "HtmlCssValueInvalid",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
-        CompositeFormatTemplate.Parse("Invalid CSS value (once per property)."),
+        CompositeFormatTemplate.Parse("Invalid CSS value for {property} (once per property)."),
         "ps3132");
 
     /// <summary>PS3133 warning: Unknown or failing encoding; fallback used.</summary>

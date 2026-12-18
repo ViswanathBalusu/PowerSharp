@@ -3681,7 +3681,9 @@ Remediation: _not written yet_
 
 Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
-Message: `Glyph missing in every available face; .notdef drawn.`
+Message: `Glyph {codePoint} missing in every available face; .notdef drawn.`
+
+Arguments: `codePoint`
 
 Remediation: _not written yet_
 
@@ -3843,7 +3845,9 @@ Remediation: _not written yet_
 
 Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
-Message: `Fallback face used for a cluster (face and script in the diagnostic).`
+Message: `Fallback face {face} used for a cluster (script {script}, origin {origin}).`
+
+Arguments: `face`, `script`, `origin`
 
 Remediation: _not written yet_
 
@@ -9457,7 +9461,9 @@ Requirements: FR-RAS-022
 
 Diagnostic, severity warning, category Limits, since 1.0.0
 
-Message: `Layer or effect limit reached; layer flattened or radius clamped.`
+Message: `Layer or effect limit {limit} of {configured} reached (observed {observed}); layer flattened or radius clamped.`
+
+Arguments: `limit`, `configured`, `observed`
 
 Remediation: _not written yet_
 
@@ -9469,7 +9475,9 @@ Requirements: FR-RAS-023, FR-RAS-239
 
 Diagnostic, severity warning, category DataLoss, since 1.0.0
 
-Message: `Non-finite geometry skipped.`
+Message: `Non-finite geometry skipped ({reason}).`
+
+Arguments: `reason`
 
 Remediation: _not written yet_
 
@@ -11383,7 +11391,9 @@ Remediation: A self-intersecting path that is filled with the even-odd rule is k
 
 Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
-Message: `Element not supported (once per element name).`
+Message: `Element {element} not supported (once per element name).`
+
+Arguments: `element`
 
 Remediation: An HTML element is not supported, so its content was handled as ordinary flow or ignored; it is reported once per element name. Use the supported elements listed in the import documentation, or edit the result.
 
@@ -11395,7 +11405,9 @@ Requirements: FR-IMP-348
 
 Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
-Message: `CSS property, at-rule or value form not supported (once per name).`
+Message: `CSS property, at-rule or value form {property} not supported (once per name).`
+
+Arguments: `property`
 
 Remediation: A CSS property, at-rule or value form is not supported and was ignored; it is reported once per name. Express the style with the supported CSS subset, or format the result after the import.
 
@@ -11407,7 +11419,9 @@ Requirements: FR-IMP-352, FR-IMP-353, FR-IMP-363, SR-IMP-068, SR-IMP-076
 
 Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
-Message: `Invalid CSS value (once per property).`
+Message: `Invalid CSS value for {property} (once per property).`
+
+Arguments: `property`
 
 Remediation: A CSS property has an invalid value and was ignored; it is reported once per property. Correct the value in the HTML or style sheet.
 

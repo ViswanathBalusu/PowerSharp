@@ -1965,7 +1965,7 @@
       "chapter": 12,
       "severity": "warning",
       "category": "SourceCorruption",
-      "message": "Glyph missing in every available face; .notdef drawn.",
+      "message": "Glyph {codePoint} missing in every available face; .notdef drawn.",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1204"
@@ -2145,7 +2145,7 @@
       "chapter": 12,
       "severity": "info",
       "category": "MajorFormattingLoss",
-      "message": "Fallback face used for a cluster (face and script in the diagnostic).",
+      "message": "Fallback face {face} used for a cluster (script {script}, origin {origin}).",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1219"
@@ -5337,7 +5337,7 @@
       "chapter": 25,
       "severity": "warning",
       "category": "Limits",
-      "message": "Layer or effect limit reached; layer flattened or radius clamped.",
+      "message": "Layer or effect limit {limit} of {configured} reached (observed {observed}); layer flattened or radius clamped.",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2502"
@@ -5349,7 +5349,7 @@
       "chapter": 25,
       "severity": "warning",
       "category": "DataLoss",
-      "message": "Non-finite geometry skipped.",
+      "message": "Non-finite geometry skipped ({reason}).",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2503"
@@ -6753,7 +6753,7 @@
       "chapter": 31,
       "severity": "warning",
       "category": "MajorFormattingLoss",
-      "message": "Element not supported (once per element name).",
+      "message": "Element {element} not supported (once per element name).",
       "remediation": "An HTML element is not supported, so its content was handled as ordinary flow or ignored; it is reported once per element name. Use the supported elements listed in the import documentation, or edit the result.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3130"
@@ -6765,7 +6765,7 @@
       "chapter": 31,
       "severity": "warning",
       "category": "MajorFormattingLoss",
-      "message": "CSS property, at-rule or value form not supported (once per name).",
+      "message": "CSS property, at-rule or value form {property} not supported (once per name).",
       "remediation": "A CSS property, at-rule or value form is not supported and was ignored; it is reported once per name. Express the style with the supported CSS subset, or format the result after the import.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3131"
@@ -6777,7 +6777,7 @@
       "chapter": 31,
       "severity": "warning",
       "category": "SourceCorruption",
-      "message": "Invalid CSS value (once per property).",
+      "message": "Invalid CSS value for {property} (once per property).",
       "remediation": "A CSS property has an invalid value and was ignored; it is reported once per property. Correct the value in the HTML or style sheet.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3132"

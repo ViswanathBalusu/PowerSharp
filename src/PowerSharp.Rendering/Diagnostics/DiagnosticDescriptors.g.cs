@@ -633,22 +633,22 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("The output size {requested} pixels exceeds {limit} ({configured}); it was scaled down to {used} pixels."),
         "ps2501");
 
-    /// <summary>PS2502 warning: Layer or effect limit reached; layer flattened or radius clamped.</summary>
+    /// <summary>PS2502 warning: Layer or effect limit {limit} of {configured} reached (observed {observed}); layer flattened or radius clamped.</summary>
     public static readonly DiagnosticDescriptor RasterLayerLimitReached = new(
         DiagnosticCode.Parse("PS2502"),
         "RasterLayerLimitReached",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
-        CompositeFormatTemplate.Parse("Layer or effect limit reached; layer flattened or radius clamped."),
+        CompositeFormatTemplate.Parse("Layer or effect limit {limit} of {configured} reached (observed {observed}); layer flattened or radius clamped."),
         "ps2502");
 
-    /// <summary>PS2503 warning: Non-finite geometry skipped.</summary>
+    /// <summary>PS2503 warning: Non-finite geometry skipped ({reason}).</summary>
     public static readonly DiagnosticDescriptor NonFiniteGeometrySkipped = new(
         DiagnosticCode.Parse("PS2503"),
         "NonFiniteGeometrySkipped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
-        CompositeFormatTemplate.Parse("Non-finite geometry skipped."),
+        CompositeFormatTemplate.Parse("Non-finite geometry skipped ({reason})."),
         "ps2503");
 
     /// <summary>PS2504 warning: Image materialization failed; placeholder drawn.</summary>

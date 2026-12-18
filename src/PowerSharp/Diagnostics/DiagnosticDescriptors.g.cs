@@ -660,13 +660,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Font substituted (requested, used, reason)."),
         "ps1203");
 
-    /// <summary>PS1204 warning: Glyph missing in every available face; .notdef drawn.</summary>
+    /// <summary>PS1204 warning: Glyph {codePoint} missing in every available face; .notdef drawn.</summary>
     public static readonly DiagnosticDescriptor GlyphMissingInEveryAvailableFace = new(
         DiagnosticCode.Parse("PS1204"),
         "GlyphMissingInEveryAvailableFace",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
-        CompositeFormatTemplate.Parse("Glyph missing in every available face; .notdef drawn."),
+        CompositeFormatTemplate.Parse("Glyph {codePoint} missing in every available face; .notdef drawn."),
         "ps1204");
 
     /// <summary>PS1205 warning: Font not embedded because of its fsType.</summary>
@@ -795,13 +795,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Unknown text-warp preset; text laid out unwarped."),
         "ps1218");
 
-    /// <summary>PS1219 info: Fallback face used for a cluster (face and script in the diagnostic).</summary>
+    /// <summary>PS1219 info: Fallback face {face} used for a cluster (script {script}, origin {origin}).</summary>
     public static readonly DiagnosticDescriptor FallbackFaceUsedForCluster = new(
         DiagnosticCode.Parse("PS1219"),
         "FallbackFaceUsedForCluster",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
-        CompositeFormatTemplate.Parse("Fallback face used for a cluster (face and script in the diagnostic)."),
+        CompositeFormatTemplate.Parse("Fallback face {face} used for a cluster (script {script}, origin {origin})."),
         "ps1219");
 
     /// <summary>PS1220 warning: Shaping operation limit exceeded; text shaped without layout features.</summary>
@@ -3144,31 +3144,31 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Self-intersecting even-odd fill kept as is."),
         "ps3122");
 
-    /// <summary>PS3130 warning: Element not supported (once per element name).</summary>
+    /// <summary>PS3130 warning: Element {element} not supported (once per element name).</summary>
     public static readonly DiagnosticDescriptor HtmlElementIgnored = new(
         DiagnosticCode.Parse("PS3130"),
         "HtmlElementIgnored",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
-        CompositeFormatTemplate.Parse("Element not supported (once per element name)."),
+        CompositeFormatTemplate.Parse("Element {element} not supported (once per element name)."),
         "ps3130");
 
-    /// <summary>PS3131 warning: CSS property, at-rule or value form not supported (once per name).</summary>
+    /// <summary>PS3131 warning: CSS property, at-rule or value form {property} not supported (once per name).</summary>
     public static readonly DiagnosticDescriptor HtmlCssIgnored = new(
         DiagnosticCode.Parse("PS3131"),
         "HtmlCssIgnored",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
-        CompositeFormatTemplate.Parse("CSS property, at-rule or value form not supported (once per name)."),
+        CompositeFormatTemplate.Parse("CSS property, at-rule or value form {property} not supported (once per name)."),
         "ps3131");
 
-    /// <summary>PS3132 warning: Invalid CSS value (once per property).</summary>
+    /// <summary>PS3132 warning: Invalid CSS value for {property} (once per property).</summary>
     public static readonly DiagnosticDescriptor HtmlCssValueInvalid = new(
         DiagnosticCode.Parse("PS3132"),
         "HtmlCssValueInvalid",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
-        CompositeFormatTemplate.Parse("Invalid CSS value (once per property)."),
+        CompositeFormatTemplate.Parse("Invalid CSS value for {property} (once per property)."),
         "ps3132");
 
     /// <summary>PS3133 warning: Unknown or failing encoding; fallback used.</summary>
