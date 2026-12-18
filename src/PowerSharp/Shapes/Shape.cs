@@ -33,6 +33,7 @@ public abstract partial class Shape : ModelNode
 {
     private uint _id;
     private AlternateContentInfo? _alternateContent;
+    private ShapeTree? _idTree;
 
     /// <summary>Initializes a detached shape without an ID. Only the shape kinds of the document model derive from this class.</summary>
     private protected Shape()
@@ -59,6 +60,7 @@ public abstract partial class Shape : ModelNode
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _id);
             _id = value;
             OnChanged(ChangeKind.Property);
         }
@@ -113,6 +115,7 @@ public abstract partial class Shape : ModelNode
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _alternateContent);
             _alternateContent = value;
             OnChanged(ChangeKind.Property);
         }
@@ -124,7 +127,16 @@ public abstract partial class Shape : ModelNode
     /// that tree keeps the ID; inserting it into another tree gives it a new one (FR-SHP-012). Only
     /// <see cref="ShapeTree"/> sets it.
     /// </summary>
-    internal ShapeTree? IdTree { get; set; }
+    internal ShapeTree? IdTree
+    {
+        get => _idTree;
+        set
+        {
+            // Not versioned on its own: it changes with the ID, while the shape is attached (FR-AIX-140).
+            ModelJournal.UnversionedFieldChanging(this, ref _idTree);
+            _idTree = value;
+        }
+    }
 
     /// <summary>
     /// Gets the collection that holds the shape: the shapes of its tree or of its group, or <see langword="null"/> while

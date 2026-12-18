@@ -81,6 +81,12 @@ public abstract partial class Shape
         ThrowIfTargetIsForeign(hover);
 
         bool changed = !Equals(_clickAction, click) || !Equals(_hoverAction, hover);
+        if (changed)
+        {
+            ModelProperty.WillSet(this, ref _clickAction);
+            ModelProperty.WillSet(this, ref _hoverAction);
+        }
+
         _clickAction = click;
         _hoverAction = hover;
         if (changed)

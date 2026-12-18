@@ -80,7 +80,9 @@ public sealed partial class SlideLayout : SlideBase
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _layoutType);
             _layoutType = value;
+            ModelProperty.WillSet(this, ref _unknownLayoutTypeToken);
             _unknownLayoutTypeToken = null;
             OnChanged(ChangeKind.Property);
         }
@@ -109,6 +111,7 @@ public sealed partial class SlideLayout : SlideBase
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _matchingName);
             _matchingName = value;
             OnChanged(ChangeKind.Property);
         }
@@ -128,6 +131,7 @@ public sealed partial class SlideLayout : SlideBase
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _preserve);
             _preserve = value;
             OnChanged(ChangeKind.Property);
         }
@@ -147,6 +151,7 @@ public sealed partial class SlideLayout : SlideBase
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _userDrawn);
             _userDrawn = value;
             OnChanged(ChangeKind.Property);
         }
@@ -166,6 +171,7 @@ public sealed partial class SlideLayout : SlideBase
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _showMasterShapes);
             _showMasterShapes = value;
             OnChanged(ChangeKind.Property);
         }
@@ -185,6 +191,7 @@ public sealed partial class SlideLayout : SlideBase
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _showMasterPlaceholderAnimations);
             _showMasterPlaceholderAnimations = value;
             OnChanged(ChangeKind.Property);
         }
@@ -205,7 +212,9 @@ public sealed partial class SlideLayout : SlideBase
             return;
         }
 
+        ModelProperty.WillSet(this, ref _layoutType);
         _layoutType = type;
+        ModelProperty.WillSet(this, ref _unknownLayoutTypeToken);
         _unknownLayoutTypeToken = raw;
         OnChanged(ChangeKind.Property);
     }

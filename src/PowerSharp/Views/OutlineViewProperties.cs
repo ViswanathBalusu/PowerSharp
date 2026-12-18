@@ -68,11 +68,13 @@ public sealed class OutlineViewProperties : CommonViewProperties
         int index = IndexOf(slide);
         if (index < 0)
         {
+            ModelJournal.ListChanging(this, _entries);
             _entries.Add(new OutlineSlideEntry(slide, collapsed));
             OnChanged(ChangeKind.Property);
         }
         else if (_entries[index].Collapsed != collapsed)
         {
+            ModelJournal.ListChanging(this, _entries);
             _entries[index] = new OutlineSlideEntry(slide, collapsed);
             OnChanged(ChangeKind.Property);
         }
@@ -91,6 +93,7 @@ public sealed class OutlineViewProperties : CommonViewProperties
             return false;
         }
 
+        ModelJournal.ListChanging(this, _entries);
         _entries.RemoveAt(index);
         OnChanged(ChangeKind.Property);
         return true;
@@ -104,6 +107,7 @@ public sealed class OutlineViewProperties : CommonViewProperties
             return;
         }
 
+        ModelJournal.ListChanging(this, _entries);
         _entries.Clear();
         OnChanged(ChangeKind.Property);
     }

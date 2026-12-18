@@ -38,6 +38,7 @@ public sealed class NotesSlide : SlideBase
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _showMasterShapes);
             _showMasterShapes = value;
             OnChanged(ChangeKind.Property);
         }
@@ -57,6 +58,7 @@ public sealed class NotesSlide : SlideBase
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _showMasterPlaceholderAnimations);
             _showMasterPlaceholderAnimations = value;
             OnChanged(ChangeKind.Property);
         }

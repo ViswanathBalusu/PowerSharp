@@ -113,6 +113,7 @@ public sealed class AnimateMotionBehavior : BehaviorNode
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _path);
             _path = value;
             OnChanged(ChangeKind.Property);
         }

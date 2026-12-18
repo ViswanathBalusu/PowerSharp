@@ -191,6 +191,7 @@ public sealed class CustomXmlPart : ModelNode
             return;
         }
 
+        ModelProperty.WillSet(this, ref _schemaReferences);
         _schemaReferences = copy.Count == 0 ? s_noSchemaReferences : new ReadOnlyCollection<string>(copy);
         OnChanged(ChangeKind.Property);
     }
@@ -265,6 +266,7 @@ public sealed class CustomXmlPart : ModelNode
     /// <param name="itemId">The new ID.</param>
     internal void SetItemIdCore(Guid itemId)
     {
+        ModelProperty.WillSet(this, ref _itemId);
         _itemId = itemId;
         OnChanged(ChangeKind.Property);
     }
@@ -279,8 +281,11 @@ public sealed class CustomXmlPart : ModelNode
             return;
         }
 
+        ModelProperty.WillSet(this, ref _blob);
         _blob = id;
+        ModelProperty.WillSet(this, ref _length);
         _length = data.Length;
+        ModelProperty.WillSet(this, ref _root);
         Volatile.Write(ref _root, root);
         OnChanged(ChangeKind.Property);
     }

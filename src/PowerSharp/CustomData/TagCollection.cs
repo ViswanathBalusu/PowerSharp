@@ -103,6 +103,7 @@ public sealed class TagCollection : ModelNode, IReadOnlyList<Tag>
                 return;
             }
 
+            ModelJournal.ListChanging(this, _items);
             _items[index] = new Tag(existing.Name, value);
             OnChanged(ChangeKind.Property);
         }
@@ -210,6 +211,8 @@ public sealed class TagCollection : ModelNode, IReadOnlyList<Tag>
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _items.Count);
+        ModelJournal.ListChanging(this, _items);
+        ModelJournal.SetChanging(this, _names);
         _ = _names.Remove(_items[index].Name);
         _items.RemoveAt(index);
         OnChanged(ChangeKind.Property);
@@ -223,6 +226,8 @@ public sealed class TagCollection : ModelNode, IReadOnlyList<Tag>
             return;
         }
 
+        ModelJournal.ListChanging(this, _items);
+        ModelJournal.SetChanging(this, _names);
         _items.Clear();
         _names.Clear();
         OnChanged(ChangeKind.Property);
@@ -265,6 +270,8 @@ public sealed class TagCollection : ModelNode, IReadOnlyList<Tag>
     private void Append(string name, string value)
     {
         EnsureRoom();
+        ModelJournal.ListChanging(this, _items);
+        ModelJournal.SetChanging(this, _names);
         _items.Add(new Tag(name, value));
         _ = _names.Add(name);
         OnChanged(ChangeKind.Property);

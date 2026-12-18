@@ -101,7 +101,7 @@ public sealed class ListStyle : ModelNode
 
         TextBody.MarkLayoutDirty(this);
         var created = new ParagraphProperties();
-        SetChild(ref _levels[level], created);
+        SetChildAt(_levels, level, created);
         return created;
     }
 
@@ -136,7 +136,7 @@ public sealed class ListStyle : ModelNode
         }
 
         TextBody.MarkLayoutDirty(this);
-        SetChild(ref _levels[level], null);
+        SetChildAt(_levels, level, null);
     }
 
     /// <summary>

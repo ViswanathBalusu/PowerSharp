@@ -197,6 +197,7 @@ public sealed class PresentationSettings : ModelNode
             return;
         }
 
+        ModelProperty.WillSet(this, ref field);
         field = value;
         OnChanged(ChangeKind.Property);
     }

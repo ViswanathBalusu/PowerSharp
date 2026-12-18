@@ -84,6 +84,7 @@ public sealed class KeyframeList : ModelNode, IReadOnlyList<AnimationKeyframe>
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _items.Count);
         CheckOrder(index, index, keyframe);
+        ModelJournal.ListChanging(this, _items);
         _items.Insert(index, keyframe);
         OnChanged(ChangeKind.Property);
     }
@@ -105,6 +106,7 @@ public sealed class KeyframeList : ModelNode, IReadOnlyList<AnimationKeyframe>
         }
 
         CheckOrder(index, index + 1, keyframe);
+        ModelJournal.ListChanging(this, _items);
         _items[index] = keyframe;
         OnChanged(ChangeKind.Property);
     }
@@ -132,6 +134,7 @@ public sealed class KeyframeList : ModelNode, IReadOnlyList<AnimationKeyframe>
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _items.Count);
+        ModelJournal.ListChanging(this, _items);
         _items.RemoveAt(index);
         OnChanged(ChangeKind.Property);
     }
@@ -144,6 +147,7 @@ public sealed class KeyframeList : ModelNode, IReadOnlyList<AnimationKeyframe>
             return;
         }
 
+        ModelJournal.ListChanging(this, _items);
         _items.Clear();
         OnChanged(ChangeKind.Property);
     }

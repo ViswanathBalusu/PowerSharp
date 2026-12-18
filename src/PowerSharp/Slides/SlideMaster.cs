@@ -53,6 +53,7 @@ public sealed partial class SlideMaster : SlideBase
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _preserve);
             _preserve = value;
             OnChanged(ChangeKind.Property);
         }

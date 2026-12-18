@@ -89,6 +89,7 @@ public sealed class AnimateEffectBehavior : BehaviorNode
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _filter);
             _filter = value;
             OnChanged(ChangeKind.Property);
         }

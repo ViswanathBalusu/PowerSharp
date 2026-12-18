@@ -72,6 +72,7 @@ public sealed class AttributeNameList : ModelNode, IReadOnlyList<AnimatedAttribu
         ThrowIfDefault(attribute);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _items.Count);
+        ModelJournal.ListChanging(this, _items);
         _items.Insert(index, attribute);
         OnChanged(ChangeKind.Property);
     }
@@ -98,6 +99,7 @@ public sealed class AttributeNameList : ModelNode, IReadOnlyList<AnimatedAttribu
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _items.Count);
+        ModelJournal.ListChanging(this, _items);
         _items.RemoveAt(index);
         OnChanged(ChangeKind.Property);
     }
@@ -110,6 +112,7 @@ public sealed class AttributeNameList : ModelNode, IReadOnlyList<AnimatedAttribu
             return;
         }
 
+        ModelJournal.ListChanging(this, _items);
         _items.Clear();
         OnChanged(ChangeKind.Property);
     }

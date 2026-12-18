@@ -47,6 +47,7 @@ public abstract partial class Shape
                     nameof(value));
             }
 
+            ModelProperty.WillSet(this, ref _locks);
             _locks = value;
             OnChanged(ChangeKind.Property);
         }

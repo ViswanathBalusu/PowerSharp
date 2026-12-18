@@ -24,7 +24,7 @@ namespace PowerSharp;
 /// </para>
 /// </remarks>
 [ModelHierarchy]
-public abstract class ModelCollection<T> : IReadOnlyList<T>
+public abstract class ModelCollection<T> : IReadOnlyList<T>, IJournaledCollection
     where T : ModelNode
 {
     private readonly List<T> _items = [];
@@ -136,11 +136,14 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
         using var mutation = MutationScope.Begin(stamp);
         item.ThrowIfCannotAttachTo(_owner);
         OnAttaching(item);
+        PresentationVersion? journaled = ModelJournal.FindForAttach(_owner, item, out bool versioned);
+        PreservedContent? preserved = PreservedOfOwner(out int childBase);
+        PreservedPayload[]? anchors = journaled is null ? null : preserved?.SnapshotPayloads();
         AttachItem(item);
         _items.Insert(index, item);
         OnAttached(item);
-        PreservedContent? preserved = PreservedOfOwner(out int childBase);
         preserved?.OnChildInserted(childBase + index);
+        Journal(journaled, versioned, CollectionEditKind.Insert, index, -1, 1, item, null, preserved, anchors);
         stamp?.Record(ChangeKind.Insert, _owner, item, index);
     }
 
@@ -173,16 +176,19 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
             OnAttaching(item);
         }
 
+        PresentationVersion? journaled = ModelJournal.FindForAttach(_owner, items[0], out bool versioned);
+        PreservedContent? preserved = PreservedOfOwner(out int childBase);
+        PreservedPayload[]? anchors = journaled is null ? null : preserved?.SnapshotPayloads();
         for (int i = 0; i < items.Count; i++)
         {
             T item = items[i];
             AttachItem(item);
             _items.Insert(index + i, item);
             OnAttached(item);
-            PreservedContent? preserved = PreservedOfOwner(out int childBase);
             preserved?.OnChildInserted(childBase + index + i);
         }
 
+        Journal(journaled, versioned, CollectionEditKind.InsertRange, index, -1, items.Count, null, null, preserved, anchors);
         stamp?.Record(ChangeKind.Property, _owner, _owner as ModelNode);
     }
 
@@ -212,12 +218,15 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _items.Count);
         var stamp = PresentationVersion.Find(_owner);
         using var mutation = MutationScope.Begin(stamp);
+        PresentationVersion? journaled = ModelJournal.Find(_owner, out bool versioned);
+        PreservedContent? preserved = PreservedOfOwner(out int childBase);
+        PreservedPayload[]? anchors = journaled is null ? null : preserved?.SnapshotPayloads();
         T item = _items[index];
         _items.RemoveAt(index);
-        item.Detach();
+        item.Detach(journaled);
         OnDetached(item);
-        PreservedContent? preserved = PreservedOfOwner(out int childBase);
         preserved?.OnChildrenRemoved(childBase + index, 1);
+        Journal(journaled, versioned, CollectionEditKind.Remove, index, -1, 1, item, null, preserved, anchors);
         stamp?.Record(ChangeKind.Remove, _owner, item, index);
         return item;
     }
@@ -242,12 +251,14 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
         using var mutation = MutationScope.Begin(stamp);
         item.ThrowIfCannotAttachTo(_owner);
         OnAttaching(item);
+        PresentationVersion? journaled = ModelJournal.FindForAttach(_owner, item, out bool versioned);
         T old = _items[index];
         AttachItem(item);
-        old.Detach();
+        old.Detach(journaled);
         _items[index] = item;
         OnDetached(old);
         OnAttached(item);
+        Journal(journaled, versioned, CollectionEditKind.Replace, index, -1, 1, old, null, null, null);
         stamp?.Record(ChangeKind.Replace, _owner, item, index, previous: old);
         return old;
     }
@@ -262,10 +273,13 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
 
         var stamp = PresentationVersion.Find(_owner);
         using var mutation = MutationScope.Begin(stamp);
+        PresentationVersion? journaled = ModelJournal.Find(_owner, out bool versioned);
+        PreservedContent? preserved = PreservedOfOwner(out int childBase);
+        PreservedPayload[]? anchors = journaled is null ? null : preserved?.SnapshotPayloads();
         T[] items = [.. _items];
         for (int i = 0; i < items.Length; i++)
         {
-            items[i].Detach();
+            items[i].Detach(journaled);
         }
 
         int count = _items.Count;
@@ -276,8 +290,8 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
         }
 
         ModelNode[]? removed = stamp is { HasObservers: true } ? items : null;
-        PreservedContent? preserved = PreservedOfOwner(out int childBase);
         preserved?.OnChildrenRemoved(childBase, count);
+        Journal(journaled, versioned, CollectionEditKind.Clear, 0, -1, 0, null, items, preserved, anchors);
         stamp?.Record(ChangeKind.Clear, _owner, null, removed: removed);
     }
 
@@ -302,13 +316,104 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>
 
         var stamp = PresentationVersion.Find(_owner);
         using var mutation = MutationScope.Begin(stamp);
+        PresentationVersion? journaled = ModelJournal.Find(_owner, out bool versioned);
+        PreservedContent? preserved = PreservedOfOwner(out int childBase);
+        PreservedPayload[]? anchors = journaled is null ? null : preserved?.SnapshotPayloads();
         T item = _items[fromIndex];
         _items.RemoveAt(fromIndex);
         _items.Insert(toIndex, item);
-        PreservedContent? preserved = PreservedOfOwner(out int childBase);
         preserved?.OnChildMoved(childBase + fromIndex, childBase + toIndex);
+        Journal(journaled, versioned, CollectionEditKind.Move, toIndex, fromIndex, 1, item, null, preserved, anchors);
         stamp?.Record(ChangeKind.Move, _owner, item, toIndex, fromIndex);
         return true;
+    }
+
+    /// <inheritdoc/>
+    void IJournaledCollection.Undo(in CollectionEdit edit)
+    {
+        switch (edit.Kind)
+        {
+            case CollectionEditKind.Insert:
+                RequireItemAt(edit.Index, edit.Item);
+                _ = DetachAt(edit.Index);
+                break;
+            case CollectionEditKind.InsertRange:
+                for (int i = 0; i < edit.Count; i++)
+                {
+                    _ = DetachAt(edit.Index);
+                }
+
+                break;
+            case CollectionEditKind.Remove:
+                AttachAt(edit.Index, (T)edit.Item!);
+                break;
+            case CollectionEditKind.Replace:
+                _ = ReplaceAt(edit.Index, (T)edit.Item!);
+                break;
+            case CollectionEditKind.Move:
+                RequireItemAt(edit.Index, edit.Item);
+                _ = MoveItem(edit.Index, edit.PreviousIndex);
+                break;
+            case CollectionEditKind.Clear:
+                var items = new T[edit.Items!.Length];
+                for (int i = 0; i < items.Length; i++)
+                {
+                    items[i] = (T)edit.Items[i];
+                }
+
+                AttachRangeAt(0, items);
+                break;
+            default:
+                throw new InvalidOperationException("Unknown collection edit " + edit.Kind.ToString() + ".");
+        }
+
+        if (edit.AnchorsBefore is { } anchors)
+        {
+            edit.Preserved!.RestorePayloads(anchors);
+        }
+    }
+
+    /// <inheritdoc/>
+    object IJournaledCollection.Owner => _owner;
+
+    // Reports a structural change to the open journal; the change is recorded right after when the owner is versioned.
+    private void Journal(
+        PresentationVersion? journaled,
+        bool versioned,
+        CollectionEditKind kind,
+        int index,
+        int previousIndex,
+        int count,
+        ModelNode? item,
+        ModelNode[]? items,
+        PreservedContent? preserved,
+        PreservedPayload[]? anchors)
+    {
+        if (journaled is null)
+        {
+            return;
+        }
+
+        journaled.Journal!.OnCollectionChanged(new CollectionEdit(this, kind, index, previousIndex, count, item, items, anchors is null ? null : preserved, anchors));
+        if (versioned)
+        {
+            journaled.MarkJournaled();
+        }
+    }
+
+    private void RequireItemAt(int index, ModelNode? item)
+    {
+        if ((uint)index >= (uint)_items.Count || !ReferenceEquals(_items[index], item))
+        {
+            throw new InvalidOperationException(
+                "The journal of a transaction is out of step with the collection of " + DescribeOwner() + ": the item it changed is no longer at position "
+                + index.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".");
+        }
+    }
+
+    private string DescribeOwner()
+    {
+        return _owner is ModelNode node ? node.DiagnosticName : "the presentation";
     }
 
     /// <summary>

@@ -249,7 +249,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.03.06 — Transactions and rollback
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: L
 - Depends on: T01.04.03, T01.05.01, T01.07.02
 - Spec: FR-AIX-031, FR-AIX-140

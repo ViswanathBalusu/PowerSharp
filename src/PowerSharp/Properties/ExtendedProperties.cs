@@ -267,6 +267,7 @@ public sealed class ExtendedProperties : ModelNode
             return;
         }
 
+        ModelProperty.WillSet(this, ref _headingPairs);
         _headingPairs = copy.Length == 0 ? s_noHeadingPairs : Array.AsReadOnly(copy);
         OnChanged(ChangeKind.Property);
     }
@@ -290,6 +291,7 @@ public sealed class ExtendedProperties : ModelNode
             return;
         }
 
+        ModelProperty.WillSet(this, ref _titlesOfParts);
         _titlesOfParts = copy.Length == 0 ? s_noTitles : Array.AsReadOnly(copy);
         OnChanged(ChangeKind.Property);
     }

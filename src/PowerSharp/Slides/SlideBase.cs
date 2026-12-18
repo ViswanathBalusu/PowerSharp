@@ -87,6 +87,7 @@ public abstract class SlideBase : ModelNode
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _name);
             _name = value;
             OnChanged(ChangeKind.Property);
         }
@@ -107,6 +108,7 @@ public abstract class SlideBase : ModelNode
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _creationId);
             _creationId = value;
             OnChanged(ChangeKind.Property);
         }

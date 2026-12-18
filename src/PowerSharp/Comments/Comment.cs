@@ -98,6 +98,7 @@ public sealed partial class Comment : ModelNode, IAuthoredComment
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _text);
             _text = value;
             RichBodyXml = null;
             OnChanged(ChangeKind.Property);
@@ -119,6 +120,7 @@ public sealed partial class Comment : ModelNode, IAuthoredComment
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _created);
             _created = value;
             OnChanged(ChangeKind.Property);
         }
@@ -139,6 +141,7 @@ public sealed partial class Comment : ModelNode, IAuthoredComment
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _position);
             _position = value;
             OnChanged(ChangeKind.Property);
         }
@@ -171,6 +174,7 @@ public sealed partial class Comment : ModelNode, IAuthoredComment
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _status);
             _status = status;
             OnChanged(ChangeKind.Property);
         }
@@ -388,6 +392,7 @@ public sealed partial class Comment : ModelNode, IAuthoredComment
             return;
         }
 
+        ModelProperty.WillSet(this, ref _anchor);
         _anchor = anchor is SlideAnchor ? null : anchor;
         OnChanged(ChangeKind.Property);
     }
@@ -418,6 +423,7 @@ public sealed partial class Comment : ModelNode, IAuthoredComment
                 "Cannot set " + property + " on " + DiagnosticName + ": it is a reply, and replies have no " + property + ".");
         }
 
+        ModelProperty.WillSet(this, ref field);
         field = value;
         OnChanged(ChangeKind.Property);
     }

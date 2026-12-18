@@ -84,6 +84,7 @@ public sealed partial class Slide : SlideBase
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _hidden);
             _hidden = value;
             OnChanged(ChangeKind.Property);
         }
@@ -104,6 +105,7 @@ public sealed partial class Slide : SlideBase
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _showMasterShapes);
             _showMasterShapes = value;
             OnChanged(ChangeKind.Property);
         }
@@ -123,6 +125,7 @@ public sealed partial class Slide : SlideBase
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _showMasterPlaceholderAnimations);
             _showMasterPlaceholderAnimations = value;
             OnChanged(ChangeKind.Property);
         }

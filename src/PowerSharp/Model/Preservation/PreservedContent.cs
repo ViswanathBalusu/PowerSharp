@@ -172,6 +172,7 @@ public sealed class PreservedContent : IReadOnlyList<PreservedPayload>
 
         var stamp = PresentationVersion.Find(_owner);
         using var mutation = MutationScope.Begin(stamp);
+        JournalChanging();
         _payloads.Add(payload);
         _owner.OnChanged(ChangeKind.Property);
     }
@@ -201,6 +202,7 @@ public sealed class PreservedContent : IReadOnlyList<PreservedPayload>
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _payloads.Count);
         var stamp = PresentationVersion.Find(_owner);
         using var mutation = MutationScope.Begin(stamp);
+        JournalChanging();
         _payloads.RemoveAt(index);
         _owner.OnChanged(ChangeKind.Property);
     }
@@ -215,8 +217,28 @@ public sealed class PreservedContent : IReadOnlyList<PreservedPayload>
 
         var stamp = PresentationVersion.Find(_owner);
         using var mutation = MutationScope.Begin(stamp);
+        JournalChanging();
         _payloads.Clear();
         _owner.OnChanged(ChangeKind.Property);
+    }
+
+    /// <summary>Returns the payloads in list order, for a transaction that may have to put them back (FR-AIX-140).</summary>
+    /// <returns>A copy of the list; the payloads are immutable and shared.</returns>
+    internal PreservedPayload[] SnapshotPayloads()
+    {
+        return [.. _payloads];
+    }
+
+    /// <summary>
+    /// Puts back the payloads that <see cref="SnapshotPayloads"/> returned, anchors included. A rollback calls it with the journal
+    /// suspended; it is not a mutation of its own (the rollback records one change for everything it undoes).
+    /// </summary>
+    /// <param name="payloads">The payloads, in list order.</param>
+    internal void RestorePayloads(PreservedPayload[] payloads)
+    {
+        ArgumentNullException.ThrowIfNull(payloads);
+        _payloads.Clear();
+        _payloads.AddRange(payloads);
     }
 
     /// <summary>Shifts the anchors for a known child inserted at <paramref name="index"/>; called inside the structural mutation.</summary>
@@ -257,5 +279,21 @@ public sealed class PreservedContent : IReadOnlyList<PreservedPayload>
     {
         OnChildrenRemoved(fromIndex, 1);
         OnChildInserted(toIndex);
+    }
+
+    // Tells the open transaction, if any, that the list is about to change; the owner records the change right after.
+    private void JournalChanging()
+    {
+        PresentationVersion? journaled = ModelJournal.Find(_owner, out bool versioned);
+        if (journaled is null)
+        {
+            return;
+        }
+
+        journaled.Journal!.OnPreservedChanging(this);
+        if (versioned)
+        {
+            journaled.MarkJournaled();
+        }
     }
 }

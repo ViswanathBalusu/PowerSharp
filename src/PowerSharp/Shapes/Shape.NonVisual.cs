@@ -38,6 +38,7 @@ public abstract partial class Shape
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _name);
             _name = value;
             OnChanged(ChangeKind.Property);
         }
@@ -60,6 +61,7 @@ public abstract partial class Shape
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _altText);
             _altText = value;
             OnChanged(ChangeKind.Property);
         }
@@ -81,6 +83,7 @@ public abstract partial class Shape
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _altTextTitle);
             _altTextTitle = value;
             OnChanged(ChangeKind.Property);
         }
@@ -100,6 +103,7 @@ public abstract partial class Shape
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _isHidden);
             _isHidden = value;
             OnChanged(ChangeKind.Property);
         }
@@ -119,6 +123,7 @@ public abstract partial class Shape
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _isPhoto);
             _isPhoto = value;
             OnChanged(ChangeKind.Property);
         }
@@ -138,6 +143,7 @@ public abstract partial class Shape
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _isUserDrawn);
             _isUserDrawn = value;
             OnChanged(ChangeKind.Property);
         }
@@ -179,7 +185,9 @@ public abstract partial class Shape
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _blackWhiteMode);
             _blackWhiteMode = value;
+            ModelProperty.WillSet(this, ref _unknownBlackWhiteModeToken);
             _unknownBlackWhiteModeToken = null;
             OnChanged(ChangeKind.Property);
         }
@@ -214,7 +222,9 @@ public abstract partial class Shape
             return;
         }
 
+        ModelProperty.WillSet(this, ref _blackWhiteMode);
         _blackWhiteMode = mode;
+        ModelProperty.WillSet(this, ref _unknownBlackWhiteModeToken);
         _unknownBlackWhiteModeToken = raw;
         OnChanged(ChangeKind.Property);
     }

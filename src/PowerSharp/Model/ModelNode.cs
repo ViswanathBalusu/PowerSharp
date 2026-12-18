@@ -33,7 +33,9 @@ namespace PowerSharp;
 public abstract class ModelNode
 {
     // The owner is a ModelNode (the parent), a Presentation (a top-level node) or null (detached). One field keeps the
-    // invariant "exactly one owner" structural: there is no second link that could disagree with the first.
+    // invariant "exactly one owner" structural: there is no second link that could disagree with the first. A detached root
+    // that an open transaction tracks (it was removed, or received a removed node, inside the transaction) holds the version
+    // stamp of that transaction's presentation instead of null: it is detached in every other respect (FR-AIX-140).
     private object? _owner;
 
     // Allocated on first use: most nodes carry no preserved content (spec 01 section 6.4).
@@ -92,10 +94,34 @@ public abstract class ModelNode
     }
 
     /// <summary>Gets the current owner: the parent node, the presentation, or <see langword="null"/> when detached.</summary>
-    internal object? Owner => _owner;
+    internal object? Owner => _owner is PresentationVersion ? null : _owner;
 
     /// <summary>Gets a value indicating whether the node has an owner.</summary>
-    internal bool IsAttached => _owner is not null;
+    internal bool IsAttached => Owner is not null;
+
+    /// <summary>Gets the topmost node of the chain of owners: this node when it has no parent.</summary>
+    internal ModelNode SubtreeRoot
+    {
+        get
+        {
+            ModelNode node = this;
+            while (node._owner is ModelNode parent)
+            {
+                node = parent;
+            }
+
+            return node;
+        }
+    }
+
+    /// <summary>
+    /// Gets what owns <see cref="SubtreeRoot"/>: the presentation, the version stamp of the presentation whose open transaction tracks the
+    /// detached subtree, or <see langword="null"/>.
+    /// </summary>
+    internal object? RootOwner => SubtreeRoot._owner;
+
+    /// <summary>Gets the stamp whose transaction tracks this detached node, or <see langword="null"/> when no transaction does.</summary>
+    internal PresentationVersion? TrackedBy => _owner as PresentationVersion;
 
     /// <summary>Gets the preserved content if it was allocated, without allocating it.</summary>
     internal PreservedContent? PreservedOrNull => Volatile.Read(ref _preserved);
@@ -188,7 +214,7 @@ public abstract class ModelNode
     /// </exception>
     internal void ThrowIfCannotAttachTo(object owner)
     {
-        if (_owner is not null)
+        if (_owner is not null and not PresentationVersion)
         {
             string where = ReferenceEquals(_owner, owner) ? " already" : string.Empty;
             throw new InvalidOperationException(
@@ -205,9 +231,33 @@ public abstract class ModelNode
     }
 
     /// <summary>Removes the link to the owner. The node keeps its subtree. Detaching a detached node does nothing.</summary>
-    internal void Detach()
+    /// <param name="trackedBy">
+    /// The stamp whose open transaction journaled the removal, so that it keeps tracking the detached subtree, or
+    /// <see langword="null"/>.
+    /// </param>
+    internal void Detach(PresentationVersion? trackedBy = null)
     {
-        _owner = null;
+        _owner = trackedBy;
+    }
+
+    /// <summary>Makes the open transaction of <paramref name="stamp"/> track this detached root, which has no owner.</summary>
+    /// <param name="stamp">The stamp of the transaction's presentation.</param>
+    internal void Track(PresentationVersion stamp)
+    {
+        if (_owner is null)
+        {
+            _owner = stamp;
+        }
+    }
+
+    /// <summary>Ends the tracking of this detached root by the transaction of <paramref name="stamp"/>; it is then plainly detached.</summary>
+    /// <param name="stamp">The stamp of the transaction's presentation.</param>
+    internal void Untrack(PresentationVersion stamp)
+    {
+        if (ReferenceEquals(_owner, stamp))
+        {
+            _owner = null;
+        }
     }
 
     /// <summary>
@@ -216,11 +266,33 @@ public abstract class ModelNode
     /// does nothing.
     /// </summary>
     /// <typeparam name="TChild">The type of the slot.</typeparam>
-    /// <param name="slot">The field that holds the child.</param>
+    /// <param name="slot">
+    /// The field that holds the child: an instance field of this node, because a transaction restores it by its position in the
+    /// node (<c>JournaledFieldTests</c>). A slot in an array uses <see cref="SetChildAt{TChild}"/>.
+    /// </param>
     /// <param name="value">The new child, or <see langword="null"/> to empty the slot.</param>
     /// <returns><see langword="true"/> when the slot changed.</returns>
     /// <exception cref="InvalidOperationException"><paramref name="value"/> is owned elsewhere or would form a cycle.</exception>
     private protected bool SetChild<TChild>(ref TChild? slot, TChild? value)
+        where TChild : ModelNode
+    {
+        return SetChildCore(ref slot, value, null, -1);
+    }
+
+    /// <summary>Replaces the node held in an element of an array of single-child slots of this node, like <see cref="SetChild{TChild}"/>.</summary>
+    /// <typeparam name="TChild">The type of the slots.</typeparam>
+    /// <param name="slots">The array, held by this node.</param>
+    /// <param name="index">The index of the slot.</param>
+    /// <param name="value">The new child, or <see langword="null"/> to empty the slot.</param>
+    /// <returns><see langword="true"/> when the slot changed.</returns>
+    /// <exception cref="InvalidOperationException"><paramref name="value"/> is owned elsewhere or would form a cycle.</exception>
+    private protected bool SetChildAt<TChild>(TChild?[] slots, int index, TChild? value)
+        where TChild : ModelNode
+    {
+        return SetChildCore(ref slots[index], value, slots, index);
+    }
+
+    private bool SetChildCore<TChild>(ref TChild? slot, TChild? value, TChild?[]? slots, int index)
         where TChild : ModelNode
     {
         if (ReferenceEquals(slot, value))
@@ -231,9 +303,17 @@ public abstract class ModelNode
         var stamp = PresentationVersion.Find(this);
         using var mutation = MutationScope.Begin(stamp);
         TChild? old = slot;
+        value?.ThrowIfCannotAttachTo(this);
+        PresentationVersion? journaled = ModelJournal.FindForAttach(this, value, out bool versioned);
         value?.AttachTo(this);
-        old?.Detach();
+        journaled?.Journal!.OnSlotChanging(this, ref slot, slots, index);
+        old?.Detach(journaled);
         slot = value;
+        if (versioned)
+        {
+            journaled!.MarkJournaled();
+        }
+
         if (old is null)
         {
             stamp?.Record(ChangeKind.Insert, this, value);

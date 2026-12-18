@@ -90,7 +90,9 @@ public sealed class Connector : Shape
             return;
         }
 
+        ModelProperty.WillSet(this, ref _start);
         _start = start;
+        ModelProperty.WillSet(this, ref _end);
         _end = end;
         OnChanged(ChangeKind.Property);
     }

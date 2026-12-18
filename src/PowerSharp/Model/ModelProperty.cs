@@ -14,7 +14,7 @@ internal static class ModelProperty
     /// <summary>Stores <paramref name="value"/> in <paramref name="field"/> and records one property mutation of <paramref name="node"/> when the value differs.</summary>
     /// <typeparam name="T">The type of the property, compared with its default equality.</typeparam>
     /// <param name="node">The node that owns the property.</param>
-    /// <param name="field">The field that holds the value.</param>
+    /// <param name="field">The field that holds the value: an instance field of <paramref name="node"/>, so that an open transaction can write the old value back (FR-AIX-140).</param>
     /// <param name="value">The new value.</param>
     /// <returns><see langword="true"/> when the value changed and the mutation was recorded.</returns>
     internal static bool Set<T>(ModelNode node, ref T field, T value)
@@ -24,9 +24,23 @@ internal static class ModelProperty
             return false;
         }
 
+        ModelJournal.FieldChanging(node, ref field);
         field = value;
         node.OnChanged(ChangeKind.Property);
         return true;
+    }
+
+    /// <summary>
+    /// Tells the open transaction, if any, that an instance field of <paramref name="node"/> is about to be overwritten by a setter
+    /// that records the change itself through <see cref="ModelNode.OnChanged"/> right after (FR-AIX-140). Call it immediately
+    /// before the assignment and after every check that can fail; a setter that assigns several fields calls it once per field.
+    /// </summary>
+    /// <typeparam name="T">The type of the field.</typeparam>
+    /// <param name="node">The node that owns the field.</param>
+    /// <param name="field">An instance field of <paramref name="node"/>, still holding the old value.</param>
+    internal static void WillSet<T>(ModelNode node, ref T field)
+    {
+        ModelJournal.FieldChanging(node, ref field);
     }
 
     /// <summary>Throws when <paramref name="value"/> is not a member of the enumeration, so that a cast cannot smuggle an invalid value into the model.</summary>

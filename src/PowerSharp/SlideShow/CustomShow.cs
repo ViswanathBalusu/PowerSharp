@@ -97,6 +97,7 @@ public sealed class CustomShow : ModelNode
             return;
         }
 
+        ModelJournal.ListChanging(this, _slides);
         _slides.Clear();
         _slides.AddRange(copy);
         OnChanged(ChangeKind.Property);
@@ -152,11 +153,13 @@ public sealed class CustomShow : ModelNode
     /// <returns><see langword="true"/> when the slide was in the list.</returns>
     internal bool RemoveSlide(Slide slide)
     {
-        int removed = _slides.RemoveAll(candidate => ReferenceEquals(candidate, slide));
-        if (removed == 0)
+        if (!_slides.Exists(candidate => ReferenceEquals(candidate, slide)))
         {
             return false;
         }
+
+        ModelJournal.ListChanging(this, _slides);
+        _ = _slides.RemoveAll(candidate => ReferenceEquals(candidate, slide));
 
         OnChanged(ChangeKind.Property);
         return true;

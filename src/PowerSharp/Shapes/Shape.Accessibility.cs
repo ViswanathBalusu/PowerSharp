@@ -37,6 +37,7 @@ public abstract partial class Shape
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _decorative);
             _decorative = value ? true : null;
             OnChanged(ChangeKind.Property);
         }

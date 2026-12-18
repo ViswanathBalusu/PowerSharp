@@ -10,12 +10,23 @@ namespace PowerSharp;
 // CommentStorageConverter drives the switch.
 public sealed partial class Comment
 {
+    private string? _richBodyXml;
+
     /// <summary>
     /// Gets or sets the XML of the rich <c>p188:txBody</c> of a modern comment as the file holds it, or <see langword="null"/> when
     /// the body is plain paragraphs of <see cref="Text"/> (FR-DOM-171). Setting <see cref="Text"/> to another value clears it; the
     /// storage conversion to legacy drops it. A format reader sets it only for a body that plain paragraphs would not reproduce.
     /// </summary>
-    internal string? RichBodyXml { get; set; }
+    internal string? RichBodyXml
+    {
+        get => _richBodyXml;
+        set
+        {
+            // Not versioned on its own: it changes as part of a change of the text or of the storage (FR-AIX-140).
+            ModelJournal.UnversionedFieldChanging(this, ref _richBodyXml);
+            _richBodyXml = value;
+        }
+    }
 
     /// <summary>
     /// Gets or sets the GUID of a modern comment (<c>p188:cm@id</c>), or <see langword="null"/> while none is assigned: the comment

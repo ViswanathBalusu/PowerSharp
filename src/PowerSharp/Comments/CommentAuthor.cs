@@ -72,6 +72,7 @@ public sealed class CommentAuthor : ModelNode
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _name);
             _name = value;
             OnChanged(ChangeKind.Property);
         }
@@ -90,6 +91,7 @@ public sealed class CommentAuthor : ModelNode
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _initials);
             _initials = value;
             OnChanged(ChangeKind.Property);
         }
@@ -123,6 +125,7 @@ public sealed class CommentAuthor : ModelNode
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _userId);
             _userId = value;
             OnChanged(ChangeKind.Property);
         }
@@ -142,6 +145,7 @@ public sealed class CommentAuthor : ModelNode
                 return;
             }
 
+            ModelProperty.WillSet(this, ref _providerId);
             _providerId = value;
             OnChanged(ChangeKind.Property);
         }
@@ -187,6 +191,7 @@ public sealed class CommentAuthor : ModelNode
             return;
         }
 
+        ModelProperty.WillSet(this, ref _legacyId);
         _legacyId = id;
         OnChanged(ChangeKind.Property);
     }
@@ -200,6 +205,7 @@ public sealed class CommentAuthor : ModelNode
             return;
         }
 
+        ModelProperty.WillSet(this, ref _modernId);
         _modernId = id;
         OnChanged(ChangeKind.Property);
     }
@@ -213,6 +219,7 @@ public sealed class CommentAuthor : ModelNode
             return;
         }
 
+        ModelProperty.WillSet(this, ref _colorIndex);
         _colorIndex = value;
         OnChanged(ChangeKind.Property);
     }
@@ -222,6 +229,7 @@ public sealed class CommentAuthor : ModelNode
     internal void RegisterComment(IAuthoredComment comment)
     {
         ArgumentNullException.ThrowIfNull(comment);
+        ModelJournal.ListChanging(this, _comments, recorded: false);
         _comments.Add(comment);
     }
 
@@ -242,6 +250,7 @@ public sealed class CommentAuthor : ModelNode
         {
             if (ReferenceEquals(_comments[i], comment))
             {
+                ModelJournal.ListChanging(this, _comments, recorded: false);
                 _comments.RemoveAt(i);
                 return;
             }
@@ -270,6 +279,7 @@ public sealed class CommentAuthor : ModelNode
         }
         finally
         {
+            ModelJournal.ListChanging(this, _comments, recorded: false);
             _comments.Clear();
             _removingComments = false;
         }

@@ -1,0 +1,303 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System.Collections.Generic;
+
+namespace PowerSharp.Agent.Transactions;
+
+/// <summary>The kind of a <see cref="ChangeRecord"/>.</summary>
+internal enum ChangeRecordKind
+{
+    /// <summary>A property value (a field) of a node or of the presentation changed; preserved payloads and blob references held in fields included.</summary>
+    Property,
+
+    /// <summary>The node held in a single-child slot was put in, taken out or replaced.</summary>
+    Slot,
+
+    /// <summary>A node was inserted into a collection.</summary>
+    Insert,
+
+    /// <summary>Several nodes were inserted into a collection as one mutation.</summary>
+    InsertRange,
+
+    /// <summary>A node was removed from a collection.</summary>
+    Remove,
+
+    /// <summary>The node at one position of a collection was replaced by another.</summary>
+    Replace,
+
+    /// <summary>A node moved inside its collection.</summary>
+    Move,
+
+    /// <summary>Every node of a collection was removed.</summary>
+    Clear,
+
+    /// <summary>The preserved payloads of a node changed.</summary>
+    Preserved,
+
+    /// <summary>A list or set of values held by a node changed in place.</summary>
+    Values,
+
+    /// <summary>A detached subtree started being tracked by the transaction; bookkeeping, not a change of the deck.</summary>
+    Tracking,
+
+    /// <summary>A mutation that did not describe itself to the transaction; it cannot be undone.</summary>
+    Irreversible,
+}
+
+/// <summary>
+/// One reversible change recorded by a <see cref="DeckTransaction"/> (spec 38 section 6.2, FR-AIX-140): what changed, and how to
+/// put it back. Records are undone in reverse order, each against the state that the records after it left once they were undone,
+/// which is exactly the state just after the change it describes.
+/// </summary>
+internal abstract class ChangeRecord
+{
+    private protected ChangeRecord(ChangeRecordKind kind, object scope, ModelNode? node)
+    {
+        Kind = kind;
+        Scope = scope;
+        Node = node;
+    }
+
+    /// <summary>Gets the kind of the change.</summary>
+    public ChangeRecordKind Kind { get; }
+
+    /// <summary>
+    /// Gets the node or presentation whose state or children changed: the owner of the collection or slot for structural changes,
+    /// the node itself for property changes.
+    /// </summary>
+    public object Scope { get; }
+
+    /// <summary>Gets the node that was changed, inserted, removed, moved, replaced or put into a slot, or <see langword="null"/>.</summary>
+    public ModelNode? Node { get; }
+
+    /// <summary>Gets a value indicating whether the change can be undone.</summary>
+    public bool IsReversible => Kind != ChangeRecordKind.Irreversible;
+
+    /// <summary>Undoes the change. Called by the transaction, in reverse order, with its journal suspended.</summary>
+    internal abstract void Undo();
+
+    /// <summary>Records the undo of a change of <paramref name="scope"/> with the version stamp, so that caches and the layout state of text follow it.</summary>
+    /// <param name="scope">The node or presentation that the undo changed.</param>
+    private protected static void Touch(object scope)
+    {
+        if (scope is ModelNode node)
+        {
+            node.OnChanged(ChangeKind.Property);
+        }
+    }
+}
+
+/// <summary>A changed field of a node or of the presentation; the undo writes the old value back.</summary>
+/// <typeparam name="T">The type of the field.</typeparam>
+internal sealed class FieldChangeRecord<T> : ChangeRecord
+{
+    private readonly nint _offset;
+    private readonly T _oldValue;
+
+    internal FieldChangeRecord(object owner, nint offset, T oldValue)
+        : base(ChangeRecordKind.Property, owner, owner as ModelNode)
+    {
+        _offset = offset;
+        _oldValue = oldValue;
+    }
+
+    /// <summary>Gets the value the field held before the change.</summary>
+    public T OldValue => _oldValue;
+
+    /// <inheritdoc/>
+    internal override void Undo()
+    {
+        FieldAddress.At<T>(Scope, _offset) = _oldValue;
+        Touch(Scope);
+    }
+}
+
+/// <summary>A changed single-child slot: the undo puts the old child back, attached, and detaches the child that replaced it.</summary>
+/// <typeparam name="TChild">The type of the slot.</typeparam>
+internal sealed class SlotChangeRecord<TChild> : ChangeRecord
+    where TChild : ModelNode
+{
+    private readonly ModelNode _owner;
+    private readonly nint _offset;
+    private readonly TChild?[]? _slots;
+    private readonly int _index;
+    private readonly TChild? _oldChild;
+
+    /// <summary>Records a slot that is a field of <paramref name="owner"/>, by its byte offset in the node.</summary>
+    internal SlotChangeRecord(ModelNode owner, nint offset, TChild? oldChild)
+        : base(ChangeRecordKind.Slot, owner, oldChild)
+    {
+        _owner = owner;
+        _offset = offset;
+        _oldChild = oldChild;
+    }
+
+    /// <summary>Records a slot that is an element of an array held by <paramref name="owner"/>.</summary>
+    internal SlotChangeRecord(ModelNode owner, TChild?[] slots, int index, TChild? oldChild)
+        : base(ChangeRecordKind.Slot, owner, oldChild)
+    {
+        _owner = owner;
+        _slots = slots;
+        _index = index;
+        _oldChild = oldChild;
+    }
+
+    /// <inheritdoc/>
+    internal override void Undo()
+    {
+        ref TChild? slot = ref _slots is null ? ref FieldAddress.At<TChild?>(_owner, _offset) : ref _slots[_index];
+        TChild? current = slot;
+        if (ReferenceEquals(current, _oldChild))
+        {
+            return;
+        }
+
+        current?.Detach();
+        _oldChild?.AttachTo(_owner);
+        slot = _oldChild;
+        Touch(_owner);
+    }
+}
+
+/// <summary>A structural change of a collection; the undo runs the inverse change through the collection's own mutators.</summary>
+internal sealed class CollectionChangeRecord : ChangeRecord
+{
+    private readonly CollectionEdit _edit;
+
+    internal CollectionChangeRecord(in CollectionEdit edit)
+        : base(KindOf(edit.Kind), edit.Collection.Owner, edit.Item)
+    {
+        _edit = edit;
+    }
+
+    /// <summary>Gets the position after the change; for a range, the position of its first item.</summary>
+    public int Index => _edit.Index;
+
+    /// <summary>Gets the position before a move, else -1.</summary>
+    public int PreviousIndex => _edit.PreviousIndex;
+
+    /// <summary>Gets the nodes a clear removed, in their former order, or an empty list.</summary>
+    public IReadOnlyList<ModelNode> Removed => _edit.Items ?? [];
+
+    /// <inheritdoc/>
+    internal override void Undo()
+    {
+        _edit.Collection.Undo(in _edit);
+    }
+
+    private static ChangeRecordKind KindOf(CollectionEditKind kind)
+    {
+        return kind switch
+        {
+            CollectionEditKind.Insert => ChangeRecordKind.Insert,
+            CollectionEditKind.InsertRange => ChangeRecordKind.InsertRange,
+            CollectionEditKind.Remove => ChangeRecordKind.Remove,
+            CollectionEditKind.Replace => ChangeRecordKind.Replace,
+            CollectionEditKind.Move => ChangeRecordKind.Move,
+            _ => ChangeRecordKind.Clear,
+        };
+    }
+}
+
+/// <summary>A change of the preserved payloads of a node; the undo puts the old list back, anchors included.</summary>
+internal sealed class PreservedChangeRecord : ChangeRecord
+{
+    private readonly PreservedContent _content;
+    private readonly PreservedPayload[] _before;
+
+    internal PreservedChangeRecord(PreservedContent content)
+        : base(ChangeRecordKind.Preserved, content.Owner, content.Owner)
+    {
+        _content = content;
+        _before = content.SnapshotPayloads();
+    }
+
+    /// <inheritdoc/>
+    internal override void Undo()
+    {
+        _content.RestorePayloads(_before);
+        Touch(_content.Owner);
+    }
+}
+
+/// <summary>An in-place change of a list held by a node; the undo puts the old items back.</summary>
+/// <typeparam name="T">The item type.</typeparam>
+internal sealed class ListChangeRecord<T> : ChangeRecord
+{
+    private readonly List<T> _list;
+    private readonly T[] _before;
+
+    internal ListChangeRecord(ModelNode owner, List<T> list)
+        : base(ChangeRecordKind.Values, owner, owner)
+    {
+        _list = list;
+        _before = [.. list];
+    }
+
+    /// <inheritdoc/>
+    internal override void Undo()
+    {
+        _list.Clear();
+        _list.AddRange(_before);
+        Touch(Scope);
+    }
+}
+
+/// <summary>An in-place change of a set held by a node; the undo puts the old members back.</summary>
+/// <typeparam name="T">The member type.</typeparam>
+internal sealed class SetChangeRecord<T> : ChangeRecord
+{
+    private readonly HashSet<T> _set;
+    private readonly T[] _before;
+
+    internal SetChangeRecord(ModelNode owner, HashSet<T> set)
+        : base(ChangeRecordKind.Values, owner, owner)
+    {
+        _set = set;
+        _before = [.. set];
+    }
+
+    /// <inheritdoc/>
+    internal override void Undo()
+    {
+        _set.Clear();
+        _set.UnionWith(_before);
+        Touch(Scope);
+    }
+}
+
+/// <summary>A detached root that the transaction started tracking; the undo ends the tracking.</summary>
+internal sealed class TrackingRecord : ChangeRecord
+{
+    private readonly PresentationVersion _stamp;
+
+    internal TrackingRecord(ModelNode root, PresentationVersion stamp)
+        : base(ChangeRecordKind.Tracking, root, root)
+    {
+        _stamp = stamp;
+    }
+
+    /// <inheritdoc/>
+    internal override void Undo()
+    {
+        Node!.Untrack(_stamp);
+    }
+}
+
+/// <summary>A mutation that did not describe itself to the transaction: it is kept for the report, and its undo does nothing.</summary>
+internal sealed class IrreversibleChangeRecord : ChangeRecord
+{
+    internal IrreversibleChangeRecord(ChangeKind change, object scope, ModelNode? node)
+        : base(ChangeRecordKind.Irreversible, scope, node)
+    {
+        Change = change;
+    }
+
+    /// <summary>Gets the kind of the mutation as the version stamp saw it.</summary>
+    public ChangeKind Change { get; }
+
+    /// <inheritdoc/>
+    internal override void Undo()
+    {
+    }
+}

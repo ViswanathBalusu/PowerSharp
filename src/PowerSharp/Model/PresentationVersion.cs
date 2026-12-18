@@ -107,6 +107,10 @@ internal sealed class PresentationVersion
     // The detector of concurrent mutation (FR-ARC-071); null when it is off, which is the Release default.
     private MutationGuard? _guard = MutationGuard.CreateDefault();
 
+    // The journal of the open transaction (FR-AIX-140), and whether the mutation about to be recorded has described itself to it.
+    private IChangeJournal? _journal;
+    private bool _journaled;
+
     /// <summary>Gets the detector of concurrent mutation of this presentation, or <see langword="null"/> when detection is off.</summary>
     internal MutationGuard? Guard => _guard;
 
@@ -129,6 +133,34 @@ internal sealed class PresentationVersion
 
     /// <summary>Gets a value indicating whether anything observes changes, so callers can skip building snapshots for them.</summary>
     internal bool HasObservers => Changed is not null;
+
+    /// <summary>
+    /// Gets the journal of the transaction open on the presentation, or <see langword="null"/> when none is open or it is
+    /// suspended while it rolls back (spec 38 section 6.2, FR-AIX-140). Set it with <see cref="SetJournal"/>.
+    /// </summary>
+    internal IChangeJournal? Journal => _journal;
+
+    /// <summary>
+    /// Gets or sets the state the agent layer keeps for this presentation (its transaction events); the model does not read it.
+    /// </summary>
+    internal object? AgentState { get; set; }
+
+    /// <summary>Attaches, suspends or detaches the journal that receives the reversible description of every mutation.</summary>
+    /// <param name="journal">The journal, or <see langword="null"/>.</param>
+    internal void SetJournal(IChangeJournal? journal)
+    {
+        _journal = journal;
+        _journaled = false;
+    }
+
+    /// <summary>
+    /// Notes that the mutation about to be recorded described itself to <see cref="Journal"/>, so that <see cref="Record"/> does
+    /// not report it as one the journal cannot undo. Call it only when <see cref="Record"/> follows for this presentation.
+    /// </summary>
+    internal void MarkJournaled()
+    {
+        _journaled = true;
+    }
 
     /// <summary>
     /// Returns the version stamp of the presentation that <paramref name="scope"/> belongs to.
@@ -191,6 +223,67 @@ internal sealed class PresentationVersion
         ModelNode? previous = null,
         IReadOnlyList<ModelNode>? removed = null)
     {
+        if (_journal is { } journal)
+        {
+            if (_journaled)
+            {
+                _journaled = false;
+            }
+            else
+            {
+                journal.OnUnjournaledChange(kind, scope, node);
+            }
+        }
+
+        return RecordCore(kind, scope, node, index, previousIndex, previous, removed);
+    }
+
+    /// <summary>Opens a change batch: until <see cref="EndBatch(ModelNode)"/>, mutations of this presentation change the model but are not recorded one by one.</summary>
+    internal void BeginBatch()
+    {
+        _batchDepth++;
+    }
+
+    /// <summary>
+    /// Closes a change batch. When the outermost batch closes and a mutation happened inside it, records one
+    /// <see cref="ChangeKind.Property"/> change of <paramref name="scope"/> (the version increases once and observers see one
+    /// change of the content of <paramref name="scope"/>).
+    /// </summary>
+    /// <param name="scope">The node whose content the batch changed.</param>
+    internal void EndBatch(ModelNode scope)
+    {
+        EndBatch(scope, changed: false);
+    }
+
+    /// <summary>
+    /// Closes a change batch over any scope; see <see cref="EndBatch(ModelNode)"/>. A rollback uses it with the presentation as the
+    /// scope and <paramref name="changed"/> set when it undid anything, also changes that are not versioned on their own.
+    /// </summary>
+    /// <param name="scope">The node or presentation whose content the batch changed.</param>
+    /// <param name="changed"><see langword="true"/> to record the change even when no mutation inside the batch was recorded.</param>
+    internal void EndBatch(object scope, bool changed)
+    {
+        _batchChanged |= changed;
+        if (--_batchDepth > 0 || !_batchChanged)
+        {
+            return;
+        }
+
+        _batchChanged = false;
+
+        // The one change of a batch is made of mutations that were each journaled (or reported) already.
+        _ = RecordCore(ChangeKind.Property, scope, scope as ModelNode);
+    }
+
+    private long RecordCore(
+        ChangeKind kind,
+        object scope,
+        ModelNode? node,
+        int index = -1,
+        int previousIndex = -1,
+        ModelNode? previous = null,
+        IReadOnlyList<ModelNode>? removed = null)
+    {
         // The span of the recording, observers included, is a mutation as far as the detector is concerned. Structural
         // mutators already hold a scope that began before they changed their storage; the guard counts nested scopes of the
         // same thread.
@@ -206,28 +299,5 @@ internal sealed class PresentationVersion
         Action<PresentationChange>? observers = Changed;
         observers?.Invoke(new PresentationChange(version, kind, scope, node, index, previousIndex, previous, removed));
         return version;
-    }
-
-    /// <summary>Opens a change batch: until <see cref="EndBatch"/>, mutations of this presentation change the model but are not recorded one by one.</summary>
-    internal void BeginBatch()
-    {
-        _batchDepth++;
-    }
-
-    /// <summary>
-    /// Closes a change batch. When the outermost batch closes and a mutation happened inside it, records one
-    /// <see cref="ChangeKind.Property"/> change of <paramref name="scope"/> (the version increases once and observers see one
-    /// change of the content of <paramref name="scope"/>).
-    /// </summary>
-    /// <param name="scope">The node whose content the batch changed.</param>
-    internal void EndBatch(ModelNode scope)
-    {
-        if (--_batchDepth > 0 || !_batchChanged)
-        {
-            return;
-        }
-
-        _batchChanged = false;
-        _ = Record(ChangeKind.Property, scope, scope);
     }
 }
