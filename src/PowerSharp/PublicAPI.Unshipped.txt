@@ -8213,3 +8213,241 @@ static readonly PowerSharp.Formatting.LineProperties.MinWidth -> PowerSharp.Prim
 virtual PowerSharp.Formatting.LineJoin.EqualityContract.get -> System.Type!
 virtual PowerSharp.Formatting.LineJoin.Equals(PowerSharp.Formatting.LineJoin? other) -> bool
 virtual PowerSharp.Formatting.LineJoin.PrintMembers(System.Text.StringBuilder! builder) -> bool
+PowerSharp.Formatting.Backdrop3D
+PowerSharp.Formatting.Backdrop3D.<Clone>$() -> PowerSharp.Formatting.Backdrop3D!
+PowerSharp.Formatting.Backdrop3D.Anchor.get -> PowerSharp.Formatting.Point3D
+PowerSharp.Formatting.Backdrop3D.Anchor.init -> void
+PowerSharp.Formatting.Backdrop3D.Backdrop3D(PowerSharp.Formatting.Point3D Anchor, PowerSharp.Formatting.Vector3D Normal, PowerSharp.Formatting.Vector3D Up) -> void
+PowerSharp.Formatting.Backdrop3D.Deconstruct(out PowerSharp.Formatting.Point3D Anchor, out PowerSharp.Formatting.Vector3D Normal, out PowerSharp.Formatting.Vector3D Up) -> void
+PowerSharp.Formatting.Backdrop3D.Equals(PowerSharp.Formatting.Backdrop3D? other) -> bool
+PowerSharp.Formatting.Backdrop3D.Normal.get -> PowerSharp.Formatting.Vector3D
+PowerSharp.Formatting.Backdrop3D.Normal.init -> void
+PowerSharp.Formatting.Backdrop3D.Up.get -> PowerSharp.Formatting.Vector3D
+PowerSharp.Formatting.Backdrop3D.Up.init -> void
+PowerSharp.Formatting.Camera3D
+PowerSharp.Formatting.Camera3D.<Clone>$() -> PowerSharp.Formatting.Camera3D!
+PowerSharp.Formatting.Camera3D.Camera3D(PowerSharp.Formatting.PresetCamera Preset, PowerSharp.Primitives.Angle? FieldOfView, PowerSharp.Primitives.Ratio? Zoom, PowerSharp.Formatting.Rotation3D? Rotation, string? RawPresetToken = null) -> void
+PowerSharp.Formatting.Camera3D.Deconstruct(out PowerSharp.Formatting.PresetCamera Preset, out PowerSharp.Primitives.Angle? FieldOfView, out PowerSharp.Primitives.Ratio? Zoom, out PowerSharp.Formatting.Rotation3D? Rotation, out string? RawPresetToken) -> void
+PowerSharp.Formatting.Camera3D.Equals(PowerSharp.Formatting.Camera3D? other) -> bool
+PowerSharp.Formatting.Camera3D.FieldOfView.get -> PowerSharp.Primitives.Angle?
+PowerSharp.Formatting.Camera3D.FieldOfView.init -> void
+PowerSharp.Formatting.Camera3D.Preset.get -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.Camera3D.Preset.init -> void
+PowerSharp.Formatting.Camera3D.RawPresetToken.get -> string?
+PowerSharp.Formatting.Camera3D.RawPresetToken.init -> void
+PowerSharp.Formatting.Camera3D.Rotation.get -> PowerSharp.Formatting.Rotation3D?
+PowerSharp.Formatting.Camera3D.Rotation.init -> void
+PowerSharp.Formatting.Camera3D.Zoom.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.Formatting.Camera3D.Zoom.init -> void
+PowerSharp.Formatting.LightRig3D
+PowerSharp.Formatting.LightRig3D.<Clone>$() -> PowerSharp.Formatting.LightRig3D!
+PowerSharp.Formatting.LightRig3D.Deconstruct(out PowerSharp.Formatting.LightRigType Rig, out PowerSharp.Formatting.LightRigDirection Direction, out PowerSharp.Formatting.Rotation3D? Rotation, out string? RawRigToken, out string? RawDirectionToken) -> void
+PowerSharp.Formatting.LightRig3D.Direction.get -> PowerSharp.Formatting.LightRigDirection
+PowerSharp.Formatting.LightRig3D.Direction.init -> void
+PowerSharp.Formatting.LightRig3D.Equals(PowerSharp.Formatting.LightRig3D? other) -> bool
+PowerSharp.Formatting.LightRig3D.LightRig3D(PowerSharp.Formatting.LightRigType Rig, PowerSharp.Formatting.LightRigDirection Direction, PowerSharp.Formatting.Rotation3D? Rotation, string? RawRigToken = null, string? RawDirectionToken = null) -> void
+PowerSharp.Formatting.LightRig3D.RawDirectionToken.get -> string?
+PowerSharp.Formatting.LightRig3D.RawDirectionToken.init -> void
+PowerSharp.Formatting.LightRig3D.RawRigToken.get -> string?
+PowerSharp.Formatting.LightRig3D.RawRigToken.init -> void
+PowerSharp.Formatting.LightRig3D.Rig.get -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRig3D.Rig.init -> void
+PowerSharp.Formatting.LightRig3D.Rotation.get -> PowerSharp.Formatting.Rotation3D?
+PowerSharp.Formatting.LightRig3D.Rotation.init -> void
+PowerSharp.Formatting.LightRigDirection
+PowerSharp.Formatting.LightRigDirection.Bottom = 6 -> PowerSharp.Formatting.LightRigDirection
+PowerSharp.Formatting.LightRigDirection.BottomLeft = 5 -> PowerSharp.Formatting.LightRigDirection
+PowerSharp.Formatting.LightRigDirection.BottomRight = 7 -> PowerSharp.Formatting.LightRigDirection
+PowerSharp.Formatting.LightRigDirection.Left = 3 -> PowerSharp.Formatting.LightRigDirection
+PowerSharp.Formatting.LightRigDirection.Right = 4 -> PowerSharp.Formatting.LightRigDirection
+PowerSharp.Formatting.LightRigDirection.Top = 1 -> PowerSharp.Formatting.LightRigDirection
+PowerSharp.Formatting.LightRigDirection.TopLeft = 0 -> PowerSharp.Formatting.LightRigDirection
+PowerSharp.Formatting.LightRigDirection.TopRight = 2 -> PowerSharp.Formatting.LightRigDirection
+PowerSharp.Formatting.LightRigDirection.Unknown = 8 -> PowerSharp.Formatting.LightRigDirection
+PowerSharp.Formatting.LightRigDirectionTokens
+PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.Balanced = 13 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.BrightRoom = 26 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.Chilly = 21 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.Contrasting = 17 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.Flat = 23 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.Flood = 16 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.Freezing = 22 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.Glow = 25 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.Harsh = 15 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.LegacyFlat1 = 0 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.LegacyFlat2 = 1 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.LegacyFlat3 = 2 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.LegacyFlat4 = 3 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.LegacyHarsh1 = 8 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.LegacyHarsh2 = 9 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.LegacyHarsh3 = 10 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.LegacyHarsh4 = 11 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.LegacyNormal1 = 4 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.LegacyNormal2 = 5 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.LegacyNormal3 = 6 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.LegacyNormal4 = 7 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.Morning = 18 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.Soft = 14 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.Sunrise = 19 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.Sunset = 20 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.ThreePoint = 12 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.TwoPoint = 24 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigType.Unknown = 27 -> PowerSharp.Formatting.LightRigType
+PowerSharp.Formatting.LightRigTypeTokens
+PowerSharp.Formatting.Point3D
+PowerSharp.Formatting.Point3D.Deconstruct(out PowerSharp.Primitives.Length X, out PowerSharp.Primitives.Length Y, out PowerSharp.Primitives.Length Z) -> void
+PowerSharp.Formatting.Point3D.Equals(PowerSharp.Formatting.Point3D other) -> bool
+PowerSharp.Formatting.Point3D.Point3D() -> void
+PowerSharp.Formatting.Point3D.Point3D(PowerSharp.Primitives.Length X, PowerSharp.Primitives.Length Y, PowerSharp.Primitives.Length Z) -> void
+PowerSharp.Formatting.Point3D.X.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.Point3D.X.init -> void
+PowerSharp.Formatting.Point3D.Y.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.Point3D.Y.init -> void
+PowerSharp.Formatting.Point3D.Z.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.Point3D.Z.init -> void
+PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricBottomDown = 22 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricBottomUp = 21 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricLeftDown = 24 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricLeftUp = 23 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricOffAxis1Left = 27 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricOffAxis1Right = 28 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricOffAxis1Top = 29 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricOffAxis2Left = 30 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricOffAxis2Right = 31 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricOffAxis2Top = 32 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricOffAxis3Bottom = 35 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricOffAxis3Left = 33 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricOffAxis3Right = 34 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricOffAxis4Bottom = 38 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricOffAxis4Left = 36 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricOffAxis4Right = 37 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricRightDown = 26 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricRightUp = 25 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricTopDown = 20 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.IsometricTopUp = 19 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.LegacyObliqueBottom = 7 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.LegacyObliqueBottomLeft = 6 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.LegacyObliqueBottomRight = 8 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.LegacyObliqueFront = 4 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.LegacyObliqueLeft = 3 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.LegacyObliqueRight = 5 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.LegacyObliqueTop = 1 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.LegacyObliqueTopLeft = 0 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.LegacyObliqueTopRight = 2 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.LegacyPerspectiveBottom = 16 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.LegacyPerspectiveBottomLeft = 15 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.LegacyPerspectiveBottomRight = 17 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.LegacyPerspectiveFront = 13 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.LegacyPerspectiveLeft = 12 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.LegacyPerspectiveRight = 14 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.LegacyPerspectiveTop = 10 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.LegacyPerspectiveTopLeft = 9 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.LegacyPerspectiveTopRight = 11 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.ObliqueBottom = 45 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.ObliqueBottomLeft = 44 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.ObliqueBottomRight = 46 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.ObliqueLeft = 42 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.ObliqueRight = 43 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.ObliqueTop = 40 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.ObliqueTopLeft = 39 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.ObliqueTopRight = 41 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.OrthographicFront = 18 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.PerspectiveAbove = 50 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.PerspectiveAboveLeftFacing = 52 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.PerspectiveAboveRightFacing = 53 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.PerspectiveBelow = 51 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.PerspectiveContrastingLeftFacing = 54 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.PerspectiveContrastingRightFacing = 55 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.PerspectiveFront = 47 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.PerspectiveHeroicExtremeLeftFacing = 58 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.PerspectiveHeroicExtremeRightFacing = 59 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.PerspectiveHeroicLeftFacing = 56 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.PerspectiveHeroicRightFacing = 57 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.PerspectiveLeft = 48 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.PerspectiveRelaxed = 60 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.PerspectiveRelaxedModerately = 61 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.PerspectiveRight = 49 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCamera.Unknown = 62 -> PowerSharp.Formatting.PresetCamera
+PowerSharp.Formatting.PresetCameraTokens
+PowerSharp.Formatting.Rotation3D
+PowerSharp.Formatting.Rotation3D.Deconstruct(out PowerSharp.Primitives.Angle Latitude, out PowerSharp.Primitives.Angle Longitude, out PowerSharp.Primitives.Angle Revolution) -> void
+PowerSharp.Formatting.Rotation3D.Equals(PowerSharp.Formatting.Rotation3D other) -> bool
+PowerSharp.Formatting.Rotation3D.Latitude.get -> PowerSharp.Primitives.Angle
+PowerSharp.Formatting.Rotation3D.Latitude.init -> void
+PowerSharp.Formatting.Rotation3D.Longitude.get -> PowerSharp.Primitives.Angle
+PowerSharp.Formatting.Rotation3D.Longitude.init -> void
+PowerSharp.Formatting.Rotation3D.Revolution.get -> PowerSharp.Primitives.Angle
+PowerSharp.Formatting.Rotation3D.Revolution.init -> void
+PowerSharp.Formatting.Rotation3D.Rotation3D() -> void
+PowerSharp.Formatting.Rotation3D.Rotation3D(PowerSharp.Primitives.Angle Latitude, PowerSharp.Primitives.Angle Longitude, PowerSharp.Primitives.Angle Revolution) -> void
+PowerSharp.Formatting.Scene3D
+PowerSharp.Formatting.Scene3D.<Clone>$() -> PowerSharp.Formatting.Scene3D!
+PowerSharp.Formatting.Scene3D.Backdrop.get -> PowerSharp.Formatting.Backdrop3D?
+PowerSharp.Formatting.Scene3D.Backdrop.init -> void
+PowerSharp.Formatting.Scene3D.Camera.get -> PowerSharp.Formatting.Camera3D!
+PowerSharp.Formatting.Scene3D.Camera.init -> void
+PowerSharp.Formatting.Scene3D.Deconstruct(out PowerSharp.Formatting.Camera3D! camera, out PowerSharp.Formatting.LightRig3D! lightRig, out PowerSharp.Formatting.Backdrop3D? backdrop) -> void
+PowerSharp.Formatting.Scene3D.Equals(PowerSharp.Formatting.Scene3D? other) -> bool
+PowerSharp.Formatting.Scene3D.LightRig.get -> PowerSharp.Formatting.LightRig3D!
+PowerSharp.Formatting.Scene3D.LightRig.init -> void
+PowerSharp.Formatting.Scene3D.Scene3D(PowerSharp.Formatting.Camera3D! camera, PowerSharp.Formatting.LightRig3D! lightRig, PowerSharp.Formatting.Backdrop3D? backdrop) -> void
+PowerSharp.Formatting.Vector3D
+PowerSharp.Formatting.Vector3D.Deconstruct(out PowerSharp.Primitives.Length Dx, out PowerSharp.Primitives.Length Dy, out PowerSharp.Primitives.Length Dz) -> void
+PowerSharp.Formatting.Vector3D.Dx.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.Vector3D.Dx.init -> void
+PowerSharp.Formatting.Vector3D.Dy.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.Vector3D.Dy.init -> void
+PowerSharp.Formatting.Vector3D.Dz.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.Vector3D.Dz.init -> void
+PowerSharp.Formatting.Vector3D.Equals(PowerSharp.Formatting.Vector3D other) -> bool
+PowerSharp.Formatting.Vector3D.Vector3D() -> void
+PowerSharp.Formatting.Vector3D.Vector3D(PowerSharp.Primitives.Length Dx, PowerSharp.Primitives.Length Dy, PowerSharp.Primitives.Length Dz) -> void
+override PowerSharp.Formatting.Backdrop3D.Equals(object? obj) -> bool
+override PowerSharp.Formatting.Backdrop3D.GetHashCode() -> int
+override PowerSharp.Formatting.Backdrop3D.ToString() -> string!
+override PowerSharp.Formatting.Camera3D.Equals(object? obj) -> bool
+override PowerSharp.Formatting.Camera3D.GetHashCode() -> int
+override PowerSharp.Formatting.Camera3D.ToString() -> string!
+override PowerSharp.Formatting.LightRig3D.Equals(object? obj) -> bool
+override PowerSharp.Formatting.LightRig3D.GetHashCode() -> int
+override PowerSharp.Formatting.LightRig3D.ToString() -> string!
+override PowerSharp.Formatting.Point3D.GetHashCode() -> int
+override PowerSharp.Formatting.Rotation3D.GetHashCode() -> int
+override PowerSharp.Formatting.Scene3D.Equals(object? obj) -> bool
+override PowerSharp.Formatting.Scene3D.GetHashCode() -> int
+override PowerSharp.Formatting.Scene3D.ToString() -> string!
+override PowerSharp.Formatting.Vector3D.GetHashCode() -> int
+static PowerSharp.Formatting.Backdrop3D.operator !=(PowerSharp.Formatting.Backdrop3D? left, PowerSharp.Formatting.Backdrop3D? right) -> bool
+static PowerSharp.Formatting.Backdrop3D.operator ==(PowerSharp.Formatting.Backdrop3D? left, PowerSharp.Formatting.Backdrop3D? right) -> bool
+static PowerSharp.Formatting.Camera3D.operator !=(PowerSharp.Formatting.Camera3D? left, PowerSharp.Formatting.Camera3D? right) -> bool
+static PowerSharp.Formatting.Camera3D.operator ==(PowerSharp.Formatting.Camera3D? left, PowerSharp.Formatting.Camera3D? right) -> bool
+static PowerSharp.Formatting.LightRig3D.operator !=(PowerSharp.Formatting.LightRig3D? left, PowerSharp.Formatting.LightRig3D? right) -> bool
+static PowerSharp.Formatting.LightRig3D.operator ==(PowerSharp.Formatting.LightRig3D? left, PowerSharp.Formatting.LightRig3D? right) -> bool
+static PowerSharp.Formatting.LightRigDirectionTokens.Count.get -> int
+static PowerSharp.Formatting.LightRigDirectionTokens.GetLightRigDirection(System.ReadOnlySpan<byte> utf8Token) -> PowerSharp.Formatting.LightRigDirection
+static PowerSharp.Formatting.LightRigDirectionTokens.GetLightRigDirection(System.ReadOnlySpan<char> token) -> PowerSharp.Formatting.LightRigDirection
+static PowerSharp.Formatting.LightRigDirectionTokens.GetToken(PowerSharp.Formatting.LightRigDirection value) -> string!
+static PowerSharp.Formatting.LightRigTypeTokens.Count.get -> int
+static PowerSharp.Formatting.LightRigTypeTokens.GetLightRigType(System.ReadOnlySpan<byte> utf8Token) -> PowerSharp.Formatting.LightRigType
+static PowerSharp.Formatting.LightRigTypeTokens.GetLightRigType(System.ReadOnlySpan<char> token) -> PowerSharp.Formatting.LightRigType
+static PowerSharp.Formatting.LightRigTypeTokens.GetToken(PowerSharp.Formatting.LightRigType value) -> string!
+static PowerSharp.Formatting.Point3D.operator !=(PowerSharp.Formatting.Point3D left, PowerSharp.Formatting.Point3D right) -> bool
+static PowerSharp.Formatting.Point3D.operator ==(PowerSharp.Formatting.Point3D left, PowerSharp.Formatting.Point3D right) -> bool
+static PowerSharp.Formatting.PresetCameraTokens.Count.get -> int
+static PowerSharp.Formatting.PresetCameraTokens.GetPresetCamera(System.ReadOnlySpan<byte> utf8Token) -> PowerSharp.Formatting.PresetCamera
+static PowerSharp.Formatting.PresetCameraTokens.GetPresetCamera(System.ReadOnlySpan<char> token) -> PowerSharp.Formatting.PresetCamera
+static PowerSharp.Formatting.PresetCameraTokens.GetToken(PowerSharp.Formatting.PresetCamera value) -> string!
+static PowerSharp.Formatting.Rotation3D.operator !=(PowerSharp.Formatting.Rotation3D left, PowerSharp.Formatting.Rotation3D right) -> bool
+static PowerSharp.Formatting.Rotation3D.operator ==(PowerSharp.Formatting.Rotation3D left, PowerSharp.Formatting.Rotation3D right) -> bool
+static PowerSharp.Formatting.Scene3D.operator !=(PowerSharp.Formatting.Scene3D? left, PowerSharp.Formatting.Scene3D? right) -> bool
+static PowerSharp.Formatting.Scene3D.operator ==(PowerSharp.Formatting.Scene3D? left, PowerSharp.Formatting.Scene3D? right) -> bool
+static PowerSharp.Formatting.Vector3D.operator !=(PowerSharp.Formatting.Vector3D left, PowerSharp.Formatting.Vector3D right) -> bool
+static PowerSharp.Formatting.Vector3D.operator ==(PowerSharp.Formatting.Vector3D left, PowerSharp.Formatting.Vector3D right) -> bool
+~override PowerSharp.Formatting.Point3D.Equals(object obj) -> bool
+~override PowerSharp.Formatting.Point3D.ToString() -> string
+~override PowerSharp.Formatting.Rotation3D.Equals(object obj) -> bool
+~override PowerSharp.Formatting.Rotation3D.ToString() -> string
+~override PowerSharp.Formatting.Vector3D.Equals(object obj) -> bool
+~override PowerSharp.Formatting.Vector3D.ToString() -> string

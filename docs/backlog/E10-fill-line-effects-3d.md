@@ -304,7 +304,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.04.01 — Scene 3D records
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T10.01.01
 - Spec: FR-FMT-180, FR-FMT-181, FR-FMT-182, FR-FMT-183
