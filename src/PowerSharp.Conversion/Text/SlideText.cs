@@ -12,8 +12,9 @@ namespace PowerSharp.Conversion;
 /// </summary>
 /// <remarks>
 /// <para>
-/// All texts use LF as the only line break, never contain a trailing LF in <see cref="Text"/>, and are never <see langword="null"/>:
-/// a part that is not extracted (the option is off, the slide has none) is the empty string.
+/// All texts use LF as the only line break, have no white space at the end of a line, never contain a trailing LF, and are never
+/// <see langword="null"/>: a part that is not extracted (the option is off, the slide has none) is the empty string. They are in
+/// Unicode NFC when <see cref="TextExtractionOptions.NormalizeToNfc"/> was set (FR-LOW-129).
 /// </para>
 /// <para>
 /// <b>What is filled today.</b> <see cref="Text"/> follows the document-order rules of spec 34 section 6.5 rules 1, 2 and 5

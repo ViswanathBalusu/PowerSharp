@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/presentation-text/1.0/presentation-text.schema.json",
+  "title": "PresentationText.ToJson",
+  "description": "The text of a presentation as PowerSharp.Conversion.PresentationText.ToJson writes it: one object per slide, in slide order (spec 34 section 6.7, FR-LOW-128). Every text uses LF as its only line break, has no white space at the end of a line and no LF at the end of the text; a part that is not extracted is the empty string.",
+  "type": "array",
+  "items": { "$ref": "#/$defs/slideText" },
+  "$defs": {
+    "slideText": {
+      "type": "object",
+      "description": "The text of one slide (spec 34 FR-LOW-121).",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "number",
+        "slideId",
+        "hidden",
+        "text",
+        "masterText",
+        "layoutText",
+        "notesText",
+        "commentsText",
+        "contentHash"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The zero-based position of the slide in the presentation."
+        },
+        "number": {
+          "type": "integer",
+          "description": "The number of the slide: the first slide number plus the index."
+        },
+        "slideId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "The ID of the slide."
+        },
+        "hidden": {
+          "type": "boolean",
+          "description": "Whether the slide is hidden."
+        },
+        "text": {
+          "type": "string",
+          "description": "The text of the slide's own shapes in document order."
+        },
+        "masterText": {
+          "type": "string",
+          "description": "The text of the non-placeholder shapes of the master that are drawn on the slide."
+        },
+        "layoutText": {
+          "type": "string",
+          "description": "The text of the non-placeholder shapes of the layout that are drawn on the slide."
+        },
+        "notesText": {
+          "type": "string",
+          "description": "The body text of the notes slide."
+        },
+        "commentsText": {
+          "type": "string",
+          "description": "The comments, one line per comment as 'Author: text', replies indented by two spaces."
+        },
+        "contentHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "A SHA-256 digest as 64 lowercase hexadecimal digits that changes whenever any text of the slide changes."
+        }
+      }
+    }
+  }
+}

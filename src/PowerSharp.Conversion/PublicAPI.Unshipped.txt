@@ -187,3 +187,6 @@ static PowerSharp.Conversion.SlideText.operator !=(PowerSharp.Conversion.SlideTe
 static PowerSharp.Conversion.SlideText.operator ==(PowerSharp.Conversion.SlideText? left, PowerSharp.Conversion.SlideText? right) -> bool
 static PowerSharp.Conversion.TextExtractionOptions.operator !=(PowerSharp.Conversion.TextExtractionOptions? left, PowerSharp.Conversion.TextExtractionOptions? right) -> bool
 static PowerSharp.Conversion.TextExtractionOptions.operator ==(PowerSharp.Conversion.TextExtractionOptions? left, PowerSharp.Conversion.TextExtractionOptions? right) -> bool
+PowerSharp.Conversion.PresentationText.ToJson() -> string!
+PowerSharp.Conversion.PresentationText.ToMarkdown() -> string!
+PowerSharp.Conversion.PresentationText.ToPlainText() -> string!

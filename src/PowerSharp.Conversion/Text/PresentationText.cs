@@ -25,9 +25,14 @@ namespace PowerSharp.Conversion;
 /// the model until the PPTX text scanner is connected (T34.07.06, FR-LOW-127). The result will not change when it is.
 /// </para>
 /// <para>
-/// <b>Output forms.</b> <c>ToPlainText</c>, <c>ToMarkdown</c>, <c>ToJson</c> and <c>ToPromptText</c> of spec 34 section 3.2 arrive with
-/// T34.07.05 and T34.07.07; the slide texts are available through <see cref="Slides"/> in the meantime. See <see cref="SlideText"/>
-/// for the parts of the record that are filled today.
+/// <b>Normalization.</b> Every text of every slide has LF as its only line break (a vertical tab inside a paragraph is one), no white
+/// space at the end of a line and no LF at the end of the text, and, with <see cref="TextExtractionOptions.NormalizeToNfc"/>, is in
+/// Unicode NFC (FR-LOW-129). The content hash is computed over the normalized texts.
+/// </para>
+/// <para>
+/// <b>Output forms.</b> <see cref="ToPlainText"/>, <see cref="ToMarkdown"/> and <see cref="ToJson"/> (spec 34 section 6.7) are
+/// deterministic functions of <see cref="Slides"/> (FR-LOW-128). <c>ToPromptText</c> of spec 34 section 3.2 arrives with T34.07.07.
+/// See <see cref="SlideText"/> for the parts of the record that are filled today.
 /// </para>
 /// </remarks>
 public sealed class PresentationText
@@ -85,10 +90,37 @@ public sealed class PresentationText
 
 #pragma warning restore RS0026
 
+    /// <summary>Formats the slides as plain text: slides separated by a form feed, each with its notes, comments, master and layout text under headings.</summary>
+    /// <returns>The text, with LF line breaks and no trailing LF (spec 34 section 6.7, FR-LOW-128).</returns>
+    public string ToPlainText()
+    {
+        return TextFormatters.ToPlainText(_slides);
+    }
+
+    /// <summary>Formats the slides as Markdown: a <c>## Slide {number}</c> heading, the text as paragraphs, the notes as a block quote and the comments as a bullet list.</summary>
+    /// <returns>The Markdown, with LF line breaks and no trailing LF; text that Markdown would read as markup is escaped (spec 34 section 6.7, FR-LOW-128).</returns>
+    public string ToMarkdown()
+    {
+        return TextFormatters.ToMarkdown(_slides);
+    }
+
+    /// <summary>Formats the slides as JSON: an array with one <see cref="SlideText"/> object per slide, in slide order.</summary>
+    /// <returns>Compact JSON that validates against <c>schemas/agent/presentation-text.schema.json</c> (spec 34 section 6.7, FR-LOW-128).</returns>
+    public string ToJson()
+    {
+        return TextFormatters.ToJson(_slides);
+    }
+
     // The seam that tests use to supply the text bodies of shapes before the model exposes them.
     internal static PresentationText ExtractWith(Presentation presentation, TextExtractionOptions options, TraversalSources sources)
     {
         // Both arrangements go through the document-order extractor until the reading-order extractor exists (T34.07.02).
-        return new PresentationText(DocumentOrderExtractor.Extract(presentation, options, sources));
+        List<SlideText> slides = DocumentOrderExtractor.Extract(presentation, options, sources);
+        for (int i = 0; i < slides.Count; i++)
+        {
+            slides[i] = TextFormatters.Normalize(slides[i], options.NormalizeToNfc);
+        }
+
+        return new PresentationText(slides);
     }
 }
