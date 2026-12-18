@@ -120,6 +120,8 @@ public sealed class NoHttpClientTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void LibrarySources_NameNoHttpClientType()
     {
         List<string> violations = [];

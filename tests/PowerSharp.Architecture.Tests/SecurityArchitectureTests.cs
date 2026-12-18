@@ -62,6 +62,8 @@ public sealed class SecurityArchitectureTests
     // ------------------------------------------------------------------ NFR-NFR-171 XML
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void XmlReaderSettings_LibrarySources_ProhibitDtdsAndHaveNoResolver()
     {
         List<string> violations = [];

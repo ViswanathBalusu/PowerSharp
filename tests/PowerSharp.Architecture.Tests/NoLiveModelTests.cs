@@ -128,6 +128,8 @@ public sealed class NoLiveModelTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void TestSources_Repository_DefineNoChatClientOverTheNetwork()
     {
         string[] sources = [.. FilesOfTestFolders("*.cs")];
@@ -143,6 +145,8 @@ public sealed class NoLiveModelTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void TestAssemblies_Built_DefineNoChatClientOverTheNetwork()
     {
         MetadataFacts testKit = s_testAssemblies.Value.SingleOrDefault(static facts => facts.AssemblyName == "PowerSharp.Ai.TestKit")
