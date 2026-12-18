@@ -7009,3 +7009,13 @@ override sealed PowerSharp.AgentInterface.History.HistoryOptions.Equals(PowerSha
 static PowerSharp.AgentInterface.History.HistoryOptions.Default.get -> PowerSharp.AgentInterface.History.HistoryOptions!
 static PowerSharp.AgentInterface.History.HistoryOptions.operator !=(PowerSharp.AgentInterface.History.HistoryOptions? left, PowerSharp.AgentInterface.History.HistoryOptions? right) -> bool
 static PowerSharp.AgentInterface.History.HistoryOptions.operator ==(PowerSharp.AgentInterface.History.HistoryOptions? left, PowerSharp.AgentInterface.History.HistoryOptions? right) -> bool
+PowerSharp.Presentation.Sections.get -> PowerSharp.SectionCollection!
+PowerSharp.Section
+PowerSharp.Section.FirstSlide.get -> PowerSharp.Slide?
+PowerSharp.Section.Id.get -> System.Guid
+PowerSharp.Section.Name.get -> string!
+PowerSharp.Section.Name.set -> void
+PowerSharp.Section.RefNumber.get -> int
+PowerSharp.Section.Slides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>!
+PowerSharp.SectionCollection
+PowerSharp.Slide.Section.get -> PowerSharp.Section?
