@@ -74,7 +74,10 @@ public sealed class TargetRegistry
             .Register(new ShapingLayoutTarget())
 
             // PowerSharp.Graphics
-            .Register(new PsdlDecoderTarget());
+            .Register(new PsdlDecoderTarget())
+
+            // PowerSharp.Export.Web
+            .Register(new WebTemplateTarget());
     }
 
     /// <summary>

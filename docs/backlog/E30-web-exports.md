@@ -537,7 +537,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.12.01 — Lexer and parser
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T30.01.01
 - Spec: FR-WEB-201, FR-WEB-203
