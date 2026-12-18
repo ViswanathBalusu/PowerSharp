@@ -15,6 +15,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster;
+using PowerSharp.Rendering.Raster.Blending;
 using PowerSharp.Rendering.Raster.Compositing;
 using PowerSharp.Rendering.Raster.Execution;
 using PowerSharp.Rendering.Raster.Layers;
@@ -456,7 +457,7 @@ public sealed class GroupCompositingTests
                         pixel[2] = (byte)(dc / 2);
                         pixel[3] = (byte)da;
                         byte[] before = pixel.ToArray();
-                        GroupCompositor.BlendPixel(BlendMode.Multiply, pixel, (byte)da, (byte)sc, (byte)sc, (byte)(sa - sc), (byte)sa);
+                        BlendCompositor.BlendPixel(BlendMode.Multiply, pixel, (byte)da, (byte)sc, (byte)sc, (byte)(sa - sc), (byte)sa);
 
                         var s = new P(sc / 255.0, sc / 255.0, (sa - sc) / 255.0, sa / 255.0);
                         P expected = sa == 0 ? P.From(before) : Composite(s, P.From(before), BlendMode.Multiply);

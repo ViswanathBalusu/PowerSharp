@@ -401,7 +401,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.05.03 — Separable blend modes
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T25.05.02
 - Spec: FR-RAS-202, FR-RAS-204, RR-RAS-009

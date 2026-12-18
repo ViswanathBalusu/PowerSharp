@@ -3,6 +3,7 @@
 using System;
 using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Layers;
+using PowerSharp.Rendering.Raster.Blending;
 using PowerSharp.Rendering.Raster.Clipping;
 using PowerSharp.Rendering.Raster.Compositing;
 using PowerSharp.Rendering.Raster.Effects;
@@ -42,8 +43,8 @@ internal readonly record struct LayerContent(Surface Surface, LayerRect Bounds);
 /// </para>
 /// <para>
 /// <b>Blend mode.</b> <c>Normal</c> is the integer source-over of <see cref="SourceOver"/>; a mode with a blend function is composited by
-/// <see cref="GroupCompositor.Blend"/> with the general W3C formula (FR-RAS-204). The functions of the modes other than <c>Multiply</c>
-/// are filled in by T25.05.03 and T25.05.04, and the Porter–Duff operators by FR-RAS-208; until then those layers composite source-over.
+/// <see cref="BlendCompositor.Blend"/> with the general W3C formula (FR-RAS-204): the 11 separable modes (T25.05.03). The non-separable
+/// modes are filled in by T25.05.04, and the Porter–Duff operators by FR-RAS-208; until then those layers composite source-over.
 /// </para>
 /// </remarks>
 internal static class LayerCompositor
@@ -95,9 +96,9 @@ internal static class LayerCompositor
         try
         {
             content = ApplySoftMask(context, executor, in layer, content);
-            if (GroupCompositor.HasBlendFunction(layer.Blend))
+            if (BlendCompositor.HasBlendFunction(layer.Blend))
             {
-                GroupCompositor.Blend(context, layers, content, parent, opacity, in clip, layer.Blend);
+                BlendCompositor.Blend(context, layers, content, parent, opacity, in clip, layer.Blend);
             }
             else
             {
