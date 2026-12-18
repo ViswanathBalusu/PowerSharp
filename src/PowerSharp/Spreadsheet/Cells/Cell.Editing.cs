@@ -135,7 +135,9 @@ public sealed partial class Cell
     /// Sets the formula of the cell in A1 notation (FR-CHM-300, spec 16 section 6.11). The text is parsed by the grammar of section 6.11.2 and stored
     /// exactly as given, without one leading <c>=</c>; the cell becomes a plain formula (no shared group, array or <c>ca</c> flag) and keeps its
     /// value as the cached value until a recalculation replaces it. Nothing changes, and nobody is told, when the cell already holds that plain
-    /// formula.
+    /// formula. The formula is evaluated as a dynamic-array formula, as Excel does (spec 16 section 6.12.7): when its result has more than one cell the
+    /// recalculation makes the cell a dynamic-array anchor that spills into the cells below and to the right (section 6.12.8); otherwise it stays a
+    /// normal formula. A dynamic-array anchor that the formula replaces gives up its spill range, whose cells become empty.
     /// </summary>
     /// <param name="formula">The formula, for example <c>SUM(B2:B5)</c> or <c>=Sheet2!A1*2</c>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="formula"/> is <see langword="null"/>.</exception>
@@ -172,19 +174,23 @@ public sealed partial class Cell
         StoreFormulaText(R1C1Reader.ToA1(text, Row, Column, Worksheet.Workbook.Options, CellText()));
     }
 
-    // Stores formula text that has been parsed: the cell becomes a plain formula, and nobody is told when it already was that one.
+    // Stores formula text that has been parsed: the cell becomes a plain formula entered as a dynamic-array formula (spec 16 section 6.12.7), whose
+    // result spills when it has more than one cell, and nobody is told when it already was that one. The spill of a dynamic-array anchor it replaces
+    // is emptied.
     private void StoreFormulaText(string text)
     {
         CellStore store = Worksheet.Store;
         CellRecord record = store.TryGet(Row, Column, out CellRecord stored) ? stored : default;
-        if (string.Equals(record.Formula, text, StringComparison.Ordinal) && record.FormulaDetails is null)
+        if (string.Equals(record.Formula, text, StringComparison.Ordinal) && record.FormulaDetails is null or { IsDynamicEntry: true })
         {
             return;
         }
 
+        CellFormulaDetails? replaced = record.FormulaDetails;
         record.Formula = text;
-        record.FormulaDetails = null;
+        record.FormulaDetails = CellFormulaDetails.DynamicEntry;
         store.Put(Row, Column, in record);
+        Worksheet.Workbook.Recalculator.Spill.Release(Worksheet, Row, Column, replaced);
         Worksheet.Workbook.NotifyCellChanged(Worksheet, Row, Column, WorkbookCellChange.Formula);
         Worksheet.Workbook.Calculation.AfterCellEdit(WorkbookCellChange.Formula);
     }
@@ -282,7 +288,9 @@ public sealed partial class Cell
             return;
         }
 
+        CellFormulaDetails? replaced = stored.FormulaDetails;
         store.Put(Row, Column, in record);
+        Worksheet.Workbook.Recalculator.Spill.Release(Worksheet, Row, Column, replaced);
         Worksheet.Workbook.NotifyCellChanged(Worksheet, Row, Column, change);
         Worksheet.Workbook.Calculation.AfterCellEdit(change);
     }

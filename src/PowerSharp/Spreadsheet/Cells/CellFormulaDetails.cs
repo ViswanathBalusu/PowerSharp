@@ -53,6 +53,16 @@ internal sealed class CellFormulaDetails
     internal bool IsDynamicArray { get; init; }
 
     /// <summary>
+    /// Gets a value that tells whether a normal formula was entered through <c>SetFormula</c> or <c>SetFormulaR1C1</c> and so is evaluated as a
+    /// dynamic-array formula (spec 16 section 6.12.7): when its result has more than one cell the recalculation makes it a dynamic-array anchor that
+    /// spills (T16.22.06); otherwise it stays a normal formula and is written as one.
+    /// </summary>
+    internal bool IsDynamicEntry { get; init; }
+
+    /// <summary>Gets the details of a formula entered through the editing API, which has nothing else (<see cref="IsDynamicEntry"/>).</summary>
+    internal static CellFormulaDetails DynamicEntry { get; } = new() { IsDynamicEntry = true };
+
+    /// <summary>
     /// Gets the other attributes of the <c>x:f</c> element in the order they were written (<c>aca</c>, <c>dt2D</c>, <c>dtr</c>, <c>del1</c>,
     /// <c>del2</c>, <c>r1</c>, <c>r2</c> and <c>bx</c>), which are preserved and never interpreted, or an empty list.
     /// </summary>

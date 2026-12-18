@@ -336,6 +336,9 @@ internal static class WorksheetReader
                     case "tableParts":
                         ReadTableParts(reader);
                         break;
+                    case "mergeCells":
+                        ReadMergedCells(reader);
+                        break;
                     default:
                         reader.Skip();
                         break;
@@ -384,6 +387,19 @@ internal static class WorksheetReader
                             _columnStyles[column] = style;
                         }
                     }
+                }
+            });
+        }
+
+        // x:mergeCells: the ranges a dynamic array does not spill into (spec 16 section 6.12.8). A reference that is not a range of the grid is
+        // skipped; the writer keeps the element as it was.
+        private void ReadMergedCells(XmlReader reader)
+        {
+            ForEachElement(reader, "mergeCell", () =>
+            {
+                if (reader.GetAttribute("ref") is { } text && TryParseRange(text, out GridRange range))
+                {
+                    _worksheet.AddMergedRange(range);
                 }
             });
         }

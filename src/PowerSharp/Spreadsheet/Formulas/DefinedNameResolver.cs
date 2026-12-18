@@ -283,7 +283,7 @@ internal sealed class DefinedNameResolver : IReferenceNameResolver
         {
             if (definition.Kind == DefinedNameKind.Reference)
             {
-                return definition.Resolver.TryResolve(definition.Expression!, out ReferenceValue? value)
+                return definition.Resolver.TryResolve(definition.Expression!, out ReferenceValue? value, cells)
                     ? FormulaValue.FromReference(value)
                     : FormulaValue.FromError(CellError.Value);
             }

@@ -312,5 +312,24 @@ internal static class ConditionalFunctions
                 positions.Add(((long)row * columns) + column);
             }
         }
+
+        // The cells of spill ranges that a recalculation is filling are not stored yet.
+        foreach (GridRange pending in range.Sheet.Store.PendingRanges)
+        {
+            int firstRow = Math.Max(pending.FirstRow - range.FirstRow, 0);
+            int lastRow = Math.Min(pending.LastRow - range.FirstRow, range.UsedRows - 1);
+            int firstColumn = Math.Max(pending.FirstColumn - range.FirstColumn, 0);
+            int lastColumn = Math.Min(pending.LastColumn - range.FirstColumn, range.UsedColumns - 1);
+            for (int row = firstRow; row <= lastRow; row++)
+            {
+                for (int column = firstColumn; column <= lastColumn; column++)
+                {
+                    if (!range.Get(row, column).IsEmpty)
+                    {
+                        positions.Add(((long)row * columns) + column);
+                    }
+                }
+            }
+        }
     }
 }

@@ -43,9 +43,18 @@ namespace PowerSharp.Spreadsheet.Calculation;
 /// </para>
 /// <para>
 /// Array formulas. A legacy array formula fills its range: a scalar every cell, a one-row or one-column array broadcast, and <c>#N/A</c> outside
-/// the array. A dynamic-array anchor whose result has the extent of its current spill range writes that range; one whose extent differs needs the
-/// spill algorithm of section 6.12.8 (T16.22.06), and until it exists such an anchor becomes <c>#SPILL!</c>, as an anchor still changing after the
-/// last follow-up pass does, and its spill range keeps its values.
+/// the array. A dynamic-array anchor, and a formula entered through <c>SetFormula</c> (<see cref="CellFormulaDetails.IsDynamicEntry"/>), is evaluated
+/// with dynamic-array semantics and placed by the spill algorithm of section 6.12.8 (<see cref="SpillEngine"/>): a 1 × 1 result stays in the anchor
+/// (an entered formula then stays a normal formula), a larger one spills unless it is blocked, which makes the anchor <c>#SPILL!</c>, and the cells
+/// that leave the spill range become empty. The new spill ranges are visible to the spill references evaluated later in the run
+/// (<see cref="ISpillRangeSource"/>) and are committed as the anchors' <c>x:f@ref</c>, after which the dependency graph is updated
+/// (<see cref="DependencyGraph.UpdateSpillRange"/>).
+/// </para>
+/// <para>
+/// Follow-up passes (step 6). The cells that leave or enter a spill range change value. The formulas that read them and were not evaluated, or were
+/// evaluated before the change, form the follow-up set with every formula that depends on them; the set is evaluated as a new pass. The passes stop
+/// when the set is empty, or after as many passes as there were anchors in the first set, plus one: an anchor still changing then, because it is in
+/// the set or its spill range changed in the last pass, becomes <c>#SPILL!</c> and gives up its spill range.
 /// </para>
 /// <para>
 /// <c>Cell.Calculate</c> evaluates the cell and its precedents that are dirty or have no cached value. There, a node is volatile when its formula
@@ -77,7 +86,11 @@ internal sealed class Recalculator : IWorkbookCalculator
         _diagnostics = diagnostics ?? new DiagnosticsReporter(DiagnosticsSinks.Null);
         _unsupported = new UnsupportedFunctionLog(_diagnostics);
         _cycleReporter = new CycleReporter(_diagnostics);
+        Spill = new SpillEngine(workbook, this);
     }
+
+    /// <summary>Gets the spill engine of the workbook (spec 16 section 6.12.8), which remembers edits of spilled cells and blocked anchors.</summary>
+    internal SpillEngine Spill { get; }
 
     /// <summary>
     /// Gets what asked for the recalculation whose values are being committed, or <see langword="null"/> outside a commit. A change listener that marks
@@ -111,6 +124,7 @@ internal sealed class Recalculator : IWorkbookCalculator
         ArgumentNullException.ThrowIfNull(options);
         cancellationToken.ThrowIfCancellationRequested();
         _unsupported.BeginRun();
+        Spill.BeginRun();
         DependencyGraph graph = _workbook.Calculation.Graph;
         DirtyTracker dirty = _workbook.Calculation.Dirty;
         bool includeVolatile = options.IncludeVolatile ?? _workbook.Options.RecalculateVolatileFunctions;
@@ -144,8 +158,15 @@ internal sealed class Recalculator : IWorkbookCalculator
         }
 
         var run = new Run(this, options, trigger, includeVolatile, volatileNodes, cancellationToken);
-        run.Execute(set);
-        run.Commit();
+        try
+        {
+            run.Execute(set);
+            run.Commit();
+        }
+        finally
+        {
+            run.EndPending();
+        }
 
         // Every mark is settled: a full run evaluated everything, an incremental one the dirty nodes and what reads them.
         if (options.Full)
@@ -157,6 +178,7 @@ internal sealed class Recalculator : IWorkbookCalculator
             run.SettleMarks(dirty, touched, new HashSet<DependencyNode>(dirtyNodes, ReferenceEqualityComparer.Instance));
         }
 
+        Spill.CompleteRun(run.SpillOutcomes);
         return run.BuildResult();
     }
 
@@ -174,6 +196,7 @@ internal sealed class Recalculator : IWorkbookCalculator
         ArgumentNullException.ThrowIfNull(sheet);
         DependencyGraph graph = _workbook.Calculation.Graph;
         DirtyTracker dirty = _workbook.Calculation.Dirty;
+        Spill.BeginRun();
         if (graph.TryGetCellNode(sheet, row, column, out DependencyNode? target))
         {
             _unsupported.BeginRun();
@@ -209,12 +232,54 @@ internal sealed class Recalculator : IWorkbookCalculator
             }
 
             var run = new Run(this, new RecalculationOptions(), CalculationTrigger.CellCalculate, _workbook.Options.RecalculateVolatileFunctions, null, CancellationToken.None);
-            run.Execute(set);
-            run.Commit();
+            try
+            {
+                run.Execute(set);
+                run.Commit();
+            }
+            finally
+            {
+                run.EndPending();
+            }
+
             run.SettleMarks(dirty, [], wasDirty);
+            Spill.CompleteRun(run.SpillOutcomes);
         }
 
         return sheet.Store.TryGet(row, column, out CellRecord record) ? record.Value : default;
+    }
+
+    /// <summary>
+    /// Gets the formula text of a cell: its own, or for a member of a shared group the text of the group's anchor moved to the cell; the anchor is
+    /// searched for in the worksheet, so this is for one cell at a time (<c>Cell.Explain</c>).
+    /// </summary>
+    /// <param name="sheet">The worksheet.</param>
+    /// <param name="row">The zero-based row.</param>
+    /// <param name="column">The zero-based column.</param>
+    /// <param name="record">The record of the cell.</param>
+    /// <returns>The stored text, or <see langword="null"/> when the cell holds no formula.</returns>
+    internal static string? FormulaTextOf(Worksheet sheet, int row, int column, in CellRecord record)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        if (record.Formula is { } text)
+        {
+            return text;
+        }
+
+        if (record.FormulaDetails is not { Kind: CellFormulaKind.Shared, SharedIndex: { } group })
+        {
+            return null;
+        }
+
+        foreach (StoredCell cell in sheet.Store.GetOrdered())
+        {
+            if (cell.Record.FormulaDetails is { IsSharedAnchor: true, SharedIndex: { } index } && index == group && cell.Record.Formula is { } found)
+            {
+                return FormulaReferenceShifter.Shift(found, row - cell.Row, column - cell.Column);
+            }
+        }
+
+        return null;
     }
 
     private static bool IsUncached(DependencyNode node)
@@ -277,7 +342,7 @@ internal sealed class Recalculator : IWorkbookCalculator
     }
 
     /// <summary>One recalculation or <c>Cell.Calculate</c>: the order, the pending buffer, the counts and the commit.</summary>
-    private sealed class Run : IFormulaCellValues
+    private sealed class Run : IFormulaCellValues, ISpillRangeSource
     {
         private readonly Recalculator _owner;
         private readonly ChartWorkbook _workbook;
@@ -294,10 +359,19 @@ internal sealed class Recalculator : IWorkbookCalculator
         private readonly HashSet<DependencyNode> _evaluated = new(ReferenceEqualityComparer.Instance);
         private readonly List<DependencyNode> _written = [];
         private readonly List<FormulaCycle> _cycles = [];
-        private readonly List<SheetRange> _spillChanges = [];
+        private readonly List<(SheetRange Range, long Sequence)> _spillChanges = [];
         private readonly List<CellKey> _changed = [];
+        private readonly Dictionary<CellKey, GridRange> _decided = [];
+        private readonly Dictionary<CellKey, SpillOutcome> _outcomes = [];
+        private readonly Dictionary<DependencyNode, long> _evaluatedAt = new(ReferenceEqualityComparer.Instance);
+        private readonly HashSet<DependencyNode> _fixed = new(ReferenceEqualityComparer.Instance);
+        private readonly HashSet<DependencyNode> _counted = new(ReferenceEqualityComparer.Instance);
+        private readonly HashSet<Worksheet> _pendingSheets = new(ReferenceEqualityComparer.Instance);
+        private readonly List<CellKey> _changedInPass = [];
+        private readonly List<SheetRange> _committedSpillChanges = [];
         private Dictionary<Worksheet, Dictionary<int, SharedAnchor>>? _sharedAnchors;
         private HashSet<DependencyNode>? _readsNoVolatile;
+        private long _sequence;
         private long _total;
         private long _done;
         private double _fraction;
@@ -335,13 +409,42 @@ internal sealed class Recalculator : IWorkbookCalculator
             return sheet.Store.TryGet(row, column, out CellRecord record) ? record.Value : default;
         }
 
+        /// <inheritdoc/>
+        public bool TryGetSpillRange(Worksheet sheet, int row, int column, out GridRange range)
+        {
+            return _decided.TryGetValue(new CellKey(sheet, row, column), out range);
+        }
+
+        /// <summary>Gets what the spill algorithm decided for each anchor that the run evaluated, in (worksheet index, row, column) order.</summary>
+        internal IReadOnlyList<SpillOutcome> SpillOutcomes
+        {
+            get
+            {
+                var outcomes = new SpillOutcome[_outcomes.Count];
+                _outcomes.Values.CopyTo(outcomes, 0);
+                Array.Sort(outcomes, static (x, y) => CompareKeys(x.Anchor, y.Anchor));
+                return outcomes;
+            }
+        }
+
+        /// <summary>Removes the pending spill ranges from the stores, after the commit or when the run ends early.</summary>
+        internal void EndPending()
+        {
+            foreach (Worksheet sheet in _pendingSheets)
+            {
+                sheet.Store.ClearPendingRanges();
+            }
+
+            _pendingSheets.Clear();
+        }
+
         // Steps 2 to 7, then the follow-up passes of step 6.
         internal void Execute(HashSet<DependencyNode> set)
         {
             int anchors = 0;
             foreach (DependencyNode node in set)
             {
-                if ((node.Flags & DependencyNodeFlags.DynamicArray) != 0)
+                if ((node.Flags & DependencyNodeFlags.DynamicArray) != 0 || IsDynamicEntry(node))
                 {
                     anchors++;
                 }
@@ -352,19 +455,7 @@ internal sealed class Recalculator : IWorkbookCalculator
             Pass(set);
             for (int pass = 1; _spillChanges.Count > 0; pass++)
             {
-                // The cells that left or entered spill ranges changed value: their readers outside what was evaluated go again.
-                var followUp = new HashSet<DependencyNode>(ReferenceEqualityComparer.Instance);
-                foreach (SheetRange change in _spillChanges)
-                {
-                    foreach (DependencyNode reader in _graph.GetRangeDependants(change.Sheet, change.Range))
-                    {
-                        if (!_evaluated.Contains(reader))
-                        {
-                            followUp.Add(reader);
-                        }
-                    }
-                }
-
+                HashSet<DependencyNode> followUp = FollowUp();
                 _spillChanges.Clear();
                 if (followUp.Count == 0)
                 {
@@ -373,13 +464,24 @@ internal sealed class Recalculator : IWorkbookCalculator
 
                 if (pass > anchors)
                 {
-                    // Section 6.12.4, step 6: an anchor still changing after the last pass is #SPILL!.
+                    // Section 6.12.4, step 6: an anchor still changing after the last pass, because its spill range changed in it or it would be
+                    // evaluated again, is #SPILL! and gives up its spill range.
+                    var still = new HashSet<CellKey>(_changedInPass);
                     foreach (DependencyNode node in followUp)
                     {
-                        if ((node.Flags & DependencyNodeFlags.DynamicArray) != 0)
+                        var key = new CellKey(node.Sheet!, node.Row, node.Column);
+                        if ((node.Flags & DependencyNodeFlags.DynamicArray) != 0 || _decided.ContainsKey(key))
                         {
-                            _pending[new CellKey(node.Sheet!, node.Row, node.Column)] = CellValue.FromError(CellError.Spill);
+                            _ = still.Add(key);
                         }
+                    }
+
+                    var ordered = new CellKey[still.Count];
+                    still.CopyTo(ordered);
+                    Array.Sort(ordered, CompareKeys);
+                    foreach (CellKey key in ordered)
+                    {
+                        Block(key, CurrentSpillRange(key), wanted: null);
                     }
 
                     break;
@@ -417,6 +519,8 @@ internal sealed class Recalculator : IWorkbookCalculator
                     _changed.Add(key);
                     _workbook.NotifyCellChanged(key.Sheet, key.Row, key.Column, WorkbookCellChange.Value);
                 }
+
+                CommitSpillRanges();
             }
             finally
             {
@@ -426,10 +530,62 @@ internal sealed class Recalculator : IWorkbookCalculator
             Report(_done, done: true);
         }
 
+        // The decided spill ranges become the anchors' x:f@ref, and the dependency graph follows them (section 6.12.8, step 4).
+        private void CommitSpillRanges()
+        {
+            var anchors = new CellKey[_decided.Count];
+            _decided.Keys.CopyTo(anchors, 0);
+            Array.Sort(anchors, CompareKeys);
+            var moved = new List<CellKey>();
+            foreach (CellKey anchor in anchors)
+            {
+                GridRange range = _decided[anchor];
+                CellStore store = anchor.Sheet.Store;
+                if (!store.TryGet(anchor.Row, anchor.Column, out CellRecord record))
+                {
+                    continue;
+                }
+
+                CellFormulaDetails? details = record.FormulaDetails;
+                if (details is { IsDynamicArray: true } && details.Range == range)
+                {
+                    continue;
+                }
+
+                record.FormulaDetails = new CellFormulaDetails
+                {
+                    Kind = CellFormulaKind.Array,
+                    IsDynamicArray = true,
+                    Range = range,
+                    CalculateAlways = details?.CalculateAlways ?? false,
+                    MetadataIndex = details?.MetadataIndex,
+                    OtherAttributes = details?.OtherAttributes ?? [],
+                };
+                store.Put(anchor.Row, anchor.Column, in record);
+                moved.Add(anchor);
+                _committedSpillChanges.Add(new SheetRange(anchor.Sheet, details is { IsDynamicArray: true, Range: { } old } ? old : SpillEngine.Single(anchor)));
+                _committedSpillChanges.Add(new SheetRange(anchor.Sheet, range));
+
+                // The x:f@ref of the cell changed, which the writer must see even when its value did not.
+                _workbook.NotifyCellChanged(anchor.Sheet, anchor.Row, anchor.Column, WorkbookCellChange.Value);
+            }
+
+            foreach (CellKey anchor in moved)
+            {
+                _graph.UpdateSpillRange(anchor.Sheet, anchor.Row, anchor.Column);
+            }
+        }
+
         // The dirty marks after an incremental run or a Cell.Calculate. A node that was dirty has dirty dependants already; the readers of a node
-        // that was clean, or had no cached value, and changed are stale now. The nodes that were evaluated, fixed or kept are clean.
+        // that was clean, or had no cached value, and changed are stale now, and so are the readers of the cells that left or entered a spill range.
+        // The nodes that were evaluated, fixed or kept are clean.
         internal void SettleMarks(DirtyTracker dirty, List<DependencyNode> touched, HashSet<DependencyNode> wasDirty)
         {
+            foreach (SheetRange range in _committedSpillChanges)
+            {
+                dirty.MarkRangeChanged(range.Sheet, range.Range);
+            }
+
             var changed = new HashSet<CellKey>(_changed);
             foreach (DependencyNode node in _written)
             {
@@ -496,6 +652,7 @@ internal sealed class Recalculator : IWorkbookCalculator
         // Steps 2 to 5 over one set.
         private void Pass(HashSet<DependencyNode> set)
         {
+            _changedInPass.Clear();
             var roots = new DependencyNode[set.Count];
             set.CopyTo(roots);
             Array.Sort(roots, DependencyGraph.Order);
@@ -518,6 +675,7 @@ internal sealed class Recalculator : IWorkbookCalculator
                     foreach (DependencyNode node in component.Nodes)
                     {
                         _evaluated.Add(node);
+                        _fixed.Add(node);
                         if (node.Kind == DependencyNodeKind.Cell)
                         {
                             _pending[new CellKey(node.Sheet!, node.Row, node.Column)] = CycleReporter.FixedValue(Read(node.Sheet!, node.Row, node.Column));
@@ -529,12 +687,51 @@ internal sealed class Recalculator : IWorkbookCalculator
 
                 DependencyNode single = component.Nodes[0];
                 _evaluated.Add(single);
+                _evaluatedAt[single] = ++_sequence;
                 if (single.Kind == DependencyNodeKind.Cell)
                 {
                     Evaluate(single, component.Precedents);
                     Tick();
                 }
             }
+        }
+
+        // Step 6: the formulas that read a cell that left or entered a spill range, and were not evaluated or were evaluated before the change, with
+        // every formula that depends on them; the cells of circular references stay fixed.
+        private HashSet<DependencyNode> FollowUp()
+        {
+            var followUp = new HashSet<DependencyNode>(ReferenceEqualityComparer.Instance);
+            var queue = new Queue<DependencyNode>();
+            foreach ((SheetRange change, long sequence) in _spillChanges)
+            {
+                foreach (DependencyNode reader in _graph.GetRangeDependants(change.Sheet, change.Range))
+                {
+                    if (!_fixed.Contains(reader) && (!_evaluatedAt.TryGetValue(reader, out long at) || at < sequence) && followUp.Add(reader))
+                    {
+                        queue.Enqueue(reader);
+                    }
+                }
+            }
+
+            while (queue.Count > 0)
+            {
+                foreach (DependencyNode dependant in _graph.GetDependants(queue.Dequeue()))
+                {
+                    if (!_fixed.Contains(dependant) && followUp.Add(dependant))
+                    {
+                        queue.Enqueue(dependant);
+                    }
+                }
+            }
+
+            return followUp;
+        }
+
+        private static bool IsDynamicEntry(DependencyNode node)
+        {
+            return node.Kind == DependencyNodeKind.Cell
+                && node.Sheet!.Store.TryGet(node.Row, node.Column, out CellRecord record)
+                && record.FormulaDetails is { IsDynamicEntry: true };
         }
 
         // Step 3: Tarjan's algorithm with an explicit stack; components come out after every component they depend on.
@@ -656,16 +853,21 @@ internal sealed class Recalculator : IWorkbookCalculator
             CellValue cached = record.Value;
             FunctionContext context = _volatileContext.CreateFunctionContext(_owner._unsupported, cached, sheet, node.Row, node.Column);
             var names = new DefinedNameResolver(_workbook, sheet, node.Row, node.Column, _owner._diagnostics);
-            bool arrayAnchor = (node.Flags & (DependencyNodeFlags.DynamicArray | DependencyNodeFlags.LegacyArray)) != 0;
+            bool dynamicAnchor = (node.Flags & DependencyNodeFlags.DynamicArray) != 0;
+            bool legacyArray = (node.Flags & DependencyNodeFlags.LegacyArray) != 0;
+            bool arrayMode = dynamicAnchor || legacyArray || record.FormulaDetails is { IsDynamicEntry: true };
             var evaluator = new FormulaEvaluator(names.CreateReferenceResolver(), (node.Row, node.Column), new FunctionDispatcher(context), this)
             {
-                DynamicArrays = arrayAnchor,
+                DynamicArrays = arrayMode,
             };
 
-            _evaluatedCells++;
-            _written.Add(node);
+            if (_counted.Add(node))
+            {
+                _evaluatedCells++;
+                _written.Add(node);
+            }
 
-            if (!arrayAnchor)
+            if (!arrayMode)
             {
                 _pending[key] = context.ResolveResult(evaluator.EvaluateResult(tree));
                 return;
@@ -678,7 +880,107 @@ internal sealed class Recalculator : IWorkbookCalculator
                 return;
             }
 
-            WriteArray(node, result);
+            if (legacyArray)
+            {
+                WriteArray(node, result);
+                return;
+            }
+
+            Spill(key, result, dynamicAnchor);
+        }
+
+        // Section 6.12.8 for a dynamic-array anchor, or a formula entered as one: a 1 × 1 result stays in the cell, a larger one spills unless blocked.
+        private void Spill(CellKey key, FormulaValue result, bool isAnchor)
+        {
+            FormulaArrayConstant? array = result.Kind == FormulaValueKind.Array ? result.Array : null;
+            int rows = array?.Rows ?? 1;
+            int columns = array?.Columns ?? 1;
+            GridRange current = CurrentSpillRange(key);
+            if (rows == 1 && columns == 1)
+            {
+                _pending[key] = array is null ? result.Scalar : array.Get(0, 0);
+                if (isAnchor || _decided.ContainsKey(key))
+                {
+                    Place(key, current, SpillEngine.Single(key), wanted: null);
+                }
+
+                return;
+            }
+
+            if (!_owner.Spill.TryPlace(key, rows, columns, current, this, _decided, out GridRange target))
+            {
+                bool inGrid = target != SpillEngine.Single(key);
+                Block(key, current, inGrid ? target : null);
+                return;
+            }
+
+            for (int row = 0; row < rows; row++)
+            {
+                for (int column = 0; column < columns; column++)
+                {
+                    _pending[new CellKey(key.Sheet, key.Row + row, key.Column + column)] = array!.Get(row, column);
+                }
+            }
+
+            Place(key, current, target, wanted: null);
+        }
+
+        // A blocked spill: the anchor is #SPILL! and keeps no spill range.
+        private void Block(CellKey key, GridRange current, GridRange? wanted)
+        {
+            _pending[key] = CellValue.FromError(CellError.Spill);
+            Place(key, current, SpillEngine.Single(key), wanted);
+        }
+
+        // The anchor takes a new spill range: the cells it leaves become empty, except those edited directly and those holding formulas, and the
+        // readers of what left or entered go to a follow-up pass.
+        private void Place(CellKey key, GridRange current, GridRange next, GridRange? wanted)
+        {
+            Worksheet sheet = key.Sheet;
+            for (int row = current.FirstRow; row <= current.LastRow; row++)
+            {
+                for (int column = current.FirstColumn; column <= current.LastColumn; column++)
+                {
+                    var cell = new CellKey(sheet, row, column);
+                    if (SpillEngine.Contains(next, row, column) || _owner.Spill.IsEdited(cell)
+                        || (sheet.Store.TryGet(row, column, out CellRecord record) && (record.Formula is not null || record.FormulaDetails is not null)))
+                    {
+                        continue;
+                    }
+
+                    _pending[cell] = CellValue.Empty;
+                }
+            }
+
+            if (next.FirstRow != next.LastRow || next.FirstColumn != next.LastColumn)
+            {
+                // Functions that clip to the used range or scan stored cells must see the pending values (removed in EndPending).
+                sheet.Store.AddPendingRange(next);
+                _ = _pendingSheets.Add(sheet);
+            }
+
+            GridRange previous = _outcomes.TryGetValue(key, out SpillOutcome earlier) ? earlier.Previous : CommittedSpillRange(key);
+            _outcomes[key] = new SpillOutcome(key, previous, next, wanted);
+            _decided[key] = next;
+            if (next != current)
+            {
+                _changedInPass.Add(key);
+                _spillChanges.Add((new SheetRange(sheet, current), _sequence));
+                _spillChanges.Add((new SheetRange(sheet, next), _sequence));
+            }
+        }
+
+        // The spill range of an anchor: as this run decided it, else as committed, else the anchor alone.
+        private GridRange CurrentSpillRange(CellKey key)
+        {
+            return _decided.TryGetValue(key, out GridRange decided) ? decided : CommittedSpillRange(key);
+        }
+
+        private static GridRange CommittedSpillRange(CellKey key)
+        {
+            return key.Sheet.Store.TryGet(key.Row, key.Column, out CellRecord record) && record.FormulaDetails is { IsDynamicArray: true, Range: { } range }
+                ? range
+                : SpillEngine.Single(key);
         }
 
         // Volatile cells keep their cached values unless volatile recalculation is enabled or they have none (spec 16 section 6.12.1).
@@ -745,18 +1047,6 @@ internal sealed class Recalculator : IWorkbookCalculator
             int columns = range.LastColumn - range.FirstColumn + 1;
             FormulaArrayConstant? array = result.Kind == FormulaValueKind.Array ? result.Array : null;
             CellValue scalar = array is null ? result.Scalar : default;
-            if ((node.Flags & DependencyNodeFlags.DynamicArray) != 0)
-            {
-                int resultRows = array?.Rows ?? 1;
-                int resultColumns = array?.Columns ?? 1;
-                if (resultRows != rows || resultColumns != columns)
-                {
-                    // The extent changed: the spill algorithm of section 6.12.8 (T16.22.06) decides; until then the anchor is #SPILL!.
-                    _pending[new CellKey(sheet, node.Row, node.Column)] = CellValue.FromError(CellError.Spill);
-                    return;
-                }
-            }
-
             for (int row = 0; row < rows; row++)
             {
                 for (int column = 0; column < columns; column++)

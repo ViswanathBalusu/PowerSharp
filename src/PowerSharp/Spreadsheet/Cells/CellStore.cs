@@ -63,11 +63,31 @@ internal sealed class CellStore
     private int _minColumn = int.MaxValue;
     private int _maxColumn = -1;
     private bool _boundsStale;
+    private List<GridRange>? _pendingRanges;
 
     /// <summary>Gets the number of cells that take room.</summary>
     internal int Count => _records.Count;
 
-    /// <summary>Gets the bounds of the stored cells.</summary>
+    /// <summary>
+    /// Gets the spill ranges that a recalculation is filling and has not committed yet: their cells count as used, so that the functions that clip a
+    /// reference to the used range, or scan the stored cells, see the pending values of a spill (spec 16 section 6.12.8).
+    /// </summary>
+    internal IReadOnlyList<GridRange> PendingRanges => (IReadOnlyList<GridRange>?)_pendingRanges ?? [];
+
+    /// <summary>Adds a spill range that a recalculation is filling; <see cref="ClearPendingRanges"/> removes them all when it ends.</summary>
+    /// <param name="range">The range.</param>
+    internal void AddPendingRange(GridRange range)
+    {
+        (_pendingRanges ??= []).Add(range);
+    }
+
+    /// <summary>Removes the spill ranges of <see cref="AddPendingRange"/>.</summary>
+    internal void ClearPendingRanges()
+    {
+        _pendingRanges = null;
+    }
+
+    /// <summary>Gets the bounds of the stored cells and of the <see cref="PendingRanges"/>.</summary>
     /// <param name="firstRow">The first row that holds a cell.</param>
     /// <param name="firstColumn">The first column that holds a cell.</param>
     /// <param name="lastRow">The last row that holds a cell.</param>
@@ -84,6 +104,19 @@ internal sealed class CellStore
         firstColumn = _minColumn;
         lastRow = _maxRow;
         lastColumn = _maxColumn;
+        if (_pendingRanges is not null)
+        {
+            foreach (GridRange range in _pendingRanges)
+            {
+                firstRow = Math.Min(firstRow, range.FirstRow);
+                firstColumn = Math.Min(firstColumn, range.FirstColumn);
+                lastRow = Math.Max(lastRow, range.LastRow);
+                lastColumn = Math.Max(lastColumn, range.LastColumn);
+            }
+
+            return _records.Count > 0 || _pendingRanges.Count > 0;
+        }
+
         return _records.Count > 0;
     }
 

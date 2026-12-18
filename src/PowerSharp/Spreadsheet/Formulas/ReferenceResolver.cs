@@ -26,6 +26,22 @@ internal interface IExternalReferenceResolver
 }
 
 /// <summary>
+/// Gives the spill ranges that a recalculation has decided but not committed yet (spec 16 section 6.12.8, T16.22.06). The
+/// <see cref="IFormulaCellValues"/> of a recalculation implements it, so that a spill reference <c>A1#</c> read later in the same recalculation
+/// addresses the anchor's new spill range.
+/// </summary>
+internal interface ISpillRangeSource
+{
+    /// <summary>Finds the spill range that the recalculation decided for a dynamic-array anchor.</summary>
+    /// <param name="sheet">The worksheet of the anchor.</param>
+    /// <param name="row">The zero-based row of the anchor.</param>
+    /// <param name="column">The zero-based column of the anchor.</param>
+    /// <param name="range">The decided range: the anchor alone when its result is one value or its spill is blocked.</param>
+    /// <returns><see langword="true"/> when the recalculation evaluated the cell as a dynamic-array anchor.</returns>
+    bool TryGetSpillRange(Worksheet sheet, int row, int column, out GridRange range);
+}
+
+/// <summary>
 /// Resolves the references of a formula tree to the cells and areas they cover (spec 16 section 6.11, FR-CHM-301): A1 cells and ranges with or
 /// without <c>$</c>, whole columns and rows, worksheet-qualified references and three-dimensional references over consecutive worksheets,
 /// intersections, unions, the range operator, <c>#REF!</c>, spill references and the chart reference forms of section 6.11.10. A name goes to the
@@ -40,7 +56,8 @@ internal interface IExternalReferenceResolver
 /// <c>#NULL!</c>. An operand of an operator that is not a reference (a number, a call) makes the whole expression no reference, which
 /// <see cref="TryResolve"/> reports with <see langword="false"/>. An error operand is the result, the left one first. A reference into another
 /// workbook combined by an operator gives <c>#VALUE!</c>. A spill reference <c>A1#</c> resolves to the range that the anchor's <c>x:f@ref</c>
-/// holds when the anchor is a dynamic-array formula, and is <c>#REF!</c> otherwise. Structured references and the references that a function
+/// holds when the anchor is a dynamic-array formula (or the range a recalculation decided), <c>#SPILL!</c> when the anchor's spill is blocked, and
+/// <c>#REF!</c> otherwise. Structured references and the references that a function
 /// returns are not resolved here.
 /// </para>
 /// <para>
@@ -110,9 +127,13 @@ internal sealed class ReferenceResolver
     /// <summary>Resolves the references of an expression.</summary>
     /// <param name="expression">The tree, or a subtree.</param>
     /// <param name="value">What the expression refers to, when it is a reference.</param>
+    /// <param name="cells">
+    /// The values of a recalculation, whose spill ranges and anchor values spill references read (<see cref="SpillOf"/>), or <see langword="null"/> for
+    /// the committed ones.
+    /// </param>
     /// <returns><see langword="true"/> when the expression is a reference (or a reference error); <see langword="false"/> for anything else.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="expression"/> is <see langword="null"/>.</exception>
-    internal bool TryResolve(FormulaExpression expression, [NotNullWhen(true)] out ReferenceValue? value)
+    internal bool TryResolve(FormulaExpression expression, [NotNullWhen(true)] out ReferenceValue? value, IFormulaCellValues? cells = null)
     {
         ArgumentNullException.ThrowIfNull(expression);
         value = null;
@@ -150,7 +171,7 @@ internal sealed class ReferenceResolver
                         break;
                     }
 
-                    results.Push(SpillOf(results.Pop()));
+                    results.Push(SpillOf(results.Pop(), cells));
                     break;
 
                 default:
@@ -494,23 +515,43 @@ internal sealed class ReferenceResolver
         return sheet;
     }
 
-    /// <summary>Resolves the spill operator <c>A1#</c>: the spill range of the anchor cell, or <c>#REF!</c> when the anchor is no dynamic-array formula.</summary>
+    /// <summary>
+    /// Resolves the spill operator <c>A1#</c> (spec 16 section 6.12.8, step 6): the current spill range of the anchor cell, <c>#SPILL!</c> when the
+    /// anchor's spill is blocked (its value is <c>#SPILL!</c>), or <c>#REF!</c> when the anchor is no dynamic-array formula.
+    /// </summary>
     /// <param name="anchor">The resolved operand.</param>
+    /// <param name="cells">
+    /// The values of a recalculation: when it is an <see cref="ISpillRangeSource"/>, the spill ranges it decided come before the committed ones, and
+    /// the anchor's value is read through it. <see langword="null"/> reads the committed state.
+    /// </param>
     /// <returns>The spill range, or the error.</returns>
-    internal static ReferenceValue SpillOf(ReferenceValue anchor)
+    internal static ReferenceValue SpillOf(ReferenceValue anchor, IFormulaCellValues? cells = null)
     {
         if (anchor.Kind == ReferenceValueKind.Error)
         {
             return anchor;
         }
 
-        if (anchor.Kind == ReferenceValueKind.Blocks
-            && anchor.Blocks.Count == 1
-            && anchor.Blocks[0] is { CellCount: 1 } cell
-            && cell.Sheet.Store.TryGet(cell.FirstRow, cell.FirstColumn, out CellRecord record)
-            && record.FormulaDetails is { IsDynamicArray: true, Range: { } range })
+        if (anchor.Kind == ReferenceValueKind.Blocks && anchor.Blocks.Count == 1 && anchor.Blocks[0] is { CellCount: 1 } cell)
         {
-            return ReferenceValue.ForBlocks([new ReferenceBlock(cell.Sheet, range.FirstRow, range.FirstColumn, range.LastRow, range.LastColumn)]);
+            bool stored = cell.Sheet.Store.TryGet(cell.FirstRow, cell.FirstColumn, out CellRecord record);
+            GridRange? range = null;
+            if (cells is ISpillRangeSource pending && pending.TryGetSpillRange(cell.Sheet, cell.FirstRow, cell.FirstColumn, out GridRange decided))
+            {
+                range = decided;
+            }
+            else if (stored && record.FormulaDetails is { IsDynamicArray: true, Range: { } committed })
+            {
+                range = committed;
+            }
+
+            if (range is { } spill)
+            {
+                CellValue value = cells is null ? record.Value : cells.Read(cell.Sheet, cell.FirstRow, cell.FirstColumn);
+                return value is { Kind: CellValueKind.Error, Error: CellError.Spill }
+                    ? ReferenceValue.ForError(CellError.Spill)
+                    : ReferenceValue.ForBlocks([new ReferenceBlock(cell.Sheet, spill.FirstRow, spill.FirstColumn, spill.LastRow, spill.LastColumn)]);
+            }
         }
 
         return ReferenceValue.ForError(anchor.Kind == ReferenceValueKind.External ? CellError.Value : CellError.Ref);

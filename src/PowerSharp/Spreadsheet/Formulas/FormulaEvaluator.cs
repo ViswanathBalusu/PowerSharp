@@ -110,6 +110,22 @@ internal interface IFormulaCellValues
 }
 
 /// <summary>
+/// Watches a <see cref="FormulaEvaluator"/> evaluate: every node except parentheses is entered before its operands and arguments are evaluated and left
+/// with its value after, so the calls nest as the tree does (T16.22.07).
+/// </summary>
+internal interface IEvaluationObserver
+{
+    /// <summary>Called when the evaluation of a node starts.</summary>
+    /// <param name="node">The node.</param>
+    void Enter(FormulaExpression node);
+
+    /// <summary>Called when the evaluation of a node ends.</summary>
+    /// <param name="node">The node that was entered last and not left yet.</param>
+    /// <param name="value">Its value, not reduced.</param>
+    void Exit(FormulaExpression node, FormulaValue value);
+}
+
+/// <summary>
 /// Evaluates a formula tree with the operators of spec 16 section 6.11.2 (FR-CHM-303): the reference operators <c>:</c>, intersection and union,
 /// the prefix <c>-</c>, <c>+</c> and <c>@</c>, the postfix <c>%</c> and <c>#</c>, <c>^</c>, <c>*</c>, <c>/</c>, <c>+</c>, <c>-</c>, <c>&amp;</c>
 /// and the six comparisons. Operands coerce by the table of section 6.11.3 (<see cref="Coercion"/>, text to number with
@@ -184,6 +200,12 @@ internal sealed class FormulaEvaluator
     /// element-wise over arrays everywhere in it. Otherwise legacy semantics apply, except inside the array arguments of the P2 functions.
     /// </summary>
     internal bool DynamicArrays { get; init; }
+
+    /// <summary>
+    /// Gets the observer that is told when the evaluation of each node of the tree starts and ends, the arguments that functions evaluate included;
+    /// <see langword="null"/> for none. <c>Cell.Explain</c> builds its trace through it (T16.22.07).
+    /// </summary>
+    internal IEvaluationObserver? Observer { get; init; }
 
     /// <summary>Gets a value that tells whether operands are lifted element-wise now: in a dynamic-array formula, or inside an array argument of a P2 function.</summary>
     internal bool IsArrayMode => DynamicArrays || _arrayContext > 0;
@@ -315,17 +337,19 @@ internal sealed class FormulaEvaluator
                 case FormulaUnaryExpression unary:
                     if (!visited)
                     {
+                        Observer?.Enter(node);
                         pending.Push((node, true));
                         pending.Push((unary.Operand, false));
                         break;
                     }
 
-                    results.Push(Unary(unary.Operator, results.Pop()));
+                    results.Push(Observed(node, Unary(unary.Operator, results.Pop())));
                     break;
 
                 case FormulaBinaryExpression binary:
                     if (!visited)
                     {
+                        Observer?.Enter(node);
                         pending.Push((node, true));
                         pending.Push((binary.Right, false));
                         pending.Push((binary.Left, false));
@@ -334,16 +358,23 @@ internal sealed class FormulaEvaluator
 
                     FormulaValue right = results.Pop();
                     FormulaValue left = results.Pop();
-                    results.Push(Binary(binary.Operator, left, right));
+                    results.Push(Observed(node, Binary(binary.Operator, left, right)));
                     break;
 
                 default:
-                    results.Push(Leaf(node));
+                    Observer?.Enter(node);
+                    results.Push(Observed(node, Leaf(node)));
                     break;
             }
         }
 
         return results.Pop();
+    }
+
+    private FormulaValue Observed(FormulaExpression node, FormulaValue value)
+    {
+        Observer?.Exit(node, value);
+        return value;
     }
 
     /// <summary>
@@ -560,7 +591,7 @@ internal sealed class FormulaEvaluator
                 }
 
                 return operand.Kind == FormulaValueKind.Reference
-                    ? FormulaValue.FromReference(ReferenceResolver.SpillOf(operand.Reference!))
+                    ? FormulaValue.FromReference(ReferenceResolver.SpillOf(operand.Reference!, _cells))
                     : FormulaValue.FromError(CellError.Ref);
             case FormulaUnaryOperator.ImplicitIntersection:
                 if (operand.Kind == FormulaValueKind.Reference)

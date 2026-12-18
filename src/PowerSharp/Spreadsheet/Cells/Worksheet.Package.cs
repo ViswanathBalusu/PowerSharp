@@ -17,6 +17,7 @@ public sealed partial class Worksheet
 {
     private readonly Dictionary<int, int> _rowStyles = [];
     private readonly List<ColumnStyleSpan> _columnStyles = [];
+    private readonly List<GridRange> _mergedRanges = [];
     private WorkbookPackageSource? _pendingSource;
     private WorkbookSheetEntry? _pendingEntry;
     private ExceptionDispatchInfo? _loadFailure;
@@ -91,5 +92,42 @@ public sealed partial class Worksheet
     internal void AddColumnStyle(ColumnStyleSpan span)
     {
         _columnStyles.Add(span);
+    }
+
+    /// <summary>
+    /// Gets the merged ranges of the worksheet (<c>x:mergeCell@ref</c>) in document order. A dynamic array does not spill into them (spec 16
+    /// section 6.12.8); nothing else in the model reads them, and the writer keeps the part's own <c>x:mergeCells</c>.
+    /// </summary>
+    internal IReadOnlyList<GridRange> MergedRanges
+    {
+        get
+        {
+            EnsureLoaded();
+            return _mergedRanges;
+        }
+    }
+
+    /// <summary>Adds a merged range, as the worksheet reader does for each <c>x:mergeCell</c>.</summary>
+    /// <param name="range">The range.</param>
+    internal void AddMergedRange(GridRange range)
+    {
+        _mergedRanges.Add(range);
+    }
+
+    // Merged ranges move through a structural edit; one that loses its cells, or keeps only one, goes, as the writer's x:mergeCells do.
+    private void MoveMergedRanges(WorksheetStructureEdit edit)
+    {
+        for (int i = _mergedRanges.Count - 1; i >= 0; i--)
+        {
+            GridRange range = _mergedRanges[i];
+            if (edit.TryMapRange(ref range) && (range.FirstRow != range.LastRow || range.FirstColumn != range.LastColumn))
+            {
+                _mergedRanges[i] = range;
+            }
+            else
+            {
+                _mergedRanges.RemoveAt(i);
+            }
+        }
     }
 }

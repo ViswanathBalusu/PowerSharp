@@ -96,6 +96,20 @@ public sealed partial class Cell : IEquatable<Cell>
         return calculation.Run(() => Worksheet.Workbook.Recalculator.Calculate(Worksheet, Row, Column));
     }
 
+    /// <summary>
+    /// Explains why the cell has its value (spec 16 section 6.12.9, FR-CHM-327): evaluates the cell's formula on a snapshot of the committed values,
+    /// as a recalculation would, and returns the steps in evaluation order with their text, value, the references they read, the functions they call
+    /// and where an error or a kept cached value came from. Nothing in the workbook changes; the trace is the same for the same workbook and options.
+    /// A cell without a formula gives one step: its value, marked as spilled when a dynamic array put it there.
+    /// </summary>
+    /// <param name="options">The bounds of the trace, or <see langword="null"/> for the defaults (200 steps, 32 levels, 10 range values).</param>
+    /// <returns>The trace.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><see cref="EvaluationTraceOptions.MaxSteps"/> or <see cref="EvaluationTraceOptions.MaxDepth"/> is below 1, or <see cref="EvaluationTraceOptions.MaxRangeValues"/> is negative.</exception>
+    public EvaluationTrace Explain(EvaluationTraceOptions? options = null)
+    {
+        return EvaluationTracer.Explain(this, options ?? new EvaluationTraceOptions());
+    }
+
     /// <summary>Gets a value that tells whether another cell is the same cell of the same worksheet.</summary>
     /// <param name="other">The other handle, or <see langword="null"/>.</param>
     /// <returns><see langword="true"/> when both handles address the same cell.</returns>

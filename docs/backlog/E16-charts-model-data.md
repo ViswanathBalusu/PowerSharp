@@ -1781,7 +1781,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.22.06 — Spill algorithm and dynamic-array anchors
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Priority: P2
 - Depends on: T16.22.03

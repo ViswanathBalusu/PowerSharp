@@ -202,6 +202,7 @@ public sealed partial class Worksheet
                         Range = movedRange,
                         MetadataIndex = details.MetadataIndex,
                         IsDynamicArray = details.IsDynamicArray,
+                        IsDynamicEntry = details.IsDynamicEntry,
                         OtherAttributes = details.OtherAttributes,
                     };
                 }
@@ -211,9 +212,10 @@ public sealed partial class Worksheet
         }
     }
 
-    // Row styles and hidden rows on a row edit, column styles and hidden columns on a column edit.
+    // Row styles and hidden rows on a row edit, column styles and hidden columns on a column edit; merged ranges on both, as the writer moves them.
     private void MoveProperties(WorksheetStructureEdit edit)
     {
+        MoveMergedRanges(edit);
         MoveSet(edit.IsColumns ? _hiddenColumns : _hiddenRows, edit);
         if (!edit.IsColumns)
         {

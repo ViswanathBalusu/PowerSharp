@@ -465,6 +465,30 @@ internal sealed class DependencyGraph : IWorkbookChangeListener
         return Sorted(found);
     }
 
+    /// <summary>
+    /// Gets the array and dynamic-array anchors whose output range (<see cref="DependencyNode.OutputRange"/>, more than one cell) meets a range: what
+    /// the spill algorithm checks a target range against (spec 16 section 6.12.8).
+    /// </summary>
+    /// <param name="sheet">The worksheet.</param>
+    /// <param name="range">The range, inside the grid.</param>
+    /// <returns>The anchors in the order of <see cref="Order"/>, each once.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="range"/> is empty or outside the grid.</exception>
+    internal DependencyNode[] GetOutputOwners(Worksheet sheet, GridRange range)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        CheckRange(range);
+        EnsureBuilt();
+        var found = new HashSet<DependencyNode>(ReferenceEqualityComparer.Instance);
+        if (_sheets.TryGetValue(sheet, out SheetIndex? index))
+        {
+            var owners = new List<int>();
+            index.Outputs.FindOverlapping(range, owners);
+            AddOwners(owners, found);
+        }
+
+        return Sorted(found);
+    }
+
     /// <summary>Rebuilds the node of one cell after its formula was set, changed or removed; the shared group of an anchor is rebuilt with it.</summary>
     /// <param name="sheet">The worksheet.</param>
     /// <param name="row">The zero-based row.</param>
