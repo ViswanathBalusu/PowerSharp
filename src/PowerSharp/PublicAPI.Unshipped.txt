@@ -7420,3 +7420,84 @@ virtual PowerSharp.Formatting.GradientShading.Equals(PowerSharp.Formatting.Gradi
 virtual PowerSharp.Formatting.GradientShading.PrintMembers(System.Text.StringBuilder! builder) -> bool
 ~override PowerSharp.Formatting.GradientStop.Equals(object obj) -> bool
 ~override PowerSharp.Formatting.GradientStop.ToString() -> string
+PowerSharp.Formatting.PatternFill
+PowerSharp.Formatting.PatternFill.Background.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Formatting.PatternFill.Background.init -> void
+PowerSharp.Formatting.PatternFill.Deconstruct(out PowerSharp.Formatting.PresetPattern? pattern, out PowerSharp.Primitives.Colors.ColorSpec? foreground, out PowerSharp.Primitives.Colors.ColorSpec? background, out string? rawToken) -> void
+PowerSharp.Formatting.PatternFill.Equals(PowerSharp.Formatting.PatternFill? other) -> bool
+PowerSharp.Formatting.PatternFill.Foreground.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Formatting.PatternFill.Foreground.init -> void
+PowerSharp.Formatting.PatternFill.Pattern.get -> PowerSharp.Formatting.PresetPattern?
+PowerSharp.Formatting.PatternFill.Pattern.init -> void
+PowerSharp.Formatting.PatternFill.PatternFill(PowerSharp.Formatting.PresetPattern? pattern, PowerSharp.Primitives.Colors.ColorSpec? foreground, PowerSharp.Primitives.Colors.ColorSpec? background, string? rawToken = null) -> void
+PowerSharp.Formatting.PatternFill.RawToken.get -> string?
+PowerSharp.Formatting.PatternFill.RawToken.init -> void
+PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Cross = 22 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.DarkDownwardDiagonal = 27 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.DarkHorizontal = 16 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.DarkUpwardDiagonal = 28 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.DarkVertical = 17 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.DashedDownwardDiagonal = 31 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.DashedHorizontal = 20 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.DashedUpwardDiagonal = 32 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.DashedVertical = 21 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.DiagonalBrick = 42 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.DiagonalCross = 33 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Divot = 49 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.DottedDiamond = 45 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.DottedGrid = 38 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.DownwardDiagonal = 23 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Horizontal = 12 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.HorizontalBrick = 41 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.LargeCheckerBoard = 35 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.LargeConfetti = 40 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.LargeGrid = 37 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.LightDownwardDiagonal = 25 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.LightHorizontal = 14 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.LightUpwardDiagonal = 26 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.LightVertical = 15 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.NarrowHorizontal = 18 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.NarrowVertical = 19 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.OutlinedDiamond = 44 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Percent10 = 1 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Percent20 = 2 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Percent25 = 3 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Percent30 = 4 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Percent40 = 5 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Percent5 = 0 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Percent50 = 6 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Percent60 = 7 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Percent70 = 8 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Percent75 = 9 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Percent80 = 10 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Percent90 = 11 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Plaid = 46 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Shingle = 50 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.SmallCheckerBoard = 34 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.SmallConfetti = 39 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.SmallGrid = 36 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.SolidDiamond = 43 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Sphere = 47 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Trellis = 52 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Unknown = 54 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.UpwardDiagonal = 24 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Vertical = 13 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Wave = 51 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.Weave = 48 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.WideDownwardDiagonal = 29 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.WideUpwardDiagonal = 30 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPattern.ZigZag = 53 -> PowerSharp.Formatting.PresetPattern
+PowerSharp.Formatting.PresetPatternTokens
+override PowerSharp.Formatting.PatternFill.<Clone>$() -> PowerSharp.Formatting.PatternFill!
+override PowerSharp.Formatting.PatternFill.Equals(object? obj) -> bool
+override PowerSharp.Formatting.PatternFill.GetHashCode() -> int
+override PowerSharp.Formatting.PatternFill.ToString() -> string!
+override sealed PowerSharp.Formatting.PatternFill.Equals(PowerSharp.Formatting.Fill? other) -> bool
+static PowerSharp.Formatting.Fill.Pattern(PowerSharp.Formatting.PresetPattern pattern, PowerSharp.Primitives.Colors.ColorSpec! foreground, PowerSharp.Primitives.Colors.ColorSpec! background) -> PowerSharp.Formatting.PatternFill!
+static PowerSharp.Formatting.PatternFill.operator !=(PowerSharp.Formatting.PatternFill? left, PowerSharp.Formatting.PatternFill? right) -> bool
+static PowerSharp.Formatting.PatternFill.operator ==(PowerSharp.Formatting.PatternFill? left, PowerSharp.Formatting.PatternFill? right) -> bool
+static PowerSharp.Formatting.PresetPatternTokens.Count.get -> int
+static PowerSharp.Formatting.PresetPatternTokens.GetPattern(System.ReadOnlySpan<byte> utf8Token) -> PowerSharp.Formatting.PresetPattern
+static PowerSharp.Formatting.PresetPatternTokens.GetPattern(System.ReadOnlySpan<char> token) -> PowerSharp.Formatting.PresetPattern
+static PowerSharp.Formatting.PresetPatternTokens.GetToken(PowerSharp.Formatting.PresetPattern pattern) -> string!
