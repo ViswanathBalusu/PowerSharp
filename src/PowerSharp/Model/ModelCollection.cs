@@ -121,6 +121,24 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>, IJournaledCollectio
         AttachAt(_items.Count, item);
     }
 
+    /// <summary>
+    /// Attaches a detached item to the owner and appends it as a reader of a file does while it builds the model: the item is
+    /// checked and owned like any other (<see cref="AttachAt"/>), but the change is not recorded or journaled and the preserved
+    /// payloads of the owner keep their anchors. A reader records the payloads that follow an item after it attached the item, so
+    /// their anchors already count it; shifting them, as an insertion by a caller does, would move them behind later children.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="item"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The item is owned elsewhere (the message names the owner) or would form a cycle.</exception>
+    internal void AttachLastForRead(T item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        item.ThrowIfCannotAttachTo(_owner);
+        OnAttaching(item);
+        AttachItem(item);
+        _items.Add(item);
+        OnAttached(item);
+    }
     /// <summary>Attaches a detached item to the owner and inserts it at <paramref name="index"/>.</summary>
     /// <param name="index">The position, from 0 to <see cref="Count"/> inclusive.</param>
     /// <param name="item">The item.</param>

@@ -32,7 +32,7 @@ public abstract class GraphicFrame : Shape
     /// <c>http://schemas.openxmlformats.org/drawingml/2006/table</c> for a table, exactly as read or as the owning chapter
     /// writes it.
     /// </summary>
-    public string GraphicDataUri { get; }
+    public string GraphicDataUri { get; private protected set; }
 }
 
 /// <summary>
@@ -58,5 +58,21 @@ public sealed class UnknownGraphicFrame : GraphicFrame
     public override ShapeKind Kind => ShapeKind.UnknownGraphicFrame;
 
     /// <summary>Gets the <c>a:graphicData</c> element of the frame exactly as read (FR-SHP-005, SR-SHP-009).</summary>
-    public PreservedPayload GraphicData { get; }
+    public PreservedPayload GraphicData { get; private set; }
+
+    /// <summary>
+    /// Replaces the content of the frame with what the file holds. The reader creates the frame before it reaches
+    /// <c>a:graphicData</c>, because the frame's non-visual properties and transform come first in the element, and gives it its
+    /// content when it has read the URI and the element (spec gap: SR-SHP-006 leaves the order open).
+    /// </summary>
+    /// <param name="graphicDataUri">The <c>a:graphicData@uri</c> as read; it may be empty when the file has none.</param>
+    /// <param name="graphicData">The <c>a:graphicData</c> element as read.</param>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    internal void SetContent(string graphicDataUri, PreservedPayload graphicData)
+    {
+        ArgumentNullException.ThrowIfNull(graphicDataUri);
+        ArgumentNullException.ThrowIfNull(graphicData);
+        GraphicDataUri = graphicDataUri;
+        GraphicData = graphicData;
+    }
 }

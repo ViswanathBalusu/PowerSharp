@@ -57,7 +57,11 @@ public sealed class ShapeTree : ModelNode
 
     private static readonly PreservedPayload[] s_defaultRootProperties = [s_defaultRootNonVisualProperties, s_defaultRootGroupProperties];
 
-    private readonly IdAllocator _ids = IdAllocator.ForShapes();
+    private IdAllocator _ids = IdAllocator.ForShapes();
+    private uint _rootId = DefaultRootId;
+    private PreservedPayload _rootNonVisualProperties = s_defaultRootNonVisualProperties;
+    private PreservedPayload _rootGroupProperties = s_defaultRootGroupProperties;
+    private IReadOnlyList<PreservedPayload> _rootProperties = s_defaultRootProperties;
 
     /// <summary>
     /// Initializes an empty, detached tree whose root has ID 1, an empty name and an all-zero group transform (FR-SHP-008).
@@ -65,9 +69,7 @@ public sealed class ShapeTree : ModelNode
     internal ShapeTree()
     {
         Shapes = new ShapeCollection(this);
-        RootId = DefaultRootId;
         _ = _ids.TryReserve(DefaultRootId);
-        RootProperties = s_defaultRootProperties;
     }
 
     /// <summary>Gets the top-level shapes of the tree in z-order, index 0 backmost. Groups hold their own children.</summary>
@@ -77,14 +79,56 @@ public sealed class ShapeTree : ModelNode
     /// Gets the ID of the root of the tree (<c>p:spTree/p:nvGrpSpPr/p:cNvPr@id</c>): 1 for a new tree. No shape of the tree
     /// has it (spec 09 section 3.2).
     /// </summary>
-    public uint RootId { get; }
+    public uint RootId => _rootId;
 
     /// <summary>
     /// Gets the non-visual and group properties of the root of the tree, in document order: the <c>p:nvGrpSpPr</c> and the
     /// <c>p:grpSpPr</c> of <c>p:spTree</c>, kept as read and written back unchanged (FR-SHP-008, SR-SHP-001). A new tree has
     /// the root ID 1, an empty name and an all-zero group transform.
     /// </summary>
-    public IReadOnlyList<PreservedPayload> RootProperties { get; }
+    public IReadOnlyList<PreservedPayload> RootProperties => _rootProperties;
+
+    /// <summary>
+    /// Sets the <c>p:nvGrpSpPr</c> of the root as the reader found it (T09.02.03, FR-SHP-008, SR-SHP-001). The root ID is reserved in
+    /// the ID allocator of the tree; the default ID 1 is released while no shape is in the tree yet, so that a shape of the file may
+    /// have it.
+    /// </summary>
+    /// <param name="nonVisualProperties">The <c>p:nvGrpSpPr</c> element as read.</param>
+    /// <param name="rootId">The <c>p:cNvPr@id</c> of the element, or <see langword="null"/> when it has none that is a valid ID, which keeps the current root ID.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="nonVisualProperties"/> is <see langword="null"/>.</exception>
+    internal void SetRootNonVisualPropertiesFromFile(PreservedPayload nonVisualProperties, uint? rootId)
+    {
+        ArgumentNullException.ThrowIfNull(nonVisualProperties);
+        if (rootId is { } id && id != _rootId)
+        {
+            if (Shapes.Count == 0)
+            {
+                _ids = IdAllocator.ForShapes();
+            }
+
+            if (_ids.TryReserve(id))
+            {
+                _rootId = id;
+            }
+            else
+            {
+                _ = _ids.TryReserve(_rootId);
+            }
+        }
+
+        _rootNonVisualProperties = nonVisualProperties;
+        _rootProperties = [_rootNonVisualProperties, _rootGroupProperties];
+    }
+
+    /// <summary>Sets the <c>p:grpSpPr</c> of the root as the reader found it (T09.02.03, FR-SHP-008, SR-SHP-001).</summary>
+    /// <param name="groupProperties">The <c>p:grpSpPr</c> element as read.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="groupProperties"/> is <see langword="null"/>.</exception>
+    internal void SetRootGroupPropertiesFromFile(PreservedPayload groupProperties)
+    {
+        ArgumentNullException.ThrowIfNull(groupProperties);
+        _rootGroupProperties = groupProperties;
+        _rootProperties = [_rootNonVisualProperties, _rootGroupProperties];
+    }
 
     /// <inheritdoc/>
     internal override string DiagnosticName => Parent is { } page ? "ShapeTree of " + page.DiagnosticName : nameof(ShapeTree);

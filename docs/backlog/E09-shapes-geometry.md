@@ -149,7 +149,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.02.03 — Shape-tree reader dispatch
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T09.01.08, S21.01
 - Spec: SR-SHP-001, SR-SHP-002, FR-SHP-002
