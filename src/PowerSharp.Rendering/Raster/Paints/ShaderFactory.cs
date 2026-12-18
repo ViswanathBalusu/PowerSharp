@@ -16,11 +16,11 @@ namespace PowerSharp.Rendering.Raster.Paints;
 /// <b>Paint space.</b> A paint that has geometry is evaluated in paint space, the paint transform times the current transform
 /// (<see cref="PaintSpace.Compose"/>, S03.04), so a factory call gets the transform that maps the space of the command to the device and
 /// builds the <see cref="PaintSpaceMapper"/> of the paint from it. A paint space that cannot be inverted draws nothing
-/// (FR-DLS-037): <see cref="TryCreate"/> returns <see langword="false"/> and the command changes no pixel.
+/// (FR-DLS-037): <see cref="TryCreate(Paint, Matrix3x2, out SpanSource)"/> returns <see langword="false"/> and the command changes no pixel.
 /// </para>
 /// <para>
 /// <b>Kinds.</b> A paint kind whose shader is not implemented yet draws nothing, like a singular one. Each paint task of S25.03 adds its
-/// case to <see cref="TryCreate"/>, with the mapper that it already receives.
+/// case to <see cref="TryCreate(Paint, Matrix3x2, out SpanSource)"/>, with the mapper that it already receives.
 /// </para>
 /// </remarks>
 internal static class ShaderFactory
@@ -51,7 +51,33 @@ internal static class ShaderFactory
             return false;
         }
 
-        // The shaders of the gradient, pattern and image paints are the tasks of S25.03; until they land the paint draws nothing.
+        // The shaders of the gradient and image paints are the tasks of S25.03; until they land the paint draws nothing. A pattern paint
+        // needs the page of the render for its tile, so it is created by the overload that takes the context.
         return false;
+    }
+
+    /// <summary>
+    /// Creates the source that draws a paint of the page that a context renders. A <see cref="PatternPaint"/> gets its tile surface from the
+    /// tile cache of the context (<see cref="PatternShader"/>, FR-RAS-137, T25.03.07); every other kind is created as by
+    /// <see cref="TryCreate(Paint, Matrix3x2, out SpanSource)"/>.
+    /// </summary>
+    /// <param name="context">The context of the render, whose page holds the resources of the paint.</param>
+    /// <param name="paint">The paint of the fill or stroke.</param>
+    /// <param name="transform">The current transform of the render state: the matrix from the space of the command to the device.</param>
+    /// <param name="source">Receives the source when the method returns <see langword="true"/>; the default source otherwise.</param>
+    /// <returns><see langword="true"/> when the paint draws pixels; <see langword="false"/> when the command must draw nothing.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="paint"/> is <see langword="null"/>.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The tile of a pattern does not fit in the memory budget.</exception>
+    /// <exception cref="OperationCanceledException">The render was cancelled while the tile of a pattern was drawn.</exception>
+    internal static bool TryCreate(RenderContext context, Paint paint, Matrix3x2 transform, out SpanSource source)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(paint);
+        if (paint is PatternPaint pattern)
+        {
+            return PatternShader.TryCreate(context, pattern, transform, out source);
+        }
+
+        return TryCreate(paint, transform, out source);
     }
 }

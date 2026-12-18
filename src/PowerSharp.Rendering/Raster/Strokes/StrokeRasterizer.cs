@@ -109,7 +109,7 @@ internal sealed class StrokeRasterizer : IDisposable
             return;
         }
 
-        if (!ShaderFactory.TryCreate(paint, transform, out SpanSource source))
+        if (!ShaderFactory.TryCreate(context, paint, transform, out SpanSource source))
         {
             return;
         }

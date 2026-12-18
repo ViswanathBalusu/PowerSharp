@@ -85,7 +85,7 @@ internal sealed class FillRenderer : IDisposable
         DisplayList? page = context.Page;
         if (page is null
             || !page.Resources.Paints.TryGet(command.Paint, out Paint? paint)
-            || !ShaderFactory.TryCreate(paint, context.State.Transform, out SpanSource source)
+            || !ShaderFactory.TryCreate(context, paint, context.State.Transform, out SpanSource source)
             || !page.Resources.Paths.TryGet(command.Path, out Path? path)
             || !HandlerGuards.TryGetFillBox(context, command, out HandlerGuards.PixelBox box))
         {

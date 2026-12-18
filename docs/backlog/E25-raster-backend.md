@@ -263,7 +263,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.03.07 — Pattern paint tiles
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T25.03.01, T25.08.03
 - Spec: FR-RAS-137
