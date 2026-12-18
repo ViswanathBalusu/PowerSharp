@@ -1171,11 +1171,11 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.18.03 — Regression replay
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T21.18.02
 - Spec: TR-PPTX-012
-- Files: tests/PowerSharp.Tests/Fuzz/PptxFuzzReplayTests.cs, fuzz/regressions/pptx-reader/
+- Files: tests/PowerSharp.Conformance/Fuzz/PptxFuzzReplayTests.cs, fuzz/regressions/pptx-reader/
 - Done when: Every minimized finding is replayed in CI and must load or fail with a documented exception.
 - Tests: The replay test.
 
