@@ -675,7 +675,7 @@ internal static class HyperlinkMapper
     }
 
     // An xsd:string attribute has no escape for the characters that XML 1.0 forbids, which the writer refuses.
-    private static string XmlSafe(string text)
+    internal static string XmlSafe(string text)
     {
         int first = -1;
         for (int i = 0; i < text.Length; i++)

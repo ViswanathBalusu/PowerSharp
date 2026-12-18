@@ -183,7 +183,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.02.06 — Write run properties
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T11.02.05
 - Spec: SR-TXT-092, SR-TXT-094, SR-TXT-099, SR-TXT-103
