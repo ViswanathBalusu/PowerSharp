@@ -6,6 +6,7 @@ using System.Xml.Linq;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Packaging.Mce;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
@@ -35,6 +36,9 @@ public sealed class ModernCommentsMapperTests
     private const string P188 = "http://schemas.microsoft.com/office/powerpoint/2018/8/main";
     private const string A = "http://schemas.openxmlformats.org/drawingml/2006/main";
     private const string P = "http://schemas.openxmlformats.org/presentationml/2006/main";
+    private const string Pc = "http://schemas.microsoft.com/office/powerpoint/2013/main/command";
+    private const string Ac = "http://schemas.microsoft.com/office/drawing/2013/main/command";
+    private const string SlideAnchorXml = "<pc:sldMkLst xmlns:pc=\"" + Pc + "\"><pc:docMk /><pc:sldMk cId=\"0\" sldId=\"256\" /></pc:sldMkLst>";
     private const string X = "urn:test:x";
     private const string Declaration = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n";
 
@@ -47,6 +51,7 @@ public sealed class ModernCommentsMapperTests
     private const string IdReply2 = "{77777777-AAAA-4BBB-8CCC-888888888888}";
 
     private static readonly Guid s_seed = new("6e2b8c14-91d3-4f07-a5c8-0d4b7e3f9a62");
+    private static readonly MceOptions s_mce = new() { Understood = PptxUnderstoodNamespaces.Default.With(Pc, Ac) };
 
     // ---- helpers ----------------------------------------------------------------------------------------------------------------------
 
@@ -80,7 +85,7 @@ public sealed class ModernCommentsMapperTests
             Sink = new RecordingDiagnosticsSink();
             PartNode = new TestNode("comments part");
             using var scope = new OperationScope(limits ?? ResourceLimits.Server, new DiagnosticsReporter(Sink));
-            var context = new PptxReadContext(scope);
+            var context = new PptxReadContext(scope, mceOptions: s_mce);
             using PptxPartReader reader = context.OpenStream(new MemoryStream(Encoding.UTF8.GetBytes(xml)), PartName, ownsStream: true);
             var recorder = new PreservedXmlRecorder(reader, PartNode, scope);
             Count = ModernCommentsMapper.Read(context, reader, Slide, recorder);
@@ -165,7 +170,7 @@ public sealed class ModernCommentsMapperTests
 
     private static string Cm(string attributes, string children)
     {
-        return "<p188:cm " + attributes + ">" + children + "</p188:cm>";
+        return "<p188:cm " + attributes + ">" + SlideAnchorXml + children + "</p188:cm>";
     }
 
     // ---- reading ----------------------------------------------------------------------------------------------------------------------
@@ -318,7 +323,7 @@ public sealed class ModernCommentsMapperTests
             string xml = List(Cm("id=\"" + IdFirst + "\" authorId=\"" + IdAda + "\" created=\"2026-03-04T05:06:07.000Z\"", Body("modern")));
             var sink = new RecordingDiagnosticsSink();
             using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(sink));
-            var context = new PptxReadContext(scope);
+            var context = new PptxReadContext(scope, mceOptions: s_mce);
             using PptxPartReader reader = context.OpenStream(new MemoryStream(Encoding.UTF8.GetBytes(xml)), PartName, ownsStream: true);
             var recorder = new PreservedXmlRecorder(reader, new TestNode("part"), scope);
 
@@ -531,7 +536,7 @@ public sealed class ModernCommentsMapperTests
             string expected = List(
                 "<p188:cm id=\"" + IdFirst + "\" authorId=\"" + IdAda + "\" status=\"resolved\" created=\"2026-03-04T05:06:07.123Z\" startDate=\"2026-03-05T00:00:00.000Z\""
                 + " dueDate=\"2026-03-06T12:30:00.500Z\" assignedTo=\"" + IdGrace + "\" complete=\"40\" title=\"Axis &lt;fix&gt;\">"
-                + "<p188:pos x=\"100\" y=\"-200\" />"
+                + SlideAnchorXml + "<p188:pos x=\"100\" y=\"-200\" />"
                 + "<p188:replyLst>"
                 + "<p188:reply id=\"" + IdReply1 + "\" authorId=\"" + IdGrace + "\" status=\"closed\" created=\"2026-03-04T06:00:00.000Z\">" + Body("Done") + "</p188:reply>"
                 + "</p188:replyLst>"
@@ -572,7 +577,7 @@ public sealed class ModernCommentsMapperTests
 
             string expected = List(
                 "<p188:cm id=\"" + IdFirst + "\" authorId=\"" + IdAda + "\" created=\"2026-03-04T05:06:07.000Z\">"
-                + "<p188:txBody><a:bodyPr /><a:lstStyle /><a:p><a:endParaRPr lang=\"en-US\" /></a:p></p188:txBody>"
+                + SlideAnchorXml + "<p188:txBody><a:bodyPr /><a:lstStyle /><a:p><a:endParaRPr lang=\"en-US\" /></a:p></p188:txBody>"
                 + "</p188:cm>");
             Assert.AreEqual(expected, text);
         }

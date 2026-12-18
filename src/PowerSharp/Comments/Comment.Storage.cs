@@ -11,6 +11,7 @@ namespace PowerSharp;
 public sealed partial class Comment
 {
     private string? _richBodyXml;
+    private string? _anchorXml;
 
     /// <summary>
     /// Gets or sets the XML of the rich <c>p188:txBody</c> of a modern comment as the file holds it, or <see langword="null"/> when
@@ -25,6 +26,23 @@ public sealed partial class Comment
             // Not versioned on its own: it changes as part of a change of the text or of the storage (FR-AIX-140).
             ModelJournal.UnversionedFieldChanging(this, ref _richBodyXml);
             _richBodyXml = value;
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the XML of the anchor element of a modern comment as the file holds it (<c>pc:sldMkLst</c>, <c>ac:deMkLst</c>, <c>ac:txMkLst</c> or
+    /// <c>p188:unknownAnchor</c>), or <see langword="null"/> when the file had none. The writer writes it again while it still maps to <see cref="Anchor"/>, which keeps the
+    /// kind of the drawing moniker, the monikers of groups, <c>ac:context</c> and the slide monikers (SR-DOM-054, T07.16.05); once the anchor is another one the writer makes
+    /// the moniker from the anchor. The storage conversion to legacy drops it.
+    /// </summary>
+    internal string? AnchorXml
+    {
+        get => _anchorXml;
+        set
+        {
+            // Not versioned on its own: it only describes how the anchor was written, and the anchor itself is versioned.
+            ModelJournal.UnversionedFieldChanging(this, ref _anchorXml);
+            _anchorXml = value;
         }
     }
 
@@ -88,6 +106,7 @@ public sealed partial class Comment
             || _title is not null;
         _status = CommentStatus.Active;
         _anchor = null;
+        AnchorXml = null;
         RichBodyXml = null;
         _startDate = null;
         _dueDate = null;

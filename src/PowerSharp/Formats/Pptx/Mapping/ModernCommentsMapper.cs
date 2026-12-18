@@ -38,8 +38,11 @@ namespace PowerSharp.Formats.Pptx.Mapping;
 /// <see cref="ResourceLimits.MaxPreservedBytesPerPart"/>.
 /// </para>
 /// <para>
-/// <b>Anchors.</b> The anchor element in front of <c>p188:pos</c> (<c>pc:sldMkLst</c>, <c>ac:deMkLst</c>, <c>ac:txMkLst</c> or <c>p188:unknownAnchor</c>) is not mapped by this
-/// mapper (T07.16.05): it is kept as preserved content in its place, so a comment keeps its anchor in the file while <see cref="Comment.Anchor"/> reads as the slide.
+/// <b>Anchors.</b> The anchor element in front of <c>p188:pos</c> (<c>pc:sldMkLst</c>, <c>ac:deMkLst</c>, <c>ac:txMkLst</c> or <c>p188:unknownAnchor</c>) is
+/// <see cref="Comment.Anchor"/>, mapped by <see cref="CommentMonikerMapper"/> (SR-DOM-054, T07.16.05); its XML is kept at <see cref="Comment.AnchorXml"/> and counts against
+/// <see cref="ResourceLimits.MaxPreservedBytesPerPart"/> with the rich bodies. A shape that the slide does not have retargets the comment to the slide and reports PS0709. The
+/// shapes of the slide have to be read before the part. Every modern comment is written with an anchor element: its own XML while it still maps to the anchor, otherwise
+/// the moniker of the anchor, and a comment that has none gets the one of the slide.
 /// </para>
 /// <para>
 /// <b>Repairs.</b> A missing or invalid <c>id</c> (PS0410, PS0415) and an <c>id</c> that an earlier GUID of the presentation already has (PS2109) is replaced by the next
@@ -57,7 +60,7 @@ namespace PowerSharp.Formats.Pptx.Mapping;
 /// </para>
 /// <para>
 /// <b>Writing.</b> <see cref="Write"/> writes the modern top-level comments of the slide in the order of the collection, each with its children in the order of the
-/// schema (anchor, <c>p188:pos</c>, <c>p188:replyLst</c>, <c>p188:txBody</c>, <c>p188:extLst</c>). GUIDs are written in braces and in upper case; <c>created</c>,
+/// schema (anchor, then what was preserved in front of <c>p188:pos</c>, <c>p188:pos</c>, <c>p188:replyLst</c>, <c>p188:txBody</c>, <c>p188:extLst</c>). GUIDs are written in braces and in upper case; <c>created</c>,
 /// <c>startDate</c> and <c>dueDate</c> in UTC with millisecond precision and <c>Z</c> (SR-DOM-057); <c>status</c> is left out when it is <c>active</c>, and so are the
 /// optional attributes that are <see langword="null"/>. A comment or reply without a GUID, and an author without a modern ID, get the next deterministic one; call
 /// <see cref="EnsureIds(Slide)"/> before the authors part is written so that it holds every author a comment names. Strings are written as <c>ST_Xstring</c> so that a character that
@@ -235,7 +238,7 @@ internal static class ModernCommentsMapper
                 _ = emitter.WriteGap(writer.Writer, partNode, i);
             }
 
-            WriteComment(writer, emitter, written[i]);
+            WriteComment(writer, emitter, slide, written[i]);
         }
 
         if (partNode is not null)
@@ -255,7 +258,7 @@ internal static class ModernCommentsMapper
 
     // ---- writing ----------------------------------------------------------------------------------------------------------------------
 
-    private static void WriteComment(PptxXmlWriter writer, PreservedXmlEmitter emitter, Comment comment)
+    private static void WriteComment(PptxXmlWriter writer, PreservedXmlEmitter emitter, Slide slide, Comment comment)
     {
         writer.StartElement(PrefixP188, CommentElement, s_commentOrder);
         writer.WriteGuid("id", comment.ModernId!.Value);
@@ -280,6 +283,9 @@ internal static class ModernCommentsMapper
         }
 
         _ = emitter.WriteAttributes(writer.Writer, comment);
+
+        // The anchor is the first child of the schema; it has no slot, and what was preserved in front of the position follows it.
+        CommentMonikerMapper.Write(writer, slide, comment);
 
         // The slots of the known children in schema order: pos 0, replyLst 1, txBody 2, extLst 3. The preserved children go in the gap in front of the slot
         // they stood in front of when they were read (FR-PPTX-100), whether the child of the slot is written or not; gap 4 is behind the extension list.
@@ -807,14 +813,33 @@ internal static class ModernCommentsMapper
         // Keeps the XML of a rich body and counts it against the limit of the part.
         private void KeepRichBody(Comment comment, string xml)
         {
+            CountKeptXml(xml);
+            comment.RichBodyXml = xml;
+        }
+
+        // Reads the anchor element the reader is on: the XML is kept, the anchor is mapped, and a shape that the slide lacks retargets the comment to the slide (PS0709).
+        private void ReadAnchor(Comment comment, PptxPartReader reader)
+        {
+            string xml = reader.ReadRawElement(out _);
+            CountKeptXml(xml);
+            CommentMonikerRead anchor = CommentMonikerMapper.Read(xml, _slide);
+            comment.AnchorXml = xml;
+            comment.ReplaceAnchor(anchor.Anchor);
+            if (anchor.Retargeted)
+            {
+                reader.Report(DiagnosticDescriptors.CommentAnchorRetargeted, default, "commentAnchorRetargeted:" + comment.RefNumber.ToString(CultureInfo.InvariantCulture));
+            }
+        }
+
+        // Counts kept XML (the rich bodies and the anchors) against the limit of the part.
+        private void CountKeptXml(string xml)
+        {
             long limit = _context.Scope.Limits.MaxPreservedBytesPerPart;
             _richBytes += Encoding.UTF8.GetByteCount(xml);
             if (_richBytes > limit)
             {
                 _context.Scope.Diagnostics.ThrowLimitExceeded(LimitIds.MaxPreservedBytesPerPart, limit, _richBytes, _reader.CurrentLocation());
             }
-
-            comment.RichBodyXml = xml;
         }
 
         private readonly record struct CommonValues(Guid Id, CommentAuthor Author, CommentStatus Status, DateTimeOffset? Created);
@@ -825,6 +850,7 @@ internal static class ModernCommentsMapper
             private readonly ReadState _owner;
             private readonly Comment _node;
             private readonly bool _isReply;
+            private bool _sawAnchor;
             private bool _sawPosition;
             private bool _sawReplies;
             private bool _sawBody;
@@ -844,9 +870,17 @@ internal static class ModernCommentsMapper
                 return _gap;
             }
 
-            // A child of p188:cm: the first pos, replyLst, txBody and extLst are read; the anchor and everything else go to the recorder.
+            // A child of p188:cm: the anchor and the first pos, replyLst, txBody and extLst are read; everything else goes to the recorder.
             public void OnCommentChild(in PptxUnhandledChild child, PptxPartReader reader)
             {
+                // The first anchor element in front of the other children is the anchor of the comment; a later one is not content of the schema and is kept.
+                if (!_sawAnchor && !_sawPosition && !_sawReplies && !_sawBody && !_sawExtensions && CommentMonikerMapper.IsAnchorElement(child.Namespace, child.LocalName))
+                {
+                    _sawAnchor = true;
+                    _owner.ReadAnchor(_node, reader);
+                    return;
+                }
+
                 if (string.Equals(child.Namespace, P188, StringComparison.Ordinal))
                 {
                     if (!_sawPosition && string.Equals(child.LocalName, Pos, StringComparison.Ordinal))
