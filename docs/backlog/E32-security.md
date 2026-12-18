@@ -167,7 +167,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.02.05 — Encrypted summary information
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: S
 - Depends on: T32.02.03, T22.03.05
 - Spec: FR-SEC-076, FR-SEC-078, FR-SEC-007

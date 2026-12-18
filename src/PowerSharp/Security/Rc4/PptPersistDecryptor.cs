@@ -223,6 +223,19 @@ internal sealed class PptPersistDecryptor : IPptPersistDecryptor, IPptPictureDec
         }
     }
 
+    /// <summary>
+    /// Decrypts the <c>EncryptedSummary</c> stream that holds the property sets of the document (FR-SEC-076) with the keys of the open session.
+    /// </summary>
+    /// <param name="encryptedSummary">The <c>EncryptedSummary</c> stream.</param>
+    /// <returns>The decrypted entries, or <see langword="null"/> when the stream is damaged (PS2224 was reported); the caller maps the property sets of the result with <see cref="EncryptedSummaryStream.MapProperties"/>.</returns>
+    /// <exception cref="ObjectDisposedException">The decryptor is disposed.</exception>
+    /// <exception cref="InvalidOperationException">The session was not opened with a password.</exception>
+    internal EncryptedSummaryContent? DecryptEncryptedSummary(ReadOnlyMemory<byte> encryptedSummary)
+    {
+        Rc4PasswordVerifier verifier = RequireSession();
+        return EncryptedSummaryStream.Read(encryptedSummary, new Rc4VerifierKeys(verifier), _scope.Diagnostics);
+    }
+
     /// <summary>Clears the key material and the verifier.</summary>
     public void Dispose()
     {
