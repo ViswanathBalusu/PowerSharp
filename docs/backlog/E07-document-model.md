@@ -509,7 +509,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.07.05 — PPTX mapping of CT_Hyperlink
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T07.07.02, T07.07.03, S21.01, S21.02, S21.03
 - Spec: SR-DOM-080..084, FR-DOM-227
