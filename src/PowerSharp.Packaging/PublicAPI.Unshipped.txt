@@ -931,3 +931,37 @@ PowerSharp.Packaging.Xml.SafeXmlReaderResources.NameTable.get -> System.Xml.XmlN
 PowerSharp.Packaging.Xml.SafeXmlReaderResources.SafeXmlReaderResources(System.Xml.XmlNameTable? nameTable = null) -> void
 static PowerSharp.Packaging.Xml.SafeXml.CreateReader(System.IO.Stream! input, PowerSharp.Packaging.Xml.SafeXmlReaderOptions! options, PowerSharp.Primitives.Operations.OperationScope! scope, string? partName, PowerSharp.Packaging.Xml.SafeXmlReaderResources? resources, long? length) -> System.Xml.XmlReader!
 PowerSharp.Packaging.Zip.ZipPackageReader.OpenRawEntry(PowerSharp.Packaging.Zip.ZipPackageEntry! entry) -> PowerSharp.Packaging.Zip.RawZipEntry!
+PowerSharp.Packaging.Namespaces.NamespaceMappingWriter
+PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.Conformance.get -> PowerSharp.Packaging.Opc.ConformanceClass
+PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.NamespaceMappingWriter(System.Xml.XmlWriter! inner, PowerSharp.Packaging.Opc.ConformanceClass conformance) -> void
+PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.ValueSyntax.get -> PowerSharp.Primitives.Values.OoxmlValueSyntax
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.Close() -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.Flush() -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.LookupPrefix(string! ns) -> string?
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.Settings.get -> System.Xml.XmlWriterSettings?
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteBase64(byte[]! buffer, int index, int count) -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteCData(string? text) -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteCharEntity(char ch) -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteChars(char[]! buffer, int index, int count) -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteComment(string? text) -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteDocType(string! name, string? pubid, string? sysid, string? subset) -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteEndAttribute() -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteEndDocument() -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteEndElement() -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteEntityRef(string! name) -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteFullEndElement() -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteProcessingInstruction(string! name, string? text) -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteQualifiedName(string! localName, string? ns) -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteRaw(char[]! buffer, int index, int count) -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteRaw(string! data) -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteStartAttribute(string? prefix, string! localName, string? ns) -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteStartDocument() -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteStartDocument(bool standalone) -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteStartElement(string? prefix, string! localName, string? ns) -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteState.get -> System.Xml.WriteState
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteString(string? text) -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteSurrogateCharEntity(char lowChar, char highChar) -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.WriteWhitespace(string? ws) -> void
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.XmlLang.get -> string?
+override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.XmlSpace.get -> System.Xml.XmlSpace
+static PowerSharp.Packaging.Opc.RelationshipsWriter.Write(PowerSharp.Packaging.Opc.RelationshipCollection! relationships, System.IO.Stream! output, PowerSharp.Packaging.Opc.ConformanceClass conformance) -> bool

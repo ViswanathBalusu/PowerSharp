@@ -3,6 +3,7 @@
 using System;
 using System.IO;
 using System.Xml;
+using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Xml;
 
 namespace PowerSharp.Packaging.Opc;
@@ -31,8 +32,28 @@ public static class RelationshipsWriter
     /// <exception cref="ArgumentException"><paramref name="output"/> cannot be written, or a value has a character that XML forbids.</exception>
     public static bool Write(RelationshipCollection relationships, Stream output)
     {
+        return Write(relationships, output, ConformanceClass.Transitional);
+    }
+
+    /// <summary>
+    /// Writes the relationships part of a collection in a conformance class (FR-PKG-304): for <see cref="ConformanceClass.Strict"/>, each
+    /// relationship type of the Office document vocabulary is written as its Strict counterpart (<see cref="OoxmlNamespaces.ToStrictRelationshipType"/>);
+    /// the types of the OPC itself, targets and everything else are written as the collection holds them (FR-PKG-302). With
+    /// <see cref="ConformanceClass.Transitional"/> the types are written as they are, as <see cref="Write(RelationshipCollection, Stream)"/> does.
+    /// </summary>
+    /// <param name="relationships">The relationships to write.</param>
+    /// <param name="output">The stream that receives the part. The method does not close it.</param>
+    /// <param name="conformance">The conformance class to write.</param>
+    /// <returns><see langword="true"/> when a part was written; <see langword="false"/> when the collection is empty and the part is not to be written.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="relationships"/> or <paramref name="output"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="conformance"/> is not a member of <see cref="ConformanceClass"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="output"/> cannot be written, or a value has a character that XML forbids.</exception>
+    public static bool Write(RelationshipCollection relationships, Stream output, ConformanceClass conformance)
+    {
         ArgumentNullException.ThrowIfNull(relationships);
         ArgumentNullException.ThrowIfNull(output);
+        _ = ConformanceDetector.GetValueSyntax(conformance);
+        bool strict = conformance == ConformanceClass.Strict;
         if (relationships.Count == 0)
         {
             return false;
@@ -44,7 +65,7 @@ public static class RelationshipsWriter
         {
             writer.WriteStartElement("Relationship", RelationshipsReader.Namespace);
             writer.WriteAttributeString("Id", relationship.Id);
-            writer.WriteAttributeString("Type", relationship.Type);
+            writer.WriteAttributeString("Type", strict ? OoxmlNamespaces.ToStrictRelationshipType(relationship.Type) : relationship.Type);
             writer.WriteAttributeString("Target", relationship.Target);
             if (relationship.TargetMode == TargetMode.External)
             {

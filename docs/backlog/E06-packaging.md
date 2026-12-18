@@ -645,7 +645,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.08.01 — Strict namespace mapping writer
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T06.03.08, T06.06.07
 - Spec: FR-PKG-304
