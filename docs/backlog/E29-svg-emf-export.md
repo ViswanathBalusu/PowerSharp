@@ -475,7 +475,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.10.04 — Wire accessibility into the page exporter
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T29.10.03, T29.03.03
 - Spec: FR-SVG-083..085, TR-SVG-006
