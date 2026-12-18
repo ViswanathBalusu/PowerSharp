@@ -107,7 +107,10 @@ internal sealed class LineReadDetails
     /// </summary>
     public bool HasEmptyCustomDash { get; }
 
-    /// <summary>Gets the <c>a:ext</c> elements of <c>a:ln/a:extLst</c> in file order, none of them mapped yet (the sketch style of SR-FMT-055 arrives with T10.02.05).</summary>
+    /// <summary>
+    /// Gets the <c>a:ext</c> elements of <c>a:ln/a:extLst</c> in file order, every one of them, the sketch extension of SR-FMT-055 included: <see cref="LineProperties.Sketch"/> maps from it
+    /// (<see cref="LineSketchMapping"/>) and the writer gives it back through <see cref="LineSketchMapping.Write"/>.
+    /// </summary>
     public ImmutableArray<LineExtension> Extensions { get; }
 
     /// <summary>Gets the elements that no member maps, in document order.</summary>
@@ -251,7 +254,8 @@ internal sealed class LineReadDetails
 /// </para>
 /// <para>
 /// <b>Extensions.</b> Each <c>a:ext</c> of the first <c>a:extLst</c> is kept as the raw XML of the file in <see cref="LineReadDetails.Extensions"/>, so that the processed view never
-/// moves into the Office namespaces; the sketch style of <c>ask:lineSketchStyleProps</c> is mapped from it by T10.02.05. More than <c>MaxExtensionsPerList</c> extensions are
+/// moves into the Office namespaces; the sketch style of <c>ask:lineSketchStyleProps</c> is mapped from the first extension that holds one (<see cref="LineSketchMapping"/>, SR-FMT-055) into
+/// <see cref="LineProperties.Sketch"/>, and the extension stays in the list for the writer. More than <c>MaxExtensionsPerList</c> extensions are
 /// dropped, and so is a child of the list that is not an <c>a:ext</c>, as <see cref="BlipReader"/> does.
 /// </para>
 /// <para>
@@ -331,6 +335,7 @@ internal static class LineReader
         bool hasHead = false;
         bool hasTail = false;
         bool hasExtensions = false;
+        LineSketch? sketch = null;
         if (!reader.IsEmptyElement)
         {
             int depth = reader.Depth;
@@ -418,7 +423,7 @@ internal static class LineReader
                         break;
                     case PptxNames.ExtLst when !hasExtensions:
                         hasExtensions = true;
-                        ReadExtensions(context, reader, details);
+                        sketch = ReadExtensions(context, reader, values, details);
                         break;
                     default:
                         Preserve(reader, details, LineName);
@@ -427,7 +432,7 @@ internal static class LineReader
             }
         }
 
-        var line = new LineProperties(width, cap, compound, alignment, fill, dash, join, head, tail);
+        var line = new LineProperties(width, cap, compound, alignment, fill, dash, join, head, tail, sketch);
         return new LineReadResult(line, details.Build());
     }
 
@@ -749,13 +754,15 @@ internal static class LineReader
 
     // ---- extensions -------------------------------------------------------------------------------------------------------------------------
 
-    private static void ReadExtensions(PptxReadContext context, PptxPartReader reader, LineReadDetails.Builder details)
+    // Keeps the extensions and maps the first sketch extension to the sketch of the line.
+    private static LineSketch? ReadExtensions(PptxReadContext context, PptxPartReader reader, PptxValueReader values, LineReadDetails.Builder details)
     {
         if (reader.IsEmptyElement)
         {
-            return;
+            return null;
         }
 
+        LineSketch? sketch = null;
         long limit = context.Scope.Limits.MaxExtensionsPerList;
         int count = 0;
         int depth = reader.Depth;
@@ -772,8 +779,15 @@ internal static class LineReader
             }
 
             count++;
-            details.AddExtension(new LineExtension(uri, xml));
+            var extension = new LineExtension(uri, xml);
+            details.AddExtension(extension);
+            if (sketch is null && LineSketchMapping.Read(context, reader, values, extension) is { } mapped)
+            {
+                sketch = mapped.Sketch;
+            }
         }
+
+        return sketch;
     }
 
     // ---- preservation -----------------------------------------------------------------------------------------------------------------------

@@ -8,7 +8,7 @@ namespace PowerSharp.Formatting;
 
 /// <summary>
 /// The declared properties of a line (<c>a:ln</c>, FR-FMT-090): width, cap, compound type, pen alignment, fill, join, head end
-/// and tail end. Every member is a declared value: <see langword="null"/> means that the line declares nothing and the value is
+/// and tail end, and the sketched style. Every member is a declared value: <see langword="null"/> means that the line declares nothing and the value is
 /// inherited from the style, the placeholder or the theme (IR-FMT-002); the built-in defaults of FR-FMT-098 apply only when no
 /// level declares a value.
 /// </summary>
@@ -24,7 +24,7 @@ namespace PowerSharp.Formatting;
 /// fill or a pattern fill (FR-FMT-092, invariant 1 of spec 10 section 3.4): a picture fill or a group fill is rejected.
 /// </para>
 /// <para>
-/// The sketch style of FR-FMT-097 arrives with T10.02.05.
+/// The sketched style (<see cref="Sketch"/>, FR-FMT-097) is kept in the line like the other members; the file mapping of <c>ask:lineSketchStyleProps</c> is in spec 10 SR-FMT-055.
 /// </para>
 /// </remarks>
 public sealed record LineProperties
@@ -51,6 +51,7 @@ public sealed record LineProperties
     /// <param name="join">The join: round, bevel or miter.</param>
     /// <param name="head">The decoration at the start of the line (<c>a:headEnd</c>).</param>
     /// <param name="tail">The decoration at the end of the line (<c>a:tailEnd</c>).</param>
+    /// <param name="sketch">The sketched style (<c>ask:lineSketchStyleProps</c>).</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> is outside 0 to 20,116,800 EMU, or an enumeration value is not a defined member.</exception>
     /// <exception cref="ArgumentException"><paramref name="fill"/> is a picture fill or a group fill.</exception>
     public LineProperties(
@@ -62,7 +63,8 @@ public sealed record LineProperties
         LineDash? dash = null,
         LineJoin? join = null,
         LineEnd? head = null,
-        LineEnd? tail = null)
+        LineEnd? tail = null,
+        LineSketch? sketch = null)
     {
         ValidateWidth(width, nameof(width));
         LineValidation.RequireDefined(cap, nameof(cap));
@@ -78,6 +80,7 @@ public sealed record LineProperties
         Join = join;
         Head = head;
         Tail = tail;
+        Sketch = sketch;
     }
 
     /// <summary>Gets the declared width (<c>w</c>), or <see langword="null"/> when not declared. Zero is a hairline.</summary>
@@ -156,6 +159,12 @@ public sealed record LineProperties
     /// <summary>Gets the declared decoration at the end of the line (<c>a:tailEnd</c>), or <see langword="null"/> when not declared.</summary>
     public LineEnd? Tail { get; init; }
 
+    /// <summary>
+    /// Gets the declared sketched style (<c>ask:lineSketchStyleProps</c>, [MS-ODRAWXML]), or <see langword="null"/> when not declared, which resolves to no sketch (FR-FMT-097).
+    /// A sketch of type <see cref="LineSketchType.None"/> is a declared sketch that has no effect.
+    /// </summary>
+    public LineSketch? Sketch { get; init; }
+
     /// <summary>Creates a line with a solid fill and a width, declaring nothing else.</summary>
     /// <param name="color">The declared color with its ordered transforms.</param>
     /// <param name="width">The line width, from 0 to 20,116,800 EMU.</param>
@@ -180,6 +189,7 @@ public sealed record LineProperties
     /// <param name="join">The new join, or <see langword="null"/> to keep the current one.</param>
     /// <param name="head">The new head end, or <see langword="null"/> to keep the current one.</param>
     /// <param name="tail">The new tail end, or <see langword="null"/> to keep the current one.</param>
+    /// <param name="sketch">The new sketched style, or <see langword="null"/> to keep the current one.</param>
     /// <returns>The changed copy, or this line when nothing is replaced.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> is outside 0 to 20,116,800 EMU, or an enumeration value is not a defined member.</exception>
     public LineProperties With(
@@ -191,7 +201,8 @@ public sealed record LineProperties
         LineDash? dash = null,
         LineJoin? join = null,
         LineEnd? head = null,
-        LineEnd? tail = null)
+        LineEnd? tail = null,
+        LineSketch? sketch = null)
     {
         return new LineProperties(
             width ?? _width,
@@ -202,7 +213,8 @@ public sealed record LineProperties
             dash ?? Dash,
             join ?? Join,
             head ?? Head,
-            tail ?? Tail);
+            tail ?? Tail,
+            sketch ?? Sketch);
     }
 
     /// <summary>Deconstructs the line into its members.</summary>
@@ -215,6 +227,7 @@ public sealed record LineProperties
     /// <param name="join">The join.</param>
     /// <param name="head">The head end.</param>
     /// <param name="tail">The tail end.</param>
+    /// <param name="sketch">The sketched style.</param>
     public void Deconstruct(
         out Length? width,
         out LineCap? cap,
@@ -224,7 +237,8 @@ public sealed record LineProperties
         out LineDash? dash,
         out LineJoin? join,
         out LineEnd? head,
-        out LineEnd? tail)
+        out LineEnd? tail,
+        out LineSketch? sketch)
     {
         width = _width;
         cap = _cap;
@@ -235,6 +249,7 @@ public sealed record LineProperties
         join = Join;
         head = Head;
         tail = Tail;
+        sketch = Sketch;
     }
 
     private static void ValidateWidth(Length? width, string paramName)

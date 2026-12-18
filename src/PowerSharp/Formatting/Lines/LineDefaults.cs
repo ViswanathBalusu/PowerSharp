@@ -69,10 +69,11 @@ public static class LineDefaults
     /// <summary>
     /// Fills in the members that a line does not declare with the built-in defaults, so that every member of the result is declared
     /// (the last step of the resolution of spec 10 section 6.2). A declared member, including a declared <see cref="Fill.None"/>,
-    /// is kept. A miter join that declares no limit is kept as it is; use <see cref="ResolveMiterLimit(MiterJoin)"/>.
+    /// is kept. A miter join that declares no limit is kept as it is; use <see cref="ResolveMiterLimit(MiterJoin)"/>. The sketched style has no built-in default
+    /// (FR-FMT-098 lists none): a line that declares none keeps <see langword="null"/>, which is no sketch.
     /// </summary>
     /// <param name="line">The line after the declarations of all levels are applied, or <see langword="null"/> when no level declares a line.</param>
-    /// <returns>A line with no <see langword="null"/> member.</returns>
+    /// <returns>A line with no <see langword="null"/> member, except <see cref="LineProperties.Sketch"/> when the line declares none.</returns>
     public static LineProperties Resolve(LineProperties? line)
     {
         if (line is null)
@@ -89,7 +90,8 @@ public static class LineDefaults
             line.Dash ?? LineDash.Solid,
             line.Join ?? LineJoin.Round,
             line.Head ?? End,
-            line.Tail ?? End);
+            line.Tail ?? End,
+            line.Sketch);
     }
 
     /// <summary>Gets the miter limit of a miter join: the declared limit, or <see cref="MiterLimit"/> when it declares none (FR-FMT-095).</summary>

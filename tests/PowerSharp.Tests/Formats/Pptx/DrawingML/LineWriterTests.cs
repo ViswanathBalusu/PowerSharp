@@ -768,12 +768,107 @@ public sealed class LineWriterTests
     }
 
     [TestMethod]
-    public void Extensions_TheSketchStyleOfTheFile_IsWrittenAsItWasUntilItIsMapped()
+    public void Extensions_TheSketchStyleOfTheFile_IsWrittenAsTheFileHadItWhileTheSketchIsUnchanged()
     {
-        // T10.02.05 maps ask:lineSketchStyleProps through the sketch seam; until then the extension goes back as the raw XML of the file, which the root of the part declares.
+        // The sketch is mapped to line.Sketch; while it is unchanged the extension goes back as the raw XML of the file, which the root of the part declares.
         string sketch = "<a:ext uri=\"" + SketchUri + "\"><ask:lineSketchStyleProps sd=\"7\"><a:custGeom><a:avLst/></a:custGeom><ask:type><ask:lineSketchScribble/></ask:type></ask:lineSketchStyleProps></a:ext>";
         LineReadResult result = ReadLine("<a:ln w=\"6350\"><a:noFill/><a:extLst>" + sketch + "</a:extLst></a:ln>");
+        Assert.AreEqual(new LineSketch(LineSketchType.Scribble, 7), result.Line!.Sketch);
         Assert.AreEqual("<a:ln w=\"6350\"><a:noFill/><a:extLst>" + sketch + "</a:extLst></a:ln>", Norm(WriteRead(result)));
+    }
+
+    [TestMethod]
+    public void Extensions_AChangedSketch_IsWrittenInTheOfficeFormAtThePlaceOfTheFile_KeepingUriAndGeometry()
+    {
+        string other = "<a:ext uri=\"{ABCD}\"><x:data xmlns:x=\"urn:test\"/></a:ext>";
+        string geometry = "<a:prstGeom prst=\"roundRect\"><a:avLst/></a:prstGeom>";
+        LineReadResult result = ReadLine(
+            "<a:ln><a:extLst><a:ext uri=\"{FEDC}\"><ask:lineSketchStyleProps sd=\"7\">" + geometry + "<ask:type><ask:lineSketchScribble/></ask:type></ask:lineSketchStyleProps></a:ext>" + other + "</a:extLst></a:ln>");
+
+        LineProperties changed = result.Line!.With(sketch: new LineSketch(LineSketchType.Curved, 99));
+        string written = Norm(WriteLine(changed, result.Details));
+
+        Assert.AreEqual(
+            "<a:ln><a:extLst><a:ext uri=\"{FEDC}\"><ask:lineSketchStyleProps sd=\"99\">" + geometry + "<ask:type><ask:lineSketchCurved/></ask:type></ask:lineSketchStyleProps></a:ext>" + other + "</a:extLst></a:ln>",
+            written);
+    }
+
+    [TestMethod]
+    public void Extensions_ALineWithoutSketchAnyMore_LeavesTheSketchStyleOut_AndTheOtherExtensionsStay()
+    {
+        string other = "<a:ext uri=\"{ABCD}\"><x:data xmlns:x=\"urn:test\"/></a:ext>";
+        LineReadResult result = ReadLine(
+            "<a:ln><a:extLst><a:ext uri=\"" + SketchUri + "\"><ask:lineSketchStyleProps sd=\"7\"><ask:type><ask:lineSketchCurved/></ask:type></ask:lineSketchStyleProps></a:ext>" + other + "</a:extLst></a:ln>");
+        var withoutSketch = new LineProperties(result.Line!.Width, result.Line.Cap, result.Line.Compound, result.Line.Alignment, result.Line.Fill, result.Line.Dash, result.Line.Join, result.Line.Head, result.Line.Tail);
+
+        Assert.AreEqual("<a:ln><a:extLst>" + other + "</a:extLst></a:ln>", Norm(WriteLine(withoutSketch, result.Details)));
+        Assert.AreEqual("<a:ln/>", Norm(WriteLine(withoutSketch, ReadLine("<a:ln><a:extLst><a:ext uri=\"" + SketchUri + "\"><ask:lineSketchStyleProps><ask:type><ask:lineSketchCurved/></ask:type></ask:lineSketchStyleProps></a:ext></a:extLst></a:ln>").Details)));
+    }
+
+    [TestMethod]
+    public void Extensions_ANewSketch_IsWrittenInTheOfficeFormBehindTheExtensionsOfTheFile()
+    {
+        string other = "<a:ext uri=\"{ABCD}\"><x:data xmlns:x=\"urn:test\"/></a:ext>";
+        LineReadResult result = ReadLine("<a:ln><a:extLst>" + other + "</a:extLst></a:ln>");
+        LineProperties sketched = result.Line!.With(sketch: new LineSketch(LineSketchType.Freehand, 5));
+
+        Assert.AreEqual(
+            "<a:ln><a:extLst>" + other + "<a:ext uri=\"" + SketchUri + "\"><ask:lineSketchStyleProps sd=\"5\"><ask:type><ask:lineSketchFreehand/></ask:type></ask:lineSketchStyleProps></a:ext></a:extLst></a:ln>",
+            Norm(WriteLine(sketched, result.Details)));
+        Assert.AreEqual(
+            "<a:ln><a:extLst><a:ext uri=\"" + SketchUri + "\"><ask:lineSketchStyleProps><ask:type><ask:lineSketchCurved/></ask:type></ask:lineSketchStyleProps></a:ext></a:extLst></a:ln>",
+            Norm(WriteLine(new LineProperties(sketch: new LineSketch(LineSketchType.Curved)))));
+    }
+
+    [TestMethod]
+    public void Extensions_ASecondSketchStyleOfTheFile_IsWrittenAsTheFileHadIt()
+    {
+        string first = "<a:ext uri=\"" + SketchUri + "\"><ask:lineSketchStyleProps sd=\"1\"><ask:type><ask:lineSketchCurved/></ask:type></ask:lineSketchStyleProps></a:ext>";
+        string second = "<a:ext uri=\"{FEDC}\"><ask:lineSketchStyleProps sd=\"2\"><ask:type><ask:lineSketchScribble/></ask:type></ask:lineSketchStyleProps></a:ext>";
+        LineReadResult result = ReadLine("<a:ln><a:extLst>" + first + second + "</a:extLst></a:ln>");
+
+        Assert.AreEqual(new LineSketch(LineSketchType.Curved, 1), result.Line!.Sketch);
+        Assert.AreEqual("<a:ln><a:extLst>" + first + second + "</a:extLst></a:ln>", Norm(WriteRead(result)));
+    }
+
+    [TestMethod]
+    [DataRow(LineSketchType.None)]
+    [DataRow(LineSketchType.Curved)]
+    [DataRow(LineSketchType.Freehand)]
+    [DataRow(LineSketchType.Scribble)]
+    public void Extensions_ReadWriteRead_KeepsEachSketchType_AndAChangedSeed(LineSketchType type)
+    {
+        string name = "lineSketch" + type;
+        LineReadResult first = ReadLine(
+            "<a:ln w=\"6350\"><a:noFill/><a:extLst><a:ext uri=\"" + SketchUri + "\"><ask:lineSketchStyleProps sd=\"1219033472\"><a:custGeom><a:avLst/></a:custGeom><ask:type><ask:" + name + "/></ask:type></ask:lineSketchStyleProps></a:ext></a:extLst></a:ln>");
+        Assert.AreEqual(new LineSketch(type, 1219033472u), first.Line!.Sketch);
+
+        LineReadResult again = ReadLine(WriteRead(first));
+        Assert.AreEqual(first.Line.Sketch, again.Line!.Sketch);
+        Assert.AreEqual(first.Line, again.Line);
+
+        var reseeded = new LineSketch(type, 42u);
+        LineReadResult third = ReadLine(WriteLine(first.Line.With(sketch: reseeded), first.Details));
+        Assert.AreEqual(reseeded, third.Line!.Sketch);
+        Assert.AreEqual(1, third.Details.Extensions.Length);
+        StringAssert.Contains(third.Details.Extensions[0].RawXml, "custGeom", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public void RegisterNamespaces_PutsAskOnTheRoot_OnlyWhenASketchIsInvolved()
+    {
+        var none = new NamespaceOrder("p", P);
+        LineWriter.RegisterNamespaces(none, new LineProperties(sketch: null), LineReadDetails.Empty);
+        Assert.IsFalse(none.Contains("ask"));
+
+        var sketched = new NamespaceOrder("p", P);
+        LineWriter.RegisterNamespaces(sketched, new LineProperties(sketch: new LineSketch(LineSketchType.Curved)), LineReadDetails.Empty);
+        Assert.IsTrue(sketched.Contains("ask"));
+
+        LineReadResult read = ReadLine("<a:ln><a:extLst><a:ext uri=\"" + SketchUri + "\"><ask:lineSketchStyleProps><ask:type><ask:lineSketchNone/></ask:type></ask:lineSketchStyleProps></a:ext></a:extLst></a:ln>");
+        var fromFile = new NamespaceOrder("p", P);
+        LineWriter.RegisterNamespaces(fromFile, new LineProperties(), read.Details);
+        Assert.IsTrue(fromFile.Contains("ask"));
     }
 
     // ---- identity -----------------------------------------------------------------------------------------------------------------------

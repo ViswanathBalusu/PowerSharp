@@ -9337,9 +9337,6 @@ static PowerSharp.Security.LabelOptions.operator !=(PowerSharp.Security.LabelOpt
 static PowerSharp.Security.LabelOptions.operator ==(PowerSharp.Security.LabelOptions? left, PowerSharp.Security.LabelOptions? right) -> bool
 PowerSharp.Formatting.LineProperties.Dash.get -> PowerSharp.Formatting.LineDash?
 PowerSharp.Formatting.LineProperties.Dash.init -> void
-PowerSharp.Formatting.LineProperties.Deconstruct(out PowerSharp.Primitives.Length? width, out PowerSharp.Formatting.LineCap? cap, out PowerSharp.Formatting.CompoundLine? compound, out PowerSharp.Formatting.PenAlignment? alignment, out PowerSharp.Formatting.Fill? fill, out PowerSharp.Formatting.LineDash? dash, out PowerSharp.Formatting.LineJoin? join, out PowerSharp.Formatting.LineEnd? head, out PowerSharp.Formatting.LineEnd? tail) -> void
-PowerSharp.Formatting.LineProperties.LineProperties(PowerSharp.Primitives.Length? width = null, PowerSharp.Formatting.LineCap? cap = null, PowerSharp.Formatting.CompoundLine? compound = null, PowerSharp.Formatting.PenAlignment? alignment = null, PowerSharp.Formatting.Fill? fill = null, PowerSharp.Formatting.LineDash? dash = null, PowerSharp.Formatting.LineJoin? join = null, PowerSharp.Formatting.LineEnd? head = null, PowerSharp.Formatting.LineEnd? tail = null) -> void
-PowerSharp.Formatting.LineProperties.With(PowerSharp.Primitives.Length? width = null, PowerSharp.Primitives.Colors.ColorSpec? color = null, PowerSharp.Formatting.LineCap? cap = null, PowerSharp.Formatting.CompoundLine? compound = null, PowerSharp.Formatting.PenAlignment? alignment = null, PowerSharp.Formatting.LineDash? dash = null, PowerSharp.Formatting.LineJoin? join = null, PowerSharp.Formatting.LineEnd? head = null, PowerSharp.Formatting.LineEnd? tail = null) -> PowerSharp.Formatting.LineProperties!
 ~override PowerSharp.Formatting.DashStop.Equals(object obj) -> bool
 ~override PowerSharp.Formatting.DashStop.ToString() -> string
 abstract PowerSharp.Formatting.LineDash.<Clone>$() -> PowerSharp.Formatting.LineDash!
@@ -10073,3 +10070,27 @@ static PowerSharp.Formatting.SaturationCorrection.operator !=(PowerSharp.Formatt
 static PowerSharp.Formatting.SaturationCorrection.operator ==(PowerSharp.Formatting.SaturationCorrection? left, PowerSharp.Formatting.SaturationCorrection? right) -> bool
 static PowerSharp.Formatting.SharpenSoftenCorrection.operator !=(PowerSharp.Formatting.SharpenSoftenCorrection? left, PowerSharp.Formatting.SharpenSoftenCorrection? right) -> bool
 static PowerSharp.Formatting.SharpenSoftenCorrection.operator ==(PowerSharp.Formatting.SharpenSoftenCorrection? left, PowerSharp.Formatting.SharpenSoftenCorrection? right) -> bool
+PowerSharp.Formatting.LineProperties.Deconstruct(out PowerSharp.Primitives.Length? width, out PowerSharp.Formatting.LineCap? cap, out PowerSharp.Formatting.CompoundLine? compound, out PowerSharp.Formatting.PenAlignment? alignment, out PowerSharp.Formatting.Fill? fill, out PowerSharp.Formatting.LineDash? dash, out PowerSharp.Formatting.LineJoin? join, out PowerSharp.Formatting.LineEnd? head, out PowerSharp.Formatting.LineEnd? tail, out PowerSharp.Formatting.LineSketch? sketch) -> void
+PowerSharp.Formatting.LineProperties.LineProperties(PowerSharp.Primitives.Length? width = null, PowerSharp.Formatting.LineCap? cap = null, PowerSharp.Formatting.CompoundLine? compound = null, PowerSharp.Formatting.PenAlignment? alignment = null, PowerSharp.Formatting.Fill? fill = null, PowerSharp.Formatting.LineDash? dash = null, PowerSharp.Formatting.LineJoin? join = null, PowerSharp.Formatting.LineEnd? head = null, PowerSharp.Formatting.LineEnd? tail = null, PowerSharp.Formatting.LineSketch? sketch = null) -> void
+PowerSharp.Formatting.LineProperties.With(PowerSharp.Primitives.Length? width = null, PowerSharp.Primitives.Colors.ColorSpec? color = null, PowerSharp.Formatting.LineCap? cap = null, PowerSharp.Formatting.CompoundLine? compound = null, PowerSharp.Formatting.PenAlignment? alignment = null, PowerSharp.Formatting.LineDash? dash = null, PowerSharp.Formatting.LineJoin? join = null, PowerSharp.Formatting.LineEnd? head = null, PowerSharp.Formatting.LineEnd? tail = null, PowerSharp.Formatting.LineSketch? sketch = null) -> PowerSharp.Formatting.LineProperties!
+override PowerSharp.Formatting.LineSketch.Equals(object? obj) -> bool
+override PowerSharp.Formatting.LineSketch.GetHashCode() -> int
+override PowerSharp.Formatting.LineSketch.ToString() -> string!
+PowerSharp.Formatting.LineProperties.Sketch.get -> PowerSharp.Formatting.LineSketch?
+PowerSharp.Formatting.LineProperties.Sketch.init -> void
+PowerSharp.Formatting.LineSketch
+PowerSharp.Formatting.LineSketch.<Clone>$() -> PowerSharp.Formatting.LineSketch!
+PowerSharp.Formatting.LineSketch.Deconstruct(out PowerSharp.Formatting.LineSketchType type, out uint? seed) -> void
+PowerSharp.Formatting.LineSketch.Equals(PowerSharp.Formatting.LineSketch? other) -> bool
+PowerSharp.Formatting.LineSketch.LineSketch(PowerSharp.Formatting.LineSketchType type, uint? seed = null) -> void
+PowerSharp.Formatting.LineSketch.Seed.get -> uint?
+PowerSharp.Formatting.LineSketch.Seed.init -> void
+PowerSharp.Formatting.LineSketch.Type.get -> PowerSharp.Formatting.LineSketchType
+PowerSharp.Formatting.LineSketch.Type.init -> void
+PowerSharp.Formatting.LineSketchType
+PowerSharp.Formatting.LineSketchType.Curved = 1 -> PowerSharp.Formatting.LineSketchType
+PowerSharp.Formatting.LineSketchType.Freehand = 2 -> PowerSharp.Formatting.LineSketchType
+PowerSharp.Formatting.LineSketchType.None = 0 -> PowerSharp.Formatting.LineSketchType
+PowerSharp.Formatting.LineSketchType.Scribble = 3 -> PowerSharp.Formatting.LineSketchType
+static PowerSharp.Formatting.LineSketch.operator !=(PowerSharp.Formatting.LineSketch? left, PowerSharp.Formatting.LineSketch? right) -> bool
+static PowerSharp.Formatting.LineSketch.operator ==(PowerSharp.Formatting.LineSketch? left, PowerSharp.Formatting.LineSketch? right) -> bool

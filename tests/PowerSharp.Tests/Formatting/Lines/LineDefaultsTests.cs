@@ -137,7 +137,7 @@ public sealed class LineDefaultsTests
     [TestMethod]
     public void Resolve_NeverReturnsANullMember()
     {
-        (Length? width, LineCap? cap, CompoundLine? compound, PenAlignment? alignment, Fill? fill, LineDash? dash, LineJoin? join, LineEnd? head, LineEnd? tail) =
+        (Length? width, LineCap? cap, CompoundLine? compound, PenAlignment? alignment, Fill? fill, LineDash? dash, LineJoin? join, LineEnd? head, LineEnd? tail, LineSketch? _) =
             LineDefaults.Resolve(new LineProperties(cap: LineCap.Square));
 
         Assert.IsNotNull(width);

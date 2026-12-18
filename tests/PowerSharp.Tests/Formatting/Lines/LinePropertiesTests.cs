@@ -401,7 +401,7 @@ public sealed class LinePropertiesTests
     {
         LineProperties line = Full();
 
-        (Length? width, LineCap? cap, CompoundLine? compound, PenAlignment? alignment, Fill? fill, LineDash? dash, LineJoin? join, LineEnd? head, LineEnd? tail) = line;
+        (Length? width, LineCap? cap, CompoundLine? compound, PenAlignment? alignment, Fill? fill, LineDash? dash, LineJoin? join, LineEnd? head, LineEnd? tail, LineSketch? _) = line;
 
         Assert.AreEqual(line.Width, width);
         Assert.AreEqual(line.Cap, cap);

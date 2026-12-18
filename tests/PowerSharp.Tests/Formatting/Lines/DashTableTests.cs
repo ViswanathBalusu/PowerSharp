@@ -389,7 +389,7 @@ public sealed class DashTableTests
         LineJoin join = LineJoin.Bevel;
 
         var line = new LineProperties(new Length(12_700), LineCap.Round, CompoundLine.Double, PenAlignment.Inset, fill, dash, join);
-        (Length? _, LineCap? _, CompoundLine? _, PenAlignment? _, Fill? deconstructedFill, LineDash? deconstructedDash, LineJoin? deconstructedJoin, LineEnd? _, LineEnd? _) = line;
+        (Length? _, LineCap? _, CompoundLine? _, PenAlignment? _, Fill? deconstructedFill, LineDash? deconstructedDash, LineJoin? deconstructedJoin, LineEnd? _, LineEnd? _, LineSketch? _) = line;
 
         Assert.AreSame(fill, line.Fill);
         Assert.AreSame(dash, line.Dash);

@@ -39,6 +39,10 @@ namespace PowerSharp.Formatting;
 /// compared; for the other types a missing width or length is medium.
 /// </para>
 /// <para>
+/// <b>Sketches.</b> A missing sketch and a sketch of type <see cref="LineSketchType.None"/> draw the same, whatever the seed of the latter. Two real sketches are equivalent when their
+/// types and seeds are equal: the seed decides the noise, so a missing seed is not the same as a declared one.
+/// </para>
+/// <para>
 /// The comparison errs on the side of "not equivalent": it never joins two lines that a renderer draws differently, but it may keep apart two that happen to look alike, for example
 /// a custom dash and a preset whose patterns differ by a rounding of 1 unit.
 /// </para>
@@ -52,8 +56,8 @@ public static class LineEquivalence
     /// <param name="other">The line to compare with, or <see langword="null"/> for a line that declares nothing.</param>
     /// <param name="context">The context that resolves the scheme colors and the system colors of the fills, normally that of the shape that owns both lines.</param>
     /// <returns>
-    /// <see langword="true"/> when both lines are drawn the same, or neither is drawn; <see langword="false"/> when any resolved width, cap, compound type, pen alignment, fill, dash, join
-    /// or line end differs.
+    /// <see langword="true"/> when both lines are drawn the same, or neither is drawn; <see langword="false"/> when any resolved width, cap, compound type, pen alignment, fill, dash, join,
+    /// line end or sketch differs.
     /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
     public static bool IsEquivalentTo(this LineProperties? line, LineProperties? other, IColorContext context)
@@ -77,7 +81,8 @@ public static class LineEquivalence
             && DashesEqual(first.Dash!, second.Dash!)
             && JoinsEqual(first.Join!, second.Join!)
             && EndsEqual(first.Head!, second.Head!)
-            && EndsEqual(first.Tail!, second.Tail!);
+            && EndsEqual(first.Tail!, second.Tail!)
+            && SketchesEqual(first.Sketch, second.Sketch);
     }
 
     // ---- fills ------------------------------------------------------------------------------------------------------------------------------
@@ -263,6 +268,21 @@ public static class LineEquivalence
         }
 
         return runs;
+    }
+
+    // ---- sketches ----------------------------------------------------------------------------------------------------------------------------
+
+    private static bool SketchesEqual(LineSketch? first, LineSketch? second)
+    {
+        // No sketch and a sketch of type none are the same line (the element lineSketchNone is equivalent to an empty type, [MS-ODRAWXML] 2.38.3.3).
+        bool firstDrawn = first is { Type: not LineSketchType.None };
+        bool secondDrawn = second is { Type: not LineSketchType.None };
+        if (!firstDrawn && !secondDrawn)
+        {
+            return true;
+        }
+
+        return firstDrawn && secondDrawn && first == second;
     }
 
     // ---- joins and ends ---------------------------------------------------------------------------------------------------------------------

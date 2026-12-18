@@ -41,7 +41,9 @@ namespace PowerSharp.Formats.Pptx.DrawingML;
 /// </para>
 /// <para>
 /// <b>Extensions.</b> The <c>a:ext</c> elements of <see cref="LineReadDetails.Extensions"/> are written as the file had them, in file order, in one <c>a:extLst</c>. The sketch
-/// style of SR-FMT-055 is mapped by T10.02.05 through the three methods of the sketch seam at the end of this class, and nowhere else.
+/// style of SR-FMT-055 (<c>ask:lineSketchStyleProps</c>) is mapped by <see cref="LineSketchMapping"/> through the three methods of the sketch seam at the end of this class: the
+/// first one of the file is written from <see cref="LineProperties.Sketch"/> where the file had it (verbatim while the sketch is unchanged), left out when the line has no sketch
+/// any more, and a new sketch is written behind the extensions of the file.
 /// </para>
 /// </remarks>
 internal static class LineWriter
@@ -536,8 +538,8 @@ internal static class LineWriter
 
     // ---- the sketch seam (T10.02.05) --------------------------------------------------------------------------------------------------------
     //
-    // The three methods below are the only places where a mapped extension of a:ln/a:extLst enters the writer; T10.02.05 fills them in for ask:lineSketchStyleProps
-    // (SR-FMT-055) and nothing else in this class changes. They write through StartExtensionList and StartExtension, which keep one a:extLst open for the whole list.
+    // The three methods below are the only places where a mapped extension of a:ln/a:extLst enters the writer; T10.02.05 maps ask:lineSketchStyleProps through them
+    // (SR-FMT-055). They write through StartExtensionList, which keeps one a:extLst open for the whole list; LineSketchMapping.Write writes and ends the whole a:ext.
     //
     //  - RegisterExtensionNamespaces puts the prefixes of the mapped extensions on the root (ask).
     //  - TryWriteMappedExtension is called for each extension of the file, in file order. It returns true when the extension is one that the model maps: it has then been
@@ -545,25 +547,59 @@ internal static class LineWriter
     //    extension, which the caller then writes as the raw XML of the file. SketchState tells WriteNewExtensions what was written.
     //  - WriteNewExtensions writes the mapped extensions that the record has and the file did not (a new sketch style), behind the extensions of the file.
 
-    /// <summary>What <see cref="TryWriteMappedExtension"/> wrote, for <see cref="WriteNewExtensions"/>. T10.02.05 adds a flag for the sketch style.</summary>
+    /// <summary>What <see cref="TryWriteMappedExtension"/> wrote, for <see cref="WriteNewExtensions"/>: whether the file's first sketch style extension was seen.</summary>
     private struct SketchState
     {
+        /// <summary>Gets or sets a value indicating whether the sketch style extension of the file was met, written from the record or left out because the line no longer has a sketch.</summary>
+        public bool SketchSeen { get; set; }
     }
 
+    // The ask prefix goes on the root when the extension is written: an unchanged sketch style is copied as the raw XML of the file, which uses the prefix without declaring it.
     private static void RegisterExtensionNamespaces(NamespaceOrder namespaces, LineProperties line, LineReadDetails details)
     {
-        _ = (namespaces, line, details);
+        bool hasSketchExtension = false;
+        foreach (LineExtension extension in details.Extensions)
+        {
+            if (LineSketchMapping.IsSketchExtension(extension))
+            {
+                hasSketchExtension = true;
+                break;
+            }
+        }
+
+        if (line.Sketch is not null || hasSketchExtension)
+        {
+            _ = namespaces.Use(LineSketchMapping.Prefix, LineSketchMapping.Namespace);
+        }
     }
 
+    // The first sketch style extension of the file is written from line.Sketch, at the place that the file had it, or left out when the line has no sketch; a second one is
+    // not mapped and goes back as the raw XML of the file, like every other extension.
     private static bool TryWriteMappedExtension(PptxXmlWriter writer, string prefix, LineProperties line, LineExtension extension, ref bool started, ref SketchState state)
     {
-        _ = (writer, prefix, line, extension, started, state);
-        return false;
+        if (state.SketchSeen || !LineSketchMapping.IsSketchExtension(extension))
+        {
+            return false;
+        }
+
+        state.SketchSeen = true;
+        if (line.Sketch is { } sketch)
+        {
+            StartExtensionList(writer, prefix, ref started);
+            LineSketchMapping.Write(writer, prefix, sketch, extension);
+        }
+
+        return true;
     }
 
+    // A sketch that the file did not have, in the Office form, behind the extensions of the file. It has no geometry child: no geometry is known for a new sketch.
     private static void WriteNewExtensions(PptxXmlWriter writer, string prefix, LineProperties line, ref bool started, SketchState state)
     {
-        _ = (writer, prefix, line, started, state);
+        if (!state.SketchSeen && line.Sketch is { } sketch)
+        {
+            StartExtensionList(writer, prefix, ref started);
+            LineSketchMapping.Write(writer, prefix, sketch);
+        }
     }
 
     /// <summary>Starts the <c>a:extLst</c> of the line when it is not started yet; the seam's way to write the first extension.</summary>
