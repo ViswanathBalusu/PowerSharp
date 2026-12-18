@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Text;
 using System.Xml;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -31,7 +32,10 @@ namespace PowerSharp.Packaging.Xml;
 /// did not fail. The recovered reader has to stand on a node that agrees with the last node the consumer saw (its depth and, for an element
 /// or an end element, its name); a part that reads as other nodes the second time ends in a <see cref="CorruptDocumentException"/> too, so
 /// that the sequence of nodes never repeats or skips a node. Without recovery the failure is a <see cref="CorruptDocumentException"/>. Other
-/// XML errors pass as they are.
+/// XML errors pass as they are. An <see cref="ArgumentException"/> (an <see cref="ArgumentOutOfRangeException"/> or a
+/// <see cref="DecoderFallbackException"/>) that the framework reader raises on a damaged part, in <see cref="Read"/>, <see cref="Value"/> or
+/// <see cref="ReadValueChunk"/>, becomes an <see cref="XmlException"/> with that exception as its cause, so a damaged part never ends in a raw
+/// framework exception.
 /// </para>
 /// <para>
 /// Every other member forwards to the wrapped reader. The movement helpers of <see cref="XmlReader"/> (<c>Skip</c>, <c>ReadSubtree</c>,
@@ -149,6 +153,10 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
                 catch (XmlException exception) when (InvalidCharacterRecovery.IsInvalidCharacterError(exception))
                 {
                     Recover(exception);
+                }
+                catch (ArgumentException exception)
+                {
+                    throw Malformed(exception);
                 }
             }
         }
@@ -304,7 +312,20 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
     /// <returns>The number of characters read; 0 at the end of the value.</returns>
     public override int ReadValueChunk(char[] buffer, int index, int count)
     {
-        return _inner.ReadValueChunk(buffer, index, count);
+        try
+        {
+            return _inner.ReadValueChunk(buffer, index, count);
+        }
+        catch (ArgumentException exception) when (ArgumentsAreValid(buffer, index, count))
+        {
+            // The arguments are the caller's and checked here, so an ArgumentException with valid arguments comes from the damaged part.
+            throw Malformed(exception);
+        }
+    }
+
+    private static bool ArgumentsAreValid(char[]? buffer, int index, int count)
+    {
+        return buffer is not null && index >= 0 && count >= 0 && index <= buffer.Length - count;
     }
 
     /// <inheritdoc />
@@ -334,7 +355,29 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
             {
                 Recover(exception);
             }
+            catch (ArgumentException exception)
+            {
+                throw Malformed(exception);
+            }
         }
+    }
+
+    // The framework reader fails with an ArgumentException (an ArgumentOutOfRangeException from its encoding switch on a damaged declaration,
+    // a DecoderFallbackException from a decoder that refuses bytes) for some damaged parts instead of the XmlException that it means for them.
+    // Only the calls into the framework reader are guarded, so a defect of this library is never taken for a damaged part. The consumer gets the
+    // XmlException that every other malformed part gives, with the framework's exception as the cause and the position that the reader reached.
+    private XmlException Malformed(Exception cause)
+    {
+        int line = 0;
+        int position = 0;
+        if (_inner is IXmlLineInfo { } info && info.HasLineInfo())
+        {
+            line = info.LineNumber;
+            position = info.LinePosition;
+        }
+
+        string part = _partName is null ? "The XML part" : "The XML part " + _partName;
+        return new XmlException(part + " is malformed: the XML reader failed with " + cause.GetType().Name + ".", cause, line, position);
     }
 
     // Swaps the wrapped reader for the recovered one, positioned on the node that is current, or fails with CorruptDocumentException. The

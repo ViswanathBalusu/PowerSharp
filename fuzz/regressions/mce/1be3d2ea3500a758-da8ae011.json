@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "mce",
+  "kind": "UnexpectedException",
+  "signature": "1be3d2ea3500a758",
+  "exception": "System.ArgumentOutOfRangeException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 3,
+  "firstSeen": "2026-12-18T05:29:09.5413611Z",
+  "lastSeen": "2026-12-18T05:29:09.5413611Z",
+  "message": "Unexpected System.ArgumentOutOfRangeException: count (\u0027-24\u0027) must be a non-negative value. (Parameter \u0027count\u0027) Actual value was -24."
+}
