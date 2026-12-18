@@ -1331,7 +1331,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.22.02 — Planner and loss policy
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: M
 - Depends on: T22.22.01, T22.18.05
 - Spec: FR-PPT-351, IR-PPT-003
