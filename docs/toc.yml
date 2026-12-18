@@ -6,3 +6,9 @@
       href: reference/codes.md
     - name: Resource limits reference
       href: reference/limits.md
+- name: Agent interface
+  items:
+    - name: Schema versioning
+      href: agents/schema-versioning.md
+    - name: Published schemas
+      href: agents/schemas/README.md

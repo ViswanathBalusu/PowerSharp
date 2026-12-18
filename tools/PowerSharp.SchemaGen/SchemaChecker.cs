@@ -65,6 +65,30 @@ internal static class SchemaChecker
         return [.. problems.Values];
     }
 
+    /// <summary>Finds every difference between a directory and generated files that have no other source of truth than the generator.</summary>
+    /// <param name="files">The paths below the directory, with <c>/</c> separators, and the text each file must have.</param>
+    /// <param name="directory">The directory; it need not exist.</param>
+    /// <returns>One line per problem in ordinal order of the paths; empty when every file matches.</returns>
+    public static IReadOnlyList<string> CheckFiles(IReadOnlyList<(string Path, string Text)> files, string directory)
+    {
+        var problems = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        var encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+        foreach ((string path, string text) in files)
+        {
+            string file = ToFilePath(directory, path);
+            if (!File.Exists(file))
+            {
+                problems[path] = path + ": missing; the generator produces it.";
+            }
+            else if (!File.ReadAllBytes(file).AsSpan().SequenceEqual(encoding.GetBytes(text)))
+            {
+                problems[path] = path + ": differs from a fresh generation" + Describe(encoding.GetString(File.ReadAllBytes(file)), text) + ".";
+            }
+        }
+
+        return [.. problems.Values];
+    }
+
     private static string ToFilePath(string directory, string path)
     {
         return Path.Combine(directory, path.Replace('/', Path.DirectorySeparatorChar));

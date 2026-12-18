@@ -803,7 +803,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.10.04 — Published schemas
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: XS
 - Depends on: T38.10.02
 - Spec: FR-AIX-090

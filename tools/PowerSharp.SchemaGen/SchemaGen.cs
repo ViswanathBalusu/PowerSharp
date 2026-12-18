@@ -520,6 +520,20 @@ internal static class SchemaSources
 /// <summary>Writes the documents to a directory.</summary>
 internal static class SchemaWriter
 {
+    /// <summary>Writes files below a directory, creating it and the sub-directories; other files are left alone.</summary>
+    /// <param name="files">The paths below the directory, with <c>/</c> separators, and the text of each.</param>
+    /// <param name="directory">The output directory.</param>
+    public static void WriteFiles(IReadOnlyList<(string Path, string Text)> files, string directory)
+    {
+        var encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+        foreach ((string path, string text) in files)
+        {
+            string file = System.IO.Path.Combine(directory, path.Replace('/', System.IO.Path.DirectorySeparatorChar));
+            _ = Directory.CreateDirectory(System.IO.Path.GetDirectoryName(file)!);
+            File.WriteAllText(file, text, encoding);
+        }
+    }
+
     /// <summary>Writes every document below a directory, creating it and the sub-directories; other files are left alone.</summary>
     /// <param name="documents">The documents.</param>
     /// <param name="directory">The output directory.</param>
