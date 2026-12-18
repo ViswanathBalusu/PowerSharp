@@ -1842,7 +1842,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.24.04 — Tree builder subset
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T31.24.02
 - Spec: FR-IMP-346, FR-IMP-347, FR-IMP-348, FR-IMP-350
