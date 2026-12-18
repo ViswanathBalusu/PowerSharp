@@ -335,7 +335,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.04.03 — custGeom writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T09.04.02
 - Spec: SR-SHP-052, SR-SHP-053, SR-SHP-058, SR-SHP-059, SR-SHP-060
@@ -365,7 +365,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.04.06 — Custom geometry evaluation conformance
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T09.04.02, T09.03.07
 - Spec: FR-SHP-161, FR-SHP-120
@@ -521,7 +521,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.07.03 — Reference stability after repair
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T09.07.02
 - Spec: FR-SHP-272

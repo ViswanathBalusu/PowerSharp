@@ -160,7 +160,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.02.04 — Line writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T10.02.03
 - Spec: SR-FMT-050, SR-FMT-056
@@ -170,7 +170,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.02.05 — Sketched line styles
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T10.02.03
 - Spec: FR-FMT-097, SR-FMT-055
@@ -232,7 +232,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.03.03 — Effect DAG model and mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T10.03.02
 - Spec: FR-FMT-129, SR-FMT-070

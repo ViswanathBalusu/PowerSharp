@@ -68,7 +68,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.01.04 — p:pic writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T14.01.03
 - Spec: SR-IMG-001..008, FR-IMG-020
@@ -78,7 +78,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.01.05 — Image parts, relationships and content types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T14.01.02, T14.01.03
 - Spec: SR-IMG-010..013, SR-IMG-020..027, FR-IMG-051, FR-IMG-070..072, FR-IMG-076
@@ -98,7 +98,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.01.07 — Presentation image settings mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T14.01.02
 - Spec: SR-IMG-030..032

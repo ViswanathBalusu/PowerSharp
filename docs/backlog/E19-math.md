@@ -149,7 +149,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.02.05 — Preservation, clamping and Strict math
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T19.02.02, T19.02.03, T19.02.04
 - Spec: SR-MTH-011, SR-MTH-056, SR-MTH-057, FR-MTH-012
