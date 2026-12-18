@@ -169,7 +169,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.03.03 — Shape property emission
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T23.03.02
 - Spec: FR-ODP-053
@@ -179,7 +179,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.03.04 — Paragraph and text property emission
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T23.03.02
 - Spec: FR-ODP-054
@@ -189,7 +189,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.03.05 — Preserved style names and data styles
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T23.03.02
 - Spec: FR-ODP-058, FR-ODP-059

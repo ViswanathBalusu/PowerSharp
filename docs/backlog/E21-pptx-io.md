@@ -179,7 +179,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.02.06 — Dirty-part planner and verbatim copy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: L
 - Depends on: T21.02.03, T01.04.03, S06.01
 - Spec: FR-PPTX-067, FR-PPTX-068
@@ -872,7 +872,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.13.04 — Pooled per-part reader stack
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T21.13.02
 - Spec: NFR-PPTX-005

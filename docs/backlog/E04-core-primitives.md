@@ -554,7 +554,7 @@
 
 #### T04.07.05 — Office behaviour review for colors and simple types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T04.07.04
 - Spec: SR-CORE-072

@@ -441,7 +441,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.05.07 — Soft edge and glow by distance transform
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T25.05.06, T25.03.06
 - Spec: FR-RAS-232, FR-RAS-233

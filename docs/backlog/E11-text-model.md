@@ -1040,7 +1040,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.16.04 — Projection test suite
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T11.16.03
 - Spec: TR-TXT-011

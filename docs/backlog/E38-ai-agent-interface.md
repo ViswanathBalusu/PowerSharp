@@ -209,7 +209,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.03.02 — Registry and AOT-safe polymorphic JSON
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T38.03.01
 - Spec: FR-AIX-130, FR-AIX-131, FR-AIX-132, FR-AIX-211
