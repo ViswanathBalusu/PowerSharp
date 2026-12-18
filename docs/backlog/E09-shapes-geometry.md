@@ -516,7 +516,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Depends on: T09.07.01, T09.02.06, T05.01.01
 - Spec: FR-SHP-270, FR-SHP-271
 - Files: src/PowerSharp/Formats/Pptx/Shapes/DuplicateIdRepair.cs
-- Done when: The algorithm of chapter 09 §6.14 runs after a tree is read, treats AlternateContent branch IDs as aliases, renumbers later duplicates above the maximum, rewrites the ID in every branch, and reports `PS0902` with part, old ID, new ID and name.
+- Done when: The algorithm of chapter 09 §6.14 runs after a tree is read, treats AlternateContent branch IDs as aliases, renumbers later duplicates above the maximum, rewrites the ID in every branch, and reports `PS0902` with part, old ID, new ID and name. IDs are final before shapes attach to the tree: a scan of the whole tree finds the maximum first, because `ShapeTree.AssignId` renumbers a duplicate on arrival from the highest ID seen so far, which can collide with an ID declared later (found by T38.01.06).
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/Shapes/DuplicateIdRepairTests.cs uses fixtures with duplicates at root level, in nested groups and across AlternateContent branches (TR-SHP-007).
 
 #### T09.07.03 — Reference stability after repair
