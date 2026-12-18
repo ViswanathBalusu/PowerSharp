@@ -379,7 +379,7 @@ internal static class SvgTransformList
         return transform.IsFinite;
     }
 
-    private static (double Sin, double Cos) SinCosDegrees(double degrees)
+    internal static (double Sin, double Cos) SinCosDegrees(double degrees)
     {
         // The remainder by 360 is exact in IEEE arithmetic, so the reduction does not add error; multiples of 90 are decided exactly.
         double reduced = degrees % 360.0;

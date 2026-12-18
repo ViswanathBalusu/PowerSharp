@@ -893,12 +893,12 @@ public sealed class SvgPaintTests
     // Markers drawn as an even-odd fill of the geometry, so that the tests can tell them from the fill.
     private sealed class FakeMarkers : ISvgMarkerSource
     {
-        public bool HasMarkers(SvgElement element, SvgStyle style)
+        public bool HasMarkers(SvgElement element, SvgStyle style, ISvgPaintServerHost? host)
         {
             return element.Name == "path";
         }
 
-        public void DrawMarkers(DisplayListBuilder builder, SvgElement element, SvgStyle style, Path geometry, in SvgLengthContext context)
+        public void DrawMarkers(DisplayListBuilder builder, SvgElement element, SvgStyle style, Path geometry, in SvgLengthContext context, ISvgPaintServerHost? host)
         {
             builder.FillPath(builder.AddPath(geometry), builder.AddPaint(new SolidPaint(new ColorF(0f, 1f, 0f, 1f))), FillRule.EvenOdd);
         }

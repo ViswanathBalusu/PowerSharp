@@ -223,8 +223,10 @@ internal sealed class SvgClipItem
     /// <param name="run">The glyph run of a <c>text</c> child, or <see langword="null"/>.</param>
     /// <param name="runTransform">The transform from the space of the glyph run to the space of the clipped element.</param>
     /// <param name="childClips">The plans of the <c>clip-path</c> properties of the child, which intersect it.</param>
-    internal SvgClipItem(Path? geometry, FillRule rule, GlyphRun? run, Matrix3x2 runTransform, IReadOnlyList<SvgClipPlan> childClips)
+    /// <param name="antialias">Whether the clip edge is antialiased, <see langword="false"/> for <c>shape-rendering: crispEdges</c> (FR-IMG-527).</param>
+    internal SvgClipItem(Path? geometry, FillRule rule, GlyphRun? run, Matrix3x2 runTransform, IReadOnlyList<SvgClipPlan> childClips, bool antialias = true)
     {
+        Antialias = antialias;
         Geometry = geometry;
         Rule = rule;
         Run = run;
@@ -246,6 +248,9 @@ internal sealed class SvgClipItem
 
     /// <summary>Gets the plans of the child's own <c>clip-path</c> properties, which intersect the child.</summary>
     internal IReadOnlyList<SvgClipPlan> ChildClips { get; }
+
+    /// <summary>Gets whether the clip edge of the child is antialiased.</summary>
+    internal bool Antialias { get; }
 }
 
 /// <summary>
@@ -257,8 +262,9 @@ internal sealed class SvgClipPlan
 {
     private static readonly IReadOnlyList<SvgClipPlan> s_none = [];
 
-    private SvgClipPlan(SvgClipKind kind, Path? geometry, FillRule rule, GlyphRun? run, IReadOnlyList<SvgClipItem> items, IReadOnlyList<SvgClipPlan> intersections)
+    private SvgClipPlan(SvgClipKind kind, Path? geometry, FillRule rule, GlyphRun? run, IReadOnlyList<SvgClipItem> items, IReadOnlyList<SvgClipPlan> intersections, bool antialias = true)
     {
+        Antialias = antialias;
         Kind = kind;
         Geometry = geometry;
         Rule = rule;
@@ -279,6 +285,9 @@ internal sealed class SvgClipPlan
     /// <summary>Gets the fill rule of a <see cref="SvgClipKind.Path"/> plan.</summary>
     internal FillRule Rule { get; }
 
+    /// <summary>Gets whether the clip edge of a <see cref="SvgClipKind.Path"/> plan is antialiased; <see langword="false"/> when every child asked for <c>shape-rendering: crispEdges</c> (FR-IMG-527).</summary>
+    internal bool Antialias { get; }
+
     /// <summary>Gets the glyph run of a <see cref="SvgClipKind.Glyphs"/> plan.</summary>
     internal GlyphRun? Run { get; }
 
@@ -292,10 +301,11 @@ internal sealed class SvgClipPlan
     /// <param name="geometry">The path.</param>
     /// <param name="rule">The fill rule.</param>
     /// <param name="intersections">The plans that intersect it.</param>
+    /// <param name="antialias">Whether the clip edge is antialiased.</param>
     /// <returns>The plan.</returns>
-    internal static SvgClipPlan ForPath(Path geometry, FillRule rule, IReadOnlyList<SvgClipPlan> intersections)
+    internal static SvgClipPlan ForPath(Path geometry, FillRule rule, IReadOnlyList<SvgClipPlan> intersections, bool antialias = true)
     {
-        return new SvgClipPlan(SvgClipKind.Path, geometry, rule, null, [], intersections);
+        return new SvgClipPlan(SvgClipKind.Path, geometry, rule, null, [], intersections, antialias);
     }
 
     /// <summary>Creates a plan of one glyph run.</summary>
@@ -464,7 +474,7 @@ internal sealed class SvgClipping
             case SvgClipKind.Empty:
                 return false;
             case SvgClipKind.Path:
-                builder.PushClip(builder.AddPath(plan.Geometry!), plan.Rule);
+                builder.PushClip(builder.AddPath(plan.Geometry!), plan.Rule, plan.Antialias);
                 scopes.Add(SvgScopeKind.Clip);
                 break;
             case SvgClipKind.Glyphs:
@@ -804,7 +814,7 @@ internal sealed class SvgClipping
             return true;
         }
 
-        items.Add(new SvgClipItem(geometry, rule, run, total, childClips));
+        items.Add(new SvgClipItem(geometry, rule, run, total, childClips, SvgRenderingHints.IsAntialiased(geometryStyle)));
         return true;
     }
 
@@ -886,7 +896,7 @@ internal sealed class SvgClipping
             IReadOnlyList<SvgClipPlan> clips = Intersections(item.ChildClips, nested);
             if (item.Geometry is not null)
             {
-                return SvgClipPlan.ForPath(item.Geometry, item.Rule, clips);
+                return SvgClipPlan.ForPath(item.Geometry, item.Rule, clips, item.Antialias);
             }
 
             if (item.RunTransform.IsIdentity)
@@ -900,7 +910,7 @@ internal sealed class SvgClipping
 
         if (TryCombine(items, out Path? combined, out FillRule rule))
         {
-            return SvgClipPlan.ForPath(combined, rule, Intersections([], nested));
+            return SvgClipPlan.ForPath(combined, rule, Intersections([], nested), items.Exists(static item => item.Antialias));
         }
 
         return SvgClipPlan.ForMask(items, Intersections([], nested));

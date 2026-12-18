@@ -1321,7 +1321,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.19.01 — SVG text
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-516
@@ -1331,7 +1331,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.19.02 — Markers
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-515
@@ -1341,7 +1341,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.19.03 — Filter graph evaluation
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-520
@@ -1373,7 +1373,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.19.06 — Rendering hints
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: XS
 - Milestone: M3
 - Priority: P2

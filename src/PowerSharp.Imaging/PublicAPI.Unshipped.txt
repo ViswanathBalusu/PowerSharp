@@ -360,3 +360,19 @@ override PowerSharp.Imaging.JpegEncoderOptions.ToString() -> string!
 override sealed PowerSharp.Imaging.JpegEncoderOptions.Equals(PowerSharp.Imaging.EncoderOptions? other) -> bool
 static PowerSharp.Imaging.JpegEncoderOptions.operator !=(PowerSharp.Imaging.JpegEncoderOptions? left, PowerSharp.Imaging.JpegEncoderOptions? right) -> bool
 static PowerSharp.Imaging.JpegEncoderOptions.operator ==(PowerSharp.Imaging.JpegEncoderOptions? left, PowerSharp.Imaging.JpegEncoderOptions? right) -> bool
+PowerSharp.Imaging.IDisplayListRasterizer
+PowerSharp.Imaging.IDisplayListRasterizer.Rasterize(PowerSharp.Graphics.DisplayList! list, PowerSharp.Imaging.PixelSize size, System.Threading.CancellationToken ct) -> PowerSharp.Imaging.RasterImage!
+PowerSharp.Imaging.PixelSize
+PowerSharp.Imaging.PixelSize.Deconstruct(out int Width, out int Height) -> void
+PowerSharp.Imaging.PixelSize.Equals(PowerSharp.Imaging.PixelSize other) -> bool
+PowerSharp.Imaging.PixelSize.Height.get -> int
+PowerSharp.Imaging.PixelSize.Height.init -> void
+PowerSharp.Imaging.PixelSize.PixelSize() -> void
+PowerSharp.Imaging.PixelSize.PixelSize(int Width, int Height) -> void
+PowerSharp.Imaging.PixelSize.Width.get -> int
+PowerSharp.Imaging.PixelSize.Width.init -> void
+override PowerSharp.Imaging.PixelSize.GetHashCode() -> int
+static PowerSharp.Imaging.PixelSize.operator !=(PowerSharp.Imaging.PixelSize left, PowerSharp.Imaging.PixelSize right) -> bool
+static PowerSharp.Imaging.PixelSize.operator ==(PowerSharp.Imaging.PixelSize left, PowerSharp.Imaging.PixelSize right) -> bool
+~override PowerSharp.Imaging.PixelSize.Equals(object obj) -> bool
+~override PowerSharp.Imaging.PixelSize.ToString() -> string

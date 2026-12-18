@@ -7,10 +7,13 @@ using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Graphics.Resources;
+using PowerSharp.Graphics.Text;
 using PowerSharp.Imaging.Diagnostics;
 using PowerSharp.Imaging.Svg.Css;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Imaging;
 
 namespace PowerSharp.Imaging.Svg;
@@ -181,8 +184,9 @@ internal interface ISvgMarkerSource
     /// <summary>Tells whether a shape has markers to draw, which counts them as a painted part when <c>opacity</c> is applied.</summary>
     /// <param name="element">The shape.</param>
     /// <param name="style">The style of the shape.</param>
+    /// <param name="host">What the interpretation offers (document, cascade, limits, rendering of the content of a marker), or <see langword="null"/> when there is none.</param>
     /// <returns><see langword="true"/> when <see cref="DrawMarkers"/> draws something.</returns>
-    bool HasMarkers(SvgElement element, SvgStyle style);
+    bool HasMarkers(SvgElement element, SvgStyle style, ISvgPaintServerHost? host);
 
     /// <summary>Draws the markers of a shape in its user space.</summary>
     /// <param name="builder">The builder, whose current transform is the user space of the shape.</param>
@@ -190,7 +194,8 @@ internal interface ISvgMarkerSource
     /// <param name="style">The style of the shape.</param>
     /// <param name="geometry">The geometry of the shape.</param>
     /// <param name="context">The length context of the shape.</param>
-    void DrawMarkers(DisplayListBuilder builder, SvgElement element, SvgStyle style, Path geometry, in SvgLengthContext context);
+    /// <param name="host">What the interpretation offers (document, cascade, limits, rendering of the content of a marker), or <see langword="null"/> when there is none.</param>
+    void DrawMarkers(DisplayListBuilder builder, SvgElement element, SvgStyle style, Path geometry, in SvgLengthContext context, ISvgPaintServerHost? host);
 }
 
 /// <summary>
@@ -356,6 +361,17 @@ internal sealed class SvgPainter
         return style.GetValue(CssProperty.FillRule) == "evenodd" ? FillRule.EvenOdd : FillRule.NonZero;
     }
 
+    /// <summary>Gets the <c>stroke-width</c> of a shape in user units, whether or not it is stroked: markers scale by it (FR-IMG-515).</summary>
+    /// <param name="style">The style of the shape.</param>
+    /// <param name="context">The length context of the shape.</param>
+    /// <returns>The width; the initial value 1 for a value that does not parse or is negative.</returns>
+    internal static double GetStrokeWidth(SvgStyle style, in SvgLengthContext context)
+    {
+        ArgumentNullException.ThrowIfNull(style);
+        SvgLength widthLength = ResolveValid<SvgLength>(style, CssProperty.StrokeWidth, TryParseNonNegativeLength, new SvgLength(1.0, SvgLengthUnit.None));
+        return context.Resolve(widthLength, SvgLengthAxis.Other);
+    }
+
     /// <summary>
     /// Gets the stroke style of a shape (FR-IMG-509): <c>stroke-width</c>, <c>stroke-linecap</c>, <c>stroke-linejoin</c>,
     /// <c>stroke-miterlimit</c>, <c>stroke-dasharray</c> and <c>stroke-dashoffset</c>, with dashes normalized (spec 14 section 6.9.6).
@@ -366,8 +382,7 @@ internal sealed class SvgPainter
     internal static StrokeStyle? GetStrokeStyle(SvgStyle style, in SvgLengthContext context)
     {
         ArgumentNullException.ThrowIfNull(style);
-        SvgLength widthLength = ResolveValid<SvgLength>(style, CssProperty.StrokeWidth, TryParseNonNegativeLength, new SvgLength(1.0, SvgLengthUnit.None));
-        float width = (float)context.Resolve(widthLength, SvgLengthAxis.Other);
+        float width = (float)GetStrokeWidth(style, context);
         if (!(width > 0f) || !float.IsFinite(width))
         {
             return null;
@@ -503,7 +518,7 @@ internal sealed class SvgPainter
 
         Paint? fill = ResolvePaint(element, style, SvgPaintPart.Fill, geometry, 1f, Matrix3x2.Identity, builder, context);
         Paint? strokePaint = stroke is null ? null : ResolvePaint(element, style, SvgPaintPart.Stroke, geometry, 1f, strokeSpace, builder, context);
-        bool markers = _markers is not null && _markers.HasMarkers(element, style);
+        bool markers = _markers is not null && _markers.HasMarkers(element, style, _host);
         int parts = (fill is null ? 0 : 1) + (strokePaint is null ? 0 : 1) + (markers ? 1 : 0);
         if (parts == 0)
         {
@@ -541,7 +556,7 @@ internal sealed class SvgPainter
                     DrawStroke(builder, geometry, stroke!, strokePaint, nonScaling, strokeSpace, strokeInverse);
                     break;
                 case SvgPaintPart.Markers when markers:
-                    _markers!.DrawMarkers(builder, element, style, geometry, context);
+                    _markers!.DrawMarkers(builder, element, style, geometry, context, _host);
                     break;
             }
         }
@@ -552,6 +567,122 @@ internal sealed class SvgPainter
         }
     }
 
+    /// <summary>
+    /// Paints laid-out text (spec 14 section 6.9.9): the glyphs of each part with the fill and stroke of the element that owns them, in
+    /// <c>paint-order</c>, and the lines of text decorations as rectangles that take the paint of the element that declared them.
+    /// Paint servers refer to the box of the whole text. <c>opacity</c> and <c>mix-blend-mode</c> of the <c>text</c> element apply to the
+    /// text as a group.
+    /// </summary>
+    /// <param name="builder">The builder, whose current transform is the user space of the <c>text</c> element.</param>
+    /// <param name="element">The <c>text</c> element.</param>
+    /// <param name="style">The style of the element.</param>
+    /// <param name="layout">The laid-out text.</param>
+    /// <param name="context">The length context of the element.</param>
+    /// <param name="userToViewport">The transform from the user space of the element to the nearest viewport space.</param>
+    /// <param name="compositingApplied">Whether a layer of a clip path or mask already applies the opacity, blend mode and isolation.</param>
+    internal void PaintText(DisplayListBuilder builder, SvgElement element, SvgStyle style, SvgTextLayoutResult layout, in SvgLengthContext context, Matrix3x2 userToViewport, bool compositingApplied = false)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentNullException.ThrowIfNull(element);
+        ArgumentNullException.ThrowIfNull(style);
+        ArgumentNullException.ThrowIfNull(layout);
+        SvgCompositing compositing = GetCompositing(style);
+        if (compositing.IsInvisible)
+        {
+            return;
+        }
+
+        bool layer = !compositingApplied && compositing.NeedsGroupLayer;
+        if (layer)
+        {
+            builder.PushLayer(compositing.ToLayerParams());
+        }
+
+        RectangleF box = layout.Bounds;
+        var boxPath = new PathBuilder()
+            .MoveTo(new Vector2(box.X, box.Y))
+            .LineTo(new Vector2(box.X + box.Width, box.Y))
+            .LineTo(new Vector2(box.X + box.Width, box.Y + box.Height))
+            .LineTo(new Vector2(box.X, box.Y + box.Height))
+            .Close()
+            .ToPath();
+        foreach (SvgTextDraw draw in layout.Draws)
+        {
+            if (!IsVisible(draw.Style))
+            {
+                continue;
+            }
+
+            var drawContext = SvgLengthContext.ForElement(draw.Style, context.ViewportWidth, context.ViewportHeight);
+            if (draw.Run is { } run)
+            {
+                PaintGlyphs(builder, draw, run, boxPath, drawContext);
+            }
+            else if (draw.Rectangle is { } rectangle)
+            {
+                PaintShape(builder, draw.Owner, draw.Style, rectangle, drawContext, userToViewport, compositingApplied: true);
+            }
+        }
+
+        if (layer)
+        {
+            builder.PopLayer();
+        }
+    }
+
+    private void PaintGlyphs(DisplayListBuilder builder, SvgTextDraw draw, GlyphRun run, Path box, in SvgLengthContext context)
+    {
+        StrokeStyle? stroke = GetStrokeStyle(draw.Style, context);
+        Paint? fill = ResolvePaint(draw.Owner, draw.Style, SvgPaintPart.Fill, box, 1f, Matrix3x2.Identity, builder, context);
+        Paint? strokePaint = stroke is null ? null : ResolvePaint(draw.Owner, draw.Style, SvgPaintPart.Stroke, box, 1f, Matrix3x2.Identity, builder, context);
+        if (fill is null && strokePaint is null)
+        {
+            return;
+        }
+
+        bool rotated = !draw.Transform.IsIdentity;
+        if (rotated)
+        {
+            builder.PushTransform(draw.Transform);
+        }
+
+        GlyphRunId runId = builder.AddGlyphRun(run);
+        PaintId? fillId = fill is null ? null : builder.AddPaint(fill);
+        StrokeId? strokeId = strokePaint is null ? null : builder.AddStroke(stroke!);
+        PaintId? strokePaintId = strokePaint is null ? null : builder.AddPaint(strokePaint);
+        if (fill is not null && strokePaint is not null && IsStrokeFirst(GetPaintOrder(draw.Style)))
+        {
+            builder.DrawGlyphRun(runId, null, strokeId, strokePaintId);
+            builder.DrawGlyphRun(runId, fillId);
+        }
+        else
+        {
+            builder.DrawGlyphRun(runId, fillId, strokeId, strokePaintId);
+        }
+
+        if (rotated)
+        {
+            builder.PopTransform();
+        }
+    }
+
+    private static bool IsStrokeFirst(SvgPaintOrder order)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            if (order[i] == SvgPaintPart.Fill)
+            {
+                return false;
+            }
+
+            if (order[i] == SvgPaintPart.Stroke)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
     /// <summary>Resolves the fill or stroke paint of a shape (FR-IMG-510) with its alpha: <c>fill-opacity</c> or <c>stroke-opacity</c> times <paramref name="opacity"/>.</summary>
     /// <param name="element">The shape.</param>
     /// <param name="style">The style of the shape.</param>

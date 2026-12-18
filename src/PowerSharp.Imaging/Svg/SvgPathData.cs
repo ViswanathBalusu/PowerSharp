@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using PowerSharp.Graphics.Paths;
 
@@ -49,7 +50,17 @@ internal static class SvgPathData
     /// <returns>The path; empty when the data is empty or starts with an error.</returns>
     internal static Path Parse(ReadOnlySpan<char> data, out bool isValid)
     {
-        var state = new State(new PathBuilder());
+        return Parse(data, out isValid, null);
+    }
+
+    /// <summary>Reads path data (FR-IMG-508) and records its commands for marker placement (FR-IMG-515).</summary>
+    /// <param name="data">The value of <c>d</c>.</param>
+    /// <param name="isValid"><see langword="false"/> when the data has an error, so that the result is the path up to it.</param>
+    /// <param name="segments">Receives one segment per moveto, per set of arguments of a drawing command (an arc is one segment) and per closepath of an open subpath, or <see langword="null"/> to record nothing.</param>
+    /// <returns>The path; empty when the data is empty or starts with an error.</returns>
+    internal static Path Parse(ReadOnlySpan<char> data, out bool isValid, List<SvgPathSegment>? segments)
+    {
+        var state = new State(new PathBuilder(), segments);
         isValid = Walk(data, ref state);
         return state.Builder.ToPath();
     }
@@ -195,16 +206,29 @@ internal static class SvgPathData
         private double _controlX;
         private double _controlY;
         private ControlKind _control;
+        private bool _open;
 
-        internal State(PathBuilder builder)
+        internal State(PathBuilder builder, List<SvgPathSegment>? segments)
         {
             Builder = builder;
+            Segments = segments;
         }
 
         internal PathBuilder Builder { get; }
 
+        internal List<SvgPathSegment>? Segments { get; }
+
         internal void Close()
         {
+            if (_open && Segments is not null)
+            {
+                var origin = new Vector2((float)_x, (float)_y);
+                var to = new Vector2((float)_startX, (float)_startY);
+                Vector2 direction = to - origin;
+                Segments.Add(new SvgPathSegment(SvgPathSegmentKind.Close, to, direction, direction));
+            }
+
+            _open = false;
             Builder.Close();
             _x = _startX;
             _y = _startY;
@@ -226,9 +250,11 @@ internal static class SvgPathData
                         }
 
                         Builder.MoveTo(point);
+                        Segments?.Add(new SvgPathSegment(SvgPathSegmentKind.Move, point, Vector2.Zero, Vector2.Zero));
                         _x = _startX = originX + a[0];
                         _y = _startY = originY + a[1];
                         _control = ControlKind.None;
+                        _open = true;
                         return true;
                     }
 
@@ -268,6 +294,12 @@ internal static class SvgPathData
             }
 
             Builder.LineTo(point);
+            if (Segments is not null)
+            {
+                Vector2 direction = point - new Vector2((float)_x, (float)_y);
+                Segments.Add(new SvgPathSegment(SvgPathSegmentKind.Draw, point, direction, direction));
+            }
+
             Move(x, y, ControlKind.None, 0.0, 0.0);
             return true;
         }
@@ -280,6 +312,16 @@ internal static class SvgPathData
             }
 
             Builder.CubicTo(control1, control2, end);
+            if (Segments is not null)
+            {
+                var origin = new Vector2((float)_x, (float)_y);
+                Segments.Add(new SvgPathSegment(
+                    SvgPathSegmentKind.Draw,
+                    end,
+                    SvgPathSegment.FirstNonZero(control1 - origin, control2 - origin, end - origin),
+                    SvgPathSegment.FirstNonZero(end - control2, end - control1, end - origin)));
+            }
+
             Move(x, y, ControlKind.Cubic, x2, y2);
             return true;
         }
@@ -292,6 +334,16 @@ internal static class SvgPathData
             }
 
             Builder.QuadTo(control, end);
+            if (Segments is not null)
+            {
+                var origin = new Vector2((float)_x, (float)_y);
+                Segments.Add(new SvgPathSegment(
+                    SvgPathSegmentKind.Draw,
+                    end,
+                    SvgPathSegment.FirstNonZero(control - origin, end - origin, Vector2.Zero),
+                    SvgPathSegment.FirstNonZero(end - control, end - origin, Vector2.Zero)));
+            }
+
             Move(x, y, ControlKind.Quadratic, x1, y1);
             return true;
         }
@@ -302,6 +354,15 @@ internal static class SvgPathData
             if (!SvgArc.TryGetPoint(x, y, out Vector2 end) || !SvgArc.TryAppend(Builder, a[0], a[1], a[2], a[3] != 0.0, a[4] != 0.0, end))
             {
                 return false;
+            }
+
+            if (Segments is not null)
+            {
+                // The arc is one segment for markers: its directions are those of its first and last cubic (none when it was left out).
+                var origin = new Vector2((float)_x, (float)_y);
+                PathBuilder scratch = new PathBuilder().MoveTo(origin);
+                SvgMarkerVertices.GetEndDirections(SvgArc.TryAppend(scratch, a[0], a[1], a[2], a[3] != 0.0, a[4] != 0.0, end) ? scratch.ToPath() : Path.Empty, out Vector2 startDirection, out Vector2 endDirection);
+                Segments.Add(new SvgPathSegment(SvgPathSegmentKind.Draw, end, startDirection, endDirection));
             }
 
             Move(x, y, ControlKind.None, 0.0, 0.0);
@@ -315,6 +376,7 @@ internal static class SvgPathData
             _control = control;
             _controlX = controlX;
             _controlY = controlY;
+            _open = true;
         }
     }
 

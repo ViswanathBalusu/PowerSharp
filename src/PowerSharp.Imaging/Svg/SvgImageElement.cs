@@ -554,7 +554,7 @@ internal static class SvgImageElement
             new SvgViewBox(0.0, 0.0, naturalWidth, naturalHeight),
             SvgViewport.GetAspectRatio(image),
             SvgViewport.ClipsOverflow(style.GetValue(CssProperty.Overflow)));
-        return new SvgImagePlacement(viewport, GetInterpolation(style.GetValue(CssProperty.ImageRendering)));
+        return new SvgImagePlacement(viewport, SvgRenderingHints.GetInterpolation(style));
     }
 
     /// <summary>Maps an <c>image-rendering</c> value to the resampling filter (RR-IMG-012): <c>pixelated</c>, <c>crisp-edges</c> and <c>optimizeSpeed</c> sample the nearest pixel, <c>optimizeQuality</c> is bicubic, <c>high-quality</c> is the high-quality filter, anything else (<c>auto</c>, <c>smooth</c>) is bilinear.</summary>

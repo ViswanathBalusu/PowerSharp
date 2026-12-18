@@ -9,6 +9,7 @@ using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Imaging.Diagnostics;
 using PowerSharp.Imaging.Svg.Css;
+using PowerSharp.Imaging.Svg.Filters;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Imaging;
@@ -48,6 +49,12 @@ internal sealed record SvgRenderOptions
 
     /// <summary>Gets the source of glyph runs and boxes of text for clip paths and bounding boxes (task T14.19.01), or <see langword="null"/>: text children of a <c>clipPath</c> then contribute nothing (PS1410).</summary>
     internal ISvgTextClipSource? TextClips { get; init; }
+
+    /// <summary>Gets the source of laid-out text (task T14.19.01), or <see langword="null"/>: <c>text</c> elements are then not rendered. It also serves the clip paths, filters and bounding boxes when <see cref="TextClips"/> is not set.</summary>
+    internal SvgTextSource? Text { get; init; }
+
+    /// <summary>Gets the rasterizer, sink and resolution of filters (task T14.19.03), or <see langword="null"/>: filtered elements are then drawn unfiltered (PS1410).</summary>
+    internal SvgFilterSettings? Filters { get; init; }
 }
 
 /// <summary>
@@ -86,7 +93,7 @@ internal sealed record SvgRenderOptions
 /// </para>
 /// <para>
 /// <b>Not rendered yet.</b> <c>text</c> (task T14.19.01) and <c>image</c> (an <c>ImageResource</c> needs the identity of the encoded bytes,
-/// which the scene pipeline provides) are skipped by this walk; filters (T14.19.03) and the clip path and mask of the root <c>svg</c> are not applied.
+/// which the scene pipeline provides) are skipped by this walk; the filter, clip path and mask of the root <c>svg</c> are not applied (filters of other elements are, when <see cref="SvgRenderOptions.Filters"/> names a rasterizer: T14.19.03).
 /// </para>
 /// <para>
 /// <b>Safety.</b> The walk keeps its own stack, so no recursion depends on the input: the nesting of rendered elements, <c>use</c> instances
@@ -107,9 +114,12 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
     private readonly SvgPainter _painter;
     private readonly List<WorkItem> _work = [];
     private readonly List<ScopeKind> _scopes = [];
+    private readonly List<SvgFilterSession> _filterSessions = [];
+    private readonly CancellationToken _cancellation;
     private CancellationCheckpoint _checkpoint;
     private DisplayListBuilder? _builder;
     private SvgClipMask? _clipMask;
+    private SvgFilters? _filters;
     private bool _stopped;
 
     /// <summary>Initializes the render tree of one interpretation.</summary>
@@ -127,6 +137,7 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
         _document = document;
         _reporter = reporter;
         _checkpoint = new CancellationCheckpoint(ct);
+        _cancellation = ct;
         _limits = new SvgLimits(options.Limits, reporter);
         _languages = options.SystemLanguages ?? SvgSwitch.CreateDefaultLanguages((string?)null);
         Cascade = Cascade.Create(document, reporter, _checkpoint);
@@ -142,6 +153,7 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
         _document = parent._document;
         _reporter = parent._reporter;
         _checkpoint = parent._checkpoint;
+        _cancellation = parent._cancellation;
         _limits = parent._limits;
         _languages = parent._languages;
         Cascade = parent.Cascade;
@@ -154,6 +166,9 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
         Transform,
         Layer,
         Clip,
+
+        // The content of the element goes to the builder of a filter session until this scope is closed (T14.19.03).
+        Filter,
     }
 
     private enum ItemKind : byte
@@ -204,8 +219,18 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
         content.Run();
     }
 
+    // The text that clip paths, filters and bounding boxes see: the source set for them, else the text source of the options, attached to this interpretation.
+    private ISvgTextClipSource? GetTextClipSource()
+    {
+        _options.Text?.Attach(this);
+        return _options.TextClips ?? _options.Text;
+    }
+
     // The clipping and masking of this interpretation, created when the first element needs it.
-    private SvgClipMask ClipMask => _clipMask ??= new SvgClipMask(_document, Cascade, _limits, _reporter, _languages, _options.TextClips, this);
+    private SvgClipMask ClipMask => _clipMask ??= new SvgClipMask(_document, Cascade, _limits, _reporter, _languages, GetTextClipSource(), this);
+
+    // The filters of this interpretation, created when the first element needs them.
+    private SvgFilters Filters => _filters ??= new SvgFilters(_document, Cascade, _limits, _options.Limits, _reporter, _languages, GetTextClipSource(), _options.Filters, _cancellation);
 
     /// <inheritdoc/>
     void ISvgContentRenderer.RenderChildren(DisplayListBuilder target, SvgElement container, SvgStyle containerStyle, double viewportWidth, double viewportHeight, Matrix3x2 userToViewport, int depth)
@@ -280,7 +305,7 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
 
         if (viewport.Clips)
         {
-            PushClip(viewport.Bounds, ref opened);
+            PushClip(viewport.Bounds, style, ref opened);
         }
 
         if (!TryPushTransform(viewport.Transform, ref opened))
@@ -388,16 +413,19 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
             case "use":
                 EnterUse(item, element, style, context);
                 break;
+            case "text":
+                EnterText(item, element, style, context);
+                break;
             default:
                 EnterShape(item, element, style, context);
                 break;
         }
     }
 
-    // The elements that the walk renders: containers, use and the shapes (text and image come with their tasks).
+    // The elements that the walk renders: containers, use, text and the shapes (image comes with its task).
     private static bool IsRendered(string name)
     {
-        return name is "g" or "a" or "switch" or "svg" or "use" || SvgShapes.IsShape(name);
+        return name is "g" or "a" or "switch" or "svg" or "use" or "text" || SvgShapes.IsShape(name);
     }
 
     private void EnterGroup(in WorkItem item, SvgElement element, SvgStyle style, in SvgLengthContext context, SvgElement? onlyChild)
@@ -430,6 +458,12 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
         if (!layered && compositing.NeedsGroupLayer)
         {
             PushLayer(compositing.ToLayerParams(), ref opened);
+        }
+
+        if (!TryOpenFilter(item, element, style, userToViewport, null, compositing, compositingApplied: true, ref opened, out _))
+        {
+            Close(opened);
+            return;
         }
 
         PushExit(opened, default, hasUse: false);
@@ -470,9 +504,15 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
             PushLayer(compositing.ToLayerParams(), ref opened);
         }
 
+        if (!TryOpenFilter(item, element, style, transform * item.UserToViewport, null, compositing, compositingApplied: true, ref opened, out _))
+        {
+            Close(opened);
+            return;
+        }
+
         if (viewport.Clips)
         {
-            PushClip(viewport.Bounds, ref opened);
+            PushClip(viewport.Bounds, style, ref opened);
         }
 
         if (!TryPushTransform(viewport.Transform, ref opened))
@@ -504,6 +544,12 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
         if (!layered && compositing.NeedsGroupLayer)
         {
             PushLayer(compositing.ToLayerParams(), ref opened);
+        }
+
+        if (!TryOpenFilter(item, element, style, item.UserToViewport, null, compositing, compositingApplied: true, ref opened, out _))
+        {
+            Close(opened);
+            return;
         }
 
         PushExit(opened, default, hasUse: false);
@@ -546,12 +592,19 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
             PushLayer(compositing.ToLayerParams(), ref opened);
         }
 
+        if (placed && !TryOpenFilter(item, element, style, transform * item.UserToViewport, null, compositing, compositingApplied: true, ref opened, out _))
+        {
+            Close(opened);
+            UseExpander.Leave(instance);
+            return;
+        }
+
         if (placed && instance.Clips)
         {
             // The clip rectangle is placed by the translation of the use element (SvgUseInstance.ClipTransform).
             RectangleF bounds = instance.ClipBounds;
             Matrix3x2 clipTransform = instance.ClipTransform;
-            PushClip(new RectangleF(bounds.X + clipTransform.M31, bounds.Y + clipTransform.M32, bounds.Width, bounds.Height), ref opened);
+            PushClip(new RectangleF(bounds.X + clipTransform.M31, bounds.Y + clipTransform.M32, bounds.Width, bounds.Height), style, ref opened);
         }
 
         Matrix3x2 content = instance.ContentTransform;
@@ -575,6 +628,36 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
             instance.HasViewport ? EnterMode.ViewportContent : EnterMode.Normal));
     }
 
+    private void EnterText(in WorkItem item, SvgElement element, SvgStyle style, in SvgLengthContext context)
+    {
+        if (_options.Text is not { } source || !TryGetTransform(element, style, context, out Matrix3x2 transform))
+        {
+            return;
+        }
+
+        SvgCompositing compositing = SvgPainter.GetCompositing(style);
+        if (compositing.IsInvisible)
+        {
+            return;
+        }
+
+        source.Attach(this);
+        if (!source.TryLayout(element, style, context, out SvgTextLayoutResult? layout))
+        {
+            return;
+        }
+
+        int opened = 0;
+        Matrix3x2 userToViewport = transform * item.UserToViewport;
+        if (TryPushTransform(transform, ref opened)
+            && TryOpenClipMask(item, element, style, userToViewport, null, compositing, ref opened, out bool layered))
+        {
+            _painter.PaintText(_builder!, element, style, layout, context, userToViewport, compositingApplied: layered);
+        }
+
+        Close(opened);
+    }
+
     private void EnterShape(in WorkItem item, SvgElement element, SvgStyle style, in SvgLengthContext context)
     {
         if (!SvgPainter.IsVisible(style) || !TryGetTransform(element, style, context, out Matrix3x2 transform))
@@ -589,10 +672,12 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
 
         int opened = 0;
         Matrix3x2 userToViewport = transform * item.UserToViewport;
+        SvgCompositing compositing = SvgPainter.GetCompositing(style);
         if (TryPushTransform(transform, ref opened)
-            && TryOpenClipMask(item, element, style, userToViewport, geometry, SvgPainter.GetCompositing(style), ref opened, out bool layered))
+            && TryOpenClipMask(item, element, style, userToViewport, geometry, compositing, ref opened, out bool layered)
+            && TryOpenFilter(item, element, style, userToViewport, geometry, compositing, layered, ref opened, out bool filtered))
         {
-            _painter.PaintShape(_builder!, element, style, geometry, context, userToViewport, compositingApplied: layered);
+            _painter.PaintShape(_builder!, element, style, geometry, context, userToViewport, compositingApplied: layered || filtered);
         }
 
         Close(opened);
@@ -634,6 +719,47 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
         }
 
         return rendered;
+    }
+
+    // Opens the filter scope of an element whose transform, clip, mask and opacity scopes are open (T14.19.03): the content of the element goes to
+    // the builder of a filter session until the scope is closed, and closing it draws the filtered result. compositingApplied tells that a layer
+    // already applies the opacity and blend mode of the element; filtered tells that a session was opened, which then applies them to its result
+    // through the layer that this method opens for a shape. False when the element is not rendered.
+    private bool TryOpenFilter(in WorkItem item, SvgElement element, SvgStyle style, Matrix3x2 userToViewport, Path? geometry, SvgCompositing compositing, bool compositingApplied, ref int opened, out bool filtered)
+    {
+        filtered = false;
+        if (!SvgFilters.HasFilter(style))
+        {
+            return true;
+        }
+
+        if (compositing.IsInvisible)
+        {
+            return false;
+        }
+
+        SvgFilterStatus status = Filters.TryOpen(_builder!, element, style, item.ViewportWidth, item.ViewportHeight, userToViewport, geometry, out SvgFilterSession? session);
+        if (status == SvgFilterStatus.NotRendered)
+        {
+            return false;
+        }
+
+        if (session is null)
+        {
+            return true;
+        }
+
+        if (!compositingApplied && compositing.NeedsGroupLayer)
+        {
+            PushLayer(compositing.ToLayerParams(), ref opened);
+        }
+
+        _filterSessions.Add(session);
+        _builder = session.Content;
+        _scopes.Add(ScopeKind.Filter);
+        opened++;
+        filtered = true;
+        return true;
     }
 
     // The transform of an element; false when it is singular, so that nothing of the element can be seen.
@@ -709,31 +835,38 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer
         opened++;
     }
 
-    private void PushClip(RectangleF bounds, ref int opened)
+    private void PushClip(RectangleF bounds, SvgStyle style, ref int opened)
     {
         DisplayListBuilder builder = _builder!;
-        builder.PushClip(builder.AddPath(CreateRectangle(bounds)));
+        builder.PushClip(builder.AddPath(CreateRectangle(bounds)), FillRule.NonZero, SvgRenderingHints.IsAntialiased(style));
         _scopes.Add(ScopeKind.Clip);
         opened++;
     }
 
     private void Close(int count)
     {
-        DisplayListBuilder builder = _builder!;
         for (int i = 0; i < count; i++)
         {
             ScopeKind kind = _scopes[^1];
             _scopes.RemoveAt(_scopes.Count - 1);
+
+            // A filter scope switches the builder, so it is read again for every scope.
             switch (kind)
             {
                 case ScopeKind.Transform:
-                    builder.PopTransform();
+                    _builder!.PopTransform();
                     break;
                 case ScopeKind.Layer:
-                    builder.PopLayer();
+                    _builder!.PopLayer();
+                    break;
+                case ScopeKind.Filter:
+                    SvgFilterSession session = _filterSessions[^1];
+                    _filterSessions.RemoveAt(_filterSessions.Count - 1);
+                    _builder = session.Parent;
+                    session.Complete();
                     break;
                 default:
-                    builder.PopClip();
+                    _builder!.PopClip();
                     break;
             }
         }
