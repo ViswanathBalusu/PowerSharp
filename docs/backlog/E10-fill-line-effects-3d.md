@@ -68,11 +68,11 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.01.04 — Picture fill, Blip and image handles
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T10.01.01, T01.07.01
 - Spec: FR-FMT-050, FR-FMT-051, FR-FMT-052, FR-FMT-053, FR-FMT-054, FR-FMT-055, IR-FMT-008
-- Files: src/PowerSharp/Formatting/Fills/PictureFill.cs, src/PowerSharp/Formatting/Fills/Blip.cs, src/PowerSharp/Formatting/Fills/PictureFillMode.cs, src/PowerSharp/Images/ImageReference.cs
+- Files: src/PowerSharp/Formatting/Fills/PictureFill.cs, src/PowerSharp/Formatting/Fills/Blip.cs, src/PowerSharp/Formatting/Fills/PictureFillMode.cs, src/PowerSharp/Pictures/ImageReference.cs
 - Done when: `PictureFill`, `Blip`, `StretchMode` and `TileMode` exist; `ImageReference` is a blob-backed handle (BlobId, content type, part name) that chapter 14's image collection builds on; `Blip` carries effects, SVG image, image layer and `useLocalDpi`; `WithCrop` sets the source rectangle.
 - Tests: tests/PowerSharp.Tests/Formatting/PictureFillModelTests.cs covers construction, cropping helpers and that no pixel data is read.
 

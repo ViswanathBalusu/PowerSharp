@@ -7501,3 +7501,156 @@ static PowerSharp.Formatting.PresetPatternTokens.Count.get -> int
 static PowerSharp.Formatting.PresetPatternTokens.GetPattern(System.ReadOnlySpan<byte> utf8Token) -> PowerSharp.Formatting.PresetPattern
 static PowerSharp.Formatting.PresetPatternTokens.GetPattern(System.ReadOnlySpan<char> token) -> PowerSharp.Formatting.PresetPattern
 static PowerSharp.Formatting.PresetPatternTokens.GetToken(PowerSharp.Formatting.PresetPattern pattern) -> string!
+PowerSharp.Formatting.Blip
+PowerSharp.Formatting.Blip.<Clone>$() -> PowerSharp.Formatting.Blip!
+PowerSharp.Formatting.Blip.Blip(PowerSharp.Pictures.ImageReference? image = null, System.Uri? link = null, PowerSharp.Formatting.BlipCompression? compression = null, System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.ImageEffect!>? effects = null, PowerSharp.Pictures.ImageReference? svgImage = null, PowerSharp.Formatting.ImageLayerInfo? imageLayer = null, bool? useLocalDpi = null) -> void
+PowerSharp.Formatting.Blip.Compression.get -> PowerSharp.Formatting.BlipCompression?
+PowerSharp.Formatting.Blip.Compression.init -> void
+PowerSharp.Formatting.Blip.Deconstruct(out PowerSharp.Pictures.ImageReference? image, out System.Uri? link, out PowerSharp.Formatting.BlipCompression? compression, out System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.ImageEffect!>! effects, out PowerSharp.Pictures.ImageReference? svgImage, out PowerSharp.Formatting.ImageLayerInfo? imageLayer, out bool? useLocalDpi) -> void
+PowerSharp.Formatting.Blip.Effects.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.ImageEffect!>!
+PowerSharp.Formatting.Blip.Effects.init -> void
+PowerSharp.Formatting.Blip.Equals(PowerSharp.Formatting.Blip? other) -> bool
+PowerSharp.Formatting.Blip.Image.get -> PowerSharp.Pictures.ImageReference?
+PowerSharp.Formatting.Blip.Image.init -> void
+PowerSharp.Formatting.Blip.ImageLayer.get -> PowerSharp.Formatting.ImageLayerInfo?
+PowerSharp.Formatting.Blip.ImageLayer.init -> void
+PowerSharp.Formatting.Blip.Link.get -> System.Uri?
+PowerSharp.Formatting.Blip.Link.init -> void
+PowerSharp.Formatting.Blip.SvgImage.get -> PowerSharp.Pictures.ImageReference?
+PowerSharp.Formatting.Blip.SvgImage.init -> void
+PowerSharp.Formatting.Blip.UseLocalDpi.get -> bool?
+PowerSharp.Formatting.Blip.UseLocalDpi.init -> void
+PowerSharp.Formatting.BlipCompression
+PowerSharp.Formatting.BlipCompression.Email = 1 -> PowerSharp.Formatting.BlipCompression
+PowerSharp.Formatting.BlipCompression.HighQualityPrint = 4 -> PowerSharp.Formatting.BlipCompression
+PowerSharp.Formatting.BlipCompression.None = 0 -> PowerSharp.Formatting.BlipCompression
+PowerSharp.Formatting.BlipCompression.Print = 3 -> PowerSharp.Formatting.BlipCompression
+PowerSharp.Formatting.BlipCompression.Screen = 2 -> PowerSharp.Formatting.BlipCompression
+PowerSharp.Formatting.ImageEffect
+PowerSharp.Formatting.ImageEffect.ImageEffect(PowerSharp.Formatting.ImageEffect! original) -> void
+PowerSharp.Formatting.ImageLayerEffect
+PowerSharp.Formatting.ImageLayerEffect.ImageLayerEffect(PowerSharp.Formatting.ImageLayerEffect! original) -> void
+PowerSharp.Formatting.ImageLayerInfo
+PowerSharp.Formatting.ImageLayerInfo.<Clone>$() -> PowerSharp.Formatting.ImageLayerInfo!
+PowerSharp.Formatting.ImageLayerInfo.Effects.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.ImageLayerEffect!>!
+PowerSharp.Formatting.ImageLayerInfo.Effects.init -> void
+PowerSharp.Formatting.ImageLayerInfo.Equals(PowerSharp.Formatting.ImageLayerInfo? other) -> bool
+PowerSharp.Formatting.ImageLayerInfo.ImageLayerInfo(PowerSharp.Pictures.ImageReference? original, System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.ImageLayerEffect!>? effects = null) -> void
+PowerSharp.Formatting.ImageLayerInfo.Original.get -> PowerSharp.Pictures.ImageReference?
+PowerSharp.Formatting.ImageLayerInfo.Original.init -> void
+PowerSharp.Formatting.PictureFill
+PowerSharp.Formatting.PictureFill.Blip.get -> PowerSharp.Formatting.Blip!
+PowerSharp.Formatting.PictureFill.Blip.init -> void
+PowerSharp.Formatting.PictureFill.Deconstruct(out PowerSharp.Formatting.Blip! blip, out PowerSharp.Primitives.Geometry.RelativeRect? sourceRect, out PowerSharp.Formatting.PictureFillMode? mode, out int? dpi, out bool? rotateWithShape) -> void
+PowerSharp.Formatting.PictureFill.Dpi.get -> int?
+PowerSharp.Formatting.PictureFill.Dpi.init -> void
+PowerSharp.Formatting.PictureFill.Equals(PowerSharp.Formatting.PictureFill? other) -> bool
+PowerSharp.Formatting.PictureFill.Mode.get -> PowerSharp.Formatting.PictureFillMode?
+PowerSharp.Formatting.PictureFill.Mode.init -> void
+PowerSharp.Formatting.PictureFill.PictureFill(PowerSharp.Formatting.Blip! blip, PowerSharp.Primitives.Geometry.RelativeRect? sourceRect = null, PowerSharp.Formatting.PictureFillMode? mode = null, int? dpi = null, bool? rotateWithShape = null) -> void
+PowerSharp.Formatting.PictureFill.RotateWithShape.get -> bool?
+PowerSharp.Formatting.PictureFill.RotateWithShape.init -> void
+PowerSharp.Formatting.PictureFill.SourceRect.get -> PowerSharp.Primitives.Geometry.RelativeRect?
+PowerSharp.Formatting.PictureFill.SourceRect.init -> void
+PowerSharp.Formatting.PictureFill.WithCrop(PowerSharp.Primitives.Ratio left, PowerSharp.Primitives.Ratio top, PowerSharp.Primitives.Ratio right, PowerSharp.Primitives.Ratio bottom) -> PowerSharp.Formatting.PictureFill!
+PowerSharp.Formatting.PictureFillMode
+PowerSharp.Formatting.PictureFillMode.PictureFillMode(PowerSharp.Formatting.PictureFillMode! original) -> void
+PowerSharp.Formatting.StretchMode
+PowerSharp.Formatting.StretchMode.Deconstruct(out PowerSharp.Primitives.Geometry.RelativeRect? FillRect) -> void
+PowerSharp.Formatting.StretchMode.Equals(PowerSharp.Formatting.StretchMode? other) -> bool
+PowerSharp.Formatting.StretchMode.FillRect.get -> PowerSharp.Primitives.Geometry.RelativeRect?
+PowerSharp.Formatting.StretchMode.FillRect.init -> void
+PowerSharp.Formatting.StretchMode.StretchMode(PowerSharp.Primitives.Geometry.RelativeRect? FillRect) -> void
+PowerSharp.Formatting.TileMode
+PowerSharp.Formatting.TileMode.Alignment.get -> PowerSharp.Formatting.RectAlignment
+PowerSharp.Formatting.TileMode.Alignment.init -> void
+PowerSharp.Formatting.TileMode.Deconstruct(out PowerSharp.Primitives.Length OffsetX, out PowerSharp.Primitives.Length OffsetY, out PowerSharp.Primitives.Ratio ScaleX, out PowerSharp.Primitives.Ratio ScaleY, out PowerSharp.Formatting.TileFlip Flip, out PowerSharp.Formatting.RectAlignment Alignment) -> void
+PowerSharp.Formatting.TileMode.Equals(PowerSharp.Formatting.TileMode? other) -> bool
+PowerSharp.Formatting.TileMode.Flip.get -> PowerSharp.Formatting.TileFlip
+PowerSharp.Formatting.TileMode.Flip.init -> void
+PowerSharp.Formatting.TileMode.OffsetX.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.TileMode.OffsetX.init -> void
+PowerSharp.Formatting.TileMode.OffsetY.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.TileMode.OffsetY.init -> void
+PowerSharp.Formatting.TileMode.ScaleX.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.TileMode.ScaleX.init -> void
+PowerSharp.Formatting.TileMode.ScaleY.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.TileMode.ScaleY.init -> void
+PowerSharp.Formatting.TileMode.TileMode(PowerSharp.Primitives.Length OffsetX, PowerSharp.Primitives.Length OffsetY, PowerSharp.Primitives.Ratio ScaleX, PowerSharp.Primitives.Ratio ScaleY, PowerSharp.Formatting.TileFlip Flip, PowerSharp.Formatting.RectAlignment Alignment) -> void
+PowerSharp.Pictures.ImageReference
+PowerSharp.Pictures.ImageReference.ContentType.get -> string?
+PowerSharp.Pictures.ImageReference.ContentType.init -> void
+PowerSharp.Pictures.ImageReference.Deconstruct(out PowerSharp.Primitives.Blobs.BlobId Id, out string? ContentType, out string? PartName) -> void
+PowerSharp.Pictures.ImageReference.Equals(PowerSharp.Pictures.ImageReference other) -> bool
+PowerSharp.Pictures.ImageReference.Id.get -> PowerSharp.Primitives.Blobs.BlobId
+PowerSharp.Pictures.ImageReference.Id.init -> void
+PowerSharp.Pictures.ImageReference.ImageReference() -> void
+PowerSharp.Pictures.ImageReference.ImageReference(PowerSharp.Primitives.Blobs.BlobId Id, string? ContentType = null, string? PartName = null) -> void
+PowerSharp.Pictures.ImageReference.IsDefault.get -> bool
+PowerSharp.Pictures.ImageReference.PartName.get -> string?
+PowerSharp.Pictures.ImageReference.PartName.init -> void
+abstract PowerSharp.Formatting.ImageEffect.<Clone>$() -> PowerSharp.Formatting.ImageEffect!
+abstract PowerSharp.Formatting.ImageLayerEffect.<Clone>$() -> PowerSharp.Formatting.ImageLayerEffect!
+abstract PowerSharp.Formatting.PictureFillMode.<Clone>$() -> PowerSharp.Formatting.PictureFillMode!
+override PowerSharp.Formatting.Blip.Equals(object? obj) -> bool
+override PowerSharp.Formatting.Blip.GetHashCode() -> int
+override PowerSharp.Formatting.Blip.ToString() -> string!
+override PowerSharp.Formatting.ImageEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.ImageEffect.GetHashCode() -> int
+override PowerSharp.Formatting.ImageEffect.ToString() -> string!
+override PowerSharp.Formatting.ImageLayerEffect.Equals(object? obj) -> bool
+override PowerSharp.Formatting.ImageLayerEffect.GetHashCode() -> int
+override PowerSharp.Formatting.ImageLayerEffect.ToString() -> string!
+override PowerSharp.Formatting.ImageLayerInfo.Equals(object? obj) -> bool
+override PowerSharp.Formatting.ImageLayerInfo.GetHashCode() -> int
+override PowerSharp.Formatting.ImageLayerInfo.ToString() -> string!
+override PowerSharp.Formatting.PictureFill.<Clone>$() -> PowerSharp.Formatting.PictureFill!
+override PowerSharp.Formatting.PictureFill.Equals(object? obj) -> bool
+override PowerSharp.Formatting.PictureFill.GetHashCode() -> int
+override PowerSharp.Formatting.PictureFill.ToString() -> string!
+override PowerSharp.Formatting.PictureFillMode.Equals(object? obj) -> bool
+override PowerSharp.Formatting.PictureFillMode.GetHashCode() -> int
+override PowerSharp.Formatting.PictureFillMode.ToString() -> string!
+override PowerSharp.Formatting.StretchMode.<Clone>$() -> PowerSharp.Formatting.StretchMode!
+override PowerSharp.Formatting.StretchMode.Equals(object? obj) -> bool
+override PowerSharp.Formatting.StretchMode.GetHashCode() -> int
+override PowerSharp.Formatting.StretchMode.ToString() -> string!
+override PowerSharp.Formatting.TileMode.<Clone>$() -> PowerSharp.Formatting.TileMode!
+override PowerSharp.Formatting.TileMode.Equals(object? obj) -> bool
+override PowerSharp.Formatting.TileMode.GetHashCode() -> int
+override PowerSharp.Formatting.TileMode.ToString() -> string!
+override PowerSharp.Pictures.ImageReference.GetHashCode() -> int
+override PowerSharp.Pictures.ImageReference.ToString() -> string!
+override sealed PowerSharp.Formatting.PictureFill.Equals(PowerSharp.Formatting.Fill? other) -> bool
+override sealed PowerSharp.Formatting.StretchMode.Equals(PowerSharp.Formatting.PictureFillMode? other) -> bool
+override sealed PowerSharp.Formatting.TileMode.Equals(PowerSharp.Formatting.PictureFillMode? other) -> bool
+static PowerSharp.Formatting.Blip.operator !=(PowerSharp.Formatting.Blip? left, PowerSharp.Formatting.Blip? right) -> bool
+static PowerSharp.Formatting.Blip.operator ==(PowerSharp.Formatting.Blip? left, PowerSharp.Formatting.Blip? right) -> bool
+static PowerSharp.Formatting.Fill.Picture(PowerSharp.Pictures.ImageReference image, PowerSharp.Formatting.PictureFillMode? mode = null) -> PowerSharp.Formatting.PictureFill!
+static PowerSharp.Formatting.ImageEffect.operator !=(PowerSharp.Formatting.ImageEffect? left, PowerSharp.Formatting.ImageEffect? right) -> bool
+static PowerSharp.Formatting.ImageEffect.operator ==(PowerSharp.Formatting.ImageEffect? left, PowerSharp.Formatting.ImageEffect? right) -> bool
+static PowerSharp.Formatting.ImageLayerEffect.operator !=(PowerSharp.Formatting.ImageLayerEffect? left, PowerSharp.Formatting.ImageLayerEffect? right) -> bool
+static PowerSharp.Formatting.ImageLayerEffect.operator ==(PowerSharp.Formatting.ImageLayerEffect? left, PowerSharp.Formatting.ImageLayerEffect? right) -> bool
+static PowerSharp.Formatting.ImageLayerInfo.operator !=(PowerSharp.Formatting.ImageLayerInfo? left, PowerSharp.Formatting.ImageLayerInfo? right) -> bool
+static PowerSharp.Formatting.ImageLayerInfo.operator ==(PowerSharp.Formatting.ImageLayerInfo? left, PowerSharp.Formatting.ImageLayerInfo? right) -> bool
+static PowerSharp.Formatting.PictureFill.operator !=(PowerSharp.Formatting.PictureFill? left, PowerSharp.Formatting.PictureFill? right) -> bool
+static PowerSharp.Formatting.PictureFill.operator ==(PowerSharp.Formatting.PictureFill? left, PowerSharp.Formatting.PictureFill? right) -> bool
+static PowerSharp.Formatting.PictureFillMode.operator !=(PowerSharp.Formatting.PictureFillMode? left, PowerSharp.Formatting.PictureFillMode? right) -> bool
+static PowerSharp.Formatting.PictureFillMode.operator ==(PowerSharp.Formatting.PictureFillMode? left, PowerSharp.Formatting.PictureFillMode? right) -> bool
+static PowerSharp.Formatting.StretchMode.operator !=(PowerSharp.Formatting.StretchMode? left, PowerSharp.Formatting.StretchMode? right) -> bool
+static PowerSharp.Formatting.StretchMode.operator ==(PowerSharp.Formatting.StretchMode? left, PowerSharp.Formatting.StretchMode? right) -> bool
+static PowerSharp.Formatting.TileMode.Default.get -> PowerSharp.Formatting.TileMode!
+static PowerSharp.Formatting.TileMode.operator !=(PowerSharp.Formatting.TileMode? left, PowerSharp.Formatting.TileMode? right) -> bool
+static PowerSharp.Formatting.TileMode.operator ==(PowerSharp.Formatting.TileMode? left, PowerSharp.Formatting.TileMode? right) -> bool
+static PowerSharp.Pictures.ImageReference.operator !=(PowerSharp.Pictures.ImageReference left, PowerSharp.Pictures.ImageReference right) -> bool
+static PowerSharp.Pictures.ImageReference.operator ==(PowerSharp.Pictures.ImageReference left, PowerSharp.Pictures.ImageReference right) -> bool
+virtual PowerSharp.Formatting.ImageEffect.EqualityContract.get -> System.Type!
+virtual PowerSharp.Formatting.ImageEffect.Equals(PowerSharp.Formatting.ImageEffect? other) -> bool
+virtual PowerSharp.Formatting.ImageEffect.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual PowerSharp.Formatting.ImageLayerEffect.EqualityContract.get -> System.Type!
+virtual PowerSharp.Formatting.ImageLayerEffect.Equals(PowerSharp.Formatting.ImageLayerEffect? other) -> bool
+virtual PowerSharp.Formatting.ImageLayerEffect.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual PowerSharp.Formatting.PictureFillMode.EqualityContract.get -> System.Type!
+virtual PowerSharp.Formatting.PictureFillMode.Equals(PowerSharp.Formatting.PictureFillMode? other) -> bool
+virtual PowerSharp.Formatting.PictureFillMode.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~override PowerSharp.Pictures.ImageReference.Equals(object obj) -> bool
