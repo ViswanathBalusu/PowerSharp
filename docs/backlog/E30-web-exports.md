@@ -809,7 +809,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.18.02 — Paragraphs, breaks and lists
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T30.18.01
 - Spec: FR-WEB-236, FR-WEB-252, SR-WEB-021

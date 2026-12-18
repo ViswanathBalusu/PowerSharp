@@ -391,7 +391,7 @@ public sealed class MarkdownExportTests
     /// granted access to the internals of <c>PowerSharp</c>, so the builder reaches the members that the format readers use by
     /// reflection, as the export tests of the rendering layer do. When the public operations exist, only this class changes.
     /// </summary>
-    private static class DeckBuilder
+    internal static class DeckBuilder
     {
         private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 

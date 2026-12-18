@@ -15,13 +15,15 @@ internal sealed record MarkdownDeck(string Title, IReadOnlyList<MarkdownSlide> S
 /// <param name="Number">The number of the slide (<see cref="Slide.Number"/>), which counts hidden slides.</param>
 /// <param name="Hidden">Whether the slide is hidden.</param>
 /// <param name="Title">The text of the slide's title, or <see langword="null"/> when it has none.</param>
-internal sealed record MarkdownSlide(int Number, bool Hidden, string? Title);
+/// <param name="Body">The text shapes of the slide other than the title, in reading order, or <see langword="null"/> when the slide has none.</param>
+internal sealed record MarkdownSlide(int Number, bool Hidden, string? Title, IReadOnlyList<MarkdownTextShape>? Body = null);
 
 /// <summary>Reads the <see cref="MarkdownDeck"/> of a presentation.</summary>
 /// <remarks>
 /// The title text of a slide comes through a function because the text bodies of shapes are not part of the public model yet (chapter
-/// 11 and E09): <see cref="MarkdownExport"/> passes <see langword="null"/> until they are, which gives every slide the fallback heading,
-/// and tests pass a function of their own. Nothing else in this class changes when the model exposes the text.
+/// 11 and E09): <see cref="MarkdownExport"/> passes <see langword="null"/> until they are, which gives every slide the fallback heading
+/// and no text, and tests pass functions of their own for the title and for the other text shapes. Nothing else in this class changes
+/// when the model exposes the text.
 /// </remarks>
 internal static class MarkdownDeckReader
 {
@@ -33,9 +35,10 @@ internal static class MarkdownDeckReader
     /// <param name="options">The options (validated).</param>
     /// <param name="titleOf">Gives the title text of a slide, or <see langword="null"/> when slide titles cannot be read.</param>
     /// <param name="ct">The token that cancels the read.</param>
+    /// <param name="bodyOf">Gives the text shapes of a slide other than its title, in reading order, or <see langword="null"/> when they cannot be read.</param>
     /// <returns>The deck.</returns>
     /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
-    internal static MarkdownDeck Read(Presentation presentation, MarkdownExportOptions options, Func<Slide, string?>? titleOf, CancellationToken ct)
+    internal static MarkdownDeck Read(Presentation presentation, MarkdownExportOptions options, Func<Slide, string?>? titleOf, CancellationToken ct, Func<Slide, IReadOnlyList<MarkdownTextShape>?>? bodyOf = null)
     {
         var slides = new List<MarkdownSlide>(presentation.Slides.Count);
         foreach (Slide slide in presentation.Slides)
@@ -46,7 +49,7 @@ internal static class MarkdownDeckReader
                 continue;
             }
 
-            slides.Add(new MarkdownSlide(slide.Number, slide.Hidden, titleOf?.Invoke(slide)));
+            slides.Add(new MarkdownSlide(slide.Number, slide.Hidden, titleOf?.Invoke(slide), bodyOf?.Invoke(slide)));
         }
 
         return new MarkdownDeck(ChooseTitle(presentation.Properties.Core.Title, slides), slides);

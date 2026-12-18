@@ -98,6 +98,25 @@ internal sealed class MarkdownWriter
         _blocks.Add(hidden ? "## " + text + " (hidden)" : "## " + text);
     }
 
+    /// <summary>Writes the subtitle of a slide: <c>### &lt;text&gt;</c>; a text without a character that shows is not written (FR-WEB-252, SR-WEB-020).</summary>
+    /// <param name="text">The text of the subtitle; line breaks in it become spaces.</param>
+    internal void WriteSubtitleHeading(string text)
+    {
+        if (HasText(text))
+        {
+            _blocks.Add("### " + FormatHeadingText(text));
+        }
+    }
+
+    /// <summary>Gets a text as one line of escaped inline text, as it is written inside a paragraph or a list item (FR-WEB-236).</summary>
+    /// <param name="text">The text; line breaks and other control characters in it become spaces and the ends are trimmed.</param>
+    /// <returns>The text; empty when it has no character that shows.</returns>
+    internal string FormatText(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return Escape(FoldToLine(text), heading: false);
+    }
+
     /// <summary>
     /// Writes a block of Markdown, such as a paragraph or a list, in which a line that ends in two or more spaces and is followed by a
     /// line with text is a hard break and keeps two spaces.
@@ -123,12 +142,18 @@ internal sealed class MarkdownWriter
     internal void WriteDeck(MarkdownDeck deck, IProgress<ExportProgress>? progress, CancellationToken ct)
     {
         WriteDeckTitle(deck.Title);
+        var blocks = new MarkdownBlockWriter(this, _features);
         int count = deck.Slides.Count;
         for (int i = 0; i < count; i++)
         {
             ct.ThrowIfCancellationRequested();
             MarkdownSlide slide = deck.Slides[i];
             WriteSlideHeading(slide.Number, slide.Title, slide.Hidden);
+            if (slide.Body is { Count: > 0 } body)
+            {
+                blocks.WriteShapes(body);
+            }
+
             progress?.Report(new ExportProgress(i + 1, count, ExportProgress.WritePhase));
         }
     }
@@ -148,7 +173,12 @@ internal sealed class MarkdownWriter
     /// <summary>Gets the text of a heading as one escaped line.</summary>
     private string FormatHeadingText(string title)
     {
-        string folded = FoldToLine(title);
+        return Escape(FoldToLine(title), heading: true);
+    }
+
+    /// <summary>Escapes a folded line; a heading also escapes a trailing <c>#</c>.</summary>
+    private string Escape(string folded, bool heading)
+    {
         var builder = new StringBuilder(folded.Length + 8);
         for (int i = 0; i < folded.Length; i++)
         {
@@ -172,7 +202,7 @@ internal sealed class MarkdownWriter
                 case '&' when _features.InlineHtml:
                     _ = builder.Append("&amp;");
                     break;
-                case '#' when i == folded.Length - 1:
+                case '#' when heading && i == folded.Length - 1:
                     // A trailing # preceded by a space would be taken for the closing sequence of the heading.
                     _ = builder.Append('\\').Append(c);
                     break;
