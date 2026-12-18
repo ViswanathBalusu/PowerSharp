@@ -644,7 +644,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.09.03 — Exceptions for unrecoverable packages
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T21.01.03
 - Spec: FR-PPTX-222..224
