@@ -1077,7 +1077,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.17.04 — Notes, handouts and comments writer
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T23.16.05
 - Spec: FR-ODP-387, FR-ODP-388

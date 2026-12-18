@@ -844,7 +844,7 @@ internal sealed class MasterPageWriter
         return name;
     }
 
-    private string PageLayoutFor(Length width, Length height)
+    internal string PageLayoutFor(Length width, Length height)
     {
         foreach (PageLayout known in _pageLayouts)
         {
@@ -1016,7 +1016,7 @@ internal sealed class MasterPageWriter
         Attribute(xml, OdfNamespace.Svg, "y", OdfLength.Format(bounds.Y));
     }
 
-    private static void WriteFieldParagraph(XmlWriter xml, OdfNamespace ns, string field, string? content)
+    internal static void WriteFieldParagraph(XmlWriter xml, OdfNamespace ns, string field, string? content)
     {
         Start(xml, OdfNamespace.Text, "p");
         Start(xml, ns, field);
@@ -1029,7 +1029,7 @@ internal sealed class MasterPageWriter
         xml.WriteEndElement();
     }
 
-    private static void WritePrompt(XmlWriter xml, string? prompt, bool inList)
+    internal static void WritePrompt(XmlWriter xml, string? prompt, bool inList)
     {
         if (inList)
         {
