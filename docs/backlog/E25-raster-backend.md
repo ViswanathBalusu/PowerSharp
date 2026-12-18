@@ -82,7 +82,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.01.05 — Non-antialiased coverage
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: S
 - Depends on: T25.01.04
 - Spec: FR-RAS-043, RR-RAS-011, RR-RAS-001
