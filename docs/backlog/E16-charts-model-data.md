@@ -1557,7 +1557,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.20.04 — Defined names
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T16.20.03
 - Spec: FR-CHM-302
@@ -1577,7 +1577,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.20.06 — R1C1 notation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Priority: P1
 - Depends on: T16.20.03
@@ -1598,7 +1598,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.20.08 — Operators, coercion and comparison
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T16.20.03
 - Spec: FR-CHM-303, FR-CHM-322

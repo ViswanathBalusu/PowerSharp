@@ -892,7 +892,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.13.05 — Scanner entry for text extraction
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T21.13.02
 - Spec: FR-PPTX-061, FR-LOW-127
