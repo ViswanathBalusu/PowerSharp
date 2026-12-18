@@ -107,7 +107,10 @@ public sealed class ShapeModelTests
         foreach (Type type in subclasses)
         {
             Assert.IsTrue(type.IsPublic, type.Name);
-            Assert.IsTrue(type.IsSealed || (type.IsAbstract && HasModelHierarchyAttribute(type)), type.Name + " (PSR001, IR-SHP-001)");
+            // PictureFrame is the one concrete open kind: the chapter 15 media and camera-feed frames derive from it (FR-IMG-001).
+            Assert.IsTrue(
+                type.IsSealed || (HasModelHierarchyAttribute(type) && (type.IsAbstract || type == typeof(PowerSharp.Pictures.PictureFrame))),
+                type.Name + " (PSR001, IR-SHP-001)");
             Assert.AreEqual(0, type.GetInterfaces().Length, type.Name + " implements an interface (ADR-0001).");
             Assert.AreEqual(
                 0,

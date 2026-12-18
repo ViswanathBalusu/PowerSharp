@@ -8980,3 +8980,101 @@ override PowerSharp.Localization.XliffOptions.ToString() -> string!
 static PowerSharp.Localization.XliffOptions.Default.get -> PowerSharp.Localization.XliffOptions!
 static PowerSharp.Localization.XliffOptions.operator !=(PowerSharp.Localization.XliffOptions? left, PowerSharp.Localization.XliffOptions? right) -> bool
 static PowerSharp.Localization.XliffOptions.operator ==(PowerSharp.Localization.XliffOptions? left, PowerSharp.Localization.XliffOptions? right) -> bool
+PowerSharp.Pictures.CropInsets
+PowerSharp.Pictures.CropInsets.Bottom.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Pictures.CropInsets.Bottom.init -> void
+PowerSharp.Pictures.CropInsets.CropInsets() -> void
+PowerSharp.Pictures.CropInsets.CropInsets(PowerSharp.Primitives.Ratio Left, PowerSharp.Primitives.Ratio Top, PowerSharp.Primitives.Ratio Right, PowerSharp.Primitives.Ratio Bottom) -> void
+PowerSharp.Pictures.CropInsets.Deconstruct(out PowerSharp.Primitives.Ratio Left, out PowerSharp.Primitives.Ratio Top, out PowerSharp.Primitives.Ratio Right, out PowerSharp.Primitives.Ratio Bottom) -> void
+PowerSharp.Pictures.CropInsets.Equals(PowerSharp.Pictures.CropInsets other) -> bool
+PowerSharp.Pictures.CropInsets.IsNone.get -> bool
+PowerSharp.Pictures.CropInsets.Left.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Pictures.CropInsets.Left.init -> void
+PowerSharp.Pictures.CropInsets.Right.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Pictures.CropInsets.Right.init -> void
+PowerSharp.Pictures.CropInsets.ToRelativeRect() -> PowerSharp.Primitives.Geometry.RelativeRect
+PowerSharp.Pictures.CropInsets.Top.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Pictures.CropInsets.Top.init -> void
+PowerSharp.Pictures.FocalPoint
+PowerSharp.Pictures.FocalPoint.Deconstruct(out double x, out double y) -> void
+PowerSharp.Pictures.FocalPoint.Equals(PowerSharp.Pictures.FocalPoint other) -> bool
+PowerSharp.Pictures.FocalPoint.FocalPoint() -> void
+PowerSharp.Pictures.FocalPoint.FocalPoint(double x, double y) -> void
+PowerSharp.Pictures.FocalPoint.X.get -> double
+PowerSharp.Pictures.FocalPoint.X.init -> void
+PowerSharp.Pictures.FocalPoint.Y.get -> double
+PowerSharp.Pictures.FocalPoint.Y.init -> void
+PowerSharp.Pictures.PictureFrame
+PowerSharp.Pictures.PictureFrame.Fill.get -> PowerSharp.Formatting.PictureFill!
+PowerSharp.Pictures.PictureFrame.Fill.set -> void
+PowerSharp.Pictures.PictureFrame.Format.get -> PowerSharp.Formatting.ShapeFormat!
+PowerSharp.Pictures.PictureFrame.Image.get -> PowerSharp.Pictures.ImageReference?
+PowerSharp.Pictures.PictureFrame.IsCameo.get -> bool
+PowerSharp.Pictures.PictureFrame.Locks.get -> PowerSharp.Pictures.PictureLocks
+PowerSharp.Pictures.PictureFrame.Locks.set -> void
+PowerSharp.Pictures.PictureFrame.NaturalSize.get -> PowerSharp.Primitives.Geometry.Size2D?
+PowerSharp.Pictures.PictureFrame.PreferRelativeResize.get -> bool
+PowerSharp.Pictures.PictureFrame.PreferRelativeResize.set -> void
+PowerSharp.Pictures.PictureFrame.RelativeScale.get -> PowerSharp.Pictures.ScaleFactors
+PowerSharp.Pictures.PictureLocks
+PowerSharp.Pictures.PictureLocks.Deconstruct(out bool NoGrouping, out bool NoSelect, out bool NoRotation, out bool NoChangeAspect, out bool NoMove, out bool NoResize, out bool NoEditPoints, out bool NoAdjustHandles, out bool NoChangeArrowheads, out bool NoChangeShapeType, out bool NoCrop) -> void
+PowerSharp.Pictures.PictureLocks.Equals(PowerSharp.Pictures.PictureLocks other) -> bool
+PowerSharp.Pictures.PictureLocks.HasAny.get -> bool
+PowerSharp.Pictures.PictureLocks.NoAdjustHandles.get -> bool
+PowerSharp.Pictures.PictureLocks.NoAdjustHandles.init -> void
+PowerSharp.Pictures.PictureLocks.NoChangeArrowheads.get -> bool
+PowerSharp.Pictures.PictureLocks.NoChangeArrowheads.init -> void
+PowerSharp.Pictures.PictureLocks.NoChangeAspect.get -> bool
+PowerSharp.Pictures.PictureLocks.NoChangeAspect.init -> void
+PowerSharp.Pictures.PictureLocks.NoChangeShapeType.get -> bool
+PowerSharp.Pictures.PictureLocks.NoChangeShapeType.init -> void
+PowerSharp.Pictures.PictureLocks.NoCrop.get -> bool
+PowerSharp.Pictures.PictureLocks.NoCrop.init -> void
+PowerSharp.Pictures.PictureLocks.NoEditPoints.get -> bool
+PowerSharp.Pictures.PictureLocks.NoEditPoints.init -> void
+PowerSharp.Pictures.PictureLocks.NoGrouping.get -> bool
+PowerSharp.Pictures.PictureLocks.NoGrouping.init -> void
+PowerSharp.Pictures.PictureLocks.NoMove.get -> bool
+PowerSharp.Pictures.PictureLocks.NoMove.init -> void
+PowerSharp.Pictures.PictureLocks.NoResize.get -> bool
+PowerSharp.Pictures.PictureLocks.NoResize.init -> void
+PowerSharp.Pictures.PictureLocks.NoRotation.get -> bool
+PowerSharp.Pictures.PictureLocks.NoRotation.init -> void
+PowerSharp.Pictures.PictureLocks.NoSelect.get -> bool
+PowerSharp.Pictures.PictureLocks.NoSelect.init -> void
+PowerSharp.Pictures.PictureLocks.PictureLocks() -> void
+PowerSharp.Pictures.PictureLocks.PictureLocks(bool NoGrouping = false, bool NoSelect = false, bool NoRotation = false, bool NoChangeAspect = false, bool NoMove = false, bool NoResize = false, bool NoEditPoints = false, bool NoAdjustHandles = false, bool NoChangeArrowheads = false, bool NoChangeShapeType = false, bool NoCrop = false) -> void
+PowerSharp.Pictures.ScaleFactors
+PowerSharp.Pictures.ScaleFactors.Deconstruct(out PowerSharp.Primitives.Ratio Width, out PowerSharp.Primitives.Ratio Height) -> void
+PowerSharp.Pictures.ScaleFactors.Equals(PowerSharp.Pictures.ScaleFactors other) -> bool
+PowerSharp.Pictures.ScaleFactors.Height.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Pictures.ScaleFactors.Height.init -> void
+PowerSharp.Pictures.ScaleFactors.ScaleFactors() -> void
+PowerSharp.Pictures.ScaleFactors.ScaleFactors(PowerSharp.Primitives.Ratio Width, PowerSharp.Primitives.Ratio Height) -> void
+PowerSharp.Pictures.ScaleFactors.Width.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Pictures.ScaleFactors.Width.init -> void
+override PowerSharp.Pictures.CropInsets.GetHashCode() -> int
+override PowerSharp.Pictures.FocalPoint.GetHashCode() -> int
+override PowerSharp.Pictures.FocalPoint.ToString() -> string!
+override PowerSharp.Pictures.PictureFrame.Kind.get -> PowerSharp.Shapes.ShapeKind
+override PowerSharp.Pictures.PictureLocks.GetHashCode() -> int
+override PowerSharp.Pictures.ScaleFactors.GetHashCode() -> int
+static PowerSharp.Pictures.CropInsets.FromRelativeRect(PowerSharp.Primitives.Geometry.RelativeRect rect) -> PowerSharp.Pictures.CropInsets
+static PowerSharp.Pictures.CropInsets.operator !=(PowerSharp.Pictures.CropInsets left, PowerSharp.Pictures.CropInsets right) -> bool
+static PowerSharp.Pictures.CropInsets.operator ==(PowerSharp.Pictures.CropInsets left, PowerSharp.Pictures.CropInsets right) -> bool
+static PowerSharp.Pictures.FocalPoint.Center.get -> PowerSharp.Pictures.FocalPoint
+static PowerSharp.Pictures.FocalPoint.operator !=(PowerSharp.Pictures.FocalPoint left, PowerSharp.Pictures.FocalPoint right) -> bool
+static PowerSharp.Pictures.FocalPoint.operator ==(PowerSharp.Pictures.FocalPoint left, PowerSharp.Pictures.FocalPoint right) -> bool
+static PowerSharp.Pictures.PictureLocks.operator !=(PowerSharp.Pictures.PictureLocks left, PowerSharp.Pictures.PictureLocks right) -> bool
+static PowerSharp.Pictures.PictureLocks.operator ==(PowerSharp.Pictures.PictureLocks left, PowerSharp.Pictures.PictureLocks right) -> bool
+static PowerSharp.Pictures.ScaleFactors.operator !=(PowerSharp.Pictures.ScaleFactors left, PowerSharp.Pictures.ScaleFactors right) -> bool
+static PowerSharp.Pictures.ScaleFactors.operator ==(PowerSharp.Pictures.ScaleFactors left, PowerSharp.Pictures.ScaleFactors right) -> bool
+static readonly PowerSharp.Pictures.CropInsets.None -> PowerSharp.Pictures.CropInsets
+static readonly PowerSharp.Pictures.ScaleFactors.Identity -> PowerSharp.Pictures.ScaleFactors
+~override PowerSharp.Pictures.CropInsets.Equals(object obj) -> bool
+~override PowerSharp.Pictures.CropInsets.ToString() -> string
+~override PowerSharp.Pictures.FocalPoint.Equals(object obj) -> bool
+~override PowerSharp.Pictures.PictureLocks.Equals(object obj) -> bool
+~override PowerSharp.Pictures.PictureLocks.ToString() -> string
+~override PowerSharp.Pictures.ScaleFactors.Equals(object obj) -> bool
+~override PowerSharp.Pictures.ScaleFactors.ToString() -> string
