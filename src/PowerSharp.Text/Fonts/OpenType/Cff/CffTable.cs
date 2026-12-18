@@ -45,6 +45,7 @@ internal sealed class CffTable
     private readonly double[] _fontMatrix;
     private readonly double[] _fontBBox;
     private readonly double[]?[] _fontDictMatrices;
+    private readonly CffDict[] _fontDicts;
     private Dictionary<string, int>? _glyphsByName;
 
     private CffTable(in TableDiagnostics diagnostics, in Parts parts)
@@ -58,6 +59,7 @@ internal sealed class CffTable
         _fontMatrix = parts.FontMatrix;
         _fontBBox = parts.FontBBox;
         _fontDictMatrices = parts.FontDictMatrices ?? [];
+        _fontDicts = parts.FontDicts ?? [];
         MajorVersion = parts.Major;
         MinorVersion = parts.Minor;
         FontName = parts.FontName;
@@ -86,6 +88,9 @@ internal sealed class CffTable
 
     /// <summary>Gets the number of global subroutines.</summary>
     public int GlobalSubrCount => _globalSubrs.Count;
+
+    /// <summary>Gets the Global Subr INDEX.</summary>
+    public CffIndex GlobalSubrs => _globalSubrs;
 
     /// <summary>Gets the charset: SIDs of a name-keyed font, CIDs of a CID-keyed font.</summary>
     public CffCharset Charset { get; }
@@ -337,6 +342,54 @@ internal sealed class CffTable
         return _privateDicts[fontDictIndex];
     }
 
+    /// <summary>Gets a Font DICT of a CID-keyed font, as the FDArray stores it (its <c>Private</c> entry included).</summary>
+    /// <param name="fontDictIndex">The Font DICT index, see <see cref="GetFontDictIndex"/>.</param>
+    /// <returns>The DICT; <see cref="CffDict.Empty"/> for a name-keyed font, a malformed Font DICT or an index outside the FDArray.</returns>
+    public CffDict GetFontDict(int fontDictIndex)
+    {
+        return (uint)fontDictIndex < (uint)_fontDicts.Length ? _fontDicts[fontDictIndex] : CffDict.Empty;
+    }
+
+    /// <summary>Finds the base and accent glyphs of an accented character (<c>endchar</c> with four arguments; TN5177, Appendix C).</summary>
+    /// <param name="seac">The components.</param>
+    /// <param name="baseGlyph">The glyph of the base character.</param>
+    /// <param name="accentGlyph">The glyph of the accent.</param>
+    /// <returns><see langword="true"/> when the font has both characters.</returns>
+    public bool TryGetSeacGlyphs(SeacComponents seac, out int baseGlyph, out int accentGlyph)
+    {
+        accentGlyph = 0;
+        return TryGetStandardGlyph(seac.BaseCode, out baseGlyph) & TryGetStandardGlyph(seac.AccentCode, out accentGlyph);
+    }
+
+    /// <summary>
+    /// Runs the charstring of a glyph, without the base and accent of an accented character, and reports its tokens and subroutine calls
+    /// to a tracer (the CFF subsetter of chapter 12 section 6.18.3). Nothing is reported to the diagnostics.
+    /// </summary>
+    /// <param name="glyphId">The glyph ID, inside the font.</param>
+    /// <param name="tracer">The tracer.</param>
+    /// <param name="seac">The components of an accented character, when the charstring ends with one.</param>
+    /// <returns>The outcome; the tracer has seen the tokens up to the fault.</returns>
+    internal CharstringError Trace(int glyphId, ICharstringTracer tracer, out SeacComponents? seac)
+    {
+        CffPrivateDict privateDict = _privateDicts[GetFontDictIndex(glyphId)];
+        var context = new CharstringContext(_globalSubrs, privateDict.LocalSubrs, privateDict.DefaultWidth, privateDict.NominalWidth, privateDict.InitialRandomSeed);
+        Span<int> stack = stackalloc int[Type2Interpreter.MaxStack];
+        Span<int> transient = stackalloc int[Type2Interpreter.TransientArraySize];
+        CharstringPath path = s_path ?? new CharstringPath();
+        s_path = null;
+        try
+        {
+            path.Clear();
+            var interpreter = new Type2Interpreter(stack, transient, context, path) { Tracer = tracer };
+            return interpreter.Run(_charStrings.GetItem(glyphId), 0, 0, allowSeac: !IsCidKeyed, out seac);
+        }
+        finally
+        {
+            path.Clear();
+            s_path = path;
+        }
+    }
+
     /// <summary>Gets the charstring of a glyph.</summary>
     /// <param name="glyphId">The glyph ID.</param>
     /// <returns>The charstring; empty for a glyph outside the font.</returns>
@@ -496,6 +549,7 @@ internal sealed class CffTable
         int used = Math.Min(fdArray.Count, 256);
         var privateDicts = new CffPrivateDict[used];
         double[]?[] matrices = new double[used][];
+        var fontDicts = new CffDict[used];
         for (int fd = 0; fd < used; fd++)
         {
             int dictOffset = fdArray.GetItemOffset(fd);
@@ -503,15 +557,18 @@ internal sealed class CffTable
             {
                 diagnostics.Fault(dictOffset + faultOffset, "A Font DICT is malformed and its Private DICT is not used: " + fault);
                 privateDicts[fd] = CffPrivateDict.Default;
+                fontDicts[fd] = CffDict.Empty;
                 continue;
             }
 
+            fontDicts[fd] = fontDict;
             privateDicts[fd] = ReadPrivateDict(data, fontDict, "Private DICT of a Font DICT", dictOffset, diagnostics);
             matrices[fd] = ReadOptionalArray(fontDict, CffDict.FontMatrix, 6, "FontMatrix of a Font DICT", dictOffset, diagnostics);
         }
 
         parts.PrivateDicts = privateDicts;
         parts.FontDictMatrices = matrices;
+        parts.FontDicts = fontDicts;
         int fdSelectOffset = topDict.GetInteger(CffDict.FdSelect, -1);
         string? selectFault = null;
         if (fdSelectOffset > 0 && CffFdSelect.TryParse(data.Span, fdSelectOffset, glyphCount, used, out CffFdSelect? select, out selectFault))
@@ -645,6 +702,7 @@ internal sealed class CffTable
         public double[] FontBBox;
         public CffPrivateDict[] PrivateDicts;
         public double[]?[]? FontDictMatrices;
+        public CffDict[]? FontDicts;
         public CffFdSelect? FdSelect;
         public CffCharset Charset;
         public CffEncoding? Encoding;

@@ -2,6 +2,7 @@
 
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Text.Fonts.OpenType;
+using PowerSharp.Text.Fonts.OpenType.Cff;
 using PowerSharp.Text.Fonts.OpenType.Tables;
 
 namespace PowerSharp.Text.Fonts;
@@ -26,4 +27,7 @@ public sealed partial class FontFace
 
     /// <summary>Gets the horizontal metrics, read on first use; <see langword="null"/> when the face has none.</summary>
     internal HmtxTable? Hmtx => _hmtx.Value;
+
+    /// <summary>Gets the <c>CFF </c> table, read on first use; <see langword="null"/> when the face has none or it is unusable (PS1201).</summary>
+    internal CffTable? Cff => _cff.Value;
 }

@@ -283,6 +283,31 @@ internal sealed class CffDict
         return false;
     }
 
+    /// <summary>Gets the operator of an entry, in the order of the DICT (for writers that copy a DICT).</summary>
+    /// <param name="entryIndex">The index of the entry, below <see cref="EntryCount"/>.</param>
+    /// <returns>The operator.</returns>
+    public int GetOperator(int entryIndex)
+    {
+        return _entries[entryIndex].Operator;
+    }
+
+    /// <summary>Gets the operands of an entry, in the order of the DICT.</summary>
+    /// <param name="entryIndex">The index of the entry, below <see cref="EntryCount"/>.</param>
+    /// <returns>The operands.</returns>
+    public ReadOnlySpan<double> GetOperands(int entryIndex)
+    {
+        Entry entry = _entries[entryIndex];
+        return _operands.AsSpan(entry.Start, entry.Count);
+    }
+
+    /// <summary>Tells whether an entry is the last one of its operator, the one that counts when an operator appears twice.</summary>
+    /// <param name="entryIndex">The index of the entry, below <see cref="EntryCount"/>.</param>
+    /// <returns><see langword="true"/> when no later entry has the same operator.</returns>
+    public bool IsLastOfOperator(int entryIndex)
+    {
+        return FindLast(_entries[entryIndex].Operator) == entryIndex;
+    }
+
     private int FindLast(int op)
     {
         for (int i = _entries.Length - 1; i >= 0; i--)

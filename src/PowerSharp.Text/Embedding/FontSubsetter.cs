@@ -45,6 +45,14 @@ public sealed record SubsetRequest(
     /// names gets format 3 either way.
     /// </summary>
     public bool KeepGlyphNames { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the charstrings of a face with CFF outlines are written without subroutines, each call replaced
+    /// by the subroutine it runs. The default is <see langword="false"/>: the subroutines keep their numbers and the ones no kept glyph
+    /// reaches are emptied. A subset whose charstrings would grow too long keeps its subroutines either way. Faces with TrueType outlines
+    /// ignore it.
+    /// </summary>
+    public bool Desubroutinize { get; init; }
 }
 
 /// <summary>
@@ -68,36 +76,39 @@ public sealed record SubsetRequest(
 /// 4096 glyphs whose IDs are renumbered, are left out with PS1202; with retained glyph IDs such a <c>kern</c> table is kept whole.
 /// </para>
 /// <para>
+/// A face with CFF outlines gets a <c>CFF </c> table in place of <c>glyf</c> and <c>loca</c> (FR-LYT-360): it also keeps the base and
+/// accent glyphs of every kept accented character (<c>seac</c>), the subroutines its kept glyphs reach (or none, with
+/// <see cref="SubsetRequest.Desubroutinize"/>), and for a CID-keyed font the CIDs of its glyphs and the Font DICTs they use; <c>VORG</c>
+/// is subset to the kept glyphs and <c>maxp</c> stays version 0.5.
+/// </para>
+/// <para>
 /// The output is deterministic (FR-LYT-361): the tables are written in tag order at 4-byte boundaries with fresh checksums and
 /// <c>checkSumAdjustment</c>, nothing depends on the clock or the culture, and the same face and request give the same bytes. A face of a
 /// collection gives a standalone font (FR-LYT-363). The result is read back before it is returned. The <c>fsType</c> embedding
-/// permissions are not checked here; the embedding policy of section 6.18.5 decides whether a face may be subset at all.
+/// permissions are not checked here; <see cref="EmbeddingPolicy.Embed"/> applies the policy of section 6.18.5 before it subsets.
 /// </para>
 /// </remarks>
 public static class FontSubsetter
 {
     /// <summary>Makes a subset of a face.</summary>
-    /// <param name="face">The face; it must have TrueType outlines.</param>
+    /// <param name="face">The face; it must have TrueType or CFF outlines.</param>
     /// <param name="request">What to keep.</param>
     /// <returns>The subset.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="face"/>, <paramref name="request"/> or its <see cref="SubsetRequest.CodePoints"/> is <see langword="null"/>.</exception>
-    /// <exception cref="NotSupportedException">The face has CFF, CFF2 or bitmap-only outlines, which this subsetter does not handle.</exception>
+    /// <exception cref="NotSupportedException">The face has CFF2 or bitmap-only outlines, which this subsetter does not handle.</exception>
+    /// <exception cref="InvalidOperationException">The face has CFF outlines whose <c>CFF </c> table is unusable (PS1201 was reported when the face was read).</exception>
     public static FontSubset Subset(FontFace face, SubsetRequest request)
     {
         ArgumentNullException.ThrowIfNull(face);
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(request.CodePoints, nameof(request));
-        if (face.OutlineFormat != FontOutlineFormat.TrueType)
+        return face.OutlineFormat switch
         {
-            throw new NotSupportedException("Only faces with TrueType outlines can be subset; the face has " + face.OutlineFormat switch
-            {
-                FontOutlineFormat.Cff => "CFF",
-                FontOutlineFormat.Cff2 => "CFF2",
-                _ => "bitmap-only",
-            } + " outlines.");
-        }
-
-        return TrueTypeSubsetWriter.Write(face, request);
+            FontOutlineFormat.TrueType => TrueTypeSubsetWriter.Write(face, request),
+            FontOutlineFormat.Cff => CffSubsetWriter.Write(face, request),
+            FontOutlineFormat.Cff2 => throw new NotSupportedException("Faces with CFF2 outlines cannot be subset yet."),
+            _ => throw new NotSupportedException("Faces with bitmap-only outlines cannot be subset."),
+        };
     }
 }
 
@@ -108,7 +119,7 @@ public sealed class FontSubset
     private readonly int[] _originalIdBySubset;
     private readonly ushort[] _keptGlyphs;
 
-    internal FontSubset(byte[] fontProgram, FontFace face, ushort[] keptGlyphs, int[] subsetIdByOriginal, int[] originalIdBySubset, bool retainsGlyphIds, IReadOnlyDictionary<int, ushort> characterMap)
+    internal FontSubset(ReadOnlyMemory<byte> fontProgram, FontFace face, ushort[] keptGlyphs, int[] subsetIdByOriginal, int[] originalIdBySubset, bool retainsGlyphIds, IReadOnlyDictionary<int, ushort> characterMap)
     {
         FontProgram = fontProgram;
         Face = face;
@@ -119,7 +130,10 @@ public sealed class FontSubset
         CharacterMap = characterMap;
     }
 
-    /// <summary>Gets the bytes of the subset: a standalone sfnt font with TrueType outlines. They must not be changed.</summary>
+    /// <summary>
+    /// Gets the bytes of the subset: a standalone sfnt font with the outlines of the face (TrueType, or CFF in an <c>OTTO</c> font; a bare
+    /// CFF face also gives an <c>OTTO</c> font). They must not be changed.
+    /// </summary>
     public ReadOnlyMemory<byte> FontProgram { get; }
 
     /// <summary>Gets the subset read back as a face.</summary>

@@ -322,13 +322,15 @@ public sealed class TrueTypeSubsetterTests
 
     [TestMethod]
     [Requirement("FR-LYT-358")]
-    public void Subset_OfACffFace_IsNotSupported()
+    public void Subset_OfABitmapOnlyFace_IsNotSupported()
     {
-        var cff = FontFace.LoadCff(CffTestFonts.WithGlyph(Cs.Build("endchar")).Build());
+        List<(string Tag, byte[] Data)> bitmapOnly = [.. TestTables().Where(static t => t.Tag is not "glyf" and not "loca"), ("EBLC", SfntTestFonts.Pattern(16, 3)), ("EBDT", SfntTestFonts.Pattern(8, 5))];
+        FontFace bitmaps = FontFace.Load(SfntTestFonts.Font(SfntTestFonts.TrueType, bitmapOnly))[0];
+        Assert.AreEqual(FontOutlineFormat.BitmapOnly, bitmaps.OutlineFormat);
 
-        Assert.ThrowsExactly<NotSupportedException>(() => FontSubsetter.Subset(cff, Request("A")));
+        Assert.ThrowsExactly<NotSupportedException>(() => FontSubsetter.Subset(bitmaps, Request("A")));
         Assert.ThrowsExactly<ArgumentNullException>(() => FontSubsetter.Subset(null!, Request("A")));
-        Assert.ThrowsExactly<ArgumentNullException>(() => FontSubsetter.Subset(cff, null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => FontSubsetter.Subset(bitmaps, null!));
     }
 
     // ------------------------------------------------------------------ determinism and structure

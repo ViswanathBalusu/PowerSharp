@@ -15,6 +15,8 @@ namespace PowerSharp.Text.Embedding;
 /// <summary>
 /// Writes the subset of a face with TrueType outlines (chapter 12 section 6.18.3, FR-LYT-358, FR-LYT-359, FR-LYT-361, FR-LYT-363): it
 /// collects the glyphs, maps them to their subset IDs, rebuilds the tables and reads the result back. See <see cref="FontSubsetter"/>.
+/// The glyph collection, the tables that do not hold outlines and the read-back serve the CFF subsetter too
+/// (<see cref="CffSubsetWriter"/>).
 /// </summary>
 /// <remarks>
 /// Glyph data is copied with exact lengths: a simple glyph ends after its last coordinate and a composite glyph after its last
@@ -57,9 +59,46 @@ internal static class TrueTypeSubsetWriter
         var glyphs = new GlyphSource(glyf, LocaTable.Load(directory, silent, face.Head, glyphCount, glyf.Length));
 
         // Step 1: collect the glyphs (chapter 12 section 6.18.3).
+        bool[] keep = CollectGlyphs(face, request, out CharacterMapping characters);
+        AddComponents(glyphs, keep);
+
+        // Step 2: map old to new glyph IDs.
+        var map = new SubsetGlyphMap(keep, request.RetainGlyphIds);
+
+        // Step 3: rebuild the tables.
+        var tables = new List<KeyValuePair<uint, ReadOnlyMemory<byte>>>();
+        Outlines outlines = WriteOutlines(glyphs, map, request.KeepHinting);
+        tables.Add(Entry(SfntTag.Glyf, outlines.Glyf));
+        tables.Add(Entry(SfntTag.Loca, outlines.Loca));
+        AddSharedTables(face, request, map, characters, outlines.Bounds, outlines.LongLoca, tables);
+        if (request.KeepHinting)
+        {
+            AddIfPresent(tables, CvtTag, Table(directory, CvtTag));
+            AddIfPresent(tables, FpgmTag, Table(directory, FpgmTag));
+            AddIfPresent(tables, PrepTag, Table(directory, PrepTag));
+            AddIfPresent(tables, VdmxTag, Table(directory, VdmxTag));
+            AddIfPresent(tables, HdmxTag, Hdmx(Table(directory, HdmxTag), glyphCount, map));
+            AddIfPresent(tables, LtshTag, Ltsh(Table(directory, LtshTag), glyphCount, map));
+        }
+
+        // Step 4: write the tables in tag order with fresh checksums, then read the result back.
+        return Finish(face, request, SfntDirectory.TrueTypeVersion, tables, map, characters);
+    }
+
+    /// <summary>
+    /// Collects the glyphs of a subset before the outline format adds the glyphs its outlines use (chapter 12 section 6.18.3, step 1):
+    /// <c>.notdef</c>, the glyphs of the requested code points and variation sequences, the extra glyphs and the <c>GSUB</c> closure.
+    /// </summary>
+    /// <param name="face">The face.</param>
+    /// <param name="request">What to keep.</param>
+    /// <param name="characters">The characters of the subset, for its <c>cmap</c>.</param>
+    /// <returns>For each glyph of the face, whether it is kept.</returns>
+    public static bool[] CollectGlyphs(FontFace face, SubsetRequest request, out CharacterMapping characters)
+    {
+        int glyphCount = face.GlyphCount;
         bool[] keep = new bool[glyphCount];
         keep[0] = true;
-        var characters = CharacterMapping.Collect(face, request, keep);
+        characters = CharacterMapping.Collect(face, request, keep);
         if (request.ExtraGlyphs is { } extra)
         {
             foreach (ushort glyph in extra)
@@ -76,50 +115,60 @@ internal static class TrueTypeSubsetWriter
             LayoutClosure.Close(gsub, keep);
         }
 
-        AddComponents(glyphs, keep);
+        return keep;
+    }
 
-        // Step 2: map old to new glyph IDs.
-        var map = new SubsetGlyphMap(keep, request.RetainGlyphIds);
-
-        // Step 3: rebuild the tables.
-        var tables = new List<KeyValuePair<uint, ReadOnlyMemory<byte>>>();
-        Outlines outlines = WriteOutlines(glyphs, map, request.KeepHinting);
-        tables.Add(Entry(SfntTag.Glyf, outlines.Glyf));
-        tables.Add(Entry(SfntTag.Loca, outlines.Loca));
+    /// <summary>
+    /// Adds the tables of a subset that do not hold outlines (chapter 12 section 6.18.3, step 3): <c>hmtx</c>, <c>hhea</c>,
+    /// <c>vmtx</c>, <c>vhea</c>, <c>head</c>, <c>maxp</c>, <c>cmap</c>, <c>post</c>, <c>name</c>, <c>OS/2</c>, <c>gasp</c> and, with
+    /// <see cref="SubsetRequest.KeepLayoutTables"/>, the subset layout tables.
+    /// </summary>
+    /// <param name="face">The face.</param>
+    /// <param name="request">What to keep.</param>
+    /// <param name="map">The glyph mapping.</param>
+    /// <param name="characters">The characters of the subset.</param>
+    /// <param name="bounds">The boxes of the subset glyphs.</param>
+    /// <param name="longLoca">The <c>indexToLocFormat</c> of <c>head</c>: whether <c>loca</c> has 32-bit offsets.</param>
+    /// <param name="tables">The tables of the subset, by tag.</param>
+    public static void AddSharedTables(FontFace face, SubsetRequest request, SubsetGlyphMap map, CharacterMapping characters, SubsetBounds bounds, bool longLoca, List<KeyValuePair<uint, ReadOnlyMemory<byte>>> tables)
+    {
+        var silent = new DiagnosticsReporter(DiagnosticsSinks.Null);
+        SfntDirectory directory = face.Directory;
         Metrics horizontal = HorizontalMetrics(face, map);
         tables.Add(Entry(SfntTag.Hmtx, horizontal.Table));
-        tables.Add(Entry(SfntTag.Hhea, MetricsHeader(Table(directory, SfntTag.Hhea), face, horizontal, outlines, vertical: false)));
+        tables.Add(Entry(SfntTag.Hhea, MetricsHeader(Table(directory, SfntTag.Hhea), face, horizontal, bounds, vertical: false)));
         if (VerticalMetrics(face, map, silent) is { } vertical)
         {
             tables.Add(Entry(HmtxTable.VerticalTag, vertical.Table));
-            tables.Add(Entry(VheaTag, MetricsHeader(Table(directory, VheaTag), face, vertical, outlines, vertical: true)));
+            tables.Add(Entry(VheaTag, MetricsHeader(Table(directory, VheaTag), face, vertical, bounds, vertical: true)));
         }
 
-        tables.Add(Entry(SfntTag.Head, Head(Table(directory, SfntTag.Head), outlines)));
+        tables.Add(Entry(SfntTag.Head, Head(Table(directory, SfntTag.Head), bounds, longLoca)));
         tables.Add(Entry(SfntTag.Maxp, Maxp(Table(directory, SfntTag.Maxp), map.SubsetGlyphCount, request.KeepHinting)));
         tables.Add(Entry(SfntTag.Cmap, characters.WriteCmap(map)));
         tables.Add(Entry(SfntTag.Post, Post(face, map, request.KeepGlyphNames)));
         AddIfPresent(tables, SfntTag.Name, request.Names == SubsetNameTable.Minimal ? MinimalNames(Table(directory, SfntTag.Name)) : Table(directory, SfntTag.Name));
         AddIfPresent(tables, SfntTag.Os2, Os2(Table(directory, SfntTag.Os2), characters));
         AddIfPresent(tables, GaspTag, Table(directory, GaspTag));
-        if (request.KeepHinting)
-        {
-            AddIfPresent(tables, CvtTag, Table(directory, CvtTag));
-            AddIfPresent(tables, FpgmTag, Table(directory, FpgmTag));
-            AddIfPresent(tables, PrepTag, Table(directory, PrepTag));
-            AddIfPresent(tables, VdmxTag, Table(directory, VdmxTag));
-            AddIfPresent(tables, HdmxTag, Hdmx(Table(directory, HdmxTag), glyphCount, map));
-            AddIfPresent(tables, LtshTag, Ltsh(Table(directory, LtshTag), glyphCount, map));
-        }
-
         if (request.KeepLayoutTables)
         {
             LayoutTableSubsetter.AddTables(face, map, tables);
         }
+    }
 
-        // Step 4: write the tables in tag order with fresh checksums, then read the result back.
-        byte[] program = FontProgramBuilder.Build(SfntDirectory.TrueTypeVersion, tables);
-        var source = TableSource.FromMemory(program, face.Reporter, directory.Source.Name);
+    /// <summary>Writes the tables of a subset in tag order with fresh checksums (chapter 12 section 6.18.3, step 4) and reads the result back.</summary>
+    /// <param name="face">The face.</param>
+    /// <param name="request">What was kept.</param>
+    /// <param name="sfntVersion">The <c>sfntVersion</c> of the subset: <c>0x00010000</c> or <c>OTTO</c>.</param>
+    /// <param name="tables">The tables of the subset, by tag.</param>
+    /// <param name="map">The glyph mapping.</param>
+    /// <param name="characters">The characters of the subset.</param>
+    /// <returns>The subset.</returns>
+    /// <exception cref="InvalidOperationException">The subset could not be read back (PS1201 says why).</exception>
+    public static FontSubset Finish(FontFace face, SubsetRequest request, uint sfntVersion, List<KeyValuePair<uint, ReadOnlyMemory<byte>>> tables, SubsetGlyphMap map, CharacterMapping characters)
+    {
+        byte[] program = FontProgramBuilder.Build(sfntVersion, tables);
+        var source = TableSource.FromMemory(program, face.Reporter, face.Directory.Source.Name);
         IReadOnlyList<FontFace> faces = FontFace.Load(source, 0, face.Reporter);
         if (faces.Count == 0)
         {
@@ -263,11 +312,6 @@ internal static class TrueTypeSubsetWriter
         var glyf = new ArrayBufferWriter<byte>(Math.Max(glyphs.GlyfLength, 16));
         int[] offsets = new int[count + 1];
         var boxes = new GlyphBox[count];
-        bool any = false;
-        short xMin = 0;
-        short yMin = 0;
-        short xMax = 0;
-        short yMax = 0;
         for (int glyph = 0; glyph < count; glyph++)
         {
             offsets[glyph] = glyf.WrittenCount;
@@ -275,15 +319,6 @@ internal static class TrueTypeSubsetWriter
             if (original >= 0 && RewriteGlyph(glyphs.Get(original), map, keepHinting, glyf, out GlyphBox box))
             {
                 boxes[glyph] = box;
-                if (box.HasContours)
-                {
-                    xMin = any ? Math.Min(xMin, box.XMin) : box.XMin;
-                    yMin = any ? Math.Min(yMin, box.YMin) : box.YMin;
-                    xMax = any ? Math.Max(xMax, box.XMax) : box.XMax;
-                    yMax = any ? Math.Max(yMax, box.YMax) : box.YMax;
-                    any = true;
-                }
-
                 int padding = (4 - (glyf.WrittenCount & 3)) & 3;
                 glyf.GetSpan(padding)[..padding].Clear();
                 glyf.Advance(padding);
@@ -307,7 +342,7 @@ internal static class TrueTypeSubsetWriter
 
         // An empty glyf table is padded to one word, so that every reader finds the table.
         byte[] glyfBytes = glyf.WrittenCount == 0 ? new byte[4] : glyf.WrittenSpan.ToArray();
-        return new Outlines(glyfBytes, loca, longFormat, boxes, any, xMin, yMin, xMax, yMax);
+        return new Outlines(glyfBytes, loca, longFormat, SubsetBounds.Of(boxes));
     }
 
     /// <summary>Writes one glyph of the subset with its components renumbered and, without hinting, its instructions removed.</summary>
@@ -497,7 +532,7 @@ internal static class TrueTypeSubsetWriter
     }
 
     /// <summary>Writes <c>hhea</c> or <c>vhea</c>: the header of the face with the metric count and the extremes of the subset.</summary>
-    private static byte[] MetricsHeader(ReadOnlyMemory<byte> source, FontFace face, Metrics metrics, Outlines outlines, bool vertical)
+    private static byte[] MetricsHeader(ReadOnlyMemory<byte> source, FontFace face, Metrics metrics, SubsetBounds bounds, bool vertical)
     {
         const int Length = 36;
         byte[] table = new byte[Length];
@@ -524,7 +559,7 @@ internal static class TrueTypeSubsetWriter
         {
             int advance = metrics.Advances[glyph];
             advanceMax = Math.Max(advanceMax, advance);
-            GlyphBox box = outlines.Boxes[glyph];
+            GlyphBox box = bounds.Boxes[glyph];
             if (!box.HasContours)
             {
                 continue;
@@ -548,22 +583,22 @@ internal static class TrueTypeSubsetWriter
 
     // ---- head, maxp, OS/2, post, name ----------------------------------------------------------------------------------------------
 
-    private static byte[] Head(ReadOnlyMemory<byte> source, Outlines outlines)
+    private static byte[] Head(ReadOnlyMemory<byte> source, SubsetBounds bounds, bool longLoca)
     {
         byte[] table = source.Span[..HeadTable.Length].ToArray();
-        if (outlines.HasBounds)
+        if (bounds.HasBounds)
         {
-            Put16(table, 36, outlines.XMin);
-            Put16(table, 38, outlines.YMin);
-            Put16(table, 40, outlines.XMax);
-            Put16(table, 42, outlines.YMax);
+            Put16(table, 36, bounds.XMin);
+            Put16(table, 38, bounds.YMin);
+            Put16(table, 40, bounds.XMax);
+            Put16(table, 42, bounds.YMax);
         }
         else
         {
             table.AsSpan(36, 8).Clear();
         }
 
-        Put16(table, 50, outlines.LongLoca ? 1 : 0);
+        Put16(table, 50, longLoca ? 1 : 0);
         Put16(table, 52, 0);
         return table;
     }
@@ -817,11 +852,51 @@ internal static class TrueTypeSubsetWriter
         }
     }
 
-    /// <summary>The header of a written glyph.</summary>
-    private readonly record struct GlyphBox(bool HasContours, short XMin, short YMin, short XMax, short YMax);
+    /// <summary>The box of a subset glyph: the header of a written TrueType glyph, or the control box of a CFF glyph.</summary>
+    /// <param name="HasContours">Whether the glyph has an outline, and with it a box.</param>
+    /// <param name="XMin">The lowest x.</param>
+    /// <param name="YMin">The lowest y.</param>
+    /// <param name="XMax">The highest x.</param>
+    /// <param name="YMax">The highest y.</param>
+    internal readonly record struct GlyphBox(bool HasContours, short XMin, short YMin, short XMax, short YMax);
+
+    /// <summary>The boxes of the subset glyphs, by subset glyph ID, and their union for <c>head</c>.</summary>
+    /// <param name="Boxes">The boxes, by subset glyph ID.</param>
+    /// <param name="HasBounds">Whether any glyph has a box.</param>
+    /// <param name="XMin">The lowest x of every box.</param>
+    /// <param name="YMin">The lowest y of every box.</param>
+    /// <param name="XMax">The highest x of every box.</param>
+    /// <param name="YMax">The highest y of every box.</param>
+    internal sealed record SubsetBounds(GlyphBox[] Boxes, bool HasBounds, short XMin, short YMin, short XMax, short YMax)
+    {
+        /// <summary>Makes the bounds of the boxes of the subset glyphs.</summary>
+        /// <param name="boxes">The boxes, by subset glyph ID.</param>
+        /// <returns>The bounds.</returns>
+        public static SubsetBounds Of(GlyphBox[] boxes)
+        {
+            bool any = false;
+            short xMin = 0;
+            short yMin = 0;
+            short xMax = 0;
+            short yMax = 0;
+            foreach (GlyphBox box in boxes)
+            {
+                if (box.HasContours)
+                {
+                    xMin = any ? Math.Min(xMin, box.XMin) : box.XMin;
+                    yMin = any ? Math.Min(yMin, box.YMin) : box.YMin;
+                    xMax = any ? Math.Max(xMax, box.XMax) : box.XMax;
+                    yMax = any ? Math.Max(yMax, box.YMax) : box.YMax;
+                    any = true;
+                }
+            }
+
+            return new SubsetBounds(boxes, any, xMin, yMin, xMax, yMax);
+        }
+    }
 
     /// <summary>The written <c>glyf</c> and <c>loca</c> with the glyph boxes and their union.</summary>
-    private sealed record Outlines(byte[] Glyf, byte[] Loca, bool LongLoca, GlyphBox[] Boxes, bool HasBounds, short XMin, short YMin, short XMax, short YMax);
+    private sealed record Outlines(byte[] Glyf, byte[] Loca, bool LongLoca, SubsetBounds Bounds);
 
     /// <summary>The advances and side bearings of the subset glyphs and the metrics table made of them, with the fewest long metrics.</summary>
     private sealed record Metrics(int[] Advances, int[] Bearings, int LongMetricCount, byte[] Table)
@@ -854,7 +929,7 @@ internal static class TrueTypeSubsetWriter
     }
 
     /// <summary>The characters of a subset: how the requested code points map to glyphs and the <c>cmap</c> made from them.</summary>
-    private sealed class CharacterMapping
+    internal sealed class CharacterMapping
     {
         private readonly SortedDictionary<int, ushort> _unicode = [];
         private readonly SortedDictionary<int, ushort> _symbol = [];

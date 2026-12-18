@@ -1205,7 +1205,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.06.08 — CFF subsetter and fsType policy
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.06.07, T12.01.05
 - Spec: FR-LYT-360, FR-LYT-362

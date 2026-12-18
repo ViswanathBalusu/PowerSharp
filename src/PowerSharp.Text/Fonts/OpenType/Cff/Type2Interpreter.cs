@@ -55,6 +55,23 @@ internal readonly record struct SeacComponents(int AccentX, int AccentY, int Bas
 internal readonly record struct CharstringContext(CffIndex GlobalSubrs, CffIndex LocalSubrs, int DefaultWidth, int NominalWidth, int RandomSeed);
 
 /// <summary>
+/// Follows a charstring as the interpreter executes it (the CFF subsetter of chapter 12 section 6.18.3): the bytes of every number and
+/// operator in the order they run, with subroutine calls reported instead of their <c>callsubr</c>, <c>callgsubr</c> and <c>return</c>.
+/// </summary>
+internal interface ICharstringTracer
+{
+    /// <summary>Receives a number or an operator that ran.</summary>
+    /// <param name="bytes">The bytes of the token: a number, or an operator with its escape byte or its hint mask.</param>
+    /// <param name="isNumber">Whether the token is a number, which the interpreter pushed on the stack.</param>
+    void Token(ReadOnlySpan<byte> bytes, bool isNumber);
+
+    /// <summary>Receives a subroutine call: the number on top of the stack was popped and the subroutine runs next.</summary>
+    /// <param name="global">Whether the subroutine is global (<c>callgsubr</c>) or local (<c>callsubr</c>).</param>
+    /// <param name="index">The index of the subroutine in its INDEX, after the bias.</param>
+    void Call(bool global, int index);
+}
+
+/// <summary>
 /// The Type 2 charstring interpreter (Adobe Technical Note #5177; chapter 12 FR-LYT-014): it executes every operator of the format
 /// (path construction, hints, hint masks, flex, subroutines, arithmetic, storage and conditionals) and writes the outline to a
 /// <see cref="CharstringPath"/> in 16.16 fixed point.
@@ -97,6 +114,7 @@ internal ref struct Type2Interpreter
     private readonly CharstringPath _path;
     private readonly int _localBias;
     private readonly int _globalBias;
+    private ICharstringTracer? _tracer;
     private FrameBuffer _frames;
     private int _count;
     private int _operations;
@@ -130,6 +148,13 @@ internal ref struct Type2Interpreter
         _path = path;
         _localBias = Bias(context.LocalSubrs.Count);
         _globalBias = Bias(context.GlobalSubrs.Count);
+    }
+
+    /// <summary>Gets the tracer that follows the tokens the interpreter executes, or <see langword="null"/> for none.</summary>
+    public ICharstringTracer? Tracer
+    {
+        readonly get => _tracer;
+        init => _tracer = value;
     }
 
     /// <summary>Gets the operations counted so far, across every <see cref="Run"/> of this interpreter.</summary>
@@ -193,6 +218,7 @@ internal ref struct Type2Interpreter
                 continue;
             }
 
+            int tokenStart = position;
             int b0 = code[position++];
             if (b0 >= 32 || b0 == 28)
             {
@@ -207,6 +233,7 @@ internal ref struct Type2Interpreter
                 }
 
                 _stack[_count++] = value;
+                _tracer?.Token(code[tokenStart..position], isNumber: true);
                 continue;
             }
 
@@ -344,12 +371,13 @@ internal ref struct Type2Interpreter
                         return CharstringError.SubroutineDepth;
                     }
 
+                    _tracer?.Call(b0 == 29, (int)number);
                     _frames[depth] = new Frame(current, position);
                     depth++;
                     current = subrs.GetItem((int)number);
                     code = current.Span;
                     position = 0;
-                    break;
+                    continue;
                 case 11: // return
                     if (depth == 0)
                     {
@@ -360,9 +388,15 @@ internal ref struct Type2Interpreter
                     current = _frames[depth].Code;
                     position = _frames[depth].Position;
                     code = current.Span;
-                    break;
+                    continue;
                 case 14: // endchar
-                    return EndChar(allowSeac, out seac);
+                    error = EndChar(allowSeac, out seac);
+                    if (error == CharstringError.None)
+                    {
+                        _tracer?.Token(code[tokenStart..position], isNumber: false);
+                    }
+
+                    return error;
                 case 12: // escape
                     if (position >= code.Length)
                     {
@@ -379,6 +413,8 @@ internal ref struct Type2Interpreter
                 default:
                     return CharstringError.ReservedOperator;
             }
+
+            _tracer?.Token(code[tokenStart..position], isNumber: false);
         }
     }
 

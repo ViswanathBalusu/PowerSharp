@@ -675,3 +675,24 @@ override PowerSharp.Text.Fonts.FontSubstitutionInfo.GetHashCode() -> int
 override PowerSharp.Text.Fonts.FontSubstitutionInfo.ToString() -> string!
 static PowerSharp.Text.Fonts.FontSubstitutionInfo.operator !=(PowerSharp.Text.Fonts.FontSubstitutionInfo? left, PowerSharp.Text.Fonts.FontSubstitutionInfo? right) -> bool
 static PowerSharp.Text.Fonts.FontSubstitutionInfo.operator ==(PowerSharp.Text.Fonts.FontSubstitutionInfo? left, PowerSharp.Text.Fonts.FontSubstitutionInfo? right) -> bool
+PowerSharp.Text.Embedding.EmbeddingAction
+PowerSharp.Text.Embedding.EmbeddingAction.DoNotEmbed = 2 -> PowerSharp.Text.Embedding.EmbeddingAction
+PowerSharp.Text.Embedding.EmbeddingAction.EmbedFull = 1 -> PowerSharp.Text.Embedding.EmbeddingAction
+PowerSharp.Text.Embedding.EmbeddingAction.EmbedSubset = 0 -> PowerSharp.Text.Embedding.EmbeddingAction
+PowerSharp.Text.Embedding.EmbeddingDecision
+PowerSharp.Text.Embedding.EmbeddingDecision.Action.get -> PowerSharp.Text.Embedding.EmbeddingAction
+PowerSharp.Text.Embedding.EmbeddingDecision.CanEmbed.get -> bool
+PowerSharp.Text.Embedding.EmbeddingDecision.IsBitmapOnly.get -> bool
+PowerSharp.Text.Embedding.EmbeddingDecision.RequiresReadOnly.get -> bool
+PowerSharp.Text.Embedding.EmbeddingDecision.Usage.get -> PowerSharp.Text.Fonts.FontEmbeddingPermissions
+PowerSharp.Text.Embedding.EmbeddingPolicy
+PowerSharp.Text.Embedding.EmbeddingTarget
+PowerSharp.Text.Embedding.EmbeddingTarget.Html = 4 -> PowerSharp.Text.Embedding.EmbeddingTarget
+PowerSharp.Text.Embedding.EmbeddingTarget.Pdf = 1 -> PowerSharp.Text.Embedding.EmbeddingTarget
+PowerSharp.Text.Embedding.EmbeddingTarget.Pptx = 0 -> PowerSharp.Text.Embedding.EmbeddingTarget
+PowerSharp.Text.Embedding.EmbeddingTarget.Svg = 3 -> PowerSharp.Text.Embedding.EmbeddingTarget
+PowerSharp.Text.Embedding.EmbeddingTarget.Xps = 2 -> PowerSharp.Text.Embedding.EmbeddingTarget
+PowerSharp.Text.Embedding.SubsetRequest.Desubroutinize.get -> bool
+PowerSharp.Text.Embedding.SubsetRequest.Desubroutinize.init -> void
+static PowerSharp.Text.Embedding.EmbeddingPolicy.Decide(PowerSharp.Text.Fonts.FontEmbeddingPermissions permissions, PowerSharp.Text.Embedding.EmbeddingTarget target) -> PowerSharp.Text.Embedding.EmbeddingDecision!
+static PowerSharp.Text.Embedding.EmbeddingPolicy.Embed(PowerSharp.Text.Fonts.FontFace! face, PowerSharp.Text.Embedding.SubsetRequest! request, PowerSharp.Text.Embedding.EmbeddingTarget target, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? reporter = null) -> PowerSharp.Text.Embedding.FontSubset?
