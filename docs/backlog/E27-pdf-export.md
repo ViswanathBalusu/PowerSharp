@@ -401,7 +401,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.06.03 — Gradients with transparent stops
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T27.06.02, T27.05.03
 - Spec: FR-PDF-114

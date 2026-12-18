@@ -28,10 +28,30 @@ internal sealed partial class PdfContentWriter
     /// <exception cref="ArgumentException"><paramref name="shading"/> is not a valid PDF name.</exception>
     public bool TryFillPathWithShading(Path path, FillRule fillRule, Matrix3x2 transform, string shading)
     {
+        return TryFillPathWithShading(path, fillRule, transform, shading, null);
+    }
+
+    /// <summary>
+    /// Fills a path with a shading under a soft mask: <c>q path W n cm /GSn gs /Shn sh Q</c> (spec 27 section 6.5 step 2). The ExtGState that
+    /// sets the soft mask follows the <c>cm</c>, so the mask is read in the space of the shading; without one this is the fill of
+    /// <see cref="TryFillPathWithShading(Path, FillRule, Matrix3x2, string)"/>.
+    /// </summary>
+    /// <param name="path">The path in the current user space.</param>
+    /// <param name="fillRule">The fill rule, which becomes the clip rule.</param>
+    /// <param name="transform">The paint transform, from the space of the shading to the current user space.</param>
+    /// <param name="shading">The resource name of the shading, such as <c>Sh1</c>, which the caller listed in the resources.</param>
+    /// <param name="softMaskState">The resource name of the ExtGState that sets the soft mask, such as <c>GS2</c>, which the caller listed in the resources; <see langword="null"/> for none.</param>
+    /// <returns><see langword="false"/>, with nothing written, when the <c>q</c> would exceed the depth limit.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="path"/> or <paramref name="shading"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="shading"/> or <paramref name="softMaskState"/> is not a valid PDF name.</exception>
+    public bool TryFillPathWithShading(Path path, FillRule fillRule, Matrix3x2 transform, string shading, string? softMaskState)
+    {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(shading);
         Span<byte> name = stackalloc byte[PdfName.MaxLength];
         name = name[..PdfName.Encode(shading, name)];
+        Span<byte> state = stackalloc byte[PdfName.MaxLength];
+        state = softMaskState is null ? [] : state[..PdfName.Encode(softMaskState, state)];
         if (path.IsEmpty)
         {
             return true;
@@ -55,6 +75,13 @@ internal sealed partial class PdfContentWriter
         if (!IsIdentity(units))
         {
             EmitConcatenate(matrix, units);
+        }
+
+        // The soft mask is part of the state of this q only, so the tracker of the content writer need not know it.
+        if (softMaskState is not null)
+        {
+            EmitName(state);
+            EmitOperator("gs"u8);
         }
 
         EmitName(name);
