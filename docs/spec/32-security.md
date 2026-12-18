@@ -256,7 +256,7 @@ public enum LabelRemoval { MarkRemoved, Delete }
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-SEC-070 | The `CryptSession10Container` MUST be parsed as `EncryptionVersionInfo` (major 2, 3 or 4; minor 2), header flags (`fCryptoAPI` set, `fAES` clear), `EncryptionHeader` (`AlgID` RC4 or 0, `AlgIDHash` SHA-1 or 0, `KeySize` 40–128 in multiples of 8 with 0 meaning 40, `ProviderType`, `CSPName`) and `EncryptionVerifier` (16-byte salt, 16-byte encrypted verifier, 20-byte encrypted verifier hash). | P0 | M5 | U |
-| FR-SEC-071 | RC4 keys MUST be derived as [MS-OFFCRYPTO] 2.3.5.2 specifies: H0 = SHA-1(salt ‖ password), 50,000 iterations, Hfinal = SHA-1(Hn ‖ block number as 32-bit little-endian), key = first `KeySize` / 8 bytes; a 40-bit key MUST be extended with zero bytes to 128 bits as the specification requires. | P0 | M5 | U |
+| FR-SEC-071 | RC4 keys MUST be derived as [MS-OFFCRYPTO] 2.3.5.2 specifies: H0 = SHA-1(salt ‖ password), not iterated, Hfinal = SHA-1(H0 ‖ block number as 32-bit little-endian), key = first `KeySize` / 8 bytes; a 40-bit key MUST be extended with zero bytes to 128 bits as the specification requires. | P0 | M5 | U |
 | FR-SEC-072 | The password MUST be verified as 2.3.5.6 specifies: one RC4 stream with the block 0 key decrypting the verifier and then the verifier hash, and a constant-time comparison with SHA-1 of the verifier. | P0 | M5 | U |
 | FR-SEC-073 | RC4 MUST be implemented in managed code and used only for this legacy format. | P0 | M5 | U, A |
 | FR-SEC-074 | Each persist object other than the `CryptSession10Container` MUST be decrypted with a fresh RC4 key whose block number is its persist identifier, starting at its first byte, before its records are parsed; the `UserEditAtom` and `PersistDirectoryAtom` MUST be read as plaintext. | P0 | M5 | U |
@@ -407,7 +407,7 @@ Encryption writes the same structure with random salts, secret key, verifier inp
 ### 6.2 RC4 CryptoAPI for PPT
 
 ```
-h = SHA1(salt ‖ UTF16LE(password)); repeat 50,000: h = SHA1(LE32(i) ‖ h)
+h = SHA1(salt ‖ UTF16LE(password))   (not iterated: [MS-OFFCRYPTO] 2.3.5.2; the 50,000 rounds belong to standard encryption, FR-SEC-041)
 key(block) = SHA1(h ‖ LE32(block))[0 .. keySize/8], zero-extended to 16 bytes when keySize = 40
 verify: rc4 = RC4(key(0)); v = rc4(encryptedVerifier); vh = rc4(encryptedVerifierHash); require SHA1(v) = vh
 persist object p at offset o: bytes = RC4(key(p.persistId)) applied from o for the object's length
