@@ -495,7 +495,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.06.03 — Backdrop inclusion
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T25.06.01
 - Spec: FR-RAS-261

@@ -164,6 +164,50 @@ internal class CommandExecutor
     }
 
     /// <summary>
+    /// Executes spans of the commands of a page that was validated before, one after the other, with the state that each span leaves open
+    /// carried into the next: the raster island renderer draws the backdrop of a layer, the scopes that are open around it and then the
+    /// layer itself this way (T25.06.03). The context forgets the page and its state returns to the start when the last span completes,
+    /// fails or is cancelled.
+    /// </summary>
+    /// <param name="page">The page that holds the commands and the resources that they use; validated by the caller.</param>
+    /// <param name="context">The context of the render, not executing a page, with the surface the spans draw into.</param>
+    /// <param name="spans">
+    /// The spans in execution order, each the first command and the index after its last command. A span may open a scope that a later
+    /// span draws in; nothing closes it, so the spans after it run under its state.
+    /// </param>
+    /// <exception cref="ArgumentNullException"><paramref name="page"/> or <paramref name="context"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The context is executing another page.</exception>
+    /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
+    internal void RenderSpans(DisplayList page, RenderContext context, ReadOnlySpan<(int First, int End)> spans)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(context);
+        context.BeginPage(page);
+        Frame[]? frames = null;
+        try
+        {
+            foreach ((int first, int end) in spans)
+            {
+                Execute(page, context, ref frames, -1, first, end);
+                if (frames is not null)
+                {
+                    ArrayPool<Frame>.Shared.Return(frames, clearArray: true);
+                    frames = null;
+                }
+            }
+        }
+        finally
+        {
+            if (frames is not null)
+            {
+                ArrayPool<Frame>.Shared.Return(frames, clearArray: true);
+            }
+
+            context.EndPage();
+        }
+    }
+
+    /// <summary>
     /// Fills a path with a paint. Solid paints are drawn by the <see cref="FillRenderer"/> (T25.01.06); the other paint kinds are filled
     /// in by the paint tasks and draw nothing until then.
     /// </summary>

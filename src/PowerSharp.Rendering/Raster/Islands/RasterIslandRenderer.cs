@@ -28,11 +28,12 @@ namespace PowerSharp.Rendering.Raster.Islands;
 /// <remarks>
 /// <para>
 /// <b>Grid.</b> The island covers the bounds snapped outward to the pixel grid of the resolution that is anchored at the page origin: the
-/// left and top edge are floored and the right and bottom edge ceiled in device pixels (<c>x × dpi ÷ 72</c>), with the arithmetic of
-/// <see cref="IslandBounds"/>. The placement rectangle has the float edges on the inner side of the grid lines, the same ones that
-/// <see cref="IslandBounds.Bounds"/> has, so a placement that is read back snaps to the same pixels. The device transform is a scale by
-/// <c>dpi ÷ 72</c> and a translation by the whole pixels of the left and top edge, so a pixel of the island is the pixel of a full-page
-/// render at the same scale that lies at that place.
+/// left and top edge are floored and the right and bottom edge ceiled in device pixels (<c>x × dpi ÷ 72</c>), by
+/// <see cref="IslandGrid"/>, which has the arithmetic of <see cref="IslandBounds"/>. The placement rectangle has the float edges on the
+/// inner side of the grid lines, the same ones that <see cref="IslandBounds.Bounds"/> has, so a placement that is read back snaps to the
+/// same pixels. The device transform is a scale by <c>dpi ÷ 72</c> and a translation by the whole pixels of the left and top edge
+/// (<see cref="IslandGrid.DeviceTransform"/>), so a pixel of the island is the pixel of a full-page render at the same scale that lies
+/// at that place.
 /// </para>
 /// <para>
 /// <b>State.</b> The commands of a page range are executed after the transforms, clips and element annotations that are open around the
@@ -43,8 +44,10 @@ namespace PowerSharp.Rendering.Raster.Islands;
 /// </para>
 /// <para>
 /// <b>Background.</b> <see cref="IslandBackground.Transparent"/> starts with transparent pixels; <see cref="IslandBackground.PageBackground"/>
-/// first fills the island with the background colour of the display list, when it has one. <see cref="IslandBackground.Backdrop"/>, the
-/// page content under a blend-mode layer, is added by T25.06.03 and is refused with <see cref="NotSupportedException"/> until then.
+/// first fills the island with the background colour of the display list, when it has one. <see cref="IslandBackground.Backdrop"/> fills
+/// the background too and then draws the page content under the first command of the request that can paint into the island, in the
+/// scopes that are open where it lies (<see cref="IslandBackdrop"/>), before the commands of the request, so a layer with a blend mode is
+/// composited against what is under it. A sub-list has no page content before it: its backdrop is the page background alone.
 /// </para>
 /// <para>
 /// <b>Limits.</b> The island size is checked against <see cref="RasterLimits.MaxRasterIslandPixels"/> before anything is allocated; the
@@ -54,24 +57,24 @@ namespace PowerSharp.Rendering.Raster.Islands;
 /// </remarks>
 internal sealed class RasterIslandRenderer
 {
-    // The offsets of an island are exact as floats in the device transform, and its placement stays on the grid, up to 2^24 pixels.
-    private const double MaxDeviceOffset = 16_777_216.0;
-
     private readonly RasterBackendOptions _options;
     private readonly RasterSimd _simd;
     private readonly GlyphMaskCache? _glyphMasks;
+    private readonly CommandExecutor _executor;
 
     /// <summary>Initializes a renderer.</summary>
     /// <param name="options">The validated options of the backend: limits, budget, materializer and diagnostics sink.</param>
     /// <param name="simd">The compositing kernels of the backend.</param>
     /// <param name="glyphMasks">The glyph mask cache that the renders of the backend share, or <see langword="null"/> for none.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="options"/> or <paramref name="simd"/> is <see langword="null"/>.</exception>
-    internal RasterIslandRenderer(RasterBackendOptions options, RasterSimd simd, GlyphMaskCache? glyphMasks)
+    /// <param name="executor">The executor that draws the commands, or <see langword="null"/> for a <see cref="CommandExecutor"/>; tests pass one that records what it draws.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
+    internal RasterIslandRenderer(RasterBackendOptions options, RasterSimd simd, GlyphMaskCache? glyphMasks, CommandExecutor? executor = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         _options = options;
         _simd = simd;
         _glyphMasks = glyphMasks;
+        _executor = executor ?? new CommandExecutor();
     }
 
     /// <summary>Renders the island that a request names.</summary>
@@ -83,7 +86,6 @@ internal sealed class RasterIslandRenderer
     /// The display list of the request is invalid, its commands are not whole scopes (<see cref="IslandRequestValidator"/>), or its bounds
     /// are further than 2^24 pixels from the page origin.
     /// </exception>
-    /// <exception cref="NotSupportedException">The request asks for <see cref="IslandBackground.Backdrop"/> (T25.06.03).</exception>
     /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
     /// <exception cref="ResourceLimitExceededException">The island has more pixels than <c>MaxRasterIslandPixels</c> or does not fit in the memory budget, or the time budget is spent.</exception>
     internal RasterIsland Render(IslandRequest request, CancellationToken ct)
@@ -91,12 +93,7 @@ internal sealed class RasterIslandRenderer
         ArgumentNullException.ThrowIfNull(request);
         ct.ThrowIfCancellationRequested();
         IslandRequestValidator.Validate(request);
-        if (request.Background == IslandBackground.Backdrop)
-        {
-            throw new NotSupportedException("The managed rasterizer cannot render an island with its backdrop yet: the backdrop is added by T25.06.03.");
-        }
-
-        Grid grid = Snap(request);
+        var grid = IslandGrid.Snap(request.Bounds, request.Dpi);
         ResourceBudget? owned = null;
         ResourceBudget budget = _options.Budget
             ?? (owned = new ResourceBudget(ResourceLimits.Server, new DiagnosticsReporter(_options.Diagnostics ?? DiagnosticsSinks.Null), ct));
@@ -110,17 +107,15 @@ internal sealed class RasterIslandRenderer
         }
     }
 
-    private RasterIsland RenderGrid(IslandRequest request, Grid grid, ResourceBudget budget, CancellationToken ct)
+    private RasterIsland RenderGrid(IslandRequest request, IslandGrid grid, ResourceBudget budget, CancellationToken ct)
     {
         long limit = _options.Limits.MaxRasterIslandPixels;
-        long pixels = (long)grid.Width * grid.Height;
+        long pixels = grid.PixelCount;
         if (pixels > limit)
         {
             budget.Diagnostics.ThrowLimitExceeded(LimitIds.MaxRasterIslandPixels, limit, pixels, new DiagnosticLocation(PageIndex: request.Page.Info.Index));
         }
 
-        float scale = (float)(request.Dpi / 72.0);
-        var device = new Matrix3x2(scale, 0f, 0f, scale, -(float)grid.Left, -(float)grid.Top);
         using var pool = new SurfacePool(budget);
         Surface surface = pool.Rent(grid.Width, grid.Height);
         var context = new RenderContext(
@@ -129,7 +124,7 @@ internal sealed class RasterIslandRenderer
             budget,
             _options.Limits,
             diagnostics: null,
-            device,
+            grid.DeviceTransform,
             antialias: true,
             interpolationOverride: null,
             _simd,
@@ -140,21 +135,28 @@ internal sealed class RasterIslandRenderer
             StrokeOutlineCacheBytes = _options.StrokeOutlineCacheBytes,
         };
 
-        if (request.Background == IslandBackground.PageBackground && request.Page.Background is { } background)
+        // The backdrop of an island starts with the page background, like a whole page does.
+        if (request.Background != IslandBackground.Transparent && request.Page.Background is { } background)
         {
             (byte red, byte green, byte blue, byte alpha) = SoftMaskRenderer.PremultipliedBackdrop(background);
             surface.Fill(red, green, blue, alpha);
         }
 
-        var executor = new CommandExecutor();
         if (request.SubListId is { } subList)
         {
-            executor.RenderSubList(request.Page, subList, context);
+            // A sub-list has no place on the page and no page content before it: its backdrop is the page background alone.
+            _executor.RenderSubList(request.Page, subList, context);
+        }
+        else if (request.Background == IslandBackground.Backdrop)
+        {
+            int first = request.FirstCommand;
+            var backdrop = IslandBackdrop.Collect(request.Page, first, first + request.CommandCount, grid.Placement);
+            _executor.RenderSpans(request.Page, context, backdrop.Spans);
         }
         else
         {
             using var prefix = IslandScopePrefix.Collect(request.Page, request.FirstCommand);
-            executor.RenderRange(request.Page, context, prefix.Indices, request.FirstCommand, request.FirstCommand + request.CommandCount);
+            _executor.RenderRange(request.Page, context, prefix.Indices, request.FirstCommand, request.FirstCommand + request.CommandCount);
         }
 
         // The pixels of the surface become the image of the island without a copy; the pool no longer tracks the surface.
@@ -173,7 +175,7 @@ internal sealed class RasterIslandRenderer
 
         try
         {
-            var island = new RasterIsland(image, grid.Placement(request.Dpi), request.Dpi);
+            var island = new RasterIsland(image, grid.Placement, request.Dpi);
             pool.Complete();
             return island;
         }
@@ -181,112 +183,6 @@ internal sealed class RasterIslandRenderer
         {
             image.Dispose();
             throw;
-        }
-    }
-
-    // Snaps the bounds outward to the pixel grid of the resolution: floor of the left and top edge, ceiling of the right and bottom edge.
-    private static Grid Snap(IslandRequest request)
-    {
-        RectangleF bounds = request.Bounds;
-        float dpi = request.Dpi;
-        double left = Math.Floor(Device(bounds.Left, dpi));
-        double top = Math.Floor(Device(bounds.Top, dpi));
-        double right = Math.Ceiling(Device(bounds.Right, dpi));
-        double bottom = Math.Ceiling(Device(bounds.Bottom, dpi));
-
-        // Bounds that are smaller than the resolution of a double still cover a pixel.
-        if (right <= left)
-        {
-            right = left + 1.0;
-        }
-
-        if (bottom <= top)
-        {
-            bottom = top + 1.0;
-        }
-
-        if (Math.Abs(left) > MaxDeviceOffset || Math.Abs(top) > MaxDeviceOffset || Math.Abs(right) > MaxDeviceOffset || Math.Abs(bottom) > MaxDeviceOffset)
-        {
-            throw new ArgumentException(
-                string.Create(
-                    CultureInfo.InvariantCulture,
-                    $"The bounds ({bounds.X}, {bounds.Y}, {bounds.Width}, {bounds.Height}) pt at {dpi} dpi reach further than {MaxDeviceOffset} pixels from the page origin, which an island cannot place exactly."),
-                nameof(request));
-        }
-
-        return new Grid((long)left, (long)top, (long)right, (long)bottom);
-    }
-
-    // The same arithmetic as IslandBounds and IslandResolution: the product of two floats is exact in double, and the division rounds once.
-    private static double Device(float point, float dpi)
-    {
-        return (double)point * dpi / 72.0;
-    }
-
-    // The float for the grid line at a whole device pixel, on the inner side of the island (IslandBounds.Bounds): the smallest float whose
-    // device position is not below the line for a lower edge, or the largest whose position is not above it for an upper edge.
-    private static float InnerEdge(double devicePixel, float dpi, bool isLowerEdge)
-    {
-        float edge = (float)(devicePixel * 72.0 / dpi);
-        if (isLowerEdge)
-        {
-            while (Device(edge, dpi) < devicePixel)
-            {
-                edge = MathF.BitIncrement(edge);
-            }
-
-            for (float below = MathF.BitDecrement(edge); Device(below, dpi) >= devicePixel; below = MathF.BitDecrement(edge))
-            {
-                edge = below;
-            }
-        }
-        else
-        {
-            while (Device(edge, dpi) > devicePixel)
-            {
-                edge = MathF.BitDecrement(edge);
-            }
-
-            for (float above = MathF.BitIncrement(edge); Device(above, dpi) <= devicePixel; above = MathF.BitIncrement(edge))
-            {
-                edge = above;
-            }
-        }
-
-        return edge;
-    }
-
-    // The island on the grid: the device pixel of its left and top edge and of the edges after its last column and row. The offsets are
-    // at most 2^24 in magnitude and the size is the difference, so it fits an int whenever the pixel limit was not far above it.
-    private readonly struct Grid
-    {
-        internal Grid(long left, long top, long right, long bottom)
-        {
-            Left = left;
-            Top = top;
-            Right = right;
-            Bottom = bottom;
-        }
-
-        internal long Left { get; }
-
-        internal long Top { get; }
-
-        internal long Right { get; }
-
-        internal long Bottom { get; }
-
-        internal int Width => checked((int)(Right - Left));
-
-        internal int Height => checked((int)(Bottom - Top));
-
-        internal RectangleF Placement(float dpi)
-        {
-            return RectangleF.FromEdges(
-                InnerEdge(Left, dpi, true),
-                InnerEdge(Top, dpi, true),
-                InnerEdge(Right, dpi, false),
-                InnerEdge(Bottom, dpi, false));
         }
     }
 }

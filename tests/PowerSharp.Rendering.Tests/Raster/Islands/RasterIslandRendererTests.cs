@@ -510,20 +510,6 @@ public sealed class RasterIslandRendererTests
     }
 
     [TestMethod]
-    public void BackdropRequest_IsNotSupportedUntilTheBackdropIsAdded()
-    {
-        using var rig = new Rig();
-        var builder = new DisplayListBuilder(new SizeF(100f, 80f));
-        OpaqueLayer(builder, s_blue);
-        DisplayList page = builder.Build();
-        (int first, int count) = LayerRange(page);
-
-        NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => rig.Render(IslandRequest.ForCommandRange(page, first, count, new RectangleF(0, 0, 50, 50), 72f, IslandBackground.Backdrop)));
-
-        StringAssert.Contains(exception.Message, "T25.06.03");
-    }
-
-    [TestMethod]
     public void CancelledToken_Throws()
     {
         using var rig = new Rig();
