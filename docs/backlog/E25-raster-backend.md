@@ -213,11 +213,11 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.03.02 — Gradient lookup table
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T25.03.01
 - Spec: FR-RAS-135, FR-RAS-136, FR-RAS-139, FR-RAS-140
-- Files: src/PowerSharp.Rendering/Raster/Paints/GradientLut.cs, src/PowerSharp.Rendering/Raster/Paints/GradientLutCache.cs, src/PowerSharp.Graphics/Math/DeterministicMath.cs
+- Files: src/PowerSharp.Rendering/Raster/Paints/GradientLut.cs, src/PowerSharp.Rendering/Raster/Paints/GradientLutCache.cs, tests/PowerSharp.Rendering.Tests/Raster/Common/DeterministicMathTests.cs (DeterministicMath itself is in src/PowerSharp.Primitives/Numerics)
 - Done when: Each gradient builds a 1,024-entry premultiplied RGBA8 table in which entry k stands for t = k ÷ 1023; stops are interpolated in float32 in the paint's interpolation space (`Srgb` on encoded components; `LinearSrgb` by linearizing with the sRGB transfer function, interpolating and re-encoding) and alpha mode (`Premultiplied` or `Straight`), and each premultiplied component is rounded half up to 8 bits; equal-offset stops make a hard edge where the later stop wins for t above the offset; a single stop gives a constant table; lookups use round(t × 1023) after the extend mapping, with no dithering; tables are cached per paint ID within a page; transcendental functions used by the rasterizer (the sRGB transfer functions here, `Exp` for blur kernels, `Atan2` for sweep gradients) come from `DeterministicMath`, which uses fixed polynomials in a fixed operation order instead of the platform C runtime behind `Math` and `MathF`, so tables are identical on every RID.
 - Tests: tests/PowerSharp.Rendering.Tests/Raster/Paints/GradientLutTests.cs (black-to-white entries at k = 0, 511, 512 and 1023; a hard stop at 0.5 switching between entries 511 and 512; the `LinearSrgb` midpoint of black to white equal to 188; a constant table for a single stop; identical tables from repeated builds) and tests/PowerSharp.Rendering.Tests/Raster/Common/DeterministicMathTests.cs (maximum error against `double` references over dense grids, and golden bit patterns for 1,000 inputs that every Tier 1 leg must reproduce).
 
