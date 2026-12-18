@@ -8011,7 +8011,6 @@ static PowerSharp.AgentInterface.Views.DescribeOptions.operator ==(PowerSharp.Ag
 static PowerSharp.AgentInterface.Views.Describer.Describe(this PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.Views.DescribeOptions? options = null) -> PowerSharp.AgentInterface.Views.DeckView!
 PowerSharp.Formatting.BackgroundProperties
 PowerSharp.Formatting.BackgroundProperties.<Clone>$() -> PowerSharp.Formatting.BackgroundProperties!
-PowerSharp.Formatting.BackgroundProperties.BackgroundProperties(PowerSharp.Formatting.Fill! fill, bool shadeToTitle = false) -> void
 PowerSharp.Formatting.BackgroundProperties.Equals(PowerSharp.Formatting.BackgroundProperties? other) -> bool
 PowerSharp.Formatting.BackgroundProperties.Fill.get -> PowerSharp.Formatting.Fill!
 PowerSharp.Formatting.BackgroundProperties.Fill.init -> void
@@ -9836,3 +9835,6 @@ PowerSharp.Security.WriteProtectionSettings.SpinCount.init -> void
 PowerSharp.Security.WriteProtectionSettings.WriteProtectionSettings() -> void
 static PowerSharp.Security.WriteProtectionSettings.operator !=(PowerSharp.Security.WriteProtectionSettings? left, PowerSharp.Security.WriteProtectionSettings? right) -> bool
 static PowerSharp.Security.WriteProtectionSettings.operator ==(PowerSharp.Security.WriteProtectionSettings? left, PowerSharp.Security.WriteProtectionSettings? right) -> bool
+PowerSharp.Formatting.BackgroundProperties.BackgroundProperties(PowerSharp.Formatting.Fill! fill, PowerSharp.Formatting.EffectProperties? effects = null, bool shadeToTitle = false) -> void
+PowerSharp.Formatting.BackgroundProperties.Effects.get -> PowerSharp.Formatting.EffectProperties?
+PowerSharp.Formatting.BackgroundProperties.Effects.init -> void

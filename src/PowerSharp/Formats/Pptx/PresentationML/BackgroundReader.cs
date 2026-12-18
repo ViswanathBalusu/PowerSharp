@@ -25,14 +25,16 @@ namespace PowerSharp.Formats.Pptx.PresentationML;
 /// <b>Mapping.</b> <c>bwMode</c> maps to <see cref="SlideBackground.BlackWhiteMode"/> (absent stays <see langword="null"/>, a token outside the schema is kept). The first of <c>p:bgPr</c>
 /// and <c>p:bgRef</c> is mapped, so that <see cref="SlideBackground.Properties"/> and <see cref="SlideBackground.StyleReference"/> exclude each other; a second choice, which the
 /// schema does not allow, and any other element of <c>p:bg</c> are preserved on the background in the order of the file, as are its attributes that the reader does not know
-/// (SR-FMT-111). <c>p:bgPr</c> maps <c>shadeToTitle</c> (absent: <see langword="false"/>) and the fill through <see cref="FillReader"/> (SR-FMT-003); a <c>p:bgPr</c> without a
-/// fill, which the schema requires, reads as <see cref="Fill.None"/> with PS0410. <c>p:bgRef</c> maps <c>idx</c> (required; a missing value is 0 with PS0410, one beyond
-/// <see cref="int.MaxValue"/> is clamped with PS1007) and the first color choice.
+/// (SR-FMT-111). <c>p:bgPr</c> maps <c>shadeToTitle</c> (absent: <see langword="false"/>), the fill through <see cref="FillReader"/> (SR-FMT-003) and <c>a:effectLst</c>
+/// through <see cref="EffectListReader"/> to <see cref="BackgroundProperties.Effects"/> (SR-FMT-041, SR-FMT-060; an empty list is <see cref="EffectList.Empty"/>, an absent one
+/// <see langword="null"/>); a <c>p:bgPr</c> without a fill, which the schema requires, reads as <see cref="Fill.None"/> with PS0410. <c>p:bgRef</c> maps <c>idx</c> (required; a
+/// missing value is 0 with PS0410, one beyond <see cref="int.MaxValue"/> is clamped with PS1007) and the first color choice.
 /// </para>
 /// <para>
-/// <b>What is kept beside the records.</b> The effect properties of <c>p:bgPr</c> (<c>a:effectLst</c> or <c>a:effectDag</c>) are kept as raw XML until the effect records exist
-/// (T10.03.02), and so are the other children of <c>p:bgPr</c> (<c>p:extLst</c>) and the elements of <c>p:bgRef</c> that are not its color. They are in
-/// <see cref="BackgroundReadDetails"/> on the background, together with the details of the fill and whether the file wrote <c>shadeToTitle</c>. Content of <c>p:bgPr</c> in an
+/// <b>What is kept beside the records.</b> An <c>a:effectDag</c> is kept as raw XML until the effect DAG record exists (T10.03.03), with
+/// <see cref="BackgroundProperties.Effects"/> left <see langword="null"/>; the first of <c>a:effectLst</c> and <c>a:effectDag</c> is the effect properties, a second one is kept
+/// with the other children of <c>p:bgPr</c> (<c>p:extLst</c>), and so are the elements of <c>p:bgRef</c> that are not its color. They are in
+/// <see cref="BackgroundReadDetails"/> on the background, together with the details of the fill and of the effect list and whether the file wrote <c>shadeToTitle</c>. Content of <c>p:bgPr</c> in an
 /// ignorable namespace is left out of the processed view and goes to the preserved content of the background, in <c>p:bg</c> rather than in <c>p:bgPr</c>.
 /// </para>
 /// <para>
@@ -198,7 +200,9 @@ internal static class BackgroundReader
             bool shadeDeclared = reader.GetAttribute(ShadeToTitleAttribute) is not null;
             bool shadeToTitle = values.TryReadBoolean(ShadeToTitleAttribute, out bool shade) && shade;
             FillReadResult? fill = null;
-            string? effects = null;
+            bool hasEffects = false;
+            EffectListReadResult? effects = null;
+            string? effectDag = null;
             ImmutableArray<string>.Builder? extras = null;
             DiagnosticLocation location = reader.CurrentLocation();
             if (!reader.IsEmptyElement)
@@ -210,9 +214,16 @@ internal static class BackgroundReader
                     {
                         fill = FillReader.Read(_context, reader, _host);
                     }
-                    else if (effects is null && IsEffectProperties(reader))
+                    else if (!hasEffects && EffectListReader.IsEffectList(reader))
                     {
-                        effects = reader.ReadRawElement(out _);
+                        hasEffects = true;
+                        effects = EffectListReader.Read(_context, reader, _host);
+                    }
+                    else if (!hasEffects && EffectListReader.IsEffectProperties(reader))
+                    {
+                        // a:effectDag has no record until T10.03.03; it is kept as read.
+                        hasEffects = true;
+                        effectDag = reader.ReadRawElement(out _);
                     }
                     else
                     {
@@ -226,11 +237,12 @@ internal static class BackgroundReader
                 _context.Scope.Diagnostics.Report(s_missingValue, location, default, "bgPr:fill");
             }
 
-            _background.Properties = new BackgroundProperties(fill?.Fill ?? Fill.None, shadeToTitle);
+            _background.Properties = new BackgroundProperties(fill?.Fill ?? Fill.None, effects?.List, shadeToTitle);
             _background.SetReadDetails(new BackgroundReadDetails(
                 fill?.Details ?? FillReadDetails.Empty,
                 shadeDeclared,
-                effects,
+                effects?.Details,
+                effectDag,
                 extras?.ToImmutable() ?? [],
                 []));
         }
@@ -245,14 +257,9 @@ internal static class BackgroundReader
             _background.StyleReference = new BackgroundStyleReference(index, color);
             if (!extras.Elements.IsEmpty)
             {
-                _background.SetReadDetails(new BackgroundReadDetails(null, shadeToTitleDeclared: false, null, [], extras.Elements));
+                _background.SetReadDetails(new BackgroundReadDetails(null, shadeToTitleDeclared: false, null, null, [], extras.Elements));
             }
         }
 
-        private static bool IsEffectProperties(PptxPartReader reader)
-        {
-            return string.Equals(reader.NamespaceURI, PptxNames.DrawingMl, StringComparison.Ordinal)
-                && reader.LocalName is "effectLst" or "effectDag";
-        }
     }
 }

@@ -10,12 +10,19 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Formatting;
 
 /// <summary>
-/// The declared properties of a background (<c>p:bgPr</c>, ECMA-376 Part 1 §19.3.1.2; spec 10 section 3.3, FR-FMT-072): the fill that covers the page and the
-/// <c>shadeToTitle</c> flag. The effect properties of <c>p:bgPr</c> arrive with the effect records of chapter 10 (S10.03): until then they are kept as they were read and
-/// written back, and a background that declares none is written with an empty <c>a:effectLst</c>, as PowerPoint does (SR-FMT-041).
+/// The declared properties of a background (<c>p:bgPr</c>, ECMA-376 Part 1 §19.3.1.2; spec 10 section 3.3, FR-FMT-072, SR-FMT-041): the fill that covers the page, the
+/// effect properties and the <c>shadeToTitle</c> flag.
 /// </summary>
 /// <remarks>
+/// <para>
+/// <see cref="Effects"/> is the <c>EG_EffectProperties</c> child of <c>p:bgPr</c>: an <see cref="EffectList"/> (<c>a:effectLst</c>), or <see langword="null"/> when the
+/// background declares no effects. A background without effects is written with an empty <c>a:effectLst</c>, as PowerPoint does (SR-FMT-041), so
+/// <see langword="null"/> and <see cref="EffectList.Empty"/> write the same. An effect DAG (<c>a:effectDag</c>) that a file declares has no record yet (T10.03.03): it reads
+/// as <see langword="null"/> and is kept as read beside the record, and written back while <see cref="Effects"/> stays <see langword="null"/>.
+/// </para>
+/// <para>
 /// <see cref="ShadeToTitle"/> is preserved but not rendered (spec 10 section 6.16). The record is immutable and has value equality, so it can be shared between pages.
+/// </para>
 /// </remarks>
 public sealed record BackgroundProperties
 {
@@ -23,12 +30,14 @@ public sealed record BackgroundProperties
 
     /// <summary>Initializes the properties of a background.</summary>
     /// <param name="fill">The fill of the background (the <c>EG_FillProperties</c> child of <c>p:bgPr</c>).</param>
+    /// <param name="effects">The effect properties of the background (the <c>EG_EffectProperties</c> child of <c>p:bgPr</c>), or <see langword="null"/> for none.</param>
     /// <param name="shadeToTitle">The value of <c>p:bgPr@shadeToTitle</c>, which is <see langword="false"/> by default.</param>
     /// <exception cref="ArgumentNullException"><paramref name="fill"/> is <see langword="null"/>.</exception>
-    public BackgroundProperties(Fill fill, bool shadeToTitle = false)
+    public BackgroundProperties(Fill fill, EffectProperties? effects = null, bool shadeToTitle = false)
     {
         ArgumentNullException.ThrowIfNull(fill);
         _fill = fill;
+        Effects = effects;
         ShadeToTitle = shadeToTitle;
     }
 
@@ -43,6 +52,12 @@ public sealed record BackgroundProperties
             _fill = value;
         }
     }
+
+    /// <summary>
+    /// Gets the effect properties of the background (<c>a:effectLst</c>), or <see langword="null"/> when it declares none; both are written as an empty
+    /// <c>a:effectLst</c> (SR-FMT-041).
+    /// </summary>
+    public EffectProperties? Effects { get; init; }
 
     /// <summary>Gets a value indicating whether the background is shaded to the title (<c>shadeToTitle</c>, default <see langword="false"/>); preserved, not rendered.</summary>
     public bool ShadeToTitle { get; init; }
@@ -104,7 +119,8 @@ public sealed record BackgroundStyleReference
 /// </para>
 /// <para>
 /// Content of <c>p:bg</c> that the model does not understand, such as an element in an extension namespace, is kept in <see cref="ModelNode.Preserved"/> in the order of the file
-/// (SR-FMT-111). What <c>p:bgPr</c> and <c>p:bgRef</c> hold that no record maps (the effect properties, the extension list, a second color) is kept beside the records for the writer.
+/// (SR-FMT-111). What <c>p:bgPr</c> and <c>p:bgRef</c> hold that no record maps (the details of the fill and the effect list, an effect DAG, the extension list, a second
+/// color) is kept beside the records for the writer.
 /// </para>
 /// </remarks>
 public sealed class SlideBackground : ModelNode
@@ -141,10 +157,15 @@ public sealed class SlideBackground : ModelNode
             }
             else
             {
-                // The details of the fill belong to the fill that was read; what the file kept of the effects and the extensions stays with the properties.
+                // The details of the fill and of the effects belong to the values that were read; what the file kept of the extensions stays with the properties.
                 if (_properties is not null && !Equals(_properties.Fill, value.Fill))
                 {
                     details = details?.WithoutFill();
+                }
+
+                if (_properties is not null && !Equals(_properties.Effects, value.Effects))
+                {
+                    details = details?.WithoutEffects();
                 }
 
                 if (_styleReference is not null)
@@ -326,27 +347,30 @@ public sealed class SlideBackground : ModelNode
 
 /// <summary>
 /// What the reader of <c>p:bg</c> keeps beside <see cref="BackgroundProperties"/> and <see cref="BackgroundStyleReference"/>, which the writer gives back (spec 10 SR-FMT-041,
-/// SR-FMT-111): the details of the fill, whether the file wrote <c>shadeToTitle</c>, the effect properties that the model does not hold yet (T10.03.02), the children of
-/// <c>p:bgPr</c> that no record maps and the content of <c>p:bgRef</c> that no record maps. The object is immutable.
+/// SR-FMT-111): the details of the fill and of the effect list, whether the file wrote <c>shadeToTitle</c>, an effect DAG that the model does not hold yet (T10.03.03), the
+/// children of <c>p:bgPr</c> that no record maps and the content of <c>p:bgRef</c> that no record maps. The object is immutable.
 /// </summary>
 internal sealed class BackgroundReadDetails
 {
     /// <summary>Initializes the details.</summary>
     /// <param name="fill">What the fill records cannot hold of the fill of <c>p:bgPr</c>, or <see langword="null"/>.</param>
     /// <param name="shadeToTitleDeclared">Whether the file wrote <c>shadeToTitle</c>, which the writer leaves out at its default otherwise.</param>
-    /// <param name="effectsXml">The first <c>a:effectLst</c> or <c>a:effectDag</c> child of <c>p:bgPr</c> as raw XML, or <see langword="null"/> when it had none.</param>
+    /// <param name="effects">What the effect records cannot hold of the <c>a:effectLst</c> of <c>p:bgPr</c>, or <see langword="null"/>.</param>
+    /// <param name="effectDagXml">The <c>a:effectDag</c> child of <c>p:bgPr</c> as raw XML, when it was the first effect properties of the element; otherwise <see langword="null"/>.</param>
     /// <param name="propertiesExtras">The other children of <c>p:bgPr</c> after the fill, as raw XML in document order: the <c>p:extLst</c> and unknown elements.</param>
     /// <param name="referenceExtras">The children of <c>p:bgRef</c> that are not its color (a second color, unknown elements), as raw XML in document order.</param>
     public BackgroundReadDetails(
         FillReadDetails? fill,
         bool shadeToTitleDeclared,
-        string? effectsXml,
+        EffectListReadDetails? effects,
+        string? effectDagXml,
         ImmutableArray<string> propertiesExtras,
         ImmutableArray<string> referenceExtras)
     {
         Fill = fill;
         ShadeToTitleDeclared = shadeToTitleDeclared;
-        EffectsXml = effectsXml;
+        Effects = effects is { IsEmpty: false } ? effects : null;
+        EffectDagXml = effectDagXml;
         PropertiesExtras = propertiesExtras.IsDefault ? [] : propertiesExtras;
         ReferenceExtras = referenceExtras.IsDefault ? [] : referenceExtras;
     }
@@ -357,8 +381,11 @@ internal sealed class BackgroundReadDetails
     /// <summary>Gets a value indicating whether the file wrote <c>p:bgPr@shadeToTitle</c>.</summary>
     public bool ShadeToTitleDeclared { get; }
 
-    /// <summary>Gets the effect properties of <c>p:bgPr</c> as raw XML, or <see langword="null"/> when the file declared none.</summary>
-    public string? EffectsXml { get; }
+    /// <summary>Gets what the effect records cannot hold of the effect list of <c>p:bgPr</c>, or <see langword="null"/> when they hold it completely.</summary>
+    public EffectListReadDetails? Effects { get; }
+
+    /// <summary>Gets the effect DAG of <c>p:bgPr</c> as raw XML, or <see langword="null"/> when the file declared none; the model has no record for it yet (T10.03.03).</summary>
+    public string? EffectDagXml { get; }
 
     /// <summary>Gets the other children of <c>p:bgPr</c> behind the effects, as raw XML in document order.</summary>
     public ImmutableArray<string> PropertiesExtras { get; }
@@ -367,27 +394,35 @@ internal sealed class BackgroundReadDetails
     public ImmutableArray<string> ReferenceExtras { get; }
 
     /// <summary>Gets a value indicating whether the details hold nothing the writer needs.</summary>
-    public bool IsEmpty => Fill is null && !ShadeToTitleDeclared && EffectsXml is null && PropertiesExtras.IsEmpty && ReferenceExtras.IsEmpty;
+    public bool IsEmpty =>
+        Fill is null && !ShadeToTitleDeclared && Effects is null && EffectDagXml is null && PropertiesExtras.IsEmpty && ReferenceExtras.IsEmpty;
 
     /// <summary>Gives the details without those of the fill, for properties that replaced the fill.</summary>
     /// <returns>The details, or <see langword="null"/> when nothing is left.</returns>
     public BackgroundReadDetails? WithoutFill()
     {
-        return Normalize(new BackgroundReadDetails(null, ShadeToTitleDeclared, EffectsXml, PropertiesExtras, ReferenceExtras));
+        return Normalize(new BackgroundReadDetails(null, ShadeToTitleDeclared, Effects, EffectDagXml, PropertiesExtras, ReferenceExtras));
+    }
+
+    /// <summary>Gives the details without those of the effects (the details of the list and the effect DAG), for properties that replaced the effects.</summary>
+    /// <returns>The details, or <see langword="null"/> when nothing is left.</returns>
+    public BackgroundReadDetails? WithoutEffects()
+    {
+        return Normalize(new BackgroundReadDetails(Fill, ShadeToTitleDeclared, null, null, PropertiesExtras, ReferenceExtras));
     }
 
     /// <summary>Gives the details of the style reference only, for a background that no longer has properties.</summary>
     /// <returns>The details, or <see langword="null"/> when nothing is left.</returns>
     public BackgroundReadDetails? WithoutProperties()
     {
-        return Normalize(new BackgroundReadDetails(null, shadeToTitleDeclared: false, null, [], ReferenceExtras));
+        return Normalize(new BackgroundReadDetails(null, shadeToTitleDeclared: false, null, null, [], ReferenceExtras));
     }
 
     /// <summary>Gives the details of the properties only, for a background that no longer has a style reference.</summary>
     /// <returns>The details, or <see langword="null"/> when nothing is left.</returns>
     public BackgroundReadDetails? WithoutReference()
     {
-        return Normalize(new BackgroundReadDetails(Fill, ShadeToTitleDeclared, EffectsXml, PropertiesExtras, []));
+        return Normalize(new BackgroundReadDetails(Fill, ShadeToTitleDeclared, Effects, EffectDagXml, PropertiesExtras, []));
     }
 
     private static BackgroundReadDetails? Normalize(BackgroundReadDetails details)

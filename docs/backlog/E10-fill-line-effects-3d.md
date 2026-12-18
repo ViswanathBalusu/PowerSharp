@@ -222,7 +222,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.03.02 — Effect list reader and writer
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T10.03.01, T10.01.05
 - Spec: SR-FMT-060, SR-FMT-061, SR-FMT-062, SR-FMT-063, SR-FMT-064, SR-FMT-065, SR-FMT-066, SR-FMT-067, SR-FMT-068, SR-FMT-069, SR-FMT-113

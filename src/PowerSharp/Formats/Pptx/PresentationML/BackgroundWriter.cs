@@ -18,8 +18,9 @@ namespace PowerSharp.Formats.Pptx.PresentationML;
 /// <b>Content.</b> A background that declares neither <see cref="SlideBackground.Properties"/> nor <see cref="SlideBackground.StyleReference"/> writes nothing, so that the page
 /// inherits its background. Otherwise <c>p:bg</c> is written with <c>bwMode</c> when the background declares a mode (an unknown mode as the token that the file had), the content that
 /// the page kept at the anchors of <c>p:bg</c>, and one of <c>p:bgPr</c> and <c>p:bgRef</c>. <c>p:bgPr</c> writes <c>shadeToTitle</c> (left out at <see langword="false"/> unless the file wrote
-/// it), the fill through <see cref="FillWriter"/>, the effect properties and the other children that the reader kept. When the background declares no effects the writer emits an
-/// empty <c>a:effectLst</c>, as PowerPoint does (SR-FMT-041). <c>p:bgRef</c> writes <c>idx</c>, its color and the elements that the reader kept.
+/// it), the fill through <see cref="FillWriter"/>, the effect list through <see cref="EffectListWriter"/> (or the effect DAG that the reader kept, while the properties declare
+/// no effects) and the other children that the reader kept. When the background declares no effects the writer emits an empty <c>a:effectLst</c>, as PowerPoint does
+/// (SR-FMT-041). <c>p:bgRef</c> writes <c>idx</c>, its color and the elements that the reader kept.
 /// </para>
 /// <para>
 /// <b>Relationships.</b> A picture background needs the <see cref="IBlipWriteHost"/> of the part that is written, which creates its image relationships; a background that has an
@@ -58,6 +59,7 @@ internal static class BackgroundWriter
         if (background is { Properties: { } properties })
         {
             FillWriter.RegisterNamespaces(namespaces, properties.Fill, background.ReadDetails?.Fill);
+            EffectListWriter.RegisterNamespaces(namespaces, properties.Effects as EffectList ?? EffectList.Empty, background.ReadDetails?.Effects);
         }
 
         if (background is { StyleReference: not null })
@@ -110,15 +112,19 @@ internal static class BackgroundWriter
         writer.StartElement(P, "bgPr", s_propertiesOrder);
         writer.WriteBoolean("shadeToTitle", properties.ShadeToTitle, details is { ShadeToTitleDeclared: true } ? null : false);
         _ = FillWriter.Write(writer, properties.Fill, host, details?.Fill, A);
-        if (details?.EffectsXml is { } effects)
+        if (properties.Effects is EffectList list)
         {
-            writer.Writer.WriteRaw(effects);
+            _ = EffectListWriter.Write(writer, list, host, details?.Effects, A);
+        }
+        else if (details?.EffectDagXml is { } effectDag)
+        {
+            // The effect DAG has no record yet (T10.03.03): it goes back as it was read while the properties declare no other effects.
+            writer.Writer.WriteRaw(effectDag);
         }
         else
         {
             // PowerPoint always writes the effect list, empty when the background has no effects (SR-FMT-041).
-            writer.StartElement(A, "effectLst");
-            writer.EndElement();
+            _ = EffectListWriter.Write(writer, EffectList.Empty, host, null, A);
         }
 
         if (details is not null)

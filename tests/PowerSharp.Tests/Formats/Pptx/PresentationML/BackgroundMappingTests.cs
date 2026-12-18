@@ -9,6 +9,7 @@ using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formatting;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Pictures;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
@@ -69,7 +70,7 @@ public sealed class BackgroundMappingTests
         // A pattern.
         "<p:bg><p:bgPr><a:pattFill prst=\"pct5\"><a:fgClr><a:srgbClr val=\"FF0000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill><a:effectLst/></p:bgPr></p:bg>",
 
-        // The effects that the model does not hold yet are kept as read.
+        // An effect list maps to the effect records and is written back from them; an effect DAG is kept as read until it has a record (T10.03.03).
         "<p:bg><p:bgPr><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill><a:effectLst><a:outerShdw blurRad=\"50800\" dist=\"38100\" dir=\"2700000\" algn=\"tl\" rotWithShape=\"0\">"
         + "<a:prstClr val=\"black\"><a:alpha val=\"40000\"/></a:prstClr></a:outerShdw></a:effectLst></p:bgPr></p:bg>",
         "<p:bg><p:bgPr><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill><a:effectDag><a:cont type=\"tree\"/></a:effectDag></p:bgPr></p:bg>",
@@ -200,8 +201,10 @@ public sealed class BackgroundMappingTests
     [TestMethod]
     public void Records_HaveValueEquality_AndRejectWhatTheSchemaCannotHold()
     {
-        Assert.AreEqual(new BackgroundProperties(Fill.None, true), new BackgroundProperties(Fill.None, true));
-        Assert.AreNotEqual(new BackgroundProperties(Fill.None, true), new BackgroundProperties(Fill.None, false));
+        Assert.AreEqual(new BackgroundProperties(Fill.None, shadeToTitle: true), new BackgroundProperties(Fill.None, shadeToTitle: true));
+        Assert.AreNotEqual(new BackgroundProperties(Fill.None, shadeToTitle: true), new BackgroundProperties(Fill.None, shadeToTitle: false));
+        Assert.AreEqual(new BackgroundProperties(Fill.None, new EffectList(Glow: new Glow(ColorSpec.FromSrgb(1, 1, 1)))), new BackgroundProperties(Fill.None, new EffectList(Glow: new Glow(ColorSpec.FromSrgb(1, 1, 1)))));
+        Assert.AreNotEqual(new BackgroundProperties(Fill.None), new BackgroundProperties(Fill.None, EffectList.Empty), "No effects declared differs from the explicit empty list.");
         Assert.AreEqual(new BackgroundStyleReference(5, ColorSpec.FromSrgb(1, 1, 1)), new BackgroundStyleReference(5, ColorSpec.FromSrgb(1, 1, 1)));
         Assert.AreNotEqual(new BackgroundStyleReference(5), new BackgroundStyleReference(6));
         _ = Assert.ThrowsExactly<ArgumentNullException>(() => new BackgroundProperties(null!));
@@ -257,7 +260,7 @@ public sealed class BackgroundMappingTests
         using Outcome outcome = Read("<p:bg><p:bgPr><a:solidFill><a:srgbClr val=\"FF0000\"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>" + Tree);
 
         SlideBackground background = outcome.Slide.Background;
-        Assert.AreEqual(new BackgroundProperties(Fill.Solid(ColorSpec.FromSrgb(0xFF, 0, 0)), shadeToTitle: false), background.Properties);
+        Assert.AreEqual(new BackgroundProperties(Fill.Solid(ColorSpec.FromSrgb(0xFF, 0, 0)), EffectList.Empty, shadeToTitle: false), background.Properties);
         Assert.IsNull(background.StyleReference);
         Assert.IsNull(background.BlackWhiteMode, "An absent bwMode is not declared.");
         Assert.IsFalse(background.HasPreserved);
@@ -357,7 +360,7 @@ public sealed class BackgroundMappingTests
     {
         using Outcome outcome = Read("<p:bg><p:bgPr><a:effectLst/></p:bgPr></p:bg>" + Tree);
 
-        Assert.AreEqual(new BackgroundProperties(Fill.None), outcome.Slide.Background.Properties);
+        Assert.AreEqual(new BackgroundProperties(Fill.None, EffectList.Empty), outcome.Slide.Background.Properties);
         outcome.Sink.AssertCount("PS0410", 1);
     }
 
@@ -449,15 +452,73 @@ public sealed class BackgroundMappingTests
     }
 
     [TestMethod]
-    public void RoundTrip_TheEffectsOfTheBackground_AreKeptAsRead()
+    [Requirement("SR-FMT-060")]
+    public void RoundTrip_TheEffectListOfTheBackground_MapsToTheEffectRecords_AndIsWrittenBack()
     {
         string effects = "<a:effectLst><a:glow rad=\"101600\"><a:srgbClr val=\"FF0000\"/></a:glow></a:effectLst>";
         using Outcome outcome = Read("<p:bg><p:bgPr><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill>" + effects + "</p:bgPr></p:bg>" + Tree);
 
+        Assert.AreEqual(new EffectList(Glow: new Glow(ColorSpec.FromSrgb(0xFF, 0, 0), new Length(101_600))), outcome.Slide.Background.Properties!.Effects);
+        outcome.Sink.AssertNone();
+
         XElement bgPr = Background(WriteSlide(outcome)).Element(s_p + "bgPr")!;
 
         AssertSequence(bgPr.Elements().Select(static e => e.Name.LocalName), "solidFill", "effectLst");
-        Assert.IsTrue(XNode.DeepEquals(XElement.Parse(effects.Replace("<a:effectLst>", "<a:effectLst xmlns:a=\"" + A + "\">", StringComparison.Ordinal)), bgPr.Element(XName.Get("effectLst", A))));
+        Assert.IsTrue(XNode.DeepEquals(Normalize(XElement.Parse(effects.Replace("<a:effectLst>", "<a:effectLst xmlns:a=\"" + A + "\">", StringComparison.Ordinal))), Normalize(bgPr.Element(XName.Get("effectLst", A))!)));
+    }
+
+    [TestMethod]
+    public void Read_EffectDag_LeavesTheEffectsUndeclared_AndIsWrittenBackAsRead()
+    {
+        string dag = "<a:effectDag><a:cont type=\"tree\"><a:blur rad=\"1\"/></a:cont></a:effectDag>";
+        using Outcome outcome = Read("<p:bg><p:bgPr><a:noFill/>" + dag + "</p:bgPr></p:bg>" + Tree);
+
+        Assert.IsNull(outcome.Slide.Background.Properties!.Effects, "The effect DAG has no record until T10.03.03.");
+        AssertEquivalent("<p:bg><p:bgPr><a:noFill/>" + dag + "</p:bgPr></p:bg>", Background(WriteSlide(outcome)));
+    }
+
+    [TestMethod]
+    public void Read_ASecondEffectProperties_IsKeptBehindTheFirst()
+    {
+        string fixture = "<p:bg><p:bgPr><a:noFill/><a:effectLst><a:softEdge rad=\"5\"/></a:effectLst><a:effectDag/></p:bgPr></p:bg>";
+        using Outcome outcome = Read(fixture + Tree);
+
+        Assert.AreEqual(new EffectList(SoftEdge: new SoftEdge(new Length(5))), outcome.Slide.Background.Properties!.Effects);
+        AssertEquivalent(fixture, Background(WriteSlide(outcome)));
+    }
+
+    [TestMethod]
+    public void Edit_ReplacingTheEffects_DropsTheEffectDagAndWhatWasKeptOfTheOldList()
+    {
+        using Outcome outcome = Read(
+            "<p:bg><p:bgPr><a:noFill/><a:effectDag><a:cont/></a:effectDag></p:bgPr></p:bg>" + Tree);
+
+        outcome.Slide.Background.Properties = outcome.Slide.Background.Properties! with { Effects = new EffectList(Blur: Blur.Default) };
+
+        AssertEquivalent("<p:bg><p:bgPr><a:noFill/><a:effectLst><a:blur/></a:effectLst></p:bgPr></p:bg>", Background(WriteSlide(outcome)));
+
+        using Outcome tokens = Read("<p:bg><p:bgPr><a:noFill/><a:effectLst><a:outerShdw algn=\"middle\"/></a:effectLst></p:bgPr></p:bg>" + Tree);
+
+        tokens.Slide.Background.Properties = tokens.Slide.Background.Properties! with { Effects = new EffectList(OuterShadow: OuterShadow.Default(ColorSpec.FromSrgb(0, 0, 0)) with { Distance = new Length(1) }) };
+
+        AssertEquivalent(
+            "<p:bg><p:bgPr><a:noFill/><a:effectLst><a:outerShdw dist=\"1\"><a:srgbClr val=\"000000\"/></a:outerShdw></a:effectLst></p:bgPr></p:bg>",
+            Background(WriteSlide(tokens)),
+            "The unknown alignment and the absent color belonged to the list that was replaced.");
+    }
+
+    [TestMethod]
+    public void Write_ANewBackgroundWithEffects_WritesTheListInSchemaOrder()
+    {
+        using var presentation = Presentation.Create();
+        Slide slide = AddSlide(presentation);
+        slide.Background.Properties = new BackgroundProperties(
+            Fill.None,
+            new EffectList(SoftEdge: new SoftEdge(new Length(12_700)), Blur: new Blur(new Length(6_350), Grow: false)));
+
+        XElement actual = Background(WriteNew(slide));
+
+        AssertEquivalent("<p:bg><p:bgPr><a:noFill/><a:effectLst><a:blur rad=\"6350\" grow=\"0\"/><a:softEdge rad=\"12700\"/></a:effectLst></p:bgPr></p:bg>", actual);
     }
 
     [TestMethod]
@@ -580,7 +641,7 @@ public sealed class BackgroundMappingTests
             "<p:bg><p:bgPr shadeToTitle=\"0\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"FF0000\"/></a:gs></a:gsLst><a:lin ang=\"0\"/></a:gradFill>"
             + "<a:effectLst><a:glow rad=\"1000\"><a:srgbClr val=\"00FF00\"/></a:glow></a:effectLst></p:bgPr></p:bg>" + Tree);
 
-        outcome.Slide.Background.Properties = new BackgroundProperties(Fill.Solid(ColorSpec.FromSrgb(0, 0, 0xFF)));
+        outcome.Slide.Background.Properties = outcome.Slide.Background.Properties! with { Fill = Fill.Solid(ColorSpec.FromSrgb(0, 0, 0xFF)) };
 
         AssertEquivalent(
             "<p:bg><p:bgPr shadeToTitle=\"0\"><a:solidFill><a:srgbClr val=\"0000FF\"/></a:solidFill><a:effectLst><a:glow rad=\"1000\"><a:srgbClr val=\"00FF00\"/></a:glow></a:effectLst></p:bgPr></p:bg>",
