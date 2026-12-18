@@ -521,7 +521,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.07.03 — Reference stability after repair
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T09.07.02
 - Spec: FR-SHP-272
