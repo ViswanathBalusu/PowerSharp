@@ -55,7 +55,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.01.03 — URL policy
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T30.01.02
 - Spec: FR-WEB-005, FR-WEB-006
