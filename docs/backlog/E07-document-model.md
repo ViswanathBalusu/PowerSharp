@@ -169,7 +169,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.02.07 — PowerPoint placeholder fixture set
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T07.02.04, S21.04, T36.01.01
 - Spec: FR-DOM-102..104, FR-DOM-111

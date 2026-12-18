@@ -272,7 +272,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.03.07 — Preset shadow expansion table
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T10.03.01
 - Spec: FR-FMT-123
@@ -334,7 +334,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.04.04 — Camera preset definitions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T10.04.01
 - Spec: FR-FMT-185
@@ -344,7 +344,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.04.05 — Light rig and material definitions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T10.04.02
 - Spec: FR-FMT-186

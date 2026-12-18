@@ -115,7 +115,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.01.09 — PowerPoint fixtures for OOXML encryption
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T32.01.07
 - Spec: FR-SEC-050, FR-SEC-055, SR-SEC-002
@@ -188,7 +188,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.02.06 — PowerPoint fixtures and interop
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T32.02.04, T32.02.05
 - Spec: FR-SEC-077, FR-SEC-078
