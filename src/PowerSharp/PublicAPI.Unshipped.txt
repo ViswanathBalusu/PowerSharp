@@ -9078,3 +9078,70 @@ static readonly PowerSharp.Pictures.ScaleFactors.Identity -> PowerSharp.Pictures
 ~override PowerSharp.Pictures.PictureLocks.ToString() -> string
 ~override PowerSharp.Pictures.ScaleFactors.Equals(object obj) -> bool
 ~override PowerSharp.Pictures.ScaleFactors.ToString() -> string
+PowerSharp.Spreadsheet.Cell.Explain(PowerSharp.Spreadsheet.EvaluationTraceOptions? options = null) -> PowerSharp.Spreadsheet.EvaluationTrace!
+PowerSharp.Spreadsheet.EvaluationStep
+PowerSharp.Spreadsheet.EvaluationStep.<Clone>$() -> PowerSharp.Spreadsheet.EvaluationStep!
+PowerSharp.Spreadsheet.EvaluationStep.Children.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.EvaluationStep!>!
+PowerSharp.Spreadsheet.EvaluationStep.Children.init -> void
+PowerSharp.Spreadsheet.EvaluationStep.Deconstruct(out string! Expression, out PowerSharp.Spreadsheet.CellValue Value, out string? Reference, out string? Function, out PowerSharp.Spreadsheet.EvaluationStepKind Kind, out System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.EvaluationStep!>! Children) -> void
+PowerSharp.Spreadsheet.EvaluationStep.Equals(PowerSharp.Spreadsheet.EvaluationStep? other) -> bool
+PowerSharp.Spreadsheet.EvaluationStep.EvaluationStep(string! Expression, PowerSharp.Spreadsheet.CellValue Value, string? Reference, string? Function, PowerSharp.Spreadsheet.EvaluationStepKind Kind, System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.EvaluationStep!>! Children) -> void
+PowerSharp.Spreadsheet.EvaluationStep.Expression.get -> string!
+PowerSharp.Spreadsheet.EvaluationStep.Expression.init -> void
+PowerSharp.Spreadsheet.EvaluationStep.Function.get -> string?
+PowerSharp.Spreadsheet.EvaluationStep.Function.init -> void
+PowerSharp.Spreadsheet.EvaluationStep.Kind.get -> PowerSharp.Spreadsheet.EvaluationStepKind
+PowerSharp.Spreadsheet.EvaluationStep.Kind.init -> void
+PowerSharp.Spreadsheet.EvaluationStep.Reference.get -> string?
+PowerSharp.Spreadsheet.EvaluationStep.Reference.init -> void
+PowerSharp.Spreadsheet.EvaluationStep.Value.get -> PowerSharp.Spreadsheet.CellValue
+PowerSharp.Spreadsheet.EvaluationStep.Value.init -> void
+PowerSharp.Spreadsheet.EvaluationStepKind
+PowerSharp.Spreadsheet.EvaluationStepKind.CachedValueKept = 6 -> PowerSharp.Spreadsheet.EvaluationStepKind
+PowerSharp.Spreadsheet.EvaluationStepKind.Constant = 0 -> PowerSharp.Spreadsheet.EvaluationStepKind
+PowerSharp.Spreadsheet.EvaluationStepKind.ErrorOrigin = 7 -> PowerSharp.Spreadsheet.EvaluationStepKind
+PowerSharp.Spreadsheet.EvaluationStepKind.Function = 5 -> PowerSharp.Spreadsheet.EvaluationStepKind
+PowerSharp.Spreadsheet.EvaluationStepKind.Name = 3 -> PowerSharp.Spreadsheet.EvaluationStepKind
+PowerSharp.Spreadsheet.EvaluationStepKind.Operator = 4 -> PowerSharp.Spreadsheet.EvaluationStepKind
+PowerSharp.Spreadsheet.EvaluationStepKind.Range = 2 -> PowerSharp.Spreadsheet.EvaluationStepKind
+PowerSharp.Spreadsheet.EvaluationStepKind.Reference = 1 -> PowerSharp.Spreadsheet.EvaluationStepKind
+PowerSharp.Spreadsheet.EvaluationStepKind.Spill = 8 -> PowerSharp.Spreadsheet.EvaluationStepKind
+PowerSharp.Spreadsheet.EvaluationTrace
+PowerSharp.Spreadsheet.EvaluationTrace.<Clone>$() -> PowerSharp.Spreadsheet.EvaluationTrace!
+PowerSharp.Spreadsheet.EvaluationTrace.Cell.get -> string!
+PowerSharp.Spreadsheet.EvaluationTrace.Cell.init -> void
+PowerSharp.Spreadsheet.EvaluationTrace.Deconstruct(out string! Cell, out PowerSharp.Spreadsheet.CellValue Value, out PowerSharp.Spreadsheet.EvaluationStep! Root, out bool Truncated) -> void
+PowerSharp.Spreadsheet.EvaluationTrace.Equals(PowerSharp.Spreadsheet.EvaluationTrace? other) -> bool
+PowerSharp.Spreadsheet.EvaluationTrace.EvaluationTrace(string! Cell, PowerSharp.Spreadsheet.CellValue Value, PowerSharp.Spreadsheet.EvaluationStep! Root, bool Truncated) -> void
+PowerSharp.Spreadsheet.EvaluationTrace.Root.get -> PowerSharp.Spreadsheet.EvaluationStep!
+PowerSharp.Spreadsheet.EvaluationTrace.Root.init -> void
+PowerSharp.Spreadsheet.EvaluationTrace.Truncated.get -> bool
+PowerSharp.Spreadsheet.EvaluationTrace.Truncated.init -> void
+PowerSharp.Spreadsheet.EvaluationTrace.Value.get -> PowerSharp.Spreadsheet.CellValue
+PowerSharp.Spreadsheet.EvaluationTrace.Value.init -> void
+PowerSharp.Spreadsheet.EvaluationTraceOptions
+PowerSharp.Spreadsheet.EvaluationTraceOptions.<Clone>$() -> PowerSharp.Spreadsheet.EvaluationTraceOptions!
+PowerSharp.Spreadsheet.EvaluationTraceOptions.Deconstruct(out int MaxSteps, out int MaxDepth, out int MaxRangeValues) -> void
+PowerSharp.Spreadsheet.EvaluationTraceOptions.Equals(PowerSharp.Spreadsheet.EvaluationTraceOptions? other) -> bool
+PowerSharp.Spreadsheet.EvaluationTraceOptions.EvaluationTraceOptions(int MaxSteps = 200, int MaxDepth = 32, int MaxRangeValues = 10) -> void
+PowerSharp.Spreadsheet.EvaluationTraceOptions.MaxDepth.get -> int
+PowerSharp.Spreadsheet.EvaluationTraceOptions.MaxDepth.init -> void
+PowerSharp.Spreadsheet.EvaluationTraceOptions.MaxRangeValues.get -> int
+PowerSharp.Spreadsheet.EvaluationTraceOptions.MaxRangeValues.init -> void
+PowerSharp.Spreadsheet.EvaluationTraceOptions.MaxSteps.get -> int
+PowerSharp.Spreadsheet.EvaluationTraceOptions.MaxSteps.init -> void
+override PowerSharp.Spreadsheet.EvaluationStep.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.EvaluationStep.GetHashCode() -> int
+override PowerSharp.Spreadsheet.EvaluationStep.ToString() -> string!
+override PowerSharp.Spreadsheet.EvaluationTrace.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.EvaluationTrace.GetHashCode() -> int
+override PowerSharp.Spreadsheet.EvaluationTrace.ToString() -> string!
+override PowerSharp.Spreadsheet.EvaluationTraceOptions.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.EvaluationTraceOptions.GetHashCode() -> int
+override PowerSharp.Spreadsheet.EvaluationTraceOptions.ToString() -> string!
+static PowerSharp.Spreadsheet.EvaluationStep.operator !=(PowerSharp.Spreadsheet.EvaluationStep? left, PowerSharp.Spreadsheet.EvaluationStep? right) -> bool
+static PowerSharp.Spreadsheet.EvaluationStep.operator ==(PowerSharp.Spreadsheet.EvaluationStep? left, PowerSharp.Spreadsheet.EvaluationStep? right) -> bool
+static PowerSharp.Spreadsheet.EvaluationTrace.operator !=(PowerSharp.Spreadsheet.EvaluationTrace? left, PowerSharp.Spreadsheet.EvaluationTrace? right) -> bool
+static PowerSharp.Spreadsheet.EvaluationTrace.operator ==(PowerSharp.Spreadsheet.EvaluationTrace? left, PowerSharp.Spreadsheet.EvaluationTrace? right) -> bool
+static PowerSharp.Spreadsheet.EvaluationTraceOptions.operator !=(PowerSharp.Spreadsheet.EvaluationTraceOptions? left, PowerSharp.Spreadsheet.EvaluationTraceOptions? right) -> bool
+static PowerSharp.Spreadsheet.EvaluationTraceOptions.operator ==(PowerSharp.Spreadsheet.EvaluationTraceOptions? left, PowerSharp.Spreadsheet.EvaluationTraceOptions? right) -> bool
