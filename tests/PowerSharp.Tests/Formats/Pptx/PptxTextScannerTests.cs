@@ -16,8 +16,8 @@ using OpcBuilder = PowerSharp.Testing.Builders.OpcBuilder;
 namespace PowerSharp.Tests.Formats.Pptx;
 
 /// <summary>
-/// Tests of the text scanner of spec 21 section 6.12 (<see cref="PptxTextScanner"/>, T21.13.01): the order of the slide list, runs, fields and
-/// breaks with their shape ID, paragraph index and placeholder type, the notes body, damaged parts, and the same text as an independent
+/// Tests of the text scanner of spec 21 section 6.12 (<see cref="PptxTextScanner"/>, T21.13.01 and T21.13.02): the order of the slide list, runs, fields and
+/// breaks with their shape ID, paragraph index and placeholder type, the notes body, layouts, masters and comments on request, damaged parts, and the same text as an independent
 /// description of generated decks. Packages are built with the independent <see cref="OpcBuilder"/>; every expected item is written by hand or
 /// computed from the model that generated the XML, never from the scanner.
 /// </summary>
@@ -36,6 +36,7 @@ public sealed class PptxTextScannerTests
     private const string AStrict = "http://purl.oclc.org/ooxml/drawingml/main";
     private const string RStrict = "http://purl.oclc.org/ooxml/officeDocument/relationships";
     private const string Mc = "http://schemas.openxmlformats.org/markup-compatibility/2006";
+    private const string P188 = "http://schemas.microsoft.com/office/powerpoint/2018/8/main";
 
     // ---- order -------------------------------------------------------------------------------------------------------------------------
 
@@ -405,6 +406,268 @@ public sealed class PptxTextScannerTests
         Assert.AreEqual(2, run.Scan(PptxTextScanOptions.Default).Length);
     }
 
+    // ---- layouts and masters (T21.13.02) ------------------------------------------------------------------------------------------------
+
+    [TestMethod]
+    public void Scan_MastersAndLayouts_FollowTheSlidesInListOrder_EachMasterBeforeItsLayouts()
+    {
+        using Run run = new(MasterDeck());
+
+        ScannedText[] items = run.Scan(new PptxTextScanOptions(IncludeLayouts: true, IncludeMasters: true));
+
+        // The master list names master2 before master1, and master2 lists layout3 before layout1; every shape is text, whatever its placeholder.
+        AssertFull(
+            items,
+            "Run|slide|Slide|/ppt/slides/slide1.xml|slide=0|master=-1|layout=-1|id=2|para=0|ph=-",
+            "Run|M2 title|SlideMaster|/ppt/slideMasters/slideMaster2.xml|slide=-1|master=0|layout=-1|id=2|para=0|ph=Title",
+            "Run|M2 footer|SlideMaster|/ppt/slideMasters/slideMaster2.xml|slide=-1|master=0|layout=-1|id=3|para=0|ph=Footer",
+            "Run|L3 text|SlideLayout|/ppt/slideLayouts/slideLayout3.xml|slide=-1|master=0|layout=0|id=2|para=0|ph=Body",
+            "Run|L1 text|SlideLayout|/ppt/slideLayouts/slideLayout1.xml|slide=-1|master=0|layout=1|id=2|para=0|ph=-",
+            "Run|M1 text|SlideMaster|/ppt/slideMasters/slideMaster1.xml|slide=-1|master=1|layout=-1|id=2|para=0|ph=-",
+            "Run|L2 text|SlideLayout|/ppt/slideLayouts/slideLayout2.xml|slide=-1|master=1|layout=0|id=2|para=0|ph=-");
+        Assert.IsTrue(items.Skip(1).All(static i => i.SlideId is null));
+        run.Sink.AssertNone();
+    }
+
+    [TestMethod]
+    public void Scan_MastersAndLayoutsAreNotYieldedUnlessAsked()
+    {
+        using Run run = new(MasterDeck());
+
+        AssertFull(run.Scan(), "Run|slide|Slide|/ppt/slides/slide1.xml|slide=0|master=-1|layout=-1|id=2|para=0|ph=-");
+        Assert.AreEqual(1, run.Scan(new PptxTextScanOptions(IncludeNotes: false)).Length);
+        run.Sink.AssertNone();
+    }
+
+    [TestMethod]
+    public void Scan_LayoutsOnly_YieldTheLayoutsAndNotTheMasters()
+    {
+        using Run run = new(MasterDeck());
+
+        AssertFull(
+            run.Scan(new PptxTextScanOptions(IncludeLayouts: true)),
+            "Run|slide|Slide|/ppt/slides/slide1.xml|slide=0|master=-1|layout=-1|id=2|para=0|ph=-",
+            "Run|L3 text|SlideLayout|/ppt/slideLayouts/slideLayout3.xml|slide=-1|master=0|layout=0|id=2|para=0|ph=Body",
+            "Run|L1 text|SlideLayout|/ppt/slideLayouts/slideLayout1.xml|slide=-1|master=0|layout=1|id=2|para=0|ph=-",
+            "Run|L2 text|SlideLayout|/ppt/slideLayouts/slideLayout2.xml|slide=-1|master=1|layout=0|id=2|para=0|ph=-");
+    }
+
+    [TestMethod]
+    public void Scan_MastersOnly_DoNotReadTheLayouts()
+    {
+        // The layout parts are damaged and one is missing; they are not read, so nothing is reported.
+        OpcBuilder builder = MasterDeck(layout3: "<<<broken", layout1Missing: true);
+        using Run run = new(builder);
+
+        AssertFull(
+            run.Scan(new PptxTextScanOptions(IncludeNotes: false, IncludeMasters: true)),
+            "Run|slide|Slide|/ppt/slides/slide1.xml|slide=0|master=-1|layout=-1|id=2|para=0|ph=-",
+            "Run|M2 title|SlideMaster|/ppt/slideMasters/slideMaster2.xml|slide=-1|master=0|layout=-1|id=2|para=0|ph=Title",
+            "Run|M2 footer|SlideMaster|/ppt/slideMasters/slideMaster2.xml|slide=-1|master=0|layout=-1|id=3|para=0|ph=Footer",
+            "Run|M1 text|SlideMaster|/ppt/slideMasters/slideMaster1.xml|slide=-1|master=1|layout=-1|id=2|para=0|ph=-");
+        run.Sink.AssertNone();
+    }
+
+    [TestMethod]
+    public void Scan_ADamagedLayout_IsReportedAndTheOthersAreScanned()
+    {
+        using Run run = new(MasterDeck(layout3: "<p:sldLayout xmlns:p=\"" + P + "\"><oops></p:sldLayout>"));
+
+        ScannedText[] items = run.Scan(new PptxTextScanOptions(IncludeLayouts: true));
+
+        AssertSequence(items.Select(static i => i.Text), "slide", "L1 text", "L2 text");
+        run.Sink.AssertCount("PS2103", 1);
+        run.Sink.AssertPart("PS2103", "/ppt/slideLayouts/slideLayout3.xml");
+        // The layout that follows the damaged one keeps its own position in the list of its master.
+        Assert.AreEqual(1, items.First(static i => i.Text == "L1 text").LayoutIndex);
+    }
+
+    [TestMethod]
+    public void Scan_ALayoutWithTheWrongRoot_IsReportedWithPS2108()
+    {
+        using Run run = new(MasterDeck(layout3: Part("sldMaster", Text(2, null, "wrong root"), null)));
+
+        AssertSequence(run.Scan(new PptxTextScanOptions(IncludeLayouts: true)).Select(static i => i.Text), "slide", "L1 text", "L2 text");
+        run.Sink.AssertCount("PS2108", 1);
+        run.Sink.AssertPart("PS2108", "/ppt/slideLayouts/slideLayout3.xml");
+    }
+
+    [TestMethod]
+    public void Scan_ALayoutListedTwiceOrWithoutATarget_IsScannedOnceAndReported()
+    {
+        // master2 lists layout3, layout1 and layout1 again; the missing layout is rIdGhost.
+        OpcBuilder builder = MasterDeck(extraLayoutEntries: "<p:sldLayoutId id=\"2147483700\" r:id=\"rId1\"/><p:sldLayoutId id=\"2147483701\" r:id=\"rIdGhost\"/><p:sldLayoutId id=\"2147483702\" r:id=\"rIdNone\"/>");
+        using Run run = new(builder);
+
+        ScannedText[] items = run.Scan(new PptxTextScanOptions(IncludeNotes: false, IncludeLayouts: true));
+
+        AssertSequence(items.Select(static i => i.Text), "slide", "L3 text", "L1 text", "L2 text");
+        run.Sink.AssertCount("PS2109", 1);
+        run.Sink.AssertCount("PS2104", 1);
+    }
+
+    [TestMethod]
+    public void Scan_AMasterThatTheListDoesNotName_IsNotScanned()
+    {
+        OpcBuilder builder = MasterDeck(unlistedMaster: true);
+        using Run run = new(builder);
+
+        ScannedText[] items = run.Scan(new PptxTextScanOptions(IncludeLayouts: true, IncludeMasters: true));
+
+        Assert.IsFalse(items.Any(static i => i.Text == "unlisted master" || i.Text == "unlisted layout"));
+        Assert.AreEqual(7, items.Length);
+    }
+
+    [TestMethod]
+    public void Scan_ADamagedMaster_IsReportedAndItsLayoutsAreNotScanned_TheNextMasterIs()
+    {
+        using Run run = new(MasterDeck(master2: "<p:sldMaster xmlns:p=\"" + P + "\"><p:cSld></p:sldMaster>"));
+
+        ScannedText[] items = run.Scan(new PptxTextScanOptions(IncludeLayouts: true, IncludeMasters: true));
+
+        AssertSequence(items.Select(static i => i.Text), "slide", "M1 text", "L2 text");
+        run.Sink.AssertCount("PS2103", 1);
+        run.Sink.AssertPart("PS2103", "/ppt/slideMasters/slideMaster2.xml");
+    }
+
+    [TestMethod]
+    public void Scan_LayoutsAndMastersWithoutSlides_AreScanned()
+    {
+        OpcBuilder builder = MasterDeck(withoutSlide: true);
+        using Run run = new(builder);
+
+        ScannedText[] items = run.Scan(new PptxTextScanOptions(IncludeLayouts: true, IncludeMasters: true));
+
+        AssertSequence(items.Select(static i => i.Text), "M2 title", "M2 footer", "L3 text", "L1 text", "M1 text", "L2 text");
+    }
+
+    // ---- comments (T21.13.02) ----------------------------------------------------------------------------------------------------------
+
+    [TestMethod]
+    public void Scan_LegacyComments_YieldOneParagraphPerLineWithTheirIndexAndAuthor()
+    {
+        string comments = LegacyComments(
+            "<p:cm authorId=\"0\" dt=\"2024-05-01T10:00:00.000\" idx=\"1\"><p:pos x=\"10\" y=\"10\"/><p:text>first line\nsecond line</p:text></p:cm>"
+            + "<p:cm authorId=\"7\" idx=\"2\"><p:pos x=\"1\" y=\"1\"/><p:text>a&#13;&#10;&#13;&#10;b</p:text>"
+            + "<p:extLst><p:ext uri=\"{C676402C-5697-4E1C-873F-D02D1690AC5C}\"><p15:threadingInfo xmlns:p15=\"http://schemas.microsoft.com/office/powerpoint/2012/main\" timeZoneBias=\"0\"><p15:parentCm authorId=\"0\" idx=\"1\"/></p15:threadingInfo><p:text>HIDDEN</p:text></p:ext></p:extLst></p:cm>"
+            + "<p:cm authorId=\"3\" idx=\"3\"><p:pos x=\"1\" y=\"1\"/><p:text></p:text></p:cm><p:cm idx=\"4\"><p:text>no author</p:text></p:cm>");
+        using Run run = new(CommentDeck(legacy: comments, modern: null));
+
+        AssertComments(
+            run.Scan(new PptxTextScanOptions(IncludeNotes: false, IncludeComments: true)),
+            "Run|slide|Slide|-|-|-",
+            "Run|first line|LegacyComments|comment=0|reply=-1|author=0|para=0",
+            "Run|second line|LegacyComments|comment=0|reply=-1|author=0|para=1",
+            "Run|a|LegacyComments|comment=1|reply=-1|author=7|para=0",
+            "Run|b|LegacyComments|comment=1|reply=-1|author=7|para=2",
+            "Run|no author|LegacyComments|comment=3|reply=-1|author=-|para=0");
+        run.Sink.AssertNone();
+    }
+
+    [TestMethod]
+    public void Scan_ModernComments_YieldTheTextOfEachCommentAndReplyInDocumentOrder()
+    {
+        string anchor = "<pc:sldMkLst xmlns:pc=\"http://schemas.microsoft.com/office/powerpoint/2013/main/command\"><pc:docMk/><pc:sldMk cId=\"1\" sldId=\"256\"/></pc:sldMkLst>";
+        string modern = ModernComments(
+            "<p188:cm id=\"{11111111-1111-1111-1111-111111111111}\" authorId=\"{AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA}\" created=\"2024-05-01T10:00:00.000\">" + anchor + "<p188:pos x=\"1\" y=\"2\"/>"
+            + "<p188:replyLst>"
+            + "<p188:reply id=\"{22222222-2222-2222-2222-222222222222}\" authorId=\"{BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB}\" created=\"2024-05-01T11:00:00.000\">" + ModernBody("<a:p><a:r><a:t>reply one</a:t></a:r></a:p>") + "</p188:reply>"
+            + "<p188:reply id=\"{33333333-3333-3333-3333-333333333333}\" authorId=\"{AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA}\" created=\"2024-05-01T12:00:00.000\">" + ModernBody("<a:p><a:r><a:t>reply two</a:t></a:r><a:br/><a:r><a:t>more</a:t></a:r></a:p>") + "</p188:reply>"
+            + "</p188:replyLst>"
+            + ModernBody("<a:p><a:r><a:t>Hello </a:t></a:r><a:r><a:t>world</a:t></a:r></a:p><a:p><a:r><a:t>second paragraph</a:t></a:r></a:p>")
+            + "<p188:extLst><p188:ext uri=\"{x}\"><a:t>HIDDEN</a:t></p188:ext></p188:extLst></p188:cm>"
+            + "<p188:cm id=\"{44444444-4444-4444-4444-444444444444}\" authorId=\"{CCCCCCCC-CCCC-CCCC-CCCC-CCCCCCCCCCCC}\">" + anchor + "<p188:pos x=\"1\" y=\"2\"/>" + ModernBody("<a:p><a:fld id=\"{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}\" type=\"datetime1\"><a:t>1/1/2024</a:t></a:fld></a:p>") + "</p188:cm>"
+            + "<p188:cm id=\"{55555555-5555-5555-5555-555555555555}\"/>");
+        using Run run = new(CommentDeck(legacy: null, modern: modern));
+
+        AssertComments(
+            run.Scan(new PptxTextScanOptions(IncludeNotes: false, IncludeComments: true)),
+            "Run|slide|Slide|-|-|-",
+            "Run|reply one|ModernComments|comment=0|reply=0|author={BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB}|para=0",
+            "Run|reply two|ModernComments|comment=0|reply=1|author={AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA}|para=0",
+            "LineBreak|\\n|ModernComments|comment=0|reply=1|author={AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA}|para=0",
+            "Run|more|ModernComments|comment=0|reply=1|author={AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA}|para=0",
+            "Run|Hello |ModernComments|comment=0|reply=-1|author={AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA}|para=0",
+            "Run|world|ModernComments|comment=0|reply=-1|author={AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA}|para=0",
+            "Run|second paragraph|ModernComments|comment=0|reply=-1|author={AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA}|para=1",
+            "Field|1/1/2024|ModernComments|comment=1|reply=-1|author={CCCCCCCC-CCCC-CCCC-CCCC-CCCCCCCCCCCC}|para=0");
+        run.Sink.AssertNone();
+    }
+
+    [TestMethod]
+    public void Scan_Comments_FollowTheNotesOfTheirSlide_LegacyBeforeModern_AndAreOffByDefault()
+    {
+        string legacy = LegacyComments("<p:cm authorId=\"0\" idx=\"1\"><p:text>legacy</p:text></p:cm>");
+        string modern = ModernComments("<p188:cm id=\"{11111111-1111-1111-1111-111111111111}\" authorId=\"{A}\">" + ModernBody("<a:p><a:r><a:t>modern</a:t></a:r></a:p>") + "</p188:cm>");
+        OpcBuilder builder = CommentDeck(legacy, modern, withNotes: true, secondSlide: true);
+        using Run run = new(builder);
+
+        ScannedText[] items = run.Scan(new PptxTextScanOptions(IncludeComments: true));
+
+        AssertSequence(
+            items.Select(static i => i.PartKind + ":" + i.Text + "@" + i.SlideIndex.ToString(CultureInfo.InvariantCulture)),
+            "Slide:slide@0",
+            "NotesSlide:note@0",
+            "LegacyComments:legacy@0",
+            "ModernComments:modern@0",
+            "Slide:slide two@1");
+        AssertSequence<uint?>(items.Select(static i => i.SlideId), 256u, 256u, 256u, 256u, 257u);
+        AssertSequence(items.Select(static i => i.PartName), "/ppt/slides/slide1.xml", "/ppt/notesSlides/notesSlide1.xml", "/ppt/comments/comment1.xml", "/ppt/comments/modernComment_256_00000000.xml", "/ppt/slides/slide2.xml");
+        Assert.AreEqual(3, run.Scan().Length, "Without the option the comments are not scanned: two slides and the notes of the first remain.");
+        run.Sink.AssertNone();
+    }
+
+    [TestMethod]
+    public void Scan_DamagedCommentParts_AreReportedAndTheSlideTextStays()
+    {
+        string legacy = LegacyComments("<p:cm authorId=\"0\" idx=\"1\"><p:text>lost</p:text></p:cm>") + "<unclosed>";
+        string modern = ModernComments("<p188:cm id=\"{11111111-1111-1111-1111-111111111111}\">" + ModernBody("<a:p><a:r><a:t>kept</a:t></a:r></a:p>") + "</p188:cm>");
+        using Run run = new(CommentDeck(legacy, modern));
+
+        AssertSequence(run.Scan(new PptxTextScanOptions(IncludeNotes: false, IncludeComments: true)).Select(static i => i.Text), "slide", "kept");
+        run.Sink.AssertCount("PS2103", 1);
+        run.Sink.AssertPart("PS2103", "/ppt/comments/comment1.xml");
+    }
+
+    [TestMethod]
+    public void Scan_ACommentsPartWithTheWrongRoot_IsReportedWithPS2108()
+    {
+        // A legacy list in the namespace of the modern comments, and the reverse.
+        string legacy = ModernComments("<p188:cm><p188:txBody><a:p><a:r><a:t>wrong</a:t></a:r></a:p></p188:txBody></p188:cm>");
+        string modern = LegacyComments("<p:cm authorId=\"0\" idx=\"1\"><p:text>wrong</p:text></p:cm>");
+        using Run run = new(CommentDeck(legacy, modern));
+
+        AssertSequence(run.Scan(new PptxTextScanOptions(IncludeNotes: false, IncludeComments: true)).Select(static i => i.Text), "slide");
+        run.Sink.AssertCount("PS2108", 2);
+    }
+
+    [TestMethod]
+    public void Scan_ACommentsPartWhoseTargetIsMissing_IsReportedWithPS2104()
+    {
+        OpcBuilder builder = CommentDeck(LegacyComments("<p:cm authorId=\"0\" idx=\"1\"><p:text>x</p:text></p:cm>"), null, dropComments: true);
+        using Run run = new(builder);
+
+        AssertSequence(run.Scan(new PptxTextScanOptions(IncludeNotes: false, IncludeComments: true)).Select(static i => i.Text), "slide");
+        run.Sink.AssertCount("PS2104", 1);
+    }
+
+    [TestMethod]
+    public void Scan_EverythingOnRequest_GivesSlidesNotesCommentsThenMastersAndLayouts()
+    {
+        OpcBuilder builder = CommentDeck(
+            LegacyComments("<p:cm authorId=\"0\" idx=\"1\"><p:text>legacy</p:text></p:cm>"),
+            null,
+            withNotes: true,
+            withMaster: true);
+        using Run run = new(builder);
+
+        ScannedText[] items = run.Scan(new PptxTextScanOptions(IncludeLayouts: true, IncludeMasters: true, IncludeComments: true));
+
+        AssertSequence(items.Select(static i => i.PartKind.ToString()), "Slide", "NotesSlide", "LegacyComments", "SlideMaster", "SlideLayout");
+        AssertSequence(items.Select(static i => i.Text), "slide", "note", "legacy", "master", "layout");
+        run.Sink.AssertNone();
+    }
+
     // ---- damaged input -------------------------------------------------------------------------------------------------------------------
 
     [TestMethod]
@@ -759,6 +1022,202 @@ public sealed class PptxTextScannerTests
     private static string Notes(string shapes)
     {
         return Slide(shapes).Replace("p:sld", "p:notes", StringComparison.Ordinal);
+    }
+
+    // A part with a shape tree under the given root element, and the markup that follows the common slide data.
+    private static string Part(string root, string shapes, string? extra)
+    {
+        return "<p:" + root + " xmlns:p=\"" + P + "\" xmlns:a=\"" + A + "\" xmlns:r=\"" + R + "\"><p:cSld><p:spTree>"
+            + "<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>"
+            + shapes
+            + "</p:spTree></p:cSld>" + extra + "</p:" + root + ">";
+    }
+
+    private static string Master(string shapes, string layoutEntries)
+    {
+        return Part(
+            "sldMaster",
+            shapes,
+            "<p:clrMap bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/>"
+            + "<p:sldLayoutIdLst>" + layoutEntries + "</p:sldLayoutIdLst><p:txStyles/>");
+    }
+
+    private static string LegacyComments(string comments)
+    {
+        return "<p:cmLst xmlns:p=\"" + P + "\" xmlns:a=\"" + A + "\" xmlns:r=\"" + R + "\" xmlns:mc=\"" + Mc + "\" xmlns:p15=\"http://schemas.microsoft.com/office/powerpoint/2012/main\" mc:Ignorable=\"p15\">" + comments + "</p:cmLst>";
+    }
+
+    private static string ModernComments(string comments)
+    {
+        return "<p188:cmLst xmlns:p188=\"" + P188 + "\" xmlns:a=\"" + A + "\" xmlns:r=\"" + R + "\" xmlns:mc=\"" + Mc + "\" xmlns:pc=\"http://schemas.microsoft.com/office/powerpoint/2013/main/command\" mc:Ignorable=\"pc\">" + comments + "</p188:cmLst>";
+    }
+
+    private static string ModernBody(string paragraphs)
+    {
+        return "<p188:txBody><a:bodyPr/><a:lstStyle/>" + paragraphs + "</p188:txBody>";
+    }
+
+    // A deck with two slide masters and a slide. The list names master2 before master1; master2 lists layout3 then layout1, and master1 lists layout2.
+    private static OpcBuilder MasterDeck(
+        string? layout3 = null,
+        bool layout1Missing = false,
+        string? extraLayoutEntries = null,
+        bool unlistedMaster = false,
+        string? master2 = null,
+        bool withoutSlide = false)
+    {
+        var builder = new OpcBuilder();
+        builder.AddPackageRelationship(Odr + "officeDocument", "ppt/presentation.xml");
+        string slideList = withoutSlide ? string.Empty : "<p:sldId id=\"256\" r:id=\"rId1\"/>";
+        var presentation = new BuilderPart(
+            "/ppt/presentation.xml",
+            Pml + "presentation.main+xml",
+            "<p:presentation xmlns:p=\"" + P + "\" xmlns:a=\"" + A + "\" xmlns:r=\"" + R + "\">"
+            + "<p:sldMasterIdLst><p:sldMasterId id=\"2147483650\" r:id=\"rId11\"/><p:sldMasterId id=\"2147483649\" r:id=\"rId10\"/></p:sldMasterIdLst>"
+            + "<p:sldIdLst>" + slideList + "</p:sldIdLst></p:presentation>");
+        presentation.AddRelationship(Odr + "slideMaster", "slideMasters/slideMaster1.xml", id: "rId10");
+        presentation.AddRelationship(Odr + "slideMaster", "slideMasters/slideMaster2.xml", id: "rId11");
+        if (!withoutSlide)
+        {
+            presentation.AddRelationship(Odr + "slide", "slides/slide1.xml", id: "rId1");
+            builder.AddPart(new BuilderPart("/ppt/slides/slide1.xml", Pml + "slide+xml", Slide(Text(2, null, "slide"))));
+        }
+
+        if (unlistedMaster)
+        {
+            presentation.AddRelationship(Odr + "slideMaster", "slideMasters/slideMaster3.xml", id: "rId12");
+            builder.AddPart(new BuilderPart("/ppt/slideMasters/slideMaster3.xml", Pml + "slideMaster+xml", Master(Text(2, null, "unlisted master"), "<p:sldLayoutId id=\"2147483800\" r:id=\"rId1\"/>"))
+                .AddRelationship(Odr + "slideLayout", "../slideLayouts/slideLayout4.xml", id: "rId1"));
+            builder.AddPart(new BuilderPart("/ppt/slideLayouts/slideLayout4.xml", Pml + "slideLayout+xml", Part("sldLayout", Text(2, null, "unlisted layout"), null)));
+        }
+
+        var master2Part = new BuilderPart(
+            "/ppt/slideMasters/slideMaster2.xml",
+            Pml + "slideMaster+xml",
+            master2 ?? Master(
+                Text(2, "<p:ph type=\"title\"/>", "M2 title") + Text(3, "<p:ph type=\"ftr\"/>", "M2 footer"),
+                "<p:sldLayoutId id=\"2147483651\" r:id=\"rId2\"/><p:sldLayoutId id=\"2147483652\" r:id=\"rId1\"/>" + extraLayoutEntries));
+        master2Part.AddRelationship(Odr + "slideLayout", "../slideLayouts/slideLayout1.xml", id: "rId1");
+        master2Part.AddRelationship(Odr + "slideLayout", "../slideLayouts/slideLayout3.xml", id: "rId2");
+        if (extraLayoutEntries is not null)
+        {
+            master2Part.AddRelationship(Odr + "slideLayout", "../slideLayouts/ghost.xml", id: "rIdGhost");
+        }
+
+        var master1Part = new BuilderPart("/ppt/slideMasters/slideMaster1.xml", Pml + "slideMaster+xml", Master(Text(2, null, "M1 text"), "<p:sldLayoutId id=\"2147483653\" r:id=\"rId1\"/>"));
+        master1Part.AddRelationship(Odr + "slideLayout", "../slideLayouts/slideLayout2.xml", id: "rId1");
+        builder.AddPart(master1Part);
+        builder.AddPart(master2Part);
+        if (!layout1Missing)
+        {
+            builder.AddPart(new BuilderPart("/ppt/slideLayouts/slideLayout1.xml", Pml + "slideLayout+xml", Part("sldLayout", Text(2, null, "L1 text"), null)));
+        }
+
+        builder.AddPart(new BuilderPart("/ppt/slideLayouts/slideLayout2.xml", Pml + "slideLayout+xml", Part("sldLayout", Text(2, null, "L2 text"), null)));
+        builder.AddPart(new BuilderPart("/ppt/slideLayouts/slideLayout3.xml", Pml + "slideLayout+xml", layout3 ?? Part("sldLayout", Text(2, "<p:ph type=\"body\" idx=\"1\"/>", "L3 text"), null)));
+        builder.AddPart(presentation);
+        return builder;
+    }
+
+    // A deck whose first slide has the given legacy and modern comments parts (null: none), and optionally notes, a second slide without
+    // comments, and one master with one layout.
+    private static OpcBuilder CommentDeck(string? legacy, string? modern, bool withNotes = false, bool secondSlide = false, bool dropComments = false, bool withMaster = false)
+    {
+        const string ModernRelationship = "http://schemas.microsoft.com/office/2018/10/relationships/comments";
+        var builder = new OpcBuilder();
+        builder.AddPackageRelationship(Odr + "officeDocument", "ppt/presentation.xml");
+        string masterList = withMaster ? "<p:sldMasterIdLst><p:sldMasterId id=\"2147483648\" r:id=\"rIdM\"/></p:sldMasterIdLst>" : string.Empty;
+        string slideList = "<p:sldId id=\"256\" r:id=\"rId1\"/>" + (secondSlide ? "<p:sldId id=\"257\" r:id=\"rId2\"/>" : string.Empty);
+        var presentation = new BuilderPart(
+            "/ppt/presentation.xml",
+            Pml + "presentation.main+xml",
+            "<p:presentation xmlns:p=\"" + P + "\" xmlns:a=\"" + A + "\" xmlns:r=\"" + R + "\">" + masterList + "<p:sldIdLst>" + slideList + "</p:sldIdLst></p:presentation>");
+        presentation.AddRelationship(Odr + "slide", "slides/slide1.xml", id: "rId1");
+        var slide = new BuilderPart("/ppt/slides/slide1.xml", Pml + "slide+xml", Slide(Text(2, null, "slide")));
+        if (withNotes)
+        {
+            slide.AddRelationship(Odr + "notesSlide", "../notesSlides/notesSlide1.xml", id: "rIdNotes");
+            builder.AddPart(new BuilderPart("/ppt/notesSlides/notesSlide1.xml", Pml + "notesSlide+xml", Notes(Shape(3, "<p:ph type=\"body\"/>", Body("<a:p><a:r><a:t>note</a:t></a:r></a:p>")))));
+        }
+
+        if (legacy is not null)
+        {
+            slide.AddRelationship(Odr + "comments", "../comments/comment1.xml", id: "rIdLegacy");
+            if (!dropComments)
+            {
+                builder.AddPart(new BuilderPart("/ppt/comments/comment1.xml", Pml + "comments+xml", legacy));
+            }
+        }
+
+        if (modern is not null)
+        {
+            slide.AddRelationship(ModernRelationship, "../comments/modernComment_256_00000000.xml", id: "rIdModern");
+            if (!dropComments)
+            {
+                builder.AddPart(new BuilderPart("/ppt/comments/modernComment_256_00000000.xml", "application/vnd.ms-powerpoint.comments+xml", modern));
+            }
+        }
+
+        builder.AddPart(slide);
+        if (secondSlide)
+        {
+            presentation.AddRelationship(Odr + "slide", "slides/slide2.xml", id: "rId2");
+            builder.AddPart(new BuilderPart("/ppt/slides/slide2.xml", Pml + "slide+xml", Slide(Text(2, null, "slide two"))));
+        }
+
+        if (withMaster)
+        {
+            presentation.AddRelationship(Odr + "slideMaster", "slideMasters/slideMaster1.xml", id: "rIdM");
+            builder.AddPart(new BuilderPart("/ppt/slideMasters/slideMaster1.xml", Pml + "slideMaster+xml", Master(Text(2, null, "master"), "<p:sldLayoutId id=\"2147483649\" r:id=\"rId1\"/>"))
+                .AddRelationship(Odr + "slideLayout", "../slideLayouts/slideLayout1.xml", id: "rId1"));
+            builder.AddPart(new BuilderPart("/ppt/slideLayouts/slideLayout1.xml", Pml + "slideLayout+xml", Part("sldLayout", Text(2, null, "layout"), null)));
+        }
+
+        builder.AddPart(presentation);
+        return builder;
+    }
+
+    // Every position that the item has, for the tests of layouts and masters.
+    private static string DescribeFull(ScannedText item)
+    {
+        return string.Join(
+            '|',
+            item.Kind,
+            item.Text.Replace("\n", "\\n", StringComparison.Ordinal),
+            item.PartKind,
+            item.PartName,
+            "slide=" + item.SlideIndex.ToString(CultureInfo.InvariantCulture),
+            "master=" + item.MasterIndex.ToString(CultureInfo.InvariantCulture),
+            "layout=" + item.LayoutIndex.ToString(CultureInfo.InvariantCulture),
+            "id=" + (item.ShapeId?.ToString(CultureInfo.InvariantCulture) ?? "-"),
+            "para=" + item.ParagraphIndex.ToString(CultureInfo.InvariantCulture),
+            "ph=" + (item.Placeholder?.ToString() ?? "-"));
+    }
+
+    private static void AssertFull(IEnumerable<ScannedText> actual, params string[] expected)
+    {
+        string[] described = [.. actual.Select(DescribeFull)];
+        Assert.IsTrue(
+            expected.SequenceEqual(described, StringComparer.Ordinal),
+            "Expected:" + Environment.NewLine + string.Join(Environment.NewLine, expected) + Environment.NewLine + "Actual:" + Environment.NewLine + string.Join(Environment.NewLine, described));
+    }
+
+    // The comment context for the tests of comments; text that is not a comment is described as "-|-|-".
+    private static string DescribeComment(ScannedText item)
+    {
+        string head = item.Kind + "|" + item.Text.Replace("\n", "\\n", StringComparison.Ordinal) + "|" + item.PartKind + "|";
+        return item.CommentIndex < 0
+            ? head + "-|-|-"
+            : head + "comment=" + item.CommentIndex.ToString(CultureInfo.InvariantCulture) + "|reply=" + item.ReplyIndex.ToString(CultureInfo.InvariantCulture)
+                + "|author=" + (item.AuthorId ?? "-") + "|para=" + item.ParagraphIndex.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static void AssertComments(IEnumerable<ScannedText> actual, params string[] expected)
+    {
+        string[] described = [.. actual.Select(DescribeComment)];
+        Assert.IsTrue(
+            expected.SequenceEqual(described, StringComparer.Ordinal),
+            "Expected:" + Environment.NewLine + string.Join(Environment.NewLine, expected) + Environment.NewLine + "Actual:" + Environment.NewLine + string.Join(Environment.NewLine, described));
     }
 
     private static string Body(string paragraphs)
