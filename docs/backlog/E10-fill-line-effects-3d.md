@@ -48,7 +48,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.01.02 — Gradient model and direction presets
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T10.01.01
 - Spec: FR-FMT-020, FR-FMT-021, FR-FMT-022, FR-FMT-023, FR-FMT-024

@@ -7328,3 +7328,95 @@ static PowerSharp.Shapes.ShapeFrame.operator !=(PowerSharp.Shapes.ShapeFrame lef
 static PowerSharp.Shapes.ShapeFrame.operator ==(PowerSharp.Shapes.ShapeFrame left, PowerSharp.Shapes.ShapeFrame right) -> bool
 ~override PowerSharp.Shapes.ShapeFrame.Equals(object obj) -> bool
 ~override PowerSharp.Shapes.ShapeFrame.ToString() -> string
+PowerSharp.Formatting.GradientFill
+PowerSharp.Formatting.GradientFill.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.GradientStop>! stops, out PowerSharp.Formatting.GradientShading? shading, out PowerSharp.Primitives.Geometry.RelativeRect? tileRect, out PowerSharp.Formatting.TileFlip flip, out bool? rotateWithShape) -> void
+PowerSharp.Formatting.GradientFill.Equals(PowerSharp.Formatting.GradientFill? other) -> bool
+PowerSharp.Formatting.GradientFill.Flip.get -> PowerSharp.Formatting.TileFlip
+PowerSharp.Formatting.GradientFill.Flip.init -> void
+PowerSharp.Formatting.GradientFill.GradientFill(System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.GradientStop>! stops, PowerSharp.Formatting.GradientShading? shading, PowerSharp.Primitives.Geometry.RelativeRect? tileRect, PowerSharp.Formatting.TileFlip flip, bool? rotateWithShape) -> void
+PowerSharp.Formatting.GradientFill.RotateWithShape.get -> bool?
+PowerSharp.Formatting.GradientFill.RotateWithShape.init -> void
+PowerSharp.Formatting.GradientFill.Shading.get -> PowerSharp.Formatting.GradientShading?
+PowerSharp.Formatting.GradientFill.Shading.init -> void
+PowerSharp.Formatting.GradientFill.Stops.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.GradientStop>!
+PowerSharp.Formatting.GradientFill.Stops.init -> void
+PowerSharp.Formatting.GradientFill.TileRect.get -> PowerSharp.Primitives.Geometry.RelativeRect?
+PowerSharp.Formatting.GradientFill.TileRect.init -> void
+PowerSharp.Formatting.GradientFocus
+PowerSharp.Formatting.GradientShading
+PowerSharp.Formatting.GradientShading.GradientShading(PowerSharp.Formatting.GradientShading! original) -> void
+PowerSharp.Formatting.GradientStop
+PowerSharp.Formatting.GradientStop.Color.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Formatting.GradientStop.Color.init -> void
+PowerSharp.Formatting.GradientStop.Deconstruct(out PowerSharp.Primitives.Ratio Position, out PowerSharp.Primitives.Colors.ColorSpec! Color) -> void
+PowerSharp.Formatting.GradientStop.Equals(PowerSharp.Formatting.GradientStop other) -> bool
+PowerSharp.Formatting.GradientStop.GradientStop() -> void
+PowerSharp.Formatting.GradientStop.GradientStop(PowerSharp.Primitives.Ratio Position, PowerSharp.Primitives.Colors.ColorSpec! Color) -> void
+PowerSharp.Formatting.GradientStop.Position.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.GradientStop.Position.init -> void
+PowerSharp.Formatting.LinearShading
+PowerSharp.Formatting.LinearShading.Angle.get -> PowerSharp.Primitives.Angle
+PowerSharp.Formatting.LinearShading.Angle.init -> void
+PowerSharp.Formatting.LinearShading.Deconstruct(out PowerSharp.Primitives.Angle angle, out bool? scaled) -> void
+PowerSharp.Formatting.LinearShading.Equals(PowerSharp.Formatting.LinearShading? other) -> bool
+PowerSharp.Formatting.LinearShading.LinearShading(PowerSharp.Primitives.Angle angle, bool? scaled) -> void
+PowerSharp.Formatting.LinearShading.Scaled.get -> bool?
+PowerSharp.Formatting.LinearShading.Scaled.init -> void
+PowerSharp.Formatting.PathShadeKind
+PowerSharp.Formatting.PathShadeKind.Circle = 0 -> PowerSharp.Formatting.PathShadeKind
+PowerSharp.Formatting.PathShadeKind.Rectangle = 1 -> PowerSharp.Formatting.PathShadeKind
+PowerSharp.Formatting.PathShadeKind.Shape = 2 -> PowerSharp.Formatting.PathShadeKind
+PowerSharp.Formatting.PathShadeKind.Unknown = 3 -> PowerSharp.Formatting.PathShadeKind
+PowerSharp.Formatting.PathShading
+PowerSharp.Formatting.PathShading.Deconstruct(out PowerSharp.Formatting.PathShadeKind Kind, out PowerSharp.Primitives.Geometry.RelativeRect? FocusRect) -> void
+PowerSharp.Formatting.PathShading.Equals(PowerSharp.Formatting.PathShading? other) -> bool
+PowerSharp.Formatting.PathShading.FocusRect.get -> PowerSharp.Primitives.Geometry.RelativeRect?
+PowerSharp.Formatting.PathShading.FocusRect.init -> void
+PowerSharp.Formatting.PathShading.Kind.get -> PowerSharp.Formatting.PathShadeKind
+PowerSharp.Formatting.PathShading.Kind.init -> void
+PowerSharp.Formatting.PathShading.PathShading(PowerSharp.Formatting.PathShadeKind Kind, PowerSharp.Primitives.Geometry.RelativeRect? FocusRect) -> void
+PowerSharp.Formatting.RectCorner
+PowerSharp.Formatting.RectCorner.BottomLeft = 2 -> PowerSharp.Formatting.RectCorner
+PowerSharp.Formatting.RectCorner.BottomRight = 3 -> PowerSharp.Formatting.RectCorner
+PowerSharp.Formatting.RectCorner.TopLeft = 0 -> PowerSharp.Formatting.RectCorner
+PowerSharp.Formatting.RectCorner.TopRight = 1 -> PowerSharp.Formatting.RectCorner
+abstract PowerSharp.Formatting.GradientShading.<Clone>$() -> PowerSharp.Formatting.GradientShading!
+override PowerSharp.Formatting.GradientFill.<Clone>$() -> PowerSharp.Formatting.GradientFill!
+override PowerSharp.Formatting.GradientFill.Equals(object? obj) -> bool
+override PowerSharp.Formatting.GradientFill.GetHashCode() -> int
+override PowerSharp.Formatting.GradientFill.ToString() -> string!
+override PowerSharp.Formatting.GradientShading.Equals(object? obj) -> bool
+override PowerSharp.Formatting.GradientShading.GetHashCode() -> int
+override PowerSharp.Formatting.GradientShading.ToString() -> string!
+override PowerSharp.Formatting.GradientStop.GetHashCode() -> int
+override PowerSharp.Formatting.LinearShading.<Clone>$() -> PowerSharp.Formatting.LinearShading!
+override PowerSharp.Formatting.LinearShading.Equals(object? obj) -> bool
+override PowerSharp.Formatting.LinearShading.GetHashCode() -> int
+override PowerSharp.Formatting.LinearShading.ToString() -> string!
+override PowerSharp.Formatting.PathShading.<Clone>$() -> PowerSharp.Formatting.PathShading!
+override PowerSharp.Formatting.PathShading.Equals(object? obj) -> bool
+override PowerSharp.Formatting.PathShading.GetHashCode() -> int
+override PowerSharp.Formatting.PathShading.ToString() -> string!
+override sealed PowerSharp.Formatting.GradientFill.Equals(PowerSharp.Formatting.Fill? other) -> bool
+override sealed PowerSharp.Formatting.LinearShading.Equals(PowerSharp.Formatting.GradientShading? other) -> bool
+override sealed PowerSharp.Formatting.PathShading.Equals(PowerSharp.Formatting.GradientShading? other) -> bool
+static PowerSharp.Formatting.Fill.LinearGradient(PowerSharp.Primitives.Angle angle, params PowerSharp.Formatting.GradientStop[]! stops) -> PowerSharp.Formatting.GradientFill!
+static PowerSharp.Formatting.Fill.PathGradient(PowerSharp.Formatting.PathShadeKind kind, (PowerSharp.Primitives.Geometry.RelativeRect Focus, PowerSharp.Primitives.Geometry.RelativeRect Tile) focus, params PowerSharp.Formatting.GradientStop[]! stops) -> PowerSharp.Formatting.GradientFill!
+static PowerSharp.Formatting.Fill.PathGradient(PowerSharp.Formatting.PathShadeKind kind, PowerSharp.Primitives.Geometry.RelativeRect focusRect, params PowerSharp.Formatting.GradientStop[]! stops) -> PowerSharp.Formatting.GradientFill!
+static PowerSharp.Formatting.GradientFill.operator !=(PowerSharp.Formatting.GradientFill? left, PowerSharp.Formatting.GradientFill? right) -> bool
+static PowerSharp.Formatting.GradientFill.operator ==(PowerSharp.Formatting.GradientFill? left, PowerSharp.Formatting.GradientFill? right) -> bool
+static PowerSharp.Formatting.GradientFocus.Center.get -> (PowerSharp.Primitives.Geometry.RelativeRect Focus, PowerSharp.Primitives.Geometry.RelativeRect Tile)
+static PowerSharp.Formatting.GradientFocus.FromCorner(PowerSharp.Formatting.RectCorner corner) -> (PowerSharp.Primitives.Geometry.RelativeRect Focus, PowerSharp.Primitives.Geometry.RelativeRect Tile)
+static PowerSharp.Formatting.GradientShading.operator !=(PowerSharp.Formatting.GradientShading? left, PowerSharp.Formatting.GradientShading? right) -> bool
+static PowerSharp.Formatting.GradientShading.operator ==(PowerSharp.Formatting.GradientShading? left, PowerSharp.Formatting.GradientShading? right) -> bool
+static PowerSharp.Formatting.GradientStop.operator !=(PowerSharp.Formatting.GradientStop left, PowerSharp.Formatting.GradientStop right) -> bool
+static PowerSharp.Formatting.GradientStop.operator ==(PowerSharp.Formatting.GradientStop left, PowerSharp.Formatting.GradientStop right) -> bool
+static PowerSharp.Formatting.LinearShading.operator !=(PowerSharp.Formatting.LinearShading? left, PowerSharp.Formatting.LinearShading? right) -> bool
+static PowerSharp.Formatting.LinearShading.operator ==(PowerSharp.Formatting.LinearShading? left, PowerSharp.Formatting.LinearShading? right) -> bool
+static PowerSharp.Formatting.PathShading.operator !=(PowerSharp.Formatting.PathShading? left, PowerSharp.Formatting.PathShading? right) -> bool
+static PowerSharp.Formatting.PathShading.operator ==(PowerSharp.Formatting.PathShading? left, PowerSharp.Formatting.PathShading? right) -> bool
+virtual PowerSharp.Formatting.GradientShading.EqualityContract.get -> System.Type!
+virtual PowerSharp.Formatting.GradientShading.Equals(PowerSharp.Formatting.GradientShading? other) -> bool
+virtual PowerSharp.Formatting.GradientShading.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~override PowerSharp.Formatting.GradientStop.Equals(object obj) -> bool
+~override PowerSharp.Formatting.GradientStop.ToString() -> string
