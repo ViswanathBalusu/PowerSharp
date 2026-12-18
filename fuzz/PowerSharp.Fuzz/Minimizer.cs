@@ -386,6 +386,7 @@ internal static class MinimizerPasses
             switch (format)
             {
                 case FuzzInputFormat.Zip:
+                case FuzzInputFormat.Pptx:
                     Apply("zip-entries", bytes => MinimizerStructure.ZipEntries(bytes, test, session));
                     Apply("zip-fields", bytes => MinimizerStructure.ZipFields(bytes, test, session));
                     Apply("zip-content", bytes => MinimizerStructure.ZipContent(bytes, test, session));

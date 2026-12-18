@@ -15,6 +15,7 @@ public static class DefaultMutators
         .. ByteMutators.All,
         new ZipMutator(),
         new XmlMutator(),
+        new PptxPackageMutator(),
         .. StructureMutators.All,
     ];
 }

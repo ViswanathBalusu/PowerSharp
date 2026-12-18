@@ -33,6 +33,9 @@ public enum FuzzInputFormat
 
     /// <summary>A font file (sfnt tables).</summary>
     Font,
+
+    /// <summary>A ZIP archive that is the package of a presentation (PPTX): the entries, the content types, the relationships, the XML of the parts and its MCE blocks (T21.18.01).</summary>
+    Pptx,
 }
 
 /// <summary>

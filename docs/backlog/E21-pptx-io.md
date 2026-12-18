@@ -1151,11 +1151,11 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.18.01 — Structure-aware mutators
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: S36.06
 - Spec: TR-PPTX-012
-- Files: fuzz/PptxReader/Mutators.cs, fuzz/PptxReader/Program.cs
+- Files: fuzz/PowerSharp.Fuzz/Mutators/PptxPackageMutator.cs, fuzz/PowerSharp.Fuzz/Targets/PptxReaderTarget.cs
 - Done when: Mutators edit ZIP entries, content types, relationships, XML structure, attribute values and MCE blocks of corpus packages.
 - Tests: A smoke run of 10000 iterations in CI.
 

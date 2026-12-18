@@ -14,7 +14,7 @@ public sealed class TargetRegistryTests
     [
         "agent-request", "animation-formula", "binding-template", "cfb", "cff", "cff-charstrings", "css-declarations", "detector", "detector-cfb", "detector-zip", "element-ref", "embedded-programs", "eot", "flat-opc", "guide-formula", "markdown", "markdown-blocks", "markdown-inlines",
         "markdown-link-references", "mce", "motion-path", "mtx", "mtx-blocks", "number-format", "opc-content-types", "opc-core-properties", "opc-part-names",
-        "opc-relationships", "pdf-objects", "psdl", "safe-xml", "sfnt", "shaping", "shaping-layout", "spreadsheet-formula", "web-template", "woff", "woff2",
+        "opc-relationships", "pdf-objects", "pptx-reader", "psdl", "safe-xml", "sfnt", "shaping", "shaping-layout", "spreadsheet-formula", "web-template", "woff", "woff2",
         "woff2-tables", "zip-entries", "zip-prescan", "zip-recovery",
     ];
 
