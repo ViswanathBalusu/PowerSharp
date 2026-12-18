@@ -166,6 +166,9 @@ internal sealed class FormulaEvaluator
     /// <summary>Gets the resolver of the references of the formula.</summary>
     internal ReferenceResolver References { get; }
 
+    /// <summary>Gets the zero-based row and column of the formula cell, which <c>ROW()</c> and <c>COLUMN()</c> give; <see langword="null"/> for a formula outside a cell.</summary>
+    internal (int Row, int Column)? FormulaCell => _row < 0 || _column < 0 ? null : (_row, _column);
+
     /// <summary>Gets the culture of text to number (<see cref="ChartWorkbookOptions.FormatCulture"/>).</summary>
     internal NumberFormatCulture Culture { get; }
 

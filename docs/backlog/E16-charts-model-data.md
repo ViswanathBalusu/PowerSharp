@@ -1695,7 +1695,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.21.07 — P1 lookup and reference functions
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Priority: P1
 - Depends on: T16.21.02
