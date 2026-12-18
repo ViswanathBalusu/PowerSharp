@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using System.Text.Json;
 using PowerSharp.Packaging.Detection;
 using PowerSharp.Primitives.Diagnostics;
 
@@ -130,4 +131,15 @@ public sealed record PackageInfo
 
     /// <summary>Gets the diagnostics that the inspection reported, in the order they were reported.</summary>
     public IReadOnlyList<Diagnostic> Diagnostics { get; init; } = [];
+
+    /// <summary>
+    /// Writes the information as JSON with the source-generated contract that the <c>inspect</c> command of the CLI and the agent tools use
+    /// (FR-PKG-460): camelCase names, enumerations as their member names, no insignificant white space, and the same text for the same
+    /// information. Reading it back is not supported.
+    /// </summary>
+    /// <returns>The JSON text.</returns>
+    public string ToJson()
+    {
+        return JsonSerializer.Serialize(this, PackageInfoJsonContext.Default.PackageInfo);
+    }
 }
