@@ -118,7 +118,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.02.02 — Strings and names
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T31.02.01
 - Spec: FR-IMP-022, FR-IMP-023, FR-IMP-024
