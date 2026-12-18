@@ -1351,7 +1351,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.22.04 — Fill, line and geometry losses
 
-- Status: in-progress (claude, 2026-12-17)
+- Status: done
 - Estimate: S
 - Depends on: T22.22.02
 - Spec: FR-PPT-355, FR-PPT-356, FR-PPT-357
