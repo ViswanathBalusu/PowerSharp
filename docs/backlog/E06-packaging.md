@@ -959,7 +959,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.13.01 — ZIP targets
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T06.01.04, T36.06.02
 - Spec: TR-PKG-005, TR-PKG-016
