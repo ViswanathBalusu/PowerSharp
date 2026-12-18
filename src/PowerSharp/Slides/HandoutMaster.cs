@@ -9,7 +9,7 @@ namespace PowerSharp;
 /// The members of spec 07 section 3.4 are added by later tasks: the lifecycle (T07.11.03), header and footer flags
 /// (T07.06.04) and the theme and color map (chapter 08).
 /// </remarks>
-public sealed class HandoutMaster : SlideBase
+public sealed partial class HandoutMaster : SlideBase
 {
     /// <summary>Initializes a detached handout master that belongs to <paramref name="presentation"/>.</summary>
     /// <param name="presentation">The presentation the handout master is created for.</param>

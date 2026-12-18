@@ -8,7 +8,7 @@ namespace PowerSharp;
 /// (T07.11.01), the notes text (T07.11.02), header and footer (E07) and the theme override
 /// (chapter 08).
 /// </remarks>
-public sealed class NotesSlide : SlideBase
+public sealed partial class NotesSlide : SlideBase
 {
     private bool _showMasterShapes = true;
     private bool _showMasterPlaceholderAnimations = true;

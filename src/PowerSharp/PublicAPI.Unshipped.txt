@@ -7804,3 +7804,32 @@ PowerSharp.SectionCollection.Remove(PowerSharp.Section! section, PowerSharp.Sect
 PowerSharp.SectionRemoval
 PowerSharp.SectionRemoval.DeleteSlides = 1 -> PowerSharp.SectionRemoval
 PowerSharp.SectionRemoval.KeepSlides = 0 -> PowerSharp.SectionRemoval
+PowerSharp.HandoutMaster.Theme.get -> PowerSharp.Themes.Theme!
+PowerSharp.HandoutMaster.Theme.set -> void
+PowerSharp.NotesMaster.Theme.get -> PowerSharp.Themes.Theme!
+PowerSharp.NotesMaster.Theme.set -> void
+PowerSharp.NotesSlide.ThemeOverride.get -> PowerSharp.Themes.ThemeOverride?
+PowerSharp.NotesSlide.ThemeOverride.set -> void
+PowerSharp.Slide.ThemeOverride.get -> PowerSharp.Themes.ThemeOverride?
+PowerSharp.Slide.ThemeOverride.set -> void
+PowerSharp.SlideLayout.ThemeOverride.get -> PowerSharp.Themes.ThemeOverride?
+PowerSharp.SlideLayout.ThemeOverride.set -> void
+PowerSharp.SlideMaster.Theme.get -> PowerSharp.Themes.Theme!
+PowerSharp.SlideMaster.Theme.set -> void
+PowerSharp.Themes.ThemeComponents
+PowerSharp.Themes.ThemeComponents.All = PowerSharp.Themes.ThemeComponents.Colors | PowerSharp.Themes.ThemeComponents.Fonts | PowerSharp.Themes.ThemeComponents.Formats -> PowerSharp.Themes.ThemeComponents
+PowerSharp.Themes.ThemeComponents.Colors = 1 -> PowerSharp.Themes.ThemeComponents
+PowerSharp.Themes.ThemeComponents.Fonts = 2 -> PowerSharp.Themes.ThemeComponents
+PowerSharp.Themes.ThemeComponents.Formats = 4 -> PowerSharp.Themes.ThemeComponents
+PowerSharp.Themes.ThemeComponents.None = 0 -> PowerSharp.Themes.ThemeComponents
+PowerSharp.Themes.ThemeOverride
+PowerSharp.Themes.ThemeOverride.Clear() -> void
+PowerSharp.Themes.ThemeOverride.Colors.get -> PowerSharp.Themes.ColorScheme?
+PowerSharp.Themes.ThemeOverride.Colors.set -> void
+PowerSharp.Themes.ThemeOverride.Fonts.get -> PowerSharp.Themes.FontScheme?
+PowerSharp.Themes.ThemeOverride.Fonts.set -> void
+PowerSharp.Themes.ThemeOverride.Formats.get -> PowerSharp.Themes.FormatScheme?
+PowerSharp.Themes.ThemeOverride.Formats.set -> void
+PowerSharp.Themes.ThemeOverride.InitializeFromInherited(PowerSharp.Themes.ThemeComponents components) -> void
+PowerSharp.Themes.ThemeOverride.IsEmpty.get -> bool
+PowerSharp.Themes.ThemeOverride.ThemeOverride() -> void

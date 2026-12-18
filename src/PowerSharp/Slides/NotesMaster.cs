@@ -9,7 +9,7 @@ namespace PowerSharp;
 /// The members of spec 07 section 3.4 are added by later tasks: the lifecycle (T07.11.03), the notes text style
 /// (T07.10.01), header and footer flags (T07.06.04) and the theme and color map (chapter 08).
 /// </remarks>
-public sealed class NotesMaster : SlideBase
+public sealed partial class NotesMaster : SlideBase
 {
     /// <summary>Initializes a detached notes master that belongs to <paramref name="presentation"/>.</summary>
     /// <param name="presentation">The presentation the notes master is created for.</param>
