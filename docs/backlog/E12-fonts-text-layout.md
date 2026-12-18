@@ -1510,7 +1510,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.21.03 — Fuzzing sfnt, CFF and layout tables
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: M
 - Depends on: T12.21.01, T12.04.07
 - Spec: FR-LYT-435, TR-LYT-002

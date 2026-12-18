@@ -51,6 +51,11 @@ public sealed class TargetRegistry
             .Register(new EotTarget())
             .Register(new MtxTarget())
             .Register(new MtxBlocksTarget())
+            .Register(new SfntTarget())
+            .Register(new CffTarget())
+            .Register(new CffCharstringsTarget())
+            .Register(new ShapingTarget())
+            .Register(new ShapingLayoutTarget())
 
             // PowerSharp.Graphics
             .Register(new PsdlDecoderTarget());
