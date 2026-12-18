@@ -244,7 +244,8 @@ public sealed partial class CffEmbedderTests
         Assert.AreEqual("Identity", cff.String(cff.Top[RosOperator][1]));
         CollectionAssert.AreEqual(s_fourCids, cff.Cids);
         AssertOutlinesIdentical(source, FontFace.LoadCff(cffBytes), [0, A, Acute, Aacute]);
-        Assert.AreEqual(4, objects.Count, "Type 0 font, CIDFont, descriptor and font file.");
+        Assert.AreEqual(5, objects.Count, "Type 0 font, CIDFont, descriptor, font file and, under PDF/A-1, the CIDSet.");
+        CollectionAssert.AreEqual(new byte[] { 0xF0 }, Inflate(StreamData(objects[WrittenObjects.ReferenceAfter(descriptor, "CIDSet")!.Value])), "CIDs 0 to 3.");
     }
 
     [TestMethod]
@@ -302,7 +303,72 @@ public sealed partial class CffEmbedderTests
         Assert.IsFalse(CffEmbedder.CanEmbed(new StubFace(FontProgramFormat.Cff2)));
     }
 
+    // ------------------------------------------------------------------ the CIDSet of PDF/A-1 (T27.09.05, FR-PDF-209)
+
+    [TestMethod]
+    [Requirement("FR-PDF-209")]
+    [DataRow(new[] { A, Acute, Aacute }, new byte[] { 0xF0 }, DisplayName = "the accented glyph with its parts")]
+    [DataRow(new[] { B }, new byte[] { 0x88 }, DisplayName = "one glyph and .notdef")]
+    [DataRow(new[] { Aacute, B }, new byte[] { 0xF8 }, DisplayName = "the parts of the accented glyph and the second glyph")]
+    [DataRow(new[] { C }, new byte[] { 0x84 }, DisplayName = "placeholders below the last glyph are not present")]
+    public void PdfA1Subset_CarriesTheCidsOfTheProgram(int[] shown, byte[] expectedBits)
+    {
+        WrittenObjects objects = WriteWithProfile(pdfAPart: 1, PdfFontEmbedding.Subset, shown);
+
+        CollectionAssert.AreEqual(expectedBits, CidSetBytes(objects));
+    }
+
+    [TestMethod]
+    [Requirement("FR-PDF-209")]
+    [DataRow(0)]
+    [DataRow(2)]
+    [DataRow(3)]
+    [DataRow(4)]
+    public void OtherProfiles_WriteNoCidSet(int pdfAPart)
+    {
+        WrittenObjects objects = WriteWithProfile(pdfAPart, PdfFontEmbedding.Subset, [Aacute]);
+
+        Assert.IsNull(CidSetObject(objects));
+        Assert.AreEqual(4, objects.Count, "Type 0 font, CIDFont, descriptor and font file only.");
+    }
+
+    [TestMethod]
+    [Requirement("FR-PDF-209")]
+    [Requirement("FR-PDF-185")]
+    public void PdfA1FullFont_WritesNoCidSet_AndHasNoSubsetTag()
+    {
+        WrittenObjects objects = WriteWithProfile(pdfAPart: 1, PdfFontEmbedding.Full, [A]);
+
+        Assert.IsNull(CidSetObject(objects));
+        StringAssert.Contains(objects[objects.Order[0]], "/BaseFont/TestFont");
+    }
+
     // ------------------------------------------------------------------ helpers
+
+    private static WrittenObjects WriteWithProfile(int pdfAPart, PdfFontEmbedding embedding, int[] shown)
+    {
+        var source = FontFace.LoadCff(TestCff.NameKeyed());
+        var settings = new CffEmbedderSettings { MajorVersion = 1, MinorVersion = 4, PdfAPart = pdfAPart, Compress = false };
+        return WrittenObjects.Capture(writer =>
+        {
+            PdfFont font = new PdfFontRegistry(writer).Use(source, embedding, [.. shown.Select(static g => (uint)g)]);
+            new CffEmbedder(settings).WriteFont(font, writer);
+        });
+    }
+
+    // The object number of the CIDSet in the descriptor of the first font, or null.
+    private static int? CidSetObject(WrittenObjects objects)
+    {
+        string type0 = objects[objects.Order[0]];
+        int cidFont = WrittenObjects.ReferencesAfter(type0, "DescendantFonts").Single();
+        int descriptor = WrittenObjects.ReferenceAfter(objects[cidFont], "FontDescriptor")!.Value;
+        return WrittenObjects.ReferenceAfter(objects[descriptor], "CIDSet");
+    }
+
+    private static byte[] CidSetBytes(WrittenObjects objects)
+    {
+        return StreamData(objects[CidSetObject(objects)!.Value]);
+    }
 
     private static PdfFont Use(FontFace face, PdfFontEmbedding embedding, params int[] glyphs)
     {

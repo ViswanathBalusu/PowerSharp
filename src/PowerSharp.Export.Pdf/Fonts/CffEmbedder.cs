@@ -4,12 +4,10 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO.Compression;
-using System.Security.Cryptography;
 using PowerSharp.Export.Pdf.Diagnostics;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Diagnostics;
-using PowerSharp.Primitives.Geometry;
 using PowerSharp.Text.Embedding;
 using PowerSharp.Text.Fonts;
 
@@ -56,7 +54,8 @@ internal sealed record CffEmbedderSettings
 /// <param name="Face">The program read back as a face: glyph IDs are those of the source face, and the charset gives every glyph the CID equal to its glyph ID.</param>
 /// <param name="IsSubset">Whether the program holds only the glyphs that the document shows (with glyph 0); <see langword="false"/> for full embedding, asked for or after a subsetting failure.</param>
 /// <param name="SubsetFailed">Whether a subset was asked for and failed, so that the font was embedded in full with <c>PS2718</c>.</param>
-internal sealed record CffFontProgram(CffFontFileForm Form, ReadOnlyMemory<byte> Data, FontFace Face, bool IsSubset, bool SubsetFailed);
+/// <param name="KeptGlyphs">The glyph IDs (CIDs) that a subset holds, ascending: the glyphs the document shows, glyph 0 and the parts of accented characters; <see langword="null"/> for a full program. They make the <c>/CIDSet</c> of PDF/A-1.</param>
+internal sealed record CffFontProgram(CffFontFileForm Form, ReadOnlyMemory<byte> Data, FontFace Face, bool IsSubset, bool SubsetFailed, IReadOnlyList<ushort>? KeptGlyphs = null);
 
 /// <summary>
 /// Embeds fonts with CFF outlines as <c>CIDFontType0</c> descendants of Type 0 fonts (spec 27 FR-PDF-182, FR-PDF-183; ISO 32000-2 sections
@@ -81,16 +80,14 @@ internal sealed record CffFontProgram(CffFontFileForm Form, ReadOnlyMemory<byte>
 /// <para>
 /// <b>Objects.</b> <see cref="WriteFont"/> writes the Type 0 font (<c>/Encoding /Identity-H</c>), the <c>CIDFontType0</c> font with the
 /// <c>/CIDSystemInfo</c> Adobe-Identity-0 of FR-PDF-183 (and no <c>/CIDToGIDMap</c>, which only <c>CIDFontType2</c> has), its descriptor and
-/// the program stream. The widths, the descriptor values and the subset tag here are the plain forms that T27.09.04 and T27.09.05
-/// refine: <c>/W</c> lists runs of consecutive CIDs with <c>/DW</c> the most frequent width, the descriptor takes its values from the face,
-/// and the tag is six letters of the SHA-256 hash of the font identity and the glyph set (section 6.9). No <c>/ToUnicode</c> and no
-/// <c>/CIDSet</c> are written yet.
+/// the program stream. The widths come from <see cref="WidthArrayBuilder"/> (<c>/DW</c> the most frequent width, <c>/W</c> in the range and
+/// array forms; FR-PDF-187), the descriptor values from <see cref="FontDescriptorBuilder"/> (FR-PDF-188) with the source face, and the tag comes from <see cref="SubsetTag"/> (section 6.9). No <c>/ToUnicode</c> is written yet; under PDF/A-1 a subset's descriptor carries a
+/// <c>/CIDSet</c> of the glyphs it holds (<see cref="CidSetWriter"/>, FR-PDF-209).
 /// </para>
 /// <para>An instance is not thread-safe.</para>
 /// </remarks>
 internal sealed class CffEmbedder : IPdfFontBodyWriter
 {
-    private const int TextSpaceUnits = 1000;
     private const int MaxBaseFontLength = 63;
 
     private readonly CffEmbedderSettings _settings;
@@ -224,7 +221,7 @@ internal sealed class CffEmbedder : IPdfFontBodyWriter
         CffFontProgram program = Build(font);
         FontFace face = program.Face;
         ushort[] glyphs = ShownGlyphs(font, program);
-        string baseFont = BaseFontName(font, face, glyphs, program.IsSubset);
+        string baseFont = SubsetTag.BaseFontName(PostScriptName(face), program.IsSubset, font.Identity, font.Variation, font.GetUsedGlyphs());
 
         int descendant = objects.AllocateObjectNumber();
         int descriptor = objects.AllocateObjectNumber();
@@ -246,8 +243,10 @@ internal sealed class CffEmbedder : IPdfFontBodyWriter
             values.EndDictionary();
         });
 
-        (int defaultWidth, List<(int First, List<int> Widths)> runs) = Widths(face, glyphs);
-        objects.WriteObject(descendant, (baseFont, descriptor, defaultWidth, runs), static (values, state) =>
+        // The widths and the descriptor come from the source face: it has the whole hmtx, OS/2, head and hhea that a subset need not keep.
+        FontFace source = ResolveFace(font.Face);
+        WidthArray widths = WidthArrayBuilder.Build(glyphs, WidthArrayBuilder.MeasureAdvances(source, glyphs, default));
+        objects.WriteObject(descendant, (baseFont, descriptor, widths), static (values, state) =>
         {
             values.BeginDictionary();
             values.WriteName("Type"u8);
@@ -267,65 +266,30 @@ internal sealed class CffEmbedder : IPdfFontBodyWriter
             values.EndDictionary();
             values.WriteName("FontDescriptor"u8);
             values.WriteReference(state.descriptor);
-            values.WriteName("DW"u8);
-            values.WriteInteger(state.defaultWidth);
-            if (state.runs.Count > 0)
+            WidthArrayBuilder.Write(values, state.widths);
+            values.EndDictionary();
+        });
+
+        FontDescriptorValues metrics = FontDescriptorBuilder.Describe(source, default);
+        int fontFile = objects.AllocateObjectNumber();
+        int cidSet = program.KeptGlyphs is not null && CidSetWriter.IsRequired(_settings.PdfAPart, program.IsSubset) ? objects.AllocateObjectNumber() : 0;
+        objects.WriteObject(descriptor, (baseFont, metrics, fontFile, cidSet), static (values, state) =>
+        {
+            values.BeginDictionary();
+            FontDescriptorBuilder.WriteEntries(values, state.baseFont, state.metrics, "FontFile3"u8, state.fontFile);
+            if (state.cidSet != 0)
             {
-                values.WriteName("W"u8);
-                values.BeginArray();
-                foreach ((int first, List<int> widths) in state.runs)
-                {
-                    values.WriteInteger(first);
-                    values.BeginArray();
-                    foreach (int width in widths)
-                    {
-                        values.WriteInteger(width);
-                    }
-
-                    values.EndArray();
-                }
-
-                values.EndArray();
+                CidSetWriter.WriteEntry(values, state.cidSet);
             }
 
             values.EndDictionary();
         });
 
-        DescriptorValues metrics = Describe(face, glyphs);
-        int fontFile = objects.AllocateObjectNumber();
-        objects.WriteObject(descriptor, (baseFont, metrics, fontFile), static (values, state) =>
-        {
-            DescriptorValues m = state.metrics;
-            values.BeginDictionary();
-            values.WriteName("Type"u8);
-            values.WriteName("FontDescriptor"u8);
-            values.WriteName("FontName"u8);
-            values.WriteName(state.baseFont);
-            values.WriteName("Flags"u8);
-            values.WriteInteger(m.Flags);
-            values.WriteName("FontBBox"u8);
-            values.BeginArray();
-            values.WriteInteger(m.XMin);
-            values.WriteInteger(m.YMin);
-            values.WriteInteger(m.XMax);
-            values.WriteInteger(m.YMax);
-            values.EndArray();
-            values.WriteName("ItalicAngle"u8);
-            values.WriteReal(m.ItalicAngle);
-            values.WriteName("Ascent"u8);
-            values.WriteInteger(m.Ascent);
-            values.WriteName("Descent"u8);
-            values.WriteInteger(m.Descent);
-            values.WriteName("CapHeight"u8);
-            values.WriteInteger(m.CapHeight);
-            values.WriteName("StemV"u8);
-            values.WriteInteger(m.StemV);
-            values.WriteName("FontFile3"u8);
-            values.WriteReference(state.fontFile);
-            values.EndDictionary();
-        });
-
         WriteFontFile(program, objects, fontFile);
+        if (cidSet != 0)
+        {
+            CidSetWriter.WriteStream(objects, cidSet, [.. program.KeptGlyphs!], _settings.Compress ? PdfStreamFilter.Flate : PdfStreamFilter.None, _settings.CompressionLevel);
+        }
     }
 
     // The glyph IDs are kept (CID equal to glyph ID) and only the outlines are needed: no layout closure, no layout tables, the naming records only.
@@ -345,7 +309,7 @@ internal sealed class CffEmbedder : IPdfFontBodyWriter
             throw new InvalidOperationException("The converted font has no CFF table.");
         }
 
-        return new CffFontProgram(Form, data, subset.Face, isSubset, subsetFailed);
+        return new CffFontProgram(Form, data, subset.Face, isSubset, subsetFailed, isSubset ? [.. subset.KeptGlyphs] : null);
     }
 
     private static FontFace ResolveFace(IFontFaceRef face)
@@ -401,40 +365,6 @@ internal sealed class CffEmbedder : IPdfFontBodyWriter
         return [.. glyphs];
     }
 
-    // Section 6.9: the first six bytes of SHA-256(content hash, face index, sorted glyph IDs), each modulo 26 added to 'A'.
-    private static string BaseFontName(PdfFont font, FontFace face, ushort[] glyphs, bool isSubset)
-    {
-        string name = PostScriptName(face);
-        if (!isSubset)
-        {
-            return name;
-        }
-
-        FontFaceIdentity identity = font.Identity;
-        byte[] input = new byte[identity.ContentHash.Length + 4 + (2 * glyphs.Length)];
-        identity.ContentHash.CopyTo(input);
-        int position = identity.ContentHash.Length;
-        input[position++] = (byte)(identity.FaceIndex >> 24);
-        input[position++] = (byte)(identity.FaceIndex >> 16);
-        input[position++] = (byte)(identity.FaceIndex >> 8);
-        input[position++] = (byte)identity.FaceIndex;
-        foreach (ushort glyph in glyphs)
-        {
-            input[position++] = (byte)(glyph >> 8);
-            input[position++] = (byte)glyph;
-        }
-
-        byte[] hash = SHA256.HashData(input);
-        Span<char> tag = stackalloc char[7];
-        for (int i = 0; i < 6; i++)
-        {
-            tag[i] = (char)('A' + (hash[i] % 26));
-        }
-
-        tag[6] = '+';
-        return string.Concat(tag, name);
-    }
-
     // The PostScript name without spaces and delimiters, at most 63 characters; the full name when the face has none.
     private static string PostScriptName(FontFace face)
     {
@@ -454,102 +384,4 @@ internal sealed class CffEmbedder : IPdfFontBodyWriter
 
         return name.Length > 0 ? name.ToString() : "Unnamed";
     }
-
-    private static int Scale(double fontUnits, int unitsPerEm)
-    {
-        return (int)Math.Round(fontUnits * TextSpaceUnits / unitsPerEm, MidpointRounding.AwayFromZero);
-    }
-
-    // /DW is the most frequent width (the smallest on a tie); /W lists the other glyphs in runs of consecutive CIDs.
-    private static (int DefaultWidth, List<(int First, List<int> Widths)> Runs) Widths(FontFace face, ushort[] glyphs)
-    {
-        int[] widths = new int[glyphs.Length];
-        var counts = new SortedDictionary<int, int>();
-        for (int i = 0; i < glyphs.Length; i++)
-        {
-            widths[i] = Scale(face.GetGlyphMetrics(glyphs[i]).Advance, face.UnitsPerEm);
-            counts[widths[i]] = counts.TryGetValue(widths[i], out int count) ? count + 1 : 1;
-        }
-
-        int defaultWidth = TextSpaceUnits;
-        int best = 0;
-        foreach ((int width, int count) in counts)
-        {
-            if (count > best)
-            {
-                best = count;
-                defaultWidth = width;
-            }
-        }
-
-        var runs = new List<(int First, List<int> Widths)>();
-        int previous = -2;
-        for (int i = 0; i < glyphs.Length; i++)
-        {
-            if (widths[i] == defaultWidth)
-            {
-                continue;
-            }
-
-            if (glyphs[i] != previous + 1 || runs.Count == 0)
-            {
-                runs.Add((glyphs[i], []));
-            }
-
-            runs[^1].Widths.Add(widths[i]);
-            previous = glyphs[i];
-        }
-
-        return (defaultWidth, runs);
-    }
-
-    private static DescriptorValues Describe(FontFace face, ushort[] glyphs)
-    {
-        int unitsPerEm = face.UnitsPerEm;
-        FontMetrics metrics = face.Metrics;
-        float xMin = float.MaxValue;
-        float yMin = float.MaxValue;
-        float xMax = float.MinValue;
-        float yMax = float.MinValue;
-        foreach (ushort glyph in glyphs)
-        {
-            RectangleF bounds = face.GetGlyphMetrics(glyph).Bounds;
-            if (bounds.IsEmpty)
-            {
-                continue;
-            }
-
-            xMin = Math.Min(xMin, Math.Min(bounds.Left, bounds.Right));
-            xMax = Math.Max(xMax, Math.Max(bounds.Left, bounds.Right));
-            yMin = Math.Min(yMin, Math.Min(bounds.Top, bounds.Bottom));
-            yMax = Math.Max(yMax, Math.Max(bounds.Top, bounds.Bottom));
-        }
-
-        if (xMin > xMax)
-        {
-            xMin = yMin = xMax = yMax = 0;
-        }
-
-        int ascent = Scale(metrics.Ascender, unitsPerEm);
-        int capHeight = metrics.CapHeight > 0 ? Scale(metrics.CapHeight, unitsPerEm) : (int)Math.Round(ascent * 0.7, MidpointRounding.AwayFromZero);
-
-        // Flags: Symbolic (4) for every CIDFont, FixedPitch (1) and Italic (64) from the face.
-        int flags = 4 | (metrics.IsFixedPitch ? 1 : 0) | (face.IsItalic ? 64 : 0);
-        double italicAngle = Math.Round(metrics.ItalicAngle.Degrees, 3, MidpointRounding.AwayFromZero);
-        int weight = Math.Clamp(face.Weight, 1, 1000);
-        int stemV = weight <= 400 ? 80 : weight >= 700 ? 140 : 80 + ((weight - 400) / 5);
-        return new DescriptorValues(
-            flags,
-            (int)Math.Floor(xMin * TextSpaceUnits / unitsPerEm),
-            (int)Math.Floor(yMin * TextSpaceUnits / unitsPerEm),
-            (int)Math.Ceiling(xMax * TextSpaceUnits / unitsPerEm),
-            (int)Math.Ceiling(yMax * TextSpaceUnits / unitsPerEm),
-            italicAngle,
-            ascent,
-            Scale(metrics.Descender, unitsPerEm),
-            capHeight,
-            stemV);
-    }
-
-    private readonly record struct DescriptorValues(int Flags, int XMin, int YMin, int XMax, int YMax, double ItalicAngle, int Ascent, int Descent, int CapHeight, int StemV);
 }

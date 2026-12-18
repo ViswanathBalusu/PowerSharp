@@ -574,8 +574,8 @@ public sealed partial class TrueTypeEmbedderTests
         document.Use(face, PdfFontEmbedding.Subset, 4, 1, 3);
         byte[] file = document.Finish();
 
-        // content hash, face index (4 bytes), glyph IDs 1, 3, 4 (2 bytes each), all big-endian.
-        byte[] input = [.. SHA256.HashData(bytes), 0, 0, 0, 0, 0, 1, 0, 3, 0, 4];
+        // content hash, face index (4 bytes), number of variation coordinates (2 bytes), glyph IDs 1, 3, 4 (2 bytes each), all big-endian.
+        byte[] input = [.. SHA256.HashData(bytes), 0, 0, 0, 0, 0, 0, 0, 1, 0, 3, 0, 4];
         byte[] digest = SHA256.HashData(input);
         string expected = new([.. digest.Take(6).Select(static b => (char)('A' + (b % 26)))]);
 
@@ -586,21 +586,19 @@ public sealed partial class TrueTypeEmbedderTests
 
     [TestMethod]
     [Requirement("FR-PDF-184")]
-    public void SubsetTag_DiffersForOtherGlyphSetsFacesAndInstances()
+    public void SubsetTag_OfAnInstance_DiffersFromTheTagOfTheDefaultInstance()
     {
-        FontFace face = LoadFace(SyntheticTrueTypeFont.Build(variable: true));
-        FontFaceIdentity identity = ((IFontFaceRef)face).Identity;
+        // The tag function itself is tested in SubsetTagTests; here the embedded names of two instances of one face.
+        byte[] bytes = SyntheticTrueTypeFont.Build(variable: true);
+        using FontDocument document = new();
+        document.Use(LoadFace(bytes), PdfFontEmbedding.Subset, 1, 2);
+        document.Use(LoadFace(bytes), PdfFontEmbedding.Subset, s_halfWeight, 1, 2);
+        byte[] file = document.Finish();
 
-        string a = TrueTypeEmbedder.SubsetTag(identity, default, [1, 2]);
-        string again = TrueTypeEmbedder.SubsetTag(identity, default, [1, 2]);
-        string otherGlyphs = TrueTypeEmbedder.SubsetTag(identity, default, [1, 3]);
-        string instance = TrueTypeEmbedder.SubsetTag(identity, s_halfWeight, [1, 2]);
-        string otherFace = TrueTypeEmbedder.SubsetTag(FontFaceIdentity.Create("Synth", 400, FontFaceStretch.Normal, FontFaceStyle.Normal, 1, identity.ContentHash), default, [1, 2]);
-
-        Assert.AreEqual(a, again);
-        Assert.AreEqual(6, a.Length);
-        Assert.AreEqual(4, new[] { a, otherGlyphs, instance, otherFace }.Distinct().Count());
-        Assert.IsTrue(a.All(static c => c is >= 'A' and <= 'Z'));
+        string first = BaseFont(ExportedPdf.ObjectBody(file, TypeZeroObject));
+        string second = BaseFont(ExportedPdf.ObjectBody(file, TypeZeroObject + 1));
+        Assert.AreNotEqual(first, second);
+        Assert.AreEqual(first[7..], second[7..]);
     }
 
     [TestMethod]
@@ -689,7 +687,7 @@ public sealed partial class TrueTypeEmbedderTests
     [Requirement("FR-PDF-181")]
     public void Descriptor_HasItalicAndSerifFlags_AngleAndStemVOfTheWeight_AndTheDefaultCapHeight()
     {
-        // An italic serif bold font without a cap height: the flags are 4 + 2 + 64, the angle -12, StemV 120 for 700, cap height 70% of 800.
+        // An italic serif bold font without a cap height: the flags are 4 + 2 + 64, the angle -12, StemV 140 for 700, cap height 70% of 800.
         using FontDocument document = new();
         byte[] font = SyntheticTrueTypeFont.Build(weight: 700, italicAngle: -12, capHeight: 0, serifClass: 2);
         document.Use(LoadFace(font), PdfFontEmbedding.Subset, 1);
@@ -699,7 +697,7 @@ public sealed partial class TrueTypeEmbedderTests
         StringAssert.Contains(descriptor, "/ Flags 70 ");
         StringAssert.Contains(descriptor, "/ ItalicAngle -12 ");
         StringAssert.Contains(descriptor, "/ CapHeight 560 ");
-        StringAssert.Contains(descriptor, "/ StemV 120 ");
+        StringAssert.Contains(descriptor, "/ StemV 140 ");
     }
 
     // ------------------------------------------------------------------ the registry and ToUnicode

@@ -1,12 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO.Compression;
-using System.Security.Cryptography;
 using System.Text;
 using PowerSharp.Export.Pdf.Diagnostics;
 using PowerSharp.Export.Pdf.Writer;
@@ -43,16 +41,8 @@ namespace PowerSharp.Export.Pdf.Fonts;
 /// </remarks>
 internal sealed class TrueTypeEmbedder : IPdfFontBodyWriter
 {
-    // The glyph advances and the descriptor are in thousandths of an em.
-    private const double GlyphSpaceUnits = 1000.0;
-
     // PostScript names of fonts are at most 63 characters; the tag and the plus sign come before the name.
     private const int MaxPostScriptNameLength = 63;
-
-    private const int SymbolicFlag = 4;
-    private const int FixedPitchFlag = 1;
-    private const int SerifFlag = 2;
-    private const int ItalicFlag = 64;
 
     private static readonly byte[] s_registry = "Adobe"u8.ToArray();
     private static readonly byte[] s_ordering = "Identity"u8.ToArray();
@@ -99,6 +89,12 @@ internal sealed class TrueTypeEmbedder : IPdfFontBodyWriter
     public Func<PdfFont, ReadOnlyMemory<byte>>? ToUnicodeSource { get; set; }
 
     /// <summary>
+    /// Gets or sets the PDF/A part of the profile, 1 to 4, or 0 for none (the default). Under PDF/A-1 the descriptor of a subset carries a
+    /// <c>/CIDSet</c> of exactly the glyphs of the program (FR-PDF-209, <see cref="CidSetWriter"/>); no other profile and no full font has one.
+    /// </summary>
+    public int PdfAPart { get; set; }
+
+    /// <summary>
     /// Reads the font program of a face and tells whether this embedder handles it: the program must read as a face with TrueType outlines.
     /// </summary>
     /// <param name="face">The face of a glyph run.</param>
@@ -134,17 +130,18 @@ internal sealed class TrueTypeEmbedder : IPdfFontBodyWriter
 
         ushort[] used = font.GetUsedGlyphs();
         EmbeddedProgram program = BuildProgram(font, face, used);
-        string baseFont = (program.IsSubset ? SubsetTag(font.Identity, font.Variation, used) + "+" : string.Empty) + BaseName(face);
+        string baseFont = SubsetTag.BaseFontName(BaseName(face), program.IsSubset, font.Identity, font.Variation, used);
 
         int cidFont = objects.AllocateObjectNumber();
         int descriptor = objects.AllocateObjectNumber();
         int fontFile = objects.AllocateObjectNumber();
         ReadOnlyMemory<byte> toUnicode = ToUnicodeSource?.Invoke(font) ?? default;
         int toUnicodeObject = toUnicode.IsEmpty ? 0 : objects.AllocateObjectNumber();
+        int cidSetObject = CidSetWriter.IsRequired(PdfAPart, program.IsSubset) ? objects.AllocateObjectNumber() : 0;
 
         WriteType0(objects, font.ObjectNumber, baseFont, cidFont, toUnicodeObject);
         WriteCidFont(objects, cidFont, baseFont, descriptor, face, font, used);
-        WriteDescriptor(objects, descriptor, baseFont, fontFile, face, font);
+        WriteDescriptor(objects, descriptor, baseFont, fontFile, cidSetObject, face, font);
 
         using PdfStreamWriter streams = new(objects, _level);
         streams.Write(fontFile, program.Bytes.Span, _filter, program.Bytes.Length, static (values, length) =>
@@ -156,49 +153,11 @@ internal sealed class TrueTypeEmbedder : IPdfFontBodyWriter
         {
             streams.Write(toUnicodeObject, toUnicode.Span, _filter);
         }
-    }
 
-    /// <summary>
-    /// Computes the six-letter subset tag of a font (spec 27 section 6.9): the first six bytes of SHA-256 of the font identity and the sorted
-    /// glyph IDs, each byte modulo 26 added to <c>A</c>. The identity is the content hash of the program, the face index and the variation
-    /// coordinates; each number is four bytes in big-endian order and each glyph ID two.
-    /// </summary>
-    /// <param name="identity">The identity of the face.</param>
-    /// <param name="variation">The variation coordinates of the instance; the default for a static face.</param>
-    /// <param name="glyphs">The glyph IDs that the document shows, ascending.</param>
-    /// <returns>The tag, six upper-case letters.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="identity"/> is <see langword="null"/>.</exception>
-    public static string SubsetTag(FontFaceIdentity identity, in VariationCoordinates variation, ReadOnlySpan<ushort> glyphs)
-    {
-        ArgumentNullException.ThrowIfNull(identity);
-        ReadOnlySpan<byte> hash = identity.ContentHash;
-        ReadOnlySpan<int> coordinates = variation.Normalized;
-        byte[] input = new byte[hash.Length + 4 + (4 * coordinates.Length) + (2 * glyphs.Length)];
-        hash.CopyTo(input);
-        int position = hash.Length;
-        BinaryPrimitives.WriteInt32BigEndian(input.AsSpan(position), identity.FaceIndex);
-        position += 4;
-        foreach (int coordinate in coordinates)
+        if (cidSetObject != 0)
         {
-            BinaryPrimitives.WriteInt32BigEndian(input.AsSpan(position), coordinate);
-            position += 4;
+            CidSetWriter.WriteStream(objects, cidSetObject, program.KeptGlyphs, _filter, _level);
         }
-
-        foreach (ushort glyph in glyphs)
-        {
-            BinaryPrimitives.WriteUInt16BigEndian(input.AsSpan(position), glyph);
-            position += 2;
-        }
-
-        Span<byte> digest = stackalloc byte[SHA256.HashSizeInBytes];
-        _ = SHA256.HashData(input, digest);
-        Span<char> tag = stackalloc char[6];
-        for (int i = 0; i < tag.Length; i++)
-        {
-            tag[i] = (char)('A' + (digest[i] % 26));
-        }
-
-        return new string(tag);
     }
 
     // The face as the font engine reads it, once per program and face index; null (with PS2719) when it does not read.
@@ -270,13 +229,14 @@ internal sealed class TrueTypeEmbedder : IPdfFontBodyWriter
 
             if (instance)
             {
-                return new EmbeddedProgram(TrueTypeInstanceBuilder.Build(face, font.Variation, used), IsSubset: true);
+                // The instance flattens composites, so the glyphs that it holds are the shown ones and glyph 0.
+                return new EmbeddedProgram(TrueTypeInstanceBuilder.Build(face, font.Variation, used), IsSubset: true, [.. new SortedSet<ushort>(used) { 0 }]);
             }
 
             // The glyph IDs are the content: no code points, and no closure over the layout tables, because the glyphs are already the result of shaping.
             SubsetRequest request = new(new HashSet<int>(), new HashSet<ushort>(used), LayoutClosure: false, RetainGlyphIds: true, KeepHinting: false, KeepLayoutTables: false, Names: SubsetNameTable.Minimal);
             FontSubset subset = _subsetter(face, request);
-            return new EmbeddedProgram(subset.FontProgram, IsSubset: true);
+            return new EmbeddedProgram(subset.FontProgram, IsSubset: true, [.. subset.KeptGlyphs]);
         }
         catch (Exception e) when (IsSubsettingFailure(e) && (font.Embedding == PdfFontEmbedding.Subset || instance))
         {
@@ -350,14 +310,7 @@ internal sealed class TrueTypeEmbedder : IPdfFontBodyWriter
 
     private static void WriteCidFont(PdfObjectWriter objects, int objectNumber, string baseFont, int descriptor, FontFace face, PdfFont font, ushort[] used)
     {
-        int[] widths = new int[used.Length];
-        double scale = GlyphSpaceUnits / face.UnitsPerEm;
-        for (int i = 0; i < used.Length; i++)
-        {
-            widths[i] = (int)Math.Round(face.GetGlyphMetrics(used[i], font.Variation).Advance * scale, MidpointRounding.AwayFromZero);
-        }
-
-        int defaultWidth = MostFrequent(widths);
+        WidthArray widths = WidthArrayBuilder.Build(used, WidthArrayBuilder.MeasureAdvances(face, used, font.Variation));
 
         PdfValueWriter values = objects.BeginObject(objectNumber);
         values.BeginDictionary();
@@ -380,203 +333,29 @@ internal sealed class TrueTypeEmbedder : IPdfFontBodyWriter
         values.WriteReference(descriptor);
         values.WriteName("CIDToGIDMap"u8);
         values.WriteName("Identity"u8);
-        values.WriteName("DW"u8);
-        values.WriteInteger(defaultWidth);
-        WriteWidths(values, used, widths, defaultWidth);
+        WidthArrayBuilder.Write(values, widths);
         values.EndDictionary();
         objects.EndObject();
     }
 
-    // The most frequent width, the smallest among equally frequent ones; 1000, the default of the format, when there is none.
-    private static int MostFrequent(int[] widths)
+    private static void WriteDescriptor(PdfObjectWriter objects, int objectNumber, string baseFont, int fontFile, int cidSet, FontFace face, PdfFont font)
     {
-        if (widths.Length == 0)
-        {
-            return (int)GlyphSpaceUnits;
-        }
-
-        Dictionary<int, int> counts = [];
-        foreach (int width in widths)
-        {
-            counts[width] = counts.GetValueOrDefault(width) + 1;
-        }
-
-        int best = 0;
-        int bestCount = 0;
-        foreach (KeyValuePair<int, int> entry in counts)
-        {
-            if (entry.Value > bestCount || (entry.Value == bestCount && entry.Key < best))
-            {
-                best = entry.Key;
-                bestCount = entry.Value;
-            }
-        }
-
-        return best;
-    }
-
-    // /W: the glyphs whose width is not the default, as "c [w1 w2 ...]" for consecutive CIDs and "c1 c2 w" for runs of three or more equal widths.
-    private static void WriteWidths(PdfValueWriter values, ushort[] glyphs, int[] widths, int defaultWidth)
-    {
-        bool any = false;
-        foreach (int width in widths)
-        {
-            any |= width != defaultWidth;
-        }
-
-        if (!any)
-        {
-            return;
-        }
-
-        values.WriteName("W"u8);
-        values.BeginArray();
-        int i = 0;
-        while (i < glyphs.Length)
-        {
-            if (widths[i] == defaultWidth)
-            {
-                i++;
-                continue;
-            }
-
-            // A group of consecutive CIDs that all differ from the default width.
-            int groupEnd = i + 1;
-            while (groupEnd < glyphs.Length && glyphs[groupEnd] == glyphs[groupEnd - 1] + 1 && widths[groupEnd] != defaultWidth)
-            {
-                groupEnd++;
-            }
-
-            int pending = i;
-            int position = i;
-            while (position < groupEnd)
-            {
-                int runEnd = position + 1;
-                while (runEnd < groupEnd && widths[runEnd] == widths[position])
-                {
-                    runEnd++;
-                }
-
-                if (runEnd - position >= 3)
-                {
-                    WriteArrayForm(values, glyphs, widths, pending, position);
-                    values.WriteInteger(glyphs[position]);
-                    values.WriteInteger(glyphs[runEnd - 1]);
-                    values.WriteInteger(widths[position]);
-                    pending = runEnd;
-                }
-
-                position = runEnd;
-            }
-
-            WriteArrayForm(values, glyphs, widths, pending, groupEnd);
-            i = groupEnd;
-        }
-
-        values.EndArray();
-    }
-
-    private static void WriteArrayForm(PdfValueWriter values, ushort[] glyphs, int[] widths, int start, int end)
-    {
-        if (start >= end)
-        {
-            return;
-        }
-
-        values.WriteInteger(glyphs[start]);
-        values.BeginArray();
-        for (int i = start; i < end; i++)
-        {
-            values.WriteInteger(widths[i]);
-        }
-
-        values.EndArray();
-    }
-
-    private static void WriteDescriptor(PdfObjectWriter objects, int objectNumber, string baseFont, int fontFile, FontFace face, PdfFont font)
-    {
-        FontMetrics metrics = face.GetMetrics(font.Variation);
-        double scale = GlyphSpaceUnits / face.UnitsPerEm;
-        ReadOnlySpan<byte> os2 = face.GetTable(OpenTypeTag.Create("OS/2")).Span;
-        ReadOnlySpan<byte> head = face.GetTable(OpenTypeTag.Create("head")).Span;
-
-        int ascent = Scaled(metrics.Ascender, scale);
-        int descent = Scaled(metrics.Descender, scale);
-        bool hasCapHeight = os2.Length >= 90 && BinaryPrimitives.ReadUInt16BigEndian(os2) >= 2 && BinaryPrimitives.ReadInt16BigEndian(os2[88..]) > 0;
-        int capHeight = hasCapHeight ? Scaled(metrics.CapHeight, scale) : (int)Math.Round(ascent * 0.7, MidpointRounding.AwayFromZero);
-        double italicAngle = metrics.ItalicAngle.Degrees;
-
-        int flags = SymbolicFlag;
-        if (metrics.IsFixedPitch)
-        {
-            flags |= FixedPitchFlag;
-        }
-
-        // sFamilyClass classes 1 to 5 and 7 are the serif designs.
-        if (os2.Length >= 32 && os2[30] is (>= 1 and <= 5) or 7)
-        {
-            flags |= SerifFlag;
-        }
-
-        if (face.IsItalic || italicAngle != 0)
-        {
-            flags |= ItalicFlag;
-        }
-
-        int[] box = head.Length >= 44
-            ?
-            [
-                Scaled(BinaryPrimitives.ReadInt16BigEndian(head[36..]), scale),
-                Scaled(BinaryPrimitives.ReadInt16BigEndian(head[38..]), scale),
-                Scaled(BinaryPrimitives.ReadInt16BigEndian(head[40..]), scale),
-                Scaled(BinaryPrimitives.ReadInt16BigEndian(head[42..]), scale),
-            ]
-            : [0, descent, (int)GlyphSpaceUnits, ascent];
-
+        FontDescriptorValues descriptor = FontDescriptorBuilder.Describe(face, font.Variation);
         PdfValueWriter values = objects.BeginObject(objectNumber);
         values.BeginDictionary();
-        values.WriteName("Type"u8);
-        values.WriteName("FontDescriptor"u8);
-        values.WriteName("FontName"u8);
-        values.WriteName(baseFont);
-        values.WriteName("Flags"u8);
-        values.WriteInteger(flags);
-        values.WriteName("FontBBox"u8);
-        values.BeginArray();
-        foreach (int coordinate in box)
+        FontDescriptorBuilder.WriteEntries(values, baseFont, descriptor, "FontFile2"u8, fontFile);
+        if (cidSet != 0)
         {
-            values.WriteInteger(coordinate);
+            CidSetWriter.WriteEntry(values, cidSet);
         }
 
-        values.EndArray();
-        values.WriteName("ItalicAngle"u8);
-        values.WriteReal(italicAngle);
-        values.WriteName("Ascent"u8);
-        values.WriteInteger(ascent);
-        values.WriteName("Descent"u8);
-        values.WriteInteger(descent);
-        values.WriteName("CapHeight"u8);
-        values.WriteInteger(capHeight);
-        values.WriteName("StemV"u8);
-        values.WriteInteger(StemV(face.Weight));
-        values.WriteName("FontFile2"u8);
-        values.WriteReference(fontFile);
         values.EndDictionary();
         objects.EndObject();
     }
 
-    private static int Scaled(int value, double scale)
+    // KeptGlyphs: the glyph IDs that a subset holds (the CIDs of its /CIDSet), ascending; empty for a full program.
+    private readonly record struct EmbeddedProgram(ReadOnlyMemory<byte> Bytes, bool IsSubset, ushort[]? Kept = null)
     {
-        return (int)Math.Round(value * scale, MidpointRounding.AwayFromZero);
+        public ushort[] KeptGlyphs => Kept ?? [];
     }
-
-    // The fixed table of StemV by usWeightClass (FR-PDF-188): the nearest class of 100 to 900 gives 50, 60, 70, 80, 90, 105, 120, 140, 160.
-    private static int StemV(int weightClass)
-    {
-        ReadOnlySpan<int> table = [50, 60, 70, 80, 90, 105, 120, 140, 160];
-        int index = Math.Clamp((int)Math.Round(weightClass / 100.0, MidpointRounding.AwayFromZero), 1, table.Length) - 1;
-        return table[index];
-    }
-
-    private readonly record struct EmbeddedProgram(ReadOnlyMemory<byte> Bytes, bool IsSubset);
 }
