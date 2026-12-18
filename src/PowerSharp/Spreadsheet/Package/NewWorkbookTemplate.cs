@@ -147,6 +147,7 @@ internal static class NewWorkbookTemplate
             new CellReference(lastRow, lastColumn, RowAbsolute: false, ColumnAbsolute: false, sheet.Name));
         var table = new SpreadsheetTable(name, name, range, headerRowCount: 1, totalsRowCount: 0, columns);
         sheet.AddTable(table);
+        sheet.Workbook.Source?.Changes?.MarkTablesChanged(sheet);
         return table;
     }
 
@@ -179,7 +180,7 @@ internal static class NewWorkbookTemplate
 
     // The names Excel gives the columns of a new table: the text of the header cell; Column and the position for an empty one; the text with the
     // next free number from 2 on for a name that an earlier column has (compared without regard to case).
-    private static string[] NameColumns(Worksheet sheet, int headerRow, int firstColumn, int lastColumn)
+    internal static string[] NameColumns(Worksheet sheet, int headerRow, int firstColumn, int lastColumn)
     {
         string[] names = new string[lastColumn - firstColumn + 1];
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

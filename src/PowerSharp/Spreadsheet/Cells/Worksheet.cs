@@ -137,6 +137,23 @@ public sealed partial class Worksheet
         _tables.Add(table);
     }
 
+    /// <summary>Puts a table in the place of another one of the worksheet: the resize of a data edit (FR-CHM-283).</summary>
+    /// <param name="table">The table that the worksheet has.</param>
+    /// <param name="replacement">The table that takes its place.</param>
+    /// <exception cref="ArgumentException"><paramref name="table"/> is not a table of the worksheet.</exception>
+    internal void ReplaceTable(SpreadsheetTable table, SpreadsheetTable replacement)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        ArgumentNullException.ThrowIfNull(replacement);
+        int index = _tables.IndexOf(table);
+        if (index < 0)
+        {
+            throw new ArgumentException("The table is not a table of the worksheet.", nameof(table));
+        }
+
+        _tables[index] = replacement;
+    }
+
     internal void SetRowHidden(int row, bool hidden)
     {
         SpreadsheetGrid.CheckRow(row, nameof(row));

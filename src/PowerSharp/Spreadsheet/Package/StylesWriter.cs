@@ -4,7 +4,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Xml;
+using System.Xml.Linq;
 using PowerSharp.Packaging.Xml;
 
 namespace PowerSharp.Spreadsheet.Package;
@@ -82,6 +84,15 @@ internal sealed class StylesWriter
         int index = _formatIds.Count;
         _styleIndexes.Add(numberFormatCode, index);
         return index;
+    }
+
+    /// <summary>Finds the built-in ID of a code that is the same in every culture (IDs 1 to 4, 9 to 13, 45, 46, 48 and 49, SR-CHM-126).</summary>
+    /// <param name="code">The format code.</param>
+    /// <param name="id">The built-in ID.</param>
+    /// <returns><see langword="true"/> when the code is one of them.</returns>
+    internal static bool TryGetCultureIndependentId(string code, out int id)
+    {
+        return s_builtInIds.TryGetValue(code, out id);
     }
 
     /// <summary>Writes the styles part.</summary>
@@ -221,5 +232,223 @@ internal sealed class StylesWriter
         }
 
         return ids;
+    }
+}
+
+/// <summary>
+/// Edits the styles part of a loaded workbook for the cells whose number format changed (spec 16 SR-CHM-126, section 5.13.7): every existing
+/// <c>x:numFmt</c> and <c>x:xf</c> keeps its index, and the new ones are appended in order of first use.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>Number-format IDs.</b> A code that an <c>x:numFmt</c> of the part has keeps that ID. A new code gets its built-in ID when it is one of the
+/// culture-independent codes (<see cref="StylesWriter.TryGetCultureIndependentId"/>); any other gets a custom ID one greater than the largest in use
+/// and at least 164, with a new <c>x:numFmt</c>.
+/// </para>
+/// <para>
+/// <b>Cell formats.</b> A cell whose format changes gets an <c>x:cellXfs/x:xf</c> that differs from its previous entry only in <c>numFmtId</c>
+/// (and the <c>applyNumberFormat</c> that goes with it): an existing one when there is one, otherwise a copy of the previous entry, with its fonts,
+/// fill, border, parent style, alignment, protection and everything else, with the new <c>numFmtId</c> and <c>applyNumberFormat="1"</c>. The editor
+/// works on the part as a tree in Transitional namespaces; the caller writes the tree, in Strict form for a Strict workbook.
+/// </para>
+/// </remarks>
+internal sealed class StylesEditor
+{
+    private readonly XElement _root;
+    private readonly WorkbookStyles _styles;
+    private readonly Dictionary<(int Base, string? Code), int> _cache = [];
+    private readonly Dictionary<int, string?> _addedCodes = [];
+    private readonly Dictionary<string, int> _numberFormatIds = new(StringComparer.Ordinal);
+    private int _largestCustomId = StylesWriter.FirstCustomId - 1;
+
+    /// <summary>Initializes an editor over a styles part.</summary>
+    /// <param name="root">The <c>x:styleSheet</c> element, in Transitional namespaces.</param>
+    /// <param name="styles">The number formats that the reader resolved from the same part.</param>
+    internal StylesEditor(XElement root, WorkbookStyles styles)
+    {
+        ArgumentNullException.ThrowIfNull(root);
+        ArgumentNullException.ThrowIfNull(styles);
+        _root = root;
+        _styles = styles;
+        if (root.Element(Name("numFmts")) is { } formats)
+        {
+            foreach (XElement format in formats.Elements(Name("numFmt")))
+            {
+                if (int.TryParse((string?)format.Attribute("numFmtId"), NumberStyles.None, CultureInfo.InvariantCulture, out int id))
+                {
+                    _largestCustomId = Math.Max(_largestCustomId, id);
+                    if ((string?)format.Attribute("formatCode") is { } code)
+                    {
+                        _ = _numberFormatIds.TryAdd(code, id);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>Gets a value indicating whether the part changed and must be written.</summary>
+    internal bool IsChanged { get; private set; }
+
+    /// <summary>Gets the <c>x:styleSheet</c> element.</summary>
+    internal XElement Root => _root;
+
+    /// <summary>
+    /// Gets the <c>x:cellXfs</c> index for a cell whose previous entry is <paramref name="baseStyle"/> and whose number format is now
+    /// <paramref name="code"/>: <paramref name="baseStyle"/> itself when the format did not change.
+    /// </summary>
+    /// <param name="baseStyle">The index of the previous entry: the cell's <c>s</c>, or the style of its row or column, or 0.</param>
+    /// <param name="code">The code of the cell, or <see langword="null"/> for <c>General</c>.</param>
+    /// <param name="builtInId">The built-in ID that the model holds for the code, or <see langword="null"/>.</param>
+    /// <returns>The index.</returns>
+    internal int StyleFor(int baseStyle, string? code, int? builtInId)
+    {
+        if (string.Equals(code, "General", StringComparison.OrdinalIgnoreCase))
+        {
+            code = null;
+        }
+
+        (string? baseCode, int? baseId) = CodeOf(baseStyle);
+        if (string.Equals(baseCode, code, StringComparison.Ordinal) || (code is not null && builtInId is not null && builtInId == baseId))
+        {
+            return baseStyle;
+        }
+
+        if (_cache.TryGetValue((baseStyle, code), out int known))
+        {
+            return known;
+        }
+
+        int numberFormatId = IdFor(code);
+        XElement cellFormats = CellFormats();
+        List<XElement> entries = [.. cellFormats.Elements(Name("xf"))];
+        XElement previous = baseStyle >= 0 && baseStyle < entries.Count ? entries[baseStyle] : new XElement(Name("xf"));
+        XElement candidate = new(previous);
+        candidate.SetAttributeValue("numFmtId", numberFormatId.ToString(CultureInfo.InvariantCulture));
+        candidate.SetAttributeValue("applyNumberFormat", numberFormatId == 0 ? null : "1");
+
+        int index = -1;
+        for (int i = 0; i < entries.Count; i++)
+        {
+            if (SameExceptFormat(entries[i], candidate))
+            {
+                index = i;
+                break;
+            }
+        }
+
+        if (index < 0)
+        {
+            if (entries.Count > 0)
+            {
+                entries[^1].AddAfterSelf(candidate);
+            }
+            else
+            {
+                cellFormats.AddFirst(candidate);
+            }
+
+            index = entries.Count;
+            cellFormats.SetAttributeValue("count", (entries.Count + 1).ToString(CultureInfo.InvariantCulture));
+            _addedCodes[index] = code;
+            IsChanged = true;
+        }
+
+        _cache.Add((baseStyle, code), index);
+        return index;
+    }
+
+    private static XName Name(string localName)
+    {
+        return XName.Get(localName, SpreadsheetXml.Main);
+    }
+
+    // Two entries that are the same once numFmtId and applyNumberFormat are set aside.
+    private static bool SameExceptFormat(XElement entry, XElement candidate)
+    {
+        if ((string?)entry.Attribute("numFmtId") != (string?)candidate.Attribute("numFmtId"))
+        {
+            return false;
+        }
+
+        XElement left = new(entry);
+        XElement right = new(candidate);
+        foreach (XElement element in new[] { left, right })
+        {
+            element.SetAttributeValue("applyNumberFormat", null);
+        }
+
+        return XNode.DeepEquals(left, right);
+    }
+
+    private (string? Code, int? BuiltInId) CodeOf(int styleIndex)
+    {
+        if (_addedCodes.TryGetValue(styleIndex, out string? added))
+        {
+            return (added, null);
+        }
+
+        if (styleIndex == 0 && !_styles.IsPresent)
+        {
+            return (null, null);
+        }
+
+        ResolvedNumberFormat resolved = _styles.Resolve(styleIndex);
+        return (resolved.Code, resolved.BuiltInId);
+    }
+
+    private int IdFor(string? code)
+    {
+        if (code is null)
+        {
+            return 0;
+        }
+
+        if (_numberFormatIds.TryGetValue(code, out int id))
+        {
+            return id;
+        }
+
+        if (StylesWriter.TryGetCultureIndependentId(code, out id))
+        {
+            return id;
+        }
+
+        id = ++_largestCustomId;
+        XElement formats = _root.Element(Name("numFmts")) ?? AddFirstChild(new XElement(Name("numFmts"), new XAttribute("count", "0")));
+        formats.Add(new XElement(Name("numFmt"), new XAttribute("numFmtId", id.ToString(CultureInfo.InvariantCulture)), new XAttribute("formatCode", code)));
+        formats.SetAttributeValue("count", formats.Elements(Name("numFmt")).Count().ToString(CultureInfo.InvariantCulture));
+        _numberFormatIds.Add(code, id);
+        IsChanged = true;
+        return id;
+    }
+
+    private XElement CellFormats()
+    {
+        if (_root.Element(Name("cellXfs")) is { } existing)
+        {
+            return existing;
+        }
+
+        // A style sheet without cell formats gets the list in schema order, after the cell style formats.
+        var cellFormats = new XElement(Name("cellXfs"), new XAttribute("count", "0"));
+        string[] before = ["numFmts", "fonts", "fills", "borders", "cellStyleXfs"];
+        XElement? anchor = _root.Elements().LastOrDefault(element => element.Name.Namespace == SpreadsheetXml.Main && Array.IndexOf(before, element.Name.LocalName) >= 0);
+        if (anchor is null)
+        {
+            _root.AddFirst(cellFormats);
+        }
+        else
+        {
+            anchor.AddAfterSelf(cellFormats);
+        }
+
+        IsChanged = true;
+        return cellFormats;
+    }
+
+    private XElement AddFirstChild(XElement child)
+    {
+        _root.AddFirst(child);
+        return child;
     }
 }

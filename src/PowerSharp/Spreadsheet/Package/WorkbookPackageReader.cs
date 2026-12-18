@@ -97,7 +97,7 @@ internal static class WorkbookPackageReader
 
     private static WorkbookReadResult ReadCore(Stream stream, bool ownsStream, ChartWorkbookOptions options, OperationScope scope)
     {
-        var holder = new WorkbookPackageSource(scope);
+        var holder = new WorkbookPackageSource(scope) { OriginalStream = stream };
         if (ownsStream)
         {
             holder.Own(stream);
@@ -234,8 +234,14 @@ internal static class WorkbookPackageReader
         holder.WorkbookPart = part;
         holder.CellBudget = new WorkbookCellBudget(options, scope);
         holder.FormatCulture = options.FormatCulture;
+        holder.PackageStream = stream;
         ChartWorkbook workbook = Build(data, part, holder, options, scope);
         workbook.Source = holder;
+
+        // Every later edit is recorded, so that the writer can tell an unmodified workbook from an edited one (FR-CHM-280, FR-CHM-281).
+        var changes = new WorkbookChangeTracker(workbook);
+        workbook.AddChangeListener(changes);
+        holder.Changes = changes;
         return new WorkbookReadResult(format, WorkbookReadStatus.Loaded, workbook);
     }
 

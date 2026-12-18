@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Operations;
 
@@ -64,6 +65,18 @@ internal sealed class WorkbookPackageSource : IDisposable
 
     /// <summary>Gets the OOXML package, which is not the compound file for an OLE embedding but the package inside its <c>Package</c> stream.</summary>
     internal OpcPackage? Package { get; set; }
+
+    /// <summary>
+    /// Gets the stream that the workbook was read from, from offset 0: the OOXML package, or the compound file of an OLE embedding. An unmodified
+    /// workbook is written as these bytes (FR-CHM-281).
+    /// </summary>
+    internal Stream? OriginalStream { get; set; }
+
+    /// <summary>Gets the stream of the OOXML package: <see cref="OriginalStream"/>, or the <c>Package</c> stream of an OLE embedding.</summary>
+    internal Stream? PackageStream { get; set; }
+
+    /// <summary>Gets what was edited since the read, which the writer of edited workbooks asks (FR-CHM-280, FR-CHM-281).</summary>
+    internal WorkbookChangeTracker? Changes { get; set; }
 
     /// <summary>Gets the workbook part (<c>/xl/workbook.xml</c>).</summary>
     internal OpcPart? WorkbookPart { get; set; }
