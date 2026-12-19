@@ -1684,7 +1684,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Milestone: M1
 - Priority: P0
 - Depends on: S10.01
-- Spec: IR-FMT-002, IR-FMT-003, FR-FMT-003, SR-IMG-017, SR-FMT-038
+- Spec: IR-FMT-002, IR-FMT-003, FR-FMT-003, SR-IMG-017, SR-FMT-038, FR-PPTX-106, SR-PPTX-041
 - Story: As a developer or agent, I want lines, effects and 3D as members of the format of a shape, so that all formatting of a file can be read and changed.
 - Acceptance criteria:
   1. `ShapeFormat` and `GroupFormat` have the members of chapter 10 §3.3.
@@ -1719,3 +1719,13 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Files: src/PowerSharp/Formats/Pptx/Pictures/BlipWriter.cs, src/PowerSharp/Formats/Pptx/DrawingML/ShapeFormatWriter.cs
 - Done when: Each kept raw element of fills, lines, effects, 3D and backgrounds is remapped on save, clone and import, and so is every image layer.
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/DrawingML/KeptRelationshipTests.cs has one case for each writer and one with two layers.
+
+#### T10.26.04 — Alternate content inside fills, lines and effects
+
+- Status: todo
+- Estimate: M
+- Depends on: T10.26.02, T21.23.04
+- Spec: FR-PPTX-106, SR-PPTX-041, SR-FMT-038
+- Files: src/PowerSharp.Packaging/Mce/MceXmlReader.cs, src/PowerSharp/Formats/Pptx/DrawingML/ShapeFormatReader.cs, src/PowerSharp/Formats/Pptx/DrawingML/ShapeFormatWriter.cs
+- Done when: A fill, line, effect or 3D element that has alternate content among its modelled children is written back as it was while its value is unchanged; after an edit the model is written and PS2112 is reported.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/DrawingML/InnerAlternateContentTests.cs has an unchanged and an edited case for each kind of element.

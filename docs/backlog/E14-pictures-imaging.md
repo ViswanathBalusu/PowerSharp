@@ -622,7 +622,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 - Milestone: M1
 - Priority: P0
 - Depends on: S14.01, S07.02, S01.06
-- Spec: FR-IMG-150..154, FR-IMG-005..006
+- Spec: FR-IMG-150..154, FR-IMG-005..006, FR-IMG-150, FR-IMG-152
 - Story: As a rendering developer, I want effective picture values resolved through the placeholder chain, so that placeholder pictures render at the layout's position and geometry.
 - Acceptance criteria:
   1. A slide picture without `a:xfrm` or geometry inherits them from the layout, then the master placeholder.
@@ -658,6 +658,16 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 - Files: src/PowerSharp/Pictures/PicturePlaceholders.cs
 - Done when: Empty `ph type="pic"` placeholders on slides, layouts and masters are found by the picture APIs with their prompt text and inherited bounds.
 - Tests: tests/PowerSharp.Tests/Pictures/PicturePlaceholderTests.cs locates placeholders in a template deck and asserts bounds and prompts.
+
+#### T14.08.04 — Inherited outline and effects of pictures
+
+- Status: todo
+- Estimate: S
+- Depends on: T14.08.01, T10.05.03, T10.05.04, T10.05.05
+- Spec: FR-IMG-150, FR-IMG-152
+- Files: src/PowerSharp/Pictures/EffectivePictureResolver.cs
+- Done when: `Outline` and `Effects` of `EffectivePicture` resolve through the placeholder chain, the style reference and the theme as section 6.3 says, each with its source level.
+- Tests: tests/PowerSharp.Tests/Pictures/EffectivePictureTests.cs has three-level placeholders and a style reference; the case that pins the values of the picture alone is replaced.
 
 ### S14.09 — Picture editing operations
 
