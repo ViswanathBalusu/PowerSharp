@@ -144,6 +144,12 @@ internal sealed class PresentationVersion
     internal bool HasObservers => Changed is not null;
 
     /// <summary>
+    /// Gets a value indicating whether a change batch is open: the model may then change without <see cref="Current"/> changing, so a result that is
+    /// keyed by the version must not be cached until the batch ends.
+    /// </summary>
+    internal bool InBatch => _batchDepth > 0;
+
+    /// <summary>
     /// Gets the journal of the transaction open on the presentation, or <see langword="null"/> when none is open or it is
     /// suspended while it rolls back (spec 38 section 6.2, FR-AIX-140). Set it with <see cref="SetJournal"/>.
     /// </summary>

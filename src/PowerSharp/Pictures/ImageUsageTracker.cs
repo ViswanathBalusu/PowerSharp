@@ -1,0 +1,403 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using PowerSharp.Formatting;
+using PowerSharp.Shapes;
+using PowerSharp.Tables;
+
+namespace PowerSharp.Pictures;
+
+/// <summary>
+/// Every use of an image by the document, in the document order of FR-IMG-040, as it was when the walk ran: the model uses and the uses of preserved content, with the
+/// handle each one holds. Instances are immutable; <see cref="ImageUsageTracker.GetUses"/> hands out the same instance for as long as the model does not change.
+/// </summary>
+internal sealed class ImageUses
+{
+    /// <summary>Initializes the list.</summary>
+    /// <param name="uses">The uses; the list keeps the array.</param>
+    /// <param name="version">The version of the presentation when the walk began.</param>
+    /// <param name="preservedStamp">The state of the preserved usages that the walk read.</param>
+    internal ImageUses((ImageReference Reference, ImageUsage Usage)[] uses, long version, long preservedStamp)
+    {
+        Items = uses;
+        Version = version;
+        PreservedStamp = preservedStamp;
+    }
+
+    /// <summary>Gets the uses in document order. A handle that no image of the collection answers to (a stale handle) is still listed here; the collection leaves it out.</summary>
+    internal (ImageReference Reference, ImageUsage Usage)[] Items { get; }
+
+    /// <summary>Gets the version of the presentation when the walk began.</summary>
+    internal long Version { get; }
+
+    /// <summary>Gets the state of the preserved usages that the walk read (<see cref="ImageUsageTracker"/>).</summary>
+    internal long PreservedStamp { get; }
+}
+
+/// <summary>
+/// Finds and keeps the uses of images (FR-IMG-040, FR-IMG-047): the walk over the document that lists them in the order of FR-IMG-040, and the registry of the uses by
+/// preserved content that the readers record because the model does not understand that content.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>No stored list of model uses.</b> The model uses are found by walking the document, so an insert, a delete, a move or a clone of a slide, a shape, a table or a group,
+/// and an undo, a redo or a rollback of any of them, change the answer without telling anybody: those operations write fields back without a hook, and a list that was
+/// kept in step with them would go stale at the first path that forgot to call it. The walk is cached instead, for the version of the presentation, the way the effective-value
+/// cache is (FR-ARC-031): every mutation increments the version, so the next read walks again, and a read of an unchanged deck, such as the usages of each of 500 images
+/// one after the other, walks once. While a change batch is open the version does not move, so nothing is cached then.
+/// </para>
+/// <para>
+/// <b>Preserved uses</b> are the one stored state, because only the reader that met the preserved content knows what it refers to. A use belongs to a node and a
+/// relationship identifier and counts while the node belongs to the presentation: removing the node stops the use, and putting it back (an undo) restores it without a hook.
+/// A node that is cloned does not take the use along by itself: whoever clones it calls <see cref="ImageCollection.CopyPreservedUsages"/> (FR-IMG-047).
+/// </para>
+/// <para>
+/// <b>Order</b> is the one of FR-IMG-040: the slides in show order, the layouts (the layouts of the first master, then those of the next), the masters, the notes slides,
+/// the notes master and the handout master; on a page its background, then its shapes depth-first in drawing order (a group before its content). The uses of preserved content
+/// stand at the node that keeps the content (a page, its background, its shape tree, a shape, a table or a cell), after the model uses of that node, so an image that only
+/// preserved content uses has its place in the document and not at the end. Preserved content of a node that the walk does not reach (a theme, a node outside the pages) follows
+/// in the order it was recorded. The order depends on the document alone, so it is the same for every order in which the document was built, and after a save and a load.
+/// </para>
+/// <para>
+/// The notes slides have no place on the model until T07.11.01 links them to their slides; <see cref="EnumeratePages"/> lists where they join.
+/// </para>
+/// </remarks>
+internal sealed class ImageUsageTracker
+{
+    private readonly Presentation _presentation;
+    private readonly Lock _gate = new();
+
+    // The preserved uses by node, and the nodes in the order of their first use. Guarded by _gate; the stamp changes whenever the content does.
+    private readonly Dictionary<ModelNode, List<PreservedUsage>> _preserved = new(ReferenceEqualityComparer.Instance);
+    private readonly List<ModelNode> _owners = [];
+    private long _preservedStamp;
+
+    private ImageUses? _cached;
+    private int _walks;
+
+    /// <summary>Initializes the tracker of a presentation.</summary>
+    /// <param name="presentation">The presentation.</param>
+    internal ImageUsageTracker(Presentation presentation)
+    {
+        _presentation = presentation;
+    }
+
+    /// <summary>Gets the number of walks over the document so far, for tests that check that a read of an unchanged deck walks once.</summary>
+    internal int WalkCount => Volatile.Read(ref _walks);
+
+    /// <summary>
+    /// Gets every use of an image by the document in document order: the cached list when the document has not changed since it was made, otherwise a new walk. The list
+    /// is always current, also inside a change batch.
+    /// </summary>
+    /// <returns>The uses. The same instance is returned while nothing changes.</returns>
+    internal ImageUses GetUses()
+    {
+        PresentationVersion stamp = _presentation.VersionStamp;
+        bool batching = stamp.InBatch;
+
+        // The version is read before the walk: a list is never stamped with a version newer than the model it read.
+        long version = stamp.Current;
+        ImageUses? cached = Volatile.Read(ref _cached);
+        long preservedStamp;
+        lock (_gate)
+        {
+            preservedStamp = _preservedStamp;
+        }
+
+        if (!batching && cached is not null && cached.Version == version && cached.PreservedStamp == preservedStamp)
+        {
+            return cached;
+        }
+
+        PreservedView view = TakePreservedView();
+        ImageUses made = Walk(version, view);
+        if (!batching)
+        {
+            Volatile.Write(ref _cached, made);
+        }
+
+        return made;
+    }
+
+    /// <summary>Records that preserved content of a node refers to an image through a relationship; recording the same use again changes nothing.</summary>
+    /// <param name="image">The handle of the image.</param>
+    /// <param name="owner">The node that keeps the preserved content.</param>
+    /// <param name="relationshipId">The relationship identifier in the preserved content.</param>
+    internal void AddPreserved(ImageReference image, ModelNode owner, string relationshipId)
+    {
+        var usage = new PreservedUsage(owner, relationshipId, image);
+        lock (_gate)
+        {
+            if (AddLocked(usage))
+            {
+                _preservedStamp++;
+            }
+        }
+    }
+
+    /// <summary>Gets the image that preserved content of a node refers to now.</summary>
+    /// <param name="owner">The node that keeps the preserved content.</param>
+    /// <param name="relationshipId">The relationship identifier in the preserved content.</param>
+    /// <param name="read">The image that the relationship led to when the content was read.</param>
+    /// <returns>The recorded image, which a replacement may have changed; <paramref name="read"/> when no use is recorded.</returns>
+    internal ImageReference GetPreserved(ModelNode owner, string relationshipId, ImageReference read)
+    {
+        lock (_gate)
+        {
+            if (_preserved.TryGetValue(owner, out List<PreservedUsage>? usages))
+            {
+                foreach (PreservedUsage usage in usages)
+                {
+                    if (string.Equals(usage.RelationshipId, relationshipId, StringComparison.Ordinal))
+                    {
+                        return usage.Image;
+                    }
+                }
+            }
+        }
+
+        return read;
+    }
+
+    /// <summary>Makes the preserved content of a node refer to another image wherever it referred to <paramref name="old"/>.</summary>
+    /// <param name="owner">The node that keeps the preserved content.</param>
+    /// <param name="old">The handle that is replaced.</param>
+    /// <param name="replacement">The handle to use instead.</param>
+    internal void RetargetPreserved(ModelNode owner, ImageReference old, ImageReference replacement)
+    {
+        lock (_gate)
+        {
+            if (!_preserved.TryGetValue(owner, out List<PreservedUsage>? usages))
+            {
+                return;
+            }
+
+            var next = new List<PreservedUsage>(usages.Count);
+            foreach (PreservedUsage usage in usages)
+            {
+                PreservedUsage moved = usage.Image == old ? usage with { Image = replacement } : usage;
+                if (!next.Contains(moved))
+                {
+                    next.Add(moved);
+                }
+            }
+
+            _preserved[owner] = next;
+            _preservedStamp++;
+        }
+    }
+
+    /// <summary>Records the preserved uses of a node for a clone of it: the clone refers to the same images through the same relationships.</summary>
+    /// <param name="source">The node whose uses are copied.</param>
+    /// <param name="clone">The node that receives them.</param>
+    /// <returns>The number of uses the clone has now that it did not have before.</returns>
+    internal int CopyPreserved(ModelNode source, ModelNode clone)
+    {
+        if (ReferenceEquals(source, clone))
+        {
+            return 0;
+        }
+
+        lock (_gate)
+        {
+            if (!_preserved.TryGetValue(source, out List<PreservedUsage>? usages))
+            {
+                return 0;
+            }
+
+            int added = 0;
+            foreach (PreservedUsage usage in usages.ToArray())
+            {
+                if (AddLocked(usage with { Owner = clone }))
+                {
+                    added++;
+                }
+            }
+
+            if (added > 0)
+            {
+                _preservedStamp++;
+            }
+
+            return added;
+        }
+    }
+
+    /// <summary>Gets the fill of a shape's formatting, without creating the formatting object.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns>The fill, or <see langword="null"/> when the shape has none or has no formatting that can hold one.</returns>
+    internal static Fill? GetFormatFill(Shape shape)
+    {
+        return shape switch
+        {
+            PictureFrame picture => picture.FormatOrNull?.Fill,
+            AutoShape autoShape => autoShape.FormatOrNull?.Fill,
+            Connector connector => connector.FormatOrNull?.Fill,
+            GroupShape group => group.FormatOrNull?.Fill,
+            _ => null,
+        };
+    }
+
+    /// <summary>Gets the effects of a shape's formatting, whose fill overlay or graph can hold images, without creating the formatting object.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns>The effects, or <see langword="null"/> when the shape has none or has no formatting that can hold them.</returns>
+    internal static EffectProperties? GetFormatEffects(Shape shape)
+    {
+        return shape switch
+        {
+            PictureFrame picture => picture.FormatOrNull?.Effects,
+            AutoShape autoShape => autoShape.FormatOrNull?.Effects,
+            Connector connector => connector.FormatOrNull?.Effects,
+            GroupShape group => group.FormatOrNull?.Effects,
+            _ => null,
+        };
+    }
+
+    // The pages in the order of FR-IMG-040. The notes slides belong between the masters and the notes master; the model links them to their slides in T07.11.01.
+    private static IEnumerable<SlideBase> EnumeratePages(Presentation presentation)
+    {
+        foreach (Slide slide in presentation.Slides)
+        {
+            yield return slide;
+        }
+
+        foreach (SlideLayout layout in presentation.Layouts)
+        {
+            yield return layout;
+        }
+
+        foreach (SlideMaster master in presentation.Masters)
+        {
+            yield return master;
+        }
+
+        if (presentation.NotesMaster is { } notesMaster)
+        {
+            yield return notesMaster;
+        }
+
+        if (presentation.HandoutMaster is { } handoutMaster)
+        {
+            yield return handoutMaster;
+        }
+    }
+
+    private bool AddLocked(PreservedUsage usage)
+    {
+        if (!_preserved.TryGetValue(usage.Owner, out List<PreservedUsage>? usages))
+        {
+            usages = [];
+            _preserved.Add(usage.Owner, usages);
+            _owners.Add(usage.Owner);
+        }
+
+        if (usages.Contains(usage))
+        {
+            return false;
+        }
+
+        usages.Add(usage);
+        return true;
+    }
+
+    // A copy of the registry that the walk reads without a lock.
+    private PreservedView TakePreservedView()
+    {
+        lock (_gate)
+        {
+            var byOwner = new Dictionary<ModelNode, PreservedUsage[]>(_owners.Count, ReferenceEqualityComparer.Instance);
+            foreach (ModelNode owner in _owners)
+            {
+                byOwner.Add(owner, [.. _preserved[owner]]);
+            }
+
+            return new PreservedView(byOwner, [.. _owners], _preservedStamp);
+        }
+    }
+
+    private ImageUses Walk(long version, PreservedView preserved)
+    {
+        _ = Interlocked.Increment(ref _walks);
+        var uses = new List<(ImageReference Reference, ImageUsage Usage)>();
+        bool any = preserved.Owners.Length > 0;
+        var emitted = new HashSet<ModelNode>(ReferenceEqualityComparer.Instance);
+        foreach (SlideBase page in EnumeratePages(_presentation))
+        {
+            if (page.BackgroundOrNull?.Properties is { } background)
+            {
+                ImageHandles.Collect(background.Fill, page, ImageUsageKind.Background, uses);
+                ImageHandles.Collect(background.Effects, page, ImageUsageKind.Background, uses);
+            }
+
+            AddPreserved(page);
+            AddPreserved(page.BackgroundOrNull);
+            AddPreserved(page.Shapes);
+            foreach (Shape shape in page.Shapes.Descendants())
+            {
+                if (shape is PictureFrame frame)
+                {
+                    ImageHandles.Collect(frame.Fill, frame, ImageUsageKind.Picture, uses);
+                }
+
+                ImageHandles.Collect(GetFormatFill(shape), shape, ImageUsageKind.ShapeFill, uses);
+                ImageHandles.Collect(GetFormatEffects(shape), shape, ImageUsageKind.ShapeFill, uses);
+                if (shape is Table table)
+                {
+                    ImageHandles.Collect(table.Background, table, ImageUsageKind.ShapeFill, uses);
+                    ImageHandles.Collect(table.Effects, table, ImageUsageKind.ShapeFill, uses);
+                    AddPreserved(table);
+
+                    foreach (TableRow row in table.Rows)
+                    {
+                        foreach (TableCell cell in row.Cells)
+                        {
+                            ImageHandles.Collect(cell.FormatOrNull?.Fill, cell, ImageUsageKind.ShapeFill, uses);
+                            AddPreserved(cell);
+                        }
+                    }
+                }
+                else
+                {
+                    AddPreserved(shape);
+                }
+            }
+        }
+
+        // Nodes the walk did not reach, in the order they were recorded; they count while they belong to the presentation.
+        foreach (ModelNode owner in preserved.Owners)
+        {
+            if (!emitted.Contains(owner) && ReferenceEquals(owner.Presentation, _presentation))
+            {
+                Emit(owner);
+            }
+        }
+
+        return new ImageUses([.. uses], version, preserved.Stamp);
+
+        void AddPreserved(ModelNode? node)
+        {
+            if (any && node is not null && preserved.ByOwner.ContainsKey(node))
+            {
+                Emit(node);
+            }
+        }
+
+        void Emit(ModelNode node)
+        {
+            if (emitted.Add(node))
+            {
+                foreach (PreservedUsage usage in preserved.ByOwner[node])
+                {
+                    uses.Add((usage.Image, new ImageUsage(node, ImageUsageKind.Preserved, ImageUsageRole.Image, usage.RelationshipId)));
+                }
+            }
+        }
+    }
+
+    // The handle is compared last, because comparing it can read an image.
+    private sealed record PreservedUsage(ModelNode Owner, string RelationshipId, ImageReference Image);
+
+    private sealed record PreservedView(Dictionary<ModelNode, PreservedUsage[]> ByOwner, ModelNode[] Owners, long Stamp);
+}

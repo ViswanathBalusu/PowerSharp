@@ -27,12 +27,14 @@ namespace PowerSharp.Pictures;
 /// <remarks>
 /// <para>
 /// <b>Order.</b> The images that are used come first, in the order of their first use in the document: the slides in show order, then the layouts, the masters, the
-/// notes master and the handout master; on each page the background, then the shapes in drawing order. Images that only preserved content uses follow, and then the added
-/// images that nothing uses, in the order they were added. The order depends only on the document, so it is the same after a save and a load (FR-IMG-040).
+/// notes master and the handout master; on each page the background, then the shapes in drawing order, a group before its content. Preserved content that refers to an image
+/// counts where the node that keeps it stands, after the model uses of that node. Then come the added images that nothing uses, in the order they were added. The order
+/// depends only on the document, so it is the same for every order in which the document was built, and after a save and a load (FR-IMG-040).
 /// </para>
 /// <para>
-/// <b>Usages and size.</b> Usages, the order and <see cref="PresentationImage.Ref"/> are computed from the current model on every read, so they are always up to date, also
-/// inside a batch of agent operations; a caller that needs all of them should enumerate the collection once. An image whose bytes the presentation does not hold (a stale
+/// <b>Usages and size.</b> Usages, the order and <see cref="PresentationImage.Ref"/> are always those of the current model, also inside a batch of agent operations, and after an
+/// undo, a redo or a rollback. They come from one walk over the document that is kept for the version of the presentation, so reading the
+/// usages of every image of an unchanged deck walks once, and the first read after a change walks again. An image whose bytes the presentation does not hold (a stale
 /// <see cref="ImageReference"/>) is not listed (FR-IMG-003).
 /// </para>
 /// <para>
@@ -78,8 +80,12 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
     private readonly List<PresentationImage> _registered = [];
     private readonly HashSet<PresentationImage> _registeredSet = [];
 
-    // The uses by preserved content that the readers recorded; they count while their node belongs to the presentation.
-    private List<PreservedUsage> _preserved = [];
+    // The uses of images by the document, the walk over it that finds them, and the uses by preserved content that the readers recorded.
+    private readonly ImageUsageTracker _usage;
+
+    // The snapshot of the last read, and the state of the collection it was made for; see TakeSnapshot.
+    private Snapshot? _snapshot;
+    private long _stateStamp;
 
     // The temporary copies and open files that blobs of added images read from.
     private readonly List<PackageSource> _sources = [];
@@ -89,7 +95,11 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
     internal ImageCollection(Presentation presentation)
     {
         _presentation = presentation;
+        _usage = new ImageUsageTracker(presentation);
     }
+
+    /// <summary>Gets the tracker of the uses, for tests that count its walks.</summary>
+    internal ImageUsageTracker UsageTracker => _usage;
 
     /// <summary>Gets the number of images: those that the document uses and those that were added and not removed.</summary>
     /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
@@ -374,7 +384,16 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
                         break;
                     case ImageUsageKind.ShapeFill:
                         var shape = (Shape)usage.Node;
-                        SetFormatFill(shape, ImageHandles.Replace(GetFormatFill(shape)!, old, replacement));
+                        if (ImageUsageTracker.GetFormatFill(shape) is { } formatFill)
+                        {
+                            SetFormatFill(shape, ImageHandles.Replace(formatFill, old, replacement));
+                        }
+
+                        if (ImageUsageTracker.GetFormatEffects(shape) is { } formatEffects)
+                        {
+                            SetFormatEffects(shape, ImageHandles.Replace(formatEffects, old, replacement));
+                        }
+
                         break;
                     case ImageUsageKind.Background:
                         SlideBackground background = ((SlideBase)usage.Node).Background;
@@ -419,6 +438,7 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
             }
 
             _registered.Remove(image);
+            _stateStamp++;
             return true;
         }
     }
@@ -436,6 +456,7 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
             {
                 _registeredSet.Clear();
                 _registeredSet.UnionWith(_registered);
+                _stateStamp++;
             }
 
             return removed;
@@ -506,6 +527,7 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
                 }
 
                 _byDeferred.Add(content, image);
+                _stateStamp++;
             }
 
             RegisterLocked(image);
@@ -544,15 +566,23 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
             throw new ArgumentException("The image reference must not be the default value, which refers to no image.", nameof(image));
         }
 
-        var usage = new PreservedUsage(owner, relationshipId, image);
-        lock (_gate)
-        {
-            if (!_preserved.Contains(usage))
-            {
-                // Copied on write, so that a walk over the list on another thread sees one state.
-                _preserved = [.. _preserved, usage];
-            }
-        }
+        _usage.AddPreserved(image, owner, relationshipId);
+    }
+
+    /// <summary>
+    /// Records the preserved uses of a node for a clone of it (FR-IMG-047, SR-IMG-043): the clone refers to the same images through the same relationships, so the images stay
+    /// in use when the original is deleted. Cloning a slide, a shape, a table or a group calls it once for every pair of a node and its clone that keeps preserved content;
+    /// the model uses need no call, because a clone that is inserted is found by the walk like every other node.
+    /// </summary>
+    /// <param name="source">A node of this presentation.</param>
+    /// <param name="clone">The node that was cloned from it.</param>
+    /// <returns>The number of uses that the clone has now and had not before; 0 when <paramref name="source"/> keeps no preserved content that refers to an image.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="clone"/> is <see langword="null"/>.</exception>
+    internal int CopyPreservedUsages(ModelNode source, ModelNode clone)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(clone);
+        return _usage.CopyPreserved(source, clone);
     }
 
     /// <summary>Gets the image that preserved content of a node refers to now: the one that was recorded for the relationship, which <see cref="ReplaceEverywhere"/> may have replaced.</summary>
@@ -562,21 +592,7 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
     /// <returns>The image; <paramref name="read"/> when no use is recorded.</returns>
     internal ImageReference GetPreservedImage(ModelNode owner, string relationshipId, ImageReference read)
     {
-        List<PreservedUsage> preserved;
-        lock (_gate)
-        {
-            preserved = _preserved;
-        }
-
-        foreach (PreservedUsage usage in preserved)
-        {
-            if (ReferenceEquals(usage.Owner, owner) && string.Equals(usage.RelationshipId, relationshipId, StringComparison.Ordinal))
-            {
-                return usage.Image;
-            }
-        }
-
-        return read;
+        return _usage.GetPreserved(owner, relationshipId, read);
     }
 
     /// <summary>
@@ -708,20 +724,7 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
     internal string GetRef(PresentationImage image)
     {
         Snapshot snapshot = TakeSnapshot();
-        int digits = MinRefDigits;
-        if (snapshot.IsMember(image))
-        {
-            string own = image.Id.ToHexPrefix(BlobId.HexLength);
-            foreach (PresentationImage other in snapshot.Members)
-            {
-                if (!ReferenceEquals(other, image) && TryGetId(other, out BlobId otherId))
-                {
-                    int shared = own.AsSpan().CommonPrefixLength(otherId.ToHexPrefix(BlobId.HexLength));
-                    digits = Math.Max(digits, shared + 1);
-                }
-            }
-        }
-
+        int digits = snapshot.IsMember(image) ? snapshot.GetRefDigits(image) : MinRefDigits;
         return RefPrefix + image.Id.ToHexPrefix(digits);
     }
 
@@ -878,15 +881,7 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
             }
         }
 
-        foreach ((ImageReference reference, _) in EnumerateUses())
-        {
-            if (ReferenceEquals(FindForUse(reference), image))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return TakeSnapshot().IsMember(image);
     }
 
     private PresentationImage GetOrCreate(BlobId id)
@@ -954,33 +949,38 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
         if (_registeredSet.Add(image))
         {
             _registered.Add(image);
+            _stateStamp++;
         }
     }
 
     private void RetargetPreserved(ModelNode owner, ImageReference old, ImageReference replacement)
     {
-        lock (_gate)
-        {
-            var next = new List<PreservedUsage>(_preserved.Count);
-            foreach (PreservedUsage usage in _preserved)
-            {
-                PreservedUsage moved = ReferenceEquals(usage.Owner, owner) && usage.Image == old ? usage with { Image = replacement } : usage;
-                if (!next.Contains(moved))
-                {
-                    next.Add(moved);
-                }
-            }
-
-            _preserved = next;
-        }
+        _usage.RetargetPreserved(owner, old, replacement);
     }
 
+    // The members and usages of the collection. They come from the walk over the document that the tracker keeps for the version of the presentation, so the snapshot is kept
+    // as long as the walk is the same instance and the collection itself has not changed: an image that was added or removed, a content that was registered, a blob that
+    // was stored (which can make a handle of the model that was stale a handle of a member). While a change batch is open the tracker walks every time, so nothing is kept.
     private Snapshot TakeSnapshot()
     {
         ThrowIfDisposed();
+        ImageUses walk = _usage.GetUses();
+        int blobs = _presentation.Blobs.Count;
+        long stamp;
+        lock (_gate)
+        {
+            stamp = _stateStamp;
+        }
+
+        Snapshot? kept = Volatile.Read(ref _snapshot);
+        if (kept is not null && ReferenceEquals(kept.Walk, walk) && kept.StateStamp == stamp && kept.BlobCount == blobs)
+        {
+            return kept;
+        }
+
         var usages = new Dictionary<PresentationImage, List<ImageUsage>>();
         var members = new List<PresentationImage>();
-        foreach ((ImageReference reference, ImageUsage usage) in EnumerateUses())
+        foreach ((ImageReference reference, ImageUsage usage) in walk.Items)
         {
             if (FindForUse(reference) is not { } image)
             {
@@ -1000,6 +1000,7 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
 
         lock (_gate)
         {
+            // The registered images were read for the stamp above; a later change makes the next read build again.
             foreach (PresentationImage image in _registered)
             {
                 if (!usages.ContainsKey(image))
@@ -1009,106 +1010,38 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
             }
         }
 
-        return new Snapshot(members, usages);
+        var made = new Snapshot(walk, stamp, blobs, members, usages);
+        if (!_presentation.VersionStamp.InBatch)
+        {
+            Volatile.Write(ref _snapshot, made);
+        }
+
+        return made;
     }
 
-    // Every use of an image by the model, in document order, then every use by preserved content in the order it was recorded.
-    private IEnumerable<(ImageReference Reference, ImageUsage Usage)> EnumerateUses()
+    // Every use of an image by the document in document order, with the handle it holds.
+    private (ImageReference Reference, ImageUsage Usage)[] EnumerateUses()
     {
-        var uses = new List<(ImageReference Reference, ImageUsage Usage)>();
-        foreach (SlideBase page in EnumeratePages())
-        {
-            uses.Clear();
-            if (page.BackgroundOrNull?.Properties is { } background)
-            {
-                ImageHandles.Collect(background.Fill, page, ImageUsageKind.Background, uses);
-                ImageHandles.Collect(background.Effects, page, ImageUsageKind.Background, uses);
-            }
-
-            foreach (Shape shape in page.Shapes.Descendants())
-            {
-                if (shape is PictureFrame frame)
-                {
-                    ImageHandles.Collect(frame.Fill, frame, ImageUsageKind.Picture, uses);
-                }
-
-                ImageHandles.Collect(GetFormatFill(shape), shape, ImageUsageKind.ShapeFill, uses);
-                if (shape is Table table)
-                {
-                    ImageHandles.Collect(table.Background, table, ImageUsageKind.ShapeFill, uses);
-                    ImageHandles.Collect(table.Effects, table, ImageUsageKind.ShapeFill, uses);
-
-                    foreach (TableRow row in table.Rows)
-                    {
-                        foreach (TableCell cell in row.Cells)
-                        {
-                            ImageHandles.Collect(cell.FormatOrNull?.Fill, cell, ImageUsageKind.ShapeFill, uses);
-                        }
-                    }
-                }
-            }
-
-            foreach ((ImageReference, ImageUsage) use in uses)
-            {
-                yield return use;
-            }
-        }
-
-        List<PreservedUsage> preserved;
-        lock (_gate)
-        {
-            preserved = _preserved;
-        }
-
-        foreach (PreservedUsage usage in preserved)
-        {
-            if (ReferenceEquals(usage.Owner.Presentation, _presentation))
-            {
-                yield return (usage.Image, new ImageUsage(usage.Owner, ImageUsageKind.Preserved, ImageUsageRole.Image, usage.RelationshipId));
-            }
-        }
+        return _usage.GetUses().Items;
     }
 
-    // The pages in the order of FR-IMG-040. Notes slides are not on the model yet; they belong between the masters and the notes master.
-    private IEnumerable<SlideBase> EnumeratePages()
+    private static void SetFormatEffects(Shape shape, EffectProperties? effects)
     {
-        foreach (Slide slide in _presentation.Slides)
+        switch (shape)
         {
-            yield return slide;
+            case PictureFrame picture:
+                picture.Format.Effects = effects;
+                break;
+            case AutoShape autoShape:
+                autoShape.Format.Effects = effects;
+                break;
+            case Connector connector:
+                connector.Format.Effects = effects;
+                break;
+            case GroupShape group:
+                group.Format.Effects = effects;
+                break;
         }
-
-        foreach (SlideLayout layout in _presentation.Layouts)
-        {
-            yield return layout;
-        }
-
-        foreach (SlideMaster master in _presentation.Masters)
-        {
-            yield return master;
-        }
-
-        if (_presentation.NotesMaster is { } notesMaster)
-        {
-            yield return notesMaster;
-        }
-
-        if (_presentation.HandoutMaster is { } handoutMaster)
-        {
-            yield return handoutMaster;
-        }
-    }
-
-    // The fill of the shape formatting, without creating the formatting object.
-    private static Fill? GetFormatFill(Shape shape)
-    {
-        return shape switch
-        {
-            PictureFrame picture => picture.FormatOrNull?.Fill,
-            AutoShape autoShape => autoShape.FormatOrNull?.Fill,
-            Connector connector => connector.FormatOrNull?.Fill,
-            GroupShape group => group.FormatOrNull?.Fill,
-            _ => null,
-        };
     }
 
     private static void SetFormatFill(Shape shape, Fill fill)
@@ -1130,12 +1063,22 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
         }
     }
 
-    // The handle is compared last, because comparing it can read an image.
-    private sealed record PreservedUsage(ModelNode Owner, string RelationshipId, ImageReference Image);
-
-    private sealed class Snapshot(List<PresentationImage> members, Dictionary<PresentationImage, List<ImageUsage>> usages)
+    private sealed class Snapshot(
+        ImageUses walk,
+        long stateStamp,
+        int blobCount,
+        List<PresentationImage> members,
+        Dictionary<PresentationImage, List<ImageUsage>> usages)
     {
         private readonly HashSet<PresentationImage> _memberSet = [.. members];
+        private Dictionary<PresentationImage, int>? _refDigits;
+        private readonly Dictionary<PresentationImage, IReadOnlyList<ImageUsage>> _lists = usages.ToDictionary(static pair => pair.Key, static pair => (IReadOnlyList<ImageUsage>)pair.Value.AsReadOnly());
+
+        public ImageUses Walk => walk;
+
+        public long StateStamp => stateStamp;
+
+        public int BlobCount => blobCount;
 
         public IReadOnlyList<PresentationImage> Members => members;
 
@@ -1146,12 +1089,53 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
 
         public bool IsUsed(PresentationImage image)
         {
-            return usages.ContainsKey(image);
+            return _lists.ContainsKey(image);
         }
 
         public IReadOnlyList<ImageUsage> UsagesOf(PresentationImage image)
         {
-            return usages.TryGetValue(image, out List<ImageUsage>? list) ? list.AsReadOnly() : s_noUsages;
+            return _lists.TryGetValue(image, out IReadOnlyList<ImageUsage>? list) ? list : s_noUsages;
+        }
+
+        // The number of hexadecimal digits of the reference of a member (FR-IMG-045): eight, or one more than the longest prefix that the member shares with another one. The
+        // members are sorted once, so a neighbour in the order shares the longest prefix, and every reference after the first costs a lookup. A member whose content is damaged
+        // has no identity and shares none.
+        public int GetRefDigits(PresentationImage image)
+        {
+            Dictionary<PresentationImage, int> digits = Volatile.Read(ref _refDigits) ?? BuildRefDigits();
+            return digits.TryGetValue(image, out int count) ? count : MinRefDigits;
+        }
+
+        private Dictionary<PresentationImage, int> BuildRefDigits()
+        {
+            var identified = new List<(string Hex, PresentationImage Image)>(members.Count);
+            foreach (PresentationImage member in members)
+            {
+                if (TryGetId(member, out BlobId id))
+                {
+                    identified.Add((id.ToHexPrefix(BlobId.HexLength), member));
+                }
+            }
+
+            identified.Sort(static (left, right) => string.CompareOrdinal(left.Hex, right.Hex));
+            var result = new Dictionary<PresentationImage, int>(identified.Count);
+            for (int i = 0; i < identified.Count; i++)
+            {
+                int shared = 0;
+                if (i > 0)
+                {
+                    shared = identified[i].Hex.AsSpan().CommonPrefixLength(identified[i - 1].Hex);
+                }
+
+                if (i + 1 < identified.Count)
+                {
+                    shared = Math.Max(shared, identified[i].Hex.AsSpan().CommonPrefixLength(identified[i + 1].Hex));
+                }
+
+                result.Add(identified[i].Image, Math.Max(MinRefDigits, shared + 1));
+            }
+
+            return Interlocked.CompareExchange(ref _refDigits, result, null) ?? result;
         }
     }
 }

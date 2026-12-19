@@ -748,7 +748,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.10.01 — Deterministic ordering and usage tracking
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-040, FR-IMG-047

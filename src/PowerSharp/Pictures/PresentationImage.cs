@@ -176,10 +176,14 @@ public sealed class PresentationImage
     public Size2D? NaturalSize => GetFacts().NaturalSize;
 
     /// <summary>
-    /// Gets every use of the image in document order (FR-IMG-047): picture frames, shape and background picture fills, and relationships of preserved content, on the
-    /// slides, then the layouts, the masters, the notes master and the handout master. Empty for an image that nothing uses.
+    /// Gets every use of the image in document order (FR-IMG-040, FR-IMG-047): picture frames, shape, table and background picture fills, and relationships of preserved content,
+    /// on the slides, then the layouts, the masters, the notes master and the handout master; on a page the background first, then the shapes in drawing order. Empty for an image
+    /// that nothing uses.
     /// </summary>
-    /// <remarks>The list is computed from the current model on every read; it is a snapshot that later edits do not change.</remarks>
+    /// <remarks>
+    /// The list is that of the current model, also after an undo or a rollback and inside a batch of agent operations. It is a snapshot that later edits do not change; reading it
+    /// again after an edit gives the new list. Reading the usages of every image of an unchanged deck walks the document once.
+    /// </remarks>
     /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
     public IReadOnlyList<ImageUsage> Usages => _owner.GetUsages(this);
 
