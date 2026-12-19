@@ -2,7 +2,6 @@
 
 using System;
 using System.Diagnostics.CodeAnalysis;
-using System.Text;
 using PowerSharp.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
 
@@ -105,40 +104,13 @@ public static class PsaCodes
     /// <exception cref="ArgumentException"><paramref name="code"/> is not a registered <c>PSA</c> code.</exception>
     internal static string Format(string code, string? detail, params ReadOnlySpan<(string Name, string Value)> arguments)
     {
-        string template = Get(code).MessageTemplate;
-        var builder = new StringBuilder(template.Length + (detail?.Length ?? 0) + 1);
-        int i = 0;
-        while (i < template.Length)
+        (string Name, string Value)[] safe = arguments.ToArray();
+        for (int i = 0; i < safe.Length; i++)
         {
-            int open = template.IndexOf('{', i);
-            int close = open < 0 ? -1 : template.IndexOf('}', open + 1);
-            if (close < 0)
-            {
-                _ = builder.Append(template, i, template.Length - i);
-                break;
-            }
-
-            _ = builder.Append(template, i, open - i);
-            ReadOnlySpan<char> name = template.AsSpan(open + 1, close - open - 1);
-            string? value = null;
-            foreach ((string Name, string Value) argument in arguments)
-            {
-                if (name.SequenceEqual(argument.Name))
-                {
-                    value = argument.Value;
-                    break;
-                }
-            }
-
-            _ = value is null ? builder.Append(template, open, close - open + 1) : builder.Append(MessageText.Sanitize(value));
-            i = close + 1;
+            safe[i].Value = MessageText.Sanitize(safe[i].Value);
         }
 
-        if (!string.IsNullOrEmpty(detail))
-        {
-            _ = builder.Append(' ').Append(detail);
-        }
-
-        return builder.ToString();
+        string message = CodeMessage.Fill(Get(code).MessageTemplate, safe);
+        return string.IsNullOrEmpty(detail) ? message : message + " " + detail;
     }
 }

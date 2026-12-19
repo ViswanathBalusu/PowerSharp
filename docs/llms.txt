@@ -36,6 +36,10 @@ ChangeSet, ChangeSetScope, ChangeSetSource, ElementRef, ElementRefJsonConverter,
 
 HistoryCheckpoint, HistoryOptions, OperationLogEntry, OperationLogOptions, PresentationHistory
 
+### PowerSharp.AgentInterface.Lint
+
+DeckLinter, ILintRule, ILintRuleModule, LintContext, LintFinding, LintNote, LintNoteKind, LintOptions, LintReport, LintRuleDescriptor, LintRuleRegistry, LintRuleRegistryBuilder, LintRuleSettings, LintRuleTarget, LintThreshold, LintValue
+
 ### PowerSharp.AgentInterface.Operations
 
 ApplyContext, ApplyOptions, ApplyRequest, ApplyResult, ApplyStatus, BatchAliases, CommonChecks, DeckOperation, IOperationModule, JsonSchemaLimits, JsonSchemaValidationResult, JsonSchemaValidator, JsonSchemaViolation, OpError, OperationApplier<TOperation>, OperationDescriptor, OperationDescriptor<TOperation>, OperationEngine, OperationFlags, OperationRegistry, OperationRegistryBuilder, OperationResult, OperationStatus, OperationValidator<TOperation>, OutOfScopeErrors, PsaCodes, RequestError, RequestErrorKind, RequestLimits, RequestReadResult, RequestReader, SchemaConstraint, SchemaConstraints, SharedSchemaDefinition, UnknownOperationError, ValidationContext, ValidationError

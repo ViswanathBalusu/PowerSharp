@@ -461,6 +461,179 @@ UsedBytes { get; } -> long
 const MaxCheckpointNameLength = 256 -> int
 ```
 
+### PowerSharp.AgentInterface.Lint
+
+#### DeckLinter
+
+```text
+DeckLinter() -> void
+DeckLinter(LintRuleRegistry registry) -> void
+DeckLinter(LintRuleRegistry registry, PowerSharp.AgentInterface.RefResolver resolver) -> void
+Lint(PowerSharp.Presentation presentation, LintOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> LintReport
+Registry { get; } -> LintRuleRegistry
+Resolver { get; } -> PowerSharp.AgentInterface.RefResolver
+```
+
+#### ILintRule
+
+```text
+Check(LintContext context) -> void
+Descriptor { get; } -> LintRuleDescriptor
+```
+
+#### ILintRuleModule
+
+```text
+Name { get; } -> string
+ProvidesLayout { get; } -> bool
+Rules { get; } -> System.Collections.Generic.IReadOnlyList<ILintRule>
+```
+
+#### LintContext
+
+```text
+CancellationToken { get; } -> System.Threading.CancellationToken
+GetThreshold(string name) -> double
+IsInScope(PowerSharp.AgentInterface.ElementRef target) -> bool
+Options { get; } -> LintOptions
+Presentation { get; } -> PowerSharp.Presentation
+Report(PowerSharp.AgentInterface.ElementRef target, string? detail = null, System.Collections.Generic.IReadOnlyList<LintValue>? values = null, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.DeckOperation>? suggestedOps = null) -> void
+Slide { get; } -> PowerSharp.Slide
+```
+
+#### LintFinding
+
+```text
+Message { get; } -> string
+Ref { get; } -> PowerSharp.AgentInterface.ElementRef
+RuleId { get; } -> string
+Severity { get; } -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
+SuggestedOps { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.DeckOperation>
+Thresholds { get; } -> System.Collections.Generic.IReadOnlyList<LintValue>
+Values { get; } -> System.Collections.Generic.IReadOnlyList<LintValue>
+override ToString() -> string
+```
+
+#### LintNote
+
+```text
+Exception { get; } -> System.Exception?
+Kind { get; } -> LintNoteKind
+Message { get; } -> string
+Ref { get; } -> PowerSharp.AgentInterface.ElementRef?
+RuleId { get; } -> string?
+override ToString() -> string
+```
+
+#### LintNoteKind
+
+```text
+FindingsTruncated = 4 -> LintNoteKind
+LayoutUnavailable = 0 -> LintNoteKind
+RuleFailed = 2 -> LintNoteKind
+RuleNotRegistered = 1 -> LintNoteKind
+ScopeNotFound = 3 -> LintNoteKind
+```
+
+#### LintOptions
+
+```text
+Diagnostics { get; init; } -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions
+Limits { get; init; } -> PowerSharp.Primitives.Limits.ResourceLimits
+LintOptions() -> void
+MaxFindingsPerRule { get; init; } -> int
+OnlyEnabledRules { get; init; } -> bool
+Rules { get; init; } -> System.Collections.Generic.IReadOnlyDictionary<string, LintRuleSettings>
+Scope { get; init; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef>?
+TimeProvider { get; init; } -> System.TimeProvider
+WithRule(string ruleId, LintRuleSettings settings) -> LintOptions
+const DefaultMaxFindingsPerRule = 1000 -> int
+override ToString() -> string
+override Validate() -> void
+static Default { get; } -> LintOptions
+```
+
+#### LintReport
+
+```text
+Findings { get; } -> System.Collections.Generic.IReadOnlyList<LintFinding>
+IsLayoutAvailable { get; } -> bool
+Notes { get; } -> System.Collections.Generic.IReadOnlyList<LintNote>
+Version { get; } -> long
+```
+
+#### LintRuleDescriptor
+
+```text
+DefaultSeverity { get; } -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
+EnabledByDefault { get; } -> bool
+Id { get; } -> string
+Info { get; } -> PowerSharp.Diagnostics.CodeInfo
+LintRuleDescriptor(string id, LintRuleTarget target, System.Collections.Generic.IReadOnlyList<LintThreshold>? thresholds = null, bool requiresLayout = false, bool enabledByDefault = true) -> void
+RequiresLayout { get; } -> bool
+Target { get; } -> LintRuleTarget
+Thresholds { get; } -> System.Collections.Generic.IReadOnlyList<LintThreshold>
+override ToString() -> string
+```
+
+#### LintRuleRegistry
+
+```text
+IsLayoutAvailable { get; } -> bool
+Modules { get; } -> System.Collections.Generic.IReadOnlyList<ILintRuleModule>
+Rules { get; } -> System.Collections.Generic.IReadOnlyList<LintRuleDescriptor>
+TryGetRule(string id, out LintRuleDescriptor? rule) -> bool
+static Core { get; } -> LintRuleRegistry
+```
+
+#### LintRuleRegistryBuilder
+
+```text
+Add(ILintRuleModule module) -> LintRuleRegistryBuilder
+AddCore() -> LintRuleRegistryBuilder
+Build() -> LintRuleRegistry
+LintRuleRegistryBuilder() -> void
+```
+
+#### LintRuleSettings
+
+```text
+Enabled { get; init; } -> bool?
+LintRuleSettings() -> void
+Severity { get; init; } -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity?
+Thresholds { get; init; } -> System.Collections.Generic.IReadOnlyDictionary<string, double>
+override ToString() -> string
+```
+
+#### LintRuleTarget
+
+```text
+Deck = 0 -> LintRuleTarget
+Slide = 1 -> LintRuleTarget
+```
+
+#### LintThreshold
+
+```text
+DefaultValue { get; } -> double
+Description { get; } -> string
+LintThreshold(string name, double defaultValue, double minimum, double maximum, string description) -> void
+Maximum { get; } -> double
+Minimum { get; } -> double
+Name { get; } -> string
+```
+
+#### LintValue
+
+```text
+LintValue(string name, double number) -> void
+LintValue(string name, string text) -> void
+Name { get; } -> string
+Number { get; } -> double?
+Text { get; } -> string?
+override ToString() -> string
+```
+
 ### PowerSharp.AgentInterface.Operations
 
 #### ApplyContext

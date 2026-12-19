@@ -1,0 +1,149 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
+
+namespace PowerSharp.AgentInterface.Lint;
+
+/// <summary>What the caller of <see cref="DeckLinter"/> changes about one rule (spec 38 FR-AIX-161); a member that is not set keeps the rule's own default.</summary>
+public sealed record LintRuleSettings
+{
+    /// <summary>Gets whether the rule runs, or <see langword="null"/> (the default) for the default of the rule.</summary>
+    public bool? Enabled { get; init; }
+
+    /// <summary>Gets the severity of the rule's findings, or <see langword="null"/> (the default) for the severity of the code registry.</summary>
+    public DiagnosticSeverity? Severity { get; init; }
+
+    /// <summary>
+    /// Gets the thresholds to override, by their names in <see cref="LintRuleDescriptor.Thresholds"/>; the others keep their defaults. The
+    /// default is none.
+    /// </summary>
+    public IReadOnlyDictionary<string, double> Thresholds { get; init; } = ReadOnlyDictionary<string, double>.Empty;
+}
+
+/// <summary>
+/// What <see cref="DeckLinter"/> checks and how strictly (spec 38 section 7, FR-AIX-161): which rules run, their severities and thresholds,
+/// and the part of the deck that is checked.
+/// </summary>
+/// <remarks>
+/// The record is immutable; change a copy with a <c>with</c> expression or with <see cref="WithRule"/>. The cancellation token of a run is a
+/// method parameter, not an option.
+/// </remarks>
+public sealed record LintOptions : OptionsBase
+{
+    /// <summary>The default of <see cref="MaxFindingsPerRule"/>.</summary>
+    public const int DefaultMaxFindingsPerRule = 1000;
+
+    /// <summary>Gets the options of a call that passes none: every rule that is on by default, with its own severity and thresholds, over the whole deck.</summary>
+    public static LintOptions Default { get; } = new();
+
+    /// <summary>
+    /// Gets the settings of single rules by code, for example <c>PSL3824</c>. The default is none. Settings of a rule that is not registered
+    /// have no effect and are noted (<see cref="LintNoteKind.RuleNotRegistered"/>) unless they disable the rule.
+    /// </summary>
+    public IReadOnlyDictionary<string, LintRuleSettings> Rules { get; init; } = ReadOnlyDictionary<string, LintRuleSettings>.Empty;
+
+    /// <summary>
+    /// Gets a value that tells whether only the rules run whose settings in <see cref="Rules"/> have <see cref="LintRuleSettings.Enabled"/>
+    /// set to <see langword="true"/>. The default is <see langword="false"/>: the others run when they are on by default.
+    /// </summary>
+    public bool OnlyEnabledRules { get; init; }
+
+    /// <summary>
+    /// Gets the parts of the deck to check, or <see langword="null"/> (the default) or an empty list for the whole deck. Only findings on
+    /// one of these elements or inside it are reported: a slide includes its notes and a <c>section:</c> ref includes its slides, but
+    /// <c>slide:257/shape:4</c> does not include findings about slide 257 itself. Text ranges are ignored. A ref that addresses nothing is
+    /// noted (<see cref="LintNoteKind.ScopeNotFound"/>).
+    /// </summary>
+    public IReadOnlyList<ElementRef>? Scope { get; init; }
+
+    /// <summary>
+    /// Gets how many findings of one rule are kept, at least 1; further ones are counted in a note
+    /// (<see cref="LintNoteKind.FindingsTruncated"/>). The default is <see cref="DefaultMaxFindingsPerRule"/>.
+    /// </summary>
+    public int MaxFindingsPerRule { get; init; } = DefaultMaxFindingsPerRule;
+
+    /// <summary>Gets the limits of the run, of which <see cref="ResourceLimits.MaxDuration"/> bounds its time. The default is <see cref="ResourceLimits.Server"/>.</summary>
+    public ResourceLimits Limits { get; init; } = ResourceLimits.Server;
+
+    /// <summary>Gets the diagnostics settings of the run, which receive the diagnostic of an exceeded limit. The default is <see cref="DiagnosticsOptions.Default"/>.</summary>
+    public DiagnosticsOptions Diagnostics { get; init; } = DiagnosticsOptions.Default;
+
+    /// <summary>Gets the clock that times <see cref="ResourceLimits.MaxDuration"/>. The default is <see cref="System.TimeProvider.System"/>.</summary>
+    public TimeProvider TimeProvider { get; init; } = TimeProvider.System;
+
+    /// <summary>Returns these options with the settings of one rule replaced.</summary>
+    /// <param name="ruleId">The code of the rule, for example <c>PSL3824</c>.</param>
+    /// <param name="settings">The settings.</param>
+    /// <returns>The changed copy.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="ruleId"/> or <paramref name="settings"/> is <see langword="null"/>.</exception>
+    public LintOptions WithRule(string ruleId, LintRuleSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(ruleId);
+        ArgumentNullException.ThrowIfNull(settings);
+        return this with { Rules = new Dictionary<string, LintRuleSettings>(Rules, StringComparer.Ordinal) { [ruleId] = settings }.AsReadOnly() };
+    }
+
+    /// <inheritdoc/>
+    /// <exception cref="ArgumentException">
+    /// <see cref="Rules"/> is <see langword="null"/>, has a key that is not a lint rule code, or settings that are <see langword="null"/> or hold
+    /// an undefined severity; <see cref="Scope"/> contains <see langword="null"/>; <see cref="MaxFindingsPerRule"/> is below 1; or
+    /// <see cref="Limits"/>, <see cref="Diagnostics"/> or <see cref="TimeProvider"/> is <see langword="null"/> or invalid. The names and values of
+    /// thresholds are checked by <see cref="DeckLinter"/>, which knows the rules.
+    /// </exception>
+    public override void Validate()
+    {
+        RequireNotNull(Rules, nameof(Rules));
+        foreach ((string id, LintRuleSettings? settings) in Rules)
+        {
+            if (!LintRuleDescriptor.IsRuleId(id, out _))
+            {
+                ThrowInvalid(nameof(Rules), "The key '" + MessageText.Sanitize(id) + "' is not a lint rule code; use PSL and four digits, as in PSL3824.");
+            }
+
+            if (settings?.Thresholds is null)
+            {
+                ThrowInvalid(nameof(Rules), "The settings of " + id + " and their thresholds must not be null.");
+            }
+
+            if (settings.Severity is { } severity && !Enum.IsDefined(severity))
+            {
+                ThrowInvalid(nameof(Rules), FormattableString.Invariant($"The severity of {id} must be Info, Warning or Error, but is {(int)severity}."));
+            }
+        }
+
+        foreach (ElementRef? item in Scope ?? [])
+        {
+            if (item is null)
+            {
+                ThrowInvalid(nameof(Scope), "The scope must not contain null.");
+            }
+        }
+
+        RequireAtLeast(MaxFindingsPerRule, 1, nameof(MaxFindingsPerRule));
+        RequireNotNull(TimeProvider, nameof(TimeProvider));
+        RequireNotNull(Limits, nameof(Limits));
+        try
+        {
+            Limits.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Limits), "Limits is invalid: " + exception.Message);
+        }
+
+        RequireNotNull(Diagnostics, nameof(Diagnostics));
+        try
+        {
+            Diagnostics.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Diagnostics), "Diagnostics is invalid: " + exception.Message);
+        }
+    }
+}

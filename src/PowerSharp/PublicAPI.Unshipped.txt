@@ -10612,3 +10612,139 @@ static readonly PowerSharp.Tables.CellFormat.DefaultHorizontalMargin -> PowerSha
 static readonly PowerSharp.Tables.CellFormat.DefaultVerticalMargin -> PowerSharp.Primitives.Length
 ~override PowerSharp.Tables.TableRange.Equals(object obj) -> bool
 ~override PowerSharp.Tables.TableRange.ToString() -> string
+PowerSharp.AgentInterface.Lint.DeckLinter
+PowerSharp.AgentInterface.Lint.DeckLinter.DeckLinter() -> void
+PowerSharp.AgentInterface.Lint.DeckLinter.DeckLinter(PowerSharp.AgentInterface.Lint.LintRuleRegistry! registry) -> void
+PowerSharp.AgentInterface.Lint.DeckLinter.DeckLinter(PowerSharp.AgentInterface.Lint.LintRuleRegistry! registry, PowerSharp.AgentInterface.RefResolver! resolver) -> void
+PowerSharp.AgentInterface.Lint.DeckLinter.Lint(PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.Lint.LintOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.AgentInterface.Lint.LintReport!
+PowerSharp.AgentInterface.Lint.DeckLinter.Registry.get -> PowerSharp.AgentInterface.Lint.LintRuleRegistry!
+PowerSharp.AgentInterface.Lint.DeckLinter.Resolver.get -> PowerSharp.AgentInterface.RefResolver!
+PowerSharp.AgentInterface.Lint.ILintRule
+PowerSharp.AgentInterface.Lint.ILintRule.Check(PowerSharp.AgentInterface.Lint.LintContext! context) -> void
+PowerSharp.AgentInterface.Lint.ILintRule.Descriptor.get -> PowerSharp.AgentInterface.Lint.LintRuleDescriptor!
+PowerSharp.AgentInterface.Lint.ILintRuleModule
+PowerSharp.AgentInterface.Lint.ILintRuleModule.Name.get -> string!
+PowerSharp.AgentInterface.Lint.ILintRuleModule.ProvidesLayout.get -> bool
+PowerSharp.AgentInterface.Lint.ILintRuleModule.Rules.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ILintRule!>!
+PowerSharp.AgentInterface.Lint.LintContext
+PowerSharp.AgentInterface.Lint.LintContext.CancellationToken.get -> System.Threading.CancellationToken
+PowerSharp.AgentInterface.Lint.LintContext.GetThreshold(string! name) -> double
+PowerSharp.AgentInterface.Lint.LintContext.IsInScope(PowerSharp.AgentInterface.ElementRef! target) -> bool
+PowerSharp.AgentInterface.Lint.LintContext.Options.get -> PowerSharp.AgentInterface.Lint.LintOptions!
+PowerSharp.AgentInterface.Lint.LintContext.Presentation.get -> PowerSharp.Presentation!
+PowerSharp.AgentInterface.Lint.LintContext.Report(PowerSharp.AgentInterface.ElementRef! target, string? detail = null, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.LintValue!>? values = null, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.DeckOperation!>? suggestedOps = null) -> void
+PowerSharp.AgentInterface.Lint.LintContext.Slide.get -> PowerSharp.Slide!
+PowerSharp.AgentInterface.Lint.LintFinding
+PowerSharp.AgentInterface.Lint.LintFinding.Message.get -> string!
+PowerSharp.AgentInterface.Lint.LintFinding.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.AgentInterface.Lint.LintFinding.RuleId.get -> string!
+PowerSharp.AgentInterface.Lint.LintFinding.Severity.get -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
+PowerSharp.AgentInterface.Lint.LintFinding.SuggestedOps.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.DeckOperation!>!
+PowerSharp.AgentInterface.Lint.LintFinding.Thresholds.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.LintValue!>!
+PowerSharp.AgentInterface.Lint.LintFinding.Values.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.LintValue!>!
+PowerSharp.AgentInterface.Lint.LintNote
+PowerSharp.AgentInterface.Lint.LintNote.Exception.get -> System.Exception?
+PowerSharp.AgentInterface.Lint.LintNote.Kind.get -> PowerSharp.AgentInterface.Lint.LintNoteKind
+PowerSharp.AgentInterface.Lint.LintNote.Message.get -> string!
+PowerSharp.AgentInterface.Lint.LintNote.Ref.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.AgentInterface.Lint.LintNote.RuleId.get -> string?
+PowerSharp.AgentInterface.Lint.LintNoteKind
+PowerSharp.AgentInterface.Lint.LintNoteKind.FindingsTruncated = 4 -> PowerSharp.AgentInterface.Lint.LintNoteKind
+PowerSharp.AgentInterface.Lint.LintNoteKind.LayoutUnavailable = 0 -> PowerSharp.AgentInterface.Lint.LintNoteKind
+PowerSharp.AgentInterface.Lint.LintNoteKind.RuleFailed = 2 -> PowerSharp.AgentInterface.Lint.LintNoteKind
+PowerSharp.AgentInterface.Lint.LintNoteKind.RuleNotRegistered = 1 -> PowerSharp.AgentInterface.Lint.LintNoteKind
+PowerSharp.AgentInterface.Lint.LintNoteKind.ScopeNotFound = 3 -> PowerSharp.AgentInterface.Lint.LintNoteKind
+PowerSharp.AgentInterface.Lint.LintOptions
+PowerSharp.AgentInterface.Lint.LintOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
+PowerSharp.AgentInterface.Lint.LintOptions.Diagnostics.init -> void
+PowerSharp.AgentInterface.Lint.LintOptions.Equals(PowerSharp.AgentInterface.Lint.LintOptions? other) -> bool
+PowerSharp.AgentInterface.Lint.LintOptions.Limits.get -> PowerSharp.Primitives.Limits.ResourceLimits!
+PowerSharp.AgentInterface.Lint.LintOptions.Limits.init -> void
+PowerSharp.AgentInterface.Lint.LintOptions.LintOptions() -> void
+PowerSharp.AgentInterface.Lint.LintOptions.MaxFindingsPerRule.get -> int
+PowerSharp.AgentInterface.Lint.LintOptions.MaxFindingsPerRule.init -> void
+PowerSharp.AgentInterface.Lint.LintOptions.OnlyEnabledRules.get -> bool
+PowerSharp.AgentInterface.Lint.LintOptions.OnlyEnabledRules.init -> void
+PowerSharp.AgentInterface.Lint.LintOptions.Rules.get -> System.Collections.Generic.IReadOnlyDictionary<string!, PowerSharp.AgentInterface.Lint.LintRuleSettings!>!
+PowerSharp.AgentInterface.Lint.LintOptions.Rules.init -> void
+PowerSharp.AgentInterface.Lint.LintOptions.Scope.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>?
+PowerSharp.AgentInterface.Lint.LintOptions.Scope.init -> void
+PowerSharp.AgentInterface.Lint.LintOptions.TimeProvider.get -> System.TimeProvider!
+PowerSharp.AgentInterface.Lint.LintOptions.TimeProvider.init -> void
+PowerSharp.AgentInterface.Lint.LintOptions.WithRule(string! ruleId, PowerSharp.AgentInterface.Lint.LintRuleSettings! settings) -> PowerSharp.AgentInterface.Lint.LintOptions!
+PowerSharp.AgentInterface.Lint.LintReport
+PowerSharp.AgentInterface.Lint.LintReport.Findings.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.LintFinding!>!
+PowerSharp.AgentInterface.Lint.LintReport.IsLayoutAvailable.get -> bool
+PowerSharp.AgentInterface.Lint.LintReport.Notes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.LintNote!>!
+PowerSharp.AgentInterface.Lint.LintReport.Version.get -> long
+PowerSharp.AgentInterface.Lint.LintRuleDescriptor
+PowerSharp.AgentInterface.Lint.LintRuleDescriptor.DefaultSeverity.get -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
+PowerSharp.AgentInterface.Lint.LintRuleDescriptor.EnabledByDefault.get -> bool
+PowerSharp.AgentInterface.Lint.LintRuleDescriptor.Id.get -> string!
+PowerSharp.AgentInterface.Lint.LintRuleDescriptor.Info.get -> PowerSharp.Diagnostics.CodeInfo!
+PowerSharp.AgentInterface.Lint.LintRuleDescriptor.LintRuleDescriptor(string! id, PowerSharp.AgentInterface.Lint.LintRuleTarget target, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.LintThreshold!>? thresholds = null, bool requiresLayout = false, bool enabledByDefault = true) -> void
+PowerSharp.AgentInterface.Lint.LintRuleDescriptor.RequiresLayout.get -> bool
+PowerSharp.AgentInterface.Lint.LintRuleDescriptor.Target.get -> PowerSharp.AgentInterface.Lint.LintRuleTarget
+PowerSharp.AgentInterface.Lint.LintRuleDescriptor.Thresholds.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.LintThreshold!>!
+PowerSharp.AgentInterface.Lint.LintRuleRegistry
+PowerSharp.AgentInterface.Lint.LintRuleRegistry.IsLayoutAvailable.get -> bool
+PowerSharp.AgentInterface.Lint.LintRuleRegistry.Modules.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ILintRuleModule!>!
+PowerSharp.AgentInterface.Lint.LintRuleRegistry.Rules.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.LintRuleDescriptor!>!
+PowerSharp.AgentInterface.Lint.LintRuleRegistry.TryGetRule(string! id, out PowerSharp.AgentInterface.Lint.LintRuleDescriptor? rule) -> bool
+PowerSharp.AgentInterface.Lint.LintRuleRegistryBuilder
+PowerSharp.AgentInterface.Lint.LintRuleRegistryBuilder.Add(PowerSharp.AgentInterface.Lint.ILintRuleModule! module) -> PowerSharp.AgentInterface.Lint.LintRuleRegistryBuilder!
+PowerSharp.AgentInterface.Lint.LintRuleRegistryBuilder.AddCore() -> PowerSharp.AgentInterface.Lint.LintRuleRegistryBuilder!
+PowerSharp.AgentInterface.Lint.LintRuleRegistryBuilder.Build() -> PowerSharp.AgentInterface.Lint.LintRuleRegistry!
+PowerSharp.AgentInterface.Lint.LintRuleRegistryBuilder.LintRuleRegistryBuilder() -> void
+PowerSharp.AgentInterface.Lint.LintRuleSettings
+PowerSharp.AgentInterface.Lint.LintRuleSettings.<Clone>$() -> PowerSharp.AgentInterface.Lint.LintRuleSettings!
+PowerSharp.AgentInterface.Lint.LintRuleSettings.Enabled.get -> bool?
+PowerSharp.AgentInterface.Lint.LintRuleSettings.Enabled.init -> void
+PowerSharp.AgentInterface.Lint.LintRuleSettings.Equals(PowerSharp.AgentInterface.Lint.LintRuleSettings? other) -> bool
+PowerSharp.AgentInterface.Lint.LintRuleSettings.LintRuleSettings() -> void
+PowerSharp.AgentInterface.Lint.LintRuleSettings.Severity.get -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity?
+PowerSharp.AgentInterface.Lint.LintRuleSettings.Severity.init -> void
+PowerSharp.AgentInterface.Lint.LintRuleSettings.Thresholds.get -> System.Collections.Generic.IReadOnlyDictionary<string!, double>!
+PowerSharp.AgentInterface.Lint.LintRuleSettings.Thresholds.init -> void
+PowerSharp.AgentInterface.Lint.LintRuleTarget
+PowerSharp.AgentInterface.Lint.LintRuleTarget.Deck = 0 -> PowerSharp.AgentInterface.Lint.LintRuleTarget
+PowerSharp.AgentInterface.Lint.LintRuleTarget.Slide = 1 -> PowerSharp.AgentInterface.Lint.LintRuleTarget
+PowerSharp.AgentInterface.Lint.LintThreshold
+PowerSharp.AgentInterface.Lint.LintThreshold.DefaultValue.get -> double
+PowerSharp.AgentInterface.Lint.LintThreshold.Description.get -> string!
+PowerSharp.AgentInterface.Lint.LintThreshold.LintThreshold(string! name, double defaultValue, double minimum, double maximum, string! description) -> void
+PowerSharp.AgentInterface.Lint.LintThreshold.Maximum.get -> double
+PowerSharp.AgentInterface.Lint.LintThreshold.Minimum.get -> double
+PowerSharp.AgentInterface.Lint.LintThreshold.Name.get -> string!
+PowerSharp.AgentInterface.Lint.LintValue
+PowerSharp.AgentInterface.Lint.LintValue.<Clone>$() -> PowerSharp.AgentInterface.Lint.LintValue!
+PowerSharp.AgentInterface.Lint.LintValue.Equals(PowerSharp.AgentInterface.Lint.LintValue? other) -> bool
+PowerSharp.AgentInterface.Lint.LintValue.LintValue(string! name, double number) -> void
+PowerSharp.AgentInterface.Lint.LintValue.LintValue(string! name, string! text) -> void
+PowerSharp.AgentInterface.Lint.LintValue.Name.get -> string!
+PowerSharp.AgentInterface.Lint.LintValue.Number.get -> double?
+PowerSharp.AgentInterface.Lint.LintValue.Text.get -> string?
+const PowerSharp.AgentInterface.Lint.LintOptions.DefaultMaxFindingsPerRule = 1000 -> int
+override PowerSharp.AgentInterface.Lint.LintFinding.ToString() -> string!
+override PowerSharp.AgentInterface.Lint.LintNote.ToString() -> string!
+override PowerSharp.AgentInterface.Lint.LintOptions.<Clone>$() -> PowerSharp.AgentInterface.Lint.LintOptions!
+override PowerSharp.AgentInterface.Lint.LintOptions.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Lint.LintOptions.GetHashCode() -> int
+override PowerSharp.AgentInterface.Lint.LintOptions.ToString() -> string!
+override PowerSharp.AgentInterface.Lint.LintOptions.Validate() -> void
+override PowerSharp.AgentInterface.Lint.LintRuleDescriptor.ToString() -> string!
+override PowerSharp.AgentInterface.Lint.LintRuleSettings.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Lint.LintRuleSettings.GetHashCode() -> int
+override PowerSharp.AgentInterface.Lint.LintRuleSettings.ToString() -> string!
+override PowerSharp.AgentInterface.Lint.LintValue.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Lint.LintValue.GetHashCode() -> int
+override PowerSharp.AgentInterface.Lint.LintValue.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Lint.LintOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.AgentInterface.Lint.LintOptions.Default.get -> PowerSharp.AgentInterface.Lint.LintOptions!
+static PowerSharp.AgentInterface.Lint.LintOptions.operator !=(PowerSharp.AgentInterface.Lint.LintOptions? left, PowerSharp.AgentInterface.Lint.LintOptions? right) -> bool
+static PowerSharp.AgentInterface.Lint.LintOptions.operator ==(PowerSharp.AgentInterface.Lint.LintOptions? left, PowerSharp.AgentInterface.Lint.LintOptions? right) -> bool
+static PowerSharp.AgentInterface.Lint.LintRuleRegistry.Core.get -> PowerSharp.AgentInterface.Lint.LintRuleRegistry!
+static PowerSharp.AgentInterface.Lint.LintRuleSettings.operator !=(PowerSharp.AgentInterface.Lint.LintRuleSettings? left, PowerSharp.AgentInterface.Lint.LintRuleSettings? right) -> bool
+static PowerSharp.AgentInterface.Lint.LintRuleSettings.operator ==(PowerSharp.AgentInterface.Lint.LintRuleSettings? left, PowerSharp.AgentInterface.Lint.LintRuleSettings? right) -> bool
+static PowerSharp.AgentInterface.Lint.LintValue.operator !=(PowerSharp.AgentInterface.Lint.LintValue? left, PowerSharp.AgentInterface.Lint.LintValue? right) -> bool
+static PowerSharp.AgentInterface.Lint.LintValue.operator ==(PowerSharp.AgentInterface.Lint.LintValue? left, PowerSharp.AgentInterface.Lint.LintValue? right) -> bool

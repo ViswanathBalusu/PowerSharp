@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using System.Security.Cryptography;
 
@@ -77,10 +76,7 @@ public static class Describer
     private sealed class DescribeFilter
     {
         private readonly DescribeOptions _options;
-        private readonly ElementRef[]? _scope;
-
-        // The IDs of the slides of the sections that the scope names; null when it names none.
-        private readonly HashSet<uint>? _sectionSlides;
+        private readonly RefScopeSet? _scope;
 
         internal DescribeFilter(Presentation presentation, DescribeOptions options)
         {
@@ -90,17 +86,15 @@ public static class Describer
                 return;
             }
 
-            _scope = new ElementRef[scope.Count];
-            for (int i = 0; i < _scope.Length; i++)
+            foreach (ElementRef? item in scope)
             {
-                ElementRef item = scope[i] ?? throw new ArgumentException("The scope of the describe options must not contain null.", nameof(options));
-                _scope[i] = item.Range is null ? item : item.WithRange(null);
-                if (item.Scope.Kind == RefScopeKind.Section && item.Steps.Count == 0)
+                if (item is null)
                 {
-                    _sectionSlides ??= [];
-                    AddSectionSlides(presentation, item.Scope.Id, _sectionSlides);
+                    throw new ArgumentException("The scope of the describe options must not contain null.", nameof(options));
                 }
             }
+
+            _scope = new RefScopeSet(presentation, scope);
         }
 
         /// <summary>Tells whether a child node is described.</summary>
@@ -119,80 +113,7 @@ public static class Describer
                 return false;
             }
 
-            if (_scope is null)
-            {
-                return true;
-            }
-
-            foreach (ElementRef target in _scope)
-            {
-                if (IsWithin(reference, target) || IsWithin(target, reference) || InScopedSection(reference))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        // Whether outer addresses inner or one of its ancestors: the deck holds everything, a slide holds its notes, and otherwise the
-        // scopes are equal and the steps of outer are a prefix of those of inner.
-        private static bool IsWithin(ElementRef inner, ElementRef outer)
-        {
-            IReadOnlyList<RefStep> outerSteps = outer.Steps;
-            if (outer.Scope.Kind == RefScopeKind.Deck && outerSteps.Count == 0)
-            {
-                return true;
-            }
-
-            if (outer.Scope.Kind == RefScopeKind.Slide && outerSteps.Count == 0
-                && inner.Scope.Kind == RefScopeKind.Notes && inner.Scope.Id == outer.Scope.Id)
-            {
-                return true;
-            }
-
-            IReadOnlyList<RefStep> innerSteps = inner.Steps;
-            if (inner.Scope != outer.Scope || outerSteps.Count > innerSteps.Count)
-            {
-                return false;
-            }
-
-            for (int i = 0; i < outerSteps.Count; i++)
-            {
-                if (outerSteps[i] != innerSteps[i])
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        private static void AddSectionSlides(Presentation presentation, uint refNumber, HashSet<uint> slides)
-        {
-            if (presentation.SectionsOrNull is not { } sections)
-            {
-                return;
-            }
-
-            foreach (Section section in sections)
-            {
-                if ((uint)section.RefNumber == refNumber)
-                {
-                    foreach (Slide slide in section.Slides)
-                    {
-                        _ = slides.Add(slide.Id);
-                    }
-                }
-            }
-        }
-
-        // Whether the node is a slide of a section that the scope names, or lies inside such a slide or its notes.
-        private bool InScopedSection(ElementRef reference)
-        {
-            return _sectionSlides is not null
-                && reference.Scope.Kind is RefScopeKind.Slide or RefScopeKind.Notes
-                && _sectionSlides.Contains(reference.Scope.Id);
+            return _scope is null || _scope.Touches(reference);
         }
     }
 }
