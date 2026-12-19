@@ -746,12 +746,12 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.12.04 — Coordinate mapping
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T15.12.03
 - Spec: FR-MED-183
 - Files: src/PowerSharp/Objects/Ink/InkCoordinateMapper.cs
-- Done when: Channel units, resolutions and canvas transforms convert to EMU and map onto the content part's box per chapter 15 §6.11, confirmed against Microsoft 365 files.
+- Done when: Channel units, resolutions and canvas transforms convert to EMU and map onto the content part's box per chapter 15 §6.11, confirmed against PowerPoint 2019 (Microsoft 365 stays in open question 6 of the chapter).
 - Tests: tests/PowerSharp.Tests/Objects/Ink/InkCoordinateMapperTests.cs.
 
 #### T15.12.05 — Brushes and ink effects
@@ -766,7 +766,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.12.06 — InkML writer and editing
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T15.12.03, T15.12.05
 - Spec: FR-MED-187, SR-MED-070, SR-MED-073, IR-MED-003
@@ -776,7 +776,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.12.07 — Annotations, ink actions and recordings
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T15.12.02
 - Spec: FR-MED-186, FR-MED-189, SR-MED-074

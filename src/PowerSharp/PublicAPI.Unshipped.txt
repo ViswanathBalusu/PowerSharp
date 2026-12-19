@@ -10924,3 +10924,4 @@ PowerSharp.Shapes.BoundsKind.Visual = 2 -> PowerSharp.Shapes.BoundsKind
 PowerSharp.Shapes.Shape.GetEffectiveFrame() -> PowerSharp.EffectiveValue<PowerSharp.Shapes.ShapeFrame>
 PowerSharp.Shapes.Shape.GetLocalToSlideTransform() -> PowerSharp.Shapes.ShapeTransform
 PowerSharp.Shapes.Shape.GetSlideBounds(PowerSharp.Shapes.BoundsKind kind = PowerSharp.Shapes.BoundsKind.RotatedFrame) -> PowerSharp.Primitives.Geometry.Rect2D
+PowerSharp.Shapes.ShapeCollection.AddInk(System.Collections.Generic.IReadOnlyList<PowerSharp.Objects.InkTrace!>! traces, PowerSharp.Primitives.Geometry.Rect2D? bounds = null) -> PowerSharp.Objects.InkShape!

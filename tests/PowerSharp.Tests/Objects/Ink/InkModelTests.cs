@@ -22,7 +22,7 @@ namespace PowerSharp.Tests.Objects;
 [Requirement("IR-MED-006")]
 public sealed class InkModelTests
 {
-    private const string InkRelationship = "http://schemas.microsoft.com/office/2011/relationships/inkAnnotation";
+    private const string InkRelationship = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXml";
     private const string P14Namespace = "http://schemas.microsoft.com/office/powerpoint/2010/main";
     private static readonly float[] s_badPressures = [float.NaN, float.PositiveInfinity, float.NegativeInfinity, -0.001f];
     private static readonly Guid s_seed = new("7c1e4a52-90b3-4d68-b5f1-2a3c4d5e6f70");

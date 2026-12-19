@@ -23,7 +23,7 @@ namespace PowerSharp.Shapes;
 /// are added by S09.10 and the kind-specific factories by the chapters that own each kind (IR-SHP-002).
 /// </para>
 /// </remarks>
-public sealed class ShapeCollection : ModelCollection<Shape>
+public sealed partial class ShapeCollection : ModelCollection<Shape>
 {
     /// <summary>Initializes the root collection of <paramref name="owner"/>.</summary>
     /// <param name="owner">The tree that holds the collection.</param>

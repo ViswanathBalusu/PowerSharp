@@ -41,7 +41,7 @@ internal sealed record InkBrushMapping(
 /// <remarks>
 /// <para>
 /// Standard properties: <c>width</c> and <c>height</c> (xsd:decimal, not negative, with a length unit of InkML section 6.4: <c>m</c>, <c>cm</c>,
-/// <c>mm</c>, <c>in</c>, <c>pt</c>, <c>pc</c>; a property without <c>units</c> is in <c>defaultLengthUnits</c>), <c>color</c> (<c>#RRGGBB</c>),
+/// <c>mm</c>, <c>in</c>, <c>pt</c>, <c>pc</c>, <c>himetric</c>; a property without <c>units</c> is in <c>defaultLengthUnits</c>), <c>color</c> (<c>#RRGGBB</c>),
 /// <c>transparency</c> (an integer of 0 to 255, 0 is opaque; the public ratio is the value divided by 255), <c>tip</c> (<c>ellipse</c> or
 /// <c>rectangle</c>), <c>rasterOp</c> (<c>maskPen</c> is the highlighter; the other values of [MS-ODRAWXML] are not), <c>ignorePressure</c>,
 /// <c>antiAliased</c> and <c>fitToCurve</c> (xsd:boolean). Names are case sensitive. As [MS-ODRAWXML] prescribes, a value or a unit that does not
@@ -238,8 +238,9 @@ internal static class BrushPropertyMapper
         return fallback;
     }
 
-    // The length units of InkML section 6.4 that a brush size can use without a font. The pica is 12 points, as in CSS and [MS-ODRAWXML] length units.
-    private static bool TryEmuPerUnit(string units, out double emuPerUnit)
+    // The length units of InkML section 6.4 that need no font, for brush sizes and for the channels of InkCoordinateMapper. The pica is 12 points, as in CSS and
+    // [MS-ODRAWXML] length units. himetric is not a unit of the Recommendation: it is the high metric unit of Windows, 0.01 mm, which Microsoft's ink uses.
+    internal static bool TryEmuPerUnit(string units, out double emuPerUnit)
     {
         switch (units)
         {
@@ -260,6 +261,9 @@ internal static class BrushPropertyMapper
                 return true;
             case "pc":
                 emuPerUnit = 152_400.0;
+                return true;
+            case "himetric":
+                emuPerUnit = 360.0;
                 return true;
             default:
                 emuPerUnit = 0.0;

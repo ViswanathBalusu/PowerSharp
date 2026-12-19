@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using PowerSharp.Formats.InkML;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Objects;
@@ -15,7 +16,8 @@ namespace PowerSharp.Objects;
 /// <remarks>
 /// <para>
 /// Coordinates of the points are in the local space of the content part (section 6.11); moving or resizing the frame changes
-/// the transform of the content part and never the points. A content part whose InkML has no traces is an
+/// the transform of the content part and never the points. Adding or removing a trace moves the frame with the ink, in the
+/// same change, so that the other strokes stay where they are on the slide. A content part whose InkML has no traces is an
 /// <see cref="InkActionsShape"/>, not an ink shape.
 /// </para>
 /// <para>
@@ -23,7 +25,7 @@ namespace PowerSharp.Objects;
 /// earlier keeps the content it had. Each mutating method records one change of the shape.
 /// </para>
 /// </remarks>
-public sealed class InkShape : ContentPart
+public sealed partial class InkShape : ContentPart
 {
     private static readonly ReadOnlyCollection<InkTrace> s_noTraces = new([]);
     private static readonly ReadOnlyCollection<InkBrush> s_noBrushes = new([]);
@@ -102,7 +104,7 @@ public sealed class InkShape : ContentPart
         var traces = new List<InkTrace>(_traces.Count + 1);
         traces.AddRange(_traces);
         traces.Add(trace);
-        Replace(traces, WithBrush(brush));
+        Replace(traces, WithBrush(brush), OriginsWithAppended());
         return trace;
     }
 
@@ -115,7 +117,7 @@ public sealed class InkShape : ContentPart
         int index = IndexOfTrace(trace);
         var traces = new List<InkTrace>(_traces);
         traces.RemoveAt(index);
-        Replace(traces, _brushes);
+        Replace(traces, _brushes, OriginsWithout(index));
     }
 
     /// <summary>
@@ -140,7 +142,7 @@ public sealed class InkShape : ContentPart
         {
             [index] = trace with { Brush = brush },
         };
-        Replace(traces, WithBrush(brush));
+        Replace(traces, WithBrush(brush), _origins);
     }
 
     /// <summary>
@@ -197,14 +199,24 @@ public sealed class InkShape : ContentPart
         throw new ArgumentException("The trace is not a trace of this ink shape.", nameof(trace));
     }
 
-    // One mutation: both lists are journaled before either is written, then one change is recorded.
-    private void Replace(List<InkTrace> traces, ReadOnlyCollection<InkBrush> brushes)
+    // One mutation: the lists and the frame that follows them are journaled before any is written, then one change is recorded.
+    private void Replace(List<InkTrace> traces, ReadOnlyCollection<InkBrush> brushes, ReadOnlyCollection<InkTraceElement?>? origins)
     {
         var newTraces = new ReadOnlyCollection<InkTrace>(traces);
+        FollowedFrame? frame = FollowTraces(newTraces);
         ModelProperty.WillSet(this, ref _traces);
         ModelProperty.WillSet(this, ref _brushes);
+        ModelProperty.WillSet(this, ref _origins);
+        ModelProperty.WillSet(this, ref _frame);
         _traces = newTraces;
         _brushes = brushes;
+        _origins = origins;
+        _frame = frame;
+        if (frame is not null)
+        {
+            ReplaceTransform(frame.Result);
+        }
+
         OnChanged(ChangeKind.Property);
     }
 }

@@ -185,6 +185,7 @@ public sealed class BrushPropertyMapperTests
     [TestMethod]
     [DataRow("2", "cm", 720_000L)]
     [DataRow("2", "mm", 72_000L)]
+    [DataRow("35", "himetric", 12_600L)]
     [DataRow("2", "in", 1_828_800L)]
     [DataRow("2", "pt", 25_400L)]
     [DataRow("2", "pc", 304_800L)]
