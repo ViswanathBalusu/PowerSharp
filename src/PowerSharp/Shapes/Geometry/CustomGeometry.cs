@@ -29,7 +29,7 @@ namespace PowerSharp.Shapes.Geometry;
 /// extents and no literals the file format cannot hold. A message names the path and the command by zero-based index.
 /// </para>
 /// <para>
-/// <b>Limits.</b> Geometry that a file declared with more guides or path commands than the limits of the load allow holds only the
+/// <b>Limits.</b> Geometry that a file declared with more guides, path commands, paths, connection sites or handles than the limits of the load allow holds only the
 /// first ones; it stays in the file as it was, and evaluates to empty geometry with <c>PS0907</c> (FR-SHP-303). So does a copy
 /// made with a <see langword="with"/> expression or an editing method, and it is not equal to geometry with the same members that
 /// was complete. New geometry made with the constructor or the builder is complete.

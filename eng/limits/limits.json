@@ -250,6 +250,45 @@
       "enforcedIn": [9]
     },
     {
+      "name": "MaxGeometryPaths",
+      "type": "long",
+      "unit": "paths per shape",
+      "description": "The most paths that the geometry of one shape may define.",
+      "untrusted": 1000,
+      "server": 10000,
+      "trustedDesktop": 100000,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 5,
+      "enforcedIn": [9]
+    },
+    {
+      "name": "MaxGeometryConnectionSites",
+      "type": "long",
+      "unit": "sites per shape",
+      "description": "The most connection sites that the geometry of one shape may define.",
+      "untrusted": 1024,
+      "server": 4096,
+      "trustedDesktop": 65536,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 5,
+      "enforcedIn": [9]
+    },
+    {
+      "name": "MaxGeometryHandles",
+      "type": "long",
+      "unit": "handles per shape",
+      "description": "The most adjust handles that the geometry of one shape may define.",
+      "untrusted": 256,
+      "server": 256,
+      "trustedDesktop": 4096,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 5,
+      "enforcedIn": [9]
+    },
+    {
       "name": "MaxTextLength",
       "type": "long",
       "unit": "characters per text body",

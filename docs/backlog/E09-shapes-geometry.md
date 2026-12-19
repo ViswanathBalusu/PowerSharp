@@ -1192,17 +1192,17 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.17.01 — Limit definitions and enforcement
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: S05.02, T09.02.03, T09.03.04
 - Spec: FR-SHP-300, FR-SHP-301, FR-SHP-302, FR-SHP-303
-- Files: src/PowerSharp/Shapes/ShapeLimits.cs, src/PowerSharp/Formats/Pptx/Shapes/ShapeTreeReader.cs, src/PowerSharp/Shapes/Geometry/GeometryEvaluator.cs
+- Files: eng/limits/limits.json, src/PowerSharp/Formats/Pptx/Shapes/ShapeTreeReader.cs, src/PowerSharp/Shapes/Geometry/GeometryEvaluator.cs
 - Done when: The seven limits exist in the limits options with the stated defaults; exceeding each produces the exception or diagnostic of chapter 09 §8; tree reading and evaluation observe cancellation.
 - Tests: tests/PowerSharp.Tests/Shapes/ShapeLimitTests.cs exceeds each limit by one and checks the outcome and cancellation.
 
 #### T09.17.02 — Diagnostic code registration
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: XS
 - Depends on: T05.01.01
 - Spec: FR-SHP-304

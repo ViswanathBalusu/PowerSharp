@@ -2463,7 +2463,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Unknown shape-tree element preserved as UnknownShape.`
 
-Remediation: _not written yet_
+Remediation: The shape tree holds an element that this build does not model: a shape kind from a later edition of the format, or from an extension that PowerSharp does not read. It is kept as an `UnknownShape` at its place in the z-order and written back unchanged. It renders its `mc:AlternateContent` fallback when it has one and nothing otherwise. No action is needed; to change the content, edit it in the application that created it.
 
 <a id="ps0902"></a>
 
@@ -2475,7 +2475,7 @@ Message: `The duplicate shape ID {oldId} of {name} in {part} was repaired to {ne
 
 Arguments: `oldId`, `name`, `part`, `newId`
 
-Remediation: _not written yet_
+Remediation: Two or more shapes of one shape tree have the same `cNvPr@id`; the arguments give the part, the old and the new ID and the name of the repaired shape. The first shape in document order keeps its ID, and each later one gets the next ID above the largest in the tree (every branch of its `mc:AlternateContent` block is rewritten). Connector ends, animation targets and other references keep pointing at the first shape. No action is needed; save the presentation to write the repaired IDs.
 
 Requirements: FR-AIX-003, FR-ANI-253, FR-PPT-131, FR-SHP-270
 
@@ -2487,7 +2487,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Missing or partial transform; components inherited or defaulted.`
 
-Remediation: _not written yet_
+Remediation: A shape has no `a:xfrm`, or its `a:xfrm` has only `a:off` or only `a:ext`; a group transform is reported the same way when `a:off`, `a:ext`, `a:chOff` or `a:chExt` is missing or only one of the child pair is present. The declared components are kept, and a missing one is inherited from the placeholder on the layout or master or is 0 for a shape that is not a placeholder. Give the shape both an offset and an extent, or set its frame through the API.
 
 Requirements: SR-SHP-042, SR-SHP-043
 
@@ -2499,7 +2499,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Zero child extent in a group transform; scale 1 used.`
 
-Remediation: _not written yet_
+Remediation: The child extent (`a:chExt`) of a group has a zero width or height, or is missing, so the scale from the coordinate space of its children to the box of the group is undefined. Scale 1 is used on that axis. Set the child extent to the extent that the children are laid out in; a group made with PowerSharp always has one.
 
 Requirements: FR-SHP-055
 
@@ -2511,7 +2511,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `AlternateContent branch or fallback kept stale after an edit.`
 
-Remediation: _not written yet_
+Remediation: A shape inside `mc:AlternateContent` was edited in a way that PowerSharp cannot mirror into the other branches. Only the selected branch was regenerated, so an application that selects another `mc:Choice` or the `mc:Fallback` shows the shape as it was before the edit. Edits of the ID, name, alternative text, title, hidden flag, decorative flag and transform are applied to every branch and do not raise this code. Reported once per save.
 
 Requirements: SR-MED-074, SR-SHP-071, SR-SHP-073
 
@@ -2523,7 +2523,7 @@ Diagnostic, severity warning, category UnexpectedContent, since 1.0.0
 
 Message: `Unknown preset geometry or text-warp token preserved; rectangle or no warp used.`
 
-Remediation: _not written yet_
+Remediation: The `prst` of a preset geometry or text warp is not a token that PowerSharp knows. The token is kept and written back, a geometry is drawn as a rectangle and a text warp is ignored. Check the spelling against the preset names of ECMA-376 (`ST_ShapeType`, `ST_TextShapeType`); the token is case-sensitive. A token of a later edition of the format needs a newer PowerSharp.
 
 Requirements: FR-SHP-087
 
@@ -2537,7 +2537,7 @@ Message: `Invalid geometry ({reason}); guide {guide}, reference {reference}; aff
 
 Arguments: `reason`, `guide`, `reference`
 
-Remediation: _not written yet_
+Remediation: The geometry of a shape is invalid or over a limit; the `reason` argument says which. A guide with a formula that does not parse, or one that refers to itself, to a later guide or to a name that is not defined, evaluates to 0, and a geometry with more guides, path commands, paths, connection sites or handles than `MaxGeometryGuides`, `MaxGeometryPathCommands`, `MaxGeometryPaths`, `MaxGeometryConnectionSites` or `MaxGeometryHandles` allow is kept as it is in the file and evaluates to empty geometry. Define guides before the guides that use them and use names that exist, or raise the limit in `ResourceLimits` for trusted files.
 
 Requirements: FR-SHP-101, FR-SHP-120, FR-SHP-303
 
@@ -2549,7 +2549,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Connector end references a missing shape or connection site.`
 
-Remediation: _not written yet_
+Remediation: The `a:stCxn` or `a:endCxn` of a connector names a shape ID that is not in the shape tree, or a connection site index that the target shape does not have. The end is kept as read and the connector is treated as unattached at that end, so it does not follow the shape when that moves. Reconnect the end to an existing shape and site, or remove the connection.
 
 Requirements: FR-SHP-182
 
@@ -2561,7 +2561,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Coordinate outside its simple-type range clamped.`
 
-Remediation: _not written yet_
+Remediation: A coordinate, extent or position is outside the range of its simple type in ECMA-376, for example a negative `ST_PositiveCoordinate` or a value beyond the range of `ST_Coordinate`. The value is clamped to the nearest valid one, and PowerSharp never writes an out-of-range value. Correct the value in the source file.
 
 Requirements: SR-SHP-046
 
@@ -2575,7 +2575,7 @@ Message: `Non-finite geometry result; {dropped} path(s) dropped, the first is pa
 
 Arguments: `dropped`, `path`, `reason`
 
-Remediation: _not written yet_
+Remediation: Evaluating a path of the geometry gave a coordinate that is not a finite number, for example because a guide overflowed or divided by zero. The path is dropped and the other paths of the shape are kept; the arguments give the number of dropped paths and the first one. Check the formulas that feed the path, and the shape size they are evaluated at.
 
 Requirements: FR-SHP-139
 
@@ -2587,7 +2587,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Group nesting deeper than MaxGroupDepth.`
 
-Remediation: _not written yet_
+Remediation: Groups nest deeper than `MaxGroupDepth` (32 for untrusted files, 64 by default). The group that would be the first beyond the limit is not read: it stays in the file as it is, on the deepest group that was read, is written back unchanged and is not rendered. Reported once for each shape tree. Flatten the nesting in the source file, or raise `MaxGroupDepth` in `ResourceLimits` for trusted files.
 
 Requirements: FR-SHP-302, RR-SHP-016
 

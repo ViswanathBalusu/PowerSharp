@@ -2929,3 +2929,12 @@ PowerSharp.Primitives.Resources.LinkedResourceSavePolicy
 PowerSharp.Primitives.Resources.LinkedResourceSavePolicy.EmbedResolved = 1 -> PowerSharp.Primitives.Resources.LinkedResourceSavePolicy
 PowerSharp.Primitives.Resources.LinkedResourceSavePolicy.KeepLinks = 0 -> PowerSharp.Primitives.Resources.LinkedResourceSavePolicy
 PowerSharp.Primitives.Resources.ResourceResolutionService.ReportEmbedded(PowerSharp.Primitives.Resources.ResourceReference! reference, PowerSharp.Primitives.Resources.ResourceOutcome! outcome) -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxGeometryConnectionSites.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxGeometryConnectionSites.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxGeometryHandles.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxGeometryHandles.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxGeometryPaths.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxGeometryPaths.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxGeometryConnectionSites -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxGeometryHandles -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxGeometryPaths -> PowerSharp.Primitives.Limits.LimitId

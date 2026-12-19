@@ -167,20 +167,14 @@ public sealed class ShapeTreeTargetTests
     }
 
     [TestMethod]
-    public void GroupsNestedBeyondTheLimit_EndTheRunThroughTheLimitFramework()
+    public void GroupsNestedBeyondTheLimit_AreKeptVerbatimOnTheDeepestGroup()
     {
-        // MaxGroupDepth is 32 for untrusted input (FR-SHP-302): the 33rd group exceeds it, which the reader reports with the exception of the limit framework.
-        try
-        {
-            _ = Run(Tree(Groups(40)));
-        }
-        catch (ResourceLimitExceededException exception)
-        {
-            StringAssert.Contains(exception.Message, "MaxGroupDepth", StringComparison.Ordinal);
-            return;
-        }
+        // MaxGroupDepth is 32 for untrusted input (FR-SHP-302): the 33rd group and what it holds stay an opaque payload, so the tree has the 32 groups only, and the target checks that
+        // what was read is written and read again without a change.
+        FuzzRunResult result = Run(Tree(Groups(40)));
 
-        Assert.Fail("The reader accepted groups nested 40 deep.");
+        Assert.AreEqual(TextInput.Ok, result.Outcome);
+        Assert.AreEqual(32, result.Elements);
     }
 
     [TestMethod]

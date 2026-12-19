@@ -564,7 +564,7 @@ public sealed class CustomGeometryEvaluationTests
         (EvaluatedGeometry g, string diagnostics) = Evaluate(geometry);
 
         Assert.HasCount(1, geometry.Guides);
-        Assert.AreEqual("PS0907 (whole geometry) -> MaxGeometryGuides, MaxGeometryPathCommands", diagnostics);
+        Assert.AreEqual("PS0907 (whole geometry) -> MaxGeometryGuides, MaxGeometryPathCommands, MaxGeometryPaths, MaxGeometryConnectionSites, MaxGeometryHandles", diagnostics);
         IsEmpty(g);
     }
 

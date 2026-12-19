@@ -72,6 +72,15 @@ public static class LimitIds
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxGeometryPathCommands"/>.</summary>
     public static readonly LimitId MaxGeometryPathCommands = new("MaxGeometryPathCommands");
 
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxGeometryPaths"/>.</summary>
+    public static readonly LimitId MaxGeometryPaths = new("MaxGeometryPaths");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxGeometryConnectionSites"/>.</summary>
+    public static readonly LimitId MaxGeometryConnectionSites = new("MaxGeometryConnectionSites");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxGeometryHandles"/>.</summary>
+    public static readonly LimitId MaxGeometryHandles = new("MaxGeometryHandles");
+
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxTextLength"/>.</summary>
     public static readonly LimitId MaxTextLength = new("MaxTextLength");
 
@@ -238,6 +247,9 @@ public static class LimitIds
         MaxGroupDepth,
         MaxGeometryGuides,
         MaxGeometryPathCommands,
+        MaxGeometryPaths,
+        MaxGeometryConnectionSites,
+        MaxGeometryHandles,
         MaxTextLength,
         MaxTableCells,
         MaxChartDataPoints,

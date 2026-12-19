@@ -2,12 +2,7 @@
   "version": 1,
   "comment": "Known gaps between the limit tables of the spec chapters and eng/limits/limits.json that the owners of the chapters have not fixed yet (FR-DIA-139, T05.02.08). A finding listed here is a warning of `dotnet run tools/CodeGen/Limits.cs`; any other finding fails, and so does an entry that matches no finding. Fix the chapter or the catalog, then delete the entry. kind is Missing (limit * means every missing limit of the chapter), Duplicate, DifferentDefault or NotListedByOwner.",
   "known": [
-    {
-      "chapter": 9,
-      "kind": "Missing",
-      "limit": "*",
-      "reason": "Chapter 09 section 8 registers six limits (MaxShapesPerTree, MaxGuidesPerGeometry and more) that the catalog does not list; MaxShapesPerTree and MaxGuidesPerGeometry overlap MaxShapesPerSlide and MaxGeometryGuides under other names or values."
-    },
+
     {
       "chapter": 10,
       "kind": "Missing",
@@ -68,12 +63,7 @@
       "limit": "*",
       "reason": "Chapter 31 section 8.2 registers 34 import limits (PdfImportLimits, HtmlImportLimits, WorkbookLimits and more), some under qualified names, that the catalog does not list."
     },
-    {
-      "chapter": 9,
-      "kind": "DifferentDefault",
-      "limit": "MaxGroupDepth",
-      "reason": "Chapter 09 gives 32; the Server value of the catalog (chapter 05, and chapter 24 SceneLimits) is 64."
-    },
+
     {
       "chapter": 13,
       "kind": "DifferentDefault",

@@ -549,7 +549,7 @@ public sealed class ShapeTreeReaderTests
     // ---- limits ----
 
     [TestMethod]
-    public void Read_GroupsNestingBeyondTheLimitFail()
+    public void Read_GroupsNestingBeyondTheLimit_AreKeptAsPayloadsAndReportedOnce()
     {
         string Group(string inner)
         {
@@ -560,7 +560,12 @@ public sealed class ShapeTreeReaderTests
         Run ok = Read(Header + Group(Group("<p:sp/>")), limits: limits);
         Assert.AreEqual(3, ok.Result.ShapeCount);
 
-        Assert.ThrowsExactly<ResourceLimitExceededException>(() => _ = Read(Header + Group(Group(Group("<p:sp/>"))), limits: limits));
+        // FR-SHP-302: the group beyond the limit stays in the file on the deepest modeled group (ShapeLimitTests has the details); the load does not fail.
+        Run beyond = Read(Header + Group(Group(Group("<p:sp/>"))), limits: limits);
+        Assert.AreEqual(2, beyond.Result.ShapeCount);
+        var deepest = (GroupShape)((GroupShape)At(beyond.Tree.Shapes, 0)).Shapes[0];
+        Assert.IsEmpty(deepest.Shapes);
+        Assert.AreEqual(1, deepest.Preserved.Count(static p => p.LocalName == "grpSp"));
     }
 
     [TestMethod]

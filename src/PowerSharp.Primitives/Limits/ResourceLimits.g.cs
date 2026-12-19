@@ -144,6 +144,27 @@ public sealed partial record ResourceLimits
     /// </remarks>
     public long MaxGeometryPathCommands { get; init; } = 1_000_000L;
 
+    /// <summary>Gets the most paths that the geometry of one shape may define.</summary>
+    /// <remarks>
+    /// Unit: paths per shape. Preset values: Untrusted 1,000, Server (default) 10,000, TrustedDesktop 100,000. Actions: Fail.
+    /// Defined by chapter 5; enforced in chapter 9.
+    /// </remarks>
+    public long MaxGeometryPaths { get; init; } = 10_000L;
+
+    /// <summary>Gets the most connection sites that the geometry of one shape may define.</summary>
+    /// <remarks>
+    /// Unit: sites per shape. Preset values: Untrusted 1,024, Server (default) 4,096, TrustedDesktop 65,536. Actions: Fail.
+    /// Defined by chapter 5; enforced in chapter 9.
+    /// </remarks>
+    public long MaxGeometryConnectionSites { get; init; } = 4_096L;
+
+    /// <summary>Gets the most adjust handles that the geometry of one shape may define.</summary>
+    /// <remarks>
+    /// Unit: handles per shape. Preset values: Untrusted 256, Server (default) 256, TrustedDesktop 4,096. Actions: Fail.
+    /// Defined by chapter 5; enforced in chapter 9.
+    /// </remarks>
+    public long MaxGeometryHandles { get; init; } = 256L;
+
     /// <summary>Gets the most characters that one text body may hold.</summary>
     /// <remarks>
     /// Unit: characters per text body. Preset values: Untrusted 1 Mi, Server (default) 16 Mi, TrustedDesktop 64 Mi. Actions: Fail.
@@ -515,6 +536,9 @@ public sealed partial record ResourceLimits
         "MaxGroupDepth" => MaxGroupDepth,
         "MaxGeometryGuides" => MaxGeometryGuides,
         "MaxGeometryPathCommands" => MaxGeometryPathCommands,
+        "MaxGeometryPaths" => MaxGeometryPaths,
+        "MaxGeometryConnectionSites" => MaxGeometryConnectionSites,
+        "MaxGeometryHandles" => MaxGeometryHandles,
         "MaxTextLength" => MaxTextLength,
         "MaxTableCells" => MaxTableCells,
         "MaxChartDataPoints" => MaxChartDataPoints,
@@ -587,6 +611,9 @@ public sealed partial record ResourceLimits
         RequirePositive(MaxGroupDepth, nameof(MaxGroupDepth));
         RequirePositive(MaxGeometryGuides, nameof(MaxGeometryGuides));
         RequirePositive(MaxGeometryPathCommands, nameof(MaxGeometryPathCommands));
+        RequirePositive(MaxGeometryPaths, nameof(MaxGeometryPaths));
+        RequirePositive(MaxGeometryConnectionSites, nameof(MaxGeometryConnectionSites));
+        RequirePositive(MaxGeometryHandles, nameof(MaxGeometryHandles));
         RequirePositive(MaxTextLength, nameof(MaxTextLength));
         RequirePositive(MaxTableCells, nameof(MaxTableCells));
         RequirePositive(MaxChartDataPoints, nameof(MaxChartDataPoints));

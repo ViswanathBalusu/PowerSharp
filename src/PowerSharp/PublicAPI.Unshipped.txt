@@ -4857,7 +4857,6 @@ static PowerSharp.Shapes.Geometry.EvaluatedRect.operator !=(PowerSharp.Shapes.Ge
 static PowerSharp.Shapes.Geometry.EvaluatedRect.operator ==(PowerSharp.Shapes.Geometry.EvaluatedRect left, PowerSharp.Shapes.Geometry.EvaluatedRect right) -> bool
 static PowerSharp.Shapes.Geometry.EvaluatedSegment.operator !=(PowerSharp.Shapes.Geometry.EvaluatedSegment left, PowerSharp.Shapes.Geometry.EvaluatedSegment right) -> bool
 static PowerSharp.Shapes.Geometry.EvaluatedSegment.operator ==(PowerSharp.Shapes.Geometry.EvaluatedSegment left, PowerSharp.Shapes.Geometry.EvaluatedSegment right) -> bool
-static PowerSharp.Shapes.Geometry.GeometryEvaluator.Evaluate(PowerSharp.Shapes.Geometry.ShapeGeometry! geometry, PowerSharp.Primitives.Length width, PowerSharp.Primitives.Length height, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics = null) -> PowerSharp.Shapes.Geometry.EvaluatedGeometry!
 static PowerSharp.Shapes.Geometry.PresetGeometry.Create(PowerSharp.Shapes.Geometry.PresetShape preset) -> PowerSharp.Shapes.Geometry.PresetGeometry!
 static PowerSharp.Shapes.Geometry.PresetGeometry.operator !=(PowerSharp.Shapes.Geometry.PresetGeometry? left, PowerSharp.Shapes.Geometry.PresetGeometry? right) -> bool
 static PowerSharp.Shapes.Geometry.PresetGeometry.operator ==(PowerSharp.Shapes.Geometry.PresetGeometry? left, PowerSharp.Shapes.Geometry.PresetGeometry? right) -> bool
@@ -4978,7 +4977,6 @@ static PowerSharp.Shapes.Geometry.EvaluatedHandle.operator !=(PowerSharp.Shapes.
 static PowerSharp.Shapes.Geometry.EvaluatedHandle.operator ==(PowerSharp.Shapes.Geometry.EvaluatedHandle? left, PowerSharp.Shapes.Geometry.EvaluatedHandle? right) -> bool
 static PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.operator !=(PowerSharp.Shapes.Geometry.EvaluatedHandleBinding left, PowerSharp.Shapes.Geometry.EvaluatedHandleBinding right) -> bool
 static PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.operator ==(PowerSharp.Shapes.Geometry.EvaluatedHandleBinding left, PowerSharp.Shapes.Geometry.EvaluatedHandleBinding right) -> bool
-static PowerSharp.Shapes.Geometry.GeometryEvaluator.EvaluateWarp(PowerSharp.Shapes.Geometry.PresetTextWarp warp, System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.GeometryGuide>! adjustments, PowerSharp.Primitives.Length width, PowerSharp.Primitives.Length height, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics = null) -> PowerSharp.Shapes.Geometry.EvaluatedTextWarp!
 ~override PowerSharp.Shapes.Geometry.EvaluatedConnectionSite.Equals(object obj) -> bool
 ~override PowerSharp.Shapes.Geometry.EvaluatedConnectionSite.ToString() -> string
 ~override PowerSharp.Shapes.Geometry.EvaluatedHandleBinding.Equals(object obj) -> bool
@@ -10925,3 +10923,5 @@ PowerSharp.Shapes.Shape.GetEffectiveFrame() -> PowerSharp.EffectiveValue<PowerSh
 PowerSharp.Shapes.Shape.GetLocalToSlideTransform() -> PowerSharp.Shapes.ShapeTransform
 PowerSharp.Shapes.Shape.GetSlideBounds(PowerSharp.Shapes.BoundsKind kind = PowerSharp.Shapes.BoundsKind.RotatedFrame) -> PowerSharp.Primitives.Geometry.Rect2D
 PowerSharp.Shapes.ShapeCollection.AddInk(System.Collections.Generic.IReadOnlyList<PowerSharp.Objects.InkTrace!>! traces, PowerSharp.Primitives.Geometry.Rect2D? bounds = null) -> PowerSharp.Objects.InkShape!
+static PowerSharp.Shapes.Geometry.GeometryEvaluator.Evaluate(PowerSharp.Shapes.Geometry.ShapeGeometry! geometry, PowerSharp.Primitives.Length width, PowerSharp.Primitives.Length height, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics = null, PowerSharp.Primitives.Limits.ResourceLimits? limits = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Shapes.Geometry.EvaluatedGeometry!
+static PowerSharp.Shapes.Geometry.GeometryEvaluator.EvaluateWarp(PowerSharp.Shapes.Geometry.PresetTextWarp warp, System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.GeometryGuide>! adjustments, PowerSharp.Primitives.Length width, PowerSharp.Primitives.Length height, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics = null, PowerSharp.Primitives.Limits.ResourceLimits? limits = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Shapes.Geometry.EvaluatedTextWarp!

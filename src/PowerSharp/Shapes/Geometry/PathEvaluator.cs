@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using PowerSharp.Diagnostics;
+using PowerSharp.Primitives.Progress;
 
 namespace PowerSharp.Shapes.Geometry;
 
@@ -58,9 +59,11 @@ internal static class PathEvaluator
         var builder = new BoundsBuilder();
         int dropped = 0;
         int firstDropped = -1;
+        CancellationCheckpoint checkpoint = context.CreateCheckpoint();
         for (int i = 0; i < body.Paths.Length; i++)
         {
-            EvaluatedSegment[] segments = EvaluatePath(body.Paths[i], slots, width, height);
+            checkpoint.Tick();
+            EvaluatedSegment[] segments = EvaluatePath(body.Paths[i], slots, width, height, ref checkpoint);
             if (!AllFinite(segments))
             {
                 dropped++;
@@ -90,6 +93,20 @@ internal static class PathEvaluator
     /// <returns>The segments.</returns>
     internal static EvaluatedSegment[] EvaluatePath(CompiledPath path, ReadOnlySpan<double> slots, double width, double height)
     {
+        var never = new CancellationCheckpoint(System.Threading.CancellationToken.None, int.MaxValue);
+        return EvaluatePath(path, slots, width, height, ref never);
+    }
+
+    /// <summary>Evaluates one path into segments, ticking <paramref name="checkpoint"/> once for each command; the coordinates may not be finite.</summary>
+    /// <param name="path">The compiled path.</param>
+    /// <param name="slots">The evaluated guides.</param>
+    /// <param name="width">The width of the shape in EMU.</param>
+    /// <param name="height">The height of the shape in EMU.</param>
+    /// <param name="checkpoint">The cancellation check of the evaluation.</param>
+    /// <returns>The segments.</returns>
+    /// <exception cref="OperationCanceledException">The token of the checkpoint was cancelled.</exception>
+    internal static EvaluatedSegment[] EvaluatePath(CompiledPath path, ReadOnlySpan<double> slots, double width, double height, ref CancellationCheckpoint checkpoint)
+    {
         ArgumentNullException.ThrowIfNull(path);
         double scaleX = path.Width > 0 ? width / path.Width : 1.0;
         double scaleY = path.Height > 0 ? height / path.Height : 1.0;
@@ -103,6 +120,7 @@ internal static class PathEvaluator
         bool open = false;
         foreach (PathCommandKind command in path.Commands)
         {
+            checkpoint.Tick();
             ReadOnlySpan<GuideOperand> values = operands.Slice(next, CompiledPath.OperandCountOf(command));
             next += values.Length;
             switch (command)

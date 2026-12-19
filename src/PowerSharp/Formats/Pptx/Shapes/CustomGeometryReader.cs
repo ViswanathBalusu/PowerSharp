@@ -108,7 +108,7 @@ internal readonly record struct CustomGeometryPreserved(CustomGeometryElement El
 /// <param name="Children">The children of <c>a:custGeom</c> that the file had, the empty ones included.</param>
 /// <param name="PathAttributes">For each path of <paramref name="Geometry"/>, in order, the attributes that the file wrote; the writer omits the others at their default.</param>
 /// <param name="LimitExceeded">
-/// <see langword="true"/> when the element has more guides or path commands than <c>MaxGeometryGuides</c> or <c>MaxGeometryPathCommands</c> allow (FR-SHP-303): the geometry holds the first ones up to
+/// <see langword="true"/> when the element has more guides, path commands, paths, connection sites or handles than <c>MaxGeometryGuides</c>, <c>MaxGeometryPathCommands</c>, <c>MaxGeometryPaths</c>, <c>MaxGeometryConnectionSites</c> or <c>MaxGeometryHandles</c> allow (FR-SHP-303): the geometry holds the first ones up to
 /// the limit, the rest are preserved, and the owner of the shape evaluates the shape as empty geometry.
 /// </param>
 /// <param name="Preserved">
@@ -166,9 +166,9 @@ internal readonly record struct CustomGeometryRead(
 /// <item><description>a token of <c>fill</c> outside <c>ST_PathFillMode</c> is reported with PS1002, reads as normal, and the attribute stays in the file as a preserved attribute of the path.</description></item>
 /// </list>
 /// <para>
-/// <b>Limits</b> (FR-SHP-303). Adjust values and guides count together against <c>MaxGeometryGuides</c>, path commands against <c>MaxGeometryPathCommands</c> (<see cref="ResourceLimits"/>). The definitions beyond the limit are
-/// preserved, not modeled, reported once with PS0907, and <see cref="CustomGeometryRead.LimitExceeded"/> tells the owner to evaluate the shape as empty geometry. The limits of spec 09 section 8 for paths, connection
-/// sites and handles have no member in <see cref="ResourceLimits"/> and are not enforced here.
+/// <b>Limits</b> (FR-SHP-303). Adjust values and guides count together against <c>MaxGeometryGuides</c>, path commands against <c>MaxGeometryPathCommands</c>, paths against <c>MaxGeometryPaths</c>, connection sites against
+/// <c>MaxGeometryConnectionSites</c> and adjust handles against <c>MaxGeometryHandles</c> (<see cref="ResourceLimits"/>). The definitions beyond the limit are preserved, not modeled, reported once for each limit with PS0907, and
+/// <see cref="CustomGeometryRead.LimitExceeded"/> tells the owner to evaluate the shape as empty geometry.
 /// </para>
 /// <para>
 /// <b>Preservation.</b> With a recorder, the attributes of each element that no mapper reads and its children that are not modeled (other elements, a second list of a kind, malformed ones, definitions beyond the limit)
@@ -305,6 +305,9 @@ internal static class CustomGeometryReader
         private readonly PptxValueReader _values;
         private readonly long _guideLimit;
         private readonly long _commandLimit;
+        private readonly long _pathLimit;
+        private readonly long _siteLimit;
+        private readonly long _handleLimit;
         private readonly Func<string, string, bool> _isKnownPathAttribute;
         private readonly Stack<Container> _stack = new();
         private readonly List<GeometryGuide> _adjusts = [];
@@ -327,6 +330,9 @@ internal static class CustomGeometryReader
         private long _commandCount;
         private bool _guideLimitReported;
         private bool _commandLimitReported;
+        private bool _pathLimitReported;
+        private bool _siteLimitReported;
+        private bool _handleLimitReported;
         private bool _limitExceeded;
         private bool _keepFill;
         private int _childIndex;
@@ -346,6 +352,9 @@ internal static class CustomGeometryReader
             _values = new PptxValueReader(context, reader);
             _guideLimit = context.Scope.Limits.MaxGeometryGuides;
             _commandLimit = context.Scope.Limits.MaxGeometryPathCommands;
+            _pathLimit = context.Scope.Limits.MaxGeometryPaths;
+            _siteLimit = context.Scope.Limits.MaxGeometryConnectionSites;
+            _handleLimit = context.Scope.Limits.MaxGeometryHandles;
             _isKnownPathAttribute = IsKnownPathAttribute;
             _location = reader.CurrentLocation();
             if (recorder is not null)
@@ -579,6 +588,11 @@ internal static class CustomGeometryReader
 
         private Outcome ReadXYHandle()
         {
+            if (_handles.Count >= _handleLimit)
+            {
+                return ExceedHandleLimit();
+            }
+
             string? guideX = ReadName("gdRefX");
             GeometryValue? minX = ReadOptionalValue("minX", angle: false);
             GeometryValue? maxX = ReadOptionalValue("maxX", angle: false);
@@ -596,6 +610,11 @@ internal static class CustomGeometryReader
 
         private Outcome ReadPolarHandle()
         {
+            if (_handles.Count >= _handleLimit)
+            {
+                return ExceedHandleLimit();
+            }
+
             string? guideRadius = ReadName("gdRefR");
             GeometryValue? minRadius = ReadOptionalValue("minR", angle: false);
             GeometryValue? maxRadius = ReadOptionalValue("maxR", angle: false);
@@ -613,6 +632,13 @@ internal static class CustomGeometryReader
 
         private Outcome ReadSite()
         {
+            if (_sites.Count >= _siteLimit)
+            {
+                _limitExceeded = true;
+                ReportLimit(ref _siteLimitReported, _siteLimit, "connection sites", "MaxGeometryConnectionSites");
+                return Outcome.Unknown;
+            }
+
             if (!TryReadRequiredValue("ang", angle: true, out GeometryValue angle))
             {
                 return Outcome.Unknown;
@@ -625,6 +651,14 @@ internal static class CustomGeometryReader
 
             _sites.Add(new ConnectionSite(angle, position));
             return Outcome.Known;
+        }
+
+        // The element is kept as it is: nothing of it was read yet.
+        private Outcome ExceedHandleLimit()
+        {
+            _limitExceeded = true;
+            ReportLimit(ref _handleLimitReported, _handleLimit, "adjust handles", "MaxGeometryHandles");
+            return Outcome.Unknown;
         }
 
         private Outcome ReadTextRect()
@@ -648,6 +682,13 @@ internal static class CustomGeometryReader
 
         private Outcome ReadPath()
         {
+            if (_paths.Count >= _pathLimit)
+            {
+                _limitExceeded = true;
+                ReportLimit(ref _pathLimitReported, _pathLimit, "paths", "MaxGeometryPaths");
+                return Outcome.Unknown;
+            }
+
             int index = _paths.Count;
             _pathIndex = index;
             DeclaredPathAttributes declared = DeclaredPathAttributes.None;

@@ -673,6 +673,9 @@ Initial values; E05 calibrates them against corpus statistics (open question 2).
 | MaxGroupDepth | levels | 32 | 64 | 256 | Fail | 09 |
 | MaxGeometryGuides | guides per shape | 1,000 | 10,000 | 100,000 | Fail | 09 |
 | MaxGeometryPathCommands | commands per shape | 100,000 | 1,000,000 | 10,000,000 | Fail | 09 |
+| MaxGeometryPaths | paths per shape | 1,000 | 10,000 | 100,000 | Fail | 09 |
+| MaxGeometryConnectionSites | sites per shape | 1,024 | 4,096 | 65,536 | Fail | 09 |
+| MaxGeometryHandles | handles per shape | 256 | 256 | 4,096 | Fail | 09 |
 | MaxTextLength | characters per text body | 1 Mi | 16 Mi | 64 Mi | Fail | 11 |
 | MaxTableCells | cells per table | 10,000 | 100,000 | 1,000,000 | Fail | 13 |
 | MaxChartDataPoints | points per chart | 100,000 | 1,000,000 | 10,000,000 | Fail | 16 |

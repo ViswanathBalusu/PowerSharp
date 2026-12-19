@@ -6,9 +6,11 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Xml;
+using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Progress;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Formats.Pptx.Shapes;
@@ -239,7 +241,13 @@ internal sealed class ShapeTreeReadResult
 /// <c>p:contentPart</c> and <c>p14:contentPart</c> through the content-part factory or resolver (an <see cref="UnknownContentPart"/>), and every other element,
 /// including one that a later edition adds, an <see cref="UnknownShape"/> that keeps it verbatim at its z position (SR-SHP-002, FR-SHP-007). The root's
 /// <c>p:nvGrpSpPr</c> and <c>p:grpSpPr</c> are kept as <see cref="ShapeTree.RootProperties"/>, and its ID as <see cref="ShapeTree.RootId"/>. A group nests at most
-/// <c>MaxGroupDepth</c> levels and a tree holds at most <c>MaxShapesPerSlide</c> shapes.
+/// <c>MaxGroupDepth</c> levels and a tree holds at most <c>MaxShapesPerSlide</c> shapes (see Limits).
+/// </para>
+/// <para>
+/// <b>Limits</b> (FR-SHP-300 to FR-SHP-302). A tree with more shapes than <c>MaxShapesPerSlide</c> (the <c>MaxShapesPerTree</c> of spec 09 section 8), at any depth and unknown shapes included, fails the load with the
+/// limit failure of chapter 05 (PS0511), whose location names the part. A group that would nest deeper than <c>MaxGroupDepth</c> is not modeled: the element is kept verbatim, as any other element that
+/// no reader takes, on the deepest modeled group at its position among that group's shapes; it counts no shape, it is written back as it was, and one <c>PS0911</c> is reported for the tree. The reader looks
+/// at the cancellation token of the operation when it starts and at every 64th shape, and throws <see cref="OperationCanceledException"/>.
 /// </para>
 /// <para>
 /// <b>Seams.</b> The parts of a shape that other tasks read are called through <see cref="ShapeTreeSeams"/>, and what no reader is registered for is kept
@@ -285,6 +293,9 @@ internal sealed class ShapeTreeReader
     // The URI of a staging frame until its a:graphicData is read; no file has it.
     private const string PendingUri = "urn:powersharp:pending-graphic-data";
 
+    // The number of shapes between two looks at the cancellation token.
+    private const int CheckInterval = 64;
+
     private static readonly PptxElementHandlerTable s_noRows = new([]);
 
     private static readonly PreservedPayload s_pendingGraphicData = PreservedPayload.CreateXml(
@@ -317,6 +328,8 @@ internal sealed class ShapeTreeReader
     private readonly Dictionary<ModelNode, ExtensionListLayout> _extensions = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<Shape> _declaredBackgroundFill = new(ReferenceEqualityComparer.Instance);
     private int _shapeCount;
+    private bool _depthReported;
+    private CancellationCheckpoint _checkpoint;
 
     /// <summary>Initializes the reader of the shape trees of one part.</summary>
     /// <param name="context">The read context of the load.</param>
@@ -352,7 +365,8 @@ internal sealed class ShapeTreeReader
     /// <exception cref="ArgumentNullException"><paramref name="tree"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The reader is not on the start tag of <c>p:spTree</c>.</exception>
     /// <exception cref="InvalidOperationException"><paramref name="tree"/> holds shapes.</exception>
-    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">Groups nest deeper than <c>MaxGroupDepth</c> or the tree holds more than <c>MaxShapesPerSlide</c> shapes, or every shape ID of the tree is used.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The tree holds more than <c>MaxShapesPerSlide</c> shapes, or every shape ID of the tree is used.</exception>
+    /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
     public ShapeTreeReadResult Read(ShapeTree tree)
     {
         ArgumentNullException.ThrowIfNull(tree);
@@ -369,6 +383,9 @@ internal sealed class ShapeTreeReader
         }
 
         _shapeCount = 0;
+        _depthReported = false;
+        _checkpoint = _context.Scope.CreateCheckpoint(CheckInterval);
+        _checkpoint.Check();
         _extensions.Clear();
         _declaredBackgroundFill.Clear();
         var tracker = new ShapeChildTracker();
@@ -425,12 +442,22 @@ internal sealed class ShapeTreeReader
     // Reads the child element of a tree or group that the reader is on as a shape and appends it; false when it was dropped.
     private bool ReadShape(ShapeCollection shapes, in PptxUnhandledChild child)
     {
+        _checkpoint.Tick();
+        ShapeElementKind? kind = Classify(child.Namespace, child.LocalName);
+        if (kind == ShapeElementKind.GrpSp && IsTooDeep())
+        {
+            // FR-SHP-302: the group is beyond the nesting limit, so it stays in the file as it is, on the deepest modeled group, and no shape is read from it.
+            ReportTooDeep();
+            _services.Unhandled(in child, _reader);
+            return false;
+        }
+
         if (!TryCount())
         {
             return false;
         }
 
-        Shape? shape = Classify(child.Namespace, child.LocalName) switch
+        Shape? shape = kind switch
         {
             ShapeElementKind.Sp => ReadLeaf(new AutoShape(), ShapeElementKind.Sp),
             ShapeElementKind.CxnSp => ReadLeaf(new Connector(), ShapeElementKind.CxnSp),
@@ -449,6 +476,25 @@ internal sealed class ShapeTreeReader
 
         shapes.AttachLastForRead(shape);
         return true;
+    }
+
+    // A group read now would nest deeper than MaxGroupDepth.
+    private bool IsTooDeep()
+    {
+        ResourceBudget budget = _context.Scope.Budget;
+        return budget.GetDepth(LimitIds.MaxGroupDepth) >= budget.Limits.MaxGroupDepth;
+    }
+
+    // PS0911 once for the tree (RR-SHP-016).
+    private void ReportTooDeep()
+    {
+        if (_depthReported)
+        {
+            return;
+        }
+
+        _depthReported = true;
+        _reader.Report(DiagnosticDescriptors.GroupNestingDeeperThanMaxGroupDepth, default, string.Concat("PS0911:", _reader.PartName));
     }
 
     private bool TryCount()

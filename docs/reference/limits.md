@@ -8,7 +8,7 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 - **Actions:** `Fail` throws a `ResourceLimitExceededException` that names the limit. `Clamp` reduces the work to the limit and reports a diagnostic. Where a limit allows both, the action marked `(default)` applies unless `ActionOverrides` switches it.
 - **Chapters:** the owning chapter defines the limit and its default; the enforcing chapters check it and test that exceeding it fails.
 
-67 limits.
+70 limits.
 
 ## Summary
 
@@ -33,6 +33,9 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 | [MaxGroupDepth](#maxgroupdepth) | levels | 32 | 64 | 256 | Fail | [09](../spec/09-shapes-geometry.md) |
 | [MaxGeometryGuides](#maxgeometryguides) | guides per shape | 1,000 | 10,000 | 100,000 | Fail | [09](../spec/09-shapes-geometry.md) |
 | [MaxGeometryPathCommands](#maxgeometrypathcommands) | commands per shape | 100,000 | 1,000,000 | 10,000,000 | Fail | [09](../spec/09-shapes-geometry.md) |
+| [MaxGeometryPaths](#maxgeometrypaths) | paths per shape | 1,000 | 10,000 | 100,000 | Fail | [09](../spec/09-shapes-geometry.md) |
+| [MaxGeometryConnectionSites](#maxgeometryconnectionsites) | sites per shape | 1,024 | 4,096 | 65,536 | Fail | [09](../spec/09-shapes-geometry.md) |
+| [MaxGeometryHandles](#maxgeometryhandles) | handles per shape | 256 | 256 | 4,096 | Fail | [09](../spec/09-shapes-geometry.md) |
 | [MaxTextLength](#maxtextlength) | characters per text body | 1 Mi | 16 Mi | 64 Mi | Fail | [11](../spec/11-text-model.md) |
 | [MaxTableCells](#maxtablecells) | cells per table | 10,000 | 100,000 | 1,000,000 | Fail | [13](../spec/13-tables.md) |
 | [MaxChartDataPoints](#maxchartdatapoints) | points per chart | 100,000 | 1,000,000 | 10,000,000 | Fail | [16](../spec/16-charts-model-data.md) |
@@ -308,6 +311,42 @@ The most path commands that the geometry of one shape may define.
 
 - Unit: commands per shape
 - Preset values: Untrusted 100,000, Server (default) 1,000,000, TrustedDesktop 10,000,000
+- Actions: Fail
+- Defined by: [05](../spec/05-diagnostics-limits-resources.md)
+- Enforced in: [09](../spec/09-shapes-geometry.md)
+
+<a id="maxgeometrypaths"></a>
+
+### MaxGeometryPaths
+
+The most paths that the geometry of one shape may define.
+
+- Unit: paths per shape
+- Preset values: Untrusted 1,000, Server (default) 10,000, TrustedDesktop 100,000
+- Actions: Fail
+- Defined by: [05](../spec/05-diagnostics-limits-resources.md)
+- Enforced in: [09](../spec/09-shapes-geometry.md)
+
+<a id="maxgeometryconnectionsites"></a>
+
+### MaxGeometryConnectionSites
+
+The most connection sites that the geometry of one shape may define.
+
+- Unit: sites per shape
+- Preset values: Untrusted 1,024, Server (default) 4,096, TrustedDesktop 65,536
+- Actions: Fail
+- Defined by: [05](../spec/05-diagnostics-limits-resources.md)
+- Enforced in: [09](../spec/09-shapes-geometry.md)
+
+<a id="maxgeometryhandles"></a>
+
+### MaxGeometryHandles
+
+The most adjust handles that the geometry of one shape may define.
+
+- Unit: handles per shape
+- Preset values: Untrusted 256, Server (default) 256, TrustedDesktop 4,096
 - Actions: Fail
 - Defined by: [05](../spec/05-diagnostics-limits-resources.md)
 - Enforced in: [09](../spec/09-shapes-geometry.md)

@@ -5,10 +5,12 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Threading;
 using PowerSharp.Diagnostics;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Progress;
 
 namespace PowerSharp.Shapes.Geometry;
 
@@ -18,7 +20,7 @@ namespace PowerSharp.Shapes.Geometry;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Paths.</b> <see cref="Evaluate(ShapeGeometry, Length, Length, DiagnosticsReporter?)"/> evaluates the paths in shape-local EMU,
+/// <b>Paths.</b> <see cref="Evaluate(ShapeGeometry, Length, Length, DiagnosticsReporter?, ResourceLimits?, CancellationToken)"/> evaluates the paths in shape-local EMU,
 /// each scaled from its own coordinate space, with arcs converted to cubic Béziers by the rule of section 6.7, and computes their
 /// tight bounds; a path with a coordinate that is not finite is dropped and reported as <c>PS0910</c> (see
 /// <see cref="PathEvaluator"/> and <see cref="ArcConverter"/>).
@@ -44,8 +46,13 @@ namespace PowerSharp.Shapes.Geometry;
 /// (<see cref="GeometryEvaluationContext.MaxGuides"/>, spec 09 section 8) is not evaluated: every formula is 0,
 /// <see cref="GuideValues.LimitExceeded"/> is set so that the caller produces empty geometry, and <c>PS0907</c> is reported
 /// (FR-SHP-303). The same holds for custom geometry with more path commands than
-/// <see cref="GeometryEvaluationContext.MaxPathCommands"/> and for custom geometry of which a limit kept a part out of the model
-/// when it was read (<see cref="CustomGeometry.ExceedsLimit"/>).
+/// <see cref="GeometryEvaluationContext.MaxPathCommands"/>, for custom geometry with more paths, connection sites or adjust handles than
+/// <see cref="GeometryEvaluationContext.MaxPaths"/>, <see cref="GeometryEvaluationContext.MaxSites"/> or <see cref="GeometryEvaluationContext.MaxHandles"/>, and for custom geometry of which a limit kept a part out of the model
+/// when it was read (<see cref="CustomGeometry.ExceedsLimit"/>). The limits are those of the <see cref="ResourceLimits"/> that the caller gives, else the defaults.
+/// </para>
+/// <para>
+/// <b>Cancellation.</b> The evaluation looks at the caller's token when it starts, and then every 256 guides and every 256 path commands, and throws
+/// <see cref="OperationCanceledException"/> (FR-SHP-300). Nothing is cached or kept from a cancelled evaluation.
 /// </para>
 /// <para>
 /// <b>Values that are not finite.</b> A guide that overflows to an infinity, or a NaN that follows from one, is kept and flows into
@@ -75,15 +82,27 @@ public static class GeometryEvaluator
     /// Where <c>PS0907</c> (invalid geometry) and <c>PS0910</c> (a path dropped because a coordinate is not finite) go, or
     /// <see langword="null"/> to report nothing.
     /// </param>
+    /// <param name="limits">
+    /// The limits the geometry is checked against (<see cref="ResourceLimits.MaxGeometryGuides"/>, <see cref="ResourceLimits.MaxGeometryPathCommands"/>,
+    /// <see cref="ResourceLimits.MaxGeometryPaths"/>, <see cref="ResourceLimits.MaxGeometryConnectionSites"/> and <see cref="ResourceLimits.MaxGeometryHandles"/>), or <see langword="null"/> for the defaults of <see cref="ResourceLimits"/>.
+    /// </param>
+    /// <param name="cancellationToken">A token that stops the evaluation.</param>
     /// <returns>
     /// The evaluated paths, their bounds, the value of every guide, and the connection sites, adjust handles and text rectangle
     /// (FR-SHP-135 to FR-SHP-137), in one immutable result. Custom geometry over a geometry limit gives no paths, sites and handles,
     /// and the whole shape as the text rectangle (FR-SHP-303).
     /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="geometry"/> is <see langword="null"/>.</exception>
-    public static EvaluatedGeometry Evaluate(ShapeGeometry geometry, Length width, Length height, DiagnosticsReporter? diagnostics = null)
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
+    public static EvaluatedGeometry Evaluate(
+        ShapeGeometry geometry,
+        Length width,
+        Length height,
+        DiagnosticsReporter? diagnostics = null,
+        ResourceLimits? limits = null,
+        CancellationToken cancellationToken = default)
     {
-        return EvaluateGeometry(geometry, width, height, new GeometryEvaluationContext(diagnostics));
+        return EvaluateGeometry(geometry, width, height, new GeometryEvaluationContext(diagnostics, limits: limits, cancellation: cancellationToken));
     }
 
     /// <summary>Evaluates geometry as <see cref="Evaluate"/> does, with the location, element reference and limits of a context.</summary>
@@ -96,6 +115,7 @@ public static class GeometryEvaluator
     internal static EvaluatedGeometry EvaluateGeometry(ShapeGeometry geometry, Length width, Length height, in GeometryEvaluationContext context)
     {
         ArgumentNullException.ThrowIfNull(geometry);
+        context.Cancellation.ThrowIfCancellationRequested();
         return geometry switch
         {
             PresetGeometry preset => EvaluateDefinition(
@@ -146,11 +166,29 @@ public static class GeometryEvaluator
             return true;
         }
 
+        if (geometry.Paths.Count > context.MaxPaths)
+        {
+            ReportCountLimit(geometry.Paths.Count, "paths", context.MaxPaths, "MaxGeometryPaths", context);
+            return true;
+        }
+
+        if (geometry.ConnectionSites.Count > context.MaxSites)
+        {
+            ReportCountLimit(geometry.ConnectionSites.Count, "connection sites", context.MaxSites, "MaxGeometryConnectionSites", context);
+            return true;
+        }
+
+        if (geometry.Handles.Count > context.MaxHandles)
+        {
+            ReportCountLimit(geometry.Handles.Count, "adjust handles", context.MaxHandles, "MaxGeometryHandles", context);
+            return true;
+        }
+
         if (geometry.ExceedsLimit)
         {
             ReportLimit(
-                "the file declares more guides or path commands than the limits of the load allow; the geometry is evaluated as empty geometry",
-                "MaxGeometryGuides, MaxGeometryPathCommands",
+                "the file declares more guides, path commands, paths, connection sites or handles than the limits of the load allow; the geometry is evaluated as empty geometry",
+                "MaxGeometryGuides, MaxGeometryPathCommands, MaxGeometryPaths, MaxGeometryConnectionSites, MaxGeometryHandles",
                 context);
             return true;
         }
@@ -204,17 +242,23 @@ public static class GeometryEvaluator
     /// Where <c>PS0907</c> (invalid geometry) and <c>PS0910</c> (a path dropped because a coordinate is not finite) go, or
     /// <see langword="null"/> to report nothing.
     /// </param>
+    /// <param name="limits">The limits the warp is checked against, or <see langword="null"/> for the defaults of <see cref="ResourceLimits"/>.</param>
+    /// <param name="cancellationToken">A token that stops the evaluation.</param>
     /// <returns>The envelope paths in text-box local EMU, their bounds and the value of every guide.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="adjustments"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="warp"/> is not a member of <see cref="PresetTextWarp"/>.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     public static EvaluatedTextWarp EvaluateWarp(
         PresetTextWarp warp,
         IReadOnlyList<GeometryGuide> adjustments,
         Length width,
         Length height,
-        DiagnosticsReporter? diagnostics = null)
+        DiagnosticsReporter? diagnostics = null,
+        ResourceLimits? limits = null,
+        CancellationToken cancellationToken = default)
     {
-        return TextWarpEvaluator.Evaluate(warp, adjustments, width.Emu, height.Emu, new GeometryEvaluationContext(diagnostics));
+        cancellationToken.ThrowIfCancellationRequested();
+        return TextWarpEvaluator.Evaluate(warp, adjustments, width.Emu, height.Emu, new GeometryEvaluationContext(diagnostics, limits: limits, cancellation: cancellationToken));
     }
 
     /// <summary>
@@ -284,8 +328,10 @@ public static class GeometryEvaluator
         ReportIssues(program, context);
         int adjustCount = program.AdjustCount;
         bool hasDeclared = adjustValues is { Count: > 0 };
+        CancellationCheckpoint checkpoint = context.CreateCheckpoint();
         for (int i = 0; i < count; i++)
         {
+            checkpoint.Tick();
             int declared = hasDeclared && i < adjustCount ? FindDeclared(adjustValues!, program.GetName(i)) : -1;
             slots[BuiltInGuides.Count + i] = declared < 0
                 ? program.Execute(i, slots)
@@ -380,6 +426,16 @@ public static class GeometryEvaluator
         }
     }
 
+    private static void ReportCountLimit(int count, string what, long limit, string limitName, in GeometryEvaluationContext context)
+    {
+        ReportLimit(
+            string.Create(
+                CultureInfo.InvariantCulture,
+                $"the geometry has {count} {what}, more than the limit of {limit}; it is evaluated as empty geometry"),
+            limitName,
+            context);
+    }
+
     private static void ReportLimit(int count, in GeometryEvaluationContext context)
     {
         ReportLimit(
@@ -455,24 +511,43 @@ public static class GeometryEvaluator
 /// </summary>
 internal readonly struct GeometryEvaluationContext
 {
+    /// <summary>The number of loop steps between two looks at the cancellation token.</summary>
+    internal const int CheckInterval = 256;
+
     private static readonly long s_defaultMaxGuides = new ResourceLimits().MaxGeometryGuides;
     private static readonly long s_defaultMaxPathCommands = new ResourceLimits().MaxGeometryPathCommands;
+    private static readonly long s_defaultMaxPaths = new ResourceLimits().MaxGeometryPaths;
+    private static readonly long s_defaultMaxSites = new ResourceLimits().MaxGeometryConnectionSites;
+    private static readonly long s_defaultMaxHandles = new ResourceLimits().MaxGeometryHandles;
 
     private readonly long _maxGuides;
     private readonly long _maxPathCommands;
+    private readonly long _maxPaths;
+    private readonly long _maxSites;
+    private readonly long _maxHandles;
 
     /// <summary>Initializes a context.</summary>
     /// <param name="reporter">The reporter of the operation, or <see langword="null"/> to report nothing.</param>
     /// <param name="location">The part and position of the geometry, or <see langword="null"/>.</param>
     /// <param name="elementRef">The element reference of the shape (spec 38 section 4), or <see langword="null"/>.</param>
     /// <param name="limits">The limits, or <see langword="null"/> for the defaults.</param>
-    internal GeometryEvaluationContext(DiagnosticsReporter? reporter, DiagnosticLocation? location = null, string? elementRef = null, ResourceLimits? limits = null)
+    /// <param name="cancellation">The token that stops the evaluation, or the default token for none.</param>
+    internal GeometryEvaluationContext(
+        DiagnosticsReporter? reporter,
+        DiagnosticLocation? location = null,
+        string? elementRef = null,
+        ResourceLimits? limits = null,
+        CancellationToken cancellation = default)
     {
         Reporter = reporter;
         Location = location;
         ElementRef = elementRef;
+        Cancellation = cancellation;
         _maxGuides = limits?.MaxGeometryGuides ?? 0;
         _maxPathCommands = limits?.MaxGeometryPathCommands ?? 0;
+        _maxPaths = limits?.MaxGeometryPaths ?? 0;
+        _maxSites = limits?.MaxGeometryConnectionSites ?? 0;
+        _maxHandles = limits?.MaxGeometryHandles ?? 0;
     }
 
     /// <summary>Gets the reporter, or <see langword="null"/>.</summary>
@@ -484,11 +559,30 @@ internal readonly struct GeometryEvaluationContext
     /// <summary>Gets the element reference the diagnostics carry, or <see langword="null"/>.</summary>
     internal string? ElementRef { get; }
 
+    /// <summary>Gets the token that stops the evaluation; the default token never does.</summary>
+    internal CancellationToken Cancellation { get; }
+
     /// <summary>Gets the most adjust values and guides one geometry may define (<see cref="ResourceLimits.MaxGeometryGuides"/>).</summary>
     internal long MaxGuides => _maxGuides > 0 ? _maxGuides : s_defaultMaxGuides;
 
     /// <summary>Gets the most path commands one custom geometry may have, all paths together (<see cref="ResourceLimits.MaxGeometryPathCommands"/>).</summary>
     internal long MaxPathCommands => _maxPathCommands > 0 ? _maxPathCommands : s_defaultMaxPathCommands;
+
+    /// <summary>Gets the most paths one custom geometry may have (<see cref="ResourceLimits.MaxGeometryPaths"/>).</summary>
+    internal long MaxPaths => _maxPaths > 0 ? _maxPaths : s_defaultMaxPaths;
+
+    /// <summary>Gets the most connection sites one custom geometry may have (<see cref="ResourceLimits.MaxGeometryConnectionSites"/>).</summary>
+    internal long MaxSites => _maxSites > 0 ? _maxSites : s_defaultMaxSites;
+
+    /// <summary>Gets the most adjust handles one custom geometry may have (<see cref="ResourceLimits.MaxGeometryHandles"/>).</summary>
+    internal long MaxHandles => _maxHandles > 0 ? _maxHandles : s_defaultMaxHandles;
+
+    /// <summary>Creates the amortized check of the token for a loop of the evaluation (every 256th call looks at the token).</summary>
+    /// <returns>The checkpoint.</returns>
+    internal CancellationCheckpoint CreateCheckpoint()
+    {
+        return new CancellationCheckpoint(Cancellation, CheckInterval);
+    }
 }
 
 /// <summary>

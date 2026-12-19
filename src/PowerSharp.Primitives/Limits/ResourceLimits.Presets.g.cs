@@ -37,6 +37,9 @@ public sealed partial record ResourceLimits
         MaxGroupDepth = 32,
         MaxGeometryGuides = 1_000L,
         MaxGeometryPathCommands = 100_000L,
+        MaxGeometryPaths = 1_000L,
+        MaxGeometryConnectionSites = 1_024L,
+        MaxGeometryHandles = 256L,
         MaxTextLength = 1_048_576L,
         MaxTableCells = 10_000L,
         MaxChartDataPoints = 100_000L,
@@ -118,6 +121,9 @@ public sealed partial record ResourceLimits
         MaxGroupDepth = 256,
         MaxGeometryGuides = 100_000L,
         MaxGeometryPathCommands = 10_000_000L,
+        MaxGeometryPaths = 100_000L,
+        MaxGeometryConnectionSites = 65_536L,
+        MaxGeometryHandles = 4_096L,
         MaxTextLength = 67_108_864L,
         MaxTableCells = 1_000_000L,
         MaxChartDataPoints = 10_000_000L,
@@ -228,7 +234,8 @@ public sealed partial record ResourceLimits
         "MaxXmlAttributeValueLength" or "MaxRelationshipsPerPart" or "MaxCfbDirectoryEntries" or
         "MaxCfbStreamBytes" or "MaxEmbeddedPackageDepth" or "MaxSlides" or
         "MaxShapesPerSlide" or "MaxGroupDepth" or "MaxGeometryGuides" or
-        "MaxGeometryPathCommands" or "MaxTextLength" or "MaxTableCells" or
+        "MaxGeometryPathCommands" or "MaxGeometryPaths" or "MaxGeometryConnectionSites" or
+        "MaxGeometryHandles" or "MaxTextLength" or "MaxTableCells" or
         "MaxChartDataPoints" or "MaxFormulaDepth" or "MaxSmartArtNodes" or
         "MaxTimingNodes" or "MaxRecordDepth" or "MaxFontBytes" or
         "MaxMetafileRecords" or "MaxMetafileNesting" or "MaxSvgElements" or
