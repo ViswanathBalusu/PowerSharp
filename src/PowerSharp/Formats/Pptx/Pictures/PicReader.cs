@@ -205,6 +205,15 @@ internal sealed class PicReader
         }
 
         _preservation[result] = preservation;
+        if (preservation.FillDetails.Blip is { } blip)
+        {
+            // The images that only the preserved content of a:blip refers to are used by the frame (FR-IMG-047).
+            foreach ((ImageReference image, string relationshipId) in blip.ListPreservedImages())
+            {
+                _blipHost.RecordPreservedImage(image, result, relationshipId);
+            }
+        }
+
         return result;
     }
 

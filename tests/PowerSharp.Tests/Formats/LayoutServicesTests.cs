@@ -11,6 +11,7 @@ using PowerSharp.Formats;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Imaging;
 using PowerSharp.SmartArt;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Model;
@@ -331,6 +332,25 @@ public sealed class LayoutServicesTests
 
     private sealed class FakeImageService : IImageProcessingService
     {
+        public ReadOnlyMemory<byte> RenderSvgFallback(PresentationImage svg, int pixelWidth, int pixelHeight, CancellationToken cancellationToken)
+        {
+            throw new NotSupportedException();
+        }
+
+        public ImageInfo ValidateDecodable(ReadOnlyMemory<byte> data, CancellationToken cancellationToken)
+        {
+            throw new NotSupportedException();
+        }
+
+        public ReadOnlyMemory<byte> CropAndRecode(PresentationImage image, ImagePixelRect visible, RecodeOptions options, CancellationToken cancellationToken)
+        {
+            throw new NotSupportedException();
+        }
+
+        public ReadOnlyMemory<byte> Downsample(PresentationImage image, int pixelWidth, int pixelHeight, RecodeOptions options, CancellationToken cancellationToken)
+        {
+            throw new NotSupportedException();
+        }
     }
 
     /// <summary>

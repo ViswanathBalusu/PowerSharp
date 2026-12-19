@@ -134,7 +134,7 @@ internal sealed class PicWriter
         children.After(counting: true);
 
         children.Before(1, counting: true);
-        BlipWriter.WriteBlipFill(writer, frame.Fill, _blipHost, kept?.FillDetails, elementPrefix: "p");
+        BlipWriter.WriteBlipFill(writer, frame.Fill, _blipHost, GetFillDetails(frame, kept), elementPrefix: "p");
         children.After(counting: true);
 
         WriteProperties(services, children, frame, misplaced.Properties);
@@ -168,6 +168,14 @@ internal sealed class PicWriter
         }
 
         return null;
+    }
+
+    // What the read kept of the fill, with the images that the preserved content of the blip refers to now: ImageCollection.ReplaceEverywhere replaces them too (FR-IMG-049).
+    private static FillReadDetails? GetFillDetails(PictureFrame frame, PicPreservation? kept)
+    {
+        return kept?.FillDetails is { Blip: { } blip } details && frame.Presentation is { } presentation
+            ? details.WithBlip(blip.WithPreservedImages((id, image) => presentation.Images.GetPreservedImage(frame, id, image)))
+            : kept?.FillDetails;
     }
 
     private PicPreservation? GetPreservation(PictureFrame frame)

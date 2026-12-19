@@ -88,7 +88,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.01.06 — SVG blips, image layers and blip extensions
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T14.01.05
 - Spec: SR-IMG-014..019, FR-IMG-077..078, FR-IMG-090
@@ -108,7 +108,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.01.08 — Save-time image service hooks
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T14.01.05
 - Spec: FR-IMG-091, FR-IMG-093, FR-IMG-132, IR-IMG-007

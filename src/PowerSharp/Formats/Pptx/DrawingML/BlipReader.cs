@@ -37,6 +37,16 @@ internal interface IBlipReadHost
 
     /// <summary>Gets the diagnostic for an <c>r:embed</c> or <c>r:link</c> that leads nowhere: PS1003 of chapter 10 unless the host reports the code of its own chapter.</summary>
     DiagnosticDescriptor MissingImageDescriptor => DiagnosticDescriptors.MissingOrBrokenImageRelationship;
+
+    /// <summary>
+    /// Records that preserved content of a node refers to an image, so that the image counts as used (spec 14 FR-IMG-047, SR-IMG-043). A host without an image collection does nothing.
+    /// </summary>
+    /// <param name="image">The handle of the image.</param>
+    /// <param name="owner">The node that keeps the preserved content.</param>
+    /// <param name="relationshipId">The relationship identifier in the preserved content.</param>
+    void RecordPreservedImage(ImageReference image, ModelNode owner, string relationshipId)
+    {
+    }
 }
 
 /// <summary>
@@ -47,18 +57,25 @@ internal sealed class RelationshipBlipHost : IBlipReadHost
 {
     private readonly RelationshipCollection _relationships;
     private readonly Func<PartName, ImageReference?> _resolveImage;
+    private readonly Action<ImageReference, ModelNode, string>? _recordPreserved;
 
     /// <summary>Initializes the host of one part.</summary>
     /// <param name="relationships">The relationships of the part that holds the blips.</param>
     /// <param name="resolveImage">Gives the handle of the image that a part holds, or <see langword="null"/> when the part is not an image part of the package.</param>
     /// <param name="missingImage">The diagnostic for a relationship that leads nowhere, or <see langword="null"/> for PS1003.</param>
+    /// <param name="recordPreserved">Takes the images that preserved content refers to (<see cref="IBlipReadHost.RecordPreservedImage"/>), or <see langword="null"/> when nobody counts them.</param>
     /// <exception cref="ArgumentNullException"><paramref name="relationships"/> or <paramref name="resolveImage"/> is <see langword="null"/>.</exception>
-    public RelationshipBlipHost(RelationshipCollection relationships, Func<PartName, ImageReference?> resolveImage, DiagnosticDescriptor? missingImage = null)
+    public RelationshipBlipHost(
+        RelationshipCollection relationships,
+        Func<PartName, ImageReference?> resolveImage,
+        DiagnosticDescriptor? missingImage = null,
+        Action<ImageReference, ModelNode, string>? recordPreserved = null)
     {
         ArgumentNullException.ThrowIfNull(relationships);
         ArgumentNullException.ThrowIfNull(resolveImage);
         _relationships = relationships;
         _resolveImage = resolveImage;
+        _recordPreserved = recordPreserved;
         MissingImageDescriptor = missingImage ?? DiagnosticDescriptors.MissingOrBrokenImageRelationship;
     }
 
@@ -85,12 +102,18 @@ internal sealed class RelationshipBlipHost : IBlipReadHost
         image = found;
         return true;
     }
+
+    /// <inheritdoc/>
+    public void RecordPreservedImage(ImageReference image, ModelNode owner, string relationshipId)
+    {
+        _recordPreserved?.Invoke(image, owner, relationshipId);
+    }
 }
 
 /// <summary>What an <c>ext</c> element of <c>a:blip/a:extLst</c> was mapped to (SR-FMT-033).</summary>
 internal enum BlipExtensionKind
 {
-    /// <summary>An extension that no member of <see cref="Blip"/> holds; the writer writes <see cref="BlipExtension.RawXml"/> as it is.</summary>
+    /// <summary>An extension that no member of <see cref="Blip"/> holds; the writer writes <see cref="BlipExtension.RawXml"/> with its relationships remapped (spec 14 SR-IMG-017).</summary>
     Preserved = 0,
 
     /// <summary><c>a14:useLocalDpi</c>, mapped to <see cref="Blip.UseLocalDpi"/>.</summary>
@@ -110,7 +133,14 @@ internal enum BlipExtensionKind
 /// <param name="Kind">What the extension was mapped to.</param>
 /// <param name="Uri">The <c>uri</c> attribute as written, or <see langword="null"/> when the element has none.</param>
 /// <param name="RawXml">The <c>ext</c> element as the raw XML of the file.</param>
-internal readonly record struct BlipExtension(BlipExtensionKind Kind, string? Uri, string RawXml);
+internal readonly record struct BlipExtension(BlipExtensionKind Kind, string? Uri, string RawXml)
+{
+    /// <summary>
+    /// Gets what the relationship identifiers inside <see cref="RawXml"/> led to, in document order, so that the writer can replace them (spec 14 SR-IMG-017). It is filled for a preserved
+    /// extension, and for <c>asvg:svgBlip</c> only when that element has an <c>r:link</c>, which no member of <see cref="Blip"/> holds (SR-IMG-014).
+    /// </summary>
+    public ImmutableArray<RawRelationship> Relationships { get; init; } = [];
+}
 
 /// <summary>
 /// What a <see cref="Blip"/> cannot hold of an <c>a:blip</c> (SR-FMT-032, SR-FMT-033, SR-FMT-111): the children that no member maps yet, the extensions in file order
@@ -157,6 +187,78 @@ internal sealed class BlipReadDetails
     /// <summary>Gets the <c>r:link</c> value as written when it did not lead to a link (PS1003), empty included, or <see langword="null"/>.</summary>
     public string? DanglingLinkId { get; }
 
+    /// <summary>Lists the images that only the preserved content of the blip refers to, with the identifier that names each there (spec 14 FR-IMG-047).</summary>
+    /// <returns>The images in document order.</returns>
+    public IEnumerable<(ImageReference Image, string RelationshipId)> ListPreservedImages()
+    {
+        foreach (BlipPreservedChild child in Children)
+        {
+            foreach (RawRelationship relationship in child.Relationships)
+            {
+                if (relationship.Image is { } image)
+                {
+                    yield return (image, relationship.Id);
+                }
+            }
+        }
+
+        foreach (BlipExtension extension in Extensions)
+        {
+            if (extension.Kind != BlipExtensionKind.Preserved)
+            {
+                continue;
+            }
+
+            foreach (RawRelationship relationship in extension.Relationships)
+            {
+                if (relationship.Image is { } image)
+                {
+                    yield return (image, relationship.Id);
+                }
+            }
+        }
+    }
+
+    /// <summary>Gives the details with other images behind the relationships of the preserved content, after the images of the presentation were replaced (spec 14 FR-IMG-049).</summary>
+    /// <param name="map">Gives the image to write for a relationship identifier and the image that it led to.</param>
+    /// <returns>The details; this object when <see cref="ListPreservedImages"/> gives nothing or no image changes.</returns>
+    public BlipReadDetails WithPreservedImages(Func<string, ImageReference, ImageReference> map)
+    {
+        bool changed = false;
+        var children = Children.ToBuilder();
+        for (int i = 0; i < children.Count; i++)
+        {
+            children[i] = children[i] with { Relationships = Map(children[i].Relationships, map, ref changed) };
+        }
+
+        var extensions = Extensions.ToBuilder();
+        for (int i = 0; i < extensions.Count; i++)
+        {
+            if (extensions[i].Kind == BlipExtensionKind.Preserved)
+            {
+                extensions[i] = extensions[i] with { Relationships = Map(extensions[i].Relationships, map, ref changed) };
+            }
+        }
+
+        return changed ? new BlipReadDetails(children.ToImmutable(), extensions.ToImmutable(), DanglingEmbedId, DanglingLinkId, EffectDetails) : this;
+    }
+
+    private static ImmutableArray<RawRelationship> Map(ImmutableArray<RawRelationship> relationships, Func<string, ImageReference, ImageReference> map, ref bool changed)
+    {
+        ImmutableArray<RawRelationship>.Builder? mapped = null;
+        for (int i = 0; i < relationships.Length; i++)
+        {
+            if (relationships[i].Image is { } image && map(relationships[i].Id, image) is var current && current != image)
+            {
+                mapped ??= relationships.ToBuilder();
+                mapped[i] = relationships[i] with { Image = current };
+                changed = true;
+            }
+        }
+
+        return mapped?.ToImmutable() ?? relationships;
+    }
+
     /// <summary>Gets a value indicating whether the <see cref="Blip"/> holds the element completely.</summary>
     public bool IsEmpty => Children.IsEmpty && Extensions.IsEmpty && DanglingEmbedId is null && DanglingLinkId is null && EffectDetails.IsEmpty;
 }
@@ -188,7 +290,8 @@ internal sealed class BlipReadDetails
 /// identified by its URI through the extension table of chapter 21 (<see cref="PptxExtensions.Default"/>, ignoring case and braces): <c>asvg:svgBlip@r:embed</c> maps to
 /// <see cref="Blip.SvgImage"/>, <c>a14:imgProps</c> to <see cref="Blip.ImageLayer"/> through <see cref="ImageLayerMapping"/> (the original image of <c>a14:imgLayer@r:embed</c>, the corrections and artistic effects, and the extension verbatim), and <c>a14:useLocalDpi@val</c>
 /// (<c>xsd:boolean</c>, absent true) to <see cref="Blip.UseLocalDpi"/> (SR-FMT-033). The first extension of each kind is mapped; an extension whose content cannot be
-/// mapped (its relationship leads nowhere, with PS1003, or its value is not a boolean), a repeated one and every other extension is preserved. More than
+/// mapped (its relationship leads nowhere, with PS1003, or its value is not a boolean), a repeated one and every other extension is preserved, with what the relationship identifiers
+/// inside it lead to (<see cref="BlipExtension.Relationships"/>, spec 14 SR-IMG-017), so that the writer can replace them. More than
 /// <c>MaxExtensionsPerList</c> extensions are dropped, and so is a child of the list that is not an <c>a:ext</c>.
 /// </para>
 /// </remarks>
@@ -442,7 +545,9 @@ internal static class BlipReader
                 }
 
                 // An element that no member maps, kept where it stood among the image effects (SR-FMT-032).
-                (content.Children ??= ImmutableArray.CreateBuilder<BlipPreservedChild>()).Add(new BlipPreservedChild(content.Effects.Count, reader.ReadRawElement(out _)));
+                string child = reader.ReadRawElement(out _);
+                (content.Children ??= ImmutableArray.CreateBuilder<BlipPreservedChild>()).Add(
+                    new BlipPreservedChild(content.Effects.Count, child) { Relationships = RawXmlRelationships.Capture(child, host) });
             }
         }
 
@@ -542,14 +647,23 @@ internal static class BlipReader
             }
 
             count++;
-            BlipExtensionKind kind = MapExtension(reader, values, host, content, uri, xml);
-            (content.Extensions ??= ImmutableArray.CreateBuilder<BlipExtension>()).Add(new BlipExtension(kind, uri, xml));
+            BlipExtensionKind kind = MapExtension(reader, values, host, content, uri, xml, out bool hasSvgLink);
+            (content.Extensions ??= ImmutableArray.CreateBuilder<BlipExtension>()).Add(
+                new BlipExtension(kind, uri, xml) { Relationships = kind == BlipExtensionKind.Preserved || hasSvgLink ? RawXmlRelationships.Capture(xml, host) : [] });
         }
     }
 
     // Maps one extension to the member its URI names, when that member is not taken yet and the content can be mapped; otherwise the extension is preserved.
-    private static BlipExtensionKind MapExtension(PptxPartReader reader, PptxValueReader values, IBlipReadHost host, BlipContent content, string? uri, string xml)
+    private static BlipExtensionKind MapExtension(
+        PptxPartReader reader,
+        PptxValueReader values,
+        IBlipReadHost host,
+        BlipContent content,
+        string? uri,
+        string xml,
+        out bool hasSvgLink)
     {
+        hasSvgLink = false;
         if (uri is null || !PptxExtensions.Default.TryGet(PptxNames.DrawingMl, BlipName, uri, out PptxExtensionRow? row))
         {
             return BlipExtensionKind.Preserved;
@@ -584,10 +698,20 @@ internal static class BlipReader
 
                 break;
             case SvgBlipElement when content.SvgImage is null:
-                if (FindElement(xml, Asvg, "svgBlip") is { } svg && ResolveImage(reader, host, svg.Embed ?? string.Empty) is { } svgImage)
+                if (FindElement(xml, Asvg, "svgBlip") is { } svg)
                 {
-                    content.SvgImage = svgImage;
-                    return BlipExtensionKind.SvgBlip;
+                    if (svg.Embed is null && svg.Link is not null)
+                    {
+                        // A linked SVG image: no member holds the link, and no embedded image is missing (SR-IMG-014).
+                        return BlipExtensionKind.Preserved;
+                    }
+
+                    if (ResolveImage(reader, host, svg.Embed ?? string.Empty) is { } svgImage)
+                    {
+                        content.SvgImage = svgImage;
+                        hasSvgLink = svg.Link is not null;
+                        return BlipExtensionKind.SvgBlip;
+                    }
                 }
 
                 break;
@@ -598,7 +722,7 @@ internal static class BlipReader
         return BlipExtensionKind.Preserved;
     }
 
-    // The first element of a name in the raw XML of an extension, with its r:embed and val attributes; null when there is none or the XML cannot be read.
+    // The first element of a name in the raw XML of an extension, with its r:embed, r:link and val attributes; null when there is none or the XML cannot be read.
     private static FoundElement? FindElement(string xml, string namespaceUri, string localName)
     {
         try
@@ -613,7 +737,9 @@ internal static class BlipReader
                 {
                     string? embed = parsed.GetAttribute("embed", OoxmlNamespaces.RelationshipsTransitional)
                         ?? parsed.GetAttribute("embed", OoxmlNamespaces.RelationshipsStrict);
-                    return new FoundElement(embed, parsed.GetAttribute("val"));
+                    string? link = parsed.GetAttribute("link", OoxmlNamespaces.RelationshipsTransitional)
+                        ?? parsed.GetAttribute("link", OoxmlNamespaces.RelationshipsStrict);
+                    return new FoundElement(embed, link, parsed.GetAttribute("val"));
                 }
             }
         }
@@ -626,7 +752,7 @@ internal static class BlipReader
     }
 
     // The attributes of an element found in the raw XML of an extension.
-    private readonly record struct FoundElement(string? Embed, string? Value);
+    private readonly record struct FoundElement(string? Embed, string? Link, string? Value);
 
     // What the children of one a:blip gave.
     private sealed class BlipContent

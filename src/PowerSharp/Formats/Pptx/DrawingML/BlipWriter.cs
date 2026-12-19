@@ -56,6 +56,30 @@ internal interface IBlipWriteHost
     /// <param name="id">The identifier as read.</param>
     /// <returns>The identifier to write, or <see langword="null"/> to leave the attribute out.</returns>
     string? KeepUnresolvedRelationship(string id);
+
+    /// <summary>
+    /// Gets the identifier to write inside preserved content for a relationship that is neither an image nor a linked image (spec 14 SR-IMG-017): a hyperlink, or an image whose part is missing.
+    /// </summary>
+    /// <param name="relationship">The relationship of the part that was read.</param>
+    /// <returns>The identifier of a relationship with the same type and target, or <see langword="null"/> to leave the attribute out.</returns>
+    string? KeepOtherRelationship(Relationship relationship)
+    {
+        return KeepUnresolvedRelationship(relationship.Id);
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the save writes the image layers of blips, the original image and the effects that undo picture edits (<c>a14:imgProps</c>). It is
+    /// <see langword="false"/> when the save discards editing data (spec 14 SR-IMG-016).
+    /// </summary>
+    bool WritesImageLayers => true;
+
+    /// <summary>Gets the compression state to write for an image that the save recompressed (spec 14 FR-IMG-077).</summary>
+    /// <param name="image">The handle of the image.</param>
+    /// <returns>The state, or <see langword="null"/> when the save writes the image as it is, and the blip keeps its own.</returns>
+    BlipCompression? GetCompression(ImageReference image)
+    {
+        return null;
+    }
 }
 
 /// <summary>
@@ -64,7 +88,7 @@ internal interface IBlipWriteHost
 /// SHA-256 of the bytes, SR-FMT-038), and the host finds the relationship that an earlier blip added to that part.
 /// </summary>
 /// <remarks>
-/// A raster or SVG image is an internal relationship of the image type of ECMA-376 Part 1 section 15.2.14; the original image of an image layer whose content type is
+/// A raster or SVG image is an internal relationship of the image type of ECMA-376 Part 1 section 15.2.14; the original image of an image layer whose content type in the save is
 /// <c>image/vnd.ms-photo</c> is an internal relationship of the HD Photo type of [MS-ODRAWXML], as Office writes it, and any other is of the image type. A link is an external
 /// relationship of the image type whose target is the link as written. The types are the Transitional ones; the layer that writes a Strict package translates them
 /// (SR-PPTX-004). A host belongs to one part and one thread.
@@ -81,17 +105,39 @@ internal sealed class RelationshipBlipWriteHost : IBlipWriteHost
 
     private readonly RelationshipCollection _relationships;
     private readonly Func<ImageReference, PartName?> _partOfImage;
+    private readonly Func<PartName, string?>? _contentTypeOfPart;
+    private readonly Func<ImageReference, BlipCompression?>? _compressionOfImage;
 
     /// <summary>Initializes the host of one part.</summary>
     /// <param name="relationships">The relationships of the part that is written.</param>
     /// <param name="partOfImage">Gives the part that the save writes an image to, or <see langword="null"/> when it does not write the image.</param>
-    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    public RelationshipBlipWriteHost(RelationshipCollection relationships, Func<ImageReference, PartName?> partOfImage)
+    /// <param name="contentTypeOfPart">Gives the content type that the save writes for a part of <paramref name="partOfImage"/>, or <see langword="null"/> to take the one that the handle of the image names.</param>
+    /// <param name="writesImageLayers">Whether the save writes image layers (<see cref="IBlipWriteHost.WritesImageLayers"/>).</param>
+    /// <param name="compressionOfImage">Gives the compression state of an image that the save recompressed (<see cref="IBlipWriteHost.GetCompression"/>), or <see langword="null"/> when it recompresses none.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="relationships"/> or <paramref name="partOfImage"/> is <see langword="null"/>.</exception>
+    public RelationshipBlipWriteHost(
+        RelationshipCollection relationships,
+        Func<ImageReference, PartName?> partOfImage,
+        Func<PartName, string?>? contentTypeOfPart = null,
+        bool writesImageLayers = true,
+        Func<ImageReference, BlipCompression?>? compressionOfImage = null)
     {
         ArgumentNullException.ThrowIfNull(relationships);
         ArgumentNullException.ThrowIfNull(partOfImage);
         _relationships = relationships;
         _partOfImage = partOfImage;
+        _contentTypeOfPart = contentTypeOfPart;
+        WritesImageLayers = writesImageLayers;
+        _compressionOfImage = compressionOfImage;
+    }
+
+    /// <inheritdoc/>
+    public bool WritesImageLayers { get; }
+
+    /// <inheritdoc/>
+    public BlipCompression? GetCompression(ImageReference image)
+    {
+        return _compressionOfImage?.Invoke(image);
     }
 
     /// <inheritdoc/>
@@ -102,7 +148,7 @@ internal sealed class RelationshipBlipWriteHost : IBlipWriteHost
             return null;
         }
 
-        string type = role == BlipImageRole.ImageLayer && string.Equals(image.ContentType, HdPhotoContentType, StringComparison.OrdinalIgnoreCase)
+        string type = role == BlipImageRole.ImageLayer && string.Equals(_contentTypeOfPart?.Invoke(part) ?? image.ContentType, HdPhotoContentType, StringComparison.OrdinalIgnoreCase)
             ? HdPhotoRelationshipType
             : ImageRelationshipType;
         foreach (Relationship existing in _relationships.GetByType(type))
@@ -138,6 +184,34 @@ internal sealed class RelationshipBlipWriteHost : IBlipWriteHost
         ArgumentNullException.ThrowIfNull(id);
         return id.Length == 0 || _relationships.GetById(id) is not null ? id : null;
     }
+
+    /// <inheritdoc/>
+    /// <remarks>An external relationship needs no part, so it is added where the part that is written does not have it.</remarks>
+    public string? KeepOtherRelationship(Relationship relationship)
+    {
+        ArgumentNullException.ThrowIfNull(relationship);
+        if (_relationships.GetById(relationship.Id) is { } same && LeadsToTheSame(same, relationship))
+        {
+            return same.Id;
+        }
+
+        foreach (Relationship existing in _relationships.GetByType(relationship.Type))
+        {
+            if (LeadsToTheSame(existing, relationship))
+            {
+                return existing.Id;
+            }
+        }
+
+        return relationship.TargetMode == TargetMode.External ? _relationships.Add(relationship.Type, relationship.Target, TargetMode.External).Id : null;
+    }
+
+    private static bool LeadsToTheSame(Relationship left, Relationship right)
+    {
+        return left.TargetMode == right.TargetMode
+            && string.Equals(left.Type, right.Type, StringComparison.Ordinal)
+            && (left.TargetMode == TargetMode.Internal && left.ResolvedTarget is { } part ? part == right.ResolvedTarget : string.Equals(left.Target, right.Target, StringComparison.Ordinal));
+    }
 }
 
 /// <summary>
@@ -166,7 +240,9 @@ internal sealed class RelationshipBlipWriteHost : IBlipWriteHost
 /// <b>Content and extensions.</b> The extensions are
 /// written in the order of the file: <c>a14:imgProps</c> as the raw XML that the <see cref="ImageLayerInfo"/> holds from the read, with the <c>r:embed</c> of <c>a14:imgLayer</c> replaced by
 /// the relationship of <see cref="ImageLayerInfo.Original"/> in the part that is written, or from the records of the layer (<see cref="ImageLayerMapping"/>) once its effects
-/// differ from the ones that were read; <c>a14:useLocalDpi</c> and <c>asvg:svgBlip</c> from the model, and the others as they were read. An
+/// differ from the ones that were read; <c>a14:useLocalDpi</c> and <c>asvg:svgBlip</c> from the model (an <c>asvg:svgBlip</c> that also has an <c>r:link</c> as it was read), and the others
+/// as they were read, with every relationship identifier inside them replaced by the one of the part that is written (<see cref="RawXmlRelationships"/>, spec 14 SR-IMG-017). A save that
+/// discards editing data (<see cref="IBlipWriteHost.WritesImageLayers"/>) writes no <c>a14:imgProps</c>. An
 /// extension whose member the model no longer has is left out. Members that the file did not have are added after them in the order that Office writes them: image layer,
 /// local DPI, SVG. The elements of the Office namespaces are written with the prefixes <c>a14</c> and <c>asvg</c>, declared on the element when the root does not declare them,
 /// as Office writes them; <see cref="RegisterNamespaces"/> puts them on the root.
@@ -408,7 +484,8 @@ internal static class BlipWriter
             writer.WriteAttribute("r:link", linkId);
         }
 
-        if (blip.Compression is { } compression)
+        BlipCompression? compressed = blip.Image is { } written ? host.GetCompression(written) : null;
+        if ((compressed ?? blip.Compression) is { } compression)
         {
             writer.WriteAttribute("cstate", GetCompressionToken(compression));
         }
@@ -442,11 +519,14 @@ internal static class BlipWriter
         bool wroteSvg = false;
         bool started = false;
 
+        // SR-IMG-016: a save that discards editing data writes no image layer, also not one that is only preserved.
+        ImageLayerInfo? layer = host.WritesImageLayers ? blip.ImageLayer : null;
+
         foreach (BlipExtension extension in extensions)
         {
             switch (extension.Kind)
             {
-                case BlipExtensionKind.ImageLayer when blip.ImageLayer is { } layer && !wroteLayer:
+                case BlipExtensionKind.ImageLayer when layer is not null && !wroteLayer:
                     WriteImageLayer(writer, prefix, extension.Uri ?? GetUri(ImagePropertiesElement), layer, host, ref started);
                     wroteLayer = true;
                     break;
@@ -456,24 +536,23 @@ internal static class BlipWriter
                     wroteLocalDpi = true;
                     break;
                 case BlipExtensionKind.SvgBlip when blip.SvgImage is { } svg && !wroteSvg:
-                    StartList(writer, prefix, ref started);
-                    WriteSvg(writer, prefix, extension.Uri ?? GetUri(SvgBlipElement), svg, host);
+                    WriteLoadedSvg(writer, prefix, extension, svg, host, ref started);
                     wroteSvg = true;
                     break;
-                case BlipExtensionKind.Preserved:
+                case BlipExtensionKind.Preserved when host.WritesImageLayers || !IsImageProperties(extension.Uri):
                     StartList(writer, prefix, ref started);
-                    writer.Writer.WriteRaw(extension.RawXml);
+                    writer.Writer.WriteRaw(RawXmlRelationships.Remap(extension.RawXml, extension.Relationships, host));
                     break;
                 default:
-                    // A mapped extension whose member the model no longer has, or a second one of its kind.
+                    // A mapped extension whose member the model no longer has, a second one of its kind, or an image layer that the save discards.
                     break;
             }
         }
 
         // What the model has and the file did not, in the order that Office writes the three extensions.
-        if (!wroteLayer && blip.ImageLayer is { } newLayer)
+        if (!wroteLayer && layer is not null)
         {
-            WriteImageLayer(writer, prefix, GetUri(ImagePropertiesElement), newLayer, host, ref started);
+            WriteImageLayer(writer, prefix, GetUri(ImagePropertiesElement), layer, host, ref started);
         }
 
         if (!wroteLocalDpi && blip.UseLocalDpi is { } newLocalDpi)
@@ -484,8 +563,7 @@ internal static class BlipWriter
 
         if (!wroteSvg && blip.SvgImage is { } newSvg)
         {
-            StartList(writer, prefix, ref started);
-            WriteSvg(writer, prefix, GetUri(SvgBlipElement), newSvg, host);
+            WriteSvg(writer, prefix, GetUri(SvgBlipElement), newSvg, host, ref started);
         }
 
         if (started)
@@ -514,14 +592,43 @@ internal static class BlipWriter
         writer.EndElement();
     }
 
+    private static bool IsImageProperties(string? uri)
+    {
+        return uri is not null
+            && PptxExtensions.Default.TryGet(PptxNames.DrawingMl, BlipName, uri, out PptxExtensionRow? row)
+            && string.Equals(row.Element, ImagePropertiesElement, StringComparison.Ordinal);
+    }
+
+    // The asvg:svgBlip that the file had: one with an r:link is written as it was read, with both relationships of the part that is written, while the blip still has the SVG image that
+    // the link belongs to (SR-IMG-014); every other one is written from the model.
+    private static void WriteLoadedSvg(PptxXmlWriter writer, string prefix, BlipExtension extension, ImageReference svg, IBlipWriteHost host, ref bool started)
+    {
+        bool isLoaded = false;
+        foreach (RawRelationship relationship in extension.Relationships)
+        {
+            isLoaded |= relationship.Image == svg;
+        }
+
+        if (!isLoaded)
+        {
+            WriteSvg(writer, prefix, extension.Uri ?? GetUri(SvgBlipElement), svg, host, ref started);
+        }
+        else if (host.AddImageRelationship(svg, BlipImageRole.Svg) is not null)
+        {
+            StartList(writer, prefix, ref started);
+            writer.Writer.WriteRaw(RawXmlRelationships.Remap(extension.RawXml, extension.Relationships, host));
+        }
+    }
+
     // <a:ext uri><asvg:svgBlip r:embed/></a:ext>; an SVG image that the save does not write leaves the extension out.
-    private static void WriteSvg(PptxXmlWriter writer, string prefix, string uri, ImageReference svg, IBlipWriteHost host)
+    private static void WriteSvg(PptxXmlWriter writer, string prefix, string uri, ImageReference svg, IBlipWriteHost host, ref bool started)
     {
         if (host.AddImageRelationship(svg, BlipImageRole.Svg) is not { } id)
         {
             return;
         }
 
+        StartList(writer, prefix, ref started);
         StartExtension(writer, prefix, uri);
         XmlWriter xml = writer.Writer;
         xml.WriteStartElement("asvg", "svgBlip", Asvg);
@@ -573,17 +680,30 @@ internal static class BlipWriter
     }
 
     // The a14:imgProps extension as read, with the r:embed of a14:imgLayer replaced by the relationship of the original image in the part that is written (SR-FMT-038,
-    // spec 14 SR-IMG-016). A layer whose original did not resolve on read keeps the identifier as read; an original that the save does not write loses the attribute.
+    // spec 14 SR-IMG-016). A layer whose original did not resolve on read keeps the identifier as read when the part that is written has it (SR-IMG-017); an original that the save does not
+    // write loses the attribute.
     private static void WriteImageLayerRaw(PptxXmlWriter writer, string rawXml, ImageLayerInfo layer, IBlipWriteHost host)
     {
         if (layer.Original is not { } original)
         {
-            writer.Writer.WriteRaw(rawXml);
+            writer.Writer.WriteRaw(KeepUnresolved(rawXml, host));
             return;
         }
 
         string? id = host.AddImageRelationship(original, BlipImageRole.ImageLayer);
         writer.Writer.WriteRaw(RewriteLayerEmbed(rawXml, id) ?? rawXml);
+    }
+
+    private static string KeepUnresolved(string rawXml, IBlipWriteHost host)
+    {
+        try
+        {
+            return RawXmlRelationships.Rewrite(rawXml, attribute => host.KeepUnresolvedRelationship(attribute.Id));
+        }
+        catch (XmlException)
+        {
+            return rawXml;
+        }
     }
 
     /// <summary>Copies the raw XML of an <c>a14:imgProps</c> extension with the relationship of the first <c>a14:imgLayer@r:embed</c> replaced.</summary>

@@ -10748,3 +10748,138 @@ static PowerSharp.AgentInterface.Lint.LintRuleSettings.operator !=(PowerSharp.Ag
 static PowerSharp.AgentInterface.Lint.LintRuleSettings.operator ==(PowerSharp.AgentInterface.Lint.LintRuleSettings? left, PowerSharp.AgentInterface.Lint.LintRuleSettings? right) -> bool
 static PowerSharp.AgentInterface.Lint.LintValue.operator !=(PowerSharp.AgentInterface.Lint.LintValue? left, PowerSharp.AgentInterface.Lint.LintValue? right) -> bool
 static PowerSharp.AgentInterface.Lint.LintValue.operator ==(PowerSharp.AgentInterface.Lint.LintValue? left, PowerSharp.AgentInterface.Lint.LintValue? right) -> bool
+PowerSharp.Formats.Pptx.PptxSaveOptions.DiscardImageEditingData.get -> bool
+PowerSharp.Formats.Pptx.PptxSaveOptions.DiscardImageEditingData.init -> void
+PowerSharp.Formats.Pptx.PptxSaveOptions.PictureCompression.get -> PowerSharp.Pictures.PictureCompressionOptions?
+PowerSharp.Formats.Pptx.PptxSaveOptions.PictureCompression.init -> void
+PowerSharp.Pictures.AddSvgOptions
+PowerSharp.Pictures.AddSvgOptions.<Clone>$() -> PowerSharp.Pictures.AddSvgOptions!
+PowerSharp.Pictures.AddSvgOptions.AddSvgOptions(System.ReadOnlyMemory<byte>? Fallback = null, PowerSharp.Pictures.SvgFallbackPolicy Policy = PowerSharp.Pictures.SvgFallbackPolicy.GenerateIfServiceAvailable, double FallbackScale = 2, PowerSharp.Pictures.IImageProcessingService? Service = null, PowerSharp.Primitives.Diagnostics.DiagnosticsOptions? Diagnostics = null) -> void
+PowerSharp.Pictures.AddSvgOptions.Deconstruct(out System.ReadOnlyMemory<byte>? Fallback, out PowerSharp.Pictures.SvgFallbackPolicy Policy, out double FallbackScale, out PowerSharp.Pictures.IImageProcessingService? Service, out PowerSharp.Primitives.Diagnostics.DiagnosticsOptions? Diagnostics) -> void
+PowerSharp.Pictures.AddSvgOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions?
+PowerSharp.Pictures.AddSvgOptions.Diagnostics.init -> void
+PowerSharp.Pictures.AddSvgOptions.Equals(PowerSharp.Pictures.AddSvgOptions? other) -> bool
+PowerSharp.Pictures.AddSvgOptions.Fallback.get -> System.ReadOnlyMemory<byte>?
+PowerSharp.Pictures.AddSvgOptions.Fallback.init -> void
+PowerSharp.Pictures.AddSvgOptions.FallbackScale.get -> double
+PowerSharp.Pictures.AddSvgOptions.FallbackScale.init -> void
+PowerSharp.Pictures.AddSvgOptions.Policy.get -> PowerSharp.Pictures.SvgFallbackPolicy
+PowerSharp.Pictures.AddSvgOptions.Policy.init -> void
+PowerSharp.Pictures.AddSvgOptions.Service.get -> PowerSharp.Pictures.IImageProcessingService?
+PowerSharp.Pictures.AddSvgOptions.Service.init -> void
+PowerSharp.Pictures.IImageProcessingService.CropAndRecode(PowerSharp.Pictures.PresentationImage! image, PowerSharp.Pictures.ImagePixelRect visible, PowerSharp.Pictures.RecodeOptions! options, System.Threading.CancellationToken cancellationToken) -> System.ReadOnlyMemory<byte>
+PowerSharp.Pictures.IImageProcessingService.Downsample(PowerSharp.Pictures.PresentationImage! image, int pixelWidth, int pixelHeight, PowerSharp.Pictures.RecodeOptions! options, System.Threading.CancellationToken cancellationToken) -> System.ReadOnlyMemory<byte>
+PowerSharp.Pictures.IImageProcessingService.RenderSvgFallback(PowerSharp.Pictures.PresentationImage! svg, int pixelWidth, int pixelHeight, System.Threading.CancellationToken cancellationToken) -> System.ReadOnlyMemory<byte>
+PowerSharp.Pictures.IImageProcessingService.ValidateDecodable(System.ReadOnlyMemory<byte> data, System.Threading.CancellationToken cancellationToken) -> PowerSharp.Primitives.Imaging.ImageInfo!
+PowerSharp.Pictures.ImageCollection.AddSvg(PowerSharp.Pictures.SvgImage! svg, PowerSharp.Pictures.AddSvgOptions? options = null) -> PowerSharp.Pictures.SvgImagePair!
+PowerSharp.Pictures.ImageCollection.CreateBlip(PowerSharp.Pictures.PresentationImage! image) -> PowerSharp.Formatting.Blip!
+PowerSharp.Pictures.ImagePixelRect
+PowerSharp.Pictures.ImagePixelRect.Deconstruct(out int X, out int Y, out int Width, out int Height) -> void
+PowerSharp.Pictures.ImagePixelRect.Equals(PowerSharp.Pictures.ImagePixelRect other) -> bool
+PowerSharp.Pictures.ImagePixelRect.Height.get -> int
+PowerSharp.Pictures.ImagePixelRect.Height.init -> void
+PowerSharp.Pictures.ImagePixelRect.ImagePixelRect() -> void
+PowerSharp.Pictures.ImagePixelRect.ImagePixelRect(int X, int Y, int Width, int Height) -> void
+PowerSharp.Pictures.ImagePixelRect.Width.get -> int
+PowerSharp.Pictures.ImagePixelRect.Width.init -> void
+PowerSharp.Pictures.ImagePixelRect.X.get -> int
+PowerSharp.Pictures.ImagePixelRect.X.init -> void
+PowerSharp.Pictures.ImagePixelRect.Y.get -> int
+PowerSharp.Pictures.ImagePixelRect.Y.init -> void
+PowerSharp.Pictures.PictureCompressionOptions
+PowerSharp.Pictures.PictureCompressionOptions.<Clone>$() -> PowerSharp.Pictures.PictureCompressionOptions!
+PowerSharp.Pictures.PictureCompressionOptions.ConvertUncompressedToPng.get -> bool
+PowerSharp.Pictures.PictureCompressionOptions.ConvertUncompressedToPng.init -> void
+PowerSharp.Pictures.PictureCompressionOptions.CustomPpi.get -> int?
+PowerSharp.Pictures.PictureCompressionOptions.CustomPpi.init -> void
+PowerSharp.Pictures.PictureCompressionOptions.Deconstruct(out PowerSharp.Pictures.PictureResolution Resolution, out int? CustomPpi, out bool DeleteCroppedAreas, out int JpegQuality, out bool ConvertUncompressedToPng, out double ThresholdFactor) -> void
+PowerSharp.Pictures.PictureCompressionOptions.DeleteCroppedAreas.get -> bool
+PowerSharp.Pictures.PictureCompressionOptions.DeleteCroppedAreas.init -> void
+PowerSharp.Pictures.PictureCompressionOptions.Equals(PowerSharp.Pictures.PictureCompressionOptions? other) -> bool
+PowerSharp.Pictures.PictureCompressionOptions.JpegQuality.get -> int
+PowerSharp.Pictures.PictureCompressionOptions.JpegQuality.init -> void
+PowerSharp.Pictures.PictureCompressionOptions.PictureCompressionOptions(PowerSharp.Pictures.PictureResolution Resolution = PowerSharp.Pictures.PictureResolution.Ppi220, int? CustomPpi = null, bool DeleteCroppedAreas = true, int JpegQuality = 90, bool ConvertUncompressedToPng = true, double ThresholdFactor = 1) -> void
+PowerSharp.Pictures.PictureCompressionOptions.Resolution.get -> PowerSharp.Pictures.PictureResolution
+PowerSharp.Pictures.PictureCompressionOptions.Resolution.init -> void
+PowerSharp.Pictures.PictureCompressionOptions.ThresholdFactor.get -> double
+PowerSharp.Pictures.PictureCompressionOptions.ThresholdFactor.init -> void
+PowerSharp.Pictures.PictureCompressionOptions.Validate() -> void
+PowerSharp.Pictures.PictureResolution
+PowerSharp.Pictures.PictureResolution.Custom = 6 -> PowerSharp.Pictures.PictureResolution
+PowerSharp.Pictures.PictureResolution.Document = 5 -> PowerSharp.Pictures.PictureResolution
+PowerSharp.Pictures.PictureResolution.Ppi150 = 2 -> PowerSharp.Pictures.PictureResolution
+PowerSharp.Pictures.PictureResolution.Ppi220 = 1 -> PowerSharp.Pictures.PictureResolution
+PowerSharp.Pictures.PictureResolution.Ppi330 = 0 -> PowerSharp.Pictures.PictureResolution
+PowerSharp.Pictures.PictureResolution.Ppi72 = 4 -> PowerSharp.Pictures.PictureResolution
+PowerSharp.Pictures.PictureResolution.Ppi96 = 3 -> PowerSharp.Pictures.PictureResolution
+PowerSharp.Pictures.RecodeOptions
+PowerSharp.Pictures.RecodeOptions.<Clone>$() -> PowerSharp.Pictures.RecodeOptions!
+PowerSharp.Pictures.RecodeOptions.ConvertUncompressedToPng.get -> bool
+PowerSharp.Pictures.RecodeOptions.ConvertUncompressedToPng.init -> void
+PowerSharp.Pictures.RecodeOptions.Deconstruct(out int JpegQuality, out bool ConvertUncompressedToPng) -> void
+PowerSharp.Pictures.RecodeOptions.Equals(PowerSharp.Pictures.RecodeOptions? other) -> bool
+PowerSharp.Pictures.RecodeOptions.JpegQuality.get -> int
+PowerSharp.Pictures.RecodeOptions.JpegQuality.init -> void
+PowerSharp.Pictures.RecodeOptions.RecodeOptions(int JpegQuality = 90, bool ConvertUncompressedToPng = true) -> void
+PowerSharp.Pictures.SvgFallbackPolicy
+PowerSharp.Pictures.SvgFallbackPolicy.GenerateIfServiceAvailable = 0 -> PowerSharp.Pictures.SvgFallbackPolicy
+PowerSharp.Pictures.SvgFallbackPolicy.Placeholder = 1 -> PowerSharp.Pictures.SvgFallbackPolicy
+PowerSharp.Pictures.SvgImage
+PowerSharp.Pictures.SvgImage.BaseUri.get -> System.Uri?
+PowerSharp.Pictures.SvgImage.Data.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Pictures.SvgImage.IntrinsicSize.get -> PowerSharp.Primitives.Geometry.Size2D?
+PowerSharp.Pictures.SvgImage.Resolver.get -> PowerSharp.Primitives.Resources.IResourceResolver?
+PowerSharp.Pictures.SvgImage.Text.get -> string!
+PowerSharp.Pictures.SvgImagePair
+PowerSharp.Pictures.SvgImagePair.<Clone>$() -> PowerSharp.Pictures.SvgImagePair!
+PowerSharp.Pictures.SvgImagePair.Deconstruct(out PowerSharp.Pictures.PresentationImage! Svg, out PowerSharp.Pictures.PresentationImage! Fallback) -> void
+PowerSharp.Pictures.SvgImagePair.Equals(PowerSharp.Pictures.SvgImagePair? other) -> bool
+PowerSharp.Pictures.SvgImagePair.Fallback.get -> PowerSharp.Pictures.PresentationImage!
+PowerSharp.Pictures.SvgImagePair.Fallback.init -> void
+PowerSharp.Pictures.SvgImagePair.Svg.get -> PowerSharp.Pictures.PresentationImage!
+PowerSharp.Pictures.SvgImagePair.Svg.init -> void
+PowerSharp.Pictures.SvgImagePair.SvgImagePair(PowerSharp.Pictures.PresentationImage! Svg, PowerSharp.Pictures.PresentationImage! Fallback) -> void
+PowerSharp.Pictures.SvgSourceOptions
+PowerSharp.Pictures.SvgSourceOptions.<Clone>$() -> PowerSharp.Pictures.SvgSourceOptions!
+PowerSharp.Pictures.SvgSourceOptions.BaseUri.get -> System.Uri?
+PowerSharp.Pictures.SvgSourceOptions.BaseUri.init -> void
+PowerSharp.Pictures.SvgSourceOptions.Deconstruct(out System.Uri? BaseUri, out PowerSharp.Primitives.Resources.IResourceResolver? Resolver, out PowerSharp.Primitives.Limits.ResourceLimits? Limits) -> void
+PowerSharp.Pictures.SvgSourceOptions.Equals(PowerSharp.Pictures.SvgSourceOptions? other) -> bool
+PowerSharp.Pictures.SvgSourceOptions.Limits.get -> PowerSharp.Primitives.Limits.ResourceLimits?
+PowerSharp.Pictures.SvgSourceOptions.Limits.init -> void
+PowerSharp.Pictures.SvgSourceOptions.Resolver.get -> PowerSharp.Primitives.Resources.IResourceResolver?
+PowerSharp.Pictures.SvgSourceOptions.Resolver.init -> void
+PowerSharp.Pictures.SvgSourceOptions.SvgSourceOptions(System.Uri? BaseUri = null, PowerSharp.Primitives.Resources.IResourceResolver? Resolver = null, PowerSharp.Primitives.Limits.ResourceLimits? Limits = null) -> void
+override PowerSharp.Pictures.AddSvgOptions.Equals(object? obj) -> bool
+override PowerSharp.Pictures.AddSvgOptions.GetHashCode() -> int
+override PowerSharp.Pictures.AddSvgOptions.ToString() -> string!
+override PowerSharp.Pictures.ImagePixelRect.GetHashCode() -> int
+override PowerSharp.Pictures.PictureCompressionOptions.Equals(object? obj) -> bool
+override PowerSharp.Pictures.PictureCompressionOptions.GetHashCode() -> int
+override PowerSharp.Pictures.PictureCompressionOptions.ToString() -> string!
+override PowerSharp.Pictures.RecodeOptions.Equals(object? obj) -> bool
+override PowerSharp.Pictures.RecodeOptions.GetHashCode() -> int
+override PowerSharp.Pictures.RecodeOptions.ToString() -> string!
+override PowerSharp.Pictures.SvgImagePair.Equals(object? obj) -> bool
+override PowerSharp.Pictures.SvgImagePair.GetHashCode() -> int
+override PowerSharp.Pictures.SvgImagePair.ToString() -> string!
+override PowerSharp.Pictures.SvgSourceOptions.Equals(object? obj) -> bool
+override PowerSharp.Pictures.SvgSourceOptions.GetHashCode() -> int
+override PowerSharp.Pictures.SvgSourceOptions.ToString() -> string!
+static PowerSharp.Pictures.AddSvgOptions.operator !=(PowerSharp.Pictures.AddSvgOptions? left, PowerSharp.Pictures.AddSvgOptions? right) -> bool
+static PowerSharp.Pictures.AddSvgOptions.operator ==(PowerSharp.Pictures.AddSvgOptions? left, PowerSharp.Pictures.AddSvgOptions? right) -> bool
+static PowerSharp.Pictures.ImagePixelRect.operator !=(PowerSharp.Pictures.ImagePixelRect left, PowerSharp.Pictures.ImagePixelRect right) -> bool
+static PowerSharp.Pictures.ImagePixelRect.operator ==(PowerSharp.Pictures.ImagePixelRect left, PowerSharp.Pictures.ImagePixelRect right) -> bool
+static PowerSharp.Pictures.PictureCompressionOptions.operator !=(PowerSharp.Pictures.PictureCompressionOptions? left, PowerSharp.Pictures.PictureCompressionOptions? right) -> bool
+static PowerSharp.Pictures.PictureCompressionOptions.operator ==(PowerSharp.Pictures.PictureCompressionOptions? left, PowerSharp.Pictures.PictureCompressionOptions? right) -> bool
+static PowerSharp.Pictures.RecodeOptions.operator !=(PowerSharp.Pictures.RecodeOptions? left, PowerSharp.Pictures.RecodeOptions? right) -> bool
+static PowerSharp.Pictures.RecodeOptions.operator ==(PowerSharp.Pictures.RecodeOptions? left, PowerSharp.Pictures.RecodeOptions? right) -> bool
+static PowerSharp.Pictures.SvgImage.FromBytes(System.ReadOnlyMemory<byte> data, PowerSharp.Pictures.SvgSourceOptions? options = null) -> PowerSharp.Pictures.SvgImage!
+static PowerSharp.Pictures.SvgImage.FromStream(System.IO.Stream! stream, PowerSharp.Pictures.SvgSourceOptions? options = null) -> PowerSharp.Pictures.SvgImage!
+static PowerSharp.Pictures.SvgImage.FromText(string! svg, PowerSharp.Pictures.SvgSourceOptions? options = null) -> PowerSharp.Pictures.SvgImage!
+static PowerSharp.Pictures.SvgImagePair.operator !=(PowerSharp.Pictures.SvgImagePair? left, PowerSharp.Pictures.SvgImagePair? right) -> bool
+static PowerSharp.Pictures.SvgImagePair.operator ==(PowerSharp.Pictures.SvgImagePair? left, PowerSharp.Pictures.SvgImagePair? right) -> bool
+static PowerSharp.Pictures.SvgSourceOptions.operator !=(PowerSharp.Pictures.SvgSourceOptions? left, PowerSharp.Pictures.SvgSourceOptions? right) -> bool
+static PowerSharp.Pictures.SvgSourceOptions.operator ==(PowerSharp.Pictures.SvgSourceOptions? left, PowerSharp.Pictures.SvgSourceOptions? right) -> bool
+~override PowerSharp.Pictures.ImagePixelRect.Equals(object obj) -> bool
+~override PowerSharp.Pictures.ImagePixelRect.ToString() -> string

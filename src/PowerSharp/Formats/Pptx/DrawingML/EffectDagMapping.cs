@@ -447,7 +447,7 @@ internal static class EffectDagMapping
         }
     }
 
-    // Copies the text with every relationship identifier replaced by the one of the part that is written; the text itself when none changes.
+    // The text with every relationship identifier replaced by the one of the part that is written; the text itself when none changes.
     private static string Remap(EffectDagSource source, IBlipWriteHost host)
     {
         var known = new Dictionary<string, EffectDagRelationship>(StringComparer.Ordinal);
@@ -456,104 +456,24 @@ internal static class EffectDagMapping
             known[relationship.Id] = relationship;
         }
 
-        bool changed = false;
-        var output = new StringBuilder(source.Xml.Length + 16);
-        using (var text = new StringReader(source.Xml))
-        using (var reader = XmlReader.Create(text, s_rawSettings))
-        using (var copy = XmlWriter.Create(output, s_rawWriterSettings))
-        {
-            while (reader.Read())
-            {
-                switch (reader.NodeType)
-                {
-                    case XmlNodeType.Element:
-                        changed |= CopyElement(reader, copy, known, host);
-                        break;
-                    case XmlNodeType.EndElement:
-                        copy.WriteFullEndElement();
-                        break;
-                    case XmlNodeType.Text:
-                        copy.WriteString(reader.Value);
-                        break;
-                    case XmlNodeType.CDATA:
-                        copy.WriteCData(reader.Value);
-                        break;
-                    case XmlNodeType.Whitespace:
-                    case XmlNodeType.SignificantWhitespace:
-                        copy.WriteWhitespace(reader.Value);
-                        break;
-                    case XmlNodeType.Comment:
-                        copy.WriteComment(reader.Value);
-                        break;
-                    case XmlNodeType.ProcessingInstruction:
-                        copy.WriteProcessingInstruction(reader.Name, reader.Value);
-                        break;
-                    default:
-                        break;
-                }
-            }
-        }
-
-        return changed ? output.ToString() : source.Xml;
-    }
-
-    // Copies a start tag with its attributes, the namespace declarations as written; returns whether a relationship identifier changed.
-    private static bool CopyElement(XmlReader reader, XmlWriter copy, Dictionary<string, EffectDagRelationship> known, IBlipWriteHost host)
-    {
-        bool changed = false;
-        bool isEmpty = reader.IsEmptyElement;
-        string element = reader.LocalName;
-        copy.WriteStartElement(reader.Prefix, element, reader.NamespaceURI);
-        if (reader.MoveToFirstAttribute())
-        {
-            do
-            {
-                string? value = reader.Value;
-                if (IsRelationship(reader) && known.TryGetValue(value, out EffectDagRelationship relationship))
-                {
-                    string? id = GetNewId(relationship, element, host);
-                    changed |= !string.Equals(id, value, StringComparison.Ordinal);
-                    value = id;
-                }
-
-                if (value is not null)
-                {
-                    copy.WriteAttributeString(reader.Prefix, reader.LocalName, reader.NamespaceURI, value);
-                }
-            }
-            while (reader.MoveToNextAttribute());
-
-            _ = reader.MoveToElement();
-        }
-
-        if (isEmpty)
-        {
-            copy.WriteEndElement();
-        }
-
-        return changed;
+        return RawXmlRelationships.Rewrite(source.Xml, attribute =>
+            known.TryGetValue(attribute.Id, out EffectDagRelationship relationship) ? GetNewId(relationship, attribute.Element, host) : attribute.Id);
     }
 
     private static string? GetNewId(EffectDagRelationship relationship, string element, IBlipWriteHost host)
     {
         if (relationship.Image is { } image)
         {
-            BlipImageRole role = element switch
-            {
-                "svgBlip" => BlipImageRole.Svg,
-                "imgLayer" => BlipImageRole.ImageLayer,
-                _ => BlipImageRole.Image,
-            };
-            return host.AddImageRelationship(image, role);
+            return host.AddImageRelationship(image, RawXmlRelationships.GetRole(element));
         }
 
         return relationship.Link is { } link ? host.AddLinkRelationship(link) : host.KeepUnresolvedRelationship(relationship.Id);
     }
 
-    // An attribute in the namespace of relationships. The part reader gives the Transitional name for a Strict one.
+    // An attribute in the namespace of relationships, of either conformance class.
     private static bool IsRelationship(XmlReader reader)
     {
-        return string.Equals(reader.NamespaceURI, PptxNames.Relationships, StringComparison.Ordinal);
+        return RawXmlRelationships.IsRelationshipNamespace(reader.NamespaceURI);
     }
 
     private static bool IsMce(string namespaceUri)

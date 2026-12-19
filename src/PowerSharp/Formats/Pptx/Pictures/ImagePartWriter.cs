@@ -7,11 +7,13 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.DrawingML;
+using PowerSharp.Formatting;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Imaging;
+using PowerSharp.Primitives.Operations;
 
 namespace PowerSharp.Formats.Pptx.Pictures;
 
@@ -36,6 +38,10 @@ namespace PowerSharp.Formats.Pptx.Pictures;
 /// refers to (a chart, for example) when it is asked for. An image that nothing refers to has no part (SR-IMG-024). Planning a loaded part does not read it: its bytes are asked for only when
 /// the part cannot be copied from the source package.
 /// </para>
+/// <para>
+/// <b>Options of the save.</b> <see cref="Create"/> is what a save calls: it leaves out the image layers when the save discards editing data (SR-IMG-016), and runs the compression of
+/// <see cref="PictureCompressionStep"/>, whose results replace the bytes of the images they were made from. A recompressed image keeps the name of its part while the format is the same.
+/// </para>
 /// </remarks>
 internal sealed class ImagePartWriter
 {
@@ -45,6 +51,8 @@ internal sealed class ImagePartWriter
     private readonly PartNameAllocator _names;
     private readonly ImageDeduplication _mode;
     private readonly DiagnosticsReporter _diagnostics;
+    private readonly bool _writesLayers;
+    private readonly IReadOnlyDictionary<PresentationImage, RecompressedImage> _recompressed;
 
     // The written parts in the order they were planned, and how to find one: by its name, by the loaded part it comes from, and the one of an image that session handles use.
     private readonly List<PartPlanEntry> _entries = [];
@@ -57,9 +65,17 @@ internal sealed class ImagePartWriter
     /// <param name="names">The part names of the save. The names of loaded parts that are kept are reserved here when the caller did not.</param>
     /// <param name="mode">How parts with the same bytes are shared (<see cref="PptxSaveOptions.ImageDeduplication"/>).</param>
     /// <param name="diagnostics">The reporter of the save.</param>
-    /// <exception cref="ArgumentNullException">A reference argument is <see langword="null"/>.</exception>
+    /// <param name="writesLayers">Whether image layers and their original images are written; <see langword="false"/> when the save discards editing data (SR-IMG-016).</param>
+    /// <param name="recompressed">The images that the save writes in place of others (<see cref="PictureCompressionStep"/>), or <see langword="null"/> for none.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="presentation"/>, <paramref name="names"/> or <paramref name="diagnostics"/> is <see langword="null"/>.</exception>
     /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
-    public ImagePartWriter(Presentation presentation, PartNameAllocator names, ImageDeduplication mode, DiagnosticsReporter diagnostics)
+    public ImagePartWriter(
+        Presentation presentation,
+        PartNameAllocator names,
+        ImageDeduplication mode,
+        DiagnosticsReporter diagnostics,
+        bool writesLayers = true,
+        IReadOnlyDictionary<PresentationImage, RecompressedImage>? recompressed = null)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(names);
@@ -68,8 +84,10 @@ internal sealed class ImagePartWriter
         _names = names;
         _mode = mode;
         _diagnostics = diagnostics;
+        _writesLayers = writesLayers;
+        _recompressed = recompressed ?? ImmutableDictionary<PresentationImage, RecompressedImage>.Empty;
 
-        IReadOnlyList<(ImageReference Reference, PresentationImage Image)> handles = presentation.Images.ListUsedHandles();
+        IReadOnlyList<(ImageReference Reference, PresentationImage Image)> handles = presentation.Images.ListUsedHandles(includeLayers: writesLayers);
         foreach ((ImageReference reference, PresentationImage image) in handles)
         {
             // Every kept name is taken before the first new one is chosen.
@@ -85,6 +103,28 @@ internal sealed class ImagePartWriter
         }
     }
 
+    /// <summary>Makes the writer of a save from its settings: compresses the pictures when the options ask for it, and plans the images that the save writes.</summary>
+    /// <param name="presentation">The presentation that is saved. It is not changed.</param>
+    /// <param name="names">The part names of the save.</param>
+    /// <param name="settings">The settings of the save.</param>
+    /// <param name="scope">The operation of the save (<see cref="PptxWriter.CreateScope"/>).</param>
+    /// <returns>The writer.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
+    public static ImagePartWriter Create(Presentation presentation, PartNameAllocator names, PptxSaveSettings settings, OperationScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(scope);
+        return new ImagePartWriter(
+            presentation,
+            names,
+            settings.Pptx.ImageDeduplication,
+            scope.Diagnostics,
+            writesLayers: !settings.DiscardsImageEditingData,
+            PictureCompressionStep.Run(presentation, settings.Options, scope));
+    }
+
     /// <summary>Gets the image parts of the save so far, in the order they were planned. A part that no written relationship leads to is dropped by <see cref="PartPlan"/>.</summary>
     public ImmutableArray<PartPlanEntry> Entries => [.. _entries];
 
@@ -94,7 +134,7 @@ internal sealed class ImagePartWriter
     /// <exception cref="ArgumentNullException"><paramref name="relationships"/> is <see langword="null"/>.</exception>
     public RelationshipBlipWriteHost CreateHost(RelationshipCollection relationships)
     {
-        return new RelationshipBlipWriteHost(relationships, GetPart);
+        return new RelationshipBlipWriteHost(relationships, GetPart, GetContentType, _writesLayers, GetCompression);
     }
 
     /// <summary>Gets the part that an image handle is written to, and plans it when no handle asked for it before.</summary>
@@ -156,6 +196,26 @@ internal sealed class ImagePartWriter
         return _content.TryGetValue(part, out content);
     }
 
+    private string? GetContentType(PartName part)
+    {
+        foreach (PartPlanEntry entry in _entries)
+        {
+            if (entry.Part.Name == part)
+            {
+                return entry.Part.ContentType;
+            }
+        }
+
+        return null;
+    }
+
+    private BlipCompression? GetCompression(ImageReference reference)
+    {
+        return _recompressed.Count > 0 && _presentation.Images.FindForUse(reference) is { } image && _recompressed.TryGetValue(image, out RecompressedImage? recompressed)
+            ? recompressed.State
+            : null;
+    }
+
     // The loaded part that a handle is written back to, when its image has one: the part the handle was read from, or else the first one.
     private static ImageSourcePart? FindSource(PresentationImage image, string? partName)
     {
@@ -211,18 +271,29 @@ internal sealed class ImagePartWriter
         }
 
         PartName name = loaded;
-        if (_content.ContainsKey(loaded))
+        RecompressedImage? changed = _recompressed.GetValueOrDefault(image);
+        bool keepsFormat = changed is null || changed.Format == image.Format;
+        if (_content.ContainsKey(loaded) || !keepsFormat)
         {
-            // A new part took the name before anybody asked for this one.
-            name = _names.Allocate(PartKind.Image, GetExtension(loaded));
+            // A new part took the name before anybody asked for this one, or the extension names the format that the image had.
+            name = _names.Allocate(PartKind.Image, keepsFormat ? GetExtension(loaded) : ImageSniffer.GetFileExtension(changed!.Format));
         }
         else
         {
             _ = _names.Reserve(loaded);
         }
 
-        // The declaration of the file is kept, also when it does not name the format of the bytes (SR-IMG-022).
-        Add(name, string.IsNullOrEmpty(source.ContentType) ? image.ContentType : source.ContentType, loaded, new ImageBlob(image));
+        if (changed is not null)
+        {
+            // Other bytes than those of the loaded part, which is therefore not copied.
+            Add(name, ImageSniffer.GetContentType(changed.Format), null, new MemoryBlob(changed.Data));
+        }
+        else
+        {
+            // The declaration of the file is kept, also when it does not name the format of the bytes (SR-IMG-022).
+            Add(name, string.IsNullOrEmpty(source.ContentType) ? image.ContentType : source.ContentType, loaded, new ImageBlob(image));
+        }
+
         _bySource.Add(loaded, name);
         _byImage.TryAdd(image, name);
         return name;
@@ -230,10 +301,11 @@ internal sealed class ImagePartWriter
 
     private PartName PlanNew(PresentationImage image)
     {
-        ImageFormat format = image.Format;
+        RecompressedImage? changed = _recompressed.GetValueOrDefault(image);
+        ImageFormat format = changed?.Format ?? image.Format;
         PartName name = _names.Allocate(PartKind.Image, ImageSniffer.GetFileExtension(format));
         string contentType = format == ImageFormat.Unknown ? image.ContentType : ImageSniffer.GetContentType(format);
-        Add(name, contentType, null, new ImageBlob(image));
+        Add(name, contentType, null, changed is null ? new ImageBlob(image) : new MemoryBlob(changed.Data));
         return name;
     }
 
@@ -261,6 +333,22 @@ internal sealed class ImagePartWriter
         public bool TryGetMemory(out ReadOnlyMemory<byte> memory)
         {
             return image.Owner.GetSource(image.Id).TryGetMemory(out memory);
+        }
+    }
+
+    private sealed class MemoryBlob(ReadOnlyMemory<byte> data) : IBlobSource
+    {
+        public long Length => data.Length;
+
+        public Stream OpenRead()
+        {
+            return new MemoryStream(data.ToArray(), writable: false);
+        }
+
+        public bool TryGetMemory(out ReadOnlyMemory<byte> memory)
+        {
+            memory = data;
+            return true;
         }
     }
 

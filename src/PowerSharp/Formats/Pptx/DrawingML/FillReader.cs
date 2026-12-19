@@ -76,6 +76,14 @@ internal sealed class FillReadDetails
     /// <summary>Gets what the <see cref="Formatting.Blip"/> of a picture fill cannot hold, or <see langword="null"/> when the fill has no <c>a:blip</c>.</summary>
     public BlipReadDetails? Blip { get; }
 
+    /// <summary>Gives the details with other blip details.</summary>
+    /// <param name="blip">The blip details.</param>
+    /// <returns>The details; this object when <paramref name="blip"/> is the one it has.</returns>
+    public FillReadDetails WithBlip(BlipReadDetails? blip)
+    {
+        return ReferenceEquals(blip, Blip) ? this : new FillReadDetails(UnknownTokens, DeclaredAttributes, PreservedElements, blip);
+    }
+
     /// <summary>Gets a value indicating whether the records hold the fill completely.</summary>
     public bool IsEmpty => UnknownTokens.IsEmpty && DeclaredAttributes.IsEmpty && PreservedElements.IsEmpty && (Blip is null || Blip.IsEmpty);
 

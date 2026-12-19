@@ -18,7 +18,11 @@ namespace PowerSharp.Formats.Pptx.DrawingML;
 /// <summary>An effect child of <c>a:blip</c> or another child that no member maps, kept as the raw XML of the file where it stood among the image effects (SR-FMT-032, SR-FMT-111).</summary>
 /// <param name="EffectsBefore">How many image effects of the chain preceded the element in the file; the writer puts it in front of the effect at that index of the model chain, or after the last one.</param>
 /// <param name="Xml">The element as raw XML.</param>
-internal readonly record struct BlipPreservedChild(int EffectsBefore, string Xml);
+internal readonly record struct BlipPreservedChild(int EffectsBefore, string Xml)
+{
+    /// <summary>Gets what the relationship identifiers inside <see cref="Xml"/> led to, so that the writer can replace them (spec 14 SR-IMG-017).</summary>
+    public ImmutableArray<RawRelationship> Relationships { get; init; } = [];
+}
 
 /// <summary>
 /// What an image effect of a blip holds that its record cannot: the elements inside the effect that no member maps, the <c>a:cont</c> of an alpha-modulate effect as the file
@@ -227,7 +231,7 @@ internal static class BlipEffectMapping
         {
             while (next < children.Length && children[next].EffectsBefore <= i)
             {
-                writer.Writer.WriteRaw(children[next++].Xml);
+                WriteChild(writer, children[next++], host);
             }
 
             WriteEffect(writer, effects[i], FindDetails(read, effects[i]), host, prefix);
@@ -235,8 +239,13 @@ internal static class BlipEffectMapping
 
         while (next < children.Length)
         {
-            writer.Writer.WriteRaw(children[next++].Xml);
+            WriteChild(writer, children[next++], host);
         }
+    }
+
+    private static void WriteChild(PptxXmlWriter writer, BlipPreservedChild child, IBlipWriteHost host)
+    {
+        writer.Writer.WriteRaw(RawXmlRelationships.Remap(child.Xml, child.Relationships, host));
     }
 
     private static BlipEffectDetails? FindDetails(BlipReadDetails? read, ImageEffect effect)

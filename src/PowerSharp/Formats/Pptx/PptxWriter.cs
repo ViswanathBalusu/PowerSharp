@@ -9,6 +9,7 @@ using System.IO.Compression;
 using System.Threading;
 using PowerSharp.Formats;
 using PowerSharp.Packaging.Zip;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Fonts;
@@ -544,12 +545,14 @@ internal sealed class PptxSaveSettings
         ZipWriteOptions zip,
         DocumentProperties properties,
         CommentStorage commentStorage,
+        bool discardsImageEditingData,
         ImmutableArray<Slide> slides)
     {
         Options = options;
         Zip = zip;
         Properties = properties;
         CommentStorage = commentStorage;
+        DiscardsImageEditingData = discardsImageEditingData;
         SelectedSlides = slides;
     }
 
@@ -574,6 +577,12 @@ internal sealed class PptxSaveSettings
 
     /// <summary>Gets the comment storage of the presentation: <see cref="CommentStorage.Legacy"/> or <see cref="CommentStorage.Modern"/> asks the comment writers to convert, <see cref="CommentStorage.AsLoaded"/> to keep each comment's storage (FR-DOM-170).</summary>
     public CommentStorage CommentStorage { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the save leaves out the image layers of pictures: <see cref="PptxSaveOptions.DiscardImageEditingData"/> or <see cref="ImageSettings.DiscardEditingData"/> of the
+    /// presentation asks for it (spec 14 SR-IMG-016).
+    /// </summary>
+    public bool DiscardsImageEditingData { get; }
 
     /// <summary>
     /// Gets the slides to save in the order of the presentation, or the empty array with <see cref="SavesAllSlides"/> when <see cref="SaveOptions.Slides"/>
@@ -613,7 +622,8 @@ internal sealed class PptxSaveSettings
         ZipWriteOptions zip = PptxWriter.CreateZipOptions(effective.Pptx);
         ImmutableArray<Slide> slides = SelectSlides(presentation, effective);
         DocumentProperties properties = PropertyUpdatePolicy.Prepare(presentation, effective);
-        return new PptxSaveSettings(effective, zip, properties, presentation.CommentStorage, slides);
+        bool discardsImageEditingData = effective.Pptx.DiscardImageEditingData || presentation.ImageSettings.DiscardEditingData;
+        return new PptxSaveSettings(effective, zip, properties, presentation.CommentStorage, discardsImageEditingData, slides);
     }
 
     // The slides in the order of the presentation, so that the order of the list does not matter; a slide that is not one of the presentation's fails the save before it starts.

@@ -4,6 +4,7 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO.Compression;
 using PowerSharp.Packaging.Zip;
+using PowerSharp.Pictures;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -58,6 +59,20 @@ public sealed record PptxSaveOptions
     public ImageDeduplication ImageDeduplication { get; init; } = ImageDeduplication.PreserveParts;
 
     /// <summary>
+    /// Gets a value that tells whether the save leaves out the data that undoes picture edits: the image layer of every picture (its original image and the list of corrections and artistic effects,
+    /// <c>a14:imgProps</c>), and the original image when nothing else uses it (spec 14 SR-IMG-016). The default is <see langword="false"/>; <see cref="ImageSettings.DiscardEditingData"/> of the
+    /// presentation asks for the same. The presentation keeps its layers.
+    /// </summary>
+    public bool DiscardImageEditingData { get; init; }
+
+    /// <summary>
+    /// Gets how the pictures of the saved file are compressed, or <see langword="null"/>, the default, to write every image as it is, whatever
+    /// <see cref="ImageSettings.AutoCompressPictures"/> says (spec 14 FR-IMG-132). The presentation keeps its images. Compression needs the image processing service of
+    /// <c>SaveOptions.Layout.Images</c>; without it the images are written as they are and PS1420 is reported.
+    /// </summary>
+    public PictureCompressionOptions? PictureCompression { get; init; }
+
+    /// <summary>
     /// Gets what the save does with a VBA project that the target variant cannot carry (FR-PPTX-161). The default is
     /// <see cref="MacroPolicy.DropWithWarning"/>.
     /// </summary>
@@ -72,7 +87,7 @@ public sealed record PptxSaveOptions
 
     /// <summary>Checks the options (FR-PPTX-220).</summary>
     /// <exception cref="ArgumentException">
-    /// An enumeration member is not defined, or <see cref="ZipTimestamp"/> is outside the MS-DOS date range (1980 to 2107);
+    /// An enumeration member is not defined, <see cref="ZipTimestamp"/> is outside the MS-DOS date range (1980 to 2107), or <see cref="PictureCompression"/> is invalid;
     /// <see cref="ArgumentException.ParamName"/> is the name of the invalid member.
     /// </exception>
     public void Validate()
@@ -84,6 +99,7 @@ public sealed record PptxSaveOptions
         RequireDefined(PartNaming, nameof(PartNaming));
         RequireDefined(ImageDeduplication, nameof(ImageDeduplication));
         RequireDefined(Macros, nameof(Macros));
+        PictureCompression?.Validate();
 
         if (ZipTimestamp < ZipWriteOptions.MinEntryTimestamp || ZipTimestamp >= ZipWriteOptions.MaxEntryTimestamp.AddSeconds(2))
         {

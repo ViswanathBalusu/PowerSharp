@@ -49,7 +49,7 @@ namespace PowerSharp.Pictures;
 /// section 8.
 /// </para>
 /// </remarks>
-public sealed class ImageCollection : IReadOnlyList<PresentationImage>
+public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
 {
     private const int MinRefDigits = BlobId.ShortLength;
     private const string RefPrefix = "image:";
@@ -555,6 +555,30 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
         }
     }
 
+    /// <summary>Gets the image that preserved content of a node refers to now: the one that was recorded for the relationship, which <see cref="ReplaceEverywhere"/> may have replaced.</summary>
+    /// <param name="owner">The node that keeps the preserved content.</param>
+    /// <param name="relationshipId">The relationship identifier in the preserved content.</param>
+    /// <param name="read">The image that the relationship led to when the content was read.</param>
+    /// <returns>The image; <paramref name="read"/> when no use is recorded.</returns>
+    internal ImageReference GetPreservedImage(ModelNode owner, string relationshipId, ImageReference read)
+    {
+        List<PreservedUsage> preserved;
+        lock (_gate)
+        {
+            preserved = _preserved;
+        }
+
+        foreach (PreservedUsage usage in preserved)
+        {
+            if (ReferenceEquals(usage.Owner, owner) && string.Equals(usage.RelationshipId, relationshipId, StringComparison.Ordinal))
+            {
+                return usage.Image;
+            }
+        }
+
+        return read;
+    }
+
     /// <summary>
     /// Takes an image of another presentation into this collection by its identity (FR-IMG-052): the image this collection has with the same bytes, or a copy of the bytes.
     /// The importer of nodes calls it for every image that an imported node refers to; the identity does not change, so the handles of the node stay valid.
@@ -629,20 +653,38 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
     }
 
     /// <summary>Lists every handle that the document holds, with its image, in the document order of the collection; a handle is listed once for each use, and stale handles are left out.</summary>
+    /// <param name="includeLayers">Whether the original images of image layers are listed; a save that discards editing data does not write them (SR-IMG-016).</param>
     /// <returns>The handles. A handle carries the part name that its own reference was read from, also when images of several parts became one.</returns>
     /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
-    internal IReadOnlyList<(ImageReference Reference, PresentationImage Image)> ListUsedHandles()
+    internal IReadOnlyList<(ImageReference Reference, PresentationImage Image)> ListUsedHandles(bool includeLayers = true)
     {
         var handles = new List<(ImageReference Reference, PresentationImage Image)>();
-        foreach ((ImageReference reference, _) in EnumerateUses())
+        foreach ((ImageReference reference, ImageUsage usage) in EnumerateUses())
         {
-            if (FindForUse(reference) is { } image)
+            if ((includeLayers || usage.Role != ImageUsageRole.LayerOriginal) && FindForUse(reference) is { } image)
             {
                 handles.Add((reference, image));
             }
         }
 
         return handles;
+    }
+
+    /// <summary>Lists every use of an image by the document with the image, in the document order of the collection; stale handles are left out.</summary>
+    /// <returns>The uses.</returns>
+    /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
+    internal IReadOnlyList<(PresentationImage Image, ImageUsage Usage)> ListUses()
+    {
+        var uses = new List<(PresentationImage Image, ImageUsage Usage)>();
+        foreach ((ImageReference reference, ImageUsage usage) in EnumerateUses())
+        {
+            if (FindForUse(reference) is { } image)
+            {
+                uses.Add((image, usage));
+            }
+        }
+
+        return uses;
     }
 
     /// <summary>Gets the uses of an image in document order.</summary>

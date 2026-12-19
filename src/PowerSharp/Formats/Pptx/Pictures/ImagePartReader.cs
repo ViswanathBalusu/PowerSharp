@@ -73,7 +73,7 @@ internal sealed class ImagePartReader
     /// <exception cref="ArgumentNullException"><paramref name="relationships"/> is <see langword="null"/>.</exception>
     public RelationshipBlipHost CreateHost(RelationshipCollection relationships)
     {
-        return new RelationshipBlipHost(relationships, GetImage, DiagnosticDescriptors.ImageMissing);
+        return new RelationshipBlipHost(relationships, GetImage, DiagnosticDescriptors.ImageMissing, _presentation.Images.AddPreservedUsage);
     }
 
     /// <summary>Gets the handle of the image that a part holds; the first call for a part makes the image a member of <see cref="Presentation.Images"/>.</summary>
