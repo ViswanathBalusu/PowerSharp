@@ -169,11 +169,11 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.02.07 — PowerPoint placeholder fixture set
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T07.02.04, S21.04, T36.01.01
 - Spec: FR-DOM-102..104, FR-DOM-111
-- Files: corpus/fixtures/placeholders/, tests/PowerSharp.Conformance/DocumentModel/PlaceholderFixtureTests.cs, tests/PowerSharp.Conformance/DocumentModel/placeholder-bindings.json
+- Files: corpus/fixtures/placeholders/ (generators), corpus/manifest/team-authored.json, tests/PowerSharp.Tests/Placeholders/PlaceholderFixtureTests.cs, tests/PowerSharp.Conformance/DocumentModel/placeholder-bindings.json
 - Done when: Team-authored PowerPoint files cover every rule of chapter 07 §6.1 and a cameo placeholder, with golden bindings in JSON (TR-DOM-002).
 - Tests: The fixture test loads each file and compares every placeholder's parent ref and rule with the golden JSON.
 
