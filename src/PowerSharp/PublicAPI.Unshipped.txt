@@ -10436,3 +10436,25 @@ PowerSharp.Shapes.Geometry.SvgPathException.Expected.get -> string!
 PowerSharp.Shapes.Geometry.SvgPathException.Found.get -> string!
 PowerSharp.Shapes.Geometry.SvgPathException.IsLimitExceeded.get -> bool
 PowerSharp.Shapes.Geometry.SvgPathException.Offset.get -> int
+PowerSharp.Shapes.Geometry.CustomGeometry.ToSvgPathData(PowerSharp.Primitives.Length width, PowerSharp.Primitives.Length height, PowerSharp.Shapes.Geometry.SvgPathExportOptions? options = null) -> string!
+PowerSharp.Shapes.Geometry.SvgPathExportOptions
+PowerSharp.Shapes.Geometry.SvgPathExportOptions.<Clone>$() -> PowerSharp.Shapes.Geometry.SvgPathExportOptions!
+PowerSharp.Shapes.Geometry.SvgPathExportOptions.Decimals.get -> int
+PowerSharp.Shapes.Geometry.SvgPathExportOptions.Decimals.init -> void
+PowerSharp.Shapes.Geometry.SvgPathExportOptions.Dpi.get -> double
+PowerSharp.Shapes.Geometry.SvgPathExportOptions.Dpi.init -> void
+PowerSharp.Shapes.Geometry.SvgPathExportOptions.Equals(PowerSharp.Shapes.Geometry.SvgPathExportOptions? other) -> bool
+PowerSharp.Shapes.Geometry.SvgPathExportOptions.SvgPathExportOptions() -> void
+PowerSharp.Shapes.Geometry.SvgPathExportOptions.Unit.get -> PowerSharp.Primitives.LengthUnit
+PowerSharp.Shapes.Geometry.SvgPathExportOptions.Unit.init -> void
+PowerSharp.Shapes.Geometry.SvgPathWriter
+const PowerSharp.Shapes.Geometry.SvgPathExportOptions.DefaultDecimals = 3 -> int
+const PowerSharp.Shapes.Geometry.SvgPathExportOptions.MaxDecimals = 15 -> int
+override PowerSharp.Shapes.Geometry.SvgPathExportOptions.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.SvgPathExportOptions.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.SvgPathExportOptions.ToString() -> string!
+static PowerSharp.Shapes.Geometry.SvgPathExportOptions.Default.get -> PowerSharp.Shapes.Geometry.SvgPathExportOptions!
+static PowerSharp.Shapes.Geometry.SvgPathExportOptions.operator !=(PowerSharp.Shapes.Geometry.SvgPathExportOptions? left, PowerSharp.Shapes.Geometry.SvgPathExportOptions? right) -> bool
+static PowerSharp.Shapes.Geometry.SvgPathExportOptions.operator ==(PowerSharp.Shapes.Geometry.SvgPathExportOptions? left, PowerSharp.Shapes.Geometry.SvgPathExportOptions? right) -> bool
+static PowerSharp.Shapes.Geometry.SvgPathWriter.ToSvgPathData(PowerSharp.Shapes.Geometry.EvaluatedGeometry! geometry, PowerSharp.Shapes.Geometry.SvgPathExportOptions? options) -> string!
+static PowerSharp.Shapes.Geometry.SvgPathWriter.ToSvgPathData(PowerSharp.Shapes.Geometry.ShapeGeometry! geometry, PowerSharp.Primitives.Length width, PowerSharp.Primitives.Length height, PowerSharp.Shapes.Geometry.SvgPathExportOptions? options = null, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics = null) -> string!

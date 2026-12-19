@@ -1552,7 +1552,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.22.03 — SVG path export
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T09.03.05
 - Spec: FR-SHP-166
