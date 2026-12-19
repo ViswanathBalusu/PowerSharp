@@ -133,7 +133,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Spec: FR-SEC-007, FR-SEC-070..079, SR-SEC-006
 - Story: As a server developer, I want password-protected PPT files opened and written, so that legacy protected decks convert like any other file.
 - Acceptance criteria:
-  1. PowerPoint 2003-encrypted fixtures (40- and 128-bit, with and without encrypted properties) open with the password.
+  1. PowerPoint-encrypted fixtures (128-bit) open with the password; PowerPoint 2003 files with other key sizes and encrypted properties follow in S32.18.
   2. PowerSharp-encrypted PPT opens in PowerPoint with the password.
 
 #### T32.02.01 — CryptSession10Container parsing
@@ -188,12 +188,12 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.02.06 — PowerPoint fixtures and interop
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T32.02.04, T32.02.05
 - Spec: FR-SEC-077, FR-SEC-078
-- Files: corpus/security/ppt-rc4/manifest.json, tests/PowerSharp.Interop/PptEncryptionInteropTests.cs
-- Done when: Fixtures from PowerPoint 2003 and 2016 cover each key size and property setting, and PowerSharp-encrypted PPT opens in PowerPoint in the interop job.
+- Files: corpus/security/ppt-rc4/manifest.json, tests/PowerSharp.Tests/Security/Rc4/PptRc4FixtureTests.cs, tests/PowerSharp.Tests/Security/Interop/PptEncryptionInteropTests.cs
+- Done when: Fixtures from current PowerPoint cover what it writes (128-bit keys, plain properties; the other key sizes and encrypted properties need PowerPoint 2003, T32.18.02), and PowerSharp-encrypted PPT of every key size opens in PowerPoint in the interop job.
 - Tests: The interop job and fixture tests.
 
 ### S32.03 — Encrypted-document detection, secrets and inspection

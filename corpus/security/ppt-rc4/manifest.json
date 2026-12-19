@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "group": "security/ppt-rc4",
+  "description": "Encrypted PPT (PowerPoint 97-2003) files saved by PowerPoint with a password (RC4 CryptoAPI, [MS-OFFCRYPTO] 2.3.5, [MS-PPT] 2.3.1 CryptSession10Container), for T32.02.06, and the same deck saved without a password as the reference for the decrypted model. The passwords are made-up test values that protect nothing (FR-TST-075). Each file holds the same small deck: a title-only slide with a rectangle with text and a PNG picture, a blank slide with a text box and speaker notes, and the document properties title, subject, keywords and comments. Personal information was removed before every save (Presentation.RemovePersonalInformation).",
+  "purpose": "Reference files for the PPT decryptor and encryptor: the CryptSession10Container, the per-persist-object RC4 keys, the field-by-field encryption of the Pictures stream, the Current User header token and the plaintext property sets of a file with fDocProps set, taken from the application that defines what Office accepts.",
+  "storage": "The files are not in git (FR-TST-040): they are in the corpus store, group team-authored, and tests select them with Corpus.Query by the manual tags below; a test is inconclusive where the store does not have them.",
+  "generator": "eng/interop/make-encryption-fixtures.ps1, run through the PowerPoint wrapper of the reference runner (one run writes the files of corpus/security/ooxml-agile and corpus/security/ppt-rc4, which are then added to the corpus store).",
+  "author": "PowerSharp team",
+  "license": "MIT",
+  "madeOn": "2026-12-18",
+  "producer": {
+    "application": "Microsoft PowerPoint",
+    "version": "16.0",
+    "build": "20625",
+    "edition": "Office Home & Business 2019 retail installation (not a Microsoft 365 subscription), 32-bit, Windows 11"
+  },
+  "measuredWithThisBuild": [
+    "Presentation.Password with SaveAs(ppSaveAsPowerPoint97-2003) writes RC4 CryptoAPI: session version 4.2, header flags 0x0C (fCryptoAPI and fDocProps), CALG_RC4 0x6801, CALG_SHA1 0x8004, key size 128, provider type 1, CSP 'Microsoft Enhanced Cryptographic Provider v1.0', Current User headerToken 0xF3D1C4DF.",
+    "The property sets stay in plaintext (fDocProps is set): there is no EncryptedSummary stream, and \\005SummaryInformation (4,096 bytes, title and the other properties, no thumbnail) and \\005DocumentSummaryInformation are readable without the password.",
+    "Presentation.SetPasswordEncryptionOptions, called before and after setting Password: the AES provider names ('Microsoft Enhanced RSA and AES Cryptographic Provider', with and without '(Prototype)') are refused with 'Failed' for AES-128, AES-192 and AES-256; the RC4 options are accepted and change nothing in the saved file (still RC4 128). Measured by saving and parsing the files; the error text is the one of the COM call."
+  ],
+  "files": [
+    {
+      "file": "plain-twin.ppt",
+      "corpusId": "team-authored/plain-twin",
+      "sha256": "737d48136106f164d84f2bca98693fd16fbf0a8d0781b4018638b7e13d0234af",
+      "size": 302080,
+      "format": "ppt",
+      "purpose": "The deck of the two encrypted files saved without a password by the same PowerPoint: the model that the encrypted files must load to, and the source of the PowerSharp-encrypted PPT of the interop test.",
+      "password": null,
+      "encryption": { "scheme": "none" },
+      "privacyCheck": "No account name of the machine and no C:\\Users path in any stream (raw bytes, ANSI and UTF-16); SummaryInformation creator and last-modified-by, DocumentSummaryInformation company and manager empty (read with PowerSharp's own property-set reader); Current User has no name."
+    },
+    {
+      "file": "rc4-128-ascii-password.ppt",
+      "corpusId": "team-authored/rc4-128-ascii-password",
+      "sha256": "75386a422e214a2dbcc2349acdf9b16f31e7c63cbaebe646dd398b35df5169f6",
+      "size": 261632,
+      "format": "ppt",
+      "purpose": "The default PowerPoint 97-2003 encryption with a password of printable ASCII characters.",
+      "password": "PowerSharp-Test-Rc4-1",
+      "encryption": { "scheme": "rc4-cryptoapi", "keyBits": 128, "hash": "SHA1", "propertiesEncrypted": false },
+      "privacyCheck": "As for the twin, and the persist objects and the Pictures stream decrypted with the recorded password were scanned for the account name and C:\\Users with the same result."
+    },
+    {
+      "file": "rc4-128-unicode-password.ppt",
+      "corpusId": "team-authored/rc4-128-unicode-password",
+      "sha256": "c7494629c43ee1b532d37c7eda58ee3d7cf838eb1a09edded0f092bf62b9daa4",
+      "size": 261632,
+      "format": "ppt",
+      "purpose": "The same deck with a password that has non-ASCII characters (U+00E4, U+00F6 and U+20AC), which the key derivation takes as UTF-16LE.",
+      "password": "P\u00e4ssw\u00f6rd-\u20ac-Rc4-2",
+      "encryption": { "scheme": "rc4-cryptoapi", "keyBits": 128, "hash": "SHA1", "propertiesEncrypted": false },
+      "privacyCheck": "As for the other file."
+    }
+  ],
+  "notProduced": [
+    {
+      "what": "40-bit (and 56-bit to 112-bit) RC4 PPT files",
+      "why": "This build writes 128-bit only: SetPasswordEncryptionOptions accepts RC4 key lengths and has no effect. Reaching another size needs an Office policy or registry change, which the task forbids. PowerSharp's own 40-bit and other key sizes are tested in PptPersistEncryptorTests and with the transcoded twin."
+    },
+    {
+      "what": "A PPT with encrypted document properties (EncryptedSummary stream, fDocProps clear)",
+      "why": "This build always sets fDocProps. The EncryptedSummary stream is tested with PowerSharp's own output in EncryptedSummaryStreamTests; no PowerPoint-written file is available to compare it with."
+    },
+    {
+      "what": "Files saved by PowerPoint 2003 (and 97, 2000, XP)",
+      "why": "No PowerPoint 2003 is available on the reference runner. The 2003 files stay open: they are the only source of a version 3.2 session and of 40-bit default encryption written by the original application."
+    }
+  ]
+}
